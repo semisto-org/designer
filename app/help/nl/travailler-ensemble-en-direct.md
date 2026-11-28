@@ -37,6 +37,8 @@ Bovenaan de kaart, naast **Delen**, en bovenaan elke weergave van het project (*
 
 Op **Mijn kaarten** draagt een kaart waar iemand nu aan werkt diens gezicht en voornaam, linksboven: je ziet meteen waar je het team kunt vinden.
 
+In de **telefoonapp** staan de gezichten van wie op de kaart is bovenaan, naast de knop van de bronnen; tik erop om te zien waar iedereen is. Op de website draagt wie op het terrein staat een telefoontje op het rondje: **Volg zijn of haar weergave** volgt haar kaart, het element dat ze geopend heeft is omringd met haar kleur, en een **Kijk hier** op de kaart komt bij haar binnen met **Ga erheen**. Haar gps-positie wordt nooit verstuurd.
+
 ## Iemands weergave volgen, de cursor zien
 
 Klik op iemands rondje:

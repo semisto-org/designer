@@ -1,0 +1,13 @@
+# The phone app, working with the others live on a map: who is there,
+# « Regarde ici » from the website. Copied into mobile/src/i18n by
+# `npm run locales`.
+fr:
+  mobile:
+    live:
+      title: "Sur cette carte en ce moment"
+      label: "Sur cette carte en ce moment : %{names}. Voir où chacun se trouve."
+      on_map: "sur la carte"
+      on_view: "sur une autre vue du projet"
+      on_phone: "sur le terrain, avec son téléphone"
+      look: "%{name} te montre un endroit de la carte."
+      go: "Y aller"

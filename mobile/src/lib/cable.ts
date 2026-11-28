@@ -118,3 +118,13 @@ export function subscribe(params: Record<string, unknown>, handlers: Handlers): 
     }
   }
 }
+
+/**
+ * Calls an action of a subscribed channel (`perform('here', …)` on
+ * MapPresenceChannel). Dropped while the line is down: what it says is
+ * said again on the next connection.
+ */
+export function perform(params: Record<string, unknown>, action: string, data: Record<string, unknown> = {}) {
+  const identifier = JSON.stringify(params)
+  if (subscriptions.has(identifier)) send({ command: 'message', identifier, data: JSON.stringify({ ...data, action }) })
+}

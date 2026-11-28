@@ -1,6 +1,6 @@
 import { router, usePage } from '@inertiajs/react'
 import clsx from 'clsx'
-import { Eye, EyeOff, LocateFixed, LocateOff, MousePointer2, ArrowRight } from 'lucide-react'
+import { Eye, EyeOff, LocateFixed, LocateOff, MousePointer2, ArrowRight, Smartphone } from 'lucide-react'
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { Avatar } from '@/collab/Avatar'
 import { mapViewHref, type MapViewKey } from '@/components/map_views/MapViews'
@@ -16,7 +16,8 @@ import { colorFor, follow, joinPresence, peopleOf, toggleCursor, usePresence, ty
 
 const SHOWN = 4
 
-export function whereLabel(page: string) {
+export function whereLabel(page: string, device?: 'phone' | null) {
+  if (device === 'phone') return t('live.presence.here_on_phone')
   if (page === 'map') return t('live.presence.here_on_map')
   const key = VIEW_KEYS.includes(page as MapViewKey) ? page : 'map'
   return t('live.presence.here_on_view', { view: t(`map_views.views.${key}`) })
@@ -65,7 +66,7 @@ export function PresenceAvatars({ mapId, page, selectedName }: { mapId: number; 
           <IconButton
             key={p.client}
             size="sm"
-            label={`${p.user.name}, ${whereLabel(p.page)}`}
+            label={`${p.user.name}, ${whereLabel(p.page, p.device)}`}
             aria-haspopup="menu"
             aria-expanded={open === p.client}
             onClick={() => setOpen((c) => (c === p.client ? null : p.client))}
@@ -74,6 +75,7 @@ export function PresenceAvatars({ mapId, page, selectedName }: { mapId: number; 
             <span className="block rounded-full p-0.5" style={{ backgroundColor: colorFor(p.user.id) }}>
               <Avatar name={p.user.name} url={p.user.avatarUrl} className="h-6 w-6 ring-1 ring-white" />
             </span>
+            {p.device === 'phone' && following !== p.client && <span aria-hidden className="absolute -bottom-0.5 -right-0.5 grid h-3.5 w-3.5 place-items-center rounded-full bg-leaf-700 text-white ring-2 ring-white"><Smartphone className="!h-2.5 !w-2.5" /></span>}
             {following === p.client && <span aria-hidden className="absolute -bottom-0.5 -right-0.5 grid h-3.5 w-3.5 place-items-center rounded-full bg-prune-600 text-white ring-2 ring-white"><Eye className="!h-2.5 !w-2.5" /></span>}
           </IconButton>
         ))}
@@ -89,7 +91,7 @@ export function PresenceAvatars({ mapId, page, selectedName }: { mapId: number; 
             <div className="min-w-0">
               <p className="truncate font-semibold text-loam-900">{peer.user.name}</p>
               <p className="truncate text-loam-500">
-                {(selectedName && peer.page === page && selectedName(peer)) || whereLabel(peer.page)}
+                {(selectedName && peer.page === page && selectedName(peer)) || whereLabel(peer.page, peer.device)}
               </p>
             </div>
           </div>
@@ -99,10 +101,12 @@ export function PresenceAvatars({ mapId, page, selectedName }: { mapId: number; 
                 {following === peer.client ? <LocateOff /> : <LocateFixed />}
                 {t(following === peer.client ? 'live.presence.unfollow' : 'live.presence.follow')}
               </MenuItem>
-              <MenuItem onClick={() => { toggleCursor(peer.client); setOpen(null) }}>
-                {cursors.includes(peer.client) ? <EyeOff /> : <MousePointer2 />}
-                {t(cursors.includes(peer.client) ? 'live.presence.cursor_hide' : 'live.presence.cursor_show')}
-              </MenuItem>
+              {peer.device !== 'phone' && (
+                <MenuItem onClick={() => { toggleCursor(peer.client); setOpen(null) }}>
+                  {cursors.includes(peer.client) ? <EyeOff /> : <MousePointer2 />}
+                  {t(cursors.includes(peer.client) ? 'live.presence.cursor_hide' : 'live.presence.cursor_show')}
+                </MenuItem>
+              )}
             </>
           ) : (
             <>
