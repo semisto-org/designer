@@ -3,13 +3,14 @@ import { formatArea, t } from '@/lib/i18n'
 import type { ListedMap } from '@/types/teams'
 import { drawSketch, type SketchCache } from './sketch'
 
-/** Plants are drawn young until the card is hovered, then grow to year 30. */
+/** Plants are drawn young (today), or at year 30 when `grown`. */
 const TODAY = 0.3
 const ADULT = 1
 
 /**
- * The terrain painted as a notebook sketch. `grown` (hover or focus on the
- * card) lets thirty years go by on a map that has plants.
+ * The terrain painted as a notebook sketch, as a still picture: « Mes cartes »
+ * shows it today; `grown` (the quick switcher's preview) shows year 30. No
+ * animation, so long lists stay light on modest computers.
  */
 export function TerrainSketch({ map, grown = false, className }: { map: ListedMap; grown?: boolean; className?: string }) {
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -62,16 +63,8 @@ export function TerrainSketch({ map, grown = false, className }: { map: ListedMa
     if (!hasPlants || !seen) return
     const target = grown ? ADULT : TODAY
     if (growth.current === target) return
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    let frame = 0
-    const step = () => {
-      const g = growth.current
-      growth.current = reduce || Math.abs(target - g) < 0.003 ? target : g + (target - g) * 0.06
-      paint()
-      if (growth.current !== target) frame = requestAnimationFrame(step)
-    }
-    step()
-    return () => cancelAnimationFrame(frame)
+    growth.current = target
+    paint()
   }, [grown, hasPlants, seen])
 
   return <canvas ref={canvas} role="img" aria-label={t('my_maps.sketch.label', { name: map.name })} className={className} />

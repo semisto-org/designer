@@ -167,7 +167,6 @@ fr:
       create: "Créer une équipe"
     # Team sections of the maps list.
     maps_index:
-      section: "Équipe « %{name} »"
       open_team: "Voir l'équipe"
       empty: "Aucune carte dans cette équipe pour l'instant. Crée-en une ici, ou ouvre une de tes cartes puis « Partager » pour la lui confier."
       owner: "Carte de %{name}"

@@ -1,5 +1,4 @@
 import { Link } from '@inertiajs/react'
-import { useState } from 'react'
 import { buttonClass } from '@/components/ui/Button'
 import { formatArea, t } from '@/lib/i18n'
 import { relativeTime } from '@/lib/relativeTime'
@@ -17,17 +16,12 @@ export function nextStepText(next: ResumeStep) {
 
 /** The map worked on last, open as a full notebook page with its next step. */
 export function ResumeCard({ map, next, openedAt }: { map: ListedMap; next: ResumeStep; openedAt?: string | null }) {
-  const [grown, setGrown] = useState(false)
   return (
     <Link
       href={`/maps/${map.id}`}
-      onMouseEnter={() => setGrown(true)}
-      onMouseLeave={() => setGrown(false)}
-      onFocus={() => setGrown(true)}
-      onBlur={() => setGrown(false)}
       className="mt-7 grid overflow-hidden rounded-2xl border border-loam-200 bg-[#fffdf7] shadow-[0_1px_0_var(--color-loam-200),0_18px_40px_-28px_rgba(60,50,30,.45)] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-prune-600 md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]"
     >
-      <TerrainSketch map={map} grown={grown} className="block aspect-[4/3] w-full md:aspect-auto md:h-full md:min-h-[300px]" />
+      <TerrainSketch map={map} className="block aspect-[4/3] w-full md:aspect-auto md:h-full md:min-h-[300px]" />
       <div className="flex min-w-0 flex-col gap-3.5 border-t border-dashed border-loam-200 p-5 md:border-t-0 md:border-l md:px-7 md:py-7">
         <p className="text-[11px] tracking-[0.08em] text-loam-500 uppercase">{openedAt ? t('my_maps.resume.eyebrow', { when: relativeTime(openedAt) }) : t('my_maps.resume.eyebrow_changed', { when: relativeTime(map.updatedAt) })}</p>
         <div>
