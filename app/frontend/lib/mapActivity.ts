@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { cable } from '@/lib/cable'
 
-export type ActivityScope = 'photos' | 'documents' | 'palette' | 'offer' | 'tasks' | 'project' | 'implementation'
+export type ActivityScope = 'photos' | 'documents' | 'palette' | 'offer' | 'tasks' | 'project' | 'implementation' | 'time' | 'finances'
 
 export interface ActivityMessage {
   scope: ActivityScope

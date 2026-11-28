@@ -139,6 +139,10 @@ fr:
   finances:
     errors:
       stale: "Quelqu'un a modifié ce plan entre-temps. Voici sa dernière version."
+    live:
+      someone: "Quelqu’un de l’équipe"
+      clash: "%{name} a changé les mêmes chiffres que toi au même moment : ta saisie est gardée, le reste de ses changements aussi."
+      taken: "%{name} a commencé ce plan en même temps que toi : voici sa version, reprends ta dernière saisie."
     page:
       title: "Tableau financier"
       disclaimer_title: "Estimation indicative"

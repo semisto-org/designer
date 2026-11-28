@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/Card'
 import { Dialog } from '@/components/ui/Dialog'
 import { HandNote } from '@/components/ui/HandNote'
+import { useMapActivity } from '@/lib/mapActivity'
 import { MapViewHeader } from '@/components/map_views/MapViews'
 import { HelpButton } from '@/components/help/HelpButton'
 import { tf } from '@/lib/content'
@@ -51,6 +52,12 @@ export default function ProjectTime(props: Props) {
   const { map } = props
   const [noting, setNoting] = useState(false)
   const header = <MapViewHeader map={{ ...map, timeEntries: true }} current="time" />
+  // Several people on the project: their hours, expenses, invoices and budget arrive here.
+  useMapActivity(map.id, 'time', currentUser.id, (batch) => {
+    if (batch.others.length > 0 || batch.reconnected) {
+      router.reload({ only: ['envelopes', 'entries', 'me', 'budget', 'invoices', 'expenses', 'expenseSummary', 'sharedWithClient'] })
+    }
+  })
 
   if (!props.canUse || !props.envelopes || !props.entries || !props.me || !props.catalog || !props.today) {
     return (

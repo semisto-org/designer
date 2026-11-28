@@ -5,6 +5,9 @@
 # on it, and the PDF, so the team sees what each item has already invoiced.
 # No lines, no accounting (Michael, 2026-11-27). Paid or not is one date.
 class ProjectInvoice < ApplicationRecord
+  include MapActivity
+  map_activity :time
+
   include CountsTowardStorage
 
   ITEMS = %w[services expenses plants implementation].freeze

@@ -7,7 +7,7 @@
 module MapActivity
   extend ActiveSupport::Concern
 
-  SCOPES = %w[photos documents palette offer tasks project implementation].freeze
+  SCOPES = %w[photos documents palette offer tasks project implementation time finances].freeze
 
   # For a change that is not a record of its own (the project sheet lives
   # in `maps.project`).

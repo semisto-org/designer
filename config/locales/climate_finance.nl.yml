@@ -1,0 +1,6 @@
+nl:
+  finances:
+    live:
+      someone: "Iemand van het team"
+      clash: "%{name} heeft op hetzelfde moment dezelfde cijfers aangepast als jij: jouw invoer blijft staan, de rest van die wijzigingen ook."
+      taken: "%{name} is tegelijk met jou aan dit plan begonnen: hier is die versie, neem je laatste invoer opnieuw over."

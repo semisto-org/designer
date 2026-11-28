@@ -13,6 +13,9 @@
 # editors of its maps), when the map's plan includes the offer builder (Pro
 # and Team). Viewers, often the client, never read entries.
 class TimeEntry < ApplicationRecord
+  include MapActivity
+  map_activity :time
+
   # « commercial »: before the offer is accepted (visit, building the offer);
   # the other three are the offer's phases (Offer::Pricing::PHASES).
   PHASES = [ "commercial", *Offer::Pricing::PHASES ].freeze

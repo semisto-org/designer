@@ -17,6 +17,8 @@ In een videogesprek, op het terrein met een collega op kantoor, of met twee aan 
 - **Taken**: een taak die toegevoegd, afgevinkt, hernoemd, verplaatst of aan iemand gegeven wordt.
 - **Projectfiche**: elk antwoord van de ander, en de antwoorden die via de privélink of van je AI binnenkomen. Het veld waarin je aan het typen bent, wordt nooit vervangen.
 - **Uitvoering**: de fasen en de elementen die erin ondergebracht worden, hier of vanaf de kaart.
+- **Tijd en uitgaven**: de uren, kilometers, uitgaven en facturen die de ander noteert, en het budget van het project.
+- **Financieel overzicht**: elk getal dat de ander wijzigt. Net als bij de offerte wordt er niets overschreven als jullie op hetzelfde moment bewaren.
 - De **discussie** van de kaart en de documenten die met meerderen geschreven worden, zoals voorheen.
 
 Viel je verbinding even weg (computer in slaap, wifi, tabblad achter het videogesprek), dan haalt de kaart zelf in wat er intussen veranderd is zodra je terugkomt.
@@ -29,6 +31,7 @@ Bovenaan de kaart, naast **Delen**, en bovenaan elke weergave van het project (*
 - Op het palet staat haar gezicht in de marge, **ter hoogte van de soort die ze geopend heeft**.
 - Op de taken staat haar gezicht in de marge, **ter hoogte van de taak die ze geopend heeft**.
 - Op de projectfiche staat haar gezicht **naast de sectie waar ze is**.
+- Op het financieel overzicht staat haar gezicht **op het tabblad waar ze is** (Planten en oogsten, Investeringen…).
 - Op de offerte en de uitvoering is **het deel waar ze aan werkt** (een kaart van de offerte, een fase…) omringd met haar kleur, met « Chris werkt hier ».
 
 Op **Mijn kaarten** draagt een kaart waar iemand nu aan werkt diens gezicht en voornaam, linksboven: je ziet meteen waar je het team kunt vinden.
