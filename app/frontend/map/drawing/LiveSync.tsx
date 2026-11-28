@@ -1,15 +1,26 @@
 import { usePage } from '@inertiajs/react'
 import { useEffect, useRef } from 'react'
+import { api } from '@/lib/api'
 import { cable } from '@/lib/cable'
 import { t } from '@/lib/i18n'
 import { useEditor, type Editor } from '@/map/editor/EditorContext'
 import type { SharedProps } from '@/types'
 import type { FeatureBroadcast } from '@/types/drawing'
+import type { MapFeature } from '@/types'
+import { catchUp } from './catchUp'
+
+/** A tab hidden longer than this may have been frozen by the browser: it catches up when shown again. */
+const HIDDEN_CATCH_UP_MS = 15_000
 
 /**
  * Real-time co-editing: applies the feature changes other people make on
  * this map (MapFeaturesChannel). A change is applied only when it is newer
  * than the local copy (lock_version), so our own echoes are ignored.
+ *
+ * Changes made while this tab was not listening (connection cut, laptop
+ * asleep, a background tab frozen during a video call) are never sent
+ * again: the tab reads the features anew when it reconnects or is shown
+ * again after a while, and applies what it missed.
  */
 export default function LiveSync() {
   const editor = useEditor()
@@ -19,11 +30,49 @@ export default function LiveSync() {
   const mapId = editor.map.id
 
   useEffect(() => {
+    let connectedOnce = false
+    let hiddenAt: number | null = null
+    let running = false
+    const resync = async () => {
+      if (running) return
+      running = true
+      try {
+        const before = new Set(latest.current.editor.features.map((f) => f.properties.id))
+        const data = await api<{ features: MapFeature[] }>(`/maps/${mapId}/features`)
+        const editor = latest.current.editor
+        const { upserts, removals } = catchUp(editor.features, data.features, before)
+        if (upserts.length) editor.upsertFeatures(upserts)
+        if (removals.length) editor.removeFeatures(removals)
+        const count = upserts.length + removals.length
+        if (count) editor.notify(t('drawing.live.caught_up', { count }))
+      } catch {
+        // Offline still: the next reconnection tries again.
+      } finally {
+        running = false
+      }
+    }
     const subscription = cable().subscriptions.create(
       { channel: 'MapFeaturesChannel', map_id: mapId },
-      { received: (message: FeatureBroadcast) => apply(latest.current.editor, message, latest.current.userId) },
+      {
+        connected: () => {
+          // Back after a cut: catch up on what was drawn meanwhile.
+          if (connectedOnce) void resync()
+          connectedOnce = true
+        },
+        received: (message: FeatureBroadcast) => apply(latest.current.editor, message, latest.current.userId),
+      },
     )
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') {
+        hiddenAt = Date.now()
+      } else if (hiddenAt != null) {
+        if (Date.now() - hiddenAt >= HIDDEN_CATCH_UP_MS) void resync()
+        hiddenAt = null
+      }
+    }
+    document.addEventListener('visibilitychange', onVisibility)
     return () => {
+      document.removeEventListener('visibilitychange', onVisibility)
       subscription.unsubscribe()
     }
   }, [mapId])
