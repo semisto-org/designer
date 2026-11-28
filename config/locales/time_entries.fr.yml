@@ -327,6 +327,8 @@ fr:
       pct: "%{pct} %"
       not_started: "Pas encore commencée"
       last_on: "dernier passage le %{date}"
+      budget_title: "Le budget"
+      budget_intro: "Pour chaque poste de l’offre, ce qui est déjà facturé et ce qu’il reste à facturer. Montants hors TVA, comme sur l’offre et les factures."
       expenses_title: "Les dépenses"
       expenses_intro: "Ce qui a été acheté pour ton jardin, et qui l’a payé. Le montant de ce que l’équipe achète figure sur sa facture. Tu peux ajouter tes propres achats : ils comptent dans le projet."
       own_total: "Tes achats"

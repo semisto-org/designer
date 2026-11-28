@@ -60,7 +60,18 @@ module Mcp
             expenses: map.project_expenses.order(spent_on: :desc, id: :desc).map { client_expense_json(_1) },
             by_payer: summary.for_client[:byPayer].map { { paid_by: _1[:paidBy], count: _1[:count], amount_eur: _1[:amountCents]&.then { |c| c / 100.0 } }.compact },
             own_purchases_eur: summary.for_client[:totals][:amountCents] / 100.0,
+            budget: client_budget(map),
             entries_count: 0
+          }
+        end
+
+        # Per budget item: agreed, invoiced, left to invoice (before VAT).
+        def client_budget(map)
+          budget = ProjectBudget.new(map, entries: []).for_client
+          eur = ->(cents) { cents&.then { _1 / 100.0 } }
+          budget && {
+            items: budget[:items].map { { item: _1[:key], budget_eur: eur[_1[:budgetCents]], invoiced_eur: eur[_1[:invoicedCents]], left_to_invoice_eur: eur[_1[:leftToInvoiceCents]], status: _1[:status] } },
+            budget_eur: eur[budget[:totals][:budgetCents]], invoiced_eur: eur[budget[:totals][:invoicedCents]], left_to_invoice_eur: eur[budget[:totals][:leftToInvoiceCents]]
           }
         end
 

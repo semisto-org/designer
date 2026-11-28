@@ -65,10 +65,14 @@ class ProjectBudget
 
   def as_json(*) = { version: version_json, items:, totals: }
 
-  # The client's side (PR 2): per item, what was agreed, invoiced and left.
+  # The client's side (« Montrer au client »): per item with a budget or an
+  # invoice, what was agreed, invoiced and left; nil when there is none.
   # Never what was done, nor costs, hours or margin.
   def for_client
-    { items: items.map { _1.slice(:key, :budgetCents, :invoicedCents, :leftToInvoiceCents, :status) }, totals: totals.slice(:budgetCents, :invoicedCents, :leftToInvoiceCents) }
+    shown = items.select { _1[:budgetCents].to_i.positive? || _1[:invoicedCents].positive? }
+    return nil if shown.empty?
+    { items: shown.map { _1.slice(:key, :budgetCents, :invoicedCents, :leftToInvoiceCents, :status) },
+      totals: totals.slice(:budgetCents, :invoicedCents, :leftToInvoiceCents) }
   end
 
   private

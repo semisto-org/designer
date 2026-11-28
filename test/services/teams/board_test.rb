@@ -27,6 +27,15 @@ class Teams::BoardTest < ActiveSupport::TestCase
     assert_equal 1, project[:overdueTasks]
   end
 
+  test "each project says what is left to invoice its client, before VAT" do
+    assert_nil board[:projects].sole[:leftToInvoiceCents]
+    @map.update!(budget_overrides: { "services" => 300_000, "plants" => 50_000 })
+    @map.project_invoices.create!(number: "F1", issued_on: TODAY, services_cents: 100_000)
+    assert_equal 250_000, board[:projects].sole[:leftToInvoiceCents]
+    @map.project_invoices.create!(number: "F2", issued_on: TODAY, services_cents: 200_000, plants_cents: 50_000)
+    assert_nil board[:projects].sole[:leftToInvoiceCents]
+  end
+
   test "open requests come first, the oldest at the top" do
     travel_to(TODAY - 9) { @form.project_requests.create!(name: "Ancienne", email: "a@example.org") }
     @form.project_requests.create!(name: "Récente", email: "r@example.org", created_at: TODAY.to_time)

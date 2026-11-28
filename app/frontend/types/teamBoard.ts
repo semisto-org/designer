@@ -28,6 +28,8 @@ export type BoardProject = ListedMap & {
   closedNote: string | null
   nextStep: { id: number; title: string; dueOn: string; assignee: BoardPerson | null } | null
   overdueTasks: number
+  /** « Reste à facturer »: the budget not invoiced to the client yet, before VAT; null when nothing is left. */
+  leftToInvoiceCents?: number | null
 }
 
 /** A request of the team's form nobody has turned into a map yet. */
