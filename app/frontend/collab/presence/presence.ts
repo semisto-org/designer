@@ -233,8 +233,25 @@ export function wants(what: 'view' | 'cursor'): boolean {
   return Object.values(state.watchers).some((w) => w[what])
 }
 
+export interface Look { client: string; user: PresenceUser; page: string; point: [number, number] | null; focus: string | null }
+const lookListeners = new Set<(look: Look) => void>()
+
+/** « Regarde ici » from someone else: a spot on the map or a row of a view. */
+export function onLook(listener: (look: Look) => void) {
+  lookListeners.add(listener)
+  return () => {
+    lookListeners.delete(listener)
+  }
+}
+
+/** « Regarde ici » : points the others to a spot (`point`) or a row (`focus`) of this page. */
+export function sendLook(look: { point?: [number, number]; focus?: string | null }) {
+  perform('look', { page: state.page, point: look.point ?? null, focus: look.focus ?? null })
+}
+
 interface Message {
-  type: 'here' | 'leave' | 'move' | 'watch'
+  type: 'here' | 'leave' | 'move' | 'watch' | 'look'
+  point?: [number, number] | null
   client: string
   user: PresenceUser
   page?: string
@@ -283,6 +300,11 @@ function received(message: Message) {
       moveListeners.forEach((listener) => listener(peer))
       break
     }
+    case 'look':
+      lookListeners.forEach((listener) => listener({
+        client: message.client, user: message.user, page: message.page ?? 'map', point: message.point ?? null, focus: message.focus ?? null,
+      }))
+      break
     case 'watch': {
       if (message.target !== clientId) break
       const watchers = { ...state.watchers }

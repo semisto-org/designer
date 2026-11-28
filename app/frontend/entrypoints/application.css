@@ -153,6 +153,17 @@ h1.text-lg, h2.text-lg { font-size: 1.35rem; line-height: 1.7rem; }
 @keyframes camera-flash { 0% { opacity: 0; } 12% { opacity: 0.8; } 100% { opacity: 0; } }
 .camera-flash { position: fixed; inset: 0; z-index: 120; pointer-events: none; background: white; animation: camera-flash 420ms ease-out forwards; }
 
+/* « Regarde ici » (collab/presence/look.tsx): armed, the hand aims; shown,
+   the row or the spot breathes a few times in the person's colour. */
+html.presence-looking, html.presence-looking * { cursor: crosshair !important; }
+@keyframes presence-look { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 40% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-prune-600) 35%, transparent); } }
+.presence-look { animation: presence-look 1.3s ease-in-out 3; border-radius: 1rem; }
+@keyframes presence-look-ring { from { transform: scale(0.4); opacity: 0.9; } to { transform: scale(2.4); opacity: 0; } }
+.presence-look-point { position: relative; width: 22px; height: 22px; border-radius: 9999px; background: var(--look-color); border: 3px solid white; box-shadow: 0 1px 4px rgb(0 0 0 / 0.3); }
+.presence-look-point::before, .presence-look-point::after { content: ''; position: absolute; inset: -3px; border-radius: 9999px; border: 3px solid var(--look-color); animation: presence-look-ring 1.6s ease-out infinite; }
+.presence-look-point::after { animation-delay: 0.8s; }
+.presence-look-point span { position: absolute; left: 50%; top: 100%; margin-top: 6px; transform: translateX(-50%); white-space: nowrap; border-radius: 9999px; padding: 1px 8px; font: 600 0.875rem/1.4 var(--font-sans); color: white; background: var(--look-color); }
+
 /* Home page time-lapse: text set straight on the watercolour keeps a paper halo. */
 .timelapse-halo { text-shadow: 0 0 22px var(--color-loam-50), 0 0 8px var(--color-loam-50), 0 0 3px var(--color-loam-50); }
 

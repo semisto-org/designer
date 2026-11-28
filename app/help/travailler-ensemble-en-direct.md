@@ -48,6 +48,10 @@ Clique sur le rond d'une personne :
 
 Rien de tout cela n'est enregistré : Terranova oublie qui était là dès que la personne ferme la carte (au plus une minute après), et ta vue ou ton curseur ne partent que vers ceux qui ont demandé à les suivre.
 
+## Regarde ici
+
+En visio, plus besoin de décrire « en haut à gauche, à côté de la mare » : clique sur la **main** à côté des visages, puis sur l'endroit de la carte ou sur la ligne (une tâche, une espèce…) à montrer. Chez les autres, l'endroit pulse quelques secondes avec ton prénom. S'ils sont sur une autre vue, un message leur propose **Y aller**. Échap annule.
+
 ## Une idée pour la prochaine visite
 
 L'un marche sur le terrain avec son téléphone, l'autre suit depuis le bureau : chaque photo, chaque point noté arrive en direct sur la carte partagée. Celui qui reste au bureau peut dire « va voir près de la mare, au sud », et celui qui est dehors le voit sur sa carte.
