@@ -48,6 +48,10 @@ Clique sur le rond d'une personne :
 
 Rien de tout cela n'est enregistré : Terranova oublie qui était là dès que la personne ferme la carte (au plus une minute après), et ta vue ou ton curseur ne partent que vers ceux qui ont demandé à les suivre.
 
+## Ce qui a changé depuis ta visite
+
+Quand tu reviens sur une carte où d'autres ont travaillé, une carte te dit ce qui a changé depuis ta dernière visite : qui y a travaillé, les éléments ajoutés, modifiés ou retirés, les nouvelles photos, les documents, les tâches et les messages. **Les montrer sur la carte** entoure les éléments nouveaux ou modifiés et cadre la carte dessus. Rien ne s'affiche après une courte absence, ni pour ce que tu as fait toi-même.
+
 ## Regarde ici
 
 En visio, plus besoin de décrire « en haut à gauche, à côté de la mare » : clique sur la **main** à côté des visages, puis sur l'endroit de la carte ou sur la ligne (une tâche, une espèce…) à montrer. Chez les autres, l'endroit pulse quelques secondes avec ton prénom. S'ils sont sur une autre vue, un message leur propose **Y aller**. Échap annule.

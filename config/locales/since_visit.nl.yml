@@ -1,0 +1,35 @@
+# Dutch twin of since_visit.fr.yml.
+nl:
+  since_visit:
+    title: "Sinds je bezoek van %{date}"
+    who:
+      one: "%{names} heeft aan de kaart gewerkt."
+      other: "%{names} hebben aan de kaart gewerkt."
+    someone: "Je team"
+    show: "Toon ze op de kaart"
+    close: "Sluiten"
+    lines:
+      added:
+        one: "1 element toegevoegd"
+        other: "%{count} elementen toegevoegd"
+      changed:
+        one: "1 element gewijzigd"
+        other: "%{count} elementen gewijzigd"
+      removed:
+        one: "1 element verwijderd"
+        other: "%{count} elementen verwijderd"
+      photos:
+        one: "1 nieuwe foto"
+        other: "%{count} nieuwe foto's"
+      documents:
+        one: "1 nieuw document"
+        other: "%{count} nieuwe documenten"
+      tasks_added:
+        one: "1 nieuwe taak"
+        other: "%{count} nieuwe taken"
+      tasks_done:
+        one: "1 taak afgerond"
+        other: "%{count} taken afgerond"
+      messages:
+        one: "1 bericht in de discussies"
+        other: "%{count} berichten in de discussies"
