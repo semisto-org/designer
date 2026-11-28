@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { PlanGate } from '@/components/billing/PlanGate'
 import { t } from '@/lib/i18n'
 import type { Dossier } from '@/types/dossier'
+import { localeTag } from '@/lib/locale'
 
 /**
  * One numbered section of the document. The title and its short intro stay
@@ -92,5 +93,5 @@ export function Td({ children, className }: { children?: ReactNode; className?: 
 }
 
 /** "12,5" with the French decimal comma and a proper minus sign. */
-const decimal = new Intl.NumberFormat('fr-BE', { maximumFractionDigits: 1 })
+const decimal = new Intl.NumberFormat(localeTag(), { maximumFractionDigits: 1 })
 export const fr = (value: number) => decimal.format(value).replace('-', '−')

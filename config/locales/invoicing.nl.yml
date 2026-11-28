@@ -1,0 +1,9 @@
+# « Betalen op factuur » (twin of invoicing.fr.yml). Only the pricing page's
+# card is in Dutch for now; the rest shows in French.
+nl:
+  invoicing:
+    pricing:
+      title: "Betalen op factuur"
+      body: "Gemeente, school, vereniging of bedrijf: ontvang een factuur die je per overschrijving betaalt."
+      detail: "Pro, Team of Home, voor een jaar, met je bestelbonnummer op de factuur."
+      cta: "Een factuur aanvragen"

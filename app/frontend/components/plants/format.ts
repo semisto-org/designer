@@ -1,9 +1,10 @@
 import { t } from '@/lib/i18n'
+import { localeTag } from '@/lib/locale'
 
-const decimal = new Intl.NumberFormat('fr-BE', { maximumFractionDigits: 2 })
+const decimal = new Intl.NumberFormat(localeTag(), { maximumFractionDigits: 2 })
 export const formatDecimal = (n: number) => decimal.format(n)
 
-const dateFormat = new Intl.DateTimeFormat('fr-BE', { day: 'numeric', month: 'long', year: 'numeric' })
+const dateFormat = new Intl.DateTimeFormat(localeTag(), { day: 'numeric', month: 'long', year: 'numeric' })
 export function formatDate(iso: string | null | undefined): string {
   if (!iso) return '—'
   const [y, m, d] = iso.slice(0, 10).split('-').map(Number)

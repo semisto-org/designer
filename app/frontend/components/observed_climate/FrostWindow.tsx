@@ -1,6 +1,7 @@
 import { useId } from 'react'
 import { t } from '@/lib/i18n'
 import { dayOfYear, dayOfYearOf, pencilPath, yearFraction, type ObservedClimateData } from './model'
+import { localeTag } from '@/lib/locale'
 
 const W = 260
 const H = 80
@@ -9,7 +10,7 @@ const X1 = 250
 const BAR_TOP = 26
 const BAR_BOTTOM = 50
 
-const shortDate = new Intl.DateTimeFormat('fr-BE', { day: 'numeric', month: 'short', timeZone: 'UTC' })
+const shortDate = new Intl.DateTimeFormat(localeTag(), { day: 'numeric', month: 'short', timeZone: 'UTC' })
 const short = (doy: number) => shortDate.format(Date.UTC(2001, 0, doy))
 
 /**

@@ -11,6 +11,7 @@ import { CommentComposer } from './CommentComposer'
 import { isBareTap, ownActionsClass } from './ownActions'
 import { refreshThreads } from './threadsStore'
 import { timeAgo } from './time'
+import { localeTag } from '@/lib/locale'
 
 /**
  * One discussion thread: comments, applause, follow toggle and a composer.
@@ -160,7 +161,7 @@ export function CommentThread({ type, id, emptyHint }: { type: ThreadType; id: n
                 <div className="flex flex-wrap items-baseline gap-x-2 text-xs text-loam-500">
                   <span className="font-medium text-loam-800">{comment.author.name}</span>
                   {comment.agent && <AgentByline agent={comment.agent} />}
-                  <time dateTime={comment.createdAt} title={new Date(comment.createdAt).toLocaleString('fr-BE')}>{timeAgo(comment.createdAt)}</time>
+                  <time dateTime={comment.createdAt} title={new Date(comment.createdAt).toLocaleString(localeTag())}>{timeAgo(comment.createdAt)}</time>
                   {comment.editedAt && <span>{t('collab.comments.edited')}</span>}
                   {isNew(comment) && <span className="rounded bg-prune-600 px-1.5 text-[10px] font-semibold uppercase tracking-wide text-white">{t('collab.comments.new')}</span>}
                 </div>

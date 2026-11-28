@@ -7,12 +7,13 @@ import { buttonClass } from '@/components/ui/Button'
 import { PublicFooter } from '@/components/site/PublicFooter'
 import { t } from '@/lib/i18n'
 import type { SharedProps } from '@/types'
+import { sitePath } from '@/lib/sitePaths'
 
 const NAV = [
-  { href: '/fonctionnalites', label: 'public.nav.features' },
-  { href: '/tarifs', label: 'public.nav.pricing' },
+  { href: sitePath('features'), label: 'public.nav.features' },
+  { href: sitePath('pricing'), label: 'public.nav.pricing' },
   { href: '/help', label: 'public.nav.help' },
-  { href: '/open-source', label: 'public.nav.open_source' },
+  { href: sitePath('open_source'), label: 'public.nav.open_source' },
 ]
 
 export default function PublicLayout({ children }: { children: ReactNode }) {
@@ -23,7 +24,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
       <Flash />
       <header className="border-b border-loam-900/10 bg-white/90 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4">
-          <Link href="/" className="flex items-center" aria-label="Semisto Terranova">
+          <Link href={sitePath('home')} className="flex items-center" aria-label="Semisto Terranova">
             <Wordmark />
           </Link>
           <nav className="hidden items-center gap-6 text-[0.95rem] font-medium text-loam-700 md:flex" aria-label={t('site.nav.menu')}>

@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/Card'
 import { Field, Textarea } from '@/components/ui/Field'
 import { t } from '@/lib/i18n'
+import { localeTag } from '@/lib/locale'
 
 type Status = 'pending' | 'accepted' | 'declined' | 'withdrawn'
 type Base = {
@@ -25,7 +26,7 @@ type Sent = Base & { region: string | null; owner: { name: string; email: string
 type Place = { id: number; name: string; sharesPlantedPalette: boolean; acceptsPropagationRequests: boolean }
 type Props = { received: Received[]; sent: Sent[]; places: Place[] }
 
-const date = (iso: string) => new Date(iso).toLocaleDateString('fr-BE', { day: 'numeric', month: 'long', year: 'numeric' })
+const date = (iso: string) => new Date(iso).toLocaleDateString(localeTag(), { day: 'numeric', month: 'long', year: 'numeric' })
 
 /**
  * « Demandes de multiplication »: the requests for scions, cuttings or seeds

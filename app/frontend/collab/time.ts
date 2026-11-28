@@ -1,6 +1,7 @@
-const relative = new Intl.RelativeTimeFormat('fr-BE', { numeric: 'auto' })
-const date = new Intl.DateTimeFormat('fr-BE', { day: 'numeric', month: 'long', year: 'numeric' })
-const dateTime = new Intl.DateTimeFormat('fr-BE', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+import { localeTag } from '@/lib/locale'
+const relative = new Intl.RelativeTimeFormat(localeTag(), { numeric: 'auto' })
+const date = new Intl.DateTimeFormat(localeTag(), { day: 'numeric', month: 'long', year: 'numeric' })
+const dateTime = new Intl.DateTimeFormat(localeTag(), { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })
 
 /** "il y a 5 minutes", "hier", then a plain date after a week. */
 export function timeAgo(iso: string, now = Date.now()): string {

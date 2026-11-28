@@ -2,8 +2,9 @@ import { formatDate, formatDecimal, MONTH_KEYS, strataLabel, todayIso, vocab } f
 import { t } from '@/lib/i18n'
 import { plantedAge, type PlantLine } from '@/palette/plants'
 import { cellValue, statusOf, type PaletteRow } from '@/palette/table'
+import { localeTag } from '@/lib/locale'
 
-const euro = new Intl.NumberFormat('fr-BE', { style: 'currency', currency: 'EUR' })
+const euro = new Intl.NumberFormat(localeTag(), { style: 'currency', currency: 'EUR' })
 export const formatEuro = (n: number) => euro.format(n)
 
 /** Columns drawn right-aligned, with tabular figures. */

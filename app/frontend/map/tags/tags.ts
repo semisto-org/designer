@@ -1,3 +1,4 @@
+import { localeTag } from '../../lib/locale.ts'
 // Free tags on map elements (plants, networks, structures…), shared by the
 // whole map. Pure helpers, no React: the inspector, the elements list and
 // the plant list use them; the server normalizes the same way
@@ -15,7 +16,7 @@ export function normalizeTag(value: string): string {
   return value.normalize('NFC').replace(/\s+/g, ' ').trim()
 }
 
-const key = (tag: string) => normalizeTag(tag).toLocaleLowerCase('fr')
+const key = (tag: string) => normalizeTag(tag).toLocaleLowerCase(localeTag())
 
 export function tagsOf(item: Tagged | null | undefined): string[] {
   const tags = item?.properties.tags
@@ -64,7 +65,7 @@ export function tagCounts(items: Tagged[]): TagCount[] {
       else counts.set(k, { tag, count: 1 })
     }
   }
-  return [...counts.values()].sort((a, b) => a.tag.localeCompare(b.tag, 'fr', { sensitivity: 'base', numeric: true }))
+  return [...counts.values()].sort((a, b) => a.tag.localeCompare(b.tag, localeTag(), { sensitivity: 'base', numeric: true }))
 }
 
 export type TagGroup<T> = { tag: string | null; items: T[] }

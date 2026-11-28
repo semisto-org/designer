@@ -13,6 +13,7 @@ import { t } from '@/lib/i18n'
 import type { BoardPhase, BoardProject, PreviewTask, ProjectPreviewData, StepKind } from '@/types/teamBoard'
 import { boardBase, formatDay, useBoard } from './board'
 import { PhaseIcon, phaseTone } from './PhaseIcon'
+import { localeTag } from '@/lib/locale'
 
 /** Beyond this, a project that has not left its column reads as stuck (as on its card). */
 const STUCK_DAYS = 30
@@ -106,7 +107,7 @@ export function ProjectPreview({ project, onClose, onSettings, onNextStep }: {
 function Subtitle({ data }: { data: ProjectPreviewData }) {
   const parts = [
     data.address,
-    data.areaM2 ? `${new Intl.NumberFormat('fr-BE', { maximumFractionDigits: 0 }).format(data.areaM2)} m²` : null,
+    data.areaM2 ? `${new Intl.NumberFormat(localeTag(), { maximumFractionDigits: 0 }).format(data.areaM2)} m²` : null,
     data.request ? t('team_board.preview.request', { date: formatDay(data.request.createdAt) }) : null,
   ].filter(Boolean)
   return (

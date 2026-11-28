@@ -3,9 +3,10 @@ import type { ReactNode } from 'react'
 import { formatNumber, t } from '@/lib/i18n'
 import type { BudgetLine, OfferInputs, Phase } from '@/types/offers'
 import type { SaveStatus } from './useOfferAutosave'
+import { localeTag } from '@/lib/locale'
 
-const money = new Intl.NumberFormat('fr-BE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 })
-const moneyCents = new Intl.NumberFormat('fr-BE', { style: 'currency', currency: 'EUR', minimumFractionDigits: 2, maximumFractionDigits: 2 })
+const money = new Intl.NumberFormat(localeTag(), { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 })
+const moneyCents = new Intl.NumberFormat(localeTag(), { style: 'currency', currency: 'EUR', minimumFractionDigits: 2, maximumFractionDigits: 2 })
 
 /** Whole euros, the way an offer shows them. */
 export const euros = (value: number | null | undefined) => (value == null ? '—' : money.format(Math.round(value)).replace('-', '−'))

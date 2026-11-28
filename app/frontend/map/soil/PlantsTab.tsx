@@ -15,6 +15,7 @@ import { IndicatorChips, indicatorLabel } from '@/map/soil/IndicatorChips'
 import PhotoObservation from '@/map/soil/PhotoObservation'
 import { soilActions, useSoil, type ObservationDraft } from '@/map/soil/store'
 import type { Abundance, BioObservation, CatalogPlant, PlantSuggestion, SoilIndicatorKey } from '@/types/soil_photos'
+import { localeTag } from '@/lib/locale'
 
 const ABUNDANCES: Abundance[] = ['rare', 'present', 'frequent', 'dominant']
 const EMPTY_DRAFT: ObservationDraft = { speciesName: '', latinName: null, catalogKey: null, plantSpeciesId: null, abundance: 'present', notes: '' }
@@ -377,7 +378,7 @@ function CatalogBrowser({ catalog }: { catalog: CatalogPlant[] }) {
   const provenance = catalog[0]?.provenance ?? ''
   const [filter, setFilter] = useState<SoilIndicatorKey | 'all'>('all')
   const [busyKey, setBusyKey] = useState<string | null>(null)
-  const keys = useMemo(() => Array.from(new Set(catalog.flatMap((p) => p.indicates))).sort((a, b) => indicatorLabel(a).localeCompare(indicatorLabel(b), 'fr')), [catalog])
+  const keys = useMemo(() => Array.from(new Set(catalog.flatMap((p) => p.indicates))).sort((a, b) => indicatorLabel(a).localeCompare(indicatorLabel(b), localeTag())), [catalog])
   const shown = filter === 'all' ? catalog : catalog.filter((p) => p.indicates.includes(filter))
 
   async function seen(plant: CatalogPlant) {

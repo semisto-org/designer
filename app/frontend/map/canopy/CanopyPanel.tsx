@@ -6,10 +6,11 @@ import { formatArea, formatNumber, t } from '@/lib/i18n'
 import { CanopyLegend } from '@/map/canopy/CanopyLegend'
 import { canopyActions, useCanopy, type CanopyReport } from '@/map/canopy/store'
 import { useEditor } from '@/map/editor/EditorContext'
+import { localeTag } from '@/lib/locale'
 
 type Report = Extract<CanopyReport, { available: true }>
 
-const monthYear = new Intl.DateTimeFormat('fr-BE', { month: 'long', year: 'numeric' })
+const monthYear = new Intl.DateTimeFormat(localeTag(), { month: 'long', year: 'numeric' })
 
 /** « septembre 2018 », or « septembre 2018 et mai 2019 » when the imagery spans several dates. */
 function imageryWhen(imagery: NonNullable<Report['imagery']>): string {

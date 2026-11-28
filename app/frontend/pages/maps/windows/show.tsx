@@ -22,6 +22,7 @@ import { askMotion, openCamera, watchHeading, watchPosition, type Heading, type 
 import { EYE_HEIGHT, type WindowScene } from '@/relief/window/windowScene'
 import type { MapData } from '@/types'
 import type { TerrainGridData } from '@/types/relief'
+import { localeTag } from '@/lib/locale'
 
 /** A located photo of the map, to look through. */
 type WindowPhoto = {
@@ -542,8 +543,8 @@ function download(blob: Blob, name: string) {
   setTimeout(() => URL.revokeObjectURL(url), 10_000)
 }
 
-const metres = new Intl.NumberFormat('fr-BE', { maximumFractionDigits: 0 })
-const metresFine = new Intl.NumberFormat('fr-BE', { maximumFractionDigits: 1 })
+const metres = new Intl.NumberFormat(localeTag(), { maximumFractionDigits: 0 })
+const metresFine = new Intl.NumberFormat(localeTag(), { maximumFractionDigits: 1 })
 function formatMetres(value: number): string {
   return `${(value < 10 ? metresFine : metres).format(value)} m`
 }

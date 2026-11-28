@@ -37,6 +37,9 @@ export type EntitlementsData = {
 }
 
 export type SharedProps = {
+  /** The interface language (Localized) and the ones LanguageSwitch offers. */
+  locale: string
+  locales: string[]
   currentUser: CurrentUser | null
   entitlements: EntitlementsData | null
   /** An admin is signed in as this user (« Se connecter en tant que »). */

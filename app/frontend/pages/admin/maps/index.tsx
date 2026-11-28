@@ -10,6 +10,7 @@ import { t } from '@/lib/i18n'
 import { formatDate } from '@/lib/money'
 import { relativeTime } from '@/lib/relativeTime'
 import type { AdminMapCounts, AdminMapStatsRow } from '@/types/admin'
+import { localeTag } from '@/lib/locale'
 
 type Props = { maps: AdminMapStatsRow[] }
 
@@ -37,12 +38,12 @@ const STORAGE: { key: SortKey; storage: StorageKey }[] = [
   { key: 'documentsMb', storage: 'documents' },
 ]
 
-const numbers = new Intl.NumberFormat('fr-BE', { maximumFractionDigits: 1 })
+const numbers = new Intl.NumberFormat(localeTag(), { maximumFractionDigits: 1 })
 
 function sortValue(map: AdminMapStatsRow, key: SortKey): number | string {
   switch (key) {
-    case 'map': return map.name.toLocaleLowerCase('fr')
-    case 'owner': return map.owner.name.toLocaleLowerCase('fr')
+    case 'map': return map.name.toLocaleLowerCase(localeTag())
+    case 'owner': return map.owner.name.toLocaleLowerCase(localeTag())
     case 'area': return map.areaM2 ?? -1
     case 'people': return map.counts.editors + map.counts.viewers
     case 'lastActivity': return map.lastActivityAt ?? ''
@@ -77,12 +78,12 @@ export default function AdminMaps({ maps }: Props) {
   const [sort, setSort] = useState<{ key: SortKey; desc: boolean }>({ key: 'lastActivity', desc: true })
 
   const rows = useMemo(() => {
-    const needle = query.trim().toLocaleLowerCase('fr')
+    const needle = query.trim().toLocaleLowerCase(localeTag())
     const filtered = maps.filter((map) => {
       if (map.archived && !showArchived) return false
       if (!needle) return true
       return [map.name, map.owner.name, map.owner.email, map.region ?? '', map.team ?? '']
-        .some((text) => text.toLocaleLowerCase('fr').includes(needle))
+        .some((text) => text.toLocaleLowerCase(localeTag()).includes(needle))
     })
     return [...filtered].sort((a, b) => {
       const x = sortValue(a, sort.key)

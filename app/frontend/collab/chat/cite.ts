@@ -1,3 +1,4 @@
+import { localeTag } from '../../lib/locale.ts'
 // Citing elements of the map in a message of its discussion (« # »), and
 // reading them back. No imports, so node:test can load it.
 
@@ -38,7 +39,7 @@ export function matchCitables(items: Citable[], query: string, limit = 6): Citab
     if (label.includes(q)) return [{ item, score: 2 }]
     return []
   })
-  return scored.sort((a, b) => a.score - b.score || a.item.label.localeCompare(b.item.label, 'fr')).slice(0, limit).map((s) => s.item)
+  return scored.sort((a, b) => a.score - b.score || a.item.label.localeCompare(b.item.label, localeTag())).slice(0, limit).map((s) => s.item)
 }
 
 /** The cited elements whose « #label » is still in the text, in the order they appear. */

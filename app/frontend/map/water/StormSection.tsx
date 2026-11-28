@@ -10,6 +10,7 @@ import { saveFeature } from '@/map/drawing/save'
 import { useEditor } from '@/map/editor/EditorContext'
 import type { MapFeature } from '@/types'
 import { seasonOf, soilState, stormHistory, toLocalInput, waterOf, type StormCheck, type StormRelief } from './storm'
+import { localeTag } from '@/lib/locale'
 
 
 const WATER = '#0e8fd6'
@@ -17,7 +18,7 @@ const WATER = '#0e8fd6'
 const SLOW_SOIL_MM_H = 15
 // A heavy downpour the station barely saw fell elsewhere than at the station.
 const LOCAL_STORM_MM = 5
-const dateFormat = new Intl.DateTimeFormat('fr-BE', { day: 'numeric', month: 'long', year: 'numeric' })
+const dateFormat = new Intl.DateTimeFormat(localeTag(), { day: 'numeric', month: 'long', year: 'numeric' })
 
 type State = { status: 'loading' } | { status: 'ready'; check: StormCheck } | { status: 'error'; message: string }
 

@@ -15,6 +15,7 @@ import { syncRegionLayers } from '@/map/layers/region'
 import { STATUS_TONE } from '@/pages/request_forms/index'
 import type { RegionLayerData } from '@/types'
 import type { AnswersSchema, RequestDetail, RequestStatus } from '@/types/request_forms'
+import { localeTag } from '@/lib/locale'
 
 const SHEET_OPTIONS: Record<string, string> = {
   profile: 'journey.project.sections.who.fields.profile.options',
@@ -53,7 +54,7 @@ export default function RequestShow({ request: initial, account, schema, statuse
     }
   }
 
-  const hectares = request.areaM2 ? (request.areaM2 / 10_000).toLocaleString('fr-BE', { maximumFractionDigits: 2 }) : null
+  const hectares = request.areaM2 ? (request.areaM2 / 10_000).toLocaleString(localeTag(), { maximumFractionDigits: 2 }) : null
   const steps = statuses.filter((s) => s !== 'declined')
 
   return (

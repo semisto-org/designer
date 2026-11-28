@@ -40,9 +40,12 @@ module Designer
     # Don't generate system test files.
     config.generators.system_tests = nil
 
-    # Interface in French (v1); translation keys in English.
+    # Interface in French and Dutch (config/locales/<area>.fr.yml and
+    # <area>.nl.yml); translation keys in English. A string not yet in Dutch
+    # shows in French (Localized picks the request's language).
     config.i18n.default_locale = :fr
-    config.i18n.available_locales = %i[fr]
+    config.i18n.available_locales = %i[fr nl]
+    config.i18n.fallbacks = [ :fr ]
     config.time_zone = "Brussels"
 
     # Blind copy of every outgoing e-mail to MAIL_BCC_ADDRESS when set (beta follow-up).

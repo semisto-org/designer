@@ -6,6 +6,7 @@ import { t } from '@/lib/i18n'
 import { markdownExtensions } from '@/documents/markdown/extensions'
 import { MarkdownToolbar } from '@/documents/markdown/MarkdownToolbar'
 import type { CollabSession } from '@/documents/markdown/useCollab'
+import { currentLocale } from '@/lib/locale'
 
 /** Typography of a Markdown page, read or written (Tailwind typography, Semisto tokens). */
 export const PAGE_PROSE = clsx(
@@ -70,7 +71,7 @@ export function MarkdownEditor({ content, editable, onChange, onReady, className
     editable,
     immediatelyRender: true,
     shouldRerenderOnTransaction: false,
-    editorProps: { attributes: { lang: 'fr', class: clsx(prose, 'outline-none', editable && 'min-h-[50vh]') } },
+    editorProps: { attributes: { lang: currentLocale(), class: clsx(prose, 'outline-none', editable && 'min-h-[50vh]') } },
     onCreate: ({ editor: e }) => { if (editable && autofocus) window.setTimeout(() => { if (!e.isDestroyed) focusFirstBlank(e) }) },
     onUpdate: ({ editor: e, transaction }) => {
       const sync = transaction.getMeta(ySyncPluginKey) as { isChangeOrigin?: boolean; isUndoRedoOperation?: boolean } | undefined

@@ -20,6 +20,7 @@ import { mapSectors, presentGroups } from '@/map/sectors/SectorsOverlay'
 import { sectorView, useSectorView } from '@/map/sectors/store'
 import { STRATA } from '@/types/plants'
 import type { MapFeature } from '@/types'
+import { localeTag } from '@/lib/locale'
 
 /** The colours of the soil markers on the map (see map/soil/layers). */
 const SOIL_COLORS: Record<SoilMarker, string> = { bioindicators: '#d9a527', samples: '#3d7d42' }
@@ -119,7 +120,7 @@ export default function LayersPanel() {
     })
     const kinds = [...byKind.entries()]
       .map(([kind, { count, color }]) => ({ kind, count, color, label: t(`editor.kinds.${kind}`) }))
-      .sort((a, b) => a.label.localeCompare(b.label, 'fr'))
+      .sort((a, b) => a.label.localeCompare(b.label, localeTag()))
     for (const { kind, count, color, label } of kinds) {
       parts.push({
         key: `kind:${kind}`, label, color, count,
@@ -253,7 +254,7 @@ export default function LayersPanel() {
         <Field label={t('tags.shown_label')} hint={t('tags.shown_hint')}>
           <Select value={shownTag ?? ''} onChange={(e) => setShownTag(e.target.value || null)}>
             <option value="">{t('tags.shown_all')}</option>
-            {shownTag && !tags.some(({ tag }) => tag.toLocaleLowerCase('fr') === shownTag.toLocaleLowerCase('fr')) && <option value={shownTag}>{shownTag}</option>}
+            {shownTag && !tags.some(({ tag }) => tag.toLocaleLowerCase(localeTag()) === shownTag.toLocaleLowerCase(localeTag())) && <option value={shownTag}>{shownTag}</option>}
             {tags.map(({ tag }) => <option key={tag} value={tag}>{tag}</option>)}
           </Select>
         </Field>

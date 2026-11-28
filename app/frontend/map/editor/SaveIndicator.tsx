@@ -4,6 +4,7 @@ import { useEffect } from 'react'
 import { Tooltip } from '@/components/ui/Tooltip'
 import { t } from '@/lib/i18n'
 import { pendingWrites, useSaveStatus } from '@/lib/saveStatus'
+import { localeTag } from '@/lib/locale'
 
 /**
  * The editor saves each change as it is made, with no button: this says so,
@@ -50,5 +51,5 @@ export function SaveIndicator() {
 }
 
 function clock(at: number): string {
-  return new Date(at).toLocaleTimeString('fr-BE', { hour: '2-digit', minute: '2-digit' }).replace(':', ' h ')
+  return new Date(at).toLocaleTimeString(localeTag(), { hour: '2-digit', minute: '2-digit' }).replace(':', ' h ')
 }

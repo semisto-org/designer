@@ -1,0 +1,9 @@
+# Plans and billing in Dutch (twin of billing.fr.yml). Only the interval
+# switch of the pricing page is translated so far; the rest shows in French.
+nl:
+  billing:
+    interval:
+      label: "Betalen"
+      month: "Per maand"
+      year: "Per jaar"
+      per_year: "per jaar"

@@ -9,8 +9,9 @@ import ChangeList, { fieldLabel } from '@/map/feature_updates/ChangeList'
 import { adjustable, adjustedChanges, inputValue, isDeletion, type FeatureUpdateData, type FeatureUpdateHistoryEntry } from '@/map/feature_updates/diff'
 import { acceptUpdate, rejectUpdate, useFeatureUpdates } from '@/map/feature_updates/store'
 import type { MapFeature } from '@/types'
+import { localeTag } from '@/lib/locale'
 
-const formatDate = (iso: string) => new Intl.DateTimeFormat('fr-BE', { dateStyle: 'long' }).format(new Date(iso))
+const formatDate = (iso: string) => new Intl.DateTimeFormat(localeTag(), { dateStyle: 'long' }).format(new Date(iso))
 
 /**
  * In the inspector of an element: the change an AI proposed to it, field by

@@ -20,6 +20,7 @@ import { timeAgo } from '../time'
 import { ChatComposer, type ChatDraft } from './ChatComposer'
 import { tokenizeChat } from './cite'
 import { chatActions } from './chatStore'
+import { localeTag } from '@/lib/locale'
 
 const PHONE = '(max-width: 767px)'
 
@@ -76,7 +77,7 @@ export function ChatMessage({ comment, members, highlighted, editing, busy, onEd
         <p className="flex flex-wrap items-baseline gap-x-2 text-sm text-loam-500">
           <span className="font-medium text-loam-900">{comment.author.name}</span>
           {comment.agent && <AgentByline agent={comment.agent} />}
-          <time dateTime={comment.createdAt} title={new Date(comment.createdAt).toLocaleString('fr-BE')}>{timeAgo(comment.createdAt)}</time>
+          <time dateTime={comment.createdAt} title={new Date(comment.createdAt).toLocaleString(localeTag())}>{timeAgo(comment.createdAt)}</time>
           {comment.editedAt && <span>{t('collab.comments.edited')}</span>}
         </p>
         {editing ? (

@@ -1,0 +1,76 @@
+# « Ecodesign »: what a Terranova page weighs (EcoIndex, measured after each
+# release), on the public page /nl/ecodesign. Twin of ecoconception.fr.yml.
+nl:
+  eco:
+    screens:
+      home: "Startpagina"
+      features: "Functies"
+      pricing: "Prijzen"
+      help: "Helpcentrum"
+      sign_in: "Aanmelden"
+      ecoconception: "Ecodesign"
+      maps: "Mijn kaarten"
+      editor: "Kaarteditor"
+      catalogue: "Plantencatalogus"
+      plant: "Plantenfiche"
+    environments:
+      production: "online"
+      test_copy: "testkopie"
+    ges: "%{value} g CO2e"
+    water: "%{value} cl water"
+    kilobytes: "%{value} kB"
+    requests:
+      one: "%{count} verzoek"
+      other: "%{count} verzoeken"
+    score: "%{score}/100"
+  site:
+    footer:
+      ecoconception: "Ecodesign"
+    seo:
+      ecoconception:
+        title: "Ecodesign"
+        description: "Wat een pagina van Semisto Terranova weegt, gemeten met EcoIndex na elke release, en wat we doen om ze lichter te maken."
+    ecoconception:
+      hero:
+        eyebrow: "Ecodesign"
+        title: "Een sober hulpmiddel om eetbare bossen te laten groeien"
+        lead: "Een voedselbos ontwerpen zou niet zwaar mogen wegen op de planeet. Dit is wat een pagina van Terranova kost, gemeten na elke release, en wat we doen om ze lichter te maken."
+      measures:
+        title: "Wat een pagina weegt"
+        intro: "De EcoIndex-score, van A tot G, houdt rekening met het aantal elementen op de pagina, de verzoeken en het overgedragen gewicht. Ze geeft ook een schatting van de broeikasgassen en het water die elke bekeken pagina verbruikt."
+        columns:
+          screen: "Scherm"
+          grade: "Score"
+          weight: "Gewicht"
+          requests: "Verzoeken"
+          ges: "Per bekeken pagina"
+          trend: "Doorheen de versies"
+        measured_on: "Laatste meting op %{date}."
+        method: "De openbare pagina's worden online gemeten. De werkschermen worden gemeten op een kopie van dezelfde code, met een testtuin van 150 planten."
+        editor_note: "De kaarteditor is het zwaarste scherm: hij laadt de kaart, de luchtfoto en het reliëf van je terrein. Dat is de prijs van een echte plek in plaats van een tekening."
+        empty: "De eerste meting komt met de volgende release."
+        method_link: "De EcoIndex-methode"
+        method_url: "https://www.ecoindex.fr/"
+        trend_label: "Evolutie van de score: %{scores}"
+      choices:
+        title: "Wat we doen"
+        items:
+          - title: "Geen reclame, geen tracking"
+            body: "Geen reclamenetwerk, geen commerciële tracker. Om de bezoeken te tellen één enkele anonieme statistiek, zonder cookie."
+          - title: "Beelden met het juiste gewicht"
+            body: "Je foto's worden verkleind tot hun weergavegrootte en ontdaan van hun metadata. De illustraties van de site zijn in WebP."
+          - title: "Alleen wat het scherm nodig heeft"
+            body: "De code is per scherm opgesplitst, teksten die alleen de server nodig heeft reizen niet mee, en wat niet verandert blijft een jaar in de cache van je browser."
+          - title: "Gegevens bewaard zolang het nut heeft"
+            body: "Bestanden die je AI stuurde en die nooit op een kaart belandden, worden gewist, en de back-up van een verwijderd bestand verdwijnt uiterlijk 90 dagen later."
+          - title: "AI op aanvraag"
+            body: "Er draait geen enkel model op de achtergrond. Je AI werkt via MCP wanneer jij het vraagt, en het in beeld brengen van een foto blijft beperkt door een maandquotum."
+          - title: "Open code"
+            body: "De code is vrij: iedereen kan deze keuzes nagaan en iets beters voorstellen."
+      next:
+        title: "Wat er nog te doen is"
+        items:
+          - "De teksten van de interface scherm per scherm laden, om elke pagina lichter te maken."
+          - "De kaarteditor nog lichter maken, het scherm waar je de meeste tijd doorbrengt."
+          - "De energieverbintenissen van onze hostingpartner publiceren."
+      rgesn: "Deze aanpak volgt het Franse referentiekader voor ecodesign van digitale diensten (RGESN). Eerste zelfevaluatie: oktober 2026."

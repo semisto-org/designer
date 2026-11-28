@@ -9,8 +9,9 @@ import { Card } from '@/components/ui/Card'
 import { THEMED_PROSE_COLORS, themeStyle } from '@/lib/documentTheme'
 import { formatArea, formatLength, formatNumber, t } from '@/lib/i18n'
 import type { ClientSection, DocumentStep, OfferTerms, OfferVersionPageProps } from '@/types/offers'
+import { localeTag } from '@/lib/locale'
 
-const dateFormat = new Intl.DateTimeFormat('fr-BE', { day: 'numeric', month: 'long', year: 'numeric' })
+const dateFormat = new Intl.DateTimeFormat(localeTag(), { day: 'numeric', month: 'long', year: 'numeric' })
 
 /**
  * The client document of an offer: a saved version, or the working offer

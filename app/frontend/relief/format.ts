@@ -1,8 +1,9 @@
+import { localeTag } from '@/lib/locale'
 // Ported from Claudy (MIT, © 2022-2023 Fondation Les 4 Sources) — the small
 // number formatters of `map_relief_controller.js` (French conventions).
 
 export function formatNumber(value: number, digits = 0): string {
-  return Number(value).toLocaleString('fr-BE', { minimumFractionDigits: digits, maximumFractionDigits: digits })
+  return Number(value).toLocaleString(localeTag(), { minimumFractionDigits: digits, maximumFractionDigits: digits })
 }
 
 export function formatVolume(m3: number): string {

@@ -3,6 +3,7 @@ import { type ReactNode, useRef, useState } from 'react'
 import { Bell, Briefcase, Camera, CreditCard, KeyRound, LogOut, Mail, Receipt, Smartphone, Sprout, Sparkles, Trash2, Video } from 'lucide-react'
 import { HelpButton } from '@/components/help/HelpButton'
 import { DocumentThemeLink } from '@/components/documents/DocumentThemeLink'
+import { LanguageSwitch } from '@/components/LanguageSwitch'
 import { Button, ButtonLink } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Field, Input } from '@/components/ui/Field'
@@ -55,6 +56,10 @@ export default function AccountShow({ account }: { account: AccountData }) {
           </Field>
           <Button type="submit" disabled={form.processing || !form.isDirty}>{t('account.save')}</Button>
         </form>
+        <div className="mt-6 border-t border-loam-100 pt-4">
+          <h3 className="font-sans text-sm font-semibold text-loam-900">{t('languages.label')}</h3>
+          <LanguageSwitch className="mt-2" />
+        </div>
       </Card>
 
       <AccountKindCard kind={account.accountKind} />

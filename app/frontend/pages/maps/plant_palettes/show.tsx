@@ -24,6 +24,7 @@ import {
 } from '@/palette/table'
 import { Popover, Toolbar } from '@/palette/Toolbar'
 import type { EntitlementsData, MapData } from '@/types'
+import { localeTag } from '@/lib/locale'
 
 type SavedView = { id: number; name: string; settings: ViewSettings; position: number }
 type Preset = { key: string; name: string; settings: ViewSettings }
@@ -288,7 +289,7 @@ export default function PlantPalettePage({ map, rows: initialRows, plants: initi
 
   const groups = useMemo(() => viewGroups(rows, settings, tags), [rows, settings, tags])
   const shown = groups.flatMap((g) => g.rows)
-  const suppliers = useMemo(() => [...new Set(rows.map((r) => r.supplier).filter((s): s is string => !!s))].sort((a, b) => a.localeCompare(b, 'fr')), [rows])
+  const suppliers = useMemo(() => [...new Set(rows.map((r) => r.supplier).filter((s): s is string => !!s))].sort((a, b) => a.localeCompare(b, localeTag())), [rows])
   const scope = scopeOf(settings.filters)
 
   function exportCsv() {

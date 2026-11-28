@@ -1,6 +1,7 @@
 import { ExternalLink, Sprout } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { t } from '@/lib/i18n'
+import { localeTag } from '@/lib/locale'
 
 /** An outbound link to an official page, opened in a new tab. */
 export function OfficialLink({ href, children }: { href: string | null; children: ReactNode }) {
@@ -41,7 +42,7 @@ export function SubTitle({ children }: { children: ReactNode }) {
 export function formatDate(iso: string | null): string | null {
   if (!iso) return null
   const date = new Date(`${iso}T12:00:00`)
-  return Number.isNaN(date.getTime()) ? null : date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
+  return Number.isNaN(date.getTime()) ? null : date.toLocaleDateString(localeTag(), { day: 'numeric', month: 'long', year: 'numeric' })
 }
 
 export function reasonText(reason: string) {

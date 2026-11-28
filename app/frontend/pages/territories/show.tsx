@@ -23,6 +23,7 @@ import { ItemForm } from '@/territories/ItemForm'
 import { ITEM_LAYER_IDS, installTeamMaps, installTerritoryItems, type MapItem } from '@/territories/layers'
 import type { RegionLayerData } from '@/types'
 import type { TerritoryItemKind, TerritoryShowProps } from '@/types/territories'
+import { localeTag } from '@/lib/locale'
 
 const TABS: TerritoryItemKind[] = ['actor', 'source', 'expectation', 'basin', 'marker', 'lead', 'request']
 const TAB_KEYS: Record<TerritoryItemKind, string> = { actor: 'actors', source: 'sources', expectation: 'expectations', basin: 'basins', marker: 'markers', lead: 'leads', request: 'requests' }
@@ -184,7 +185,7 @@ export default function TerritoryShow(props: TerritoryShowProps) {
 /** Where the commune's relief stands: the AI's catchments wait for it. */
 function ReliefLine({ relief }: { relief: TerritoryShowProps['relief'] }) {
   if (relief.status === 'none') return null
-  const retryAt = relief.retry_at ? new Date(relief.retry_at).toLocaleString('fr-BE', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : ''
+  const retryAt = relief.retry_at ? new Date(relief.retry_at).toLocaleString(localeTag(), { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : ''
   const tone = relief.status === 'failed' || relief.status === 'retrying' ? 'text-clay-700' : 'text-loam-500'
   return (
     <p className={`mt-2 text-sm ${tone}`}>

@@ -8,6 +8,7 @@ import { formatNumber, t } from '@/lib/i18n'
 import { formatDate } from '@/lib/money'
 import { relativeTime } from '@/lib/relativeTime'
 import type { AdminTech } from '@/types/admin'
+import { localeTag } from '@/lib/locale'
 
 type Props = { tech: AdminTech }
 
@@ -68,7 +69,7 @@ export default function AdminTechPage({ tech }: Props) {
         </header>
 
         <div className="grid gap-px bg-white/10 sm:grid-cols-3">
-          <Metric label={t('admin.tech.console.clock')} value={new Date(now).toLocaleTimeString('fr-BE')} />
+          <Metric label={t('admin.tech.console.clock')} value={new Date(now).toLocaleTimeString(localeTag())} />
           <Metric
             label={t('admin.tech.console.uptime')}
             value={tech.version.bootedAt ? formatUptime(Math.max(0, Math.floor((now - Date.parse(tech.version.bootedAt)) / 1000))) : '—'}

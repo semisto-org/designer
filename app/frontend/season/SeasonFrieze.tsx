@@ -9,6 +9,7 @@ import { IconButton } from '@/components/ui/IconButton'
 import { t } from '@/lib/i18n'
 import { addDays, daysBetween, formatDay, isoDay, toDate } from '@/team_board/board'
 import type { BoardStep, StepKind } from '@/types/teamBoard'
+import { localeTag } from '@/lib/locale'
 
 const WEEK = 7
 export const KIND_STYLE: Record<StepKind, string> = {
@@ -26,8 +27,8 @@ const FORECAST_STYLE: Record<StepKind, string> = {
 const stepStyle = (step: { kind: StepKind; forecast?: boolean }) => (step.forecast ? FORECAST_STYLE[step.kind] : KIND_STYLE[step.kind])
 // Projects whose offer is not signed yet: their new steps start as forecasts.
 const unsigned = (project?: SeasonProject) => project?.phase === 'request' || project?.phase === 'offer'
-const monthName = new Intl.DateTimeFormat('fr-BE', { month: 'short' })
-const monthYear = new Intl.DateTimeFormat('fr-BE', { month: 'long', year: 'numeric' })
+const monthName = new Intl.DateTimeFormat(localeTag(), { month: 'short' })
+const monthYear = new Intl.DateTimeFormat(localeTag(), { month: 'long', year: 'numeric' })
 // Twelve months fill the frieze's width; later ones scroll in from the right.
 const VISIBLE_MONTHS = 12
 

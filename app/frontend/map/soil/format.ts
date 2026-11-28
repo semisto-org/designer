@@ -1,7 +1,8 @@
 import type { SoilBand, SoilResultKey } from '@/types/soil_photos'
+import { localeTag } from '@/lib/locale'
 
-const valueFormat = new Intl.NumberFormat('fr-BE', { maximumFractionDigits: 2 })
-const dayFormat = new Intl.DateTimeFormat('fr-BE', { day: 'numeric', month: 'long', year: 'numeric' })
+const valueFormat = new Intl.NumberFormat(localeTag(), { maximumFractionDigits: 2 })
+const dayFormat = new Intl.DateTimeFormat(localeTag(), { day: 'numeric', month: 'long', year: 'numeric' })
 
 /** 6.25 -> « 6,25 », 12 -> « 12 ». */
 export const formatValue = (value: number): string => valueFormat.format(value)

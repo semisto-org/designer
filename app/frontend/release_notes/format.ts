@@ -1,12 +1,13 @@
 import { t } from '@/lib/i18n'
 import type { ReleaseNoteLiker } from '@/types/releaseNotes'
+import { localeTag } from '@/lib/locale'
 
 /** A YYYY-MM-DD day at noon, so no time zone moves it to the day before. */
 export const parseDay = (day: string) => new Date(`${day}T12:00:00`)
 
-const dayFormat = new Intl.DateTimeFormat('fr-BE', { weekday: 'long', day: 'numeric', month: 'long' })
-const longDayFormat = new Intl.DateTimeFormat('fr-BE', { day: 'numeric', month: 'long', year: 'numeric' })
-const monthFormat = new Intl.DateTimeFormat('fr-BE', { month: 'long', year: 'numeric' })
+const dayFormat = new Intl.DateTimeFormat(localeTag(), { weekday: 'long', day: 'numeric', month: 'long' })
+const longDayFormat = new Intl.DateTimeFormat(localeTag(), { day: 'numeric', month: 'long', year: 'numeric' })
+const monthFormat = new Intl.DateTimeFormat(localeTag(), { month: 'long', year: 'numeric' })
 
 /** « jeudi 9 octobre », as written at the top of a notebook page. */
 export const formatDay = (day: string) => dayFormat.format(parseDay(day))

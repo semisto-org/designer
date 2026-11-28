@@ -12,13 +12,14 @@ import { useEditor } from '@/map/editor/EditorContext'
 import { visiblePadding } from '@/map/visiblePadding'
 import { useWeatherStations, weatherStationsActions } from '@/map/weather_stations/store'
 import type { WeatherDay, WeatherStation, WeatherStationsReport, WeatherSummary } from '@/types/weather_stations'
+import { localeTag } from '@/lib/locale'
 
 const NBSP = ' '
 const km = (value: number) => `${formatNumber(value)}${NBSP}km`
 const metres = (value: number) => `${formatNumber(Math.round(value))}${NBSP}m`
 const shortDate = (date: string) => {
   const [y, m, d] = date.split('-').map(Number)
-  return new Intl.DateTimeFormat('fr-BE', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(Date.UTC(y, m - 1, d))
+  return new Intl.DateTimeFormat(localeTag(), { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(Date.UTC(y, m - 1, d))
 }
 
 /**

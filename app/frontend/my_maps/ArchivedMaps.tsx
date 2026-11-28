@@ -2,10 +2,11 @@ import { Link, router } from '@inertiajs/react'
 import { Archive } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { t } from '@/lib/i18n'
+import { localeTag } from '@/lib/locale'
 
 export type ArchivedMap = { id: number; name: string; archivedAt: string; teamId: number | null; canRestore: boolean }
 
-const longDate = new Intl.DateTimeFormat('fr-BE', { day: 'numeric', month: 'long', year: 'numeric' })
+const longDate = new Intl.DateTimeFormat(localeTag(), { day: 'numeric', month: 'long', year: 'numeric' })
 
 /** The maps their owner put away, at the bottom of « Mes cartes »: kept, readable, and brought back when the plan has room. */
 export function ArchivedMaps({ maps }: { maps: ArchivedMap[] }) {

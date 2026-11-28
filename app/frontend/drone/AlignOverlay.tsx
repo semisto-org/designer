@@ -14,6 +14,7 @@ import { layerStore } from '@/map/data/store'
 import { useEditor } from '@/map/editor/EditorContext'
 import { t } from '@/lib/i18n'
 import type { AerialView } from '@/types/drone'
+import { localeTag } from '@/lib/locale'
 
 const SEE_THROUGH = 0.5
 
@@ -110,7 +111,7 @@ function Aligning({ view }: { view: AerialView }) {
             <p className="truncate text-sm font-semibold text-loam-900">{t('drone.align.title', { name: aerialViewLabel(view) })}</p>
             <p className="mt-0.5 text-sm text-loam-700" role="status">{instruction}</p>
             {shift != null && pairs.length === 1 && (
-              <p className="mt-0.5 text-sm text-loam-500">{t('drone.align.shift', { meters: shift.toLocaleString('fr-BE', { maximumFractionDigits: 1 }) })}</p>
+              <p className="mt-0.5 text-sm text-loam-500">{t('drone.align.shift', { meters: shift.toLocaleString(localeTag(), { maximumFractionDigits: 1 }) })}</p>
             )}
             {align.pairs.length === 0 && <p className="mt-1 text-sm text-loam-500">{t('drone.align.outdoor_tip')}</p>}
             {align.error && <p className="mt-1 text-sm text-clay-700" role="alert">{align.error}</p>}

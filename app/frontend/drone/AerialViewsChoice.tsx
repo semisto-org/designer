@@ -12,6 +12,7 @@ import { aerialStore, useAerialState } from '@/drone/store'
 import { t } from '@/lib/i18n'
 import { useEditor } from '@/map/editor/EditorContext'
 import { useMediaQuery } from '@/lib/useMediaQuery'
+import { localeTag } from '@/lib/locale'
 
 export const DRONE_HELP_SLUG = 'la-vue-drone'
 
@@ -109,7 +110,7 @@ function Realign({ viewId }: { viewId: number }) {
       </Button>
       {last?.status === 'done' && (
         <p className="mt-1.5 text-sm text-loam-500">
-          {t('drone.align.last_done', { date: formatCaptureDate(last.at), by: last.by ?? '', meters: (last.shiftM ?? 0).toLocaleString('fr-BE', { maximumFractionDigits: 1 }) })}
+          {t('drone.align.last_done', { date: formatCaptureDate(last.at), by: last.by ?? '', meters: (last.shiftM ?? 0).toLocaleString(localeTag(), { maximumFractionDigits: 1 }) })}
         </p>
       )}
       {last?.status === 'failed' && (

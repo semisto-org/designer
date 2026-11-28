@@ -1,0 +1,33 @@
+# Interface strings in Dutch, twin of fr.yml (same keys). Each feature area
+# has its own pair of files, config/locales/<area>.fr.yml and <area>.nl.yml.
+nl:
+  meta:
+    description: "Breng je terrein in kaart, ontwerp je voedselbos en je permacultuurontwerp, met een AI die de plek kent."
+  nav:
+    maps: "Mijn kaarten"
+    plants: "Planten"
+    help: "Hulp"
+    account: "Mijn account"
+    sign_out: "Afmelden"
+  mailer:
+    place_alt: "De omtrek van « %{name} », getekend als een bladzijde uit een notitieboek"
+    footer: "Semisto Terranova, het online atelier van Semisto om je terrein te leren lezen en er je voedselbos op te ontwerpen."
+  common:
+    close: "Sluiten"
+    delete: "Verwijderen"
+    save: "Opslaan"
+    cancel: "Annuleren"
+    edit: "Bewerken"
+    loading: "Laden…"
+  public:
+    nav:
+      features: "Functies"
+      pricing: "Prijzen"
+      help: "Hulp"
+      open_source: "Open source"
+      sign_in: "Aanmelden"
+      my_maps: "Mijn kaarten"
+    footer:
+      license: "Broncode (AGPL-3.0)"
+      privacy: "Privacy"
+      terms: "Voorwaarden"
