@@ -1,7 +1,7 @@
 import { router, usePage } from '@inertiajs/react'
 import clsx from 'clsx'
 import { Eye, EyeOff, LocateFixed, LocateOff, MousePointer2, ArrowRight } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type RefObject } from 'react'
 import { Avatar } from '@/collab/Avatar'
 import { mapViewHref, type MapViewKey } from '@/components/map_views/MapViews'
 import { IconButton } from '@/components/ui/IconButton'
@@ -111,20 +111,92 @@ export function PresenceAvatars({ mapId, page, selectedName }: { mapId: number; 
 }
 
 /**
- * Tiny faces next to a line (a species in the palette) that someone else
- * has open right now on the same page: « Chris regarde le noyer ».
+ * On a phone, tiny faces in a line (a species in the palette) that someone
+ * else has open right now; wider screens show them in the margin
+ * (PresenceGutter).
  */
 export function FocusFaces({ page, focus }: { page: string; focus: string }) {
   const { peers } = usePresence()
   const here = peopleOf(peers, page).filter((p) => p.page === page && p.focus === focus)
   if (here.length === 0) return null
   return (
-    <span className="inline-flex shrink-0 items-center -space-x-1 print:hidden">
+    <span className="inline-flex shrink-0 items-center -space-x-1 sm:hidden print:hidden">
       {here.map((p) => (
         <span key={p.client} title={p.user.name} className="block rounded-full p-0.5" style={{ backgroundColor: colorFor(p.user.id) }}>
           <Avatar name={p.user.name} url={p.user.avatarUrl} className="h-5 w-5 ring-1 ring-white" />
         </span>
       ))}
     </span>
+  )
+}
+
+/**
+ * Like Notion: in the margin left of a table, the faces of the people who
+ * have a line open right now, level with that line, so the table itself is
+ * left untouched. The lines carry `data-presence="row:…"`; the gutter
+ * follows the frame as it scrolls. On a phone, where there is no margin,
+ * FocusFaces shows them in the line instead.
+ */
+export function PresenceGutter({ frame, page }: { frame: RefObject<HTMLElement | null>; page: string }) {
+  const { peers } = usePresence()
+  const here = peopleOf(peers, page).filter((p) => p.page === page && p.focus)
+  const [spots, setSpots] = useState<{ peer: Peer; top: number }[]>([])
+  const key = here.map((p) => `${p.client}:${p.focus}`).join('|')
+
+  useEffect(() => {
+    const box = frame.current
+    if (!box || here.length === 0) {
+      setSpots([])
+      return
+    }
+    const place = () => {
+      const outer = box.parentElement?.getBoundingClientRect()
+      const view = box.getBoundingClientRect()
+      if (!outer) return
+      const next: { peer: Peer; top: number }[] = []
+      for (const peer of here) {
+        const row = box.querySelector<HTMLElement>(`[data-presence="${CSS.escape(peer.focus!)}"]`)
+        if (!row) continue
+        const r = row.getBoundingClientRect()
+        const middle = r.top + r.height / 2
+        if (middle < view.top + 8 || middle > view.bottom - 8) continue
+        next.push({ peer, top: middle - outer.top })
+      }
+      setSpots(next)
+    }
+    place()
+    let frameId = 0
+    const later = () => {
+      cancelAnimationFrame(frameId)
+      frameId = requestAnimationFrame(place)
+    }
+    box.addEventListener('scroll', later, { passive: true })
+    window.addEventListener('resize', later)
+    const observer = new ResizeObserver(later)
+    observer.observe(box)
+    return () => {
+      cancelAnimationFrame(frameId)
+      box.removeEventListener('scroll', later)
+      window.removeEventListener('resize', later)
+      observer.disconnect()
+    }
+  }, [frame, key])
+
+  if (spots.length === 0) return null
+  // Several people on one line: side by side, the margin grows leftwards.
+  const byTop = new Map<number, Peer[]>()
+  spots.forEach(({ peer, top }) => byTop.set(top, [...(byTop.get(top) ?? []), peer]))
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-y-0 right-full mr-2 hidden w-0 sm:block print:hidden">
+      {[...byTop.entries()].map(([top, people]) => (
+        <span key={top} className="absolute right-0 flex -translate-y-1/2 items-center -space-x-1.5 transition-[top] duration-200" style={{ top }}>
+          {people.map((p) => (
+            <span key={p.client} title={p.user.name} className="block rounded-full p-0.5 shadow-sm" style={{ backgroundColor: colorFor(p.user.id) }}>
+              <Avatar name={p.user.name} url={p.user.avatarUrl} className="h-6 w-6 ring-1 ring-white" />
+            </span>
+          ))}
+        </span>
+      ))}
+    </div>
   )
 }
