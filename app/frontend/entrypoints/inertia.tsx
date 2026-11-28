@@ -25,7 +25,7 @@ router.on('navigate', (event) => {
 })
 
 // A page in Dutch loads its strings before the first render (lib/i18n).
-void loadLocale().then(() => createInertiaApp({
+void loadLocale({ nl: () => import('virtual:rails-locale/nl') }).then(() => createInertiaApp({
   pages: '../pages',
   strictMode: true,
   title: (title) => (title ? `${title} · Semisto Terranova` : 'Semisto Terranova'),

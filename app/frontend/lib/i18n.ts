@@ -27,10 +27,14 @@ export function register(id: string, tree: Dict) {
   for (const [locale, keys] of Object.entries(tree)) locales[locale] = deepMerge(locales[locale] ?? {}, keys as Dict)
 }
 
-/** The strings of the current language, once, before the app renders (entrypoints/inertia.tsx). */
-export function loadLocale(): Promise<void> {
-  if (currentLocale() === 'nl') return import('virtual:rails-locale/nl').then(() => undefined)
-  return Promise.resolve()
+/**
+ * The strings of the current language, once, before the app renders. The
+ * entrypoint hands the loaders (entrypoints/inertia.tsx), so the offline
+ * viewer, built as one classic script, has no chunk to split off.
+ */
+export function loadLocale(loaders: Record<string, () => Promise<unknown>>): Promise<void> {
+  const load = currentLocale() === DEFAULT_LOCALE ? undefined : loaders[currentLocale()]
+  return load ? load().then(() => undefined) : Promise.resolve()
 }
 
 function lookupIn(locale: string, key: string): unknown {
