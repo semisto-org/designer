@@ -101,9 +101,29 @@ module Teams
           closedNote: map.closed_note,
           nextStep: step && { id: step.id, title: step.title, dueOn: step.due_on.iso8601,
                               assignee: step.assignee && person(step.assignee) },
-          overdueTasks: overdue_tasks.fetch(map.id, 0)
+          overdueTasks: overdue_tasks.fetch(map.id, 0),
+          leftToInvoiceCents: map.own_place ? nil : left_to_invoice(map)
         )
       end
+
+      # « Reste à facturer »: what the project's budget (ProjectBudget) has
+      # not invoiced to its client yet, before VAT; nil when nothing is left
+      # or the plan has no « Temps et dépenses ». The accepted offers and the
+      # invoices of every project are read at once.
+      def left_to_invoice(map)
+        version = accepted_versions[map.id]
+        return nil unless version || map.budget_overrides.present?
+        left = ProjectBudget.new(map, invoices: invoices.fetch(map.id, []), expenses: [], entries: [], version:).totals[:leftToInvoiceCents]
+        left if left.to_i.positive? && TimeEntry.enabled_for?(map)
+      end
+
+      def accepted_versions
+        @accepted_versions ||= OfferVersion.joins(:offer).where(offers: { map_id: ids }, status: "accepted")
+                                           .order(:number).select("offer_versions.*, offers.map_id AS board_map_id")
+                                           .index_by(&:board_map_id)
+      end
+
+      def invoices = @invoices ||= ProjectInvoice.where(map_id: ids).group_by(&:map_id)
 
       # Each map's first pending task with a date (MapBoard#next_step_task),
       # for every map at once. Season steps are calendar spans, not steps.

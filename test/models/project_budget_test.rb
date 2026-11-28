@@ -74,8 +74,13 @@ class ProjectBudgetTest < ActiveSupport::TestCase
   end
 
   test "the client's side keeps budgets and invoices, never what was done" do
+    assert_nil ProjectBudget.new(@map).for_client
+    @map.update!(budget_overrides: { "services" => 300_000 })
+    @map.project_invoices.create!(number: "F1", issued_on: Date.current, services_cents: 100_000, plants_cents: 20_000)
     view = ProjectBudget.new(@map).for_client
-    refute view[:items].first.key?(:spentCents)
-    refute view[:items].first.key?(:hours)
+    assert_equal %w[services plants], view[:items].map { _1[:key] }
+    services = view[:items].first
+    assert_equal({ key: "services", budgetCents: 300_000, invoicedCents: 100_000, leftToInvoiceCents: 200_000, status: "partly" }, services)
+    assert_equal 180_000, view[:totals][:leftToInvoiceCents]
   end
 end

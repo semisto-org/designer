@@ -11,7 +11,13 @@ import { t } from '@/lib/i18n'
 import { ExpenseForm, payerLabel } from '@/time_entries/ExpenseForm'
 import { ExpenseList } from '@/time_entries/ExpenseList'
 import { formatEuros, formatShortDate } from '@/time_entries/format'
-import type { Expense, ExpenseCatalog, Payer, Phase } from '@/time_entries/types'
+import type { BudgetItem, Expense, ExpenseCatalog, Payer, Phase } from '@/time_entries/types'
+
+/** Per budget item, what was agreed, invoiced and left: never what was done, costs or margin. */
+type ClientBudget = {
+  items: Pick<BudgetItem, 'key' | 'budgetCents' | 'invoicedCents' | 'leftToInvoiceCents' | 'status'>[]
+  totals: { budgetCents: number | null; invoicedCents: number; leftToInvoiceCents: number | null }
+}
 
 type Props = {
   map: { id: number; name: string; role: string; teamId: number | null; offerBuilder: boolean; teamName?: string | null; timeEntries: boolean }
@@ -22,6 +28,8 @@ type Props = {
   byPayer: { paidBy: Payer; amountCents: number | null; totalCents: number | null; count: number }[]
   /** The client's own purchases. */
   totals: { amountCents: number; vatCents: number; totalCents: number }
+  /** Null while no item has a budget nor an invoice. */
+  budget: ClientBudget | null
   canWrite: boolean
   expenseCatalog: ExpenseCatalog
   today: string
@@ -33,7 +41,7 @@ type Props = {
  * garden and who paid, and their own purchases to add. Never names, hours
  * or rates.
  */
-export default function ClientProgress({ map, version, phases, expenses, byPayer, totals, canWrite, expenseCatalog, today }: Props) {
+export default function ClientProgress({ map, version, phases, expenses, byPayer, totals, budget, canWrite, expenseCatalog, today }: Props) {
   const [adding, setAdding] = useState(false)
   const reload = () => router.reload({ only: ['expenses', 'byPayer', 'totals'] })
 
@@ -76,6 +84,8 @@ export default function ClientProgress({ map, version, phases, expenses, byPayer
           </ol>
         )}
       </section>
+
+      {budget && <BudgetCard budget={budget} />}
 
       <section aria-labelledby="expenses" className="mt-6 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-loam-900/10 sm:p-5">
         <header className="flex flex-wrap items-center justify-between gap-2">
@@ -123,5 +133,53 @@ export default function ClientProgress({ map, version, phases, expenses, byPayer
         )}
       </Dialog>
     </div>
+  )
+}
+
+/**
+ * « Le budget »: per item of the project's budget, how much of what was
+ * agreed has been invoiced, and what is left. Amounts before VAT, like the
+ * offer and the invoices.
+ */
+function BudgetCard({ budget }: { budget: ClientBudget }) {
+  const { totals } = budget
+  return (
+    <section aria-labelledby="budget" className="mt-6 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-loam-900/10 sm:p-5">
+      <header className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="budget" className="font-serif text-xl font-semibold text-prune-800">{t('time_entries.client.budget_title')}</h2>
+        {totals.leftToInvoiceCents != null && totals.leftToInvoiceCents > 0 && (
+          <p className="text-sm text-loam-700">{t('time_entries.budget.left', { amount: formatEuros(totals.leftToInvoiceCents, true) })}</p>
+        )}
+      </header>
+      <p className="mt-1 text-sm text-loam-600">{tf('time_entries.client.budget_intro')}</p>
+      <ul className="mt-4 space-y-4">
+        {budget.items.map((item) => {
+          const pct = item.budgetCents ? Math.min(100, Math.round((item.invoicedCents / item.budgetCents) * 100)) : item.invoicedCents > 0 ? 100 : 0
+          const done = item.status === 'invoiced' || item.status === 'over'
+          return (
+            <li key={item.key}>
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                <p className="font-medium text-loam-900">{t(`time_entries.budget.items.${item.key}`)}</p>
+                <p className="text-sm tabular-nums text-loam-700">
+                  {t('time_entries.budget.invoiced', { amount: formatEuros(item.invoicedCents, true) })}
+                  {item.budgetCents != null && <> {t('time_entries.budget.budgeted', { amount: formatEuros(item.budgetCents, true) })}</>}
+                </p>
+              </div>
+              <div
+                className="mt-1.5 h-3 overflow-hidden rounded-full bg-loam-100"
+                role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={t(`time_entries.budget.items.${item.key}`)}
+              >
+                <div className={clsx('h-full rounded-full', done ? 'bg-leaf-600' : 'bg-leaf-500')} style={{ width: `${pct}%` }} />
+              </div>
+              <p className={clsx('mt-1 text-sm', done ? 'text-leaf-700' : 'text-loam-500')}>
+                {item.leftToInvoiceCents
+                  ? t('time_entries.budget.left', { amount: formatEuros(item.leftToInvoiceCents, true) })
+                  : t(`time_entries.budget.statuses.${item.status}`)}
+              </p>
+            </li>
+          )
+        })}
+      </ul>
+    </section>
   )
 }

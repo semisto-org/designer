@@ -8,7 +8,9 @@
 #
 # The client (a viewer) reads another page, once the team turned on
 # « Montrer au client »: each phase's progress in %, the expenses and who
-# paid them, and their own purchases to add. Never names, rates or hours.
+# paid them, and their own purchases to add; and per budget item, what was
+# agreed, invoiced and left to invoice. Never names, rates, hours, costs or
+# margin.
 module Maps
   class TimeEntriesController < ApplicationController
     include MapScoped
@@ -91,6 +93,7 @@ module Maps
           phases:,
           expenses: expenses.map { expense_json(_1, client: true) },
           **summary.for_client,
+          budget: ProjectBudget.new(@map, expenses:, entries: []).for_client,
           canWrite: writable?, expenseCatalog: expense_catalog.merge(payers: [ "client" ]),
           today: Date.current.iso8601
         }

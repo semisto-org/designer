@@ -84,6 +84,8 @@ fr:
       no_outline: "Lieu à situer"
       declined: "La demande de %{name} est refusée."
     frieze:
+      left_to_invoice: "%{amount} à facturer"
+      left_to_invoice_hint: "Le budget du projet pas encore facturé au client, hors TVA"
       title: "Les projets"
       empty_column: "Glisse un projet ici"
       empty: "Aucune carte dans l'équipe. Une carte confiée à l'équipe arrive ici, en « Design »."

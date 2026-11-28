@@ -45,6 +45,18 @@ class Maps::TimeEntriesControllerTest < ActionDispatch::IntegrationTest
     refute props.to_json.include?(@designer.display_name)
   end
 
+  test "the client reads, per budget item, what was agreed, invoiced and left" do
+    @map.update!(time_shared_with_client: true, budget_overrides: { "services" => 300_000 })
+    @map.project_invoices.create!(number: "F1", issued_on: Date.current, services_cents: 100_000)
+    @map.project_expenses.create!(user: @designer, spent_on: Date.current, label: "Analyse", category: "analysis", amount_cents: 9_000, paid_by: "team")
+    sign_in_as users(:alice)
+    get map_time_entries_path(@map), headers: inertia_headers
+    budget = response.parsed_body["props"]["budget"]
+    assert_equal [ { "key" => "services", "budgetCents" => 300_000, "invoicedCents" => 100_000, "leftToInvoiceCents" => 200_000, "status" => "partly" } ], budget["items"]
+    refute budget.to_json.include?("spent")
+    refute budget.to_json.include?("F1")
+  end
+
   test "the client reads what the team bought without its price, supplier or note" do
     @map.project_expenses.create!(user: @designer, spent_on: Date.current, label: "Plants de haie", supplier: "Pépinière Dupont",
                                   note: "Garder la marge pour nous", category: "plants", amount_cents: 18_000, paid_by: "rebilled")

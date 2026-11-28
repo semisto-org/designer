@@ -96,6 +96,12 @@ class McpTimeEntriesTest < ActionDispatch::IntegrationTest
     assert_equal 30.0, data["expenses"].find { _1["label"] == "Paille" }["amount_eur"]
     assert_equal 30.0, data["own_purchases_eur"]
     refute data["by_payer"].find { _1["paid_by"] == "rebilled" }.key?("amount_eur")
+    assert_nil data["budget"]
+    @map.update!(budget_overrides: { "plants" => 100_000 })
+    @map.project_invoices.create!(number: "F1", issued_on: Date.current, plants_cents: 40_000)
+    data, = call_tool(@client, "list_time_entries", { map_id: @map.id })
+    assert_equal [ { "item" => "plants", "budget_eur" => 1000.0, "invoiced_eur" => 400.0, "left_to_invoice_eur" => 600.0, "status" => "partly" } ], data["budget"]["items"]
+    assert_equal 600.0, data["budget"]["left_to_invoice_eur"]
 
     data, error = call_tool(@designer, "list_time_entries", { map_id: @map.id })
     refute error, data
