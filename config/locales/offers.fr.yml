@@ -1,6 +1,10 @@
 fr:
   offers:
     panel_title: "Offre"
+    live:
+      someone: "Quelqu’un de l’équipe"
+      clash: "%{name} a changé les mêmes champs que toi au même moment : ta saisie est gardée, le reste de ses changements aussi. Jette un œil avant d’enregistrer une version."
+      taken: "%{name} a commencé l’offre en même temps que toi : voici sa version, reprends ta dernière saisie."
     errors:
       no_access: "Le constructeur d’offre est réservé à qui chiffre le projet : l’équipe de la carte, ou son propriétaire avec une formule pro."
       stale: "Quelqu’un d’autre de l’équipe a modifié l’offre en même temps. Voici sa version."

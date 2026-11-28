@@ -1,0 +1,27 @@
+# Dutch twin of live.fr.yml (working together live on a map).
+nl:
+  live:
+    presence:
+      label: "Nu op deze kaart"
+      here_on_map: "op de kaart"
+      here_on_view: "op « %{view} »"
+      editing: "heeft « %{name} » geselecteerd"
+      follow: "Volg zijn of haar weergave"
+      unfollow: "Stop met volgen"
+      cursor_show: "Toon de cursor"
+      cursor_hide: "Verberg de cursor"
+      join: "Ga mee naar « %{view} »"
+      working_here: "%{name} werkt hier"
+      follow_hint: "« Volg zijn of haar weergave » en de cursor stel je in vanaf de kaart."
+      following: "Je volgt de weergave van %{name}"
+      stop: "Stoppen"
+      more:
+        one: "+ 1 andere"
+        other: "+ %{count} anderen"
+    shelves:
+      photos_added:
+        one: "Er is net 1 nieuwe foto binnengekomen."
+        other: "Er zijn net %{count} nieuwe foto's binnengekomen."
+      documents_added:
+        one: "Er is net 1 nieuw document binnengekomen."
+        other: "Er zijn net %{count} nieuwe documenten binnengekomen."

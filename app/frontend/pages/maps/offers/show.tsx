@@ -1,6 +1,7 @@
-import { Head } from '@inertiajs/react'
+import { Head, usePage } from '@inertiajs/react'
 import { Eye, X } from 'lucide-react'
 import { Component, useState, type ReactNode } from 'react'
+import { PresenceSection } from '@/collab/presence/PresenceSection'
 import { HelpButton } from '@/components/help/HelpButton'
 import { MapViewHeader } from '@/components/map_views/MapViews'
 import { CoManagementCard } from '@/components/offers/CoManagementCard'
@@ -18,6 +19,8 @@ import { Button, ButtonLink } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/Card'
 import { api } from '@/lib/api'
 import { t } from '@/lib/i18n'
+import { useMapActivity } from '@/lib/mapActivity'
+import type { SharedProps } from '@/types'
 import type { OfferData, OfferMeasures, OfferPageProps, OfferResult, OfferVersionSummary } from '@/types/offers'
 
 /**
@@ -69,6 +72,13 @@ function Builder({ map, team, offer, measures: initialMeasures, result: initialR
   const { inputs, setInputs, measures, result, status } = autosave
   const [versions, setVersions] = useState<OfferVersionSummary[]>(initialVersions ?? [])
   const [notice, setNotice] = useState<string | null>(null)
+  const userId = usePage<SharedProps>().props.currentUser?.id
+
+  // A teammate on the same page: their changes arrive here and merge with ours.
+  useMapActivity(map.id, 'offer', userId, (batch) => {
+    if (batch.others.length === 0 && !batch.reconnected) return
+    void autosave.refresh().then((next) => { if (next) setVersions(next) }).catch(() => {})
+  })
   const latest = versions.reduce<OfferVersionSummary | null>((best, version) => (!best || version.number > best.number ? version : best), null)
 
   async function restore(number: number) {
@@ -128,31 +138,33 @@ function Builder({ map, team, offer, measures: initialMeasures, result: initialR
       <div className="lg:hidden"><PrecisionCard mapId={map.id} precision={result.precision} /></div>
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="min-w-0 space-y-6">
-          <TerrainCard map={map} inputs={inputs} measures={measures} pricing={autosave.pricing} readOnly={readOnly} onChange={setInputs} />
-          <div id="internal" className="scroll-mt-6">
+          <PresenceSection page="offer" id="terrain"><TerrainCard map={map} inputs={inputs} measures={measures} pricing={autosave.pricing} readOnly={readOnly} onChange={setInputs} /></PresenceSection>
+          <PresenceSection page="offer" id="internal"><div id="internal" className="scroll-mt-6">
             <InternalCard
               mapId={map.id} inputs={inputs} measures={measures} result={result} catalog={catalog} pricing={autosave.pricing}
               templates={templates ?? []} templateId={autosave.templateId} onTemplate={autosave.setTemplate}
               readOnly={readOnly} onChange={setInputs}
             />
-          </div>
+          </div></PresenceSection>
           {result.phases.map((phase) => (
-            <PhaseCard key={phase.key} phase={phase} complexity={result.complexity} inputs={inputs} readOnly={readOnly} onChange={setInputs} />
+            <PresenceSection key={phase.key} page="offer" id={`phase-${phase.key}`}>
+              <PhaseCard phase={phase} complexity={result.complexity} inputs={inputs} readOnly={readOnly} onChange={setInputs} />
+            </PresenceSection>
           ))}
-          {result.totals.planting_included !== false && <PlantsCard inputs={inputs} result={result} readOnly={readOnly} onChange={setInputs} />}
-          <CoManagementCard inputs={inputs} result={result} readOnly={readOnly} onChange={setInputs} />
-          <div id="document" className="scroll-mt-6">
+          {result.totals.planting_included !== false && <PresenceSection page="offer" id="plants"><PlantsCard inputs={inputs} result={result} readOnly={readOnly} onChange={setInputs} /></PresenceSection>}
+          <PresenceSection page="offer" id="co-management"><CoManagementCard inputs={inputs} result={result} readOnly={readOnly} onChange={setInputs} /></PresenceSection>
+          <PresenceSection page="offer" id="document"><div id="document" className="scroll-mt-6">
             <DocumentCard
               mapId={map.id} inputs={inputs} base={autosave.pricing.documentBlocks} readOnly={readOnly} onChange={setInputs}
               beforeLeave={autosave.flush} onAdopt={(data) => autosave.adopt(data, true)}
             />
-          </div>
+          </div></PresenceSection>
         </div>
         <aside className="space-y-6 lg:sticky lg:top-6 lg:self-start">
           <div className="hidden lg:block"><PrecisionCard mapId={map.id} precision={result.precision} /></div>
           <Warnings warnings={result.warnings} />
           <TotalsCard result={result} />
-          <div id="versions" className="scroll-mt-6">
+          <PresenceSection page="offer" id="versions"><div id="versions" className="scroll-mt-6">
             <VersionsCard
               mapId={map.id}
               versions={versions}
@@ -162,7 +174,7 @@ function Builder({ map, team, offer, measures: initialMeasures, result: initialR
               onRestore={restore}
               notify={setNotice}
             />
-          </div>
+          </div></PresenceSection>
         </aside>
       </div>
 

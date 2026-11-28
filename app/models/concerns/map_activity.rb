@@ -7,7 +7,7 @@
 module MapActivity
   extend ActiveSupport::Concern
 
-  SCOPES = %w[photos documents palette].freeze
+  SCOPES = %w[photos documents palette offer].freeze
 
   class_methods do
     def map_activity(scope)

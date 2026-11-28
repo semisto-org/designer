@@ -3,6 +3,7 @@ require_relative "../../test_helpers/teams_test_helper"
 
 # The offer builder: who may use it, page, autosave, pricing, versions.
 class Maps::OffersControllerTest < ActionDispatch::IntegrationTest
+  include ActionCable::TestHelper
   setup do
     @map = maps(:ahinvaux) # owner: michael, viewer: alice
     @owner = users(:michael)
@@ -111,6 +112,25 @@ class Maps::OffersControllerTest < ActionDispatch::IntegrationTest
     patch map_offer_path(@map), params: { offer: { inputs: { settings: { designers: 1 } }, lock_version: 0 } }, as: :json
     assert_response :conflict
     assert_equal 2, response.parsed_body["offer"]["inputs"]["settings"]["designers"]
+  end
+
+  test "a teammate's save is announced to the map's open pages, which read the whole offer back" do
+    @map.update!(organization: @team)
+    sign_in_as @colleague
+    stream = MapActivityChannel.broadcasting_for(@map)
+    assert_difference -> { broadcasts(stream).size } do
+      patch map_offer_path(@map), params: { offer: { inputs:, lock_version: 0 } }, as: :json
+    end
+    hint = JSON.parse(broadcasts(stream).last)
+    assert_equal [ "offer", "offer", @colleague.id ], hint.values_at("scope", "type", "actorId")
+
+    sign_in_as @owner
+    get map_offer_path(@map, format: :json, live: 1)
+    assert_response :success
+    body = response.parsed_body
+    assert_equal 2, body["offer"]["inputs"]["settings"]["designers"]
+    assert_equal @map.offer.lock_version, body["offer"]["lockVersion"]
+    assert body["result"]["totals"].present?
   end
 
   test "versions: save V1, change, save V2, mark sent, restore V1, read it" do

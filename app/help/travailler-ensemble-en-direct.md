@@ -1,6 +1,6 @@
 ---
 title: "Travailler ensemble en direct"
-summary: "Être plusieurs sur la même carte en même temps, voir qui est là, suivre sa vue et voir arriver ses dessins, ses photos et sa palette sans recharger."
+summary: "Être plusieurs sur la même carte en même temps, voir qui est là, suivre sa vue et voir arriver ses dessins, ses photos, sa palette et l'offre sans recharger."
 category: Partager et collaborer
 order: 74
 ---
@@ -13,6 +13,7 @@ En visio, sur le terrain avec un collègue resté au bureau, ou à deux sur un m
 - **Photos et vidéos** : une photo prise sur le terrain avec le téléphone arrive sur la carte et dans *Photos*, avec un petit message « 1 nouvelle photo vient d'arriver ».
 - **Documents** : un document ajouté, renommé ou retiré.
 - **Palette végétale** : une espèce ajoutée, son rôle, sa strate, ou un plant placé sur la carte.
+- **Offre** : chaque chiffre, ligne, trajet ou texte que l'autre change. Si vous enregistrez au même moment, Terranova garde les deux : rien n'est écrasé. Si vous avez touché exactement le même champ, ta saisie est gardée et un message te le dit.
 - La **discussion** de la carte et les documents écrits à plusieurs, comme avant.
 
 Si ta connexion a coupé un moment (ordinateur en veille, wifi, onglet resté derrière la visio), la carte rattrape seule ce qui a changé pendant ton absence dès que tu y reviens.
@@ -22,7 +23,8 @@ Si ta connexion a coupé un moment (ordinateur en veille, wifi, onglet resté de
 En haut de la carte, à côté de **Partager**, et en haut de chaque vue du projet (*Palette végétale*, *Photos*…), un rond par personne présente, entouré de sa couleur. Survole-le pour voir où elle est ; un rond plus pâle veut dire qu'elle est sur une autre vue.
 
 - Sur la carte, **l'élément qu'elle a sélectionné** est entouré de sa couleur, avec son prénom : vous ne modifiez pas la même haie en même temps.
-- Sur la palette, son visage s'affiche à côté de **l'espèce qu'elle a ouverte**.
+- Sur la palette, son visage s'affiche dans la marge, **à hauteur de l'espèce qu'elle a ouverte**.
+- Sur l'offre, **la partie où elle travaille** (terrain, fiche interne, une phase, le document…) est entourée de sa couleur, avec « Chris travaille ici ».
 
 ## Suivre sa vue, voir son curseur
 

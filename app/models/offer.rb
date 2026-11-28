@@ -9,6 +9,9 @@
 # Never for the client: on a team map, for its members; on any other map,
 # for its owner with a professional plan (Offer.usable_by?).
 class Offer < ApplicationRecord
+  include MapActivity
+  map_activity :offer
+
   belongs_to :map
   belongs_to :offer_template, optional: true
   belongs_to :updated_by, class_name: "User", optional: true
