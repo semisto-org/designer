@@ -51,6 +51,7 @@ import DrawingToolbar from '@/map/drawing/DrawingToolbar'
 import ExportMenu from '@/map/drawing/ExportMenu'
 import LiveSync from '@/map/drawing/LiveSync'
 import LiveShelves from '@/map/drawing/LiveShelves'
+import SinceVisitOverlay from '@/map/since/SinceVisitOverlay'
 import AerialViewsOverlay from '@/drone/AerialViewsOverlay'
 import TransferNotice from '@/transfer/TransferNotice'
 import PlanImagesOverlay from '@/map/plan_images/PlanImagesOverlay'
@@ -192,6 +193,7 @@ export const OVERLAYS: EditorSlot[] = [
   { id: 'drawing-live', component: LiveSync, order: 90 },
   { id: 'presence', component: PresenceOverlay, order: 89 },
   { id: 'live-shelves', component: LiveShelves, order: 89.5 },
+  { id: 'since-visit', component: SinceVisitOverlay, order: 91 },
   { id: 'aerial-views', component: AerialViewsOverlay, order: 1 },
   { id: 'plan-images', component: PlanImagesOverlay, order: 2 },
   { id: 'gps-accuracy', component: GpsAccuracyOverlay, order: 15 },

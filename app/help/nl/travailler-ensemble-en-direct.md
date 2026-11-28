@@ -48,6 +48,10 @@ Klik op iemands rondje:
 
 Niets hiervan wordt bewaard: Terranova vergeet wie er was zodra die persoon de kaart sluit (hoogstens een minuut later), en jouw weergave of cursor gaat alleen naar wie gevraagd heeft die te volgen.
 
+## Wat er veranderd is sinds je bezoek
+
+Kom je terug op een kaart waaraan anderen gewerkt hebben, dan vertelt een kaartje wat er sinds je vorige bezoek veranderd is: wie eraan werkte, de toegevoegde, gewijzigde of verwijderde elementen, nieuwe foto's, documenten, taken en berichten. **Toon ze op de kaart** omcirkelt de nieuwe of gewijzigde elementen en zoomt erop in. Na een korte afwezigheid verschijnt er niets, en ook niet voor wat je zelf gedaan hebt.
+
 ## Kijk hier
 
 In een videogesprek hoef je niet meer « linksboven, naast de poel » te beschrijven: klik op de **hand** naast de gezichten, en dan op de plek op de kaart of de regel (een taak, een soort…) die je wilt tonen. Bij de anderen pulseert die plek een paar seconden met je voornaam. Zitten ze op een andere weergave, dan stelt een bericht hun **Ga erheen** voor. Esc annuleert.

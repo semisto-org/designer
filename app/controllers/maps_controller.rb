@@ -70,9 +70,15 @@ class MapsController < ApplicationController
   end
 
   def show
-    MapVisit.record(Current.user, @map) if request.format.html? && !impersonating?
+    since_visit = nil
+    if request.format.html? && !impersonating?
+      # What the others did since this person's last visit, read before this visit is recorded.
+      since_visit = MapChanges.since_visit(@map, Current.user, MapVisit.find_by(user: Current.user, map: @map)&.opened_at)
+      MapVisit.record(Current.user, @map)
+    end
     render inertia: "maps/show", props: {
       map: @map.as_inertia(Current.user).merge(readOnlyByPlan: @map.read_only_by_plan?, chat: @map.chat_member?(Current.user)),
+      sinceVisit: since_visit,
       layers: @map.region.catalogue.enabled.map(&:as_inertia),
       features: @map.features.where.not(status: "rejected").map(&:as_geojson),
       mapEntitlements: map_entitlements.as_json,
