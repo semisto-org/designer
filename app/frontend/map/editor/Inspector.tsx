@@ -1,6 +1,6 @@
 import { ChevronRight, Copy, CopyCheck, Trash2, X } from 'lucide-react'
 import clsx from 'clsx'
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Button } from '@/components/ui/Button'
 import { Field, Input, Textarea } from '@/components/ui/Field'
 import { formatArea, formatLength, t } from '@/lib/i18n'
@@ -28,9 +28,14 @@ export function Inspector({ feature, frame = 'map', lead }: { feature: MapFeatur
   const p = feature.properties
   const [name, setName] = useState(p.name ?? '')
   const [notes, setNotes] = useState(p.notes ?? '')
+  // A teammate's change arrives live: never over the field this tab is typing in.
+  const typing = useRef<'name' | 'notes' | null>(null)
+  const shownId = useRef(p.id)
   useEffect(() => {
-    setName(p.name ?? '')
-    setNotes(p.notes ?? '')
+    const other = shownId.current !== p.id
+    shownId.current = p.id
+    if (other || typing.current !== 'name') setName(p.name ?? '')
+    if (other || typing.current !== 'notes') setNotes(p.notes ?? '')
   }, [p.id, p.name, p.notes])
   // A rounded surface is measured as drawn, like the area written on the map.
   const m = measure(displayGeometry(feature))
@@ -84,10 +89,10 @@ export function Inspector({ feature, frame = 'map', lead }: { feature: MapFeatur
   const fields = (
     <>
       <Field label={t('editor.inspector.name')}>
-        <Input value={name} disabled={!editor.canEdit} onChange={(e) => setName(e.target.value)} onBlur={() => save({ name })} />
+        <Input value={name} disabled={!editor.canEdit} onChange={(e) => setName(e.target.value)} onFocus={() => { typing.current = 'name' }} onBlur={() => { typing.current = null; save({ name }) }} />
       </Field>
       <Field label={t('editor.inspector.notes')}>
-        <Textarea rows={3} value={notes} disabled={!editor.canEdit} onChange={(e) => setNotes(e.target.value)} onBlur={() => save({ notes })} />
+        <Textarea rows={3} value={notes} disabled={!editor.canEdit} onChange={(e) => setNotes(e.target.value)} onFocus={() => { typing.current = 'notes' }} onBlur={() => { typing.current = null; save({ notes }) }} />
       </Field>
       <dl className="grid grid-cols-2 gap-2 text-sm">
         {m.area != null && <div><dt className="text-xs text-loam-500">{t('editor.measure.area')}</dt><dd>{formatArea(m.area)}</dd></div>}

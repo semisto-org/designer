@@ -38,7 +38,8 @@ module Maps
         render_errors @feature
       end
     rescue ActiveRecord::StaleObjectError
-      render json: { message: t("maps.errors.stale"), feature: @feature.reload.as_geojson }, status: :conflict
+      @feature.reload
+      render json: { message: t("maps.errors.stale"), feature: @feature.as_geojson, updatedBy: @feature.updated_by&.name }, status: :conflict
     end
 
     # To the trash: « Annuler » brings it back (restore) for MapFeature::Trash::KEEP_FOR.

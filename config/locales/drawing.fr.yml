@@ -590,6 +590,8 @@ fr:
     live:
       changed_selected: "Cet élément vient d'être modifié par quelqu'un d'autre."
       removed_selected: "Cet élément vient d'être supprimé par quelqu'un d'autre."
+      someone: "Quelqu’un de l’équipe"
+      clash: "%{name} a modifié cet élément en même temps que toi : vos deux changements sont gardés, et ta valeur l’emporte là où vous avez touché la même chose."
       caught_up:
         one: "Carte remise à jour : 1 changement fait pendant ton absence."
         other: "Carte remise à jour : %{count} changements faits pendant ton absence."

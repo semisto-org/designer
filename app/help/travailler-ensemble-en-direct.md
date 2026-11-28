@@ -9,7 +9,7 @@ En visio, sur le terrain avec un collègue resté au bureau, ou à deux sur un m
 
 ## Ce qui arrive en direct
 
-- **Sur la carte** : chaque zone, haie, mare ou plante dessinée, déplacée ou supprimée.
+- **Sur la carte** : chaque zone, haie, mare ou plante dessinée, déplacée ou supprimée. Si vous modifiez le même élément au même moment (l'un le renomme, l'autre écrit ses notes), les deux changements sont gardés ; si vous avez touché exactement la même chose, ta valeur l'emporte et un message te le dit. Le champ où tu écris n'est jamais remplacé par celui de l'autre.
 - **Photos et vidéos** : une photo prise sur le terrain avec le téléphone arrive sur la carte et dans *Photos*, avec un petit message « 1 nouvelle photo vient d'arriver ».
 - **Documents** : un document ajouté, renommé ou retiré.
 - **Palette végétale** : une espèce ajoutée, son rôle, sa strate, ou un plant placé sur la carte.
