@@ -590,3 +590,6 @@ fr:
     live:
       changed_selected: "Cet élément vient d'être modifié par quelqu'un d'autre."
       removed_selected: "Cet élément vient d'être supprimé par quelqu'un d'autre."
+      caught_up:
+        one: "Carte remise à jour : 1 changement fait pendant ton absence."
+        other: "Carte remise à jour : %{count} changements faits pendant ton absence."
