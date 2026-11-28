@@ -16,6 +16,7 @@ En visio, sur le terrain avec un collègue resté au bureau, ou à deux sur un m
 - **Offre** : chaque chiffre, ligne, trajet ou texte que l'autre change. Si vous enregistrez au même moment, Terranova garde les deux : rien n'est écrasé. Si vous avez touché exactement le même champ, ta saisie est gardée et un message te le dit.
 - **Tâches** : une tâche ajoutée, cochée, renommée, déplacée ou donnée à quelqu'un.
 - **Fiche projet** : chaque réponse de l'autre, et celles qui arrivent par le lien privé ou de ton IA. Le champ où tu es en train d'écrire n'est jamais remplacé.
+- **Textes écrits à deux** : dans une réponse de la fiche projet, les notes de l'équipe, les notes d'un élément de la carte ou la lettre de l'offre, si vous écrivez en même temps à des endroits différents, les phrases de chacun sont gardées et ton curseur reste où il était. Seuls les mêmes mots changés par vous deux à la fois gardent ta version, et un message te le dit.
 - **Mise en œuvre** : les phases et les éléments qu'on y range, ici ou depuis la carte.
 - **Temps et dépenses** : les heures, les kilomètres, les dépenses et les factures que l'autre note, et le budget du projet.
 - **Tableau financier** : chaque chiffre que l'autre change. Comme pour l'offre, rien n'est écrasé si vous enregistrez au même moment.

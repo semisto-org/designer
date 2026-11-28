@@ -1,5 +1,6 @@
 import clsx from 'clsx'
-import type { ComponentProps, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from 'react'
+import { useLayoutEffect, useRef, type ComponentProps, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react'
+import { keepCaret } from '@/collab/caret'
 
 export const inputClass =
   'block w-full rounded-lg border-0 bg-white px-3 py-2 text-sm text-loam-900 ring-1 ring-inset ring-loam-900/20 ' +
@@ -23,8 +24,30 @@ export function Input(props: ComponentProps<'input'>) {
   return <input {...props} className={clsx(inputClass, props.className)} />
 }
 
+/**
+ * A text area. When its text changes while one is typing in it (a
+ * teammate's words merged in), the caret stays where it was in one's own
+ * sentence instead of jumping to the end.
+ */
 export function Textarea(props: TextareaHTMLAttributes<HTMLTextAreaElement>) {
-  return <textarea {...props} className={clsx(inputClass, props.className)} />
+  const box = useRef<HTMLTextAreaElement>(null)
+  const seen = useRef<{ value: string; start: number; end: number } | null>(null)
+  const note = () => {
+    const el = box.current
+    if (el) seen.current = { value: el.value, start: el.selectionStart, end: el.selectionEnd }
+  }
+  useLayoutEffect(() => {
+    const el = box.current
+    const before = seen.current
+    if (!el || !before || document.activeElement !== el || el.value === before.value) return
+    el.setSelectionRange(keepCaret(before.value, el.value, before.start), keepCaret(before.value, el.value, before.end))
+    note()
+  }, [props.value])
+  return (
+    <textarea {...props} ref={box} className={clsx(inputClass, props.className)}
+      onSelect={(e) => { note(); props.onSelect?.(e) }}
+      onInput={(e) => { note(); props.onInput?.(e) }} />
+  )
 }
 
 export function Select(props: SelectHTMLAttributes<HTMLSelectElement>) {

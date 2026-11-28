@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { mergeText } from '@/collab/mergeText'
 import { api } from '@/lib/api'
 import { requestJourneyRefresh } from '@/lib/journeyFlags'
 import type { ProjectData, ProjectDraft, ProjectProgress, SectionValues } from '@/types/journey'
@@ -43,6 +44,8 @@ export function useProjectSheet(
   projectRef.current = project
   // When this tab last changed each field (« section.field »).
   const touched = useRef<Record<string, number>>({})
+  // The sheet as the server last knew it: what a text being typed started from.
+  const server = useRef<ProjectData>(initial)
 
   const hasPending = () => Object.keys(pending.current).length > 0
 
@@ -56,6 +59,9 @@ export function useProjectSheet(
     try {
       const result = await api<{ progress: ProjectProgress }>(endpoint, { method: 'PATCH', body: { project: patch } })
       failures.current = 0
+      for (const [section, fields] of Object.entries(patch)) {
+        if (section !== 'meta') server.current = { ...server.current, [section]: { ...(server.current[section] ?? {}), ...fields } }
+      }
       if (!alive.current) return
       setProgress(result.progress)
       setStatus(hasPending() ? 'dirty' : 'saved')
@@ -178,11 +184,24 @@ export function useProjectSheet(
       if (section === 'meta') continue
       const values: SectionValues = { ...(next[section] ?? {}) }
       for (const [field, value] of Object.entries(fields)) {
-        if (isBlank(value)) delete values[field]
-        else values[field] = value
+        // A text both are writing: keep the teammate's words too, word by word.
+        const base = server.current[section]?.[field]
+        const theirs = result.project[section]?.[field]
+        let kept = value
+        if (typeof value === 'string' && typeof theirs === 'string' && theirs !== base && theirs !== value) {
+          const merged = mergeText(typeof base === 'string' ? base : '', value, theirs)
+          if (merged !== null) {
+            kept = merged
+            pending.current[section] = { ...(pending.current[section] ?? {}), [field]: merged }
+            schedule()
+          }
+        }
+        if (isBlank(kept)) delete values[field]
+        else values[field] = kept
       }
       next[section] = values
     }
+    server.current = result.project
     if (pending.current.meta) next.meta = { ...next.meta, ...(pending.current.meta as ProjectData['meta']) }
     setProject(next)
     setProgress(result.progress)

@@ -44,3 +44,5 @@ fr:
       documents_added:
         one: "1 nouveau document vient d'arriver."
         other: "%{count} nouveaux documents viennent d'arriver."
+    text:
+      merged: "%{who} écrivait en même temps : vos deux textes sont gardés."

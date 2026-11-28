@@ -9,9 +9,13 @@
  * - Lists of items that carry an `id` or a `key` merge item by item: a line
  *   added on either side stays, a line removed on one side and untouched on
  *   the other goes, a line changed by both merges field by field.
+ * - A text both changed merges word by word (mergeText): one person's
+ *   sentence and the other's paragraph both stay.
  * - When both changed the same value differently, this tab's value wins
  *   (the person is typing it) and its path is reported in `clashes`.
  */
+import { mergeText } from './mergeText.ts'
+
 export type Json = null | boolean | number | string | Json[] | { [key: string]: Json }
 
 export interface MergeResult<T> {
@@ -73,6 +77,10 @@ function mergeValue(base: Json | undefined, mine: Json | undefined, theirs: Json
   if (Array.isArray(mine) && Array.isArray(theirs) && (keyed(mine) || keyed(theirs))) {
     const before = Array.isArray(base) ? base : []
     if ([...mine, ...theirs, ...before].every((item) => identity(item) != null)) return mergeList(before, mine, theirs, path, clashes)
+  }
+  if (typeof mine === 'string' && typeof theirs === 'string' && typeof base === 'string') {
+    const text = mergeText(base, mine, theirs)
+    if (text !== null) return text
   }
   clashes.push(path)
   return mine

@@ -16,6 +16,7 @@ In een videogesprek, op het terrein met een collega op kantoor, of met twee aan 
 - **Offerte**: elk getal, elke lijn, verplaatsing of tekst die de ander wijzigt. Bewaren jullie op hetzelfde moment, dan houdt Terranova beide bij: er wordt niets overschreven. Hebben jullie precies hetzelfde veld aangeraakt, dan blijft jouw invoer staan en zegt een bericht je dat.
 - **Taken**: een taak die toegevoegd, afgevinkt, hernoemd, verplaatst of aan iemand gegeven wordt.
 - **Projectfiche**: elk antwoord van de ander, en de antwoorden die via de privélink of van je AI binnenkomen. Het veld waarin je aan het typen bent, wordt nooit vervangen.
+- **Teksten met twee geschreven**: in een antwoord van de projectfiche, de notities van het team, de notities van een element op de kaart of de brief van de offerte blijven de zinnen van jullie allebei bewaard als jullie tegelijk op verschillende plekken schrijven, en je cursor blijft waar hij stond. Alleen als jullie precies dezelfde woorden tegelijk veranderen, blijft jouw versie staan en zegt een bericht je dat.
 - **Uitvoering**: de fasen en de elementen die erin ondergebracht worden, hier of vanaf de kaart.
 - **Tijd en uitgaven**: de uren, kilometers, uitgaven en facturen die de ander noteert, en het budget van het project.
 - **Financieel overzicht**: elk getal dat de ander wijzigt. Net als bij de offerte wordt er niets overschreven als jullie op hetzelfde moment bewaren.

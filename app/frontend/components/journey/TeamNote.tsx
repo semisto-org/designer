@@ -9,6 +9,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { HandNote } from '@/components/ui/HandNote'
 import { IconButton } from '@/components/ui/IconButton'
+import { mergeText } from '@/collab/mergeText'
+import { toast } from '@/components/ui/toast'
 import { api, ApiError } from '@/lib/api'
 import { t } from '@/lib/i18n'
 import { relativeTime } from '@/lib/relativeTime'
@@ -77,6 +79,17 @@ export function TeamNote({ notes, section }: { notes: TeamNotesApi; section: str
   const store = useRef(notes.setNote)
   store.current = notes.setNote
 
+  const editorRef = useRef<Editor | null>(null)
+  /** Puts the merged note in the editor, the caret where it was (as near as the text allows). */
+  const showMerged = (markdown: string) => {
+    const e = editorRef.current
+    if (!e) return
+    const { from, to } = e.state.selection
+    e.commands.setContent(markdown, { contentType: 'markdown', emitUpdate: false })
+    const end = e.state.doc.content.size
+    if (e.isFocused) e.commands.setTextSelection({ from: Math.min(from, end), to: Math.min(to, end) })
+  }
+
   const save = useCallback(async () => {
     window.clearTimeout(timer.current)
     if (inflight.current) return
@@ -98,7 +111,20 @@ export function TeamNote({ notes, section }: { notes: TeamNotesApi; section: str
     } catch (error) {
       if (!alive.current) return
       if (error instanceof ApiError && error.status === 409) {
-        setConflict({ theirs: (error.data.note as TeamNoteData | null) ?? null })
+        const theirs = (error.data.note as TeamNoteData | null) ?? null
+        // Written at the same time in other places of the note: keep both, word by word.
+        const merged = theirs ? mergeText(lastSaved.current, text, theirs.body) : null
+        const now = merged === null ? null : mergeText(text, body.current, merged)
+        if (theirs && now !== null) {
+          version.current = theirs.lockVersion
+          lastSaved.current = theirs.body
+          if (now !== body.current) showMerged(now)
+          body.current = now
+          if (theirs.updatedBy) toast(t('live.text.merged', { who: theirs.updatedBy }))
+          window.setTimeout(() => void save(), 0)
+          return
+        }
+        setConflict({ theirs })
         setStatus('idle')
       } else {
         setStatus('error')
@@ -141,6 +167,8 @@ export function TeamNote({ notes, section }: { notes: TeamNotesApi; section: str
       if (!conflictRef.current) timer.current = window.setTimeout(save, DEBOUNCE_MS)
     },
   }, [section])
+
+  editorRef.current = editor
 
   // Leaving the section or the page sends what is still waiting.
   useEffect(() => {

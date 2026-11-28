@@ -42,3 +42,5 @@ nl:
       documents_added:
         one: "Er is net 1 nieuw document binnengekomen."
         other: "Er zijn net %{count} nieuwe documenten binnengekomen."
+    text:
+      merged: "%{who} schreef tegelijk: jullie beide teksten blijven bewaard."
