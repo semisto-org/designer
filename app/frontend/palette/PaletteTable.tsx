@@ -9,6 +9,7 @@ import { ExclusionFlag, FitChips } from '@/palette/Fit'
 import { columnLabel, displayTotal, displayValue, groupLabel, NUMERIC } from '@/palette/format'
 import { statusOf, totals, type Group, type PaletteRow, type PlantStatus, type ViewSettings } from '@/palette/table'
 import type { Strata } from '@/types/plants'
+import { FocusFaces } from '@/collab/presence/PresenceAvatars'
 
 /** The palette item's fields an editor sets right in the table. */
 export const EDITABLE = new Set(['role', 'unit_price', 'supplier', 'size', 'target', 'notes'])
@@ -194,6 +195,7 @@ function Cell({ row, column, canEdit, suppliers, onOpen, onEdit, stickyLeft, on,
             {row.latinName && row.latinName !== row.name && <span className="block break-words text-sm italic text-loam-500 sm:truncate">{row.latinName}</span>}
             {flagInName && <ExclusionFlag excludedBy={row.excludedBy} className="mt-0.5" />}
           </span>
+          <FocusFaces page="palette" focus={`row:${row.key}`} />
         </button>
       </th>
     )

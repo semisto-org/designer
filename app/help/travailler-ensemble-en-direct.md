@@ -1,0 +1,39 @@
+---
+title: "Travailler ensemble en direct"
+summary: "Être plusieurs sur la même carte en même temps, voir qui est là, suivre sa vue et voir arriver ses dessins, ses photos et sa palette sans recharger."
+category: Partager et collaborer
+order: 74
+---
+
+En visio, sur le terrain avec un collègue resté au bureau, ou à deux sur un même projet : chacun ouvre sa carte sur son ordinateur ou son téléphone, et tout ce que l'autre fait apparaît chez toi **sans recharger la page**.
+
+## Ce qui arrive en direct
+
+- **Sur la carte** : chaque zone, haie, mare ou plante dessinée, déplacée ou supprimée.
+- **Photos et vidéos** : une photo prise sur le terrain avec le téléphone arrive sur la carte et dans *Photos*, avec un petit message « 1 nouvelle photo vient d'arriver ».
+- **Documents** : un document ajouté, renommé ou retiré.
+- **Palette végétale** : une espèce ajoutée, son rôle, sa strate, ou un plant placé sur la carte.
+- La **discussion** de la carte et les documents écrits à plusieurs, comme avant.
+
+Si ta connexion a coupé un moment (ordinateur en veille, wifi, onglet resté derrière la visio), la carte rattrape seule ce qui a changé pendant ton absence dès que tu y reviens.
+
+## Voir qui est là
+
+En haut de la carte, à côté de **Partager**, et en haut de chaque vue du projet (*Palette végétale*, *Photos*…), un rond par personne présente, entouré de sa couleur. Survole-le pour voir où elle est ; un rond plus pâle veut dire qu'elle est sur une autre vue.
+
+- Sur la carte, **l'élément qu'elle a sélectionné** est entouré de sa couleur, avec son prénom : vous ne modifiez pas la même haie en même temps.
+- Sur la palette, son visage s'affiche à côté de **l'espèce qu'elle a ouverte**.
+
+## Suivre sa vue, voir son curseur
+
+Clique sur le rond d'une personne :
+
+- **Suivre sa vue** : ta carte se déplace et zoome comme la sienne. Plus besoin de « attends, tu es où ? ». Dès que tu bouges la carte toi-même, ou que tu cliques sur **Arrêter**, tu reprends la main.
+- **Voir son curseur** : sa flèche et son prénom s'affichent sur ta carte, pratique pour montrer « ici, au bord du chemin ». Un second clic le masque.
+- Si elle est sur une autre vue : **Le rejoindre** t'y emmène.
+
+Rien de tout cela n'est enregistré : Terranova oublie qui était là dès que la personne ferme la carte, et ta vue ou ton curseur ne partent que vers ceux qui ont demandé à les suivre.
+
+## Une idée pour la prochaine visite
+
+L'un marche sur le terrain avec son téléphone, l'autre suit depuis le bureau : chaque photo, chaque point noté arrive en direct sur la carte partagée. Celui qui reste au bureau peut dire « va voir près de la mare, au sud », et celui qui est dehors le voit sur sa carte.

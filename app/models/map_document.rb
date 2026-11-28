@@ -27,6 +27,8 @@ class MapDocument < ApplicationRecord
   PUBLIC_LINK_SEGMENT = "document"
   include HeicAttachment
   include CountsTowardStorage
+  include MapActivity
+  map_activity :documents
   include MapFeature::Tags
 
   MAX_BYTES = 200.megabytes

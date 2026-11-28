@@ -1,4 +1,4 @@
-import { Head } from '@inertiajs/react'
+import { Head, usePage } from '@inertiajs/react'
 import clsx from 'clsx'
 import { ClipboardList, FilePen, FilePlus2, MessageSquareText, Search, Tag } from 'lucide-react'
 import { useCallback, useMemo, useRef, useState, type DragEvent, type ReactNode } from 'react'
@@ -21,6 +21,8 @@ import { formatMegabytes } from '@/map/photos/format'
 import { groupByTag, hasTag, tagCounts, UNTAGGED } from '@/map/tags/tags'
 import type { DocumentLimits, MapDocumentData } from '@/types/documents'
 import { readOpenParam, useOpenParam } from '@/lib/openParam'
+import { useMapActivity } from '@/lib/mapActivity'
+import type { SharedProps } from '@/types'
 
 type Props = {
   map: { id: number; name: string; role: string | null; teamId?: number | null; offerBuilder?: boolean; timeEntries?: boolean; deliverable?: boolean }
@@ -63,6 +65,18 @@ export default function MapDocuments({ map, documents, canEdit, limits }: Props)
   const { uploads, add, dismiss } = useDocumentUploads(endpoint, limits, onSaved)
   useCompressionRefresh(endpoint, docs, setDocs)
   usePdfConversionRefresh(endpoint, docs, setDocs)
+  // Live: a document added, renamed or removed by someone else shows here at once.
+  const userId = usePage<SharedProps>().props.currentUser?.id
+  const shown = useRef(docs)
+  shown.current = docs
+  useMapActivity(map.id, 'documents', userId, (batch) => {
+    void api<{ documents: MapDocumentData[] }>(endpoint).then(({ documents: fresh }) => {
+      const known = new Set(shown.current.map((d) => d.id))
+      const added = fresh.filter((d) => !known.has(d.id)).length
+      setDocs(fresh)
+      if (added > 0 && batch.others.length > 0) toast(t('live.shelves.documents_added', { count: added }))
+    }).catch(() => undefined)
+  })
 
   const tags = useMemo(() => tagCounts(docs.map(asTagged)), [docs])
   const fromSheet = docs.filter((d) => d.origin === 'project_sheet').length

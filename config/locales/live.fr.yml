@@ -1,0 +1,28 @@
+# Working together live on a map: who is there (presence), following their
+# view or cursor, and the shelves (photos, documents, palette) that update
+# on their own.
+fr:
+  live:
+    presence:
+      label: "Sur cette carte en ce moment"
+      here_on_map: "sur la carte"
+      here_on_view: "sur « %{view} »"
+      editing: "a sélectionné « %{name} »"
+      follow: "Suivre sa vue"
+      unfollow: "Arrêter de suivre"
+      cursor_show: "Voir son curseur"
+      cursor_hide: "Masquer son curseur"
+      join: "Le rejoindre sur « %{view} »"
+      follow_hint: "« Suivre sa vue » et son curseur se règlent depuis la carte."
+      following: "Tu suis la vue de %{name}"
+      stop: "Arrêter"
+      more:
+        one: "+ 1 autre"
+        other: "+ %{count} autres"
+    shelves:
+      photos_added:
+        one: "1 nouvelle photo vient d'arriver."
+        other: "%{count} nouvelles photos viennent d'arriver."
+      documents_added:
+        one: "1 nouveau document vient d'arriver."
+        other: "%{count} nouveaux documents viennent d'arriver."
