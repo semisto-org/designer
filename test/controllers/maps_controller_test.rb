@@ -154,6 +154,9 @@ class MapsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     patch map_feature_path(map, id), params: { feature: { name: "Conflit", lock_version: 0 } }, as: :json
     assert_response :conflict
+    # The newer copy and who saved it, so the tab can lay its change on top and save again.
+    assert_equal [ "Noyer royal", 1 ], response.parsed_body["feature"]["properties"].values_at("name", "lockVersion")
+    assert_equal users(:michael).name, response.parsed_body["updatedBy"]
     delete map_feature_path(map, id), as: :json
     assert_response :no_content
   end

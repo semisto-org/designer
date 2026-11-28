@@ -9,7 +9,7 @@ In een videogesprek, op het terrein met een collega op kantoor, of met twee aan 
 
 ## Wat live binnenkomt
 
-- **Op de kaart**: elke zone, haag, poel of plant die getekend, verplaatst of verwijderd wordt.
+- **Op de kaart**: elke zone, haag, poel of plant die getekend, verplaatst of verwijderd wordt. Passen jullie hetzelfde element op hetzelfde moment aan (de een hernoemt het, de ander schrijft notities), dan blijven beide wijzigingen staan; hebben jullie precies hetzelfde aangeraakt, dan wint jouw waarde en zegt een bericht je dat. Het veld waarin je typt, wordt nooit door dat van de ander vervangen.
 - **Foto's en video's**: een foto die op het terrein met de telefoon genomen wordt, verschijnt op de kaart en in *Foto's*, met een berichtje « Er is net 1 nieuwe foto binnengekomen ».
 - **Documenten**: een document dat toegevoegd, hernoemd of verwijderd wordt.
 - **Plantenpalet**: een soort die toegevoegd wordt, haar rol, haar etage, of een plant die op de kaart gezet wordt.
