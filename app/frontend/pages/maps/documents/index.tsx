@@ -21,6 +21,7 @@ import { formatMegabytes } from '@/map/photos/format'
 import { groupByTag, hasTag, tagCounts, UNTAGGED } from '@/map/tags/tags'
 import type { DocumentLimits, MapDocumentData } from '@/types/documents'
 import { readOpenParam, useOpenParam } from '@/lib/openParam'
+import { localeTag } from '@/lib/locale'
 
 type Props = {
   map: { id: number; name: string; role: string | null; teamId?: number | null; offerBuilder?: boolean; timeEntries?: boolean; deliverable?: boolean }
@@ -70,16 +71,16 @@ export default function MapDocuments({ map, documents, canEdit, limits }: Props)
   const untagged = docs.filter((d) => d.tags.length === 0).length
 
   const visible = useMemo(() => {
-    const needle = query.trim().toLocaleLowerCase('fr')
+    const needle = query.trim().toLocaleLowerCase(localeTag())
     const list = docs.filter((doc) => {
       if (shelf === PROJECT_SHEET && doc.origin !== 'project_sheet') return false
       if (shelf === FORMS && doc.origin !== 'form') return false
       if (shelf && shelf !== PROJECT_SHEET && shelf !== FORMS && !hasTag(asTagged(doc), shelf)) return false
       if (!needle) return true
-      return [doc.title, doc.filename, doc.description, ...doc.tags].some((v) => v?.toLocaleLowerCase('fr').includes(needle))
+      return [doc.title, doc.filename, doc.description, ...doc.tags].some((v) => v?.toLocaleLowerCase(localeTag()).includes(needle))
     })
     const sorted = [...list]
-    if (sort === 'title') sorted.sort((a, b) => a.title.localeCompare(b.title, 'fr', { numeric: true, sensitivity: 'base' }))
+    if (sort === 'title') sorted.sort((a, b) => a.title.localeCompare(b.title, localeTag(), { numeric: true, sensitivity: 'base' }))
     else sorted.sort((a, b) => (sort === 'newest' ? -1 : 1) * (a.createdAt.localeCompare(b.createdAt) || a.id - b.id))
     return sorted
   }, [docs, shelf, query, sort])

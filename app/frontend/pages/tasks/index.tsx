@@ -12,6 +12,7 @@ import { BUCKETS, bucketOf } from '@/tasks/dates'
 import { AssigneeBadge, assigneeKey, assigneeName, CheckButton, DueBadge, TagChip } from '@/tasks/parts'
 import type { TaskWithMap } from '@/tasks/types'
 import type { CurrentUser } from '@/types'
+import { localeTag } from '@/lib/locale'
 
 type Scope = { type: 'me' } | { type: 'team'; id: number; name: string }
 type Props = { scope: Scope; teams: { id: number; name: string }[]; tasks: TaskWithMap[]; today: string }
@@ -54,7 +55,7 @@ export default function Tasks({ scope, teams, tasks: initial, today }: Props) {
       if (!keyed.has(key)) keyed.set(key, { key, title, href, items: [] })
       keyed.get(key)!.items.push(task)
     }
-    return [...keyed.values()].sort((a, b) => a.title.localeCompare(b.title, 'fr'))
+    return [...keyed.values()].sort((a, b) => a.title.localeCompare(b.title, localeTag()))
   })()
 
   const tab = (active: boolean) => clsx(

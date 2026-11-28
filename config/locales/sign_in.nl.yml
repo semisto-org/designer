@@ -1,0 +1,55 @@
+# Signing in (twin of sign_in.fr.yml): the form, the magic link and its e-mail, the password.
+nl:
+  time:
+    formats:
+      sign_in_time: "%H.%M u"
+  sessions:
+    rate_limited: "Te veel pogingen. Probeer het over een paar minuten opnieuw."
+    link_sent: "Er zijn een link en een aanmeldcode verstuurd naar %{email}."
+    invalid_email: "Dit e-mailadres lijkt niet geldig."
+    signed_in: "Je bent aangemeld."
+    signed_out: "Je bent niet meer aangemeld in deze browser: er is niets opgeslagen. Herlaad de pagina om je opnieuw aan te melden en probeer het dan nog eens."
+    link_expired: "Deze link is verlopen of werd al gebruikt. Vraag een nieuwe aan."
+    code_invalid: "Deze code klopt niet, of hij is verlopen. Controleer hem, of vraag een nieuwe e-mail aan."
+    password_invalid: "Onjuist e-mailadres of wachtwoord."
+    google_failed: "Aanmelden met Google is niet gelukt."
+    apple_failed: "Aanmelden met Apple is niet gelukt."
+    apple_return:
+      title: "Aanmelden met Apple"
+      wait: "Bezig met aanmelden…"
+      continue: "Doorgaan"
+    new:
+      title: "Aanmelden"
+      intro: "Meld je aan met Google of Apple, ontvang een link per e-mail, of gebruik je wachtwoord als je er een gekozen hebt."
+      google: "Doorgaan met Google"
+      apple: "Doorgaan met Apple"
+      or: "of"
+      email: "E-mailadres"
+      send_link: "Een aanmeldlink ontvangen"
+      no_password: "De link en de code zijn 20 minuten geldig en werken maar één keer."
+      check_inbox: "Er is net een e-mail verstuurd naar %{email}. Open de link erin, op eender welk toestel, of typ hier de code van zes cijfers."
+      code: "Code ontvangen per e-mail"
+      code_submit: "Aanmelden met deze code"
+      other_email: "Een ander adres gebruiken"
+      password: "Wachtwoord"
+      password_submit: "Aanmelden"
+      use_password: "Aanmelden met een wachtwoord"
+      use_link: "Liever een link per e-mail ontvangen"
+      password_forgotten: "Wachtwoord vergeten? Vraag een link per e-mail aan: die meldt je aan, en daarna wijzig je je wachtwoord in « Mijn account »."
+  magic_links:
+    show:
+      title: "Aanmelden"
+      intro: "Je gaat je aanmelden bij Semisto Terranova als %{email}."
+      submit: "Aanmelden"
+      why: "Deze knop voorkomt dat een voorbeeld van de link (in je mailprogramma bijvoorbeeld) hem in jouw plaats gebruikt."
+  magic_link_mailer:
+    sign_in:
+      subject: "Je aanmeldlink voor Semisto Terranova"
+      subject_with_code: "Je aanmeldcode voor Semisto Terranova: %{code}"
+      greeting: "Hallo,"
+      body: "Klik op de knop hieronder om je aan te melden bij Semisto Terranova."
+      button: "Aanmelden"
+      code_intro: "Meld je je aan op een ander toestel? Verspeen daar dan liever deze code:"
+      code_label: "Aanmeldcode"
+      code_times: "Gezaaid om %{sown} · verspenen voor %{wilts}"
+      expiry: "Deze link en deze code zijn 20 minuten geldig en werken maar één keer. Heb je niets gevraagd, negeer dan deze e-mail."

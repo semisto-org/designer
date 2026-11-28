@@ -8,6 +8,7 @@ import { Standouts } from '@/components/site/Standouts'
 import { content, tf } from '@/lib/content'
 import { formatPrice } from '@/lib/money'
 import type { CatalogPlan } from '@/types/billing'
+import { sitePath } from '@/lib/sitePaths'
 
 type Source = { name: string; detail: string }
 type Tier = { name: string; price: string; note: string }
@@ -35,7 +36,7 @@ export default function Home({ catalog }: { catalog: CatalogPlan[] }) {
           <h2 id="practical-title" className="mt-1 max-w-2xl text-balance text-3xl font-medium leading-tight text-prune-900 sm:text-4xl">{tf('site.home.practical.title')}</h2>
 
           <div className="mt-12 grid gap-x-12 gap-y-14 lg:grid-cols-2">
-            <Note kicker={tf('site.home.practical.data.kicker')} title={tf('site.home.practical.data.title')} body={tf('site.home.practical.data.body')} cta={{ href: '/fonctionnalites', label: tf('site.home.practical.data.cta') }}>
+            <Note kicker={tf('site.home.practical.data.kicker')} title={tf('site.home.practical.data.title')} body={tf('site.home.practical.data.body')} cta={{ href: sitePath('features'), label: tf('site.home.practical.data.cta') }}>
               <dl className="mt-5 divide-y divide-dashed divide-loam-300 border-y border-dashed border-loam-300">
                 {sources.map((source) => (
                   <div key={source.name} className="grid gap-1 py-3 sm:grid-cols-[8rem_1fr] sm:gap-4">
@@ -46,7 +47,7 @@ export default function Home({ catalog }: { catalog: CatalogPlan[] }) {
               </dl>
             </Note>
 
-            <Note kicker={tf('site.home.practical.pricing.kicker')} title={tf('site.home.practical.pricing.title')} body={tf('site.home.practical.pricing.body')} cta={{ href: '/tarifs', label: tf('site.home.practical.pricing.cta') }}>
+            <Note kicker={tf('site.home.practical.pricing.kicker')} title={tf('site.home.practical.pricing.title')} body={tf('site.home.practical.pricing.body')} cta={{ href: sitePath('pricing'), label: tf('site.home.practical.pricing.cta') }}>
               <ul className="mt-5 divide-y divide-dashed divide-loam-300 border-y border-dashed border-loam-300">
                 {tiers.map((tier) => (
                   <li key={tier.name} className="flex items-baseline justify-between gap-4 py-3">
@@ -60,7 +61,7 @@ export default function Home({ catalog }: { catalog: CatalogPlan[] }) {
               </ul>
             </Note>
 
-            <Note kicker={tf('site.home.practical.open.kicker')} body={tf('site.home.practical.open.body')} cta={{ href: '/open-source', label: tf('site.home.practical.open.cta') }} />
+            <Note kicker={tf('site.home.practical.open.kicker')} body={tf('site.home.practical.open.body')} cta={{ href: sitePath('open_source'), label: tf('site.home.practical.open.cta') }} />
           </div>
         </div>
       </section>

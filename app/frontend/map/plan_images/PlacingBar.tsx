@@ -3,11 +3,12 @@ import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { t } from '@/lib/i18n'
 import { type PlanImage, planImagesStore } from '@/map/plan_images/store'
+import { localeTag } from '@/lib/locale'
 
 function formatWidth(meters: number) {
   return meters >= 1000
-    ? `${(meters / 1000).toLocaleString('fr-BE', { maximumFractionDigits: 2 })} km`
-    : `${meters.toLocaleString('fr-BE', { maximumFractionDigits: 1 })} m`
+    ? `${(meters / 1000).toLocaleString(localeTag(), { maximumFractionDigits: 2 })} km`
+    : `${meters.toLocaleString(localeTag(), { maximumFractionDigits: 1 })} m`
 }
 
 /** A one-line reminder over the map while an image is being placed, with « Terminer ». */
@@ -28,7 +29,7 @@ export default function PlacingBar({ image }: { image: PlanImage }) {
 
 /** In the panel, under the image being placed: what to do, its rotation and width. */
 export function PlacingDetails({ image, onRotate }: { image: PlanImage; onRotate: (rotation: number) => void }) {
-  const shown = (Math.round(image.rotation * 10) / 10).toLocaleString('fr-BE')
+  const shown = (Math.round(image.rotation * 10) / 10).toLocaleString(localeTag())
   const [rotation, setRotation] = useState(shown)
   useEffect(() => setRotation(shown), [shown])
 

@@ -9,6 +9,7 @@ import { numberRanges } from '../map/plants/labelRank.ts'
 import { STRATA_COLORS, inkOn } from '../map/plants/strataColors.ts'
 import { yearsBetween, type PlantStrata } from '../relief/growth.ts'
 import type { PublicGrowth } from './garden.ts'
+import { localeTag } from '../lib/locale.ts'
 
 export type PlantNumberProps = {
   featureId: number
@@ -89,7 +90,7 @@ export function plantLegend(growth: PublicGrowth, unnamed: string): StrataGroup[
     const group = groups.get(strata)!
     const species = [...group.species.entries()]
       .map(([name, s]) => ({ name, strata, numbers: numberRanges(s.numbers), count: s.count, first: Math.min(...s.numbers, Infinity) }))
-      .sort((a, b) => a.first - b.first || a.name.localeCompare(b.name, 'fr'))
+      .sort((a, b) => a.first - b.first || a.name.localeCompare(b.name, localeTag()))
       .map(({ first: _first, ...rest }) => rest)
     return { strata, count: group.count, species }
   })

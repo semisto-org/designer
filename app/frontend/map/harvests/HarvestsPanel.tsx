@@ -9,6 +9,7 @@ import { harvestsActions, useHarvests } from '@/map/harvests/store'
 import { HarvestForm, harvestBody, plantLabel, SeasonDot, SeasonStrip, StatusLegend } from '@/map/harvests/shared'
 import { visibleOffset } from '@/map/visiblePadding'
 import type { HarvestInput, HarvestLogData, HarvestPlantRow } from '@/types/harvests'
+import { localeTag } from '@/lib/locale'
 
 type Filter = 'all' | 'unnoted' | 'watch'
 
@@ -92,7 +93,7 @@ export default function HarvestsPanel() {
             </p>
           )}
           {totals.quantityKg != null && (
-            <p className="text-sm text-loam-600">{t('plant_harvests.total_kg', { value: totals.quantityKg.toLocaleString('fr-BE') })}</p>
+            <p className="text-sm text-loam-600">{t('plant_harvests.total_kg', { value: totals.quantityKg.toLocaleString(localeTag()) })}</p>
           )}
         </div>
         <button type="button" className="rounded-full p-1.5 text-loam-600 hover:bg-loam-100 disabled:opacity-30" aria-label={t('plant_harvests.next_season')} disabled={season >= thisYear} onClick={() => harvestsActions.load(mapId, season + 1)}>

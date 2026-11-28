@@ -13,6 +13,7 @@ import { roofRainwater } from '@/relief/soil'
 import { ChoiceGroup } from '@/relief/ui'
 import type { MapFeature } from '@/types'
 import type { ReliefOverview, WaterSettings } from '@/types/relief'
+import { localeTag } from '@/lib/locale'
 
 const POLL_MS = 3000
 const ROOF_KINDS = new Set(['building', 'greenhouse', 'shelter', 'shed'])
@@ -187,7 +188,7 @@ function ImportStatus({ overview }: { overview: ReliefOverview }) {
         <div className="space-y-2">
           <p className="text-sm text-loam-700">
             {t('relief.panel_ui.ready', {
-              date: terrain.fetchedAt ? new Date(terrain.fetchedAt).toLocaleDateString('fr-BE', { day: 'numeric', month: 'long', year: 'numeric' }) : '—',
+              date: terrain.fetchedAt ? new Date(terrain.fetchedAt).toLocaleDateString(localeTag(), { day: 'numeric', month: 'long', year: 'numeric' }) : '—',
               cell: formatNumber(terrain.cellSizeM ?? 0),
             })}
           </p>

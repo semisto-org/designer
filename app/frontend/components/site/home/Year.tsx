@@ -3,6 +3,7 @@ import { ArrowRight, Footprints, Lamp, PencilLine, Sprout, type LucideIcon } fro
 import { buttonClass } from '@/components/ui/Button'
 import { content, tf } from '@/lib/content'
 import { KeepHyphenated } from './Hero'
+import { sitePath } from '@/lib/sitePaths'
 
 type Moment = { when: string; where: string; icon: string; title: string; items: string[] }
 
@@ -54,7 +55,7 @@ export function Year() {
 
         <div className="mt-14 flex flex-wrap items-center gap-x-6 gap-y-3">
           <a href="#adresse" className={buttonClass('primary', 'lg')}>{tf('site.home.year.cta')}</a>
-          <Link href="/fonctionnalites" className="inline-flex items-center gap-1.5 font-medium text-prune-600 hover:text-prune-800">
+          <Link href={sitePath('features')} className="inline-flex items-center gap-1.5 font-medium text-prune-600 hover:text-prune-800">
             {tf('site.home.year.more')}
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>

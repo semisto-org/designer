@@ -1,6 +1,7 @@
+import { localeTag } from '@/lib/locale'
 // French formatting for climate values: proper minus sign, non-breaking
 // space before units, signed deltas.
-const one = new Intl.NumberFormat('fr-BE', { maximumFractionDigits: 1 })
+const one = new Intl.NumberFormat(localeTag(), { maximumFractionDigits: 1 })
 const NBSP = ' '
 
 function number(value: number): string {
@@ -30,13 +31,13 @@ export function formatMonthDay(value: string | null | undefined): string {
   if (!value) return '—'
   const [month, day] = value.split('-').map(Number)
   if (!month || !day) return '—'
-  return new Intl.DateTimeFormat('fr-BE', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(Date.UTC(2001, month - 1, day))
+  return new Intl.DateTimeFormat(localeTag(), { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(Date.UTC(2001, month - 1, day))
 }
 
 /** "2026-10-08" -> "jeu. 8" */
 export function formatWeekday(date: string): string {
   const [y, m, d] = date.split('-').map(Number)
-  return new Intl.DateTimeFormat('fr-BE', { weekday: 'short', day: 'numeric', timeZone: 'UTC' }).format(Date.UTC(y, m - 1, d))
+  return new Intl.DateTimeFormat(localeTag(), { weekday: 'short', day: 'numeric', timeZone: 'UTC' }).format(Date.UTC(y, m - 1, d))
 }
 
 /** Several dates: "jeu. 8 et ven. 9" */

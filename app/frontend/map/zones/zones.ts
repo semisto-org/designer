@@ -10,6 +10,7 @@
  */
 
 import type { Geometry } from 'geojson'
+import { localeTag } from '../../lib/locale.ts'
 
 // `bubble`: an intention on the first tracing sheet (map/tracing), a zone drawn loosely.
 export const ZONE_KINDS = ['zone', 'line', 'bubble'] as const
@@ -42,7 +43,7 @@ export function nextZoneColor(used: readonly string[]): string {
 }
 
 const NBSP = ' '
-const number = (value: number, digits: number) => new Intl.NumberFormat('fr-BE', { maximumFractionDigits: digits }).format(value)
+const number = (value: number, digits: number) => new Intl.NumberFormat(localeTag(), { maximumFractionDigits: digits }).format(value)
 
 /**
  * A zone's area the way designers write it on a plan: square metres for a

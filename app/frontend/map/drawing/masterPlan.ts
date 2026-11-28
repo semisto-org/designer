@@ -4,6 +4,7 @@ import qrcode from 'qrcode-generator'
 import { formatArea, formatNumber, t } from '@/lib/i18n'
 import { drawNorthArrow, drawScaleBar, mmToCss, pdfText, renderMap, slug } from '@/map/drawing/pdf'
 import { masterLayout, spreadMarks, type MasterLayout, type MasterOrientation, type MasterPaper } from '@/map/drawing/masterPlanLayout'
+import { localeTag } from '@/lib/locale'
 
 /** GET /maps/:id/design/master_plan (MasterPlan#as_json). */
 export type MasterPlanData = {
@@ -434,7 +435,7 @@ function drawCartouche(doc: JsPDF, layout: MasterLayout, input: MasterInput, pla
   doc.setFont('helvetica', 'normal')
   doc.setFontSize(7 * k)
   doc.setTextColor(SOFT)
-  const date = new Intl.DateTimeFormat('fr-BE', { dateStyle: 'long' }).format(new Date())
+  const date = new Intl.DateTimeFormat(localeTag(), { dateStyle: 'long' }).format(new Date())
   const facts = [
     t('master_plan.phase', { phase: plan.phase }),
     `${t('drawing.pdf.date')} : ${date}`,

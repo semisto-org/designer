@@ -1,8 +1,9 @@
 import { t } from '@/lib/i18n'
 import type { AerialView } from '@/types/drone'
+import { localeTag } from '@/lib/locale'
 
 // A flight date is a calendar day: read it as such wherever the reader is.
-const longDay = new Intl.DateTimeFormat('fr-BE', { dateStyle: 'long', timeZone: 'UTC' })
+const longDay = new Intl.DateTimeFormat(localeTag(), { dateStyle: 'long', timeZone: 'UTC' })
 
 /** "12 mai 2027" */
 export function formatCaptureDate(isoDate: string): string {

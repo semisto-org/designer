@@ -1,0 +1,8 @@
+# The language switch (components/LanguageSwitch.tsx). Each language names
+# itself in its own words, so both files give the same names.
+nl:
+  languages:
+    label: "Taal"
+    names:
+      fr: "Français"
+      nl: "Nederlands"

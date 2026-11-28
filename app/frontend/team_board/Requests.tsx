@@ -13,6 +13,7 @@ import { drawSketch } from '@/my_maps/sketch'
 import type { SketchGeometry } from '@/types/myMaps'
 import type { BoardRequest, RequestStatus } from '@/types/teamBoard'
 import { BoardSection, boardBase, daysBetween, useBoard } from './board'
+import { localeTag } from '@/lib/locale'
 
 const STATUSES: RequestStatus[] = ['new', 'called', 'visited', 'offer_sent']
 const UNANSWERED_DAYS = 7
@@ -91,7 +92,7 @@ function RequestCard({ request, onStatus, onQualify, onDecline }: {
   const facts = [
     label('profile', request.answers.profile),
     request.areaM2 != null ? formatArea(request.areaM2) : null,
-    request.answers.water ? `${t('team_board.requests.water')} : ${label('water', request.answers.water)?.toLocaleLowerCase('fr')}` : null,
+    request.answers.water ? `${t('team_board.requests.water')} : ${label('water', request.answers.water)?.toLocaleLowerCase(localeTag())}` : null,
   ].filter(Boolean)
   const services = (request.answers.services ?? []).map((s) => t(`team_board.requests.services.${s}`))
   const subject = encodeURIComponent(t('team_board.requests.reply_subject'))

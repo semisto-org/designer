@@ -1,3 +1,4 @@
+import { localeTag } from '../lib/locale.ts'
 // Due dates of tasks: plain calendar days (« 2026-11-15 »), compared with
 // the server's `today` so every viewer sees the same « en retard ». Pure
 // helpers, no i18n (tested with node in test/frontend/tasks).
@@ -20,8 +21,8 @@ export function toDay(date: Date): Day {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
 }
 
-const short = new Intl.DateTimeFormat('fr-BE', { day: 'numeric', month: 'short' })
-const withYear = new Intl.DateTimeFormat('fr-BE', { day: 'numeric', month: 'short', year: 'numeric' })
+const short = new Intl.DateTimeFormat(localeTag(), { day: 'numeric', month: 'short' })
+const withYear = new Intl.DateTimeFormat(localeTag(), { day: 'numeric', month: 'short', year: 'numeric' })
 
 export function formatDay(day: Day, today: Day): string {
   const date = parseDay(day)
@@ -76,7 +77,7 @@ export function yearAhead(today: Day): { key: string; year: number; month: numbe
 export const monthKey = (year: number, month: number) => `${year}-${String(month + 1).padStart(2, '0')}`
 export const monthOfDay = (day: Day) => day.slice(0, 7)
 
-const monthName = new Intl.DateTimeFormat('fr-BE', { month: 'long' })
-const monthShort = new Intl.DateTimeFormat('fr-BE', { month: 'short' })
+const monthName = new Intl.DateTimeFormat(localeTag(), { month: 'long' })
+const monthShort = new Intl.DateTimeFormat(localeTag(), { month: 'short' })
 export const formatMonth = (year: number, month: number) => monthName.format(new Date(year, month, 1))
 export const formatMonthShort = (year: number, month: number) => monthShort.format(new Date(year, month, 1)).replace('.', '')

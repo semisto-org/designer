@@ -19,6 +19,7 @@ import { stackFeatureLayers } from '@/map/layers/stack'
 import { variantFilter } from '@/map/variants/variants'
 import { TRACING_FACTOR, TRACING_SHOWN } from '@/map/tracing/sheets'
 import { RENDER_HIDDEN_KINDS, RIBBON_KINDS } from '@/map/presentation/renderRules'
+import { localeTag } from '@/lib/locale'
 
 /**
  * Per-kind styling of the element library on a MapLibre map: fills,
@@ -336,7 +337,7 @@ function drawingLayers(latitude: number): LayerSpecification[] {
 
 /** "12,4 m" or "48 m²" with French number formatting. */
 function measureText(length: unknown, area: unknown): Expr {
-  const format = (value: unknown, digits: number) => ['number-format', ['to-number', value, 0], { locale: 'fr-BE', 'max-fraction-digits': digits }]
+  const format = (value: unknown, digits: number) => ['number-format', ['to-number', value, 0], { locale: localeTag(), 'max-fraction-digits': digits }]
   return expr(['case',
     ['>', ['to-number', area, 0], 0], ['concat', format(area, 0), ' m²'],
     ['>', ['to-number', length, 0], 0], ['concat', format(length, 1), ' m'],
@@ -536,7 +537,7 @@ export function installDrawingLayers(map: MapLibreMap): boolean {
  */
 function tagFilter(tag: string): unknown {
   const tags = ['downcase', ['to-string', ['coalesce', ['get', 'tags'], ['literal', []]]]]
-  return ['any', ['==', tags, '[]'], ['in', JSON.stringify(tag.toLocaleLowerCase('fr')), tags]]
+  return ['any', ['==', tags, '[]'], ['in', JSON.stringify(tag.toLocaleLowerCase(localeTag())), tags]]
 }
 
 /** Per layer: its own filter, the test « Calques » adds, and the filter last set from both. */

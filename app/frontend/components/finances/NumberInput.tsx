@@ -1,8 +1,9 @@
 import clsx from 'clsx'
 import { useEffect, useState, type InputHTMLAttributes } from 'react'
 import { inputClass } from '@/components/ui/Field'
+import { localeTag } from '@/lib/locale'
 
-const display = new Intl.NumberFormat('fr-BE', { maximumFractionDigits: 4, useGrouping: false })
+const display = new Intl.NumberFormat(localeTag(), { maximumFractionDigits: 4, useGrouping: false })
 
 function toText(value: number | null | undefined): string {
   return value == null ? '' : display.format(value)

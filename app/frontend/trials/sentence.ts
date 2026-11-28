@@ -2,8 +2,9 @@
 // tried place (« Et chez toi ? ») and a map's « Voici ton lieu ».
 import { formatArea, t } from '@/lib/i18n'
 import type { ReadingLine } from '@/trials/reading'
+import { localeTag } from '@/lib/locale'
 
-const decimal = (value: number) => (Math.round(value * 10) / 10).toLocaleString('fr-BE')
+const decimal = (value: number) => (Math.round(value * 10) / 10).toLocaleString(localeTag())
 
 export function readingSentence(line: ReadingLine): string {
   switch (line.key) {

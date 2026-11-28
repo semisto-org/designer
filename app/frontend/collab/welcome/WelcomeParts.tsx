@@ -1,6 +1,7 @@
 import { Check, Sprout } from 'lucide-react'
 import { t, translations } from '@/lib/i18n'
 import type { InvitationWelcome } from '@/types/collab'
+import { localeTag } from '@/lib/locale'
 
 /** « Martine t'invite à y travailler ensemble, comme éditeur ou éditrice. » */
 export function invitedLine(welcome: InvitationWelcome) {
@@ -32,7 +33,7 @@ export function WelcomeAbilities({ welcome }: { welcome: InvitationWelcome }) {
 
 /** The time of the garden: since when it is designed, what grows there already, what is to come. */
 export function WelcomeTime({ welcome }: { welcome: InvitationWelcome }) {
-  const date = new Date(`${welcome.since}T12:00:00`).toLocaleDateString('fr-BE', { month: 'long', year: 'numeric' })
+  const date = new Date(`${welcome.since}T12:00:00`).toLocaleDateString(localeTag(), { month: 'long', year: 'numeric' })
   const planned = welcome.plants - welcome.plantsInGround
   const plants = welcome.plants === 0
     ? t('collab.joining.welcome.plants_none')

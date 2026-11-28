@@ -1,3 +1,4 @@
+import { localeTag } from '../lib/locale.ts'
 // The « Plant par plant » table of the « Palette végétale », without React:
 // one line per plant point of the map (PlantPalette#plants), the filters and
 // how a typed planting date becomes the plant's properties. The page draws
@@ -22,7 +23,7 @@ export type PlantFilters = { search: string; status: '' | 'planned' | 'planted';
 /** The properties a planting date typed in the table gives the plant. */
 export type PlantedPatch = { planted_on: string; planted_on_precision: 'year' | 'unknown' | null }
 
-const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLocaleLowerCase('fr')
+const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLocaleLowerCase(localeTag())
 
 export function filterPlants(plants: PlantLine[], filters: PlantFilters): PlantLine[] {
   const words = fold(filters.search.trim()).split(/\s+/).filter(Boolean)

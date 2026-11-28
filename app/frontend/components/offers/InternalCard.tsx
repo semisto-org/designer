@@ -7,6 +7,7 @@ import { Input, Select, Textarea } from '@/components/ui/Field'
 import { t } from '@/lib/i18n'
 import type { AdjustmentInput, AdjustmentPhase, OfferCatalog, OfferInputs, OfferMeasures, OfferResult, OfferSettings, Phase, PricingInfo, TripInput } from '@/types/offers'
 import { categoryLabel, newId, SectionTitle } from './shared'
+import { localeTag } from '@/lib/locale'
 
 type Props = {
   mapId: number
@@ -330,7 +331,7 @@ function Complexity({ inputs, pricing, result, readOnly, onChange }: { inputs: O
       </ul>
       <p className="text-sm text-loam-700">
         {score.level
-          ? t('offers.complexity.result', { points: score.points ?? 0, max: score.max, level: levelLabel(score.level), factor: score.factor.toLocaleString('fr-BE') })
+          ? t('offers.complexity.result', { points: score.points ?? 0, max: score.max, level: levelLabel(score.level), factor: score.factor.toLocaleString(localeTag()) })
           : t('offers.complexity.unscored')}
       </p>
     </fieldset>

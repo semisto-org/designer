@@ -48,6 +48,7 @@ import { PresentationBar } from '@/map/presentation/PresentationBar'
 import { markApplied, presentationStore, requestStep, saveSteps, usePresentation } from '@/map/presentation/store'
 import type { ReliefView } from '@/map/presentation/types'
 import { useWind } from '@/components/wind/useWind'
+import { localeTag } from '@/lib/locale'
 
 type Props = {
   map: MapData
@@ -1208,7 +1209,7 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
                 {sourcesLabel && <p>{t('relief.page.sources', { sources: sourcesLabel })}</p>}
                 <p>{t('relief.page.grid', { cell: formatNumber(terrain.cellSizeM, terrain.cellSizeM % 1 ? 1 : 0), margin: Math.round(terrain.marginM) })}</p>
                 {terrain.fetchedAt && (
-                  <p>{t('relief.page.fetched', { date: new Date(terrain.fetchedAt).toLocaleDateString('fr-BE', { day: 'numeric', month: 'long', year: 'numeric' }) })}</p>
+                  <p>{t('relief.page.fetched', { date: new Date(terrain.fetchedAt).toLocaleDateString(localeTag(), { day: 'numeric', month: 'long', year: 'numeric' }) })}</p>
                 )}
               </footer>
             </div>

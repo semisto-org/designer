@@ -12,8 +12,9 @@ import { tf } from '@/lib/content'
 import { t } from '@/lib/i18n'
 import { relativeTime } from '@/lib/relativeTime'
 import type { MapFormLink, MapFormResponse, MapFormsPageProps } from '@/types/forms'
+import { localeTag } from '@/lib/locale'
 
-const longDate = (iso: string) => new Date(iso).toLocaleDateString('fr-BE', { day: 'numeric', month: 'long', year: 'numeric' })
+const longDate = (iso: string) => new Date(iso).toLocaleDateString(localeTag(), { day: 'numeric', month: 'long', year: 'numeric' })
 
 /**
  * A team map's « Formulaires »: the team's Tally forms with the link already

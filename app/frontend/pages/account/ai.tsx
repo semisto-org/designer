@@ -8,6 +8,7 @@ import { Field, Input, Select } from '@/components/ui/Field'
 import { api, ApiError } from '@/lib/api'
 import { t } from '@/lib/i18n'
 import { formatTrialDate, joinTeamNames, type AiAccessLevel, type AiTrialData, type ApiTokenData, type AuthorizedAppData } from '@/types/mcp'
+import { localeTag } from '@/lib/locale'
 
 type Props = {
   endpoints: { mcp: string; docs: string }
@@ -18,7 +19,7 @@ type Props = {
   expiryChoices: string[]
 }
 
-const dateFormat = new Intl.DateTimeFormat('fr-BE', { dateStyle: 'medium' })
+const dateFormat = new Intl.DateTimeFormat(localeTag(), { dateStyle: 'medium' })
 const formatDate = (iso: string | null) => (iso ? dateFormat.format(new Date(iso)) : '—')
 
 /** « Connecter ton IA »: plug one's own assistant (Claude, ChatGPT, Le Chat or any MCP client) on one's maps. */

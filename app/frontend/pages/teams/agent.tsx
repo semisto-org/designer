@@ -14,6 +14,7 @@ import { t, translations } from '@/lib/i18n'
 import { formatMoney } from '@/lib/money'
 import { timeAgo } from '@/collab/time'
 import type { AgentPageProps, AgentRunRow, TeamAgent } from '@/types/agents'
+import { localeTag } from '@/lib/locale'
 
 const dollars = (cents: number) => formatMoney(Math.round(cents), 'USD')
 
@@ -312,7 +313,7 @@ function Journal({ runs }: { runs: AgentRunRow[] }) {
                   {t(`agents.page.runs.kinds.${run.kind}`)} · {t('agents.page.runs.line', { who: run.requestedBy, map: run.mapName })}
                 </p>
                 <p className="text-loam-500">
-                  <time dateTime={run.createdAt} title={new Date(run.createdAt).toLocaleString('fr-BE')}>{timeAgo(run.createdAt)}</time>
+                  <time dateTime={run.createdAt} title={new Date(run.createdAt).toLocaleString(localeTag())}>{timeAgo(run.createdAt)}</time>
                   {' · '}{t('agents.page.runs.tools', { count: run.toolCalls })}
                 </p>
               </div>

@@ -21,6 +21,7 @@ import { detailFrame } from '@/map/drawing/detailSheets'
 import { DESIGN_MODE_STATE, DRAWN_VIEW_STATE } from '@/map/scenario'
 import { isZoneKind } from '@/map/zones/zones'
 import type { MapFeature } from '@/types'
+import { localeTag } from '@/lib/locale'
 
 type PaintProperty = Parameters<MapLibreMap['setPaintProperty']>[1]
 type PaintValue = Parameters<MapLibreMap['setPaintProperty']>[2]
@@ -585,7 +586,7 @@ function drawSheet(doc: JsPDF, layout: Layout, input: PdfInput, sheet: Sheet, im
   doc.setFont('helvetica', 'normal')
   doc.setFontSize(big ? 8.5 : 7.5)
   doc.setTextColor('#332d25')
-  const date = new Intl.DateTimeFormat('fr-BE', { dateStyle: 'long' }).format(new Date())
+  const date = new Intl.DateTimeFormat(localeTag(), { dateStyle: 'long' }).format(new Date())
   const facts = [
     `${t('drawing.pdf.date')} : ${date}`,
     input.author ? `${t('drawing.pdf.author')} : ${input.author}` : null,

@@ -11,6 +11,7 @@ import { content, tf } from '@/lib/content'
 import { t } from '@/lib/i18n'
 import { formatPrice } from '@/lib/money'
 import type { BillingInterval, CatalogKey, CatalogPlan } from '@/types/billing'
+import { sitePath } from '@/lib/sitePaths'
 
 type Row = { label: string; values: string[] }
 type PlanCopy = { story: string; unit?: string; lines: string[]; member?: string }
@@ -165,7 +166,7 @@ export default function Pricing({ catalog, memberPriceCents, contactEmail }: { c
           <div className="flex flex-col items-start gap-4 rounded-2xl bg-white p-6 shadow-sm ring-1 ring-loam-200/70 sm:p-8">
             <h2 className="text-balance font-serif text-xl font-medium sm:text-2xl">{tf('site.pricing.drone.title', vars)}</h2>
             <p className="text-pretty text-loam-500">{tf('site.pricing.drone.body')}</p>
-            <ButtonLink href="/mission-drone" variant="secondary" className="mt-auto">{tf('site.pricing.drone.cta')}</ButtonLink>
+            <ButtonLink href={sitePath('drone')} variant="secondary" className="mt-auto">{tf('site.pricing.drone.cta')}</ButtonLink>
           </div>
           <div id="facture" className="flex scroll-mt-20 flex-col items-start gap-4 rounded-2xl bg-white p-6 shadow-sm ring-1 ring-loam-200/70 sm:p-8">
             <div className="flex gap-4">

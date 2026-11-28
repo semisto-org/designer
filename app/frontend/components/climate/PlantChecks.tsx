@@ -4,6 +4,7 @@ import { SectionTitle } from '@/components/climate/CurrentClimate'
 import { StatusPill } from '@/components/climate/StatusPill'
 import { formatTemp } from '@/components/climate/format'
 import type { Horizon, PlantCheckItem, PlantRisk, PlantStatus, PlantsBlock, Scenario } from '@/types/climate_finance'
+import { localeTag } from '@/lib/locale'
 
 const ORDER: PlantStatus[] = ['at_risk', 'borderline', 'ok', 'unknown']
 const RISK_ICONS: Record<PlantRisk, typeof Snowflake> = { cold: Snowflake, heat: Flame, drought: Droplets }
@@ -11,7 +12,7 @@ const HORIZONS: Horizon[] = ['2050', '2080']
 
 /** Each plant of the map against today's and the projected climate. */
 export function PlantChecks({ block, scenario }: { block: Extract<PlantsBlock, { available: true }>; scenario: Scenario }) {
-  const sorted = [...block.items].sort((a, b) => worst(a, scenario) - worst(b, scenario) || a.name.localeCompare(b.name, 'fr'))
+  const sorted = [...block.items].sort((a, b) => worst(a, scenario) - worst(b, scenario) || a.name.localeCompare(b.name, localeTag()))
   const items = sorted.filter((item) => !isUnknown(item))
   const unknown = sorted.filter(isUnknown)
   return (

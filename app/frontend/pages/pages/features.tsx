@@ -5,6 +5,7 @@ import { Tour, type TourMap } from '@/components/site/tour/Tour'
 import { ButtonLink } from '@/components/ui/Button'
 import { tf } from '@/lib/content'
 import { formatArea } from '@/lib/i18n'
+import { sitePath } from '@/lib/sitePaths'
 
 /**
  * « Fonctionnalités »: the visit of a real notebook (the published map Semisto
@@ -50,7 +51,7 @@ export default function Features({ tour, gallery }: { tour: TourMap | null; gall
             <div className="mt-12">
               <Gallery cards={gallery.slice(0, 6)} compact />
             </div>
-            <Link href="/carnets-ouverts" className="mt-12 inline-flex items-center gap-1.5 font-medium text-prune-600 hover:text-prune-800">
+            <Link href={sitePath('gallery')} className="mt-12 inline-flex items-center gap-1.5 font-medium text-prune-600 hover:text-prune-800">
               {tf('site.features.gallery.all')}
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
@@ -64,7 +65,7 @@ export default function Features({ tour, gallery }: { tour: TourMap | null; gall
           <p className="mt-3 max-w-xl text-pretty text-lg text-loam-500">{tf('site.features.cta.body')}</p>
           <div className="mt-7 flex flex-wrap justify-center gap-3">
             <ButtonLink href="/session/new" size="lg">{tf('site.common.start_free')}</ButtonLink>
-            <ButtonLink href="/tarifs" size="lg" variant="secondary">{tf('site.common.see_pricing')}</ButtonLink>
+            <ButtonLink href={sitePath('pricing')} size="lg" variant="secondary">{tf('site.common.see_pricing')}</ButtonLink>
           </div>
         </div>
       </section>

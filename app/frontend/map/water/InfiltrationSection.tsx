@@ -11,13 +11,14 @@ import { saveFeature } from '@/map/drawing/save'
 import { useEditor } from '@/map/editor/EditorContext'
 import type { MapFeature } from '@/types'
 import { classOf, measure, nextReadingMinutes, type InfiltrationMethod, type Reading } from './infiltration'
+import { localeTag } from '@/lib/locale'
 
 
 type HistoryEntry = { on: string; rate_mm_h: number }
 
 const WATER = '#3d7ea6'
-const dateFormat = new Intl.DateTimeFormat('fr-BE', { day: 'numeric', month: 'long', year: 'numeric' })
-const timeFormat = new Intl.DateTimeFormat('fr-BE', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })
+const dateFormat = new Intl.DateTimeFormat(localeTag(), { day: 'numeric', month: 'long', year: 'numeric' })
+const timeFormat = new Intl.DateTimeFormat(localeTag(), { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })
 const round1 = (n: number) => formatNumber(Math.round(n * 10) / 10)
 
 function parseDepth(value: string): number | null {

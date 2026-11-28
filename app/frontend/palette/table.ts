@@ -8,6 +8,7 @@
 export const UNTAGGED = '\u0000untagged'
 
 import type { FitExclusion, FitTier, PlantFit } from '@/types/plants'
+import { localeTag } from '../lib/locale.ts'
 
 export const FIT_TIERS: FitTier[] = ['fits', 'unknowns', 'one_misfit', 'misfits']
 
@@ -84,7 +85,7 @@ export type ViewSettings = {
 
 export const STRATA_ORDER = ['canopy', 'sub_canopy', 'shrub', 'herbaceous', 'ground_cover', 'vine', 'root', 'aquatic']
 
-const lower = (s: string) => s.toLocaleLowerCase('fr')
+const lower = (s: string) => s.toLocaleLowerCase(localeTag())
 const fold = (s: string) => lower(s.normalize('NFD').replace(/[̀-ͯ]/g, ''))
 
 export const toPlant = (row: PaletteRow) => Math.max(0, row.planned - row.planted)
@@ -213,7 +214,7 @@ function compare(a: string | number | boolean | null, b: string | number | boole
   if (a == null) return 1
   if (b == null) return -1
   if (typeof a === 'number' && typeof b === 'number') return a - b
-  return fold(String(a)).localeCompare(fold(String(b)), 'fr')
+  return fold(String(a)).localeCompare(fold(String(b)), localeTag())
 }
 
 export function sortRows(rows: PaletteRow[], sort: ViewSettings['sort']): PaletteRow[] {

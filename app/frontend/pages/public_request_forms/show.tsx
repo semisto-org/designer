@@ -19,6 +19,7 @@ import { FormLayout } from '@/pages/project_forms/show'
 import type { LngLat, RegionData, RegionLayerData } from '@/types'
 import type { GeocodeResult, ParcelData } from '@/types/map_data'
 import type { AnswerField, Answers, PublicRequestFormProps } from '@/types/request_forms'
+import { localeTag } from '@/lib/locale'
 
 type Step = 'place' | 'project' | 'you'
 const STEPS: Step[] = ['place', 'project', 'you']
@@ -215,7 +216,7 @@ export default function PublicRequestForm({ slug, account, intro, region: baseRe
                   ? t('request_forms.public.place.selected', { count: parcels.length })
                   : address || `${pin[1].toFixed(5)}, ${pin[0].toFixed(5)}`}
               </span>
-              {hectares > 0 && <span className="text-loam-600">{t('request_forms.public.place.area', { area: hectares.toLocaleString('fr-BE', { maximumFractionDigits: 2 }) })}</span>}
+              {hectares > 0 && <span className="text-loam-600">{t('request_forms.public.place.area', { area: hectares.toLocaleString(localeTag(), { maximumFractionDigits: 2 }) })}</span>}
               {notice && <span className="text-loam-600">{notice}</span>}
             </div>
             {parcels.length > 0 && (

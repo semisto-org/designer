@@ -13,6 +13,7 @@ import type { DesignMode } from '@/map/time/mode'
 import { DrawnViewControl } from '@/map/drawn/DrawnViewControl'
 import { useDrawnView } from '@/map/drawn/DrawnViewOverlay'
 import { ModeSwitch } from '@/map/time/ModeSwitch'
+import { localeTag } from '@/lib/locale'
 
 /** Below this width (px) beside an open panel or inspector, the strip folds into one button. */
 const FULL_WIDTH = 470
@@ -49,17 +50,17 @@ function storeFolded(folded: boolean) {
 const yearOf = (date: string) => date.slice(0, 4)
 
 function monthYear(date: string): string {
-  return new Intl.DateTimeFormat('fr', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${date}T12:00:00Z`))
+  return new Intl.DateTimeFormat(localeTag(), { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${date}T12:00:00Z`))
 }
 
 /** « 2 nov. »: the pill that stands for the strip while observing. */
 function dayMonth(date: string): string {
-  return new Intl.DateTimeFormat('fr', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${date}T12:00:00Z`))
+  return new Intl.DateTimeFormat(localeTag(), { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${date}T12:00:00Z`))
 }
 
 /** « 20 oct. 2026 »: short enough for the strip's title on a phone. */
 function shortDate(date: string): string {
-  return new Intl.DateTimeFormat('fr', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${date}T12:00:00Z`))
+  return new Intl.DateTimeFormat(localeTag(), { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${date}T12:00:00Z`))
 }
 
 function title(moment: Moment, line: Timeline): string {

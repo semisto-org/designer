@@ -6,13 +6,15 @@ class PagesController < ApplicationController
 
   def home
     return redirect_to(maps_path) if authenticated?
+    # « / » is the door most people type: a Dutch-speaking visitor goes to /nl.
+    return redirect_to(SitePaths.path(:home, :nl)) if params[:lang].blank? && preferred_locale == "nl"
     render_public "pages/home", page: :home, props: { catalog: Billing::Catalog.as_json }, json_ld: {
       "@context" => "https://schema.org",
       "@type" => "WebApplication",
       "name" => PublicMeta::SITE_NAME,
       "url" => root_url,
       "applicationCategory" => "DesignApplication",
-      "inLanguage" => "fr",
+      "inLanguage" => I18n.locale.to_s,
       "description" => t("site.seo.home.description"),
       "license" => "https://www.gnu.org/licenses/agpl-3.0.html",
       "publisher" => { "@type" => "Organization", "name" => "Semisto", "url" => "https://www.semisto.org" }
@@ -57,13 +59,17 @@ class PagesController < ApplicationController
 
   # The public pages and every help article, for search engines.
   def sitemap
-    @urls = [ [ "/", 1.0 ], [ "/fonctionnalites", 0.9 ], [ "/tarifs", 0.9 ], [ "/carnets-ouverts", 0.6 ], [ "/mission-drone", 0.6 ], [ "/open-source", 0.5 ], [ "/ecoconception", 0.4 ],
-              [ "/help", 0.7 ], [ "/confidentialite", 0.2 ], [ "/conditions", 0.2 ] ]
+    priorities = { home: 1.0, features: 0.9, pricing: 0.9, gallery: 0.6, drone: 0.6, open_source: 0.5, ecoconception: 0.4, privacy: 0.2, terms: 0.2 }
+    @urls = priorities.flat_map { |page, priority| SitePaths.all.fetch(page).values.map { [ _1, priority ] } }
+    @urls << [ "/help", 0.7 ]
     @urls += HelpArticle.all.map { |article| [ "/help/#{article.slug}", 0.6 ] }
     render formats: :xml
   end
 
   private
+    # The address says the language: /tarifs is French, /nl/prijzen Dutch.
+    def page_locale = valid_locale(params[:lang]) || I18n.default_locale.to_s
+
     def gallery_cards
       MapPublication.in_gallery.includes(:map).with_attached_preview_image.map(&:as_gallery_card)
     end

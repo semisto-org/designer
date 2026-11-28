@@ -8,9 +8,10 @@ import { api } from '@/lib/api'
 import { t } from '@/lib/i18n'
 import type { OfferVersionSummary } from '@/types/offers'
 import { euros, SectionTitle } from './shared'
+import { localeTag } from '@/lib/locale'
 
 const STATUSES: OfferVersionSummary['status'][] = ['saved', 'sent', 'accepted', 'declined']
-const dateFormat = new Intl.DateTimeFormat('fr-BE', { day: 'numeric', month: 'long', year: 'numeric' })
+const dateFormat = new Intl.DateTimeFormat(localeTag(), { day: 'numeric', month: 'long', year: 'numeric' })
 
 type Props = {
   mapId: number
