@@ -22,7 +22,7 @@ En visio, sur le terrain avec un collègue resté au bureau, ou à deux sur un m
 - **Formulaires** : la réponse d'un client à un formulaire Tally arrive dès qu'il l'envoie, et chacun voit qui de l'équipe lit quelle réponse.
 - La **discussion** de la carte et les documents écrits à plusieurs, comme avant.
 
-Si ta connexion a coupé un moment (ordinateur en veille, wifi, onglet resté derrière la visio), la carte rattrape seule ce qui a changé pendant ton absence dès que tu y reviens.
+Si le lien en direct coupe plus de quelques secondes, une pastille **Hors connexion** s'affiche en haut de la page ; au retour, **De retour, tout est à jour** te le confirme. Si ta connexion a coupé un moment (ordinateur en veille, wifi, onglet resté derrière la visio), la carte rattrape seule ce qui a changé pendant ton absence dès que tu y reviens.
 
 ## Voir qui est là
 

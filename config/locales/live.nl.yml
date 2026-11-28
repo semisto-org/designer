@@ -22,6 +22,10 @@ nl:
       more:
         one: "+ 1 andere"
         other: "+ %{count} anderen"
+    connection:
+      off: "Geen verbinding"
+      off_hint: "De live-verbinding met de anderen is onderbroken: je ziet hun wijzigingen niet meer. Zodra het netwerk terug is, haalt de pagina vanzelf in wat er veranderd is."
+      back: "Weer verbonden, alles is bijgewerkt"
     shelves:
       photos_added:
         one: "Er is net 1 nieuwe foto binnengekomen."

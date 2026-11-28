@@ -22,7 +22,7 @@ In een videogesprek, op het terrein met een collega op kantoor, of met twee aan 
 - **Formulieren**: het antwoord van een klant op een Tally-formulier komt binnen zodra die het verstuurt, en iedereen ziet wie van het team welk antwoord leest.
 - De **discussie** van de kaart en de documenten die met meerderen geschreven worden, zoals voorheen.
 
-Viel je verbinding even weg (computer in slaap, wifi, tabblad achter het videogesprek), dan haalt de kaart zelf in wat er intussen veranderd is zodra je terugkomt.
+Valt de live-verbinding meer dan een paar seconden weg, dan verschijnt bovenaan de pagina **Geen verbinding**; bij terugkeer bevestigt **Weer verbonden, alles is bijgewerkt** dat. Viel je verbinding even weg (computer in slaap, wifi, tabblad achter het videogesprek), dan haalt de kaart zelf in wat er intussen veranderd is zodra je terugkomt.
 
 ## Zien wie er is
 

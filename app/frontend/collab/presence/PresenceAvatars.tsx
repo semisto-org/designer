@@ -9,6 +9,7 @@ import { MenuItem } from '@/components/ui/MenuItem'
 import { t } from '@/lib/i18n'
 import type { SharedProps } from '@/types'
 import { Button } from '@/components/ui/Button'
+import { ConnectionState } from './ConnectionState'
 import { useFollowAlong, VIEW_KEYS } from './followAlong'
 import { colorFor, follow, joinPresence, peopleOf, toggleCursor, usePresence, type Peer } from './presence'
 
@@ -48,14 +49,15 @@ export function PresenceAvatars({ mapId, page, selectedName }: { mapId: number; 
     }
   }, [open])
 
-  if (people.length === 0) return null
+  if (people.length === 0) return <ConnectionState />
   const shown = people.slice(0, SHOWN)
   const hidden = people.length - shown.length
   const peer = people.find((p) => p.client === open) ?? null
   const followed = following ? peers.find((p) => p.client === following) ?? null : null
 
   return (
-    <div ref={box} className="relative flex items-center print:hidden" role="group" aria-label={t('live.presence.label')}>
+    <div ref={box} className="relative flex items-center gap-2 print:hidden" role="group" aria-label={t('live.presence.label')}>
+      <ConnectionState />
       <div className="flex items-center -space-x-1.5">
         {shown.map((p) => (
           <IconButton

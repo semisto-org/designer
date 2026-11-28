@@ -35,6 +35,8 @@ interface State {
   cursors: string[]
   /** What the others asked of this tab: its view, its cursor. */
   watchers: Record<string, { view: boolean; cursor: boolean }>
+  /** The live connection: false while it is cut (Wi-Fi, sleep), null before the first one. */
+  online: boolean | null
 }
 
 /** Soft tones, one per person (by their id), the same in every tab. */
@@ -46,7 +48,7 @@ const FORGET_MS = 45_000
 
 export const clientId = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
 
-let state: State = { mapId: null, page: null, peers: [], following: null, cursors: [], watchers: {} }
+let state: State = { mapId: null, page: null, peers: [], following: null, cursors: [], watchers: {}, online: null }
 const listeners = new Set<() => void>()
 const moveListeners = new Set<(peer: Peer) => void>()
 let subscription: Subscription | null = null
@@ -133,8 +135,19 @@ export function joinPresence(mapId: number, page: string, userId: number): () =>
   if (!subscription) {
     subscription = cable().subscriptions.create(
       { channel: 'MapPresenceChannel', map_id: mapId, client: clientId },
-      { connected: sayHere, received },
+      {
+        connected() {
+          set({ online: true })
+          sayHere()
+        },
+        disconnected() {
+          if (subscription) set({ online: false })
+        },
+        received,
+      },
     )
+    window.addEventListener('offline', wentOffline)
+    window.addEventListener('online', cameBack)
     heartbeat = window.setInterval(() => {
       sayHere()
       forgetSilent()
@@ -152,11 +165,28 @@ export function joinPresence(mapId: number, page: string, userId: number): () =>
   }
 }
 
+function wentOffline() {
+  if (subscription) set({ online: false })
+}
+
+// The network is back: reconnect now rather than at Action Cable's next try.
+function cameBack() {
+  const { connection } = cable() as unknown as { connection: { isOpen(): boolean; reopen(): void } }
+  if (connection.isOpen()) {
+    set({ online: true })
+    sayHere()
+  } else {
+    connection.reopen()
+  }
+}
+
 function leave() {
+  window.removeEventListener('offline', wentOffline)
+  window.removeEventListener('online', cameBack)
   subscription?.unsubscribe()
   subscription = null
   window.clearInterval(heartbeat)
-  set({ mapId: null, page: null, peers: [], following: null, cursors: [], watchers: {} })
+  set({ mapId: null, page: null, peers: [], following: null, cursors: [], watchers: {}, online: null })
 }
 
 /** Where this tab is: the element it selected, the row it opened. */

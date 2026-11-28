@@ -24,6 +24,10 @@ fr:
       more:
         one: "+ 1 autre"
         other: "+ %{count} autres"
+    connection:
+      off: "Hors connexion"
+      off_hint: "Le lien en direct avec les autres est coupé : tu ne vois plus leurs changements. Dès que le réseau revient, la page rattrape seule ce qui a changé."
+      back: "De retour, tout est à jour"
     shelves:
       photos_added:
         one: "1 nouvelle photo vient d'arriver."
