@@ -8,10 +8,11 @@ import { IconButton } from '@/components/ui/IconButton'
 import { MenuItem } from '@/components/ui/MenuItem'
 import { t } from '@/lib/i18n'
 import type { SharedProps } from '@/types'
+import { Button } from '@/components/ui/Button'
+import { useFollowAlong, VIEW_KEYS } from './followAlong'
 import { colorFor, follow, joinPresence, peopleOf, toggleCursor, usePresence, type Peer } from './presence'
 
 const SHOWN = 4
-const VIEW_KEYS: MapViewKey[] = ['map', 'project', 'palette', 'implementation', 'tasks', 'photos', 'documents', 'finances', 'offer', 'time', 'forms', 'ai_journal']
 
 export function whereLabel(page: string) {
   if (page === 'map') return t('live.presence.here_on_map')
@@ -30,6 +31,7 @@ export function PresenceAvatars({ mapId, page, selectedName }: { mapId: number; 
   useEffect(() => (userId == null ? undefined : joinPresence(mapId, page, userId)), [mapId, page, userId])
   const { peers, following, cursors } = usePresence()
   const people = peopleOf(peers, page)
+  useFollowAlong(mapId, page)
   const [open, setOpen] = useState<string | null>(null)
   const box = useRef<HTMLDivElement>(null)
 
@@ -50,6 +52,7 @@ export function PresenceAvatars({ mapId, page, selectedName }: { mapId: number; 
   const shown = people.slice(0, SHOWN)
   const hidden = people.length - shown.length
   const peer = people.find((p) => p.client === open) ?? null
+  const followed = following ? peers.find((p) => p.client === following) ?? null : null
 
   return (
     <div ref={box} className="relative flex items-center print:hidden" role="group" aria-label={t('live.presence.label')}>
@@ -97,13 +100,31 @@ export function PresenceAvatars({ mapId, page, selectedName }: { mapId: number; 
                 {t(cursors.includes(peer.client) ? 'live.presence.cursor_hide' : 'live.presence.cursor_show')}
               </MenuItem>
             </>
-          ) : peer.page !== page ? (
-            <MenuItem onClick={() => { setOpen(null); router.visit(mapViewHref(mapId, (VIEW_KEYS.includes(peer.page as MapViewKey) ? peer.page : 'map') as MapViewKey)) }}>
-              <ArrowRight />
-              {t('live.presence.join', { view: t(`map_views.views.${VIEW_KEYS.includes(peer.page as MapViewKey) ? peer.page : 'map'}`) })}
-            </MenuItem>
-          ) : null}
-          {page !== 'map' && peer.page === page && <p className="px-2.5 pb-1.5 text-loam-500">{t('live.presence.follow_hint')}</p>}
+          ) : (
+            <>
+              <MenuItem onClick={() => { follow(following === peer.client ? null : peer.client); setOpen(null) }}>
+                {following === peer.client ? <LocateOff /> : <LocateFixed />}
+                {t(following === peer.client ? 'live.presence.unfollow' : 'live.presence.follow_along')}
+              </MenuItem>
+              {peer.page !== page && VIEW_KEYS.includes(peer.page as MapViewKey) && (
+                <MenuItem onClick={() => { setOpen(null); router.visit(mapViewHref(mapId, peer.page as MapViewKey)) }}>
+                  <ArrowRight />
+                  {t('live.presence.join', { view: t(`map_views.views.${peer.page}`) })}
+                </MenuItem>
+              )}
+              {following !== peer.client && <p className="px-2.5 pb-1.5 text-loam-500">{t('live.presence.follow_hint', { name: peer.user.name.split(' ')[0] })}</p>}
+            </>
+          )}
+        </div>
+      )}
+      {page !== 'map' && followed && (
+        // On the map, the map's own banner says it (PresenceOverlay).
+        <div className="pointer-events-none fixed inset-x-0 bottom-20 z-40 flex justify-center px-4">
+          <div className="pointer-events-auto flex items-center gap-2 rounded-full bg-white py-1 pl-3 pr-1 text-sm text-loam-800 shadow-lg ring-2" style={{ ['--tw-ring-color' as string]: colorFor(followed.user.id) }}>
+            <Eye className="h-4 w-4 text-loam-500" aria-hidden />
+            <span>{t('live.presence.following_along', { name: followed.user.name })}</span>
+            <Button size="sm" variant="ghost" onClick={() => follow(null)}>{t('live.presence.stop')}</Button>
+          </div>
         </div>
       )}
     </div>

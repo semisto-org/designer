@@ -44,6 +44,7 @@ Klik op iemands rondje:
 - **Volg zijn of haar weergave**: jouw kaart verschuift en zoomt mee. Geen « wacht, waar zit je? » meer. Zodra je de kaart zelf verschuift, of op **Stoppen** klikt, neem je het weer over.
 - **Toon de cursor**: haar pijl en voornaam verschijnen op jouw kaart, handig om te tonen « hier, langs het pad ». Een tweede klik verbergt hem.
 - Is ze op een andere weergave: **Ga mee** brengt je erheen.
+- **Meevolgen**, vanaf elke weergave: je gaat mee waar ze heen gaat (palet, taken, projectfiche…) en ziet openen wat zij opent, dezelfde taak, soort, sectie of hetzelfde tabblad. Handig in een videogesprek, zonder scherm te delen. Herlaadt haar pagina, dan blijf je haar volgen. Zodra je zelf naar een andere weergave gaat, of op **Stoppen** klikt, neem je het weer over.
 
 Niets hiervan wordt bewaard: Terranova vergeet wie er was zodra die persoon de kaart sluit (hoogstens een minuut later), en jouw weergave of cursor gaat alleen naar wie gevraagd heeft die te volgen.
 

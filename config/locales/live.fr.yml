@@ -16,8 +16,10 @@ fr:
       now: "%{names}, en ce moment"
       on_this_map: "Sur cette carte en ce moment : %{names}"
       working_here: "%{name} travaille ici"
-      follow_hint: "« Suivre sa vue » et son curseur se règlent depuis la carte."
+      follow_along: "Suivre ses pas"
+      follow_hint: "Tu vas où va %{name} et tu vois la même tâche, la même espèce, la même section."
       following: "Tu suis la vue de %{name}"
+      following_along: "Tu suis %{name}"
       stop: "Arrêter"
       more:
         one: "+ 1 autre"

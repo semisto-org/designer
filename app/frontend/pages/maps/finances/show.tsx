@@ -4,6 +4,7 @@ import { Download, Info, Plus, Printer, RefreshCw, TriangleAlert, X } from 'luci
 import { useEffect, useState } from 'react'
 import { FocusFaces } from '@/collab/presence/PresenceAvatars'
 import { setHere } from '@/collab/presence/presence'
+import { useFollowFocus } from '@/collab/presence/followAlong'
 import { HelpButton } from '@/components/help/HelpButton'
 import { MapViewHeader } from '@/components/map_views/MapViews'
 import { Button } from '@/components/ui/Button'
@@ -62,6 +63,10 @@ export default function FinancesShow({ map, plan, result: initialResult, mapPlan
     if (batch.others.length > 0 || batch.reconnected) void autosave.refresh().catch(() => {})
   })
   useEffect(() => { setHere({ focus: `tab:${tab}` }) }, [tab])
+  useFollowFocus((focus) => {
+    const next = focus?.startsWith('tab:') ? focus.slice(4) as Tab : null
+    if (next && TABS.includes(next)) setTab(next)
+  })
 
   async function exportFile(format: 'csv' | 'xlsx') {
     await autosave.save()

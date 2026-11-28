@@ -44,6 +44,7 @@ Clique sur le rond d'une personne :
 - **Suivre sa vue** : ta carte se déplace et zoome comme la sienne. Plus besoin de « attends, tu es où ? ». Dès que tu bouges la carte toi-même, ou que tu cliques sur **Arrêter**, tu reprends la main.
 - **Voir son curseur** : sa flèche et son prénom s'affichent sur ta carte, pratique pour montrer « ici, au bord du chemin ». Un second clic le masque.
 - Si elle est sur une autre vue : **Le rejoindre** t'y emmène.
+- **Suivre ses pas**, depuis n'importe quelle vue : tu vas où elle va (palette, tâches, fiche projet…) et tu vois s'ouvrir ce qu'elle ouvre, la même tâche, la même espèce, la même section ou le même onglet. Pratique en visio, sans partage d'écran. Si sa page se recharge, tu continues de la suivre. Dès que tu vas toi-même sur une autre vue, ou que tu cliques sur **Arrêter**, tu reprends la main.
 
 Rien de tout cela n'est enregistré : Terranova oublie qui était là dès que la personne ferme la carte (au plus une minute après), et ta vue ou ton curseur ne partent que vers ceux qui ont demandé à les suivre.
 
