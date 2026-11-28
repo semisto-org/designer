@@ -7,7 +7,15 @@
 module MapActivity
   extend ActiveSupport::Concern
 
-  SCOPES = %w[photos documents palette offer tasks].freeze
+  SCOPES = %w[photos documents palette offer tasks project].freeze
+
+  # For a change that is not a record of its own (the project sheet lives
+  # in `maps.project`).
+  def self.announce(map, scope:, type:, action:, id:)
+    MapActivityChannel.broadcast_to(map, { scope: scope.to_s, type:, action:, id:, actorId: Current.user&.id })
+  rescue StandardError => e
+    Rails.error.report(e, handled: true)
+  end
 
   class_methods do
     def map_activity(scope)

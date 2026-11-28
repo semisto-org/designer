@@ -33,4 +33,15 @@ class MapActivityChannelTest < ActionCable::Channel::TestCase
     task = list.tasks.create!(title: "Creuser la mare")
     assert_equal [ "tasks", "task", task.id ], JSON.parse(broadcasts(stream).last).values_at("scope", "type", "id")
   end
+
+  test "the project sheet is announced when it changes, from wherever" do
+    map = maps(:ahinvaux)
+    stream = MapActivityChannel.broadcasting_for(map)
+    ProjectSheet.save!(map, ProjectSheet.parse({ "who" => { "profile" => "individual" } }, strict: false))
+    assert_equal [ "project", "project_sheet", map.id ], JSON.parse(broadcasts(stream).last).values_at("scope", "type", "id")
+
+    assert_no_difference -> { broadcasts(stream).size } do
+      map.update!(name: "Autre nom")
+    end
+  end
 end
