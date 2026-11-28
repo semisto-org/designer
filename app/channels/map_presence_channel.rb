@@ -1,5 +1,6 @@
 # Who is on a map right now (« présence »), for people working together on
-# a video call. Nothing is stored: each open tab says where it is (`here`:
+# a video call. Nothing is stored (beyond MapPresence's minute-long note in
+# the cache, for « Mes cartes »): each open tab says where it is (`here`:
 # the page, the element it selected) every few seconds and when that
 # changes, and the others forget a tab they no longer hear from. The name
 # and picture always come from the server, never from the tab.
@@ -18,12 +19,16 @@ class MapPresenceChannel < ApplicationCable::Channel
   end
 
   def unsubscribed
-    relay(type: "leave") if @map
+    return unless @map
+    relay(type: "leave")
+    MapPresence.forget(@map.id, client)
   end
 
   def here(data)
-    relay(type: "here", page: data["page"].to_s.match?(PAGE) ? data["page"] : "map",
-          selectedId: integer(data["selectedId"]), focus: data["focus"].is_a?(String) ? data["focus"].first(120) : nil)
+    page = data["page"].to_s.match?(PAGE) ? data["page"] : "map"
+    relay(type: "here", page:, selectedId: integer(data["selectedId"]), focus: data["focus"].is_a?(String) ? data["focus"].first(120) : nil)
+    # For « Mes cartes »: who is on which map (MapPresence, a minute at most).
+    MapPresence.record(@map.id, client:, user: person, page:)
   end
 
   def move(data)
@@ -36,8 +41,10 @@ class MapPresenceChannel < ApplicationCable::Channel
 
   private
     def relay(payload)
-      MapPresenceChannel.broadcast_to(@map, payload.merge(client: params[:client].to_s.first(64), user: person))
+      MapPresenceChannel.broadcast_to(@map, payload.merge(client:, user: person))
     end
+
+    def client = params[:client].to_s.first(64)
 
     def person
       @person ||= { id: current_user.id, name: current_user.display_name, avatarUrl: current_user.avatar_url }

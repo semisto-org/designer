@@ -1,0 +1,43 @@
+---
+title: "Live samenwerken"
+summary: "Met meerderen tegelijk op dezelfde kaart werken, zien wie er is, iemands weergave volgen en tekeningen, foto's, het plantenpalet en de offerte zien binnenkomen zonder te herladen."
+category: Partager et collaborer
+order: 74
+---
+
+In een videogesprek, op het terrein met een collega op kantoor, of met twee aan hetzelfde project: ieder opent de kaart op de eigen computer of telefoon, en alles wat de ander doet verschijnt bij jou **zonder de pagina te herladen**.
+
+## Wat live binnenkomt
+
+- **Op de kaart**: elke zone, haag, poel of plant die getekend, verplaatst of verwijderd wordt.
+- **Foto's en video's**: een foto die op het terrein met de telefoon genomen wordt, verschijnt op de kaart en in *Foto's*, met een berichtje « Er is net 1 nieuwe foto binnengekomen ».
+- **Documenten**: een document dat toegevoegd, hernoemd of verwijderd wordt.
+- **Plantenpalet**: een soort die toegevoegd wordt, haar rol, haar etage, of een plant die op de kaart gezet wordt.
+- **Offerte**: elk getal, elke lijn, verplaatsing of tekst die de ander wijzigt. Bewaren jullie op hetzelfde moment, dan houdt Terranova beide bij: er wordt niets overschreven. Hebben jullie precies hetzelfde veld aangeraakt, dan blijft jouw invoer staan en zegt een bericht je dat.
+- De **discussie** van de kaart en de documenten die met meerderen geschreven worden, zoals voorheen.
+
+Viel je verbinding even weg (computer in slaap, wifi, tabblad achter het videogesprek), dan haalt de kaart zelf in wat er intussen veranderd is zodra je terugkomt.
+
+## Zien wie er is
+
+Bovenaan de kaart, naast **Delen**, en bovenaan elke weergave van het project (*Plantenpalet*, *Foto's*…): een rondje per aanwezige persoon, omringd met zijn of haar kleur. Ga erover om te zien waar die persoon is; een bleker rondje betekent dat ze op een andere weergave is.
+
+- Op de kaart is **het element dat ze geselecteerd heeft** omringd met haar kleur, met haar voornaam: zo pas je niet tegelijk dezelfde haag aan.
+- Op het palet staat haar gezicht in de marge, **ter hoogte van de soort die ze geopend heeft**.
+- Op de offerte is **het deel waar ze aan werkt** (terrein, interne fiche, een fase, het document…) omringd met haar kleur, met « Chris werkt hier ».
+
+Op **Mijn kaarten** draagt een kaart waar iemand nu aan werkt diens gezicht en voornaam, linksboven: je ziet meteen waar je het team kunt vinden.
+
+## Iemands weergave volgen, de cursor zien
+
+Klik op iemands rondje:
+
+- **Volg zijn of haar weergave**: jouw kaart verschuift en zoomt mee. Geen « wacht, waar zit je? » meer. Zodra je de kaart zelf verschuift, of op **Stoppen** klikt, neem je het weer over.
+- **Toon de cursor**: haar pijl en voornaam verschijnen op jouw kaart, handig om te tonen « hier, langs het pad ». Een tweede klik verbergt hem.
+- Is ze op een andere weergave: **Ga mee** brengt je erheen.
+
+Niets hiervan wordt bewaard: Terranova vergeet wie er was zodra die persoon de kaart sluit (hoogstens een minuut later), en jouw weergave of cursor gaat alleen naar wie gevraagd heeft die te volgen.
+
+## Een idee voor het volgende terreinbezoek
+
+De een loopt met de telefoon over het terrein, de ander volgt vanaf kantoor: elke foto, elk genoteerd punt komt live op de gedeelde kaart. Wie op kantoor blijft, kan zeggen « ga eens kijken bij de poel, aan de zuidkant », en wie buiten is ziet het op de kaart.

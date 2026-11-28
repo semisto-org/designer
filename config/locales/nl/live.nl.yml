@@ -11,6 +11,8 @@ nl:
       cursor_show: "Toon de cursor"
       cursor_hide: "Verberg de cursor"
       join: "Ga mee naar « %{view} »"
+      now: "%{names}, nu"
+      on_this_map: "Nu op deze kaart: %{names}"
       working_here: "%{name} werkt hier"
       follow_hint: "« Volg zijn of haar weergave » en de cursor stel je in vanaf de kaart."
       following: "Je volgt de weergave van %{name}"

@@ -13,6 +13,8 @@ fr:
       cursor_show: "Voir son curseur"
       cursor_hide: "Masquer son curseur"
       join: "Le rejoindre sur « %{view} »"
+      now: "%{names}, en ce moment"
+      on_this_map: "Sur cette carte en ce moment : %{names}"
       working_here: "%{name} travaille ici"
       follow_hint: "« Suivre sa vue » et son curseur se règlent depuis la carte."
       following: "Tu suis la vue de %{name}"

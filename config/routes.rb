@@ -17,6 +17,8 @@ Rails.application.routes.draw do
   get "quick_switcher", to: "quick_switcher#index", as: :quick_switcher, defaults: { format: :json }
   get "quick_switcher/:id", to: "quick_switcher#show", as: :quick_switcher_map, defaults: { format: :json }
 
+  # « Mes cartes »: who is on which map right now.
+  get "maps/presence", to: "maps/presences#show", as: :maps_presence, defaults: { format: :json }
   resources :maps, except: :edit do
     scope module: :maps do
       resources :features, only: %i[index create update destroy] do

@@ -26,6 +26,8 @@ En haut de la carte, à côté de **Partager**, et en haut de chaque vue du proj
 - Sur la palette, son visage s'affiche dans la marge, **à hauteur de l'espèce qu'elle a ouverte**.
 - Sur l'offre, **la partie où elle travaille** (terrain, fiche interne, une phase, le document…) est entourée de sa couleur, avec « Chris travaille ici ».
 
+Sur **Mes cartes**, une carte où quelqu'un travaille en ce moment porte son visage et son prénom, en haut à gauche : tu sais tout de suite où rejoindre l'équipe.
+
 ## Suivre sa vue, voir son curseur
 
 Clique sur le rond d'une personne :
@@ -34,7 +36,7 @@ Clique sur le rond d'une personne :
 - **Voir son curseur** : sa flèche et son prénom s'affichent sur ta carte, pratique pour montrer « ici, au bord du chemin ». Un second clic le masque.
 - Si elle est sur une autre vue : **Le rejoindre** t'y emmène.
 
-Rien de tout cela n'est enregistré : Terranova oublie qui était là dès que la personne ferme la carte, et ta vue ou ton curseur ne partent que vers ceux qui ont demandé à les suivre.
+Rien de tout cela n'est enregistré : Terranova oublie qui était là dès que la personne ferme la carte (au plus une minute après), et ta vue ou ton curseur ne partent que vers ceux qui ont demandé à les suivre.
 
 ## Une idée pour la prochaine visite
 
