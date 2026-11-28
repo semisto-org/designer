@@ -857,9 +857,9 @@ nl:
       struggling: In moeilijkheden
       dead: Dood
     vigor: Groeikracht
-    vigor_hint: Van 1 (iel) tot 5 (krachtig)
+    vigor_hint: Van 1 (kwijnend) tot 5 (krachtig)
     vigors:
-      "1": Iel
+      "1": Kwijnend
       "2": Zwak
       "3": Middelmatig
       "4": Goed

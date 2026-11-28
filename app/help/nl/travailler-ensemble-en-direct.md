@@ -1,6 +1,6 @@
 ---
 title: "Live samenwerken"
-summary: "Met meerderen tegelijk op dezelfde kaart werken, zien wie er is, iemands weergave volgen en tekeningen, foto's, het plantenpalet en de offerte zien binnenkomen zonder te herladen."
+summary: "Met meerderen tegelijk op dezelfde kaart werken, zien wie er is, iemands weergave volgen en tekeningen, foto's, de plantenlijst en de offerte zien binnenkomen zonder te herladen."
 category: Partager et collaborer
 order: 74
 ---
@@ -12,7 +12,7 @@ In een videogesprek, op het terrein met een collega op kantoor, of met twee aan 
 - **Op de kaart**: elke zone, haag, poel of plant die getekend, verplaatst of verwijderd wordt. Passen jullie hetzelfde element op hetzelfde moment aan (de een hernoemt het, de ander schrijft notities), dan blijven beide wijzigingen staan; hebben jullie precies hetzelfde aangeraakt, dan wint jouw waarde en zegt een bericht je dat. Het veld waarin je typt, wordt nooit door dat van de ander vervangen.
 - **Foto's en video's**: een foto die op het terrein met de telefoon genomen wordt, verschijnt op de kaart en in *Foto's*, met een berichtje « Er is net 1 nieuwe foto binnengekomen ».
 - **Documenten**: een document dat toegevoegd, hernoemd of verwijderd wordt.
-- **Plantenpalet**: een soort die toegevoegd wordt, haar rol, haar etage, of een plant die op de kaart gezet wordt.
+- **Plantenlijst**: een soort die toegevoegd wordt, haar rol, haar etage, of een plant die op de kaart gezet wordt.
 - **Offerte**: elk getal, elke lijn, verplaatsing of tekst die de ander wijzigt. Bewaren jullie op hetzelfde moment, dan houdt Terranova beide bij: er wordt niets overschreven. Hebben jullie precies hetzelfde veld aangeraakt, dan blijft jouw invoer staan en zegt een bericht je dat.
 - **Taken**: een taak die toegevoegd, afgevinkt, hernoemd, verplaatst of aan iemand gegeven wordt.
 - **Projectfiche**: elk antwoord van de ander, en de antwoorden die via de privélink of van je AI binnenkomen. Het veld waarin je aan het typen bent, wordt nooit vervangen.
@@ -27,7 +27,7 @@ Valt de live-verbinding meer dan een paar seconden weg, dan verschijnt bovenaan 
 
 ## Zien wie er is
 
-Bovenaan de kaart, naast **Delen**, en bovenaan elke weergave van het project (*Plantenpalet*, *Foto's*…): een rondje per aanwezige persoon, omringd met zijn of haar kleur. Ga erover om te zien waar die persoon is; een bleker rondje betekent dat ze op een andere weergave is.
+Bovenaan de kaart, naast **Delen**, en bovenaan elke weergave van het project (*Plantenlijst*, *Foto's*…): een rondje per aanwezige persoon, omringd met zijn of haar kleur. Ga erover om te zien waar die persoon is; een bleker rondje betekent dat ze op een andere weergave is.
 
 - Op de kaart is **het element dat ze geselecteerd heeft** omringd met haar kleur, met haar voornaam: zo pas je niet tegelijk dezelfde haag aan.
 - Op het palet staat haar gezicht in de marge, **ter hoogte van de soort die ze geopend heeft**.

@@ -2,6 +2,12 @@
 # (title, summary, category, order). The slug is the file name. Articles are
 # versioned with the code; there is no database table.
 #
+# Each article has a Dutch twin under the same file name in app/help/nl/
+# (front matter `category` stays the French name: it is the grouping key,
+# shown through `help.categories.*`). A page in Dutch reads the twin, or the
+# French article while a twin is missing; seasons.yml, synonyms.yml and
+# glossary.yml follow the same rule.
+#
 #   ---
 #   title: Créer sa première carte
 #   summary: Une phrase qui dit ce que l'article apporte.
@@ -10,6 +16,7 @@
 #   ---
 class HelpArticle
   DIR = Rails.root.join("app/help")
+  LOCALE_DIRS = { "nl" => DIR.join("nl") }.freeze
   FRONT_MATTER = /\A---\s*\n(.*?)\n---\s*\n/m
   HEADING_ANCHOR = %r{<a href="#[^"]*" aria-label="[^"]*" data-heading-content="[^"]*" class="anchor"></a>}
   MARKDOWN_OPTIONS = {
@@ -23,6 +30,11 @@ class HelpArticle
   STAGE_BY_CATEGORY = {
     "Observer son terrain" => "observe", "Cartographier" => "map", "Concevoir" => "design", "Planter" => "plant"
   }.freeze
+  # The French category of the front matter => its key in `help.categories`.
+  CATEGORY_KEYS = {
+    "Démarrer" => "start", "Observer son terrain" => "observe", "Cartographier" => "map", "Concevoir" => "design",
+    "Planter" => "plant", "Partager et collaborer" => "share", "L'IA sur la carte" => "ai", "Compte et formules" => "account"
+  }.freeze
   # Old slug => new slug, for articles that changed name.
   RENAMED = {
     "connecter-claude" => "connecter-son-ia",
@@ -32,17 +44,34 @@ class HelpArticle
   attr_reader :slug, :title, :summary, :category, :order, :markdown
 
   class << self
-    # Every article, ordered by category (lowest article order first) then order.
+    # Every article in the current language, ordered by category (lowest
+    # article order first) then order.
     def all
-      files = Dir.glob(DIR.join("*.md")).sort
+      locale = I18n.locale.to_s
+      files = Dir.glob(DIR.join("*.md")).sort.map { |file| localized(File.basename(file), locale) }
       signature = files.map { |file| [ file, File.mtime(file).to_f ] } << HelpGlossary.mtime
-      return @cache[:articles] if @cache && @cache[:signature] == signature
+      @cache ||= {}
+      cached = @cache[locale]
+      return cached[:articles] if cached && cached[:signature] == signature
       articles = files.filter_map { |file| parse(file) }
       articles << HelpGlossary.article if HelpGlossary.article
       first_order = articles.group_by(&:category).transform_values { |list| list.map(&:order).min }
       articles.sort_by! { |a| [ first_order[a.category], a.category, a.order, a.title ] }
-      @cache = { signature:, articles: articles }
+      @cache[locale] = { signature:, articles: articles }
       articles
+    end
+
+    # The file `name` of app/help/ in the current language: its twin in
+    # app/help/<locale>/ when there is one, else the French file.
+    def localized(name, locale = I18n.locale.to_s)
+      twin = LOCALE_DIRS[locale.to_s]&.join(name)
+      twin&.exist? ? twin.to_s : DIR.join(name).to_s
+    end
+
+    # The name a category shows in the current language.
+    def category_name(category)
+      key = CATEGORY_KEYS[category]
+      key ? I18n.t("help.categories.#{key}", default: category) : category
     end
 
     def find(slug)
@@ -56,12 +85,12 @@ class HelpArticle
 
     # [{ name:, stage:, articles: [HelpArticle] }] in display order.
     def categories
-      all.group_by(&:category).map { |name, articles| { name:, stage: STAGE_BY_CATEGORY[name], articles: } }
+      all.group_by(&:category).map { |name, articles| { name: category_name(name), stage: STAGE_BY_CATEGORY[name], articles: } }
     end
 
     # What the garden asks for this month and its guides (app/help/seasons.yml).
     def season(date = Date.current)
-      entry = (YAML.safe_load_file(DIR.join("seasons.yml")) || {})[date.month]
+      entry = (YAML.safe_load_file(localized("seasons.yml")) || {})[date.month]
       return nil unless entry
       { month: date.month, title: entry["title"], body: entry["body"],
         articles: Array(entry["guides"]).filter_map { |slug| find(slug) } }
@@ -89,16 +118,16 @@ class HelpArticle
     end
 
     def synonyms
-      file = DIR.join("synonyms.yml")
+      file = localized("synonyms.yml")
       mtime = File.exist?(file) ? File.mtime(file).to_f : nil
-      return @synonyms[:map] if @synonyms && @synonyms[:mtime] == mtime
+      return @synonyms[:map] if @synonyms && @synonyms[:file] == file && @synonyms[:mtime] == mtime
       groups = mtime ? Array(YAML.safe_load_file(file)) : []
       map = {}
       groups.each do |group|
         terms = group.map { |term| normalize(term).squish }.uniq
         terms.each { |term| (map[term] ||= []).concat(terms - [ term ]).uniq! }
       end
-      @synonyms = { mtime:, map: }
+      @synonyms = { file:, mtime:, map: }
       map
     end
 
@@ -221,8 +250,10 @@ class HelpArticle
   end
 
   def as_json(*)
-    { slug:, title:, summary:, category:, url: "/help/#{slug}" }
+    { slug:, title:, summary:, category: category_name, url: "/help/#{slug}" }
   end
+
+  def category_name = self.class.category_name(category)
 
   # The other guides of its category, in order.
   def related
@@ -238,7 +269,7 @@ class HelpArticle
     SLIP_MIN_LENGTH = 4
 
     def normalized_fields
-      @normalized_fields ||= { title:, summary:, category:, body: plain_text }.transform_values { |text| self.class.normalize(text) }
+      @normalized_fields ||= { title:, summary:, category: category_name, body: plain_text }.transform_values { |text| self.class.normalize(text) }
     end
 
     def field_words

@@ -23,7 +23,7 @@ nl:
             starts_on:
               after_due: moet vóór de einddatum liggen
   team_board:
-    nav: Bord
+    nav: Dashboard
     title: Bord van het team
     settings: Instellingen van het team
     switcher:

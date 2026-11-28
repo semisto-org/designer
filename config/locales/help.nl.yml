@@ -1,5 +1,14 @@
 nl:
   help:
+    categories:
+      start: Starten
+      observe: Je terrein observeren
+      map: In kaart brengen
+      design: Ontwerpen
+      plant: Planten
+      share: Delen en samenwerken
+      ai: AI op de kaart
+      account: Account en formules
     not_found: Dit hulpartikel bestaat niet.
     title: Helpcentrum
     lead: Concrete gidsen, stap voor stap, om je terrein te lezen en je voedselbos te ontwerpen, op het ritme van de seizoenen.

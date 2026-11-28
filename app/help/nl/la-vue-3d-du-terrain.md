@@ -1,0 +1,77 @@
+---
+title: "De 3D-weergave van het terrein"
+summary: "Het laten regenen op je terrein, de zon en de koude nachtlucht volgen, en je planten jaar na jaar zien groeien."
+category: Observer son terrain
+order: 22
+---
+
+De 3D-weergave toont je terrein in reliëf, op basis van het reliëf dat je in het paneel **Water en reliëf** gedownload hebt (zie [Het reliëf en het water lezen](/help/lire-le-relief-et-l-eau)). Het is de plek waar je de tijd het best ziet voorbijgaan: een regenbui, een vriesnacht, twintig jaar groei.
+
+## De vier tabbladen
+
+**3D-weergave openen** toont het terrein in reliëf, in vier tabbladen:
+
+- **Weergave**: de achtergrond (foto, hoogtes, vegetatie, oriëntatie, vochtigheid, vorst, bodemgebruik, blokken), de overdrijving van het reliëf, de **Hoogtelijnen** om de 1, 2,5 of 5 m, de **Afstroomassen**, de **Laagtes** en je getekende elementen. Een klik op het terrein peilt het: hoogte, helling, oriëntatie.
+- **Regen**: kies de intensiteit (**Regen**, **Hevig** of **Onweer**), de duur van de bui en de toestand van de bodem bij de start, en dan **Laten regenen**. Zet **De waterwerken van de kaart bouwen** aan om te zien wat je poelen, wadi's, halvemaanvormige walletjes, drempels, taluds en grasstroken tegenhouden, vergeleken met het huidige terrein. Je heuvelbedden en verhoogde bakken komen ook omhoog op het reliëf, tot de hoogte die in hun fiche staat, en het water stroomt eromheen; een regenwatertank die op een dak is aangesloten, loopt vol met de regen van dat dak.
+- **Zon**: de schaduwen op een bepaald uur, of de **Zonuren** in de winter, bij de equinox, in de zomer of vandaag.
+- **Nacht**: waar de koude lucht naartoe glijdt en zich ophoopt in een heldere, windstille nacht, van 21 uur tot de dageraad. Verschuif het uur of tik op **De nacht laten voorbijgaan**: de nevel daalt de hellingen af, een laag koude lucht wordt dikker in de laagtes en de grond wordt wit waar de rijp zich het eerst vormt. Een haag of muur dwars op de helling houdt de koude lucht erboven tegen. Een klik op het terrein geeft de dikte van de koudeluchtlaag op die plek. Houd vroege bloeiers buiten die laag.
+
+De **windroos**, rechtsboven, draait mee met de camera en wijst altijd het noorden aan; een klik erop zet de weergave terug met het noorden voor je.
+
+### Water op de helling tekenen
+
+Op het tabblad **Regen** tekent **Water op de helling tekenen**, als je de kaart mag bewerken, een werk rechtstreeks op het reliëf:
+
+- **Wadi**: beweeg over de helling, een witte lijn volgt de hoogtelijn onder je cursor. Klik waar de wadi begint, en dan waar hij eindigt: hij blijft waterpas, ook als je hand naar beneden afwijkt. De kaart toont zijn lengte en de hoogte van zijn hoogtelijn.
+- **Poel** en **Heuvel**: klik in het midden, en dan op de rand.
+
+Het werk staat meteen op je kaart, en het reliëf wordt mee uitgegraven (of komt omhoog, bij een heuvel): de afstroomassen lopen er al door. Bij een wadi of een poel verschijnt het **stroomgebied** in het blauw, met de hoeveelheid regen die volstaat om hem te vullen. **Laten regenen** start de bui en toont hoe het werk volloopt. **Verwijderen** zet het in de prullenbak als je je vergist hebt, **Op de kaart bekijken** opent zijn fiche om de breedte of diepte in te stellen. Met Esc begin je de lopende tekening opnieuw.
+
+Elk nieuw werk krijgt een taak: **na de volgende flinke regenbui het water gaan bekijken**. Het reliëf is een model, juist tot op enkele centimeters. Zet de hoogtelijn voor je graaft ter plaatse uit met een A-frame of een slangwaterpas; noteer na de bui wat je gezien hebt met **Pendant l'averse** (Tijdens de bui) in de Terranova-app op je telefoon, die voorlopig in het Frans is. Zie [Het stroomgebied en de infiltratie](/help/le-bassin-versant-et-l-infiltration).
+
+### De gebouwen, die van vandaag en die van straks
+
+**Gebouwen in volume** (tabblad **Weergave**) zet de gebouwen rond het terrein rechtop, volgens OpenStreetMap. Die je op je kaart getekend hebt (gebouw, schuilhok, hut of berging, serre, kelder of fruitkelder, kippenhok) komen ook omhoog, tot de hoogte die in hun fiche staat, en vervangen het gebouw uit OpenStreetMap dat ze bedekken. Een **gepland** gebouw heeft een paars dak: het bestaat nog niet, maar zijn schaduw telt al mee op het tabblad **Zon**. Bekijk die schaduw in december voor je de moestuin of de fruitbomen aan zijn voet zet. Hoe je het tekent, lees je in [Het bestaande tekenen](/help/dessiner-l-existant).
+
+**Een dak instellen.** Klik in de 3D op een gebouw. Kies voor een gebouw van je kaart de dakvorm (zadeldak, schilddak, lessenaarsdak of plat dak), de richting van de nok, de hoogte van het gebouw en die van de dakgoten: de 3D verandert meteen, en de schaduw volgt. Zonder goothoogte rekent Terranova met een dakhelling van 35°. Voor een buurgebouw uit OpenStreetMap voegt **Dak instellen** het eerst als bestaand gebouw aan je kaart toe, met zijn vorm en hoogte. Een ingewikkelder dak (een vleugel, een toren) teken je als meerdere gebouwen naast elkaar, elk met een eigen dak. Het nauwkeurigst blijft gaan kijken: tel de rijen bakstenen tot aan de dakgoot, ongeveer 15 per meter.
+
+**De echte daken, waar de regio ze meet.** In Brussel publiceert het Gewest elke maand een 3D-model van al zijn gebouwen (UrbIS): de 3D toont dan hun echte daken, met dakkapellen, terrassen en uitsprongen, in plaats van geschatte daken. Je getekende gebouw zonder dakvorm krijgt ook zijn gemeten dak. Wil je in je project een dak tonen dat nog niet bestaat (een optopping, een groendak), klik er dan op en kies **Dak instellen**; **Terug naar het echte dak** zet het terug naar het model wanneer je wilt.
+
+### De blokken en de Niva
+
+De achtergrond **Blokken** toont het terrein in kubussen van ongeveer 2 m, als een bouwspel: gras, paden, water en onderbegroeiing volgens het bodemgebruik, bomen en gebouwen op hun echte hoogte. Regen, zon en je elementen komen erop zoals op het reliëf.
+
+Onderaan het tabblad **Weergave** geeft **De Niva nemen** je een Lada Niva, die je met een klik op het terrein zet. Rijd met de pijltjestoetsen (of Z Q S D), rem met de spatiebalk; op een telefoon verschijnen er knoppen op het scherm. Ze klimt tot 55 % helling, weigert te steile dwarshellingen, stopt voor water en gebouwen en vertraagt in onderbegroeiing: een goede manier om de hellingen van je terrein te voelen. Zet haar **Koplampen** en haar **Dakrek en ledbalk** aan, schakel over op **Nacht** om het terrein alleen nog in haar lichtbundels te zien, en kies een camera **Achter** de auto of **Vrij**.
+
+### Je planten, jaar na jaar
+
+Zodra je kaart planten bevat, verschijnen ze in volume in de 3D-weergave, en een balk onderaan het scherm laat de jaren voorbijgaan, van het planten (jaar 0) tot jaar 20. Verschuif de schuifregelaar of tik op het scheutje om te **Laten groeien**: elke plant groeit naar de volwassen hoogte en breedte van haar soort in de catalogus, in het tempo van haar laag (een boom doet er een twaalftal jaar of langer over, een kleine fruitstruik enkele jaren, een vaste plant twee). Planten die al in de grond staan, vertrekken van hun plantdatum; de andere van dit jaar. De planten van een plantvak worden over de oppervlakte ervan verdeeld.
+
+Een boom die je **als knotboom** houdt (om de paar jaar op de kop gesnoeid) of **als hakhout** (aan de voet afgezet), krijgt nooit de grootte van een vrij uitgroeiende boom. Zeg het in zijn fiche, in het veld **Snoeivorm**: de 3D-weergave tekent hem dan op een korte stam met zijn scheuten erop, of als een bos stengels vanaf de grond, op de grootte die hij tussen twee snoeibeurten bereikt, en zijn schaduw volgt.
+
+Een **geënte fruitboom** groeit niet zoals een zaailing: zijn stam wordt in de kwekerij gevormd en groeit niet meer hoger. Kies in zijn fiche zijn vorm, **laagstam** (stam van 0,50 tot 0,80 m), **halfstam** (1,20 tot 1,60 m) of **hoogstam** (1,80 m en meer), pas de stamhoogte aan als je ze gemeten hebt, en geef dan de **groeikracht van de onderstam** of de naam ervan (M9, MM106, kwee A, Saint-Julien A…). De 3D-weergave plant hem met zijn stam al gevormd, en alleen de kroon groeit erboven: een appelboom op M9 blijft rond 3 m en bereikt zijn grootte in vijf jaar, dezelfde op zaailingonderstam wordt een grote boomgaardboom.
+
+Elke soort heeft ook **haar eigen uiterlijk**: de tint van haar bladeren (donkergroen voor een eik, grijsgroen voor een duindoorn, purper voor een rode beuk), fijnere facetten voor de kleine blaadjes van een berk en grovere voor die van een notelaar, een luchtige of dichte kroon, de witte schors van de berk of de roodbruine van de kers, haar bloemen en vruchten in hun kleur, en haar herfstkleur. Je leest het in de fiche van de plant, in de sectie **In 3D**. Komt het van het gebruikelijke uiterlijk van het geslacht, dan zegt de fiche dat (« die van het geslacht, te bevestigen »).
+
+Met de **Zon** werpen de planten hun schaduw, op de grootte van het gekozen jaar: zowel de schaduwen op een bepaald uur als de zonuren van een dag. Laat de jaren voorbijgaan in de winter om te zien waar je moestuin of je poel in de schaduw van de bomen terechtkomt, en in de zomer om te zien welke hoeken koel blijven. De bladeren volgen de gekozen dag: bij de winterzonnewende en de maartequinox is een bladverliezende boom kaal en laat hij de zon tussen zijn takken door, alleen wintergroene, halfwintergroene en verdorde bladeren behoudende bomen werpen schaduw. Onder de kroon van een boom of struik in blad telt de grond als schaduw; een jonge plant die smaller is dan een vierkant van een meter, telt nog niet mee.
+
+Tik op een plant om haar naam te lezen, haar grootte in het gekozen jaar en haar volwassen grootte. **Kleuren van de lagen** neemt de kleuren van de kaartlegende over. De groei blijft indicatief: vormsnoei, bodem en klimaat veranderen hem, en klimplanten worden getoond op een steun van 2,50 m.
+
+### Planten in 3D
+
+Je kunt ook rechtstreeks in het reliëf ontwerpen. Op het tabblad **Weergave** opent **Planten in 3D** je plantenlijst: kies een plant, ze volgt je muis over het terrein, doorschijnend, op de grootte die ze zal hebben in het jaar dat de tijdlijn toont (vijftien jaar later, als je geen ander jaar kiest). Onder haar bedekt een cirkel haar kroon en toont een donkere vlek haar schaduw om 12 uur: op 21 december, als de zon het laagst staat, voor een plant die haar bladeren houdt; op 21 juni voor een bladverliezende boom, kaal in de winter, die alleen in het mooie seizoen schaduw geeft.
+
+De kleur van de cirkel zegt of de plek haar past, volgens haar fiche en het reliëf: groen voor een goede plek, oranje voor een plek om in de gaten te houden, rood voor een moeilijke plek. De kaart bovenaan het scherm zegt waarom: in de schaduw of in de zon om 12 uur in juni, een bodem die droger of natter is dan ze graag heeft, een laagte waar koude lucht zich ophoopt en waar haar vroege bloemen kunnen bevriezen. Klik om haar te planten, zo vaak als je wilt; Esc of **Klaar** om te stoppen. Op een telefoon tik je één keer om de plek te zien, en een tweede keer op dezelfde plek om te planten.
+
+Dat alles komt uit een model van het reliëf. Roept een plek vragen op, dan zegt Terranova je wanneer je moet gaan kijken (op een middag in juni, na een flinke regenbui, op een ochtend met lentevorst) en **Toevoegen aan mijn taken** maakt de taak aan, gekoppeld aan de plant. Noteer wat je gezien hebt in het seizoensnotitieboek.
+
+Tik op een plant om ze te **Verplaatsen** (zelfde schim, zelfde cirkel) of te **Verwijderen** (ze gaat naar de prullenbak van de kaart, je kunt het ongedaan maken). De planten die je AI voorgesteld heeft, verschijnen doorschijnend: tik erop om de reden te lezen, en kies dan **Aanvaarden** of **Weigeren**.
+
+### Op ooghoogte
+
+**Wandelen** (tabblad **Weergave**) zet je in je tuin, met je ogen op 1,60 m: klik (of tik) op het terrein waar je wilt staan. Sleep om rond te kijken, loop met de pijltjestoetsen (of Z Q S D), met Shift om te rennen; op een telefoon verschijnen er knoppen op het scherm. Laat tijdens de wandeling de jaren voorbijgaan om de volumes van je toekomstige voedselbos te zien vanaf de bank of het pad. Esc of **Terug naar het overzicht** brengt je terug boven het terrein.
+
+## Verder lezen
+
+- [De zon en de horizon](/help/le-soleil-et-l-horizon): de zonuren seizoen per seizoen.
+- [Het stroomgebied en de infiltratie](/help/le-bassin-versant-et-l-infiltration): wat je werken tegenhouden.

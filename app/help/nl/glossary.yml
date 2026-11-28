@@ -1,0 +1,102 @@
+# Dutch twin of app/help/glossary.yml: the « Lexicon » guide (/help/lexique)
+# and the definitions shown on the first use of each word in the Dutch guides.
+# `forms` are the other spellings found in the Dutch guides (plural…).
+- term: Beurtjaarlijksheid
+  forms: [beurtjaar, beurtjaren, om het jaar dragen]
+  definition: "Gewoonte van veel fruitbomen, vooral oude rassen: een jaar met heel veel vruchten, dan een jaar bijna zonder. Je beoordeelt een boom dus over meerdere seizoenen."
+- term: Wadi
+  forms: [wadi's, zwale, zwales, swale, swales]
+  definition: "Ondiepe greppel die precies op de hoogtelijn gegraven is, met de uitgegraven grond als wal aan de lage kant. Ze houdt het afstromende water tegen en laat het de bodem in trekken, in plaats van het af te voeren."
+- term: Stroomgebied
+  forms: [stroomgebieden]
+  definition: "De hele oppervlakte waarvan het regenwater op dezelfde plek uitkomt (een poel, een wadi, een punt). Die oppervlakte, meer dan de regen die op het werk zelf valt, vult het."
+- term: Windhaag
+  forms: [windhagen, windscherm, windschermen, windsingel, windsingels]
+  definition: "Hoge, vrij dichte haag dwars op de overheersende wind. Ze beschermt over een afstand van ongeveer tien keer haar hoogte de teelten, de dieren en de bodem, die minder snel uitdroogt."
+- term: Hakhout
+  forms: [hakhoutstoof, hakhoutstoven]
+  definition: "Boom of struik die om de paar jaar vlak boven de grond wordt afgezet en uit zijn stobbe opnieuw uitloopt in een bos stengels. Je haalt er hout, palen en staken uit, en hij blijft veel lager dan een vrij uitgroeiende boom."
+- term: Doorsnede
+  forms: [doorsneden, doorsnedes, dwarsdoorsnede]
+  definition: "Tekening van het terrein, verticaal doorgesneden langs een lijn, zoals je een taart aansnijdt: je ziet de bodem, het water en de hoogte van de planten, die het bovenaanzicht niet toont."
+- term: Hoogtelijn
+  forms: [hoogtelijnen]
+  definition: "Lijn die de punten van een terrein op dezelfde hoogte verbindt. Een lijn die je erop trekt, gaat niet omhoog of omlaag: het water kan ze niet volgen."
+- term: Rug
+  forms: [ruggen, heuvelrug]
+  definition: "Langgerekte bult die de helling afloopt, tussen twee dalletjes. Het water verlaat hem snel: vaak het droogste deel van het terrein."
+- term: Kom
+  forms: [kommen, laagte, laagtes]
+  definition: "Holte in het terrein zonder uitweg, waar het water na de regen blijft staan voor het in de grond trekt of verdampt."
+- term: Halvemaan
+  forms: [halvemanen, halvemaankom, halvemaankommen]
+  definition: "Kleine sikkelvormige kom, open naar de bovenkant van de helling, gegraven aan de voet van een jonge boom om het afstromende water voor hem vast te houden."
+- term: Hoogteverschil
+  forms: [hoogteverschillen]
+  definition: "Verschil in hoogte tussen het laagste en het hoogste punt van een terrein of een lijn."
+- term: Expositie
+  forms: [ligging]
+  definition: "Richting waarnaar een helling gekeerd is (noord, zuid…). Een helling op het zuiden krijgt meer zon en warmt in de lente vroeger op."
+- term: Takkenwal
+  forms: [takkenwallen, takkenbos, takkenbossen]
+  definition: "Bundels takken, vastgezet met palen, dwars op een helling waar het water afstroomt. Ze houdt de grond tegen en laat het water erdoor sijpelen."
+- term: Hoogstam
+  forms: [hoogstammen, halfstam, halfstammen, laagstam, laagstammen]
+  definition: "Vorm van een geënte fruitboom, genoemd naar de hoogte van zijn stam: hoogstam vanaf 1,80 m, halfstam rond 1,20 tot 1,60 m, laagstam rond 0,50 tot 0,80 m. De stam wordt in de kwekerij gevormd en groeit daarna niet meer hoger."
+- term: Infiltratie
+  forms: []
+  definition: "Snelheid waarmee de bodem water opneemt, in millimeter per uur. Je meet ze ter plaatse met een emmer, een gat en een liniaal (infiltratietest)."
+- term: Voedselbos
+  forms: [voedselbossen, eetbaar bos, eetbare bossen]
+  definition: "Tuin ontworpen als een bosrand: meerdere lagen van vooral vaste planten (bomen, struiken, kruiden, bodembedekkers, klimplanten) die elkaar voeden en beschermen, en de mensen voeden."
+- term: Keyline
+  forms: [keylines]
+  definition: "Hoogtelijn die door het sleutelpunt van een dalletje loopt. De lijnen die je er evenwijdig aan trekt, leiden het water zacht van de dalletjes naar de ruggen (methode van P.A. Yeomans)."
+- term: LiDAR
+  forms: []
+  definition: "Opmeting van het reliëf met een laser, vanuit een vliegtuig. Ze geeft de hoogte van de grond om de meter, en zelfs de hoogte van bomen en daken."
+- term: Mulch
+  forms: [mulchlaag, strooisel]
+  definition: "Laag organisch materiaal (houtsnippers, stro, bladeren) op de kale grond. Ze houdt het vocht vast, remt ongewenste kruiden af en voedt het bodemleven terwijl ze verteert."
+- term: Plantvak
+  forms: [plantvakken]
+  definition: "Groep planten die bedoeld is om samen te groeien rond een boom of struik, met zijn gezellen op elke laag. Je tekent het één keer en herhaalt het op de kaart."
+- term: Plantenlijst
+  forms: [plantenlijsten]
+  definition: "De lijst van de soorten die voor een plek gekozen zijn, op basis van bodem, klimaat en wat de persoon graag wil. De aanplantingen op de kaart putten eruit."
+- term: Sleutelpunt
+  forms: [sleutelpunten]
+  definition: "Plek in een dalletje waar de bodem niet meer steil maar zacht daalt. Daar begint de keyline."
+- term: Onderstam
+  forms: [onderstammen]
+  definition: "Plant waarop je een fruitras ent. Hij geeft de boom zijn wortels en bepaalt zijn groeikracht: een appelboom op M9 blijft rond 3 m, dezelfde op zaailing wordt meer dan 8 m hoog."
+- term: Winterhardheid
+  forms: [winterhardheidszone, winterhardheidszones]
+  definition: "De kou die een plant in de winter verdraagt. De winterhardheidszone (USDA-schaal) van een plek volgt uit de laagste temperatuur die er gemiddeld elke winter bereikt wordt."
+- term: Afstroming
+  forms: [oppervlakkige afstroming]
+  definition: "Regenwater dat over de grond wegloopt in plaats van erin te trekken. Het neemt aarde mee en ontbreekt daarna voor de planten."
+- term: Filterdrempel
+  forms: [filterdrempels]
+  definition: "Laag muurtje van stenen, stammetjes of takken dwars door een geul. Het houdt een kleine plas vast die haar aarde afzet en laat de rest erdoorheen."
+- term: Laag
+  forms: [lagen, etage, etages]
+  definition: "Een van de verdiepingen van een voedselbos: kroonlaag, lage bomen, struiken, kruiden, bodembedekkers, wortels, klimplanten. Elke laag heeft haar hoogte en haar deel van het licht."
+- term: Knotboom
+  forms: [knotbomen, knotwilg, knotwilgen]
+  definition: "Boom waarvan je regelmatig de takken afzet bovenaan een korte stam (vaak rond 2 m), voor veevoer, hout of staken. Zijn stam wordt dikker en hol, een waardevolle schuilplaats voor dieren."
+- term: Overloop
+  forms: [overlopen]
+  definition: "Voorziene uitgang voor het water wanneer een werk (poel, wadi, regenwatertank) vol is. Zonder overloop loopt het water over waar het wil en slijt het de grond uit."
+- term: Dalletje
+  forms: [dalletjes, dal, dalen]
+  definition: "Kleine langgerekte holte die de helling afloopt, waar het water uit de omgeving samenkomt als het regent."
+- term: Vaste plant
+  forms: [vaste planten, overblijvend, overblijvende]
+  definition: "Plant die meerdere jaren leeft: ze loopt elke lente opnieuw uit zonder opnieuw gezaaid te worden. Een voedselbos bestaat er vooral uit."
+- term: Bio-indicator
+  forms: [bio-indicatoren, bio-indicatorplant, bio-indicatorplanten, indicatorplant, indicatorplanten]
+  definition: "Wilde plant waarvan de aanwezigheid iets vertelt over de bodem: zijn vochtigheid, verdichting, rijkdom of zuurtegraad."
+- term: Permacultuurzones
+  forms: [permacultuurzone, zones van de permacultuur]
+  definition: "Het terrein ingedeeld naar hoe vaak je er komt: zone 0 het huis, zone 1 elke dag, tot zone 5, het wilde deel. Wat je vaak verzorgt, komt dicht bij de deur, wat je zelden bezoekt, achteraan."
