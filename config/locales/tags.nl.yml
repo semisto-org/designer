@@ -1,0 +1,27 @@
+nl:
+  tags:
+    title: Labels
+    shown_label: Maar één label tonen
+    shown_all: Alle labels
+    shown_hint: De elementen met dat label, en die zonder label. Handig om één stroom of één fase tegelijk te tonen; het pdf-plan volgt. Om projectideeën te vergelijken gebruik je de varianten.
+    placeholder: Een label toevoegen (noordzone, fase 1…)
+    add_another: Een label toevoegen
+    add: Een label toevoegen
+    remove: Label « %{tag} » verwijderen
+    hint: "Labels gelden voor de hele kaart: planten, netwerken, constructies… Daarna kun je de lijsten per label filteren en groeperen."
+    filter_label: Filteren op label
+    all: Alles
+    untagged: Zonder label
+    group_by: Groeperen per label
+    no_match: Niets heeft dit label.
+  activerecord:
+    attributes:
+      map_feature:
+        tags: De labels
+    errors:
+      models:
+        map_feature:
+          attributes:
+            tags:
+              too_many_tags: mogen er niet meer zijn dan %{count}
+              tag_too_long: mogen elk hoogstens %{count} tekens lang zijn

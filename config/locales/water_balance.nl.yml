@@ -1,0 +1,25 @@
+nl:
+  water_balance:
+    title: De waterbalans, maand per maand
+    intro: De regen die valt, het water dat de planten teruggeven aan de lucht, en de bodemreserve daartussen, in een gemiddeld jaar.
+    when: Klimaat van vandaag of van morgen
+    today: Vandaag
+    in_year: In %{year}
+    span: van %{from} tot %{to}
+    span_one: in %{month}
+    surplus: "In de winter laat de verzadigde bodem ongeveer %{mm} regen weglopen, of %{volume} m³ op je terrein: dat is het water dat wadi's, poelen en een bedekte bodem ter plaatse kunnen houden voor de zomer."
+    deficit: "%{span} komen de planten ongeveer %{mm} water tekort, of %{litres} liter per m², in een gemiddeld jaar. In droge jaren is het veel meer."
+    no_deficit: "In een gemiddeld jaar volstaat de bodemreserve om de zomer door te komen. In droge jaren zoals 2018 of 2022 klopt dat niet meer: houd winterwater ter plaatse."
+    future: "In %{year} (gematigd scenario: +%{warming} °C, zomerregen %{rain} %) zou dat tekort oplopen tot ongeveer %{mm}."
+    watering: Je regenwatertanks (%{tanks} m³) en de regen van je daken in de zomer (%{roofs} m³) kunnen ongeveer %{area} jonge aanplant water geven tijdens de droge maanden.
+    watering_tanks: Je regenwatertanks (%{tanks} m³) kunnen ongeveer %{area} jonge aanplant water geven tijdens de droge maanden. Gevuld via een dak, lopen ze bij elke regenbui weer vol.
+    no_tank: "Er is geen regenwatertank getekend: een tank onder een dakgoot is vaak de eenvoudigste reserve voor de eerste zomers."
+    works: Je poelen, wadi's en regentuinen houden bij elke vulling ongeveer %{volume} m³ vast, dat daarna in de bodem infiltreert.
+    note: "Bruikbare bodemreserve: %{reserve} (bodem %{soil}, in te stellen in « Water en reliëf »). Ordegroottes: de verdamping wordt geschat op basis van de temperaturen (methode van Hargreaves), voor een goed gevoed plantendek."
+    chart_label: "Grafiek: regen (staven), verdamping door de planten (lijn) en watertekort, van januari tot december."
+    tooltip: "%{month}: regen %{rain}, verdamping %{pet}, bodemreserve %{soil}, tekort %{deficit}"
+    legend:
+      rain: regen
+      pet: verdamping door de planten
+      deficit: watertekort
+      soil: bodemreserve

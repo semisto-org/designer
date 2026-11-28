@@ -1,0 +1,159 @@
+nl:
+  plant_harvests:
+    title: Oogsten
+    panel_title: Oogsten
+    intro: Noteer elk seizoen welke bomen dragen en wat je met hun vruchten doet. Door de jaren heen zie je welke goed geven, welke beurtjaren hebben en welke je moet vervangen.
+    add: Oogst noteren
+    noted_on: Datum
+    stage: Wat je noteert
+    stages:
+      on_tree: Vruchten aan de boom
+      picked: Oogst
+    nothing: Geen vruchten
+    nothing_hint: "Vandaag niets te oogsten aan deze boom: genoteerd als een seizoen zonder vruchten."
+    amount: Hoeveelheid
+    amounts:
+      on_tree:
+        none: Geen vruchten
+        light: Een paar vruchten
+        normal: Goed beladen
+        heavy: Zwaar beladen
+      picked:
+        light: Een beetje
+        normal: Een goede oogst
+        heavy: Veel
+    uses_label: Waarvoor
+    uses:
+      juice: Sap
+      cooking: Moes en koken
+      fresh: Om zo te eten
+      storage: Bewaard
+      other: Ander
+    quantity_kg: Gewicht in kg (optioneel)
+    kg: "%{value} kg"
+    note: Notitie
+    note_placeholder: Grootte, ziekten, smaak, geplukt door wie…
+    save: Opslaan
+    saved: Oogst genoteerd.
+    saved_many:
+      one: Genoteerd voor %{count} boom.
+      other: Genoteerd voor %{count} bomen.
+    deleted: Regel verwijderd.
+    delete: Regel verwijderen
+    confirm_delete: Deze regel uit het oogstboekje verwijderen?
+    empty: Nog niets genoteerd voor deze boom. Ga kijken bij de bloei of als de vruchten zwellen, en dan bij de pluk.
+    by: door %{name}
+    statuses:
+      picked: Geoogst
+      bore: Heeft gedragen
+      none: Zonder vruchten
+      unnoted: Niet genoteerd
+    seasons_title: Seizoen na seizoen
+    watch: Niets genoteerd sinds %{count} gevolgde seizoenen
+    watch_hint: "Veel oude rassen dragen om het andere jaar: we wachten %{count} seizoenen zonder vruchten voor we eraan denken een boom te vervangen."
+    bearing_from: Eerste vruchten verwacht rond %{year}
+    last_bore: Laatste vruchten genoteerd in %{year}
+    never_bore: Nog geen vruchten genoteerd
+    season: Seizoen %{year}
+    previous_season: Vorig seizoen
+    next_season: Volgend seizoen
+    totals: "%{picked} geoogst · %{bore} dragen · %{none} zonder vruchten · %{unnoted} niet genoteerd"
+    total_kg: "%{value} kg gewogen"
+    filters:
+      all: Alle
+      unnoted: Nog niet genoteerd
+      watch: In het oog te houden
+    select_all: Alles aanvinken
+    select_none: Alles uitvinken
+    selected:
+      one: "%{count} boom aangevinkt"
+      other: "%{count} bomen aangevinkt"
+    batch_title: Noteren voor de aangevinkte bomen
+    show_on_map: Tonen op de kaart
+    no_species: Plant zonder soort
+    empty_map: "Nog geen fruitboom of fruitstruik op deze kaart. Zet je fruitgewassen erop met de plantenlijst: ze verschijnen hier, klaar om op te volgen."
+    empty_filter: Geen boom in deze filter.
+    load_error: Het oogstboekje kon niet geladen worden.
+    legend:
+      picked: Geoogst
+      bore: Draagt vruchten
+      none: Zonder vruchten
+      unnoted: Nog niet genoteerd
+    errors:
+      no_plant: Vink minstens één boom van de kaart aan.
+    not_planted: "Nog niet geplant: markeer hem hoger op zijn fiche als geplant om er vruchten of een oogst bij te noteren."
+    not_planted_short: Nog niet geplant
+    months:
+      "1": januari
+      "2": februari
+      "3": maart
+      "4": april
+      "5": mei
+      "6": juni
+      "7": juli
+      "8": augustus
+      "9": september
+      "10": oktober
+      "11": november
+      "12": december
+    advice:
+      title: Wat doe je met deze oogst?
+      good_for: "Goed voor: %{uses}"
+      variety_uses:
+        fresh: om zo te eten
+        cooking: moes en koken
+        juice: sap
+        cider: cider of perencider
+        drying: drogen
+      picking: Pluk in %{month}
+      eating: te eten van %{from} tot %{until}
+      eating_until: te eten tot %{until}
+      keeping:
+        keeps: "Bewaarras: de mooiste vruchten, met de hand en zonder stoten geplukt, gaan de kelder in tot %{until}. De beschadigde en gevallen vruchten gaan meteen naar het sap."
+        weeks: "Ze blijft enkele weken goed, tot %{until}: eerst om zo te eten, de rest als moes of sap."
+        short: "Ze blijft niet lang goed: binnen de week eten of koken, het overschot naar het sap."
+      ripens_in_store: "Ze wordt geplukt in %{picking} maar is pas echt lekker vanaf %{from}: ze rijpt na in de kelder."
+      unknown: "We weten nog niet hoe lang dit ras goed blijft. Noteer wat je ermee doet: seizoen na seizoen weet dit boekje het voor jou."
+      no_variety: Deze plant heeft geen ras. Vul het in op zijn fiche om te weten waar het het best voor dient.
+      rule: "Vuistregel: een gevallen of gestoten vrucht blijft niet goed, die gaat naar het sap of de moes."
+      here_title: Hier, oogst na oogst
+      here_uses: "Al gedaan met dit ras: %{uses}."
+      here_use: "%{use} %{count} keer"
+      here_none: "Hier is nog niets genoteerd voor dit ras: je eerste oogst begint zijn verhaal."
+    varieties:
+      title: Wat doe je met elk ras?
+      intro: Waar elk ras van de plek het best voor dient en hoe lang het goed blijft, volgens de catalogus, en wat jullie er hier mee gedaan hebben.
+      groups:
+        keeps: Te bewaren in de kelder
+        weeks: Blijft enkele weken goed
+        short: Meteen te eten of te koken
+        unknown: Nog niet ingevuld
+      plants:
+        one: "%{count} boom"
+        other: "%{count} bomen"
+      until: tot %{month}
+      here: "Hier: %{uses}"
+  activerecord:
+    models:
+      plant_harvest: Oogst
+    attributes:
+      plant_harvest:
+        noted_on: Datum
+        stage: Wat je noteert
+        amount: Hoeveelheid
+        quantity_kg: Gewicht
+        uses: Gebruik
+        note: Notitie
+    errors:
+      models:
+        plant_harvest:
+          not_planted: "%{plant} is nog niet geplant: markeer hem op zijn fiche als geplant voor je er vruchten of een oogst bij noteert."
+          attributes:
+            noted_on:
+              in_future: kan niet in de toekomst liggen
+            amount:
+              exclusion: « geen vruchten » noteer je als vruchten aan de boom, niet als oogst
+            uses:
+              present: noteer je alleen bij een oogst
+            quantity_kg:
+              present: noteer je alleen bij een oogst

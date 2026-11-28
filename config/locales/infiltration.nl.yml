@@ -1,0 +1,48 @@
+nl:
+  infiltration:
+    title: Wat de bodem drinkt
+    intro: Een uur in de tuin met een emmer en een liniaal, en de kaart weet eindelijk hoe snel je bodem water opneemt, in plaats van het te raden.
+    steps:
+      dig:
+        hole: Graaf een gat van ongeveer 30 cm breed en 30 cm diep, met mooi rechte wanden.
+        ring: Duw een ring (een blik zonder bodem, een brede buis) 5 tot 10 cm in de grond, zonder de grond eromheen aan te drukken.
+      soak: "Vul hem met water en laat hem leeglopen: de bodem eromheen raakt verzadigd, zoals na een paar dagen regen. Was de grond droog, doe het dan nog een keer."
+      start: Vul opnieuw, zet een liniaal rechtop op de bodem en noteer de waterhoogte. De chrono start.
+    depth: Waterhoogte
+    minutes: Verstreken minuten
+    done: "Meting klaar: je kunt het gat weer dichtgooien. Nog een aflezing zou het resultaat nog nauwkeuriger maken."
+    start: Chrono starten
+    note: Hoogte noteren
+    undo: Laatste aflezing ongedaan maken
+    restart: Hier een nieuwe test beginnen
+    restart_confirm: Opnieuw beginnen? Het resultaat van deze test blijft in de geschiedenis.
+    started: Test begonnen op %{date}
+    reading: +%{minutes} min · %{depth} cm
+    refilled: opnieuw gevuld
+    next_in: Volgende aflezing over %{minutes} min
+    next_now: "Het is zover: lees de waterhoogte af."
+    refill_tip: "Is het gat leeggelopen, vul het dan: de volgende aflezing vertrekt vanaf daar."
+    waiting: Nog één aflezing en de kaart geeft je een eerste snelheid.
+    rate: ≈ %{rate} mm/h
+    per_hour: In een uur slikt je bodem %{cm} cm water.
+    stable: "Stabiele meting: de bodem is verzadigd, dit is zijn eigen snelheid."
+    unstable: "De snelheid daalt nog: blijf aflezen tot drie aflezingen na elkaar op elkaar lijken."
+    classes:
+      very_slow: Zeer traag
+      slow: Traag
+      moderate: Gemiddeld, ideaal voor wadi's
+      rapid: Snel
+      very_rapid: Zeer snel
+    advice:
+      very_slow: "Klei of verdichte bodem. Een poel houdt hier water bijna zonder afdichting, maar een wadi zou dagenlang vol water blijven staan: kies voor ondiepe werken en planten die van water houden, en maak de bodem open met diepe wortels (smeerwortel, bladrammenas) en organisch materiaal."
+      slow: "Een poel vraagt een bodem van goed aangestampte klei. Een wadi loopt leeg in één tot drie dagen: houd hem ondiep (20 tot 30 cm) en mulch de oever."
+      moderate: "Ideaal voor wadi's en regentuinen: ze lopen in een paar uur leeg en vullen de bodem diep aan. Een poel vraagt hier een folie of aangevoerde klei."
+      rapid: "Het water zakt snel de diepte in. Wadi's lopen leeg in een à twee uur: je kunt ze kleiner maken. Een poel vraagt een folie. Zo'n doorlatende bodem houdt weinig water vast voor de planten: mulch hem en voed hem."
+      very_rapid: "Zand of grind: het water blijft niet staan. Een poel vraagt een folie, een wadi loopt in minder dan een uur leeg. Wat hier ontbreekt, is de reserve: organisch materiaal, een dikke mulchlaag, een bodem die altijd bedekt is."
+    time: Onder een voedselbos maken wortels, schimmels en wormen de bodem jaar na jaar losser. Doe deze test over drie tot vijf jaar opnieuw op dezelfde plek om te zien wat hij gewonnen heeft.
+    history: Eerdere tests hier
+    history_entry: "%{date}: %{rate} mm/h"
+    chart_label: Waterhoogte in het gat in de loop van de minuten
+    feeds: Deze snelheid stemt de regensimulatie in 3D af en de leeglooptijd van de wadi's in de buurt.
+    errors:
+      readings: De aflezingen van de infiltratietest zijn onvolledig of door elkaar.

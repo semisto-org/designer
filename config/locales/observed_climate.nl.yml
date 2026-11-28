@@ -1,0 +1,52 @@
+nl:
+  observed_climate:
+    title: Het waargenomen klimaat hier (%{first}–%{last})
+    intro: "Dertig jaar metingen, uur per uur gereconstrueerd op de plek van je terrein: wat er echt gebeurd is, geen regionaal gemiddelde."
+    pending: Berekening bezig, ongeveer twee minuten. Je kunt gewoon verder werken, dit deel vult zich vanzelf.
+    failed: Het waargenomen klimaat kon voorlopig niet worden berekend. Morgen volgt een nieuwe poging.
+    load_error: Het waargenomen klimaat kon niet worden geladen.
+    frost:
+      title: De vorstvrije periode
+      spring: Gemiddeld valt de laatste vorst rond %{mean}; één jaar op vijf na %{late}.
+      spring_rare: "Lentevorst is hier zeldzaam: %{count} jaar op %{years}."
+      spring_none: Geen lentevorst in %{years} jaar.
+      autumn: De eerste vorst komt rond %{mean}; één jaar op vijf al vanaf %{early}.
+      autumn_rare: "Herfstvorst is hier zeldzaam: %{count} jaar op %{years}."
+      autumn_none: Geen herfstvorst in %{years} jaar.
+      season: Daartussen ongeveer %{days} vorstvrije dagen voor bloemen en jonge scheuten.
+      ribbon_label: "Tijdlijn van het jaar: vorst mogelijk tot %{late}, vorstvrij seizoen, vorst mogelijk vanaf %{early}."
+      mean_short: gemiddeld
+      one_in_five: 1 jaar op 5
+      frost_free: vorstvrij
+      today: vandaag
+    months:
+      title: Neerslag en temperatuur, maand per maand
+      initials: JFMAMJJASOND
+      rain_legend: neerslag
+      temp_legend: gemiddelde temperatuur
+      range_legend: minimum en maximum van de dag, gemiddeld
+      chart_label: "Grafiek: neerslag (staven) en gemiddelde temperatuur (lijn) van januari tot december."
+      rain: Er valt gemiddeld %{rain} per jaar; %{wettest} is de natste maand, %{driest} de droogste.
+    year:
+      title: Het jaar in cijfers
+      cold: "De koudste nacht van het jaar zakt gemiddeld tot %{temp} (%{coldest} op zijn ergst in dertig jaar): winterhardheidszone %{zone}."
+      warmth: "%{gdd} groeigraaddagen per jaar (basis 10 °C), de brandstof van het fruit."
+      hot:
+        zero: Gemiddeld geen enkele dag van 30 °C.
+        one: Ongeveer %{count} dag van 30 °C of meer per jaar.
+        other: Ongeveer %{count} dagen van 30 °C of meer per jaar.
+      mean: "Gemiddelde jaartemperatuur: %{temp}."
+    trend:
+      title: Wat er al veranderd is
+      intro: "Tussen %{first} en %{last}:"
+      temp: gemiddelde temperatuur %{delta}
+      spring_earlier: laatste vorst %{days} dagen vroeger
+      spring_later: laatste vorst %{days} dagen later
+      autumn_later: eerste vorst %{days} dagen later
+      autumn_earlier: eerste vorst %{days} dagen vroeger
+      hot: dagen van 30 °C %{delta} per jaar
+      rain: neerslag %{delta} per jaar
+      gdd: graaddagen %{delta}
+    grid_note: "Waarden van een rastercel van ongeveer %{km} km rond je terrein: een dalbodem vriest vaak langer door, een helling minder lang."
+    attribution: Bevat gewijzigde informatie van de Copernicus Climate Change Service (%{year}).
+    dataset: ERA5-Land, uurlijkse heranalyse (%{licence})

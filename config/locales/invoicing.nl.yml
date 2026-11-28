@@ -7,3 +7,259 @@ nl:
       body: "Gemeente, school, vereniging of bedrijf: ontvang een factuur die je per overschrijving betaalt."
       detail: "Pro, Team of Home, voor een jaar, met je bestelbonnummer op de factuur."
       cta: "Een factuur aanvragen"
+    durations:
+      year: voor een jaar
+    statuses:
+      requested: Aangevraagd
+      invoiced: Factuur verstuurd
+      paid: Betaald
+      cancelled: Geannuleerd
+    entry:
+      title: Betalen op factuur
+      body: "Gemeente, school, vereniging of bedrijf: ontvang een factuur die je per overschrijving betaalt."
+      cta: Een factuur aanvragen
+    new:
+      title: Betalen op factuur
+      intro: Semisto stuurt je een factuur op naam van je organisatie, te betalen per overschrijving binnen 30 dagen. Je bestelbonnummer staat erop als je er een hebt.
+      who_title: Wie factureren
+      organization_name: Naam van de organisatie
+      organization_name_placeholder: Gemeentebestuur Yvoir
+      billing_address: Factuuradres
+      billing_address_hint: "Zoals het op de factuur moet staan: straat en nummer, postcode en plaats, en het land als dat niet België is."
+      billing_address_placeholder: |-
+        Rue de l'Hôtel de Ville 1
+        5530 Yvoir
+      company_number: Btw- of ondernemingsnummer (KBO)
+      company_number_hint: Optioneel, bijvoorbeeld BE0123456789.
+      billing_email: Factuur-e-mail
+      billing_email_hint: "De factuur wordt naar dit adres gestuurd: het jouwe, of dat van je boekhouding."
+      purchase_order: Bestelbonnummer
+      purchase_order_hint: "Optioneel: het wordt op de factuur vermeld."
+      plan_title: Je formule
+      plan: Formule
+      plan_option: "%{plan} — %{amount}"
+      duration: Duur
+      duration_value: Voor een jaar (12 maanden)
+      amount: Bedrag van de factuur
+      amount_monthly: "%{monthly} per maand × 12 maanden, incl. btw."
+      amount_yearly: Het jaarabonnement, incl. btw.
+      message: Bericht
+      message_hint: "Optioneel: een termijn, de dienst om te contacteren, een referentie van een overheidsopdracht…"
+      submit: Aanvraag versturen
+      sending: Versturen…
+      next_title: En daarna?
+      next_steps:
+        - Semisto maakt de factuur op en stuurt ze naar het factuur-e-mailadres.
+        - Je formule kan geactiveerd worden zodra de factuur verstuurd is, zonder op de betaling te wachten.
+        - Je betaalt per overschrijving, binnen 30 dagen.
+      back: Formule en facturatie
+    show:
+      title: Aanvraag verstuurd
+      heading: Je factuuraanvraag
+      lead: Bedankt! Semisto heeft je factuuraanvraag voor « %{organization} » goed ontvangen.
+      recap_title: Je aanvraag
+      email_note: Er is een bevestigingsmail naar %{email} gestuurd.
+      status: "Status: %{status}"
+      open_invoice: Factuur bekijken
+      back: Terug naar Formule en facturatie
+    created: Je factuuraanvraag is verstuurd.
+    rate_limited: Je hebt al meerdere aanvragen verstuurd. Semisto antwoordt je snel; probeer het zo nodig over een uur opnieuw.
+    billing:
+      requests_title: Je factuuraanvragen
+      request_line: "%{plan} · %{organization}"
+      requested_on: Aangevraagd op %{date}
+      open_invoice: Factuur bekijken
+      grant_title: Formule betaald op factuur
+      grant_until: Formule %{plan} tot %{date}, betaald op factuur
+      grant_until_manual: Formule %{plan} tot %{date}, toegekend door Semisto
+      grant_upcoming: Formule %{plan} van %{start} tot %{end}, betaald op factuur
+      grant_days:
+        one: Nog %{count} dag.
+        other: Nog %{count} dagen.
+      grant_renew_note: "Er wordt niets automatisch afgeschreven: vraag voor een nieuw jaar een nieuwe factuur aan."
+      grant_gift_note: "Er wordt niets afgeschreven: op het einde kies je vrij een formule, of blijf je bij Gratis."
+    admin:
+      title: Factuuraanvragen
+      intro: "Gemeenten, scholen, verenigingen en bedrijven die per overschrijving betalen. Activeer de formule zodra de factuur vertrekt: de betaling volgt binnen 30 dagen."
+      link: Factuuraanvragen
+      back: Aanvragen verstuurd vanuit de kaarten
+      stripe_note: « Factuur aanmaken in Stripe » stuurt de factuur naar het factuur-e-mailadres, te betalen binnen 30 dagen, met het bestelbonnummer. De betaling wordt vanzelf geregistreerd zodra ze binnenkomt.
+      manual_note: "Stripe is niet geconfigureerd: maak de factuur met de hand (bedrag incl. btw, bestelbonnummer), activeer de formule en markeer de aanvraag als betaald zodra de overschrijving binnen is."
+      filters:
+        open: Te behandelen
+        paid: Betaald
+        cancelled: Geannuleerd
+        all: Alle
+      empty: Hier staan geen aanvragen.
+      received: Ontvangen %{when}
+      from: Aangevraagd door
+      address: Factuuradres
+      stripe_address: "Voor Stripe: %{address}"
+      company_number: Btw of onderneming
+      eu_vat: Intracommunautair btw-nummer
+      billing_email: Factuur-e-mail
+      purchase_order: Bestelbon
+      plan: Formule
+      amount: Bedrag
+      amount_value: "%{amount} incl. btw, voor %{months} maanden"
+      message: Bericht
+      invoice: Factuur
+      invoice_number: Factuur %{number}
+      open_invoice: Betaalpagina
+      invoice_pdf: PDF
+      paid_on: Betaald op %{date}
+      grant_active: Formule van %{start} tot %{end}
+      grant_revoked: Formule stopgezet op %{date}
+      grant_none: Formule nog niet geactiveerd
+      handled_by: Behandeld door %{name}
+      starts_on: Vanaf
+      actions:
+        create_invoice: Factuur aanmaken in Stripe
+        mark_paid: Markeren als betaald
+        cancel: Annuleren
+        activate: Formule activeren
+        working: Even geduld…
+      confirm:
+        create_invoice: De factuur van %{amount} aanmaken en naar %{email} sturen?
+        mark_paid: Deze aanvraag als betaald markeren? De formule wordt geactiveerd als dat nog niet zo is.
+        mark_paid_stripe: Deze aanvraag als betaald markeren? De Stripe-factuur wordt gemarkeerd als « betaald buiten Stripe » en de formule wordt geactiveerd als dat nog niet zo is.
+        cancel: Deze aanvraag annuleren? Als de formule al begonnen is, stopt ze vandaag; de kaarten blijven leesbaar.
+        cancel_stripe: Deze aanvraag annuleren? De Stripe-factuur wordt geannuleerd en, als de formule al begonnen is, stopt ze vandaag.
+      flash:
+        invoiced: Factuur verstuurd naar %{email}.
+        paid: Aanvraag gemarkeerd als betaald.
+        cancelled: Aanvraag geannuleerd.
+        activated: Formule %{plan} geactiveerd van %{start} tot %{end}.
+      errors:
+        not_configured: "Stripe is niet geconfigureerd: maak de factuur met de hand."
+        not_requested: Deze aanvraag heeft al een factuur, of ze is afgesloten.
+        closed: Deze aanvraag is afgesloten.
+        invalid_date: Deze datum is niet geldig.
+        stripe: "Stripe heeft de bewerking geweigerd: %{message}"
+    stripe:
+      line: Semisto Terranova — %{plan} — %{months} maanden
+      purchase_order: Bestelbon
+      company_number: Ondernemingsnr.
+  activerecord:
+    models:
+      invoice_request: Factuuraanvraag
+      plan_grant: Formule betaald op factuur
+    attributes:
+      invoice_request:
+        organization_name: Naam van de organisatie
+        billing_address: Factuuradres
+        billing_email: Factuur-e-mail
+        company_number: Btw- of ondernemingsnummer
+        purchase_order: Bestelbonnummer
+        plan_key: Formule
+        message: Bericht
+        status: Status
+      plan_grant:
+        starts_at: Begin
+        ends_at: Einde
+        plan_key: Formule
+    errors:
+      models:
+        invoice_request:
+          attributes:
+            organization_name:
+              blank: Vul de naam in van de organisatie die gefactureerd wordt.
+              too_long: Deze naam is te lang (maximaal %{count} tekens).
+            billing_address:
+              blank: Vul het adres in dat op de factuur moet staan.
+              too_long: Dit adres is te lang (maximaal %{count} tekens).
+            billing_email:
+              blank: Vul het e-mailadres in dat de factuur ontvangt.
+              invalid: Dit e-mailadres lijkt niet geldig.
+              too_long: Dit e-mailadres is te lang.
+            company_number:
+              too_long: Dit nummer is te lang (maximaal %{count} tekens).
+            purchase_order:
+              too_long: Dit nummer is te lang (maximaal %{count} tekens).
+            message:
+              too_long: Dit bericht is te lang (maximaal %{count} tekens).
+            plan_key:
+              inclusion: Kies een formule.
+            status:
+              inclusion: Deze status bestaat niet.
+            duration_months:
+              not_a_number: De duur is niet geldig.
+              greater_than: De duur is niet geldig.
+            amount_cents:
+              not_a_number: Het bedrag kon niet worden berekend.
+              greater_than: Het bedrag kon niet worden berekend.
+            stripe_invoice_id:
+              taken: Deze Stripe-factuur is al aan een andere aanvraag gekoppeld.
+        plan_grant:
+          attributes:
+            plan_key:
+              inclusion: Deze formule bestaat niet.
+            starts_at:
+              blank: Vul de begindatum in.
+            ends_at:
+              blank: Vul de einddatum in.
+              before_start: moet na de begindatum komen.
+            invoice_request_id:
+              taken: Deze aanvraag heeft al haar formule.
+        billing_notice:
+          attributes:
+            base:
+              subject: Een herinnering gaat over een abonnement of een formule, niet over allebei.
+  invoicing_mailer:
+    details:
+      organization: Organisatie
+      address: Factuuradres
+      company_number: Btw- of ondernemingsnr.
+      billing_email: Factuur-e-mail
+      purchase_order: Bestelbon
+      plan: Formule
+      plan_value: "%{plan}, voor een jaar"
+      amount: Bedrag
+      amount_value: "%{amount}, incl. btw"
+      message: Bericht
+    request_received:
+      subject: "Factuuraanvraag: %{organization} (%{plan})"
+      intro: "%{name} (%{email}) wil betalen op factuur."
+      next: "Te doen: de factuur aanmaken (via de beheerpagina, in Stripe of met de hand) en daarna de formule activeren. Antwoord op deze e-mail om de persoon te schrijven."
+      open_admin: Factuuraanvragen openen
+    request_confirmation:
+      subject: Je factuuraanvraag voor Semisto Terranova
+      body: "We hebben je factuuraanvraag op naam van « %{organization} » goed ontvangen. Hier is het overzicht:"
+      invoice: De factuur wordt naar %{email} gestuurd, te betalen per overschrijving binnen 30 dagen.
+      purchase_order: " Ze vermeldt je bestelbonnummer %{number}."
+      activation: "Meestal activeren we je formule zodra de factuur verstuurd is, zonder op de betaling te wachten: we laten het je per e-mail weten."
+      follow: Mijn aanvraag volgen
+    plan_activated:
+      subject: Je formule %{plan} is geactiveerd
+      body: "Goed nieuws: je formule %{plan} is geactiveerd van %{start} tot %{end}, betaald op factuur."
+      payment: Je kunt meteen aan de slag, de betaling volgt per overschrijving.
+      cta: Mijn kaarten openen
+    grant_reminder:
+      cta: Een nieuwe factuur aanvragen
+      renew: "Om een jaar langer door te gaan, vraag je een nieuwe factuur aan: dat duurt maar een paar minuten, en je bestelbonnummer kan erop staan."
+      no_auto: "Er wordt niets automatisch gefactureerd: jij houdt de touwtjes in handen."
+      d30:
+        subject: Je formule voor Semisto Terranova loopt af op %{date}
+        body: Je formule %{plan}, betaald op factuur, is geldig tot %{date}, dus nog een maand.
+      d7:
+        subject: "Nog maar 7 dagen: je formule voor Semisto Terranova loopt af op %{date}"
+        body: Je formule %{plan}, betaald op factuur, loopt af op %{date}, over een week.
+      expired:
+        subject: Je formule voor Semisto Terranova is verlopen
+        body: Je formule %{plan}, betaald op factuur, is afgelopen op %{date}.
+        read_only:
+          one: "%{count} van je kaarten is voortaan alleen-lezen, omdat ze buiten de gratis formule valt. Vraag een nieuwe factuur aan om ze weer te bewerken."
+          other: "%{count} van je kaarten zijn voortaan alleen-lezen, omdat ze buiten de gratis formule vallen. Vraag een nieuwe factuur aan om ze weer te bewerken."
+        free_ok: Je eerste kaart blijft volledig bewerkbaar, zoals voorheen.
+      gift:
+        cta: Formules bekijken
+        renew: Om na die datum verder te gaan, kun je wanneer je wilt een formule kiezen op de tarievenpagina.
+        d30:
+          body: Je formule %{plan}, aangeboden door Semisto, is geldig tot %{date}, dus nog een maand.
+        d7:
+          body: Je formule %{plan}, aangeboden door Semisto, loopt af op %{date}, over een week.
+        expired:
+          body: Je formule %{plan}, aangeboden door Semisto, is afgelopen op %{date}.
+          read_only:
+            one: "%{count} van je kaarten is voortaan alleen-lezen, omdat ze buiten de gratis formule valt. Kies een formule om ze weer te bewerken."
+            other: "%{count} van je kaarten zijn voortaan alleen-lezen, omdat ze buiten de gratis formule vallen. Kies een formule om ze weer te bewerken."

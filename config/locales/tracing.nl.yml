@@ -1,0 +1,65 @@
+nl:
+  tracing:
+    title: Bladen van de tekening
+    all: Alles
+    all_hint: "Een ontwerp teken je op drie calqueervellen boven het achtergrondplan: de bubbels, het raamwerk, de beplanting."
+    fold: Notitie inklappen
+    unfold: Notitie uitklappen
+    start: Begin met het blad « %{sheet} »
+    continue: Ga verder met het blad « %{sheet} »
+    sheets:
+      bubbles: Bubbels
+      frame: Raamwerk
+      planting: Beplanting
+    notes:
+      bubbles: "Grote, vage bubbels: waar je leeft, waar je plukt, waar het water blijft staan."
+      frame: Eerst het water, dan de toegangen, dan de structuur.
+      planting: Eerst de bomen, dan elke laag eronder.
+    why:
+      bubbles:
+        zero: "Nog geen bubbel. Eén bubbel per gebruik, gekoppeld aan de functies van je projectfiche: je verfijnt ze op het volgende blad."
+        one: "Eén bubbel op dit blad. Koppel ze aan de functies van je projectfiche: die sturen het raamwerk."
+        other: "%{count} bubbels op dit blad. Koppel ze aan de functies van je projectfiche: die sturen het raamwerk."
+      frame:
+        zero: "De bubbels blijven onder het calqueervel om je te leiden. Hier is nog niets getekend: het water bepaalt bijna al de rest."
+        one: Eén element op dit blad. De bubbels blijven onder het calqueervel om je te leiden.
+        other: "%{count} elementen op dit blad. De bubbels blijven onder het calqueervel om je te leiden."
+      planting:
+        zero: "Het raamwerk ligt onder het calqueervel. Denk aan jaar 15: een volgroeide kroon neemt snel de voorziene ruimte in."
+        one: "Eén plant of plantvak op dit blad. Denk aan jaar 15: een volgroeide kroon neemt snel de voorziene ruimte in."
+        other: "%{count} planten en plantvakken op dit blad. Denk aan jaar 15: een volgroeide kroon neemt snel de voorziene ruimte in."
+    actions:
+      draw_bubble: Een bubbel tekenen
+      water: Het water plaatsen
+      access: De toegangen
+      structures: De structuur
+      palette: Plantenlijst openen
+      plants: Een plant plaatsen
+    next: Het blad « %{sheet} » neerleggen
+    outside:
+      bubbles: "Loop ter plekke over je terrein: waar je graag stilstaat, begint vaak een bubbel."
+      frame: "Ga na een bui kijken waar het water stroomt en waar het blijft staan: het water tekent het raamwerk."
+      planting: Kijk voor je plant waar de schaduw in de winter blijft hangen en waar de rijp 's ochtends blijft liggen.
+    raised_drawn: "Het blad « %{sheet} » ligt op tafel: daar komt wat je net getekend hebt."
+    raised_selected: Het blad « %{sheet} » ligt op tafel om je dit element te tonen.
+    bubble:
+      tool: Bubbel
+      tool_hint: Een bedoeling, uit de vrije hand getekend
+      title: Een bubbel tekenen
+      intro: "Een bubbel drukt een bedoeling uit, nog geen element: « Samenkomen », « Plukken », « Water vasthouden »."
+      name: Naam van de bubbel
+      name_placeholder: Bv. Plukken bij het huis
+      serves: Ze beantwoordt aan
+      no_functions: De functies van je projectfiche verschijnen hier.
+      open_functions: Functies bekijken
+      draw: Uit de vrije hand tekenen
+      hint: Klik en ga rond de bubbel, of teken ze met je vinger of een pen. Ze sluit vanzelf.
+      created: Bubbel « %{name} » geplaatst.
+      created_unnamed: Bubbel geplaatst. Geef ze een naam in haar fiche.
+    section:
+      title: Blad van de tekening
+      hint: Op welk calqueervel deze notitie of zone verschijnt.
+      none: Alle
+      inside_title: Getekend in deze bubbel
+      inside_none: Nog niets in deze bubbel. Leg het blad « Raamwerk » neer om ze te vertalen in water, toegangen en structuur.
+      inside_more: en nog %{count}

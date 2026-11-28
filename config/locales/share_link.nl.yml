@@ -1,0 +1,20 @@
+nl:
+  share_link:
+    copy: Link kopiëren
+    copied: Link gekopieerd
+    failed: De link kon niet worden gekopieerd. Kopieer het adres van de pagina.
+    hint: Opent deze pagina voor wie toegang heeft tot de kaart, na het aanmelden.
+    public:
+      title: Openbare link
+      intro: "Voor iemand zonder account: de link opent alleen dit bestand, verder niets van de kaart."
+      intro_photo: "Voor iemand zonder account: de link opent alleen deze foto, zonder gps-positie, verder niets van de kaart."
+      create: Openbare link maken
+      confirm_title: Openbare link maken?
+      confirm_body: Iedereen die deze link krijgt, kan dit bestand zien zonder account. Je kunt de link op elk moment verbreken.
+      confirm: Link maken
+      created: Openbare link gemaakt
+      cut: Link verbreken
+      cut_confirm_title: Openbare link verbreken?
+      cut_confirm_body: De link die al verstuurd is, opent het bestand niet meer. Je kunt een nieuwe maken.
+      cut_done: Openbare link verbroken
+      gone: "Deze link leidt nergens meer naartoe: hij is verbroken, of het bestand is uit Terranova verwijderd."

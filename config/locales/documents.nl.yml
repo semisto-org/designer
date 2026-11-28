@@ -1,0 +1,277 @@
+nl:
+  map_views:
+    label: Weergaven van het project
+    more: Meer
+    my_maps: Mijn kaarten
+    views:
+      map: Kaart
+      project: Projectfiche
+      palette: Plantenlijst
+      tasks: Taken
+      implementation: Uitvoering
+      photos: Foto's
+      documents: Documenten
+      finances: Financiën
+      offer: Offerte
+      time: Uren en uitgaven
+      forms: Formulieren
+      ai_journal: AI-logboek
+  documents:
+    page_title: Documenten · %{map}
+    title: Documenten
+    intro: "De bibliotheek van de plek: plannen, opmetingen, analyses, vergunningen, oude foto's… Alles wat helpt om dit terrein te begrijpen, geordend per label en met één klik geopend."
+    read_only: Je kunt deze documenten lezen en downloaden. Vraag een bewerker van de kaart om er toe te voegen.
+    add: Documenten toevoegen
+    drop_hint: Of sleep ze hierheen. Alle bestanden zijn welkom (plannen, rekenbladen, foto's, DWG, KML…), tot %{max} per bestand.
+    drop_now: Laat de bestanden los om ze in de bibliotheek te zetten
+    shelves: Planken
+    all: Alle documenten
+    project_sheet_shelf: Projectfiche
+    from_project_sheet: Verstuurd met de projectfiche
+    search: Een document zoeken
+    group_by_tag: Groeperen per label
+    rename_tag: Het label « %{tag} » hernoemen
+    rename_tag_hint: Op alle documenten die het dragen. Als de nieuwe naam al bestaat, worden de twee labels samengevoegd.
+    count:
+      zero: Geen documenten
+      one: 1 document
+      other: "%{count} documenten"
+    none_found: Geen enkel document komt overeen met je zoekopdracht.
+    no_tags: Geen labels
+    tag_placeholder: Een label toevoegen (Enter om te bevestigen)
+    suggested_tags: Plannen, Bodemanalyses, Administratie, Offertes en facturen, Vóór het project
+    sort:
+      label: Sorteren
+      newest: Nieuwste eerst
+      oldest: Oudste eerst
+      title: Op titel (A → Z)
+    fields:
+      title: Titel
+      description: Notitie
+      description_placeholder: Wat je van dit document moet onthouden, waar het vandaan komt…
+    viewer:
+      previous: Vorig document
+      next: Volgend document
+      counter: "%{index} / %{total}"
+      download: Downloaden
+      open_tab: Openen in een tabblad
+      loading: Document openen…
+      pdf_failed: Deze pdf kan hier niet worden getoond. Open hem in een tabblad of download hem.
+      page: Pagina %{number}
+      no_preview: "Geen voorbeeld voor dit bestandstype: download het om het te openen."
+      added_by: Toegevoegd door %{name} %{when}
+      added: Toegevoegd %{when}
+      sent_by_link: Verstuurd door de projectdrager %{when}
+      confirm_delete: Dit document verwijderen? Het verdwijnt voor iedereen.
+    pdf_conversion:
+      convert: Omzetten naar pdf
+      hint: De pdf lees je hier en op je telefoon, je drukt hem af en verstuurt hem zoals hij is. Het origineel blijft ernaast staan.
+      pending: Omzetten naar pdf…
+      open_copy: De pdf-versie openen
+      again: De pdf opnieuw maken
+      converted_from: Pdf-versie van « %{title} »
+      open_source: Het origineel openen
+      failed: De omzetting is niet gelukt. Probeer opnieuw, of open het bestand in je tekstverwerker om het als pdf op te slaan.
+      storage_full: "Niet genoeg plaats meer voor de pdf: maak ruimte vrij of kies een grotere formule, en probeer opnieuw."
+      not_convertible: Alleen tekstverwerkingsdocumenten (.docx, .doc, .odt, .rtf) kunnen naar pdf worden omgezet.
+    empty:
+      title: Verzamel wat je al over de plek weet
+      body: "Voordat je tekent, is het waardevol om te verzamelen wat er al bestaat: elk document vertelt een deel van de geschiedenis van het terrein. Orden ze per label om ze in één oogopslag terug te vinden."
+      ideas: De plannen van de architect of de landmeter|Een bodem- of wateranalyse|De vergunning, de eigendomsakte, de erfdienstbaarheden|Oude foto's van het terrein, vóór het project|De offertes en facturen van de planten
+    project:
+      title: Documenten van het project
+      intro: Architectenplannen, opmeting van de landmeter, bodemanalyse… Wat hier wordt toegevoegd, door het team of door de projectdrager via zijn link, komt ook in de documenten van de kaart.
+      intro_form: "Heb je architectenplannen, een opmeting van een landmeter, een bodemanalyse, oude foto's van het terrein? Voeg ze hier toe: ze helpen om je project te ontwerpen."
+      library: Alle documenten van de kaart
+      empty: Nog geen documenten.
+      sent_by_link: verstuurd door de projectdrager %{when}
+    panel:
+      intro: Plannen, opmetingen, analyses… de bibliotheek van de kaart, met een voorbeeld van afbeeldingen en pdf's.
+      open: De bibliotheek openen
+      recent: Onlangs toegevoegd
+      empty: Nog geen document. Open de bibliotheek om er toe te voegen.
+    compression:
+      pending: "%{size} · wordt gecomprimeerd…"
+      done: "%{size}, gecomprimeerd (%{original} verstuurd)"
+    markdown:
+      new: Nieuw document
+      untitled: Nieuw document
+      someone: Iemand
+      choose_title: Een document beginnen
+      choose_intro: Een pagina van je notitieboek, die je samen kunt schrijven. Ze blijft een Markdown-bestand, dat je kunt downloaden en dat je AI leest en schrijft.
+      creating: Aanmaken…
+      back: Documenten
+      read: Lezen
+      edit: Bewerken
+      pdf: Exporteren als pdf
+      download: Downloaden (.md)
+      contents: Inhoud
+      title_label: Titel van het document
+      title_hint: De naam van het document in de bibliotheek.
+      empty_read: Deze pagina is nog leeg.
+      empty_read_editor: Deze pagina is nog leeg. Klik op « Bewerken » om ze te schrijven.
+      placeholder: "Schrijf hier… Typ « # » voor een titel, « - » voor een lijst, « [] » voor een selectievakje."
+      edited: Bewerkt door %{name} %{when}
+      edited_anonymous: Bewerkt %{when}
+      created: Aangemaakt door %{name} %{when}
+      saving: Opslaan…
+      saved: Opgeslagen
+      unsaved: Niet-opgeslagen wijzigingen
+      offline: "Geen verbinding: je wijzigingen worden opgeslagen zodra ze terug is."
+      read_only: Je kunt dit document lezen. Vraag een bewerker van de kaart om het te wijzigen.
+      reload: De tekst opnieuw laden
+      printed_on: "%{map} · %{date}"
+      open_page: De pagina openen
+      live:
+        connecting: Gedeelde pagina openen…
+        with: Met %{names}
+        and: " en "
+        others: Wie ook op deze pagina schrijft
+        solo: "Samen schrijven is op dit moment niet bereikbaar: je schrijft zonder de anderen, en je tekst wordt gewoon opgeslagen."
+        reset: "Dit document is net van elders herschreven (door je AI, misschien): de pagina begint opnieuw vanaf de nieuwe versie."
+      toolbar:
+        label: Opmaak
+        paragraph: Tekst
+        heading1: Grote titel
+        heading2: Titel
+        heading3: Ondertitel
+        bold: Vet
+        italic: Cursief
+        strike: Doorhalen
+        code: Code
+        bullet_list: Lijst met opsommingstekens
+        ordered_list: Genummerde lijst
+        task_list: Selectievakjes
+        quote: Citaat
+        divider: Scheidingslijn
+        link: Link
+        link_prompt: Adres van de link (laat leeg om hem te verwijderen)
+        table: Tabel
+        add_row: Een rij toevoegen
+        add_column: Een kolom toevoegen
+        delete_row: De rij verwijderen
+        delete_column: De kolom verwijderen
+        delete_table: De tabel verwijderen
+        undo: Ongedaan maken
+        redo: Opnieuw
+      templates:
+        blank:
+          name: Lege pagina
+          hint: Voor alles wat in geen enkel vakje past.
+          title: Nieuw document
+          body: ""
+        visit:
+          name: Verslag van een bezoek
+          hint: Wat het terrein je vandaag heeft getoond, en wat nog te controleren is.
+          title: Bezoek van %{date}
+          body: |
+            # Bezoek van %{date}
+
+            **Aanwezig:** 
+
+            ## Wat we hebben gezien
+
+            - 
+
+            ## Wat de plek ons vertelt
+
+            - **Het water:** waar het aankomt, waar het blijft staan, waar het wegloopt
+            - **De bodem:** 
+            - **De zon en de wind:** 
+            - **Wat er al groeit:** 
+
+            ## Ideeën om uit te diepen
+
+            - [ ] 
+
+            ## Volgende stappen
+
+            - [ ] 
+        journal:
+          name: Tuindagboek
+          hint: Een pagina die met de tuin meegroeit, seizoen na seizoen.
+          title: Tuindagboek
+          body: |
+            # Tuindagboek
+
+            Wat de tuin laat zien, seizoen na seizoen: bloei, oogsten, vorst, wat is aangeslagen en wat heeft geleden. Over vijf jaar vertellen deze regels de hele weg die je hebt afgelegd.
+
+            ## %{season}
+
+            - %{date}: 
+      errors:
+        too_long: "Dit document bevat meer dan 1 MB tekst: verdeel het over meerdere documenten."
+        stale: "%{name} heeft dit document gewijzigd terwijl jij het schreef. Hier is die versie: neem over wat je mist."
+        not_markdown: Alleen Markdown-documenten (.md) openen in de editor.
+        save_failed: "Opslaan is mislukt. Controleer je verbinding: we proberen het vanzelf opnieuw."
+        title_failed: De titel kon niet worden opgeslagen. Controleer je verbinding en probeer opnieuw.
+    errors:
+      file_missing: Kies een bestand.
+      too_large: « %{name} » is groter dan %{max} MB.
+      thumbnail: Het voorbeeld van het document is onleesbaar.
+      link_elsewhere: Deze link hoort bij een andere kaart.
+      upload_failed: Het versturen is mislukt. Controleer je verbinding en probeer opnieuw.
+      upload_stalled: "Het versturen van « %{name} » kwam niet meer vooruit: we hebben het gestopt. Controleer je verbinding en probeer opnieuw."
+      unreadable: Je browser kan « %{name} » niet lezen. Staat het in een gesynchroniseerde map (Drive, OneDrive, iCloud, Dropbox…), open het dan één keer op je computer zodat het wordt gedownload, en probeer opnieuw.
+      generic: Dat is niet gelukt. Controleer je verbinding en probeer opnieuw.
+      tag_blank: Geef het label een naam.
+  photo_pages:
+    page_title: Foto's · %{map}
+    title: Foto's
+    intro: Het notitieboek in beelden van deze plek, seizoen na seizoen. Orden ze per album, vind terug wat nog niet op de kaart staat, en vergelijk eenzelfde hoekje van jaar tot jaar.
+    shelves: Ordening van de foto's
+    unplaced: Op de kaart te plaatsen
+    sketched: Met een schets
+    drag_hint: Sleep foto's op een album om ze erin te zetten.
+    drop_now: Laat de foto's los om ze aan het notitieboek toe te voegen
+    none_here: Hier nog geen foto's.
+    group:
+      label: Groeperen
+      season: Per seizoen
+      month: Per maand
+      album: Per album
+      none: Zonder groep
+    sort:
+      label: Sorteren
+      newest: Recent genomen eerst
+      oldest: Oudste eerst
+      added: Recent toegevoegd eerst
+    size:
+      label: Grootte van de miniaturen
+      s: Klein
+      m: Middel
+      l: Groot
+    seasons:
+      winter: Winter %{from}–%{to}
+      spring: Lente %{year}
+      summer: Zomer %{year}
+      autumn: Herfst %{year}
+    select: Selecteren
+    select_done: Klaar
+    select_hint: Cmd of Shift + klik om er meerdere te kiezen
+    select_all: Alles selecteren
+    selection: Geselecteerde foto's
+    selected:
+      zero: Geen foto geselecteerd
+      one: 1 foto geselecteerd
+      other: "%{count} foto's geselecteerd"
+    file_into: Opbergen in…
+    out_of_album: Buiten elk album
+    filed:
+      one: 1 foto opgeborgen in « %{album} »
+      other: "%{count} foto's opgeborgen in « %{album} »"
+    filed_out:
+      one: 1 foto uit zijn album gehaald
+      other: "%{count} foto's uit hun album gehaald"
+    confirm_delete:
+      one: Deze foto verwijderen? De schetsen ervan verdwijnen ook.
+      other: Deze %{count} foto's verwijderen? Hun schetsen verdwijnen ook.
+    deleted:
+      one: 1 foto verwijderd
+      other: "%{count} foto's verwijderd"
+    rename_album: Hernoemen
+    delete_album: Het album verwijderen
+    open_full_page: Volledige pagina
+    empty:
+      title: Het notitieboek in beelden begint hier
+      body: "Fotografeer het terrein zoals het vandaag is: de overzichten, de natte hoekjes, de bomen die er al staan. Over een jaar, over vijf jaar laten deze beelden de hele weg zien die je hebt afgelegd."

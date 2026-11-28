@@ -1,0 +1,34 @@
+nl:
+  my_semisto_import:
+    reply_prefix: "↳ als antwoord op %{name}: %{excerpt}"
+    attachment: "📎 Bestand: %{name} (gebleven in My Semisto)"
+    attachment_unnamed: 📎 Bestand (gebleven in My Semisto)
+    errors:
+      map_missing: "Geef de kaart die gevuld moet worden: MAP_ID=… PROJECT_ID=…"
+      project_missing: "Geef het My Semisto-project: PROJECT_ID=…"
+      map_not_found: Kaart nr. %{id} niet gevonden.
+      not_configured: "Geef het token van de My Semisto-API: MY_SEMISTO_API_TOKEN=… (en indien nodig MY_SEMISTO_API_URL)."
+      unauthorized: "My Semisto weigert het token (HTTP %{status}) op %{url}: controleer MY_SEMISTO_API_TOKEN en of de houder ervan het project ziet."
+      not_found: "My Semisto vindt niets op %{url}: controleer PROJECT_ID en RECORDING_ID."
+      unavailable: My Semisto antwoordt niet zoals verwacht op %{url} (%{detail}).
+      unreadable: Onleesbaar antwoord van My Semisto op %{url}.
+      no_campfire: Het project %{project_id} heeft geen chat in My Semisto.
+      authors: 'AUTHORS onleesbaar: « %{value} ». Voorbeeld: AUTHORS="Michael Hulet=michael@exemple.org;8=antoine@exemple.org"'
+    report:
+      title: Import van de My Semisto-chat in « %{map} » (kaart nr. %{id})
+      dry_run: "Simulatie: er wordt niets geschreven."
+      confirmed: Echte import (CONFIRM=oui-importer).
+      source: "Bron: %{url}, project %{project}, chat nr. %{recording}"
+      counts: "Gelezen regels: %{lines}. Te importeren: %{messages} berichten, waarvan %{replies} antwoorden in een draad en %{attachments} bijlagen."
+      already: "Al geïmporteerd bij een vorige doorgang: %{count}"
+      bots: "Berichten van Nova (assistent) overgeslagen: %{count}"
+      matched_title: "Auteurs herkend in Terranova (%{count}):"
+      matched: "  %{name}: %{email} (account nr. %{id})"
+      unmatched_title: "Auteurs zonder Terranova-account, aan te maken als oud-leden (%{count}):"
+      unmatched: "  %{name}: %{email} (zonder wachtwoord, zonder uitnodiging, zonder toegang tot de kaart)"
+      without_email_title: 'Auteurs zonder bekend e-mailadres, berichten overgeslagen (voeg ze toe met AUTHORS="Naam=e-mail"):'
+      without_email: "  %{name}: %{count} berichten"
+      preview_title: "De eerste %{count} berichten, zoals ze zullen verschijnen:"
+      preview: "  %{at}, %{name}:"
+      next_step: Om echt te importeren, start opnieuw met CONFIRM=oui-importer.
+      done: "Klaar: %{comments} berichten geïmporteerd, %{users} accounts van oud-leden aangemaakt, %{reads} leden gemarkeerd als gelezen."

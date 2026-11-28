@@ -1,0 +1,43 @@
+nl:
+  master_plan:
+    option: Masterplan
+    look: Weergave
+    look_plan: Plan
+    look_watercolor: Aquarel
+    look_watercolor_hint: "Hetzelfde plan, geschilderd: wassingen, randen waar het pigment zich ophoopt, papierkorrel. Terranova schildert het zelf op basis van je tekening, zonder iets te verzinnen; de nummers, de legende en het titelblok blijven er scherp bovenop."
+    painting: We schilderen de aquarel…
+    hint: Je ontwerp genummerd per thema, met legende, de bedoeling van het project, de plantenlijst en een QR-code naar de levende kaart. Van A3 tot A0, om op te hangen of te overhandigen.
+    file: masterplan
+    heading: Masterplan
+    phase: "Fase: %{phase}"
+    mission: Onze bedoeling
+    more:
+      one: … en nog 1 element op de levende kaart
+      other: … en nog %{count} elementen op de levende kaart
+    palette:
+      one: Plantenlijst · 1 plant
+      other: Plantenlijst · %{count} planten
+    time_title: De tijd van het levende
+    time: "Jaar 1: jonge planten. Jaar 5: de eerste vruchten. Jaar 15: het bos sluit zich. Jaar 30: het volgroeide voedselbos."
+    time_adult_size: De bomen zijn op hun volwassen grootte getekend.
+    time_fruit: "Jaar %{year}: eerste oogsten, %{names}."
+    time_adult: "Jaar %{year}: het bos sluit zich, %{names} bijna op volwassen grootte."
+    time_tallest: "Jaar %{year}: het volgroeide voedselbos; de hoogste, %{name}, haalt bijna %{height} m."
+    and: en
+    height: "%{height} m"
+    growth: De tuin in jaar 5 en jaar 30 toevoegen
+    growth_hint_option: "Een tweede blad: dezelfde planten, klein en daarna groot, om te tonen waarom ze zo ver uit elkaar staan."
+    growth_title: De tuin die groeit
+    growth_hint: "%{title}: dezelfde planten in jaar 5 en jaar 30, elk met zijn code."
+    growth_year: Jaar %{year}
+    growth_note: "Schaal 1:%{scale}. De kronen volgen het groeimodel van Terranova: richtwaarden, uit de catalogus."
+    existing_title: Al aanwezig
+    existing_hint: "In grijs op het plan: wat er al was vóór het project."
+    qr: De levende kaart
+    themes:
+      water: Water
+      access: Toegang
+      structures: Structuren
+      animals: Dieren
+      drawings: Zones
+      plants: Borders en aanplant

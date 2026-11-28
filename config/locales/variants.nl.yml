@@ -1,0 +1,88 @@
+nl:
+  activerecord:
+    models:
+      map_variant: Variant
+    attributes:
+      map_variant:
+        name: Naam
+        notes: Notities
+    errors:
+      models:
+        map_variant:
+          too_many: "Een kaart bewaart maximaal %{count} varianten: verwijder de varianten die je hebt laten vallen."
+  variants:
+    default_name: Ontwerp %{number}
+    copy_name: "%{name} (kopie)"
+    sketch_name: Schets van %{name}
+    sketch_name_elided: Schets van %{name}
+    panel_title: Varianten
+    intro: Meerdere ideeën voor dezelfde plek? Elke variant bewaart haar eigen elementen; wat gemeenschappelijk is, blijft in alle varianten. Je bekijkt er één tegelijk, in « Ontwerp ». Met meerdere ontwerpers maakt ieder zijn schets in een eigen variant; leg ze daarna op elkaar en kopieer de goede ideeën naar het gemeenschappelijke deel of naar een voorstel.
+    retained_intro: De gekozen variant is die waarmee de plantenlijst, de hoeveelheden, de offerte, de uitvoering, de 3D en de openbare kaart rekenen.
+    empty_title: Voorlopig één ontwerp
+    empty: "Alles wat je in het ontwerp hebt getekend, vormt « Ontwerp 1 ». Probeer een ander idee: het ontstaat in « Ontwerp 2 », met het gemeenschappelijke deel al op zijn plaats."
+    start: Een ander idee proberen
+    new: Nieuwe variant
+    shown: Op de kaart
+    show: Tonen
+    retained: Gekozen
+    retain: Kiezen
+    retained_done: "« %{name} » is gekozen: de plantenlijst, de offerte en de uitvoering rekenen ermee."
+    own_count:
+      zero: "Niets eigens: alleen het gemeenschappelijke deel"
+      one: 1 eigen element
+      other: "%{count} eigen elementen"
+    common_count:
+      zero: Voorlopig niets gemeenschappelijks
+      one: 1 element gemeenschappelijk voor alle varianten
+      other: "%{count} elementen gemeenschappelijk voor alle varianten"
+    rename: Hernoemen
+    name_label: Naam van de variant
+    notes_label: Het idee achter deze variant
+    notes_placeholder: Wat ze zoekt, voor wie, wat haar onderscheidt…
+    duplicate: Dupliceren
+    duplicated: « %{name} » is ontstaan, met een kopie van haar eigen elementen.
+    delete: Verwijderen
+    delete_title: « %{name} » verwijderen?
+    delete_body:
+      zero: "Ze heeft geen eigen elementen: het gemeenschappelijke deel blijft staan."
+      one: Haar eigen element gaat naar de prullenbak; het gemeenschappelijke deel blijft staan.
+      other: Haar %{count} eigen elementen gaan naar de prullenbak; het gemeenschappelijke deel blijft staan.
+    delete_note: Je vindt ze 30 dagen terug in de prullenbak.
+    deleted: Variant verwijderd.
+    see_in_years: Bekijken op 15 jaar
+    go_outside_title: "Voor je kiest:"
+    go_outside: loop elke variant af op het terrein. Een paar paaltjes, een touw voor de poel, en je voelt welke overeind blijft.
+    from_tag_title: Een label overnemen
+    from_tag_intro: Scheidde je je ideeën met labels (« Versie A »…)? Hun geplande elementen vormen een variant.
+    from_tag_label: Label
+    from_tag: Er een variant van maken
+    from_tag_done: « %{name} » neemt de gelabelde elementen over.
+    error: De variant kon niet worden opgeslagen.
+    picker_label: Getoonde variant
+    picker_hint: Het gemeenschappelijke deel en de elementen van deze variant. De gekozen variant is gemarkeerd met ★.
+    open_panel: Varianten beheren
+    option_retained: "%{name} ★"
+    section_title: Variant
+    common: Gemeenschappelijk voor alle varianten
+    section_hint: "Gemeenschappelijk: het blijft staan als je van variant wisselt. Eigen: het bestaat alleen in zijn variant."
+    on_the_ground: "Op het terrein: gemeenschappelijk voor alle varianten."
+    moved: Element verplaatst naar « %{name} ».
+    moved_common: Element gemeenschappelijk voor alle varianten.
+    common_short: Het gemeenschappelijke deel
+    by: van %{name}
+    started_by: Begonnen door %{name}
+    sketch: Mijn schets
+    sketch_hint: "Een eigen variant, met het gemeenschappelijke deel al op zijn plaats: teken je idee aan je kant en deel daarna jullie schetsen."
+    sketch_done: "« %{name} » ligt op tafel. Teken je idee: plaats elementen of teken met het potlood, zoals jij werkt."
+    compare: Op tafel leggen
+    compare_hint: Deze schets over de getoonde schets heen bekijken, als een calqueervel
+    compare_title: « %{other} » op « %{shown} »
+    compare_close: Calqueervel weghalen
+    compare_fade: Van de getoonde schets naar de andere
+    compare_pick: Tik op een lijn of element van de andere schets om er hier een kopie van te maken.
+    compare_empty: "Deze schets heeft nog niets eigens: alleen het gemeenschappelijke deel."
+    compare_copy: Hierheen kopiëren
+    compare_copy_common: Naar het gemeenschappelijke deel kopiëren
+    copy_label: Een kopie maken in
+    copy: Kopiëren
+    copied: Kopie geplaatst in « %{name} ». Het origineel blijft waar het was.

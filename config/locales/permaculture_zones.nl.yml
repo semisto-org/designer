@@ -1,0 +1,75 @@
+nl:
+  permaculture_zones:
+    panel_title: Zones
+    intro: "De zones delen je terrein in volgens hoe vaak je er komt: zone 1 is wat je elke dag tegenkomt, zone 5 het wilde deel dat je laat leven. Elk element vindt zijn plaats volgens het aantal bezoeken dat het vraagt."
+    go_outside_title: Ga ze buiten controleren.
+    go_outside: Open dit paneel een week lang op je telefoon wanneer je je rondje door de tuin doet. Waar brengen je stappen je elke dag? Het pad naar de compost, de kippen of de auto trekt zone 1 met zich mee.
+    zone: Zone %{number}
+    house: Het huis
+    frequency:
+      "0": waar je woont
+      "1": elke dag
+      "2": een paar keer per week
+      "3": een paar keer per maand
+      "4": een paar keer per jaar
+      "5": om te observeren, zonder iets te beheren
+    holds:
+      "0": Het huis, het terras, de zomerkeuken.
+      "1": Kruiden, sla, compost, kippen, kleinfruit om in het voorbijgaan te plukken, opvang van dakwater.
+      "2": Moestuin, serre, laagstamfruitbomen, bijenkasten weg van de doorgang, kleine dieren.
+      "3": Boomgaard, voedselbos met grote bomen, poelen, weide, grotere dieren.
+      "4": Brandhout, voeder, landschapshagen, wilde pluk.
+      "5": "Het wilde deel: je beheert er niets, je leert er."
+    house_title: Het huis, zone 0
+    house_missing: "Vertel Terranova welk gebouw je huis is: de zones vertrekken vanaf de deuren."
+    house_pick: Gebouw
+    house_building: Gebouw van %{area}
+    house_set: Dit is het huis
+    house_none: "Teken eerst je huis (In kaart brengen › Elementen › Bestaand › Gebouw): de zones vertrekken vanaf daar."
+    house_is: "%{name} is zone 0."
+    house_change: Wijzigen
+    list_title: De zones van het terrein
+    empty: Nog geen zones.
+    propose: Zones voorstellen vanaf het huis
+    propose_hint: "Terranova trekt cirkels rond het huis (15, 40, 100 en 250 m), uitgerekt langs je paden en daarna afgesneden op het terrein. Het zijn richtpunten: teken ze opnieuw volgens je leven."
+    proposal_title: Voorgestelde zones
+    proposal_place: Deze zones plaatsen
+    proposal_cancel: Annuleren
+    proposal_empty: "Het hele terrein past in het huis: niets voor te stellen."
+    proposal_no_boundary: Teken eerst de omtrek van het terrein.
+    placed: "Zones geplaatst. Teken ze opnieuw op jouw manier: het zijn je gewoonten die tellen."
+    save_error: De zones konden niet worden opgeslagen.
+    add: Een zone tekenen
+    add_number: Nummer van de zone die je tekent
+    add_start: Tekenen
+    wild_add: Het wilde deel kiezen (zone 5)
+    sectors_toggle: De sectoren eromheen tonen
+    sectors_none: "Nog geen sectoren: het paneel Sectoren zegt wat er van buitenaf komt (wind, vuur, uitzichten…)."
+    advice_title: Wat de zones over het plan zeggen
+    advice_none: "Niets te melden: elk element staat in een zone die het past."
+    show: Bekijken
+    open_sectors: Sectoren openen
+    advice:
+      placement_far: « %{element} » staat in zone %{zone}, waar je %{frequency} komt. %{why}
+      placement_near: « %{element} » staat in zone %{zone}, vlak bij het huis. %{why}
+      no_wild: "Geen zone 5. Houd een stukje wild, al is het maar een hoek van een haag: daar leer je hoe je terrein wil groeien."
+      no_house: "Zeg welk gebouw het huis is: zonder zone 0 hebben de zones geen middelpunt."
+      wind_unsheltered: De wind %{range} stuit aan deze kant van het huis op geen enkele haag. Een windhaag in zone 3 of 4 aan deze kant zou de tuin beschutten over tien keer haar hoogte.
+      cold_wind_unsheltered: De koude wind %{range} stuit aan deze kant van het huis op geen enkele haag. Een wintergroene haag in zone 3 of 4 aan deze kant zou de bloei en het huis beschermen.
+      fire_side: Vuur kan komen %{range}. Houd aan die kant tussen het huis en de braakgrond groene, besproeide zones 1 en 2, een poel, een pad, loofbomen eerder dan naaldbomen, en geen houtstapels tegen de muren.
+    why:
+      raised_bed: "Een moestuin vraagt elke dag zorg: dichterbij wordt hij op tijd water gegeven en geoogst."
+      greenhouse: "Een serre gaat elke dag open en krijgt elke dag water: dichter bij het huis wordt ze opgevolgd."
+      compost: "Je brengt er elke dag de schillen naartoe: op het pad naar de keuken wordt hij gevoed."
+      poultry_house: Kippen vragen één bezoek per dag (eieren, water, 's avonds sluiten) en eten de keukenresten.
+      fruit_store: "Een fruitberging bezoek je vaak om te sorteren: dicht bij het huis gaat er niets verloren."
+      playground: Kinderen spelen beter waar je ze vanuit het huis ziet.
+      shed: "Het gereedschapshok dient bij elke tuinsessie: het staat best op het pad."
+      beehive: Bijenkasten houden van rust, weg van de dagelijkse doorgang.
+      paddock: "Een weide voor grote dieren neemt plaats in en bezoek je minder vaak: ze komt verder weg."
+    inspector:
+      zone: Zone %{number} · %{frequency}
+      outside: Buiten de getekende zones.
+      choose: Nummer van de zone
+      holds_title: "Hier komt:"
+      open: Zones openen

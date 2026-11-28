@@ -1,3 +1,13 @@
 nl:
   account_switch:
     adding: "Koppel een ander account. Je blijft aangemeld met %{email} en je wisselt van het ene naar het andere via je avatar."
+    title: Mijn andere accounts
+    current: Actief account
+    count:
+      one: "%{count} aangemeld account"
+      other: "%{count} aangemelde accounts"
+    add: Account toevoegen
+    sign_out_this: "%{email} afmelden"
+    switched: Je zit nu in het account van %{name}.
+    signed_out_to: Account afgemeld. Je zit nu in dat van %{name}.
+    gone: "Dit account is niet meer aangemeld in deze browser: meld het opnieuw aan met « Account toevoegen »."

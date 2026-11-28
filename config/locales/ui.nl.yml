@@ -1,0 +1,7 @@
+nl:
+  ui:
+    confirm:
+      ok: Bevestigen
+    usage:
+      of: "%{used} van %{limit}"
+      unlimited: "%{used}, zonder limiet"

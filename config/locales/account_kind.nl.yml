@@ -1,0 +1,40 @@
+nl:
+  welcome:
+    title: Welkom
+    kicker: Welkom, %{name}
+    kicker_anonymous: Welkom
+    heading: Voor wie ga je ontwerpen?
+    intro: Eén vraag voor je je notitieboek opent. Ze bepaalt welke tools en abonnementen we je tonen; al de rest is voor iedereen hetzelfde.
+    later: Je kunt op elk moment van gedachten veranderen in « Mijn account ».
+    invalid: Kies een van de twee accounts om verder te gaan.
+    individual:
+      label: Particuliere account
+      title: Ik ontwerp mijn eigen plek
+      who: Mijn tuin, mijn terrein, of een gemeenschappelijke plek waar ik deel van uitmaak.
+      points:
+        - Je eerste kaart is gratis en blijft dat.
+        - "Een routeboekje begeleidt je stap voor stap: observeren, in kaart brengen, ontwerpen, planten."
+        - De formule Home (%{yearly} per jaar) voegt extra kaarten toe, ruimte voor je foto's, de pdf op schaal en de analyses van de plek.
+      note: jaar 1, jaar 5, jaar 15… je tuin groeit hier
+      submit: Ik ontwerp mijn plek
+    professional:
+      label: Pro-account
+      title: Ik ontwerp voor anderen
+      who: Zelfstandige ontwerper, studiebureau, tuinarchitect, kweker, collectief dat projecten begeleidt.
+      points:
+        - "De tools voor je activiteit: projecttaken, tarieven en offertes met prijzen vanuit de kaart."
+        - Een team om met meerderen aan de kaarten van je klanten te werken.
+        - De formules Pro (%{atelier} per maand, 6 actieve kaarten) en Team (%{bureau} per maand, 30 actieve kaarten voor het hele team).
+      note: één plek per klant, elk op zijn eigen tempo
+      submit: Ik ontwerp voor klanten
+  account:
+    kind:
+      title: Soort account
+      individual: Particuliere account
+      individual_hint: Je ontwerpt je eigen plek.
+      professional: Pro-account
+      professional_hint: "Je ontwerpt voor klanten: professionele tools en formules."
+      none: Nog niet gekozen
+      change_to_professional: Overschakelen naar een pro-account
+      change_to_individual: Overschakelen naar een particuliere account
+      saved: Soort account opgeslagen.

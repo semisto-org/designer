@@ -1,0 +1,247 @@
+nl:
+  activerecord:
+    models:
+      task: Taak
+      task_list: Takenlijst
+    attributes:
+      task:
+        title: De titel
+        notes: De notities
+        tags: De labels
+        assignee: De toegewezen persoon
+        invitee_email: De uitgenodigde persoon
+        task_list: De lijst
+        features: De gekoppelde elementen
+      task_list:
+        name: De naam van de lijst
+    errors:
+      models:
+        task:
+          attributes:
+            assignee:
+              not_a_participant: moet deelnemen aan de kaart
+            invitee_email:
+              not_invited: moet uitgenodigd zijn voor de kaart of het team ervan
+            features:
+              too_many: mogen niet meer dan %{count} zijn
+              other_map: moeten op de kaart van de taak staan
+            tags:
+              too_many_tags: mogen niet meer dan %{count} zijn
+              tag_too_long: mogen elk hoogstens %{count} tekens tellen
+  tasks:
+    nav: Mijn taken
+    view: Taken
+    page_title: Taken · %{map}
+    title: Taken
+    progress: "%{done} van %{total} gedaan"
+    intro: "Wat er nog moet gebeuren zodat deze tuin groeit: wie het doet, en tegen wanneer."
+    read_only: Je kunt de taken van deze kaart lezen en de taken afvinken die aan jou toegewezen zijn.
+    season:
+      hint: Het ontwerp, de werken en de aanplant van dit project, over de komende twaalf maanden, met het plantvenster voor wortelnaakt plantgoed.
+      planting_window: Plantseizoen
+    filters:
+      label: Taken filteren
+      everyone: Iedereen
+      me: Ik
+      unassigned: Niemand
+      assignee: Toegewezen aan
+      show_done: Gedane taken tonen
+      overdue:
+        one: 1 te laat
+        other: "%{count} te laat"
+      no_match: Geen enkele taak past bij deze filters.
+    lists:
+      new: Nieuwe lijst
+      new_placeholder: Naam van de lijst, bv. « Werken in maart »
+      create: Lijst maken
+      rename: Hernoemen
+      move_up: Omhoog
+      move_down: Omlaag
+      delete: Lijst verwijderen
+      delete_confirm: De lijst « %{name} » en haar %{count} taken verwijderen?
+      menu: Acties van de lijst
+      count: "%{done}/%{total}"
+      empty: Nog geen taken in deze lijst.
+      all_done: Alles is hier gedaan. Goed bezig!
+      unfold: De %{count} taken weer bekijken
+      step: Stap %{n}
+      done_hidden:
+        one: 1 gedane taak, verborgen
+        other: "%{count} gedane taken, verborgen"
+    empty:
+      title: Geen takenlijsten
+      body: "Begin met de taken van Semisto, één lijst per stap: ze volgen de volgorde van de methode, water voor planten. Je kunt ze daarna aanpassen."
+      add_defaults: De taken van Semisto toevoegen
+      add_list: Mijn eigen lijst maken
+    add_defaults_again: De taken van Semisto toevoegen
+    picker:
+      assign: Deze taak aan iemand toevertrouwen
+      change: "Toevertrouwd aan %{name}: wijzigen"
+      title: Wie doet het?
+      me: Ik
+      lead: Project Manager
+      viewer: lezer
+      search: Iemand zoeken
+      nobody_found: Niemand met die naam op de kaart.
+      unassign: Aan niemand toevertrouwen
+      groups:
+        crew: Het projectteam
+        map: Op de kaart
+        team: De rest van het team
+        invited: Uitgenodigd, nog niet aangekomen
+    task:
+      add: Taak toevoegen
+      add_placeholder: Een taak, dan Enter
+      title_label: Taak
+      notes: Notities
+      notes_placeholder: Het waarom, het hoe, een link…
+      assignee: Toegewezen aan
+      nobody: Niemand
+      invited: "%{name} (uitgenodigd)"
+      invited_group: Uitgenodigd, nog niet aangekomen
+      invited_hint: "Nog niet op de kaart: de taak wacht op hem of haar zodra die er is."
+      due_on: Deadline
+      no_due: Zonder deadline
+      clear_due: Deadline verwijderen
+      list: Lijst
+      tags: Labels
+      tags_placeholder: Label toevoegen
+      delete: Taak verwijderen
+      delete_confirm: « %{title} » verwijderen?
+      close: Sluiten
+      done_by: Gedaan door %{name}, %{when}
+      done: Gedaan
+      mark_done: « %{title} » als gedaan markeren
+      mark_pending: « %{title} » als te doen markeren
+      open_in_map: Openen in de kaart
+      features: Betreft
+      show_on_map: Op de kaart bekijken
+      unlink_feature: « %{label} » niet meer aan deze taak koppelen
+      more_features:
+        one: en 1 ander
+        other: en %{count} andere
+      map_says_done: De kaart toont dat het gedaan is
+      forecast: gepland
+      tick_now: Afvinken
+      due:
+        today: Vandaag
+        tomorrow: Morgen
+        overdue: Te laat · %{date}
+        on: "%{date}"
+      drag: Sleep om te verplaatsen
+      saved: Opgeslagen
+    errors:
+      generic: Dat is niet gelukt. Probeer het zo meteen opnieuw.
+    mine:
+      page_title: Taken
+      title: Taken
+      intro: De taken die aan jou zijn toevertrouwd, op al je kaarten.
+      intro_team: De taken van alle kaarten van het team, op één plek.
+      scope_me: Voor mij
+      scope_team: Team %{name}
+      group_by: Groeperen per
+      group_due: Deadline
+      group_map: Kaart
+      group_assignee: Persoon
+      buckets:
+        overdue: Te laat
+        this_week: Deze week
+        later: Later
+        no_due: Zonder deadline
+      unassigned: Zonder persoon
+      empty_title_me: Er wacht voorlopig niets op je
+      empty_title_team: Voorlopig niets te doen
+      empty_me: Er is geen taak aan jou toegewezen. Taken maak je aan in de weergave « Taken » van elke kaart.
+      empty_to_maps: Mijn kaarten openen
+      empty_team: De kaarten van dit team hebben nog geen taken te doen.
+      open_map_tasks: Taken van de kaart
+    defaults:
+      observe:
+        name: De plek observeren
+        tasks:
+          project_sheet:
+            title: De projectfiche invullen
+            notes: "Wie het project draagt, wat die ervan verwacht, de beschikbare tijd en het budget: het hele ontwerp vloeit eruit voort."
+          seasons_walk:
+            title: Het terrein elk seizoen doorlopen
+            notes: Eén wandeling per seizoen, met foto's op dezelfde plekken. De schaduw van december is niet die van juni.
+          water_reading:
+            title: Nagaan waar het water vandaan komt en waar het blijft staan
+            notes: Kijk bij zware regen waar het water binnenkomt, afstroomt en stilvalt. Het reliëf van de kaart helpt om het te begrijpen.
+          soil_test:
+            title: Een bodemtest doen
+            notes: Een gat met de spade, een potjestest en de bio-indicatorplanten vertellen al veel over je bodem.
+          sun_and_wind:
+            title: De schaduwen en de overheersende winden noteren
+            notes: "Waar de koude wind vandaan komt, waar de schaduw in de winter valt: daarop stem je de structuur af."
+      map:
+        name: Het bestaande in kaart brengen
+        tasks:
+          boundary:
+            title: De omtrek van het terrein tekenen
+            notes: De omtrek geeft de oppervlakte en laat de kaart het reliëf, de bodem en het klimaat van de plek lezen.
+          existing:
+            title: De bomen, hagen en gebouwen die er al staan opmeten
+            notes: "Een volwassen boom heeft jaren voorsprong: je ontwerpt rond hem, nooit in zijn plaats."
+          access_networks:
+            title: De bestaande toegangen en netwerken plaatsen
+            notes: "Poorten, paden, waterleidingen, kabels: die ken je beter voor je gaat graven."
+      design:
+        name: Ontwerpen
+        tasks:
+          water:
+            title: Het waterbeheer ontwerpen
+            notes: "Vertragen, infiltreren, opslaan: wadi's, poelen, opvang van dakwater. Water voor planten."
+          access:
+            title: De paden en toegangen uittekenen
+            notes: Paden volgen het reliëf en het water. Denk aan de kruiwagen en het voertuig van de werken.
+          structure:
+            title: "De structuur plaatsen: grote bomen en hagen"
+            notes: Eerst de grote bomen en de windhagen, met hun grootte over 15 en 30 jaar in gedachten.
+          palette:
+            title: De plantenlijst kiezen
+            notes: Meerdere soorten voor elke functie, gespreide bloei, gevarieerde families.
+          validate:
+            title: Het ontwerp afstemmen met de projectdrager
+            notes: Deel de kaart en verzamel de opmerkingen in de gesprekken voor je bestelt.
+      plant:
+        name: Planten
+        tasks:
+          plant_list:
+            title: De plantlijst opstellen en bestellen
+            notes: "De plantlijst wordt vanuit de kaart berekend. Bestel vroeg: de kwekerijen raken in de herfst leeg."
+          soil_preparation:
+            title: De bodem voorbereiden
+            notes: Bedek de bodem een paar maanden op voorhand (karton, houtsnippers, groenbemesters) om in een levende bodem te planten.
+          worksite:
+            title: De plantdag organiseren
+            notes: "Datum, gereedschap, mulch, maaltijden, vrijwilligers: een participatieve plantdag bereid je een paar weken op voorhand voor."
+          planting:
+            title: Planten en mulchen
+            notes: Van november tot maart, buiten vorstperiodes. Een dikke mulchlaag aan de voet van elke plant houdt het vocht vast.
+          aftercare:
+            title: Het eerste jaar opvolgen en water geven
+            notes: "Het eerste jaar beslist alles: water geven tijdens droogte, wieden rond de jonge planten."
+    feature_section:
+      title: Te doen
+      empty: "Hier voorlopig niets te doen. Een snoeibeurt, een bescherming die vervangen moet worden, een steunpaal die bijgezet moet worden: noteer het, de taak komt op de pagina « Taken »."
+      add: Taak toevoegen
+      title_placeholder: Snoeien, waterloten wegknippen…
+      list: In de lijst
+      save: Toevoegen
+      added: Taak toegevoegd.
+      done_count:
+        one: 1 gedane taak
+        other: "%{count} gedane taken"
+      also: "Betreft ook: %{labels}"
+      open_all: Alle taken bekijken
+  task_mailer:
+    assigned:
+      subject: "%{assigner} heeft je een taak toevertrouwd op « %{map} »"
+      greeting: Hallo,
+      body: "%{assigner} heeft je een taak toevertrouwd op de kaart « %{map} »:"
+      due: Te doen tegen %{date}.
+      button: De taken van de kaart bekijken
+      invited: "Aanvaard eerst de uitnodiging met deze link, en maak je account aan als je er nog geen hebt: de taak wacht op je bij je taken."
+      join_button: Uitnodiging aanvaarden
+      footer: Je krijgt dit bericht omdat er in Semisto Terranova een taak aan je is toegewezen.

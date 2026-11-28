@@ -1,0 +1,40 @@
+nl:
+  plantnet:
+    errors:
+      not_configured: Herkenning via foto is niet ingeschakeld op deze server.
+      unavailable: Pl@ntNet antwoordt op dit moment niet. Probeer het over een paar minuten opnieuw, of kies de soort in de plantenlijst.
+      quota: De herkenningsdienst heeft zijn limiet bereikt. Probeer het later opnieuw, of kies de soort in de plantenlijst.
+      rate_limited: Te veel herkenningen tegelijk. Wacht een minuut en begin dan opnieuw.
+      no_images: Kies minstens één foto van de plant.
+      too_many: Hoogstens %{max} foto's, allemaal van dezelfde plant.
+      not_a_photo: « %{name} » is geen JPEG- of PNG-foto.
+      too_large: "« %{name} » is te groot: hoogstens %{max} MB."
+    section:
+      title: De soort herkennen via foto
+      intro: "Fotografeer één enkele plant, van dichtbij: een blad, een bloem, een vrucht of de schors. Pl@ntNet stelt soorten voor, en jij beslist."
+      help: Een plant goed fotograferen
+      not_configured: Herkenning via foto is niet ingeschakeld op deze server. Kies intussen de soort in de plantenlijst.
+      take: Foto nemen
+      choose: Foto's kiezen
+      count: "%{count} van %{max} foto's"
+      remove: Deze foto verwijderen
+      photo_alt: Foto %{index} van de plant die herkend moet worden
+      identify: Herkennen
+      identifying: Bezig met herkennen…
+      resizing: Foto's voorbereiden…
+      network_error: De server is niet bereikbaar. Controleer je verbinding en begin opnieuw.
+      too_many: "Je kunt hoogstens %{max} foto's toevoegen: de eerste worden bewaard."
+    results:
+      title: Mogelijke soorten
+      score: "%{percent} % zekerheid"
+      common_names: "Ook genoemd: %{names}"
+      family: "Familie: %{family}"
+      in_catalogue: "In de catalogus: %{name}"
+      choose: Dat is ze
+      not_in_catalogue: "Deze soort staat nog niet in de catalogus: je kunt ze voorlopig niet kiezen."
+      none: Geen enkele klopt
+      retry: Opnieuw beginnen met andere foto's
+      empty: Pl@ntNet heeft op deze foto's geen plant herkend. Probeer het met een scherpe foto van dichterbij van een blad of een bloem.
+      hint: Er wordt niets opgeslagen zolang je niet gekozen hebt.
+      saved: "Soort opgeslagen: %{name}."
+      credit: "Herkenning: "

@@ -1,0 +1,26 @@
+nl:
+  scenario:
+    element:
+      title: Op het terrein
+      planned: "Gepland: nog niet uitgevoerd. Het verschijnt in stippellijn, niet op het terrein « Aankomst » van de tijdlijn en ook niet op de openbare kaart, tenzij je daar ook het ontwerp toont."
+      existing: Al op het terrein.
+      built_on: Uitgevoerd op %{date}
+      built_date: Uitgevoerd op
+      mark_built: Markeren als uitgevoerd
+      built: "Klaar: het staat nu op het terrein, vanaf deze datum op de tijdlijn."
+      mark_planned: Het is gepland
+      planned_building: "Een gepland gebouw telt al mee in de 3D-weergave: zijn volume, zijn schaduw."
+    removal:
+      mark: Te verwijderen
+      mark_hint: "Vandaag nog aanwezig, maar niet in het ontwerp: een omheining die verplaatst moet worden, een hut om af te breken, een boom om te vellen."
+      marked: "Gemarkeerd als « Te verwijderen »: het blijft op het terrein van vandaag, in stippellijn, en verdwijnt uit de komende jaren."
+      to_remove: "Te verwijderen: vandaag nog aanwezig (in stippellijn), niet in de komende jaren van het ontwerp."
+      removed_date: Verwijderd op
+      mark_removed: Markeren als verwijderd
+      removed: "Klaar: het verschijnt alleen nog op het terrein « Aankomst » van de tijdlijn."
+      keep: We houden het toch
+      removed_on: Verwijderd op %{date}. Het verschijnt alleen nog op het terrein « Aankomst ».
+      undo_removed: Het is er nog altijd
+    picker:
+      drawing: Gepland.
+      created: "Toegevoegd aan de kaart, gepland: %{kind}."

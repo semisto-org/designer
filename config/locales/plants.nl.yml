@@ -1,0 +1,952 @@
+nl:
+  editor:
+    panels:
+      palette: Plantenlijst
+      plant_list: Lijst van planten
+    kinds:
+      plant: Plant
+      patch: Plantvak
+  plants:
+    index:
+      title: Planten
+      intro: "De soortencatalogus voor voedselbossen. Elke waarde zegt waar ze vandaan komt: controleer de waarden met « na te kijken » voor je plant."
+      search: Zoeken
+      search_placeholder: Appel, Ribes, krentenboompje…
+      filters: Filters
+      show_filters: Filters tonen
+      clear: Filters wissen
+      results:
+        zero: Geen soorten
+        one: 1 soort
+        other: "%{count} soorten"
+      empty_title: Geen enkele soort komt overeen
+      empty_body: "Verruim je zoekopdracht: haal een filter weg of probeer de Latijnse naam."
+      catalogue_empty_title: De catalogus is leeg
+      catalogue_empty_body: Laad de startsoorten met « bin/rails db:seed », of importeer de catalogus uit de interne tool van Semisto.
+      previous: Vorige
+      next: Volgende
+      page: Pagina %{page} van %{pages}
+    filters:
+      strata: Laag
+      plant_type: Groeiwijze
+      zone: Winterhard tot zone
+      zone_any: Alle zones
+      exposures: Standplaats
+      soil_moisture: Bodemvochtigheid
+      uses: Gebruik en diensten
+      edible: Eetbaar
+      nitrogen: Stikstofbinder
+      mellifere: Drachtplant
+      native: Inheems in %{country}
+      no_invasive: Zonder invasieve soorten
+    photo:
+      alt: "%{name} op foto"
+      credit: "Foto: %{author} · %{license}"
+      credit_no_author: "Foto: %{license}"
+      on_commons: bekijken op Wikimedia Commons
+      none: Nog geen foto
+    card:
+      zone: Zone %{zone}
+      height: "%{value} m hoog"
+      unknown_zone: Winterhardheid onbekend
+      native: Inheems
+      invasive: Hier invasief
+      in_ground:
+        one: "%{count} plant in de grond in de tuinen"
+        other: "%{count} planten in de grond in de tuinen"
+    show:
+      back: Terug naar de catalogus
+      common_names: Ook genoemd
+      genus: Geslacht %{genus}
+      sections:
+        habit: Groeiwijze en groei
+        climate: Winterhardheid en standplaats
+        soil: Bodem en water
+        uses: Gebruik
+        ecosystem: Rol in het ecosysteem
+        calendar: Kalender
+        cautions: Voorzorgen
+        varieties: Variëteiten
+        observations: Waarnemingen uit de Terranova-tuinen
+        plantings: Waar ze groeit in je tuinen
+        sources: Waar deze waarden vandaan komen
+      sources_intro: "Elke waarde draagt haar bron. « Na te kijken »: de waarde komt uit een catalogus zonder dat iemand ze gecontroleerd heeft; « gecontroleerd »: ze is nagekeken tegen haar bron."
+      sources_summary: "%{sourced} gecontroleerd · %{to_verify} na te kijken · %{empty} niet ingevuld"
+      no_value: Niet ingevuld
+      no_varieties: Nog geen variëteiten in de catalogus.
+      calendar_legend: Maanden
+      observations_intro: "Wat de tuinen die in Terranova gevolgd worden over deze soort zeggen: de planten in de grond, en hoe ze aanslaan volgens de laatste waarneming van elke plant. De cijfers zijn anoniem."
+      observations_counts:
+        one: "%{count} plant in de grond"
+        other: "%{count} planten in de grond"
+      observations_noted:
+        one: Aanslag genoteerd voor %{count} plant.
+        other: Aanslag genoteerd voor %{count} planten.
+      observations_none_noted: "Nog geen aanslag genoteerd. Open een geplante plant op de kaart en dan zijn « Plantdagboek »: aangeslagen, in moeilijkheden of dood. Het aanslagpercentage verschijnt dan hier."
+      observations_gardens:
+        one: in %{count} tuin
+        other: in %{count} tuinen
+      survival_rate: Aanslagpercentage
+      average_vigor: Gemiddelde groeikracht
+      observations_empty: "Nog geen enkele Terranova-tuin heeft deze soort in de grond gezet. Markeer je planten als « geplant » op de kaart en noteer dan hoe ze aanslaan: zo verrijken ze deze fiche."
+      plantings_intro: "De planten van deze soort op je kaarten, op de kaarten die met je gedeeld zijn en op die van je teams. De tuinen van anderen blijven privé: ze tellen alleen mee in de anonieme cijfers, verderop."
+      plantings_in_ground:
+        one: "%{count} in de grond"
+        other: "%{count} in de grond"
+      plantings_planned:
+        one: "%{count} gepland"
+        other: "%{count} gepland"
+      plantings_legend_in_ground: In de grond (plantdatum of opvolging)
+      plantings_legend_planned: Gepland, nog niet geplant
+      plantings_empty: "Deze soort staat nog op geen enkele van je kaarten. Voeg ze toe aan de plantenlijst van een kaart en zet haar planten neer: ze verschijnen dan hier, en je ziet in één oogopslag waar ze groeit."
+      plantings_open: Openen op de kaart
+      plantings_planted_on: Geplant op %{date}
+      plantings_truncated: Alleen de eerste %{count} planten worden getoond.
+      native_in: Inheems in %{countries}
+      invasive_in: Invasief in %{countries}
+      crown_hint: "Breedte gebruikt op de kaart: %{value} m"
+      crown_form_indicative: "%{form} (die van het geslacht, te bevestigen)"
+      look_title: In 3D
+      look_intro: "Wat de 3D-weergave van deze plant schildert: de tint en de textuur van het blad, de kruin, de bloemen, de vruchten, de schors en de herfstkleuren."
+      look_indicative: "%{value} (die van het geslacht, te bevestigen)"
+      crown_indicative: standaardwaarde van de laag, de breedte van de soort is niet ingevuld
+    fields:
+      common_names: Gewone namen
+      plant_type: Groeiwijze
+      strata: Laag
+      foliage_type: Blad
+      crown_form: Silhouet
+      foliage_tone: Bladkleur
+      leaf_texture: Fijnheid van het blad
+      crown_density: Dichtheid van de kruin
+      flower_color: Bloemkleur
+      fruit_color: Vruchtkleur
+      bark_color: Schorskleur
+      autumn_color: Herfstkleur
+      life_cycle: Levenscyclus
+      growth_rate: Groei
+      root_system: Wortelstelsel
+      fertility: Bestuiving
+      height: Hoogte volwassen
+      spread: Breedte volwassen
+      height_min_m: Minimale hoogte
+      height_max_m: Maximale hoogte
+      spread_min_m: Minimale breedte
+      spread_max_m: Maximale breedte
+      hardiness_zone: Winterhardheidszone (USDA)
+      min_temperature_c: Verdraagt tot
+      exposures: Standplaats
+      soil_moisture: Bodemvochtigheid
+      soil_types: Bodemtypes
+      soil_ph: pH van de bodem
+      soil_richness: Rijkdom van de bodem
+      watering_need: Waterbehoefte
+      edible_rating: Eetbaarheid
+      medicinal_rating: Medicinale waarde
+      edible_parts: Eetbare delen
+      eco_services: Ecosysteemdiensten
+      flowering_months: Bloei
+      fruiting_months: Vruchtzetting
+      harvest_months: Oogst
+      pruning_months: Snoei
+      native_countries: Inheems in
+      invasive_countries: Invasief in
+      toxic_for: Giftig voor
+      maturity_years: Volwassen leeftijd
+      production_start_year: Begin van de productie
+      taste_rating: Smaak
+      productivity: Productiviteit
+      ripening: Rijpheid van de vruchten
+      disease_resistance: Ziekteresistentie
+    units:
+      metres: "%{value} m"
+      metres_range: "%{min} tot %{max} m"
+      celsius: "%{value} °C"
+      rating: "%{value}/5"
+      zone: Zone %{zone}
+      years:
+        one: "%{count} jaar"
+        other: "%{count} jaar"
+      after_years:
+        one: na %{count} jaar
+        other: na %{count} jaar
+    provenance:
+      source: "Bron: %{source}"
+      via: volgens %{source}
+      license: "Licentie: %{license}"
+      updated: Bijgewerkt op %{date}
+      open: Bron bekijken
+      details: Herkomst van de waarde
+      cross_checked: Vergeleken met %{source}
+      statuses:
+        sourced: gecontroleerd
+        to_verify: na te kijken
+        empty: niet ingevuld
+    sources:
+      semisto: Semisto
+      terranova: Terranova (interne tool van Semisto)
+      pfaf: PFAF
+      trefle: Trefle
+      usda: USDA PLANTS
+      wikipedia: Wikipedia
+      designer: Terranova-tuinen
+      user: Ingevoerd door een gebruiker
+      semisto_walhain: Semisto, project in Walhain
+      ai: Gelezen door een AI, na te lezen
+    countries:
+      BE: België
+      FR: Frankrijk
+      LU: Luxemburg
+      NL: Nederland
+      DE: Duitsland
+    legend:
+      title: Lagen
+      planned: "Gestippeld: nog niet geplant"
+      planted_drawn: "In grijs: al in de grond"
+      support: "Gearceerd: ondersteunende planten, die de bodem voeden en daarna plaatsmaken"
+      labels: Namen van de planten op de kaart
+      labels_name: Naam
+      labels_code: Code
+      labels_name_hint: "« 12 · Appel »: het nummer en de naam van de plant"
+      labels_code_hint: "« 12 · Ma do »: het nummer en de eerste twee letters van geslacht en soort"
+      labels_number: Nummer
+      labels_number_hint: « 12 » in het bolletje van de plant, en de lijst van nummers in de legende
+      numbers: Nummers
+      unknown_strata: Laag onbekend
+      hide_strata: « %{strata} » verbergen op de kaart
+      show_strata: « %{strata} » tonen op de kaart
+    strata:
+      canopy: Kroonlaag
+      sub_canopy: Lage boomlaag
+      shrub: Struiklaag
+      herbaceous: Kruidlaag
+      ground_cover: Bodembedekkers
+      vine: Klimplanten
+      root: Wortellaag
+      aquatic: Waterplanten
+    strata_hints:
+      canopy: Grote bomen, boven 10 m
+      sub_canopy: Kleine bomen en fruitbomen, 4 tot 10 m
+      shrub: Struiken en kleinfruit, 1 tot 4 m
+      herbaceous: Vaste planten en kruiden
+      ground_cover: Kruipende planten die de bodem bedekken
+      vine: Lianen en klimplanten
+      root: Planten met wortels, knollen of bollen
+      aquatic: Planten van poelen en natte zones
+    vocabulary:
+      plant_type:
+        tree: Boom
+        shrub: Struik
+        small-shrub: Kleine struik
+        herbaceous: Kruidachtige
+        climber: Klimplant
+        ground-cover: Bodembedekker
+        aquatic: Waterplant
+      exposures:
+        sun: Zon
+        partial-shade: Halfschaduw
+        shade: Schaduw
+      soil_moisture:
+        dry: Droog
+        moist: Vochthoudend
+        wet: Vochtig
+        waterlogged: Drassig
+      foliage_tone:
+        dark_green: Donkergroen
+        green: Groen
+        light_green: Lichtgroen
+        grey_green: Grijsgroen
+        blue_green: Blauwgroen
+        yellow_green: Goudgroen
+        purple: Purper
+      leaf_texture:
+        fine: Fijn
+        medium: Middelgroot
+        coarse: Groot
+      crown_density:
+        light: Licht
+        medium: Middel
+        dense: Dicht
+      flower_color:
+        white: Wit
+        cream: Crème
+        yellow: Geel
+        orange: Oranje
+        pink: Roze
+        red: Rood
+        purple: Paars
+        blue: Blauw
+        green: Groen, onopvallend
+      fruit_color:
+        red: Rood
+        orange: Oranje
+        yellow: Geel
+        green: Groen
+        blue: Blauw
+        purple: Paars
+        black: Zwart
+        brown: Bruin
+        white: Wit
+      bark_color:
+        grey: Grijs
+        silver: Lichtgrijs
+        brown: Bruin
+        red_brown: Roodbruin
+        white: Wit
+        dark: Donker
+      autumn_color:
+        yellow: Geel
+        orange: Koperoranje
+        red: Rood
+        purple: Purper
+        brown: Roodbruin
+        none: Geen, blijft groen
+      crown_form:
+        round: Rond
+        spreading: Breed uitgespreid
+        columnar: Zuilvormig
+        conical: Kegelvormig
+        weeping: Treurvorm
+        multi_stem: Meerstammig
+      foliage_type:
+        deciduous: Bladverliezend
+        evergreen: Wintergroen
+        semi-evergreen: Halfwintergroen
+        marcescent: Marcescent (houdt dor blad vast)
+      life_cycle:
+        perennial: Vaste plant
+        annual: Eenjarig
+        biennial: Tweejarig
+      fertility:
+        self-fertile: Zelfbestuivend
+        partially-self-fertile: Gedeeltelijk zelfbestuivend
+        self-sterile: Zelfsteriel
+        dioecious: Tweehuizig
+      edible_parts:
+        fruit: Vrucht
+        leaf: Blad
+        flower: Bloem
+        seed: Zaad
+        root: Wortel
+        shoot: Jonge scheut
+        sap: Sap
+        bark: Schors
+      eco_services:
+        mellifere: Drachtplant
+        nitrogen: Stikstofbinder
+        windbreak: Windscherm
+        ground-cover: Bodembedekker
+        beneficial-insects: Nuttige insecten
+        birds: Leefgebied voor vogels
+        organic-matter: Organisch materiaal
+        erosion-control: Houdt de bodem vast
+        minerals: Mineralenverzamelaar
+        light-shade: Lichte schaduw
+        pioneer: Pionier
+        cross-pollination: Bestuiver
+        ornamental: Sierplant
+      growth_rate:
+        slow: Traag
+        medium: Middel
+        fast: Snel
+        slow-start: Traag in het begin
+        fast-start: Snel in het begin
+      soil_richness:
+        poor: Arm
+        moderate: Gewoon
+        rich: Rijk
+        very-rich: Zeer rijk
+      root_system:
+        taproot: Penwortel
+        fibrous: Bundelwortels
+        spreading: Kruipende wortels
+        shallow: Ondiep
+        deep: Diep
+      soil_types:
+        loam: Leem
+        sandy: Zand
+        clay: Klei
+        chalky: Kalk
+        peaty: Veen
+        stony: Stenig
+      soil_ph:
+        acidic: Zuur
+        neutral: Neutraal
+        alkaline: Kalkrijk (basisch)
+      toxic_for:
+        humans: Mensen
+        dogs: Honden
+        cats: Katten
+        cattle: Runderen
+        horses: Paarden
+        sheep: Schapen
+        poultry: Pluimvee
+      months:
+        jan: Januari
+        feb: Februari
+        mar: Maart
+        apr: April
+        may: Mei
+        jun: Juni
+        jul: Juli
+        aug: Augustus
+        sep: September
+        oct: Oktober
+        nov: November
+        dec: December
+      months_short:
+        jan: Jan
+        feb: Feb
+        mar: Mrt
+        apr: Apr
+        may: Mei
+        jun: Jun
+        jul: Jul
+        aug: Aug
+        sep: Sep
+        oct: Okt
+        nov: Nov
+        dec: Dec
+      months_initial:
+        jan: J
+        feb: F
+        mar: M
+        apr: A
+        may: M
+        jun: J
+        jul: J
+        aug: A
+        sep: S
+        oct: O
+        nov: "N"
+        dec: D
+  palette:
+    drafts:
+      title:
+        one: Je AI stelt 1 plant voor
+        other: Je AI stelt %{count} planten voor
+      intro: "Niets komt in je plantenlijst zonder jou: aanvaard of weiger elke plant."
+      accept: Aanvaarden
+      reject: Weigeren
+      accept_all: Alles aanvaarden
+      reject_all: Alles weigeren
+      confirm_reject_all: De %{count} voorgestelde planten weigeren?
+      accepted: "%{name} staat nu in je plantenlijst."
+      rejected: "Voorstel geweigerd: %{name}."
+      all_accepted: De voorgestelde planten staan nu in je plantenlijst.
+      all_rejected: Voorstellen geweigerd.
+      new_variety: nieuwe variëteit
+      new_variety_title: "De catalogus kent deze variëteit nog niet: ze wordt toegevoegd als je aanvaardt."
+    intro: "De soorten en variëteiten gekozen voor dit terrein. Zoek een plant of een variëteit: staat ze er niet bij, voeg ze dan toe uit de catalogus."
+    search_placeholder: "Zoeken: appel, vlier…"
+    search_label: Een plant zoeken in de plantenlijst
+    not_in_palette: « %{query} » staat nog niet in je plantenlijst.
+    search_catalogue: Nog een « %{query} » toevoegen uit de catalogus
+    catalogue_title: Toevoegen uit de catalogus
+    hardiness_hint: "Je terrein ligt in winterhardheidszone %{zone}: de planten die de winters daar verdragen, komen eerst."
+    hardiness:
+      fits: Zone %{zone} · winterhard hier
+      misfit: Zone %{zone} · te kouwelijk hier
+      unknown: Winterhardheid nog niet bekend
+    results_empty: Geen soort met deze naam in de catalogus.
+    variety_hint: Een variëteit, zoals « Belle fleur double »? Zoek de soort (« appel ») en dan « Een variëteit ».
+    suggestions: Suggesties voor dit terrein
+    suggestions_link: Suggesties voor dit terrein, in de plantenlijst
+    open_table: "De plantenlijst als tabel bekijken: aantallen, prijzen, boodschappenlijst"
+    fit:
+      label: Wat hier past
+      site_intro: "Wat ik van je terrein weet:"
+      zone: zone %{zone}
+      criteria:
+        hardiness: Winterhardheid
+        exposure: Standplaats
+        moisture: Vochtigheid
+        soil_type: Bodem
+        ph: pH
+      status:
+        fits: past
+        partial: verdraagt
+        misfit: past niet
+        unknown: de catalogus zegt het nog niet
+      unverified: Waarde uit de catalogus die nog nagekeken moet worden
+      origins:
+        climate: klimaat
+        patches: je plantvakken
+        sheet: projectfiche
+        soil_samples: bodemanalyse
+      excluded: "Meteen uitgesloten: %{list}."
+      excluded_hardiness:
+        one: "%{count} minder winterhard dan je klimaat"
+        other: "%{count} minder winterhard dan je klimaat"
+      excluded_invasive:
+        one: "%{count} invasief in je land"
+        other: "%{count} invasief in je land"
+      excluded_toxic:
+        one: "%{count} giftig voor je naasten of je dieren"
+        other: "%{count} giftig voor je naasten of je dieren"
+      keep_away_stings: "Geen suggesties van drachtplanten, zoals je projectfiche vraagt: zet de drachtplanten die je zelf kiest ver van de leefplekken."
+      excluded_by:
+        invasive: Hier invasief
+        toxic: Giftig voor je naasten of je dieren
+      more: "Geef je plantvakken een standplaats en beschrijf je bodem in de %{sheet}: de suggesties houden er dan rekening mee."
+    reasons:
+      nitrogen: Bindt stikstof en voedt de bodem
+      strata_sub_canopy: Voor de lage boomlaag
+      strata_shrub: Voor de struiklaag
+      strata_herbaceous: Voor de kruidlaag
+      strata_ground_cover: Om de bodem te bedekken
+      mellifere: Voedt de bestuivers
+      edible: Zeer goed eetbaar
+    add: Toevoegen aan de plantenlijst
+    added: "%{name} toegevoegd aan de plantenlijst."
+    in_palette: In de plantenlijst
+    variety:
+      open: Een variëteit
+      open_title: Een variëteit van %{name} toevoegen
+      label: Variëteit van %{name}
+      placeholder: Belle fleur double, Grauwe reinette…
+      known:
+        one: "De catalogus kent er 1. Staat de jouwe er niet bij, schrijf dan de naam: ze wordt toegevoegd."
+        other: "De catalogus kent er %{count}. Staat de jouwe er niet bij, schrijf dan de naam: ze wordt toegevoegd."
+      none: "De catalogus kent er nog geen. Schrijf de naam: ze wordt toegevoegd."
+      add: Toevoegen
+      add_named: "%{name} toevoegen aan de plantenlijst"
+    remove: Uit de plantenlijst halen
+    confirm_remove: "%{name} uit de plantenlijst halen? De planten die al geplaatst zijn, blijven op de kaart."
+    removed: "%{name} uit de plantenlijst gehaald."
+    place: Plaatsen
+    place_title: "%{name} op de kaart plaatsen"
+    placing: Klik op de kaart om %{name} te planten. Esc om te stoppen.
+    stop_placing: Klaar
+    placed_count:
+      zero: Nog niet geplaatst
+      one: 1 plant gepland
+      other: "%{count} planten gepland"
+    target: doel %{count}
+    edit: Bewerken
+    done: Sluiten
+    strata: Laag op dit terrein
+    strata_default: Laag van de soort (%{strata})
+    role: Rol
+    role_none: Niet opgegeven
+    roles:
+      food: Voedend
+      support: Vruchtbaarheid en nuttige insecten
+      pioneer: Pionier, beschutting
+      hedge: Haag, windscherm
+      ornamental: Sierplant
+    notes: Notities
+    target_count: Doel (aantal planten)
+    balance: Evenwicht van de lagen
+    balance_hint: Geplande planten per laag, in plantvakken en los.
+    balance_empty: Nog niets gepland.
+    succession:
+      title: Ondersteunend en productief
+      hint: Ondersteunende (gearceerd) en productieve bomen en struiken, van de eerste aanplant tot dertig jaar. De ondersteunende planten voeden de bodem en maken daarna plaats voor de fruitbomen.
+      year: Jaar %{year}
+      counts: "%{support} ondersteunend, %{productive} productief"
+      support: Ondersteunend
+      productive: Productief
+      outside: Dit jaar buiten
+      actions:
+        chop_and_drop:
+          one: De ondersteunende plant in de grond afknippen en laten liggen aan de voet van de fruitbomen, in juni en dan op het einde van de zomer.
+          other: De %{count} ondersteunende planten in de grond afknippen en laten liggen aan de voet van de fruitbomen, in juni en dan op het einde van de zomer.
+        give_way:
+          one: "In %{year} maakt een ondersteunende plant plaats: haal ze weg tijdens de winterrust, en laat haar wortels de bodem voeden."
+          other: "In %{year} maken %{count} ondersteunende planten plaats: haal ze weg tijdens de winterrust, en laat hun wortels de bodem voeden."
+        unscheduled:
+          one: "Een ondersteunende plant heeft nog geen bestemming: zeg op haar fiche of ze elk jaar wordt afgeknipt of wanneer ze plaatsmaakt."
+          other: "%{count} ondersteunende planten hebben nog geen bestemming: zeg op hun fiche of ze elk jaar worden afgeknipt of wanneer ze plaatsmaken."
+      advice:
+        no_support: "Geen ondersteunende planten om mee te starten. Stikstofbinders en pioniers tussen de fruitbomen voeden de bodem en beschutten ze: reken één per een à twee fruitbomen op een arme bodem, één per drie à vijf op een goede bodem."
+        few_support: "Weinig ondersteunende planten om mee te starten: reken op een arme of verdichte bodem één stikstofbinder of pionier per een à twee fruitbomen."
+        support_stays: In jaar 15 nemen de ondersteunende planten nog veel plaats in. Zeg op hun fiche wanneer ze plaatsmaken voor de fruitbomen.
+    empty: De plantenlijst is leeg. Zoek een soort of vertrek van de suggesties voor dit terrein.
+    draw_patch: Een plantvak tekenen
+    drawing_patch: "Teken de omtrek van het plantvak op de kaart: ga terug naar het eerste punt of tik op « Klaar »."
+    patch_created: "Plantvak gemaakt: stel het samen in het paneel rechts."
+    open_sheet: Fiche van de soort
+    read_only: "Alleen-lezen: alleen de bewerkers van de kaart wijzigen de plantenlijst."
+    load_error: De plantenlijst kon niet worden geladen.
+  plant_list:
+    csv_filename: lijst-van-planten
+    intro: "Wat er besteld en geplant moet worden: losse planten en samenstellingen van de plantvakken."
+    totals: "%{total} planten · %{species} soorten"
+    isolated: "%{count} los"
+    composed: "%{count} in plantvakken"
+    planted: "%{count} geplant"
+    empty: Nog geen planten gepland. Plaats planten vanuit de plantenlijst of stel een plantvak samen.
+    unlinked:
+      one: 1 plant zonder soort wordt niet meegeteld.
+      other: "%{count} planten zonder soort worden niet meegeteld."
+    export_csv: Exporteren (CSV)
+    print: Afdrukversie
+    open_palette: Plantenlijst (tabel)
+    coherence: Samenhang van het plan
+    coherence_none: "Niets te melden: het plan klopt met wat we van de soorten weten."
+    why: Waarom?
+    in_patches:
+      one: in een plantvak
+      other: in plantvakken
+    alone:
+      one: los
+      other: los
+    split: "%{isolated} los + %{composed} in plantvakken"
+    load_error: De lijst kon niet worden geladen.
+    print_page:
+      title: Lijst van planten
+      subtitle: "%{map} · opgesteld op %{date}"
+      print: Afdrukken
+      back: Terug naar de kaart
+      totals: "%{total} planten, %{species} soorten"
+      footer: Opgesteld met Semisto Terranova. De aantallen van de plantvakken zijn berekend op basis van hun gemeten oppervlakte.
+    columns:
+      strata: Laag
+      latin_name: Latijnse naam
+      variety_name: Variëteit
+      common_name: Gewone naam
+      isolated: Losse planten
+      composed: In de plantvakken
+      total: Totaal
+      height_m: Hoogte volwassen (m)
+      spread_m: Breedte volwassen (m)
+      name: Plant
+  plant_alerts:
+    unnamed_patch: Een plantvak zonder naam
+    levels:
+      blocking: Blokkerend
+      warning: Let op
+      info: Goed om te weten
+    rules:
+      density: Dichtheid
+      exposure: Standplaats
+      hardiness: Winterhardheid
+      invasive: Invasief
+      nitrogen: Stikstof
+      strata: Lagen
+      pollination: Bestuiving
+      unknown: Na te kijken
+    messages:
+      density_low: "%{patch}, laag %{strata}: %{density} planten/m², onder het bereik %{min} tot %{max}."
+      density_high: "%{patch}, laag %{strata}: %{density} planten/m², boven het bereik %{min} tot %{max}."
+      density_item_high: "%{patch}: %{name} alleen haalt al %{density} planten/m², boven het bereik %{min} tot %{max} (%{strata})."
+      exposure: "%{patch} ligt in %{exposure}, maar %{name} verkiest: %{preferred}."
+      hardiness: "%{name} is winterhard tot zone %{zone} (%{temperature} °C); het terrein ligt in zone %{site_zone} (%{site_temperature} °C)."
+      invasive: "%{name} wordt als invasief beschouwd in %{country}."
+      nitrogen_none: Geen enkele stikstofbinder onder de %{count} geplande houtige gewassen.
+      nitrogen_low: "Stikstofbinders: %{share} % van de geplande houtige gewassen (%{fixers} van %{count})."
+      strata_missing:
+        one: "Laag die ontbreekt in het plan: %{strata}."
+        other: "Lagen die ontbreken in het plan: %{strata}."
+      pollination_self_sterile: "%{name} is zelfsteriel: voorzie minstens twee verschillende variëteiten om vruchten te krijgen."
+      pollination_dioecious: "%{name} is tweehuizig: je hebt minstens twee exemplaren nodig, een mannelijke en een vrouwelijke."
+      unknown_hardiness:
+        one: "De catalogus zegt nog niet tot welke kou %{names} bestand is: de winterhardheid is niet gecontroleerd."
+        other: "De catalogus zegt nog niet tot welke kou %{names} bestand zijn: hun winterhardheid is niet gecontroleerd."
+      unknown_exposure:
+        one: "De catalogus zegt niet welke standplaats %{names} verkiest: het plantvak is niet gecontroleerd."
+        other: "De catalogus zegt niet welke standplaats %{names} verkiezen: hun plantvakken zijn niet gecontroleerd."
+    explanations:
+      density: De dichtheidsbereiken komen uit de praktijk van voedselbossen. Te dicht en de planten hinderen elkaar en verzwakken; te ijl en de bodem blijft kaal en het onkruid neemt het over.
+      exposure: Een plant op de verkeerde standplaats groeit slecht en brengt weinig op. Verplaats ze of pas de standplaats van het plantvak aan.
+      hardiness: "De winterhardheidszone zegt welke strengste kou een plant verdraagt. Een strenge winter kan haar doden: geef haar beschutting (muur op het zuiden, vlies) of kies een winterhardere soort."
+      invasive: Een invasieve soort ontsnapt uit de tuin en concurreert met de wilde flora. Kies liever een inheemse soort die dezelfde dienst bewijst.
+      nitrogen: "Stikstofbinders (els, olijfwilg, duindoorn, klaver…) voeden de bodem zonder kunstmest. Gangbare richtlijn: 15 tot 30 % van de houtige gewassen bij de start, die je daarna snoeit om de fruitbomen te voeden."
+      strata: Een voedselbos bezet alle verdiepingen, van de bomen tot de bodembedekkers. Elke ontbrekende laag is verloren licht en bodem, of ruimte voor onkruid.
+      pollination: Zonder bestuivingspartner bloeit een plant maar geeft ze geen vruchten, en die fout zie je pas na een aantal jaren.
+      unknown: "Een ontbrekend gegeven in de catalogus is geen goed nieuws: informeer bij een kwekerij of in een flora, of meld het aan Semisto zodat we de fiche aanvullen."
+    zone_unknown: "De winterhardheidszone van de regio is niet ingevuld: de winterhardheid van de soorten wordt niet gecontroleerd."
+    countries:
+      BE: België
+      FR: Frankrijk
+      LU: Luxemburg
+      NL: Nederland
+  patches:
+    composition: Samenstelling van het plantvak
+    area: "%{area} gemeten"
+    total:
+      zero: Geen planten
+      one: 1 plant
+      other: "%{count} planten"
+    add: Een plant toevoegen
+    add_placeholder: Kiezen uit de plantenlijst…
+    palette_empty: Voeg eerst soorten toe aan de plantenlijst.
+    all_in: Alle soorten van de plantenlijst zitten al in dit plantvak.
+    mode: Berekening van het aantal
+    modes:
+      density: Dichtheid
+      count: Aantal
+    density: Dichtheid (planten/m²)
+    count: Aantal planten
+    default_density: standaard %{density}/m² (%{strata})
+    quantity:
+      zero: 0 planten
+      one: ≈ 1 plant
+      other: ≈ %{count} planten
+    spacing: plantafstand ≈ %{value} m
+    plants_unit: planten
+    density_unit: planten/m²
+    remove: Uit het plantvak halen
+    exposure: Standplaats van het plantvak
+    exposure_unknown: Niet opgegeven
+    empty: "Dit plantvak is leeg: voeg de planten toe waaruit het bestaat."
+    load_error: De samenstelling kon niet worden geladen.
+  plant_feature:
+    specimen:
+      species_sheet: Fiche van de soort
+      not_planted: Nog niet in de grond
+      winters:
+        one: 1 winter geleden geplant
+        other: "%{count} winters geleden geplant"
+      first_winter_now: Zijn eerste winter in de grond
+      first_winter_ahead: Zijn eerste winter komt eraan
+      recent: Recente waarnemingen
+      all_title: Alle notities
+      note: Een waarneming noteren
+      all:
+        one: Alle notities (1)
+        other: Alle notities (%{count})
+      fewer: Alleen de recente
+      nothing_yet: "Nog niets genoteerd. Ga eens kijken: hoe hij aanslaat, zijn knoppen, een schade, alles telt."
+      photo_of: Foto van %{date}
+      plant_invite: De dag dat hij in de grond gaat, begint zijn dagboek.
+      edit: Fiche bewerken
+      details: Details van de fiche
+    measures:
+      title: Ter plaatse gemeten
+      help: Hoe meet je een boom
+      trunk_girth: Stamomtrek op 1,30 m (cm)
+      measured_height: Hoogte (m)
+      crown_width: Breedte van de kruin (m)
+      measured_on: Gemeten op %{date}
+      value_trunk_girth: stamomtrek %{value} cm
+      value_measured_height: hoogte %{value} m
+      value_crown_width: kruin %{value} m
+      invite_tree: Een touwtje rond de stam, en de 3D herkent hem.
+      invite_shrub: Een meetlint volstaat, en de 3D herkent hem.
+      none: Nog niet gemeten.
+      hint: Zonder meting nemen de 3D en de schaduw de maat uit de catalogus. Met een meting vertrekken ze van de echte maat en laten ze die groeien.
+    nursery_form:
+      label: Aangekomen
+      bare_root: met blote wortel
+      pot: in pot
+      root_ball: met kluit
+    other_properties:
+      title: Andere informatie
+      hint: Genoteerd door je AI of afkomstig van een import. Ze veranderen verder niets op de kaart.
+    title: Plant
+    number: Nummer op het plan
+    number_hint: Krijgt vanzelf het volgende vrije nummer. Wijzig het als je plan al genummerd was.
+    number_taken: Het nummer %{number} is al in gebruik door een andere plant op deze kaart.
+    number_swap: Nummers wisselen
+    number_swapped: "Nummers gewisseld: de andere plant krijgt nr. %{number}."
+    species: Soort
+    variety: Variëteit
+    variety_none: Soort zelf (zonder variëteit)
+    variety_placeholder: Nog niet opgegeven (%{name})
+    variety_hint: "Kies ze uit de lijst of schrijf de naam: een onbekende variëteit komt in de catalogus en in je plantenlijst."
+    choose: Soort kiezen
+    choose_placeholder: Kiezen uit de plantenlijst…
+    no_species: "Geen soort: deze plant wordt niet meegeteld in de lijst."
+    open_sheet: Fiche bekijken
+    crown: Volwassen kruin ≈ %{value} m
+    crown_indicative: gemiddelde waarde van de laag
+    crown_pollard: als knotboom
+    crown_coppice: als hakhout
+    crown_chop_and_drop: elk jaar afgeknipt
+    planted_on: Geplant op %{date}
+    planted_in: Geplant in %{year}
+    planted_unknown: In de grond, plantdatum onbekend
+    mark_planted: Markeren als geplant
+    mark_planted_unknown: Al in de grond, datum onbekend
+    mark_planted_unknown_hint: "Voor een boom die geplant is voor je aankomst: hij telt als in de grond, en de 3D-weergave toont hem al volwassen."
+    planted_date: Plantdatum
+    unmark: Ongedaan maken
+    planted: Plant gemarkeerd als geplant.
+    training: Snoeivorm
+    training_hint: "Een knotboom, hakhout of een plant die elk jaar wordt afgeknipt, blijft kleiner dan een vrij uitgroeiende boom: de 3D-weergave en de schaduw houden daar rekening mee."
+    trainings:
+      free: Vrij uitgroeiend
+      pollard: Als knotboom (bovenaan geknot)
+      coppice: Als hakhout (aan de voet afgezet)
+      chop_and_drop: Afknippen en laten liggen (elk jaar afgeknipt, aan de voet van de fruitbomen gelaten)
+    crown_graft: geënt, groeikracht %{vigor}
+    succession: Rol in de successie
+    succession_hint: Een ondersteunende plant (stikstofbinder, pionier, biomassaplant) voedt de bodem en beschut de jonge fruitbomen, en maakt daarna plaats voor hen. Op de kaart is ze gearceerd.
+    successions:
+      default_support: Ondersteunend (haar rol in de plantenlijst)
+      default_productive: Productief (haar rol in de plantenlijst)
+      support: Ondersteunende plant
+      productive: Productieve plant
+    support_until: Maakt plaats na (jaren)
+    support_until_hint: "Het jaar waarin je ze weghaalt, geteld vanaf de aanplant. Leeg: ze blijft, afgeknipt en blijven liggen. De 3D-weergave laat ze in dat jaar verdwijnen."
+    support_until_placeholder: ze blijft
+    support_summary: Ondersteunende plant
+    support_summary_until:
+      one: Ondersteunende plant, weggehaald na %{count} jaar
+      other: Ondersteunende plant, weggehaald na %{count} jaar
+    graft_form: Geënte fruitboom
+    graft_form_hint: "De stam van een geënte fruitboom wordt in de kwekerij gevormd en groeit niet meer omhoog: alleen de kruin groeit erboven, tot een maat die de onderstam bepaalt."
+    graft_forms:
+      none: Niet geënt (vrij uitgroeiende boom)
+      bush: Laagstam (stam van 0,50 tot 0,80 m)
+      half_standard: Halfstam (stam van 1,20 tot 1,60 m)
+      standard: Hoogstam (stam van 1,80 m en meer)
+      custom: Stam op maat
+    graft_form_names:
+      bush: laagstam
+      half_standard: halfstam
+      standard: hoogstam
+    trunk_height: Stamhoogte (m)
+    trunk_height_hint: Van de grond tot de eerste takken. Laat leeg voor de gebruikelijke hoogte van de vorm.
+    rootstock_vigor: Groeikracht van de onderstam
+    rootstock_vigor_hint: Die bepaalt de volwassen maat van de boom en wanneer hij ze bereikt.
+    rootstock_vigors:
+      default: Gebruikelijk voor deze vorm (%{vigor})
+      very_dwarf: Zeer zwak (M27)
+      dwarf: Zwak (M9, kwee C, Gisela 5, Pixy)
+      semi_dwarf: Middelmatig (M26, kwee A, Gisela 6, Wavit)
+      semi_vigorous: Vrij sterk (MM106, BA29, Colt, Saint-Julien A)
+      vigorous: Sterk (MM111, M25, zaailing, zoete kers, Myrobalan)
+    vigor_names:
+      very_dwarf: zeer zwak
+      dwarf: zwak
+      semi_dwarf: middelmatig
+      semi_vigorous: vrij sterk
+      vigorous: sterk
+    rootstock: Onderstam
+    rootstock_hint: Op het label van de kwekerij. Een bekende onderstam geeft vanzelf zijn groeikracht.
+    rootstock_placeholder: M9, MM106, zaailing…
+  plant_peek:
+    no_species: Plant zonder soort
+    planted_in: Geplant in %{year}
+    details: Alle details
+    open: Fiche van de plant openen
+    open_photo: Foto vergroten
+    add_photo: Een foto van deze plant toevoegen
+    cover: Omslagfoto
+    make_cover: Als omslagfoto instellen
+    remove_cover: Niet langer als omslagfoto gebruiken
+  plant_observations:
+    title: Plantdagboek
+    intro: "Wat er met deze plant gebeurt, datum na datum: hoe hij aanslaat, zijn bloei, een snoeibeurt, een schade. Elke notitie komt bij de vorige zonder ze te wissen. Geziene en geplukte vruchten gaan naar de oogsten."
+    add: Toevoegen aan het dagboek
+    observed_on: Datum
+    kind: Wat je noteert
+    kinds:
+      follow_up: Aanslag
+      flowering: Bloei
+      pruning: Snoei
+      damage: Breuk of schade
+      disease: Ziekte of plaag
+      intervention: Ingreep
+      other: Andere
+    kind_hints:
+      follow_up: Is hij aangeslagen? De laatst genoteerde aanslag bepaalt de toestand van de plant.
+      flowering: "Begin, volle bloei of einde: de datum helpt je volgend jaar."
+      pruning: "Wat er gesnoeid is: vormsnoei, waterloten, dood hout…"
+      damage: Afgebroken tak, aangevreten schors, losgerukte bescherming…
+      disease: Wat je ziet op de bladeren, de vruchten of de schors.
+      intervention: Bescherming, steunpaal, mulch, water geven, enten…
+      other: Alles wat het verdient om in de geschiedenis van deze plant te blijven.
+    survival: Aanslag
+    survival_optional: Aanslag (optioneel)
+    survivals:
+      established: Aangeslagen
+      struggling: In moeilijkheden
+      dead: Dood
+    vigor: Groeikracht
+    vigor_hint: Van 1 (iel) tot 5 (krachtig)
+    vigors:
+      "1": Iel
+      "2": Zwak
+      "3": Middelmatig
+      "4": Goed
+      "5": Krachtig
+    note: Notitie
+    note_placeholder: Blad, schade, mulch, water geven…
+    photo: Foto
+    choose_photo: Een foto toevoegen (optioneel)
+    save: Opslaan
+    saved: Toegevoegd aan het dagboek.
+    deleted: Notitie uit het dagboek verwijderd.
+    delete: Deze notitie verwijderen
+    confirm_delete: Deze notitie uit het dagboek verwijderen?
+    empty: Nog niets in het dagboek.
+    plant_first: Markeer deze plant eerst als geplant om zijn dagboek bij te houden.
+    by: door %{name}
+  activerecord:
+    models:
+      plant_species: Soort
+      plant_variety: Variëteit
+      palette_item: Plant uit de plantenlijst
+      patch_item: Regel van een plantvak
+      plant_observation: Waarneming
+    attributes:
+      plant_species:
+        latin_name: Latijnse naam
+      palette_item:
+        species: Soort
+        variety: Variëteit
+        species_id: Soort
+        variety_id: Variëteit
+        strata: Laag
+        role: Rol
+        target_count: Doel
+      patch_item:
+        species_id: Soort
+        variety_id: Variëteit
+        density: Dichtheid
+        count: Aantal
+        map_feature: Plantvak
+      plant_observation:
+        observed_on: Datum
+        kind: Soort notitie
+        survival: Aanslag
+        note: Notitie
+        vigor: Groeikracht
+        photo: Foto
+        map_feature: Plant
+      map_feature:
+        properties: Eigenschappen
+        geometry: Geometrie
+    errors:
+      messages:
+        record_invalid: "Validatie mislukt: %{errors}"
+      models:
+        palette_item:
+          attributes:
+            species_id:
+              taken: staat al in de plantenlijst
+            variety_id:
+              taken: staat al in de plantenlijst
+        patch_item:
+          attributes:
+            species_id:
+              taken: zit al in dit plantvak
+            variety_id:
+              taken: zit al in dit plantvak
+        plant_observation:
+          attributes:
+            observed_on:
+              in_future: kan niet in de toekomst liggen
+            photo:
+              content_type: moet een JPEG-, PNG- of WebP-afbeelding zijn
+              too_large: is te groot (maximaal 25 MB)
+  errors:
+    format: "%{attribute} %{message}"
+    messages:
+      blank: moet ingevuld zijn
+      taken: is al in gebruik
+      invalid: is niet geldig
+      inclusion: staat niet in de lijst
+      not_a_number: is geen getal
+      not_an_integer: moet een geheel getal zijn
+      greater_than: moet groter zijn dan %{count}
+      greater_than_or_equal_to: moet groter dan of gelijk aan %{count} zijn
+      less_than: moet kleiner zijn dan %{count}
+      too_long:
+        one: is te lang (maximaal 1 teken)
+        other: is te lang (maximaal %{count} tekens)
+      required: moet bestaan

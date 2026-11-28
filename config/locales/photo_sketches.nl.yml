@@ -1,0 +1,60 @@
+nl:
+  photo_sketches:
+    default_name: Schets %{number}
+    errors:
+      invalid: Deze schets bevat een onleesbare lijn.
+      too_many: "Deze schets is te vol (hoogstens %{max} lijnen): begin een nieuwe."
+      photo_elsewhere: Deze foto hoort bij een andere kaart.
+      stale: Iemand anders heeft deze schets net bewerkt. Hier is de laatste versie.
+    open: Schetsen
+    open_hint: Teken een idee over de foto heen
+    edit: Bewerken
+    title: Schets op de foto
+    list_label: Schetsen van deze foto
+    none: Alleen de foto
+    new: Nieuwe schets
+    name: Naam van de schets
+    tools:
+      label: Gereedschap
+      pen: Potlood
+      text: Notitie
+      eraser: Gum
+      select: Selectie
+      ink: Inkt
+      width: Dikte
+      widths:
+        fine: Fijn
+        medium: Middel
+        bold: Dik
+      undo: Ongedaan maken
+      redo: Opnieuw
+      clear: Alles wissen
+    text_placeholder: Schrijf je notitie…
+    text_add: Plaatsen
+    hint_pen: Teken met je vinger, een stylus of de muis op de foto.
+    hint_text: Tik op de foto waar je wilt schrijven.
+    hint_eraser: Tik op een lijn om ze te wissen.
+    hint_select: Tik op een lijn of notitie om ze te kiezen, of omkader er meerdere. Sleep om te verplaatsen; inkt en dikte gelden voor de selectie.
+    selection:
+      delete:
+        one: Element verwijderen
+        other: De %{count} elementen verwijderen
+    saving: Opslaan…
+    saved: Opgeslagen
+    save_failed: De schets kon niet worden opgeslagen.
+    done: Klaar
+    download: Afbeelding downloaden
+    delete: Schets verwijderen
+    confirm_delete: Deze schets verwijderen? De foto zelf blijft onaangeroerd.
+    confirm_clear: Alle lijnen van deze schets wissen?
+    by: door %{name}
+    filter: Met schetsen (%{count})
+    badge:
+      one: "%{count} schets"
+      other: "%{count} schetsen"
+    panel:
+      title:
+        one: "%{count} geschetste foto"
+        other: "%{count} geschetste foto's"
+      show_all: Filteren
+      open: Schets bekijken

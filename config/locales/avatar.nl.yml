@@ -1,0 +1,15 @@
+nl:
+  account:
+    avatar:
+      label: Profielfoto
+      hint: JPEG, PNG, WebP of HEIC, tot 10 MB. We snijden ze vierkant bij.
+      choose: Een foto kiezen
+      change: Een andere foto
+      remove: Verwijderen
+      uploading: Versturen…
+      saved: Je profielfoto is opgeslagen.
+      removed: Je profielfoto is verwijderd.
+      errors:
+        missing: Kies een afbeelding.
+        type: Kies een JPEG-, PNG-, WebP- of HEIC-afbeelding.
+        size: Deze afbeelding is groter dan %{max} MB.

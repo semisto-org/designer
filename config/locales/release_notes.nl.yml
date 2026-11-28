@@ -1,0 +1,112 @@
+nl:
+  activerecord:
+    models:
+      release_note: Nieuwigheid
+    attributes:
+      release_note:
+        title: Titel
+        body: Tekst
+        published_on: Datum
+        link_path: Link
+        link_label: Tekst van de link
+        screenshot: Schermafbeelding
+        screenshot_alt: Beschrijving van de schermafbeelding
+    errors:
+      models:
+        release_note:
+          attributes:
+            title:
+              blank: Geef de nieuwigheid een titel.
+              too_long: Deze titel is te lang (maximaal %{count} tekens).
+            body:
+              blank: Vertel de nieuwigheid in een paar regels.
+              too_long: Deze tekst is te lang (maximaal %{count} tekens).
+            published_on:
+              blank: Geef de datum van de nieuwigheid op.
+            link_path:
+              invalid: De link moet een Terranova-adres zijn dat met « / » begint, bijvoorbeeld /help/caler-un-fond-de-plan.
+            screenshot:
+              invalid_type: De schermafbeelding moet een JPEG-, PNG- of WebP-afbeelding zijn.
+              too_large: De schermafbeelding is te zwaar (maximaal 15 MB).
+  release_notes:
+    nav: Nieuw
+    nav_unseen:
+      one: "%{count} nieuwigheid nog niet gezien"
+      other: "%{count} nieuwigheden nog niet gezien"
+    title: Nieuw
+    kicker: het notitieboek van Terranova
+    intro: "Wat er in Terranova gegroeid is, genoteerd door de seizoenen heen. Een duim omhoog vertelt ons wat je bevalt: zo kiezen we wat er daarna groeit."
+    count:
+      one: "%{count} nieuwigheid sinds %{date}"
+      other: "%{count} nieuwigheden sinds %{date}"
+    fresh: nieuw
+    fresh_since: sinds je laatste bezoek
+    today: vandaag
+    sown: gezaaid op %{date}
+    seasons:
+      winter: de winter
+      spring: de lente
+      summer: de zomer
+      autumn: de herfst
+    empty:
+      title: Voorlopig niets nieuws
+      body: De nieuwigheden van Terranova komen hier te staan, door de seizoenen heen.
+    screenshot:
+      enlarge: Schermafbeelding vergroten
+    like:
+      action: Vind ik leuk
+      liked: Je vindt dit leuk
+      remove: Vind ik niet meer leuk
+      error: Je duim is niet opgeslagen. Probeer het zo meteen opnieuw.
+      none: "Nog niemand heeft een duim opgestoken: jij?"
+      you: jij
+      by: Leuk gevonden door %{names}
+      people:
+        one: "%{count} persoon"
+        other: "%{count} personen"
+      and: "%{first} en %{last}"
+      and_others:
+        one: "%{names} en %{count} andere"
+        other: "%{names} en %{count} anderen"
+      list_title: Wie « %{title} » leuk vindt
+      see_all: Bekijken wie dit leuk vindt
+    teaser: "Nieuw in Terranova: « %{title} »"
+    teaser_more:
+      one: "Nieuw in Terranova: « %{title} », en nog %{count} nieuwigheid"
+      other: "Nieuw in Terranova: « %{title} », en nog %{count} nieuwigheden"
+    admin:
+      nav: Nieuwigheden
+      title: Nieuwigheden
+      intro: De nieuwigheden die de gebruikers van Terranova zien, onder « Nieuw ». Spreek de lezer aan met je, vertel wat de persoon nu kan doen, en voeg een schermafbeelding toe als die meer zegt dan een zin.
+      new: Nieuw item
+      edit_title: Nieuwigheid bewerken
+      new_title: Nieuw item
+      back: Alle nieuwigheden
+      view_page: Pagina bekijken
+      empty: Voorlopig geen nieuwigheden.
+      draft: Concept
+      published: Gepubliceerd
+      likes:
+        zero: geen duimen
+        one: "%{count} duim"
+        other: "%{count} duimen"
+      edit: Bewerken
+      delete: Verwijderen
+      confirm_delete: « %{title} » en de opgestoken duimen verwijderen?
+      form:
+        title_hint: Wat de persoon nu kan doen, in één zin.
+        body_hint: Een paar regels. Scheid alinea's met een lege regel.
+        screenshot_hint: JPEG, PNG of WebP, maximaal 15 MB. Een desktopschermafbeelding van 1440 px breed leest goed.
+        screenshot_current: Huidige schermafbeelding
+        remove_screenshot: Schermafbeelding weghalen
+        screenshot_alt_hint: Wat de schermafbeelding toont, voor wie ze niet ziet.
+        link_hint: "Optioneel: een Terranova-adres, bijvoorbeeld /help/caler-un-fond-de-plan."
+        link_label_placeholder: De hulp lezen
+        published: Publiceren
+        published_hint: "Zichtbaar voor iedereen. Een gepubliceerde nieuwigheid behoudt haar publicatiemoment als je ze bewerkt: ze wordt niet opnieuw « nieuw »."
+        save: Opslaan
+        preview: Voorbeeld
+      flash:
+        created: « %{title} » is opgeslagen.
+        updated: « %{title} » is bewerkt.
+        destroyed: « %{title} » is verwijderd.

@@ -1,9 +1,659 @@
-# Dutch interface strings of the map editor drawing (twin of drawing.fr.yml), translated as keys are added or changed.
 nl:
+  editor:
+    kinds:
+      building: Gebouw
+      existing_tree: Bestaande boom
+      existing_hedge: Bestaande haag
+      wall: Muur of muurtje
+      slope_break: Hellingsbreuk
+      wet_area: Natte zone
+      path_existing: Bestaand pad
+      land_cover: Bodemgebruik
+      pond: Poel
+      swale: Wadi
+      keyline: Keyline
+      ditch: Sloot
+      overflow_pipe: Overloopbuis
+      irrigation_line: Irrigatieleiding
+      pump: Pomp
+      water_tank: Regenwatertank
+      well: Put
+      spring: Bron
+      rain_garden: Regentuin
+      check_dam: Filterdrempel
+      fascine: Takkenwal
+      beaver_dam_analogue: Kunstmatige beverdam
+      hedge_bank: Haag op een talud
+      half_moon: Halvemaankommen
+      grass_strip: Grasstrook
+      infiltration_test: Infiltratietest
+      storm_observation: Buiwaarneming
+      path: Looppad
+      track: Berijdbaar pad
+      gate: Poort of hek
+      parking: Parkeerplaats
+      greenhouse: Serre
+      shelter: Schuilplaats
+      shed: Hut of berging
+      fruit_store: Kelder of fruitberging
+      compost: Compost
+      raised_bed: Verhoogde bak
+      mound: Heuvel of talud
+      graded_terrace: Terras in uitgraving en aanvulling
+      graded_profile: Profiel langs een lijn
+      terrace: Terras
+      playground: Speelplek
+      fence: Omheining
+      hedge: Aan te planten haag
+      windbreak: Windscherm
+      paddock: Dierenweide
+      poultry_house: Kippenhok
+      beehive: Bijenkast
+      water_pipe: Waterleiding
+      electric_line: Elektriciteitskabel
+      gas_line: Gasleiding
+      ethernet_line: Netwerkkabel
+      valve: Afsluiter
+      meter: Meter
+      socket: Stopcontact
+      tap: Kraan
+      note_point: Notitie
+      season_sign: Seizoensteken
+      sketch: Schets
+      sector: Sector
+      permaculture_zone: Permacultuurzone
   drawing:
+    panels:
+      layers: Lagen
+      alerts: Waarschuwingen
+    geometries:
+      Point: een punt
+      LineString: een lijn
+      Polygon: een vlak
+      MultiLineString: een of meer lijnen
+    geometry_short:
+      Point: Punt
+      LineString: Lijn
+      Polygon: Vlak
+      MultiLineString: Lijnen
+    errors:
+      kind_format: Het elementtype is niet geldig.
+      wrong_layer: « %{kind} » hoort bij de laag « %{layer} ».
+      wrong_geometry: « %{kind} » wordt getekend als %{expected}.
+      out_of_range: "%{field} van « %{kind} » moet tussen %{min} en %{max} %{unit} liggen."
+      invalid_value: "%{field} van « %{kind} » is niet geldig."
+    fields:
+      above_ground_m: Hoogte boven de grond
+      hinge: Niveau van het plateau
+      level_m: Peil (hoogte)
+      slope_ratio: Talud (m horizontaal per m hoogte)
+      cut_slope_pct: Talud bovenaan, in uitgraving (helling)
+      fill_slope_pct: Talud onderaan, in aanvulling (helling)
+      shape: Profiel
+      level_mode: Niveau langs de lijn
+      grade_pct: Lengtehelling
+      sector_type: Type sector
+      height_m: Hoogte
+      floors: Verdiepingen
+      roof: Dak
+      eaves_m: Hoogte van de dakgoten
+      ridge: Richting van de nok
+      roof_flip: Omgekeerd dakvlak (lessenaarsdak)
+      dwelling: Bewoond huis (zone 0)
+      zone_number: Zonenummer
+      store_type: Soort plek
+      species: Soort
+      crown_diameter_m: Kroondiameter
+      trunk_circumference_cm: Stamomtrek
+      health: Toestand
+      keep: Te behouden
+      width_m: Breedte
+      material: Materiaal
+      seasonality: Watervoerend
+      sector_season: Seizoen
+      from_deg: Begint bij (graden vanaf het noorden)
+      to_deg: Eindigt bij (graden vanaf het noorden)
+      surface: Verharding
+      cover: Gebruik
+      depth_m: Diepte
+      liner: Afdichting
+      purpose: Gebruik
+      role: Lijn
+      use: Inrichting
+      capacity_l: Inhoud
+      tank_type: Type tank
+      irrigation_type: Bewatering
+      emitter_spacing_cm: Afstand tussen druppelaars
+      pump_power: Energie
+      head_m: Opvoerhoogte
+      potable: Drinkwater
+      flow_l_min: Debiet
+      permanent: Stroomt het hele jaar
+      catchment_m2: Afwaterend oppervlak
+      gate_type: Doorgang
+      spaces: Plaatsen
+      covering: Bedekking
+      heated: Verwarmd
+      compost_type: Type compost
+      bins: Bakken
+      fence_type: Type omheining
+      rows: Rijen
+      spacing_m: Afstand in de rij
+      headcount: Aantal dieren
+      capacity: Capaciteit (dieren)
+      hives: Bijenkasten
+      diameter_mm: Diameter
+      diameter_m: Diameter
+      depth_cm: Ingraafdiepte
+      voltage: Spanning
+      section_mm2: Doorsnede
+      buried: Ingegraven
+      cable: Kabel
+      network: Netwerk
+      outdoor: Waterdicht (buiten)
+      length_m: Lengte
+      area_m2: Oppervlakte
+      dug_depth_m: Uitgraafdiepte
+      method: Methode
+      hole_diameter_cm: Diameter van het gat
+      hole_depth_cm: Diepte van het gat
+      rain: Regen
+      rain_mm: Regenmeter
+      muddy: Modderig water
+      sign: Teken
+      wind_from_deg: De wind komt uit (graden vanaf het noorden)
+    options:
+      hinge:
+        upper: "Aan de bovenrand: alles in aanvulling"
+        middle: "In het midden: uitgraving en aanvulling in evenwicht"
+        lower: "Aan de onderrand: alles in uitgraving"
+        level: Op het opgegeven peil
+      shape:
+        bench: Bank (in de helling uitgegraven)
+        bank: Talud of dijkje (in aanvulling)
+      level_mode:
+        follow: Volgt het terrein langs de lijn
+        level: Waterpas, op het opgegeven peil
+        grade: Met een gelijkmatige helling vanaf het begin
+      sector_type:
+        wind: Overheersende wind
+        cold_wind: Koude wind
+        fire: Brand
+        flood: Overstroming
+        frost: Koude lucht en vorst
+        noise: Lawaai
+        dust: Stof en drift
+        pollution: Vervuiling
+        good_view: Mooi uitzicht
+        bad_view: Uitzicht om af te schermen
+        privacy: Inkijk
+        wildlife: Wildpassage
+        predators: Roofdieren
+        other: Andere
+      method:
+        hole: Gat gevuld met water
+        ring: Ingeslagen ring
+      rain:
+        drizzle: Motregen
+        steady: Aanhoudende regen
+        heavy: Zware bui
+        storm: Onweer
+      sign:
+        first_frost: Eerste vorst
+        frost_pocket: De rijp blijft hier liggen
+        last_frost: Laatste vorst
+        snow_melts_first: De sneeuw smelt hier eerst
+        snow_lingers: De sneeuw blijft hier liggen
+        morning_mist: Ochtendnevel
+        puddle: Plas na de regen
+        waterlogged: Doorweekte bodem
+        dries_first: Droogt of vergeelt hier eerst
+        winter_sun: Winterzon
+        summer_shade: Zomerschaduw
+        wind_exposed: De wind slaat hier in
+        animal_tracks: Dierensporen
+        nest: Een nest
+        browsing: Vraatschade van ree of konijn
+        pollinators: Bestuivers
+        amphibians: Padden, kikkers
+        budburst: Uitlopen van de knoppen
+        first_flowers: Eerste bloemen
+        wild_fruit: Rijpe wilde vruchten
+        leaf_fall: Bladval
+      role:
+        keyline: Keyline (door het keypoint)
+        parallel: Parallel aan de keyline
+      use:
+        swale: Wadi
+        trees: Bomenrij
+        subsoiling: Woelen van de ondergrond
+      roof:
+        pitched: Zadeldak
+        hip: Schilddak
+        shed: Lessenaarsdak
+        flat: Plat dak
+        green: Groendak
+      ridge:
+        long: In de lengte
+        short: In de breedte
+      store_type:
+        cellar: Kelder
+        cold_room: Koelcel
+        barn: Schuur
+        shed: Berging of voorraadkamer
+        fridge: Koelkast
+        other: Andere
+      health:
+        good: Goed
+        fair: Matig
+        poor: Slecht
+        dead: Dood
+      material:
+        dry_stone: Droge stapelstenen
+        stone: Gemetselde steen
+        brick: Baksteen
+        concrete: Beton
+        wood: Hout
+        gabion: Schanskorf
+        brush: Takken
+        pe: Polyethyleen (PE)
+        pvc: PVC
+        copper: Koper
+        steel: Staal
+      seasonality:
+        permanent: Het hele jaar
+        winter: In de winter
+        after_rain: Na de regen
+      sector_season:
+        all_year: Het hele jaar
+        winter: Vooral in de winter
+        spring: Vooral in de lente (bloei)
+        summer: Vooral in de zomer
+      surface:
+        earth: Aarde
+        grass: Gras
+        gravel: Grind
+        wood_chips: Houtsnippers
+        stepping_stones: Stapstenen
+        paved: Klinkers of tegels
+        stone: Steen
+        wood: Hout
+      cover:
+        lawn: Gazon
+        meadow: Weiland
+        woodland: Bos
+        crop: Akker
+        orchard: Boomgaard
+        vegetable_garden: Moestuin
+        fallow: Braakland
+        bare: Kale grond
+      liner:
+        natural: Bestaande bodem
+        clay: Klei
+        epdm: EPDM-folie
+        concrete: Beton
+      purpose:
+        wildlife: Biodiversiteit
+        irrigation: Bewateringsreserve
+        ornamental: Sier
+        swimming: Zwemmen
+        treatment: Zuivering (lagunering)
+        growing: Teeltheuvel
+        hedge_bank: Talud beplant met een haag
+        windbreak: Beschutting tegen de wind
+        noise: Scherm (lawaai, zicht)
+        play: Spelen
+      tank_type:
+        buried: Ingegraven
+        above_ground: Bovengronds
+        ibc: IBC-container
+      irrigation_type:
+        drip: Druppelirrigatie
+        soaker: Poreuze slang
+        micro_sprinkler: Micro-sproeiers
+        sprinkler: Sproeier
+      pump_power:
+        manual: Handpomp
+        electric: Elektrisch
+        solar: Zonne-energie
+        wind: Windmolen
+        ram: Hydraulische ram
+      gate_type:
+        pedestrian: Voetgangers
+        vehicle: Voertuigen
+      covering:
+        glass: Glas
+        polycarbonate: Polycarbonaat
+        plastic: Plastic folie
+      compost_type:
+        heap: Op een hoop
+        bins: In bakken
+        worm: Wormencompost
+      fence_type:
+        wire_mesh: Gaas
+        electric: Elektrisch
+        wood: Hout
+        chestnut_paling: Kastanjehouten hekwerk
+        wire: Gespannen draden
+      species:
+        sheep: Schapen
+        goats: Geiten
+        donkeys: Ezels
+        horses: Paarden
+        cattle: Runderen
+        pigs: Varkens
+        chickens: Kippen
+        ducks: Eenden
+        geese: Ganzen
+        quails: Kwartels
+        alpacas: Alpaca's
+        llamas: Lama's
+        rabbits: Konijnen
+        other: Andere
+      voltage:
+        v230: 230 V
+        v400: 400 V
+        low_voltage: Zeer lage spanning
+      cable:
+        cat5e: Cat. 5e
+        cat6: Cat. 6
+        cat6a: Cat. 6a
+        fiber: Glasvezel
+      network:
+        water: Water
+        gas: Gas
+        electricity: Elektriciteit
+        ethernet: Ethernet
+    computed:
+      title: Schattingen
+      gravity_pressure:
+        label: Druk onderaan de tank
+        hint: Ongeveer 0,1 bar per meter hoogte, bij een volle tank. Sluit een leiding aan op de tank om het verval tot het aftappunt te zien, helling inbegrepen.
+      pond_volume:
+        label: Watervolume
+        hint: Oppervlakte × diepte × 0,5, voor zacht hellende oevers.
+      swale_volume:
+        label: Vastgehouden water als hij vol is
+        hint: Lengte × breedte × diepte × 0,5, voor een V-profiel.
+      rain_garden_volume:
+        label: Bergingsvolume
+        hint: Oppervlakte × diepte.
+      bank_soil:
+        label: Grond voor het talud
+        hint: Lengte × breedte × hoogte × 0,5, voor een talud met een rug.
+      half_moon_count:
+        label: Te graven halvemaankommen
+        hint: Eén voor een punt; op een lijn, lengte ÷ tussenafstand + 1.
+      half_moon_volume:
+        label: Vastgehouden water als ze vol zijn
+        hint: "Per halvemaankom: halve schijf × diepte × 0,5, voor een kom."
+      raised_bed_soil:
+        label: Aan te voeren grond
+        hint: Oppervlakte × hoogte.
+      hedge_plants:
+        label: Te voorziene planten
+        hint: Lengte ÷ plantafstand, × aantal rijen.
+      paddock_density:
+        label: Oppervlakte per dier
+        hint: Oppervlakte van de weide ÷ aantal dieren.
+      liters: "%{value} l"
+      cubic_meters: "%{value} m³"
+      bar: "%{value} bar"
+      pressure_from_height: "%{pressure} (%{height} verval)"
+      plants:
+        one: "%{count} plant"
+        other: "%{count} planten"
+      half_moons:
+        one: "%{count} halvemaankom"
+        other: "%{count} halvemaankommen"
+      per_head: "%{value} per dier"
+    toolbar:
+      label: Tekentools
+      draw: Elementen
+      draw_hint: "Een element uit de bibliotheek plaatsen: boom, poel, haag, gebouw…"
+      measure: Meten
+      measure_hint: Een afstand of een oppervlakte meten
+      sketch: Uit de vrije hand
+      sketch_hint: Uit de vrije hand tekenen, zoals op calqueerpapier
+      choose: Wat wil je tekenen?
+      recent: Recent
+      hint_point: Tik op de kaart om « %{kind} » te plaatsen. Esc om te annuleren.
+      hint_line: Klik punt voor punt om « %{kind} » te tekenen. Dubbelklik of tik op « Klaar » om af te ronden.
+      kind_hints:
+        overflow_pipe: "Begin bij de poel die overloopt en eindig in die welke het water opvangt: de pijlen volgen de stroomrichting van het water."
+        irrigation_line: Begin bij de pomp, de regenwatertank of de kraan, en volg de rij die water nodig heeft. Geef water aan de voet van de jonge bomen, niet op de hele bodem.
+      hint_polygon: Klik punt voor punt de omtrek van « %{kind} ». Keer terug naar het eerste punt of tik op « Klaar ».
+      hint_outline: Klik punt voor punt de omtrek op de kaart. Keer terug naar het eerste punt of tik op « Klaar »; Esc om te annuleren.
+      hint_path: Klik punt voor punt het tracé op de kaart. Dubbelklik of tik op « Klaar »; Esc om te annuleren.
+      finish: Klaar
+      cancel: Annuleren
+      close: Sluiten
+      created: "Toegevoegd aan de kaart: %{kind}."
+      viewer: Je bekijkt deze kaart alleen-lezen.
+    measure:
+      distance: Afstand
+      area: Oppervlakte
+      hint_distance: Klik om punten te plaatsen, dubbelklik om af te ronden.
+      hint_area: Klik de omtrek, keer terug naar het eerste punt om te sluiten.
+      length: Lengte
+      perimeter: Omtrek
+      surface: Oppervlakte
+      start: Klik op de kaart om te beginnen.
+      save: De meting opslaan
+      saved: Meting opgeslagen in de notities.
+      again: Nieuwe meting
+      close: De meting sluiten
+      not_saved: Een meting wordt alleen opgeslagen als je dat vraagt.
+    sketch:
+      hint: "Teken uit de vrije hand: klik (of tik) om te beginnen, teken, en klik dan om af te ronden."
+      saved: Schets opgeslagen in de notities.
+      ink: Inkt
+    edit:
+      start: De vorm bewerken
+      start_title: De vorm bewerken (M), daarna Enter om op te slaan
+      extend: Het tracé verderzetten
+      extend_title: De lijn hervatten waar ze stopt, één punt per klik, daarna Enter om op te slaan
+      points:
+        label: Punten van de vorm
+        move: Verplaatsen
+        move_title: De punten verplaatsen (A). Klik op een punt en dan Delete om het te verwijderen.
+        move_hint: Sleep de punten of de hele vorm. + voegt punten toe, − verwijdert ze.
+        add: Een punt toevoegen
+        add_title: Een punt toevoegen (+). Alt om te verwijderen.
+        add_hint: Klik op een zijde om er een punt toe te voegen. Alt om te verwijderen, Esc om terug te gaan.
+        remove: Een punt verwijderen
+        remove_title: Een punt verwijderen (−). Alt om toe te voegen.
+        remove_hint: Klik op een punt om het te verwijderen. Alt om toe te voegen, Esc om terug te gaan.
+        extend: Het tracé verderzetten
+        extend_title: Het tracé verderzetten vanaf een uiteinde van de lijn (P)
+        extend_hint: Klik om de lijn te verlengen vanaf het oranje punt. Tik op het andere uiteinde om van daar verder te gaan, of om de lus te sluiten. Klik opnieuw op het laatste punt om te stoppen.
+        line_minimum: Een lijn houdt minstens twee punten.
+        polygon_minimum: Een vlak houdt minstens drie punten.
+      save: De vorm opslaan
+      cancel: Annuleren
+      saved: Vorm opgeslagen.
+      unchanged: De vorm is niet veranderd.
+      unsupported: Deze vorm kan hier niet worden bewerkt.
+      move: Verplaatsen
+      move_title: Verplaatsen (M), daarna Enter om op te slaan
+      move_whole_title: Het hele element in één keer verslepen, zonder de vorm te wijzigen
+      move_hint: Sleep het oranje punt naar de juiste plaats, daarna Enter om op te slaan (Esc om te annuleren).
+      save_position: De positie opslaan
+      moved: Positie opgeslagen.
+      unmoved: De positie is niet veranderd.
+    element:
+      properties: Kenmerken
+      color: Kleur
+      color_reset: Standaardkleur
+      color_custom: Een andere kleur kiezen
+      none: —
+      "yes": Ja
+    layers_panel:
+      intro: Toon of verberg elke laag, en in elke laag een elementtype of een plantlaag. Deze keuze geldt alleen voor jouw scherm.
+      show_all: Alles tonen
+      toggle: « %{layer} » tonen of verbergen
+      unfold: Het detail van « %{layer} » bekijken
+      fold: « %{layer} » inklappen
+      control: Elementen tonen of verbergen
+      control_hidden: "Er zijn elementen verborgen: ze tonen of andere verbergen"
+      count:
+        zero: leeg
+        one: "%{count} element"
+        other: "%{count} elementen"
+      photos_count:
+        zero: geen
+        one: "%{count} foto"
+        other: "%{count} foto's"
+      sensitive: "Netwerken: nooit geëxporteerd of gepubliceerd zonder je toestemming."
+      labels: Namen op de kaart
+      labels_on_hover: bij aanwijzen
+      soil:
+        bioindicators: Bio-indicatoren
+        samples: Bodemstaalnamepunten
+    alerts:
+      intro: Vaste regels met bronvermelding uit je regio, gecontroleerd op je tekening.
+      disclaimer: Indicatief, na te vragen bij de gemeente.
+      empty: "Nog geen waarschuwingen: niets in je tekening raakt deze regels."
+      no_rules: Er zijn nog geen regels vastgelegd voor deze regio.
+      no_boundary: Teken de omtrek van het terrein om de afstanden tot de grenzen te controleren.
+      error: De waarschuwingen konden niet worden gecontroleerd. Probeer zo meteen opnieuw.
+      show: Op de kaart bekijken
+      source: "Bron: %{label}"
+      severity:
+        info: Na te gaan
+        warning: Vergunning waarschijnlijk
+      checks:
+        max_area:
+          title: "%{kind_name} van %{area}"
+          explanation: Boven %{max} kan dit element een vergunning vereisen.
+        min_boundary_distance:
+          title: "%{kind_name} op %{distance} van de grens"
+          explanation: Op minder dan %{min} van de grenzen van het terrein kan dit element een vergunning vereisen.
+        max_count:
+          title: "%{count} elementen « %{kind} »"
+          explanation: Boven %{max} kunnen deze elementen een vergunning vereisen.
+      rules:
+        pond_max_area:
+          title: Poel van %{area}
+          explanation: Een poel in een tuin is alleen vrijgesteld van vergunning tot %{max}. Tot 300 m² geldt de vrijstelling alleen buiten woongebied van het gewestplan en buiten beschermd natuurgebied.
+        pond_max_area_absolute:
+          title: Poel van %{area}
+          explanation: Boven %{max} vereist een poel of vijver altijd een vergunning (met beperkte impact).
+        pond_boundary_distance:
+          title: Poel op %{distance} van de grens
+          explanation: Om vrijgesteld te zijn van vergunning moet een poel op minstens %{min} van de eigendomsgrenzen liggen.
+        pond_single:
+          title: "%{count} poelen op het terrein"
+          explanation: In een tuin geldt de vrijstelling maar voor één poel per eigendom. Buiten woongebied van het gewestplan kunnen tot 10 poelen (gemiddeld 2 per hectare) vrijgesteld worden.
+        pond_max_count:
+          title: "%{count} poelen op het terrein"
+          explanation: Boven %{max} poelen per eigendom is altijd een vergunning nodig.
+        shed_max_area:
+          title: "%{kind_name} van %{area}"
+          explanation: Een tuinhuis of berging is alleen vrijgesteld van vergunning tot %{max}, met hoogstens 2,50 m onder de dakgoot en 3,50 m aan de nok.
+        shed_boundary_distance:
+          title: "%{kind_name} op %{distance} van de grens"
+          explanation: Om vrijgesteld te zijn van vergunning moet een tuinhuis op minstens %{min} van de perceelsgrenzen staan.
+        shed_single:
+          title: "%{count} tuinhuizen"
+          explanation: De vrijstelling van vergunning geldt maar voor één tuinhuis of berging per eigendom.
+        greenhouse_total_area:
+          title: "%{count} serre(s), %{area} in totaal"
+          explanation: Tuinserres zijn vrijgesteld van vergunning zolang ze samen hoogstens %{max} beslaan.
+        animal_shelter_boundary_distance:
+          title: "%{kind_name} op %{distance} van de grens"
+          explanation: Een dierenschuilplaats is vrijgesteld van vergunning op minstens %{min} van de grenzen, op minstens 20 m van elke naburige woning, en voor 20 m² schuilplaatsen in totaal.
+        fr_shed_declaration:
+          title: "%{kind_name} van %{area}"
+          explanation: Boven %{max} vereist een tuinhuis een voorafgaande werkaangifte (déclaration préalable) bij het gemeentehuis (vanaf de eerste m² in een beschermd gebied).
+        fr_shed_permit:
+          title: "%{kind_name} van %{area}"
+          explanation: Boven %{max} vereist een vrijstaand tuinhuis een bouwvergunning (permis de construire). Het PLU van je gemeente kan eigen regels toevoegen.
+        fr_greenhouse_permit:
+          title: "%{kind_name} van %{area}"
+          explanation: "Boven %{max} vereist een serre een bouwvergunning (permis de construire). Daaronder hangt alles af van de hoogte: vrij tot 1,80 m, voorafgaande aangifte tot 4 m."
+        fr_pond_water_law:
+          title: Waterpartij van %{area}
+          explanation: Boven %{max} (0,1 ha) moet een waterpartij gemeld worden onder de waterwet (loi sur l'eau), bij de prefectuur.
+    export:
+      button: Exporteren
+      pdf: Pdf-plan op schaal
+      pdf_hint: A4 of A3, met titelblok, legende en noordpijl.
+      geojson: GeoJSON
+      geojson_hint: Voor QGIS en andere GIS-pakketten, zonder de netwerken.
+      geojson_networks: GeoJSON met de netwerken
+      geojson_networks_hint: "Water, gas, elektriciteit en ethernet inbegrepen: alleen in vertrouwen delen."
+      boundary: Omtrek van het terrein
+      paid: Abonnement
+    pdf:
+      title: Pdf-plan op schaal
+      intro: Het plan neemt de kaartweergave en de getoonde lagen over, op exacte schaal.
+      paper: Formaat
+      orientation: Oriëntatie
+      portrait: Staand
+      landscape: Liggend
+      scale: Schaal
+      fit: Aanpassen aan het terrein
+      plan_title: Titel van het plan
+      content: Inhoud
+      single: Eén plan
+      book: Bundel met bladen
+      book_hint: "%{count} pagina's: het totaalplan, dan één blad per laag (%{layers}), met dezelfde uitsnede. Op elk blad wordt de rest grijs."
+      book_empty: "Er is nog niets getekend: de bundel bevat alleen het totaalplan."
+      book_file: bundel
+      rendering_sheet: Blad %{page} van %{pages}…
+      sheet_number: Blad %{page} / %{pages}
+      include_boundary: De omtrek van het terrein tonen
+      include_networks: De netwerken opnemen (water, gas, elektriciteit, ethernet)
+      extent: "Afgedrukt gebied: %{width} × %{height}"
+      fit_scale: "Gekozen schaal: 1:%{scale}"
+      generate: De pdf maken
+      move_hint: "Verschuif de kaart om het plan te kaderen: het oranje kader toont wat afgedrukt wordt."
+      rendering: De kaart wordt weergegeven…
+      writing: Opmaak van de pdf…
+      done: Plan gedownload.
+      error: Het plan kon niet worden gemaakt. Probeer zo meteen opnieuw.
+      scale_label: Schaal 1:%{scale}
+      date: Datum
+      author: Auteur
+      area: Oppervlakte van het terrein
+      legend: Legende
+      north: "N"
+      sources: Bronnen
+      made_with: Semisto Terranova · terranova.semisto.org
+      plant_list:
+        option: De planten nummeren en hun lijst toevoegen
+        option_hint:
+          one: Het nummer van de plant staat in haar punt, en haar fiche volgt na het plan op een aparte pagina.
+          other: Het nummer van elke plant staat in haar punt, en de lijst van de %{count} planten in het kader volgt na het plan, op aparte pagina's.
+        title: Plantenlijst
+        detail_title: Detail %{letter} · nr. %{numbers}
+        plants:
+          one: 1 genummerde plant
+          other: "%{plants} genummerde planten"
+        species:
+          one: 1 soort
+          other: "%{species} soorten"
+        number: Nr.
+        columns:
+          name: Plant
+          variety: Ras
+          latin: Latijnse naam
+          strata: Laag
+          state: In de grond
+          detail: Detail
+        planted: Geplant
+        planted_in: Geplant in %{year}
+        to_plant: Te planten
+        unknown: Plant zonder soort
+        page: Plantenlijst · pagina %{page} / %{pages}
+      boundary: Grens van het terrein
+      more: + %{count} andere
     live:
-      someone: "Iemand van het team"
-      clash: "%{name} heeft dit element tegelijk met jou aangepast: jullie wijzigingen blijven allebei staan, en waar jullie hetzelfde aanraakten, wint jouw waarde."
+      changed_selected: Dit element is net door iemand anders gewijzigd.
+      removed_selected: Dit element is net door iemand anders verwijderd.
       caught_up:
         one: "Kaart bijgewerkt: 1 wijziging tijdens je afwezigheid."
         other: "Kaart bijgewerkt: %{count} wijzigingen tijdens je afwezigheid."
+      someone: Iemand van het team
+      clash: "%{name} heeft dit element tegelijk met jou aangepast: jullie wijzigingen blijven allebei staan, en waar jullie hetzelfde aanraakten, wint jouw waarde."

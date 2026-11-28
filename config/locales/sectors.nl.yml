@@ -1,0 +1,101 @@
+nl:
+  sectors:
+    panel_title: Sectoren
+    intro: "Wat er van buitenaf op je terrein afkomt, richting per richting: de zon, de wind, vuur, lawaai, uitzichten, dieren. Ze noteren helpt om een windhaag, een poel of een rustig hoekje op de juiste plek te leggen."
+    sun:
+      summer_sun: Zomerzon
+      winter_sun: Winterzon
+    range: van %{from} tot %{to}
+    all_around: rondom
+    season_filter: Seizoen
+    season:
+      all: Het hele jaar
+      winter: Winter
+      spring: Lente
+      summer: Zomer
+    proposed: Voorgesteld
+    groups:
+      title: Tonen
+      sun: Zon
+      wind: Wind
+      risks: Vuur, water en vorst
+      nuisances: Hinder
+      views: Uitzichten
+      wildlife: Dieren
+      other: Andere
+      keep_on_map: De sectoren op de kaart houden
+      keep_on_map_hint: "Om je ontwerp voor te stellen: de gekozen groepen blijven zichtbaar als het paneel dicht is. « Lagen » verbergt ze ook."
+    layer: Sectoren
+    layer_count:
+      zero: geen
+      one: "%{count} boog"
+      other: "%{count} bogen"
+    observe_title: "Hoe je het observeert:"
+    observe:
+      wind: kijk naar welke kant alleenstaande bomen overhellen en waar de sneeuw zich ophoopt. Vraag de buren ook waar de stormwind vandaan komt.
+      cold_wind: "zoek in de winter de kant waar de koude wind vandaan komt, vaak noord of noordoost: daar bevriezen de knoppen eerst en zet je je kraag op."
+      fire: zoek de droge braakgronden, de naaldbomen en de graanvelden rondom, en waar de warme zomerwind vandaan waait.
+      flood: "volg de weg van het water na een flinke regenbui: waar het het terrein binnenkomt, waar het blijft staan. Het paneel « Water en reliëf » toont de hellingen."
+      frost: "koude lucht stroomt als water naar beneden: kijk waar de rijp het langst blijft liggen op lenteochtenden, vaak onderaan de helling."
+      noise: "luister op verschillende momenten van de dag: weg, spoorlijn, buren, en waar het geluid vandaan komt."
+      dust: kijk waar het stof van een aardeweg of de drift van bespuitingen op naburige velden vandaan komt.
+      pollution: "noteer de bronnen in de buurt: drukke weg, schoorstenen, bespoten velden, en de wind die ze naar jou toe draagt."
+      good_view: "ga in het midden van je terrein staan en noteer wat je zichtbaar wilt houden: een vallei, een kerktoren, een zonsondergang."
+      bad_view: "noteer wat je liever niet meer ziet: een loods, een weg, hoogspanningslijnen."
+      privacy: zoek van waar de buren of voorbijgangers bij jou binnenkijken, vanuit hun ramen of vanaf de straat.
+      wildlife: "zoek sporen, wissels in de hagen en uitwerpselen: waar reeën, everzwijnen en egels passeren."
+      predators: "kijk waar vossen, steenmarters of roofvogels vandaan komen: bosrand, haag, beek."
+      other: beschrijf wat er vanuit deze richting op je terrein afkomt, en wat je ervan gezien hebt.
+    points:
+      "n": noord
+      nne: noordnoordoost
+      ne: noordoost
+      ene: oostnoordoost
+      e: oost
+      ese: oostzuidoost
+      se: zuidoost
+      sse: zuidzuidoost
+      s: zuid
+      sso: zuidzuidwest
+      so: zuidwest
+      oso: westzuidwest
+      o: west
+      ono: westnoordwest
+      "no": noordwest
+      nno: noordnoordwest
+    empty: "Nog geen andere sector. Begin met de overheersende wind en wat hindert: lawaai, stof, inkijk."
+    add: Een sector toevoegen
+    compass: De richtingen van de sector kiezen
+    terrain: Terrein
+    directions: Richtingen
+    pick_from: Tik op de richting waar hij begint.
+    pick_to: Daarna op die waar hij eindigt.
+    other_way: Langs de andere kant
+    all_around_button: Rondom
+    name: Naam in het dossier
+    name_hint: Kort, het staat langs de boog geschreven.
+    notes: Wat het verandert voor het ontwerp
+    notes_hint: Deze tekst staat bij de boog op de pagina « Sectoranalyse » van het dossier.
+    create: Toevoegen
+    save: Opslaan
+    cancel: Annuleren
+    delete: Verwijderen
+    confirm_delete: Deze sector verwijderen? Je kunt het meteen daarna ongedaan maken.
+    save_error: De sector kon niet worden opgeslagen. Probeer het zo meteen opnieuw.
+    inspector:
+      directions: "Richtingen: %{range}."
+      edit: Bewerken in het paneel Sectoren
+      open: Het paneel Sectoren bekijken
+    page:
+      title: Sectoranalyse
+      summer_sun: Zomerzon
+      winter_sun: Winterzon
+      sun_title: Zon
+      season_winter: in de winter
+      season_spring: in de lente
+      wind_rose: "De wind van de streek, over dertig jaar: hij komt vooral %{from}. Een raster van ongeveer %{km} km, zonder het reliëf; de pijlen zijn de winden die op het terrein gemeten zijn."
+      season_summer: in de zomer
+      sun_summer_sun: in de zomer, %{range}
+      sun_winter_sun: in de winter, %{range}
+      none: "Voeg de wind, de uitzichten, het lawaai of de dieren toe in het paneel « Sectoren » van de kaart: ze komen hier te staan."
+      figure: De sectoren rond het terrein, op de luchtfoto

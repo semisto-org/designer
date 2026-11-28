@@ -1,0 +1,8 @@
+nl:
+  map_view:
+    unavailable:
+      title: De kaart kan niet worden weergegeven
+      body: "Je browser geeft geen toegang tot WebGL2, de technologie die de kaart tekent. Vaak is het maar een kwestie van een instelling:"
+      acceleration: Open in Chrome Instellingen › Systeem, zet « Grafische versnelling gebruiken indien beschikbaar » aan en start Chrome opnieuw.
+      other_browser: Helpt dat niet, probeer dan een andere browser (Firefox, Safari, Edge) of een ander toestel.
+      reload: Opnieuw proberen

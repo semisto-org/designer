@@ -1,0 +1,353 @@
+nl:
+  plant_palette:
+    page_title: Plantenlijst · %{map}
+    title: Plantenlijst
+    read_only_badge: Alleen-lezen
+    read_only: Je kunt de plantenlijst en haar weergaven bekijken. Om een weergave op te slaan of een prijs te noteren, vraag je het aan een bewerker van de kaart.
+    existing_unnamed: Bestaande boom
+    summary:
+      species:
+        one: "%{count} soort"
+        other: "%{count} soorten"
+      planned:
+        one: "%{count} plant gepland"
+        other: "%{count} planten gepland"
+      planted:
+        one: "%{count} in de grond"
+        other: "%{count} in de grond"
+      existing:
+        one: "%{count} bestaande boom"
+        other: "%{count} bestaande bomen"
+      to_buy: "Nog te kopen: %{amount}"
+      to_buy_of: "Nog te kopen: %{amount} (%{total} met wat al in de grond zit)"
+    growth:
+      title: Deze tuin door de tijd
+      short: "Je tuin door de tijd, aandeel van het terrein in de schaduw van de kruinen:"
+      years: Jaar %{years}
+      now: Vandaag
+      caption: Aandeel van het terrein onder de kruinen van bomen en struiken
+      hint: Aandeel van het terrein dat de kruinen van de geplande bomen en struiken jaar na jaar zullen bedekken, volgens hun groei.
+      canopy: "%{percent} % van het terrein onder de kruinen"
+    views:
+      label: Weergaven
+      presets: Startweergaven
+      saved: Weergaven van de kaart
+      duplicate: Deze weergave dupliceren
+      copy_name: "%{name} (kopie)"
+      save_as: Opslaan als nieuwe weergave
+      unsaved: Gewijzigd, nog niet opgeslagen
+      reset: Terug naar de weergave
+      rename: Naam wijzigen
+      delete: Weergave verwijderen
+      delete_confirm: De weergave « %{name} » verwijderen? De planten zelf blijven waar ze zijn.
+      name_prompt: Naam van de weergave
+      saving: Opslaan…
+      saved_now: Weergave opgeslagen
+    presets:
+      base: Basis
+      budget: Budget
+      shopping: Boodschappenlijst voor de werf
+      follow_up: Opvolging
+    preset_intros:
+      base: "De volledige plantenlijst, laag per laag: wat er al groeit, wat gepland is, wat geplant is."
+      budget: Wat de nog te kopen planten kosten. Noteer per soort een prijs en een maat, de tabel rekent het uit.
+      shopping: Wat er nog besteld moet worden, per leverancier. Kies het label van een werf om alleen de planten daarvan te zien.
+      follow_up: "De planten in de grond: wanneer ze geplant zijn en hoe ze aanslaan, volgens de waarnemingen."
+    toolbar:
+      search: Een plant zoeken
+      filters: Filters
+      group: Groeperen op
+      columns: Kolommen
+      sort: Sorteren op
+      ascending: Oplopend
+      descending: Aflopend
+      export_csv: Exporteren als CSV
+      print: Afdrukken
+      clear_filters: Filters wissen
+    filters:
+      status: Status
+      strata: Laag
+      role: Rol
+      tag: Label
+      tag_any: Alle labels
+      supplier: Leverancier
+      supplier_any: Alle leveranciers
+      to_plant_only: Alleen wat nog geplant moet worden
+      active:
+        one: "%{count} filter"
+        other: "%{count} filters"
+    tag_scope: Aantallen van de werf « %{tag} »
+    tag_scope_untagged: Aantallen van de planten zonder label
+    groups:
+      none: Geen groepering
+      strata: Laag
+      status: Status
+      role: Rol
+      tag: Label
+      supplier: Leverancier
+      plant_type: Groeiwijze
+    group_empty:
+      role: Rol niet opgegeven
+      supplier: Leverancier nog te vinden
+      tag: Zonder label
+      plant_type: Groeiwijze onbekend
+    statuses:
+      existing: Bestaand
+      chosen: Gekozen
+      planned: Gepland
+      planting: Wordt geplant
+      planted: In de grond
+    columns:
+      name: Plant
+      latin_name: Latijnse naam
+      strata: Laag
+      plant_type: Groeiwijze
+      role: Rol
+      status: Status
+      tags: Labels
+      existing: Bestaand
+      target: Doel
+      planned: Gepland
+      planted: In de grond
+      to_plant: Te planten
+      patches: Plantvakken
+      height: Hoogte volwassen
+      spread: Breedte volwassen
+      hardiness: Winterhardheid
+      fit: Past hier?
+      exposures: Standplaats
+      edible: Eetbaar
+      flowering: Bloei
+      harvest: Oogst
+      native: Inheems
+      size: Maat
+      supplier: Leverancier
+      unit_price: Eenheidsprijs
+      amount: Totaal gepland
+      amount_to_plant: Nog te kopen
+      planted_dates: Geplant op
+      established: Aangeslagen
+      struggling: In moeilijkheden
+      dead: Dood
+      survival_rate: Aanslag
+      notes: Notities
+    column_hints:
+      fit: "Elk criterium dat je terrein laat beoordelen: ✓ past, ~ verdraagt, ✗ past niet, ? de catalogus zegt het nog niet. Gestippeld: waarde uit de catalogus die nog nagekeken moet worden."
+      existing: Bestaande bomen van deze soort, behouden en levend.
+      planned: Losse planten en rijen van de plantvakken getekend op de kaart.
+      to_plant: Gepland min wat al in de grond zit.
+      amount: Gepland × eenheidsprijs. Zolang er geen plant op de kaart getekend is (een haag, een plantvak dat nog uitgewerkt moet worden), het doel × eenheidsprijs.
+      amount_to_plant: Te planten × eenheidsprijs. Zolang er geen plant op de kaart getekend is, het doel min wat al in de grond zit.
+      survival_rate: Aangeslagen en in moeilijkheden, op de waargenomen planten.
+      size: "Bestelde maat of pot: 60/80 blote wortel, C3, laanboom…"
+    cells:
+      yes_value: Ja
+      no_value: Nee
+      zone: Zone %{zone}
+      editable: Klik om te bewerken
+      price_placeholder: 0,00
+      empty: —
+      add: Toevoegen
+    totals: Totaal
+    group_count:
+      one: "%{count} soort"
+      other: "%{count} soorten"
+    empty:
+      title: De plantenlijst is nog leeg
+      text: "Begin met je terrein te lezen op de kaart, vertrek dan van de suggesties voor dit terrein, kies je soorten in het paneel Plantenlijst of teken je eerste planten: ze verschijnen hier, klaar om geteld, begroot en besteld te worden."
+      action: Plantenlijst op de kaart openen
+      suggestions: Suggesties voor dit terrein bekijken
+      filtered: Geen enkele plant voldoet aan deze filters.
+    sheet:
+      close: Fiche sluiten
+      catalogue: In de catalogus
+      on_land: Op je terrein
+      open_catalogue: Volledige fiche openen
+      not_in_catalogue: "Deze boom is niet aan de catalogus gekoppeld: de soort is met de hand op de kaart genoteerd. Schrijf de Latijnse naam in zijn fiche op de kaart om de informatie hier terug te vinden."
+      loading: Fiche lezen…
+      load_error: De fiche van deze plant kan niet gelezen worden.
+      quantities: Aantallen
+      choices: Je keuzes voor dit project
+      plants: Planten op de kaart
+      plant_number: Plant nr. %{number}
+      plants_count:
+        one: "%{count} plant getekend"
+        other: "%{count} planten getekend"
+      patches: In de plantvakken
+      patch_line: "%{quantity} planten op %{area} m²"
+      patch_unnamed: Plantvak
+      existing_trees: Al op het terrein
+      show_on_map: Op de kaart bekijken
+      planted_on: Geplant op %{date}
+      not_planted: Nog niet geplant
+      observed: Waargenomen op %{date}
+      survival:
+        established: Aangeslagen
+        struggling: In moeilijkheden
+        dead: Dood
+      health:
+        good: Gezond
+        fair: Matig
+        poor: Slechte staat
+        dead: Dood
+      more_plants:
+        one: en %{count} andere
+        other: en %{count} andere
+      time:
+        title: De tijd van deze plant
+        maturity: Volwassen rond %{years} jaar
+        production: Eerste oogst na %{years} jaar
+        planted_since: In de grond sinds %{date}
+      saved: Opgeslagen
+      save_error: Opslaan is niet gelukt. Probeer het zo meteen opnieuw.
+    errors:
+      not_in_catalogue: "Deze plant staat niet in de catalogus: je kunt er hier geen prijs aan geven."
+      generic: Er is iets misgegaan. Probeer het zo meteen opnieuw.
+    suggestions:
+      open: Suggesties voor dit terrein
+      title: Suggesties voor dit terrein
+      intro: Soorten uit de catalogus die passen bij wat ik van je terrein weet, de zekerste eerst. Niets wordt toegevoegd zonder jou.
+      legend: "Onder elke soort: ✓ past, ~ verdraagt, ✗ past niet, ? de catalogus zegt het nog niet. Gestippeld: een waarde die nog nagekeken moet worden."
+      empty: "Geen nieuwe suggesties: je plantenlijst dekt al wat ik voor dit terrein kan voorstellen."
+      loading: Ik bekijk je terrein…
+      load_error: De suggesties kunnen niet geladen worden.
+      add: Toevoegen
+      added: "%{name} toegevoegd aan de plantenlijst."
+      close: Suggesties sluiten
+    csv_filename: plantenlijst
+    modes:
+      label: De plantenlijst bekijken
+      species: Per soort
+      plants: Plant per plant
+      year: Door het jaar
+    plants:
+      intro: "Elke plant van de kaart met zijn nummer op het plan. Typ een nummer en Enter gaat naar de volgende plant: als het nummer al bezet is, wisselen de twee planten van nummer."
+      intro_read_only: Elke plant van de kaart met zijn nummer op het plan.
+      search: Zoek een nummer, een soort, een naam…
+      all_statuses: Alle planten
+      all_tags: Alle labels
+      count:
+        one: "%{count} plant"
+        other: "%{count} planten"
+      empty: Geen enkele plant komt overeen.
+      none: Er is nog geen plant op de kaart getekend.
+      columns:
+        number: Nr.
+        plant: Plant
+        status: Status
+        planted: Aanplant
+        tags: Labels
+      statuses:
+        planned: Gepland
+        planted: In de grond
+      no_species: Zonder soort
+      show_on_map: Op de kaart bekijken
+      open_sheet: Fiche van de plant openen
+      sheet_label: Fiche van de plant
+      sheet_gone: Deze plant staat niet meer op de kaart.
+      date_unknown: datum onbekend
+      age:
+        today: vandaag
+        days:
+          one: gisteren
+          other: "%{count} dagen geleden"
+        months:
+          one: "%{count} maand geleden"
+          other: "%{count} maanden geleden"
+        winters:
+          one: al één winter
+          other: al %{count} winters
+      date_placeholder: 2015, 12/03/2024 of leeg
+      date_hint: Een jaar, een datum, of niets als je niet weet wanneer hij geplant is.
+      date_invalid: "Ik begrijp deze datum niet: typ een jaar (2015) of een datum (12/03/2024)."
+      number_invalid: Een nummer is een geheel getal vanaf 1.
+      swapped: Nr. %{number} aan deze plant gegeven; de andere plant krijgt nr. %{other}.
+      stale: "Deze plant werd net door iemand anders gewijzigd: de rij is bijgewerkt, begin opnieuw."
+    batch:
+      select_all: Alles selecteren
+      select_row: "%{name} selecteren"
+      selected_species:
+        one: "%{count} soort geselecteerd"
+        other: "%{count} soorten geselecteerd"
+      selected_plants:
+        one: "%{count} plant geselecteerd"
+        other: "%{count} planten geselecteerd"
+      clear: Alles deselecteren
+      label: Acties op de selectie
+      role: Rol
+      strata: Laag
+      strata_catalogue: Laag uit de catalogus
+      state: Status
+      state_hint: Planten die al in de grond zitten, houden hun datum.
+      states:
+        planned: Gepland
+        today: Vandaag in de grond
+        unknown: In de grond, datum onbekend
+      delete: Verwijderen
+      working: Even geduld…
+      not_selectable: "Bestaande boom buiten de catalogus: die bewerk je op de kaart."
+      delete_species_confirm: "Uit de plantenlijst halen: %{names}?"
+      delete_species_plants:
+        one: De getekende plant op de kaart gaat naar de prullenbak.
+        other: De %{count} getekende planten op de kaart gaan naar de prullenbak.
+      delete_plants_confirm:
+        one: Deze plant naar de prullenbak verplaatsen?
+        other: Deze %{count} planten naar de prullenbak verplaatsen?
+      delete_undo_hint: "Je kunt het ongedaan maken: de prullenbak bewaart ze 30 dagen."
+      and_more:
+        one: en %{count} andere
+        other: en %{count} andere
+      done:
+        role:
+          one: Rol gewijzigd voor %{count} soort.
+          other: Rol gewijzigd voor %{count} soorten.
+        strata:
+          one: Laag gewijzigd voor %{count} soort.
+          other: Laag gewijzigd voor %{count} soorten.
+        planted:
+          one: "%{count} plant bijgewerkt."
+          other: "%{count} planten bijgewerkt."
+        deleted_species:
+          one: "%{count} soort uit de plantenlijst gehaald."
+          other: "%{count} soorten uit de plantenlijst gehaald."
+        deleted_plants:
+          one: "%{count} plant in de prullenbak."
+          other: "%{count} planten in de prullenbak."
+        nothing: "Niets te wijzigen: de selectie was al in deze staat."
+        still_in_patches: "De plantvakken waarin ze zit, blijven ongewijzigd: haal ze uit hun samenstelling op de kaart."
+      undo: Ongedaan maken
+      undone: Ongedaan gemaakt, alles is weer zoals voorheen.
+      errors:
+        unknown_change: Deze actie bestaat niet.
+        empty: Kies eerst minstens één plant.
+        invalid_value: Deze waarde bestaat niet.
+    year:
+      title: Het jaar van je plantenlijst
+      species: Soort
+      flowering: Bloei
+      harvest: Oogst
+      now: We zijn in %{month}
+      empty: De soorten van je plantenlijst hebben in de catalogus nog geen bloei- of oogstkalender.
+      source: "Bloei- en oogstmaanden volgens de catalogus van Semisto. Op je terrein schuiven ze op met de hoogte, de standplaats en het jaar: noteer wat je ziet."
+    month:
+      eyebrow: Deze maand op je terrein
+      title: In %{month}
+      flowering: In bloei
+      harvest: Te oogsten
+      pruning: Te snoeien
+      none_flowering: Niets uit je plantenlijst bloeit deze maand.
+      none_harvest: Deze maand niets te oogsten.
+      more:
+        one: en %{count} andere
+        other: en %{count} andere
+      signs: Buiten te gaan bekijken
+      seen_on: gezien op %{date}
+      to_see: dit jaar nog niet gezien
+      outside: "Noteer ze met de Terranova-app op je telefoon, daar waar je ze ziet: ze tellen mee in je seizoensnotitieboek."
+  activerecord:
+    errors:
+      models:
+        plant_palette_view:
+          attributes:
+            base:
+              too_many_views: Een kaart bewaart maximaal %{count} weergaven.

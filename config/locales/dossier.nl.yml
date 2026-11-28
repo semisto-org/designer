@@ -1,0 +1,224 @@
+nl:
+  dossier:
+    title: Projectdossier
+    page_title: Projectdossier · %{map}
+    back: Terug naar de kaart
+    print: Afdrukken of opslaan als pdf
+    print_short: Afdrukken
+    loading: Dossier wordt voorbereid…
+    error: Het dossier kon niet worden voorbereid. Probeer het zo meteen opnieuw.
+    retry: Opnieuw proberen
+    open: Projectdossier
+    open_hint: "Het document om te overhandigen: plan, projectfiche, terrein, planten, aandachtspunten, foto's en bronnen, klaar om als pdf af te drukken."
+    indicative: Indicatief
+    footer: "%{map} · Projectdossier · %{date}"
+    made_with: Opgesteld met Semisto Terranova · terranova.semisto.org
+    none: —
+    picker:
+      title: Inhoud van het dossier
+      intro: Vink aan wat je wilt overhandigen. Je keuze wordt onthouden voor deze kaart, op dit toestel.
+      toggle: Inhoud kiezen
+      all: Alles aanvinken
+      reset: Terug naar de standaardkeuze
+      locked: Betaalde formule
+      empty_section: Voorlopig niets te tonen
+      nothing: Vink minstens één onderdeel aan om het dossier samen te stellen.
+      read_only: "Je bekijkt dit dossier als alleen-lezen: je kunt het afdrukken, maar de kaart niet bewerken."
+      print_tip: Kies in het afdrukvenster « Opslaan als pdf », het formaat A4, en vink « Kop- en voetteksten » uit.
+      options: Opties
+      cadastre: Kadasterplan onder het plan op de voorpagina
+      networks: Netwerken opnemen (water, gas, elektriciteit, internet)
+      networks_hint: Gevoelige informatie, standaard uitgesloten. Neem ze alleen op als de ontvanger ze echt nodig heeft.
+      networks_count:
+        one: "%{count} netwerkelement op deze kaart."
+        other: "%{count} netwerkelementen op deze kaart."
+      photos: Foto's om toe te voegen
+      photos_hint: Tik op een foto om ze toe te voegen of weg te halen. De voor/na-paren worden eerst voorgesteld.
+      photos_count:
+        zero: Geen foto gekozen
+        one: 1 foto gekozen
+        other: "%{count} foto's gekozen"
+      photo_toggle: De foto van %{date} toevoegen
+    sections:
+      cover: Voorpagina
+      project: Het project
+      terrain: Het terrein
+      climate: Het klimaat, vandaag en morgen
+      sectors: Sectoranalyse
+      soil: De bodem
+      design: De inrichting
+      plants: De plantlijst
+      alerts: Aandachtspunten
+      photos: Foto's van het terrein
+      finances: Financiën
+      sources: Bronnen en licenties
+    cover:
+      eyebrow: Projectdossier
+      plan_caption: Overzichtsplan op %{date}
+      plan_rendering: Plan wordt voorbereid…
+      plan_failed: Het plan kon op dit toestel niet worden getekend.
+      plan_empty: Teken de omtrek van het terrein om hier het plan te zien.
+      north: N
+      legend_boundary: Grens van het terrein
+      facts:
+        area: Oppervlakte
+        author: Auteur van de kaart
+        date: Opgesteld op
+        parcels: Kadastrale percelen
+        region: Regio
+        stage: Fase van het project
+        plants: Geplande planten
+      plants_value: "%{total} planten, %{species} soorten"
+      contents: Dit dossier bevat
+    project:
+      completion: Projectfiche voor %{percent} % ingevuld.
+      empty: De projectfiche is nog niet ingevuld.
+      fill: Projectfiche invullen
+      notes: Toelichting
+      yes_value: Ja
+      hours_per_week: "%{count} u per week"
+    terrain:
+      area: Oppervlakte
+      perimeter: Omtrek
+      parcels: Kadastrale percelen
+      point: Referentiepunt
+      point_value: "%{lat} N, %{lng} O"
+      layers_title: Wat de datalagen vertellen
+      layers_intro: Op het referentiepunt van het terrein, volgens de openbare lagen van de regio. Ter plekke te bevestigen.
+      layers_loading: Lagen worden gelezen…
+      layer_unavailable: Dienst tijdelijk niet beschikbaar
+      layer_empty: Niets bijzonders op deze plek
+      layers_failed: De datalagen konden voorlopig niet worden gelezen.
+      relief_title: Reliëf en water
+      altitude: Hoogte
+      altitude_value: "%{min} tot %{max} m"
+      drop: Hoogteverschil
+      slope_mean: Gemiddelde helling
+      slope_steep: Steile helling
+      slope_steep_hint: 9 op de 10 punten zijn minder steil
+      relief_reason:
+        not_imported: Het reliëf is nog niet geïmporteerd voor dit terrein (paneel « Water en reliëf » van de kaart).
+        running: Het reliëf wordt geïmporteerd.
+        failed: "Het importeren van het reliëf is mislukt: start het opnieuw vanaf de kaart."
+      rainwater: Regenwater van de daken
+      rainwater_value: ≈ %{volume} m³ per jaar
+      rainwater_detail: "%{area} dakoppervlak × %{rain} mm regen × %{coefficient} (verliezen)"
+      rainwater_none: Geen dak getekend.
+      rainwater_no_rain: Neerslag onbekend voor dit terrein.
+      grid: Terreinmodel op %{cell} m
+    climate:
+      today: Vandaag
+      zone: Winterhardheidszone %{code}
+      coldest_night: "Koudste nacht: gemiddeld %{temp}"
+      tomorrow: Morgen
+      horizon: Horizon
+      scenario: Scenario
+      zone_column: Zone
+      coldest_column: Koudste nacht
+      mean_column: Jaargemiddelde
+      summer_column: Zomer
+      summer_value: "%{delta}, neerslag %{precip}"
+      plants_title: De planten van het project tegenover het klimaat
+      plants_intro: Aantal soorten van de lijst volgens hun aanpassing, op basis van hun bekende winterhardheid.
+      plants_today: Vandaag
+      at_risk: "In het oog te houden: %{names}"
+      unavailable: "Klimaat niet beschikbaar: %{reason}"
+    soil:
+      samples_title: Bodemanalyses
+      sample: Staal
+      depth: Diepte
+      date: Datum
+      lab: Laboratorium
+      texture: Textuur
+      planned: Staalname gepland
+      no_results: Nog geen resultaten
+      others_title: Andere waarden van het laboratorium
+      legend: "L: laag · G: goed · H: hoog (algemene richtwaarden, %{provenance})"
+      band_short:
+        low: L
+        ok: G
+        high: H
+      bio_title: Waargenomen bio-indicatorplanten
+      bio_summary: Wat ze suggereren
+      empty: Voorlopig geen staalnames of bio-indicatorplanten genoteerd.
+    design:
+      intro: De elementen die op de kaart getekend zijn, gemeten op het echte terrein. De schattingen (volumes, aantal planten) zijn grootteordes.
+      element: Element
+      count: Aantal
+      length: Lengte
+      area: Oppervlakte
+      details: Details
+      more:
+        one: en nog %{count}
+        other: en nog %{count}
+      plants_note: De details van de planten staan in de plantlijst.
+      empty: Er is nog niets getekend op deze kaart.
+      unnamed: Zonder naam
+      yes_value: ja
+      no_value: nee
+    plants:
+      intro: "Wat er besteld en geplant moet worden, per laag: losse planten en samenstellingen van de patches."
+      totals: "%{total} planten, %{species} soorten"
+      strata_total:
+        one: "%{count} plant"
+        other: "%{count} planten"
+      name: Plant
+      latin: Latijnse naam
+      quantity: Hoeveelheid
+      spread: Breedte volgroeid
+      source_default: standaard van de laag
+      source_catalogue: catalogus
+      unlinked:
+        one: "%{count} getekende plant zonder soort wordt niet meegeteld."
+        other: "%{count} getekende planten zonder soort worden niet meegeteld."
+      empty: Er zijn nog geen planten gepland.
+      zone: Terrein in winterhardheidszone %{zone}.
+    alerts:
+      intro: "Deze aandachtspunten zijn indicatief: ze vestigen de aandacht, de ontwerper beslist. De stedenbouwkundige regels moet je bij de gemeente nagaan."
+      regulatory: "Stedenbouw: regels van de regio"
+      planting: Samenhang van de beplanting
+      none: Geen aandachtspunten gevonden.
+      source: "Bron: %{label}"
+      no_boundary: "De omtrek van het terrein is niet getekend: de afstanden tot de grenzen zijn niet gecontroleerd."
+    photos:
+      before_after: Voor, na
+      before: Voor
+      after: Na
+      later:
+        one: "%{count} dag later"
+        other: "%{count} dagen later"
+      taken: Genomen op %{date}
+      added: Toegevoegd op %{date}
+      none: Geen foto gekozen.
+      no_photos: Voorlopig geen foto's op deze kaart.
+    finances:
+      intro: De kerncijfers van het financieel plan over 20 jaar, berekend op basis van de aannames die voor dit project zijn ingevoerd.
+      none: Er is geen financieel plan opgeslagen voor deze kaart.
+      species: Soorten in het plan
+      warnings:
+        one: "%{count} punt van het plan moet nog worden aangevuld."
+        other: "%{count} punten van het plan moeten nog worden aangevuld."
+    sources:
+      intro: De gegevens in dit dossier komen uit de volgende bronnen. Waarden gemarkeerd als « indicatief » zijn grootteordes, ter plekke te bevestigen.
+      map: "Plan, oppervlaktes en lengtes: Semisto Terranova, op basis van de tekening van de kaart (metingen op de WGS 84-ellipsoïde)."
+      cover_layer: "Achtergrond van het plan: %{detail}, %{label}."
+      cover_layer_plain: "Achtergrond van het plan: %{label}."
+      layers: "Datalagen: %{detail}, %{label}."
+      layers_plain: "Datalagen: %{label}."
+      relief: "Reliëf: %{label}."
+      climate: "Klimaat: %{label}, « %{detail} »."
+      climate_plain: "Klimaat: %{label}."
+      plant_catalogue: "Planten: catalogus van Semisto Terranova; herkomst vermeld bij elke waarde."
+      plant_source: "%{source} voor %{fields}"
+      plant_license: "licentie: %{license}"
+      pfaf: Waarden uit PFAF (Plants For A Future) worden als zodanig vermeld; er wordt geen tekst van PFAF overgenomen.
+      plant_fields:
+        spread: de breedte
+        height: de hoogte
+        hardiness: de winterhardheid
+      soil: "Lezing van de bodemanalyses: algemene richtwaarden (%{provenance})."
+      bioindicators: "Bio-indicatorplanten: lijst opgesteld door Semisto, na te kijken."
+      regulation: "Stedenbouw: %{label}."
+      planting: "Samenhang van de beplanting: regels voor dichtheid, oriëntatie en combinatie uit de praktijk van voedselbossen."
+      photos: "Foto's: genomen door de leden van het project."
+      finances: "Financiën: aannames ingevoerd voor dit project, berekening door Semisto Terranova. Geen gegevens van derden."

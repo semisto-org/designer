@@ -1,0 +1,108 @@
+nl:
+  offer_templates:
+    copy_name: "%{name} (kopie)"
+    deleted: Tarief « %{name} » verwijderd. De offertes die het gebruikten, gaan terug naar het tarief van Semisto.
+    admins_only: Alleen de beheerders van het team wijzigen de tarieven.
+    back_to_offer: Terug naar de offerte
+    index:
+      title: Offertetarieven
+      requests_link: Projectaanvragen ontvangen
+      requests_hint: "Een openbaar formulier waarin je toekomstige klanten hun percelen kiezen: elke aanvraag wordt een kaart, en daarna een offerte."
+      intro: "Een tarief is jouw manier van berekenen: uurtarieven, taken en uren, wat Terranova je bespaart, plantprijzen, complexiteit en voorwaarden. Meerdere tarieven per account, bijvoorbeeld een voor particulieren en een voor gemeenten: de projectfiche kiest welk tarief de offerte opent."
+      empty_title: Nog geen tarief te beheren
+      empty_body: Tarieven zijn er voor de formules Pro en Team, en voor teams. Word lid van een team of maak er een, of stap over op een pro-formule.
+      mine: Mijn tarieven
+      team: Team « %{name} »
+      new_from_semisto: Nieuw tarief, op basis van dat van Semisto
+      none: "Geen tarief: de offertes worden berekend met het tarief van Semisto."
+      for: "Opent de offertes voor: %{types}"
+      for_any: Voor elke klant
+      edit: Bewerken
+      copy: Kopiëren
+      default_note: Zonder tarief voor het type klant opent de offerte met het eerste uit de lijst.
+    edit:
+      back: Terug naar de tarieven
+      leave_unsaved: Dit tarief heeft niet-opgeslagen wijzigingen. De pagina verlaten zonder ze op te slaan?
+      leave_confirm: Verlaten zonder opslaan
+      per_plant: "%{supply} (%{unit}/plant)"
+      untitled: Tarief zonder naam
+      identity: Naam en klanten
+      name: Naam van het tarief
+      client_types: Opent de offertes van deze klanten
+      client_types_help: Gelezen in de projectfiche (« Wie draagt het project »).
+      rates: Uurtarieven
+      rates_help: Het vertrekpunt van elke offerte; het team kan ze per offerte aanpassen.
+      tasks: Taken en uren
+      tasks_help: Uren = basis + uren per eenheid × wat de kaart meet, min wat Terranova je bespaart.
+      task: Taak
+      new_task: Nieuwe taak
+      add_task: Een taak toevoegen
+      designers: Het ontwerpteam
+      base: Basis
+      per: Per eenheid
+      driver: Eenheid
+      gain: Winst door Terranova
+      when: Wanneer
+      always: Altijd
+      remove: Verwijderen
+      expenses: Kosten
+      expense: Kosten
+      new_expense: Nieuwe kostenpost
+      add_expense: Een kostenpost toevoegen
+      phase: Fase
+      plants: Planten
+      plants_help: Gemiddelde prijs per plant en verbruiksmateriaal per plant, en daarna hoeveel planten een m² of een meter wordt.
+      categories: Plantcategorieën
+      new_category: Nieuwe categorie
+      add_category: Een categorie toevoegen
+      planting_types: Aanplanttypes
+      planting_types_help: Planten per m² (zone) of per meter (haag, rij), voor elke categorie.
+      new_type: Nieuw type
+      add_type: Een type toevoegen
+      per_m2: per m²
+      per_m: per meter
+      complexity_help: Criteria die het team scoort; het totaal kiest een niveau en zijn factor op het honorarium, zoals de zones van de Duitse HOAI.
+      criteria: Criteria
+      new_criterion: Nieuw criterium
+      add_criterion: Een criterium toevoegen
+      levels: Niveaus
+      levels_help: Tot zoveel punten, die factor. Zonder score houdt de offerte factor 1.
+      up_to: Tot (punten)
+      factor: Factor
+      design_share: Beoogd aandeel van het ontwerp
+      design_share_help: Het ontwerp (voorontwerp en ontwerp) zou onder dit aandeel van het totaal voor de klant moeten blijven, zodat zijn budget naar de aanplant gaat. Daarboven meldt de offerte het.
+      terms: Voorwaarden van de offerte
+      terms_help: Wat de offerte zwart op wit zet om haar prijs te houden.
+      revisions: Inbegrepen feedbackrondes per fase
+      validity_days: Geldigheid van de offerte
+      deposit_pct: Voorschot bij bestelling
+      markup_label: Naam van de toeslag op het honorarium
+      markup_label_placeholder: bijdrage aan de uitbouw van de vzw
+      markup_label_help: Wat de klant naast het honorarium leest. Leeg leest hij alleen « Vergoeding van de ontwerper of ontwerpers ».
+      assumptions: Aannames
+      assumptions_placeholder: De klant levert het plan van het terrein en de toegang tot de percelen…
+      exclusions: Wat niet in de prijs zit
+      exclusions_placeholder: Topografische opmeting, vergunningen, zwaar grondwerk…
+      unsaved: Niet-opgeslagen wijzigingen
+      saved: Opgeslagen
+      save: Tarief opslaan
+      delete: Dit tarief verwijderen
+      delete_confirm: Het tarief « %{name} » verwijderen? De offertes die het gebruiken, gaan terug naar het tarief van Semisto.
+    drivers:
+      site_ha: ha terrein
+      items: elementen in de scope
+      plants: planten (basis)
+      option_plants: planten (uitbreidingen)
+      planting_days: plantdagen
+    conditions:
+      two_designers: Met twee ontwerpers
+      option_scope: Als de scope uitbreidingen heeft
+      co_author: Mede-auteur te begeleiden
+      soil_analysis: Bodemanalyse
+      existing_trees: Opmeting van de bestaande bomen
+      sun_study: Bezonningsstudie
+      expert_opinion: Advies van een expert
+      wildlife: Voorzieningen voor dieren
+      pond: Poel
+      mushrooms: Paddenstoelen
+      harvest_table: Oogsttabel

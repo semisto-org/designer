@@ -1,0 +1,107 @@
+nl:
+  forms:
+    shelf: Formulieren
+    default_name: Formulier %{id}
+    document:
+      title: "%{form} · %{date}"
+      received: Antwoord ontvangen op %{date}, via Tally.
+      "yes": Ja
+      "no": Nee
+    flash:
+      connected: "Tally kan je nu de antwoorden sturen: plak het adres en de sleutel in je formulier."
+      reset: "Nieuw adres en nieuwe sleutel: vervang ze in elk van je Tally-formulieren."
+      added: « %{name} » is klaar om te versturen vanuit het tabblad « Formulieren » van de kaarten van het team.
+      removed: « %{name} » is verwijderd. De antwoorden die al opgeborgen zijn, blijven in de kaarten.
+      filed: Antwoord opgeborgen in « %{map} ».
+      deleted: Antwoord verwijderd.
+    errors:
+      link: Plak de deellink van het formulier (tally.so/r/…) of de id ervan.
+      map: Kies een kaart van het team.
+    team_card:
+      title: Formulieren
+      hint: De antwoorden op de Tally-formulieren van het team, opgeborgen in zijn kaarten.
+    page:
+      title: Formulieren
+      page_title: Formulieren · %{team}
+      back: "%{team}"
+      intro: Je formulieren blijven in Tally. Terranova ontvangt elk antwoord en bergt het op in de juiste kaart, onder « Formulieren » en bij de documenten, waar het hele team en je AI het terugvinden.
+    connect:
+      title: Tally koppelen
+      body: Feedback aan het eind van een project, een opvolging na een jaar, een inschrijving voor een bezoek… Elk Tally-formulier kan zijn antwoorden hierheen sturen. Eén ontvangstadres volstaat, één keer voor het hele team.
+      button: Ontvangstadres aanmaken
+      members_only: Een beheerder van het team kan Tally koppelen.
+    inbox:
+      title: Ontvangstadres
+      url: Webhookadres
+      secret: Ondertekeningssleutel
+      show_secret: Sleutel tonen
+      step_1: "Open in Tally het formulier en daarna « Integrations » › « Webhooks »: plak het adres hierboven en schakel « Signing secret » in met de sleutel."
+      step_2: "Voeg aan het formulier een verborgen veld toe met de naam « %{field} »: dat zegt bij welke kaart het antwoord hoort."
+      step_3: Voeg het formulier hieronder toe. In het tabblad « Formulieren » van een kaart vind je de link, al ingevuld voor die plek.
+      reset: Nieuw adres
+      settings: Instellingen van Tally
+      reset_confirm: Het huidige adres en de huidige sleutel werken meteen niet meer. Je moet ze vervangen in elk Tally-formulier. Doorgaan?
+    list:
+      title: Formulieren van het team
+      empty: Nog geen formulieren. Voeg je eerste Tally-formulier toe via de link.
+      responses:
+        zero: geen antwoorden
+        one: 1 antwoord
+        other: "%{count} antwoorden"
+      open: Openen in Tally
+      remove: « %{name} » verwijderen
+      remove_confirm: « %{name} » verwijderen? De antwoorden die nog wachten worden verwijderd; die al opgeborgen zijn, blijven bij de documenten van de kaarten.
+      add_title: Formulier toevoegen
+      link: Link van het formulier
+      link_placeholder: https://tally.so/r/…
+      name: Naam
+      name_placeholder: Feedback aan het eind van het project
+      name_hint: "Optioneel: Tally geeft zijn eigen naam bij het eerste antwoord."
+      add: Toevoegen
+    responses:
+      title: Ontvangen antwoorden
+      empty: "Nog geen antwoorden. Verstuur een formulier vanuit het tabblad « Formulieren » van een kaart: het eerste antwoord komt hier aan."
+      to_file:
+        one: 1 te koppelen
+        other: "%{count} te koppelen"
+      unfiled: Te koppelen
+      unfiled_reference: Het antwoord gaat over de kaart « %{reference} », die geen kaart van het team is.
+      unfiled_hint: De link wees geen kaart van het team aan. Kies de kaart waar het bij hoort.
+      filed_in: Opgeborgen in
+      open_document: Document openen
+      choose_map: Kaart kiezen
+      file: Opbergen
+      move: Verplaatsen
+      show_answers: Antwoorden bekijken
+      delete: Antwoord verwijderen
+      delete_confirm: Dit antwoord verwijderen? Als het in een kaart opgeborgen is, blijft het document daar.
+    send:
+      manage: Formulieren van het team beheren
+    map:
+      title: Formulieren
+      page_title: Formulieren · %{map}
+      intro: "Feedback aan het eind van een project, een opvolging na een jaar… Stuur je klant het formulier van het team %{team}: de antwoorden komen hier aan, gedateerd, en blijven bij deze plek."
+      no_team_title: Deze kaart zit in geen enkel team
+      no_team: Formulieren horen bij een team. Alleen de eigenaar van de kaart kan haar in een van zijn teams onderbrengen.
+      no_team_owner: "Formulieren horen bij een team. Open de kaart en daarna « Delen » om haar in een van je teams onder te brengen: het tabblad « Formulieren » verschijnt dan."
+      no_team_open_map: Kaart openen
+      no_team_teams: Mijn teams
+      send_title: Formulier versturen
+      send_hint: "De link is al ingevuld voor deze plek: kopieer hem in je e-mail. Je klant heeft geen account nodig."
+      preview: Voorbeeld
+      received_here:
+        zero: Nog geen antwoord voor deze plek
+        one: 1 antwoord voor deze plek
+        other: "%{count} antwoorden voor deze plek"
+      not_connected: Tally is nog niet gekoppeld voor het team. Een beheerder van het team kan dat in een paar minuten doen.
+      not_connected_admin: Tally is nog niet gekoppeld voor het team. Eén ontvangstadres volstaat, één keer voor alle kaarten.
+      no_forms: Het team heeft nog geen formulier. Voeg je eerste Tally-formulier toe via de link.
+      answers: Ontvangen antwoorden
+      received_on: Op %{date}, %{when}
+      in_documents: Zie ook bij de documenten
+      empty_title: Nog geen antwoord
+      empty_editor: "Stuur je klant een formulier: het antwoord komt hier aan, met de datum, naast alles wat je al weet over deze plek."
+      empty_viewer: Wanneer de klant een formulier van het team beantwoordt, komt het antwoord hier aan.
+    viewer:
+      received: Antwoord ontvangen %{when}, via Tally
+      badge: Antwoord op een formulier

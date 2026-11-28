@@ -1,0 +1,26 @@
+nl:
+  plan_gates:
+    on_place: Voor « %{place} »
+    cta: Formules bekijken
+    price_home: Met Home, %{price} per jaar, zonder automatische verlenging.
+    price_pro: Met Pro, vanaf %{price} per maand.
+    kept: Niets van wat je al gedaan hebt gaat verloren, en na de betaling kom je hier terug.
+    owner_only: "Deze kaart volgt de formule van de eigenaar: alleen die kan haar ontgrendelen."
+    climate:
+      title: Het klimaat dat op je terrein afkomt
+      body: Zie hoe het klimaat van je terrein verandert tegen 2050 en 2080, en welke planten van je plantenlijst kunnen lijden onder kou, hitte of droogte.
+    soil:
+      title: De analyses van je bodem begrijpen
+      body: "Je metingen blijven bewaard en zichtbaar. Het abonnement voegt de lezing toe: richtwaarden laag, goed en hoog voor elke waarde, textuurklasse, concrete tips, en je meetpunten naast elkaar vergeleken."
+    pdf:
+      title: Het plan op schaal van je plek
+      body: Druk je ontwerp af op A4 of A3, op exacte schaal, met titelblok, legende en noordpijl, voor op het terrein, voor de kweker of voor een subsidiedossier.
+    dossier_climate:
+      title: Het toekomstige klimaat in je dossier
+      body: Het klimaat van 2050 en 2080 en de controle van de planten zijn analyses die in de formule van de eigenaar van de kaart zitten.
+    time:
+      title: De tijd en de kilometers van het project
+      body: "De uren en ritten van iedereen noteren, elke fase naast de aanvaarde offerte zien en je prestatieoverzicht voorbereiden: dat zit in de formules Pro en Team van de eigenaar van de kaart."
+    dossier_soil:
+      title: De bodemlezing in je dossier
+      body: De lezing van de resultaten (richtwaarden laag, goed, hoog en textuur) is een analyse die in de formule van de eigenaar van de kaart zit. De metingen blijven zichtbaar.

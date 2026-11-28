@@ -1,0 +1,36 @@
+nl:
+  public_maps:
+    relief:
+      meta: "De plek in 3D: laat het regenen, laat de nacht voorbijgaan, volg de schaduw van een dag, of verken hem te voet of met de auto."
+      open: In 3D bekijken
+      open_hint: Regen, nacht, schaduw, tocht
+      back: Terug naar de kaart
+      subtitle: De plek in 3D
+      modes_label: Simulaties
+      modes:
+        rain: Regen
+        night: Nacht
+        shade: Schaduw
+        tour: Tocht
+      rain:
+        intro: "Er valt een bui op de plek: kijk waar het water stroomt, waar het blijft staan en wat het terrein ervan vasthoudt."
+        play: Laten regenen
+        status: "Na %{time} houdt het terrein %{kept} water vast; %{outflow} is de helling af gestroomd. Diepste waterlaag: %{deepest}."
+        held: De poelen en wadi's houden er %{held} van vast.
+      night:
+        intro: "Op een heldere, windstille nacht glijdt de koude lucht naar de laagtes en hoopt zich daar op tot de ochtend: daar bevriezen de vroege bloesems."
+      shade:
+        intro: De schaduw van het reliëf, de gebouwen en de bomen, uur per uur, op de belangrijke dagen van het jaar.
+        status: "%{shaded} % van het terrein ligt in de schaduw."
+        plants: De planten werpen de schaduw van het jaar dat bovenaan gekozen is.
+      tour:
+        intro: Wandel over de plek, met je ogen op 1,60 m, of rijd erdoor met de Lada Niva.
+        walk: Te voet
+        drive: Met de auto
+        stop: Stoppen
+        park: De Niva parkeren
+        placing: Klik op het terrein waar je wilt beginnen
+        placing_touch: Tik op het terrein waar je wilt beginnen
+        drive_keys: Pijltjes (of Z Q S D) om te rijden, spatie om te remmen · Esc om terug te gaan
+        drive_touch: De pijltjes onderaan om te rijden
+        hint: Kies hoe je de plek wilt verkennen en geef dan aan waar je begint.

@@ -1,0 +1,29 @@
+nl:
+  drawn_view:
+    turn_on: Het getekende terrein bekijken, zoals op de tekentafel
+    turn_off: Terug naar de luchtfoto
+    photo: Foto onder het papier
+    photo_hint: De foto onder het papier instellen
+    photo_value: Foto op %{percent} %
+    photo_help: "Op 0 % is het terrein alleen nog een tekening: het bestaande in inkt, de hoogtelijnen, je ontwerp in kleur."
+    margin:
+      title: Wat de plek vertelt
+      challenges: Uitdagingen van de plek
+      unserved: Nog in te vullen
+      open_functions: Functies bekijken
+      sectors: Sectoren
+      show_sectors:
+        one: De sector op het plan tekenen
+        other: De %{count} sectoren op het plan tekenen
+      no_sectors: "Nog niet genoteerd: waar komt de wind vandaan, waar valt de zon, waar vriest het?"
+      open_sectors: Sectoren noteren
+      seasons_title: Seizoenen om te observeren
+      seasons_missing: "Hier nog niet gezien: %{seasons}."
+      go_outside: Ga naar buiten en noteer wat je ziet met de app op je telefoon, voor je vastlegt wat ervan afhangt.
+      no_challenges: De uitdagingen van de plek uit je projectfiche komen hier te staan.
+      open_project: Projectfiche openen
+      seasons:
+        winter: de winter
+        spring: de lente
+        summer: de zomer
+        autumn: de herfst

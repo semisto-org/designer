@@ -1,0 +1,48 @@
+nl:
+  plants:
+    corrections:
+      button: Een correctie voorstellen
+      title: Een correctie voorstellen
+      intro: Lijkt een waarde je fout? Zeg wat je gezien hebt, op het terrein of in een boek. Iemand van Semisto leest elk voorstel na voor de fiche wordt aangepast.
+      pending:
+        one: Je voorstel wacht op nalezing.
+        other: Je %{count} voorstellen wachten op nalezing.
+      field: Wat er fout is
+      current: "Nu: %{value}"
+      current_empty: "Nu: niets"
+      value: De juiste waarde
+      value_metres: De juiste waarde, in meter
+      value_zone: De juiste zone (1 tot 13)
+      note: Waarom, of waar je het vandaan hebt
+      note_required: Zeg wat er niet klopt
+      note_placeholder: Bij mij wordt ze niet hoger dan 60 cm, in de schaduw van een haag…
+      source_url: Een pagina die het zegt (optioneel)
+      source_hint: Flora Gallica, Tela Botanica, Wikipedia, de site van een kwekerij…
+      send: Voorstel versturen
+      cancel: Annuleren
+      fields:
+        common_name: Gewone naam
+        strata: Laag
+        plant_type: Groeivorm
+        life_cycle: Levenscyclus
+        foliage_type: Blad
+        height_max_m: Hoogte volgroeid (maximum)
+        spread_max_m: Breedte volgroeid (maximum)
+        hardiness_zone: Winterhardheidszone
+        other: Iets anders
+      review:
+        title: Voorgestelde correcties
+        intro: Mensen hebben een fout opgemerkt op een fiche van de catalogus. « Toepassen » schrijft de waarde weg (« te controleren », met de geciteerde pagina); voor « iets anders » corrigeer je de fiche zelf en sluit je daarna het voorstel.
+        suggested_by: Voorgesteld door %{name}, %{date}
+        by_ai: via hun AI
+        from_to: "%{from} → %{to}"
+        apply: Toepassen
+        close: Het is gecorrigeerd
+        reject: Weigeren
+        source: Bron
+      flash:
+        sent: Bedankt! Je voorstel gaat naar nalezing.
+        invalid: "Het voorstel kon niet worden verstuurd: controleer de voorgestelde waarde."
+        accepted: Correctie toegepast op %{name}.
+        rejected: Voorstel voor %{name} geweigerd.
+        not_applied: "De correctie kon niet worden toegepast: de waarde past niet meer bij de fiche."

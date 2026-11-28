@@ -1,0 +1,63 @@
+nl:
+  relief:
+    planting:
+      section_title: Planten in 3D
+      section_intro: "Kies een plant uit je plantenlijst: ze volgt je muis (of je vinger) over het reliëf, op de grootte van het getoonde jaar, met haar schaduw op een middag in december. De cirkel op de grond zegt of de plek haar past."
+      start: Planten in 3D
+      choose: Welke plant?
+      pick: Planten
+      choose_hint: De planten uit je plantenlijst. De cirkel op de grond zegt of de plek ze past.
+      palette_empty: Je plantenlijst is leeg. Kies eerst je planten in « Plantenlijst », op de kaart.
+      open_palette: Plantenlijst openen
+      loading: Plantenlijst laden…
+      close: Sluiten
+      placing: Klik waar je « %{name} » wilt planten. Eén plant per klik.
+      placing_touch: Tik op het terrein om te zien of de plek past bij « %{name} », en tik nog eens op dezelfde plek om ze te planten.
+      moving: Klik op de nieuwe plaats van « %{name} ».
+      moving_touch: Tik op de nieuwe plaats van « %{name} », en tik nog eens op dezelfde plek om ze daar te zetten.
+      stop: Klaar
+      year_hint: "Getoonde grootte: %{year}. Verschuif de tijdlijn om ze jonger of groter te zien."
+      shadow_hint: "De donkere vlek: haar schaduw om 12 uur op 21 december."
+      reading_station: Terrein lezen…
+      placed: « %{name} » hier geplant.
+      moved: « %{name} » verplaatst.
+      failed: De plant kon niet worden opgeslagen. Probeer opnieuw.
+      conflict: "Iemand heeft deze plant net gewijzigd: laad de pagina opnieuw voordat je ze verplaatst."
+      fit:
+        good: Goede plek
+        fair: In de gaten houden
+        poor: Moeilijke plek
+        unknown: Niet genoeg informatie
+        sun: In de volle zon om 12 uur in juni
+        shade_ok: In de schaduw om 12 uur in juni, wat ze verdraagt
+        shade_for_sun: In de schaduw om 12 uur in juni, terwijl ze zon wil
+        sun_for_shade: In de volle zon om 12 uur in juni, terwijl ze liever schaduw heeft
+        soil_match: Een bodem met de vochtigheid die ze graag heeft
+        soil_wetter: Een bodem die natter is dan ze graag heeft
+        soil_drier: Een bodem die droger is dan ze graag heeft
+        frost_pocket: Een laagte waar koude lucht zich ophoopt in heldere nachten
+        frost_flowers: "Een laagte met late vorst: haar vroege bloemen kunnen er bevriezen"
+        model: "Gelezen op het reliëfmodel: ter plaatse te bevestigen."
+      check:
+        title: Ter plaatse te controleren
+        june_noon: op een middag in juni, of er schaduw valt
+        after_rain: na een flinke regenbui, of het water er blijft staan
+        spring_frost: op een ochtend met lentevorst, of de rijp er blijft liggen
+        add: Toevoegen aan mijn taken
+        added: Toegevoegd aan je projecttaken.
+        task_title: De plek van « %{name} » ter plaatse controleren
+        task_notes: "Geplaatst in 3D. Het reliëfmodel zegt: %{notes}. Ga kijken %{checks}, en noteer het daarna in het seizoensnotitieboek."
+      card:
+        move: Verplaatsen
+        remove: Verwijderen
+        remove_title: « %{name} » van de kaart verwijderen?
+        remove_body: "Ze gaat naar de prullenbak van de kaart: je kunt het 30 dagen lang ongedaan maken."
+        removed: « %{name} » verwijderd.
+        undo: Ongedaan maken
+        draft: Voorgesteld door je AI
+        accept: Aanvaarden
+        reject: Weigeren
+        accepted: Voorstel aanvaard.
+        rejected: Voorstel geweigerd.
+        patch: "Plant van een border: verplaats of verwijder de border op de kaart."
+        viewer: Alleen de bewerkers van de kaart kunnen ze verplaatsen.

@@ -1,0 +1,42 @@
+nl:
+  place_reading:
+    title: Dit is je plek
+    intro: Voor je iets tekent, dit is wat Terranova al van je terrein leest, op basis van het reliëf van je regio.
+    open:
+      relief: Bekijk het reliëf
+      water: Bekijk waar het water heen gaat
+      sun: Bekijk de zon
+    low_point: Toon het laagste punt
+    outside:
+      title: Wat de kaarten niet weten
+      body: "Deze lijnen komen uit een model, nauwkeurig tot op enkele meters. Wat je terrein echt doet, kun alleen jij zien: waar het water blijft staan na een regenbui, waar de rijp 's ochtends blijft liggen, wat er vanzelf groeit."
+      note: Ga er deze week eens rondlopen, met je telefoon op zak.
+    tour: Lees het routeboekje
+    start: Beginnen
+    reopen: « Dit is je plek » opnieuw lezen
+    missions:
+      title: Drie dingen om te gaan bekijken
+      done_title: Je plek, door jou bekeken
+      done_body: "Alle drie gedaan: je kaart weet nu wat de modellen niet wisten. Je waarnemingen sturen de rest van het ontwerp, en je AI leest ze ook."
+      progress: "%{done} van 3"
+      open: Bekijk de opdrachten
+      done: Gedaan
+      todo: Te doen
+      water:
+        title: Het water
+        body: "Ga na een regenbui kijken waar het water blijft staan of wegloopt. Begin bij het laagste punt: verzamelt het zich echt daar?"
+        done: "Bekeken: de kaart weet waar het water heen gaat."
+      season:
+        title: Het seizoen
+        body: "Noteer een teken van het seizoen waar je het ziet. Deze maand: %{signs}."
+        done: Genoteerd in je seizoenenboekje.
+      living:
+        title: Wat leeft
+        body: Fotografeer 3 planten die vanzelf groeien. Ze vertellen veel over je bodem.
+        count: "%{count} van %{target}"
+        done: Je spontane planten vertellen over je bodem.
+      phone:
+        title: Neem ze mee naar buiten
+        body: "Scan deze code met je telefoon: de opdrachten openen op je kaart. In de Terranova-app wachten ze ook op je."
+        small: In de Terranova-app op je telefoon wachten deze opdrachten op je kaart.
+        alt: QR-code naar je kaart op de telefoon

@@ -1,0 +1,85 @@
+nl:
+  help:
+    not_found: Dit hulpartikel bestaat niet.
+    title: Helpcentrum
+    lead: Concrete gidsen, stap voor stap, om je terrein te lezen en je voedselbos te ontwerpen, op het ritme van de seizoenen.
+    notebook:
+      eyebrow: Het veldnotitieboek
+      shortcut: Vanaf elke pagina zoekt ⌘J (of Ctrl+J) ook in de gidsen.
+      season: Deze maand in de tuin
+      start: Om te beginnen
+      journey: Langs het traject
+      journey_lead: "De gidsen volgen de vier stappen van de editor: je observeert de plek voor je ze tekent, je ontwerpt voor je plant."
+      step: Stap %{number}
+      others: En verder
+    search_label: Zoeken in de hulp
+    search_placeholder: "Bv.: perceel, plantenlijst, delen…"
+    search_button: Zoeken
+    clear: Zoekopdracht wissen
+    results:
+      zero: Geen resultaten voor « %{query} »
+      one: "%{count} resultaat voor « %{query} »"
+      other: "%{count} resultaten voor « %{query} »"
+    no_results_title: Niets gevonden voor « %{query} »
+    no_results_body: Probeer een korter of een ander woord, of blader door alle gidsen hieronder.
+    all_guides: Alle gidsen
+    guides_count:
+      one: "%{count} gids"
+      other: "%{count} gidsen"
+    back: Helpcentrum
+    breadcrumb: Kruimelpad
+    on_this_page: Op deze pagina
+    same_category: In dezelfde categorie
+    contact_title: Een vraag zonder antwoord?
+    contact_body: "Schrijf ons op %{email}: we antwoorden graag, en elke vraag helpt ons deze gidsen te verbeteren."
+    drawer:
+      open: Hulp
+      title: Hulp
+      close: Sluit de hulp
+      back: Alle gidsen
+      loading: Laden…
+      error: Dit hulpartikel kan momenteel niet geladen worden.
+      retry: Opnieuw proberen
+      full_page: Openen op volledige pagina
+      search_placeholder: Zoeken in de hulp
+    feedback:
+      question: Heeft deze gids je geholpen?
+      "yes": Ja
+      "no": Niet echt
+      thanks_helpful: Bedankt! Zo weten we welke gidsen we zo houden.
+      thanks_missing: Bedankt, we gebruiken het om deze gids te verbeteren.
+      already: Je hebt al je mening gegeven over deze gids. Bedankt!
+      missing_label: Wat ontbrak er?
+      missing_placeholder: Wat je zocht, wat niet duidelijk was… (optioneel)
+      send: Versturen
+      skip: Overslaan
+      error: Je mening kon niet verstuurd worden. Probeer het zo meteen opnieuw.
+      expired: Je mening is opgeslagen, maar het is te laat om er een opmerking aan toe te voegen.
+      too_many: "Veel meningen in korte tijd: probeer het over enkele minuten opnieuw."
+    admin:
+      title: Hulp
+      intro: "Wat lezers over de gidsen zeggen en wat ze zoeken zonder het te vinden: de lijst van gidsen om te schrijven of te herzien."
+      view_center: Bekijk het helpcentrum
+      misses_title: Zoekopdrachten zonder resultaat
+      misses_intro: De woorden die in de hulp getypt werden en niets opleverden, de vaakste eerst. Wis een regel zodra een gids er een antwoord op geeft.
+      misses_empty: Nog geen zoekopdrachten zonder resultaat.
+      times:
+        one: "%{count} keer"
+        other: "%{count} keer"
+      clear_miss: « %{query} » wissen
+      miss_cleared: Zoekopdracht gewist.
+      comments_title: Wat ontbrak
+      comments_intro: De laatste opmerkingen onder de gidsen.
+      comments_empty: Nog geen opmerkingen.
+      anonymous: zonder account
+      articles_title: Gids per gids
+      articles_intro:
+        zero: Nog geen enkele gids kreeg een mening. De minst nuttige komen bovenaan.
+        one: "%{count} gids kreeg meningen; de minst nuttige staan bovenaan."
+        other: "%{count} gidsen kregen meningen; de minst nuttige staan bovenaan."
+      column_guide: Gids
+      column_category: Categorie
+    glossary:
+      title: Het lexicon van het voedselbos
+      summary: Wadi, keyline, laag, stroomgebied… de woorden uit de gidsen, eenvoudig uitgelegd.
+      category: Starten

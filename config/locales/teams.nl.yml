@@ -1,0 +1,188 @@
+nl:
+  activerecord:
+    models:
+      organization: Team
+      organization_membership: Teamlid
+      organization_invitation: Uitnodiging
+    attributes:
+      organization:
+        name: Naam van het team
+      organization_membership:
+        role: Rol
+      organization_invitation:
+        email_address: E-mailadres
+        role: Rol
+    errors:
+      models:
+        organization:
+          attributes:
+            name:
+              blank: mag niet leeg zijn
+              too_long: is te lang (hoogstens %{count} tekens)
+        organization_membership:
+          last_admin: Het team moet minstens één beheerder houden.
+          attributes:
+            role:
+              last_admin: "moet beheerder blijven: het team heeft er geen andere"
+        organization_invitation:
+          attributes:
+            email_address:
+              already_member: maakt al deel uit van het team
+  teams:
+    nav: Team
+    roles:
+      admin: Beheerder
+      member: Lid
+    role_help:
+      admin: Een beheerder nodigt leden uit en verwijdert ze, wijzigt hun rollen en geeft het team een nieuwe naam.
+      member: Een lid bewerkt alle kaarten van het team en neemt deel aan hun gesprekken.
+    plan_note: Elke kaart blijft van haar eigenaar en volgt diens abonnement, tenzij een admin de kaarten van het team betaalt (« Abonnement van het team »).
+    plan_note_paid: Elke kaart blijft van haar eigenaar, maar ze volgen allemaal het abonnement van het team.
+    created: Team « %{name} » aangemaakt. Nodig nu de leden uit.
+    renamed: Team hernoemd.
+    deleted: Team « %{name} » verwijderd. Zijn kaarten blijven van hun eigenaars.
+    members_count:
+      one: "%{count} lid"
+      other: "%{count} leden"
+    maps_count:
+      zero: Geen kaarten
+      one: "%{count} kaart"
+      other: "%{count} kaarten"
+    index:
+      title: Mijn teams
+      intro: "Een team brengt de mensen samen die samen ontwerpen: studiebureau, vereniging, opleidingsgroep. Elk lid bewerkt alle kaarten van het team, zonder dat het uitgenodigd moet worden."
+      empty_title: Nog geen team
+      empty_body: Maak een team, nodig je collega's uit en vertrouw het daarna je kaarten toe met de knop « Delen » van elke kaart.
+      create_title: Een team aanmaken
+      name: Naam van het team
+      name_placeholder: De Tuiniers van de Condroz
+      create_hint: Jij wordt de beheerder. Een team aanmaken is gratis.
+      create: Het team aanmaken
+    show:
+      back: Dashboard van het team
+      your_role: Je bent %{role}
+      rename: Hernoemen
+      rename_title: Het team hernoemen
+      members_title: Leden
+      you: (jij)
+      role_of: Rol van %{name}
+      remove: "%{name} verwijderen"
+      remove_confirm: "%{name} uit het team verwijderen? Deze persoon heeft dan geen toegang meer tot de kaarten van het team, behalve tot de eigen kaarten en die waarvoor ze uitgenodigd is."
+      remove_confirm_maps:
+        one: Haar kaart blijft in het team.
+        other: Haar %{count} kaarten blijven in het team.
+      maps_owned:
+        one: "%{count} kaart in het team"
+        other: "%{count} kaarten in het team"
+      last_admin: Enige beheerder
+      last_active: Laatste activiteit %{when}
+      last_active_title: "Laatste activiteit op Terranova (website, app of AI): %{date}"
+      never_active: Nog geen activiteit op Terranova
+      invite_title: Uitnodigen per e-mail
+      invite_email: E-mailadres
+      invite_placeholder: voornaam@voorbeeld.org
+      invite_role: Rol
+      invite_send: Uitnodigen
+      invite_hint: "De persoon krijgt een link die 30 dagen geldig is: ze meldt zich aan (met Google of een link per e-mail) en wordt lid van het team."
+      pending: Openstaande uitnodigingen
+      expires: tot %{date}
+      resend: De uitnodiging opnieuw versturen naar %{email}
+      cancel_invitation: De uitnodiging van %{email} annuleren
+      maps_title: Kaarten van het team
+      maps_empty: "Nog geen kaarten in het team. Om er een toe te voegen, open je ze en klik je op « Delen »: alleen de eigenaar van een kaart kan ze aan het team toevertrouwen."
+      maps_hint: "Om een van je kaarten toe te voegen: open ze en klik op « Delen »."
+      owner: Kaart van %{name}
+      owner_you: Jouw kaart
+      owner_left: "%{name} zit niet meer in het team"
+      leave_title: Het team verlaten
+      leave_body: "Je hebt dan geen toegang meer tot de kaarten van het team, behalve tot je eigen kaarten en die waarvoor je uitgenodigd bent. Je eigen kaarten blijven in het team: je kunt ze eruit halen via « Delen »."
+      leave: Het team verlaten
+      leave_confirm: Het team « %{name} » verlaten?
+      leave_last_admin: "Je bent de enige beheerder: duid eerst een andere beheerder aan, of verwijder het team."
+      delete_title: Het team verwijderen
+      delete_body: "De leden verliezen de toegang die het team hun gaf. Er wordt geen enkele kaart verwijderd: elke kaart blijft van haar eigenaar, met haar genodigden."
+      delete: Het team verwijderen
+      delete_confirm: Het team « %{name} » definitief verwijderen? Zijn kaarten blijven van hun eigenaars.
+    members:
+      role_changed: "%{name} is nu %{role}."
+      left: Je hebt het team « %{name} » verlaten.
+      removed: "%{name} maakt geen deel meer uit van het team."
+    invitations:
+      sent: Uitnodiging verstuurd naar %{email}.
+      resent: Uitnodiging opnieuw verstuurd naar %{email}.
+      cancelled: Uitnodiging van %{email} geannuleerd.
+    errors:
+      admin_only: Alleen een beheerder van het team kan dat doen.
+      role: "Deze rol bestaat niet: kies beheerder of lid."
+      last_admin_role: "Het team moet minstens één beheerder houden: duid er een andere aan voor je deze rol wijzigt."
+      last_admin_leave: "Je bent de enige beheerder: duid eerst een andere beheerder aan, of verwijder het team."
+      last_admin_remove: Het team moet minstens één beheerder houden.
+      already_member: Deze persoon maakt al deel uit van het team.
+      invalid_email: Dit e-mailadres lijkt niet geldig.
+      rate_limited: Te veel teams in één keer aangemaakt. Probeer het over een uur opnieuw.
+      rate_limited_invites: Te veel uitnodigingen verstuurd. Probeer het over een uur opnieuw.
+    joining:
+      sign_in_first: "Meld je aan om lid te worden van het team « %{team} »: je krijgt een link per e-mail, zonder wachtwoord."
+      joined: Welkom in het team « %{team} ».
+      my_maps: Mijn kaarten
+      problems:
+        invalid:
+          title: Link niet gevonden
+          body: Deze link hoort bij geen enkele uitnodiging. Controleer of hij volledig is, of vraag een nieuwe aan een beheerder van het team.
+        used:
+          title: Uitnodiging al gebruikt
+          body: Deze uitnodiging voor het team « %{team} » is al aanvaard door iemand anders. Vraag een nieuwe aan een beheerder van het team.
+        expired:
+          title: Uitnodiging verlopen
+          body: Deze uitnodiging voor het team « %{team} » is niet meer geldig (30 dagen). Vraag een beheerder van het team om ze opnieuw te versturen.
+    map:
+      title: Team
+      in_team: Deze kaart is toevertrouwd aan het team « %{name} ».
+      owner_left: "Je maakt geen deel meer uit van dit team: de leden bewerken de kaart zolang je ze er niet uithaalt."
+      choose: Een team kiezen
+      add: Aan het team toevertrouwen
+      add_to: Aan het team « %{name} » toevertrouwen
+      added: Kaart toevertrouwd aan het team « %{name} ».
+      remove: Uit het team halen
+      remove_confirm: De kaart uit het team « %{name} » halen? De leden hebben er dan geen toegang meer toe, behalve wie je zelf op de kaart hebt uitgenodigd.
+      removed: De kaart zit niet meer in het team.
+      hint: Alle leden van het team kunnen ze bewerken, zonder dat je ze een voor een moet uitnodigen. Het delen blijft in jouw handen.
+      plan: De kaart blijft van jou en volgt jouw abonnement.
+      no_team: Ontwerp je met meerderen? Een team geeft al zijn leden toegang tot de kaarten die je het toevertrouwt.
+      no_team_link: Een team aanmaken
+      errors:
+        not_member: Je maakt geen deel uit van dit team.
+    account:
+      title: Teams
+      body_none: Ontwerp je met meerderen (studiebureau, vereniging, opleiding)? Een team geeft al zijn leden toegang tot de kaarten die je het toevertrouwt.
+      body:
+        one: Je maakt deel uit van een team.
+        other: Je maakt deel uit van %{count} teams.
+      link: Mijn teams
+      create: Een team aanmaken
+    maps_index:
+      open_team: Het team bekijken
+      empty: Nog geen kaarten in dit team. Maak er hier een, of open een van je kaarten en klik op « Delen » om ze aan het team toe te vertrouwen.
+      owner: Kaart van %{name}
+      new_map: Nieuwe kaart in het team
+      team_room: "Je eigen kaarten vullen je hele formule, maar het team « %{name} » heeft nog plaats: je nieuwe kaart kan daar terecht."
+    new_map:
+      label: Waar berg je deze kaart op?
+      own: Mijn kaarten
+      own_hint: Ze telt mee in je formule.
+      team: Team « %{name} »
+      team_hint_paid: Alle leden van het team bewerken ze. Ze telt mee in het abonnement van het team.
+      team_hint: Alle leden van het team bewerken ze. Ze telt mee in je formule.
+      full_own: "Je formule is vol: archiveer een kaart of neem een abonnement."
+      full_team: Het abonnement van het team is vol.
+  team_invitation_mailer:
+    invite:
+      subject: "%{inviter} nodigt je uit in het team « %{team} »"
+      greeting: Hallo,
+      body_admin: "%{inviter} nodigt je uit om lid te worden van het team « %{team} » op Semisto Terranova, als beheerder."
+      body_member: "%{inviter} nodigt je uit om lid te worden van het team « %{team} » op Semisto Terranova."
+      what: Leden van een team bewerken al zijn kaarten en nemen deel aan hun gesprekken.
+      role_admin: "Als beheerder beheer je ook de leden van het team: uitnodigingen, rollen en vertrek."
+      button: Lid worden van het team
+      signin_hint: Je wordt gevraagd je aan te melden (met Google of een link per e-mail, zonder wachtwoord) als je dat nog niet gedaan hebt.
+      expiry: Deze uitnodiging is geldig tot %{date}.

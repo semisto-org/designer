@@ -1,0 +1,654 @@
+nl:
+  soil_photos:
+    panel_label: Foto's
+    compass_points:
+      "n": Noord
+      ne: Noordoost
+      e: Oost
+      se: Zuidoost
+      s: Zuid
+      sw: Zuidwest
+      w: West
+      nw: Noordwest
+    panel:
+      intro: "Fotografeer het terrein en zijn details: plaats en datum worden uit de foto gelezen. Zonder positie plaats je ze met een klik op de kaart. Gezichten worden nooit geanalyseerd."
+      add: Foto's of video's toevoegen
+      camera: Een foto nemen
+      drop_hint: Meerdere tegelijk, of zet ze hier neer. Foto's in JPEG, PNG, WebP of HEIC (hoogstens %{max}), video's in MP4, MOV of WebM (hoogstens %{video_max}).
+      read_only: Je ziet de foto's van deze kaart. Alleen bewerkers kunnen er toevoegen.
+      unplaced:
+        one: 1 foto om op de kaart te plaatsen
+        other: "%{count} foto's om op de kaart te plaatsen"
+      unplaced_hint: Ze hebben geen gps-positie. Tik er een aan en klik dan op de kaart.
+      place_this: Op de kaart plaatsen
+      not_placed: Nog niet geplaatst
+      view: Weergave
+      views:
+        grid: Raster
+        timeline: Tijdlijn
+      album: Album
+      all_photos: Alle foto's
+      no_album: Zonder album
+      count:
+        zero: Geen foto
+        one: 1 foto
+        other: "%{count} foto's"
+      show_on_map: Op de kaart
+      compare: Voor / na
+      compare_cancel: Annuleren
+      compare_pick_first: Kies de eerste foto van dezelfde plek.
+      compare_pick_second: "Kies de tweede: de oudste wordt « voor »."
+      empty: "Nog geen foto's. Voeg die van je telefoon toe: ze plaatsen zich vanzelf op de kaart als ze een positie hebben."
+    upload:
+      pending: Wacht
+      uploading: Versturen… %{percent} %
+      done_placed: Toegevoegd en op de kaart geplaatst
+      done_unplaced: Toegevoegd, nog op de kaart te plaatsen
+      retry: Opnieuw proberen
+      dismiss: Uit de lijst halen
+      clear: Afgeronde verzendingen wissen
+    albums:
+      title: Albums
+      name: Naam van het album
+      placeholder: Nieuw album (boomgaard, poel…)
+      create: Aanmaken
+      confirm_delete: Dit album verwijderen? De foto's blijven op de kaart.
+    placing:
+      banner: Klik op de kaart om de foto « %{name} » te plaatsen.
+      done: Foto geplaatst.
+    marker:
+      open: De foto bekijken
+    toggle:
+      hide:
+        one: De foto op de kaart verbergen
+        other: De %{count} foto's op de kaart verbergen
+      show:
+        one: De foto op de kaart tonen
+        other: De %{count} foto's op de kaart tonen
+      layer: Foto's
+    video:
+      label: Video
+      unsupported: Je browser speelt deze video niet af. Download ze om ze te bekijken.
+    gallery:
+      previous: Vorige foto
+      next: Volgende foto
+      position: Foto %{index} van %{count}
+    lightbox:
+      previous: Vorige foto
+      next: Volgende foto
+      counter: "%{index} van %{total}"
+      uploaded_by: Toegevoegd door %{name}
+      caption: Bijschrift
+      caption_placeholder: Wat toont deze foto?
+      position: Positie
+      not_placed: Nog niet op de kaart geplaatst
+      location_sources:
+        exif: Positie gelezen uit de foto (gps)
+        device: Positie van de telefoon bij het versturen
+        map: Met een klik op de kaart geplaatst
+        manual: Positie met de hand ingevoerd
+      direction: "Opnamerichting: %{heading}"
+      taken_at: Opnamedatum
+      heading: Richting (°)
+      heading_hint: 0 = noord, 90 = oost
+      album: Album
+      no_album: Geen album
+      locate: Bekijken op de kaart
+      place: Op de kaart plaatsen
+      move: Verplaatsen
+      compare: Voor / na
+      compare_needs_position: Plaats de foto eerst op de kaart.
+      same_spot: Zelfde plek
+      same_spot_none: Geen andere opname van deze plek. In het paneel Foto's kun je met « Voor / na » vrij twee foto's kiezen.
+      download: Origineel
+      download_variant: Downloaden
+      confirm_delete: Deze foto verwijderen? Ze verdwijnt van de kaart.
+      loading: Foto laden…
+      load_failed: De foto kon niet geladen worden.
+    camera:
+      title: Opname
+      title_drone: Opname van de drone
+      device: Toestel
+      focal: "%{mm} mm"
+      height: Hoogte van de drone
+      above_takeoff: "%{meters} m boven het opstijgpunt"
+      above_sea: "%{meters} m boven zeeniveau"
+      gimbal: Camera
+      straight_down: "Naar de grond gericht: een bovenaanzicht"
+      level: Horizontaal%{toward}
+      tilted: "%{degrees}° onder de horizon gekanteld%{toward}"
+      toward: ", richting %{heading}"
+      footprint: Bestreken oppervlak
+      covers: Ongeveer %{width} × %{height} m op de grond
+      covers_hint: "Berekend op basis van de vlieghoogte: nauwkeuriger als de grond op het niveau van het opstijgpunt ligt."
+      drone_hint: "Maak deze foto elk jaar opnieuw, op dezelfde hoogte en vanaf hetzelfde punt: naast elkaar tonen ze hoe je tuin groeit."
+    compare:
+      title: Voor / na
+      before: Voor
+      after: Na
+      after_photo: Vergelijken met
+      swap: Omwisselen
+      slider: Vergelijkingsschuif voor / na
+      hint: Sleep de schuif, of gebruik de pijltjestoetsen, om van voor naar na te gaan.
+    inspector:
+      title: Foto's
+      add: Toevoegen
+      empty: Geen foto gekoppeld aan dit element of genomen op minder dan %{meters} m.
+      linked: Gekoppeld
+      distance: op %{meters} m
+      more: en %{count} andere in het paneel Foto's
+    errors:
+      image_missing: Er is geen foto ontvangen.
+      too_large: "« %{name} » is %{size} groot: de limiet is %{max} per foto."
+      not_a_media: "« %{name} » is geen aanvaarde foto of video. Mogelijke formaten: %{types}."
+      media_types_label: JPEG, PNG, WebP, HEIC, MP4, MOV of WebM
+      video_too_large: "« %{name} » is %{size} groot: de limiet is %{max} per video."
+      video_bioindicators: Wilde planten lees je op een foto, niet op een video.
+      already_imported: « %{name} » staat al op deze kaart.
+      album_elsewhere: Dit album hoort bij een andere kaart.
+      feature_elsewhere: Dit element hoort bij een andere kaart.
+      soil_sample_elsewhere: Dit staalnamepunt hoort bij een andere kaart.
+      photo_elsewhere: Deze foto hoort bij een andere kaart.
+      upload_failed: Het versturen is mislukt. Controleer je verbinding en probeer opnieuw.
+      connection_lost: De verbinding viel weg tijdens het versturen. Controleer ze en probeer dan opnieuw.
+      server_cut: De server heeft het versturen onderbroken (fout %{status}). Probeer het zo meteen opnieuw; gebeurt het weer, laat het ons weten via « Feedback? ».
+      server_refused: De server heeft het versturen geweigerd (fout %{status}). Probeer opnieuw; gebeurt het weer, laat het ons weten via « Feedback? ».
+      too_heavy_for_server: "Dit bestand is te groot om in één keer ontvangen te worden. Probeer opnieuw: het wordt in meerdere stukken verstuurd."
+      signed_out: "Je sessie is verlopen: meld je opnieuw aan en probeer dan opnieuw."
+      parts_missing: "Een deel van de video is niet aangekomen. Probeer opnieuw: het versturen begint opnieuw vanaf het begin."
+      checksum_mismatch: "De video is beschadigd aangekomen. Probeer opnieuw: het versturen begint opnieuw vanaf het begin."
+      upload_expired: Deze verzending is verlopen. Probeer opnieuw vanaf het begin.
+      still_preparing: "De video is aangekomen: de verwerking duurt nog even. Ze verschijnt binnen enkele minuten bij de foto's."
+      not_found: Deze foto bestaat niet meer.
+      none_selected: Kies minstens één foto.
+  soil:
+    panel_label: Bodem
+    errors:
+      unreadable_result: « %{field} » is geen getal.
+      out_of_range: « %{field} » moet tussen %{min} en %{max} liggen.
+      texture_sum: "Zand, leem en klei moeten samen 100 % zijn (op 3 punten na), of geef maar twee waarden: de derde wordt afgeleid."
+      report_not_pdf: "« %{name} » is geen pdf: voeg het verslag van het labo toe als pdf."
+      report_too_large: "« %{name} » is te groot: de limiet is %{max} per verslag."
+      analyses_locked: De interpretatie van de resultaten hoort bij het abonnement. Je metingen blijven opgeslagen en zichtbaar.
+      no_boundary: "Teken eerst de omtrek van het terrein: de suggesties zijn erop gebaseerd."
+      report_missing: Dit verslag is niet meer aan dit punt gekoppeld.
+      too_many_reports: "Een punt bewaart hoogstens %{max} verslagen: verwijder er een voor je een ander toevoegt."
+      not_found: Dit staal bestaat niet meer.
+    fields:
+      ph_water:
+        name: pH water
+        short: pH water
+        hint: "Zuurtegraad van de bodem: onder 7 zuur, erboven basisch."
+      ph_kcl:
+        name: pH KCl
+        short: pH KCl
+        hint: Reservezuurtegraad, gemeten met kaliumchloride. Iets lager dan de pH water.
+      organic_matter_pct:
+        name: Organische stof
+        short: OS
+        hint: Aandeel humus en afbrekend materiaal, in % van de droge grond. Geeft het labo organische koolstof (C), vermenigvuldig dan met 1,72.
+      c_n_ratio:
+        name: C/N-verhouding
+        short: C/N
+        hint: "Koolstof op stikstof in de organische stof: zegt of ze snel of traag afbreekt."
+      p_mg_100g:
+        name: Fosfor (P)
+        short: P
+        hint: In mg per 100 g droge grond (gebruikelijke methode van de Waalse labo's).
+      k_mg_100g:
+        name: Kalium (K)
+        short: K
+        hint: In mg per 100 g droge grond.
+      mg_mg_100g:
+        name: Magnesium (Mg)
+        short: Mg
+        hint: In mg per 100 g droge grond.
+      ca_mg_100g:
+        name: Calcium (Ca)
+        short: Ca
+        hint: In mg per 100 g droge grond. Te lezen samen met de pH.
+      cec_meq_100g:
+        name: Uitwisselingscapaciteit (CEC)
+        short: CEC
+        hint: "In meq per 100 g: het vermogen van de bodem om voedingsstoffen vast te houden."
+      sand_pct:
+        name: Zand
+        short: Zand
+        hint: Deeltjes van 0,05 tot 2 mm, in % van de fijne aarde.
+      silt_pct:
+        name: Leem
+        short: Leem
+        hint: Deeltjes van 0,002 tot 0,05 mm, in %.
+      clay_pct:
+        name: Klei
+        short: Klei
+        hint: Deeltjes kleiner dan 0,002 mm, in %.
+    bands:
+      low: Laag
+      ok: Goed
+      high: Hoog
+    interpretation:
+      ph_water:
+        low: Zure bodem. De voedingsstoffen zijn minder beschikbaar en het bodemleven vertraagt; de meeste fruitbomen en groenten verkiezen een hogere pH. Bekalken kan helpen, volgens het advies van je labo. Blauwe bessen en heideplanten voelen zich er thuis.
+        ok: Bereik dat past bij de meeste fruitbomen, struiken en groenten. Heideplanten (blauwe bessen, rododendrons) verkiezen het zuurder.
+        high: "Basische bodem, vaak kalkrijk. IJzer en sommige sporenelementen worden minder beschikbaar: bij gevoelige planten (blauwe bessen bijvoorbeeld) verkleuren de bladeren geel. Kies kalkverdragende soorten."
+      ph_kcl:
+        low: "Lage pH KCl: de reservezuurtegraad is hoog en de bodem verzuurt gemakkelijk. Onder 5 kan aluminium giftig worden voor de wortels. Grasland en bomen hebben genoeg aan 5,5 tot 6; een moestuin mikt eerder op 6,3 tot 6,9."
+        ok: "Matige reservezuurtegraad: een eerder stabiele bodem. Het optimum gaat van 5,5 tot 6 onder grasland en bomen tot ongeveer 6,5 voor een moestuin."
+        high: "Hoge pH KCl: bodem rijk aan actieve kalk of sterk bekalkt."
+      organic_matter_pct:
+        low: "Weinig organische stof: onder 2 % organische koolstof (ongeveer 3,4 % organische stof) wordt de bodemstructuur kwetsbaar en houdt de bodem water en voedingsstoffen slecht vast. Mulch, compost en groenbedekkers laten ze langzaam stijgen."
+        ok: Voldoende organische stof voor een tuin- of boomgaardbodem. Mulch en bomen houden ze op peil en laten ze toenemen.
+        high: Veel organische stof, typisch voor oude tuinen, blijvend grasland en bosbodems. Niets toe te voegen. Is de bodem koud of zuur, dan breekt ze langzaam af.
+      c_n_ratio:
+        low: "Lage C/N-verhouding: de organische stof breekt snel af en geeft veel stikstof vrij, maar de humus vernieuwt weinig. Breng koolstofrijk materiaal aan (stro, houtsnippers)."
+        ok: "Evenwichtige C/N-verhouding: de organische stof breekt in een goed tempo af en voedt de planten."
+        high: "Hoge C/N-verhouding: de afbraak verloopt trager en in de moestuin kunnen de micro-organismen stikstof « lenen » van de groenten; rijpe compost, groenbemesters en vlinderbloemigen herstellen het evenwicht. Onder bomen en een houtmulch is een C/N tot ongeveer 20 normaal en vraagt het niets."
+      p_mg_100g:
+        low: "Weinig fosfor: dat kan de beworteling en de bloei van jonge planten afremmen. Compost, rijpe mest of een aangepaste gift volgens het labo; mycorrhiza helpen."
+        ok: Voldoende fosfor voor de meeste teelten en bomen.
+        high: "Veel fosfor: toevoegen is zinloos. Een overmaat hindert het bodemleven en vervuilt het water; sommige planten van arme bodems verdragen het slecht."
+      k_mg_100g:
+        low: "Weinig kalium: dat weegt op de vruchtzetting en de weerstand tegen ziekten. Houtas (met mate), compost, rijpe mest."
+        ok: Voldoende kalium.
+        high: "Veel kalium: dat kan de opname van magnesium hinderen. Geen gift."
+      mg_mg_100g:
+        low: "Weinig magnesium: de bladeren worden geel tussen de nerven. Een magnesiumhoudende bodemverbeteraar kan helpen, vooral bij een lage pH."
+        ok: Voldoende magnesium.
+        high: "Veel magnesium: niets toe te voegen. Controleer de verhouding kalium op magnesium (ideaal tussen 1 en 2): te veel magnesium kan de opname van kalium hinderen."
+      ca_mg_100g:
+        low: "Weinig calcium, vaak samen met een lage pH: de bodem mist structuur. Kijk naar de pH voor je ingrijpt; bekalken kan nuttig zijn."
+        ok: Voldoende calcium.
+        high: "Veel calcium: vaak een kalkrijke bodem. Te lezen samen met de pH."
+      cec_meq_100g:
+        low: "Lage uitwisselingscapaciteit: de bodem houdt voedingsstoffen slecht vast (zandige of humusarme bodem). Geef weinig en vaak, en verhoog de organische stof."
+        ok: "Gemiddelde uitwisselingscapaciteit: voedingsstoffen worden goed vastgehouden."
+        high: "Hoge uitwisselingscapaciteit: bodem rijk aan klei of humus, die voedingsstoffen en water goed vasthoudt."
+    texture:
+      classes:
+        sand:
+          name: Zand
+          description: Zeer doorlatend, warmt snel op, houdt weinig water en voedingsstoffen vast. Veel organische stof en mulch doen het goed.
+        loamy_sand:
+          name: Lemig zand
+          description: Licht en gemakkelijk te bewerken, maar droogt snel uit. Organische stof verbetert het vasthouden van water.
+        sandy_loam:
+          name: Zandleem
+          description: Soepel, goed doorlatend, warmt snel op. Een goede bodem voor boomgaard en moestuin.
+        loam:
+          name: Leem (loam)
+          description: "Het evenwicht tussen zand, leem en klei: tegelijk doorlatend en vochthoudend. Het ideaal van elke tuinier."
+        silt_loam:
+          name: Leem
+          description: Vruchtbaar en houdt water goed vast, maar gevoelig voor verslemping (korst aan het oppervlak) en verdichting. Houd hem bedekt.
+        silt:
+          name: Fijne leem (silt)
+          description: "Zeer fijn, vruchtbaar maar kwetsbaar: verslemping en erosie als de bodem kaal blijft."
+        sandy_clay_loam:
+          name: Zandige kleileem
+          description: Vrij zwaar maar doorlatend dankzij het zand. Laat zich in het goede seizoen goed bewerken.
+        clay_loam:
+          name: Kleileem
+          description: Vruchtbaar, houdt water en voedingsstoffen vast; zwaar als hij nat is, hard als hij droog is.
+        silty_clay_loam:
+          name: Siltige kleileem
+          description: Vruchtbaar, zwaar en traag om op te warmen. Bewerk hem niet als hij doorweekt is.
+        sandy_clay:
+          name: Zandige klei
+          description: "Zwaar ondanks het zand: plakkerig als ze nat is, hard als ze droog is."
+        silty_clay:
+          name: Siltige klei
+          description: Zeer zwaar, houdt water vast, slecht verlucht. Kies planten die natte voeten verdragen.
+        clay:
+          name: Klei
+          description: Houdt water en voedingsstoffen vast maar verdicht, raakt in de winter verzadigd en wordt in de zomer hard. Bewerk ze niet als ze nat is; heuvelbedden en organische stof verbeteren ze.
+    points:
+      default_label: Punt %{number}
+      intro: Een punt is een plek waar je grond neemt (of genomen hebt), met de resultaten van het labo.
+      suggest: Plaatsen voorstellen
+      add: Een punt toevoegen
+      read_only: Je ziet de staalnamepunten van deze kaart. Alleen bewerkers kunnen er toevoegen.
+      empty: Nog geen punten. Laat Terranova voorstellen waar je stalen neemt, of zet de punten zelf op de kaart.
+      count:
+        zero: Geen punt
+        one: 1 punt
+        other: "%{count} punten"
+      sampled_count:
+        one: 1 bemonsterd
+        other: "%{count} bemonsterd"
+      status:
+        planned: Te bemonsteren
+        sampled: Bemonsterd
+      sampled_on: Bemonsterd op %{date}
+      depth: "%{from} tot %{to} cm"
+      ai_pending: Waarden van je AI om na te kijken
+      no_photo: Nog geen foto
+      photos_count:
+        one: 1 foto
+        other: "%{count} foto's"
+      results_count:
+        zero: Geen resultaten
+        one: 1 resultaat
+        other: "%{count} resultaten"
+      not_placed: Niet op de kaart geplaatst
+      placing_new: Klik op de kaart om het staalnamepunt te plaatsen.
+      placing_banner: Klik op de kaart om « %{name} » te plaatsen.
+      placed: Punt geplaatst.
+      moved: Punt verplaatst.
+    abundances:
+      rare: Zeldzaam
+      present: Aanwezig
+      frequent: Talrijk
+      dominant: Dominant
+    indicators:
+      compaction:
+        label: Verdichte bodem
+        hint: "Compacte bodem: water en lucht circuleren slecht, de wortels raken moeilijk diep. Verlucht (grelinette, diepwortelende planten) en loop er niet op als hij nat is."
+      waterlogging:
+        label: Verzadigde bodem
+        hint: Het water blijft staan en de wortels krijgen te weinig zuurstof. Draineer, plant op een heuvelbed of kies soorten van natte bodems.
+      acidic:
+        label: Zure bodem
+        hint: "Lage pH: sommige voedingsstoffen zijn minder beschikbaar. Te bevestigen met een analyse (pH)."
+      calcareous:
+        label: Kalkrijke bodem
+        hint: "Hoge pH, rijk aan calcium: kies kalkverdragende soorten."
+      nitrogen_rich:
+        label: Rijk aan stikstof
+        hint: Veel beschikbare stikstof (mest, oude stortplaats, bewerkte bodem). Weinig gift nodig.
+      nitrogen_poor:
+        label: Arm aan stikstof
+        hint: "Weinig beschikbare stikstof: vlinderbloemigen, groenbemesters en compost helpen."
+      disturbed:
+        label: Omgewoelde bodem
+        hint: "Bewerkte of verstoorde bodem: pionierplanten koloniseren de kale grond. Bedek hem (mulch, groenbemesters)."
+      dry:
+        label: Droge bodem
+        hint: Lichte of doorlatende bodem die snel uitdroogt. Dikke mulchlaag en droogteverdragende planten.
+      fertile:
+        label: Vruchtbare bodem
+        hint: Rijke en levende bodem, met een goede biologische activiteit.
+      trampled:
+        label: Betreding
+        hint: "Vaak gebruikte doorgangen (voeten, dieren, machines): de bodem is aan het oppervlak verdicht."
+    panel:
+      intro: "Begrijp je bodem voor je plant: waar je stalen neemt, wat je aan het labo vraagt, wat de resultaten zeggen en de planten die er al groeien."
+      tabs:
+        guide: Gids
+        points: Punten
+        compare: Vergelijken
+        plants: Planten
+      show_on_map: Op de kaart
+      loading: Laden…
+      load_failed: De bodemgegevens konden niet geladen worden. Probeer opnieuw.
+      retry: Opnieuw proberen
+    guide:
+      lead: "De staalname telt meer dan de analyse: een slecht staal geeft een fout resultaat. Deze gids is vrij toegankelijk."
+      cta: Mijn staalnamepunten voorbereiden
+      sections:
+        why:
+          title: Waarom de bodem analyseren?
+          intro: "Een analyse zegt wat de bodem echt bevat: zijn zuurtegraad (pH), zijn rijkdom aan organische stof, zijn voedingsstoffen en zijn textuur. Ze voorkomt dat je op goed geluk plant of voor niets bekalkt of bemest, en ze brengt de terreinen aan het licht waar je beter geen voedsel teelt (zware metalen, oude stortplaats)."
+        when:
+          title: Wanneer stalen nemen?
+          steps:
+            s1: "Bij voorkeur in de herfst of op het eind van de winter, als de bodem opgedroogd is: niet bevroren, niet doorweekt, niet uitgedroogd."
+            s2: Wacht minstens drie maanden na een bekalking, een gift van compost of mest, of een kunstmest.
+            s3: Laat om de drie à vijf jaar een nieuwe analyse doen, in hetzelfde seizoen, om de evolutie te volgen.
+        where:
+          title: Waar stalen nemen?
+          intro: "Een staal vertegenwoordigt een homogene zone: dezelfde bodem, dezelfde begroeiing, dezelfde geschiedenis. Een moestuin, een boomgaard en een weide zijn drie stalen."
+          steps:
+            s1: "Laat Terranova in het tabblad « Punten » plaatsen voorstellen: het verdeelt de punten over het terrein, ver van de rand, de gebouwen, het water en de paden."
+            s2: Vermijd de voet van hagen en alleenstaande bomen, oude vuurplaatsen, composthopen, drinkbakken, dierenpaden, de voet van dakgoten en opgehoogde grond.
+            s3: Neem meer stalen boven een hectare, of als het terrein sterk varieert (helling, kuil, oude waterloop).
+        how:
+          title: Hoe stalen nemen?
+          intro: "Elk staal is een mengsel: meerdere steken in de zone, samengebracht in een schone emmer."
+          steps:
+            s1: "Materiaal: een spade of een grondboor in inox, een schone plastic emmer (geen gegalvaniseerd metaal), een schone zak of doos, een stift."
+            s2: Loop zigzag door de zone en neem 10 tot 15 steken, elk op meer dan 5 m van een obstakel.
+            s3: "Schuif bij elke steek de bladeren en het gras opzij en snijd dan een V-vormige plak grond uit: 20 cm diep in een moestuin, een tuin of een boomgaard, 10 cm onder een blijvend grasland."
+            s4: Breng alle steken samen in de emmer, haal stenen en dikke wortels eruit, meng, en vul dan de zak met ongeveer 500 g van dat mengsel.
+            s5: "Label: zone, diepte, datum. Noteer het ook in Terranova, bij het overeenkomstige punt."
+        ask:
+          title: Wat vraag je aan het labo?
+          intro: "Kies een erkend bodemlabo (in Wallonië groepeert het netwerk Requasud er meerdere) en zijn formule « tuin » of « boomgaard ». Vraag minstens:"
+          steps:
+            s1: de pH water en de pH KCl;
+            s2: de organische stof (of de organische koolstof) en de C/N-verhouding;
+            s3: fosfor (P), kalium (K), magnesium (Mg) en calcium (Ca);
+            s4: de uitwisselingscapaciteit (CEC);
+            s5: "de textuur (korrelgrootte: zand, leem, klei);"
+            s6: "als het terrein een verleden heeft (oude volkstuin, wegberm, industrie, opgehoogde grond, loodverf): de zware metalen (lood, cadmium, zink, arseen…), voor je voedsel plant."
+          note: "In Wallonië geeft de Banque de données de l'état des sols (BDES) aan of een perceel bekendstaat als verdacht of vervuild: raadpleeg ze voor je investeert."
+        jar:
+          title: Geen analyse? De pottest
+          intro: "Een gratis schatting van de textuur met een doorzichtige pot:"
+          steps:
+            s1: Vul de pot voor een derde met verkruimelde grond zonder stenen, en dan met water tot driekwart. Voeg een lepel afwasmiddel toe.
+            s2: Sluit hem, schud drie minuten krachtig en zet de pot dan op een tafel zonder hem aan te raken.
+            s3: "Markeer na 1 minuut de hoogte van de bezinking: dat is het zand. Markeer na 2 uur de volgende: de leem. Na 24 uur is de laatste laag de klei."
+            s4: "Deel elke laag door de totale hoogte om percentages te krijgen en voer ze dan in bij een punt: Terranova leidt er de textuurklasse uit af."
+        after:
+          title: Na de staalname
+          steps:
+            s1: Stuur het staal binnen twee dagen naar het labo, koel en beschut tegen licht, met het aanvraagformulier.
+            s2: "Open bij ontvangst van het verslag het punt in het tabblad « Punten »: voer de waarden in en voeg de pdf toe."
+            s3: Het tabblad « Vergelijken » zet je punten naast elkaar en situeert elke waarde (laag, goed, hoog).
+    suggestions:
+      title: Waar stalen nemen?
+      hint: Terranova verdeelt de punten over je terrein, ver van de rand, de gebouwen, het water en de paden.
+      count: Aantal punten
+      run: Berekenen
+      running: Berekenen…
+      needs_boundary: "Teken eerst de omtrek van het terrein (paneel Terrein): de suggesties zijn erop gebaseerd."
+      result:
+        one: 1 plaats voorgesteld op %{area} bruikbaar terrein, op meer dan %{edge} m van de rand en %{obstacle} m van de gebouwen, het water en de paden.
+        other: "%{count} plaatsen voorgesteld op %{area} bruikbaar terrein, op meer dan %{edge} m van de rand en %{obstacle} m van de gebouwen, het water en de paden."
+      fewer: Het bruikbare terrein laat maar %{found} plaatsen toe van de %{wanted} gevraagde.
+      none: "Geen bruikbare plaats: het terrein is te klein of te vol om die afstanden te houden."
+      accept: Deze punten toevoegen
+      cancel: Annuleren
+      added:
+        one: 1 punt toegevoegd.
+        other: "%{count} punten toegevoegd."
+    sample:
+      label: Naam van het punt
+      status: Toestand
+      sampled_on: Datum van de staalname
+      depth: Diepte (cm)
+      depth_from: Van
+      depth_to: tot
+      lab: Labo
+      lab_placeholder: Naam van het labo
+      lab_reference: Referentie van het verslag
+      notes: Notities
+      notes_placeholder: Zone, begroeiing, helling, wat je zag tijdens het graven…
+      results: Resultaten van het labo
+      results_hint: Neem over wat de verslagen aangeven (of laat ze lezen door je AI) en laat leeg wat ontbreekt. Komma of punt, allebei goed.
+      groups:
+        acidity: Zuurtegraad
+        organic: Organische stof
+        minerals: Voedingsstoffen
+        texture: Textuur, in % van de fijne aarde
+        others: Andere waarden van het labo
+      reports: Verslagen van het labo
+      reports_none: "Geen verslag toegevoegd. Eén pdf per analyse: standaard, zware metalen…"
+      photos:
+        title: Foto's van het punt
+        always: Altijd een foto van het gat
+        missing: "Dit punt is bemonsterd maar heeft nog geen foto. Het gat, de boorkern op de grond, het profiel naast een meetlat: dat is het enige geheugen van deze bodem op die dag, en je AI kan het lezen."
+        planned: "Fotografeer bij de staalname het gat en de boorkern op de grond: kleur, stenen, wortels en watersporen zijn er jaren later nog op te lezen."
+        hint: Op de telefoon opent « Een foto toevoegen » ook de camera. Een foto zonder gps-positie wordt op het punt geplaatst.
+        add: Een foto toevoegen
+        link: Foto's van de kaart koppelen
+        unlink: Deze foto van het punt loskoppelen
+        failed: Mislukt
+        picker_title: Foto's van het punt « %{label} »
+        picker_intro: Vink de foto's aan die op dit punt genomen zijn. De dichtstbijzijnde komen eerst; een foto die al aan een ander punt gekoppeld is, wordt hierheen verplaatst.
+        loading: Foto's laden…
+        none_on_map: De kaart heeft nog geen foto. Voeg er een toe vanaf het punt.
+        distance: op %{meters} m
+        at_other: Gekoppeld aan « %{label} »
+        here: Gekoppeld aan dit punt
+        cancel: Annuleren
+        save:
+          zero: Geen foto koppelen
+          one: 1 foto koppelen
+          other: "%{count} foto's koppelen"
+        linked:
+          zero: Het punt heeft geen foto meer.
+          one: 1 foto gekoppeld aan het punt.
+          other: "%{count} foto's gekoppeld aan het punt."
+      reports_hint: PDF, hoogstens 15 MB per stuk. Je kunt er meerdere kiezen.
+      reports_full: Hoogstens %{max} verslagen per punt.
+      reports_added:
+        one: Verslag toegevoegd.
+        other: "%{count} verslagen toegevoegd."
+      report_add: Een pdf toevoegen
+      report_add_more: Nog een pdf toevoegen
+      report_open: Openen
+      report_remove: Verwijderen
+      report_uploading: Versturen…
+      report_confirm_remove: « %{name} » van dit punt verwijderen?
+      others_hint: "Zware metalen, totale stikstof, natrium…: alles wat het verslag nog meer geeft, zoals het labo het schrijft."
+      other_name: Parameter
+      other_value: Waarde
+      other_unit: Eenheid
+      other_add: Een waarde toevoegen
+      other_remove: Deze waarde verwijderen
+      ai:
+        title: De verslagen laten lezen door je AI
+        intro: Je AI (Claude, ChatGPT, Le Chat…) leest de pdf's en stelt elke waarde voor, met omgerekende eenheden. Jij controleert ze hier, een voor een, voor ze bij de resultaten komen.
+        prompt: Lees de labverslagen van het punt « %{label} » van mijn kaart « %{map} » in Semisto Terranova en stel de resultaten voor.
+        review_title:
+          one: 1 waarde gelezen door je AI
+          other: "%{count} waarden gelezen door je AI"
+        read_from: "Gelezen in: %{reports}"
+        review_hint: "Vergelijk elke waarde met het verslag: houd de juiste, weiger de andere. Alleen de behouden waarden komen bij de resultaten."
+        save_first: "Sla eerst je wijzigingen aan het punt op: een waarde behouden laadt het formulier opnieuw."
+        current: Huidige waarde
+        replaces: vervangen door
+        refuse_all: Alles weigeren
+        kept:
+          one: 1 waarde behouden.
+          other: "%{count} waarden behouden."
+      position: Positie
+      placed: Op de kaart geplaatst
+      place: Op de kaart plaatsen
+      move: Verplaatsen
+      locate: Bekijken op de kaart
+      save: Opslaan
+      saving: Opslaan…
+      saved: Punt opgeslagen.
+      unsaved: Niet-opgeslagen wijzigingen
+      delete: Dit punt verwijderen
+      confirm_delete: Dit punt en zijn resultaten verwijderen?
+      deleted: Punt verwijderd.
+      reading: Lezing van de resultaten
+      reading_empty: Voer resultaten in om hun betekenis te lezen.
+      reading_locked: "De lezing van de resultaten hoort bij het abonnement: zie het tabblad « Vergelijken »."
+      close: Sluiten
+      open: Dit punt openen
+    compare:
+      intro: Je punten naast elkaar, elke waarde gesitueerd ten opzichte van richtwaarden voor een tuin- of boomgaardbodem in België.
+      intro_plain: De resultaten van je punten naast elkaar.
+      empty: Voer de resultaten van minstens één punt in (tabblad « Punten ») om ze hier te vergelijken.
+      measure: Meting
+      texture: Textuurklasse
+      limits: laag < %{low} · hoog > %{high}
+      limits_low: laag < %{low}
+      sources: "Richtwaarden:"
+      explain_hint: Tik op een waarde om te lezen wat ze betekent.
+      explain_title: "%{measure} · %{point}"
+      caveat: "Indicatieve richtwaarden, te bevestigen met het advies van je labo: « laag » of « hoog » is alleen een probleem afhankelijk van wat je wilt planten. Bron van de richtwaarden: %{provenance}."
+      texture_title: Textuur van %{point}
+      texture_parts: "%{sand} % zand, %{silt} % leem, %{clay} % klei"
+      missing: —
+    plants:
+      intro: "De planten die zich vanzelf vestigen, vertellen over de bodem: ridderzuring en weegbree wijzen op verdichting, brandnetel op stikstof, heermoes op water dat blijft staan. Noteer die je ziet."
+      form_title: Een plant noteren
+      species: Waargenomen plant
+      species_placeholder: Paardenbloem, ridderzuring, heermoes…
+      abundance: Abundantie
+      notes: Notitie (optioneel)
+      add: Noteren
+      add_placed: Op een precieze plek noteren
+      placing_banner: Klik op de kaart om « %{name} » te plaatsen.
+      added: Plant genoteerd.
+      deleted: Waarneming verwijderd.
+      suggestion_catalog: Bio-indicator
+      suggestion_plant: Plantencatalogus
+      no_match: "Niet in de lijst: je kunt ze toch noteren, onder de naam die jij ze geeft."
+      summary_title: Wat je planten zeggen
+      summary_empty: Noteer een paar planten om te zien wat ze over de bodem suggereren.
+      summary_from: "volgens: %{plants}"
+      caveat: "Het zijn aanwijzingen, geen bewijzen: één losse plant zegt bijna niets, een tapijt van dezelfde plant zegt veel. Te bevestigen met een analyse."
+      observed_title: Je waarnemingen
+      observed_empty: Nog geen plant genoteerd.
+      not_placed: Zonder positie
+      place: Op de kaart plaatsen
+      locate: Bekijken op de kaart
+      confirm_delete: Deze waarneming verwijderen?
+      catalog_title: Gewone bio-indicatorplanten
+      unverified: "?"
+      unverified_short: na te kijken
+      unverified_hint: "Na te kijken: geen enkele open databank bevestigt deze aanwijzing, ze komt uit de permacultuurliteratuur."
+      evidence_title: Waar deze aanwijzingen vandaan komen
+      catalog_hint: "Tik op een aanwijzing om te filteren. Bron: %{provenance}."
+      filter_all: Alle
+      seen: Ik heb ze gezien
+      provenance: "Bron: %{provenance}"
+      read_only: Je ziet de waarnemingen van deze kaart. Alleen bewerkers kunnen er toevoegen.
+      photo:
+        title: Eén plant, van dichtbij
+        help: Een plant noteren op basis van een foto
+        intro: Voor een plant die je niet herkent, van dichtbij gefotografeerd. Pl@ntNet stelt soorten voor, jij kiest de juiste, en ze komt op de kaart waar de foto genomen is, met wat ze over de bodem zegt.
+        not_configured: Identificatie via foto is niet ingeschakeld op deze server. Je kunt de plant altijd hieronder bij naam noteren.
+        kept: De eerste foto wordt bij de plant bewaard, in de foto's van de kaart.
+        position_exif: Positie gelezen uit de foto.
+        position_device: Positie van je telefoon op het moment van de foto.
+        no_position: "Geen positie in deze foto: je plaatst de plant zelf op de kaart."
+        in_list: Bio-indicator
+        not_in_list: "Niet in de lijst van bio-indicatoren: ze wordt genoteerd zonder aanwijzing over de bodem."
+        save: Noteren op de plek van de foto
+        save_and_place: Noteren en dan plaatsen
+        back: Een andere soort kiezen
+        saved: « %{name} » is op de kaart genoteerd.
+        open: De foto van « %{name} » bekijken
+      ai:
+        title: Een foto laten lezen door je AI
+        intro: Fotografeer een hoekje van het terrein met zijn wilde planten, allemaal samen. Je AI (Claude, ChatGPT, Le Chat…) herkent er elke soort op en zegt wat ze over de bodem vertelt; jij houdt wat juist is.
+        take: Een foto nemen
+        choose: Foto's kiezen
+        sending: "%{name} versturen…"
+        waiting_title:
+          one: 1 foto wacht op je AI
+          other: "%{count} foto's wachten op je AI"
+        ask: "Vraag je AI:"
+        prompt: Lees de bio-indicatorfoto's van mijn kaart « %{map} » in Semisto Terranova en stel de wilde planten voor die je erop ziet.
+        copy: Kopiëren
+        copied: Gekopieerd
+        connect: Is je AI nog niet gekoppeld aan Terranova? Koppel ze via je account.
+        connect_link: Mijn AI koppelen
+        not_placed: "Zonder positie: plaats ze, de planten komen daar terecht."
+        place: Plaatsen
+        open_photo: De foto bekijken
+        review_title: Wat je AI gezien heeft
+        review_hint: "Houd de planten die jij ook herkent, weiger de andere: alleen die je houdt, tellen mee voor de bodem."
+        proposed_by: Voorgesteld door je AI
+        keep: Houden
+        refuse: Weigeren
+        keep_all: Alles houden
+        kept:
+          one: 1 plant behouden.
+          other: "%{count} planten behouden."
+        refused: Voorstel geweigerd.
+        read_title:
+          one: 1 foto al gelezen
+          other: "%{count} foto's al gelezen"
+        confidence:
+          high: Zeker
+          medium: Waarschijnlijk
+          low: Na te kijken

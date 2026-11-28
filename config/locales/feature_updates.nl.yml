@@ -1,0 +1,112 @@
+nl:
+  feature_updates:
+    default_author: De AI
+    region: Wijzigingen voorgesteld door een AI
+    title:
+      one: "%{author} stelt voor 1 element te wijzigen"
+      other: "%{author} stelt voor %{count} elementen te wijzigen"
+    title_deletions:
+      one: "%{author} stelt voor 1 element te verwijderen"
+      other: "%{author} stelt voor %{count} elementen te verwijderen"
+    cta: "Er verandert niets zonder jouw akkoord: bekijk ze, veld per veld."
+    viewer_hint: Een bewerker van de kaart moet ze nakijken voor ze toegepast worden.
+    batch_count:
+      one: 1 element
+      other: "%{count} elementen"
+    no_summary: Voorstel zonder samenvatting
+    show_items: Toon de elementen
+    hide_items: Verberg de elementen
+    focus: Bekijk op de kaart
+    accept: Aanvaarden
+    reject: Weigeren
+    adjust: Aanpassen
+    accept_adjusted: Aanvaarden met deze waarden
+    cancel_adjust: Annuleren
+    accept_all:
+      one: Aanvaarden
+      other: Alles aanvaarden (%{count})
+    reject_all:
+      one: Weigeren
+      other: Alles weigeren
+    confirm_reject_all:
+      one: Deze wijziging weigeren?
+      other: De %{count} wijzigingen van dit voorstel weigeren?
+    delete: Verwijderen
+    keep: Behouden
+    delete_all:
+      one: Verwijderen
+      other: Alles verwijderen (%{count})
+    keep_all:
+      one: Behouden
+      other: Alles behouden
+    confirm_keep_all:
+      one: Dit element op de kaart behouden?
+      other: De %{count} elementen op de kaart behouden?
+    deleted: Element naar de prullenbak verplaatst. ⌘Z (Ctrl+Z) zet het terug op de kaart.
+    kept: "Verwijdering geweigerd: het element blijft op de kaart."
+    kept_all:
+      one: 1 element op de kaart behouden.
+      other: "%{count} elementen op de kaart behouden."
+    deleted_all:
+      one: 1 element naar de prullenbak verplaatst. ⌘Z (Ctrl+Z) zet het terug op de kaart.
+      other: "%{count} elementen naar de prullenbak verplaatst. ⌘Z (Ctrl+Z) zet ze terug op de kaart."
+    deletion: Dit element van de kaart verwijderen
+    deletion_title: Verwijdering voorgesteld door %{author}
+    deletion_hint: "Aanvaarden verplaatst het naar de prullenbak, met zijn foto's, logboek en oogsten: ⌘Z (Ctrl+Z) zet het terug op de kaart."
+    accepted: "Wijziging aanvaard: het element is bijgewerkt."
+    rejected: "Wijziging geweigerd: het element blijft zoals het is."
+    accepted_all:
+      one: 1 element gewijzigd.
+      other: "%{count} elementen gewijzigd."
+    rejected_all:
+      one: 1 wijziging geweigerd.
+      other: "%{count} wijzigingen geweigerd."
+    failed:
+      one: "1 wijziging kon niet toegepast worden: %{message}"
+      other: "%{count} wijzigingen konden niet toegepast worden, bijvoorbeeld: %{message}"
+    inspector_title: Wijziging voorgesteld door %{author}
+    rationale: Waarom
+    before: Voor
+    after: Na
+    empty_value: (leeg)
+    removed_value: (verwijderd)
+    new_position: Nieuwe positie op de kaart
+    adjust_hint: Pas de voorgestelde waarden aan indien nodig, en aanvaard dan.
+    fields:
+      name: Naam
+      notes: Notities
+      tags: Labels
+      geometry: Positie
+      planted_on: Plantdatum
+      species_id: Soort
+      variety_id: Ras
+      training: Snoeivorm
+      graft_form: Vorm van de geënte fruitboom
+      trunk_height: Stamhoogte (m)
+      measured_height: Gemeten hoogte (m)
+      crown_width: Gemeten kroonbreedte (m)
+      trunk_girth: Stamomtrek op 1,30 m (cm)
+      measured_on: Datum van de meting
+      rootstock_vigor: Groeikracht van de onderstam
+      rootstock: Onderstam
+      count: Aantal planten
+      number: Nummer
+      planted_on_precision: Nauwkeurigheid van de datum
+      functions: Functies
+      height_m: Hoogte (m)
+      roof: Dak
+      eaves_m: Hoogte van de dakgoten (m)
+      ridge: Richting van de nok
+      roof_flip: Omgekeerd dakvlak
+    precisions:
+      year: Alleen het jaar
+      unknown: Datum onbekend
+    history:
+      title: Wijzigingen voorgesteld door een AI
+      accepted: Aanvaard door %{name} op %{date}
+      accepted_adjusted: Aangepast en aanvaard door %{name} op %{date}
+      rejected: Geweigerd door %{name} op %{date}
+      proposed_by: Voorgesteld door %{author}
+      someone: een bewerker
+    errors:
+      invalid: "Deze wijziging zou het element ongeldig maken: %{errors}."

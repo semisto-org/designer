@@ -1,0 +1,304 @@
+nl:
+  activerecord:
+    attributes:
+      map:
+        lead: De projectmanager
+        board_section: De sectie
+      board_section:
+        name: De naam van de sectie
+      task:
+        starts_on: Het begin
+    errors:
+      models:
+        map:
+          attributes:
+            lead:
+              not_a_participant: moet deel uitmaken van het team of van de kaart
+            board_section:
+              not_in_this_column: moet een sectie van de kolom van het project zijn
+        board_section:
+          too_many_sections: Een kolom telt maximaal %{count} secties.
+        task:
+          attributes:
+            starts_on:
+              after_due: moet vóór de einddatum liggen
+  team_board:
+    nav: Bord
+    title: Bord van het team
+    settings: Instellingen van het team
+    switcher:
+      open: Van team wisselen
+      title: Mijn teams
+      current: Geopend team
+      create: Nieuw team
+    follow_up_list: Opvolging van het project
+    season_list: Kalender van het seizoen
+    phases:
+      request: Aanvraag
+      offer: Offerte
+      design: Ontwerp
+      implementation: Uitvoering
+      co_management: Co-beheer
+      completed: Afgerond
+    requests:
+      title: Nieuwe aanvragen
+      empty: Geen aanvragen in afwachting. De aanvragen van je formulier komen hier binnen.
+      no_form: Het team heeft nog geen aanvraagformulier. Open het, zodat aanvragen rechtstreeks hier binnenkomen.
+      open_form: Het formulier openen
+      received: ontvangen %{when}
+      statuses:
+        new: Nieuw
+        called: Gebeld
+        visited: Bezocht
+        offer_sent: Offerte verstuurd
+      status_label: Hoe ver staan we
+      photos:
+        one: 1 foto
+        other: "%{count} foto's"
+      qualify: Kwalificeren
+      qualify_title: De aanvraag van %{name} kwalificeren
+      qualify_hint: Er wordt een teamkaart aangemaakt met de omtrek van de percelen, de vooraf ingevulde projectfiche en de foto's. Ze komt in de tijdlijn onder « Aanvraag ».
+      qualify_lead: Projectmanager
+      qualify_submit: De kaart aanmaken
+      qualified: De kaart « %{name} » staat in de tijdlijn.
+      reply: Antwoorden
+      reply_subject: Uw projectaanvraag
+      decline: Weigeren
+      decline_title: De aanvraag van %{name} weigeren
+      decline_hint: De aanvraag verdwijnt van het bord. Ze blijft leesbaar in « Aanvragen ».
+      decline_note: Waarom? (voor het team)
+      decline_placeholder: Te ver, buiten ons vak, geen budget…
+      decline_submit: De aanvraag weigeren
+      details: De aanvraag bekijken
+      water: water
+      wants: Verwacht %{list}.
+      services:
+        design: het ontwerp
+        planting: de aanplant
+        follow_up: een opvolging
+        training: een opleiding
+        advice: een adviesbezoek
+      no_outline: Plek te situeren
+      declined: De aanvraag van %{name} is geweigerd.
+    frieze:
+      left_to_invoice: "%{amount} te factureren"
+      left_to_invoice_hint: Het projectbudget dat nog niet aan de klant gefactureerd is, excl. btw
+      title: De projecten
+      empty_column: Sleep een project hierheen
+      empty: Geen kaarten in het team. Een kaart die aan het team wordt toevertrouwd, komt hier onder « Ontwerp ».
+      days:
+        one: 1 d
+        other: "%{count} d"
+      in_column_since: Sinds %{count} dagen in deze kolom
+      on_hold: In de wacht
+      show_on_hold: Projecten in de wacht bekijken (%{count})
+      hide_on_hold: Projecten in de wacht verbergen
+      closed: Zonder vervolg (%{count})
+      closed_one: Zonder vervolg
+      show_old:
+        one: 1 ouder project bekijken
+        other: De %{count} andere bekijken
+      hide_old: De oudste inklappen
+      unfold_completed:
+        zero: « Afgerond » uitklappen (geen project)
+        one: « Afgerond » uitklappen (1 project)
+        other: « Afgerond » uitklappen (%{count} projecten)
+      fold_completed: « Afgerond » opzij inklappen
+      promised: Beloofd op %{date}
+      promised_what: "%{what} beloofd op %{date}"
+      menu: Acties voor « %{name} »
+      move_to: Verplaatsen naar
+      settings: Het project
+      open_map: De kaart openen
+      move_title: Naar %{phase}
+      move_hint: "De volgende stap houdt het project levend: hij wordt een taak van de kaart, en de persoon krijgt een e-mail."
+      next_step: Volgende stap
+      next_step_placeholder: De klant bellen, de offerte versturen, het plan opleveren…
+      who: Wie
+      due_on: Tegen
+      move_submit: Verplaatsen
+      step_title: De volgende stap van « %{name} »
+      add_step: De stap vastleggen
+      complete_hint: "Het project is opgeleverd: het gaat naar « Afgerond » en telt niet meer mee in ieders werklast."
+      in_days:
+        "7": Over een week
+        "14": Over twee weken
+        "30": Over een maand
+      next_step_examples:
+        request: De persoon bellen, het bezoek plannen…
+        offer: De offerte versturen, opvolgen…
+        design: Terreinopmeting, het plan opleveren…
+        implementation: De aanleg voorbereiden, het plantgoed bestellen…
+        co_management: Opvolgingsbezoek, vormsnoei…
+        completed: De foto's naar de klant sturen…
+      move_without_step: Verplaatsen zonder stap
+      saved: Het is opgeslagen.
+      error: Dat is niet gelukt. Probeer opnieuw.
+    sections:
+      label: Sectie
+      none: Buiten sectie
+      add: Een sectie toevoegen aan « %{phase} »
+      new_title: Nieuwe sectie in « %{phase} »
+      new_hint: Een sectie ordent de projecten van de kolom in jullie eigen groepen. « In de wacht » blijft altijd onderaan.
+      rename_title: De sectie hernoemen
+      name: Naam van de sectie
+      examples:
+        request: Terug te bellen, bezoek gepland…
+        offer: Op te stellen, verstuurd…
+        design: Pre-design, gedetailleerd ontwerp…
+        implementation: Voorbereiding, aanleg…
+        co_management: Eerste jaar, lichte opvolging…
+        completed: Foto's te versturen…
+      create: De sectie toevoegen
+      save: Hernoemen
+      created: De sectie staat er.
+      rename: Hernoemen
+      up: Omhoog
+      down: Omlaag
+      delete: De sectie verwijderen
+      delete_confirm: De sectie « %{name} » verwijderen?
+      delete_body: De projecten blijven in de kolom, buiten sectie.
+      deleted: Sectie verwijderd.
+      menu: Acties voor de sectie « %{name} »
+      place_in: Onderbrengen in
+      on_hold: In de wacht
+      on_hold_hint: "Altijd onderaan de kolom: de projecten in de wacht, die hun sectie houden voor als ze weer opstarten."
+      drop_to_hold: Zet hier neer om in de wacht te zetten
+      hold: In de wacht zetten
+      wake: Het project weer opstarten
+    preview:
+      open: Het overzicht van « %{name} » bekijken
+      loading: We verzamelen het project…
+      error: Het overzicht opent niet. Probeer opnieuw.
+      since:
+        zero: sinds vandaag
+        one: sinds 1 dag
+        other: sinds %{count} dagen
+      stuck: "Het is al even geleden: wat is de volgende stap?"
+      timeline: Waar het project staat
+      next: De volgende actie
+      no_next: Geen gedateerde actie. Leg de volgende stap vast, zodat niemand zich afvraagt wat er komt.
+      set_next: De volgende stap vastleggen
+      due: tegen %{date}
+      overdue_due: te laat, gepland op %{date}
+      nobody: Niemand
+      overdue:
+        one: 1 actie te laat op dit project
+        other: "%{count} acties te laat op dit project"
+      coming: Daarna
+      done: Al gedaan
+      no_done: Nog niets afgevinkt.
+      done_on: op %{date}
+      done_by: "%{name}, op %{date}"
+      lists: De takenlijsten
+      list_progress: "%{done} van %{total}"
+      all_tasks: Alle taken
+      people: Wie werkt aan dit project
+      pm: Projectmanager
+      no_pm: Nog geen projectmanager
+      crew_none: Voorlopig niemand anders van het team.
+      promised: Beloofd aan de klant
+      promised_none: Geen datum beloofd aan de klant.
+      season: Het seizoen
+      season_none: Geen ontwerp-, aanleg- of plantstap vastgelegd voor de komende maanden.
+      step_dates: van %{from} tot %{to}
+      goal: "Wat telt voor de klant: %{goal}"
+      request: Aanvraag ontvangen op %{date}
+      offer: De offerte
+      offer_none: Nog geen offerte. Ze wordt berekend op basis van de kaart en de projectfiche.
+      offer_draft: Een lopende offerte, nog niet als versie opgeslagen.
+      offer_status:
+        saved: "%{version} opgeslagen op %{date}, nog niet verstuurd"
+        sent: "%{version} verstuurd op %{date}"
+        accepted: "%{version} aanvaard op %{date}"
+        declined: "%{version} geweigerd op %{date}"
+      open_offer: De offerte openen
+      start_offer: De offerte voorbereiden
+      open_map: De kaart openen
+      settings: Het project instellen
+      read_only: Kaart alleen-lezen (formule)
+    project:
+      title: Het project « %{name} »
+      place_title: De plek « %{name} »
+      lead: Projectmanager
+      lead_hint: Eén persoon, die erover waakt dat het project vooruitgaat.
+      no_lead: Nog geen projectmanager
+      leads: Projectmanager
+      crew: Wie eraan werkt
+      crew_hint: De teamleden die aan dit project werken. Hun gezicht verschijnt op de kaart van het bord.
+      promised: Datum beloofd aan de klant
+      promised_what: Wat er beloofd is
+      promised_what_placeholder: Het plan, de offerte, de aanleg…
+      phase: Fase
+      on_hold: In de wacht zetten
+      on_hold_hint: Het project houdt zijn fase en gaat grijs naar het einde van de kolom.
+      wake: Het project weer opstarten
+      close: Zonder vervolg afsluiten
+      close_hint: Het project verlaat de tijdlijn en blijft leesbaar in « Zonder vervolg », onder de tijdlijn. De kaart verandert niet.
+      closed_since: "Dit project is zonder vervolg afgesloten: %{reason}."
+      close_reason: Waarom?
+      close_note: Een notitie voor later (optioneel)
+      reopen: Het project hervatten
+      closed_reasons:
+        declined: offerte geweigerd
+        no_reply: geen antwoord
+        other: andere reden
+      save: Opslaan
+      own_place: Een plek van het team
+      own_place_hint: "Het educatieve voedselbos, de kwekerij…: geen klant, geen offerte, geen fase. De kaart verlaat de tijdlijn, het seizoen en ieders werklast."
+      place_open: De plek van het team
+      place_summary: Buiten de projecttijdlijn
+      open: Het teamproject
+      edit: Het project instellen
+    places:
+      title: De plekken van het team
+      settings: « %{name} » instellen
+      make_place: Dit is een plek van het team
+      became_place: « %{name} » hoort nu bij de plekken van het team.
+      became_project: « %{name} » komt terug in de tijdlijn.
+    season:
+      title: Het komende seizoen
+      hint: Sleep een stap om hem te verplaatsen, trek aan zijn rand om hem te verlengen.
+      window: plantvenster voor wortelnaakt plantgoed
+      add: Een stap toevoegen
+      add_title: Een stap toevoegen aan « %{name} »
+      add_kind: "Een stap toevoegen: %{kind}"
+      kind: Stap
+      starts_on: Van
+      due_on: tot
+      add_submit: Toevoegen
+      delete: De stap verwijderen
+      edit_title: De stap « %{title} »
+      name: Naam van de stap
+      name_hint: "Optioneel: « Aanplant van de haag », « Participatieve werkdag »…"
+      empty: Geen stappen in de komende twaalf maanden. Voeg het ontwerp, de aanleg of de aanplant van een project toe.
+      continues: De tijdlijn loopt door tot %{month}
+      single_empty: Leg het ontwerp, de aanleg en de aanplant van dit project vast op het komende jaar.
+      today: vandaag
+      project: Project
+      forecast: Prognose
+      forecast_hint: "De offerte is nog niet ondertekend: de stap wordt gestippeld getekend, om de planning af te stemmen, tot je hem bevestigt."
+      forecast_legend: prognose
+      forecast_label: Prognose · %{title}
+      confirm: De stap bevestigen
+      confirmed: Stap bevestigd.
+      forecast_note: "Prognose: te bevestigen als de offerte ondertekend is."
+    steps:
+      design: Ontwerp
+      site: Aanleg
+      plant: Aanplant
+    people:
+      title: Ieders werklast
+      hint: De actieve projecten waarbij iemand betrokken is (in lichtgroen die in de wacht, die niet meetellen) en zijn of haar taken voor de komende vier weken, om te weten of we een nieuwe aanvraag aankunnen.
+      involved:
+        zero: Bij geen enkel actief project betrokken
+        one: Bij 1 actief project betrokken
+        other: Bij %{count} actieve projecten betrokken
+      tasks_soon:
+        one: 1 taak binnen 4 weken
+        other: "%{count} taken binnen 4 weken"
+      overdue:
+        one: waarvan 1 te laat
+        other: waarvan %{count} te laat
+      you: jij
+      dormant: in de wacht

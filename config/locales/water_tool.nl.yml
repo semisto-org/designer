@@ -1,0 +1,60 @@
+nl:
+  relief:
+    water_tool:
+      section: Water op de helling tekenen
+      section_hint: De wadi volgt de hoogtelijn onder je cursor, het reliëf wordt meteen uitgegraven en de regen toont of hij volloopt.
+      kinds:
+        swale: Wadi
+        pond: Poel
+        mound: Heuvel
+      title: Water op de helling tekenen
+      intro: "Het reliëf wordt live uitgegraven: teken, laat het dan regenen om te zien waar het water blijft staan."
+      steps:
+        swale:
+          start: "Beweeg over de helling: de witte lijn volgt de hoogtelijn. Klik (of tik) waar de wadi begint."
+          end: De wadi blijft waterpas. Klik waar hij eindigt. Esc om opnieuw te beginnen.
+        pond:
+          start: Klik (of tik) in het midden van de poel.
+          end: Beweeg weg van het midden en klik dan op de rand van de poel.
+        mound:
+          start: Klik (of tik) in het midden van de heuvel.
+          end: Beweeg weg van het midden en klik dan aan de voet van de heuvel.
+      level: Hoogtelijn op %{altitude} m
+      length: "%{length} m lang"
+      diameter: "%{diameter} m doorsnede"
+      flat: "Hier is geen hoogtelijn: het terrein is vlak, of dit is de rand van het reliëf."
+      restart: Opnieuw beginnen
+      saving: Bezig met uitgraven…
+      close: Sluiten
+      failed: Het werk kon niet worden opgeslagen. Probeer opnieuw.
+      undo_failed: Het werk kon niet worden verwijderd. Probeer opnieuw.
+      done:
+        swale: Wadi getekend
+        pond: Poel gegraven
+        mound: Heuvel aangelegd
+        dug: "Hij staat op je kaart, en het reliëf is mee uitgegraven: de afstroomlijnen lopen er al door."
+      catchment:
+        loading: Stroomgebied berekenen…
+        failed: Het stroomgebied kon hier niet worden berekend.
+        area: "Stroomgebied: %{area} helling stuurt er zijn water naartoe (in het blauw op het reliëf)."
+        fill: "Hij bevat %{capacity}: %{rain} mm regen op dit stroomgebied volstaat om hem te vullen."
+        year: In een gemiddeld jaar valt er %{volume} water op.
+      rain: Laten regenen
+      rain_pause: Regen pauzeren
+      filled: "%{water} van %{capacity} (%{percent} %)"
+      outside:
+        swale: "Zet deze hoogtelijn ter plaatse uit met een waterpas (A-frame of slangwaterpas) voor je graaft: het reliëf klopt tot op enkele centimeters, en het terrein heeft het laatste woord."
+        pond: "Ga voor je graaft kijken waar het water na een regenbui al blijft staan, en peil de bodem tot %{depth}: klei die houdt of zand dat doorlaat?"
+        mound: "Ga voor je de heuvel opwerpt ter plaatse kijken waar het water stroomt: dwars op de helling houdt hij het tegen, in de stroomrichting laat hij het door."
+      rain_check: "Taak toegevoegd: « %{title} »."
+      open_on_map: Op de kaart bekijken
+      undo: Verwijderen
+  earthworks:
+    rain_check:
+      list: Controleren in de regen
+      title: "%{work}: het water gaan bekijken na de volgende flinke bui"
+      notes:
+        default: "Kijk tijdens of net na een flinke regenbui waar het water aankomt, waar het blijft staan en waar het overloopt. Noteer het met « Tijdens de bui » in de Terranova-app op je telefoon: je vergelijkt het dan met wat het reliëf voorspelde."
+        swale: "Kijk tijdens of net na een flinke regenbui of het water de wadi over de hele lengte waterpas vult, of dat het zich verzamelt en via een laag punt overloopt. Noteer het met « Tijdens de bui » in de Terranova-app op je telefoon: je vergelijkt het dan met wat het reliëf voorspelde."
+        pond: "Kijk tijdens of net na een flinke regenbui waar het water de poel in komt, hoe hoog het stijgt en waar de overloop wegloopt. Noteer het met « Tijdens de bui » in de Terranova-app op je telefoon: je vergelijkt het dan met wat het reliëf voorspelde."
+        mound: "Kijk tijdens of net na een flinke regenbui langs waar het water om de heuvel heen loopt en of het geulen in de flanken slijt. Noteer het met « Tijdens de bui » in de Terranova-app op je telefoon: je vergelijkt het dan met wat het reliëf voorspelde."

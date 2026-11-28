@@ -1,0 +1,221 @@
+nl:
+  site_rules:
+    panel_title: Regels en risico's
+    intro: "Wat de wet en de natuur al over je terrein zeggen: de bekende risico's en de stedenbouwkundige regels, met wat dat verandert voor je voedselbos."
+    loading: Regels en risico's lezen…
+    load_error: De regels en risico's konden niet worden geladen.
+    retry: Opnieuw proberen
+    indicative: Indicatief
+    disclaimer: "Deze regels helpen je je plek te lezen, ze zijn geen juridisch advies. Het reglement en het gemeentehuis zijn bindend: vraag een stedenbouwkundig attest (certificat d'urbanisme) aan voordat je een schuilhok, een poel of een omheining plaatst."
+    draw_outline: De omtrek tekenen
+    open_layers: Lagen openen
+    not_configured: De risico's en stedenbouwkundige regels zijn nog niet beschikbaar voor de regio « %{region} ».
+    not_configured_layers: "Intussen gaan deze lagen van de regio erover:"
+    reasons:
+      no_location: Teken de omtrek van je terrein om te lezen wat er van toepassing is.
+      unavailable: De dienst antwoordt op dit moment niet. Probeer het iets later opnieuw.
+      not_configured: Nog niet beschikbaar voor deze regio.
+    risks:
+      title: Risico's
+      note: wat de natuur zegt
+      present_title: Wat je terrein aangaat
+      absent_title: Niet van toepassing
+      none_present: Geen risico gemeld op deze plaats.
+      scope:
+        address: op het adres
+        commune: in de gemeente
+      commune_only: Dit niveau geldt voor de hele gemeente, niet noodzakelijk voor je perceel.
+      report_link: Het Géorisques-rapport bekijken
+      groups:
+        natural: Natuurlijk risico
+        technological: Technologisch risico
+      items:
+        inondation:
+          label: Overstroming
+          advice: "Kies liever voor heuvels en verhoogde bedden, soorten die stilstaand water verdragen (wilgen, elzen, vlier, zwarte bes), en laat het water door: geen ophoging of volle omheining zonder het preventieplan te lezen."
+        remontee_nappe:
+          label: Stijgend grondwater
+          advice: "Bodem die in de winter verzadigd is: plant op heuvels, kies wortels die water verdragen (els, wilg, kwee) en graaf niet diep."
+        risque_cotier:
+          label: Kustrisico's
+          advice: "Zoute wind en overspoeling zijn mogelijk: begin met zouttolerante windschermen (duindoorn, tamarisk, steeneik)."
+        seisme:
+          label: Aardbeving
+          advice: Geen effect op de aanplant; een nieuwbouw moet mogelijk aardbevingsbestendige regels volgen.
+        mouvement_terrain:
+          label: Grondverschuiving
+          advice: Behoud het plantendek en de wortels die de helling vasthouden (hagen, diepwortelende bomen), vergraaf niets zonder advies en concentreer geen water bovenaan een talud.
+        recul_trait_cote:
+          label: Terugwijkende kustlijn
+          advice: "De kust wijkt terug: denk aan dertig jaar en plaats niets duurzaams dicht bij de oever."
+        retrait_gonflement_argile:
+          label: Krimpen en zwellen van klei
+          advice: Houd grote bomen die veel water verbruiken (eiken, populieren, wilgen) op minstens anderhalve keer hun volwassen hoogte van de funderingen, en mulch de bodem om zijn vochtigheid stabiel te houden.
+        avalanche:
+          label: Lawine
+          advice: Bomen beschermen; geen schuilhok of inrichting in de lawinegang zonder advies.
+        feu_foret:
+          label: Bosbrand
+          advice: Respecteer de verplichtingen om rond gebouwen kreupelhout te ruimen, kies loofbomen en fruitbomen dicht bij het huis, houd naaldbomen en dood hout op afstand.
+        eruption_volcanique:
+          label: Vulkaanuitbarsting
+          advice: "Geen rechtstreeks gevolg voor het ontwerp: volg het noodplan van de gemeente."
+        cyclone:
+          label: Hevige wind
+          advice: Plaats windhagen, kies bomen met soepel hout en zet jonge planten stevig vast aan een paal.
+        radon:
+          label: Radon
+          advice: "Geen effect op de planten: het gaat om de lucht in gesloten ruimtes. Verlucht een schuilhok waar je tijd doorbrengt."
+        icpe:
+          label: Geclassificeerde industriële installatie
+          advice: Informeer je over haar uitstoot voordat je voedsel teelt, en plant een gevarieerde haag als scherm.
+        nucleaire:
+          label: Nucleaire installatie
+          advice: "Geen rechtstreeks gevolg voor het ontwerp: volg het interventieplan van de gemeente."
+        canalisations_matieres_dangereuses:
+          label: Leiding voor gevaarlijke stoffen
+          advice: "Geen boom en geen grondwerk boven het tracé: zoek het op voordat je plant."
+        pollution_sols:
+          label: Bodemverontreiniging
+          advice: Laat de grond analyseren voordat je groenten teelt; kies intussen voor boomvruchten en bakken.
+        rupture_barrage:
+          label: Dambreuk
+          advice: "Geen rechtstreeks gevolg voor het ontwerp: volg het alarmplan van de gemeente."
+        risque_minier:
+          label: Oude mijnsite
+          advice: "Verzakkingen zijn mogelijk: vermijd poelen en zwaar grondwerk zonder studie, en laat de bodem analyseren."
+    urbanism:
+      title: Stedenbouw
+      note: wat de wet zegt
+      queried_with:
+        outline: Gelezen op de omtrek van het terrein.
+        center: "Gelezen in het midden van de kaart: teken de omtrek voor een nauwkeurige lezing."
+      commune: Gemeente
+      document: Geldend document
+      document_date: goedgekeurd op %{date}
+      document_types:
+        PLU: Lokaal stedenbouwkundig plan (PLU)
+        PLUi: Intergemeentelijk lokaal stedenbouwkundig plan (PLUi)
+        POS: Bodembestemmingsplan (POS)
+        CC: Gemeentelijke kaart (carte communale)
+        PSMV: Plan voor behoud en opwaardering (PSMV)
+      document_link: Bekijken op de Géoportail de l'urbanisme
+      regulation_link: Het reglement lezen
+      act_link: De akte lezen
+      rnu: "De gemeente heeft geen stedenbouwkundig document: het nationale stedenbouwkundige reglement (RNU) is van toepassing. Buiten de reeds bebouwde delen is bouwen in principe verboden; planten blijft vrij. Het gemeentehuis kan je een stedenbouwkundig attest bezorgen."
+      document_missing: "Er is geen stedenbouwkundig document online gepubliceerd voor deze gemeente. Misschien bestaat er een op het gemeentehuis: vraag het op voordat je bouwt."
+      partial: "Een deel van de informatie kon niet worden gelezen: probeer later opnieuw voor de volledige lijst."
+      zones_title: Zonering
+      sectors_title: Sector van de gemeentelijke kaart
+      prescriptions_title: Voorschriften
+      other_prescriptions: Andere voorschriften (%{count})
+      easements_title: Erfdienstbaarheden van openbaar nut
+      count: "%{count} perimeters"
+      networks_note: "Netwerken: zichtbaar voor de leden van de kaart, verborgen in openbare weergaven."
+      zones:
+        u:
+          label: Stedelijke zone
+          advice: Tuin, boomgaard en moestuin horen er thuis; een schuilhok, een serre of een omheining volgen het reglement van de zone (hoogte, oppervlakte, afstand tot de grenzen).
+        au:
+          label: Te verstedelijken zone
+          advice: "Bestemd om bebouwd te worden: een tuin is er mogelijk, maar een duurzame aanplant kan een toekomstige inrichting kruisen. Lees de inrichtingsrichtlijn van de sector."
+        a:
+          label: Landbouwzone
+          advice: Bomen planten en telen is er het normale gebruik; gebouwen zijn er doorgaans voorbehouden aan landbouwactiviteit, en een recreatief schuilhok wordt er vaak geweigerd.
+        "n":
+          label: Natuurzone
+          advice: Aanplant is er welkom; gebouwen, zelfs kleine, zijn er sterk beperkt en de bestaande bomen soms beschermd.
+        other:
+          label: Bijzondere zone
+          advice: Lees het reglement van deze zone om te weten wat het toelaat.
+      sectors:
+        constructible:
+          label: Bebouwbare sector
+          advice: Gebouwen volgen er de nationale stedenbouwkundige regels; tuin en aanplant zijn er vrij.
+        activities:
+          label: Sector voorbehouden aan activiteiten
+          advice: Voorbehouden aan bedrijfsgebouwen; aanplant vrij, andere gebouwen beperkt.
+        not_constructible:
+          label: Niet-bebouwbare sector
+          advice: Aanplant en teelt zijn er vrij; gebouwen zijn er in principe verboden, behalve de uitbreiding van het bestaande en landbouwvoorzieningen.
+        other:
+          label: Andere sector
+          advice: Lees het rapport van de gemeentelijke kaart om te weten wat ze toelaat.
+      prescriptions:
+        "25": "Ecologische verbinding om te behouden: hagen en bomen zijn er kostbaar, en een voedselbos draagt ertoe bij."
+        "01": "Geklasseerde beboste ruimte: de bomen zijn er beschermd en ontbossen is verboden. Een voedselbos past er goed, maar een boom kappen vraagt een melding."
+        "02": "Bebouwbaarheid beperkt door een risico of hinder: lees de regel voordat je een schuilhok plaatst."
+        "05": "Gereserveerde plaats: de gemeente plant hier een voorziening (weg, bekken…). Plant er niets duurzaams zonder je te informeren."
+        "07": "Beschermd landschaps- of erfgoedelement (haag, boom, muur…): het behouden is de regel, het verwijderen vraagt een melding."
+      easements:
+        default_advice: Lees de akte om te weten wat deze erfdienstbaarheid oplegt aan je aanplant en inrichting.
+        ac1:
+          label: Omgeving van een historisch monument
+          advice: Zichtbare werken (schuilhok, serre, omheining, muur) vragen het advies van de Architecte des bâtiments de France; planten blijft vrij.
+        ac2:
+          label: Ingeschreven of geklasseerde site
+          advice: In een geklasseerde site vraagt bijna elke inrichting een vergunning; in een ingeschreven site worden de werken vooraf gemeld. Planten blijft doorgaans vrij.
+        ac4:
+          label: Opmerkelijke erfgoedsite
+          advice: Zichtbare werken vragen het advies van de Architecte des bâtiments de France.
+        as1:
+          label: Bescherming van een drinkwaterwinning
+          advice: "Meststoffen, behandelingen, mest en soms begrazing zijn er gereglementeerd: lees het besluit van de waterwinning."
+        pm1:
+          label: Preventieplan voor natuurrisico's
+          advice: "Het reglement bepaalt wat toegelaten is (ophogingen, omheiningen, schuilhokken, soms aanplant): lees het voordat je tekent."
+        pm3:
+          label: Preventieplan voor technologische risico's
+          advice: "Het reglement bepaalt wat toegelaten is in de buurt van de site: lees het voordat je bouwt."
+        a1:
+          label: Beschermingsbos
+          advice: "De bebossing is beschermd: niet ontbossen, en kappen volgt een bijzondere regeling."
+        a4:
+          label: Doorgang langs een waterloop
+          advice: "Een strook langs de oever blijft toegankelijk voor onderhoud: kies liever een beplante, open oever dan een omheining."
+        a5:
+          label: Water- of rioleringsleiding
+          advice: "Geen boom boven het tracé: de beheerder moet er toegang toe hebben."
+        el3:
+          label: Jaagpad en voetpad langs het water
+          advice: Een doorgang langs de rivier moet vrij blijven.
+        el7:
+          label: Rooilijn van een openbare weg
+          advice: "De grens van het terrein kan achteruitschuiven om de weg te verbreden: geen duurzame haag op de betrokken strook zonder je te informeren."
+        i1:
+          label: Koolwaterstofleiding
+          advice: Geen boom en geen diep grondwerk boven het tracé.
+        i3:
+          label: Gasleiding
+          advice: "Geen boom en geen diep grondwerk boven het tracé: de strook blijft gras of lage struiken."
+        i4:
+          label: Elektriciteitslijn
+          advice: "Onder en vlak bij de lijnen is de hoogte van bomen beperkt en kan de beheerder snoeien: houd deze strook voor struiken en de lage lagen."
+        int1:
+          label: Nabijheid van een begraafplaats
+          advice: Putten en bepaalde gebouwen zijn er beperkt.
+        pt1:
+          label: Telecommunicatie
+          advice: "Bescherming van radio-elektrische centra: lees de akte voordat je bouwt."
+        pt2:
+          label: Straalverbinding
+          advice: De hoogte van bomen en gebouwen kan er beperkt zijn.
+        t1:
+          label: Spoorweg
+          advice: Aanplant en omheiningen bij de sporen volgen vastgelegde afstanden.
+        t5:
+          label: Luchtvaarterfdienstbaarheid
+          advice: De hoogte van bomen en gebouwen kan er beperkt zijn.
+        t7:
+          label: Luchtvaarterfdienstbaarheid
+          advice: Grote hoogtes zijn er onderworpen aan een vergunning.
+    sources:
+      title: Bronnen en licenties
+      licence: Licence Ouverte 2.0 (Etalab)
+      licence_line: "licentie: %{licence}"
+      georisques:
+        publisher: Géorisques (Frans ministerie voor Ecologische Transitie, BRGM)
+        title: Risicorapport op het adres
+      gpu:
+        publisher: Géoportail de l'urbanisme (IGN, API Carto)
+        title: Stedenbouwkundige documenten en erfdienstbaarheden van openbaar nut

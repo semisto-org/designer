@@ -1,0 +1,566 @@
+nl:
+  admin:
+    nav:
+      drone_pilots: Dronepiloten
+  drone_pilots:
+    directory:
+      title: Dronepiloten
+      intro: "Een vlucht boven je plek geeft je een startfoto van de tuin, een nauwkeurig reliëf en beelden om de groei jaar na jaar te volgen. Kies een piloot dicht bij jou: hij vliegt en zet zijn gegevens daarna rechtstreeks op je kaart."
+      become_pilot: Ik ben dronepiloot
+      my_profile: Mijn pilotenprofiel
+      for_map: Voor welke plek?
+      any_map: Alle piloten
+      no_map: "Maak eerst de kaart van je plek: dan tonen we je de piloten die tot daar komen, met hun prijs alles inbegrepen."
+      need: Wat je nodig hebt
+      equipment: Materiaal
+      sort: Sorteren op
+      sort_distance: Afstand
+      sort_price: Prijs
+      booking_closed: "Boeken kan binnenkort: je kunt de piloten nu al ontdekken."
+      empty_title: De lijst raakt gevuld
+      empty_why: De eerste piloten sluiten zich bij Terranova aan. Kom over een paar dagen terug, of vertel het aan een piloot die je kent.
+      empty_note: Een piloot bij jou in de buurt? Stuur hem deze link.
+      no_match_title: Geen enkele piloot past
+      no_match_why: "Laat een criterium vallen, of kies een andere plek: sommige piloten verplaatsen zich verder dan andere."
+      out_of_range_note: "Piloten die verder wonen dan hun actieradius, of uit een ander land komen, verschijnen niet voor deze plek: voorlopig vliegt elke piloot in zijn eigen land."
+    seasons:
+      title: Wanneer laat je een drone vliegen?
+      winter_title: In de winter, bladeren gevallen
+      winter: "De bodem is zichtbaar onder de bomen: het moment voor het reliëf, de grachten, de bronnen en de nulmeting vóór de werken."
+      summer_title: In de zomer, alles in blad
+      summer: "De kronen zijn vol: het moment om de schaduw en de groeikracht van de planten te meten en, met warmtebeelden, de koele en vochtige zones."
+      note: Eén vlucht per jaar, in hetzelfde seizoen, en je tuin vertelt zijn eigen verhaal.
+    card:
+      distance: Op %{km} km van %{map}
+      missions_done:
+        one: "%{count} opdracht uitgevoerd"
+        other: "%{count} opdrachten uitgevoerd"
+      with_travel: verplaatsing inbegrepen (%{km} km)
+      no_travel: verplaatsing gratis
+      plus_travel: verplaatsingskosten
+      out_of_range: Verplaatst zich tot %{km} km
+      other_country: Vliegt alleen in zijn eigen land (%{country})
+    show:
+      brings: Wat hij je kan opleveren
+      fleet: Zijn drones
+      checked: "Profiel gecontroleerd door Semisto: operatornummer, brevetten en verzekering."
+      waiting: Er wacht al een aanvraag op je voor « %{map} ».
+      own: "Dit is je profiel: zo zien de tuiniers het."
+      no_map: Om een vlucht aan te vragen, heb je eerst de kaart van je plek nodig.
+      create_map: De kaart van mijn plek maken
+      request_title: Een vlucht aanvragen
+      map: De plek
+      map_out_of_range: "%{name} (buiten het bereik van deze piloot)"
+      what: Wat je graag zou ontvangen
+      period: Wanneer?
+      period_hint: "Liever een periode dan een datum: « eind februari, bladeren gevallen », « een ochtend in juni »."
+      message: Je bericht
+      message_placeholder: Vertel hem wat je van je plek wilt zien, hoe hij er komt en wat hij moet weten (dieren, elektriciteitslijnen, buren…).
+      send: Aanvraag versturen
+      privacy: De piloot ziet je kaart in leesmodus zolang de opdracht openstaat. Je betaalt pas nadat hij heeft aanvaard.
+    quote:
+      flat: Vaste prijs van de piloot
+      travel: Verplaatsing (%{km} km heen en terug)
+      total: Totaal
+      share: Waarvan %{semisto} voor Semisto en %{pilot} voor de piloot
+    statuses:
+      pending: In afwachting
+      approved: Goedgekeurd
+      rejected: Geweigerd
+      suspended: Geschorst
+    profile:
+      title: Mijn pilotenprofiel
+      intro: "Vlieg je met een drone? Kom in de lijst: tuiniers bij jou in de buurt vragen je om over hun plek te vliegen, betalen in Terranova, en jij zet je beelden rechtstreeks op hun kaart."
+      intro_pilot: Je visitekaartje in de lijst, je materiaal en je tarieven.
+      public: Wat de tuiniers zien
+      public_lead: "Je naam, je thuisbasis en wat je kunt: dat is je visitekaartje in de lijst."
+      display_name: Getoonde naam
+      bio: Voorstelling
+      bio_hint: "Een paar regels: je achtergrond, wat je graag filmt, wat je met het levende verbindt."
+      base: Je thuisbasis
+      base_hint: "Een stad of een adres: de afstanden vertrekken vanaf hier."
+      base_placeholder: Bv. Yvoir, België
+      base_chosen: "Thuisbasis: %{place}"
+      radius: Actieradius (km)
+      price: Vaste prijs per opdracht (€ incl. btw)
+      price_hint: De prijs van de vlucht en de verwerking van de gegevens, voor een gewone plek, btw inbegrepen als je die factureert.
+      share: "Van %{price} krijg jij %{pilot}: Semisto houdt %{percent} % van je vaste prijs excl. btw (%{semisto}) om Terranova draaiende te houden."
+      share_vat: "Van %{price} krijg jij %{pilot}: Semisto houdt %{percent} % van je vaste prijs excl. btw, plus de Belgische btw op dat deel (%{semisto} in totaal), om Terranova draaiende te houden."
+      travel: Verplaatsingskosten toevoegen (%{price} per km, heen en terug)
+      travel_hint: Berekend vanaf je thuisbasis, over de weg. Ze gaan volledig naar jou.
+      equipment: Je materiaal
+      equipment_lead: "Elke DJI-drone levert andere gegevens op: kies je toestellen, en daarna wat je kunt leveren."
+      drone: Drone
+      drone_other: Naam van het model
+      add_drone: Een drone toevoegen
+      remove_drone: Deze drone verwijderen
+      data_types: Wat je levert
+      data_types_hint: Alleen de gegevens die je drones kunnen maken, worden voorgesteld.
+      rules: Je recht om te vliegen
+      rules_lead: Semisto controleert deze gegevens voordat je profiel wordt gepubliceerd.
+      operator_number: UAS-operatornummer
+      operator_hint: Het registratienummer dat je nationale autoriteit je gaf (bv. BEL… in België).
+      certificates: Brevetten en vergunningen
+      insurer: Burgerlijke aansprakelijkheidsverzekering
+      insurer_hint: Je maatschappij en je polisnummer.
+      legal: Om betaald te worden
+      legal_lead: "De lijst verwelkomt voorlopig piloten met een ondernemingsnummer (zelfstandige of vennootschap). De wet (DAC7) vraagt Semisto om de verkopers op zijn platform te kennen: deze gegevens worden nooit gepubliceerd."
+      legal_form: Je werkt
+      legal_name: Wettelijke naam
+      business_number: Ondernemingsnummer
+      business_hint: Het KBO-nummer in België, SIREN in Frankrijk, RCS in Luxemburg.
+      vat_number: Btw-nummer
+      vat_hint: Je intracommunautair btw-nummer. Verplicht buiten België.
+      charges_vat: Ik factureer btw aan mijn klanten
+      charges_vat_hint: Je vaste prijs is dan inclusief btw. Laat leeg als je onder de vrijstellingsregeling valt.
+      tax_number: Fiscaal identificatienummer
+      tax_hint: Het rijksregisternummer in België, het fiscale nummer in Frankrijk.
+      birth_date: Geboortedatum
+      address: Adres
+      country: Land
+      country_hint: Voorlopig vlieg je voor de plekken in dit land.
+      phone: Telefoon
+      phone_hint: Alleen aan de tuinier gegeven zodra de opdracht betaald is.
+      apply: Mijn kandidatuur versturen
+      save: Opslaan
+      resubmit: Mijn kandidatuur opnieuw versturen
+      applied: "Kandidatuur verstuurd: Semisto leest ze na en antwoordt je per e-mail."
+      saved: Profiel opgeslagen.
+      listed: Je staat in de lijst.
+      missions:
+        one: "%{count} lopende opdracht"
+        other: "%{count} lopende opdrachten"
+      waiting:
+        one: "%{count} aanvraag wacht op je antwoord"
+        other: "%{count} aanvragen wachten op je antwoord"
+      status_pending: Je kandidatuur ligt bij Semisto. Je krijgt een e-mail zodra ze is nagelezen.
+      status_approved: Je profiel is goedgekeurd.
+      status_rejected: Je kandidatuur werd niet weerhouden. Verbeter wat is aangegeven, en verstuur ze opnieuw.
+      status_suspended: "Je profiel is geschorst: het verschijnt niet meer in de lijst. Schrijf naar Semisto om erover te praten."
+      stripe_why: Tuiniers betalen in Terranova; Stripe stort je deel na de levering. Je hebt een Stripe-account nodig om in de lijst te verschijnen.
+      stripe_setup: Mijn betaalaccount openen
+      stripe_ok: Je betaalaccount is klaar.
+      stripe_dashboard: Mijn overschrijvingen bekijken
+      stripe_ready: "Je betaalaccount is klaar: je verschijnt in de lijst."
+      stripe_pending: Stripe controleert je gegevens nog. Je krijgt een e-mail zodra alles in orde is.
+      stripe_off: Betalingen zijn nog niet open op Terranova.
+      stripe_not_approved: Je profiel moet eerst door Semisto worden goedgekeurd.
+      stripe_error: Stripe antwoordt op dit moment niet. Probeer het over een paar minuten opnieuw.
+    data_types:
+      photos:
+        name: Luchtfoto's
+        use: Beelden van je plek vanuit alle hoeken, om elk jaar opnieuw te bekijken.
+      video:
+        name: Video
+        use: Een overvlucht om de plek voor te stellen, een werf te vertellen of een voor-en-na te tonen.
+      panorama:
+        name: 360°-panorama
+        use: "Het landschap rond je plek: wind, buren, horizon."
+      orthophoto:
+        name: Orthofoto
+        use: "Een platte afbeelding op schaal, onder je plan gelegd: elke boom op de juiste plaats."
+      elevation:
+        name: Reliëf (hoogtemodel)
+        use: "Het reliëf tot op de centimeter: hellingen, laagtes, de wegen van het water, de plaats van de wadi's."
+      thermal:
+        name: Warmtebeeld
+        use: De koele en vochtige zones, verborgen bronnen, koudeluchtpockets.
+      multispectral:
+        name: Multispectraal beeld
+        use: "De groeikracht van de planten (NDVI): wat goed groeit, wat lijdt."
+      point_cloud:
+        name: Puntenwolk
+        use: De bomen in drie dimensies, hoogte en volume van de kronen.
+      model_3d:
+        name: 3D-model
+        use: De plek en haar gebouwen in volume, om eromheen te draaien.
+    features:
+      rtk:
+        name: RTK (centimeternauwkeurigheid)
+      lidar:
+        name: LiDAR
+      thermal:
+        name: Warmtebeeldcamera
+      multispectral:
+        name: Multispectrale camera
+    drones:
+      mini: DJI Mini (2, 3, 4…)
+      air: DJI Air (2S, 3…)
+      mavic_3: DJI Mavic 3 (Classic, Pro)
+      mavic_3_enterprise: DJI Mavic 3 Enterprise (3E)
+      mavic_3_thermal: DJI Mavic 3 Thermal (3T)
+      mavic_3_multispectral: DJI Mavic 3 Multispectral (3M)
+      matrice_4e: DJI Matrice 4E
+      matrice_4t: DJI Matrice 4T
+      matrice_30t: DJI Matrice 30T
+      matrice_350_l2: DJI Matrice 350 RTK + Zenmuse L2 (LiDAR)
+      matrice_350_p1: DJI Matrice 350 RTK + Zenmuse P1
+      matrice_350_h30t: DJI Matrice 350 RTK + Zenmuse H30T
+      phantom_4_rtk: DJI Phantom 4 RTK
+      phantom_4_multispectral: DJI Phantom 4 Multispectral
+      other: Andere drone
+    certificates:
+      a1_a3: Open categorie A1/A3
+      a2: A2-certificaat
+      sts: Standaardscenario (STS)
+      specific: Vergunning in de specifieke categorie
+    legal_forms:
+      individual: als natuurlijk persoon
+      company: als vennootschap
+    countries:
+      BE: België
+      FR: Frankrijk
+      LU: Luxemburg
+      NL: Nederland
+      DE: Duitsland
+    errors:
+      not_listed: Deze piloot staat niet (meer) in de lijst.
+    admin:
+      title: Dronepiloten
+      intro: De kandidaturen om na te lezen en de opdrachten om af te handelen. Een goedgekeurde piloot verschijnt in de lijst zodra zijn Stripe-account klaar is.
+      none: Nog geen piloten.
+      radius: radius %{km} km
+      stripe_ready: Stripe klaar
+      numbers: Nummers
+      note_placeholder: Notitie voor de piloot (verplicht om te weigeren of te schorsen)
+      approve: Goedkeuren
+      reject: Weigeren
+      suspend: Schorsen
+      suspend_confirm: "%{name} schorsen? Het profiel verdwijnt uit de lijst."
+      decision_missing: Kies een beslissing.
+      done:
+        approved: "%{name} is goedgekeurd."
+        rejected: De kandidatuur van %{name} is geweigerd.
+        suspended: "%{name} is geschorst."
+        pending: "%{name} staat in afwachting."
+      missions: Opdrachten
+      no_mission: Nog geen opdrachten.
+      test_mode: testmodus
+      commission: waarvan %{amount} voor Semisto
+      paid_on: betaald op %{date}
+      paid_out_on: gestort op %{date}
+      payout_error: "Overschrijving geweigerd: %{error}"
+      payout: Aan de piloot storten
+      payout_confirm: Het deel van de piloot storten voor opdracht nr. %{id}?
+      refund: Terugbetalen
+      refund_confirm: De klant van opdracht nr. %{id} terugbetalen?
+      mission_done:
+        payout: "Opdracht nr. %{id}: het deel van de piloot is gestort."
+        payout_failed: "Opdracht nr. %{id}: de overschrijving is mislukt (%{error})."
+        refund: "Opdracht nr. %{id}: de klant is terugbetaald."
+    mailer:
+      applied:
+        greeting: Hallo,
+        subject: "Nieuwe dronepiloot: %{name}"
+        body: "%{name} (%{place}, operator %{operator}) vraagt om in de pilotenlijst te komen."
+        button: De kandidatuur nalezen
+      approved:
+        subject: Je pilotenprofiel is goedgekeurd
+        body: |-
+          Goed nieuws: Semisto heeft je profiel als dronepiloot goedgekeurd.
+
+          Laatste stap voordat je in de lijst verschijnt: open je Stripe-betaalaccount vanuit je profiel. Daarlangs ontvang je je deel van elke opdracht.
+        button: Mijn profiel openen
+      rejected:
+        subject: Je kandidatuur als piloot
+        body: |-
+          Semisto heeft je kandidatuur nagelezen en kan je profiel nog niet publiceren:
+
+          %{note}
+
+          Je kunt je profiel verbeteren en de kandidatuur opnieuw versturen wanneer je wilt.
+        button: Mijn profiel verbeteren
+  drone_missions:
+    nav: Drone-opdrachten
+    title: Drone-opdrachten
+    intro: De vluchten die voor je plekken zijn aangevraagd, en die men jou vraagt als je piloot bent.
+    find_pilot: Een piloot vinden
+    tabs:
+      client: Mijn aanvragen
+      pilot: Mijn opdrachten als piloot
+    empty_client_title: Geen vlucht aangevraagd
+    empty_client_why: Een orthofoto en een nauwkeurig reliëf van je plek zijn het beste vertrekpunt voor een ontwerp, en een geheugen om de tuin te zien groeien.
+    empty_pilot_title: Nog geen opdrachten
+    empty_pilot_why: De aanvragen van tuiniers komen hier en per e-mail binnen.
+    with_pilot: met %{name}
+    for_client: voor %{name}
+    flight_on: vlucht op %{date}
+    asked_on: aangevraagd op %{date}
+    disputed: Geschil
+    statuses:
+      requested: Aangevraagd
+      accepted: Te betalen
+      declined: Afgewezen
+      cancelled: Geannuleerd
+      paid: Betaald
+      delivered: Geleverd
+      completed: Afgerond
+      refunded: Terugbetaald
+    steps:
+      requested: Aanvraag
+      accepted: Akkoord
+      paid: Betaling
+      delivered: Levering
+      completed: Afgerond
+    show:
+      title: Drone-opdracht · %{map}
+      steps: Stappen van de opdracht
+      closed:
+        declined: De piloot heeft deze aanvraag afgewezen. Er is niets betaald.
+        cancelled: Deze opdracht is geannuleerd.
+        refunded: Deze opdracht is terugbetaald.
+      pilot: Piloot
+      client: Tuinier
+      request: De aanvraag
+      period: "Gewenste periode: %{period}"
+      reply: Antwoord van %{name}
+      open_map: De kaart openen
+      see_on_map: Bekijken op de kaart
+      contact_after_payment: Jullie contactgegevens worden uitgewisseld zodra de opdracht betaald is.
+      your_share: "Jouw deel: %{amount}"
+      answer_title: Je antwoord
+      answer_lead: "%{client} wacht op je antwoord. Stel een vluchtdatum voor, of leg uit waarom je niet kunt."
+      answer_text: Je bericht
+      flight_on: Geplande vluchtdatum
+      flight_on_hint: "Optioneel: je kunt ze met de tuinier aanpassen, afhankelijk van het weer."
+      accept: Aanvaarden
+      decline: Afwijzen
+      decline_confirm: Deze aanvraag afwijzen?
+      waiting_title: Aanvraag verstuurd
+      waiting_lead: "%{pilot} heeft je aanvraag per e-mail ontvangen. Je krijgt het antwoord hier en in je mailbox."
+      cancel: De aanvraag annuleren
+      cancel_confirm: Deze opdracht annuleren?
+      cancel_body: De piloot wordt per e-mail verwittigd.
+      pay_title: De piloot gaat akkoord
+      pay_lead: Je hoeft alleen nog te betalen om de vlucht te bevestigen. De piloot wordt pas betaald zodra de gegevens geleverd zijn en jij ze hebt aanvaard.
+      pay_lead_date: Vlucht gepland op %{date}, als het weer het toelaat.
+      pay: De opdracht betalen
+      pay_note: Beveiligde betaling via Stripe.
+      awaiting_payment_title: Wacht op betaling
+      awaiting_payment_lead: "%{client} heeft je antwoord ontvangen en moet nog betalen. Je krijgt een e-mail zodra dat gebeurd is."
+      paid_title: Opdracht bevestigd
+      paid_lead: "%{pilot} is verwittigd. Op de dag van de vlucht zet hij zijn gegevens rechtstreeks op je kaart."
+      paid_deadline: Als er tegen %{date} niets geleverd is, betaalt Semisto je automatisch terug.
+      deliver_title: De opdracht leveren
+      deliver_lead: "Wanneer alles erop staat, verwittig je de tuinier: die heeft een week om te controleren voordat je deel wordt gestort."
+      deliver_note: Een woordje voor de tuinier (optioneel)
+      deliver: Als geleverd markeren
+      deliver_confirm: Staat alles erop?
+      deliver_body: De tuinier wordt per e-mail verwittigd en heeft zeven dagen om te controleren.
+      deliver_deadline: "Lever vóór %{date}: na die datum wordt de tuinier automatisch terugbetaald."
+      deliver_empty: Zet minstens één bestand online voordat je levert.
+      delivered_title: De gegevens zijn aangekomen
+      delivered_pilot_title: Opdracht geleverd
+      delivered_pilot_lead: De tuinier controleert. Je deel wordt uiterlijk op %{date} gestort.
+      confirm_title: Is alles in orde?
+      confirm_lead: Controleer de gegevens op je kaart. Zonder antwoord van jou wordt de opdracht op %{date} goedgekeurd.
+      confirm: De opdracht goedkeuren
+      confirm_confirm: Goedkeuren en de piloot betalen?
+      confirm_note: De piloot krijgt dan zijn deel.
+      dispute: Een probleem melden
+      dispute_placeholder: Wat loopt er mis? Semisto leest elk bericht en neemt met jullie beiden contact op.
+      dispute_send: Naar Semisto versturen
+      disputed_title: Probleem gemeld
+      disputed_lead: Semisto heeft je bericht ontvangen en komt bij jullie beiden terug. De piloot wordt niet betaald zolang het niet is opgelost.
+      disputed_pilot: De tuinier heeft een probleem gemeld. Semisto komt bij jullie beiden terug.
+      completed_title: Opdracht afgerond
+      completed_client: De gegevens blijven op je kaart. Volgend jaar, in hetzelfde seizoen, laat een nieuwe vlucht zien hoeveel je tuin gegroeid is.
+      completed_pilot: Je deel is gestort. Bedankt dat je deze plek van bovenaf hebt laten zien!
+      photos_count:
+        one: "%{count} foto op de kaart"
+        other: "%{count} foto's op de kaart"
+      view_status:
+        uploading: Wordt verstuurd
+        processing: Voorbereiding
+        failed: Mislukt
+        ready: Klaar
+    flight_day:
+      title: De dag van de vlucht
+      client:
+        - "Verwittig je buren: een drone die overvliegt, is fijner als je weet waarom."
+        - "Ga mee naar buiten met de piloot: loop samen over de plek, toon hem de bronnen, de natte zones, de bomen die moeten blijven."
+        - "Noteer de datum en het weer in je notitieboek: over vijf jaar is deze vlucht je « voor »."
+      pilot:
+        - "Kom vroeg: loop met de tuinier over de plek voordat je opstijgt."
+        - Controleer de zone (geozones, elektriciteitslijnen, dieren) en verwittig de buren als dat nodig is.
+        - "Zet de gegevens hier online: ze komen rechtstreeks op de kaart van de tuinier."
+    delivery:
+      title: De gegevens online zetten
+      lead: Wat je hier online zet, komt op de kaart van de tuinier, zonder mee te tellen in zijn opslagruimte.
+      sending: "%{sent} van %{total}"
+      failed: Het versturen is mislukt. Probeer opnieuw, het gaat verder waar het gestopt was.
+      rasters: Orthofoto, reliëf, warmtebeeld, multispectraal
+      product: Type gegevens
+      captured_on: Datum van de vlucht
+      product_hint:
+        orthophoto: Een gegeorefereerde GeoTIFF (DJI Terra, Pix4D, WebODM…). Hij verschijnt onder het plan, in dronebeeld.
+        elevation: Een DSM of DTM in GeoTIFF, één band, hoogtes in meter. Hij verschijnt als schaduwreliëf.
+        thermal: Een thermisch orthomozaïek in GeoTIFF (temperaturen of kleuren).
+        multispectral: Een index (NDVI, NDRE…) in GeoTIFF, één band, of een kleurenbeeld.
+      choose_raster: Een GeoTIFF kiezen
+      raster_sent: "Bestand ontvangen: het verschijnt op de kaart zodra het is voorbereid."
+      photos: Foto's en video's
+      photos_hint: Foto's met locatie plaatsen zichzelf op de kaart.
+      choose_photos: Foto's kiezen
+      photos_sending:
+        one: "%{count} upload bezig"
+        other: "%{count} uploads bezig"
+      photos_failed: Sommige foto's konden niet worden verstuurd.
+      files: Andere bestanden
+      files_hint: "Puntenwolk, 3D-model, rapport: de tuinier downloadt ze vanaf deze pagina."
+      choose_file: Een bestand kiezen
+      file_sent: Bestand ontvangen.
+    files:
+      no_file: Geen bestand ontvangen.
+      format: "Aanvaarde formaten: %{formats}"
+      too_large: Dit bestand is groter dan %{max} GB.
+      expired: Het versturen is verlopen. Begin opnieuw.
+      missing_parts: Er ontbreken stukken van het bestand. Begin opnieuw met versturen.
+      checksum: Het bestand is beschadigd aangekomen. Begin opnieuw met versturen.
+      processing: Het bestand wordt opgeslagen.
+    flash:
+      requested: Aanvraag verstuurd naar %{pilot}.
+      accept: "Opdracht aanvaard: de tuinier kan betalen."
+      decline: Aanvraag afgewezen.
+      deliver: "Opdracht geleverd: de tuinier is verwittigd."
+      cancel: Opdracht geannuleerd.
+      confirm: "Opdracht goedgekeurd: bedankt!"
+      dispute: Bericht verstuurd naar Semisto.
+      paid: "Betaling ontvangen: de opdracht is bevestigd."
+    errors:
+      rate_limited: Te veel aanvragen in één keer. Probeer het over een paar minuten opnieuw.
+      map: Kies een van je plekken.
+      decision: Onbekende actie.
+      state: Deze opdracht is intussen veranderd. Laad de pagina opnieuw.
+      not_yours: Deze actie is niet aan jou.
+      payment_unavailable: Betalen is op dit moment niet mogelijk.
+      payment_failed: Stripe antwoordt op dit moment niet. Probeer het over een paar minuten opnieuw.
+    checkout:
+      mission: Drone-opdracht van %{pilot} voor « %{map} »
+      travel: Verplaatsing (%{km} km heen en terug)
+      description: Drone-opdracht nr. %{id} (%{pilot})
+    mailer:
+      greeting: Hallo %{name},
+      date_to_agree: af te spreken
+      requested:
+        subject: Nieuwe vluchtaanvraag van %{client}
+        body: |-
+          %{client} zou graag hebben dat je over de plek « %{map} » vliegt.
+
+          Het bericht: %{message}
+
+          Antwoord vanuit Terranova: aanvaard met een datum, of wijs af.
+        button: Antwoorden
+      cancelled:
+        subject: "%{client} heeft de aanvraag geannuleerd"
+        body: "%{client} heeft de opdracht voor « %{map} » geannuleerd. Er is niets betaald."
+        button: De opdracht bekijken
+      paid:
+        subject: "Opdracht betaald: « %{map} »"
+        body: |-
+          %{client} heeft de opdracht voor « %{map} » betaald. Geplande vlucht: %{date}.
+
+          Zet op de dag zelf je gegevens online vanaf de pagina van de opdracht: ze komen rechtstreeks op de kaart van de tuinier.
+        button: De opdracht bekijken
+      expired:
+        subject: "Opdracht terugbetaald: « %{map} »"
+        body: |-
+          Er is niets geleverd voor de opdracht van %{client} op « %{map} » binnen de %{days} dagen na de betaling: Semisto heeft terugbetaald.
+
+          Heeft de vlucht toch plaatsgevonden, antwoord dan op dit bericht en Semisto bekijkt het met jullie beiden.
+        button: De opdracht bekijken
+      paid_out:
+        subject: "Je deel is onderweg: %{amount}"
+        body: De tuinier heeft de opdracht « %{map} » goedgekeurd. Stripe stort je %{amount} in de komende dagen.
+        button: De opdracht bekijken
+      accepted:
+        subject: "%{pilot} aanvaardt je vlucht"
+        body: |-
+          %{pilot} aanvaardt om over je plek te vliegen. Geplande vlucht: %{date}.
+
+          %{reply}
+
+          Betaal de opdracht (%{total}) om ze te bevestigen. De piloot wordt pas betaald zodra de gegevens geleverd zijn en jij ze hebt aanvaard.
+        button: De opdracht betalen
+      declined:
+        subject: "%{pilot} kan deze vlucht niet uitvoeren"
+        body: |-
+          %{pilot} kan deze vlucht niet uitvoeren.
+
+          %{reply}
+
+          Misschien komen andere piloten uit de lijst wel tot bij jou.
+        button: De opdracht bekijken
+      delivered:
+        subject: De beelden van je plek zijn aangekomen
+        body: |-
+          %{pilot} heeft de gegevens van de vlucht op je kaart « %{map} » gezet.
+
+          %{note}
+
+          Je hebt %{days} dagen om te controleren. Is alles in orde, keur de opdracht dan goed; zo niet, meld het aan Semisto.
+        button: De gegevens bekijken
+      refunded:
+        subject: Je drone-opdracht is terugbetaald
+        body: Semisto heeft je %{total} terugbetaald voor de opdracht met %{pilot}. Het bedrag komt de komende dagen op je bankkaart.
+        button: De opdracht bekijken
+      disputed:
+        greeting: Hallo,
+        subject: "Drone-opdracht nr. %{id}: probleem gemeld"
+        body: |-
+          %{client} meldt een probleem met opdracht nr. %{id} met %{pilot}:
+
+          %{message}
+
+          Het deel van de piloot blijft geblokkeerd zolang het niet is opgelost.
+        button: De opdracht afhandelen
+  activerecord:
+    errors:
+      models:
+        drone_pilot:
+          attributes:
+            vat_number:
+              required_for_vat: "Geef je btw-nummer: het is nodig als je btw factureert of buiten België werkt."
+            drones:
+              other_unnamed: Geef de naam van je andere drone.
+            data_types:
+              not_with_drones: "Met je drones kun je niet leveren: %{types}."
+            operator_number:
+              invalid: Dit nummer lijkt niet op een UAS-operatornummer (bv. BEL12a3b4c5d6e).
+        drone_mission:
+          attributes:
+            data_types:
+              not_offered: Deze piloot levert niet alles wat je hebt aangevinkt.
+            map:
+              not_editable: Je moet deze plek kunnen bewerken om er een vlucht voor aan te vragen.
+              not_located: Plaats eerst je plek op de kaart.
+              out_of_range: Deze plek ligt te ver voor deze piloot.
+              other_country: Deze piloot vliegt voorlopig alleen in zijn eigen land.
+            drone_pilot:
+              not_listed: Deze piloot staat niet (meer) in de lijst.
+              yourself: Je kunt jezelf niet boeken.
+            base:
+              too_many: Je hebt al 5 aanvragen in afwachting. Wacht op enkele antwoorden voordat je er nog meer verstuurt.
+    attributes:
+      drone_pilot:
+        display_name: Getoonde naam
+        base_place: Thuisbasis
+        mission_price_cents: Vaste prijs
+        drones: Drones
+        data_types: Geleverde gegevens
+        certificates: Brevetten
+        operator_number: Operatornummer
+        insurer: Verzekering
+        legal_name: Wettelijke naam
+        business_number: Ondernemingsnummer
+        tax_number: Fiscaal nummer
+        birth_date: Geboortedatum
+        address: Adres
+        service_radius_km: Actieradius
+        review_note: De notitie voor de piloot
+      drone_mission:
+        map: Plek
+        drone_pilot: Piloot
+        data_types: Gegevens
+        message: Bericht
+        desired_period: Periode

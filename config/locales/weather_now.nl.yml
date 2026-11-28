@@ -1,0 +1,21 @@
+nl:
+  weather_now:
+    label: "Nu in %{station}: %{temp}, vochtigheid %{humidity}. Open het klimaat."
+    ago_minutes:
+      zero: zonet
+      one: 1 min geleden
+      other: "%{count} min geleden"
+    ago_hours:
+      one: 1 u geleden
+      other: "%{count} u geleden"
+    tip:
+      title: Meting van het station van %{station}
+      where_nearest: Het dichtstbijzijnde officiële station, op %{distance} van je terrein.
+      where: Het dichtstbijzijnde station dat de vochtigheid meet, op %{distance} van je terrein.
+      network:
+        aws: Automatisch station, meet om de 10 minuten.
+        synop: Synoptisch station, meting om het uur.
+      when: Gemeten %{ago}, onder een hut op 1,5 m boven de grond.
+      hot: "Meer dan %{threshold}: jonge planten hebben het lastig, geef 's avonds water en mulch de bodem."
+      dry: "Lucht onder %{threshold} vochtigheid: bladeren verliezen snel hun water, houd recente aanplantingen in het oog."
+      source: "Gegevens: %{name} (%{licence}). Klik om de laatste dagen te zien."

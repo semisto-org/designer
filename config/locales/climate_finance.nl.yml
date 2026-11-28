@@ -1,6 +1,438 @@
 nl:
+  climate:
+    panel_title: Klimaat
+    indicative: Indicatief
+    loading: Klimaat laden…
+    load_error: Het klimaat van dit terrein kon niet worden geladen. Probeer zo meteen opnieuw.
+    retry: Opnieuw proberen
+    reasons:
+      not_configured: De klimaatgegevens zijn nog niet beschikbaar voor deze regio.
+      not_supported: Dit gegeven is niet beschikbaar voor deze regio.
+      no_location: "Teken eerst de omtrek van het terrein: het klimaat hangt af van de plek."
+      upstream_error: De weerdienst antwoordt op dit moment niet. Probeer later opnieuw.
+    draw_outline: De omtrek tekenen
+    current:
+      title: Het klimaat van vandaag
+      zone_label: Winterhardheidszone
+      zone_hint: "Koudste nacht van het jaar: gemiddeld %{temp}"
+      zone_help: De winterhardheidszone (USDA-schaal) wordt berekend op basis van de laagste temperatuur die elke winter gemiddeld bereikt wordt. Een plant die « winterhard is in zone 7 » verdraagt de winters van zone 7 en van warmere zones.
+      sub_area: Klimaatregio
+      reference: Normalen %{period}, afgeronde waarden.
+      normals:
+        mean_temp: Gemiddelde temperatuur
+        summer_mean_temp: Gemiddelde in de zomer
+        winter_mean_temp: Gemiddelde in de winter
+        annual_precip: Neerslag per jaar
+        frost_days: Vorstdagen
+        last_spring_frost: Laatste vorst
+        first_autumn_frost: Eerste vorst
+        frost_free_days: Vorstvrij seizoen
+      around: rond %{date}
+      days: "%{count} dagen"
+    future:
+      title: Het klimaat dat komt
+      scenario_label: Emissiescenario
+      scenarios:
+        moderate: Gematigde emissies
+        high: Hoge emissies
+      scenario_hints:
+        moderate: De wereldwijde emissies stabiliseren en dalen daarna (%{ipcc}).
+        high: De wereldwijde emissies blijven stijgen (%{ipcc}).
+      period: "%{period}"
+      zone_from_to: Zone %{from} → %{to}
+      coldest_night: Koudste nacht
+      mean: Jaargemiddelde
+      range: (%{low} tot %{high} volgens de modellen)
+      summer: Zomer
+      summer_value: "%{delta}, neerslag %{precip}"
+      explanation_same: Tegen %{horizon}, met %{scenario}, zou je terrein in zone %{to} blijven, maar met warmere zomers (%{summer}) en zomerneerslag die met %{precip} zou veranderen.
+      explanation_change: "Tegen %{horizon}, met %{scenario}, zou je terrein van zone %{from} naar zone %{to} gaan: minder strenge winters, warmere zomers (%{summer}) en zomerneerslag die met %{precip} zou veranderen."
+      scenario_inline:
+        moderate: gematigde emissies
+        high: hoge emissies
+      late_frost: Late vorst blijft mogelijk, en een vroeger uitlopen kan die zelfs schadelijker maken voor de bloei.
+    plants:
+      title: Je planten tegenover het klimaat
+      empty: Voeg planten toe aan de plantenlijst of zet ze op de kaart om na te gaan of ze passen bij het klimaat, vandaag en morgen.
+      count:
+        one: "%{count} soort"
+        other: "%{count} soorten"
+      today_long: Vandaag
+      risk_at: "%{when}: %{risks}"
+      unknown_traits: Winterhardheid onbekend in de catalogus
+      unknown_group:
+        one: "Winterhardheid onbekend voor %{count} soort:"
+        other: "Winterhardheid onbekend voor %{count} soorten:"
+      unknown_hint: De controle gebeurt zodra de fiche van de soort haar minimumtemperatuur of winterhardheidszone vermeldt.
+      cold_limit: Verdraagt tot %{temp}
+      quantity: × %{count}
+      checks_note: Koude wordt gecontroleerd voor alle planten waarvan de winterhardheid bekend is; hitte en droogte alleen als de fiche van de soort het vermeldt.
+      statuses:
+        ok: Geschikt
+        borderline: Krap
+        at_risk: Risico
+        unknown: Onbekend
+      summary:
+        ok:
+          one: "%{count} geschikt"
+          other: "%{count} geschikt"
+        borderline:
+          one: "%{count} krap"
+          other: "%{count} krap"
+        at_risk:
+          one: "%{count} met risico"
+          other: "%{count} met risico"
+        unknown:
+          one: "%{count} zonder gegevens"
+          other: "%{count} zonder gegevens"
+      risks:
+        cold: koude
+        heat: hitte
+        drought: droogte
+    locked:
+      plants_count:
+        one: "%{count} soort van je kaart wacht op controle."
+        other: "%{count} soorten van je kaart wachten op controle."
+    forecast:
+      title: Weersverwachting
+      soon: "Weersverwachting: binnenkort beschikbaar."
+      soon_hint: De verwachting voor 7 dagen en de vorstwaarschuwingen komen er met ons abonnement op de weerdienst.
+      attribution: "Weergegevens: %{name} (%{licence})"
+      frost_alert: "Vorst verwacht %{dates} (tot %{temp}): bescherm de bloesems en de jonge planten."
+      frost_plants: "Planten onder hun drempel: %{names}."
+      heat_alert: "Grote hitte verwacht %{dates} (tot %{temp}): geef de jonge planten 's avonds water en mulch."
+      precip: "%{mm} mm"
+      max_min: Max. %{max}, min. %{min}
+      weather:
+        clear: Zonnig
+        partly: Gedeeltelijk bewolkt
+        cloudy: Bewolkt
+        fog: Mist
+        drizzle: Motregen
+        rain: Regen
+        snow: Sneeuw
+        showers: Buien
+        storm: Onweer
+    sources:
+      title: Bronnen en methode
+      method: De normalen 1991-2020 worden berekend op basis van enkele weerstations in je ruimere klimaatregio; de projecties tellen bij de normalen de afwijkingen op die de klimaatmodellen (CMIP6) voor het land berekenen, getoetst aan de nationale projecties. Het zijn grootteordes, geen voorspelling voor je perceel.
+      stations_title: Gebruikte stations voor « %{area} »
+      altitude: "%{altitude} m"
+      normals_title: Waar elke waarde van vandaag vandaan komt
+      projection_title: Waar de afwijkingen voor %{horizon} vandaan komen (%{scenario})
+      licence: "Licentie: %{licence}"
+      fields:
+        mean_temp_c: Gemiddelde temperatuur
+        summer_mean_temp_c: Gemiddelde in de zomer
+        winter_mean_temp_c: Gemiddelde in de winter
+        annual_precip_mm: Neerslag per jaar
+        frost_days: Vorstdagen
+        extreme_min_c: Koudste nacht (jaargemiddelde)
+        last_spring_frost: Laatste vorst
+        first_autumn_frost: Eerste vorst
+        summer_temp_c: Temperatuur in de zomer
+        summer_precip_pct: Neerslag in de zomer
+        winter_precip_pct: Neerslag in de winter
   finances:
+    errors:
+      stale: Iemand heeft dit plan intussen gewijzigd. Hier is de laatste versie.
+    page:
+      title: Financieel overzicht
+      disclaimer_title: Indicatieve schatting
+      disclaimer: Dit overzicht rekent met je eigen aannames, in constante euro's, excl. btw en vóór belastingen. Het helpt om na te denken en een project voor te stellen; het vervangt geen gevalideerd ondernemingsplan of het advies van een adviseur.
+      read_only: Je bekijkt dit plan alleen-lezen.
+      export_csv: CSV
+      export_xlsx: Excel
+      print: Afdrukken
+      export_label: Exporteren
+      saving: Opslaan…
+      saved: Opgeslagen
+      not_saved: Nog niet opgeslagen
+      save_error: Opslaan mislukt. Je laatste wijzigingen zijn niet bewaard.
+      sync: De planten van de kaart overnemen
+      sync_done: "%{added} plant(en) toegevoegd, %{updated} aantal(len) bijgewerkt."
+      sync_nothing: Het plan is al bijgewerkt met de planten van de kaart.
+      map_plants:
+        zero: Nog geen planten op de kaart.
+        one: "%{count} plant of soort op de kaart."
+        other: "%{count} planten of soorten op de kaart."
+    kpis:
+      total_investment: Totale investering
+      break_even_year: Break-evenjaar
+      break_even_hint: het eerste jaar vanaf wanneer het resultaat positief blijft
+      payback_year: Terugverdientijd
+      payback_hint: de gecumuleerde ontvangsten hebben de investeringen terugbetaald
+      funding_need: Financieringsbehoefte
+      funding_need_hint: Het laagste kasdieptepunt over 20 jaar, in %{calendar} (jaar %{year} van het plan)
+      final_cash: Kaspositie na 20 jaar
+      peak_hours: Pluk-uren
+      peak_hours_hint: Het jaar met de grootste oogst (%{kg})
+      never: Niet binnen 20 jaar
+      plan_year: Jaar %{year} van het plan
+      break_even_never: Het resultaat wordt niet duurzaam positief binnen 20 jaar.
+      payback_never: De gecumuleerde ontvangsten betalen de investeringen niet terug binnen 20 jaar.
+      year: Jaar %{year} (%{calendar})
+      year_short: jaar %{year}
+    chart:
+      title: Gecumuleerde kaspositie
+      subtitle: Wat er aan het einde van elk jaar in kas blijft, startinbreng inbegrepen.
+      lowest: Dieptepunt
+      zero: 0 €
+      tooltip_cumulative: Gecumuleerde kaspositie
+      tooltip_net: Kasstroom van het jaar
+      aria: Grafiek van de gecumuleerde kaspositie over 20 jaar. Het detail per jaar staat in de tabel hieronder.
+    tabs:
+      species: Planten en oogsten
+      investments: Investeringen
+      costs: Kosten
+      revenues: Inkomsten en steun
+      financing: Financiering
+      settings: Algemene aannames
+    results:
+      title: Resultaten per jaar
+      pnl: Resultatenrekening
+      cash: Kaspositie
+      harvest: Oogsten
+      year: Jaar
+    sections:
+      species_intro: "Eén regel per soort uit je plantenlijst. Vul je eigen opbrengsten en prijzen in: Terranova verzint ze niet. Noteer waar je cijfers vandaan komen."
+      investments_intro: Wat je bij de start koopt of laat uitvoeren. De planten worden geteld vanuit het tabblad « Planten en oogsten ».
+      fixed_costs: Vaste kosten (per jaar)
+      fixed_costs_intro: Verzekering, huur of pacht, boekhouding, gewoon onderhoud…
+      variable_costs: Variabele kosten
+      variable_costs_intro: Verpakking en transport (per verkochte kg), mulch en benodigdheden (per hectare), commissies (in % van de verkoop)…
+      other_revenues: Andere inkomsten (per jaar)
+      other_revenues_intro: Workshops, bezoeken, houtverkoop…
+      subsidies: Steun en subsidies
+      subsidies_intro: GLB, subsidies voor hagen en agroforestry… Vul de bedragen in die je echt verwacht, met de jaren.
+      carbon: Opgeslagen koolstof (optioneel)
+      carbon_intro: "Een eenvoudige schatting, als je de koolstof wilt valoriseren: ton CO₂ per hectare per jaar × prijs per ton. Neem het cijfer over uit een studie of van een certificeringsinstantie; laat leeg als je het niet weet."
+      loans: Leningen
+      loans_intro: Terugbetaald met constante annuïteiten. De interesten komen in de resultatenrekening, het kapitaal in de kaspositie.
+      settings_intro: Het kader van de berekening. De oppervlakte dient voor de kosten per hectare en voor de koolstof.
+    actions:
+      add_species: Een soort toevoegen
+      add_row: Een regel toevoegen
+      remove: Verwijderen
+      remove_named: « %{name} » verwijderen
+      details: Details
+    species:
+      empty: Nog geen soorten. Voeg planten toe aan de plantenlijst van de kaart en neem ze hier over, of voeg een soort met de hand toe.
+      channels: Verkoopkanalen
+      channel_share: Aandeel (%)
+      channel_price: Prijs (€/kg)
+      yield_curve: Productie
+      plants_cost: "Planten: %{amount}"
+      harvest_at_maturity: "In volle productie: %{kg} en %{hours} plukken per jaar"
+      unsold: "%{pct} % niet verkocht (eigen gebruik, giften…)"
+      over_100: "De aandelen gaan boven 100 %: ze worden in de berekening teruggebracht tot 100 %."
+      new_name: Nieuwe soort
+    channels:
+      retail: Grootdistributie
+      restaurant: Horeca
+      direct: Rechtstreekse verkoop
+    units:
+      plants:
+        zero: geen planten
+        one: "%{count} plant"
+        other: "%{count} planten"
+      eur: €
+      eur_per_year: €/jaar
+      kg_per_year: kg/jaar
+      years: jaar
+      pct: "%"
+      kg: kg
+      hours: u
+    warnings:
+      title: Aan te vullen voor een juiste berekening
+      no_species: "Geen soort met planten: de oogstinkomsten staan op nul."
+      missing_yield: Opbrengst of leeftijd van de eerste oogst ontbreekt
+      missing_channels: "Geen verkoopkanaal: de oogst wordt niet verkocht"
+      shares_over_100: Verkoopaandelen boven 100 %
+      missing_price: Prijs ontbreekt op een gebruikt kanaal
+      missing_picking_rate: "Pluksnelheid ontbreekt: de uren worden niet geteld"
+      missing_unit_price: Prijs van de planten ontbreekt
+      missing_labour_cost: "Uurkost van het plukken ontbreekt: de arbeid staat op nul."
+      missing_area: "Oppervlakte ontbreekt: de kosten per hectare en de koolstof staan op nul."
+    fields:
+      settings:
+        start_year: Eerste jaar van het plan
+        area_ha: Oppervlakte (ha)
+        area_from_map: "Oppervlakte van de kaart: %{area} ha"
+        labour_cost_per_hour: Uurkost van het plukken (€/u)
+        opening_cash: Startinbreng (€)
+        plant_replacement_pct: Planten te vervangen het jaar erna (%)
+        plant_depreciation_years: Afschrijving van de planten (jaren)
+      species:
+        name: Naam
+        latin_name: Latijnse naam
+        quantity: Aantal planten
+        unit_price: Prijs per plant (€)
+        planting_year: Plantjaar
+        first_harvest_age: Eerste oogst (leeftijd)
+        full_production_age: Volle productie (leeftijd)
+        yield_kg_per_plant: Oogst per volwassen plant
+        picking_rate_kg_per_hour: Plukken (kg/u)
+        loss_pct: Verlies (%)
+        retail_share_pct: Grootdistributie (%)
+        retail_price: Grootdistributie (€/kg)
+        restaurant_share_pct: Horeca (%)
+        restaurant_price: Horeca (€/kg)
+        direct_share_pct: Rechtstreekse verkoop (%)
+        direct_price: Rechtstreekse verkoop (€/kg)
+        notes: Bron van de cijfers
+        notes_placeholder: "Bv.: mijn metingen 2025, catalogus van een kwekerij, geciteerde studie…"
+        age_hint: Leeftijd 1 = het plantjaar
+      investments:
+        label: Omschrijving
+        category: Categorie
+        amount: Bedrag (€)
+        year: Jaar
+        depreciation_years: Afschrijving (jaren)
+      fixed_costs:
+        label: Omschrijving
+        amount: Bedrag (€/jaar)
+        start_year: Vanaf jaar
+        end_year: Tot jaar
+      variable_costs:
+        label: Omschrijving
+        basis: Basis
+        rate: Tarief
+        start_year: Vanaf jaar
+        end_year: Tot jaar
+      other_revenues:
+        label: Omschrijving
+        kind: Type
+        amount: Bedrag (€/jaar)
+        start_year: Vanaf jaar
+        end_year: Tot jaar
+      subsidies:
+        label: Omschrijving
+        kind: Type
+        amount: Bedrag (€/jaar)
+        start_year: Vanaf jaar
+        end_year: Tot jaar
+      loans:
+        label: Omschrijving
+        amount: Bedrag (€)
+        rate_pct: Jaarlijkse rente (%)
+        years: Looptijd (jaren)
+        start_year: Jaar van de lening
+      carbon:
+        enabled: De opgeslagen koolstof meetellen
+        t_co2_per_ha_year: t CO₂ per hectare per jaar
+        price_per_t: Prijs (€ per ton)
+        start_year: Vanaf jaar
+      end_year_hint: Leeg = tot het einde
+    options:
+      investments:
+        plants: Planten
+        earthworks: Grondwerken
+        fencing: Omheiningen
+        equipment: Materiaal
+        design: Ontwerp
+        other: Andere
+      other_revenues:
+        workshops: Workshops
+        visits: Bezoeken
+        wood: Hout
+        other: Andere
+      subsidies:
+        pac: GLB
+        hedges: Hagen
+        agroforestry: Agroforestry
+        other: Andere
+      variable_costs:
+        per_kg: € per verkochte kg
+        per_ha: € per hectare
+        pct_sales: "% van de verkoop"
+    defaults:
+      fixed_cost: Verzekering
+      variable_cost: Verpakking
+      other_revenue: Workshops
+      subsidy: Plantsubsidie
+      investment: Omheining
+      loan: Banklening
+    export:
+      title: "Financieel plan: %{map}"
+      disclaimer: Indicatieve schatting berekend door Semisto Terranova op basis van de aannames die de gebruiker heeft ingevuld. Constante euro's, excl. btw, vóór belastingen.
+      generated_on: Gegenereerd op %{date}
+      headers:
+        species:
+          yield_kg_per_plant: Oogst per volwassen plant (kg/jaar)
+      columns:
+        item: Post
+        year: Jaar %{year} (%{calendar})
+        plan_year: Jaar van het plan
+        species: Soort (geoogste kg)
+      sections:
+        pnl: Resultatenrekening
+        cash: Kaspositie
+        harvest: Oogst en arbeid
+      sheets:
+        summary: Samenvatting
+        pnl: Resultatenrekening
+        cash: Kaspositie
+        harvest: Oogsten
+        assumptions: Aannames
+      rows:
+        sales: Verkoop van de oogst
+        other_revenue: Andere inkomsten
+        subsidies: Steun en subsidies
+        carbon: Koolstof
+        revenue: Totaal opbrengsten
+        fixed_costs: Vaste kosten
+        variable_costs: Variabele kosten
+        labour_cost: Plukarbeid
+        operating_costs: Totaal bedrijfskosten
+        ebitda: Bruto bedrijfsresultaat (EBITDA)
+        depreciation: Afschrijvingen
+        interest: Interesten op leningen
+        result: Resultaat vóór belastingen
+        investments: Investeringen
+        loan_received: Ontvangen leningen
+        loan_repaid: Terugbetaling van kapitaal
+        net_cash_flow: Kasstroom van het jaar
+        cumulative_cash: Gecumuleerde kaspositie
+        harvest_kg: Oogst (kg)
+        sold_kg: Verkocht (kg)
+        picking_hours: Pluk-uren
+      summary:
+        heading: Kerncijfers
+        area_ha: Oppervlakte (ha)
+        total_investment: Totale investering
+        total_subsidies: Steun en subsidies over 20 jaar
+        total_revenue: Opbrengsten over 20 jaar
+        total_result: Gecumuleerd resultaat over 20 jaar
+        break_even_year: Break-evenjaar (duurzaam positief resultaat)
+        payback_year: Terugverdientijd
+        funding_need: Financieringsbehoefte (kasdieptepunt)
+        final_cash: Kaspositie na 20 jaar
+        peak_harvest_kg: Oogst in het meest productieve jaar (kg)
+        peak_picking_hours: Pluk-uren in dat jaar
+        loan_balance_end: Openstaand kapitaal na 20 jaar
+        warnings: Aan te vullen punten
+        never: Niet binnen 20 jaar
+      plan_year: Jaar %{year} van het plan
+      break_even_never: Het resultaat wordt niet duurzaam positief binnen 20 jaar.
+      payback_never: De gecumuleerde ontvangsten betalen de investeringen niet terug binnen 20 jaar.
+      assumptions:
+        note: Alle waarden hieronder zijn door de gebruiker ingevuld.
+        settings: Algemene aannames
+        species: Soorten
+        investments: Investeringen
+        fixed_costs: Vaste kosten
+        variable_costs: Variabele kosten
+        other_revenues: Andere inkomsten
+        subsidies: Steun en subsidies
+        loans: Leningen
+        carbon: Koolstof
+        empty: Niets ingevuld.
+        field: Aanname
+        value: Waarde
+        "yes": Ja
+        "no": Nee
     live:
-      someone: "Iemand van het team"
+      someone: Iemand van het team
       clash: "%{name} heeft op hetzelfde moment dezelfde cijfers aangepast als jij: jouw invoer blijft staan, de rest van die wijzigingen ook."
       taken: "%{name} is tegelijk met jou aan dit plan begonnen: hier is die versie, neem je laatste invoer opnieuw over."

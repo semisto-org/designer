@@ -1,0 +1,104 @@
+nl:
+  deliverables:
+    errors:
+      plan: De klantoplevering hoort bij de formules Pro en Team.
+    meta:
+      description: "Het volledige dossier van je voedselbosproject: het plan, de documenten, de foto's en de bodemanalyses."
+    panel:
+      intro: "Het volledige projectdossier, voor je klant: het plan, en de documenten, foto's, video's en bodemanalyses die je aanvinkt als « In de oplevering ». Het opent via een privélink, zonder account, en wordt nooit geïndexeerd."
+      unpublished: "De oplevering staat niet meer online: de link toont een melding dat ze niet beschikbaar is. Publiceer ze opnieuw wanneer je wilt."
+      live: Oplevering online
+      address: Privélink van de oplevering
+      open: Oplevering openen
+      stale: "De kaart is veranderd sinds de publicatie: je klant ziet nog het oude plan. De aangevinkte bestanden zijn wel al bijgewerkt."
+      title: Titel van de oplevering
+      description: Woordje voor je klant
+      description_hint: "Bovenaan de oplevering: wat er in het dossier zit, de volgende stap in de tuin. Optioneel."
+      publish: Oplevering publiceren
+      update: Plan van de oplevering bijwerken
+      snapshot_hint: Het plan wordt op dit moment vastgelegd; aangevinkte bestanden verschijnen bij je klant zodra je ze aanvinkt.
+      published: Oplevering online. Kopieer de link om ze naar je klant te sturen.
+      updated: Plan van de oplevering bijgewerkt.
+      unpublish_confirm: De oplevering offline halen? De link toont dan een melding dat ze niet beschikbaar is.
+      unpublished_done: Oplevering offline gehaald.
+      renew_confirm: "De link van de oplevering wijzigen? De oude werkt dan niet meer: stuur de nieuwe naar je klant."
+      republish_hint: "Stel de oplevering in en publiceer ze: dezelfde link wordt hergebruikt."
+      contents_title: Wat je klant naast het plan vindt
+      documents:
+        zero: Geen document aangevinkt
+        one: 1 document
+        other: "%{count} documenten"
+      photos:
+        zero: Geen foto aangevinkt
+        one: 1 foto
+        other: "%{count} foto's"
+      videos:
+        one: 1 video
+        other: "%{count} video's"
+      soil:
+        zero: Geen bodemanalyse aangevinkt
+        one: 1 bodemanalyse
+        other: "%{count} bodemanalyses"
+      contents_hint: "Vink « In de oplevering » aan bij een document, een foto, een video of een bodemanalysepunt (paneel Bodem): het verschijnt meteen bij je klant. Niets vertrekt zonder vinkje: de foto's van een bodempunt vink je één voor één aan, en ze tellen hier mee met de andere foto's."
+      locked_title: Formules Pro en Team
+      locked: De klantoplevering bundelt voor je klant het plan, de documenten, de foto's en de bodemanalyses, achter een privélink. Ze hoort bij de formules Pro en Team.
+      locked_live: Je oplevering blijft online en je klant kan ze nog altijd lezen. Om het plan bij te werken heb je een formule Pro of Team nodig.
+      see_plans: Formules bekijken
+    mark:
+      label: In de klantoplevering
+      hint_document: "Gaat meteen naar je klant: het bestand, de titel, de beschrijving en de labels."
+      hint_photo: "Gaat meteen naar je klant: de afbeelding of video, het bijschrift, de datum en de plek waar ze genomen is. Nooit het originele bestand of de camera-instellingen."
+      hint_soil: "Gaat meteen naar je klant: de naam van het punt, de diepte, de datum, het labo, de resultaten en hun lezing, de pdf-rapporten. Niet je notities en ook niet de foto's van het punt: vink elke foto in haar fiche aan om ze ook mee te sturen."
+      soil_photos:
+        zero: Geen van de %{total} foto's van het punt gaat mee.
+        one: 1 foto van het punt op %{total} gaat ook mee, met bijschrift.
+        other: "%{count} foto's van het punt op %{total} gaan ook mee, met bijschrift."
+      saved_on: Toegevoegd aan de klantoplevering.
+      saved_off: Uit de klantoplevering gehaald.
+      badge: In de oplevering
+      bulk_on: In de oplevering zetten
+      bulk_off: Uit de oplevering halen
+      bulk_done:
+        one: 1 medium bijgewerkt in de oplevering.
+        other: "%{count} media bijgewerkt in de oplevering."
+    page:
+      kicker: Projectoplevering
+      updated_on: Plan van %{date}
+      made_by: Ontworpen door %{name}
+      private: Privélink
+      private_hint: "Dit dossier is niet openbaar: alleen wie deze link heeft, kan het lezen."
+      nav:
+        plan: Het plan
+        documents: Documenten
+        photos: Foto's en video's
+        soil: Bodemanalyses
+      plan_title: Het plan
+      plan_hint: Versleep de tijdlijn om je tuin jaar na jaar te zien groeien.
+      open_3d: In 3D bekijken
+      outdoors_title: Neem het mee naar de tuin
+      outdoors: "Open deze link op je telefoon, in de tuin: tik op de locatieknop om jezelf op het plan te zien, en wandel dan naar de punten van de foto's en de bodemanalyses om terug te vinden wat ze tonen."
+      outdoors_note: om ter plaatse te lezen
+      documents_title: Documenten
+      documents_empty: Nog geen documenten.
+      untagged: Andere documenten
+      download: Downloaden
+      open: Openen
+      photos_title: Foto's en video's
+      photos_empty: Nog geen foto's.
+      photo_on_plan: Op het plan bekijken
+      video: Video
+      close: Sluiten
+      previous: Vorige
+      next: Volgende
+      soil_title: Bodemanalyses
+      soil_empty: Nog geen bodemanalyses.
+      soil_depth: Genomen tussen %{from} en %{to} cm
+      soil_sampled_on: op %{date}
+      soil_lab: "Labo: %{lab}"
+      soil_report: Rapport van het labo
+      soil_other: Andere metingen
+      soil_on_plan: Het punt op het plan bekijken
+      footer: Oplevering gemaakt met Semisto Terranova
+    gone:
+      title: Deze oplevering staat niet meer online
+      body: "De link die je ontvangen hebt, werkt niet meer: het team heeft deze oplevering offline gehaald of er een nieuwe link aan gegeven. Vraag hen de bijgewerkte link."

@@ -1,0 +1,392 @@
+nl:
+  activerecord:
+    models:
+      comment: Opmerking
+      map_publication: Openbare weergave
+      map_invitation: Uitnodiging
+    attributes:
+      comment:
+        body: Opmerking
+      map_publication:
+        title: Titel
+        description: Voorstelling
+      map_invitation:
+        email_address: E-mailadres
+        role: Rol
+    errors:
+      models:
+        map_invitation:
+          attributes:
+            email_address:
+              already_participant: heeft al toegang tot deze kaart
+        comment:
+          attributes:
+            body:
+              blank: mag niet leeg zijn
+              too_long: is te lang (maximaal %{count} tekens)
+            commentable:
+              invalid: hoort niet bij deze kaart
+        map_publication:
+          attributes:
+            title:
+              blank: mag niet leeg zijn
+  collab:
+    network_error: De verbinding viel weg, er is niets opgeslagen. Probeer opnieuw zodra ze terug is.
+    panels:
+      discussions: Gesprekken
+      publish: Publiceren
+    share:
+      button: Delen
+      title: De kaart delen
+      chat_mark: In het gesprek
+      chat_mark_of: "%{name} aan het gesprek van de kaart toevoegen"
+      chat_always: In het gesprek
+      load_error: De toegangen tot deze kaart konden niet worden geladen. Probeer het zo meteen opnieuw.
+      error: Dat is niet gelukt. Probeer opnieuw.
+      members: Mensen met toegang
+      you: (jij)
+      editors_count:
+        zero: Geen bewerkers
+        one: "%{count} bewerker"
+        other: "%{count} bewerkers"
+      role_of: Rol van %{name}
+      remove: "%{name} verwijderen"
+      remove_confirm: "%{name} van de kaart verwijderen? Deze persoon kan ze dan niet meer openen."
+      leave: De kaart verlaten
+      leave_confirm: Deze kaart verlaten? Je kunt ze alleen opnieuw openen als de eigenaar je opnieuw uitnodigt.
+      team: De %{count} leden van het team %{name} zien en bewerken deze kaart, zonder mee te tellen als bewerkers.
+      invite_title: Uitnodigen via e-mail
+      invite_email: E-mailadres
+      invite_placeholder: voornaam@voorbeeld.org
+      invite_role: Rol
+      invite_send: Uitnodigen
+      invited: Uitnodiging verstuurd naar %{email}.
+      role_help_viewer: Een lezer bekijkt de kaart en geeft opmerkingen bij de elementen; vink « In het gesprek » aan zodat die ook met het team praat.
+      role_help_editor: "Een bewerker tekent en bewerkt de kaart, gratis: die werkt met het abonnement dat de kaart dekt."
+      pending: Openstaande uitnodigingen
+      resend: De uitnodiging opnieuw sturen naar %{email}
+      resent: Uitnodiging opnieuw verstuurd naar %{email}.
+      cancel_invitation: De uitnodiging van %{email} annuleren
+      link_title: Uitnodigen via link
+      link_hint: Iedereen die de link opent en zich aanmeldt, komt bij de kaart.
+      link_role: "Toegekende rol:"
+      link_role_hint: Een andere rol kiezen maakt een nieuwe link.
+      reset: Nieuwe link
+      reset_confirm: Een nieuwe link maken? De oude werkt dan niet meer.
+      reset_done: "Nieuwe link gemaakt: de oude werkt niet meer."
+      copy: Kopiëren
+      copied: Gekopieerd
+    comments:
+      placeholder: Een opmerking schrijven…
+      send: Plaatsen
+      mention_hint: "@ om iemand te vermelden"
+      notified_one: "%{names} krijgt een e-mail"
+      notified_many: "%{names} krijgen een e-mail"
+      notified_none: Niemand krijgt een e-mail
+      and: en
+      empty: Nog geen opmerkingen. Begin het gesprek.
+      new: Nieuw
+      edited: (bewerkt)
+      applaud: Applaudisseren
+      unapplaud: Mijn applaus intrekken
+      confirm_delete: Deze opmerking verwijderen?
+      follow: Dit gesprek volgen
+      following: Je volgt dit gesprek
+      load_error: Het gesprek kon niet worden geladen.
+      error: De opmerking kon niet worden opgeslagen.
+      errors:
+        author_only: Alleen de auteur kan deze opmerking bewerken.
+        cannot_delete: Alleen de auteur van de opmerking en de eigenaar van de kaart kunnen ze verwijderen.
+    chat:
+      title: Gesprek van de kaart
+      toggle: Gesprek
+      open: Gesprek tonen
+      hide: Gesprek verbergen
+      shortcut: "Sneltoets: D"
+      unread:
+        one: "%{count} nieuw bericht"
+        other: "%{count} nieuwe berichten"
+      intro: Om rechtstreeks met elkaar te praten terwijl je aan de kaart werkt, op kantoor of op het terrein.
+      empty: Nog niemand heeft iets geschreven. Vertel het team wat je op het terrein gezien hebt, of stel een vraag.
+      empty_outdoor: "Op het terrein? Pin vast wat je ziet, daar waar je bent: een plas die blijft staan, een beschadigde boom, een idee."
+      placeholder: Het team schrijven…
+      hint: "@ om iemand te vermelden, # om een element van de kaart te noemen"
+      send: Versturen
+      pin: Een plek vastpinnen
+      pin_here: Hier, waar ik ben
+      pin_here_tip: Pin je bericht vast waar je staat, volgens de positie van je telefoon of computer. Ideaal op het terrein.
+      pin_on_map: Kiezen op de kaart
+      pin_on_map_tip: "Tik op de kaart op de plek waarover je het hebt: je bericht wordt daar vastgepind, zichtbaar voor het hele team."
+      pin_picking: Tik op de kaart op de plek waarover je het hebt.
+      pin_set: Plek vastgepind
+      unpin: Plek verwijderen
+      locating: Je positie zoeken…
+      no_position: Je positie is niet te vinden. Sta locatie toe, of kies de plek op de kaart.
+      photo: Foto toevoegen
+      photo_tip: Kies een foto, sleep hem naar het gesprek of plak hem in het bericht. Hij komt ook bij de foto's van de kaart, op de plek waar hij genomen is.
+      photo_tip_phone: Fotografeer wat je op het terrein ziet, of kies een foto. Hij komt ook bij de foto's van de kaart, op de plek waar hij genomen is.
+      document: Document toevoegen
+      document_tip: Een bestand van elk type (offerte, plan, rekenblad…), om te kiezen, naar het gesprek te slepen of te plakken. Met één klik voeg je het daarna toe aan de documenten van de kaart.
+      document_tip_phone: Een bestand van elk type (offerte, plan, rekenblad…). Met één klik voeg je het daarna toe aan de documenten van de kaart.
+      document_sending: Document versturen…
+      document_remove: Document verwijderen
+      document_failed: Het document kon niet worden verstuurd.
+      document_add: Aan de documenten toevoegen
+      document_added: Toegevoegd aan de documenten van de kaart.
+      document_in_library: Bij de documenten van de kaart
+      document_download: Downloaden
+      drop: Zet hier een foto of een document van elk type neer
+      drop_busy: "Er wordt al iets verstuurd: wacht tot dat klaar is om nog iets toe te voegen."
+      photo_sending: Foto versturen…
+      photo_ready: Foto toegevoegd
+      photo_remove: Foto verwijderen
+      photo_failed: De foto kon niet worden verstuurd.
+      show_place: De plek op de kaart bekijken
+      show_feature: « %{name} » op de kaart bekijken
+      feature_gone: Dit element staat niet meer op de kaart.
+      cite_none: Geen enkel element heeft deze naam.
+      pinned_label: Vastgepind bericht van %{name}
+      members:
+        one: "%{count} persoon in het gesprek"
+        other: "%{count} mensen in het gesprek"
+      who: De eigenaar, de bewerkers en het team van de kaart zitten er altijd in; de eigenaar voegt de lezers toe die hij wil, via « Delen ». Op een teamkaart krijgt alleen het projectteam standaard de e-mails; de andere teamleden zetten ze aan met de bel.
+      digest: Meldingen van dit gesprek
+      digest_hint: Een vermelding krijg je meteen; de andere berichten in één e-mail tien minuten later, als je ze niet gelezen hebt. Op een teamkaart krijgt het projectteam standaard alle berichten; de andere teamleden alleen hun vermeldingen, tenzij ze « Alle berichten » kiezen.
+      offline: "Verbinding verbroken: de berichten komen terug zodra ze hersteld is."
+      new_below: Nieuwe berichten
+      error: Het bericht kon niet worden verstuurd.
+      confirm_delete: Dit bericht verwijderen?
+      errors:
+        not_member: Dit gesprek is voorbehouden aan de leden van de kaart. Vraag de eigenaar om je toe te voegen.
+    sharing:
+      errors:
+        role: "Deze rol bestaat niet: kies bewerker of lezer."
+        owner_fixed: De rol van de eigenaar kan niet veranderen.
+        owner_stays: De eigenaar kan zijn kaart niet verlaten.
+        already_participant: Deze persoon heeft al toegang tot de kaart.
+        invalid_email: Dit e-mailadres lijkt niet geldig.
+        rate_limited: Te veel uitnodigingen verstuurd. Probeer het over een uur opnieuw.
+    discussion:
+      title: Gesprek
+    discussions:
+      intro: Alle gesprekken van de kaart. Eén klik opent het betreffende element.
+      general: Gesprek van de kaart
+      general_hint: Rechtstreeks met het team, voor alles wat de hele kaart aangaat.
+      elements: Gesprekken over de elementen
+      empty: Er is nog geen opmerking bij een element geplaatst. Selecteer een element op de kaart om een gesprek te beginnen.
+      unread: Nieuwe opmerkingen
+      emails: De gesprekken per e-mail ontvangen
+      emails_hint: Vermeldingen en nieuwe opmerkingen in de gesprekken die je volgt.
+    publish:
+      tabs_label: Wat publiceren?
+      tabs:
+        public: Openbaar plan
+        deliverable: Klantoplevering
+      intro: "Publiceer een weergave van de kaart op een adres dat je deelt: ze is te lezen zonder account, zonder dat er iets aan kan worden veranderd. Ideaal om het ontwerp aan een klant voor te stellen."
+      unpublished: "Deze weergave is niet meer gepubliceerd: haar adres toont een melding dat ze niet beschikbaar is. Publiceer ze opnieuw wanneer je wilt."
+      live: Weergave gepubliceerd
+      address: Adres van de openbare weergave
+      open: De openbare weergave openen
+      version: Versie %{version}, gepubliceerd op %{date}.
+      stale: "De kaart is veranderd sinds de publicatie: die wijzigingen zijn niet zichtbaar voor het publiek."
+      title: Titel van de weergave
+      description: Voorstelling
+      description_hint: Getoond op de openbare weergave. Optioneel.
+      feature_layers: Zichtbare lagen
+      region_layers: Lagen van het gebied
+      base: "Achtergrond:"
+      base_none: Neutrale achtergrond
+      sensitive: (netwerken)
+      privacy: Privacy
+      hide_networks: De netwerken verbergen (water, gas, elektriciteit, internet)
+      hide_address: Het adres en de percelen verbergen
+      show_notes: De notities van de elementen tonen
+      situation: Wat de kaart toont
+      show_planned: Ook het ontwerp tonen
+      show_planned_off: "Alleen wat er vandaag op het terrein staat: de gebouwen die nog gebouwd moeten worden, de poelen die nog gegraven moeten worden en de planten die nog niet geplant zijn, blijven in je editor."
+      show_planned_on: "Het terrein van vandaag en het ontwerp: geplande elementen in stippellijn, nog te planten planten als holle bolletjes."
+      show_sectors: De sectoranalyse tonen
+      show_growth: De groei jaar na jaar tonen
+      show_growth_hint: "De tijdlijn van de jaren en de tuin die groeit bij aankomst. Zet ze uit voor een plan dat je leest zoals het is: de bezoeker ziet de beplantingen van vandaag."
+      show_sectors_hint: De zon, de winden, de uitzichten… in bogen rond het terrein, met hun naam. De bezoeker toont of verbergt ze groep per groep; wat ze voor het ontwerp veranderen, blijft in je editor.
+      privacy_hint: De voorstellen van de AI, de geweigerde elementen, wat van het terrein verwijderd is en de namen van de medewerkers worden nooit gepubliceerd.
+      gallery: Open notitieboeken
+      in_gallery: Dit notitieboek voorstellen voor de galerij van de website van Terranova
+      gallery_hint: Semisto kiest een paar notitieboeken om te tonen op terranova.semisto.org, alleen uit die welke hun eigenaar voorstelt. Vink uit en werk bij om het op elk moment terug te trekken.
+      publish: De weergave publiceren
+      update: De gepubliceerde weergave bijwerken
+      snapshot_hint: De gepubliceerde weergave is een momentopname van de kaart.
+      published: Weergave gepubliceerd. Kopieer het adres om het te delen.
+      updated: Openbare weergave bijgewerkt.
+      unpublish: Depubliceren
+      unpublish_confirm: De weergave depubliceren? Het adres toont dan een melding dat ze niet beschikbaar is.
+      unpublished_done: Weergave gedepubliceerd.
+      renew: Nieuw adres
+      renew_confirm: Het adres van de weergave wijzigen? Het oude werkt dan niet meer.
+      renewed: "Nieuw adres gemaakt: het oude werkt niet meer."
+      republish_hint: "Stel de weergave in en publiceer ze: hetzelfde adres wordt opnieuw gebruikt."
+      load_error: De publicatie-instellingen konden niet worden geladen.
+      error: De publicatie is niet gelukt. Probeer opnieuw.
+      preview_invalid: Het linkvoorbeeld moet een PNG-afbeelding van minder dan 4 MB zijn.
+      preview: Linkvoorbeeld
+      preview_hint: Dit is de afbeelding die de mensen zien naar wie je het adres stuurt (berichtenapp, sociale media, e-mail).
+      audience:
+        views:
+          one: "%{count} persoon heeft je tuin bekeken"
+          other: "%{count} mensen hebben je tuin bekeken"
+        started:
+          one: "%{count} is aan de eigen tuin begonnen"
+          other: "%{count} zijn aan hun eigen tuin begonnen"
+        both: "%{seen}, %{started}."
+      video:
+        title: Mijn tuin over 30 jaar
+        hint: "Een verticale video van 15 seconden, voor een story of WhatsApp: je tuin van de aanplant tot zijn dertigste, seizoen na seizoen."
+        make: De video schilderen
+        painting: Ik schilder je tuin… %{percent} %
+        download: De video downloaden
+        again: Opnieuw schilderen
+        unsupported: Deze browser kan geen video opnemen. Probeer het met Chrome, Edge of Safari.
+        failed: De video kon niet worden geschilderd. Probeer het zo meteen opnieuw.
+        no_plants: "De video toont je planten die groeien: publiceer de laag Planten om hem te schilderen."
+    joining:
+      my_maps: Mijn kaarten
+      welcome:
+        page_title: Uitnodiging voor « %{map} »
+        kicker: een uitnodiging
+        title: « %{map} » wacht op je
+        invited_by:
+          editor: "%{name} nodigt je uit om hem samen te ontwerpen, als %{role}."
+          viewer: "%{name} nodigt je uit om hem te ontdekken en je mening te geven, als %{role}."
+        invited: Je bent uitgenodigd om bij deze tuin te komen als %{role}.
+        roles:
+          editor: bewerker
+          viewer: lezer
+        can_title: Wat je er kunt doen
+        can:
+          editor:
+            draw: "Het plan tekenen met het team: bomen, hagen, poelen, paden."
+            observe: Je foto's toevoegen en wat je op het terrein waarneemt.
+          viewer:
+            browse: Het plan doorlopen, van het terrein van vandaag tot de tuin over dertig jaar.
+            comment: "Een opmerking geven bij een boom, een poel, een zone: je mening blijft staan waar ze telt."
+          chat: Met het team praten in het gesprek van de kaart, op kantoor of ter plaatse.
+          phone: Op je telefoon het plan terugvinden, midden op het terrein.
+        since: Deze tuin wordt getekend sinds %{date}.
+        plants_none: "De bomen zijn nog niet gekozen: je komt op het juiste moment."
+        plants_planned:
+          one: Er is 1 plant gepland; die groeit voor je ogen, jaar na jaar.
+          other: Er zijn %{count} planten gepland; die groeien voor je ogen, jaar na jaar.
+        plants_mixed: "%{in_ground} planten staan al in de grond, %{planned} wachten op hun beurt."
+        plants_all_in_ground:
+          one: Er staat al 1 plant in de grond.
+          other: Er staan al %{count} planten in de grond.
+        crowns: Op de kaart is elke cirkel in stippellijn een boom op volwassen grootte.
+        join: Naar de tuin
+        join_hint: Nog geen account? Dat maak je hier aan, in een paar seconden, zonder wachtwoord.
+        note: we wachtten op je
+        card_title: Welkom bij « %{map} »
+        open_chat: Het team gedag zeggen
+        explore: Het plan ontdekken
+        tour: Hoe ontwerp je een voedselbos?
+        reader_guide: Hoe lees je dit plan?
+      problems:
+        invalid:
+          title: Link niet gevonden
+          body: Deze link hoort bij geen enkele uitnodiging. Controleer of hij volledig is, of vraag een nieuwe aan de eigenaar van de kaart.
+        used:
+          title: Uitnodiging al gebruikt
+          body: Deze uitnodiging voor de kaart « %{map} » is al door iemand anders aanvaard. Vraag een nieuwe aan de eigenaar.
+        expired:
+          title: Uitnodiging verlopen
+          body: Deze uitnodiging voor de kaart « %{map} » is niet meer geldig (30 dagen). Vraag de eigenaar om ze opnieuw te sturen.
+        disabled:
+          title: Link uitgeschakeld
+          body: De eigenaar van de kaart « %{map} » heeft deze link uitgeschakeld. Vraag een nieuwe link of een uitnodiging via e-mail.
+  public_maps:
+    read_only: Alleen lezen
+    published_on: Weergave gepubliceerd op %{date}
+    made_with: Ontworpen met Semisto Terranova
+    about: Over deze kaart
+    legend: Legende
+    garden:
+      title: De tuin door de jaren heen
+      slider: Jaar
+      season: Seizoen
+      today: vandaag
+      in_years:
+        one: over 1 jaar
+        other: over %{count} jaar
+      years_ago:
+        one: 1 jaar geleden
+        other: "%{count} jaar geleden"
+      play: Laten groeien
+      pause: Pauze
+      hint: "Indicatief: elke kroon groeit naar de volwassen grootte van haar soort."
+      seasons:
+        winter: Winter
+        spring: Lente
+        summer: Zomer
+        autumn: Herfst
+    preview:
+      kicker: Een voedselbos op Semisto Terranova
+      area_place: "%{area} · %{place}"
+      in_year: in %{year}
+      years_later:
+        one: over 1 jaar
+        other: over %{count} jaar
+    video:
+      title: Mijn tuin over 30 jaar
+      planted: aanplant
+      year_n:
+        one: "%{count} jaar"
+        other: "%{count} jaar"
+      cta: En bij jou?
+    meta:
+      area_place: "%{place} · Een voedselbos van %{area} m² in wording. Schuif door de jaren om het te zien groeien."
+      area: Een voedselbos van %{area} m² in wording. Schuif door de jaren om het te zien groeien.
+      place: "%{place} · Een voedselbos in wording. Schuif door de jaren om het te zien groeien."
+      plain: Een voedselbos in wording. Schuif door de jaren om het te zien groeien.
+    gone:
+      title: Deze kaart is niet meer gepubliceerd
+      body: De weergave « %{title} » is door de eigenaar teruggetrokken.
+      hint: Dacht je dat je er toegang toe had, vraag dan een nieuwe link.
+      home: Semisto Terranova ontdekken
+  map_invitation_mailer:
+    invite:
+      subject: "%{inviter} nodigt je uit op de kaart « %{map} »"
+      subject_viewer: "%{inviter} stuurt je het plan van « %{map} »"
+      greeting: Hallo,
+      body: "%{inviter} nodigt je uit om als %{role} bij de kaart « %{map} » op Semisto Terranova te komen."
+      body_viewer: "%{inviter} stuurt je het plan van de tuin « %{map} », getekend op Semisto Terranova, zodat je het kunt ontdekken en je mening kunt geven."
+      role_editor: Een bewerker tekent en bewerkt de kaart, en neemt deel aan het gesprek van het team.
+      role_viewer: "Je kunt het plan doorlopen, door de jaren schuiven om de tuin te zien groeien, en je vragen stellen waar ze opkomen: bij een boom, een poel, een pad. Niets wat je aanraakt, verandert het plan."
+      chat: Je neemt ook deel aan het gesprek van de kaart, om rechtstreeks met het team te praten.
+      since: "Deze tuin wordt getekend sinds %{date}: op de kaart zie je hem groeien, van jaar 1 tot jaar 30."
+      button: Naar de kaart
+      button_viewer: Het plan van de tuin ontdekken
+      guide_viewer: "Lees « %{title} » om er in twee minuten je weg in te vinden:"
+      signin_hint: Je wordt gevraagd om je aan te melden (met Google of een link via e-mail, zonder wachtwoord) als dat nog niet gebeurd is.
+      expiry: Deze uitnodiging is geldig tot %{date}.
+  comment_mailer:
+    chat_digest:
+      subject:
+        one: Een bericht in het gesprek van « %{map} »
+        other: "%{count} berichten in het gesprek van « %{map} »"
+      intro:
+        one: "Er wacht een bericht op je in het gesprek van de kaart « %{map} »:"
+        other: "Er wachten %{count} berichten op je in het gesprek van de kaart « %{map} »:"
+      pinned: vastgepind op de kaart
+      open: Het gesprek openen
+      reason: Je krijgt deze samenvatting omdat je deel uitmaakt van het gesprek van deze kaart en deze berichten nog niet gelezen waren.
+      how_to_stop: Wil je ze niet meer krijgen, open dan het gesprek van de kaart en vink « Een samenvatting per e-mail ontvangen » uit.
+    open_thread: Het gesprek bekijken
+    how_to_stop: Wil je deze e-mails niet meer krijgen, open dan het paneel « Gesprekken » van de kaart en vink « De gesprekken per e-mail ontvangen » uit.
+    on_element: « %{title} » (kaart « %{map} »)
+    mentioned:
+      subject: "%{author} heeft je vermeld in « %{title} »"
+      intro: "%{author} heeft je vermeld in het gesprek van %{title}:"
+      reason: Je krijgt dit bericht omdat je vermeld bent.
+    new_comment:
+      subject: "%{author} heeft een opmerking geplaatst bij « %{title} »"
+      intro: "%{author} heeft geschreven in het gesprek van %{title}:"
+      reason: Je krijgt dit bericht omdat je dit gesprek volgt.

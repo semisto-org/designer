@@ -7,3 +7,310 @@ nl:
       month: "Per maand"
       year: "Per jaar"
       per_year: "per jaar"
+    title: Formule en facturatie
+    intro: Je formule, de vervaldatum, en wat je nodig hebt om ze te verlengen of te wijzigen.
+    read_only_by_plan: "Deze kaart is alleen-lezen: ze overschrijdt het aantal kaarten dat de formule van de eigenaar toelaat. Er wordt niets verwijderd: je kunt ze nog altijd bekijken, exporteren en van opmerkingen voorzien. Met een abonnement (of de verlenging ervan) kun je ze opnieuw bewerken."
+    read_only_badge: Alleen-lezen · verlengen
+    read_only_short: Alleen-lezen
+    read_only_editor_hint: "Deze kaart overschrijdt het aantal kaarten dat de formule van de eigenaar toelaat: ze blijft alleen-lezen zolang geen abonnement ze dekt."
+    read_only_hint: "Je abonnement is afgelopen: deze kaart blijft leesbaar, exporteerbaar en open voor opmerkingen, maar kan niet meer worden bewerkt."
+    errors:
+      not_configured: "De betalingen zijn nog niet geopend: tijdens de bèta is alles ontgrendeld."
+      unknown_plan: Deze formule bestaat niet.
+      price_missing: Deze formule is nog niet te koop. Probeer het binnenkort opnieuw.
+      manage_in_portal: "Je hebt al een abonnement: wijzig je formule via « Abonnement beheren »."
+      no_portal: Het facturatieportaal is beschikbaar na je eerste betaling.
+      stripe: Betalen is momenteel niet mogelijk. Probeer het over enkele minuten opnieuw.
+    checkout:
+      terms: Door te betalen aanvaard je de [gebruiksvoorwaarden](%{url}) van Semisto Terranova.
+      success_title: Bedankt, je betaling is goed ontvangen.
+      success_body: Je formule wordt binnen enkele ogenblikken geactiveerd. Je krijgt een factuur per e-mail.
+      success_waiting: We bevestigen je betaling bij Stripe… deze pagina werkt zichzelf bij.
+      cancelled: "Betaling geannuleerd: er is niets ontgrendeld en niets afgeschreven."
+    status:
+      beta_title: "Gesloten bèta: alles is ontgrendeld"
+      beta_body: De betalingen zijn nog niet geopend. Tijdens de bèta heb je alle functies, zonder limiet op het aantal kaarten.
+      current: Je formule
+      free_title: Gratis formule
+      free_body: Eén actieve kaart en 1 GB, met de achtergrondkaart, het tekenen, het reliëf in 3D, het water op je helling, de plantenlijst, de projectfiche, de opmerkingen, het delen en je AI in leesmodus. Home voegt extra kaarten toe, meer ruimte, de pdf op schaal, het toekomstige klimaat, het lezen van de bodem en de voorstellen van je AI, die je 14 dagen kunt uitproberen.
+      yearly_title: Home
+      yearly_until: Geldig tot %{date}
+      yearly_days:
+        one: Nog %{count} dag. Er wordt niets automatisch afgeschreven.
+        other: Nog %{count} dagen. Er wordt niets automatisch afgeschreven.
+      yearly_renew_note: "Nu verlengen kost je geen enkele dag: het nieuwe jaar begint op de vervaldatum."
+      expired_title: Je formule Home is afgelopen
+      expired_on: Afgelopen op %{date}.
+      expired_body: Je kaarten blijven leesbaar en er wordt niets verwijderd.
+      read_only_maps:
+        one: "%{count} kaart is alleen-lezen: ze overschrijdt de actieve kaarten van je formule. Archiveer een afgewerkte kaart of verleng om ze opnieuw te bewerken."
+        other: "%{count} kaarten zijn alleen-lezen: ze overschrijden de actieve kaarten van je formule. Archiveer afgewerkte kaarten of verleng om ze opnieuw te bewerken."
+      subscription_next: Volgende vervaldatum op %{date}
+      subscription_canceling: "Opzegging gepland: de toegang loopt door tot %{date}."
+      subscription_past_due: De laatste betaling is mislukt. Werk je betaalmiddel bij om de toegang te behouden.
+      subscription_ended: Abonnement afgelopen
+      maps_used: "Actieve kaarten: %{used} van %{max}"
+      maps_used_unlimited: "Actieve kaarten: %{used}"
+    actions:
+      choose: Kiezen
+      renew: Verlengen voor een jaar
+      buy_drone: De missie bestellen
+      manage: Abonnement beheren
+      invoices: Facturen en betaalmiddel
+      current: Je huidige formule
+      redirecting: Doorsturen naar de betaling…
+      unavailable: Binnenkort beschikbaar
+      contact_us: Een vraag over de formules?
+      pay_securely: Veilig betalen via Stripe. Prijzen incl. btw.
+    plans_title: Een formule kiezen of wijzigen
+    plans:
+      free:
+        name: Gratis kaart
+        tagline: Om aan je voedselbos te beginnen
+        price: 0 €
+        features:
+          map: 1 actieve kaart, de jouwe
+          storage: 1 GB voor je foto's en documenten
+          draw: Achtergrondkaart, tekenen en lagen van de Géoportail
+          palette: Plantenlijst, bestellijst van planten en projectfiche
+          relief: Het reliëf in 3D, de regen, de afstroming en de zon op je helling
+          share: Opmerkingen en delen, onbeperkt bewerkers uitnodigen
+          claude: Je AI in leesmodus (MCP), en 14 dagen om zijn voorstellen uit te proberen
+      yearly:
+        name: Home
+        tagline: Om het project van je plek tot het einde te brengen
+        price_note: per jaar, één keer betaald
+        renewal_note: Zonder automatische verlenging
+        features:
+          maps: 3 actieve kaarten, onbeperkt gearchiveerd
+          storage: 5 GB voor je foto's en documenten
+          pdf: Pdf op schaal
+          analyses: "Analyses: toekomstig klimaat en lezen van de bodem"
+          claude: Voorstellen van je AI op de kaart
+          renderings: 10 beelden per maand met « In beeld brengen »
+          all_free: Alles wat de gratis kaart bevat
+      atelier:
+        name: Pro
+        tagline: Voor zelfstandige ontwerpers en tuinarchitecten
+        price_note: per maand
+        renewal_note: Maandelijks of jaarlijks, op elk moment opzegbaar
+        features:
+          maps: 6 actieve kaarten tegelijk, onbeperkt gearchiveerd
+          storage: 20 GB voor je foto's en documenten
+          offers: Offertes en tarieven voor je klanten
+          renderings: 30 beelden per maand met « In beeld brengen »
+          all: Pdf, analyses en voorstellen van je AI
+          invite: Onbeperkt bewerkers uitnodigen
+      bureau:
+        name: Team
+        tagline: Voor studiebureaus en teams die samen ontwerpen
+        price_note: per maand
+        renewal_note: Maandelijks of jaarlijks, op elk moment opzegbaar
+        features:
+          maps: 30 actieve kaarten tegelijk, onbeperkt gearchiveerd
+          storage: 120 GB voor de foto's en documenten van het team
+          team: Het hele team werkt aan dezelfde kaarten
+          renderings: 120 beelden per maand met « In beeld brengen »
+          all: Offertes en tarieven, pdf, analyses en voorstellen van je AI
+          invite: Onbeperkt bewerkers uitnodigen
+      drone:
+        name: Dronemissie
+        tagline: Een gedateerd luchtbeeld van je terrein
+        price_note: eenmalige aankoop
+        renewal_note: Dienst uitgevoerd door Semisto
+        features:
+          view: Instellen van het dronebeeld op je kaart
+          team: Semisto neemt opnieuw contact met je op om de opname te regelen
+    yearly_option: of %{price} per jaar, twee maanden gratis
+    launch_offer: "%{price} het eerste jaar als je je abonneert voor 31 december 2026"
+    member:
+      title: Lid van Semisto?
+      body: "Als je e-mailadres dat van je lidmaatschap bij Semisto is en je bijdrage in orde is, herkent Terranova dat vanzelf: Home kost je %{price} in plaats van %{full}, zonder code in te voeren."
+      recognised: "Je bijdrage aan Semisto is in orde: Home kost je %{price} in plaats van %{full}. De korting wordt vanzelf toegepast bij de betaling."
+    vat_number:
+      title: Btw-nummer
+      intro: Het staat op je facturen. Een bedrijf uit een ander land van de Europese Unie betaalt geen Belgische btw (verlegging); in België blijft de btw 21 %.
+      label: Btw- of ondernemingsnummer (KBO)
+      hint: Bijvoorbeeld BE 0123.456.789. Voor een Belgisch bedrijf volstaat het KBO-nummer.
+      invalid: "Dit btw-nummer wordt niet herkend. Controleer het: in België is het het KBO-nummer van tien cijfers, zoals 0123.456.789."
+      saved: Je btw-nummer is opgeslagen. Het komt op je volgende facturen.
+    billit:
+      line: Semisto Terranova, formule %{plan}
+      drone_line: Semisto Terranova, %{plan}
+      period: Van %{from} tot %{to}
+      paid: "Online betaald op %{date}. Referentie van de betaling: %{reference}."
+      refund: Terugbetaling van %{date} op factuur %{invoice}.
+    storage:
+      full: "Er is geen plaats meer voor dit bestand: de kaarten van deze formule hebben recht op %{limit}. Archiveer of verwijder bestanden, of kies een grotere formule."
+      used: "Opslag: %{used} van %{limit}"
+    payments:
+      title: Recente betalingen
+      empty: Nog geen betalingen.
+      invoice: Factuur
+      refunded: "Terugbetaald: %{amount}"
+      kind:
+        yearly: Home
+        atelier: Pro
+        bureau: Team
+        drone: Dronemissie
+    drone:
+      title: Bestelde dronemissies
+      body: Besteld op %{date}. Semisto neemt contact met je op om de opname te regelen.
+    return: Terug naar waar je was
+    supports: Semisto is een vzw. Wat je betaalt houdt Terranova en zijn open code voor iedereen in leven, en steunt het werk van Semisto om overal in Europa voedselbossen te laten groeien.
+    places:
+      kicker: Wat %{plan} doet voor je plekken
+      kicker_free: Wat de gratis formule doet voor je plek
+      title: "Je formule: %{plan}"
+      maps_title: Je actieve plekken
+      empty: Nog geen plek getekend. Je eerste kaart is gratis, en dat blijft ze.
+      empty_cta: Mijn eerste kaart beginnen
+      read_only: Alleen-lezen
+      no_outline: Omtrek nog te tekenen
+      more:
+        one: En nog %{count} actieve kaart.
+        other: En nog %{count} actieve kaarten.
+      show_all: De %{count} actieve kaarten bekijken
+      archived:
+        one: Plus %{count} gearchiveerde kaart, leesbaar wanneer je wilt en buiten de telling.
+        other: Plus %{count} gearchiveerde kaarten, leesbaar wanneer je wilt en buiten de telling.
+      meters:
+        maps: Actieve kaarten
+        maps_hint: Gearchiveerde kaarten tellen niet mee.
+        storage: Foto's en documenten
+        storage_hint: Op alle kaarten van je formule.
+        renderings: « In beeld brengen » deze maand
+        renderings_hint: De teller begint opnieuw bij nul op %{date}.
+        renderings_none: Inbegrepen in Home, Pro en Team.
+        unlimited: Onbeperkt tijdens de bèta.
+    stop:
+      question: En als ik stop?
+      free: "Je gratis kaart blijft van jou, zonder einddatum: er vervalt niets."
+      pass: "Er wordt niets afgeschreven: Home stopt vanzelf op %{date} als je de formule niet verlengt."
+      subscription: Je zegt op wanneer je wilt via « Abonnement beheren »; alles blijft open tot %{date}.
+      grant: Je formule stopt op %{date} als ze niet verlengd wordt.
+      kept: « %{name} », je oudste kaart, blijft bewerkbaar zoals nu.
+      others_read_only:
+        one: "De andere wordt alleen-lezen: leesbaar, exporteerbaar en open voor opmerkingen."
+        other: "De %{count} andere worden alleen-lezen: leesbaar, exporteerbaar en open voor opmerkingen."
+      team: De kaarten van de teams die je betaalt, gaan terug naar de formule van hun eigenaar.
+      paused: De pdf op schaal, de analyses, « In beeld brengen » en de nieuwe voorstellen van je AI worden gepauzeerd; alles wat je aanvaard hebt, blijft op de kaart.
+      storage: Je bestanden blijven allemaal; je voegt er nieuwe toe zodra je onder %{limit} zit.
+      nothing_deleted: "Er wordt nooit iets verwijderd: omtrekken, planten, foto's, documenten en opmerkingen blijven staan, en je kunt alles exporteren."
+      come_back: "Je komt terug wanneer je wilt: alles gaat weer open waar je het gelaten had."
+    per_month: "%{price} per maand"
+    per_year: "%{price} per jaar"
+  account:
+    title: Mijn account
+    profile: Profiel
+    name: Naam
+    name_hint: Getoond in je kaarten en je opmerkingen.
+    email: E-mailadres
+    email_hint: Je meldt je aan met dit adres, met Google of met Apple.
+    google: Aanmelden met Google ingeschakeld
+    apple: Aanmelden met Apple ingeschakeld
+    member_since: Geregistreerd sinds %{date}
+    saved: Account opgeslagen.
+    save: Opslaan
+    plan: Mijn formule
+    plan_names:
+      free: Gratis kaart
+      yearly: Home
+      atelier: Pro
+      bureau: Team
+    plan_until: geldig tot %{date}
+    maps: "Actieve kaarten: %{used} van %{max}"
+    maps_unlimited: "Actieve kaarten: %{used}"
+    manage_plan: Formule en facturatie
+    ai_title: Je AI en je kaarten
+    ai_body: Koppel je AI-assistent (Claude, ChatGPT, Le Chat…) aan je kaarten, zodat hij ze leest en er voorstellen op doet.
+    ai_link: Je AI koppelen
+    danger_title: Mijn account verwijderen
+    danger_body: Je aanvraag gaat naar Semisto, dat je binnen enkele dagen antwoordt. Je kaarten worden vóór de verwijdering geëxporteerd of gearchiveerd; de boekhoudstukken (facturen) worden bewaard zoals de wet het vraagt.
+    delete_request: De verwijdering van mijn account aanvragen
+    delete_confirm: De aanvraag om je account te verwijderen naar Semisto versturen?
+    deletion_sent: Je aanvraag is naar Semisto verstuurd. Je hebt een bevestiging per e-mail gekregen.
+    rate_limited: Je hebt al een aanvraag verstuurd. Semisto antwoordt je binnen enkele dagen.
+  billing_mailer:
+    months:
+      - januari
+      - februari
+      - maart
+      - april
+      - mei
+      - juni
+      - juli
+      - augustus
+      - september
+      - oktober
+      - november
+      - december
+    greeting: Hallo %{name},
+    signature: Tot binnenkort op Semisto Terranova,
+    team: Het Semisto-team
+    places:
+      one: Ze dekt je plek %{names}.
+      other: Ze dekt je plekken %{names}.
+    renewal_reminder:
+      cta: Mijn abonnement verlengen
+      no_auto: "Er wordt niets automatisch afgeschreven: jij beslist."
+      keep_days: "Als je verlengt voor de vervaldatum, verlies je geen enkele dag: het nieuwe jaar begint aan het einde van dit jaar."
+      readable: Je kaarten blijven altijd leesbaar, exporteerbaar en open voor opmerkingen; er wordt nooit iets verwijderd.
+      d30:
+        subject: Je abonnement op Semisto Terranova eindigt op %{date}
+        body: Je formule Home is geldig tot %{date}, dus nog een maand. Ze dekt je extra kaarten, je ruimte voor bestanden, de pdf op schaal, de analyses en de voorstellen van je AI.
+      d7:
+        subject: "Nog 7 dagen: je abonnement op Semisto Terranova eindigt op %{date}"
+        body: Je formule Home eindigt op %{date}, over een week. Als je project nog verder loopt, kun je ze nu al verlengen.
+      expired:
+        subject: Je abonnement op Semisto Terranova is verlopen
+        body: Je formule Home is afgelopen op %{date}.
+        read_only:
+          one: "%{count} van je kaarten is nu alleen-lezen, omdat ze de gratis formule overschrijdt. Verleng het abonnement om ze opnieuw te bewerken."
+          other: "%{count} van je kaarten zijn nu alleen-lezen, omdat ze de gratis formule overschrijden. Verleng het abonnement om ze opnieuw te bewerken."
+        free_ok: Je eerste kaart blijft volledig bewerkbaar, zoals voorheen.
+    subscription_renewal:
+      subject: Je abonnement %{plan} wordt verlengd op %{date}
+      body: Je jaarabonnement %{plan} wordt automatisch verlengd op %{date}, voor een nieuw jaar aan %{price} incl. btw, afgeschreven met hetzelfde betaalmiddel.
+      keep: Als je wilt doorgaan, hoef je niets te doen.
+      cancel: "Als je liever stopt, zeg dan voor die datum op via « Formule en facturatie »: dat is kosteloos, en je abonnement loopt tot %{date}. Daarna wordt er niets meer afgeschreven."
+      cta: Mijn abonnement beheren
+      after: Ook zonder abonnement blijven je kaarten leesbaar, exporteerbaar en open voor opmerkingen; er wordt nooit iets verwijderd.
+    ai_trial_ending:
+      subject: Je proefperiode met de voorstellen van je AI eindigt op %{date}
+      body: Al bijna twee weken kan je AI voorstellen op je Semisto Terranova-kaarten zetten. Je proefperiode eindigt op %{date}.
+      after: "Daarna verdwijnt er niets: je AI blijft je kaarten lezen, en alles wat je aanvaard hebt, blijft op de kaart. Alleen nieuwe voorstellen vragen een abonnement."
+      teams:
+        one: "Op de kaarten van het team %{teams} verandert er niets: zijn formule omvat de voorstellen van je AI. De proefperiode geldt alleen voor je persoonlijke kaarten, buiten een team."
+        other: "Op de kaarten van de teams %{teams} verandert er niets: hun formule omvat de voorstellen van je AI. De proefperiode geldt alleen voor je persoonlijke kaarten, buiten een team."
+      cta: De formules bekijken
+      account: "Hoe het staat met de koppeling van je AI: %{url}"
+    plan_started:
+      subject: Je formule %{plan} is actief
+      yearly: Bedankt! Je formule Home is actief tot %{date}.
+      yearly_renewed: "Bedankt! Je formule Home is verlengd: je nieuwe jaar loopt van %{from} tot %{date}, zonder een dag van het huidige te verliezen."
+      yearly_note: "Er wordt niets automatisch afgeschreven: we verwittigen je een maand voor de vervaldatum."
+      subscription: Bedankt! Je abonnement %{plan} is actief.
+      subscription_note: Het wordt vanzelf verlengd. Je kunt het op elk moment beheren of opzeggen via je pagina Formule.
+      unlocks: "Wat ze voor je opent:"
+      team: Om de kaarten van je team in deze formule te laten meetellen, open je de pagina van het team en kies je « De kaarten van het team betalen met mijn abonnement ».
+      receipt: "Het ontvangstbewijs van Stripe komt in een aparte e-mail. Je betalingen en je facturen staan ook op je pagina Formule: %{url}"
+      cta: Mijn kaarten openen
+    drone_ordered:
+      subject: Dronemissie besteld door %{name}
+      body: "%{name} (%{email}) heeft net een dronemissie besteld op Semisto Terranova."
+      amount: "Betaald bedrag: %{amount} (incl. btw)."
+      promo: "Gebruikte promotiecode: %{code}."
+      next: "Volgende stap: contact opnemen (antwoord op deze e-mail) om de opname te regelen, en daarna het dronebeeld op de kaart instellen."
+  account_mailer:
+    deletion_request:
+      subject: "Aanvraag om een account te verwijderen: %{email}"
+      body: "%{name} (%{email}) vraagt om de verwijdering van zijn of haar Semisto Terranova-account."
+      owned_maps: "Kaarten in eigendom: %{count}."
+      payments: "Geregistreerde betalingen: %{count} (boekhoudstukken die bewaard moeten worden)."
+      next: "Te doen: de kaarten exporteren of archiveren, en daarna de account verwijderen. Antwoord op deze e-mail om de persoon te schrijven."
+    deletion_confirmation:
+      subject: We hebben je aanvraag om je account te verwijderen goed ontvangen
+      greeting: Hallo %{name},
+      body: We hebben je aanvraag om je Semisto Terranova-account te verwijderen goed ontvangen. We antwoorden je binnen enkele dagen.
+      note: Tot dan wordt er niets verwijderd en kun je je kaarten blijven gebruiken. De facturen worden bewaard zoals de wet het vraagt. Als jij deze aanvraag niet gedaan hebt, antwoord dan gewoon op deze e-mail.

@@ -1,0 +1,68 @@
+nl:
+  photo_renderings:
+    open: In beeld brengen
+    open_hint: Je idee geschilderd zoals het zou kunnen worden, als foto, aquarel of potloodtekening
+    title: In beeld brengen
+    intro_sketch: Op basis van de foto en de schets « %{sketch} ».
+    intro_photo: "Alleen op basis van de foto: kies eerst een schets om je idee te tonen."
+    style_label: Stijl
+    styles:
+      photo: Foto
+      watercolor: Aquarel
+      pencil: Potloodschets
+    style_hints:
+      photo: De plek enkele jaren later, met de beplanting aangeslagen
+      watercolor: Een geschilderde pagina uit een veldnotitieboek
+      pencil: Een grafiettekening, zonder kleur
+    instructions: Wat je schets toont
+    instructions_hint: Optioneel. Helpt het beeld je lijnen te lezen.
+    instructions_placeholder: "Bv.: oranje lijn = pad, witte cirkels = fruitbomen, pollen = riet"
+    tips_title: Voor een goed resultaat
+    tips:
+      colours: "Eén kleur per soort element: oranje voor het pad, wit voor de bomen…"
+      strokes: Dikke lijnen, in een kleur die afsteekt tegen de foto.
+      shapes: "Eenvoudige vormen: cirkel = boomkroon, pollen = riet, lijn = pad."
+      legend: "Geen tekst op de foto: schrijf de legende hieronder, met de soorten en het seizoen."
+    tips_more: Alle tips
+    no_notes: "Het beeld voegt geen notities toe: je kunt er daarna op schetsen."
+    start: Starten
+    cancel: Annuleren
+    remaining:
+      one: Nog %{count} beeld deze maand.
+      other: Nog %{count} beelden deze maand.
+    running: Je idee krijgt vorm… (een à twee minuten)
+    running_title: "In beeld brengen: %{style}"
+    ready: Je idee staat in beeld
+    compare_result: Vergelijken met vandaag
+    done: Je idee staat in beeld. Het staat nu bij de foto's, op dezelfde plek.
+    list_label: In beeld gebracht
+    badge: Foto in beeld gebracht
+    open_result: Het beeld bekijken
+    from_photo: "In beeld gebracht (%{style}) op basis van deze foto:"
+    back_to_source: Oorspronkelijke foto
+    compare_source: Vergelijken met vandaag
+    caption: In beeld gebracht (%{style}) op basis van de foto
+    caption_sketch: In beeld gebracht (%{style}) op basis van de schets « %{sketch} »
+    filename: In beeld %{style}
+    statuses:
+      queued: In de wachtrij
+      running: Bezig
+      done: Klaar
+      failed: Mislukt
+    unavailable: In beeld brengen is nog niet aangesloten op deze server.
+    plan_needed: In beeld brengen hoort bij de betalende abonnementen.
+    errors:
+      not_configured: In beeld brengen is nog niet aangesloten op deze server.
+      plan: In beeld brengen hoort bij de betalende abonnementen van de eigenaar van de kaart.
+      monthly_limit: De %{limit} beelden van deze maand zijn opgebruikt. Ze komen terug op de 1e van de maand.
+      rate_limited: "Rustig aan: wacht een minuut voor je opnieuw start."
+      input_missing: Het beeld om te schilderen is niet aangekomen.
+      input_invalid: Het beeld om te schilderen is onleesbaar of te zwaar.
+      elsewhere: Deze schets of deze foto hoort bij een andere kaart.
+      quota: De beeldendienst heeft geen tegoed meer. Probeer het later opnieuw.
+      rejected: De beeldendienst heeft deze aanvraag geweigerd.
+      upstream: De beeldendienst antwoordt niet. Probeer het later opnieuw.
+      failed: De beeldendienst kon dit beeld niet maken. Probeer opnieuw, en zeg duidelijker wat de schets toont.
+      timeout: Het beeld duurde te lang. Probeer opnieuw.
+      download: Het beeld kon niet worden opgehaald. Probeer opnieuw.
+      start_failed: In beeld brengen kon niet starten.

@@ -1,0 +1,146 @@
+nl:
+  activerecord:
+    models:
+      map_transfer: Kaartoverdracht
+    errors:
+      models:
+        map_transfer:
+          archived: "Deze kaart is gearchiveerd: ze kan niet overgedragen worden."
+          not_owner: Alleen de eigenaar van de kaart kan ze overdragen.
+          self: Je bent al eigenaar van deze kaart.
+          not_editor: "%{name} moet eerst bewerker van de kaart zijn: nodig deze persoon uit als bewerker en stel de kaart dan voor."
+          already_pending: Er wacht al een overdrachtsvoorstel op antwoord voor deze kaart.
+  transfer:
+    section:
+      title: Eigendom overdragen
+      intro: "Vertrouw de kaart toe aan iemand die er al aan werkt: als die persoon aanvaardt, wordt die eigenaar."
+      open: Kies de nieuwe eigenaar
+      choose: Nieuwe eigenaar
+      editors_group: Bewerkers
+      team_group: Team « %{team} »
+      changes_title: "Als %{name} aanvaardt:"
+      changes:
+        plan: volgt de kaart de formule van %{name} (aantal kaarten, betalende functies) en telt ze niet meer mee in de jouwe;
+        you_stay: blijf je bewerker van de kaart en kun je ze verder bewerken;
+        kept: "blijft alles bewaard: team, openbare weergave, gesprekken, foto's, voorstellen en geschiedenis;"
+        consent: "%{name} krijgt een e-mail en kan gedurende %{days} dagen aanvaarden of weigeren."
+      propose: Voorstellen aan %{name}
+      back: Annuleren
+      proposed: Voorstel verstuurd naar %{name}.
+      pending: Voorstel verstuurd naar %{name} op %{date}.
+      pending_until: Antwoord verwacht tegen %{date}. Tot dan blijft de kaart van jou.
+      cancel: Voorstel intrekken
+      cancel_confirm: Het voorstel aan %{name} intrekken?
+      canceled: Voorstel ingetrokken.
+      no_editor: "Om de kaart over te dragen, moet de persoon er eerst bewerker van zijn: nodig die hierboven uit als bewerker."
+      viewers_hint: Een lezer moet eerst bewerker worden, in de lijst hierboven, om de kaart te kunnen ontvangen.
+      archived: "Deze kaart is gearchiveerd: ze kan niet overgedragen worden."
+      load_error: De eigendomsoverdracht kan niet geladen worden. Probeer het zo meteen opnieuw.
+    notice:
+      list_label: Overdrachtsvoorstellen
+      banner: "%{from} stelt voor dat je eigenaar wordt van de kaart « %{map} »."
+      banner_until: Je hebt tot %{date} om te antwoorden.
+      see: Bekijk het voorstel
+      header: Eigenaar worden?
+      header_title: "%{from} stelt voor dat je eigenaar wordt van deze kaart"
+    page:
+      title: Eigenaar worden van « %{map} »
+      eyebrow: Overdrachtsvoorstel
+      intro: "%{from} stelt voor dat je de kaart « %{map} » overneemt: je zou er eigenaar van worden."
+      what_title: Wat er verandert als je aanvaardt
+      what:
+        owner: Jij beheert het delen van de kaart, de openbare weergave en het archiveren.
+        plan: "De kaart volgt jouw formule: ze telt mee bij je kaarten, en haar betalende functies zijn die van jouw formule."
+        former: "%{from} blijft bewerker van de kaart en kan ze verder bewerken."
+        kept: "Alles blijft bewaard: gesprekken, foto's, voorstellen, openbare weergave en geschiedenis."
+        team: De kaart blijft in het team « %{team} ».
+      plan_title: Voor je formule
+      accept: Aanvaarden en eigenaar worden
+      decline: Weigeren
+      decline_confirm: Het voorstel van %{from} weigeren? De kaart blijft dan van die persoon.
+      expires: Voorstel geldig tot %{date}. Zonder antwoord blijft de kaart van %{from}.
+      open_map: Open de kaart
+      my_maps: Mijn kaarten
+      states:
+        accepted: "Je hebt dit voorstel aanvaard op %{date}: de kaart is van jou."
+        declined: Je hebt dit voorstel geweigerd op %{date}. De kaart blijft van %{from}.
+        canceled: "%{from} heeft dit voorstel ingetrokken."
+        expired: Dit voorstel is verlopen op %{date}. Wil je de kaart nog altijd overnemen, vraag %{from} dan om ze je opnieuw voor te stellen.
+        invalidated: "Dit voorstel is niet meer geldig: de kaart of je toegang is intussen veranderd."
+    impact:
+      team_pays: "Deze kaart volgt het abonnement van het team « %{team} »: er verandert niets aan jouw abonnement."
+      beta: "Tijdens de bèta zijn alle functies open: de kaart blijft bij jou volledig bewerkbaar."
+      fine:
+        one: Met je huidige formule (%{plan}, %{count} bewerkbare kaart) blijven deze kaart en al je kaarten bewerkbaar.
+        other: Met je huidige formule (%{plan}, %{count} bewerkbare kaarten) blijven deze kaart en al je kaarten bewerkbaar.
+      fine_unlimited: Met je huidige formule (%{plan}, onbeperkt aantal kaarten) blijven deze kaart en al je kaarten bewerkbaar.
+      current:
+        one: "Je huidige formule: %{plan}, %{count} bewerkbare kaart."
+        other: "Je huidige formule: %{plan}, %{count} bewerkbare kaarten."
+      map_read_only: "Deze kaart zou bij jou alleen-lezen zijn: je oudere kaarten behouden hun plaats in je formule."
+      maps_read_only:
+        one: "Je kaart %{names} zou alleen-lezen worden: de overgenomen, oudere kaart zou haar plaats in je formule innemen."
+        other: "Je kaarten %{names} zouden alleen-lezen worden: de overgenomen, oudere kaart zou hun plaats in je formule innemen."
+      lost_features: "Met je formule zouden deze functies niet meer beschikbaar zijn op de kaart: %{features}."
+      features:
+        pdf_export: de pdf op schaal
+        analyses: de analyses (toekomstig klimaat, bodemlezing)
+        ai_drafts: de voorstellen van de AI
+      nothing_deleted: "Er wordt niets verwijderd: een alleen-lezen kaart blijft raadpleegbaar, exporteerbaar en becommentarieerbaar, en wordt weer bewerkbaar met een formule die ze dekt."
+      see_plans: Bekijk de formules
+      quoted: « %{name} »
+      and: en
+      plan_names:
+        free: gratis kaart
+        yearly: Home
+        atelier: Pro
+        bureau: Team
+    problems:
+      recipient:
+        not_recipient: Dit voorstel is voor iemand anders bedoeld.
+        accepted: Je hebt dit voorstel al aanvaard.
+        declined: Je hebt dit voorstel al geweigerd.
+        canceled: "%{from} heeft dit voorstel ingetrokken."
+        expired: Dit voorstel is verlopen op %{date}.
+        invalidated: Dit voorstel is niet meer geldig.
+        archived: "De kaart is gearchiveerd: ze kan niet meer overgedragen worden."
+        owner_changed: "%{from} is geen eigenaar meer van de kaart: het voorstel is niet meer geldig."
+        not_editor: "Je bent geen bewerker meer van de kaart: het voorstel is niet meer geldig."
+      owner:
+        not_owner: Alleen de eigenaar van de kaart kan het voorstel intrekken.
+        accepted: "%{to} heeft dit voorstel al aanvaard."
+        declined: "%{to} heeft dit voorstel al geweigerd."
+        canceled: Dit voorstel is al ingetrokken.
+        expired: Dit voorstel is verlopen op %{date}.
+        invalidated: Dit voorstel is niet meer geldig.
+        archived: "De kaart is gearchiveerd: het voorstel kan niet meer aanvaard worden."
+        owner_changed: Je bent geen eigenaar meer van de kaart.
+        not_editor: "%{to} is geen bewerker meer van de kaart: het voorstel kan niet aanvaard worden. Trek het in om een ander te doen."
+    flash:
+      accepted: Je bent nu eigenaar van « %{map} ».
+      declined: "Voorstel geweigerd: de kaart blijft van %{from}."
+    errors:
+      recipient_only: Alleen de persoon aan wie de kaart wordt voorgesteld, kan erop antwoorden.
+      recipient_missing: Kies een bewerker van de kaart.
+      rate_limited: "Te veel voorstellen in korte tijd: probeer het over een uur opnieuw."
+  map_transfer_mailer:
+    open_map: Open de kaart
+    proposed:
+      subject: "%{from} stelt voor dat je eigenaar wordt van « %{map} »"
+      greeting: Hallo,
+      body: "%{from} stelt voor dat je de kaart « %{map} » op Semisto Terranova overneemt: je zou er eigenaar van worden."
+      what: "De kaart zou dan jouw formule volgen. %{from} blijft bewerker, en alles blijft bewaard: gesprekken, foto's, voorstellen en geschiedenis."
+      button: Bekijk het voorstel
+      decide: "Voor je aanvaardt, zie je wat dit verandert aan je formule. Je kunt ook weigeren: de kaart blijft dan van de huidige eigenaar."
+      signin_hint: Je wordt gevraagd je aan te melden (met Google of een link per e-mail, zonder wachtwoord) als je dat nog niet gedaan hebt.
+      expiry: Dit voorstel is geldig tot %{date}.
+    accepted:
+      subject: "%{to} is nu eigenaar van « %{map} »"
+      greeting: Hallo %{name},
+      body: "%{to} heeft je voorstel aanvaard: de kaart « %{map} » is nu van die persoon en volgt diens formule."
+      next: Je blijft bewerker van de kaart en kunt ze verder bewerken. Ze telt niet meer mee bij je kaarten.
+    declined:
+      subject: "%{to} heeft je voorstel voor « %{map} » geweigerd"
+      greeting: Hallo %{name},
+      body: "%{to} heeft je voorstel om de kaart « %{map} » over te nemen geweigerd. Er verandert niets: de kaart blijft van jou."
+      next: Je kunt ze aan een andere bewerker voorstellen via « Delen ».

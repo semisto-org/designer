@@ -1,0 +1,91 @@
+nl:
+  tour:
+    label: Routeboekje
+    reopen: Het routeboekje opnieuw bekijken
+    close: Het boekje sluiten
+    skip: Ken ik al, overslaan
+    previous: Vorige
+    next: Volgende
+    page_of: Pagina %{index} van %{total}
+    example: "Voorbeeldterrein: het jouwe ligt achter dit boekje."
+    on_your_map: Op « %{map} »
+    tools_title: In Terranova
+    tool_open: Openen
+    start: "Beginnen: %{item}"
+    start_plain: Mijn kaart openen
+    pages:
+      intro:
+        kicker: je routeboekje
+        title: Een voedselbos ontwerp je in een bepaalde volgorde.
+        body: "Je denkt het uit over dertig jaar, en fouten kosten veel als de bomen eenmaal groot zijn. Terranova begeleidt je in vier stappen: observeren, in kaart brengen, ontwerpen, planten. De volgorde telt: elke stap voedt de volgende."
+        note: "en op het einde een verrassing: je AI"
+        outline:
+          - Je plek observeren
+          - In kaart brengen wat er is
+          - Je voedselbos ontwerpen
+          - Planten, en opvolgen
+          - Je AI uitnodigen
+      observe:
+        kicker: stap 1 · observeren
+        title: Voor je tekent, kijk je.
+        body: "Je plek weet al veel over zichzelf: de helling, de bodem, het afstromende water, de overheersende wind, het klimaat van vandaag en morgen. En jij weet wat je ermee wilt doen. We beginnen met die twee op te schrijven."
+        note: een seizoen observeren is meer waard dan een mooie tekening
+        tools:
+          project: Wie je bent, je wensen, je tijd, je budget.
+          layers: Bodems, beschermde gebieden, gewestplan.
+          relief: Waar het water naartoe loopt, waar het blijft staan.
+          climate: Vorst, droogte, en het klimaat van 2050.
+          soil: Een bodemanalyse, samen met jou gelezen.
+          photos: De foto's van je terrein, seizoen na seizoen.
+      map:
+        kicker: stap 2 · in kaart brengen
+        title: Daarna breng je in kaart wat er is.
+        body: De omtrek van je terrein is het kader voor al de rest. Dan de bomen die blijven, het huis, de poel, de paden, de wateraansluitingen. Je ontwerpt pas goed vanuit wat er al is.
+        note: "eerst de omtrek: al de rest hangt eraan vast"
+        tools:
+          terrain: De omtrek, op basis van de kadastrale percelen.
+          elements: Bomen, gebouwen, poelen, paden…
+          plan-images: Een schets of een oud plan, onder de kaart gelegd.
+          water-sources: Kranen, regenwatertanks, bronnen.
+      design:
+        kicker: stap 3 · ontwerpen
+        title: Elke cirkel is een boom op dertig jaar.
+        body: "Je kiest de planten die bij de plek passen, je zet ze op hun plaats, je tekent de inrichting: haag, poel, paadjes. De stippellijnen tonen hoeveel ruimte elke plant volwassen inneemt. Hier gebeuren de meeste fouten, en Terranova toont ze je voor ze groeien."
+        note: de schaduw van 2041 teken je in 2026
+        tools:
+          palette: De soorten die je mooi vindt en die passen.
+          elements: Haag, poel, schuilplaats, pad, omheining.
+          drawing-alerts: Wat de regio oplegt of afraadt.
+          finances: Wat het kost, wat het zal opbrengen.
+      plant:
+        kicker: stap 4 · planten, en opvolgen
+        title: De plantdag is maar een begin.
+        body: "Je plantenlijst maakt zich vanzelf klaar, met de aantallen. Je kunt bij Semisto bestellen, hulp vragen bij de uitvoering en daarna elke boom opvolgen: zijn foto's, zijn oogsten, wat hij jaar na jaar wordt."
+        note: "jaar 5: de eerste appels"
+        tools:
+          plant-list: Soorten en aantallen, klaar om te bestellen.
+          actions: "Plantgoed, uitvoering, opvolging: Semisto helpt je."
+          photos: Het voor en na, seizoen na seizoen.
+          discussions: Met je mede-ontwerpers, op de kaart.
+      claude:
+        kicker: en dan, je AI
+        title: Is je notitieboek gevuld, nodig dan je AI uit.
+        body: "Je eigen assistent (Claude, ChatGPT, Le Chat…) kan je hele kaart lezen: de omtrek, wat je hebt opgemeten, de lagen van je regio, je projectfiche, je plantenlijst. Hij denkt met je mee, volgens de methode van Semisto, en zet zijn ideeën als voorstel op de kaart, elk met zijn waarom. Jij aanvaardt, past aan of weigert: niets verandert zonder jou."
+        why: "Hij kent van je plek alleen wat je notitieboek hem vertelt: pas als je observaties en je opmeting volledig zijn, haalt hij er alles uit."
+        early_title: maar koppel hem al op de eerste dag
+        early: "Heb je al dingen op je computer? Je plantenlijst in een spreadsheet of de export van een andere tool, een opmeting in pdf, een oud plan, je veldnotities: geef ze aan je AI. Hij leest ze bij jou, zet je planten in je plantenlijst en brengt de rest als voorstellen over op je kaart. Je hoeft niets opnieuw in te typen, en jij keurt goed."
+        gauge_title: Wat je AI vandaag van je plek zou weten
+        gauge:
+          region: De lagen van je regio
+          boundary: De omtrek van het terrein
+          project_sheet: Je projectfiche (%{percent} %)
+          existing: Wat er al is (%{count} elementen)
+          palette: Je plantenlijst
+        verdict:
+          low: voorlopig zou hij antwoorden als een boek
+          mid: hij begint je plek te kennen
+          high: hij zal antwoorden als iemand die je plek kent
+        connected: Je AI is al gekoppeld aan je kaarten.
+        connect: Je AI koppelen
+        how: Hoe het werkt
+        plans: Je kaart lezen zit in de gratis kaart. Zijn voorstellen horen bij het abonnement, en je kunt ze 14 dagen uitproberen zodra je hem koppelt.

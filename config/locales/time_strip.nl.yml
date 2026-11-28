@@ -1,0 +1,39 @@
+nl:
+  time_strip:
+    label: Tijdlijn
+    stops:
+      arrival: Aankomst
+      today: Vandaag
+      year5: Jaar 5
+      year15: Jaar 15
+      year30: Jaar 30
+    stop_hints:
+      arrival: Het terrein op %{date}, toen je de kaart opende
+      today: Wat vandaag in de grond staat, op zijn echte leeftijd
+      future: De tuin in %{year}
+    title:
+      arrival: Aankomst · %{date}
+      today: Vandaag · %{date}
+      future: Jaar %{years} · %{year}
+    hints:
+      arrival: Het terrein bij je aankomst, vóór wat je er geplant en gebouwd hebt.
+      today: Wat in de grond staat, op zijn echte leeftijd. Het ontwerp, in stippellijn, op volwassen grootte.
+      today_drawn: Wat al in de grond staat, in grijs, op zijn echte leeftijd. Het ontwerp, in kleur, op volwassen grootte.
+      today_existing: "Het terrein zoals het vandaag is: wat in de grond staat, op zijn echte leeftijd, zonder het ontwerp."
+      today_drafts: Wat in de grond staat, op zijn echte leeftijd. De voorstellen van de AI wachten op je in de toekomst.
+      future: "Je tuin %{years} jaar na de eerste aanplant: de geplande planten in de grond gezet vanaf %{season}."
+      future_drafts: Je tuin %{years} jaar na de eerste aanplant, met de voorstellen van de AI om na te kijken.
+    shade:
+      label: Schaduw om 12 uur
+      june: Juni
+      december: December
+      june_hint: De schaduw van de planten om 12 uur op 21 juni, met de zon op haar hoogst (%{angle}°). Tik nog eens om ze weg te halen.
+      december_hint: "De schaduw van de planten om 12 uur op 21 december, met de zon op haar laagst (%{angle}°). De bladverliezende bomen hebben hun blad verloren: alleen een lichte sluier voor hun takken. Tik nog eens om ze weg te halen."
+      note:
+        june: In pruimgrijs de middagschaduw op 21 juni, op vlak terrein.
+        december: "In pruimgrijs de middagschaduw op 21 december, op vlak terrein: ze strekt zich uit naar het noorden. De bladverliezende bomen, kaal in de winter, laten er maar een lichte sluier; alleen de wintergroene bomen en de bomen die hun dorre blad vasthouden, houden hun schaduw."
+    open: Ander moment kiezen
+    close: Tijdlijn sluiten
+    put_away: Tijdlijn inklappen
+    bring_back: Tijdlijn uitklappen
+    draft_shown: "Dit voorstel van de AI is gepland: de kaart springt naar jaar %{years} om het je te tonen."

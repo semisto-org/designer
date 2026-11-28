@@ -1,0 +1,65 @@
+nl:
+  wind:
+    rose:
+      label: "Windroos: waar de wind vandaan komt, en hoeveel uur"
+      points:
+        n: "N"
+        e: O
+        s: Z
+        w: W
+    views:
+      year: Het jaar
+      winter: Winter
+      spring: Lente
+      summer: Zomer
+      autumn: Herfst
+      cold_spring: Koude lentewind
+      strong: Harde wind
+    card:
+      title: De wind in je streek
+      views_label: Welke wind tonen
+      pending: Ik lees dertig jaar wind boven je plek. Dat duurt een paar minuten, de windroos verschijnt hier.
+      failed: De wind kon voorlopig niet worden gelezen. Ik probeer het morgen opnieuw.
+      regional: "Dit is de wind van de streek (een raster van ongeveer %{km} km), niet die van jouw hoekje: een vallei, een haag of een schuur buigt hem af."
+      go_read: "Ga hem ter plaatse lezen, op een winderige dag: een lint aan een paal, losstaande bomen die scheef groeien, sneeuw die zich ophoopt. Noteer « De wind slaat hier in » met de app: je meting verschijnt op de windroos."
+      measured:
+        one: "De bruine pijl is de wind die je op je terrein gemeten hebt: die telt zwaarder dan de windroos."
+        other: "De %{count} bruine pijlen zijn de winden die je op je terrein gemeten hebt: die tellen zwaarder dan de windroos."
+      legend: Windsnelheid
+      kmh: km/h
+      attribution: Wind op 10 m, ERA5-Land %{first}–%{last}, Copernicus Climate Change Service (%{year}), zonder windstoten.
+      to_sectors: De winden in de sectoren zetten
+      add_prevailing: De overheersende wind als sector toevoegen
+      add_cold: De koude lentewind als sector toevoegen
+      prevailing_name: Overheersende winden
+      cold_name: Koude lentewind
+      prevailing_notes: "Overheersende wind van het jaar volgens dertig jaar waargenomen klimaat (ERA5-Land). Ter plaatse te bevestigen: een windhaag aan deze kant beschut ongeveer tien keer haar hoogte."
+      cold_notes: Koude, droge lentewind, wanneer de fruitbomen bloeien. Vroege bloeiers (abrikoos, perzik, amandel, vroege peer) zet je beschut aan deze kant.
+    reading:
+      year: Over het jaar komt de wind vooral %{from} (%{pct} % van de uren), gemiddeld %{kmh} km/h.
+      when:
+        winter: In de winter
+        spring: In de lente
+        summer: In de zomer
+        autumn: In de herfst
+      season: "%{when} komt de wind vooral %{from} (%{pct} % van de uren), gemiddeld %{kmh} km/h."
+      cold_spring: In de lente heeft %{pct} % van de uren koude wind (onder %{cold} °C), vooral %{from}; %{north_east} % van die uren komt uit noord tot oost. Dat is de wind die de bloesems verschroeit.
+      no_cold_spring: Hier is er in de lente bijna geen koude wind.
+      strong: "De winderigste uren komen vooral %{from}: boven %{kmh} km/h, tot %{max} km/h (zonder de windstoten, die sterker zijn)."
+    shelter:
+      title: Beschut tegen de wind?
+      loading: Ik kijk naar de hagen in de buurt…
+      none: "Zet eerst de winden in het paneel « Sectoren »: dan zeg ik je of een haag deze boom beschut."
+      sheltered: "%{wind} (%{range}): beschut achter %{by}, op %{distance} m (haar beschutting reikt tot %{reach} m)."
+      exposed: "%{wind} (%{range}): blootgesteld, geen haag, windscherm of muur beschut hem aan deze kant."
+      exposed_cold: "%{wind} (%{range}): blootgesteld, zijn bloesems kunnen in de lente verschroeien. Een haag aan deze kant, of een beschuttere plek?"
+      wind: Overheersende wind
+      cold_wind: Koude wind
+      from_climate: volgens het waargenomen klimaat
+      open_sectors: Sectoren openen
+      kinds:
+        hedge: de haag
+        windbreak: het windscherm
+        existing_hedge: de bestaande haag
+        wall: de muur
+        hedge_bank: de beplante talud

@@ -1,0 +1,56 @@
+nl:
+  activerecord:
+    models:
+      plan_image: Achtergrondplan
+    attributes:
+      plan_image:
+        name: Naam
+        image: Afbeelding
+        width_m: Breedte
+        aspect: Verhoudingen
+        opacity: Dekking
+    errors:
+      models:
+        plan_image:
+          attributes:
+            image:
+              blank: ontbreekt
+              not_an_image: moet een JPEG-, PNG- of WebP-afbeelding zijn
+              too_large: is te zwaar (maximaal %{max} MB)
+  plan_images:
+    panel_title: Achtergrondplannen
+    intro: Leg een schets of een plan dat je aan de klant gaf onder je tekening, lijn het uit op het terrein en zet je elementen dan op de juiste plek.
+    empty: Nog geen achtergrondplan.
+    empty_readonly: Geen achtergrondplan op deze kaart.
+    add: Een plan importeren
+    adding: Bezig met importeren…
+    formats: PDF, JPEG, PNG of WebP. Een afbeelding is maximaal %{max} MB; in een pdf kies je de pagina.
+    show: Tonen
+    hide: Verbergen
+    opacity: Dekking
+    place: Uitlijnen
+    rename: Hernoemen
+    save: Opslaan
+    cancel: Annuleren
+    delete: Verwijderen
+    delete_confirm: Het achtergrondplan « %{name} » verwijderen? Je tekening blijft staan.
+    hidden: verborgen
+    load_error: De achtergrondplannen konden niet worden geladen.
+    not_an_image: « %{name} » is geen pdf en ook geen JPEG-, PNG- of WebP-afbeelding.
+    pdf_unreadable: De pdf « %{name} » kan niet worden geopend.
+    too_large: « %{name} » is te zwaar (maximaal %{max} MB).
+    unreadable: « %{name} » kan niet worden gelezen.
+    pdf:
+      title: Welke pagina van « %{name} »?
+      hint: Deze pdf heeft %{count} pagina's. Kies de pagina met het plan.
+      page: Pagina %{page}
+      import: Pagina %{page} importeren
+      name_with_page: "%{name}, pagina %{page}"
+    placing:
+      title: « %{name} » uitlijnen
+      hint: Sleep de afbeelding om ze te verplaatsen, trek aan een hoek om ze te vergroten, aan de ronde greep om ze te draaien.
+      rotation: Rotatie
+      width: "Breedte: %{width}"
+      done: Klaar
+      scale_handle: De afbeelding vergroten of verkleinen
+      rotate_handle: De afbeelding draaien

@@ -1,0 +1,33 @@
+nl:
+  undo:
+    action: Ongedaan maken
+    step_back: Terug (⌘Z / Ctrl+Z)
+    deleted: "Verwijderd: « %{name} »."
+    undone: "Ongedaan gemaakt: %{label}."
+    redone: "Opnieuw gedaan: %{label}."
+    nothing_to_undo: Niets om ongedaan te maken.
+    nothing_to_redo: Niets om opnieuw te doen.
+    shape_nothing_to_undo: Niets om ongedaan te maken op deze vorm.
+    shape_nothing_to_redo: Niets om opnieuw te doen op deze vorm.
+    changed_meanwhile: "« %{name} » is intussen door iemand anders gewijzigd: er wordt niets ongedaan gemaakt, om zijn of haar werk niet te wissen."
+    gone: "« %{name} » staat niet meer op de kaart: niets om ongedaan te maken."
+    failed: "Ongedaan maken lukt niet: %{message}"
+    labels:
+      create: het toevoegen van « %{name} »
+      update: de wijziging van « %{name} »
+      reshape: de vorm van « %{name} »
+      delete: het verwijderen van « %{name} »
+      accept: het aanvaarden van « %{name} »
+      reject: het weigeren van « %{name} »
+      accept_all:
+        one: het aanvaarden van een voorstel
+        other: het aanvaarden van %{count} voorstellen
+      delete_all:
+        one: het verwijderen van een element
+        other: het verwijderen van %{count} elementen
+      move_all:
+        one: het verplaatsen van een element
+        other: het verplaatsen van %{count} elementen
+      reject_all:
+        one: het weigeren van een voorstel
+        other: het weigeren van %{count} voorstellen

@@ -1,0 +1,74 @@
+nl:
+  design_phases:
+    default_name: Fase %{number}
+    name_missing: Geef de fase een naam.
+    panel_title: Projectfasen
+    variant_label: Schets of voorstel van deze fase
+    variants_kept:
+      one: "Met 1 variant: %{names}"
+      other: "Met %{count} schetsen of voorstellen: %{names}"
+    put_away_keeps: "Alle varianten worden samen met haar opgeborgen: ieders schets, elk voorstel, ook de potloodschetsen."
+    intro: "Een ontwerp rijpt in stappen: een schets, een voorontwerp, een detailontwerp. Is een stap beslist, berg ze dan op: ze blijft bewaard zoals ze is, en jij werkt verder op dezelfde kaart."
+    in_progress: Huidige fase
+    planned_count:
+      zero: Nog niets gepland
+      one: 1 gepland element
+      other: "%{count} geplande elementen"
+    rename: Fase hernoemen
+    put_away: Deze fase opbergen
+    put_away_title: Opgeborgen fasen
+    put_away_on: Opgeborgen op %{date}
+    put_away_done: « %{name} » is opgeborgen. Het vervolg begint hier.
+    empty: Nog geen opgeborgen fase. Je eerste schets komt hier terecht.
+    reopen: Terugzien op de kaart
+    hide: Niet meer tonen
+    delete: Fase verwijderen
+    delete_title: « %{name} » verwijderen?
+    delete_body: De kopie van deze fase verdwijnt. De kaart van vandaag verandert niet.
+    deleted: Fase verwijderd.
+    error: De fase kon niet gelezen of opgeslagen worden. Probeer het zo meteen opnieuw.
+    dialog_title: Deze fase opbergen
+    dialog_intro: Terranova bewaart een kopie van het ontwerp zoals het nu is, met wat er al staat. Je kunt ze terugzien, vergelijken met het vervolg en er een element uit terughalen.
+    name_label: Naam van de fase die je opbergt
+    notes_label: Wat er beslist is
+    notes_hint: Waarom deze keuzes, wat de klant zei, wat nog open ligt. Over zes maanden lees je het terug.
+    next_label: De volgende fase
+    next_placeholder: "Bijvoorbeeld: voorontwerp"
+    cancel: Annuleren
+    go_outside: "Voor je opbergt: loop over het terrein met de kaart op je telefoon. Staan waar het pad zal lopen is meer waard dan een plan dat je op het scherm herleest."
+    names:
+      esquisse: Schets
+      avant_projet: Voorontwerp
+      projet_detaille: Detailontwerp
+      plan_de_plantation: Plantplan
+    viewing: Fase « %{name} »
+    read_only: alleen lezen
+    close: Fase sluiten
+    fade: Overgaan van vandaag naar de opgeborgen fase
+    today: Vandaag
+    unchanged: "Sindsdien is niets veranderd: de kaart van vandaag is deze fase."
+    since: Sinds deze fase
+    since_removed:
+      one: 1 element weggehaald
+      other: "%{count} elementen weggehaald"
+    since_changed:
+      one: 1 element gewijzigd
+      other: "%{count} elementen gewijzigd"
+    since_added:
+      one: 1 element toegevoegd
+      other: "%{count} elementen toegevoegd"
+    list: Wat er weggehaald of gewijzigd is
+    take: Terughalen op de kaart
+    taken_short: Al teruggehaald op de kaart
+    taken: « %{name} » staat weer op de kaart.
+    states:
+      same: sindsdien ongewijzigd
+      changed: sindsdien gewijzigd
+      removed: sindsdien weggehaald
+  activerecord:
+    errors:
+      models:
+        map_phase:
+          attributes:
+            base:
+              too_many: Een kaart bewaart hoogstens %{count} opgeborgen fasen.

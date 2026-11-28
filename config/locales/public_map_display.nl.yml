@@ -1,0 +1,13 @@
+nl:
+  collab:
+    publish:
+      show_zone_names: Namen van zones en lijnen tonen
+  public_maps:
+    display:
+      numbers: Plantnummers
+      plants: Planten per laag
+      unnamed_plant: Plant zonder soort
+      situation: Wat de kaart toont
+      today: Vandaag
+      project: Met het ontwerp
+      sectors: Sectoren

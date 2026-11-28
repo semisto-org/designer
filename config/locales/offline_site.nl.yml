@@ -1,0 +1,75 @@
+nl:
+  offline_site:
+    noscript: "Deze site heeft JavaScript nodig om het plan te tonen. De foto's, documenten en gegevens staan in de mappen « photos », « documents » en « donnees »."
+    csv:
+      headers:
+        - Plant
+        - Latijnse naam
+        - Aantal
+        - Gepland aantal
+        - Planten op de kaart
+    readme:
+      body: "%{name}, geëxporteerd uit Semisto Terranova op %{date}
+
+
+        Deze map is jouw kaart, van jou, en opent zonder Terranova, zonder account en zonder internetverbinding.
+
+
+        Om ze te openen: dubbelklik op index.html. Ze opent in je browser (Firefox, Chrome, Safari of Edge, in een recente versie).
+
+
+        Wat erin zit:
+
+        - index.html: het plan op de luchtfoto, de tuin door de jaren heen, de foto's (%{photos}) en de documenten (%{documents});
+
+        - photos/ en documents/: de bestanden zelf;
+
+        - donnees/carte.geojson: alle elementen van de kaart met hun afmetingen, voor QGIS of een ander GIS;
+
+        - donnees/plantes.csv: de plantenlijst, voor een rekenblad.
+
+
+        Bewaar deze map op je computer, een usb-stick of je telefoon: ze blijft leesbaar, ook als je Terranova verlaat.\n"
+      networks: "Let op: deze map bevat de leidingen van het terrein (water, gas, elektriciteit, ethernet). Deel ze alleen met mensen die je vertrouwt."
+      skipped: "Deze bestanden waren te groot voor de map; ze blijven in Terranova:"
+    menu:
+      label: Offline site
+      hint: "Je kaart, met foto's en documenten, te openen zonder verbinding of account."
+    dialog:
+      title: Je kaart offline meenemen
+      intro: "Terranova maakt een map klaar die in elke browser opent, zonder verbinding of account: het plan op de luchtfoto, de tuin door de jaren heen, de foto's, de documenten en de ruwe gegevens. Voor op het terrein, op een usb-stick, of om je werk hoe dan ook te bewaren."
+      prepare: Site klaarmaken
+      prepare_again: Opnieuw klaarmaken
+      preparing: "Bezig met klaarmaken… Je kunt dit venster sluiten, de site staat hier over enkele minuten klaar."
+      ready: "Klaar op %{date}"
+      download: "Downloaden (%{size})"
+      contents: "%{photos} foto's en %{documents} documenten, met het plan op de luchtfoto."
+      skipped: "%{count} te grote bestanden zijn in Terranova gebleven."
+      failed: "Het klaarmaken is mislukt. Probeer opnieuw; als het weer gebeurt, schrijf ons."
+      networks: "Leidingen meenemen (water, gas, elektriciteit, ethernet)"
+      networks_hint: Alleen delen met mensen die je vertrouwt.
+      with_networks: Met de leidingen
+      how: Pak het bestand uit en dubbelklik dan op index.html.
+      error: Terranova is niet bereikbaar. Probeer het zo meteen opnieuw.
+    viewer:
+      tabs:
+        plan: Het plan
+        photos: Foto's
+        documents: Documenten
+        data: Gegevens
+      exported: "Geëxporteerd uit Semisto Terranova op %{date}"
+      offline_badge: Offline
+      photos_empty: Geen foto's op deze kaart.
+      documents_empty: Geen documenten op deze kaart.
+      photo_undated: uploaddatum
+      original: Origineel bestand
+      open: Openen
+      data_intro: "De ruwe gegevens van je kaart, om in andere programma's te openen."
+      geojson: Alle elementen van de kaart
+      geojson_hint: "GeoJSON, met hun afmetingen: voor QGIS of een ander GIS."
+      plants: De plantenlijst
+      plants_hint: "CSV: voor een rekenblad."
+      skipped: In Terranova gebleven (te groot)
+      networks: "Deze map bevat de leidingen van het terrein: deel ze alleen met mensen die je vertrouwt."
+      no_tiles: "De luchtfoto kon niet worden meegenomen: het plan wordt op een neutrale achtergrond getoond."
+      made_with: Gemaakt met Semisto Terranova

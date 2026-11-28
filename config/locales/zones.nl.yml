@@ -1,0 +1,27 @@
+nl:
+  zones:
+    tool: Zone
+    tool_hint: Een zone met naam en kleur tekenen, met de oppervlakte of lengte op de kaart geschreven
+    title: Een zone tekenen
+    intro: "Geef een naam en een kleur en teken dan: de naam komt op de kaart met de oppervlakte of de lengte, zoals op een plan voor de klant."
+    name: Naam (optioneel)
+    name_placeholder: Voedselbos met hoge lagen
+    color: Kleur
+    surface: Een oppervlak
+    surface_hint: Zone, patch, border
+    path: Een lijn
+    path_hint: Haag, rij, pad
+    hint_surface: Klik punt voor punt de omtrek van de zone aan. Ga terug naar het eerste punt of tik op « Klaar ».
+    hint_path: Klik punt voor punt de lijn aan. Dubbelklik of tik op « Klaar » om af te ronden.
+    created: Zone toegevoegd aan de kaart. Teken de volgende, of tik op « Sluiten ».
+    created_unnamed: "Zone toegevoegd. Geef haar een naam in haar fiche: die komt dan op de kaart."
+    in_variant: Ze komt in de variant « %{variant} » die op de kaart getoond wordt.
+    rounded: De hoeken afronden, zoals een lijn uit de hand
+    rounded_path: De knikken in de lijn verzachten
+    rounded_surface: Afgeronde hoeken
+    rounding: Afronding van de hoeken
+    rounding_value: "%{level} van %{max}"
+    rounding_soft: Licht
+    rounding_strong: Sterk
+    show_area: De oppervlakte op de kaart schrijven, onder de naam
+    show_length: De lengte op de kaart schrijven, onder de naam

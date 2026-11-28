@@ -1,0 +1,3 @@
+nl:
+  geocoder:
+    icar_without: "ICAR, zonder « %{word} » (vaak de naam van een deelgemeente: controleer het dorp)"

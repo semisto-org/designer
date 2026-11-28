@@ -1,0 +1,60 @@
+nl:
+  document_themes:
+    title: Huisstijl
+    intro_account: "Wat de documenten dragen die je verstuurt: de offerte (op het scherm, in pdf en in Word) en de documenten van je kaarten. Een leeg veld neemt de huisstijl van Semisto over."
+    intro_team: "Wat de documenten van het team dragen: de offerte (op het scherm, in pdf en in Word) en de documenten van zijn kaarten. Een leeg veld neemt de huisstijl van Semisto over."
+    read_only: Alleen de admins van het team wijzigen de huisstijl.
+    back: Vorige
+    card_hint: Logo, kleuren, lettertypes en voorpagina van je offertes en documenten.
+    card_hint_team: Logo, kleuren, lettertypes en voorpagina van de offertes en documenten van het team.
+    colors: Kleuren
+    heading_color: Titels
+    accent_color: Accenten
+    accent_hint: Stapnummers, opsommingstekens, links.
+    text_color: Tekst
+    fonts: Lettertypes
+    heading_font: Lettertype van de titels
+    body_font: Lettertype van de tekst
+    fonts_hint: "Vrije lettertypes, aangeboden door Terranova: ze reizen mee met de pdf. Het Word-bestand noemt ze; de computer van de klant vervangt ze als hij ze niet heeft."
+    kinds:
+      serif: Met schreef
+      sans: Schreefloos
+    cover: Afbeelding voor de voorpagina
+    cover_hint: Een foto van een van je tuinen, een aquarel… Bovenaan de voorpagina van de offerte. JPEG, PNG of WebP, hoogstens 8 MB.
+    cover_choose: Een afbeelding kiezen
+    cover_change: Afbeelding wijzigen
+    cover_remove: Afbeelding verwijderen
+    cover_none: "Geen afbeelding: de voorpagina opent met het logo en de titel."
+    footer: Voettekst
+    footer_hint: "Je gegevens: adres, e-mail, telefoon, website, ondernemingsnummer. Op de voorpagina en aan het einde van de offerte."
+    footer_placeholder: Naam · straat en nummer, postcode en gemeente · e-mail · telefoon · website · ondernemingsnr.
+    save: Huisstijl opslaan
+    saved: Huisstijl opgeslagen.
+    reset: De huisstijl van Semisto overnemen
+    semisto: huisstijl van Semisto
+    preview: Voorbeeld
+    preview_title: Je voedselbos in Yvoir
+    preview_lead: Ontwerpers en begeleiders van eetbare bossen
+    preview_step: Voorontwerp
+    preview_text: Samen over het project dromen, het terrein bestuderen en doelen en een samenhangend totaalplan vastleggen.
+    preview_bullet_1: Interview en verzamelen van gegevens
+    preview_bullet_2: Schetsen van zones en stromen
+    ai_hint: "Je AI kan ze invullen op basis van je Design System: vraag hem « Pas mijn Design System toe op mijn Terranova-huisstijl »."
+    draft:
+      title: Huisstijl voorgesteld door %{client}
+      title_ai: Huisstijl voorgesteld door je AI
+      accept: Deze huisstijl overnemen
+      reject: Weigeren
+      accepted: Huisstijl overgenomen. Pas hem aan zoals jij wilt.
+      rejected: Voorstel geweigerd.
+      changes: "Ze wijzigt: %{fields}."
+    fields:
+      heading_color: de kleur van de titels
+      accent_color: de kleur van de accenten
+      text_color: de kleur van de tekst
+      heading_font: het lettertype van de titels
+      body_font: het lettertype van de tekst
+      footer: de voettekst
+    errors:
+      cover_type: moet een JPEG-, PNG- of WebP-afbeelding zijn
+      cover_size: mag niet groter zijn dan %{max} MB

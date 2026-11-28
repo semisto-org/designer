@@ -53,3 +53,19 @@ nl:
       code_label: "Aanmeldcode"
       code_times: "Gezaaid om %{sown} · verspenen voor %{wilts}"
       expiry: "Deze link en deze code zijn 20 minuten geldig en werken maar één keer. Heb je niets gevraagd, negeer dan deze e-mail."
+  account:
+    password:
+      title: Wachtwoord
+      none: Je meldt je aan met een link, een code of met Google. Als je dat liever hebt, kies je ook een wachtwoord.
+      set: Je hebt een wachtwoord. De link per e-mail en Google werken nog altijd.
+      current: Huidig wachtwoord
+      new: Nieuw wachtwoord
+      new_hint: Minstens 10 tekens.
+      confirmation: Bevestig het wachtwoord
+      choose: Dit wachtwoord kiezen
+      change: Wachtwoord wijzigen
+      remove: Wachtwoord verwijderen
+      remove_confirm: Je wachtwoord verwijderen? Je meldt je dan aan met een link, een code of met Google.
+      saved: Wachtwoord opgeslagen.
+      removed: Wachtwoord verwijderd.
+      wrong_current: Het huidige wachtwoord klopt niet.

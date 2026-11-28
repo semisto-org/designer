@@ -1,0 +1,171 @@
+nl:
+  offer_documents:
+    blocks:
+      cover:
+        title: "Uw voedselbos in {lieu}"
+        body: Ontwerpers en begeleiders van eetbare bossen
+      letter:
+        title: Uw project
+        body: "We kijken ernaar uit dit project samen met u op te bouwen,"
+      approach:
+        title: Een voedselbos op maat van uw behoeften
+        body: "We begeleiden u in uw stappen, overwegingen en keuzes door uw voedselbos in drie afzonderlijke fasen uit te werken."
+        phases:
+          pre_design: "Samen holistisch over het project dromen, zijn bestaansreden bepalen, het terrein bestuderen en doelen en een samenhangend totaalplan vastleggen."
+          design: "Uw voedselbos in detail ontwerpen en de uitvoering voorbereiden. Inzoomen op specifieke elementen, zoals de aanleg van een poel, de plantplannen, enzovoort."
+          implementation: "De ruimtes voorbereiden en de planten samen aanplanten, in meerdere beheersbare fasen."
+      scope:
+        title: Afbakening van de opdracht
+        body: ""
+      phases:
+        title: De fasen van het project
+        body: ""
+        phases:
+          pre_design: "Samen de elementen, ruimtes en zones verkennen waaruit uw voedselbos zal bestaan.
+
+
+            - **Interview en gegevensverzameling**: terreinstudie (microklimaten, water, bodem, flora, fauna…) en bundeling van aanvullende externe gegevens; interview: bedoelingen, dromen, doelen, beperkingen, beschikbaarheid.
+
+            - **Conceptuele uitwerking van het project**: beoordeling en selectie van de verzamelde gegevens, positionering van het project vanuit zijn bestaansreden, analyse en onderzoek volgens de doelen, functioneel ontwerp en voorstellen.
+
+            - **Niet-gedetailleerde schetsen**: plan van de zones en stromen, illustraties van voorbeelden op foto's.
+
+            - **Consolidatie van het project**: verfijning van het project op basis van de feedback van de andere leden van het studiebureau, in kruislezing.
+
+
+            **→ Presentatie van het pre-design**
+
+
+            Goedkeuring van de doelen en van de elementen waaruit uw voedselbos zal bestaan."
+          design: "De droom van uw voedselbos omzetten in een nauwkeurig plan, klaar om uit te voeren.
+
+
+            - **Uitwerking van een gedetailleerd plan**: selectie van planten die passen bij uw voedselbos en uw terrein, nauwkeurig plantplan voor de bomen en struiken, aantal planten per zone voor de heesters en de kruidlaag.
+
+            - **Consolidatie van het project**: verfijning van het project op basis van de feedback van de andere leden van het studiebureau, in kruislezing.
+
+
+            **→ Presentatie van het design**
+
+
+            Goedkeuring van de fasering, de keuze van de aan te planten gewassen en de technische oplossingen."
+          implementation: "Van plan naar werkelijkheid, stap voor stap, met alle kansen voor de planten om goed aan te slaan.
+
+
+            - **Plantgoed en materialen**: levering van de planten en het plantmateriaal, verzameld door onze kwekerij binnen ons netwerk.
+
+            - **Collectieve werkdagen**: begeleiding van de collectieve aanplant van de verschillende lagen.
+
+
+            **→ Plantdagen**
+
+
+            Goedkeuring van de uitvoering op het terrein en van de eerste beheersacties."
+      co_management:
+        title: Co-beheer
+        body: "U begeleiden bij de ontwikkeling van een veerkrachtig en productief voedselbos.
+
+
+          Het co-beheer bestaat uit meerdere halve werkdagen per jaar, om u te ondersteunen bij het beheer van de samen ingerichte ruimtes. Het gaat vooral om:
+
+
+          - de jonge planten verzorgen met mulch en bodemverbetering;
+
+          - dode planten vervangen of planten bijplanten (kosten van de planten niet inbegrepen);
+
+          - snoeien, indien nodig;
+
+          - hulpplanten onderhouden, snoeien of verwijderen;
+
+          - eventuele knotbomen vormen;
+
+          - het uitgevoerde werk documenteren.
+
+
+          Dit werk wordt samen met u uitgevoerd door iemand die opgeleid is en opgevolgd wordt door {equipe}."
+      software:
+        title: Software voor uw project
+        body: "Uw voedselbos wordt ontworpen in Semisto Terranova, de online tool om op een echt terrein te ontwerpen.
+
+
+          - **Uw terrein nauwkeurig gelezen**: luchtfoto's, kadaster, bodems, reliëf, waargenomen klimaat, biodiversiteitsinventarissen en zonnebaan.
+
+          - **Water vóór planten**: een gesimuleerde regenbui op het 3D-reliëf toont waar poel en wadi's moeten komen.
+
+          - **Een project dat u opvolgt**: u geeft opmerkingen op de kaart waar het ertoe doet, en ziet het project in beeld, van voor tot na.
+
+          - **Alles om aan de slag te gaan**: plantenlijst, pdf-plan op schaal, budget.
+
+          - **Een kaart die van u blijft**: ze volgt uw aanplantingen en observaties, en wordt nooit verwijderd."
+      deliverables:
+        title: Opleveringen
+        body: U ontvangt verschillende documenten naarmate het project vordert.
+        phases:
+          pre_design: "- Toegang tot alle foto's en video's
+
+            - Plan van de zones en stromen
+
+            - Schetsen op foto's"
+          design: "- Plantenlijst\n- Plantplan"
+          implementation: "- Bijgewerkt plantplan"
+          co_management: "- Bezoekverslag"
+      budget:
+        title: Prijs
+        body: "Als we merken dat het budget voor planten en verbruiksmateriaal overschreden moet worden, laten we u dat weten voor we verdergaan, om samen te beslissen hoe het verder moet."
+      conclusion:
+        title: Op weg naar overvloed!
+        body: "We hopen dat deze offerte aan uw verwachtingen beantwoordt en u zin geeft om verder te gaan met dit project.
+
+
+          Neem gerust contact met ons op voor elke vraag, opmerking of gewenste aanpassing: we bespreken het graag met u."
+  offers:
+    document:
+      title: Klantdocument
+      intro: "Wat je klant zal lezen, blok per blok. De teksten komen uit je tarief; wijzig ze hier voor deze klant alleen, of in het tarief voor al je offertes."
+      template_intro: "De blokken van je offertes en hun teksten, in de u-vorm. Een leeg gelaten tekst neemt die van Semisto over. Elke offerte kan ze nog wijzigen voor haar klant."
+      placeholders: "In de teksten wordt {client} de naam van de klant, {lieu} de naam van de kaart en {equipe} je team."
+      in_document: In het document
+      reset: De tekst van het tarief terugzetten
+      reset_template: De tekst van Semisto terugzetten
+      title_label: Titel
+      body_label: Tekst
+      changed: Gewijzigd voor deze klant
+      changed_template: Tekst van je tarief
+      generated:
+        cover: "Het titelblad: je logo, de titel en de datum."
+        scope: "De lijst van de elementen binnen de afbakening volgt na deze tekst, met de uitbreidingen apart."
+        budget: "Het budget per fase, de subtotalen, de facturatie, de regie en je voorwaarden volgen na deze tekst."
+      letter_body_label: Wat elke brief afsluit (slotformule en handtekening)
+      letter:
+        label: De brief « Uw project »
+        help: "Geschreven voor deze klant: wat jullie ter plaatse gezien hebben, wat de plek kan worden, hoe je voorstelt verder te gaan. Zonder brief opent het document met de aanpak."
+        ai_hint: "Je AI kan hem opstellen op basis van de projectfiche, de kaart en de documenten van het bezoek: vraag hem « Schrijf de brief van de offerte van deze kaart »."
+        draft_title: "Brief voorgesteld door %{client}"
+        draft_title_ai: Brief voorgesteld door je AI
+        draft_replaces: Hij vervangt de huidige brief.
+        accept: Deze brief nemen
+        reject: Weigeren
+        accepted: Brief overgenomen. Lees hem na en pas hem aan op jouw manier.
+        rejected: Voorstel geweigerd.
+      preview: Voorbeeld van het document
+      preview_label: Voorbeeld
+      preview_banner: "Voorbeeld van de lopende offerte: dit is nog geen versie. Sla een versie op om ze te versturen."
+      download_word: Word
+      download_pdf: PDF
+      pdf_hint: Kies in het afdrukvenster « Opslaan als pdf ».
+      file_name: "offerte-%{map}-%{label}"
+      client_fallback: "Geachte mevrouw, geachte heer"
+      scope_options: "Mogelijke uitbreiding van de afbakening, goed te keuren na het pre-design"
+      plants_count: "%{count} planten"
+      no_draft: Geen brief voorgesteld voor deze offerte.
+      blocks:
+        cover: Titelblad
+        letter: Brief « Uw project »
+        approach: De aanpak in drie fasen
+        scope: Afbakening
+        phases: Eén pagina per fase
+        co_management: Co-beheer
+        software: De software
+        deliverables: Opleveringen
+        budget: Prijs
+        conclusion: Slot en contactgegevens

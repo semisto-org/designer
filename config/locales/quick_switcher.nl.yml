@@ -1,0 +1,34 @@
+nl:
+  quick_switcher:
+    title: Snel naar
+    placeholder: Naar een kaart, een pagina, een gids…
+    open: Naar een kaart
+    escape: Esc
+    recent: Je kaarten, laatst geopende eerst
+    found:
+      zero: Geen kaart gevonden
+      one: 1 kaart gevonden
+      other: "%{count} kaarten gevonden"
+    pages: Pagina's
+    guides: Hulpgidsen
+    here: Je bent hier
+    none: Geen van je kaarten past bij « %{query} »
+    create: De kaart « %{name} » aanmaken
+    no_maps: Je hebt nog geen kaart.
+    loading: Ik verzamel je kaarten…
+    failed: Je kaarten konden niet geladen worden. Probeer het zo meteen opnieuw.
+    preview_loading: Ik sla het notitieboek open…
+    preview_empty: Kies een kaart om het terrein te zien.
+    preview_page: Enter brengt je erheen.
+    preview_create: Een nieuwe pagina in het notitieboek, met deze naam al ingevuld.
+    hint_move: om te kiezen
+    hint_open: om te openen
+    hint_shortcut: "%{shortcut} van overal"
+    keywords:
+      maps: notitieboek start lijst kaarten
+      new_map: aanmaken toevoegen nieuw terrein
+      tasks: taken todo lijst deadline
+      teams: team leden collega's
+      plants: catalogus soorten bomen struiken
+      help: hulp gids vraag
+      account: profiel account wachtwoord afmelden avatar

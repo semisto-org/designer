@@ -1,0 +1,39 @@
+nl:
+  admin:
+    plan_gifts:
+      note: Aangeboden door Semisto
+      event_label:
+        one: "%{plan} aan %{count} account"
+        other: "%{plan} aan %{count} accounts"
+      give: Een formule aanbieden
+      plan: Formule
+      until: Tot
+      submit: Aanbieden
+      cancel: Annuleren
+      gifted_until: aangeboden tot %{date}
+      revoke: Intrekken
+      revoke_label: De aangeboden formule intrekken
+      give_to: Een formule aanbieden aan %{name}
+      confirm_revoke: De aan %{name} aangeboden formule intrekken? Kaarten boven de limiet van de formule worden alleen-lezen, er wordt niets gewist.
+      bulk:
+        title: Een formule aanbieden aan bestaande accounts
+        body: "Elk account dat vóór de gekozen datum is aangemaakt en nog de gratis formule heeft, krijgt de aangeboden formule tot de einddatum. Accounts die al betalen veranderen niet. Je kunt het zonder risico opnieuw doen: een account dat de formule al heeft, krijgt ze geen twee keer."
+        created_before: Accounts aangemaakt vóór
+        submit: Aan deze accounts aanbieden
+        confirm: De formule %{plan} tot %{date} aanbieden aan alle gratis accounts die vóór %{before} zijn aangemaakt?
+      flash:
+        given: Formule %{plan} aangeboden aan %{name} tot %{date}.
+        already: "%{name} heeft de formule %{plan} al tot %{date} of later."
+        given_all:
+          zero: "Geen enkel account om de formule %{plan} aan te bieden: ze hebben ze allemaal al of betalen."
+          one: Formule %{plan} aangeboden aan 1 account tot %{date}.
+          other: Formule %{plan} aangeboden aan %{count} accounts tot %{date}.
+        revoked: De aan %{name} aangeboden formule is ingetrokken.
+      errors:
+        invalid: Kies een formule en een einddatum in de toekomst.
+    dashboard:
+      events:
+        actions:
+          plan_gifted: bood een formule aan aan
+          plans_gifted: bood de formule aan
+          plan_gift_revoked: trok de aangeboden formule in van
