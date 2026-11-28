@@ -2,6 +2,9 @@
 # default, one per step of the journey, and any list the team makes
 # (« Chantier de mars », « Devis »…). `key` marks a default list.
 class TaskList < ApplicationRecord
+  include MapActivity
+  map_activity :tasks
+
   NAME_MAX_LENGTH = 80
   # The list that holds the season steps of the team board.
   SEASON_KEY = "season"

@@ -2,7 +2,10 @@ import { Head, Link, usePage } from '@inertiajs/react'
 import clsx from 'clsx'
 import { ArrowDown, ArrowUp, Check, ExternalLink, GripVertical, MapPinned, MoreHorizontal, Pencil, Plus, Sprout, Trash2 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type DragEvent, type FormEvent, type ReactNode } from 'react'
+import { PresenceGutter } from '@/collab/presence/PresenceAvatars'
+import { setHere } from '@/collab/presence/presence'
 import { MapViewHeader } from '@/components/map_views/MapViews'
+import { useMapActivity } from '@/lib/mapActivity'
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/Card'
 import { inputClass } from '@/components/ui/Field'
@@ -82,6 +85,15 @@ export default function MapTasks({ map, lists: initialLists, tasks: initialTasks
     }, 8000)
     return () => window.clearInterval(timer)
   }, [colleagueWorking, base])
+
+  // Several people on the board: what the others change arrives here.
+  useMapActivity(map.id, 'tasks', currentUser.id, (batch) => {
+    if (batch.others.length === 0 && !batch.reconnected) return
+    api<Board>(`${base}/tasks.json`).then((fresh) => setBoard(fresh)).catch(() => {})
+  })
+  // The task this tab has open: the others see this face next to it.
+  useEffect(() => { setHere({ focus: openId ? `task:${openId}` : null }) }, [openId])
+  const frame = useRef<HTMLDivElement>(null)
 
   const updateTask = (task: TaskData, attrs: Record<string, unknown>) =>
     run(api(`${base}/tasks/${task.id}`, { method: 'PATCH', body: { task: attrs } }))
@@ -266,7 +278,9 @@ export default function MapTasks({ map, lists: initialLists, tasks: initialTasks
 
           {filtering && visibleCount === 0 && <p className="mt-6 text-loam-500">{t('tasks.filters.no_match')}</p>}
 
-          <div className="mt-6 space-y-5">
+          <div className="relative">
+          <PresenceGutter frame={frame} page="tasks" />
+          <div ref={frame} className="mt-6 space-y-5">
             {board.lists.map((list, index) => {
               const all = board.tasks.filter((x) => x.listId === list.id)
               const shown = all.filter((x) => matches(x) && (showDone || !x.completedAt))
@@ -292,6 +306,7 @@ export default function MapTasks({ map, lists: initialLists, tasks: initialTasks
                 />
               )
             })}
+          </div>
           </div>
         </>
       )}
@@ -449,6 +464,7 @@ function TaskRow({ task, mapId, today, open, canEdit, canTick, participants, cur
   const done = !!task.completedAt
   return (
     <div
+      data-presence={`task:${task.id}`}
       className={clsx('group flex items-start gap-3 py-2.5', open && 'pb-1')}
       draggable={canEdit}
       onDragStart={(e) => { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(task.id)); onDragStart() }}
@@ -511,7 +527,10 @@ function TaskDetail({ task, lists, participants, suggestions, mapId, today, onSa
   const [title, setTitle] = useState(task.title)
   const [notes, setNotes] = useState(task.notes ?? '')
   const ref = useRef<HTMLDivElement>(null)
-  useEffect(() => { setTitle(task.title); setNotes(task.notes ?? '') }, [task.id, task.title, task.notes])
+  // A teammate's change shows here, unless this tab is typing in that field.
+  const typing = useRef<'title' | 'notes' | null>(null)
+  useEffect(() => { if (typing.current !== 'title') setTitle(task.title) }, [task.id, task.title])
+  useEffect(() => { if (typing.current !== 'notes') setNotes(task.notes ?? '') }, [task.id, task.notes])
   useEffect(() => { ref.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }) }, [])
 
   const members = participants.filter((p) => p.id != null)
@@ -528,11 +547,11 @@ function TaskDetail({ task, lists, participants, suggestions, mapId, today, onSa
     <div ref={ref} className="mb-3 ml-9 space-y-3 rounded-xl bg-loam-50 p-4 ring-1 ring-loam-900/5">
       <label className="block space-y-1">
         <span className={field}>{t('tasks.task.title_label')}</span>
-        <input value={title} onChange={(e) => setTitle(e.target.value)} onBlur={saveTitle} onKeyDown={(e) => e.key === 'Enter' && saveTitle()} maxLength={200} className={inputClass} />
+        <input value={title} onChange={(e) => setTitle(e.target.value)} onFocus={() => { typing.current = 'title' }} onBlur={() => { typing.current = null; saveTitle() }} onKeyDown={(e) => e.key === 'Enter' && saveTitle()} maxLength={200} className={inputClass} />
       </label>
       <label className="block space-y-1">
         <span className={field}>{t('tasks.task.notes')}</span>
-        <textarea value={notes} onChange={(e) => setNotes(e.target.value)} onBlur={saveNotes} rows={3} placeholder={t('tasks.task.notes_placeholder')} className={inputClass} />
+        <textarea value={notes} onChange={(e) => setNotes(e.target.value)} onFocus={() => { typing.current = 'notes' }} onBlur={() => { typing.current = null; saveNotes() }} rows={3} placeholder={t('tasks.task.notes_placeholder')} className={inputClass} />
       </label>
       <div className="grid gap-3 sm:grid-cols-3">
         <label className="block space-y-1">

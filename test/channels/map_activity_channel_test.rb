@@ -23,4 +23,32 @@ class MapActivityChannelTest < ActionCable::Channel::TestCase
     album.destroy!
     assert_equal "destroy", JSON.parse(broadcasts(stream).last)["action"]
   end
+
+  test "a task and its list are announced on the tasks shelf" do
+    map = maps(:ahinvaux)
+    stream = MapActivityChannel.broadcasting_for(map)
+    list = map.task_lists.create!(name: "Eau")
+    assert_equal [ "tasks", "task_list", "create" ], JSON.parse(broadcasts(stream).last).values_at("scope", "type", "action")
+
+    task = list.tasks.create!(title: "Creuser la mare")
+    assert_equal [ "tasks", "task", task.id ], JSON.parse(broadcasts(stream).last).values_at("scope", "type", "id")
+  end
+
+  test "the project sheet is announced when it changes, from wherever" do
+    map = maps(:ahinvaux)
+    stream = MapActivityChannel.broadcasting_for(map)
+    ProjectSheet.save!(map, ProjectSheet.parse({ "who" => { "profile" => "individual" } }, strict: false))
+    assert_equal [ "project", "project_sheet", map.id ], JSON.parse(broadcasts(stream).last).values_at("scope", "type", "id")
+
+    assert_no_difference -> { broadcasts(stream).size } do
+      map.update!(name: "Autre nom")
+    end
+  end
+
+  test "an implementation phase is announced on its shelf" do
+    map = maps(:ahinvaux)
+    stream = MapActivityChannel.broadcasting_for(map)
+    phase = map.implementation_phases.create!(name: "Hiver", starts_on: "2026-11-01", ends_on: "2027-03-31")
+    assert_includes broadcasts(stream).map { JSON.parse(_1).values_at("scope", "type", "id") }, [ "implementation", "implementation_phase", phase.id ]
+  end
 end

@@ -111,16 +111,17 @@ export function PresenceAvatars({ mapId, page, selectedName }: { mapId: number; 
 }
 
 /**
- * On a phone, tiny faces in a line (a species in the palette) that someone
- * else has open right now; wider screens show them in the margin
- * (PresenceGutter).
+ * Tiny faces of the people who have that thing open right now (a species
+ * in the palette, a section of the project sheet). By default on a phone
+ * only, where wider screens show them in the margin (PresenceGutter);
+ * `always`: on every screen.
  */
-export function FocusFaces({ page, focus }: { page: string; focus: string }) {
+export function FocusFaces({ page, focus, always = false }: { page: string; focus: string; always?: boolean }) {
   const { peers } = usePresence()
   const here = peopleOf(peers, page).filter((p) => p.page === page && p.focus === focus)
   if (here.length === 0) return null
   return (
-    <span className="inline-flex shrink-0 items-center -space-x-1 sm:hidden print:hidden">
+    <span className={clsx('inline-flex shrink-0 items-center -space-x-1 print:hidden', !always && 'sm:hidden')}>
       {here.map((p) => (
         <span key={p.client} title={p.user.name} className="block rounded-full p-0.5" style={{ backgroundColor: colorFor(p.user.id) }}>
           <Avatar name={p.user.name} url={p.user.avatarUrl} className="h-5 w-5 ring-1 ring-white" />

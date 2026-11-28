@@ -3,6 +3,9 @@
 # the sheet like a human edit; refused, it disappears. One pending value per
 # field: a new proposal for the same field replaces the previous one.
 class ProjectSheetDraft < ApplicationRecord
+  include MapActivity
+  map_activity :project
+
   belongs_to :map
   belongs_to :created_by, class_name: "User", optional: true
 

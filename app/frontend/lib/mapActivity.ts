@@ -1,11 +1,11 @@
 import { useEffect, useRef } from 'react'
 import { cable } from '@/lib/cable'
 
-export type ActivityScope = 'photos' | 'documents' | 'palette' | 'offer'
+export type ActivityScope = 'photos' | 'documents' | 'palette' | 'offer' | 'tasks' | 'project' | 'implementation'
 
 export interface ActivityMessage {
   scope: ActivityScope
-  /** The record: « map_photo », « photo_album », « map_document », « palette_item », « offer », « offer_version ». */
+  /** The record: « map_photo », « photo_album », « map_document », « palette_item », « offer », « offer_version », « task », « task_list ». */
   type: string
   action: 'create' | 'update' | 'destroy'
   id: number
@@ -81,9 +81,10 @@ export function addedCount(batch: ActivityBatch, type: string): number {
 /**
  * Calls `onChange` (after a short pause) when elements of the map change,
  * from MapFeaturesChannel: the palette page counts the plants placed on the
- * map. `layer` keeps only that layer's changes (a removal always counts).
+ * map. `layer` keeps only that layer's changes (a removal always counts);
+ * null: every element.
  */
-export function useMapFeatureChanges(mapId: number, layer: string, onChange: () => void) {
+export function useMapFeatureChanges(mapId: number, layer: string | null, onChange: () => void) {
   const latest = useRef(onChange)
   latest.current = onChange
   useEffect(() => {
@@ -101,7 +102,7 @@ export function useMapFeatureChanges(mapId: number, layer: string, onChange: () 
           connectedOnce = true
         },
         received: (message: { action: string; feature: { properties: { layer: string } } | null }) => {
-          if (message.action === 'remove' || message.feature?.properties.layer === layer) later()
+          if (layer == null || message.action === 'remove' || message.feature?.properties.layer === layer) later()
         },
       },
     )

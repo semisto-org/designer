@@ -14,6 +14,9 @@ En visio, sur le terrain avec un collègue resté au bureau, ou à deux sur un m
 - **Documents** : un document ajouté, renommé ou retiré.
 - **Palette végétale** : une espèce ajoutée, son rôle, sa strate, ou un plant placé sur la carte.
 - **Offre** : chaque chiffre, ligne, trajet ou texte que l'autre change. Si vous enregistrez au même moment, Terranova garde les deux : rien n'est écrasé. Si vous avez touché exactement le même champ, ta saisie est gardée et un message te le dit.
+- **Tâches** : une tâche ajoutée, cochée, renommée, déplacée ou donnée à quelqu'un.
+- **Fiche projet** : chaque réponse de l'autre, et celles qui arrivent par le lien privé ou de ton IA. Le champ où tu es en train d'écrire n'est jamais remplacé.
+- **Mise en œuvre** : les phases et les éléments qu'on y range, ici ou depuis la carte.
 - La **discussion** de la carte et les documents écrits à plusieurs, comme avant.
 
 Si ta connexion a coupé un moment (ordinateur en veille, wifi, onglet resté derrière la visio), la carte rattrape seule ce qui a changé pendant ton absence dès que tu y reviens.
@@ -24,7 +27,9 @@ En haut de la carte, à côté de **Partager**, et en haut de chaque vue du proj
 
 - Sur la carte, **l'élément qu'elle a sélectionné** est entouré de sa couleur, avec son prénom : vous ne modifiez pas la même haie en même temps.
 - Sur la palette, son visage s'affiche dans la marge, **à hauteur de l'espèce qu'elle a ouverte**.
-- Sur l'offre, **la partie où elle travaille** (terrain, fiche interne, une phase, le document…) est entourée de sa couleur, avec « Chris travaille ici ».
+- Sur les tâches, son visage s'affiche dans la marge, **à hauteur de la tâche qu'elle a ouverte**.
+- Sur la fiche projet, son visage s'affiche **à côté de la section où elle est**.
+- Sur l'offre et la mise en œuvre, **la partie où elle travaille** (une carte de l'offre, une phase…) est entourée de sa couleur, avec « Chris travaille ici ».
 
 Sur **Mes cartes**, une carte où quelqu'un travaille en ce moment porte son visage et son prénom, en haut à gauche : tu sais tout de suite où rejoindre l'équipe.
 
