@@ -51,4 +51,23 @@ class MapActivityChannelTest < ActionCable::Channel::TestCase
     phase = map.implementation_phases.create!(name: "Hiver", starts_on: "2026-11-01", ends_on: "2027-03-31")
     assert_includes broadcasts(stream).map { JSON.parse(_1).values_at("scope", "type", "id") }, [ "implementation", "implementation_phase", phase.id ]
   end
+
+  test "time, expenses and the budget are announced on the time shelf" do
+    map = maps(:ahinvaux)
+    stream = MapActivityChannel.broadcasting_for(map)
+    expense = map.project_expenses.create!(spent_on: Date.current, label: "Paillage", category: ProjectExpense::CATEGORIES.first,
+      paid_by: ProjectExpense::PAYERS.first, amount_cents: 1_200, vat_rate: ProjectExpense::VAT_RATES.first)
+    assert_equal [ "time", "project_expense", expense.id ], JSON.parse(broadcasts(stream).last).values_at("scope", "type", "id")
+
+    map.update!(time_shared_with_client: !map.time_shared_with_client)
+    assert_equal [ "time", "map", map.id ], JSON.parse(broadcasts(stream).last).values_at("scope", "type", "id")
+  end
+
+  test "a saved financial plan is announced on the finances shelf" do
+    map = maps(:ahinvaux)
+    stream = MapActivityChannel.broadcasting_for(map)
+    plan = FinancialPlan.build_for(map)
+    plan.save!
+    assert_equal [ "finances", "financial_plan", plan.id ], JSON.parse(broadcasts(stream).last).values_at("scope", "type", "id")
+  end
 end

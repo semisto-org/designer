@@ -22,7 +22,14 @@ module Maps
             canEdit: %w[owner editor].include?(@role)
           }
         end
-        format.json { render json: { plan: plan_json.slice(:persisted, :updatedAt), summary: summary_json } }
+        format.json do
+          # ?live=1: a teammate saved, the open page reads the whole plan back to merge it.
+          if params[:live].present?
+            render json: { plan: plan_json, result: @plan.result.as_json }
+          else
+            render json: { plan: plan_json.slice(:persisted, :updatedAt), summary: summary_json }
+          end
+        end
         format.csv { send_data export.to_csv, filename: export.filename("csv"), type: "text/csv; charset=utf-8" }
         format.xlsx { send_data export.to_xlsx, filename: export.filename("xlsx"), type: Mime[:xlsx] }
       end
@@ -73,6 +80,7 @@ module Maps
           lockVersion: plan.lock_version,
           persisted: plan.persisted?,
           updatedAt: plan.updated_at&.iso8601,
+          updatedBy: plan.updated_by&.name,
           areaHaFromMap: plan.area_ha_fallback&.round(4)
         }
       end

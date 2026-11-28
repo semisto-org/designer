@@ -55,6 +55,19 @@ class Maps::FinancesControllerTest < ActionDispatch::IntegrationTest
     assert_equal 1, response.parsed_body["plan"]["lockVersion"]
   end
 
+  test "a teammate's save is read back whole, with who saved it" do
+    sign_in_as users(:michael)
+    patch map_finances_path(@map), params: { plan: { inputs:, lock_version: 0 } }, as: :json
+    sign_in_as users(:alice)
+    get map_finances_path(@map, format: :json, live: 1)
+    assert_response :success
+    plan = response.parsed_body["plan"]
+    assert_equal 2027, plan["inputs"]["settings"]["startYear"]
+    assert_equal users(:michael).name, plan["updatedBy"]
+    assert plan.key?("lockVersion")
+    assert response.parsed_body["result"]["years"].present?
+  end
+
   test "viewers read but cannot save or sync" do
     sign_in_as users(:alice)
     get map_finances_path(@map), headers: inertia_headers

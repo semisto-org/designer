@@ -11,6 +11,9 @@
 # and only once the team turned on « Montrer au client »
 # (maps.time_shared_with_client). A receipt (photo or PDF) can go with it.
 class ProjectExpense < ApplicationRecord
+  include MapActivity
+  map_activity :time
+
   include HeicAttachment
   include CountsTowardStorage
 

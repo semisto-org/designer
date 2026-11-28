@@ -7,6 +7,11 @@ class Map < ApplicationRecord
   after_update_commit if: :saved_change_to_project? do
     MapActivity.announce(self, scope: :project, type: "project_sheet", action: "update", id:)
   end
+  # The budget set by hand, or the time shared with the client: « Temps et
+  # dépenses » reads itself again.
+  after_update_commit if: -> { saved_change_to_budget_overrides? || saved_change_to_time_shared_with_client? } do
+    MapActivity.announce(self, scope: :time, type: "map", action: "update", id:)
+  end
 
   include GeoJsonGeometry
   include Commentable

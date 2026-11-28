@@ -329,6 +329,7 @@ export type FinancePlanData = {
   lockVersion: number
   persisted: boolean
   updatedAt: string | null
+  updatedBy?: string | null
   areaHaFromMap: number | null
 }
 
