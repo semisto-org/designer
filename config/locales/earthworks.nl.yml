@@ -1,0 +1,123 @@
+nl:
+  earthworks:
+    panel_title: Grond
+    m3: "%{value} m³"
+    destinations:
+      undecided: Nog te beslissen
+      on_map: Op de kaart
+      elsewhere: Elders
+      new_mound: Een heuvel tekenen om ze op te vangen…
+      berm: Naast het gat (wal, oevers)
+      spread: Ter plaatse uitgespreid
+      stockpile: Op een hoop, voor later
+      removed: Van het terrein afgevoerd
+      feature_left: "%{name} (nog %{volume})"
+      feature_full: "%{name} (al vol)"
+    parts:
+      topsoil: Bovengrond
+      subsoil: Ondergrond
+    section:
+      title: Uitgegraven grond
+      volume: "%{volume} in de bodem"
+      loose: "%{volume} eenmaal uitgegraven, ofwel ongeveer %{loads}"
+      wheelbarrows:
+        one: "%{count} kruiwagen"
+        other: "%{count} kruiwagens"
+      trucks:
+        one: "%{count} vrachtwagen"
+        other: "%{count} vrachtwagens"
+      loads: "%{wheelbarrows} of %{trucks}"
+      topsoil_line: "Bovengrond, de eerste %{cm} cm: %{volume}"
+      subsoil_line: "Ondergrond: %{volume}"
+      goes_to: Waar gaat ze naartoe?
+      add_destination: Bestemming toevoegen
+      remove_destination: Deze bestemming verwijderen
+      cancel_destination: Annuleren
+      share: "%{name}: %{volume}"
+      share_volume: Volume naar %{name}
+      share_auto: volgens de vrije ruimte
+      share_fixed: vast volume
+      share_left: Nog %{volume} te beslissen
+      share_hint: Laat het volume leeg om de grond te verdelen volgens de vrije ruimte van elk werk. Een ingevuld volume blijft zoals het is.
+      topsoil_cm: Dikte van de bovengrond
+      dug: Al uitgegraven
+      dug_hint: "Dit gat hoort bij het terrein zoals het is: het telt niet meer mee in de grondbalans."
+      hint: Schatting op basis van de getekende vorm en de diepte. Uitgegraven grond neemt ongeveer een kwart meer ruimte in en klinkt daarna in.
+      tip_pond: "Is de ondergrond kleiig, houd hem dan bij de poel: hij dient om de bodem en de oevers af te dichten."
+      tip_swale: De grond van een wadi vormt zijn wal, aan de lage kant. Leg de bovengrond erover om hem te beplanten.
+      tip_path: "Een verdiept pad levert veel ondergrond op: een talud langs het pad vangt die op en beschut het tegen de wind."
+      drawing_mound: Teken de heuvel op de kaart en sluit dan de vorm af.
+      mound_created: "Heuvel getekend: hij vangt deze grond op."
+    daylight:
+      cut_top: bovenkant talud
+      fill_toe: voet van het talud
+      base: basishoogtelijn
+    grading:
+      title: Afgraven en ophogen
+      daylight_hint: "Op de kaart, in stippellijn: de bovenkant van het hoge talud en de voet van het lage talud, waar ze het terrein raken. Zet je paaltjes erop: ze worden ook op het plan op schaal afgedrukt."
+      base_button: Op de basishoogtelijn afstemmen
+      base_again: Een andere basishoogtelijn kiezen
+      base_hint: "Klik op de kaart in het midden van het terras: het plateau neemt de hoogte van de hoogtelijn die daar loopt. Erboven graaf je af, eronder hoog je op."
+      base_pick: Klik op de kaart waar de basishoogtelijn loopt.
+      base_done: Plateau afgestemd op de basishoogtelijn, op %{level}.
+      base_active: Plateau afgestemd op de basishoogtelijn (in het groen op de kaart).
+      no_relief: "Download het reliëf van het terrein (paneel « Water en reliëf »): Terranova berekent dan het niveau, de afgraving en de ophoging op je echte terrein."
+      level: "Niveau van het plateau: %{level}"
+      level_value: "%{value} m hoogte"
+      metres: "%{value} m"
+      cut: Afgraving
+      fill: Ophoging
+      max_cut: tot %{value} diep
+      max_fill: tot %{value} hoog
+      balanced: "De afgraving vult de ophoging: geen grond aan te voeren of af te voeren."
+      surplus: Er blijft %{volume} grond over om elders te plaatsen.
+      shortfall: "Er ontbreekt %{volume} grond: andere gaten kunnen die leveren."
+      tip_stakes: "Zet ter plaatse een paaltje op elke hoek en markeer het niveau van het plateau met een koord: zo zie je de grond die weg moet en die erbij moet, nog voor de eerste schep."
+      hint: Berekend op het reliëf van het terrein, taluds inbegrepen. Schraap eerst de bovengrond af en leg die terug op het afgewerkte terras.
+    receiver:
+      title: Ontvangen grond
+      needs: Ze vraagt %{volume} grond.
+      empty: Nog geen enkel gat stuurt er grond naartoe. Kies deze bestemming in de fiche van een poel, een wadi of een verdiept pad.
+      from: "%{name}: %{volume}"
+      room_left: Er is nog plaats voor %{volume}.
+      too_much: Er is %{volume} te veel.
+      exact: Het klopt precies.
+      thickness: Uitgespreid vormt ze een laag van ongeveer %{cm} cm.
+      hint_mound: Schatting op basis van de getekende vorm en de hoogte, met afgeronde flanken (de helft van oppervlakte × hoogte).
+      hint_raised_bed: Schatting op basis van de getekende vorm en de hoogte, tot de rand gevuld.
+      hint_graded_terrace: Wat de ophoging tekortkomt, nadat haar eigen afgraving teruggeplaatst is.
+      hint_graded_profile: Wat de ophoging tekortkomt, nadat haar eigen afgraving teruggeplaatst is.
+    panel:
+      intro: "Wat de gaten opleveren, wat de heuvels vragen. Elke poel, wadi of verdiept pad levert grond op: beslis waar die naartoe gaat vóór de eerste schep."
+      empty: "Op dit plan is nog niets uitgegraven. Teken een poel, een wadi, een greppel of een verdiept pad: de grond ervan verschijnt hier."
+      dug_out: Af te voeren
+      dug_out_value: in de bodem, ofwel %{loose} eenmaal uitgegraven
+      loads: Ongeveer %{loads}
+      split: waarvan %{topsoil} bovengrond en %{subsoil} ondergrond
+      placed: Op de kaart
+      on_site: Ter plaatse
+      removed: Afgevoerd
+      undecided: Nog te beslissen
+      undecided_warning: "%{volume} heeft nog geen bestemming."
+      all_placed: Alle grond heeft een bestemming.
+      digs: Wat uitgegraven wordt
+      receivers: Wat grond ontvangt
+      no_receivers: "Nog geen heuvel of bak. Een heuvelbed of een talud met een haag erop hergebruikt de grond ter plaatse: vaak de beste bestemming."
+      draw_mound: Heuvel tekenen
+      arrows: Op de kaart tonen waar de grond naartoe gaat
+      help: Uitgegraven grond beheren
+      advice_title: Voor je graaft
+      advice:
+        - "Schraap eerst de bovengrond af en leg die apart: dat is het levende deel van de bodem, het gaat naar de heuvels en de beplantingen, nooit onderin een ophoging."
+        - De ondergrond dient om taluds, wallen en heuvels te vormen; als hij kleiig is, dicht hij een poel af.
+        - "Graaf aan het eind van de zomer of het begin van de herfst, op een opgedroogde bodem: een doorweekte bodem verdicht onder de machines."
+        - "Grond afvoeren kost veel en je verliest hem: elke kubieke meter die ter plaatse blijft, is een heuvel of talud extra."
+      dug_count:
+        one: "%{count} element dat al uitgegraven is, wordt niet meegeteld."
+        other: "%{count} elementen die al uitgegraven zijn, worden niet meegeteld."
+    map:
+      arrow_label: "%{volume}"
+    errors:
+      destination: De bestemming van de grond is niet geldig.
+      topsoil_cm: De dikte van de bovengrond moet een geheel getal van 0 tot 100 cm zijn.
+      dug: « Al uitgegraven » moet ja of nee zijn.

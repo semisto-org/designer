@@ -1,0 +1,182 @@
+nl:
+  agents:
+    badge: AI
+    money: "%{amount} $"
+    flash:
+      saved: Opgeslagen.
+    avatar:
+      label: Haar avatar
+      hint: JPEG, PNG, WebP of HEIC, tot 10 MB. We snijden hem vierkant bij. De vonk blijft in de hoek, zodat je haar altijd als AI herkent.
+      hint_no_agent: Geef haar eerst een voornaam, daarna kies je haar avatar.
+      choose: Afbeelding kiezen
+      change: Andere afbeelding
+      remove: Verwijderen
+      uploading: Versturen…
+      saved: De avatar van %{name} is opgeslagen.
+      removed: De avatar van %{name} is verwijderd.
+    tool_errors:
+      unknown: De tool %{name} bestaat niet voor jou.
+      other_map: Voor deze vraag werk je alleen op kaart %{id}.
+      missing: "Ontbreekt: %{fields}."
+    replies:
+      task_report: |-
+        Verslag van de taak « %{title} »
+
+        %{report}
+      unavailable: "Ik kan hier niet antwoorden: ik ben niet meer ingeschakeld op deze kaart, of de vraag komt niet meer van een lid van het team."
+      budget_reached: "Het maandplafond (%{budget}) is bereikt: ik kan niet aan deze vraag werken. Een beheerder van het team kan het verhogen op mijn pagina, in het team."
+      budget_midway: "Ik stop hier: het maandplafond (%{budget}) is net bereikt. Zo ver was ik: %{done}. Ik geef het aan jou terug; een beheerder van het team kan het plafond verhogen op mijn pagina."
+      nothing_yet: ik was nog maar net begonnen
+      limit_reached: Ik heb de werklimiet van één vraag bereikt voor ik klaar was. Zeg me waarmee ik verder moet, in een gerichtere vraag.
+      cut_short: "(Mijn antwoord is afgebroken: ik heb de maximale lengte van een antwoord bereikt.)"
+      key_refused: De API-sleutel van het team wordt door de aanbieder geweigerd. Een beheerder van het team kan hem vervangen op mijn pagina.
+      provider_down: De AI-dienst antwoordt op dit moment niet. Vraag het me straks opnieuw.
+      refused: Ik kan op deze vraag niet antwoorden.
+      failed: Er ging aan mijn kant iets mis en ik kon niet afronden. Het team van Semisto is op de hoogte; je kunt het me opnieuw vragen.
+      empty: Ik heb gekeken, maar ik heb niets toe te voegen.
+    chat:
+      requested_by: op vraag van %{name}
+      working: "%{name} is ermee bezig…"
+      active: "%{name}, de AI-collega van het team, is actief op deze kaart."
+      active_hint_member: Schrijf « @%{name} » om haar iets te vragen.
+      active_hint_other: Alleen het team kan haar iets vragen; haar berichten dragen het label « AI ».
+      mention_hint: AI-collega van het team
+    tasks:
+      group: AI-collega
+      working: is ermee bezig…
+      hint: Ze doet wat ze kan, schrijft haar verslag in het gesprek en geeft je de taak terug. Jij vinkt ze af.
+    team_card:
+      title: AI-collega
+      ready: "%{name} werkt met het team, op de kaarten waar een beheerder haar heeft ingeschakeld."
+      not_ready: Een AI-collega kan het team versterken. Je moet haar nog voorstellen en haar een sleutel geven.
+      open: Haar pagina bekijken
+      set_up: Haar voorstellen
+    page:
+      title: AI-collega
+      back: Het team
+      eyebrow: Team %{team}
+      heading_named: "%{name}, AI-collega"
+      heading_new: Een AI-collega voor het team
+      intro: "Een collega met brede kennis, opgeleid in de methode van Semisto. Ze werkt alleen als een lid van het team het haar vraagt: een vermelding in een gesprek, of een taak die je haar toevertrouwt. Zij stelt voor, jullie beslissen."
+      status:
+        ready: Klaar
+        paused: Gepauzeerd
+        no_key: De sleutel van het team ontbreekt
+        no_agent: Nog niet voorgesteld
+      how:
+        title: Hoe je met haar werkt
+        mention: Schrijf in een gesprek « @%{name} » gevolgd door je vraag. Ze antwoordt in dezelfde draad.
+        task: Vertrouw haar in de taken een taak toe. Ze schrijft haar verslag in het gesprek van de kaart en geeft je de taak terug.
+        drafts: Op de kaart plaatst ze alleen voorstellen, elk met haar motivering. Het is altijd een mens die aanvaardt.
+        outdoors: Ze zegt je wat er op het terrein nog te controleren valt voor je beslist.
+      limits:
+        title: Wat ze nooit doet
+        items:
+          drafts: Haar eigen voorstellen aanvaarden, een taak afvinken, een document of foto verwijderen.
+          outside: "Iemand buiten het team schrijven: geen e-mail, geen offerte versturen."
+          unread: De netwerken (water, gas, elektriciteit, kabels) lezen, de foto's zelf, of de persoonsgegevens van de projectfiche.
+          hours: Uren, kilometers of uitgaven noteren.
+          alone: Uit zichzelf wakker worden, of antwoorden aan iemand die niet tot het team hoort.
+      identity:
+        title: Haar fiche
+        name: Haar voornaam
+        name_hint: Die je achter « @ » schrijft.
+        instructions: De richtlijnen van het team
+        instructions_hint: De toon, jullie gewoonten, wat ze moet weten over jullie manier van werken. Ze vullen de basisfiche van Semisto aan (haar vak, haar grenzen), die niet weg kan.
+        instructions_placeholder: "Bijvoorbeeld: spreek iedereen met je aan, antwoord kort, herinner altijd aan het plantseizoen…"
+        active: Ze beantwoordt vragen
+        active_hint: Gepauzeerd verschijnt ze niet meer in de vermeldingen en de taken.
+        save: Opslaan
+        create: De collega verwelkomen
+        base: "Basisfiche: Semisto"
+        instructions_read: Richtlijnen van het team
+        no_instructions: Het team heeft geen richtlijnen toegevoegd.
+      key:
+        title: De sleutel en het plafond
+        intro: "Ze denkt na met Claude, van Anthropic, dankzij de API-sleutel van het team: het team betaalt wat ze verbruikt, rechtstreeks aan Anthropic. Terranova rekent niets extra."
+        team_plan_note: "Een Claude Team-abonnement geeft geen API-sleutel: die maak je aan op console.anthropic.com, een apart account, betaald per gebruik."
+        field: Anthropic API-sleutel
+        placeholder_new: sk-ant-…
+        placeholder_keep: Leeg laten om de huidige sleutel te houden
+        current: "Opgeslagen sleutel: %{hint}. Hij is versleuteld en wordt nooit meer getoond."
+        remove: Sleutel verwijderen
+        remove_confirm:
+          title: De sleutel van het team verwijderen?
+          body: De collega kan niet meer antwoorden zolang er geen nieuwe sleutel is opgeslagen.
+        budget: Maandplafond, in dollar
+        budget_hint: De munt van de factuur van Anthropic. Bij het plafond stopt ze, zegt het duidelijk en geeft de taak terug.
+        model: "Model: %{model}, gekozen door Semisto."
+        save: Opslaan
+      usage:
+        title: Deze maand
+        label: Uitgegeven deze maand
+        requests:
+          zero: Geen vragen deze maand.
+          one: 1 vraag deze maand.
+          other: "%{count} vragen deze maand."
+      maps:
+        title: De kaarten waar ze werkt
+        intro_admin: "Standaard geen: schakel haar kaart per kaart in. De mensen van de kaart zien dat in het gesprek ervan."
+        intro_member: Een beheerder van het team schakelt haar kaart per kaart in. De mensen van de kaart zien dat in het gesprek ervan.
+        empty: Het team heeft nog geen kaart.
+        on: Actief
+        off: Niet actief
+        toggle: "%{agent} inschakelen op %{map}"
+      runs:
+        title: Haar logboek
+        intro: "Elke vraag: wie, waar, wat ze gebruikt heeft, wat het gekost heeft. De tekst van de uitwisselingen met het model wordt niet bewaard."
+        empty: Ze heeft nog niets gedaan. Ga naar een kaart waar ze actief is en schrijf haar in het gesprek.
+        kinds:
+          mention: Vermelding
+          task: Taak
+        statuses:
+          queued: In de wachtrij
+          running: Bezig
+          done: Klaar
+          limit: Limiet van de vraag
+          budget: Maandplafond
+          failed: Niet gelukt
+        line: "%{who} · %{map}"
+        tools:
+          zero: geen tool
+          one: 1 toolaanroep
+          other: "%{count} toolaanroepen"
+  admin:
+    teams:
+      agents:
+        granted_on: AI-collega sinds %{date}
+        grant: « AI-collega » openzetten
+        revoke: « AI-collega » afsluiten
+        revoke_confirm:
+          title: « AI-collega » afsluiten voor %{name}?
+          body: De collega antwoordt niet meer. Haar fiche, haar logboek en wat ze geschreven heeft, blijven.
+      flash:
+        agents_granted: « AI-collega » staat open voor %{name}.
+        agents_revoked: « AI-collega » is afgesloten voor %{name}.
+    dashboard:
+      events:
+        actions:
+          agents_module_granted: heeft « AI-collega » opengezet voor
+          agents_module_revoked: heeft « AI-collega » afgesloten voor
+  activerecord:
+    models:
+      team_agent: AI-collega
+    attributes:
+      team_agent:
+        name: De voornaam
+        instructions: De richtlijnen van het team
+      organization:
+        agent_monthly_budget_cents: Het maandplafond
+      task:
+        agent: De AI-collega
+    errors:
+      models:
+        team_agent:
+          attributes:
+            name:
+              invalid_name: bevat alleen letters, spaties, koppeltekens en apostrofs
+              taken_by_member: "is al die van een lid van het team: « @ » zou niet meer weten wie te roepen"
+        task:
+          attributes:
+            agent:
+              not_on_map: is niet ingeschakeld op deze kaart

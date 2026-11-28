@@ -1,0 +1,71 @@
+nl:
+  storage_readings:
+    title: Klimaat van de bewaarplek
+    intro: Noteer af en toe de temperatuur en de vochtigheid. Terranova zegt je of het fruit er goed bewaart.
+    add: Een meting noteren
+    measured_on: Datum
+    temperature_c: Temperatuur (°C)
+    temperature_min_c: Min. (°C)
+    temperature_max_c: Max. (°C)
+    min_max_hint: "Met een min-maxthermometer: het koudste en het warmste sinds de vorige meting."
+    humidity_pct: Vochtigheid (%)
+    note: Notitie
+    note_placeholder: Deur open, kisten binnengezet, natte doek gelegd…
+    save: Opslaan
+    cancel: Annuleren
+    saved: Meting genoteerd.
+    deleted: Meting verwijderd.
+    delete: Meting verwijderen
+    confirm_delete: Deze meting verwijderen?
+    empty: Nog geen metingen. Een thermo-hygrometer op de hoogte van de kisten volstaat.
+    by: door %{name}
+    chart_title: Meting na meting
+    chart_good: "Groene band: waar appels en peren het best bewaren"
+    temperature_value: "%{value} °C"
+    min_max_value: min. %{min} °C · max. %{max} °C
+    humidity_value: "%{value} %"
+    ranges: "Om appels en peren te bewaren: %{tmin} tot %{tmax} °C, %{hmin} tot %{hmax} % vochtigheid, vorstvrij en donker."
+    latest: Laatste meting, op %{date}
+    statuses:
+      good: Goed
+      fair: Krap
+      bad: Te ver af
+      frost: Vorst
+    overall:
+      good: Het fruit bewaart hier goed.
+      fair: Het kan, met wat aandacht.
+      bad: Het fruit zal hier niet lang bewaren.
+      frost: "Het heeft gevroren: bevroren fruit bewaart niet meer."
+    advice:
+      warm_bad: "Te warm: bij 18–20 °C rijpt een appel meerdere keren sneller dan bij 4 °C. Eén dag in de warmte is een week in de kelder. Bewaar hier het fruit dat snel op moet, en zoek een koelere plek voor de winter."
+      warm_fair: "Wat warm: een kelder van 6–8 °C bewaart appels nog goed. Lucht in koele nachten en sluit overdag."
+      dry_bad: "Te droog: onder 75 % verschrompelt het fruit en verliest het gewicht. Leg een natte doek of zet een bak water neer, of wikkel het fruit in krantenpapier."
+      dry_fair: "Wat droog: een bak water of af en toe een natgemaakte vloer helpt het fruit stevig te blijven."
+      wet: "Erg vochtig: goed voor het fruit zolang de lucht circuleert. Let op rot en haal beschadigd fruit eruit."
+      frost: "De thermometer zakte tot 0 °C of lager: bescherm de kisten (deken, stro) of zet ze bij strenge vorst op een warmere plek."
+      apart: "Houd appels apart van groenten: ze geven ethyleen af, waardoor aardappelen kiemen en kolen sneller verouderen."
+    winter:
+      none: "De winter beslist: meet elke week van november tot maart, het liefst met een min-maxthermometer. Dan zie je of deze plek het fruit tot de lente bewaart."
+      seen: "Deze winter: %{count} metingen, van %{low} tot %{high} °C."
+    compare: Heb je meerdere plekken? Meet ze op dezelfde dag om te zien welke het best bewaart.
+  activerecord:
+    models:
+      storage_reading: Bewaarmeting
+    attributes:
+      storage_reading:
+        measured_on: Datum
+        temperature_c: Temperatuur
+        temperature_min_c: Min.
+        temperature_max_c: Max.
+        humidity_pct: Vochtigheid
+        note: Notitie
+        map_feature: Bewaarplek
+    errors:
+      models:
+        storage_reading:
+          attributes:
+            measured_on:
+              in_future: kan niet in de toekomst liggen
+            temperature_min_c:
+              above_max: moet lager zijn dan het maximum
+          nothing_measured: Noteer minstens één temperatuur of de vochtigheid.

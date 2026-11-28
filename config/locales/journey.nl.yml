@@ -1,0 +1,1017 @@
+nl:
+  journey:
+    affirmative: Ja
+    nav:
+      requests: Aanvragen
+    welcome:
+      title: Welkom in je voedselbosatelier
+      intro: Ontwerp je voedselbos stap voor stap, op je eigen tempo. Semisto blijft aan je zijde voor mooie planten, de uitvoering en de opvolging.
+      steps_title: Je traject in vier stappen
+      create: Mijn eerste kaart maken
+      free_note: Je eerste kaart is gratis.
+      upgrade: De formules bekijken
+    steps:
+      observe:
+        summary: Je terrein begrijpen en weten wat je ermee wilt doen.
+      map:
+        summary: De omtrek tekenen, vastleggen wat er al is.
+      design:
+        summary: De inrichting en de planten kiezen, met de juiste aantallen.
+      plant:
+        summary: Aan het planten gaan, met mooie planten en hulp als je die nodig hebt.
+    items:
+      project_sheet:
+        label: De projectfiche invullen
+        hint: Wie, ambities, budget, beschikbare tijd… minstens %{target} %.
+        now: "Begin met de projectfiche: je wensen, wie er op de plek woont, wat je al weet over het terrein. Ze wordt gaandeweg opgeslagen, kom terug wanneer je wilt."
+      layers_seen:
+        label: De lagen van het terrein doorlopen
+        hint: "Bodems, hellingen, water, beschermde gebieden: wat de plek al over zichzelf weet."
+        now: "Bodems, hellingen, water, beschermde gebieden: doorloop de lagen om te zien wat de plek al over zichzelf zegt."
+      boundary:
+        label: De omtrek van het terrein tekenen
+        hint: Ze dient als kader voor al de rest.
+        now: Teken de omtrek van je terrein op de kaart, of kies de kadastrale percelen. Ze dient als kader voor al de rest.
+      existing:
+        label: Vastleggen wat er al is
+        hint: Bomen, gebouwen, poelen, paden… minstens %{target} elementen.
+        now: "Leg vast wat er al staat: bomen, gebouwen, poelen, paden. Minstens %{target} elementen om goed te starten."
+      palette:
+        label: Aan de plantenlijst beginnen
+        hint: De soorten die je mooi vindt en die bij de plek passen.
+        now: Kies de soorten die je mooi vindt en die bij de plek passen. Je plantenlijst voedt het hele plantplan.
+      design_elements:
+        label: Een eerste inrichting tekenen
+        hint: Poel, haag, schuilplaats, pad, omheining…
+        now: "Teken een eerste inrichting: een poel, een haag, een schuilplaats, een pad. Het plan krijgt vorm."
+      plant_plan:
+        label: Planten op het plan zetten
+        hint: Elke geplaatste plant vult je bestellijst aan.
+        now: Zet je planten op het plan. Elke geplaatste plant vult je bestellijst aan.
+      plant_list:
+        label: De bestellijst voorbereiden
+        hint: Soorten en aantallen, klaar om te bestellen.
+        now: "Bereid je bestellijst voor: soorten en aantallen, klaar om te bestellen."
+      take_action:
+        label: Aan de slag met Semisto
+        hint: Planten bestellen, de uitvoering aanvragen of de opvolging toevertrouwen.
+        now: Als je klaar bent, kan Semisto de planten leveren, je helpen planten of de tuin samen met jou opvolgen.
+      progress: "%{percent} %"
+      count: "%{count} van %{target}"
+    season:
+      title:
+        winter: Ga deze winter naar je terrein kijken
+        spring: Ga deze lente naar je terrein kijken
+        summer: Ga deze zomer naar je terrein kijken
+        autumn: Ga deze herfst naar je terrein kijken
+      body:
+        winter: "Waar de sneeuw eerst smelt, waar de rijp blijft liggen, waar het water blijft staan, waar de reeën passeren: de winter toont wat de bladeren verbergen. Je ontwerp weet dat nog niet."
+        spring: "De laatste vorst, de nesten, de eerste bloemen, het uitlopen van de knoppen: de lente zegt waar het leven eerst weer op gang komt. Je ontwerp weet dat nog niet."
+        summer: "De hoekjes die eerst uitdrogen, de schaduw van de grote bomen, de bestuivers: de zomer zegt waar het water zal ontbreken. Je ontwerp weet dat nog niet."
+        autumn: "De eerste vorst, de ochtendnevel, de plassen na de regen, de wilde vruchten: de herfst zegt waar de kou blijft hangen. Je ontwerp weet dat nog niet."
+      observed: "Seizoenen geobserveerd in het afgelopen jaar: %{count} van 4"
+      names:
+        winter: Winter
+        spring: Lente
+        summer: Zomer
+        autumn: Herfst
+      seen: geobserveerd
+      unseen: nog niet geobserveerd
+      how: Een seizoensteken noteren
+    panel:
+      title: Traject
+      intro: Vier stappen om van observeren tot planten te gaan. De vakjes vinken zichzelf aan naarmate je kaart vordert.
+      step_of: Stap %{index} van %{total}
+      next_label: Volgende actie
+      open: Openen
+      mark_stage: Ik ben bij deze stap
+      current: Huidige stap
+      stage_saved: "Stap opgeslagen: %{stage}."
+      step_done: Stap voltooid
+      step_count: "%{done} van %{total}"
+      advance_title: Stap afgerond
+      advance_body: Je bent rond met deze stap. Ga naar « %{stage} » als je klaar bent.
+      advance_cta: Naar « %{stage} »
+      complete_title: Het traject is voltooid
+      complete_body: Je voedselbos is getekend en klaar om te planten. Blijf het verfijnen, of vertrouw het vervolg toe aan Semisto.
+      tick: Markeren als gedaan
+      untick: Uitvinken
+      loading: Traject laden…
+      unavailable: Het traject is tijdelijk niet beschikbaar.
+      read_only: Alleen de eigenaar en de bewerkers kunnen de stap wijzigen.
+    project:
+      title: Projectfiche
+      page_title: Projectfiche · %{map}
+      intro: "Vertel over je project in meerdere sessies: alles wordt automatisch opgeslagen. Deze fiche helpt Semisto, je mede-ontwerpers en je AI, als je die aan je kaart koppelt, om inrichtingen voor te stellen die bij jou passen."
+      invalid: Sommige antwoorden zijn niet geldig.
+      overall: Fiche voor %{percent} % ingevuld
+      section_progress: "%{answered} van %{total}"
+      status:
+        empty: Te doen
+        partial: Bezig
+        complete: Volledig
+      saving: Opslaan…
+      saved: Opgeslagen
+      unsaved: Wijzigingen in afwachting…
+      error: Het opslaan is mislukt. Je antwoorden blijven op het scherm.
+      retry: Opnieuw proberen
+      previous: Vorige
+      next: Volgende
+      mark_done: Deze sectie als afgerond markeren
+      unmark_done: Sectie afgerond, klik om te heropenen
+      team_only: "Alleen voor het team: de projectdrager ziet het niet via zijn link."
+      team_section: "Het werk van de ontwerpers: de projectdrager ziet deze sectie niet via zijn link."
+      team_notes:
+        title_team: Notities van het team
+        title_pro: Je pro-notities
+        hint_team: Alleen het team « %{team} » ziet ze. De projectdrager en de andere mensen met toegang tot de kaart nooit.
+        hint_pro: Alleen jij ziet ze. De projectdrager en de andere mensen met toegang tot de kaart nooit.
+        placeholder: Wat je ter plaatse gezien hebt, wat de fiche nog niet zegt, wat je bij het volgende bezoek moet nagaan…
+        updated: Gewijzigd %{when} door %{who}
+        updated_anonymous: Gewijzigd %{when}
+        aside: onder ons
+        read_only: "Deze notities zijn niet meer te wijzigen (kaart gearchiveerd of formule afgelopen): ze blijven leesbaar."
+        conflict: Iemand heeft deze notitie intussen gewijzigd.
+        conflict_by: "%{who} heeft deze notitie intussen gewijzigd."
+        keep_mine: Mijn versie houden
+        take_theirs: De andere versie overnemen
+        too_long: Deze notitie is langer dan %{max} tekens.
+      open_page: Openen op volledige pagina
+      back_to_map: Terug naar de kaart
+      resume: Verdergaan met « %{section} »
+      sections_nav: Secties van de fiche
+      read_only: Je bekijkt deze fiche in alleen-lezen.
+      choose: Kiezen…
+      untouched: Nog niet begonnen
+      touched: Gewijzigd %{when}
+      drafts:
+        default_author: Je AI
+        title:
+          one: "%{author} stelt 1 antwoord voor je fiche voor"
+          other: "%{author} stelt %{count} antwoorden voor je fiche voor"
+        intro: Elk antwoord wacht onder zijn vraag, met wat het geïnspireerd heeft. Er komt niets in je fiche zolang je het niet aanvaard hebt.
+        viewer_hint: Een bewerker van de kaart moet ze nalezen voor ze in de fiche komen.
+        review: Een voor een nalezen
+        accept_all: Alles aanvaarden
+        reject_all: Alles weigeren
+        confirm_reject_all:
+          one: Dit antwoord weigeren?
+          other: De %{count} voorgestelde antwoorden weigeren?
+        in_section:
+          one: 1 antwoord voorgesteld door je AI
+          other: "%{count} antwoorden voorgesteld door je AI"
+        proposes: "%{author} stelt voor"
+        because: "Waar het vandaan komt: %{rationale}"
+        replaces: "Zou je huidige antwoord vervangen: %{value}"
+        accept: Aanvaarden
+        reject: Weigeren
+        error: Dat is niet gelukt. Probeer het zo meteen opnieuw.
+      sections:
+        who:
+          title: Wie
+          hint: Een of meer mensen dragen dit project. Vertel ons wie je bent.
+          fields:
+            people:
+              label: De mensen van het project
+              hint: "Voeg alle betrokkenen toe, ook wie af en toe helpt. Hun contactgegevens, met hun toestemming, worden alleen gelezen door de mensen die aan je kaart werken: nooit in het dossier, en nooit door een AI."
+              add: Een persoon toevoegen
+              remove: Deze persoon verwijderen
+              item:
+                name:
+                  label: Voornaam of naam
+                role:
+                  label: Rol
+                  options:
+                    lead: Draagt het project
+                    partner: Partner
+                    family: Familie
+                    friend: Vriend of vriendin
+                    collective: Lid van het collectief
+                    employee: Collega
+                    other: Andere
+                note:
+                  label: Toelichting
+                phone:
+                  label: Telefoon
+                  placeholder: Optioneel
+                email:
+                  label: E-mail
+                  placeholder: Optioneel
+            profile:
+              label: Je bent
+              options:
+                individual: Een particulier
+                collective: Een collectief of een vereniging
+                school: Een school
+                business: Een bedrijf
+                farm: Een landbouwbedrijf
+                commune: Een gemeente
+                other: Andere
+            experience:
+              label: Je ervaring met tuinieren
+              options:
+                beginner: Ik begin net
+                some: Een paar seizoenen moestuin
+                experienced: Ervaren tuinier
+                professional: Professional
+            care:
+              label: Planten of insecten om te vermijden, of een bijzondere toegankelijkheidsbehoefte?
+              hint: "Alleen wat de tuin verandert: een allergie voor steken, giftige planten die ver van de kleintjes moeten blijven, moeilijk stappen, een kinderwagen, een rolstoel. Optioneel, en nooit gelezen door een AI."
+              placeholder: Niets bijzonders, of…
+            keep_away:
+              label: Wat de plantenlijst moet weren
+              hint: De plantsuggesties en je AI houden er rekening mee, zonder te weten waarom.
+              options:
+                toxic_humans: Giftige planten (kinderen, bezoekers)
+                toxic_dogs: Planten die giftig zijn voor honden
+                toxic_cats: Planten die giftig zijn voor katten
+                stings: Drachtplanten dicht bij de leefplekken (bijen, wespen)
+            notes:
+              label: Een paar woorden over jezelf
+              placeholder: Wat je naar dit project heeft gebracht…
+        ambitions:
+          title: Ambities
+          hint: Wat verwacht je over tien jaar van deze plek? Vink aan wat telt, en zeg het daarna in je eigen woorden.
+          fields:
+            goals:
+              label: Je doelen
+              hint: Meerdere keuzes mogelijk.
+              options:
+                food_autonomy: Voedselautonomie
+                biodiversity: Biodiversiteit
+                income: Aanvullend inkomen
+                education: Educatie en kennisoverdracht
+                hospitality: Onthaal (gasten, bezoekers)
+                landscape: Landschap en schoonheid van de plek
+                climate_resilience: Klimaatbestendigheid
+                soil_water: Levende bodem en water
+                wood_energy: Hout en energie
+                wellbeing: Welzijn en ontspanning
+            main_goal:
+              label: Het belangrijkste voor jou
+              options:
+                food_autonomy: Voedselautonomie
+                biodiversity: Biodiversiteit
+                income: Aanvullend inkomen
+                education: Educatie en kennisoverdracht
+                hospitality: Onthaal (gasten, bezoekers)
+                landscape: Landschap en schoonheid van de plek
+                climate_resilience: Klimaatbestendigheid
+                soil_water: Levende bodem en water
+                wood_energy: Hout en energie
+                wellbeing: Welzijn en ontspanning
+            meaning:
+              label: Wat betekent deze plek voor jou, en wat zou je er willen doorgeven?
+              placeholder: Deze plek is voor mij…
+            notes:
+              label: "Stel je je plek voor over tien jaar: wat zie je er, wat ruik je er, wat hoor je er?"
+              placeholder: Kleuren, geuren, geluiden, mensen…
+            bonus:
+              label: Je kleine droomextra
+              hint: Niet onmisbaar, maar je zou er blij mee zijn.
+              placeholder: Een boomhut, een bankje onder een linde…
+            inspirations:
+              label: Wat je inspireert
+              hint: Een tuin die je bezocht hebt en mooi vond, accounts die je volgt, trefwoorden, boeken. Plak links als je wilt.
+              placeholder: "De tuin van…, #foodforest, …"
+        uses:
+          title: Gebruik
+          hint: Hoe wil je deze tuin elke dag beleven?
+          fields:
+            uses:
+              label: Wat je er wilt doen
+              hint: Meerdere keuzes mogelijk.
+              options:
+                eat_fresh: Vers eten, van het seizoen
+                preserve: Verwerken en bewaren
+                forage_walk: Wandelen en plukken
+                children_play: Kinderspel
+                relax: Rusten, lezen, dromen
+                gatherings: Maaltijden en feesten met vrienden
+                work_outdoors: Buiten werken, atelier
+                teaching: Groepen ontvangen, lesgeven
+                guests: Gasten laten logeren
+                market_sales: Een deel van de oogst verkopen
+                animals_care: Voor dieren zorgen
+                wood_craft: Hout, vlechtwerk, ambacht
+                medicinal: Geneeskrachtige planten en kruidenthee
+                wildlife_watch: Dieren observeren
+            presence:
+              label: Hoeveel tijd ben je er?
+              options:
+                daily: Elke dag
+                several_per_week: Meerdere keren per week
+                weekends: In het weekend
+                holidays: Tijdens de vakanties
+                remote: Zelden, het terrein ligt ver weg
+            products:
+              label: Wat je tuin je zou kunnen geven, naast eten
+              hint: "Meerdere keuzes mogelijk: we houden er rekening mee bij de keuze van de planten."
+              options:
+                herbal_teas: Kruidenthee
+                medicinal: Geneeskrachtige planten
+                balms_hydrosols: Balsems en hydrolaten
+                mushrooms: Paddenstoelen
+                basketry: Wilgentenen voor vlechtwerk
+                dyes: Verfplanten
+                firewood: Brandhout
+                cut_flowers: Snijbloemen
+                honey_plants: Bloemen voor de bijen
+                fodder: Voeder voor de dieren
+            notes:
+              label: Toelichting
+              placeholder: Een ideale dag in de tuin…
+        place:
+          title: Je plek, door jouw ogen
+          hint: "Niemand kent je plek zoals jij. Maak er buiten een rondje voor je antwoordt: wat je gezien hebt, weegt zwaarder dan alle kaarten."
+          fields:
+            ongoing:
+              label: Wat hier al gebeurt en moet blijven
+              hint: Feesten, een markt, de spelletjes van de kinderen, de tractor die passeert, de was die droogt…
+              placeholder: Elke zomer…
+            knowledge:
+              label: Wat alleen jij van je plek weet
+              hint: Waar het water blijft staan na de regen, waar de vorst 's ochtends blijft liggen, waar de wind passeert, waar de sneeuw eerst smelt, je lievelingshoekje.
+              placeholder: Na een flinke regenbui staat het onderste deel van het terrein…
+            keep:
+              label: Waar je aan hecht, en wat niet aangeraakt mag worden
+              hint: Een boom, een uitzicht, een geheim hoekje, een oude muur.
+              placeholder: Bij de oude notelaar naast het huis…
+            history:
+              label: Wat je weet over de geschiedenis van de plek
+              hint: Een oude boomgaard, een weide, opgehoogde grond, wat de buren of de vorige eigenaars erover vertellen.
+              placeholder: Voor ons was het…
+        taste:
+          title: Smaakpalet
+          hint: "Wat iedereen graag eet, en wat je met de oogst gaat doen. Een voedselbos voedt generaties (een tamme kastanje draagt eeuwenlang): dan geeft het maar beter wat iedereen lekker vindt."
+          fields:
+            tasters:
+              label: Ieders smaak
+              hint: Elke persoon van het project voegt een regel toe, ook de kinderen.
+              add: Mijn smaak toevoegen
+              remove: Deze persoon verwijderen
+              item:
+                name:
+                  label: Voornaam
+                loves:
+                  label: Ik ben dol op
+                  options:
+                    apples: Appels
+                    pears: Peren
+                    plums: Pruimen, mirabellen
+                    cherries: Kersen
+                    peaches_apricots: Perziken, abrikozen
+                    figs: Vijgen
+                    grapes: Druiven
+                    kiwis: Kiwi's
+                    persimmons: Kaki's
+                    quinces_medlars: Kweeën, mispels
+                    berries: Kleinfruit (frambozen, aalbessen, zwarte bessen…)
+                    unusual_fruits: Ongewone vruchten (pawpaw, honingbes, duindoorn…)
+                    nuts: Walnoten, hazelnoten, tamme kastanjes
+                    herbs: Keukenkruiden
+                    perennial_vegetables: Vaste groenten
+                    edible_flowers: Eetbare bloemen
+                    mushrooms: Paddenstoelen
+                dislikes:
+                  label: Ik hou niet van
+                  options:
+                    apples: Appels
+                    pears: Peren
+                    plums: Pruimen, mirabellen
+                    cherries: Kersen
+                    peaches_apricots: Perziken, abrikozen
+                    figs: Vijgen
+                    grapes: Druiven
+                    kiwis: Kiwi's
+                    persimmons: Kaki's
+                    quinces_medlars: Kweeën, mispels
+                    berries: Kleinfruit (frambozen, aalbessen, zwarte bessen…)
+                    unusual_fruits: Ongewone vruchten (pawpaw, honingbes, duindoorn…)
+                    nuts: Walnoten, hazelnoten, tamme kastanjes
+                    herbs: Keukenkruiden
+                    perennial_vegetables: Vaste groenten
+                    edible_flowers: Eetbare bloemen
+                    mushrooms: Paddenstoelen
+                favorites:
+                  label: Mijn lievelingsvruchten
+                  placeholder: Een ras uit je kindertijd, een gerecht, een vrucht die je terug wilt vinden…
+                allergies:
+                  label: Allergieën of intoleranties
+                  placeholder: Geen, of de allergieën die de tuin veranderen
+            flavors:
+              label: De smaken die je lekker vindt
+              options:
+                sweet: Zoet
+                tangy: Friszuur
+                bitter: Bitter
+                aromatic: Geurig, aromatisch
+                nutty: Notig, hazelnoot
+                spicy: Pikant, peperig
+            kitchen:
+              label: Wat je met de oogst gaat doen
+              hint: Meerdere keuzes mogelijk.
+              options:
+                fresh: In de tuin opeten
+                cooking: Koken
+                jams: Confituur, moes
+                juice_cider: Sap, cider
+                drying: Drogen
+                fermenting: Lactofermenteren
+                syrups_liqueurs: Siropen, likeuren
+                herbal_teas: Kruidenthee
+            curiosity:
+              label: Zin om te ontdekken?
+              options:
+                familiar: Smaken die ik ken
+                some_new: Een paar ontdekkingen
+                adventurous: Verras me
+            harvest_spread:
+              label: De oogsten
+              options:
+                all_year: Een beetje het hele jaar door
+                big_harvests: Flinke oogsten om te verwerken
+                no_preference: Maakt niet uit
+            notes:
+              label: Toelichting
+              placeholder: Een herinnering aan een boomgaard, een vrucht om terug te vinden, een bijzonder dieet…
+            priorities:
+              label: Families om voorrang te geven in de plantenlijst
+              options:
+                apples: Appels
+                pears: Peren
+                plums: Pruimen, mirabellen
+                cherries: Kersen
+                peaches_apricots: Perziken, abrikozen
+                figs: Vijgen
+                grapes: Druiven
+                kiwis: Kiwi's
+                persimmons: Kaki's
+                quinces_medlars: Kweeën, mispels
+                berries: Kleinfruit (frambozen, aalbessen, zwarte bessen…)
+                unusual_fruits: Ongewone vruchten (pawpaw, honingbes, duindoorn…)
+                nuts: Walnoten, hazelnoten, tamme kastanjes
+                herbs: Keukenkruiden
+                perennial_vegetables: Vaste groenten
+                edible_flowers: Eetbare bloemen
+                mushrooms: Paddenstoelen
+            designer_notes:
+              label: Lezing van de ontwerper
+              placeholder: "Wat de plantenlijst eruit moet onthouden: rassen om te laten proeven, spreiding van de oogst…"
+        budget:
+          title: Budget
+          hint: Een bereik volstaat. Het helpt om realistische inrichtingen voor te stellen, in fasen.
+          fields:
+            initial:
+              label: Startbudget (planten, materiaal, inrichting)
+              options:
+                under_500: Minder dan 500 €
+                up_to_2000: 500 tot 2 000 €
+                up_to_5000: 2 000 tot 5 000 €
+                up_to_15000: 5 000 tot 15 000 €
+                over_15000: Meer dan 15 000 €
+                unknown: Ik weet het nog niet
+            yearly:
+              label: Jaarlijks onderhoudsbudget
+              options:
+                under_100: Minder dan 100 €
+                up_to_500: 100 tot 500 €
+                up_to_1500: 500 tot 1 500 €
+                over_1500: Meer dan 1 500 €
+                unknown: Ik weet het nog niet
+            spend_priorities:
+              label: Waar besteed je je budget bij voorrang aan?
+              hint: Meerdere keuzes mogelijk.
+              options:
+                quality_plants: Kwaliteitsvolle planten
+                implementation: De uitvoering (planten, grondwerken)
+                co_management: De opvolging en het mee beheren
+                design: Begeleiding bij het ontwerp
+                tools: Gereedschap en materiaal
+                fencing: Omheiningen en bescherming
+                earthworks_water: Water en grondwerken
+            funding:
+              label: Financiering
+              options:
+                self: Eigen middelen
+                subsidy: Subsidies
+                loan: Lening
+                crowdfunding: Crowdfunding
+            notes:
+              label: Toelichting bij het budget
+        time:
+          title: Beschikbare tijd
+          hint: "Een voedselbos vraagt vooral tijd in de eerste jaren: wees realistisch."
+          fields:
+            hours_per_week:
+              label: Uren per week voor de tuin
+              hint: Gemiddeld over het jaar.
+              unit: u per week
+            seasons:
+              label: Seizoenen waarin je beschikbaar bent
+              options:
+                spring: Lente
+                summer: Zomer
+                autumn: Herfst
+                winter: Winter
+            help:
+              label: Wie kan je helpen?
+              options:
+                alone: Ik sta er alleen voor
+                household: Mijn gezin
+                friends: Vrienden
+                volunteers: Vrijwilligers of een groep
+                paid_help: Betaalde hulp
+            notes:
+              label: Toelichting
+              placeholder: Drukke periodes, geplande afwezigheden…
+        skills:
+          title: Vaardigheden
+          hint: Wat je al kunt, en wat je zou willen leren.
+          fields:
+            skills:
+              label: Wat je kunt
+              options:
+                none: Ik begin net
+                gardening: Tuinieren
+                pruning: Snoeien
+                grafting: Enten
+                propagation: Stekken, zaaien
+                carpentry: Schrijnwerk, bouwen
+                masonry: Metselwerk
+                machinery: Machines (tractor, kettingzaag…)
+                earthworks: Grondwerken
+                animal_care: Voor dieren zorgen
+                botany: Planten herkennen
+                irrigation: Water en irrigatie
+                beekeeping: Imkeren
+                preserving: Koken en bewaren
+            to_learn:
+              label: Wat je wilt leren
+              options:
+                none: Ik begin net
+                gardening: Tuinieren
+                pruning: Snoeien
+                grafting: Enten
+                propagation: Stekken, zaaien
+                carpentry: Schrijnwerk, bouwen
+                masonry: Metselwerk
+                machinery: Machines (tractor, kettingzaag…)
+                earthworks: Grondwerken
+                animal_care: Voor dieren zorgen
+                botany: Planten herkennen
+                irrigation: Water en irrigatie
+                beekeeping: Imkeren
+                preserving: Koken en bewaren
+            notes:
+              label: Toelichting
+        constraints:
+          title: Beperkingen
+          hint: Wat het project beperkt of moeilijker maakt. « Ik weet het nog niet » is een geldig antwoord.
+          fields:
+            soil:
+              label: Bodem
+              options:
+                clay: Kleiig
+                sandy: Zandig
+                stony: Stenig
+                compacted: Verdicht
+                wet: Vochtig, houdt water vast
+                dry: Droog, doorlatend
+                acidic: Zuur
+                calcareous: Kalkrijk
+                shallow: Ondiep
+                unknown: Ik weet het nog niet
+            water:
+              label: Water
+              options:
+                tap_only: Alleen kraanwater
+                well: Put of boring
+                pond_stream: Poel, beek of vijver
+                rain_tank: Opvang van regenwater
+                no_water: Geen waterpunt
+                flooding: Overstromingsgevoelige zones
+                unknown: Ik weet het nog niet
+            neighborhood:
+              label: Omgeving
+              options:
+                none: Niets bijzonders
+                close_neighbors: Buren dichtbij
+                spray_drift: Bespoten teelten in de buurt
+                road_noise: Weg of lawaai
+                shade_casters: Schaduw van naburige gebouwen of grote bomen
+                wind: Sterke wind
+                unknown: Ik weet het nog niet
+            regulation:
+              label: Regelgeving
+              options:
+                none: Niets bijzonders
+                heritage: Erfgoed of beschermd landschap
+                natura2000: Natura 2000-gebied
+                flood_zone: Overstromingsgebied
+                forest_code: Boswetgeving (kappen, ontbossen)
+                hedge_permit: Vergunning of melding voor hagen en bomen
+                tenant_limits: Huur (beperkingen op werken)
+                unknown: Ik weet het nog niet
+            access:
+              label: Toegang
+              options:
+                vehicle_ok: Bereikbaar met vrachtwagen of tractor
+                narrow: Smalle toegang
+                no_vehicle: Geen toegang voor voertuigen
+                steep_path: Steil pad
+                far_from_home: Ver van huis
+                unknown: Ik weet het nog niet
+            slope:
+              label: Helling
+              options:
+                flat: Vlak
+                gentle: Licht
+                moderate: Uitgesproken
+                steep: Sterk
+                unknown: Ik weet het niet
+            notes:
+              label: Toelichting
+              placeholder: Erfdienstbaarheden, een buur om rekening mee te houden, een natte zone…
+        opportunities:
+          title: Kansen
+          hint: Wat al in je voordeel speelt.
+          fields:
+            items:
+              label: Je troeven
+              hint: Meerdere keuzes mogelijk.
+              options:
+                sunny_south: Goed op de zon gericht
+                existing_trees: Mooie bomen die er al staan
+                existing_hedge: Bestaande hagen
+                pond_stream: Een poel of een beek
+                buildings: Gebouwen om te schuilen en op te slaan
+                mulch_source: Compost, mest of houtsnippers in de buurt
+                local_nursery: Een lokale kwekerij dichtbij
+                neighbors_help: Buren die willen helpen
+                subsidies: Mogelijke subsidies
+                community: Een groep, een school of een vereniging in de buurt
+                visibility: Een doorgangsplek, zichtbaar
+            notes:
+              label: Toelichting
+        livestock:
+          title: Dieren
+          hint: "Kippen, schapen, bijen… Dieren veranderen het plan: omheiningen, schuilplaatsen, giftige planten."
+          fields:
+            species:
+              label: Overwogen dieren
+              options:
+                none: Geen dieren gepland
+                chickens: Kippen
+                ducks_geese: Eenden, ganzen
+                sheep: Schapen
+                goats: Geiten
+                pigs: Varkens
+                donkeys_horses: Ezels, paarden
+                cattle: Runderen
+                rabbits: Konijnen
+                bees: Bijen
+                other: Andere
+            notes:
+              label: Toelichting
+              placeholder: Aantallen, gewenste weides…
+        calendar:
+          title: Kalender
+          hint: Wanneer wil je planten? Wortelnakte bomen en struiken plant je van november tot maart.
+          fields:
+            planting_seasons:
+              label: Plantseizoenen
+              options:
+                autumn: Herfst
+                winter: Winter
+                spring: Begin van de lente
+            start_year:
+              label: Eerste aanplant gepland in
+              unit: (jaar)
+            phasing:
+              label: Ritme
+              options:
+                one_go: Alles in één keer
+                two_three_years: Over twee of drie jaar
+                as_budget_allows: Beetje bij beetje, volgens het budget
+            notes:
+              label: Fasen en termijnen
+            anything_else:
+              label: Nog iets te vertellen?
+              placeholder: Een vraag, een wens, een twijfel…
+        analysis:
+          title: Functionele analyse
+          hint: "De samenvatting van het gesprek, voor je tekent: waarom dit project, wat de mensen en de plek nodig hebben, de functies die het ontwerp moet vervullen, en daarna wat tegenwerkt en wat draagt."
+          fields:
+            purpose:
+              label: Bestaansreden
+              hint: Een tot drie zinnen over de band tussen de mensen en deze plek. Ze mogen evolueren.
+              placeholder: Een mooi werk, dat een bewoonde en levende tuin draagt…
+            holder_needs:
+              label: Behoeften van de projectdragers
+              hint: "Wat de mensen nodig hebben, zonder al te zeggen hoe je eraan tegemoetkomt: « dat het onderhoud eenvoudig blijft », niet « een bloemenweide ». Vink « Essentieel » aan voor wat niet onderhandelbaar is."
+              add: Een behoefte toevoegen
+              remove: Deze behoefte verwijderen
+              item:
+                name:
+                  label: Behoefte
+                essential:
+                  label: Essentieel
+            holder_functions:
+              label: Functies voor de projectdragers
+              hint: "Wat de plek voor hen zal doen, in werkwoorden: ontvangen, tot rust komen, doorgeven… Elke functie wordt best door minstens twee elementen van de kaart vervuld."
+              add: Een functie toevoegen
+              remove: Deze functie verwijderen
+              item:
+                name:
+                  label: Functie
+            place_needs:
+              label: Behoeften van de plek
+              hint: "Wat het terrein nodig heeft om beter te worden: een bodem die zich herstelt, water dat niet meer blijft staan, hagen die met elkaar verbonden raken."
+              add: Een behoefte toevoegen
+              remove: Deze behoefte verwijderen
+              item:
+                name:
+                  label: Behoefte
+                essential:
+                  label: Essentieel
+            place_functions:
+              label: Functies voor de plek
+              hint: "Wat het ontwerp voor het terrein zal doen: bemesten, beschermen, verbinden, biodiversiteit onthalen…"
+              add: Een functie toevoegen
+              remove: Deze functie verwijderen
+              item:
+                name:
+                  label: Functie
+            challenges:
+              label: Uitdagingen
+              hint: "Wat tegenwerkt. Zeg waar het vandaan komt: een uitdaging van de plek (bodem, water, schaduw) bekijk je op het terrein."
+              add: Een uitdaging toevoegen
+              remove: Deze uitdaging verwijderen
+              item:
+                name:
+                  label: In een paar woorden
+                origin:
+                  label: Waar het vandaan komt
+                  options:
+                    people: Van de mensen
+                    place: Van de plek
+                    surroundings: Van de omgeving
+            assets:
+              label: Troeven
+              hint: "Wat het project draagt: de mensen, de plek of de omgeving."
+              add: Een troef toevoegen
+              remove: Deze troef verwijderen
+              item:
+                name:
+                  label: In een paar woorden
+                origin:
+                  label: Waar het vandaan komt
+                  options:
+                    people: Van de mensen
+                    place: Van de plek
+                    surroundings: Van de omgeving
+            notes:
+              label: Toelichting
+    link:
+      title: Iemand uitnodigen om de fiche in te vullen
+      intro: "Een privélink opent alleen dit formulier, zonder account en zonder toegang tot de kaart: ideaal voor de projectdrager, of om iedereen zijn smaak te laten noteren in het smaakpalet. Je krijgt een e-mail als de persoon klaar is."
+      copy: De link kopiëren
+      copied: Link gekopieerd
+      create: De privélink aanmaken
+      reset: Nieuwe link
+      confirm_reset: Een nieuwe link aanmaken? De oude werkt dan niet meer.
+      disable: Uitschakelen
+      confirm_disable: De link uitschakelen? De persoon kan de fiche dan niet meer openen.
+      enable: De link opnieuw inschakelen
+      disabled: De link is uitgeschakeld.
+      not_opened: Nog niet geopend
+      opened: Geopend %{when}
+      submitted: Afgerond %{when}
+      error: De link kon niet worden gewijzigd. Probeer opnieuw.
+    form:
+      page_title: Projectfiche · %{map}
+      eyebrow: Projectfiche
+      invited_by: "%{name} nodigt je uit om je project te beschrijven."
+      intro: "Neem de tijd die je nodig hebt: je antwoorden worden gaandeweg opgeslagen en je kunt later terugkomen met dezelfde link. Ze helpen %{name} om een plek te ontwerpen die bij je past. Laat leeg wat je nog niet weet."
+      private_note: "Deze link is persoonlijk: houd hem voor jezelf en de mensen die het project samen met jou dragen."
+      finish: Ik ben klaar
+      finish_hint: Je kunt je antwoorden daarna nog wijzigen, met dezelfde link.
+      finishing: Versturen…
+      thanks_title: Bedankt!
+      thanks_body: Je fiche is goed aangekomen. %{name} leest ze voor het ontwerp verdergaat.
+      thanks_back: Mijn antwoorden herbekijken
+      submitted_on: Fiche verstuurd %{when}. Je kunt ze nog aanvullen.
+      read_only: Deze fiche kan momenteel niet meer worden gewijzigd.
+      errors:
+        rate_limited: Te veel opslagen in één keer. Wacht even een minuut.
+        read_only: Deze fiche kan momenteel niet meer worden gewijzigd.
+        submit: Het versturen is mislukt. Probeer het zo meteen opnieuw.
+      gone:
+        page_title: Link verlopen
+        title: Deze link werkt niet meer
+        body: Hij is misschien vervangen door een nieuwe link. Vraag de persoon die hem je gestuurd heeft om je een andere te bezorgen.
+    requests:
+      panel_title: Aan de slag
+      intro: "Ga van het plan naar de werkelijkheid: Semisto begeleidt je waar het het meest telt."
+      cta: De aanvraag doen
+      list_title: Mijn aanvragen
+      list_empty: Nog geen aanvragen.
+      owner_only: Alleen de eigenaar van de kaart kan een aanvraag naar Semisto versturen.
+      staff_notice: Zolang een aanvraag openstaat, kan het team van Semisto deze kaart bekijken (alleen-lezen).
+      unavailable: De aanvragen zijn tijdelijk niet beschikbaar.
+      unnamed_plant: Plant nog te bepalen
+      rate_limited: Je hebt veel aanvragen in één keer verstuurd. Probeer het over een uur opnieuw.
+      sent: Je aanvraag is verstuurd. Je krijgt een bevestiging per e-mail.
+      sending: Versturen…
+      submit: Mijn aanvraag versturen
+      cancel: Annuleren
+      close: Sluiten
+      consent: Ik ga ermee akkoord dat Semisto deze kaart bekijkt en me contacteert over deze aanvraag.
+      consent_hint: "Je kaart blijft privé: alleen het team van Semisto kan ze lezen, en alleen zolang de aanvraag openstaat."
+      attached:
+        one: Er wordt één regel planten bij de aanvraag gevoegd.
+        other: Er worden %{count} regels planten bij de aanvraag gevoegd.
+      prefill_plant_list: Vooraf ingevuld op basis van de bestellijst van je kaart. Je kunt ze aanpassen.
+      prefill_features: Vooraf ingevuld op basis van de planten op je kaart. Controleer de namen en de aantallen.
+      prefill_none: "Nog geen planten op je kaart: zet hieronder wat je zoekt."
+      status:
+        new: Verstuurd
+        contacted: In behandeling
+        closed: Afgesloten
+      kinds:
+        order_plants:
+          title: Kwaliteitsvolle planten bestellen
+          summary: Bestelling bij de kwekerij van Semisto, op basis van de bestellijst van je kaart.
+          fields:
+            plants:
+              label: Gewenste planten
+              add: Een regel toevoegen
+              remove: Deze regel verwijderen
+              item:
+                name:
+                  label: Plant of ras
+                quantity:
+                  label: Aantal
+                note:
+                  label: Toelichting
+            plants_free_text:
+              label: Of beschrijf wat je zoekt
+              hint: Nog geen lijst? Zeg ons wat je wilt planten.
+            desired_period:
+              label: Gewenste periode
+              placeholder: November 2026
+            delivery:
+              label: Afhalen of leveren
+              options:
+                pickup: Ik kom ze halen
+                shipping: Levering
+                either: Maakt niet uit
+            commune:
+              label: Gemeente voor de levering
+            phone:
+              label: Telefoon
+              hint: "Optioneel: om je te bellen in plaats van te schrijven."
+            message:
+              label: Bericht voor de kwekerij
+        implementation:
+          title: De uitvoering aanvragen
+          summary: "Laat de aanplant en de inrichting uitvoeren: een offerte op basis van je plan en je bestellijst."
+          fields:
+            surface_m2:
+              label: In te richten oppervlakte
+              unit: m²
+            address:
+              label: Adres van de werf
+            commune:
+              label: Gemeente
+            desired_period:
+              label: Gewenste periode
+              placeholder: Deze winter planten
+            budget:
+              label: Voorzien budget
+              options:
+                under_2000: Minder dan 2 000 €
+                up_to_5000: 2 000 tot 5 000 €
+                up_to_10000: 5 000 tot 10 000 €
+                up_to_25000: 10 000 tot 25 000 €
+                over_25000: Meer dan 25 000 €
+                unknown: Ik weet het nog niet
+            include_plant_list:
+              label: Mijn bestellijst bij de offerte voegen
+            plants:
+              label: Bijgevoegde bestellijst
+              add: Een regel toevoegen
+              remove: Deze regel verwijderen
+              item:
+                name:
+                  label: Plant of ras
+                quantity:
+                  label: Aantal
+                note:
+                  label: Toelichting
+            phone:
+              label: Telefoon
+              hint: "Optioneel: om je te bellen in plaats van te schrijven."
+            message:
+              label: Bericht
+        co_management:
+          title: De opvolging in co-beheer toevertrouwen
+          summary: Semisto onderhoudt en volgt je voedselbos samen met jou op, in dezelfde kaart, dezelfde kalender en dezelfde taken.
+          fields:
+            scope:
+              label: Wat je wilt toevertrouwen
+              options:
+                maintenance: Gewoon onderhoud
+                pruning: Snoeiwerk
+                harvest: Oogsten
+                monitoring: Opvolging van het aanslaan en de groeikracht
+                replacement: Vervangen van uitvallers
+                tasks: Takenkalender
+            frequency:
+              label: Frequentie van de bezoeken
+              options:
+                seasonal: Elk seizoen
+                monthly: Elke maand
+                on_demand: Op aanvraag
+            desired_start:
+              label: Gewenste start
+              placeholder: In de lente
+            budget:
+              label: Jaarbudget
+              options:
+                under_500: Minder dan 500 €
+                up_to_1500: 500 tot 1 500 €
+                up_to_5000: 1 500 tot 5 000 €
+                over_5000: Meer dan 5 000 €
+                unknown: Ik weet het nog niet
+            phone:
+              label: Telefoon
+              hint: "Optioneel: om je te bellen in plaats van te schrijven."
+            message:
+              label: Bericht
+    admin:
+      title: Aanvragen verstuurd naar Semisto
+      intro: De aanvragen voor planten, uitvoering en co-beheer die vanuit de kaarten verstuurd zijn.
+      saved: Aanvraag bijgewerkt.
+      empty: Geen aanvragen in deze lijst.
+      filters:
+        open: Lopend
+        new: Nieuw
+        contacted: Gecontacteerd
+        closed: Afgesloten
+        all: Alle
+      all_kinds: Alle soorten
+      open_map: De kaart openen
+      archived: kaart gearchiveerd
+      from: Van
+      received: Ontvangen %{when}
+      notes: Interne notities
+      status: Status
+      save: Opslaan
+      handled_by: Opgevolgd door %{name}
+      map_facts: "%{area} · %{plants} geplaatste planten · projectfiche voor %{percent} %"
+      no_phone: Geen telefoon
+      consent_ok: Toestemming gegeven
+      status_options:
+        new: Nieuw
+        contacted: Gecontacteerd
+        closed: Afgesloten
+  project_sheet_link_mailer:
+    submitted:
+      subject: Projectfiche ingevuld · %{map}
+      greeting: Hallo %{name},
+      body: De projectfiche van « %{map} » is net ingevuld via de privélink (voor %{percent} % ingevuld).
+      button: De fiche lezen
+      hint: De persoon kan ze nog wijzigen zolang de link actief is. Je kunt hem uitschakelen vanuit de projectfiche.
+  service_request_mailer:
+    received:
+      subject: "Nieuwe aanvraag: %{kind} · %{map}"
+      intro: "%{user} heeft een aanvraag verstuurd vanuit Semisto Terranova: %{kind}."
+      who: Van
+      map: Kaart
+      consent: De persoon gaat ermee akkoord dat Semisto de kaart bekijkt en contact opneemt over deze aanvraag. Wie op deze e-mail antwoordt, schrijft rechtstreeks naar de persoon.
+      open_map: De kaart openen
+      open_admin: Alle aanvragen bekijken
+    confirmation:
+      subject: "Je aanvraag bij Semisto: %{kind}"
+      greeting: Hallo %{name},
+      body: "Bedankt: je aanvraag (%{kind}) voor de kaart « %{map} » is goed aangekomen bij Semisto. Dit is wat je verstuurd hebt."
+      next: Iemand van het team antwoordt je per e-mail of telefoon voor het vervolg. Je kunt de stand van je aanvraag volgen in het paneel « Aan de slag » van je kaart.
+      privacy: Zolang je aanvraag openstaat, kan het team van Semisto je kaart bekijken (alleen-lezen). Voor alle anderen blijft ze privé.
+      open_map: Mijn kaart openen
+  activerecord:
+    errors:
+      models:
+        service_request:
+          attributes:
+            base:
+              consent_missing: Om een aanvraag te versturen, ga je ermee akkoord dat Semisto je kaart bekijkt.
+              invalid_field: Het veld « %{field} » is niet geldig.
+              plants_missing: Geef minstens één plant op, of beschrijf wat je zoekt.
+              location_missing: Geef het adres of de gemeente van de werf op.
+              details_missing: Zeg wat je wilt toevertrouwen, of schrijf een bericht.
+        map:
+          attributes:
+            project:
+              invalid_sheet: bevat ongeldige antwoorden (%{fields})

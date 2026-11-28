@@ -1,0 +1,53 @@
+nl:
+  weather_stations:
+    title: Weerstations in de buurt
+    loading: Stations lezen…
+    reasons:
+      upstream_error: De stations van het KMI antwoorden momenteel niet. Probeer het later opnieuw.
+      no_daily_station: Geen enkel station in de buurt publiceert een dagmeting.
+    retry: Opnieuw proberen
+    show_on_map: Toon de stations op de kaart
+    intro: Wat de officiële stations rond je terrein de laatste dagen gemeten hebben.
+    observed:
+      heading: Metingen in %{name}
+      where: op %{distance} van je terrein
+      altitude: "%{altitude} hoogte"
+      altitude_diff_higher: "%{diff} hoger dan je terrein"
+      altitude_diff_lower: "%{diff} lager dan je terrein"
+      altitude_diff_same: op dezelfde hoogte als je terrein
+      chosen_without_days: "%{chosen} publiceert geen dagmeting: de dagen hieronder komen van %{station}, het dichtstbijzijnde station dat dat wel doet."
+      last_date: "Laatste gepubliceerde dag: %{date}"
+      no_days: Nog geen meting gepubliceerd voor deze dagen.
+    days:
+      caption: De laatste zeven dagen in %{name}
+      min: min.
+      max: max.
+      rain: regen
+      sun: zon
+      soil: bodem
+      day_label: "%{date}: minimum %{tmin}, maximum %{tmax}, regen %{rain}, zon %{sun}, bodem op 10 cm %{soil}"
+    summary:
+      rain7: Regen over 7 dagen
+      rain30: Regen over 30 dagen
+      coldest_night: Koudste nacht
+      coldest_night_value: "%{temp}, %{date}"
+      frost: Vorst deze week
+      frost_yes: ja
+      frost_no: nee
+      frost_nights30:
+        zero: Geen enkele vorstnacht in 30 dagen.
+        one: Eén vorstnacht in 30 dagen.
+        other: "%{count} vorstnachten in 30 dagen."
+      partial: over %{count} gemeten dagen
+    soil_hint:
+      warm: "Bodem op 10 cm diepte: %{temp}, de wortels zijn actief."
+      cool: "Bodem op 10 cm diepte: %{temp}, de wortels groeien traag."
+      cold: "Bodem op 10 cm diepte: %{temp}, de wortels zijn in rust."
+    list:
+      title: De stations in de buurt
+      nearest: het dichtstbijzijnde
+      daily: dagelijkse metingen
+      synop: uurlijkse metingen
+      show: Bekijk de metingen
+      shown: Metingen getoond
+    attribution: "Gegevens: KMI (CC BY 4.0)"

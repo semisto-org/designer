@@ -31,3 +31,143 @@ nl:
       license: "Broncode (AGPL-3.0)"
       privacy: "Privacy"
       terms: "Voorwaarden"
+  activerecord:
+    models:
+      map: Kaart
+      user: Gebruiker
+    attributes:
+      map:
+        name: Naam
+      map_membership:
+        role: Rol
+  maps:
+    errors:
+      read_only: Je hebt alleen leestoegang tot deze kaart.
+      owner_only: Alleen de eigenaar van de kaart kan dat doen.
+      plan_limit: Je formule laat geen nieuwe kaart toe. Neem een abonnement om er meer te maken.
+      stale: Iemand heeft dit element intussen gewijzigd. Hier is de laatste versie.
+    created: Kaart aangemaakt. Laten we nu je terrein afbakenen.
+    updated: Kaart opgeslagen.
+    archived: Kaart gearchiveerd.
+    area: Oppervlakte
+    stage: Stap
+    role: Rol
+    stages:
+      observe: Observeren
+      map: In kaart brengen
+      design: Ontwerpen
+      plant: Planten
+    roles:
+      owner: Eigenaar
+      editor: Bewerker
+      viewer: Lezer
+    fields:
+      name: Naam van de kaart
+      address: Adres
+      description: Beschrijving
+    index:
+      title: Mijn kaarten
+      new: Nieuwe kaart
+      upgrade: Een abonnement nemen
+      limit_reason: "Je plekken nemen alle actieve kaarten van je formule in. Archiveer er een om een nieuwe te openen, of neem een abonnement: niets van wat je gedaan hebt gaat verloren."
+      empty_title: Je eerste kaart
+      empty_body: "Begin bij een adres of een kadastraal perceel: de achtergrondkaart, het reliëf en de lagen van de regio staan binnen enkele minuten klaar."
+    new:
+      title: Nieuwe kaart
+      intro: "Regio: %{region}. In de volgende stap teken of importeer je de omtrek van het terrein."
+      name_placeholder: Het voedselbos van de Boshoeve
+      name_hint: "Optioneel: zonder naam krijgt je kaart de naam van de plek. Je kunt die later wijzigen."
+      address_hint: "Optioneel: helpt om de kaart te centreren."
+      submit: Kaart aanmaken
+    show:
+      back: Terug naar mijn kaarten
+      rename: Kaart hernoemen
+      rename_label: Naam van de kaart
+      rename_blank: Geef je kaart een naam.
+      rename_failed: De naam kon niet worden opgeslagen. Probeer het opnieuw.
+      area_ares:
+        one: "%{count} are"
+        other: "%{count} are"
+      save:
+        idle: Wordt meteen opgeslagen
+        saving: Opslaan…
+        saved_at: Opgeslagen om %{time}
+        failed: Niet opgeslagen
+        help: "Geen knop nodig: elke wijziging wordt bewaard zodra je ze maakt. Je kunt de pagina sluiten wanneer je wilt."
+        failed_help: Je laatste wijziging is niet tot bij Terranova geraakt, waarschijnlijk door een verbindingsprobleem. Controleer je verbinding en doe het opnieuw.
+  editor:
+    kinds:
+      zone: Zone
+      line: Lijn
+      point: Punt
+      bubble: Bubbel
+      measure: Meting
+    panels_nav: Panelen van de kaart
+    load_failed: "Terranova is bijgewerkt terwijl de kaart openstond. Herlaad de pagina om dit hulpmiddel te openen: alles wat je getekend hebt, is opgeslagen."
+    reload: Pagina herladen
+    rail:
+      share: Uitwisselen
+      collapse: Tot iconen inklappen
+      expand: Labels tonen
+      todo: Nu te doen
+      more:
+        one: 1 ander hulpmiddel
+        other: "%{count} andere hulpmiddelen"
+      less: Minder hulpmiddelen
+    steps:
+      label: De vier stappen van het project
+      done: stap afgerond
+      current: huidige stap
+    guide:
+      title: Nu te doen
+      collapse: Inklappen
+      expand: Uitklappen
+      collapsed: "Te doen: %{action}"
+      progress: Traject voor %{percent} % afgelegd
+      all_steps: Het hele traject bekijken
+      step_title:
+        observe: Je terrein observeren
+        map: In kaart brengen wat er al is
+        design: Je voedselbos ontwerpen
+        plant: Naar het planten
+      step_done: Deze stap is klaar. Je kunt er altijd naar terugkeren, of doorgaan naar de volgende.
+      mark_stage: Hier ben ik nu
+    controls:
+      recenter: Opnieuw centreren op het perceel
+      sources: Bronnen van de kaart
+      zoom_in: Inzoomen
+      zoom_out: Uitzoomen
+      north: Noorden weer boven
+      locate: Mijn locatie
+    draw_hint: Klik punt voor punt de omtrek aan, ga dan terug naar het eerste punt of tik op « Klaar ». Esc om te annuleren.
+    draft: Voorstel
+    draft_hint: "Voorgesteld door een AI: te aanvaarden of te weigeren."
+    panels:
+      terrain: Terrein
+      elements: Elementen
+    terrain:
+      intro: "De omtrek van het terrein is het kader voor al de rest: lagen, analyses, plantplan."
+      parcels: Percelen
+      draw: De omtrek tekenen
+      redraw: De omtrek opnieuw tekenen
+      saved: Omtrek opgeslagen.
+    elements:
+      empty: Nog geen elementen. Teken wat er al op het terrein staat, en daarna je ontwerp.
+    inspector:
+      name: Naam
+      notes: Notities
+      rationale: Waarom dit voorstel
+    measure:
+      area: Oppervlakte
+      length: Lengte
+      perimeter: Omtrek
+    layers:
+      existing: Bestaand
+      water: Water
+      access: Toegang
+      structures: Structuren
+      plants: Planten
+      animals: Dieren
+      networks: Netwerken
+      drawings: Tekeningen
+      notes: Notities

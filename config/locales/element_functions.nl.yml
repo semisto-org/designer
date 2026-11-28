@@ -1,0 +1,90 @@
+nl:
+  element_functions:
+    panel_title: Functies
+    help: Hoe je de functies leest
+    intro: "Elk element van je ontwerp levert diensten, en elke belangrijke dienst wordt best door minstens twee elementen geleverd: valt het ene uit, dan neemt het andere het over."
+    loading: Ik loop de elementen langs…
+    error: Het overzicht kon niet geladen worden. Probeer het zo meteen opnieuw.
+    empty: "Teken eerst wat er al staat (gebouwen, bomen, hagen, poelen): die leveren al diensten, en het overzicht vertrekt van hen."
+    fragile_title: Te verdubbelen
+    fragile_one: "Maar één element vervult ze: %{name}."
+    missing_title: Niemand neemt het op zich
+    covered_title: Goed gedekt
+    covered_count:
+      one: "%{count} element"
+      other: "%{count} elementen"
+    existing_only: Alleen door wat er al staat
+    look_title: Op het terrein
+    show: Tonen op de kaart
+    hide: Niet meer tonen
+    unmet_title: Behoeften die niets dekt
+    unmet_intro: Een behoefte die niets op de plek dekt, betekent elk jaar werk of een aankoop.
+    unmet_row: "%{resource} voor %{names}"
+    project:
+      title: De functies van je project
+      intro: Gehaald uit de functionele analyse van de projectfiche. Om aan te geven dat een element er een dient, tik je het aan op de kaart.
+      empty: "Schrijf de behoeften en functies van je project in de functionele analyse van de fiche: ze komen hier, met de elementen die ze dienen."
+      open_sheet: De functionele analyse openen
+      sources:
+        holder: Voor de projectdragers
+        place: Voor de plek
+      missing: Nog geen enkel element dient ze.
+      missing_bubbled: "Bedacht in de bel %{bubbles}, nog niet omgezet in elementen: leg het blad « Raster »."
+      fragile: "Maar één element dient ze: %{name}."
+      covered:
+        one: "%{count} element"
+        other: "%{count} elementen"
+    place_challenges:
+      title: Uitdagingen van de plek om buiten te bekijken
+      intro: Wat het terrein zelf tegen het project inbrengt. Ga het bekijken voor je vastlegt wat ervan afhangt.
+    plants_note: "Planten van dezelfde soort tellen als één: twaalf appelbomen worden samen ziek."
+    section:
+      title: Functies
+      proposed_kind: Voorgesteld op basis van het type. Tik om aan te passen.
+      proposed_species: Voorgesteld op basis van de catalogus. Tik om aan te passen.
+      own: Door jou gekozen.
+      reset: Terug naar de voorgestelde functies
+      none: Nog geen functie.
+      needs: Wat het nodig heeft
+      yields: Wat het geeft
+      alone: "Als enige vervult het: %{functions}."
+      serves: Wat het aan het project bijdraagt
+      serves_hint: Tik de functies van je projectfiche aan die dit element vervult.
+    names:
+      food: Voedsel
+      water: Water
+      irrigation: Irrigatie
+      livestock_watering: Drinkwater voor dieren
+      fertility: Vruchtbaarheid
+      soil_protection: Bodembescherming
+      windbreak: Windscherm
+      shade: Schaduw
+      microclimate: Microklimaat
+      habitat: Schuilplaats voor dieren
+      pollination: Bestuiving
+      wood: Hout
+      fire_protection: Brandbescherming
+    look:
+      food: "Pluk wat er al groeit: een oude appelboom, bramen in de haag, daslook aan de bosrand. Zet het op de kaart."
+      water: Ga na een bui kijken waar het water stroomt, waar het blijft staan en waar het uitkomt. Een dak, een kuil, een onopvallende bron tellen mee.
+      irrigation: "Noteer op een droge avond wat je met de hand water geeft, waar je het water vandaan haalt en hoeveel gieters: dat is wat een hooggeplaatste tank of een poel in jouw plaats zou kunnen doen."
+      livestock_watering: "Volg je dieren op een warme dag: waar gaan ze drinken, hoe vaak, en wie vult de drinkbak? Een drinkbak met vlotter aan het eind van een slang is een karwei minder."
+      fertility: "Kijk waar het gras groener en hoger is, en waar brandnetels en klaver groeien: ze vertellen waar de bodem al rijk is."
+      soil_protection: "Zoek naar kale grond, geultjes en modderig water na de regen: daar spoelt de bodem weg."
+      windbreak: "Loop rond op een dag met westenwind en daarna op een dag met noordoostenwind: waar slaat de wind in, en waarachter ben je beschut?"
+      shade: Zoek midden in de zomer rond 15 uur de schaduwhoekjes waar je graag zit, en die welke ontbreken.
+      microclimate: "Kijk op een ochtend met vorst waar de rijp blijft liggen en waar ze eerst smelt: een muur op het zuiden, een talud, een poel."
+      habitat: "Zoek naar houtstapels, oude bomen, braamstruwelen en hoog gras: daar leven de nuttige dieren."
+      pollination: Tel in de lente de bijen en hommels, en noteer wat er bloeit van februari tot oktober.
+      wood: "Zoek de bomen om af te zetten, de gevallen takken en de haag om te snoeien: dat is je stookhout en je mulch."
+      fire_protection: Kijk waar in de zomer een brand vandaan zou komen (droog gras, naaldbomen, overheersende wind) en waar water hem zou kunnen tegenhouden.
+    resources:
+      water: water
+      organic_matter: organisch materiaal
+      compost: compost
+      food: voedsel
+      wood: hout
+      heat: warmte
+    errors:
+      unknown: Een van de functies van dit element is onbekend.
+      serves: De projectfuncties die dit element dient, zijn niet leesbaar.

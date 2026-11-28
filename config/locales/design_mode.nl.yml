@@ -1,0 +1,10 @@
+nl:
+  design_mode:
+    label: Wat de kaart toont
+    existing: Bestaand
+    project: Ontwerp
+    existing_hint: "Het terrein zoals het is: alleen wat er al is. Wat je tekent, staat op het terrein."
+    project_hint: Het ontwerp op de voorgrond, het bestaande op de achtergrond. Wat je tekent, is gepland; markeer het als « gerealiseerd » wanneer het zover is.
+    switched: Overgeschakeld naar « Ontwerp », zodat je ziet wat je net hebt toegevoegd.
+    picker_existing: "Je tekent het bestaande: wat er vandaag al is."
+    picker_project: "Je tekent het ontwerp: nog niet gerealiseerd, gestippeld, te markeren als « gerealiseerd » wanneer het zover is. Een gepland gebouw telt al mee in de 3D."

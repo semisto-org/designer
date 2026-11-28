@@ -1,0 +1,9 @@
+nl:
+  gps:
+    placed: Geplaatst met de gps van de telefoon, tot op ± %{accuracy} nauwkeurig.
+    checked: Geplaatst met de gps van de telefoon (± %{accuracy}), positie gecontroleerd.
+    to_check_title: Positie te controleren (gps tot op ± %{accuracy})
+    to_check_body: "Onder bomen zit de gps van de telefoon er vaak meer dan 10 m naast: het punt kan overal in de gestippelde cirkel liggen. Sleep het naar zijn echte plaats, bijvoorbeeld op het dronebeeld."
+    move: Punt verplaatsen
+    confirm: Het staat goed
+    confirmed: Positie gecontroleerd.

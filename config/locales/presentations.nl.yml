@@ -1,0 +1,181 @@
+nl:
+  presentations:
+    panel_title: Presenteren
+    analysis:
+      holder: Voor u
+      place: Voor de plek
+      needs: Behoeften
+      functions: Functies
+      challenges: Uitdagingen
+      assets: Troeven
+    intro: "Toon je ontwerp stap voor stap: elke stap zet de kaart terug in het beeld dat je gekozen hebt. Vink aan wat bij deze plek past, vink de rest uit, sleep een stap om ze te verplaatsen."
+    intro_viewer: "Het team heeft deze rondgang voorbereid om je het ontwerp stap voor stap te tonen: elke stap zet de kaart terug in haar beeld. Start ze, of open een stap om ze op je eigen tempo te bekijken."
+    empty_title: Bereid je presentatie voor
+    empty_body: Vertrek van het pre-designverloop van Semisto (de plek, de analyse, het voorstel laag per laag, het vervolg) en stem dan elk beeld af op dit terrein.
+    start_template: Vertrekken van het model « %{name} »
+    start_blank: Leeg beginnen
+    present: Presenteren
+    help: Zo bereid je een presentatie voor
+    shown_count:
+      one: "%{count} stap getoond van %{total}"
+      other: "%{count} stappen getoond van %{total}"
+    add_step: Huidig beeld toevoegen
+    new_step_title: Nieuwe stap
+    show_step: Dit beeld bekijken
+    capture: Huidig beeld vastleggen
+    captured: Beeld vastgelegd voor « %{title} »
+    default_view: Beeld van het model, nog niet afgestemd op dit terrein
+    captured_view: Beeld afgestemd op dit terrein
+    toggle_shown: Deze stap tonen
+    edit: Titel en notitie bewerken
+    title_label: Titel
+    note_label: Notitie voor jezelf (wat je wilt zeggen, nooit getoond aan de klant)
+    slide_body_label: Getoonde tekst
+    slide_body_placeholder: "Wat de klant in het groot leest: een paar regels, een lijst, een tabel. Je kunt ook een tekst plakken die je in Word of een pdf hebt geschreven."
+    slide_editor:
+      title: Dia « %{title} »
+      open_write: De tekst schrijven
+      open_edit: De tekst bewerken
+      placeholder: Schrijf of plak hier de tekst van de dia…
+      paste_hint: "Plak vanuit Word, een pdf of een rekenblad: titels, opsommingstekens, nummers, vet en tabellen blijven behouden."
+      too_long: "Deze tekst is langer dan %{max} tekens: het einde wordt niet bewaard. Verdeel hem over meerdere dia's."
+      split:
+        one: Eén dia per titel (%{count})
+        other: Eén dia per titel (%{count})
+      split_done:
+        one: De tekst past op %{count} dia.
+        other: De tekst is verdeeld over %{count} dia's, één per titel.
+    slide: Tekstdia
+    slide_empty: Tekst om te schrijven voor deze plek
+    add_slide: Een dia toevoegen
+    new_slide_title: Nieuwe dia
+    proposal:
+      label: Voorstel van je AI
+      new_label: Nieuwe dia voorgesteld door je AI
+      replaces: Zou de huidige tekst vervangen.
+      accept: Aanvaarden
+      refuse: Weigeren
+      accepted: Dia « %{title} » aanvaard
+      pending:
+        one: "%{count} voorstel van je AI om na te kijken"
+        other: "%{count} voorstellen van je AI om na te kijken"
+    done: Sluiten
+    back_to_steps: Alle stappen
+    relief_view: 3D-beeld van het reliëf
+    relief_view_note: Deze stap opent in het 3D-beeld van het reliëf.
+    drop_relief: 3D-beeld weghalen
+    capture_relief: 3D-beeld vastleggen
+    back_to_map: Terug naar de kaart
+    move_up: Omhoog
+    move_down: Omlaag
+    duplicate: Stap dupliceren
+    duplicated: « %{title} » gedupliceerd, net eronder
+    copy_title: "%{title} (kopie)"
+    delete: Stap weghalen
+    delete_confirm: De stap « %{title} » weghalen?
+    delete_presentation: Presentatie wissen
+    delete_presentation_confirm: De hele presentatie van deze kaart wissen? De elementen van de kaart blijven staan.
+    stale: "Iemand heeft de presentatie net bewerkt: dit is zijn versie."
+    save_failed: De presentatie kon niet worden opgeslagen.
+    read_only: Je kunt de presentatie volgen; alleen de bewerkers van de kaart kunnen ze aanpassen.
+    none_yet: Nog geen presentatie op deze kaart. Als het team er een voorbereidt, kun je ze hier volgen.
+    nothing_shown: Vink minstens één stap aan om te presenteren.
+    plan_legend:
+      title: Legende
+      existing_trees: Bomen die er al staan
+      water: Water
+      paths: Paden
+    bar:
+      label: Presentatie
+      previous: Vorige stap
+      next: Volgende stap
+      note: Notitie
+      hide_note: Notitie verbergen
+      exit: Afsluiten
+      position: "%{index} / %{total}"
+      keys: ← → om verder te gaan, Esc om af te sluiten
+    errors:
+      steps: De stappen van de presentatie zijn ongeldig.
+      too_many: Een presentatie telt maximaal %{count} stappen.
+    templates:
+      pre_design:
+        name: Pre-design
+        steps:
+          cover:
+            title: Uw voedselbos
+            note: Het titelblad, met de naam van de plek en van de mensen. Neem de tijd om te begroeten en te vertellen wat jullie zagen bij aankomst.
+          project:
+            title: Je project
+            note: "De plek en de bedoeling: voeden, ontvangen, beschermen. Herhaal in hun eigen woorden wat het gezin hier wil beleven."
+          microclimates:
+            title: Microklimaten
+            note: "Warme zones bij de gebouwen, koudeluchtstromen onderin het dal: een paar graden maken het verschil tussen vorst en geen vorst tijdens de bloei."
+          sun:
+            title: Bezonning
+            note: Zomerzon, winterzon, en de middagschaduw in december. Toon waar de zon het langst blijft.
+          soil:
+            title: Bodem
+            note: De stalen, de pH, de textuur, vervuiling onderzocht waar het ertoe doet (de toekomstige moestuin). En wat de bodem vraagt.
+          water_slope:
+            title: Water en helling
+            note: Waar het water binnenkomt, waar het zich ophoopt, wat de planten van de natte zones vertellen.
+          wind:
+            title: Wind
+            note: "Zachte, vochtige overheersende winden, uitdrogende oostenwinden: de kant die beschermd moet worden."
+          access:
+            title: Bestaande stromen en toegangen
+            note: De doorgangen die er al zijn (tractor, auto's) en de uitgangen van het huis.
+          views:
+            title: Uitzicht en privacy
+            note: De mooie uitzichten om te bewaren, de inkijk en wat aan het zicht onttrokken moet worden.
+          flora_fauna:
+            title: Flora en fauna
+            note: Wat er al groeit en eetbaar is, de sporen van dieren die passeren.
+          challenges:
+            title: Uitdagingen en troeven
+            note: "De « sleutelbos » van het ontwerpbureau begint hier: wat tegenwerkt (helling, weg, inkijk, onderhoud) en wat het project draagt (oriëntatie, bodem, water, wensen van het gezin)."
+          functions:
+            title: Behoeften en functies
+            note: "De behoeften van het gezin, die van de plek, en daartegenover de functies die het voedselbos zal vervullen: voeden, beschermen, ontvangen, de bodem herstellen."
+          purpose:
+            title: Bestaansreden van uw voedselbos
+            note: "Eén tot drie zinnen, bewust open: onze lezing van de band tussen het gezin en deze plek, die ze zich eigen kunnen maken en herschrijven."
+          sketch:
+            title: Schets van het voorontwerp
+            note: Het hele project, een eerste keer, voor je het laag per laag uiteenrafelt.
+          earthworks:
+            title: Grondwerken
+            note: Terrassen en taluds, afgraven en ophogen, het water geleid naar de infiltratiezones.
+          water_design:
+            title: Water
+            note: Regenwatertanks, leidingen, waterpunten, poelen en overlopen.
+          structures:
+            title: Structuren
+            note: "Serre, schuilplaatsen, kippenhok, bergruimte: elke structuur op haar plaats, met haar reden."
+          strata_low:
+            title: Lage lagen
+            note: "Kleinfruit, vaste planten, bodembedekkers: ze tekenen het reliëf en verlengen het perspectief."
+          strata_middle:
+            title: Middelste lagen
+            note: "Struiken en kleine bomen: zichtschermen, bossfeer, inpassing van de structuren."
+          strata_high:
+            title: Hoge lagen
+            note: De grote bomen die de tuin voor dertig jaar structureren.
+          screens:
+            title: Zichtschermen over 5 jaar
+            note: De hoogte van de groene schermen over 5 jaar en hun schaduw in de winter.
+          zones:
+            title: Zones
+            note: Van de meest bezochte zones tot de wildste; de leef- en samenkomstplekken.
+          flows:
+            title: Stromen
+            note: "Oogst, gezelligheid, werk, privacy, machines: één route tegelijk (één label per stroom)."
+          synthesis:
+            title: Synthese over 15 jaar
+            note: Alle lagen samen, als de tuin gegroeid is.
+          next_steps:
+            title: Volgende stappen
+            note: Goedkeuring van het voorontwerp, grondwerken, plantlijst, eerste aanplant. De pagina Uitvoering geeft de planning.
+          budget:
+            title: Planten en budget
+            note: "De plantlijst en de grootteorde ervan: voorrang geven aan wat je het eerst wilt zien groeien."

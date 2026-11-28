@@ -1,0 +1,35 @@
+nl:
+  team_billing:
+    title: Abonnement van het team
+    none: Elke kaart van het team volgt het abonnement van wie ze heeft gemaakt.
+    none_hint: "Een beheerder kan de kaarten van het team onder zijn abonnement nemen: ze tellen dan niet meer mee in dat van de ontwerpers, die hun persoonlijke kaarten apart houden."
+    take: De kaarten van het team betalen met mijn abonnement
+    take_confirm: "Alle kaarten van het team tellen dan mee in je abonnement, dat alleen nog de teams dekt die jij betaalt: je persoonlijke kaarten volgen de gratis formule (1 actieve kaart, 1 GB). Doorgaan?"
+    payer: De kaarten van het team volgen het abonnement van %{name} (%{plan}).
+    payer_you: De kaarten van het team volgen jouw abonnement (%{plan}).
+    usage:
+      one: "%{count} kaart van het team op %{max}"
+      other: "%{count} kaarten van het team op %{max}"
+    usage_unlimited:
+      one: "%{count} kaart van het team, zonder limiet"
+      other: "%{count} kaarten van het team, zonder limiet"
+    billing_page:
+      one: "Dit abonnement betaalt de kaarten van het team:"
+      other: "Dit abonnement betaalt de kaarten van de teams:"
+    personal_maps: "Je persoonlijke kaarten, buiten het team, volgen de gratis formule: %{used} van %{max} actieve kaart."
+    personal_read_only:
+      one: "%{count} van je persoonlijke kaarten is alleen-lezen. Archiveer ze of verplaats ze naar het team om ze te bewerken."
+      other: "%{count} van je persoonlijke kaarten zijn alleen-lezen. Archiveer ze of verplaats ze naar het team om ze te bewerken."
+    manage: Mijn abonnement beheren
+    release: Niet meer betalen voor het team
+    release_confirm: Elke kaart van het team gaat terug naar het abonnement van wie ze heeft gemaakt. Doorgaan?
+    beta: "Tijdens de bèta staat alles open: deze keuze telt zodra de abonnementen er zijn."
+    taken: De kaarten van « %{team} » volgen nu jouw abonnement.
+    released: Elke kaart van het team volgt opnieuw het abonnement van wie ze heeft gemaakt.
+  activerecord:
+    errors:
+      models:
+        organization:
+          attributes:
+            billing_user:
+              not_admin: moet beheerder van het team zijn

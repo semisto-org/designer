@@ -1,0 +1,133 @@
+nl:
+  propagation:
+    nav: Vermeerdering
+    title: Vermeerderingsaanvragen
+    intro: "Enten, stekken, zaden: tuiniers helpen elkaar om beproefde planten te laten reizen. Hier vind je de aanvragen die je plekken hebben ontvangen en die je zelf hebt verstuurd."
+    sent: Aanvraag verstuurd. De eigenaars van de plek krijgen een e-mail; hun antwoord komt ook per e-mail bij jou aan.
+    withdrawn: Aanvraag ingetrokken.
+    answered:
+      accepted: Aanvraag aanvaard. Jullie krijgen elk het e-mailadres van de ander om samen iets af te spreken.
+      declined: Aanvraag afgewezen. De persoon wordt op de hoogte gebracht.
+    materials:
+      scions: Enten
+      cuttings: Stekken
+      seeds: Zaden
+      division: Scheuring (stuk van een pol)
+      layering: Afleggers of wortelopslag
+      plant: Een jonge plant
+      other: Iets anders
+    statuses:
+      pending: In afwachting
+      accepted: Aanvaard
+      declined: Afgewezen
+      withdrawn: Ingetrokken
+    errors:
+      rate_limited: Je hebt vandaag veel aanvragen verstuurd. Probeer morgen opnieuw.
+      closed: Deze plek aanvaardt geen vermeerderingsaanvragen (meer).
+      not_yours: Deze aanvraag gaat jou niet aan, of heeft al een antwoord gekregen.
+      decision: Kies of je de aanvraag aanvaardt of afwijst.
+      place_owners_only: Alleen de eigenaars van de plek kunnen deze keuze maken.
+    page:
+      received: Ontvangen
+      sent: Verstuurd
+      received_empty: Nog geen aanvragen ontvangen. Wanneer iemand een plant zoekt die jij in de grond hebt, komt de aanvraag hier.
+      sent_empty: Je hebt nog niets gevraagd. Op de fiche van een plant uit de catalogus toont « In andere tuinen » wie ze in de grond heeft.
+      no_place: Je bent eigenaar van geen enkele plek. De eigenaar van een kaart kan je in « Delen » aanduiden als eigenaar van de plek.
+      places: Je plekken
+      place_state_shared: Planten zichtbaar
+      place_state_requests: Aanvragen aanvaard
+      place_state_private: Planten niet gedeeld
+      place_settings: Instellen in « Delen »
+      from: "%{name} vraagt voor « %{map} »"
+      to_place: Een plek in %{region}
+      to_place_unknown: Een plek
+      asked_on: Op %{date}
+      answer_label: Je antwoord (optioneel)
+      answer_placeholder: "Bijvoorbeeld: « Graag, kom in februari langs voor de enten. »"
+      accept: Aanvaarden en e-mailadressen uitwisselen
+      decline: Afwijzen
+      decline_confirm: Deze aanvraag afwijzen? De persoon krijgt een beleefde e-mail, met je antwoord als je er een schrijft.
+      withdraw: Mijn aanvraag intrekken
+      withdraw_confirm: Deze aanvraag intrekken?
+      answered_by: Antwoord van %{name}
+      contact: "Schrijf naar %{name}: %{email}"
+      requester_contact: "Het adres: %{email}"
+      privacy: Je e-mailadres wordt alleen gegeven aan de mensen van wie je de aanvraag aanvaardt.
+    place:
+      title: De plek en haar planten
+      intro: De eigenaars van de plek zijn de mensen van wie dit terrein is. Alleen zij kiezen of ze de planten in de grond tonen aan andere tuiniers van Terranova en of ze hun aanvragen voor enten, stekken of zaden aanvaarden.
+      owners: "Eigenaars van de plek: %{names}"
+      no_owner_manager: Er is geen eigenaar van de plek aangeduid. Vink « Eigenaar van de plek » aan voor de mensen van wie dit terrein is, ook jezelf als het jouw plek is.
+      no_owner: Er is geen eigenaar van de plek aangeduid op deze kaart.
+      mark: Eigenaar van de plek
+      mark_of: "%{name} is eigenaar van de plek"
+      badge: Eigenaar van de plek
+      share: De planten in de grond tonen aan andere tuiniers
+      share_hint: "Op de fiche van elke plant, in « In andere tuinen »: de soort, het ras, het aantal planten en het plantjaar, de regio en een afstand afgerond op 5 km. Nooit de naam van de kaart, het adres, de exacte plaats of jullie namen."
+      requests: Vermeerderingsaanvragen aanvaarden
+      requests_hint: Enten, stekken, zaden… Je krijgt elke aanvraag per e-mail en antwoordt wanneer je wilt; jullie adressen worden alleen uitgewisseld als je aanvaardt.
+      requests_need_share: Toon eerst de planten in de grond om aanvragen te kunnen ontvangen.
+      shared_state: De planten in de grond van deze plek zijn zichtbaar voor andere tuiniers.
+      requests_state: De eigenaars van de plek aanvaarden vermeerderingsaanvragen.
+      private_state: De planten van deze plek worden niet gedeeld.
+      pending:
+        one: "%{count} aanvraag in afwachting"
+        other: "%{count} aanvragen in afwachting"
+      open_requests: Aanvragen bekijken
+      saved: Instelling van de plek opgeslagen.
+    shared:
+      title: In andere tuinen
+      intro: "Tuiniers van Terranova hebben deze plant in de grond en kozen ervoor dat te tonen. Vraag hun enten, stekken of zaden: een boom die zich in jouw buurt heeft bewezen, is meer waard dan alle catalogi."
+      empty: Nog niemand toont deze plant. Wanneer eigenaars van een plek hun planten in de grond delen, verschijnen ze hier.
+      place: Een plek in %{region}
+      place_unknown: Een plek
+      distance: op ongeveer %{km} km van « %{map} »
+      no_variety: Ras niet opgegeven
+      plants:
+        one: "%{count} plant"
+        other: "%{count} planten"
+      since: in de grond sinds %{year}
+      ask: Vragen
+      asked: Aanvraag verstuurd
+      no_requests: Ontvangt geen aanvragen
+      dialog_title: "%{plant} vragen"
+      material: Wat je graag zou willen
+      message: Je bericht
+      message_placeholder: Stel jezelf kort voor, zeg waarom deze plant je interesseert en hoe je ze zou kunnen komen halen.
+      message_hint: De eigenaars van de plek zien je naam en dit bericht, niet je e-mailadres. Dat krijgen ze alleen als ze aanvaarden.
+      send: Aanvraag versturen
+      see_requests: Mijn aanvragen
+  propagation_request_mailer:
+    received:
+      subject: "%{requester} zou graag een van je planten vermeerderen: %{plant}"
+      greeting: Hallo %{name},
+      body: "%{requester} zag op Terranova dat je « %{plant} » in de grond hebt op « %{map} » en vraagt je: %{material}."
+      privacy: "Je kent het e-mailadres van deze persoon nog niet, en zij het jouwe niet: als je aanvaardt, krijgen jullie het elk om samen iets af te spreken. Je kunt ook afwijzen, zonder uitleg."
+      button: De aanvraag beantwoorden
+      footer: Je krijgt dit bericht omdat je eigenaar van deze plek bent en jullie vermeerderingsaanvragen aanvaarden. Die instelling wijzig je in « Delen », op de kaart.
+    accepted:
+      subject: "Goed nieuws voor je aanvraag: %{plant}"
+      greeting: Hallo %{name},
+      body: "%{owner} heeft je aanvraag voor « %{plant} » aanvaard."
+      contact: "Schrijf om samen iets af te spreken: %{owner}, %{email}. Antwoorden op deze e-mail volstaat."
+      button: Mijn aanvragen bekijken
+      footer: Bedankt dat je beproefde planten laat reizen. Laat zeker weten hoe je ent het doet!
+    declined:
+      subject: "Je aanvraag: %{plant}"
+      greeting: Hallo %{name},
+      body: De eigenaars van de plek kunnen niet ingaan op je aanvraag voor « %{plant} ».
+      encouragement: "Dat gebeurt wel vaker: het seizoen, de tijd, de leeftijd van de boom… Andere tuinen hebben misschien dezelfde plant: kijk bij « In andere tuinen » op haar fiche."
+      footer: Je krijgt dit bericht omdat je een vermeerderingsaanvraag hebt verstuurd op Semisto Terranova.
+  activerecord:
+    errors:
+      models:
+        propagation_request:
+          attributes:
+            base:
+              closed: Deze plek aanvaardt geen vermeerderingsaanvragen (meer).
+              not_in_ground: Deze plant staat niet (meer) in de grond op deze plek.
+              own_place: "Je hebt al toegang tot deze plek: vraag het rechtstreeks aan de eigenaars."
+              already_asked: Je hebt al een aanvraag in afwachting voor deze plant op deze plek.
+              too_many: Je hebt al 10 aanvragen in afwachting. Wacht op enkele antwoorden voordat je er nog meer verstuurt.
+            message:
+              blank: Schrijf een paar woorden aan de eigenaars van de plek.

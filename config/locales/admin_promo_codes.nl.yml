@@ -1,0 +1,115 @@
+nl:
+  admin:
+    nav:
+      promo_codes: Promocodes
+    dashboard:
+      events:
+        actions:
+          promotion_code_created: maakte de promocode aan
+          promotion_code_deactivated: deactiveerde de promocode
+  activemodel:
+    errors:
+      models:
+        billing/promo_code_form:
+          attributes:
+            code:
+              code_format: "De code telt 3 tot 40 tekens: letters zonder accent, cijfers en koppeltekens, bijvoorbeeld BETA-K7QX."
+            discount_type:
+              invalid: Kies een percentage of een bedrag.
+            percent_off:
+              percent_range: Geef een percentage tussen 1 en 100.
+            amount_off:
+              amount_range: Geef een bedrag in euro, groter dan nul.
+            duration:
+              invalid: Kies een duur voor de abonnementen.
+            duration_in_months:
+              months_range: Geef een aantal maanden tussen 1 en 36.
+            max_redemptions:
+              max_redemptions_range: Laat leeg om niet te beperken, of geef een geheel getal vanaf 1.
+            expires_on:
+              in_the_past: "Deze datum is al voorbij: kies vandaag of later."
+            note:
+              too_long: De notitie is te lang (maximaal %{count} tekens).
+            plan_keys:
+              no_plan: Vink minstens één formule aan.
+              plan_not_configured: "Nog geen Stripe-prijs voor: %{plans}."
+  admin_promo_codes:
+    title: Promocodes
+    intro: Kortingscodes om aan te bieden aan bètatesters, een partner of een opleidingsgroep. Elke code wordt bij de betaling ingetypt; hij wordt in Stripe aangemaakt, zonder via het Stripe-dashboard te gaan.
+    disabled: "Betalingen zijn niet geconfigureerd op deze server (geen Stripe-sleutel): tijdens de bèta is alles open, en hier kan geen code worden aangemaakt. Voeg STRIPE_SECRET_KEY toe om dit scherm te activeren."
+    list_error: "Stripe antwoordde niet voor de lijst met codes: %{message}"
+    form:
+      title: Nieuwe code
+      code: Code
+      code_hint: "In hoofdletters: letters, cijfers en koppeltekens. Dit typt de persoon bij de betaling."
+      another: Ander voorstel
+      discount: Korting
+      percent: Percentage
+      amount: Vast bedrag
+      percent_suffix: "%"
+      amount_suffix: €
+      duration: Duur voor de abonnementen
+      duration_hint: Voor formules met een abonnement. Een eenmalige betaling negeert dit.
+      durations:
+        once: De eerste betaling
+        repeating: Gedurende enkele maanden
+        forever: Voor altijd
+      months: Aantal maanden
+      plans: Betrokken formules
+      plans_hint: "De dronemissie is niet standaard aangevinkt: Semisto prijst die geval per geval."
+      plan_subscription: abonnement
+      plan_one_time: eenmalige betaling
+      plan_not_configured: geen Stripe-prijs
+      max_redemptions: Maximaal aantal keer te gebruiken
+      max_redemptions_hint: "Leeg: onbeperkt."
+      expires_on: Geldig tot
+      expires_on_hint: "Leeg: zonder einddatum. De code vervalt op de avond van die dag."
+      first_time_only: Alleen voor nieuwe klanten
+      first_time_only_hint: Alleen voor iemand die nog niets betaald heeft.
+      note: Interne notitie
+      note_placeholder: Bètatesters herfst 2026
+      note_hint: Om het later terug te vinden. Bewaard in Stripe, nooit aan de klant getoond.
+      submit: Code aanmaken
+      working: Aanmaken…
+      summary: De code %{code} geeft %{discount} op %{plans}.
+    list:
+      title: Bestaande codes
+      empty: Nog geen codes. De eerste komt bovenaan deze lijst.
+      active: Actief
+      inactive: Gedeactiveerd
+      expired: Vervallen
+      percent_off: −%{value} %
+      amount_off: −%{value}
+      durations:
+        once: de eerste betaling
+        repeating: gedurende %{months} maanden
+        forever: voor altijd
+      all_plans: alle formules
+      redeemed:
+        zero: nog niet gebruikt
+        one: één keer gebruikt
+        other: "%{count} keer gebruikt"
+      redeemed_max:
+        zero: nog niet gebruikt, maximaal %{max} keer
+        one: één keer gebruikt van %{max}
+        other: "%{count} keer gebruikt van %{max}"
+      payments:
+        zero: geen betaling geregistreerd
+        one: één betaling geregistreerd
+        other: "%{count} betalingen geregistreerd"
+      expires: tot %{date}
+      no_expiry: zonder einddatum
+      first_time_only: nieuwe klanten
+      created: aangemaakt op %{date}
+      created_by: door %{email}
+      deactivate: Deactiveren
+      confirm_deactivate: De code %{code} deactiveren? Niemand kan hem dan nog intypen. Reeds gedane betalingen veranderen niet, en Stripe laat niet toe hem opnieuw te activeren.
+      older: Oudere codes
+      newest: Terug naar de recentste
+    flash:
+      created: De code %{code} staat klaar in Stripe.
+      deactivated: De code %{code} is gedeactiveerd.
+      disabled: "Betalingen zijn niet geconfigureerd: een code aanmaken of wijzigen is niet mogelijk."
+    errors:
+      code_taken: "Deze code bestaat al in Stripe: kies een andere."
+      stripe: "Stripe weigerde: %{message}"

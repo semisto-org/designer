@@ -3,15 +3,16 @@ import { ExternalLink, Wind } from 'lucide-react'
 import { useId, type ReactNode } from 'react'
 import { HelpButton } from '@/components/help/HelpButton'
 import { ChipButton } from '@/components/ui/ChipButton'
-import { formatNumber, t } from '@/lib/i18n'
+import { currentLocale, formatNumber, t } from '@/lib/i18n'
 import { COMPASS_POINTS } from '@/map/sectors/sectors'
 import { WIND_CLASS_COLORS } from './colors'
 import { WindRose } from './WindRose'
 import { petalsOf, pointIndex, prevailingOf, type WindReport, type WindView } from './model'
 
-/** « de l'ouest-sud-ouest », « du nord-est »: where a wind comes from, in words. */
+/** « de l'ouest-sud-ouest », « du nord-est », « uit het zuidwesten »: where a wind comes from, in words. */
 export function windFrom(deg: number) {
   const name = t(`sectors.points.${COMPASS_POINTS[pointIndex(deg)].toLowerCase()}`)
+  if (currentLocale() === 'nl') return `uit het ${name}en`
   return /^[aeiouy]/i.test(name) ? `de l'${name}` : `du ${name}`
 }
 

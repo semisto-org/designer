@@ -1,0 +1,441 @@
+nl:
+  time_entries:
+    nav: Mijn uren
+    errors:
+      no_access: Je kunt geen tijd noteren op dit project.
+      invoiced: "Deze uren zijn al gefactureerd: haal eerst de factuur terug om ze te wijzigen."
+      invoice_number: Vul het nummer van je factuur in.
+      generic: Dat kon niet opgeslagen worden. Probeer het zo meteen opnieuw.
+    phases:
+      commercial: Commercieel
+      pre_design: Voorontwerp
+      design: Ontwerp
+      implementation: Uitvoering
+    phase_hints:
+      commercial: "Voor de offerte aanvaard is: het bezoek, de offerte."
+    reasons:
+      offered: Aangeboden
+      travel: Verplaatsing
+      other: Ander
+    reason_hints:
+      offered: "Een gebaar voor de klant: meegeteld in het project, nooit gefactureerd."
+      travel: "De rijtijd: de kilometers blijven wel factureerbaar."
+      other: Zeg in één regel waarom, in « Wat je gedaan hebt ».
+    statuses:
+      noted: Genoteerd
+      invoiced: Gefactureerd
+    form:
+      title: Tijd noteren
+      edit_title: Deze uren bewerken
+      project: Project
+      date: Dag
+      duration: Duur
+      duration_hint: 2,5 = 2 u 30
+      phase: Fase
+      billable: Factureerbaar
+      not_billable: Niet factureerbaar
+      reason: Waarom?
+      note: Wat je gedaan hebt
+      note_placeholder: Terreinbezoek met het gezin, opmeting van de bomen…
+      bill_to: Gefactureerd aan
+      bill_to_hint: "Wie je deze uren betaalt: Semisto, een andere organisatie…"
+      trip: Ik heb een rit gemaakt
+      trip_km: Km heen en terug
+      trip_from: Vanaf
+      trip_to: Tot
+      usual_trip: "Je gebruikelijke rit hier: %{km} km"
+      save: Noteren
+      update: Opslaan
+      cancel: Annuleren
+      saved: "Genoteerd: %{duration} op « %{project} »."
+      updated: Uren gewijzigd.
+      over_envelope: Deze fase overschrijdt haar budget van %{hours} al. Factureer je deze uren toch?
+    entry:
+      edit: Bewerken
+      delete: Verwijderen
+      delete_title: Deze uren verwijderen?
+      delete_body: "%{duration} op %{date} op « %{project} »."
+      deleted: Uren verwijderd.
+      trip: "%{km} km"
+      locked: "Gefactureerd (nr. %{number}): vergrendeld."
+      by_ai: Genoteerd door je AI
+      by_app: Genoteerd op de telefoon
+      imported: Geïmporteerd door het team
+      all_imported: Deze uren zijn geïmporteerd door het team.
+      filter_label: De uren tonen van
+      filter_all: Iedereen
+      older_months:
+        one: De vorige maand tonen · %{duration}
+        other: De %{count} vorige maanden tonen · %{duration}
+      columns:
+        day: Dag
+        person: Wie
+        project: Project
+        note: Wat er gedaan is
+        km: Km
+        hours: Uren
+    mine:
+      page_title: Mijn uren
+      title: Mijn uren
+      intro: De tijd die je aan elk project besteedt, en wat je nog moet factureren.
+      to_invoice_title: Te factureren
+      to_invoice_empty: "Voorlopig niets te factureren: alles wat je als factureerbaar hebt genoteerd, staat al op een factuur."
+      to_invoice_line: "%{duration} en %{km} km, op %{projects}"
+      to_invoice_projects:
+        one: 1 project
+        other: "%{count} projecten"
+      no_recipient: Zonder ontvanger
+      prepare: Mijn overzicht voorbereiden
+      since: van %{from} tot %{to}
+      month_title: Mijn maand
+      month_totals: "%{duration} genoteerd, waarvan %{billable} factureerbaar · %{km} km"
+      previous_month: Vorige maand
+      next_month: Volgende maand
+      empty_month: Deze maand niets genoteerd.
+      no_projects_title: Nog geen project om tijd op te noteren
+      no_projects: Tijdsopvolging gebeurt op de projecten van een team, of op de kaarten van een Pro-account. Open een van je kaarten, of word lid van het team van je bureau.
+      to_maps: Mijn kaarten bekijken
+      invoiced_title: Mijn laatste facturen
+      invoiced_line: Nr. %{number} · %{duration} · %{date}
+      reopen: Terughalen
+      reopen_title: De factuur nr. %{number} terughalen?
+      reopen_body: De uren worden weer « te factureren » en bewerkbaar. Doe dit alleen als deze factuur nog niet verstuurd is.
+      reopened: "De factuur is teruggehaald: de uren zijn weer te factureren."
+    project:
+      page_title: Tijd en uitgaven · %{map}
+      title: Tijd en uitgaven
+      intro: Waar elke fase staat ten opzichte van de aanvaarde offerte, wie wat gedaan heeft, en wat het project gekost heeft.
+      no_offer: "Nog geen aanvaarde offerte: de urenbudgetten verschijnen zodra een versie in de Offerte als « aanvaard » gemarkeerd is."
+      to_offer: De offerte openen
+      from_version: Budgetten van offerte %{version}
+      phase_line: "%{spent} van %{envelope}"
+      phase_no_envelope: "%{spent}, zonder budget"
+      over: "%{hours} boven het budget"
+      remaining: Nog %{hours}
+      non_billable: waarvan %{hours} niet factureerbaar
+      km_line: "%{km} km van %{envelope} voorzien"
+      km_no_envelope: "%{km} km"
+      out_of_offer: Buiten de offerte
+      people_title: Wie wat gedaan heeft
+      people_who: Persoon
+      phases_title: De fasen van het project
+      people_hours: Uren
+      people_km: Km
+      people_trips:
+        one: 1 rit
+        other: "%{count} ritten"
+      entries_title: De genoteerde uren
+      empty_title: Nog niets genoteerd op dit project
+      empty: "Noteer hier de tijd op het terrein en op kantoor: iedereen ziet dan waar het project staat ten opzichte van de offerte."
+      totals: "%{duration} in totaal · %{km} km"
+      read_only: "Deze kaart is alleen-lezen: je kunt er geen tijd meer op noteren."
+      note_time: Tijd noteren
+      summary_hours: "%{spent} genoteerd"
+      summary_envelope: van %{envelope} voorzien in de offerte
+      summary_no_envelope: nog geen budget
+      summary_left: Er blijft %{hours} over in de offerte
+      summary_over: "%{hours} boven de offerte"
+      summary_km: "%{km} km afgelegd"
+      summary_km_envelope: van %{envelope} voorzien
+      summary_invoiced: "%{hours} al gefactureerd"
+      summary_people:
+        one: door 1 persoon
+        other: door %{count} personen
+      span: van %{from} tot %{to}
+      span_one: op %{date}
+      not_started: Nog niet begonnen
+      reached: Budget net bereikt
+    expenses:
+      title: Uitgaven
+      add: Een uitgave toevoegen
+      add_mine: Een aankoop toevoegen
+      edit_title: Deze uitgave bewerken
+      new_title: Een uitgave van het project
+      new_title_client: Een aankoop voor je project
+      intro: "Wat het project naast de tijd gekost heeft: planten, mulch, beschermingen, analyses… en wie het betaald heeft."
+      empty_title: Nog geen uitgave
+      empty: "Noteer hier de planten, de mulch, de beschermingen: iedereen ziet wat er uitgegeven is, door wie, en waar we staan ten opzichte van de offerte."
+      total: "%{amount} excl. btw"
+      total_line: "%{amount} excl. btw · %{total} incl. btw"
+      planned: van %{amount} voorzien in de offerte
+      over: "%{amount} boven de offerte"
+      left: Nog %{amount} in de offerte
+      vat_line: Btw %{rate} % · %{total} incl. btw
+      by_ai: Genoteerd door je AI
+      receipt: Bewijsstuk
+      no_receipt: Geen bewijsstuk
+      delete: Verwijderen
+      delete_title: Deze uitgave verwijderen?
+      delete_body: « %{label} », %{amount} excl. btw, op %{date}.
+      deleted: Uitgave verwijderd.
+      saved: "Uitgave genoteerd: %{label}, %{amount} excl. btw."
+      updated: Uitgave gewijzigd.
+      groups:
+        plants: Planten
+        supplies: Benodigdheden
+        other: Andere uitgaven
+      categories:
+        plants: Planten
+        mulch: Mulch
+        protections: Beschermingen
+        amendments: Compost, bodemverbeteraars
+        small_material: Klein materiaal
+        analysis: Analyses
+        rental: Huur
+        other: Ander
+      payers:
+        rebilled: Doorgefactureerd aan de klant
+        team: Ten laste van %{team}
+        team_fallback: Ten laste van het bureau
+        client: Betaald door de klant
+        designer: Voorgeschoten door een ontwerper
+      payer_hints:
+        rebilled: Gekocht door het team, komt op de factuur van de klant.
+        team: "Gekocht en gedragen door het team: zijn eigen kost."
+        client: De klant heeft het zelf gekocht.
+        designer: "Uit eigen zak betaald door een ontwerper: terug te betalen."
+      form:
+        label: Wat
+        label_placeholder: 40 m³ houtsnippers, 120 beschermingen…
+        spent_on: Datum
+        amount: Bedrag excl. btw (€)
+        amount_hint: Zonder btw, zoals op de factuur
+        vat_rate: Btw
+        vat_option: "%{rate} %"
+        category: Categorie
+        supplier: Leverancier
+        supplier_placeholder: Kwekerij, zagerij, winkel…
+        paid_by: Wie betaalt?
+        phase: Fase
+        no_phase: Geen in het bijzonder
+        note: Notitie
+        note_hint: "Voor het team: de klant leest ze nooit, net zo min als de aankoopprijs of de leverancier."
+        note_hint_client: Voor jou en het team.
+        receipt: Bewijsstuk (foto of pdf)
+        receipt_take: Het bonnetje toevoegen
+        receipt_keep: "%{name} behouden"
+        receipt_remove: Het bewijsstuk verwijderen
+        totals_preview: "%{vat} btw · %{total} incl. btw"
+        save: Uitgave noteren
+        update: Opslaan
+        cancel: Annuleren
+    budget:
+      title: Budget van het project
+      intro: "De vier budgetposten: wat voorzien was, wat gedaan is en wat al aan de klant gefactureerd is. Bedragen excl. btw."
+      from_version: Volgens %{version}
+      no_offer: "Nog geen aanvaarde offerte: leg het budget van elke post met de hand vast, of aanvaard een versie van de offerte."
+      items:
+        services: Prestaties
+        expenses: Kosten
+        plants: Planten
+        implementation: Uitvoering
+      item_hints:
+        services: Voorontwerp en ontwerp
+        expenses: Verplaatsingen, analyses, afdrukken…
+        plants: De planten van de offerte
+        implementation: Aanplant, benodigdheden, cobeheer
+      statuses:
+        not_invoiced: Nog niet gefactureerd
+        partly: Gedeeltelijk gefactureerd
+        invoiced: Gefactureerd
+        over: Boven het budget gefactureerd
+      budgeted: van %{amount}
+      no_budget: Geen budget
+      manual: met de hand vastgelegd
+      invoiced: "%{amount} gefactureerd"
+      left: Nog %{amount} te factureren
+      done_hours: "%{done} gedaan van %{envelope}"
+      done_hours_free: "%{done} genoteerd"
+      spent: "%{amount} uitgegeven"
+      km: "%{km} km afgelegd"
+      over_hours: Meer uren dan voorzien
+      over_spent: Uitgaven boven het budget
+      plants_left: "Er blijft %{amount} over voor de planten: genoeg om er deze winter ongeveer %{count} te planten."
+      plants_left_plain: Er blijft %{amount} over voor de planten.
+      plants_go: De aanplant voorbereiden
+      total_budget: Budget %{amount}
+      total_none: Nog geen budget
+      total_invoiced: "%{amount} gefactureerd"
+      total_left: nog %{amount} te factureren
+      total_unpaid: "%{amount} gefactureerd, nog niet betaald"
+      edit: Budgetten bewerken
+      edit_title: Het budget van elke post
+      edit_intro: Excl. btw. Laat een post leeg om het bedrag van de aanvaarde offerte over te nemen.
+      offer_amount: "Offerte: %{amount}"
+      no_offer_amount: Niet in de offerte
+      save: Opslaan
+      cancel: Annuleren
+      saved: Budgetten opgeslagen.
+      errors:
+        amount: "Onleesbaar bedrag: schrijf bijvoorbeeld 1 250,50."
+    invoices:
+      title: Facturen verstuurd aan de klant
+      intro: De facturen die je in je facturatieprogramma maakt, hier genoteerd om elke post op te volgen. Terranova maakt ze niet zelf.
+      add: Een factuur registreren
+      empty_title: Geen factuur geregistreerd
+      empty: "Als je een factuur naar de klant stuurt, noteer ze hier met haar pdf: elke post toont dan wat er nog te factureren is."
+      paid: Betaald op %{date}
+      unpaid: Nog niet betaald
+      by_ai: Genoteerd door je AI
+      document: PDF
+      vat_line: Btw %{vat} · %{total} incl. btw
+      edit: Bewerken
+      delete: Verwijderen
+      delete_title: Deze factuur verwijderen?
+      delete_body: De factuur %{number} van %{date} (%{amount} excl. btw) telt niet meer mee in het budget. De factuur zelf wordt niet aangeraakt.
+      deleted: Factuur verwijderd.
+      saved: Factuur %{number} geregistreerd.
+      updated: Factuur bijgewerkt.
+      form:
+        new_title: Een factuur registreren
+        edit_title: De factuur bewerken
+        number: Nummer
+        number_placeholder: 2026-042
+        issued_on: Factuurdatum
+        paid_on: Betaald op
+        paid_on_hint: Laat leeg zolang ze niet betaald is.
+        items: Bedrag excl. btw, post per post
+        items_hint: Vooraf ingevuld met wat nog te factureren is. Zet 0 voor een post die de factuur niet dekt.
+        vat: Btw
+        vat_hint: "Berekend aan 21 % (6 % voor de planten): verbeter het volgens je factuur."
+        total: "%{amount} excl. btw · %{total} incl. btw"
+        note: Notitie
+        note_hint: Voorschot, saldo, wat de factuur dekt…
+        document: De factuur (pdf)
+        document_keep: "%{name} is bijgevoegd."
+        document_remove: Verwijderen
+        document_take: De pdf van de factuur toevoegen
+        amount_hint: Vul minstens één bedrag in.
+        save: Opslaan
+        update: Bijwerken
+        cancel: Annuleren
+    sharing:
+      title: Tonen aan de klant
+      off: De klant ziet niets van deze pagina.
+      on: De klant ziet de voortgang van elke fase in %, de uitgaven en wie ze betaalt, en kan zijn eigen aankopen toevoegen. Nooit de namen, de uren of de tarieven.
+      no_viewers: "Nog niemand leest deze kaart: nodig de klant uit als lezer via « Delen »."
+      turned_on: De klant ziet nu de voortgang en de uitgaven.
+      turned_off: De klant ziet deze pagina niet meer.
+    client:
+      page_title: Voortgang · %{map}
+      title: Voortgang van het project
+      intro: Waar elke fase van je project met %{team} staat, en wat er voor je tuin is uitgegeven.
+      intro_no_team: Waar elke fase van je project staat, en wat er voor je tuin is uitgegeven.
+      phases_title: De fasen
+      from_version: Volgens offerte %{version}
+      no_phases: De voortgang verschijnt hier zodra de offerte aanvaard is.
+      pct: "%{pct} %"
+      not_started: Nog niet begonnen
+      last_on: laatst langsgekomen op %{date}
+      budget_title: Het budget
+      budget_intro: Voor elke post van de offerte wat al gefactureerd is en wat nog te factureren is. Bedragen excl. btw, zoals op de offerte en de facturen.
+      expenses_title: De uitgaven
+      expenses_intro: "Wat er voor je tuin gekocht is, en wie het betaald heeft. Het bedrag van wat het team koopt, staat op zijn factuur. Je kunt je eigen aankopen toevoegen: ze tellen mee in het project."
+      own_total: Je aankopen
+      lines:
+        one: 1 aankoop
+        other: "%{count} aankopen"
+      empty: Nog geen uitgave genoteerd.
+      payers:
+        rebilled: Op je factuur
+        team: Aangeboden door %{team}
+        team_fallback: Aangeboden door het bureau
+        client: Je aankopen
+        designer: Voorgeschoten door het team
+    statement:
+      page_title: Prestatieoverzicht
+      title: Prestatieoverzicht
+      not_fiscal: "Geen fiscaal document: bij je factuur te voegen."
+      designer: Dienstverlener
+      bill_to: Ontvanger
+      period: Periode
+      period_value: van %{from} tot %{to}
+      generated_on: Opgemaakt op %{date}
+      offer: offerte %{version}
+      date: Dag
+      phase: Fase
+      what: Wat er gedaan is
+      hours: Uren
+      km: Km
+      project_total: Totaal van het project
+      total: Totaal
+      trips_title: Ritten
+      trip_route: "%{from} → %{to}"
+      non_billable_title: Niet gefactureerde uren (ter info)
+      empty: Niets te factureren voor deze ontvanger in deze periode.
+      from: Van
+      to: Tot
+      apply: Periode wijzigen
+      print: Afdrukken of opslaan als pdf
+      print_short: PDF
+      back: Mijn uren
+      mark_title: Zodra je factuur gemaakt is
+      mark_body: "Noteer het nummer: deze uren gaan naar « Gefactureerd » en veranderen niet meer."
+      invoice_number: Nr. van je factuur
+      mark: Markeren als gefactureerd
+      marked:
+        one: 1 regel gemarkeerd als gefactureerd.
+        other: "%{count} regels gemarkeerd als gefactureerd."
+    duration:
+      hours_minutes: "%{hours} u %{minutes}"
+      hours: "%{hours} u"
+      minutes: "%{minutes} min"
+  activerecord:
+    models:
+      time_entry: Uren
+      project_expense: Uitgave
+      project_invoice: Factuur
+    attributes:
+      time_entry:
+        worked_on: De dag
+        minutes: De duur
+        phase: De fase
+        non_billable_reason: De reden
+        trip_km: Het aantal kilometers
+      project_expense:
+        spent_on: De datum
+        label: Wat er gekocht is
+        supplier: De leverancier
+        category: De categorie
+        amount_cents: Het bedrag
+        vat_rate: Het btw-tarief
+        paid_by: Wie betaalt
+        receipt: Het bewijsstuk
+      project_invoice:
+        number: Het nummer
+        issued_on: De datum
+        paid_on: De betaaldatum
+        services_cents: Het bedrag van de prestaties
+        expenses_cents: Het bedrag van de kosten
+        plants_cents: Het bedrag van de planten
+        implementation_cents: Het bedrag van de uitvoering
+        vat_cents: De btw
+        document: De factuur
+    errors:
+      models:
+        time_entry:
+          attributes:
+            minutes:
+              steps: wordt per kwartier genoteerd (%{step} min)
+            worked_on:
+              future: kan niet meer dan een week in de toekomst liggen
+        project_expense:
+          attributes:
+            spent_on:
+              future: kan niet meer dan een maand in de toekomst liggen
+            receipt:
+              content_type: moet een foto (JPEG, PNG, WebP, HEIC) of een pdf zijn
+              too_big: is te groot (hoogstens 15 MB)
+        project_invoice:
+          attributes:
+            base:
+              nothing_invoiced: Vul het bedrag van minstens één post in.
+            number:
+              taken: is al geregistreerd voor dit project
+            issued_on:
+              future: kan niet meer dan een maand in de toekomst liggen
+            paid_on:
+              before_issue: kan niet vóór de factuurdatum liggen
+            document:
+              content_type: moet een pdf of een foto (JPEG, PNG, WebP) zijn
+              too_big: is te groot (hoogstens 15 MB)

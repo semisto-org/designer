@@ -1,0 +1,131 @@
+nl:
+  activerecord:
+    models:
+      implementation_phase: Fase
+    attributes:
+      implementation_phase:
+        name: De naam van de fase
+        starts_on: Het begin
+        ends_on: Het einde
+        notes: De notities
+        hours_override: De uren
+        other_costs_cents: De andere kosten
+    errors:
+      models:
+        implementation_phase:
+          attributes:
+            ends_on:
+              after_start: moet na het begin komen
+          too_many: Een kaart telt maximaal 20 fasen.
+  implementation:
+    page_title: Uitvoering · %{map}
+    title: Uitvoering
+    intro: "Een voedselbos bouw je in stappen, elk in zijn seizoen: water en grond als de bodem droog is, hagen en bomen tijdens de winterrust, te beginnen dicht bij het huis. Zet hier wat er nog te doen is, fase per fase, en kijk of het haalbaar is met je tijd en je budget."
+    read_only: Je kunt dit plan lezen. Om het te wijzigen, vraag je het aan een bewerker van de kaart.
+    errors:
+      generic: Dat is niet gelukt. Probeer het zo meteen opnieuw.
+      stale: Iemand heeft deze fase net gewijzigd. Hier is de laatste versie.
+    totals:
+      hours: ≈ %{hours} u werk
+      cost: "%{cost} gepland"
+      progress: "%{done} van %{count} uitgevoerd"
+    sheet:
+      hours_per_week: Je projectfiche vermeldt %{hours} u per week.
+      seasons: "Beschikbaar: %{seasons}."
+      missing: "Vermeld in de projectfiche hoeveel uren per week je kunt geven, en wanneer: dan zegt het plan je of elke fase haalbaar is."
+      open: Projectfiche openen
+      budget: "Opgegeven startbudget: tot %{cap}"
+    seasons:
+      winter: winter
+      spring: lente
+      summer: zomer
+      autumn: herfst
+    empty:
+      title: Nog geen fasen
+      body: "Terranova kan je ontwerp ordenen zoals een permacultuurontwerper dat doet: eerst water, grond en toegang, dan de hagen, de structuurbomen en hun ondersteunende planten, de lage lagen in de lente, en de fruitbomen de winter daarna, als de beschutting er staat."
+      nothing: Er staat nog niets als « Gepland » op de kaart. Teken je ontwerp, of markeer wat er nog te doen is als « Gepland ».
+      propose: Een fasering voorstellen
+      add: Zelf een fase maken
+    propose_again: De rest ordenen
+    add_phase: Fase toevoegen
+    new_phase_name: Nieuwe fase
+    proposed: "%{assigned} elementen geordend in %{created} nieuwe fasen."
+    proposed_none: "%{assigned} elementen geordend in de bestaande fasen."
+    timeline:
+      title: De werkkalender
+      planting_window: Planten met blote wortel (november tot maart)
+    phase:
+      from_to: "%{from} → %{to}"
+      starts_on: Begin
+      ends_on: Einde
+      notes: Notities
+      notes_placeholder: Wie helpt, welk materiaal huren, waar de planten bestellen…
+      hours: Werk
+      hours_estimate: ≈ %{hours} u geschat
+      hours_override: Mijn schatting (u)
+      hours_override_hint: Vervangt de schatting van Terranova, die rekent met handwerk.
+      available: "%{hours} u beschikbaar in de periode"
+      cost: Budget
+      plants_cost: "Planten: %{cost}"
+      unpriced: "%{count} planten zonder prijs in de plantenlijst"
+      other_costs: Andere kosten (€)
+      other_costs_hint: Huur van een graafmachine, palen, mulch, omheining…
+      progress: "%{done} van %{count} uitgevoerd"
+      empty: Nog niets in deze fase.
+      delete: Fase verwijderen
+      delete_confirm: « %{name} » verwijderen?
+      delete_body: De elementen blijven op de kaart, buiten een fase.
+      rename: Naam van de fase
+      details: Data, notities en schattingen
+    groups:
+      done: "%{done} gedaan"
+      machine: Machinaal
+      unknown: Nog te schatten
+      hours: ≈ %{hours} u
+      move: Verplaatsen naar…
+      put: Zetten in…
+      none: Buiten fase
+      unknown_plant: Plant zonder soort
+      per:
+        m: "%{quantity} m"
+        m2: "%{quantity} m²"
+    unassigned:
+      title: Nog niet in een fase
+      body: Wat er nog te doen is en nog geen seizoen heeft.
+    advice:
+      season:
+        dry: "%{count} grond- of waterwerken vallen buiten de nazomer en de herfst. Graaf als de bodem droog is: dan draagt hij de machines en wordt de grond niet verdicht."
+        dormant: "%{count} hagen, bomen of struiken vallen buiten de winterrust. Plant ze van november tot maart: met blote wortel slaan ze beter aan en kosten ze minder."
+        spring: "%{count} vaste planten of bodembedekkers vallen buiten de lente en de vroege herfst, wanneer de bodem nog warm en vochtig is."
+      machine:
+        one: "Eén werk gebeurt machinaal: reserveer de graafmachine of de aannemer op tijd, voor de nazomer."
+        other: "%{count} werken gebeuren machinaal: reserveer de graafmachine of de aannemer op tijd, voor de nazomer."
+      time: Deze fase vraagt ongeveer %{weeks} weken op jouw tempo, meer dan de periode toelaat (%{available} u beschikbaar). Spreid ze, laat je helpen, of begin met een kleiner hoekje dicht bij het huis.
+      availability: Deze fase valt in een seizoen waarin je zei niet beschikbaar te zijn (%{seasons}).
+      drawn_as_existing:
+        one: Eén element van je ontwerp is getekend alsof het er al is. Wat er nog te doen is, moet « Gepland » zijn om in het plan te komen.
+        other: "%{count} elementen van je ontwerp zijn getekend alsof ze er al zijn. Wat er nog te doen is, moet « Gepland » zijn om in het plan te komen."
+      drawn_as_existing_action: Op « Gepland » zetten
+      budget: Het eerste jaar kost ongeveer %{cost}, meer dan het startbudget van je projectfiche (%{cap}). Je kunt een deel naar het volgende jaar verschuiven.
+    proposal:
+      phases:
+        earth: Water, grond en toegang
+        structure: Hagen, windschermen en structuurbomen
+        understory: Bodembedekkers en vaste planten
+        fruit: Fruitbomen en struiken
+      notes:
+        earth: "Nazomer en herfst: de bodem is droog, draagt de machines en laat zich bewerken zonder te verdichten. Eerst poelen, wadi's, paden, terpen en schuilplaatsen, zodat het water op zijn plaats is vóór de planten."
+        structure: "Eerste winter: hagen, windschermen en grote bomen hebben de meeste tijd nodig om te groeien. De stikstofbinders en pioniers die je samen met hen plant, zullen de fruitbomen beschutten en voeden."
+        understory: "Lente: vaste planten en bodembedekkers sluiten de bodem aan de voet van hagen en bomen, vóór de hitte."
+        fruit: "Winter daarna: fruitbomen en struiken komen onder de beschutting van de ondersteunende planten, die een jaar de tijd hadden om zich te vestigen."
+    drafts:
+      title: Voorgesteld door je AI
+      why: "Waarom:"
+      accept: Fase aanvaarden
+      reject: Weigeren
+    section:
+      title: Uitvoering
+      phase: Werkfase
+      none: Nog geen fase
+      open: Uitvoeringsplan bekijken
+      no_phases: Nog geen fasen.

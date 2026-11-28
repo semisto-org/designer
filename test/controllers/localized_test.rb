@@ -51,7 +51,8 @@ class LocalizedTest < ActionDispatch::IntegrationTest
   test "a string not yet in Dutch shows in French" do
     I18n.with_locale(:nl) do
       assert_equal "Taal", I18n.t("languages.label")
-      assert_equal I18n.t("billing.title", locale: :fr), I18n.t("billing.title")
+      I18n.backend.store_translations(:fr, localized_test: { french_only: "Seulement en français" })
+      assert_equal "Seulement en français", I18n.t("localized_test.french_only")
     end
   end
 

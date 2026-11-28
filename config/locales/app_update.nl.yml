@@ -1,0 +1,6 @@
+nl:
+  app_update:
+    title: Er is een nieuwe versie van Terranova opgeschoten.
+    detail: Herlaad de pagina als je klaar bent met wat je aan het doen bent.
+    reload: Herladen
+    later: Later

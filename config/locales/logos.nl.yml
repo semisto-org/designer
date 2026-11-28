@@ -1,0 +1,17 @@
+nl:
+  logos:
+    title: Logo van de documenten
+    team_intro: Het staat bovenaan de documenten van de kaarten van het team, op het scherm en in hun pdf's.
+    account_intro: Het staat bovenaan de documenten van je kaarten, op het scherm en in hun pdf's (behalve op de kaarten van een team dat een eigen logo heeft).
+    hint: PNG, JPEG of WebP, hoogstens 2 MB. Een transparante achtergrond oogt beter op papier.
+    none: "Nog geen logo: de documenten hebben een sobere koptekst."
+    choose: Een logo kiezen
+    change: Ander logo kiezen
+    remove: Verwijderen
+    uploading: Versturen…
+    saved: Logo opgeslagen.
+    removed: Logo verwijderd.
+    errors:
+      missing: Kies een afbeelding.
+      type: Kies een PNG-, JPEG- of WebP-afbeelding.
+      size: De afbeelding is groter dan %{max} MB.

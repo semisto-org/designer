@@ -1,6 +1,6 @@
 # Public website in Dutch (twin of site.fr.yml, same keys): home, features,
-# pricing, drone mission, open source. Standard Dutch, « je ». The legal
-# pages (site.legal) are not translated yet: they show in French.
+# pricing, drone mission, open source, and the legal pages (site.legal).
+# Standard Dutch, « je ».
 nl:
   site:
     seo:
@@ -125,7 +125,7 @@ nl:
         title: "Je terrein staat al op de kaart."
         body: "Alleen het adres ontbreekt nog. Je ziet het meteen, zonder account, en daarna beslis je of je het bewaart."
       story:
-        months: ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober", "november", "december"]
+        months: [ "januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober", "november", "december" ]
         stamp:
           bare: "kaal terrein"
           observe: "we observeren"
@@ -550,37 +550,37 @@ nl:
           bureau: "Team"
         rows:
           - label: "Actieve kaarten tegelijk"
-            values: ["%{free_maps}", "%{yearly_maps}", "%{atelier_maps}", "%{bureau_maps}"]
+            values: [ "%{free_maps}", "%{yearly_maps}", "%{atelier_maps}", "%{bureau_maps}" ]
           - label: "Gearchiveerde kaarten, om te lezen"
-            values: ["no", "yes", "yes", "yes"]
+            values: [ "no", "yes", "yes", "yes" ]
           - label: "Opslag voor foto's en documenten"
-            values: ["%{free_storage} GB", "%{yearly_storage} GB", "%{atelier_storage} GB", "%{bureau_storage} GB"]
+            values: [ "%{free_storage} GB", "%{yearly_storage} GB", "%{atelier_storage} GB", "%{bureau_storage} GB" ]
           - label: "Beelden per maand met « In beeld brengen »"
-            values: ["no", "%{yearly_images}", "%{atelier_images}", "%{bureau_images}"]
+            values: [ "no", "%{yearly_images}", "%{atelier_images}", "%{bureau_images}" ]
           - label: "Genodigde bewerkers zonder limiet"
-            values: ["yes", "yes", "yes", "yes"]
+            values: [ "yes", "yes", "yes", "yes" ]
           - label: "Achtergrondkaart en kaartlagen van de regio"
-            values: ["yes", "yes", "yes", "yes"]
+            values: [ "yes", "yes", "yes", "yes" ]
           - label: "Tekenen, plantenlijst, bestellijst, projectfiche"
-            values: ["yes", "yes", "yes", "yes"]
+            values: [ "yes", "yes", "yes", "yes" ]
           - label: "Reacties en delen"
-            values: ["yes", "yes", "yes", "yes"]
+            values: [ "yes", "yes", "yes", "yes" ]
           - label: "Je AI, alleen lezen (MCP)"
-            values: ["yes", "yes", "yes", "yes"]
+            values: [ "yes", "yes", "yes", "yes" ]
           - label: "Andere kaarten dan de eerste"
-            values: ["no", "yes", "yes", "yes"]
+            values: [ "no", "yes", "yes", "yes" ]
           - label: "Pdf op schaal"
-            values: ["no", "yes", "yes", "yes"]
+            values: [ "no", "yes", "yes", "yes" ]
           - label: "Reliëf in 3D, regen, afstroming en zon op je helling"
-            values: ["yes", "yes", "yes", "yes"]
+            values: [ "yes", "yes", "yes", "yes" ]
           - label: "Analyses: toekomstig klimaat en het lezen van de bodem"
-            values: ["no", "yes", "yes", "yes"]
+            values: [ "no", "yes", "yes", "yes" ]
           - label: "Ontwerpen van je AI op de kaart (14 dagen gratis op proef)"
-            values: ["no", "yes", "yes", "yes"]
+            values: [ "no", "yes", "yes", "yes" ]
           - label: "Offertes en tarieven voor je klanten"
-            values: ["no", "no", "yes", "yes"]
+            values: [ "no", "no", "yes", "yes" ]
           - label: "Een heel team op dezelfde kaarten"
-            values: ["no", "no", "no", "yes"]
+            values: [ "no", "no", "no", "yes" ]
       member:
         eyebrow: "Leden van Semisto"
         title: "Home voor %{member} voor leden van Semisto"
@@ -718,3 +718,283 @@ nl:
         body: "Een fout, een idee, een gegevenslaag om toe te voegen? Open een discussie op GitHub of schrijf ons. Bijdragen zijn welkom, van ontwikkelaars en van tuiniers."
         cta: "Een discussie openen"
         url: "https://github.com/semisto-org/designer/issues"
+    legal:
+      updated_on: 27 november 2026
+      privacy:
+        title: Privacybeleid
+        lead: Wat Semisto Terranova verzamelt, waarom, wie het host, hoe lang we het bewaren en hoe je je rechten uitoefent.
+        sections:
+          - title: Wie is verantwoordelijk voor je gegevens?
+            paragraphs:
+              - De verwerkingsverantwoordelijke is Semisto ASBL (vzw), de vereniging die de dienst Semisto Terranova uitgeeft (terranova.semisto.org, voorheen designer.semisto.org).
+              - "Zetel: Fonds d'Ahinvaux 1, 5530 Yvoir, België. Ondernemingsnummer (KBO) en btw-nummer: BE 0790.631.657, RPR Luik, afdeling Namen."
+              - "Voor elke vraag over je gegevens of om je rechten uit te oefenen: %{email}, of per brief naar het adres van de zetel."
+              - "Semisto heeft geen functionaris voor gegevensbescherming aangesteld: de wet verplicht haar daar niet toe, omdat de vereniging geen overheidsinstantie is en haar hoofdactiviteit niet bestaat uit het op grote schaal volgen van personen of het verwerken van gevoelige gegevens. Verzoeken worden behandeld door het team van Semisto op het adres hierboven."
+              - Wanneer een professional of een team Terranova gebruikt om gegevens van de eigen klanten te verzamelen (aanvraagformulier voor een project, gedeelde projectfiche, antwoorden op de eigen formulieren), is die professional of dat team verantwoordelijk voor die gegevens en handelt Semisto in zijn opdracht (zie « De gegevens die professionals met Terranova verzamelen »).
+          - title: Welke gegevens verzamelen we?
+            items:
+              - "Je account: je e-mailadres, je naam, en je profielfoto als je je aanmeldt met Google of er zelf een kiest. Als je je aanmeldt met Apple, ontvangen we je naam (één keer) en je e-mailadres, of het doorstuuradres dat Apple voor je aanmaakt als je ervoor kiest het jouwe te verbergen. Als je een wachtwoord kiest, bewaren we daarvan alleen een versleutelde hash."
+              - "Je profiel: als je voor anderen ontwerpt, het soort account (particulier of professional), je ondernemings- of btw-nummer en je logo, voor correcte facturen en documenten."
+              - "Je inhoud: de kaarten, omtrekken, percelen, tekeningen, aanplantingen, notities, projectfiches, taken, oogstboekjes, opmerkingen, documenten, foto's en video's die je aanmaakt of toevoegt. Voor de formules Pro en Team ook de tijd, de ritten en de uitgaven die op een project genoteerd worden, en de facturen aan de klant die het team daar registreert (nummer, datum, bedragen, pdf). Een foto behoudt de plaats en de datum waarop ze genomen is, die dienen om ze op de kaart te plaatsen; het originele bestand, met al zijn metagegevens, wordt alleen aan de bewerkers van de kaart getoond, andere personen zien alleen versies zonder metagegevens."
+              - "De personen die je uitnodigt: het e-mailadres van de personen met wie je een kaart deelt, die je in een team uitnodigt of aan wie je een taak toevertrouwt."
+              - "Je betalingen: de gekochte formule, het bedrag, de btw, de datum, de eventuele promotiecode en het factuuradres. De betaling zelf wordt verwerkt door Stripe: we zien noch bewaren je kaartnummer. Als je vraagt om op factuur te betalen, ontvangen we ook de naam en het adres van de organisatie, haar ondernemingsnummer, het e-mailadres voor de facturatie en het bestelbonnummer."
+              - "Je verzoeken: wat je ons schrijft (ondersteuning, verwijdering van je account, bestelling van planten, dronemissie, aanvraag voor aanleg of cobeheer) en onze antwoorden."
+              - "Je feedback: het bericht dat je via « Feedback? » stuurt, de pagina en in voorkomend geval de kaart waarop je was, een technische beschrijving van je browser (naam en versie, grootte van het scherm en van het venster, taal en tijdzone), de versie van Terranova, en als je dat kiest, de schermafbeelding die je bijsnijdt en annoteert en je toestemming om je te bellen; daarna de status die we eraan geven en ons antwoord."
+              - "Tijdens de bèta, en alleen als je dat aanvaardt: de opname van je eerste sessies door Sentry (de schermen, de klikken en de getoonde kaart), alleen gekoppeld aan het nummer van je account, nooit aan je naam of je e-mailadres. Wat je typt, je teksten, je foto's en video's, en de namen en adressen van andere personen blijven gemaskeerd. De vraag wordt je één keer gesteld, en je kunt van gedachten veranderen in « Mijn account »."
+              - "Technische gegevens: het IP-adres en de browser die bij elke aanmelding op je account gebruikt worden, en de serverlogboeken, nuttig voor de beveiliging en het oplossen van problemen."
+              - "De datum van je laatste activiteit op Semisto Terranova (website, mobiele app of gekoppelde AI-assistent), op enkele minuten na: de leden van je teams zien die op de teampagina, om te weten wie de projecten opvolgt; ze wordt samen met je account gewist."
+              - "Een proef « En bij jou? », zonder account: het adres dat je typt, de gekozen percelen en wat Terranova van het terrein leest (helling, oriëntatie). Als je daarna een account aanmaakt, wordt de proef je eerste kaart; anders wordt ze na 48 uur gewist."
+              - Als je een account aanmaakt nadat je een gepubliceerde kaart hebt bekeken, noteren we van welke kaart je komt. De auteur ervan ziet alleen een aantal (« 2 zijn aan hun eigen begonnen »), nooit je naam; op dezelfde manier ziet hij het aantal bezoeken aan zijn kaart, zonder iets dat de bezoekers identificeert.
+              - "In de mobiele app, als je dat toestaat: de positie van je telefoon, om je op het plan te situeren, een foto te plaatsen of een spoor op te nemen langs een haag of een grens (ook met het scherm uit, tijdens de opname van een spoor die je zelf gestart hebt), en de camera en de microfoon, voor de foto's en video's die je maakt."
+            outro: "Terranova heeft geen gevoelige gegevens nodig (gezondheid, overtuigingen, afkomst…): zet ze niet in je kaarten, je notities of je opmerkingen. We doen niet aan profilering voor reclame en we verkopen geen gegevens."
+          - title: Wat we van Google ontvangen
+            paragraphs:
+              - "Als je kiest voor « Doorgaan met Google », bezorgt Google ons alleen je naam, je e-mailadres en je profielfoto. We vragen nergens anders toegang toe: niet tot je e-mails, je contacten, je bestanden of je agenda."
+              - We gebruiken deze informatie om je Semisto Terranova-account aan te maken, je te herkennen als je terugkomt, je naam en je foto te tonen aan jou en aan de personen met wie je een kaart deelt, en je te schrijven over je account (aanmeldlink, facturen, herinneringen).
+              - We verkopen deze informatie niet, gebruiken ze niet voor reclame, geven ze aan geen enkele derde door buiten de dienstverleners die verderop vermeld staan, en gebruiken ze niet om modellen voor artificiële intelligentie te trainen.
+              - Het gebruik van informatie die van de API's van Google ontvangen wordt, voldoet aan het beleid voor gebruikersgegevens van de API-diensten van Google (Google API Services User Data Policy), met inbegrip van de vereisten voor beperkt gebruik (Limited Use).
+              - Je kunt deze toegang op elk moment intrekken via de instellingen van je Google-account (myaccount.google.com/permissions); je Semisto Terranova-account blijft bruikbaar met een aanmeldlink die per e-mail verstuurd wordt. Om ook de reeds ontvangen informatie te wissen, vraag je de verwijdering van je account aan via « Mijn account » of schrijf je naar %{email}.
+          - title: Wat we van Apple ontvangen
+            paragraphs:
+              - Als je kiest voor « Doorgaan met Apple », bezorgt Apple ons een identificatiecode die eigen is aan Semisto Terranova, je e-mailadres (of een doorstuuradres dat onze berichten naar jou doorstuurt, als je het jouwe verbergt) en, alleen bij de eerste aanmelding, je naam. We ontvangen niets anders.
+              - "We gebruiken ze zoals de gegevens die we van Google ontvangen: je account aanmaken, je herkennen, je naam tonen aan de personen met wie je een kaart deelt, en je schrijven over je account. We verkopen ze niet, gebruiken ze niet voor reclame en geven ze aan geen enkele derde door buiten de dienstverleners die verderop vermeld staan."
+              - Je kunt deze toegang op elk moment intrekken in de instellingen van je Apple ID (« Log in met Apple »); je Semisto Terranova-account blijft bruikbaar met een aanmeldlink die per e-mail verstuurd wordt. Om ook de reeds ontvangen informatie te wissen, vraag je de verwijdering van je account aan via « Mijn account » of schrijf je naar %{email}.
+          - title: Waarom, en op welke rechtsgrond?
+            items:
+              - "De dienst leveren die je gevraagd hebt (je kaarten aanmaken, delen, publiceren, je aanmelden, je de e-mails van de dienst sturen, je verzoeken beantwoorden): de uitvoering van de overeenkomst tussen ons (artikel 6.1.b van de AVG)."
+              - "De proef « En bij jou? » zonder account: precontractuele maatregelen die op jouw verzoek genomen worden (artikel 6.1.b). Als je je e-mailadres achterlaat om de proef te bewaren, wordt op dat adres een account aangemaakt en wordt je een aanmeldlink gestuurd."
+              - "Nagaan of je lid bent van Semisto en je lidgeld in orde is, om je automatisch de ledenprijs van Home toe te kennen: ons gerechtvaardigd belang om die prijs toe te passen zonder je om een bewijs te vragen (artikel 6.1.f). Wanneer de facturatiepagina opent of bij de betaling, wordt je e-mailadres naar de interne beheertoepassing van Semisto gestuurd, die alleen ja of nee antwoordt en tot welke datum; het antwoord wordt maar tien minuten bewaard. Je kunt je daartegen verzetten door ons te schrijven: je betaalt dan de normale prijs, of we controleren je lidmaatschap op een andere manier."
+              - "Factureren, de wettelijke facturen uitreiken (ook via het Peppol-netwerk voor Belgische ondernemingen) en de boekhouding voeren: onze wettelijke boekhoudkundige en fiscale verplichtingen (artikel 6.1.c)."
+              - "Je verwittigen van het verstrijken van je formule, het einde van een proefperiode of de verlenging van een abonnement: de uitvoering van de overeenkomst en, in voorkomend geval, onze wettelijke verplichtingen tegenover consumenten."
+              - "De dienst beveiligen, fouten opsporen en verhelpen (waaronder de foutopvolging door Sentry), misbruik en meldingen van illegale inhoud voorkomen en behandelen: ons gerechtvaardigd belang en onze wettelijke verplichtingen (artikel 6.1.c en f)."
+              - "Je feedback lezen en je antwoorden: ons gerechtvaardigd belang om de dienst te verbeteren (artikel 6.1.f)."
+              - "Je eerste sessies opnemen tijdens de bèta, om te zien waar de dienst doet aarzelen: je toestemming (artikel 6.1.a), die je op elk moment kunt intrekken in « Mijn account »."
+              - "De bezoeken aan de website anoniem tellen met Plausible, en de bezoeken en registraties die van een gepubliceerde kaart komen tellen om het aantal aan de auteur ervan te tonen: ons gerechtvaardigd belang om te weten welke pagina's helpen en om een auteur te tonen dat zijn kaart inspireert, zonder iemand te identificeren (artikel 6.1.f)."
+              - "Je aanplantingen tonen aan andere tuiniers (« Eigenaars van de plek ») en verzoeken tot vermeerdering ontvangen: je toestemming, die je op elk moment kunt intrekken door het delen uit te schakelen (artikel 6.1.a)."
+              - "Semisto naar je kaart laten kijken wanneer je haar om planten, een aanleg of een cobeheer vraagt: je toestemming, gegeven met het verzoek (artikel 6.1.a)."
+              - "Je schrijven over nieuwigheden van Terranova of activiteiten van Semisto: dat doen we vandaag niet. De nieuwigheden worden in de app getoond. Mochten we ooit een nieuwsbrief starten, dan vragen we eerst je toestemming, en met elk bericht zou je je kunnen uitschrijven."
+            outro: Terranova neemt geen enkel besluit dat uitsluitend gebaseerd is op geautomatiseerde verwerking en dat rechtsgevolgen voor je heeft of je anderszins in aanmerkelijke mate treft (artikel 22 van de AVG).
+          - title: Gedeelde kaarten, teams en gepubliceerde kaarten
+            items:
+              - "Een kaart is alleen zichtbaar voor jou en voor de personen die je erop uitnodigt: bewerkers, lezers (die opmerkingen kunnen maken) en leden van het team van de kaart. Zij zien je naam, je profielfoto en je bijdragen op die kaart."
+              - Een deellink opent de kaart voor iedereen die hem ontvangt, met de gekozen rol; je kunt hem op elk moment uitschakelen of vernieuwen.
+              - "Een gepubliceerde kaart is zonder account zichtbaar voor iedereen die het adres ervan heeft. Ze toont wat je gekozen hebt; het adres, de netwerken (water, gas, elektriciteit, kabels), de notities en de namen van de zones zijn standaard verborgen. Haar omtrek, op een achtergrondkaart, maakt het wel mogelijk de plek te herkennen: publiceer met kennis van zaken. Zoekmachines wordt gevraagd haar niet te indexeren, en je kunt haar op elk moment depubliceren of haar adres wijzigen."
+              - Als je je aanplantingen deelt als eigenaar van de plek, zien de andere tuiniers de soorten en rassen die in de grond staan, sinds wanneer, de regio en een afstand afgerond op 5 km; nooit de naam van de kaart, haar adres, haar precieze ligging of haar deelnemers. E-mailadressen worden alleen uitgewisseld als je een verzoek tot vermeerdering aanvaardt.
+          - title: De gegevens die professionals met Terranova verzamelen
+            paragraphs:
+              - "Een professional of een team kan Terranova voor het eigen werk gebruiken: een openbaar aanvraagformulier voor een project, een projectfiche die klanten moeten invullen, antwoorden op de eigen formulieren (bijvoorbeeld Tally) die in een kaart opgeborgen worden, prijsoffertes."
+              - "Als je zo'n formulier invult, is die professional of dat team verantwoordelijk voor je gegevens: richt je eerst tot hem om je rechten uit te oefenen. Semisto host ze in zijn opdracht, volgens zijn instructies, zonder ze voor zichzelf te gebruiken, en helpt je als hij je niet antwoordt."
+          - title: Terranova en artificiële intelligentie
+            items:
+              - Aan de kant van Semisto leest geen enkele artificiële intelligentie je kaarten. Als je je eigen AI-assistent (Claude, ChatGPT, Le Chat of een andere) via het MCP-protocol aan je kaarten koppelt, kies jij hem, beslis jij wat hij mag lezen of voorstellen, en kun jij zijn toegang op elk moment intrekken via « Mijn account ». Wat je assistent doet met de gegevens die hij leest, valt onder je overeenkomst met zijn aanbieder. De gevoelige netwerken worden hem niet getoond.
+              - "De voorstellen van een AI blijven voorstellen: er verandert niets op je kaart voordat een persoon ze aanvaardt."
+              - "« In beeld brengen »: wanneer je erom vraagt, wordt de foto van je terrein, met de schets die je erop getekend hebt en je instructies, doorgegeven aan Magnific (Freepik Company, Spanje), dat ze laat schilderen door het Gemini-model van Google. Magnific downloadt ze via een ondertekende link die een uur geldig is. We geven Magnific noch je naam noch je e-mailadres door. Gebruik liever geen foto's waarop personen herkenbaar zijn."
+              - "Een plant identificeren via een foto: wanneer je erom vraagt, worden de gekozen foto's (één tot vijf) naar Pl@ntNet gestuurd, een dienst voor plantenidentificatie die voortkomt uit Frans openbaar onderzoek en antwoordt met een lijst van waarschijnlijke soorten. Ze worden eerst verkleind in je browser, wat in principe hun metagegevens wist, waaronder de gps-positie. Terranova bewaart deze foto's niet."
+              - "De controle van de plantencatalogus (Jev, van TypeSafe) betreft alleen de fiches van de soorten: er worden geen persoonsgegevens aan doorgegeven."
+          - title: Wie ontvangt je gegevens?
+            paragraphs:
+              - "We doen een beroep op dienstverleners (verwerkers), die je gegevens alleen in onze opdracht en volgens onze instructies verwerken:"
+            items:
+              - "Infomaniak (Zwitserland): opslag van je foto's, video's en documenten (Public Cloud, in Genève) en van hun reservekopieën (Swiss Backup)."
+              - "Infomaniak (Zwitserland): de server waarop de dienst en zijn databank draaien, een virtuele privéserver die voorbehouden is aan Semisto en door haar beheerd wordt."
+              - "Cloudflare: netwerk dat de website beschermt tegen aanvallen en het verkeer tussen je browser en onze server doorgeeft; het ziet je IP-adres en de gevraagde pagina's passeren."
+              - "Amazon Web Services (Amazon Simple Email Service): versturen van de e-mails van de dienst (aanmeldlinks, uitnodigingen, opmerkingen, facturen, herinneringen)."
+              - "Sentry: opvolging van de fouten van de server, de browser en de mobiele app. Het ontvangt de technische beschrijving van een fout (pagina, browser, bericht), zo ingesteld dat je naam en je e-mailadres er niet in staan; en, alleen als je dat aanvaardt, de opname van je eerste sessies, met een kopie van de feedback die tijdens een opgenomen sessie verstuurd is."
+              - "Stripe: betaling, facturatie, berekening van de btw en portaal voor het beheer van het abonnement. Voor fraudebestrijding en zijn eigen wettelijke verplichtingen treedt Stripe ook op als zelfstandige verwerkingsverantwoordelijke."
+              - "Billit (België): alleen voor Belgische ondernemingen die hun btw-nummer opgeven, uitreiking van de wettelijke factuur en verzending via het Peppol-netwerk of per e-mail (naam, factuuradres, btw-nummer, e-mail, bedragen)."
+              - "Magnific (Spanje), en Google voor het beeldmodel: alleen als je « In beeld brengen » gebruikt."
+              - "Pl@ntNet (Frankrijk): alleen als je vraagt een plant via een foto te identificeren."
+              - "De cartografische diensten en diensten met openbare gegevens (bijvoorbeeld de Service public de Wallonie, Urbis, Digitaal Vlaanderen, de FOD Financiën, het IGN, geoportail.lu, het Europees Milieuagentschap, ISRIC, Copernicus, OpenFreeMap, OpenStreetMap, het KMI, MET Norway, GBIF, Géorisques): om de achtergrondkaarten en de lagen te tonen en om je terrein te lezen (reliëf, bodem, klimaat, kadaster, regels), ontvangen ze de getoonde zone of de coördinaten van het terrein, en het IP-adres van je browser of van onze server. Ze ontvangen noch je naam noch je e-mailadres."
+              - "Het zoeken naar adressen (Nominatim, van OpenStreetMap, en Photon, van Komoot, als reserve; in Wallonië eerst het adressenregister van de Service public de Wallonie, in Frankrijk de Base Adresse Nationale): het ontvangt vanaf onze server de tekst die je typt om je terrein te vinden, of het adres dat je AI-assistent zoekt."
+            outro: "Ontvangen ook je gegevens, als verantwoordelijken voor hun eigen verwerking: Google of Apple, als je je via hen aanmeldt; je AI-assistent, als je hem koppelt; de personen met wie je een kaart deelt. Binnen Semisto hebben alleen de personen die het nodig hebben er toegang toe: het team kan zich op je account aanmelden om een probleem op te lossen dat je meldt of een misbruik aan te pakken, gedurende hoogstens een uur; elke toegang wordt met de reden ervan gelogd. Tijdens de lanceringsfase ontvangt het team ook een kopie van de e-mails die de dienst je stuurt, nooit die van de aanmeldlinks en -codes, om na te gaan of ze juist en nuttig zijn (ons gerechtvaardigd belang); deze kopieën volgen de bewaartermijn van je contacten met ons. We geven alleen gegevens door aan de autoriteiten als de wet ons daartoe verplicht."
+          - title: Verlaten je gegevens de Europese Unie?
+            paragraphs:
+              - De dienst, zijn databank, je foto's, video's en documenten worden in Zwitserland gehost, bij Infomaniak. De Europese Commissie erkent dat Zwitserland een passend beschermingsniveau voor gegevens biedt (adequaatheidsbesluit).
+              - "Sommige dienstverleners zijn gevestigd in de Verenigde Staten of kunnen daar gegevens verwerken: Sentry (waarvan de gegevens in de Verenigde Staten gehost worden), Cloudflare, Stripe, Amazon Web Services, Google en Apple. Deze doorgiften berusten op het adequaatheidsbesluit van de Commissie voor ondernemingen die gecertificeerd zijn onder het EU-VS-kader voor gegevensbescherming, of anders op de modelcontractbepalingen van de Europese Commissie. Je kunt ons een kopie van deze waarborgen vragen via %{email}."
+          - title: Hoe lang bewaren we ze?
+            items:
+              - "Je account, je kaarten en je bestanden: zolang je account bestaat. Na je verzoek tot verwijdering worden ze binnen de maand uit de dienst gewist, en uiterlijk 90 dagen na die wissing uit onze reservekopieën."
+              - "Een element dat van een kaart verwijderd is: 30 dagen in de prullenbak van de kaart, van waaruit je het kunt herstellen, daarna wordt het gewist."
+              - "De boekhoudstukken (facturen, betalingen, verzoeken om op factuur te betalen): 10 jaar vanaf 1 januari na de afsluiting van het boekjaar, zoals het Belgische recht vereist, ook na de verwijdering van het account."
+              - "De betalingsmeldingen die van Stripe ontvangen worden: 90 dagen."
+              - "Het IP-adres en de browser van een aanmelding: zolang die aanmelding open blijft, en hoogstens 12 maanden na je laatste bezoek; ze worden gewist wanneer je je afmeldt, wanneer je account verwijderd wordt, of na een jaar zonder bezoek."
+              - "De serverlogboeken: hoogstens 12 maanden. De foutrapporten bij Sentry: hoogstens 90 dagen."
+              - "De aanmeldlinks en -codes: 20 minuten, en ze dienen maar één keer."
+              - "Een proef « En bij jou? » die geen kaart geworden is: 48 uur, daarna wordt ze gewist bij de opschoning van de volgende nacht."
+              - "Een account dat op je adres aangemaakt is (om een proef te bewaren of een aanmeldlink te ontvangen) maar nooit geopend: 30 dagen, daarna wordt het gewist."
+              - "Een bestand dat je AI-assistent verstuurd heeft en dat nooit aan een kaart gekoppeld is: 24 uur."
+              - "Je contacten met ons (ondersteuning, verzoeken): de tijd om ze te behandelen, daarna hoogstens 3 jaar om een spoor te bewaren van wat afgesproken is, tenzij ze deel uitmaken van de boekhoudstukken."
+              - "Je feedback: zolang je account bestaat."
+              - "De opgenomen sessies: hoogstens 90 dagen, bij Sentry. Om ze eerder te laten wissen, schrijf je ons."
+              - "De bezoekstatistieken: ze bevatten geen persoonsgegevens."
+          - title: Cookies en opslag op je toestel
+            paragraphs:
+              - "Terranova gebruikt geen reclamecookies, geen cookies voor bezoekersmeting en geen trackers van derden. Het plaatst alleen cookies die nodig zijn voor de werking van de dienst die je vraagt, waarvoor geen toestemming nodig is:"
+            items:
+              - "De sessiecookie van de app: ze beschermt de formulieren tegen vervalste verzoeken, houdt je lopende proef « En bij jou? » bij en onthoudt, wanneer je een gepubliceerde kaart opent, welke gepubliceerde kaarten je in deze browsersessie al gezien hebt, om je bezoek maar één keer te tellen en een eventuele registratie te koppelen aan de kaart die je hierheen bracht. Ze wordt gewist wanneer je de browser sluit."
+              - "De aanmeldcookie (session_id): ze houdt je aangemeld. Ze blijft in je browser tot je je afmeldt, en hoogstens een jaar na je laatste bezoek."
+              - "De cookie van de andere accounts (other_session_ids): als je je in dezelfde browser op meerdere accounts aanmeldt, kun je er mee van het ene naar het andere overschakelen. Ze wordt gewist wanneer je je van die accounts afmeldt."
+            outro: "Deze cookies zijn ondertekend zodat ze niet vervalst kunnen worden, en worden alleen door Terranova gelezen. Je browser bewaart ook enkele weergavevoorkeuren (lokale opslag), die je toestel niet verlaten. We tellen de bezoeken met Plausible, geïnstalleerd op onze eigen servers: het plaatst geen cookie, bewaart je IP-adres noch enige identificatiecode, en geeft alleen totaalcijfers (bekeken pagina's, land, soort toestel). Ook de foutopvolging (Sentry) plaatst geen cookie; als je de opname van je eerste sessies aanvaardt, bewaart ze tijdens de sessie een identificatiecode in de opslag van je browser."
+          - title: De mobiele app
+            paragraphs:
+              - De mobiele app Semisto Terranova maakt verbinding met je account via hetzelfde aanmeldsysteem als de website, en bewaart haar aanmeldtoken in de beveiligde kluis van je telefoon. Ze vraagt je toestemming voordat ze de positie, de camera of de microfoon gebruikt; je kunt deze toestemmingen intrekken in de instellingen van je telefoon. De positie wordt met het scherm uit alleen opgenomen tijdens een spoor dat je zelf gestart hebt, en tot je het stopt.
+              - Ze stuurt haar fouten naar Sentry, zonder je naam of je e-mailadres, en downloadt haar updates van de servers van Expo, die dan het IP-adres van de telefoon zien. Ze bevat geen reclametools en geen tools voor bezoekersmeting.
+          - title: Je rechten
+            paragraphs:
+              - Je kunt op elk moment inzage in je gegevens vragen, of de rectificatie, de wissing, de beperking van de verwerking of de overdraagbaarheid ervan, of bezwaar maken tegen een verwerking die op ons gerechtvaardigd belang berust. Wanneer een verwerking op je toestemming berust, kun je die op elk moment intrekken, zonder dat dit afbreuk doet aan wat daarvoor gebeurd is.
+              - "Veel kan rechtstreeks in Terranova: je profiel verbeteren, een kaart exporteren (GeoJSON), je foto's en documenten downloaden, een deellink of een publicatie uitschakelen, geen e-mails over opmerkingen meer ontvangen, de toegang van een AI-assistent intrekken, je aanplantingen niet langer tonen."
+              - Om je account te verwijderen, gebruik je de knop op je pagina « Mijn account » of schrijf je naar %{email}. We stellen je eerst voor je kaarten te exporteren of aan een andere persoon toe te vertrouwen, daarna verwijderen we het account. We beantwoorden elk verzoek binnen een maand, een termijn die voor een complex verzoek met twee maanden verlengd kan worden; dat zouden we je dan binnen de eerste maand laten weten. We kunnen je vragen je identiteit te bevestigen, bijvoorbeeld door te schrijven vanaf het adres van je account.
+              - Als je vindt dat je rechten niet gerespecteerd worden, kun je een klacht indienen bij de Gegevensbeschermingsautoriteit (Drukpersstraat 35, 1000 Brussel, gegevensbeschermingsautoriteit.be) of bij de autoriteit van je land van verblijf (in Frankrijk de CNIL; in Luxemburg de CNPD).
+          - title: Minderjarigen
+            paragraphs:
+              - "Terranova richt zich tot volwassenen. Iemand jonger dan 16 jaar mag het alleen gebruiken met de toestemming van zijn ouders, of in een team onder begeleiding van zijn school of een jeugdorganisatie. Aankopen zijn voorbehouden aan meerderjarigen. Als je verneemt dat een kind ons zonder die toestemming gegevens heeft toevertrouwd, schrijf ons dan: we verwijderen ze."
+          - title: Beveiliging
+            paragraphs:
+              - "De uitwisselingen zijn versleuteld (HTTPS). Aanmelden gebeurt met een link of code die per e-mail verstuurd wordt (20 minuten geldig, één keer bruikbaar), met Google, met Apple of, als je er een kiest, met een wachtwoord waarvan we alleen een versleutelde hash bewaren. De bestanden zijn nooit openbaar: Terranova controleert je rol op de kaart vóór elke toegang. De reservekopieën zijn versleuteld tijdens de overdracht en worden bewaard bij een andere dienstverlener dan de originele bestanden. De toegang van het team tot de beheertools is beperkt en wordt gelogd."
+          - title: Bij een datalek
+            paragraphs:
+              - Als een beveiligingsincident je gegevens treft, melden we het binnen 72 uur aan de Gegevensbeschermingsautoriteit wanneer het een risico voor je rechten inhoudt, en verwittigen we je onverwijld als dat risico hoog is, met wat er gebeurd is, wat we gedaan hebben en wat jij kunt doen.
+          - title: Wijzigingen van dit beleid
+            paragraphs:
+              - Als dit beleid op een belangrijke manier verandert, laten we je dat per e-mail of in de app weten voordat de wijziging van toepassing wordt. De datum van de laatste bijwerking staat bovenaan deze pagina.
+      terms:
+        title: Gebruiksvoorwaarden
+        lead: "De spelregels om Semisto Terranova te gebruiken: account, formules, betaling, herroeping, inhoud en verantwoordelijkheden."
+        sections:
+          - title: Wie zijn we?
+            paragraphs:
+              - Semisto Terranova is een onlinedienst voor het in kaart brengen en ontwerpen van voedselbossen, bereikbaar op terranova.semisto.org, uitgegeven door Semisto ASBL, een vereniging zonder winstoogmerk (vzw) naar Belgisch recht.
+              - "Zetel: Fonds d'Ahinvaux 1, 5530 Yvoir, België. Ondernemingsnummer (KBO) en btw-nummer: BE 0790.631.657, RPR Luik, afdeling Namen. Contact: %{email}."
+          - title: Voorwerp en aanvaarding van deze voorwaarden
+            paragraphs:
+              - Deze voorwaarden vormen de overeenkomst tussen jou en Semisto voor het gebruik van Terranova, gratis of betalend. Je aanvaardt ze door een account aan te maken, en opnieuw bij elke aankoop. Ze worden aangevuld door ons privacybeleid en, bij een aankoop, door het overzicht van de bestelling. Je kunt ze vanaf deze pagina opslaan of afdrukken; de versie die geldt op het moment van je aankoop blijft op je van toepassing voor de betaalde periode, onder voorbehoud van de afdeling « Evolutie van de dienst en van deze voorwaarden ».
+              - De overeenkomst wordt in het Frans gesloten. Het woord « consument » verwijst naar een persoon die handelt voor doeleinden die buiten zijn beroepsactiviteit vallen; sommige regels hieronder gelden alleen voor hem.
+          - title: De dienst
+            paragraphs:
+              - Met Terranova kun je een echt terrein in kaart brengen op basis van openbare gegevens, er het bestaande en je ontwerp op tekenen, planten kiezen, de aanplantingen opvolgen, met meerderen samenwerken en je eigen AI-assistent koppelen. De functies van elke formule worden in detail beschreven op de tarievenpagina.
+              - De dienst werkt in een recente browser en in de mobiele app, met een internetverbinding. Sommige functies hangen af van diensten van derden (gegevenslagen, plantenidentificatie, beeldgeneratie) en kunnen onbeschikbaar zijn wanneer die het zijn.
+          - title: Je account
+            paragraphs:
+              - Je meldt je aan met je e-mailadres (link of code), met Google, met Apple, of met een wachtwoord als je er een kiest. Je bent verantwoordelijk voor de toegang tot je e-mailadres en je aanmeldmiddelen, en voor de handelingen die met je account verricht worden. Verwittig ons onverwijld als je denkt dat iemand anders er toegang toe heeft.
+              - De informatie die je geeft, moet juist zijn. Je moet minstens 16 jaar oud zijn, of de toestemming van je ouders hebben, of begeleid worden door je school of een jeugdorganisatie; aankopen zijn voorbehouden aan meerderjarigen.
+          - title: De formules en de prijzen
+            items:
+              - De gratis formule omvat één actieve kaart en 1 GB opslag, met de functies die op de tarievenpagina beschreven staan. Ze is niet in de tijd beperkt.
+              - De formule Home kost %{yearly} incl. btw. Ze wordt in één keer betaald, geldt een jaar vanaf de betaling en wordt niet automatisch verlengd. Een verlenging vóór de vervaldatum wordt bij de lopende periode gevoegd.
+              - Pro (%{atelier} incl. btw per maand, 6 actieve kaarten) en Team (%{bureau} incl. btw per maand, 30 actieve kaarten) zijn abonnementen, maandelijks of jaarlijks (%{atelier_yearly} en %{bureau_yearly} incl. btw per jaar), die elke periode verlengd worden tot ze opgezegd worden. De formule Team wordt betaald door een beheerder van een team en dekt de kaarten van dat team.
+              - Een jaarabonnement Pro of Team dat uiterlijk op 31 december 2026 genomen wordt, krijgt een gratis maand in het eerste jaar (%{atelier_launch} en %{bureau_launch} incl. btw het eerste jaar). De volgende jaren gelden aan de dan geldende jaarprijs.
+              - De dronemissie (%{drone} incl. btw) is een eenmalige dienst, uitgevoerd door Semisto na een gesprek met jou (zie « De dronemissie »).
+              - Alle prijzen zijn in euro, inclusief alle belastingen (Belgische btw van 21 %). Een professional die in een ander land van de Europese Unie gevestigd is en een geldig btw-nummer opgeeft, wordt gefactureerd zonder Belgische btw, volgens de verleggingsregeling. Er zijn geen leveringskosten of andere kosten.
+            outro: Leden van Semisto van wie het lidgeld in orde is, betalen voor de formule Home %{member} incl. btw in plaats van %{yearly}. De korting wordt automatisch herkend op basis van het e-mailadres van je account, door het na te vragen in het ledenbestand van Semisto; gebruikt je lidmaatschap een ander adres, schrijf ons dan.
+          - title: Bestellen en betalen
+            paragraphs:
+              - Om te kopen kies je een formule op de tarievenpagina of in « Formule en facturatie », controleer je het overzicht (formule, duur, prijs incl. btw, eventuele korting) en betaal je op de beveiligde pagina van Stripe. De overeenkomst wordt gesloten bij de bevestiging van de betaling. Je ontvangt per e-mail een bevestiging en een betalingsbewijs; een btw-plichtige Belgische onderneming ontvangt daarnaast haar wettelijke factuur via het Peppol-netwerk of per e-mail.
+              - Een gemeente, een school, een vereniging of een onderneming kan ook vragen om op factuur te betalen, per overschrijving, voor een formule van een jaar. De factuur is betaalbaar binnen 30 dagen; de formule kan vóór de betaling ingaan en wordt niet vanzelf verlengd.
+              - Als de betaling van een abonnement mislukt, blijft de toegang 7 dagen behouden, de tijd om je betaalmiddel bij te werken, en valt daarna terug op de gratis formule. Er wordt niets verwijderd.
+          - title: Duur, verlenging en opzegging
+            items:
+              - Een maandabonnement wordt elke maand verlengd, een jaarabonnement elk jaar, aan de dan geldende prijs, tot je het opzegt.
+              - Je kunt op elk moment opzeggen, in enkele klikken, via « Formule en facturatie », of door ons te schrijven. De opzegging gaat in aan het einde van de betaalde periode, zonder kosten; de toegang loopt tot dan door.
+              - Voor een jaarabonnement herinneren we je per e-mail aan de verlengingsdatum, de prijs ervan en de manier om op te zeggen, ten vroegste drie maanden en ten laatste een maand vóór de verlenging. Hebben we dat niet gedaan, en in elk geval zodra een jaarabonnement verlengd is, dan kun je het op elk moment zonder kosten opzeggen, en betalen we je het deel van de periode terug dat nog niet verstreken is.
+              - Als we de prijs van een abonnement wijzigen, verwittigen we je per e-mail minstens 30 dagen vóór de verlenging waarop ze van toepassing is; je kunt vooraf opzeggen. Een prijswijziging raakt nooit een reeds betaalde periode.
+              - Home en de formules die op factuur betaald worden, duren een jaar en stoppen vanzelf; we schrijven je 30 dagen en 7 dagen vóór de vervaldatum, en op de dag zelf.
+          - title: Bij het verstrijken wordt niets verwijderd
+            paragraphs:
+              - Wanneer een formule afloopt, blijven je kaarten leesbaar, exporteerbaar en kun je er opmerkingen bij plaatsen, en de oudste blijven bewerkbaar binnen de grenzen van de gratis formule. De kaarten die de gratis formule overschrijden, worden alleen-lezen tot de verlenging.
+          - title: Herroepingsrecht
+            paragraphs:
+              - Als je een consument bent, beschik je over 14 dagen om een online aankoop te herroepen, zonder een reden te moeten opgeven. De termijn loopt vanaf de dag waarop de overeenkomst gesloten wordt, dat wil zeggen de dag van de betaling.
+              - "Formules Home, Pro en Team: het recht geldt voor de aankoop van de formule en voor het eerste afsluiten van een abonnement, niet voor de verlengingen ervan. Ook als je de formule tijdens die termijn al begonnen bent te gebruiken, betalen we je de volledige betaalde prijs terug."
+              - "Dronemissie: als je herroept vóór de vlucht, betalen we je de volledige prijs terug. We voeren de vlucht alleen tijdens de termijn van 14 dagen uit als je ons daar uitdrukkelijk schriftelijk om vraagt (een e-mail volstaat); je erkent dan dat je je herroepingsrecht verliest zodra de missie volledig uitgevoerd is, dat wil zeggen zodra het beeld op je kaart geleverd is. Als je herroept nadat de uitvoering waarom je gevraagd hebt begonnen is, betaal je alleen het deel van de prijs dat overeenstemt met de reeds geleverde dienst."
+              - Om te herroepen, stuur je ons vóór het einde van de termijn een duidelijke verklaring, per e-mail naar %{email} of per brief naar Semisto ASBL, Fonds d'Ahinvaux 1, 5530 Yvoir, België. Je kunt het modelformulier hieronder gebruiken, maar dat is niet verplicht. We bevestigen de ontvangst per e-mail.
+              - We betalen je terug binnen 14 dagen na ontvangst van je herroeping, met hetzelfde betaalmiddel als dat van de aankoop, tenzij anders overeengekomen, en zonder kosten voor jou. De gekochte formule eindigt bij de terugbetaling; je kaarten gaan over naar de gratis formule en er wordt niets verwijderd.
+              - Het herroepingsrecht geldt niet voor professionals, die een abonnement wel op elk moment kunnen opzeggen tegen het einde van de lopende periode.
+          - title: Modelformulier voor herroeping
+            paragraphs:
+              - Vul dit formulier alleen in en stuur het alleen terug als je de overeenkomst wilt herroepen.
+            items:
+              - "Aan Semisto ASBL, Fonds d'Ahinvaux 1, 5530 Yvoir, België, %{email}:"
+              - "Ik deel u hierbij mee dat ik mijn overeenkomst betreffende de levering van de volgende dienst herroep: …"
+              - "Besteld op: …"
+              - "Naam van de consument: …"
+              - "Adres van de consument: …"
+              - "E-mailadres van het Terranova-account: …"
+              - "Handtekening van de consument (alleen wanneer dit formulier op papier wordt ingediend): …"
+              - "Datum: …"
+          - title: De dronemissie
+            paragraphs:
+              - "Na je bestelling neemt Semisto contact met je op om de opname te organiseren: de toegang tot het terrein, de periode, het weer. Semisto controleert eerst of het overvliegen toegestaan en mogelijk is; is dat niet zo, of kon er binnen zes maanden na de bestelling geen datum afgesproken worden om een reden die niet aan jou te wijten is, dan betalen we je volledig terug. Semisto voert de vlucht uit met naleving van de regels die voor drones gelden en levert het gedateerde luchtbeeld op de kaart die je gekozen hebt."
+              - "Je bevestigt ons dat je het recht hebt het terrein te laten overvliegen en fotograferen, of de toestemming van de eigenaar ervan hebt. Het beeld is gemaakt voor je kaart: je mag het vrij gebruiken voor je project. Als het buren of voorbijgangers toont, verspreid het dan niet zonder ze onherkenbaar te maken of hun toestemming te krijgen."
+          - title: Conformiteit en wettelijke garanties
+            paragraphs:
+              - "Semisto levert een dienst die overeenstemt met wat in deze voorwaarden en op de tarievenpagina beschreven staat, gedurende de hele duur van je formule. Als je een consument bent, geniet je de wettelijke conformiteitsgarantie voor digitale inhoud en digitale diensten waarin richtlijn (EU) 2019/770 voorziet, en het recht van je land dat ze omzet: bij een gebrek aan overeenstemming kun je binnen een redelijke termijn en kosteloos het in overeenstemming brengen verkrijgen of, bij gebreke daarvan, een prijsvermindering of de ontbinding van de overeenkomst met terugbetaling. Tijdens de duur van de levering moeten wij bewijzen dat de dienst conform was."
+              - Voor de dronemissie geldt de wettelijke garantie voor diensten. Deze wettelijke garanties komen bovenop elke verbintenis uit deze voorwaarden, die ze nooit kan beperken.
+          - title: Evolutie van de dienst en van deze voorwaarden
+            paragraphs:
+              - "Terranova is levende software: we verbeteren hem vaak, verhelpen fouten en kunnen zijn functies laten evolueren, met name om de wet, de beveiliging, de gegevensdiensten waarvan hij afhangt of onze middelen te volgen. Deze wijzigingen kosten je niets extra tijdens de betaalde periode."
+              - Als een wijziging je toegang tot een betalende functie of het nut ervan meer dan minimaal vermindert, verwittigen we je minstens 30 dagen op voorhand per e-mail; je kunt dan zonder kosten opzeggen binnen 30 dagen na de wijziging, en we betalen je het niet-gebruikte deel van de betaalde periode terug.
+              - We kunnen deze voorwaarden voor de toekomst wijzigen. We verwittigen je per e-mail minstens 30 dagen voordat een belangrijke wijziging van toepassing wordt. Als je ze weigert, kun je zonder kosten opzeggen vóór de inwerkingtreding ervan en het niet-gebruikte deel van de betaalde periode terugbetaald krijgen; anders gelden de nieuwe voorwaarden vanaf de volgende verlenging.
+          - title: Je inhoud
+            paragraphs:
+              - "Je kaarten, tekeningen, notities, foto's en documenten blijven van jou. Je verleent Semisto alleen, wereldwijd, kosteloos en zolang ze gehost worden, het niet-exclusieve recht om ze op te slaan, er technische kopieën van te maken (reservekopieën, miniaturen, pdf-documenten) en ze te tonen om de dienst te laten werken: aan jou, aan de personen met wie je ze deelt en, als je een kaart publiceert, aan iedereen die het adres ervan heeft. We gebruiken je inhoud niet om modellen voor artificiële intelligentie te trainen, en we gebruiken hem niet voor onze communicatie zonder je toestemming."
+              - "Je bent verantwoordelijk voor wat je toevoegt en deelt, en je garandeert dat je daartoe het recht hebt: auteursrecht op de foto's en documenten, toestemming van de personen die op een foto herkenbaar zijn, respect voor de privacy van de buren."
+          - title: Gedeelde kaarten, teams en gepubliceerde kaarten
+            paragraphs:
+              - De eigenaar van een kaart kiest wie er toegang toe heeft. Bewerkers wijzigen de kaart; lezers zien ze en plaatsen er opmerkingen bij; de leden van een team bewerken de kaarten van het team. Alleen de eigenaar brengt een kaart in een team onder of haalt ze eruit, draagt ze over, publiceert ze of wijzigt het delen ervan. Wie een team verlaat, haalt zijn kaarten daarmee niet uit het team.
+              - Een gepubliceerde kaart is zonder account zichtbaar voor iedereen die het adres ervan heeft, zoals ze was op het moment van de publicatie. Je kunt ze op elk moment depubliceren of haar adres wijzigen. Controleer vóór het publiceren of je de toestemming hebt van de andere personen die bij de plek betrokken zijn.
+          - title: De gegevens die je voor je klanten verwerkt
+            paragraphs:
+              - Als je Terranova in het kader van een professionele of verenigingsactiviteit gebruikt om persoonsgegevens van derden te verwerken (openbaar aanvraagformulier voor een project, projectfiche ingevuld door een klant, antwoorden op je formulieren, offertes, kaarten van je klanten), ben je verantwoordelijk voor die verwerkingen en treedt Semisto op als je verwerker in de zin van artikel 28 van de AVG. Deze afdeling vormt onze verwerkersovereenkomst.
+            items:
+              - "Voorwerp en duur: het hosten en verwerken van die gegevens om je Terranova te leveren, gedurende de duur van je gebruik van de dienst. Betrokken gegevens: identiteit, contactgegevens, adres en percelen van de plek, antwoorden en documenten van je prospecten, klanten en partners."
+              - Semisto verwerkt deze gegevens alleen volgens je instructies, namelijk deze voorwaarden en het gebruik dat je van de functies van Terranova maakt, en laat je weten als een instructie haar in strijd met de wet lijkt. Ze gebruikt ze nooit voor eigen doeleinden.
+              - De personen bij Semisto die er toegang toe hebben, zijn tot geheimhouding verplicht. Semisto past de beveiligingsmaatregelen toe die in haar privacybeleid beschreven staan.
+              - Je geeft Semisto toestemming een beroep te doen op de verwerkers die in haar privacybeleid vermeld staan. Ze laat je elke toevoeging of vervanging per e-mail of in de app weten; je kunt je daartegen verzetten door zonder kosten op te zeggen, met terugbetaling van het niet-gebruikte deel van de betaalde periode.
+              - Semisto helpt je, voor zover mogelijk, verzoeken tot uitoefening van de rechten van betrokkenen te beantwoorden en je verplichtingen inzake beveiliging, melding van inbreuken en gegevensbeschermingseffectbeoordeling na te komen. Ze meldt je elke inbreuk op deze gegevens zonder onredelijke vertraging nadat ze er kennis van heeft gekregen.
+              - Aan het einde van de dienst kun je je gegevens exporteren; Semisto verwijdert ze daarna, behalve bij een wettelijke bewaarplicht, en haar reservekopieën worden binnen 90 dagen gewist.
+              - Semisto stelt je de informatie ter beschikking die nodig is om aan te tonen dat deze verplichtingen nageleefd worden, en werkt op redelijk verzoek mee aan een audit, op jouw kosten.
+            outro: Je verbindt je ertoe de betrokkenen te informeren, over een rechtsgrond voor hun gegevens te beschikken en via je formulieren geen gevoelige gegevens te vragen.
+          - title: Aanvaardbaar gebruik
+            items:
+              - "Geen illegale inhoud: inbreuk op de rechten van anderen (auteursrecht, privacy, portretrecht), haatdragende, lasterlijke, gewelddadige inhoud of inhoud van seksuele aard waarbij minderjarigen betrokken zijn."
+              - Geen gebruik van de dienst om ongevraagde berichten te versturen, buiten medeweten van personen gegevens over hen te verzamelen, of iemands persoonsgegevens zonder zijn toestemming te publiceren.
+              - "Geen aantasting van de werking van de dienst: omzeilen van limieten of toegangscontroles, massale geautomatiseerde extractie, opzettelijke overbelasting, verspreiding van schadelijke software. Geautomatiseerde toegang verloopt via de MCP-server of de API die daarvoor voorzien zijn, binnen hun limieten."
+              - Geen gebruik dat in strijd is met de wet, met name met de regels inzake ruimtelijke ordening, natuurbescherming of het overvliegen met drones.
+          - title: Illegale inhoud melden
+            paragraphs:
+              - "Als je denkt dat inhoud die door Terranova gehost wordt, bijvoorbeeld een gepubliceerde kaart, illegaal is, meld het dan per e-mail aan %{email}. Vermeld: het precieze adres (URL) van de inhoud; waarom je vindt dat hij illegaal is; je naam en je e-mailadres, behalve als het om materiaal van seksueel misbruik van kinderen gaat; en een verklaring waarin je bevestigt dat je te goeder trouw meent dat de informatie in je melding juist en volledig is."
+              - We bevestigen de ontvangst van je melding, onderzoeken ze zorgvuldig, objectief en zonder onnodige vertraging, en laten je ons besluit en de mogelijke rechtsmiddelen weten. Deze besluiten worden door mensen genomen, zonder geautomatiseerd beslissingsinstrument.
+              - Dit adres is ook ons enige contactpunt voor gebruikers en voor de autoriteiten van de lidstaten, de Europese Commissie en de Europese Raad voor digitale diensten (verordening (EU) 2022/2065, artikelen 11 en 12). Je kunt ons daar in het Frans of in het Engels schrijven.
+              - Als we kennis krijgen van informatie die het vermoeden wekt van een strafbaar feit dat het leven of de veiligheid van personen bedreigt, brengen we de bevoegde autoriteiten daarvan op de hoogte.
+          - title: Moderatie en beperkingen
+            paragraphs:
+              - "Als inhoud illegaal is of in strijd met deze voorwaarden, kunnen we hem ontoegankelijk maken of verwijderen, een kaart depubliceren, sommige functies beperken of een account opschorten, in verhouding tot de ernst en rekening houdend met de rechten en gerechtvaardigde belangen van iedereen, met name de vrijheid van meningsuiting. We houden geen algemeen toezicht op de inhoud: we treden op na een melding of wanneer we een probleem vaststellen."
+              - "Behalve bij dringendheid of een andersluidende wettelijke verplichting laten we je elke beperking weten, uiterlijk wanneer ze van toepassing wordt, met de redenen ervan: de feiten, de betrokken regel, of het besluit op een melding volgt, en je mogelijkheden van beroep. Je kunt het betwisten door op ons bericht te antwoorden; een andere persoon bij Semisto onderzoekt het besluit opnieuw. Je kunt je ook wenden tot een orgaan voor buitengerechtelijke geschillenbeslechting dat gecertificeerd is krachtens de digitaledienstenverordening, of tot de rechtbanken."
+              - We kunnen, na een waarschuwing, het account opschorten van een persoon die vaak kennelijk illegale inhoud publiceert, of de behandeling van de meldingen van een persoon die vaak kennelijk ongegronde meldingen stuurt.
+          - title: Openbare gegevens en beslissingshulp
+            paragraphs:
+              - "De gegevenslagen komen uit openbare bronnen, getoond zoals ze zijn, met hun datum en hun bron wanneer die bekend zijn; ze kunnen onvolledig of verouderd zijn. De analyses, suggesties en voorstellen van de AI zijn hulpmiddelen om na te denken: controleer ze op het terrein en bij de bevoegde autoriteiten (ruimtelijke ordening, kadaster, beschermde gebieden, regels voor poelen en hagen) voor je aan werken begint. Terranova vervangt geen landmeter, vergunning of professioneel advies."
+          - title: Je AI-assistent en de AI-functies
+            paragraphs:
+              - Als je een AI-assistent via MCP aan je kaarten koppelt, kies jij de assistent en wat hij mag lezen of voorstellen. Zijn voorstellen blijven voorstellen tot een persoon ze aanvaardt. Wat hij doet met de gegevens die hij leest, valt onder de voorwaarden van zijn aanbieder. Je kunt de toegang op elk moment intrekken via « Mijn account ».
+              - "De beelden van « In beeld brengen » worden gemaakt door een model voor artificiële intelligentie, binnen de maandelijkse limiet van je formule: het zijn impressies, geen plannen en geen beloften van resultaat. Stuur er alleen foto's naartoe die je mag gebruiken. De plantenidentificatie via foto stelt waarschijnlijke soorten voor, die je al dan niet kiest."
+          - title: Beschikbaarheid en aansprakelijkheid
+            paragraphs:
+              - We doen ons best opdat de dienst goed werkt en beschikbaar is, en om geplande onderbrekingen vooraf aan te kondigen. We kunnen niet garanderen dat hij nooit onderbroken wordt, met name bij onderhoud, een storing bij een dienstverlener of overmacht.
+              - Als je een consument bent, is Semisto overeenkomstig de wet aansprakelijk voor schade die veroorzaakt wordt door een tekortkoming in haar verplichtingen. Niets in deze voorwaarden beperkt onze aansprakelijkheid bij overlijden of lichamelijk letsel, opzettelijke fout of zware fout, of bij niet-nakoming van onze essentiële verplichtingen, noch de rechten die de wet je toekent.
+              - Als je een professional bent, is de aansprakelijkheid van Semisto, behalve bij opzettelijke fout, zware fout, overlijden of lichamelijk letsel, beperkt tot rechtstreekse en voorzienbare schade, en tot het bedrag dat je voor de dienst betaald hebt in de twaalf maanden vóór het schadeverwekkende feit.
+              - Je bent aansprakelijk voor de inhoud die je toevoegt en voor het gebruik dat je van de dienst maakt; tegenover Semisto ben je slechts aansprakelijk voor vorderingen van derden voor zover ze uit jouw fout voortvloeien.
+          - title: Opschorting en einde van het account
+            paragraphs:
+              - Je kunt op elk moment stoppen met Terranova en de verwijdering van je account vragen, via « Mijn account » of per e-mail. Vóór de verwijdering kun je je kaarten exporteren (GeoJSON), je foto's en documenten downloaden, of je kaarten aan een andere persoon toevertrouwen. Een lopend abonnement moet opgezegd worden; de verwijdering geeft geen recht op terugbetaling van een begonnen periode, behalve in de gevallen waarin deze voorwaarden voorzien.
+              - We kunnen een account opschorten of sluiten bij een ernstige of herhaalde tekortkoming aan deze voorwaarden, bij misbruik of bij een wettelijke verplichting, nadat we je verwittigd hebben en je de kans hebben gegeven je te verklaren, behalve bij dringendheid. Behalve bij illegale inhoud of een rechterlijke beslissing behoud je de mogelijkheid je gegevens gedurende minstens 30 dagen te exporteren. Als we een betalend account sluiten zonder dat jij in fout bent, betalen we het niet-gebruikte deel van de betaalde periode terug.
+              - Mocht Semisto de dienst stopzetten, dan zou ze je minstens drie maanden op voorhand verwittigen, je je gegevens laten exporteren en het niet-gebruikte deel van de betaalde periodes terugbetalen. Omdat de code van Terranova vrij is, zou ook een andere organisatie hem kunnen hosten.
+          - title: Open source
+            paragraphs:
+              - De code van Semisto Terranova wordt gepubliceerd onder de licentie AGPL-3.0. Deze voorwaarden regelen het gebruik van de dienst die door Semisto gehost wordt, niet je recht om de code te gebruiken, te bestuderen, te wijzigen of te herverdelen, dat door die licentie geregeld wordt. De merken « Semisto » en « Semisto Terranova » behoren toe aan Semisto.
+          - title: Toepasselijk recht, geschillen en bemiddeling
+            paragraphs:
+              - Deze voorwaarden worden beheerst door het Belgische recht. Als je een consument bent die in een ander land verblijft, ontneemt deze keuze je niet de bescherming van de dwingende bepalingen van het recht van je land van verblijf.
+              - "Bij moeilijkheden schrijf je ons eerst via %{email}: we zoeken samen met jou naar een oplossing. Je kunt je ook kosteloos wenden tot de Consumentenombudsdienst (consumentenombudsdienst.be) en, als je in een ander land van de Europese Unie verblijft, tot het Europees Centrum voor de Consument van je land."
+              - Als je een consument bent, kun je een geschil voorleggen aan de Belgische rechtbanken of aan die van je woonplaats, en kunnen wij alleen voor die van je woonplaats tegen je optreden. Tussen professionals zijn uitsluitend de rechtbanken van het gerechtelijk arrondissement Namen bevoegd.
+              - Mocht een bepaling van deze voorwaarden nietig verklaard worden, dan blijven de andere van toepassing.

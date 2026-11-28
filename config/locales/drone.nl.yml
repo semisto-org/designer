@@ -1,0 +1,230 @@
+nl:
+  activerecord:
+    models:
+      aerial_view: Dronebeeld
+    attributes:
+      aerial_view:
+        name: Naam
+        captured_on: Opnamedatum
+        kind: Formaat
+        url: Adres
+        attribution: Vermelding
+        min_zoom: Minimale zoom
+        max_zoom: Maximale zoom
+        map: Kaart
+        plan_purchase: Bestelling
+        status: Toestand
+        source_filename: Bestand
+    errors:
+      models:
+        aerial_view:
+          attributes:
+            name:
+              blank: Geef het beeld een naam.
+              too_long: Deze naam is te lang (hoogstens %{count} tekens).
+            captured_on:
+              blank: Geef de datum van de opname.
+            kind:
+              inclusion: "Kies het formaat: PMTiles-archief of XYZ-tegels."
+            url:
+              blank: Plak het adres van het beeld.
+              too_long: Dit adres is te lang (hoogstens %{count} tekens).
+              malformed: "Dit adres is niet geldig: controleer of het volledig is en geen spaties bevat."
+              not_https: "Het adres moet beginnen met https://: de browser laadt de tegels rechtstreeks bij de host."
+              xyz_template: Voor XYZ-tegels moet het adres {z}, {x} en {y} bevatten.
+              pmtiles_file: Voor een PMTiles-archief moet het adres eindigen op .pmtiles, zonder {z}/{x}/{y}.
+            attribution:
+              too_long: Deze vermelding is te lang (hoogstens %{count} tekens).
+            min_zoom:
+              not_a_number: De zoom is een geheel getal, van 0 tot 24.
+              not_an_integer: De zoom is een geheel getal, van 0 tot 24.
+              in: De zoom is een geheel getal, van 0 tot 24.
+            max_zoom:
+              not_a_number: De zoom is een geheel getal, van 0 tot 24.
+              not_an_integer: De zoom is een geheel getal, van 0 tot 24.
+              in: De zoom is een geheel getal, van 0 tot 24.
+              below_min_zoom: De maximale zoom moet minstens gelijk zijn aan de minimale zoom.
+            map:
+              required: Geen enkele actieve kaart heeft dit nummer.
+              not_buyers: Deze kaart hoort niet bij de persoon die de missie besteld heeft.
+            plan_purchase:
+              not_drone: Deze bestelling is geen dronemissie.
+  drone:
+    default_name: Dronebeeld
+    attribution_default: Dronebeeld © Semisto
+    attribution_imported: Dronebeeld © %{name}
+    view_label: "%{name} · %{date}"
+    layers:
+      title: Dronebeelden
+      none: Zonder dronebeeld
+      hint_one: "Het ligt op de achtergrond die je hierboven kiest: teken er rechtstreeks op."
+      hint_many: Wissel van datum om je terrein van seizoen tot seizoen, van jaar tot jaar te vergelijken. Elk beeld ligt op de achtergrond die je hierboven kiest.
+      opacity: Dekking van het dronebeeld
+      unreachable: Dit dronebeeld antwoordt momenteel niet. Probeer het wat later opnieuw; als het blijft duren, schrijf dan naar Semisto.
+      help: Het dronebeeld
+    import:
+      button: Een dronebeeld importeren
+      intro_empty: "Heb je een drone boven je terrein laten vliegen? Importeer de orthofoto: ze wordt een achtergrond om op te tekenen, en elke volgende vlucht komt ernaast, zodat je je tuin ziet groeien."
+      title: Een dronebeeld importeren
+      file: Bestand
+      file_hint: De orthofoto die je dronesoftware exporteert (DJI Terra, WebODM, Pix4D…) als gegeorefereerde GeoTIFF (.tif), of een .mbtiles- of .pmtiles-archief. Tot %{max} GB, ook voor een groot terrein.
+      choose: Het bestand kiezen
+      change: Ander bestand
+      name: Naam
+      captured_on: Datum van de vlucht
+      captured_on_hint: "Voorgesteld op basis van de datum van het bestand: controleer of het echt de dag van de vlucht is. Die datum ordent je beelden in de tijd."
+      submit: Versturen en het beeld voorbereiden
+      cancel: Annuleren
+      close: Sluiten
+      reading: Bestand lezen…
+      sending: "Versturen: %{percent} % (%{sent} van %{total})"
+      keep_open: Houd deze pagina open tot het versturen klaar is. Je kunt verder werken op de kaart.
+      leave_warning: Het dronebeeld is nog niet helemaal verstuurd. Als je de pagina verlaat stopt het versturen.
+      list_title: Je imports
+      statuses:
+        uploading: Wordt verstuurd
+        processing: Wordt voorbereid…
+        ready: Op de kaart
+        failed: Kon niet worden voorbereid
+      uploading_stale: "Versturen onderbroken: verwijder het en verstuur het bestand opnieuw."
+      processing_hint: "Terranova knipt het beeld in tegels zodat het snel verschijnt, ook ingezoomd. Voor een groot terrein kan dat een uur duren: je krijgt een e-mail als het op de kaart staat."
+      file_line: "%{file} · %{size}"
+      remove: Verwijderen
+      confirm_remove: « %{name} » van de kaart verwijderen? Niemand ziet het nog, en het voorbereide bestand wordt verwijderd.
+      done: « %{name} » staat op de kaart.
+      failures:
+        upload_incomplete: Het bestand is niet volledig aangekomen. Verstuur het opnieuw.
+        upload_expired: Het versturen is voor het einde gestopt. Verstuur het bestand opnieuw.
+        unsupported_format: Dit bestand is geen leesbare GeoTIFF, MBTiles of PMTiles.
+        not_georeferenced: "Dit beeld is niet gegeorefereerd: exporteer de orthofoto als GeoTIFF vanuit je dronesoftware (een gewone JPEG-foto volstaat niet)."
+        not_raster: Dit bestand bevat geen leesbaar beeld (twee banden, of vectortegels). Een orthofoto in kleur of een raster met één band (reliëf, thermisch, NDVI) is geschikt.
+        empty: Dit bestand bevat geen enkele tegel.
+        source_unreachable: Het oorspronkelijke adres van de tegels antwoordt niet, of weigert de toegang.
+        conversion_failed: De voorbereiding is mislukt. Probeer opnieuw; als het weer gebeurt, schrijf dan naar Semisto.
+      errors:
+        no_file: Kies het bestand van je dronebeeld.
+        format: Kies een GeoTIFF (.tif), een .mbtiles of een .pmtiles.
+        too_large: "Dit bestand is groter dan %{max} GB. Schrijf naar Semisto: we zoeken samen hoe het geïmporteerd kan worden."
+        checksum: Het bestand kon niet worden gecontroleerd. Verstuur het opnieuw.
+        expired: Deze verzending is verlopen. Verstuur het bestand opnieuw.
+        missing_parts: Een deel van het bestand is niet aangekomen. Verstuur het opnieuw.
+        busy: "Het beeld wordt voorbereid: wacht tot het klaar is om het te verwijderen."
+        network: Het versturen is onderbroken. Controleer je verbinding en probeer opnieuw.
+    align:
+      button: Het beeld bijstellen
+      title: « %{name} » bijstellen
+      pick_from: "Klik op een scherp punt van het dronebeeld: de hoek van een gebouw, een paaltje, de hoek van een omheining."
+      pick_to: Klik nu op de plek waar dat punt echt ligt, op de achtergrondkaart of het kadaster.
+      ready_one: Het beeld volgt je referentiepunt. Versleep het punt om te verfijnen, of zet een tweede punt aan het andere einde van het terrein om ook de hoek te corrigeren.
+      ready_many: Het beeld volgt je %{count} referentiepunten. Versleep ze om te verfijnen en stel daarna het beeld bij.
+      shift: "Verschuiving: %{meters} m."
+      outdoor_tip: "Niets scherps op de foto? Sla voor de volgende vlucht een paaltje in of leg een licht zeil op twee hoeken van het terrein: ze dienen als referentiepunten."
+      see_through: De kaart onder het dronebeeld zien
+      see_view: Het hele dronebeeld zien
+      remove_last: Het laatste referentiepunt verwijderen
+      marker_from: Referentiepunt %{n}, op het dronebeeld
+      marker_to: Referentiepunt %{n}, op zijn echte plek
+      cancel: Annuleren
+      submit: Het beeld bijstellen
+      saving: Versturen…
+      pending: "Bijstellen bezig: het beeld komt over enkele minuten op zijn nieuwe plek. Je kunt verder werken."
+      done: « %{name} » is bijgesteld.
+      failed: Het bijstellen is niet gelukt. %{reason}
+      last_done: Bijgesteld op %{date} door %{by} (verschoven met %{meters} m).
+      errors:
+        busy: "Er loopt al een bijstelling op dit beeld: wacht tot ze klaar is."
+        not_alignable: Alleen een beeld dat op de kaart geïmporteerd is kan worden bijgesteld.
+        no_pairs: "Zet minstens één referentiepunt: een punt op het dronebeeld, en daarna zijn echte plek."
+        too_many_pairs: Drie referentiepunten volstaan.
+        bad_point: "Een referentiepunt ligt buiten de kaart: zet het opnieuw."
+        too_far: "Deze bijstelling zou het beeld meer dan 300 m verschuiven: controleer of elk referentiepunt aan beide kanten hetzelfde punt toont."
+        too_distorted: "Deze referentiepunten zouden het beeld te veel draaien of uitrekken: controleer of elk referentiepunt aan beide kanten hetzelfde punt toont."
+        too_close: "Je referentiepunten liggen te dicht bij elkaar om de hoek te corrigeren: zet ze aan de twee uiteinden van het terrein."
+        empty: De tegels van het beeld zijn niet te vinden. Schrijf naar Semisto.
+        conversion_failed: Het voorbereiden van de nieuwe tegels is mislukt. Probeer opnieuw; als het weer gebeurt, schrijf dan naar Semisto.
+        network: De aanvraag is niet vertrokken. Controleer je verbinding en probeer opnieuw.
+    publish:
+      legend: Dronebeeld
+      show: « %{label} » tonen
+      hint: Standaard uitgeschakeld. Aangevinkt dient het meest recente van je dronebeelden als achtergrond voor de openbare weergave, voor iedereen die de link heeft.
+    admin:
+      title: Dronebeelden
+      link: Dronebeelden
+      back: Aanvragen verstuurd vanuit de kaarten
+      intro: "De betaalde dronemissies en de luchtbeelden die op de kaarten liggen. Leg het beeld op een kaart van de koper: een e-mail geeft hem de link naar zijn kaart."
+      hosting_note: "Plak het adres van een .pmtiles-archief of van een tegelsjabloon {z}/{x}/{y}, altijd in https. De browser leest de tegels rechtstreeks bij de host: die moet terranova.semisto.org toelaten (CORS, met de Range-header voor een PMTiles-archief). De werkwijze staat in docs/deployment.md."
+      filters:
+        todo: In te stellen
+        done: Ingesteld
+        all: Alle
+      empty: Geen dronemissies in deze lijst.
+      ordered: Besteld op %{date}
+      amount: "%{amount} incl. btw"
+      statuses:
+        todo: In te stellen
+        done: Beeld geplaatst
+      buyer: Besteld door
+      maps_title: Kaarten van %{name}
+      no_maps: "%{name} heeft nog geen kaart. Stel voor er een te maken, of leg het beeld hieronder op een kaart van Semisto, via het nummer."
+      map_number: nr. %{id}
+      views_title: Geleverde beelden
+      no_views: Nog geen beeld voor deze bestelling.
+      added_by: Toegevoegd door %{name}
+      remove: Verwijderen
+      confirm_remove: « %{name} » van %{date} van de kaart « %{map} » verwijderen? Niemand ziet het nog op de kaart. De bestanden bij de host worden niet aangeraakt.
+      copy: Kopiëren naar Terranova
+      confirm_copy: De tegels van « %{name} » naar Terranova kopiëren? Ze worden één keer gelezen bij %{host}, op het terrein van de kaart en errond, en daarna bewaard bij de bestanden van de kaart. Je krijgt een e-mail als de kopie klaar is; verwijder dan het oude beeld.
+      copy_filename: kopie van %{host}
+      view_statuses:
+        uploading: Wordt verstuurd
+        processing: Wordt gekopieerd
+        failed: Mislukt
+      other_title: Beelden zonder bestelling
+      other_intro: "Voor een kaart van Semisto of een bijzonder geval: geef het nummer van de kaart (in haar adres, /maps/12). Niemand krijgt een e-mail."
+      other_empty: Nog geen beelden geplaatst buiten een bestelling.
+      form:
+        title_order: Het beeld op een kaart leggen
+        add_another: Nog een beeld toevoegen voor deze bestelling
+        title_any: Een beeld op een kaart leggen, via haar nummer
+        map: Kaart
+        map_id: Nummer van de kaart
+        name: Naam
+        captured_on: Opnamedatum
+        kind: Formaat
+        kinds:
+          pmtiles: PMTiles-archief (.pmtiles)
+          xyz: XYZ-tegels ({z}/{x}/{y})
+        url: Adres
+        url_placeholders:
+          pmtiles: https://…/terrain-2027-05-12.pmtiles
+          xyz: https://…/{z}/{x}/{y}.png
+        attribution: Vermelding (optioneel)
+        attribution_hint: "Getoond onderaan de kaart. Standaard: « Dronebeeld © Semisto »."
+        more: Zoomniveaus (optioneel)
+        min_zoom: Minimale zoom
+        max_zoom: Maximale zoom
+        zoom_hint: "Geef voor XYZ-tegels de sterkste zoom die gemaakt is: daarboven wordt het beeld vergroot. Een PMTiles-archief zegt het zelf."
+        submit_order: Het beeld toevoegen en %{name} verwittigen
+        submit_any: Het beeld toevoegen
+        working: Even geduld…
+      flash:
+        added: Beeld toegevoegd op de kaart « %{map} ».
+        added_and_notified: Beeld toegevoegd op de kaart « %{map} »; een e-mail verwittigt %{name}.
+        removed: Beeld verwijderd van de kaart « %{map} ».
+        copying: Kopie gestart voor de kaart « %{map} ». Je krijgt een e-mail als ze klaar is.
+  drone_mailer:
+    import_ready:
+      subject: Je dronebeeld is klaar
+      body: Het dronebeeld van %{date} (%{file}) staat nu op je kaart « %{map} ».
+      where: Je vindt het in het paneel « Lagen », onder « Dronebeelden » (« %{name} »). Het dient meteen als achtergrond om op te tekenen, en de volgende vlucht komt ernaast om te vergelijken.
+      cta: Mijn kaart openen
+      shared: Het is zichtbaar voor de mensen met wie je deze kaart deelt.
+      help: Alles over het dronebeeld
+    view_ready:
+      subject: Je dronebeeld staat op je kaart
+      body: "Goed nieuws: het dronebeeld van je terrein, genomen op %{date}, staat nu op je kaart « %{map} »."
+      where: Het verschijnt zodra je de kaart opent, en je vindt het altijd terug in het paneel « Lagen », onder « Dronebeelden » (« %{name} »). Het dient meteen als achtergrond om op te tekenen.
+      history: "De volgende beelden komen naast dit beeld: je kunt je terrein dan van seizoen tot seizoen, van jaar tot jaar vergelijken."
+      cta: Mijn kaart openen
+      shared: Het is zichtbaar voor de mensen met wie je deze kaart deelt.
+      help: Alles over het dronebeeld

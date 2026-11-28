@@ -1,0 +1,51 @@
+nl:
+  notifications:
+    bell: Meldingen
+    bell_unread:
+      one: "Meldingen: %{count} ongelezen bericht"
+      other: "Meldingen: %{count} ongelezen berichten"
+    title: In je gesprekken
+    empty: Niets nieuws in de gesprekken van je kaarten.
+    empty_hint: Als iemand daar schrijft, zie je het hier meteen, en buiten op je telefoon als je de app hebt.
+    off: "De bel staat uit: zet hem weer aan in « Mijn account »."
+    read_all: Alles als gelezen markeren
+    mention: Vermeldt je
+    unread:
+      one: "%{count} nieuw"
+      other: "%{count} nieuw"
+    toast: "%{author} in « %{map} »: %{body}"
+    open: Openen
+    settings: Mijn meldingen instellen
+    push:
+      invalid_token: Deze telefoon kon niet aan de meldingen worden gekoppeld.
+    preferences:
+      title: Meldingen
+      intro: "Als iemand schrijft in het gesprek van een van je kaarten, waar wil je dat dan horen? Elke kaart zegt daarna hoeveel, met de bel van haar gesprek: alle berichten, alleen als je vermeld wordt, of niets."
+      app: In Terranova
+      app_hint: De bel bovenaan het scherm telt de berichten die je nog niet gelezen hebt, op al je kaarten.
+      email: Per e-mail
+      email_hint: Een vermelding krijg je meteen; de andere berichten in één e-mail tien minuten later, en alleen als je ze intussen niet gelezen hebt.
+      push: Op je telefoon
+      push_hint: "In de Terranova-app, op elke telefoon waarop je aangemeld bent: handig als je in de tuin bent."
+      phones:
+        zero: "Nog geen telefoon gekoppeld: installeer de Terranova-app en meld je aan."
+        one: 1 telefoon gekoppeld.
+        other: "%{count} telefoons gekoppeld."
+      saved: Instelling opgeslagen
+      error: De instelling kon niet worden opgeslagen.
+  collab:
+    chat:
+      notify:
+        label: Meldingen van dit gesprek
+        all: Alle berichten
+        all_hint: "Waar je het gekozen hebt in « Mijn account »: de bel, de e-mail, de telefoon."
+        mentions: Alleen als ik vermeld word
+        mentions_hint: De andere berichten wachten hier op je, zonder te storen.
+        none: Niets
+        none_hint: Zelfs een vermelding laat je niets weten.
+        settings_link: Waar ik meldingen krijg
+        invalid: "Deze instelling bestaat niet: kies alle berichten, de vermeldingen of niets."
+        saved: "Meldingen van deze kaart: %{level}"
+      push:
+        message: "%{author}: %{body}"
+        mention: "%{author} heeft je vermeld: %{body}"

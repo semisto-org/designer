@@ -1,0 +1,36 @@
+nl:
+  canopy:
+    panel_title: Bestaande bomen
+    intro: "De bomen die er al staan zijn je eerste kapitaal: schaduw, beschutting tegen de wind, humus. Dit zie je ervan vanuit de lucht."
+    loading: We meten de bomen…
+    load_error: De hoogte van de bomen kon niet worden geladen.
+    retry: Opnieuw proberen
+    draw_outline: Omtrek tekenen
+    reasons:
+      not_configured: De hoogte van de bomen is niet beschikbaar op deze server.
+      no_outline: "Teken eerst de omtrek van het terrein: dan meten we de bomen erbinnen en eromheen."
+      too_large: Het terrein is te groot voor deze meting (meer dan 2 km per zijde).
+      no_coverage: De boomhoogtekaart dekt deze plek niet.
+      upstream_error: De bron van de boomhoogtes antwoordt momenteel niet. Probeer het later opnieuw.
+    sentences:
+      tallest: De hoogste boom op het terrein is ongeveer %{height} m.
+      cover: Bomen bedekken ongeveer %{share} % van het terrein, ofwel %{area}.
+      tall: De grote bomen, van %{height} m en meer, beslaan %{area}.
+      no_tall: Geen enkele boom is er hoger dan %{height} m.
+      mean: Onder de kroonlaag zijn de bomen gemiddeld %{height} m hoog.
+      open_ground: "Er is geen boom hoger dan %{height} m gevonden op het terrein: een open terrein, aan jou om het te beplanten."
+    imagery:
+      dated: "Vanuit de lucht gezien in %{when}, ongeveer %{years} jaar geleden: bomen die sindsdien gekapt of geplant zijn staan er niet op, en de overgebleven bomen zijn gegroeid."
+      undated: "Satellietbeelden van ongeveer 2016 tot 2020, afhankelijk van de plek: bomen die sindsdien gekapt of geplant zijn staan er niet op."
+      between: tussen %{from} en %{to}
+    show_on_map: Boomhoogte op de kaart bekijken
+    legend:
+      title: Boomhoogte
+      short_title: Bomen
+      metres: "%{value} m"
+      range: "%{from} tot %{to} m"
+      above: "%{from} m en meer"
+      source: Meta en WRI (2026), CC BY 4.0, beelden © Vantor
+    attribution: "Kroonhoogte: Meta en World Resources Institute (2026), CC BY 4.0, beelden © Vantor (voorheen Maxar)."
+    source_link: Bron van de gegevens bekijken
+    precision: "Schatting via satelliet, vakjes van ongeveer %{cell} m: een grootteorde, geen meting boom per boom."

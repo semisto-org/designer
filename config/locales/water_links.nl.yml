@@ -1,0 +1,20 @@
+nl:
+  water_links:
+    title: Aansluitingen
+    from: Vertrekt bij
+    to: Komt uit bij
+    none: Niets
+    snapped: Een uiteinde dat je op minder dan 2 m van een tank, poel, dak, wadi of greppel tekent, wordt er vanzelf op aangesloten. Als je de lijn opnieuw tekent, worden de uiteinden opnieuw gelezen.
+    drop: "Verval: %{value}"
+    drop_detail: waarvan %{height} hoogte bij het vertrek en %{slope} helling
+    drop_height_only: Zonder het reliëf van het terrein tel ik alleen de hoogte bij het vertrek.
+    pressure: Ongeveer %{value} bij aankomst, zonder de verliezen in de leiding mee te rekenen.
+    uphill: "Het eindpunt ligt hoger dan het vertrekpunt: het water komt er niet vanzelf, je hebt een pomp nodig."
+    pressure_hint: Druppelbevloeiing voor zwaartekracht werkt vanaf 1 à 2 m verval; gewone druppelbevloeiing vraagt er een tiental (1 bar).
+    links_title: Aangesloten op
+    out: "%{link} naar %{other}"
+    in: "%{link} vanaf %{other}"
+    nowhere: nergens
+    look: "Ga ter plaatse kijken waar het water echt loopt: een lekkende koppeling, een geknikte leiding of een verstopte greppel veranderen al de rest."
+    errors:
+      unknown_end: Een uiteinde van de lijn is aangesloten op een element dat niet op deze kaart staat.

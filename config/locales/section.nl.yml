@@ -1,0 +1,54 @@
+nl:
+  section:
+    panel_title: Doorsnede door de tijd
+    intro: "Trek een lijn over het terrein: Terranova snijdt het door zoals een ontwerper op zijn tekenplank, met de bodem, het water, de paden en elke plant op zijn grootte, vandaag en daarna in jaar 5, 15 en 30."
+    draw: Een doorsnede tekenen
+    redraw: Een andere doorsnede tekenen
+    drawing_hint: Klik op het begin van de doorsnede en daarna op het einde (dubbelklik om af te ronden). Trek ze in de richting van de helling, of van zuid naar noord om de schaduw te zien.
+    loading: Ik snijd het terrein door…
+    empty: Geen enkele plant op minder dan %{corridor} m van de lijn. Verbreed de strook, of trek de doorsnede door je aanplant.
+    corridor: Strook aan elke kant
+    corridor_value: "%{value} m"
+    moment: Moment
+    moments:
+      today: Vandaag
+      year5: Jaar 5
+      year15: Jaar 15
+      year30: Jaar 30
+    calendar_year: in %{year}
+    adult_ghost: "Gestippeld: de volwassen grootte."
+    flat: "Reliëf niet gedownload: de bodem is vlak getekend. Download het in « Water en reliëf » om de helling te zien."
+    start: A
+    end: A′
+    length: "%{length} doorsnede"
+    drop: "%{drop} m hoogteverschil"
+    north_sun: Middagzon in juni en in december
+    sun_june: juni
+    sun_december: dec.
+    south: Zuid
+    not_yet: nog niet geplant
+    gone: verwijderd
+    existing: al aanwezig
+    reading_title: Wat de doorsnede vertelt
+    reading:
+      closes: "In jaar %{year} bedekken de kronen %{share} % van de doorsnede: de bovenste laag sluit zich, plaats voor schaduwplanten eronder."
+      open: "In jaar %{year} ligt maar %{share} % van de doorsnede onder de kronen: licht voor de struiklaag."
+      tallest: "De hoogste hier: %{name}, ongeveer %{height} m %{when}."
+      over: "%{name} overkapt %{crossing} %{when}: schaduw op het water, minder verdamping, bladeren die erin vallen."
+      winter_shadow: Om 12 uur in december reikt de schaduw van de hoogste boom (%{name}) ongeveer %{reach} m naar het noorden, tot « %{target} ».
+      winter_shadow_plain: "Om 12 uur in december reikt de schaduw van de hoogste boom (%{name}) ongeveer %{reach} m naar het noorden: houd die kant voor wat halfschaduw verdraagt."
+      deciduous: In de winter laten zijn gevallen bladeren een deel van dat licht door.
+      empty: "%{length} m van de doorsnede zonder enige kroon, zelfs volwassen: verbreed de strook om de naburige planten te zien, of dit is een plek om te planten."
+      today: vandaag
+      at_year: in jaar %{year}
+      slope: "De helling loopt af naar %{side}: het water volgt die richting."
+      side_start: het begin (A)
+      side_end: het einde (A′)
+    download: Afbeelding downloaden
+    file: doorsnede
+    open_in_3d: Bekijken in 3D
+    axis_m: "%{value} m"
+    exaggeration: Hoogtes × %{factor} om de planten te lezen
+    errors:
+      line: Trek een lijn van minstens twee punten, minstens een meter lang.
+      too_long: "Deze doorsnede is langer dan 600 m: trek ze korter, door wat je wilt zien."

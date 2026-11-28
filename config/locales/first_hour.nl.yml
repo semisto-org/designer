@@ -1,0 +1,195 @@
+nl:
+  feedback:
+    button: Feedback?
+    title: Je feedback over Terranova
+    intro: "Wat je geholpen, gestoord of verrast heeft: alles is nuttig voor ons, zelfs een detail. Michael en het Semisto-team lezen elk bericht."
+    label: Wat je ons wilt zeggen
+    placeholder: "Bijvoorbeeld: ik vond niet hoe ik de omtrek van mijn terrein moet tekenen…"
+    note: drie woorden zijn genoeg
+    wants_call: Ik wil wel gebeld worden om erover te praten (we schrijven je om een moment af te spreken).
+    context: We voegen de pagina waarop je bent en je browser toe, om het te begrijpen zonder het je opnieuw te vragen.
+    send: Versturen
+    sending: Versturen…
+    cancel: Annuleren
+    sent: Bedankt! Je feedback is goed aangekomen bij Semisto. Je volgt het vervolg in « Mijn feedback ».
+    error: Je feedback is niet vertrokken. Probeer het zo meteen opnieuw.
+    rate_limited: "Je hebt ons dit uur al veel geschreven: probeer het iets later opnieuw."
+    capture:
+      attach: Voeg een schermafbeelding toe
+      taking: Schermafbeelding maken…
+      why: "Snijd bij tot wat telt en omcirkel het met het potlood: dan zien we meteen waarover je het hebt."
+      failed: De schermafbeelding werkte niet op deze pagina. Beschrijf ons wat je ziet, dat volstaat.
+      title: Toon ons wat je bedoelt
+      hint_pen: "Omcirkel, onderstreep, teken een pijl: teken op wat je ons wilt tonen."
+      hint_crop: Sleep een kader rond het nuttige deel; de rest wordt niet verstuurd.
+      pen: Potlood
+      crop: Bijsnijden
+      whole: Volledig scherm
+      tools: Gereedschap
+      ink: Kleur van het potlood
+      ink_n: Kleur %{n}
+      undo: Laatste lijn ongedaan maken
+      done: Toevoegen
+      cancel: Sluiten zonder toe te voegen
+      alt: Je schermafbeelding, bijgesneden en geannoteerd
+      edit: Bijsnijden of tekenen
+      remove: Schermafbeelding verwijderen
+    statuses:
+      received: Ontvangen
+      reviewing: In behandeling
+      planned: Gepland
+      done: Online
+      declined: Niet voor nu
+    status_hints:
+      received: "Goed aangekomen: iemand van Semisto gaat het lezen."
+      reviewing: We bekijken van dichtbij wat je ons getoond hebt.
+      planned: "Het is beslist: we gaan het doen."
+      done: Het is gedaan en online. Bedankt om het te melden!
+      declined: "Niet voor nu: het antwoord van Semisto zegt waarom."
+    mine:
+      nav: Mijn feedback
+      title: Mijn feedback
+      intro: Wat je Semisto via « Feedback? » gezegd hebt, en wat ermee gebeurd is. Als een feedback van status verandert of een antwoord krijgt, ontvang je ook een e-mail.
+      new: Nieuwe feedback
+      empty_title: Je hebt ons nog niets geschreven
+      empty_body: "Een knop die zich verstopt, een idee op het terrein, een woord dat je deed glimlachen: de kleine ronde knop rechtsonder op elke pagina stuurt het ons, met een schermafbeelding als je wilt."
+      sent_on: Verstuurd %{when}
+      from_page: vanaf %{page}
+      reply_from: Het antwoord van %{name}
+      screenshot: Je schermafbeelding
+    screenshot:
+      invalid: "De schermafbeelding is geen afbeelding: maak ze opnieuw."
+      too_large: "De schermafbeelding is te zwaar: snijd ze wat meer bij."
+  feedback_mailer:
+    answered:
+      subject:
+        received: "Je feedback over Terranova: we hebben je geantwoord"
+        reviewing: "Je feedback over Terranova: we hebben je geantwoord"
+        planned: "Je feedback over Terranova: het is gepland"
+        done: "Je feedback over Terranova: het is online"
+        declined: "Je feedback over Terranova: ons antwoord"
+      hello: Hallo %{name},
+      status:
+        received: Bedankt voor je feedback over Terranova. Hier is ons antwoord.
+        reviewing: We bekijken van dichtbij wat je ons geschreven hebt.
+        planned: "Goed nieuws: wat je ons geschreven hebt, is gepland, we gaan het doen."
+        done: "Wat je ons gemeld hebt, is opgelost en online: je kunt gaan kijken."
+        declined: We hebben je feedback goed gelezen, maar het zal niet voor nu zijn.
+      reply: "Het antwoord van %{name}:"
+      all: Al je feedback en het vervolg
+      thanks: Bedankt om ons te helpen Terranova te laten groeien. Je kunt rechtstreeks op deze e-mail antwoorden.
+    received:
+      subject: Feedback over Terranova van %{name}
+      body: "%{name} (%{email}) schreef vanaf %{page}:"
+      body_html: "%{name} (%{email}) schreef vanaf %{page}:"
+      map: "Kaart: %{name} (%{url})"
+      wants_call: "Deze persoon wil wel gebeld worden: antwoord op dit bericht om een moment af te spreken."
+      replay: "De sessie is opgenomen: %{url}"
+      screenshot: De geannoteerde schermafbeelding is bij dit bericht gevoegd.
+      admin: "Alle feedback en de eerste uren van de testers: %{url}"
+  first_hour:
+    consent:
+      title: Je bent een van de eersten die Terranova uitproberen
+      body:
+        one: "Om te zien waar de tool je doet aarzelen, zouden we graag je eerste sessie opnemen: de schermen en de klikken. Wat je typt en je foto's blijven verborgen."
+        other: "Om te zien waar de tool je doet aarzelen, zouden we graag je eerste %{count} sessies opnemen: de schermen en de klikken. Wat je typt en je foto's blijven verborgen."
+      detail: Alleen het Semisto-team bekijkt ze. Ze worden bewaard bij Sentry, in de Verenigde Staten, en ten laatste na 90 dagen gewist. Je kunt van gedacht veranderen in « Mijn account ».
+      "yes": Ja, akkoord
+      "no": Nee, bedankt
+      thanks_yes: Bedankt! Je eerste sessies helpen ons Terranova te verbeteren.
+      thanks_no: "Genoteerd: er wordt geen enkele sessie opgenomen."
+      error: Je antwoord is niet vertrokken. Probeer het zo meteen opnieuw.
+      invalid: Antwoord niet begrepen.
+    account:
+      title: Help Terranova verbeteren
+      "on":
+        one: Je hebt ons toegestaan je eerste sessie op te nemen (de schermen en de klikken; wat je typt en je foto's blijven verborgen).
+        other: Je hebt ons toegestaan je eerste %{count} sessies op te nemen (de schermen en de klikken; wat je typt en je foto's blijven verborgen).
+      "off": Je sessies worden niet opgenomen. Tijdens de bèta helpt het opnemen ons te zien waar Terranova doet aarzelen.
+      recorded:
+        zero: Er is er nog geen enkele opgenomen.
+        one: "%{count} sessie opgenomen van %{max}."
+        other: "%{count} sessies opgenomen van %{max}."
+      erase: De opgenomen sessies worden bewaard bij Sentry, in de Verenigde Staten, en worden ten laatste na 90 dagen gewist; om ze eerder te wissen, schrijf ons.
+      allow: Opname toestaan
+      stop: Niet meer opnemen
+  admin:
+    nav:
+      first_hours: Eerste uren
+      feedbacks: Feedback
+    feedbacks:
+      title: Feedback
+      intro: "Wat mensen ons zeggen via « Feedback? ». Geef een status en, als het nuttig is, een paar woorden: de persoon vindt ze terug in « Mijn feedback » en krijgt een e-mail wanneer het gepland is, online, niet voor nu, of wanneer je antwoordt."
+      filter: Filteren op status
+      filters:
+        awaiting: Te behandelen
+        all: Alle
+      empty: Hier is momenteel niets.
+      status: Status
+      reply: Je antwoord (zichtbaar voor de persoon)
+      reply_placeholder: "Bedankt! Het is verbeterd: de knop staat nu bovenaan het paneel."
+      notify: "%{name} verwittigen per e-mail"
+      notified: Verwittigd %{when}
+      handled_by: Behandeld door %{name}
+      save: Opslaan
+      saved: Feedback bijgewerkt.
+    first_hours:
+      title: Eerste uren
+      intro: "Hoe mensen die zich onlangs registreerden begonnen zijn: hun eerste kaart, de omtrek, de eerste plant en het afgedrukte plan, gerekend vanaf de registratie. Met hun feedback en de sessies die ze ons lieten opnemen."
+      period:
+        label: Geregistreerd sinds
+        days: "%{count} dagen"
+      summary:
+        people:
+          one: "%{count} geregistreerde persoon"
+          other: "%{count} geregistreerde personen"
+        consented:
+          zero: niemand aanvaardt de opname
+          one: "%{count} aanvaardt de opname"
+          other: "%{count} aanvaarden de opname"
+        replays:
+          zero: geen enkele sessie opgenomen
+          one: "%{count} sessie opgenomen"
+          other: "%{count} sessies opgenomen"
+        feedbacks:
+          zero: geen feedback
+          one: "%{count} feedback"
+          other: "%{count} feedbacks"
+        reached: "%{count} van %{total}"
+        first_hour: waarvan %{count} in het eerste uur
+      milestones:
+        map: Eerste kaart
+        outline: Omtrek getekend
+        plant: Eerste plant
+        print: Plan afgedrukt
+      minutes: +%{count} min
+      hours: +%{count} u
+      days: +%{count} d
+      undated: gedaan, voor de opvolging
+      not_yet: nog niet
+      signed_up: Registratie %{time}
+      last_seen: laatste bezoek %{time}
+      consent:
+        "yes": Opname aanvaard
+        "no": Opname geweigerd
+        unasked: Nog niet geantwoord
+      replay: Sessie %{number}
+      replay_unlinked: Sessie %{number} (%{id})
+      feedbacks:
+        one: "%{count} feedback"
+        other: "%{count} feedbacks"
+      people_title: De personen
+      people_empty: Niemand heeft zich in deze periode geregistreerd.
+      feedbacks_title: De feedback
+      feedbacks_intro: De laatste 50 berichten verstuurd via « Feedback? ».
+      feedbacks_empty: Nog geen feedback.
+      feedbacks_triage: Sorteren en beantwoorden
+      wants_call: Wil wel gebeld worden
+      watch: Bekijk de sessie
+      screenshot: Geannoteerde schermafbeelding bij de feedback
+      version: versie %{version}
+      replay_off: "De opname van sessies staat uit: SENTRY_DSN is nodig, en SENTRY_REPLAY_SESSIONS boven 0."
+      replay_settings:
+        one: Elke persoon die aanvaardt, wordt opgenomen tijdens de eerste sessie.
+        other: Elke persoon die aanvaardt, wordt opgenomen tijdens de eerste %{count} sessies.
+      replay_unlinked_hint: Voeg SENTRY_ORG toe (de korte naam van de Sentry-organisatie) om de sessies met één klik te openen.

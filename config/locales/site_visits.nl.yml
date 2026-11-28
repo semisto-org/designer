@@ -1,0 +1,51 @@
+nl:
+  time:
+    formats:
+      site_visit_hour: "%-H.%M u"
+  date:
+    formats:
+      site_visit_numeric: "%d-%m-%Y"
+  site_visits:
+    themes:
+      wish: Wensen van de opdrachtgever
+      water: Water
+      soil: Bodem
+      tree: Aanwezige bomen
+      fauna: Fauna
+      climate: Wind, zon en kou
+      neighbours: Buren en regels
+      history: Geschiedenis van de plek
+      question: Open vragen
+      other: Andere notities
+    report:
+      title: Bezoek van %{date}
+      tag: Terreinbezoek
+      range: van %{from} tot %{to}
+      notes:
+        one: 1 notitie
+        other: "%{count} notities"
+      photos:
+        one: 1 foto
+        other: "%{count} foto's"
+      note_photos:
+        one: (1 foto)
+        other: (%{count} foto's)
+      no_text: Notitie zonder tekst
+      empty: Geen notities tijdens dit bezoek.
+      audio: "De audio-opname van het bezoek staat bij de documenten: « %{title} »."
+      walked: "%{distance} afgelegd"
+      metres:
+        one: 1 m
+        other: "%{count} m"
+      kilometres: "%{km} km"
+    audio:
+      title: Audio-opname van het bezoek van %{date}
+      description: Opgenomen met de telefoon tijdens het bezoek (%{duration}).
+      minutes:
+        one: 1 min
+        other: "%{count} min"
+      hours: "%{hours} u %{minutes}"
+    task_list: Vragen uit de bezoeken
+    task_notes: Vraag genoteerd tijdens het %{title}.
+    errors:
+      no_audio: "De audio-opname is niet aangekomen: verstuur ze opnieuw vanaf de telefoon."

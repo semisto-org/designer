@@ -1,0 +1,29 @@
+nl:
+  immich_import:
+    errors:
+      not_configured: "Geef het adres van Immich en een sleutel op: IMMICH_URL=https://… IMMICH_API_KEY=…"
+      album_missing: "Geef het album op dat je wilt importeren: ALBUM=… (de id ervan, zie bin/rails immich:albums)."
+      unauthorized: "Immich weigert de sleutel (HTTP %{status}) op %{url}: controleer IMMICH_API_KEY en de rechten ervan (asset.read, asset.download, album.read)."
+      unavailable: Immich antwoordt niet zoals verwacht op %{url} (%{detail}).
+      unreadable: Onleesbaar antwoord van Immich op %{url}.
+      not_a_project_album: "Het album « %{name} » is geen projectalbum (de naam begint niet met %{mark}): er wordt niets geïmporteerd. FORCE=1 om het toch te importeren."
+      too_large: "Bestand te groot (meer dan %{max} MB): %{url}"
+    albums:
+      none: Geen projectalbum zichtbaar met deze sleutel.
+      left_out: "%{count} album(s) zonder %{mark} vooraan in de naam overgeslagen (ALL=1 om ze te zien)."
+      line: "« %{name} » (%{id}): %{count} items, waarvan %{located} met gps-positie"
+      line_error: "« %{name} »: %{message}"
+      no_map: "    geen enkele kaart bevat deze posities"
+      map: "    kaart nr. %{id} « %{name} »: %{count} foto('s) binnen de omtrek"
+      command: "    → bin/rails immich:import ALBUM=%{album} MAP_ID=%{map}"
+    summary:
+      title: Album « %{album} » → kaart nr. %{id} « %{map} »
+      title_dry_run: "Proefrun (er wordt niets geschreven): album « %{album} » → kaart nr. %{id} « %{map} »"
+      created: "  %{count} foto('s) toegevoegd"
+      planned: "  %{count} foto('s) te importeren"
+      known: "  %{count} foto('s) al geïmporteerd"
+      duplicate: "  %{count} foto('s) al op de kaart (zelfde bestand)"
+      video: "  %{count} video('s) overgeslagen"
+      failed: "  %{count} foto('s) mislukt:"
+      located: "  waarvan %{count} op de kaart geplaatst dankzij gps"
+      nothing: "  leeg album"

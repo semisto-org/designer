@@ -1,0 +1,284 @@
+nl:
+  admin:
+    nav:
+      link: Beheer
+      dashboard: Dashboard
+      users: Accounts
+      maps: Kaarten
+      gallery: Open notitieboeken
+      requests: Aanvragen
+      invoices: Facturen
+      drone: Dronebeelden
+      release_notes: Nieuwigheden
+      help: Hulp
+      tech: Tech
+      design: Design
+      catalogue: Catalogus
+    gallery:
+      title: Open notitieboeken
+      intro: De gepubliceerde kaarten die hun eigenaar aanbiedt voor de galerij van de site (vakje « Open notitieboeken » bij het publiceren). Kies welke de site toont, in welke volgorde, en welke de pagina « Functies » bezoekt.
+      empty_title: Geen notitieboek aangeboden
+      empty: Als een eigenaar bij het publiceren van zijn kaart « Dit notitieboek aanbieden voor de galerij » aanvinkt, verschijnt ze hier.
+      no_preview: nog geen voorbeeld
+      shown: in de galerij
+      tour: bezocht door « Functies »
+      published: gepubliceerd op %{date}
+      show: Tonen in de galerij
+      hide: Weghalen
+      choose_tour: Kiezen voor de rondleiding
+      up: Omhoog
+      down: Omlaag
+      saved: Galerij bijgewerkt.
+    catalogue:
+      title: Catalogus
+      intro: Plantsuggesties zijn maar zo goed als de fiches. Hier zie je, veld per veld, wat aan een bron is getoetst, wat nog nagekeken moet worden en wat ontbreekt, bij de nagelezen soorten en bij de soorten die mensen echt in hun plantenlijsten zetten.
+      total:
+        one: "%{count} nagelezen soort"
+        other: "%{count} nagelezen soorten"
+      used_total:
+        one: waarvan %{count} in minstens één plantenlijst
+        other: waarvan %{count} in minstens één plantenlijst
+      field: Veld
+      sourced: Nagekeken
+      to_verify: Na te kijken
+      empty: Leeg
+      used_filled: Ingevuld in de plantenlijsten
+      used_filled_short: In de plantenlijsten
+      decides_fit: beoordeelt de suggesties
+      decides_fit_help: "Dit veld bepaalt of een plant bij het terrein past: elke fiche waar het ontbreekt toont « ? » in plaats van een oordeel."
+      to_complete_title: Eerst aan te vullen fiches
+      to_complete_intro: De meest gebruikte soorten in de plantenlijsten waarbij een veld ontbreekt dat de suggesties beoordeelt.
+      to_complete_empty: Bij geen enkele soort uit de plantenlijsten ontbreekt een veld dat de suggesties beoordeelt.
+      maps:
+        one: "%{count} plantenlijst"
+        other: "%{count} plantenlijsten"
+      missing: "Ontbreekt: %{fields}"
+    tech:
+      title: Tech
+      console:
+        prompt: designer@semisto-os:~$ terranova --status
+        clock: servertijd
+        uptime: online sinds
+        refresh: verversen
+        refresh_in: over %{seconds} s
+        health:
+          ok: alles in orde
+          warn: in het oog houden
+          error: er klopt iets niet
+          off: onbekend
+      version:
+        unknown_commit: "Onbekende commit: vink « Include Source Commit in Build » aan in Coolify om hem hier te zien."
+        booted_label: gestart
+      storage:
+        files:
+          one: 1 bestand
+          other: "%{count} bestanden"
+        backup: Swiss Backup-back-up
+        backup_off: Niet geconfigureerd (BACKUP_S3_BUCKET).
+        backup_never: Voorlopig geen back-up bekend. De volgende ronde is om 2 uur.
+        backup_last_label: laatste ronde
+        copied: gekopieerd
+        already: al aanwezig
+        failed: mislukt
+        missing: ontbreken bij de bron
+        awaiting_erasure: verwijderd, 89 dagen bewaard
+      jobs:
+        unavailable: De achtergrondtaken draaien hier zonder wachtrij (ontwikkeling of tests).
+        ready: wachtend
+        scheduled: gepland
+        running: bezig
+        failed_label: mislukt
+        no_process: Er draait geen takenproces.
+        recurring: geplande taken
+        no_recent_run: geen ronde in 24 u
+      services:
+        names:
+          object_storage: Bestandsopslag (S3)
+          backup: Swiss Backup-back-up
+          sentry: Sentry
+          smtp: E-mails versturen
+          google: Aanmelden met Google
+          apple: Aanmelden met Apple
+          stripe: Stripe-betalingen
+          plantnet: Pl@ntNet
+          magnific: Magnific
+          terranova: Interne Terranova-tool
+    dashboard:
+      title: Beheer
+      intro: De cijfers van Semisto Terranova en wat het team te wachten staat.
+      inbox:
+        title: Te behandelen
+        service_requests:
+          zero: Geen open aanvragen
+          one: 1 open aanvraag
+          other: "%{count} open aanvragen"
+        invoice_requests:
+          zero: Geen wachtende facturen
+          one: 1 wachtende factuur
+          other: "%{count} wachtende facturen"
+      users:
+        title: Accounts
+        new: +%{week} deze week, +%{month} in 30 dagen
+        active: "%{count} actief in 30 dagen"
+        teams: "%{count} in een team"
+      maps:
+        title: Kaarten
+        new: +%{count} in 30 dagen
+        details: "%{area} ha getekend · %{published} gepubliceerd · %{archived} gearchiveerd"
+      activity:
+        title: Activiteit over 30 dagen
+        features: "%{count} elementen getekend (%{total} in totaal)"
+        ai: "%{count} AI-oproepen, door %{users} personen"
+        drafts: "%{count} AI-voorstellen in afwachting"
+        comments: "%{count} opmerkingen"
+      plans:
+        title: Formules
+        paying: accounts met een betaalde formule
+        none: Nog niemand heeft een betaalde formule.
+        beta: "Betalingen uitgeschakeld (bèta): alles is vrijgegeven."
+      revenue:
+        title: Ontvangen
+        year: dit jaar
+        last30d: "%{amount} over 30 dagen · %{count} betalingen in totaal"
+      signups:
+        title: Registraties per week
+        week: "Week van %{date}: %{count}"
+      regions:
+        title: Kaarten per regio
+      recent_users: Laatst geregistreerd
+      recent_maps: Laatste kaarten
+      no_maps: Voorlopig geen kaarten.
+      all_users: Alle accounts
+      all_maps: Alle kaarten en hun cijfers
+      map_owner: door %{name}
+      archived: gearchiveerd
+      events:
+        title: Beheerlogboek
+        empty: Voorlopig niets. Elke aanmelding als iemand anders en elke rolwijziging komt hier te staan.
+        actions:
+          impersonation_started: meldde zich aan als
+          impersonation_ended: verliet het account van
+          admin_granted: gaf de adminrol aan
+          admin_revoked: nam de adminrol af van
+          reviewer_granted: vertrouwde het nalezen van de catalogus toe aan
+          reviewer_revoked: nam het nalezen van de catalogus af van
+        reasons:
+          stopped: via de banner
+          expired: na een uur
+          sign_out: door af te melden
+        motives:
+          request: op zijn of haar vraag
+          abuse: wegens misbruik
+    users:
+      title: Accounts
+      intro: Alle accounts van Terranova. Meld je aan als iemand om te zien wat die persoon ziet en haar te helpen.
+      search: Zoek een naam of e-mailadres
+      search_button: Zoeken
+      count:
+        zero: Geen accounts
+        one: 1 account
+        other: "%{count} accounts"
+      empty: Geen enkel account komt overeen met deze zoekopdracht.
+      columns:
+        person: Persoon
+        plan: Formule
+        maps: Kaarten
+        signed_up: Registratie
+        last_seen: Laatste aanmelding
+        actions: Acties
+      never: nooit
+      admin_badge: admin
+      reviewer_badge: nalezen catalogus
+      google: Google
+      maps_count:
+        zero: geen kaarten
+        one: 1 kaart
+        other: "%{count} kaarten"
+      impersonate: Aanmelden als
+      grant_admin: Adminrol geven
+      revoke_admin: Adminrol afnemen
+      confirm_grant: De adminrol geven aan %{name}? Deze persoon ziet dan alle accounts en kan zich in hun plaats aanmelden.
+      confirm_revoke: De adminrol afnemen van %{name}?
+      grant_reviewer: Nalezen van de catalogus toevertrouwen
+      revoke_reviewer: Nalezen van de catalogus afnemen
+      confirm_grant_reviewer: Het nalezen van de plantencatalogus toevertrouwen aan %{name}? Deze persoon kan dan de door gebruikers voorgestelde soorten aanvaarden, samenvoegen of afwijzen.
+      confirm_revoke_reviewer: Het nalezen van de catalogus afnemen van %{name}?
+      previous: Vorige
+      next: Volgende
+      page: Pagina %{page} van %{pages}
+      flash:
+        granted: "%{name} is nu admin."
+        revoked: "%{name} is geen admin meer."
+        reviewer_granted: "%{name} leest nu de plantencatalogus na."
+        reviewer_revoked: "%{name} leest de plantencatalogus niet meer na."
+      errors:
+        self: Je kunt je eigen rol niet wijzigen.
+        invalid: Deze rolwijziging is ongeldig.
+    maps:
+      title: Kaarten
+      intro: Elke kaart van elk account, met wat erop staat en de laatste activiteit. Klik op een kolomkop om te sorteren.
+      search: Zoek een kaart, een persoon of een regio
+      show_archived: Gearchiveerde tonen
+      count:
+        zero: Geen kaarten
+        one: 1 kaart
+        other: "%{count} kaarten"
+      empty: Geen enkele kaart komt overeen met deze zoekopdracht.
+      totals: "%{palette} soorten in plantenlijsten · %{plants} planten geplaatst · %{features} elementen getekend · %{comments} opmerkingen · %{photos} foto's · %{storage} aan foto's en documenten"
+      archived: gearchiveerd
+      published: gepubliceerd
+      no_area: —
+      team: team %{name}
+      dates: Aangemaakt op %{created} · laatste activiteit op %{last}
+      columns:
+        map: Kaart
+        owner: Eigenaar
+        area: Oppervlakte
+        palette: Plantenlijst
+        plants: Planten
+        patches: Plantvakken
+        features: Elementen
+        drafts: Voorstellen
+        people: Delen
+        comments: Opm.
+        photos: Foto's
+        plan_images: Achtergr.
+        ai_actions: AI
+        photos_mb: Foto's (MB)
+        documents_mb: Docs (MB)
+        last_activity: Activiteit
+      hints:
+        palette: Soorten en rassen in de plantenlijst
+        plants: Planten geplaatst op de kaart (punten)
+        patches: Getekende plantvakken
+        features: Alle getekende en goedgekeurde elementen
+        drafts: AI-voorstellen in afwachting
+        people: Bewerkers · uitgenodigde lezers (zonder eigenaar en team)
+        comments: Opmerkingen
+        photos: Foto's
+        plan_images: Geïmporteerde achtergrondplannen (pdf, afbeeldingen)
+        ai_actions: AI-oproepen via de MCP
+        photos_mb: Schijfruimte van de foto's van terrein en planten, miniaturen inbegrepen
+        documents_mb: Schijfruimte van de projectdocumenten en de bodemanalyserapporten
+    impersonation:
+      banner: Je bent aangemeld als %{name}
+      banner_detail: "%{email} · automatisch terug naar je account %{time}"
+      stop: Terug naar mijn account
+      started: Je bent aangemeld als %{name}. Alles wat je doet, gebeurt in zijn of haar naam.
+      stopped: Je bent terug in je eigen account (je was aangemeld als %{name}).
+      forbidden: "Niet tijdens een aanmelding als iemand anders: de betalingen, de toegang voor AI's en het account blijven van de persoon zelf."
+      errors:
+        self: Dit is al je eigen account.
+        admin: Je meldt je niet aan als een andere admin.
+        motive: "Zeg waarom je dit account opent: op vraag van de persoon of wegens misbruik, met een korte notitie."
+      motive:
+        title: Aanmelden als %{name}
+        intro: Je doet dit alleen op vraag van de persoon of om misbruik te behandelen. Je motief wordt bewaard in het beheerlogboek.
+        label: Motief
+        choose: Kiezen…
+        request: De persoon heeft om hulp gevraagd
+        abuse: Gemeld of vermoed misbruik
+        note_label: Notitie
+        note_hint: "Bijvoorbeeld: « e-mail van 3 november, kaart die niet opent »."
+        submit: Aanmelden
+        cancel: Annuleren

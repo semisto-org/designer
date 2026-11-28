@@ -1,0 +1,60 @@
+nl:
+  window:
+    page:
+      title: Venster op jaar 15
+      year_title: Je tuin in jaar %{year}
+      calendar: In %{calendar}, van hieruit gezien
+      no_terrain: Het venster heeft het reliëf van je terrein nodig, om te weten op welke hoogte je staat en wat een heuvel verbergt. Download het eerst in de 3D-weergave.
+      open_relief: Open de 3D-weergave
+      back: Terug naar de kaart
+      close: Sluit het venster
+      today: Vandaag
+      year: Jaar %{year}
+      year_label: Getoond jaar
+      season_label: Seizoen
+      guide: Uitlijnen
+      guide_done: Het zit goed
+      guide_hint: "Schuif het reliëf tot de lijnen op het landschap vallen: een heuvel, een talud, de horizon."
+      reset: Terug naar de sensoren
+      reset_photo: Terug naar de foto
+      zoom: Objectief %{value} %
+      open_window: Venster op jaar 15
+      open_window_hint: "Sta op je terrein en hef je telefoon op: je bomen verschijnen zoals ze zullen worden."
+    start:
+      intro: "Ga op je terrein staan en hef je telefoon op: de bomen van je ontwerp verschijnen in het beeld, zo groot als ze in %{calendar} zullen zijn. De schaduw van een notelaar op de moestuin, een haag die de weg verbergt, een boomgaard die het zicht afsluit: je ziet het vanaf de plek zelf."
+      outside: Dit gebeurt buiten, ter plaatse
+      failed: Het reliëf van het terrein kon niet geladen worden. Probeer het straks opnieuw.
+      no_plants: "Je ontwerp heeft nog geen planten: het venster zal niets te tonen hebben. Zet een paar bomen op de kaart en kom dan hier terug."
+      live_title: Met de camera, ter plaatse
+      live_body: "Je telefoon weet waar je bent en in welke richting hij kijkt. Draai je om: het toekomstige bos volgt. Valt een boom naast zijn plek, lijn het beeld dan met je vinger uit op het reliëf."
+      live_button: Open het venster
+      photo_title: Door een foto die op het terrein genomen is
+      photo_body: Een foto van de kaart die weet waar ze genomen is. Zegt ze niet in welke richting, lijn ze dan met één gebaar uit op het reliëf.
+      no_photos: Nog geen enkele foto van deze kaart zegt waar ze genomen is.
+      import: Kies een foto
+      import_hint: "De foto blijft op je toestel: alleen het beeld dat je bewaart wordt verstuurd."
+    photo:
+      alt: De foto van het terrein
+      pick: Kijk door deze foto
+      to_align: uit te lijnen
+      no_position: "Deze foto zegt niet waar ze genomen is: het venster kan er zich niet plaatsen. Neem er een op het terrein, met locatie aan."
+    status:
+      locating: We zoeken je positie…
+      no_camera: De camera is niet beschikbaar. Geef toestemming in je browser, of kijk door een foto.
+      no_position: Zonder je positie weet het venster niet waar het je moet plaatsen. Geef je browser toestemming voor je locatie.
+      no_motion: "Je telefoon geeft zijn oriëntatie niet door: schuif het beeld om het zicht te draaien."
+      turning: Hef je telefoon op en draai je langzaam om.
+      no_north: "Deze browser kent het noorden niet: tik op « Uitlijnen » en leg het reliëf op het landschap."
+      away: "Je bent op %{distance} van het terrein: het venster opent ter plaatse. Kijk intussen door een foto die daar genomen is."
+      live: Positie tot op %{accuracy}%{compass}. Een boom naast zijn plek? « Uitlijnen ».
+      compass_accuracy: ", kompas tot op %{degrees}°"
+      photo_away: Deze foto is genomen op %{distance} van het terrein.
+      photo_no_heading: "De foto zegt niet in welke richting ze kijkt: tik op « Uitlijnen » en schuif het reliëf op het landschap."
+      photo: Zicht vanaf de plek van de foto, met de bomen zo groot als in het gekozen jaar.
+    keep:
+      button: Bewaar dit beeld
+      download: Downloaden
+      caption: De tuin in jaar %{year} (%{calendar}), van hieruit gezien
+      note: Jaar %{year} · %{calendar}
+      saved: Beeld bewaard bij de foto's van de kaart, op de plek waarvandaan je keek.
+      failed: Het beeld kon niet bewaard worden. Probeer opnieuw.

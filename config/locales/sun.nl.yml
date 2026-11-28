@@ -1,0 +1,55 @@
+nl:
+  sun:
+    panel_title: Zon
+    loading: We lezen de hemel boven je terrein…
+    load_error: De zon van dit terrein kon niet worden geladen. Probeer het zo meteen opnieuw.
+    retry: Opnieuw proberen
+    draw_outline: Omtrek tekenen
+    help: Zon en horizon lezen
+    reasons:
+      no_location: "Teken eerst de omtrek van het terrein: zon en horizon hangen af van de plek."
+      not_configured: "De horizon van het terrein is niet beschikbaar op deze installatie: de zonuren worden berekend met een vrije horizon."
+      out_of_coverage: "PVGIS dekt deze plek niet (op zee of buiten de gegevens): de zonuren worden berekend met een vrije horizon."
+      upstream_error: "PVGIS antwoordt momenteel niet: de zonuren worden berekend met een vrije horizon. Probeer het later opnieuw."
+    intro: "Gezien vanuit het midden van je terrein: de lijn van de heuvels en de baan van de zon door het jaar."
+    map_sectors: "Op de kaart tonen de bogen vanwaar de zomer- en winterzon rond je terrein komt. Ga ter plaatse kijken wat er in die richtingen staat: een boom, een talud, een gebouw."
+    horizon_note: "De horizon komt uit een terreinmodel (rastercellen van ongeveer 90 m): heuvels en hellingen, zonder bomen of gebouwen."
+    solar_time: "Zonnetijd: om 12 uur staat de zon pal in het zuiden."
+    diagram:
+      aria: Baan van de zon boven de horizon van het terrein, bij de winterzonnewende, de equinox en de zomerzonnewende.
+      elevation: "%{degrees}°"
+      cardinals:
+        ne: "NO"
+        e: O
+        se: ZO
+        s: Z
+        sw: ZW
+        w: W
+        nw: NW
+    seasons:
+      winter_solstice: Winterzonnewende
+      equinox: Equinox
+      summer_solstice: Zomerzonnewende
+    path:
+      direct: "%{hours} directe zon"
+      open: op %{hours} daglicht
+      open_only: "%{hours} daglicht"
+      window: eerste straal rond %{first}, laatste rond %{last}
+      none: geen directe zon die dag
+      noon: "%{degrees}° om 12 uur"
+    insight: In %{month} neemt het reliëf je ongeveer %{lost} directe zon per dag af.
+    insight_winter: "Op 21 december komt de eerste straal pas rond %{time}: denk aan de planten die winterzon nodig hebben."
+    insight_open: "Je horizon is bijna vrij: het reliëf neemt je nauwelijks zon af."
+    months:
+      title: Maand per maand
+      subtitle: Op de 21e van elke maand
+      terrain: Op je terrein
+      open: Vrije horizon
+      irradiation: kWh/m²
+      row: "%{month}: %{terrain} directe zon op %{open} daglicht"
+      row_open: "%{month}: %{open} daglicht"
+      annual: Een horizontaal vlak ontvangt %{value} kWh/m² per jaar, schaduw van het reliëf inbegrepen (gemiddelde %{from}-%{to}).
+    sources:
+      title: Bronnen
+      pvgis: "Horizon en straling: %{attribution}, vrij te gebruiken met bronvermelding (%{detail})"
+      noaa: "Zonnebaan en daglichturen: astronomische berekening (NOAA-algoritme)"

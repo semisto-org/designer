@@ -1,0 +1,117 @@
+nl:
+  plants:
+    proposal:
+      missing: Staat « %{query} » niet in de catalogus?
+      missing_any: Staat je plant niet in de catalogus?
+      start: Voeg ze toe
+      title: Een soort aan de catalogus toevoegen
+      intro: "Ze komt meteen in je plantenlijst. Semisto leest elke nieuwe soort na voor ze opengesteld wordt voor andere tuinen: tot dan zien alleen jij en deze kaart ze."
+      latin_name: Latijnse naam
+      latin_name_hint: Geslacht en soort, bijvoorbeeld Salvia nemorosa. De cultivar kies je daarna in de plantenlijst.
+      common_name: Franse naam
+      strata: Laag
+      strata_none: Ik weet het niet
+      height: Hoogte volgroeid (m)
+      spread: Breedte volgroeid (m)
+      size_hint: "Weet je het niet, laat het dan leeg: de kaart neemt een gemiddelde grootte voor de laag."
+      checking: Naam controleren…
+      gbif:
+        accepted: Naam erkend door GBIF, de wereldwijde botanische referentie%{family}.
+        synonym: "Deze naam is verouderd: GBIF rangschikt hem vandaag onder %{name}."
+        fuzzy: "GBIF kent een gelijkaardige spelling: %{name}."
+        unknown: GBIF herkent deze naam niet als soort. Controleer de spelling; je kunt hem toch toevoegen, Semisto controleert het.
+        unavailable: De naam kon voorlopig niet gecontroleerd worden; je kunt hem toch toevoegen.
+        use: "%{name} gebruiken"
+        family: " (familie %{family})"
+        link: Bekijken op GBIF
+      existing: "Al in de catalogus:"
+      existing_add: Deze toevoegen
+      submit: Toevoegen aan mijn plantenlijst
+      cancel: Annuleren
+      added: "%{name} staat nu in je plantenlijst. Semisto leest de fiche na."
+      joined: "%{name} was al bekend: ze staat nu in je plantenlijst."
+      badge: na te lezen
+      badge_title: Soort toegevoegd door een gebruiker, wacht op nalezing door Semisto
+      sheet_notice: Deze soort is toegevoegd vanuit een plantenlijst en wacht op nalezing door Semisto. Voorlopig zien alleen de auteur en de kaarten die ze gebruiken haar.
+      sheet_rejected: "Deze soort is niet opgenomen in de gedeelde catalogus: ze blijft beschikbaar voor de kaarten die ze gebruiken."
+      errors:
+        latin_name: Schrijf de Latijnse naam met geslacht en soort, bijvoorbeeld Salvia nemorosa.
+        daily_limit: "Je hebt vandaag %{count} soorten toegevoegd: ga morgen verder, of schrijf ons als je er veel toe te voegen hebt."
+    review:
+      title: Na te lezen soorten
+      intro: "De soorten die gebruikers vanuit hun plantenlijst hebben toegevoegd. Aanvaard ze in de gedeelde catalogus (verbeter zo nodig de naam), voeg ze samen met de soort waarvan ze een dubbel zijn, of houd ze buiten de catalogus: ze blijven op de kaarten die ze gebruiken."
+      link:
+        one: 1 fiche na te lezen
+        other: "%{count} fiches na te lezen"
+      empty: "Niets na te lezen: alle voorgestelde soorten zijn behandeld."
+      proposed_by: Toegevoegd door %{name}, %{date}
+      proposed_by_unknown: Toegevoegd %{date}
+      maps: In de plantenlijst van
+      no_maps: Op geen enkele kaart meer
+      gbif: GBIF-fiche
+      gbif_none: Naam niet erkend door GBIF
+      gbif_checking: GBIF controleren…
+      gbif_synonym: Verouderde naam volgens GBIF
+      gbif_fuzzy: Spelling na te kijken
+      gbif_unavailable: GBIF voorlopig onbereikbaar
+      gbif_accepted_name: "GBIF rangschikt deze soort vandaag onder:"
+      gbif_spelling: "GBIF kent een gelijkaardige spelling:"
+      gbif_common_names: "Franse namen bekend bij GBIF:"
+      gbif_sources: "Bron: %{sources}"
+      use: "%{name} gebruiken"
+      keeps_synonym: « %{name} » blijft bewaard als andere naam.
+      filters:
+        ready: Klaar om te aanvaarden
+        attention: Te bekijken
+        unchecked: Nog niet gecontroleerd
+        all: Alle
+        ready_hint: "GBIF erkent de naam en geen enkele bron spreekt de waarden tegen: even kijken, dan « Aanvaarden »."
+        attention_hint: "Een bron zegt iets anders, of GBIF herkent de naam niet: bekijk de ⚠ en neem de waarde van de bron over als die je juist lijkt."
+        unchecked_hint: Jev heeft hun waarden nog niet vergeleken met PFAF en Wikipedia.
+        all_hint: Alle voorgestelde soorten, de klare eerst.
+        empty: Geen fiche in deze categorie.
+      check:
+        all:
+          one: 1 fiche laten controleren door Jev
+          other: De %{count} fiches laten controleren door Jev
+        one: Laten controleren door Jev
+        again: Opnieuw controleren
+        pending: Jev leest PFAF en Wikipedia…
+        error: Jev kon deze fiche niet controleren.
+        unavailable: "Jev is nog niet ingesteld: de controle van de waarden is niet beschikbaar."
+        summary: "Jev: %{confirmed} bevestigd, %{contradicted} tegengesproken, %{unknown} zonder duidelijk antwoord."
+      verdicts:
+        confirmed: Bevestigd
+        partial: Gedeeltelijk bevestigd
+        contradicted: Tegengesproken
+        unknown: Geen enkele bron vermeldt het
+        confirmed_by: bevestigd door %{source}
+        cross_checked_by: vergeleken met %{source} (nog te controleren)
+        cross_check_only: "%{source} dient alleen ter vergelijking: we nemen de waarde niet over. Controleer ze elders als ze je juister lijkt."
+        partial_by: "%{source} bevestigt: %{value}"
+        contradicted_by: "%{source} zegt: %{value}"
+        take: Deze waarde nemen
+        taken: Waarde van de bron overgenomen
+      values: Ingevoerde waarden (te controleren)
+      no_values: Geen waarde ingevoerd.
+      latin_name: Latijnse naam
+      common_name: Franse naam
+      strata: Laag
+      accept: Aanvaarden in de catalogus
+      merge: Samenvoegen met…
+      merge_search: De soort in de catalogus zoeken
+      merge_into: Samenvoegen met %{name}
+      confirm_merge: "%{source} samenvoegen met %{target}? De kaarten die ze gebruiken, gaan over naar %{target}, en %{source} wordt een synoniem."
+      reject: Buiten de catalogus houden
+      confirm_reject: "%{name} buiten de gedeelde catalogus houden? Ze blijft op de kaarten die ze gebruiken."
+      flash:
+        accepted: "%{name} staat nu in de gedeelde catalogus."
+        merged: "%{name} is samengevoegd met %{target}."
+        rejected: "%{name} blijft buiten de gedeelde catalogus."
+        invalid: "De naam %{name} is niet geldig of bestaat al: voeg liever samen."
+        no_target: Kies de soort uit de catalogus om mee samen te voegen.
+        checking:
+          zero: Alle fiches zijn al gecontroleerd.
+          one: "Jev controleert 1 fiche: de oordelen verschijnen hier naarmate ze binnenkomen."
+          other: "Jev controleert %{count} fiches: de oordelen verschijnen hier naarmate ze binnenkomen."
+        jev_unavailable: Jev is niet ingesteld op deze server (sleutel TYPESAFE_API_KEY ontbreekt).

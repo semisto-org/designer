@@ -1,0 +1,182 @@
+nl:
+  request_forms:
+    nav: Aanvragen
+    opened: Je aanvraagformulier is open.
+    admins_only: Alleen de beheerders van het team kunnen het formulier wijzigen.
+    index:
+      title: Projectaanvragen
+      intro: Een openbaar formulier waarop projectdragers hun percelen op de kaart kiezen en een paar vragen beantwoorden. Elke aanvraag komt hier binnen, klaar voor het telefoongesprek, het bezoek, en daarna de kaart en de offerte.
+      none: Projectaanvragen zijn voorbehouden aan pro-accounts en teams.
+      mine: Mijn pro-account
+      team: Team « %{name} »
+      open_form: Formulier openen
+      closed: Nog geen formulier voor dit account.
+      closed_reader: "Nog geen formulier: een beheerder van het team kan het openen."
+      link: Link om te delen
+      copy: Link kopiëren
+      copied: Link gekopieerd
+      preview: Formulier bekijken
+      active: Formulier open
+      inactive: Formulier gesloten
+      activate: Heropenen
+      deactivate: Sluiten
+      intro_label: Welkomstwoord
+      intro_placeholder: "Bijvoorbeeld: Bedankt voor uw interesse! Vertel ons wat meer over uw plek: we nemen contact met u op voor een eerste bezoek."
+      intro_help: Bovenaan het formulier getoond. Het formulier spreekt de bezoeker aan met « u », zoals de offertes.
+      intro_default: "Zonder welkomstwoord toont het formulier: « %{text} »"
+      save_error: "Niet opgeslagen: controleer je verbinding en probeer opnieuw."
+      save: Opslaan
+      saved: Opgeslagen
+      requests: Ontvangen aanvragen
+      no_requests: Nog geen aanvragen. Deel de link op je website, in je e-mails of op je sociale media.
+      open_group: Te behandelen
+      closed_group: Afgerond
+      parcels:
+        one: 1 perceel
+        other: "%{count} percelen"
+      with_map: Kaart gemaakt
+    statuses:
+      new: Nieuw
+      called: Gebeld
+      visited: Bezocht
+      offer_sent: Offerte verstuurd
+      accepted: Aanvaard
+      declined: Zonder gevolg
+    status_hints:
+      new: De persoon bellen om kennis te maken.
+      called: Het technisch-commerciële bezoek ter plaatse plannen.
+      visited: De kaart maken en de offerte berekenen.
+      offer_sent: Wachten op het antwoord.
+      accepted: Het project gaat van start.
+      declined: Het project gaat niet door.
+    requests:
+      map_name: Aanvraag van %{name}
+      map_made: De kaart is gemaakt met de omtrek, de projectfiche en de foto's van de aanvraag.
+      back: Alle aanvragen
+      received: Ontvangen %{when}
+      contact: Contact
+      call: Bellen
+      write: Schrijven
+      place: De plek
+      no_place: De persoon heeft de plek niet aangeduid.
+      no_outline: "Het kadaster antwoordde niet: de percelen zijn genoteerd, de omtrek moet je op de kaart tekenen."
+      area: "%{area} ha"
+      answers: De antwoorden
+      fields:
+        profile: Profiel
+        services: Verwachtingen
+        budget: Startbudget
+        water: Water
+        access: Toegang
+        slope: Helling
+        source: Kent ons via
+      not_answered: Geen antwoord
+      message: Het bericht
+      photos: Foto's
+      status: Stand van de aanvraag
+      notes: Notities van het team
+      notes_placeholder: "Wat het gesprek en het bezoek hebben opgeleverd: toegang, bodem, wensen, budget…"
+      notes_help: Alleen zichtbaar voor je team.
+      make_map: Kaart maken
+      make_map_hint: De kaart neemt de omtrek, de projectfiche en de foto's over, daarna opent de offerte, berekend op basis van de kaart.
+      open_map: Kaart openen
+      open_offer: Offerte berekenen
+    public:
+      title: Projectaanvraag · %{account}
+      heading: Uw voedselbosproject
+      default_intro: Vertel ons over uw plek en uw project. %{account} neemt contact met u op om erover te praten, en daarna voor een bezoek ter plaatse.
+      steps:
+        place: Uw plek
+        project: Uw project
+        you: U
+      place:
+        address: Het adres van de plek
+        address_placeholder: Straat, nummer, gemeente
+        hint: Zoek het adres en tik dan op uw percelen op de kaart om ze te kiezen.
+        hint_pin: Zoek het adres en tik dan op de kaart om de plek aan te duiden.
+        europe: "Het kadaster is hier nog niet beschikbaar: tik op de kaart om uw plek aan te duiden."
+        selected:
+          zero: Geen perceel gekozen
+          one: 1 perceel gekozen
+          other: "%{count} percelen gekozen"
+        area: ongeveer %{area} ha
+        remove: Verwijderen
+        loading: Perceel zoeken…
+        too_many: Maximaal %{count} percelen.
+        skip: "Ik weet het nog niet: u kunt verdergaan zonder te kiezen."
+      questions:
+        profile: U draagt dit project als…
+        services: Wat u van ons verwacht
+        budget: Het budget dat u voor de start voorziet
+        water: Het water op de plek
+        access: De toegang tot de plek
+        slope: De helling van het terrein
+        source: Hoe hebt u ons leren kennen?
+        message: Uw project in een paar woorden
+        message_placeholder: Wat u er graag zou zien groeien, voor wie, sinds wanneer de plek van u is, wat u tegenhoudt…
+        photos: Een paar foto's van de plek
+        photos_hint: Tot %{count} foto's. Ze helpen ons het bezoek voor te bereiden.
+        photos_add: Foto's toevoegen
+      options:
+        services:
+          design: Het ontwerp van het voedselbos
+          planting: De aanplant (werken, planten)
+          follow_up: Opvolging tijdens de eerste jaren
+          training: Een opleiding om het zelf te doen
+          advice: Een adviesbezoek
+        source:
+          word_of_mouth: Mond-tot-mondreclame
+          search: Een zoekopdracht op internet
+          social_media: Sociale media
+          event: Een evenement, een bezoek
+          training: Een opleiding
+          press: De pers
+          other: Op een andere manier
+      you:
+        name: Uw naam
+        email: Uw e-mailadres
+        phone: Uw telefoonnummer
+        phone_hint: "Om u te bellen: dat is vaak de eerste stap."
+        consent: Uw antwoorden dienen alleen om uw project met %{account} voor te bereiden.
+      next: Verdergaan
+      previous: Vorige
+      send: Mijn aanvraag versturen
+      sending: Versturen…
+      several: Meerdere antwoorden mogelijk.
+      thanks:
+        title: Bedankt, uw aanvraag is verstuurd
+        body: "%{account} heeft ze goed ontvangen en neemt binnenkort contact met u op. Er is net een bevestiging vertrokken naar %{email}."
+        next: "Hierna: een telefoongesprek om kennis te maken, en dan een bezoek aan uw plek."
+        steps:
+          call: Een gesprek
+          visit: Een bezoek
+          offer: Een offerte
+      errors:
+        invalid: Enkele antwoorden moeten nog worden nagekeken.
+        name: Uw naam, alstublieft.
+        email: Een geldig e-mailadres, alstublieft.
+        send: Het versturen is niet gelukt. Probeer het zo meteen opnieuw.
+        rate_limited: Veel aanvragen in korte tijd. Probeer het over enkele minuten opnieuw.
+        photo: Dit bestand is geen aanvaarde foto (JPEG, PNG, WebP of HEIC, maximaal 15 MB).
+      gone:
+        title: Dit formulier is niet meer open
+        body: De link die u gevolgd hebt, leidt niet meer naar een actief formulier. Neem rechtstreeks contact op met de persoon of het team dat hem u gegeven heeft.
+  project_request_mailer:
+    received:
+      subject: Nieuwe projectaanvraag · %{name} · %{place}
+      greeting: Hallo %{name},
+      body: "%{name} heeft net een projectaanvraag verstuurd via het formulier van %{form}."
+      email: E-mail
+      phone: Telefoon
+      address: Plek
+      parcels:
+        one: 1 perceel gekozen
+        other: "%{count} percelen gekozen"
+      button: Aanvraag lezen
+      hint: Wie op deze e-mail antwoordt, schrijft rechtstreeks naar de persoon.
+    confirmation:
+      subject: Uw projectaanvraag is goed ontvangen · %{account}
+      greeting: Beste %{name},
+      body: "Bedankt voor uw aanvraag: %{account} heeft ze goed ontvangen."
+      next: "Hierna: we bellen u om kennis te maken en over uw plek te praten, daarna spreken we een bezoek ter plaatse af. Na dat bezoek sturen we u een offerte."
+      signature: Tot binnenkort, %{account}

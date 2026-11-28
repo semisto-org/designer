@@ -1,0 +1,647 @@
+nl:
+  relief:
+    tree_height:
+      seen: Van bovenaf gezien is deze boom %{height} hoog.
+      nothing: "Van bovenaf gezien ziet het reliëf hier geen boom: controleer de positie, of de boom is recenter dan de opmeting."
+      source: (%{source})
+      keep: Deze hoogte bewaren
+      replace: De genoteerde %{height} vervangen
+      keep_all:
+        one: Ook de boom zonder hoogte invullen
+        other: De %{count} bomen zonder hoogte invullen
+      saved:
+        one: Hoogte genoteerd bij 1 boom.
+        other: Hoogte genoteerd bij %{count} bomen.
+    panel: Water en reliëf
+    errors:
+      unavailable: Het reliëf is nog niet beschikbaar voor deze regio.
+      one_owner: Een reliëf hoort bij een kaart of bij een gebied, nooit bij allebei.
+      no_boundary: "Teken eerst de omtrek van het terrein: het reliëf wordt eromheen gedownload."
+      too_large: Het terrein is te groot voor het gedetailleerde reliëf (%{area} km² met de marge eromheen, maximaal %{max} km²). Teken een kleinere omtrek.
+      provider_failed: De reliëfdienst antwoordde niet correct. Probeer het over een paar minuten opnieuw.
+      mostly_missing: De reliëfdienst gaf geen enkele hoogte voor %{share} % van de plek.
+      already_running: Het reliëf wordt al gedownload.
+      unknown_soil: Dit bodemtype bestaat niet voor deze regio.
+      out_of_range: "%{field}: de waarde moet tussen %{min} en %{max} liggen."
+    warnings:
+      surface: "Het oppervlaktemodel (bomen en daken) kon niet worden gedownload: de schaduwen houden alleen rekening met het reliëf."
+      landcover: "Het bodemgebruik kon niet worden gedownload: de bodem neemt overal even snel water op."
+      texture: "De luchtfoto kon niet worden gedownload: het reliëf is gekleurd volgens de hoogte."
+    settings:
+      title: Waterinstellingen
+      indicative: indicatief
+      annual_rainfall_mm: Jaarlijkse neerslag (mm)
+      roof_coefficient: Deel opgevangen op de daken
+      uniform_rate_mm_h: Infiltratie zonder bodemgebruikskaart (mm/u)
+      storage_mm: Waterreserve van de bodem (mm)
+      soil: Bodemtype
+      region_default: "Standaard voor de regio: %{value}"
+      region_default_none: "Geen standaardwaarde voor deze regio: geef de jaarlijkse neerslag van je streek op."
+      roof_coefficient_hint: "0,8: 80 % van de regen die op het dak valt, komt in de regenwatertank (de rest verdampt of loopt over)."
+      soil_hint: "Het bodemtype vermenigvuldigt de infiltratie van de regensimulatie (klei: minder, zand: meer)."
+      save: Opslaan
+      saved: Waterinstellingen opgeslagen.
+      limits: Deze instellingen geven grootteordes. De infiltratie hangt af van het bodemgebruik (bos, grasland, bebouwing…), vermenigvuldigd met een factor volgens het bodemtype; ze kent geen verdichting, bodemdiepte, grondwater of drainage. Doe ter plekke een infiltratietest om een werk te dimensioneren.
+    soils:
+      clay: Kleiig, zwaar
+      loam: Leemachtig
+      stony: Stenige leem
+      sandy: Zandig, licht
+    panel_ui:
+      intro: "Het reliëf van het terrein en zijn omgeving: waar het water afstroomt, waar het zich ophoopt, waar de schaduw valt."
+      unavailable: Het reliëf is nog niet beschikbaar voor de regio %{region}. Het komt er regio per regio aan.
+      no_boundary: "Teken eerst de omtrek van het terrein: het reliëf wordt eromheen gedownload."
+      not_imported: Het reliëf is nog niet gedownload.
+      grid_preview: Raster van %{cell} m over %{area} km² (het terrein en %{margin} m eromheen).
+      import: Reliëf downloaden
+      reimport: Reliëf bijwerken
+      retry: Opnieuw proberen
+      pending: Wacht op download…
+      running: Reliëf wordt gedownload… %{progress} %
+      running_hint: "Reken op een paar minuten: het reliëf komt in pakketten punten binnen (bron: %{provider}). Je kunt gewoon verder werken."
+      ready: Reliëf van %{date}, raster van %{cell} m
+      failed: Het downloaden is mislukt.
+      open_3d: 3D-weergave openen
+      viewer_hint: Alleen de bewerkers van de kaart kunnen het reliëf downloaden.
+      numbers: Het terrein in cijfers
+      altitude: Hoogte
+      altitude_range: "%{min} tot %{max} m"
+      drop: Hoogteverschil
+      slope_mean: Gemiddelde helling
+      slope_steep: Steilste hellingen
+      slope_steep_hint: Een tiende van het terrein is steiler dan dit.
+      rainwater: Regenwater van de daken
+      rainwater_volume: "%{volume} m³ per jaar"
+      rainwater_detail: "%{area} dakoppervlak × %{rain} mm × %{coefficient}"
+      rainwater_none: Teken de gebouwen (element « gebouw ») om het opvangbare water op hun daken te schatten.
+      rainwater_no_rain: Geef de jaarlijkse neerslag op in de instellingen om het opvangbare water te schatten.
+      rainwater_hint: Gemiddeld ongeveer %{liters} liter per week, genoeg om een regenwatertank te dimensioneren.
+      overlay: Op de kaart
+      overlay_none: Niets
+      overlay_flow: Afstroming
+      overlay_shade: Schaduw
+      overlay_loading: Overlay wordt berekend…
+      overlay_flow_legend: "Blauw: afstroomassen (donkerder = meer afgevoerd water). Lichtblauw: laagtes waar het water blijft staan."
+      sources: "Bronnen: %{sources}"
+      imported: Het reliëf is klaar.
+      warnings: Goed om te weten
+      overlay_shade_legend: Reliëfschaduw, belicht vanuit het noordwesten zoals op een topografische kaart.
+      overlay_failed: De overlay kon niet worden berekend.
+      overlay_also_in_layers: Ook in « Lagen », onder « Het reliëf van je terrein ».
+    page:
+      title: Reliëf en water
+      back: Terug naar de kaart
+      collapse: Instellingen inklappen
+      expand: Instellingen uitklappen
+      loading:
+        download: Reliëf wordt geladen…
+        drainage: Afstroming wordt berekend…
+        station: Standplaatsindices worden berekend…
+        designs: Waterwerken worden opgebouwd…
+        blocks: Blokken worden opgebouwd…
+        failed: Het reliëf kon niet worden geladen. Herlaad de pagina om het opnieuw te proberen.
+        webgl: Deze browser toont geen 3D (WebGL niet beschikbaar).
+      hint: Slepen om te draaien · pijltjes om te verplaatsen, Shift + pijltjes om te draaien en te zoomen · scrollwiel om te zoomen · een klik peilt het terrein
+      hint_touch: Eén vinger om te draaien, twee om te zoomen · tik op het terrein om het te peilen
+      tabs:
+        view: Weergave
+        rain: Regen
+        sun: Zon
+        night: Nacht
+      night:
+        intro: Op een heldere, windstille nacht koelt de lucht af bij contact met de bodem, wordt zwaarder en glijdt naar beneden, wat de wind hogerop ook doet. Ze hoopt zich op in de laagtes tot een koude laag die tot de ochtend dikker wordt.
+        hour: Uur van de nacht
+        play: De nacht laten voorbijgaan
+        stop: Stoppen
+        status: Rond %{time} is de koudeluchtlaag %{depth} m dik in de laagtes.
+        status_none: "Om %{time} begint de lucht net af te koelen: nog geen koude laag."
+        legend_mist: "De nevel die glijdt: de koude lucht die de helling af stroomt."
+        legend_layer: "De melkachtige sluier: de koudeluchtlaag die blijft hangen."
+        legend_frost: "De witte bodem: waar de rijp zich het eerst vormt."
+        tip: "Een haag of muur dwars op de helling houdt de koude lucht erboven tegen; een opening laat ze doorstromen. Hou vroege bloeiers uit de koude laag: hoger op de helling bevriezen ze minder."
+        indicative: "Indicatief: afgeleid van het reliëf, de hagen en de gebouwen van het oppervlaktemodel. Je ziet waar de koude lucht heen gaat, niet de temperatuur. Op een winderige nacht mengt de lucht zich en vormt er zich geen koude laag."
+        indicative_no_surface: "Indicatief: alleen afgeleid van het reliëf (hier geen oppervlaktemodel, dus zonder hagen of gebouwen). Je ziet waar de koude lucht heen gaat, niet de temperatuur. Op een winderige nacht mengt de lucht zich en vormt er zich geen koude laag."
+      present:
+        label: De tijd van deze weergave
+        settings: Instellingen van de weergave
+        hide_settings: Instellingen verbergen
+      empty:
+        title: Het reliëf is er nog niet
+        unavailable: Het reliëf is nog niet beschikbaar voor de regio %{region}. Het komt er regio per regio aan.
+        no_boundary: "Teken eerst de omtrek van het terrein op de kaart: het reliëf wordt eromheen gedownload."
+        not_imported: "Het reliëf van dit terrein is nog niet gedownload (bron: %{provider}). Reken op een paar minuten."
+        viewer: Een bewerker van de kaart kan het downloaden via het paneel « Water en reliëf ».
+        running: Reliëf wordt gedownload… %{progress} %
+        pending: Het downloaden gaat zo beginnen.
+        running_hint: "Je mag deze pagina verlaten: het reliëf blijft binnenkomen."
+        failed: Het laatste downloaden is mislukt.
+      view:
+        base: Achtergrond
+        bases:
+          ortho: Foto
+          altitude: Hoogtes
+          canopy: Vegetatie
+          aspect: Oriëntatie
+          wetness: Vochtigheid
+          frost: Vorst
+          landcover: Bodemgebruik
+          blocks: Blokken
+        base_titles:
+          ortho: De meest recente luchtfoto
+          altitude: Kleur volgens de hoogte
+          canopy: "Hoogte boven de grond: gras, struiken, bomen"
+          aspect: Naar waar elke helling kijkt
+          wetness: Waar het reliëf het water verzamelt (index)
+          frost: Waar de koude lucht 's nachts blijft hangen (index)
+          landcover: "Bos, grasland, bebouwing…: wat de bodem bedekt"
+          blocks: Het terrein in blokjes, als een bouwspel
+        legends:
+          altitude: Van het groen van de laagtes tot het bruin van de hoogtes.
+          canopy: Hoogte van bomen, hagen en daken boven de grond.
+          aspect: "Oranje: hellingen op het zuiden, warm. Blauw: op het noorden, fris. Grijs: vlak."
+          wetness: "Topografische index (indicatief): waar het reliëf het water verzamelt. Beige droog, groen fris, blauw vochtig."
+          frost: "Koudeluchtindex (indicatief): 's nachts stroomt koude lucht als water en blijft ze in de laagtes hangen. Hoe paarser, hoe groter het risico op vorst."
+          landcover: Het bodemgebruik bepaalt hoeveel regen er infiltreert.
+          blocks: "Het terrein in blokjes van ongeveer 2 m: gras, paden, water en onderbegroeiing volgens het bodemgebruik, bomen en gebouwen op hun echte hoogte. Regen en zon vallen erop zoals op het reliëf."
+        exaggeration: Overdrijving van het reliëf
+        contours: Hoogtelijnen
+        contour_none: Geen
+        contours_hint: Eén lijn op vijf is dikker.
+        axes: Afstroomassen
+        axes_hint: "Waar het water samenkomt: van lichtblauw tot het diepe blauw onderin het dal."
+        hollows: Laagtes
+        hollows_hint: De kuilen waar het water blijft staan voor het overloopt.
+        features: Elementen van de kaart
+        features_hint: "Wat je getekend hebt: poelen, wadi's, gebouwen, beplantingen…"
+        particles: Stromingsvolgers
+        particles_hint: Tijdens de regen volgen puntjes het water.
+        surface: Bomen en daken in reliëf
+        surface_hint: De kroonlaag en de gebouwen van het oppervlaktemodel, op hun echte hoogte.
+        buildings: Gebouwen in volume
+        buildings_hint:
+          one: Eén gebouw uit OpenStreetMap, op een hoogte geschat op basis van zijn verdiepingen of type.
+          other: "%{count} gebouwen uit OpenStreetMap, op een hoogte geschat op basis van hun verdiepingen of type."
+        buildings_measured:
+          one: Eén gebouw uit OpenStreetMap, op de hoogte gemeten op het oppervlaktemodel.
+          other: "%{count} gebouwen uit OpenStreetMap, waarvan %{measured} op de hoogte gemeten op het oppervlaktemodel."
+        buildings_drawn:
+          one: Eén gebouw getekend op je kaart, op de hoogte die in de fiche staat.
+          other: "%{count} gebouwen getekend op je kaart, op de hoogte die in hun fiche staat."
+        buildings_planned:
+          one: "Het geplande gebouw heeft een paars dak: zijn schaduw telt al mee."
+          other: "%{count} gepland, met een paars dak: hun schaduw telt al mee."
+        buildings_modelled:
+          one: Eén gebouw uit het 3D-model van de regio, met zijn echte dak.
+          other: "%{count} gebouwen uit het 3D-model van de regio, met hun echte dak."
+        buildings_click: Klik op een gebouw om zijn dak in te stellen.
+        trees: Bomen in reliëf
+        trees_hint: De kroonlaag van het oppervlaktemodel, op haar echte hoogte.
+        reset: Weergave centreren
+        top: Bovenaanzicht
+      rose:
+        title: De weergave naar het noorden draaien
+        label: "Kompas: je kijkt naar %{facing}. Klik om de weergave naar het noorden te draaien."
+        n: N
+        e: O
+        s: Z
+        w: W
+        facing:
+          "0": het noorden
+          "1": het noordoosten
+          "2": het oosten
+          "3": het zuidoosten
+          "4": het zuiden
+          "5": het zuidwesten
+          "6": het westen
+          "7": het noordwesten
+      niva:
+        title: De Niva
+        intro: "Neem de Lada Niva en rijd over je terrein: ze klimt hellingen op tot 55 %, stopt voor water en gebouwen, en vertraagt in de onderbegroeiing."
+        take: De Niva nemen
+        park: De Niva parkeren
+        cancel: Annuleren
+        move: Ze ergens anders zetten
+        placing: Klik op het terrein om de Niva daar te zetten
+        headlights: Koplampen
+        light_bar: Dakrek en ledbalk
+        camera: Camera
+        cameras:
+          chase: Achter
+          orbit: Vrij
+        night: Nacht
+        night_hint: "Een sterrenhemel: het terrein is alleen nog te zien in de koplampen."
+        keys: Pijltjes (of Z Q S D) om te rijden, spatie om te remmen · H koplampen · L dakrek · N nacht · C camera · scrollwiel om uit te zoomen
+        dashboard: Helling %{pitch} % · dwarshelling %{roll} % · %{altitude} m
+        status:
+          edge: Rand van het reliëf
+          building: Een gebouw verspert de weg
+          water: Water te diep
+          too_steep: "Te steil: de wielen slippen"
+          tipping: "Dwarshelling te groot: keer om"
+          side_slope: Let op de dwarshelling
+          undergrowth: "Onderbegroeiing: stapvoets"
+        pad:
+          up: Vooruit
+          down: Achteruit
+          left: Links afslaan
+          right: Rechts afslaan
+          brake: Handrem
+      growth:
+        title: De planten van het ontwerp
+        intro: "De planten van de kaart in volume, op de grootte die ze in het gekozen jaar zullen hebben: volgroeide hoogte en breedte uit de catalogus, bereikt na de tijd die elke soort nodig heeft. Hun schaduw volgt het jaar in de modus Zon. Kies het seizoen: bladverliezende bomen verliezen hun blad in de winter, bloemen en vruchten verschijnen in hun maand, volgens de fiche van elke plant."
+        show: Planten tonen
+        strata_colors: Kleuren van de lagen
+        strata_colors_hint: De kleuren van de legende van de kaart, in plaats van het groen van het blad.
+        year: Jaar %{year}
+        planting: de aanplant, %{year}
+        calendar: in %{year}
+        today: vandaag
+        slider: Jaren na de aanplant
+        play: Laten groeien
+        pause: Pauzeren
+        season:
+          label: Seizoen van de planten
+          winter: Winter
+          spring: Lente
+          summer: Zomer
+          autumn: Herfst
+        count:
+          one: "%{count} plant"
+          other: "%{count} planten"
+        indicative: "Indicatieve groei: één curve per laag, op basis van de volgroeide maten uit de catalogus. Een vormsnoei, de bodem of het klimaat veranderen haar. Klimplanten worden getoond op een steun van 2,50 m."
+        patch_note: De planten van de plantvakken zijn over hun oppervlakte verdeeld.
+        card:
+          planted_in: geplant in %{year}
+          planted_long_ago: al lang in de grond
+          planned_in: gepland in %{year}
+          not_yet: Nog niet in de grond in %{year}.
+          now: "In %{year}: %{height} m hoog, %{spread} m breed."
+          adult: "Volgroeid: %{height} m × %{spread} m, rond %{years} jaar."
+          pollard: "Als knotboom: tot %{height} m × %{spread} m tussen twee knotbeurten."
+          coppice: "Als hakhout: tot %{height} m × %{spread} m tussen twee afzetbeurten."
+          chop_and_drop: "Elk jaar gesnoeid en ter plaatse gelaten: tot %{height} m × %{spread} m tussen twee snoeibeurten, en de takken voeden de bodem aan de voet van de fruitbomen."
+          support: "Steunplant: ze voedt de bodem en beschermt de jonge fruitbomen."
+          support_until: "Steunplant: ze maakt plaats voor de fruitbomen in %{year}."
+          graft: "Geënte fruitboom: %{details}."
+          trunk: stam van %{value} m
+          vigor: groeikracht %{value}
+          indicative: Indicatieve maten (standaardwaarde van de laag).
+          close: Sluiten
+      roof:
+        title_osm: Naburig gebouw
+        title_model: Gemeten gebouw
+        source:
+          model: "Het echte dak, uit het 3D-gebouwenmodel van de regio: %{height} m op het hoogste punt, dakgoten op %{eaves} m."
+          surface: "Gelezen op OpenStreetMap, hoogte gemeten op het oppervlaktemodel: %{height} m."
+          tags: "Gelezen op OpenStreetMap, hoogte op basis van de verdiepingen: %{height} m."
+          guess: "Gelezen op OpenStreetMap, hoogte geschat op basis van het type: %{height} m."
+        take_over_intro: "Het dak is geraden. Om het zelf in te stellen, voeg je het toe aan je kaart: het behoudt zijn vorm en wordt een bestaand gebouw dat je kunt bewerken."
+        take_over_model: "Dit dak is het echte. Om in je ontwerp een ander te tonen (een verhoging, een groendak), voeg je het toe aan je kaart: het wordt een eenvoudig dak dat je zelf instelt."
+        take_over_drawn: Dit gebouw staat op je kaart, en de 3D geeft het het dak dat de regio heeft gemeten. Om in je ontwerp een ander te tonen, stel je het zelf in.
+        back_to_model: Terug naar het echte dak
+        back_to_model_hint: "De regio heeft dit dak gemeten: je kunt altijd terug naar de echte vorm."
+        take_over: Dak instellen
+        taking_over: Wordt aan je kaart toegevoegd…
+        viewer: Alleen de bewerkers van de kaart kunnen daken instellen.
+        shape: Dakvorm
+        shapes:
+          pitched: Zadeldak
+          hip: Schilddak
+          shed: Lessenaarsdak
+          flat: Plat dak
+        ridge: Nok
+        ridges:
+          long: In de lengte
+          short: In de breedte
+        flip: Helling omkeren
+        height: Nok (m)
+        height_flat: Hoogte (m)
+        eaves: Dakgoten (m)
+        eaves_auto: helling van 35°
+        measure_hint: "Tel ter plekke de rijen bakstenen tot aan de dakgoot (ongeveer 15 per meter): een hoogte die je van dichtbij ziet, is beter dan een schatting."
+        complex_hint: Een ingewikkelder dak? Teken het gebouw op de kaart in meerdere volumes, elk met zijn eigen dak.
+        saving: Bezig met opslaan…
+        saved: Dak opgeslagen.
+        failed: Het dak kon niet worden opgeslagen. Probeer het zo meteen opnieuw.
+        conflict: Iemand heeft dit gebouw net bewerkt. Open het opnieuw om van zijn versie te vertrekken.
+        open_on_map: Fiche op de kaart bekijken
+        close: Sluiten
+      walk:
+        title: Op ooghoogte
+        intro: Wandel door je tuin alsof je er bent, met je ogen op 1,60 m, en laat de jaren voorbijgaan.
+        start: Wandelen
+        stop: Terug naar het overzicht
+        move: Ergens anders gaan staan
+        placing: Klik op het terrein waar je wilt staan
+        placing_touch: Tik op het terrein waar je wilt staan
+        keys: Slepen om te kijken · pijltjes (of Z Q S D) om te lopen · Shift om te rennen · Esc om terug te gaan
+        keys_touch: Sleep om te kijken · pijltjes om te lopen
+        pad:
+          up: Vooruit
+          down: Achteruit
+          left: Links afslaan
+          right: Rechts afslaan
+      rain:
+        intensity: Intensiteit
+        intensities:
+          light: Regen
+          heavy: Hevig
+          storm: Onweer
+        duration: Duur van de bui
+        soil_state: De bodem bij de start
+        soil_states:
+          dry: Droog
+          normal: Normaal
+          wet: Doorweekt
+        soil_landcover: De bodem neemt water op volgens wat hem bedekt, tot zijn reserve vol is; daarna stroomt het water af.
+        soil_uniform: Zonder bodemgebruikskaart neemt hij overal %{rate} mm/u op, tot %{storage} mm reserve.
+        soil_measured:
+          one: "Afgestemd op je infiltratietest: de bodem neemt op wat jij gemeten hebt."
+          other: "Afgestemd op je %{count} infiltratietests: rond elke test neemt de bodem op wat jij gemeten hebt."
+        soil_model: "Bodem: %{soil}"
+        indicative: indicatief
+        limits_title: Wat de simulatie niet weet
+        limits: "De regen is een illustratie: een bui met constante intensiteit op een bodem zonder sloten of drains. De infiltratie volgt het bodemgebruik, vermenigvuldigd volgens het bodemtype dat op de kaart is ingesteld; ze negeert verdichting, bodemdiepte en grondwater. Drempels, takkenbossen en nagebootste beverdammen laten een deel van het water onder hun kruin door, een haag op een talud en een grasstrook laten de bodem meer opnemen: het zijn grootteordes. Doe ter plekke een infiltratietest om een werk te dimensioneren."
+        dig: De waterwerken van de kaart bouwen
+        dig_hint: Poelen, wadi's, halvemaanvormige kuilen, drempels, taluds, grasstroken, heuvelbedden en verhoogde bakken komen in het gesimuleerde reliëf; de regenwatertanks vullen zich met de regen van de daken die erop aangesloten zijn. Dezelfde regen valt ook op het huidige terrein, om te vergelijken.
+        no_designs: Teken een poel, een wadi, halvemaanvormige kuilen, een filterende drempel, een haag op een talud of een regenwatertank op de kaart om te zien wat ze vasthouden.
+        design_line: "%{capacity} capaciteit · %{water} water"
+        tank_roofs: Gevuld door %{area} m² aangesloten daken (de regen, min een tiende dat in de dakgoten verloren gaat).
+        tank_no_roof: "Er is geen dak op aangesloten: trek de dakgoot van een dak tot aan de tank om ze te zien vollopen."
+        kinds:
+          pond: Poel
+          swale: Wadi
+          keyline: Keyline
+          ditch: Sloot
+          check_dam: Filterende drempel
+          fascine: Takkenbos
+          beaver_dam_analogue: Nagebootste beverdam
+          hedge_bank: Haag op een talud
+          half_moon: Halvemaanvormige kuilen
+          water_tank: Regenwatertank
+        speed: Snelheid
+        speeds:
+          slow: Traag
+          normal: Normaal
+          fast: Snel
+        play: Laten regenen
+        resume: Hervatten
+        pause: Pauze
+        reset: Opnieuw instellen
+        clock: Gesimuleerde tijd
+        planned: "%{intensity} mm/u gedurende %{duration}"
+        raining: "Het regent: %{intensity} mm/u"
+        stopped: De regen is gestopt, het water stroomt weg
+        stats:
+          rained: Gevallen regen
+          infiltrated: Opgenomen door de bodem
+          outflow: Uit de zone weggestroomd
+          stored: Nog op het terrein
+          deepest: Diepste waterlaag
+          saturated: Verzadigde bodem op het terrein
+        comparison:
+          title: Met de werken, tegenover het huidige terrein
+          held: Water vastgehouden in de werken
+          kept: Water bewaard op het terrein
+          soaked: Extra opgenomen door de bodem
+          hint: "Het vastgehouden water blijft na de bui infiltreren: laat de simulatie lopen om het effect op de bodem te zien."
+        grid: Simulatie op een raster van %{cell} m.
+      sun:
+        mode: Modus
+        modes:
+          off: Uit
+          instant: Schaduwen
+          day: Zonuren
+        date: Dag
+        dates:
+          winter: Winter
+          equinox: Equinox
+          summer: Zomer
+          today: Vandaag
+        date_titles:
+          winter: Winterzonnewende
+          equinox: Lente-equinox
+          summer: Zomerzonnewende
+          today: De datum van vandaag
+        hour: Uur
+        play_day: De dag laten voorbijgaan
+        stop_day: Stoppen
+        status_instant: Zon op %{altitude}° %{direction} · %{shaded} % van het terrein in de schaduw
+        status_set: De zon is onder.
+        computing: Zonuren worden berekend… %{progress} %
+        daylight: "%{hours} daglicht"
+        legend_min: 0 u
+        legend_hint: In bos is de waarde die van de boomtoppen; het reliëf verder dan %{margin} m rond het terrein telt niet mee.
+        no_surface: "Zonder oppervlaktemodel tellen alleen de schaduwen van het reliëf: bomen en daken werpen geen schaduw."
+        no_surface_plants: "Zonder oppervlaktemodel werpen de bestaande bomen en de daken geen schaduw: alleen het reliëf en de planten van het ontwerp doen dat."
+        plants: "De planten van het ontwerp werpen hun schaduw op de grootte van het gekozen jaar: laat de jaren voorbijgaan om ze te zien groeien."
+        timezone: Lokale tijd van het terrein (%{zone}).
+      probe:
+        cold_layer: "Koude lucht: een laag van ongeveer %{depth} m rond %{time}"
+        cold_flowing: "Koude lucht: ze stroomt hier rond %{time} de helling af, zonder te blijven hangen"
+        close: Sluiten
+        altitude: Hoogte %{value} m
+        flat: vlak
+        slope: helling %{value} % gericht %{direction}
+        station: "Standplaats: %{facing} · bodem %{wetness} · vorst %{frost}"
+        indices: (indices)
+        landcover: "Bodemgebruik: %{label} — neemt ~%{rate} mm/u op, reserve ~%{storage} mm"
+        above: "Boom, haag of dak: %{value} m boven de grond"
+        sun_hours: "Directe zon: %{hours} van %{daylight} daglicht"
+        in_sun: "Om %{time}: in de zon"
+        in_shade: "Om %{time}: in de schaduw"
+        drained: "Afgewaterde oppervlakte stroomopwaarts: %{area}"
+        hollow: "In een laagte: het water kan er %{depth} hoog komen"
+        water: "Water: %{depth}"
+        water_speed: "Water: %{depth}, %{speed} m/s"
+      wetness:
+        dry: droog
+        fresh: fris
+        moist: vochtig
+        wet: zeer vochtig
+      frost:
+        low: laag
+        moderate: matig
+        high: hoog
+      compass:
+        towards:
+          n: naar het noorden
+          ne: naar het noordoosten
+          e: naar het oosten
+          se: naar het zuidoosten
+          s: naar het zuiden
+          sw: naar het zuidwesten
+          w: naar het westen
+          nw: naar het noordwesten
+        at:
+          n: in het noorden
+          ne: in het noordoosten
+          e: in het oosten
+          se: in het zuidoosten
+          s: in het zuiden
+          sw: in het zuidwesten
+          w: in het westen
+          nw: in het noordwesten
+      sources: "Reliëf: %{sources}."
+      fetched: Gedownload op %{date}.
+      grid: Raster van %{cell} m op het terrein en %{margin} m eromheen.
+    catchment:
+      title: Stroomgebied
+      map_label: Stroomgebied van het gekozen element
+      loading: Stroomgebied wordt berekend…
+      intro: Alle regen die over de blauwe oppervlakte van de kaart afstroomt, komt hier terecht.
+      area: "%{area} afgewaterd"
+      area_at_least: Minstens %{area} afgewaterd
+      inside: waarvan %{area} op je terrein
+      annual: Er valt ongeveer %{volume} m³ regen per jaar (%{rainfall} mm).
+      holds:
+        pond: De poel houdt ongeveer %{volume} m³ vast.
+        swale: De wadi houdt ongeveer %{volume} m³ vast.
+        keyline: De wadi van de keyline houdt ongeveer %{volume} m³ vast.
+        rain_garden: De regentuin houdt ongeveer %{volume} m³ vast.
+        half_moon: De halvemaanvormige kuilen houden ongeveer %{volume} m³ vast.
+      across:
+        check_dam_small: "Een lage drempel volstaat hier: zet hem waar de geul smal is, verankerd in de oevers, met een inkeping in het midden zodat het water in het midden overloopt en niet aan de zijkanten."
+        check_dam_large: "Hier komt veel water langs: liever meerdere lage drempels achter elkaar, de voet van de ene op de hoogte van de kruin van de volgende, elk met een inkeping in het midden en stenen stroomafwaarts tegen uitschuring."
+        fascine_small: "Een takkenbos remt een diffuse waterlaag af: hij houdt de aarde vast en laat het water vlak erboven infiltreren."
+        fascine_large: "Het water komt hier al geconcentreerd aan: één takkenbos zou omzeild of weggespoeld worden. Leg er meerdere in een verspringend patroon, of een lagere filterende drempel."
+        beaver_dam_analogue: Een nagebootste beverdam bouw je alleen met toestemming van de overheid (waterloop), als een reeks kleine doorlatende werken die vissen kunnen passeren.
+        hedge_bank: "Elke meter talud krijgt het water van ongeveer %{per} stroomopwaarts: dicht beplant laat de haag het elk jaar een beetje beter infiltreren."
+      fills: Er is %{rain} mm afstromende regen nodig om hem te vullen, op een bodem die al verzadigd is zoals in de winter.
+      verdict:
+        overflows: "Hij zal bij elke flinke bui overlopen: voorzie waar de overloop naartoe gaat, op een stabiele plek of naar een ander werk."
+        storms: De grote winterbuien zullen hem vullen en overlopen blijft zeldzaam; voorzie toch een overloop.
+        slow: "Dat is veel volume voor de oppervlakte die hem voedt: het vullen zal vooral op de winter, een bron of het grondwater rekenen."
+      no_size: Geef de diepte op (en de breedte bij een wadi) om het volume te vergelijken met wat er binnenkomt.
+      beyond: "Het stroomgebied loopt verder dan het gedownloade reliëf: kijk waar het water stroomopwaarts vandaan komt, bij de buren, op een pad of een weg."
+      soil:
+        nearby: Met de %{rate} mm/u gemeten op %{distance} m hiervandaan
+        map: Met de %{rate} mm/u gemeten op je kaart
+        empties: "%{where} loopt hij in ongeveer %{duration} leeg."
+        empties_ok: De bodem heeft tijd om te ademen tussen twee regenbuien.
+        empties_slow: "Na meer dan twee dagen onder water krijgen de wortels te weinig lucht: maak hem minder diep, of open de bodem met organisch materiaal."
+        pond_holds: "%{where} houdt de bodem het water vast: een goed aangestampte bodem volstaat."
+        pond_clay: "%{where} is een bodem van goed aangestampte klei nodig."
+        pond_liner: "%{where} zou het water in de bodem verdwijnen: er is een vijverfolie nodig."
+        unknown: Hoe lang blijft het water hier staan? Een infiltratietest zegt het je, met een emmer en een uur tijd.
+        measure: Meten wat de bodem hier opneemt
+        measure_hint: Tik op de plek van de test op de kaart.
+        minutes: "%{count} min"
+        hours: "%{count} u"
+        days: "%{count} dagen"
+      show: Tonen op de kaart
+      hide: Verbergen van de kaart
+      open_relief: « Water en reliëf » openen
+      errors:
+        no_relief: "Download eerst het reliëf van het terrein: het stroomgebied wordt daarop berekend."
+        not_water: "Het stroomgebied wordt berekend voor een waterwerk: poel, wadi, keyline, regentuin, halvemaanvormige kuilen, drempel, takkenbos, talud."
+        outside_relief: Deze plek ligt buiten het gedownloade reliëf.
+    contour:
+      follow: De hoogtelijn volgen
+      follow_hint: "De lijn volgt de hoogtelijn van het punt waarop je klikt: daar waar de grond op dezelfde hoogte blijft."
+      hint: "Tik op een punt van het terrein: « %{kind} » volgt de hoogtelijn die erdoor loopt. Esc om te annuleren."
+      freehand: Met de hand
+      tracing: Hoogtelijn wordt getekend…
+      created: "Toegevoegd op de hoogtelijn op %{elevation} m hoogte: %{kind}, %{length}."
+      errors:
+        no_relief: "Download eerst het reliëf van het terrein (paneel « Water en reliëf »): de hoogtelijn wordt daarop getekend."
+        outside_boundary: Dit punt ligt buiten de omtrek van het terrein. Klik erbinnen.
+        outside_relief: Dit punt ligt buiten het gedownloade reliëf.
+        flat: "De grond is hier vlak: er komt geen hoogtelijn uit. Probeer iets hoger of lager op de helling."
+    keypoints:
+      errors:
+        no_relief: "Download eerst het reliëf van het terrein: de sleutelpunten worden daarop gezocht."
+    keyline:
+      title: Keyline
+      intro: In een dal is het sleutelpunt de plek waar de bodem niet meer steil maar zacht begint te dalen. De hoogtelijn die erdoor loopt, de keyline, vangt het water van het dal op en leidt het naar de drogere ruggen.
+      find: Sleutelpunten zoeken
+      finding: Dalen worden gelezen…
+      none: "Geen enkel dal op je terrein heeft een duidelijke hellingsbreuk. Een wadi blijft mogelijk op de hoogtelijn van je keuze: « De hoogtelijn volgen » als je hem tekent."
+      found:
+        one: 1 sleutelpunt op je terrein
+        other: "%{count} sleutelpunten op je terrein"
+      point: Sleutelpunt op %{elevation} m
+      slopes: De dalbodem daalt %{above} % erboven en daarna %{below} % eronder.
+      catchment: "%{area} watert erop af."
+      place: De keyline plaatsen (%{length})
+      placed: Keyline geplaatst op %{elevation} m, over %{length}. Teken de parallellen ervan vanuit de fiche.
+      no_keyline: De hoogtelijn van dit punt verlaat meteen het terrein.
+      show: Tonen op de kaart
+      hide: Verbergen van de kaart
+      again: Opnieuw zoeken
+      method: Methode van P.A. Yeomans (« Water for every farm », 1954), berekend op het gedownloade reliëf.
+    parallels:
+      title: Parallelle lijnen
+      title_parallel: Parallel aan een keyline
+      intro: "Alleen de keyline volgt de hoogtelijn. De parallellen behouden haar vorm: erboven dalen ze zacht naar de ruggen, eronder stijgen ze er weer naartoe, en het water van het dal gaat naar de drogere ruggen."
+      intro_parallel: "Deze lijn behoudt de vorm van haar keyline, niet de hoogtelijn: ze leidt het water van het dal zacht naar de ruggen."
+      time:
+        swale: Een wadi werkt vanaf de eerste winter; beplant de wal in de herfst erna, de wortels houden hem dan vast.
+        trees: Een bomenrij doet er 5 tot 10 jaar over om het water af te remmen en te laten infiltreren zoals een haag; tussen twee rijen blijft de strook bewerkbaar of beweidbaar.
+        subsoiling: Het woelen herhaal je elke herfst, 3 tot 5 jaar na elkaar, telkens iets dieper, tot de wortels het overnemen.
+      spacing: Afstand (m)
+      above: Erboven
+      below: Eronder
+      loading: Parallellen worden getekend…
+      summary:
+        one: 1 lijn, %{length}.
+        other: "%{count} lijnen, %{length} in totaal."
+      even: Op deze regelmatige helling blijven ze bijna op de hoogtelijn.
+      fall: "Tot %{fall} m hoogteverschil langs een lijn: het water glijdt er zacht langs."
+      none: Met deze afstand komt geen enkele lijn op het terrein.
+      no_above: Erboven komt met deze afstand geen enkele lijn op het terrein.
+      no_below: "Eronder is de dalbodem te smal voor deze afstand: verklein hem, of beplant de dalbodem."
+      add:
+        one: Deze lijn toevoegen
+        other: Deze %{count} lijnen toevoegen
+      added:
+        one: 1 parallelle lijn toegevoegd.
+        other: "%{count} parallelle lijnen toegevoegd."
+      errors:
+        not_keyline: Parallellen worden vanuit een keyline getekend.
+        spacing: De afstand gaat van 1 tot 100 m.
+        no_relief: "Download eerst het reliëf van het terrein: het zegt aan welke kant de helling stijgt."
+        flat: "De grond is aan beide kanten van deze lijn vlak: onmogelijk te zeggen waar stroomopwaarts is."
+    storm:
+      title: Tijdens de bui
+      water:
+        flows: Het water stroomt
+        pools: Het water blijft staan
+        seeps: Het water welt op
+      intro: Wat je in de regen gezien hebt, vergeleken met wat het reliëf voorspelt.
+      observed_at: Gezien op
+      loading: Reliëf wordt gelezen…
+      verdict:
+        follows: "Het water volgde de weg die het reliëf het wijst: daar loopt een afstroomas. Daarop zou een wadi of een poel het vasthouden."
+        diverges: "Hier volgt het water het reliëf niet: iets wat het reliëf niet ziet, leidt het af, een drain, een sloot, een karrenspoor, een verdichte bodem. Wat jij gezien hebt, telt meer dan het model: teken wat het water leidt als het op de kaart ontbreekt."
+        uphill: "Deze lijn stijgt %{rise} m: heb je ze van onder naar boven getekend? Water stroomt altijd naar beneden."
+        hollow: "Het reliëf vormt hier een laagte, tot %{depth} m: het water verzamelt zich er vanzelf. Een goede plek voor een poel of een regentuin."
+        flat: "Het terrein is hier bijna vlak (%{slope} % helling): het water kan nergens heen, en de bodem neemt het niet snel genoeg op."
+        sloped: "Met %{slope} % helling zou het reliëf dit water moeten afvoeren: het is de bodem die het vasthoudt, wellicht verdicht of slecht doorlatend. Een infiltratietest zal het zeggen."
+        sloped_slow: "Met %{slope} % helling zou het reliëf dit water moeten afvoeren: het is de bodem die het vasthoudt. De infiltratietest op %{distance} m bevestigt het, hij neemt maar %{rate} mm/u op."
+        sloped_fast: "Met %{slope} % helling zou het reliëf dit water moeten afvoeren. De infiltratietest op %{distance} m meet nochtans %{rate} mm/u: hier is de bodem wellicht verdicht. Doe op deze plek een nieuwe test."
+        seep: Het water komt hier uit de bodem. Aan de oppervlakte watert %{area} af tot op dit punt; een bron die bij elke bui terugkomt, zegt ook dat het water door de bodem stroomt.
+      share: "%{share} % van de lijn loopt langs een afstroomas."
+      reverse: Richting omkeren
+      see_axes: Afstroomassen bekijken
+      rain:
+        measured: Het station van %{station}, op %{distance} km, mat die dag %{day} mm.
+        before_wet: "De drie dagen ervoor was er %{before} mm gevallen: de bodem was al verzadigd."
+        before_moist: "De drie dagen ervoor was er %{before} mm gevallen: de bodem was vochtig."
+        before_dry: "De drie dagen ervoor was er bijna niets gevallen (%{before} mm): de bodem was droog."
+        not_yet: De regen gemeten door het dichtstbijzijnde station verschijnt morgen.
+        local: "Een onweersbui blijft vaak plaatselijk: je regenmeter zegt beter wat er bij jou gevallen is."
+      history:
+        title: De buien op deze plek
+        intro: Meting na meting, seizoen na seizoen vertelt het water van de plek zijn verhaal.
+        empty: "Dit is de eerste meting. Kom terug bij de volgende bui: het water neemt op een in de winter verzadigde bodem niet dezelfde weg als op een droge zomerbodem."
+        this: deze meting
+      seasons:
+        winter: winter
+        spring: lente
+        summer: zomer
+        autumn: herfst
+      errors:
+        not_storm: Dit is geen buimeting.
+        no_relief: Download het reliëf van het terrein (paneel « Water en reliëf ») om deze meting te vergelijken met wat het voorspelt.
+        outside_relief: Deze meting ligt buiten het gedownloade reliëf.

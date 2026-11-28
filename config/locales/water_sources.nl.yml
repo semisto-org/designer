@@ -1,0 +1,52 @@
+nl:
+  activerecord:
+    models:
+      water_source: Waterbron
+    attributes:
+      water_source:
+        name: Naam van de bron
+        potable: Drinkbaarheid
+        notes: Notitie
+    errors:
+      models:
+        water_source:
+          attributes:
+            name:
+              taken: wordt al gebruikt door een andere bron op deze kaart
+  water_sources:
+    panel_title: Waterbronnen
+    intro: Waar komt het water op je terrein vandaan? Voeg elke bron toe (put, regen, bronwater, openbaar net…), zeg of ze drinkbaar is en verbind dan elke kraan met haar bron.
+    empty: Nog geen waterbron.
+    empty_readonly: Op deze kaart is geen waterbron ingevuld.
+    name: Naam van de bron
+    name_placeholder: Bv. putwater
+    potable: Drinkwater
+    potable_short: Drinkbaar
+    not_potable_short: Niet drinkbaar
+    notes: Notitie
+    notes_placeholder: Analyse, behandeling, seizoen…
+    add: Een bron toevoegen
+    add_submit: Toevoegen
+    cancel: Annuleren
+    rename: Hernoemen
+    save: Opslaan
+    delete: Verwijderen
+    delete_confirm: De bron « %{name} » verwijderen? De kranen die ermee verbonden zijn blijven op de kaart, zonder bron.
+    tap_count:
+      zero: Geen kraan verbonden
+      one: 1 kraan verbonden
+      other: "%{count} kranen verbonden"
+    saved: Bron opgeslagen.
+    deleted: Bron verwijderd.
+    load_error: De waterbronnen konden niet geladen worden.
+    errors:
+      unknown_source: Deze waterbron bestaat niet op deze kaart.
+    tap:
+      title: Herkomst van het water
+      source: Waterbron
+      none: Niet opgegeven
+      potable: Drinkwater, volgens de bron « %{name} ».
+      not_potable: Geen drinkwater, volgens de bron « %{name} ».
+      no_sources: Op deze kaart is nog geen waterbron bepaald.
+      manage: Waterbronnen beheren
+      add_first: Een waterbron toevoegen

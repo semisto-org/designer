@@ -1,0 +1,930 @@
+nl:
+  app_review:
+    toggle: Toegang voor de review van de stores
+    intro: Alleen voor de reviewteams van Apple en Google, met de code uit de reviewnotities.
+    email: E-mailadres
+    code: Toegangscode
+    submit: Aanmelden
+    invalid: Onjuist adres of onjuiste toegangscode.
+  mobile:
+    push:
+      title: Meldingen
+      switch: Op deze telefoon
+      hint: "Schrijft iemand in het gesprek van een van je kaarten, dan waarschuwt je telefoon je, zelfs achter in de tuin. Hoeveel berichten, kaart per kaart: de bel van het gesprek, op de website."
+      denied: Je telefoon weigert de meldingen van Terranova. Sta ze toe in de instellingen.
+      open_settings: Instellingen openen
+      channel: Gesprekken van de kaarten
+    common:
+      back: Vorige
+      close: Sluiten
+      cancel: Annuleren
+    opening:
+      years:
+        one: "%{count} jaar"
+        other: "%{count} jaar"
+    error:
+      title: Oeps, dit scherm liep vast
+      body: "Er is niets verloren: wat je noteerde blijft op de telefoon en gaat weg zodra er weer netwerk is. Semisto is verwittigd."
+      retry: Verdergaan
+    roles:
+      owner: Eigenaar
+      editor: Bewerker
+      viewer: Lezer
+    sign_in:
+      title: Je terrein op zak
+      intro: "Vind je kaarten van Semisto Terranova terug op het terrein, zelfs zonder netwerk: waar je bent, wat er geplant is, wat er nog moet gebeuren."
+      button: Aanmelden
+      how: Je meldt je aan op terranova.semisto.org, met je Google-account of een link via e-mail.
+      offline: "Geen netwerk: meld je één keer aan met verbinding, daarna werkt de app offline."
+      denied: Aanmelden geannuleerd. Je kunt het opnieuw proberen wanneer je wilt.
+      failed: Aanmelden is niet gelukt. Probeer het zo meteen opnieuw.
+    maps:
+      title: Mijn kaarten
+      empty: "Nog geen kaarten. Maak je eerste kaart op terranova.semisto.org: ze verschijnt hier."
+      offline: "Offline: dit zijn je kaarten zoals bij je laatste bezoek."
+      failed: De lijst kon niet worden bijgewerkt. Trek omlaag om opnieuw te proberen.
+      updated: bewerkt op %{date}
+      read_only_by_plan: "Kaart alleen-lezen: ze gaat boven het aantal kaarten van je formule."
+      download: Downloaden voor het terrein
+      download_retry: Download onderbroken, opnieuw proberen
+      downloading: Downloaden… %{percent} %
+      downloaded: Offline beschikbaar
+    account:
+      title: Mijn account
+      unknown: Account Semisto Terranova
+      website: terranova.semisto.org openen
+      pending_changes:
+        one: "%{count} wijziging moet nog verstuurd worden: als je je nu afmeldt, gaat ze verloren."
+        other: "%{count} wijzigingen moeten nog verstuurd worden: als je je nu afmeldt, gaan ze verloren."
+      sign_out: Afmelden
+      delete: Mijn account verwijderen
+      delete_title: Je account verwijderen?
+      delete_body: Je krijgt een bevestigingsmail, daarna verwijdert Semisto je account en je kaarten. Dit kan niet ongedaan worden gemaakt.
+      delete_confirm: Verwijdering aanvragen
+      delete_failed: De aanvraag is niet vertrokken. Controleer je verbinding en probeer opnieuw.
+      version: Versie %{version} (build %{build})
+      version_dated: Versie %{version} (build %{build}) · update van %{date}
+    terrain:
+      credits: Bronnen van de kaart (luchtfoto, achtergrondkaart)
+      loading: Kaart laden…
+      not_found: Deze kaart bestaat niet meer, of je hebt er geen toegang meer toe.
+      offline_not_downloaded: Geen netwerk, en deze kaart is niet gedownload. Download ze voor je naar het terrein gaat.
+      synced: Alles is opgeslagen
+      offline: Offline
+      to_send:
+        one: "%{count} wijziging te versturen"
+        other: "%{count} wijzigingen te versturen"
+      waiting:
+        one: "%{count} wijziging wacht op netwerk"
+        other: "%{count} wijzigingen wachten op netwerk"
+      failed:
+        one: "%{count} wijziging geweigerd: bekijken"
+        other: "%{count} wijzigingen geweigerd: bekijken"
+      follow: Mijn positie volgen
+      hides_more: Kaartweergave, er zijn elementen verborgen
+      distance: "%{distance} %{direction}"
+      directions:
+        N: naar het noorden
+        NE: naar het noordoosten
+        E: naar het oosten
+        SE: naar het zuidoosten
+        S: naar het zuiden
+        SO: naar het zuidwesten
+        O: naar het westen
+        NO: naar het noordwesten
+      today: "%{season} · %{date}"
+      seasons:
+        winter: Winter
+        spring: Lente
+        summer: Zomer
+        autumn: Herfst
+      open: Openen
+      viewer: "Je bekijkt deze kaart: je kunt ze doorlopen en opmerkingen geven bij de elementen."
+      here_today: Vandaag, hier
+      note_here: Hier noteren
+      note_title: Wat wil je hier noteren?
+      around: Rondom mij
+      around_hint: Wat getekend is binnen %{distance}, van dichtbij naar ver.
+      around_none: Niets getekend binnen %{distance}. Loop wat verder, of noteer wat je ziet.
+      around_locating: Ik zoek waar je bent…
+      around_no_position: Sta locatie toe om te zien wat er rondom je groeit.
+      open_full: Fiche openen
+      planted_today: Vandaag geplant
+      planted_toast: "Genoteerd: vandaag geplant"
+      move_here: Hij staat hier
+      move_here_hint: Ik zet hem waar jij staat, in plaats van het getekende punt.
+      moved_toast: Verplaatst naar waar je bent, tot op %{accuracy}.
+      no_position: "Ik weet nog niet waar je bent: wacht op het blauwe punt."
+      label: Label
+      follow_up: Opvolging
+      undo: Ongedaan maken
+      undone: Ongedaan gemaakt
+      age:
+        today: vandaag geplant
+        days:
+          one: gisteren geplant
+          other: "%{count} dagen geleden geplant"
+        months:
+          one: "%{count} maand geleden geplant"
+          other: "%{count} maanden geleden geplant"
+        winters:
+          one: heeft hier zijn eerste winter doorgemaakt
+          other: heeft hier %{count} winters doorgemaakt
+    visit:
+      start: Bezoek beginnen
+      start_hint: "Je loopt over het terrein: elke notitie komt waar je bent, per thema. Je kunt ook geluid en je route opnemen. Aan het eind is het verslag klaar."
+      under_way: Bezoek begonnen om %{time}
+      lasted:
+        one: sinds %{count} minuut
+        other: sinds %{count} minuten
+      notes:
+        zero: Nog geen notities
+        one: "%{count} notitie"
+        other: "%{count} notities"
+      what: Wat zie je hier?
+      free_note: Iets anders
+      end: Bezoek beëindigen
+      none_yet: Tik op een thema om te noteren wat je ziet waar je staat. De ontwerpers van Semisto kijken eerst naar de wensen, het water, de bodem en de bomen die er al staan.
+      notes_title: De notities van het bezoek
+      themes:
+        wish: Wens
+        water: Water
+        soil: Bodem
+        tree: Bestaande boom
+        fauna: Fauna
+        climate: Wind, zon, kou
+        neighbours: Buren, regels
+        history: Geschiedenis
+        question: Vraag
+        other: Notitie
+      hints:
+        wish: Wat de projectdrager graag heeft, zou willen of vreest. In zijn eigen woorden.
+        water: Waar het water aankomt, blijft staan, wegloopt. Tanks, poel, drassige plekken, overloop.
+        soil: "Wat de spade of de grondboor zegt: klei, stenen, verdichting, kleur, geur."
+        tree: "Een boom of haag die er al staat, en de staat ervan: groeikracht, snoei nodig, maretak, schade."
+        fauna: Sporen, holen, wissels, vogels, wat de planten zou kunnen opeten.
+        climate: Waar de wind vandaan komt, waar de zon ondergaat, waar koude lucht blijft hangen.
+        neighbours: Plantafstanden, zichtlijnen, elektriciteitslijnen, stedenbouwregels.
+        history: "Wat de plek geweest is: vroegere teelten, ophogingen, gebouwen."
+        question: Wat je nog niet weet. Aan het eind kun je er een taak van maken.
+        other: Alles wat nergens anders past.
+      text_label: Je notitie
+      placeholder: Schrijf wat je ziet…
+      add_photo: Foto toevoegen
+      photos:
+        one: "%{count} foto toegevoegd"
+        other: "%{count} foto's toegevoegd"
+      save: Noteren
+      saved: Hier genoteerd
+      empty: Schrijf een paar woorden, of voeg een foto toe.
+      no_position: "Positie onbekend: de notitie komt in het midden van de kaart. Je kunt ze op de computer verplaatsen."
+      position: Geplaatst waar je bent (tot op %{accuracy})
+      end_title: Bezoek beëindigen
+      end_intro: Het verslag komt bij de documenten van de kaart, per thema. Je kunt het op de computer nalezen en aanvullen.
+      summary: Wat je genoteerd hebt
+      questions: De vragen
+      questions_hint: Vink aan welke taken worden, gekoppeld aan hun notitie op de kaart.
+      close: Bezoek afsluiten
+      closed_title: Bezoek afgesloten
+      closed: Het verslag staat bij de documenten van de kaart zodra de telefoon het verstuurd heeft.
+      closed_with_sound: Het verslag en de « Geluidsopname van het bezoek van %{date} » staan bij de documenten van de kaart zodra de telefoon ze verstuurd heeft.
+      recorded: Wat de telefoon heeft opgenomen
+      end_sound: "Komt bij de documenten: « Geluidsopname van het bezoek van %{date} »."
+      end_walk: Je route is bij het verslag van het bezoek gevoegd.
+      record:
+        sound: Geluid
+        sound_hint: Neemt op wat er tijdens de wandeling gezegd wordt, ook met het scherm uit. Aan het eind van het bezoek komt de opname bij de documenten van de kaart.
+        sound_off: Opnemen
+        sound_on: "%{time}"
+        sound_paused: Gepauzeerd · %{time}
+        sound_lost: Onderbroken, wordt verstuurd
+        walk: Route
+        walk_hint: Neemt op waar je langs loopt, ook met het scherm uit. De route wordt bij het verslag gevoegd.
+        walk_off: Opnemen
+        walk_on: "%{distance}"
+        walk_paused: Gepauzeerd · %{distance}
+        no_permission_sound: Zonder toegang tot de microfoon kan het geluid niet worden opgenomen. Sta het toe in de instellingen van de telefoon.
+        no_permission_walk: Zonder toegang tot je positie kan de route niet worden opgenomen. Sta het toe in de instellingen van de telefoon.
+        failed: De opname kon niet starten. Probeer het zo meteen opnieuw.
+        lost: "De app is tijdens de opname afgesloten: wat tot dan opgenomen is, wordt aan het eind van het bezoek zo verstuurd."
+        notification_title: Bezoek bezig
+        notification_body: Semisto Terranova neemt de route van je bezoek op.
+      keep_going: Bezoek voortzetten
+      time:
+        title: Je tijd ter plaatse
+        keep: Deze tijd noteren in « Tijd en uitgaven »
+        duration: Duur
+        duration_hint: Van het begin van het bezoek tot nu, afgerond op het kwartier.
+        less: Een kwartier minder
+        more: Een kwartier meer
+        phase: Fase
+        trip: Ik heb een rit gemaakt
+        trip_km: Kilometers heen en terug
+        trip_usual: "Je gewone rit: %{from} → %{to}"
+        billable: Factureerbaar, aan %{bill_to}. Je kunt alles nadien aanpassen in « Mijn uren ».
+        billable_nobody: Factureerbaar. Je kunt alles nadien aanpassen in « Mijn uren ».
+        note: Terreinbezoek
+        closed: Je tijd ter plaatse (%{duration}) komt in « Mijn uren » zodra de telefoon hem verstuurd heeft.
+    tour:
+      title: Plantronde
+      invite:
+        one: "%{count} plant wacht om in de grond te gaan."
+        other: "%{count} planten wachten om in de grond te gaan."
+      invite_hint: Ik breng je naar de dichtstbijzijnde, dan naar de volgende. Volg gewoon de pijl.
+      start: Ronde beginnen
+      left:
+        one: nog %{count} te planten
+        other: nog %{count} te planten
+      number: nr. %{number}
+      far: "%{distance} %{direction}"
+      here: Je bent er
+      here_hint: Het plantgat is onder je voeten, tot op %{accuracy}.
+      no_heading: "Draai je %{direction}: het kompas van de telefoon antwoordt niet."
+      no_position: Ik zoek waar je bent…
+      planted: Geplant!
+      planted_here: Hier geplant
+      planted_here_hint: "De plant staat niet helemaal waar hij getekend was: ik zet hem waar jij staat."
+      skip: Overslaan
+      end: Beëindigen
+      done_title: Alles is geplant
+      done: Er moeten op deze kaart geen planten meer in de grond. Fijne plantdag!
+      skipped_left:
+        one: "Er blijft %{count} overgeslagen plant over: daar kom je een andere keer op terug."
+        other: "Er blijven %{count} overgeslagen planten over: daar kom je een andere keer op terug."
+      planted_toast: Geplant. Volgende!
+      moved_toast: Hier geplant, op zijn echte plek.
+      label: Label
+      label_hint: "De kwekerij heeft een ander ras of een andere soort geleverd: lees het label na en verbeter het."
+    take:
+      title: Aanslagronde
+      invite:
+        one: "%{count} jonge plant wacht op zijn lentebezoek."
+        other: "%{count} jonge planten wachten op hun lentebezoek."
+      invite_hint: "Bij het uitlopen zie je wie weer vertrokken is. Ik breng je van de een naar de ander: een blik, een handeling, volgende."
+      start: Ronde beginnen
+      left:
+        one: nog %{count} te bekijken
+        other: nog %{count} te bekijken
+      here_hint: "Hij staat hier, tot op %{accuracy}. Kijk naar zijn knoppen: groen en gezwollen, dan is hij weer vertrokken."
+      planted: Geplant %{when}
+      last: "%{year}: %{survival}"
+      established: Aangeslagen
+      struggling: Heeft het moeilijk
+      dead: Dood
+      saved: "Genoteerd: %{survival}. Volgende!"
+      struggling_hint: "Een dikke mulchlaag, water aan de voet, een bescherming tegen knaagdieren: een plant die het moeilijk heeft en in de lente opgemerkt wordt, is vaak te redden. Zijn fiche houdt de notitie bij."
+      dead_hint: "Kras de schors van een twijg: is het eronder bruin en droog, dan is hij dood. Je AI kan voorstellen wat je in zijn plaats plant."
+      done_title: Iedereen is bekeken
+      done: Elke jonge plant heeft deze lente zijn bezoek gehad. Tot volgend jaar, bij het uitlopen.
+      skipped_left:
+        one: "Er blijft %{count} overgeslagen plant over: daar kom je een andere keer op terug."
+        other: "Er blijven %{count} overgeslagen planten over: daar kom je een andere keer op terug."
+    week:
+      title: Deze week bij jou
+      and: "%{first} en %{last}"
+      frost_title: Vorst voorspeld
+      frost: Tot %{temp} %{days}, op het koudste moment van de nacht.
+      frost_plants: "Te beschermen: %{names}."
+      frost_plant: "%{name} (verdraagt %{temp})"
+      frost_hint: "De avond ervoor: een wintervlies over de gevoeligste, mulch aan de voet van de jonge planten. De vorst valt eerst op het laagste punt van het terrein."
+      frost_none_at_risk: Niets van wat geplant is, vreest deze kou, volgens de catalogus.
+      heat_title: Hitte voorspeld
+      heat: Tot %{temp} %{days}. Geef de jonge planten 's avonds water, aan de voet, en laat de mulch liggen.
+      days_label: "%{day}, van %{min} tot %{max}"
+      flowering: "Bloeit deze maand: %{names}"
+      harvest: "Te oogsten deze maand: %{names}"
+      pruning: "Te snoeien deze maand: %{names}"
+      more: "%{names} en %{count} andere"
+      tasks: Te doen binnen een week
+      due: tegen %{date}
+      overdue: te laat, gepland op %{date}
+      source: "Voorspellingen: %{source}"
+    memory:
+      title:
+        one: Een jaar geleden, hier
+        other: "%{count} jaar geleden, hier"
+      around: Rond %{date}
+      planted:
+        one: "In de grond gezet: %{names}."
+        other: "%{count} planten in de grond gezet: %{names}."
+      built:
+        one: "Gerealiseerd: %{names}."
+        other: "%{count} elementen gerealiseerd: %{names}."
+      photos:
+        one: Een foto genomen die dag.
+        other: "%{count} foto's genomen die dagen."
+      and_more: "%{names} en %{count} andere"
+      photo_label: Foto van %{date}
+      see: "%{name} terugzien"
+    display:
+      open: Kaartweergave
+      title: Weergave
+      projected: Het ontwerp tonen
+      projected_hint: De planten die nog geplant moeten worden en de voorstellen van je AI. Zonder ontwerp toont de kaart wat er vandaag op het terrein staat, om het bestaande op te meten.
+      projected_none: Nog niets gepland op deze kaart.
+      projected_count:
+        one: "%{count} element gepland op deze kaart."
+        other: "%{count} elementen gepland op deze kaart."
+      layers: Lagen
+      strata: Plantlagen
+      strata_hint: Tik op een laag om ze te verbergen of terug te tonen.
+      unknown_strata: Onbekende laag
+      count:
+        one: "%{count} element"
+        other: "%{count} elementen"
+      show_all: Alles weer tonen
+      remembered: Deze keuze wordt op deze telefoon bewaard, voor deze kaart.
+      drone: Dronebeeld
+      drone_hint: Leg een dronebeeld van de kaart op de achtergrond, om het terrein te zien zoals het die dag was.
+      drone_none: Geen
+      drone_download: Op de telefoon bewaren
+      drone_download_retry: Download onderbroken, opnieuw proberen
+      drone_downloading: Dronebeeld downloaden… %{percent} %
+      drone_kept: Op de telefoon (%{size} MB), ook zonder netwerk.
+      drone_remove: Verwijderen
+      drone_online: Zonder bewaren laadt het via de verbinding, terwijl je rondloopt.
+      drone_offline: "Geen netwerk: het dronebeeld komt terug zodra er verbinding is, of bewaar het op de telefoon voor je naar het terrein gaat."
+    sheet:
+      label: Terreinblad
+      levels:
+        "0": ingeklapt
+        "1": half open
+        "2": open
+    actions:
+      photo: Foto, video
+      plant: Planten
+      record: Opmeten
+      identify: Herkennen
+      storm: Regenbui
+      measure: Meten
+      season: Een seizoensteken
+    photo:
+      saved_title: Foto bewaard
+      saved_title_video: Video bewaard
+      saved_title_many: Bewaard voor de kaart
+      saved: Hij komt bij de foto's van de kaart, op de plek waar je bent.
+      saved_feature: Hij komt bij de foto's van dit element.
+      saved_feature_many: Ze komen bij de foto's van dit element.
+      saved_library:
+        one: Hij komt bij de foto's van de kaart, geplaatst volgens zijn positie als hij er een heeft.
+        other: Ze komen bij de foto's van de kaart, geplaatst volgens hun positie als ze er een hebben.
+    sketch:
+      start: Schetsen op de foto
+      start_hint: "Teken met je vinger een idee erover: een haag hier, de poel daar, het pad dat afdaalt. Iedereen ziet het op de kaart, op de computer en op de telefoon."
+      edit: Deze schets bewerken
+      offline: "Schetsen kan alleen met netwerk: schetsen worden online op de kaart opgeslagen."
+      save_offline: "Voorlopig geen netwerk: je schets blijft hier, probeer opnieuw zodra je bereik hebt."
+      saved: Schets opgeslagen
+      full: "Deze schets is vol: sla ze op en begin een nieuwe."
+      hint_text: Tik op de foto waar je wilt schrijven, en schrijf dan je notitie.
+      hint_eraser: Tik of wrijf over een lijn om ze te wissen.
+      discard_title: Deze schets laten vallen?
+      discard_body: Wat je sinds de laatste keer opslaan getekend hebt, gaat verloren.
+      discard: Laten vallen
+      keep: Verder tekenen
+      ink_label: "%{name} inkt"
+      inks:
+        ffffff: Witte
+        1b1712: Zwarte
+        d64545: Rode
+        ef9b0d: Oranje
+        ffd43b: Gele
+        1f6b46: Groene
+        2a6fdb: Blauwe
+        5b5781: Pruimkleurige
+    retake:
+      photo: Foto
+      gone: Deze foto staat niet meer op de kaart.
+      by: Genomen door %{name}
+      start: Deze foto opnieuw nemen
+      start_hint: "Kom over een paar maanden terug naar dezelfde plek: de foto van vandaag verschijnt doorzichtig op de camera, en je ziet je tuin groeien."
+      here_title: Hier al gefotografeerd
+      here_hint: Neem een van deze foto's opnieuw op dezelfde plek om te zien wat er sindsdien gegroeid is.
+      here_count:
+        one: "%{count} foto"
+        other: "%{count} foto's"
+      start_hint_again: Nog een foto op dezelfde plek, en de reeks vertelt nog beter hoe de tuin groeit.
+      series:
+        one: "%{count} foto op dezelfde plek"
+        other: "%{count} foto's op dezelfde plek, de laatste %{span}"
+      before: Voor
+      after: Na
+      compare_label: "Voor en na: schuif naar links of rechts"
+      title: De foto van %{date} opnieuw nemen
+      no_camera: De camera is niet toegestaan. Je kunt hem toestaan in de instellingen van de telefoon.
+      walk: "Ga %{distance} %{direction}: daar is de foto genomen."
+      turn_left: Je bent er. Draai je een beetje naar links.
+      turn_right: Je bent er. Draai je een beetje naar rechts.
+      ready: Je bent er, tot op %{accuracy}. Lijn wat je ziet uit met de doorzichtige foto en druk af.
+      locating: Ik zoek waar je bent…
+      free: Lijn wat je ziet uit met de doorzichtige foto en druk af.
+      ghost: Doorzichtige foto
+      ghost_levels:
+        "0": Licht
+        "1": Duidelijk
+        "2": Verborgen
+      shoot: Foto nemen
+      failed: De foto kon niet worden genomen. Probeer opnieuw.
+      review_title: Voor, na
+      review_hint: Schuif de lijn om van de ene naar de andere te gaan.
+      keep: Deze foto bewaren
+      again: Opnieuw
+      saved_title: Foto bewaard
+      saved: Hij komt bij de reeks, naast de vorige.
+      elapsed:
+        same_day: dezelfde dag
+        days:
+          one: "%{count} dag later"
+          other: "%{count} dagen later"
+        months:
+          one: "%{count} maand later"
+          other: "%{count} maanden later"
+        years:
+          one: "%{count} jaar later"
+          other: "%{count} jaar later"
+        years_half:
+          one: "%{count} en een half jaar later"
+          other: "%{count} en een half jaar later"
+    media:
+      title: Aan de foto's van de kaart toevoegen
+      body: Een foto, een video van het terrein, of wat je al in je galerij hebt.
+      photo: Foto nemen
+      video: Video filmen
+      library: Kiezen uit de galerij
+      video_label: Video
+      too_large_title: Video te groot
+      too_large: « %{names} » is groter dan 1 GB, de limiet per video. Kort hem in je galerij in voor je hem toevoegt.
+    feature:
+      untitled: Element
+      gone: Dit element staat niet meer op de kaart.
+      open_photo: Foto van %{date} openen
+      not_sent: "Nog niet verstuurd: dat gebeurt zodra er weer netwerk is."
+      to_plant: Te planten
+      planted_today: Vandaag geplant
+      photos: Foto's
+      no_photos: Nog geen foto.
+      add_photo: Foto of video toevoegen
+      retake_photo: Foto opnieuw nemen
+      comments: Opmerkingen
+      no_comments: Nog geen opmerkingen.
+      comment_placeholder: Een opmerking, een vraag…
+      send_comment: Plaatsen
+      pending: wacht om verstuurd te worden
+      history_offline: De geschiedenis verschijnt zodra je netwerk hebt.
+    harvest:
+      title: Oogst
+      saved: Genoteerd voor deze boom.
+      saved_nothing: "Genoteerd: geen vruchten aan deze boom."
+      saved_offline: Genoteerd. Het wordt verstuurd zodra je netwerk hebt.
+      next_tree: "Volgende boom: %{name}"
+      next_tree_hint: De dichtstbijzijnde die vandaag nog niet genoteerd is, op %{meters} m.
+      all_noted: Alle fruitbomen van de kaart zijn vandaag genoteerd. Mooie ronde!
+    plant:
+      title: Hier planten
+      locating: Je positie zoeken…
+      no_position: Positie niet gevonden. Sta locatie toe en ga in het open veld staan, probeer dan opnieuw.
+      position: De plant komt waar je bent (tot op %{accuracy}).
+      position_unknown_accuracy: De plant komt waar je bent.
+      search: Een soort zoeken, zoals op het label
+      type_to_search: "Tik twee letters: eerst de plantenlijst van de kaart, dan de hele catalogus."
+      searching: Zoeken in de catalogus…
+      from_catalogue: In de catalogus
+      no_match: Geen soort gevonden. Probeer de Latijnse naam, of gebruik « Herkennen ».
+      offline_search: "Geen netwerk: alleen de soorten van deze kaart worden voorgesteld."
+      change_species: Wijzigen
+      variety: Ras (op het label)
+      variety_placeholder: Goudreinette, Doyenné du Comice…
+      palette_hint: De soort en het ras komen in de plantenlijst van de kaart.
+      form: Hoe hij aankomt
+      forms:
+        bare_root: Wortelnaakt
+        pot: In pot
+        root_ball: Met kluit
+      when:
+        title: Aanplant
+        planned: Te planten
+        today: Vandaag geplant
+        year: Geplant in %{year}
+        unknown: Geplant, datum onbekend
+        planned_hint: De plant staat als gepland. Open op de plantdag zijn fiche en tik op « Vandaag geplant ».
+      save: Plant plaatsen
+      label_title: Het label nalezen
+      label_intro: "Wat van de kwekerij komt, is niet altijd wat gepland was: verbeter de soort of het ras van deze plant, hij houdt zijn plek en zijn geschiedenis."
+      label_save: Bewaren
+      label_saved: Label verbeterd.
+      no_variety: Zonder ras
+    organs:
+      next: Wat de foto toont
+      hint: Tik op een foto om te zeggen wat ze toont, houd ingedrukt om ze te verwijderen.
+      auto: Weet ik niet
+      leaf: Blad
+      flower: Bloem
+      fruit: Vrucht
+      bark: Schors
+      habit: Hele plant
+      in_palette: Al in je plantenlijst
+    identify:
+      title: Een plant herkennen
+      for_plant: "Soort van: %{name}"
+      new_plant: Een plant zonder soort? Pl@ntNet stelt namen voor, jij kiest en zet ze dan op de kaart.
+      offline: Herkennen vraagt netwerk. Neem nu je foto's en herken ze later, of kom terug als je bereik hebt.
+      remove_hint: lang indrukken om te verwijderen
+    bioindicator:
+      title: Bio-indicatorplant
+      intro: Fotografeer een hoekje van het terrein met zijn wilde planten, allemaal samen. Je AI herkent er elke soort in en zegt wat die over de bodem vertelt; jij houdt wat klopt.
+      offline: Pl@ntNet heeft netwerk nodig. De foto's voor je AI vertrekken ook offline, zodra je bereik hebt.
+      ai_button: Door mijn AI laten lezen
+      ai_hint: Vraag daarna je AI (Claude, ChatGPT, Le Chat…) om de foto's van bio-indicatoren van deze kaart te lezen. De voorstellen lees je na in het paneel Bodem van de website.
+      ai_saved:
+        one: De foto wacht op je AI. Vraag haar de foto's van bio-indicatoren van deze kaart te lezen.
+        other: De %{count} foto's wachten op je AI. Vraag haar de foto's van bio-indicatoren van deze kaart te lezen.
+      plantnet_button: "Eén plant: herkennen met Pl@ntNet"
+      in_list: Bio-indicator
+      not_in_list: "Niet in de lijst van bio-indicatoren: genoteerd zonder aanwijzing over de bodem."
+      cover: Bedekking
+      covers:
+        under_5: minder dan 5 %
+        to_25: 5 tot 25 %
+        to_50: 25 tot 50 %
+        to_75: 50 tot 75 %
+        over_75: meer dan 75 %
+      cover_hint: Het deel van het hoekje dat deze plant bedekt, van bovenaf gezien. Genoteerd als « %{abundance} ».
+      notes: Notitie (optioneel)
+      position: Genoteerd op de plek van de foto.
+      no_position: "Geen positie: je plaatst ze op de kaart via de website."
+      kept: De eerste foto wordt bij de plant bewaard.
+      save: Deze plant noteren
+      back: Een andere soort kiezen
+      saved_next: « %{name} » is genoteerd. Fotografeer de volgende plant uit hetzelfde hoekje, of rond de opname af.
+      survey:
+        title:
+          one: "Je opname: %{count} plant"
+          other: "Je opname: %{count} planten"
+        reading: Wat dit hoekje voorlopig zegt
+        share: "%{share} % van de bedekking (%{plants})"
+        no_reading: "Geen van deze planten staat in de lijst van bio-indicatoren: de opname zegt nog niets over de bodem."
+        next: Hoe meer planten je uit hetzelfde hoekje noteert, hoe zekerder de lezing. Alles staat ook in het paneel Bodem van de website.
+        done: Opname afronden
+    soil:
+      title: Bodempunten
+      always: Altijd een foto van het gat
+      intro: "Het gat, de boorkern op de grond, het profiel tegen een meetlat: kleur, stenen, wortels en watersporen zijn er jaren later nog in te lezen, en je AI kan ze lezen. Het dichtstbijzijnde punt komt eerst."
+      none: Deze kaart heeft nog geen bemonsteringspunten. Plaats ze op de website, in het paneel Bodem.
+      status:
+        planned: Te bemonsteren
+        sampled: Bemonsterd
+      sampled_on: Bemonsterd op %{date}
+      depth: "%{from} tot %{to} cm"
+      no_photo: Nog geen foto.
+      pending:
+        one: 1 foto wacht om verstuurd te worden.
+        other: "%{count} foto's wachten om verstuurd te worden."
+      add_photo: Dit punt fotograferen
+      open_photo: Foto van %{date} openen
+    record:
+      title: Opmeten
+      point: Een punt
+      point_intro: "Een bron, een opmerkelijke boom, een natte zone, een probleem om te noteren: opgeslagen waar je bent."
+      point_button: Dit punt opmeten
+      bioindicator: Een bio-indicatorplant
+      bioindicator_intro: "Fotografeer de wilde planten van een hoekje van het terrein: je AI herkent ze en zegt wat ze over de bodem vertellen. Voor één plant kan Pl@ntNet ook."
+      bioindicator_button: Planten fotograferen
+      soil: Bodempunten
+      soil_intro:
+        one: "Het bemonsteringspunt geplaatst op de website: fotografeer het gat en de boorkern, de foto wordt eraan gekoppeld."
+        other: "%{count} bemonsteringspunten geplaatst op de website: fotografeer van elk het gat en de boorkern, de foto wordt eraan gekoppeld."
+      soil_button: De punten fotograferen
+      trace: Een spoor
+      trace_intro: Loop langs een haag, een pad of een grens. Het spoor loopt door met het scherm uit.
+      trace_start: Spoor beginnen
+      trace_stop: Spoor beëindigen
+      tracing_hint: "Loop op normaal tempo. Je kunt het scherm uitzetten: het spoor loopt door."
+      points:
+        one: "%{count} punt"
+        other: "%{count} punten"
+      accuracy: nauwkeurigheid %{accuracy}
+      too_short: "Spoor te kort: loop nog een paar meter, in het open veld."
+      no_permission: Sta locatie toe om een spoor op te nemen.
+      cancel_title: Spoor laten vallen?
+      cancel_body: De opgenomen punten gaan verloren.
+      keep_going: Doorgaan
+      discard: Laten vallen
+      as_line: Een lijn
+      as_surface: Een gesloten vlak
+      length: "Lengte: %{length}"
+      area: "Oppervlakte: %{area}"
+      kind: Wat het is
+      name: Naam
+      name_placeholder: Optioneel
+      notes: Notities
+      notes_placeholder: Wat je ziet, wat er moet gebeuren…
+      save: Aan de kaart toevoegen
+      storm: Tijdens de bui
+      storm_intro: "Regent het hard? Ga kijken: trek met je vinger waar het water stroomt, waar het blijft staan, waar het uit de grond komt. Terranova vergelijkt wat je zag met wat het reliëf voorspelt."
+      storm_button: Stromend water noteren
+      surface_if_closed: Gesloten zou het %{area} zijn
+    journal:
+      year_age:
+        one: "%{year} · zijn eerste jaar"
+        other: "%{year} · jaar %{count}"
+      planted: In de grond gezet
+      first_harvest: Eerste oogst
+      photos:
+        one: "%{count} foto"
+        other: "%{count} foto's"
+    measure:
+      title: Meten
+      hint_empty: Tik op de kaart op de hoeken van wat je meet, of loop en tik op « Punt hier » bij elke hoek.
+      hint_more: Nog een punt voor een lengte.
+      hint_line: Voeg een derde punt toe voor een oppervlakte.
+      as_line: Lengte
+      as_surface: Oppervlakte
+      length: lengte
+      perimeter: omtrek %{length}
+      ares: "%{ares} are"
+      sides:
+        one: "%{count} zijde"
+        other: "%{count} zijden"
+      here: Punt hier
+      here_hint: Voegt een punt toe waar je staat, volgens de gps.
+      here_imprecise: "Gps tot op %{accuracy}: wacht even in het open veld voor een nauwkeuriger punt."
+      undo: Laatste ongedaan maken
+      keep: Aan de kaart toevoegen
+      keep_hint: Bewaar deze lijn als een haag, een wadi, een bed…
+      walk: Erlangs lopen
+      walk_hint: "Voor een lange haag of een grens: het spoor volgt je stappen, met het scherm uit."
+      leave_title: Meting verlaten?
+      leave_body: De geplaatste punten worden niet bewaard.
+      leave: Verlaten
+    storm:
+      title: Tijdens de bui
+      water:
+        flows: Water stroomt
+        pools: Water blijft staan
+        seeps: Water welt op
+      hint_flows: Trek met je vinger de weg van het water, van boven naar beneden.
+      hint_pools: Omcirkel met je vinger de plas of de ondergelopen zone.
+      hint_seeps: Tik op de plek waar het water uit de grond komt.
+      hint_pan: Kies wat je ziet. Tik nog eens op de knop om de kaart te verschuiven.
+      too_short_flows: "Lijn te kort: volg het water over een paar meter."
+      too_short_pools: Omcirkel de zone met een ruimer gebaar.
+      too_short_seeps: Tik op de kaart waar het water eruit komt.
+      none_yet: Nog niets genoteerd.
+      count_flows:
+        one: "%{count} afstroming"
+        other: "%{count} afstromingen"
+      count_pools:
+        one: "%{count} zone met stilstaand water"
+        other: "%{count} zones met stilstaand water"
+      count_seeps:
+        one: "%{count} opwelling"
+        other: "%{count} opwellingen"
+      undo: Laatste ongedaan maken
+      seep_here: Hier, waar ik ben
+      next: Doorgaan
+      rain: De regen
+      rains:
+        drizzle: Motregen
+        steady: Aanhoudende regen
+        heavy: Zware bui
+        storm: Onweer
+      rain_mm: Je regenmeter (mm)
+      rain_mm_placeholder: Optioneel
+      muddy: Modderig water
+      muddy_hint: "Bruin water voert grond mee: daar erodeert de bodem en moet hij bedekt of afgeremd worden."
+      notes_placeholder: Waar het water vandaan komt, waar het heen gaat, wat het leidt…
+      media: Foto of video van het water
+      media_count:
+        one: "%{count} foto of video"
+        other: "%{count} foto's of video's"
+      save:
+        one: Deze waarneming aan de kaart toevoegen
+        other: Deze %{count} waarnemingen aan de kaart toevoegen
+      back_to_map: Terug naar de kaart
+      saved_title: Waarneming genoteerd
+      saved:
+        one: "Op de computer vergelijkt Terranova ze met het reliëf. Kom terug bij de volgende bui: water lees je seizoen na seizoen."
+        other: Je %{count} waarnemingen zijn genoteerd. Op de computer vergelijkt Terranova ze met het reliëf; kom terug bij de volgende bui.
+      leave_title: Deze waarneming laten vallen?
+      leave_body: Wat je getekend hebt, gaat verloren.
+    outbox:
+      title: Verzendingen
+      online: Je wijzigingen vertrekken zodra ze gemaakt zijn.
+      offline: "Offline: je wijzigingen blijven op de telefoon en vertrekken zodra er weer netwerk is."
+      empty: "Niets in de wachtrij: alles is opgeslagen."
+      send_now: Nu versturen
+      sending_this: Bezig met versturen…
+      progress: Versturen %{done} van %{total}…
+      progress_current: "Nu: %{what}"
+      progress_bytes: "%{sent} van %{total} (%{percent} %)"
+      stalled: "Het schiet al een tijdje niet op: het netwerk is hier wellicht zwak. Je kunt opnieuw versturen, er vertrekt niets dubbel."
+      restart: Opnieuw versturen
+      reason_timeout: netwerk te traag
+      blocked_here: "Het versturen stopt hier: %{reason}. Het wordt vanzelf opnieuw geprobeerd; gebeurt het weer, dan kun je deze wijziging laten vallen zodat de volgende kunnen vertrekken."
+      run:
+        sent:
+          one: "Klaar om %{time}: 1 wijziging verstuurd."
+          other: "Klaar om %{time}: %{count} wijzigingen verstuurd."
+        nothing: "Gecontroleerd om %{time}: alles was al verstuurd."
+        offline: Het versturen is niet gelukt (%{reason}). Zo meteen vanzelf een nieuwe poging.
+        server: De server antwoordt voorlopig niet (%{reason}). Zo meteen vanzelf een nieuwe poging.
+        auth: "Je sessie is verlopen: meld je opnieuw aan via je account, daarna vertrekken je verzendingen."
+      waiting: Wacht om verstuurd te worden
+      refused: "Geweigerd door de server: %{reason}"
+      parent_failed: "Niet verstuurd: het element waar het bij hoort, is geweigerd."
+      file_missing: "Niet verstuurd: de telefoon heeft dit bestand niet meer."
+      retry: Opnieuw proberen
+      discard: Laten vallen
+      discard_title: Deze wijziging laten vallen?
+      discard_body: Ze wordt nooit verstuurd.
+      ops:
+        createFeature: Nieuw element
+        updateFeature: Wijziging van een element
+        uploadPhoto: Foto
+        createObservation: Aanslagwaarneming
+        createHarvest: Oogst
+        createBioindicator: Bio-indicatorplant
+        createComment: Opmerking
+        closeVisit: Einde van het bezoek en verslag
+        uploadVisitAudio: Geluidsopname van het bezoek
+        createTimeEntry: Uren van het bezoek
+        chatMessage: Bericht in het gesprek
+    chat:
+      title: Gesprek
+      button: Gesprek
+      open: Het gesprek van de kaart openen
+      open_some: Het gesprek van de kaart openen, nieuwe berichten
+      open_unread:
+        one: Het gesprek van de kaart openen, 1 nieuw bericht
+        other: Het gesprek van de kaart openen, %{count} nieuwe berichten
+      hide: Gesprek verbergen
+      live: live
+      not_live: offline, je berichten vertrekken zodra er weer netwerk is
+      closed: Dit gesprek is voorbehouden aan het projectteam. Wie de kaart gemaakt heeft, kan je toegang geven.
+      failed: Het gesprek kon niet worden geladen.
+      offline: "Geen netwerk: het gesprek laadt zodra het terug is."
+      retry: Opnieuw proberen
+      beginning: Begin van het gesprek
+      empty_title: Hier is nog niets gezegd
+      empty_body: "Schrijf het team vanaf het terrein: « Hier » pint je bericht vast waar je staat, de camera toont wat je ziet, # noemt een element, @ roept iemand."
+      you: Jij
+      by_agent: AI · op vraag van %{name}
+      edited: bewerkt
+      applause:
+        one: 1 bravo
+        other: "%{count} bravo's"
+      sending: versturen…
+      waiting: wacht op netwerk
+      refused: geweigerd
+      pinned: Vastgepind op de kaart
+      pinned_here: Hier vastgepind, waar je bent
+      pin: Hier
+      pin_set: Vastgepind waar je bent
+      pin_set_accuracy: Vastgepind waar je bent, tot op %{meters} m
+      no_position: "Je positie is niet beschikbaar: sta locatie toe om je bericht vast te pinnen."
+      photo: Foto
+      photo_ready: Foto toegevoegd
+      photo_attached: De foto vertrekt met je bericht en komt bij de foto's van de kaart.
+      photo_remove: Foto verwijderen
+      document: Bijlage
+      document_view: groot bekijken
+      document_open: Het origineel openen
+      document_close: Sluiten
+      document_zoom_hint: Spreid twee vingers om in te zoomen.
+      document_failed: Het bestand kon niet worden geopend. Probeer het zo meteen opnieuw.
+      document_offline: "Geen netwerk: het bestand opent zodra het terug is."
+      tools_hint: Op het terrein? Pin je bericht vast waar je bent.
+      placeholder: Het team schrijven…
+      send: Versturen
+      remove: verwijderen
+      suggest_features: Elementen van de kaart, dichtstbijzijnde eerst
+      suggest_people: Mensen in het gesprek
+      delete: Verwijderen
+      delete_title: Dit bericht verwijderen?
+      delete_body: Het verdwijnt voor iedereen uit het gesprek.
+      delete_hint: Lang indrukken om te verwijderen
+      delete_failed: Het bericht kon niet worden verwijderd. Probeer opnieuw met netwerk.
+      feature_gone: Dit element staat niet meer op de kaart, of het is verborgen door de weergave.
+      here_title: Hier gezegd
+      here_hint: Opent het gesprek bij dit bericht
+    trace:
+      notification_title: Spoor bezig
+      notification_body: Semisto Terranova neemt je spoor op.
+    first_hour:
+      title: Drie dingen om te gaan bekijken
+      hint: "Wat de kaarten niet weten over je terrein: alleen jij kunt het zien. Elke opdracht vinkt zichzelf af."
+      progress: "%{done} van 3"
+      done_title: Je plek, door jou bekeken
+      done_body: "Alle drie gedaan: je kaart weet wat de modellen niet wisten."
+      done: gedaan
+      water:
+        title: Het water
+        body: Kijk na een regenbui waar het water blijft staan of wegloopt, te beginnen bij het laagste punt.
+      season:
+        title: Het seizoen
+        body: "Noteer een teken van dit moment waar je het ziet. Deze maand: %{signs}."
+      living:
+        title: Het leven
+        body: "Fotografeer 3 planten die vanzelf groeien: ze vertellen over je bodem."
+        count: "%{count} van %{target}"
+    season:
+      title: Een seizoensteken
+      intro: Wat je terrein nu laat zien, genoteerd waar je bent. Een plek lees je over vier seizoenen.
+      tile_hint: "Deze maand: %{signs}"
+      this_month: Deze maand
+      seen:
+        today: vandaag gezien
+        yesterday: gisteren gezien, op %{date}
+        days: "%{count} dagen geleden gezien, op %{date}"
+        months:
+          one: "%{count} maand geleden gezien, op %{date}"
+          other: "%{count} maanden geleden gezien, op %{date}"
+        years:
+          one: een jaar geleden gezien, op %{date}
+          other: "%{count} jaar geleden gezien, op %{date}"
+      groups:
+        cold: De kou
+        water: Het water
+        sun_wind: De zon en de wind
+        fauna: De dieren
+        plants: De planten
+      hints:
+        first_frost: Waar maakt de rijp het gras het eerst wit? Daar blijft de koude lucht hangen.
+        frost_pocket: "'s Ochtends, waar de rijp het langst blijft: een koude luchtzak, een slechte plek voor een vroege bloei."
+        last_frost: De laatste lentevorst zegt wanneer je de kouwelijkste plant.
+        snow_melts_first: "Waar de sneeuw het eerst smelt: een warm hoekje, goed voor vroege teelten."
+        snow_lingers: "Waar de sneeuw blijft liggen: een koud of schaduwrijk hoekje, voor de planten die dat graag hebben."
+        morning_mist: "De ochtendnevel volgt de koude lucht die afdaalt: kijk waar hij zich ophoopt."
+        puddle: "Een plas die na de regen blijft staan: water om te vertragen, of een poel in wording."
+        waterlogged: "Grond die onder je voet als een spons voelt: wortels die in de winter lucht tekortkomen."
+        dries_first: "Gras dat het eerst geel wordt: een bodem die weinig vasthoudt, te mulchen en te beschaduwen."
+        winter_sun: "Waar de winterzon nog komt: de plek voor een serre of een kouwelijke plant."
+        summer_shade: "De middagschaduw in de zomer: een schuilplek voor de planten van de bosrand."
+        wind_exposed: "Waar de wind het hardst inslaat: de plek voor een windhaag."
+        animal_tracks: "Sporen in de modder of de sneeuw: een wissel van de fauna, te bewaren of te beschermen."
+        nest: "Een nest: de boom of haag die het herbergt blijft staan, zonder werken tijdens het broedseizoen."
+        browsing: "Afgeknaagde schors, afgegraasde scheuten: hier moet je de jonge planten beschermen."
+        pollinators: "Waar de bestuivers samenkomen: een bloemrijk hoekje om uit te breiden."
+        amphibians: "Padden en kikkers op weg naar het water: een doortocht om te respecteren bij de poelen."
+        budburst: De eerste knoppen die opengaan, zeggen waar de lente het eerst aankomt.
+        first_flowers: "De eerste bloemen van de plek: de kalender van je terrein, niet die uit het boek."
+        wild_fruit: "Bramen, sleedoornbessen, hazelnoten: wat de plek al geeft zonder jou."
+        leaf_fall: "Waar de bladeren zich ophopen: gratis mulch."
+      when: Wanneer heb je het gezien?
+      days:
+        today: Vandaag
+        yesterday: Gisteren
+        two_days: Eergisteren
+      text_label: Wat je ziet
+      placeholder: "Optioneel: een paar woorden"
+      add_photo: Foto toevoegen
+      photos:
+        one: Eén foto toegevoegd
+        other: "%{count} foto's toegevoegd"
+      position: Genoteerd waar je bent, tot op %{accuracy}.
+      no_position: "Positie niet gevonden: het teken komt in het midden van de kaart."
+      wind:
+        label: Waar komt de wind vandaan?
+        hint: "Ga met je gezicht naar de wind staan, de telefoon plat voor je, en tik dan op de knop: het kompas zegt waar hij vandaan waait. Je meting verschijnt op de windroos van de kaart."
+        read: Ik sta met mijn gezicht naar de wind
+        again: Opnieuw meten
+        from: "Hij komt van daar: %{point}, %{deg}°."
+        no_compass: Het kompas antwoordt niet. Noteer de richting in een paar woorden, bijvoorbeeld « uit het westen ».
+        points:
+          n: noord
+          nne: noordnoordoost
+          ne: noordoost
+          ene: oostnoordoost
+          e: oost
+          ese: oostzuidoost
+          se: zuidoost
+          sse: zuidzuidoost
+          s: zuid
+          sso: zuidzuidwest
+          so: zuidwest
+          oso: westzuidwest
+          o: west
+          ono: westnoordwest
+          "no": noordwest
+          nno: noordnoordwest
+      save: Dit teken noteren
+      saved: Teken genoteerd
+      year:
+        title: Je waarnemingsjaar
+        hint: "Wat je het afgelopen jaar op je terrein gezien hebt: seizoenstekens, regenbuien, bezoeknotities."
+        count:
+          zero: nog niets
+          one: 1 waarneming
+          other: "%{count} waarnemingen"
+        missing:
+          one: "Je mist nog %{seasons}: je ontwerp kent die nog niet."
+          other: "Je mist nog %{seasons}: je ontwerp kent die nog niet."
+        complete: "De vier seizoenen zijn waargenomen. Ga door: elk jaar vertelt iets anders."
+        and: " en "
+        seasons:
+          winter: de winter
+          spring: de lente
+          summer: de zomer
+          autumn: de herfst
+        look_for: Ga deze maand kijken naar
+        noted: Al genoteerd dit seizoen

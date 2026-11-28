@@ -1,7 +1,451 @@
-# Dutch interface strings of the offer builder (twin of offers.fr.yml), translated as keys are added or changed.
 nl:
   offers:
+    panel_title: Offerte
+    errors:
+      no_access: "De offertebouwer is voorbehouden aan wie het project begroot: het team van de kaart, of de eigenaar met een Pro-formule."
+      stale: Iemand anders van het team heeft de offerte tegelijk bewerkt. Dit is zijn versie.
+      save_first: Bewerk de offerte eerst een keer voor je er een versie van opslaat.
+    phases:
+      pre_design: Pre-design
+      design: Gedetailleerd ontwerp
+      implementation: Uitvoering
+    phase_summaries:
+      pre_design: Interview, terreinanalyse, onderzoek en algemeen voorstel
+      design: Opmetingen, plantenlijst en beplantingsplannen
+      implementation: Organisatie, begeleiding en opvolging van de gezamenlijke aanplant
+    phase_numbers:
+      pre_design: 1 ·
+      design: 2 ··
+      implementation: 3 ···
+    tasks:
+      offer: Offerte
+      interview: Interview
+      site_analysis: Terreinanalyse
+      research: Onderzoek
+      functional_analysis: Functionele analyse
+      elements_flows: Plaatsing van elementen en stromen
+      team_sync: Overleg tussen ontwerpers
+      zone_plan: Zoneplan en legendes
+      photo_sketches: Tekeningen op foto's
+      peer_review: Peer review en bijwerking
+      presentation_prep: Voorbereiding van de presentatie
+      presentation: Presentatie en kleine aanpassingen
+      co_author_coaching: Begeleiding van de projectdrager
+      validation_document: Ondertekend goedkeuringsdocument (scope en prijs)
+      project_management: Projectbeheer
+      existing_trees_survey: Inventaris van de bestaande bomen en hun onderlinge afstand
+      sun_study: Bezonningsstudie en doorsnede
+      plant_palette: Plantenlijst
+      expert_opinion: Advies van een expert
+      planting_plan: Beplantingsplan
+      option_planting_plan: Plantenlijst en beplantingsplan van de uitbreidingen
+      wildlife: Voorzieningen voor de fauna
+      pond_design: Ontwerp van de poel
+      mushrooms_design: Paddenstoelenteelt
+      harvest_table: Oogsttabel
+      planting_days: Voorbereiding, aankopen en gezamenlijke aanplant
+      staking: Uitpiketteren voor de aanplant
+      mushrooms_workshop: Paddenstoelenworkshop ter plekke
+      pond_works: Graven en inrichten van de poel
+      soil_analysis: Bodemanalyse in een erkend laboratorium
+      printing: Drukkosten
+      pond_supplies: Materiaal voor de poel
+      mushrooms_supplies: Materiaal voor de paddenstoelen
+    drivers:
+      site_ha: "%{value} ha terrein"
+      items: "%{value} elementen in de scope"
+      plants: "%{value} planten"
+      option_plants: "%{value} planten als uitbreiding"
+      planting_days: "%{value} plantdagen"
+    services:
+      co_author: De projectdrager ontwerpt mee
+      soil_analysis: Bodemanalyse
+      existing_trees: Inventaris van de bestaande bomen
+      sun_study: Bezonningsstudie
+      expert_opinion: Advies van een expert (bosbouwkundige…)
+      wildlife: Voorzieningen voor de fauna
+      pond: Poel
+      mushrooms: Paddenstoelen
+      harvest_table: Oogsttabel
+    suggestions:
+      pond_drawn: er is een poel getekend op de kaart
+      existing_trees_drawn: er staan bestaande bomen op de kaart
+      existing_trees_sheet: de projectfiche vermeldt bestaande bomen
+      co_author_sheet: meerdere mensen dragen het project
+      soil_unknown: de bodem is nog niet bekend
+      food_goal: het project wil in de eerste plaats voedsel produceren
+      biodiversity_goal: biodiversiteit hoort bij de doelen
+    adjustment_presets:
+      difficult_access: Moeilijke toegang tot het terrein
+      steep_slope: Steile helling
+    adjustment_hints:
+      access: de projectfiche meldt een moeilijke toegang
+      slope: de projectfiche meldt een steile helling
+    adjustment_phases:
+      all: Alle fasen
+      pre_design: Pre-design
+      design: Gedetailleerd ontwerp
+      implementation: Uitvoering
+    planting_types:
+      forest_garden: Voedselbos (hoge lagen)
+      orchard: Boomgaard
+      herbaceous_zone: Kruidlaag (6 per m²)
+      hedge_multirow: Wintergroene meerrijige haag
+      hedge_single: Enkele haag
+      tree_row_double: Dubbele bomenrij
+      no_planting: Zonder beplanting
+    planting_type_rules:
+      forest_garden: 1 plant per 4 m², 1 boom per 200 m²
+      orchard: 1 boom per 64 m²
+      herbaceous_zone: 6 planten per m²
+      hedge_multirow: 1 wintergroene bosplant per 0,7 m en 1 wintergroene fruitplant per meter
+      hedge_single: 1 struik per meter
+      tree_row_double: 2 rijen, 1 boom per 10 m
+      no_planting: telt mee in de scope, zonder planten
+    categories:
+      fruit_tree: Fruitbomen
+      shrub: Eetbare struiken en klimplanten
+      forest_tree: Bosbomen (jonge planten)
+      hedge_evergreen: Wintergroene bosplanten voor hagen
+      hedge_fruit: Wintergroene fruitplanten voor hagen
+      herbaceous: Kruidachtigen
+    supplies:
+      mulch_m2: Jutedoek
+      compost_l: Potgrond
+      guard: Wildbescherming
+      stake: Paaltjes
+      small_material: Klein materiaal
+    supplies_edit:
+      help: Berekend op basis van de planten. Haal weg wat je niet gebruikt, corrigeer een hoeveelheid of prijs, voeg toe wat ontbreekt.
+      quantity: Hoeveelheid
+      unit_price: Eenheidsprijs
+      label: Verbruiksmateriaal
+      custom_label: Nieuw verbruiksmateriaal
+      add: Verbruiksmateriaal toevoegen
+      disable: Dit verbruiksmateriaal niet meetellen
+      enable: Dit verbruiksmateriaal meetellen
+    supply_units:
+      mulch_m2: m²
+      compost_l: l
+      guard: stuks
+      stake: stuks
+    statuses:
+      saved: Opgeslagen
+      sent: Verstuurd
+      accepted: Aanvaard
+      declined: Geweigerd
+    warnings:
+      no_scope: "De scope is leeg: teken op de kaart de te beplanten zone (zone of patch), de hagen en de bomenrijen, of voeg met de hand een maat toe."
+      missing_feature: "« %{label} » bestaat niet meer op de kaart: het element is verwijderd."
+      trip_without_km: "%{phase}: er worden verplaatsingen geteld zonder afstand."
+      trips_without_km: "Geef de afstand van de verplaatsingen op: %{phases}."
+      price_below_computed: "%{phase}: de getoonde prijs ligt meer dan 10 % onder de berekening."
+      over_budget: Het totaal overschrijdt de budgetschijf van de projectfiche (tot %{ceiling}).
+      design_share: "Het ontwerp is %{share} % van het totaal, meer dan de %{target} % die het tarief beoogt: de klant houdt minder over om te planten."
+    unavailable:
+      title: De offertebouwer is voorbehouden aan professionals
+      not_member: Deze kaart is van het team « %{team} ». Alleen de leden ervan begroten haar offertes.
+      not_owner: Alleen de eigenaar van de kaart, of het team waartoe ze behoort, begroot de offerte. Iemand die op de kaart is uitgenodigd (vaak de klant) ziet ze nooit.
+      no_plan: Een offerte begroten vanaf de kaart hoort bij de formules Pro en Team, of bij de kaarten van een team.
+      back: Terug naar de kaart
+    pricing:
+      title: Tarief
+      semisto: Semisto-tarief (standaard)
+      manage: Tarieven beheren
+      client_type: "Klant volgens de projectfiche: %{type}."
+      client_type_missing: De projectfiche zegt nog niet wie de klant is (particulier, gemeente…).
+    client_types:
+      individual: particulier
+      collective: collectief
+      school: school
+      business: bedrijf
+      farm: boerderij
+      commune: gemeente
+      other: ander
+    complexity:
+      title: Complexiteit van het project
+      help: "Geef elk criterium een score: het totaal kiest een niveau, dat het honorarium aanpast. Zonder score verandert er niets."
+      criteria:
+        slope_access: Helling en toegang
+        water: Water
+        zones: Zones en gebruik
+        ecology: Ecologische uitdagingen
+        people: Te betrekken mensen
+      criteria_help:
+        slope_access: Hellend terrein, smalle toegang, geen voertuig
+        water: Poel, drainage, opvang, natte zones
+        zones: Aantal zones, functies en gebruiksvormen om te verzoenen
+        ecology: Te bewaren bomen, kwetsbare milieus, rijk bestaand geheel
+        people: Mede-auteurs, collectief, publiek, verkozenen om te laten deelnemen
+      levels:
+        simple: eenvoudig
+        standard: standaard
+        complex: complex
+        very_complex: zeer complex
+      result: "%{points} punten van %{max}: %{level} project, honorarium × %{factor}."
+      unscored: "Nog geen score: honorarium ongewijzigd."
+    templates:
+      semisto_name: Semisto-tarief
+    precision:
+      title: Nauwkeurigheid van het budget
+      levels:
+        rough: Grootteorde
+        range: Vork
+        precise: Nauwkeurig budget
+      explain:
+        rough: De berekening steunt nog op standaardwaarden. Elk gegeven dat je toevoegt, maakt het budget nauwkeuriger.
+        range: Het budget krijgt vorm. De paar antwoorden hieronder maken het betrouwbaar voor de klant.
+        precise: De kaart, de projectfiche en de interne fiche zeggen genoeg voor een budget waarop de klant kan rekenen.
+      next: Om het te verfijnen
+      complete: Alles wat de berekening gebruikt, is ingevuld.
+      where:
+        map: op de kaart
+        sheet: in de projectfiche
+        offer: in de interne fiche
+      checks:
+        outline:
+          label: Omtrek van het terrein
+          hint: "Teken de omtrek van het terrein: de oppervlakte ervan bepaalt de terreinanalyse."
+        scope:
+          label: Getekende scope
+          hint: "Teken de te beplanten zones en de hagen en voeg ze toe aan de scope: ze geven het aantal planten en de uren voor het plan."
+        client:
+          label: Projectdrager
+          hint: "Geef aan wie het project draagt (particulier, gemeente…): dat bepaalt het tarief."
+        budget:
+          label: Budget van de klant
+          hint: "Vul het beoogde budget in: de offerte zegt je of ze het overschrijdt."
+        constraints:
+          label: Bodem, toegang en helling
+          hint: "Beantwoord de vragen over bodem, toegang en helling: ze stellen de nuttige aanpassingen en analyses voor."
+        complexity:
+          label: Complexiteit
+          hint: "Geef de complexiteit van het project een score, criterium per criterium: ze past het honorarium aan."
+        trips:
+          label: Verplaatsingen
+          hint: Geef de afstand van elke verplaatsing op.
+    page:
+      title: Offerte
+      intro: "Het budget vertrekt van wat de kaart meet. Teken de scope, vink aan wat het project vraagt en pas dan de regels aan: elk uur behoudt zijn berekening."
+      internal_badge: Intern voor het team
+      saved: Opgeslagen
+      saving: Bezig met opslaan…
+      pending: Wijzigingen bezig…
+      save_error: "De offerte kon niet worden opgeslagen. Controleer je verbinding: we proberen het opnieuw bij de volgende wijziging."
+      save_error_short: Niet opgeslagen
+      crashed: "Een weergaveprobleem heeft de pagina onderbroken. Herlaad ze: wat opgeslagen was, blijft bewaard."
+      reload: Pagina herladen
+      client_view: Klantofferte bekijken (%{label})
+      client_view_none: Sla een versie op om de klantofferte te zien
+      not_saved: Concept nog niet opgeslagen
+      read_only: Je kunt deze offerte lezen, niet bewerken.
+      print: Afdrukken
+      close: Sluiten
+      versions_link: Versies
+    terrain:
+      title: Wat het terrein vertelt
+      site_area: Oppervlakte van de plek
+      lead: Projectdrager
+      lead_missing: nog niet in de projectfiche
+      budget: Budget uit de projectfiche
+      budget_missing: nog niet ingevuld
+      budget_ceiling: tot %{amount} incl. btw
+      open_map: Tekenen op de kaart
+    scope:
+      title: Scope van de offerte
+      help: Elk element wordt planten volgens zijn type. De uitbreidingen tellen mee in het maximum, niet in het minimum.
+      empty: Voorlopig niets in de scope.
+      add_feature: Een element van de kaart toevoegen
+      add_feature_none: Geen getekende oppervlakte of lijn die nog niet in de scope zit.
+      add_manual: Met de hand een maat toevoegen
+      manual_label: Met de hand gemeten element
+      label: Naam
+      type: Type beplanting
+      measure: Maat
+      measure_from_map: gemeten op de kaart
+      plants: Planten
+      plants_override: Aantal planten met de hand vastgelegd
+      plants_unit: planten
+      plants_fixed: "Aantal planten met de hand vastgelegd: de dichtheden tellen niet meer voor dit element."
+      plants_reset: Berekenen met dichtheden
+      plants_hint: De planten worden berekend met deze dichtheden. Je kunt ook rechts meteen het aantal planten invullen.
+      density: Dichtheid
+      density_every: 1 per
+      density_reset: Dichtheid van het type
+      option: Uitbreiding
+      remove: Uit de scope halen
+      missing: verwijderd van de kaart
+      base: Basis
+    internal:
+      title: Interne fiche
+      help: "Wat het team over het project weet en de klant niet ziet: het doet het budget stijgen of dalen."
+      designers: Ontwerpers bij het pre-design
+      designers_one: 1 ontwerper
+      designers_two: 2 ontwerpers
+      services: Wat het project vraagt
+      suggested: "Voorgesteld: %{reason}"
+      adjustments: Aanpassingen
+      adjustments_help: Een percentage op het honorarium van één fase of van alle fasen.
+      add_adjustment: Een aanpassing toevoegen
+      custom_adjustment: Andere aanpassing
+      adjustment_label: Reden
+      suggested_adjustment: "De projectfiche stelt het voor: %{reason}"
+      notes: Interne notities
+      notes_placeholder: Context, risico's, wat we beloofd hebben na te gaan…
+    trips:
+      title: Verplaatsingen
+      label: Traject
+      trips: Heen-en-terugritten
+      one_way_km: Afstand enkele reis
+      add: Een traject toevoegen
+      total_km: "%{km} km"
+    rates:
+      title: Tarieven van deze offerte
+      help: Overgenomen van « %{name} »; als je ze hier wijzigt, geldt dat alleen voor deze offerte.
+      hourly_rate: Uurtarief
+      contribution_pct: Opslag op het honorarium
+      buffer_pct: Marge voor onvoorziene kosten op de uitbreidingen
+      km_rate: Kilometervergoeding
+      plants_per_day: Planten per plantdag
+      plants_margin_pct: Marge op planten en verbruiksmateriaal
+      vat_services_pct: Btw op de diensten
+      vat_plants_pct: Btw op de planten
+      vat_supplies_pct: Btw op het verbruiksmateriaal
+      rounding: Afronding van de getoonde prijzen
+      co_management_half_days: "Co-beheer: halve dagen het eerste jaar"
+      project_management_pct: Projectbeheer, als aandeel van de uren
+      half_day_hours: Uren per halve dag
+      plant_prices: Gemiddelde prijs per plant
+    budget:
+      title: Budget
+      line: Regel
+      persons: Pers.
+      hours: Uren
+      amount: Excl. btw
+      option: Uitbreiding
+      computed: "berekening: %{value}"
+      reset: Terug naar de berekening
+      disable: Deze regel weghalen
+      enable: Deze regel terugzetten
+      expenses: Kosten
+      add_line: Een regel toevoegen
+      in_offer: In de offerte
+      phase_off: "Deze fase zit niet in de offerte: ze telt niet mee in het totaal, noch in het klantdocument."
+      phase_off_implementation: "De uitvoering zit niet in de offerte: haar uren, de planten en het verbruiksmateriaal tellen niet mee in het totaal."
+      management_help: "Het projectbeheer volgt het werk van de fase: contact met de klant, coördinatie van het team, opvolging. Corrigeer het als het project er meer of minder van vraagt."
+      add_hours_line: Uren
+      add_amount_line: Een bedrag
+      custom_label: Nieuwe regel
+      hours_total: "%{min} u, tot %{max} u met de uitbreidingen"
+      fees: Honorarium
+      min_max: Minimum %{min} · maximum %{max} excl. btw
+      step_labour: "%{amount} aan werk"
+      step_markup: + %{pct} % opslag
+      step_complexity: × %{factor} (complexiteit %{level})
+      step_adjustments: "%{pct} % aanpassingen"
+      step_vat: "Met %{pct} % btw: %{tvac}, afgerond op %{rounding}: %{price} incl. btw."
+      min_max_explained: Minimum %{min} excl. btw, kosten inbegrepen, zonder de uitbreidingen. Maximum %{max} excl. btw, met de uitbreidingen en %{buffer} % marge voor onvoorziene kosten op het honorarium.
+      min_only: "%{min} excl. btw, kosten inbegrepen."
+      client_price: Prijs getoond aan de klant (incl. btw)
+      computed_price: "afgeronde berekening: %{value}"
+      price_reset: Terug naar de berekening
+      formula: "%{base} u + %{per} u × %{driver}"
+      formula_fixed: forfait
+      formula_share: "%{pct} % van %{hours} u werk"
+      formula_designers: per ontwerper
+    plants:
+      title: Planten en verbruiksmateriaal
+      help: Geschat op basis van de scope; gefactureerd bij de uitvoering.
+      category: Categorie
+      base: Basis
+      option: Uitbreidingen
+      price: Prijs / plant
+      supplies: Verbruiksmateriaal
+      margin: Marge van %{pct} % inbegrepen
+      plants_tvac: Planten (btw %{pct} %)
+      supplies_tvac: Verbruiksmateriaal (btw %{pct} %)
+      empty: "Geen planten: de scope is leeg of zonder beplanting."
+    co_management:
+      title: Co-beheer
+      number: 4 ····
+      off: Geen co-beheer in deze offerte. Vink het aan om de plek na de aanplant jaar na jaar te begeleiden.
+      help: Elke halve dag (%{hours} u) is een bezoek ter plekke, heen en terug inbegrepen, aan het uurtarief. Vaak minder elk jaar, naarmate de plek en haar hoeders zelfstandiger worden.
+      year: Jaar %{year}
+      half_days: Halve dagen
+      half_days_unit: ½ d
+      year_detail: "%{hours} u + %{trips} aan verplaatsingen"
+      add_year: Een jaar toevoegen
+      remove_year: Dit jaar weghalen
+      one_way_km: Afstand enkele reis
+      total: "%{half_days} halve dagen over %{years} jaar"
+    totals:
+      title: Totaal van de offerte
+      services: Diensten en kosten (getoonde prijzen)
+      plants: Planten en verbruiksmateriaal
+      total: Totaal incl. btw
+      max: Tot %{amount} incl. btw met alle uitbreidingen
+      regie: "In regie: %{rate} incl. btw per uur"
+      share: Ontwerp %{design} (%{share} %), aanplant en uitvoering %{implementation}.
+      share_target: Het tarief beoogt maximaal %{target} % voor het ontwerp.
+    versions:
+      title: Versies
+      empty: "Nog geen versie opgeslagen. Sla V1 op als het budget je bevalt: die blijft zoals ze is, ook als de kaart verandert."
+      save: V%{number} opslaan
+      note_placeholder: "Notitie (optioneel): « na het gesprek met Pieter »…"
+      saved: V%{number} opgeslagen.
+      open: Bekijken
+      restore: Vertrekken van deze versie
+      restore_confirm: Het huidige concept vervangen door V%{number}?
+      restored: Het concept vertrekt opnieuw van V%{number}.
+      by: door %{name}
+      status: Status
+    version_page:
+      title: Budget van de offerte · %{label}
+      back: Terug naar de offerte
+      issuer: Offerte van %{name}
+      recipient: "Voor: %{recipient}"
+      total_max: "Met de mogelijke uitbreidingen: tot %{amount} incl. btw."
+      option_work: "Als uitbreiding, goed te keuren na het pre-design:"
+      subtitle: "%{map} · %{date}"
+      budget_title: Budget per fase
+      fees: Honorarium
+      fees_detail: Vergoeding van de ontwerper of ontwerpers
+      fees_detail_markup: Vergoeding van de ontwerper of ontwerpers en %{label}
+      expenses: Kosten
+      plants: Planten (ongeveer %{count} planten)
+      supplies: Verbruiksmateriaal (potgrond, paaltjes, wildbescherming…)
+      plants_note: Als het budget voor planten en verbruiksmateriaal overschreden dreigt te worden, laten we het u weten voor we verdergaan.
+      co_management: Co-beheer
+      co_management_year: "Jaar %{year}: %{half_days} halve dagen"
+      co_management_year_hint: Aan het uurtarief, verplaatsingen inbegrepen
+      co_management_text: Te bepalen volgens uw behoeften. We factureren %{rate} excl. btw (%{rate_tvac} incl. btw) per uur, verplaatsingen niet inbegrepen. Geschat op %{half_days} halve dagen per jaar voor uw project.
+      subtotal_services: Subtotaal diensten en kosten
+      subtotal_plants: Subtotaal planten
+      subtotal_supplies: Subtotaal verbruiksmateriaal
+      total: Totaal incl. btw
+      vat: Btw %{pct} %
+      billing_title: Facturatie
+      billing: Elke fase wordt gefactureerd bij de start. Planten en verbruiksmateriaal worden gefactureerd bij de uitvoering.
+      regie_title: Regie
+      regie: Na elke fase worden bijsturingsvergaderingen en bijkomende diensten in regie aangerekend (%{rate} excl. btw, of %{rate_tvac} incl. btw per uur), verplaatsingen niet inbegrepen.
+      scope_title: Wat de prijs dekt
+      scope_base: Basis
+      scope_option: Mogelijke uitbreiding, goed te keuren na het pre-design
+      internal_title: Interne details (niet afgedrukt)
+      internal_help: "Voor het team: de uren en de prijs van elke fase, honorarium en kosten, excl. btw. Het minimum is zonder de uitbreidingen; het maximum telt ze mee, met de marge voor onvoorziene kosten op het honorarium."
+      internal_step: Fase
+      internal_hours: Uren
+      internal_hours_range: "%{min} u, tot %{max} u"
+      internal_min: Minimum excl. btw
+      internal_max: Maximum excl. btw
+      share: Ontwerp %{design} (%{share} %), aanplant en uitvoering %{implementation}.
+      terms_title: Voorwaarden
+      revisions: "%{count} wijzigingsrondes inbegrepen per fase; daarboven in regie."
+      validity: Offerte geldig gedurende %{days} dagen.
+      deposit: Voorschot van %{pct} % bij de bestelling.
+      assumptions: "Aannames:"
+      exclusions: "Niet inbegrepen:"
     live:
-      someone: "Iemand van het team"
+      someone: Iemand van het team
       clash: "%{name} heeft op hetzelfde moment dezelfde velden gewijzigd als jij: jouw invoer blijft staan, de rest van zijn of haar wijzigingen ook. Kijk het even na voor je een versie bewaart."
       taken: "%{name} is tegelijk met jou aan de offerte begonnen: hier is die versie, voer je laatste wijziging opnieuw in."

@@ -74,3 +74,15 @@ nl:
           - "De kaarteditor nog lichter maken, het scherm waar je de meeste tijd doorbrengt."
           - "De energieverbintenissen van onze hostingpartner publiceren."
       rgesn: "Deze aanpak volgt het Franse referentiekader voor ecodesign van digitale diensten (RGESN). Eerste zelfevaluatie: oktober 2026."
+  admin:
+    tech:
+      sobriety:
+        command: ecoindex --latest
+        empty: Nog geen metingen ontvangen. De workflow « EcoIndex » meet na elke publicatie.
+        token_off: "ECOINDEX_TOKEN is niet ingesteld: de metingen komen niet binnen."
+        average: gemiddelde
+        per_page: per bekeken pagina
+        per_10k: per 10.000 bekeken pagina's
+        kilograms: "%{value} kg CO2e"
+        measured: gemeten
+        public_page: Publieke pagina bekijken

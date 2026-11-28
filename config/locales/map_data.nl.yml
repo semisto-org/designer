@@ -1,0 +1,229 @@
+nl:
+  map_data:
+    panels:
+      layers: Lagen
+    photo_limit:
+      title: De luchtfoto stopt hier.
+      body: "Dichterbij wordt ze wazig: dat is de grens van de foto die vanuit een vliegtuig is genomen, niet van je scherm. Om elke boom zo precies mogelijk te plaatsen, ga je hem ter plekke bekijken, of voeg je een dronebeeld van je terrein toe."
+      body_reader: "Dichterbij wordt ze wazig: dat is de grens van de foto die vanuit een vliegtuig is genomen, niet van je scherm. Om elke boom zo precies mogelijk te zien, ga je hem ter plekke bekijken."
+      drone: Een dronebeeld toevoegen
+      dismiss: Sluiten
+    groups:
+      plan: Plan
+      photos: Luchtfoto's
+      terrain: Reliëf, bodem en water
+      essences: Je bomen kiezen (Fichier écologique des essences)
+      risques: "Risico's: water, brand, erosie, ondergrond"
+      milieux: Natuur en regels
+      other: Andere lagen
+    layers:
+      base_title: Achtergrondkaart
+      overlays_title: Gegevenslagen
+      intro: Leg de officiële gegevens over je terrein. Tik op de kaart om te lezen wat ze op die plek zeggen.
+      opacity: Dekking van « %{name} »
+      zoom_in: Zoom in om deze laag te zien.
+      unreachable: Momenteel onbereikbaar.
+      base_unreachable: Deze achtergrondkaart reageert momenteel niet.
+      hide_all: Alles verbergen
+      active_count:
+        zero: Geen laag getoond
+        one: 1 laag getoond
+        other: "%{count} lagen getoond"
+      group_count: "%{on} / %{total}"
+      identify_hint: Tik op de kaart om de gegevens van de getoonde lagen te lezen.
+      empty: Voor deze regio is geen gegevenslaag beschikbaar.
+      relief:
+        title: Het reliëf van je terrein
+        flow: Afstroomlijnen
+        flow_description: "Waar de regen samenkomt en wegstroomt, berekend op het reliëf van je terrein. Hoe donkerder het blauw, hoe meer water er wordt afgevoerd; lichtblauw: de kommen waar het blijft staan. Te controleren bij de volgende bui."
+        flow_dug: Met de waterwerken van je ontwerp in het reliëf uitgegraven (poelen, wadi's, drempels…), zoals in de 3D-weergave. Kies « Bestaand » om het terrein te zien zoals het is.
+        flow_as_is: Het terrein zoals het vandaag is. In « Ontwerp » buigen de waterwerken die je tekent deze lijnen af, zoals in de 3D-weergave.
+        shade: Reliëfschaduw
+        shade_description: De holtes en bulten, belicht vanuit het noordwesten zoals op een topografische kaart.
+        not_imported: Importeer het reliëf van je terrein om hier de afstroomlijnen te zien, zoals in de 3D-weergave.
+        open_relief: « Water en reliëf » openen
+    photos:
+      button: Luchtfoto
+      slider: Jaar van de luchtfoto
+      older: Oudere foto
+      newer: Recentere foto
+      today: vandaag
+      latest: de recentste
+      years_ago:
+        zero: dit jaar
+        one: vorig jaar
+        other: "%{count} jaar geleden"
+      seasons:
+        spring: Lente
+        summer: Zomer
+        winter: Winter
+      infrared: Infrarood
+      infrared_hint: Krachtige vegetatie springt eruit in rood, water en vochtige bodems in donker.
+      missing:
+        one: "1 gedeeltelijke vlucht gaat niet over je terrein: ze staat niet in de lijst."
+        other: "%{count} gedeeltelijke vluchten gaan niet over je terrein: ze staan niet in de lijst."
+      go_see: Is er een haag, een poel of een pad verdwenen? Ga ter plekke kijken wat ervan overblijft.
+    legend:
+      title: Legende
+      show_all: De %{count} klassen tonen
+      show_less: Inklappen
+      image_alt: Legende van « %{name} »
+    identify:
+      title: Op deze plek
+      loading: Laden…
+      empty: Niets op deze plek.
+      unavailable: Geoportaal momenteel onbereikbaar.
+      more: Meer weten
+      close: Sluiten
+      invalid: Dit punt is niet geldig.
+      rate_limited: Te veel aanvragen. Wacht even.
+      formatters:
+        sols:
+          title: Bodem %{sigle}
+          stones: "Stenigheid aan het oppervlak: %{value} %"
+          link: Fiche van het bodemtype
+        natura2000:
+          site: Gebied %{name} (%{code})
+          site_link: Fiche van het gebied
+          unit_link: Fiche van de beheereenheid
+        parcellaire_agricole:
+          declared: "%{value} ha aangegeven"
+          campaign: campagne %{year}
+          organic: bio
+          element: Element %{kind}
+          landscape:
+            woody: houtig
+            grassy: kruidachtig
+            water: water
+            stony: mineraal
+        cadastre:
+          title: Perceel %{number}, sectie %{section}
+        courbes:
+          title: Hoogte %{value} m
+          detail: Kale grond, DTM LiDAR 2021-2022
+        pentes:
+          title: Helling %{value} %
+          detail: DTM LiDAR 2013-2014
+        ruissellement:
+          axis: Lijn van geconcentreerde afstroming
+          axis_detail: Het regenwater komt hier samen
+        essences:
+          line: "%{label}: %{value}"
+          with_level: "%{level} (%{value})"
+          nt_desc: Trofieniveau
+          nh_desc: Vochtniveau
+          ss_desc: Helling
+          ae_desc: Watertoevoer
+        zones_bioclimatiques:
+          title: "Bioklimatologische zone: %{name}"
+          detail: Fichier écologique des essences
+        alea_incendie:
+          title: "Kans op brand: %{value}"
+          detail: Regionaal model van het AWAC, rasters van 1 km
+          classes:
+            low: laag
+            medium_low: gemiddeld tot laag
+            medium_high: gemiddeld tot hoog
+            high: hoog
+        alea_inondation:
+          title_kind: "%{value} door %{kind}"
+          detail: Officiële kaart van het overstromingsrisico
+        zones_inondees_2021:
+          title: Overstroomd in juli 2021
+        sensibilite_erosion:
+          title: "Erosiegevoeligheid van de bodem: %{value}"
+        erosion_diffuse:
+          title: "Risico op diffuse erosie: %{value}"
+          detail: Als het perceel grasland was (model ERRUISSOL)
+          unmapped: "Diffuse erosie: hier niet in kaart gebracht (buiten landbouwgrond)"
+        textures_sol:
+          title: "Bodemtextuur: %{value}"
+          detail: Aan het oppervlak, regionale referentiekaart
+        cadmium:
+          title: "Waarschijnlijk cadmium: %{value}"
+          detail: Hoogstens %{value} (minder dan één kans op 20 dat het overschreden wordt)
+        drigm:
+          detail: Raadplegingszone van de DRIGM (geologische en mijnrisico's)
+          link: Fiche van de SPW
+        arbres_remarquables:
+          zone: Zone met opmerkelijke hagen
+          circumference: "%{value} cm omtrek"
+          height: "%{value} m hoog"
+        forets_anciennes:
+          ferraris: Rond 1777 (Ferrariskaart)
+        plan_secteur:
+          codt: CoDT %{article}
+          link: Tekst op Wallex
+    search:
+      placeholder: Straat, nummer, gemeente…
+      submit: Het adres zoeken
+      results: Gevonden adressen
+      too_short: Typ minstens 3 tekens.
+      no_results: Geen adres gevonden. Probeer het met de naam van de gemeente.
+      error: Het zoeken naar het adres is mislukt. Probeer het zo meteen opnieuw.
+      disabled: Adres zoeken is niet beschikbaar.
+    terrain:
+      find_address: Naar een adres gaan
+      outline_title: Omtrek van het terrein
+      pick_parcels: Mijn percelen kiezen
+      pick_hint: Tik op de kaart op elk kadastraal perceel van je terrein. Tik er nog eens op om het weg te halen.
+      pick_zoom: Zoom in op je terrein om de perceelgrenzen te zien.
+      looking: Perceel zoeken…
+      no_parcel: Nog geen perceel gekozen.
+      remove_parcel: "%{label} weghalen"
+      selection:
+        one: 1 perceel · %{area}
+        other: "%{count} percelen · %{area}"
+      replace_warning: De huidige omtrek wordt vervangen door die van de percelen.
+      validate: Omtrek bevestigen
+      parcels_saved:
+        one: Omtrek gemaakt op basis van een perceel.
+        other: Omtrek gemaakt op basis van %{count} percelen.
+      import: Een bestand importeren
+      import_hint: GeoJSON of KML, bijvoorbeeld geëxporteerd uit Google Earth of QGIS, of bezorgd door een landmeter.
+      imported: Omtrek geïmporteerd.
+      error: Dat is niet gelukt. Probeer het zo meteen opnieuw.
+    new:
+      intro: "Vertrek van het adres van het terrein: de kaart opent daar, met de officiële gegevens van de regio."
+      region_found: "Gegevens van de regio: %{region}."
+      region_europe: "Deze plek ligt buiten de uitgeruste regio's: de kaart krijgt de Europese gegevens, die minder nauwkeurig zijn (geen luchtfoto en geen kadaster)."
+      address_label: Waar ligt het terrein?
+      address_placeholder: Bosstraat 3, Yvoir
+      address_hint: Zoek het adres en kies het dan in de lijst.
+      address_chosen: "Verplaats de speld als dat nodig is: de kaart opent op die plek."
+      next_label: Daarna
+      next:
+        parcels: Mijn percelen kiezen
+        parcels_hint: De omtrek wordt getekend op basis van het kadaster.
+        draw: De omtrek tekenen
+        draw_hint: Met de hand, punt voor punt op de foto.
+        import: Een bestand importeren
+        import_hint: Een GeoJSON- of KML-omtrek die je al hebt.
+        later: Later
+        later_hint: De kaart voorlopig zonder omtrek openen.
+    locate:
+      invalid: Ongeldige positie.
+    geocode:
+      unavailable: Adres zoeken reageert momenteel niet. Probeer het zo meteen opnieuw.
+      rate_limited: Te veel zoekopdrachten na elkaar. Wacht even.
+    parcels:
+      fr_label: Perceel %{section} %{number}
+      lu_label: Perceel %{number}
+      nothing_here: Geen kadastraal perceel op deze plek.
+      errors:
+        unavailable: Het kadaster is niet beschikbaar voor deze regio.
+        unreachable: Het kadaster reageert momenteel niet. Probeer het zo meteen opnieuw.
+        none: Kies minstens één perceel.
+        too_many: Kies hoogstens %{count} percelen.
+        not_found: Het perceel %{capakey} is niet gevonden. Tik er nog eens op.
+        geometry: De omtrek van deze percelen kon niet berekend worden.
+    import:
+      errors:
+        missing: Kies een GeoJSON- of KML-bestand.
+        too_large: Dit bestand is te groot (hoogstens 5 MB).
+        invalid: Dit bestand is geen leesbaar GeoJSON- of KML-bestand.
+        no_polygon: Dit bestand bevat geen enkel oppervlak (polygoon).
+        too_many: Dit bestand bevat te veel oppervlakken.
+        projection: "De coördinaten van dit bestand zijn niet in graden: exporteer het in WGS 84 (EPSG:4326)."
+        too_big: "Deze omtrek is groter dan 10.000 ha: is dit wel je terrein?"
+        outside_region: Deze omtrek ligt buiten de regio van de kaart.

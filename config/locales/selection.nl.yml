@@ -1,0 +1,56 @@
+nl:
+  selection:
+    count:
+      one: 1 element geselecteerd.
+      other: "%{count} elementen geselecteerd."
+    empty: Geen element geselecteerd.
+    shift_hint: Shift+klik op een element om het toe te voegen of weg te halen, Shift+slepen om er meerdere tegelijk te nemen.
+    tap_hint: Tik op andere elementen om ze toe te voegen of weg te halen.
+    move: Samen verplaatsen
+    clear: Selectie opheffen
+    move_hint: "Sleep de oranje selectie naar de juiste plek: elk element houdt zijn afstand tot de andere. Sla daarna op."
+    move_hint_one: "Sleep het oranje element in één stuk naar de juiste plek: zijn vorm verandert niet. Sla daarna op."
+    save: Positie opslaan
+    cancel: Annuleren
+    moved:
+      one: 1 element verplaatst.
+      other: "%{count} elementen verplaatst."
+    unmoved: De positie is niet veranderd.
+    start: Meerdere elementen selecteren
+    start_hint: "Om ze samen te verplaatsen. Op de computer: Shift+klik, of Shift+slepen rond meerdere elementen."
+    duplicate:
+      action: Dupliceren
+      hint: "De kopie houdt de soort, de maten, de labels en de notities: alleen de plek verandert."
+      placing: Tik op de kaart om elke kopie van « %{name} » te plaatsen. Esc als je klaar bent.
+      placed:
+        one: 1 kopie geplaatst. ⌘Z (Ctrl+Z) haalt ze weg.
+        other: "%{count} kopieën geplaatst. ⌘Z (Ctrl+Z) haalt de laatste weg."
+      beside: "Kopie naast het origineel geplaatst: sleep ze in één stuk naar haar plek en kies dan « Positie opslaan »."
+    delete_planned:
+      undo_hint: Je kunt het ongedaan maken met ⌘Z (Ctrl+Z).
+      plants:
+        confirm:
+          one: Deze geplande plant verwijderen?
+          other: Deze %{count} geplande planten verwijderen?
+        keeps:
+          one: De plant die al in de grond staat, blijft op de kaart.
+          other: De %{count} planten die al in de grond staan, blijven op de kaart.
+        only_kept:
+          one: "Deze plant staat al in de grond: de toets ⌫ verwijdert alleen wat gepland is. Om ze weg te halen, ga je via haar fiche."
+          other: "Deze planten staan al in de grond: de toets ⌫ verwijdert alleen wat gepland is. Om er een weg te halen, ga je via haar fiche."
+        done:
+          one: 1 geplande plant verwijderd.
+          other: "%{count} geplande planten verwijderd."
+      elements:
+        confirm:
+          one: Dit geplande element verwijderen?
+          other: Deze %{count} geplande elementen verwijderen?
+        keeps:
+          one: Het element dat al op het terrein staat, blijft op de kaart.
+          other: De %{count} elementen die al op het terrein staan, blijven op de kaart.
+        only_kept:
+          one: "Dit element staat al op het terrein: de toets ⌫ verwijdert alleen wat gepland is. Om het weg te halen, ga je via zijn fiche."
+          other: "Deze elementen staan al op het terrein: de toets ⌫ verwijdert alleen wat gepland is. Om er een weg te halen, ga je via zijn fiche."
+        done:
+          one: 1 gepland element verwijderd.
+          other: "%{count} geplande elementen verwijderd."

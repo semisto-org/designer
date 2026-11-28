@@ -1,0 +1,224 @@
+nl:
+  claudy_import:
+    date_format: "%d-%m-%Y"
+    errors:
+      map_missing: "Geef de kaart op die gevuld moet worden: MAP_ID=…"
+      map_not_found: Kaart nr. %{id} niet gevonden.
+      not_configured: "Geen bron: geef FILE=pad/naar/claudy-map.json, of CLAUDY_API_KEY (en zo nodig CLAUDY_API_URL)."
+      unauthorized: "Claudy weigert de sleutel (HTTP %{status}) op %{url}: controleer CLAUDY_API_KEY, een van de AGENT_API_TOKEN-tokens van Claudy."
+      unavailable: Claudy antwoordt niet zoals verwacht op %{url} (%{detail}).
+      unreadable: Onleesbaar antwoord van Claudy op %{url}.
+      file_missing: "Bestand niet gevonden: %{path}"
+      file_unreadable: "Onleesbaar bestand (%{detail}): %{path}"
+      file_format: "Onbekend formaat: %{path}. Verwacht: de kaartexport van Claudy (zie docs/import-claudy.md), een antwoord van zijn API of een GeoJSON FeatureCollection."
+      photo_url: "Onbruikbaar fotoadres: %{url}"
+      photo_too_large: "Foto te zwaar (meer dan %{max} MB): %{url}"
+      photo_file_missing: "Fotobestand niet gevonden naast de export: %{path}"
+      photo_missing: Foto zonder bestand of adres in de export.
+      network_layers: "CLAUDY_NETWORK_LAYERS onleesbaar: « %{value} ». Voorbeeld: CLAUDY_NETWORK_LAYERS=5=water,6=electric"
+    notes:
+      management: "Beheer: %{text}"
+      instructions: "Instructies: %{text}"
+      water_source: "Herkomst van het water: %{label}."
+      non_potable: Geen drinkwater.
+      journal: "Logboek (Claudy):"
+      journal_entry: "%{date} — %{body}"
+      design_disabled: Uitgeschakeld in de 3D-weergave van Claudy.
+      keyline: Keyline getekend in de 3D-weergave van Claudy.
+    plants:
+      numbered_name: nr. %{number} — %{name}
+      number_only: nr. %{number}
+      status: "Status in Claudy: %{label}."
+      health: "Gezondheid: %{label}."
+      zone: "Zone: %{zone}."
+      count: "Aantal planten: %{count}."
+      planted_year: Geplant in %{year}.
+      statuses:
+        existing: Bestaand
+        to_confirm: Te bevestigen
+        to_place: Te plaatsen
+        on_plan: Op plan
+        awaiting_planting: Wacht op aanplant
+        planted: Geplant
+        dead: Dood
+        to_move: Te verplaatsen
+        wild: Wilde flora
+      healths:
+        healthy: Gezond
+        worrying: Zorgwekkend
+        sick: Ziek
+    networks:
+      water: Water
+      electricity: Elektriciteit
+      ethernet: Ethernet
+      gas: Gas
+      water_sources:
+        rain: Regenwater
+        forest_catchment: Bronwinning in het bos
+        well: Putwater
+      node_types:
+        water:
+          source: Bron
+          catchment: Winning
+          cistern: Regenwatertank
+          valve: Afsluiter
+          manifold: Verdeler
+          meter: Meter
+          tap: Kraan
+          trough: Drinkbak
+          manhole: Inspectieput
+        electricity:
+          panel: Verdeelkast
+          meter: Meter
+          outlet: Stopcontact
+          breaker: Zekering
+          lighting: Verlichting
+        ethernet:
+          switch: Switch
+          access_point: Wifi-toegangspunt
+          wall_jack: Wandcontactdoos
+          router: Router
+          rack: Rack
+          fiber_box: Glasvezelkast
+        gas:
+          tank: Gastank
+          cylinder: Gasfles
+          regulator: Drukregelaar
+          valve: Afsluiter
+          meter: Meter
+          boiler: Ketel
+          cooker: Fornuis
+    observations:
+      realms:
+        flora: Flora
+        fauna: Fauna
+        fungi: Funga
+      seen_on: "%{realm}, waargenomen op %{date}."
+      seen: "%{realm}."
+      latin: "Latijnse naam: %{latin}."
+      count:
+        one: "%{count} exemplaar."
+        other: "%{count} exemplaren."
+    bioindicators:
+      name: Inventaris van bio-indicatorplanten van %{date}
+      name_undated: Inventaris van bio-indicatorplanten
+      pending: "Te analyseren: de foto's wachten tot iemand de planten identificeert (paneel Bodem)."
+      summary: "Diagnose: %{text}"
+      advice: "Pistes: %{text}"
+      caution: "Beperkingen: %{text}"
+      record_label: Waargenomen bio-indicatorplant
+      confidence:
+        high: Zekere identificatie.
+        medium: Waarschijnlijke identificatie.
+        low: Onzekere identificatie.
+    photos:
+      caption: "%{name} (foto geïmporteerd uit Claudy)"
+      caption_unnamed: Foto geïmporteerd uit Claudy
+    report:
+      title: Import uit Claudy in « %{map} » (kaart nr. %{id})
+      source: "Bron: %{source}"
+      source_api: API %{url}
+      source_file: bestand %{path}
+      dry_run: "Simulatie (DRY_RUN=1): er is niets opgeslagen."
+      nothing: Niets te importeren.
+      elements: "Elementen van de kaart:"
+      kind_line: "  %{label}: %{counts}"
+      kind_label: "%{kind} · %{layer}"
+      counts:
+        created:
+          one: "%{count} aangemaakt"
+          other: "%{count} aangemaakt"
+        updated:
+          one: "%{count} bijgewerkt"
+          other: "%{count} bijgewerkt"
+        unchanged:
+          one: "%{count} ongewijzigd"
+          other: "%{count} ongewijzigd"
+        skipped:
+          one: "%{count} overgeslagen"
+          other: "%{count} overgeslagen"
+      photos: "Foto's: %{counts}."
+      photo_counts:
+        created:
+          one: "%{count} toegevoegd"
+          other: "%{count} toegevoegd"
+        planned:
+          one: "%{count} toe te voegen"
+          other: "%{count} toe te voegen"
+        known:
+          one: "%{count} al geïmporteerd"
+          other: "%{count} al geïmporteerd"
+        duplicate:
+          one: "%{count} al aanwezig op de kaart"
+          other: "%{count} al aanwezig op de kaart"
+        unsupported:
+          one: "%{count} geweigerd (formaat niet aanvaard)"
+          other: "%{count} geweigerd (formaat niet aanvaard)"
+        too_large:
+          one: "%{count} te zwaar"
+          other: "%{count} te zwaar"
+        failed:
+          one: "%{count} mislukt"
+          other: "%{count} mislukt"
+      photos_none: "Foto's: geen."
+      photos_off: "Foto's: niet geïmporteerd (PHOTOS=0)."
+      palette:
+        one: "Plantenlijst: %{count} soort of ras toegevoegd."
+        other: "Plantenlijst: %{count} soorten of rassen toegevoegd."
+      unmatched_species: "Soorten niet gevonden in de catalogus van Terranova (planten geïmporteerd zonder soort, eigenschap unmatched_species):"
+      unmatched_species_line:
+        one: "  - %{name}: %{count} plant"
+        other: "  - %{name}: %{count} planten"
+      unmatched_varieties: "Rassen niet gevonden (planten alleen aan de soort gekoppeld, eigenschap unmatched_variety):"
+      no_species_name: plant zonder soort
+      skipped: "Niet geïmporteerd:"
+      skipped_reasons:
+        welcome_map:
+          one: "  - %{count} element van de onthaalkaart (logies, zalen, laag Onthaal): het blijft in Claudy."
+          other: "  - %{count} elementen van de onthaalkaart (logies, zalen, laag Onthaal): ze blijven in Claudy."
+        comments:
+          one: "  - %{count} opmerkingendraad: de berichten dragen de naam van hun auteurs (en de API stelt ze niet beschikbaar)."
+          other: "  - %{count} opmerkingendraden: de berichten dragen de naam van hun auteurs (en de API stelt ze niet beschikbaar)."
+        third_party_observation:
+          one: "  - %{count} waarneming van observations.be: gegevens van derden, met de naam van de waarnemer."
+          other: "  - %{count} waarnemingen van observations.be: gegevens van derden, met de naam van de waarnemers."
+        dead_plant:
+          one: "  - %{count} dode plant."
+          other: "  - %{count} dode planten."
+        unplaced_plant:
+          one: "  - %{count} te plaatsen plant, zonder positie (de soort staat in de plantenlijst)."
+          other: "  - %{count} te plaatsen planten, zonder positie (de soorten staan in de plantenlijst)."
+        unknown_layer:
+          one: "  - %{count} element van een onbekende laag."
+          other: "  - %{count} elementen van onbekende lagen."
+        no_geometry:
+          one: "  - %{count} element zonder leesbare geometrie."
+          other: "  - %{count} elementen zonder leesbare geometrie."
+        empty_sketch:
+          one: "  - %{count} handgeschreven notitie zonder lijn."
+          other: "  - %{count} handgeschreven notities zonder lijn."
+        tasks:
+          one: "  - %{count} taak uit het takenboek: Terranova heeft nog geen takenboek."
+          other: "  - %{count} taken uit het takenboek: Terranova heeft nog geen takenboek."
+      sketches_missing:
+        api: "  - De handgeschreven notities: de API van Claudy stelt ze niet beschikbaar (gebruik de export, FILE=…)."
+        file: "  - De handgeschreven notities: dit bestand bevat ze niet (gebruik de export van Claudy, zie docs/import-claudy.md)."
+      kept: "Ongewijzigd gelaten in Terranova:"
+      kept_reasons:
+        edited:
+          one: "  - %{count} element gewijzigd in Terranova sinds de vorige import (FORCE=1 om het te vervangen)."
+          other: "  - %{count} elementen gewijzigd in Terranova sinds de vorige import (FORCE=1 om ze te vervangen)."
+        deleted:
+          one: "  - %{count} element verwijderd in Terranova sinds de vorige import (FORCE=1 om het opnieuw aan te maken)."
+          other: "  - %{count} elementen verwijderd in Terranova sinds de vorige import (FORCE=1 om ze opnieuw aan te maken)."
+      warnings: "Te controleren:"
+      warning_line: "  - %{text}"
+      fallback: "« %{name} » (Claudy %{type} nr. %{id}) past niet bij « %{kind} » (%{reason}): geïmporteerd als « %{generic} »."
+      unknown_network:
+        one: "Netwerk van Claudy-laag nr. %{layer} niet herkend: %{count} element geïmporteerd zonder netwerk (CLAUDY_NETWORK_LAYERS=%{layer}=water om het op te geven)."
+        other: "Netwerk van Claudy-laag nr. %{layer} niet herkend: %{count} elementen geïmporteerd zonder netwerk (CLAUDY_NETWORK_LAYERS=%{layer}=water om het op te geven)."
+      errors:
+        one: "%{count} fout:"
+        other: "%{count} fouten:"
+      error_line: "  - Claudy %{type} nr. %{id} (%{name}): %{message}"
+      unnamed: zonder naam

@@ -1,0 +1,133 @@
+nl:
+  admin:
+    design:
+      title: Design
+      intro: De « notitieboek »-bouwstenen die heel Terranova deelt, in echte code, met hun toestanden. Een scherm dat ze nodig heeft, importeert ze uit components/ui in plaats van op zijn eigen manier een knop, een bevestiging of een bericht opnieuw te maken.
+      use: Wanneer
+      guard:
+        title: Wat nog moet worden herwerkt
+        intro: "De bewaking van de CI weigert elke nieuwe afwijking. De oudere afwijkingen zijn bevroren en verdwijnen werf per werf: elk opgeschoond bestand doet deze tellers dalen."
+        files: "%{count} bestanden te herwerken. De zwaarste:"
+        clean: Geen enkele afwijking meer. Het notitieboek is overal.
+        command: "Na een opschoning: npm run design:lint -- --update"
+        rules:
+          small-text: Te kleine teksten
+          native-confirm: Bevestigingen van de browser
+          hex-color: Hardgecodeerde kleuren
+          bare-button: Zelfgemaakte knoppen
+        hints:
+          small-text: minstens text-sm
+          native-confirm: confirmAction()
+          hex-color: tokens van het thema
+          bare-button: Button of IconButton
+      sections:
+        buttons:
+          title: Knoppen
+          use: Elke actie. Als pil; één volle knop per zone, de rest secundair of discreet.
+          primary: Dit notitieboek houden
+          leaf: Planten
+          secondary: Uitnodigen
+          ghost: Later
+          danger: Verwijderen
+          disabled: Niet beschikbaar
+          icons: "Icoonknoppen: de naam is verplicht, wordt voorgelezen en verschijnt bij het aanwijzen."
+          edit: Bewerken
+          layer: De laag tonen
+          remove: Weghalen
+        confirm:
+          title: Bevestiging
+          use: Vóór wat niet meer terug te draaien is, of wat de persoon gevraagd heeft te bevestigen (⌫ op een geplande plant). Nooit confirm() van de browser.
+          danger_button: De appelboom verwijderen
+          danger_title: Deze appelboom verwijderen?
+          danger_body: Hij gaat naar de prullenbak met zijn foto's en zijn observaties.
+          danger_note: Je kunt het 30 dagen lang ongedaan maken
+          default_button: De kaart archiveren
+          default_title: « De onderste boomgaard » archiveren?
+          default_body: Ze blijft leesbaar maar telt niet meer mee bij je actieve kaarten.
+          archive: Archiveren
+          yes: Bevestigd
+          no: Er is niets veranderd
+        sheet:
+          title: Blad
+          use: "Een detail of een kleine taak zonder het scherm te verlaten: van onderen op de telefoon, aan de zijkant op de computer."
+          open: De fiche van de appelboom openen
+          sheet_title: Appelboom « Reinette de Blenheim »
+          body: "Geplant in november 2025. Volgroeid rond 2040: 6 m hoog, 7 m breed. Zijn decemberschaduw zal de moestuin raken."
+          done: De fiche sluiten
+        toast:
+          title: Kortstondig bericht
+          use: Zeggen dat iets gedaan is, met « Ongedaan maken » als dat kan. Een fout blijft staan tot je ze sluit.
+          info: Info
+          success: Gelukt
+          error: Fout
+          action: Met « Ongedaan maken »
+          info_message: De kaart is gedeeld met Malau.
+          success_message: Drie planten toegevoegd aan de plantenlijst.
+          error_message: Het reliëf kon niet worden geladen. Probeer het zo meteen opnieuw.
+          action_message: Appelboom verwijderd.
+          undo: Ongedaan maken
+          undone: De appelboom is terug.
+        tooltip:
+          title: Tooltip
+          use: De betekenis van een woord of een icoon dat niet vanzelf spreekt. Nooit onmisbare informatie.
+          before: "Bessen en hazelaars vormen de "
+          term: struiklaag
+          after: "."
+          explanation: "De struiken, tussen 1 en 4 m: bessen, hazelaars, vlieren."
+        pill:
+          title: Labels
+          use: Een toestand of een etiket in één of twee woorden.
+          neutral: Bestaand
+          prune: Pro
+          leaf: Geplant
+          humus: Gepland
+          clay: Geweigerd
+          lichen: Voorstel van je AI
+        chip:
+          title: Aanklikbare labels
+          use: "Een plek of een element genoemd in een bericht, een reactie: klein, in de lopende tekst."
+          place: De plek bekijken
+          element: Onderste poel
+          before: De
+          inline: "#Fruithaag"
+          after: is goed aangeslagen.
+        segmented:
+          title: Keuzes naast elkaar
+          use: "Twee of drie keuzes die elkaar uitsluiten, de gekozen opgetild als een papiertje: factureerbaar of niet."
+          "yes": Factureerbaar
+          "no": Niet factureerbaar
+        empty:
+          title: Lege toestand van de gids
+          use: Een leeg scherm zegt waar je eerst naar kijkt, en waarom.
+          heading: Begin met het water
+          why: Kijk, voor je planten kiest, waar de regen aankomt, waar hij wegloopt en waar hij blijft staan op je terrein. Het water bepaalt waar de poel en de hagen komen.
+          action: Het water observeren
+          note: Kijken we samen?
+        hand:
+          title: Handgeschreven notitie
+          use: "De stem van de gids in de marge: een paar woorden, nooit de enige plek voor een stuk informatie."
+          left: je terrein begint hier
+          down: kijk naar de helling
+          leaf: over 15 jaar schaduw hier
+        skeleton:
+          title: Skelet
+          use: Tijdens het laden de vorm van wat eraan komt, zodat de pagina niet verspringt.
+        usage:
+          title: Verbruiksmeter
+          use: "Wat de formule doet voor je plekken: kaarten, opslag, beelden. Groen, dan mango bij 80 %, granaatappel aan de limiet."
+          maps: Actieve kaarten
+          storage: Opslag
+          images: « In beeld brengen » deze maand
+          archived: Gearchiveerde kaarten
+          storage_hint: Dronefoto's nemen de meeste plaats in.
+        place:
+          title: Minikaart van de plek
+          use: "Telkens als een scherm, een kaart of een e-mail over een plek spreekt: haar echte omtrek, noorden boven, met haar oppervlakte."
+          sample: De onderste boomgaard
+          empty: Zonder omtrek
+        fields:
+          title: Velden, kaarten, vensters
+          use: "De bouwstenen van vroeger blijven: Field, Input, Select, Textarea, Card, Dialog."
+          label: Naam van de plek
+          placeholder: Het terrein in Purnode
+          hint: Je kunt het later nog wijzigen.
