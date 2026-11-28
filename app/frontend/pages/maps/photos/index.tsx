@@ -1,4 +1,4 @@
-import { Head, router } from '@inertiajs/react'
+import { Head, router, usePage } from '@inertiajs/react'
 import clsx from 'clsx'
 import {
   Camera, Check, CheckSquare, Flower2, FolderInput, FolderPlus, Images, ImagePlus, Leaf, Loader2, MapPinOff, Paintbrush, Pencil, Snowflake, Sun, Trash2, X,
@@ -21,6 +21,8 @@ import { photoAccept, photoActions, usePhotos } from '@/map/photos/store'
 import { uploadActions, useUploads } from '@/map/photos/upload'
 import type { MapPhotoData, PhotoAlbumData } from '@/types/soil_photos'
 import { readOpenParam, useOpenParam } from '@/lib/openParam'
+import { addedCount, useMapActivity } from '@/lib/mapActivity'
+import type { SharedProps } from '@/types'
 
 type Props = {
   map: { id: number; name: string; role: string | null; teamId?: number | null; offerBuilder?: boolean; timeEntries?: boolean; deliverable?: boolean }
@@ -80,6 +82,13 @@ export default function MapPhotos({ map, canEdit }: Props) {
   const fileInput = useRef<HTMLInputElement>(null)
 
   useEffect(() => { photoActions.load(map.id) }, [map.id])
+  // Live: a photo taken on the land by someone else shows up here at once.
+  const userId = usePage<SharedProps>().props.currentUser?.id
+  useMapActivity(map.id, 'photos', userId, (batch) => {
+    void photoActions.refresh(map.id)
+    const added = addedCount(batch, 'map_photo')
+    if (added > 0) setToast({ message: t('live.shelves.photos_added', { count: added }), tone: 'info' })
+  })
   // ?open=ID (a shared link) opens that photo once the photos are in; the
   // address then follows the open photo, so it can be copied and shared.
   const wanted = useRef(readOpenParam())

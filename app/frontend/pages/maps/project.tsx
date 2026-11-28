@@ -1,7 +1,9 @@
-import { Head, Link } from '@inertiajs/react'
+import { Head, Link, usePage } from '@inertiajs/react'
 import { ArrowRight, BookOpen, ChevronLeft } from 'lucide-react'
 import clsx from 'clsx'
 import { useEffect, useMemo, useState } from 'react'
+import { FocusFaces } from '@/collab/presence/PresenceAvatars'
+import { setHere } from '@/collab/presence/presence'
 import { HelpButton } from '@/components/help/HelpButton'
 import { MapViewHeader } from '@/components/map_views/MapViews'
 import { ProjectDocuments } from '@/documents/ProjectDocuments'
@@ -10,9 +12,11 @@ import { Card } from '@/components/ui/Card'
 import { ProjectFormLink } from '@/components/journey/ProjectFormLink'
 import { DraftCount, DraftsBanner, ProgressBar, SaveIndicator, SectionBody, StatusMark, sectionTitle } from '@/components/journey/ProjectSheetParts'
 import { t } from '@/lib/i18n'
+import { useMapActivity } from '@/lib/mapActivity'
 import { useProjectSheet } from '@/lib/projectSheet'
 import { useTeamNotes } from '@/lib/teamNotes'
 import { relativeTime } from '@/lib/relativeTime'
+import type { SharedProps } from '@/types'
 import type { ProjectPayload } from '@/types/journey'
 
 /**
@@ -31,7 +35,15 @@ export default function MapProject({ map, project, progress: initialProgress, sc
   useEffect(() => {
     window.history.replaceState(null, '', `#${active}`)
     window.scrollTo({ top: 0 })
+    // The others see this face next to the section in their list.
+    setHere({ focus: `section:${active}` })
   }, [active])
+
+  // Several people on the sheet: a teammate's answers arrive here.
+  const userId = usePage<SharedProps>().props.currentUser?.id
+  useMapActivity(map.id, 'project', userId, (batch) => {
+    if (batch.others.length > 0 || batch.reconnected) void sheet.refresh().catch(() => {})
+  })
 
   const index = sections.indexOf(active)
   const { progress } = sheet
@@ -83,6 +95,7 @@ export default function MapProject({ map, project, progress: initialProgress, sc
                   >
                     <StatusMark status={p.status} className={isActive ? 'border-white' : undefined} />
                     <span className="flex-1 whitespace-nowrap">{sectionTitle(section)}</span>
+                    <FocusFaces page="project" focus={`section:${section}`} always />
                     <DraftCount sheet={sheet} section={section} />
                     <span className={clsx('hidden whitespace-nowrap text-xs lg:inline', isActive ? 'text-prune-100' : 'text-loam-500')}>{p.percent} %</span>
                   </button>

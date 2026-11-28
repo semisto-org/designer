@@ -9,6 +9,9 @@ class PaletteItem < ApplicationRecord
   STATUSES = %w[active draft].freeze
   SOURCES = %w[human ai].freeze
 
+  include MapActivity
+  map_activity :palette
+
   belongs_to :map, touch: true
   belongs_to :species, class_name: "PlantSpecies", inverse_of: :palette_items
   belongs_to :variety, class_name: "PlantVariety", optional: true

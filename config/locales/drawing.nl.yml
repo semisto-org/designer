@@ -1,0 +1,7 @@
+# Dutch interface strings of the map editor drawing (twin of drawing.fr.yml), translated as keys are added or changed.
+nl:
+  drawing:
+    live:
+      caught_up:
+        one: "Kaart bijgewerkt: 1 wijziging tijdens je afwezigheid."
+        other: "Kaart bijgewerkt: %{count} wijzigingen tijdens je afwezigheid."

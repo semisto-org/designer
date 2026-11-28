@@ -7,6 +7,8 @@ export type SaveStatus = 'idle' | 'dirty' | 'saving' | 'saved' | 'error'
 
 const DEBOUNCE_MS = 700
 const RETRY_MS = 4000
+/** A field typed in this long ago is still « mine »: a teammate's copy does not replace it. */
+const TYPING_MS = 5000
 
 type Patch = Record<string, Record<string, unknown>>
 
@@ -39,6 +41,8 @@ export function useProjectSheet(
   const alive = useRef(true)
   const projectRef = useRef(project)
   projectRef.current = project
+  // When this tab last changed each field (« section.field »).
+  const touched = useRef<Record<string, number>>({})
 
   const hasPending = () => Object.keys(pending.current).length > 0
 
@@ -85,6 +89,7 @@ export function useProjectSheet(
       return { ...current, [section]: values }
     })
     pending.current[section] = { ...(pending.current[section] ?? {}), [field]: isBlank(value) ? null : value }
+    touched.current[`${section}.${field}`] = Date.now()
     schedule()
   }, [canEdit, schedule])
 
@@ -149,8 +154,27 @@ export function useProjectSheet(
       `${endpoint}/drafts/${id}/${decision}`, { method: 'POST' },
     )
     if (!alive.current) return
+    adoptServer(result)
+    if (decision === 'accept') requestJourneyRefresh()
+  }, [canEdit, flush, endpoint])
+
+  /**
+   * Takes the server's sheet, with this tab's edits not sent yet, and the
+   * fields it is typing in, kept on top: a teammate's answer to another
+   * question appears, the sentence one is writing never jumps.
+   */
+  function adoptServer(result: { project: ProjectData; progress: ProjectProgress; drafts?: ProjectDraft[] }) {
     const next: ProjectData = { ...result.project }
-    for (const [section, fields] of Object.entries(pending.current)) {
+    const mine: Patch = {}
+    for (const [section, fields] of Object.entries(pending.current)) mine[section] = { ...fields }
+    const now = Date.now()
+    for (const [key, at] of Object.entries(touched.current)) {
+      if (now - at > TYPING_MS) continue
+      const [section, field] = key.split('.')
+      if (section === 'meta') continue
+      mine[section] = { [field]: projectRef.current[section]?.[field] ?? null, ...(mine[section] ?? {}) }
+    }
+    for (const [section, fields] of Object.entries(mine)) {
       if (section === 'meta') continue
       const values: SectionValues = { ...(next[section] ?? {}) }
       for (const [field, value] of Object.entries(fields)) {
@@ -162,11 +186,17 @@ export function useProjectSheet(
     if (pending.current.meta) next.meta = { ...next.meta, ...(pending.current.meta as ProjectData['meta']) }
     setProject(next)
     setProgress(result.progress)
-    setDrafts(result.drafts)
-    if (decision === 'accept') requestJourneyRefresh()
-  }, [canEdit, flush, endpoint])
+    if (result.drafts) setDrafts(result.drafts)
+  }
 
-  return { project, progress, drafts, status, setField, setDone, review, retry, flush }
+  /** A teammate (or the AI, or the private link) changed the sheet: read it again. */
+  const refresh = useCallback(async () => {
+    const result = await api<{ project: ProjectData; progress: ProjectProgress; drafts?: ProjectDraft[] }>(endpoint)
+    if (alive.current) adoptServer(result)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [endpoint])
+
+  return { project, progress, drafts, status, setField, setDone, review, retry, flush, refresh }
 }
 
 export type ProjectSheetApi = ReturnType<typeof useProjectSheet>

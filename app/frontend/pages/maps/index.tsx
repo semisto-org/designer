@@ -7,6 +7,7 @@ import { t } from '@/lib/i18n'
 import { ArchivedMaps, type ArchivedMap } from '@/my_maps/ArchivedMaps'
 import { MapCardGrid } from '@/my_maps/MapCard'
 import { ResumeCard } from '@/my_maps/ResumeCard'
+import { usePeopleOnMaps } from '@/my_maps/peopleOnMaps'
 import { SeasonNote } from '@/my_maps/SeasonNote'
 import { WhatsNewNote } from '@/release_notes/WhatsNewNote'
 import { TeamMapsSection, groupMapsByTeam } from '@/teams/TeamMapsSection'
@@ -31,6 +32,7 @@ type Props = {
 // « Mes cartes » as a field notebook: the map worked on last opens as a full
 // page, the others are pinned sketches of their terrain below it.
 export default function MapsIndex({ maps, canCreate, teams = [], incomingTransfers = [], resume, archivedMaps = [] }: Props) {
+  usePeopleOnMaps()
   const resumed = resume ? maps.find((map) => map.id === resume.mapId) : undefined
   const { own, byTeam } = groupMapsByTeam(maps.filter((map) => map !== resumed), teams)
   const resumedIsOwn = resumed != null && !byTeam.some(({ team }) => team.id === resumed.teamId)

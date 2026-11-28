@@ -2,6 +2,12 @@
 # about it. Owned by one user (counts against their plan), shared with any
 # number of editors and viewers.
 class Map < ApplicationRecord
+  # The project sheet changed (page, phone, private link, AI draft accepted):
+  # its open pages read it again (MapActivity, scope project).
+  after_update_commit if: :saved_change_to_project? do
+    MapActivity.announce(self, scope: :project, type: "project_sheet", action: "update", id:)
+  end
+
   include GeoJsonGeometry
   include Commentable
   include HasTerrain

@@ -1,4 +1,4 @@
-import { Link } from '@inertiajs/react'
+import { Link, usePage } from '@inertiajs/react'
 import clsx from 'clsx'
 import { ArrowRight, Loader2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
@@ -8,6 +8,8 @@ import { api } from '@/lib/api'
 import { t } from '@/lib/i18n'
 import { relativeTime } from '@/lib/relativeTime'
 import { useEditor } from '@/map/editor/EditorContext'
+import { useMapActivity } from '@/lib/mapActivity'
+import type { SharedProps } from '@/types'
 import type { MapDocumentData } from '@/types/documents'
 
 /** « Documents » in the editor: the latest documents of the map, and the way to its full library. */
@@ -17,11 +19,15 @@ export default function DocumentsPanel() {
   const [docs, setDocs] = useState<MapDocumentData[] | null>(null)
   const [error, setError] = useState<string | null>(null)
 
+  const [version, setVersion] = useState(0)
   useEffect(() => {
     api<{ documents: MapDocumentData[] }>(`/maps/${mapId}/documents`)
       .then((data) => setDocs(data.documents))
       .catch((e: Error) => setError(e.message))
-  }, [mapId])
+  }, [mapId, version])
+  // Live: a document added by someone else shows here at once.
+  const userId = usePage<SharedProps>().props.currentUser?.id
+  useMapActivity(mapId, 'documents', userId, () => setVersion((v) => v + 1))
 
   return (
     <div className="space-y-4">

@@ -1,4 +1,4 @@
-import { Head } from '@inertiajs/react'
+import { Head, usePage } from '@inertiajs/react'
 import clsx from 'clsx'
 import { Compass, Copy, Eye, MoreHorizontal, Pencil, RotateCcw, Save, Sprout, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -23,8 +23,10 @@ import {
   type PaletteRow, type ViewSettings,
 } from '@/palette/table'
 import { Popover, Toolbar } from '@/palette/Toolbar'
-import type { EntitlementsData, MapData } from '@/types'
+import type { EntitlementsData, MapData, SharedProps } from '@/types'
 import { localeTag } from '@/lib/locale'
+import { useMapActivity, useMapFeatureChanges } from '@/lib/mapActivity'
+import { setHere } from '@/collab/presence/presence'
 
 type SavedView = { id: number; name: string; settings: ViewSettings; position: number }
 type Preset = { key: string; name: string; settings: ViewSettings }
@@ -215,6 +217,14 @@ export default function PlantPalettePage({ map, rows: initialRows, plants: initi
   const reload = useCallback(async () => {
     refresh(await api<Palette>(`/maps/${map.id}/palette.json`))
   }, [map.id, refresh])
+
+  // Live: what the others change in the palette, or plant on the map, shows here at once.
+  const userId = usePage<SharedProps>().props.currentUser?.id
+  const reloadQuietly = useCallback(() => { reload().catch(() => undefined) }, [reload])
+  useMapActivity(map.id, 'palette', userId, reloadQuietly)
+  useMapFeatureChanges(map.id, 'plants', reloadQuietly)
+  // Presence: the others see which species this tab has open.
+  useEffect(() => { setHere({ focus: open ? `row:${open.key}` : openPlant != null ? `plant:${openPlant}` : null }) }, [open, openPlant])
 
   // The selection keeps only what is still on the page (a plant deleted
   // on the map, a species that left the palette).

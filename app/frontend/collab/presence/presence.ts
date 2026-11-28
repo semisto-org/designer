@@ -1,0 +1,263 @@
+import { useSyncExternalStore } from 'react'
+import type { Subscription } from '@rails/actioncable'
+import { cable } from '@/lib/cable'
+
+/**
+ * Who is on this map right now (MapPresenceChannel), for people working
+ * together on a video call: their faces in the header, the element they
+ * selected, « Suivre sa vue » and, on demand, their cursor. Nothing is
+ * stored on the server: each tab says where it is every few seconds, and a
+ * tab we no longer hear from is forgotten.
+ */
+export interface PresenceUser { id: number; name: string; avatarUrl?: string | null }
+
+export interface MapView { center: [number, number]; zoom: number; bearing: number; pitch: number }
+
+export interface Peer {
+  client: string
+  user: PresenceUser
+  page: string
+  selectedId: number | null
+  focus: string | null
+  seenAt: number
+  view: MapView | null
+  cursor: [number, number] | null
+  cursorAt: number
+}
+
+interface State {
+  mapId: number | null
+  page: string | null
+  peers: Peer[]
+  /** The tab whose view this one follows. */
+  following: string | null
+  /** The tabs whose cursor this one shows. */
+  cursors: string[]
+  /** What the others asked of this tab: its view, its cursor. */
+  watchers: Record<string, { view: boolean; cursor: boolean }>
+}
+
+/** Soft tones, one per person (by their id), the same in every tab. */
+export const PRESENCE_COLORS = ['#5b7fa6', '#d08b3a', '#9a7fb8', '#4f8f86', '#c48a96', '#8b5e3c', '#c9b03a', '#7fa650']
+export const colorFor = (userId: number) => PRESENCE_COLORS[Math.abs(userId) % PRESENCE_COLORS.length]
+
+const HEARTBEAT_MS = 15_000
+const FORGET_MS = 45_000
+
+export const clientId = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
+
+let state: State = { mapId: null, page: null, peers: [], following: null, cursors: [], watchers: {} }
+const listeners = new Set<() => void>()
+const moveListeners = new Set<(peer: Peer) => void>()
+let subscription: Subscription | null = null
+let heartbeat: number | undefined
+let here: { selectedId: number | null; focus: string | null } = { selectedId: null, focus: null }
+let replyTimer: number | undefined
+let myUserId: number | null = null
+let joins = 0
+
+function set(patch: Partial<State>) {
+  state = { ...state, ...patch }
+  listeners.forEach((listener) => listener())
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener)
+  return () => {
+    listeners.delete(listener)
+  }
+}
+
+export function usePresence(): State {
+  return useSyncExternalStore(subscribe, () => state)
+}
+
+export function getPresence(): State {
+  return state
+}
+
+/** Called with a followed tab's view or cursor as it moves. */
+export function onPeerMove(listener: (peer: Peer) => void) {
+  moveListeners.add(listener)
+  return () => {
+    moveListeners.delete(listener)
+  }
+}
+
+function perform(action: string, data: Record<string, unknown> = {}) {
+  subscription?.perform(action, data)
+}
+
+function sayHere() {
+  perform('here', { page: state.page, selectedId: here.selectedId, focus: here.focus })
+}
+
+/**
+ * Joins the map's presence from a page (« map », « palette »…); returns how
+ * to leave. Several parts of a page may join (the header's faces, the map's
+ * overlay): the tab leaves when the last one does.
+ */
+export function joinPresence(mapId: number, page: string, userId: number): () => void {
+  myUserId = userId
+  if (state.mapId !== mapId) leave()
+  joins += 1
+  if (state.page !== page) {
+    here = { selectedId: null, focus: null }
+    set({ mapId, page })
+  }
+  if (!subscription) {
+    subscription = cable().subscriptions.create(
+      { channel: 'MapPresenceChannel', map_id: mapId, client: clientId },
+      { connected: sayHere, received },
+    )
+    heartbeat = window.setInterval(() => {
+      sayHere()
+      forgetSilent()
+    }, HEARTBEAT_MS)
+  } else {
+    sayHere()
+  }
+  return () => {
+    joins -= 1
+    // An Inertia visit to another view of the same map joins again at once:
+    // leave only if nothing did.
+    window.setTimeout(() => {
+      if (joins === 0 && state.mapId === mapId) leave()
+    }, 0)
+  }
+}
+
+function leave() {
+  subscription?.unsubscribe()
+  subscription = null
+  window.clearInterval(heartbeat)
+  set({ mapId: null, page: null, peers: [], following: null, cursors: [], watchers: {} })
+}
+
+/** Where this tab is: the element it selected, the row it opened. */
+export function setHere(next: { selectedId?: number | null; focus?: string | null }) {
+  const merged = { ...here, ...next }
+  if (merged.selectedId === here.selectedId && merged.focus === here.focus) return
+  here = merged
+  sayHere()
+}
+
+/** « Suivre sa vue »: this map follows that tab's view (null stops). */
+export function follow(client: string | null) {
+  const previous = state.following
+  if (previous === client) return
+  set({ following: client })
+  if (previous) askFor(previous)
+  if (client) askFor(client)
+}
+
+/** « Voir son curseur », on or off. */
+export function toggleCursor(client: string) {
+  const on = !state.cursors.includes(client)
+  set({ cursors: on ? [...state.cursors, client] : state.cursors.filter((c) => c !== client) })
+  askFor(client)
+}
+
+function askFor(client: string) {
+  perform('watch', { target: client, view: state.following === client, cursor: state.cursors.includes(client) })
+}
+
+/** Sends this tab's view and cursor, only what someone asked for. */
+export function sendMove(move: { view?: MapView; cursor?: [number, number] }) {
+  const wanted = Object.values(state.watchers)
+  const view = wanted.some((w) => w.view) ? move.view : undefined
+  const cursor = wanted.some((w) => w.cursor) ? move.cursor : undefined
+  if (view || cursor) perform('move', { view, cursor })
+}
+
+export function wants(what: 'view' | 'cursor'): boolean {
+  return Object.values(state.watchers).some((w) => w[what])
+}
+
+interface Message {
+  type: 'here' | 'leave' | 'move' | 'watch'
+  client: string
+  user: PresenceUser
+  page?: string
+  selectedId?: number | null
+  focus?: string | null
+  view?: MapView | null
+  cursor?: [number, number] | null
+  target?: string
+}
+
+function received(message: Message) {
+  if (message.client === clientId) return
+  const now = Date.now()
+  const known = state.peers.find((p) => p.client === message.client)
+  switch (message.type) {
+    case 'here': {
+      const peer: Peer = {
+        client: message.client, user: message.user, page: message.page ?? 'map',
+        selectedId: message.selectedId ?? null, focus: message.focus ?? null, seenAt: now,
+        view: known?.view ?? null, cursor: known?.cursor ?? null, cursorAt: known?.cursorAt ?? 0,
+      }
+      set({ peers: [...state.peers.filter((p) => p.client !== message.client), peer] })
+      // Someone new: tell them we are here too, without everyone answering at once.
+      if (!known) {
+        window.clearTimeout(replyTimer)
+        replyTimer = window.setTimeout(sayHere, 200 + Math.random() * 600)
+      }
+      break
+    }
+    case 'leave':
+      forget([message.client])
+      break
+    case 'move': {
+      if (!known) break
+      const peer = {
+        ...known, seenAt: now,
+        view: message.view ?? known.view,
+        cursor: message.cursor ?? known.cursor,
+        cursorAt: message.cursor ? now : known.cursorAt,
+      }
+      set({ peers: state.peers.map((p) => (p.client === peer.client ? peer : p)) })
+      moveListeners.forEach((listener) => listener(peer))
+      break
+    }
+    case 'watch': {
+      if (message.target !== clientId) break
+      const watchers = { ...state.watchers }
+      if (message.view || message.cursor) watchers[message.client] = { view: !!message.view, cursor: !!message.cursor }
+      else delete watchers[message.client]
+      set({ watchers })
+      break
+    }
+  }
+}
+
+function forget(clients: string[]) {
+  if (clients.length === 0) return
+  const watchers = { ...state.watchers }
+  clients.forEach((c) => delete watchers[c])
+  set({
+    peers: state.peers.filter((p) => !clients.includes(p.client)),
+    following: state.following && clients.includes(state.following) ? null : state.following,
+    cursors: state.cursors.filter((c) => !clients.includes(c)),
+    watchers,
+  })
+}
+
+function forgetSilent() {
+  const now = Date.now()
+  forget(state.peers.filter((p) => now - p.seenAt > FORGET_MS).map((p) => p.client))
+}
+
+/**
+ * The people to show: one face per person other than oneself (their most
+ * recent tab), the ones on the same page first.
+ */
+export function peopleOf(peers: Peer[], page: string | null): Peer[] {
+  const byUser = new Map<number, Peer>()
+  for (const peer of peers) {
+    if (peer.user.id === myUserId) continue
+    const kept = byUser.get(peer.user.id)
+    if (!kept || (kept.page !== page && peer.page === page) || (kept.page === peer.page && peer.seenAt > kept.seenAt)) byUser.set(peer.user.id, peer)
+  }
+  return [...byUser.values()].sort((a, b) => Number(b.page === page) - Number(a.page === page) || a.user.name.localeCompare(b.user.name))
+}
