@@ -11,6 +11,7 @@ import type { SharedProps } from '@/types'
 import { Button } from '@/components/ui/Button'
 import { ConnectionState } from './ConnectionState'
 import { useFollowAlong, VIEW_KEYS } from './followAlong'
+import { LookButton } from './look'
 import { colorFor, follow, joinPresence, peopleOf, toggleCursor, usePresence, type Peer } from './presence'
 
 const SHOWN = 4
@@ -58,6 +59,7 @@ export function PresenceAvatars({ mapId, page, selectedName }: { mapId: number; 
   return (
     <div ref={box} className="relative flex items-center gap-2 print:hidden" role="group" aria-label={t('live.presence.label')}>
       <ConnectionState />
+      <LookButton mapId={mapId} page={page} />
       <div className="flex items-center -space-x-1.5">
         {shown.map((p) => (
           <IconButton

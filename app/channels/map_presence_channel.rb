@@ -35,6 +35,13 @@ class MapPresenceChannel < ApplicationCable::Channel
     relay(type: "move", view: view(data["view"]), cursor: coordinates(data["cursor"]))
   end
 
+  # « Regarde ici » : show the others a spot on the map (`point`) or a row
+  # of a view (`focus`, as in `here`). Sent once, kept nowhere.
+  def look(data)
+    page = data["page"].to_s.match?(PAGE) ? data["page"] : "map"
+    relay(type: "look", page:, point: coordinates(data["point"]), focus: data["focus"].is_a?(String) ? data["focus"].first(120) : nil)
+  end
+
   def watch(data)
     relay(type: "watch", target: data["target"].to_s.first(64), view: data["view"] == true, cursor: data["cursor"] == true)
   end

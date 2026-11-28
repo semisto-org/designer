@@ -48,6 +48,10 @@ Klik op iemands rondje:
 
 Niets hiervan wordt bewaard: Terranova vergeet wie er was zodra die persoon de kaart sluit (hoogstens een minuut later), en jouw weergave of cursor gaat alleen naar wie gevraagd heeft die te volgen.
 
+## Kijk hier
+
+In een videogesprek hoef je niet meer « linksboven, naast de poel » te beschrijven: klik op de **hand** naast de gezichten, en dan op de plek op de kaart of de regel (een taak, een soort…) die je wilt tonen. Bij de anderen pulseert die plek een paar seconden met je voornaam. Zitten ze op een andere weergave, dan stelt een bericht hun **Ga erheen** voor. Esc annuleert.
+
 ## Een idee voor het volgende terreinbezoek
 
 De een loopt met de telefoon over het terrein, de ander volgt vanaf kantoor: elke foto, elk genoteerd punt komt live op de gedeelde kaart. Wie op kantoor blijft, kan zeggen « ga eens kijken bij de poel, aan de zuidkant », en wie buiten is ziet het op de kaart.

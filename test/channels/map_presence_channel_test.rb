@@ -38,6 +38,18 @@ class MapPresenceChannelTest < ActionCable::Channel::TestCase
     assert_nil message["cursor"]
   end
 
+  test "look points the others to a spot or a row, keeping only sane values" do
+    stub_connection current_user: users(:michael)
+    subscribe map_id: @map.id, client: "tab-a"
+    perform :look, "page" => "map", "point" => [ 4.9, 50.3 ]
+    message = JSON.parse(broadcasts(MapPresenceChannel.broadcasting_for(@map)).last)
+    assert_equal [ "look", "map", [ 4.9, 50.3 ], nil ], message.values_at("type", "page", "point", "focus")
+
+    perform :look, "page" => "Tasks!", "point" => [ 999, 0 ], "focus" => "task:12"
+    message = JSON.parse(broadcasts(MapPresenceChannel.broadcasting_for(@map)).last)
+    assert_equal [ "map", nil, "task:12" ], message.values_at("page", "point", "focus")
+  end
+
   test "watch asks a tab for its view or cursor, leaving says goodbye" do
     stub_connection current_user: users(:alice)
     subscribe map_id: @map.id, client: "tab-b"

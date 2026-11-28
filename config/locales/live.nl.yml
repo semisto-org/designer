@@ -22,6 +22,14 @@ nl:
       more:
         one: "+ 1 andere"
         other: "+ %{count} anderen"
+    look:
+      button: "Kijk hier: toon de anderen een plek"
+      cancel: "Niets tonen"
+      hint_map: "Klik op de plek op de kaart die je de anderen wilt tonen."
+      hint_view: "Klik op de regel die je de anderen wilt tonen (een taak, een soort…)."
+      here: "%{name} toont je iets: kijk hier."
+      elsewhere: "%{name} toont je iets op « %{view} »."
+      go: "Ga erheen"
     connection:
       off: "Geen verbinding"
       off_hint: "De live-verbinding met de anderen is onderbroken: je ziet hun wijzigingen niet meer. Zodra het netwerk terug is, haalt de pagina vanzelf in wat er veranderd is."

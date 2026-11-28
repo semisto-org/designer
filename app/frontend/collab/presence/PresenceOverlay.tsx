@@ -4,6 +4,7 @@ import type { GeoJSONSource, MapLibreEvent } from 'maplibre-gl'
 import { Eye } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { Button } from '@/components/ui/Button'
+import { toast } from '@/components/ui/toast'
 import { geometryCenter } from '@/collab/geometry'
 import { t } from '@/lib/i18n'
 import { useEditor } from '@/map/editor/EditorContext'
@@ -11,6 +12,7 @@ import type { SharedProps } from '@/types'
 import {
   colorFor, follow, getPresence, joinPresence, onPeerMove, peopleOf, sendMove, setHere, usePresence, wants, type MapView,
 } from './presence'
+import { lookAtPoint, onLookPoint, useLooking } from './look'
 
 const SOURCE = 'presence-selection'
 const LINE = 'presence-selection-line'
@@ -100,6 +102,35 @@ export default function PresenceOverlay() {
     labels.current.forEach((m) => m.remove())
     labels.current.clear()
   }, [])
+
+  // « Regarde ici » : armed, the next click on the map is the spot shown to the others…
+  const looking = useLooking()
+  useEffect(() => {
+    if (!looking) return
+    const onClick = (event: maplibregl.MapMouseEvent) => lookAtPoint([event.lngLat.lng, event.lngLat.lat])
+    instance.once('click', onClick)
+    return () => {
+      instance.off('click', onClick)
+    }
+  }, [instance, looking])
+  // …and the spots they show here pulse for a moment, with their name.
+  useEffect(() => onLookPoint((look) => {
+    if (!look.point) return
+    const name = look.user.name.split(' ')[0]
+    const element = document.createElement('div')
+    element.className = 'presence-look-point'
+    element.style.setProperty('--look-color', colorFor(look.user.id))
+    const label = document.createElement('span')
+    label.textContent = name
+    element.appendChild(label)
+    const marker = new maplibregl.Marker({ element }).setLngLat(look.point).addTo(instance)
+    window.setTimeout(() => marker.remove(), 8_000)
+    const point = look.point
+    const inView = instance.getBounds().contains(point)
+    toast(t('live.look.here', { name }), inView ? {} : {
+      action: { label: t('live.look.go'), run: () => instance.flyTo({ center: point, zoom: Math.max(instance.getZoom(), 17) }) },
+    })
+  }), [instance])
 
   // « Suivre sa vue »: their moves move this map, until one moves it by hand.
   useEffect(() => onPeerMove((peer) => {
