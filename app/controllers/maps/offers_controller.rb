@@ -17,7 +17,11 @@ module Maps
         format.html do
           render inertia: "maps/offers/show", props: page_props
         end
-        format.json { render json: { offer: offer_json.slice(:persisted, :updatedAt), totals: @offer.result["totals"], precision: @offer.result["precision"], versions: versions_json } }
+        format.json do
+          # ?live=1: the whole working offer, for a teammate's open page to catch up.
+          next render(json: { offer: offer_json, measures: measures_json, result: @offer.result, versions: versions_json }) if params[:live].present?
+          render json: { offer: offer_json.slice(:persisted, :updatedAt), totals: @offer.result["totals"], precision: @offer.result["precision"], versions: versions_json }
+        end
       end
     end
 

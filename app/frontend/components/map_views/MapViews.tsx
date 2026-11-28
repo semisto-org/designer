@@ -2,6 +2,7 @@ import { Link } from '@inertiajs/react'
 import clsx from 'clsx'
 import { Bot, CalendarRange, Camera, ChevronDown, ClipboardList, Clock, Files, Leaf, ListChecks, Map as MapIcon, MessageSquareText, PiggyBank, Receipt } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { PresenceAvatars } from '@/collab/presence/PresenceAvatars'
 import { TabButton } from '@/components/ui/TabButton'
 import { tabsOnLine } from '@/lib/tabOverflow'
 import { t } from '@/lib/i18n'
@@ -101,11 +102,15 @@ export function MapViewHeader({ map, current }: { map: ViewMap & { id: number; n
 
   return (
     <div className="mb-6">
-      <p className="text-sm text-loam-500">
-        <Link href="/maps" className="hover:text-loam-800">{t('map_views.my_maps')}</Link>
-        <span aria-hidden> / </span>
-        <Link href={`/maps/${map.id}`} className="hover:text-loam-800">{map.name}</Link>
-      </p>
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-sm text-loam-500">
+          <Link href="/maps" className="hover:text-loam-800">{t('map_views.my_maps')}</Link>
+          <span aria-hidden> / </span>
+          <Link href={`/maps/${map.id}`} className="hover:text-loam-800">{map.name}</Link>
+        </p>
+        {/* Who else is on this map right now, on this view or another one. */}
+        <PresenceAvatars mapId={map.id} page={current} />
+      </div>
       <nav ref={nav} aria-label={t('map_views.label')} className="relative mt-3 border-b border-loam-900/10">
         <div aria-hidden className="pointer-events-none invisible absolute inset-x-0 top-0 h-0 overflow-hidden">
           <ul ref={ruler} className="flex w-max">

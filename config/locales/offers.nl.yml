@@ -1,0 +1,7 @@
+# Dutch interface strings of the offer builder (twin of offers.fr.yml), translated as keys are added or changed.
+nl:
+  offers:
+    live:
+      someone: "Iemand van het team"
+      clash: "%{name} heeft op hetzelfde moment dezelfde velden gewijzigd als jij: jouw invoer blijft staan, de rest van zijn of haar wijzigingen ook. Kijk het even na voor je een versie bewaart."
+      taken: "%{name} is tegelijk met jou aan de offerte begonnen: hier is die versie, voer je laatste wijziging opnieuw in."

@@ -4,6 +4,7 @@ import { relativeTime } from '@/lib/relativeTime'
 import type { ListedMap } from '@/types/teams'
 import { ArchiveButton } from './ArchivedMaps'
 import { PaletteStrip } from './PaletteStrip'
+import { PeopleOnMap } from './PeopleOnMap'
 import { StagePath } from './StagePath'
 import { TerrainSketch } from './TerrainSketch'
 
@@ -40,6 +41,7 @@ export function MapCardGrid({ maps, showOwner = false, headingLevel }: { maps: L
       {maps.map((map) => (
         <li key={map.id} className="group relative">
           <MapCard map={map} showOwner={showOwner} headingLevel={headingLevel} />
+          <PeopleOnMap mapId={map.id} />
           {map.role === 'owner' && <ArchiveButton id={map.id} name={map.name} />}
         </li>
       ))}

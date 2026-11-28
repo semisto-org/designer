@@ -3016,8 +3016,6 @@ drawing.layers_panel.soil.bioindicators
 drawing.layers_panel.soil.samples
 drawing.layers_panel.toggle
 drawing.layers_panel.unfold
-drawing.live.caught_up.one
-drawing.live.caught_up.other
 drawing.live.changed_selected
 drawing.live.removed_selected
 drawing.measure.again
@@ -7994,7 +7992,6 @@ my_maps.seasons.6
 my_maps.seasons.7
 my_maps.seasons.8
 my_maps.seasons.9
-my_maps.sketch.grow_hint
 my_maps.sketch.label
 my_maps.sketch.no_outline
 my_maps.sketch.no_outline_hint
@@ -13218,7 +13215,6 @@ teams.maps_index.empty
 teams.maps_index.new_map
 teams.maps_index.open_team
 teams.maps_index.owner
-teams.maps_index.section
 teams.maps_index.team_room
 teams.members.left
 teams.members.removed

@@ -97,6 +97,28 @@ export const photoActions = {
     }
   },
 
+  /**
+   * Reads the photos again after someone else changed them (live shelves):
+   * keeps what is open while it still exists, does nothing before the
+   * first load.
+   */
+  async refresh(mapId: number) {
+    if (state.mapId !== mapId || !state.loaded) return
+    try {
+      const data = await api<PhotosResponse>(`/maps/${mapId}/photos`)
+      if (state.mapId !== mapId) return
+      const ids = new Set(data.photos.map((p) => p.id))
+      set({
+        photos: data.photos, albums: data.albums, limits: data.limits, version: state.version + 1,
+        openId: state.openId != null && !ids.has(state.openId) ? null : state.openId,
+        group: state.group?.filter((id) => ids.has(id)) ?? null,
+        compare: state.compare && !(ids.has(state.compare.beforeId) && ids.has(state.compare.afterId)) ? null : state.compare,
+      })
+    } catch {
+      // Offline: the next change or reconnection tries again.
+    }
+  },
+
   upsert(photo: MapPhotoData) {
     const others = state.photos.filter((p) => p.id !== photo.id)
     set({ photos: [...others, photo].sort(byDate), version: state.version + 1 })

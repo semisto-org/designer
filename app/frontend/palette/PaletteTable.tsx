@@ -9,6 +9,7 @@ import { ExclusionFlag, FitChips } from '@/palette/Fit'
 import { columnLabel, displayTotal, displayValue, groupLabel, NUMERIC } from '@/palette/format'
 import { statusOf, totals, type Group, type PaletteRow, type PlantStatus, type ViewSettings } from '@/palette/table'
 import type { Strata } from '@/types/plants'
+import { FocusFaces, PresenceGutter } from '@/collab/presence/PresenceAvatars'
 
 /** The palette item's fields an editor sets right in the table. */
 export const EDITABLE = new Set(['role', 'unit_price', 'supplier', 'size', 'target', 'notes'])
@@ -56,6 +57,7 @@ export function PaletteTable({ groups, settings, canEdit, suppliers, onOpen, onS
 
   return (
     <div className="relative">
+    <PresenceGutter frame={frame} page="palette" />
     {/* The frame scrolls both ways and fits the screen under the sticky toolbar, so the header stays in view: inside an overflow-x frame, a sticky header only sticks to the frame. */}
     <div ref={frame} className="max-h-[calc(100dvh-5rem)] overflow-auto overscroll-x-contain rounded-2xl bg-white shadow-sm ring-1 ring-loam-900/10 print:max-h-none print:overflow-visible print:shadow-none print:ring-0">
       <table className="w-full min-w-max border-collapse text-sm">
@@ -115,7 +117,7 @@ export function PaletteTable({ groups, settings, canEdit, suppliers, onOpen, onS
               {group.rows.map((row) => {
                 const on = selecting && selected.has(row.key)
                 return (
-                  <tr key={`${group.key ?? ''}|${row.key}`} className={clsx('group/row border-b border-loam-100 last:border-0', on ? 'bg-prune-50/70' : 'hover:bg-loam-50/60')}>
+                  <tr key={`${group.key ?? ''}|${row.key}`} data-presence={`row:${row.key}`} className={clsx('group/row border-b border-loam-100 last:border-0', on ? 'bg-prune-50/70' : 'hover:bg-loam-50/60')}>
                     {selecting && (
                       <td className={clsx('sticky left-0 z-[1] w-10 py-2 pl-3 pr-1 align-middle print:hidden', on ? 'bg-prune-50' : 'bg-white group-hover/row:bg-loam-50')}>
                         <input
@@ -204,6 +206,7 @@ function Cell({ row, column, canEdit, suppliers, onOpen, onEdit, stickyLeft, on,
             {row.latinName && row.latinName !== row.name && <span className="block break-words text-sm italic text-loam-500 sm:truncate">{row.latinName}</span>}
             {flagInName && <ExclusionFlag excludedBy={row.excludedBy} className="mt-0.5" />}
           </span>
+          <FocusFaces page="palette" focus={`row:${row.key}`} />
         </button>
       </th>
     )

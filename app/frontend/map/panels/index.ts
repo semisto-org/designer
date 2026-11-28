@@ -10,6 +10,8 @@ import type { EditorPanel, EditorSlot, InspectorSection } from '@/map/panels/reg
 import CollabOverlay from '@/collab/CollabOverlay'
 import { DiscussionsIcon } from '@/collab/DiscussionsIcon'
 import ShareButton from '@/collab/ShareButton'
+import EditorPresence from '@/collab/presence/EditorPresence'
+import PresenceOverlay from '@/collab/presence/PresenceOverlay'
 import ChatToggle from '@/collab/chat/ChatToggle'
 import EditorNotificationBell from '@/collab/chat/EditorNotificationBell'
 import MapChat from '@/collab/chat/MapChat'
@@ -48,6 +50,7 @@ import ReliefWorksSync from '@/map/data/ReliefWorksSync'
 import DrawingToolbar from '@/map/drawing/DrawingToolbar'
 import ExportMenu from '@/map/drawing/ExportMenu'
 import LiveSync from '@/map/drawing/LiveSync'
+import LiveShelves from '@/map/drawing/LiveShelves'
 import AerialViewsOverlay from '@/drone/AerialViewsOverlay'
 import TransferNotice from '@/transfer/TransferNotice'
 import PlanImagesOverlay from '@/map/plan_images/PlanImagesOverlay'
@@ -143,6 +146,7 @@ export const INSPECTOR_SECTIONS: InspectorSection[] = [
 export const HEADER_ACTIONS: EditorSlot[] = [
   { id: 'take-action', component: TakeActionButton, order: 78 },
   { id: 'share', component: ShareButton, order: 80 },
+  { id: 'presence', component: EditorPresence, order: 77 },
   { id: 'chat', component: ChatToggle, order: 79 },
   { id: 'read-only-notice', component: ReadOnlyNotice, order: 5 },
   { id: 'help', component: HelpAction, order: 95 },
@@ -186,6 +190,8 @@ export const OVERLAYS: EditorSlot[] = [
   { id: 'relief-works', component: ReliefWorksSync, order: 44 },
   { id: 'drawing-toolbar', component: DrawingToolbar, order: 40 },
   { id: 'drawing-live', component: LiveSync, order: 90 },
+  { id: 'presence', component: PresenceOverlay, order: 89 },
+  { id: 'live-shelves', component: LiveShelves, order: 89.5 },
   { id: 'aerial-views', component: AerialViewsOverlay, order: 1 },
   { id: 'plan-images', component: PlanImagesOverlay, order: 2 },
   { id: 'gps-accuracy', component: GpsAccuracyOverlay, order: 15 },

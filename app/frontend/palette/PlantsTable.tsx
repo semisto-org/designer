@@ -10,6 +10,7 @@ import { SelectAll, useRangeSelect } from '@/palette/BatchBar'
 import { plantedAgeLabel } from '@/palette/format'
 import { filterPlants, parsePlanted, plantedInput, type PlantFilters, type PlantLine, type PlantedPatch } from '@/palette/plants'
 import type { MapFeature } from '@/types'
+import { PresenceGutter } from '@/collab/presence/PresenceAvatars'
 
 type Saved = MapFeature & { swapped?: MapFeature }
 
@@ -51,6 +52,7 @@ export function PlantsTable({ mapId, plants, tags, canEdit, onSaved, onPlantedCh
   const [filters, setFilters] = useState<PlantFilters>({ search: '', status: '', tag: '' })
   const shown = useMemo(() => filterPlants(plants, filters), [plants, filters])
   const table = useRef<HTMLTableElement>(null)
+  const frame = useRef<HTMLDivElement>(null)
   const chosen = selected ?? new Set<number>()
   const selecting = onSelect != null
   const order = shown.map((plant) => plant.id)
@@ -133,7 +135,9 @@ export function PlantsTable({ mapId, plants, tags, canEdit, onSaved, onPlantedCh
           {plants.length === 0 ? t('plant_palette.plants.none') : t('plant_palette.plants.empty')}
         </p>
       ) : (
-        <div className="max-h-[calc(100dvh-2rem)] overflow-auto overscroll-x-contain rounded-2xl bg-white shadow-sm ring-1 ring-loam-900/10 print:max-h-none print:overflow-visible print:shadow-none print:ring-0">
+        <div className="relative">
+        <PresenceGutter frame={frame} page="palette" />
+        <div ref={frame} className="max-h-[calc(100dvh-2rem)] overflow-auto overscroll-x-contain rounded-2xl bg-white shadow-sm ring-1 ring-loam-900/10 print:max-h-none print:overflow-visible print:shadow-none print:ring-0">
           <table ref={table} className="w-full min-w-max border-collapse text-sm">
             <thead className="sticky top-0 z-10 bg-loam-50/95 backdrop-blur">
               <tr>
@@ -154,7 +158,7 @@ export function PlantsTable({ mapId, plants, tags, canEdit, onSaved, onPlantedCh
             </thead>
             <tbody>
               {shown.map((plant) => (
-                <tr key={plant.id} className={clsx('border-b border-loam-100 last:border-0', chosen.has(plant.id) ? 'bg-prune-50/70' : 'hover:bg-loam-50/60')}>
+                <tr key={plant.id} data-presence={`plant:${plant.id}`} className={clsx('border-b border-loam-100 last:border-0', chosen.has(plant.id) ? 'bg-prune-50/70' : 'hover:bg-loam-50/60')}>
                   {selecting && (
                     <td className="w-10 py-2 pl-3 pr-1 align-middle print:hidden">
                       <input
@@ -231,6 +235,7 @@ export function PlantsTable({ mapId, plants, tags, canEdit, onSaved, onPlantedCh
               ))}
             </tbody>
           </table>
+        </div>
         </div>
       )}
     </div>
