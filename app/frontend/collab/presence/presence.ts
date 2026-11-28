@@ -19,6 +19,8 @@ export interface Peer {
   page: string
   selectedId: number | null
   focus: string | null
+  /** « phone » when they are on the phone app, out on the terrain. */
+  device: 'phone' | null
   seenAt: number
   view: MapView | null
   cursor: [number, number] | null
@@ -257,6 +259,7 @@ interface Message {
   page?: string
   selectedId?: number | null
   focus?: string | null
+  device?: 'phone' | null
   view?: MapView | null
   cursor?: [number, number] | null
   target?: string
@@ -270,7 +273,7 @@ function received(message: Message) {
     case 'here': {
       const peer: Peer = {
         client: message.client, user: message.user, page: message.page ?? 'map',
-        selectedId: message.selectedId ?? null, focus: message.focus ?? null, seenAt: now,
+        selectedId: message.selectedId ?? null, focus: message.focus ?? null, device: message.device === 'phone' ? 'phone' : null, seenAt: now,
         view: known?.view ?? null, cursor: known?.cursor ?? null, cursorAt: known?.cursorAt ?? 0,
       }
       set({ peers: [...state.peers.filter((p) => p.client !== message.client), peer] })

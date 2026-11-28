@@ -28,6 +28,16 @@ class MapPresenceChannelTest < ActionCable::Channel::TestCase
     assert_equal users(:michael).display_name, message.dig("user", "name")
   end
 
+  test "here says when the tab is the phone app, and nothing else" do
+    stub_connection current_user: users(:michael)
+    subscribe map_id: @map.id, client: "phone-a"
+    perform :here, "page" => "map", "device" => "phone"
+    assert_equal "phone", JSON.parse(broadcasts(MapPresenceChannel.broadcasting_for(@map)).last)["device"]
+
+    perform :here, "page" => "map", "device" => "<script>"
+    assert_nil JSON.parse(broadcasts(MapPresenceChannel.broadcasting_for(@map)).last)["device"]
+  end
+
   test "move keeps only a sane view and cursor" do
     stub_connection current_user: users(:michael)
     subscribe map_id: @map.id, client: "tab-a"

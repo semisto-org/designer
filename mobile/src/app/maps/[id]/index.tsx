@@ -3,7 +3,7 @@
 // month asks and what grows around; « Noter ici » opens what one can note;
 // a feature tapped on the map or in the list fills it with that feature.
 // The map itself works offline from the downloaded copy.
-import { Camera, Map, UserLocation, type CameraRef, type MapRef } from '@maplibre/maplibre-react-native'
+import { Camera, Map, Marker, UserLocation, type CameraRef, type MapRef } from '@maplibre/maplibre-react-native'
 import * as Location from 'expo-location'
 import { router, useLocalSearchParams } from 'expo-router'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -28,6 +28,9 @@ import { visitNotes } from '@/lib/visit-core'
 import { FeatureLayers } from '@/map/FeatureLayers'
 import { ChatPins } from '@/map/ChatPins'
 import { chat, useChat } from '@/lib/chat'
+import { presence } from '@/lib/presence'
+import { colorFor } from '@/lib/presence-core'
+import { PresenceFaces } from '@/map/PresenceFaces'
 import { pinnedHere } from '@/lib/chat-core'
 import { useMapBundle } from '@/state/useMapBundle'
 import { useWeek } from '@/state/useWeek'
@@ -139,6 +142,26 @@ export default function Terrain() {
   const discussion = useChat()
   const [spot, setSpot] = useState<number | null>(null)
   useEffect(() => (member ? chat.attach(mapId) : undefined), [member, mapId])
+  // Who else is on this map (website or phone), and what they point us to.
+  useEffect(() => presence.attach(mapId), [mapId])
+  useEffect(() => { presence.select(selectedId) }, [selectedId])
+  const [lookAt, setLookAt] = useState<{ point: Position; name: string; color: string } | null>(null)
+  useEffect(() => presence.onLook((look) => {
+    if (look.page !== 'map' || !look.point) return
+    const point = look.point
+    const name = look.user.name.split(' ')[0]
+    setLookAt({ point, name, color: colorFor(look.user.id) })
+    haptics.success()
+    toast(t('mobile.live.look', { name }), { tone: 'info', action: { label: t('mobile.live.go'), onPress: () => {
+      setFollow(false)
+      camera.current?.easeTo({ center: point, zoom: 19, duration: 600, padding: cameraPadding(layout, 240) })
+    } } })
+  }), [layout])
+  useEffect(() => {
+    if (!lookAt) return
+    const timer = setTimeout(() => setLookAt(null), 12_000)
+    return () => clearTimeout(timer)
+  }, [lookAt])
   const chatMessages = member && discussion.mapId === mapId ? discussion.messages : []
   const saidHere = useMemo(() => (me ? pinnedHere(chatMessages, me) : []), [chatMessages, me])
   // A pin or a cited element tapped in the discussion: shown here, on the map.
@@ -351,7 +374,8 @@ export default function Terrain() {
       <Map ref={mapRef} style={s.fill} mapStyle={mapStyle} compass compassPosition={{ top: insets.top + (member ? 128 : 72), right: 12 }}
         attribution={false} logo={false}
         onPress={(e) => { if (!('features' in e.nativeEvent && pickFeatureId(e.nativeEvent.features) !== null)) unselect() }}
-        onRegionWillChange={(e) => { if (e.nativeEvent.userInteraction) setFollow(false) }}>
+        onRegionWillChange={(e) => { if (e.nativeEvent.userInteraction) setFollow(false) }}
+        onRegionDidChange={(e) => presence.moved(e.nativeEvent.center, e.nativeEvent.zoom, e.nativeEvent.bearing, e.nativeEvent.pitch)}>
         <Camera
           ref={camera}
           initialViewState={bbox ? { bounds: bbox, padding: layout.wide ? cameraPadding(layout, 0, insets.top + 88) : { top: insets.top + 88, bottom: 200, left: 24, right: 24 } } : { center: bundle.map.center ?? [4.95, 50.32], zoom: bundle.map.zoom ?? 17 }}
@@ -362,6 +386,13 @@ export default function Terrain() {
           onSelect={(id) => { const feature = id === null ? null : visible.find((f) => f.id === id); if (feature) pick(feature); else unselect() }} />
         {member && <ChatPins messages={chatMessages} focusedId={spot} onPress={openChat} />}
         <UserLocation accuracy heading />
+        {lookAt && (
+          <Marker lngLat={lookAt.point} anchor="bottom">
+            <View style={[s.look, { borderColor: lookAt.color }]} accessibilityLabel={t('mobile.live.look', { name: lookAt.name })}>
+              <Text style={s.lookName} maxFontSizeMultiplier={1.2}>{lookAt.name}</Text>
+            </View>
+          </Marker>
+        )}
       </Map>
 
       {/* Header: back, the map's name on a paper label (readable in the sun) with its sync state */}
@@ -398,6 +429,9 @@ export default function Terrain() {
           )}
         </Pressable>
       )}
+
+      {/* The others on this map right now, next to the sources button. */}
+      <PresenceFaces top={insets.top + 72} left={layout.wide ? layout.panel + space.lg : space.md + 36 + space.sm} />
 
       {/* The map's sources (aerial photo, base map), on paper like the rest, under the back button. */}
       <Pressable style={[s.credits, layout.wide ? { left: undefined, right: space.md, bottom: Math.max(space.md, insets.bottom) } : { top: insets.top + 72 }]} onPress={() => mapRef.current?.showAttribution()} hitSlop={6}
@@ -469,6 +503,8 @@ const s = StyleSheet.create({
     backgroundColor: colors.paper, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.loam200, ...shadows.md,
   },
   chatLabel: { fontFamily: fonts.bold, fontSize: 15, color: colors.prune700 },
+  look: { paddingHorizontal: space.sm, paddingVertical: 4, borderRadius: radius.pill, borderWidth: 3, backgroundColor: colors.paper, ...shadows.md },
+  lookName: { fontFamily: fonts.bold, fontSize: 14, color: colors.loam900 },
   chatBadge: { minWidth: 22, height: 22, borderRadius: 11, paddingHorizontal: 6, backgroundColor: colors.prune600, alignItems: 'center', justifyContent: 'center' },
   chatBadgeText: { fontFamily: fonts.bold, fontSize: 14, lineHeight: 18, color: colors.white },
 })

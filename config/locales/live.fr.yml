@@ -6,6 +6,7 @@ fr:
     presence:
       label: "Sur cette carte en ce moment"
       here_on_map: "sur la carte"
+      here_on_phone: "sur son téléphone"
       here_on_view: "sur « %{view} »"
       editing: "a sélectionné « %{name} »"
       follow: "Suivre sa vue"

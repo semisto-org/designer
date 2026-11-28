@@ -37,6 +37,8 @@ En haut de la carte, à côté de **Partager**, et en haut de chaque vue du proj
 
 Sur **Mes cartes**, une carte où quelqu'un travaille en ce moment porte son visage et son prénom, en haut à gauche : tu sais tout de suite où rejoindre l'équipe.
 
+Sur **l'app du téléphone**, les visages de ceux qui sont sur la carte apparaissent en haut, à côté du bouton des sources ; touche-les pour savoir où chacun se trouve. Côté site, la personne sur le terrain porte un petit téléphone sur son rond : **Suivre sa vue** suit sa carte à elle, l'élément qu'elle a ouvert est entouré de sa couleur, et un **Regarde ici** posé sur la carte lui arrive avec **Y aller**. Sa position GPS n'est jamais envoyée.
+
 ## Suivre sa vue, voir son curseur
 
 Clique sur le rond d'une personne :

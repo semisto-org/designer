@@ -1040,6 +1040,15 @@
         "look_for": "Ce mois-ci, va voir",
         "noted": "Déjà noté cette saison"
       }
+    },
+    "live": {
+      "title": "Sur cette carte en ce moment",
+      "label": "Sur cette carte en ce moment : %{names}. Voir où chacun se trouve.",
+      "on_map": "sur la carte",
+      "on_view": "sur une autre vue du projet",
+      "on_phone": "sur le terrain, avec son téléphone",
+      "look": "%{name} te montre un endroit de la carte.",
+      "go": "Y aller"
     }
   },
   "plants": {

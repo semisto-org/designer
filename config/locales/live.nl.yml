@@ -4,6 +4,7 @@ nl:
     presence:
       label: "Nu op deze kaart"
       here_on_map: "op de kaart"
+      here_on_phone: "via de telefoon"
       here_on_view: "op « %{view} »"
       editing: "heeft « %{name} » geselecteerd"
       follow: "Volg zijn of haar weergave"
