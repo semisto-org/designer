@@ -1,0 +1,39 @@
+nl:
+  my_maps:
+    resume:
+      eyebrow: Waar je gebleven was · %{when}
+      eyebrow_changed: Laatst gewijzigd · %{when}
+      open: Verder met de kaart
+      next: "Volgende stap: %{step}"
+      advance: "Deze stap is klaar: ga door naar « %{stage} » wanneer je er klaar voor bent."
+      complete: Het hele traject is afgerond. Nu is het kijken hoe je tuin groeit.
+    other_maps: Mijn andere kaarten
+    own_maps: Mijn persoonlijke kaarten
+    stage: "Stap: %{stage}"
+    palette:
+      empty: "Lege plantenlijst: kies de soorten waar je zin in hebt."
+      species:
+        one: "%{count} soort in de plantenlijst"
+        other: "%{count} soorten in de plantenlijst"
+      placed:
+        one: "%{count} plant geplaatst"
+        other: "%{count} planten geplaatst"
+    sketch:
+      label: Schets van het terrein « %{name} »
+      no_outline: hier begint je terrein
+      no_outline_hint: teken de omtrek zodat het tot leven komt
+      today: vandaag
+      year: jaar %{year}
+    seasons:
+      "1": "Hartje winter: de structuur van het terrein lees je het best als de bomen kaal zijn."
+      "2": "Eind van de winter: nog steeds het seizoen om wortelnaakte bomen te planten."
+      "3": "Begin van de lente: kijk waar sneeuw en vorst het langst blijven liggen."
+      "4": "Lente: noteer de eerste bloei, die vertelt waar de zon het meest verwarmt."
+      "5": "Eind van de lente: de spontane planten vertellen over je bodem, kijk goed naar ze."
+      "6": "Begin van de zomer: het moment om de kortste schaduw te zien."
+      "7": "Hartje zomer: zoek de plekken die het eerst uitdrogen."
+      "8": "Eind van de zomer: oogst, en noteer wat onder de droogte heeft geleden."
+      "9": "Eind van de zomer: de vruchten rijpen, het goede moment om de rassen van de buren te proeven."
+      "10": "Begin van de herfst: kijk na de regen waar het water blijft staan."
+      "11": "Herfst: het plantseizoen begint, bereid je plantgaten voor."
+      "12": "Begin van de winter: de bladeren zijn gevallen, het moment om uitzichten en wind te bekijken."

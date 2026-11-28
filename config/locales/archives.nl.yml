@@ -1,0 +1,19 @@
+nl:
+  maps:
+    errors:
+      archived: "Deze kaart is gearchiveerd: je kunt ze nog lezen, exporteren en becommentariëren. De eigenaar kan ze uit het archief halen om ze weer te bewerken."
+    archives:
+      archived: « %{name} » is gearchiveerd. Je vindt ze onderaan « Mijn kaarten ».
+      restored: « %{name} » staat weer tussen je kaarten.
+      no_room: "Je formule heeft al al haar actieve kaarten: archiveer een andere kaart, of kies een grotere formule, om deze terug te halen."
+      archive: Archiveren
+      archive_title: "« %{name} » archiveren: ze verdwijnt uit de lijst, blijft leesbaar en maakt een plaats vrij in je formule."
+      section_title: Gearchiveerde kaarten
+      section_intro: "Opgeborgen, niet gewist: ze blijven leesbaar, exporteerbaar en becommentarieerbaar, en tellen niet mee bij de kaarten van je formule."
+      archived_on: Gearchiveerd op %{date}
+      open: Openen
+      restore: Uit archief halen
+      restore_full: "Je formule heeft al al haar actieve kaarten: archiveer een andere kaart om deze terug te halen."
+      badge: Gearchiveerd
+      badge_hint: "Gearchiveerde kaart: leesbaar, exporteerbaar en becommentarieerbaar, maar niet meer te bewerken."
+      badge_owner: Gearchiveerd · uit archief halen

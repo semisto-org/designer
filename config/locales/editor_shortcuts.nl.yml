@@ -1,0 +1,43 @@
+nl:
+  editor:
+    shortcuts:
+      title: Sneltoetsen
+      button: Sneltoetsen (?)
+      intro: De handelingen die tijd besparen op de kaart. Druk op « ? » om dit overzicht terug te vinden.
+      groups:
+        select: Kiezen
+        edit: Bewerken
+        draw: Tijdens het tekenen
+        anywhere: Overal
+      rows:
+        select_add: Een element aan de selectie toevoegen of eruit halen
+        select_box: Alles in een kader selecteren
+        escape: De fiche van een plant sluiten, de selectie leegmaken of een tekening afbreken
+        move: Het geopende element verplaatsen
+        delete: Planten en elementen verwijderen die nog in ontwerp zijn
+        undo: Ongedaan maken
+        redo: Opnieuw
+        finish: Het tekenen of verplaatsen afronden
+        points_move: Punten verplaatsen
+        points_add: Punten toevoegen
+        points_remove: Punten weghalen
+        points_extend: Een lijn verderzetten vanaf een uiteinde
+        search: Een pagina, een kaart of een gids zoeken
+        sheet: Dit overzicht openen
+        chat: Het gesprek over de kaart tonen of verbergen
+      keys:
+        shift: Shift
+        click: klik
+        drag: slepen
+        escape: Esc
+        m: M
+        backspace: ⌫
+        z: Z
+        j: J
+        enter: Enter
+        a: A
+        p: P
+        d: D
+        +: +
+        "-": −
+        "?": "?"
