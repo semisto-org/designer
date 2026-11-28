@@ -15,6 +15,7 @@ import { syncRegionLayers } from '@/map/layers/region'
 import { formatKm2 } from '@/territories/format'
 import { installTerritoryItems, type MapItem } from '@/territories/layers'
 import type { NotebookBasin, NotebookLead, NotebookMarker, NotebookProps } from '@/types/territories'
+import { localeTag } from '@/lib/locale'
 
 const n = (key: string, options?: Record<string, string | number>) => t(`territories.notebook.${key}`, options)
 const v = (group: string, key: string) => t(`territories.show.values.${group}.${key}`)
@@ -217,7 +218,7 @@ function Basins({ basins }: { basins: NotebookBasin[] }) {
               <p>
                 <span className="font-medium">{basin.title}</span>
                 {basin.outlet && <span className="text-loam-500"> · {n('basin_outlet', { outlet: basin.outlet })}</span>}
-                {basin.areaKm2 != null && <span className="text-loam-500"> · {basin.areaKm2.toLocaleString('fr-BE')} km²</span>}
+                {basin.areaKm2 != null && <span className="text-loam-500"> · {basin.areaKm2.toLocaleString(localeTag())} km²</span>}
               </p>
               <p className="text-sm text-loam-600">{n('basin_markers', { count: basin.seenMarkers })} · {n('basin_leads', { count: basin.leads })}</p>
               {basin.body && <p className="text-sm text-loam-700">{basin.body}</p>}

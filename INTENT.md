@@ -52,7 +52,7 @@ Paper, watercolour, hand-drawn lines and notes, and a map that grows before your
 
 ## Not now
 
-The first version covers mapping a terrain, designing and planting it, AI on the map, and understanding the land (water, relief, climate, soil). Deliberately left for later: maintenance and harvest, full livestock, mother plants, a directory of land and businesses, public statistics, weather stations, and a tool for municipalities. The interface is French only for now; Dutch comes with Flanders and the Netherlands, English with UK and Ireland.
+The first version covers mapping a terrain, designing and planting it, AI on the map, and understanding the land (water, relief, climate, soil). Deliberately left for later: maintenance and harvest, full livestock, mother plants, a directory of land and businesses, public statistics, weather stations, and a tool for municipalities. The interface is in French and Dutch (Dutch since November 2026, for Flanders and the Netherlands); English comes with UK and Ireland.
 
 ## Guardrails that are not negotiable
 

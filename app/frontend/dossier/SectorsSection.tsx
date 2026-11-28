@@ -12,6 +12,7 @@ import { useWind } from '@/components/wind/useWind'
 import { windFrom } from '@/components/wind/WindCard'
 import { WindRose } from '@/components/wind/WindRose'
 import type { Dossier } from '@/types/dossier'
+import { localeTag } from '@/lib/locale'
 
 // The picture beside the sidebar on an A4 landscape page (297 × 210 mm),
 // in CSS pixels at 96 px/inch: 73 % of 1123 × 794.
@@ -54,7 +55,7 @@ export function labelSize(text: string, r: number, from: number, to: number, str
 
 /** Label along its arc: white capitals spaced out, centred on the stroke. */
 function ArcLabel({ id, text, r, from, to, size }: { id: string; text: string; r: number; from: number; to: number; size: number }) {
-  const upper = text.toLocaleUpperCase('fr')
+  const upper = text.toLocaleUpperCase(localeTag())
   const reversed = labelReversed(from, to)
   return (
     <>
@@ -93,7 +94,7 @@ function Swatch({ color, number }: { color: string; number?: number }) {
 function fallback(arc: Arc) {
   const range = rangeText(arc.from, arc.to)
   const sentence = arc.named ? `${t(`drawing.options.sector_type.${arc.type}`)}, ${range}` : range
-  return `${sentence.charAt(0).toLocaleUpperCase('fr')}${sentence.slice(1)}.`
+  return `${sentence.charAt(0).toLocaleUpperCase(localeTag())}${sentence.slice(1)}.`
 }
 
 /** The compass rose of the page, white on the photo. */
@@ -155,7 +156,7 @@ export function SectorsSection({ dossier, number }: { dossier: Dossier; number: 
   const sun = arcs.filter((a) => a.type === 'summer_sun' || a.type === 'winter_sun')
   const drawn = arcs.filter((a) => a.type !== 'summer_sun' && a.type !== 'winter_sun')
   // A name too long for its arc gives way to a number, repeated in the column, so no arc is left anonymous.
-  const sizes = arcs.map((arc, i) => labelSize(arc.label.toLocaleUpperCase('fr'), layout.radius(rings[i]), arc.from, arc.to, layout.stroke))
+  const sizes = arcs.map((arc, i) => labelSize(arc.label.toLocaleUpperCase(localeTag()), layout.radius(rings[i]), arc.from, arc.to, layout.stroke))
   const numbers = new Map<string, number>()
   arcs.forEach((arc, i) => { if (sizes[i] == null) numbers.set(arc.key, numbers.size + 1) })
 

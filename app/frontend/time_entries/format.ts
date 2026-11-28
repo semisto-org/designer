@@ -1,4 +1,5 @@
 import { formatNumber, t } from '@/lib/i18n'
+import { localeTag } from '@/lib/locale'
 
 export { readableName } from './names'
 
@@ -16,10 +17,10 @@ export function formatDuration(minutes: number): string {
 export const formatHours = (hours: number) => formatDuration(hours * 60)
 export const formatKm = (km: number) => formatNumber(km)
 
-const dayFormat = new Intl.DateTimeFormat('fr-BE', { weekday: 'short', day: 'numeric', month: 'short' })
-const dateFormat = new Intl.DateTimeFormat('fr-BE', { day: 'numeric', month: 'long', year: 'numeric' })
-const shortFormat = new Intl.DateTimeFormat('fr-BE', { day: 'numeric', month: 'short' })
-const monthFormat = new Intl.DateTimeFormat('fr-BE', { month: 'long', year: 'numeric' })
+const dayFormat = new Intl.DateTimeFormat(localeTag(), { weekday: 'short', day: 'numeric', month: 'short' })
+const dateFormat = new Intl.DateTimeFormat(localeTag(), { day: 'numeric', month: 'long', year: 'numeric' })
+const shortFormat = new Intl.DateTimeFormat(localeTag(), { day: 'numeric', month: 'short' })
+const monthFormat = new Intl.DateTimeFormat(localeTag(), { month: 'long', year: 'numeric' })
 
 const parse = (iso: string) => new Date(`${iso.slice(0, 10)}T12:00:00`)
 export const formatDay = (iso: string) => dayFormat.format(parse(iso))
@@ -42,7 +43,7 @@ export function parseDuration(text: string, step = 15): number | null {
 }
 
 /** 150 → « 2,5 », for the duration field. */
-const inputFormat = new Intl.NumberFormat('fr-BE', { maximumFractionDigits: 2, useGrouping: false })
+const inputFormat = new Intl.NumberFormat(localeTag(), { maximumFractionDigits: 2, useGrouping: false })
 export const durationInput = (minutes: number) => inputFormat.format(minutes / 60)
 
 export function statementHref(billTo: string | null, from?: string | null, to?: string | null) {
@@ -53,12 +54,12 @@ export function statementHref(billTo: string | null, from?: string | null, to?: 
   return `/time_entries/statement?${params.toString()}`
 }
 
-const euroFormat = new Intl.NumberFormat('fr-BE', { style: 'currency', currency: 'EUR' })
-const euroRound = new Intl.NumberFormat('fr-BE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 })
+const euroFormat = new Intl.NumberFormat(localeTag(), { style: 'currency', currency: 'EUR' })
+const euroRound = new Intl.NumberFormat(localeTag(), { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 })
 /** 125050 → « 1 250,50 € »; `round` drops the cents for totals. */
 export const formatEuros = (cents: number, round = false) => (round ? euroRound : euroFormat).format(cents / 100)
 /** 1250 → « 12,5 », for the amount field. */
-export const amountInput = (cents: number) => new Intl.NumberFormat('fr-BE', { maximumFractionDigits: 2, useGrouping: false }).format(cents / 100)
+export const amountInput = (cents: number) => new Intl.NumberFormat(localeTag(), { maximumFractionDigits: 2, useGrouping: false }).format(cents / 100)
 /** « 12,50 » → 1250; null when unreadable. */
 export function parseAmount(text: string): number | null {
   const value = text.trim().replace(/\s/g, '').replace(',', '.').replace('€', '')

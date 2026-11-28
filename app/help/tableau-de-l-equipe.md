@@ -25,6 +25,7 @@ Chaque carte de l'équipe est un projet, posé dans une des six colonnes : Deman
 - Le **grand visage** est le Project Manager du projet ; les petits, les membres qui y travaillent.
 - « **12 j** » dit depuis quand le projet est dans sa colonne. Au-delà d'un mois, le chiffre s'allume : le projet s'enlise peut-être.
 - La **date promise** au client passe en rouge deux semaines avant l'échéance.
+- **Reste à facturer** : avec la formule Pro ou Team, ce que le budget du projet n'a pas encore facturé au client, hors TVA. Un clic ouvre son budget dans « Temps et dépenses ».
 - « Terminé » montre les projets terminés depuis moins de trois mois ; les plus anciens se déplient avec « Voir les … autres ».
 - Un projet **en veille** garde sa colonne et descend dans « En veille », toujours en bas de la colonne, en grisé. Glisse-le là pour le mettre en veille, ou ressors-le pour le réveiller. Un projet **sans suite** (offre refusée, pas de réponse) quitte la frise et se range sous elle, d'où on peut le reprendre.
 

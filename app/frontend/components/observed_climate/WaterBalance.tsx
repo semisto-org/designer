@@ -6,6 +6,7 @@ import { HelpButton } from '@/components/help/HelpButton'
 import { api } from '@/lib/api'
 import { formatArea, formatNumber, t } from '@/lib/i18n'
 import { pencilPath, washBar } from './model'
+import { localeTag } from '@/lib/locale'
 
 /** One month of WaterBalance::Model (mm). */
 export type BalanceMonth = {
@@ -56,7 +57,7 @@ const TOP = 10
 const SLOT = (RIGHT - LEFT) / 12
 // Pond water of the home page time-lapse: the design system has no blue token.
 const WATER = '#7fa7c2'
-const monthName = new Intl.DateTimeFormat('fr-BE', { month: 'long', timeZone: 'UTC' })
+const monthName = new Intl.DateTimeFormat(localeTag(), { month: 'long', timeZone: 'UTC' })
 const nameOf = (month: number) => monthName.format(Date.UTC(2001, month - 1, 1))
 
 /** "de juin à août", "en juillet": the span of consecutive months. */

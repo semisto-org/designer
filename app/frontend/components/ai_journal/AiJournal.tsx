@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/Button'
 import { api } from '@/lib/api'
 import { t } from '@/lib/i18n'
 import type { AiActionData } from '@/types/mcp'
+import { localeTag } from '@/lib/locale'
 
 type Page = { actions: AiActionData[]; nextBeforeId: number | null }
 
@@ -46,7 +47,7 @@ const ICONS: Record<string, typeof Bot> = {
   prepare_offline_site: WifiOff,
 }
 
-const relative = new Intl.RelativeTimeFormat('fr', { numeric: 'auto' })
+const relative = new Intl.RelativeTimeFormat(localeTag(), { numeric: 'auto' })
 
 export function timeAgo(iso: string): string {
   const seconds = (new Date(iso).getTime() - Date.now()) / 1000

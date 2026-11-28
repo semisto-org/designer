@@ -87,6 +87,11 @@ jobs:
       - name: Design guard
         run: npm run design:lint
 
+      # Every new or changed interface string in French and in Dutch
+      # (config/locales/<area>.fr.yml and <area>.nl.yml).
+      - name: Translation guard
+        run: npm run locales:parity
+
   mobile:
     runs-on: ubuntu-latest
     defaults:

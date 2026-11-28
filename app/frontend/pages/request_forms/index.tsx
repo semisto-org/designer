@@ -10,6 +10,7 @@ import { api } from '@/lib/api'
 import { t } from '@/lib/i18n'
 import { relativeTime } from '@/lib/relativeTime'
 import type { RequestAccount, RequestFormData, RequestStatus, RequestSummary } from '@/types/request_forms'
+import { localeTag } from '@/lib/locale'
 
 export const STATUS_TONE: Record<RequestStatus, string> = {
   new: 'bg-humus-100 text-humus-800',
@@ -85,7 +86,7 @@ function RequestList({ title, requests }: { title: string; requests: RequestSumm
                 <span className="block font-medium text-loam-900">{request.name}</span>
                 <span className="block text-sm text-loam-500">
                   {[request.address, request.parcels > 0 ? t('request_forms.index.parcels', { count: request.parcels }) : null,
-                    request.areaM2 ? t('request_forms.requests.area', { area: (request.areaM2 / 10_000).toLocaleString('fr-BE', { maximumFractionDigits: 2 }) }) : null,
+                    request.areaM2 ? t('request_forms.requests.area', { area: (request.areaM2 / 10_000).toLocaleString(localeTag(), { maximumFractionDigits: 2 }) }) : null,
                     relativeTime(request.createdAt)].filter(Boolean).join(' · ')}
                 </span>
                 {['new', 'called', 'visited'].includes(request.status) && !request.mapId && (

@@ -5,11 +5,12 @@ import { t } from '@/lib/i18n'
 import { useEditor } from '@/map/editor/EditorContext'
 import { soilActions } from '@/map/soil/store'
 import type { SoilSampleData } from '@/types/soil_photos'
+import { localeTag } from '@/lib/locale'
 
 const MAX_REPORTS = 10
 
 function formatSize(bytes: number): string {
-  return bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toLocaleString('fr-BE', { maximumFractionDigits: 1 })} Mo` : `${Math.max(1, Math.round(bytes / 1024))} Ko`
+  return bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toLocaleString(localeTag(), { maximumFractionDigits: 1 })} Mo` : `${Math.max(1, Math.round(bytes / 1024))} Ko`
 }
 
 /**

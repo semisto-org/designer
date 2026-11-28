@@ -10,6 +10,7 @@ import { harvestsActions } from '@/map/harvests/store'
 import { HarvestForm, harvestBody, SeasonDot, SeasonStrip } from '@/map/harvests/shared'
 import type { MapFeature } from '@/types'
 import type { HarvestInput, PlantHarvest, PlantHarvestsData } from '@/types/harvests'
+import { localeTag } from '@/lib/locale'
 
 /**
  * « Récoltes » on a fruit plant's sheet: its seasons side by side, what was
@@ -92,7 +93,7 @@ export default function HarvestsSection({ feature }: { feature: MapFeature }) {
                     <span className="font-medium">{formatDate(h.notedOn)}</span>
                     {' · '}{t(`plant_harvests.stages.${h.stage}`)}
                     {h.amount && <> · {t(`plant_harvests.amounts.${h.stage}.${h.amount}`)}</>}
-                    {h.quantityKg != null && <> · {t('plant_harvests.kg', { value: h.quantityKg.toLocaleString('fr-BE') })}</>}
+                    {h.quantityKg != null && <> · {t('plant_harvests.kg', { value: h.quantityKg.toLocaleString(localeTag()) })}</>}
                   </p>
                   {h.uses.length > 0 && <p className="text-loam-600">{h.uses.map((u) => t(`plant_harvests.uses.${u}`)).join(', ')}</p>}
                   {h.note && <p className="whitespace-pre-line text-loam-600">{h.note}</p>}

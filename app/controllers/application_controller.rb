@@ -3,6 +3,7 @@ class ApplicationController < ActionController::Base
   include Impersonation
   include ServesStoredFiles
   include IdempotentRequests
+  include Localized
 
   # Only allow modern browsers supporting webp images, web push, badges, import maps, CSS nesting, and CSS :has.
   # The phone app (MobileApp) is not a browser: no check for it.
@@ -14,6 +15,9 @@ class ApplicationController < ActionController::Base
   inertia_share do
     {
       currentUser: authenticated? ? Current.user.as_inertia : nil,
+      # The interface language (Localized) and the ones the switch offers.
+      locale: I18n.locale.to_s,
+      locales: I18n.available_locales.map(&:to_s),
       entitlements: authenticated? ? Current.user.entitlements.as_json : nil,
       impersonation: impersonation_props,
       # Other accounts signed in on this browser (« Changer de compte »).

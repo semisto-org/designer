@@ -1,3 +1,4 @@
+import { localeTag } from '../../lib/locale.ts'
 // Properties a plant may carry that no section of its sheet shows: written by
 // an AI through the MCP or brought by an import (« santé », « production
 // 2025 »…). Pure, no React: test/frontend/plants tests it.
@@ -33,7 +34,7 @@ function shown(value: unknown): string | null {
 export function otherProperties(properties: Record<string, unknown>): OtherProperty[] {
   return Object.keys(properties)
     .filter((key) => !SHOWN_PLANT_KEYS.has(key))
-    .sort((a, b) => a.localeCompare(b, 'fr'))
+    .sort((a, b) => a.localeCompare(b, localeTag()))
     .flatMap((key) => {
       const value = shown(properties[key])
       return value == null ? [] : [{ key, label: propertyLabel(key), value }]

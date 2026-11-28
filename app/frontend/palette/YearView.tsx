@@ -15,6 +15,7 @@ import { Pill } from '@/components/ui/Pill'
 import { t } from '@/lib/i18n'
 import { STRATA_COLORS } from '@/map/plants/strataColors'
 import { STRATA_ORDER, type PaletteRow } from '@/palette/table'
+import { localeTag } from '@/lib/locale'
 
 export type ThisMonth = {
   month: number
@@ -28,7 +29,7 @@ export type ThisMonth = {
 export function yearRows(rows: PaletteRow[]): PaletteRow[] {
   return rows
     .filter((row) => row.floweringMonths.length > 0 || row.harvestMonths.length > 0)
-    .sort((a, b) => rank(a.strata) - rank(b.strata) || a.name.localeCompare(b.name, 'fr'))
+    .sort((a, b) => rank(a.strata) - rank(b.strata) || a.name.localeCompare(b.name, localeTag()))
 }
 const rank = (strata: string) => { const i = STRATA_ORDER.indexOf(strata); return i < 0 ? STRATA_ORDER.length : i }
 

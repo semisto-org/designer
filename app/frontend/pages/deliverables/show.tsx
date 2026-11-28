@@ -18,6 +18,7 @@ import { PublicMapView } from '@/public_maps/PublicMapView'
 import type { DeliverableDocument, DeliverablePhoto, DeliverableProps, DeliverableSoilSample } from '@/types/collab'
 import type { DocumentKind } from '@/types/documents'
 import type { Map as MapLibreMap } from 'maplibre-gl'
+import { localeTag } from '@/lib/locale'
 
 /**
  * The client deliverable (/livrable/:token): the project's whole file, read
@@ -181,7 +182,7 @@ function Documents({ documents }: { documents: DeliverableDocument[] }) {
       const key = doc.tags[0] ?? ''
       groups.set(key, [...(groups.get(key) ?? []), doc])
     }
-    return [...groups.entries()].sort(([a], [b]) => (a === '' ? 1 : b === '' ? -1 : a.localeCompare(b, 'fr')))
+    return [...groups.entries()].sort(([a], [b]) => (a === '' ? 1 : b === '' ? -1 : a.localeCompare(b, localeTag())))
   }, [documents])
 
   return (

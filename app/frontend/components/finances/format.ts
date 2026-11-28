@@ -1,9 +1,10 @@
+import { localeTag } from '@/lib/locale'
 // Money and quantities for the financial dashboard (fr-BE, euros, no
 // cents: these are estimates).
 const NBSP = ' '
-const money = new Intl.NumberFormat('fr-BE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 })
-const integer = new Intl.NumberFormat('fr-BE', { maximumFractionDigits: 0 })
-const compact = new Intl.NumberFormat('fr-BE', { notation: 'compact', maximumFractionDigits: 1 })
+const money = new Intl.NumberFormat(localeTag(), { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 })
+const integer = new Intl.NumberFormat(localeTag(), { maximumFractionDigits: 0 })
+const compact = new Intl.NumberFormat(localeTag(), { notation: 'compact', maximumFractionDigits: 1 })
 
 export function formatMoney(value: number | null | undefined): string {
   if (value == null) return '—'

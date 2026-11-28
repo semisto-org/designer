@@ -9,9 +9,10 @@ import { formatNumber, t } from '@/lib/i18n'
 import { FrostWindow } from './FrostWindow'
 import { MonthlyChart } from './MonthlyChart'
 import { frostIsRare, wettestAndDriest, type ObservedClimateData, type ObservedClimateReport } from './model'
+import { localeTag } from '@/lib/locale'
 
 const POLL_MS = 15_000
-const monthName = new Intl.DateTimeFormat('fr-BE', { month: 'long', timeZone: 'UTC' })
+const monthName = new Intl.DateTimeFormat(localeTag(), { month: 'long', timeZone: 'UTC' })
 
 /**
  * « Le climat observé ici (1995–2024) »: thirty years of ERA5-Land at the

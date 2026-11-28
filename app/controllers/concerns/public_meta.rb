@@ -24,15 +24,26 @@ module PublicMeta
         { tag_name: "link", head_key: "canonical", rel: "canonical", href: url },
         { property: "og:type", head_key: "og:type", content: "website" },
         { property: "og:site_name", head_key: "og:site_name", content: SITE_NAME },
-        { property: "og:locale", head_key: "og:locale", content: "fr_BE" },
+        { property: "og:locale", head_key: "og:locale", content: "#{I18n.locale}_BE" },
         { property: "og:title", head_key: "og:title", content: title },
         { property: "og:description", head_key: "og:description", content: description },
         { property: "og:url", head_key: "og:url", content: url },
         { property: "og:image", head_key: "og:image", content: image || "#{request.base_url}/og-image.png" },
         { name: "twitter:card", head_key: "twitter:card", content: "summary_large_image" }
       ]
+      tags.concat(language_alternates)
       tags << { tag_name: "script", head_key: "ld-json", type: "application/ld+json", inner_content: json_ld } if json_ld
       tags
+    end
+
+    # A page of the public site in each language, for search engines
+    # (config/site_paths.yml); French is the default for other languages.
+    def language_alternates
+      page, = SitePaths.find(request.path)
+      return [] unless page
+      paths = SitePaths.all.fetch(page)
+      alternates = paths.map { |locale, path| { tag_name: "link", head_key: "alternate-#{locale}", rel: "alternate", hreflang: "#{locale}-BE", href: "#{request.base_url}#{path}" } }
+      alternates << { tag_name: "link", head_key: "alternate-default", rel: "alternate", hreflang: "x-default", href: "#{request.base_url}#{paths.fetch(:fr)}" }
     end
 
     def canonical_url

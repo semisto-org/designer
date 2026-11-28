@@ -1,8 +1,9 @@
 import { t } from '@/lib/i18n'
 import { duration } from '@/map/sun/geometry'
 import type { SunMonth } from '@/map/sun/types'
+import { localeTag } from '@/lib/locale'
 
-const monthName = new Intl.DateTimeFormat('fr-BE', { month: 'short' })
+const monthName = new Intl.DateTimeFormat(localeTag(), { month: 'short' })
 
 /**
  * The 21st of each month: hours of direct sun on the terrain (watercolour

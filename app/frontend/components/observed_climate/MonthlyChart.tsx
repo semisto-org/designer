@@ -2,6 +2,7 @@ import { useId } from 'react'
 import { formatMm, formatTemp } from '@/components/climate/format'
 import { t } from '@/lib/i18n'
 import { pencilPath, washBar, type ObservedMonth } from './model'
+import { localeTag } from '@/lib/locale'
 
 const W = 260
 const H = 140
@@ -13,7 +14,7 @@ const SLOT = (RIGHT - LEFT) / 12
 // Pond water of the home page time-lapse: the design system has no blue token.
 const WATER = '#7fa7c2'
 
-const monthName = new Intl.DateTimeFormat('fr-BE', { month: 'long', timeZone: 'UTC' })
+const monthName = new Intl.DateTimeFormat(localeTag(), { month: 'long', timeZone: 'UTC' })
 
 /**
  * Rain (watercolour bars) and temperature (pencil line over the wash of

@@ -8,6 +8,7 @@ import { t } from '@/lib/i18n'
 import { SLIDE_PROSE, slideSize } from './SlideBody'
 import { slideMarkdown, splitByHeadings } from './slideMarkdown'
 import type { PresentationStep } from './types'
+import { localeTag } from '@/lib/locale'
 
 /** As much as the server keeps of a slide (MapPresentation::MAX_BODY). */
 export const MAX_BODY = 20_000
@@ -71,7 +72,7 @@ export function SlideEditorDialog({ step, open, onClose, onSave, onSplit }: {
         <>
           <p className={clsx('mr-auto flex items-center gap-2 text-sm', tooLong ? 'text-clay-700' : 'text-loam-600')}>
             {!tooLong && <ClipboardPaste className="h-4 w-4 shrink-0" aria-hidden />}
-            {tooLong ? t('presentations.slide_editor.too_long', { max: MAX_BODY.toLocaleString('fr-BE') }) : t('presentations.slide_editor.paste_hint')}
+            {tooLong ? t('presentations.slide_editor.too_long', { max: MAX_BODY.toLocaleString(localeTag()) }) : t('presentations.slide_editor.paste_hint')}
           </p>
           {onSplit && sections >= 2 && (
             <Button variant="secondary" onClick={() => { window.clearTimeout(timer.current); saved.current = body; onSplit(body); onClose() }}>

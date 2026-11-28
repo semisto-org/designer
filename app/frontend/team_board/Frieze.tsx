@@ -1,6 +1,6 @@
 import { Link } from '@inertiajs/react'
 import clsx from 'clsx'
-import { ArrowDown, ArrowRight, ArrowUp, CalendarCheck, ChevronDown, ChevronsLeft, ChevronsRight, ChevronUp, CornerDownRight, ExternalLink, Moon, MoreHorizontal, Pencil, Plus, RotateCcw, Settings2, Sun, Trash2, Trees } from 'lucide-react'
+import { ArrowDown, ArrowRight, ArrowUp, CalendarCheck, ChevronDown, ChevronsLeft, ChevronsRight, ChevronUp, CornerDownRight, ExternalLink, Receipt, Moon, MoreHorizontal, Pencil, Plus, RotateCcw, Settings2, Sun, Trash2, Trees } from 'lucide-react'
 import { useEffect, useRef, useState, type DragEvent, type ReactNode } from 'react'
 import { Button } from '@/components/ui/Button'
 import { confirmAction } from '@/components/ui/confirm'
@@ -10,6 +10,7 @@ import { IconButton } from '@/components/ui/IconButton'
 import { MenuItem } from '@/components/ui/MenuItem'
 import { api } from '@/lib/api'
 import { t } from '@/lib/i18n'
+import { formatEuros } from '@/time_entries/format'
 import type { BoardPhase, BoardProject, BoardSection as Section } from '@/types/teamBoard'
 import { BoardSection, Faces, addDays, columnSections, daysBetween, formatDay, sectionsBase, useBoard, type ProjectChange } from './board'
 import { PhaseIcon, phaseTone } from './PhaseIcon'
@@ -312,6 +313,16 @@ function ProjectCard({ project, dragging, onDragStart, onDragEnd, onMove, onSett
               : t('team_board.frieze.promised', { date: formatDay(project.promisedOn) })}
           </span>
         </p>
+      )}
+      {project.leftToInvoiceCents != null && (
+        <Link
+          href={`/maps/${project.id}/time_entries#budget`} draggable={false}
+          className="flex items-center gap-1.5 text-sm text-loam-600 hover:text-prune-700"
+          title={t('team_board.frieze.left_to_invoice_hint')}
+        >
+          <Receipt className="h-4 w-4 shrink-0" aria-hidden />
+          <span className="min-w-0">{t('team_board.frieze.left_to_invoice', { amount: formatEuros(project.leftToInvoiceCents, true) })}</span>
+        </Link>
       )}
     </article>
   )

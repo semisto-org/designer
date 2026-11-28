@@ -26,7 +26,6 @@ fr:
       no_outline_hint: "trace son contour pour qu'il prenne vie"
       today: "aujourd'hui"
       year: "an %{year}"
-      grow_hint: "Survole une carte plantée : ses arbres poussent jusqu'à l'an 30."
     # The season's note under the title, one per month (January = 1).
     seasons:
       "1": "Plein hiver : la structure du terrain se lit le mieux quand les arbres sont nus."

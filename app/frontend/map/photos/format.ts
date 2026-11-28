@@ -1,5 +1,6 @@
 import { t } from '@/lib/i18n'
 import type { MapPhotoData } from '@/types/soil_photos'
+import { localeTag } from '@/lib/locale'
 
 /** "2,6 Mo" / "31 Mo": same rule as the server, so the limits read alike. */
 export function formatMegabytes(bytes: number): string {
@@ -9,9 +10,9 @@ export function formatMegabytes(bytes: number): string {
   return `${text} Mo`
 }
 
-const dayFormat = new Intl.DateTimeFormat('fr-BE', { day: 'numeric', month: 'long', year: 'numeric' })
-const monthFormat = new Intl.DateTimeFormat('fr-BE', { month: 'long', year: 'numeric' })
-const dateTimeFormat = new Intl.DateTimeFormat('fr-BE', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+const dayFormat = new Intl.DateTimeFormat(localeTag(), { day: 'numeric', month: 'long', year: 'numeric' })
+const monthFormat = new Intl.DateTimeFormat(localeTag(), { month: 'long', year: 'numeric' })
+const dateTimeFormat = new Intl.DateTimeFormat(localeTag(), { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })
 
 /**
  * The server sends ISO 8601 strings with the app's own offset (Brussels). We show the wall clock the

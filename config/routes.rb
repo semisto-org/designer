@@ -268,7 +268,13 @@ Rails.application.routes.draw do
   end
   # --- end relief-water ---
   # --- billing-site ---
-  # Public website (server-side meta tags, French URLs).
+  # Public website (server-side meta tags). French URLs below; the Dutch
+  # site has its own, under /nl/ (config/site_paths.yml, SitePaths).
+  SitePaths.all.each do |page, paths|
+    paths.except(:fr).each do |locale, path|
+      get path, to: "pages##{SitePaths::ACTIONS.fetch(page)}", defaults: { lang: locale.to_s }, as: :"#{locale}_#{page}_page"
+    end
+  end
   get "fonctionnalites", to: "pages#features", as: :features_page
   get "tarifs", to: "pages#pricing", as: :pricing
   get "carnets-ouverts", to: "pages#gallery", as: :gallery_page

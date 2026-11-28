@@ -5,6 +5,7 @@ import { Tape } from '@/components/site/Standouts'
 import { content, tf } from '@/lib/content'
 import { AddressDoor } from './AddressDoor'
 import garden from './garden.webp'
+import { sitePath } from '@/lib/sitePaths'
 
 // The example parcel, drawn over garden.webp (1200 × 900): a Walloon meadow
 // seen from the air (SPW orthophoto), planted with the time-lapse's watercolour
@@ -38,7 +39,7 @@ export function Hero() {
             <p className="mt-2 text-pretty leading-relaxed text-loam-600">{tf('site.home.hero.what.body')}</p>
             <p className="mt-5 flex flex-wrap gap-x-5 gap-y-1 text-sm">
               <Link href="/session/new" className="font-medium text-prune-600 underline-offset-4 hover:text-prune-800 hover:underline">{tf('site.home.hero.account')}</Link>
-              <Link href="/tarifs" className="font-medium text-prune-600 underline-offset-4 hover:text-prune-800 hover:underline">{tf('site.home.hero.pricing')}</Link>
+              <Link href={sitePath('pricing')} className="font-medium text-prune-600 underline-offset-4 hover:text-prune-800 hover:underline">{tf('site.home.hero.pricing')}</Link>
             </p>
           </div>
         </div>

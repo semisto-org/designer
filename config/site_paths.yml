@@ -1,0 +1,14 @@
+# The public website's addresses, per language (Michael, 2026-11-28: the
+# Dutch site lives under /nl/, with Dutch words). Read by config/routes.rb,
+# SitePaths (sitemap, hreflang) and the frontend (lib/sitePaths.ts), so a
+# page is renamed here only. The application itself keeps one address per
+# screen whatever the language.
+home: { fr: "/", nl: "/nl" }
+features: { fr: "/fonctionnalites", nl: "/nl/functies" }
+pricing: { fr: "/tarifs", nl: "/nl/prijzen" }
+gallery: { fr: "/carnets-ouverts", nl: "/nl/open-notitieboeken" }
+drone: { fr: "/mission-drone", nl: "/nl/dronevlucht" }
+open_source: { fr: "/open-source", nl: "/nl/open-source" }
+ecoconception: { fr: "/ecoconception", nl: "/nl/ecodesign" }
+privacy: { fr: "/confidentialite", nl: "/nl/privacy" }
+terms: { fr: "/conditions", nl: "/nl/voorwaarden" }

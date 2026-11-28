@@ -14,6 +14,7 @@ import { createVariant, deleteVariant, duplicateVariant, updateVariant } from '.
 import { compareWith as layOver, useCompared } from './compare'
 import { showVariant, useShownVariant, useVariants } from './store'
 import { ownCounts, variantOf, type MapVariant } from './variants'
+import { localeTag } from '@/lib/locale'
 
 /**
  * « Variantes »: several ideas for the same place (« Projet 1 », « Projet
@@ -33,7 +34,7 @@ export default function VariantsPanel() {
   // Tags still carried by planned elements outside any variant: the former « Version » picker.
   const tags = useMemo(
     () => tagCounts(editor.features.filter((f) => f.properties.status === 'active' && isPlanned(f.properties) && variantOf(f.properties) == null))
-      .filter(({ tag }) => !variants.some((v) => v.name.toLocaleLowerCase('fr') === tag.toLocaleLowerCase('fr'))),
+      .filter(({ tag }) => !variants.some((v) => v.name.toLocaleLowerCase(localeTag()) === tag.toLocaleLowerCase(localeTag()))),
     [editor.features, variants],
   )
   const [tag, setTag] = useState('')

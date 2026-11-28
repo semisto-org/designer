@@ -13,6 +13,7 @@ import { deletePhase, putAwayPhase, renameCurrentPhase, updatePhase } from './ap
 import { useVariants } from '@/map/variants/store'
 import { closePhase, loadPhases, openPhase, usePhases } from './store'
 import { phaseDate, PHASE_NAMES, type DesignPhase } from './types'
+import { localeTag } from '@/lib/locale'
 
 const NO_PHASES: DesignPhase[] = []
 
@@ -197,7 +198,7 @@ function PutAwayDialog({ open, current, busy, withVariants, onClose, onSubmit }:
     setNotes('')
     // The next stage of a usual design, after the one being put away.
     const names = PHASE_NAMES.map((key) => t(`design_phases.names.${key}`))
-    const index = names.findIndex((n) => n.toLocaleLowerCase('fr') === current.toLocaleLowerCase('fr'))
+    const index = names.findIndex((n) => n.toLocaleLowerCase(localeTag()) === current.toLocaleLowerCase(localeTag()))
     setNextName(index >= 0 && index < names.length - 1 ? names[index + 1] : '')
   }, [open, current])
 

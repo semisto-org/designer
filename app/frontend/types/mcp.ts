@@ -1,4 +1,5 @@
 import type { MapFeature } from '@/types'
+import { localeTag } from '@/lib/locale'
 
 /** Access an AI client is granted: read the maps, or read and post drafts. */
 export type AiAccessLevel = 'read' | 'drafts'
@@ -22,7 +23,7 @@ export const joinTeamNames = (names: string[]) =>
   names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} et ${names[names.length - 1]}`
 
 export const formatTrialDate = (iso: string) =>
-  new Intl.DateTimeFormat('fr-BE', { dateStyle: 'long' }).format(new Date(iso))
+  new Intl.DateTimeFormat(localeTag(), { dateStyle: 'long' }).format(new Date(iso))
 
 export type ApiTokenData = {
   id: number

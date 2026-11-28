@@ -3,8 +3,9 @@ import type { ReactNode } from 'react'
 import { t } from '@/lib/i18n'
 import { headingLabel } from '@/map/photos/format'
 import type { MapPhotoData, PhotoCameraData } from '@/types/soil_photos'
+import { localeTag } from '@/lib/locale'
 
-const number = new Intl.NumberFormat('fr-BE', { maximumFractionDigits: 1 })
+const number = new Intl.NumberFormat(localeTag(), { maximumFractionDigits: 1 })
 /** Diagonal of a 35 mm frame: the reference of « focal length in 35 mm ». */
 const FULL_FRAME_DIAGONAL_MM = 43.27
 /** Below this gimbal pitch the drone looks straight down at the ground. */

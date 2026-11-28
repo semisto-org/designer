@@ -9,10 +9,11 @@ import { biggestLoss, clock, duration } from '@/map/sun/geometry'
 import { SEASON_COLORS, SunDiagram } from '@/map/sun/SunDiagram'
 import { SunMonths } from '@/map/sun/SunMonths'
 import type { SunPath, SunReport } from '@/map/sun/types'
+import { localeTag } from '@/lib/locale'
 
 export const SUN_HELP_SLUG = 'le-soleil-et-l-horizon'
 
-const monthName = new Intl.DateTimeFormat('fr-BE', { month: 'long' })
+const monthName = new Intl.DateTimeFormat(localeTag(), { month: 'long' })
 
 /**
  * "Soleil": the horizon seen from the terrain with the sun's paths through

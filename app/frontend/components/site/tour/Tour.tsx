@@ -8,6 +8,7 @@ import { loadAtlases } from '@/public_maps/gardenLayer'
 import type { PublicMapProps } from '@/types/collab'
 import { TourPainter, type TourLabels } from './paint'
 import { factsOf, progressAt, sceneAt, sceneOf, type Facts, type NoteKey, type Scene, type TourFeature } from './scene'
+import { localeTag } from '@/lib/locale'
 
 export type TourMap = PublicMapProps & { path: string }
 
@@ -16,7 +17,7 @@ type Chapter = { id: string; number: string; title: string; intro: string; stati
 
 /** The canvas's words, filled in with what was measured on this map. */
 function labelsFor(facts: Facts): TourLabels {
-  const count = (n: number) => new Intl.NumberFormat('fr-BE').format(n)
+  const count = (n: number) => new Intl.NumberFormat(localeTag()).format(n)
   const key = (name: string, plain: boolean) => `site.features.canvas.${name}${plain ? '_plain' : ''}`
   const labels: Partial<TourLabels> = { north: tf('site.features.canvas.north') }
   const notes: Record<NoteKey, string> = {

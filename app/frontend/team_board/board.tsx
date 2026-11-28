@@ -3,6 +3,7 @@ import { createContext, useContext, type ReactNode } from 'react'
 import { Avatar } from '@/collab/Avatar'
 import { api } from '@/lib/api'
 import type { BoardPerson, BoardPhase, BoardProject, BoardSection, ClosedReason, StepKind } from '@/types/teamBoard'
+import { localeTag } from '@/lib/locale'
 
 /** What every part of the team board shares: the team, today, its people, and how to save a project. */
 export type BoardContextValue = {
@@ -78,7 +79,7 @@ export const addDays = (iso: string, days: number) => {
 
 export const daysBetween = (from: string, to: string) => Math.round((toDate(to).getTime() - toDate(from).getTime()) / 86_400_000)
 
-const shortDay = new Intl.DateTimeFormat('fr-BE', { day: 'numeric', month: 'short' })
+const shortDay = new Intl.DateTimeFormat(localeTag(), { day: 'numeric', month: 'short' })
 /** « 20 oct. » */
 export const formatDay = (iso: string) => shortDay.format(toDate(iso))
 

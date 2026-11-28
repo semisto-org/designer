@@ -14,6 +14,7 @@ import { t } from '@/lib/i18n'
 import { relativeTime } from '@/lib/relativeTime'
 import type { TeamNotesApi } from '@/lib/teamNotes'
 import type { TeamNote as TeamNoteData } from '@/types/journey'
+import { currentLocale, localeTag } from '@/lib/locale'
 
 const DEBOUNCE_MS = 900
 const MAX_LENGTH = 20_000
@@ -129,7 +130,7 @@ export function TeamNote({ notes, section }: { notes: TeamNotesApi; section: str
     shouldRerenderOnTransaction: false,
     editorProps: {
       attributes: {
-        lang: 'fr', class: clsx(PROSE, notes.canEdit && 'min-h-24'),
+        lang: currentLocale(), class: clsx(PROSE, notes.canEdit && 'min-h-24'),
         'aria-label': t(notes.teamName ? 'journey.project.team_notes.title_team' : 'journey.project.team_notes.title_pro'),
       },
     },
@@ -223,7 +224,7 @@ export function TeamNote({ notes, section }: { notes: TeamNotesApi; section: str
                 <Button size="sm" variant="ghost" onClick={() => void save()}>{t('journey.project.retry')}</Button>
               </span>
             )}
-            {tooLong && <span className="text-clay-600">{t('journey.project.team_notes.too_long', { max: MAX_LENGTH.toLocaleString('fr-BE') })}</span>}
+            {tooLong && <span className="text-clay-600">{t('journey.project.team_notes.too_long', { max: MAX_LENGTH.toLocaleString(localeTag()) })}</span>}
           </span>
         ) : (
           <span>{t('journey.project.team_notes.read_only')}</span>

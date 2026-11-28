@@ -1,4 +1,4 @@
-# Dutch twin of the keys added to offers.fr.yml.
+# Dutch interface strings of the offer builder (twin of offers.fr.yml), translated as keys are added or changed.
 nl:
   offers:
     live:

@@ -12,6 +12,7 @@ import { useEditor } from '@/map/editor/EditorContext'
 import { LAYER_COLORS } from '@/map/layers/features'
 import type { DeliverableCounts, PublicMapProps, PublicationData, PublicationOptions } from '@/types/collab'
 import { formatDateTime } from './time'
+import { sitePath } from '@/lib/sitePaths'
 
 /**
  * "Publier": the two publications of a map, side by side. « Plan public »
@@ -192,7 +193,7 @@ export function PublicationPanel({ kind }: { kind: PublicationKind }) {
         <div className="space-y-2 rounded-lg bg-prune-50 p-3 text-sm text-prune-800">
           <p className="flex items-center gap-1.5 font-medium"><Lock className="h-4 w-4" aria-hidden />{t('deliverables.panel.locked_title')}</p>
           <p>{t(live ? 'deliverables.panel.locked_live' : 'deliverables.panel.locked')}</p>
-          <a href="/tarifs" className={buttonClass('secondary', 'sm')}>{t('deliverables.panel.see_plans')}</a>
+          <a href={sitePath('pricing')} className={buttonClass('secondary', 'sm')}>{t('deliverables.panel.see_plans')}</a>
         </div>
       ) : (
       <form

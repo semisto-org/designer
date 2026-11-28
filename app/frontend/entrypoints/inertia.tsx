@@ -6,6 +6,7 @@ import PublicLayout from '@/layouts/PublicLayout'
 import ImpersonationFrame from '@/components/admin/ImpersonationBanner'
 import { installStaleChunkReload } from '@/lib/staleChunks'
 import { pendingWrites } from '@/lib/saveStatus'
+import { loadLocale } from '@/lib/i18n'
 
 // A tab left open across a deploy reloads itself instead of breaking.
 installStaleChunkReload(pendingWrites)
@@ -23,7 +24,8 @@ router.on('navigate', (event) => {
   flash?.track?.forEach((item) => track(item.event, item.props))
 })
 
-void createInertiaApp({
+// A page in Dutch loads its strings before the first render (lib/i18n).
+void loadLocale({ nl: () => import('virtual:rails-locale/nl') }).then(() => createInertiaApp({
   pages: '../pages',
   strictMode: true,
   title: (title) => (title ? `${title} · Semisto Terranova` : 'Semisto Terranova'),
@@ -40,7 +42,7 @@ void createInertiaApp({
     },
     visitOptions: () => ({ queryStringArrayFormat: 'brackets' }),
   },
-})
+}))
   // The server writes some texts into the HTML for readers without JavaScript
   // (views/pages/_legal_text): the React page shows them from here on.
   .then(() => document.getElementById('prerendered')?.remove())

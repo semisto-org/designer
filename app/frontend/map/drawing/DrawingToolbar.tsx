@@ -26,6 +26,7 @@ import { ZoneTool } from '@/map/zones/ZoneTool'
 import { BubbleTool } from '@/map/tracing/BubbleTool'
 import { useSheet } from '@/map/tracing/store'
 import type { ElementSpec } from '@/types/drawing'
+import { localeTag } from '@/lib/locale'
 
 function ToolButton({ icon: Icon, label, hint, active, onClick }: { icon: LucideIcon; label: string; hint: string; active: boolean; onClick: () => void }) {
   return (
@@ -152,7 +153,7 @@ export default function DrawingToolbar() {
         geometry = contour.geometry
         created = t('relief.contour.created', {
           kind: t(`editor.kinds.${spec.kind}`),
-          elevation: contour.elevationM.toLocaleString('fr-BE', { maximumFractionDigits: 1 }),
+          elevation: contour.elevationM.toLocaleString(localeTag(), { maximumFractionDigits: 1 }),
           length: formatLength(measure(contour.geometry).length),
         })
         break

@@ -1,4 +1,5 @@
 import type { Feature, FeatureCollection, Geometry } from 'geojson'
+import { localeTag } from '../../lib/locale.ts'
 
 /** A design phase put away (MapPhase#as_json). */
 export type DesignPhase = {
@@ -117,4 +118,4 @@ export function phaseCollection(phase: OpenPhase, compare: PhaseCompare = phase.
 /** Suggested names for the next phase, in the order a design usually goes. */
 export const PHASE_NAMES = ['esquisse', 'avant_projet', 'projet_detaille', 'plan_de_plantation'] as const
 
-export const phaseDate = (iso: string) => new Date(iso).toLocaleDateString('fr-BE', { day: 'numeric', month: 'long', year: 'numeric' })
+export const phaseDate = (iso: string) => new Date(iso).toLocaleDateString(localeTag(), { day: 'numeric', month: 'long', year: 'numeric' })

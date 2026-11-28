@@ -55,6 +55,9 @@ class User < ApplicationRecord
   # Who the person designs for (welcome page, « Mon compte »). Null until chosen.
   ACCOUNT_KINDS = %w[individual professional].freeze
   validates :account_kind, inclusion: { in: ACCOUNT_KINDS }, allow_nil: true
+  # The interface language (Localized): a new account takes the one it signed up in.
+  attribute :locale, :string, default: -> { I18n.locale.to_s }
+  validates :locale, inclusion: { in: ->(_) { I18n.available_locales.map(&:to_s) } }
   # A professional's VAT (BCE) number, for correct invoices; stored as BE0123456789.
   normalizes :vat_number, with: ->(number) { Billing::VatNumber.normalize(number) || number.to_s.strip.presence }
   validate :vat_number_recognised

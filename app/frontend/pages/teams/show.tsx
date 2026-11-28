@@ -11,10 +11,11 @@ import { Field, Input, Select } from '@/components/ui/Field'
 import { formatArea, t } from '@/lib/i18n'
 import { relativeTime } from '@/lib/relativeTime'
 import type { TeamBilling, TeamInvitation, TeamMap, TeamMember, TeamPageProps, TeamRole } from '@/types/teams'
+import { localeTag } from '@/lib/locale'
 
-const dateFormat = new Intl.DateTimeFormat('fr-BE', { day: 'numeric', month: 'long', year: 'numeric' })
+const dateFormat = new Intl.DateTimeFormat(localeTag(), { day: 'numeric', month: 'long', year: 'numeric' })
 const formatDate = (iso: string) => dateFormat.format(new Date(iso))
-const dateTimeFormat = new Intl.DateTimeFormat('fr-BE', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+const dateTimeFormat = new Intl.DateTimeFormat(localeTag(), { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })
 const formatDateTime = (iso: string) => dateTimeFormat.format(new Date(iso))
 
 /** A team's page: members and roles, invitations, the team's maps, leaving. */

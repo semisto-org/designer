@@ -51,7 +51,9 @@ export function PaletteTable({ groups, settings, canEdit, suppliers, onOpen, onS
   const span = columns.length + (selecting ? 1 : 0)
   // Without a fit column, an invasive or toxic plant says so under its name.
   const flagInName = !columns.includes('fit')
-  const [frame, more] = useMoreToTheRight()
+  const [frame, more, scrolled] = useMoreToTheRight()
+  // The plant column stays put while the rest slides under it: once scrolled, its right edge says so.
+  const stickyLeft = clsx(selecting ? 'left-10 print:left-0' : 'left-0', scrolled && STICKY_EDGE)
 
   return (
     <div className="relative">
@@ -76,7 +78,7 @@ export function PaletteTable({ groups, settings, canEdit, suppliers, onOpen, onS
                 <th
                   key={column} scope="col"
                   aria-sort={sorted ? (settings.sort.dir === 'asc' ? 'ascending' : 'descending') : undefined}
-                  className={clsx('border-b border-loam-900/10 px-3 py-2.5 font-medium text-loam-600', NUMERIC.has(column) ? 'text-right' : 'text-left', column === 'name' && clsx('sticky z-10 bg-loam-50', selecting ? 'left-10 print:left-0' : 'left-0'))}
+                  className={clsx('border-b border-loam-900/10 px-3 py-2.5 font-medium text-loam-600', NUMERIC.has(column) ? 'text-right' : 'text-left', column === 'name' && clsx('sticky z-10 bg-loam-50', stickyLeft))}
                 >
                   <button
                     type="button" onClick={() => onSort(column)}
@@ -98,7 +100,8 @@ export function PaletteTable({ groups, settings, canEdit, suppliers, onOpen, onS
               {grouped && (
                 <tr className="bg-prune-50/40">
                   <th colSpan={span} scope="colgroup" className="px-3 pb-1.5 pt-4 text-left">
-                    <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                    {/* The band spans every column but says everything on its left: it stays in view when the table scrolls sideways. */}
+                    <span className="sticky left-3 flex w-fit max-w-[calc(100vw-4rem)] flex-wrap items-baseline gap-x-3 gap-y-1">
                       <span className="inline-flex items-center gap-2 font-serif text-lg font-semibold text-prune-800">
                         {settings.group_by === 'strata' && group.key && <StrataDot strata={group.key as Strata} />}
                         {groupLabel(settings.group_by, group.key)}
@@ -127,7 +130,7 @@ export function PaletteTable({ groups, settings, canEdit, suppliers, onOpen, onS
                       </td>
                     )}
                     {columns.map((column) => (
-                      <Cell key={column} row={row} column={column} canEdit={canEdit && row.speciesId != null} suppliers={suppliers} onOpen={onOpen} onEdit={onEdit} stickyLeft={selecting ? 'left-10 print:left-0' : 'left-0'} on={on} flagInName={flagInName} />
+                      <Cell key={column} row={row} column={column} canEdit={canEdit && row.speciesId != null} suppliers={suppliers} onOpen={onOpen} onEdit={onEdit} stickyLeft={stickyLeft} on={on} flagInName={flagInName} />
                     ))}
                   </tr>
                 )
@@ -140,7 +143,7 @@ export function PaletteTable({ groups, settings, canEdit, suppliers, onOpen, onS
             <tr className="border-t-2 border-loam-900/15 bg-loam-50/80 font-semibold text-loam-900">
               {selecting && <td className="sticky left-0 w-10 bg-loam-50 print:hidden" />}
               {columns.map((column, i) => (
-                <td key={column} className={clsx('px-3 py-2.5 tabular-nums', NUMERIC.has(column) ? 'text-right' : 'text-left', i === 0 && clsx('sticky bg-loam-50', selecting ? 'left-10 print:left-0' : 'left-0'))}>
+                <td key={column} className={clsx('px-3 py-2.5 tabular-nums', NUMERIC.has(column) ? 'text-right' : 'text-left', i === 0 && clsx('sticky bg-loam-50', stickyLeft))}>
                   {i === 0 ? t('plant_palette.totals') : column in grand ? displayTotal(column, grand[column]) : ''}
                 </td>
               ))}
@@ -155,14 +158,21 @@ export function PaletteTable({ groups, settings, canEdit, suppliers, onOpen, onS
   )
 }
 
-/** A ref for a scrolling frame, and whether some of its content is still hidden to the right. */
+/** The right edge of the sticky plant column once the table has scrolled sideways: a thin line and a soft shade over what slides under it. */
+const STICKY_EDGE = 'after:pointer-events-none after:absolute after:inset-y-0 after:left-full after:w-2 after:border-l after:border-loam-900/15 after:bg-gradient-to-r after:from-loam-900/[0.08] after:to-transparent print:after:hidden'
+
+/** A ref for a scrolling frame, whether some of its content is still hidden to the right, and whether it has scrolled away from the left. */
 function useMoreToTheRight() {
   const frame = useRef<HTMLDivElement>(null)
   const [more, setMore] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
   useEffect(() => {
     const el = frame.current
     if (!el) return
-    const measure = () => setMore(el.scrollLeft + el.clientWidth < el.scrollWidth - 1)
+    const measure = () => {
+      setMore(el.scrollLeft + el.clientWidth < el.scrollWidth - 1)
+      setScrolled(el.scrollLeft > 0)
+    }
     measure()
     el.addEventListener('scroll', measure, { passive: true })
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure)
@@ -170,7 +180,7 @@ function useMoreToTheRight() {
     if (el.firstElementChild) observer?.observe(el.firstElementChild)
     return () => { el.removeEventListener('scroll', measure); observer?.disconnect() }
   }, [])
-  return [frame, more] as const
+  return [frame, more, scrolled] as const
 }
 
 function Cell({ row, column, canEdit, suppliers, onOpen, onEdit, stickyLeft, on, flagInName }: {

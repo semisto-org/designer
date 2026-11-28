@@ -1,5 +1,4 @@
 import { Link } from '@inertiajs/react'
-import { useState } from 'react'
 import { formatArea, t } from '@/lib/i18n'
 import { relativeTime } from '@/lib/relativeTime'
 import type { ListedMap } from '@/types/teams'
@@ -11,18 +10,13 @@ import { TerrainSketch } from './TerrainSketch'
 
 /** A map pinned in the notebook: its terrain sketch, step and palette. */
 export function MapCard({ map, showOwner = false, headingLevel = 'h2' }: { map: ListedMap; showOwner?: boolean; headingLevel?: 'h2' | 'h3' }) {
-  const [grown, setGrown] = useState(false)
   const Title = headingLevel
   return (
     <Link
       href={`/maps/${map.id}`}
-      onMouseEnter={() => setGrown(true)}
-      onMouseLeave={() => setGrown(false)}
-      onFocus={() => setGrown(true)}
-      onBlur={() => setGrown(false)}
       className="flex h-full flex-col overflow-hidden rounded-2xl border border-loam-200 bg-[#fffdf7] shadow-[0_1px_0_var(--color-loam-200)] transition duration-500 ease-out hover:-translate-y-0.5 hover:shadow-[0_16px_30px_-22px_rgba(60,50,30,.55)] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-prune-600 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
     >
-      <TerrainSketch map={map} grown={grown} className="block aspect-[16/10] w-full border-b border-dashed border-loam-200" />
+      <TerrainSketch map={map} className="block aspect-[16/10] w-full border-b border-dashed border-loam-200" />
       <div className="flex flex-1 flex-col gap-2.5 px-[18px] pt-3.5 pb-4">
         <Title className="truncate font-serif text-xl leading-tight font-semibold">{map.name}</Title>
         <StagePath stage={map.stage} small />

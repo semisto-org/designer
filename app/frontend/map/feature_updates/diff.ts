@@ -1,3 +1,4 @@
+import { localeTag } from '../../lib/locale.ts'
 // Pure helpers for the review of the changes an AI proposed to elements
 // already on the map (Maps::FeatureUpdatesController). No React, no i18n:
 // the components turn these into words, and test/frontend tests them.
@@ -94,7 +95,7 @@ export function shownValue(change: FeatureUpdateChange, side: 'before' | 'after'
   if (Array.isArray(value)) return { kind: 'text', text: value.map((v) => (v && typeof v === 'object' ? JSON.stringify(v) : String(v))).join(', ') }
   if (typeof value === 'string' && DATE.test(value)) {
     const date = new Date(`${value}T12:00:00Z`)
-    return { kind: 'text', text: new Intl.DateTimeFormat('fr-BE', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(date) }
+    return { kind: 'text', text: new Intl.DateTimeFormat(localeTag(), { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(date) }
   }
   if (typeof value === 'object') return { kind: 'text', text: JSON.stringify(value) }
   return { kind: 'text', text: String(value) }

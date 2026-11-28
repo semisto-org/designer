@@ -1,6 +1,7 @@
 import { t } from '@/lib/i18n'
+import { localeTag } from '@/lib/locale'
 
-const dateFormat = new Intl.DateTimeFormat('fr-BE', { weekday: 'long', day: 'numeric', month: 'long' })
+const dateFormat = new Intl.DateTimeFormat(localeTag(), { weekday: 'long', day: 'numeric', month: 'long' })
 
 /** Today's date and what the season invites to look at, hand-written. */
 export function SeasonNote({ now = new Date() }: { now?: Date }) {
