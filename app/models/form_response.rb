@@ -5,6 +5,9 @@
 # Without one (the link had no map, or a map outside the team) it waits in
 # the team's « À rattacher » list until someone files it.
 class FormResponse < ApplicationRecord
+  include MapActivity
+  map_activity :forms
+
   # The hidden field of the form that carries the map's id.
   MAP_FIELDS = %w[carte map map_id].freeze
   MAP_FIELD = MAP_FIELDS.first

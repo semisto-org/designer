@@ -1,7 +1,9 @@
-import { Head, Link } from '@inertiajs/react'
+import { Head, Link, router, usePage } from '@inertiajs/react'
 import clsx from 'clsx'
 import { ChevronDown, ExternalLink, FileText, MessageSquareText, Settings2 } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { FocusFaces } from '@/collab/presence/PresenceAvatars'
+import { setHere } from '@/collab/presence/presence'
 import { CopyField } from '@/components/CopyField'
 import { HelpButton } from '@/components/help/HelpButton'
 import { MapViewHeader } from '@/components/map_views/MapViews'
@@ -13,6 +15,8 @@ import { t } from '@/lib/i18n'
 import { relativeTime } from '@/lib/relativeTime'
 import type { MapFormLink, MapFormResponse, MapFormsPageProps } from '@/types/forms'
 import { localeTag } from '@/lib/locale'
+import { useMapActivity } from '@/lib/mapActivity'
+import type { SharedProps } from '@/types'
 
 const longDate = (iso: string) => new Date(iso).toLocaleDateString(localeTag(), { day: 'numeric', month: 'long', year: 'numeric' })
 
@@ -28,6 +32,12 @@ export default function MapForms({ map, team, connected, canEdit, forms, respons
     return asked ?? responses[0]?.id ?? null
   })
   const manage = team ? `/teams/${team.id}/forms` : '/teams'
+
+  // A client's answer filed here while the page is open arrives without a
+  // reload, and each answer shows who of the team is reading it.
+  const userId = usePage<SharedProps>().props.currentUser?.id
+  useMapActivity(map.id, 'forms', userId, () => router.reload({ only: ['responses', 'forms'] }))
+  useEffect(() => { setHere({ focus: openId ? `answer:${openId}` : null }) }, [openId])
 
   return (
     <div>
@@ -147,6 +157,7 @@ function Answer({ mapId, response, open, onToggle }: { mapId: number; response: 
             {t('forms.map.received_on', { date: longDate(response.submittedAt), when: relativeTime(response.submittedAt) })}
           </span>
         </span>
+        <FocusFaces page="forms" focus={`answer:${response.id}`} always />
         <ChevronDown className={clsx('h-4 w-4 shrink-0 text-loam-400 transition-transform', open && 'rotate-180')} aria-hidden />
       </button>
       {open && (

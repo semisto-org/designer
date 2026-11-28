@@ -19,6 +19,7 @@ En visio, sur le terrain avec un collègue resté au bureau, ou à deux sur un m
 - **Mise en œuvre** : les phases et les éléments qu'on y range, ici ou depuis la carte.
 - **Temps et dépenses** : les heures, les kilomètres, les dépenses et les factures que l'autre note, et le budget du projet.
 - **Tableau financier** : chaque chiffre que l'autre change. Comme pour l'offre, rien n'est écrasé si vous enregistrez au même moment.
+- **Formulaires** : la réponse d'un client à un formulaire Tally arrive dès qu'il l'envoie, et chacun voit qui de l'équipe lit quelle réponse.
 - La **discussion** de la carte et les documents écrits à plusieurs, comme avant.
 
 Si ta connexion a coupé un moment (ordinateur en veille, wifi, onglet resté derrière la visio), la carte rattrape seule ce qui a changé pendant ton absence dès que tu y reviens.

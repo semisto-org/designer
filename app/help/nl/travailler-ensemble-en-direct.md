@@ -19,6 +19,7 @@ In een videogesprek, op het terrein met een collega op kantoor, of met twee aan 
 - **Uitvoering**: de fasen en de elementen die erin ondergebracht worden, hier of vanaf de kaart.
 - **Tijd en uitgaven**: de uren, kilometers, uitgaven en facturen die de ander noteert, en het budget van het project.
 - **Financieel overzicht**: elk getal dat de ander wijzigt. Net als bij de offerte wordt er niets overschreven als jullie op hetzelfde moment bewaren.
+- **Formulieren**: het antwoord van een klant op een Tally-formulier komt binnen zodra die het verstuurt, en iedereen ziet wie van het team welk antwoord leest.
 - De **discussie** van de kaart en de documenten die met meerderen geschreven worden, zoals voorheen.
 
 Viel je verbinding even weg (computer in slaap, wifi, tabblad achter het videogesprek), dan haalt de kaart zelf in wat er intussen veranderd is zodra je terugkomt.
