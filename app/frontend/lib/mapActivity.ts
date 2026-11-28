@@ -1,11 +1,11 @@
 import { useEffect, useRef } from 'react'
 import { cable } from '@/lib/cable'
 
-export type ActivityScope = 'photos' | 'documents' | 'palette' | 'offer'
+export type ActivityScope = 'photos' | 'documents' | 'palette' | 'offer' | 'tasks'
 
 export interface ActivityMessage {
   scope: ActivityScope
-  /** The record: « map_photo », « photo_album », « map_document », « palette_item », « offer », « offer_version ». */
+  /** The record: « map_photo », « photo_album », « map_document », « palette_item », « offer », « offer_version », « task », « task_list ». */
   type: string
   action: 'create' | 'update' | 'destroy'
   id: number

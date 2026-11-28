@@ -7,6 +7,9 @@
 # says when the map shows it done (TaskList::Defaults). A task can be about
 # elements of its map (« Tailler les pommiers 7 et 9 »): `features`.
 class Task < ApplicationRecord
+  include MapActivity
+  map_activity :tasks
+
   include MapFeature::Tags
 
   TITLE_MAX_LENGTH = 200

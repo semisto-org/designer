@@ -23,4 +23,14 @@ class MapActivityChannelTest < ActionCable::Channel::TestCase
     album.destroy!
     assert_equal "destroy", JSON.parse(broadcasts(stream).last)["action"]
   end
+
+  test "a task and its list are announced on the tasks shelf" do
+    map = maps(:ahinvaux)
+    stream = MapActivityChannel.broadcasting_for(map)
+    list = map.task_lists.create!(name: "Eau")
+    assert_equal [ "tasks", "task_list", "create" ], JSON.parse(broadcasts(stream).last).values_at("scope", "type", "action")
+
+    task = list.tasks.create!(title: "Creuser la mare")
+    assert_equal [ "tasks", "task", task.id ], JSON.parse(broadcasts(stream).last).values_at("scope", "type", "id")
+  end
 end
