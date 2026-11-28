@@ -35,6 +35,8 @@ interface State {
   cursors: string[]
   /** What the others asked of this tab: its view, its cursor. */
   watchers: Record<string, { view: boolean; cursor: boolean }>
+  /** The live connection: false while it is cut (Wi-Fi, sleep), null before the first one. */
+  online: boolean | null
 }
 
 /** Soft tones, one per person (by their id), the same in every tab. */
@@ -46,7 +48,7 @@ const FORGET_MS = 45_000
 
 export const clientId = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
 
-let state: State = { mapId: null, page: null, peers: [], following: null, cursors: [], watchers: {} }
+let state: State = { mapId: null, page: null, peers: [], following: null, cursors: [], watchers: {}, online: null }
 const listeners = new Set<() => void>()
 const moveListeners = new Set<(peer: Peer) => void>()
 let subscription: Subscription | null = null
@@ -55,6 +57,9 @@ let here: { selectedId: number | null; focus: string | null } = { selectedId: nu
 let replyTimer: number | undefined
 let myUserId: number | null = null
 let joins = 0
+// The person followed while their tab reloads: their next tab is followed again.
+let lost: { userId: number; until: number } | null = null
+const LOST_MS = 30_000
 
 function set(patch: Partial<State>) {
   state = { ...state, ...patch }
@@ -74,6 +79,28 @@ export function usePresence(): State {
 
 export function getPresence(): State {
   return state
+}
+
+const focusListeners = new Set<(focus: string | null) => void>()
+
+/**
+ * « Suivre » off the map: called with what the followed person opened on
+ * this same page (a task, a species, a section), so the page opens it too.
+ */
+export function onFollowFocus(listener: (focus: string | null) => void) {
+  focusListeners.add(listener)
+  return () => {
+    focusListeners.delete(listener)
+  }
+}
+
+/** Tells the page's listeners, then brings the row on screen. */
+export function showFollowedFocus(focus: string | null) {
+  focusListeners.forEach((listener) => listener(focus))
+  if (!focus) return
+  window.setTimeout(() => {
+    document.querySelector(`[data-presence="${CSS.escape(focus)}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }, 150)
 }
 
 /** Called with a followed tab's view or cursor as it moves. */
@@ -108,8 +135,19 @@ export function joinPresence(mapId: number, page: string, userId: number): () =>
   if (!subscription) {
     subscription = cable().subscriptions.create(
       { channel: 'MapPresenceChannel', map_id: mapId, client: clientId },
-      { connected: sayHere, received },
+      {
+        connected() {
+          set({ online: true })
+          sayHere()
+        },
+        disconnected() {
+          if (subscription) set({ online: false })
+        },
+        received,
+      },
     )
+    window.addEventListener('offline', wentOffline)
+    window.addEventListener('online', cameBack)
     heartbeat = window.setInterval(() => {
       sayHere()
       forgetSilent()
@@ -127,11 +165,28 @@ export function joinPresence(mapId: number, page: string, userId: number): () =>
   }
 }
 
+function wentOffline() {
+  if (subscription) set({ online: false })
+}
+
+// The network is back: reconnect now rather than at Action Cable's next try.
+function cameBack() {
+  const { connection } = cable() as unknown as { connection: { isOpen(): boolean; reopen(): void } }
+  if (connection.isOpen()) {
+    set({ online: true })
+    sayHere()
+  } else {
+    connection.reopen()
+  }
+}
+
 function leave() {
+  window.removeEventListener('offline', wentOffline)
+  window.removeEventListener('online', cameBack)
   subscription?.unsubscribe()
   subscription = null
   window.clearInterval(heartbeat)
-  set({ mapId: null, page: null, peers: [], following: null, cursors: [], watchers: {} })
+  set({ mapId: null, page: null, peers: [], following: null, cursors: [], watchers: {}, online: null })
 }
 
 /** Where this tab is: the element it selected, the row it opened. */
@@ -142,8 +197,12 @@ export function setHere(next: { selectedId?: number | null; focus?: string | nul
   sayHere()
 }
 
-/** « Suivre sa vue »: this map follows that tab's view (null stops). */
+/**
+ * « Suivre » : this tab follows that tab (null stops) — its view on the
+ * map, the views it goes to, what it opens there (useFollowAlong).
+ */
 export function follow(client: string | null) {
+  if (client === null) lost = null
   const previous = state.following
   if (previous === client) return
   set({ following: client })
@@ -198,6 +257,10 @@ function received(message: Message) {
         view: known?.view ?? null, cursor: known?.cursor ?? null, cursorAt: known?.cursorAt ?? 0,
       }
       set({ peers: [...state.peers.filter((p) => p.client !== message.client), peer] })
+      if (!known && lost && lost.userId === peer.user.id && now < lost.until) {
+        lost = null
+        follow(peer.client)
+      }
       // Someone new: tell them we are here too, without everyone answering at once.
       if (!known) {
         window.clearTimeout(replyTimer)
@@ -233,6 +296,8 @@ function received(message: Message) {
 
 function forget(clients: string[]) {
   if (clients.length === 0) return
+  const followed = state.following && clients.includes(state.following) ? state.peers.find((p) => p.client === state.following) : null
+  if (followed) lost = { userId: followed.user.id, until: Date.now() + LOST_MS }
   const watchers = { ...state.watchers }
   clients.forEach((c) => delete watchers[c])
   set({
@@ -260,4 +325,12 @@ export function peopleOf(peers: Peer[], page: string | null): Peer[] {
     if (!kept || (kept.page !== page && peer.page === page) || (kept.page === peer.page && peer.seenAt > kept.seenAt)) byUser.set(peer.user.id, peer)
   }
   return [...byUser.values()].sort((a, b) => Number(b.page === page) - Number(a.page === page) || a.user.name.localeCompare(b.user.name))
+}
+
+/** The page this tab was last on, across Inertia visits (see useFollowAlong). */
+let lastPage: string | null = null
+export function pageChanged(page: string): string | null {
+  const previous = lastPage
+  lastPage = page
+  return previous
 }

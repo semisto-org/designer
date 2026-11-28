@@ -22,7 +22,7 @@ En visio, sur le terrain avec un collègue resté au bureau, ou à deux sur un m
 - **Formulaires** : la réponse d'un client à un formulaire Tally arrive dès qu'il l'envoie, et chacun voit qui de l'équipe lit quelle réponse.
 - La **discussion** de la carte et les documents écrits à plusieurs, comme avant.
 
-Si ta connexion a coupé un moment (ordinateur en veille, wifi, onglet resté derrière la visio), la carte rattrape seule ce qui a changé pendant ton absence dès que tu y reviens.
+Si le lien en direct coupe plus de quelques secondes, une pastille **Hors connexion** s'affiche en haut de la page ; au retour, **De retour, tout est à jour** te le confirme. Si ta connexion a coupé un moment (ordinateur en veille, wifi, onglet resté derrière la visio), la carte rattrape seule ce qui a changé pendant ton absence dès que tu y reviens.
 
 ## Voir qui est là
 
@@ -44,6 +44,7 @@ Clique sur le rond d'une personne :
 - **Suivre sa vue** : ta carte se déplace et zoome comme la sienne. Plus besoin de « attends, tu es où ? ». Dès que tu bouges la carte toi-même, ou que tu cliques sur **Arrêter**, tu reprends la main.
 - **Voir son curseur** : sa flèche et son prénom s'affichent sur ta carte, pratique pour montrer « ici, au bord du chemin ». Un second clic le masque.
 - Si elle est sur une autre vue : **Le rejoindre** t'y emmène.
+- **Suivre ses pas**, depuis n'importe quelle vue : tu vas où elle va (palette, tâches, fiche projet…) et tu vois s'ouvrir ce qu'elle ouvre, la même tâche, la même espèce, la même section ou le même onglet. Pratique en visio, sans partage d'écran. Si sa page se recharge, tu continues de la suivre. Dès que tu vas toi-même sur une autre vue, ou que tu cliques sur **Arrêter**, tu reprends la main.
 
 Rien de tout cela n'est enregistré : Terranova oublie qui était là dès que la personne ferme la carte (au plus une minute après), et ta vue ou ton curseur ne partent que vers ceux qui ont demandé à les suivre.
 

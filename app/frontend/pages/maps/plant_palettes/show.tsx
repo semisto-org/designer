@@ -27,6 +27,7 @@ import type { EntitlementsData, MapData, SharedProps } from '@/types'
 import { localeTag } from '@/lib/locale'
 import { useMapActivity, useMapFeatureChanges } from '@/lib/mapActivity'
 import { setHere } from '@/collab/presence/presence'
+import { useFollowFocus } from '@/collab/presence/followAlong'
 
 type SavedView = { id: number; name: string; settings: ViewSettings; position: number }
 type Preset = { key: string; name: string; settings: ViewSettings }
@@ -225,6 +226,11 @@ export default function PlantPalettePage({ map, rows: initialRows, plants: initi
   useMapFeatureChanges(map.id, 'plants', reloadQuietly)
   // Presence: the others see which species this tab has open.
   useEffect(() => { setHere({ focus: open ? `row:${open.key}` : openPlant != null ? `plant:${openPlant}` : null }) }, [open, openPlant])
+  // « Suivre » : the species or plant the followed person opens opens here.
+  useFollowFocus((focus) => {
+    setOpen(focus?.startsWith('row:') ? rows.find((r) => r.key === focus.slice(4)) ?? null : null)
+    setOpenPlant(focus?.startsWith('plant:') ? Number(focus.slice(6)) : null)
+  })
 
   // The selection keeps only what is still on the page (a plant deleted
   // on the map, a species that left the palette).

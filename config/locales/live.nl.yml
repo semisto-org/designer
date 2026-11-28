@@ -14,12 +14,18 @@ nl:
       now: "%{names}, nu"
       on_this_map: "Nu op deze kaart: %{names}"
       working_here: "%{name} werkt hier"
-      follow_hint: "« Volg zijn of haar weergave » en de cursor stel je in vanaf de kaart."
+      follow_along: "Meevolgen"
+      follow_hint: "Je gaat mee waar %{name} heen gaat en ziet dezelfde taak, soort of sectie."
       following: "Je volgt de weergave van %{name}"
+      following_along: "Je volgt %{name}"
       stop: "Stoppen"
       more:
         one: "+ 1 andere"
         other: "+ %{count} anderen"
+    connection:
+      off: "Geen verbinding"
+      off_hint: "De live-verbinding met de anderen is onderbroken: je ziet hun wijzigingen niet meer. Zodra het netwerk terug is, haalt de pagina vanzelf in wat er veranderd is."
+      back: "Weer verbonden, alles is bijgewerkt"
     shelves:
       photos_added:
         one: "Er is net 1 nieuwe foto binnengekomen."

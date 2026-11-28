@@ -4,6 +4,7 @@ import clsx from 'clsx'
 import { useEffect, useMemo, useState } from 'react'
 import { FocusFaces } from '@/collab/presence/PresenceAvatars'
 import { setHere } from '@/collab/presence/presence'
+import { useFollowFocus } from '@/collab/presence/followAlong'
 import { HelpButton } from '@/components/help/HelpButton'
 import { MapViewHeader } from '@/components/map_views/MapViews'
 import { ProjectDocuments } from '@/documents/ProjectDocuments'
@@ -38,6 +39,12 @@ export default function MapProject({ map, project, progress: initialProgress, sc
     // The others see this face next to the section in their list.
     setHere({ focus: `section:${active}` })
   }, [active])
+
+  // « Suivre » : the section the followed person is on opens here.
+  useFollowFocus((focus) => {
+    const section = focus?.startsWith('section:') ? focus.slice(8) : null
+    if (section && sections.includes(section)) setActive(section)
+  })
 
   // Several people on the sheet: a teammate's answers arrive here.
   const userId = usePage<SharedProps>().props.currentUser?.id

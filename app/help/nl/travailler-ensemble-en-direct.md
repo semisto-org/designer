@@ -22,7 +22,7 @@ In een videogesprek, op het terrein met een collega op kantoor, of met twee aan 
 - **Formulieren**: het antwoord van een klant op een Tally-formulier komt binnen zodra die het verstuurt, en iedereen ziet wie van het team welk antwoord leest.
 - De **discussie** van de kaart en de documenten die met meerderen geschreven worden, zoals voorheen.
 
-Viel je verbinding even weg (computer in slaap, wifi, tabblad achter het videogesprek), dan haalt de kaart zelf in wat er intussen veranderd is zodra je terugkomt.
+Valt de live-verbinding meer dan een paar seconden weg, dan verschijnt bovenaan de pagina **Geen verbinding**; bij terugkeer bevestigt **Weer verbonden, alles is bijgewerkt** dat. Viel je verbinding even weg (computer in slaap, wifi, tabblad achter het videogesprek), dan haalt de kaart zelf in wat er intussen veranderd is zodra je terugkomt.
 
 ## Zien wie er is
 
@@ -44,6 +44,7 @@ Klik op iemands rondje:
 - **Volg zijn of haar weergave**: jouw kaart verschuift en zoomt mee. Geen « wacht, waar zit je? » meer. Zodra je de kaart zelf verschuift, of op **Stoppen** klikt, neem je het weer over.
 - **Toon de cursor**: haar pijl en voornaam verschijnen op jouw kaart, handig om te tonen « hier, langs het pad ». Een tweede klik verbergt hem.
 - Is ze op een andere weergave: **Ga mee** brengt je erheen.
+- **Meevolgen**, vanaf elke weergave: je gaat mee waar ze heen gaat (palet, taken, projectfiche…) en ziet openen wat zij opent, dezelfde taak, soort, sectie of hetzelfde tabblad. Handig in een videogesprek, zonder scherm te delen. Herlaadt haar pagina, dan blijf je haar volgen. Zodra je zelf naar een andere weergave gaat, of op **Stoppen** klikt, neem je het weer over.
 
 Niets hiervan wordt bewaard: Terranova vergeet wie er was zodra die persoon de kaart sluit (hoogstens een minuut later), en jouw weergave of cursor gaat alleen naar wie gevraagd heeft die te volgen.
 
