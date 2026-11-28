@@ -9,6 +9,9 @@
 # human accepts one (it becomes active and takes those elements) or refuses
 # it (it goes).
 class ImplementationPhase < ApplicationRecord
+  include MapActivity
+  map_activity :implementation
+
   MAX_PER_MAP = 20
   STATUSES = %w[active draft].freeze
   SOURCES = %w[human ai].freeze

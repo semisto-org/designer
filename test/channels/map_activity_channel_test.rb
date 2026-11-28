@@ -44,4 +44,11 @@ class MapActivityChannelTest < ActionCable::Channel::TestCase
       map.update!(name: "Autre nom")
     end
   end
+
+  test "an implementation phase is announced on its shelf" do
+    map = maps(:ahinvaux)
+    stream = MapActivityChannel.broadcasting_for(map)
+    phase = map.implementation_phases.create!(name: "Hiver", starts_on: "2026-11-01", ends_on: "2027-03-31")
+    assert_includes broadcasts(stream).map { JSON.parse(_1).values_at("scope", "type", "id") }, [ "implementation", "implementation_phase", phase.id ]
+  end
 end

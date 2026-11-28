@@ -1,7 +1,8 @@
-import { Head, Link } from '@inertiajs/react'
+import { Head, Link, usePage } from '@inertiajs/react'
 import clsx from 'clsx'
 import { CalendarRange, Check, Clock, Hammer, Leaf, Plus, Shovel, Sparkles, Sprout, Trash2, Truck, Wallet, X } from 'lucide-react'
 import { useMemo, useState, type FormEvent } from 'react'
+import { PresenceSection } from '@/collab/presence/PresenceSection'
 import { MapViewHeader } from '@/components/map_views/MapViews'
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/Card'
@@ -10,6 +11,8 @@ import { Field, Input, Textarea } from '@/components/ui/Field'
 import { phaseColor } from '@/implementation/colors'
 import type { Advice, DraftPhase, ImplementationPlan, Phase, WorkGroup } from '@/implementation/types'
 import { api, ApiError } from '@/lib/api'
+import { useMapActivity, useMapFeatureChanges } from '@/lib/mapActivity'
+import type { SharedProps } from '@/types'
 import { formatNumber, t } from '@/lib/i18n'
 import { formatPrice } from '@/lib/money'
 import { formatMonth, formatMonthShort, isPlantingMonth, seasonOf } from '@/tasks/dates'
@@ -47,6 +50,13 @@ export default function MapImplementation({ map, plan: initialPlan, canEdit, tod
   const [notice, setNotice] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const base = `/maps/${map.id}/implementation`
+
+  // Several people on the plan: a teammate's phases, and elements moved
+  // between phases (here or on the map), arrive here.
+  const userId = usePage<SharedProps>().props.currentUser?.id
+  const reload = () => { api<{ plan: ImplementationPlan }>(base).then((res) => setPlan(res.plan)).catch(() => {}) }
+  useMapActivity(map.id, 'implementation', userId, (batch) => { if (batch.others.length > 0 || batch.reconnected) reload() })
+  useMapFeatureChanges(map.id, null, reload)
 
   async function run<T extends { plan: ImplementationPlan }>(request: Promise<T>): Promise<T | null> {
     setBusy(true)
@@ -297,6 +307,7 @@ function PhaseCard({ phase, index, phases, canEdit, busy, onUpdate, onDelete, on
   const over = phase.available != null && phase.hours.total > phase.available.hours
   const progress = phase.count > 0 ? Math.round((phase.done / phase.count) * 100) : 0
   return (
+    <PresenceSection page="implementation" id={`phase-${phase.id}`}>
     <article className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-loam-900/10">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
@@ -365,6 +376,7 @@ function PhaseCard({ phase, index, phases, canEdit, busy, onUpdate, onDelete, on
         </div>
       )}
     </article>
+    </PresenceSection>
   )
 }
 
@@ -378,11 +390,18 @@ function PhaseForm({ phase, busy, onUpdate, onDelete }: {
   const [other, setOther] = useState(phase.otherCostsCents != null ? String(phase.otherCostsCents / 100) : '')
   function save(event: FormEvent) {
     event.preventDefault()
-    void onUpdate({
+    // Only what this form changed: a teammate's change to another field of the phase stays.
+    const next: Record<string, unknown> = {
       starts_on: startsOn, ends_on: endsOn, notes,
       hours_override: override === '' ? null : Math.round(Number(override)),
       other_costs_cents: other === '' ? null : Math.round(Number(other.replace(',', '.')) * 100),
-    })
+    }
+    const was: Record<string, unknown> = {
+      starts_on: phase.startsOn, ends_on: phase.endsOn, notes: phase.notes ?? '',
+      hours_override: phase.hoursOverride ?? null, other_costs_cents: phase.otherCostsCents ?? null,
+    }
+    const changed = Object.fromEntries(Object.entries(next).filter(([key, value]) => value !== was[key]))
+    if (Object.keys(changed).length > 0) void onUpdate(changed)
   }
   return (
     <form onSubmit={save} className="mt-3 grid gap-3 sm:grid-cols-2">
