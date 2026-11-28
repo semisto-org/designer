@@ -144,6 +144,17 @@ class MapsControllerTest < ActionDispatch::IntegrationTest
     assert_response :forbidden
   end
 
+  test "the map says what the others did since the last visit, then records this one" do
+    map = maps(:ahinvaux)
+    MapVisit.record(users(:michael), map, at: 3.days.ago)
+    added = map.features.create!(layer: "plants", kind: "tree", name: "Poirier", geometry: RGeo::Geographic.spherical_factory(srid: 4326).point(4.9, 50.3), created_by: users(:alice))
+    sign_in_as users(:michael)
+    get map_path(map), headers: inertia_headers
+    assert_includes response.parsed_body.dig("props", "sinceVisit", "added"), added.id
+    get map_path(map), headers: inertia_headers
+    assert_nil response.parsed_body.dig("props", "sinceVisit")
+  end
+
   test "features API: owner creates, updates with optimistic locking, deletes" do
     sign_in_as users(:michael)
     map = maps(:ahinvaux)
@@ -154,6 +165,9 @@ class MapsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     patch map_feature_path(map, id), params: { feature: { name: "Conflit", lock_version: 0 } }, as: :json
     assert_response :conflict
+    # The newer copy and who saved it, so the tab can lay its change on top and save again.
+    assert_equal [ "Noyer royal", 1 ], response.parsed_body["feature"]["properties"].values_at("name", "lockVersion")
+    assert_equal users(:michael).name, response.parsed_body["updatedBy"]
     delete map_feature_path(map, id), as: :json
     assert_response :no_content
   end

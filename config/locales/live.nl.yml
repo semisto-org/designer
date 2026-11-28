@@ -4,6 +4,7 @@ nl:
     presence:
       label: "Nu op deze kaart"
       here_on_map: "op de kaart"
+      here_on_phone: "via de telefoon"
       here_on_view: "op « %{view} »"
       editing: "heeft « %{name} » geselecteerd"
       follow: "Volg zijn of haar weergave"
@@ -14,12 +15,26 @@ nl:
       now: "%{names}, nu"
       on_this_map: "Nu op deze kaart: %{names}"
       working_here: "%{name} werkt hier"
-      follow_hint: "« Volg zijn of haar weergave » en de cursor stel je in vanaf de kaart."
+      follow_along: "Meevolgen"
+      follow_hint: "Je gaat mee waar %{name} heen gaat en ziet dezelfde taak, soort of sectie."
       following: "Je volgt de weergave van %{name}"
+      following_along: "Je volgt %{name}"
       stop: "Stoppen"
       more:
         one: "+ 1 andere"
         other: "+ %{count} anderen"
+    look:
+      button: "Kijk hier: toon de anderen een plek"
+      cancel: "Niets tonen"
+      hint_map: "Klik op de plek op de kaart die je de anderen wilt tonen."
+      hint_view: "Klik op de regel die je de anderen wilt tonen (een taak, een soort…)."
+      here: "%{name} toont je iets: kijk hier."
+      elsewhere: "%{name} toont je iets op « %{view} »."
+      go: "Ga erheen"
+    connection:
+      off: "Geen verbinding"
+      off_hint: "De live-verbinding met de anderen is onderbroken: je ziet hun wijzigingen niet meer. Zodra het netwerk terug is, haalt de pagina vanzelf in wat er veranderd is."
+      back: "Weer verbonden, alles is bijgewerkt"
     shelves:
       photos_added:
         one: "Er is net 1 nieuwe foto binnengekomen."
@@ -27,3 +42,5 @@ nl:
       documents_added:
         one: "Er is net 1 nieuw document binnengekomen."
         other: "Er zijn net %{count} nieuwe documenten binnengekomen."
+    text:
+      merged: "%{who} schreef tegelijk: jullie beide teksten blijven bewaard."

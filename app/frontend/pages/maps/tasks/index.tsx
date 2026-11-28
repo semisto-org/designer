@@ -3,6 +3,7 @@ import clsx from 'clsx'
 import { ArrowDown, ArrowUp, Check, ExternalLink, GripVertical, MapPinned, MoreHorizontal, Pencil, Plus, Sprout, Trash2 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type DragEvent, type FormEvent, type ReactNode } from 'react'
 import { PresenceGutter } from '@/collab/presence/PresenceAvatars'
+import { useFollowFocus } from '@/collab/presence/followAlong'
 import { setHere } from '@/collab/presence/presence'
 import { MapViewHeader } from '@/components/map_views/MapViews'
 import { useMapActivity } from '@/lib/mapActivity'
@@ -93,6 +94,8 @@ export default function MapTasks({ map, lists: initialLists, tasks: initialTasks
   })
   // The task this tab has open: the others see this face next to it.
   useEffect(() => { setHere({ focus: openId ? `task:${openId}` : null }) }, [openId])
+  // « Suivre » : the task the followed person opens opens here.
+  useFollowFocus((focus) => setOpenId(focus?.startsWith('task:') ? Number(focus.slice(5)) : null))
   const frame = useRef<HTMLDivElement>(null)
 
   const updateTask = (task: TaskData, attrs: Record<string, unknown>) =>

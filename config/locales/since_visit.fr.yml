@@ -1,0 +1,36 @@
+# « Ce qui a changé depuis ta visite » : the card the map editor shows when
+# one comes back to a map the others worked on (MapChanges).
+fr:
+  since_visit:
+    title: "Depuis ta visite du %{date}"
+    who:
+      one: "%{names} a travaillé sur la carte."
+      other: "%{names} ont travaillé sur la carte."
+    someone: "Ton équipe"
+    show: "Les montrer sur la carte"
+    close: "Fermer"
+    lines:
+      added:
+        one: "1 élément ajouté"
+        other: "%{count} éléments ajoutés"
+      changed:
+        one: "1 élément modifié"
+        other: "%{count} éléments modifiés"
+      removed:
+        one: "1 élément retiré"
+        other: "%{count} éléments retirés"
+      photos:
+        one: "1 nouvelle photo"
+        other: "%{count} nouvelles photos"
+      documents:
+        one: "1 nouveau document"
+        other: "%{count} nouveaux documents"
+      tasks_added:
+        one: "1 nouvelle tâche"
+        other: "%{count} nouvelles tâches"
+      tasks_done:
+        one: "1 tâche faite"
+        other: "%{count} tâches faites"
+      messages:
+        one: "1 message dans les discussions"
+        other: "%{count} messages dans les discussions"

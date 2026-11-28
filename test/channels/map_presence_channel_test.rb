@@ -28,6 +28,16 @@ class MapPresenceChannelTest < ActionCable::Channel::TestCase
     assert_equal users(:michael).display_name, message.dig("user", "name")
   end
 
+  test "here says when the tab is the phone app, and nothing else" do
+    stub_connection current_user: users(:michael)
+    subscribe map_id: @map.id, client: "phone-a"
+    perform :here, "page" => "map", "device" => "phone"
+    assert_equal "phone", JSON.parse(broadcasts(MapPresenceChannel.broadcasting_for(@map)).last)["device"]
+
+    perform :here, "page" => "map", "device" => "<script>"
+    assert_nil JSON.parse(broadcasts(MapPresenceChannel.broadcasting_for(@map)).last)["device"]
+  end
+
   test "move keeps only a sane view and cursor" do
     stub_connection current_user: users(:michael)
     subscribe map_id: @map.id, client: "tab-a"
@@ -36,6 +46,18 @@ class MapPresenceChannelTest < ActionCable::Channel::TestCase
     message = JSON.parse(broadcasts(MapPresenceChannel.broadcasting_for(@map)).last)
     assert_equal({ "center" => [ 4.9, 50.3 ], "zoom" => 24.0, "bearing" => 10.0, "pitch" => 30.0 }, message["view"])
     assert_nil message["cursor"]
+  end
+
+  test "look points the others to a spot or a row, keeping only sane values" do
+    stub_connection current_user: users(:michael)
+    subscribe map_id: @map.id, client: "tab-a"
+    perform :look, "page" => "map", "point" => [ 4.9, 50.3 ]
+    message = JSON.parse(broadcasts(MapPresenceChannel.broadcasting_for(@map)).last)
+    assert_equal [ "look", "map", [ 4.9, 50.3 ], nil ], message.values_at("type", "page", "point", "focus")
+
+    perform :look, "page" => "Tasks!", "point" => [ 999, 0 ], "focus" => "task:12"
+    message = JSON.parse(broadcasts(MapPresenceChannel.broadcasting_for(@map)).last)
+    assert_equal [ "map", nil, "task:12" ], message.values_at("page", "point", "focus")
   end
 
   test "watch asks a tab for its view or cursor, leaving says goodbye" do

@@ -3,6 +3,8 @@ require_relative "../test_helpers/teams_test_helper"
 require_relative "../test_helpers/forms_test_helper"
 
 class FormResponseTest < ActiveSupport::TestCase
+  include ActionCable::TestHelper
+
   setup do
     @team = make_team("Design Labs", admin: users(:michael))
     @map = maps(:ahinvaux)
@@ -18,6 +20,13 @@ class FormResponseTest < ActiveSupport::TestCase
     text = document.file.download.force_encoding("UTF-8")
     assert_includes text, "## Qu'avez-vous le plus apprécié ?\n\nLa visite du terrain"
     assert_equal "Retour en fin de projet", document.as_inertia(url: ->(*) { "" })[:form][:formName]
+  end
+
+  test "an answer filed on a map is announced to its open pages" do
+    stream = MapActivityChannel.broadcasting_for(@map)
+    response = Forms::Receive.new(@inbox, tally_event(map: @map)).call
+    hints = broadcasts(stream).map { JSON.parse(_1).values_at("scope", "type", "id") }
+    assert_includes hints, [ "forms", "form_response", response.id ]
   end
 
   test "the same response twice is kept once" do

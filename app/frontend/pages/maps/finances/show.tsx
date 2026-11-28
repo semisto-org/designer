@@ -1,7 +1,10 @@
-import { Head } from '@inertiajs/react'
+import { Head, usePage } from '@inertiajs/react'
 import clsx from 'clsx'
 import { Download, Info, Plus, Printer, RefreshCw, TriangleAlert, X } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { FocusFaces } from '@/collab/presence/PresenceAvatars'
+import { setHere } from '@/collab/presence/presence'
+import { useFollowFocus } from '@/collab/presence/followAlong'
 import { HelpButton } from '@/components/help/HelpButton'
 import { MapViewHeader } from '@/components/map_views/MapViews'
 import { Button } from '@/components/ui/Button'
@@ -16,12 +19,13 @@ import { YearSelect } from '@/components/finances/YearSelect'
 import { formatMoney, formatQuantity } from '@/components/finances/format'
 import { usePlanAutosave, type SaveStatus } from '@/components/finances/usePlanAutosave'
 import { formatNumber, t } from '@/lib/i18n'
+import { useMapActivity } from '@/lib/mapActivity'
 import {
   INVESTMENT_CATEGORIES, REVENUE_KINDS, SUBSIDY_KINDS, VARIABLE_BASES,
   type FinanceIndicators, type FinanceInputs, type FinancePlanData, type FinanceResult, type FinanceWarning,
   type Investment, type Loan, type OtherRevenue, type SpeciesLine, type Subsidy, type VariableCost, type YearlyRow,
 } from '@/types/climate_finance'
-import type { MapData } from '@/types'
+import type { MapData, SharedProps } from '@/types'
 
 type Props = {
   map: Pick<MapData, 'id' | 'name' | 'areaM2' | 'role' | 'region'> & { teamId: number | null; offerBuilder: boolean; timeEntries: boolean }
@@ -51,6 +55,18 @@ export default function FinancesShow({ map, plan, result: initialResult, mapPlan
   const startYear = inputs.settings.startYear
   const readOnly = !canEdit
   const patch = (changes: Partial<FinanceInputs>) => setInputs({ ...inputs, ...changes })
+
+  // Several people on the plan: a teammate's figures arrive here, merged
+  // with what this tab has not saved yet, and each tab shows who is on it.
+  const userId = usePage<SharedProps>().props.currentUser?.id
+  useMapActivity(map.id, 'finances', userId, (batch) => {
+    if (batch.others.length > 0 || batch.reconnected) void autosave.refresh().catch(() => {})
+  })
+  useEffect(() => { setHere({ focus: `tab:${tab}` }) }, [tab])
+  useFollowFocus((focus) => {
+    const next = focus?.startsWith('tab:') ? focus.slice(4) as Tab : null
+    if (next && TABS.includes(next)) setTab(next)
+  })
 
   async function exportFile(format: 'csv' | 'xlsx') {
     await autosave.save()
@@ -131,11 +147,12 @@ export default function FinancesShow({ map, plan, result: initialResult, mapPlan
               aria-controls={`inputs-panel-${key}`}
               onClick={() => setTab(key)}
               className={clsx(
-                'shrink-0 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium',
+                'inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium',
                 tab === key ? 'bg-prune-600 text-white' : 'bg-white text-loam-700 ring-1 ring-inset ring-loam-200 hover:bg-loam-100',
               )}
             >
               {t(`finances.tabs.${key}`)}
+              <FocusFaces page="finances" focus={`tab:${key}`} always />
               {counts[key] > 0 && <span className={clsx('ml-1.5 rounded-full px-1.5 text-xs', tab === key ? 'bg-white/20' : 'bg-loam-100 text-loam-600')}>{counts[key]}</span>}
             </button>
           ))}

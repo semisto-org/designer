@@ -1,0 +1,12 @@
+# The phone app, working with the others live on a map: who is there,
+# « Regarde ici » from the website.
+nl:
+  mobile:
+    live:
+      title: "Nu op deze kaart"
+      label: "Nu op deze kaart: %{names}. Bekijk waar iedereen is."
+      on_map: "op de kaart"
+      on_view: "op een andere weergave van het project"
+      on_phone: "op het terrein, met de telefoon"
+      look: "%{name} toont je een plek op de kaart."
+      go: "Ga erheen"

@@ -6,6 +6,7 @@ fr:
     presence:
       label: "Sur cette carte en ce moment"
       here_on_map: "sur la carte"
+      here_on_phone: "sur son téléphone"
       here_on_view: "sur « %{view} »"
       editing: "a sélectionné « %{name} »"
       follow: "Suivre sa vue"
@@ -16,12 +17,26 @@ fr:
       now: "%{names}, en ce moment"
       on_this_map: "Sur cette carte en ce moment : %{names}"
       working_here: "%{name} travaille ici"
-      follow_hint: "« Suivre sa vue » et son curseur se règlent depuis la carte."
+      follow_along: "Suivre ses pas"
+      follow_hint: "Tu vas où va %{name} et tu vois la même tâche, la même espèce, la même section."
       following: "Tu suis la vue de %{name}"
+      following_along: "Tu suis %{name}"
       stop: "Arrêter"
       more:
         one: "+ 1 autre"
         other: "+ %{count} autres"
+    look:
+      button: "Regarde ici : montrer un endroit aux autres"
+      cancel: "Ne rien montrer"
+      hint_map: "Clique sur l’endroit de la carte à montrer aux autres."
+      hint_view: "Clique sur la ligne à montrer aux autres (une tâche, une espèce…)."
+      here: "%{name} te montre quelque chose : regarde ici."
+      elsewhere: "%{name} te montre quelque chose sur « %{view} »."
+      go: "Y aller"
+    connection:
+      off: "Hors connexion"
+      off_hint: "Le lien en direct avec les autres est coupé : tu ne vois plus leurs changements. Dès que le réseau revient, la page rattrape seule ce qui a changé."
+      back: "De retour, tout est à jour"
     shelves:
       photos_added:
         one: "1 nouvelle photo vient d'arriver."
@@ -29,3 +44,5 @@ fr:
       documents_added:
         one: "1 nouveau document vient d'arriver."
         other: "%{count} nouveaux documents viennent d'arriver."
+    text:
+      merged: "%{who} écrivait en même temps : vos deux textes sont gardés."

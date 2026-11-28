@@ -8,8 +8,9 @@ import { createPortal } from 'react-dom'
 import { MapViewMenu } from '@/components/map_views/MapViews'
 import { Dialog } from '@/components/ui/Dialog'
 import { Flash } from '@/components/ui/Flash'
-import { api } from '@/lib/api'
+import { api, ApiError } from '@/lib/api'
 import { formatArea, t } from '@/lib/i18n'
+import { rebasePatch } from '@/map/editor/rebasePatch'
 import { useMediaQuery } from '@/lib/useMediaQuery'
 import { MapView } from '@/map/MapView'
 import { boxSelect } from '@/map/boxSelect'
@@ -430,13 +431,31 @@ function EditorShell({ map, setMap, layers, features: initial, mapEntitlements, 
       },
       async updateFeature(id: number, patch: FeaturePatch) {
         const current = features.find((f) => f.properties.id === id)
-        const feature = await api<SavedFeature>(`${base}/${id}`, {
-          method: 'PATCH',
-          body: { feature: { ...patch, lock_version: current?.properties.lockVersion } },
-        })
+        const send = (body: FeaturePatch, lockVersion: number | undefined) =>
+          api<SavedFeature>(`${base}/${id}`, { method: 'PATCH', body: { feature: { ...body, lock_version: lockVersion } } })
+        let feature: SavedFeature
+        let before = current
+        let sent = patch
+        try {
+          feature = await send(patch, current?.properties.lockVersion)
+        } catch (error) {
+          // Someone changed this element meanwhile: keep both changes and save again once.
+          const conflict = error instanceof ApiError && error.status === 409 ? error.data : null
+          const theirs = conflict?.feature as MapFeature | undefined
+          if (!current || !conflict || !theirs) throw error
+          upsertFeatures([theirs])
+          const rebased = rebasePatch(current, patch, theirs)
+          feature = await send(rebased.patch, theirs.properties.lockVersion)
+          before = theirs
+          sent = rebased.patch
+          if (rebased.clashes.length > 0) {
+            const who = typeof conflict.updatedBy === 'string' ? conflict.updatedBy : t('drawing.live.someone')
+            notify(t('drawing.live.clash', { name: who }), 'info')
+          }
+        }
         const { swapped, ...saved } = feature
         upsertFeatures(swapped ? [saved, swapped] : [saved])
-        if (current) tracked.update(current, patch, saved)
+        if (before) tracked.update(before, sent, saved)
         return feature
       },
       async deleteFeature(id: number) {

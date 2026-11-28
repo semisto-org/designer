@@ -1,7 +1,10 @@
-import { Head, Link } from '@inertiajs/react'
+import { Head, Link, router, usePage } from '@inertiajs/react'
 import clsx from 'clsx'
 import { ChevronDown, ExternalLink, FileText, MessageSquareText, Settings2 } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { FocusFaces } from '@/collab/presence/PresenceAvatars'
+import { setHere } from '@/collab/presence/presence'
+import { useFollowFocus } from '@/collab/presence/followAlong'
 import { CopyField } from '@/components/CopyField'
 import { HelpButton } from '@/components/help/HelpButton'
 import { MapViewHeader } from '@/components/map_views/MapViews'
@@ -13,6 +16,8 @@ import { t } from '@/lib/i18n'
 import { relativeTime } from '@/lib/relativeTime'
 import type { MapFormLink, MapFormResponse, MapFormsPageProps } from '@/types/forms'
 import { localeTag } from '@/lib/locale'
+import { useMapActivity } from '@/lib/mapActivity'
+import type { SharedProps } from '@/types'
 
 const longDate = (iso: string) => new Date(iso).toLocaleDateString(localeTag(), { day: 'numeric', month: 'long', year: 'numeric' })
 
@@ -28,6 +33,13 @@ export default function MapForms({ map, team, connected, canEdit, forms, respons
     return asked ?? responses[0]?.id ?? null
   })
   const manage = team ? `/teams/${team.id}/forms` : '/teams'
+
+  // A client's answer filed here while the page is open arrives without a
+  // reload, and each answer shows who of the team is reading it.
+  const userId = usePage<SharedProps>().props.currentUser?.id
+  useMapActivity(map.id, 'forms', userId, () => router.reload({ only: ['responses', 'forms'] }))
+  useEffect(() => { setHere({ focus: openId ? `answer:${openId}` : null }) }, [openId])
+  useFollowFocus((focus) => setOpenId(focus?.startsWith('answer:') ? Number(focus.slice(7)) : null))
 
   return (
     <div>
@@ -137,7 +149,7 @@ function SendPanel({ connected, admin, forms, manage }: { connected: boolean; ad
 /** One answer: the form and its date, then, opened, each question and what was said. */
 function Answer({ mapId, response, open, onToggle }: { mapId: number; response: MapFormResponse; open: boolean; onToggle: () => void }) {
   return (
-    <li className="overflow-hidden rounded-2xl bg-white ring-1 ring-loam-900/10">
+    <li data-presence={`answer:${response.id}`} className="overflow-hidden rounded-2xl bg-white ring-1 ring-loam-900/10">
       <button type="button" onClick={onToggle} aria-expanded={open}
         className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-loam-50">
         <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-lichen-100 text-lichen-700"><FileText className="h-4 w-4" aria-hidden /></span>
@@ -147,6 +159,7 @@ function Answer({ mapId, response, open, onToggle }: { mapId: number; response: 
             {t('forms.map.received_on', { date: longDate(response.submittedAt), when: relativeTime(response.submittedAt) })}
           </span>
         </span>
+        <FocusFaces page="forms" focus={`answer:${response.id}`} always />
         <ChevronDown className={clsx('h-4 w-4 shrink-0 text-loam-400 transition-transform', open && 'rotate-180')} aria-hidden />
       </button>
       {open && (

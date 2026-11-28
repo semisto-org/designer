@@ -26,13 +26,22 @@ class MapPresenceChannel < ApplicationCable::Channel
 
   def here(data)
     page = data["page"].to_s.match?(PAGE) ? data["page"] : "map"
-    relay(type: "here", page:, selectedId: integer(data["selectedId"]), focus: data["focus"].is_a?(String) ? data["focus"].first(120) : nil)
+    # `device`: « phone » for the phone app (no cursor there, the view follows the terrain).
+    relay(type: "here", page:, selectedId: integer(data["selectedId"]), focus: data["focus"].is_a?(String) ? data["focus"].first(120) : nil,
+      device: data["device"] == "phone" ? "phone" : nil)
     # For « Mes cartes »: who is on which map (MapPresence, a minute at most).
     MapPresence.record(@map.id, client:, user: person, page:)
   end
 
   def move(data)
     relay(type: "move", view: view(data["view"]), cursor: coordinates(data["cursor"]))
+  end
+
+  # « Regarde ici » : show the others a spot on the map (`point`) or a row
+  # of a view (`focus`, as in `here`). Sent once, kept nowhere.
+  def look(data)
+    page = data["page"].to_s.match?(PAGE) ? data["page"] : "map"
+    relay(type: "look", page:, point: coordinates(data["point"]), focus: data["focus"].is_a?(String) ? data["focus"].first(120) : nil)
   end
 
   def watch(data)

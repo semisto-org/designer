@@ -655,3 +655,5 @@ nl:
       caught_up:
         one: "Kaart bijgewerkt: 1 wijziging tijdens je afwezigheid."
         other: "Kaart bijgewerkt: %{count} wijzigingen tijdens je afwezigheid."
+      someone: Iemand van het team
+      clash: "%{name} heeft dit element tegelijk met jou aangepast: jullie wijzigingen blijven allebei staan, en waar jullie hetzelfde aanraakten, wint jouw waarde."

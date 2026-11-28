@@ -5,6 +5,9 @@
 # user's own figures: nothing is prefilled from third-party datasets
 # (in particular no data from the Dutch Rekentool).
 class FinancialPlan < ApplicationRecord
+  include MapActivity
+  map_activity :finances
+
   SCHEMA_VERSION = 1
 
   belongs_to :map
