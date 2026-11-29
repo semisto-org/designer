@@ -134,6 +134,8 @@ export function PublicationPanel({ kind }: { kind: PublicationKind }) {
     setOptions((o) => o && { ...o, [key]: on ? [...new Set([...o[key], value])] : o[key].filter((v) => v !== value) })
   const bases = data.regionLayers.filter((l) => l.category === 'base')
   const overlays = data.regionLayers.filter((l) => l.category === 'overlay')
+  const variants = data.variants ?? []
+  const retained = variants.find((v) => v.retained)
   const chosenBase = bases.find((l) => options.region_layers.includes(l.key))?.key ?? ''
 
   async function copy() {
@@ -287,6 +289,27 @@ export function PublicationPanel({ kind }: { kind: PublicationKind }) {
             <Toggle checked={options.show_planned ?? false} onChange={(v) => setOptions({ ...options, show_planned: v })} label={t('collab.publish.show_planned')} />
           </div>
           <p className="mt-1 text-sm text-loam-500">{t(options.show_planned ? 'collab.publish.show_planned_on' : 'collab.publish.show_planned_off')}</p>
+          {options.show_planned && variants.length > 1 && (
+            <div className="mt-2">
+              <label className="flex flex-wrap items-center gap-2 text-sm text-loam-700">
+                {t('collab.publish.variant')}
+                <select
+                  className="rounded-lg border-0 bg-white py-1 pl-2 pr-8 text-sm ring-1 ring-inset ring-loam-200"
+                  value={options.variant_id ?? ''}
+                  onChange={(e) => setOptions({ ...options, variant_id: e.target.value ? Number(e.target.value) : null })}
+                >
+                  <option value="">{t('collab.publish.variant_retained', { name: retained?.name ?? '' })}</option>
+                  {variants.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
+                </select>
+              </label>
+              <p className="mt-1 text-sm text-loam-500">{t('collab.publish.variant_hint')}</p>
+              {publication && data.shownVariantId != null && (
+                <p className="mt-1 text-sm text-loam-500">
+                  {t('collab.publish.variant_shown', { name: variants.find((v) => v.id === data.shownVariantId)?.name ?? '' })}
+                </p>
+              )}
+            </div>
+          )}
           <div className="mt-2">
             <Toggle checked={options.show_sectors ?? false} onChange={(v) => setOptions({ ...options, show_sectors: v })} label={t('collab.publish.show_sectors')} />
           </div>

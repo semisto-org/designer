@@ -96,6 +96,32 @@ class MapPublicationTest < ActiveSupport::TestCase
     assert_includes names(publish), "Maison à construire", "once built, it is on the land like any other"
   end
 
+  test "variants: the project shown is the retained variant's unless the team chooses another" do
+    kept = @map.variants.create!(name: "Verger productif")
+    forest = @map.variants.create!(name: "Jardin-forêt")
+    with_feature(@map, layer: "plants", kind: "plant", name: "Pommier commun", geometry: point(lng: 4.96))
+    with_feature(@map, layer: "plants", kind: "plant", name: "Poirier du verger", geometry: point(lng: 4.97)).update!(variant: kept)
+    with_feature(@map, layer: "plants", kind: "plant", name: "Châtaignier de la forêt", geometry: point(lng: 4.98)).update!(variant: forest)
+    project = { "feature_layers" => MapFeature::LAYERS - %w[networks], "show_planned" => true }
+
+    retained = publish(kind: "deliverable", options: project)
+    assert_includes names(retained), "Pommier commun"
+    assert_includes names(retained), "Poirier du verger"
+    assert_not_includes names(retained), "Châtaignier de la forêt", "without a choice, the retained variant"
+    assert_nil retained.options["variant_id"]
+    assert_equal kept, retained.shown_variant
+
+    chosen = publish(kind: "deliverable", options: project.merge("variant_id" => forest.id.to_s))
+    assert_equal forest.id, chosen.options["variant_id"]
+    assert_equal [ "Châtaignier de la forêt", "Pommier commun" ], names(chosen).select { _1.match?(/Pommier|Poirier|Châtaignier/) }.sort
+    assert_equal forest, chosen.shown_variant
+    grown = chosen.snapshot.dig("growth", "plants").map { _1["id"] }
+    assert_includes grown, @map.features.find_by(name: "Châtaignier de la forêt").id, "its plants grow on the years bar"
+    assert_not chosen.as_public.to_json.include?("Jardin-forêt"), "the variant's name stays with the team"
+
+    assert_nil MapPublication.normalize_options({ "variant_id" => 999_999 }, @map)["variant_id"], "only a variant of this map"
+  end
+
   test "address and notes are included only on request" do
     publication = publish(options: { "hide_address" => false, "show_notes" => true })
     assert_equal "Rue du Verger 12, 5530 Yvoir", publication.snapshot["map"]["address"]

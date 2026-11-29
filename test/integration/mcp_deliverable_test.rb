@@ -49,6 +49,19 @@ class McpDeliverableTest < ActionDispatch::IntegrationTest
     refute @photo.reload.in_deliverable?
   end
 
+  test "get_map says which variant of the project the deliverable shows" do
+    kept = @map.variants.create!(name: "Verger productif")
+    forest = @map.variants.create!(name: "Jardin-forêt")
+    MapPublication.publish!(@map, by: users(:michael), title: "Dossier", kind: "deliverable")
+    map, = call_tool(@owner, "get_map", { map_id: @map.id })
+    assert_equal true, map.dig("deliverable", "shows_planned")
+    assert_equal({ "id" => kept.id, "name" => "Verger productif", "chosen" => false, "retained" => true }, map.dig("deliverable", "variant"))
+
+    MapPublication.publish!(@map, by: users(:michael), kind: "deliverable", options: { "show_planned" => true, "variant_id" => forest.id })
+    map, = call_tool(@owner, "get_map", { map_id: @map.id })
+    assert_equal({ "id" => forest.id, "name" => "Jardin-forêt", "chosen" => true, "retained" => false }, map.dig("deliverable", "variant"))
+  end
+
   test "a soil point's photos never follow its mark: each one is marked itself, and counted" do
     of_sample = create_photo(salt: 2, soil_sample: @sample, caption: "Bon de commande")
     data, error = call_tool(@owner, "mark_for_deliverable", { map_id: @map.id, in_deliverable: true, soil_sample_ids: [ @sample.id ] })

@@ -26,6 +26,9 @@ module Collab
         "region_layer_keys" => region_layer_keys,
         "growth" => growth,
         "sectors" => sectors,
+        # The variant whose project it shows (chosen, else retained): for the
+        # team's panel and the MCP only, never in the public props.
+        "variant_id" => (variant || @map.variants.retained.first)&.id,
         # The newest drone view at publication, only when the owner shows it.
         "aerial_view_id" => (@map.aerial_views.ready.first&.id if @options["show_aerial_view"])
       }
@@ -62,8 +65,20 @@ module Collab
         wanted
       end
 
+      # What the publication shows of the project: the common part and one
+      # variant's own elements, the one chosen (`variant_id`) or, without a
+      # choice, the retained one (MapFeature.in_design).
+      def design_scope
+        variant ? @map.features.where(variant_id: [ nil, variant.id ]) : @map.features.in_design
+      end
+
+      def variant
+        return @variant if defined?(@variant)
+        @variant = @options["variant_id"] && @map.variants.find_by(id: @options["variant_id"])
+      end
+
       def features
-        @features ||= @map.features.active.in_design.where(layer: layers).where.not(kind: "sector").order(:id)
+        @features ||= design_scope.active.where(layer: layers).where.not(kind: "sector").order(:id)
           .select { |feature| published?(feature) }.map { |feature| serialize(feature) }
       end
 
@@ -75,7 +90,7 @@ module Collab
         return nil unless @options["show_sectors"] == true
         center = @map.center
         return nil unless center
-        drawn = @map.features.active.in_design.where(kind: "sector").order(:id).filter_map do |feature|
+        drawn = design_scope.active.where(kind: "sector").order(:id).filter_map do |feature|
           from, to = Sectors::Arc.directions(feature, [ center.x, center.y ])
           next unless from
           type = Sectors::Arc::TYPES.include?(feature.properties["sector_type"]) ? feature.properties["sector_type"] : "other"
@@ -125,7 +140,7 @@ module Collab
       # plants and patches the snapshot shows, without their own names.
       def growth
         ids = features.map { |feature| feature["id"] }.to_set
-        data = Relief::GrowingPlants.new(@map).as_json
+        data = Relief::GrowingPlants.new(@map, variant:).as_json
         plants = data[:plants].select { |plant| ids.include?(plant[:id]) }.map { |plant| plant.except(:ownName) }
         patches = data[:patches].select { |patch| ids.include?(patch[:id]) }.map { |patch| patch.except(:name) }
         return nil if plants.empty? && patches.empty?

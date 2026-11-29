@@ -78,10 +78,25 @@ class MapPublication < ApplicationRecord
       # for a commune is read as it is: the owner can turn it off.
       "show_growth" => flag.call("show_growth", true),
       # The owner's consent to « Carnets ouverts » on the public site.
-      "in_gallery" => flag.call("in_gallery", false)
+      "in_gallery" => flag.call("in_gallery", false),
+      # Which variant of the project it shows (MapVariant): nil follows the
+      # one retained when publishing. Only a variant of this map.
+      "variant_id" => variant_option(raw["variant_id"], map)
     }
     options["in_gallery"] = false if deliverable
     options
+  end
+
+  def self.variant_option(value, map)
+    id = value.to_s.strip
+    return nil unless id.match?(/\A\d+\z/)
+    map.variants.where(id: id.to_i).pick(:id)
+  end
+
+  # The variant whose project the snapshot shows (nil without variants, or
+  # once that variant is gone).
+  def shown_variant
+    snapshot["variant_id"] && map.variants.find_by(id: snapshot["variant_id"])
   end
 
   # Creates the publication or refreshes it (new snapshot, same address).

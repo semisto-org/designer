@@ -205,6 +205,10 @@ nl:
       show_planned: Ook het ontwerp tonen
       show_planned_off: "Alleen wat er vandaag op het terrein staat: de gebouwen die nog gebouwd moeten worden, de poelen die nog gegraven moeten worden en de planten die nog niet geplant zijn, blijven in je editor."
       show_planned_on: "Het terrein van vandaag en het ontwerp: geplande elementen in stippellijn, nog te planten planten als holle bolletjes."
+      variant: Getoonde variant
+      variant_retained: "De behouden variant (%{name})"
+      variant_hint: "Het gemeenschappelijke ontwerp en de elementen die alleen in deze variant zitten. Zonder keuze volgt het plan de variant die behouden is op het moment van publiceren."
+      variant_shown: "Het gepubliceerde plan toont « %{name} ». Verander de keuze en werk bij om een andere te tonen."
       show_sectors: De sectoranalyse tonen
       show_growth: De groei jaar na jaar tonen
       show_growth_hint: "De tijdlijn van de jaren en de tuin die groeit bij aankomst. Zet ze uit voor een plan dat je leest zoals het is: de bezoeker ziet de beplantingen van vandaag."

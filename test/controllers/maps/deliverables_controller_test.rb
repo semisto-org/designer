@@ -41,6 +41,23 @@ class Maps::DeliverablesControllerTest < ActionDispatch::IntegrationTest
     assert @map.publication.live?
   end
 
+  test "the team chooses which variant of the project the plan shows" do
+    kept = @map.variants.create!(name: "Verger productif")
+    forest = @map.variants.create!(name: "Jardin-forêt")
+    sign_in_as @owner
+    get map_deliverable_path(@map), as: :json
+    assert_equal [ [ "Verger productif", true ], [ "Jardin-forêt", false ] ], json["variants"].map { [ _1["name"], _1["retained"] ] }
+    assert_nil json["shownVariantId"]
+
+    post map_deliverable_path(@map), params: { publication: { title: "Dossier", options: { show_planned: true, variant_id: forest.id } } }, as: :json
+    assert_response :success
+    assert_equal forest.id, json["shownVariantId"]
+    assert_equal forest.id, json.dig("publication", "options", "variant_id")
+
+    patch map_deliverable_path(@map), params: { publication: { title: "Dossier", options: { show_planned: true, variant_id: nil } } }, as: :json
+    assert_equal kept.id, json["shownVariantId"], "without a choice, the retained one"
+  end
+
   test "publishing needs a Pro or Team plan; one already published stays readable" do
     deliverable = MapPublication.publish!(@map, by: @owner, title: "Dossier", kind: "deliverable")
     sign_in_as @owner

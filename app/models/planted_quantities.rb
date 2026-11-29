@@ -28,7 +28,7 @@ class PlantedQuantities
            f.properties->>'planted_on' AS planted_on,
            EXISTS (
              SELECT 1 FROM map_features p JOIN patch_items i ON i.map_feature_id = p.id
-             WHERE p.map_id = f.map_id AND p.kind = 'patch' AND p.status = 'active' AND p.deleted_at IS NULL AND (p.variant_id IS NULL OR p.variant_id IN (SELECT id FROM map_variants WHERE retained))
+             WHERE p.map_id = f.map_id AND p.kind = 'patch' AND p.status = 'active' AND p.deleted_at IS NULL AND (p.variant_id IS NULL OR p.variant_id IN (SELECT id FROM map_variants WHERE CASE WHEN $3::bigint IS NULL THEN retained ELSE id = $3::bigint END))
                AND f.properties->>'species_id' ~ '^[0-9]+$'
                AND i.species_id = (f.properties->>'species_id')::bigint
                AND i.variety_id IS NOT DISTINCT FROM
@@ -37,31 +37,33 @@ class PlantedQuantities
                AND ($2::text IS NULL OR CASE WHEN $2 = '' THEN cardinality(p.tags) = 0 ELSE EXISTS (SELECT 1 FROM unnest(p.tags) t WHERE lower(t) = lower($2)) END)
            ) AS in_patch
     FROM map_features f
-    WHERE f.map_id = $1 AND f.kind = 'plant' AND f.status = 'active' AND f.deleted_at IS NULL AND (f.variant_id IS NULL OR f.variant_id IN (SELECT id FROM map_variants WHERE retained))
+    WHERE f.map_id = $1 AND f.kind = 'plant' AND f.status = 'active' AND f.deleted_at IS NULL AND (f.variant_id IS NULL OR f.variant_id IN (SELECT id FROM map_variants WHERE CASE WHEN $3::bigint IS NULL THEN retained ELSE id = $3::bigint END))
       AND ($2::text IS NULL OR CASE WHEN $2 = '' THEN cardinality(f.tags) = 0 ELSE EXISTS (SELECT 1 FROM unnest(f.tags) t WHERE lower(t) = lower($2)) END)
     ORDER BY f.id
   SQL
 
   PATCH_AREAS_SQL = <<~SQL.squish.freeze
     SELECT id, ST_Area(geometry::geography) AS area
-    FROM map_features WHERE map_id = $1 AND kind = 'patch' AND status = 'active' AND deleted_at IS NULL AND (variant_id IS NULL OR variant_id IN (SELECT id FROM map_variants WHERE retained))
+    FROM map_features WHERE map_id = $1 AND kind = 'patch' AND status = 'active' AND deleted_at IS NULL AND (variant_id IS NULL OR variant_id IN (SELECT id FROM map_variants WHERE CASE WHEN $3::bigint IS NULL THEN retained ELSE id = $3::bigint END))
       AND ($2::text IS NULL OR CASE WHEN $2 = '' THEN cardinality(tags) = 0 ELSE EXISTS (SELECT 1 FROM unnest(tags) t WHERE lower(t) = lower($2)) END)
   SQL
 
   attr_reader :map, :patches, :plants, :palette
 
+  # `variant`: the project of that variant (a publication's chosen one)
+  # instead of the retained one (MapFeature.in_design).
   # `tag`: only the plants and patches carrying this tag (case-insensitive),
   # or `:untagged` for those without any, for the plant list filtered or
   # grouped by tag. A plant point only counts as a placement of a patch
   # line when the patch passes the same filter.
-  def self.for(map, tag: nil)
+  def self.for(map, tag: nil, variant: nil)
     connection = MapFeature.connection
     tag = tag == :untagged ? "" : MapFeature.normalize_tag(tag).presence
-    plants = connection.select_all(PLANTS_SQL, "plants", [ map.id, tag ]).map do |row|
+    plants = connection.select_all(PLANTS_SQL, "plants", [ map.id, tag, variant&.id ]).map do |row|
       PlantPoint.new(id: row["id"], species_id: row["species_id"], variety_id: row["variety_id"],
                      planted_on: row["planted_on"].presence, in_patch: row["in_patch"])
     end
-    areas = connection.select_rows(PATCH_AREAS_SQL, "patch areas", [ map.id, tag ]).to_h { |id, area| [ id, area.to_f.round(1) ] }
+    areas = connection.select_rows(PATCH_AREAS_SQL, "patch areas", [ map.id, tag, variant&.id ]).to_h { |id, area| [ id, area.to_f.round(1) ] }
     features = map.features.where(id: areas.keys).order(:id).to_a
     items = PatchItem.where(map_feature_id: areas.keys).includes(species: :common_names, variety: :common_names)
                      .order(:position, :id).group_by(&:map_feature_id)
