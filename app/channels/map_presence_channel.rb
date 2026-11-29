@@ -13,8 +13,9 @@ class MapPresenceChannel < ApplicationCable::Channel
   PAGE = /\A[a-z_]{1,20}\z/
 
   def subscribed
-    @map = Map.active.find_by(id: params[:map_id])
-    return reject unless @map&.viewable_by?(current_user)
+    map = Map.active.find_by(id: params[:map_id])
+    return reject unless map&.viewable_by?(current_user)
+    @map = map
     stream_for @map
   end
 
@@ -25,6 +26,7 @@ class MapPresenceChannel < ApplicationCable::Channel
   end
 
   def here(data)
+    return unless @map
     page = data["page"].to_s.match?(PAGE) ? data["page"] : "map"
     # `device`: « phone » for the phone app (no cursor there, the view follows the terrain).
     relay(type: "here", page:, selectedId: integer(data["selectedId"]), focus: data["focus"].is_a?(String) ? data["focus"].first(120) : nil,
@@ -49,7 +51,10 @@ class MapPresenceChannel < ApplicationCable::Channel
   end
 
   private
+    # A tab that was turned away (gone or archived map, no access) can still
+    # send a message before it hears so: it reaches nobody.
     def relay(payload)
+      return unless @map
       MapPresenceChannel.broadcast_to(@map, payload.merge(client:, user: person))
     end
 

@@ -14,6 +14,30 @@ class MapPresenceChannelTest < ActionCable::Channel::TestCase
     assert subscription.rejected?
   end
 
+  test "a rejected tab that still talks sends nothing and does not fail" do
+    stub_connection current_user: users(:bob)
+    subscribe map_id: @map.id, client: "tab-b"
+    assert subscription.rejected?
+    subscription.unsubscribe_from_channel
+    talk_after_rejection
+    assert_empty broadcasts(MapPresenceChannel.broadcasting_for(@map))
+
+    stub_connection current_user: users(:michael)
+    subscribe map_id: 0, client: "tab-c"
+    assert subscription.rejected?
+    talk_after_rejection
+  end
+
+  def talk_after_rejection
+    # A message can still arrive before the tab hears it was turned away.
+    assert_nothing_raised do
+      subscription.perform_action("action" => "here", "page" => "finances")
+      subscription.perform_action("action" => "move", "cursor" => [ 4.9, 50.3 ])
+      subscription.perform_action("action" => "look", "point" => [ 4.9, 50.3 ])
+      subscription.perform_action("action" => "watch", "target" => "tab-a", "view" => true)
+    end
+  end
+
   test "here says where the tab is, with the name from the server" do
     stub_connection current_user: users(:michael)
     subscribe map_id: @map.id, client: "tab-a"
@@ -68,7 +92,7 @@ class MapPresenceChannelTest < ActionCable::Channel::TestCase
     message = JSON.parse(broadcasts(stream).last)
     assert_equal({ "type" => "watch", "target" => "tab-a", "view" => true, "cursor" => false, "client" => "tab-b" }, message.except("user"))
 
-    unsubscribe
+    subscription.unsubscribe_from_channel
     assert_equal "leave", JSON.parse(broadcasts(stream).last)["type"]
   end
 end
