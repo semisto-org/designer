@@ -8,6 +8,8 @@ import type { Map as MapLibreMap, MapGeoJSONFeature, PointLike } from 'maplibre-
 
 /** Layers that select something, from the most precise to the widest. */
 export const PICK_LAYERS = [
+  'plant-numbers-disc',
+  'plant-numbers-text',
   'features-point',
   'plant-labels-text',
   'features-label',
@@ -18,8 +20,16 @@ export const PICK_LAYERS = [
   'features-fill',
 ] as const
 
+/**
+ * The rank of a hit. A surface's outline (drawn by `features-line` like a
+ * path) counts as the surface: its edge must not beat a plant's crown or a
+ * path that crosses it.
+ */
+const OUTLINE = 'features-outline'
+const RANKS: string[] = [...PICK_LAYERS.slice(0, -1), OUTLINE, 'features-fill']
+
 // Dots and names are small: a click a few pixels off still reaches them.
-const TOLERANT_LAYERS = new Set<string>(['features-point', 'plant-labels-text', 'features-label', 'zone-labels-line', 'zone-labels'])
+const TOLERANT_LAYERS = new Set<string>(['plant-numbers-disc', 'plant-numbers-text', 'features-point', 'plant-labels-text', 'features-label', 'zone-labels-line', 'zone-labels'])
 export const TOLERANCE_PX = 6
 
 export type Hit = { layer: string; id: number | null }
@@ -29,20 +39,22 @@ export function pickFeature(hits: Hit[], areaOf: (id: number) => number = () => 
   let best: { rank: number; area: number; id: number } | null = null
   for (const hit of hits) {
     if (hit.id == null) continue
-    const rank = PICK_LAYERS.indexOf(hit.layer as (typeof PICK_LAYERS)[number])
+    const rank = RANKS.indexOf(hit.layer)
     if (rank < 0) continue
-    const area = hit.layer === 'features-fill' ? areaOf(hit.id) : 0
+    const area = hit.layer === 'features-fill' || hit.layer === OUTLINE ? areaOf(hit.id) : 0
     if (!best || rank < best.rank || (rank === best.rank && area < best.area)) best = { rank, area, id: hit.id }
   }
   return best?.id ?? null
 }
 
 // Drawn elements carry their id as the feature id; the plant overlay's
-// crowns and names carry it as `featureId`.
+// crowns, names and numbered pastilles carry it as `featureId`.
 function hitOf(feature: MapGeoJSONFeature): Hit {
   const raw = feature.layer.id.startsWith('plant-') ? feature.properties?.featureId : feature.id
   const id = raw == null || raw === '' ? null : Number(raw)
-  return { layer: feature.layer.id, id: id != null && Number.isFinite(id) ? id : null }
+  const type = feature.geometry?.type
+  const outline = feature.layer.id === 'features-line' && (type === 'Polygon' || type === 'MultiPolygon')
+  return { layer: outline ? OUTLINE : feature.layer.id, id: id != null && Number.isFinite(id) ? id : null }
 }
 
 type Pickable = Pick<MapLibreMap, 'getLayer' | 'queryRenderedFeatures'>
