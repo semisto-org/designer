@@ -87,4 +87,39 @@ class MapVariantTest < ActiveSupport::TestCase
     assert_not extra.valid?
     assert_match "au plus", extra.errors.full_messages.to_sentence
   end
+
+  test "names compare without case or edge spaces, accents count" do
+    forest = @map.variants.create!(name: " Jardin-forêt ")
+    assert_equal forest, MapVariant.named(@map, "jardin-FORÊT")
+    assert_nil MapVariant.named(@map, "Jardin-foret")
+    assert_nil MapVariant.named(@map, "  ")
+  end
+
+  test "take_tagged! moves only the common planned elements carrying the tag, and keeps the variant's own" do
+    forest = @map.variants.create!(name: "Jardin-forêt")
+    kept = pond(variant: forest)
+    common = pond.tap { _1.update!(tags: [ "JARDIN-FORÊT" ]) }
+    elsewhere = pond(variant: @two).tap { _1.update!(tags: [ "Jardin-forêt" ]) }
+    on_ground = pond(planned: false).tap { _1.update!(tags: [ "Jardin-forêt" ]) }
+    unaccented = pond.tap { _1.update!(tags: [ "Jardin-foret" ]) }
+
+    moved = forest.take_tagged!("jardin-forêt", by: users(:michael))
+
+    assert_equal [ common ], moved
+    assert_equal forest.id, common.reload.variant_id
+    assert_equal forest.id, kept.reload.variant_id
+    assert_equal @two.id, elsewhere.reload.variant_id
+    assert_nil on_ground.reload.variant_id
+    assert_nil unaccented.reload.variant_id
+  end
+
+  test "untag! takes the tag off the variant's elements only" do
+    forest = @map.variants.create!(name: "Jardin-forêt")
+    own = pond(variant: forest).tap { _1.update!(tags: [ "Jardin-forêt", "Nord" ]) }
+    common = pond.tap { _1.update!(tags: [ "Jardin-forêt" ]) }
+    changed = forest.untag!("jardin-forêt", feature_ids: [ own.id, common.id ])
+    assert_equal [ own ], changed
+    assert_equal [ "Nord" ], own.reload.tags
+    assert_equal [ "Jardin-forêt" ], common.reload.tags
+  end
 end

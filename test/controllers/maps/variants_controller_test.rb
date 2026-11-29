@@ -118,4 +118,41 @@ class Maps::VariantsControllerTest < ActionDispatch::IntegrationTest
     post copy_map_variants_path(@map), params: { feature_id: pond.id }, as: :json
     assert_response :forbidden
   end
+
+  # The Lautenne case: an empty « Jardin-forêt » first, then its elements tagged « Jardin-forêt ».
+  test "a tag named like an empty variant fills it instead of making a second one, then loses its tag" do
+    sign_in_as users(:michael)
+    forest = @map.variants.create!(name: "Jardin-forêt")
+    tagged = Array.new(3) { @map.features.create!(layer: "water", kind: "pond", geometry: SHAPE, properties: { "planned" => true }, tags: [ "Jardin-forêt", "Nord" ]) }
+
+    assert_no_difference -> { @map.variants.count } do
+      post take_tag_map_variant_path(@map, forest), params: { tag: "jardin-forêt " }, as: :json
+    end
+    assert_response :success
+    assert_equal 3, response.parsed_body["moved"]
+    assert_equal tagged.map(&:id).sort, response.parsed_body["features"].map { _1["id"] }.sort
+    assert tagged.all? { _1.reload.variant_id == forest.id }
+
+    post untag_map_variant_path(@map, forest), params: { tag: "Jardin-forêt", feature_ids: tagged.map(&:id) }, as: :json
+    assert_response :success
+    assert tagged.all? { _1.reload.tags == [ "Nord" ] }
+  end
+
+  test "from_tag on a name a variant already carries fills that variant" do
+    sign_in_as users(:michael)
+    forest = @map.variants.create!(name: "Jardin-forêt")
+    pond = @map.features.create!(layer: "water", kind: "pond", geometry: SHAPE, properties: { "planned" => true }, tags: [ "Jardin-forêt" ])
+    assert_no_difference -> { @map.variants.count } do
+      post map_variants_path(@map), params: { from_tag: "Jardin-forêt" }, as: :json
+    end
+    assert_equal forest.id, response.parsed_body["id"]
+    assert_equal forest.id, pond.reload.variant_id
+  end
+
+  test "a viewer cannot move tagged elements" do
+    forest = @map.variants.create!(name: "Jardin-forêt")
+    sign_in_as users(:alice)
+    post take_tag_map_variant_path(@map, forest), params: { tag: "Jardin-forêt" }, as: :json
+    assert_response :forbidden
+  end
 end

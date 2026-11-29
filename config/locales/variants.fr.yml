@@ -59,6 +59,29 @@ fr:
     from_tag_label: "Étiquette"
     from_tag: "En faire une variante"
     from_tag_done: "« %{name} » reprend les éléments étiquetés."
+    from_tag_homonym: "une variante porte déjà ce nom"
+    from_tag_homonym_hint: "La variante « %{name} » porte déjà ce nom : ses éléments la rejoignent, à côté de ceux qu’elle a déjà."
+    from_tag_move:
+      one: "Déplacer dans la variante « %{name} » (1 élément)"
+      other: "Déplacer dans la variante « %{name} » (%{count} éléments)"
+    from_tag_move_title:
+      one: "Déplacer 1 élément dans « %{name} » ?"
+      other: "Déplacer %{count} éléments dans « %{name} » ?"
+    from_tag_move_body: "Les éléments en projet étiquetés « %{tag} » et communs à toutes les variantes deviennent propres à « %{name} »."
+    from_tag_move_note: "Ceux qu’elle a déjà restent. Ceux d’une autre variante et ceux déjà sur le terrain ne bougent pas."
+    from_tag_move_confirm: "Déplacer"
+    from_tag_moved:
+      zero: "Aucun élément à déplacer : « %{name} » reste comme elle était."
+      one: "1 élément a rejoint « %{name} »."
+      other: "%{count} éléments ont rejoint « %{name} »."
+    untag_offer:
+      one: "L’étiquette « %{tag} » répète maintenant le nom de la variante. La retirer de l’élément déplacé ?"
+      other: "L’étiquette « %{tag} » répète maintenant le nom de la variante. La retirer des %{count} éléments déplacés ?"
+    untag: "Retirer l’étiquette"
+    untag_keep: "La garder"
+    untagged:
+      one: "Étiquette « %{tag} » retirée d’1 élément."
+      other: "Étiquette « %{tag} » retirée de %{count} éléments."
     error: "La variante n’a pas pu être enregistrée."
     # The picker over the map.
     picker_label: "Variante affichée"

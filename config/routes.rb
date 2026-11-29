@@ -840,6 +840,8 @@ Rails.application.routes.draw do
   resources :maps, only: [] do
     resources :variants, only: %i[index create update destroy], controller: "maps/variants" do
       post :duplicate, on: :member
+      post :take_tag, on: :member
+      post :untag, on: :member
       post :copy, on: :collection
     end
   end

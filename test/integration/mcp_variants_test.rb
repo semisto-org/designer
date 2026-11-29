@@ -44,4 +44,19 @@ class McpVariantsTest < ActionDispatch::IntegrationTest
     _, error = call_tool(@owner, "propose_features", { map_id: @map.id, variant_id: 999_999, features: [ feature ] })
     assert error
   end
+
+  test "get_map warns when a tag carries a variant's name" do
+    @map.variants.create!(name: "Jardin-forêt")
+    @map.features.create!(layer: "water", kind: "pond", geometry: SHAPE, properties: { "planned" => true }, tags: [ "jardin-forêt" ])
+    data, error = call_tool(@owner, "get_map", { map_id: @map.id })
+    refute error, data
+    homonym = data["variants"]["tag_homonyms"].sole
+    assert_equal [ "jardin-forêt", "Jardin-forêt", 1 ], homonym.values_at("tag", "variant", "common_elements")
+    assert_match "« jardin-forêt »", data["variants"]["note"]
+  end
+
+  test "get_map says nothing of tags when none carries a variant's name" do
+    data, = call_tool(@owner, "get_map", { map_id: @map.id })
+    assert_nil data["variants"]["tag_homonyms"]
+  end
 end

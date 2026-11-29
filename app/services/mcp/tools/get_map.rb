@@ -506,16 +506,33 @@ module Mcp
           }
         end
 
+        # Tags of common planned elements named like a variant: the person
+        # made an empty « Jardin-forêt » variant, then tagged its elements
+        # « Jardin-forêt », and they stay common until moved.
+        def variant_tag_homonyms(map)
+          variants = map.variants.ordered.to_a
+          return [] if variants.empty?
+          common = map.features.active.planned.where(variant_id: nil).where("cardinality(map_features.tags) > 0")
+          common.tag_counts.filter_map do |tag, count|
+            variant = variants.detect { MapVariant.name_key(_1.name) == MapVariant.name_key(tag) } or next
+            { tag:, variant_id: variant.id, variant: variant.name, common_elements: count }
+          end
+        end
+
         # The project variants (« Projet 1 », « Projet 2 »): each keeps its
         # own elements, the common project is in all; the retained one is
         # what the palette, the offer, the implementation plan and the 3D count.
         def variants(map)
           own = map.features.where.not(status: "rejected").where.not(variant_id: nil).group(:variant_id).count
+          homonyms = variant_tag_homonyms(map)
+          note = t(map.variants.any? ? "notes.variants" : "notes.no_variants")
+          note = "#{note} #{t("notes.variant_tag_homonyms", tags: homonyms.map { "« #{_1[:tag]} »" }.to_sentence(locale: I18n.locale))}" if homonyms.any?
           {
             list: map.variants.includes(:created_by).map { |v| v.as_json.merge(own_elements: own[v.id].to_i) },
-            note: t(map.variants.any? ? "notes.variants" : "notes.no_variants"),
+            tag_homonyms: homonyms.presence,
+            note:,
             panel_url: "#{map_url(map)}?panel=variants"
-          }
+          }.compact
         end
 
         # « Phases du projet »: the phase in progress and the ones put away
