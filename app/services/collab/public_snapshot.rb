@@ -26,9 +26,12 @@ module Collab
         "region_layer_keys" => region_layer_keys,
         "growth" => growth,
         "sectors" => sectors,
-        # The variant whose project it shows (chosen, else retained): for the
-        # team's panel and the MCP only, never in the public props.
-        "variant_id" => (variant || @map.variants.retained.first)&.id,
+        # The variants whose project it shows (chosen, else retained), the
+        # first one on arrival.
+        "variant_ids" => variants.map(&:id),
+        # Their names, for the visitor to switch, only when there are several
+        # to switch between: one variant alone says nothing of the others.
+        "variants" => (variants.map { |v| { "id" => v.id, "name" => v.name } } if variants.size > 1),
         # The newest drone view at publication, only when the owner shows it.
         "aerial_view_id" => (@map.aerial_views.ready.first&.id if @options["show_aerial_view"])
       }
@@ -65,16 +68,20 @@ module Collab
         wanted
       end
 
-      # What the publication shows of the project: the common part and one
-      # variant's own elements, the one chosen (`variant_id`) or, without a
-      # choice, the retained one (MapFeature.in_design).
+      # What the publication shows of the project: the common part and the
+      # own elements of the variants chosen (`variant_ids`) or, without a
+      # choice, of the retained one (MapFeature.in_design).
       def design_scope
-        variant ? @map.features.where(variant_id: [ nil, variant.id ]) : @map.features.in_design
+        @map.features.where(variant_id: [ nil, *variants.map(&:id) ])
       end
 
-      def variant
-        return @variant if defined?(@variant)
-        @variant = @options["variant_id"] && @map.variants.find_by(id: @options["variant_id"])
+      def variants
+        @variants ||= begin
+          chosen = Array(@options["variant_ids"])
+          found = chosen.empty? ? {} : @map.variants.where(id: chosen).index_by(&:id)
+          picked = chosen.filter_map { found[_1] }
+          picked.presence || @map.variants.retained.to_a
+        end
       end
 
       def features
@@ -117,6 +124,8 @@ module Collab
         properties.merge!(feature.properties.to_h.slice(*EARTHWORK_PROPERTIES)) if EARTHWORK_KINDS.include?(feature.kind)
         properties["notes"] = feature.notes if @options["show_notes"]
         properties.merge!(situation(feature)) if @options["show_planned"] == true
+        # Which variant an element belongs to, for the visitor's switch.
+        properties["variant_id"] = feature.variant_id if feature.variant_id && variants.size > 1
         { "type" => "Feature", "id" => feature.id, "geometry" => feature.geometry_geojson, "properties" => properties }
       end
 
@@ -140,9 +149,11 @@ module Collab
       # plants and patches the snapshot shows, without their own names.
       def growth
         ids = features.map { |feature| feature["id"] }.to_set
-        data = Relief::GrowingPlants.new(@map, variant:).as_json
-        plants = data[:plants].select { |plant| ids.include?(plant[:id]) }.map { |plant| plant.except(:ownName) }
-        patches = data[:patches].select { |patch| ids.include?(patch[:id]) }.map { |patch| patch.except(:name) }
+        # One pass per variant: a patch's quantities depend on its variant.
+        passes = (variants.presence || [ nil ]).map { |variant| Relief::GrowingPlants.new(@map, variant:).as_json }
+        data = passes.first
+        plants = passes.flat_map { _1[:plants] }.uniq { _1[:id] }.select { |plant| ids.include?(plant[:id]) }.map { |plant| plant.except(:ownName) }
+        patches = passes.flat_map { _1[:patches] }.uniq { _1[:id] }.select { |patch| ids.include?(patch[:id]) }.map { |patch| patch.except(:name) }
         return nil if plants.empty? && patches.empty?
         { "today" => data[:today], "origin" => data[:origin], "plants" => plants, "patches" => patches }.deep_stringify_keys
       end

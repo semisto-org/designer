@@ -41,21 +41,22 @@ class Maps::DeliverablesControllerTest < ActionDispatch::IntegrationTest
     assert @map.publication.live?
   end
 
-  test "the team chooses which variant of the project the plan shows" do
+  test "the team chooses which variants of the project the plan shows" do
     kept = @map.variants.create!(name: "Verger productif")
     forest = @map.variants.create!(name: "Jardin-forêt")
     sign_in_as @owner
     get map_deliverable_path(@map), as: :json
     assert_equal [ [ "Verger productif", true ], [ "Jardin-forêt", false ] ], json["variants"].map { [ _1["name"], _1["retained"] ] }
-    assert_nil json["shownVariantId"]
+    assert_equal [], json["shownVariantIds"]
 
-    post map_deliverable_path(@map), params: { publication: { title: "Dossier", options: { show_planned: true, variant_id: forest.id } } }, as: :json
+    post map_deliverable_path(@map), params: { publication: { title: "Dossier", options: { show_planned: true, variant_ids: [ forest.id, kept.id ] } } }, as: :json
     assert_response :success
-    assert_equal forest.id, json["shownVariantId"]
-    assert_equal forest.id, json.dig("publication", "options", "variant_id")
+    assert_equal [ forest.id, kept.id ], json["shownVariantIds"]
+    assert_equal [ forest.id, kept.id ], json.dig("publication", "options", "variant_ids")
+    assert_equal [ "Jardin-forêt", "Verger productif" ], json.dig("publicProps", "variants").map { _1["name"] }
 
-    patch map_deliverable_path(@map), params: { publication: { title: "Dossier", options: { show_planned: true, variant_id: nil } } }, as: :json
-    assert_equal kept.id, json["shownVariantId"], "without a choice, the retained one"
+    patch map_deliverable_path(@map), params: { publication: { title: "Dossier", options: { show_planned: true, variant_ids: [] } } }, as: :json
+    assert_equal [ kept.id ], json["shownVariantIds"], "without a choice, the retained one"
   end
 
   test "publishing needs a Pro or Team plan; one already published stays readable" do

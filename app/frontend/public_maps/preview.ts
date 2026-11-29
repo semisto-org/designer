@@ -11,6 +11,7 @@ import type { PublicMapProps } from '@/types/collab'
 import { GARDEN_YEARS, SEASONS, gardenAt, gardenPlants, yearNow } from './garden'
 import { loadAtlases } from './gardenLayer'
 import { colors, drawTerrain, fontsReady, terrainProjection, wrap } from './notebook'
+import { firstVariant } from './situation'
 
 export const PREVIEW_WIDTH = 1200
 export const PREVIEW_HEIGHT = 630
@@ -24,7 +25,9 @@ export function previewYear(today: number): number {
 }
 
 /** Paints the preview of a public view, or null when there is nothing to draw (no terrain, no element). */
-export async function renderPreview(props: PublicMapProps): Promise<Blob | null> {
+export async function renderPreview(published: PublicMapProps): Promise<Blob | null> {
+  // Several variants: the first, the one the plan opens on.
+  const props = firstVariant(published)
   const growth = props.growth ?? null
   const plants = growth ? gardenPlants(growth) : []
   const today = growth ? yearNow(growth, new Date()) : 0

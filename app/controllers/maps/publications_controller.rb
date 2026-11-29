@@ -69,8 +69,8 @@ module Maps
           end,
           # The project's variants, to choose the one a publication shows.
           variants: map.variants.ordered.map { |variant| { id: variant.id, name: variant.name, retained: variant.retained? } },
-          # The one the current snapshot shows (chosen, else retained then).
-          shownVariantId: publication&.shown_variant&.id,
+          # Those the current snapshot shows (chosen, else retained then).
+          shownVariantIds: publication ? publication.shown_variants.map(&:id) : [],
           # The drone view a publication would show (the newest), if any.
           aerialView: map.aerial_views.ready.first&.as_inertia&.slice(:name, :capturedOn)
         }

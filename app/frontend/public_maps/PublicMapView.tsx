@@ -15,7 +15,7 @@ import { MapView } from '@/map/MapView'
 import { displayGeometry } from '@/map/zones/zones'
 import type { MapFeature } from '@/types'
 import { GardenControls } from '@/public_maps/GardenControls'
-import { featuresIn, growthIn, hasProject, type Situation } from '@/public_maps/situation'
+import { featuresIn, featuresOfVariant, growthIn, hasProject, type Situation } from '@/public_maps/situation'
 import { SEASONS, gardenAt, gardenPlants, seasonOf, yearFraction, yearNow, type GardenPlant, type SeasonKey } from '@/public_maps/garden'
 import { loadAtlases, paintGarden, removeGarden, type Atlases } from '@/public_maps/gardenLayer'
 import { previewYear } from '@/public_maps/preview'
@@ -43,12 +43,15 @@ export function PublicMapView({ className, mapStyle, children, ...published }: P
   // `published` is a new object at every render (the rest of the props):
   // the memo keys on its stable parts, so the layers below are not torn
   // down and rebuilt each time the garden's year moves.
-  const { features: publishedFeatures, growth: publishedGrowth } = published
+  const { features: publishedFeatures, growth: publishedGrowth, variants } = published
+  // Several variants published: the visitor switches between them (the first on arrival).
+  const [variantId, setVariantId] = useState<number | null>(() => variants?.[0]?.id ?? null)
   const shown = useMemo(() => {
-    if (!project) return { features: publishedFeatures, growth: publishedGrowth }
-    const features = featuresIn(publishedFeatures as never, situation) as PublicMapProps['features']
+    const ofVariant = featuresOfVariant(publishedFeatures as never, variantId) as PublicMapProps['features']
+    if (!project) return { features: ofVariant, growth: publishedGrowth ? growthIn(publishedGrowth, ofVariant as never) : publishedGrowth }
+    const features = featuresIn(ofVariant as never, situation) as PublicMapProps['features']
     return { features, growth: publishedGrowth ? growthIn(publishedGrowth, features as never) : publishedGrowth }
-  }, [publishedFeatures, publishedGrowth, project, situation])
+  }, [publishedFeatures, publishedGrowth, project, situation, variantId])
   const props = { ...published, ...shown }
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const selected = props.features.features.find((f) => f.properties.id === selectedId) ?? null
@@ -99,6 +102,9 @@ export function PublicMapView({ className, mapStyle, children, ...published }: P
         onShowNumbers={setShowNumbers}
         situation={project ? situation : null}
         onSituation={setSituation}
+        variants={project && situation === 'project' && variants && variants.length > 1 ? variants : []}
+        variantId={variantId}
+        onVariant={setVariantId}
         sectorGroups={sectorGroups}
         hiddenSectorGroups={hiddenSectorGroups}
         onToggleSectorGroup={(group) => setHiddenSectorGroups((hidden) => (hidden.includes(group) ? hidden.filter((g) => g !== group) : [...hidden, group]))}
@@ -286,9 +292,13 @@ type DisplayProps = {
   /** Null when the snapshot holds no project to switch to. */
   situation: Situation | null
   onSituation: (situation: Situation) => void
+  /** The project's variants to switch between (empty with one or none). */
+  variants: { id: number; name: string }[]
+  variantId: number | null
+  onVariant: (id: number) => void
 }
 
-function Legend({ features, layers, raised, plantGroups, showNumbers, onShowNumbers, situation, onSituation, sectorGroups, hiddenSectorGroups, onToggleSectorGroup }: Pick<PublicMapProps, 'features' | 'layers'> & { raised: boolean } & DisplayProps) {
+function Legend({ features, layers, raised, plantGroups, showNumbers, onShowNumbers, situation, onSituation, variants, variantId, onVariant, sectorGroups, hiddenSectorGroups, onToggleSectorGroup }: Pick<PublicMapProps, 'features' | 'layers'> & { raised: boolean } & DisplayProps) {
   const [open, setOpen] = useState(() => typeof window !== 'undefined' && window.matchMedia('(min-width: 768px)').matches)
   const counts = useMemo(() => {
     const result = new Map<string, number>()
@@ -307,6 +317,14 @@ function Legend({ features, layers, raised, plantGroups, showNumbers, onShowNumb
         <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label={t('public_maps.display.situation')}>
           <Toggle on={situation === 'today'} onChange={() => onSituation('today')} label={t('public_maps.display.today')} />
           <Toggle on={situation === 'project'} onChange={() => onSituation('project')} label={t('public_maps.display.project')} />
+        </div>
+      )}
+      {variants.length > 1 && (
+        <div className="mt-2" role="group" aria-label={t('public_maps.display.variants')}>
+          <p className="mb-1 text-sm text-loam-600">{t('public_maps.display.variants')}</p>
+          <div className="flex flex-wrap gap-1.5">
+            {variants.map((v) => <Toggle key={v.id} on={variantId === v.id} onChange={() => onVariant(v.id)} label={v.name} />)}
+          </div>
         </div>
       )}
       {open && (

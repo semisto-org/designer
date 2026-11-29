@@ -148,7 +148,7 @@ module Mcp
             unpublished_at: publication.unpublished_at&.iso8601, stale: publication.stale?,
             shown_layers: publication.options["feature_layers"], hides_address: publication.options["hide_address"],
             shows_growth: publication.options.fetch("show_growth", true) != false,
-            shows_planned: publication.options["show_planned"] == true, variant: shown_variant(publication),
+            shows_planned: publication.options["show_planned"] == true, variants: shown_variants(publication),
             views: publication.views_count, places_tried: publication.trials.count, gardens_started: publication.sourced_users.count,
             note: t("notes.publication")
           }.compact
@@ -170,16 +170,19 @@ module Mcp
             version: publication.version, published_at: publication.published_at.iso8601,
             unpublished_at: publication.unpublished_at&.iso8601, stale: publication.stale?,
             available: entitled, marked: contents, views: publication.views_count,
-            shows_planned: publication.options["show_planned"] == true, variant: shown_variant(publication),
+            shows_planned: publication.options["show_planned"] == true, variants: shown_variants(publication),
             note: t("notes.deliverable")
           }.compact
         end
 
-        # The variant whose project a publication shows, and whether the team
-        # chose it (else it followed the one retained when publishing).
-        def shown_variant(publication)
-          variant = publication.shown_variant or return nil
-          { id: variant.id, name: variant.name, chosen: publication.options["variant_id"].present?, retained: variant.retained? }
+        # The variants whose project a publication shows (the first on
+        # arrival, the visitor switches between them), and whether the team
+        # chose them (else the one retained when publishing).
+        def shown_variants(publication)
+          variants = publication.shown_variants
+          return nil if variants.empty?
+          chosen = Array(publication.options["variant_ids"]).any?
+          variants.map { |variant| { id: variant.id, name: variant.name, chosen:, retained: variant.retained? } }
         end
 
         # The implementation plan (« Mise en œuvre »): its phases in order,

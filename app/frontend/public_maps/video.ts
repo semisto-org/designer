@@ -11,6 +11,7 @@ import type { PublicMapProps } from '@/types/collab'
 import { GARDEN_YEARS, VIDEO_DURATION, gardenAt, gardenPlants, seasonOf, videoMoment } from './garden'
 import { loadAtlases } from './gardenLayer'
 import { colors, drawTerrain, fontsReady, pencil, terrainProjection, wrap, type Colors } from './notebook'
+import { firstVariant } from './situation'
 
 export const VIDEO_WIDTH = 1080
 export const VIDEO_HEIGHT = 1920
@@ -32,7 +33,9 @@ export type GardenVideo = { blob: Blob; extension: 'mp4' | 'webm' }
  * Paints and records the video, in real time (15 s). `onProgress` gets 0…1.
  * Null when the view shows no plant to grow.
  */
-export async function renderGardenVideo(props: PublicMapProps, url: string, onProgress?: (done: number) => void): Promise<GardenVideo | null> {
+export async function renderGardenVideo(published: PublicMapProps, url: string, onProgress?: (done: number) => void): Promise<GardenVideo | null> {
+  // Several variants: the first, the one the plan opens on.
+  const props = firstVariant(published)
   const type = videoType()
   const growth = props.growth ?? null
   const plants = growth ? gardenPlants(growth) : []

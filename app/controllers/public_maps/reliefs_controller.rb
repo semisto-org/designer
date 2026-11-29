@@ -19,7 +19,8 @@ module PublicMaps
         path: @publication.public_path,
         boundary: @publication.snapshot.dig("map", "boundary"),
         terrain: terrain.as_grid(url_for: ->(kind) { public_map_relief_file_path(@publication.token, kind, v: terrain.version) }),
-        features: @publication.features,
+        # One variant in 3D: the first, the one the plan opens on.
+        features: @publication.first_variant_features,
         growingPlants: growing_plants,
         timezone: @map.region.setting(:relief, :timezone) || Time.zone.tzinfo.name,
         location: @publication.snapshot.dig("map", "center"),
@@ -57,11 +58,12 @@ module PublicMaps
       # The snapshot's growth data, as the 3D view reads it (no own names).
       def growing_plants
         growth = @publication.snapshot["growth"] || {}
+        ids = @publication.first_variant_features.map { _1["id"] }.to_set
         today = Date.current.iso8601
         {
           today:, origin: growth["origin"] || today,
-          plants: Array(growth["plants"]).map { |plant| plant.merge("ownName" => nil) },
-          patches: Array(growth["patches"]).map { |patch| patch.merge("name" => nil) }
+          plants: Array(growth["plants"]).select { ids.include?(_1["id"]) }.map { |plant| plant.merge("ownName" => nil) },
+          patches: Array(growth["patches"]).select { ids.include?(_1["id"]) }.map { |patch| patch.merge("name" => nil) }
         }
       end
 

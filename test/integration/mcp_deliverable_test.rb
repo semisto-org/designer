@@ -49,17 +49,18 @@ class McpDeliverableTest < ActionDispatch::IntegrationTest
     refute @photo.reload.in_deliverable?
   end
 
-  test "get_map says which variant of the project the deliverable shows" do
+  test "get_map says which variants of the project the deliverable shows" do
     kept = @map.variants.create!(name: "Verger productif")
     forest = @map.variants.create!(name: "Jardin-forêt")
     MapPublication.publish!(@map, by: users(:michael), title: "Dossier", kind: "deliverable")
     map, = call_tool(@owner, "get_map", { map_id: @map.id })
     assert_equal true, map.dig("deliverable", "shows_planned")
-    assert_equal({ "id" => kept.id, "name" => "Verger productif", "chosen" => false, "retained" => true }, map.dig("deliverable", "variant"))
+    assert_equal [ { "id" => kept.id, "name" => "Verger productif", "chosen" => false, "retained" => true } ], map.dig("deliverable", "variants")
 
-    MapPublication.publish!(@map, by: users(:michael), kind: "deliverable", options: { "show_planned" => true, "variant_id" => forest.id })
+    MapPublication.publish!(@map, by: users(:michael), kind: "deliverable", options: { "show_planned" => true, "variant_ids" => [ forest.id, kept.id ] })
     map, = call_tool(@owner, "get_map", { map_id: @map.id })
-    assert_equal({ "id" => forest.id, "name" => "Jardin-forêt", "chosen" => true, "retained" => false }, map.dig("deliverable", "variant"))
+    assert_equal [ "Jardin-forêt", "Verger productif" ], map.dig("deliverable", "variants").map { _1["name"] }
+    assert map.dig("deliverable", "variants").all? { _1["chosen"] }
   end
 
   test "a soil point's photos never follow its mark: each one is marked itself, and counted" do
