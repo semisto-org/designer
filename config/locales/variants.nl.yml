@@ -57,6 +57,29 @@ nl:
     from_tag_label: Label
     from_tag: Er een variant van maken
     from_tag_done: « %{name} » neemt de gelabelde elementen over.
+    from_tag_homonym: een variant heeft al deze naam
+    from_tag_homonym_hint: De variant « %{name} » heeft al deze naam; de elementen komen erbij, naast die ze al heeft.
+    from_tag_move:
+      one: Naar de variant « %{name} » verplaatsen (1 element)
+      other: Naar de variant « %{name} » verplaatsen (%{count} elementen)
+    from_tag_move_title:
+      one: 1 element naar « %{name} » verplaatsen?
+      other: "%{count} elementen naar « %{name} » verplaatsen?"
+    from_tag_move_body: De geplande elementen met het label « %{tag} » die gemeenschappelijk zijn voor alle varianten, worden eigen aan « %{name} ».
+    from_tag_move_note: Wat ze al heeft, blijft. Elementen van een andere variant en elementen die al op het terrein staan, blijven waar ze zijn.
+    from_tag_move_confirm: Verplaatsen
+    from_tag_moved:
+      zero: "Geen element om te verplaatsen: « %{name} » blijft zoals ze was."
+      one: 1 element is bij « %{name} » gekomen.
+      other: "%{count} elementen zijn bij « %{name} » gekomen."
+    untag_offer:
+      one: Het label « %{tag} » herhaalt nu de naam van de variant. Van het verplaatste element weghalen?
+      other: Het label « %{tag} » herhaalt nu de naam van de variant. Van de %{count} verplaatste elementen weghalen?
+    untag: Label weghalen
+    untag_keep: Houden
+    untagged:
+      one: Label « %{tag} » weggehaald van 1 element.
+      other: Label « %{tag} » weggehaald van %{count} elementen.
     error: De variant kon niet worden opgeslagen.
     picker_label: Getoonde variant
     picker_hint: Het gemeenschappelijke deel en de elementen van deze variant. De gekozen variant is gemarkeerd met ★.

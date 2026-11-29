@@ -10,11 +10,11 @@ import { t } from '@/lib/i18n'
 import { useEditor } from '@/map/editor/EditorContext'
 import { isPlanned } from '@/map/scenario'
 import { tagCounts } from '@/map/tags/tags'
-import { createVariant, deleteVariant, duplicateVariant, updateVariant } from './api'
+import { createVariant, deleteVariant, duplicateVariant, takeTagIntoVariant, untagInVariant, updateVariant } from './api'
 import { compareWith as layOver, useCompared } from './compare'
 import { showVariant, useShownVariant, useVariants } from './store'
+import { tagChoices } from './tagVariants'
 import { ownCounts, variantOf, type MapVariant } from './variants'
-import { localeTag } from '@/lib/locale'
 
 /**
  * « Variantes »: several ideas for the same place (« Projet 1 », « Projet
@@ -31,13 +31,16 @@ export default function VariantsPanel() {
   const [renaming, setRenaming] = useState<number | null>(null)
   const counts = useMemo(() => ownCounts(editor.features), [editor.features])
   const common = editor.features.filter((f) => f.properties.status === 'active' && variantOf(f.properties) == null && isPlanned(f.properties)).length
-  // Tags still carried by planned elements outside any variant: the former « Version » picker.
+  // Tags still carried by planned elements outside any variant: the former
+  // « Version » picker. A tag named like a variant stays listed: it fills that one.
   const tags = useMemo(
-    () => tagCounts(editor.features.filter((f) => f.properties.status === 'active' && isPlanned(f.properties) && variantOf(f.properties) == null))
-      .filter(({ tag }) => !variants.some((v) => v.name.toLocaleLowerCase(localeTag()) === tag.toLocaleLowerCase(localeTag()))),
+    () => tagChoices(tagCounts(editor.features.filter((f) => f.properties.status === 'active' && isPlanned(f.properties) && variantOf(f.properties) == null)), variants),
     [editor.features, variants],
   )
   const [tag, setTag] = useState('')
+  const chosen = tags.find((entry) => entry.tag === tag) ?? tags[0] ?? null
+  // After a move into a variant of the same name: offer to take the tag off.
+  const [untagOffer, setUntagOffer] = useState<{ variantId: number; tag: string; ids: number[] } | null>(null)
   const compared = useCompared()
 
   // Variants are a project matter: the panel looks at the project.
@@ -94,10 +97,34 @@ export default function VariantsPanel() {
   }
 
   async function fromTag() {
-    const chosen = tag || tags[0]?.tag
     if (!chosen) return
-    const created = await run(() => createVariant(editor, { fromTag: chosen }))
+    if (chosen.variant) return moveIntoVariant(chosen.variant, chosen.tag, chosen.count)
+    const created = await run(() => createVariant(editor, { fromTag: chosen.tag }))
     if (created) editor.notify(t('variants.from_tag_done', { name: created.name }))
+  }
+
+  // A variant already carries the tag's name: fill it rather than make a twin.
+  async function moveIntoVariant(variant: { id: number; name: string }, name: string, count: number) {
+    const ok = await confirmAction({
+      title: t('variants.from_tag_move_title', { count, name: variant.name }),
+      body: t('variants.from_tag_move_body', { tag: name, name: variant.name }),
+      note: t('variants.from_tag_move_note'),
+      confirmLabel: t('variants.from_tag_move_confirm'),
+    })
+    if (!ok) return
+    const moved = await run(() => takeTagIntoVariant(editor, variant.id, name))
+    if (moved === null) return
+    editor.notify(t('variants.from_tag_moved', { count: moved.length, name: variant.name }))
+    setTag('')
+    if (moved.length > 0) setUntagOffer({ variantId: variant.id, tag: name, ids: moved.map((f) => Number(f.id)) })
+  }
+
+  async function untag() {
+    if (!untagOffer) return
+    const offer = untagOffer
+    setUntagOffer(null)
+    const changed = await run(() => untagInVariant(editor, offer.variantId, offer.tag, offer.ids))
+    if (changed) editor.notify(t('variants.untagged', { count: changed.length, tag: offer.tag }))
   }
 
   return (
@@ -215,18 +242,34 @@ export default function VariantsPanel() {
         </>
       )}
 
-      {editor.canEdit && tags.length > 0 && (
+      {editor.canEdit && (tags.length > 0 || untagOffer) && (
         <section className="space-y-2 border-t border-loam-100 pt-3">
           <h3 className="flex items-center gap-1.5 text-sm font-semibold text-loam-900"><Tag className="h-4 w-4" aria-hidden />{t('variants.from_tag_title')}</h3>
-          <p className="text-sm text-loam-600">{t('variants.from_tag_intro')}</p>
-          <div className="flex items-end gap-2">
-            <Field label={t('variants.from_tag_label')} className="flex-1">
-              <Select value={tag || tags[0].tag} onChange={(e) => setTag(e.target.value)}>
-                {tags.map(({ tag: name, count }) => <option key={name} value={name}>{`${name} (${count})`}</option>)}
-              </Select>
-            </Field>
-            <Button size="sm" variant="secondary" disabled={busy} onClick={() => void fromTag()}>{t('variants.from_tag')}</Button>
-          </div>
+          {untagOffer && (
+            <div className="space-y-2 rounded-lg bg-humus-50 px-3 py-2 ring-1 ring-humus-100" data-testid="untag-offer">
+              <p className="text-sm text-loam-700">{t('variants.untag_offer', { count: untagOffer.ids.length, tag: untagOffer.tag })}</p>
+              <div className="flex flex-wrap gap-2">
+                <Button size="sm" variant="secondary" disabled={busy} onClick={() => void untag()}>{t('variants.untag')}</Button>
+                <Button size="sm" variant="ghost" onClick={() => setUntagOffer(null)}>{t('variants.untag_keep')}</Button>
+              </div>
+            </div>
+          )}
+          {chosen && (
+            <>
+              <p className="text-sm text-loam-600">{t('variants.from_tag_intro')}</p>
+              <Field label={t('variants.from_tag_label')}>
+                <Select value={chosen.tag} onChange={(e) => setTag(e.target.value)}>
+                  {tags.map(({ tag: name, count, variant }) => (
+                    <option key={name} value={name}>{variant ? `${name} (${count}) · ${t('variants.from_tag_homonym')}` : `${name} (${count})`}</option>
+                  ))}
+                </Select>
+              </Field>
+              {chosen.variant && <p className="text-sm text-loam-600">{t('variants.from_tag_homonym_hint', { name: chosen.variant.name })}</p>}
+              <Button size="sm" variant="secondary" disabled={busy} onClick={() => void fromTag()}>
+                {chosen.variant ? t('variants.from_tag_move', { count: chosen.count, name: chosen.variant.name }) : t('variants.from_tag')}
+              </Button>
+            </>
+          )}
         </section>
       )}
     </div>

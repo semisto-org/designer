@@ -4,7 +4,7 @@ import type { MapFeature } from '@/types'
 import { setVariants, showVariant } from './store'
 import type { MapVariant } from './variants'
 
-type Payload = { variants: MapVariant[]; id?: number; features?: MapFeature[]; feature?: MapFeature; trashed?: number[] }
+type Payload = { variants: MapVariant[]; id?: number; features?: MapFeature[]; feature?: MapFeature; trashed?: number[]; moved?: number }
 
 const base = (editor: Editor) => `/maps/${editor.map.id}/variants`
 
@@ -21,6 +21,27 @@ export async function createVariant(editor: Editor, options: { name?: string; fr
   if (data.id) showVariant(data.id)
   if (options.fromTag) await editor.reloadFeatures()
   return data.variants.find((v) => v.id === data.id) ?? null
+}
+
+/**
+ * Fills an existing variant (the one named like the tag) with the common
+ * planned elements carrying that tag; its own elements stay. Resolves the
+ * moved elements.
+ */
+export async function takeTagIntoVariant(editor: Editor, id: number, tag: string) {
+  const data = await api<Payload>(`${base(editor)}/${id}/take_tag`, { method: 'POST', body: { tag } })
+  setVariants(data.variants)
+  if (data.features?.length) editor.upsertFeatures(data.features)
+  showVariant(id)
+  return data.features ?? []
+}
+
+/** Takes the tag off these elements of the variant: it repeats the variant's name. */
+export async function untagInVariant(editor: Editor, id: number, tag: string, featureIds: number[]) {
+  const data = await api<Payload>(`${base(editor)}/${id}/untag`, { method: 'POST', body: { tag, feature_ids: featureIds } })
+  setVariants(data.variants)
+  if (data.features?.length) editor.upsertFeatures(data.features)
+  return data.features ?? []
 }
 
 export async function updateVariant(editor: Editor, id: number, patch: { name?: string; notes?: string | null; retained?: boolean }) {

@@ -1,14 +1,17 @@
 # The project variants of a map (« Projet 1 », « Projet 2 »): everyone on
 # the map reads them, editors create, rename, retain, duplicate and delete
 # them. `from_tag` turns the planned elements carrying a tag (the former
-# « Version » picker) into a variant. Each answer gives the map's variants.
+# « Version » picker) into a variant; when a variant already carries the
+# tag's name, `take_tag` fills that one instead and `untag` then takes the
+# now redundant tag off the moved elements. Each answer gives the map's
+# variants.
 module Maps
   class VariantsController < ApplicationController
     include MapScoped
 
     before_action :set_map
     before_action :require_editor!, except: :index
-    before_action :set_variant, only: %i[update destroy duplicate]
+    before_action :set_variant, only: %i[update destroy duplicate take_tag untag]
 
     def index
       render json: payload
@@ -21,13 +24,17 @@ module Maps
       tag = params[:from_tag].to_s.strip.presence
       # « Mon esquisse »: a variant of one's own, named after its designer.
       sketch = ActiveModel::Type::Boolean.new.cast(params[:sketch])
+      # A variant already has the tag's name: fill it rather than make a twin.
+      if tag && (@variant = MapVariant.named(@map, tag))
+        return take_tag
+      end
       variant = nil
       MapVariant.transaction do
         @map.variants.create!(name: t("variants.default_name", number: 1)) if tag.nil? && !@map.variants.exists?
         variant = @map.variants.new(attributes.merge(created_by: Current.user))
         variant.name = tag&.first(60) || (sketch && sketch_name) || t("variants.default_name", number: @map.variants.count + 1) if variant.name.blank?
         variant.save!
-        take_tagged!(variant, tag) if tag
+        variant.take_tagged!(tag, by: Current.user) if tag
       end
       render json: payload.merge(id: variant.id), status: :created
     rescue ActiveRecord::RecordInvalid => error
@@ -64,6 +71,20 @@ module Maps
       render json: { message: error.record.errors.full_messages.to_sentence }, status: :unprocessable_entity
     end
 
+    # The common planned elements carrying the tag join this variant (the
+    # one named like the tag), next to the elements it owns already.
+    def take_tag
+      tag = (params[:tag].presence || params.require(:from_tag)).to_s
+      moved = @variant.take_tagged!(tag, by: Current.user)
+      render json: payload.merge(id: @variant.id, moved: moved.size, features: moved.map(&:as_geojson))
+    end
+
+    # Takes the tag off moved elements: it repeats the variant's name.
+    def untag
+      changed = @variant.untag!(params.require(:tag).to_s, feature_ids: Array(params[:feature_ids]), by: Current.user)
+      render json: payload.merge(features: changed.map(&:as_geojson))
+    end
+
     def destroy
       trashed = @variant.features.pluck(:id)
       @variant.destroy!
@@ -89,15 +110,6 @@ module Maps
         number = 1
         name = "#{base} #{number += 1}" while taken.include?(name)
         name.first(60)
-      end
-
-      # The planned elements carrying this tag (any case) join the variant.
-      def take_tagged!(variant, tag)
-        wanted = tag.downcase
-        @map.features.active.planned.where(variant_id: nil).find_each do |feature|
-          next unless Array(feature.tags).any? { _1.to_s.downcase == wanted }
-          feature.update!(variant:, updated_by: Current.user)
-        end
       end
   end
 end

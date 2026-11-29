@@ -29,6 +29,42 @@ class MapVariant < ApplicationRecord
   # A map that keeps variants always retains one.
   after_destroy :retain_another
 
+  # The key two names are compared on: case and edge spaces do not count,
+  # accents do (« Jardin-forêt » is not « Jardin-foret »).
+  def self.name_key(value) = value.to_s.unicode_normalize(:nfc).strip.downcase
+
+  # The variant of the map that already carries this name, if any: a tag
+  # named like it fills it instead of making a second one.
+  def self.named(map, name)
+    key = name_key(name)
+    return if key.empty?
+    map.variants.ordered.detect { |variant| name_key(variant.name) == key }
+  end
+
+  # The common planned elements carrying this tag (any case, edge spaces
+  # aside) become this variant's own. Elements on the ground stay common,
+  # elements already in another variant stay there; the ones this variant
+  # owns already are kept. Returns the moved elements.
+  def take_tagged!(tag, by: nil)
+    key = self.class.name_key(tag)
+    # Compared in Ruby: the database's lower() may ignore accented capitals.
+    candidates = map.features.active.planned.where(variant_id: nil).where("cardinality(map_features.tags) > 0").order(:id).to_a
+    moved = candidates.select { |feature| Array(feature.tags).any? { self.class.name_key(_1) == key } }
+    transaction { moved.each { |feature| feature.update!(variant: self, updated_by: by) } }
+    moved
+  end
+
+  # Takes the tag off these elements of the variant: once they are in a
+  # variant of the same name, the tag says it twice. Returns the changed ones.
+  def untag!(tag, feature_ids:, by: nil)
+    key = self.class.name_key(tag)
+    changed = features.active.where(id: feature_ids).order(:id).to_a.select { |feature| Array(feature.tags).any? { self.class.name_key(_1) == key } }
+    transaction do
+      changed.each { |feature| feature.update!(tags: feature.tags.reject { self.class.name_key(_1) == key }, updated_by: by) }
+    end
+    changed
+  end
+
   # Makes this variant the project counted everywhere.
   def retain!
     return if retained?
