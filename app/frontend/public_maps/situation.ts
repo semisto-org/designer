@@ -27,3 +27,23 @@ export function growthIn(growth: PublicGrowth, features: Collection): PublicGrow
   const ids = new Set(features.features.map((f) => f.properties.id))
   return { ...growth, plants: growth.plants.filter((p) => ids.has(p.id)), patches: growth.patches.filter((p) => ids.has(p.id)) }
 }
+
+/**
+ * Several variants published: the elements of one of them (with the common
+ * project and what is on the ground). An element of another variant carries
+ * its `variant_id`; a snapshot with one variant carries none.
+ */
+export function featuresOfVariant<C extends Collection>(features: C, variantId: number | null): C {
+  if (variantId == null) return features
+  return { ...features, features: features.features.filter((f) => f.properties.variant_id == null || f.properties.variant_id === variantId) }
+}
+
+type Published = { features: Collection; growth?: PublicGrowth | null; variants?: { id: number; name: string }[] | null }
+
+/** The published plan with its first variant only: what a still picture or a video paints. */
+export function firstVariant<P extends Published>(props: P): P {
+  const first = props.variants?.[0]?.id ?? null
+  if (first == null) return props
+  const features = featuresOfVariant(props.features, first)
+  return { ...props, features, growth: props.growth ? growthIn(props.growth, features) : props.growth }
+}

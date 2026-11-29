@@ -67,6 +67,10 @@ module Maps
             { key: layer.key, name: layer.name, category: layer.category, group: layer.group_name,
               sensitive: Collab::PublicSnapshot.sensitive_region_layer?(layer) }
           end,
+          # The project's variants, to choose the one a publication shows.
+          variants: map.variants.ordered.map { |variant| { id: variant.id, name: variant.name, retained: variant.retained? } },
+          # Those the current snapshot shows (chosen, else retained then).
+          shownVariantIds: publication ? publication.shown_variants.map(&:id) : [],
           # The drone view a publication would show (the newest), if any.
           aerialView: map.aerial_views.ready.first&.as_inertia&.slice(:name, :capturedOn)
         }

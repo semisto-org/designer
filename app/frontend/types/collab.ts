@@ -132,6 +132,8 @@ export type PublicationOptions = {
   show_sectors?: boolean
   /** The years bar and the garden growing on arrival; on by default. */
   show_growth?: boolean
+  /** The project variants shown (MapVariant ids, the first on arrival); empty follows the one retained when publishing. */
+  variant_ids?: number[]
   /** The owner's consent to « Carnets ouverts » on the public site; off by default. */
   in_gallery?: boolean
 }
@@ -160,6 +162,10 @@ export type PublicationData = {
   defaults: { title: string; options: PublicationOptions }
   featureLayers: { key: string; count: number }[]
   regionLayers: { key: string; name: string; category: 'base' | 'overlay'; group: string | null; sensitive: boolean }[]
+  /** The project's variants, to choose the one a publication shows (empty without variants). */
+  variants?: { id: number; name: string; retained: boolean }[]
+  /** The variants the current snapshot shows, the first on arrival. */
+  shownVariantIds?: number[]
   /** The drone view a publication would show (drone area), null without one. */
   aerialView?: Pick<AerialView, 'name' | 'capturedOn'> | null
   /** After publishing: what the public view shows, to paint the link preview from. */
@@ -273,6 +279,8 @@ export type PublicMapProps = {
   reliefPath?: string | null
   /** The sector analysis, when the owner shows it: the sun at the solstices and the accepted sectors. */
   sectors?: PublicSectors | null
+  /** Several variants of the project published: the visitor switches between them (first on arrival). */
+  variants?: { id: number; name: string }[] | null
 }
 
 export type PublicSectors = {

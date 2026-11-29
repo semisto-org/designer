@@ -13,10 +13,13 @@ module Relief
     # `drafts`: also the plants an AI proposed and nobody reviewed yet
     # (`draft: true`, with their rationale), shown as ghosts in the editor's
     # 3D view; never in a public one.
-    def initialize(map, drafts: false)
+    # `variant`: grow that variant's project (a publication's chosen one)
+    # instead of the retained one (MapFeature.in_design).
+    def initialize(map, drafts: false, variant: nil)
       @map = map
       @drafts = drafts
-      @quantities = map.planted_quantities
+      @scope = variant ? map.features.where(variant_id: [ nil, variant.id ]) : map.features.in_design
+      @quantities = map.planted_quantities(variant:)
     end
 
     # A plant row's size at `target` (a Date), as the 3D view grows it: a
@@ -51,7 +54,7 @@ module Relief
     private
       def plant_rows
         statuses = @drafts ? %w[active draft] : %w[active]
-        @map.features.in_design.where(kind: PlantableFeature::PLANT, status: statuses).order(:id).filter_map do |feature|
+        @scope.where(kind: PlantableFeature::PLANT, status: statuses).order(:id).filter_map do |feature|
           point = feature.geometry
           next unless point.respond_to?(:x)
 
@@ -80,7 +83,7 @@ module Relief
       # already. Their species comes from the name typed on them when the
       # catalogue knows it; otherwise their crown says how tall a tree to draw.
       def existing_tree_rows
-        trees = @map.features.in_design.where(kind: PlantPalette::EXISTING_KIND, status: "active").order(:id).to_a
+        trees = @scope.where(kind: PlantPalette::EXISTING_KIND, status: "active").order(:id).to_a
                     .reject { |f| f.removed? || f.properties["health"] == "dead" || !f.geometry.respond_to?(:x) }
         ids = PlantSpecies.ids_for_names(trees.map { |f| f.properties["species"].to_s })
         trees.map do |feature|

@@ -23,7 +23,7 @@ module MapPlanting
   # `:untagged`), see PlantedQuantities.for.
   def plant_list(tag: nil) = PlantList.new(planted_quantities(tag:))
 
-  def planted_quantities(tag: nil) = PlantedQuantities.for(self, tag:)
+  def planted_quantities(tag: nil, variant: nil) = PlantedQuantities.for(self, tag:, variant:)
 
   def planting_alerts = PlantingAlerts.new(planted_quantities)
 

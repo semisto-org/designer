@@ -134,6 +134,11 @@ export function PublicationPanel({ kind }: { kind: PublicationKind }) {
     setOptions((o) => o && { ...o, [key]: on ? [...new Set([...o[key], value])] : o[key].filter((v) => v !== value) })
   const bases = data.regionLayers.filter((l) => l.category === 'base')
   const overlays = data.regionLayers.filter((l) => l.category === 'overlay')
+  const variants = data.variants ?? []
+  const retained = variants.find((v) => v.retained)
+  // Without a choice, the retained variant alone.
+  const chosenVariants = options.variant_ids?.length ? options.variant_ids : retained ? [retained.id] : []
+  const shownNames = (data.shownVariantIds ?? []).map((id) => variants.find((v) => v.id === id)?.name).filter((n): n is string => !!n)
   const chosenBase = bases.find((l) => options.region_layers.includes(l.key))?.key ?? ''
 
   async function copy() {
@@ -287,6 +292,37 @@ export function PublicationPanel({ kind }: { kind: PublicationKind }) {
             <Toggle checked={options.show_planned ?? false} onChange={(v) => setOptions({ ...options, show_planned: v })} label={t('collab.publish.show_planned')} />
           </div>
           <p className="mt-1 text-sm text-loam-500">{t(options.show_planned ? 'collab.publish.show_planned_on' : 'collab.publish.show_planned_off')}</p>
+          {options.show_planned && variants.length > 1 && (
+            <div className="mt-2">
+              <p className="text-sm text-loam-700">{t('collab.publish.variants')}</p>
+              <div className="mt-1 space-y-1">
+                {variants.map((v) => (
+                  <label key={v.id} className="flex items-center gap-2 text-sm text-loam-700">
+                    <input
+                      type="checkbox"
+                      className="rounded border-loam-300 text-prune-600"
+                      checked={chosenVariants.includes(v.id)}
+                      onChange={(e) => {
+                        const next = e.target.checked ? [...chosenVariants, v.id] : chosenVariants.filter((id) => id !== v.id)
+                        // In the panel's order; none left falls back to the retained one.
+                        setOptions({ ...options, variant_ids: variants.map((x) => x.id).filter((id) => next.includes(id)) })
+                      }}
+                    />
+                    {v.name}
+                    {v.retained && <span className="text-sm text-loam-400">{t('collab.publish.variant_retained')}</span>}
+                  </label>
+                ))}
+              </div>
+              <p className="mt-1 text-sm text-loam-500">
+                {chosenVariants.length > 1
+                  ? t('collab.publish.variants_switch', { name: variants.find((v) => v.id === chosenVariants[0])?.name ?? '' })
+                  : t('collab.publish.variants_hint')}
+              </p>
+              {publication && shownNames.length > 0 && (
+                <p className="mt-1 text-sm text-loam-500">{t('collab.publish.variants_shown', { names: shownNames.join(', ') })}</p>
+              )}
+            </div>
+          )}
           <div className="mt-2">
             <Toggle checked={options.show_sectors ?? false} onChange={(v) => setOptions({ ...options, show_sectors: v })} label={t('collab.publish.show_sectors')} />
           </div>

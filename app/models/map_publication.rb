@@ -78,10 +78,38 @@ class MapPublication < ApplicationRecord
       # for a commune is read as it is: the owner can turn it off.
       "show_growth" => flag.call("show_growth", true),
       # The owner's consent to « Carnets ouverts » on the public site.
-      "in_gallery" => flag.call("in_gallery", false)
+      "in_gallery" => flag.call("in_gallery", false),
+      # Which variants of the project it shows (MapVariant ids, the first
+      # one on arrival; the visitor switches between them). Empty follows the
+      # one retained when publishing. Only variants of this map.
+      "variant_ids" => variant_option(raw["variant_ids"], map)
     }
     options["in_gallery"] = false if deliverable
     options
+  end
+
+  def self.variant_option(value, map)
+    ids = Array(value).map { _1.to_s.strip }.select { _1.match?(/\A\d+\z/) }.map(&:to_i).uniq
+    return [] if ids.empty?
+    known = map.variants.where(id: ids).pluck(:id)
+    ids & known
+  end
+
+  # The variants whose project the snapshot shows, in their order (the first
+  # on arrival); empty without variants. Those deleted since are left out.
+  def shown_variants
+    ids = Array(snapshot["variant_ids"])
+    return [] if ids.empty?
+    found = map.variants.where(id: ids).index_by(&:id)
+    ids.filter_map { found[_1] }
+  end
+
+  # The plan with the first variant only (common project included): what a
+  # view that cannot switch shows, such as the 3D view.
+  def first_variant_features
+    first = Array(snapshot["variant_ids"]).first
+    return features unless first
+    features.select { |f| [ nil, first ].include?(f.dig("properties", "variant_id")) }
   end
 
   # Creates the publication or refreshes it (new snapshot, same address).
@@ -241,6 +269,8 @@ class MapPublication < ApplicationRecord
       growth: snapshot["growth"],
       showGrowth: options.fetch("show_growth", true) != false,
       sectors: snapshot["sectors"],
+      # Several variants: the visitor switches between them (first on arrival).
+      variants: snapshot["variants"],
       features: { type: "FeatureCollection", features: features },
       layers: region_layers.map { |layer| public_layer(layer) },
       aerialView: aerial_view&.as_inertia(archive_url: "#{public_path}/aerial-view"),
