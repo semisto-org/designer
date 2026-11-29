@@ -29,7 +29,6 @@ class MapPresenceChannelTest < ActionCable::Channel::TestCase
   end
 
   def talk_after_rejection
-
     # A message can still arrive before the tab hears it was turned away.
     assert_nothing_raised do
       subscription.perform_action("action" => "here", "page" => "finances")
