@@ -1,6 +1,15 @@
 # Help center (articles live in app/help/*.md; these are the interface strings).
 fr:
   help:
+    categories:
+      start: "Démarrer"
+      observe: "Observer son terrain"
+      map: "Cartographier"
+      design: "Concevoir"
+      plant: "Planter"
+      share: "Partager et collaborer"
+      ai: "L'IA sur la carte"
+      account: "Compte et formules"
     not_found: "Cet article d'aide n'existe pas."
     title: "Centre d'aide"
     lead: "Des guides concrets, pas à pas, pour lire ton terrain et concevoir ton jardin-forêt, au rythme des saisons."

@@ -3,7 +3,7 @@
 # to its entry that shows the definition on hover or focus (.help-term in
 # application.css).
 class HelpGlossary
-  FILE = Rails.root.join("app/help/glossary.yml")
+  FILE = "glossary.yml"
   SLUG = "lexique"
   # Where a word is not annotated: links, headings, code, and the glossary itself.
   SKIP = %w[a code pre h1 h2 h3 h4 h5 h6].freeze
@@ -19,21 +19,25 @@ class HelpGlossary
   end
 
   class << self
+    # app/help/glossary.yml, or its twin in the current language.
+    def file = HelpArticle.localized(FILE)
+
     def terms
-      mtime = File.exist?(FILE) ? File.mtime(FILE).to_f : nil
-      return @terms[:list] if @terms && @terms[:mtime] == mtime
-      list = mtime ? Array(YAML.safe_load_file(FILE)).map { |t| Term.new(term: t.fetch("term"), forms: Array(t["forms"]), definition: t.fetch("definition")) } : []
-      @terms = { mtime:, list: list.sort_by { |t| HelpArticle.normalize(t.term) }, patterns: list.to_h { |t| [ t, t.pattern ] } }
+      file = self.file
+      mtime = File.exist?(file) ? File.mtime(file).to_f : nil
+      return @terms[:list] if @terms && @terms[:file] == file && @terms[:mtime] == mtime
+      list = mtime ? Array(YAML.safe_load_file(file)).map { |t| Term.new(term: t.fetch("term"), forms: Array(t["forms"]), definition: t.fetch("definition")) } : []
+      @terms = { file:, mtime:, list: list.sort_by { |t| HelpArticle.normalize(t.term) }, patterns: list.to_h { |t| [ t, t.pattern ] } }
       @terms[:list]
     end
 
-    def mtime = File.exist?(FILE) ? File.mtime(FILE).to_f : 0
+    def mtime = File.exist?(file) ? File.mtime(file).to_f : 0
 
     # The « Lexique » guide, built from the list: one section per letter.
     def article
       return nil if terms.empty?
       HelpArticle.new(slug: SLUG, title: I18n.t("help.glossary.title"), summary: I18n.t("help.glossary.summary"),
-        category: I18n.t("help.glossary.category"), order: 16, markdown: markdown, html: html)
+        category: I18n.t("help.glossary.category", locale: :fr), order: 16, markdown: markdown, html: html)
     end
 
     def markdown

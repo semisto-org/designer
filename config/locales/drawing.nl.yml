@@ -64,7 +64,7 @@ nl:
       permaculture_zone: Permacultuurzone
   drawing:
     panels:
-      layers: Lagen
+      layers: Tekenlagen
       alerts: Waarschuwingen
     geometries:
       Point: een punt

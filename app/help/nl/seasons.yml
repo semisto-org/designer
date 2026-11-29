@@ -1,0 +1,50 @@
+# Dutch twin of app/help/seasons.yml: the season card of the help center.
+# One entry per month, 1 to 12; `guides` are the same slugs as in French.
+1:
+  title: "Januari, de tuin slaapt"
+  body: "De bomen zijn kaal: het beste moment om het reliëf, de waterlijnen en de langste schaduwen van het jaar te zien."
+  guides: [le-soleil-et-l-horizon, lire-le-relief-et-l-eau, construire-sa-palette-et-ses-patches]
+2:
+  title: "Februari, de laatste wortelnaakte aanplant"
+  body: "Zolang de grond niet bevroren is, kun je wortelnaakte bomen nog planten. Noteer waar het water blijft staan na de winterregens."
+  guides: [la-liste-de-plants-et-la-commande, planter-puis-observer, le-bilan-de-l-eau]
+3:
+  title: "Maart, de sapstroom komt op gang"
+  body: "De knoppen zwellen: rond je aanplant af, mulch de kale grond en let op late nachtvorst onderin de dalletjes."
+  guides: [planter-puis-observer, la-vue-3d-du-terrain, le-climat-observe]
+4:
+  title: "April, de tuin wordt wakker"
+  body: "De wilde planten die opkomen vertellen over je bodem: het moment voor bio-indicatoren en een bodemanalyse."
+  guides: [analyser-son-sol, identifier-une-plante, photos-et-suivi-dans-le-temps]
+5:
+  title: "Mei, kijk of alles aanslaat"
+  body: "Zijn de jonge planten vertrokken? Elke maand een foto op dezelfde plek toont het aanslaan beter dan je geheugen."
+  guides: [photos-et-suivi-dans-le-temps, planter-puis-observer, les-arbres-deja-en-place]
+6:
+  title: "Juni, de zon op haar hoogst"
+  body: "De schaduwen zijn het kortst van het jaar en alles staat in bloei: een goede maand om vrienden uit te nodigen om op de kaart te reageren."
+  guides: [le-soleil-et-l-horizon, partager-et-commenter, esquisser-et-mettre-en-image]
+7:
+  title: "Juli, de dorstige maand"
+  body: "De waterbalans wordt negatief: kijk waar je terrein water tekortkomt en wat je daken en poelen zouden kunnen opvangen."
+  guides: [le-bilan-de-l-eau, le-bassin-versant-et-l-infiltration, le-climat-d-aujourd-hui-et-de-demain]
+8:
+  title: "Augustus, de droogte spreekt"
+  body: "De plekken die het eerst geel worden en die groen blijven, vertellen waar het water heen gaat. Zet ze op de kaart voor je ze vergeet."
+  guides: [le-bilan-de-l-eau, dessiner-l-existant, calques-mesures-et-croquis]
+9:
+  title: "September, bereid de herfst voor"
+  body: "De bodem wordt weer vochtig: het moment om wadi's en poelen op de hoogtelijn uit te zetten, voor de grote regens."
+  guides: [tracer-sur-la-courbe-et-le-keyline, le-bassin-versant-et-l-infiltration, gerer-la-terre-excavee]
+10:
+  title: "Oktober, het seizoen om te ontwerpen"
+  body: "Kijk na de regen waar het water blijft staan. Kies dan je soorten en maak je lijst: de kwekerijen nemen de bestellingen voor de winter aan."
+  guides: [construire-sa-palette-et-ses-patches, la-liste-de-plants-et-la-commande, dessiner-des-zones]
+11:
+  title: "November, het plantseizoen"
+  body: "« Met Sint-Katrien wordt elk takje een boom »: het grote plantseizoen begint. Bestel, bereid de grond voor, plant."
+  guides: [la-liste-de-plants-et-la-commande, planter-puis-observer, imprimer-un-plan-a-l-echelle]
+12:
+  title: "December, de langste schaduw"
+  body: "De zon staat op haar laagst: controleer welke hoeken in de winter in de schaduw blijven voor je er een moestuin of een poel plant."
+  guides: [le-soleil-et-l-horizon, la-vue-3d-du-terrain, remplir-la-fiche-projet]
