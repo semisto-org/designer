@@ -37,13 +37,14 @@ module Mcp
             rights: TerritoryItem::RIGHTS, rank: TerritoryItem::RANKS, theme: TerritoryItem::THEMES, land: TerritoryItem::LANDS,
             farmer_answer: TerritoryItem::FARMER_ANSWERS, decision: TerritoryItem::DECISIONS,
             request_kind: TerritoryItem::REQUEST_KINDS, request_state: TerritoryItem::REQUEST_STATES,
-            verification: TerritoryItem::VERIFICATIONS, priority: TerritoryItem::PRIORITIES
+            verification: TerritoryItem::VERIFICATIONS, priority: TerritoryItem::PRIORITIES, work_kind: TerritoryItem::WORK_KINDS
           },
           properties_by_kind: TerritoryItem::SCHEMA.transform_values { |schema| schema_keys(schema) },
           rules: t("notes.territory_rules"),
           url: territory_url(territory),
           notebook_urls: { working: "#{territory_url(territory)}/notebook", public: "#{territory_url(territory)}/notebook?version=public" },
-          confirmations_url: "#{territory_url(territory)}/confirmations"
+          confirmations_url: "#{territory_url(territory)}/confirmations",
+          works: works_json(territory)
         }
       end
 
@@ -66,6 +67,22 @@ module Mcp
             first_steps: data[:firstSteps].map { |step| step.transform_keys { |key| key.to_s.underscore } },
             next_step_budget: data[:budget],
             progress: data[:progress]&.transform_keys { |key| key.to_s.underscore }
+          }
+        end
+
+        # The « plan des ouvrages » (TerritoryWorksPlan): the kept leads in
+        # the order of the plan, with their number, status and quantities
+        # (measured on the outline when not given), and the printable pages.
+        def works_json(territory)
+          plan = TerritoryWorksPlan.new(territory).as_inertia
+          url = "#{territory_url(territory)}/works"
+          {
+            plan_url: url, sheets_url: "#{url}/sheets", public_plan_url: "#{url}?version=public",
+            totals: plan[:totals].transform_keys { |key| key.to_s.underscore },
+            items: plan[:works].map do |work|
+              { number: work[:number], id: work[:id], title: work[:title], work_kind: work[:workKind], status: work[:status],
+                basin_id: work.dig(:basin, :id), quantities: work[:quantities].transform_keys { |key| key.to_s.underscore }, species: work[:species] }
+            end
           }
         end
 

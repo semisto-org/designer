@@ -152,6 +152,7 @@ nl:
       notebook: Notitieboek van het grondgebied
       confirmations: Te bevestigen
       confirmations_count: Te bevestigen · %{count}
+      works: Plan van de werken
       archive: Archiveren
       unarchive: Heractiveren
       archive_confirm:
@@ -322,7 +323,34 @@ nl:
         confirm_question: De vraag om te stellen
         confirm_question_placeholder: « Loopt de gracht hier bij elk onweer over? »
         verification_hint: "Het sorteren op kantoor bevestigt alleen een samenhang: een spoor komt pas in de openbare versie van het notitieboek zodra een actor het heeft bevestigd of iemand het ter plaatse heeft gezien."
+        work: Het werk
+        work_kind: Soort werk
+        length_m: Lengte (m)
+        area_m2: Oppervlakte (m²)
+        trees: Bomen
+        shrubs: Struiken
+        volume_m3: Vastgehouden water (m³)
+        quantities_hint: "Laat de lengte of de oppervlakte leeg: ze worden op de tekening gemeten."
+        species: Soorten
+        species_hint: "Eén soort per alinea: laat een lege regel tussen twee soorten."
+        timing: Wanneer
+        timing_placeholder: "« Aanplant van november tot maart, winter 2027-2028 »"
+        funding: Mogelijke financiering
+        funding_placeholder: "« Gewestelijke subsidie voor de aanplant van hagen »"
       values:
+        work_kind:
+          hedge: Haag
+          tree_line: Bomenrij
+          orchard: Boomgaard
+          grove: Bosje
+          riparian: Oeverbegroeiing
+          food_forest: Voedselbos
+          fascine: Takkenwal
+          swale: Wadi of greppel
+          pond: Poel of overstromingszone
+          grass_strip: Grasstrook
+          soil_practice: Bodempraktijk
+          other: Ander werk
         rights:
           open: Vrij herbruikbaar
           restricted: Rechten voorbehouden (alleen link)
@@ -616,6 +644,92 @@ nl:
         one: "1 van de %{kept} elementen van het dossier werd voorgesteld door uw AI en daarna door het team aanvaard."
         other: "%{count} van de %{kept} elementen van het dossier werden voorgesteld door uw AI en daarna één voor één door het team aanvaard."
 
+    works:
+      title: Plan van de werken
+      sheets_title: Fiches van de werken
+      count:
+        one: "%{count} voorgesteld werk, van stroomopwaarts naar stroomafwaarts"
+        other: "%{count} voorgestelde werken, van stroomopwaarts naar stroomafwaarts"
+      back: Terug naar het grondgebied
+      open_plan: Plan A2
+      open_sheets: Fiches A3, één per werk
+      print_plan: Het plan afdrukken (A2 liggend)
+      print_sheets: De fiches afdrukken (A3 staand)
+      print_tip_plan: "Kies in het afdrukvenster het formaat A2 liggend, of « Opslaan als PDF » om het naar een drukker te sturen."
+      print_tip_sheets: "Kies in het afdrukvenster het formaat A3 staand, of « Opslaan als PDF »."
+      switch_public: De openbare versie bekijken
+      switch_working: De werkversie bekijken
+      working_stamp: "Werkplan van het college, niet verspreiden · %{date}"
+      public_stamp: "Openbare versie · %{date}"
+      preparing: De kaart wordt voorbereid…
+      preparing_sheets: "De kaarten worden voorbereid: %{done} van %{total}"
+      map_failed: De kaart kon niet getekend worden. Herlaad de pagina.
+      empty: "Nog geen werken. Elk spoor dat u in het tabblad « Sporen » bewaart, wordt een werk van het plan. Uw AI kan ze voorstellen met hun tracé, hun hoeveelheden en hun soorten."
+      legend_title: Legende
+      family:
+        tree: "Planten: hagen, bomen, boomgaarden"
+        water: "Water vertragen: takkenwallen, wadi's, poelen"
+        soil: "De bodem vasthouden: grasstroken, praktijken"
+        other: Ander werk
+      status:
+        verified: Bevestigd door een actor of ter plaatse gezien
+        to_check: Ter plaatse na te gaan
+        fuzzy: "Vage zone: akkoord van de landbouwer of eigenaar nodig"
+      stamp:
+        verified: Nagegaan
+        to_check: Ter plaatse na te gaan
+        fuzzy: Akkoord nodig
+      list_title: De werken
+      col_number: Nr.
+      col_work: Werk
+      col_quantities: Hoeveelheden
+      off_map: zonder tracé
+      totals_title: In totaal
+      total_tree_length: "%{length} hagen en bomenrijen"
+      total_tree_area: "%{area} boomgaarden, bosjes en voedselbossen"
+      total_trees:
+        one: "%{count} boom"
+        other: "%{count} bomen"
+      total_shrubs:
+        one: "%{count} struik"
+        other: "%{count} struiken"
+      total_volume: "%{volume} vastgehouden water"
+      budget: Budget van de volgende stap
+      sizing: Grootteordes, ter plaatse te dimensioneren. Dit plan is geen technische studie.
+      prepared_by: "Opgesteld door %{team}"
+      base: "Achtergrond: %{name}"
+      boundary: "Gemeentegrens: %{label}"
+      made_with: Gemaakt met Semisto Terranova
+      north: N
+      sheet:
+        number: "Werk nr. %{number}"
+        basin: "Deelbekken: %{title}"
+        why: Waarom hier
+        priority: Prioriteit van het deelbekken
+        damage: Gedateerde schade in dit deelbekken
+        answers: Beantwoordt aan wat de gemeente heeft goedgekeurd
+        what: Wat er geplant of aangelegd wordt
+        length: Lengte
+        area: Oppervlakte
+        trees: Bomen
+        shrubs: Struiken
+        volume: Vastgehouden water
+        measured: gemeten op het tracé
+        magnitude: Grootteorde
+        no_quantities: Hoeveelheden nog te bepalen.
+        species: Soorten
+        keeper: Wie onderhoudt het
+        keeper_missing: Er is nog niemand aangewezen. Zonder beheerder houdt het werk geen stand.
+        when: Wanneer
+        first_step: "Eerste werf nr. %{order}"
+        funding: Mogelijke financiering
+        land: Grond
+        check: Stand van de verificatie
+        check_desk: "Alleen op kantoor gelezen: ter plaatse na te gaan vóór elke dimensionering."
+        confirm_with: "Te bevestigen met: %{actor}."
+        fuzzy_note: De precieze plaats wordt met de landbouwer of de eigenaar beslist. Er wordt geen perceel aangeduid.
+        footer: "%{territory} · Plan van de werken · %{date}"
+        page: "Fiche %{number} van %{total}"
   ai_journal:
     actions:
       list_territories: heeft de grondgebieden opgelijst
@@ -625,7 +739,6 @@ nl:
       propose_territory_updates: heeft wijzigingen voorgesteld in het dossier van een grondgebied
       propose_territory_deletions: heeft voorgesteld elementen uit een grondgebied te verwijderen
       withdraw_territory_drafts: heeft voorstellen uit een grondgebied ingetrokken
-
   mcp:
     tools:
       list_territories:
@@ -664,7 +777,7 @@ nl:
       territory_item_body: "Wat je moet weten, in een paar zinnen: samenvatting van een bron, waarom een spoor, wat er gebeurd is."
       territory_item_rationale: Waar de informatie vandaan komt (link, pagina, datum) en waarom ze telt voor dit grondgebied.
       territory_item_geometry: "GeoJSON in WGS84 [lengtegraad, breedtegraad]: Point voor een markering; Point, LineString of Polygon voor een spoor; Polygon voor een deelstroomgebied (optioneel). Niets voor de andere types. Op minder dan 5 km van de grens van het grondgebied."
-      territory_item_properties: "De attributen van het type (zie values in get_territory): actor → organization, function, met_on, contact; source → url, author, published_on, rights, source_kind, excerpts; expectation → year, source_ids, validated; basin → order (1 = het hoogst gelegen), outlet, priority (high, medium of low: waar eerst te handelen) en priority_reason (waarom, in één zin), paris_sector_ids (codes van de officiële sectoren, « DyGe163 »: de server voegt hun omtrek toe, samengevoegd als het er meerdere zijn, en berekent area_km2; geef dan geen geometry); marker → basin_id, occurred_on (« 2021-07-14 », « 2025-07 » of « 2025 »), occurred_precision (day, month, season of year: « zomer 2025 » = occurred_on 2025-07, occurred_precision season), proof, marker_kind, source_ids; lead → basin_id (zonder dat krijgt een geplaatste markering of spoor het deelstroomgebied van het dossier waarin het valt, basin_id_auto in het antwoord), rank, theme, land, magnitude, expectation_ids, seen_on_site, keeper {role, gestures, hours_per_year, agreement, lifespan_years}; request → request_kind, from, actor_id, state, asked_on, received_on, source_id. Controle, voor expectation, basin, marker en lead: verification (desk = op kantoor gezien, standaard; actor = bevestigd door een actor, met verified_by_id of verified_by, en verified_on; site = ter plaatse gezien, met verified_by en verified_on), confirm_with_id (de actor uit het dossier die het moet bevestigen) en confirm_question (de precieze vraag om te stellen). Om naar een voorstel uit dezelfde oproep te verwijzen: basin_ref, actor_ref, source_ref, source_refs, expectation_refs, confirm_with_ref, verified_by_ref (zijn ref). Andere sleutels worden genegeerd."
+      territory_item_properties: "De attributen van het type (zie values in get_territory): actor → organization, function, met_on, contact; source → url, author, published_on, rights, source_kind, excerpts; expectation → year, source_ids, validated; basin → order (1 = het hoogst gelegen), outlet, priority (high, medium of low: waar eerst te handelen) en priority_reason (waarom, in één zin), paris_sector_ids (codes van de officiële sectoren, « DyGe163 »: de server voegt hun omtrek toe, samengevoegd als het er meerdere zijn, en berekent area_km2; geef dan geen geometry); marker → basin_id, occurred_on (« 2021-07-14 », « 2025-07 » of « 2025 »), occurred_precision (day, month, season of year: « zomer 2025 » = occurred_on 2025-07, occurred_precision season), proof, marker_kind, source_ids; lead → basin_id (zonder dat krijgt een geplaatste markering of spoor het deelstroomgebied van het dossier waarin het valt, basin_id_auto in het antwoord), rank, theme, land, magnitude, expectation_ids, seen_on_site, keeper {role, gestures, hours_per_year, agreement, lifespan_years}, en om er een werk van het plan van te maken: work_kind (zie values), quantities {length_m, area_m2, trees, shrubs, volume_m3: laat length_m en area_m2 leeg, ze worden op het tracé gemeten}, species (lijst van soorten, « Haagbeuk (Carpinus betulus) »), timing (« aanplant van november tot maart, winter 2027-2028 »), funding (een bestaande steunmaatregel, met zijn naam); nooit een bedrag per werk; request → request_kind, from, actor_id, state, asked_on, received_on, source_id. Controle, voor expectation, basin, marker en lead: verification (desk = op kantoor gezien, standaard; actor = bevestigd door een actor, met verified_by_id of verified_by, en verified_on; site = ter plaatse gezien, met verified_by en verified_on), confirm_with_id (de actor uit het dossier die het moet bevestigen) en confirm_question (de precieze vraag om te stellen). Om naar een voorstel uit dezelfde oproep te verwijzen: basin_ref, actor_ref, source_ref, source_refs, expectation_refs, confirm_with_ref, verified_by_ref (zijn ref). Andere sleutels worden genegeerd."
       territory_item_ids: Id's van de in te trekken voorstellen (dossier in get_territory).
       territory_item_ref: Een korte naam voor dit voorstel (« b1 », « giser »), die een ander voorstel uit dezelfde oproep kan aanhalen (basin_ref, actor_ref, source_ref, source_refs, expectation_refs).
       territory_updates: De wijzigingen, één per element, elk met haar motivering.
@@ -712,4 +825,4 @@ nl:
       review_territory_updates: "De wijzigingen wachten op de pagina van het grondgebied (review_url), bovenaan het dossier: de persoon vinkt aan wat ze aanvaardt, veld per veld. Niets verandert zonder haar."
       review_territory_deletions: "De verwijderingen wachten op de pagina van het grondgebied (review_url): niets wordt verwijderd voordat de persoon het aanvaardt."
       review_territory_items: De voorstellen wachten op de pagina van het grondgebied (review_url), waar de persoon elk ervan behoudt of weigert. Zeg haar dat niets in het notitieboek komt zonder haar, en nodig haar uit om de markeringen en sporen ter plaatse te gaan bekijken voordat ze die aan het college toont.
-      territory_rules: "1. Je ontmoet eerst wie al op het grondgebied werkt (actor): het notitieboek verbindt hun werk, het doet het niet over. 2. Elke verwachting, bron en markering draagt haar bron en datum; een oud document is een verwachting die de administratie moet bevestigen. 3. Een berekende as die een verteld feit kruist, is een overeenkomst om te controleren (verification desk): alleen een actor (actor) of het terrein (site) bevestigt ze; proof volgt het niveau. 4. Eerst de bodem (rank soil: winterbedekking, bewerkingsrichting), dan vertragen bovenaan het stroomgebied (slow), dan de constructies (structure). 5. Alleen een ordegrootte, nooit een dimensionering; wanneer goederen of mensen blootgesteld zijn, verwijs naar een ingenieursbureau. 6. Een spoor op landbouwgrond (of op grond met onbekend statuut) komt pas in het notitieboek van het college na de ontmoeting met de landbouwer en zijn antwoord; het blijft een vage zone zolang hij geen ja heeft gezegd. Enige uitzondering, een bodempraktijk (rank soil): die komt erin zonder tracé en zonder een boerderij of perceel te noemen, en de openbare versie wacht op het ja. 7. Een spoor zonder beheerder is een wees. 8. Nooit de naam van een eigenaar uit het kadaster: alleen het type grond (public, agricultural, private). 9. Water lees je per deelstroomgebied, van stroomopwaarts naar stroomafwaarts: koppel elke markering en elk spoor aan zijn deelstroomgebied (basin_id). 10. Wat nog moet worden verkregen (een advies, een inventaris, een inlichting) is een request, met aan wie je het vraagt; eenmaal ontvangen wordt het document een bron (source_id). 11. Een behouden element is van de mensen: om het te verbeteren, stel je een wijziging voor (propose_territory_updates) of een verwijdering (propose_territory_deletions), nooit een dubbel. 12. Het sorteren op kantoor bevestigt alleen een samenhang: het team kent de gemeente vaak niet. Alles wat je voorstelt, blijft verification desk (op kantoor gezien); zet actor of site alleen als de persoon je zegt wie het heeft bevestigd of gezien, en wanneer (nooit op basis van een document of van je eigen berekening). Duid voor elk spoor, elke markering of verwachting de actor uit het dossier aan die het weet (confirm_with_id of confirm_with_ref) en de vraag om te stellen (confirm_question, één enkele, liefst gesloten). to_confirm ordent wat wacht per actor, en wat niemand behalve het terrein kan bevestigen (to_visit): stel de persoon voor om erheen te gaan. 13. Een spoor komt pas in de openbare versie van het notitieboek zodra een actor het heeft bevestigd of iemand het ter plaatse heeft gezien (verification actor of site). 14. Noem nooit een privépersoon in een titel of beschrijving: duid haar aan met haar functie en organisatie (« milieuadviseur van de gemeente »). 15. Deze module richt zich tot gemeenten en overheden: alles wat je in het dossier schrijft en de vragen om te stellen (confirm_question) gebruiken « u ». 16. Een prioriteit van een deelstroomgebied (priority) stel je voor met haar reden (priority_reason) uit het dossier: gedateerde schade, gestemde verwachtingen, stroomopwaarts van een getroffen dorp; zonder reden laat je het notitieboek ze afleiden uit de schade."
+      territory_rules: "1. Je ontmoet eerst wie al op het grondgebied werkt (actor): het notitieboek verbindt hun werk, het doet het niet over. 2. Elke verwachting, bron en markering draagt haar bron en datum; een oud document is een verwachting die de administratie moet bevestigen. 3. Een berekende as die een verteld feit kruist, is een overeenkomst om te controleren (verification desk): alleen een actor (actor) of het terrein (site) bevestigt ze; proof volgt het niveau. 4. Eerst de bodem (rank soil: winterbedekking, bewerkingsrichting), dan vertragen bovenaan het stroomgebied (slow), dan de constructies (structure). 5. Alleen een ordegrootte, nooit een dimensionering; wanneer goederen of mensen blootgesteld zijn, verwijs naar een ingenieursbureau. 6. Een spoor op landbouwgrond (of op grond met onbekend statuut) komt pas in het notitieboek van het college na de ontmoeting met de landbouwer en zijn antwoord; het blijft een vage zone zolang hij geen ja heeft gezegd. Enige uitzondering, een bodempraktijk (rank soil): die komt erin zonder tracé en zonder een boerderij of perceel te noemen, en de openbare versie wacht op het ja. 7. Een spoor zonder beheerder is een wees. 8. Nooit de naam van een eigenaar uit het kadaster: alleen het type grond (public, agricultural, private). 9. Water lees je per deelstroomgebied, van stroomopwaarts naar stroomafwaarts: koppel elke markering en elk spoor aan zijn deelstroomgebied (basin_id). 10. Wat nog moet worden verkregen (een advies, een inventaris, een inlichting) is een request, met aan wie je het vraagt; eenmaal ontvangen wordt het document een bron (source_id). 11. Een behouden element is van de mensen: om het te verbeteren, stel je een wijziging voor (propose_territory_updates) of een verwijdering (propose_territory_deletions), nooit een dubbel. 12. Het sorteren op kantoor bevestigt alleen een samenhang: het team kent de gemeente vaak niet. Alles wat je voorstelt, blijft verification desk (op kantoor gezien); zet actor of site alleen als de persoon je zegt wie het heeft bevestigd of gezien, en wanneer (nooit op basis van een document of van je eigen berekening). Duid voor elk spoor, elke markering of verwachting de actor uit het dossier aan die het weet (confirm_with_id of confirm_with_ref) en de vraag om te stellen (confirm_question, één enkele, liefst gesloten). to_confirm ordent wat wacht per actor, en wat niemand behalve het terrein kan bevestigen (to_visit): stel de persoon voor om erheen te gaan. 13. Een spoor komt pas in de openbare versie van het notitieboek zodra een actor het heeft bevestigd of iemand het ter plaatse heeft gezien (verification actor of site). 14. Noem nooit een privépersoon in een titel of beschrijving: duid haar aan met haar functie en organisatie (« milieuadviseur van de gemeente »). 15. Deze module richt zich tot gemeenten en overheden: alles wat je in het dossier schrijft en de vragen om te stellen (confirm_question) gebruiken « u ». 16. Een prioriteit van een deelstroomgebied (priority) stel je voor met haar reden (priority_reason) uit het dossier: gedateerde schade, gestemde verwachtingen, stroomopwaarts van een getroffen dorp; zonder reden laat je het notitieboek ze afleiden uit de schade. 17. Een bewaard spoor wordt een werk van het plan (works in get_territory, plan A2 en fiches A3): geef het een tracé op de hoogtelijn of de talweg, zijn work_kind, zijn aantallen bomen en struiken, soorten aangepast aan het komende klimaat, zijn beheerder en zijn planning. Geen bedrag per werk: alleen het budget van de volgende stap wordt begroot."

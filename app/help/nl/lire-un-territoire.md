@@ -63,6 +63,14 @@ Het notitieboek opent met **In het kort**: wat het dossier telt (gedateerde scha
 
 Het bestaat in twee versies: de **werkversie** van het college, en de **openbare versie**, zonder hypotheses, zonder tracé op een privéperceel en zonder de beschrijving van de actoren, die vaak de ontmoete personen noemt. Druk het af of sla het op als pdf vanuit uw browser.
 
+## Het plan van de werken
+
+Elk bewaard spoor wordt een **werk**: een haag, een bomenrij, een boomgaard, oeverbegroeiing, een takkenwal, een poel… In de fiche van een spoor zegt het deel **Het werk** wat het is, hoeveel (lengte, oppervlakte, bomen, struiken, vastgehouden water), met welke soorten, wanneer en welke steun er bestaat. Laat de lengte of de oppervlakte leeg: Terranova meet ze op het tracé.
+
+**Plan van de werken** opent een kaart van de hele gemeente op de luchtfoto, om af te drukken in **A2 liggend**: elk werk draagt er zijn nummer, van stroomopwaarts naar stroomafwaarts, met de legende, de lijst en de totalen (meters haag, bomen, struiken, vastgehouden water). **Fiches A3** geeft daarna één pagina per werk: de kaart van dichtbij en de plaats in de gemeente, waarom hier (de gedateerde schade in het deelstroomgebied, wat de gemeente al goedkeurde), wat er geplant wordt, wie het onderhoudt, wanneer en de mogelijke financiering.
+
+Het plan geeft hoeveelheden, geen bedrag per werk: alleen het budget van de volgende stap wordt begroot. In de werkversie staat een werk dat alleen op kantoor gelezen werd in stippellijn, met de stempel « Ter plaatse na te gaan »; op landbouw- of privégrond zonder akkoord van de landbouwer of de eigenaar is het een vage zone, zonder aangeduid perceel. De openbare versie toont alleen bevestigde werken en tekent alleen die op openbare grond. Kies in het afdrukvenster het papierformaat of « Opslaan als PDF » om het naar een drukker te sturen.
+
 ## Archiveren
 
 Een gearchiveerd grondgebied blijft leesbaar en telt niet meer als actief grondgebied. Wordt de module van uw team teruggenomen, dan blijven de grondgebieden leesbaar, zonder dat ze nog te bewerken zijn.

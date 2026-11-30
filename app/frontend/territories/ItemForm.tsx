@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/Button'
 import { Field, Input, Select, Textarea } from '@/components/ui/Field'
 import { t } from '@/lib/i18n'
 import type { Geometry } from 'geojson'
+import { WORK_KINDS } from '@/territories/works'
 import type { TerritoryItem, TerritoryItemKind, TerritoryItemProperties } from '@/types/territories'
 
 const f = (key: string) => t(`territories.show.fields.${key}`)
@@ -55,12 +56,13 @@ export function ItemForm({ territoryId, kind, item, sources, expectations, basin
   const [body, setBody] = useState(item?.body ?? '')
   const [props, setProps] = useState<TerritoryItemProperties>(item?.properties ?? (kind === 'marker' ? { proof: 'computed', verification: 'desk' } : kind === 'lead' ? { rank: 'soil', theme: 'water', land: 'unknown' } : kind === 'request' ? { request_kind: 'document', state: 'to_ask' } : {}))
   const [excerpts, setExcerpts] = useState(joinExcerpts(item?.properties.excerpts))
+  const [species, setSpecies] = useState(joinExcerpts(item?.properties.species))
   const [geometry, setGeometry] = useState<Geometry | null>(item?.geometry ?? null)
   const [file, setFile] = useState<File | null>(null)
   const [busy, setBusy] = useState(false)
 
   const set = <K extends keyof TerritoryItemProperties>(key: K, value: TerritoryItemProperties[K]) => setProps((p) => ({ ...p, [key]: value }))
-  const setIn = <K extends 'farmer' | 'keeper' | 'decision'>(group: K, key: string, value: unknown) =>
+  const setIn = <K extends 'farmer' | 'keeper' | 'decision' | 'quantities'>(group: K, key: string, value: unknown) =>
     setProps((p) => ({ ...p, [group]: { ...(p[group] ?? {}), [key]: value } }))
 
   const submit = (event: FormEvent) => {
@@ -69,7 +71,7 @@ export function ItemForm({ territoryId, kind, item, sources, expectations, basin
     setBusy(true)
     const data: Record<string, string | number | File> = {
       kind, title: title.trim(), body,
-      properties: JSON.stringify(kind === 'source' ? { ...props, excerpts: splitExcerpts(excerpts) } : VERIFIABLE.includes(kind) ? withCleared(props) : props),
+      properties: JSON.stringify(kind === 'source' ? { ...props, excerpts: splitExcerpts(excerpts) } : kind === 'lead' ? withCleared({ ...props, species: splitExcerpts(species) }) : VERIFIABLE.includes(kind) ? withCleared(props) : props),
       geometry: geometry ? JSON.stringify(geometry) : '',
       tab: kind,
     }
@@ -213,6 +215,22 @@ export function ItemForm({ territoryId, kind, item, sources, expectations, basin
           {choice(f('land'), props.land ?? 'unknown', LANDS, 'land', (x) => set('land', x as TerritoryItemProperties['land']))}
         </div>
         <Field label={f('magnitude')} hint={f('magnitude_hint')}><Input value={props.magnitude ?? ''} onChange={(e) => set('magnitude', e.target.value)} /></Field>
+        <Group title={f('work')}>
+          {choice(f('work_kind'), props.work_kind, WORK_KINDS, 'work_kind', (x) => set('work_kind', x as TerritoryItemProperties['work_kind']), true)}
+          <div className="grid gap-3 sm:grid-cols-3">
+            {(['length_m', 'area_m2', 'trees', 'shrubs', 'volume_m3'] as const).map((key) => (
+              <Field key={key} label={f(key)}>
+                <Input type="number" min={0} value={props.quantities?.[key] ?? ''} onChange={(e) => setIn('quantities', key, e.target.value ? Number(e.target.value) : undefined)} />
+              </Field>
+            ))}
+          </div>
+          <p className="text-base text-loam-500">{f('quantities_hint')}</p>
+          <Field label={f('species')} hint={f('species_hint')}><Textarea rows={3} value={species} onChange={(e) => setSpecies(e.target.value)} /></Field>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label={f('timing')}><Input value={props.timing ?? ''} placeholder={f('timing_placeholder')} onChange={(e) => set('timing', e.target.value)} /></Field>
+            <Field label={f('funding')}><Input value={props.funding ?? ''} placeholder={f('funding_placeholder')} onChange={(e) => set('funding', e.target.value)} /></Field>
+          </div>
+        </Group>
         {pickIds('expectation_ids', expectations, f('expectation_ids'))}
         {placeButton}
         {needsFarmer && (

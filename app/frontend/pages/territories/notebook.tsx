@@ -45,6 +45,7 @@ export default function TerritoryNotebook(props: NotebookProps) {
           <ButtonLink href={`/territories/${territory.id}/notebook${working ? '?version=public' : ''}`} size="sm" variant="secondary">
             {working ? n('switch_public') : n('switch_working')}
           </ButtonLink>
+          <ButtonLink href={`/territories/${territory.id}/works${working ? '' : '?version=public'}`} size="sm" variant="secondary">{t('territories.show.works')}</ButtonLink>
           <Button size="sm" onClick={() => window.print()}><Printer className="h-4 w-4" aria-hidden />{n('print')}</Button>
         </div>
       </div>

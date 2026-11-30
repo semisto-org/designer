@@ -63,6 +63,14 @@ Le carnet s'ouvre sur **En bref** : ce que le dossier compte (dégâts datés, s
 
 Il existe en deux versions : le **carnet de travail** du collège, et la **version publique**, sans hypothèses ni tracé sur une parcelle privée, et sans la description des acteurs, qui nomme souvent les personnes rencontrées. Imprimez-le ou enregistrez-le en PDF depuis votre navigateur.
 
+## Le plan des ouvrages
+
+Chaque piste gardée devient un **ouvrage** : une haie, un alignement d'arbres, un verger, une ripisylve, une fascine, une mare… Dans la fiche d'une piste, la partie **L'ouvrage** dit ce que c'est, combien (longueur, surface, arbres, arbustes, eau retenue), avec quelles essences, quand, et quelles aides existent. Laissez la longueur ou la surface vides : Terranova les mesure sur le tracé.
+
+**Plan des ouvrages** ouvre une carte de toute la commune sur la photo aérienne, à imprimer en **A2 paysage** : chaque ouvrage y porte son numéro, de l'amont vers l'aval, avec la légende, la liste et les totaux (mètres de haies, arbres, arbustes, eau retenue). **Fiches A3** donne ensuite une page par ouvrage : sa carte de près et sa place dans la commune, pourquoi ici (les dégâts datés du sous-bassin, ce que la commune a voté), ce qu'on plante, qui l'entretient, quand, et les financements possibles.
+
+Le plan donne des quantités, pas de montant par ouvrage : seul le budget de l'étape suivante est chiffré. Dans la version de travail, un ouvrage seulement lu au bureau est en pointillés, tamponné « À vérifier sur place » ; sur une terre agricole ou privée sans l'accord de l'exploitant ou du propriétaire, c'est une zone floue, sans parcelle désignée. La version publique ne montre que les ouvrages confirmés, et ne trace que ceux sur terrain public. Dans la fenêtre d'impression, choisissez le format du papier ou « Enregistrer en PDF » pour l'envoyer à un imprimeur.
+
 ## Archiver
 
 Un territoire archivé reste lisible et ne compte plus comme territoire actif. Si le module est repris à votre équipe, ses territoires restent lisibles, sans modification.

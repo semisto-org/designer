@@ -6,7 +6,7 @@
 class TerritoriesController < ApplicationController
   include TerritoryScoped
 
-  before_action :set_territory, only: %i[show update archive unarchive notebook confirmations]
+  before_action :set_territory, only: %i[show update archive unarchive notebook confirmations works work_sheets]
   before_action :require_territory_editor!, only: %i[update archive]
 
   def index
@@ -98,6 +98,16 @@ class TerritoriesController < ApplicationController
     )
   end
 
+  # The « plan des ouvrages »: one A2 plan with every work numbered
+  # (TerritoryWorksPlan), and its A3 sheets, one per work (?work=ID for one).
+  def works
+    render inertia: "territories/works", props: works_props
+  end
+
+  def work_sheets
+    render inertia: "territories/work_sheets", props: works_props.merge(only: params[:work].presence&.to_i)
+  end
+
   # « À confirmer avec… »: per actor, what waits for their opinion, to print
   # for a meeting (?actor=ID for one sheet), and what to go and see on site.
   def confirmations
@@ -111,6 +121,11 @@ class TerritoriesController < ApplicationController
     def granted_teams
       @granted_teams ||= Organization.where(id: OrganizationMembership.where(user: Current.user).select(:organization_id))
                                      .where.not(territory_module_granted_at: nil).order(:name).to_a
+    end
+
+    def works_props
+      version = params[:version] == "public" ? "public" : "working"
+      TerritoryWorksPlan.new(@territory, version:).as_inertia.merge(canEdit: @territory.editable_by?(Current.user))
     end
 
     def communes = @communes ||= Providers::CommuneBoundaries.build

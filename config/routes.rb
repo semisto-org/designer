@@ -604,6 +604,8 @@ Rails.application.routes.draw do
       post :unarchive
       get :notebook
       get :confirmations
+      get :works
+      get "works/sheets", action: :work_sheets, as: :work_sheets
     end
     resources :items, only: %i[create update destroy], controller: "territories/items" do
       member do

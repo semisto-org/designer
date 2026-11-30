@@ -75,6 +75,16 @@ Each lead says where (`land`: public, agricultural, private, never an owner's na
 
 Theme (`theme`): `water`, or `tree` for the food tree (hedges, orchards, edible forests on public or farmland).
 
+**From lead to work.** A kept lead is a work (« ouvrage ») of the territory's works plan: one A2 map of the commune with every work numbered from upstream down, and one A3 sheet per work, for the collège to send to implementation. Give each lead you propose what a decision-maker needs to see it built:
+
+- `work_kind`: hedge, tree_line, orchard, grove, riparian, food_forest, fascine, swale, pond, grass_strip, soil_practice or other. Plantings come first in Semisto's reading: the tree slows water, holds the soil, shades and feeds.
+- An outline: a hedge or a fascine is a LineString on the contour or across the thalweg (read `get_flow_axes` first), an orchard or a food-forest strip a Polygon. Leave `quantities.length_m` and `area_m2` empty: the server measures them on the outline.
+- `quantities.trees`, `shrubs` (a double hedge is about two shrubs per metre and per row, a tree every 8 to 10 m; a high-stem orchard about 100 trees per hectare) and `volume_m3` for what holds water.
+- `species`: a short list adapted to the coming climate (drier summers, violent storms), native or long-proven, one per entry with its Latin name.
+- `keeper`, `timing` (planting from November to March) and `funding` (an existing scheme, by its name, when you know one).
+
+Never put an amount on a work (Michael, 2026-11-30): the plan gives quantities; only the next step's budget is priced. In the working plan, a work only read at the desk is dashed and stamped « à vérifier sur place »; on farmland or private land without the farmer's or owner's yes it is a fuzzy zone, never a line on a parcel. `get_territory` gives the plan in `works` (numbers, statuses, measured quantities, totals) with the links to print it.
+
 ## 6. The rules of the notebook
 
 - A lead on farmland reaches the collège only after the farmer was met and answered; so does a lead whose `land` is still unknown, so always say whose land it is. The exception is a soil practice (`rank: soil`: winter cover, rotation, working across the slope): it comes first and names no one, so it enters the working notebook before the farmer answers, without any outline or parcel, and stays out of the public version until the farmer says yes. Never name a farm or a parcel in its title or text. The public notebook leaves out a lead its farmer or owner refused or is still weighing. Until the farmer (or owner) says yes, it is drawn as a **fuzzy zone**, never as a line on a parcel. On public land, it is a sharp outline.
