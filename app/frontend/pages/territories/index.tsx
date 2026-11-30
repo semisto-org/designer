@@ -78,10 +78,10 @@ function TerritoryCard({ territory }: { territory: TerritorySummary }) {
             <span className="font-serif text-xl font-semibold text-prune-900 group-hover:underline">{territory.name}</span>
             {territory.archived && <Pill>{t('territories.index.archived_badge')}</Pill>}
           </p>
-          <p className="mt-0.5 text-sm text-loam-500">
+          <p className="mt-0.5 text-base text-loam-500">
             {[territory.teamName, formatKm2(territory.areaM2), t('territories.index.updated', { date: formatDate(territory.updatedAt) })].join(' · ')}
           </p>
-          <p className="mt-2 text-sm text-loam-700">
+          <p className="mt-2 text-base text-loam-700">
             {t('territories.index.counts', { leads: count('lead'), markers: count('marker'), sources: count('source') })}
           </p>
           {drafts > 0 && <Pill tone="humus" className="mt-2">{t('territories.index.drafts', { count: drafts })}</Pill>}
@@ -126,7 +126,7 @@ function NewTerritory({ teams, available, onCancel }: { teams: Props['teams']; a
   return (
     <Card className="mt-6 max-w-2xl">
       <h2 className="text-xl">{t('territories.index.create.title')}</h2>
-      <p className="mt-1 text-sm text-loam-600">{t('territories.index.create.why')}</p>
+      <p className="mt-1 text-base text-loam-600">{t('territories.index.create.why')}</p>
       {teams.length > 1 && (
         <Field label={t('territories.index.create.team')} className="mt-4">
           <Select value={teamId} onChange={(e) => setTeamId(Number(e.target.value))}>
@@ -143,9 +143,9 @@ function NewTerritory({ teams, available, onCancel }: { teams: Props['teams']; a
           {t('territories.index.create.search')}
         </Button>
       </form>
-      {error && <p className="mt-3 text-sm text-clay-700">{error}</p>}
-      {results && results.length === 0 && <p className="mt-3 text-sm text-loam-600">{t('territories.index.create.none')}</p>}
-      {results && results.length > 1 && <p className="mt-4 text-sm font-medium text-loam-700">{t('territories.index.create.pick')}</p>}
+      {error && <p className="mt-3 text-base text-clay-700">{error}</p>}
+      {results && results.length === 0 && <p className="mt-3 text-base text-loam-600">{t('territories.index.create.none')}</p>}
+      {results && results.length > 1 && <p className="mt-4 text-base font-medium text-loam-700">{t('territories.index.create.pick')}</p>}
       {results && results.length > 0 && (
         <ul className="mt-2 grid gap-2">
           {results.map((commune) => (
@@ -154,7 +154,7 @@ function NewTerritory({ teams, available, onCancel }: { teams: Props['teams']; a
                 <input type="radio" name="commune" className="mt-1" checked={picked?.id === commune.id} onChange={() => setPicked(commune)} />
                 <span>
                   <span className="block font-medium text-loam-900">{commune.name}</span>
-                  {commune.detail && <span className="block text-sm text-loam-500">{commune.detail}</span>}
+                  {commune.detail && <span className="block text-base text-loam-500">{commune.detail}</span>}
                 </span>
               </label>
             </li>
@@ -166,7 +166,7 @@ function NewTerritory({ teams, available, onCancel }: { teams: Props['teams']; a
           <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={picked.name} maxLength={120} />
         </Field>
       )}
-      <p className="mt-4 text-sm text-loam-500">{t('territories.index.create.boundary_note')}</p>
+      <p className="mt-4 text-base text-loam-500">{t('territories.index.create.boundary_note')}</p>
       <div className="mt-4 flex flex-wrap justify-end gap-2">
         {onCancel && <Button variant="ghost" onClick={onCancel}>{t('territories.show.cancel')}</Button>}
         <Button onClick={create} disabled={!picked || busy}>{t('territories.index.create.submit')}</Button>

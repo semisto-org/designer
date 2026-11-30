@@ -126,4 +126,49 @@ class TerritoryNotebookTest < ActiveSupport::TestCase
     assert_equal 0, public_notebook[:toConfirm]
     assert public_notebook[:mapFeatures].any? { _1[:properties][:title] == "Haie confirmée" }
   end
+
+  test "the summary counts what the dossier holds and ranks sub-basins by dated damage" do
+    upstream = add("basin", "Plateau", order: 1)
+    village = add("basin", "Village", order: 2)
+    quiet = add("basin", "Vallon calme", order: 3)
+    add("marker", "Coulée 2016", basin_id: village.id, marker_kind: "mudflow", occurred_on: "2016-06-23")
+    add("marker", "Inondation 2021", basin_id: village.id, marker_kind: "flood", occurred_on: "2021-06-29")
+    add("marker", "Mare disparue", basin_id: quiet.id, marker_kind: "lost_pond", occurred_on: "1971")
+    add("marker", "Boue au plateau", basin_id: upstream.id, marker_kind: "erosion", occurred_on: "2024-05")
+    add("expectation", "Planter des haies", year: 2025, validated: true)
+    add("actor", "Contrat de rivière")
+
+    summary = TerritoryNotebook.new(@territory).summary
+    assert_equal({ count: 3, since: 2016, basins: 2 }, summary[:damage])
+    assert_equal 3, summary[:basins]
+    assert_equal({ count: 1, validated: 1 }, summary[:expectations])
+    assert_equal [ "Village", "Plateau" ], summary[:priorities].map { _1[:title] }
+    assert_equal [ "high", "medium" ], summary[:priorities].map { _1[:level] }
+    refute summary[:priorities].first[:set]
+    assert_nil summary[:basinPriorities][quiet.id], "no damage, no priority: never « low » for lack of knowledge"
+    assert_equal 8, summary[:progress][:desk], "the sub-basins, markers and expectation all wait at the desk"
+  end
+
+  test "a priority set by the team wins over the derived one, with its reason" do
+    village = add("basin", "Village", order: 2)
+    upstream = add("basin", "Plateau", order: 1, priority: "high", priority_reason: "Toute l'eau du village vient de là.")
+    add("marker", "Inondation", basin_id: village.id, marker_kind: "flood", occurred_on: "2021")
+    village.update!(properties: village.properties.merge("priority" => "low"))
+
+    summary = TerritoryNotebook.new(@territory).summary
+    assert_equal [ "Plateau" ], summary[:priorities].map { _1[:title] }
+    assert summary[:priorities].first[:set]
+    assert_equal "Toute l'eau du village vient de là.", summary[:priorities].first[:reason]
+    assert_equal "low", summary[:basinPriorities][village.id]
+    feature = TerritoryNotebook.new(@territory).as_inertia[:mapFeatures].find { _1[:properties][:id] == upstream.id }
+    assert_equal "high", feature&.dig(:properties, :priority) if upstream.geometry
+  end
+
+  test "the public version never prints an actor's description, which often names the person met" do
+    @territory.items.create!(kind: "actor", title: "Conseiller en environnement", status: "active", source: "human",
+                             body: "Jean Dupont occupe la fonction depuis 2020.", properties: { organization: "Commune" })
+    assert_nil notebook("public")[:says][:actors].first[:body]
+    assert_nil notebook("public")[:summary][:fromAi]
+    assert_includes notebook("working")[:says][:actors].first[:body], "Jean Dupont"
+  end
 end

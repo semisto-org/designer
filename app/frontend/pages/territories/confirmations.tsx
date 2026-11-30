@@ -11,6 +11,7 @@ import { Pill } from '@/components/ui/Pill'
 import { themeStyle } from '@/lib/documentTheme'
 import { t } from '@/lib/i18n'
 import { formatDate } from '@/lib/money'
+import { VerificationProgress } from '@/territories/Summary'
 import type { ConfirmationActor, ConfirmationEntry, ConfirmationsProps } from '@/types/territories'
 
 const c = (key: string, options?: Record<string, string | number>) => t(`territories.confirmations.${key}`, options)
@@ -32,7 +33,7 @@ export default function TerritoryConfirmations(props: ConfirmationsProps) {
       <Head title={c('page_title', { name: territory.name })} />
       <Flash />
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3 print:hidden">
-        <Link href={`/territories/${territory.id}?tab=lead`} className="inline-flex items-center gap-1 text-sm font-medium text-prune-700 hover:underline">
+        <Link href={`/territories/${territory.id}?tab=lead`} className="inline-flex items-center gap-1 text-base font-medium text-prune-700 hover:underline">
           <ArrowLeft className="h-4 w-4" aria-hidden />{c('back')}
         </Link>
         <div className="flex flex-wrap items-center gap-2">
@@ -57,7 +58,7 @@ export default function TerritoryConfirmations(props: ConfirmationsProps) {
           <h1 className="font-doc-heading text-4xl text-doc-heading">{c('title')}</h1>
           <p className="mt-1 font-doc-heading text-2xl text-doc-accent">{territory.name}</p>
           <p className="mt-3 max-w-prose text-loam-700">{c('intro')}</p>
-          <p className="mt-2 text-sm text-loam-500">{c('counts', { waiting: counts.waiting, visit: counts.toVisit, confirmed: counts.confirmed, seen: counts.seen })}</p>
+          <VerificationProgress counts={counts} territoryId={territory.id} links={false} className="mt-4 max-w-prose" />
         </header>
 
         {empty && <CompanionEmpty title={c('empty.title')} why={actors.length === 0 ? c('no_actors') : c('empty.why')} className="print:hidden" />}
@@ -129,7 +130,7 @@ function verify(territoryId: number, entry: ConfirmationEntry, data: Record<stri
 function Sheet({ first, children, territory, generatedOn, theme }: ConfirmationsProps & { first: boolean; children: ReactNode }) {
   return (
     <section className={clsx('mb-6 rounded-2xl bg-white p-6 shadow-sm ring-1 ring-loam-900/10 sm:p-10 print:mb-0 print:rounded-none print:p-0 print:shadow-none print:ring-0', !first && 'print:break-before-page')}>
-      <div className="mb-5 flex items-start justify-between gap-4 border-b border-loam-900/10 pb-3 text-sm text-loam-500">
+      <div className="mb-5 flex items-start justify-between gap-4 border-b border-loam-900/10 pb-3 text-base text-loam-500">
         <div>
           <p className="font-doc-heading text-lg text-doc-heading">{territory.name}</p>
           <p>{c('generated', { team: territory.teamName, date: formatDate(generatedOn) })}</p>
@@ -137,7 +138,7 @@ function Sheet({ first, children, territory, generatedOn, theme }: Confirmations
         {theme.logoUrl && <img src={theme.logoUrl} alt="" className="max-h-12 max-w-32 object-contain" />}
       </div>
       {children}
-      <p className="mt-8 whitespace-pre-line border-t border-loam-900/10 pt-3 text-sm text-loam-500">{theme.footer ? `${theme.footer}\n` : ''}{c('footer')}</p>
+      <p className="mt-8 whitespace-pre-line border-t border-loam-900/10 pt-3 text-base text-loam-500">{theme.footer ? `${theme.footer}\n` : ''}{c('footer')}</p>
     </section>
   )
 }
@@ -165,7 +166,7 @@ function Entry({ entry, number, territoryId, children }: { entry: ConfirmationEn
       </p>
       {entry.body && <p className="mt-1 whitespace-pre-line text-loam-700">{entry.body}</p>}
       {entry.question && <HandNote className="mt-2">{entry.question}</HandNote>}
-      <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-loam-500">
+      <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-base text-loam-500">
         {entry.basin && <span>{c('basin', { basin: entry.basin })}</span>}
         {entry.point && (
           <a href={`https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=17/${lat}/${lng}`} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1 text-prune-700 hover:underline print:text-loam-500 print:no-underline">
@@ -189,7 +190,7 @@ function Answers() {
           <span key={key} className="inline-flex items-center gap-2"><span className="inline-block h-4 w-4 rounded-sm border border-loam-500" aria-hidden />{c(key)}</span>
         ))}
       </p>
-      <p className="mt-3 text-sm text-loam-500">{c('notes')}</p>
+      <p className="mt-3 text-base text-loam-500">{c('notes')}</p>
       <div className="mt-1 h-16 border-b border-dotted border-loam-400" aria-hidden />
     </div>
   )

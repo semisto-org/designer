@@ -11,7 +11,12 @@ export type FarmerAnswer = 'yes' | 'no' | 'thinking'
 export type LeadDecision = 'retained' | 'postponed' | 'dismissed'
 /** « vu au bureau », « confirmé par un acteur », « vu sur place » (TerritoryItem::VERIFICATIONS). */
 export type VerificationLevel = 'desk' | 'actor' | 'site'
+/** Where to act first, sub-basin by sub-basin (TerritoryItem::PRIORITIES). */
+export type BasinPriority = 'high' | 'medium' | 'low'
 export type Verification = { level: VerificationLevel; by: string | null; on: string | null }
+/** What a lead builds or plants (TerritoryItem::WORK_KINDS), and its family. */
+export type WorkKind = 'hedge' | 'tree_line' | 'orchard' | 'grove' | 'riparian' | 'food_forest' | 'fascine' | 'swale' | 'pond' | 'grass_strip' | 'soil_practice' | 'other'
+export type WorkFamily = 'tree' | 'water' | 'soil' | 'other'
 
 /** The `properties` of a dossier entry; each kind keeps its own keys (TerritoryItem::SCHEMA). */
 export type TerritoryItemProperties = {
@@ -30,6 +35,8 @@ export type TerritoryItemProperties = {
   validated?: boolean
   order?: number
   outlet?: string
+  priority?: BasinPriority
+  priority_reason?: string
   basin_id?: number
   occurred_on?: string
   occurred_precision?: 'day' | 'month' | 'season' | 'year'
@@ -50,6 +57,11 @@ export type TerritoryItemProperties = {
   first_step?: number
   this_winter?: boolean
   map_id?: number
+  work_kind?: WorkKind
+  quantities?: { length_m?: number; area_m2?: number; trees?: number; shrubs?: number; volume_m3?: number }
+  species?: string[]
+  timing?: string
+  funding?: string
   request_kind?: 'document' | 'info'
   from?: string
   actor_id?: number
@@ -131,6 +143,7 @@ export type TerritoryShowProps = {
   moduleGranted: boolean
   relief: TerritoryReliefState
   verification: VerificationCounts
+  summary: NotebookSummary
 }
 
 export type VerificationCounts = { waiting: number; toVisit: number; unassigned: number; confirmed: number; seen: number; desk: number }
@@ -170,6 +183,7 @@ export type NotebookBasin = {
   areaKm2: number | null
   seenMarkers: number
   leads: number
+  priority: BasinPriority | null
 }
 
 export type NotebookLead = {
@@ -195,10 +209,40 @@ export type NotebookLead = {
 
 export type NotebookMarker = { id: number; title: string; body: string | null; basinId: number | null; occurredOn: string | null; proof: Proof; markerKind: string | null; sources: SourceRef[]; verification: Verification }
 
+/** What the notebook opens on (TerritoryNotebook#summary): counts from the dossier, never estimates. */
+export type NotebookSummary = {
+  areaKm2: number
+  basins: number
+  damage: { count: number; since: number | null; basins: number }
+  expectations: { count: number; validated: number }
+  actors: number
+  sources: number
+  leads: { count: number; byRank: Record<LeadRank, number> }
+  priorities: {
+    id: number
+    title: string
+    order: number | null
+    level: BasinPriority
+    set: boolean
+    reason: string | null
+    damage: number
+    events: { title: string; occurredOn: string | null; markerKind: string | null }[]
+    leads: number
+  }[]
+  basinPriorities: Record<string, BasinPriority | null>
+  firstSteps: { id: number; title: string; order: number; magnitude: string | null; thisWinter: boolean }[]
+  budget: string | null
+  /** Working version only: how many kept entries an AI proposed, out of how many. */
+  fromAi: number | null
+  kept: number | null
+  progress: VerificationCounts | null
+}
+
 export type NotebookProps = {
   version: 'working' | 'public'
   territory: Pick<TerritoryData, 'id' | 'name' | 'areaM2' | 'bbox' | 'boundary' | 'teamName' | 'region' | 'boundarySource'>
   intro: string
+  summary: NotebookSummary
   generatedOn: string
   says: {
     actors: { id: number; title: string; body: string | null; organization: string | null; function: string | null; metOn: string | null }[]
@@ -250,4 +294,62 @@ export type ConfirmationsProps = {
   counts: VerificationCounts
   canEdit: boolean
   theme: import('@/types/documentThemes').DocumentTheme
+}
+
+/** verified: confirmed, drawn sharp; to_check: only read at the desk; fuzzy: the farmer or owner has not said yes. */
+export type WorkStatus = 'verified' | 'to_check' | 'fuzzy'
+
+/** One work of the « plan des ouvrages » (TerritoryWorksPlan#work_json). */
+export type Work = {
+  number: number
+  id: number
+  title: string
+  body: string | null
+  workKind: WorkKind | null
+  family: WorkFamily
+  rank: LeadRank | null
+  theme: LeadTheme | null
+  land: LandType
+  status: WorkStatus
+  verification: Verification
+  confirmWith: string | null
+  basin: { id: number; title: string; order: number | null; priority: BasinPriority | null; reason: string | null } | null
+  damage: { title: string; occurredOn: string | null; markerKind: string | null }[]
+  answers: { title: string; year: number | null }[]
+  quantities: { lengthM: number | null; lengthMeasured: boolean; areaM2: number | null; areaMeasured: boolean; trees: number | null; shrubs: number | null; volumeM3: number | null }
+  species: string[]
+  magnitude: string | null
+  keeper: TerritoryItemProperties['keeper'] | null
+  timing: string | null
+  thisWinter: boolean
+  firstStep: number | null
+  funding: string | null
+  decision: TerritoryItemProperties['decision'] | null
+  geometry: Geometry | null
+  anchor: LngLat | null
+  bbox: BBox | null
+}
+
+export type WorksRaster = { key: string; name: string; tileUrl: string; tileSize: number; minZoom: number | null; maxZoom: number | null; attribution: string | null }
+
+export type WorksProps = {
+  version: 'working' | 'public'
+  generatedOn: string
+  territory: Pick<TerritoryData, 'id' | 'name' | 'areaM2' | 'bbox' | 'boundary' | 'teamName' | 'boundarySource'>
+  base: WorksRaster | null
+  basins: { id: number; title: string; order: number | null; priority: BasinPriority | null; geometry: Geometry }[]
+  works: Work[]
+  totals: {
+    count: number
+    byStatus: Record<WorkStatus, number>
+    treeLengthM: number
+    treeAreaM2: number
+    trees: number
+    shrubs: number
+    volumeM3: number
+  }
+  budget: string | null
+  canEdit: boolean
+  /** The sheets page: one work only (?work=ID). */
+  only?: number | null
 }

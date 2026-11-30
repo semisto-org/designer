@@ -1,11 +1,12 @@
 import { Head, Link, router } from '@inertiajs/react'
 import clsx from 'clsx'
-import { ArrowLeft, BookOpen, Layers, ListChecks, Lock, Plus, Sparkles, X } from 'lucide-react'
+import { ArrowLeft, BookOpen, ChevronDown, Layers, ListChecks, Lock, Plus, Sparkles, X } from 'lucide-react'
 import type { MapMouseEvent } from 'maplibre-gl'
 import type { Geometry } from 'geojson'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Button, ButtonLink } from '@/components/ui/Button'
 import { ChipButton } from '@/components/ui/ChipButton'
+import { MenuItem } from '@/components/ui/MenuItem'
 import { CompanionEmpty } from '@/components/ui/Companion'
 import { CopyField } from '@/components/CopyField'
 import { Flash } from '@/components/ui/Flash'
@@ -20,6 +21,9 @@ import { syncRegionLayers } from '@/map/layers/region'
 import { formatKm2 } from '@/territories/format'
 import { ItemCard } from '@/territories/ItemCard'
 import { ItemForm } from '@/territories/ItemForm'
+import { TerritoryMapLegend } from '@/territories/MapLegend'
+import { AiNote, VerificationProgress } from '@/territories/Summary'
+import { tabsOnLine } from '@/lib/tabOverflow'
 import { ITEM_LAYER_IDS, installTeamMaps, installTerritoryItems, type MapItem } from '@/territories/layers'
 import type { RegionLayerData } from '@/types'
 import type { TerritoryItemKind, TerritoryShowProps } from '@/types/territories'
@@ -79,15 +83,21 @@ export default function TerritoryShow(props: TerritoryShowProps) {
           <TerritoryLayers {...props} selected={selected} onSelect={select} placing={placing} onPlaced={(g) => { placing?.(g); setPlacing(null) }} layersOpen={layersOpen} />
         </MapView>
         <div className="absolute left-2 top-2 z-10 flex gap-2">
-          <Link href="/territories" className="inline-flex items-center gap-1 rounded-full bg-white/95 px-3 py-1.5 text-sm font-medium text-loam-800 shadow ring-1 ring-loam-200">
+          <Link href="/territories" className="inline-flex items-center gap-1 rounded-full bg-white/95 px-3 py-1.5 text-base font-medium text-loam-800 shadow ring-1 ring-loam-200">
             <ArrowLeft className="h-4 w-4" aria-hidden />{t('territories.show.back')}
           </Link>
           <Button size="sm" variant="secondary" className="shadow" onClick={() => setLayersOpen((o) => !o)} aria-expanded={layersOpen}>
             <Layers className="h-4 w-4" aria-hidden />{t('territories.show.map.layers_title')}
           </Button>
         </div>
+        {!placing && (
+          <TerritoryMapLegend
+            leads={items.some((item) => item.kind === 'lead' && item.geometry)}
+            priorities={items.filter((item) => item.kind === 'basin' && item.geometry).map((item) => props.summary.basinPriorities[String(item.id)] ?? 'none')}
+          />
+        )}
         {placing && (
-          <div className="absolute inset-x-2 bottom-8 z-10 mx-auto flex w-fit max-w-full items-center gap-3 rounded-full bg-loam-900/90 px-4 py-1.5 text-sm text-white shadow" role="status">
+          <div className="absolute inset-x-2 bottom-8 z-10 mx-auto flex w-fit max-w-full items-center gap-3 rounded-full bg-loam-900/90 px-4 py-1.5 text-base text-white shadow" role="status">
             {t('territories.show.map.place')}
             <Button size="sm" variant="secondary" onClick={() => { placing(null); setPlacing(null) }}>{t('territories.show.map.place_cancel')}</Button>
           </div>
@@ -97,7 +107,7 @@ export default function TerritoryShow(props: TerritoryShowProps) {
       <aside className="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden bg-white md:w-[30rem] md:flex-none md:border-l md:border-loam-200">
         <header className="border-b border-loam-100 px-5 pb-4 pt-5">
           <h1 className="text-3xl">{territory.name}</h1>
-          <p className="mt-1 text-sm text-loam-500">{t('territories.show.area', { area: formatKm2(territory.areaM2), team: territory.teamName })}</p>
+          <p className="mt-1 text-base text-loam-500">{t('territories.show.area', { area: formatKm2(territory.areaM2), team: territory.teamName })}</p>
           <div className="mt-3 flex flex-wrap gap-2">
             <ButtonLink href={`/territories/${territory.id}/notebook`} size="sm"><BookOpen className="h-4 w-4" aria-hidden />{t('territories.show.notebook')}</ButtonLink>
             <ButtonLink href={`/territories/${territory.id}/confirmations`} size="sm" variant="secondary">
@@ -111,17 +121,18 @@ export default function TerritoryShow(props: TerritoryShowProps) {
             {!canEdit && <Pill icon={<Lock aria-hidden />}>{t('territories.show.read_only')}</Pill>}
           </div>
           <ReliefLine relief={props.relief} />
-          {props.verification.desk + props.verification.confirmed + props.verification.seen > 0 && (
-            <p className="mt-2 text-sm text-loam-500">{t('territories.show.verification_line', { desk: props.verification.desk, actor: props.verification.confirmed, site: props.verification.seen })}</p>
+          <VerificationProgress counts={props.verification} territoryId={territory.id} className="mt-4" />
+          {props.summary.fromAi != null && props.summary.kept != null && props.summary.fromAi > 0 && (
+            <AiNote fromAi={props.summary.fromAi} kept={props.summary.kept} className="mt-3" />
           )}
-          {territory.archived && <p className="mt-3 rounded-lg bg-loam-50 p-3 text-sm text-loam-700">{t('territories.show.archived_note')}</p>}
-          {!territory.archived && !props.moduleGranted && <p className="mt-3 rounded-lg bg-humus-50 p-3 text-sm text-humus-800">{t('territories.show.module_off_note')}</p>}
+          {territory.archived && <p className="mt-3 rounded-lg bg-loam-50 p-3 text-base text-loam-700">{t('territories.show.archived_note')}</p>}
+          {!territory.archived && !props.moduleGranted && <p className="mt-3 rounded-lg bg-humus-50 p-3 text-base text-humus-800">{t('territories.show.module_off_note')}</p>}
         </header>
 
         {drafts.length > 0 && (
           <section className="border-b border-loam-100 px-5 py-4">
             <h2 className="flex items-center gap-2 text-lg"><Sparkles className="h-4 w-4 text-humus-600" aria-hidden />{t('territories.show.drafts.title', { count: drafts.length })}</h2>
-            <p className="mt-1 text-sm text-loam-600">{t('territories.show.drafts.why')}</p>
+            <p className="mt-1 text-base text-loam-600">{t('territories.show.drafts.why')}</p>
             <ul className="mt-3 grid grid-cols-1 gap-3">
               {drafts.map((item) => editing === item.id
                 ? <li key={item.id}><ItemForm territoryId={territory.id} kind={item.kind} item={item} sources={sources} expectations={expectations} basins={basins} actors={actors} place={place} onDone={() => setEditing(null)} /></li>
@@ -133,7 +144,7 @@ export default function TerritoryShow(props: TerritoryShowProps) {
         {proposals.length > 0 && (
           <section className="border-b border-loam-100 px-5 py-4">
             <h2 className="flex items-center gap-2 text-lg"><Sparkles className="h-4 w-4 text-humus-600" aria-hidden />{t('territories.show.updates.title', { count: proposals.length })}</h2>
-            <p className="mt-1 text-sm text-loam-600">{t('territories.show.updates.why')}</p>
+            <p className="mt-1 text-base text-loam-600">{t('territories.show.updates.why')}</p>
             <ul className="mt-3 grid gap-3">
               {proposals.map((item) => (
                 <ItemCard key={item.id} item={item} territoryId={territory.id} canEdit={canEdit} selected={selected === item.id} onEdit={() => setEditing(item.id)} onSelect={() => select(item.id)} titles={titles} review />
@@ -142,16 +153,7 @@ export default function TerritoryShow(props: TerritoryShowProps) {
           </section>
         )}
 
-        <nav className="sticky top-0 z-10 flex gap-1 overflow-x-auto border-b border-loam-100 bg-white px-4 py-2" aria-label={t('territories.show.notebook')}>
-          {TABS.map((kind) => {
-            const count = byKind(kind).length
-            return (
-              <ChipButton key={kind} pressed={tab === kind} className="shrink-0 whitespace-nowrap" onClick={() => { setTab(kind); setEditing(null) }}>
-                {t(`territories.show.tabs.${TAB_KEYS[kind]}`)}{count > 0 ? ` · ${count}` : ''}
-              </ChipButton>
-            )
-          })}
-        </nav>
+        <DossierTabs tab={tab} counts={Object.fromEntries(TABS.map((kind) => [kind, byKind(kind).length])) as Record<TerritoryItemKind, number>} onPick={(kind) => { setTab(kind); setEditing(null) }} />
 
         <section className="px-5 py-4">
           {tab === 'source' && <ResearchGrid {...props} />}
@@ -170,15 +172,92 @@ export default function TerritoryShow(props: TerritoryShowProps) {
                 : <ItemCard key={item.id} item={item} territoryId={territory.id} canEdit={canEdit} selected={selected === item.id} onEdit={() => setEditing(item.id)} onSelect={() => select(item.id)} titles={titles} />)}
             </ul>
           )}
-          {tab === 'lead' && (
-            <div className="mt-5 grid gap-2 text-sm text-loam-600">
-              <p className="flex items-center gap-2"><span className="inline-block h-4 w-4 rounded-full bg-leaf-500/40 blur-[2px]" aria-hidden />{t('territories.show.map.legend_fuzzy')}</p>
-              <p className="flex items-center gap-2"><span className="inline-block h-4 w-4 rounded-sm border-2 border-leaf-600 bg-leaf-500/25" aria-hidden />{t('territories.show.map.legend_sharp')}</p>
-            </div>
-          )}
         </section>
       </aside>
     </div>
+  )
+}
+
+/**
+ * The dossier's seven kinds as a row of chips. They never scroll sideways
+ * (people do not find what is cut off): those that do not fit go under
+ * « Plus ▾ », the current one always staying on the line (lib/tabOverflow).
+ */
+function DossierTabs({ tab, counts, onPick }: { tab: TerritoryItemKind; counts: Record<TerritoryItemKind, number>; onPick: (kind: TerritoryItemKind) => void }) {
+  const nav = useRef<HTMLElement>(null)
+  const ruler = useRef<HTMLDivElement>(null)
+  const [shown, setShown] = useState<number[] | null>(null)
+  const [open, setOpen] = useState(false)
+  const label = (kind: TerritoryItemKind) => `${t(`territories.show.tabs.${TAB_KEYS[kind]}`)}${counts[kind] > 0 ? ` · ${counts[kind]}` : ''}`
+  const current = TABS.indexOf(tab)
+  const signature = TABS.map(label).join('|')
+
+  useLayoutEffect(() => {
+    const box = nav.current
+    const measures = ruler.current
+    if (!box || !measures) return
+    const fit = () => {
+      const chips = Array.from(measures.children) as HTMLElement[]
+      const gap = 4
+      const widths = chips.slice(0, -1).map((el) => el.getBoundingClientRect().width + gap)
+      const more = (chips[chips.length - 1]?.getBoundingClientRect().width ?? 0) + gap
+      const style = getComputedStyle(box)
+      const available = box.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
+      const next = tabsOnLine(widths, available, more, current)
+      setShown((prev) => (prev && prev.join() === next.join() ? prev : next))
+    }
+    fit()
+    const observer = new ResizeObserver(fit)
+    observer.observe(box)
+    document.fonts?.ready.then(fit).catch(() => {})
+    return () => observer.disconnect()
+  }, [current, signature])
+
+  useEffect(() => {
+    if (!open) return
+    const close = (event: MouseEvent | KeyboardEvent) => {
+      if (event instanceof KeyboardEvent ? event.key === 'Escape' : !nav.current?.contains(event.target as Node)) setOpen(false)
+    }
+    window.addEventListener('mousedown', close)
+    window.addEventListener('keydown', close)
+    return () => {
+      window.removeEventListener('mousedown', close)
+      window.removeEventListener('keydown', close)
+    }
+  }, [open])
+
+  const onLine = shown ?? TABS.map((_, i) => i)
+  const under = TABS.filter((_, i) => !onLine.includes(i))
+  return (
+    <nav ref={nav} className="sticky top-0 z-10 border-b border-loam-100 bg-white px-4 py-2" aria-label={t('territories.show.tabs_label')}>
+      <div aria-hidden className="pointer-events-none invisible absolute inset-x-0 top-0 h-0 overflow-hidden">
+        <div ref={ruler} className="flex w-max gap-1">
+          {TABS.map((kind) => <ChipButton key={kind} tabIndex={-1} className="shrink-0 whitespace-nowrap">{label(kind)}</ChipButton>)}
+          <ChipButton tabIndex={-1} className="shrink-0 whitespace-nowrap">{t('territories.show.tabs_more')}<ChevronDown className="h-4 w-4" aria-hidden /></ChipButton>
+        </div>
+      </div>
+      <div className="flex gap-1">
+        {TABS.map((kind, i) => onLine.includes(i) && (
+          <ChipButton key={kind} pressed={tab === kind} className="shrink-0 whitespace-nowrap" onClick={() => onPick(kind)}>{label(kind)}</ChipButton>
+        ))}
+        {under.length > 0 && (
+          <div className="relative shrink-0">
+            <ChipButton onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="menu" className="whitespace-nowrap">
+              {t('territories.show.tabs_more')}<ChevronDown className={clsx('h-4 w-4 transition-transform', open && 'rotate-180')} aria-hidden />
+            </ChipButton>
+            {open && (
+              <ul role="menu" className="absolute right-0 top-full z-40 mt-1.5 w-60 rounded-xl bg-white p-1 shadow-lg ring-1 ring-loam-900/10">
+                {under.map((kind) => (
+                  <li key={kind} role="none">
+                    <MenuItem role="menuitem" onClick={() => { onPick(kind); setOpen(false) }}>{label(kind)}</MenuItem>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+      </div>
+    </nav>
   )
 }
 
@@ -188,7 +267,7 @@ function ReliefLine({ relief }: { relief: TerritoryShowProps['relief'] }) {
   const retryAt = relief.retry_at ? new Date(relief.retry_at).toLocaleString(localeTag(), { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : ''
   const tone = relief.status === 'failed' || relief.status === 'retrying' ? 'text-clay-700' : 'text-loam-500'
   return (
-    <p className={`mt-2 text-sm ${tone}`}>
+    <p className={`mt-2 text-base ${tone}`}>
       {t(`territories.show.relief.${relief.status}`, { progress: relief.progress ?? 0, error: relief.error ?? '', retry_at: retryAt, attempts: relief.attempts ?? 0, max: relief.max_attempts ?? 0, cell: relief.cell_size_m ?? '' })}
     </p>
   )
@@ -199,8 +278,8 @@ function ResearchGrid({ territory, researchGrid }: TerritoryShowProps) {
   return (
     <div className="mb-4 rounded-2xl bg-prune-50 p-4 ring-1 ring-prune-100">
       <h3 className="flex items-center gap-2 font-medium text-prune-900"><Sparkles className="h-4 w-4" aria-hidden />{t('territories.show.research.title')}</h3>
-      <p className="mt-1 text-sm text-loam-700">{t('territories.show.research.why')}</p>
-      <p className="mt-3 text-sm font-medium text-loam-700">{t('territories.show.research.prompt')}</p>
+      <p className="mt-1 text-base text-loam-700">{t('territories.show.research.why')}</p>
+      <p className="mt-3 text-base font-medium text-loam-700">{t('territories.show.research.prompt')}</p>
       <CopyField className="mt-1" value={t('territories.show.research.prompt_text', { name: territory.name })} />
       {researchGrid.length > 0 && (
         <>
@@ -208,7 +287,7 @@ function ResearchGrid({ territory, researchGrid }: TerritoryShowProps) {
             {open ? <X className="h-4 w-4" aria-hidden /> : <Plus className="h-4 w-4" aria-hidden />}{t('territories.show.research.title')}
           </Button>
           {open && (
-            <ul className="mt-2 grid gap-2 text-sm">
+            <ul className="mt-2 grid gap-2 text-base">
               {researchGrid.map((topic) => (
                 <li key={topic.topic} className="rounded-xl bg-white p-3 ring-1 ring-prune-100">
                   <p className="font-medium text-loam-900">{topic.topic}</p>
@@ -225,7 +304,7 @@ function ResearchGrid({ territory, researchGrid }: TerritoryShowProps) {
 }
 
 /** The commune on the map: the region's layers, its boundary, the team's maps and the dossier. */
-function TerritoryLayers({ territory, items, layers, teamMaps, selected, onSelect, placing, onPlaced, layersOpen }: TerritoryShowProps & {
+function TerritoryLayers({ territory, items, layers, teamMaps, summary, selected, onSelect, placing, onPlaced, layersOpen }: TerritoryShowProps & {
   selected: number | null
   onSelect: (id: number) => void
   placing: ((g: Geometry | null) => void) | null
@@ -255,14 +334,17 @@ function TerritoryLayers({ territory, items, layers, teamMaps, selected, onSelec
 
   const mapItems: MapItem[] = useMemo(() => items
     .filter((item) => item.geometry && (item.kind === 'marker' || item.kind === 'lead' || item.kind === 'basin'))
-    .map((item) => ({ id: item.id, kind: item.kind as MapItem['kind'], status: item.status, geometry: item.geometry as Geometry, proof: item.properties.proof, sharp: item.sharp, title: item.title })), [items])
+    .map((item) => ({
+      id: item.id, kind: item.kind as MapItem['kind'], status: item.status, geometry: item.geometry as Geometry, proof: item.properties.proof, sharp: item.sharp, title: item.title,
+      priority: item.kind === 'basin' ? (summary.basinPriorities[String(item.id)] ?? item.properties.priority ?? null) : null,
+    })), [items, summary.basinPriorities])
 
   useEffect(() => {
     if (!instance) return
     const apply = () => {
       installBoundary(instance, territory.boundary)
       installTeamMaps(instance, teamMaps, showTeamMaps)
-      installTerritoryItems(instance, mapItems, selected)
+      installTerritoryItems(instance, mapItems, selected, territory.boundary)
     }
     // The children mount once the style is loaded; tiles still loading
     // (isStyleLoaded() is then false) do not stop sources from being added.
@@ -306,7 +388,7 @@ function TerritoryLayers({ territory, items, layers, teamMaps, selected, onSelec
     return label.startsWith('territories.') ? t('territories.show.map.groups.other') : label
   }
   return (
-    <div className="absolute left-2 top-14 z-10 max-h-[calc(100%-5rem)] w-72 overflow-y-auto rounded-2xl bg-white/95 p-3 text-sm shadow-lg ring-1 ring-loam-200">
+    <div className="absolute left-2 top-14 z-10 max-h-[calc(100%-5rem)] w-72 overflow-y-auto rounded-2xl bg-white/95 p-3 text-base shadow-lg ring-1 ring-loam-200">
       <p className="font-medium text-loam-900">{t('territories.show.map.base')}</p>
       <Select className="mt-1" value={base ?? ''} onChange={(e) => setBase(e.target.value || null)}>
         {bases.map((layer) => <option key={layer.key} value={layer.key}>{layer.name}</option>)}

@@ -35,6 +35,8 @@ Start from `get_hydrography`: the watercourses crossing the commune with their l
 
 Then attach every marker and every lead to its sub-basin with `basin_id`. A marker or a lead with a place and no `basin_id` gets the sub-basin of the dossier it falls in (`basin_id_auto` in the answer): check it when it sits near a line between two valleys. A `basin_id` points to a sub-basin of the dossier, a draft included. To attach a marker to a sub-basin you propose in the same call, give the sub-basin a `ref` (« bocq ») and the marker `basin_ref: "bocq"` instead of the id; `actor_ref`, `source_ref`, `source_refs` and `expectation_refs` work the same way. The order of the drafts in the call does not matter. The notebook groups everything by sub-basin, upstream first, and shows how many markers were seen or confirmed in each: that is where the collège sees where to act first.
 
+**Where to act first.** Each sub-basin carries a `priority` (`high`, `medium` or `low`) with its `priority_reason` (one sentence from the dossier: dated damage, an expectation the council voted, the upstream of a village that floods). The map washes each sub-basin in its priority's colour and the notebook opens on the three to act on first (`get_territory` gives them in `summary.act_first`). Without a priority set, the notebook derives one from the dated damage told in the sub-basin (`marker_kind` flood, mudflow or erosion: two or more is `high`, one is `medium`); a sub-basin with nothing told stays without priority, never `low` for lack of knowledge. Damage shows downstream; the action usually starts upstream, in the sub-basins that drain into it and on the soil of their fields: propose a `high` priority on such an upstream sub-basin with that reason, via `propose_territory_updates`, rather than letting the derived one point only at the village.
+
 ## 4. Dated markers, and what proves them
 
 A locatable fact (a flood in a street, a pond filled in, a hedge that disappeared since the 1971 aerial photo) becomes a `marker`: a Point, its date (`occurred_on`), its kind and its sources. When the date is not a day (« l'été 2025 », « vers 1990 »), give `occurred_precision` (`month`, `season` or `year`) with what is known (`occurred_on: "2025-07"`, `"1990"`): never invent a day. Its `proof` has three levels:
@@ -73,6 +75,16 @@ Each lead says where (`land`: public, agricultural, private, never an owner's na
 
 Theme (`theme`): `water`, or `tree` for the food tree (hedges, orchards, edible forests on public or farmland).
 
+**From lead to work.** A kept lead is a work (« ouvrage ») of the territory's works plan: one A2 map of the commune with every work numbered from upstream down, and one A3 sheet per work, for the collège to send to implementation. Give each lead you propose what a decision-maker needs to see it built:
+
+- `work_kind`: hedge, tree_line, orchard, grove, riparian, food_forest, fascine, swale, pond, grass_strip, soil_practice or other. Plantings come first in Semisto's reading: the tree slows water, holds the soil, shades and feeds.
+- An outline: a hedge or a fascine is a LineString on the contour or across the thalweg (read `get_flow_axes` first), an orchard or a food-forest strip a Polygon. Leave `quantities.length_m` and `area_m2` empty: the server measures them on the outline.
+- `quantities.trees`, `shrubs` (a double hedge is about two shrubs per metre and per row, a tree every 8 to 10 m; a high-stem orchard about 100 trees per hectare) and `volume_m3` for what holds water.
+- `species`: a short list adapted to the coming climate (drier summers, violent storms), native or long-proven, one per entry with its Latin name.
+- `keeper`, `timing` (planting from November to March) and `funding` (an existing scheme, by its name, when you know one).
+
+Never put an amount on a work (Michael, 2026-11-30): the plan gives quantities; only the next step's budget is priced. In the working plan, a work only read at the desk is dashed and stamped « à vérifier sur place »; on farmland or private land without the farmer's or owner's yes it is a fuzzy zone, never a line on a parcel. `get_territory` gives the plan in `works` (numbers, statuses, measured quantities, totals) with the links to print it.
+
 ## 6. The rules of the notebook
 
 - A lead on farmland reaches the collège only after the farmer was met and answered; so does a lead whose `land` is still unknown, so always say whose land it is. The exception is a soil practice (`rank: soil`: winter cover, rotation, working across the slope): it comes first and names no one, so it enters the working notebook before the farmer answers, without any outline or parcel, and stays out of the public version until the farmer says yes. Never name a farm or a parcel in its title or text. The public notebook leaves out a lead its farmer or owner refused or is still weighing. Until the farmer (or owner) says yes, it is drawn as a **fuzzy zone**, never as a line on a parcel. On public land, it is a sharp outline.
@@ -80,6 +92,7 @@ Theme (`theme`): `water`, or `tree` for the food tree (hedges, orchards, edible 
 - Every lead needs a **keeper**: a role (not a person), maintenance gestures, hours per year, the land agreement, its lifespan. Without one it is « orpheline »: who clears the pond in year 8, who coppices the hedge, on which budget? Ask the question in your rationale.
 - The notebook ends with a decision in principle: each lead retained, postponed or dismissed, with its reason and date, and the budget of the next step only. No amount per structure.
 - Three first actions, one of them feasible this winter.
+- The notebook is read by a commune and public authorities: write every title, text and question to ask (`confirm_question`) with « vous » (« u » in Dutch), and never name a private person: say their function and organisation. The notebook's summary counts only what the dossier holds (dated damage, expectations, actors, leads); never put an estimate it cannot source.
 
 ## How to propose
 

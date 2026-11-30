@@ -122,6 +122,24 @@ class TerritoriesControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ "public", [] ], [ props["version"], props["hypotheses"] ]
   end
 
+  test "the works plan and its sheets, working or public" do
+    territory = make_territory(@team)
+    hedge = territory.items.create!(kind: "lead", title: "Haie double", properties: { land: "public", work_kind: "hedge", quantities: { trees: 40 } }, geometry: inside_point)
+    territory.items.create!(kind: "lead", title: "Verger", properties: { land: "public", work_kind: "orchard" })
+    sign_in_as @member
+    get works_territory_path(territory), headers: inertia_headers
+    assert_equal "territories/works", response.parsed_body["component"]
+    assert_equal [ "Haie double", "Verger" ], props["works"].map { _1["title"] }
+    assert_equal 40, props["totals"]["trees"]
+    get work_sheets_territory_path(territory, work: hedge.id), headers: inertia_headers
+    assert_equal [ "territories/work_sheets", hedge.id ], [ response.parsed_body["component"], props["only"] ]
+    get works_territory_path(territory, version: "public"), headers: inertia_headers
+    assert_equal [ "public", [] ], [ props["version"], props["works"] ]
+    sign_in_as @outsider
+    get works_territory_path(territory)
+    assert_response :not_found
+  end
+
   test "the « à confirmer » sheet groups by actor, one actor at a time if asked" do
     territory = make_territory(@team)
     giser = territory.items.create!(kind: "actor", title: "Cellule GISER", properties: { organization: "SPW" })
