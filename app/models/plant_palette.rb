@@ -34,9 +34,14 @@ class PlantPalette
 
   def self.budgets_target?(row) = row[:planned].to_i.zero? && row[:targetCount].to_i.positive?
 
-  def initialize(map)
+  # `prices: false` for someone who only reads the map (the client, the
+  # household): no price, supplier or amount (PaletteItem::INTERNAL_FIELDS).
+  def initialize(map, prices: true)
     @map = map
+    @prices = prices
   end
+
+  def prices? = @prices
 
   def quantities = @quantities ||= map.planted_quantities
 
@@ -132,7 +137,7 @@ class PlantPalette
         name: variety ? (variety.common_name || "#{species.common_name || species.latin_name} '#{variety.name}'") : (species.common_name || species.latin_name),
         commonName: species.common_name, latinName: variety ? variety.full_latin_name : species.latin_name, varietyName: variety&.name,
         strata:, plantType: species.plant_type, role: item&.role, notes: item&.notes, targetCount: item&.target_count,
-        unitPrice: item&.unit_price&.to_f, supplier: item&.supplier, size: item&.size,
+        unitPrice: (item&.unit_price&.to_f if @prices), supplier: (item&.supplier if @prices), size: item&.size,
         existing: existing_count(key), planned: slot.planned, isolated: slot.isolated, composed: slot.composed,
         placed: slot.placed, planted: slot.planted, patches: slot.patch_ids.size,
         heightM: species.adult_height(strata).metres, spreadM: species.adult_spread(strata).metres,

@@ -215,6 +215,27 @@ class McpToolsTest < ActionDispatch::IntegrationTest
     assert_equal %w[checked due open since], data["planting_round"]["take"].keys.sort
   end
 
+  test "a reader's AI never gets the palette's prices and suppliers, nor the designer's soil notes" do
+    apple = plant_species(:apple)
+    @map.palette_items.create!(species: apple, unit_price: 18, supplier: "Pépinière du Bocq", target_count: 12)
+    @map.soil_samples.create!(label: "Point 3", notes: "Analyse offerte, ne pas le dire au client", created_by: users(:michael))
+
+    data, error = call_tool(@viewer, "get_map", { map_id: @map.id })
+    refute error
+    entry = data["palette"].find { _1["species_id"] == apple.id }
+    assert_equal 12, entry["target_count"]
+    refute entry.key?("unit_price_eur")
+    refute entry.key?("supplier")
+    assert_nil data["palette_budget"]
+    samples, = call_tool(@viewer, "get_soil_samples", { map_id: @map.id })
+    refute samples["samples"].first.key?("notes")
+
+    data, = call_tool(@owner, "get_map", { map_id: @map.id })
+    assert_equal [ 18.0, "Pépinière du Bocq" ], data["palette"].find { _1["species_id"] == apple.id }.values_at("unit_price_eur", "supplier")
+    samples, = call_tool(@owner, "get_soil_samples", { map_id: @map.id })
+    assert_equal "Analyse offerte, ne pas le dire au client", samples["samples"].first["notes"]
+  end
+
   test "update_palette_budget notes the price, size, supplier and target of palette lines, and nothing else" do
     hazel = @map.palette_items.create!(species: plant_species(:alder), target_count: 100, role: "hedge", unit_price: 2, supplier: "Ancienne")
     draft = @map.palette_items.create!(species: plant_species(:apple), status: "draft", source: "ai", rationale: "Proposé par l'IA.")

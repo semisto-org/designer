@@ -387,6 +387,7 @@ fr:
       lab_reference: "Référence du rapport"
       notes: "Notes"
       notes_placeholder: "Zone, végétation, pente, ce que tu as vu en creusant…"
+      notes_private: "Pour toi et les éditeurs de la carte : les lecteurs (ton client, par exemple) ne voient pas ces notes."
       results: "Résultats du laboratoire"
       results_hint: "Recopie ce que les rapports indiquent (ou fais-les lire par ton IA) et laisse vide ce qui manque. La virgule ou le point conviennent."
       groups:

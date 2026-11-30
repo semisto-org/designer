@@ -73,12 +73,15 @@ class SoilSample < ApplicationRecord
   def draft = SoilAnalysis::ResultsDraft.new(self)
   def depth_label = "#{depth_from_cm}–#{depth_to_cm} cm"
 
-  def as_inertia(analyses: false)
+  # `notes: false` for someone who only reads the map: the notes are the
+  # designer's (« analyse offerte », what to tell the client…), never the
+  # client's. The deliverable never sends them either.
+  def as_inertia(analyses: false, notes: true)
     {
       id:, label:, lng:, lat:, status:, source:, inDeliverable: in_deliverable,
       depthFromCm: depth_from_cm, depthToCm: depth_to_cm,
       sampledOn: sampled_on&.iso8601, lab:, labReference: lab_reference,
-      results: results.slice(*RESULT_KEYS), notes:,
+      results: results.slice(*RESULT_KEYS), notes: (self.notes if notes),
       otherResults: other_results,
       reports: lab_reports.map { |report| { id: report.id, filename: report.filename.to_s, byteSize: report.byte_size } },
       photos: photos.map(&:as_inertia),

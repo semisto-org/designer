@@ -288,6 +288,9 @@ export function sameSettings(a: ViewSettings, b: ViewSettings): boolean {
 }
 
 /** Same shape whatever came from the server or the page (missing keys filled). */
+/** Purchase terms: only the designers (owner, editors) get them, never the map's readers (PlantPaletteView::INTERNAL_COLUMNS). */
+export const PRICE_COLUMNS = ['supplier', 'unit_price', 'amount', 'amount_to_plant']
+
 export function normalizeSettings(s: Omit<Partial<ViewSettings>, 'filters'> & { filters?: Partial<Filters> }): ViewSettings {
   const f: Partial<Filters> = s.filters ?? {}
   const columns = (s.columns ?? []).filter((c) => c !== 'name')

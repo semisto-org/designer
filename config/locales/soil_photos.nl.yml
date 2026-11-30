@@ -465,6 +465,7 @@ nl:
       lab_reference: Referentie van het verslag
       notes: Notities
       notes_placeholder: Zone, begroeiing, helling, wat je zag tijdens het graven…
+      notes_private: "Voor jou en de bewerkers van de kaart: lezers (bijvoorbeeld je klant) zien deze notities niet."
       results: Resultaten van het labo
       results_hint: Neem over wat de verslagen aangeven (of laat ze lezen door je AI) en laat leeg wat ontbreekt. Komma of punt, allebei goed.
       groups:

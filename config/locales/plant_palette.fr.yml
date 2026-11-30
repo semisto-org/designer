@@ -40,6 +40,7 @@ fr:
       budget: "Budget"
       shopping: "Liste de courses chantier"
       follow_up: "Suivi"
+    prices_private: "Les lecteurs de la carte (ton client, par exemple) ne voient ni les prix ni les fournisseurs."
     preset_intros:
       base: "La palette en entier, strate par strate : ce qui pousse déjà, ce qui est prévu, ce qui est planté."
       budget: "Ce que coûtent les plantes encore à acheter. Note un prix et un calibre par espèce, le tableau fait les comptes."
