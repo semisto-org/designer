@@ -731,7 +731,7 @@ fr:
         cta: "Ouvrir une discussion"
         url: "https://github.com/semisto-org/designer/issues"
     legal:
-      updated_on: "27 novembre 2026"
+      updated_on: "30 novembre 2026"
       privacy:
         title: "Politique de confidentialité"
         lead: "Ce que Semisto Terranova collecte, pourquoi, qui l'héberge, combien de temps nous le gardons, et comment exercer vos droits."
@@ -880,7 +880,7 @@ fr:
           - title: "Objet et acceptation de ces conditions"
             paragraphs:
               - "Ces conditions forment le contrat entre vous et Semisto pour l'utilisation de Terranova, gratuite ou payante. Vous les acceptez en créant un compte, et à nouveau lors de chaque achat. Elles sont complétées par notre politique de confidentialité et, pour un achat, par le récapitulatif de la commande. Vous pouvez les enregistrer ou les imprimer depuis cette page ; la version en vigueur au moment de votre achat vous reste applicable pour la période payée, sous réserve de la section « Évolution du service et de ces conditions »."
-              - "Le contrat est conclu en français. Le mot « consommateur » désigne une personne qui agit à des fins qui n'entrent pas dans le cadre de son activité professionnelle ; certaines règles ci-dessous ne s'appliquent qu'à elle."
+              - "Le contrat est conclu en français. La version néerlandaise de ces conditions en est une traduction, fournie pour votre facilité ; en cas de différence entre les deux, la version française prévaut. Le mot « consommateur » désigne une personne qui agit à des fins qui n'entrent pas dans le cadre de son activité professionnelle ; certaines règles ci-dessous ne s'appliquent qu'à elle."
           - title: "Le service"
             paragraphs:
               - "Terranova vous permet de cartographier un terrain réel à partir de données publiques, d'y dessiner l'existant et votre projet, de choisir des plantes, de suivre les plantations, de travailler à plusieurs et de connecter votre propre assistant IA. Le détail des fonctions de chaque formule est décrit sur la page des tarifs."
@@ -976,7 +976,7 @@ fr:
             paragraphs:
               - "Si vous pensez qu'un contenu hébergé par Terranova, par exemple une carte publiée, est illicite, signalez-le par e-mail à %{email}. Indiquez : l'adresse exacte (URL) du contenu ; pourquoi vous estimez qu'il est illicite ; votre nom et votre adresse e-mail, sauf s'il s'agit d'un contenu pédopornographique ; et une déclaration confirmant que vous pensez de bonne foi que les informations de votre signalement sont exactes et complètes."
               - "Nous accusons réception de votre signalement, l'examinons avec soin, de façon objective et sans délai excessif, et vous informons de notre décision et des recours possibles. Ces décisions sont prises par des personnes, sans outil de décision automatisé."
-              - "Cette adresse est aussi notre point de contact unique pour les utilisateurs et pour les autorités des États membres, de la Commission européenne et du Comité européen des services numériques (règlement (UE) 2022/2065, articles 11 et 12). Vous pouvez nous y écrire en français ou en anglais."
+              - "Cette adresse est aussi notre point de contact unique pour les utilisateurs et pour les autorités des États membres, de la Commission européenne et du Comité européen des services numériques (règlement (UE) 2022/2065, articles 11 et 12). Vous pouvez nous y écrire en français, en néerlandais ou en anglais."
               - "Si nous avons connaissance d'informations qui laissent soupçonner une infraction pénale menaçant la vie ou la sécurité de personnes, nous en informons les autorités compétentes."
           - title: "Modération et restrictions"
             paragraphs:
