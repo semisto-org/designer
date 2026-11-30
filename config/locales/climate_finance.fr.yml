@@ -258,7 +258,7 @@ fr:
       shares_over_100: "Parts de vente au-delà de 100 %"
       missing_price: "Prix manquant sur un canal utilisé"
       missing_picking_rate: "Vitesse de cueillette manquante : les heures ne sont pas comptées"
-      missing_unit_price: "Prix des plants manquant"
+      missing_unit_price: "Prix des plants manquant : note-le dans la palette végétale (vue Budget), puis « Reprendre les plantes de la carte »"
       missing_labour_cost: "Coût horaire de la cueillette manquant : la main-d'œuvre est à zéro."
       missing_area: "Surface manquante : les charges par hectare et le carbone sont à zéro."
     fields:

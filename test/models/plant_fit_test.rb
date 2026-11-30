@@ -122,4 +122,27 @@ class PlantFitTest < ActiveSupport::TestCase
     assert_equal %w[stings], shared.dig("who", "keep_away")
     assert_nil shared.dig("who", "care")
   end
+
+  test "the wild plants noted in « Sol » speak to the suggestions: a compacted soil asks for nitrogen fixers first" do
+    @map.palette_items.create!(species: plant_species(:alder), role: "support")
+    assert_not_includes PaletteSuggestions.new(Map.find(@map.id)).send(:needs).map(&:first), "nitrogen_poor_soil"
+    assert_nil site.poor_soil_plants
+
+    @map.bioindicator_observations.create!(catalog_key: "plantain_majeur", abundance: "frequent")
+    @map.bioindicator_observations.create!(catalog_key: "jonc_epars", abundance: "present")
+    @map.bioindicator_observations.create!(catalog_key: "rumex_crepu", abundance: "rare")
+    hints = site.soil_hints.index_by { _1[:key] }
+    assert_includes hints["compaction"][:plants], "Plantain majeur"
+    assert_equal [ "Plantain majeur", "Rumex crépu" ], site.poor_soil_plants
+    # A wet soil by its plants, while the sheet says nothing.
+    assert_equal({ values: [ "wet" ], origin: "bioindicators" }, site.signals["moisture"].as_json)
+    assert_equal "nitrogen_poor_soil", PaletteSuggestions.new(Map.find(@map.id)).send(:needs).first.first
+    assert site.as_json[:soilHints].any?
+  end
+
+  test "a species already drawn on the map is not suggested again" do
+    @map.features.create!(layer: "plants", kind: "plant", geometry: point(lng: 4.9002, lat: 50.3401), properties: { "species_id" => plant_species(:alder).id })
+    names = PaletteSuggestions.new(Map.find(@map.id)).suggestions.map { |s| s.species.latin_name }
+    assert_not_includes names, "Alnus glutinosa"
+  end
 end

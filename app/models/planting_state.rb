@@ -17,6 +17,9 @@ class PlantingState
     {
       zone: map.hardiness_zone, minTemperatureC: map.min_temperature_c, country: map.country_code,
       palette: palette_json,
+      # Species drawn on the map that the palette doesn't hold yet: the
+      # « Palette » panel lists them, so its list matches the table's.
+      onMap: on_map_json,
       # An AI's proposals for the palette, waiting for a human (« Palette » panel).
       paletteDrafts: map.palette_drafts.includes(species: :common_names, variety: %i[common_names species]).map { _1.as_json(prices: @prices) },
       species: quantities.species_index.transform_keys(&:to_s).transform_values(&:summary_json),
@@ -37,6 +40,22 @@ class PlantingState
         slot = quantities.slot_for(item.key)
         item.as_json(prices: @prices).merge(planned: slot.planned, placed: slot.placed, planted: slot.planted)
       end
+    end
+
+    def on_map_json
+      held = quantities.palette.reject(&:draft?).map(&:key)
+      quantities.by_key.filter_map do |key, slot|
+        species_id, variety_id = key
+        next if slot.planned.zero? || held.include?(key) || held.include?([ species_id, nil ])
+        species = quantities.species_index[species_id] or next
+        variety = variety_id && quantities.variety_index[variety_id]
+        {
+          speciesId: species_id, varietyId: variety_id, planned: slot.planned,
+          name: variety ? (variety.common_name || "#{species.common_name || species.latin_name} '#{variety.name}'") : (species.common_name || species.latin_name),
+          latinName: variety&.full_latin_name || species.latin_name,
+          strata: quantities.strata_for(key) || species.default_strata
+        }
+      end.sort_by { |row| row[:name].to_s.downcase }
     end
 
     def patches_json

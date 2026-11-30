@@ -278,6 +278,8 @@ export type PlantingState = {
   minTemperatureC: number | null
   country: string | null
   palette: PaletteItem[]
+  /** Species drawn on the map that the palette doesn't hold yet. */
+  onMap?: { speciesId: number; varietyId: number | null; planned: number; name: string; latinName: string; strata: Strata }[]
   /** Proposed by an AI through the MCP, accepted or refused in « Palette ». */
   paletteDrafts?: PaletteDraft[]
   species: Record<string, SpeciesSummary>
@@ -305,7 +307,9 @@ export type SuccessionBalanceData = {
   supportTotal: number
   productiveTotal: number
   actions: SuccessionAction[]
-  advice: ('no_support' | 'few_support' | 'support_stays')[]
+  advice: ('no_support' | 'few_support' | 'no_support_poor_soil' | 'few_support_poor_soil' | 'support_stays')[]
+  /** The wild plants noted in « Sol » that say the soil is compacted or poor. */
+  poorSoilPlants?: string[] | null
 }
 
 export type FitStatus = 'fits' | 'partial' | 'misfit' | 'unknown'
@@ -327,11 +331,15 @@ export type PlantFit = { tier: FitTier; criteria: FitCriterion[] }
 /** A known fact that rules a species out on this land (PlantFit::Site#excluded_by). */
 export type FitExclusion = 'hardiness' | 'invasive' | 'toxic'
 
-export type SiteSignalOrigin = 'climate' | 'patches' | 'sheet' | 'soil_samples'
+export type SiteSignalOrigin = 'climate' | 'patches' | 'sheet' | 'soil_samples' | 'bioindicators'
+
+/** What the wild plants noted in « Sol » say about the soil (PlantFit::Site#soil_hints). */
+export type SoilHint = { key: 'compaction' | 'nitrogen_poor' | 'waterlogging' | 'dry' | 'acidic' | 'calcareous'; plants: string[]; unverified: boolean }
 
 /** What the map tells about its growing conditions (PlantFit::Site). */
 export type SiteProfile = {
   signals: Partial<Record<FitCriterionKey, { values: (string | number)[]; origin: SiteSignalOrigin }>>
+  soilHints?: SoilHint[]
   toxicFor: string[]
   /** What the project sheet asks the palette to keep away (who.keep_away). */
   keepAway: string[]

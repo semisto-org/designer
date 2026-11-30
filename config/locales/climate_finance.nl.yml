@@ -251,7 +251,7 @@ nl:
       shares_over_100: Verkoopaandelen boven 100 %
       missing_price: Prijs ontbreekt op een gebruikt kanaal
       missing_picking_rate: "Pluksnelheid ontbreekt: de uren worden niet geteld"
-      missing_unit_price: Prijs van de planten ontbreekt
+      missing_unit_price: "Prijs van de planten ontbreekt: noteer hem in de plantenlijst (weergave Budget), en kies dan « De planten van de kaart overnemen »"
       missing_labour_cost: "Uurkost van het plukken ontbreekt: de arbeid staat op nul."
       missing_area: "Oppervlakte ontbreekt: de kosten per hectare en de koolstof staan op nul."
     fields:

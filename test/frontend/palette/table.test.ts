@@ -39,11 +39,13 @@ test('computed columns: what remains to plant and to buy', () => {
   assert.deepEqual(totals([apple, hazel], ['name', 'planned', 'amount_to_plant']), { planned: 15, amount_to_plant: 90 })
 })
 
-test('a plant with no plant drawn on the map is budgeted from its target, except seen through a tag', () => {
+test('the budget counts the target when it asks for more than the map has drawn, except seen through a tag', () => {
   const hedge = row({ key: 'hh', name: 'Prunellier', strata: 'shrub', targetCount: 100, unitPrice: 1.2, inPalette: true })
   assert.equal(cellValue(hedge, 'amount'), 120)
   assert.equal(cellValue(hedge, 'amount_to_plant'), 120)
-  assert.equal(cellValue({ ...hedge, planned: 3 }, 'amount'), 3.6, 'drawn plants win over the target')
+  assert.equal(cellValue({ ...hedge, planned: 3 }, 'amount'), 120, 'the target asks for more than the 3 drawn')
+  assert.equal(cellValue({ ...hedge, planned: 3, planted: 3 }, 'amount_to_plant'), 116.4, 'still to buy: the target minus what is in the ground')
+  assert.equal(cellValue({ ...hedge, planned: 150 }, 'amount'), 180, 'more drawn than the target: the drawn plants count')
   assert.equal(cellValue({ ...hedge, scoped: true }, 'amount'), 0, 'the target is for the whole map')
   assert.equal(cellValue(hedge, 'to_plant'), 0, 'the map count stays the map count')
 })

@@ -14,7 +14,7 @@
 # are read defensively (`defined?`, `respond_to?`); without them, the
 # inventory still counts placed plants by name.
 class MapPlantInventory
-  Line = Data.define(:key, :name, :latin_name, :quantity, :planned_quantity, :placed_count, :species, :palette_item_id, :species_id) do
+  Line = Data.define(:key, :name, :latin_name, :quantity, :planned_quantity, :placed_count, :species, :palette_item_id, :species_id, :unit_price) do
     def display_name = name.presence || latin_name.presence || key
   end
 
@@ -55,7 +55,9 @@ class MapPlantInventory
       nil
     end
 
-    # Palette items first (planned on the map, else the count aimed at),
+    # Palette items first (the plants drawn on the map, or the palette's
+    # target when it asks for more, as PlantPalette.budget_quantity), with
+    # the price noted in the palette,
     # then every other species or cultivar planned or placed on the map.
     def quantity_lines(planted)
       slots = read(planted, :by_key) || {}
@@ -71,12 +73,13 @@ class MapPlantInventory
           key: "palette-#{read(item, :id)}",
           name: first_present(item, :display_name) || first_present(species, :common_name),
           latin_name: first_present(read(item, :variety), :full_latin_name) || first_present(species, :latin_name),
-          quantity: [ planned.positive? ? planned : target.to_i, placed ].max,
-          planned_quantity: planned.positive? ? planned : target,
+          quantity: [ planned, target.to_i, placed ].max,
+          planned_quantity: planned.positive? || target ? [ planned, target.to_i ].max : nil,
           placed_count: placed,
           species:,
           palette_item_id: read(item, :id),
-          species_id: read(item, :species_id) || read(species, :id)
+          species_id: read(item, :species_id) || read(species, :id),
+          unit_price: read(item, :unit_price)&.to_f
         )
       end
       species_index = read(planted, :species_index) || {}
@@ -98,7 +101,8 @@ class MapPlantInventory
           placed_count: placed,
           species:,
           palette_item_id: nil,
-          species_id:
+          species_id:,
+          unit_price: nil
         )
       end
       from_palette + others
@@ -139,7 +143,8 @@ class MapPlantInventory
           placed_count: placed,
           species:,
           palette_item_id: id,
-          species_id: read(item, :plant_species_id) || read(item, :species_id) || read(species, :id)
+          species_id: read(item, :plant_species_id) || read(item, :species_id) || read(species, :id),
+          unit_price: read(item, :unit_price)&.to_f
         )
       end
     end
@@ -162,7 +167,8 @@ class MapPlantInventory
           placed_count: features.size,
           species: species_record,
           palette_item_id: nil,
-          species_id: group_key.is_a?(Integer) ? group_key : nil
+          species_id: group_key.is_a?(Integer) ? group_key : nil,
+          unit_price: nil
         )
       end
     end

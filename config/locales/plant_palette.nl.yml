@@ -51,7 +51,7 @@ nl:
     prices_private: "Lezers van de kaart (bijvoorbeeld je klant) zien de prijzen en leveranciers niet."
     preset_intros:
       base: "De volledige plantenlijst, laag per laag: wat er al groeit, wat gepland is, wat geplant is."
-      budget: Wat de nog te kopen planten kosten. Noteer per soort een prijs en een maat, de tabel rekent het uit.
+      budget: "Wat de nog te kopen planten kosten: de planten die op de kaart getekend zijn, of het doel als dat er meer vraagt. Noteer per soort een prijs en een maat, de tabel rekent het uit."
       shopping: Wat er nog besteld moet worden, per leverancier. Kies het label van een werf om alleen de planten daarvan te zien.
       follow_up: "De planten in de grond: wanneer ze geplant zijn en hoe ze aanslaan, volgens de waarnemingen."
     toolbar:

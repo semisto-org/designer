@@ -78,7 +78,28 @@ class PlantFit
 
     def fit(species) = PlantFit.new(species, signals.map { |key, signal| criterion(key, signal, species) })
 
-    def as_json(*) = { signals: signals.transform_values(&:as_json), toxicFor: toxic_for, keepAway: keep_away, country: }
+    # What the wild plants noted in « Sol » say about this soil
+    # (SoilAnalysis::BioindicatorCatalog): [{ key:, plants:, unverified: }],
+    # strongest first, for the indications the palette can act on. A rare
+    # plant alone is not enough to speak.
+    SOIL_HINTS = %w[compaction nitrogen_poor waterlogging dry acidic calcareous].freeze
+    POOR_SOIL = %w[compaction nitrogen_poor].freeze
+    HINT_MIN_SCORE = 2
+
+    def soil_hints
+      @soil_hints ||= SoilAnalysis::BioindicatorCatalog.tally(bioindicators)
+        .select { |row| SOIL_HINTS.include?(row[:key]) && row[:score] >= HINT_MIN_SCORE }
+        .map { |row| row.slice(:key, :plants, :unverified) }
+    end
+
+    # A compacted or poor soil, by its wild plants: the plants that say so, or nil.
+    # It asks for more nitrogen fixers and pioneers (design guide `palette`).
+    def poor_soil_plants
+      plants = soil_hints.select { POOR_SOIL.include?(_1[:key]) }.flat_map { _1[:plants] }.uniq
+      plants.presence
+    end
+
+    def as_json(*) = { signals: signals.transform_values(&:as_json), soilHints: soil_hints, toxicFor: toxic_for, keepAway: keep_away, country: }
 
     private
       def criterion(key, signal, species)
@@ -136,7 +157,9 @@ class PlantFit
       def moisture_signal
         values = sheet_soil.filter_map { |s| { "wet" => "wet", "dry" => "dry" }[s] }
         values << "wet" if Array(sheet_section("constraints")["water"]).include?("flooding")
-        Signal.new(values: values.uniq, origin: "sheet") if values.any?
+        return Signal.new(values: values.uniq, origin: "sheet") if values.any?
+        values = hinted("waterlogging" => "wet", "dry" => "dry")
+        Signal.new(values:, origin: "bioindicators") if values.any?
       end
 
       def soil_type_signal
@@ -157,8 +180,15 @@ class PlantFit
           return Signal.new(values: [ value ], origin: "soil_samples")
         end
         values = sheet_soil.filter_map { |s| { "acidic" => "acidic", "calcareous" => "alkaline" }[s] }.uniq
-        Signal.new(values:, origin: "sheet") if values.any?
+        return Signal.new(values:, origin: "sheet") if values.any?
+        values = hinted("acidic" => "acidic", "calcareous" => "alkaline")
+        Signal.new(values:, origin: "bioindicators") if values.any?
       end
+
+      # Site values the wild plants point to, by indication.
+      def hinted(mapping) = soil_hints.filter_map { |row| mapping[row[:key]] }.uniq
+
+      def bioindicators = @bioindicators ||= map.bioindicator_observations.active.to_a
 
       def analysed_samples = @analysed_samples ||= map.soil_samples.select { |s| s.results.present? }
   end

@@ -485,7 +485,7 @@ module Mcp
 
         # What the plants with a price cost: what is left to buy (not yet in
         # the ground) and the whole, as the palette page header shows them
-        # (plants drawn on the map, else the palette's target).
+        # (plants drawn on the map, or the target when it asks for more).
         def palette_budget(map)
           return nil unless editor?
           priced = palette_rows(map).select { _1[:unitPrice] }
