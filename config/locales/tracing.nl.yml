@@ -14,7 +14,7 @@ nl:
     notes:
       bubbles: "Grote, vage bubbels: waar je leeft, waar je plukt, waar het water blijft staan."
       frame: Eerst het water, dan de toegangen, dan de structuur.
-      planting: Eerst de bomen, dan elke laag eronder.
+      planting: "Eerst de bodem, bedekt waar hij verdicht of kaal is; dan de bomen, en elke laag eronder."
     why:
       bubbles:
         zero: "Nog geen bubbel. Eén bubbel per gebruik, gekoppeld aan de functies van je projectfiche: je verfijnt ze op het volgende blad."
@@ -39,7 +39,7 @@ nl:
     outside:
       bubbles: "Loop ter plekke over je terrein: waar je graag stilstaat, begint vaak een bubbel."
       frame: "Ga na een bui kijken waar het water stroomt en waar het blijft staan: het water tekent het raamwerk."
-      planting: Kijk voor je plant waar de schaduw in de winter blijft hangen en waar de rijp 's ochtends blijft liggen.
+      planting: "Graaf voor je plant een gat met de spade waar de bomen komen: kleur, geur, regenwormen. Een verdichte of kale bodem bedek je eerst. Kijk ook waar de schaduw in de winter blijft hangen en waar de rijp 's ochtends blijft liggen."
     raised_drawn: "Het blad « %{sheet} » ligt op tafel: daar komt wat je net getekend hebt."
     raised_selected: Het blad « %{sheet} » ligt op tafel om je dit element te tonen.
     bubble:

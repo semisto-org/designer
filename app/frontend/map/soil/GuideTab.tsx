@@ -3,6 +3,8 @@ import { Button } from '@/components/ui/Button'
 import { t, translations } from '@/lib/i18n'
 
 const SECTIONS = [
+  // The spade before the lab: what Semisto's method asks first (design guide `soil`).
+  { id: 'spade', ordered: false },
   { id: 'why', ordered: false },
   { id: 'when', ordered: false },
   { id: 'where', ordered: true },
@@ -25,7 +27,7 @@ export default function GuideTab({ onStart }: { onStart: () => void }) {
           const steps = Object.values(text.steps ?? {})
           const List = ordered ? 'ol' : 'ul'
           return (
-            <details key={id} className="group px-3 py-2.5" open={id === 'how'}>
+            <details key={id} className="group px-3 py-2.5" open={id === 'spade'}>
               <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-sm font-medium text-loam-800 [&::-webkit-details-marker]:hidden">
                 {text.title}
                 <ChevronDown className="h-4 w-4 shrink-0 text-loam-400 transition-transform group-open:rotate-180" aria-hidden />

@@ -36,7 +36,7 @@ class MasterPlan
   end
 
   def as_json(*)
-    { title: map.name, place: map.address.presence, phase: map.current_design_phase_name, mission:, themes:, palette:, plants:, existing:, time:, areaM2: map.area_m2 }.compact
+    { title: map.name, place: map.address.presence, phase: map.current_design_phase_name, mission:, themes:, palette:, hedges:, plants:, existing:, time:, areaM2: map.area_m2 }.compact
   end
 
   # The project's purpose, in one or two sentences.
@@ -78,6 +78,12 @@ class MasterPlan
       # Read like a planting list: the tallest first, down the layers to the shrubs.
       distinct_codes(rows).sort_by { |row| [ -(row[:heightM] || 0), row[:name].to_s ] }
     end
+  end
+
+  # The plants of the project's hedges and windbreaks, which have no species
+  # to count in the palette: { hedges:, plants: }, or nil.
+  def hedges
+    @hedges ||= HedgePlants.for(design.where(kind: HedgePlants::KINDS).to_a.select(&:planned?))
   end
 
   # Where each single plant stands, with its species' code: [{ id:, code:, at: }].
