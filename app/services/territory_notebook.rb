@@ -90,22 +90,52 @@ class TerritoryNotebook
     { level:, set: set.present?, damage: count }
   end
 
+  # The leads this version may show (shared with TerritoryWorksPlan).
+  def leads
+    @leads ||= of(:lead).reject { |item| item.waiting_for_farmer? || (public? && held_from_public?(item)) }
+                        .sort_by { |item| [ TerritoryItem::RANKS.index(item.prop(:rank)) || TerritoryItem::RANKS.size, item.created_at ] }
+  end
+
+  # Upstream first, as the person numbered them; unnumbered ones last.
+  def basins
+    @basins ||= of(:basin).sort_by { |item| [ item.prop(:order) || Float::INFINITY, item.title ] }
+  end
+
+  def markers
+    @markers ||= of(:marker).select { |item| !public? || item.confirmed? }
+  end
+
+  def damage_in(basin)
+    markers.select { |item| item.prop(:basin_id) == basin.id && TerritoryItem::DAMAGE_KINDS.include?(item.prop(:marker_kind)) }
+  end
+
+  def source_refs(ids)
+    Array(ids).filter_map { |id| sources_by_id[id] }.map { |item| { id: item.id, title: item.title, url: item.prop(:url), author: item.prop(:author), publishedOn: item.prop(:published_on) } }
+  end
+
+  # How far the entry was checked, by whom and when. The public version
+  # names an actor by their organisation or function, and a free name not
+  # at all: the people met did not agree to be printed.
+  def verification(item)
+    level = item.verification_level
+    by =
+      if level == "desk" then nil
+      elsif public?
+        actor = actors_by_id[item.prop(:verified_by_id)]
+        actor && (actor.prop(:organization).presence || actor.prop(:function).presence)
+      else
+        item.verifier_name(actors_by_id)
+      end
+    { level:, by:, on: (item.prop(:verified_on) unless level == "desk") }
+  end
+
+  def held_from_public?(item)
+    %w[no thinking].include?(item.farmer_answer) || (item.soil_practice? && item.farmer_answer != "yes")
+  end
+
+  def of(kind) = @items.select { |item| item.kind == kind.to_s }
+
   private
-    def of(kind) = @items.select { |item| item.kind == kind.to_s }
-
-    # The public version leaves out a lead its farmer or owner refused or is
-    # still weighing, and a soil practice on farmland until the farmer said
-    # yes: publishing it would answer for them.
-    def leads
-      @leads ||= of(:lead).reject { |item| item.waiting_for_farmer? || (public? && held_from_public?(item)) }
-                          .sort_by { |item| [ TerritoryItem::RANKS.index(item.prop(:rank)) || TerritoryItem::RANKS.size, item.created_at ] }
-    end
-
-    # Upstream first, as the person numbered them; unnumbered ones last.
-    def basins
-      @basins ||= of(:basin).sort_by { |item| [ item.prop(:order) || Float::INFINITY, item.title ] }
-    end
-
     def basin(item)
       inside = ->(list) { list.count { |x| x.prop(:basin_id) == item.id } }
       {
@@ -127,15 +157,7 @@ class TerritoryNotebook
       id if id && basins.any? { |basin| basin.id == id }
     end
 
-    def markers
-      @markers ||= of(:marker).select { |item| !public? || item.confirmed? }
-    end
-
     def sources_by_id = @sources_by_id ||= of(:source).index_by(&:id)
-
-    def source_refs(ids)
-      Array(ids).filter_map { |id| sources_by_id[id] }.map { |item| { id: item.id, title: item.title, url: item.prop(:url), author: item.prop(:author), publishedOn: item.prop(:published_on) } }
-    end
 
     # The public version prints an actor by their title, organisation and
     # function only: a description often names the person met, who did not
@@ -175,26 +197,6 @@ class TerritoryNotebook
 
     def actors_by_id = @actors_by_id ||= of(:actor).index_by(&:id)
 
-    # How far the entry was checked, by whom and when. The public version
-    # names an actor by their organisation or function, and a free name not
-    # at all: the people met did not agree to be printed.
-    def verification(item)
-      level = item.verification_level
-      by =
-        if level == "desk" then nil
-        elsif public?
-          actor = actors_by_id[item.prop(:verified_by_id)]
-          actor && (actor.prop(:organization).presence || actor.prop(:function).presence)
-        else
-          item.verifier_name(actors_by_id)
-        end
-      { level:, by:, on: (item.prop(:verified_on) unless level == "desk") }
-    end
-
-    def damage_in(basin)
-      markers.select { |item| item.prop(:basin_id) == basin.id && TerritoryItem::DAMAGE_KINDS.include?(item.prop(:marker_kind)) }
-    end
-
     # Highest priority first, then the most damage, then upstream first.
     def priority_basins
       basins.filter_map do |item|
@@ -219,10 +221,6 @@ class TerritoryNotebook
 
     def first_steps
       leads.select { |item| (!public? || item.confirmed?) && item.prop(:first_step).to_i.between?(1, 3) }.sort_by { |item| item.prop(:first_step).to_i }
-    end
-
-    def held_from_public?(item)
-      %w[no thinking].include?(item.farmer_answer) || (item.soil_practice? && item.farmer_answer != "yes")
     end
 
     # The public version draws leads on public land only. A lead whose farmer

@@ -37,6 +37,10 @@ class McpTerritoriesTest < ActionDispatch::IntegrationTest
     assert_equal %w[high medium low], data["properties_by_kind"]["basin"]["priority"]
     assert_equal({ "count" => 0, "since" => nil, "basins" => 0 }, data["summary"]["damage"])
     assert_equal [], data["summary"]["act_first"]
+    assert_includes data["values"]["work_kind"], "hedge"
+    assert_equal({ "trees" => "integer", "shrubs" => "integer", "length_m" => "number", "area_m2" => "number", "volume_m3" => "number" }.sort.to_h, data["properties_by_kind"]["lead"]["quantities"].sort.to_h)
+    assert_match %r{/works/sheets\z}, data["works"]["sheets_url"]
+    assert_equal [], data["works"]["items"]
   end
 
   test "propose_territory_items lays drafts, refuses what is off the territory or already there" do

@@ -75,6 +75,16 @@ class TerritoryItem < ApplicationRecord
   PRIORITIES = %w[high medium low].freeze
   # Markers that tell damage (water or mud where people live or farm).
   DAMAGE_KINDS = %w[flood mudflow erosion].freeze
+  # What a lead builds or plants once it becomes a work (« ouvrage », Michael
+  # 2026-11-30: a plan a collège can send to implementation), by family:
+  # trees first, then what slows water, then what keeps the soil.
+  WORK_FAMILIES = {
+    "tree" => %w[hedge tree_line orchard grove riparian food_forest],
+    "water" => %w[fascine swale pond],
+    "soil" => %w[grass_strip soil_practice],
+    "other" => %w[other]
+  }.freeze
+  WORK_KINDS = WORK_FAMILIES.values.flatten.freeze
   VERIFICATION_SCHEMA = {
     "verification" => VERIFICATIONS, "verified_by_id" => :integer, "verified_by" => :string, "verified_on" => :date,
     "confirm_with_id" => :integer, "confirm_question" => :string
@@ -101,6 +111,14 @@ class TerritoryItem < ApplicationRecord
       "keeper" => { "role" => :string, "gestures" => :string, "hours_per_year" => :integer, "agreement" => :string, "lifespan_years" => :integer },
       "decision" => { "status" => DECISIONS, "reason" => :string, "decided_on" => :date },
       "first_step" => :integer, "this_winter" => :boolean, "map_id" => :integer,
+      # The work itself: what it is, how much (a length or an area left
+      # empty is measured on its outline), which species, when, and who
+      # could fund it. No amount per work (Michael, 2026-11-30): only the
+      # next step's budget is priced.
+      "work_kind" => WORK_KINDS,
+      "quantities" => { "length_m" => :number, "area_m2" => :number, "trees" => :integer, "shrubs" => :integer, "volume_m3" => :number },
+      "species" => :texts,
+      "timing" => :string, "funding" => :string,
       **VERIFICATION_SCHEMA
     },
     "request" => {
@@ -273,6 +291,8 @@ class TerritoryItem < ApplicationRecord
   # notebook before the farmer answers, without outline; the public version
   # still waits for their yes.
   def soil_practice? = kind == "lead" && prop(:rank) == "soil" && on_farmland?
+
+  def work_family = WORK_FAMILIES.find { |_, kinds| kinds.include?(prop(:work_kind)) }&.first
 
   # Any other lead on farmland reaches the collège only once the farmer was
   # met and answered: learning about it from the council sets the fire.
