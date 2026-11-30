@@ -17,11 +17,14 @@ fr:
     palette:
       one: "Palette · 1 plant"
       other: "Palette · %{count} plants"
+    hedges:
+      one: "Haies et brise-vent · 1 plant, à choisir parmi cinq à huit espèces"
+      other: "Haies et brise-vent · %{count} plants, à choisir parmi cinq à huit espèces"
     time_title: "Le temps du vivant"
     time: "An 1 : de jeunes plants. An 5 : les premiers fruits. An 15 : la forêt se ferme. An 30 : le jardin-forêt mûr."
     time_adult_size: "Les arbres sont dessinés à leur taille adulte."
     time_fruit: "An %{year} : premières récoltes, %{names}."
-    time_adult: "An %{year} : la forêt se ferme, %{names} à presque leur taille adulte."
+    time_adult: "An %{year} : la forêt se ferme ; presque à taille adulte : %{names}."
     time_tallest: "An %{year} : le jardin-forêt mûr ; le plus grand, %{name}, approche %{height} m."
     and: "et"
     height: "%{height} m"

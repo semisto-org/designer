@@ -14,7 +14,7 @@ fr:
     notes:
       bubbles: "De grandes bulles floues : où l'on vit, où l'on cueille, où l'eau s'arrête."
       frame: "L'eau d'abord, puis les accès, puis la structure."
-      planting: "Les arbres d'abord, puis chaque strate en dessous."
+      planting: "Le sol d'abord, couvert là où il est tassé ou nu ; puis les arbres, et chaque strate en dessous."
     why:
       bubbles:
         zero: "Pas encore de bulle. Une bulle par usage, reliée aux fonctions de ta fiche projet : tu les affineras sur la feuille suivante."
@@ -39,7 +39,7 @@ fr:
     outside:
       bubbles: "Sur place, marche ton terrain : là où tu aimes t'arrêter, une bulle commence souvent."
       frame: "Après une averse, va voir où l'eau coule et où elle stagne : c'est elle qui trace la trame."
-      planting: "Avant de planter, regarde où l'ombre reste en hiver et où le givre tient le matin."
+      planting: "Avant de planter, creuse un trou de bêche là où iront les arbres : couleur, odeur, vers de terre. Un sol tassé ou nu se couvre d'abord. Regarde aussi où l'ombre reste en hiver et où le givre tient le matin."
     raised_drawn: "La feuille « %{sheet} » est posée sur la table : c'est là que va ce que tu viens de dessiner."
     raised_selected: "La feuille « %{sheet} » est posée sur la table pour te montrer cet élément."
     bubble:

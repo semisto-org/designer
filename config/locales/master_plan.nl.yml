@@ -17,6 +17,9 @@ nl:
     palette:
       one: Plantenlijst · 1 plant
       other: Plantenlijst · %{count} planten
+    hedges:
+      one: "Hagen en windschermen · 1 plant, te kiezen uit vijf tot acht soorten"
+      other: "Hagen en windschermen · %{count} planten, te kiezen uit vijf tot acht soorten"
     time_title: De tijd van het levende
     time: "Jaar 1: jonge planten. Jaar 5: de eerste vruchten. Jaar 15: het bos sluit zich. Jaar 30: het volgroeide voedselbos."
     time_adult_size: De bomen zijn op hun volwassen grootte getekend.

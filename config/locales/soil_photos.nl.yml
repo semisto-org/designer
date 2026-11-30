@@ -383,9 +383,19 @@ nl:
       load_failed: De bodemgegevens konden niet geladen worden. Probeer opnieuw.
       retry: Opnieuw proberen
     guide:
-      lead: "De staalname telt meer dan de analyse: een slecht staal geeft een fout resultaat. Deze gids is vrij toegankelijk."
+      lead: "Vóór het labo, de spade: een halfuurtje op een zaterdag vertelt al het belangrijkste over je bodem. Voor de analyse daarna telt de staalname meer dan het labo: een slecht staal geeft een fout resultaat. Deze gids is vrij toegankelijk."
       cta: Mijn staalnamepunten voorbereiden
       sections:
+        spade:
+          title: Eerst een gat met de spade
+          intro: "Graaf op drie plaatsen een gat van een dertigtal centimeter: de beste plek van het terrein, de slechtste, en daar waar de bomen komen. Leg de kluit op een zeil en kijk."
+          steps:
+            s1: "De kleur: donkere aarde is rijk aan organisch materiaal; grijze of roestkleurige vlekken wijzen op een bodem die drassig blijft."
+            s2: "De geur: goede aarde ruikt naar bosgrond; een geur van rotte eieren wijst op een bodem die lucht tekortkomt."
+            s3: "De structuur: aarde die in kruimels uiteenvalt, leeft; harde platen of een laag die de spade tegenhoudt, wijzen op een verdichte bodem. Duw er een stijve ijzerdraad in: waar hij blokkeert, zit een ploegzool."
+            s4: "Wormen en wortels: meer dan tien wormen in een spadesteek is een goed teken; wortels die horizontaal afbuigen, stoten op een harde laag."
+            s5: "Noteer wat je ziet bij het overeenkomstige punt (tabblad « Punten ») en de spontane planten in het tabblad « Planten »: de plantenlijst houdt er rekening mee."
+          note: "Een verdichte of kale bodem bedek je vóór het planten: karton en 10 à 15 cm houtsnippers, of een groenbemester, vanaf de herfst ervoor."
         why:
           title: Waarom de bodem analyseren?
           intro: "Een analyse zegt wat de bodem echt bevat: zijn zuurtegraad (pH), zijn rijkdom aan organische stof, zijn voedingsstoffen en zijn textuur. Ze voorkomt dat je op goed geluk plant of voor niets bekalkt of bemest, en ze brengt de terreinen aan het licht waar je beter geen voedsel teelt (zware metalen, oude stortplaats)."

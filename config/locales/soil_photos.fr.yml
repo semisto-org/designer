@@ -305,9 +305,19 @@ fr:
       load_failed: "Impossible de charger les données du sol. Réessaie."
       retry: "Réessayer"
     guide:
-      lead: "Le geste de prélèvement compte plus que l'analyse : un mauvais échantillon donne un résultat faux. Ce guide est libre d'accès."
+      lead: "Avant le laboratoire, la bêche : une demi-heure, un samedi, dit déjà l'essentiel de ton sol. Pour l'analyse ensuite, le geste de prélèvement compte plus que le laboratoire : un mauvais échantillon donne un résultat faux. Ce guide est libre d'accès."
       cta: "Préparer mes points de prélèvement"
       sections:
+        spade:
+          title: "D'abord, un trou de bêche"
+          intro: "Creuse un trou d'une trentaine de centimètres à trois endroits : le meilleur coin du terrain, le pire, et là où iront les arbres. Pose la motte sur une bâche et regarde."
+          steps:
+            s1: "La couleur : une terre sombre est riche en matière organique ; des taches grises ou rouille disent un sol qui reste gorgé d'eau."
+            s2: "L'odeur : une bonne terre sent le sous-bois ; une odeur d'œuf pourri dit un sol qui manque d'air."
+            s3: "La structure : une terre qui s'émiette en grumeaux est vivante ; des plaques dures ou une couche qui résiste à la bêche disent un sol tassé. Enfonce un fil de fer rigide : là où il bute, il y a une semelle."
+            s4: "Les vers et les racines : plus de dix vers dans une pelletée, c'est un bon signe ; des racines qui tournent à l'horizontale butent sur une couche dure."
+            s5: "Note ce que tu vois sur le point correspondant (onglet « Points ») et les plantes spontanées dans l'onglet « Plantes » : la palette en tient compte."
+          note: "Un sol tassé ou nu se couvre avant de planter : carton et 10 à 15 cm de broyat, ou un engrais vert, dès l'automne qui précède."
         why:
           title: "Pourquoi analyser le sol ?"
           intro: "Une analyse dit ce que le sol contient vraiment : son acidité (pH), sa richesse en matière organique, ses éléments nutritifs et sa texture. Elle évite de planter au hasard, de chauler ou d'amender pour rien, et elle révèle les terrains où l'on ne cultive pas à manger (métaux lourds, ancien dépôt)."

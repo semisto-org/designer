@@ -84,4 +84,15 @@ class MasterPlanTest < ActiveSupport::TestCase
     assert_in_delta 4.9071, item[:at][0], 1e-6
     assert_in_delta 50.3411, item[:at][1], 1e-6
   end
+
+  test "the plants of the project's hedges and windbreaks are counted beside the palette" do
+    # About 142 m along the parallel: 143 plants a row at 1 m, 72 a row at 2 m.
+    @map.features.create!(layer: "structures", kind: "hedge", geometry: LINE, properties: { "planned" => true, "rows" => 2, "spacing_m" => 1 })
+    @map.features.create!(layer: "structures", kind: "windbreak", geometry: LINE, properties: { "planned" => true })
+    @map.features.create!(layer: "structures", kind: "hedge", geometry: LINE) # already there: not ordered
+    hedges = MasterPlan.new(@map).as_json[:hedges]
+    assert_equal 2, hedges[:hedges]
+    length = MapFeature.where(kind: "hedge").pick(Arel.sql("ST_Length(geometry::geography)"))
+    assert_equal ((length / 1).floor + 1) * 2 + ((length / 2).floor + 1) * 3, hedges[:plants]
+  end
 end

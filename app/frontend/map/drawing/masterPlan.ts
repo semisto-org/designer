@@ -15,6 +15,8 @@ export type MasterPlanData = {
   areaM2?: number | null
   themes: { key: string; items: { number: number; id: number; label: string; kind: string; at?: [number, number] }[] }[]
   palette: { species_id: number; name: string; latin: string; code?: string; count: number; heightM?: number }[]
+  /** The plants of the project's hedges and windbreaks, which have no species in the palette. */
+  hedges?: { hedges: number; plants: number }
   /** Each single plant, where it stands, with its species' code. */
   plants?: { id: number; code: string; at: [number, number] }[]
   /** What already stands and has a name, lettered A, B, C… */
@@ -378,6 +380,11 @@ function drawText(doc: JsPDF, layout: MasterLayout, input: MasterInput, plan: Ma
       const height = row.heightM ? ` · ${t('master_plan.height', { height: formatNumber(row.heightM) })}` : ''
       if (!flow.lines(`${row.code ? `${row.code} · ` : ''}${row.count} × ${row.name}${height}`, 8, { color: SOFT, indent: 4.5, gap: 0.3 })) break
     }
+  }
+
+  if (!full && plan.hedges && plan.hedges.plants > 0) {
+    flow.space(plan.palette.length ? 1.5 : 3)
+    flow.lines(t('master_plan.hedges', { count: plan.hedges.plants, hedges: plan.hedges.hedges }), 9.5, { style: 'bold', color: THEME_COLORS.plants, gap: 0.8 })
   }
 
   if (!full && plan.existing?.length) {
