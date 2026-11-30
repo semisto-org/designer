@@ -165,10 +165,14 @@ export default function SampleEditor({ sample, onClose }: { sample: SoilSampleDa
           </label>
         </div>
 
-        <label className="block space-y-1">
-          <span className="block text-xs font-medium text-loam-600">{t('soil.sample.notes')}</span>
-          <Textarea rows={2} value={form.notes} placeholder={t('soil.sample.notes_placeholder')} onChange={(e) => set('notes', e.target.value)} />
-        </label>
+        {/* The designer's notes: readers of the map (often the client) never get them. */}
+        {canEdit && (
+          <label className="block space-y-1">
+            <span className="block text-xs font-medium text-loam-600">{t('soil.sample.notes')}</span>
+            <Textarea rows={2} value={form.notes} placeholder={t('soil.sample.notes_placeholder')} onChange={(e) => set('notes', e.target.value)} />
+            <span className="block text-sm text-loam-500">{t('soil.sample.notes_private')}</span>
+          </label>
+        )}
 
         <div className="space-y-3 rounded-lg bg-loam-50 p-3">
           <div>

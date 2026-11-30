@@ -26,7 +26,7 @@ module Api
           layers: @map.region.catalogue.enabled.map(&:as_inertia),
           features: @map.features.where.not(status: "rejected").map(&:as_geojson),
           photos: @map.photos.includes(:uploaded_by, image_attachment: :blob).chronological.limit(2000).map(&:as_inertia),
-          planting: PlantingState.new(@map),
+          planting: PlantingState.new(@map, prices: PaletteItem.internal_for?(@role)),
           # The spring take check: the young plants to lead to, with their last check.
           takeRound: PlantingRound.new(@map).take_json,
           # Soil sampling points, to photograph each one in the field (its photos are in `photos`).

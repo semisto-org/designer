@@ -47,6 +47,8 @@ Change les **filtres**, le **groupement**, les **colonnes** ou le **tri** à ta 
 
 Les éditeurs de la carte cliquent dans une cellule **Prix unitaire**, **Calibre**, **Fournisseur**, **Objectif** ou **Notes** pour la remplir (une cellule vide affiche **Ajouter**) ; Entrée enregistre, Échap annule. Le tableau calcule le **Total prévu** et le **Reste à acheter**. Une plante dessinée mais pas encore dans la palette y entre à ce moment-là.
 
+Ces prix et fournisseurs restent entre éditeurs : les lecteurs de la carte, ton client par exemple, ne voient ni ces colonnes ni les vues **Budget** et **Liste de courses chantier**, ni dans le tableau ni par leur IA.
+
 ## Plant par plant
 
 En haut du tableau, **Plant par plant** remplace les espèces par chaque plant de la carte, rangés par numéro :

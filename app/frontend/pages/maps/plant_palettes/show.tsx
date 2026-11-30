@@ -1,6 +1,6 @@
 import { Head, usePage } from '@inertiajs/react'
 import clsx from 'clsx'
-import { Compass, Copy, Eye, MoreHorizontal, Pencil, RotateCcw, Save, Sprout, Trash2 } from 'lucide-react'
+import { Compass, Copy, Eye, EyeOff, MoreHorizontal, Pencil, RotateCcw, Save, Sprout, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { HelpButton } from '@/components/help/HelpButton'
 import { MapViewHeader } from '@/components/map_views/MapViews'
@@ -19,7 +19,7 @@ import { PlantsTable } from '@/palette/PlantsTable'
 import { SuggestionsSheet } from '@/palette/Suggestions'
 import { YearView, type ThisMonth } from '@/palette/YearView'
 import {
-  budgetQuantity, cellValue, crownArea, GROWTH_YEARS, normalizeSettings, sameSettings, scopeOf, toBuyQuantity, toCsv, UNTAGGED, viewGroups,
+  budgetQuantity, cellValue, crownArea, GROWTH_YEARS, normalizeSettings, PRICE_COLUMNS, sameSettings, scopeOf, toBuyQuantity, toCsv, UNTAGGED, viewGroups,
   type PaletteRow, type ViewSettings,
 } from '@/palette/table'
 import { Popover, Toolbar } from '@/palette/Toolbar'
@@ -322,6 +322,8 @@ export default function PlantPalettePage({ map, rows: initialRows, plants: initi
   }
 
   const presetIntro = current.kind === 'preset' ? t(`plant_palette.preset_intros.${current.key}`) : null
+  // Readers of the map (often the client) never get prices and suppliers: the designer is told so where they show.
+  const pricesShown = canEdit && settings.columns.some((column) => PRICE_COLUMNS.includes(column))
 
   return (
     <>
@@ -413,9 +415,10 @@ export default function PlantPalettePage({ map, rows: initialRows, plants: initi
                 </ul>
               </nav>
 
-              {(presetIntro || status) && (
+              {(presetIntro || status || pricesShown) && (
                 <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm print:hidden">
                   {presetIntro && <p className="text-loam-600">{presetIntro}</p>}
+                  {pricesShown && <p className="inline-flex items-center gap-1 text-loam-500"><EyeOff className="h-4 w-4" aria-hidden />{t('plant_palette.prices_private')}</p>}
                   {status && <p className="text-loam-500">{status}</p>}
                 </div>
               )}

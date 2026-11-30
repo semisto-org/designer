@@ -238,7 +238,7 @@ class MapDossier
       observations = map.bioindicator_observations.active.recent.to_a
       {
         analyses: analyses?,
-        samples: map.soil_samples.ordered.with_attached_lab_reports.with_photos.map { |s| s.as_inertia(analyses: analyses?) },
+        samples: map.soil_samples.ordered.with_attached_lab_reports.with_photos.map { |s| s.as_inertia(analyses: analyses?, notes: false) },
         fields: SoilSample::RESULT_FIELDS.map { |key, spec| { key:, unit: spec[:unit] } },
         provenance: SoilAnalysis::Interpretation::PROVENANCE,
         bioindicators: {

@@ -14,7 +14,9 @@ module Mcp
             depth_cm: [ sample.depth_from_cm, sample.depth_to_cm ],
             sampled_on: sample.sampled_on&.iso8601, lab: sample.lab, lab_reference: sample.lab_reference,
             location: sample.location && [ sample.lng.round(Geo::PRECISION), sample.lat.round(Geo::PRECISION) ],
-            results: sample.results.presence, other_results: sample.other_results.presence, notes: sample.notes,
+            results: sample.results.presence, other_results: sample.other_results.presence,
+            # The notes are the designer's: a reader (often the client) never gets them.
+            notes: (sample.notes if editor?),
             reports: sample.lab_reports.map { |report| { report_id: report.id, filename: report.filename.to_s, byte_size: report.byte_size } },
             # The photos of the point (hole, core, profile), to look at with get_photo.
             # Each one goes to the client deliverable only when marked itself.

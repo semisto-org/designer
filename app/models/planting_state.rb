@@ -5,8 +5,11 @@
 class PlantingState
   attr_reader :map, :quantities
 
-  def initialize(map)
+  # `prices: false` for someone who only reads the map: the palette's
+  # prices and suppliers stay with the designers (PaletteItem::INTERNAL_FIELDS).
+  def initialize(map, prices: true)
     @map = map
+    @prices = prices
     @quantities = map.planted_quantities
   end
 
@@ -15,7 +18,7 @@ class PlantingState
       zone: map.hardiness_zone, minTemperatureC: map.min_temperature_c, country: map.country_code,
       palette: palette_json,
       # An AI's proposals for the palette, waiting for a human (« Palette » panel).
-      paletteDrafts: map.palette_drafts.includes(species: :common_names, variety: %i[common_names species]).map(&:as_json),
+      paletteDrafts: map.palette_drafts.includes(species: :common_names, variety: %i[common_names species]).map { _1.as_json(prices: @prices) },
       species: quantities.species_index.transform_keys(&:to_s).transform_values(&:summary_json),
       varieties: quantities.variety_index.transform_keys(&:to_s).transform_values(&:summary_json),
       patches: patches_json,
@@ -32,14 +35,14 @@ class PlantingState
     def palette_json
       quantities.palette.map do |item|
         slot = quantities.slot_for(item.key)
-        item.as_json.merge(planned: slot.planned, placed: slot.placed, planted: slot.planted)
+        item.as_json(prices: @prices).merge(planned: slot.planned, placed: slot.placed, planted: slot.planted)
       end
     end
 
     def patches_json
       quantities.patches.to_h do |patch|
         lines = patch.lines.map do |line|
-          line.item.as_json.merge(
+          line.item.as_json(prices: @prices).merge(
             effectiveStrata: line.strata, effectiveDensity: line.density, quantity: line.quantity,
             defaultDensity: StrataDensity.default_for(line.strata),
             densityRange: StrataDensity.range_for(line.strata)&.then { |r| [ r.min, r.max ] }
