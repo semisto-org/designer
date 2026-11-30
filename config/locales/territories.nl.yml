@@ -199,6 +199,9 @@ nl:
         dossier: Het dossier
         present: Voorstellen
       present:
+        works:
+          title: Plan van de werken
+          why: "De A2-kaart van de gemeente met elk werk genummerd, en een A3-pagina per werk: wat u aan het college en de financiers toont."
         notebook:
           title: Notitieboek van het grondgebied
           why: "De werkversie voor het college: waar ingrijpen, de werken, de hypothesen die nog na te gaan zijn. Niet verspreiden."

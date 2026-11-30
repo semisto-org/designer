@@ -1,6 +1,6 @@
 import { Head, Link, router } from '@inertiajs/react'
 import clsx from 'clsx'
-import { ArrowLeft, BookOpen, ChevronDown, Footprints, Globe, Layers, ListChecks, Lock, Plus, Sparkles, X } from 'lucide-react'
+import { ArrowLeft, BookOpen, ChevronDown, Footprints, Globe, Layers, ListChecks, Lock, Map as MapIcon, Plus, Sparkles, X } from 'lucide-react'
 import type { MapMouseEvent } from 'maplibre-gl'
 import type { Geometry } from 'geojson'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
@@ -244,6 +244,7 @@ export default function TerritoryShow(props: TerritoryShowProps) {
 function PresentPanel({ territoryId, verification }: { territoryId: number; verification: TerritoryShowProps['verification'] }) {
   const p = (key: string, options?: Record<string, string | number>) => t(`territories.show.present.${key}`, options)
   const outputs: { key: string; href: string; icon: ReactNode; count?: number }[] = [
+    { key: 'works', href: `/territories/${territoryId}/works`, icon: <MapIcon className="h-5 w-5" aria-hidden /> },
     { key: 'notebook', href: `/territories/${territoryId}/notebook`, icon: <BookOpen className="h-5 w-5" aria-hidden /> },
     { key: 'public', href: `/territories/${territoryId}/notebook?version=public`, icon: <Globe className="h-5 w-5" aria-hidden /> },
     { key: 'sheets', href: `/territories/${territoryId}/confirmations`, icon: <ListChecks className="h-5 w-5" aria-hidden />, count: verification.waiting + verification.toVisit },

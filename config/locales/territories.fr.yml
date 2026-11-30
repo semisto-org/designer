@@ -203,6 +203,9 @@ fr:
         dossier: "Le dossier"
         present: "Présenter"
       present:
+        works:
+          title: "Plan des ouvrages"
+          why: "La carte A2 de la commune avec chaque ouvrage numéroté, et une page A3 par ouvrage : ce qu'on montre au collège et aux financeurs."
         notebook:
           title: "Carnet du territoire"
           why: "La version de travail du collège : où agir, les ouvrages, les hypothèses encore à vérifier. À ne pas diffuser."
