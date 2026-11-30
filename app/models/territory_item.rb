@@ -69,6 +69,12 @@ class TerritoryItem < ApplicationRecord
   # « vu au bureau », « confirmé par un acteur », « vu sur place ».
   VERIFICATIONS = %w[desk actor site].freeze
   VERIFIABLE_KINDS = %w[expectation basin marker lead].freeze
+  # Where to act first, sub-basin by sub-basin (Michael, 2026-11-30): set by
+  # the team (or proposed by its AI, with the reason); without it, the
+  # notebook derives it from the dated damage told there (TerritoryNotebook).
+  PRIORITIES = %w[high medium low].freeze
+  # Markers that tell damage (water or mud where people live or farm).
+  DAMAGE_KINDS = %w[flood mudflow erosion].freeze
   VERIFICATION_SCHEMA = {
     "verification" => VERIFICATIONS, "verified_by_id" => :integer, "verified_by" => :string, "verified_on" => :date,
     "confirm_with_id" => :integer, "confirm_question" => :string
@@ -85,7 +91,7 @@ class TerritoryItem < ApplicationRecord
     "source" => { "url" => :url, "author" => :string, "published_on" => :string, "excerpts" => :texts,
                   "rights" => RIGHTS, "source_kind" => SOURCE_KINDS },
     "expectation" => { "year" => :integer, "source_ids" => :ids, "validated" => :boolean, **VERIFICATION_SCHEMA },
-    "basin" => { "order" => :integer, "outlet" => :string, "paris_sector_ids" => :codes, "area_km2" => :number, **VERIFICATION_SCHEMA },
+    "basin" => { "order" => :integer, "outlet" => :string, "priority" => PRIORITIES, "priority_reason" => :string, "paris_sector_ids" => :codes, "area_km2" => :number, **VERIFICATION_SCHEMA },
     "marker" => { "basin_id" => :integer, "occurred_on" => :string, "occurred_precision" => PRECISIONS, "proof" => PROOFS,
                   "marker_kind" => MARKER_KINDS, "source_ids" => :ids, **VERIFICATION_SCHEMA },
     "lead" => {

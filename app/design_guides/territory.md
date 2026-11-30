@@ -35,6 +35,8 @@ Start from `get_hydrography`: the watercourses crossing the commune with their l
 
 Then attach every marker and every lead to its sub-basin with `basin_id`. A marker or a lead with a place and no `basin_id` gets the sub-basin of the dossier it falls in (`basin_id_auto` in the answer): check it when it sits near a line between two valleys. A `basin_id` points to a sub-basin of the dossier, a draft included. To attach a marker to a sub-basin you propose in the same call, give the sub-basin a `ref` (« bocq ») and the marker `basin_ref: "bocq"` instead of the id; `actor_ref`, `source_ref`, `source_refs` and `expectation_refs` work the same way. The order of the drafts in the call does not matter. The notebook groups everything by sub-basin, upstream first, and shows how many markers were seen or confirmed in each: that is where the collège sees where to act first.
 
+**Where to act first.** Each sub-basin carries a `priority` (`high`, `medium` or `low`) with its `priority_reason` (one sentence from the dossier: dated damage, an expectation the council voted, the upstream of a village that floods). The map washes each sub-basin in its priority's colour and the notebook opens on the three to act on first (`get_territory` gives them in `summary.act_first`). Without a priority set, the notebook derives one from the dated damage told in the sub-basin (`marker_kind` flood, mudflow or erosion: two or more is `high`, one is `medium`); a sub-basin with nothing told stays without priority, never `low` for lack of knowledge. Damage shows downstream; the action usually starts upstream, in the sub-basins that drain into it and on the soil of their fields: propose a `high` priority on such an upstream sub-basin with that reason, via `propose_territory_updates`, rather than letting the derived one point only at the village.
+
 ## 4. Dated markers, and what proves them
 
 A locatable fact (a flood in a street, a pond filled in, a hedge that disappeared since the 1971 aerial photo) becomes a `marker`: a Point, its date (`occurred_on`), its kind and its sources. When the date is not a day (« l'été 2025 », « vers 1990 »), give `occurred_precision` (`month`, `season` or `year`) with what is known (`occurred_on: "2025-07"`, `"1990"`): never invent a day. Its `proof` has three levels:
@@ -80,6 +82,7 @@ Theme (`theme`): `water`, or `tree` for the food tree (hedges, orchards, edible 
 - Every lead needs a **keeper**: a role (not a person), maintenance gestures, hours per year, the land agreement, its lifespan. Without one it is « orpheline »: who clears the pond in year 8, who coppices the hedge, on which budget? Ask the question in your rationale.
 - The notebook ends with a decision in principle: each lead retained, postponed or dismissed, with its reason and date, and the budget of the next step only. No amount per structure.
 - Three first actions, one of them feasible this winter.
+- The notebook is read by a commune and public authorities: write every title, text and question to ask (`confirm_question`) with « vous » (« u » in Dutch), and never name a private person: say their function and organisation. The notebook's summary counts only what the dossier holds (dated damage, expectations, actors, leads); never put an estimate it cannot source.
 
 ## How to propose
 

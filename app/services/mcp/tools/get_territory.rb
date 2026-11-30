@@ -28,6 +28,7 @@ module Mcp
           team_maps: territory.team_maps.map { |map| { id: map.id, name: map.name, area_m2: map.area_m2&.round, url: map_url(map) } },
           dossier: TerritoryItem::KINDS.index_with { |kind| items.select { |item| item.kind == kind }.map { |item| item_json(item) } },
           notebook: territory.notebook,
+          summary: summary_json(TerritoryNotebook.new(territory)),
           to_confirm: TerritoryConfirmations.new(territory).as_mcp,
           relief: Relief::TerritoryRelief.new(territory).state,
           research_grid: territory.research_grid,
@@ -36,7 +37,7 @@ module Mcp
             rights: TerritoryItem::RIGHTS, rank: TerritoryItem::RANKS, theme: TerritoryItem::THEMES, land: TerritoryItem::LANDS,
             farmer_answer: TerritoryItem::FARMER_ANSWERS, decision: TerritoryItem::DECISIONS,
             request_kind: TerritoryItem::REQUEST_KINDS, request_state: TerritoryItem::REQUEST_STATES,
-            verification: TerritoryItem::VERIFICATIONS
+            verification: TerritoryItem::VERIFICATIONS, priority: TerritoryItem::PRIORITIES
           },
           properties_by_kind: TerritoryItem::SCHEMA.transform_values { |schema| schema_keys(schema) },
           rules: t("notes.territory_rules"),
@@ -47,6 +48,27 @@ module Mcp
       end
 
       private
+        # What the notebook opens on (TerritoryNotebook#summary), in the
+        # MCP's words: counts from the dossier, and the sub-basins where to
+        # act first with how their priority was set.
+        def summary_json(notebook)
+          data = notebook.summary
+          {
+            area_km2: data[:areaKm2], basins: data[:basins],
+            damage: data[:damage].transform_keys(&:to_s), expectations: data[:expectations].transform_keys(&:to_s),
+            actors: data[:actors], sources: data[:sources],
+            leads: { "count" => data[:leads][:count], "by_rank" => data[:leads][:byRank] },
+            act_first: data[:priorities].map do |basin|
+              { basin_id: basin[:id], title: basin[:title], priority: basin[:level], set_by_team: basin[:set], reason: basin[:reason],
+                damage: basin[:damage], events: basin[:events].map { |event| event.transform_keys { |key| key.to_s.underscore } }, leads: basin[:leads] }
+            end,
+            basin_priorities: data[:basinPriorities],
+            first_steps: data[:firstSteps].map { |step| step.transform_keys { |key| key.to_s.underscore } },
+            next_step_budget: data[:budget],
+            progress: data[:progress]&.transform_keys { |key| key.to_s.underscore }
+          }
+        end
+
         # Each kind's keys, with their type or allowed values.
         def schema_keys(schema)
           schema.transform_values do |type|

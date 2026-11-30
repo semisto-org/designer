@@ -10,6 +10,7 @@ import { t } from '@/lib/i18n'
 import { formatDate } from '@/lib/money'
 import type { TerritoryItem } from '@/types/territories'
 import { UpdateReview } from './UpdateReview'
+import { PRIORITY_TONES } from './Summary'
 
 const v = (group: string, key: string) => t(`territories.show.values.${group}.${key}`)
 const date = (iso?: string | null) => (iso && /^\d{4}-\d{2}-\d{2}$/.test(iso) ? formatDate(iso) : iso)
@@ -59,6 +60,7 @@ export function ItemCard({ item, territoryId, canEdit, selected, onEdit, onSelec
       break
     case 'basin':
       line(fl('outlet'), p.outlet)
+      line(fl('priority_reason'), p.priority_reason)
       break
     case 'marker':
       line(fl('basin_id'), p.basin_id ? titles.get(p.basin_id) : null)
@@ -94,8 +96,9 @@ export function ItemCard({ item, territoryId, canEdit, selected, onEdit, onSelec
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
           <p className="flex flex-wrap items-center gap-1.5">
-            <span className="font-medium text-loam-900">{item.title}</span>
+            <span className="text-lg font-medium text-loam-900">{item.title}</span>
             {item.kind === 'basin' && p.order && <Pill tone="lichen">{t('territories.show.badges.basin_order', { order: p.order })}</Pill>}
+            {item.kind === 'basin' && p.priority && <Pill tone={PRIORITY_TONES[p.priority]}>{v('priority', p.priority)}</Pill>}
             {item.kind === 'request' && (
               <Pill tone={p.state === 'received' ? 'leaf' : p.state === 'refused' ? 'clay' : p.state === 'asked' ? 'lichen' : 'humus'}>{v('request_state', p.state ?? 'to_ask')}</Pill>
             )}
@@ -116,26 +119,31 @@ export function ItemCard({ item, territoryId, canEdit, selected, onEdit, onSelec
               </Tooltip>
             )}
             {p.this_winter && <Pill tone="leaf" icon={<Snowflake aria-hidden />}>{t('territories.show.badges.this_winter')}</Pill>}
-            {item.source === 'ai' && item.status !== 'draft' && <Pill icon={<Bot aria-hidden />}>{t('territories.show.from_ai')}</Pill>}
+            {item.source === 'ai' && item.status !== 'draft' && (
+              // One discreet sign per card; the panel says once for the whole dossier (AiNote).
+              <Tooltip content={t('territories.show.from_ai')}>
+                <span className="inline-flex text-loam-400" aria-label={t('territories.show.from_ai')}><Bot className="h-4 w-4" aria-hidden /></span>
+              </Tooltip>
+            )}
           </p>
           {item.kind === 'source' && p.url && (
-            <a href={p.url} target="_blank" rel="noreferrer noopener" className="mt-1 inline-flex max-w-full items-center gap-1 truncate text-sm text-prune-700 hover:underline">
+            <a href={p.url} target="_blank" rel="noreferrer noopener" className="mt-1 inline-flex max-w-full items-center gap-1 truncate text-base text-prune-700 hover:underline">
               <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden />
               <span className="truncate">{p.url.replace(/^https?:\/\//, '')}</span>
             </a>
           )}
           {item.file && (
-            <a href={`/territories/${territoryId}/items/${item.id}/file`} className="mt-1 flex items-center gap-1 text-sm text-prune-700 hover:underline">
+            <a href={`/territories/${territoryId}/items/${item.id}/file`} className="mt-1 flex items-center gap-1 text-base text-prune-700 hover:underline">
               <FileText className="h-3.5 w-3.5" aria-hidden />{item.file.name}
             </a>
           )}
-          {item.body && <p className="mt-2 whitespace-pre-line text-sm text-loam-700">{item.body}</p>}
+          {item.body && <p className="mt-2 whitespace-pre-line text-base text-loam-800">{item.body}</p>}
           {item.kind === 'source' && excerpts.map((excerpt, i) => (
-            <blockquote key={i} className="mt-2 border-l-2 border-loam-300 pl-3 text-sm text-loam-600">{excerpt}</blockquote>
+            <blockquote key={i} className="mt-2 border-l-2 border-loam-300 pl-3 text-base text-loam-700">{excerpt}</blockquote>
           ))}
-          {lines.length > 0 && <div className="mt-2 grid gap-0.5 text-sm text-loam-700">{lines}</div>}
+          {lines.length > 0 && <div className="mt-2 grid gap-1 text-base text-loam-800">{lines}</div>}
           {item.status === 'draft' && item.rationale && (
-            <p className="mt-2 rounded-lg bg-white/80 p-2 text-sm text-loam-700 ring-1 ring-humus-200">
+            <p className="mt-2 rounded-lg bg-white/80 p-2 text-base text-loam-800 ring-1 ring-humus-200">
               <span className="font-medium text-humus-800">{t('territories.show.drafts.rationale')} : </span>{item.rationale}
             </p>
           )}

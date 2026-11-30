@@ -81,12 +81,12 @@ export function ItemForm({ territoryId, kind, item, sources, expectations, basin
 
   const pickIds = (key: 'source_ids' | 'expectation_ids', list: TerritoryItem[], label: string) => list.length > 0 && (
     <fieldset>
-      <legend className="text-sm font-medium text-loam-700">{label}</legend>
+      <legend className="text-base font-medium text-loam-700">{label}</legend>
       <div className="mt-1 grid gap-1">
         {list.map((other) => {
           const ids = props[key] ?? []
           return (
-            <label key={other.id} className="flex items-start gap-2 text-sm text-loam-700">
+            <label key={other.id} className="flex items-start gap-2 text-base text-loam-700">
               <input type="checkbox" className="mt-0.5" checked={ids.includes(other.id)}
                 onChange={(e) => set(key, e.target.checked ? [...ids, other.id] : ids.filter((id) => id !== other.id))} />
               {other.title}
@@ -165,7 +165,7 @@ export function ItemForm({ territoryId, kind, item, sources, expectations, basin
       <>
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label={f('year')}><Input type="number" min={1900} max={2100} value={props.year ?? ''} onChange={(e) => set('year', e.target.value ? Number(e.target.value) : undefined)} /></Field>
-          <label className="flex items-center gap-2 self-end pb-2 text-sm text-loam-700">
+          <label className="flex items-center gap-2 self-end pb-2 text-base text-loam-700">
             <input type="checkbox" checked={props.validated === true} onChange={(e) => set('validated', e.target.checked)} />
             {f('validated')}
           </label>
@@ -180,6 +180,13 @@ export function ItemForm({ territoryId, kind, item, sources, expectations, basin
           <Input type="number" min={1} max={99} value={props.order ?? ''} onChange={(e) => set('order', e.target.value ? Number(e.target.value) : undefined)} />
         </Field>
         <Field label={f('outlet')}><Input value={props.outlet ?? ''} onChange={(e) => set('outlet', e.target.value)} placeholder="le Bocq" /></Field>
+        <Field label={f('priority')}>
+          <Select value={props.priority ?? ''} onChange={(e) => set('priority', (e.target.value || undefined) as TerritoryItemProperties['priority'])}>
+            <option value="">{v('priority', 'derived')}</option>
+            {(['high', 'medium', 'low'] as const).map((key) => <option key={key} value={key}>{v('priority', key)}</option>)}
+          </Select>
+        </Field>
+        <Field label={f('priority_reason')}><Input value={props.priority_reason ?? ''} onChange={(e) => set('priority_reason', e.target.value)} /></Field>
       </div>
     )
   } else if (kind === 'marker') {
@@ -238,7 +245,7 @@ export function ItemForm({ territoryId, kind, item, sources, expectations, basin
             </Field>
           </div>
           <Field label={f('decision_reason')}><Input value={props.decision?.reason ?? ''} onChange={(e) => setIn('decision', 'reason', e.target.value)} /></Field>
-          <label className="flex items-center gap-2 text-sm text-loam-700">
+          <label className="flex items-center gap-2 text-base text-loam-700">
             <input type="checkbox" checked={props.this_winter === true} onChange={(e) => set('this_winter', e.target.checked)} />
             {f('this_winter')}
           </label>
@@ -276,7 +283,7 @@ export function ItemForm({ territoryId, kind, item, sources, expectations, basin
   const level = props.verification ?? 'desk'
   const verification = VERIFIABLE.includes(kind) && (
     <Group title={f('verification')}>
-      <p className="text-sm text-loam-600">{f('verification_hint')}</p>
+      <p className="text-base text-loam-600">{f('verification_hint')}</p>
       <div className="grid gap-3 sm:grid-cols-2">
         {choice(f('verification_level'), level, VERIFICATIONS, 'verification', (x) => {
           set('verification', x as TerritoryItemProperties['verification'])
@@ -328,7 +335,7 @@ export function ItemForm({ territoryId, kind, item, sources, expectations, basin
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
     <fieldset className="grid gap-3 rounded-xl bg-white p-3 ring-1 ring-loam-200">
-      <legend className="px-1 text-sm font-semibold text-prune-800">{title}</legend>
+      <legend className="px-1 text-base font-semibold text-prune-800">{title}</legend>
       {children}
     </fieldset>
   )

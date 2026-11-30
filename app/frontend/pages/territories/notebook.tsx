@@ -14,6 +14,8 @@ import { installBoundary } from '@/map/layers/boundary'
 import { syncRegionLayers } from '@/map/layers/region'
 import { formatKm2 } from '@/territories/format'
 import { installTerritoryItems, type MapItem } from '@/territories/layers'
+import { TerritoryLegendBody } from '@/territories/MapLegend'
+import { NotebookSummaryPart, PRIORITY_TONES } from '@/territories/Summary'
 import type { NotebookBasin, NotebookLead, NotebookMarker, NotebookProps } from '@/types/territories'
 import { localeTag } from '@/lib/locale'
 
@@ -36,7 +38,7 @@ export default function TerritoryNotebook(props: NotebookProps) {
     <article className="mx-auto max-w-3xl print:max-w-none">
       <Head title={`${n('title')} · ${territory.name}`} />
       <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
-        <Link href={`/territories/${territory.id}`} className="inline-flex items-center gap-1 text-sm font-medium text-prune-700 hover:underline">
+        <Link href={`/territories/${territory.id}`} className="inline-flex items-center gap-1 text-base font-medium text-prune-700 hover:underline">
           <ArrowLeft className="h-4 w-4" aria-hidden />{n('back')}
         </Link>
         <div className="flex flex-wrap gap-2">
@@ -47,13 +49,15 @@ export default function TerritoryNotebook(props: NotebookProps) {
         </div>
       </div>
 
-      <p className={clsx('mt-6 inline-block rounded-full px-3 py-1 text-sm font-medium', working ? 'bg-humus-100 text-humus-800' : 'bg-leaf-100 text-leaf-800')}>{stamp}</p>
+      <p className={clsx('mt-6 inline-block rounded-full px-3 py-1 text-base font-medium', working ? 'bg-humus-100 text-humus-800' : 'bg-leaf-100 text-leaf-800')}>{stamp}</p>
       <h1 className="mt-3 text-4xl">{n('title')}</h1>
       <p className="mt-1 font-serif text-2xl text-prune-800">{territory.name}</p>
-      <p className="mt-1 text-sm text-loam-500">{[territory.teamName, formatKm2(territory.areaM2), working ? n('working') : n('public')].join(' · ')}</p>
+      <p className="mt-1 text-base text-loam-500">{[territory.teamName, formatKm2(territory.areaM2), working ? n('working') : n('public')].join(' · ')}</p>
+
+      <NotebookSummaryPart summary={props.summary} territoryId={territory.id} working={working} />
 
       <Editable territoryId={territory.id} field="intro" value={props.intro} canEdit={canEdit && working} placeholder={n('intro_placeholder')} className="mt-6" />
-      <p className="mt-4 rounded-xl bg-loam-50 p-4 text-sm text-loam-700 ring-1 ring-loam-200">{n('disclaimer')}</p>
+      <p className="mt-4 rounded-xl bg-loam-50 p-4 text-base text-loam-700 ring-1 ring-loam-200">{n('disclaimer')}</p>
 
       <Part title={n('parts.says')}>
         <h3 className="text-lg">{n('actors')}</h3>
@@ -65,7 +69,7 @@ export default function TerritoryNotebook(props: NotebookProps) {
                 {[actor.organization, actor.function, actor.metOn && date(actor.metOn)].filter(Boolean).length > 0 && (
                   <span className="text-loam-500"> · {[actor.organization, actor.function, actor.metOn && date(actor.metOn)].filter(Boolean).join(' · ')}</span>
                 )}
-                {actor.body && <p className="text-sm text-loam-700">{actor.body}</p>}
+                {actor.body && <p className="text-base text-loam-700">{actor.body}</p>}
               </li>
             ))}
           </ul>
@@ -80,8 +84,8 @@ export default function TerritoryNotebook(props: NotebookProps) {
                   {expectation.year && <span className="text-loam-500"> · {expectation.year}</span>}
                   {!expectation.validated && <span className="text-humus-700"> · {n('expectation_not_validated')}</span>}
                 </p>
-                {expectation.body && <p className="text-sm text-loam-700">{expectation.body}</p>}
-                {expectation.sources.length > 0 && <p className="text-sm text-loam-500">{expectation.sources.map((s) => s.title).join(' · ')}</p>}
+                {expectation.body && <p className="text-base text-loam-700">{expectation.body}</p>}
+                {expectation.sources.length > 0 && <p className="text-base text-loam-500">{expectation.sources.map((s) => s.title).join(' · ')}</p>}
               </li>
             ))}
           </ul>
@@ -89,11 +93,12 @@ export default function TerritoryNotebook(props: NotebookProps) {
       </Part>
 
       <Part title={n('parts.shows')}>
-        <div className="relative h-80 overflow-hidden rounded-2xl ring-1 ring-loam-200 print:h-[12cm]">
+        <div className="relative h-[28rem] overflow-hidden rounded-2xl ring-1 ring-loam-200 print:h-[14cm]">
           <MapView className="absolute inset-0" center={[(territory.bbox[0] + territory.bbox[2]) / 2, (territory.bbox[1] + territory.bbox[3]) / 2]} bbox={territory.bbox} compact>
             <NotebookMap {...props} />
           </MapView>
         </div>
+        <TerritoryLegendBody leads={props.mapFeatures.some((feature) => (feature.properties as { kind?: string } | null)?.kind === 'lead')} className="mt-3 rounded-2xl bg-white p-4 ring-1 ring-loam-200 sm:grid-cols-2" />
         {props.basins.length > 0 && <Basins basins={props.basins} />}
         <ByBasin basins={props.basins} items={props.shows.markers} empty={n('no_markers')}>
           {(markers) => <Markers markers={markers} empty="" />}
@@ -105,7 +110,7 @@ export default function TerritoryNotebook(props: NotebookProps) {
           <>
             <Markers markers={props.seen.markers} empty="" />
             {props.seen.leads.length > 0 && (
-              <ul className="mt-2 grid grid-cols-1 gap-1 text-sm">
+              <ul className="mt-2 grid grid-cols-1 gap-1 text-base">
                 {props.seen.leads.map((lead) => <li key={lead.id}>{lead.title}{lead.seenOn && <span className="text-loam-500"> · {n('lead.seen_on', { date: date(lead.seenOn) })}</span>}</li>)}
               </ul>
             )}
@@ -120,15 +125,15 @@ export default function TerritoryNotebook(props: NotebookProps) {
         {working && props.hypotheses.length > 0 && (
           <div className="mt-6 rounded-2xl bg-humus-50/60 p-4 ring-1 ring-humus-200">
             <h3 className="text-lg">{n('hypotheses')}</h3>
-            <p className="text-sm text-loam-600">{n('hypotheses_why')}</p>
+            <p className="text-base text-loam-600">{n('hypotheses_why')}</p>
             <ByBasin basins={props.basins} items={props.hypotheses} empty="">
               {(leads) => <ol className="mt-3 grid grid-cols-1 gap-4">{leads.map((lead) => <Lead key={lead.id} lead={lead} working />)}</ol>}
             </ByBasin>
           </div>
         )}
-        {props.waitingForFarmer > 0 && <p className="mt-4 text-sm text-humus-800">{n('waiting_farmer', { count: props.waitingForFarmer })}</p>}
+        {props.waitingForFarmer > 0 && <p className="mt-4 text-base text-humus-800">{n('waiting_farmer', { count: props.waitingForFarmer })}</p>}
         {working && props.toConfirm > 0 && (
-          <p className="mt-2 text-sm text-prune-800 print:hidden"><Link href={`/territories/${territory.id}/confirmations`} className="hover:underline">{n('to_confirm', { count: props.toConfirm })}</Link></p>
+          <p className="mt-2 text-base text-prune-800 print:hidden"><Link href={`/territories/${territory.id}/confirmations`} className="hover:underline">{n('to_confirm', { count: props.toConfirm })}</Link></p>
         )}
       </Part>
 
@@ -149,7 +154,7 @@ export default function TerritoryNotebook(props: NotebookProps) {
       <Part title={n('parts.decision')}>
         {decided.length > 0 && (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
+            <table className="w-full text-left text-base">
               <thead className="text-loam-500">
                 <tr><th className="py-1 pr-3 font-medium">{n('decision_table.lead')}</th><th className="py-1 pr-3 font-medium">{n('decision_table.status')}</th><th className="py-1 pr-3 font-medium">{n('decision_table.reason')}</th><th className="py-1 font-medium">{n('decision_table.date')}</th></tr>
               </thead>
@@ -174,7 +179,7 @@ export default function TerritoryNotebook(props: NotebookProps) {
 
       {props.sources.length > 0 && (
         <Part title={n('parts.sources')}>
-          <ol className="grid list-decimal gap-1 pl-5 text-sm">
+          <ol className="grid list-decimal gap-1 pl-5 text-base">
             {props.sources.map((source) => (
               <li key={source.id}>
                 {source.url ? <a href={source.url} className="text-prune-700 hover:underline print:text-loam-900">{source.title}</a> : source.title}
@@ -186,9 +191,9 @@ export default function TerritoryNotebook(props: NotebookProps) {
       )}
 
       {territory.boundarySource.label && (
-        <p className="mt-10 text-sm text-loam-500">{n('boundary_source', { label: territory.boundarySource.label, licence: territory.boundarySource.licence ?? '' })}</p>
+        <p className="mt-10 text-base text-loam-500">{n('boundary_source', { label: territory.boundarySource.label, licence: territory.boundarySource.licence ?? '' })}</p>
       )}
-      <p className="mt-2 text-sm text-loam-500">{stamp}</p>
+      <p className="mt-2 text-base text-loam-500">{stamp}</p>
     </article>
   )
 }
@@ -202,14 +207,14 @@ function Part({ title, children }: { title: string; children: ReactNode }) {
   )
 }
 
-const Empty = ({ children }: { children: ReactNode }) => <p className="text-sm text-loam-500">{children}</p>
+const Empty = ({ children }: { children: ReactNode }) => <p className="text-base text-loam-500">{children}</p>
 
 /** The sub-basins, upstream first: where the evidence and the leads sit. */
 function Basins({ basins }: { basins: NotebookBasin[] }) {
   return (
     <div className="mt-4 rounded-2xl bg-white p-4 ring-1 ring-loam-200">
       <h3 className="text-lg">{n('basins')}</h3>
-      <p className="text-sm text-loam-600">{n('basins_why')}</p>
+      <p className="text-base text-loam-600">{n('basins_why')}</p>
       <ol className="mt-3 grid grid-cols-1 gap-2">
         {basins.map((basin, index) => (
           <li key={basin.id} className="flex gap-3">
@@ -219,9 +224,10 @@ function Basins({ basins }: { basins: NotebookBasin[] }) {
                 <span className="font-medium">{basin.title}</span>
                 {basin.outlet && <span className="text-loam-500"> · {n('basin_outlet', { outlet: basin.outlet })}</span>}
                 {basin.areaKm2 != null && <span className="text-loam-500"> · {basin.areaKm2.toLocaleString(localeTag())} km²</span>}
+                {basin.priority && <> <Pill tone={PRIORITY_TONES[basin.priority]}>{t(`territories.legend.priority_${basin.priority}`)}</Pill></>}
               </p>
-              <p className="text-sm text-loam-600">{n('basin_markers', { count: basin.seenMarkers })} · {n('basin_leads', { count: basin.leads })}</p>
-              {basin.body && <p className="text-sm text-loam-700">{basin.body}</p>}
+              <p className="text-base text-loam-600">{n('basin_markers', { count: basin.seenMarkers })} · {n('basin_leads', { count: basin.leads })}</p>
+              {basin.body && <p className="text-base text-loam-700">{basin.body}</p>}
             </div>
           </li>
         ))}
@@ -237,7 +243,7 @@ function Basins({ basins }: { basins: NotebookBasin[] }) {
 function ByBasin<T extends { id: number; basinId: number | null }>({ basins, items, empty, children }: {
   basins: NotebookBasin[]; items: T[]; empty: string; children: (items: T[]) => ReactNode
 }) {
-  if (items.length === 0) return empty ? <p className="mt-3 text-sm text-loam-500">{empty}</p> : null
+  if (items.length === 0) return empty ? <p className="mt-3 text-base text-loam-500">{empty}</p> : null
   if (basins.length === 0) return <>{children(items)}</>
   const groups = [
     ...basins.map((basin) => ({ key: basin.id, title: `${basin.order ?? ''}${basin.order ? '. ' : ''}${basin.title}`, items: items.filter((item) => item.basinId === basin.id) })),
@@ -256,7 +262,7 @@ function ByBasin<T extends { id: number; basinId: number | null }>({ basins, ite
 }
 
 function Markers({ markers, empty }: { markers: NotebookMarker[]; empty: string }) {
-  if (markers.length === 0) return empty ? <p className="mt-3 text-sm text-loam-500">{empty}</p> : null
+  if (markers.length === 0) return empty ? <p className="mt-3 text-base text-loam-500">{empty}</p> : null
   return (
     <ul className="mt-3 grid grid-cols-1 gap-2">
       {markers.map((marker) => (
@@ -267,8 +273,8 @@ function Markers({ markers, empty }: { markers: NotebookMarker[]; empty: string 
             <Pill tone={marker.verification.level === 'actor' ? 'prune' : marker.verification.level === 'site' ? 'leaf' : 'humus'}>{v('verification', marker.verification.level)}</Pill>
             {marker.verification.level === 'desk' && <Pill tone="humus">{t('territories.show.badges.concordance')}</Pill>}
           </p>
-          {marker.body && <p className="text-sm text-loam-700">{marker.body}</p>}
-          {marker.sources.length > 0 && <p className="text-sm text-loam-500">{marker.sources.map((s) => s.title).join(' · ')}</p>}
+          {marker.body && <p className="text-base text-loam-700">{marker.body}</p>}
+          {marker.sources.length > 0 && <p className="text-base text-loam-500">{marker.sources.map((s) => s.title).join(' · ')}</p>}
         </li>
       ))}
     </ul>
@@ -291,7 +297,7 @@ function Lead({ lead, working }: { lead: NotebookLead; working: boolean }) {
         {lead.theme && <Pill>{v('theme', lead.theme)}</Pill>}
         {lead.orphan && <Pill tone="clay">{t('territories.show.badges.orphan')}</Pill>}
       </p>
-      <dl className="mt-2 grid grid-cols-1 gap-1 text-sm sm:grid-cols-[10rem_1fr]">
+      <dl className="mt-2 grid grid-cols-1 gap-1 text-base sm:grid-cols-[10rem_1fr]">
         <dt className="text-loam-500">{n('lead.where')}</dt><dd>{v('land', lead.land)}</dd>
         {lead.body && <><dt className="text-loam-500">{n('lead.why')}</dt><dd className="whitespace-pre-line">{lead.body}</dd></>}
         {lead.answers.length > 0 && <><dt className="text-loam-500">{n('lead.answers')}</dt><dd>{lead.answers.join(' · ')}</dd></>}
@@ -334,8 +340,8 @@ function Editable({ territoryId, field, value, canEdit, placeholder, className }
 function NotebookMap({ territory, mapFeatures, baseLayer, overlays }: NotebookProps) {
   const instance = useMapInstance()
   const items: MapItem[] = useMemo(() => mapFeatures.map((feature) => {
-    const p = (feature.properties ?? {}) as { kind: MapItem['kind']; id: number; title: string; proof?: string; sharp?: boolean }
-    return { id: p.id, kind: p.kind, status: 'active', geometry: feature.geometry as Geometry, proof: p.proof, sharp: p.sharp, title: p.title }
+    const p = (feature.properties ?? {}) as { kind: MapItem['kind']; id: number; title: string; proof?: string; sharp?: boolean; priority?: string | null }
+    return { id: p.id, kind: p.kind, status: 'active', geometry: feature.geometry as Geometry, proof: p.proof, sharp: p.sharp, priority: p.priority ?? null, title: p.title }
   }), [mapFeatures])
   const framed = useRef(false)
   useEffect(() => {
@@ -347,7 +353,7 @@ function NotebookMap({ territory, mapFeatures, baseLayer, overlays }: NotebookPr
     }
     const apply = () => {
       installBoundary(instance, territory.boundary)
-      installTerritoryItems(instance, items, null)
+      installTerritoryItems(instance, items, null, territory.boundary)
       if (!framed.current) {
         framed.current = true
         instance.resize()

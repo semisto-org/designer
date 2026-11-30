@@ -1,5 +1,6 @@
 import type { GeoJSONSource, Map as MapLibreMap } from 'maplibre-gl'
 import type { Feature, FeatureCollection, Geometry, MultiPolygon } from 'geojson'
+import { BOUNDARY_SOURCE, boundaryMask } from '@/map/layers/boundary'
 
 /**
  * A territory's dossier on the map. A lead on private or agricultural land
@@ -7,10 +8,14 @@ import type { Feature, FeatureCollection, Geometry, MultiPolygon } from 'geojson
  * line on a parcel); a lead on public land, or agreed, is a sharp outline.
  * Markers are dots coloured by their proof: computed (attention), seen on
  * site (alive), confirmed (plum). A draft is paler, with an amber ring.
- * A sub-basin is a dashed plum outline under everything else.
+ * A sub-basin is a thin outline under everything else, washed by its
+ * priority (act first, watch, later); one with no priority yet stays clear.
+ * Outside the commune the land is veiled, so the eye stays on it (Michael,
+ * 2026-11-30), and the commune's own limit is the strongest line.
  */
 export const ITEMS_SOURCE = 'territory-items'
 export const TEAM_MAPS_SOURCE = 'territory-team-maps'
+export const FOCUS_SOURCE = 'territory-focus'
 
 export type MapItem = {
   id: number
@@ -19,6 +24,8 @@ export type MapItem = {
   geometry: Geometry
   proof?: string | null
   sharp?: boolean | null
+  /** A sub-basin's priority, set or derived (TerritoryNotebook#basin_priority). */
+  priority?: string | null
   title: string
 }
 
@@ -27,9 +34,18 @@ const LEAF_LIGHT = '#c2cf45'
 const PRUNE = '#5b5781'
 const HUMUS = '#c47f17'
 const INK = '#1a1a1a'
+const PRUNE_DEEP = '#2b2940'
+const CLAY = '#b01a19'
+const HUMUS_LIGHT = '#f4b44c'
+const LICHEN = '#8a917a'
+
+/** The colours of a sub-basin's priority, shared with the legend. */
+export const PRIORITY_COLORS: Record<'high' | 'medium' | 'low', string> = { high: CLAY, medium: HUMUS_LIGHT, low: LICHEN }
+/** How dark the land outside the commune is. */
+export const FOCUS_VEIL = 0.5
 
 export const ITEM_LAYER_IDS = [
-  'territory-basin-line',
+  'territory-basin-fill', 'territory-basin-line',
   'territory-lead-fuzzy-area', 'territory-lead-fuzzy-line', 'territory-lead-fuzzy-point',
   'territory-lead-sharp-area', 'territory-lead-sharp-outline', 'territory-lead-sharp-line', 'territory-lead-sharp-point',
   'territory-marker', 'territory-selected',
@@ -42,7 +58,7 @@ function collection(items: MapItem[]): FeatureCollection {
       type: 'Feature',
       id: item.id,
       geometry: item.geometry,
-      properties: { id: item.id, kind: item.kind, draft: item.status === 'draft', proof: item.proof ?? 'computed', sharp: item.sharp === true, title: item.title },
+      properties: { id: item.id, kind: item.kind, draft: item.status === 'draft', proof: item.proof ?? 'computed', sharp: item.sharp === true, priority: item.priority ?? 'none', title: item.title },
     })),
   }
 }
@@ -52,21 +68,40 @@ const isSharp = ['==', ['get', 'sharp'], true]
 const geom = (type: string) => ['==', ['geometry-type'], type]
 const opacity = (full: number) => ['case', ['get', 'draft'], full * 0.55, full]
 
-export function installTerritoryItems(map: MapLibreMap, items: MapItem[], selectedId: number | null) {
+export function installTerritoryItems(map: MapLibreMap, items: MapItem[], selectedId: number | null, boundary: MultiPolygon | null = null) {
   const data = collection(items)
+  const mask = boundaryMask(boundary)
+  const focus = map.getSource(FOCUS_SOURCE) as GeoJSONSource | undefined
+  if (focus) focus.setData(mask)
+  else map.addSource(FOCUS_SOURCE, { type: 'geojson', data: mask })
+  // The terrain's soft plum wash would dull the whole commune's photo.
+  if (map.getLayer('boundary-fill')) map.setPaintProperty('boundary-fill', 'fill-opacity', 0)
   const source = map.getSource(ITEMS_SOURCE) as GeoJSONSource | undefined
   if (source) {
     source.setData(data)
   } else {
     map.addSource(ITEMS_SOURCE, { type: 'geojson', data })
+    const isBasin = ['==', ['get', 'kind'], 'basin']
+    const priorityColor = ['match', ['get', 'priority'], 'high', CLAY, 'medium', HUMUS_LIGHT, 'low', LICHEN, '#ffffff']
+    map.addLayer({ id: 'territory-basin-fill', type: 'fill', source: ITEMS_SOURCE,
+      filter: ['all', isBasin, ['!=', ['get', 'priority'], 'none']] as never,
+      paint: { 'fill-color': priorityColor as never, 'fill-opacity': ['match', ['get', 'priority'], 'high', 0.34, 'medium', 0.26, 0.14] as never } })
     map.addLayer({ id: 'territory-basin-casing', type: 'line', source: ITEMS_SOURCE,
-      filter: ['==', ['get', 'kind'], 'basin'] as never,
+      filter: isBasin as never,
       layout: { 'line-join': 'round' },
-      paint: { 'line-color': '#ffffff', 'line-width': 4.5, 'line-opacity': opacity(0.7) as never } })
+      paint: { 'line-color': '#ffffff', 'line-width': 3, 'line-opacity': opacity(0.6) as never } })
     map.addLayer({ id: 'territory-basin-line', type: 'line', source: ITEMS_SOURCE,
-      filter: ['==', ['get', 'kind'], 'basin'] as never,
+      filter: isBasin as never,
       layout: { 'line-join': 'round' },
-      paint: { 'line-color': PRUNE, 'line-width': 2.5, 'line-dasharray': [3, 2], 'line-opacity': opacity(0.95) as never } })
+      paint: { 'line-color': ['match', ['get', 'priority'], 'high', CLAY, PRUNE] as never, 'line-width': ['match', ['get', 'priority'], 'high', 2, 1.2] as never, 'line-opacity': opacity(0.9) as never } })
+    // Outside the commune, the land is veiled; its limit is the strongest line.
+    if (map.getSource(BOUNDARY_SOURCE)) {
+      map.addLayer({ id: 'territory-focus-mask', type: 'fill', source: FOCUS_SOURCE, paint: { 'fill-color': INK, 'fill-opacity': FOCUS_VEIL } })
+      map.addLayer({ id: 'territory-commune-casing', type: 'line', source: BOUNDARY_SOURCE,
+        layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#ffffff', 'line-width': 7, 'line-opacity': 0.9 } })
+      map.addLayer({ id: 'territory-commune-line', type: 'line', source: BOUNDARY_SOURCE,
+        layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': PRUNE_DEEP, 'line-width': 3.5 } })
+    }
     // Fuzzy zones: the blur says « somewhere around here », not « this parcel ».
     map.addLayer({ id: 'territory-lead-fuzzy-area', type: 'fill', source: ITEMS_SOURCE,
       filter: ['all', isLead, ['!', isSharp], geom('Polygon')] as never,

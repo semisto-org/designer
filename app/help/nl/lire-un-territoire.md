@@ -1,6 +1,6 @@
 ---
 title: "Een grondgebied lezen (module Grondgebied)"
-summary: "Een gemeente openen met haar naam, met je AI verzamelen wat we over haar weten, de sporen bewaren die standhouden en het notitieboek voor het college van burgemeester en schepenen eruit halen."
+summary: "Een gemeente openen met haar naam, met uw AI verzamelen wat we over haar weten, de sporen bewaren die standhouden en het notitieboek voor het college van burgemeester en schepenen eruit halen."
 category: "Partager et collaborer"
 order: 90
 ---
@@ -15,21 +15,23 @@ Klik in **Grondgebieden** op **Een grondgebied openen**, typ de naam van de geme
 
 ## Het dossier, in zeven tabbladen
 
+De tabbladen die niet op de regel passen, staan onder **Meer**.
+
 - **Wie er werkt**: begin hier. Ontmoet de erosiecel, het riviercontract, de milieuambtenaar. Het notitieboek verbindt hun werk, het doet het niet opnieuw.
 - **Bronnen**: de gevonden documenten, met hun auteur, hun datum en hun rechten. Een kopie van het bestand alleen als de rechten het toelaten.
-- **Verwachtingen**: wat de gemeente al gestemd heeft. Noteer het jaar: een oud plan laat je bevestigen door de administratie.
-- **Deelstroomgebieden**: de gemeente beslist, het deelstroomgebied wordt ontworpen. Geef elk dal een naam (het riviercontract kent ze) en nummer ze vanaf het meest stroomopwaartse. Elke markering en elk spoor hoort erbij, en het notitieboek stelt ze voor van stroomopwaarts naar stroomafwaarts.
+- **Verwachtingen**: wat de gemeente al gestemd heeft. Noteer het jaar: een oud plan laat u bevestigen door de administratie.
+- **Deelstroomgebieden**: de gemeente beslist, het deelstroomgebied wordt ontworpen. Geef elk dal een naam (het riviercontract kent ze) en nummer ze vanaf het meest stroomopwaartse. Geef elk zijn **prioriteit** (eerst handelen, op te volgen, later) en zijn reden. Elke markering en elk spoor hoort erbij, en het notitieboek stelt ze voor van stroomopwaarts naar stroomafwaarts.
 - **Markeringen**: een gedateerd feit dat op de kaart geplaatst is (een overstroming, een gedempte poel), met hoe ver het staat: op kantoor gezien (berekend), bevestigd door een actor, ter plaatse gezien.
 - **Sporen**: eerst de bodem, dan het water vertragen bovenaan het stroomgebied, dan de constructies. Een grootteorde, nooit een dimensionering.
 - **Te verkrijgen**: wat er nog gevraagd moet worden (een advies van de erosiecel, de inventaris van het riviercontract), aan wie, en hoe ver het staat. Het ontvangen document wordt een bron.
 
-## Je AI zoekt, jij beslist
+## Uw AI zoekt, u beslist
 
-Koppel je AI aan Terranova (zie [Je AI koppelen](/help/connecter-son-ia)) en geef haar dan de zin uit het tabblad **Bronnen**. Ze volgt het zoekrooster van de regio en stelt elke vondst voor als voorstel, met haar reden. Jij **behoudt** of **weigert** elk ervan, bovenaan het dossier.
+Koppel uw AI aan Terranova (zie [Je AI koppelen](/help/connecter-son-ia)) en geef haar dan de zin uit het tabblad **Bronnen**. Ze volgt het zoekrooster van de regio en stelt elke vondst voor als voorstel, met haar reden. U **behoudt** of **weigert** elk ervan, bovenaan het dossier. Eenmaal behouden draagt een vondst van de AI alleen nog een klein, discreet icoon; één regel onder de naam van het grondgebied zegt hoeveel elementen van het dossier ze heeft voorgesteld.
 
-In Wallonië leest je AI ook wat de SPW publiceert over het water van de gemeente: elke waterloop met zijn categorie en zijn beheerder (het Gewest, de provincie, de gemeente of de aangelanden), de assen waarlangs het water na een regenbui naar beneden loopt en de officiële deelstroomgebieden, die ze je als vertrekpunt voorstelt. Ze kan eender welk hoekje van de gemeente bekijken op de luchtfoto's sinds 1971, een adres dat in de pers genoemd wordt terugvinden in het officiële adressenregister, en de weg van het water vanaf een punt volgen.
+In Wallonië leest uw AI ook wat de SPW publiceert over het water van de gemeente: elke waterloop met zijn categorie en zijn beheerder (het Gewest, de provincie, de gemeente of de aangelanden), de assen waarlangs het water na een regenbui naar beneden loopt en de officiële deelstroomgebieden, die ze u als vertrekpunt voorstelt. Ze kan eender welk hoekje van de gemeente bekijken op de luchtfoto's sinds 1971, een adres dat in de pers genoemd wordt terugvinden in het officiële adressenregister, en de weg van het water vanaf een punt volgen.
 
-Wat jij behouden hebt, verandert je AI niet: ze **stelt een wijziging voor** (de grond van een spoor, een beheerder, een markering die ter plaatse gezien is) of een verwijdering. Die verschijnt bovenaan het dossier, veld per veld: vink aan wat je aanvaardt, de rest blijft zoals het is.
+Wat u behouden hebt, verandert uw AI niet: ze **stelt een wijziging voor** (de grond van een spoor, een beheerder, een markering die ter plaatse gezien is) of een verwijdering. Die verschijnt bovenaan het dossier, veld per veld: vink aan wat u aanvaardt, de rest blijft zoals het is.
 
 ## De regels van het notitieboek
 
@@ -41,18 +43,26 @@ Wat jij behouden hebt, verandert je AI niet: ze **stelt een wijziging voor** (de
 
 De sortering op kantoor valideert alleen een samenhang: meestal kent het team de gemeente niet. Elke verwachting, elk deelstroomgebied, elke markering en elk spoor zegt dus hoe ver het staat:
 
-- **Op kantoor gezien**: gelezen op de kaart of in een document. Dat is het vertrekpunt van alles wat je AI voorstelt.
+- **Op kantoor gezien**: gelezen op de kaart of in een document. Dat is het vertrekpunt van alles wat uw AI voorstelt.
 - **Bevestigd door een actor**: iemand die de plek kent, heeft het bevestigd. Noteer wie (een actor uit het dossier, of een naam) en wanneer.
 - **Ter plaatse gezien**: iemand is gaan kijken. Noteer wie en wanneer.
 
-Kies op elk element **Te bevestigen met** de actor die het weet, en de vraag om te stellen. De knop **Te bevestigen** van het grondgebied ordent alles per actor: één A4-blad per actor, om af te drukken of als pdf op te slaan voor de vergadering, met aanvinkvakjes en plaats voor notities. Bij terugkomst één klik per antwoord: « Bevestigd door… », « Ter plaatse gezien » of « Van zijn lijst halen ». Wat niemand behalve het terrein kan bevestigen, staat apart, onder **Ter plaatse te gaan bekijken**, met een link naar de kaart om het vanaf je telefoon terug te vinden.
+Kies op elk element **Te bevestigen met** de actor die het weet, en de vraag om te stellen. De knop **Te bevestigen** van het grondgebied ordent alles per actor: één A4-blad per actor, om af te drukken of als pdf op te slaan voor de vergadering, met aanvinkvakjes en plaats voor notities. Bij terugkomst één klik per antwoord: « Bevestigd door… », « Ter plaatse gezien » of « Van zijn lijst halen ». Wat niemand behalve het terrein kan bevestigen, staat apart, onder **Ter plaatse te gaan bekijken**, met een link naar de kaart om het vanaf uw telefoon terug te vinden.
+
+Onder de naam van het grondgebied toont een balk hoe ver de controle staat (op kantoor gelezen, bevestigd, ter plaatse gezien) en de volgende stappen: de vergadering met de actoren, het bezoek, of kiezen aan wie te vragen.
+
+## De kaart
+
+De gemeente staat centraal: wat buiten haar grens ligt, is gesluierd. Elk deelstroomgebied krijgt de kleur van zijn prioriteit; zonder prioriteit van het team wordt ze afgeleid uit de gedateerde schade (twee voorvallen of meer: eerst handelen; één: op te volgen). De punten zijn de gedateerde markeringen: oranje als ze alleen op kantoor gelezen zijn, pruim als een actor ze bevestigd heeft, groen als ze ter plaatse gezien zijn. De legende, linksonder, herinnert eraan.
 
 ## Het notitieboek van het grondgebied
 
-**Notitieboek van het grondgebied** opent het notitieboek in vijf delen: wat het grondgebied zegt, wat de kaart toont, wat we ter plaatse gezien hebben, de sporen, waar te beginnen. Het eindigt met de principebeslissing (elk spoor weerhouden, uitgesteld of afgewezen) en het budget van de volgende stap.
+Het notitieboek opent met **In het kort**: wat het dossier telt (gedateerde schade, deelstroomgebieden, al gestemde verwachtingen, actoren, sporen), de deelstroomgebieden waar eerst te handelen en waarom, de eerste werven en de ordegrootte van de kosten van de volgende stap. Geen enkel cijfer is geschat: alles komt uit het dossier.
 
-Het bestaat in twee versies: de **werkversie** van het college, en de **openbare versie**, zonder hypotheses en zonder tracé op een privéperceel. Druk het af of sla het op als pdf vanuit je browser.
+**Notitieboek van het grondgebied** opent daarna het notitieboek in vijf delen: wat het grondgebied zegt, wat de kaart toont, wat we ter plaatse gezien hebben, de sporen, waar te beginnen. Het eindigt met de principebeslissing (elk spoor weerhouden, uitgesteld of afgewezen) en het budget van de volgende stap.
+
+Het bestaat in twee versies: de **werkversie** van het college, en de **openbare versie**, zonder hypotheses, zonder tracé op een privéperceel en zonder de beschrijving van de actoren, die vaak de ontmoete personen noemt. Druk het af of sla het op als pdf vanuit uw browser.
 
 ## Archiveren
 
-Een gearchiveerd grondgebied blijft leesbaar en telt niet meer als actief grondgebied. Wordt de module van je team teruggenomen, dan blijven de grondgebieden leesbaar, zonder dat ze nog te bewerken zijn.
+Een gearchiveerd grondgebied blijft leesbaar en telt niet meer als actief grondgebied. Wordt de module van uw team teruggenomen, dan blijven de grondgebieden leesbaar, zonder dat ze nog te bewerken zijn.

@@ -11,7 +11,7 @@ nl:
       revoke: « Grondgebied » terugnemen
       revoke_confirm:
         title: « Grondgebied » terugnemen van %{name}?
-        body: De grondgebieden blijven leesbaar voor het team, maar niemand kan ze nog bewerken of nieuwe openen. Je kunt het op elk moment opnieuw toekennen.
+        body: De grondgebieden blijven leesbaar voor het team, maar niemand kan ze nog bewerken of nieuwe openen. U kunt het op elk moment opnieuw toekennen.
       members:
         one: 1 lid
         other: "%{count} leden"
@@ -78,13 +78,13 @@ nl:
       sectors_rationale: "Officiële omtrek toegevoegd door Terranova: %{source} %{ids} (SPW), %{area} km² in totaal, waarvan %{inside} km² in de gemeente."
       issues:
         invalid_sector: "De sector « %{id} » van de officiële laag heeft geen naam en geen uitmonding (%{area} km², waarvan %{inside} km² in de gemeente): hij wordt buiten beschouwing gelaten. Stel hem niet voor als deelstroomgebied."
-        unnamed: "%{length} km waterloop zonder naam (%{category}%{atlas}): vraag de naam aan de gemeente of het riviercontract voordat je hem vermeldt."
+        unnamed: "%{length} km waterloop zonder naam (%{category}%{atlas}): vraag de naam aan de gemeente of het riviercontract voordat u hem vermeldt."
         atlas: ", nr. %{number} in de atlas"
         uncovered: "%{area} km² van de gemeente valt onder geen enkele %{source}: een helling die rechtstreeks naar de buren afwatert. Waterlichamen die het gebied dekken: %{bodies}. Teken dit deelstroomgebied met de hand, of voeg het na een bezoek bij het naburige dal."
         no_body: geen
     nav: Grondgebieden
     errors:
-      module_off: De module « Grondgebied » is niet toegekend aan dit team. Semisto kan ze voor jullie activeren.
+      module_off: De module « Grondgebied » is niet toegekend aan dit team. Semisto kan ze voor u activeren.
       archived: "Dit grondgebied is gearchiveerd: het blijft leesbaar, maar kan niet meer worden bewerkt."
       communes_unavailable: Het zoeken naar gemeenten antwoordt op dit moment niet. Probeer het over een paar minuten opnieuw.
       commune_not_found: Deze gemeente werd niet gevonden. Zoek ze opnieuw op naam.
@@ -109,12 +109,12 @@ nl:
       update_rejected: "Wijziging geweigerd: het element blijft zoals het is."
     index:
       title: Grondgebieden
-      intro: Een hele gemeente lezen, haar water en wat er groeit, om te beslissen waar je ingrijpt. Daarna ontwerp je deelstroomgebied per deelstroomgebied, op terreinkaarten.
+      intro: Een hele gemeente lezen, haar water en wat er groeit, om te beslissen waar u ingrijpt. Daarna ontwerpt u deelstroomgebied per deelstroomgebied, op terreinkaarten.
       new: Een grondgebied openen
       empty_title: Geen grondgebied geopend
       empty_why: "Een grondgebied is een gemeente gelezen op haar eigen schaal: haar afstroming, wat er sinds 1971 is verdwenen, wat haar eigen plannen al vragen. We beginnen altijd met de mensen te ontmoeten die er werken."
-      locked_title: De module « Grondgebied » is aan geen van je teams toegekend
-      locked_why: Ze is voorbehouden aan de teams aan wie Semisto ze toekent (jaarlijkse kosten per actief grondgebied). Schrijf ons als je team ze op een gemeente wil uitproberen.
+      locked_title: De module « Grondgebied » is aan geen van uw teams toegekend
+      locked_why: Ze is voorbehouden aan de teams aan wie Semisto ze toekent (jaarlijkse kosten per actief grondgebied). Schrijf ons als uw team ze op een gemeente wil uitproberen.
       archived: Gearchiveerd
       archived_badge: gearchiveerd
       updated: bijgewerkt op %{date}
@@ -140,11 +140,11 @@ nl:
       back: Grondgebieden
       area: "%{area} · %{team}"
       relief:
-        queued: "Reliëf van de gemeente: in de wachtrij, voor de stroomgebieden die je AI berekent."
+        queued: "Reliëf van de gemeente: in de wachtrij, voor de stroomgebieden die uw AI berekent."
         running: "Reliëf van de gemeente: wordt gedownload (%{progress} %)."
-        stalled: "Reliëf van de gemeente: gestopt zonder af te ronden; het gaat verder bij de volgende berekening van je AI."
+        stalled: "Reliëf van de gemeente: gestopt zonder af te ronden; het gaat verder bij de volgende berekening van uw AI."
         retrying: "Reliëf van de gemeente: mislukt (poging %{attempts} van %{max}): %{error} Nieuwe poging op %{retry_at}."
-        failed: "Reliëf van de gemeente: mislukt na %{attempts} pogingen: %{error} Je AI kan het opnieuw starten."
+        failed: "Reliëf van de gemeente: mislukt na %{attempts} pogingen: %{error} Uw AI kan het opnieuw starten."
         ready: Reliëf van de gemeente klaar (rastercellen van %{cell} m) voor de stroomgebieden.
       read_only: Alleen-lezen
       archived_note: Dit grondgebied is gearchiveerd. Het blijft leesbaar; « Heractiveren » maakt het weer bewerkbaar als het opnieuw als actief grondgebied telt.
@@ -152,12 +152,11 @@ nl:
       notebook: Notitieboek van het grondgebied
       confirmations: Te bevestigen
       confirmations_count: Te bevestigen · %{count}
-      verification_line: "Op kantoor gezien: %{desk} · bevestigd: %{actor} · ter plaatse gezien: %{site}"
       archive: Archiveren
       unarchive: Heractiveren
       archive_confirm:
         title: « %{name} » archiveren?
-        body: Het grondgebied blijft leesbaar voor het team en telt niet meer als actief grondgebied. Je kunt het later heractiveren.
+        body: Het grondgebied blijft leesbaar voor het team en telt niet meer als actief grondgebied. U kunt het later heractiveren.
       map:
         base: Achtergrond
         plan: Plan
@@ -175,6 +174,8 @@ nl:
           milieux: Milieus en grond
           plan: Plan
           other: Andere lagen
+      tabs_more: "Meer"
+      tabs_label: "Het dossier"
       tabs:
         actors: Wie er werkt
         sources: Bronnen
@@ -185,18 +186,18 @@ nl:
         requests: Te verkrijgen
       drafts:
         title:
-          one: 1 voorstel van je AI
-          other: "%{count} voorstellen van je AI"
-        why: "Je AI stelt voor, jij beslist: behoud wat klopt, weiger de rest."
+          one: 1 voorstel van uw AI
+          other: "%{count} voorstellen van uw AI"
+        why: "Uw AI stelt voor, u beslist: behoud wat klopt, weiger de rest."
         accept: Behouden
         reject: Weigeren
         rationale: Waarom
       updates:
         title:
-          one: 1 wijziging voorgesteld door je AI
-          other: "%{count} wijzigingen voorgesteld door je AI"
-        why: Op elementen die je al hebt behouden. Vink aan wat je aanvaardt, veld per veld; de rest blijft zoals het is.
-        deletion: Je AI stelt voor dit element uit het dossier te verwijderen.
+          one: 1 wijziging voorgesteld door uw AI
+          other: "%{count} wijzigingen voorgesteld door uw AI"
+        why: Op elementen die u al hebt behouden. Vink aan wat u aanvaardt, veld per veld; de rest blijft zoals het is.
+        deletion: Uw AI stelt voor dit element uit het dossier te verwijderen.
         apply: De selectie toepassen
         apply_deletion: Verwijderen
         reject: Weigeren
@@ -204,7 +205,7 @@ nl:
         empty_value: leeg
         place_changed: nieuwe plaats
         place_removed: van de kaart verwijderd
-        delete_confirm: « %{title} » uit het dossier verwijderen, zoals je AI voorstelt?
+        delete_confirm: « %{title} » uit het dossier verwijderen, zoals uw AI voorstelt?
         superseded_by: "Vervangen door:"
         superseded_waiting: "Behoud eerst de vervangers: pas daarna kan het worden verwijderd."
         replacement_status:
@@ -227,30 +228,30 @@ nl:
           why: "Ontmoet vóór elk opzoekwerk de erosiecel (GISER in Wallonië), het riviercontract, de milieuambtenaar van de gemeente. Hun werk is de basis van het notitieboek: we verbinden het, we doen het niet over."
         sources:
           title: Nog geen bronnen
-          why: "Gemeentelijke plannen, riviercontract, pers over overstromingen, verslagen van de gemeenteraad: vraag je AI ze op te zoeken (zoekrooster hieronder), ze stelt ze hier voor met hun auteur, datum en rechten."
+          why: "Gemeentelijke plannen, riviercontract, pers over overstromingen, verslagen van de gemeenteraad: vraag uw AI ze op te zoeken (zoekrooster hieronder), ze stelt ze hier voor met hun auteur, datum en rechten."
         expectations:
           title: Wat het grondgebied al vraagt
           why: "Elke verwachting komt uit een document dat de gemeente heeft goedgekeurd. Noteer het jaar: een plan uit 2012 is niet per se nog een verwachting, laat het bevestigen door de administratie."
         basins:
           title: Verdeel de gemeente in deelstroomgebieden
-          why: "De gemeente beslist, het deelstroomgebied wordt ontworpen: water lees je van stroomopwaarts naar stroomafwaarts. Geef elk dal een naam (het riviercontract kent ze), nummer ze vanaf het hoogst gelegen, en koppel er markeringen en sporen aan."
+          why: "De gemeente beslist, het deelstroomgebied wordt ontworpen: water leest u van stroomopwaarts naar stroomafwaarts. Geef elk dal een naam (het riviercontract kent ze), nummer ze vanaf het hoogst gelegen, en koppel er markeringen en sporen aan."
         markers:
           title: Geen gedateerde markeringen
           why: "Een overstroming in de Molenstraat in 2021, een gedempte poel: plaats ze op de kaart met hun bron. Een berekende as die erop valt, is een overeenkomst om te controleren, geen bewijs: ga kijken, liefst in de regen."
         leads:
           title: Geen inrichtingssporen
-          why: Eerst de bodem (winterbedekking, bewerkingsrichting), dan het water vertragen bovenaan het stroomgebied, en pas daarna de constructies. Een spoor geeft een ordegrootte; je dimensioneert het pas wanneer het een terreinkaart wordt.
+          why: Eerst de bodem (winterbedekking, bewerkingsrichting), dan het water vertragen bovenaan het stroomgebied, en pas daarna de constructies. Een spoor geeft een ordegrootte; u dimensioneert het pas wanneer het een terreinkaart wordt.
         requests:
           title: Voorlopig niets te verkrijgen
-          why: "Een advies van de GISER-cel, de inventaris van het riviercontract, een overzicht van de klachten bij de gemeente: noteer hier wat je moet vragen, en aan wie. Wanneer het document aankomt, wordt het een bron."
+          why: "Een advies van de GISER-cel, de inventaris van het riviercontract, een overzicht van de klachten bij de gemeente: noteer hier wat u moet vragen, en aan wie. Wanneer het document aankomt, wordt het een bron."
       research:
-        title: Zoekrooster voor je AI
-        why: Vraag je AI (Claude, ChatGPT, Le Chat…) die met Terranova verbonden is om op dit grondgebied te zoeken. Ze stelt hier elke vondst voor, met haar bron; jij behoudt of weigert.
-        prompt: Zin om aan je AI te geven
-        prompt_text: Open het grondgebied « %{name} » in Terranova (get_territory), volg het zoekrooster en stel me de bronnen, verwachtingen en markeringen voor die je vindt, elk met bron en datum.
+        title: Zoekrooster voor uw AI
+        why: Vraag uw AI (Claude, ChatGPT, Le Chat…) die met Terranova verbonden is om op dit grondgebied te zoeken. Ze stelt hier elke vondst voor, met haar bron; u behoudt of weigert.
+        prompt: Zin om aan uw AI te geven
+        prompt_text: "Open het grondgebied « %{name} » in Terranova (get_territory), volg het zoekrooster en stel me de bronnen, verwachtingen en markeringen voor die je vindt, elk met bron en datum. Schrijf in het dossier met « u »: de gemeente leest het."
       fields:
         title: Titel
-        body: Wat je moet weten
+        body: Wat u moet weten
         organization: Organisatie
         function: Functie
         met_on: Ontmoet op
@@ -298,9 +299,11 @@ nl:
         basin_id: Deelstroomgebied
         basin_order: Volgorde vanaf stroomopwaarts
         basin_order_hint: 1 voor het hoogst gelegen, en zo verder naar beneden.
+        priority: "Prioriteit"
+        priority_reason: "Waarom deze prioriteit"
         outlet: Mondt uit in
         excerpts_hint: "Eén fragment per alinea: laat een lege regel tussen twee fragmenten."
-        request_kind: Wat je moet verkrijgen
+        request_kind: Wat u moet verkrijgen
         from: Bij wie
         from_placeholder: GISER-cel, milieudienst van de gemeente…
         geometry: Plaats
@@ -353,6 +356,11 @@ nl:
           soil: 1. Bodempraktijken
           slow: 2. Vertragen bovenaan het stroomgebied
           structure: 3. Constructies
+        priority:
+          high: "Eerst handelen"
+          medium: "Op te volgen"
+          low: "Later"
+          derived: "Afgeleid uit de gedateerde schade"
         rank_short:
           soil: Bodem
           slow: Vertragen
@@ -416,7 +424,7 @@ nl:
       switch_public: De openbare versie bekijken
       switch_working: De werkversie bekijken
       intro_placeholder: "Een inleiding in een paar regels: waarom dit notitieboek, voor wie, met wie het is gemaakt."
-      disclaimer: Dit notitieboek is geen hydraulische studie. Het geeft ordegroottes om te beslissen waar je ingrijpt; elk spoor wordt later ter plaatse gedimensioneerd. Wanneer goederen of mensen blootgesteld zijn, verwijst het naar een ingenieursbureau.
+      disclaimer: Dit notitieboek is geen hydraulische studie. Het geeft ordegroottes om te beslissen waar u ingrijpt; elk spoor wordt later ter plaatse gedimensioneerd. Wanneer goederen of mensen blootgesteld zijn, verwijst het naar een ingenieursbureau.
       boundary_source: "Grens: %{label} (%{licence})."
       parts:
         says: 1. Wat het grondgebied zegt
@@ -523,8 +531,91 @@ nl:
         title: Niets wacht op het advies van een actor
         why: Kies bij elk spoor, elke markering of verwachting « Te bevestigen met » en de vraag om te stellen. De lijst wordt per actor geordend, klaar voor de vergadering.
       no_actors: "Het dossier telt nog geen actoren: voeg eerst toe wie er werkt (tabblad « Wie er werkt »)."
-      counts: "Wacht op advies: %{waiting} · ter plaatse te bekijken: %{visit} · bevestigd: %{confirmed} · ter plaatse gezien: %{seen}"
       footer: Notitieboek van het grondgebied · werkdocument, niet verspreiden
+    legend:
+      title: "Legende"
+      commune: "Grens van de gemeente"
+      outside: "Buiten de gemeente (gesluierd)"
+      basins_title: "Deelstroomgebieden"
+      priority_high: "Eerst handelen"
+      priority_medium: "Op te volgen"
+      priority_low: "Later"
+      priority_none: "Prioriteit nog niet bepaald"
+      priority_why: "Bepaald door het team, met zijn reden; anders afgeleid uit de gedateerde schade (twee voorvallen of meer: eerst handelen; één: op te volgen)."
+      markers_title: "Gedateerde markeringen (overstroming, modderstroom…)"
+      marker_desk: "Op kantoor gelezen, nog niet gecontroleerd"
+      marker_actor: "Bevestigd door een actor"
+      marker_site: "Ter plaatse gezien"
+      leads_title: "Inrichtingssporen"
+
+    summary:
+      title: "In het kort"
+      why: "Wat het dossier vandaag telt. Geen enkel cijfer is geschat: alles komt uit de bronnen die verderop vermeld staan."
+      area: "op %{area} km² gemeente"
+      damage:
+        one: "gedateerd voorval van modder of overstroming"
+        other: "gedateerde voorvallen van modder of overstroming"
+      damage_since: "sinds %{year}"
+      damage_basins:
+        one: "in 1 deelstroomgebied"
+        other: "in %{count} deelstroomgebieden"
+      basins:
+        one: "deelstroomgebied, gelezen van stroomopwaarts naar stroomafwaarts"
+        other: "deelstroomgebieden, gelezen van stroomopwaarts naar stroomafwaarts"
+      expectations:
+        one: "verwachting die al in de plannen van de gemeente staat"
+        other: "verwachtingen die al in de plannen van de gemeente staan"
+      expectations_validated:
+        one: "waarvan 1 bevestigd door de administratie"
+        other: "waarvan %{count} bevestigd door de administratie"
+      actors:
+        one: "actor die al op de gemeente aan het werk is"
+        other: "actoren die al op de gemeente aan het werk zijn"
+      sources:
+        one: "1 brondocument"
+        other: "%{count} brondocumenten"
+      leads:
+        one: "inrichtingsspoor"
+        other: "inrichtingssporen"
+      rank_soil: "%{count} bodem"
+      rank_slow: "%{count} water vertragen"
+      rank_structure: "%{count} constructies"
+      act_first: "Waar eerst handelen"
+      act_first_none: "Nog geen enkel deelstroomgebied heeft voorrang: dateer de gekende schade (tabblad « Markeringen ») of bepaal de prioriteit van elk deelstroomgebied."
+      events:
+        one: "1 gedateerd voorval:"
+        other: "%{count} gedateerde voorvallen:"
+      derived: "Prioriteit afgeleid uit de gedateerde schade; het team kan ze bepalen."
+      upstream: "De schade zie je stroomafwaarts; u handelt eerst stroomopwaarts, in de deelstroomgebieden die erheen afwateren, en op de bodem van de percelen (winterbedekking, bewerkingsrichting) vóór elke constructie."
+      first_steps: "De eerste drie werven"
+      budget: "Ordegrootte van de kosten van de volgende stap"
+      progress_title: "Hoe ver de controle staat"
+      progress_start:
+        one: "1 element op kantoor gelezen, klaar om gecontroleerd te worden met wie de gemeente kent."
+        other: "%{count} elementen op kantoor gelezen, klaar om gecontroleerd te worden met wie de gemeente kent."
+      progress_checked:
+        one: "1 element op kantoor gelezen, waarvan %{checked} al gecontroleerd."
+        other: "%{count} elementen op kantoor gelezen, waarvan %{checked} al gecontroleerd."
+      progress_bar: "Ter plaatse gezien: %{site} · bevestigd door een actor: %{actor} · op kantoor gelezen: %{desk}"
+      legend_desk: "Op kantoor gelezen"
+      legend_actor: "Bevestigd door een actor"
+      legend_site: "Ter plaatse gezien"
+      next:
+        one: "Volgende stap"
+        other: "Volgende stappen"
+      next_meet:
+        one: "De vergadering met de actoren: 1 vraag klaar"
+        other: "De vergadering met de actoren: %{count} vragen klaar"
+      next_visit:
+        one: "Het bezoek: 1 plek om te gaan bekijken, liefst na een regenbui"
+        other: "Het bezoek: %{count} plekken om te gaan bekijken, liefst na een regenbui"
+      next_assign:
+        one: "Kiezen aan wie te vragen: 1 element zonder aanspreekpunt"
+        other: "Kiezen aan wie te vragen: %{count} elementen zonder aanspreekpunt"
+      from_ai:
+        one: "1 van de %{kept} elementen van het dossier werd voorgesteld door uw AI en daarna door het team aanvaard."
+        other: "%{count} van de %{kept} elementen van het dossier werden voorgesteld door uw AI en daarna één voor één door het team aanvaard."
+
   ai_journal:
     actions:
       list_territories: heeft de grondgebieden opgelijst
@@ -534,6 +625,7 @@ nl:
       propose_territory_updates: heeft wijzigingen voorgesteld in het dossier van een grondgebied
       propose_territory_deletions: heeft voorgesteld elementen uit een grondgebied te verwijderen
       withdraw_territory_drafts: heeft voorstellen uit een grondgebied ingetrokken
+
   mcp:
     tools:
       list_territories:
@@ -541,7 +633,7 @@ nl:
         description: "De grondgebieden van de teams van de gebruiker (module « Grondgebied »: een gemeente die in haar geheel wordt gelezen om te beslissen waar je ingrijpt): naam, team, oppervlakte in km², regio, gearchiveerd of niet, bewerkbaar of niet, en wat hun dossier per type bevat (actor, source, expectation, basin, marker, lead, request), met de voorstellen die nog wachten. Geef daarna de id door aan get_territory."
       get_territory:
         title: Een grondgebied lezen
-        description: "Een volledig grondgebied: grens van de gemeente in GeoJSON, omvang, middelpunt, lagen van de regio die hier leesbaar zijn (bodems, afstroming, gewestplan, landbouwpercelen, luchtfoto's sinds 1971…), terreinkaarten van het team in de gemeente (get_map leest ze), en het dossier per type: actor (wie er al werkt: te ontmoeten vóór elk opzoekwerk), basin (deelstroomgebied, de ontwerpeenheid: order 1 voor het hoogst gelegen, outlet, omtrek optioneel), source (gevonden document: link, auteur, datum, rechten, fragmenten), expectation (wat de gemeente al heeft goedgekeurd, met jaar en bronnen), marker (gedateerd en lokaliseerbaar feit, met bewijsniveau: computed, seen, confirmed, dat verification volgt), lead (inrichtingsspoor: rang soil, slow of structure, thema water of tree, grond, ordegrootte, antwoord van de landbouwer, wie het onderhoudt, beslissing van het college), request (document of inlichting te verkrijgen, bij wie, waar het staat). Elk behouden element draagt, als die er is, de wijziging die je hebt voorgesteld en die nog wacht (pending_update), en elke verwachting, elk deelstroomgebied, elke markering of elk spoor zijn controleniveau (verification: desk op kantoor gezien, actor bevestigd door een actor, site ter plaatse gezien). to_confirm ordent per actor wat op zijn advies wacht (by_actor, met de vraag om te stellen), wat alleen ter plaatse te controleren is (to_visit, met een punt) en wat nog niemand heeft om het aan te vragen (unassigned); confirmations_url is het blad om af te drukken voor de vergadering. properties_by_kind geeft de attributen van elk type en hun waarden. relief zegt hoe ver het reliëf van de gemeente staat, dat get_catchment bij de eerste oproep voorbereidt (status none, queued, running met progress, retrying met error en retry_at, failed met error, ready); research_grid zegt wat je op dit grondgebied moet zoeken en waar; rules geeft de regels van het notitieboek die je voorstellen moeten respecteren. Lees vóór je voorstelt ook get_design_guide met het hoofdstuk « territory »."
+        description: "Een volledig grondgebied: grens van de gemeente in GeoJSON, omvang, middelpunt, lagen van de regio die hier leesbaar zijn (bodems, afstroming, gewestplan, landbouwpercelen, luchtfoto's sinds 1971…), terreinkaarten van het team in de gemeente (get_map leest ze), en het dossier per type: actor (wie er al werkt: te ontmoeten vóór elk opzoekwerk), basin (deelstroomgebied, de ontwerpeenheid: order 1 voor het hoogst gelegen, outlet, omtrek optioneel), source (gevonden document: link, auteur, datum, rechten, fragmenten), expectation (wat de gemeente al heeft goedgekeurd, met jaar en bronnen), marker (gedateerd en lokaliseerbaar feit, met bewijsniveau: computed, seen, confirmed, dat verification volgt), lead (inrichtingsspoor: rang soil, slow of structure, thema water of tree, grond, ordegrootte, antwoord van de landbouwer, wie het onderhoudt, beslissing van het college), request (document of inlichting te verkrijgen, bij wie, waar het staat). Elk behouden element draagt, als die er is, de wijziging die je hebt voorgesteld en die nog wacht (pending_update), en elke verwachting, elk deelstroomgebied, elke markering of elk spoor zijn controleniveau (verification: desk op kantoor gezien, actor bevestigd door een actor, site ter plaatse gezien). to_confirm ordent per actor wat op zijn advies wacht (by_actor, met de vraag om te stellen), wat alleen ter plaatse te controleren is (to_visit, met een punt) en wat nog niemand heeft om het aan te vragen (unassigned); confirmations_url is het blad om af te drukken voor de vergadering. summary is waarmee het notitieboek opent: wat het dossier telt (gedateerde schade, verwachtingen, actoren, sporen, nooit een schatting), de deelstroomgebieden waar eerst te handelen (act_first: de prioriteit die het team gaf met haar reden, anders afgeleid uit de gedateerde schade) en hoe ver de controle staat. properties_by_kind geeft de attributen van elk type en hun waarden. relief zegt hoe ver het reliëf van de gemeente staat, dat get_catchment bij de eerste oproep voorbereidt (status none, queued, running met progress, retrying met error en retry_at, failed met error, ready); research_grid zegt wat je op dit grondgebied moet zoeken en waar; rules geeft de regels van het notitieboek die je voorstellen moeten respecteren. Lees vóór je voorstelt ook get_design_guide met het hoofdstuk « territory »."
       propose_territory_items:
         title: Voorstellen voor het dossier van een grondgebied
         description: "Plaatst als voorstellen wat je over een grondgebied hebt gevonden: te ontmoeten personen en organisaties (actor), documenten (source: properties.url, author, published_on, rights open, restricted of unknown, source_kind, excerpts: een lijst van enkele geciteerde zinnen, nooit het hele document), door de gemeente goedgekeurde verwachtingen (expectation: properties.year, source_ids), deelstroomgebieden (basin: properties.order vanaf stroomopwaarts, outlet; geometry Polygon optioneel), gedateerde en gelokaliseerde feiten (marker: geometry Point, properties.basin_id, occurred_on, proof, marker_kind, source_ids), inrichtingssporen (lead: properties.basin_id, rank, theme, land, magnitude, expectation_ids; geometry Point, LineString of Polygon), te verkrijgen documenten of inlichtingen (request: properties.request_kind document of info, from, actor_id, state to_ask, asked, received of refused). Een basin_id verwijst naar een deelstroomgebied van het dossier, voorstellen inbegrepen. Om naar een voorstel uit dezelfde oproep te verwijzen, geef het een ref (« b1 ») en gebruik basin_ref, actor_ref, source_ref, source_refs of expectation_refs in plaats van de id: deelstroomgebieden en hun markeringen vertrekken samen. Elk voorstel draagt zijn motivering (rationale): waar de informatie vandaan komt en waarom ze hier telt. Een berekende afstromingsas die op een vertelde overstroming valt, is een overeenkomst om te controleren (proof computed), nooit een bewijs. Dimensioneer geen enkele constructie: alleen een ordegrootte. De mens behoudt of weigert elk voorstel op de pagina van het grondgebied. Een dubbel (zelfde type en zelfde titel, of zelfde link) wordt geweigerd."
@@ -572,7 +664,7 @@ nl:
       territory_item_body: "Wat je moet weten, in een paar zinnen: samenvatting van een bron, waarom een spoor, wat er gebeurd is."
       territory_item_rationale: Waar de informatie vandaan komt (link, pagina, datum) en waarom ze telt voor dit grondgebied.
       territory_item_geometry: "GeoJSON in WGS84 [lengtegraad, breedtegraad]: Point voor een markering; Point, LineString of Polygon voor een spoor; Polygon voor een deelstroomgebied (optioneel). Niets voor de andere types. Op minder dan 5 km van de grens van het grondgebied."
-      territory_item_properties: "De attributen van het type (zie values in get_territory): actor → organization, function, met_on, contact; source → url, author, published_on, rights, source_kind, excerpts; expectation → year, source_ids, validated; basin → order (1 = het hoogst gelegen), outlet, paris_sector_ids (codes van de officiële sectoren, « DyGe163 »: de server voegt hun omtrek toe, samengevoegd als het er meerdere zijn, en berekent area_km2; geef dan geen geometry); marker → basin_id, occurred_on (« 2021-07-14 », « 2025-07 » of « 2025 »), occurred_precision (day, month, season of year: « zomer 2025 » = occurred_on 2025-07, occurred_precision season), proof, marker_kind, source_ids; lead → basin_id (zonder dat krijgt een geplaatste markering of spoor het deelstroomgebied van het dossier waarin het valt, basin_id_auto in het antwoord), rank, theme, land, magnitude, expectation_ids, seen_on_site, keeper {role, gestures, hours_per_year, agreement, lifespan_years}; request → request_kind, from, actor_id, state, asked_on, received_on, source_id. Controle, voor expectation, basin, marker en lead: verification (desk = op kantoor gezien, standaard; actor = bevestigd door een actor, met verified_by_id of verified_by, en verified_on; site = ter plaatse gezien, met verified_by en verified_on), confirm_with_id (de actor uit het dossier die het moet bevestigen) en confirm_question (de precieze vraag om te stellen). Om naar een voorstel uit dezelfde oproep te verwijzen: basin_ref, actor_ref, source_ref, source_refs, expectation_refs, confirm_with_ref, verified_by_ref (zijn ref). Andere sleutels worden genegeerd."
+      territory_item_properties: "De attributen van het type (zie values in get_territory): actor → organization, function, met_on, contact; source → url, author, published_on, rights, source_kind, excerpts; expectation → year, source_ids, validated; basin → order (1 = het hoogst gelegen), outlet, priority (high, medium of low: waar eerst te handelen) en priority_reason (waarom, in één zin), paris_sector_ids (codes van de officiële sectoren, « DyGe163 »: de server voegt hun omtrek toe, samengevoegd als het er meerdere zijn, en berekent area_km2; geef dan geen geometry); marker → basin_id, occurred_on (« 2021-07-14 », « 2025-07 » of « 2025 »), occurred_precision (day, month, season of year: « zomer 2025 » = occurred_on 2025-07, occurred_precision season), proof, marker_kind, source_ids; lead → basin_id (zonder dat krijgt een geplaatste markering of spoor het deelstroomgebied van het dossier waarin het valt, basin_id_auto in het antwoord), rank, theme, land, magnitude, expectation_ids, seen_on_site, keeper {role, gestures, hours_per_year, agreement, lifespan_years}; request → request_kind, from, actor_id, state, asked_on, received_on, source_id. Controle, voor expectation, basin, marker en lead: verification (desk = op kantoor gezien, standaard; actor = bevestigd door een actor, met verified_by_id of verified_by, en verified_on; site = ter plaatse gezien, met verified_by en verified_on), confirm_with_id (de actor uit het dossier die het moet bevestigen) en confirm_question (de precieze vraag om te stellen). Om naar een voorstel uit dezelfde oproep te verwijzen: basin_ref, actor_ref, source_ref, source_refs, expectation_refs, confirm_with_ref, verified_by_ref (zijn ref). Andere sleutels worden genegeerd."
       territory_item_ids: Id's van de in te trekken voorstellen (dossier in get_territory).
       territory_item_ref: Een korte naam voor dit voorstel (« b1 », « giser »), die een ander voorstel uit dezelfde oproep kan aanhalen (basin_ref, actor_ref, source_ref, source_refs, expectation_refs).
       territory_updates: De wijzigingen, één per element, elk met haar motivering.
@@ -620,4 +712,4 @@ nl:
       review_territory_updates: "De wijzigingen wachten op de pagina van het grondgebied (review_url), bovenaan het dossier: de persoon vinkt aan wat ze aanvaardt, veld per veld. Niets verandert zonder haar."
       review_territory_deletions: "De verwijderingen wachten op de pagina van het grondgebied (review_url): niets wordt verwijderd voordat de persoon het aanvaardt."
       review_territory_items: De voorstellen wachten op de pagina van het grondgebied (review_url), waar de persoon elk ervan behoudt of weigert. Zeg haar dat niets in het notitieboek komt zonder haar, en nodig haar uit om de markeringen en sporen ter plaatse te gaan bekijken voordat ze die aan het college toont.
-      territory_rules: "1. Je ontmoet eerst wie al op het grondgebied werkt (actor): het notitieboek verbindt hun werk, het doet het niet over. 2. Elke verwachting, bron en markering draagt haar bron en datum; een oud document is een verwachting die de administratie moet bevestigen. 3. Een berekende as die een verteld feit kruist, is een overeenkomst om te controleren (verification desk): alleen een actor (actor) of het terrein (site) bevestigt ze; proof volgt het niveau. 4. Eerst de bodem (rank soil: winterbedekking, bewerkingsrichting), dan vertragen bovenaan het stroomgebied (slow), dan de constructies (structure). 5. Alleen een ordegrootte, nooit een dimensionering; wanneer goederen of mensen blootgesteld zijn, verwijs naar een ingenieursbureau. 6. Een spoor op landbouwgrond (of op grond met onbekend statuut) komt pas in het notitieboek van het college na de ontmoeting met de landbouwer en zijn antwoord; het blijft een vage zone zolang hij geen ja heeft gezegd. Enige uitzondering, een bodempraktijk (rank soil): die komt erin zonder tracé en zonder een boerderij of perceel te noemen, en de openbare versie wacht op het ja. 7. Een spoor zonder beheerder is een wees. 8. Nooit de naam van een eigenaar uit het kadaster: alleen het type grond (public, agricultural, private). 9. Water lees je per deelstroomgebied, van stroomopwaarts naar stroomafwaarts: koppel elke markering en elk spoor aan zijn deelstroomgebied (basin_id). 10. Wat nog moet worden verkregen (een advies, een inventaris, een inlichting) is een request, met aan wie je het vraagt; eenmaal ontvangen wordt het document een bron (source_id). 11. Een behouden element is van de mensen: om het te verbeteren, stel je een wijziging voor (propose_territory_updates) of een verwijdering (propose_territory_deletions), nooit een dubbel. 12. Het sorteren op kantoor bevestigt alleen een samenhang: het team kent de gemeente vaak niet. Alles wat je voorstelt, blijft verification desk (op kantoor gezien); zet actor of site alleen als de persoon je zegt wie het heeft bevestigd of gezien, en wanneer (nooit op basis van een document of van je eigen berekening). Duid voor elk spoor, elke markering of verwachting de actor uit het dossier aan die het weet (confirm_with_id of confirm_with_ref) en de vraag om te stellen (confirm_question, één enkele, liefst gesloten). to_confirm ordent wat wacht per actor, en wat niemand behalve het terrein kan bevestigen (to_visit): stel de persoon voor om erheen te gaan. 13. Een spoor komt pas in de openbare versie van het notitieboek zodra een actor het heeft bevestigd of iemand het ter plaatse heeft gezien (verification actor of site)."
+      territory_rules: "1. Je ontmoet eerst wie al op het grondgebied werkt (actor): het notitieboek verbindt hun werk, het doet het niet over. 2. Elke verwachting, bron en markering draagt haar bron en datum; een oud document is een verwachting die de administratie moet bevestigen. 3. Een berekende as die een verteld feit kruist, is een overeenkomst om te controleren (verification desk): alleen een actor (actor) of het terrein (site) bevestigt ze; proof volgt het niveau. 4. Eerst de bodem (rank soil: winterbedekking, bewerkingsrichting), dan vertragen bovenaan het stroomgebied (slow), dan de constructies (structure). 5. Alleen een ordegrootte, nooit een dimensionering; wanneer goederen of mensen blootgesteld zijn, verwijs naar een ingenieursbureau. 6. Een spoor op landbouwgrond (of op grond met onbekend statuut) komt pas in het notitieboek van het college na de ontmoeting met de landbouwer en zijn antwoord; het blijft een vage zone zolang hij geen ja heeft gezegd. Enige uitzondering, een bodempraktijk (rank soil): die komt erin zonder tracé en zonder een boerderij of perceel te noemen, en de openbare versie wacht op het ja. 7. Een spoor zonder beheerder is een wees. 8. Nooit de naam van een eigenaar uit het kadaster: alleen het type grond (public, agricultural, private). 9. Water lees je per deelstroomgebied, van stroomopwaarts naar stroomafwaarts: koppel elke markering en elk spoor aan zijn deelstroomgebied (basin_id). 10. Wat nog moet worden verkregen (een advies, een inventaris, een inlichting) is een request, met aan wie je het vraagt; eenmaal ontvangen wordt het document een bron (source_id). 11. Een behouden element is van de mensen: om het te verbeteren, stel je een wijziging voor (propose_territory_updates) of een verwijdering (propose_territory_deletions), nooit een dubbel. 12. Het sorteren op kantoor bevestigt alleen een samenhang: het team kent de gemeente vaak niet. Alles wat je voorstelt, blijft verification desk (op kantoor gezien); zet actor of site alleen als de persoon je zegt wie het heeft bevestigd of gezien, en wanneer (nooit op basis van een document of van je eigen berekening). Duid voor elk spoor, elke markering of verwachting de actor uit het dossier aan die het weet (confirm_with_id of confirm_with_ref) en de vraag om te stellen (confirm_question, één enkele, liefst gesloten). to_confirm ordent wat wacht per actor, en wat niemand behalve het terrein kan bevestigen (to_visit): stel de persoon voor om erheen te gaan. 13. Een spoor komt pas in de openbare versie van het notitieboek zodra een actor het heeft bevestigd of iemand het ter plaatse heeft gezien (verification actor of site). 14. Noem nooit een privépersoon in een titel of beschrijving: duid haar aan met haar functie en organisatie (« milieuadviseur van de gemeente »). 15. Deze module richt zich tot gemeenten en overheden: alles wat je in het dossier schrijft en de vragen om te stellen (confirm_question) gebruiken « u ». 16. Een prioriteit van een deelstroomgebied (priority) stel je voor met haar reden (priority_reason) uit het dossier: gedateerde schade, gestemde verwachtingen, stroomopwaarts van een getroffen dorp; zonder reden laat je het notitieboek ze afleiden uit de schade."

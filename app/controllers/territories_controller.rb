@@ -57,7 +57,8 @@ class TerritoriesController < ApplicationController
       canEdit: @territory.editable_by?(Current.user),
       moduleGranted: @territory.organization.territory_module?,
       relief: Relief::TerritoryRelief.new(@territory).state,
-      verification: TerritoryConfirmations.new(@territory).counts
+      verification: TerritoryConfirmations.new(@territory).counts,
+      summary: TerritoryNotebook.new(@territory).summary
     }
   end
 

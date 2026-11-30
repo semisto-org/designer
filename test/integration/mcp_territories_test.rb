@@ -34,6 +34,9 @@ class McpTerritoriesTest < ActionDispatch::IntegrationTest
     assert_equal TerritoryItem::REQUEST_STATES, data["properties_by_kind"]["request"]["state"]
     assert_includes data["values"]["proof"], "confirmed"
     assert_match(/concordance/, data["rules"])
+    assert_equal %w[high medium low], data["properties_by_kind"]["basin"]["priority"]
+    assert_equal({ "count" => 0, "since" => nil, "basins" => 0 }, data["summary"]["damage"])
+    assert_equal [], data["summary"]["act_first"]
   end
 
   test "propose_territory_items lays drafts, refuses what is off the territory or already there" do

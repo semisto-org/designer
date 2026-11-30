@@ -65,14 +65,14 @@ export function UpdateReview({ item, update, territoryId, canEdit, titles }: {
 
   return (
     <div className="mt-3 rounded-xl bg-humus-50/70 p-3 ring-1 ring-humus-200">
-      <p className="flex items-center gap-1.5 text-sm font-medium text-humus-800">
+      <p className="flex items-center gap-1.5 text-base font-medium text-humus-800">
         <Sparkles className="h-4 w-4" aria-hidden />{update.deletion ? u('deletion') : u('pending')}
       </p>
       {!update.deletion && (
         <ul className="mt-2 grid gap-1.5">
           {update.changes.map((change) => (
             <li key={change.field}>
-              <label className="flex items-start gap-2 text-sm text-loam-700">
+              <label className="flex items-start gap-2 text-base text-loam-700">
                 <input
                   type="checkbox" className="mt-1" disabled={!canEdit} checked={chosen.includes(change.field)}
                   onChange={(e) => setChosen((list) => (e.target.checked ? [...list, change.field] : list.filter((f) => f !== change.field)))}
@@ -88,7 +88,7 @@ export function UpdateReview({ item, update, territoryId, canEdit, titles }: {
         </ul>
       )}
       {update.supersededBy && (
-        <div className="mt-2 text-sm text-loam-700">
+        <div className="mt-2 text-base text-loam-700">
           <p className="font-medium text-loam-900">{u('superseded_by')}</p>
           <ul className="mt-1 grid gap-0.5">
             {update.supersededBy.map((r) => <li key={r.id}>{r.title ?? `#${r.id}`} · {u(`replacement_status.${r.status === 'rejected' ? 'removed' : r.status}`)}</li>)}
@@ -96,7 +96,7 @@ export function UpdateReview({ item, update, territoryId, canEdit, titles }: {
           {update.blocked && <p className="mt-1 text-humus-800">{u('superseded_waiting')}</p>}
         </div>
       )}
-      <p className="mt-2 text-sm text-loam-700">
+      <p className="mt-2 text-base text-loam-700">
         <span className="font-medium text-humus-800">{t('territories.show.drafts.rationale')} : </span>{update.rationale}
       </p>
       {canEdit && (
