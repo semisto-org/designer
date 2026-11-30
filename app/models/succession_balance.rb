@@ -8,7 +8,10 @@
 # (Relief::GrowingPlants): a plant still to plant goes in today, a support
 # plant leaves `support_until` years after its planting. A year is read in
 # its middle. Only trees and shrubs count (the ratio is about the woody
-# layers), and hedge and ornamental plants count on neither side.
+# layers), and hedge and ornamental plants count on neither side. A palette
+# target larger than what is drawn counts too, the rest going in today: the
+# budget reads the same rule (PlantPalette.budget_quantity), so 4 alders
+# chosen as support but not drawn yet are 4 support plants.
 class SuccessionBalance
   YEARS = [ 1, 5, 15, 30 ].freeze
   # Palette roles that are neither support nor production.
@@ -39,7 +42,9 @@ class SuccessionBalance
       supportTotal: plants.select(&:support).sum(&:count),
       productiveTotal: plants.reject(&:support).sum(&:count),
       actions: actions(plants),
-      advice: advice(years)
+      advice: advice(years),
+      # The wild plants of « Sol » that say the soil is compacted or poor.
+      poorSoilPlants: poor_soil_plants
     }
   end
 
@@ -71,7 +76,19 @@ class SuccessionBalance
         Plant.new(support:, start:, until: (feature.support_until if support && !long_ago),
                   planted: feature.planted?, training: feature.plant_training, count: 1)
       end
-      points + patch_rows
+      points + patch_rows + target_rows
+    end
+
+    # The palette's targets beyond what the map has drawn (points and patches).
+    def target_rows
+      start = years_since_origin(today)
+      quantities.palette.reject(&:draft?).filter_map do |item|
+        missing = item.target_count.to_i - quantities.planned_for(item.key)
+        next unless missing.positive?
+        support = PlantableFeature::SUPPORT_ROLES.include?(item.role)
+        next if (!support && NEITHER.include?(item.role)) || !WOODY.include?(quantities.strata_for(item.key))
+        Plant.new(support:, start:, until: nil, planted: false, training: nil, count: missing)
+      end
     end
 
     # A patch's lines have no planting date: they go in today and stay.
@@ -114,12 +131,21 @@ class SuccessionBalance
       ].compact
     end
 
+    def poor_soil_plants = @poor_soil_plants ||= PlantFit::Site.new(map).poor_soil_plants
+
+    # On a soil its wild plants call compacted or poor, Semisto's rule asks
+    # for one support plant for one or two productive ones: below a third,
+    # the companion says so, naming those plants.
+    POOR_SOIL_START = 0.33
+
     def advice(years)
       first = years.first
       late = years.find { |y| y[:year] == 15 }
+      poor = poor_soil_plants.present?
       [
-        ("no_support" if first[:support].zero? && first[:productive].positive?),
-        ("few_support" if first[:support].positive? && first[:share] && first[:share] < LOW_START),
+        (poor ? "no_support_poor_soil" : "no_support" if first[:support].zero? && first[:productive].positive?),
+        ("few_support_poor_soil" if poor && first[:support].positive? && first[:share] && first[:share] < POOR_SOIL_START),
+        ("few_support" if !poor && first[:support].positive? && first[:share] && first[:share] < LOW_START),
         ("support_stays" if late[:share] && late[:share] > HIGH_LATE)
       ].compact
     end

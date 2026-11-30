@@ -75,6 +75,8 @@ export function SiteSummary({ data, mapId }: { data: Pick<PaletteSuggestions, 's
   const excluded = (['hardiness', 'invasive', 'toxic'] as const)
     .filter((key) => data.excluded[key] > 0)
     .map((key) => t(`palette.fit.excluded_${key}`, { count: data.excluded[key] }))
+  // What the wild plants noted in « Sol » say: the soil step feeds the palette.
+  const hints = data.site.soilHints ?? []
   const missing = !data.site.signals.exposure || !(data.site.signals.moisture || data.site.signals.soil_type || data.site.signals.ph)
   return (
     <div className="mb-2 space-y-1 text-sm text-loam-600">
@@ -86,6 +88,18 @@ export function SiteSummary({ data, mapId }: { data: Pick<PaletteSuggestions, 's
               {i > 0 && ' · '}
               {signal.values.map((v) => siteValue(key, v)).join(', ')}
               <span className="text-loam-400"> ({t(`palette.fit.origins.${signal.origin}`)})</span>
+            </span>
+          ))}
+        </p>
+      )}
+      {hints.length > 0 && (
+        <p>
+          {t('palette.fit.soil_hints_intro')}{' '}
+          {hints.map((hint, i) => (
+            <span key={hint.key}>
+              {i > 0 && ' · '}
+              {t(`palette.fit.soil_hints.${hint.key}`)}
+              <span className="text-loam-400"> ({hint.plants.join(', ')}{hint.unverified ? `, ${t('palette.fit.soil_hint_unverified')}` : ''})</span>
             </span>
           ))}
         </p>

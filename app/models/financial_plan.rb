@@ -18,8 +18,8 @@ class FinancialPlan < ApplicationRecord
   before_validation { self.schema_version = SCHEMA_VERSION }
 
   # A new plan for a map, prefilled with what the map already knows: its
-  # area and one line per plant of the map (quantity, names). Yields and
-  # prices stay empty for the user to fill in.
+  # area and one line per plant of the map (quantity, names, the palette's
+  # price). Yields stay empty for the user to fill in.
   def self.build_for(map, inventory: MapPlantInventory.new(map))
     plan = new(map:)
     area_ha = map.area_m2 && (map.area_m2 / 10_000.0).round(4)
@@ -45,16 +45,20 @@ class FinancialPlan < ApplicationRecord
   end
 
   # Brings the plants of the map into the plan: new plants get a line,
-  # existing lines (matched by source key) get the map's quantity; every
-  # other value the user entered is kept. Returns { added:, updated: }.
+  # existing lines (matched by source key) get the map's quantity (drawn, or
+  # the palette's target when it asks for more) and, when they have none,
+  # the palette's price; every other value the user entered is kept. Returns { added:, updated: }.
   def sync_species(inventory)
     document = typed_inputs
     lines = document.species.index_by(&:source_key)
     added = updated = 0
     inventory.lines.each do |plant|
       if (line = lines[plant.key])
-        next if line.quantity == plant.quantity
+        # The palette's price fills a line that has none; a price typed here stays.
+        price = line.unit_price.nil? && plant.unit_price
+        next if line.quantity == plant.quantity && !price
         line.quantity = plant.quantity
+        line.unit_price = plant.unit_price if price
         updated += 1
       else
         document.species << Schema::SpeciesLine.from(species_attributes(plant))
@@ -72,6 +76,7 @@ class FinancialPlan < ApplicationRecord
         "name" => plant.name,
         "latin_name" => plant.latin_name,
         "quantity" => plant.quantity,
+        "unit_price" => plant.unit_price,
         "planting_year" => 1,
         "first_harvest_age" => catalogue_value(plant.species, :production_start_year),
         "full_production_age" => catalogue_value(plant.species, :maturity_years)

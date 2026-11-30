@@ -67,6 +67,21 @@ class FinancialPlanTest < ActiveSupport::TestCase
     assert_equal({ added: 0, updated: 0 }, plan.sync_species(inventory))
   end
 
+  test "the palette's target and price flow into the plan; a price typed in the plan stays" do
+    apple = plant_species(:apple)
+    item = @map.palette_items.create!(species: apple, target_count: 12, unit_price: 18)
+    @map.features.create!(layer: "plants", kind: "plant", geometry: point(lng: 4.9002, lat: 50.3401), properties: { "species_id" => apple.id })
+    line = FinancialPlan.build_for(@map).inputs["species"].find { _1["source_key"] == "palette-#{item.id}" }
+    assert_equal [ 12, 18.0 ], line.values_at("quantity", "unit_price")
+
+    plan = FinancialPlan.create!(map: @map, inputs: { "species" => [ { "source_key" => "palette-#{item.id}", "name" => "Pommier", "quantity" => 12 } ] })
+    assert_equal({ added: 0, updated: 1 }, plan.sync_species(MapPlantInventory.new(@map)))
+    assert_equal 18.0, plan.inputs["species"].first["unit_price"]
+    item.update!(unit_price: 25)
+    plan.sync_species(MapPlantInventory.new(@map))
+    assert_equal 18.0, plan.inputs["species"].first["unit_price"]
+  end
+
   test "result uses the map area when the plan has none" do
     plan = FinancialPlan.new(map: @map, inputs: { "variable_costs" => [ { "basis" => "per_ha", "rate" => 1000 } ] })
     assert_in_delta 3700.0, plan.result.years.first.variable_costs, 0.01

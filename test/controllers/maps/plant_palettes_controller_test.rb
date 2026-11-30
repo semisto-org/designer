@@ -15,9 +15,41 @@ class Maps::PlantPalettesControllerTest < ActionDispatch::IntegrationTest
     props = response.parsed_body["props"]
     assert_equal "maps/plant_palettes/show", response.parsed_body["component"]
     assert_equal [ "Chantier mars" ], props["views"].map { _1["name"] }
-    assert_equal 4, props["presets"].size
+    # A reader gets neither the price views nor the price columns.
+    assert_equal %w[base follow_up], props["presets"].map { _1["key"] }
+    assert_empty props.dig("schema", "columns") & PlantPaletteView::INTERNAL_COLUMNS
     assert_equal false, props["canEdit"]
     assert_equal 1, props["rows"].find { _1["speciesId"] == @apple.id }["planned"]
+  end
+
+  test "the purchase prices and suppliers stay with the designers, readers never get them" do
+    @map.palette_items.create!(species: @apple, unit_price: 18, supplier: "Pépinière du Bocq", target_count: 12)
+    PlantPaletteView.create!(map: @map, name: "Commande", settings: { columns: %w[name supplier unit_price amount], group_by: "supplier", filters: { supplier: "Pépinière du Bocq" } })
+
+    sign_in_as users(:alice)
+    get map_plant_palette_path(@map), headers: inertia_headers
+    props = response.parsed_body["props"]
+    row = props["rows"].find { _1["speciesId"] == @apple.id }
+    assert_equal 12, row["targetCount"]
+    assert_nil row["unitPrice"]
+    assert_nil row["supplier"]
+    view = props["views"].first["settings"]
+    assert_equal [ "name" ], view["columns"]
+    assert_equal "none", view["group_by"]
+    assert_nil view.dig("filters", "supplier")
+    get map_plant_palette_path(@map), as: :json
+    assert_nil response.parsed_body["rows"].find { _1["speciesId"] == @apple.id }["unitPrice"]
+    get map_palette_items_path(@map), as: :json
+    refute response.parsed_body["items"].first.key?("unitPrice")
+    get map_planting_path(@map), as: :json
+    refute response.parsed_body["palette"].first.key?("supplier")
+
+    sign_in_as users(:michael)
+    get map_plant_palette_path(@map), headers: inertia_headers
+    props = response.parsed_body["props"]
+    assert_equal [ 18.0, "Pépinière du Bocq" ], props["rows"].find { _1["speciesId"] == @apple.id }.values_at("unitPrice", "supplier")
+    assert_equal 4, props["presets"].size
+    assert_equal %w[name supplier unit_price amount], props["views"].first.dig("settings", "columns")
   end
 
   test "the page carries what the editor's sheet of a plant needs" do

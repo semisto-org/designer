@@ -73,4 +73,23 @@ class SuccessionBalanceTest < ActiveSupport::TestCase
     first = SuccessionBalance.new(Map.find(@map.id)).as_json[:years].first
     assert_equal [ 3, 6 ], [ first[:support], first[:productive] ]
   end
+
+  test "a palette target beyond what is drawn counts, as the budget does" do
+    @map.palette_items.find_by(species: plant_species(:alder)).update!(target_count: 4)
+    plant!(plant_species(:apple))
+    data = balance
+    assert_equal 4, data[:supportTotal]
+    assert_equal 1, data[:productiveTotal]
+    assert_not_includes data[:advice], "no_support"
+  end
+
+  test "on a soil its wild plants call compacted, the advice names them and asks for more support" do
+    @map.bioindicator_observations.create!(catalog_key: "plantain_majeur", abundance: "frequent")
+    3.times { plant!(plant_species(:apple)) }
+    data = balance
+    assert_equal [ "no_support_poor_soil" ], data[:advice]
+    assert_equal [ "Plantain majeur" ], data[:poorSoilPlants]
+    plant!(plant_species(:alder))
+    assert_equal [ "few_support_poor_soil" ], balance[:advice]
+  end
 end

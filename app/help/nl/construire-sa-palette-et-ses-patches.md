@@ -34,7 +34,7 @@ Om breder te zoeken, kun je de catalogus **Planten** filteren op laag, groeiwijz
 
 Lijkt een fiche je fout, een vaste plant van 40 cm die bij de struiken staat, een grootte die niet klopt met wat je bij jou ziet? Tik op de fiche van de plant op **Een correctie voorstellen**: kies wat er fout is, geef de juiste waarde en, als je die hebt, de pagina die het zegt. Iemand van Semisto leest elk voorstel na voor de fiche verandert. Je AI kan ook correcties voorstellen, met haar bron.
 
-Voor elke soort van de plantenlijst kun je met **Bewerken** haar laag op dit terrein preciseren, haar rol (voedend, vruchtbaarheid, pionier, haag…), een doel voor het aantal planten en je notities. Het **Evenwicht van de lagen** toont hoeveel planten er op elke etage gepland zijn.
+Voor elke soort van de plantenlijst kun je met **Bewerken** haar laag op dit terrein preciseren, haar rol (voedend, vruchtbaarheid, pionier, haag…), een doel voor het aantal planten en je notities. Het **Evenwicht van de lagen** toont hoeveel planten er op elke etage gepland zijn. Soorten die al op de kaart getekend zijn maar nog niet in de plantenlijst staan, vind je onder **Op de kaart, nog niet in de plantenlijst**: met **Toevoegen aan de plantenlijst** geef je ze een rol, een doel en een prijs. De **Suggesties voor dit terrein** lezen ook je indicatorplanten uit het tabblad **Bodem**: wijzen die op een verdichte of arme bodem, dan komen de stikstofbinders eerst.
 
 Je kunt ook [je AI koppelen](/help/connecter-son-ia): ze zoekt in dezelfde catalogus en stelt je soorten voor volgens je doelen.
 

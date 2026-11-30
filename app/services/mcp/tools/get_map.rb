@@ -476,7 +476,8 @@ module Mcp
               latin_name: item.variety&.full_latin_name || item.species.latin_name,
               strata: item.effective_strata, role: item.role, target_count: item.target_count, notes: item.notes,
               planned:, planted:, to_plant: [ planned - planted, 0 ].max,
-              unit_price_eur: item.unit_price&.to_f, supplier: item.supplier, size: item.size,
+              # Purchase terms stay with the designers: a reader is often the client.
+              unit_price_eur: (item.unit_price&.to_f if editor?), supplier: (item.supplier if editor?), size: item.size,
               excluded_by: row[:excludedBy].presence
             }.compact
           end
@@ -484,8 +485,9 @@ module Mcp
 
         # What the plants with a price cost: what is left to buy (not yet in
         # the ground) and the whole, as the palette page header shows them
-        # (plants drawn on the map, else the palette's target).
+        # (plants drawn on the map, or the target when it asks for more).
         def palette_budget(map)
+          return nil unless editor?
           priced = palette_rows(map).select { _1[:unitPrice] }
           return nil if priced.empty?
           {

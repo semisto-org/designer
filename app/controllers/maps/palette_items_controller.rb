@@ -11,7 +11,7 @@ module Maps
     before_action :set_draft, only: %i[accept reject]
 
     def index
-      render json: { items: @map.palette_items.includes(species: :common_names, variety: %i[common_names species]).map(&:as_json) }
+      render json: { items: @map.palette_items.includes(species: :common_names, variety: %i[common_names species]).map { _1.as_json(prices: PaletteItem.internal_for?(@role)) } }
     end
 
     def suggestions

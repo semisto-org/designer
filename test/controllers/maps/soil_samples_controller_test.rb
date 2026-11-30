@@ -24,6 +24,10 @@ class Maps::SoilSamplesControllerTest < ActionDispatch::IntegrationTest
     get map_soil_samples_path(@map), as: :json
     assert_response :success
     assert_equal [ sample.id ], response.parsed_body["samples"].map { |s| s["id"] }
+    # The notes are the designer's, never the client's.
+    sample.update!(notes: "Analyse offerte, ne pas le dire au client")
+    get map_soil_samples_path(@map), as: :json
+    assert_nil response.parsed_body["samples"].first["notes"]
 
     post map_soil_samples_path(@map), params: { soil_sample: { label: "Non" } }, as: :json
     assert_response :forbidden

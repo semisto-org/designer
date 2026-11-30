@@ -47,7 +47,7 @@ export function SuccessionBalance({ data }: { data: SuccessionBalanceData | unde
         </span>
       </p>
       {data.advice.map((key) => (
-        <p key={key} className="mt-2 rounded-lg bg-humus-50 p-2 text-sm text-humus-900">{t(`palette.succession.advice.${key}`)}</p>
+        <p key={key} className="mt-2 rounded-lg bg-humus-50 p-2 text-sm text-humus-900">{t(`palette.succession.advice.${key}`, { plants: (data.poorSoilPlants ?? []).join(', ') })}</p>
       ))}
       {data.actions.length > 0 && (
         <div className="mt-3">

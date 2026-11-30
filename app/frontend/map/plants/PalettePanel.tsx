@@ -81,6 +81,19 @@ export default function PalettePanel() {
     }
   }
 
+  // A species already drawn on the map joins the palette, to get a role, a target and a price.
+  async function addDrawn(speciesId: number, varietyId: number | null) {
+    try {
+      const r = await api<{ item: PaletteItem; planting: PlantingState }>(`/maps/${mapId}/palette_items`, {
+        method: 'POST', body: { palette_item: { species_id: speciesId, variety_id: varietyId } },
+      })
+      setPlanting(mapId, r.planting)
+      editor.notify(t('palette.added', { name: r.item.name }))
+    } catch (e) {
+      editor.notify(e instanceof ApiError ? e.message : t('palette.load_error'), 'error')
+    }
+  }
+
   async function remove(item: PaletteItem) {
     if (!window.confirm(t('palette.confirm_remove', { name: item.name }))) return
     try {
@@ -116,6 +129,7 @@ export default function PalettePanel() {
   if (error) return <p className="text-sm text-clay-500">{t('palette.load_error')}</p>
   if (!data) return <p className="text-sm text-loam-400">{t('common.loading')}</p>
 
+  const onMap = (data.onMap ?? []).filter((row) => matchesPalette({ name: row.name, latinName: row.latinName, species: { commonName: row.name, latinName: row.latinName } }, q))
   const groups = STRATA.map((strata) => ({ strata, items: matches.filter((i) => i.effectiveStrata === strata) }))
     .filter((g) => g.items.length > 0)
 
@@ -148,7 +162,7 @@ export default function PalettePanel() {
         {groups.length === 0 ? (
           q
             ? <p className="text-sm text-loam-600">{t('palette.not_in_palette', { query: q })}</p>
-            : <p className="rounded-lg border border-dashed border-loam-300 p-3 text-sm text-loam-500">{t('palette.empty')}</p>
+            : <p className="rounded-lg border border-dashed border-loam-300 p-3 text-sm text-loam-500">{t(onMap.length > 0 ? 'palette.empty_with_map' : 'palette.empty')}</p>
         ) : (
           <div className="space-y-3">
             {groups.map(({ strata, items }) => (
@@ -193,6 +207,28 @@ export default function PalettePanel() {
           </div>
         )}
       </section>
+
+      {onMap.length > 0 && (
+        <section>
+          <h3 className="mb-1 text-sm font-semibold uppercase tracking-wide text-loam-500">{t('palette.on_map.title')}</h3>
+          <ul className="divide-y divide-loam-100">
+            {onMap.map((row) => (
+              <li key={`${row.speciesId}-${row.varietyId ?? ''}`} className="flex items-center gap-2 py-1.5">
+                <StrataDot strata={row.strata} />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-medium text-loam-800">{row.name}</p>
+                  <p className="truncate text-sm text-loam-500"><i>{row.latinName}</i> · {t('palette.on_map.count', { count: row.planned })}</p>
+                </div>
+                {editor.canEdit && (
+                  <Button type="button" size="sm" variant="secondary" onClick={() => void addDrawn(row.speciesId, row.varietyId)}>
+                    <Plus className="h-4 w-4" aria-hidden />{t('palette.on_map.add')}
+                  </Button>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {editor.canEdit && q.length >= 2 && !showCatalogue && (
         <button type="button" onClick={() => setCatalogueAsked(true)} className="inline-flex items-start gap-1.5 text-left text-sm font-medium text-prune-700 underline-offset-2 hover:underline">
@@ -411,7 +447,7 @@ function PaletteItemForm({ item, onRemove, onDone }: { item: PaletteItem; onRemo
           {ROLES.map((r) => <option key={r} value={r}>{t(`palette.roles.${r}`)}</option>)}
         </Select>
       </Field>
-      <Field label={t('palette.target_count')} error={errors.target_count}>
+      <Field label={t('palette.target_count')} hint={t('palette.target_count_hint')} error={errors.target_count}>
         <Input type="number" min={1} inputMode="numeric" value={target} onChange={(e) => setTarget(e.target.value)} />
       </Field>
       <Field label={t('palette.notes')}>

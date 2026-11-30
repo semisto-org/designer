@@ -34,7 +34,7 @@ Pour chercher plus largement, le catalogue **Plantes** se filtre par strate, por
 
 Une fiche te semble fausse, une vivace de 40 cm rangée parmi les arbustes, une taille qui ne colle pas avec ce que tu vois chez toi ? Sur la fiche de la plante, touche **Suggérer une correction** : choisis ce qui est faux, donne la bonne valeur et, si tu l'as, la page qui la dit. Une personne de Semisto relit chaque suggestion avant de changer la fiche. Ton IA peut aussi en suggérer, avec sa source.
 
-Pour chaque espèce de la palette, **Modifier** permet de préciser sa strate sur ce terrain, son rôle (nourricière, fertilité, pionnière, haie…), un objectif de nombre de plants et tes notes. L'**Équilibre des strates** montre combien de plants sont prévus à chaque étage.
+Pour chaque espèce de la palette, **Modifier** permet de préciser sa strate sur ce terrain, son rôle (nourricière, fertilité, pionnière, haie…), un objectif de nombre de plants et tes notes. L'**Équilibre des strates** montre combien de plants sont prévus à chaque étage. Les espèces déjà dessinées sur la carte mais pas encore dans la palette sont listées sous **Sur la carte, pas encore dans la palette** : **Ajouter à la palette** leur donne un rôle, un objectif et un prix. Les **Suggestions pour ce terrain** lisent aussi tes plantes indicatrices de l'onglet **Sol** : si elles disent un sol tassé ou pauvre, les fixatrices d'azote viennent d'abord.
 
 Tu peux aussi [connecter ton IA](/help/connecter-son-ia) : elle cherche dans le même catalogue et te suggère des espèces selon tes objectifs.
 

@@ -17,6 +17,11 @@ class PlantPaletteView < ApplicationRecord
   ROLES = PaletteItem::ROLES
   STRATA = PlantVocabulary::STRATA
   MAX_VIEWS = 30
+  # What someone who only reads the map never sees (PaletteItem::INTERNAL_FIELDS):
+  # the designer's purchase prices and suppliers, and the views built on them.
+  INTERNAL_COLUMNS = %w[supplier unit_price amount amount_to_plant].freeze
+  INTERNAL_GROUPS = %w[supplier].freeze
+  INTERNAL_PRESETS = %w[budget shopping].freeze
 
   belongs_to :map, touch: true
   belongs_to :created_by, class_name: "User", optional: true
@@ -62,12 +67,34 @@ class PlantPaletteView < ApplicationRecord
   end
 
   # The built-in views, in the order of the file, ready for the page.
-  def self.presets_json
-    PRESETS.map { |key, settings| { key:, name: I18n.t("plant_palette.presets.#{key}"), settings: clean_settings(settings) } }
+  # `prices: false` (a reader) leaves out the views made of prices.
+  def self.presets_json(prices: true)
+    PRESETS.filter_map do |key, settings|
+      next if !prices && INTERNAL_PRESETS.include?(key)
+      { key:, name: I18n.t("plant_palette.presets.#{key}"), settings: for_reader(clean_settings(settings), prices:) }
+    end
   end
 
-  def as_json(*)
-    { id:, name:, settings:, position: }
+  # The columns and groups the page offers.
+  def self.schema_json(prices: true)
+    return { columns: COLUMNS, groups: GROUPS } if prices
+    { columns: COLUMNS - INTERNAL_COLUMNS, groups: GROUPS - INTERNAL_GROUPS }
+  end
+
+  # Settings as a reader gets them: no price or supplier column, group or filter.
+  def self.for_reader(settings, prices: false)
+    return settings if prices
+    settings.merge(
+      "columns" => settings["columns"] - INTERNAL_COLUMNS,
+      "group_by" => INTERNAL_GROUPS.include?(settings["group_by"]) ? "none" : settings["group_by"],
+      "sort" => INTERNAL_COLUMNS.include?(settings.dig("sort", "key")) ? { "key" => "name", "dir" => "asc" } : settings["sort"],
+      "filters" => settings["filters"].merge("supplier" => nil)
+    )
+  end
+
+  def as_json(options = nil)
+    prices = !(options.is_a?(Hash) && options[:prices] == false)
+    { id:, name:, settings: self.class.for_reader(settings, prices:), position: }
   end
 
   private

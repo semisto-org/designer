@@ -70,13 +70,21 @@ class PaletteItem < ApplicationRecord
     end
   end
 
-  def as_json(*)
-    {
+  # The nursery's price and the supplier are the designer's purchase terms:
+  # the people who only read the map (the client, the household) never get
+  # them. `prices: false` leaves them out.
+  INTERNAL_FIELDS = %i[unitPrice supplier].freeze
+
+  def self.internal_for?(role) = %w[owner editor].include?(role.to_s)
+
+  def as_json(options = nil)
+    json = {
       id:, speciesId: species_id, varietyId: variety_id, strata:, effectiveStrata: effective_strata,
       role:, notes:, targetCount: target_count, unitPrice: unit_price&.to_f, supplier:, size:, position:, status:, source:, rationale:,
       name: display_name, latinName: latin_name, newVariety: variety_name.present?,
       species: species.summary_json, variety: variety&.summary_json
     }
+    options.is_a?(Hash) && options[:prices] == false ? json.except(*INTERNAL_FIELDS) : json
   end
 
   private

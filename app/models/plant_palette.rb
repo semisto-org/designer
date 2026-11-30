@@ -19,24 +19,31 @@ class PlantPalette
 
   attr_reader :map
 
-  # The budget counts the plants drawn on the map or, while none is drawn
-  # (a hedge or a bed still to detail), the palette's target; as
-  # budgetQuantity in app/frontend/palette/table.ts.
+  # The budget counts what the project aims at: the plants drawn on the map,
+  # or the palette's target when it asks for more (12 apple trees wanted,
+  # one drawn so far: 12). The palette panel, the succession balance and the
+  # financial plan read the same rule; as budgetQuantity in
+  # app/frontend/palette/table.ts.
   def self.budget_quantity(row)
-    budgets_target?(row) ? row[:targetCount] : row[:planned].to_i
+    [ row[:planned].to_i, row[:targetCount].to_i ].max
   end
 
-  # What is still to buy: planned and not in the ground, else the target
-  # minus what is in the ground.
+  # What is still to buy: the budget's plants not yet in the ground.
   def self.to_buy_quantity(row)
-    budgets_target?(row) ? [ row[:targetCount] - row[:planted].to_i, 0 ].max : [ row[:planned].to_i - row[:planted].to_i, 0 ].max
+    [ budget_quantity(row) - row[:planted].to_i, 0 ].max
   end
 
-  def self.budgets_target?(row) = row[:planned].to_i.zero? && row[:targetCount].to_i.positive?
+  # The target asks for more plants than the map has drawn.
+  def self.budgets_target?(row) = row[:targetCount].to_i > row[:planned].to_i
 
-  def initialize(map)
+  # `prices: false` for someone who only reads the map (the client, the
+  # household): no price, supplier or amount (PaletteItem::INTERNAL_FIELDS).
+  def initialize(map, prices: true)
     @map = map
+    @prices = prices
   end
+
+  def prices? = @prices
 
   def quantities = @quantities ||= map.planted_quantities
 
@@ -132,7 +139,7 @@ class PlantPalette
         name: variety ? (variety.common_name || "#{species.common_name || species.latin_name} '#{variety.name}'") : (species.common_name || species.latin_name),
         commonName: species.common_name, latinName: variety ? variety.full_latin_name : species.latin_name, varietyName: variety&.name,
         strata:, plantType: species.plant_type, role: item&.role, notes: item&.notes, targetCount: item&.target_count,
-        unitPrice: item&.unit_price&.to_f, supplier: item&.supplier, size: item&.size,
+        unitPrice: (item&.unit_price&.to_f if @prices), supplier: (item&.supplier if @prices), size: item&.size,
         existing: existing_count(key), planned: slot.planned, isolated: slot.isolated, composed: slot.composed,
         placed: slot.placed, planted: slot.planted, patches: slot.patch_ids.size,
         heightM: species.adult_height(strata).metres, spreadM: species.adult_spread(strata).metres,

@@ -474,6 +474,7 @@ nl:
         patches: je plantvakken
         sheet: projectfiche
         soil_samples: bodemanalyse
+        bioindicators: je indicatorplanten
       excluded: "Meteen uitgesloten: %{list}."
       excluded_hardiness:
         one: "%{count} minder winterhard dan je klimaat"
@@ -489,8 +490,18 @@ nl:
         invasive: Hier invasief
         toxic: Giftig voor je naasten of je dieren
       more: "Geef je plantvakken een standplaats en beschrijf je bodem in de %{sheet}: de suggesties houden er dan rekening mee."
+      soil_hints_intro: "Wat je indicatorplanten zeggen (tabblad Bodem):"
+      soil_hint_unverified: na te kijken
+      soil_hints:
+        compaction: verdichte bodem
+        nitrogen_poor: arme bodem
+        waterlogging: drassige bodem
+        dry: droge bodem
+        acidic: zure bodem
+        calcareous: kalkrijke bodem
     reasons:
       nitrogen: Bindt stikstof en voedt de bodem
+      nitrogen_poor_soil: "Bindt stikstof: je indicatorplanten wijzen op een verdichte of arme bodem, die er meer van vraagt"
       strata_sub_canopy: Voor de lage boomlaag
       strata_shrub: Voor de struiklaag
       strata_herbaceous: Voor de kruidlaag
@@ -537,6 +548,7 @@ nl:
       ornamental: Sierplant
     notes: Notities
     target_count: Doel (aantal planten)
+    target_count_hint: "Het budget en de financiën tellen dit doel zolang de kaart minder getekende planten heeft; daarboven tellen die van de kaart."
     balance: Evenwicht van de lagen
     balance_hint: Geplande planten per laag, in plantvakken en los.
     balance_empty: Nog niets gepland.
@@ -561,8 +573,17 @@ nl:
       advice:
         no_support: "Geen ondersteunende planten om mee te starten. Stikstofbinders en pioniers tussen de fruitbomen voeden de bodem en beschutten ze: reken één per een à twee fruitbomen op een arme bodem, één per drie à vijf op een goede bodem."
         few_support: "Weinig ondersteunende planten om mee te starten: reken op een arme of verdichte bodem één stikstofbinder of pionier per een à twee fruitbomen."
+        no_support_poor_soil: "Geen ondersteunende planten om mee te starten, op een bodem die je indicatorplanten (%{plants}) verdicht of arm noemen. Reken één stikstofbinder of pionier per een à twee fruitbomen: ze voeden de bodem en maken hem losser."
+        few_support_poor_soil: "Je indicatorplanten (%{plants}) wijzen op een verdichte of arme bodem: reken één stikstofbinder of pionier per een à twee fruitbomen, meer dan je gepland hebt."
         support_stays: In jaar 15 nemen de ondersteunende planten nog veel plaats in. Zeg op hun fiche wanneer ze plaatsmaken voor de fruitbomen.
     empty: De plantenlijst is leeg. Zoek een soort of vertrek van de suggesties voor dit terrein.
+    empty_with_map: "Je soorten die al op de kaart getekend zijn, staan hieronder. Voeg ze toe aan de plantenlijst om ze een rol, een doel en een prijs te geven, of zoek een andere soort."
+    on_map:
+      title: Op de kaart, nog niet in de plantenlijst
+      count:
+        one: "%{count} getekende plant"
+        other: "%{count} getekende planten"
+      add: Toevoegen aan de plantenlijst
     draw_patch: Een plantvak tekenen
     drawing_patch: "Teken de omtrek van het plantvak op de kaart: ga terug naar het eerste punt of tik op « Klaar »."
     patch_created: "Plantvak gemaakt: stel het samen in het paneel rechts."

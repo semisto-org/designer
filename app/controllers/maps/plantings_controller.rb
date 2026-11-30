@@ -7,7 +7,7 @@ module Maps
     before_action :set_map
 
     def show
-      render json: PlantingState.new(@map)
+      render json: PlantingState.new(@map, prices: PaletteItem.internal_for?(@role))
     end
   end
 end
