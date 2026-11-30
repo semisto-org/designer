@@ -15,7 +15,7 @@ Dans **Territoires**, cliquez sur **Ouvrir un territoire**, tapez le nom de la c
 
 ## Agir, le dossier, présenter
 
-Le panneau à droite de la carte s'ouvre sur **Agir** : une phrase qui résume ce que dit le dossier, puis **Où agir d'abord**, les trois sous-bassins à traiter en premier, numérotés comme sur la carte. Chacun montre ses dégâts datés et les ouvrages proposés, avec leur quantité. Cliquez sur un sous-bassin pour le cadrer sur la carte. S'il n'a pas encore d'ouvrage, copiez la demande proposée et donnez-la à votre IA. **Préparer la tournée** ouvre la liste de ce qui reste à vérifier sur place.
+Le panneau à droite de la carte s'ouvre sur **Agir** : une phrase qui résume ce que dit le dossier, puis **Où agir d'abord**, les trois sous-bassins à traiter en premier, numérotés comme sur la carte. Chacun montre ses dégâts datés et les ouvrages proposés, avec leur quantité. Cliquez sur un sous-bassin pour le cadrer sur la carte. S'il n'a pas encore d'ouvrage, copiez la demande proposée et donnez-la à votre IA. **Préparer la tournée** ouvre **La tournée**, faite pour le téléphone : tout ce qui est placé sur la carte et seulement lu au bureau, rangé par sous-bassin de l'amont vers l'aval. Pour chaque point, **Y aller** vous guide jusqu'à lui et un grand bouton **Vu sur place** le note, daté du jour.
 
 **Le dossier** rassemble le travail de fond, type par type. **Présenter** donne le carnet du territoire, sa version publique et les feuilles « À confirmer ».
 

@@ -113,7 +113,8 @@ class TerritoriesController < ApplicationController
   def confirmations
     render inertia: "territories/confirmations", props: TerritoryConfirmations.new(@territory, actor_id: params[:actor]).as_inertia.merge(
       canEdit: @territory.editable_by?(Current.user),
-      theme: DocumentTheme.new(@territory.organization).as_json
+      theme: DocumentTheme.new(@territory.organization).as_json,
+      view: params[:view] == "tour" ? "tour" : "sheets"
     )
   end
 

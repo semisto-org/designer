@@ -16,6 +16,7 @@ import { formatKm2 } from '@/territories/format'
 import { installTerritoryItems, type MapItem } from '@/territories/layers'
 import { TerritoryLegendBody } from '@/territories/MapLegend'
 import { NotebookSummaryPart, PRIORITY_TONES } from '@/territories/Summary'
+import { notebookHeadline } from '@/territories/act'
 import type { NotebookBasin, NotebookLead, NotebookMarker, NotebookProps } from '@/types/territories'
 import { localeTag } from '@/lib/locale'
 
@@ -50,15 +51,35 @@ export default function TerritoryNotebook(props: NotebookProps) {
         </div>
       </div>
 
-      <p className={clsx('mt-6 inline-block rounded-full px-3 py-1 text-base font-medium', working ? 'bg-humus-100 text-humus-800' : 'bg-leaf-100 text-leaf-800')}>{stamp}</p>
-      <h1 className="mt-3 text-4xl">{n('title')}</h1>
-      <p className="mt-1 font-serif text-2xl text-prune-800">{territory.name}</p>
-      <p className="mt-1 text-base text-loam-500">{[territory.teamName, formatKm2(territory.areaM2), working ? n('working') : n('public')].join(' · ')}</p>
+      {/*
+        The opening page answers before it explains: the commune's name, one
+        sentence from the dossier, the map with the sub-basins where to act
+        first numbered as on the screen, then « En bref ». It prints alone on
+        the first page.
+      */}
+      <header className="mt-6 print:mt-0 print:break-after-page">
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <span className={clsx('inline-block rounded-full px-3 py-1 text-base font-medium', working ? 'bg-humus-100 text-humus-800' : 'bg-leaf-100 text-leaf-800')}>{stamp}</span>
+          <span className="text-base text-loam-500">{[n('title'), territory.teamName, formatKm2(territory.areaM2)].join(' · ')}</span>
+        </p>
+        <h1 className="mt-3 text-5xl">{territory.name}</h1>
+        <p className="mt-3 max-w-[40rem] font-serif text-2xl leading-snug text-loam-900">{notebookHeadline(props.summary, t)}</p>
+        <div className="relative mt-6 h-[30rem] overflow-hidden rounded-2xl ring-1 ring-loam-200 print:h-[15cm]">
+          <MapView className="absolute inset-0" center={[(territory.bbox[0] + territory.bbox[2]) / 2, (territory.bbox[1] + territory.bbox[3]) / 2]} bbox={territory.bbox} compact>
+            <NotebookMap {...props} />
+          </MapView>
+        </div>
+        <TerritoryLegendBody leads={props.mapFeatures.some((feature) => (feature.properties as { kind?: string } | null)?.kind === 'lead')} className="mt-3 rounded-2xl bg-white p-4 ring-1 ring-loam-200 sm:grid-cols-2" />
+      </header>
 
       <NotebookSummaryPart summary={props.summary} territoryId={territory.id} working={working} />
 
-      <Editable territoryId={territory.id} field="intro" value={props.intro} canEdit={canEdit && working} placeholder={n('intro_placeholder')} className="mt-6" />
-      <p className="mt-4 rounded-xl bg-loam-50 p-4 text-base text-loam-700 ring-1 ring-loam-200">{n('disclaimer')}</p>
+      {(props.intro || (canEdit && working)) && (
+        <section className="mt-8">
+          <h2 className="text-2xl">{n('intro_title')}</h2>
+          <Editable territoryId={territory.id} field="intro" value={props.intro} canEdit={canEdit && working} placeholder={n('intro_placeholder')} className="mt-2" />
+        </section>
+      )}
 
       <Part title={n('parts.says')}>
         <h3 className="text-lg">{n('actors')}</h3>
@@ -94,12 +115,7 @@ export default function TerritoryNotebook(props: NotebookProps) {
       </Part>
 
       <Part title={n('parts.shows')}>
-        <div className="relative h-[28rem] overflow-hidden rounded-2xl ring-1 ring-loam-200 print:h-[14cm]">
-          <MapView className="absolute inset-0" center={[(territory.bbox[0] + territory.bbox[2]) / 2, (territory.bbox[1] + territory.bbox[3]) / 2]} bbox={territory.bbox} compact>
-            <NotebookMap {...props} />
-          </MapView>
-        </div>
-        <TerritoryLegendBody leads={props.mapFeatures.some((feature) => (feature.properties as { kind?: string } | null)?.kind === 'lead')} className="mt-3 rounded-2xl bg-white p-4 ring-1 ring-loam-200 sm:grid-cols-2" />
+        <p className="text-base text-loam-600">{n('map_above')}</p>
         {props.basins.length > 0 && <Basins basins={props.basins} />}
         <ByBasin basins={props.basins} items={props.shows.markers} empty={n('no_markers')}>
           {(markers) => <Markers markers={markers} empty="" />}
@@ -177,6 +193,8 @@ export default function TerritoryNotebook(props: NotebookProps) {
         <h3 className="mt-4 text-lg">{n('next_step_budget')}</h3>
         <Editable territoryId={territory.id} field="next_step_budget" value={props.decision.budget} canEdit={canEdit && working} placeholder={n('budget_placeholder')} />
       </Part>
+
+      <p className="mt-10 rounded-xl bg-loam-50 p-4 text-base text-loam-700 ring-1 ring-loam-200">{n('disclaimer')}</p>
 
       {props.sources.length > 0 && (
         <Part title={n('parts.sources')}>
@@ -338,12 +356,14 @@ function Editable({ territoryId, field, value, canEdit, placeholder, className }
   )
 }
 
-function NotebookMap({ territory, mapFeatures, baseLayer, overlays }: NotebookProps) {
+function NotebookMap({ territory, mapFeatures, baseLayer, overlays, summary }: NotebookProps) {
   const instance = useMapInstance()
   const items: MapItem[] = useMemo(() => mapFeatures.map((feature) => {
-    const p = (feature.properties ?? {}) as { kind: MapItem['kind']; id: number; title: string; proof?: string; sharp?: boolean; priority?: string | null }
-    return { id: p.id, kind: p.kind, status: 'active', geometry: feature.geometry as Geometry, proof: p.proof, sharp: p.sharp, priority: p.priority ?? null, title: p.title }
-  }), [mapFeatures])
+    const p = (feature.properties ?? {}) as { kind: MapItem['kind']; id: number; title: string; proof?: string; sharp?: boolean; priority?: string | null; year?: string | null }
+    // The sub-basins where to act first carry their number, as on the screen.
+    const rank = p.kind === 'basin' ? summary.priorities.findIndex((basin) => basin.id === p.id) + 1 : 0
+    return { id: p.id, kind: p.kind, status: 'active', geometry: feature.geometry as Geometry, proof: p.proof, sharp: p.sharp, priority: p.priority ?? null, rank: rank || null, year: p.year ?? null, title: p.title }
+  }), [mapFeatures, summary.priorities])
   const framed = useRef(false)
   useEffect(() => {
     if (!instance) return

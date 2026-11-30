@@ -511,6 +511,8 @@ fr:
         this_winter: "cet hiver"
 
     notebook:
+      intro_title: "En quelques mots"
+      map_above: "La carte de la commune ouvre ce carnet. Les repères ci-dessous y sont placés, rangés par sous-bassin, de l'amont vers l'aval."
       title: "Carnet du territoire"
       working: "Carnet de travail"
       public: "Version publique"
@@ -589,6 +591,28 @@ fr:
       sources_rights: "Droits : %{rights}"
 
     confirmations:
+      views:
+        label: "Comment vérifier"
+        tour: "La tournée"
+        sheets: "Feuilles pour la réunion"
+      tour:
+        title: "La tournée"
+        page_title: "La tournée · %{name}"
+        lead:
+          one: "Un point placé sur la carte attend d'être vu sur place."
+          other: "%{count} points placés sur la carte attendent d'être vus sur place, rangés par sous-bassin, de l'amont vers l'aval."
+        done: "Tout ce qui est placé sur la carte a été vu sur place."
+        progress: "%{seen} sur %{total} vus sur place"
+        rain: "Allez-y de préférence pendant ou juste après une pluie : l'eau montre elle-même où elle passe."
+        no_basin: "Hors sous-bassin"
+        go: "Y aller"
+        empty_title: "Rien à aller voir pour l'instant"
+        empty_why: "Les repères et les pistes placés sur la carte, encore seulement lus au bureau, apparaissent ici, rangés pour une tournée."
+        look:
+          lead: "Regardez si l'endroit s'y prête : la pente, le sol, l'accès, qui y travaille."
+          marker: "Regardez ce qu'il en reste : traces d'eau, de boue, de travaux depuis."
+          expectation: "Regardez où en est ce que la commune a prévu ici."
+          basin: "Regardez où l'eau se rassemble et par où elle sort du vallon."
       title: "À confirmer"
       page_title: "À confirmer · %{name}"
       back: "Retour au territoire"

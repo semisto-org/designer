@@ -67,16 +67,27 @@ export function basinRows(items: TerritoryItem[], summary: NotebookSummary): Bas
  * works are proposed. Nothing the dossier does not hold.
  */
 export function territoryHeadline(summary: NotebookSummary, rows: BasinRow[], tr: Translate): string {
+  const worst = rows.find((row) => row.damage.length >= 2)
+  return headlineFrom(summary, worst ? { title: worst.item.title, damage: worst.damage.length } : null, tr)
+}
+
+/**
+ * The same sentence from the notebook's summary alone (the printed notebook
+ * has no dossier entries): the most damaged of « où agir d'abord ».
+ */
+export function notebookHeadline(summary: NotebookSummary, tr: Translate): string {
+  const worst = summary.priorities.find((basin) => basin.damage >= 2)
+  return headlineFrom(summary, worst ? { title: worst.title, damage: worst.damage } : null, tr)
+}
+
+function headlineFrom(summary: NotebookSummary, worst: { title: string; damage: number } | null, tr: Translate): string {
   const a = (key: string, options?: Record<string, string | number>) => tr(`territories.act.${key}`, options)
   const parts: string[] = []
-  const worst = rows.find((row) => row.damage.length >= 2)
   if (summary.damage.count > 0) {
     const damage = summary.damage.since
       ? a('headline.damage_since', { count: summary.damage.count, year: summary.damage.since })
       : a('headline.damage', { count: summary.damage.count })
-    parts.push(worst
-      ? a('headline.damage_in', { damage, count: worst.damage.length, basin: basinPlace(worst.item.title) })
-      : `${damage}.`)
+    parts.push(worst ? a('headline.damage_in', { damage, count: worst.damage, basin: basinPlace(worst.title) }) : `${damage}.`)
   } else if (summary.basins > 0) {
     parts.push(a('headline.no_damage', { count: summary.basins }))
   }

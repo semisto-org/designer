@@ -1,17 +1,19 @@
 import { Head, Link, router } from '@inertiajs/react'
 import clsx from 'clsx'
 import { ArrowLeft, Check, Eye, MapPin, Printer, X } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Button } from '@/components/ui/Button'
 import { CompanionEmpty } from '@/components/ui/Companion'
 import { Flash } from '@/components/ui/Flash'
 import { Select } from '@/components/ui/Field'
 import { HandNote } from '@/components/ui/HandNote'
 import { Pill } from '@/components/ui/Pill'
+import { Segmented } from '@/components/ui/Segmented'
 import { themeStyle } from '@/lib/documentTheme'
 import { t } from '@/lib/i18n'
 import { formatDate } from '@/lib/money'
 import { VerificationProgress } from '@/territories/Summary'
+import { TourView } from '@/territories/TourView'
 import type { ConfirmationActor, ConfirmationEntry, ConfirmationsProps } from '@/types/territories'
 
 const c = (key: string, options?: Record<string, string | number>) => t(`territories.confirmations.${key}`, options)
@@ -21,19 +23,50 @@ const today = () => new Date().toISOString().slice(0, 10)
  * « À confirmer » — what the dossier waits to hear from each actor, one sheet
  * per actor for the meeting (A4, the team's charter, printed or saved as PDF
  * by the browser), then what only a visit can tell. After the meeting, each
- * answer is noted with one click.
+ * answer is noted with one click. « La tournée » (`?view=tour`) is the same
+ * work on a phone, outdoors: what is still only read at the desk, in the
+ * order of a walk, with one large « Vu sur place » per stop.
  */
 export default function TerritoryConfirmations(props: ConfirmationsProps) {
-  const { territory, byActor, toVisit, unassigned, actors, counts, canEdit, theme, actorId } = props
+  const { territory, byActor, toVisit, unassigned, actors, counts, canEdit, theme, actorId, tour } = props
   const base = `/territories/${territory.id}/confirmations`
   const empty = byActor.length === 0 && toVisit.length === 0 && unassigned.length === 0
+  const [view, setView] = useState<'tour' | 'sheets'>(props.view)
+  const choose = (next: 'tour' | 'sheets') => {
+    setView(next)
+    const url = new URL(window.location.href)
+    if (next === 'tour') url.searchParams.set('view', 'tour')
+    else url.searchParams.delete('view')
+    window.history.replaceState(window.history.state, '', url)
+  }
+
+  if (view === 'tour') {
+    return (
+      <div className="mx-auto max-w-xl">
+        <Head title={c('tour.page_title', { name: territory.name })} />
+        <Flash />
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <Link href={`/territories/${territory.id}`} className="inline-flex items-center gap-1 text-base font-medium text-prune-700 hover:underline">
+            <ArrowLeft className="h-4 w-4" aria-hidden />{c('back')}
+          </Link>
+          <Button variant="ghost" size="sm" className="-mr-3" onClick={() => choose('sheets')}>{c('views.sheets')}</Button>
+        </div>
+        <p className="mt-4 text-base text-loam-500">{territory.name}</p>
+        <h1 className="text-4xl">{c('tour.title')}</h1>
+        <div className="mt-3">
+          <TourView entries={tour} counts={counts} canEdit={canEdit}
+            onSeen={(entry) => verify(territory.id, entry, { verification: 'site', verified_on: today(), confirm_with_id: '', confirm_question: '' })} />
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="mx-auto max-w-[210mm]">
       <Head title={c('page_title', { name: territory.name })} />
       <Flash />
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3 print:hidden">
-        <Link href={`/territories/${territory.id}?tab=lead`} className="inline-flex items-center gap-1 text-base font-medium text-prune-700 hover:underline">
+        <Link href={`/territories/${territory.id}?mode=dossier&tab=lead`} className="inline-flex items-center gap-1 text-base font-medium text-prune-700 hover:underline">
           <ArrowLeft className="h-4 w-4" aria-hidden />{c('back')}
         </Link>
         <div className="flex flex-wrap items-center gap-2">
@@ -59,6 +92,8 @@ export default function TerritoryConfirmations(props: ConfirmationsProps) {
           <p className="mt-1 font-doc-heading text-2xl text-doc-accent">{territory.name}</p>
           <p className="mt-3 max-w-prose text-loam-700">{c('intro')}</p>
           <VerificationProgress counts={counts} territoryId={territory.id} links={false} className="mt-4 max-w-prose" />
+          <Segmented value={view} onChange={choose} label={c('views.label')} className="mt-4 w-full sm:w-auto"
+            options={[{ value: 'tour', label: c('views.tour') }, { value: 'sheets', label: c('views.sheets') }]} />
         </header>
 
         {empty && <CompanionEmpty title={c('empty.title')} why={actors.length === 0 ? c('no_actors') : c('empty.why')} className="print:hidden" />}
