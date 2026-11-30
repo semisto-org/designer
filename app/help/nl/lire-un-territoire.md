@@ -15,7 +15,7 @@ Klik in **Grondgebieden** op **Een grondgebied openen**, typ de naam van de geme
 
 ## Handelen, het dossier, voorstellen
 
-Het paneel rechts van de kaart opent op **Handelen**: een zin die samenvat wat het dossier zegt, daarna **Waar eerst handelen**, de drie deelstroomgebieden die eerst aan bod komen, genummerd zoals op de kaart. Elk toont zijn gedateerde schade en de voorgestelde werken, met hun hoeveelheid. Klik op een deelstroomgebied om het op de kaart in beeld te brengen. Heeft het nog geen werk, kopieer dan het voorgestelde verzoek en geef het aan uw AI. **De ronde voorbereiden** opent de lijst van wat nog ter plaatse na te gaan is.
+Het paneel rechts van de kaart opent op **Handelen**: een zin die samenvat wat het dossier zegt, daarna **Waar eerst handelen**, de drie deelstroomgebieden die eerst aan bod komen, genummerd zoals op de kaart. Elk toont zijn gedateerde schade en de voorgestelde werken, met hun hoeveelheid. Klik op een deelstroomgebied om het op de kaart in beeld te brengen. Heeft het nog geen werk, kopieer dan het voorgestelde verzoek en geef het aan uw AI. **De ronde voorbereiden** opent **De ronde**, gemaakt voor de telefoon: alles wat op de kaart staat en alleen aan het bureau gelezen is, geordend per deelstroomgebied van stroomopwaarts naar stroomafwaarts. Voor elk punt brengt **Erheen** u erheen en een grote knop **Ter plaatse gezien** noteert het, met de datum van vandaag.
 
 **Het dossier** bundelt het achtergrondwerk, soort per soort. **Voorstellen** geeft het notitieboek van het grondgebied, de publieke versie ervan en de bladen « Te bevestigen ».
 

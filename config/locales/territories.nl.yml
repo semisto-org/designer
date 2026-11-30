@@ -585,6 +585,28 @@ nl:
       budget_placeholder: Het budget van deze stap alleen (geen bedrag per constructie).
       sources_rights: "Rechten: %{rights}"
     confirmations:
+      views:
+        label: Hoe controleren
+        tour: De ronde
+        sheets: Bladen voor de vergadering
+      tour:
+        title: De ronde
+        page_title: "De ronde · %{name}"
+        lead:
+          one: Eén punt op de kaart wacht om ter plaatse bekeken te worden.
+          other: "%{count} punten op de kaart wachten om ter plaatse bekeken te worden, geordend per deelstroomgebied, van stroomopwaarts naar stroomafwaarts."
+        done: Alles wat op de kaart staat, is ter plaatse bekeken.
+        progress: "%{seen} van %{total} ter plaatse bekeken"
+        rain: "Ga bij voorkeur tijdens of vlak na een regenbui: het water toont zelf waar het loopt."
+        no_basin: Buiten een deelstroomgebied
+        go: Erheen
+        empty_title: Voorlopig niets om te gaan bekijken
+        empty_why: De ijkpunten en pistes op de kaart die nog alleen aan het bureau gelezen zijn, verschijnen hier, geordend voor een ronde.
+        look:
+          lead: "Kijk of de plek zich ervoor leent: de helling, de bodem, de toegang, wie er werkt."
+          marker: "Kijk wat ervan overblijft: sporen van water, modder, werken sindsdien."
+          expectation: Kijk hoe ver het staat met wat de gemeente hier gepland heeft.
+          basin: Kijk waar het water samenkomt en waar het de vallei verlaat.
       title: Te bevestigen
       page_title: Te bevestigen · %{name}
       back: Terug naar het grondgebied

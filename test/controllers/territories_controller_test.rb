@@ -160,4 +160,22 @@ class TerritoriesControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ "Cellule GISER" ], props["byActor"].map { _1["actor"]["title"] }
     assert_empty props["toVisit"]
   end
+
+  test "« la tournée » lists what is on the map and still read at the desk, upstream sub-basin first" do
+    territory = make_territory(@team)
+    river = territory.items.create!(kind: "actor", title: "Contrat de rivière")
+    down = territory.items.create!(kind: "basin", title: "Aval", properties: { order: 2 })
+    up = territory.items.create!(kind: "basin", title: "Amont", properties: { order: 1 })
+    territory.items.create!(kind: "marker", title: "Coulée aval", properties: { basin_id: down.id }, geometry: inside_point)
+    territory.items.create!(kind: "marker", title: "Coulée amont", properties: { basin_id: up.id, confirm_with_id: river.id }, geometry: inside_point)
+    territory.items.create!(kind: "marker", title: "Déjà vue", properties: { basin_id: up.id, verification: "site", verified_on: "2026-11-01" }, geometry: inside_point)
+    territory.items.create!(kind: "lead", title: "Sans tracé")
+    sign_in_as @member
+    get confirmations_territory_path(territory, view: "tour"), headers: inertia_headers
+    assert_equal "tour", props["view"]
+    assert_equal [ "Coulée amont", "Coulée aval" ], props["tour"].map { _1["title"] }
+    assert_equal [ "Amont", "Aval" ], props["tour"].map { _1["basin"] }
+    get confirmations_territory_path(territory), headers: inertia_headers
+    assert_equal "sheets", props["view"]
+  end
 end

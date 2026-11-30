@@ -4,7 +4,8 @@ module Mcp
     # be read there, the team's maps inside it, its dossier (people met,
     # sources, expectations, sub-basins, markers, leads, requests, drafts and
     # pending changes included), what waits for each actor's confirmation
-    # and what to go and see on site (TerritoryConfirmations), the research
+    # and what to go and see on site, in the order of the field tour
+    # (TerritoryConfirmations, `tour_url` opens it on a phone), the research
     # grid of its region and the rules of the « carnet du territoire ».
     class GetTerritory < Base
       include TerritoryAccess
@@ -44,6 +45,7 @@ module Mcp
           url: territory_url(territory),
           notebook_urls: { working: "#{territory_url(territory)}/notebook", public: "#{territory_url(territory)}/notebook?version=public" },
           confirmations_url: "#{territory_url(territory)}/confirmations",
+          tour_url: "#{territory_url(territory)}/confirmations?view=tour",
           works: works_json(territory)
         }
       end

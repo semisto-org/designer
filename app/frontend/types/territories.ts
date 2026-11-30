@@ -290,6 +290,10 @@ export type ConfirmationsProps = {
   byActor: { actor: ConfirmationActor; items: ConfirmationEntry[] }[]
   toVisit: ConfirmationEntry[]
   unassigned: ConfirmationEntry[]
+  /** Everything placed on the map and still read at the desk only, in the order of a walk (upstream first). */
+  tour: ConfirmationEntry[]
+  /** « La tournée » on a phone, or the sheets for the meeting. */
+  view: 'tour' | 'sheets'
   actors: ConfirmationActor[]
   counts: VerificationCounts
   canEdit: boolean

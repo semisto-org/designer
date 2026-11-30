@@ -15,6 +15,10 @@
 # - to_visit: what is placed on the map, still seen only at the desk, and
 #   waits for no one: the land answers (« à aller voir sur place »).
 # - unassigned: the rest at the desk, with nobody named yet to ask.
+#
+# And the field tour (`tour`): everything placed on the map and still only
+# read at the desk, whoever it waits for, sub-basin by sub-basin from
+# upstream down, to walk with a phone and mark « vu sur place » one by one.
 class TerritoryConfirmations
   KIND_ORDER = %w[lead marker expectation basin].freeze
 
@@ -44,6 +48,14 @@ class TerritoryConfirmations
     desk_alone.select(&:geometry).map { |item| entry(item) }
   end
 
+  # Upstream sub-basins first (as the team numbered them), entries outside
+  # any sub-basin last; within one, leads, then markers, then the rest.
+  def tour
+    claims.select { |item| item.verification_level == "desk" && item.geometry }
+          .sort_by { |item| [ basins[item.prop(:basin_id)]&.prop(:order) || Float::INFINITY, basins[item.prop(:basin_id)]&.title.to_s, KIND_ORDER.index(item.kind), item.created_at ] }
+          .map { |item| entry(item) }
+  end
+
   def unassigned
     desk_alone.reject(&:geometry).map { |item| entry(item) }
   end
@@ -62,6 +74,7 @@ class TerritoryConfirmations
       byActor: by_actor,
       toVisit: @actor_id ? [] : to_visit,
       unassigned: @actor_id ? [] : unassigned,
+      tour:,
       actors: actors.values.sort_by { |item| item.title.downcase }.map { |item| actor_json(item) },
       counts:
     }
@@ -73,6 +86,7 @@ class TerritoryConfirmations
       by_actor: by_actor.map { |group| { actor_id: group[:actor][:id], actor: group[:actor][:title], items: group[:items].map { |i| mcp_entry(i) } } },
       to_visit: to_visit.map { |i| mcp_entry(i) },
       unassigned: unassigned.map { |i| mcp_entry(i) },
+      tour: tour.map { |i| mcp_entry(i) },
       counts: counts.transform_keys { |key| key.to_s.underscore }
     }
   end

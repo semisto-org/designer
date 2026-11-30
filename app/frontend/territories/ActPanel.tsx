@@ -73,7 +73,7 @@ export function ActPanel({ territoryId, territoryName, rows, verification, canEd
         <h2 id="act-check" className="text-2xl">{a('check_title')}</h2>
         <VerificationProgress counts={verification} territoryId={territoryId} />
         {(verification.toVisit > 0 || verification.waiting > 0) && (
-          <ButtonLink href={`/territories/${territoryId}/confirmations`} variant="leaf" className="justify-self-start">
+          <ButtonLink href={`/territories/${territoryId}/confirmations?view=tour`} variant="leaf" className="justify-self-start">
             <Footprints className="h-4 w-4" aria-hidden />{a('tour', { count: verification.toVisit + verification.waiting })}
           </ButtonLink>
         )}

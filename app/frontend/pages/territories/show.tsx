@@ -152,7 +152,7 @@ export default function TerritoryShow(props: TerritoryShowProps) {
           <h1 className="text-4xl">{territory.name}</h1>
           <p className="mt-3 font-serif text-xl leading-snug text-loam-900">{headline}</p>
           {mode === 'act' && (props.verification.toVisit > 0 || props.verification.waiting > 0) && (
-            <ButtonLink href={`/territories/${territory.id}/confirmations`} variant="leaf" size="sm" className="mt-4">
+            <ButtonLink href={`/territories/${territory.id}/confirmations?view=tour`} variant="leaf" size="sm" className="mt-4">
               <Footprints className="h-4 w-4" aria-hidden />{t('territories.act.tour', { count: props.verification.toVisit + props.verification.waiting })}
             </ButtonLink>
           )}
