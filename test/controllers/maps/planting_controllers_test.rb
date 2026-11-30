@@ -279,4 +279,16 @@ class Maps::PlantingControllersTest < ActionDispatch::IntegrationTest
     post map_feature_plant_observations_path(@map, plant), params: { plant_observation: { observed_on: "2026-06-01", kind: "harvest", survival: "dead" } }, as: :json
     assert_response :unprocessable_entity
   end
+
+  test "the planting state lists the species drawn on the map that the palette doesn't hold yet" do
+    map = maps(:ahinvaux)
+    apple, alder = plant_species(:apple), plant_species(:alder)
+    map.palette_items.create!(species: alder)
+    [ apple, alder ].each { map.features.create!(layer: "plants", kind: "plant", geometry: point(lng: 4.9002, lat: 50.3401), properties: { "species_id" => _1.id }) }
+    sign_in_as users(:michael)
+    get map_planting_path(map), as: :json
+    on_map = response.parsed_body["onMap"]
+    assert_equal [ apple.id ], on_map.map { _1["speciesId"] }
+    assert_equal 1, on_map.first["planned"]
+  end
 end

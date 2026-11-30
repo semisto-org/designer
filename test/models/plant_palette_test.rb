@@ -117,4 +117,12 @@ class PlantPaletteTest < ActiveSupport::TestCase
     assert_equal [ 3 ], details[:patches].map { |p| p[:quantity] }
     assert_nil PlantPalette.new(@map).details("nonsense")
   end
+
+  test "the budget counts the target when it asks for more than the map has drawn" do
+    row = { planned: 1, planted: 1, targetCount: 12 }
+    assert_equal 12, PlantPalette.budget_quantity(row)
+    assert_equal 11, PlantPalette.to_buy_quantity(row)
+    assert_equal 3, PlantPalette.budget_quantity({ planned: 3, planted: 0, targetCount: 2 })
+    assert_equal 0, PlantPalette.to_buy_quantity({ planned: 3, planted: 3, targetCount: nil })
+  end
 end

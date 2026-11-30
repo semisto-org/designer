@@ -95,13 +95,14 @@ export const toPlant = (row: PaletteRow) => Math.max(0, row.planned - row.plante
  * hedge or a small-fruit bed is often budgeted before its plants are drawn
  * one by one, and would otherwise cost nothing.
  */
-export const budgetsTarget = (row: PaletteRow) => row.planned === 0 && !row.scoped && (row.targetCount ?? 0) > 0
+/** The target asks for more plants than the map has drawn (never inside a tag's scope: a target is for the whole map). */
+export const budgetsTarget = (row: PaletteRow) => !row.scoped && (row.targetCount ?? 0) > row.planned
 
-/** Plants the budget counts: those planned on the map, else the target. */
+/** Plants the budget counts: those drawn on the map, or the target when it asks for more (PlantPalette.budget_quantity). */
 export const budgetQuantity = (row: PaletteRow) => (budgetsTarget(row) ? row.targetCount! : row.planned)
 
-/** Plants still to buy: those planned and not yet in the ground, else the target minus what is in the ground. */
-export const toBuyQuantity = (row: PaletteRow) => (budgetsTarget(row) ? Math.max(0, row.targetCount! - row.planted) : toPlant(row))
+/** Plants still to buy: the budget's plants not yet in the ground. */
+export const toBuyQuantity = (row: PaletteRow) => Math.max(0, budgetQuantity(row) - row.planted)
 
 export function statusOf(row: Pick<PaletteRow, 'existing' | 'planned' | 'planted'>): PlantStatus {
   if (row.planned === 0) return row.existing > 0 ? 'existing' : 'chosen'
@@ -200,7 +201,7 @@ export function applyFilters(rows: PaletteRow[], filters: Filters): PaletteRow[]
     if (filters.strata.length && !filters.strata.includes(row.strata)) return []
     if (filters.roles.length && !filters.roles.includes(row.role ?? '')) return []
     if (supplier && lower(row.supplier ?? '') !== supplier) return []
-    if (filters.to_plant_only && toPlant(row) === 0) return []
+    if (filters.to_plant_only && toBuyQuantity(row) === 0) return []
     if (search) {
       const haystack = fold([row.name, row.latinName, row.commonName, row.varietyName, row.supplier, row.notes].filter(Boolean).join(' '))
       if (!haystack.includes(search)) return []

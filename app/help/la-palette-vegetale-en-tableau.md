@@ -45,7 +45,7 @@ Change les **filtres**, le **groupement**, les **colonnes** ou le **tri** à ta 
 
 ## Noter prix, calibre et fournisseur
 
-Les éditeurs de la carte cliquent dans une cellule **Prix unitaire**, **Calibre**, **Fournisseur**, **Objectif** ou **Notes** pour la remplir (une cellule vide affiche **Ajouter**) ; Entrée enregistre, Échap annule. Le tableau calcule le **Total prévu** et le **Reste à acheter**. Une plante dessinée mais pas encore dans la palette y entre à ce moment-là.
+Les éditeurs de la carte cliquent dans une cellule **Prix unitaire**, **Calibre**, **Fournisseur**, **Objectif** ou **Notes** pour la remplir (une cellule vide affiche **Ajouter**) ; Entrée enregistre, Échap annule. Le tableau calcule le **Total prévu** et le **Reste à acheter**. Ils comptent les plants dessinés sur la carte, ou l'**Objectif** quand il en demande plus : 12 pommiers voulus et un seul dessiné, le budget en compte 12. Le **Tableau financier** reprend le même nombre et le prix noté ici. Une plante dessinée mais pas encore dans la palette y entre à ce moment-là.
 
 Ces prix et fournisseurs restent entre éditeurs : les lecteurs de la carte, ton client par exemple, ne voient ni ces colonnes ni les vues **Budget** et **Liste de courses chantier**, ni dans le tableau ni par leur IA.
 

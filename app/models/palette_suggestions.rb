@@ -1,6 +1,10 @@
 # Species to suggest for a map's palette when the designer has not searched
 # yet, first those that fill what the palette lacks (a nitrogen fixer, a
-# missing strata, melliferous plants).
+# missing strata, melliferous plants). A species already in the palette or
+# already drawn on the map is never suggested again. When the wild plants
+# noted in « Sol » say the soil is compacted or poor (PlantFit::Site#poor_soil_plants),
+# nitrogen fixers come first even if the palette has one: such a soil asks
+# for one support plant for one or two productive ones (design guide `palette`).
 #
 # Known facts rule a species out (less hardy than the zone, invasive in the
 # country, toxic for the project's animals or for the people and pets its
@@ -68,8 +72,11 @@ class PaletteSuggestions
       @palette_species ||= PlantSpecies.where(id: @map.palette_items.select(:species_id)).to_a
     end
 
+    # Species drawn on the map, in the palette or not.
+    def drawn_species_ids = @drawn_species_ids ||= @map.planted_quantities.by_key.keys.map(&:first).uniq
+
     def candidates
-      scope = PlantSpecies.reviewed.where.not(id: palette_species.map(&:id)).with_card_data
+      scope = PlantSpecies.reviewed.where.not(id: palette_species.map(&:id) | drawn_species_ids).with_card_data
       zone = @map.hardiness_zone
       scope = scope.where("plant_species.hardiness_zone IS NULL OR plant_species.hardiness_zone <= ?", zone) if zone
       scope = scope.where.not("plant_species.toxic_for && ARRAY[?]::varchar[]", site.toxic_for) if site.toxic_for.any?
@@ -83,7 +90,12 @@ class PaletteSuggestions
 
     def needs
       found = []
-      found << [ "nitrogen", candidates.where("'nitrogen' = ANY(plant_species.eco_services)") ] if palette_species.none?(&:nitrogen_fixer?)
+      fixers = candidates.where("'nitrogen' = ANY(plant_species.eco_services)")
+      if site.poor_soil_plants
+        found << [ "nitrogen_poor_soil", fixers ]
+      elsif palette_species.none?(&:nitrogen_fixer?)
+        found << [ "nitrogen", fixers ]
+      end
       present = palette_species.map(&:default_strata)
       (KEY_STRATA - present).each do |strata|
         found << [ "strata_#{strata}", candidates.where("#{PlantSearch::STRATA_SQL} = ?", strata) ]

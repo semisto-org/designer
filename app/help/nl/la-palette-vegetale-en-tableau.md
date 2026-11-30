@@ -45,7 +45,7 @@ Wijzig de **filters**, de **groepering**, de **kolommen** of de **sortering** na
 
 ## Prijs, maat en leverancier noteren
 
-De bewerkers van de kaart klikken in een cel **Eenheidsprijs**, **Maat**, **Leverancier**, **Doel** of **Notities** om ze in te vullen (een lege cel toont **Toevoegen**); Enter bewaart, Esc annuleert. De tabel berekent het **Totaal gepland** en het **Nog te kopen**. Een plant die getekend is maar nog niet in de plantenlijst staat, komt er op dat moment in.
+De bewerkers van de kaart klikken in een cel **Eenheidsprijs**, **Maat**, **Leverancier**, **Doel** of **Notities** om ze in te vullen (een lege cel toont **Toevoegen**); Enter bewaart, Esc annuleert. De tabel berekent het **Totaal gepland** en het **Nog te kopen**. Ze tellen de planten die op de kaart getekend zijn, of het **Doel** als dat er meer vraagt: 12 appelbomen gewenst en er één getekend, dan telt het budget er 12. Het **Financieel overzicht** neemt hetzelfde aantal en de hier genoteerde prijs over. Een plant die getekend is maar nog niet in de plantenlijst staat, komt er op dat moment in.
 
 Die prijzen en leveranciers blijven onder bewerkers: lezers van de kaart, bijvoorbeeld je klant, zien die kolommen niet, en ook de weergaven **Budget** en **Boodschappenlijst voor de werf** niet, noch in de tabel, noch via hun AI.
 

@@ -43,7 +43,7 @@ fr:
     prices_private: "Les lecteurs de la carte (ton client, par exemple) ne voient ni les prix ni les fournisseurs."
     preset_intros:
       base: "La palette en entier, strate par strate : ce qui pousse déjà, ce qui est prévu, ce qui est planté."
-      budget: "Ce que coûtent les plantes encore à acheter. Note un prix et un calibre par espèce, le tableau fait les comptes."
+      budget: "Ce que coûtent les plantes encore à acheter : les plants dessinés sur la carte, ou l'objectif quand il en demande plus. Note un prix et un calibre par espèce, le tableau fait les comptes."
       shopping: "Ce qu'il reste à commander, rangé par fournisseur. Choisis l'étiquette d'un chantier pour n'avoir que ses plants."
       follow_up: "Les plantes en terre : quand elles ont été plantées et comment elles reprennent, d'après les observations."
     toolbar:
