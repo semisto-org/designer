@@ -16,13 +16,13 @@ export type MasterPlanData = {
   themes: { key: string; items: { number: number; id: number; label: string; kind: string; at?: [number, number] }[] }[]
   palette: { species_id: number; name: string; latin: string; code?: string; count: number; heightM?: number }[]
   /** The plants of the project's hedges and windbreaks, which have no species in the palette. */
-  hedges?: { hedges: number; plants: number }
+  hedges?: { hedges: number; plants: number; closingYear?: number; heightM?: number }
   /** Each single plant, where it stands, with its species' code. */
   plants?: { id: number; code: string; at: [number, number] }[]
   /** What already stands and has a name, lettered A, B, C… */
   existing?: { letter: string; id: number; label: string; kind: string; at?: [number, number] }[]
-  /** This garden's own time: the first fruits, the trees grown, the tallest one. */
-  time?: { year: number; key: 'fruit' | 'adult' | 'tallest'; names: string[]; heightM?: number }[]
+  /** This garden's own time: the first fruits, the hedges closed, the trees grown, the tallest one. */
+  time?: { year: number; key: 'fruit' | 'adult' | 'tallest' | 'hedges'; names: string[]; heightM?: number }[]
 }
 
 export type MasterInput = {
@@ -413,7 +413,9 @@ export function timeSentences(time: NonNullable<MasterPlanData['time']>, withAdu
   const list = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} ${t('master_plan.and')} ${names[names.length - 1]}` : names[0] ?? '')
   const told = time.map((step) => step.key === 'tallest'
     ? t('master_plan.time_tallest', { year: step.year, name: list(step.names), height: step.heightM ?? 0 })
-    : t(`master_plan.time_${step.key}`, { year: step.year, names: list(step.names) }))
+    : step.key === 'hedges'
+      ? t('master_plan.time_hedges', { year: step.year, height: formatNumber(step.heightM ?? 0) })
+      : t(`master_plan.time_${step.key}`, { year: step.year, names: list(step.names) }))
   if (!withAdultSize) return told
   return [t('master_plan.time_adult_size'), ...(told.length ? told : [t('master_plan.time')])]
 }

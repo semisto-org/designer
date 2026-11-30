@@ -162,4 +162,30 @@ class Relief::GrowingPlantsTest < ActiveSupport::TestCase
     assert_equal [ 900, 300 ], row[:lines].map { |l| l[:quantity] }
     assert_equal Relief::GrowingPlants::PATCH_LIMIT, row[:lines].sum { |l| l[:shown] }
   end
+
+  test "hedges grow too: each line with its growth, its planting and the palette's hedge species to wear" do
+    @map.palette_items.create!(species: plant_species(:alder), role: "hedge")
+    planned = @map.features.create!(layer: "structures", kind: "windbreak", name: "Brise-vent nord",
+      geometry: { "type" => "LineString", "coordinates" => [ [ 4.9001, 50.3404 ], [ 4.9006, 50.3404 ] ] }, properties: { "planned" => true })
+    done = @map.features.create!(layer: "structures", kind: "hedge",
+      geometry: { "type" => "LineString", "coordinates" => [ [ 4.9001, 50.3401 ], [ 4.9006, 50.3401 ] ] }, properties: { "built_on" => "2024-11-15" })
+    old = @map.features.create!(layer: "existing", kind: "existing_hedge",
+      geometry: { "type" => "LineString", "coordinates" => [ [ 4.9001, 50.3402 ], [ 4.9006, 50.3402 ] ] }, properties: { "height_m" => 2 })
+
+    hedges = Relief::GrowingPlants.new(@map).as_json[:hedges].index_by { _1[:id] }
+    assert_equal [ planned.id, done.id, old.id ].sort, hedges.keys.sort
+    assert_equal "Brise-vent nord", hedges[planned.id][:label]
+    assert_equal 10.0, hedges[planned.id][:growth][:heightM]
+    assert hedges[planned.id][:planned]
+    assert_equal [ plant_species(:alder).id ], hedges[planned.id][:looks].map { _1[:speciesId] }
+    assert_equal "2024-11-15", hedges[done.id][:plantedOn]
+    assert hedges[old.id][:plantedLongAgo]
+    assert_empty hedges[old.id][:looks], "a hedge already there keeps its own plants"
+
+    in_five = Relief::GrowingPlants.hedge_size_at(hedges[planned.id], target: Date.current.next_year(5))
+    in_thirty = Relief::GrowingPlants.hedge_size_at(hedges[planned.id], target: Date.current.next_year(30))
+    assert_operator in_five[:height], :<, in_thirty[:height]
+    assert_nil Relief::GrowingPlants.hedge_size_at(hedges[planned.id], target: Date.current.prev_year)
+    assert_equal 2.0, Relief::GrowingPlants.hedge_size_at(hedges[old.id], target: Date.current)[:height].round(2)
+  end
 end

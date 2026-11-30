@@ -94,5 +94,10 @@ class MasterPlanTest < ActiveSupport::TestCase
     assert_equal 2, hedges[:hedges]
     length = MapFeature.where(kind: "hedge").pick(Arel.sql("ST_Length(geometry::geography)"))
     assert_equal ((length / 1).floor + 1) * 2 + ((length / 2).floor + 1) * 3, hedges[:plants]
+    # They grow: the windbreak, the last to close, says when, at its height.
+    assert_equal HedgeGrowth.closing_year(HedgeGrowth.for("windbreak", {})), hedges[:closingYear]
+    assert_equal 10, hedges[:heightM]
+    step = MasterPlan.new(@map).time.sole
+    assert_equal [ "hedges", hedges[:closingYear], 10 ], step.values_at(:key, :year, :heightM)
   end
 end

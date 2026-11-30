@@ -60,4 +60,5 @@ fr:
         accepted: "Proposition acceptée."
         rejected: "Proposition refusée."
         patch: "Plante d'un massif : déplace ou retire le massif sur la carte."
+        hedge: "Plante d'une haie : elle grandit avec la haie, à la hauteur où on la taille. Déplace ou retire la haie sur la carte."
         viewer: "Seuls les éditeurs de la carte peuvent la déplacer."

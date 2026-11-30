@@ -71,12 +71,14 @@ module Mcp
         end.sort_by { |p| p[:distance_m] }
 
         shown = heading ? plants.select { |p| p[:in_view] } : plants
+        hedges = hedges_seen(growing, lng, lat, eye, heights, target:, today:, radius_m:, heading:, field_of_view:)
         {
           point: [ lng, lat ], ground_altitude_m: ground&.round(1), eye_height_m: EYE_HEIGHT_M,
           heading:, field_of_view: (field_of_view if heading),
           year:, calendar_year: target.year, origin: growing[:origin],
           plants: shown.first(LIMIT), plants_total: shown.size,
           plants_not_yet_planted: not_yet,
+          hedges:,
           relief: heights ? "terrain" : "flat",
           window_url: window_url(map, lng, lat, heading, year),
           note: t("tools.get_view_from_point.note")
@@ -84,6 +86,50 @@ module Mcp
       end
 
       private
+        # The design's hedges within reach (not those already on the land:
+        # they are in the landscape): each seen at its nearest point, with
+        # its height and the width of its band that year, how high its top
+        # stands above the eye's horizon and how long it runs.
+        def hedges_seen(growing, lng, lat, eye, heights, target:, today:, radius_m:, heading:, field_of_view:)
+          kx = 111_320.0 * Math.cos(lat * Math::PI / 180)
+          Array(growing[:hedges]).reject { _1[:kind] == "existing_hedge" }.filter_map do |hedge|
+            points = hedge[:line].map { |x, y| [ (x - lng) * kx, (y - lat) * 111_320.0 ] }
+            near = nearest(points)
+            next unless near && near[:distance] <= radius_m
+
+            near_lng = lng + near[:x] / kx
+            near_lat = lat + near[:y] / 111_320.0
+            bearing = bearing_deg(lng, lat, near_lng, near_lat)
+            next if heading && !in_view?(bearing, heading, field_of_view)
+
+            size = Relief::GrowingPlants.hedge_size_at(hedge, target:, today:)
+            distance = [ near[:distance], 0.5 ].max
+            base = heights&.at(near_lng, near_lat)
+            rise = size && (base && eye ? base - eye : -EYE_HEIGHT_M) + size[:height]
+            {
+              feature_id: hedge[:id], name: hedge[:label], kind: hedge[:kind], planted: !hedge[:planned],
+              length_m: points.each_cons(2).sum { |a, b| Math.hypot(b[0] - a[0], b[1] - a[1]) }.round,
+              distance_m: near[:distance].round(1), bearing_deg: bearing.round,
+              height_m: size&.dig(:height)&.round(1), width_m: size&.dig(:width)&.round(1),
+              top_angle_deg: rise && (Math.atan2(rise, distance) * 180 / Math::PI).round(1),
+              not_yet_planted: size.nil? || nil
+            }.compact
+          end.sort_by { _1[:distance_m] }.first(LIMIT)
+        end
+
+        # The point of a line (metres around the eye) nearest to the eye.
+        def nearest(points)
+          points.each_cons(2).filter_map do |a, b|
+            dx = b[0] - a[0]
+            dy = b[1] - a[1]
+            len2 = dx * dx + dy * dy
+            t = len2.zero? ? 0.0 : (-(a[0] * dx + a[1] * dy) / len2).clamp(0.0, 1.0)
+            x = a[0] + t * dx
+            y = a[1] + t * dy
+            { x:, y:, distance: Math.hypot(x, y) }
+          end.min_by { _1[:distance] }
+        end
+
         def in_view?(bearing, heading, fov)
           delta = ((bearing - heading + 540) % 360) - 180
           delta.abs <= fov / 2.0
@@ -112,7 +158,7 @@ module Mcp
           "#{map_url(map)}/window?#{query}"
         end
 
-        def summarize_result(data) = { plants: data[:plants_total], year: data[:year] }
+        def summarize_result(data) = { plants: data[:plants_total], hedges: data[:hedges].size, year: data[:year] }
     end
   end
 end

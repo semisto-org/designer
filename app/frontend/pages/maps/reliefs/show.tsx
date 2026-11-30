@@ -1255,6 +1255,8 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
                 </>
               )}
             </div>
+          ) : plantInfo.hedge ? (
+            <p className="text-loam-500">{t('relief.planting.card.hedge')}</p>
           ) : canEdit && plantInfo.patchName ? (
             <p className="text-loam-500">{t('relief.planting.card.patch')}</p>
           ) : null}

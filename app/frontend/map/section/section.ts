@@ -29,8 +29,10 @@ export type SectionCrossing = {
   id: number; layer: string; kind: string; name?: string; planned?: boolean; from: number; to: number
   /** Noted on the element: how wide and how deep it is dug (m). */
   widthM?: number; depthM?: number
-  /** A hedge's height (m) at each moment. */
+  /** A hedge's height (m) at each moment (0 before it is planted), as it grows (relief/hedges.ts). */
   hedge?: Record<SectionMoment, number>
+  /** Its band of foliage's width (m) at each moment. */
+  hedgeWidth?: Record<SectionMoment, number>
 }
 export type SectionData = {
   line: [number, number][]

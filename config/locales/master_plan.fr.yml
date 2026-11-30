@@ -26,6 +26,7 @@ fr:
     time_fruit: "An %{year} : premières récoltes, %{names}."
     time_adult: "An %{year} : la forêt se ferme ; presque à taille adulte : %{names}."
     time_tallest: "An %{year} : le jardin-forêt mûr ; le plus grand, %{name}, approche %{height} m."
+    time_hedges: "An %{year} : les haies se ferment, à environ %{height} m de haut."
     and: "et"
     height: "%{height} m"
     growth: "Ajouter le jardin à l’an 5 et à l’an 30"

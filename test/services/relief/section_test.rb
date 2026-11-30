@@ -54,6 +54,21 @@ class Relief::SectionTest < ActiveSupport::TestCase
     assert_in_delta 44.5, crossing[:from], 1
   end
 
+  test "a hedge the line crosses grows from its planting, its band widening; a hedge bank's plants are not its bank's height" do
+    hedge = @map.features.create!(layer: "structures", kind: "hedge",
+      geometry: { "type" => "LineString", "coordinates" => [ [ @centre.x - 0.0003, @centre.y ], [ @centre.x + 0.0003, @centre.y ] ] }, properties: { "planned" => true })
+    bank = @map.features.create!(layer: "water", kind: "hedge_bank",
+      geometry: { "type" => "LineString", "coordinates" => [ [ @centre.x - 0.0003, @centre.y + 0.0002 ], [ @centre.x + 0.0003, @centre.y + 0.0002 ] ] }, properties: { "height_m" => 0.6 })
+
+    crossings = Relief::Section.new(@map, line: @line).as_json[:crossings].index_by { _1[:id] }
+    heights = crossings[hedge.id][:hedge].values_at("today", "year5", "year30")
+    assert_equal heights.sort, heights, "it only grows"
+    assert_operator heights.first, :<, 1, "young whips today"
+    assert_in_delta 3.0, heights.last, 0.05
+    assert_operator crossings[hedge.id][:hedgeWidth]["year5"], :<, crossings[hedge.id][:hedgeWidth]["year30"]
+    assert_in_delta 3.0, crossings[bank.id][:hedge]["today"], 0.01, "already there: grown, at a hedge's height"
+  end
+
   test "refuses a line too short or too long" do
     assert_equal :line, assert_raises(Relief::Section::Error) { Relief::Section.new(@map, line: [ @line.first ]) }.key
     assert_equal :line, assert_raises(Relief::Section::Error) { Relief::Section.new(@map, line: [ %w[a b], %w[c d] ]) }.key

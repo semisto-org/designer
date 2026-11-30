@@ -137,6 +137,8 @@ export type PlantInfo = {
   /** An AI's proposal waiting for a human, with its reason. */
   draft: boolean
   rationale: string | null
+  /** A plant of a hedge, a windbreak or a hedge bank (its name in `patchName`). */
+  hedge?: boolean
   /** A tree already on the land (« Arbre existant »). */
   existing: boolean
 }
@@ -511,17 +513,20 @@ export class ReliefController {
     if (!plant) return null
     const point = plant.plant != null ? data.plants[plant.plant] : null
     const patch = plant.patch ? data.patches[plant.patch[0]] : null
-    const inputs = point ?? patch?.lines[plant.patch![1]]
+    const hedge = plant.hedge ? data.hedges?.[plant.hedge[0]] ?? null : null
+    const look = hedge && plant.hedge![1] >= 0 ? hedge.looks[plant.hedge![1]] : null
+    const inputs = point ?? patch?.lines[plant.patch![1]] ?? (hedge ? { name: look?.name ?? null, latinName: look?.latinName ?? null, indicative: true } : undefined)
     if (!inputs) return null
     const age = this.plantYear - plant.start
     const size = sizeAt(plant, age)
     const adult = managedSize(plant)
     return {
       name: inputs.name, latinName: inputs.latinName, strata: plant.strata,
-      number: point?.number ?? null, ownName: point?.ownName ?? null, patchName: patch?.name ?? null,
-      year: this.plantYear, yearCalendar: calendarYear(data.origin, this.plantYear), planted: !!point?.plantedOn || !!point?.plantedLongAgo, longAgo: !!point?.plantedLongAgo,
+      number: point?.number ?? null, ownName: point?.ownName ?? null, patchName: patch?.name ?? hedge?.label ?? null,
+      year: this.plantYear, yearCalendar: calendarYear(data.origin, this.plantYear),
+      planted: !!point?.plantedOn || !!point?.plantedLongAgo || (!!hedge && !hedge.planned), longAgo: !!point?.plantedLongAgo || !!hedge?.plantedLongAgo,
       age: age >= 0 ? age : null,
-      plantedYear: point?.plantedOn ? new Date(point.plantedOn).getUTCFullYear() : calendarYear(data.origin, plant.start),
+      plantedYear: (point?.plantedOn ?? hedge?.plantedOn) ? new Date((point?.plantedOn ?? hedge?.plantedOn)!).getUTCFullYear() : calendarYear(data.origin, plant.start),
       height: size?.height ?? null, spread: size?.spread ?? null,
       adultHeight: adult.height, adultSpread: adult.spread, maturityYears: adult.maturityYears,
       training: plant.training,
@@ -534,9 +539,10 @@ export class ReliefController {
       } : null,
       indicative: inputs.indicative,
       featureId: point?.id ?? null,
-      draft: !!point?.draft,
-      rationale: point?.rationale ?? null,
-      existing: !!point?.existing,
+      draft: !!point?.draft || !!hedge?.draft,
+      rationale: point?.rationale ?? hedge?.rationale ?? null,
+      existing: !!point?.existing || hedge?.kind === 'existing_hedge',
+      hedge: !!hedge,
     }
   }
 

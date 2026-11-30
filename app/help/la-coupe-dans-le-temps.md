@@ -20,6 +20,7 @@ La coupe prend les plantes à quelques mètres de chaque côté de la ligne (la 
 - **Le sol** et sa pente, d'après le relief téléchargé (panneau « Eau et relief »). Sans relief, il est dessiné plat.
 - **L'eau** creusée dans le sol (baissière, mare, fossé) et, au-dessus, le nom de ce que la ligne traverse : chemin, zone, talus.
 - **Chaque plante à sa taille** au moment choisi, avec son code (« Ju re » pour le noyer, comme sur le plan directeur), et en pointillé la taille qu'elle aura adulte.
+- **Les haies** que la ligne traverse, à leur hauteur ce moment-là : de jeunes plants l'hiver où on les plante, puis une haie qui se ferme en quatre ou cinq ans à la hauteur où on la taille.
 - **Le soleil de midi** en juin et en décembre, quand la ligne va vers lui : trace-la du sud au nord pour voir jusqu'où porte l'ombre en hiver.
 - **Ce que dit la coupe** : la part de la ligne sous les couronnes (l'étage haut qui se ferme), la plus haute plante, la couronne qui couvre l'eau, le sens de la pente.
 

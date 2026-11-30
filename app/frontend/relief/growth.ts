@@ -8,6 +8,7 @@
 import type { Position } from 'geojson'
 import { toGrid, type GridMeta } from './grid.ts'
 import { lookOf, type PlantLookTraits } from './plantLook.ts'
+import { hedgePlantSpots, hedgePlantSpread, type HedgeGrowth } from './hedges.ts'
 
 export type PlantStrata = 'canopy' | 'sub_canopy' | 'shrub' | 'herbaceous' | 'ground_cover' | 'vine' | 'root' | 'aquatic'
 
@@ -107,12 +108,37 @@ export type GrowingPatchData = {
   lines: (GrowthInputs & { quantity: number; shown: number })[]
 }
 
+/** What dresses a hedge's plants in 3D: a hedge species of the palette (its name, leaves, flowers, fruits, colours). */
+export type HedgeLook = Pick<GrowthInputs, 'speciesId' | 'varietyId' | 'name' | 'latinName' | 'foliage' | 'plantType' | 'flowering' | 'fruiting' | 'look' | 'crownForm'>
+
+/** A hedge, a windbreak, a hedge bank or a hedge already there (Relief::GrowingPlants#hedge_rows), grown by relief/hedges.ts. */
+export type GrowingHedgeData = {
+  id: number
+  kind: string
+  name: string | null
+  /** Its own name, else its kind's. */
+  label: string
+  line: Position[]
+  growth: HedgeGrowth
+  /** The day it was planted (marked done), or null. */
+  plantedOn: string | null
+  planned: boolean
+  /** Already there, date unknown: grown. */
+  plantedLongAgo: boolean
+  /** The palette's hedge species, worn in turn by its plants (none: a plain mixed hedge). */
+  looks: HedgeLook[]
+  draft?: boolean
+  rationale?: string | null
+}
+
 export type GrowingPlantsData = {
   today: string
   /** Year 0: the first planting, or today when nothing is planted yet. */
   origin: string
   plants: GrowingPlantData[]
   patches: GrowingPatchData[]
+  /** Absent from data saved before hedges grew (an offline export, a published snapshot). */
+  hedges?: GrowingHedgeData[]
 }
 
 /**
@@ -221,6 +247,8 @@ export type ScenePlant = {
   plant: number | null
   /** The patch it belongs to (index in `patches`) and its line, for a plant of a patch. */
   patch: [number, number] | null
+  /** The hedge it belongs to (index in `hedges`) and the look it wears (index in its `looks`, -1: none), for a plant of a hedge. */
+  hedge?: [number, number] | null
   /** A stable number per plant: its tint and the turn of its crown. */
   seed: number
   /** Deciduous, evergreen, semi-evergreen or marcescent, from its sheet (null: unknown). */
@@ -659,7 +687,62 @@ export function scenePlants(meta: GridMeta, data: GrowingPlantsData): ScenePlant
       }
     })
   })
+  plants.push(...hedgePlants(meta, data, startOf))
   return plants
+}
+
+/** A hedge holds at most this many plants in 3D, and all hedges together this many: past that, their plants stand further apart. */
+export const HEDGE_PLANT_LIMIT = 400
+export const HEDGES_PLANT_LIMIT = 2400
+
+/**
+ * The plants of each hedge, lined up along it on its rows (hedges.ts), each
+ * growing from the hedge's planting to the height it is kept at, wearing
+ * the palette's hedge species in turn.
+ */
+function hedgePlants(meta: GridMeta, data: GrowingPlantsData, startOf: (date: string | null) => number): ScenePlant[] {
+  const hedges = data.hedges ?? []
+  const total = hedges.reduce((sum, hedge) => sum + hedge.growth.rows * Math.max(1, lineLengthOf(hedge.line) / hedge.growth.spacingM), 0)
+  const share = total > HEDGES_PLANT_LIMIT ? HEDGES_PLANT_LIMIT / total : 1
+  const plants: ScenePlant[] = []
+  hedges.forEach((hedge, hedgeIndex) => {
+    const g = hedge.growth
+    const line = hedge.line.map((position) => toGrid(meta, position))
+    const own = g.rows * Math.max(1, lineLengthOf(hedge.line) / g.spacingM)
+    const limit = Math.max(g.rows * 2, Math.min(HEDGE_PLANT_LIMIT, Math.round(own * share)))
+    const spots = hedgePlantSpots(line, g, limit)
+    const spacing = Math.max(g.spacingM, (lineOnGrid(line) * g.rows) / Math.max(1, limit))
+    const spread = Math.max(hedgePlantSpread(g), spacing * 1.2)
+    const start = hedge.plantedLongAgo ? -g.maturityYears : startOf(hedge.plantedOn)
+    spots.forEach((spot, i) => {
+      const lookIndex = hedge.looks.length ? i % hedge.looks.length : -1
+      const look = lookIndex >= 0 ? hedge.looks[lookIndex] : null
+      plants.push({
+        ...spot, form: plantForm(g.strata, look?.plantType ?? null), strata: g.strata, heightM: g.heightM, spreadM: spread,
+        maturityYears: g.maturityYears, training: 'free', start, plant: null, patch: null, hedge: [hedgeIndex, lookIndex],
+        crownForm: crownFormOf(look?.crownForm), foliage: look?.foliage ?? null, flowering: look?.flowering ?? [], fruiting: look?.fruiting ?? [],
+        look: lookOf(look?.look), seed: hedge.id * 7919 + i * 31,
+        ...(hedge.draft ? { draft: true } : {}),
+      })
+    })
+  })
+  return plants
+}
+
+function lineOnGrid(line: { x: number; y: number }[]): number {
+  let total = 0
+  for (let i = 1; i < line.length; i++) total += Math.hypot(line[i].x - line[i - 1].x, line[i].y - line[i - 1].y)
+  return total
+}
+
+/** A [lng, lat] line's length (m), near enough to share the plants out. */
+function lineLengthOf(line: Position[]): number {
+  let total = 0
+  for (let i = 1; i < line.length; i++) {
+    const kx = 111_320 * Math.cos((line[i][1] * Math.PI) / 180)
+    total += Math.hypot((line[i][0] - line[i - 1][0]) * kx, (line[i][1] - line[i - 1][1]) * 111_320)
+  }
+  return total
 }
 
 /** The calendar year of a year on the slider. */
