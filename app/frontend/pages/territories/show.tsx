@@ -1,9 +1,9 @@
 import { Head, Link, router } from '@inertiajs/react'
 import clsx from 'clsx'
-import { ArrowLeft, BookOpen, ChevronDown, Layers, ListChecks, Lock, Plus, Sparkles, X } from 'lucide-react'
+import { ArrowLeft, BookOpen, ChevronDown, Footprints, Globe, Layers, ListChecks, Lock, Plus, Sparkles, X } from 'lucide-react'
 import type { MapMouseEvent } from 'maplibre-gl'
 import type { Geometry } from 'geojson'
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Button, ButtonLink } from '@/components/ui/Button'
 import { ChipButton } from '@/components/ui/ChipButton'
 import { MenuItem } from '@/components/ui/MenuItem'
@@ -13,6 +13,7 @@ import { Flash } from '@/components/ui/Flash'
 import { Select } from '@/components/ui/Field'
 import { confirmAction } from '@/components/ui/confirm'
 import { Pill } from '@/components/ui/Pill'
+import { Segmented } from '@/components/ui/Segmented'
 import { t } from '@/lib/i18n'
 import { useMapInstance } from '@/map/MapContext'
 import { MapView } from '@/map/MapView'
@@ -22,9 +23,11 @@ import { formatKm2 } from '@/territories/format'
 import { ItemCard } from '@/territories/ItemCard'
 import { ItemForm } from '@/territories/ItemForm'
 import { TerritoryMapLegend } from '@/territories/MapLegend'
-import { AiNote, VerificationProgress } from '@/territories/Summary'
+import { AiNote } from '@/territories/Summary'
+import { ActPanel } from '@/territories/ActPanel'
+import { basinRows, territoryHeadline } from '@/territories/act'
 import { tabsOnLine } from '@/lib/tabOverflow'
-import { ITEM_LAYER_IDS, installTeamMaps, installTerritoryItems, type MapItem } from '@/territories/layers'
+import { ITEM_LAYER_IDS, installTeamMaps, installTerritoryItems, itemBounds, type MapItem } from '@/territories/layers'
 import type { RegionLayerData } from '@/types'
 import type { TerritoryItemKind, TerritoryShowProps } from '@/types/territories'
 import { localeTag } from '@/lib/locale'
@@ -33,15 +36,40 @@ const TABS: TerritoryItemKind[] = ['actor', 'source', 'expectation', 'basin', 'm
 const TAB_KEYS: Record<TerritoryItemKind, string> = { actor: 'actors', source: 'sources', expectation: 'expectations', basin: 'basins', marker: 'markers', lead: 'leads', request: 'requests' }
 const RANK_ORDER = ['soil', 'slow', 'structure']
 
-/** A territory: the commune read on the map, and its dossier on the side. */
+type Mode = 'act' | 'dossier' | 'present'
+const MODES: Mode[] = ['act', 'dossier', 'present']
+
+/**
+ * A territory: the commune read on the map, and beside it three ways in.
+ * « Agir » (the default) answers a collège in ten seconds: one sentence,
+ * the sub-basins where to act first, the works under each with their
+ * quantities, and the way outdoors (the tour of what is left to check).
+ * « Le dossier » is the team's background work, kind by kind. « Présenter »
+ * gathers what is printed or handed over.
+ */
 export default function TerritoryShow(props: TerritoryShowProps) {
   const { territory, items, canEdit } = props
-  const initialTab = (new URLSearchParams(typeof window === 'undefined' ? '' : window.location.search).get('tab') ?? 'actor') as TerritoryItemKind
+  const search = new URLSearchParams(typeof window === 'undefined' ? '' : window.location.search)
+  const initialTab = (search.get('tab') ?? 'actor') as TerritoryItemKind
+  const initialMode = (search.get('mode') ?? (search.get('tab') ? 'dossier' : 'act')) as Mode
+  const [mode, setModeState] = useState<Mode>(MODES.includes(initialMode) ? initialMode : 'act')
   const [tab, setTab] = useState<TerritoryItemKind>(TABS.includes(initialTab) ? initialTab : 'actor')
   const [editing, setEditing] = useState<number | 'new' | null>(null)
   const [selected, setSelected] = useState<number | null>(null)
+  const [openBasin, setOpenBasin] = useState<number | null>(null)
   const [placing, setPlacing] = useState<((g: Geometry | null) => void) | null>(null)
   const [layersOpen, setLayersOpen] = useState(false)
+  const panel = useRef<HTMLElement>(null)
+
+  const setMode = (next: Mode) => {
+    setModeState(next)
+    setEditing(null)
+    const url = new URL(window.location.href)
+    url.searchParams.set('mode', next)
+    if (next !== 'dossier') url.searchParams.delete('tab')
+    window.history.replaceState(window.history.state, '', url)
+    panel.current?.scrollTo({ top: 0 })
+  }
 
   const drafts = items.filter((item) => item.status === 'draft')
   const proposals = items.filter((item) => item.status === 'active' && item.pendingUpdate)
@@ -57,15 +85,28 @@ export default function TerritoryShow(props: TerritoryShowProps) {
     .sort((a, b) => (a.properties.order ?? Infinity) - (b.properties.order ?? Infinity))
   const actors = items.filter((item) => item.kind === 'actor' && item.status !== 'rejected')
   const titles = useMemo(() => new Map(items.map((item) => [item.id, item.title])), [items])
+  const rows = useMemo(() => basinRows(items, props.summary), [items, props.summary])
+  const headline = territoryHeadline(props.summary, rows, t)
 
   const place = useCallback((done: (g: Geometry | null) => void) => setPlacing(() => done), [])
   const select = (id: number) => {
     const item = items.find((i) => i.id === id)
     if (!item) return
     setSelected(id)
+    if (mode === 'act' && item.status === 'active') {
+      // On the map, a sub-basin or one of its works opens it in « Agir ».
+      const basinId = item.kind === 'basin' ? item.id : item.properties.basin_id
+      if (basinId && rows.some((row) => row.item.id === basinId)) {
+        setOpenBasin(basinId)
+        requestAnimationFrame(() => document.getElementById(`basin-${basinId}`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }))
+        return
+      }
+      setModeState('dossier')
+    }
     if (item.status === 'active' && item.kind !== tab) setTab(item.kind)
     requestAnimationFrame(() => document.getElementById(`item-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }))
   }
+  const addLead = () => { setMode('dossier'); setTab('lead'); setEditing('new') }
 
   const archive = async () => {
     if (await confirmAction({ title: t('territories.show.archive_confirm.title', { name: territory.name }), body: t('territories.show.archive_confirm.body'), confirmLabel: t('territories.show.archive') })) {
@@ -73,6 +114,7 @@ export default function TerritoryShow(props: TerritoryShowProps) {
     }
   }
 
+  const ranks = useMemo(() => new Map(rows.filter((row) => row.rank != null).map((row) => [row.item.id, row.rank as number])), [rows])
   const list = byKind(tab)
   return (
     <div className="fixed inset-0 flex flex-col overflow-clip overscroll-none bg-loam-100 md:flex-row">
@@ -80,7 +122,7 @@ export default function TerritoryShow(props: TerritoryShowProps) {
       <Flash />
       <div className="relative h-[45dvh] shrink-0 md:h-auto md:min-w-0 md:flex-1">
         <MapView className="absolute inset-0" center={territory.center} bbox={territory.bbox}>
-          <TerritoryLayers {...props} selected={selected} onSelect={select} placing={placing} onPlaced={(g) => { placing?.(g); setPlacing(null) }} layersOpen={layersOpen} />
+          <TerritoryLayers {...props} ranks={ranks} openBasin={mode === 'act' ? openBasin : null} selected={selected} onSelect={select} placing={placing} onPlaced={(g) => { placing?.(g); setPlacing(null) }} layersOpen={layersOpen} />
         </MapView>
         <div className="absolute left-2 top-2 z-10 flex gap-2">
           <Link href="/territories" className="inline-flex items-center gap-1 rounded-full bg-white/95 px-3 py-1.5 text-base font-medium text-loam-800 shadow ring-1 ring-loam-200">
@@ -104,34 +146,34 @@ export default function TerritoryShow(props: TerritoryShowProps) {
         )}
       </div>
 
-      <aside className="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden bg-white md:w-[30rem] md:flex-none md:border-l md:border-loam-200">
-        <header className="border-b border-loam-100 px-5 pb-4 pt-5">
-          <h1 className="text-3xl">{territory.name}</h1>
-          <p className="mt-1 text-base text-loam-500">{t('territories.show.area', { area: formatKm2(territory.areaM2), team: territory.teamName })}</p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <ButtonLink href={`/territories/${territory.id}/notebook`} size="sm"><BookOpen className="h-4 w-4" aria-hidden />{t('territories.show.notebook')}</ButtonLink>
-            <ButtonLink href={`/territories/${territory.id}/confirmations`} size="sm" variant="secondary">
-              <ListChecks className="h-4 w-4" aria-hidden />
-              {props.verification.waiting > 0 ? t('territories.show.confirmations_count', { count: props.verification.waiting }) : t('territories.show.confirmations')}
+      <aside ref={panel} className="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden bg-white md:w-[32rem] md:flex-none md:border-l md:border-loam-200">
+        <header className="px-5 pb-4 pt-5">
+          <p className="text-base text-loam-500">{t('territories.show.area', { area: formatKm2(territory.areaM2), team: territory.teamName })}</p>
+          <h1 className="text-4xl">{territory.name}</h1>
+          <p className="mt-3 font-serif text-xl leading-snug text-loam-900">{headline}</p>
+          {mode === 'act' && (props.verification.toVisit > 0 || props.verification.waiting > 0) && (
+            <ButtonLink href={`/territories/${territory.id}/confirmations`} variant="leaf" size="sm" className="mt-4">
+              <Footprints className="h-4 w-4" aria-hidden />{t('territories.act.tour', { count: props.verification.toVisit + props.verification.waiting })}
             </ButtonLink>
-            {canEdit && <Button size="sm" variant="ghost" onClick={archive}>{t('territories.show.archive')}</Button>}
-            {territory.archived && props.moduleGranted && (
-              <Button size="sm" variant="secondary" onClick={() => router.post(`/territories/${territory.id}/unarchive`)}>{t('territories.show.unarchive')}</Button>
-            )}
-            {!canEdit && <Pill icon={<Lock aria-hidden />}>{t('territories.show.read_only')}</Pill>}
-          </div>
-          <ReliefLine relief={props.relief} />
-          <VerificationProgress counts={props.verification} territoryId={territory.id} className="mt-4" />
-          {props.summary.fromAi != null && props.summary.kept != null && props.summary.fromAi > 0 && (
-            <AiNote fromAi={props.summary.fromAi} kept={props.summary.kept} className="mt-3" />
           )}
-          {territory.archived && <p className="mt-3 rounded-lg bg-loam-50 p-3 text-base text-loam-700">{t('territories.show.archived_note')}</p>}
+          {!canEdit && <Pill className="mt-3" icon={<Lock aria-hidden />}>{t('territories.show.read_only')}</Pill>}
+          {territory.archived && (
+            <div className="mt-3 rounded-lg bg-loam-50 p-3 text-base text-loam-700">
+              <p>{t('territories.show.archived_note')}</p>
+              {props.moduleGranted && <Button size="sm" variant="secondary" className="mt-2" onClick={() => router.post(`/territories/${territory.id}/unarchive`)}>{t('territories.show.unarchive')}</Button>}
+            </div>
+          )}
           {!territory.archived && !props.moduleGranted && <p className="mt-3 rounded-lg bg-humus-50 p-3 text-base text-humus-800">{t('territories.show.module_off_note')}</p>}
         </header>
 
-        {drafts.length > 0 && (
-          <section className="border-b border-loam-100 px-5 py-4">
-            <h2 className="flex items-center gap-2 text-lg"><Sparkles className="h-4 w-4 text-humus-600" aria-hidden />{t('territories.show.drafts.title', { count: drafts.length })}</h2>
+        <div className="sticky top-0 z-20 border-b border-loam-100 bg-white/95 px-5 py-2 backdrop-blur">
+          <Segmented value={mode} onChange={setMode} label={t('territories.show.modes.label')} className="w-full"
+            options={MODES.map((value) => ({ value, label: t(`territories.show.modes.${value}`) }))} />
+        </div>
+
+        {mode !== 'present' && drafts.length > 0 && (
+          <section className="border-b border-loam-100 bg-humus-50/40 px-5 py-4">
+            <h2 className="flex items-center gap-2 text-xl"><Sparkles className="h-4 w-4 text-humus-600" aria-hidden />{t('territories.show.drafts.title', { count: drafts.length })}</h2>
             <p className="mt-1 text-base text-loam-600">{t('territories.show.drafts.why')}</p>
             <ul className="mt-3 grid grid-cols-1 gap-3">
               {drafts.map((item) => editing === item.id
@@ -141,9 +183,9 @@ export default function TerritoryShow(props: TerritoryShowProps) {
           </section>
         )}
 
-        {proposals.length > 0 && (
+        {mode !== 'present' && proposals.length > 0 && (
           <section className="border-b border-loam-100 px-5 py-4">
-            <h2 className="flex items-center gap-2 text-lg"><Sparkles className="h-4 w-4 text-humus-600" aria-hidden />{t('territories.show.updates.title', { count: proposals.length })}</h2>
+            <h2 className="flex items-center gap-2 text-xl"><Sparkles className="h-4 w-4 text-humus-600" aria-hidden />{t('territories.show.updates.title', { count: proposals.length })}</h2>
             <p className="mt-1 text-base text-loam-600">{t('territories.show.updates.why')}</p>
             <ul className="mt-3 grid gap-3">
               {proposals.map((item) => (
@@ -153,28 +195,73 @@ export default function TerritoryShow(props: TerritoryShowProps) {
           </section>
         )}
 
-        <DossierTabs tab={tab} counts={Object.fromEntries(TABS.map((kind) => [kind, byKind(kind).length])) as Record<TerritoryItemKind, number>} onPick={(kind) => { setTab(kind); setEditing(null) }} />
+        {mode === 'act' && (
+          <ActPanel territoryId={territory.id} territoryName={territory.name} rows={rows} verification={props.verification} canEdit={canEdit && !territory.archived}
+            openBasin={openBasin} onOpenBasin={setOpenBasin} selected={selected} onSelect={select} onAddLead={addLead} />
+        )}
 
-        <section className="px-5 py-4">
-          {tab === 'source' && <ResearchGrid {...props} />}
-          {canEdit && editing !== 'new' && (
-            <Button size="sm" variant="secondary" className="mb-3" onClick={() => setEditing('new')}><Plus className="h-4 w-4" aria-hidden />{t('territories.show.add')}</Button>
-          )}
-          {editing === 'new' && (
-            <div className="mb-3"><ItemForm territoryId={territory.id} kind={tab} sources={sources} expectations={expectations} basins={basins} actors={actors} place={place} onDone={() => setEditing(null)} /></div>
-          )}
-          {list.length === 0 && editing !== 'new' ? (
-            <CompanionEmpty title={t(`territories.show.empty.${TAB_KEYS[tab]}.title`)} why={t(`territories.show.empty.${TAB_KEYS[tab]}.why`)} />
-          ) : (
-            <ul className="grid grid-cols-1 gap-3">
-              {list.map((item) => editing === item.id
-                ? <li key={item.id}><ItemForm territoryId={territory.id} kind={item.kind} item={item} sources={sources} expectations={expectations} basins={basins} actors={actors} place={place} onDone={() => setEditing(null)} /></li>
-                : <ItemCard key={item.id} item={item} territoryId={territory.id} canEdit={canEdit} selected={selected === item.id} onEdit={() => setEditing(item.id)} onSelect={() => select(item.id)} titles={titles} />)}
-            </ul>
-          )}
-        </section>
+        {mode === 'present' && <PresentPanel territoryId={territory.id} verification={props.verification} />}
+
+        {mode === 'dossier' && (
+          <>
+            <DossierTabs tab={tab} counts={Object.fromEntries(TABS.map((kind) => [kind, byKind(kind).length])) as Record<TerritoryItemKind, number>} onPick={(kind) => { setTab(kind); setEditing(null) }} />
+            <section className="px-5 py-4">
+              {tab === 'source' && <ResearchGrid {...props} />}
+              {canEdit && editing !== 'new' && (
+                <Button size="sm" variant="secondary" className="mb-3" onClick={() => setEditing('new')}><Plus className="h-4 w-4" aria-hidden />{t('territories.show.add')}</Button>
+              )}
+              {editing === 'new' && (
+                <div className="mb-3"><ItemForm territoryId={territory.id} kind={tab} sources={sources} expectations={expectations} basins={basins} actors={actors} place={place} onDone={() => setEditing(null)} /></div>
+              )}
+              {list.length === 0 && editing !== 'new' ? (
+                <CompanionEmpty title={t(`territories.show.empty.${TAB_KEYS[tab]}.title`)} why={t(`territories.show.empty.${TAB_KEYS[tab]}.why`)} />
+              ) : (
+                <ul className="grid grid-cols-1 gap-3">
+                  {list.map((item) => editing === item.id
+                    ? <li key={item.id}><ItemForm territoryId={territory.id} kind={item.kind} item={item} sources={sources} expectations={expectations} basins={basins} actors={actors} place={place} onDone={() => setEditing(null)} /></li>
+                    : <ItemCard key={item.id} item={item} territoryId={territory.id} canEdit={canEdit} selected={selected === item.id} onEdit={() => setEditing(item.id)} onSelect={() => select(item.id)} titles={titles} />)}
+                </ul>
+              )}
+            </section>
+            <footer className="grid gap-2 border-t border-loam-100 px-5 py-4">
+              {props.summary.fromAi != null && props.summary.kept != null && props.summary.fromAi > 0 && (
+                <AiNote fromAi={props.summary.fromAi} kept={props.summary.kept} />
+              )}
+              <ReliefLine relief={props.relief} />
+              {canEdit && !territory.archived && <Button size="sm" variant="ghost" className="-mx-3 justify-self-start" onClick={archive}>{t('territories.show.archive')}</Button>}
+            </footer>
+          </>
+        )}
       </aside>
     </div>
+  )
+}
+
+/**
+ * « Présenter »: what leaves the screen, for the collège, the farmers met
+ * and the public, each with who it is for.
+ */
+function PresentPanel({ territoryId, verification }: { territoryId: number; verification: TerritoryShowProps['verification'] }) {
+  const p = (key: string, options?: Record<string, string | number>) => t(`territories.show.present.${key}`, options)
+  const outputs: { key: string; href: string; icon: ReactNode; count?: number }[] = [
+    { key: 'notebook', href: `/territories/${territoryId}/notebook`, icon: <BookOpen className="h-5 w-5" aria-hidden /> },
+    { key: 'public', href: `/territories/${territoryId}/notebook?version=public`, icon: <Globe className="h-5 w-5" aria-hidden /> },
+    { key: 'sheets', href: `/territories/${territoryId}/confirmations`, icon: <ListChecks className="h-5 w-5" aria-hidden />, count: verification.waiting + verification.toVisit },
+  ]
+  return (
+    <ul className="grid gap-3 px-5 py-5">
+      {outputs.map((output) => (
+        <li key={output.key}>
+          <Link href={output.href} className="flex items-start gap-3 rounded-2xl bg-white p-4 ring-1 ring-loam-200 transition hover:bg-loam-50 hover:ring-prune-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-prune-600">
+            <span className="mt-0.5 text-prune-700">{output.icon}</span>
+            <span className="min-w-0">
+              <span className="block text-lg font-medium text-loam-900">{p(`${output.key}.title`)}{output.count ? ` · ${output.count}` : ''}</span>
+              <span className="block text-base text-loam-600">{p(`${output.key}.why`)}</span>
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
   )
 }
 
@@ -304,7 +391,9 @@ function ResearchGrid({ territory, researchGrid }: TerritoryShowProps) {
 }
 
 /** The commune on the map: the region's layers, its boundary, the team's maps and the dossier. */
-function TerritoryLayers({ territory, items, layers, teamMaps, summary, selected, onSelect, placing, onPlaced, layersOpen }: TerritoryShowProps & {
+function TerritoryLayers({ territory, items, layers, teamMaps, summary, ranks, openBasin, selected, onSelect, placing, onPlaced, layersOpen }: TerritoryShowProps & {
+  ranks: Map<number, number>
+  openBasin: number | null
   selected: number | null
   onSelect: (id: number) => void
   placing: ((g: Geometry | null) => void) | null
@@ -337,19 +426,28 @@ function TerritoryLayers({ territory, items, layers, teamMaps, summary, selected
     .map((item) => ({
       id: item.id, kind: item.kind as MapItem['kind'], status: item.status, geometry: item.geometry as Geometry, proof: item.properties.proof, sharp: item.sharp, title: item.title,
       priority: item.kind === 'basin' ? (summary.basinPriorities[String(item.id)] ?? item.properties.priority ?? null) : null,
-    })), [items, summary.basinPriorities])
+      rank: item.kind === 'basin' && item.status === 'active' ? (ranks.get(item.id) ?? null) : null,
+      year: item.kind === 'marker' ? (item.properties.occurred_on?.slice(0, 4) ?? null) : null,
+    })), [items, summary.basinPriorities, ranks])
 
   useEffect(() => {
     if (!instance) return
     const apply = () => {
       installBoundary(instance, territory.boundary)
       installTeamMaps(instance, teamMaps, showTeamMaps)
-      installTerritoryItems(instance, mapItems, selected, territory.boundary)
+      installTerritoryItems(instance, mapItems, selected, territory.boundary, openBasin)
     }
     // The children mount once the style is loaded; tiles still loading
     // (isStyleLoaded() is then false) do not stop sources from being added.
     apply()
-  }, [instance, territory.boundary, teamMaps, showTeamMaps, mapItems, selected])
+  }, [instance, territory.boundary, teamMaps, showTeamMaps, mapItems, selected, openBasin])
+
+  // Opening a sub-basin in « Agir » frames it; closing it frames the commune again.
+  useEffect(() => {
+    if (!instance || !framed.current) return
+    const basin = openBasin != null ? items.find((item) => item.id === openBasin && item.geometry) : null
+    instance.fitBounds(basin?.geometry ? itemBounds(basin.geometry) : territory.bbox, { padding: 48, duration: 700, maxZoom: 15 })
+  }, [instance, openBasin, items, territory.bbox])
 
   // A click picks an entry, or places the one being edited.
   const placingRef = useRef(placing)

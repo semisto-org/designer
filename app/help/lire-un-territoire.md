@@ -13,6 +13,12 @@ Il est réservé aux équipes à qui Semisto l'attribue (frais annuels par terri
 
 Dans **Territoires**, cliquez sur **Ouvrir un territoire**, tapez le nom de la commune et choisissez-la dans la liste. Terranova reprend sa limite (OpenStreetMap) et les couches de sa région : photos aériennes depuis 1971, ruissellement, sols, plan de secteur, parcellaire agricole.
 
+## Agir, le dossier, présenter
+
+Le panneau à droite de la carte s'ouvre sur **Agir** : une phrase qui résume ce que dit le dossier, puis **Où agir d'abord**, les trois sous-bassins à traiter en premier, numérotés comme sur la carte. Chacun montre ses dégâts datés et les ouvrages proposés, avec leur quantité. Cliquez sur un sous-bassin pour le cadrer sur la carte. S'il n'a pas encore d'ouvrage, copiez la demande proposée et donnez-la à votre IA. **Préparer la tournée** ouvre la liste de ce qui reste à vérifier sur place.
+
+**Le dossier** rassemble le travail de fond, type par type. **Présenter** donne le carnet du territoire, sa version publique et les feuilles « À confirmer ».
+
 ## Le dossier, en sept onglets
 
 Les onglets qui ne tiennent pas sur la ligne passent sous **Plus**.

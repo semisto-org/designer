@@ -1,6 +1,8 @@
 import type { GeoJSONSource, Map as MapLibreMap } from 'maplibre-gl'
 import type { Feature, FeatureCollection, Geometry, MultiPolygon } from 'geojson'
+import { bbox as turfBbox, pointOnFeature } from '@turf/turf'
 import { BOUNDARY_SOURCE, boundaryMask } from '@/map/layers/boundary'
+import { ensureLabelBackground, markerLabel } from '@/map/layers/labels'
 
 /**
  * A territory's dossier on the map. A lead on private or agricultural land
@@ -12,10 +14,14 @@ import { BOUNDARY_SOURCE, boundaryMask } from '@/map/layers/boundary'
  * priority (act first, watch, later); one with no priority yet stays clear.
  * Outside the commune the land is veiled, so the eye stays on it (Michael,
  * 2026-11-30), and the commune's own limit is the strongest line.
+ * The sub-basins where to act first carry their number (1, 2, 3, as in the
+ * side column and the notebook), dated damage its year, and the sub-basin
+ * opened in « Agir » a thicker outline while the others step back.
  */
 export const ITEMS_SOURCE = 'territory-items'
 export const TEAM_MAPS_SOURCE = 'territory-team-maps'
 export const FOCUS_SOURCE = 'territory-focus'
+export const RANKS_SOURCE = 'territory-basin-ranks'
 
 export type MapItem = {
   id: number
@@ -26,6 +32,10 @@ export type MapItem = {
   sharp?: boolean | null
   /** A sub-basin's priority, set or derived (TerritoryNotebook#basin_priority). */
   priority?: string | null
+  /** 1, 2, 3 on the sub-basins where to act first. */
+  rank?: number | null
+  /** A dated marker's year, written beside its dot. */
+  year?: string | null
   title: string
 }
 
@@ -48,8 +58,25 @@ export const ITEM_LAYER_IDS = [
   'territory-basin-fill', 'territory-basin-line',
   'territory-lead-fuzzy-area', 'territory-lead-fuzzy-line', 'territory-lead-fuzzy-point',
   'territory-lead-sharp-area', 'territory-lead-sharp-outline', 'territory-lead-sharp-line', 'territory-lead-sharp-point',
-  'territory-marker', 'territory-selected',
+  'territory-marker', 'territory-selected', 'territory-basin-rank',
 ]
+
+/** The box to frame a sub-basin opened in « Agir ». */
+export function itemBounds(geometry: Geometry): [number, number, number, number] {
+  const [w, s, e, n] = turfBbox(geometry)
+  return [w, s, e, n]
+}
+
+function rankPoints(items: MapItem[]): FeatureCollection {
+  return {
+    type: 'FeatureCollection',
+    features: items.filter((item) => item.kind === 'basin' && item.rank != null && item.geometry.type !== 'Point').map((item): Feature => ({
+      type: 'Feature',
+      geometry: pointOnFeature({ type: 'Feature', geometry: item.geometry, properties: {} }).geometry,
+      properties: { id: item.id, rank: String(item.rank), priority: item.priority ?? 'none' },
+    })),
+  }
+}
 
 function collection(items: MapItem[]): FeatureCollection {
   return {
@@ -58,7 +85,7 @@ function collection(items: MapItem[]): FeatureCollection {
       type: 'Feature',
       id: item.id,
       geometry: item.geometry,
-      properties: { id: item.id, kind: item.kind, draft: item.status === 'draft', proof: item.proof ?? 'computed', sharp: item.sharp === true, priority: item.priority ?? 'none', title: item.title },
+      properties: { id: item.id, kind: item.kind, draft: item.status === 'draft', proof: item.proof ?? 'computed', sharp: item.sharp === true, priority: item.priority ?? 'none', year: item.year ?? '', title: item.title },
     })),
   }
 }
@@ -68,8 +95,12 @@ const isSharp = ['==', ['get', 'sharp'], true]
 const geom = (type: string) => ['==', ['geometry-type'], type]
 const opacity = (full: number) => ['case', ['get', 'draft'], full * 0.55, full]
 
-export function installTerritoryItems(map: MapLibreMap, items: MapItem[], selectedId: number | null, boundary: MultiPolygon | null = null) {
+export function installTerritoryItems(map: MapLibreMap, items: MapItem[], selectedId: number | null, boundary: MultiPolygon | null = null, openBasin: number | null = null) {
   const data = collection(items)
+  const ranks = rankPoints(items)
+  const rankSource = map.getSource(RANKS_SOURCE) as GeoJSONSource | undefined
+  if (rankSource) rankSource.setData(ranks)
+  else map.addSource(RANKS_SOURCE, { type: 'geojson', data: ranks })
   const mask = boundaryMask(boundary)
   const focus = map.getSource(FOCUS_SOURCE) as GeoJSONSource | undefined
   if (focus) focus.setData(mask)
@@ -140,11 +171,35 @@ export function installTerritoryItems(map: MapLibreMap, items: MapItem[], select
         'circle-stroke-width': ['case', ['get', 'draft'], 3, 2] as never,
         'circle-opacity': opacity(1) as never,
       } })
+    // The year beside a dated marker: the memory of the place, read at a glance.
+    ensureLabelBackground(map)
+    const year = markerLabel(['get', 'year'], { 'text-size': 12, 'text-font': ['Noto Sans Bold'], 'text-anchor': 'left', 'text-offset': [0.9, 0], 'text-optional': true })
+    map.addLayer({ id: 'territory-marker-year', type: 'symbol', source: ITEMS_SOURCE, minzoom: 11,
+      filter: ['all', ['==', ['get', 'kind'], 'marker'], ['!=', ['get', 'year'], '']] as never,
+      layout: year.layout, paint: year.paint })
+    // The number of a sub-basin where to act first, as in the side column.
+    map.addLayer({ id: 'territory-basin-rank', type: 'circle', source: RANKS_SOURCE,
+      paint: { 'circle-color': '#ffffff', 'circle-radius': 13, 'circle-stroke-width': 2.5,
+        'circle-stroke-color': ['match', ['get', 'priority'], 'high', CLAY, 'medium', HUMUS, PRUNE] as never } })
+    map.addLayer({ id: 'territory-basin-rank-label', type: 'symbol', source: RANKS_SOURCE,
+      layout: { 'text-field': ['get', 'rank'], 'text-font': ['Noto Sans Bold'], 'text-size': 15, 'text-allow-overlap': true, 'icon-allow-overlap': true },
+      paint: { 'text-color': ['match', ['get', 'priority'], 'high', CLAY, 'medium', HUMUS, PRUNE] as never } })
     map.addLayer({ id: 'territory-selected', type: 'circle', source: ITEMS_SOURCE,
       filter: ['==', ['get', 'id'], -1] as never,
       paint: { 'circle-color': 'rgba(0,0,0,0)', 'circle-radius': 14, 'circle-stroke-color': INK, 'circle-stroke-width': 2 } })
   }
   map.setFilter('territory-selected', ['all', ['==', ['get', 'id'], selectedId ?? -1], geom('Point')] as never)
+  // The sub-basin opened in « Agir » stands out; the others step back.
+  const isOpen = ['==', ['get', 'id'], openBasin ?? -1]
+  map.setPaintProperty('territory-basin-line', 'line-width', (openBasin == null
+    ? ['match', ['get', 'priority'], 'high', 2, 1.2]
+    : ['case', isOpen, 4, 1]) as never)
+  map.setPaintProperty('territory-basin-line', 'line-color', (openBasin == null
+    ? ['match', ['get', 'priority'], 'high', CLAY, PRUNE]
+    : ['case', isOpen, PRUNE_DEEP, ['match', ['get', 'priority'], 'high', CLAY, PRUNE]]) as never)
+  map.setPaintProperty('territory-basin-fill', 'fill-opacity', (openBasin == null
+    ? ['match', ['get', 'priority'], 'high', 0.34, 'medium', 0.26, 0.14]
+    : ['case', isOpen, ['match', ['get', 'priority'], 'high', 0.2, 'medium', 0.18, 0.12], 0.08]) as never)
 }
 
 /** The team's own maps inside the commune: where the design already goes on. */

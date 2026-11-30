@@ -3,6 +3,7 @@ import clsx from 'clsx'
 import { Bot, ExternalLink, FileText, MapPin, Pencil, Snowflake, Trash2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Button } from '@/components/ui/Button'
+import { IconButton } from '@/components/ui/IconButton'
 import { confirmAction } from '@/components/ui/confirm'
 import { Pill } from '@/components/ui/Pill'
 import { Tooltip } from '@/components/ui/Tooltip'
@@ -39,20 +40,20 @@ export function ItemCard({ item, territoryId, canEdit, selected, onEdit, onSelec
   const refs = (ids?: number[]) => (ids ?? []).map((id) => titles.get(id)).filter(Boolean).join(' · ')
 
   const lines: ReactNode[] = []
+  let context = ''
   const line = (label: string, value: ReactNode) => value ? lines.push(<p key={label}><span className="text-loam-500">{label} : </span>{value}</p>) : null
   const fl = (key: string) => t(`territories.show.fields.${key}`)
   switch (item.kind) {
     case 'actor':
-      line(fl('organization'), p.organization)
-      line(fl('function'), p.function)
+      // Who they are reads as one line under the name, not as form fields.
+      context = [p.organization, p.function].filter(Boolean).join(' · ')
       line(fl('met_on'), date(p.met_on))
       line(fl('contact'), p.contact)
       break
     case 'source':
-      line(fl('author'), p.author)
-      line(fl('published_on'), date(p.published_on))
-      line(fl('source_kind'), p.source_kind && v('source_kind', p.source_kind))
-      line(fl('rights'), v('rights', p.rights ?? 'unknown'))
+      context = [p.author, date(p.published_on), p.source_kind && v('source_kind', p.source_kind)].filter(Boolean).join(' · ')
+      // Unknown rights are the default; only a known licence is worth a line.
+      if (p.rights && p.rights !== 'unknown') line(fl('rights'), v('rights', p.rights))
       break
     case 'expectation':
       line(fl('year'), p.year)
@@ -91,7 +92,7 @@ export function ItemCard({ item, territoryId, canEdit, selected, onEdit, onSelec
   return (
     <li
       id={`item-${item.id}`}
-      className={clsx('min-w-0 break-words rounded-2xl bg-white p-4 ring-1 transition [overflow-wrap:anywhere]', selected ? 'ring-2 ring-prune-500' : 'ring-loam-200', item.status === 'draft' && 'bg-humus-50/60 ring-humus-200')}
+      className={clsx('group min-w-0 break-words rounded-2xl bg-white p-4 ring-1 transition [overflow-wrap:anywhere]', selected ? 'ring-2 ring-prune-500' : 'ring-loam-200', item.status === 'draft' && 'bg-humus-50/60 ring-humus-200')}
     >
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
@@ -126,6 +127,7 @@ export function ItemCard({ item, territoryId, canEdit, selected, onEdit, onSelec
               </Tooltip>
             )}
           </p>
+          {context && <p className="mt-0.5 text-base text-loam-600">{context}</p>}
           {item.kind === 'source' && p.url && (
             <a href={p.url} target="_blank" rel="noreferrer noopener" className="mt-1 inline-flex max-w-full items-center gap-1 truncate text-base text-prune-700 hover:underline">
               <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden />
@@ -148,27 +150,29 @@ export function ItemCard({ item, territoryId, canEdit, selected, onEdit, onSelec
             </p>
           )}
         </div>
-        {item.geometry && (
-          <Tooltip content={t('territories.show.placed')}>
-            <Button size="sm" variant="ghost" onClick={onSelect} aria-label={t('territories.show.placed')}><MapPin className="h-4 w-4" aria-hidden /></Button>
-          </Tooltip>
-        )}
+        <div className="flex shrink-0 items-center">
+          {canEdit && !review && item.status !== 'draft' && (
+            // A kept entry is read first: its edit gestures stay small, in
+            // the corner, and show on hover, on focus or once it is chosen
+            // (always on a phone, which has no hover).
+            <span className={clsx('flex items-center', !selected && 'md:opacity-0 md:transition-opacity md:group-focus-within:opacity-100 md:group-hover:opacity-100')}>
+              <IconButton size="sm" label={t('territories.show.edit')} onClick={onEdit}><Pencil aria-hidden /></IconButton>
+              <IconButton size="sm" label={t('territories.show.delete')} onClick={remove}><Trash2 aria-hidden /></IconButton>
+            </span>
+          )}
+          {item.geometry && (
+            <Tooltip content={t('territories.show.placed')}>
+              <Button size="sm" variant="ghost" onClick={onSelect} aria-label={t('territories.show.placed')}><MapPin className="h-4 w-4" aria-hidden /></Button>
+            </Tooltip>
+          )}
+        </div>
       </div>
       {review && item.pendingUpdate && <UpdateReview item={item} update={item.pendingUpdate} territoryId={territoryId} canEdit={canEdit} titles={titles} />}
-      {canEdit && !review && (
+      {canEdit && !review && item.status === 'draft' && (
         <div className="mt-3 flex flex-wrap justify-end gap-2">
-          {item.status === 'draft' ? (
-            <>
-              <Button size="sm" variant="ghost" onClick={() => decide('reject')}>{t('territories.show.drafts.reject')}</Button>
-              <Button size="sm" variant="secondary" onClick={onEdit}><Pencil className="h-4 w-4" aria-hidden />{t('territories.show.edit')}</Button>
-              <Button size="sm" onClick={() => decide('accept')}>{t('territories.show.drafts.accept')}</Button>
-            </>
-          ) : (
-            <>
-              <Button size="sm" variant="ghost" onClick={remove}><Trash2 className="h-4 w-4" aria-hidden />{t('territories.show.delete')}</Button>
-              <Button size="sm" variant="secondary" onClick={onEdit}><Pencil className="h-4 w-4" aria-hidden />{t('territories.show.edit')}</Button>
-            </>
-          )}
+          <Button size="sm" variant="ghost" onClick={() => decide('reject')}>{t('territories.show.drafts.reject')}</Button>
+          <Button size="sm" variant="secondary" onClick={onEdit}><Pencil className="h-4 w-4" aria-hidden />{t('territories.show.edit')}</Button>
+          <Button size="sm" onClick={() => decide('accept')}>{t('territories.show.drafts.accept')}</Button>
         </div>
       )}
     </li>

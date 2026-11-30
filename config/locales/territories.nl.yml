@@ -136,6 +136,52 @@ nl:
         name_hint: Standaard de naam van de gemeente.
         submit: Dit grondgebied openen
         boundary_note: Gemeentegrens van OpenStreetMap (ODbL), vereenvoudigd tot een twintigtal meter.
+    act:
+      first_title: Waar eerst handelen
+      prompt_copy: Het verzoek kopiëren
+      prompt_copied: "Verzoek gekopieerd: plak het in uw AI."
+      prompt_copy_failed: "Kopiëren is niet gelukt: selecteer de tekst om hem te kopiëren."
+      check_title: Nagaan met wie het terrein kent
+      first_none: Nog geen enkel deelstroomgebied heeft gedateerde schade of een prioriteit. Noteer de bekende schade (gedateerde ijkpunten) of geef de deelstroomgebieden een prioriteit om te weten waar u begint.
+      no_basins: "Nog geen deelstroomgebieden. Vraag uw AI om de gemeente in deelstroomgebieden op te delen: dat is de eenheid waarin de werken ontworpen worden."
+      others:
+        one: 1 ander deelstroomgebied
+        other: "%{count} andere deelstroomgebieden"
+      rank: Prioriteit %{rank}
+      damage_years:
+        one: 1 gedateerde schade
+        other: "%{count} gedateerde schades"
+      works_count:
+        one: 1 voorgesteld werk
+        other: "%{count} voorgestelde werken"
+      works_none: geen werk voorgesteld
+      work_seen: ter plaatse gezien
+      work_to_check: ter plaatse na te gaan
+      empty_title: Hier is nog geen werk voorgesteld
+      empty_why: "Vraag uw AI om de werken van dit deelstroomgebied op de kaart te zetten, met hun hoeveelheden en hun verantwoording. Ze komen binnen als voorstellen: u houdt wat standhoudt."
+      empty_prompt: "Stel voor het grondgebied « %{territory} » de werken voor van het deelstroomgebied « %{basin} »: hagen, takkenwallen, grasstroken, poelen of boomgaarden, elk op de kaart geplaatst met de hoeveelheid (meter, bomen, m³) en wat het in het dossier verantwoordt."
+      add_work: Een werk toevoegen
+      tour:
+        one: "De ronde voorbereiden: 1 punt na te gaan"
+        other: "De ronde voorbereiden: %{count} punten na te gaan"
+      headline:
+        damage:
+          one: 1 gedateerde schade
+          other: "%{count} gedateerde schades"
+        damage_since:
+          one: 1 gedateerde schade in %{year}
+          other: "%{count} gedateerde schades sinds %{year}"
+        damage_in: "%{damage}, waarvan %{count} in het deelstroomgebied « %{basin} »."
+        no_damage:
+          one: 1 deelstroomgebied gelezen op kantoor, voorlopig zonder gedateerde schade.
+          other: "%{count} deelstroomgebieden gelezen op kantoor, voorlopig zonder gedateerde schade."
+        expectations:
+          one: De gemeente heeft al 1 verwachting in haar plannen opgenomen.
+          other: De gemeente heeft al %{count} verwachtingen in haar plannen opgenomen.
+        leads:
+          one: Er is 1 werk voorgesteld.
+          other: Er zijn %{count} werken voorgesteld.
+        no_leads: Er is nog geen werk voorgesteld.
     show:
       back: Grondgebieden
       area: "%{area} · %{team}"
@@ -147,6 +193,21 @@ nl:
         failed: "Reliëf van de gemeente: mislukt na %{attempts} pogingen: %{error} Uw AI kan het opnieuw starten."
         ready: Reliëf van de gemeente klaar (rastercellen van %{cell} m) voor de stroomgebieden.
       read_only: Alleen-lezen
+      modes:
+        label: Manier om het grondgebied te lezen
+        act: Handelen
+        dossier: Het dossier
+        present: Voorstellen
+      present:
+        notebook:
+          title: Notitieboek van het grondgebied
+          why: "De werkversie voor het college: waar ingrijpen, de werken, de hypothesen die nog na te gaan zijn. Niet verspreiden."
+        public:
+          title: Publieke versie van het notitieboek
+          why: Wat bevestigd of ter plaatse gezien is, zonder tracés op private percelen en zonder namen van personen. Om met de inwoners te delen.
+        sheets:
+          title: Bladen « Te bevestigen »
+          why: Een blad per actor om mee te nemen naar de vergadering, en de lijst van wat alleen ter plaatse na te gaan is.
       archived_note: Dit grondgebied is gearchiveerd. Het blijft leesbaar; « Heractiveren » maakt het weer bewerkbaar als het opnieuw als actief grondgebied telt.
       module_off_note: "De module « Grondgebied » is niet meer toegekend aan dit team: het dossier blijft leesbaar, zonder wijzigingen."
       notebook: Notitieboek van het grondgebied

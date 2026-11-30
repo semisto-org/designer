@@ -140,6 +140,52 @@ fr:
         submit: "Ouvrir ce territoire"
         boundary_note: "Limite communale d'OpenStreetMap (ODbL), simplifiée à une vingtaine de mètres."
 
+    act:
+      first_title: "Où agir d'abord"
+      prompt_copy: "Copier la demande"
+      prompt_copied: "Demande copiée : collez-la dans votre IA."
+      prompt_copy_failed: "La copie n'a pas marché : sélectionnez le texte pour le copier."
+      check_title: "Vérifier avec ceux qui connaissent"
+      first_none: "Aucun sous-bassin n'a encore de dégât daté ni de priorité. Notez les dégâts connus (repères datés) ou donnez une priorité aux sous-bassins pour savoir par où commencer."
+      no_basins: "Aucun sous-bassin encore. Demandez à votre IA de découper la commune en sous-bassins versants : c'est l'unité où l'on conçoit les ouvrages."
+      others:
+        one: "1 autre sous-bassin"
+        other: "%{count} autres sous-bassins"
+      rank: "Priorité %{rank}"
+      damage_years:
+        one: "1 dégât daté"
+        other: "%{count} dégâts datés"
+      works_count:
+        one: "1 ouvrage proposé"
+        other: "%{count} ouvrages proposés"
+      works_none: "aucun ouvrage proposé"
+      work_seen: "vu sur place"
+      work_to_check: "à vérifier sur place"
+      empty_title: "Aucun ouvrage proposé ici pour l'instant"
+      empty_why: "Demandez à votre IA de poser les ouvrages de ce sous-bassin sur la carte, avec leurs quantités et leur justification. Ils arrivent en propositions : vous gardez ce qui tient."
+      empty_prompt: "Pour le territoire « %{territory} », proposez les ouvrages du sous-bassin « %{basin} » : haies, fascines, bandes enherbées, mares ou vergers, chacun placé sur la carte avec sa quantité (mètres, arbres, m³) et ce qui le justifie dans le dossier."
+      add_work: "Ajouter un ouvrage"
+      tour:
+        one: "Préparer la tournée : 1 point à vérifier"
+        other: "Préparer la tournée : %{count} points à vérifier"
+      headline:
+        damage:
+          one: "1 dégât daté"
+          other: "%{count} dégâts datés"
+        damage_since:
+          one: "1 dégât daté en %{year}"
+          other: "%{count} dégâts datés depuis %{year}"
+        damage_in: "%{damage}, dont %{count} dans le sous-bassin « %{basin} »."
+        no_damage:
+          one: "1 sous-bassin lu au bureau, sans dégât daté pour l'instant."
+          other: "%{count} sous-bassins lus au bureau, sans dégât daté pour l'instant."
+        expectations:
+          one: "La commune a déjà inscrit 1 attente dans ses plans."
+          other: "La commune a déjà inscrit %{count} attentes dans ses plans."
+        leads:
+          one: "1 ouvrage est proposé."
+          other: "%{count} ouvrages sont proposés."
+        no_leads: "Aucun ouvrage n'est encore proposé."
     show:
       back: "Territoires"
       area: "%{area} · %{team}"
@@ -151,6 +197,21 @@ fr:
         failed: "Relief de la commune : échec après %{attempts} essais : %{error} Votre IA peut le relancer."
         ready: "Relief de la commune prêt (mailles de %{cell} m) pour les bassins versants."
       read_only: "Lecture seule"
+      modes:
+        label: "Façon de lire le territoire"
+        act: "Agir"
+        dossier: "Le dossier"
+        present: "Présenter"
+      present:
+        notebook:
+          title: "Carnet du territoire"
+          why: "La version de travail du collège : où agir, les ouvrages, les hypothèses encore à vérifier. À ne pas diffuser."
+        public:
+          title: "Version publique du carnet"
+          why: "Ce qui a été confirmé ou vu sur place, sans tracé sur les parcelles privées ni nom de personne. À partager avec les habitants."
+        sheets:
+          title: "Feuilles « À confirmer »"
+          why: "Une feuille par acteur à emporter en réunion, et la liste de ce qui ne se vérifie que sur place."
       archived_note: "Ce territoire est archivé. Il reste lisible ; « Réactiver » le rend modifiable s'il compte de nouveau comme territoire actif."
       module_off_note: "Le module « Territoire » n'est plus attribué à cette équipe : le dossier reste lisible, sans modification."
       notebook: "Carnet du territoire"
