@@ -13,6 +13,12 @@ Ze is voorbehouden aan de teams waaraan Semisto haar toekent (jaarlijkse kosten 
 
 Klik in **Grondgebieden** op **Een grondgebied openen**, typ de naam van de gemeente en kies haar in de lijst. Terranova neemt haar grens over (OpenStreetMap) en de lagen van haar regio: luchtfoto's sinds 1971, afstroming, bodems, gewestplan, landbouwpercelen.
 
+## Handelen, het dossier, voorstellen
+
+Het paneel rechts van de kaart opent op **Handelen**: een zin die samenvat wat het dossier zegt, daarna **Waar eerst handelen**, de drie deelstroomgebieden die eerst aan bod komen, genummerd zoals op de kaart. Elk toont zijn gedateerde schade en de voorgestelde werken, met hun hoeveelheid. Klik op een deelstroomgebied om het op de kaart in beeld te brengen. Heeft het nog geen werk, kopieer dan het voorgestelde verzoek en geef het aan uw AI. **De ronde voorbereiden** opent de lijst van wat nog ter plaatse na te gaan is.
+
+**Het dossier** bundelt het achtergrondwerk, soort per soort. **Voorstellen** geeft het notitieboek van het grondgebied, de publieke versie ervan en de bladen « Te bevestigen ».
+
 ## Het dossier, in zeven tabbladen
 
 De tabbladen die niet op de regel passen, staan onder **Meer**.

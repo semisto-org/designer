@@ -73,6 +73,8 @@ Think of each sub-basin as a chain from top to bottom: where each lead's overflo
 
 Each lead says where (`land`: public, agricultural, private, never an owner's name from the cadastre), why, which expectations it answers (`expectation_ids`), and an **order of magnitude only** (« ≈ 400 m of hedge », « ≈ 300 m³ held back »). Never size a structure on a territory: it is sized later, on site, when the lead becomes a field map. When people or property are exposed, say that a hydraulic engineering office must be involved.
 
+**Leads live under their sub-basin.** The territory opens on « Agir » (Act): the sub-basins in the order of `summary.act_first`, numbered 1, 2, 3 on the map and in the side column, each with its dated damage and, under it, its leads with their `magnitude`. A lead without `basin_id` does not show there, and a sub-basin with no lead shows « no work proposed yet » with a request people copy to their AI. So give every lead its `basin_id`, start with the sub-basins of `act_first` (and those just upstream of them), and write `magnitude` as the quantity a council reads first (« ≈ 380 m », « ≈ 60 trees »).
+
 Theme (`theme`): `water`, or `tree` for the food tree (hedges, orchards, edible forests on public or farmland).
 
 **From lead to work.** A kept lead is a work (« ouvrage ») of the territory's works plan: one A2 map of the commune with every work numbered from upstream down, and one A3 sheet per work, for the collège to send to implementation. Give each lead you propose what a decision-maker needs to see it built:
