@@ -511,6 +511,8 @@ fr:
         this_winter: "cet hiver"
 
     notebook:
+      intro_title: "En quelques mots"
+      map_above: "La carte de la commune ouvre ce carnet. Les repères ci-dessous y sont placés, rangés par sous-bassin, de l'amont vers l'aval."
       title: "Carnet du territoire"
       working: "Carnet de travail"
       public: "Version publique"

@@ -235,7 +235,7 @@ class TerritoryNotebook
         { type: "Feature", geometry: item.geometry_geojson, properties: { kind: "basin", id: item.id, title: item.title, order: item.prop(:order), priority: basin_priority(item)[:level] } }
       end
       features = outlines + markers.select(&:geometry).map do |item|
-        { type: "Feature", geometry: item.geometry_geojson, properties: { kind: "marker", id: item.id, title: item.title, proof: item.prop(:proof) || "computed" } }
+        { type: "Feature", geometry: item.geometry_geojson, properties: { kind: "marker", id: item.id, title: item.title, proof: item.prop(:proof) || "computed", year: item.prop(:occurred_on).to_s[0, 4].presence } }
       end
       features + leads.select { |item| drawable?(item) }.map do |item|
         { type: "Feature", geometry: item.geometry_geojson, properties: { kind: "lead", id: item.id, title: item.title, sharp: item.sharp?, rank: item.prop(:rank) } }

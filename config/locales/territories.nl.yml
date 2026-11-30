@@ -506,6 +506,8 @@ nl:
         basin_order: nr. %{order} vanaf stroomopwaarts
         this_winter: deze winter
     notebook:
+      intro_title: In een paar woorden
+      map_above: "De kaart van de gemeente opent dit notitieboek. De ijkpunten hieronder staan erop, geordend per deelstroomgebied, van stroomopwaarts naar stroomafwaarts."
       title: Notitieboek van het grondgebied
       working: Werkversie
       public: Openbare versie
