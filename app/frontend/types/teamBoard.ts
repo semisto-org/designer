@@ -28,6 +28,8 @@ export type BoardProject = ListedMap & {
   closedNote: string | null
   nextStep: { id: number; title: string; dueOn: string; assignee: BoardPerson | null } | null
   overdueTasks: number
+  /** Interns welcomed on the project (« Stagiaires »), shown with their badge. */
+  interns?: BoardPerson[]
   /** « Reste à facturer »: the budget not invoiced to the client yet, before VAT; null when nothing is left. */
   leftToInvoiceCents?: number | null
 }
@@ -78,6 +80,8 @@ export type TeamBoardProps = {
   places: BoardProject[]
   steps: BoardStep[]
   people: BoardMemberLoad[]
+  /** « Stagiaires »: people waiting for an answer, or null when the team never used it. */
+  interns?: { waiting: number; total: number; live: boolean } | null
   /** Every team I belong to, for the switcher at the top. */
   myTeams: { id: number; name: string }[]
 }

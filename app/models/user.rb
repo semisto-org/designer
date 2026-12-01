@@ -15,6 +15,10 @@ class User < ApplicationRecord
   belongs_to :source_publication, class_name: "MapPublication", optional: true, inverse_of: :sourced_users
   has_many :organization_memberships, dependent: :destroy
   has_many :organizations, through: :organization_memberships
+  # Teams this person would like to join as an intern (« Stagiaires »); one
+  # imported under their address becomes theirs when the account is made.
+  has_many :internship_candidacies, dependent: :destroy
+  after_create_commit { InternshipCandidacy.claim!(self) }
   has_many :map_memberships, dependent: :destroy
   has_many :map_visits, dependent: :delete_all
   has_many :time_entries, dependent: :delete_all

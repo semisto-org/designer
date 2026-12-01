@@ -1,6 +1,6 @@
 import { Link } from '@inertiajs/react'
 import clsx from 'clsx'
-import { ArrowDown, ArrowRight, ArrowUp, CalendarCheck, ChevronDown, ChevronsLeft, ChevronsRight, ChevronUp, CornerDownRight, ExternalLink, Receipt, Moon, MoreHorizontal, Pencil, Plus, RotateCcw, Settings2, Sun, Trash2, Trees } from 'lucide-react'
+import { ArrowDown, ArrowRight, ArrowUp, CalendarCheck, ChevronDown, ChevronsLeft, ChevronsRight, ChevronUp, CornerDownRight, ExternalLink, Receipt, Moon, MoreHorizontal, Pencil, Plus, RotateCcw, Settings2, Sun, Trash2, Trees, Sprout } from 'lucide-react'
 import { useEffect, useRef, useState, type DragEvent, type ReactNode } from 'react'
 import { Button } from '@/components/ui/Button'
 import { confirmAction } from '@/components/ui/confirm'
@@ -303,6 +303,16 @@ function ProjectCard({ project, dragging, onDragStart, onDragEnd, onMove, onSett
       {/* In « En veille », the section it will wake up in. */}
       {project.onHoldSince && sleepsIn && (
         <p className="inline-flex items-center gap-1 text-sm text-loam-600"><CornerDownRight className="h-4 w-4" aria-hidden />{sleepsIn.name}</p>
+      )}
+      {project.interns && project.interns.length > 0 && (
+        <p className="flex flex-wrap items-center gap-1 text-sm text-leaf-800">
+          {project.interns.map((intern) => (
+            <span key={intern.id} title={t('internships.board.badge', { name: intern.name })} className="inline-flex max-w-full items-center gap-1 rounded-full bg-leaf-50 px-2">
+              <Sprout className="h-3.5 w-3.5 shrink-0" aria-hidden />
+              <span className="truncate">{t('internships.board.badge', { name: intern.name.split(' ')[0] })}</span>
+            </span>
+          ))}
+        </p>
       )}
       {project.promisedOn && (
         <p className={clsx('flex items-center gap-1.5 text-sm', promiseIn != null && promiseIn <= PROMISE_SOON_DAYS ? 'font-semibold text-clay-700' : 'text-loam-600')}>

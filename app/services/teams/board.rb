@@ -34,7 +34,8 @@ module Teams
         projects: projects.map { |map| project_json(map) },
         places: places.map { |map| project_json(map) },
         steps: steps.map { |task| step_json(task) },
-        people: people
+        people: people,
+        interns: interns_summary
       }
     end
 
@@ -102,7 +103,8 @@ module Teams
           nextStep: step && { id: step.id, title: step.title, dueOn: step.due_on.iso8601,
                               assignee: step.assignee && person(step.assignee) },
           overdueTasks: overdue_tasks.fetch(map.id, 0),
-          leftToInvoiceCents: map.own_place ? nil : left_to_invoice(map)
+          leftToInvoiceCents: map.own_place ? nil : left_to_invoice(map),
+          interns: interns_by_map.fetch(map.id, [])
         )
       end
 
@@ -110,6 +112,20 @@ module Teams
       # not invoiced to its client yet, before VAT; nil when nothing is left
       # or the plan has no « Temps et dépenses ». The accepted offers and the
       # invoices of every project are read at once.
+      # « Stagiaires »: who is waiting for an answer, and the link to the
+      # pool. Nothing while the team never had an intern and has no page.
+      def interns_summary
+        counts = @team.internship_candidacies.group(:status).count
+        return nil if counts.empty? && !@team.internships_open?
+        { waiting: counts.fetch("interested", 0), total: counts.values.sum, live: @team.internships_live? }
+      end
+
+      # The interns welcomed on each project, shown with a « stagiaire » badge.
+      def interns_by_map
+        @interns_by_map ||= InternshipPlacement.where(map_id: maps.map(&:id)).includes(candidacy: :user)
+          .group_by(&:map_id).transform_values { |list| list.map { |p| { id: p.candidacy.id, name: p.candidacy.display_name, avatarUrl: p.candidacy.user&.avatar_url } } }
+      end
+
       def left_to_invoice(map)
         version = accepted_versions[map.id]
         return nil unless version || map.budget_overrides.present?

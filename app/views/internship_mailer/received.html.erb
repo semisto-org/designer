@@ -1,0 +1,13 @@
+<p><%= t(".greeting", name: @user.display_name) %></p>
+<p><%= t(".body", name: @candidacy.display_name, team: @team.name, city: @candidacy.city) %></p>
+<% if @candidacy.availability %>
+<p><strong><%= t(".availability") %></strong><br><span style="white-space:pre-line"><%= @candidacy.availability %></span></p>
+<% end %>
+<% if @candidacy.presentation %>
+<p><strong><%= t(".presentation") %></strong><br><span style="white-space:pre-line"><%= @candidacy.presentation %></span></p>
+<% end %>
+<% if @candidacy.opportunities.any? %>
+<p><strong><%= t(".opportunities") %></strong> <%= @candidacy.opportunities.map(&:title).to_sentence(locale: I18n.locale) %></p>
+<% end %>
+<p><a href="<%= @url %>" style="display:inline-block;padding:12px 20px;background:#5b5781;color:#fff;border-radius:999px;text-decoration:none;font-weight:600"><%= t(".button") %></a></p>
+<p style="color:#6b6257;font-size:14px"><%= t(".reply_hint") %></p>

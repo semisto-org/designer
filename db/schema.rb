@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_27_160000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -591,6 +591,67 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_160000) do
     t.datetime "updated_at", null: false
     t.index ["map_id", "source", "external_type", "external_id"], name: "index_import_records_on_upstream", unique: true
     t.index ["record_type", "record_id"], name: "index_import_records_on_record"
+  end
+
+  create_table "internship_candidacies", force: :cascade do |t|
+    t.bigint "organization_id", null: false
+    t.bigint "user_id"
+    t.citext "email", null: false
+    t.string "name"
+    t.string "city", null: false
+    t.float "latitude"
+    t.float "longitude"
+    t.text "availability"
+    t.text "presentation"
+    t.bigint "opportunity_ids", default: [], null: false, array: true
+    t.string "status", default: "interested", null: false
+    t.datetime "status_changed_at"
+    t.string "source", default: "web", null: false
+    t.text "team_note"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["organization_id", "email"], name: "index_internship_candidacies_on_organization_id_and_email", unique: true
+    t.index ["organization_id"], name: "index_internship_candidacies_on_organization_id"
+    t.index ["user_id"], name: "index_internship_candidacies_on_user_id"
+  end
+
+  create_table "internship_invitations", force: :cascade do |t|
+    t.bigint "organization_id", null: false
+    t.bigint "invited_by_id"
+    t.citext "email", null: false
+    t.datetime "last_sent_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["invited_by_id"], name: "index_internship_invitations_on_invited_by_id"
+    t.index ["organization_id", "email"], name: "index_internship_invitations_on_organization_id_and_email", unique: true
+    t.index ["organization_id"], name: "index_internship_invitations_on_organization_id"
+  end
+
+  create_table "internship_opportunities", force: :cascade do |t|
+    t.bigint "organization_id", null: false
+    t.bigint "map_id"
+    t.string "title", null: false
+    t.string "period"
+    t.text "description"
+    t.boolean "active", default: true, null: false
+    t.integer "position", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["map_id"], name: "index_internship_opportunities_on_map_id"
+    t.index ["organization_id"], name: "index_internship_opportunities_on_organization_id"
+  end
+
+  create_table "internship_placements", force: :cascade do |t|
+    t.bigint "internship_candidacy_id", null: false
+    t.bigint "map_id", null: false
+    t.bigint "placed_by_id"
+    t.string "previous_role"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["internship_candidacy_id", "map_id"], name: "idx_on_internship_candidacy_id_map_id_dfbe564490", unique: true
+    t.index ["internship_candidacy_id"], name: "index_internship_placements_on_internship_candidacy_id"
+    t.index ["map_id"], name: "index_internship_placements_on_map_id"
+    t.index ["placed_by_id"], name: "index_internship_placements_on_placed_by_id"
   end
 
   create_table "invoice_requests", force: :cascade do |t|
@@ -1178,6 +1239,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_160000) do
     t.text "agent_api_key"
     t.string "agent_api_key_hint"
     t.integer "agent_monthly_budget_cents", default: 2000, null: false
+    t.boolean "internships_open", default: false, null: false
+    t.text "internships_intro"
     t.index ["billing_user_id"], name: "index_organizations_on_billing_user_id"
     t.index ["slug"], name: "index_organizations_on_slug", unique: true
   end
@@ -2192,6 +2255,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_160000) do
   add_foreign_key "idempotent_requests", "users", on_delete: :cascade
   add_foreign_key "implementation_phases", "maps", on_delete: :cascade
   add_foreign_key "import_records", "maps", on_delete: :cascade
+  add_foreign_key "internship_candidacies", "organizations", on_delete: :cascade
+  add_foreign_key "internship_candidacies", "users", on_delete: :cascade
+  add_foreign_key "internship_invitations", "organizations", on_delete: :cascade
+  add_foreign_key "internship_invitations", "users", column: "invited_by_id", on_delete: :nullify
+  add_foreign_key "internship_opportunities", "maps", on_delete: :nullify
+  add_foreign_key "internship_opportunities", "organizations", on_delete: :cascade
+  add_foreign_key "internship_placements", "internship_candidacies", on_delete: :cascade
+  add_foreign_key "internship_placements", "maps", on_delete: :cascade
+  add_foreign_key "internship_placements", "users", column: "placed_by_id", on_delete: :nullify
   add_foreign_key "invoice_requests", "users"
   add_foreign_key "invoice_requests", "users", column: "handled_by_id", on_delete: :nullify
   add_foreign_key "map_assignments", "maps", on_delete: :cascade

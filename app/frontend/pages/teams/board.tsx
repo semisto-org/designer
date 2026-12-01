@@ -1,9 +1,10 @@
 import { Head, router } from '@inertiajs/react'
 import clsx from 'clsx'
-import { Settings } from 'lucide-react'
+import { Settings, Sprout } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { HelpButton } from '@/components/help/HelpButton'
 import { ButtonLink } from '@/components/ui/Button'
+import { InternsStrip } from '@/team_board/InternsStrip'
 import { t } from '@/lib/i18n'
 import { BoardContext, patchProject, type BoardContextValue, type NextStep, type ProjectChange } from '@/team_board/board'
 import { Frieze } from '@/team_board/Frieze'
@@ -102,6 +103,12 @@ export default function TeamBoard(props: TeamBoardProps) {
           <div className="flex items-center justify-between gap-3">
             <TeamSwitcher current={team} teams={props.myTeams} />
             <div className="flex shrink-0 items-center gap-1">
+              {!props.interns && (
+                <ButtonLink href={`/teams/${team.id}/interns`} variant="ghost" size="sm">
+                  <Sprout className="h-4 w-4" aria-hidden="true" />
+                  <span className="sr-only sm:not-sr-only">{t('internships.board.link')}</span>
+                </ButtonLink>
+              )}
               <ButtonLink href={`/teams/${team.id}`} variant="ghost" size="sm">
                 <Settings className="h-4 w-4" aria-hidden="true" />
                 <span className="sr-only sm:not-sr-only">{t('team_board.settings')}</span>
@@ -113,6 +120,7 @@ export default function TeamBoard(props: TeamBoardProps) {
         </header>
 
         <Requests requests={props.requests} form={props.requestForm} />
+        {props.interns && <InternsStrip teamId={team.id} interns={props.interns} />}
         <div className="2xl:-mx-20">
           <Frieze projects={projects} />
         </div>

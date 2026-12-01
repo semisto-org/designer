@@ -731,7 +731,7 @@ fr:
         cta: "Ouvrir une discussion"
         url: "https://github.com/semisto-org/designer/issues"
     legal:
-      updated_on: "30 novembre 2026"
+      updated_on: "1er décembre 2026"
       privacy:
         title: "Politique de confidentialité"
         lead: "Ce que Semisto Terranova collecte, pourquoi, qui l'héberge, combien de temps nous le gardons, et comment exercer vos droits."
@@ -792,6 +792,7 @@ fr:
               - "Un lien de partage ouvre la carte à quiconque le reçoit, avec le rôle choisi ; vous pouvez le couper ou le renouveler à tout moment."
               - "Une carte publiée est visible sans compte par toute personne qui a son adresse. Elle montre ce que vous avez choisi ; l'adresse, les réseaux (eau, gaz, électricité, câbles), les notes et les noms des zones sont masqués par défaut. Son contour, posé sur un fond de carte, permet toutefois de reconnaître le lieu : publiez en connaissance de cause. Les moteurs de recherche sont priés de ne pas l'indexer, et vous pouvez la dépublier ou changer son adresse à tout moment."
               - "Si vous partagez vos plantations en tant que propriétaire du lieu, les autres jardiniers voient les espèces et variétés en terre, depuis quand, la région et une distance arrondie à 5 km ; jamais le nom de la carte, son adresse, sa position exacte ni ses participants. Les adresses e-mail ne sont échangées que si vous acceptez une demande de multiplication."
+              - "Si vous marquez votre intérêt pour un stage dans une équipe (page « Stage » d'une équipe), tous les membres de cette équipe voient votre nom, votre adresse e-mail, votre ville, vos disponibilités, votre présentation et les occasions choisies, et notent où vous en êtes avec eux. Cette fiche reste jusqu'à ce que vous la retiriez depuis la même page, que l'équipe l'efface ou que votre compte soit supprimé. Une équipe qui reprend sa liste de stagiaires d'un autre outil peut y déposer votre fiche avant que vous ayez un compte : vous en êtes alors prévenu par e-mail et pouvez la retirer en un clic."
           - title: "Les données que des professionnels recueillent avec Terranova"
             paragraphs:
               - "Un professionnel ou une équipe peut utiliser Terranova pour son propre travail : un formulaire public de demande de projet, une fiche projet à faire remplir par ses clients, des réponses à ses propres formulaires (par exemple Tally) classées dans une carte, des offres de prix."

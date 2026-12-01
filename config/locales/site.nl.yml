@@ -719,7 +719,7 @@ nl:
         cta: "Een discussie openen"
         url: "https://github.com/semisto-org/designer/issues"
     legal:
-      updated_on: 30 november 2026
+      updated_on: 1 december 2026
       privacy:
         title: Privacybeleid
         lead: Wat Semisto Terranova verzamelt, waarom, wie het host, hoe lang we het bewaren en hoe je je rechten uitoefent.
@@ -780,6 +780,7 @@ nl:
               - Een deellink opent de kaart voor iedereen die hem ontvangt, met de gekozen rol; je kunt hem op elk moment uitschakelen of vernieuwen.
               - "Een gepubliceerde kaart is zonder account zichtbaar voor iedereen die het adres ervan heeft. Ze toont wat je gekozen hebt; het adres, de netwerken (water, gas, elektriciteit, kabels), de notities en de namen van de zones zijn standaard verborgen. Haar omtrek, op een achtergrondkaart, maakt het wel mogelijk de plek te herkennen: publiceer met kennis van zaken. Zoekmachines wordt gevraagd haar niet te indexeren, en je kunt haar op elk moment depubliceren of haar adres wijzigen."
               - Als je je aanplantingen deelt als eigenaar van de plek, zien de andere tuiniers de soorten en rassen die in de grond staan, sinds wanneer, de regio en een afstand afgerond op 5 km; nooit de naam van de kaart, haar adres, haar precieze ligging of haar deelnemers. E-mailadressen worden alleen uitgewisseld als je een verzoek tot vermeerdering aanvaardt.
+              - "Als je interesse laat weten voor een stage in een team (de stagepagina van een team), zien alle leden van dat team je naam, je e-mailadres, je woonplaats, je beschikbaarheid, je voorstelling en de gekozen mogelijkheden, en noteren ze hoe het met jou staat. Die fiche blijft tot je ze intrekt op dezelfde pagina, het team ze wist of je account verwijderd wordt. Een team dat zijn lijst van stagiairs uit een ander hulpmiddel overneemt, kan je fiche er al plaatsen voor je een account hebt: je krijgt dan een e-mail en kunt ze met één klik intrekken."
           - title: De gegevens die professionals met Terranova verzamelen
             paragraphs:
               - "Een professional of een team kan Terranova voor het eigen werk gebruiken: een openbaar aanvraagformulier voor een project, een projectfiche die klanten moeten invullen, antwoorden op de eigen formulieren (bijvoorbeeld Tally) die in een kaart opgeborgen worden, prijsoffertes."

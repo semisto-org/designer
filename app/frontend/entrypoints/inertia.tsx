@@ -31,7 +31,7 @@ void loadLocale({ nl: () => import('virtual:rails-locale/nl') }).then(() => crea
   title: (title) => (title ? `${title} · Semisto Terranova` : 'Semisto Terranova'),
   layout: (name) => {
     if (FULL_SCREEN.includes(name)) return ImpersonationFrame
-    if (name.startsWith('pages/') || name.startsWith('sessions/') || name.startsWith('magic_links/') || name.startsWith('help/') || name.startsWith('trials/')) return [ImpersonationFrame, PublicLayout]
+    if (name.startsWith('pages/') || name.startsWith('internships/') || name.startsWith('sessions/') || name.startsWith('magic_links/') || name.startsWith('help/') || name.startsWith('trials/')) return [ImpersonationFrame, PublicLayout]
     return [ImpersonationFrame, AppLayout]
   },
   progress: { color: '#5b5781' },
