@@ -8,6 +8,11 @@ class PlantCatalogueShowcase
   # Names shown per list of « Ce mois-ci »; the count says the rest.
   MONTH_SAMPLE = 8
   ZONE = "Europe/Brussels".freeze
+  # The month columns read, as fixed SQL (never built from input).
+  MONTH_SQL = {
+    harvest_months: "? = ANY(plant_species.harvest_months)",
+    flowering_months: "? = ANY(plant_species.flowering_months)"
+  }.freeze
 
   def initialize(from: nil, locale: I18n.locale, today: Time.current.in_time_zone(ZONE).to_date)
     @from = from.to_s
@@ -56,7 +61,7 @@ class PlantCatalogueShowcase
 
     # The most edible species first: a visitor looks for something to pick.
     def month_list(field)
-      scope = species.where("? = ANY(plant_species.#{field})", @today.month)
+      scope = species.where(MONTH_SQL.fetch(field), @today.month)
       sample = scope.includes(:common_names)
                     .order(Arel.sql("plant_species.edible_rating DESC NULLS LAST, lower(plant_species.latin_name)"))
                     .limit(MONTH_SAMPLE)
