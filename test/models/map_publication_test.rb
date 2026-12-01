@@ -69,6 +69,7 @@ class MapPublicationTest < ActiveSupport::TestCase
     with_feature(@map, layer: "structures", kind: "shed", name: "Cabane à démonter", geometry: square(lng: 4.94)).update!(properties: { "to_remove" => true })
     with_feature(@map, layer: "structures", kind: "shed", name: "Cabane démontée", geometry: square(lng: 4.95)).update!(properties: { "removed_on" => "2026-03-01" })
     with_feature(@map, layer: "plants", kind: "plant", name: "Pommier à planter", geometry: point(lng: 4.96))
+    path = with_feature(@map, layer: "access", kind: "path", name: "Allée", geometry: { "type" => "LineString", "coordinates" => [ [ 4.98, 50.34 ], [ 4.981, 50.341 ] ] }).tap { _1.update!(properties: { "width_m" => 1.5, "surface" => "wood_chips", "notes_private" => "x" }) }
     row = with_feature(@map, layer: "drawings", kind: "line", name: "Rang densifié", geometry: square(lng: 4.97)).tap { _1.update!(properties: { "planned" => true }) }
 
     published = names(publish(options: { "feature_layers" => MapFeature::LAYERS - %w[networks] }))
@@ -95,6 +96,7 @@ class MapPublicationTest < ActiveSupport::TestCase
     assert_includes shown, "Pommier à planter"
     assert_includes shown, "Maison à construire"
     assert_not_includes shown, "Cabane démontée", "what was taken away never"
+    assert_equal({ "width_m" => 1.5, "surface" => "wood_chips" }, published.features.find { _1["id"] == path.id }["properties"].slice("width_m", "surface", "notes_private"), "a path keeps its width, to be drawn at its size")
 
     house.update!(properties: { "built_on" => "2027-06-01", "height_m" => 7 })
     assert_includes names(publish), "Maison à construire", "once built, it is on the land like any other"

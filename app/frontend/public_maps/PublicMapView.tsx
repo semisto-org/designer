@@ -1,4 +1,5 @@
 import { ChevronDown, X } from 'lucide-react'
+import * as maplibregl from 'maplibre-gl'
 import { area } from '@turf/turf'
 import type { Map as MapLibreMap, MapMouseEvent, StyleSpecification } from 'maplibre-gl'
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
@@ -18,6 +19,8 @@ import { GardenControls } from '@/public_maps/GardenControls'
 import { featuresIn, featuresOfVariant, growthIn, hasProject, type Situation } from '@/public_maps/situation'
 import { SEASONS, gardenAt, gardenPlants, seasonOf, yearFraction, yearNow, type GardenPlant, type SeasonKey } from '@/public_maps/garden'
 import { loadAtlases, paintGarden, removeGarden, type Atlases } from '@/public_maps/gardenLayer'
+import { installPathRibbons } from '@/public_maps/pathRibbons'
+import { featureLabelFilter } from '@/map/layers/features'
 import { previewYear } from '@/public_maps/preview'
 import { plantLegend, plantNumber, plantNumbersAt, type StrataGroup } from '@/public_maps/plantNumbers'
 import { paintPlantNumbers, removePlantNumbers, setPlantNumbersVisible } from '@/public_maps/plantNumbersLayer'
@@ -35,7 +38,20 @@ import { arcRadius, GROUP_COLORS, isSectorType, SECTOR_COLORS, sectorGroup, type
  * `children` are drawn inside the map (the client deliverable's photo and
  * soil points).
  */
-export function PublicMapView({ className, mapStyle, children, onVariant, onSituation, ...published }: PublicMapProps & { className?: string; mapStyle?: StyleSpecification; children?: ReactNode; onVariant?: (id: number) => void; onSituation?: (situation: Situation) => void }) {
+export function PublicMapView({ className, mapStyle, children, onVariant, onSituation, clientView = false, ...published }: PublicMapProps & {
+  className?: string
+  mapStyle?: StyleSpecification
+  children?: ReactNode
+  onVariant?: (id: number) => void
+  onSituation?: (situation: Situation) => void
+  /**
+   * The client deliverable (Michael, 2026-12-01): a plan to read, not to set
+   * up. The plant numbers always show, in their pastilles; a plant's name
+   * shows on hover only; the legend keeps the strata and layers without
+   * species or counts.
+   */
+  clientView?: boolean
+}) {
   const { map } = published
   // When the owner shows the project, the visitor switches between the land today and the project (project first).
   const project = useMemo(() => hasProject(published.features as never), [published.features])
@@ -63,6 +79,7 @@ export function PublicMapView({ className, mapStyle, children, onVariant, onSitu
   const onMoment = useCallback((year: number, chosen: SeasonKey) => setMoment({ year, season: chosen }), [])
   // The visitor shows or hides the plant numbers (zone names are the owner's choice, at publication).
   const [showNumbers, setShowNumbers] = useState(true)
+  const numbersShown = clientView || showNumbers
   const legend = useMemo(() => (props.growth ? plantLegend(props.growth, t('public_maps.display.unnamed_plant')) : []), [props.growth])
   // The sector analysis, when the owner shows it: the visitor hides or shows each group (sun, winds, views…).
   const sectorGroups = useMemo(() => (published.sectors ? publicSectorGroups(published.sectors) : []), [published.sectors])
@@ -77,9 +94,9 @@ export function PublicMapView({ className, mapStyle, children, onVariant, onSitu
         bbox={map.bbox}
         style={mapStyle}
       >
-        <PublicLayers {...props} selectedId={selectedId} onSelect={setSelectedId} />
+        <PublicLayers {...props} selectedId={selectedId} onSelect={setSelectedId} clientView={clientView} />
         {plants.length > 0 && <Garden plants={plants} year={moment.year} season={moment.season} latitude={map.center?.[1] ?? plants[0].lat} />}
-        {props.growth && props.growth.plants.length > 0 && <PlantNumbers growth={props.growth} year={moment.year} visible={showNumbers} />}
+        {props.growth && props.growth.plants.length > 0 && <PlantNumbers growth={props.growth} year={moment.year} visible={numbersShown} />}
         {published.sectors && map.center && <PublicSectorArcs sectors={published.sectors} center={map.center} bbox={map.bbox} hidden={hiddenSectorGroups} />}
         {children}
       </MapView>
@@ -98,6 +115,7 @@ export function PublicMapView({ className, mapStyle, children, onVariant, onSitu
         {...props}
         raised={plants.length > 0 && published.showGrowth !== false}
         plantGroups={legend}
+        clientView={clientView}
         showNumbers={showNumbers}
         onShowNumbers={setShowNumbers}
         situation={project ? situation : null}
@@ -120,7 +138,10 @@ export function PublicMapView({ className, mapStyle, children, onVariant, onSitu
   )
 }
 
-function PublicLayers({ layers, features, map, aerialView, selectedId, onSelect }: PublicMapProps & { selectedId: number | null; onSelect: (id: number | null) => void }) {
+/** Plants and trees already there: their pastille says their number, their name waits for the mouse. */
+const NUMBERED_KINDS = ['plant', 'existing_tree']
+
+function PublicLayers({ layers, features, map, aerialView, growth, selectedId, onSelect, clientView }: PublicMapProps & { selectedId: number | null; onSelect: (id: number | null) => void; clientView: boolean }) {
   const instance = useMapInstance()
 
   // The photos and region layers, under everything drawn (see installPublicLayers).
@@ -138,7 +159,52 @@ function PublicLayers({ layers, features, map, aerialView, selectedId, onSelect 
     if (!instance) return
     installBoundary(instance, map.boundary)
     installFeatureLayers(instance, features as never)
-  }, [instance, features, map.boundary])
+    installPathRibbons(instance, map.center?.[1] ?? 50)
+    if (clientView && instance.getLayer('features-label')) {
+      instance.setFilter('features-label', ['all', featureLabelFilter(), ['!', ['in', ['get', 'kind'], ['literal', NUMBERED_KINDS]]]] as never)
+    }
+  }, [instance, features, map.boundary, map.center, clientView])
+
+  // The client deliverable: a plant's name under the mouse, in the dark pill
+  // the other names wear (a tap opens its card on a touch screen).
+  useEffect(() => {
+    if (!instance || !clientView || !window.matchMedia?.('(hover: hover)').matches) return
+    const names = new Map<number, string>()
+    growth?.plants.forEach((plant) => plant.name && names.set(plant.id, plant.name))
+    const nameOf = (id: number) => {
+      const feature = (features.features as MapFeature[]).find((f) => f.properties.id === id)
+      if (!feature || !NUMBERED_KINDS.includes(String(feature.properties.kind))) return null
+      return (feature.properties.name as string | null) || names.get(id) || null
+    }
+    const element = document.createElement('div')
+    element.className = 'pointer-events-none max-w-56 truncate rounded-md bg-black/70 px-2 py-0.5 text-sm text-white'
+    const marker = new maplibregl.Marker({ element, anchor: 'top', offset: [0, 14] })
+    let shown = false
+    const onMove = (e: MapMouseEvent) => {
+      const id = hitsAt(instance, e.point).map((hit) => hit.id).find((hit): hit is number => typeof hit === 'number' && nameOf(hit) != null)
+      const text = id == null ? null : nameOf(id)
+      if (!text) {
+        if (shown) marker.remove()
+        shown = false
+        return
+      }
+      element.textContent = text
+      marker.setLngLat(e.lngLat)
+      if (!shown) marker.addTo(instance)
+      shown = true
+    }
+    const onLeave = () => {
+      if (shown) marker.remove()
+      shown = false
+    }
+    instance.on('mousemove', onMove)
+    instance.on('mouseout', onLeave)
+    return () => {
+      instance.off('mousemove', onMove)
+      instance.off('mouseout', onLeave)
+      marker.remove()
+    }
+  }, [instance, clientView, features, growth])
 
   useEffect(() => {
     if (!instance || selectedId == null) return
@@ -304,7 +370,7 @@ type DisplayProps = {
   onVariant: (id: number) => void
 }
 
-function Legend({ features, layers, raised, plantGroups, showNumbers, onShowNumbers, situation, onSituation, variants, variantId, onVariant, sectorGroups, hiddenSectorGroups, onToggleSectorGroup }: Pick<PublicMapProps, 'features' | 'layers'> & { raised: boolean } & DisplayProps) {
+function Legend({ features, layers, raised, plantGroups, clientView, showNumbers, onShowNumbers, situation, onSituation, variants, variantId, onVariant, sectorGroups, hiddenSectorGroups, onToggleSectorGroup }: Pick<PublicMapProps, 'features' | 'layers'> & { raised: boolean; clientView: boolean } & DisplayProps) {
   const [open, setOpen] = useState(() => typeof window !== 'undefined' && window.matchMedia('(min-width: 768px)').matches)
   const counts = useMemo(() => {
     const result = new Map<string, number>()
@@ -335,12 +401,12 @@ function Legend({ features, layers, raised, plantGroups, showNumbers, onShowNumb
       )}
       {open && (
         <div className="mt-2 max-h-[min(24rem,50dvh)] space-y-2 overflow-y-auto text-sm text-loam-700">
-          {plantGroups.length > 0 && (
+          {plantGroups.length > 0 && !clientView && (
             <div className="flex flex-wrap gap-1.5">
               <Toggle on={showNumbers} onChange={onShowNumbers} label={t('public_maps.display.numbers')} />
             </div>
           )}
-          {plantGroups.length > 0 && <PlantLegend groups={plantGroups} />}
+          {plantGroups.length > 0 && <PlantLegend groups={plantGroups} strataOnly={clientView} />}
           {sectorGroups.length > 0 && (
             <div className="border-b border-loam-100 pb-2">
               <p className="mb-1 font-medium">{t('public_maps.display.sectors')}</p>
@@ -362,7 +428,7 @@ function Legend({ features, layers, raised, plantGroups, showNumbers, onShowNumb
               <li key={layer} className="flex items-center gap-2">
                 <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: LAYER_COLORS[layer] ?? '#6e6355' }} />
                 {t(`editor.layers.${layer}`)}
-                <span className="text-xs text-loam-400">{count}</span>
+                {!clientView && <span className="text-xs text-loam-400">{count}</span>}
               </li>
             ))}
           </ul>
@@ -400,7 +466,7 @@ function Toggle({ on, onChange, label, color }: { on: boolean; onChange: (on: bo
 }
 
 /** The plants by strata, each species with its numbers (« 3, 5–7 »), as a planting plan's key. */
-function PlantLegend({ groups }: { groups: StrataGroup[] }) {
+function PlantLegend({ groups, strataOnly = false }: { groups: StrataGroup[]; strataOnly?: boolean }) {
   return (
     <ul className="space-y-1.5 border-b border-loam-100 pb-2" aria-label={t('public_maps.display.plants')}>
       {groups.map((group) => (
@@ -410,7 +476,7 @@ function PlantLegend({ groups }: { groups: StrataGroup[] }) {
             {strataLabel(group.strata)}
             <span className="text-sm font-normal text-loam-400">{group.count}</span>
           </p>
-          <ul className="ml-5 mt-0.5 space-y-0.5">
+          {!strataOnly && <ul className="ml-5 mt-0.5 space-y-0.5">
             {group.species.map((species) => (
               <li key={species.name} className="text-sm text-loam-600">
                 {species.numbers && <span className="mr-1.5 font-medium tabular-nums text-loam-800">{species.numbers}</span>}
@@ -418,7 +484,7 @@ function PlantLegend({ groups }: { groups: StrataGroup[] }) {
                 {!species.numbers && species.count > 1 && <span className="ml-1 text-loam-400">× {species.count}</span>}
               </li>
             ))}
-          </ul>
+          </ul>}
         </li>
       ))}
     </ul>
