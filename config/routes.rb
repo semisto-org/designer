@@ -317,6 +317,7 @@ Rails.application.routes.draw do
   # Before /plants/:id. The species people propose, for catalogue reviewers.
   resources :catalogue_reviews, path: "plants/review", only: %i[index update] do
     post :check, on: :collection
+    post :accept_ready, on: :collection
     member do
       post :merge
       post :reject

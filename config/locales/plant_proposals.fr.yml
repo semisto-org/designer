@@ -101,6 +101,16 @@ fr:
       common_name: "Nom en français"
       strata: "Strate"
       accept: "Accepter dans le catalogue"
+      accept_batch:
+        button:
+          one: "Accepter la fiche prête"
+          other: "Accepter les %{count} fiches prêtes"
+        title:
+          one: "Accepter 1 espèce dans le catalogue commun ?"
+          other: "Accepter %{count} espèces dans le catalogue commun ?"
+        body: "GBIF reconnaît leur nom et aucune source ne contredit leurs valeurs. Elles rejoignent le catalogue telles quelles : leurs valeurs restent « à vérifier », et celles que Jev a confirmées deviennent sourcées. Si un nom ou une strate te semble faux, accepte plutôt cette fiche seule."
+        confirm: "Tout accepter"
+        note: "Une erreur se corrige ensuite depuis la fiche."
       merge: "Fusionner avec…"
       merge_search: "Chercher l'espèce du catalogue"
       merge_into: "Fusionner avec %{name}"
@@ -118,3 +128,10 @@ fr:
           one: "Jev vérifie 1 fiche : les verdicts arrivent ici au fur et à mesure."
           other: "Jev vérifie %{count} fiches : les verdicts arrivent ici au fur et à mesure."
         jev_unavailable: "Jev n'est pas configuré sur ce serveur (clé TYPESAFE_API_KEY absente)."
+        accepted_batch:
+          zero: "Aucune espèce n'a été acceptée."
+          one: "1 espèce rejoint le catalogue commun."
+          other: "%{count} espèces rejoignent le catalogue commun."
+        batch_skipped:
+          one: "1 fiche a changé depuis l'ouverture de la page : elle attend un coup d'œil."
+          other: "%{count} fiches ont changé depuis l'ouverture de la page : elles attendent un coup d'œil."

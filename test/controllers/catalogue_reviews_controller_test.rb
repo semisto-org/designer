@@ -211,4 +211,31 @@ class CatalogueReviewsControllerTest < ActionDispatch::IntegrationTest
     Catalog::SpeciesWriter.new(source: "wikipedia", status: "sourced").write(@species, { "height_max_m" => 0.8 })
     assert_nil @species.reload.provenance_for("height_max_m").cross_checked_with
   end
+
+  test "accepting the ready species in one go takes only those still ready" do
+    ready = PlantSpecies.create!(latin_name: "Ocimum kilimandscharicum", review_status: "proposed", gbif_key: 8344835,
+                                 values_checked_at: Time.current)
+    Catalog::SpeciesWriter.new(source: "terranova", status: "to_verify").write(ready, { "foliage_type" => "evergreen", "height_max_m" => 1.0 })
+    ready.value_checks.create!(field: "foliage_type", verdict: "confirmed", source: "wikipedia", url: "https://en.wikipedia.org/wiki/Ocimum")
+    unknown_name = PlantSpecies.create!(latin_name: "Rosmarinus officinalis", review_status: "proposed", values_checked_at: Time.current)
+    doubtful = PlantSpecies.create!(latin_name: "Salvia pratensis", review_status: "proposed", gbif_key: 1, values_checked_at: Time.current)
+    doubtful.value_checks.create!(field: "plant_type", verdict: "contradicted", source_value: "herbaceous", source: "wikipedia")
+    not_shown = PlantSpecies.create!(latin_name: "Mentha suaveolens", review_status: "proposed", gbif_key: 2, values_checked_at: Time.current)
+
+    sign_in_as users(:alice)
+    post accept_ready_catalogue_reviews_path, params: { ids: [ ready.id ] }
+    assert_response :not_found
+    assert ready.reload.proposed?
+
+    sign_in_as @reviewer
+    post accept_ready_catalogue_reviews_path, params: { ids: [ ready.id, unknown_name.id, doubtful.id, @species.id ] }
+    assert_redirected_to catalogue_reviews_path
+    assert_equal "1 espèce rejoint le catalogue commun. 3 fiches ont changé depuis l'ouverture de la page : elles attendent un coup d'œil.", flash[:notice]
+
+    ready.reload
+    assert_equal [ "reviewed", @reviewer ], [ ready.review_status, ready.reviewed_by ]
+    assert_equal [ "sourced", "wikipedia" ], ready.provenance_for("foliage_type").values_at(:status, :source)
+    assert_equal "to_verify", ready.provenance_for("height_max_m").status, "values nobody confirmed stay to verify"
+    assert [ unknown_name, doubtful, @species, not_shown ].all? { _1.reload.proposed? }
+  end
 end

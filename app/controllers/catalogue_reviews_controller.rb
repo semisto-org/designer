@@ -45,20 +45,36 @@ class CatalogueReviewsController < ApplicationController
   # Accepts the species into the shared catalogue, with the corrections the
   # reviewer made to its name, French name or strata.
   def update
-    PlantSpecies.transaction do
-      @species.assign_attributes(review_params.slice(:latin_name).compact_blank)
-      @species.genus = PlantGenus.for_latin_name(@species.latin_name) if @species.latin_name_changed?
-      @species.assign_attributes(review_status: "reviewed", reviewed_by: Current.user, reviewed_at: Time.current)
-      values = review_params.slice(:strata).compact_blank.to_h
-      # The chosen name comes first (the one shown everywhere); the names the
-      # species already had stay as synonyms, so a name in use is not lost.
-      names = review_params[:common_name].present? ? [ review_params[:common_name], *french_names(@species) ] : nil
-      Catalog::SpeciesWriter.new(source: "semisto", status: "to_verify").write(@species, values, common_names: names)
-      apply_checks(@species, Array(params.dig(:review, :take)).map(&:to_s))
-    end
+    @species.assign_attributes(review_params.slice(:latin_name).compact_blank)
+    @species.genus = PlantGenus.for_latin_name(@species.latin_name) if @species.latin_name_changed?
+    # The chosen name comes first (the one shown everywhere); the names the
+    # species already had stay as synonyms, so a name in use is not lost.
+    names = review_params[:common_name].present? ? [ review_params[:common_name], *french_names(@species) ] : nil
+    accept!(@species, values: review_params.slice(:strata).compact_blank.to_h, common_names: names,
+                      take: Array(params.dig(:review, :take)).map(&:to_s))
     redirect_to catalogue_reviews_path, notice: t("plants.review.flash.accepted", name: @species.latin_name), status: :see_other
   rescue ActiveRecord::RecordInvalid, ActiveRecord::RecordNotUnique
     redirect_to catalogue_reviews_path, alert: t("plants.review.flash.invalid", name: review_params[:latin_name]), status: :see_other
+  end
+
+  # Accepts, in one go, the species the reviewer saw under « Prêtes à
+  # accepter » (`ids`): GBIF knows their name and no page contradicts a value.
+  # The state is computed again here, so a species that changed since the page
+  # opened (a new verdict, a name GBIF no longer knows) waits for a look. Their
+  # values stay « to verify », as with « Accepter » one by one.
+  def accept_ready
+    species = PlantSpecies.proposed.where(id: Array(params[:ids]).map(&:to_i)).includes(:value_checks).order(:id).to_a
+    ready = species.select { ready?(_1) }
+    accepted = ready.count do |s|
+      accept!(s)
+      true
+    rescue ActiveRecord::RecordInvalid, ActiveRecord::RecordNotUnique
+      false
+    end
+    skipped = species.size - accepted
+    notice = t("plants.review.flash.accepted_batch", count: accepted)
+    notice = "#{notice} #{t('plants.review.flash.batch_skipped', count: skipped)}" if skipped.positive?
+    redirect_to catalogue_reviews_path, notice:, status: :see_other
   end
 
   # What GBIF says about the proposed name, fetched card by card when the
@@ -139,6 +155,20 @@ class CatalogueReviewsController < ApplicationController
       species.common_names.select { _1.language == I18n.locale.to_s }.map(&:name)
     end
 
+    # Moves the species into the shared catalogue, with the reviewer's values
+    # (« to verify ») and what Jev's check confirmed.
+    def accept!(species, values: {}, common_names: nil, take: [])
+      PlantSpecies.transaction do
+        species.assign_attributes(review_status: "reviewed", reviewed_by: Current.user, reviewed_at: Time.current)
+        Catalog::SpeciesWriter.new(source: "semisto", status: "to_verify").write(species, values, common_names:)
+        apply_checks(species, take)
+      end
+    end
+
+    def ready?(species)
+      check_state(species) == "done" && species.gbif_key.present? && species.value_checks.none? { _1.verdict == "contradicted" }
+    end
+
     def review_params
       params.fetch(:review, {}).permit(:latin_name, :common_name, :strata)
     end
@@ -146,7 +176,7 @@ class CatalogueReviewsController < ApplicationController
     def proposal_json(species, maps)
       checks = species.value_checks.to_a
       state = if check_state(species) != "done" then "unchecked"
-      elsif species.gbif_key.present? && checks.none? { _1.verdict == "contradicted" } then "ready"
+      elsif ready?(species) then "ready"
       else "attention"
       end
       species.summary_json.merge(
