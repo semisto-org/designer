@@ -9,8 +9,14 @@ module PublicMaps
       publication = MapPublication.find_by!(token: params[:token])
       return head :gone unless publication.live?
       return head :not_found unless publication.preview_image.attached?
+      image = publication.preview_image.download
       expires_in 1.hour, public: true
-      send_data publication.preview_image.download, type: "image/png", disposition: "inline", filename: "#{publication.token}.png"
+      send_data image, type: "image/png", disposition: "inline", filename: "#{publication.token}.png"
+    rescue ActiveStorage::FileNotFoundError
+      # The attachment exists but its file never reached the bucket (an
+      # upload that failed during a storage outage): no preview, like
+      # one never painted, until the owner publishes again.
+      head :not_found
     end
   end
 end
