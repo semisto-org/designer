@@ -60,7 +60,12 @@ const JOURNEYS = [
     title: 'Découvrir le site',
     steps: [
       ['Accueil', (page) => page.goto(`${base}/`)],
-      ['Le temps passe', (page) => scrollThrough(page, 6)],
+      // Since #451 the home page is no longer the painted time-lapse: the time
+      // of the garden is told by « ta première année avec Terranova ».
+      ['Le temps passe', async (page) => {
+        await page.getByText(t('site.home.year.kicker')).first().evaluate((el) => el.scrollIntoView({ block: 'start' }))
+        await page.waitForTimeout(600)
+      }],
       ['Fin du défilement', (page) => scrollThrough(page, 30)],
       ['Fonctionnalités', (page) => page.goto(`${base}/fonctionnalites`)],
       ['Tarifs', (page) => page.goto(`${base}/tarifs`)],

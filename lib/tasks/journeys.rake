@@ -37,7 +37,10 @@ namespace :journeys do
     MapInvitation.where(email_address: emails).delete_all
 
     garden = lambda do |owner, name, lng, lat, planted_on|
+      # A garden already lived in: its first hour (« Voici ton lieu ») is past,
+      # as for every map from before it (see AddFirstHourStartedAtToMaps).
       map = Map.create!(name:, owner:, zoom: 19, center: point.(lng, lat), address: "Purnode, Yvoir",
+                        first_hour_started_at: planted_on || Time.current,
                         boundary: factory.multi_polygon([ rectangle.(lng - 0.0006, lat - 0.0004, 0.0012, 0.0008) ]))
       map.features.create!(layer: "water", kind: "pond", name: "Mare", geometry: rectangle.(lng - 0.0004, lat - 0.0002, 0.00012, 0.00008))
       map.features.create!(layer: "structures", kind: "zone", name: "Lisière nord", geometry: rectangle.(lng - 0.0005, lat + 0.0001, 0.001, 0.0002))
@@ -60,7 +63,7 @@ namespace :journeys do
       returning = User.create!(email_address: "retour-#{device}@journeys.test", name: "Dominique", account_kind: "individual", tour_seen_at: back)
       return_map = garden.(returning, "Le verger du retour", 4.9441, 50.3049, back.to_date)
       return_map.features.update_all(created_at: back, updated_at: back)
-      return_map.update_columns(created_at: back, updated_at: back)
+      return_map.update_columns(created_at: back, updated_at: back, first_hour_started_at: back)
 
       [ device, { map: map.id, plant: map.features.where(layer: "plants").order(:id).pick(:id),
                   return_map: return_map.id, invitation: "/invitations/#{invitation.token}" } ]
