@@ -4,7 +4,7 @@
 import raw from '../../../config/site_paths.yml'
 import { DEFAULT_LOCALE, currentLocale } from '@/lib/locale'
 
-export type SitePage = 'home' | 'features' | 'pricing' | 'gallery' | 'drone' | 'open_source' | 'ecoconception' | 'privacy' | 'terms'
+export type SitePage = 'home' | 'features' | 'pricing' | 'gallery' | 'drone' | 'open_source' | 'ecoconception' | 'plants' | 'privacy' | 'terms'
 
 const PATHS = raw as Record<SitePage, Record<string, string>>
 

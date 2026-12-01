@@ -10,5 +10,6 @@ gallery: { fr: "/carnets-ouverts", nl: "/nl/open-notitieboeken" }
 drone: { fr: "/mission-drone", nl: "/nl/dronevlucht" }
 open_source: { fr: "/open-source", nl: "/nl/open-source" }
 ecoconception: { fr: "/ecoconception", nl: "/nl/ecodesign" }
+plants: { fr: "/plant-database", nl: "/nl/plant-database" }
 privacy: { fr: "/confidentialite", nl: "/nl/privacy" }
 terms: { fr: "/conditions", nl: "/nl/voorwaarden" }

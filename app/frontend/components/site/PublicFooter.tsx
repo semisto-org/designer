@@ -23,6 +23,7 @@ export function PublicFooter() {
             <li><Link href={sitePath('pricing')} className="hover:text-loam-900">{t('public.nav.pricing')}</Link></li>
             <li><Link href={sitePath('gallery')} className="hover:text-loam-900">{t('site.footer.gallery')}</Link></li>
             <li><Link href={sitePath('drone')} className="hover:text-loam-900">{t('site.footer.drone')}</Link></li>
+            <li><Link href={sitePath('plants')} className="hover:text-loam-900">{t('site.footer.plants')}</Link></li>
             <li><Link href="/help" className="hover:text-loam-900">{t('public.nav.help')}</Link></li>
           </ul>
         </nav>

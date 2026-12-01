@@ -8,6 +8,8 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     "/mission-drone" => "pages/drone",
     "/open-source" => "pages/open_source",
     "/ecoconception" => "pages/ecoconception",
+    "/plant-database" => "pages/plants",
+    "/nl/plant-database" => "pages/plants",
     "/confidentialite" => "pages/privacy",
     "/conditions" => "pages/terms"
   }.freeze
@@ -113,6 +115,20 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "<loc>http://www.example.com/help/#{HelpArticle.all.first.slug}</loc>"
     assert_not_includes response.body, "/billing"
     assert_includes response.body, "<loc>http://www.example.com/ecoconception</loc>"
+  end
+
+  test "the plant database page shows the real catalogue and welcomes visitors from plantes.semisto.org" do
+    props = inertia_page("/plant-database?from=/Pommier-Malus-domestica-0123456789abcdef0123456789abcdef")["props"]
+    assert_equal PlantSpecies.reviewed.count, props["speciesCount"]
+    assert_equal PlantVocabulary::STRATA, props["strata"].keys
+    assert_equal "Malus domestica", props.dig("arrival", "species", "latinName")
+    assert_equal "Pommier", props.dig("arrival", "species", "name")
+    assert_match %r{\A/plants/\d+-malus-domestica\z}, props.dig("arrival", "species", "path")
+    assert_nil inertia_page("/plant-database")["props"]["arrival"]
+
+    get "/sitemap.xml"
+    assert_includes response.body, "<loc>http://www.example.com/plant-database</loc>"
+    assert_includes response.body, "<loc>http://www.example.com/nl/plant-database</loc>"
   end
 
   test "the ecoconception page shows the latest measurements and says which commit runs" do

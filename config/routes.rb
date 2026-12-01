@@ -281,6 +281,8 @@ Rails.application.routes.draw do
   get "mission-drone", to: "pages#drone", as: :drone_mission_page
   get "open-source", to: "pages#open_source", as: :open_source
   get "ecoconception", to: "pages#ecoconception", as: :ecoconception
+  # The plant database's public page (plantes.semisto.org, on Notion before, leads here).
+  get "plant-database", to: "pages#plants", as: :plant_database_page
   # Measurements of the « EcoIndex » workflow (ECOINDEX_TOKEN).
   post "eco_measurements", to: "eco_measurements#create"
   get "confidentialite", to: "pages#privacy", as: :privacy
