@@ -44,10 +44,11 @@ const PLANNABLE_EXISTING = new Set(['building', 'wall'])
  * Whether an element of this layer and kind can be « En projet ». Notes are
  * not works on the land, a plant has its planting date, and what the
  * « Existant » layer holds is there by definition, except a building or a
- * wall that is yet to be built. Twin of MapFeature#plannable?.
+ * wall that is yet to be built. A drawing can (a zone or a row to come).
+ * Twin of MapFeature#plannable?.
  */
 export function canBePlanned(layer: unknown, kind: unknown): boolean {
-  if (isAnnotationLayer(layer) || (layer === 'plants' && kind === 'plant')) return false
+  if (layer === 'notes' || (layer === 'plants' && kind === 'plant')) return false
   if (layer === 'existing') return PLANNABLE_EXISTING.has(String(kind))
   return typeof layer === 'string'
 }

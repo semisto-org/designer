@@ -103,10 +103,11 @@ class MapFeature < ApplicationRecord
 
   # Whether it can be « En projet » (`planned: true`): not a note, not a
   # plant (it has its planting date), not what the « Existant » layer holds
-  # by definition, except a building or a wall yet to be built. Twin of
-  # canBePlanned in app/frontend/map/scenario.ts.
+  # by definition, except a building or a wall yet to be built. A drawing
+  # can (a zone or a row to come): PLANNED_SQL and the editor already count
+  # it as a project. Twin of canBePlanned in app/frontend/map/scenario.ts.
   def self.plannable?(layer, kind)
-    return false if ANNOTATION_LAYERS.include?(layer) || (layer == "plants" && kind == "plant")
+    return false if layer == "notes" || (layer == "plants" && kind == "plant")
     return PLANNABLE_EXISTING_KINDS.include?(kind) if layer == "existing"
     LAYERS.include?(layer)
   end
