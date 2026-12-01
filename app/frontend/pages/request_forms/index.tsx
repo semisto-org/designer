@@ -108,7 +108,7 @@ function RequestList({ title, requests }: { title: string; requests: RequestSumm
 function FormSettings({ form: initial, canEdit }: { form: RequestFormData; canEdit: boolean }) {
   const [form, setForm] = useState(initial)
   const [intro, setIntro] = useState(initial.intro ?? '')
-  const [copied, setCopied] = useState(false)
+  const [copied, setCopied] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -127,10 +127,10 @@ function FormSettings({ form: initial, canEdit }: { form: RequestFormData; canEd
     }
   }
 
-  async function copy() {
-    await navigator.clipboard?.writeText(form.url)
-    setCopied(true)
-    window.setTimeout(() => setCopied(false), 2000)
+  async function copy(locale: string, url: string) {
+    await navigator.clipboard?.writeText(url)
+    setCopied(locale)
+    window.setTimeout(() => setCopied(null), 2000)
   }
 
   return (
@@ -148,16 +148,22 @@ function FormSettings({ form: initial, canEdit }: { form: RequestFormData; canEd
       </div>
       <div>
         <p className="text-sm font-medium text-loam-700">{t('request_forms.index.link')}</p>
-        <div className="mt-1 flex flex-wrap items-center gap-2">
-          <code className="min-w-0 flex-1 truncate rounded-lg bg-white px-3 py-2 text-sm text-loam-800 ring-1 ring-loam-200">{form.url}</code>
-          <Button size="sm" variant="secondary" onClick={copy}>
-            {copied ? <Check className="h-4 w-4" aria-hidden /> : <Copy className="h-4 w-4" aria-hidden />}
-            {copied ? t('request_forms.index.copied') : t('request_forms.index.copy')}
-          </Button>
-          <a href={form.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-sm font-medium text-prune-700 hover:bg-prune-50">
-            <ExternalLink className="h-4 w-4" aria-hidden />{t('request_forms.index.preview')}
-          </a>
-        </div>
+        <p className="text-sm text-loam-500">{t('request_forms.index.link_languages')}</p>
+        {Object.entries(form.urls).map(([locale, url]) => (
+          <div key={locale} className="mt-2">
+            <p className="text-sm text-loam-600">{t(`languages.names.${locale}`)}</p>
+            <div className="mt-1 flex flex-wrap items-center gap-2">
+              <code className="min-w-0 flex-1 truncate rounded-lg bg-white px-3 py-2 text-sm text-loam-800 ring-1 ring-loam-200">{url}</code>
+              <Button size="sm" variant="secondary" onClick={() => copy(locale, url)}>
+                {copied === locale ? <Check className="h-4 w-4" aria-hidden /> : <Copy className="h-4 w-4" aria-hidden />}
+                {copied === locale ? t('request_forms.index.copied') : t('request_forms.index.copy')}
+              </Button>
+              <a href={url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-sm font-medium text-prune-700 hover:bg-prune-50">
+                <ExternalLink className="h-4 w-4" aria-hidden />{t('request_forms.index.preview')}
+              </a>
+            </div>
+          </div>
+        ))}
       </div>
       {canEdit && (
         <Field label={t('request_forms.index.intro_label')} hint={t('request_forms.index.intro_help')}>

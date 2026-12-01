@@ -20,6 +20,7 @@ import type { LngLat, RegionData, RegionLayerData } from '@/types'
 import type { GeocodeResult, ParcelData } from '@/types/map_data'
 import type { AnswerField, Answers, PublicRequestFormProps } from '@/types/request_forms'
 import { localeTag } from '@/lib/locale'
+import { LanguageSwitch } from '@/components/LanguageSwitch'
 
 type Step = 'place' | 'project' | 'you'
 const STEPS: Step[] = ['place', 'project', 'you']
@@ -41,13 +42,13 @@ const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'ima
 const PHOTO_MAX_BYTES = 15 * 1024 * 1024
 
 /**
- * A professional's public request form (/demande/:slug): the prospect finds
+ * A professional's public request form (/request/:slug, /nl/request/:slug in
+ * Dutch, with a switch between the two): the prospect finds
  * their place and touches their parcels on the cadastre, says what they
  * want, then who they are. Three short steps, « vous » throughout; the
  * team gets the request with its outline, ready for the call and the visit.
  */
-export default function PublicRequestForm({ slug, account, intro, region: baseRegion, layers: baseLayers, schema, maxPhotos, maxParcels }: PublicRequestFormProps) {
-  const endpoint = `/demande/${slug}`
+export default function PublicRequestForm({ endpoint, languages, account, intro, region: baseRegion, layers: baseLayers, schema, maxPhotos, maxParcels }: PublicRequestFormProps) {
   const [step, setStep] = useState<Step>('place')
   const [focus, setFocus] = useState<Focus | null>(null)
   const [located, setLocated] = useState<Located | null>(null)
@@ -163,7 +164,10 @@ export default function PublicRequestForm({ slug, account, intro, region: baseRe
   return (
     <div className="mx-auto max-w-3xl px-4 pb-16 pt-6 sm:pt-10">
       <Head title={title}><meta name="robots" content="noindex, nofollow" /></Head>
-      <p className="text-sm font-medium text-prune-700">{account}</p>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <p className="text-sm font-medium text-prune-700">{account}</p>
+        <LanguageSwitch hrefs={languages} />
+      </div>
       <h1 className="mt-1 text-3xl sm:text-4xl">{t('request_forms.public.heading')}</h1>
       <p className="mt-3 whitespace-pre-line text-loam-600">{intro?.trim() || t('request_forms.public.default_intro', { account })}</p>
 

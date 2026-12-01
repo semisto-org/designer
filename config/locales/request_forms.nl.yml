@@ -13,6 +13,7 @@ nl:
       closed: Nog geen formulier voor dit account.
       closed_reader: "Nog geen formulier: een beheerder van het team kan het openen."
       link: Link om te delen
+      link_languages: "Eén adres per taal: de persoon komt op het formulier in die taal terecht en kan bovenaan de pagina van taal wisselen."
       copy: Link kopiëren
       copied: Link gekopieerd
       preview: Formulier bekijken

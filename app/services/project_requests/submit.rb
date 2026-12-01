@@ -1,4 +1,4 @@
-# A prospect sends a professional's request form (/demande/:slug): their
+# A prospect sends a professional's request form (/request/:slug): their
 # details, answers, place and photos become a ProjectRequest, then the
 # account's people are told and the prospect gets a confirmation.
 #

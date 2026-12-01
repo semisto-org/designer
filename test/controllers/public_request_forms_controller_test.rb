@@ -23,6 +23,27 @@ class PublicRequestFormsControllerTest < ActionDispatch::IntegrationTest
     assert_equal %w[profile services budget water access slope source], body["props"]["schema"]["fields"].map { _1["key"] }
   end
 
+  test "one address per language, a switch between them, and the first address still works" do
+    get public_request_form_path(@form.slug), headers: inertia_headers.merge("Accept-Language" => "nl-BE,nl")
+    props = response.parsed_body["props"]
+    assert_equal "/request/#{@form.slug}", props["endpoint"]
+    assert_equal({ "fr" => "/request/#{@form.slug}", "nl" => "/nl/request/#{@form.slug}" }, props["languages"])
+    assert_equal "fr", cookies[:locale], "the French address is French, whatever the browser"
+
+    get nl_public_request_form_path(@form.slug), headers: inertia_headers
+    assert_response :success
+    assert_equal "/nl/request/#{@form.slug}", response.parsed_body["props"]["endpoint"]
+    assert_equal "nl", cookies[:locale]
+    get nl_public_request_form_locate_path(@form.slug), params: { lng: "x", lat: 50 }, as: :json
+    assert_equal I18n.t("map_data.locate.invalid", locale: :nl), response.parsed_body["message"]
+
+    get "/demande/#{@form.slug}", headers: { "Accept-Language" => "nl" }
+    assert_redirected_to "/nl/request/#{@form.slug}"
+    cookies.delete(:locale)
+    get "/demande/#{@form.slug}?lang=fr&utm_source=flyer"
+    assert_redirected_to "/request/#{@form.slug}?utm_source=flyer"
+  end
+
   test "a closed form is gone" do
     @form.update!(active: false)
     get public_request_form_path(@form.slug), headers: inertia_headers
