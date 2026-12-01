@@ -16,7 +16,6 @@ type MonthList = { count: number; names: string[] }
 type Props = {
   speciesCount: number
   varietyCount: number
-  familyCount: number
   strata: Record<Strata, number>
   month: { number: number; harvest: MonthList; flowering: MonthList }
   arrival: { query: string; species: { name: string; latinName: string; path: string } | null } | null
@@ -44,7 +43,7 @@ const number = (value: number) => value.toLocaleString(localeTag())
  * on Notion) leads here; a visitor arriving from one of its pages is told
  * where that plant now lives.
  */
-export default function Plants({ speciesCount, varietyCount, familyCount, strata, month, arrival }: Props) {
+export default function Plants({ speciesCount, varietyCount, strata, month, arrival }: Props) {
   const { currentUser } = usePage().props as unknown as SharedProps
   const moved = content<string[]>('site.plants.moved.items')
   const sheet = content<Item[]>('site.plants.sheet.items')
@@ -69,7 +68,7 @@ export default function Plants({ speciesCount, varietyCount, familyCount, strata
             <div className="mt-7 flex flex-wrap gap-3">{actions}</div>
             {!currentUser && <p className="mt-3 text-sm text-loam-500">{tf('site.plants.hero.free_note')}</p>}
           </div>
-          <Figures speciesCount={speciesCount} varietyCount={varietyCount} familyCount={familyCount} />
+          <Figures speciesCount={speciesCount} varietyCount={varietyCount} />
         </div>
       </header>
 
@@ -187,11 +186,10 @@ export default function Plants({ speciesCount, varietyCount, familyCount, strata
 }
 
 /** The catalogue's real figures, as a plate pinned in the notebook. */
-function Figures({ speciesCount, varietyCount, familyCount }: { speciesCount: number; varietyCount: number; familyCount: number }) {
+function Figures({ speciesCount, varietyCount }: { speciesCount: number; varietyCount: number }) {
   const rows = [
     { value: speciesCount, label: tf('site.plants.hero.species', { count: speciesCount }) },
     { value: varietyCount, label: tf('site.plants.hero.varieties', { count: varietyCount }) },
-    { value: familyCount, label: tf('site.plants.hero.families', { count: familyCount }) },
   ].filter((row) => row.value > 0)
   return (
     <figure className="relative mx-auto w-full max-w-sm rotate-1 rounded-2xl bg-white p-6 shadow-md ring-1 ring-loam-200/70">

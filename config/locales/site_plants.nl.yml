@@ -23,9 +23,6 @@ nl:
         varieties:
           one: "ras"
           other: "rassen"
-        families:
-          one: "plantenfamilie"
-          other: "plantenfamilies"
         hand: "en ze groeit elke maand"
       arrival:
         found: "Zocht je « %{query} » in de oude databank? Haar fiche wacht hier op je."
