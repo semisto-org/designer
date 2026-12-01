@@ -96,7 +96,6 @@ fr:
       sheet_plant: "Ce plant"
       sheet_species: "L'espèce"
       sheet_variety: "La variété"
-      sheet_number: "Plant n° %{number}"
       sheet_planted_on: "En terre depuis le %{date}"
       sheet_already_there: "Déjà sur le terrain"
       sheet_to_plant: "À planter"

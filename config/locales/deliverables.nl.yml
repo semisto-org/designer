@@ -93,7 +93,6 @@ nl:
       sheet_plant: Deze plant
       sheet_species: De soort
       sheet_variety: Het ras
-      sheet_number: "Plant nr. %{number}"
       sheet_planted_on: "In de grond sinds %{date}"
       sheet_already_there: Al op het terrein
       sheet_to_plant: Nog te planten
