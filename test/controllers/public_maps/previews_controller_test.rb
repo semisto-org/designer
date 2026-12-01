@@ -24,4 +24,11 @@ class PublicMaps::PreviewsControllerTest < ActionDispatch::IntegrationTest
     get public_map_preview_path(@publication.token)
     assert_response :gone
   end
+
+  test "a preview whose file is missing from storage answers 404, not a crash" do
+    @publication.preview_image.attach(io: StringIO.new(PngTestHelper::PNG_1PX), filename: "p.png", content_type: "image/png")
+    @publication.preview_image.blob.service.delete(@publication.preview_image.blob.key)
+    get public_map_preview_path(@publication.token)
+    assert_response :not_found
+  end
 end
