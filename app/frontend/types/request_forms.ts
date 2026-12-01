@@ -7,6 +7,10 @@ export type Answers = Record<string, string | string[]>
 
 export type PublicRequestFormProps = {
   slug: string
+  /** This form's address in the page's language: its endpoints hang off it. */
+  endpoint: string
+  /** The form's address in each language, for the language switch. */
+  languages: Record<string, string>
   account: string
   intro: string | null
   region: RegionData
@@ -18,7 +22,7 @@ export type PublicRequestFormProps = {
 
 export type RequestStatus = 'new' | 'called' | 'visited' | 'offer_sent' | 'accepted' | 'declined'
 
-export type RequestFormData = { id: number; slug: string; active: boolean; intro: string | null; url: string; displayName: string }
+export type RequestFormData = { id: number; slug: string; active: boolean; intro: string | null; url: string; urls: Record<string, string>; displayName: string }
 
 export type RequestSummary = {
   id: number

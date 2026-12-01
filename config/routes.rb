@@ -527,18 +527,36 @@ Rails.application.routes.draw do
   # --- offer templates ---
   resources :offer_templates, only: %i[index create edit update destroy]
   # Request forms (« Demandes »): each pro account's public form and the
-  # requests it brought in; the form itself at /demande/:slug.
+  # requests it brought in; the form itself at /request/:slug (French) and
+  # /nl/request/:slug (Dutch): the address says the language, so a link can
+  # be sent in either. The first address, /demande/:slug, still works: it
+  # sends the visitor to the form in their language.
   resources :request_forms, only: %i[index create update] do
     resources :requests, only: %i[show update], controller: "request_forms/requests" do
       post :map, on: :member
     end
   end
   constraints slug: /[a-z0-9][a-z0-9-]{1,62}/ do
-    get "demande/:slug", to: "public_request_forms#show", as: :public_request_form
+    scope defaults: { lang: "fr" } do
+      get "request/:slug", to: "public_request_forms#show", as: :public_request_form
+      post "request/:slug", to: "public_request_forms#create"
+      get "request/:slug/locate", to: "public_request_forms#locate", as: :public_request_form_locate
+      get "request/:slug/parcel", to: "public_request_forms#parcel", as: :public_request_form_parcel
+      get "request/:slug/geocode", to: "public_request_forms#geocode", as: :public_request_form_geocode
+    end
+    scope "nl", defaults: { lang: "nl" }, as: :nl do
+      get "request/:slug", to: "public_request_forms#show", as: :public_request_form
+      post "request/:slug", to: "public_request_forms#create"
+      get "request/:slug/locate", to: "public_request_forms#locate", as: :public_request_form_locate
+      get "request/:slug/parcel", to: "public_request_forms#parcel", as: :public_request_form_parcel
+      get "request/:slug/geocode", to: "public_request_forms#geocode", as: :public_request_form_geocode
+    end
+    get "demande/:slug", to: "public_request_forms#legacy", as: :legacy_public_request_form
+    # A form opened before the move still sends to its old address.
     post "demande/:slug", to: "public_request_forms#create"
-    get "demande/:slug/locate", to: "public_request_forms#locate", as: :public_request_form_locate
-    get "demande/:slug/parcel", to: "public_request_forms#parcel", as: :public_request_form_parcel
-    get "demande/:slug/geocode", to: "public_request_forms#geocode", as: :public_request_form_geocode
+    get "demande/:slug/locate", to: "public_request_forms#locate"
+    get "demande/:slug/parcel", to: "public_request_forms#parcel"
+    get "demande/:slug/geocode", to: "public_request_forms#geocode"
   end
 
   # A team's public internship page (« Stagiaires », Team plan).

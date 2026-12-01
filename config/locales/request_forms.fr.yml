@@ -13,6 +13,7 @@ fr:
       closed: "Pas encore de formulaire pour ce compte."
       closed_reader: "Pas encore de formulaire : un administrateur de l’équipe peut l’ouvrir."
       link: "Lien à partager"
+      link_languages: "Une adresse par langue : la personne arrive sur le formulaire dans cette langue, et peut en changer en haut de la page."
       copy: "Copier le lien"
       copied: "Lien copié"
       preview: "Voir le formulaire"

@@ -1,5 +1,5 @@
 # A professional account's public request form (« Demande de projet »),
-# at /demande/:slug: a prospect picks their parcels on a map, says who they
+# at /request/:slug (and /nl/request/:slug): a prospect picks their parcels on a map, says who they
 # are and what they want, and the account's people get a ProjectRequest to
 # call back, visit, then turn into a map and an offer.
 #

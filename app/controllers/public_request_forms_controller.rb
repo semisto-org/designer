@@ -1,4 +1,5 @@
-# A professional's public request form (/demande/:slug, RequestForm): no
+# A professional's public request form (/request/:slug, /nl/request/:slug
+# in Dutch; RequestForm): no
 # account. The prospect finds their place, picks their parcels on the
 # cadastre, answers a few questions and sends; the account's people get a
 # ProjectRequest. Its own narrow endpoints for the map (region, parcel under
@@ -16,6 +17,8 @@ class PublicRequestFormsController < ApplicationController
     region = Region.europe || Region.default
     render inertia: "public_request_forms/show", props: {
       slug: @form.slug,
+      endpoint: I18n.locale.to_s == "nl" ? nl_public_request_form_path(@form.slug) : public_request_form_path(@form.slug),
+      languages: { fr: public_request_form_path(@form.slug), nl: nl_public_request_form_path(@form.slug) },
       account: @form.display_name,
       intro: @form.intro,
       region: region.as_inertia,
@@ -24,6 +27,14 @@ class PublicRequestFormsController < ApplicationController
       maxPhotos: ProjectRequest::MAX_PHOTOS,
       maxParcels: ProjectRequests::Submit::MAX_PARCELS
     }
+  end
+
+  # The first address, /demande/:slug: the form in the visitor's language
+  # (?lang=, their cookie, their browser), at its address in that language.
+  def legacy
+    query = request.query_parameters.except("lang").presence
+    target = I18n.locale.to_s == "nl" ? nl_public_request_form_path(@form.slug, query) : public_request_form_path(@form.slug, query)
+    redirect_to target, status: :found
   end
 
   # The region of a place, its base maps and its cadastre layer (shown over
