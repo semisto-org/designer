@@ -1,22 +1,20 @@
 import { Head, Link } from '@inertiajs/react'
 import type { Situation } from '@/public_maps/situation'
 import clsx from 'clsx'
-import { Box, Camera, Download, ExternalLink, FileText, FlaskConical, Footprints, Leaf, Lock, Map as MapIcon, MapPin, Play, ShoppingBasket } from 'lucide-react'
+import { Box, Camera, Download, ExternalLink, FileText, FlaskConical, Footprints, Leaf, Lock, Map as MapIcon, Play, ShoppingBasket } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Logo } from '@/components/Logo'
-import { Button } from '@/components/ui/Button'
 import { HandNote } from '@/components/ui/HandNote'
 import { Pill } from '@/components/ui/Pill'
 import { formatDate } from '@/collab/time'
 import { DocumentIcon } from '@/documents/DocumentIcon'
 import { PhotoViewer } from '@/deliverables/PhotoViewer'
+import { SoilPage } from '@/deliverables/SoilPage'
 import { HarvestPage, PalettePage, PlantSheet, type PlantFocus } from '@/deliverables/PlantPages'
 import { PointsLayer, flyTo, type PointPick } from '@/deliverables/PointsLayer'
 import { track } from '@/lib/analytics'
 import { formatArea, t } from '@/lib/i18n'
 import { useMapInstance } from '@/map/MapContext'
-import SampleReading from '@/map/soil/SampleReading'
-import { formatValue } from '@/map/soil/format'
 import { PublicMapView } from '@/public_maps/PublicMapView'
 import type { DeliverableDocument, DeliverablePhoto, DeliverableProps, DeliverableSoilSample } from '@/types/collab'
 import type { DocumentKind } from '@/types/documents'
@@ -39,8 +37,14 @@ type Page = (typeof PAGES)[number]
 const OLD_ANCHORS: Record<string, Page> = { plan: 'map', sol: 'soil' }
 
 function pageOf(hash: string): Page {
-  const id = hash.replace(/^#/, '')
+  const id = hash.replace(/^#/, '').split('/')[0]
   return (PAGES as readonly string[]).includes(id) ? (id as Page) : OLD_ANCHORS[id] ?? 'map'
+}
+
+/** The soil point a page address names (#soil/12), or null. */
+function soilOf(hash: string): number | null {
+  const match = hash.match(/^#soil\/(\d+)$/)
+  return match ? Number(match[1]) : null
 }
 
 export default function DeliverableShow(props: DeliverableProps) {
@@ -52,17 +56,23 @@ export default function DeliverableShow(props: DeliverableProps) {
   const [situation, setSituation] = useState<Situation>('project')
   const [focus, setFocus] = useState<PlantFocus | null>(null)
   const [page, setPage] = useState<Page>(() => (typeof window === 'undefined' ? 'map' : pageOf(window.location.hash)))
+  const [soilId, setSoilId] = useState<number | null>(() => (typeof window === 'undefined' ? null : soilOf(window.location.hash)))
 
   useEffect(() => { track('deliverable_view') }, [])
   useEffect(() => {
-    const onHash = () => setPage(pageOf(window.location.hash))
+    const onHash = () => {
+      setPage(pageOf(window.location.hash))
+      setSoilId(soilOf(window.location.hash))
+    }
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
-  const go = useCallback((next: Page) => {
-    const hash = next === 'map' ? '' : `#${next}`
+  const go = useCallback((next: Page, soil: number | null = null) => {
+    const hash = next === 'map' ? '' : soil != null ? `#${next}/${soil}` : `#${next}`
     if (window.location.hash !== hash) window.history.pushState(null, '', `${window.location.pathname}${window.location.search}${hash}`)
     setPage(next)
+    setSoilId(soil)
+    document.getElementById('deliverable-page')?.scrollTo({ top: 0 })
   }, [])
 
   const showOnPlan = useCallback((lng: number | null, lat: number | null) => {
@@ -73,8 +83,7 @@ export default function DeliverableShow(props: DeliverableProps) {
   const onPick = useCallback((pick: PointPick) => {
     if (pick.kind === 'photo') setOpenPhoto(pick.id)
     else {
-      go('soil')
-      window.setTimeout(() => document.getElementById(`sol-${pick.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50)
+      go('soil', pick.id)
     }
   }, [go])
 
@@ -168,7 +177,7 @@ export default function DeliverableShow(props: DeliverableProps) {
         </div>
 
         {current !== 'map' && (
-          <div className="absolute inset-0 z-30 overflow-y-auto bg-loam-50">
+          <div id="deliverable-page" className="absolute inset-0 z-30 overflow-y-auto bg-loam-50">
             <div className="mx-auto max-w-6xl space-y-8 px-4 py-8">
               {current === 'palette' && plants && <PalettePage plants={plants} variantId={variantId} onOpen={(row) => setFocus({ kind: 'row', row })} />}
               {current === 'harvest' && plants && <HarvestPage plants={plants} variantId={variantId} onOpen={(row) => setFocus({ kind: 'row', row })} />}
@@ -185,15 +194,14 @@ export default function DeliverableShow(props: DeliverableProps) {
                 </section>
               )}
               {current === 'soil' && (
-                <section className="space-y-4">
-                  <h2 className="flex items-center gap-2 font-serif text-3xl"><FlaskConical className="h-7 w-7 text-loam-400" aria-hidden />{t('deliverables.page.soil_title')}</h2>
-                  {outdoors}
-                  <div className="grid gap-4 md:grid-cols-2">
-                    {contents.soilSamples.map((sample) => (
-                      <SoilCard key={sample.id} sample={sample} onShow={() => showOnPlan(sample.lng, sample.lat)} onPhoto={setOpenPhoto} />
-                    ))}
-                  </div>
-                </section>
+                <SoilPage
+                  samples={contents.soilSamples}
+                  selectedId={soilId}
+                  onSelect={(id) => go('soil', id)}
+                  onShow={(sample) => showOnPlan(sample.lng, sample.lat)}
+                  onPhoto={setOpenPhoto}
+                  outdoors={outdoors}
+                />
               )}
             </div>
             <footer className="border-t border-loam-200 bg-white">
@@ -310,59 +318,6 @@ function PhotoTile({ photo, onOpen }: { photo: DeliverablePhoto; onOpen: () => v
         </span>
       )}
     </a>
-  )
-}
-
-function SoilCard({ sample, onShow, onPhoto }: { sample: DeliverableSoilSample; onShow: () => void; onPhoto: (id: number) => void }) {
-  return (
-    <article id={`sol-${sample.id}`} className="scroll-mt-28 space-y-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-loam-900/10">
-      <header className="space-y-1">
-        <h3 className="font-serif text-xl text-loam-900">{sample.label}</h3>
-        <p className="text-sm text-loam-600">
-          {sample.depthFromCm != null && sample.depthToCm != null && t('deliverables.page.soil_depth', { from: sample.depthFromCm, to: sample.depthToCm })}
-          {sample.sampledOn && ` ${t('deliverables.page.soil_sampled_on', { date: formatDate(sample.sampledOn) })}`}
-          {sample.lab && <><br />{t('deliverables.page.soil_lab', { lab: sample.lab })}</>}
-        </p>
-      </header>
-      {sample.photos.length > 0 && (
-        <ul className="flex gap-2 overflow-x-auto">
-          {sample.photos.map((photo) => (
-            <li key={photo.id} className="shrink-0">
-              <a href={photo.largeUrl} onClick={(e) => { e.preventDefault(); onPhoto(photo.id) }} className="block h-20 w-24 overflow-hidden rounded-lg bg-loam-100">
-                <img src={photo.thumbUrl} alt={photo.caption ?? ''} loading="lazy" className="h-full w-full object-cover" />
-              </a>
-            </li>
-          ))}
-        </ul>
-      )}
-      {sample.interpretation ? (
-        <SampleReading reading={sample.interpretation} />
-      ) : Object.keys(sample.results).length > 0 ? (
-        <ul className="space-y-1 text-sm">
-          {Object.entries(sample.results).map(([key, value]) => (
-            <li key={key}><span className="font-medium">{t(`soil.fields.${key}.name`)}</span> {formatValue(value)}</li>
-          ))}
-        </ul>
-      ) : null}
-      {sample.otherResults.length > 0 && (
-        <div>
-          <h4 className="text-sm font-medium text-loam-700">{t('deliverables.page.soil_other')}</h4>
-          <ul className="mt-1 grid grid-cols-2 gap-x-4 gap-y-0.5 text-sm text-loam-700">
-            {sample.otherResults.map((r, i) => <li key={i}>{r.name} : {r.value}{r.unit ? ` ${r.unit}` : ''}</li>)}
-          </ul>
-        </div>
-      )}
-      <footer className="flex flex-wrap gap-2 border-t border-loam-100 pt-3">
-        {sample.reports.map((report) => (
-          <a key={report.url} href={report.url} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold text-prune-700 ring-[1.5px] ring-inset ring-prune-600 hover:bg-prune-600 hover:text-white">
-            <FileText className="h-4 w-4" aria-hidden />{t('deliverables.page.soil_report')}
-          </a>
-        ))}
-        {sample.lng != null && sample.lat != null && (
-          <Button variant="ghost" size="sm" onClick={onShow}><MapPin className="h-4 w-4" aria-hidden />{t('deliverables.page.soil_on_plan')}</Button>
-        )}
-      </footer>
-    </article>
   )
 }
 

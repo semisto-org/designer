@@ -51,6 +51,7 @@ class SoilAnalysis::InterpretationTest < ActiveSupport::TestCase
     reading = I.for(sample)
     assert_equal %w[ph_water organic_matter_pct c_n_ratio], reading[:parameters].map { |p| p[:key] }
     assert_equal %w[low ok high], reading[:parameters].map { |p| p[:band] }
+    assert_equal [ 6.0, 7.5 ], reading[:parameters].first.values_at(:lowBelow, :highAbove), "the band limits, for the client's gauge"
     assert_match(/Sol acide/, reading[:parameters].first[:explanation])
     assert_equal "silt_loam", reading[:texture][:key]
     assert_equal "Limon", reading[:texture][:name]

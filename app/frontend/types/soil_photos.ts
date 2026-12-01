@@ -115,6 +115,9 @@ export type SoilParameterReading = {
   band: SoilBand
   explanation: string
   sources: { label: string; url: string }[]
+  /** The band limits: below `lowBelow` is low, above `highAbove` (when set) is high. */
+  lowBelow?: number
+  highAbove?: number | null
 }
 
 export type SoilTextureReading = {

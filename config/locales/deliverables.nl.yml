@@ -61,6 +61,59 @@ nl:
       bulk_done:
         one: 1 medium bijgewerkt in de oplevering.
         other: "%{count} media bijgewerkt in de oplevering."
+    soil:
+      intro: "Een bodemanalyse is een gezondheidscheck van je grond. Dit is wat ze zegt, in eenvoudige woorden: voor elke meting waar ze zit, wat dat hier betekent en waarom het telt."
+      menu: Analysepunten
+      where: "Grond genomen tussen %{from} en %{to} cm diep"
+      in_short: Kort gezegd
+      all_good: "Alle metingen zitten in de goede zone: je grond is gezond voor een voedselbos."
+      good_count: "%{count} van de %{total} metingen zitten in de goede zone."
+      to_watch: "Om van dichterbij te bekijken: %{list}."
+      here: Wat het hier betekent
+      why: Waarom het telt
+      sources: Waar komen deze richtwaarden vandaan?
+      others: Andere metingen van het labo
+      others_hint: "Voor deze waarden bestaat geen eenvoudige richtwaarde: het team kan je er meer over vertellen."
+      ph_scale: "Van links naar rechts: steeds kalkrijker. Het witte streepje markeert 7, neutraal."
+      jar_title: De pot met je grond
+      jar_intro: "Schud een handvol grond in een pot water en laat rusten: ze bezinkt in lagen. Het zand valt naar de bodem, het leem erbovenop, de klei als laatste."
+      jar_sand: "zand: korrels die je tussen je vingers voelt rollen"
+      jar_silt: "leem: zacht als bloem"
+      jar_clay: "klei: plakt aan je vingers als ze nat is"
+      zones:
+        amount: { low: Te weinig, ok: Precies goed, high: Veel }
+        ph: { low: Zuur, ok: Precies goed, high: Kalkrijk }
+        cn: { low: Snel, ok: In evenwicht, high: Traag }
+        cec: { low: Klein, ok: Gemiddeld, high: Groot }
+      names:
+        ph_water: zuurtegraad
+        ph_kcl: reservezuurtegraad
+        organic_matter_pct: humus
+        c_n_ratio: vertering van het organisch materiaal
+        p_mg_100g: fosfor
+        k_mg_100g: kalium
+        mg_mg_100g: magnesium
+        ca_mg_100g: calcium
+        cec_meq_100g: voorraadkast van de bodem
+      questions:
+        ph_water: Zuur of kalkrijk?
+        ph_kcl: De zuurtegraad in reserve
+        organic_matter_pct: Hoeveel humus?
+        c_n_ratio: Verteert de grond goed?
+        p_mg_100g: "Fosfor: de groeikracht van de wortels"
+        k_mg_100g: "Kalium: de kracht van de vruchten"
+        mg_mg_100g: "Magnesium: het groen van de bladeren"
+        ca_mg_100g: "Calcium: het geraamte van de grond"
+        cec_meq_100g: De grootte van de voorraadkast
+      why_ph_water: "De pH zegt of de grond zuur, neutraal of kalkrijk is. Het is de sleutel van de voorraadkast: afhankelijk ervan vinden planten hun voedsel of niet, en sommige soorten voelen zich er beter dan andere."
+      why_ph_kcl: "Deze pH, gemeten in zout water, toont de zuurtegraad die de grond « in reserve » houdt. Hij ligt altijd wat lager dan de pH in water: dat is normaal. Hij zegt of de grond met de tijd zuurder wordt."
+      why_organic_matter_pct: "Humus is het donkere, levende deel van de grond, gemaakt van verteerde bladeren en wortels. Het houdt water vast als een spons, voedt de regenwormen en maakt de grond soepel. Een voedselbos maakt er elk jaar bij."
+      why_c_n_ratio: "Dit getal vergelijkt de koolstof (het « bruine »: stro, hout) en de stikstof (het « groene »: bladeren, maaisel) van het organisch materiaal. Het zegt hoe snel de bodemdiertjes het omzetten in voedsel voor de planten."
+      why_p_mg_100g: "Fosfor helpt jonge planten wortels te maken, en daarna bloemen en zaden. De bodemschimmels (mycorrhiza) helpen bomen het te vinden."
+      why_k_mg_100g: "Kalium geeft smaakvolle vruchten en planten die beter bestand zijn tegen ziekten, droogte en vorst."
+      why_mg_mg_100g: "Magnesium zit in het hart van het bladgroen, dat de bladeren groen maakt. Als het ontbreekt, verbleken ze tussen de nerven."
+      why_ca_mg_100g: "Calcium kleeft de gronddeeltjes samen tot luchtige kruimels en helpt de pH stabiel te houden. Het lees je altijd samen met de pH."
+      why_cec_meq_100g: "De uitwisselingscapaciteit (CEC) zegt hoeveel voedsel de grond voor de planten kan vasthouden, zoals de planken van een voorraadkast. Klei en humus voegen er planken bij: door de bodem met organisch materiaal te voeden, maak je de voorraadkast groter."
     page:
       kicker: Projectoplevering
       updated_on: Plan van %{date}
@@ -125,11 +178,9 @@ nl:
       next: Volgende
       soil_title: Bodemanalyses
       soil_empty: Nog geen bodemanalyses.
-      soil_depth: Genomen tussen %{from} en %{to} cm
       soil_sampled_on: op %{date}
       soil_lab: "Labo: %{lab}"
       soil_report: Rapport van het labo
-      soil_other: Andere metingen
       soil_on_plan: Het punt op het plan bekijken
       footer: Oplevering gemaakt met Semisto Terranova
     gone:
