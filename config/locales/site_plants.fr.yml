@@ -23,9 +23,6 @@ fr:
         varieties:
           one: "variété"
           other: "variétés"
-        families:
-          one: "famille botanique"
-          other: "familles botaniques"
         hand: "et elle grandit chaque mois"
       arrival:
         found: "Tu cherchais « %{query} » sur l'ancienne base ? Sa fiche t'attend ici."

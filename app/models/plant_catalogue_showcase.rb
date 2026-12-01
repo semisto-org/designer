@@ -30,7 +30,6 @@ class PlantCatalogueShowcase
       {
         speciesCount: species.count,
         varietyCount: PlantVariety.where(species_id: species.select(:id)).count,
-        familyCount: species.where.not(family: [ nil, "" ]).distinct.count(:family),
         strata: PlantVocabulary::STRATA.index_with { |key| strata_counts.fetch(key, 0) },
         month: { number: @today.month, harvest: month_list(:harvest_months), flowering: month_list(:flowering_months) }
       }
