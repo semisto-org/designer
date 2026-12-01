@@ -35,7 +35,7 @@ import { arcRadius, GROUP_COLORS, isSectorType, SECTOR_COLORS, sectorGroup, type
  * `children` are drawn inside the map (the client deliverable's photo and
  * soil points).
  */
-export function PublicMapView({ className, mapStyle, children, onVariant, ...published }: PublicMapProps & { className?: string; mapStyle?: StyleSpecification; children?: ReactNode; onVariant?: (id: number) => void }) {
+export function PublicMapView({ className, mapStyle, children, onVariant, onSituation, ...published }: PublicMapProps & { className?: string; mapStyle?: StyleSpecification; children?: ReactNode; onVariant?: (id: number) => void; onSituation?: (situation: Situation) => void }) {
   const { map } = published
   // When the owner shows the project, the visitor switches between the land today and the project (project first).
   const project = useMemo(() => hasProject(published.features as never), [published.features])
@@ -101,7 +101,10 @@ export function PublicMapView({ className, mapStyle, children, onVariant, ...pub
         showNumbers={showNumbers}
         onShowNumbers={setShowNumbers}
         situation={project ? situation : null}
-        onSituation={setSituation}
+        onSituation={(next) => {
+          setSituation(next)
+          onSituation?.(next)
+        }}
         variants={project && situation === 'project' && variants && variants.length > 1 ? variants : []}
         variantId={variantId}
         onVariant={(id) => {

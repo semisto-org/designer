@@ -25,6 +25,8 @@ module PublicMaps
         variants: @publication.snapshot["variants"],
         # The one the plan was showing (`?variante=`), else the first.
         variantId: variant_id,
+        # The plan was showing the land today: the 3D opens on it.
+        existing: params[:variante] == "existant",
         timezone: @map.region.setting(:relief, :timezone) || Time.zone.tzinfo.name,
         location: @publication.snapshot.dig("map", "center"),
         landcoverClasses: @map.region.setting(:relief, :landcover_classes) || {},

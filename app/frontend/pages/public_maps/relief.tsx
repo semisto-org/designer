@@ -20,6 +20,7 @@ import type { OverlayFeature } from '@/relief/overlay'
 import type { WalkKey } from '@/relief/scene'
 import { useFlyKeys } from '@/relief/useFlyKeys'
 import { ChoiceGroup, Slider } from '@/relief/ui'
+import { isPlanned, isToRemove } from '@/map/scenario'
 import type { MultiPolygon } from 'geojson'
 import type { LandcoverClassData, SoilModel, TerrainGridData } from '@/types/relief'
 
@@ -39,6 +40,18 @@ type Props = {
   variants?: { id: number; name: string }[] | null
   /** The variant shown on arrival: the one the plan was showing, else the first. */
   variantId?: number | null
+  /** The plan was showing the land today (`?variante=existant`): open on it. */
+  existing?: boolean
+}
+
+/** What the 3D shows: the land as it is, or the project (one of its variants). */
+type View = 'existing' | 'project' | number
+
+/** The elements of a view: the land leaves out what is still a project, a project what it takes away. */
+function featuresOf(features: OverlayFeature[], view: View): OverlayFeature[] {
+  if (view === 'existing') return features.filter((f) => !isPlanned(f.properties as never))
+  const ofOne = typeof view === 'number' ? ofVariant(features, view) : features
+  return ofOne.filter((f) => !isToRemove(f.properties as never))
 }
 
 /** One variant's own elements, with the common project and what is on the ground. */
@@ -84,8 +97,23 @@ function isCompact() {
 export default function PublicRelief(props: Props) {
   const { terrain, growingPlants } = props
   const variants = props.variants && props.variants.length > 1 ? props.variants : []
-  const [variantId, setVariantId] = useState<number | null>(() => (variants.length ? props.variantId ?? variants[0].id : null))
-  const shownFeatures = useMemo(() => ofVariant(props.features, variantId), [props.features, variantId])
+  // A project published (or several variants): the visitor switches between the land and it.
+  const project = useMemo(
+    () => variants.length > 0 || props.features.some((f) => isPlanned(f.properties as never) || isToRemove(f.properties as never)),
+    [props.features, variants.length],
+  )
+  const [view, setView] = useState<View>(() => {
+    if (!project) return 'project'
+    if (props.existing) return 'existing'
+    return variants.length ? props.variantId ?? variants[0].id : 'project'
+  })
+  const views: { value: View; label: string }[] = project
+    ? [
+        { value: 'existing', label: t('public_maps.relief.existing') },
+        ...(variants.length ? variants.map((v) => ({ value: v.id as View, label: v.name })) : [{ value: 'project' as View, label: t('public_maps.display.project') }]),
+      ]
+    : []
+  const shownFeatures = useMemo(() => (project ? featuresOf(props.features, view) : props.features), [props.features, project, view])
   const shownPlants = useMemo(() => grownIn(growingPlants, shownFeatures), [growingPlants, shownFeatures])
   const container = useRef<HTMLDivElement>(null)
   const controller = useRef<ReliefController | null>(null)
@@ -170,18 +198,19 @@ export default function PublicRelief(props: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [terrain.version])
 
-  // Another variant: its elements and plants take the place of the others.
-  function chooseVariant(id: number) {
-    setVariantId(id)
+  // The land, the project or another variant: its elements and plants take the place of the others.
+  function chooseView(next: View) {
+    setView(next)
     const c = controller.current
     if (!c || !ready) return
-    const features = ofVariant(props.features, id)
+    const features = featuresOf(props.features, next)
     c.setFeatures(features)
     c.setGrowingPlants(grownIn(growingPlants, features))
     setPlantCount(c.plants.length)
     setPlantInfo(null)
-    // The plan's link back keeps the variant being looked at.
-    window.history.replaceState(window.history.state, '', `${window.location.pathname}?variante=${id}`)
+    // A reload keeps what is being looked at.
+    const query = next === 'existing' ? '?variante=existant' : typeof next === 'number' ? `?variante=${next}` : ''
+    window.history.replaceState(window.history.state, '', `${window.location.pathname}${query}`)
   }
 
   // ---- Leaving a mode puts the scene back as it was.
@@ -583,13 +612,14 @@ export default function PublicRelief(props: Props) {
           </div>
         )}
 
-        {variants.length > 1 && ready && (
+        {views.length > 1 && ready && (
           <div className="mb-2 px-1">
             <ChoiceGroup
-              label={t('public_maps.display.variants')}
-              value={variantId ?? variants[0].id}
-              choices={variants.map((v) => ({ value: v.id, label: v.name }))}
-              onChange={chooseVariant}
+              label={t('public_maps.display.situation')}
+              value={view}
+              choices={views}
+              columns={views.length > 3 ? 2 : undefined}
+              onChange={chooseView}
             />
           </div>
         )}

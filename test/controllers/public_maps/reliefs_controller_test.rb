@@ -82,6 +82,10 @@ class PublicMaps::ReliefsControllerTest < ActionDispatch::IntegrationTest
     assert_equal kept.id, response.parsed_body.dig("props", "variantId")
     get public_map_relief_path(publication.token, variante: 999_999), headers: inertia_headers
     assert_equal forest.id, response.parsed_body.dig("props", "variantId"), "an unknown one falls back to the first"
+    assert_equal false, response.parsed_body.dig("props", "existing")
+
+    get public_map_relief_path(publication.token, variante: "existant"), headers: inertia_headers
+    assert_equal true, response.parsed_body.dig("props", "existing"), "the plan showed the land today: the 3D opens on it"
   end
 
   test "an unpublished map has no 3D either" do
