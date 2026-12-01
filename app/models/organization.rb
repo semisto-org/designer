@@ -31,6 +31,13 @@ class Organization < ApplicationRecord
   # team brings its own API key, kept encrypted and never shown again.
   has_one :team_agent, dependent: :destroy
   has_many :agent_runs, dependent: :destroy
+  # « Stagiaires » (Team plan): the public page /internships/:slug, its
+  # opportunities, the pool of people who would like to join as interns and
+  # the invitations sent to them.
+  has_many :internship_opportunities, dependent: :destroy
+  has_many :internship_candidacies, dependent: :destroy
+  has_many :internship_invitations, dependent: :destroy
+  INTERNSHIPS_INTRO_MAX_LENGTH = 2000
   encrypts :agent_api_key
 
   AGENT_PROVIDERS = %w[anthropic].freeze
@@ -40,6 +47,7 @@ class Organization < ApplicationRecord
   validates :name, presence: true, length: { maximum: NAME_MAX_LENGTH }
   validates :slug, presence: true, uniqueness: true
   validate :billing_user_is_admin, if: :billing_user_id
+  validates :internships_intro, length: { maximum: INTERNSHIPS_INTRO_MAX_LENGTH }
   validates :agent_provider, inclusion: { in: AGENT_PROVIDERS }
   validates :agent_monthly_budget_cents, numericality: { only_integer: true, greater_than_or_equal_to: 0, less_than_or_equal_to: AGENT_BUDGET_MAX_CENTS }
   before_save :keep_agent_key_hint, if: :will_save_change_to_agent_api_key?
@@ -52,6 +60,18 @@ class Organization < ApplicationRecord
       create!(name:).tap { |team| team.memberships.create!(user:, role: "admin") }
     end
   end
+
+  # « Stagiaires » is a Team plan feature: the team's payer is on Team (or
+  # billing is off, during the beta). Without it the pool stays readable,
+  # nothing is deleted, but the public page is offline.
+  def internships_allowed?
+    return true unless Billing.enabled?
+    billing_user.present? && billing_user.current_plan_key == "bureau"
+  end
+
+  # The public page answers only while an admin switched it on and the plan
+  # allows it.
+  def internships_live? = internships_open? && internships_allowed?
 
   def territory_module? = territory_module_granted_at.present?
 

@@ -1,0 +1,208 @@
+# « Stagiaires » of a team (Team plan): the public page /internships/:slug,
+# the team's pool, the projects interns are welcomed on, the invitations and
+# the e-mails.
+fr:
+  activerecord:
+    attributes:
+      internship_candidacy:
+        city: Ville
+        email: Adresse e-mail
+        availability: Quand peux-tu venir sur place ?
+        presentation: Quelques mots sur toi
+        opportunity_ids: Opportunités
+      internship_opportunity:
+        title: Titre
+        period: Période
+        description: Ce qu'on y apprend
+        map: Carte
+    errors:
+      models:
+        internship_candidacy:
+          attributes:
+            base:
+              team_member: Tu fais déjà partie de cette équipe.
+  internships:
+    statuses:
+      interested: Intéressé·e
+      contacted: Contacté·e
+      interning: En stage
+      alumni: Ancien·ne stagiaire
+    fields:
+      name: Ton nom
+      city: Ta ville
+      availability: Quand peux-tu venir sur le terrain ?
+      presentation: Quelques mots sur toi
+      opportunities: Ce qui t'intéresse
+    public:
+      page_title: "Stage chez %{team}"
+      eyebrow: Stage sur le terrain
+      title: "Rejoindre %{team} en stage"
+      default_intro: "L'équipe %{team} conçoit et plante des jardins-forêts. Elle accueille de temps en temps des stagiaires sur ses projets, dehors, sur de vrais terrains."
+      hand_note: Un stage, ça commence les bottes aux pieds
+      closed_title: Pas de stage ouvert pour l'instant
+      closed_body: "%{team} n'accueille pas de stagiaires en ce moment. Repasse plus tard !"
+      opportunities_title: Les occasions du moment
+      place_distance: "%{region} · à environ %{km} km de chez toi"
+      form_title: Marquer mon intérêt
+      form_intro: "Dis à %{team} où tu habites et quand tu peux venir sur place. L'équipe te contactera quand un projet près de chez toi démarre."
+      signin_body: "Pour marquer ton intérêt, connecte-toi à Semisto Terranova. Le compte est gratuit."
+      signin_button: Je me connecte pour marquer mon intérêt
+      signin_hint: Avec Google ou un lien reçu par e-mail, sans mot de passe.
+      member: "Tu fais partie de l'équipe %{team} : tu vois les stagiaires depuis son tableau."
+      city_hint: Indispensable pour savoir quels terrains tu peux rejoindre facilement. Clique sur « Situer » pour la trouver sur la carte.
+      locate: Situer
+      located: Ville située sur la carte.
+      no_result: "Ville introuvable : vérifie l'orthographe, ou garde-la telle quelle."
+      availability_hint: "Par exemple : les samedis de mars à juin, deux semaines en juillet…"
+      presentation_hint: Ton parcours, ce que tu sais déjà faire, ce que tu aimerais apprendre.
+      opportunities_pick: Les occasions qui t'intéressent
+      privacy: "Seuls les membres de %{team} voient ces informations, avec ton adresse e-mail. Tu peux les modifier ou les retirer à tout moment, ici."
+      submit: Marquer mon intérêt
+      registered: "Tu as marqué ton intérêt pour un stage chez %{team} le %{date}. L'équipe te contactera quand une occasion se présente."
+      edit: Modifier
+      withdraw: Retirer mon intérêt
+      withdraw_title: Retirer ton intérêt ?
+      withdraw_body: "%{team} ne verra plus ta fiche. Tu pourras revenir quand tu veux."
+      withdraw_confirm: Retirer
+      footer: Une page de
+      flash:
+        created: "C'est noté ! %{team} est prévenue."
+        updated: Ta fiche est à jour.
+        withdrawn: "Ton intérêt pour %{team} est retiré."
+      errors:
+        closed: Cette équipe n'accueille pas de stagiaires pour l'instant.
+        member: Tu fais déjà partie de cette équipe.
+        other_account: Cette adresse e-mail est déjà liée à un autre compte.
+        rate_limited: Trop d'essais. Réessaie dans quelques minutes.
+    board:
+      title: Stagiaires
+      link: Stagiaires
+      waiting:
+        one: 1 personne attend une réponse
+        other: "%{count} personnes attendent une réponse"
+      pool:
+        one: 1 personne dans le vivier
+        other: "%{count} personnes dans le vivier"
+      badge: "%{name} · stagiaire"
+    team_card:
+      title: Stagiaires
+      hint: Les personnes qui aimeraient rejoindre l'équipe en stage, et la page où elles le disent.
+    team:
+      page_title: "Stagiaires · %{team}"
+      back: "Tableau de %{team}"
+      title: Stagiaires
+      intro: Les personnes qui aimeraient rejoindre l'équipe en stage. Contacte celles qui habitent près d'un projet qui démarre, puis accueille-les sur ce projet.
+      page_live: Page en ligne
+      page_offline: Page hors ligne
+      page_offline_hint: Un admin de l'équipe peut la mettre en ligne plus bas.
+      page_plan_hint: La page en ligne demande la formule Team.
+      plan_title: Réservé à la formule Team
+      plan_body: Avec la formule Team, l'équipe a sa page de stage, reçoit les marques d'intérêt et accueille ses stagiaires sur ses projets. Les fiches déjà reçues restent lisibles.
+      plan_button: Voir le forfait de l'équipe
+      plan_members: Un admin de l'équipe peut passer l'équipe en formule Team.
+      pool_title:
+        one: Le vivier · 1 personne
+        other: "Le vivier · %{count} personnes"
+      empty_title: Personne pour l'instant
+      empty_body: Mets la page en ligne, ajoute une occasion, puis invite d'anciens élèves ou partage le lien.
+      nearest: "à %{km} km de %{map}"
+      nearest_here: "tout près de %{map}"
+      since: "Depuis le %{date}"
+      no_account: Pas encore de compte
+      no_account_hint: Cette personne n'a pas encore de compte Terranova. Elle pourra être accueillie sur un projet dès qu'elle se connecte avec son adresse e-mail.
+      from_my_semisto: Venu·e de My Semisto
+      status_label: Où en est-on ?
+      welcome_on: Accueillir sur un projet…
+      welcome: Accueillir
+      unwelcome: "Retirer du projet %{map}"
+      unwelcome_title: "Retirer %{name} de %{map} ?"
+      unwelcome_body: Si l'accueil lui avait ouvert la carte, elle n'y aura plus accès. Le reste de sa fiche ne change pas.
+      unwelcome_confirm: Retirer du projet
+      remove: Retirer du vivier
+      remove_title: "Retirer %{name} du vivier ?"
+      remove_body: Sa fiche est effacée. La personne pourra revenir par la page de stage.
+      remove_confirm: Retirer
+      note_label: Note de l'équipe
+      note_add: Ajouter une note de l'équipe
+      visit_task: "Première visite du terrain avec %{name}"
+      invite_title: Inviter à la page de stage
+      invite_intro: Envoie le lien de la page à d'anciens élèves, à une classe, à quelqu'un rencontré sur un chantier.
+      invite_emails: Adresses e-mail
+      invite_emails_hint: Une ou plusieurs, séparées par des virgules ou des retours à la ligne.
+      invite_note: Un mot de ta part (facultatif)
+      invite_note_placeholder: On démarre un jardin-forêt près de chez toi au printemps…
+      invite_send: Envoyer l'invitation
+      invited_title:
+        one: 1 invitation sans réponse
+        other: "%{count} invitations sans réponse"
+      invited_on: "Envoyée le %{date} par %{by}"
+      invited_forget: "Oublier l'invitation à %{email}"
+      settings_title: La page de stage
+      settings_intro: Ce que voient les personnes qui ouvrent le lien. Seuls les admins la modifient.
+      page_open: Mettre en ligne
+      page_close: Mettre hors ligne
+      intro_label: Le mot d'accueil
+      intro_hint: Qui vous êtes, comment se passe un stage chez vous, ce que vous attendez.
+      opportunities_title: Les occasions
+      opportunities_empty: Ajoute une occasion pour dire où et quand vous accueillez
+      opportunity_add: Ajouter une occasion
+      opportunity_edit: Modifier
+      opportunity_remove: Supprimer l'occasion
+      opportunity_remove_title: "Supprimer « %{title} » ?"
+      opportunity_hidden: Masquée
+      opportunity_title: Titre
+      opportunity_title_placeholder: Plantation d'un jardin-forêt scolaire
+      opportunity_period: Période
+      opportunity_period_placeholder: Novembre à mars
+      opportunity_map: Sur quelle carte ?
+      opportunity_map_hint: La page montre la région et la distance, jamais le nom de la carte ni l'adresse.
+      opportunity_no_map: Aucune en particulier
+      opportunity_description: Ce qu'on y apprend
+      opportunity_description_placeholder: Lire le terrain, tracer les baissières, planter en équipe…
+      opportunity_active: Visible sur la page
+      flash:
+        updated: "Fiche de %{name} mise à jour."
+        removed: "%{name} est retiré·e du vivier."
+        welcomed: "%{name} est accueilli·e sur %{map}. Une première visite du terrain est ajoutée aux tâches."
+        unwelcomed: "%{name} est retiré·e de %{map}."
+        page_saved: Page de stage enregistrée.
+        opportunity_added: Occasion ajoutée.
+        opportunity_saved: Occasion enregistrée.
+        opportunity_removed: Occasion supprimée.
+        invited:
+          one: Invitation envoyée.
+          other: "%{count} invitations envoyées."
+      errors:
+        no_account: Cette personne n'a pas encore de compte Terranova.
+        not_team_map: Cette carte n'est pas une carte de l'équipe.
+        team_plan: La page de stage demande la formule Team.
+        page_offline: Mets d'abord la page de stage en ligne.
+        emails: "Indique entre 1 et %{max} adresses e-mail, hors membres de l'équipe."
+        invalid_emails: "Adresses non valides : %{emails}"
+        rate_limited: Trop d'invitations d'un coup. Réessaie dans quelques minutes.
+  internship_mailer:
+    invite:
+      subject: "Un stage sur le terrain avec %{team} ?"
+      greeting: Bonjour,
+      body: "%{inviter} t'invite à marquer ton intérêt pour un stage avec l'équipe %{team}."
+      body_team: "L'équipe %{team} t'invite à marquer ton intérêt pour un stage."
+      what: Indique ta ville et quand tu peux venir sur place. L'équipe te contactera quand un projet près de chez toi démarre.
+      button: Voir la page de stage
+      signin_hint: Tu te connectes avec Google ou un lien reçu par e-mail, sans mot de passe. Le compte est gratuit.
+    received:
+      subject: "%{name} aimerait rejoindre %{team} en stage"
+      greeting: "Bonjour %{name},"
+      body: "%{name} (%{city}) a marqué son intérêt pour un stage avec %{team}."
+      availability: "Quand venir sur place :"
+      presentation: "Présentation :"
+      opportunities: "Occasions choisies :"
+      button: Voir le vivier
+      reply_hint: Réponds à cet e-mail pour lui écrire directement.
+    claim:
+      subject: "Ta fiche de stagiaire chez %{team} t'attend sur Semisto Terranova"
+      greeting: "Bonjour %{name},"
+      body: "L'équipe %{team} déménage sa liste de stagiaires de My Semisto vers Semisto Terranova. Ta fiche (ville et présentation) y est déjà, pour que l'équipe puisse toujours te contacter."
+      what: Connecte-toi pour la retrouver, la compléter avec tes disponibilités ou la retirer.
+      button: Retrouver ma fiche
+      signin_hint: "Connecte-toi avec l'adresse %{email} : Google ou un lien reçu par e-mail, sans mot de passe."
+      withdraw: "Tu ne souhaites plus être contacté·e ? Retire ta fiche depuis la page, en un clic."

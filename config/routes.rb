@@ -538,6 +538,16 @@ Rails.application.routes.draw do
     get "demande/:slug/geocode", to: "public_request_forms#geocode", as: :public_request_form_geocode
   end
 
+  # A team's public internship page (« Stagiaires », Team plan).
+  constraints slug: /[a-z0-9][a-z0-9-]*/ do
+    get "internships/:slug", to: "internships#show", as: :internship_page
+    post "internships/:slug", to: "internships#create"
+    patch "internships/:slug", to: "internships#update"
+    delete "internships/:slug", to: "internships#destroy"
+    get "internships/:slug/join", to: "internships#join", as: :join_internship_page
+    get "internships/:slug/geocode", to: "internships#geocode", as: :internship_page_geocode
+  end
+
   # --- teams ---
   # Teams ("équipes"): members edit every map of the team. The invitation
   # link comes first so "invitations" is never read as a team id.
@@ -587,6 +597,15 @@ Rails.application.routes.draw do
         end
       end
       resources :form_responses, only: %i[update destroy]
+      # « Stagiaires » (Team plan): the pool, the projects interns are
+      # welcomed on, the public page's settings, its opportunities and the
+      # invitations sent to it.
+      resources :interns, only: %i[index update destroy] do
+        resources :placements, only: %i[create destroy], controller: "intern_placements"
+      end
+      resource :internship_page, only: :update
+      resources :internship_opportunities, only: %i[create update destroy]
+      resources :internship_invitations, only: %i[create destroy]
     end
   end
   resources :maps, only: [] do

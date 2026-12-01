@@ -1,0 +1,208 @@
+# « Stagiaires » of a team (Team plan): the public page /internships/:slug,
+# the team's pool, the projects interns are welcomed on, the invitations and
+# the e-mails.
+nl:
+  activerecord:
+    attributes:
+      internship_candidacy:
+        city: Woonplaats
+        email: E-mailadres
+        availability: Wanneer kun je ter plaatse komen?
+        presentation: Iets over jezelf
+        opportunity_ids: Mogelijkheden
+      internship_opportunity:
+        title: Titel
+        period: Periode
+        description: Wat je er leert
+        map: Kaart
+    errors:
+      models:
+        internship_candidacy:
+          attributes:
+            base:
+              team_member: Je maakt al deel uit van dit team.
+  internships:
+    statuses:
+      interested: Geïnteresseerd
+      contacted: Gecontacteerd
+      interning: Op stage
+      alumni: Oud-stagiair
+    fields:
+      name: Je naam
+      city: Je woonplaats
+      availability: Wanneer kun je naar het terrein komen?
+      presentation: Iets over jezelf
+      opportunities: Wat je interesseert
+    public:
+      page_title: "Stage bij %{team}"
+      eyebrow: Stage op het terrein
+      title: "Op stage bij %{team}"
+      default_intro: "Het team %{team} ontwerpt en plant voedselbossen. Af en toe verwelkomt het stagiairs op zijn projecten, buiten, op echte terreinen."
+      hand_note: Een stage begint met laarzen aan
+      closed_title: Op dit moment geen stage
+      closed_body: "%{team} neemt op dit moment geen stagiairs aan. Kom later nog eens kijken!"
+      opportunities_title: De mogelijkheden van nu
+      place_distance: "%{region} · ongeveer %{km} km van je woonplaats"
+      form_title: Mijn interesse laten weten
+      form_intro: "Laat %{team} weten waar je woont en wanneer je ter plaatse kunt komen. Het team neemt contact op wanneer er een project bij jou in de buurt start."
+      signin_body: "Meld je aan bij Semisto Terranova om je interesse te laten weten. Een account is gratis."
+      signin_button: Aanmelden om mijn interesse te laten weten
+      signin_hint: Met Google of een link per e-mail, zonder wachtwoord.
+      member: "Je maakt deel uit van het team %{team}: je ziet de stagiairs op het teambord."
+      city_hint: Nodig om te weten welke terreinen je makkelijk kunt bereiken. Klik op « Zoeken op de kaart » om je woonplaats te vinden.
+      locate: Zoeken op de kaart
+      located: Woonplaats gevonden op de kaart.
+      no_result: "Woonplaats niet gevonden: controleer de spelling, of laat ze zo staan."
+      availability_hint: "Bijvoorbeeld: zaterdagen van maart tot juni, twee weken in juli…"
+      presentation_hint: Je achtergrond, wat je al kunt, wat je graag wilt leren.
+      opportunities_pick: De mogelijkheden die je interesseren
+      privacy: "Alleen de leden van %{team} zien deze gegevens, samen met je e-mailadres. Je kunt ze hier altijd wijzigen of intrekken."
+      submit: Mijn interesse laten weten
+      registered: "Je hebt op %{date} je interesse laten weten voor een stage bij %{team}. Het team neemt contact op wanneer er een kans is."
+      edit: Wijzigen
+      withdraw: Mijn interesse intrekken
+      withdraw_title: Je interesse intrekken?
+      withdraw_body: "%{team} ziet je fiche dan niet meer. Je kunt altijd terugkomen."
+      withdraw_confirm: Intrekken
+      footer: Een pagina van
+      flash:
+        created: "Genoteerd! %{team} is op de hoogte."
+        updated: Je fiche is bijgewerkt.
+        withdrawn: "Je interesse voor %{team} is ingetrokken."
+      errors:
+        closed: Dit team neemt op dit moment geen stagiairs aan.
+        member: Je maakt al deel uit van dit team.
+        other_account: Dit e-mailadres is al aan een ander account gekoppeld.
+        rate_limited: Te veel pogingen. Probeer het over enkele minuten opnieuw.
+    board:
+      title: Stagiairs
+      link: Stagiairs
+      waiting:
+        one: 1 persoon wacht op een antwoord
+        other: "%{count} personen wachten op een antwoord"
+      pool:
+        one: 1 persoon in de pool
+        other: "%{count} personen in de pool"
+      badge: "%{name} · stagiair"
+    team_card:
+      title: Stagiairs
+      hint: De mensen die graag als stagiair bij het team komen, en de pagina waar ze dat laten weten.
+    team:
+      page_title: "Stagiairs · %{team}"
+      back: "Bord van %{team}"
+      title: Stagiairs
+      intro: De mensen die graag als stagiair bij het team komen. Neem contact op met wie dicht bij een project woont dat start, en verwelkom hen dan op dat project.
+      page_live: Pagina online
+      page_offline: Pagina offline
+      page_offline_hint: Een beheerder van het team kan ze hieronder online zetten.
+      page_plan_hint: Een online pagina vraagt het Team-abonnement.
+      plan_title: Alleen met het Team-abonnement
+      plan_body: Met het Team-abonnement heeft het team een stagepagina, ontvangt het de interesses en verwelkomt het stagiairs op zijn projecten. De fiches die al binnen zijn, blijven leesbaar.
+      plan_button: Abonnement van het team bekijken
+      plan_members: Een beheerder van het team kan overstappen op het Team-abonnement.
+      pool_title:
+        one: De pool · 1 persoon
+        other: "De pool · %{count} personen"
+      empty_title: Nog niemand
+      empty_body: Zet de pagina online, voeg een mogelijkheid toe en nodig dan oud-cursisten uit of deel de link.
+      nearest: "op %{km} km van %{map}"
+      nearest_here: "vlak bij %{map}"
+      since: "Sinds %{date}"
+      no_account: Nog geen account
+      no_account_hint: Deze persoon heeft nog geen Terranova-account. Ze kan op een project verwelkomd worden zodra ze zich aanmeldt met haar e-mailadres.
+      from_my_semisto: Uit My Semisto
+      status_label: Hoe staat het ervoor?
+      welcome_on: Verwelkomen op een project…
+      welcome: Verwelkomen
+      unwelcome: "Van het project %{map} halen"
+      unwelcome_title: "%{name} van %{map} halen?"
+      unwelcome_body: Als de verwelkoming de kaart voor haar opende, heeft ze er geen toegang meer toe. De rest van haar fiche blijft hetzelfde.
+      unwelcome_confirm: Van het project halen
+      remove: Uit de pool halen
+      remove_title: "%{name} uit de pool halen?"
+      remove_body: De fiche wordt gewist. De persoon kan terugkomen via de stagepagina.
+      remove_confirm: Uit de pool halen
+      note_label: Notitie van het team
+      note_add: Een notitie van het team toevoegen
+      visit_task: "Eerste bezoek aan het terrein met %{name}"
+      invite_title: Uitnodigen voor de stagepagina
+      invite_intro: Stuur de link van de pagina naar oud-cursisten, een klas, iemand die je op een werf hebt ontmoet.
+      invite_emails: E-mailadressen
+      invite_emails_hint: Eén of meer, gescheiden door komma's of nieuwe regels.
+      invite_note: Een woordje van jou (optioneel)
+      invite_note_placeholder: In de lente starten we een voedselbos bij jou in de buurt…
+      invite_send: Uitnodiging versturen
+      invited_title:
+        one: 1 uitnodiging zonder antwoord
+        other: "%{count} uitnodigingen zonder antwoord"
+      invited_on: "Verstuurd op %{date} door %{by}"
+      invited_forget: "Uitnodiging aan %{email} vergeten"
+      settings_title: De stagepagina
+      settings_intro: Wat mensen zien die de link openen. Alleen beheerders kunnen ze wijzigen.
+      page_open: Online zetten
+      page_close: Offline halen
+      intro_label: Het welkomstwoord
+      intro_hint: Wie jullie zijn, hoe een stage bij jullie verloopt, wat jullie verwachten.
+      opportunities_title: De mogelijkheden
+      opportunities_empty: Voeg een mogelijkheid toe om te zeggen waar en wanneer jullie stagiairs verwelkomen
+      opportunity_add: Een mogelijkheid toevoegen
+      opportunity_edit: Wijzigen
+      opportunity_remove: De mogelijkheid verwijderen
+      opportunity_remove_title: "« %{title} » verwijderen?"
+      opportunity_hidden: Verborgen
+      opportunity_title: Titel
+      opportunity_title_placeholder: Aanplant van een schoolvoedselbos
+      opportunity_period: Periode
+      opportunity_period_placeholder: November tot maart
+      opportunity_map: Op welke kaart?
+      opportunity_map_hint: De pagina toont de regio en de afstand, nooit de naam van de kaart of het adres.
+      opportunity_no_map: Geen in het bijzonder
+      opportunity_description: Wat je er leert
+      opportunity_description_placeholder: Het terrein lezen, wadi's uitzetten, samen planten…
+      opportunity_active: Zichtbaar op de pagina
+      flash:
+        updated: "Fiche van %{name} bijgewerkt."
+        removed: "%{name} is uit de pool gehaald."
+        welcomed: "%{name} is verwelkomd op %{map}. Een eerste bezoek aan het terrein staat bij de taken."
+        unwelcomed: "%{name} is van %{map} gehaald."
+        page_saved: Stagepagina opgeslagen.
+        opportunity_added: Mogelijkheid toegevoegd.
+        opportunity_saved: Mogelijkheid opgeslagen.
+        opportunity_removed: Mogelijkheid verwijderd.
+        invited:
+          one: Uitnodiging verstuurd.
+          other: "%{count} uitnodigingen verstuurd."
+      errors:
+        no_account: Deze persoon heeft nog geen Terranova-account.
+        not_team_map: Deze kaart is geen kaart van het team.
+        team_plan: De stagepagina vraagt het Team-abonnement.
+        page_offline: Zet eerst de stagepagina online.
+        emails: "Geef tussen 1 en %{max} e-mailadressen op, zonder teamleden."
+        invalid_emails: "Ongeldige adressen: %{emails}"
+        rate_limited: Te veel uitnodigingen tegelijk. Probeer het over enkele minuten opnieuw.
+  internship_mailer:
+    invite:
+      subject: "Een stage op het terrein met %{team}?"
+      greeting: Hallo,
+      body: "%{inviter} nodigt je uit om je interesse te laten weten voor een stage bij het team %{team}."
+      body_team: "Het team %{team} nodigt je uit om je interesse te laten weten voor een stage."
+      what: Geef je woonplaats op en wanneer je ter plaatse kunt komen. Het team neemt contact op wanneer er een project bij jou in de buurt start.
+      button: De stagepagina bekijken
+      signin_hint: Je meldt je aan met Google of een link per e-mail, zonder wachtwoord. Een account is gratis.
+    received:
+      subject: "%{name} wil graag op stage bij %{team}"
+      greeting: "Hallo %{name},"
+      body: "%{name} (%{city}) heeft interesse laten weten voor een stage bij %{team}."
+      availability: "Wanneer ter plaatse:"
+      presentation: "Voorstelling:"
+      opportunities: "Gekozen mogelijkheden:"
+      button: De pool bekijken
+      reply_hint: Beantwoord deze e-mail om rechtstreeks te schrijven.
+    claim:
+      subject: "Je stagiairsfiche bij %{team} wacht op je in Semisto Terranova"
+      greeting: "Hallo %{name},"
+      body: "Het team %{team} verhuist zijn lijst van stagiairs van My Semisto naar Semisto Terranova. Je fiche (woonplaats en voorstelling) staat er al, zodat het team je kan blijven contacteren."
+      what: Meld je aan om ze terug te vinden, aan te vullen met wanneer je beschikbaar bent, of in te trekken.
+      button: Mijn fiche terugvinden
+      signin_hint: "Meld je aan met het adres %{email}: Google of een link per e-mail, zonder wachtwoord."
+      withdraw: "Wil je niet meer gecontacteerd worden? Trek je fiche met één klik in vanaf de pagina."

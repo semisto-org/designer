@@ -1,0 +1,13 @@
+<%= t(".greeting") %>
+
+<%= @inviter ? t(".body", inviter: @inviter.display_name, team: @team.name) : t(".body_team", team: @team.name) %>
+<% if @note %>
+
+<%= @note %>
+<% end %>
+
+<%= t(".what") %>
+
+<%= @url %>
+
+<%= t(".signin_hint") %>

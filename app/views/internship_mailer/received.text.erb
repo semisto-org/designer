@@ -1,0 +1,21 @@
+<%= t(".greeting", name: @user.display_name) %>
+
+<%= t(".body", name: @candidacy.display_name, team: @team.name, city: @candidacy.city) %>
+<% if @candidacy.availability %>
+
+<%= t(".availability") %>
+<%= @candidacy.availability %>
+<% end %>
+<% if @candidacy.presentation %>
+
+<%= t(".presentation") %>
+<%= @candidacy.presentation %>
+<% end %>
+<% if @candidacy.opportunities.any? %>
+
+<%= t(".opportunities") %> <%= @candidacy.opportunities.map(&:title).to_sentence(locale: I18n.locale) %>
+<% end %>
+
+<%= @url %>
+
+<%= t(".reply_hint") %>

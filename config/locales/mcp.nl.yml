@@ -37,6 +37,8 @@ nl:
 
         list_site_visits geeft de terreinbezoeken gedaan met de mobiele app: wanneer, door wie, het verslag (een Markdown-document, te lezen met get_document), de geluidsopname van het bezoek als die er is (een document « Geluidsopname van het bezoek van dd/mm/jjjj », dat je nog niet kunt beluisteren: vraag de persoon wat er gezegd werd, of de transcriptie ervan) en het spoor van de wandeling.
 
+        Een team met het Team-abonnement verwelkomt stagiairs: list_interns geeft zijn pool (woonplaats, afstand tot het dichtstbijzijnde terrein, beschikbaarheid, stand, projecten); help het een project dat start te koppelen aan mensen die dichtbij wonen en in het juiste seizoen kunnen komen, en verwijs dan naar zijn pagina « Stagiairs » om contact op te nemen en hen op het project te verwelkomen.
+
         De netwerken (water, gas, elektriciteit, kabels) zijn standaard verborgen. Elke aanroep wordt ingeschreven in het AI-logboek van de kaart, zichtbaar voor de eigenaar."
     params:
       in_deliverable: "true zet deze bestanden in de klantoplevering, false haalt ze eruit."
@@ -46,6 +48,7 @@ nl:
       deliverable_soil_sample_ids: "Bodemanalysepunten (get_soil_samples) om in de oplevering te zetten of eruit te halen. Alleen punten waar al een staal genomen is verschijnen erin, met hun resultaten, hun lezing en de rapporten van het labo, nooit hun notities. De foto's van het punt volgen niet: elke foto vink je apart aan, via photo_ids (in_deliverable van elke foto in get_soil_samples)."
       map_id: "Id van de kaart, gegeven door list_maps."
       theme_team_id: "Id van een team van de persoon (teams in get_document_theme). Zonder: de huisstijl van haar eigen account."
+      interns_team_id: "Id van het team, gegeven door list_teams."
       layer: "Laag: existing (bestaand), water (water), access (toegang), structures (structuren), plants (planten), animals (dieren), networks (netwerken), drawings (tekeningen: vrije zones en lijnen, met naam en kleur, kinds zone en line), notes (notities, metingen, schetsen, sectoren, permacultuurzones). drawings en notes worden boven op het terrein getekend zonder er te bestaan."
       kind: "Type element (kind), bijvoorbeeld tree, pond, hedge, path, swale."
       tag: "Label dat de gebruiker gezet heeft (zie tags in get_map), hoofdletterongevoelig: alleen de elementen die het dragen worden teruggegeven."
@@ -280,6 +283,9 @@ nl:
       list_teams:
         title: Mijn teams en hun leden
         description: "De teams van de aangemelde persoon (« Teams ») met hun leden, zoals op de pagina van het team: naam, rol (admin of member), you voor de persoon zelf en het aantal kaarten dat elk in het team gezet heeft (maps_count). Elk lid zegt ook wanneer het Terranova voor het laatst gebruikt heeft, op de site, de mobiele app of via een AI (last_active_at, tot op enkele minuten; days_since_active in dagen; null = nooit). Help het team zien wie afgehaakt heeft en die persoon een eenvoudige stap voor te stellen om terug te komen, zoals samen een uitstap naar het terrein; oordeel over niemand. Nooit een e-mailadres. url: de pagina van het team, id: de team_id van de andere tools."
+      list_interns:
+        title: "Stagiairs van een team"
+        description: "De pool « Stagiairs » van een team van de persoon (team_id, gegeven door list_teams; Team-abonnement): de mensen die graag als stagiair bij het team komen, met hun woonplaats, de dichtstbijzijnde kaart van het team en de afstand (nearest_place, km in vogelvlucht), wanneer ze ter plaatse kunnen komen (availability), hun voorstelling, de aangevinkte mogelijkheden (opportunity_ids), hun stand (status: interested, contacted, interning, alumni), de notitie van het team en de projecten waarop ze verwelkomd zijn (projects). has_account false: een fiche overgenomen uit My Semisto die wacht tot de persoon zich aanmeldt. Ook de mogelijkheden van de publieke pagina en de pagina zelf (page: live = online, team_plan = het abonnement laat het toe, public_url). Alleen lezen: contact opnemen, op een project verwelkomen en de stand wijzigen gebeuren op de pagina van het team (url). Help het team projecten die starten te koppelen aan mensen die dichtbij wonen en in het juiste seizoen kunnen komen, en stel een eerste bezoek aan het terrein samen voor. Nooit een e-mailadres."
       list_tasks:
         title: De taken van het project lezen
         description: "De taken van de kaart (pagina « Taken »): haar lijsten (waaronder die welke Semisto standaard toevoegt, één per stap), elke taak met haar notities, labels, deadline (en of die overschreden is), de persoon die ze draagt, en of ze gedaan is (wanneer, door wie). Voor een taak van Semisto zegt map_says_done of de kaart dat werk al als gedaan toont, en open_in_map opent het paneel waar het gebeurt. Geeft ook de deelnemers aan wie een taak kan worden toegewezen, in de volgorde waarin het scherm ze voorstelt: group crew (het projectteam, lead voor de Project Manager), dan map (de personen van de kaart, lezers inbegrepen: een klant kan dingen te doen hebben), dan team (de rest van het team), dan de genodigden zonder account; en wat deze verbinding kan doen. Hebben taken niemand (assignee nobody), stel dan eerst iemand van het projectteam voor. Filters op lijst, status, persoon en label. Elke taak zegt ook op welke elementen van de kaart ze betrekking heeft (features, met hun nummer en naam, en het adres dat ze op de kaart toont); feature_ids of numbers houden alleen de taken van een of meer planten over. De stappen van « Het komende seizoen » (ontwerp, werf, aanplanting: de tijdlijn van de pagina « Taken », en van het teambord voor een teamkaart) dragen season_step: hun type, hun eerste en laatste dag, en forecast (true: voorlopig, de offerte is nog niet getekend). Een taak die aan de AI-collega van het team is toegewezen, heeft als assignee haar voornaam en ai_colleague: true: ze werkt eraan, schrijft haar verslag in het gesprek, en daarna gaat de taak terug naar de persoon die haar die toevertrouwd heeft."
@@ -1145,6 +1151,7 @@ nl:
       get_help: heeft de hulp van Terranova gelezen
       get_my_plan: heeft de formule en de tellers gelezen
       list_teams: heeft de teams en hun leden gelezen
+      list_interns: heeft de stagiairs van een team gelezen
       get_offer: heeft de offerte gelezen
       propose_offer_letter: heeft de brief van de offerte voorgesteld
       get_document_theme: heeft de huisstijl gelezen
