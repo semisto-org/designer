@@ -72,14 +72,16 @@ module SoilAnalysis
     end
 
     # The reading of one sample:
-    #   { parameters: [{ key:, value:, unit:, band:, explanation: }], texture: { key:, name:, description, sand:, silt:, clay: } | nil }
+    #   { parameters: [{ key:, value:, unit:, band:, explanation:, sources:, lowBelow:, highAbove: }], texture: { key:, name:, description, sand:, silt:, clay: } | nil }
     def for(sample)
       results = sample.results.to_h
       parameters = BANDED.filter_map do |key|
         value = results[key]
         next unless value.is_a?(Numeric)
         band = band(key, value)
-        { key:, value:, unit: FIELDS[key][:unit], band:, explanation: I18n.t("soil.interpretation.#{key}.#{band}"), sources: sources(key) }
+        { key:, value:, unit: FIELDS[key][:unit], band:, explanation: I18n.t("soil.interpretation.#{key}.#{band}"), sources: sources(key),
+          # The band limits, for a gauge that shows where the value sits.
+          lowBelow: FIELDS[key][:low_below], highAbove: FIELDS[key][:high_above] }
       end
       { parameters:, texture: texture(results), provenance: PROVENANCE }
     end
