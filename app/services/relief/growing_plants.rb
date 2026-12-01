@@ -47,8 +47,17 @@ module Relief
         today: Date.current.iso8601,
         # Year 0: the first planting, or today when nothing is planted yet.
         origin: [ dates.min, Date.current.iso8601 ].compact.min,
-        plants:, patches:
+        plants:, patches:, hedges: hedge_rows
       }
+    end
+
+    # A hedge row's size at `target` (a Date), as the 3D view grows it:
+    # { height:, width: } in metres, nil before its planting.
+    def self.hedge_size_at(hedge, target:, today: Date.current)
+      age = if hedge[:plantedLongAgo] then :adult
+      else (target - (hedge[:plantedOn] ? Date.iso8601(hedge[:plantedOn]) : today)).to_f / 365.25
+      end
+      HedgeGrowth.size_at(hedge[:growth], age:)
     end
 
     private
@@ -101,6 +110,50 @@ module Relief
             plantedOn: nil, plantedLongAgo: true
           )
         end
+      end
+
+      # The hedges, windbreaks and hedge banks of the design, and the hedges
+      # already on the land: each a line of plants that grows (HedgeGrowth),
+      # from its planting (built_on), or from today when it is still to plant;
+      # one already there with no date is grown. Its plants wear the looks
+      # of the palette's hedge species, in turn, when it has some.
+      def hedge_rows
+        statuses = @drafts ? %w[active draft] : %w[active]
+        looks = hedge_looks
+        @scope.where(kind: HedgeGrowth::KINDS, status: statuses).order(:id).filter_map do |feature|
+          props = feature.properties.to_h
+          next if feature.removed?
+
+          line = line_of(feature.geometry_geojson)
+          next if line.size < 2
+
+          growth = HedgeGrowth.for(feature.kind, props)
+          built = props["built_on"].is_a?(String) ? (Date.iso8601(props["built_on"][0, 10]).iso8601 rescue nil) : nil
+          planned = props["planned"] == true
+          {
+            id: feature.id, kind: feature.kind, name: feature.name.presence,
+            label: feature.name.presence || I18n.t("editor.kinds.#{feature.kind}"),
+            line:, growth:,
+            plantedOn: (built unless planned), planned:,
+            plantedLongAgo: !planned && built.nil?,
+            looks: (looks unless feature.kind == "existing_hedge") || []
+          }.merge(feature.status == "draft" ? { draft: true, rationale: feature.rationale.presence } : {})
+        end
+      end
+
+      # The palette's hedge species (role « hedge »), as the 3D view dresses
+      # a hedge's plants: their names, leaves, flowers and fruits.
+      def hedge_looks
+        keys = @quantities.palette.reject(&:draft?).select { _1.role == "hedge" }.map(&:key).first(8)
+        keys.map do |key|
+          growth(key).slice(:speciesId, :varietyId, :name, :latinName, :foliage, :plantType, :flowering, :fruiting, :look, :crownForm)
+        end
+      end
+
+      def line_of(geojson)
+        coords = geojson.to_h["coordinates"]
+        coords = coords.first if geojson.to_h["type"] == "MultiLineString"
+        Array(coords).filter_map { |lng, lat| [ lng.to_f.round(7), lat.to_f.round(7) ] if lng && lat }
       end
 
       def positive(value)

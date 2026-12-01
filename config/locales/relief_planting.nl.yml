@@ -60,4 +60,5 @@ nl:
         accepted: Voorstel aanvaard.
         rejected: Voorstel geweigerd.
         patch: "Plant van een border: verplaats of verwijder de border op de kaart."
+        hedge: "Plant van een haag: ze groeit mee met de haag, tot de hoogte waarop je ze snoeit. Verplaats of verwijder de haag op de kaart."
         viewer: Alleen de bewerkers van de kaart kunnen ze verplaatsen.

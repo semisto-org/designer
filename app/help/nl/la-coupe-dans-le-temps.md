@@ -20,6 +20,7 @@ De doorsnede neemt de planten tot een paar meter aan weerszijden van de lijn mee
 - **De bodem** en zijn helling, volgens het gedownloade reliëf (paneel « Water en reliëf »). Zonder reliëf wordt hij vlak getekend.
 - **Het water** dat in de bodem gegraven is (wadi, poel, sloot) en, erboven, de naam van wat de lijn doorkruist: pad, zone, talud.
 - **Elke plant op haar grootte** op het gekozen moment, met haar code (« Ju re » voor de notelaar, zoals op het masterplan), en gestippeld de grootte die ze volgroeid zal hebben.
+- **De hagen** die de lijn doorkruist, op hun hoogte op dat moment: jonge plantjes in de winter waarin je ze plant, daarna een haag die zich in vier à vijf jaar sluit, op de hoogte waarop je ze snoeit.
 - **De middagzon** in juni en in december, wanneer de lijn naar de zon toe loopt: teken ze van zuid naar noord om te zien tot waar de schaduw in de winter reikt.
 - **Wat de doorsnede vertelt**: het deel van de lijn onder de kronen (de hoge etage die zich sluit), de hoogste plant, de kroon die het water bedekt, de richting van de helling.
 

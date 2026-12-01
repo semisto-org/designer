@@ -81,10 +81,10 @@ export const SectionDrawing = forwardRef<SVGSVGElement, { data: SectionData; mom
         {data.crossings.filter(isWaterCrossing).map((c) => <Water key={`w${c.id}`} c={c} layout={layout} />)}
 
         {/* Hedges, at their height that year. */}
-        {data.crossings.filter((c) => c.hedge).map((c) => {
+        {data.crossings.filter((c) => c.hedge && (c.hedge[moment] ?? 0) > 0).map((c) => {
           const h = c.hedge?.[moment] ?? 0
           const mid = (c.from + c.to) / 2
-          const half = Math.max(1, (c.to - c.from) / 2, (c.widthM ?? 2) / 2)
+          const half = Math.max(0.3, (c.to - c.from) / 2, (c.hedgeWidth?.[moment] ?? c.widthM ?? 2) / 2)
           const foot = y(groundAt(mid))
           const top = foot - h * layout.sy
           const x0 = x(mid - half)

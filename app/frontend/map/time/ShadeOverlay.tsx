@@ -11,6 +11,8 @@ import { plantStrata } from '@/map/plants/strata'
 import { crownShadow, leafyOn } from '@/map/time/growth'
 import { inMoment } from '@/map/time/moment'
 import { growingPlant, sizeAtMoment } from '@/map/time/plants'
+import { hedgeShadow, hedgeSizeAtMoment } from '@/map/time/hedges'
+import { hedgeGrowth } from '@/relief/hedges'
 
 const SOURCE = 'time-shade'
 const FILL = `${SOURCE}-fill`
@@ -29,7 +31,7 @@ type Union = typeof import('@turf/union').union
 let union: Union | null = null
 let unionLoading: Promise<void> | null = null
 
-function useUnion(wanted: boolean): Union | null {
+export function useUnion(wanted: boolean): Union | null {
   const [, setLoaded] = useState(union != null)
   useEffect(() => {
     if (!wanted || union) return
@@ -46,7 +48,7 @@ function useUnion(wanted: boolean): Union | null {
  * same ground it is not darker. Until `union` arrives, drawn one by one.
  * `bare`: the shadows of trees without their leaves, a much lighter wash.
  */
-function merged(rings: [number, number][][], union: Union | null, bare = false): Shadows {
+export function merged(rings: [number, number][][], union: Union | null, bare = false): Shadows {
   const polygons = rings.map((ring) => polygon([ring], { bare }))
   if (!union || polygons.length < 2 || polygons.length > MERGE_LIMIT) return featureCollection(polygons)
   try {
@@ -96,10 +98,23 @@ export default function ShadeOverlay() {
   const union = useUnion(shade != null)
 
   const shadows = useMemo<Shadows>(() => {
-    if (!shade || hidden.includes('plants')) return featureCollection([])
+    if (!shade) return featureCollection([])
     const rings: [number, number][][] = []
     const bare: [number, number][][] = []
+    // The hedges cast their shade too, at the height they have then; bare in December, as a deciduous shrub.
     for (const feature of features) {
+      if (feature.geometry.type !== 'LineString') continue
+      const growth = hedgeGrowth(feature.properties.kind, feature.properties)
+      if (!growth || feature.properties.status === 'rejected' || hidden.includes(feature.properties.layer)) continue
+      if (!inMoment(feature.properties, moment, timeline.arrival, mode)) continue
+      const size = hedgeSizeAtMoment(feature.properties, growth, moment, timeline)
+      if (!size) continue
+      const line = feature.geometry.coordinates as [number, number][]
+      const leafy = leafyOn({ strata: growth.strata, plantType: null, foliage: null }, shade, line[0]?.[1] ?? 50)
+      ;(leafy ? rings : bare).push(...hedgeShadow(line, size, shade))
+    }
+    for (const feature of features) {
+      if (hidden.includes('plants')) break
       if (!isPlant(feature) || feature.geometry.type !== 'Point' || feature.properties.status === 'rejected') continue
       if (!inMoment(feature.properties, moment, timeline.arrival, mode)) continue
       const strata = plantStrata(feature, data)

@@ -20,10 +20,7 @@ module Relief
     # What the section names along the line; never networks (sensitive), notes or plants (drawn as plants).
     CROSSING_LAYERS = %w[existing water access structures animals drawings].freeze
     M_PER_DEG = 111_320.0
-    HEDGE_KINDS = %w[hedge windbreak existing_hedge hedge_bank].freeze
-    # A hedge with no height noted: what it is kept at once grown (m), and the years it takes.
-    HEDGE_HEIGHT = { "windbreak" => 8.0, "hedge" => 3.0, "existing_hedge" => 3.0, "hedge_bank" => 3.0 }.freeze
-    HEDGE_MATURITY = 8
+    HEDGE_KINDS = HedgeGrowth::KINDS
 
     class Error < StandardError
       attr_reader :key
@@ -154,20 +151,31 @@ module Relief
             from: from.round(2), to: to.round(2),
             # Noted on the element (Terres panel): how wide and deep it is dug.
             widthM: positive(props["width_m"]), depthM: positive(props["depth_m"]),
-            hedge: (hedge_sizes(kind, props, origin) if HEDGE_KINDS.include?(kind))
+            hedge: (hedge_sizes(kind, props, origin) if HEDGE_KINDS.include?(kind)),
+            hedgeWidth: (hedge_widths(kind, props, origin) if HEDGE_KINDS.include?(kind))
           }.compact
         end.sort_by { _1[:from] }.first(CROSSING_LIMIT)
       end
 
-      # A hedge's height at each moment: noted on it, else its kind's; a
-      # planned one grows from its planting (today) like a shrub row.
+      # A hedge's height at each moment, as it grows (HedgeGrowth, the 3D
+      # view's): a planned one from its planting today, one marked done from
+      # that day, one already there grown. 0 before it is planted.
       def hedge_sizes(kind, props, origin)
-        adult = positive(props["height_m"]) || HEDGE_HEIGHT.fetch(kind, 3.0)
-        planted = props["planned"] != true
+        growth = HedgeGrowth.for(kind, props)
         MOMENTS.to_h do |key, years|
           target = years ? origin.next_year(years) : Date.current
-          age = planted ? HEDGE_MATURITY : (target - Date.current) / 365.25
-          [ key, (adult * (0.15 + 0.85 * PlantGrowth::Curve.share(age.to_f, HEDGE_MATURITY))).round(2) ]
+          size = HedgeGrowth.size_at(growth, age: HedgeGrowth.age_at(props, target:))
+          [ key, size ? size[:height].round(2) : 0 ]
+        end
+      end
+
+      # Its band's width at each moment (m), likewise.
+      def hedge_widths(kind, props, origin)
+        growth = HedgeGrowth.for(kind, props)
+        MOMENTS.to_h do |key, years|
+          target = years ? origin.next_year(years) : Date.current
+          size = HedgeGrowth.size_at(growth, age: HedgeGrowth.age_at(props, target:))
+          [ key, size ? size[:width].round(2) : 0 ]
         end
       end
 

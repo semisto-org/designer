@@ -30,8 +30,8 @@ export function paperOpacity(photo: number): number {
 
 /** Prefixes of what the paper is laid under: sketches traced on the land (« Fonds de plan »), the relief read from the land (flow axes, hillshade) and the plan. */
 const ABOVE_PAPER_PREFIXES = ['plan-image-', 'relief-overlay']
-/** Sources of the plan: the elements, the plants' crowns, the terrain's outline. */
-const PLAN_SOURCES = new Set(['features', 'plant-crowns', 'boundary', 'boundary-mask'])
+/** Sources of the plan: the elements, the plants' crowns, the terrain's outline, and the time strip's shade and hedges. */
+const PLAN_SOURCES = new Set(['features', 'plant-crowns', 'boundary', 'boundary-mask', 'time-shade', 'time-hedges'])
 
 /**
  * The layer the paper goes under: the first sketch laid on the land, else

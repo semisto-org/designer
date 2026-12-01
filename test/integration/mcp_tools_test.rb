@@ -585,6 +585,19 @@ class McpToolsTest < ActionDispatch::IntegrationTest
     assert_match(/heading=90/, data["window_url"])
     assert_match(/year=5/, data["window_url"])
 
+    # A planned hedge 30 m south, running east–west: seen at its nearest point, growing.
+    hedge = @map.features.create!(layer: "structures", kind: "hedge",
+      geometry: { "type" => "LineString", "coordinates" => [ [ centre.x - 0.0003, centre.y - 0.00027 ], [ centre.x + 0.0003, centre.y - 0.00027 ] ] },
+      properties: { "planned" => true, "height_m" => 2.5 })
+    young, = call_tool(@viewer, "get_view_from_point", { map_id: @map.id, lng: centre.x, lat: centre.y, year: 1 })
+    grown, = call_tool(@viewer, "get_view_from_point", { map_id: @map.id, lng: centre.x, lat: centre.y, year: 15 })
+    seen = grown["hedges"].sole
+    assert_equal [ hedge.id, "hedge" ], seen.values_at("feature_id", "kind")
+    assert_in_delta 30, seen["distance_m"], 1.5
+    assert_equal 180, seen["bearing_deg"]
+    assert_in_delta 2.5, seen["height_m"], 0.05, "kept at the height noted on it"
+    assert_operator young["hedges"].sole["height_m"], :<, seen["height_m"]
+
     text, error = call_tool(@viewer, "get_view_from_point", { map_id: @map.id, lng: centre.x + 0.1, lat: centre.y })
     assert error
     assert text.present?

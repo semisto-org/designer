@@ -26,6 +26,7 @@ nl:
     time_fruit: "Jaar %{year}: eerste oogsten, %{names}."
     time_adult: "Jaar %{year}: het bos sluit zich, %{names} bijna op volwassen grootte."
     time_tallest: "Jaar %{year}: het volgroeide voedselbos; de hoogste, %{name}, haalt bijna %{height} m."
+    time_hedges: "Jaar %{year}: de hagen sluiten zich, zo'n %{height} m hoog."
     and: en
     height: "%{height} m"
     growth: De tuin in jaar 5 en jaar 30 toevoegen

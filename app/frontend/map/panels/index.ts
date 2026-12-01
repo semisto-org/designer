@@ -33,6 +33,7 @@ import ShortcutsSheet, { ShortcutsButton } from '@/map/shortcuts/ShortcutsSheet'
 import VariantPicker from '@/map/variants/VariantPicker'
 import TimeStrip from '@/map/time/TimeStrip'
 import ShadeOverlay from '@/map/time/ShadeOverlay'
+import HedgesOverlay from '@/map/time/HedgesOverlay'
 import HarvestsOverlay from '@/map/harvests/HarvestsOverlay'
 import PlantsOverlay from '@/map/plants/PlantsOverlay'
 import SelectionOverlay from '@/map/selection/SelectionOverlay'
@@ -168,6 +169,7 @@ export const OVERLAYS: EditorSlot[] = [
   { id: 'variant', component: VariantPicker, order: 25 },
   { id: 'time-strip', component: TimeStrip, order: 24 },
   { id: 'time-shade', component: ShadeOverlay, order: 19 },
+  { id: 'time-hedges', component: HedgesOverlay, order: 19.5 },
   { id: 'tour', component: TourOverlay, order: 100 },
   { id: 'first-hour', component: FirstHourOverlay, order: 99 },
   { id: 'shortcuts', component: ShortcutsSheet, order: 101 },

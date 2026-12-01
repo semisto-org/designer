@@ -82,8 +82,14 @@ class MasterPlan
 
   # The plants of the project's hedges and windbreaks, which have no species
   # to count in the palette: { hedges:, plants: }, or nil.
+  # With the year they close (stand at nine tenths of their height) and
+  # that height, as they grow on the time strip (HedgeGrowth).
   def hedges
-    @hedges ||= HedgePlants.for(design.where(kind: HedgePlants::KINDS).to_a.select(&:planned?))
+    @hedges ||= begin
+      planned = design.where(kind: HedgePlants::KINDS).to_a.select(&:planned?)
+      count = HedgePlants.for(planned)
+      count && count.merge(hedge_closing(planned))
+    end
   end
 
   # Where each single plant stands, with its species' code: [{ id:, code:, at: }].
@@ -109,7 +115,8 @@ class MasterPlan
   # tallest tree at year 30 (with its height in metres). The layout turns
   # them into sentences; nothing when the palette is empty.
   def time
-    return [] if palette.empty?
+    hedge_step = ({ year: hedges[:closingYear], key: "hedges", names: [], heightM: hedges[:heightM] } if hedges&.dig(:closingYear))
+    return [ hedge_step ].compact if palette.empty?
 
     # Common names go mid-sentence, in lower case (« le noyer commun »); a Latin name keeps its capital.
     grown = palette.map do |row|
@@ -122,8 +129,18 @@ class MasterPlan
     [
       ({ year: 5, key: "fruit", names: fruit.first(3).map { _1[0][:name] } } if fruit.any?),
       ({ year: 15, key: "adult", names: adult.first(3).map { _1[0][:name] } } if adult.any?),
-      ({ year: 30, key: "tallest", names: [ tallest[0][:name] ], heightM: PlantGrowth.height(strata: tallest[2], species: tallest[1]).metres.to_f.round } if tallest)
-    ].compact
+      ({ year: 30, key: "tallest", names: [ tallest[0][:name] ], heightM: PlantGrowth.height(strata: tallest[2], species: tallest[1]).metres.to_f.round } if tallest),
+      hedge_step
+    ].compact.sort_by { _1[:year] }
+  end
+
+  # The last of the planned hedges to close (in years after planting) and the tallest's height kept, in metres.
+  def hedge_closing(planned)
+    growths = planned.filter_map { HedgeGrowth.for(_1.kind, _1.properties) }
+    return {} if growths.empty?
+
+    height = growths.map { _1[:heightM] }.max
+    { closingYear: growths.map { HedgeGrowth.closing_year(_1) }.max, heightM: height.round(height < 3 ? 1 : 0) }
   end
 
   # The code designers write on a plan: the first two letters of the genus
