@@ -21,6 +21,7 @@ class DeliverablesController < ApplicationController
     render inertia: "deliverables/show", props: @publication.as_public.merge(
       path: @publication.page_path,
       contents: Deliverable::Contents.new(@map, token: @publication.token).as_json,
+      plants: Deliverable::Plants.new(@publication).as_json,
       madeBy: made_by
     ), meta: meta_tags(title: @publication.title, description: @publication.description.presence || t("deliverables.meta.description"))
   end

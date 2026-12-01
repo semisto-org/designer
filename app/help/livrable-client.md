@@ -20,6 +20,10 @@ C'est autre chose que la [vue publique](/help/publier-sa-carte) : la vue publiqu
 
 Le **plan est figé** au moment où tu publies : ton client ne voit jamais un plan à moitié dessiné. Quand le design change, **Mettre à jour le plan du livrable** : le lien reste le même.
 
+## Ce que lit ton client
+
+Le livrable se lit page par page : la **Carte** en plein écran, la **Palette végétale** (les plantes du plan, l'existant puis chaque variante), le **Calendrier de récolte** (ce que le jardin donnera, mois par mois), puis les **Documents**, les **Photos et vidéos** et les **Analyses de sol** quand tu en coches. Sur la carte, les numéros des plantes sont dans leurs pastilles ; un clic sur l'une ouvre sa fiche : ce plant (planté ou à planter, sa taille adulte), sa variété et son espèce.
+
 ## Choisir les fichiers
 
 À côté du plan, ton client trouve ce que tu coches **Dans le livrable client** :
