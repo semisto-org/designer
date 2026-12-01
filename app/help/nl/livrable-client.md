@@ -20,6 +20,10 @@ Dat is iets anders dan de [openbare weergave](/help/publier-sa-carte): de openba
 
 Het **plan wordt vastgelegd** op het moment dat je publiceert: je klant ziet nooit een half getekend plan. Verandert het ontwerp, kies dan **Plan van de oplevering bijwerken**: de link blijft dezelfde.
 
+## Wat je klant leest
+
+De oplevering leest pagina per pagina: de **Kaart** op volledig scherm, het **Plantenpalet** (de planten van het plan, eerst het bestaande en dan elke variant), de **Oogstkalender** (wat de tuin maand na maand zal geven), en daarna de **Documenten**, de **Foto's en video's** en de **Bodemanalyses** wanneer je die aanvinkt. Op de kaart staan de nummers van de planten in hun bolletjes; een klik op een ervan opent de fiche: deze plant (geplant of nog te planten, zijn volwassen maat), zijn ras en zijn soort.
+
 ## De bestanden kiezen
 
 Naast het plan vindt je klant wat je aanvinkt als **In de klantoplevering**:

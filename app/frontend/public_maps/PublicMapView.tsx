@@ -38,7 +38,7 @@ import { arcRadius, GROUP_COLORS, isSectorType, SECTOR_COLORS, sectorGroup, type
  * `children` are drawn inside the map (the client deliverable's photo and
  * soil points).
  */
-export function PublicMapView({ className, mapStyle, children, onVariant, onSituation, clientView = false, ...published }: PublicMapProps & {
+export function PublicMapView({ className, mapStyle, children, onVariant, onSituation, onPlant, clientView = false, ...published }: PublicMapProps & {
   className?: string
   mapStyle?: StyleSpecification
   children?: ReactNode
@@ -51,6 +51,8 @@ export function PublicMapView({ className, mapStyle, children, onVariant, onSitu
    * species or counts.
    */
   clientView?: boolean
+  /** A numbered plant touched on the plan: the page opens its own sheet instead of the small card. */
+  onPlant?: (plantId: number) => void
 }) {
   const { map } = published
   // When the owner shows the project, the visitor switches between the land today and the project (project first).
@@ -71,6 +73,15 @@ export function PublicMapView({ className, mapStyle, children, onVariant, onSitu
   const props = { ...published, ...shown }
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const selected = props.features.features.find((f) => f.properties.id === selectedId) ?? null
+  const growthPlants = props.growth?.plants
+  const onSelect = useCallback((id: number | null) => {
+    if (id != null && onPlant && growthPlants?.some((p) => p.id === id)) {
+      setSelectedId(null)
+      onPlant(id)
+      return
+    }
+    setSelectedId(id)
+  }, [onPlant, growthPlants])
   const plants = useMemo(() => (props.growth ? gardenPlants(props.growth) : []), [props.growth])
   const [now] = useState(() => new Date())
   const today = props.growth ? yearNow(props.growth, now) : 0
@@ -94,7 +105,7 @@ export function PublicMapView({ className, mapStyle, children, onVariant, onSitu
         bbox={map.bbox}
         style={mapStyle}
       >
-        <PublicLayers {...props} selectedId={selectedId} onSelect={setSelectedId} clientView={clientView} />
+        <PublicLayers {...props} selectedId={selectedId} onSelect={onSelect} clientView={clientView} />
         {plants.length > 0 && <Garden plants={plants} year={moment.year} season={moment.season} latitude={map.center?.[1] ?? plants[0].lat} />}
         {props.growth && props.growth.plants.length > 0 && <PlantNumbers growth={props.growth} year={moment.year} visible={numbersShown} />}
         {published.sectors && map.center && <PublicSectorArcs sectors={published.sectors} center={map.center} bbox={map.bbox} hidden={hiddenSectorGroups} />}

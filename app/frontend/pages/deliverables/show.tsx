@@ -1,7 +1,8 @@
 import { Head, Link } from '@inertiajs/react'
 import type { Situation } from '@/public_maps/situation'
-import { Box, Camera, Download, ExternalLink, FileText, FlaskConical, Footprints, Lock, MapPin, Play } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import clsx from 'clsx'
+import { Box, Camera, Download, ExternalLink, FileText, FlaskConical, Footprints, Leaf, Lock, Map as MapIcon, MapPin, Play, ShoppingBasket } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Logo } from '@/components/Logo'
 import { Button } from '@/components/ui/Button'
 import { HandNote } from '@/components/ui/HandNote'
@@ -9,6 +10,7 @@ import { Pill } from '@/components/ui/Pill'
 import { formatDate } from '@/collab/time'
 import { DocumentIcon } from '@/documents/DocumentIcon'
 import { PhotoViewer } from '@/deliverables/PhotoViewer'
+import { HarvestPage, PalettePage, PlantSheet, type PlantFocus } from '@/deliverables/PlantPages'
 import { PointsLayer, flyTo, type PointPick } from '@/deliverables/PointsLayer'
 import { track } from '@/lib/analytics'
 import { formatArea, t } from '@/lib/i18n'
@@ -23,137 +25,188 @@ import { localeTag } from '@/lib/locale'
 
 /**
  * The client deliverable (/livrable/:token): the project's whole file, read
- * like the last pages of a field notebook. The plan the team published (a
- * snapshot), then the documents, photos, videos and soil analyses it marked
- * for the client, read live. Photos and soil points sit on the plan too, so
- * that on site, with the phone's position, the client walks to them.
+ * like the last pages of a field notebook, one page at a time (Michael,
+ * 2026-12-01): the plan, full screen; the plant palette and the harvest
+ * calendar of the plants it shows; then the documents, photos, videos and
+ * soil analyses the team marked for the client, read live. The plan stays
+ * mounted under the other pages, so that « Voir sur le plan » flies there at
+ * once. A numbered plant opens its sheet (this plant, its variety, its
+ * species); so does a line of the palette or the calendar.
  */
+const PAGES = ['map', 'palette', 'harvest', 'documents', 'photos', 'soil'] as const
+type Page = (typeof PAGES)[number]
+// The addresses of the one-page deliverable (#plan, #sol) still open the right page.
+const OLD_ANCHORS: Record<string, Page> = { plan: 'map', sol: 'soil' }
+
+function pageOf(hash: string): Page {
+  const id = hash.replace(/^#/, '')
+  return (PAGES as readonly string[]).includes(id) ? (id as Page) : OLD_ANCHORS[id] ?? 'map'
+}
+
 export default function DeliverableShow(props: DeliverableProps) {
-  const { map, contents } = props
+  const { map, contents, plants } = props
   const [openPhoto, setOpenPhoto] = useState<number | null>(null)
   const [plan, setPlan] = useState<MapLibreMap | null>(null)
-  // The variant the plan is showing, so that the 3D view opens on it.
+  // The variant the plan is showing, so that the 3D view and the plant pages open on it.
   const [variantId, setVariantId] = useState<number | null>(() => props.variants?.[0]?.id ?? null)
   const [situation, setSituation] = useState<Situation>('project')
-  const planRef = useRef<HTMLElement>(null)
+  const [focus, setFocus] = useState<PlantFocus | null>(null)
+  const [page, setPage] = useState<Page>(() => (typeof window === 'undefined' ? 'map' : pageOf(window.location.hash)))
 
   useEffect(() => { track('deliverable_view') }, [])
+  useEffect(() => {
+    const onHash = () => setPage(pageOf(window.location.hash))
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
+  const go = useCallback((next: Page) => {
+    const hash = next === 'map' ? '' : `#${next}`
+    if (window.location.hash !== hash) window.history.pushState(null, '', `${window.location.pathname}${window.location.search}${hash}`)
+    setPage(next)
+  }, [])
 
   const showOnPlan = useCallback((lng: number | null, lat: number | null) => {
-    planRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    go('map')
     flyTo(plan, lng, lat)
-  }, [plan])
+  }, [plan, go])
 
   const onPick = useCallback((pick: PointPick) => {
     if (pick.kind === 'photo') setOpenPhoto(pick.id)
-    else document.getElementById(`sol-${pick.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }, [])
+    else {
+      go('soil')
+      window.setTimeout(() => document.getElementById(`sol-${pick.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50)
+    }
+  }, [go])
 
-  const sections = [
-    { id: 'plan', label: t('deliverables.page.nav.plan'), shown: true },
-    { id: 'documents', label: t('deliverables.page.nav.documents'), shown: contents.documents.length > 0 },
-    { id: 'photos', label: t('deliverables.page.nav.photos'), shown: contents.photos.length > 0 },
-    { id: 'sol', label: t('deliverables.page.nav.soil'), shown: contents.soilSamples.length > 0 },
-  ].filter((s) => s.shown)
+  const onPlant = useCallback((id: number) => {
+    const plant = props.growth?.plants.find((p) => p.id === id)
+    if (plant) setFocus({ kind: 'plant', plant })
+  }, [props.growth])
+
+  const hasPlants = plants != null && plants.groups.length > 0
+  const hasHarvest = hasPlants && plants.groups.some((g) => g.rows.some((r) => r.harvestMonths.length > 0))
+  const pages = ([
+    { id: 'map', label: t('deliverables.page.nav.plan'), icon: MapIcon, shown: true },
+    { id: 'palette', label: t('deliverables.page.nav.palette'), icon: Leaf, shown: hasPlants },
+    { id: 'harvest', label: t('deliverables.page.nav.harvest'), icon: ShoppingBasket, shown: hasHarvest },
+    { id: 'documents', label: t('deliverables.page.nav.documents'), icon: FileText, shown: contents.documents.length > 0 },
+    { id: 'photos', label: t('deliverables.page.nav.photos'), icon: Camera, shown: contents.photos.length > 0 },
+    { id: 'soil', label: t('deliverables.page.nav.soil'), icon: FlaskConical, shown: contents.soilSamples.length > 0 },
+  ] as const).filter((p) => p.shown)
+  const current: Page = pages.some((p) => p.id === page) ? page : 'map'
   const located = contents.photos.some((p) => p.lat != null) || contents.soilSamples.some((s) => s.lat != null)
+  const outdoors = located && (
+    <div className="flex flex-col gap-2 rounded-2xl bg-leaf-50 p-4 md:flex-row md:items-center md:gap-4">
+      <Footprints className="h-6 w-6 shrink-0 text-leaf-700" aria-hidden />
+      <div className="flex-1">
+        <h3 className="font-medium text-leaf-900">{t('deliverables.page.outdoors_title')}</h3>
+        <p className="text-sm text-leaf-800">{t('deliverables.page.outdoors')}</p>
+      </div>
+      <HandNote tone="leaf" className="hidden md:inline-flex">{t('deliverables.page.outdoors_note')}</HandNote>
+    </div>
+  )
 
   return (
-    <div className="min-h-dvh bg-loam-50 text-loam-900">
+    <div className="flex h-dvh flex-col bg-loam-50 text-loam-900">
       <Head title={props.title}>
         <meta name="robots" content="noindex, nofollow" />
       </Head>
 
-      <header className="sticky top-0 z-20 border-b border-loam-200 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex h-12 max-w-6xl items-center gap-3 px-4">
+      <header className="z-20 shrink-0 border-b border-loam-200 bg-white">
+        <div className="flex items-center gap-3 px-4 py-2">
           <Logo className="h-7 w-7 shrink-0" />
-          <span className="truncate text-base font-medium">{props.title}</span>
+          <div className="min-w-0">
+            <h1 className="truncate font-serif text-xl leading-tight">{props.title}</h1>
+            <p className="hidden truncate text-sm text-loam-500 sm:block">
+              {[map.locality, map.areaM2 != null ? formatArea(map.areaM2) : null, t('deliverables.page.updated_on', { date: formatDate(props.publishedAt) }), props.madeBy ? t('deliverables.page.made_by', { name: props.madeBy }) : null].filter(Boolean).join(' · ')}
+            </p>
+          </div>
           <span className="ml-auto" />
-          <span title={t('deliverables.page.private_hint')}>
+          {props.reliefPath && current === 'map' && (
+            <Link href={reliefHref(props.reliefPath, situation === 'today' ? 'existant' : variantId)} className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold text-prune-700 ring-[1.5px] ring-inset ring-prune-600 hover:bg-prune-600 hover:text-white">
+              <Box className="h-4 w-4" aria-hidden />{t('deliverables.page.open_3d')}
+            </Link>
+          )}
+          <span title={t('deliverables.page.private_hint')} className="hidden sm:inline-flex">
             <Pill tone="prune" icon={<Lock aria-hidden />}>{t('deliverables.page.private')}</Pill>
           </span>
         </div>
-        {sections.length > 1 && (
-          <nav className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-3 pb-2" aria-label={t('deliverables.page.kicker')}>
-            {sections.map((s) => (
-              <a key={s.id} href={`#${s.id}`} className="shrink-0 rounded-full px-3 py-1 text-sm text-loam-700 hover:bg-prune-50 hover:text-prune-700">{s.label}</a>
+        {pages.length > 1 && (
+          <nav className="flex gap-1 overflow-x-auto px-3" aria-label={t('deliverables.page.kicker')}>
+            {pages.map((p) => (
+              <a
+                key={p.id}
+                href={p.id === 'map' ? '#map' : `#${p.id}`}
+                onClick={(e) => { e.preventDefault(); go(p.id) }}
+                aria-current={current === p.id ? 'page' : undefined}
+                className={clsx(
+                  '-mb-px inline-flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-2.5 text-sm font-medium',
+                  current === p.id ? 'border-prune-600 text-prune-700' : 'border-transparent text-loam-600 hover:border-loam-300 hover:text-loam-900',
+                )}
+              >
+                <p.icon className="h-4 w-4" aria-hidden />{p.label}
+              </a>
             ))}
           </nav>
         )}
       </header>
 
-      <main className="mx-auto max-w-6xl space-y-12 px-4 py-8">
-        <section className="space-y-3">
-          <p className="text-sm font-medium uppercase tracking-wide text-prune-700">{t('deliverables.page.kicker')}</p>
-          <h1 className="font-serif text-4xl leading-tight text-loam-900 md:text-5xl">{props.title}</h1>
-          <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-loam-600">
-            {map.locality && <span className="inline-flex items-center gap-1"><MapPin className="h-4 w-4" aria-hidden />{map.locality}</span>}
-            {map.areaM2 != null && <span>{formatArea(map.areaM2)}</span>}
-            <span>{t('deliverables.page.updated_on', { date: formatDate(props.publishedAt) })}</span>
-            {props.madeBy && <span>{t('deliverables.page.made_by', { name: props.madeBy })}</span>}
-          </p>
-          {props.description && <p className="max-w-2xl whitespace-pre-line text-lg leading-relaxed text-loam-700">{props.description}</p>}
-        </section>
+      <main className="relative min-h-0 flex-1">
+        {/* Under the other pages the plan stays mounted, out of reach of the keyboard and screen readers. */}
+        <div className="absolute inset-0" inert={current !== 'map'}>
+        <PublicMapView
+          {...props}
+          onVariant={setVariantId}
+          onSituation={setSituation}
+          onPlant={onPlant}
+          clientView
+          className="absolute inset-0"
+        >
+          <PointsLayer photos={contents.photos} samples={contents.soilSamples} onPick={onPick} />
+          <MapHandle onMap={setPlan} />
+        </PublicMapView>
+        </div>
 
-        <section id="plan" ref={planRef} className="scroll-mt-28 space-y-3">
-          <div className="flex flex-wrap items-end justify-between gap-2">
-            <h2 className="font-serif text-2xl">{t('deliverables.page.plan_title')}</h2>
-            {props.reliefPath && (
-              <Link href={reliefHref(props.reliefPath, situation === 'today' ? 'existant' : variantId)} className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold text-prune-700 ring-[1.5px] ring-inset ring-prune-600 hover:bg-prune-600 hover:text-white">
-                <Box className="h-4 w-4" aria-hidden />{t('deliverables.page.open_3d')}
-              </Link>
-            )}
-          </div>
-          <div className="overflow-hidden rounded-2xl shadow-sm ring-1 ring-loam-900/10">
-            <PublicMapView {...props} onVariant={setVariantId} onSituation={setSituation} clientView description={null} className="relative h-[70dvh] min-h-96">
-              <PointsLayer photos={contents.photos} samples={contents.soilSamples} onPick={onPick} />
-              <MapHandle onMap={setPlan} />
-            </PublicMapView>
-          </div>
-          {props.growth && <p className="text-sm text-loam-600">{t('deliverables.page.plan_hint')}</p>}
-          {located && (
-            <div className="flex flex-col gap-2 rounded-2xl bg-leaf-50 p-4 md:flex-row md:items-center md:gap-4">
-              <Footprints className="h-6 w-6 shrink-0 text-leaf-700" aria-hidden />
-              <div className="flex-1">
-                <h3 className="font-medium text-leaf-900">{t('deliverables.page.outdoors_title')}</h3>
-                <p className="text-sm text-leaf-800">{t('deliverables.page.outdoors')}</p>
+        {current !== 'map' && (
+          <div className="absolute inset-0 z-30 overflow-y-auto bg-loam-50">
+            <div className="mx-auto max-w-6xl space-y-8 px-4 py-8">
+              {current === 'palette' && plants && <PalettePage plants={plants} variantId={variantId} onOpen={(row) => setFocus({ kind: 'row', row })} />}
+              {current === 'harvest' && plants && <HarvestPage plants={plants} variantId={variantId} onOpen={(row) => setFocus({ kind: 'row', row })} />}
+              {current === 'documents' && <Documents documents={contents.documents} />}
+              {current === 'photos' && (
+                <section className="space-y-4">
+                  <h2 className="flex items-center gap-2 font-serif text-3xl"><Camera className="h-7 w-7 text-loam-400" aria-hidden />{t('deliverables.page.photos_title')}</h2>
+                  {outdoors}
+                  <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+                    {contents.photos.map((photo) => (
+                      <li key={photo.id}><PhotoTile photo={photo} onOpen={() => setOpenPhoto(photo.id)} /></li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+              {current === 'soil' && (
+                <section className="space-y-4">
+                  <h2 className="flex items-center gap-2 font-serif text-3xl"><FlaskConical className="h-7 w-7 text-loam-400" aria-hidden />{t('deliverables.page.soil_title')}</h2>
+                  {outdoors}
+                  <div className="grid gap-4 md:grid-cols-2">
+                    {contents.soilSamples.map((sample) => (
+                      <SoilCard key={sample.id} sample={sample} onShow={() => showOnPlan(sample.lng, sample.lat)} onPhoto={setOpenPhoto} />
+                    ))}
+                  </div>
+                </section>
+              )}
+            </div>
+            <footer className="border-t border-loam-200 bg-white">
+              <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-sm text-loam-500">
+                <span>{t('deliverables.page.private_hint')}</span>
+                <a href="/" className="font-medium text-prune-700 hover:underline">{t('deliverables.page.footer')}</a>
               </div>
-              <HandNote tone="leaf" className="hidden md:inline-flex">{t('deliverables.page.outdoors_note')}</HandNote>
-            </div>
-          )}
-        </section>
-
-        {contents.documents.length > 0 && <Documents documents={contents.documents} />}
-
-        {contents.photos.length > 0 && (
-          <section id="photos" className="scroll-mt-28 space-y-4">
-            <h2 className="flex items-center gap-2 font-serif text-2xl"><Camera className="h-6 w-6 text-loam-400" aria-hidden />{t('deliverables.page.photos_title')}</h2>
-            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-              {contents.photos.map((photo) => (
-                <li key={photo.id}><PhotoTile photo={photo} onOpen={() => setOpenPhoto(photo.id)} /></li>
-              ))}
-            </ul>
-          </section>
-        )}
-
-        {contents.soilSamples.length > 0 && (
-          <section id="sol" className="scroll-mt-28 space-y-4">
-            <h2 className="flex items-center gap-2 font-serif text-2xl"><FlaskConical className="h-6 w-6 text-loam-400" aria-hidden />{t('deliverables.page.soil_title')}</h2>
-            <div className="grid gap-4 md:grid-cols-2">
-              {contents.soilSamples.map((sample) => (
-                <SoilCard key={sample.id} sample={sample} onShow={() => showOnPlan(sample.lng, sample.lat)} onPhoto={setOpenPhoto} />
-              ))}
-            </div>
-          </section>
+            </footer>
+          </div>
         )}
       </main>
 
-      <footer className="border-t border-loam-200 bg-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-sm text-loam-500">
-          <span>{t('deliverables.page.private_hint')}</span>
-          <a href="/" className="font-medium text-prune-700 hover:underline">{t('deliverables.page.footer')}</a>
-        </div>
-      </footer>
-
+      <PlantSheet focus={focus} plants={plants} onClose={() => setFocus(null)} />
       <PhotoViewer
         photos={allPhotos(contents.photos, contents.soilSamples)}
         openId={openPhoto}
@@ -190,8 +243,8 @@ function Documents({ documents }: { documents: DeliverableDocument[] }) {
   }, [documents])
 
   return (
-    <section id="documents" className="scroll-mt-28 space-y-4">
-      <h2 className="flex items-center gap-2 font-serif text-2xl"><FileText className="h-6 w-6 text-loam-400" aria-hidden />{t('deliverables.page.documents_title')}</h2>
+    <section className="space-y-4">
+      <h2 className="flex items-center gap-2 font-serif text-3xl"><FileText className="h-7 w-7 text-loam-400" aria-hidden />{t('deliverables.page.documents_title')}</h2>
       {shelves.map(([tag, docs]) => (
         <div key={tag || 'untagged'} className="space-y-2">
           {shelves.length > 1 && <h3 className="text-sm font-medium text-loam-600">{tag || t('deliverables.page.untagged')}</h3>}

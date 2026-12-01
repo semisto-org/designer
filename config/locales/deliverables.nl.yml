@@ -68,12 +68,46 @@ nl:
       private: Privélink
       private_hint: "Dit dossier is niet openbaar: alleen wie deze link heeft, kan het lezen."
       nav:
-        plan: Het plan
+        plan: Kaart
+        palette: Plantenpalet
+        harvest: Oogstkalender
         documents: Documenten
         photos: Foto's en video's
         soil: Bodemanalyses
-      plan_title: Het plan
-      plan_hint: Versleep de tijdlijn om je tuin jaar na jaar te zien groeien.
+      palette_title: Plantenpalet
+      palette_intro: "De planten van het plan: wat al op het terrein groeit, en daarna wat het project plant. Tik op een plant om de fiche te lezen."
+      group_existing: Bestaand
+      group_project: Project
+      plants_count:
+        one: 1 plant
+        other: "%{count} planten"
+      numbers: "nr. %{numbers}"
+      unnamed_plant: Niet-geïdentificeerde plant
+      harvest_title: Oogstkalender
+      harvest_intro: "Wat de tuin maand na maand zal geven. De huidige maand is omcirkeld; een fruitboom geeft pas na een paar jaar."
+      harvest_now: "%{month}, deze maand"
+      harvest_empty: Geen enkele plant van deze groep heeft al een gekende oogstmaand.
+      harvest_from: "oogst %{after}"
+      harvest_legend: Oogst
+      flowering_legend: Bloei
+      sheet_plant: Deze plant
+      sheet_species: De soort
+      sheet_variety: Het ras
+      sheet_number: "Plant nr. %{number}"
+      sheet_planted_on: "In de grond sinds %{date}"
+      sheet_already_there: Al op het terrein
+      sheet_to_plant: Nog te planten
+      sheet_adult: "Volwassen: %{height} hoog, %{spread} breed"
+      sheet_measured: "Gemeten: %{values}"
+      sheet_height: "%{value} hoog"
+      sheet_crown: "kroon van %{value}"
+      sheet_girth: "stam van %{value} cm omtrek"
+      sheet_count: "In deze groep: %{count}"
+      sheet_unknown: "De catalogus kent deze plant nog niet: vraag het team wat het is."
+      sheet_calendar: Zijn jaar
+      sheet_eating: "Eetbaar van %{from} tot %{until}"
+      sheet_picking: "Te plukken in %{month}"
+      sheet_uses: "Goed voor: %{uses}"
       open_3d: In 3D bekijken
       outdoors_title: Neem het mee naar de tuin
       outdoors: "Open deze link op je telefoon, in de tuin: tik op de locatieknop om jezelf op het plan te zien, en wandel dan naar de punten van de foto's en de bodemanalyses om terug te vinden wat ze tonen."

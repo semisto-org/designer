@@ -231,6 +231,82 @@ export type DeliverableProps = PublicMapProps & {
   path: string
   madeBy: string | null
   contents: { documents: DeliverableDocument[]; photos: DeliverablePhoto[]; soilSamples: DeliverableSoilSample[] }
+  /** The plan's plants, for the palette and harvest pages and a plant's sheet (Deliverable::Plants); null without plants. */
+  plants: DeliverablePlants | null
+}
+
+/** One line of the deliverable's palette: a species and variety, how many, which numbers. */
+export type DeliverablePlantRow = {
+  key: string
+  speciesId: number | null
+  varietyId: number | null
+  name: string | null
+  latinName: string | null
+  strata: string
+  count: number
+  numbers: string[]
+  harvestMonths: number[]
+  floweringMonths: number[]
+  productionStartYear: number | null
+}
+
+/** « Existant », then the project: one group per variant shown, or one « Projet ». */
+export type DeliverablePlantGroup = {
+  key: string
+  variantId: number | null
+  name: string | null
+  rows: DeliverablePlantRow[]
+}
+
+export type DeliverableSpecies = {
+  id: number
+  latinName: string
+  commonName: string | null
+  plantType: string | null
+  strata: string | null
+  foliageType: string | null
+  heightMaxM: number | null
+  spreadMaxM: number | null
+  hardinessZone: string | number | null
+  minTemperatureC: number | null
+  exposures: string[]
+  soilMoisture: string[]
+  edibleParts: string[]
+  ecoServices: string[]
+  edibleRating: number | null
+  nativeCountries: string[]
+  harvestMonths: number[]
+  floweringMonths: number[]
+  fruitingMonths: number[]
+  pruningMonths: number[]
+  growthRate: string | null
+  lifeCycle: string | null
+  wateringNeed: string | null
+  maturityYears: number | null
+  productionStartYear: number | null
+  photo: { url: string; cardUrl: string; author: string | null; license: string | null; licenseUrl: string | null; pageUrl: string | null; source: string | null } | null
+}
+
+export type DeliverableVariety = {
+  id: number
+  speciesId: number
+  name: string
+  latinName: string | null
+  commonName: string | null
+  tasteRating: number | null
+  productivity: string | null
+  ripening: string | null
+  diseaseResistance: string | null
+  uses: string[]
+  pickingMonth: number | null
+  eatingFromMonth: number | null
+  eatingUntilMonth: number | null
+}
+
+export type DeliverablePlants = {
+  groups: DeliverablePlantGroup[]
+  species: Record<string, DeliverableSpecies>
+  varieties: Record<string, DeliverableVariety>
 }
 
 /** A region layer as the public view receives it: tiles come from our own proxy. */

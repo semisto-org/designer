@@ -12,6 +12,8 @@ It has two parts:
 - **The plan**, published from the « Livrable client » panel. It is frozen when the team publishes it, like the public view: the client sees a plan the team has reviewed, never a half-drawn one. When the design changes, the team publishes again (same link).
 - **The files the team marks « Dans le livrable client »**: documents, photos, videos and soil points. They are read live: a file marked today is in the client's file today.
 
+The client reads it page by page: the plan full screen, the plant palette (the plan's plants: what already grows on the land, then each variant shown), the harvest calendar of those plants, then the documents, photos and videos, and soil analyses. A numbered plant on the plan opens its sheet (this plant, its variety, its species from the catalogue). So the palette the client sees is the plants drawn on the plan with their species set: a plant without a species, or a palette line never placed, does not reach it. Before publishing, check with `get_map` and `list_features` that every plant of the plan has its species and, for fruit trees, its variety.
+
 The public view (« Publier ») is a different thing: a plan the client shares freely with friends and neighbours. The deliverable is private. Keep the two apart: never put the deliverable's link where the public one belongs.
 
 ## What goes in

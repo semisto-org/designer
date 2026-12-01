@@ -47,6 +47,20 @@ class DeliverablesControllerTest < ActionDispatch::IntegrationTest
     assert_not_includes response.body, "uploadedBy"
   end
 
+  test "carries the plan's plants for the palette, the harvest calendar and a plant's sheet" do
+    @map.features.where(layer: "plants").delete_all
+    @map.features.create!(layer: "plants", kind: "plant", geometry: { "type" => "Point", "coordinates" => [ 4.95, 50.34 ] },
+                          properties: { "species_id" => plant_species(:apple).id, "number" => 4 }, created_by: @owner, updated_by: @owner)
+    deliverable = MapPublication.publish!(@map, by: @owner, title: "Le dossier de Chris", kind: "deliverable",
+                                          options: { "feature_layers" => MapFeature::LAYERS - %w[networks], "show_planned" => true })
+    get deliverable_path(deliverable.token), headers: inertia_headers
+    plants = inertia_props["plants"]
+    row = plants.dig("groups", 0, "rows", 0)
+    assert_equal [ "4" ], row["numbers"]
+    assert_equal [ 8, 9, 10 ], row["harvestMonths"]
+    assert_equal "Malus domestica", plants.dig("species", plant_species(:apple).id.to_s, "latinName")
+  end
+
   test "a marked file is served, an unmarked one is not, and nothing once unpublished" do
     shown = create_document(in_deliverable: true)
     hidden = create_document
