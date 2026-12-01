@@ -49,11 +49,22 @@ function GroupSwitch({ groups, value, onChange }: { groups: DeliverablePlantGrou
   )
 }
 
+/** A plant's number as the plan draws it: a circle of its strata colour on a white ring. */
 function Pastille({ strata, children, className }: { strata: string; children: React.ReactNode; className?: string }) {
   const color = colorOf(strata)
   return (
-    <span className={clsx('inline-flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full px-1.5 text-sm font-medium', className)} style={{ background: color, color: inkOn(color) }}>
+    <span className={clsx('inline-flex h-7 min-w-7 shrink-0 items-center justify-center rounded-full px-1.5 text-sm font-medium shadow-sm ring-2 ring-white', className)} style={{ background: color, color: inkOn(color) }}>
       {children}
+    </span>
+  )
+}
+
+/** The numbers of a line of the palette, each in its circle, as on the plan. */
+function Pastilles({ numbers, strata }: { numbers: string[]; strata: string }) {
+  if (numbers.length === 0) return null
+  return (
+    <span className="flex flex-wrap gap-1" aria-label={t('deliverables.page.numbers', { numbers: numbers.join(', ') })}>
+      {numbers.map((n) => <Pastille key={n} strata={strata}>{n}</Pastille>)}
     </span>
   )
 }
@@ -85,12 +96,12 @@ export function PalettePage({ plants, variantId, onOpen }: { plants: Deliverable
               const species = row.speciesId != null ? plants.species[String(row.speciesId)] : undefined
               return (
                 <li key={row.key} className="rounded-2xl bg-white shadow-sm ring-1 ring-loam-900/10">
-                  <RowButton onClick={() => onOpen(row)} className="items-center p-3">
+                  <RowButton onClick={() => onOpen(row)} className="p-3">
                     <Thumb photo={species?.photo ?? null} strata={row.strata} />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-medium text-loam-900">{rowName(row)}</span>
                       {row.latinName && <span className="block truncate text-sm text-loam-500">{row.latinName}</span>}
-                      {row.numbers.length > 0 && <span className="block truncate text-sm text-loam-500">{t('deliverables.page.numbers', { numbers: row.numbers.join(', ') })}</span>}
+                      {row.numbers.length > 0 && <span className="mt-1.5 block"><Pastilles numbers={row.numbers} strata={row.strata} /></span>}
                     </span>
                     <span className="shrink-0 text-sm text-loam-600">{t('deliverables.page.plants_count', { count: row.count })}</span>
                   </RowButton>
@@ -207,7 +218,7 @@ export function PlantSheet({ focus, plants, onClose }: { focus: PlantFocus | nul
       onClose={onClose}
       title={
         <span className="flex items-center gap-2">
-          {number != null && <Pastille strata={strata}>{number}</Pastille>}
+          {number != null && <Pastille strata={strata} className="font-sans">{number}</Pastille>}
           <span>{name ?? t('deliverables.page.unnamed_plant')}</span>
         </span>
       }
@@ -226,10 +237,10 @@ export function PlantSheet({ focus, plants, onClose }: { focus: PlantFocus | nul
 
           {focus.kind === 'plant' && <ThisPlant focus={focus} />}
           {focus.kind === 'row' && (
-            <p className="text-sm text-loam-700">
-              {t('deliverables.page.sheet_count', { count: t('deliverables.page.plants_count', { count: focus.row.count }) })}
-              {focus.row.numbers.length > 0 && ` · ${t('deliverables.page.numbers', { numbers: focus.row.numbers.join(', ') })}`}
-            </p>
+            <div className="space-y-2">
+              <p className="text-sm text-loam-700">{t('deliverables.page.sheet_count', { count: t('deliverables.page.plants_count', { count: focus.row.count }) })}</p>
+              <Pastilles numbers={focus.row.numbers} strata={focus.row.strata} />
+            </div>
           )}
 
           {variety && (
@@ -295,7 +306,7 @@ function ThisPlant({ focus }: { focus: Extract<PlantFocus, { kind: 'plant' }> })
       : t('deliverables.page.sheet_to_plant')
   return (
     <section className="space-y-1 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-loam-900/10">
-      <h3 className="font-serif text-lg text-prune-800">{plant.number != null ? t('deliverables.page.sheet_number', { number: plant.number }) : t('deliverables.page.sheet_plant')}</h3>
+      <h3 className="font-serif text-lg text-prune-800">{t('deliverables.page.sheet_plant')}</h3>
       <p className="text-sm text-loam-700">{when}</p>
       {values.length > 0 && <p className="text-sm text-loam-700">{t('deliverables.page.sheet_measured', { values: values.join(', ') })}</p>}
       {!plant.existing && plant.heightM > 0 && (
