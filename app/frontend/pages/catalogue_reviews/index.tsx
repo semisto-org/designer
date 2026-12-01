@@ -1,9 +1,10 @@
 import { Head, Link, router } from '@inertiajs/react'
-import { AlertTriangle, ArrowLeft, Check, CircleHelp, ExternalLink, GitMerge, LoaderCircle, Search, Sparkles, X } from 'lucide-react'
+import { AlertTriangle, ArrowLeft, Check, CheckCheck, CircleHelp, ExternalLink, GitMerge, LoaderCircle, Search, Sparkles, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { gbifCheck, type GbifCheck } from '@/components/plants/gbifQueue'
 import { correctionValueLabel } from '@/components/plants/SuggestCorrection'
 import { Button } from '@/components/ui/Button'
+import { confirmAction } from '@/components/ui/confirm'
 import { EmptyState } from '@/components/ui/Card'
 import { Field, Input, Select } from '@/components/ui/Field'
 import { MONTH_KEYS, countryNames, formatDecimal, metres, strataLabel, vocab } from '@/components/plants/format'
@@ -83,6 +84,24 @@ export default function CatalogueReviews({ proposals, corrections, summary, jevA
   const counts: Record<Filter, number> = { ...summary, all: proposals.length }
   const shown = filter === 'all' ? proposals : proposals.filter((p) => p.state === filter)
   const pending = proposals.some((p) => p.check.state === 'pending')
+  const ready = proposals.filter((p) => p.state === 'ready')
+  const [accepting, setAccepting] = useState(false)
+
+  // The species ready to accept, all at once: only those the reviewer has on
+  // screen (the server checks each one again).
+  const acceptReady = async () => {
+    const count = ready.length
+    const confirmed = await confirmAction({
+      title: t('plants.review.accept_batch.title', { count }),
+      body: t('plants.review.accept_batch.body'),
+      confirmLabel: t('plants.review.accept_batch.confirm'),
+      note: t('plants.review.accept_batch.note'),
+    })
+    if (!confirmed) return
+    router.post('/plants/review/accept_ready', { ids: ready.map((p) => p.id) }, {
+      preserveScroll: true, onStart: () => setAccepting(true), onFinish: () => setAccepting(false),
+    })
+  }
 
   // While Jev reads, the verdicts arrive card by card.
   useEffect(() => {
@@ -120,7 +139,15 @@ export default function CatalogueReviews({ proposals, corrections, summary, jevA
               </Button>
             ) : <p className="text-sm text-loam-500">{t('plants.review.check.unavailable')}</p>)}
           </div>
-          <p className="mt-2 max-w-2xl text-sm text-loam-500">{t(`plants.review.filters.${filter}_hint`)}</p>
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+            <p className="max-w-2xl text-sm text-loam-500">{t(`plants.review.filters.${filter}_hint`)}</p>
+            {filter === 'ready' && ready.length > 1 && (
+              <Button size="sm" variant="leaf" disabled={accepting || pending} onClick={acceptReady}>
+                {accepting ? <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden /> : <CheckCheck className="h-4 w-4" aria-hidden />}
+                {t('plants.review.accept_batch.button', { count: ready.length })}
+              </Button>
+            )}
+          </div>
           {shown.length === 0 ? (
             <p className="mt-6 text-sm text-loam-500">{t('plants.review.filters.empty')}</p>
           ) : (

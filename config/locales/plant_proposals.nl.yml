@@ -98,6 +98,16 @@ nl:
       common_name: Franse naam
       strata: Laag
       accept: Aanvaarden in de catalogus
+      accept_batch:
+        button:
+          one: De klare fiche aanvaarden
+          other: "De %{count} klare fiches aanvaarden"
+        title:
+          one: 1 soort aanvaarden in de gedeelde catalogus?
+          other: "%{count} soorten aanvaarden in de gedeelde catalogus?"
+        body: "GBIF erkent hun naam en geen enkele bron spreekt hun waarden tegen. Ze komen zoals ze zijn in de catalogus: hun waarden blijven « te controleren », en de waarden die Jev bevestigde krijgen een bron. Lijkt een naam of een laag je fout, aanvaard die fiche dan liever apart."
+        confirm: Alles aanvaarden
+        note: Een fout verbeter je daarna op de fiche.
       merge: Samenvoegen met…
       merge_search: De soort in de catalogus zoeken
       merge_into: Samenvoegen met %{name}
@@ -115,3 +125,10 @@ nl:
           one: "Jev controleert 1 fiche: de oordelen verschijnen hier naarmate ze binnenkomen."
           other: "Jev controleert %{count} fiches: de oordelen verschijnen hier naarmate ze binnenkomen."
         jev_unavailable: Jev is niet ingesteld op deze server (sleutel TYPESAFE_API_KEY ontbreekt).
+        accepted_batch:
+          zero: Er is geen enkele soort aanvaard.
+          one: 1 soort staat nu in de gedeelde catalogus.
+          other: "%{count} soorten staan nu in de gedeelde catalogus."
+        batch_skipped:
+          one: "1 fiche is veranderd sinds de pagina openging: ze wacht op een blik."
+          other: "%{count} fiches zijn veranderd sinds de pagina openging: ze wachten op een blik."
