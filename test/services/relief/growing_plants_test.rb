@@ -111,7 +111,7 @@ class Relief::GrowingPlantsTest < ActiveSupport::TestCase
 
   test "the trees already on the land grow in 3D at the size noted on them" do
     lime = @map.features.create!(layer: "existing", kind: "existing_tree", name: "Grand tilleul", geometry: point(lng: 4.9002, lat: 50.3401),
-                                 properties: { "species" => "alnus glutinosa", "height_m" => 18, "crown_diameter_m" => 18, "keep" => true })
+                                 properties: { "species" => "alnus glutinosa", "height_m" => 18, "crown_diameter_m" => 18, "keep" => true, "number" => 7 })
     oak = @map.features.create!(layer: "existing", kind: "existing_tree", name: "Chêne", geometry: point(lng: 4.9003, lat: 50.3402),
                                 properties: { "crown_diameter_m" => 16 })
     @map.features.create!(layer: "existing", kind: "existing_tree", geometry: point(lng: 4.9004, lat: 50.3402), properties: { "health" => "dead" })
@@ -127,6 +127,7 @@ class Relief::GrowingPlantsTest < ActiveSupport::TestCase
     assert_equal plant_species(:alder).id, first[:speciesId], "the species typed on the tree, without case"
     assert_equal({ height: 18.0, crown: 18.0, girth: nil, on: nil }, first[:measures])
     assert_equal "Grand tilleul", first[:ownName]
+    assert_equal 7, first[:number], "its number on the plan, in its pastille"
 
     unknown = data[:plants].last
     assert_nil unknown[:speciesId]

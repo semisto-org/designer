@@ -104,7 +104,7 @@ export default function DeliverableShow(props: DeliverableProps) {
             )}
           </div>
           <div className="overflow-hidden rounded-2xl shadow-sm ring-1 ring-loam-900/10">
-            <PublicMapView {...props} onVariant={setVariantId} onSituation={setSituation} description={null} className="relative h-[70dvh] min-h-96">
+            <PublicMapView {...props} onVariant={setVariantId} onSituation={setSituation} clientView description={null} className="relative h-[70dvh] min-h-96">
               <PointsLayer photos={contents.photos} samples={contents.soilSamples} onPick={onPick} />
               <MapHandle onMap={setPlan} />
             </PublicMapView>

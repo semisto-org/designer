@@ -104,7 +104,7 @@ module Relief
           strata = species_id ? nil : existing_strata(height, crown)
           growth([ species_id, nil ], strata:).merge(
             id: feature.id, lng: feature.geometry.x.round(7), lat: feature.geometry.y.round(7),
-            number: nil, ownName: feature.name.presence, existing: true,
+            number: props["number"].presence, ownName: feature.name.presence, existing: true,
             training: nil, support: false, supportUntil: nil, graft: nil,
             measures: (height || crown || girth) ? { height:, crown:, girth:, on: nil } : nil,
             plantedOn: nil, plantedLongAgo: true

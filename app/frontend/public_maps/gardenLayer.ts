@@ -50,7 +50,7 @@ function addSprite(map: MapLibreMap, atlases: Atlases, sprite: SpriteKey) {
 }
 
 /** Pixels per metre on the ground at a zoom level (512 px tiles). */
-function pixelsPerMeter(zoom: number, latitude: number) {
+export function pixelsPerMeter(zoom: number, latitude: number) {
   return (512 * 2 ** zoom) / (40075016.686 * Math.cos((latitude * Math.PI) / 180))
 }
 

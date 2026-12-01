@@ -11,6 +11,9 @@ module Collab
     # swales, dams…): sizes only, nothing about who or why.
     EARTHWORK_KINDS = %w[pond swale keyline ditch check_dam beaver_dam_analogue fascine hedge_bank half_moon grass_strip].freeze
     EARTHWORK_PROPERTIES = %w[depth_m depth width_m width berm height_m material spacing_m diameter_m use cover].freeze
+    # Paths and tracks keep their width: the plan draws them as a band of their true width.
+    PATH_KINDS = %w[path track].freeze
+    PATH_PROPERTIES = %w[width_m surface].freeze
 
     def initialize(map, options)
       @map = map
@@ -122,6 +125,7 @@ module Collab
           "name" => (feature.name unless zone?(feature) && !@options["show_zone_names"]), "style" => feature.style
         }
         properties.merge!(feature.properties.to_h.slice(*EARTHWORK_PROPERTIES)) if EARTHWORK_KINDS.include?(feature.kind)
+        properties.merge!(feature.properties.to_h.slice(*PATH_PROPERTIES)) if PATH_KINDS.include?(feature.kind)
         properties["notes"] = feature.notes if @options["show_notes"]
         properties.merge!(situation(feature)) if @options["show_planned"] == true
         # Which variant an element belongs to, for the visitor's switch.
