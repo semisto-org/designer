@@ -33,6 +33,9 @@ class JourneysRakeTest < ActiveSupport::TestCase
       returning = Map.find(phone["return_map"])
       assert returning.updated_at < 2.months.ago
       assert returning.features.where(layer: "plants").all? { |plant| plant.properties["planted_on"].present? }
+      # Gardens already lived in: « Voici ton lieu » does not cover them.
+      assert map.first_hour_started_at.present?
+      assert returning.first_hour_started_at < 2.months.ago
 
       prepare(out)
       assert_not Map.exists?(phone["map"])
