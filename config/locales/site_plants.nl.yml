@@ -1,0 +1,108 @@
+# The public page of the plant database (/nl/plant-database, PagesController#plants).
+# Semisto's former plant database, plantes.semisto.org on Notion, redirects here.
+nl:
+  site:
+    seo:
+      plants:
+        title: "Plantendatabank voor voedselbossen"
+        description: "De plantendatabank van Semisto zit voortaan in Terranova: soorten en rassen voor voedselbossen, van kruinlaag tot bodembedekker, met hun kalender, hun gebruik en de bron van elke waarde, gekoppeld aan je terrein."
+    footer:
+      plants: "Plantendatabank"
+    plants:
+      hero:
+        eyebrow: "Plantendatabank"
+        title: "De plantendatabank van Semisto heeft wortel geschoten in Terranova"
+        lead: "Wat op plantes.semisto.org in Notion stond, groeit nu hier: soorten en rassen gekozen voor voedselbossen, van kruinlaag tot bodembedekker. Elke fiche zegt waar elke waarde vandaan komt, en elke plant komt met één gebaar op je terrein."
+        open: "Plantendatabank openen"
+        account: "Gratis account aanmaken"
+        free_note: "Met een gratis account kun je alle fiches raadplegen."
+        plate_label: "De databank vandaag"
+        species:
+          one: "nagelezen soort"
+          other: "nagelezen soorten"
+        varieties:
+          one: "ras"
+          other: "rassen"
+        families:
+          one: "plantenfamilie"
+          other: "plantenfamilies"
+        hand: "en ze groeit elke maand"
+      arrival:
+        found: "Zocht je « %{query} » in de oude databank? Haar fiche wacht hier op je."
+        open: "Fiche %{name} openen"
+        missing: "Zocht je « %{query} » in de oude databank? Misschien staat ze hier onder een andere naam: zoek op haar Latijnse of gewone naam."
+        search: "Zoeken naar « %{query} »"
+      moved:
+        title: "Wat er voor jou verandert"
+        items:
+          - "Het adres plantes.semisto.org leidt hierheen: je oude links gaan niet verloren."
+          - "De fiches worden nagelezen door het team van Semisto, en elke fiche heeft een knop « Een correctie voorstellen »."
+          - "Planten blijven niet langer in een lijst: ze komen in het palet van je kaart, worden geplant, groeien en worden opgevolgd, seizoen na seizoen."
+      strata:
+        title: "Acht lagen, van kruinlaag tot poel"
+        intro: "Een voedselbos is opgebouwd in lagen, zoals een bos: elke plant heeft er haar hoogte en haar plaats. De databank ordent ze zo, zodat je je lagen samenstelt zonder er een te vergeten."
+        count:
+          zero: "binnenkort"
+          one: "%{count} soort"
+          other: "%{count} soorten"
+      month:
+        eyebrow: "Deze maand in de tuin"
+        title: "In %{month}, in de databank"
+        harvest: "Te oogsten"
+        flowering: "In bloei"
+        count:
+          zero: "geen enkele soort"
+          one: "%{count} soort"
+          other: "%{count} soorten"
+        more:
+          one: "en nog %{count}"
+          other: "en nog %{count}"
+        empty: "Niets deze maand: de tuin rust."
+        outside: "Ga kijken welke er al in je buurt groeien: in een haag, op een talud, in de boomgaard van een buur. Wat daar gedijt, vertelt je wat het bij jou goed zal doen."
+        hand: "buiten na te gaan"
+      sheet:
+        title: "Eén fiche, het hele leven van een plant"
+        intro: "Wat je moet weten om haar op de juiste plek te zetten, en het juiste aantal jaren op haar te wachten."
+        items:
+          - title: "Haar volwassen grootte"
+            body: "Hoogte, breedte en kroonvorm: om haar vandaag al haar plaats te geven, en haar schaduw te zien na 5, 15 en 30 jaar."
+          - title: "Haar klimaat en bodem"
+            body: "Winterhardheid, ligging, vochtigheid, bodemtype en pH: wat ze vraagt, te vergelijken met wat je terrein haar biedt."
+          - title: "Haar jaar"
+            body: "Bloei, vruchten, oogst en snoei, maand per maand, en de leeftijd van haar eerste oogst."
+          - title: "Wat ze geeft"
+            body: "Eetbare delen, medicinaal gebruik, diensten aan de tuin: vastgelegde stikstof, bloemen voor bestuivers, beschutting tegen de wind."
+          - title: "Haar rassen"
+            body: "Appels, peren, hazelaars… met hun bestuiving, smaak, productiviteit en ziekteresistentie."
+          - title: "Haar vangrails"
+            body: "Inheems of invasief, land per land, en giftig voor wie: wat je moet weten voor je haar in de grond zet."
+      sources:
+        title: "Elke waarde zegt waar ze vandaan komt"
+        body: "Voor elk veld noemt de fiche haar bron, licentie en status: met bron, na te gaan of leeg. Open data komen eerst, en licenties worden gerespecteerd, ook als dat een gegeven kost. Twijfel je aan een waarde? « Een correctie voorstellen » stuurt ze naar het team dat de databank naleest."
+        cta: "De bronnen en hun licenties"
+      land:
+        title: "Van de fiche naar je terrein"
+        intro: "Een plantendatabank is pas nuttig als ze je helpt planten. In Terranova kan elke soort op je kaart komen, en daarna in je grond."
+        help: "De handleiding lezen"
+        steps:
+          - title: "Stel je palet samen"
+            body: "Filter op laag, ligging, vochtigheid of de winterhardheid van je regio, houd de inheemse: je palet vult zich met planten die bij je terrein passen."
+          - title: "Zet haar neer en kijk hoe ze groeit"
+            body: "Zet elke plant op de kaart en laat de jaren voorbijgaan: kronen, schaduwen en dwarsdoorsneden van het terrein na 5, 15 en 30 jaar."
+          - title: "Plant ter plaatse, met je telefoon"
+            body: "Aan de rand van het plantgat kies je de soort, het ras en de pot: het punt komt waar je staat."
+          - title: "Herken wat er al groeit"
+            body: "Een foto van een blad of een bloem, en Pl@ntNet stelt de soort voor. Jij kiest, de databank herkent haar."
+          - title: "Noteer wat je oogst"
+            body: "Eerste bloemen, eerste vruchten, geoogste manden: je notitieboek bewaart het geheugen van elke plant, jaar na jaar."
+          - title: "Deel en vermeerder"
+            body: "Enten, stekken, zaden: vraag ze aan tuiniers die de plant in de grond hebben bij jou in de buurt, zonder dat hun adres getoond wordt."
+      ai:
+        eyebrow: "Je AI"
+        title: "Je AI kent de databank, en je terrein"
+        body: "Koppel je AI aan Terranova, of ze nu Claude, ChatGPT, Le Chat of anders heet: ze zoekt in de databank, leest elke fiche met haar bronnen en stelt een palet voor je kaart voor, als ontwerp. Jij aanvaardt, plant per plant."
+        example: "« Welke stikstofbindende struiken verdragen de halfschaduw van mijn notelaar, en wat kan ik er in september oogsten? »"
+        cta: "Mijn AI koppelen"
+      cta:
+        title: "Open de databank, en ga dan kijken wat er groeit"
+        body: "Met een gratis account kun je alle fiches raadplegen en het palet van je eerste kaart samenstellen."

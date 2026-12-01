@@ -3,7 +3,8 @@
 module SitePaths
   FILE = Rails.root.join("config/site_paths.yml")
   ACTIONS = { home: :home, features: :features, pricing: :pricing, gallery: :gallery, drone: :drone,
-              open_source: :open_source, ecoconception: :ecoconception, privacy: :privacy, terms: :terms }.freeze
+              open_source: :open_source, ecoconception: :ecoconception, plants: :plants,
+              privacy: :privacy, terms: :terms }.freeze
 
   def self.all = @all ||= YAML.load_file(FILE).to_h { |page, paths| [ page.to_sym, paths.transform_keys(&:to_sym) ] }.freeze
 

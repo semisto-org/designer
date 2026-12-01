@@ -1,0 +1,108 @@
+# The public page of the plant database (/plant-database, PagesController#plants).
+# Semisto's former plant database, plantes.semisto.org on Notion, redirects here.
+fr:
+  site:
+    seo:
+      plants:
+        title: "Base de plantes pour jardins-forêts"
+        description: "La base de plantes de Semisto vit désormais dans Terranova : des espèces et des variétés pour les jardins-forêts, de la canopée au couvre-sol, avec leur calendrier, leurs usages et la source de chaque valeur, reliées à ton terrain."
+    footer:
+      plants: "Base de plantes"
+    plants:
+      hero:
+        eyebrow: "Base de plantes"
+        title: "La base de plantes de Semisto a pris racine dans Terranova"
+        lead: "Ce qui vivait sur plantes.semisto.org, dans Notion, pousse maintenant ici : des espèces et des variétés choisies pour les jardins-forêts, de la canopée au couvre-sol. Chaque fiche dit d'où vient chaque valeur, et chaque plante rejoint ton terrain d'un geste."
+        open: "Ouvrir la base de plantes"
+        account: "Créer mon compte gratuit"
+        free_note: "Un compte gratuit suffit pour consulter toutes les fiches."
+        plate_label: "La base aujourd'hui"
+        species:
+          one: "espèce relue"
+          other: "espèces relues"
+        varieties:
+          one: "variété"
+          other: "variétés"
+        families:
+          one: "famille botanique"
+          other: "familles botaniques"
+        hand: "et elle grandit chaque mois"
+      arrival:
+        found: "Tu cherchais « %{query} » sur l'ancienne base ? Sa fiche t'attend ici."
+        open: "Ouvrir la fiche %{name}"
+        missing: "Tu cherchais « %{query} » sur l'ancienne base ? Elle est peut-être ici sous un autre nom : cherche-la par son nom latin ou son nom commun."
+        search: "Chercher « %{query} »"
+      moved:
+        title: "Ce qui change pour toi"
+        items:
+          - "L'adresse plantes.semisto.org mène ici : tes anciens liens ne se perdent pas."
+          - "Les fiches sont relues par l'équipe de Semisto, et chacune a son bouton « Suggérer une correction »."
+          - "Les plantes ne restent plus dans une liste : elles rejoignent la palette de ta carte, se plantent, grandissent et se suivent, saison après saison."
+      strata:
+        title: "Huit strates, de la canopée à la mare"
+        intro: "Un jardin-forêt s'étage comme une forêt : chaque plante y a sa hauteur et sa place. La base les range ainsi, pour que tu composes tes étages sans en oublier un."
+        count:
+          zero: "à venir"
+          one: "%{count} espèce"
+          other: "%{count} espèces"
+      month:
+        eyebrow: "Ce mois-ci au jardin"
+        title: "En %{month}, dans la base"
+        harvest: "À récolter"
+        flowering: "En fleurs"
+        count:
+          zero: "aucune espèce"
+          one: "%{count} espèce"
+          other: "%{count} espèces"
+        more:
+          one: "et %{count} autre"
+          other: "et %{count} autres"
+        empty: "Rien ce mois-ci : le jardin se repose."
+        outside: "Va voir lesquelles poussent déjà près de chez toi : une haie, un talus, le verger d'un voisin. Ce qui y prospère te dit ce qui se plaira chez toi."
+        hand: "à vérifier dehors"
+      sheet:
+        title: "Une fiche, toute la vie d'une plante"
+        intro: "Ce qu'il faut savoir pour la placer au bon endroit, et l'attendre le bon nombre d'années."
+        items:
+          - title: "Sa taille adulte"
+            body: "Hauteur, envergure et forme du houppier : pour lui laisser sa place dès aujourd'hui, et voir son ombre à 5, 15 et 30 ans."
+          - title: "Son climat et son sol"
+            body: "Rusticité, exposition, humidité, type de sol et pH : ce qu'elle demande, à comparer avec ce que ton terrain lui offre."
+          - title: "Son année"
+            body: "Floraison, fruits, récolte et taille, mois par mois, et l'âge de ses premières récoltes."
+          - title: "Ce qu'elle donne"
+            body: "Parties comestibles, usages médicinaux, services rendus au jardin : azote fixé, fleurs pour les pollinisateurs, abri contre le vent."
+          - title: "Ses variétés"
+            body: "Pommiers, poiriers, noisetiers… avec leur fertilité, leur goût, leur productivité et leur résistance aux maladies."
+          - title: "Ses garde-fous"
+            body: "Indigène ou invasive, pays par pays, et toxique pour qui : ce qu'il faut savoir avant de la mettre en terre."
+      sources:
+        title: "Chaque valeur dit d'où elle vient"
+        body: "Pour chaque champ, la fiche cite sa source, sa licence et son statut : sourcé, à vérifier ou vide. Les données ouvertes passent en premier, et les licences sont respectées, même quand cela coûte une information. Un doute sur une valeur ? « Suggérer une correction » l'envoie à l'équipe qui relit la base."
+        cta: "Les sources et leurs licences"
+      land:
+        title: "De la fiche à ton terrain"
+        intro: "Une base de plantes n'est utile que si elle t'aide à planter. Dans Terranova, chaque espèce peut rejoindre ta carte, puis ton sol."
+        help: "Lire le guide"
+        steps:
+          - title: "Compose ta palette"
+            body: "Filtre par strate, exposition, humidité ou rusticité de ta région, garde les indigènes : ta palette se remplit des plantes qui conviennent à ton terrain."
+          - title: "Place-la et regarde-la grandir"
+            body: "Pose chaque plant sur la carte, puis fais avancer les années : couronnes, ombres et coupes du terrain à 5, 15 et 30 ans."
+          - title: "Plante sur place, depuis ton téléphone"
+            body: "Au bord du trou de plantation, choisis l'espèce, la variété et le contenant : le point se pose là où tu te tiens."
+          - title: "Reconnais ce qui pousse déjà"
+            body: "Une photo d'une feuille ou d'une fleur, et Pl@ntNet propose l'espèce. Tu choisis, la base la reconnaît."
+          - title: "Note ce que tu récoltes"
+            body: "Premières fleurs, premiers fruits, paniers récoltés : ton carnet garde la mémoire de chaque plante, année après année."
+          - title: "Partage et multiplie"
+            body: "Greffons, boutures, graines : demande-les aux jardiniers qui ont la plante en terre près de chez toi, sans que leur adresse soit montrée."
+      ai:
+        eyebrow: "Ton IA"
+        title: "Ton IA connaît la base, et ton terrain"
+        body: "Branche ton IA à Terranova, qu'elle s'appelle Claude, ChatGPT, Le Chat ou autrement : elle cherche dans la base, lit chaque fiche avec ses sources et propose une palette pour ta carte, en brouillon. C'est toi qui acceptes, plante par plante."
+        example: "« Quels arbustes fixateurs d'azote supportent la mi-ombre de mon noyer, et que pourrai-je y récolter en septembre ? »"
+        cta: "Connecter mon IA"
+      cta:
+        title: "Ouvre la base, puis sors voir ce qui pousse"
+        body: "Un compte gratuit suffit pour consulter toutes les fiches et composer la palette de ta première carte."

@@ -54,12 +54,27 @@ class PagesController < ApplicationController
       format.json { render json: props }
     end
   end
+  # The plant database, for visitors: what the catalogue holds and does,
+  # with real figures. plantes.semisto.org (Semisto's former database, on
+  # Notion) redirects here with the old page's path in `from`.
+  def plants
+    render_public "pages/plants", page: :plants, props: PlantCatalogueShowcase.new(from: params[:from]).as_json, json_ld: {
+      "@context" => "https://schema.org",
+      "@type" => "Dataset",
+      "name" => t("site.seo.plants.title"),
+      "description" => t("site.seo.plants.description"),
+      "url" => canonical_url,
+      "inLanguage" => I18n.locale.to_s,
+      "creator" => { "@type" => "Organization", "name" => "Semisto", "url" => "https://www.semisto.org" }
+    }
+  end
+
   def privacy = render_legal(:privacy)
   def terms = render_legal(:terms)
 
   # The public pages and every help article, for search engines.
   def sitemap
-    priorities = { home: 1.0, features: 0.9, pricing: 0.9, gallery: 0.6, drone: 0.6, open_source: 0.5, ecoconception: 0.4, privacy: 0.2, terms: 0.2 }
+    priorities = { home: 1.0, features: 0.9, pricing: 0.9, gallery: 0.6, drone: 0.6, open_source: 0.5, ecoconception: 0.4, plants: 0.7, privacy: 0.2, terms: 0.2 }
     @urls = priorities.flat_map { |page, priority| SitePaths.all.fetch(page).values.map { [ _1, priority ] } }
     @urls << [ "/help", 0.7 ]
     @urls += HelpArticle.all.map { |article| [ "/help/#{article.slug}", 0.6 ] }
