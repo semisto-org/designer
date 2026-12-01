@@ -1,6 +1,6 @@
 import { Head, Link } from '@inertiajs/react'
 import { Box, Drone, Eye, MapPin } from 'lucide-react'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Logo } from '@/components/Logo'
 import { track } from '@/lib/analytics'
 import { formatArea, t } from '@/lib/i18n'
@@ -15,6 +15,8 @@ import type { PublicMapProps } from '@/types/collab'
  * region base layers), with a legend and its attribution.
  */
 export default function PublicMapShow(props: PublicMapProps) {
+  // The variant the plan is showing, so that the 3D view opens on it.
+  const [variantId, setVariantId] = useState<number | null>(() => props.variants?.[0]?.id ?? null)
   const { map } = props
 
   // Where the visitor came from: ?via=… on links Terranova makes, else direct.
@@ -35,7 +37,7 @@ export default function PublicMapShow(props: PublicMapProps) {
         <span className="ml-auto" />
         {props.reliefPath && (
           <Link
-            href={props.reliefPath}
+            href={reliefHref(props.reliefPath, variantId)}
             className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-prune-200 bg-white px-3 py-1 text-sm font-medium text-prune-700 hover:bg-prune-50"
             title={t('public_maps.relief.open_hint')}
             aria-label={t('public_maps.relief.open')}
@@ -58,7 +60,7 @@ export default function PublicMapShow(props: PublicMapProps) {
           {t('public_maps.try.button')}
         </a>
       </header>
-      <PublicMapView {...props} className="relative min-h-0 flex-1" />
+      <PublicMapView {...props} onVariant={setVariantId} className="relative min-h-0 flex-1" />
       <footer className="flex h-9 shrink-0 items-center justify-between gap-3 border-t border-loam-200 bg-white px-3 text-xs text-loam-500">
         <span>{t('public_maps.published_on', { date: formatDate(props.publishedAt) })}</span>
         {props.aerialView && (
@@ -68,4 +70,9 @@ export default function PublicMapShow(props: PublicMapProps) {
       </footer>
     </div>
   )
+}
+
+/** The 3D view's address, opening on the variant the plan is showing. */
+function reliefHref(path: string, variantId: number | null) {
+  return variantId == null ? path : `${path}?variante=${variantId}`
 }

@@ -35,6 +35,25 @@ type Props = {
   landcoverClasses: Record<string, LandcoverClassData>
   soilModel: SoilModel
   buildingsUrl: string | null
+  /** Several variants published: the visitor switches between them (absent with one or none). */
+  variants?: { id: number; name: string }[] | null
+  /** The variant shown on arrival: the one the plan was showing, else the first. */
+  variantId?: number | null
+}
+
+/** One variant's own elements, with the common project and what is on the ground. */
+function ofVariant(features: OverlayFeature[], variantId: number | null): OverlayFeature[] {
+  if (variantId == null) return features
+  return features.filter((f) => {
+    const own = (f.properties as { variant_id?: number | null } | null)?.variant_id
+    return own == null || own === variantId
+  })
+}
+
+/** The growing plants and patches of the features kept. */
+function grownIn(data: GrowingPlantsData, features: OverlayFeature[]): GrowingPlantsData {
+  const ids = new Set(features.map((f) => (f.properties as { id?: number } | null)?.id))
+  return { ...data, plants: data.plants.filter((p) => ids.has(p.id)), patches: data.patches.filter((p) => ids.has(p.id)) }
 }
 
 /** What the visitor is looking at: the four simulations, or the terrain alone. */
@@ -64,6 +83,10 @@ function isCompact() {
  */
 export default function PublicRelief(props: Props) {
   const { terrain, growingPlants } = props
+  const variants = props.variants && props.variants.length > 1 ? props.variants : []
+  const [variantId, setVariantId] = useState<number | null>(() => (variants.length ? props.variantId ?? variants[0].id : null))
+  const shownFeatures = useMemo(() => ofVariant(props.features, variantId), [props.features, variantId])
+  const shownPlants = useMemo(() => grownIn(growingPlants, shownFeatures), [growingPlants, shownFeatures])
   const container = useRef<HTMLDivElement>(null)
   const controller = useRef<ReliefController | null>(null)
   const pointer = useRef<[number, number] | null>(null)
@@ -106,7 +129,7 @@ export default function PublicRelief(props: Props) {
     const instance = new ReliefController({
       container: container.current,
       terrain,
-      features: props.features,
+      features: shownFeatures,
       boundary: props.boundary,
       landcoverClasses: props.landcoverClasses,
       soil: props.soilModel,
@@ -114,7 +137,7 @@ export default function PublicRelief(props: Props) {
       timezone: props.timezone,
       layerColors: LAYER_COLORS,
       buildingsUrl: props.buildingsUrl,
-      growingPlants,
+      growingPlants: shownPlants,
       strataColors: STRATA_COLORS,
       compact: isCompact(),
       onWalk: (next) => {
@@ -146,6 +169,20 @@ export default function PublicRelief(props: Props) {
     // The page mounts once per terrain version.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [terrain.version])
+
+  // Another variant: its elements and plants take the place of the others.
+  function chooseVariant(id: number) {
+    setVariantId(id)
+    const c = controller.current
+    if (!c || !ready) return
+    const features = ofVariant(props.features, id)
+    c.setFeatures(features)
+    c.setGrowingPlants(grownIn(growingPlants, features))
+    setPlantCount(c.plants.length)
+    setPlantInfo(null)
+    // The plan's link back keeps the variant being looked at.
+    window.history.replaceState(window.history.state, '', `${window.location.pathname}?variante=${id}`)
+  }
 
   // ---- Leaving a mode puts the scene back as it was.
   const leave = useCallback((current: Mode | null) => {
@@ -546,6 +583,16 @@ export default function PublicRelief(props: Props) {
           </div>
         )}
 
+        {variants.length > 1 && ready && (
+          <div className="mb-2 px-1">
+            <ChoiceGroup
+              label={t('public_maps.display.variants')}
+              value={variantId ?? variants[0].id}
+              choices={variants.map((v) => ({ value: v.id, label: v.name }))}
+              onChange={chooseVariant}
+            />
+          </div>
+        )}
         <nav className="grid grid-cols-4 gap-1" aria-label={t('public_maps.relief.modes_label')}>
           {MODES.map(({ key, Icon }) => (
             <button

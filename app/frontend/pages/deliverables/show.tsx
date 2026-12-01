@@ -31,6 +31,8 @@ export default function DeliverableShow(props: DeliverableProps) {
   const { map, contents } = props
   const [openPhoto, setOpenPhoto] = useState<number | null>(null)
   const [plan, setPlan] = useState<MapLibreMap | null>(null)
+  // The variant the plan is showing, so that the 3D view opens on it.
+  const [variantId, setVariantId] = useState<number | null>(() => props.variants?.[0]?.id ?? null)
   const planRef = useRef<HTMLElement>(null)
 
   useEffect(() => { track('deliverable_view') }, [])
@@ -94,13 +96,13 @@ export default function DeliverableShow(props: DeliverableProps) {
           <div className="flex flex-wrap items-end justify-between gap-2">
             <h2 className="font-serif text-2xl">{t('deliverables.page.plan_title')}</h2>
             {props.reliefPath && (
-              <Link href={props.reliefPath} className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold text-prune-700 ring-[1.5px] ring-inset ring-prune-600 hover:bg-prune-600 hover:text-white">
+              <Link href={reliefHref(props.reliefPath, variantId)} className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold text-prune-700 ring-[1.5px] ring-inset ring-prune-600 hover:bg-prune-600 hover:text-white">
                 <Box className="h-4 w-4" aria-hidden />{t('deliverables.page.open_3d')}
               </Link>
             )}
           </div>
           <div className="overflow-hidden rounded-2xl shadow-sm ring-1 ring-loam-900/10">
-            <PublicMapView {...props} description={null} className="relative h-[70dvh] min-h-96">
+            <PublicMapView {...props} onVariant={setVariantId} description={null} className="relative h-[70dvh] min-h-96">
               <PointsLayer photos={contents.photos} samples={contents.soilSamples} onPick={onPick} />
               <MapHandle onMap={setPlan} />
             </PublicMapView>
@@ -307,4 +309,9 @@ function SoilCard({ sample, onShow, onPhoto }: { sample: DeliverableSoilSample; 
       </footer>
     </article>
   )
+}
+
+/** The 3D view's address, opening on the variant the plan is showing. */
+function reliefHref(path: string, variantId: number | null) {
+  return variantId == null ? path : `${path}?variante=${variantId}`
 }
