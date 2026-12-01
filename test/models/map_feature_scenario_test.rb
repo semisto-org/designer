@@ -7,7 +7,7 @@ class MapFeatureScenarioTest < ActiveSupport::TestCase
     @map.features.create!(layer:, kind:, geometry:, properties:)
   end
 
-  test "what can be « En projet »: works on the land, a building or a wall of the existing layer, never a note or a plant" do
+  test "what can be « En projet »: works on the land and drawings, a building or a wall of the existing layer, never a note or a plant" do
     assert MapFeature.plannable?("water", "pond")
     assert MapFeature.plannable?("structures", "greenhouse")
     assert MapFeature.plannable?("plants", "patch")
@@ -15,6 +15,7 @@ class MapFeatureScenarioTest < ActiveSupport::TestCase
     assert MapFeature.plannable?("existing", "wall")
     assert_not MapFeature.plannable?("existing", "existing_tree")
     assert_not MapFeature.plannable?("notes", "note_point")
+    assert MapFeature.plannable?("drawings", "zone"), "a zone or a row to come"
     assert_not MapFeature.plannable?("plants", "plant")
     assert_not MapFeature.plannable?("bogus", "pond")
   end

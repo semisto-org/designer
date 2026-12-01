@@ -22,8 +22,8 @@ class MapFeatureDrawingsTest < ActiveSupport::TestCase
     assert_equal "existing", @map.features.create!(layer: "existing", kind: "zone", geometry: square).layer
   end
 
-  test "drawings are never « En projet » nor « À retirer »" do
-    assert_not MapFeature.plannable?("drawings", "zone")
+  test "a drawing can be « En projet » (a zone or a row to come), never « À retirer »" do
+    assert MapFeature.plannable?("drawings", "zone")
     assert_not MapFeature.removable?("drawings", "line")
   end
 end

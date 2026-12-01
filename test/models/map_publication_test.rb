@@ -69,6 +69,7 @@ class MapPublicationTest < ActiveSupport::TestCase
     with_feature(@map, layer: "structures", kind: "shed", name: "Cabane à démonter", geometry: square(lng: 4.94)).update!(properties: { "to_remove" => true })
     with_feature(@map, layer: "structures", kind: "shed", name: "Cabane démontée", geometry: square(lng: 4.95)).update!(properties: { "removed_on" => "2026-03-01" })
     with_feature(@map, layer: "plants", kind: "plant", name: "Pommier à planter", geometry: point(lng: 4.96))
+    row = with_feature(@map, layer: "drawings", kind: "line", name: "Rang densifié", geometry: square(lng: 4.97)).tap { _1.update!(properties: { "planned" => true }) }
 
     published = names(publish(options: { "feature_layers" => MapFeature::LAYERS - %w[networks] }))
     assert_includes published, "Grange"
@@ -78,6 +79,7 @@ class MapPublicationTest < ActiveSupport::TestCase
     assert_not_includes published, "Maison à construire"
     assert_not_includes published, "Serre de l'an prochain"
     assert_not_includes published, "Cabane démontée"
+    assert_not_includes publish.features.map { _1["id"] }, row.id, "a drawing « En projet » is a project too"
     assert_not_includes publish.snapshot.to_json, "to_remove", "without the project, no intention shows"
 
     published = publish(options: { "feature_layers" => MapFeature::LAYERS - %w[networks], "show_planned" => true })
@@ -86,6 +88,8 @@ class MapPublicationTest < ActiveSupport::TestCase
     situation = published.features.to_h { |f| [ f["properties"]["name"], f["properties"].slice("planned", "to_remove", "planted_on") ] }
     assert_equal({ "planned" => true }, situation["Mare à creuser"], "the visitor can switch between today and the project")
     assert_equal({ "to_remove" => true }, situation["Cabane à démonter"])
+    drawn = published.features.find { _1["id"] == row.id }
+    assert_equal({ "planned" => true }, drawn["properties"].slice("planned"), "gone from « Aujourd'hui », like in the editor")
     assert_equal({}, situation["Grange"])
     assert_equal({}, situation["Pommier à planter"])
     assert_includes shown, "Pommier à planter"
