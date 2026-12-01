@@ -60,6 +60,34 @@ class PublicMaps::ReliefsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "several variants published: the 3D has them all, opening on the one the plan showed" do
+    import_terrain
+    kept = @map.variants.create!(name: "Verger productif")
+    forest = @map.variants.create!(name: "Jardin-forêt")
+    @map.features.create!(layer: "plants", kind: "plant", name: "Poirier", geometry: point(lng: 4.9003, lat: 50.3403), variant: kept,
+                          properties: { "species_id" => plant_species(:apple).id })
+    @map.features.create!(layer: "plants", kind: "plant", name: "Châtaignier", geometry: point(lng: 4.9004, lat: 50.3404), variant: forest,
+                          properties: { "species_id" => plant_species(:apple).id })
+    publication = publish(options: { "feature_layers" => MapFeature::LAYERS - %w[networks], "show_planned" => true, "variant_ids" => [ forest.id, kept.id ] })
+
+    get public_map_relief_path(publication.token), headers: inertia_headers
+    props = response.parsed_body["props"]
+    assert_equal [ "Jardin-forêt", "Verger productif" ], props["variants"].map { _1["name"] }
+    assert_equal forest.id, props["variantId"]
+    variants = props["features"].filter_map { _1.dig("properties", "variant_id") }.sort
+    assert_equal [ kept.id, forest.id ].sort, variants
+    assert_equal 3, props.dig("growingPlants", "plants").size, "the plants of every variant, the page shows one at a time"
+
+    get public_map_relief_path(publication.token, variante: kept.id), headers: inertia_headers
+    assert_equal kept.id, response.parsed_body.dig("props", "variantId")
+    get public_map_relief_path(publication.token, variante: 999_999), headers: inertia_headers
+    assert_equal forest.id, response.parsed_body.dig("props", "variantId"), "an unknown one falls back to the first"
+    assert_equal false, response.parsed_body.dig("props", "existing")
+
+    get public_map_relief_path(publication.token, variante: "existant"), headers: inertia_headers
+    assert_equal true, response.parsed_body.dig("props", "existing"), "the plan showed the land today: the 3D opens on it"
+  end
+
   test "an unpublished map has no 3D either" do
     import_terrain
     publication = publish

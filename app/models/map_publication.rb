@@ -104,14 +104,6 @@ class MapPublication < ApplicationRecord
     ids.filter_map { found[_1] }
   end
 
-  # The plan with the first variant only (common project included): what a
-  # view that cannot switch shows, such as the 3D view.
-  def first_variant_features
-    first = Array(snapshot["variant_ids"]).first
-    return features unless first
-    features.select { |f| [ nil, first ].include?(f.dig("properties", "variant_id")) }
-  end
-
   # Creates the publication or refreshes it (new snapshot, same address).
   def self.publish!(map, by:, title: nil, description: nil, options: nil, kind: "public")
     raise ArgumentError, "unknown publication kind #{kind}" unless KINDS.include?(kind)

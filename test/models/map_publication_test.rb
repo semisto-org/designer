@@ -128,9 +128,6 @@ class MapPublicationTest < ActiveSupport::TestCase
     grown = both.snapshot.dig("growth", "plants").map { _1["id"] }
     assert_includes grown, chestnut.id
     assert_includes grown, pear.id
-    first = both.first_variant_features.map { _1["properties"]["name"] }
-    assert_includes first, "Châtaignier de la forêt"
-    assert_not_includes first, "Poirier du verger", "a view that cannot switch shows the first"
 
     assert_equal [], MapPublication.normalize_options({ "variant_ids" => [ 999_999 ] }, @map)["variant_ids"], "only variants of this map"
   end

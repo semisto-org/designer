@@ -19,9 +19,14 @@ module PublicMaps
         path: @publication.public_path,
         boundary: @publication.snapshot.dig("map", "boundary"),
         terrain: terrain.as_grid(url_for: ->(kind) { public_map_relief_file_path(@publication.token, kind, v: terrain.version) }),
-        # One variant in 3D: the first, the one the plan opens on.
-        features: @publication.first_variant_features,
+        # Every variant published: the visitor switches between them in 3D.
+        features: @publication.features,
         growingPlants: growing_plants,
+        variants: @publication.snapshot["variants"],
+        # The one the plan was showing (`?variante=`), else the first.
+        variantId: variant_id,
+        # The plan was showing the land today: the 3D opens on it.
+        existing: params[:variante] == "existant",
         timezone: @map.region.setting(:relief, :timezone) || Time.zone.tzinfo.name,
         location: @publication.snapshot.dig("map", "center"),
         landcoverClasses: @map.region.setting(:relief, :landcover_classes) || {},
@@ -55,15 +60,20 @@ module PublicMaps
         head :not_found unless @publication.relief?
       end
 
+      def variant_id
+        ids = Array(@publication.snapshot["variants"]).map { _1["id"] }
+        asked = params[:variante].to_s.to_i
+        ids.include?(asked) ? asked : ids.first
+      end
+
       # The snapshot's growth data, as the 3D view reads it (no own names).
       def growing_plants
         growth = @publication.snapshot["growth"] || {}
-        ids = @publication.first_variant_features.map { _1["id"] }.to_set
         today = Date.current.iso8601
         {
           today:, origin: growth["origin"] || today,
-          plants: Array(growth["plants"]).select { ids.include?(_1["id"]) }.map { |plant| plant.merge("ownName" => nil) },
-          patches: Array(growth["patches"]).select { ids.include?(_1["id"]) }.map { |patch| patch.merge("name" => nil) }
+          plants: Array(growth["plants"]).map { |plant| plant.merge("ownName" => nil) },
+          patches: Array(growth["patches"]).map { |patch| patch.merge("name" => nil) }
         }
       end
 

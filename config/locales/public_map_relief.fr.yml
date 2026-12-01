@@ -4,6 +4,7 @@ fr:
       meta: "Le lieu en 3D : fais pleuvoir, laisse passer la nuit, suis l'ombre d'une journée, ou parcours-le à pied ou en voiture."
       open: "Voir en 3D"
       open_hint: "Pluie, nuit, ombre, parcours"
+      existing: "Existant"
       back: "Revenir à la carte"
       subtitle: "Le lieu en 3D"
       modes_label: "Simulations"

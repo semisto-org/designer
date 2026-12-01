@@ -4,6 +4,7 @@ nl:
       meta: "De plek in 3D: laat het regenen, laat de nacht voorbijgaan, volg de schaduw van een dag, of verken hem te voet of met de auto."
       open: In 3D bekijken
       open_hint: Regen, nacht, schaduw, tocht
+      existing: "Bestaand"
       back: Terug naar de kaart
       subtitle: De plek in 3D
       modes_label: Simulaties

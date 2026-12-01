@@ -20,6 +20,7 @@ import type { OverlayFeature } from '@/relief/overlay'
 import type { WalkKey } from '@/relief/scene'
 import { useFlyKeys } from '@/relief/useFlyKeys'
 import { ChoiceGroup, Slider } from '@/relief/ui'
+import { isPlanned, isToRemove } from '@/map/scenario'
 import type { MultiPolygon } from 'geojson'
 import type { LandcoverClassData, SoilModel, TerrainGridData } from '@/types/relief'
 
@@ -35,6 +36,37 @@ type Props = {
   landcoverClasses: Record<string, LandcoverClassData>
   soilModel: SoilModel
   buildingsUrl: string | null
+  /** Several variants published: the visitor switches between them (absent with one or none). */
+  variants?: { id: number; name: string }[] | null
+  /** The variant shown on arrival: the one the plan was showing, else the first. */
+  variantId?: number | null
+  /** The plan was showing the land today (`?variante=existant`): open on it. */
+  existing?: boolean
+}
+
+/** What the 3D shows: the land as it is, or the project (one of its variants). */
+type View = 'existing' | 'project' | number
+
+/** The elements of a view: the land leaves out what is still a project, a project what it takes away. */
+function featuresOf(features: OverlayFeature[], view: View): OverlayFeature[] {
+  if (view === 'existing') return features.filter((f) => !isPlanned(f.properties as never))
+  const ofOne = typeof view === 'number' ? ofVariant(features, view) : features
+  return ofOne.filter((f) => !isToRemove(f.properties as never))
+}
+
+/** One variant's own elements, with the common project and what is on the ground. */
+function ofVariant(features: OverlayFeature[], variantId: number | null): OverlayFeature[] {
+  if (variantId == null) return features
+  return features.filter((f) => {
+    const own = (f.properties as { variant_id?: number | null } | null)?.variant_id
+    return own == null || own === variantId
+  })
+}
+
+/** The growing plants and patches of the features kept. */
+function grownIn(data: GrowingPlantsData, features: OverlayFeature[]): GrowingPlantsData {
+  const ids = new Set(features.map((f) => (f.properties as { id?: number } | null)?.id))
+  return { ...data, plants: data.plants.filter((p) => ids.has(p.id)), patches: data.patches.filter((p) => ids.has(p.id)) }
 }
 
 /** What the visitor is looking at: the four simulations, or the terrain alone. */
@@ -64,6 +96,25 @@ function isCompact() {
  */
 export default function PublicRelief(props: Props) {
   const { terrain, growingPlants } = props
+  const variants = props.variants && props.variants.length > 1 ? props.variants : []
+  // A project published (or several variants): the visitor switches between the land and it.
+  const project = useMemo(
+    () => variants.length > 0 || props.features.some((f) => isPlanned(f.properties as never) || isToRemove(f.properties as never)),
+    [props.features, variants.length],
+  )
+  const [view, setView] = useState<View>(() => {
+    if (!project) return 'project'
+    if (props.existing) return 'existing'
+    return variants.length ? props.variantId ?? variants[0].id : 'project'
+  })
+  const views: { value: View; label: string }[] = project
+    ? [
+        { value: 'existing', label: t('public_maps.relief.existing') },
+        ...(variants.length ? variants.map((v) => ({ value: v.id as View, label: v.name })) : [{ value: 'project' as View, label: t('public_maps.display.project') }]),
+      ]
+    : []
+  const shownFeatures = useMemo(() => (project ? featuresOf(props.features, view) : props.features), [props.features, project, view])
+  const shownPlants = useMemo(() => grownIn(growingPlants, shownFeatures), [growingPlants, shownFeatures])
   const container = useRef<HTMLDivElement>(null)
   const controller = useRef<ReliefController | null>(null)
   const pointer = useRef<[number, number] | null>(null)
@@ -106,7 +157,7 @@ export default function PublicRelief(props: Props) {
     const instance = new ReliefController({
       container: container.current,
       terrain,
-      features: props.features,
+      features: shownFeatures,
       boundary: props.boundary,
       landcoverClasses: props.landcoverClasses,
       soil: props.soilModel,
@@ -114,7 +165,7 @@ export default function PublicRelief(props: Props) {
       timezone: props.timezone,
       layerColors: LAYER_COLORS,
       buildingsUrl: props.buildingsUrl,
-      growingPlants,
+      growingPlants: shownPlants,
       strataColors: STRATA_COLORS,
       compact: isCompact(),
       onWalk: (next) => {
@@ -146,6 +197,21 @@ export default function PublicRelief(props: Props) {
     // The page mounts once per terrain version.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [terrain.version])
+
+  // The land, the project or another variant: its elements and plants take the place of the others.
+  function chooseView(next: View) {
+    setView(next)
+    const c = controller.current
+    if (!c || !ready) return
+    const features = featuresOf(props.features, next)
+    c.setFeatures(features)
+    c.setGrowingPlants(grownIn(growingPlants, features))
+    setPlantCount(c.plants.length)
+    setPlantInfo(null)
+    // A reload keeps what is being looked at.
+    const query = next === 'existing' ? '?variante=existant' : typeof next === 'number' ? `?variante=${next}` : ''
+    window.history.replaceState(window.history.state, '', `${window.location.pathname}${query}`)
+  }
 
   // ---- Leaving a mode puts the scene back as it was.
   const leave = useCallback((current: Mode | null) => {
@@ -546,6 +612,17 @@ export default function PublicRelief(props: Props) {
           </div>
         )}
 
+        {views.length > 1 && ready && (
+          <div className="mb-2 px-1">
+            <ChoiceGroup
+              label={t('public_maps.display.situation')}
+              value={view}
+              choices={views}
+              columns={views.length > 3 ? 2 : undefined}
+              onChange={chooseView}
+            />
+          </div>
+        )}
         <nav className="grid grid-cols-4 gap-1" aria-label={t('public_maps.relief.modes_label')}>
           {MODES.map(({ key, Icon }) => (
             <button
