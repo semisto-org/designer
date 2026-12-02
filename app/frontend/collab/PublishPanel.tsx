@@ -292,6 +292,14 @@ export function PublicationPanel({ kind }: { kind: PublicationKind }) {
             <Toggle checked={options.show_planned ?? false} onChange={(v) => setOptions({ ...options, show_planned: v })} label={t('collab.publish.show_planned')} />
           </div>
           <p className="mt-1 text-sm text-loam-500">{t(options.show_planned ? 'collab.publish.show_planned_on' : 'collab.publish.show_planned_off')}</p>
+          {options.show_planned && (
+            <>
+              <div className="mt-2">
+                <Toggle checked={options.hide_planned_species ?? false} onChange={(v) => setOptions({ ...options, hide_planned_species: v })} label={t('collab.publish.hide_planned_species')} />
+              </div>
+              <p className="mt-1 text-sm text-loam-500">{t('collab.publish.hide_planned_species_hint')}</p>
+            </>
+          )}
           {options.show_planned && variants.length > 1 && (
             <div className="mt-2">
               <p className="text-sm text-loam-700">{t('collab.publish.variants')}</p>

@@ -10,6 +10,8 @@ module Deliverable
   # already in the ground at publication), then the project, one group per
   # variant shown (the common part in each, so that each group is that
   # variant's whole palette), or one « Projet » when a single one is shown.
+  # When the team hides the species of the plants to come, the project is
+  # left out: the client sees only what already grows.
   class Plants
     EXISTING = "existing".freeze
     # Tallest first, as the palette reads.
@@ -23,10 +25,16 @@ module Deliverable
 
     def as_json(*)
       return nil if plants.empty? && patches.empty?
-      { groups:, species: species_json, varieties: varieties_json }
+      { groups:, species: species_json, varieties: varieties_json, speciesToCome: species_to_come? }
     end
 
     private
+      # The plan has plants to come whose species the team keeps for the
+      # detailed design: the palette says so instead of listing them.
+      def species_to_come?
+        @snapshot["planned_species_hidden"] == true && (patches.any? || plants.any? { |plant| !existing?(plant) })
+      end
+
       def plants = Array(@growth["plants"])
       def patches = Array(@growth["patches"])
 
@@ -59,6 +67,10 @@ module Deliverable
           variant = variant_of(patch["id"])
           Array(patch["lines"]).each { |line| project << { plant: line, quantity: line["quantity"].to_i, number: nil, variant: } }
         end
+
+        # The species of the plants to come are kept for the detailed
+        # design (`hide_planned_species`): only what is already there.
+        project = [] if @snapshot["planned_species_hidden"]
 
         result = []
         result << { key: EXISTING, variantId: nil, name: nil, rows: rows(existing) } if existing.any?

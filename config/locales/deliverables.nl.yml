@@ -128,6 +128,7 @@ nl:
         photos: Foto's en video's
         soil: Bodemanalyses
       palette_title: Plantenpalet
+      palette_intro_species_to_come: "De planten die al op het terrein groeien. De soorten van het ontwerp worden gekozen in het detailontwerp: op de kaart hebben hun cirkels al de kleur van hun laag."
       palette_intro: "De planten van het plan: wat al op het terrein groeit, en daarna wat het project plant. Tik op een plant om de fiche te lezen."
       group_existing: Bestaand
       group_project: Project
@@ -149,6 +150,7 @@ nl:
       sheet_planted_on: "In de grond sinds %{date}"
       sheet_already_there: Al op het terrein
       sheet_to_plant: Nog te planten
+      sheet_species_to_come: "De soort wordt gekozen in het detailontwerp, uit de soorten die bij deze laag en deze plek passen."
       sheet_adult: "Volwassen: %{height} hoog, %{spread} breed"
       sheet_measured: "Gemeten: %{values}"
       sheet_height: "%{value} hoog"

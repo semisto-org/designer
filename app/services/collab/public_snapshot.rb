@@ -20,8 +20,18 @@ module Collab
       @options = options
     end
 
+    # What a plant still to plant keeps when its species is hidden
+    # (`hide_planned_species`): where it stands, its strata (its colour) and
+    # how it grows, never what it is (species, variety, number, name, months,
+    # look, graft).
+    ANONYMOUS_PLANT = {
+      "speciesId" => nil, "varietyId" => nil, "name" => nil, "latinName" => nil, "number" => nil,
+      "foliage" => nil, "plantType" => nil, "flowering" => [], "fruiting" => [], "exposures" => [], "soilMoisture" => [],
+      "look" => nil, "graft" => nil, "measures" => nil, "crownForm" => nil
+    }.freeze
+
     def build
-      {
+      snapshot = {
         "format" => FORMAT,
         "taken_at" => Time.current.iso8601,
         "map" => map_data,
@@ -38,6 +48,13 @@ module Collab
         # The newest drone view at publication, only when the owner shows it.
         "aerial_view_id" => (@map.aerial_views.ready.first&.id if @options["show_aerial_view"])
       }
+      if hide_planned_species?
+        snapshot["planned_species_hidden"] = true
+        # A plant or patch still to plant loses its own name on the plan too.
+        hidden = @hidden_plant_ids || Set.new
+        features.each { |feature| feature["properties"]["name"] = nil if hidden.include?(feature["id"]) }
+      end
+      snapshot
     end
 
     # Region layers that must stay private when networks are hidden: utility
@@ -159,8 +176,37 @@ module Collab
         plants = passes.flat_map { _1[:plants] }.uniq { _1[:id] }.select { |plant| ids.include?(plant[:id]) }.map { |plant| plant.except(:ownName) }
         patches = passes.flat_map { _1[:patches] }.uniq { _1[:id] }.select { |patch| ids.include?(patch[:id]) }.map { |patch| patch.except(:name) }
         return nil if plants.empty? && patches.empty?
-        { "today" => data[:today], "origin" => data[:origin], "plants" => plants, "patches" => patches }.deep_stringify_keys
+        result = { "today" => data[:today], "origin" => data[:origin], "plants" => plants, "patches" => patches }.deep_stringify_keys
+        hide_planned_species? ? anonymize_planned(result) : result
       end
+
+      def hide_planned_species? = @options["show_planned"] == true && @options["hide_planned_species"] == true
+
+      # The plants still to plant (as Deliverable::Plants sorts them: not a
+      # tree already there, not in the ground by today) and every patch.
+      def anonymize_planned(growth)
+        @hidden_plant_ids = Set.new
+        today = Date.current
+        growth["plants"] = growth["plants"].map do |plant|
+          next plant if in_ground?(plant, today)
+          @hidden_plant_ids << plant["id"]
+          anonymous(plant)
+        end
+        growth["patches"] = growth["patches"].map do |patch|
+          @hidden_plant_ids << patch["id"]
+          patch.merge("lines" => Array(patch["lines"]).map { |line| anonymous(line) })
+        end
+        growth
+      end
+
+      def in_ground?(plant, today)
+        return true if plant["existing"] || plant["plantedLongAgo"]
+        planted = plant["plantedOn"].presence && (Date.iso8601(plant["plantedOn"]) rescue nil)
+        planted.present? && planted <= today
+      end
+
+      # Only the keys the row has, so that its shape stays the same.
+      def anonymous(row) = row.merge(ANONYMOUS_PLANT.slice(*row.keys))
 
       # A named zone or path drawn with the « Zone » tool: its name often
       # carries the designer's notes, so it stays private unless shown.

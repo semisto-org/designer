@@ -205,6 +205,8 @@ nl:
       show_planned: Ook het ontwerp tonen
       show_planned_off: "Alleen wat er vandaag op het terrein staat: de gebouwen die nog gebouwd moeten worden, de poelen die nog gegraven moeten worden en de planten die nog niet geplant zijn, blijven in je editor."
       show_planned_on: "Het terrein van vandaag en het ontwerp: geplande elementen in stippellijn, nog te planten planten als holle bolletjes."
+      hide_planned_species: Soorten van de geplande planten verbergen
+      hide_planned_species_hint: "Voor een voorontwerp, vóór het detailontwerp: de nog te planten planten blijven cirkels in de kleur van hun laag, zonder nummer of naam, en staan niet in het plantenpalet of in de oogstkalender."
       variants: Getoonde varianten
       variant_retained: (behouden)
       variants_hint: "Het gemeenschappelijke ontwerp en de elementen die alleen in deze variant zitten. Vink er meerdere aan: de bezoeker schakelt van de ene naar de andere."

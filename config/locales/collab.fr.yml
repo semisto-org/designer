@@ -208,6 +208,8 @@ fr:
       show_planned: "Montrer aussi le projet"
       show_planned_off: "Seulement ce qui est sur le terrain aujourd’hui : les bâtiments à construire, les mares à creuser et les plantes pas encore plantées restent dans ton éditeur."
       show_planned_on: "Le terrain d’aujourd’hui et le projet : les éléments en projet en pointillés, les plantes à planter en pastilles creuses."
+      hide_planned_species: "Masquer les espèces des plantes en projet"
+      hide_planned_species_hint: "Pour un pré-design, avant le design détaillé : les plantes à planter restent des cercles à la couleur de leur strate, sans numéro ni nom, et n’apparaissent ni dans la palette végétale ni dans le calendrier de récolte."
       variants: "Variantes montrées"
       variant_retained: "(retenue)"
       variants_hint: "Le projet commun et les éléments propres à cette variante. Coche-en plusieurs : le visiteur passera de l’une à l’autre."

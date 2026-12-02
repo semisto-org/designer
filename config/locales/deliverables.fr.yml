@@ -132,6 +132,7 @@ fr:
         soil: "Analyses de sol"
       palette_title: "Palette végétale"
       palette_intro: "Les plantes du plan : ce qui pousse déjà sur le terrain, puis ce que le projet plante. Touche une plante pour lire sa fiche."
+      palette_intro_species_to_come: "Les plantes qui poussent déjà sur le terrain. Les espèces du projet se choisiront au design détaillé : sur la carte, leurs cercles ont déjà la couleur de leur strate."
       group_existing: "Existant"
       group_project: "Projet"
       plants_count:
@@ -152,6 +153,7 @@ fr:
       sheet_planted_on: "En terre depuis le %{date}"
       sheet_already_there: "Déjà sur le terrain"
       sheet_to_plant: "À planter"
+      sheet_species_to_come: "Son espèce se choisira au design détaillé, parmi celles qui conviennent à cette strate et à cet endroit."
       sheet_adult: "Adulte : %{height} de haut, %{spread} de large"
       sheet_measured: "Mesuré : %{values}"
       sheet_height: "%{value} de haut"
