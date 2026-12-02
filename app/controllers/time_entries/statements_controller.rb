@@ -29,8 +29,12 @@ module TimeEntries
 
       def filters = { billTo: params[:bill_to].presence, from: date(:from)&.iso8601, to: date(:to)&.iso8601 }
 
+      # A four-digit year only: Date.iso8601 also takes « 202612-12-02 »,
+      # which a date field sends while its year is still being typed, and
+      # the page cannot show it.
       def date(key)
-        Date.iso8601(params[key].to_s)
+        value = Date.iso8601(params[key].to_s)
+        value if value.year.between?(1000, 9999)
       rescue Date::Error
         nil
       end
