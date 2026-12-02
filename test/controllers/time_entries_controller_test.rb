@@ -76,4 +76,14 @@ class TimeEntriesControllerTest < ActionDispatch::IntegrationTest
     assert_equal 1, response.parsed_body["reopened"]
     refute @designer.time_entries.last.invoiced?
   end
+
+  test "a date still being typed (a six-digit year) is ignored, not passed to the page" do
+    sign_in_as @designer
+    note
+    get time_statement_path(bill_to: "Semisto", from: "202612-12-02", to: "2026-12-31"), headers: inertia_headers
+    props = response.parsed_body["props"]
+    assert_nil props["filters"]["from"]
+    assert_equal "2026-12-31", props["filters"]["to"]
+    refute_equal "202612-12-02", props["statement"]["period"]["from"]
+  end
 end
