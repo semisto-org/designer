@@ -14,6 +14,8 @@ It has two parts:
 
 The client reads it page by page: the plan full screen, the plant palette (the plan's plants: what already grows on the land, then each variant shown), the harvest calendar of those plants, then the documents, photos and videos, and soil analyses. A numbered plant on the plan opens its sheet (this plant, its variety, its species from the catalogue). So the palette the client sees is the plants drawn on the plan with their species set: a plant without a species, or a palette line never placed, does not reach it. Before publishing, check with `get_map` and `list_features` that every plant of the plan has its species and, for fruit trees, its variety.
 
+After a pre-design, before the detailed design, the planting plan is not chosen yet: the team can hide the species of the plants to come (« Masquer les espèces des plantes en projet », `hides_planned_species` in `get_map`). The client then sees those plants as circles in their strata colour, without number or name, and the palette and harvest calendar list only what already grows. Suggest it when the person publishes a deliverable at that stage, and suggest turning it off once the palette is chosen.
+
 The public view (« Publier ») is a different thing: a plan the client shares freely with friends and neighbours. The deliverable is private. Keep the two apart: never put the deliverable's link where the public one belongs.
 
 ## What goes in

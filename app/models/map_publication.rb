@@ -70,6 +70,12 @@ class MapPublication < ApplicationRecord
       # What is still a project (buildings to come, plants not planted yet):
       # off, the map shows the land as it is today, unless the owner asks.
       "show_planned" => flag.call("show_planned", false),
+      # With the project shown, the plants not in the ground yet stay
+      # anonymous: their strata-coloured circles without number nor species,
+      # and nothing of them in the palette or the harvest calendar. For a
+      # pre-design handed over before the planting plan is drawn
+      # (Michael, 2026-12-02).
+      "hide_planned_species" => flag.call("hide_planned_species", false),
       # The newest drone view (« Vues drone »), off unless the owner asks.
       "show_aerial_view" => flag.call("show_aerial_view", false),
       # The sector analysis around the terrain (sun, winds, views…), to present the design.

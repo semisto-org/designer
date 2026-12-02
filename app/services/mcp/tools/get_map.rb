@@ -149,6 +149,7 @@ module Mcp
             shown_layers: publication.options["feature_layers"], hides_address: publication.options["hide_address"],
             shows_growth: publication.options.fetch("show_growth", true) != false,
             shows_planned: publication.options["show_planned"] == true, variants: shown_variants(publication),
+            hides_planned_species: publication.snapshot["planned_species_hidden"] == true,
             views: publication.views_count, places_tried: publication.trials.count, gardens_started: publication.sourced_users.count,
             note: t("notes.publication")
           }.compact
@@ -171,6 +172,7 @@ module Mcp
             unpublished_at: publication.unpublished_at&.iso8601, stale: publication.stale?,
             available: entitled, marked: contents, views: publication.views_count,
             shows_planned: publication.options["show_planned"] == true, variants: shown_variants(publication),
+            hides_planned_species: publication.snapshot["planned_species_hidden"] == true,
             note: t("notes.deliverable")
           }.compact
         end

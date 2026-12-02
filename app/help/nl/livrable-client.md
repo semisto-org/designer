@@ -15,7 +15,7 @@ Dat is iets anders dan de [openbare weergave](/help/publier-sa-carte): de openba
 
 1. Open in de editor, groep « Uitwisselen », **Publiceren** en dan het tabblad **Klantoplevering**.
 2. Geef haar een titel en een **woordje voor je klant**: wat er in het dossier zit, waar hij in de tuin eerst kan gaan kijken.
-3. Kies wat het plan toont (het ontwerp, de namen van de zones, de analyse van de sectoren…). De netwerken blijven standaard verborgen. Heeft je ontwerp meerdere varianten, vink dan aan welke je klant ziet: hij schakelt ertussen in de legende van het plan. Zonder keuze is het de behouden variant.
+3. Kies wat het plan toont (het ontwerp, de namen van de zones, de analyse van de sectoren…). De netwerken blijven standaard verborgen. Heeft je ontwerp meerdere varianten, vink dan aan welke je klant ziet: hij schakelt ertussen in de legende van het plan. Zonder keuze is het de behouden variant. Lever je een voorontwerp op en komt het plantenpalet pas in het detailontwerp? Vink dan **Soorten van de geplande planten verbergen** aan: je klant ziet de cirkels van de nog te planten planten in de kleur van hun laag, zonder nummer of naam, en het plantenpalet en de oogstkalender tonen alleen wat er al groeit.
 4. Kies **Oplevering publiceren**, kopieer dan de link en stuur hem naar je klant.
 
 Het **plan wordt vastgelegd** op het moment dat je publiceert: je klant ziet nooit een half getekend plan. Verandert het ontwerp, kies dan **Plan van de oplevering bijwerken**: de link blijft dezelfde.

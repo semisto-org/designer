@@ -15,7 +15,7 @@ C'est autre chose que la [vue publique](/help/publier-sa-carte) : la vue publiqu
 
 1. Dans l'éditeur, groupe « Échanger », ouvre **Publier**, puis l'onglet **Livrable client**.
 2. Donne-lui un titre et un **mot pour ton client** : ce que contient le dossier, ce qu'il peut aller voir en premier au jardin.
-3. Choisis ce que montre le plan (le projet, les noms des zones, l'analyse des secteurs…). Les réseaux restent masqués par défaut. Si ton projet a plusieurs variantes, coche celles que voit ton client : il passe de l'une à l'autre dans la légende du plan. Sans choix, c'est la variante retenue.
+3. Choisis ce que montre le plan (le projet, les noms des zones, l'analyse des secteurs…). Les réseaux restent masqués par défaut. Si ton projet a plusieurs variantes, coche celles que voit ton client : il passe de l'une à l'autre dans la légende du plan. Sans choix, c'est la variante retenue. Tu remets un pré-design et la palette végétale viendra au design détaillé ? Coche **Masquer les espèces des plantes en projet** : ton client voit les cercles des plantes à planter à la couleur de leur strate, sans numéro ni nom, et la palette végétale comme le calendrier de récolte ne montrent que ce qui pousse déjà.
 4. **Publier le livrable**, puis copie le lien et envoie-le à ton client.
 
 Le **plan est figé** au moment où tu publies : ton client ne voit jamais un plan à moitié dessiné. Quand le design change, **Mettre à jour le plan du livrable** : le lien reste le même.

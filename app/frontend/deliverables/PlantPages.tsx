@@ -82,7 +82,7 @@ export function PalettePage({ plants, variantId, onOpen }: { plants: Deliverable
     <div className="space-y-6">
       <header className="space-y-2">
         <h2 className="font-serif text-3xl">{t('deliverables.page.palette_title')}</h2>
-        <p className="max-w-2xl text-loam-600">{t('deliverables.page.palette_intro')}</p>
+        <p className="max-w-2xl text-loam-600">{t(plants.speciesToCome ? 'deliverables.page.palette_intro_species_to_come' : 'deliverables.page.palette_intro')}</p>
       </header>
       <GroupSwitch groups={plants.groups} value={group.key} onChange={setGroup} />
       {byStrata.map(([strata, rows]) => (
@@ -207,7 +207,9 @@ export function PlantSheet({ focus, plants, onClose }: { focus: PlantFocus | nul
   const speciesId = focus?.kind === 'plant' ? focus.plant.speciesId : focus?.row.speciesId
   const varietyId = focus?.kind === 'plant' ? focus.plant.varietyId : focus?.row.varietyId
   const strata = (focus?.kind === 'plant' ? focus.plant.strata : focus?.row.strata) ?? 'shrub'
-  const name = focus?.kind === 'plant' ? focus.plant.name : focus?.row.name
+  // A plant to come whose species the team keeps for the detailed design: named by its strata.
+  const speciesToCome = focus?.kind === 'plant' && focus.plant.speciesId == null && !focus.plant.name && !focus.plant.existing && !!plants?.speciesToCome
+  const name = speciesToCome ? strataLabel(strata) : focus?.kind === 'plant' ? focus.plant.name : focus?.row.name
   const species = speciesId != null ? plants?.species[String(speciesId)] : undefined
   const variety = varietyId != null ? plants?.varieties[String(varietyId)] : undefined
   const number = focus?.kind === 'plant' ? focus.plant.number : null
@@ -236,6 +238,7 @@ export function PlantSheet({ focus, plants, onClose }: { focus: PlantFocus | nul
           )}
 
           {focus.kind === 'plant' && <ThisPlant focus={focus} />}
+          {speciesToCome && <p className="text-sm text-loam-700">{t('deliverables.page.sheet_species_to_come')}</p>}
           {focus.kind === 'row' && (
             <div className="space-y-2">
               <p className="text-sm text-loam-700">{t('deliverables.page.sheet_count', { count: t('deliverables.page.plants_count', { count: focus.row.count }) })}</p>

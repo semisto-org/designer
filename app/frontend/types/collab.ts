@@ -126,6 +126,8 @@ export type PublicationOptions = {
   show_zone_names?: boolean
   /** What is still a project (planned elements, plants not planted yet); off by default. */
   show_planned?: boolean
+  /** With the project shown: the plants to come without species nor number (strata colour only), out of the palette and harvest calendar; off by default. */
+  hide_planned_species?: boolean
   /** The newest drone view (drone area); off by default. */
   show_aerial_view?: boolean
   /** The sector analysis around the terrain, to present the design; off by default. */
@@ -307,6 +309,8 @@ export type DeliverablePlants = {
   groups: DeliverablePlantGroup[]
   species: Record<string, DeliverableSpecies>
   varieties: Record<string, DeliverableVariety>
+  /** The plan has plants to come whose species are kept for the detailed design (`hide_planned_species`): not listed. */
+  speciesToCome?: boolean
 }
 
 /** A region layer as the public view receives it: tiles come from our own proxy. */
