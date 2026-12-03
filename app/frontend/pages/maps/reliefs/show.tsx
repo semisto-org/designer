@@ -32,7 +32,7 @@ import type { PaletteItem, PlantingState } from '@/types/plants'
 import { WaterToolCard, WaterToolPicker, type CatchmentInfo, type TracedResult } from '@/relief/WaterToolCard'
 import type { WaterSketch, WaterToolKind } from '@/relief/waterTool'
 import { PresentationTimeControl } from '@/relief/PresentationTimeControl'
-import { GROWTH_YEARS, calendarYear, plantForm, yearsBetween, type GrowingPlantsData, type ScenePlant } from '@/relief/growth'
+import { GROWTH_YEARS, calendarYear, plantForm, seasonOfMonth, yearsBetween, type GrowingPlantsData, type ScenePlant } from '@/relief/growth'
 import type { WalkKey } from '@/relief/scene'
 import { useFlyKeys } from '@/relief/useFlyKeys'
 import { STRATA_COLORS } from '@/map/plants/strataColors'
@@ -214,7 +214,7 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
   const [nivaSettings, setNivaSettings] = useState<NivaSettings>({ lights: { low: false, bar: false }, night: false, camera: 'chase' })
   const [walk, setWalk] = useState<WalkMode>('off')
   const [plantCount, setPlantCount] = useState(0)
-  const [plantsView, setPlantsView] = useState({ on: true, strataColors: false })
+  const [plantsView, setPlantsView] = useState(() => ({ on: true, strataColors: false, dots: readPlantDots() }))
   const [plantInfo, setPlantInfo] = useState<PlantInfo | null>(null)
   // The building clicked (its roof card), and the map's features as edited here.
   const [roofPick, setRoofPick] = useState<BuildingPick | null>(null)
@@ -443,6 +443,7 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
       },
     })
     controller.current = instance
+    instance.plantsView.dots = plantsView.dots
     instance.load().then(() => {
       if (instance.disposed) return
       setView({ ...instance.view })
@@ -535,6 +536,8 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
     if (patch.date && controller.current) {
       const window = controller.current.sunWindow(patch.date)
       next.minutes = Math.min(window.max, Math.max(window.min, next.minutes))
+      // The trees dress for the sun's day, so their shade and their leaves agree.
+      season.setSeason(seasonOfMonth(controller.current.sunLeafMonth(patch.date)))
     }
     if (patch.mode && patch.mode !== 'instant') setDayRunning(false)
     setSunState(next)
@@ -708,6 +711,10 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
       if (!patch.on) setPlantInfo(null)
     }
     if (patch.strataColors !== undefined) c?.setPlantStrataColors(patch.strataColors)
+    if (patch.dots !== undefined) {
+      c?.setPlantDots(patch.dots)
+      writePlantDots(patch.dots)
+    }
   }
 
   // ---- Probe: a click (not a drag) on the terrain; while placing the Niva, sets it down.
@@ -1133,6 +1140,8 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
                       touch={touch}
                       onPlants={(on) => updatePlantsView({ on })}
                       onStrataColors={(on) => updatePlantsView({ strataColors: on })}
+                      dots={plantsView.dots}
+                      onDots={(on) => updatePlantsView({ dots: on })}
                       onWalk={toggleWalk}
                       onMoveWalker={() => controller.current?.moveWalker()}
                       planting={canEdit && !presenting ? (
@@ -1876,4 +1885,13 @@ function PlantingTool({ mapId, onChoose, ...props }: Omit<Parameters<typeof Plan
 }) {
   const { data, loading } = usePlanting(mapId)
   return <PlantingCard mapId={mapId} palette={data?.palette ?? null} loading={loading} onChoose={(item) => onChoose(item, data)} {...props} />
+}
+
+/** Flowers and fruits on the 3D crowns: remembered per browser, so a sober view stays sober for the next meeting. */
+const PLANT_DOTS_KEY = 'relief.plant_dots'
+function readPlantDots(): boolean {
+  try { return window.localStorage.getItem(PLANT_DOTS_KEY) !== 'off' } catch { return true }
+}
+function writePlantDots(on: boolean) {
+  try { window.localStorage.setItem(PLANT_DOTS_KEY, on ? 'on' : 'off') } catch { /* private mode: not remembered */ }
 }

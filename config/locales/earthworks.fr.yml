@@ -78,6 +78,8 @@ fr:
       tip_stakes: "Sur place, plante un piquet à chaque coin et marque le niveau du plateau au cordeau : tu verras la terre à enlever et celle à apporter avant le premier coup de pelle."
       hint: "Calculé sur le relief du terrain, talus compris. Décape d'abord la terre végétale et remets-la sur la terrasse finie."
     receiver:
+      height_needed_title: "Il lui manque une hauteur"
+      height_needed: "Donne-lui une hauteur dans sa fiche : sans elle, Terranova ne sait pas combien de terre elle demande, et la vue 3D lui prête une hauteur moyenne."
       title: "Terre reçue"
       needs: "Elle demande %{volume} de terre."
       empty: "Aucun trou ne lui envoie de terre pour l'instant. Choisis cette destination dans la fiche d'une mare, d'une baissière ou d'un chemin encaissé."

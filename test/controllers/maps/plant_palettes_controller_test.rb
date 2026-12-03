@@ -191,6 +191,24 @@ class Maps::PlantPalettesControllerTest < ActionDispatch::IntegrationTest
     assert_equal "unknown", planted.reload.properties["planted_on_precision"]
   end
 
+  test "a chosen planting day goes on every selected plant, never a day still to come" do
+    fresh = @map.features.create!(layer: "plants", kind: "plant", geometry: point, properties: { "species_id" => @apple.id })
+    planted = @map.features.create!(layer: "plants", kind: "plant", geometry: point, properties: { "species_id" => @apple.id, "planted_on" => "2020-03-01", "planted_on_precision" => "unknown" })
+    sign_in_as users(:michael)
+
+    day = (Date.current - 3).iso8601
+    post batch_map_plant_palette_path(@map), params: { batch: { plant_ids: [ fresh.id, planted.id ], change: "planted", value: "on:#{day}" } }, as: :json
+    assert_response :success
+    assert_equal [ day, day ], [ fresh.reload, planted.reload ].map { _1.properties["planted_on"] }
+    assert_nil planted.properties["planted_on_precision"]
+
+    post undo_batch_map_plant_palette_path(@map), params: { undo: response.parsed_body["undo"] }, as: :json
+    assert_equal "2020-03-01", planted.reload.properties["planted_on"]
+
+    post batch_map_plant_palette_path(@map), params: { batch: { plant_ids: [ fresh.id ], change: "planted", value: "on:#{(Date.current + 2).iso8601}" } }, as: :json
+    assert_response :unprocessable_entity
+  end
+
   test "deleting species takes them out of the palette and trashes their plants, until undone" do
     item = @map.palette_items.create!(species: @apple, role: "food", supplier: "Pépinière du Bocq")
     plant = @map.features.find_by!(kind: "plant")

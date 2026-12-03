@@ -507,6 +507,11 @@ nl:
       sensitive: "Netwerken: nooit geëxporteerd of gepubliceerd zonder je toestemming."
       labels: Namen op de kaart
       labels_on_hover: bij aanwijzen
+      crowns: Kruinen van de planten
+      crowns_points_only: alleen punten
+      water_focus: Alleen het water
+      water_focus_off: Alles weer tonen
+      water_focus_hint: Laat alleen de waterelementen op de kaart zien, om aan het waterontwerp te werken.
       soil:
         bioindicators: Bio-indicatoren
         samples: Bodemstaalnamepunten

@@ -26,6 +26,9 @@ const TIPS: Record<string, string> = { pond: 'tip_pond', swale: 'tip_swale', pat
  * much of it topsoil, where each part goes), or « Terre reçue » of a mound,
  * a raised bed or a zone (which holes feed it, room left).
  */
+/** Raised by their height: without one, no soil to ask for (the 3D view guesses one). */
+const HEIGHTED_KINDS = ['mound', 'raised_bed']
+
 export default function EarthworksSection({ feature }: { feature: MapFeature }) {
   const { balance, byId } = useEarthworks()
   const receiver = balance.receivers.find((r) => r.id === feature.properties.id)
@@ -40,6 +43,15 @@ export default function EarthworksSection({ feature }: { feature: MapFeature }) 
     )
   }
   if (isDiggable(feature.properties.kind)) return <DigSection feature={feature} balance={balance} byId={byId} />
+  // A mound without a height does nothing yet: say what it lacks (Eric, « il ne fait rien »).
+  if (HEIGHTED_KINDS.includes(feature.properties.kind) && !(Number(feature.properties.height_m) > 0)) {
+    return (
+      <section className="space-y-1 rounded-2xl border border-humus-200 bg-humus-50 p-3 text-sm text-loam-800">
+        <p className="flex items-center gap-1.5 font-semibold"><Shovel className="h-4 w-4 text-clay-700" />{t('earthworks.receiver.height_needed_title')}</p>
+        <p>{t('earthworks.receiver.height_needed')}</p>
+      </section>
+    )
+  }
   return receiver ? <ReceiverSection feature={feature} receiver={receiver} balance={balance} byId={byId} /> : null
 }
 

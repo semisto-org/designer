@@ -203,6 +203,8 @@ fr:
       privacy: "Confidentialité"
       hide_networks: "Masquer les réseaux (eau, gaz, électricité, internet)"
       hide_address: "Masquer l'adresse et les parcelles"
+      hide_place: "Ne pas dire où est le lieu"
+      hide_place_hint: "Le plan est posé sur du papier, sans photo ni 3D, et déplacé de quelques kilomètres. Pense aussi à donner un titre qui ne nomme pas le lieu."
       show_notes: "Afficher les notes des éléments"
       situation: "Ce que la carte montre"
       show_planned: "Montrer aussi le projet"

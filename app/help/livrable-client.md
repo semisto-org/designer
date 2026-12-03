@@ -15,14 +15,14 @@ C'est autre chose que la [vue publique](/help/publier-sa-carte) : la vue publiqu
 
 1. Dans l'éditeur, groupe « Échanger », ouvre **Publier**, puis l'onglet **Livrable client**.
 2. Donne-lui un titre et un **mot pour ton client** : ce que contient le dossier, ce qu'il peut aller voir en premier au jardin.
-3. Choisis ce que montre le plan (le projet, les noms des zones, l'analyse des secteurs…). Les réseaux restent masqués par défaut. Si ton projet a plusieurs variantes, coche celles que voit ton client : il passe de l'une à l'autre dans la légende du plan. Sans choix, c'est la variante retenue. Tu remets un pré-design et la palette végétale viendra au design détaillé ? Coche **Masquer les espèces des plantes en projet** : ton client voit les cercles des plantes à planter à la couleur de leur strate, sans numéro ni nom, et la palette végétale comme le calendrier de récolte ne montrent que ce qui pousse déjà.
+3. Choisis ce que montre le plan (le projet, les noms des zones, l'analyse des secteurs…). Les réseaux restent masqués par défaut. Si ton projet a plusieurs variantes, coche celles que voit ton client : il passe de l'une à l'autre dans la légende du plan. Sans choix, c'est la variante retenue. Tu remets un pré-design et la palette végétale viendra au design détaillé ? Coche **Masquer les espèces des plantes en projet** : ton client voit les cercles des plantes à planter à la couleur de leur strate, sans numéro ni nom, et la palette végétale comme le calendrier du jardin ne montrent que ce qui pousse déjà.
 4. **Publier le livrable**, puis copie le lien et envoie-le à ton client.
 
 Le **plan est figé** au moment où tu publies : ton client ne voit jamais un plan à moitié dessiné. Quand le design change, **Mettre à jour le plan du livrable** : le lien reste le même.
 
 ## Ce que lit ton client
 
-Le livrable se lit page par page : la **Carte** en plein écran, la **Palette végétale** (les plantes du plan, l'existant puis chaque variante), le **Calendrier de récolte** (ce que le jardin donnera, mois par mois), puis les **Documents**, les **Photos et vidéos** et les **Analyses de sol** quand tu en coches. Sur la carte, les numéros des plantes sont dans leurs pastilles ; un clic sur l'une ouvre sa fiche : ce plant (planté ou à planter, sa taille adulte), sa variété et son espèce.
+Le livrable se lit page par page : la **Carte** en plein écran, la **Palette végétale** (les plantes du plan, l'existant puis chaque variante), le **Calendrier du jardin** (ce que le jardin donnera, ce qui fleurit et quand tailler, mois par mois), puis les **Documents**, les **Photos et vidéos** et les **Analyses de sol** quand tu en coches. Sur la carte, les numéros des plantes sont dans leurs pastilles ; un clic sur l'une ouvre sa fiche : ce plant (planté ou à planter, sa taille adulte), sa variété et son espèce.
 
 ## Choisir les fichiers
 

@@ -15,6 +15,7 @@ import { ZoneCard } from '@/map/layout/ZoneLayer'
 import { PRIORITY } from '@/map/layout/zones'
 
 const MOBILE = '(max-width: 767px)'
+const FINE_POINTER = '(hover: hover) and (pointer: fine)'
 
 type Query = {
   id: number
@@ -26,8 +27,9 @@ type Query = {
 }
 
 /**
- * "What is here?": a click on the map, outside any feature and any tool,
- * with at least one identifiable data layer shown, opens a popup (a bottom
+ * "What is here?": a right-click on the map (a tap on a touch screen),
+ * outside any feature and any tool, with at least one identifiable data
+ * layer shown, opens a popup (a bottom
  * sheet on phones) with what each layer says at that point. A double-click
  * zooms and opens nothing.
  */
@@ -79,6 +81,22 @@ export default function IdentifyOverlay() {
           if (error.name === 'AbortError') return
           setQuery((q) => (q?.id === id ? { ...q, failed: true } : q))
         })
+    }
+    // With a mouse, a click is for moving the map and choosing: the data
+    // under the pointer comes on demand, by a right-click (Eric, 3 December
+    // 2026). On a touch screen a drag pans, so a tap still reads.
+    if (window.matchMedia(FINE_POINTER).matches) {
+      const onContext = (event: MapMouseEvent) => {
+        event.preventDefault()
+        onClick(event)
+      }
+      const onPlain = () => close()
+      instance.on('contextmenu', onContext)
+      instance.on('click', onPlain)
+      return () => {
+        instance.off('contextmenu', onContext)
+        instance.off('click', onPlain)
+      }
     }
     // A double-click only zooms: it must not open the popup too.
     return onSingleClick(instance, onClick)

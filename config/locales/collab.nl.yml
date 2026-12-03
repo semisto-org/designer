@@ -200,6 +200,8 @@ nl:
       privacy: Privacy
       hide_networks: De netwerken verbergen (water, gas, elektriciteit, internet)
       hide_address: Het adres en de percelen verbergen
+      hide_place: Niet zeggen waar de plek ligt
+      hide_place_hint: "Het plan staat op papier, zonder foto of 3D, en is een paar kilometer verschoven. Geef het ook een titel die de plek niet noemt."
       show_notes: De notities van de elementen tonen
       situation: Wat de kaart toont
       show_planned: Ook het ontwerp tonen

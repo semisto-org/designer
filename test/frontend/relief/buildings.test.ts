@@ -108,3 +108,26 @@ test('a low drawn shed keeps its own height under the guessed minimum', () => {
   const [volume] = buildingLayer(meta, [drawn], { original: ground, ground, surface: null }).volumes
   assert.ok(Math.abs(volume.height - 1.5) < 1e-6)
 })
+
+test('a wall drawn as a line stands as thin blocks at its height, beside the buildings', () => {
+  const line = [[4.9, 50.3], [4.9001, 50.3], [4.9001, 50.3001]]
+  const walls = drawnBuildings([{ geometry: { type: 'LineString', coordinates: line }, properties: { id: 7, kind: 'wall', height_m: 1.6, material: 'dry_stone' } }])
+  assert.equal(walls.length, 2, 'one block per segment')
+  assert.ok(walls.every((w) => w.kind === 'wall' && w.height === 1.6 && w.id.startsWith('drawn-wall-7-')))
+  // Half a metre thick (dry stone): the first segment runs east, its block is 0.5 m north-south.
+  const lats = walls[0].rings[0].map((p) => p[1])
+  assert.ok(Math.abs((Math.max(...lats) - Math.min(...lats)) * 110_540 - 0.5) < 0.01)
+  const house = drawnBuildings([{ geometry: { type: 'Polygon', coordinates: [[[4.9, 50.3], [4.9002, 50.3], [4.9002, 50.3002], [4.9, 50.3002], [4.9, 50.3]]] }, properties: { id: 8, kind: 'building' } }])
+  const merged = mergeBuildings([], [...house, ...walls])
+  assert.equal(merged.length, 3, 'a wall never replaces a building')
+})
+
+test('a greenhouse keeps its covering, to be drawn see-through', () => {
+  const ring = [[4.9, 50.3], [4.9001, 50.3], [4.9001, 50.3001], [4.9, 50.3001], [4.9, 50.3]]
+  const [glass] = drawnBuildings([{ geometry: { type: 'Polygon', coordinates: [ring] }, properties: { id: 9, kind: 'greenhouse', covering: 'glass' } }])
+  assert.equal(glass.glazing, 'glass')
+  const [plain] = drawnBuildings([{ geometry: { type: 'Polygon', coordinates: [ring] }, properties: { id: 10, kind: 'greenhouse' } }])
+  assert.equal(plain.glazing, 'polycarbonate', 'its default covering')
+  const [shed] = drawnBuildings([{ geometry: { type: 'Polygon', coordinates: [ring] }, properties: { id: 11, kind: 'shed' } }])
+  assert.equal(shed.glazing, undefined)
+})

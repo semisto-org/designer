@@ -75,6 +75,8 @@ nl:
       tip_stakes: "Zet ter plaatse een paaltje op elke hoek en markeer het niveau van het plateau met een koord: zo zie je de grond die weg moet en die erbij moet, nog voor de eerste schep."
       hint: Berekend op het reliëf van het terrein, taluds inbegrepen. Schraap eerst de bovengrond af en leg die terug op het afgewerkte terras.
     receiver:
+      height_needed_title: Er ontbreekt een hoogte
+      height_needed: "Geef het een hoogte in de fiche: zonder hoogte weet Terranova niet hoeveel aarde het nodig heeft, en de 3D-weergave geeft het een gemiddelde hoogte."
       title: Ontvangen grond
       needs: Ze vraagt %{volume} grond.
       empty: Nog geen enkel gat stuurt er grond naartoe. Kies deze bestemming in de fiche van een poel, een wadi of een verdiept pad.

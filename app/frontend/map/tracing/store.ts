@@ -25,7 +25,16 @@ export function initTracing(mapId: number) {
   } catch {
     saved = null
   }
-  state = { mapId, sheet: isSheet(saved) ? saved : null }
+  // The sheets' card was retired (it doubled the layers, Eric and Michael,
+  // 3 December 2026): every sheet shows, and an old choice is forgotten.
+  state = { mapId, sheet: null }
+  if (isSheet(saved)) {
+    try {
+      window.localStorage.removeItem(storageKey(mapId))
+    } catch {
+      // Blocked storage: nothing to forget.
+    }
+  }
   emit()
 }
 

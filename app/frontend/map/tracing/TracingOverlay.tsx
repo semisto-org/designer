@@ -1,12 +1,9 @@
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { t } from '@/lib/i18n'
 import { useEditor } from '@/map/editor/EditorContext'
-import { deferred } from '@/map/panels/deferred'
 import { usePresentRender } from '@/map/presentation/render'
-import { sheetCounts, sheetOf, sheetRank, TRACING_STATE, type Sheet } from './sheets'
+import { sheetOf, sheetRank, TRACING_STATE, type Sheet } from './sheets'
 import { initTracing, setSheet, useSheet } from './store'
-
-const TracingCard = deferred(() => import('./TracingCard'), 'none')
 
 /**
  * Always mounted in the editor. Hands the sheet on the table to the map's
@@ -37,9 +34,8 @@ export default function TracingOverlay() {
 
   useSheetFollowsWork(designing ? sheet : null)
 
-  const counts = useMemo(() => sheetCounts(editor.features), [editor.features])
-  if (editor.mode !== 'project' || render) return null
-  return <TracingCard counts={counts} />
+  // The sheets' card is retired: the layers already show and hide what is drawn.
+  return null
 }
 
 /**

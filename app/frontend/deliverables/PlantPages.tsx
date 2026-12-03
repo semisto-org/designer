@@ -125,32 +125,47 @@ function Thumb({ photo, strata }: { photo: Pick<SpeciesPhoto, 'cardUrl'> | null;
   )
 }
 
-/** « Calendrier de récolte »: the twelve months, one line per plant that gives something, this month circled. */
+/** The three readings of the year: what one picks, what flowers, what one prunes (Eric, 3 December 2026: never two on one line). */
+type CalendarView = 'harvest' | 'flowering' | 'care'
+const VIEWS: Record<CalendarView, { months: (row: DeliverablePlantRow) => number[]; cell: string; legend: string; empty: string }> = {
+  harvest: { months: (row) => row.harvestMonths, cell: 'bg-humus-400', legend: 'deliverables.page.harvest_legend', empty: 'deliverables.page.harvest_empty' },
+  flowering: { months: (row) => row.floweringMonths, cell: 'bg-prune-300', legend: 'deliverables.page.flowering_legend', empty: 'deliverables.page.flowering_empty' },
+  care: { months: (row) => row.pruningMonths ?? [], cell: 'bg-leaf-400', legend: 'deliverables.page.pruning_legend', empty: 'deliverables.page.care_empty' },
+}
+
+/** « Calendrier du jardin »: the twelve months, one line per plant, harvests, flowerings or care apart, this month circled. */
 export function HarvestPage({ plants, variantId, onOpen }: { plants: DeliverablePlants; variantId: number | null; onOpen: (row: DeliverablePlantRow) => void }) {
   const [group, setGroup] = useGroup(plants.groups, variantId)
+  const [view, setView] = useState<CalendarView>('harvest')
   const [month] = useState(() => new Date().getMonth() + 1)
-  const rows = (group?.rows ?? []).filter((row) => row.harvestMonths.length > 0)
+  const reading = VIEWS[view]
+  const rows = (group?.rows ?? []).filter((row) => reading.months(row).length > 0)
   // On a phone the twelve months do not fit: open the table on this month.
   const scroller = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const box = scroller.current
     const now = box?.querySelector<HTMLElement>('[data-now]')
     if (box && now && box.scrollWidth > box.clientWidth) box.scrollLeft = Math.max(0, now.offsetLeft - box.clientWidth / 2)
-  }, [group])
+  }, [group, view])
   return (
     <div className="space-y-6">
       <header className="space-y-2">
         <h2 className="font-serif text-3xl">{t('deliverables.page.harvest_title')}</h2>
-        <p className="max-w-2xl text-loam-600">{t('deliverables.page.harvest_intro')}</p>
+        <p className="max-w-2xl text-loam-600">{t(`deliverables.page.calendar_intro.${view}`)}</p>
       </header>
-      {group && <GroupSwitch groups={plants.groups} value={group.key} onChange={setGroup} />}
+      <div className="flex flex-wrap items-center gap-3">
+        {group && <GroupSwitch groups={plants.groups} value={group.key} onChange={setGroup} />}
+        <Segmented
+          value={view} onChange={setView} label={t('deliverables.page.calendar_views')}
+          options={(['harvest', 'flowering', 'care'] as const).map((value) => ({ value, label: t(`deliverables.page.calendar_view.${value}`) }))}
+        />
+      </div>
       <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-loam-600">
-        <span className="inline-flex items-center gap-1.5"><span aria-hidden className="h-2 w-4 rounded-full bg-humus-400" />{t('deliverables.page.harvest_legend')}</span>
-        <span className="inline-flex items-center gap-1.5"><span aria-hidden className="h-2 w-4 rounded-full bg-prune-200" />{t('deliverables.page.flowering_legend')}</span>
+        <span className="inline-flex items-center gap-1.5"><span aria-hidden className={clsx('h-2 w-4 rounded-full', reading.cell)} />{t(reading.legend)}</span>
         <span className="inline-flex items-center gap-1.5"><span aria-hidden className="h-4 w-4 rounded ring-2 ring-leaf-600" />{t('deliverables.page.harvest_now', { month: monthName(month) })}</span>
       </p>
       {rows.length === 0 ? (
-        <p className="text-loam-600">{t('deliverables.page.harvest_empty')}</p>
+        <p className="text-loam-600">{t(reading.empty)}</p>
       ) : (
         <div ref={scroller} className="overflow-x-auto rounded-2xl bg-white p-3 shadow-sm ring-1 ring-loam-900/10 sm:p-4">
           <table className="w-full min-w-[40rem] table-fixed border-separate border-spacing-x-0.5 border-spacing-y-1 text-sm">
@@ -165,34 +180,37 @@ export function HarvestPage({ plants, variantId, onOpen }: { plants: Deliverable
               </tr>
             </thead>
             <tbody>
-              {rows.map((row) => (
-                <tr key={row.key}>
-                  <th scope="row" className="sticky left-0 z-10 bg-white pr-2 text-left font-normal">
-                    <RowButton onClick={() => onOpen(row)} className="items-center gap-2 px-1 py-0.5">
-                      <span aria-hidden className="h-3 w-3 shrink-0 rounded-full" style={{ background: colorOf(row.strata) }} />
-                      <span className="min-w-0">
-                        <span className="block truncate font-medium text-loam-900">{rowName(row)}</span>
-                        {row.productionStartYear != null && row.productionStartYear > 1 && (
-                          <span className="block truncate text-loam-500">{t('deliverables.page.harvest_from', { after: t('plants.units.after_years', { count: row.productionStartYear }) })}</span>
-                        )}
-                      </span>
-                    </RowButton>
-                  </th>
-                  {MONTH_KEYS.map((key, i) => {
-                    const harvest = row.harvestMonths.includes(i + 1)
-                    const flower = row.floweringMonths.includes(i + 1)
-                    return (
-                      <td key={key} className={clsx('h-7 rounded', harvest ? 'bg-humus-400' : flower ? 'bg-prune-200' : 'bg-loam-100', i + 1 === month && 'ring-2 ring-inset ring-leaf-600')}>
-                        <span className="sr-only">{harvest ? `${monthName(i + 1)} : ${t('deliverables.page.harvest_legend')}` : flower ? `${monthName(i + 1)} : ${t('deliverables.page.flowering_legend')}` : ''}</span>
-                      </td>
-                    )
-                  })}
-                </tr>
-              ))}
+              {rows.map((row) => {
+                const months = reading.months(row)
+                return (
+                  <tr key={row.key}>
+                    <th scope="row" className="sticky left-0 z-10 bg-white pr-2 text-left font-normal">
+                      <RowButton onClick={() => onOpen(row)} className="items-center gap-2 px-1 py-0.5">
+                        <span aria-hidden className="h-3 w-3 shrink-0 rounded-full" style={{ background: colorOf(row.strata) }} />
+                        <span className="min-w-0">
+                          <span className="block truncate font-medium text-loam-900">{rowName(row)}</span>
+                          {view === 'harvest' && row.productionStartYear != null && row.productionStartYear > 1 && (
+                            <span className="block truncate text-loam-500">{t('deliverables.page.harvest_from', { after: t('plants.units.after_years', { count: row.productionStartYear }) })}</span>
+                          )}
+                        </span>
+                      </RowButton>
+                    </th>
+                    {MONTH_KEYS.map((key, i) => {
+                      const on = months.includes(i + 1)
+                      return (
+                        <td key={key} className={clsx('h-7 rounded', on ? reading.cell : 'bg-loam-100', i + 1 === month && 'ring-2 ring-inset ring-leaf-600')}>
+                          <span className="sr-only">{on ? `${monthName(i + 1)} : ${t(reading.legend)}` : ''}</span>
+                        </td>
+                      )
+                    })}
+                  </tr>
+                )
+              })}
             </tbody>
           </table>
         </div>
       )}
+      {view === 'care' && <p className="max-w-2xl text-sm text-loam-600">{t('deliverables.page.care_note')}</p>}
     </div>
   )
 }

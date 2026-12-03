@@ -441,6 +441,11 @@ fr:
       sensitive: "Réseaux : jamais exportés ni publiés sans ton accord."
       labels: "Noms sur la carte"
       labels_on_hover: "au survol"
+      crowns: "Couronnes des plantes"
+      crowns_points_only: "points seuls"
+      water_focus: "Seulement l'eau"
+      water_focus_off: "Tout réafficher"
+      water_focus_hint: "Ne garde que les éléments de l'eau sur la carte, pour travailler son design."
       soil:
         bioindicators: "Bio-indicatrices"
         samples: "Points de prélèvement de sol"

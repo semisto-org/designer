@@ -21,6 +21,8 @@ export type DrawingState = {
   hiddenSoil: string[]
   /** Names written on the map (plants, zones, elements) hidden: they show on hover only. */
   labelsHidden: boolean
+  /** Plant crowns and their shade hidden: the plants as points only, to place them over a drone view. */
+  crownsHidden: boolean
   tool: DrawingTool
   shapeEditId: number | null
   /** Where the edit was asked from, and goes back to once done: a plant's card or the inspector. */
@@ -37,7 +39,7 @@ export type DrawingState = {
   pickerLayer: string | null
 }
 
-let state: DrawingState = { mapId: null, hiddenLayers: [], hiddenKinds: [], hiddenStrata: [], hiddenSoil: [], labelsHidden: false, tool: null, shapeEditId: null, shapeEditFrom: 'inspector', shapeEditTool: 'move', shownTag: null, pickerLayer: null }
+let state: DrawingState = { mapId: null, hiddenLayers: [], hiddenKinds: [], hiddenStrata: [], hiddenSoil: [], labelsHidden: false, crownsHidden: false, tool: null, shapeEditId: null, shapeEditFrom: 'inspector', shapeEditTool: 'move', shownTag: null, pickerLayer: null }
 const listeners = new Set<() => void>()
 
 export const drawingStore = {
@@ -63,13 +65,27 @@ const storageKey = (mapId: number, list: HiddenList = 'layers') => `designer:map
 // The former « Version » picker's key: the tag a viewer chose stays chosen.
 const shownTagKey = (mapId: number) => `designer:map:${mapId}:version`
 const labelsKey = (mapId: number) => `designer:map:${mapId}:labels-hidden`
+const crownsKey = (mapId: number) => `designer:map:${mapId}:crowns-hidden`
 
-function readLabelsHidden(mapId: number): boolean {
+function readFlag(key: string): boolean {
   try {
-    return window.localStorage.getItem(labelsKey(mapId)) === '1'
+    return window.localStorage.getItem(key) === '1'
   } catch {
     return false
   }
+}
+
+function writeFlag(key: string, on: boolean) {
+  try {
+    if (on) window.localStorage.setItem(key, '1')
+    else window.localStorage.removeItem(key)
+  } catch {
+    // Private mode or blocked storage: the choice lasts for this visit only.
+  }
+}
+
+function readLabelsHidden(mapId: number): boolean {
+  return readFlag(labelsKey(mapId))
 }
 
 function readList(mapId: number, list: HiddenList): string[] {
@@ -102,7 +118,7 @@ export function initDrawingState(mapId: number) {
   }
   drawingStore.set({
     mapId, hiddenLayers: hidden, hiddenKinds: readList(mapId, 'kinds'), hiddenStrata: readList(mapId, 'strata'), hiddenSoil: readList(mapId, 'soil'),
-    labelsHidden: readLabelsHidden(mapId), tool: null, shapeEditId: null, shownTag, pickerLayer: null,
+    labelsHidden: readLabelsHidden(mapId), crownsHidden: readFlag(crownsKey(mapId)), tool: null, shapeEditId: null, shownTag, pickerLayer: null,
   })
 }
 
@@ -150,6 +166,12 @@ export function setLabelsHidden(labelsHidden: boolean) {
   }
 }
 
+/** Hides the plant crowns and their shade (points only, to place plants over a drone view), or shows them again; remembered per map. */
+export function setCrownsHidden(crownsHidden: boolean) {
+  drawingStore.set({ crownsHidden })
+  if (state.mapId != null) writeFlag(crownsKey(state.mapId), crownsHidden)
+}
+
 /** Adds or removes one value of a hidden list. */
 export const toggled = (list: string[], value: string) => (list.includes(value) ? list.filter((v) => v !== value) : [...list, value])
 
@@ -163,6 +185,7 @@ export function revealForDrawing(layer: string, kind?: string) {
 /** « Tout afficher »: every layer, kind, strata, soil marker and name again. */
 export function showEverything() {
   setLabelsHidden(false)
+  setCrownsHidden(false)
   setHiddenLayers([])
   setHiddenKinds([])
   setHiddenStrata([])

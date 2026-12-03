@@ -2,6 +2,7 @@ import clsx from 'clsx'
 import { ChevronUp, Layers, RotateCcw, Sprout, Tag, Trash2, X } from 'lucide-react'
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import { strataLabel } from '@/components/plants/format'
+import { Button } from '@/components/ui/Button'
 import { t } from '@/lib/i18n'
 import { StrataDot } from '@/map/plants/strata'
 import { STRATA_ORDER } from '@/palette/table'
@@ -94,6 +95,7 @@ export function BatchBar({ kind, count, busy, onApply, onClear }: Props) {
         {(close) => (
           <>
             {STATES.map((state) => <Item key={state} onClick={() => { close(); onApply('planted', state) }}>{t(`plant_palette.batch.states.${state}`)}</Item>)}
+            <PlantedOn onPick={(day) => { close(); onApply('planted', `on:${day}`) }} />
             <p className="max-w-[16rem] px-2 pt-2 text-sm text-loam-500">{t('plant_palette.batch.state_hint')}</p>
           </>
         )}
@@ -151,7 +153,8 @@ export function BatchToast({ message, onUndo, onClose, busy }: { message: string
 function Dock({ label, live = false, children }: { label: string; live?: boolean; children: ReactNode }) {
   return (
     <div
-      role={live ? 'status' : 'toolbar'} aria-label={label}
+      // The My Bar steps aside while the page's own bar shows.
+      data-page-bar role={live ? 'status' : 'toolbar'} aria-label={label}
       className="fixed inset-x-4 bottom-4 z-40 flex flex-wrap items-center gap-1 rounded-2xl bg-prune-900 px-2 py-2 text-sm text-white shadow-xl ring-1 ring-black/10 sm:inset-x-auto sm:left-1/2 sm:max-w-[calc(100vw-2rem)] sm:-translate-x-1/2 sm:rounded-full print:hidden"
     >
       {children}
@@ -190,6 +193,31 @@ function Menu({ icon, label, disabled, children }: { icon: ReactNode; label: str
       )}
     </div>
   )
+}
+
+/** « En terre le… »: a day chosen (today at most), for plants put in a few days ago. */
+function PlantedOn({ onPick }: { onPick: (day: string) => void }) {
+  const today = localDay(new Date())
+  const [day, setDay] = useState(today)
+  return (
+    <form
+      className="mt-1 flex items-center gap-2 border-t border-loam-100 px-2 pt-2"
+      onSubmit={(event) => { event.preventDefault(); if (day && day <= today) onPick(day) }}
+    >
+      <label className="flex items-center gap-2 text-sm">
+        <span className="whitespace-nowrap">{t('plant_palette.batch.states.chosen_day')}</span>
+        <input
+          type="date" value={day} max={today} onChange={(event) => setDay(event.target.value)}
+          className="rounded-lg border border-loam-200 px-2 py-1 text-sm"
+        />
+      </label>
+      <Button type="submit" size="sm" disabled={!day || day > today}>{t('plant_palette.batch.states.chosen_day_apply')}</Button>
+    </form>
+  )
+}
+
+function localDay(date: Date): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
 }
 
 function Item({ onClick, children }: { onClick: () => void; children: ReactNode }) {

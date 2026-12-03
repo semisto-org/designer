@@ -18,6 +18,16 @@ class Maps::PhotoRenderingsControllerTest < ActionDispatch::IntegrationTest
     post map_photo_renderings_path(@map, @photo), params: { style: "watercolor", input: upload("terrain.jpg"), **params }, headers: json_headers
   end
 
+  test "a rendering whose job was lost fails once long past its deadline, so the wand comes back" do
+    sign_in_as users(:michael)
+    ask
+    rendering = PhotoRendering.find(response.parsed_body["id"])
+    rendering.update_columns(created_at: 20.minutes.ago)
+    get map_photo_renderings_path(@map, @photo), headers: json_headers
+    assert_equal [ "failed" ], response.parsed_body["renderings"].map { |r| r["status"] }
+    assert_equal "timeout", rendering.reload.error_code
+  end
+
   test "an editor asks for an image, then follows it until it is done" do
     sign_in_as users(:michael)
     assert_enqueued_with(job: PhotoRenderingJob) { ask(sketch_id: @sketch.id, instructions: "orange = sentier") }

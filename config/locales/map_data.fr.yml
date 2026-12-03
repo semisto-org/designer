@@ -33,7 +33,7 @@ fr:
         one: "1 couche affichée"
         other: "%{count} couches affichées"
       group_count: "%{on} / %{total}"
-      identify_hint: "Touche la carte pour lire les données des couches affichées."
+      identify_hint: "Clic droit sur la carte (un simple toucher sur téléphone) : ce que disent les couches affichées à cet endroit."
       empty: "Aucune couche de données n'est disponible pour cette région."
       # Computed from this terrain's own relief, the same grid as the 3D view (ReliefOverlaySection).
       relief:
@@ -209,6 +209,7 @@ fr:
     locate:
       invalid: "Position invalide."
     geocode:
+      coordinates: "Coordonnées GPS"
       unavailable: "La recherche d'adresse ne répond pas pour le moment. Réessaie dans un instant."
       rate_limited: "Trop de recherches d'affilée. Patiente un instant."
     parcels:

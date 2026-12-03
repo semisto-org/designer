@@ -70,6 +70,10 @@ module Providers
       raise Unavailable, "not configured" unless available?
       query = query.to_s.squish.first(MAX_LENGTH)
       return [] if query.length < MIN_LENGTH
+      # Coordinates typed or pasted (a GPS, Google Maps): the point itself, no provider asked.
+      if (point = Coordinates.parse(query))
+        return [ Result.new(label: Coordinates.label(*point), detail: I18n.t("map_data.geocode.coordinates"), lng: point[1], lat: point[0], bbox: nil, zoom: 19) ]
+      end
 
       adapters = [ *regional_adapters(query, region), @adapter, @fallback ].compact
       key = [ "map_data/geocode", adapters.map { |a| a.class.name.demodulize }.join("+"), region&.id, Digest::SHA1.hexdigest(query.downcase) ].join("/")

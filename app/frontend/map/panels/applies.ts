@@ -87,5 +87,6 @@ export function appliesToEarthworks(feature: MapFeature): boolean {
 export function appliesToTracing(feature: MapFeature): boolean {
   const p = feature.properties
   if (p.status === 'rejected' || p.kind === 'sector' || p.kind === 'permaculture_zone') return false
-  return p.kind === 'bubble' || p.layer === 'notes' || (p.layer === 'drawings' && ['zone', 'line', 'point'].includes(p.kind))
+  // A bubble's functions; the sheet choice of notes and zones left with the sheets' card.
+  return p.kind === 'bubble'
 }

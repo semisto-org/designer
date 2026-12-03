@@ -46,6 +46,7 @@ const PARTICLES = 5000
 // The roof of a building « En projet »: the plum of the brand, lightened.
 const PLANNED_ROOF_COLOR = '#b9a9c9'
 const WALL_COLOR = '#d8cfc0'
+const GLASS_COLOR = '#dfeee8'
 const DAY_SKY = '#e3e9e4'
 const NIGHT_SKY = '#0a1220'
 /** Cold-air mist: puffs, and fainter puffs trailing each one. */
@@ -203,6 +204,7 @@ export class ReliefScene {
   private plantYear = 0
   private plantMonth: number | null = null
   private plantColors: Record<PlantStrata, string> | null = null
+  private plantDots = true
   private plantsOn = true
   private walk: {
     x: number
@@ -548,6 +550,7 @@ ${OVERLAY_MIX}`)
       if (!indices.length) return null
       const made = new PlantLayer(indices.map((i) => plants[i]), Float32Array.from(indices, (i) => altitudes[i]), { ghost })
       made.group.visible = this.plantsOn
+      made.setDots(this.plantDots)
       this.scene.add(made.group)
       return made
     }
@@ -577,6 +580,12 @@ ${OVERLAY_MIX}`)
     for (const layer of this.plantLayers()) layer.setColors(colors)
   }
 
+  /** Flowers and fruits on the crowns, or sober trees without them. */
+  setPlantDots(on: boolean) {
+    this.plantDots = on
+    for (const layer of this.plantLayers()) layer.setDots(on)
+  }
+
   /** The plants as they look in `month` (1 = 1 January … 13 = 31 December). */
   setPlantMonth(month: number) {
     this.plantMonth = month
@@ -603,6 +612,7 @@ ${OVERLAY_MIX}`)
     this.ghost = new PlantLayer([{ ...plant }], Float32Array.of(altitude), { ghost: true })
     if (this.plantColors) this.ghost.setColors(this.plantColors)
     if (this.plantMonth != null) this.ghost.setMonth(this.plantMonth)
+    this.ghost.setDots(this.plantDots)
     this.scene.add(this.ghost.group)
     this.placePlants()
     this.ghost.setYear(this.plantYear)
@@ -838,6 +848,7 @@ ${OVERLAY_MIX}`)
     const roofIndices: number[] = []
     const plannedRoofIndices: number[] = []
     const wallIndices: number[] = []
+    const glassIndices: number[] = []
     const vertex = (x: number, y: number, base: number, up: number) => {
       positions.push(x - x0, 0, y - z0)
       uvs.push(x / width, 1 - y / depth)
@@ -858,7 +869,9 @@ ${OVERLAY_MIX}`)
     for (const [index, volume] of volumes.entries()) {
       current = index
       // A building still in project: the ortho shows the ground there, so its roof is plain.
-      const roofs = volume.planned ? plannedRoofIndices : roofIndices
+      // A greenhouse: glass or plastic, roof and walls see-through.
+      const roofs = volume.glazing ? glassIndices : volume.planned ? plannedRoofIndices : roofIndices
+      const walls = volume.glazing ? glassIndices : wallIndices
       for (const shell of volume.shells) {
         if (shell.ring.length < 3) continue
         // Roof: planar faces (one, or two along a ridge), facing up.
@@ -897,7 +910,7 @@ ${OVERLAY_MIX}`)
             const b0 = vertex(b.x, b.y, volume.base, 0)
             const a1 = vertex(a.x, a.y, volume.base, a.h)
             const b1 = vertex(b.x, b.y, volume.base, b.h)
-            wallIndices.push(a0, a1, b0, b0, a1, b1)
+            walls.push(a0, a1, b0, b0, a1, b1)
           }
           continue
         }
@@ -911,21 +924,28 @@ ${OVERLAY_MIX}`)
           const b0 = vertex(b.x, b.y, volume.base, Math.min(volume.bottom, b.top))
           const a1 = vertex(a.x, a.y, volume.base, a.top)
           const b1 = vertex(b.x, b.y, volume.base, b.top)
-          wallIndices.push(a0, a1, b0, b0, a1, b1)
+          walls.push(a0, a1, b0, b0, a1, b1)
         }
       }
     }
     const geometry = new THREE.BufferGeometry()
     geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(positions), 3))
     geometry.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(uvs), 2))
-    geometry.setIndex([...roofIndices, ...wallIndices, ...plannedRoofIndices])
+    geometry.setIndex([...roofIndices, ...wallIndices, ...plannedRoofIndices, ...glassIndices])
     geometry.addGroup(0, roofIndices.length, 0)
     geometry.addGroup(roofIndices.length, wallIndices.length, 1)
     geometry.addGroup(roofIndices.length + wallIndices.length, plannedRoofIndices.length, 2)
+    geometry.addGroup(roofIndices.length + wallIndices.length + plannedRoofIndices.length, glassIndices.length, 3)
     const roof = new THREE.MeshStandardMaterial({ map: this.material.map, roughness: 1, metalness: 0, side: THREE.DoubleSide })
     const walls = new THREE.MeshStandardMaterial({ color: WALL_COLOR, roughness: 1, metalness: 0, side: THREE.DoubleSide })
     const plannedRoof = new THREE.MeshStandardMaterial({ color: PLANNED_ROOF_COLOR, roughness: 1, metalness: 0, side: THREE.DoubleSide })
-    this.buildings = new THREE.Mesh(geometry, [roof, walls, plannedRoof])
+    // Glass catches a little sky; plastic and polycarbonate are milkier. One
+    // shared pane colour keeps a single material for all greenhouses.
+    const glass = new THREE.MeshStandardMaterial({
+      color: GLASS_COLOR, roughness: 0.15, metalness: 0, side: THREE.DoubleSide,
+      transparent: true, opacity: 0.32, depthWrite: false,
+    })
+    this.buildings = new THREE.Mesh(geometry, [roof, walls, plannedRoof, glass])
     this.buildingFoot = new Float32Array(foot)
     this.buildingRise = new Float32Array(rise)
     this.buildingOwner = Int32Array.from(owner)

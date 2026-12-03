@@ -121,6 +121,8 @@ export type PublicationOptions = {
   region_layers: string[]
   hide_networks: boolean
   hide_address: boolean
+  /** The place veiled: plain paper, coordinates moved, no address, region or 3D. */
+  hide_place?: boolean
   show_notes: boolean
   /** Names of zones and paths; off by default (they often carry private notes). */
   show_zone_names?: boolean
@@ -249,6 +251,8 @@ export type DeliverablePlantRow = {
   numbers: string[]
   harvestMonths: number[]
   floweringMonths: number[]
+  /** When to prune it (the species' months): the « Entretien » calendar. */
+  pruningMonths: number[]
   productionStartYear: number | null
 }
 
@@ -347,6 +351,8 @@ export type PublicMapProps = {
     /** The town of the address, only when the owner shows it. */
     locality?: string | null
   }
+  /** The owner veiled the place: no photo under the plan, which stands on plain paper, moved some kilometres away. */
+  placeHidden?: boolean
   /** How the published plants grow, for the years bar (absent from older snapshots). */
   growth?: PublicGrowth | null
   /** False when the owner turned the years bar off: the garden stays as it is today. */

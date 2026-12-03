@@ -299,7 +299,7 @@ export class ReliefController {
   /** The map's plants on the grid, the year they are shown at and how. */
   plants: ScenePlant[] = []
   plantYear = 0
-  plantsView = { on: true, strataColors: false }
+  plantsView = { on: true, strataColors: false, dots: true }
   private plantAltitudes: Float32Array | null = null
   /** The plants raised onto the sun's heights, for the year (to a tenth) they were raised at. */
   private sunBaseCache: { surface: Float32Array; roofs: Float32Array; heights: Float32Array } | null = null
@@ -404,6 +404,7 @@ export class ReliefController {
     this.scene.setPlants(this.plants, altitudes)
     this.scene.setPlantYear(this.plantYear)
     this.scene.showPlants(this.plantsView.on)
+    this.scene.setPlantDots(this.plantsView.dots)
     if (this.plantsView.strataColors && this.options.strataColors) this.scene.setPlantColors(this.options.strataColors)
     if (this.plantMonth != null) this.scene.setPlantMonth(this.plantMonth)
   }
@@ -416,6 +417,7 @@ export class ReliefController {
     if (!this.scene) return
     this.scene.setPlantMonth(month)
     this.scene.loop.invalidate()
+    this.replaySun()
   }
 
   setPlantYear(year: number) {
@@ -440,8 +442,9 @@ export class ReliefController {
     const altitudes = this.plantAltitudes
     if (!this.plantsView.on || !this.plants.length || !altitudes) return { heights: base, cover: null, plantYear: null }
     const year = Math.round(this.plantYear * 10) / 10
-    // The leaves of the sun's day: in December a deciduous tree is bare.
-    const month = this.sunLeafMonth()
+    // The leaves as the trees are shown (what you see casts the shade),
+    // else those of the sun's day: in December a deciduous tree is bare.
+    const month = this.plantMonth ?? this.sunLeafMonth()
     const cached = this.plantShadeCache
     if (cached?.base === base && cached.altitudes === altitudes && cached.year === year && cached.month === month) {
       return { heights: cached.heights, cover: cached.cover, plantYear: year }
@@ -495,6 +498,12 @@ export class ReliefController {
       this.sunReplay.timer = null
       if (!this.disposed) void this.renderSun()
     }, 500)
+  }
+
+  /** Flowers and fruits on the crowns, or sober trees (for a client meeting). */
+  setPlantDots(on: boolean) {
+    this.plantsView.dots = on
+    this.scene?.setPlantDots(on)
   }
 
   setPlantStrataColors(on: boolean) {
@@ -780,7 +789,7 @@ export class ReliefController {
     this.layoutBuildings()
     const volumes = (this.buildings?.volumes ?? []).filter((v) => !v.id.startsWith('drawn-'))
     const osm = volumes.filter((v) => v.source !== 'model')
-    const shownDrawn = this.buildingsData.filter((b) => b.drawn)
+    const shownDrawn = this.buildingsData.filter((b) => b.drawn && b.kind !== 'wall')
     this.options.onBuildings?.({
       count: osm.length, measured: osm.filter((v) => v.source === 'surface').length,
       modelled: volumes.length - osm.length,

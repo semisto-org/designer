@@ -79,6 +79,7 @@ export default function DrawingLayers() {
   useEffect(() => applyLayerVisibility(map, renderHiddenLayers(hidden, render), { moment, variant, tag, hiddenKinds, hiddenIds }), [map, hidden, render, moment, variant, tag, hiddenKinds, hiddenIds])
   // « Noms sur la carte »: the names of elements and zones (plants: PlantsOverlay), shown on hover only when off (LabelPeek).
   const labelsHidden = useDrawingState((s) => s.labelsHidden)
+  const crownsHidden = useDrawingState((s) => s.crownsHidden)
   useEffect(() => applyFeatureLabelsVisibility(map, labelsHidden), [map, labelsHidden])
 
   // « Calques » from the map, in the column of map controls; the photos button joins it below.
@@ -108,7 +109,7 @@ export default function DrawingLayers() {
   const hiddenSoil = useDrawingState((s) => s.hiddenSoil)
   const soil = useSoil()
   const soilHidden = (soil.observations.length > 0 || soil.samples.length > 0) && (hiddenSoil.length > 0 || !soil.showOnMap)
-  const somethingHidden = hidden.length > 0 || hiddenKinds.length > 0 || hiddenStrata.length > 0 || !photosShown || soilHidden || labelsHidden
+  const somethingHidden = hidden.length > 0 || hiddenKinds.length > 0 || hiddenStrata.length > 0 || !photosShown || soilHidden || labelsHidden || crownsHidden
   useEffect(() => {
     control.current?.update(t(somethingHidden ? 'drawing.layers_panel.control_hidden' : 'drawing.layers_panel.control'), somethingHidden)
   }, [somethingHidden])

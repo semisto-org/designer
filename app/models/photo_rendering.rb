@@ -106,6 +106,12 @@ class PhotoRendering < ApplicationRecord
     Rails.application.config.action_mailer.default_url_options || { host: "localhost", port: 3000 }
   end
 
+  # A rendering still queued or running long after its deadline lost its job
+  # (a restart): it fails, so that « Mettre en image » comes back on the photo.
+  def self.fail_abandoned!(scope = all)
+    scope.pending.where(created_at: ...(DEADLINE * 3).ago).find_each { |rendering| rendering.fail!("timeout") }
+  end
+
   def fail!(code)
     update!(status: "failed", error_code: code.to_s.presence_in(ERROR_CODES) || "failed", finished_at: Time.current)
   end

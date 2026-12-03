@@ -34,6 +34,29 @@ class MapPublicationTest < ActiveSupport::TestCase
     assert publication.snapshot["map"].key?("area_m2")
   end
 
+  test "a veiled place: no address, region, photo nor 3D, and every longitude moved the same way" do
+    tree = ->(publication) { publication.features.find { |f| f["properties"]["name"] == "Noyer" }["geometry"]["coordinates"] }
+    plain = publish
+    before = plain.snapshot["map"]["center"].dup
+    tree_before = tree.(plain).dup
+    veiled = MapPublication.publish!(@map, by: @owner, options: { "hide_place" => true, "hide_address" => false, "show_aerial_view" => true })
+    assert veiled.place_hidden?
+    map = veiled.as_public[:map]
+    assert_nil map[:address]
+    assert_nil map[:regionName]
+    assert_nil map[:locality]
+    assert_empty veiled.as_public[:layers]
+    assert_nil veiled.as_public[:reliefPath]
+    assert veiled.as_public[:placeHidden]
+
+    after = veiled.snapshot["map"]["center"]
+    shift = after[0] - before[0]
+    assert_equal before[1], after[1], "the latitude stays, and the scale with it"
+    km = shift.abs * 111.32 * Math.cos(before[1] * Math::PI / 180)
+    assert_includes 12.0..35.0, km.round(3)
+    assert_in_delta tree_before[0] + shift, tree.(veiled)[0], 1e-9
+  end
+
   test "privacy: networks are hidden by default and even a listed layer cannot leak them" do
     publication = publish
     assert_not_includes names(publication), "Conduite d'eau de M. Dupont"
