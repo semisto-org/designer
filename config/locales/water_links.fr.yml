@@ -43,6 +43,15 @@ fr:
         one: "Il lui faut une descente de 100 mm, au bout d'une gouttière."
         other: "Il lui faut environ %{count} descentes de 100 mm (une pour 78 m² de toit), au bout des gouttières."
       look: "À la prochaine averse, regarde où les gouttières se vident et mesure le tour de tes descentes : le diamètre, c'est ce tour divisé par 3,14."
+    overflow:
+      title: "Débordement"
+      map_label: "Déborde ici"
+      low_point: "Pleine, elle débordera au point rouge : le point le plus bas de son bord, %{cm} cm sous le plus haut."
+      by_spillway: "Pleine, elle débordera par son déversoir : c'est bien le point le plus bas du bord."
+      spillway_too_high: "Son déversoir est %{cm} cm plus haut que le point rouge : l'eau sortira d'abord par là. Déplace-le au point rouge ou relève le bord."
+      place: "Poser un déversoir au point rouge"
+      no_relief: "Importe le relief du terrain pour savoir où cette mare débordera."
+      look: "À la prochaine grosse pluie, va voir où l'eau sort vraiment, et garnis cet endroit de pierres pour que le bord ne parte pas."
     look: "Va voir sur place par où l'eau passe vraiment : un raccord qui fuit, un tuyau pincé ou un fossé bouché changent tout le reste."
     errors:
       unknown_end: "Un bout de la ligne est raccordé à un élément qui n'est pas sur cette carte."

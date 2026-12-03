@@ -65,3 +65,13 @@ test('mounds and raised beds are heaped; a tank counts the roofs whose gutter re
   assert.ok(Math.abs(tanks[0].roofArea - 50) < 1, `roof ${tanks[0].roofArea}`)
   assert.deepEqual([tanks[1].capacity, tanks[1].roofArea], [5, 0])
 })
+
+test('a spillway within 2 m of a pond becomes its outlet; one farther away does not', () => {
+  const pond = feature({ id: 1, kind: 'pond', status: 'active' }, { type: 'Polygon', coordinates: [[at(2, 2), at(8, 2), at(8, 8), at(2, 8), at(2, 2)]] })
+  const near = waterDesigns(meta, [pond, feature({ id: 2, kind: 'spillway', status: 'active', width_m: 1.5 }, { type: 'Point', coordinates: at(9, 5) })])
+  const design = near.designs[0] as { spillway?: { x: number; y: number }; spillwayWidth?: number }
+  assert.ok(design.spillway && Math.abs(design.spillway.x - 9) < 0.05)
+  assert.equal(design.spillwayWidth, 1.5)
+  const far = waterDesigns(meta, [pond, feature({ id: 2, kind: 'spillway', status: 'active' }, { type: 'Point', coordinates: at(14, 5) })])
+  assert.equal((far.designs[0] as { spillway?: unknown }).spillway, undefined)
+})

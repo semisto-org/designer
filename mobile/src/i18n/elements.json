@@ -97,7 +97,8 @@
       },
       "storage_pit": {
         "geometries": [
-          "Point"
+          "Point",
+          "Polygon"
         ],
         "color": "#2b7bb9",
         "pickable": true,
@@ -143,6 +144,14 @@
         "pickable": true,
         "icon": "arrow-down-to-line"
       },
+      "spillway": {
+        "geometries": [
+          "Point"
+        ],
+        "color": "#c0392b",
+        "pickable": true,
+        "icon": "split"
+      },
       "river": {
         "geometries": [
           "LineString"
@@ -177,7 +186,8 @@
       },
       "water_tank": {
         "geometries": [
-          "Point"
+          "Point",
+          "Polygon"
         ],
         "color": "#2b7bb9",
         "pickable": true,

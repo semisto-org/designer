@@ -43,6 +43,15 @@ nl:
         one: Het heeft een regenpijp van 100 mm nodig, aan het eind van een goot.
         other: Het heeft ongeveer %{count} regenpijpen van 100 mm nodig (één per 78 m² dak), aan het eind van de goten.
       look: "Kijk bij de volgende bui waar de goten leeglopen en meet de omtrek van je regenpijpen: de diameter is die omtrek gedeeld door 3,14."
+    overflow:
+      title: Overlopen
+      map_label: Loopt hier over
+      low_point: "Vol loopt ze over bij het rode punt: het laagste punt van haar rand, %{cm} cm onder het hoogste."
+      by_spillway: "Vol loopt ze over via haar noodoverloop: dat is echt het laagste punt van de rand."
+      spillway_too_high: "Haar noodoverloop ligt %{cm} cm hoger dan het rode punt: het water gaat er eerst daar uit. Verplaats hem naar het rode punt of verhoog de rand."
+      place: Een noodoverloop op het rode punt zetten
+      no_relief: Importeer het reliëf van het terrein om te weten waar deze poel zal overlopen.
+      look: "Ga bij de volgende flinke regen kijken waar het water er echt uit gaat, en bekleed die plek met stenen zodat de rand niet wegspoelt."
     look: "Ga ter plaatse kijken waar het water echt loopt: een lekkende koppeling, een geknikte leiding of een verstopte greppel veranderen al de rest."
     errors:
       unknown_end: Een uiteinde van de lijn is aangesloten op een element dat niet op deze kaart staat.

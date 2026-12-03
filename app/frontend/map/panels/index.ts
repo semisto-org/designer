@@ -1,7 +1,7 @@
 import { Camera, Waypoints, Compass, Target, Shovel, FileImage, Files, ClipboardList, CloudSun, Droplets, Eye, FlaskConical, FolderLock, Globe, Handshake, Layers3, ListChecks, Map as MapIcon, MapPinned, Mountain, Route, ShieldAlert, Sprout, Sun, TriangleAlert } from 'lucide-react'
 import { Apple, Archive, GitBranch, Presentation, Spline, Trees } from 'lucide-react'
 import { isAnnotationLayer } from '@/map/scenario'
-import { appliesToCatchment, appliesToEarthworks, appliesToElement, appliesToFruitStore, appliesToGpsPoint, appliesToInfiltration, appliesToKeyline, appliesToLinks, appliesToPhase, appliesToProjectState, appliesToStorm, appliesToTracing, appliesToVariant, appliesToZone } from '@/map/panels/applies'
+import { appliesToCatchment, appliesToEarthworks, appliesToElement, appliesToFruitStore, appliesToGpsPoint, appliesToInfiltration, appliesToOverflow, appliesToKeyline, appliesToLinks, appliesToPhase, appliesToProjectState, appliesToStorm, appliesToTracing, appliesToVariant, appliesToZone } from '@/map/panels/applies'
 import { deferred } from '@/map/panels/deferred'
 import { isSector } from '@/map/sectors/SectorsOverlay'
 import { isLinkable as appliesToWaterSource } from '@/map/water/store'
@@ -137,6 +137,7 @@ export const INSPECTOR_SECTIONS: InspectorSection[] = [
   { id: 'implementation-phase', applies: appliesToPhase, component: deferred(() => import('@/map/implementation/PhaseSection'), 'none'), order: 17 },
   { id: 'earthworks', applies: appliesToEarthworks, component: deferred(() => import('@/map/earthworks/EarthworksSection'), 'none'), order: 25 },
   { id: 'catchment', applies: appliesToCatchment, component: deferred(() => import('@/map/water/CatchmentSection'), 'none'), order: 24 },
+  { id: 'overflow', applies: appliesToOverflow, component: deferred(() => import('@/map/water/OverflowSection'), 'none'), order: 23.6 },
   { id: 'water-links', applies: appliesToLinks, component: deferred(() => import('@/map/water/LinksSection'), 'none'), order: 23.5 },
   { id: 'infiltration', applies: appliesToInfiltration, component: deferred(() => import('@/map/water/InfiltrationSection'), 'none'), order: 18 },
   { id: 'keyline', applies: appliesToKeyline, component: deferred(() => import('@/map/water/KeylineSection'), 'none'), order: 23 },

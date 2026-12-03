@@ -23,6 +23,22 @@ test('a pond dug on flat ground holds about the volume of its bowl', () => {
   assert.ok(volume > 100 && volume < 220, `capacity ${volume}`)
 })
 
+test('a spillway cuts the berm: the pond spills there, at the water level', () => {
+  const cols = 41
+  const rows = 41
+  const flat = new Float32Array(cols * rows).fill(10)
+  const ring = Array.from({ length: 33 }, (_, k) => {
+    const a = (k % 32) / 32 * Math.PI * 2
+    return { x: 20 + Math.cos(a) * 8, y: 20 + Math.sin(a) * 8 }
+  })
+  const pond = { id: 1, type: 'pond' as const, ring, depth: 1, berm: 0.3 }
+  const without = applyDesigns(flat, cols, rows, 1, [pond])
+  const withSpillway = applyDesigns(flat, cols, rows, 1, [{ ...pond, spillway: { x: 28.5, y: 20 }, spillwayWidth: 1 }])
+  assert.ok(withSpillway.heights[20 * cols + 29] <= 10.001, 'the berm is cut at the spillway')
+  assert.ok(withSpillway.heights[10 * cols + 20] > 10.2, 'the berm stands elsewhere')
+  assert.ok(withSpillway.footprints[0].capacity < without.footprints[0].capacity - 10, 'the water stops at the notch')
+})
+
 test('a swale across a slope digs a trench and a downhill berm', () => {
   const cols = 30
   const rows = 30

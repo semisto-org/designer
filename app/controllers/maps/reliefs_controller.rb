@@ -63,6 +63,13 @@ module Maps
       render json: { message: e.message, reason: e.key }, status: :unprocessable_entity
     end
 
+    # Where a pond will overflow: the lowest point of its outline, or its
+    # spillway (Relief::OverflowPoint). 204 without a relief.
+    def overflow
+      point = Relief::OverflowPoint.new(@map, @map.features.where.not(status: "rejected").find(params[:feature_id])).call
+      point ? render(json: point) : head(:no_content)
+    end
+
     # The catchment of a pond, swale or rain garden (`feature_id`) or of a
     # point (`lng`, `lat`): outline, area, capacity, rain that fills it.
     def catchment

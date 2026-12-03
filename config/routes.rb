@@ -251,6 +251,7 @@ Rails.application.routes.draw do
         get :buildings
         get :contour
         get :catchment
+        get :overflow
         get :keypoints
         get :parallels
         get :storm

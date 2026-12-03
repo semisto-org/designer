@@ -38,6 +38,7 @@ fr:
       dry_pond: "Mare sèche (d'infiltration)"
       soakaway: "Puits d'infiltration"
       gutter: "Gouttière"
+      spillway: "Déversoir de trop-plein"
       downspout: "Descente de gouttière"
       river: "Rivière ou ruisseau"
       diversion: "Ouvrage de déviation"
@@ -127,6 +128,7 @@ fr:
       trunk_circumference_cm: "Circonférence du tronc"
       health: "État"
       keep: "À conserver"
+      spillway_lining: "Protection"
       width_m: "Largeur"
       material: "Matériau"
       seasonality: "En eau"
@@ -192,6 +194,7 @@ fr:
       runoff_pct: "Part de la pluie récoltée"
 
     options:
+      spillway_lining: { stones: "Enrochement", grass: "Engazonné", concrete: "Béton", pipe: "Tuyau" }
       hinge:
         upper: "Au bord amont : tout en remblai"
         middle: "Au milieu : déblai et remblai s'équilibrent"
@@ -394,6 +397,7 @@ fr:
       hint_line: "Clique point par point pour tracer « %{kind} ». Double-clique ou touche « Terminer » pour finir."
       # Said after the generic hint when one draws these kinds.
       kind_hints:
+        spillway: "Pose-le sur le bord de la mare, là où tu veux que l'eau sorte quand elle est pleine : du côté qui descend, loin de la digue. Le point rouge de la mare dit où elle déborderait sans lui."
         overflow_pipe: "Pars de la mare qui déborde et finis dans celle qui reçoit l'eau : les flèches suivront le sens de l'eau."
         irrigation_line: "Pars de la pompe, de la citerne ou du robinet, et suis le rang à arroser. Pense à arroser au pied des jeunes arbres, pas sur tout le sol."
       hint_polygon: "Clique point par point le contour de « %{kind} ». Reviens au premier point ou touche « Terminer »."

@@ -197,6 +197,21 @@ class Maps::ReliefControllersTest < ActionDispatch::IntegrationTest
     assert_response :bad_request
   end
 
+  test "where a pond overflows" do
+    centre = @map.boundary.centroid
+    pond = @map.features.create!(layer: "water", kind: "pond", properties: { "depth_m" => 1 },
+      geometry: { "type" => "Polygon", "coordinates" => [ [ [ -1, -1 ], [ 1, -1 ], [ 1, 1 ], [ -1, 1 ], [ -1, -1 ] ].map { |x, y| [ centre.x + x * 0.00003, centre.y + y * 0.00002 ] } ] })
+    sign_in_as users(:alice)
+    get overflow_map_relief_path(@map, feature_id: pond.id), as: :json
+    assert_response :no_content
+
+    synthetic_terrain(@map, margin_m: 4) { |_dx, dy| 200 + dy * 0.1 }
+    get overflow_map_relief_path(@map, feature_id: pond.id), as: :json
+    assert_response :success
+    assert_equal "low_point", response.parsed_body["outlet"]
+    assert_operator response.parsed_body.dig("point", 1), :<, centre.y
+  end
+
   test "the relief page without terrain" do
     sign_in_as users(:alice)
     get map_relief_path(@map), headers: inertia_headers

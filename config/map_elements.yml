@@ -266,6 +266,15 @@ layers:
         defaults: { diameter_mm: 80 }
         fields:
           - { key: diameter_mm, type: integer, unit: mm, min: 40, max: 300 }
+      spillway:
+        geometry: Point
+        group: convey
+        icon: split
+        color: "#c0392b"
+        defaults: { width_m: 1, spillway_lining: stones }
+        fields:
+          - { key: width_m, type: number, unit: m, min: 0.2, max: 10, step: 0.1 }
+          - { key: spillway_lining, type: select, options: [stones, grass, concrete, pipe] }
       river:
         geometry: LineString
         group: convey

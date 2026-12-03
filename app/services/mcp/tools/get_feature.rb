@@ -23,6 +23,7 @@ module Mcp
           **plant_growth(feature),
           **height_from_above(map, feature),
           **water_links(map, feature),
+          **overflow(map, feature),
           **rain_check(feature)
         )
       end
@@ -65,6 +66,12 @@ module Mcp
         def water_links(map, feature)
           return {} unless WaterLinks::Report.applies?(feature, map)
           { water_links: WaterLinks::Report.new(map, feature, editor: editor?).as_json.deep_transform_keys { _1.to_s.underscore } }
+        end
+
+        # For a pond, a basin, a wetland or a dry pond: where it will overflow.
+        def overflow(map, feature)
+          point = Relief::OverflowPoint.new(map, feature).call
+          point ? { overflow: point.deep_transform_keys { _1.to_s.underscore } } : {}
         end
 
         # For a swale, a pond, a mound…: its check under real rain

@@ -34,6 +34,7 @@ nl:
       dry_pond: Droge poel (infiltratie)
       soakaway: Infiltratieput
       gutter: Dakgoot
+      spillway: Noodoverloop
       downspout: Regenpijp
       river: Rivier of beek
       diversion: Afleidingswerk
@@ -118,6 +119,7 @@ nl:
       trunk_circumference_cm: Stamomtrek
       health: Toestand
       keep: Te behouden
+      spillway_lining: Bescherming
       width_m: Breedte
       material: Materiaal
       seasonality: Watervoerend
@@ -182,6 +184,7 @@ nl:
       people: Inwonersequivalenten
       runoff_pct: Deel van de regen dat wordt opgevangen
     options:
+      spillway_lining: { stones: Breuksteen, grass: Begraasd, concrete: Beton, pipe: Buis }
       hinge:
         upper: "Aan de bovenrand: alles in aanvulling"
         middle: "In het midden: uitgraving en aanvulling in evenwicht"
@@ -492,6 +495,7 @@ nl:
       hint_point: Tik op de kaart om « %{kind} » te plaatsen. Esc om te annuleren.
       hint_line: Klik punt voor punt om « %{kind} » te tekenen. Dubbelklik of tik op « Klaar » om af te ronden.
       kind_hints:
+        spillway: "Zet hem op de rand van de poel, waar het water eruit moet als ze vol is: aan de kant die afloopt, ver van de dam. Het rode punt van de poel zegt waar ze zonder hem zou overlopen."
         overflow_pipe: "Begin bij de poel die overloopt en eindig in die welke het water opvangt: de pijlen volgen de stroomrichting van het water."
         irrigation_line: Begin bij de pomp, de regenwatertank of de kraan, en volg de rij die water nodig heeft. Geef water aan de voet van de jonge bomen, niet op de hele bodem.
       hint_polygon: Klik punt voor punt de omtrek van « %{kind} ». Keer terug naar het eerste punt of tik op « Klaar ».
