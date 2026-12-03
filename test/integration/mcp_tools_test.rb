@@ -658,6 +658,19 @@ class McpToolsTest < ActionDispatch::IntegrationTest
     assert_equal "get_storm_observations", AiAction.last.tool
   end
 
+  test "get_rain_harvest sizes the tank and downspouts of each roof" do
+    roof = @map.features.create!(layer: "existing", kind: "building",
+      geometry: { "type" => "Polygon", "coordinates" => [ [ [ 4.95, 50.3 ], [ 4.95028, 50.3 ], [ 4.95028, 50.3001 ], [ 4.95, 50.3001 ], [ 4.95, 50.3 ] ] ] })
+    data, error = call_tool(@viewer, "get_rain_harvest", { map_id: @map.id })
+    refute error
+    found = data["roofs"].find { _1["id"] == roof.id }
+    assert found["annual_liters"].positive?
+    assert_operator found["tank_low_l"], :<, found["tank_high_l"]
+    assert_equal "none", found["verdict"]
+    assert data["rules"].present?
+    assert_equal "get_rain_harvest", AiAction.last.tool
+  end
+
   test "get_element_functions gives what each element does and which functions only one serves" do
     @map.features.create!(layer: "structures", kind: "compost", geometry: { type: "Point", coordinates: [ 4.9051, 50.3401 ] })
     data, error = call_tool(@viewer, "get_element_functions", { map_id: @map.id })

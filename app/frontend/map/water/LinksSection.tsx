@@ -11,7 +11,10 @@ import { saveFeature } from '@/map/drawing/save'
 import { useEditor } from '@/map/editor/EditorContext'
 import { isEndpoint, isLink, receives } from '@/map/panels/applies'
 import { collectors, downspoutZones, isRoof, runoffShare, TANK_KINDS, tankCapacity, type WaterFeature } from '@/map/water/collection'
+import RoofSizing from '@/map/water/RoofSizing'
 import type { MapFeature } from '@/types'
+
+const POLYGONS = ['Polygon', 'MultiPolygon']
 
 const CHOICES = 12
 type EndKey = 'from_id' | 'to_id'
@@ -52,6 +55,7 @@ export default function LinksSection({ feature }: { feature: MapFeature }) {
     return (
       <>
         <Collection feature={feature} />
+        {isRoof(feature.properties.kind) && POLYGONS.includes(feature.geometry.type) && <RoofSizing feature={feature} />}
         <LinkedTo feature={feature} />
       </>
     )
