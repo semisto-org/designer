@@ -430,6 +430,11 @@ fr:
       start_title: "Modifier la forme (M), puis Entrée pour enregistrer"
       extend: "Continuer le tracé"
       extend_title: "Reprendre la ligne là où elle s'arrête, un point par clic, puis Entrée pour enregistrer"
+      cut: "Couper la ligne"
+      cut_title: "Couper la ligne en deux là où tu cliques"
+      cut_hint: "Touche la ligne là où elle doit s'arrêter. Pour laisser un trou (un parking, un portail), coupe deux fois puis supprime le morceau du milieu. Échap pour annuler."
+      cut_done: "Ligne coupée en deux. Supprime le morceau en trop s'il le faut."
+      cut_too_short: "Trop près d'un bout : touche la ligne un peu plus loin."
       points:
         label: "Points de la forme"
         move: "Déplacer"

@@ -525,6 +525,11 @@ nl:
       start_title: De vorm bewerken (M), daarna Enter om op te slaan
       extend: Het tracé verderzetten
       extend_title: De lijn hervatten waar ze stopt, één punt per klik, daarna Enter om op te slaan
+      cut: De lijn knippen
+      cut_title: De lijn in twee knippen waar je klikt
+      cut_hint: "Tik op de lijn waar ze moet stoppen. Om een opening te laten (een parking, een poort), knip je twee keer en verwijder je het middelste stuk. Esc om te annuleren."
+      cut_done: Lijn in twee geknipt. Verwijder het overbodige stuk als het moet.
+      cut_too_short: "Te dicht bij een uiteinde: tik iets verder op de lijn."
       points:
         label: Punten van de vorm
         move: Verplaatsen
