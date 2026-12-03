@@ -1,5 +1,7 @@
+import { captureMessage } from '@sentry/react'
 import { formatNumber, t } from '@/lib/i18n'
 import { localeTag } from '@/lib/locale'
+import { parseDay } from './days'
 
 export { readableName } from './names'
 
@@ -22,11 +24,18 @@ const dateFormat = new Intl.DateTimeFormat(localeTag(), { day: 'numeric', month:
 const shortFormat = new Intl.DateTimeFormat(localeTag(), { day: 'numeric', month: 'short' })
 const monthFormat = new Intl.DateTimeFormat(localeTag(), { month: 'long', year: 'numeric' })
 
-const parse = (iso: string) => new Date(`${iso.slice(0, 10)}T12:00:00`)
-export const formatDay = (iso: string) => dayFormat.format(parse(iso))
-export const formatDate = (iso: string) => dateFormat.format(parse(iso))
-export const formatShortDate = (iso: string) => shortFormat.format(parse(iso))
-export const formatMonth = (month: string) => monthFormat.format(parse(`${month}-01`))
+// A day no browser can read shows as sent, and tells Sentry which text it
+// was, rather than throwing and blanking the whole page.
+function formatWith(format: Intl.DateTimeFormat, iso: string): string {
+  const day = parseDay(iso)
+  if (day) return format.format(day)
+  if (!import.meta.env.DEV) captureMessage('time-entries-unreadable-day', { level: 'warning', fingerprint: ['time-entries-unreadable-day'], extra: { value: iso } })
+  return String(iso ?? '')
+}
+export const formatDay = (iso: string) => formatWith(dayFormat, iso)
+export const formatDate = (iso: string) => formatWith(dateFormat, iso)
+export const formatShortDate = (iso: string) => formatWith(shortFormat, iso)
+export const formatMonth = (month: string) => formatWith(monthFormat, `${month}-01`)
 
 /** « 2,5 » or « 2h30 » or « 2:30 » → minutes, rounded to the step; null when unreadable. */
 export function parseDuration(text: string, step = 15): number | null {
