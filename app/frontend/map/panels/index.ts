@@ -57,6 +57,7 @@ import AerialViewsOverlay from '@/drone/AerialViewsOverlay'
 import TransferNotice from '@/transfer/TransferNotice'
 import PlanImagesOverlay from '@/map/plan_images/PlanImagesOverlay'
 import EarthworksOverlay from '@/map/earthworks/EarthworksOverlay'
+import DownspoutZonesOverlay from '@/map/water/DownspoutZonesOverlay'
 import PresentationOverlay from '@/map/presentation/PresentationOverlay'
 import DrawnViewOverlay from '@/map/drawn/DrawnViewOverlay'
 import PlaceMarginOverlay from '@/map/drawn/PlaceMarginOverlay'
@@ -200,6 +201,7 @@ export const OVERLAYS: EditorSlot[] = [
   { id: 'plan-images', component: PlanImagesOverlay, order: 2 },
   { id: 'gps-accuracy', component: GpsAccuracyOverlay, order: 15 },
   { id: 'earthworks', component: EarthworksOverlay, order: 12 },
+  { id: 'downspout-zones', component: DownspoutZonesOverlay, order: 12.5 },
   { id: 'sectors', component: SectorsOverlay, order: 13 },
   { id: 'presentation', component: PresentationOverlay, order: 95 },
   { id: 'drawn-view', component: DrawnViewOverlay, order: 96 },

@@ -1,6 +1,6 @@
 ---
 title: "De waterelementen aansluiten"
-summary: "Aangeven op welke hoogte een tank staat, een leiding, sloot of wadi verbinden met wat ze voedt, en de druk zien die de zwaartekracht geeft."
+summary: "Een dakgoot, regenpijp, leiding of wadi verbinden met wat ze voeden, zien wat een dak of terras opvangt, en de druk die de zwaartekracht geeft."
 category: Concevoir
 order: 52
 ---
@@ -15,13 +15,21 @@ Een volle IBC-container weegt een ton: zijn onderstel moet hem kunnen dragen, de
 
 ## Een leiding, sloot of wadi verbinden
 
-Teken de lijn zoals gewoonlijk **van waar het water komt naar waar het naartoe gaat**. Een uiteinde dat je op minder dan 2 m van een tank, een poel, een dak, een bak, een weide of een kraan tekent, wordt er vanzelf op aangesloten. Overloopbuizen, sloten, wadi's, irrigatieleidingen en waterleidingen worden zo aangesloten.
+Teken de lijn zoals gewoonlijk **van waar het water komt naar waar het naartoe gaat**. Een uiteinde dat je op minder dan 2 m van een tank, een poel, een dak, een regenpijp, een terras, een pad, een bak, een weide of een kraan tekent, wordt er vanzelf op aangesloten. Dakgoten, overloopbuizen, sloten, wadi's, irrigatieleidingen en waterleidingen worden zo aangesloten. Een punt krijgt voorrang op het oppervlak eromheen: staat een regenpijp op de hoek van een dak, dan wordt de regenpijp aangesloten, niet het dak.
 
 Een **wadi** of een **sloot** ontvangt het water over haar hele lengte: de overloop van een poel kan erin eindigen, een sloot kan vertrekken aan het uiteinde van een wadi. Ligt er ook een tank of een poel dichtbij, dan krijgt die voorrang.
 
-De sectie **Aansluitingen** van de lijn toont **Vertrekt bij** en **Komt uit bij**: kies een ander element in de lijst om te verbeteren, of **Niets**. Teken je de lijn opnieuw, dan leest Terranova haar twee uiteinden opnieuw.
+De sectie **Aansluitingen** van de lijn toont **Vertrekt bij** en **Komt uit bij**: kies een ander element in de lijst om te verbeteren, of **Niets**. Teken je de lijn opnieuw, dan leest Terranova haar twee uiteinden opnieuw. In de verkeerde richting getekend? **Richting omkeren** draait de lijn om en wisselt haar twee uiteinden.
 
 Op een tank, een poel of een wadi somt **Aangesloten op** de lijnen op die ervan vertrekken en die erin uitkomen: tik op een ervan om ze te openen.
+
+## Wat een dak, terras of pad opvangt
+
+Zet een **regenpijp** (laag Water, familie « Afvoeren ») op de hoek van het dak dat ze afvoert en teken dan de leiding van de regenpijp naar de tank. Een dak met meerdere regenpijpen wordt onder hen verdeeld: elke regenpijp krijgt **het deel van het dak dat het dichtst bij haar ligt**, dat de kaart met een stippellijn en zijn oppervlakte omlijnt. Een dak met regenpijpen stuurt zijn water alleen via die regenpijpen.
+
+Een **terras**, een erf, een parking, een pad (met zijn breedte) of een getekende zone sluit je op dezelfde manier aan: teken een leiding of een goot die ervan vertrekt. In de inspector zegt **Regenopvang** de oppervlakte, het deel van de regen dat afstroomt (ongeveer 90 % voor een dak of bestrating, 50 % voor grind, 20 % voor gras; je kunt je eigen cijfer invullen) en de liters die een bui van 10 mm geeft. Op de tank lees je hoeveel water er aankomt en na hoeveel millimeter regen hij vol is.
+
+Ga bij de volgende flinke bui kijken of de dakgoten overlopen en of het water echt tot bij de tank komt.
 
 ## Het verval en de druk
 
@@ -31,9 +39,9 @@ Druppelbevloeiing voor zwaartekracht werkt vanaf 1 à 2 m verval; gewone druppel
 
 Ga daarna ter plaatse kijken: een lekkende koppeling, een geknikte leiding of een verstopte sloot veranderen al de rest.
 
-## De regenwatertank in de regen
+## Het water dat stroomt in de regen
 
-In de [3D-weergave](/help/la-vue-3d-du-terrain), tabblad **Regen**, vult een regenwatertank die op een dak aangesloten is zich tijdens de bui: de regen die op het dak gevallen is, min een tiende dat in de dakgoten verloren gaat, tot hij vol is. Teken de dakgoot van het dak tot de regenwatertank, zodat hij meetelt.
+In de [3D-weergave](/help/la-vue-3d-du-terrain), tabblad **Regen**, volgt het water je aansluitingen: daken en terrassen vullen hun tanks, een volle tank loopt over in de leiding die ervan vertrekt (of aan zijn voet als er geen is), de volgende poel vult zich op haar beurt, een infiltratieput geeft het water terug aan de bodem. De poelen, bassins en moeraszones van het project worden van bij het begin gevuld getoond. Teken de keten tot het einde, zodat niets overloopt waar je het niet verwacht.
 
 ## Waarvoor het water dient
 

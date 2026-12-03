@@ -139,9 +139,9 @@ bare-button	2	app/frontend/map/drawing/DrawingToolbar.tsx
 hex-color	1	app/frontend/map/drawing/DrawingToolbar.tsx
 native-confirm	1	app/frontend/map/drawing/DrawingToolbar.tsx
 small-text	1	app/frontend/map/drawing/DrawingToolbar.tsx
-bare-button	4	app/frontend/map/drawing/ElementPicker.tsx
+bare-button	3	app/frontend/map/drawing/ElementPicker.tsx
 hex-color	2	app/frontend/map/drawing/ElementPicker.tsx
-small-text	3	app/frontend/map/drawing/ElementPicker.tsx
+small-text	2	app/frontend/map/drawing/ElementPicker.tsx
 bare-button	2	app/frontend/map/drawing/ElementSection.tsx
 hex-color	9	app/frontend/map/drawing/ElementSection.tsx
 small-text	5	app/frontend/map/drawing/ElementSection.tsx

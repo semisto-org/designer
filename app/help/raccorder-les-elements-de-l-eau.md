@@ -1,6 +1,6 @@
 ---
 title: "Raccorder les éléments de l'eau"
-summary: "Dire à quelle hauteur est une cuve, relier un tuyau, un fossé ou une baissière à ce qu'il alimente, et voir la pression que donne la gravité."
+summary: "Relier une gouttière, une descente, un tuyau ou une baissière à ce qu'ils alimentent, voir ce que récoltent un toit ou une terrasse, et la pression que donne la gravité."
 category: Concevoir
 order: 52
 ---
@@ -15,13 +15,21 @@ Une cuve IBC pleine pèse une tonne : son support doit la porter, sol compris.
 
 ## Relier un tuyau, un fossé ou une baissière
 
-Dessine la ligne **d'où vient l'eau vers où elle va**, comme d'habitude. Un bout tracé à moins de 2 m d'une cuve, d'une mare, d'un toit, d'un bac, d'un parc ou d'un robinet s'y raccorde tout seul. Les tuyaux de trop-plein, les fossés, les baissières, les lignes d'irrigation et les conduites d'eau se raccordent ainsi.
+Dessine la ligne **d'où vient l'eau vers où elle va**, comme d'habitude. Un bout tracé à moins de 2 m d'une cuve, d'une mare, d'un toit, d'une descente, d'une terrasse, d'un chemin, d'un bac, d'un parc ou d'un robinet s'y raccorde tout seul. Les gouttières, les tuyaux de trop-plein, les fossés, les baissières, les lignes d'irrigation et les conduites d'eau se raccordent ainsi. Un point l'emporte sur la surface autour de lui : une descente posée au coin d'un toit, c'est elle qui est raccordée, pas le toit.
 
 Une **baissière** ou un **fossé** reçoit l'eau sur toute sa longueur : le trop-plein d'une mare peut y finir, un fossé peut partir du bout d'une baissière. Si une cuve ou une mare est aussi proche, c'est elle qui l'emporte.
 
-La section **Raccordements** de la ligne montre **Part de** et **Arrive à** : choisis un autre élément dans la liste pour corriger, ou **Rien**. Si tu redessines la ligne, Terranova relit ses deux bouts.
+La section **Raccordements** de la ligne montre **Part de** et **Arrive à** : choisis un autre élément dans la liste pour corriger, ou **Rien**. Si tu redessines la ligne, Terranova relit ses deux bouts. Tracée dans le mauvais sens ? **Inverser le sens** retourne la ligne et échange ses deux bouts.
 
 Sur une cuve, une mare ou une baissière, **Raccordé à** liste les lignes qui en partent et celles qui y arrivent : touche-en une pour l'ouvrir.
+
+## Ce que récoltent un toit, une terrasse ou un chemin
+
+Pose une **descente** (couche Eau, famille « Conduire ») au coin du toit qu'elle vide, puis trace le tuyau de la descente jusqu'à la cuve. Un toit qui a plusieurs descentes est partagé entre elles : chacune reçoit **la partie du toit la plus proche d'elle**, que la carte entoure en pointillé avec sa surface. Un toit qui a des descentes n'envoie son eau que par elles.
+
+Une **terrasse**, une cour, un parking, un chemin (avec sa largeur) ou une zone dessinée se raccordent de la même façon : trace un tuyau ou une rigole qui en part. Dans l'inspecteur, **Récolte de pluie** dit la surface, la part de la pluie qui ruisselle (environ 90 % pour un toit ou un dallage, 50 % pour du gravier, 20 % pour une pelouse ; tu peux mettre ton propre chiffre) et les litres que donne une pluie de 10 mm. Sur la cuve, tu lis l'eau qui lui arrive et après combien de millimètres de pluie elle est pleine.
+
+À la prochaine grosse averse, va voir si les gouttières débordent et si l'eau arrive bien jusqu'à la cuve.
 
 ## La chute d'eau et la pression
 
@@ -31,9 +39,9 @@ Un goutte-à-goutte prévu pour la gravité marche dès 1 à 2 m de chute ; un g
 
 Va ensuite voir sur place : un raccord qui fuit, un tuyau pincé ou un fossé bouché changent tout le reste.
 
-## La citerne sous la pluie
+## L'eau qui circule sous la pluie
 
-Dans la [vue 3D](/help/la-vue-3d-du-terrain), onglet **Pluie**, une citerne raccordée à un toit se remplit pendant l'averse : la pluie tombée sur le toit, moins un dixième perdu dans les gouttières, jusqu'à ce qu'elle soit pleine. Trace la gouttière du toit jusqu'à la citerne pour qu'elle compte.
+Dans la [vue 3D](/help/la-vue-3d-du-terrain), onglet **Pluie**, l'eau suit tes raccordements : les toits et les terrasses remplissent leurs cuves, une cuve pleine déborde dans le tuyau qui en part (ou à son pied s'il n'y en a pas), la mare suivante se remplit à son tour, un puits d'infiltration rend l'eau au sol. Les mares, bassins et zones humides du projet sont montrés remplis dès le départ. Trace la chaîne jusqu'au bout pour que rien ne déborde là où tu ne l'attends pas.
 
 ## À quoi sert l'eau
 

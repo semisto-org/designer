@@ -8,7 +8,7 @@ module Earthworks
   # l'averse » noted on the land (storm_observation), read by the MCP's
   # get_storm_observations.
   class RainCheck
-    KINDS = %w[swale keyline ditch pond mound check_dam beaver_dam_analogue fascine hedge_bank half_moon].freeze
+    KINDS = %w[swale keyline ditch pond basin wetland dry_pond soakaway diversion mound check_dam beaver_dam_analogue fascine hedge_bank half_moon].freeze
     TASK_KEY = "rain_check".freeze
     LIST_KEY = "rain_checks".freeze
 

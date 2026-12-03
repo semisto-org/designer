@@ -384,6 +384,9 @@ fr:
       sketch_hint: "Tracer à main levée, comme sur un calque"
       choose: "Que veux-tu dessiner ?"
       recent: "Récents"
+      search: "Chercher un élément"
+      search_placeholder: "Chercher : mare, gouttière, haie…"
+      search_none: "Aucun élément ne correspond à « %{query} »."
       hint_point: "Touche la carte pour placer « %{kind} ». Échap pour annuler."
       hint_line: "Clique point par point pour tracer « %{kind} ». Double-clique ou touche « Terminer » pour finir."
       # Said after the generic hint when one draws these kinds.

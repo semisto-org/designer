@@ -1,4 +1,12 @@
 import { createLucideIcon, type LucideIcon, type LucideIconData } from 'lucide-react'
+import { __iconData as archive } from 'lucide-react/dist/esm/icons/archive.mjs'
+import { __iconData as arrowDownToLine } from 'lucide-react/dist/esm/icons/arrow-down-to-line.mjs'
+import { __iconData as circleDashed } from 'lucide-react/dist/esm/icons/circle-dashed.mjs'
+import { __iconData as flower2 } from 'lucide-react/dist/esm/icons/flower-2.mjs'
+import { __iconData as funnel } from 'lucide-react/dist/esm/icons/funnel.mjs'
+import { __iconData as leafyGreen } from 'lucide-react/dist/esm/icons/leafy-green.mjs'
+import { __iconData as split } from 'lucide-react/dist/esm/icons/split.mjs'
+import { __iconData as wavesLadder } from 'lucide-react/dist/esm/icons/waves-ladder.mjs'
 import { __iconData as armchair } from 'lucide-react/dist/esm/icons/armchair.mjs'
 import { __iconData as brickWall } from 'lucide-react/dist/esm/icons/brick-wall.mjs'
 import { __iconData as calendarDays } from 'lucide-react/dist/esm/icons/calendar-days.mjs'
@@ -58,6 +66,14 @@ import { __iconData as zap } from 'lucide-react/dist/esm/icons/zap.mjs'
 // drawings for the map symbols and the PDF legend.
 const ICON_DATA: Record<string, LucideIconData> = {
   'armchair': armchair,
+  'archive': archive,
+  'arrow-down-to-line': arrowDownToLine,
+  'circle-dashed': circleDashed,
+  'flower-2': flower2,
+  'funnel': funnel,
+  'leafy-green': leafyGreen,
+  'split': split,
+  'waves-ladder': wavesLadder,
   'brick-wall': brickWall,
   'calendar-days': calendarDays,
   'circle-dot': circleDot,

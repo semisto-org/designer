@@ -29,7 +29,7 @@ Een boom die er al staat, teken je als **Bestaande boom**, in de laag Bestaand: 
 ## Een element tekenen
 
 1. Tik bovenaan de kaart op **Elementen**.
-2. Controleer in « Wat wil je tekenen? » bovenaan of je in **Bestaand** (wat er al is) of in **Ontwerp** (wat nog komt) zit, en kies dan de laag en het element. Je **Recent** gebruikte elementen staan eerst.
+2. Controleer in « Wat wil je tekenen? » bovenaan of je in **Bestaand** (wat er al is) of in **Ontwerp** (wat nog komt) zit, en kies dan de laag en het element: in elke laag staan ze per familie gerangschikt (in de laag Water: opslaan, infiltreren, afvoeren, vertragen…). Sneller gaat het als je de naam in het zoekveld typt (« dakgoot », « poel »): het zoekt in alle lagen. Je **Recent** gebruikte elementen staan eerst.
 3. Volg de aanwijzing die verschijnt, volgens de vorm van het element:
    - **een punt** (boom, put, meter): tik op de kaart op de gewenste plek;
    - **een lijn** (haag, sloot, pad): klik punt per punt, en dubbelklik dan of tik op **Klaar**;

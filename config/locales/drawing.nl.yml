@@ -479,6 +479,9 @@ nl:
       sketch_hint: Uit de vrije hand tekenen, zoals op calqueerpapier
       choose: Wat wil je tekenen?
       recent: Recent
+      search: Een element zoeken
+      search_placeholder: "Zoeken: poel, dakgoot, haag…"
+      search_none: Geen enkel element komt overeen met « %{query} ».
       hint_point: Tik op de kaart om « %{kind} » te plaatsen. Esc om te annuleren.
       hint_line: Klik punt voor punt om « %{kind} » te tekenen. Dubbelklik of tik op « Klaar » om af te ronden.
       kind_hints:

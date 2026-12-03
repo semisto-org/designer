@@ -1,7 +1,8 @@
 import clsx from 'clsx'
-import { Hammer, MapPin, X } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { Hammer, MapPin, Search, X } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
 import { Button } from '@/components/ui/Button'
+import { Input } from '@/components/ui/Field'
 import { t } from '@/lib/i18n'
 import { ELEMENT_LAYERS, elementFor } from '@/map/drawing/catalog'
 import { drawingStore, useDrawingState } from '@/map/drawing/store'
@@ -9,7 +10,7 @@ import { iconComponent } from '@/map/drawing/icons'
 import { useEditor } from '@/map/editor/EditorContext'
 import { canBePlanned, isAnnotationLayer } from '@/map/scenario'
 import type { DesignMode } from '@/map/time/mode'
-import type { ElementSpec } from '@/types/drawing'
+import type { ElementLayer, ElementSpec } from '@/types/drawing'
 
 const RECENT_KEY = 'designer:drawing:recent'
 export function loadRecent(): string[] {
@@ -45,6 +46,21 @@ export function ElementBadge({ spec, size = 'md' }: { spec: ElementSpec; size?: 
 
 const PICKER_LAYERS = ELEMENT_LAYERS.filter((l) => l.elements.some((e) => e.pickable))
 
+/** Lower case, without accents: « bâche » finds « Bâche », « regenpijp » « Regenpijp ». */
+export const fold = (text: string) => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim()
+
+/**
+ * A layer's elements under the headings of its families (`groups` in
+ * config/map_elements.yml, in their order), then those without one. A layer
+ * with no families is one list.
+ */
+export function grouped(layer: ElementLayer, specs: ElementSpec[]): Array<{ group: string | null; specs: ElementSpec[] }> {
+  if (!layer.groups.length) return [{ group: null, specs }]
+  const out = layer.groups.map((group) => ({ group: group as string | null, specs: specs.filter((s) => s.group === group) }))
+  out.push({ group: null, specs: specs.filter((s) => !s.group || !layer.groups.includes(s.group)) })
+  return out.filter((g) => g.specs.length)
+}
+
 /**
  * What the picker offers: in « Existant », every element; in « Projet », what
  * can still be built, and notes (drawn over the plan, never a project).
@@ -77,6 +93,19 @@ export function ElementPicker({ onPick, onClose }: { onPick: (spec: ElementSpec,
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [asked])
   const current = layers.find((l) => l.layer === layer) ?? layers[0]
+  const [query, setQuery] = useState('')
+  // Searching looks through every layer: the name of the element, of its family and of its layer.
+  const found = useMemo(() => {
+    const words = fold(query).split(/\s+/).filter(Boolean)
+    if (!words.length) return null
+    return layers.flatMap((l) => l.elements.filter((e) => offered(e, mode)).filter((e) => {
+      const text = fold([
+        t(`editor.kinds.${e.kind}`), t(`editor.layers.${l.layer}`),
+        e.group ? t(`drawing.groups.${l.layer}.${e.group}`) : '',
+      ].join(' '))
+      return words.every((w) => text.includes(w))
+    }))
+  }, [query, layers, mode])
   const pick = (spec: ElementSpec) => onPick(spec, planned && canBePlanned(spec.layer, spec.kind))
   const choose = (next: boolean) => setMode(next ? 'project' : 'existing')
 
@@ -123,43 +152,67 @@ export function ElementPicker({ onPick, onClose }: { onPick: (spec: ElementSpec,
         </div>
       )}
 
-      <div className="-mx-1 mt-3 flex gap-1 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:overflow-visible" role="tablist">
-        {layers.map((l) => (
-          <button
-            key={l.layer}
-            type="button"
-            role="tab"
-            aria-selected={l.layer === layer}
-            onClick={() => setLayer(l.layer)}
-            className={clsx(
-              'flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-sm',
-              l.layer === layer ? 'bg-prune-600 text-white' : 'bg-loam-50 text-loam-700 hover:bg-loam-100',
-            )}
-          >
-            <span className="h-2 w-2 rounded-full ring-1 ring-white/60" style={{ background: l.color }} />
-            {t(`editor.layers.${l.layer}`)}
-          </button>
-        ))}
-      </div>
+      <label className="relative mt-3 block">
+        <span className="sr-only">{t('drawing.toolbar.search')}</span>
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-loam-400" aria-hidden />
+        <Input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('drawing.toolbar.search_placeholder')} className="pl-9" />
+      </label>
 
-      <ul className="mt-2 grid grid-cols-2 gap-1.5 sm:grid-cols-3" role="tabpanel">
-        {current.elements.filter((e) => offered(e, mode)).map((spec) => (
-          <li key={spec.kind}>
-            <button
-              type="button"
-              onClick={() => pick(spec)}
-              className="flex w-full items-center gap-2 rounded-lg p-1.5 text-left hover:bg-loam-50 focus-visible:outline-2 focus-visible:outline-prune-600"
-            >
-              <ElementBadge spec={spec} />
-              <span className="min-w-0">
-                <span className="line-clamp-2 text-sm leading-tight text-loam-900">{t(`editor.kinds.${spec.kind}`)}</span>
-                <span className="block text-xs text-loam-400">{t(`drawing.geometry_short.${spec.geometries[0]}`)}</span>
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
+      {found ? (
+        found.length ? (
+          <ul className="mt-2 grid gap-0.5 sm:grid-cols-2">
+            {found.map((spec) => <li key={spec.kind}><ElementRow spec={spec} onPick={pick} hint={t(`editor.layers.${spec.layer}`)} /></li>)}
+          </ul>
+        ) : (
+          <p className="mt-3 text-sm text-loam-500">{t('drawing.toolbar.search_none', { query: query.trim() })}</p>
+        )
+      ) : (
+        <>
+          <div className="-mx-1 mt-3 flex gap-1 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:overflow-visible" role="tablist">
+            {layers.map((l) => (
+              <button
+                key={l.layer}
+                type="button"
+                role="tab"
+                aria-selected={l.layer === layer}
+                onClick={() => setLayer(l.layer)}
+                className={clsx(
+                  'flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-sm',
+                  l.layer === layer ? 'bg-prune-600 text-white' : 'bg-loam-50 text-loam-700 hover:bg-loam-100',
+                )}
+              >
+                <span className="h-2 w-2 rounded-full ring-1 ring-white/60" style={{ background: l.color }} />
+                {t(`editor.layers.${l.layer}`)}
+              </button>
+            ))}
+          </div>
+
+          <div className="mt-1 space-y-2" role="tabpanel">
+            {grouped(current, current.elements.filter((e) => offered(e, mode))).map(({ group, specs }) => (
+              <section key={group ?? 'other'}>
+                {group && <h3 className="px-1.5 pt-1 text-sm font-medium text-loam-500">{t(`drawing.groups.${current.layer}.${group}`)}</h3>}
+                <ul className="grid gap-0.5 sm:grid-cols-2">
+                  {specs.map((spec) => <li key={spec.kind}><ElementRow spec={spec} onPick={pick} /></li>)}
+                </ul>
+              </section>
+            ))}
+          </div>
+        </>
+      )}
       {current.layer === 'networks' && <p className="mt-2 text-xs text-loam-500">{t('drawing.layers_panel.sensitive')}</p>}
     </div>
+  )
+}
+
+/** One element of the library, on one compact line: its badge, its name, what it is drawn as. */
+function ElementRow({ spec, onPick, hint }: { spec: ElementSpec; onPick: (spec: ElementSpec) => void; hint?: string }) {
+  return (
+    <Button variant="ghost" size="sm" onClick={() => onPick(spec)}
+      className="w-full justify-start! rounded-lg! px-1.5! py-1! text-left font-normal! text-loam-900!"
+      title={t(`drawing.geometry_short.${spec.geometries[0]}`)}>
+      <ElementBadge spec={spec} size="sm" />
+      <span className="min-w-0 truncate">{t(`editor.kinds.${spec.kind}`)}</span>
+      {hint && <span className="ml-auto shrink-0 text-sm text-loam-400">{hint}</span>}
+    </Button>
   )
 }
