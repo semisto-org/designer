@@ -72,6 +72,15 @@ class WaterLinksTest < ActiveSupport::TestCase
     assert other
   end
 
+  test "a line whose tank was deleted can still be renamed and deleted" do
+    link = pipe
+    @tank.trash!
+    link.reload.update!(name: "Goutte-à-goutte")
+    assert_equal @tank.id, link.reload.properties["from_id"], "the old end is kept, in case the tank comes back"
+    link.trash!
+    assert link.reload.trashed?
+  end
+
   test "a pipe can lead its water into a swale or a ditch, anywhere along it" do
     swale = @map.features.create!(layer: "water", kind: "swale", geometry: line([ 4.96, 50.31 ], [ 4.962, 50.31 ]))
     # An overflow from the tank that ends about 1 m north of the swale's middle.

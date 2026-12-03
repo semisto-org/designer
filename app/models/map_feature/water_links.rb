@@ -82,11 +82,16 @@ module MapFeature::WaterLinks
       end
     end
 
+    # Only an end named or changed by this save is checked: one whose
+    # element was deleted since stays as it was (« Annuler » may bring the
+    # element back) and never blocks renaming or deleting the line.
     def water_link_ends_on_map
       return unless water_link?
 
+      before = new_record? ? {} : (attribute_in_database(:properties) || {}).to_h
       ENDS.each_key do |key|
         next if properties.to_h[key].blank?
+        next if before[key].to_s == properties.to_h[key].to_s
         id = water_link_end(key)
         next if id && id != self.id && map && self.class.water_link_endpoints(map).exists?(id:)
         errors.add(:base, :water_link, message: I18n.t("water_links.errors.unknown_end"))
