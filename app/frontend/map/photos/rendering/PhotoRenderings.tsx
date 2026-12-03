@@ -128,7 +128,8 @@ export type PhotoRenderingsState = ReturnType<typeof usePhotoRenderings>
  * month's quota stands in the way.
  */
 export function MagicWandButton({ renderings, hasSketch, onClick }: { renderings: PhotoRenderingsState; hasSketch: boolean; onClick: () => void }) {
-  if (!renderings.info?.available || renderings.waiting.length > 0) return null
+  // Not available or not in the plan: still shown, greyed with the reason, so it never seems to vanish (Eric).
+  if (!renderings.info || renderings.waiting.length > 0) return null
   return (
     <button
       type="button" onClick={onClick} disabled={renderings.blocked != null}

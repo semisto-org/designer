@@ -146,7 +146,7 @@ module Mcp
             published: publication.live?, url: "#{origin}#{publication.public_path}", title: publication.title,
             version: publication.version, published_at: publication.published_at.iso8601,
             unpublished_at: publication.unpublished_at&.iso8601, stale: publication.stale?,
-            shown_layers: publication.options["feature_layers"], hides_address: publication.options["hide_address"],
+            shown_layers: publication.options["feature_layers"], hides_address: publication.options["hide_address"], hides_place: publication.options["hide_place"] == true,
             shows_growth: publication.options.fetch("show_growth", true) != false,
             shows_planned: publication.options["show_planned"] == true, variants: shown_variants(publication),
             hides_planned_species: publication.snapshot["planned_species_hidden"] == true,

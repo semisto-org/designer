@@ -26,7 +26,7 @@ In deze regio's kies je de percelen op de kaart zoals in Wallonië, maar een kli
 
 ## Klikken om de gegevens te lezen
 
-Een laag is een tekening; **de gegevens lees je door te klikken**. In Wallonië vraagt een klik op de kaart, als er een laag actief is, het Géoportail om de informatie op die plek en toont die (bodemtype, hoogte, zone van het gewestplan…). Is de dienst even onbereikbaar, dan zegt Terranova dat en kun je het opnieuw proberen.
+Een laag is een tekening; **de gegevens lees je met een rechtsklik** (op een telefoon of tablet gewoon door te tikken). De gewone klik blijft vrij om de kaart te verschuiven en een element te kiezen. In Wallonië vraagt een rechtsklik op de kaart, als er een laag actief is, het Géoportail om de informatie op die plek en toont die (bodemtype, hoogte, zone van het gewestplan…). Is de dienst even onbereikbaar, dan zegt Terranova dat en kun je het opnieuw proberen.
 
 ## Achtergrondkaart: plan en luchtfoto's
 

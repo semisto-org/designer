@@ -21,6 +21,7 @@ export function applyPlantsVisibility(
   hiddenLayers: string[],
   labelStyle: PlantLabelStyle = 'name',
   labelsHidden = false,
+  crownsHidden = false,
 ) {
   const hidden = hiddenLayers.includes('plants')
   const numbered = labelStyle === 'number'
@@ -29,6 +30,11 @@ export function applyPlantsVisibility(
     // The « rendu présentation » keeps names and numbers hidden (map/presentation/render).
     if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', shown && !(rendering && isWorkingLayer(id)) ? 'visible' : 'none')
   }
-  for (const id of PLANT_OVERLAY_LAYERS) set(id, !hidden && !((numbered || labelsHidden) && id === 'plant-labels-text'))
+  for (const id of PLANT_OVERLAY_LAYERS) {
+    const label = id === 'plant-labels-text'
+    // « Points seuls »: no crown, shade or reach, the plants' points and names stay.
+    const crown = !label && id !== 'plant-trunks'
+    set(id, !hidden && !((numbered || labelsHidden) && label) && !(crownsHidden && crown))
+  }
   for (const id of PLANT_NUMBER_LAYERS) set(id, !hidden && numbered)
 }

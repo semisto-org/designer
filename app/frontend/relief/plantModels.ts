@@ -340,6 +340,15 @@ export class PlantLayer {
     this.setYear(this.year)
   }
 
+  /**
+   * Flowers and fruits (the coloured dots on crowns): off for a sober view
+   * where only the trees' shapes and greens read, as for a client meeting.
+   */
+  setDots(on: boolean) {
+    const dots = this.meshes.get('dots')
+    if (dots) dots.visible = on
+  }
+
   /** The plant (index in `plants`) a ray hits first, or null. */
   pick(raycaster: THREE.Raycaster): number | null {
     const hit = raycaster.intersectObjects([...this.meshes.values()], false)[0]

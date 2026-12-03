@@ -63,7 +63,9 @@ export function MapView({ center, zoom, bbox, style, className, children, onRead
         style: style ?? FALLBACK_STYLE,
         center: center ?? [4.87, 50.47],
         zoom: zoom ?? 8,
-        maxZoom: 22,
+        // Two levels past the usual 22: a drone view (a few cm per pixel) still
+        // sharpens there, and placing each plant on it needs them (Eric).
+        maxZoom: 24,
         // A pencil tap slides a few pixels: it still selects what it touched.
         clickTolerance: MAP_CLICK_TOLERANCE,
         boxZoom: {

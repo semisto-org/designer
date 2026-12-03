@@ -13,8 +13,10 @@
 #   batch.run!   # => { changed: { species: 1, plants: 0 }, undo: { items: [ … ], plants: [], trashed: [] } }
 class PlantPalette::Batch
   CHANGES = %w[role strata planted delete].freeze
-  # « En terre » from the selection: today, or since a date nobody knows.
+  # « En terre » from the selection: today, or since a date nobody knows;
+  # or `on:YYYY-MM-DD`, a day chosen (not in the future), for every plant.
   PLANTED = %w[planned today unknown].freeze
+  PLANTED_ON = /\Aon:(\d{4}-\d{2}-\d{2})\z/
   ITEM_FIELDS = %w[role strata notes target_count unit_price supplier size position status source rationale created_by_id].freeze
 
   class Invalid < StandardError; end
@@ -47,7 +49,7 @@ class PlantPalette::Batch
           item.update!(@change => @value)
         end
       when "planted"
-        raise Invalid, I18n.t("plant_palette.batch.errors.invalid_value") unless PLANTED.include?(@value)
+        raise Invalid, I18n.t("plant_palette.batch.errors.invalid_value") unless PLANTED.include?(@value) || chosen_day
         plants.each do |plant|
           patch = planted_patch(plant) or next
           undo[:plants] << { id: plant.id, planted_on: plant.properties["planted_on"], planted_on_precision: plant.properties["planted_on_precision"] }
@@ -128,13 +130,27 @@ class PlantPalette::Batch
     end
 
     # Plants already in the ground keep their date; « Prévu » clears it.
+    # A day chosen sets it on every plant, those already in the ground too
+    # (a hundred plants put in on 30 November, recorded a few days later).
     def planted_patch(plant)
       planted = plant.properties["planted_on"].present?
+      if (day = chosen_day)
+        return if plant.properties["planted_on"] == day.iso8601 && plant.properties["planted_on_precision"].blank?
+        return { "planted_on" => day.iso8601, "planted_on_precision" => nil }
+      end
       case @value
       when "planned" then { "planted_on" => nil, "planted_on_precision" => nil } if planted
       when "today" then { "planted_on" => Date.current.iso8601, "planted_on_precision" => nil } unless planted
       when "unknown" then { "planted_on" => Date.current.iso8601, "planted_on_precision" => "unknown" } unless planted
       end
+    end
+
+    def chosen_day
+      match = PLANTED_ON.match(@value.to_s) or return
+      day = Date.iso8601(match[1])
+      day <= Date.current ? day : nil
+    rescue Date::Error
+      nil
     end
 
     def snapshot(item)

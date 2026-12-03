@@ -46,7 +46,7 @@ module Collab
         # to switch between: one variant alone says nothing of the others.
         "variants" => (variants.map { |v| { "id" => v.id, "name" => v.name } } if variants.size > 1),
         # The newest drone view at publication, only when the owner shows it.
-        "aerial_view_id" => (@map.aerial_views.ready.first&.id if @options["show_aerial_view"])
+        "aerial_view_id" => (@map.aerial_views.ready.first&.id if @options["show_aerial_view"] && !place_hidden?)
       }
       if hide_planned_species?
         snapshot["planned_species_hidden"] = true
@@ -54,6 +54,7 @@ module Collab
         hidden = @hidden_plant_ids || Set.new
         features.each { |feature| feature["properties"]["name"] = nil if hidden.include?(feature["id"]) }
       end
+      PlaceVeil.new.apply!(snapshot) if place_hidden?
       snapshot
     end
 
@@ -75,10 +76,11 @@ module Collab
           "bbox" => @map.bbox,
           "region" => @map.region.as_inertia.deep_stringify_keys
         }
-        unless @options["hide_address"]
+        unless @options["hide_address"] || place_hidden?
           data["address"] = @map.address
           data["parcels"] = @map.parcels
         end
+        data["region"] = data["region"].slice("id") if place_hidden?
         data
       end
 
@@ -180,6 +182,8 @@ module Collab
         hide_planned_species? ? anonymize_planned(result) : result
       end
 
+      def place_hidden? = @options["hide_place"] == true
+
       def hide_planned_species? = @options["show_planned"] == true && @options["hide_planned_species"] == true
 
       # The plants still to plant (as Deliverable::Plants sorts them: not a
@@ -213,6 +217,7 @@ module Collab
       def zone?(feature) = feature.kind == "zone" || (feature.kind == "line" && feature.layer == "drawings")
 
       def region_layer_keys
+        return [] if place_hidden?
         scope = @map.region.catalogue.enabled.where(key: @options["region_layers"])
         scope = scope.reject { |layer| self.class.sensitive_region_layer?(layer) } if @options["hide_networks"]
         scope.map(&:key)

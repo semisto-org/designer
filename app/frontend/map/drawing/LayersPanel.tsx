@@ -1,12 +1,13 @@
 import clsx from 'clsx'
-import { Camera, ChevronDown, Compass, Eye, EyeOff, ShieldAlert, Tag } from 'lucide-react'
+import { Camera, ChevronDown, CircleDot, Compass, Droplets, Eye, EyeOff, ShieldAlert, Tag } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { strataLabel } from '@/components/plants/format'
 import { t } from '@/lib/i18n'
 import { useEditor } from '@/map/editor/EditorContext'
 import { DESIGN_LAYERS, featureColor, layerColor } from '@/map/drawing/catalog'
 import { isPlantLike, strataKey, UNKNOWN_STRATA } from '@/map/drawing/hidden'
-import { setHiddenKinds, setHiddenLayers, setHiddenSoil, setHiddenStrata, setLabelsHidden, setShownTag, showEverything, toggled, useDrawingState } from '@/map/drawing/store'
+import { setHiddenKinds, setHiddenLayers, setHiddenSoil, setHiddenStrata, setCrownsHidden, setLabelsHidden, setShownTag, showEverything, toggled, useDrawingState } from '@/map/drawing/store'
+import { Button } from '@/components/ui/Button'
 import { Field, Select } from '@/components/ui/Field'
 import { tagCounts } from '@/map/tags/tags'
 import { LAYER_COLORS } from '@/map/layers/features'
@@ -41,6 +42,7 @@ export default function LayersPanel() {
   const hiddenStrata = useDrawingState((s) => s.hiddenStrata)
   const hiddenSoil = useDrawingState((s) => s.hiddenSoil)
   const labelsHidden = useDrawingState((s) => s.labelsHidden)
+  const crownsHidden = useDrawingState((s) => s.crownsHidden)
   const soil = useSoil()
   const { data: planting } = usePlanting(editor.map.id)
   const photos = usePhotos()
@@ -136,11 +138,20 @@ export default function LayersPanel() {
   const sectorsHidden = sectors.onMap && sectors.hiddenGroups.length > 0
   const shownTag = useDrawingState((s) => s.shownTag)
   const tags = tagCounts(editor.features)
-  const somethingHidden = shownTag != null || hidden.length > 0 || hiddenKinds.length > 0 || hiddenStrata.length > 0 || !photos.showOnMap || soilHidden || sectorsHidden || labelsHidden
+  const waterFocus = DESIGN_LAYERS.every((layer) => (layer === 'water') !== hidden.includes(layer))
+  const somethingHidden = shownTag != null || hidden.length > 0 || hiddenKinds.length > 0 || hiddenStrata.length > 0 || !photos.showOnMap || soilHidden || sectorsHidden || labelsHidden || crownsHidden
 
   return (
     <div className="space-y-3">
       <p className="text-sm text-loam-600">{t('drawing.layers_panel.intro')}</p>
+      {/* Water first: one click leaves the water alone on the map, a second brings everything back. */}
+      <Button
+        variant={waterFocus ? 'primary' : 'secondary'} size="sm" aria-pressed={waterFocus}
+        onClick={() => setHiddenLayers(waterFocus ? [] : DESIGN_LAYERS.filter((layer) => layer !== 'water'))}
+        title={t('drawing.layers_panel.water_focus_hint')}
+      >
+        <Droplets className="h-4 w-4" aria-hidden />{t(waterFocus ? 'drawing.layers_panel.water_focus_off' : 'drawing.layers_panel.water_focus')}
+      </Button>
       <ul className="divide-y divide-loam-100">
         {DESIGN_LAYERS.map((layer) => {
           const visible = !hidden.includes(layer)
@@ -211,6 +222,18 @@ export default function LayersPanel() {
             marker={<Tag className={clsx('h-3.5 w-3.5 shrink-0 text-loam-600', labelsHidden && 'opacity-30')} aria-hidden />}
             count={labelsHidden ? t('drawing.layers_panel.labels_on_hover') : ''}
             onClick={() => setLabelsHidden(!labelsHidden)}
+          />
+          <span className="ml-1 w-9 shrink-0" aria-hidden />
+        </li>
+        {/* The plant crowns and their shade: off, the plants are points, to place them over a drone view (Eric). */}
+        <li className="flex items-center">
+          <ToggleRow
+            shown={!crownsHidden}
+            label={t('drawing.layers_panel.crowns')}
+            ariaLabel={t('drawing.layers_panel.toggle', { layer: t('drawing.layers_panel.crowns') })}
+            marker={<CircleDot className={clsx('h-3.5 w-3.5 shrink-0 text-leaf-600', crownsHidden && 'opacity-30')} aria-hidden />}
+            count={crownsHidden ? t('drawing.layers_panel.crowns_points_only') : ''}
+            onClick={() => setCrownsHidden(!crownsHidden)}
           />
           <span className="ml-1 w-9 shrink-0" aria-hidden />
         </li>

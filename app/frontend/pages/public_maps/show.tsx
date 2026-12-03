@@ -8,6 +8,7 @@ import { formatArea, t } from '@/lib/i18n'
 import { formatDate } from '@/collab/time'
 import { aerialViewLabel } from '@/drone/format'
 import { PublicMapView } from '@/public_maps/PublicMapView'
+import { PAPER_STYLE } from '@/public_maps/paperStyle'
 import type { PublicMapProps } from '@/types/collab'
 
 /**
@@ -62,7 +63,7 @@ export default function PublicMapShow(props: PublicMapProps) {
           {t('public_maps.try.button')}
         </a>
       </header>
-      <PublicMapView {...props} onVariant={setVariantId} onSituation={setSituation} className="relative min-h-0 flex-1" />
+      <PublicMapView {...props} mapStyle={props.placeHidden ? PAPER_STYLE : undefined} onVariant={setVariantId} onSituation={setSituation} className="relative min-h-0 flex-1" />
       <footer className="flex h-9 shrink-0 items-center justify-between gap-3 border-t border-loam-200 bg-white px-3 text-xs text-loam-500">
         <span>{t('public_maps.published_on', { date: formatDate(props.publishedAt) })}</span>
         {props.aerialView && (

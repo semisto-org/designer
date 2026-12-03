@@ -123,7 +123,7 @@ nl:
       nav:
         plan: Kaart
         palette: Plantenpalet
-        harvest: Oogstkalender
+        harvest: Tuinkalender
         documents: Documenten
         photos: Foto's en video's
         soil: Bodemanalyses
@@ -137,7 +137,20 @@ nl:
         other: "%{count} planten"
       numbers: "nr. %{numbers}"
       unnamed_plant: Niet-geïdentificeerde plant
-      harvest_title: Oogstkalender
+      calendar_views: Wat tonen
+      calendar_view:
+        harvest: Oogst
+        flowering: Bloei
+        care: Onderhoud
+      calendar_intro:
+        harvest: "Wat de tuin maand na maand zal geven. De huidige maand is omcirkeld; een fruitboom geeft pas na een paar jaar."
+        flowering: "Wanneer elke plant bloeit: om de bestuivers te volgen en late nachtvorst op de bloesem voor te zijn."
+        care: Wanneer je elke plant snoeit, volgens de catalogus van Semisto.
+      flowering_empty: Geen enkele plant van deze groep heeft al een gekende bloeimaand.
+      care_empty: Geen enkele plant van deze groep heeft een gekende snoeimaand in de catalogus.
+      pruning_legend: Snoei
+      care_note: "Mulch elk najaar aan de voet van de jonge planten; bescherm de kwetsbaarste tegen de kou tijdens hun eerste winters. Ga na elke vorstperiode kijken."
+      harvest_title: Tuinkalender
       harvest_intro: "Wat de tuin maand na maand zal geven. De huidige maand is omcirkeld; een fruitboom geeft pas na een paar jaar."
       harvest_now: "%{month}, deze maand"
       harvest_empty: Geen enkele plant van deze groep heeft al een gekende oogstmaand.

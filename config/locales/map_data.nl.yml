@@ -30,7 +30,7 @@ nl:
         one: 1 laag getoond
         other: "%{count} lagen getoond"
       group_count: "%{on} / %{total}"
-      identify_hint: Tik op de kaart om de gegevens van de getoonde lagen te lezen.
+      identify_hint: "Rechtsklik op de kaart (gewoon tikken op een telefoon): wat de getoonde lagen op die plek zeggen."
       empty: Voor deze regio is geen gegevenslaag beschikbaar.
       relief:
         title: Het reliëf van je terrein
@@ -204,6 +204,7 @@ nl:
     locate:
       invalid: Ongeldige positie.
     geocode:
+      coordinates: GPS-coördinaten
       unavailable: Adres zoeken reageert momenteel niet. Probeer het zo meteen opnieuw.
       rate_limited: Te veel zoekopdrachten na elkaar. Wacht even.
     parcels:

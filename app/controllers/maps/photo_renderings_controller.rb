@@ -22,11 +22,13 @@ module Maps
     before_action :set_photo
 
     def index
+      PhotoRendering.fail_abandoned!(@photo.renderings)
       renderings = @photo.renderings.includes(:sketch, :requested_by, result_photo: [ :uploaded_by, { image_attachment: :blob } ]).recent.limit(50)
       render json: availability.merge(renderings: renderings.map { |rendering| rendering_json(rendering) })
     end
 
     def show
+      PhotoRendering.fail_abandoned!(@photo.renderings.where(id: params[:id]))
       render json: rendering_json(@photo.renderings.find(params[:id]))
     end
 

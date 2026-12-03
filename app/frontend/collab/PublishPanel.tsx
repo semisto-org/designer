@@ -346,6 +346,8 @@ export function PublicationPanel({ kind }: { kind: PublicationKind }) {
           <div className="mt-1 space-y-1.5">
             <Toggle checked={options.hide_networks} onChange={(v) => setOptions({ ...options, hide_networks: v })} label={t('collab.publish.hide_networks')} />
             <Toggle checked={options.hide_address} onChange={(v) => setOptions({ ...options, hide_address: v })} label={t('collab.publish.hide_address')} />
+            <Toggle checked={options.hide_place ?? false} onChange={(v) => setOptions({ ...options, hide_place: v })} label={t('collab.publish.hide_place')} />
+            {options.hide_place && <p className="pl-6 text-sm text-loam-500">{t('collab.publish.hide_place_hint')}</p>}
             <Toggle checked={options.show_notes} onChange={(v) => setOptions({ ...options, show_notes: v })} label={t('collab.publish.show_notes')} />
             <Toggle checked={options.show_zone_names ?? false} onChange={(v) => setOptions({ ...options, show_zone_names: v })} label={t('collab.publish.show_zone_names')} />
           </div>

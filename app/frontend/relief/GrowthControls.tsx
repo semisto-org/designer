@@ -174,17 +174,20 @@ export function GrowthBar({ year, shown, playing, today, origin, onYear, onToggl
 }
 
 /** The panel section of the « Vue » tab: the plants and the walk. */
-export function GrowthSection({ count, patches, plantsOn, strataColors, walk, touch, onPlants, onStrataColors, onWalk, onMoveWalker, planting }: {
+export function GrowthSection({ count, patches, plantsOn, strataColors, dots = true, walk, touch, onPlants, onStrataColors, onDots, onWalk, onMoveWalker, planting }: {
   /** « Planter dans la 3D », for an editor. */
   planting?: ReactNode
   count: number
   patches: boolean
   plantsOn: boolean
   strataColors: boolean
+  /** Flowers and fruits shown on the crowns. */
+  dots?: boolean
   walk: WalkMode
   touch: boolean
   onPlants: (on: boolean) => void
   onStrataColors: (on: boolean) => void
+  onDots?: (on: boolean) => void
   onWalk: () => void
   onMoveWalker: () => void
 }) {
@@ -197,6 +200,7 @@ export function GrowthSection({ count, patches, plantsOn, strataColors, walk, to
           <p className="text-sm text-loam-600">{t('relief.page.growth.intro')}</p>
           <Toggle checked={plantsOn} onChange={onPlants} label={t('relief.page.growth.show')} hint={t('relief.page.growth.count', { count })} />
           <Toggle checked={strataColors} onChange={onStrataColors} label={t('relief.page.growth.strata_colors')} hint={t('relief.page.growth.strata_colors_hint')} />
+          {onDots && <Toggle checked={dots} onChange={onDots} label={t('relief.page.growth.dots')} hint={t('relief.page.growth.dots_hint')} />}
           <p className="text-sm text-loam-500">{t('relief.page.growth.indicative')}</p>
           {patches && <p className="text-sm text-loam-500">{t('relief.page.growth.patch_note')}</p>}
         </div>

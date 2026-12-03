@@ -33,7 +33,12 @@ export type BuildingData = {
   model?: { roofs: ModelRoof[] }
   /** A model building that stands for a building drawn on the map without a roof of its own: that feature's id. */
   drawnId?: number
+  /** A greenhouse's covering: drawn see-through, as glass or plastic lets the light in. */
+  glazing?: Glazing
 }
+
+export type Glazing = 'glass' | 'polycarbonate' | 'plastic'
+const GLAZINGS: ReadonlySet<string> = new Set(['glass', 'polycarbonate', 'plastic'])
 
 /** `retry`: OpenStreetMap was busy this time, asking again later usually works. */
 export type BuildingsResponse = {
@@ -67,6 +72,8 @@ export type BuildingVolume = {
   eaves: number
   /** From the region's 3D model: its roof as a simple shape, for « Régler son toit ». */
   model?: RoofKind
+  /** A greenhouse's covering: drawn see-through. */
+  glazing?: Glazing
 }
 
 export type BuildingLayer = {
@@ -128,16 +135,62 @@ export function drawnBuildings(features: readonly DrawnFeature[]): BuildingData[
   for (const feature of features) {
     const props = feature.properties ?? {}
     const kind = String(props.kind ?? '')
-    if (!BUILDING_KINDS.has(kind) || (props.status && props.status !== 'active') || typeof props.removed_on === 'string') continue
+    if ((props.status && props.status !== 'active') || typeof props.removed_on === 'string') continue
     const geometry = feature.geometry
+    if (kind === 'wall') {
+      out.push(...wallBlocks(props, geometry))
+      continue
+    }
+    if (!BUILDING_KINDS.has(kind)) continue
+    const covering = kind === 'greenhouse' ? String(props.covering ?? 'polycarbonate') : ''
     const polygons = geometry?.type === 'Polygon' ? [geometry.coordinates] : geometry?.type === 'MultiPolygon' ? (geometry.coordinates as unknown[]) : []
     polygons.forEach((rings, k) => {
       out.push({
         id: `drawn-${props.id ?? out.length}${k ? `-${k}` : ''}`, kind, rings: rings as Array<Array<[number, number]>>,
         height: positiveNumber(props.height_m), minHeight: null, levels: positiveNumber(props.floors),
         drawn: true, planned: props.planned === true, roof: roofFromProperties(props),
+        ...(GLAZINGS.has(covering) ? { glazing: covering as Glazing } : {}),
       })
     })
+  }
+  return out
+}
+
+/** How thick a wall stands, by its material, in metres. */
+const WALL_THICKNESS: Record<string, number> = { dry_stone: 0.5, stone: 0.4, brick: 0.25, concrete: 0.2, wood: 0.1 }
+const WALL_DEFAULT_HEIGHT = 1
+
+/**
+ * A wall drawn as a line (« Mur », existing layer), as one thin block per
+ * segment at its height, a little longer than the segment so the corners close.
+ */
+function wallBlocks(props: Record<string, unknown>, geometry: DrawnFeature['geometry']): BuildingData[] {
+  const lines = geometry?.type === 'LineString' ? [geometry.coordinates as Array<[number, number]>]
+    : geometry?.type === 'MultiLineString' ? (geometry.coordinates as Array<Array<[number, number]>>) : []
+  const half = (WALL_THICKNESS[String(props.material ?? '')] ?? 0.3) / 2
+  const height = positiveNumber(props.height_m) ?? WALL_DEFAULT_HEIGHT
+  const out: BuildingData[] = []
+  for (const line of lines) {
+    for (let k = 0; k + 1 < line.length; k++) {
+      const [a, b] = [line[k], line[k + 1]]
+      const mx = 111_320 * Math.cos((((a[1] + b[1]) / 2) * Math.PI) / 180)
+      const my = 110_540
+      const dx = (b[0] - a[0]) * mx
+      const dy = (b[1] - a[1]) * my
+      const length = Math.hypot(dx, dy)
+      if (length < 0.05) continue
+      const [ux, uy] = [dx / length, dy / length]
+      // Along (u) by half a thickness past each end, across (n) by half a thickness.
+      const corner = (p: [number, number], along: number, across: number): [number, number] => [
+        p[0] + (ux * along - uy * across) / mx,
+        p[1] + (uy * along + ux * across) / my,
+      ]
+      const ring = [corner(a, -half, -half), corner(b, half, -half), corner(b, half, half), corner(a, -half, half), corner(a, -half, -half)]
+      out.push({
+        id: `drawn-wall-${props.id ?? 'x'}-${out.length}`, kind: 'wall', rings: [ring],
+        height, minHeight: null, levels: null, drawn: true, planned: props.planned === true,
+      })
+    }
   }
   return out
 }
@@ -189,7 +242,10 @@ function ownRoof(building: BuildingData): boolean {
  * way to the model's measured one (it keeps its id there, to set its roof);
  * one with its own roof, or in project, replaces the model.
  */
-export function mergeBuildings(mapped: readonly BuildingData[], drawn: readonly BuildingData[], models: readonly BuildingData[] = []): BuildingData[] {
+export function mergeBuildings(mapped: readonly BuildingData[], drawnAll: readonly BuildingData[], models: readonly BuildingData[] = []): BuildingData[] {
+  // A wall stands beside the buildings, never instead of one.
+  const walls = drawnAll.filter((d) => d.kind === 'wall')
+  const drawn = drawnAll.filter((d) => d.kind !== 'wall')
   const shown: BuildingData[] = []
   const fresh = models.map((m) => ({ ...m, drawnId: undefined as number | undefined }))
   const standingDrawn = drawn.filter((d) => {
@@ -203,7 +259,7 @@ export function mergeBuildings(mapped: readonly BuildingData[], drawn: readonly 
     if (standingDrawn.some((d) => covers(d, building)) || keptModels.some((m) => covers(m, building))) continue
     shown.push(building)
   }
-  return [...shown, ...keptModels, ...standingDrawn]
+  return [...shown, ...keptModels, ...standingDrawn, ...walls]
 }
 
 function median(values: number[]): number {
@@ -338,7 +394,10 @@ export function buildingLayer(
     height = Math.max(...shells.flatMap((s) => s.ring.map((p) => p.top)))
     const bottom = building.minHeight && building.minHeight < height ? building.minHeight : 0
     const eave = Math.min(...shells.flatMap((s) => s.ring.map((p) => p.top)))
-    volumes.push({ id: building.id, rings, base, height, roof, shells, bottom, source, planned: building.planned === true, drawn: building.drawn === true, eaves: eave })
+    volumes.push({
+      id: building.id, rings, base, height, roof, shells, bottom, source, planned: building.planned === true, drawn: building.drawn === true, eaves: eave,
+      ...(building.glazing ? { glazing: building.glazing } : {}),
+    })
     for (const i of cells) {
       inside[i] = 1
       if (bottom) continue

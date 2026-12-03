@@ -152,6 +152,7 @@ export default function LayersPanel() {
             <p className="mt-3 text-xs text-loam-400" aria-live="polite">
               {t('map_data.layers.active_count', { count: activeCount })}
             </p>
+            {activeCount > 0 && <p className="mt-1 text-sm text-loam-500">{t('map_data.layers.identify_hint')}</p>}
           </>
         )}
       </section>

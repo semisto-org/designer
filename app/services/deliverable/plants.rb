@@ -97,6 +97,7 @@ module Deliverable
             name: plant["name"], latinName: plant["latinName"], strata: plant["strata"],
             count: list.sum { |e| e[:quantity] }, numbers:,
             harvestMonths: harvest_months(plant), floweringMonths: Array(plant["flowering"]),
+            pruningMonths: Array(species_records[plant["speciesId"]]&.pruning_months),
             productionStartYear: production_start(plant)
           }
         end.sort_by { |row| [ STRATA_ORDER.index(row[:strata]) || STRATA_ORDER.size, row[:name].to_s.downcase ] }

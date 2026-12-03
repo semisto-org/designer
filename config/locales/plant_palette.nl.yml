@@ -279,11 +279,13 @@ nl:
       strata: Laag
       strata_catalogue: Laag uit de catalogus
       state: Status
-      state_hint: Planten die al in de grond zitten, houden hun datum.
+      state_hint: "Planten die al in de grond zitten, houden hun datum, behalve met „In de grond op”: die geeft deze dag aan alle planten."
       states:
         planned: Gepland
         today: Vandaag in de grond
         unknown: In de grond, datum onbekend
+        chosen_day: In de grond op
+        chosen_day_apply: OK
       delete: Verwijderen
       working: Even geduld…
       not_selectable: "Bestaande boom buiten de catalogus: die bewerk je op de kaart."

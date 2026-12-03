@@ -26,7 +26,7 @@ Dans ces régions, les parcelles se choisissent sur la carte comme en Wallonie, 
 
 ## Cliquer pour lire la donnée
 
-Une couche est un dessin ; **la donnée se lit en cliquant**. En Wallonie, quand une couche est active, un clic sur la carte interroge le Géoportail et affiche l'information à cet endroit (type de sol, altitude, zone du plan de secteur…). Si le service est momentanément injoignable, Terranova le dit et tu peux réessayer.
+Une couche est un dessin ; **la donnée se lit d'un clic droit** (sur téléphone ou tablette, d'un simple toucher). Le clic gauche reste libre pour déplacer la carte et choisir un élément. En Wallonie, quand une couche est active, un clic droit sur la carte interroge le Géoportail et affiche l'information à cet endroit (type de sol, altitude, zone du plan de secteur…). Si le service est momentanément injoignable, Terranova le dit et tu peux réessayer.
 
 ## Fond de carte : plan et photos aériennes
 

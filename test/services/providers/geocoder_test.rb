@@ -79,6 +79,27 @@ class Providers::GeocoderTest < ActiveSupport::TestCase
     assert_raises(Providers::Geocoder::Unavailable) { geocoder.search("Yvoir") }
   end
 
+  test "coordinates typed or pasted answer the point itself, without asking a provider" do
+    geocoder = Providers::Geocoder.build({})
+    {
+      "50.3271, 4.8889" => [ 50.3271, 4.8889 ],
+      "50,3271 4,8889" => [ 50.3271, 4.8889 ],
+      "151.21, -33.86" => [ -33.86, 151.21 ],
+      "-33.86;151.21" => [ -33.86, 151.21 ],
+      %(50°19'37.6"N 4°53'20.0"E) => [ 50.327111, 4.888889 ],
+      "N 50° 19.627' W 4° 53.333'" => [ 50.327117, -4.888883 ]
+    }.each do |query, (lat, lng)|
+      result = geocoder.search(query).sole
+      assert_in_delta lat, result.lat, 1e-5, query
+      assert_in_delta lng, result.lng, 1e-5, query
+      assert_equal I18n.t("map_data.geocode.coordinates"), result.detail
+    end
+    assert_nil Providers::Geocoder::Coordinates.parse("12 3")
+    assert_nil Providers::Geocoder::Coordinates.parse("Rue du Bois 3, Yvoir")
+    assert_nil Providers::Geocoder::Coordinates.parse("95.1, 200.2")
+    assert_not_requested :get, /nominatim|photon/
+  end
+
   test "results are cached" do
     stub = stub_request(:get, %r{nominatim}).to_return(json_response("nominatim_search.json"))
     with_memory_cache do

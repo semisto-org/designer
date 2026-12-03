@@ -64,6 +64,11 @@ class MapPublication < ApplicationRecord
       "region_layers" => Array(raw["region_layers"]).map(&:to_s) & map.region.catalogue.enabled.pluck(:key),
       "hide_networks" => flag.call("hide_networks", true),
       "hide_address" => flag.call("hide_address", true),
+      # The place itself veiled (Eric, 3 December 2026): no address, town or
+      # region, no photo or region layer under the plan, no 3D of the real
+      # relief, and every coordinate moved some kilometres sideways, so a
+      # private garden can be shown without saying where it is.
+      "hide_place" => flag.call("hide_place", false),
       "show_notes" => flag.call("show_notes", false),
       # Zone and path names often carry the designer's own notes: off unless asked.
       "show_zone_names" => flag.call("show_zone_names", false),
@@ -264,6 +269,7 @@ class MapPublication < ApplicationRecord
         zoom: data["zoom"], bbox: data["bbox"], address: data["address"], parcels: data["parcels"],
         regionName: data.dig("region", "name"), locality:
       },
+      placeHidden: place_hidden?,
       growth: snapshot["growth"],
       showGrowth: options.fetch("show_growth", true) != false,
       sectors: snapshot["sectors"],
@@ -279,8 +285,11 @@ class MapPublication < ApplicationRecord
   # The simplified 3D view (rain, night, shade, a walk or a drive): when the
   # terrain's relief is imported, on every plan.
   def relief?
+    return false if place_hidden?
     map.terrain&.ready? || false
   end
+
+  def place_hidden? = options["hide_place"] == true
 
   private
     def public_layer(layer)

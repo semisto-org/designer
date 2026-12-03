@@ -430,7 +430,7 @@ function colorPoints(map: MapLibreMap, colors: PointColors) {
 function safeInstall(map: MapLibreMap, data: ReturnType<typeof crownsOf>) {
   try {
     install(map, data)
-    applyPlantsVisibility(map, drawingStore.get().hiddenLayers, plantLabelStyleStore.get(), drawingStore.get().labelsHidden)
+    applyPlantsVisibility(map, drawingStore.get().hiddenLayers, plantLabelStyleStore.get(), drawingStore.get().labelsHidden, drawingStore.get().crownsHidden)
   } catch {
     /* style not ready yet */
   }
@@ -448,6 +448,7 @@ export default function PlantsOverlay() {
   const hidden = useDrawingState((s) => s.hiddenLayers)
   const hiddenStrata = useDrawingState((s) => s.hiddenStrata)
   const labelsHidden = useDrawingState((s) => s.labelsHidden)
+  const crownsHidden = useDrawingState((s) => s.crownsHidden)
   const editorRef = useRef(editor)
   editorRef.current = editor
   const map = editor.instance
@@ -512,7 +513,7 @@ export default function PlantsOverlay() {
   }, [map])
   useEffect(() => safeInstall(map, layers), [map, layers])
   // « Calques »: hiding the plants layer hides the crowns and their names too.
-  useEffect(() => applyPlantsVisibility(map, hidden, labelStyle, labelsHidden), [map, hidden, labelStyle, labelsHidden])
+  useEffect(() => applyPlantsVisibility(map, hidden, labelStyle, labelsHidden, crownsHidden), [map, hidden, labelStyle, labelsHidden, crownsHidden])
   // The names, for the hover label when they are hidden from the map.
   useEffect(() => setPlantLabels(layers.labels.features.map((f) => [f.properties.featureId, f.properties.label])), [layers])
 
