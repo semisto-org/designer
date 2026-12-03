@@ -22,7 +22,7 @@ module Relief
       end
     end
 
-    KINDS = %w[pond swale keyline rain_garden half_moon check_dam fascine beaver_dam_analogue hedge_bank].freeze
+    KINDS = %w[pond basin wetland dry_pond soakaway swale keyline rain_garden half_moon check_dam fascine beaver_dam_analogue hedge_bank diversion].freeze
     # An infiltration test this close speaks for the element's soil; farther,
     # the median of the map's tests stands in.
     NEARBY_TEST_M = 50
@@ -116,9 +116,9 @@ module Relief
         )
       end
 
-      # A swale, rain garden or half-moon holds water in a hollow; a keyline only when it is dug as a swale.
+      # A swale, rain garden, half-moon, dry pond or soakaway holds water to let it soak in; a keyline only when it is dug as a swale.
       def dug?
-        return %w[swale rain_garden half_moon].include?(@feature.kind) unless @feature.kind == "keyline"
+        return %w[swale rain_garden half_moon dry_pond soakaway].include?(@feature.kind) unless @feature.kind == "keyline"
 
         [ nil, "", "swale" ].include?(@feature.properties.to_h["use"])
       end

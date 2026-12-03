@@ -24,7 +24,7 @@ class MapElements
   end
 
   # functions is nil for kinds left out of the functions review (ElementFunctions).
-  Element = Data.define(:kind, :layer, :geometries, :defaults, :fields, :pickable, :functions, :needs, :yields, :links, :receives) do
+  Element = Data.define(:kind, :layer, :geometries, :defaults, :fields, :pickable, :functions, :needs, :yields, :links, :receives, :collects, :group) do
     def field(key) = fields.find { |f| f.key == key.to_s }
   end
 
@@ -52,6 +52,11 @@ class MapElements
       @receiving_line_kinds ||= elements.values.select(&:receives).map(&:kind).freeze
     end
 
+    # Lines with a width whose rain can be led to a tank or a pond (a path, a track).
+    def collecting_line_kinds
+      @collecting_line_kinds ||= elements.values.select(&:collects).map(&:kind).freeze
+    end
+
     def kinds_for(layer)
       elements.values.select { |e| e.layer == layer.to_s }.map(&:kind)
     end
@@ -66,7 +71,7 @@ class MapElements
     end
 
     def reload!
-      @catalog = @elements = @link_kinds = @receiving_line_kinds = nil
+      @catalog = @elements = @link_kinds = @receiving_line_kinds = @collecting_line_kinds = nil
     end
 
     # Adds errors to a MapFeature that does not match the library.
@@ -105,7 +110,9 @@ class MapElements
               needs: Array(spec["needs"]).freeze,
               yields: Array(spec["yields"]).freeze,
               links: spec["links"] == true,
-              receives: spec["receives"] == true
+              receives: spec["receives"] == true,
+              collects: spec["collects"] == true,
+              group: spec["group"]
             )
           end
         end.freeze

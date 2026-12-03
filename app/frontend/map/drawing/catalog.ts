@@ -10,12 +10,13 @@ type RawElement = Omit<ElementSpec, 'kind' | 'layer' | 'geometries' | 'defaults'
   computed?: string[]
   pickable?: boolean
 }
-type RawCatalog = { layers: Record<string, { color: string; elements: Record<string, RawElement> }> }
+type RawCatalog = { layers: Record<string, { color: string; groups?: string[]; elements: Record<string, RawElement> }> }
 
 /** The element library, shared with the server (MapElements). */
 export const ELEMENT_LAYERS: ElementLayer[] = Object.entries((raw as unknown as RawCatalog).layers).map(([layer, config]) => ({
   layer: layer as FeatureLayer,
   color: config.color,
+  groups: config.groups ?? [],
   elements: Object.entries(config.elements).map(([kind, spec]) => ({
     ...spec,
     kind,

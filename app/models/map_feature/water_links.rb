@@ -17,7 +17,8 @@ module MapFeature::WaterLinks
   ENDS = { "from_id" => :start_point, "to_id" => :end_point }.freeze
   # Where storage and distribution elements live (a roof, a tank, a pond, a
   # raised bed, a paddock, a tap). Plants and annotations are not endpoints.
-  ENDPOINT_LAYERS = %w[existing water structures animals networks].freeze
+  # A terrace, a yard, a path or a drawn zone collects rain for a tank (WaterLinks::Collection).
+  ENDPOINT_LAYERS = %w[existing water access structures animals networks drawings].freeze
   ENDPOINT_GEOMETRIES = %w[ST_Point ST_Polygon ST_MultiPolygon].freeze
   LINE_GEOMETRIES = %w[ST_LineString ST_MultiLineString].freeze
 
@@ -32,7 +33,7 @@ module MapFeature::WaterLinks
     def water_link_endpoints(map, near: nil, within: nil, except: nil)
       areas = map.features.where.not(kind: MapElements.link_kinds)
         .where("ST_GeometryType(map_features.geometry) IN (?)", ENDPOINT_GEOMETRIES)
-      lines = map.features.where(kind: MapElements.receiving_line_kinds)
+      lines = map.features.where(kind: MapElements.receiving_line_kinds + MapElements.collecting_line_kinds)
         .where("ST_GeometryType(map_features.geometry) IN (?)", LINE_GEOMETRIES)
       scope = map.features.where.not(status: "rejected").where(layer: ENDPOINT_LAYERS).merge(areas.or(lines))
       scope = scope.where.not(id: except) if except
@@ -40,9 +41,12 @@ module MapFeature::WaterLinks
 
       point = sanitize_sql_array([ "ST_SetSRID(ST_MakePoint(?, ?), 4326)::geography", *near.map(&:to_f) ])
       scope = scope.where("ST_DWithin(map_features.geometry::geography, #{point}, ?)", within) if within
-      # A tank or a pond before the swale that runs past it, then the nearest.
+      # A tank or a pond before the swale or path that runs past it; a point
+      # (a downspout on its roof, a tank by its pond) before the area around
+      # it; then the nearest.
       line_last = sanitize_sql_array([ "ST_GeometryType(map_features.geometry) IN (?)", LINE_GEOMETRIES ])
-      scope.order(Arel.sql("(#{line_last}) ASC, ST_Distance(map_features.geometry::geography, #{point})"))
+      point_first = "ST_GeometryType(map_features.geometry) = 'ST_Point'"
+      scope.order(Arel.sql("(#{line_last}) ASC, (#{point_first}) DESC, ST_Distance(map_features.geometry::geography, #{point})"))
     end
   end
 

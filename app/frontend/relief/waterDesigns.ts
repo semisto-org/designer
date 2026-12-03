@@ -9,7 +9,14 @@ import { pointsAlong, type Design, type GridPoint } from './design.ts'
 import { GRADE_RATIO_DEFAULT } from './grading.ts'
 import { toGrid, type GridMeta } from './grid.ts'
 
-const POND_KINDS = new Set(['pond'])
+// Bowls dug in the relief: a pond, a basin (steep walls), a wetland (shallow),
+// a dry pond (empty between storms, a soil that drinks more).
+const POND_KINDS = new Set(['pond', 'basin', 'wetland', 'dry_pond'])
+const POND_DEPTHS: Record<string, number> = { pond: 1, basin: 1.5, wetland: 0.3, dry_pond: 0.5 }
+/** Kinds that hold water all year: full to their spillway when the 3D view opens. */
+export const FILLED_KINDS = new Set(['pond', 'basin', 'wetland'])
+/** Tanks and pits: out of the relief, filled through their links. */
+export const TANK_KINDS = new Set(['water_tank', 'storage_pit'])
 const SWALE_KINDS = new Set(['swale', 'keyline', 'ditch'])
 const SWALE_DEFAULTS: Record<string, { width: number; depth: number; berm: number }> = {
   swale: { width: 2, depth: 0.5, berm: 0.4 },
@@ -25,6 +32,8 @@ const BARRIER_DEFAULTS: Record<string, { height: number; width: number; level: b
   beaver_dam_analogue: { height: 0.6, width: 1, level: true, seep: 0.03, pool: 50 },
   fascine: { height: 0.3, width: 0.5, level: false, seep: 0.15, pool: 5 },
   hedge_bank: { height: 0.6, width: 1.5, level: false, seep: 0, pool: 5 },
+  // A low earth bank across the slope that turns the runoff aside.
+  diversion: { height: 0.3, width: 1, level: false, seep: 0, pool: 5 },
 }
 // Soil heaped on the ground: a rounded mound, a raised bed filled to the brim.
 const MOUND_DEFAULTS: Record<string, { height: number; profile: 'dome' | 'flat' }> = {
@@ -37,6 +46,7 @@ const CHECK_DAM_SEEP: Record<string, number> = { dry_stone: 0.05, gabion: 0.08, 
 export type SoilEffect = { rateFactor: number; speed?: number }
 const SOIL_EFFECTS: Record<string, SoilEffect> = {
   hedge_bank: { rateFactor: 3 },
+  dry_pond: { rateFactor: 3 },
   grass_strip: { rateFactor: 2.5, speed: 0.1 },
   'grass_strip:lawn': { rateFactor: 1.5, speed: 0.3 },
 }
@@ -92,8 +102,9 @@ export function waterDesigns(meta: GridMeta, features: readonly WaterFeature[]):
     if (POND_KINDS.has(kind) && geometry?.type === 'Polygon') {
       designs.push({
         id, type: 'pond', ring: geometry.coordinates[0].map((p) => toGrid(meta, p)),
-        depth: numberProp(props.depth_m ?? props.depth, 1), berm: numberProp(props.berm, 0.3),
+        depth: numberProp(props.depth_m ?? props.depth, POND_DEPTHS[kind] ?? 1), berm: numberProp(props.berm, kind === 'wetland' ? 0 : 0.3),
       })
+      if (SOIL_EFFECTS[kind]) effects.set(id, SOIL_EFFECTS[kind])
     } else if (SWALE_KINDS.has(kind) && geometry?.type === 'LineString') {
       // A keyline planted with trees or subsoiled is not dug.
       if (kind === 'keyline' && props.use && props.use !== 'swale') continue
@@ -146,8 +157,8 @@ export function waterDesigns(meta: GridMeta, features: readonly WaterFeature[]):
         grade: mode === 'grade' ? levelProp(props.grade_pct) ?? 0 : null,
         cutRatio: talusRatio(props, 'cut_slope_pct'), fillRatio: talusRatio(props, 'fill_slope_pct'),
       })
-    } else if (kind === 'water_tank' && geometry?.type === 'Point') {
-      tanks.push({ id, capacity: numberProp(props.capacity_l, 5000) / 1000, roofArea: 0 })
+    } else if (TANK_KINDS.has(kind) && geometry?.type === 'Point') {
+      tanks.push({ id, capacity: numberProp(props.capacity_l, kind === 'storage_pit' ? 20000 : 5000) / 1000, roofArea: 0 })
     }
   }
   if (tanks.length) addRoofs(meta, features, tanks)

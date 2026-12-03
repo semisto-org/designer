@@ -22,7 +22,7 @@ class WaterLinksTest < ActiveSupport::TestCase
   end
 
   test "the library marks the lines that carry water" do
-    assert_equal %w[irrigation_line overflow_pipe swale ditch water_pipe].sort, MapElements.link_kinds.sort
+    assert_equal %w[irrigation_line overflow_pipe swale ditch water_pipe gutter].sort, MapElements.link_kinds.sort
   end
 
   test "the ends of a new line snap to the elements they are drawn on" do

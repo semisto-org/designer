@@ -28,6 +28,17 @@ nl:
       grass_strip: Grasstrook
       infiltration_test: Infiltratietest
       storm_observation: Buiwaarneming
+      basin: Vijver of zwemvijver
+      wetland: Aangelegd moerasgebied
+      storage_pit: Put of ondergrondse regenput
+      dry_pond: Droge poel (infiltratie)
+      soakaway: Infiltratieput
+      gutter: Dakgoot
+      downspout: Regenpijp
+      river: Rivier of beek
+      diversion: Afleidingswerk
+      fountain: Fontein
+      lagoon: Plantenzuivering
       path: Looppad
       track: Berijdbaar pad
       gate: Poort of hek
@@ -162,6 +173,14 @@ nl:
       muddy: Modderig water
       sign: Teken
       wind_from_deg: De wind komt uit (graden vanaf het noorden)
+      basin_type: Soort vijver
+      wildlife_ramp: Uitstaphelling voor dieren
+      pit_origin: Herkomst
+      width_cm: Breedte
+      closed_circuit: In gesloten circuit
+      lagoon_type: Systeem
+      people: Inwonersequivalenten
+      runoff_pct: Deel van de regen dat wordt opgevangen
     options:
       hinge:
         upper: "Aan de bovenrand: alles in aanvulling"
@@ -260,6 +279,7 @@ nl:
         pvc: PVC
         copper: Koper
         steel: Staal
+        zinc: Zink
       seasonality:
         permanent: Het hele jaar
         winter: In de winter
@@ -364,6 +384,39 @@ nl:
         gas: Gas
         electricity: Elektriciteit
         ethernet: Ethernet
+      basin_type:
+        garden_basin: Tuinvijver
+        natural_pool: Zwemvijver
+        swimming_pool: Zwembad
+      pit_origin:
+        reused_septic: Hergebruikte septische put
+        concrete_cistern: Betonnen regenput
+        other: Andere
+      lagoon_type:
+        vertical_flow: Verticaal helofytenfilter
+        horizontal_flow: Horizontaal helofytenfilter
+        lagoon_ponds: Lagunevijvers
+        soil_infiltration: Infiltratie in de bodem
+    groups:
+      existing:
+        built: Gebouwen en paden
+        vegetation: Begroeiing
+        ground: Bodem en reliëf
+      water:
+        store: Opslaan
+        infiltrate: Laten infiltreren
+        convey: Afvoeren
+        slow: Vertragen en afleiden
+        source: Oppompen en zuiveren
+        observe: Waarnemen
+      structures:
+        buildings: Gebouwen
+        garden: Tuin
+        earthworks: Grondwerken
+        boundaries: Afsluitingen en hagen
+      networks:
+        lines: Leidingen en kabels
+        fittings: Aansluitingen en punten
     computed:
       title: Schattingen
       gravity_pressure:
@@ -378,6 +431,15 @@ nl:
       rain_garden_volume:
         label: Bergingsvolume
         hint: Oppervlakte × diepte.
+      basin_volume:
+        label: Watervolume
+        hint: Oppervlakte × diepte × 0,8, voor steile wanden.
+      basin_evaporation:
+        label: Verdamping per zomerdag
+        hint: 'Ongeveer 4 mm per dag in juli: oppervlakte × 0,004 m³, aan te vullen met regen, een bron of een regenput.'
+      soakaway_volume:
+        label: Water dat hij in één keer kan opnemen
+        hint: 'Schijf × diepte × 0,35: de holtes tussen de stenen van de vulling.'
       bank_soil:
         label: Grond voor het talud
         hint: Lengte × breedte × hoogte × 0,5, voor een talud met een rug.
