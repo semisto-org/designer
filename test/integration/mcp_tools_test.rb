@@ -409,6 +409,7 @@ class McpToolsTest < ActionDispatch::IntegrationTest
     refute error
     assert_in_delta 316, data.dig("measures", "area_m2"), 30
     assert_equal "Mare du verger", data.dig("properties", "name")
+    assert data.dig("element_guide", "what").present?, "a pond carries its guide"
 
     _, error = call_tool(@viewer, "get_feature", { map_id: @map.id, feature_id: @pipe.id })
     assert error

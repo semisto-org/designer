@@ -24,6 +24,7 @@ module Mcp
           **height_from_above(map, feature),
           **water_links(map, feature),
           **overflow(map, feature),
+          **element_guide(feature),
           **rain_check(feature)
         )
       end
@@ -66,6 +67,14 @@ module Mcp
         def water_links(map, feature)
           return {} unless WaterLinks::Report.applies?(feature, map)
           { water_links: WaterLinks::Report.new(map, feature, editor: editor?).as_json.deep_transform_keys { _1.to_s.underscore } }
+        end
+
+        # For a water element: what it is for, when to use it, an example
+        # (the card the person reads in the inspector and the picker).
+        def element_guide(feature)
+          return {} unless feature.layer == "water"
+          guide = I18n.t("element_guides.water.#{feature.kind}", default: nil)
+          guide.is_a?(Hash) ? { element_guide: guide } : {}
         end
 
         # For a pond, a basin, a wetland or a dry pond: where it will overflow.
