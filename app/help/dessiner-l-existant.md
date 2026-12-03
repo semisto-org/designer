@@ -84,6 +84,8 @@ Pour corriger un tracé, touche **Modifier la forme**, fais glisser les points (
 
 Une ligne terminée trop tôt (une clôture dont tu n'as pas encore fait tout le tour, un chemin, une haie) ? Touche **Continuer le tracé** dans sa fiche, ou dans le message qui suit son tracé, ou **P** pendant **Modifier la forme**. La ligne repart de son dernier point, marqué en orange : chaque clic ajoute un point, comme pendant le tracé. Touche d'abord son autre bout pour repartir de là ; touche-le à la fin pour fermer la boucle, la clôture rejoint alors son point de départ. Re-clique le dernier point (ou double-clique) pour reposer l'outil, puis **Enregistrer la forme**. **⌘Z** retire le dernier point ajouté.
 
+Une ligne trop longue (une clôture qui doit s'arrêter au portail, un fossé qui doit finir à la mare) ? Touche **Couper la ligne** dans sa fiche, puis touche la ligne là où elle doit s'arrêter : elle devient deux lignes, chacune avec ses réglages. Pour laisser un trou, coupe deux fois et supprime le morceau du milieu. Sur une ligne d'eau, le premier morceau garde son départ et le second son arrivée.
+
 Une ligne garde au moins deux points, une surface trois.
 
 ## Déplacer une plante ou un élément

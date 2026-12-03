@@ -84,6 +84,8 @@ Om een lijn of vlak te corrigeren, tik je op **De vorm bewerken**, sleep je de p
 
 Een lijn te vroeg afgesloten (een afsluiting waar je nog niet helemaal rond bent, een pad, een haag)? Tik op **Het tracé verderzetten** in de fiche, of in het bericht na het tekenen, of op **P** tijdens **De vorm bewerken**. De lijn vertrekt opnieuw vanaf het laatste punt, in het oranje aangeduid: elke klik voegt een punt toe, zoals tijdens het tekenen. Tik eerst op het andere uiteinde om van daar te vertrekken; tik het op het einde aan om de lus te sluiten, de afsluiting sluit dan aan op haar beginpunt. Klik opnieuw op het laatste punt (of dubbelklik) om het gereedschap neer te leggen, en dan **De vorm opslaan**. **⌘Z** haalt het laatst toegevoegde punt weg.
 
+Een lijn die te lang is (een omheining die aan de poort moet stoppen, een sloot die bij de poel moet eindigen)? Tik op **De lijn knippen** in haar fiche en tik dan op de lijn waar ze moet stoppen: ze wordt twee lijnen, elk met haar instellingen. Om een opening te laten, knip je twee keer en verwijder je het middelste stuk. Bij een waterlijn houdt het eerste stuk zijn vertrekpunt en het tweede zijn eindpunt.
+
 Een lijn houdt minstens twee punten, een vlak drie.
 
 ## Een plant of een element verplaatsen
