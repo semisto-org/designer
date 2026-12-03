@@ -327,6 +327,8 @@ nl:
         buried: Ingegraven
         above_ground: Bovengronds
         ibc: IBC-container
+        masonry: Gemetseld
+        self_built: Zelfgebouwd
       irrigation_type:
         drip: Druppelirrigatie
         soaker: Poreuze slang
@@ -391,6 +393,8 @@ nl:
       pit_origin:
         reused_septic: Hergebruikte septische put
         concrete_cistern: Betonnen regenput
+        masonry: Gemetselde regenput
+        self_built: Zelfgebouwd
         other: Andere
       lagoon_type:
         vertical_flow: Verticaal helofytenfilter
@@ -419,6 +423,9 @@ nl:
         fittings: Aansluitingen en punten
     computed:
       title: Schattingen
+      tank_volume:
+        label: Volume volgens de getekende vorm
+        hint: "Oppervlakte × waterdiepte, rechte wanden. Voor een regenput die je als oppervlak tekent, telt dit volume, niet de capaciteit."
       gravity_pressure:
         label: Druk onderaan de tank
         hint: Ongeveer 0,1 bar per meter hoogte, bij een volle tank. Sluit een leiding aan op de tank om het verval tot het aftappunt te zien, helling inbegrepen.

@@ -5,7 +5,8 @@
 # half-moon half a disc × depth × 0.5 (a bowl), one per point or one every
 # `spacing_m` along a line. A basin's steep walls hold area × depth × 0.8, a
 # wetland and a dry pond are bowls like a pond, a soakaway the gaps (35 %)
-# between the stones of its gravel cylinder, a tank or a pit its capacity.
+# between the stones of its gravel cylinder, a tank or a pit its capacity
+# (or, drawn as an outline, its area × water depth).
 # nil without the sizes it needs.
 module MapFeature::WaterCapacity
   WATER_CAPACITY_KINDS = %w[pond basin wetland dry_pond swale keyline rain_garden half_moon soakaway water_tank storage_pit].freeze
@@ -15,7 +16,7 @@ module MapFeature::WaterCapacity
     return nil unless WATER_CAPACITY_KINDS.include?(kind)
 
     p = properties.to_h
-    return p["capacity_l"].is_a?(Numeric) && p["capacity_l"].positive? ? p["capacity_l"] / 1000.0 : nil if TANK_KINDS.include?(kind)
+    return tank_capacity_m3 if TANK_KINDS.include?(kind)
 
     depth = p["depth_m"].to_f
     return nil unless depth.positive?
@@ -37,6 +38,17 @@ module MapFeature::WaterCapacity
       count = half_moon_count
       diameter.positive? && count ? count * Math::PI * (diameter / 2)**2 / 2 * depth * 0.5 : nil
     end
+  end
+
+  # A tank or a pit: an outline (a masonry cistern under a kiosk) holds its
+  # area × water depth, straight walls; a point its capacity_l.
+  def tank_capacity_m3
+    p = properties.to_h
+    depth = p["depth_m"].to_f
+    if %w[Polygon MultiPolygon].include?(geometry&.geometry_type&.type_name) && depth.positive?
+      return measure_geometry["area"].to_f * depth
+    end
+    p["capacity_l"].is_a?(Numeric) && p["capacity_l"].positive? ? p["capacity_l"] / 1000.0 : nil
   end
 
   # One half-moon for a point; along a line, one every `spacing_m`.

@@ -73,7 +73,7 @@ module WaterBalance
       # ponds, swales and rain gardens for keeping water on the land.
       def storage(observed, settings)
         features = @map.features.active.in_design
-        tanks_l = features.where(kind: MapFeature::WaterCapacity::TANK_KINDS).sum { |f| f.properties.to_h["capacity_l"].to_f }
+        tanks_l = features.where(kind: MapFeature::WaterCapacity::TANK_KINDS).sum { |f| f.tank_capacity_m3.to_f * 1000 }
         roof = Relief::Rainwater.new(@map, settings:).call
         summer_rain = observed[:months].select { SUMMER.include?(_1[:month]) }.sum { _1[:rain_mm] }
         roof_summer_m3 = Relief::Rainwater.volume_m3(roof[:roofAreaM2], summer_rain, settings["roof_coefficient"].to_f)

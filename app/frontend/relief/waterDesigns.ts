@@ -16,7 +16,8 @@ const POND_DEPTHS: Record<string, number> = { pond: 1, basin: 1.5, wetland: 0.3,
 /** Kinds that hold water all year: full to their spillway when the 3D view opens. */
 export const FILLED_KINDS = new Set(['pond', 'basin', 'wetland'])
 /** Tanks and pits: out of the relief, filled through their links. */
-export const TANK_KINDS = new Set(['water_tank', 'storage_pit'])
+import { TANK_KINDS, tankCapacity } from '../map/water/collection.ts'
+export { TANK_KINDS }
 const SWALE_KINDS = new Set(['swale', 'keyline', 'ditch'])
 const SWALE_DEFAULTS: Record<string, { width: number; depth: number; berm: number }> = {
   swale: { width: 2, depth: 0.5, berm: 0.4 },
@@ -157,8 +158,8 @@ export function waterDesigns(meta: GridMeta, features: readonly WaterFeature[]):
         grade: mode === 'grade' ? levelProp(props.grade_pct) ?? 0 : null,
         cutRatio: talusRatio(props, 'cut_slope_pct'), fillRatio: talusRatio(props, 'fill_slope_pct'),
       })
-    } else if (TANK_KINDS.has(kind) && geometry?.type === 'Point') {
-      tanks.push({ id, capacity: numberProp(props.capacity_l, kind === 'storage_pit' ? 20000 : 5000) / 1000, roofArea: 0 })
+    } else if (TANK_KINDS.has(kind) && (geometry?.type === 'Point' || geometry?.type === 'Polygon')) {
+      tanks.push({ id, capacity: tankCapacity(feature), roofArea: 0 })
     }
   }
   if (tanks.length) addRoofs(meta, features, tanks)

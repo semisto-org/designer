@@ -284,7 +284,7 @@ fr:
         bare: "Sol nu"
       liner: { natural: "Sol en place", clay: "Argile", epdm: "Bâche EPDM", concrete: "Béton" }
       purpose: { wildlife: "Biodiversité", irrigation: "Réserve d'arrosage", ornamental: "Agrément", swimming: "Baignade", treatment: "Épuration (lagunage)", growing: "Butte de culture", hedge_bank: "Talus planté de haie", windbreak: "Abri du vent", noise: "Écran (bruit, vue)", play: "Jeu" }
-      tank_type: { buried: "Enterrée", above_ground: "Hors sol", ibc: "Cuve IBC" }
+      tank_type: { buried: "Enterrée", above_ground: "Hors sol", ibc: "Cuve IBC", masonry: "Maçonnée", self_built: "Autoconstruite" }
       irrigation_type: { drip: "Goutte-à-goutte", soaker: "Tuyau poreux", micro_sprinkler: "Micro-asperseurs", sprinkler: "Arroseur" }
       pump_power: { manual: "À bras", electric: "Électrique", solar: "Solaire", wind: "Éolienne", ram: "Bélier hydraulique" }
       gate_type: { pedestrian: "Piétons", vehicle: "Véhicules" }
@@ -316,7 +316,7 @@ fr:
       network: { water: "Eau", gas: "Gaz", electricity: "Électricité", ethernet: "Ethernet" }
 
       basin_type: { garden_basin: "Bassin de jardin", natural_pool: "Baignade naturelle", swimming_pool: "Piscine" }
-      pit_origin: { reused_septic: "Ancienne fosse septique récupérée", concrete_cistern: "Citerne en béton", other: "Autre" }
+      pit_origin: { reused_septic: "Ancienne fosse septique récupérée", concrete_cistern: "Citerne en béton", masonry: "Citerne maçonnée", self_built: "Autoconstruite", other: "Autre" }
       lagoon_type: { vertical_flow: "Filtre planté vertical", horizontal_flow: "Filtre planté horizontal", lagoon_ponds: "Bassins de lagunage", soil_infiltration: "Infiltration dans le sol" }
 
     groups:
@@ -327,6 +327,9 @@ fr:
 
     computed:
       title: "Estimations"
+      tank_volume:
+        label: "Volume d'après la forme tracée"
+        hint: "Surface × profondeur d'eau, parois droites. Pour une citerne tracée en surface, c'est ce volume qui compte, pas la capacité."
       gravity_pressure:
         label: "Pression au pied de la cuve"
         hint: "Environ 0,1 bar par mètre de hauteur, cuve pleine. Raccorde un tuyau à la cuve pour voir la chute jusqu'à l'arrivée, pente comprise."

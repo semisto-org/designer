@@ -10,7 +10,7 @@ import { bar } from '@/map/drawing/computed'
 import { saveFeature } from '@/map/drawing/save'
 import { useEditor } from '@/map/editor/EditorContext'
 import { isEndpoint, isLink, receives } from '@/map/panels/applies'
-import { collectors, downspoutZones, isRoof, runoffShare, type WaterFeature } from '@/map/water/collection'
+import { collectors, downspoutZones, isRoof, runoffShare, TANK_KINDS, tankCapacity, type WaterFeature } from '@/map/water/collection'
 import type { MapFeature } from '@/types'
 
 const CHOICES = 12
@@ -257,7 +257,7 @@ function Collection({ feature }: { feature: MapFeature }) {
   if (!fed.length) return null
   const area = fed.reduce((sum, c) => sum + c.area, 0)
   const per10 = fed.reduce((sum, c) => sum + liters(c.area, c.share), 0)
-  const capacity = Number(feature.properties.capacity_l)
+  const capacity = TANK_KINDS.has(kind) ? tankCapacity(feature as unknown as WaterFeature) * 1000 : 0
   return (
     <Box>
       <p className="flex items-start gap-1.5 font-medium text-loam-900">
