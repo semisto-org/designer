@@ -470,7 +470,18 @@ const porous = (design: Design) => design.type === 'barrier' && (design.seep ?? 
  * cell by flooded cell, is the capacity (m³).
  */
 export function capacity(heights: ArrayLike<number>, cols: number, rows: number, cellSize: number, cells: number[]): number {
-  if (!cells.length) return 0
+  const { surface, flooded } = spillSurface(heights, cols, rows, cells)
+  let volume = 0
+  for (const i of flooded) if (surface > heights[i]) volume += (surface - heights[i]) * cellSize * cellSize
+  return volume
+}
+
+/**
+ * The water surface of a footprint filled to its spillway (see `capacity`)
+ * and the cells under it: what a pond full to the brim covers.
+ */
+export function spillSurface(heights: ArrayLike<number>, cols: number, rows: number, cells: number[]): { surface: number; flooded: number[] } {
+  if (!cells.length) return { surface: -Infinity, flooded: [] }
   const inside = new Set(cells)
   let start = cells[0]
   for (const i of inside) if (heights[i] < heights[start]) start = i
@@ -501,10 +512,7 @@ export function capacity(heights: ArrayLike<number>, cols: number, rows: number,
       if (!seen.has(j)) { seen.add(j); frontier.push(j) }
     }
   }
-  const surface = spill ?? level
-  let volume = 0
-  for (const i of flooded) if (surface > heights[i]) volume += (surface - heights[i]) * cellSize * cellSize
-  return volume
+  return { surface: spill ?? level, flooded }
 }
 
 /**

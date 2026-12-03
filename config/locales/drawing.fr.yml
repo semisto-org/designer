@@ -32,6 +32,17 @@ fr:
       grass_strip: "Bande enherbée"
       infiltration_test: "Test d'infiltration"
       storm_observation: "Relevé d'averse"
+      basin: "Bassin ou baignade naturelle"
+      wetland: "Zone humide aménagée"
+      storage_pit: "Fosse ou citerne enterrée"
+      dry_pond: "Mare sèche (d'infiltration)"
+      soakaway: "Puits d'infiltration"
+      gutter: "Gouttière"
+      downspout: "Descente de gouttière"
+      river: "Rivière ou ruisseau"
+      diversion: "Ouvrage de déviation"
+      fountain: "Fontaine"
+      lagoon: "Lagunage"
       path: "Cheminement"
       track: "Chemin carrossable"
       gate: "Portail ou barrière"
@@ -171,6 +182,14 @@ fr:
       muddy: "Eau boueuse"
       sign: "Signe"
       wind_from_deg: "Le vent vient de (degrés depuis le nord)"
+      basin_type: "Type de bassin"
+      wildlife_ramp: "Rampe de sortie pour la faune"
+      pit_origin: "Origine"
+      width_cm: "Largeur"
+      closed_circuit: "En circuit fermé"
+      lagoon_type: "Filière"
+      people: "Équivalents-habitants"
+      runoff_pct: "Part de la pluie récoltée"
 
     options:
       hinge:
@@ -242,6 +261,7 @@ fr:
         pvc: "PVC"
         copper: "Cuivre"
         steel: "Acier"
+        zinc: "Zinc"
       seasonality: { permanent: "Toute l'année", winter: "En hiver", after_rain: "Après la pluie" }
       sector_season: { all_year: "Toute l'année", winter: "Surtout en hiver", spring: "Surtout au printemps (floraison)", summer: "Surtout en été" }
       surface:
@@ -295,6 +315,16 @@ fr:
       cable: { cat5e: "Cat. 5e", cat6: "Cat. 6", cat6a: "Cat. 6a", fiber: "Fibre optique" }
       network: { water: "Eau", gas: "Gaz", electricity: "Électricité", ethernet: "Ethernet" }
 
+      basin_type: { garden_basin: "Bassin de jardin", natural_pool: "Baignade naturelle", swimming_pool: "Piscine" }
+      pit_origin: { reused_septic: "Ancienne fosse septique récupérée", concrete_cistern: "Citerne en béton", other: "Autre" }
+      lagoon_type: { vertical_flow: "Filtre planté vertical", horizontal_flow: "Filtre planté horizontal", lagoon_ponds: "Bassins de lagunage", soil_infiltration: "Infiltration dans le sol" }
+
+    groups:
+      existing: { built: "Bâti et chemins", vegetation: "Végétation", ground: "Sol et relief" }
+      water: { store: "Stocker", infiltrate: "Infiltrer", convey: "Conduire", slow: "Ralentir et dévier", source: "Puiser et épurer", observe: "Observer" }
+      structures: { buildings: "Bâtiments", garden: "Jardin", earthworks: "Terrassements", boundaries: "Clôtures et haies" }
+      networks: { lines: "Conduites et câbles", fittings: "Raccords et points" }
+
     computed:
       title: "Estimations"
       gravity_pressure:
@@ -309,6 +339,15 @@ fr:
       rain_garden_volume:
         label: "Volume de rétention"
         hint: "Surface × profondeur."
+      basin_volume:
+        label: "Volume d'eau"
+        hint: "Surface × profondeur × 0,8, pour des parois raides."
+      basin_evaporation:
+        label: "Évaporation par jour d'été"
+        hint: "Environ 4 mm par jour en juillet : surface × 0,004 m³, à compenser par la pluie, une source ou une citerne."
+      soakaway_volume:
+        label: "Eau qu'il peut recevoir d'un coup"
+        hint: "Disque × profondeur × 0,35 : le vide entre les pierres du remplissage."
       bank_soil:
         label: "Terre du talus"
         hint: "Longueur × largeur × hauteur × 0,5, pour un talus en dos d'âne."
@@ -345,6 +384,9 @@ fr:
       sketch_hint: "Tracer à main levée, comme sur un calque"
       choose: "Que veux-tu dessiner ?"
       recent: "Récents"
+      search: "Chercher un élément"
+      search_placeholder: "Chercher : mare, gouttière, haie…"
+      search_none: "Aucun élément ne correspond à « %{query} »."
       hint_point: "Touche la carte pour placer « %{kind} ». Échap pour annuler."
       hint_line: "Clique point par point pour tracer « %{kind} ». Double-clique ou touche « Terminer » pour finir."
       # Said after the generic hint when one draws these kinds.

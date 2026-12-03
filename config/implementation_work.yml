@@ -28,6 +28,16 @@ kinds:
   irrigation_line: { per: m, hours: 0.1, season: any }
   pump: { per: each, hours: 3, season: any }
   water_tank: { per: each, hours: 6, season: any }
+  basin: { machine: true, season: dry }
+  wetland: { machine: true, season: dry }
+  dry_pond: { machine: true, season: dry }
+  storage_pit: { machine: true, season: dry }
+  lagoon: { machine: true, season: dry }
+  soakaway: { per: each, hours: 8, season: dry }
+  gutter: { per: m, hours: 0.5, season: any }
+  downspout: { per: each, hours: 1.5, season: any }
+  diversion: { per: m, hours: 0.8, season: dry }
+  fountain: { per: each, hours: 6, season: any }
   well: { machine: true, season: dry }
   rain_garden: { per: m2, hours: 0.8, season: dry }
   check_dam: { per: each, hours: 4, season: dry }

@@ -78,6 +78,10 @@ function gradedCut(p: Properties): Cut | null {
 // for a pond, a V profile for a swale or a ditch, flat bottom elsewhere.
 const CUTS: Record<string, (p: Properties, m: Measure) => Cut | null> = {
   pond: (p, m) => surfaceCut(p, m, 0.5),
+  wetland: (p, m) => surfaceCut(p, m, 0.5),
+  dry_pond: (p, m) => surfaceCut(p, m, 0.5),
+  // Steep walls: the hole is about its opening × depth.
+  basin: (p, m) => surfaceCut(p, m, 1),
   swale: (p, m) => lineCut(p, m, 0.5, 'depth_m'),
   ditch: (p, m) => lineCut(p, m, 0.5, 'depth_m'),
   rain_garden: (p, m) => surfaceCut(p, m, 1),

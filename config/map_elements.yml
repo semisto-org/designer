@@ -29,6 +29,11 @@
 #             (`properties.from_id`, `to_id`, MapFeature::WaterLinks)
 #   receives  true when water can be led INTO the line anywhere along it (a swale,
 #             a ditch): another link may start or end on it, as on a pond
+#   collects  true when a line with a width (a path, a track) can send the rain
+#             falling on it to a tank or a pond through a link, as a roof or a
+#             terrace does (relief/waterNetwork.ts, WaterLinks::Collection)
+#   group     the element's group in the library's picker; a layer's `groups`
+#             gives their order (labels: drawing.groups.<layer>.<group>)
 #
 # Labels are in config/locales/drawing.fr.yml: editor.kinds.<kind>,
 # drawing.fields.<field>, drawing.options.<field>.<option>.
@@ -36,9 +41,11 @@
 layers:
   existing:
     color: "#6e6355"
+    groups: [built, vegetation, ground]
     elements:
       building:
         geometry: Polygon
+        group: built
         functions: [microclimate]
         yields: [water]
         icon: house
@@ -57,6 +64,7 @@ layers:
           - { key: dwelling, type: boolean }
       existing_tree:
         geometry: Point
+        group: vegetation
         functions: [shade, habitat, wood]
         yields: [wood, organic_matter]
         icon: tree-deciduous
@@ -72,6 +80,7 @@ layers:
           - { key: keep, type: boolean }
       existing_hedge:
         geometry: LineString
+        group: vegetation
         functions: [windbreak, habitat, wood]
         yields: [wood, organic_matter]
         icon: shrub
@@ -84,6 +93,7 @@ layers:
           - { key: width_m, type: number, unit: m, min: 0, max: 20, step: 0.5 }
       wall:
         geometry: LineString
+        group: built
         functions: [microclimate, windbreak]
         yields: [heat]
         icon: brick-wall
@@ -95,6 +105,7 @@ layers:
           - { key: material, type: select, options: [dry_stone, stone, brick, concrete, wood] }
       slope_break:
         geometry: LineString
+        group: ground
         icon: mountain
         color: "#946614"
         line: { width: 2, dash: [3, 1.5] }
@@ -102,6 +113,7 @@ layers:
           - { key: height_m, type: number, unit: m, min: 0, max: 50, step: 0.1 }
       wet_area:
         geometry: Polygon
+        group: ground
         functions: [water, habitat]
         yields: [water]
         icon: droplets
@@ -111,6 +123,8 @@ layers:
           - { key: seasonality, type: select, options: [permanent, winter, after_rain] }
       path_existing:
         geometry: LineString
+        group: built
+        collects: true
         icon: footprints
         color: "#8a6f47"
         line: { width: 3, dash: [2, 1.5] }
@@ -119,6 +133,7 @@ layers:
           - { key: surface, type: select, options: [earth, grass, gravel, wood_chips, paved, stone] }
       land_cover:
         geometry: Polygon
+        group: vegetation
         icon: land-plot
         color: "#899e79"
         fill: { opacity: 0.22 }
@@ -128,9 +143,11 @@ layers:
 
   water:
     color: "#2b7bb9"
+    groups: [store, infiltrate, convey, slow, source, observe]
     elements:
       pond:
         geometry: Polygon
+        group: store
         functions: [water, habitat, microclimate, fire_protection]
         yields: [water, heat]
         icon: waves
@@ -142,8 +159,48 @@ layers:
           - { key: liner, type: select, options: [natural, clay, epdm, concrete] }
           - { key: purpose, type: select, options: [wildlife, irrigation, ornamental, swimming, treatment] }
         computed: [pond_volume]
+      basin:
+        geometry: Polygon
+        group: store
+        functions: [water, habitat, microclimate]
+        yields: [water, heat]
+        icon: waves-ladder
+        color: "#2f86c4"
+        fill: { opacity: 0.5 }
+        defaults: { depth_m: 1.5, basin_type: garden_basin, wildlife_ramp: true }
+        fields:
+          - { key: basin_type, type: select, options: [garden_basin, natural_pool, swimming_pool] }
+          - { key: depth_m, type: number, unit: m, min: 0.2, max: 4, step: 0.1 }
+          - { key: liner, type: select, options: [natural, clay, epdm, concrete] }
+          - { key: wildlife_ramp, type: boolean }
+        computed: [basin_volume, basin_evaporation]
+      wetland:
+        geometry: Polygon
+        group: store
+        functions: [water, habitat]
+        yields: [water]
+        icon: leafy-green
+        color: "#4f9a8a"
+        fill: { opacity: 0.35, pattern: dots }
+        defaults: { depth_m: 0.3 }
+        fields:
+          - { key: depth_m, type: number, unit: m, min: 0.05, max: 1, step: 0.05 }
+        computed: [pond_volume]
+      storage_pit:
+        geometry: Point
+        group: store
+        functions: [water, irrigation, fire_protection]
+        needs: [water]
+        yields: [water]
+        icon: archive
+        color: "#2b7bb9"
+        defaults: { capacity_l: 20000, pit_origin: reused_septic }
+        fields:
+          - { key: capacity_l, type: integer, unit: L, min: 0, max: 100000, step: 500 }
+          - { key: pit_origin, type: select, options: [reused_septic, concrete_cistern, other] }
       swale:
         geometry: LineString
+        group: infiltrate
         receives: true
         functions: [water, soil_protection]
         yields: [water]
@@ -159,6 +216,7 @@ layers:
         computed: [swale_volume]
       keyline:
         geometry: LineString
+        group: infiltrate
         receives: true
         functions: [water, soil_protection]
         yields: [water]
@@ -175,6 +233,7 @@ layers:
         computed: [swale_volume]
       ditch:
         geometry: LineString
+        group: convey
         receives: true
         functions: [water]
         yields: [water]
@@ -186,8 +245,41 @@ layers:
         fields:
           - { key: width_m, type: number, unit: m, min: 0.1, max: 10, step: 0.1 }
           - { key: depth_m, type: number, unit: m, min: 0.1, max: 5, step: 0.05 }
+      gutter:
+        geometry: LineString
+        group: convey
+        links: true
+        icon: move-right
+        color: "#5b7d96"
+        line: { width: 3, casing: "#ffffff", arrows: true }
+        defaults: { material: zinc }
+        fields:
+          - { key: material, type: select, options: [zinc, pvc, copper, steel] }
+          - { key: width_cm, type: integer, unit: cm, min: 5, max: 50 }
+      downspout:
+        geometry: Point
+        group: convey
+        icon: arrow-down-to-line
+        color: "#5b7d96"
+        defaults: { diameter_mm: 80 }
+        fields:
+          - { key: diameter_mm, type: integer, unit: mm, min: 40, max: 300 }
+      river:
+        geometry: LineString
+        group: convey
+        receives: true
+        functions: [water, habitat]
+        yields: [water]
+        icon: waves
+        color: "#2b7bb9"
+        line: { width: 7, casing: "#ffffff" }
+        defaults: { width_m: 3, permanent: true }
+        fields:
+          - { key: width_m, type: number, unit: m, min: 0.3, max: 100, step: 0.1 }
+          - { key: permanent, type: boolean }
       overflow_pipe:
         geometry: LineString
+        group: convey
         links: true
         icon: move-right
         color: "#1f5f8b"
@@ -200,6 +292,7 @@ layers:
           - { key: depth_cm, type: integer, unit: cm, min: 0, max: 500 }
       irrigation_line:
         geometry: LineString
+        group: convey
         functions: [irrigation]
         needs: [water]
         links: true
@@ -214,6 +307,7 @@ layers:
           - { key: buried, type: boolean }
       pump:
         geometry: Point
+        group: source
         functions: [water]
         needs: [water]
         icon: waves-arrow-up
@@ -225,6 +319,7 @@ layers:
           - { key: head_m, type: number, unit: m, min: 0, max: 500, step: 0.5 }
       water_tank:
         geometry: Point
+        group: store
         functions: [water, irrigation, fire_protection]
         needs: [water]
         yields: [water]
@@ -238,6 +333,7 @@ layers:
         computed: [gravity_pressure]
       well:
         geometry: Point
+        group: source
         functions: [water]
         yields: [water]
         icon: circle-dot
@@ -247,6 +343,7 @@ layers:
           - { key: potable, type: boolean }
       spring:
         geometry: Point
+        group: source
         functions: [water, habitat]
         yields: [water]
         icon: droplet
@@ -257,6 +354,7 @@ layers:
           - { key: permanent, type: boolean }
       rain_garden:
         geometry: Polygon
+        group: infiltrate
         functions: [water, habitat]
         needs: [water]
         icon: cloud-rain
@@ -267,8 +365,33 @@ layers:
           - { key: depth_m, type: number, unit: m, min: 0.05, max: 1, step: 0.05 }
           - { key: catchment_m2, type: number, unit: m², min: 0, max: 100000, step: 1 }
         computed: [rain_garden_volume]
+      dry_pond:
+        geometry: Polygon
+        group: infiltrate
+        functions: [water, habitat]
+        needs: [water]
+        icon: circle-dashed
+        color: "#4a90c2"
+        fill: { opacity: 0.2, pattern: hatch }
+        defaults: { depth_m: 0.5 }
+        fields:
+          - { key: depth_m, type: number, unit: m, min: 0.1, max: 2, step: 0.05 }
+        computed: [pond_volume]
+      soakaway:
+        geometry: Point
+        group: infiltrate
+        functions: [water]
+        needs: [water]
+        icon: funnel
+        color: "#3d7ea6"
+        defaults: { diameter_m: 1, depth_m: 1.5 }
+        fields:
+          - { key: diameter_m, type: number, unit: m, min: 0.3, max: 5, step: 0.1 }
+          - { key: depth_m, type: number, unit: m, min: 0.3, max: 6, step: 0.1 }
+        computed: [soakaway_volume]
       check_dam:
         geometry: LineString
+        group: slow
         functions: [water, soil_protection]
         icon: brick-wall
         color: "#1f5f8b"
@@ -279,6 +402,7 @@ layers:
           - { key: material, type: select, options: [dry_stone, gabion, wood, brush] }
       fascine:
         geometry: LineString
+        group: slow
         functions: [soil_protection, water]
         needs: [wood]
         contour: true
@@ -290,6 +414,7 @@ layers:
           - { key: height_m, type: number, unit: m, min: 0.1, max: 1, step: 0.05 }
       beaver_dam_analogue:
         geometry: LineString
+        group: slow
         functions: [water, habitat]
         needs: [wood]
         icon: dam
@@ -300,6 +425,7 @@ layers:
           - { key: height_m, type: number, unit: m, min: 0.2, max: 1.5, step: 0.05 }
       hedge_bank:
         geometry: LineString
+        group: slow
         functions: [water, windbreak, habitat, soil_protection]
         yields: [wood, organic_matter]
         contour: true
@@ -313,8 +439,21 @@ layers:
           - { key: rows, type: integer, min: 1, max: 5 }
           - { key: spacing_m, type: number, unit: m, min: 0.2, max: 10, step: 0.1 }
         computed: [bank_soil, hedge_plants]
+      diversion:
+        geometry: LineString
+        group: slow
+        functions: [water, soil_protection]
+        contour: true
+        icon: split
+        color: "#6b4f2f"
+        line: { width: 6, casing: "#ffffff" }
+        defaults: { height_m: 0.3, width_m: 1 }
+        fields:
+          - { key: height_m, type: number, unit: m, min: 0.1, max: 1.5, step: 0.05 }
+          - { key: width_m, type: number, unit: m, min: 0.3, max: 5, step: 0.1 }
       half_moon:
         geometry: [Point, LineString]
+        group: infiltrate
         functions: [water, soil_protection]
         contour: true
         icon: moon
@@ -328,6 +467,7 @@ layers:
         computed: [half_moon_count, half_moon_volume]
       grass_strip:
         geometry: Polygon
+        group: slow
         functions: [soil_protection, water]
         yields: [organic_matter]
         icon: sprout
@@ -336,8 +476,33 @@ layers:
         defaults: { cover: meadow }
         fields:
           - { key: cover, type: select, options: [lawn, meadow] }
+      fountain:
+        geometry: Point
+        group: source
+        functions: [water, habitat, microclimate]
+        needs: [water]
+        icon: droplets
+        color: "#2f86c4"
+        defaults: { closed_circuit: true, pump_power: solar }
+        fields:
+          - { key: closed_circuit, type: boolean }
+          - { key: pump_power, type: select, options: [manual, electric, solar, wind, ram] }
+          - { key: flow_l_min, type: number, unit: L/min, min: 0, max: 1000, step: 0.5 }
+      lagoon:
+        geometry: Polygon
+        group: source
+        functions: [water, habitat]
+        needs: [water]
+        icon: flower-2
+        color: "#5e9c76"
+        fill: { opacity: 0.35, pattern: dots }
+        defaults: { lagoon_type: vertical_flow }
+        fields:
+          - { key: lagoon_type, type: select, options: [vertical_flow, horizontal_flow, lagoon_ponds, soil_infiltration] }
+          - { key: people, type: integer, min: 1, max: 500 }
       infiltration_test:
         geometry: Point
+        group: observe
         icon: gauge
         color: "#3d7ea6"
         defaults: { method: hole, hole_diameter_cm: 30 }
@@ -347,6 +512,7 @@ layers:
           - { key: hole_depth_cm, type: integer, unit: cm, min: 5, max: 150 }
       storm_observation:
         geometry: [LineString, Polygon, Point]
+        group: observe
         icon: cloud-rain
         color: "#0e8fd6"
         line: { width: 3, dash: [2, 1], casing: "#ffffff", arrows: true }
@@ -362,6 +528,7 @@ layers:
     elements:
       path:
         geometry: LineString
+        collects: true
         contour: true
         icon: footprints
         color: "#b8851a"
@@ -373,6 +540,7 @@ layers:
           - { key: dug_depth_m, type: number, unit: m, min: 0, max: 3, step: 0.05 }
       track:
         geometry: LineString
+        collects: true
         icon: tractor
         color: "#946614"
         line: { width: 7, opacity: 0.75, casing: "#ffffff" }
@@ -394,14 +562,18 @@ layers:
         icon: square-parking
         color: "#b8851a"
         fill: { opacity: 0.2, pattern: hatch }
+        defaults: { surface: gravel }
         fields:
           - { key: spaces, type: integer, min: 0, max: 500 }
+          - { key: surface, type: select, options: [earth, grass, gravel, paved] }
 
   structures:
     color: "#5b5781"
+    groups: [buildings, garden, earthworks, boundaries]
     elements:
       greenhouse:
         geometry: Polygon
+        group: buildings
         functions: [food, microclimate]
         needs: [water, compost]
         yields: [food, heat]
@@ -419,6 +591,7 @@ layers:
           - { key: heated, type: boolean }
       shelter:
         geometry: Polygon
+        group: buildings
         icon: tent
         color: "#5b5781"
         fill: { opacity: 0.35 }
@@ -431,6 +604,7 @@ layers:
           - { key: roof_flip, type: boolean }
       shed:
         geometry: Polygon
+        group: buildings
         icon: warehouse
         color: "#4a4668"
         fill: { opacity: 0.5 }
@@ -443,6 +617,7 @@ layers:
           - { key: roof_flip, type: boolean }
       fruit_store:
         geometry: [Point, Polygon]
+        group: buildings
         icon: thermometer-snowflake
         color: "#3f6f8f"
         fill: { opacity: 0.35 }
@@ -451,6 +626,7 @@ layers:
           - { key: store_type, type: select, options: [cellar, cold_room, barn, shed, fridge, other] }
       compost:
         geometry: Point
+        group: garden
         functions: [fertility]
         needs: [organic_matter, water]
         yields: [compost, heat]
@@ -462,6 +638,7 @@ layers:
           - { key: bins, type: integer, min: 0, max: 20 }
       raised_bed:
         geometry: Polygon
+        group: garden
         functions: [food]
         needs: [water, compost]
         yields: [food]
@@ -474,6 +651,7 @@ layers:
         computed: [raised_bed_soil]
       mound:
         geometry: Polygon
+        group: earthworks
         functions: [food, fertility, microclimate]
         needs: [wood, organic_matter]
         yields: [food]
@@ -492,6 +670,7 @@ layers:
       # still read). The volumes are computed on save into properties.grading.
       graded_terrace:
         geometry: Polygon
+        group: earthworks
         functions: [food, soil_protection, microclimate]
         icon: layers
         color: "#8b6a3c"
@@ -507,6 +686,7 @@ layers:
       # grade_pct) or a raised bank.
       graded_profile:
         geometry: LineString
+        group: earthworks
         functions: [soil_protection, food]
         contour: true
         icon: spline
@@ -526,6 +706,7 @@ layers:
       # middle: cut uphill, fill downhill), with the same fields.
       terrace:
         geometry: Polygon
+        group: earthworks
         functions: [soil_protection, food, microclimate]
         yields: [heat]
         icon: armchair
@@ -540,11 +721,13 @@ layers:
           - { key: fill_slope_pct, type: number, unit: "%", min: 10, max: 150, step: 5 }
       playground:
         geometry: Polygon
+        group: garden
         icon: toy-brick
         color: "#9189b8"
         fill: { opacity: 0.25, pattern: dots }
       fence:
         geometry: LineString
+        group: boundaries
         icon: fence
         color: "#5b5781"
         line: { width: 2, dash: [4, 2] }
@@ -554,6 +737,7 @@ layers:
           - { key: fence_type, type: select, options: [wire_mesh, electric, wood, chestnut_paling, wire] }
       hedge:
         geometry: LineString
+        group: boundaries
         functions: [windbreak, habitat, food, pollination]
         yields: [food, wood, organic_matter]
         contour: true
@@ -568,6 +752,7 @@ layers:
         computed: [hedge_plants]
       windbreak:
         geometry: LineString
+        group: boundaries
         functions: [windbreak, habitat, wood, microclimate]
         yields: [wood, organic_matter]
         contour: true
@@ -622,9 +807,11 @@ layers:
 
   networks:
     color: "#c03c28"
+    groups: [lines, fittings]
     elements:
       water_pipe:
         geometry: LineString
+        group: lines
         links: true
         icon: git-commit-horizontal
         color: "#2563eb"
@@ -637,6 +824,7 @@ layers:
           - { key: potable, type: boolean }
       electric_line:
         geometry: LineString
+        group: lines
         icon: zap
         color: "#d97706"
         line: { width: 2.5, dash: [3, 1.5] }
@@ -648,6 +836,7 @@ layers:
           - { key: depth_cm, type: integer, unit: cm, min: 0, max: 500 }
       gas_line:
         geometry: LineString
+        group: lines
         icon: flame
         color: "#ca8a04"
         line: { width: 2.5, dash: [1, 1] }
@@ -658,6 +847,7 @@ layers:
           - { key: depth_cm, type: integer, unit: cm, min: 0, max: 500 }
       ethernet_line:
         geometry: LineString
+        group: lines
         icon: ethernet-port
         color: "#7c3aed"
         line: { width: 2, dash: [2, 1] }
@@ -667,6 +857,7 @@ layers:
           - { key: buried, type: boolean }
       valve:
         geometry: Point
+        group: fittings
         icon: circle-gauge
         color: "#2563eb"
         defaults: { network: water }
@@ -674,6 +865,7 @@ layers:
           - { key: network, type: select, options: [water, gas] }
       meter:
         geometry: Point
+        group: fittings
         icon: gauge
         color: "#2563eb"
         defaults: { network: water }
@@ -681,6 +873,7 @@ layers:
           - { key: network, type: select, options: [water, electricity, gas] }
       socket:
         geometry: Point
+        group: fittings
         icon: plug-zap
         color: "#d97706"
         defaults: { network: electricity, outdoor: true }
@@ -689,6 +882,7 @@ layers:
           - { key: outdoor, type: boolean }
       tap:
         geometry: Point
+        group: fittings
         icon: faucet
         color: "#2563eb"
         defaults: { potable: true }

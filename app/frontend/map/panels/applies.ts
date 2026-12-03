@@ -47,7 +47,7 @@ export function appliesToPhase(feature: MapFeature): boolean {
   return p.status === 'active' && PHASE_LAYERS.has(p.layer) && (isPlanned(p) || typeof p.phase_id === 'number')
 }
 
-export const CATCHMENT_KINDS = ['pond', 'swale', 'keyline', 'rain_garden', 'half_moon', 'check_dam', 'fascine', 'beaver_dam_analogue', 'hedge_bank']
+export const CATCHMENT_KINDS = ['pond', 'basin', 'wetland', 'dry_pond', 'soakaway', 'swale', 'keyline', 'rain_garden', 'half_moon', 'check_dam', 'fascine', 'beaver_dam_analogue', 'hedge_bank', 'diversion']
 
 export function appliesToCatchment(feature: MapFeature): boolean {
   return CATCHMENT_KINDS.includes(feature.properties.kind) && feature.properties.status !== 'rejected'
@@ -62,7 +62,7 @@ export function appliesToKeyline(feature: MapFeature): boolean {
 export const appliesToStorm = (feature: MapFeature) => feature.properties.kind === 'storm_observation' && feature.properties.status !== 'rejected'
 
 // Twins of MapFeature::WaterLinks (ENDPOINT_LAYERS, ENDPOINT_GEOMETRIES, LINE_GEOMETRIES).
-const ENDPOINT_LAYERS = ['existing', 'water', 'structures', 'animals', 'networks']
+const ENDPOINT_LAYERS = ['existing', 'water', 'access', 'structures', 'animals', 'networks', 'drawings']
 const ENDPOINT_GEOMETRIES = ['Point', 'Polygon', 'MultiPolygon']
 const LINE_GEOMETRIES = ['LineString', 'MultiLineString']
 
@@ -70,9 +70,11 @@ const LINE_GEOMETRIES = ['LineString', 'MultiLineString']
 export const isLink = (f: MapFeature) => ELEMENTS[f.properties.kind]?.links === true
 /** A swale or a ditch: water can be led into it anywhere along it. */
 export const receives = (f: MapFeature) => ELEMENTS[f.properties.kind]?.receives === true && LINE_GEOMETRIES.includes(f.geometry.type)
-/** A tank, a pond, a roof, a swale…: what a link can start from or lead to. */
+/** A path or a track: the rain on it can be led to a tank or a pond. */
+export const collects = (f: MapFeature) => ELEMENTS[f.properties.kind]?.collects === true && LINE_GEOMETRIES.includes(f.geometry.type)
+/** A tank, a pond, a roof, a terrace, a swale…: what a link can start from or lead to. */
 export const isEndpoint = (f: MapFeature) =>
-  ENDPOINT_LAYERS.includes(f.properties.layer) && ((ENDPOINT_GEOMETRIES.includes(f.geometry.type) && !isLink(f)) || receives(f))
+  ENDPOINT_LAYERS.includes(f.properties.layer) && ((ENDPOINT_GEOMETRIES.includes(f.geometry.type) && !isLink(f)) || receives(f) || collects(f))
 
 /** Pipes, ditches, swales… and the tanks, ponds, roofs and swales they can connect. */
 export function appliesToLinks(feature: MapFeature): boolean {

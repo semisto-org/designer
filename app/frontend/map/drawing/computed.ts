@@ -1,5 +1,6 @@
 import { formatArea, formatNumber, t } from '@/lib/i18n'
 import { measure } from '@/map/editor/measure'
+import { SOAKAWAY_VOID } from '@/map/water/collection'
 import { displayGeometry } from '@/map/zones/zones'
 import type { MapFeature } from '@/types'
 import type { ElementSpec } from '@/types/drawing'
@@ -19,6 +20,18 @@ export const BAR_PER_M = 0.0981
 
 export function bar(value: number): string {
   return t('drawing.computed.bar', { value: formatNumber(Math.round(value * 100) / 100) })
+}
+
+/** Share of a basin's area × depth that holds water: steep walls (a pond's gentle banks hold 0.5). */
+export const BASIN_SHAPE = 0.8
+/** Summer evaporation of open water, m per day (about 4 mm in July in Belgium). */
+const SUMMER_EVAPORATION_M = 0.004
+
+/** Water a soakaway takes at once (m³): a cylinder of gravel. */
+export function soakawayVolume(p: Record<string, unknown>): number | null {
+  const diameter = num(p.diameter_m)
+  const depth = num(p.depth_m)
+  return diameter && depth ? Math.PI * (diameter / 2) ** 2 * depth * SOAKAWAY_VOID : null
 }
 
 /** Half-moons of a feature: one for a point, one every `spacing_m` along a line. */
@@ -50,6 +63,12 @@ const FORMULAS: Record<string, (p: Record<string, unknown>, m: { area: number | 
   gravity_pressure: (p) => {
     const height = num(p.above_ground_m)
     return height ? t('drawing.computed.pressure_from_height', { pressure: bar(height * BAR_PER_M), height: `${formatNumber(height)} m` }) : null
+  },
+  basin_volume: (p, m) => (m.area != null && num(p.depth_m) != null ? volume(m.area * num(p.depth_m)! * BASIN_SHAPE) : null),
+  basin_evaporation: (_p, m) => (m.area != null ? volume(m.area * SUMMER_EVAPORATION_M) : null),
+  soakaway_volume: (p) => {
+    const value = soakawayVolume(p)
+    return value == null ? null : volume(value)
   },
   rain_garden_volume: (p, m) => (m.area != null && num(p.depth_m) != null ? volume(m.area * num(p.depth_m)!) : null),
   raised_bed_soil: (p, m) => (m.area != null && num(p.height_m) != null ? volume(m.area * num(p.height_m)!) : null),

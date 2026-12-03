@@ -39,13 +39,17 @@ export type ElementSpec = {
   links?: boolean
   /** Water can be led into the line anywhere along it (a swale, a ditch): a link may start or end on it. */
   receives?: boolean
+  /** A line with a width (a path) can send the rain on it to a tank or a pond through a link. */
+  collects?: boolean
+  /** Its group in the library's picker (`groups` of its layer gives the order). */
+  group?: string
   /** What the element does in the design, proposed from its kind (absent: left out of the functions review). */
   functions?: string[]
   needs?: string[]
   yields?: string[]
 }
 
-export type ElementLayer = { layer: FeatureLayer; color: string; elements: ElementSpec[] }
+export type ElementLayer = { layer: FeatureLayer; color: string; groups: string[]; elements: ElementSpec[] }
 
 // Regulatory alerts (GET /maps/:id/alerts).
 export type RegulatoryAlert = {

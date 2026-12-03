@@ -79,6 +79,30 @@
         "pickable": true,
         "icon": "waves"
       },
+      "basin": {
+        "geometries": [
+          "Polygon"
+        ],
+        "color": "#2f86c4",
+        "pickable": true,
+        "icon": "waves-ladder"
+      },
+      "wetland": {
+        "geometries": [
+          "Polygon"
+        ],
+        "color": "#4f9a8a",
+        "pickable": true,
+        "icon": "leafy-green"
+      },
+      "storage_pit": {
+        "geometries": [
+          "Point"
+        ],
+        "color": "#2b7bb9",
+        "pickable": true,
+        "icon": "archive"
+      },
       "swale": {
         "geometries": [
           "LineString"
@@ -102,6 +126,30 @@
         "color": "#1f5f8b",
         "pickable": true,
         "icon": "route"
+      },
+      "gutter": {
+        "geometries": [
+          "LineString"
+        ],
+        "color": "#5b7d96",
+        "pickable": true,
+        "icon": "move-right"
+      },
+      "downspout": {
+        "geometries": [
+          "Point"
+        ],
+        "color": "#5b7d96",
+        "pickable": true,
+        "icon": "arrow-down-to-line"
+      },
+      "river": {
+        "geometries": [
+          "LineString"
+        ],
+        "color": "#2b7bb9",
+        "pickable": true,
+        "icon": "waves"
       },
       "overflow_pipe": {
         "geometries": [
@@ -159,6 +207,22 @@
         "pickable": true,
         "icon": "cloud-rain"
       },
+      "dry_pond": {
+        "geometries": [
+          "Polygon"
+        ],
+        "color": "#4a90c2",
+        "pickable": true,
+        "icon": "circle-dashed"
+      },
+      "soakaway": {
+        "geometries": [
+          "Point"
+        ],
+        "color": "#3d7ea6",
+        "pickable": true,
+        "icon": "funnel"
+      },
       "check_dam": {
         "geometries": [
           "LineString"
@@ -191,6 +255,14 @@
         "pickable": true,
         "icon": "shrub"
       },
+      "diversion": {
+        "geometries": [
+          "LineString"
+        ],
+        "color": "#6b4f2f",
+        "pickable": true,
+        "icon": "split"
+      },
       "half_moon": {
         "geometries": [
           "Point",
@@ -207,6 +279,22 @@
         "color": "#6f9a4c",
         "pickable": true,
         "icon": "sprout"
+      },
+      "fountain": {
+        "geometries": [
+          "Point"
+        ],
+        "color": "#2f86c4",
+        "pickable": true,
+        "icon": "droplets"
+      },
+      "lagoon": {
+        "geometries": [
+          "Polygon"
+        ],
+        "color": "#5e9c76",
+        "pickable": true,
+        "icon": "flower-2"
       },
       "infiltration_test": {
         "geometries": [

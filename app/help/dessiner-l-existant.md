@@ -29,7 +29,7 @@ Un arbre déjà en place se dessine comme **Arbre existant**, dans la couche Exi
 ## Dessiner un élément
 
 1. En haut de la carte, touche **Éléments**.
-2. Dans « Que veux-tu dessiner ? », vérifie en haut que tu es en **Existant** (ce qui est déjà là) ou en **Projet** (ce qui est à venir), puis choisis la couche et l'élément. Tes éléments **Récents** sont proposés en premier.
+2. Dans « Que veux-tu dessiner ? », vérifie en haut que tu es en **Existant** (ce qui est déjà là) ou en **Projet** (ce qui est à venir), puis choisis la couche et l'élément : dans chaque couche, ils sont rangés par famille (dans la couche Eau : stocker, infiltrer, conduire, ralentir…). Pour aller plus vite, tape son nom dans le champ de recherche (« gouttière », « mare ») : il cherche dans toutes les couches. Tes éléments **Récents** sont proposés en premier.
 3. Suis l'indication affichée, selon la forme de l'élément :
    - **un point** (arbre, puits, compteur) : touche la carte à l'endroit voulu ;
    - **une ligne** (haie, fossé, chemin) : clique point par point, puis double-clique ou touche **Terminer** ;

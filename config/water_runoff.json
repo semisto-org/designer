@@ -1,0 +1,25 @@
+{
+  "_comment": "Share (%) of the rain falling on a surface that runs off it to the tank, pond or swale it is linked to (map/water/collection.ts, WaterLinks::Collection). A roof by its `roof`, the rest by its `surface`; `properties.runoff_pct` on the element wins over both.",
+  "roof": {
+    "default": 90,
+    "flat": 80,
+    "green": 40
+  },
+  "surface": {
+    "paved": 90,
+    "stone": 80,
+    "wood": 70,
+    "stepping_stones": 60,
+    "gravel": 50,
+    "earth": 30,
+    "grass": 20,
+    "wood_chips": 15
+  },
+  "default": 30,
+  "roof_kinds": [
+    "building",
+    "greenhouse",
+    "shelter",
+    "shed"
+  ]
+}

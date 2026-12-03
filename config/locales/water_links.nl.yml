@@ -4,7 +4,7 @@ nl:
     from: Vertrekt bij
     to: Komt uit bij
     none: Niets
-    snapped: Een uiteinde dat je op minder dan 2 m van een tank, poel, dak, wadi of greppel tekent, wordt er vanzelf op aangesloten. Als je de lijn opnieuw tekent, worden de uiteinden opnieuw gelezen.
+    snapped: Een uiteinde dat je op minder dan 2 m van een tank, poel, dak, regenpijp, terras, pad, wadi of greppel tekent, wordt er vanzelf op aangesloten. Als je de lijn opnieuw tekent, worden de uiteinden opnieuw gelezen.
     drop: "Verval: %{value}"
     drop_detail: waarvan %{height} hoogte bij het vertrek en %{slope} helling
     drop_height_only: Zonder het reliëf van het terrein tel ik alleen de hoogte bij het vertrek.
@@ -15,6 +15,18 @@ nl:
     out: "%{link} naar %{other}"
     in: "%{link} vanaf %{other}"
     nowhere: nergens
+    reverse: Richting omkeren
+    collection:
+      title: Regenopvang
+      no_roof: "Geen dak binnen 2 m: zet de regenpijp aan de rand van het dak dat ze afvoert."
+      roof_split: "Zijn %{count} regenpijpen delen zijn %{area}: elke regenpijp krijgt het deel van het dak dat het dichtst bij haar ligt."
+      roof_part: "Krijgt het deel van « %{roof} » dat het dichtst bij ligt: %{area}."
+      collects: "%{area} × %{pct} %: ongeveer %{liters} liter per bui van 10 mm."
+      fed: "Krijgt het water van %{area}: ongeveer %{liters} liter per bui van 10 mm."
+      full_after: Leeg is ze vol na ongeveer %{mm} mm regen.
+      look: Ga bij de volgende flinke bui kijken of de dakgoten overlopen en of het water hier echt aankomt.
+      runoff: Deel van de regen dat afstroomt (%)
+      runoff_hint: "Leeg: %{pct} %, het gangbare cijfer voor dit oppervlak."
     look: "Ga ter plaatse kijken waar het water echt loopt: een lekkende koppeling, een geknikte leiding of een verstopte greppel veranderen al de rest."
     errors:
       unknown_end: Een uiteinde van de lijn is aangesloten op een element dat niet op deze kaart staat.
