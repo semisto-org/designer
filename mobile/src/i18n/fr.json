@@ -1476,6 +1476,7 @@
       "notes": "Notes"
     },
     "kinds": {
+      "climber_support": "Support de grimpante",
       "building": "Bâtiment",
       "existing_tree": "Arbre existant",
       "existing_hedge": "Haie existante",

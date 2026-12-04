@@ -455,6 +455,16 @@
         "pickable": true,
         "icon": "toy-brick"
       },
+      "climber_support": {
+        "geometries": [
+          "LineString",
+          "Point",
+          "Polygon"
+        ],
+        "color": "#7a5c3e",
+        "pickable": true,
+        "icon": "grape"
+      },
       "fence": {
         "geometries": [
           "LineString"
