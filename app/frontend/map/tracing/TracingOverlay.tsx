@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { t } from '@/lib/i18n'
 import { useEditor } from '@/map/editor/EditorContext'
+import { syncGlobalState } from '@/map/layers/globalState'
 import { usePresentRender } from '@/map/presentation/render'
 import { sheetOf, sheetRank, TRACING_STATE, type Sheet } from './sheets'
 import { initTracing, setSheet, useSheet } from './store'
@@ -21,13 +22,13 @@ export default function TracingOverlay() {
   const rank = designing ? sheetRank(sheet) : 0
 
   useEffect(() => {
-    const apply = () => {
-      if (map.getGlobalState?.()[TRACING_STATE] !== rank) map.setGlobalStateProperty(TRACING_STATE, rank)
-    }
+    let cancel = () => {}
+    const apply = () => { cancel(); cancel = syncGlobalState(map, TRACING_STATE, rank) }
     apply()
     // A new style (another base map) starts without the global state.
     map.on('styledata', apply)
     return () => {
+      cancel()
       map.off('styledata', apply)
     }
   }, [map, rank])
