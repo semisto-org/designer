@@ -10,17 +10,25 @@ module Wind
   #
   # A shelter of height H protects what lies downwind of it up to SHELTER_REACH
   # × H (Semisto's design guide, chapter « structure »: a windbreak calms the
-  # wind over about ten times its height). A tree is sheltered from a wind
+  # wind over about ten times its height). A hedge or a windbreak shelters at
+  # the height it has that day (HedgeGrowth: a windbreak is 3 to 4 m at year
+  # 5), never at its grown height before it gets there; one still planned
+  # (`planned`) is not in the ground and shelters nothing yet. When nothing
+  # shelters a tree today, `later` says the first year a planned or young
+  # hedge will (within LATER_YEARS). A tree is sheltered from a wind
   # when the nearest point of a shelter within that reach lies in the wind's
   # directions, seen from the tree. Distances are computed on a local flat
   # projection (metres), exact enough at the scale of a garden.
   #
   #   Wind::Shelter.new(map).for(feature)
   #   # => { winds: [{ type:, from_deg:, to_deg:, season:, source: "sector" | "climate", name:,
-  #   #               shelter: { id:, name:, kind:, height_m:, distance_m:, reach_m: } | nil }] }
+  #   #               shelter: { id:, name:, kind:, height_m:, distance_m:, reach_m: } | nil,
+  #               later: { id:, name:, kind:, planned:, year:, in_years:, height_m:, distance_m:, reach_m: } | nil }] }
   class Shelter
     SHELTER_REACH = 10
     SHELTER_KINDS = { "windbreak" => 10.0, "hedge" => 3.0, "existing_hedge" => 2.0, "wall" => 1.0, "hedge_bank" => 2.0 }.freeze
+    # How far ahead `later` looks for a hedge that will shelter a tree (years).
+    LATER_YEARS = 30
     # The strata a wind can break, and that a hedge is planted to shelter.
     TREE_STRATA = %w[canopy sub_canopy shrub].freeze
     CLIMATE_HALF_WIDTH = 33.75
@@ -30,9 +38,10 @@ module Wind
 
     Exposure = Data.define(:type, :from_deg, :to_deg, :season, :source, :name)
 
-    def initialize(map, climate: nil)
+    def initialize(map, climate: nil, on: Date.current)
       @map = map
       @climate = climate
+      @on = on
     end
 
     # The winds considered, sectors first.
@@ -56,7 +65,11 @@ module Wind
       point = feature.geometry
       return nil unless point.respond_to?(:x)
 
-      { winds: winds.map { |wind| wind.to_h.merge(shelter: shelter(point, wind)) } }
+      { winds: winds.map do |wind|
+        candidates = candidates(point, wind)
+        now = sheltering_now(candidates)
+        wind.to_h.merge(shelter: now, later: (sheltering_later(candidates) unless now))
+      end }
     end
 
     # Every tree of the map with the winds it is open to, for the AI.
@@ -68,7 +81,11 @@ module Wind
         {
           id: feature.id, name: labels[feature.id],
           sheltered: result[:winds].select { _1[:shelter] }.map { { type: _1[:type], from_deg: _1[:from_deg], to_deg: _1[:to_deg], by: _1[:shelter][:name] || _1[:shelter][:kind], distance_m: _1[:shelter][:distance_m] } },
-          exposed: result[:winds].reject { _1[:shelter] }.map { { type: _1[:type], from_deg: _1[:from_deg], to_deg: _1[:to_deg] } }
+          exposed: result[:winds].reject { _1[:shelter] }.map do |wind|
+            later = wind[:later]
+            { type: wind[:type], from_deg: wind[:from_deg], to_deg: wind[:to_deg],
+              sheltered_from: later && { year: later[:year], by: later[:name] || later[:kind], planned: later[:planned], height_m: later[:height_m], distance_m: later[:distance_m] } }.compact
+          end
         }
       end
       { count: plants.size, listed: listed.size, trees: listed }
@@ -115,10 +132,66 @@ module Wind
         @shelters ||= @map.features.active.in_design.where(kind: SHELTER_KINDS.keys).filter_map do |feature|
           lines = lines_of(feature.geometry)
           next if lines.empty?
-          height = Float(feature.properties.to_h["height_m"], exception: false)
+          props = feature.properties.to_h
+          growth = HedgeGrowth.for(feature.kind, props)
+          height = Float(props["height_m"], exception: false)
           height = SHELTER_KINDS[feature.kind] unless height&.positive?
-          { feature:, lines:, height: }
+          { feature:, lines:, growth:, props:, height:, planned: props["planned"] == true }
         end
+      end
+
+      # Its height (m) `years` after @on: a hedge on its growth curve, a
+      # planned one planted on @on (none on that day itself), a wall at its
+      # height once built. nil when it shelters nothing yet.
+      def height_of(shelter, years)
+        return nil if shelter[:planned] && years <= 0
+        return shelter[:height] unless shelter[:growth]
+
+        target = @on + (years * 365.25).round
+        age = HedgeGrowth.age_at(shelter[:props], target:, planting: @on)
+        HedgeGrowth.size_at(shelter[:growth], age:)&.dig(:height)
+      end
+
+      def grown_height(shelter) = shelter[:growth] ? shelter[:growth][:heightM] : shelter[:height]
+
+      # The shelters on the wind's side of the point, nearest first: [shelter, distance].
+      def candidates(point, wind)
+        origin = [ point.x, point.y ]
+        shelters.filter_map do |shelter|
+          nearest = shelter[:lines].filter_map { nearest_on(origin, _1) }.min_by(&:first)
+          next unless nearest
+          distance, (east, north) = nearest
+          next if distance < 0.5 || distance > grown_height(shelter) * SHELTER_REACH
+
+          bearing = (Math.atan2(east, north) * 180 / Math::PI) % 360
+          [ shelter, distance ] if within?(bearing, wind.from_deg, wind.to_deg)
+        end.sort_by(&:last)
+      end
+
+      def sheltering_now(candidates)
+        candidates.each do |shelter, distance|
+          height = height_of(shelter, 0)
+          next unless height && distance <= height * SHELTER_REACH
+          return described(shelter, height, distance)
+        end
+        nil
+      end
+
+      # The first year (1 to LATER_YEARS) one of them reaches the tree.
+      def sheltering_later(candidates)
+        (1..LATER_YEARS).each do |years|
+          candidates.each do |shelter, distance|
+            height = height_of(shelter, years)
+            next unless height && distance <= height * SHELTER_REACH
+            return described(shelter, height, distance).merge(planned: shelter[:planned], in_years: years, year: @on.year + years)
+          end
+        end
+        nil
+      end
+
+      def described(shelter, height, distance)
+        feature = shelter[:feature]
+        { id: feature.id, name: feature.name.presence, kind: feature.kind, height_m: height.round(1), distance_m: distance.round(1), reach_m: (height * SHELTER_REACH).round }
       end
 
       def lines_of(geometry)
@@ -128,26 +201,6 @@ module Wind
         when "MultiLineString" then geometry.each.map { |line| line.points.map { [ _1.x, _1.y ] } }
         else []
         end
-      end
-
-      def shelter(point, wind)
-        origin = [ point.x, point.y ]
-        best = nil
-        shelters.each do |shelter|
-          reach = shelter[:height] * SHELTER_REACH
-          nearest = shelter[:lines].filter_map { nearest_on(origin, _1) }.min_by(&:first)
-          next unless nearest
-          distance, (east, north) = nearest
-          next if distance > reach || distance < 0.5
-
-          bearing = (Math.atan2(east, north) * 180 / Math::PI) % 360
-          next unless within?(bearing, wind.from_deg, wind.to_deg)
-          next if best && best[:distance_m] <= distance
-
-          feature = shelter[:feature]
-          best = { id: feature.id, name: feature.name.presence, kind: feature.kind, height_m: shelter[:height].round(1), distance_m: distance.round(1), reach_m: reach.round }
-        end
-        best
       end
 
       # [distance, [east, north]] in metres from `origin` to the nearest point of a polyline.

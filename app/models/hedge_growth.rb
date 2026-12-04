@@ -14,7 +14,7 @@ module HedgeGrowth
   DEFAULTS = {
     "hedge" => { rows: 2, spacing_m: 1.0, height_m: 3.0, maturity_years: 6, strata: "shrub" },
     "hedge_bank" => { rows: 2, spacing_m: 1.0, height_m: 3.0, maturity_years: 6, strata: "shrub" },
-    "windbreak" => { rows: 3, spacing_m: 2.0, height_m: 10.0, maturity_years: 15, strata: "sub_canopy" },
+    "windbreak" => { rows: 3, spacing_m: 2.0, height_m: 10.0, maturity_years: 35, strata: "sub_canopy" },
     "existing_hedge" => { rows: 2, spacing_m: 1.0, height_m: 2.0, maturity_years: 6, strata: "shrub" }
   }.freeze
 

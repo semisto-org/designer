@@ -32,6 +32,6 @@ Onder de windroos bereiden **De overheersende wind als sector toevoegen** en **D
 
 ## Staat een fruitboom beschut?
 
-Selecteer een boom of een struik: zijn fiche zegt voor elke wind of hij **beschut** staat achter een haag, een windscherm of een muur, of **blootgesteld** is. Een beschutting beschermt ongeveer **tien keer haar hoogte** aan de kant die van de wind afgekeerd is: een haag van 3 m beschut tot 30 m. Staat een vroegbloeiende fruitboom blootgesteld aan de koude lentewind, verplaats hem dan of plant een haag aan die kant.
+Selecteer een boom of een struik: zijn fiche zegt voor elke wind of hij **beschut** staat achter een haag, een windscherm of een muur, of **blootgesteld** is. Een beschutting beschermt ongeveer **tien keer haar hoogte** aan de kant die van de wind afgekeerd is: een haag van 3 m beschut tot 30 m. Een haag telt mee op de hoogte die ze **vandaag** heeft: een windscherm is 3 à 4 m hoog vijf jaar na het planten, en een geplande haag beschut niets zolang ze niet in de grond staat. De fiche zegt dan rond welk jaar ze de boom begint te beschutten. Staat een vroegbloeiende fruitboom blootgesteld aan de koude lentewind, verplaats hem dan of plant een haag aan die kant.
 
 [Het paneel Sectoren openen](action:panel/sectors)

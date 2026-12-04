@@ -21,7 +21,7 @@ export function isHedgeKind(kind: unknown): kind is HedgeKind {
 const DEFAULTS: Record<HedgeKind, { rows: number; spacingM: number; heightM: number; maturityYears: number; strata: PlantStrata }> = {
   hedge: { rows: 2, spacingM: 1, heightM: 3, maturityYears: 6, strata: 'shrub' },
   hedge_bank: { rows: 2, spacingM: 1, heightM: 3, maturityYears: 6, strata: 'shrub' },
-  windbreak: { rows: 3, spacingM: 2, heightM: 10, maturityYears: 15, strata: 'sub_canopy' },
+  windbreak: { rows: 3, spacingM: 2, heightM: 10, maturityYears: 35, strata: 'sub_canopy' },
   existing_hedge: { rows: 2, spacingM: 1, heightM: 2, maturityYears: 6, strata: 'shrub' },
 }
 
