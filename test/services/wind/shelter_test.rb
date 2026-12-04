@@ -67,4 +67,45 @@ class Wind::ShelterTest < ActiveSupport::TestCase
     assert_equal "Haie champêtre", tree[:sheltered].sole[:by]
     assert_empty tree[:exposed]
   end
+
+  def windbreak_west_of_tree(metres, properties)
+    x = 4.905 - metres * M_LNG
+    @map.features.create!(layer: "structures", kind: "windbreak", name: "Brise-vent", properties:,
+                          geometry: { "type" => "LineString", "coordinates" => [ [ x, 50.34 - 20 * M_LAT ], [ x, 50.34 + 20 * M_LAT ] ] })
+  end
+
+  test "a windbreak still planned shelters nothing today, and says the year it will" do
+    sector("wind", 225, 315)
+    windbreak = windbreak_west_of_tree(30, { "planned" => true })
+    on = Date.new(2026, 12, 4)
+    wind = Wind::Shelter.new(@map, climate: {}, on:).for(@tree)[:winds].sole
+
+    assert_nil wind[:shelter], "a windbreak not yet planted is no shelter today"
+    later = wind[:later]
+    assert_equal windbreak.id, later[:id]
+    assert later[:planned]
+    assert_operator later[:height_m], :>=, 3.0
+    assert_equal on.year + later[:in_years], later[:year]
+    assert_includes 3..8, later[:in_years], "30 m away, it reaches the tree once it is about 3 m high"
+
+    tree = Wind::Shelter.new(@map, climate: {}, on:).trees[:trees].sole
+    assert_empty tree[:sheltered]
+    assert_equal({ year: later[:year], by: "Brise-vent", planned: true, height_m: later[:height_m], distance_m: 30.0 }, tree[:exposed].sole[:sheltered_from])
+  end
+
+  test "a windbreak shelters at the height it has that year, not its grown height" do
+    sector("wind", 225, 315)
+    on = Date.new(2026, 12, 4)
+    windbreak_west_of_tree(60, { "built_on" => (on - (5 * 365.25).round).iso8601 })
+    wind = Wind::Shelter.new(@map, climate: {}, on:).for(@tree)[:winds].sole
+    assert_nil wind[:shelter], "at year 5 a windbreak is 3 to 4 m high: its shelter stops short of 60 m"
+    assert_operator wind[:later][:year], :>, on.year
+
+    @map.features.where(kind: "windbreak").destroy_all
+    windbreak_west_of_tree(25, { "built_on" => (on - (5 * 365.25).round).iso8601 })
+    shelter = Wind::Shelter.new(@map, climate: {}, on:).for(@tree)[:winds].sole[:shelter]
+    assert_includes 3.0..4.0, shelter[:height_m]
+    assert_equal (shelter[:height_m] * 10).round, shelter[:reach_m]
+  end
 end
+

@@ -8,7 +8,11 @@ import { rangeText } from '@/map/sectors/labels'
 import type { MapFeature } from '@/types'
 
 type Shelter = { id: number; name: string | null; kind: string; heightM: number; distanceM: number; reachM: number }
-type Exposure = { type: 'wind' | 'cold_wind'; fromDeg: number; toDeg: number; season: string; source: 'sector' | 'climate'; name: string | null; shelter: Shelter | null }
+/** The first year a planned or young hedge will shelter the tree, when nothing does today. */
+type Later = Shelter & { planned: boolean; year: number; inYears: number }
+type Exposure = { type: 'wind' | 'cold_wind'; fromDeg: number; toDeg: number; season: string; source: 'sector' | 'climate'; name: string | null; shelter: Shelter | null; later: Later | null }
+
+const capitalized = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
 
 const SHELTER_KINDS = ['sector', 'hedge', 'windbreak', 'existing_hedge', 'wall', 'hedge_bank']
 
@@ -16,7 +20,8 @@ const SHELTER_KINDS = ['sector', 'hedge', 'windbreak', 'existing_hedge', 'wall',
  * « À l'abri du vent ? » on a tree's sheet: for each wind of the place (the
  * map's wind sectors, else the observed climate's prevailing wind and cold
  * spring wind), the hedge, windbreak or wall that shelters it, within ten
- * times its height (Wind::Shelter), or the wind it stays open to.
+ * times the height it has today (Wind::Shelter), or the wind it stays open
+ * to, and the year a planned or young hedge will shelter it.
  */
 export default function WindShelterSection({ feature }: { feature: MapFeature }) {
   const editor = useEditor()
@@ -57,7 +62,12 @@ export default function WindShelterSection({ feature }: { feature: MapFeature })
                       wind, range, by: w.shelter.name ? `« ${w.shelter.name} »` : t(`wind.shelter.kinds.${w.shelter.kind}`),
                       distance: formatNumber(Math.round(w.shelter.distanceM)), reach: formatNumber(w.shelter.reachM),
                     })
-                    : t(w.type === 'cold_wind' ? 'wind.shelter.exposed_cold' : 'wind.shelter.exposed', { wind, range })}
+                    : w.later
+                      ? t(w.later.planned ? 'wind.shelter.later_planned' : 'wind.shelter.later', {
+                        wind, range, year: w.later.year, height: formatNumber(w.later.heightM),
+                        by: capitalized(w.later.name ? `« ${w.later.name} »` : t(`wind.shelter.kinds.${w.later.kind}`)),
+                      })
+                      : t(w.type === 'cold_wind' ? 'wind.shelter.exposed_cold' : 'wind.shelter.exposed', { wind, range })}
                   {w.source === 'climate' && <span className="text-loam-500">{` (${t('wind.shelter.from_climate')})`}</span>}
                 </span>
               </li>

@@ -53,6 +53,8 @@ nl:
       sheltered: "%{wind} (%{range}): beschut achter %{by}, op %{distance} m (haar beschutting reikt tot %{reach} m)."
       exposed: "%{wind} (%{range}): blootgesteld, geen haag, windscherm of muur beschut hem aan deze kant."
       exposed_cold: "%{wind} (%{range}): blootgesteld, zijn bloesems kunnen in de lente verschroeien. Een haag aan deze kant, of een beschuttere plek?"
+      later: "%{wind} (%{range}): vandaag blootgesteld. %{by} begint hem rond %{year} te beschutten, bij een hoogte van ongeveer %{height} m."
+      later_planned: "%{wind} (%{range}): vandaag blootgesteld. %{by}, nog te planten, begint hem rond %{year} te beschutten, bij een hoogte van ongeveer %{height} m."
       wind: Overheersende wind
       cold_wind: Koude wind
       from_climate: volgens het waargenomen klimaat
