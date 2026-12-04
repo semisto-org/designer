@@ -4,7 +4,7 @@ small-text	1	app/frontend/collab/Avatar.tsx
 hex-color	4	app/frontend/collab/CollabOverlay.tsx
 bare-button	1	app/frontend/collab/CommentComposer.tsx
 small-text	1	app/frontend/collab/CommentComposer.tsx
-bare-button	4	app/frontend/collab/CommentThread.tsx
+bare-button	3	app/frontend/collab/CommentThread.tsx
 native-confirm	1	app/frontend/collab/CommentThread.tsx
 small-text	4	app/frontend/collab/CommentThread.tsx
 bare-button	1	app/frontend/collab/Dialog.tsx
