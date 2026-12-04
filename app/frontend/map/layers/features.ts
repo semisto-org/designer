@@ -5,6 +5,7 @@ import { measure } from '@/map/editor/measure'
 import { stackFeatureLayers } from '@/map/layers/stack'
 import { BUBBLE_KIND, TRACING_FACTOR } from '@/map/tracing/sheets'
 import { displayGeometry, isRounded, isZoneKind, ZONE_FILL_OPACITY, ZONE_KINDS, zoneMeasureText } from '@/map/zones/zones'
+import { installInk, withoutStrokes } from '@/map/ink/layer'
 import type { MapFeatureCollection } from '@/types'
 
 export const FEATURES_SOURCE = 'features'
@@ -135,9 +136,11 @@ function withoutSectors(data: MapFeatureCollection): MapFeatureCollection {
 /** Adds (once) the GeoJSON source and the fill/line/point layers for features. */
 export function installFeatureLayers(map: MapLibreMap, data: MapFeatureCollection) {
   ensureLabelBackground(map)
-  data = withZones(withoutSectors(data))
+  const all = data
+  data = withoutStrokes(withZones(withoutSectors(data)))
   if (map.getSource(FEATURES_SOURCE)) {
     ;(map.getSource(FEATURES_SOURCE) as GeoJSONSource).setData(data)
+    installInk(map, all)
     stackFeatureLayers(map)
     return
   }
@@ -221,6 +224,8 @@ export function installFeatureLayers(map: MapLibreMap, data: MapFeatureCollectio
     } as never,
     paint: { ...ZONE_LABEL_PAINT, 'text-opacity': tracing, 'icon-opacity': tracing } as never,
   })
+  // The pen engine's ink (map/ink), over the lines it was drawn with.
+  installInk(map, all)
   // Added again after a base map change: back under the plants already there.
   stackFeatureLayers(map)
 }

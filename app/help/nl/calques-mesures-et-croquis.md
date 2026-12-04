@@ -43,16 +43,43 @@ Een paar ideeën: de afstand tussen de toekomstige poel en de grens met de buren
 
 ## De schets
 
-De schets dient om een idee te noteren zonder een type element te kiezen: een pijl voor de overheersende wind, een cirkel rond een natte hoek, een pad waarover je nog twijfelt.
+De schets dient om een idee te noteren zonder een type element te kiezen: een pijl voor de overheersende wind, een cirkel rond een natte hoek, een pad waarover je nog twijfelt. Je tekent zoals op papier, in één doorlopende lijn, en de lijn volgt de druk van de pen.
 
 1. Tik op **Uit de vrije hand**.
-2. Kies een kleur onder **Inkt**.
-3. Klik (of tik) om te beginnen, teken uit de vrije hand, en klik dan om de lijn te beëindigen.
-4. Teken zoveel lijnen na elkaar als je wilt, en tik dan op **Klaar**.
+2. Kies een gereedschap: **Potlood** (fijn, wordt breder als je drukt), **Stift** (gelijkmatig) of **Aquarel** (breed en doorschijnend, om een zone in te kleuren).
+3. Kies een **Inkt** en een **Dikte**. De dikte is een echte breedte op het terrein: een lijn blijft op schaal als je zoomt.
+4. Teken. Met een pen (Apple Pencil of een andere) tekent de pen en verschuiven en zoomen je vingers de kaart; je handpalm op het scherm wordt genegeerd. Met de muis sleep je om te tekenen; houd **Spatie** of **Shift** ingedrukt om de kaart te verschuiven. Vink **Ook met de vinger tekenen** aan op een tablet zonder pen.
+5. Tik op **Klaar** als je klaar bent.
 
-Elke lijn wordt meteen opgeslagen in de laag **Notities**. De lijnen in dezelfde inkt vormen één schets; van inkt wisselen begint een nieuwe.
+Houd de pen een halve seconde stil aan het eind van een lijn: een bijna rechte lijn wordt recht, een bijna gesloten vorm sluit netjes. De **Gum** wist een lijn als je erover gaat.
 
-Zoals elk element kun je een schets selecteren: je kunt haar een naam en notities geven, of haar verwijderen. Verberg de laag **Notities** wanneer je een net plan wilt.
+### De schetslagen
+
+Je lijnen komen in **lagen**, zoals in een tekenapp: een voor het eerste idee, een voor de variant, een voor de paden… Je eerste lijn maakt « Laag 1 »; **Nieuwe laag** voegt er een toe.
+
+- tik op de naam van een laag om erop te tekenen, en op het potlood om ze te **hernoemen**;
+- het oog verbergt of toont ze, **alleen op jouw scherm**;
+- de schuifregelaar stelt haar **dekking** in, voor iedereen dezelfde;
+- een laag verwijderen wist haar schetsen (Terranova vraagt het eerst).
+
+De namen en de volgorde van de lagen worden gedeeld: je medewerkers zien dezelfde, live.
+
+### Van een lijn naar een element van het plan
+
+Is je laatste lijn de goede? Maak er dan een **Haag**, **Pad**, **Zone** of **Poel** van. Terranova houdt de punten die de vorm dragen, maakt het element en opent de fiche zodat je het kunt instellen. De lijn verlaat de schets.
+
+### Een tekening uit Concepts importeren
+
+Teken je al in Concepts (of een andere vectortekenapp)? Exporteer je tekening als **SVG** (Delen › SVG) en tik op **Tekening importeren**. De lijnen komen in een nieuwe laag met de naam van het bestand, elk met haar kleur en dikte.
+
+Kies hoe je ze neerlegt:
+
+- **In het midden van het scherm**, voor een eerste versie die je daarna op zijn plaats zet;
+- **Op twee herkenningspunten**: tik op twee punten van de tekening (de hoek van het huis, een oude boom) en daarna op dezelfde twee plekken op de kaart. De tekening komt op schaal en in de juiste richting.
+
+Concepts exporteert in SVG één dikte per lijn: drukverschillen gaan verloren. Gebruik liever de penselen met vaste breedte, dan komt de tekening aan zoals je ze tekende. Wil je het precieze uitzicht van een tekening bewaren, exporteer ze dan als PNG of PDF en leg ze als [ondergrond](/help/caler-un-fond-de-plan).
+
+Zoals elk element kun je een schets selecteren: je kunt haar een naam en notities geven, of haar verwijderen. Verberg de laag **Notities** wanneer je een net plan wilt. En neem je tablet mee naar het terrein: daar, staand voor de helling, zet je een lijn het best.
 
 ## Verder gaan
 

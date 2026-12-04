@@ -151,7 +151,8 @@ module Mcp
             type: "Feature",
             id: feature.id,
             geometry: geometry ? Geo.encode(feature.geometry) : nil,
-            properties: feature.properties.except(*MapFeature.column_names).merge(
+            properties: feature.properties.except(*MapFeature.column_names, "strokes").merge(
+              "ink" => ink_summary(feature),
               "layer" => feature.layer, "kind" => feature.kind, "name" => feature.name, "notes" => feature.notes,
               "status" => feature.status, "source" => feature.source, "rationale" => feature.rationale,
               "tags" => feature.tags.presence, "updated_at" => feature.updated_at&.iso8601,
@@ -162,6 +163,14 @@ module Mcp
             ).compact,
             pending_update: pending_update ? pending_update_json(pending_update, feature) : nil
           }.compact
+        end
+
+        # A pen sketch's strokes without the pen's pressure at each point
+        # (map/ink): the tool and the width on the ground, one per line.
+        def ink_summary(feature)
+          strokes = feature.properties["strokes"]
+          return nil unless feature.kind == "sketch" && strokes.is_a?(Array)
+          strokes.map { |s| { "brush" => s["b"], "width_m" => s["w"], "outline" => (true if s["o"]) }.compact }
         end
 
         # The palette role of a plant's species or cultivar, read once per map.

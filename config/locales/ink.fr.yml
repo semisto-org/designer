@@ -1,0 +1,90 @@
+# The pen engine of « Main levée » (map/ink): pressure ink, named sketch
+# layers (« Calques de croquis »), a stroke turned into an element, and the
+# import of a drawing made in Concepts.
+fr:
+  activerecord:
+    models:
+      sketch_layer: "Calque de croquis"
+    attributes:
+      sketch_layer:
+        name: "Nom"
+        opacity: "Opacité"
+
+  ink:
+    title: "Main levée"
+    brushes:
+      label: "Outil"
+      pencil: "Crayon"
+      marker: "Feutre"
+      wash: "Lavis"
+      eraser: "Gomme"
+    ink: "Encre"
+    ink_color: "Encre %{number}"
+    size: "Épaisseur"
+    hint_pen: "Le stylet dessine et appuie, les doigts déplacent la carte. Tiens le stylet immobile en fin de trait pour une ligne droite ou une forme nette."
+    hint_mouse: "Glisse pour dessiner. Espace ou Maj pour déplacer la carte, la molette pour zoomer."
+    hint_eraser: "Passe sur un trait pour l'effacer. ⌘Z le ramène."
+    finger_draws: "Le doigt dessine aussi"
+    shapes:
+      line: "Ligne droite"
+      closed: "Forme fermée nettoyée"
+      open: "Trait adouci"
+    saved: "Croquis enregistré dans « %{layer} »."
+    erased: "Trait effacé."
+    save_error: "Ce trait n'a pas pu être enregistré."
+    layers:
+      title: "Calques"
+      new: "Nouveau calque"
+      default_name: "Calque %{number}"
+      rename: "Renommer « %{name} »"
+      name: "Nom du calque"
+      save: "Enregistrer"
+      show: "Afficher « %{name} »"
+      hide: "Masquer « %{name} »"
+      opacity: "Opacité de « %{name} »"
+      delete: "Supprimer « %{name} »"
+      delete_title: "Supprimer le calque « %{name} » ?"
+      delete_body:
+        zero: "Il est vide."
+        one: "Son croquis part avec lui."
+        other: "Ses %{count} croquis partent avec lui."
+      delete_confirm: "Supprimer le calque"
+      count:
+        zero: "vide"
+        one: "%{count} croquis"
+        other: "%{count} croquis"
+      none: "Pas encore de calque : ton premier trait en crée un."
+      in_use: "Tu dessines sur « %{name} »."
+      error: "Impossible d'enregistrer le calque."
+      earlier: "Croquis d'avant les calques"
+    convert:
+      title: "Ton dernier trait en"
+      hedge: "Haie"
+      path: "Chemin"
+      zone: "Zone"
+      pond: "Mare"
+      done: "Ton trait est devenu « %{kind} » : %{from} points dessinés, %{to} gardés. Règle-le dans sa fiche."
+    import:
+      button: "Importer un dessin"
+      title: "Importer un dessin de Concepts"
+      intro: "Dans Concepts, exporte ton dessin en SVG (Partager › SVG), puis choisis le fichier ici. Ses traits arrivent dans un nouveau calque, à la bonne échelle."
+      choose: "Choisir un fichier SVG"
+      not_svg: "« %{name} » n'est pas un fichier SVG."
+      empty: "Aucun trait trouvé dans « %{name} »."
+      too_many: "« %{name} » a %{count} traits : on en garde les %{max} premiers."
+      found: "%{count} traits trouvés dans « %{name} »."
+      how: "Comment le poser ?"
+      center: "Au milieu de l'écran"
+      center_hint: "Le dessin prend les deux tiers de l'écran. Tu le déplaces ensuite comme un croquis."
+      landmarks: "Sur deux repères"
+      landmarks_hint: "Touche deux points du dessin, puis les deux mêmes endroits sur la carte : le dessin se met à l'échelle et dans le bon sens."
+      pick_drawing: "Touche le repère %{number} sur le dessin."
+      pick_map: "Touche sur la carte l'endroit du repère %{number}."
+      landmark: "Repère %{number}"
+      scale: "Échelle obtenue : 1 cm du dessin = %{meters}."
+      importing: "Import en cours…"
+      import: "Importer"
+      cancel: "Annuler"
+      restart: "Recommencer"
+      done: "« %{name} » importé : %{count} traits dans un nouveau calque."
+      unreadable: "Impossible de lire « %{name} »."
