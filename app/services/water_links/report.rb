@@ -12,7 +12,9 @@
 # For any other element (a tank, a pond), `links` lists the lines that leave
 # it or reach it; a swale or a ditch has both, its own ends and the pipes
 # that pour into it. `collection` says what a roof, a downspout or a terrace
-# collects, or what reaches a tank from them (WaterLinks::Collection).
+# collects, or what reaches a tank from them (WaterLinks::Collection);
+# `sizing` what a roof gives in a year and the tank and downspouts it
+# calls for (WaterLinks::RoofSizing).
 module WaterLinks
   class Report
     BAR_PER_M = 0.0981
@@ -24,7 +26,9 @@ module WaterLinks
       @editor = editor
     end
 
-    def self.applies?(feature, map) = feature.water_link? || feature.kind == "downspout" || links_of(feature, map).exists?
+    def self.applies?(feature, map)
+      feature.water_link? || feature.kind == "downspout" || RoofSizing.roof?(feature) || links_of(feature, map).exists?
+    end
 
     def self.links_of(feature, map)
       map.features.where.not(status: "rejected").where(kind: MapElements.link_kinds)
@@ -36,8 +40,11 @@ module WaterLinks
       elsif MapElements.receiving_line_kinds.include?(@feature.kind) then link_json.merge(links: links_json)
       else link_json
       end
-      collection = Collection.new(@map).for(@feature)
-      collection ? json.merge(collection:) : json
+      collection = Collection.new(@map)
+      collected = collection.for(@feature)
+      json = json.merge(collection: collected) if collected
+      sizing = RoofSizing.new(@map, collection:).for(@feature)
+      sizing ? json.merge(sizing:) : json
     end
 
     private

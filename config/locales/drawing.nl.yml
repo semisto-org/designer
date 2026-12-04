@@ -34,6 +34,7 @@ nl:
       dry_pond: Droge poel (infiltratie)
       soakaway: Infiltratieput
       gutter: Dakgoot
+      spillway: Noodoverloop
       downspout: Regenpijp
       river: Rivier of beek
       diversion: Afleidingswerk
@@ -118,6 +119,7 @@ nl:
       trunk_circumference_cm: Stamomtrek
       health: Toestand
       keep: Te behouden
+      spillway_lining: Bescherming
       width_m: Breedte
       material: Materiaal
       seasonality: Watervoerend
@@ -182,6 +184,7 @@ nl:
       people: Inwonersequivalenten
       runoff_pct: Deel van de regen dat wordt opgevangen
     options:
+      spillway_lining: { stones: Breuksteen, grass: Begraasd, concrete: Beton, pipe: Buis }
       hinge:
         upper: "Aan de bovenrand: alles in aanvulling"
         middle: "In het midden: uitgraving en aanvulling in evenwicht"
@@ -327,6 +330,8 @@ nl:
         buried: Ingegraven
         above_ground: Bovengronds
         ibc: IBC-container
+        masonry: Gemetseld
+        self_built: Zelfgebouwd
       irrigation_type:
         drip: Druppelirrigatie
         soaker: Poreuze slang
@@ -391,6 +396,8 @@ nl:
       pit_origin:
         reused_septic: Hergebruikte septische put
         concrete_cistern: Betonnen regenput
+        masonry: Gemetselde regenput
+        self_built: Zelfgebouwd
         other: Andere
       lagoon_type:
         vertical_flow: Verticaal helofytenfilter
@@ -419,6 +426,9 @@ nl:
         fittings: Aansluitingen en punten
     computed:
       title: Schattingen
+      tank_volume:
+        label: Volume volgens de getekende vorm
+        hint: "Oppervlakte × waterdiepte, rechte wanden. Voor een regenput die je als oppervlak tekent, telt dit volume, niet de capaciteit."
       gravity_pressure:
         label: Druk onderaan de tank
         hint: Ongeveer 0,1 bar per meter hoogte, bij een volle tank. Sluit een leiding aan op de tank om het verval tot het aftappunt te zien, helling inbegrepen.
@@ -485,6 +495,7 @@ nl:
       hint_point: Tik op de kaart om « %{kind} » te plaatsen. Esc om te annuleren.
       hint_line: Klik punt voor punt om « %{kind} » te tekenen. Dubbelklik of tik op « Klaar » om af te ronden.
       kind_hints:
+        spillway: "Zet hem op de rand van de poel, waar het water eruit moet als ze vol is: aan de kant die afloopt, ver van de dam. Het rode punt van de poel zegt waar ze zonder hem zou overlopen."
         overflow_pipe: "Begin bij de poel die overloopt en eindig in die welke het water opvangt: de pijlen volgen de stroomrichting van het water."
         irrigation_line: Begin bij de pomp, de regenwatertank of de kraan, en volg de rij die water nodig heeft. Geef water aan de voet van de jonge bomen, niet op de hele bodem.
       hint_polygon: Klik punt voor punt de omtrek van « %{kind} ». Keer terug naar het eerste punt of tik op « Klaar ».
@@ -518,6 +529,11 @@ nl:
       start_title: De vorm bewerken (M), daarna Enter om op te slaan
       extend: Het tracé verderzetten
       extend_title: De lijn hervatten waar ze stopt, één punt per klik, daarna Enter om op te slaan
+      cut: De lijn knippen
+      cut_title: De lijn in twee knippen waar je klikt
+      cut_hint: "Tik op de lijn waar ze moet stoppen. Om een opening te laten (een parking, een poort), knip je twee keer en verwijder je het middelste stuk. Esc om te annuleren."
+      cut_done: Lijn in twee geknipt. Verwijder het overbodige stuk als het moet.
+      cut_too_short: "Te dicht bij een uiteinde: tik iets verder op de lijn."
       points:
         label: Punten van de vorm
         move: Verplaatsen

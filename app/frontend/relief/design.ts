@@ -59,6 +59,9 @@ export type PondDesign = {
   /** Depth at the deepest point (m) and berm height (m). */
   depth?: number
   berm?: number
+  /** A spillway set on the edge (grid metres) and its width (m): the berm is cut there down to the water level. */
+  spillway?: GridPoint
+  spillwayWidth?: number
 }
 
 export type BarrierDesign = {
@@ -362,6 +365,7 @@ function digPond(out: Float32Array, base: ArrayLike<number>, cols: number, rows:
   // The water level: the lowest ground under the outline.
   let level = Infinity
   for (const p of ring) level = Math.min(level, heightAt(base, cols, rows, cellSize, p.x, p.y))
+  const channel = design.spillway ? spillwayChannel(ring, design.spillway, outer + cellSize, Math.max((design.spillwayWidth ?? 1) / 2, cellSize * 0.75)) : null
   const inside: Array<{ i: number; d: number }> = []
   let deepest = 0
   for (let r = r0; r <= r1; r++) {
@@ -374,7 +378,8 @@ function digPond(out: Float32Array, base: ArrayLike<number>, cols: number, rows:
         inside.push({ i, d })
         if (d > deepest) deepest = d
       } else if (d <= outer) {
-        out[i] = Math.max(out[i], level + berm)
+        // The spillway: a notch through the berm at the water level, so the pond spills there first.
+        out[i] = channel && channel(x, y) ? Math.min(out[i], level) : Math.max(out[i], level + berm)
         touched.push(i)
       }
     }
@@ -388,6 +393,29 @@ function digPond(out: Float32Array, base: ArrayLike<number>, cols: number, rows:
     touched.push(i)
   }
   return touched
+}
+
+/**
+ * The notch of a spillway: a strip from the outline's nearest point to the
+ * spillway, straight out from the pond's middle, `length` m long and
+ * `half` m wide each side. Tells whether a grid point falls in it.
+ */
+function spillwayChannel(ring: GridPoint[], spillway: GridPoint, length: number, half: number): (x: number, y: number) => boolean {
+  let best = { distance: Infinity, x: spillway.x, y: spillway.y }
+  for (let k = 0; k < ring.length; k++) {
+    const a = ring[k]
+    const b = ring[(k + 1) % ring.length]
+    const hit = segmentDistance(spillway.x, spillway.y, a, b)
+    if (hit.distance < best.distance) best = { distance: hit.distance, x: a.x + (b.x - a.x) * hit.t, y: a.y + (b.y - a.y) * hit.t }
+  }
+  const cx = ring.reduce((sum, p) => sum + p.x, 0) / ring.length
+  const cy = ring.reduce((sum, p) => sum + p.y, 0) / ring.length
+  const norm = Math.hypot(best.x - cx, best.y - cy) || 1
+  const dx = (best.x - cx) / norm
+  const dy = (best.y - cy) / norm
+  const start = { x: best.x - dx * half, y: best.y - dy * half }
+  const end = { x: best.x + dx * length, y: best.y + dy * length }
+  return (x, y) => segmentDistance(x, y, start, end).distance <= half
 }
 
 /**

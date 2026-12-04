@@ -3,7 +3,7 @@ module Mcp
   module Tools
     def self.all
       [
-        ListMaps, GetMap, ListFeatures, GetFeature, GetRegionLayers, GetAerialPhoto, IdentifyAtPoint, GetSiteData, TraceContour, GetCatchment, GetViewFromPoint, GetFlowAxes, FindKeypoints, TraceParallels, GetStormObservations, GetSeasonSigns, GetElementFunctions, GetDesignPhases, GetMasterPlan, GetSection,
+        ListMaps, GetMap, ListFeatures, GetFeature, GetRegionLayers, GetAerialPhoto, IdentifyAtPoint, GetSiteData, TraceContour, GetCatchment, GetViewFromPoint, GetFlowAxes, FindKeypoints, TraceParallels, GetStormObservations, GetRainHarvest, GetSeasonSigns, GetElementFunctions, GetDesignPhases, GetMasterPlan, GetSection,
         ListTerritories, GetTerritory, GetHydrography, Geocode,
         SearchPlants, GetPlant, SuggestPlantCorrections, GetDesignGuide, GetHelp, GetMyPlan, ListTeams, ListInterns, GetProjectSheet, GetImplementationPlan, GetBioindicatorPhoto, GetSoilSamples, GetSoilReport, GetOffer, GetDocumentTheme,
         ListTasks, ListTimeEntries, GetProjectBudget, ListDiscussion, GetNotifications, ListFeedback, ListHarvests, ListPlantObservations, ListStorageReadings, ListDocuments, GetDocument, ListSiteVisits, ListPhotos, GetPhoto, ListDronePilots, ListDroneMissions, ListPropagationRequests,

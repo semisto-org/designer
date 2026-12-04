@@ -187,17 +187,19 @@ layers:
           - { key: depth_m, type: number, unit: m, min: 0.05, max: 1, step: 0.05 }
         computed: [pond_volume]
       storage_pit:
-        geometry: Point
+        geometry: [Point, Polygon]
         group: store
         functions: [water, irrigation, fire_protection]
         needs: [water]
         yields: [water]
         icon: archive
         color: "#2b7bb9"
-        defaults: { capacity_l: 20000, pit_origin: reused_septic }
+        defaults: { capacity_l: 20000, pit_origin: reused_septic, depth_m: 2.5 }
         fields:
           - { key: capacity_l, type: integer, unit: L, min: 0, max: 100000, step: 500 }
-          - { key: pit_origin, type: select, options: [reused_septic, concrete_cistern, other] }
+          - { key: pit_origin, type: select, options: [reused_septic, concrete_cistern, masonry, self_built, other] }
+          - { key: depth_m, type: number, unit: m, min: 0.2, max: 10, step: 0.1 }
+        computed: [tank_volume]
       swale:
         geometry: LineString
         group: infiltrate
@@ -264,6 +266,15 @@ layers:
         defaults: { diameter_mm: 80 }
         fields:
           - { key: diameter_mm, type: integer, unit: mm, min: 40, max: 300 }
+      spillway:
+        geometry: Point
+        group: convey
+        icon: split
+        color: "#c0392b"
+        defaults: { width_m: 1, spillway_lining: stones }
+        fields:
+          - { key: width_m, type: number, unit: m, min: 0.2, max: 10, step: 0.1 }
+          - { key: spillway_lining, type: select, options: [stones, grass, concrete, pipe] }
       river:
         geometry: LineString
         group: convey
@@ -318,19 +329,20 @@ layers:
           - { key: flow_l_min, type: number, unit: L/min, min: 0, max: 10000, step: 0.5 }
           - { key: head_m, type: number, unit: m, min: 0, max: 500, step: 0.5 }
       water_tank:
-        geometry: Point
+        geometry: [Point, Polygon]
         group: store
         functions: [water, irrigation, fire_protection]
         needs: [water]
         yields: [water]
         icon: cylinder
         color: "#2b7bb9"
-        defaults: { capacity_l: 5000, tank_type: buried }
+        defaults: { capacity_l: 5000, tank_type: buried, depth_m: 2 }
         fields:
           - { key: capacity_l, type: integer, unit: L, min: 0, max: 1000000, step: 100 }
-          - { key: tank_type, type: select, options: [buried, above_ground, ibc] }
+          - { key: tank_type, type: select, options: [buried, above_ground, ibc, masonry, self_built] }
+          - { key: depth_m, type: number, unit: m, min: 0.2, max: 10, step: 0.1 }
           - { key: above_ground_m, type: number, unit: m, min: 0, max: 30, step: 0.1 }
-        computed: [gravity_pressure]
+        computed: [tank_volume, gravity_pressure]
       well:
         geometry: Point
         group: source

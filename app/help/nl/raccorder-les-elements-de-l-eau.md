@@ -1,6 +1,6 @@
 ---
 title: "De waterelementen aansluiten"
-summary: "Een dakgoot, regenpijp, leiding of wadi verbinden met wat ze voeden, zien wat een dak of terras opvangt, en de druk die de zwaartekracht geeft."
+summary: "Een dakgoot, regenpijp, leiding of wadi verbinden met wat ze voeden, zien wat een dak of terras opvangt, tank en regenpijpen dimensioneren, weten waar een poel overloopt, en de druk die de zwaartekracht geeft."
 category: Concevoir
 order: 52
 ---
@@ -31,6 +31,20 @@ Een **terras**, een erf, een parking, een pad (met zijn breedte) of een getekend
 
 Ga bij de volgende flinke bui kijken of de dakgoten overlopen en of het water echt tot bij de tank komt.
 
+## De grootte van de tank en de regenpijpen
+
+Tik op een **dak**: de sectie **Tank en regenpijpen** zegt wat het in een jaar opvangt (zijn oppervlakte × het deel dat afstroomt × de neerslag van je plek) en de **nuttige tank** ervoor. De onderkant van de vork volstaat voor het huis (toilet, wasmachine: ongeveer 6 % van het jaar); de bovenkant houdt genoeg om de tuin een hele droge zomer water te geven (een kwart van het jaar). Daarna vergelijkt ze de tanks die het dak al vult: te klein lopen ze bij de eerste buien over; groter dan wat het dak in een jaar geeft, raken ze nooit vol.
+
+Voor elke regenpijp geeft ze de **aangeraden diameter**: ongeveer 1 cm² doorsnede per m² afgewaterd dak, dus een regenpijp van 100 mm voor 78 m². Zonder regenpijp zegt ze hoeveel je er moet plaatsen. Meet de omtrek van je regenpijpen: de diameter is die omtrek gedeeld door 3,14.
+
+Een **tank** of een **put** teken je als punt of als **oppervlak**: een gemetselde regenwaterput onder een kiosk, een zelfgebouwde put. Als oppervlak is zijn volume zijn oppervlakte × de waterhoogte die je opgeeft.
+
+## Het overlopen van een poel
+
+Tik op een **poel**, een bassin, een moeraszone of een droge poel: als het [reliëf](/help/lire-le-relief-et-l-eau) gedownload is, zet de sectie **Overlopen** een **rood punt** op de kaart, het laagste punt van haar rand. Daar gaat het water eruit als ze vol is. **Een noodoverloop op het rode punt zetten** voegt een **noodoverloop** toe (laag Water, familie « Afvoeren »): verplaats hem waar je wilt, op de rand, aan de kant die afloopt, ver van de dam. Ligt hij hoger dan het rode punt, dan zegt Terranova het je: het water zou er eerst elders uit gaan. In de 3D-weergave loopt de poel over via haar noodoverloop.
+
+Ga bij de volgende flinke regen kijken waar het water er echt uit gaat, en bekleed die plek met stenen.
+
 ## Het verval en de druk
 
 Vertrekt de lijn bij een element, dan berekent Terranova het **verval**: de hoogte van de tank bij het vertrek, plus de helling van het terrein tot aan het eindpunt als het [reliëf](/help/lire-le-relief-et-l-eau) gedownload is. Daaruit leidt het de **druk bij aankomst** af, zonder de verliezen in de leiding mee te rekenen.
@@ -49,4 +63,4 @@ In de sectie **Functies** van een tank, een poel of een put zeggen **Irrigatie**
 
 ## Met je AI
 
-Je AI leest de hoogte van de tanks, de aansluitingen, het verval en de druk van elke lijn. Ze kan een hooggeplaatste tank en de leiding die ervan vertrekt voorstellen, als voorstel: aan jou om ze te aanvaarden.
+Je AI leest de hoogte van de tanks, de aansluitingen, het verval en de druk van elke lijn, wat elk dak opvangt en de tankgrootte die erbij past, en het punt waar elke poel overloopt. Ze kan regenpijpen, een tank, een noodoverloop en de leidingen die ze verbinden voorstellen, als voorstel: aan jou om ze te aanvaarden.

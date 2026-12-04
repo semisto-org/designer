@@ -409,6 +409,7 @@ class McpToolsTest < ActionDispatch::IntegrationTest
     refute error
     assert_in_delta 316, data.dig("measures", "area_m2"), 30
     assert_equal "Mare du verger", data.dig("properties", "name")
+    assert data.dig("element_guide", "what").present?, "a pond carries its guide"
 
     _, error = call_tool(@viewer, "get_feature", { map_id: @map.id, feature_id: @pipe.id })
     assert error
@@ -656,6 +657,19 @@ class McpToolsTest < ActionDispatch::IntegrationTest
     assert_equal [ flow.id, "flows", "storm", true, "2026-02-03T14:20:00Z" ], observation.values_at("id", "water", "rain", "muddy", "observed_at")
     assert_includes %w[follows diverges], observation.dig("relief", "verdict")
     assert_equal "get_storm_observations", AiAction.last.tool
+  end
+
+  test "get_rain_harvest sizes the tank and downspouts of each roof" do
+    roof = @map.features.create!(layer: "existing", kind: "building",
+      geometry: { "type" => "Polygon", "coordinates" => [ [ [ 4.95, 50.3 ], [ 4.95028, 50.3 ], [ 4.95028, 50.3001 ], [ 4.95, 50.3001 ], [ 4.95, 50.3 ] ] ] })
+    data, error = call_tool(@viewer, "get_rain_harvest", { map_id: @map.id })
+    refute error
+    found = data["roofs"].find { _1["id"] == roof.id }
+    assert found["annual_liters"].positive?
+    assert_operator found["tank_low_l"], :<, found["tank_high_l"]
+    assert_equal "none", found["verdict"]
+    assert data["rules"].present?
+    assert_equal "get_rain_harvest", AiAction.last.tool
   end
 
   test "get_element_functions gives what each element does and which functions only one serves" do

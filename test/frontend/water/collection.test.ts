@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { collectingArea, collectors, downspoutZones, runoffShare } from '../../../app/frontend/map/water/collection.ts'
+import { collectingArea, collectors, downspoutZones, runoffShare, tankCapacity, tankPosition } from '../../../app/frontend/map/water/collection.ts'
 
 // A 20 m × ~11 m roof near Namur (1e-4° of latitude is about 11 m).
 const roof = {
@@ -46,4 +46,13 @@ test('a roof with downspouts sends its rain through them, a linked terrace colle
   assert.equal(found.get(2)!.ground, false)
   assert.equal(found.get(5)!.ground, true)
   assert.equal(found.get(5)!.share, 0.9)
+})
+
+test('a cistern drawn as an outline holds its area × water depth, a point tank its capacity', () => {
+  const cistern = { geometry: roof.geometry, properties: { id: 9, kind: 'storage_pit', capacity_l: 20000, depth_m: 2 } }
+  const area = collectingArea(roof)!
+  assert.ok(Math.abs(tankCapacity(cistern) - area * 2) < 0.01)
+  assert.ok(tankPosition(cistern))
+  assert.equal(tankCapacity({ geometry: { type: 'Point', coordinates: [4.8, 50.4] }, properties: { kind: 'water_tank', capacity_l: 1000 } }), 1)
+  assert.equal(tankCapacity({ geometry: { type: 'Point', coordinates: [4.8, 50.4] }, properties: { kind: 'storage_pit' } }), 20)
 })

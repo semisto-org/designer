@@ -1,0 +1,132 @@
+nl:
+  element_guides:
+    labels:
+      title: Waarvoor dient het?
+      what: Wat het is
+      when: Wanneer gebruiken
+      example: Een voorbeeld
+    water:
+      pond:
+        what: "Een kuil die het hele jaar water houdt: voorraad, wilde natuur, koelte en weerkaatst licht."
+        when: "Waar het water vanzelf komt en de bodem het vasthoudt (klei), eerder onderaan een helling, nooit boven een huis."
+        example: "Een poel van 30 m², een meter diep in het midden, met aan één kant een zachte helling zodat padden eruit kunnen."
+      basin:
+        what: "Een voorraad met steile wanden, gemetseld of met folie: veel water op weinig plaats."
+        when: "Om een moestuin vlakbij water te geven, of als er geen plaats is voor een poel met zachte oevers."
+        example: "Een bassin van 3 × 4 m aan het eind van de moestuin, gevuld door het dak van de werkplaats, met een helling voor dieren."
+      wetland:
+        what: "Een ondiepe, drassige en beplante zone die het water filtert en vertraagt."
+        when: "In een al vochtige laagte, aan de uitgang van een poel of greppel, om het water te zuiveren voor het verder stroomt."
+        example: "Een strook russen en lissen in 20 cm water onder de overloop van de poel."
+      storage_pit:
+        what: "Een ondergrondse put of tank die het water beschermt tegen licht en vorst."
+        when: "Om een oude septische put te hergebruiken, of het water van een dak op te slaan zonder plaats in de tuin in te nemen."
+        example: "De oude, gereinigde septische put, aangesloten op de regenpijpen van het huis, met een pomp om water te geven."
+      swale:
+        what: "Een waterpas gegraven geul met een wal aan de lage kant: ze houdt afstromend water tegen en laat het in de bodem dringen."
+        when: "Op een helling waar water afstroomt, precies langs de hoogtelijn, voor je bomen op de wal plant."
+        example: "Een wadi van 40 m lang en 50 cm diep, met een fruithaag op de wal."
+      keyline:
+        what: "De lijn die vertrekt van het sleutelpunt van een dal: je graaft, plant of maakt de bodem er los om het water van de dalen naar de ruggen te sturen."
+        when: "Op een golvend terrein, om het water over de hele helling te verdelen in plaats van het naar beneden te laten lopen."
+        example: "Een bomenrij om de 20 m, parallel aan de keyline, op een zacht hellende weide."
+      ditch:
+        what: "Een greppel die water van de ene plek naar de andere leidt, zonder het vast te houden."
+        when: "Om water weg te leiden van een pad of gebouw, of naar een poel te brengen."
+        example: "Een begraasde greppel die de overloop van de poel naar de moeraszone brengt."
+      gutter:
+        what: "De dakgoot die het water onderaan een dak opvangt en naar een regenpijp leidt."
+        when: "Op elk dak waarvan je het water wilt houden: zij bepaalt naar welke kant het water gaat."
+        example: "De goot van de loods, aflopend naar de hoek die het dichtst bij de toekomstige tank ligt."
+      downspout:
+        what: "De verticale buis die het water van het dak naar beneden brengt: elke regenpijp krijgt het deel van het dak dat het dichtst bij ligt."
+        when: "Aan het eind van elke goot, tegen de rand van het dak, waar een tank of buis het kan opvangen."
+        example: "Twee regenpijpen van 100 mm op de twee noordelijke hoeken van de schuur, elk naar haar tank."
+      spillway:
+        what: "De voorziene doorgang waarlangs een volle poel overloopt, bekleed zodat de rand niet wegslijt."
+        when: "Op elke gegraven poel of elk bassin: op het laagste punt van de rand, aan de kant die afloopt, ver van de dam."
+        example: "Een noodoverloop van een meter met platte stenen, gevolgd door een goot naar de haag."
+      river:
+        what: "Een waterloop die het terrein doorkruist of erlangs loopt."
+        when: "Om te tekenen wat er al is: hij bepaalt de afstanden die je moet respecteren en wat je eruit mag halen."
+        example: "De beek onderaan de weide, met haar oever die je niet mag ploegen."
+      overflow_pipe:
+        what: "Een buis die het teveel aan water van een tank of poel naar een ander werk brengt."
+        when: "Om een cascade te maken: tank, dan poel, dan regentuin, zonder dat het water willekeurig wegloopt."
+        example: "De overloop van de tank van 10 000 L die naar de onderste poel loopt."
+      irrigation_line:
+        what: "Een bevloeiingslijn, druppelslang of poreuze buis, vanaf een voorraad."
+        when: "Voor de eerste jaren van jonge bomen en voor de moestuin, als de regen niet volstaat."
+        example: "Een druppelslang op zwaartekracht vanaf de hoge tank, aan de voet van elke boom van de boomgaard."
+      pump:
+        what: "Een pomp die water omhoog haalt uit een put, tank of poel."
+        when: "Als het water lager ligt dan waar je het nodig hebt; met de hand, op zonne-energie of elektrisch."
+        example: "Een zonnepomp die water uit de poel naar de tank van de moestuin pompt."
+      water_tank:
+        what: "Een tank die regenwater opslaat: bovengronds, ondergronds, IBC of gemetseld, als punt of als omtrek."
+        when: "Onder de regenpijpen van een dak, zo hoog mogelijk om zonder pomp water te geven."
+        example: "Twee IBC's van 1 000 L op een sokkel van 50 cm tegen het tuinhuis."
+      well:
+        what: "Een put die toegang geeft tot het grondwater."
+        when: "Om een bestaande te tekenen, of er een te voorzien waar het grondwater dichtbij is; informeer je over de regels van de plek."
+        example: "De oude put op het erf, 8 m diep, met een handpomp."
+      spring:
+        what: "Een bron: het water komt uit de grond, soms het hele jaar, soms alleen in de winter."
+        when: "Noteer ze zodra je ze ziet: het is het kostbaarste water van het terrein, op te vangen zonder het uit te putten."
+        example: "Het sijpelwater aan de voet van het talud, dat in augustus nog loopt."
+      rain_garden:
+        what: "Een beplante kuil die het water van een dak of erf opvangt en het in een of twee dagen laat insijpelen."
+        when: "Bij een huis of terras, op een bodem die drinkt (doe eerst een infiltratietest)."
+        example: "Een regentuin van 8 m², 20 cm diep, met planten die tegen water én droogte kunnen."
+      dry_pond:
+        what: "Een poel die droog blijft tussen de buien: ze houdt het onweerswater vast tot het insijpelt."
+        when: "Waar stortbuiwater naar beneden raast en de bodem drinkt, om erosie lager te voorkomen."
+        example: "Een begraasde kom van 50 m² onderaan het pad, die in twee dagen leegloopt."
+      soakaway:
+        what: "Een put gevuld met stenen waarin het water van een dak diep insijpelt."
+        when: "Als er weinig plaats aan de oppervlakte is, op een bodem die drinkt, ver van de funderingen."
+        example: "Een infiltratieput van een meter diameter aan het eind van de overloop van de tank."
+      check_dam:
+        what: "Een kleine doorlatende drempel dwars op een geul: hij vertraagt het water en houdt de grond vast."
+        when: "In een geul of dalbodem die uitslijt, in serie, van beneden naar boven."
+        example: "Vijf drempels van droge stenen van 40 cm, om de 10 m in de geul van het bos."
+      fascine:
+        what: "Een dode haag van samengedrukte takken dwars op de helling, die wegspoelende grond tegenhoudt."
+        when: "Waar de grond bij elk onweer wegloopt, in afwachting dat een levende haag het overneemt."
+        example: "Een takkenbos van levende wilg onderaan het veld, waar het water modderig uitkomt."
+      beaver_dam_analogue:
+        what: "Een dam van palen en takken zoals bevers hem bouwen, die een beek vertraagt en het grondwater doet stijgen."
+        when: "Op een kleine waterloop die zich ingegraven heeft, met het akkoord van wie de beek beheert."
+        example: "Drie dammen van gevlochten wilg in de beek onderaan, die het water over de natte weide spreiden."
+      hedge_bank:
+        what: "Een haag op een talud, dwars op de helling: ze houdt water en grond tegen en beschut tegen de wind."
+        when: "Op een bewerkte helling, langs de hoogtelijn, waar water en grond weglopen."
+        example: "Een talud van 60 cm beplant met hazelaar, kornoelje en sleedoorn onderaan de moestuin."
+      diversion:
+        what: "Een kleine wal of schuine goot die afstromend water naar een gekozen plek afleidt."
+        when: "Boven een pad, huis of moestuin die water van boven krijgen."
+        example: "Een schuine goot boven het pad, die het water naar de droge poel stuurt."
+      half_moon:
+        what: "Een halvemaanvormige kom open naar boven, die water aan de voet van een boom vasthoudt."
+        when: "Op een droge helling, om bomen te planten die elke bui drinken."
+        example: "Een halvemaan van 3 m diameter aan de voet van elke fruitboom op de zuidhelling."
+      grass_strip:
+        what: "Een strook dicht gras dwars op de helling die het water vertraagt en grond vasthoudt."
+        when: "Tussen twee teelten, onderaan een veld of langs een greppel."
+        example: "Een grasstrook van 3 m tussen de moestuin en de weide."
+      fountain:
+        what: "Een fontein of waterpunt, om te drinken, op te frissen of het water te laten zingen."
+        when: "Bij de leefplekken, waar mensen voorbijkomen, als een bron, hoge tank of pomp hem kan voeden."
+        example: "Een stenen bak gevoed door de bron, naast de bank onder de linde."
+      lagoon:
+        what: "Een zuivering van afvalwater met beplante filters of bekkens."
+        when: "Om grijs of zwart water te zuiveren op een plek zonder riolering, volgens de regels van je gemeente."
+        example: "Een rietfilter voor het grijze water van het huis, gevolgd door een afwerkingspoel."
+      infiltration_test:
+        what: "Een infiltratietest: hoeveel millimeter water je bodem in een uur drinkt."
+        when: "Voor je een poel, regentuin of infiltratieput graaft, op de voorziene plek."
+        example: "Een gat van 30 cm gevuld met water, om de 10 minuten gemeten: 25 mm/u, een bodem die goed drinkt."
+      storm_observation:
+        what: "Wat je tijdens een bui gezien hebt: waar het water liep, bleef staan of uit de grond kwam."
+        when: "Tijdens of net na een flinke regen, met je telefoon in de hand: het is de beste waterkaart die er is."
+        example: "Een lijn langs het pad waar het water modderig liep, en een plas die onderaan de weide blijft staan."

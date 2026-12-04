@@ -1,6 +1,6 @@
 ---
 title: "Raccorder les éléments de l'eau"
-summary: "Relier une gouttière, une descente, un tuyau ou une baissière à ce qu'ils alimentent, voir ce que récoltent un toit ou une terrasse, et la pression que donne la gravité."
+summary: "Relier une gouttière, une descente, un tuyau ou une baissière à ce qu'ils alimentent, voir ce que récoltent un toit ou une terrasse, dimensionner cuve et descentes, savoir où une mare déborde, et la pression que donne la gravité."
 category: Concevoir
 order: 52
 ---
@@ -31,6 +31,20 @@ Une **terrasse**, une cour, un parking, un chemin (avec sa largeur) ou une zone 
 
 À la prochaine grosse averse, va voir si les gouttières débordent et si l'eau arrive bien jusqu'à la cuve.
 
+## La taille de la cuve et des descentes
+
+Touche un **toit** : la section **Cuve et descentes** dit ce qu'il récolte en un an (sa surface × la part qui ruisselle × la pluie de ton lieu) et la **cuve utile** pour lui. Le bas de la fourchette suffit pour la maison (WC, lessive : environ 6 % de l'année) ; le haut garde de quoi arroser le jardin tout un été sec (un quart de l'année). Elle compare ensuite les cuves que le toit remplit déjà : trop petites, elles débordent dès les premières pluies ; plus grandes que ce que le toit donne en un an, elles ne se rempliront jamais.
+
+Pour chaque descente, elle donne le **diamètre conseillé** : environ 1 cm² de section par m² de toit drainé, soit une descente de 100 mm pour 78 m². Sans descente, elle dit combien en poser. Mesure le tour de tes descentes : le diamètre, c'est ce tour divisé par 3,14.
+
+Une **cuve** ou une **fosse** se dessine en point ou en **surface** : une citerne maçonnée sous un kiosque, une fosse autoconstruite. En surface, son volume est sa surface × la hauteur d'eau que tu indiques.
+
+## Le débordement d'une mare
+
+Touche une **mare**, un bassin, une zone humide ou une mare sèche : si le [relief](/help/lire-le-relief-et-l-eau) est téléchargé, la section **Débordement** pose un **point rouge** sur la carte, le point le plus bas de son bord. C'est par là que l'eau sortira quand elle sera pleine. **Poser un déversoir au point rouge** ajoute un **déversoir** (couche Eau, famille « Conduire ») : déplace-le où tu veux, sur le bord, du côté qui descend, loin de la digue. S'il est plus haut que le point rouge, Terranova te le dit : l'eau sortirait d'abord ailleurs. Dans la vue 3D, la mare déborde par son déversoir.
+
+À la prochaine grosse pluie, va voir où l'eau sort vraiment, et garnis cet endroit de pierres.
+
 ## La chute d'eau et la pression
 
 Quand la ligne part d'un élément, Terranova calcule la **chute d'eau** : la hauteur de la cuve au départ, plus la pente du terrain jusqu'à l'arrivée si le [relief](/help/lire-le-relief-et-l-eau) est téléchargé. Il en tire la **pression à l'arrivée**, sans compter les pertes dans le tuyau.
@@ -49,4 +63,4 @@ Dans la section **Fonctions** d'une cuve, d'une mare ou d'un puits, **Irrigation
 
 ## Avec ton IA
 
-Ton IA lit la hauteur des cuves, les raccordements, la chute et la pression de chaque ligne. Elle peut proposer une cuve en hauteur et le tuyau qui en part, en brouillon : à toi de les accepter.
+Ton IA lit la hauteur des cuves, les raccordements, la chute et la pression de chaque ligne, ce que chaque toit récolte et la taille de cuve qui lui va, et le point où chaque mare déborde. Elle peut proposer des descentes, une cuve, un déversoir et les tuyaux qui les relient, en brouillon : à toi de les accepter.

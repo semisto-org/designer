@@ -27,6 +27,31 @@ nl:
       look: Ga bij de volgende flinke bui kijken of de dakgoten overlopen en of het water hier echt aankomt.
       runoff: Deel van de regen dat afstroomt (%)
       runoff_hint: "Leeg: %{pct} %, het gangbare cijfer voor dit oppervlak."
+    sizing:
+      title: Tank en regenpijpen
+      year: "In een jaar vangt dit dak ongeveer %{liters} liter op (%{area} × %{pct} % × %{mm} mm regen)."
+      rainfall_default: "Ik ken de neerslag van je plek nog niet: ik reken met 800 mm per jaar. Je kunt die instellen in het waterpaneel."
+      tank_range: "Nuttige tank: van %{low} L (het huis: toilet, wasmachine) tot %{high} L (de tuin een hele droge zomer water geven)."
+      verdict:
+        none: Er is nog geen tank op dit dak aangesloten.
+        under: "De aangesloten tanks (%{liters} L) zijn klein voor dit dak: ze lopen bij de eerste buien al over."
+        ok: De aangesloten tanks (%{liters} L) passen goed bij dit dak.
+        over: "De aangesloten tanks (%{liters} L) zijn groter dan wat dit dak in een jaar geeft: ze raken nooit vol."
+      downspout: "« %{name} » voert %{area} af: Ø %{mm} mm aangeraden."
+      too_narrow: "Ze is %{mm} mm: wat krap bij een flinke bui."
+      no_downspout:
+        one: Het heeft een regenpijp van 100 mm nodig, aan het eind van een goot.
+        other: Het heeft ongeveer %{count} regenpijpen van 100 mm nodig (één per 78 m² dak), aan het eind van de goten.
+      look: "Kijk bij de volgende bui waar de goten leeglopen en meet de omtrek van je regenpijpen: de diameter is die omtrek gedeeld door 3,14."
+    overflow:
+      title: Overlopen
+      map_label: Loopt hier over
+      low_point: "Vol loopt ze over bij het rode punt: het laagste punt van haar rand, %{cm} cm onder het hoogste."
+      by_spillway: "Vol loopt ze over via haar noodoverloop: dat is echt het laagste punt van de rand."
+      spillway_too_high: "Haar noodoverloop ligt %{cm} cm hoger dan het rode punt: het water gaat er eerst daar uit. Verplaats hem naar het rode punt of verhoog de rand."
+      place: Een noodoverloop op het rode punt zetten
+      no_relief: Importeer het reliëf van het terrein om te weten waar deze poel zal overlopen.
+      look: "Ga bij de volgende flinke regen kijken waar het water er echt uit gaat, en bekleed die plek met stenen zodat de rand niet wegspoelt."
     look: "Ga ter plaatse kijken waar het water echt loopt: een lekkende koppeling, een geknikte leiding of een verstopte greppel veranderen al de rest."
     errors:
       unknown_end: Een uiteinde van de lijn is aangesloten op een element dat niet op deze kaart staat.

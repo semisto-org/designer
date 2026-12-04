@@ -138,4 +138,15 @@ class MapElementsTest < ActiveSupport::TestCase
     assert_not bad.valid?
     assert bad.errors.of_kind?(:base, :element_kind_format)
   end
+
+  test "every water element has its guide, without a price, in French and Dutch" do
+    %i[fr nl].each do |locale|
+      MapElements.kinds_for("water").each do |kind|
+        guide = I18n.t("element_guides.water.#{kind}", locale:, default: nil)
+        assert guide.is_a?(Hash), "#{locale}: no guide for #{kind}"
+        assert_equal %i[example what when], guide.keys.sort, "#{locale}: #{kind}"
+        refute_match(/€|\beuros?\b/i, guide.values.join(" "), "#{locale}: #{kind} names a price")
+      end
+    end
+  end
 end

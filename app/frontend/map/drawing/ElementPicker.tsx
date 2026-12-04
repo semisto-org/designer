@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Field'
 import { t } from '@/lib/i18n'
 import { ELEMENT_LAYERS, elementFor } from '@/map/drawing/catalog'
+import { elementGuide } from '@/map/drawing/ElementGuide'
 import { drawingStore, useDrawingState } from '@/map/drawing/store'
 import { iconComponent } from '@/map/drawing/icons'
 import { useEditor } from '@/map/editor/EditorContext'
@@ -102,6 +103,7 @@ export function ElementPicker({ onPick, onClose }: { onPick: (spec: ElementSpec,
       const text = fold([
         t(`editor.kinds.${e.kind}`), t(`editor.layers.${l.layer}`),
         e.group ? t(`drawing.groups.${l.layer}.${e.group}`) : '',
+        elementGuide(l.layer, e.kind)?.what ?? '',
       ].join(' '))
       return words.every((w) => text.includes(w))
     }))
@@ -206,12 +208,20 @@ export function ElementPicker({ onPick, onClose }: { onPick: (spec: ElementSpec,
 
 /** One element of the library, on one compact line: its badge, its name, what it is drawn as. */
 function ElementRow({ spec, onPick, hint }: { spec: ElementSpec; onPick: (spec: ElementSpec) => void; hint?: string }) {
+  const guide = elementGuide(spec.layer, spec.kind)
   return (
     <Button variant="ghost" size="sm" onClick={() => onPick(spec)}
       className="w-full justify-start! rounded-lg! px-1.5! py-1! text-left font-normal! text-loam-900!"
-      title={t(`drawing.geometry_short.${spec.geometries[0]}`)}>
+      title={guide ? `${guide.what}\n${t('element_guides.labels.example')} : ${guide.example}` : t(`drawing.geometry_short.${spec.geometries[0]}`)}>
       <ElementBadge spec={spec} size="sm" />
-      <span className="min-w-0 truncate">{t(`editor.kinds.${spec.kind}`)}</span>
+      {guide ? (
+        <span className="min-w-0">
+          <span className="block truncate">{t(`editor.kinds.${spec.kind}`)}</span>
+          <span className="line-clamp-2 text-sm text-loam-500">{guide.what}</span>
+        </span>
+      ) : (
+        <span className="min-w-0 truncate">{t(`editor.kinds.${spec.kind}`)}</span>
+      )}
       {hint && <span className="ml-auto shrink-0 text-sm text-loam-400">{hint}</span>}
     </Button>
   )

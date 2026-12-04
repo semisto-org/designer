@@ -16,7 +16,8 @@ const POND_DEPTHS: Record<string, number> = { pond: 1, basin: 1.5, wetland: 0.3,
 /** Kinds that hold water all year: full to their spillway when the 3D view opens. */
 export const FILLED_KINDS = new Set(['pond', 'basin', 'wetland'])
 /** Tanks and pits: out of the relief, filled through their links. */
-export const TANK_KINDS = new Set(['water_tank', 'storage_pit'])
+import { TANK_KINDS, tankCapacity } from '../map/water/collection.ts'
+export { TANK_KINDS }
 const SWALE_KINDS = new Set(['swale', 'keyline', 'ditch'])
 const SWALE_DEFAULTS: Record<string, { width: number; depth: number; berm: number }> = {
   swale: { width: 2, depth: 0.5, berm: 0.4 },
@@ -93,6 +94,7 @@ export function waterDesigns(meta: GridMeta, features: readonly WaterFeature[]):
   const strips: WaterDesigns['strips'] = []
   const effects: WaterDesigns['effects'] = new Map()
   const tanks: TankSummary[] = []
+  const spillways = spillwayPoints(meta, features)
   for (const feature of features) {
     const props = (feature.properties ?? {}) as Record<string, unknown>
     if (props.status && props.status !== 'active') continue
@@ -100,9 +102,12 @@ export function waterDesigns(meta: GridMeta, features: readonly WaterFeature[]):
     const id = (props.id as number | string | undefined) ?? designs.length
     const geometry = feature.geometry
     if (POND_KINDS.has(kind) && geometry?.type === 'Polygon') {
+      const ring = geometry.coordinates[0].map((p) => toGrid(meta, p))
+      const spillway = spillways.find((s) => ringDistance(ring, s.point) <= SPILLWAY_SNAP_M)
       designs.push({
-        id, type: 'pond', ring: geometry.coordinates[0].map((p) => toGrid(meta, p)),
+        id, type: 'pond', ring,
         depth: numberProp(props.depth_m ?? props.depth, POND_DEPTHS[kind] ?? 1), berm: numberProp(props.berm, kind === 'wetland' ? 0 : 0.3),
+        ...(spillway ? { spillway: spillway.point, spillwayWidth: spillway.width } : {}),
       })
       if (SOIL_EFFECTS[kind]) effects.set(id, SOIL_EFFECTS[kind])
     } else if (SWALE_KINDS.has(kind) && geometry?.type === 'LineString') {
@@ -157,12 +162,41 @@ export function waterDesigns(meta: GridMeta, features: readonly WaterFeature[]):
         grade: mode === 'grade' ? levelProp(props.grade_pct) ?? 0 : null,
         cutRatio: talusRatio(props, 'cut_slope_pct'), fillRatio: talusRatio(props, 'fill_slope_pct'),
       })
-    } else if (TANK_KINDS.has(kind) && geometry?.type === 'Point') {
-      tanks.push({ id, capacity: numberProp(props.capacity_l, kind === 'storage_pit' ? 20000 : 5000) / 1000, roofArea: 0 })
+    } else if (TANK_KINDS.has(kind) && (geometry?.type === 'Point' || geometry?.type === 'Polygon')) {
+      tanks.push({ id, capacity: tankCapacity(feature), roofArea: 0 })
     }
   }
   if (tanks.length) addRoofs(meta, features, tanks)
   return { designs, tanks, strips, effects }
+}
+
+/** A spillway within this distance (m) of a pond's outline is its outlet (Relief::OverflowPoint). */
+const SPILLWAY_SNAP_M = 2
+
+/** The active spillways, on the grid, with their width (m). */
+function spillwayPoints(meta: GridMeta, features: readonly WaterFeature[]): Array<{ point: GridPoint; width: number }> {
+  const out: Array<{ point: GridPoint; width: number }> = []
+  for (const feature of features) {
+    const props = (feature.properties ?? {}) as Record<string, unknown>
+    if (props.kind !== 'spillway' || (props.status && props.status !== 'active') || feature.geometry?.type !== 'Point') continue
+    out.push({ point: toGrid(meta, feature.geometry.coordinates), width: numberProp(props.width_m, 1) })
+  }
+  return out
+}
+
+/** Distance (m) from a point to a closed outline, on the grid. */
+function ringDistance(ring: GridPoint[], p: GridPoint): number {
+  let best = Infinity
+  for (let k = 0; k < ring.length; k++) {
+    const a = ring[k]
+    const b = ring[(k + 1) % ring.length]
+    const dx = b.x - a.x
+    const dy = b.y - a.y
+    const l2 = dx * dx + dy * dy
+    const t = l2 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2)) : 0
+    best = Math.min(best, Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy)))
+  }
+  return best
 }
 
 /** Area (m²) of a polygon outline, on the grid. */

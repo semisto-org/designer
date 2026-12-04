@@ -38,6 +38,7 @@ fr:
       dry_pond: "Mare sèche (d'infiltration)"
       soakaway: "Puits d'infiltration"
       gutter: "Gouttière"
+      spillway: "Déversoir de trop-plein"
       downspout: "Descente de gouttière"
       river: "Rivière ou ruisseau"
       diversion: "Ouvrage de déviation"
@@ -127,6 +128,7 @@ fr:
       trunk_circumference_cm: "Circonférence du tronc"
       health: "État"
       keep: "À conserver"
+      spillway_lining: "Protection"
       width_m: "Largeur"
       material: "Matériau"
       seasonality: "En eau"
@@ -192,6 +194,7 @@ fr:
       runoff_pct: "Part de la pluie récoltée"
 
     options:
+      spillway_lining: { stones: "Enrochement", grass: "Engazonné", concrete: "Béton", pipe: "Tuyau" }
       hinge:
         upper: "Au bord amont : tout en remblai"
         middle: "Au milieu : déblai et remblai s'équilibrent"
@@ -284,7 +287,7 @@ fr:
         bare: "Sol nu"
       liner: { natural: "Sol en place", clay: "Argile", epdm: "Bâche EPDM", concrete: "Béton" }
       purpose: { wildlife: "Biodiversité", irrigation: "Réserve d'arrosage", ornamental: "Agrément", swimming: "Baignade", treatment: "Épuration (lagunage)", growing: "Butte de culture", hedge_bank: "Talus planté de haie", windbreak: "Abri du vent", noise: "Écran (bruit, vue)", play: "Jeu" }
-      tank_type: { buried: "Enterrée", above_ground: "Hors sol", ibc: "Cuve IBC" }
+      tank_type: { buried: "Enterrée", above_ground: "Hors sol", ibc: "Cuve IBC", masonry: "Maçonnée", self_built: "Autoconstruite" }
       irrigation_type: { drip: "Goutte-à-goutte", soaker: "Tuyau poreux", micro_sprinkler: "Micro-asperseurs", sprinkler: "Arroseur" }
       pump_power: { manual: "À bras", electric: "Électrique", solar: "Solaire", wind: "Éolienne", ram: "Bélier hydraulique" }
       gate_type: { pedestrian: "Piétons", vehicle: "Véhicules" }
@@ -316,7 +319,7 @@ fr:
       network: { water: "Eau", gas: "Gaz", electricity: "Électricité", ethernet: "Ethernet" }
 
       basin_type: { garden_basin: "Bassin de jardin", natural_pool: "Baignade naturelle", swimming_pool: "Piscine" }
-      pit_origin: { reused_septic: "Ancienne fosse septique récupérée", concrete_cistern: "Citerne en béton", other: "Autre" }
+      pit_origin: { reused_septic: "Ancienne fosse septique récupérée", concrete_cistern: "Citerne en béton", masonry: "Citerne maçonnée", self_built: "Autoconstruite", other: "Autre" }
       lagoon_type: { vertical_flow: "Filtre planté vertical", horizontal_flow: "Filtre planté horizontal", lagoon_ponds: "Bassins de lagunage", soil_infiltration: "Infiltration dans le sol" }
 
     groups:
@@ -327,6 +330,9 @@ fr:
 
     computed:
       title: "Estimations"
+      tank_volume:
+        label: "Volume d'après la forme tracée"
+        hint: "Surface × profondeur d'eau, parois droites. Pour une citerne tracée en surface, c'est ce volume qui compte, pas la capacité."
       gravity_pressure:
         label: "Pression au pied de la cuve"
         hint: "Environ 0,1 bar par mètre de hauteur, cuve pleine. Raccorde un tuyau à la cuve pour voir la chute jusqu'à l'arrivée, pente comprise."
@@ -391,6 +397,7 @@ fr:
       hint_line: "Clique point par point pour tracer « %{kind} ». Double-clique ou touche « Terminer » pour finir."
       # Said after the generic hint when one draws these kinds.
       kind_hints:
+        spillway: "Pose-le sur le bord de la mare, là où tu veux que l'eau sorte quand elle est pleine : du côté qui descend, loin de la digue. Le point rouge de la mare dit où elle déborderait sans lui."
         overflow_pipe: "Pars de la mare qui déborde et finis dans celle qui reçoit l'eau : les flèches suivront le sens de l'eau."
         irrigation_line: "Pars de la pompe, de la citerne ou du robinet, et suis le rang à arroser. Pense à arroser au pied des jeunes arbres, pas sur tout le sol."
       hint_polygon: "Clique point par point le contour de « %{kind} ». Reviens au premier point ou touche « Terminer »."
@@ -427,6 +434,11 @@ fr:
       start_title: "Modifier la forme (M), puis Entrée pour enregistrer"
       extend: "Continuer le tracé"
       extend_title: "Reprendre la ligne là où elle s'arrête, un point par clic, puis Entrée pour enregistrer"
+      cut: "Couper la ligne"
+      cut_title: "Couper la ligne en deux là où tu cliques"
+      cut_hint: "Touche la ligne là où elle doit s'arrêter. Pour laisser un trou (un parking, un portail), coupe deux fois puis supprime le morceau du milieu. Échap pour annuler."
+      cut_done: "Ligne coupée en deux. Supprime le morceau en trop s'il le faut."
+      cut_too_short: "Trop près d'un bout : touche la ligne un peu plus loin."
       points:
         label: "Points de la forme"
         move: "Déplacer"

@@ -8,8 +8,7 @@
 // link ends on a pond, a swale or bare ground, or where a full tank with no
 // pipe spills over.
 import type { Position } from 'geojson'
-import { collectors, SOAKAWAY_VOID, type Collector, type WaterFeature } from '../map/water/collection.ts'
-import { TANK_KINDS } from './waterDesigns.ts'
+import { collectors, SOAKAWAY_VOID, TANK_KINDS, tankCapacity, tankPosition, type Collector, type WaterFeature } from '../map/water/collection.ts'
 
 type Id = number | string
 
@@ -67,8 +66,10 @@ export class WaterNetwork {
       const kind = String(p.kind ?? '')
       const geometry = feature.geometry
       if (geometry?.type === 'Point') this.positions.set(id, geometry.coordinates)
-      if (geometry?.type === 'Point' && TANK_KINDS.has(kind)) {
-        this.stores.set(id, { id, kind, capacity: positive(p.capacity_l, kind === 'storage_pit' ? 20000 : 5000) / 1000, volume: 0, position: geometry.coordinates, drainArea: 0 })
+      const tankAt = TANK_KINDS.has(kind) ? tankPosition(feature) : null
+      if (tankAt) {
+        this.positions.set(id, tankAt)
+        this.stores.set(id, { id, kind, capacity: tankCapacity(feature), volume: 0, position: tankAt, drainArea: 0 })
       } else if (geometry?.type === 'Point' && kind === 'soakaway') {
         const diameter = positive(p.diameter_m, 1)
         const depth = positive(p.depth_m, 1.5)

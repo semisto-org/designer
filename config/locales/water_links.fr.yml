@@ -27,6 +27,31 @@ fr:
       look: "À la prochaine grosse averse, va voir si les gouttières débordent et si l'eau arrive bien jusqu'ici."
       runoff: "Part de la pluie qui ruisselle (%)"
       runoff_hint: "Vide : %{pct} %, le chiffre habituel pour cette surface."
+    sizing:
+      title: "Cuve et descentes"
+      year: "En un an, ce toit récolte environ %{liters} litres (%{area} × %{pct} % × %{mm} mm de pluie)."
+      rainfall_default: "Je ne connais pas encore la pluie de ton lieu : je compte 800 mm par an. Tu peux la régler dans le panneau de l'eau."
+      tank_range: "Cuve utile : de %{low} L (la maison : WC, lessive) à %{high} L (arroser le jardin tout un été sec)."
+      verdict:
+        none: "Aucune cuve n'est encore raccordée à ce toit."
+        under: "Les cuves raccordées (%{liters} L) sont petites pour ce toit : elles déborderont dès les premières pluies."
+        ok: "Les cuves raccordées (%{liters} L) vont bien à ce toit."
+        over: "Les cuves raccordées (%{liters} L) dépassent ce que ce toit donne en un an : elles ne se rempliront jamais."
+      downspout: "« %{name} » vide %{area} : Ø %{mm} mm conseillé."
+      too_narrow: "Elle fait %{mm} mm : un peu juste par grosse averse."
+      no_downspout:
+        one: "Il lui faut une descente de 100 mm, au bout d'une gouttière."
+        other: "Il lui faut environ %{count} descentes de 100 mm (une pour 78 m² de toit), au bout des gouttières."
+      look: "À la prochaine averse, regarde où les gouttières se vident et mesure le tour de tes descentes : le diamètre, c'est ce tour divisé par 3,14."
+    overflow:
+      title: "Débordement"
+      map_label: "Déborde ici"
+      low_point: "Pleine, elle débordera au point rouge : le point le plus bas de son bord, %{cm} cm sous le plus haut."
+      by_spillway: "Pleine, elle débordera par son déversoir : c'est bien le point le plus bas du bord."
+      spillway_too_high: "Son déversoir est %{cm} cm plus haut que le point rouge : l'eau sortira d'abord par là. Déplace-le au point rouge ou relève le bord."
+      place: "Poser un déversoir au point rouge"
+      no_relief: "Importe le relief du terrain pour savoir où cette mare débordera."
+      look: "À la prochaine grosse pluie, va voir où l'eau sort vraiment, et garnis cet endroit de pierres pour que le bord ne parte pas."
     look: "Va voir sur place par où l'eau passe vraiment : un raccord qui fuit, un tuyau pincé ou un fossé bouché changent tout le reste."
     errors:
       unknown_end: "Un bout de la ligne est raccordé à un élément qui n'est pas sur cette carte."

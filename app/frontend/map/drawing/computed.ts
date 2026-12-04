@@ -64,6 +64,8 @@ const FORMULAS: Record<string, (p: Record<string, unknown>, m: { area: number | 
     const height = num(p.above_ground_m)
     return height ? t('drawing.computed.pressure_from_height', { pressure: bar(height * BAR_PER_M), height: `${formatNumber(height)} m` }) : null
   },
+  // A cistern drawn as an outline: its area × its water depth, straight walls (its capacity field then no longer counts).
+  tank_volume: (p, m) => (m.area != null && num(p.depth_m) != null ? volume(m.area * num(p.depth_m)!) : null),
   basin_volume: (p, m) => (m.area != null && num(p.depth_m) != null ? volume(m.area * num(p.depth_m)! * BASIN_SHAPE) : null),
   basin_evaporation: (_p, m) => (m.area != null ? volume(m.area * SUMMER_EVAPORATION_M) : null),
   soakaway_volume: (p) => {

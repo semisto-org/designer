@@ -1,0 +1,135 @@
+# What each water element is for, when to use it and a concrete example
+# (map/drawing/ElementGuide): shown in the inspector and the element picker.
+# No prices: they change by region and year.
+fr:
+  element_guides:
+    labels:
+      title: "À quoi ça sert ?"
+      what: "Ce que c'est"
+      when: "Quand l'utiliser"
+      example: "Un exemple"
+    water:
+      pond:
+        what: "Un creux qui garde l'eau toute l'année : réserve, vie sauvage, fraîcheur et reflet de lumière."
+        when: "Là où l'eau arrive seule et où le sol la retient (argile), plutôt en bas de pente, jamais au-dessus d'une maison."
+        example: "Une mare de 30 m², profonde d'un mètre au centre, en pente douce d'un côté pour que les crapauds en sortent."
+      basin:
+        what: "Une réserve aux parois raides, maçonnée ou bâchée : beaucoup d'eau sur peu de place."
+        when: "Pour arroser un potager tout proche, ou quand la place manque pour une mare en pente douce."
+        example: "Un bassin de 3 × 4 m au bout du potager, rempli par le toit de l'atelier, avec une rampe pour la faune."
+      wetland:
+        what: "Une zone peu profonde, gorgée d'eau et plantée, qui filtre et ralentit l'eau."
+        when: "Dans un creux déjà humide, à la sortie d'une mare ou d'un fossé, pour épurer avant que l'eau reparte."
+        example: "Une bande de joncs et d'iris de 20 cm d'eau sous le trop-plein de la mare."
+      storage_pit:
+        what: "Une fosse ou une citerne enterrée qui garde l'eau à l'abri de la lumière et du gel."
+        when: "Pour récupérer une ancienne fosse septique, ou stocker l'eau d'un toit sans prendre de place au jardin."
+        example: "L'ancienne fosse septique nettoyée, reliée aux descentes de la maison, avec une pompe pour l'arrosage."
+      swale:
+        what: "Une tranchée creusée à niveau, avec sa butte en aval : elle arrête l'eau qui ruisselle et la fait entrer dans le sol."
+        when: "Sur une pente qui ruisselle, en suivant exactement la courbe de niveau, avant de planter les arbres sur la butte."
+        example: "Une baissière de 40 m de long, 50 cm de profondeur, avec une haie fruitière plantée sur sa butte."
+      keyline:
+        what: "La ligne qui part du point clé d'un vallon : on y creuse, plante ou décompacte pour envoyer l'eau des creux vers les croupes."
+        when: "Sur un terrain vallonné, pour répartir l'eau sur toute la pente au lieu de la laisser filer au fond."
+        example: "Une ligne d'arbres tous les 20 m, parallèle à la keyline, sur une prairie en pente douce."
+      ditch:
+        what: "Un fossé qui conduit l'eau d'un point à un autre, sans la garder."
+        when: "Pour éloigner l'eau d'un chemin ou d'un bâtiment, ou l'amener vers une mare."
+        example: "Un fossé enherbé qui emmène le trop-plein de la mare jusqu'à la zone humide."
+      gutter:
+        what: "La gouttière qui recueille l'eau au bas d'un toit et la mène à une descente."
+        when: "Sur tout toit dont tu veux garder l'eau : c'est elle qui décide de quel côté l'eau part."
+        example: "La gouttière du hangar, en pente vers le coin le plus proche de la future cuve."
+      downspout:
+        what: "Le tuyau vertical qui descend l'eau du toit : chacune reçoit la partie du toit la plus proche."
+        when: "Au bout de chaque gouttière, collée au bord du toit, là où une cuve ou un tuyau peut la prendre."
+        example: "Deux descentes de 100 mm aux deux coins nord de la grange, chacune vers sa cuve."
+      spillway:
+        what: "Le passage prévu par où une mare pleine déborde, garni pour que le bord ne s'use pas."
+        when: "Sur toute mare ou bassin creusé : au point bas du bord, du côté qui descend, loin de la digue."
+        example: "Un déversoir d'un mètre en pierres plates, suivi d'une rigole vers la haie."
+      river:
+        what: "Un cours d'eau qui traverse ou longe le terrain."
+        when: "Pour dessiner ce qui est déjà là : il fixe les distances à respecter et ce qui peut y être prélevé."
+        example: "Le ruisseau au bas de la prairie, avec sa berge à ne pas labourer."
+      overflow_pipe:
+        what: "Un tuyau qui emmène l'eau en trop d'une cuve ou d'une mare vers un autre ouvrage."
+        when: "Pour faire une cascade : cuve, puis mare, puis jardin de pluie, sans que l'eau parte au hasard."
+        example: "Le trop-plein de la cuve de 10 000 L qui file vers la mare du bas."
+      irrigation_line:
+        what: "Une ligne d'arrosage, goutte-à-goutte ou tuyau poreux, depuis une réserve."
+        when: "Pour les premières années des jeunes arbres et le potager, quand la pluie ne suffit pas."
+        example: "Un goutte-à-goutte gravitaire depuis la cuve haute, au pied de chaque arbre du verger."
+      pump:
+        what: "Une pompe qui remonte l'eau d'un puits, d'une citerne ou d'une mare."
+        when: "Quand l'eau est plus bas que là où tu en as besoin ; manuelle, solaire ou électrique."
+        example: "Une pompe solaire qui remonte l'eau de la mare dans la cuve du potager."
+      water_tank:
+        what: "Une cuve qui garde l'eau de pluie : hors sol, enterrée, en IBC ou maçonnée, en point ou en contour."
+        when: "Sous les descentes d'un toit, au plus haut possible pour arroser sans pompe."
+        example: "Deux IBC de 1 000 L sur un socle de 50 cm contre l'abri de jardin."
+      well:
+        what: "Un puits qui donne accès à la nappe."
+        when: "Pour dessiner celui qui existe, ou en prévoir un là où la nappe est proche ; renseigne-toi sur les règles du lieu."
+        example: "Le vieux puits de la cour, 8 m de profondeur, avec une pompe à bras."
+      spring:
+        what: "Une source : l'eau sort du sol, parfois toute l'année, parfois seulement l'hiver."
+        when: "Note-la dès que tu la vois : c'est l'eau la plus précieuse du terrain, à capter sans l'épuiser."
+        example: "Le suintement au pied du talus, qui coule encore en août."
+      rain_garden:
+        what: "Un creux planté qui reçoit l'eau d'un toit ou d'une cour et la laisse s'infiltrer en un jour ou deux."
+        when: "Près d'une maison ou d'une terrasse, sur un sol qui boit (fais un test d'infiltration avant)."
+        example: "Un jardin de pluie de 8 m², 20 cm de creux, avec des plantes qui supportent l'eau et la sécheresse."
+      dry_pond:
+        what: "Une mare qui reste sèche entre les averses : elle retient l'eau de l'orage le temps qu'elle s'infiltre."
+        when: "Là où l'eau d'orage déboule et où le sol boit, pour éviter le ravinement plus bas."
+        example: "Une cuvette enherbée de 50 m² en bas du chemin, qui se vide en deux jours."
+      soakaway:
+        what: "Un puits rempli de cailloux où l'eau d'un toit s'infiltre en profondeur."
+        when: "Quand la place manque en surface, sur un sol qui boit, loin des fondations."
+        example: "Un puits d'infiltration d'un mètre de diamètre au bout du trop-plein de la cuve."
+      check_dam:
+        what: "Un petit seuil filtrant en travers d'une ravine : il ralentit l'eau et retient la terre."
+        when: "Dans une ravine ou un fond de vallon qui se creuse, en série, de bas en haut."
+        example: "Cinq seuils en pierres sèches de 40 cm, tous les 10 m dans la ravine du bois."
+      fascine:
+        what: "Une haie morte de branches tassées en travers de la pente, qui freine la terre qui part."
+        when: "Là où la terre coule à chaque orage, en attendant qu'une haie vivante prenne le relais."
+        example: "Une fascine de saule vivant au bas du champ, là où l'eau sort boueuse."
+      beaver_dam_analogue:
+        what: "Un barrage de pieux et de branches à la façon des castors, qui ralentit un ruisseau et fait remonter la nappe."
+        when: "Sur un petit cours d'eau qui s'est enfoncé, avec l'accord de qui gère le ruisseau."
+        example: "Trois barrages de saule tressé sur le ruisseau du fond, qui étalent l'eau dans la prairie humide."
+      hedge_bank:
+        what: "Une haie plantée sur un talus, en travers de la pente : elle arrête l'eau et la terre, et abrite du vent."
+        when: "Sur une pente cultivée, en suivant la courbe de niveau, là où l'eau et la terre partent."
+        example: "Un talus de 60 cm planté de noisetiers, cornouillers et pruneliers en bas du potager."
+      diversion:
+        what: "Un petit talus ou une rigole en biais qui détourne l'eau de ruissellement vers un endroit choisi."
+        when: "Au-dessus d'un chemin, d'une maison ou d'un potager qui reçoivent l'eau d'en haut."
+        example: "Une rigole en biais au-dessus du chemin, qui envoie l'eau vers la mare sèche."
+      half_moon:
+        what: "Une cuvette en demi-cercle ouverte vers l'amont, qui retient l'eau au pied d'un arbre."
+        when: "Sur une pente sèche, pour planter des arbres qui boiront chaque averse."
+        example: "Une demi-lune de 3 m de diamètre au pied de chaque fruitier de la pente sud."
+      grass_strip:
+        what: "Une bande d'herbe dense en travers de la pente qui ralentit l'eau et piège la terre."
+        when: "Entre deux cultures, au bas d'un champ ou le long d'un fossé."
+        example: "Une bande enherbée de 3 m entre le potager et la prairie."
+      fountain:
+        what: "Une fontaine ou un point d'eau, pour boire, se rafraîchir ou faire chanter l'eau."
+        when: "Près des lieux de vie, là où l'on passe, quand une source, une cuve haute ou une pompe peut l'alimenter."
+        example: "Un bac en pierre alimenté par la source, à côté du banc sous le tilleul."
+      lagoon:
+        what: "Une épuration des eaux usées par des filtres plantés ou des bassins."
+        when: "Pour traiter les eaux grises ou noires d'un lieu non raccordé, selon les règles de ta commune."
+        example: "Un filtre planté de roseaux pour les eaux grises de la maison, suivi d'une mare de finition."
+      infiltration_test:
+        what: "Un test d'infiltration : combien de millimètres d'eau ton sol boit en une heure."
+        when: "Avant de creuser une mare, un jardin de pluie ou un puits d'infiltration, à l'endroit prévu."
+        example: "Un trou de 30 cm rempli d'eau, mesuré toutes les 10 minutes : 25 mm/h, un sol qui boit bien."
+      storm_observation:
+        what: "Ce que tu as vu pendant une averse : où l'eau coulait, stagnait ou sortait du sol."
+        when: "Pendant ou juste après une grosse pluie, téléphone en main : c'est la meilleure carte de l'eau qui soit."
+        example: "Un trait le long du chemin où l'eau coulait boueuse, et une flaque qui reste au bas de la prairie."

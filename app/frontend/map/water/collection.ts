@@ -7,7 +7,7 @@
 // Shared by the 3D rain (relief/waterNetwork.ts), the map (the zones each
 // downspout drains) and the inspector. WaterLinks::Collection computes the
 // same on the server for the MCP.
-import { area as turfArea, featureCollection, intersect, length as turfLength, point, pointToLineDistance, polygon as turfPolygon, polygonToLine, voronoi, booleanPointInPolygon, bbox as turfBbox } from '@turf/turf'
+import { area as turfArea, featureCollection, pointOnFeature, intersect, length as turfLength, point, pointToLineDistance, polygon as turfPolygon, polygonToLine, voronoi, booleanPointInPolygon, bbox as turfBbox } from '@turf/turf'
 import type { Feature, Geometry, Polygon, Position } from 'geojson'
 import RUNOFF_TABLE from '../../../../config/water_runoff.json' with { type: 'json' }
 
@@ -45,6 +45,33 @@ export function runoffShare(kind: string, properties: Record<string, unknown>): 
   }
   const surface = typeof properties.surface === 'string' ? RUNOFF.surface[properties.surface] : undefined
   return (surface ?? RUNOFF.default) / 100
+}
+
+/** Tanks and pits: a point with its capacity, or an outline (a masonry cistern under a kiosk) with its water depth. */
+export const TANK_KINDS = new Set(['water_tank', 'storage_pit'])
+const TANK_DEFAULT_L: Record<string, number> = { water_tank: 5000, storage_pit: 20000 }
+
+/**
+ * What a tank or a pit holds (m³): an outline's area × its water depth
+ * (`depth_m`, straight walls), else `capacity_l`, else its kind's default.
+ * MapFeature::WaterCapacity does the same on the server.
+ */
+export function tankCapacity(feature: WaterFeature): number {
+  const p = props(feature)
+  const geometry = feature.geometry
+  const depth = Number(p.depth_m)
+  if (geometry && (geometry.type === 'Polygon' || geometry.type === 'MultiPolygon') && depth > 0) return turfArea(geometry) * depth
+  const liters = Number(p.capacity_l)
+  return (liters > 0 ? liters : TANK_DEFAULT_L[String(p.kind)] ?? 5000) / 1000
+}
+
+/** Where a tank stands: its point, or a point inside its outline. */
+export function tankPosition(feature: WaterFeature): Position | null {
+  const geometry = feature.geometry
+  if (!geometry) return null
+  if (geometry.type === 'Point') return geometry.coordinates
+  if (geometry.type === 'Polygon' || geometry.type === 'MultiPolygon') return pointOnFeature({ type: 'Feature', geometry, properties: {} }).geometry.coordinates
+  return null
 }
 
 /** Area (m²) on which the rain is collected: a surface, or a path's length × width. Null for anything else. */
