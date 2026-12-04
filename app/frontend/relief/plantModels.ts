@@ -317,7 +317,7 @@ export class PlantLayer {
         matrix.compose(position.set(x, ground + y, z), turn, scale.set(sx, sy, sx))
         this.meshes.get(shape)!.setMatrixAt(slot, matrix)
       }
-      const shape = plantShape(plant.form, plant.strata, height, spread, plant.training, graftTrunk(plant), plant.crownForm ?? null)
+      const shape = plantShape(plant.form, plant.strata, height, spread, plant.training, graftTrunk(plant), plant.crownForm ?? null, plant.climbsOnM ?? null)
       // Every shape of the plant hidden, then the ones of its silhouette set.
       for (const [name, slot] of Object.entries(slots) as [Shape, number][]) this.meshes.get(name)!.setMatrixAt(slot, ZERO)
       switch (shape.kind) {

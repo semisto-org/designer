@@ -33,4 +33,22 @@ class Maps::SunsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "upstream_error", response.parsed_body["horizon"]["reason"]
     assert_equal 3, response.parsed_body["paths"].size
   end
+
+  test "a plant's own sun, for its sheet; nil for something else" do
+    stub_pvgis
+    apple = @map.features.create!(layer: "plants", kind: "plant", geometry: point(lng: 4.9075, lat: 50.341),
+                                  properties: { "species_id" => plant_species(:apple).id })
+    sign_in_as users(:alice)
+    get plant_map_sun_path(@map, feature_id: apple.id), as: :json
+    assert_response :success
+    sun = response.parsed_body["sun"]
+    assert_equal "terrain", sun["horizon"]
+    assert_equal "today", sun["atYears"].first["key"]
+    assert sun["atYears"].first["seasonHoursPerDay"].positive?
+    assert_includes %w[full_sun half_shade shade], sun["light"]
+
+    note = @map.features.create!(layer: "notes", kind: "note", geometry: point(lng: 4.9076, lat: 50.341))
+    get plant_map_sun_path(@map, feature_id: note.id), as: :json
+    assert_nil response.parsed_body["sun"]
+  end
 end

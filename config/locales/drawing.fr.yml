@@ -5,6 +5,7 @@
 fr:
   editor:
     kinds:
+      climber_support: "Support de grimpante"
       building: "Bâtiment"
       existing_tree: "Arbre existant"
       existing_hedge: "Haie existante"
@@ -105,6 +106,7 @@ fr:
       invalid_value: "%{field} de « %{kind} » n'est pas valide."
 
     fields:
+      support_type: "Type de support"
       figure: "Qui"
       above_ground_m: "Hauteur au-dessus du sol"
       hinge: "Niveau du plateau"
@@ -196,6 +198,13 @@ fr:
       runoff_pct: "Part de la pluie récoltée"
 
     options:
+      support_type:
+        concrete_mesh: "Grillage à béton"
+        trellis: "Treillage"
+        wires: "Fils tendus"
+        pergola: "Pergola"
+        post: "Poteau"
+        arch: "Arche"
       figure: { adult: "Adulte", child: "Enfant", group: "Classe de 20", donkey: "Âne", horse: "Cheval", sheep: "Mouton", chicken: "Poule" }
       spillway_lining: { stones: "Enrochement", grass: "Engazonné", concrete: "Béton", pipe: "Tuyau" }
       hinge:

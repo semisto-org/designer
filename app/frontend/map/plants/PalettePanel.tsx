@@ -1,6 +1,7 @@
 import { Check, Compass, ExternalLink, MapPin, Pencil, Plus, Search, Table2, Trash2, X } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Button } from '@/components/ui/Button'
+import { SuggestionsSheet } from '@/palette/Suggestions'
 import { Field, Input, Select, Textarea } from '@/components/ui/Field'
 import { strataLabel } from '@/components/plants/format'
 import { api, ApiError } from '@/lib/api'
@@ -9,7 +10,7 @@ import { useEditor } from '@/map/editor/EditorContext'
 import { PaletteDrafts } from '@/map/plants/PaletteDrafts'
 import { byHardiness, hardinessHere, matchesPalette, type Hardiness } from '@/map/plants/paletteSearch'
 import { ProposeSpecies } from '@/map/plants/ProposeSpecies'
-import { setPlacing, setPlanting, usePlanting } from '@/map/plants/store'
+import { loadPlanting, setPlacing, setPlanting, usePlanting } from '@/map/plants/store'
 import { STRATA_COLORS, StrataDot } from '@/map/plants/strata'
 import { SuccessionBalance } from '@/map/plants/SuccessionBalance'
 import {
@@ -33,6 +34,8 @@ export default function PalettePanel() {
   const [catalogueAsked, setCatalogueAsked] = useState(false)
   const [results, setResults] = useState<SpeciesSummary[] | null>(null)
   const [editing, setEditing] = useState<number | null>(null)
+  // « Suggestions pour ce terrain », over the map as over the palette's table.
+  const [suggesting, setSuggesting] = useState(false)
   const zone = data?.zone ?? null
   const q = query.trim()
 
@@ -135,6 +138,13 @@ export default function PalettePanel() {
 
   return (
     <div className="space-y-5 text-sm">
+      {suggesting && (
+        <SuggestionsSheet
+          mapId={mapId} canEdit={editor.canEdit} inPalette={paletteSpecies}
+          onAdded={async (name) => { await loadPlanting(mapId, { force: true }); editor.notify(t('palette.added', { name })) }}
+          onClose={() => setSuggesting(false)}
+        />
+      )}
       <p className="text-sm text-loam-500">{t('palette.intro')}</p>
       {!editor.canEdit && <p className="rounded-lg bg-loam-50 p-2 text-sm text-loam-600">{t('palette.read_only')}</p>}
       {data.paletteDrafts && data.paletteDrafts.length > 0 && <PaletteDrafts drafts={data.paletteDrafts} />}
@@ -152,9 +162,9 @@ export default function PalettePanel() {
           />
         </div>
         {!q && editor.canEdit && (
-          <a href={`/maps/${mapId}/palette?suggestions=1`} className="inline-flex items-center gap-1.5 text-sm font-medium text-leaf-800 hover:underline">
+          <Button variant="ghost" size="sm" className="px-0 text-leaf-800" onClick={() => setSuggesting(true)}>
             <Compass className="h-4 w-4" aria-hidden />{t('palette.suggestions_link')}
-          </a>
+          </Button>
         )}
       </div>
 
@@ -435,6 +445,7 @@ function PaletteItemForm({ item, onRemove, onDone }: { item: PaletteItem; onRemo
 
   return (
     <div className="mt-2 space-y-2 rounded-lg bg-loam-50 p-2">
+      <RetargetForm item={item} onDone={onDone} />
       <Field label={t('palette.strata')} error={errors.strata}>
         <Select value={strata} onChange={(e) => setStrata(e.target.value)}>
           <option value="">{t('palette.strata_default', { strata: strataLabel(item.species.strata) })}</option>
@@ -460,6 +471,136 @@ function PaletteItemForm({ item, onRemove, onDone }: { item: PaletteItem; onRemo
         <Button size="sm" onClick={save}>{t('common.save')}</Button>
       </div>
     </div>
+  )
+}
+
+type RetargetResult = { changed: { plants: number; patches: number }; undo: unknown; planting: PlantingState }
+
+/**
+ * The line's species or cultivar, set right (« Caféier » that turns out to be
+ * a known variety, a hawthorn noted as a blackthorn): the line and every plant
+ * drawn from it follow, those in the ground too, with an « Annuler ».
+ */
+function RetargetForm({ item, onDone }: { item: PaletteItem; onDone: () => void }) {
+  const editor = useEditor()
+  const mapId = editor.map.id
+  const [open, setOpen] = useState(false)
+  const [species, setSpecies] = useState<SpeciesSummary>(item.species)
+  const [speciesQuery, setSpeciesQuery] = useState('')
+  const [results, setResults] = useState<SpeciesSummary[] | null>(null)
+  const [variety, setVariety] = useState(item.variety?.name ?? '')
+  const [known, setKnown] = useState<VarietySummary[]>([])
+  const [busy, setBusy] = useState(false)
+  const listId = `palette-retarget-${item.id}`
+  const speciesQ = speciesQuery.trim()
+
+  useEffect(() => {
+    if (!open) return
+    const controller = new AbortController()
+    api<{ species: SpeciesSheet }>(`/plants/${species.slug}`, { signal: controller.signal })
+      .then((r) => setKnown(r.species.varieties))
+      .catch(() => setKnown([]))
+    return () => controller.abort()
+  }, [open, species.slug])
+
+  useEffect(() => {
+    if (speciesQ.length < 2) { setResults(null); return }
+    const controller = new AbortController()
+    const timer = window.setTimeout(() => {
+      api<PlantSearchResult>(`/plants?${new URLSearchParams({ q: speciesQ })}`, { signal: controller.signal })
+        .then((r) => setResults(r.results.slice(0, 6)))
+        .catch(() => undefined)
+    }, 250)
+    return () => { window.clearTimeout(timer); controller.abort() }
+  }, [speciesQ])
+
+  if (!editor.canEdit) return null
+  if (!open) {
+    return (
+      <div className="flex items-center justify-between gap-2">
+        <p className="min-w-0 truncate text-sm text-loam-600">{item.name}</p>
+        <Button type="button" variant="ghost" size="sm" onClick={() => setOpen(true)}>
+          <Pencil className="h-3.5 w-3.5" aria-hidden />{t('palette.retarget.open')}
+        </Button>
+      </div>
+    )
+  }
+
+  const name = variety.trim()
+  const knownVariety = known.find((v) => v.name.toLowerCase() === name.toLowerCase())
+  const unchanged = species.id === item.speciesId && (name ? knownVariety?.id === item.varietyId : item.varietyId == null)
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault()
+    if (busy || unchanged) return
+    setBusy(true)
+    try {
+      const r = await api<RetargetResult>(`/maps/${mapId}/palette_items/${item.id}/retarget`, {
+        method: 'POST',
+        body: { species_id: species.id, ...(knownVariety ? { variety_id: knownVariety.id } : name ? { variety_name: name } : {}) },
+      })
+      setPlanting(mapId, r.planting)
+      const label = name ? `${species.commonName ?? species.latinName} '${name}'` : species.commonName ?? species.latinName
+      editor.notify(t('palette.retarget.done', { name: label, count: r.changed.plants }), 'info', r.undo ? {
+        label: t('palette.retarget.undo'),
+        run: () => {
+          api<{ planting: PlantingState }>(`/maps/${mapId}/palette_items/undo_retarget`, { method: 'POST', body: { undo: r.undo } })
+            .then((u) => { setPlanting(mapId, u.planting); editor.notify(t('palette.retarget.undone')) })
+            .catch((err) => editor.notify(err instanceof Error ? err.message : String(err), 'error'))
+        },
+      } : undefined)
+      onDone()
+    } catch (err) {
+      editor.notify(err instanceof Error ? err.message : String(err), 'error')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <form onSubmit={submit} className="space-y-1.5 rounded-lg border border-loam-200 bg-white p-2">
+      <p className="text-sm font-medium text-loam-700">{t('palette.retarget.title')}</p>
+      <label htmlFor={`${listId}-species`} className="block text-sm text-loam-600">
+        {t('palette.retarget.species', { name: species.commonName ?? species.latinName })}
+      </label>
+      <Input
+        id={`${listId}-species`}
+        value={speciesQuery}
+        onChange={(e) => setSpeciesQuery(e.target.value)}
+        placeholder={t('palette.retarget.species_placeholder')}
+      />
+      {results && results.length > 0 && (
+        <ul className="divide-y divide-loam-100 rounded-lg border border-loam-100">
+          {results.map((s) => (
+            <li key={s.id}>
+              <Button
+                type="button" variant="ghost" size="sm" className="w-full justify-start"
+                onClick={() => { setSpecies(s); setSpeciesQuery(''); setVariety(''); setResults(null) }}
+              >
+                <StrataDot strata={s.strata} />{s.commonName ?? s.latinName}
+                <span className="truncate text-loam-500">{s.latinName}</span>
+              </Button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <label htmlFor={`${listId}-variety`} className="block text-sm text-loam-600">{t('palette.retarget.variety')}</label>
+      <Input
+        id={`${listId}-variety`}
+        list={listId}
+        value={variety}
+        onChange={(e) => setVariety(e.target.value)}
+        placeholder={t('palette.retarget.variety_placeholder')}
+      />
+      <datalist id={listId}>
+        {known.map((v) => <option key={v.id} value={v.name} />)}
+      </datalist>
+      <p className="text-sm text-loam-500">{t('palette.retarget.hint', { count: item.placed })}</p>
+      <div className="flex justify-end gap-2">
+        <Button type="button" variant="ghost" size="sm" onClick={() => setOpen(false)}>{t('common.cancel')}</Button>
+        <Button type="submit" size="sm" disabled={busy || unchanged}>{t('palette.retarget.apply')}</Button>
+      </div>
+    </form>
   )
 }
 

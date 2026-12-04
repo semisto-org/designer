@@ -737,6 +737,20 @@ layers:
         icon: toy-brick
         color: "#9189b8"
         fill: { opacity: 0.25, pattern: dots }
+      # What a climber grows on (lot 5, C20): a concrete mesh, a trellis, wires,
+      # a pergola, a post or an arch. A climber's sheet links to it (`climbs_on`).
+      climber_support:
+        geometry: [LineString, Point, Polygon]
+        group: garden
+        functions: [food, microclimate]
+        icon: grape
+        color: "#7a5c3e"
+        line: { width: 3, dash: [1, 1] }
+        fill: { opacity: 0.15, pattern: hatch }
+        defaults: { support_type: concrete_mesh, height_m: 2 }
+        fields:
+          - { key: support_type, type: select, options: [concrete_mesh, trellis, wires, pergola, post, arch] }
+          - { key: height_m, type: number, unit: m, min: 0.3, max: 6, step: 0.1 }
       fence:
         geometry: LineString
         group: boundaries

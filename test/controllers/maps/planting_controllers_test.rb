@@ -66,6 +66,65 @@ class Maps::PlantingControllersTest < ActionDispatch::IntegrationTest
     assert_nil tree.reload.plant_variety_id, "an empty name brings it back to the species alone"
   end
 
+  test "a palette line takes another cultivar from the map, its plants and patches with it, and comes back on undo" do
+    sign_in_as users(:michael)
+    apple = plant_species(:apple)
+    item = @map.palette_items.create!(species: apple, role: "food", notes: "Le long du chemin")
+    plants = 2.times.map { |i| @map.features.create!(layer: "plants", kind: "plant", geometry: point(lng: 4.9 + i * 0.0001), properties: { "species_id" => apple.id }) }
+    planted = @map.features.create!(layer: "plants", kind: "plant", geometry: point(lng: 4.91), properties: { "species_id" => apple.id, "planted_on" => "2025-11-20" })
+    other = @map.features.create!(layer: "plants", kind: "plant", geometry: point(lng: 4.92), properties: { "species_id" => apple.id, "variety_id" => plant_varieties(:reinette).id })
+    in_patch = @map.patch_items.create!(map_feature: @patch, species: apple, count: 3)
+
+    post retarget_map_palette_item_path(@map, item), params: { species_id: apple.id, variety_name: "Belle de Boskoop" }, as: :json
+    assert_response :success
+    body = response.parsed_body
+    boskoop = apple.varieties.find_by!(name: "Belle de Boskoop")
+    assert_equal boskoop.id, body["item"]["varietyId"]
+    assert_equal({ "plants" => 3, "patches" => 1 }, body["changed"], "the plants follow, those in the ground too")
+    assert_equal [ boskoop.id ] * 3, (plants + [ planted ]).map { _1.reload.properties["variety_id"] }
+    assert_equal plant_varieties(:reinette).id, other.reload.properties["variety_id"], "another cultivar's plant stays as it is"
+    assert_equal boskoop.id, in_patch.reload.variety_id
+    assert_equal "Le long du chemin", item.reload.notes
+
+    post undo_retarget_map_palette_items_path(@map), params: { undo: body["undo"] }, as: :json
+    assert_response :success
+    assert_nil item.reload.variety_id
+    assert_nil plants.first.reload.properties["variety_id"]
+    assert_nil in_patch.reload.variety_id
+  end
+
+  test "a line given a cultivar the palette already holds merges into it, and undo brings it back" do
+    sign_in_as users(:michael)
+    apple = plant_species(:apple)
+    reinette = plant_varieties(:reinette)
+    item = @map.palette_items.create!(species: apple, target_count: 5)
+    kept = @map.palette_items.create!(species: apple, variety: reinette)
+    plant = @map.features.create!(layer: "plants", kind: "plant", geometry: point(lng: 4.9), properties: { "species_id" => apple.id })
+    @map.patch_items.create!(map_feature: @patch, species: apple, count: 2)
+    merged = @map.patch_items.create!(map_feature: @patch, species: apple, variety: reinette, count: 3)
+
+    post retarget_map_palette_item_path(@map, item), params: { species_id: apple.id, variety_id: reinette.id }, as: :json
+    assert_response :success
+    assert_equal kept.id, response.parsed_body["item"]["id"]
+    assert_not PaletteItem.exists?(item.id)
+    assert_equal reinette.id, plant.reload.properties["variety_id"]
+    assert_equal 5, merged.reload.count, "the patch counts add up"
+
+    post undo_retarget_map_palette_items_path(@map), params: { undo: response.parsed_body["undo"] }, as: :json
+    assert_response :success
+    restored = @map.palette_items.find_by!(species: apple, variety_id: nil)
+    assert_equal 5, restored.target_count
+    assert_equal 3, merged.reload.count
+    assert_equal [ 2, 3 ], @map.patch_items.where(map_feature: @patch).order(:variety_id).map(&:count).sort
+  end
+
+  test "a cultivar of another species is refused" do
+    sign_in_as users(:michael)
+    item = @map.palette_items.create!(species: plant_species(:comfrey))
+    post retarget_map_palette_item_path(@map, item), params: { species_id: plant_species(:comfrey).id, variety_id: plant_varieties(:reinette).id }, as: :json
+    assert_response :unprocessable_entity
+  end
+
   test "viewer reads the planting but cannot change it" do
     sign_in_as users(:alice)
     get map_planting_path(@map), as: :json

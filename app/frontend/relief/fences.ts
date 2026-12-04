@@ -10,12 +10,17 @@ import { toGrid, type GridMeta } from './grid.ts'
 export type FenceType = 'wire_mesh' | 'electric' | 'wood' | 'chestnut_paling' | 'wire'
 export const FENCE_TYPES: readonly FenceType[] = ['wire_mesh', 'electric', 'wood', 'chestnut_paling', 'wire']
 
+/** A climber's support (« Support de grimpante »), drawn with the fences. */
+export type SupportType = 'concrete_mesh' | 'trellis' | 'wires' | 'pergola' | 'post' | 'arch'
+export const SUPPORT_TYPES: readonly SupportType[] = ['concrete_mesh', 'trellis', 'wires', 'pergola', 'post', 'arch']
+type RunType = FenceType | `support_${SupportType}`
+
 type XY = { x: number; y: number }
 
 /** One fence line on the grid (metres), from its first post to its last. */
 export type FenceRun = {
   id: string
-  type: FenceType
+  type: RunType
   /** Metres above the ground. */
   height: number
   points: XY[]
@@ -41,8 +46,9 @@ const WIRE = '#6f7471'
 const WOOD = '#8b6a45'
 const CHESTNUT = '#9a7650'
 const TAPE = '#f3efcf'
+const RUST = '#8a5a3c'
 
-export const FENCE_STYLES: Record<FenceType, FenceStyle> = {
+export const FENCE_STYLES: Record<RunType, FenceStyle> = {
   wire_mesh: {
     postSpacing: 2.5, postWidth: 0.07, postColor: '#5d6b4f',
     strands: [{ at: 1, thickness: 0.025, color: WIRE }, { at: 0.5, thickness: 0.015, color: WIRE }],
@@ -69,6 +75,42 @@ export const FENCE_STYLES: Record<FenceType, FenceStyle> = {
     strands: [0.25, 0.5, 0.75, 1].map((at) => ({ at, thickness: 0.02, color: STEEL })),
     panel: null, slats: null,
   },
+  // A climber's supports: a rusty concrete mesh, a wooden trellis, wires
+  // between posts, a pergola's heavy posts and beam, a post, an arch.
+  support_concrete_mesh: {
+    postSpacing: 2.4, postWidth: 0.06, postColor: RUST,
+    strands: [0.15, 0.35, 0.55, 0.75, 0.95].map((at) => ({ at, thickness: 0.02, color: RUST })),
+    panel: { color: RUST, opacity: 0.18 }, slats: null,
+  },
+  support_trellis: {
+    postSpacing: 1.8, postWidth: 0.07, postColor: WOOD,
+    strands: [0.2, 0.4, 0.6, 0.8, 1].map((at) => ({ at, thickness: 0.03, color: WOOD })),
+    panel: null, slats: { spacing: 0.3, width: 0.03, color: WOOD },
+  },
+  support_wires: {
+    postSpacing: 4, postWidth: 0.08, postColor: WOOD,
+    strands: [0.3, 0.55, 0.8, 1].map((at) => ({ at, thickness: 0.015, color: STEEL })),
+    panel: null, slats: null,
+  },
+  support_pergola: {
+    postSpacing: 3, postWidth: 0.14, postColor: WOOD,
+    strands: [{ at: 0.97, thickness: 0.16, color: WOOD }],
+    panel: null, slats: null,
+  },
+  support_post: {
+    postSpacing: 3, postWidth: 0.1, postColor: WOOD,
+    strands: [], panel: null, slats: null,
+  },
+  support_arch: {
+    postSpacing: 1.5, postWidth: 0.05, postColor: RUST,
+    strands: [{ at: 1, thickness: 0.05, color: RUST }, { at: 0.5, thickness: 0.02, color: RUST }],
+    panel: null, slats: null,
+  },
+}
+
+/** A support's type, as its card names it, else a concrete mesh. */
+export function supportType(value: unknown): SupportType {
+  return SUPPORT_TYPES.includes(value as SupportType) ? (value as SupportType) : 'concrete_mesh'
 }
 
 /** The fence's type, as the card names it, else a wire mesh. */
@@ -81,8 +123,9 @@ const DEFAULT_HEIGHT: Record<FenceType, number> = { wire_mesh: 1.2, electric: 1,
 type Feature = { geometry?: Geometry | null; properties?: Record<string, unknown> | null }
 
 /**
- * The fences among the map's elements: each « Clôture » line, and each
- * paddock whose card names its fence (around its outline). An element
+ * The fences among the map's elements: each « Clôture » line, each
+ * paddock whose card names its fence (around its outline), and each
+ * climber's support (« Support de grimpante »). An element
  * rejected, still an AI's draft or taken away stands no fence.
  */
 export function fenceRuns(meta: GridMeta, features: readonly Feature[]): FenceRun[] {
@@ -94,6 +137,20 @@ export function fenceRuns(meta: GridMeta, features: readonly Feature[]): FenceRu
     const geometry = feature.geometry
     if (!geometry) continue
     let lines: Position[][] = []
+    if (kind === 'climber_support') {
+      // A line, an outline (a pergola) or a single post.
+      const support = supportType(props.support_type)
+      const typed = Number(props.height_m)
+      const height = Number.isFinite(typed) && typed > 0 ? Math.min(6, typed) : 2
+      const parts = geometry.type === 'LineString' ? [geometry.coordinates]
+        : geometry.type === 'Polygon' ? [geometry.coordinates[0]]
+        : geometry.type === 'Point' ? [[geometry.coordinates]] : []
+      parts.forEach((line, k) => {
+        const points = (line ?? []).filter((p) => Array.isArray(p) && p.length >= 2).map((p) => toGrid(meta, p))
+        if (points.length) runs.push({ id: `${props.id ?? runs.length}-${k}`, type: `support_${support}`, height, points })
+      })
+      continue
+    }
     if (kind === 'fence') {
       lines = geometry.type === 'LineString' ? [geometry.coordinates]
         : geometry.type === 'MultiLineString' ? geometry.coordinates

@@ -54,6 +54,32 @@ nl:
       in_ground:
         one: "%{count} plant in de grond in de tuinen"
         other: "%{count} planten in de grond in de tuinen"
+    climbing:
+      title: Klimt op
+      label: Haar steun
+      nothing: Nog niets
+      option: "%{name} · %{distance} m"
+      plant_number: "%{name} nr. %{number}"
+      height: "Ze groeit tot ongeveer %{height} m hoog (3D-weergave)."
+      missing: "Ze klimt nergens op: zonder steun kruipt een klimplant over de grond of hecht ze zich waar ze kan."
+      gone: "Haar steun staat niet meer op de kaart: kies een andere."
+      nothing_near: "Niets binnen %{reach} m kan haar dragen."
+      draw: Haar steun tekenen
+      drawing: "Teken haar steun met een lijn. Een pergola of een paal teken je met het element « Klimsteun » bij de structuren."
+      drawn: "Steun getekend: ze klimt erop."
+      go_see: "Kijk ter plaatse wat haar al kan dragen: een oude boom, een muur op het zuiden, een omheining."
+    silhouette:
+      title: Volgroeid
+      alt: "De volgroeide plant, %{height} m hoog en %{spread} m breed, naast een persoon, met haar wortels onder de grond."
+      caption: "Volgroeid: %{height} m hoog, %{spread} m breed, naast een persoon van %{person} m."
+      roots: "Wortels: %{type}, als schema: hoe diep ze gaan, hangt af van de bodem."
+      roots_unknown: "De catalogus kent haar wortels nog niet: de stippellijn is maar een idee."
+      root_types:
+        taproot: penwortel
+        deep: diep
+        fibrous: bundelvormig
+        spreading: kruipend
+        shallow: oppervlakkig
     show:
       back: Terug naar de catalogus
       common_names: Ook genoemd
@@ -522,6 +548,24 @@ nl:
       none: "De catalogus kent er nog geen. Schrijf de naam: ze wordt toegevoegd."
       add: Toevoegen
       add_named: "%{name} toevoegen aan de plantenlijst"
+    retarget:
+      open: Soort of variëteit wijzigen
+      title: Soort en variëteit van deze regel
+      species: "Soort: %{name}. Een andere?"
+      species_placeholder: Een andere soort zoeken…
+      variety: Variëteit
+      variety_placeholder: "Geen: alleen de soort"
+      hint:
+        zero: Er staat nog geen plant op de kaart.
+        one: De plant op de kaart volgt mee, ook als hij al in de grond zit.
+        other: De %{count} planten op de kaart volgen mee, ook die al in de grond zitten.
+      apply: Wijzigen
+      done:
+        zero: De regel is nu %{name}.
+        one: De regel en zijn plant zijn nu %{name}.
+        other: De regel en zijn %{count} planten zijn nu %{name}.
+      undo: Ongedaan maken
+      undone: "Wijziging ongedaan gemaakt: de regel en zijn planten zijn terug."
     remove: Uit de plantenlijst halen
     confirm_remove: "%{name} uit de plantenlijst halen? De planten die al geplaatst zijn, blijven op de kaart."
     removed: "%{name} uit de plantenlijst gehaald."
@@ -648,7 +692,9 @@ nl:
       strata: Lagen
       pollination: Bestuiving
       unknown: Na te kijken
+      support: Steun
     messages:
+      climber_unsupported: "%{name} klimt nergens op: geef haar een steun (bouwstaalmat, pergola, boom, muur) bij « Klimt op », op haar fiche."
       density_low: "%{patch}, laag %{strata}: %{density} planten/m², onder het bereik %{min} tot %{max}."
       density_high: "%{patch}, laag %{strata}: %{density} planten/m², boven het bereik %{min} tot %{max}."
       density_item_high: "%{patch}: %{name} alleen haalt al %{density} planten/m², boven het bereik %{min} tot %{max} (%{strata})."

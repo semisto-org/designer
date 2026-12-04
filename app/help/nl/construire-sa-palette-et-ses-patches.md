@@ -38,6 +38,8 @@ Voor elke soort van de plantenlijst kun je met **Bewerken** haar laag op dit ter
 
 Je kunt ook [je AI koppelen](/help/connecter-son-ia): ze zoekt in dezelfde catalogus en stelt je soorten voor volgens je doelen.
 
+Een hele regel met een verkeerde naam, zoals een « Koffieplant » waarvan je nu de variëteit kent, of een meidoorn die als sleedoorn genoteerd staat? Tik in de plantenlijst op het potlood van de regel en dan op **Soort of variëteit wijzigen**. De regel verandert, en al zijn planten op de kaart volgen mee, ook die al in de grond zitten en die in de plantvakken. Heeft je plantenlijst al een regel voor de nieuwe soort of variëteit, dan worden de twee samengevoegd. Vergist? Tik op **Ongedaan maken** in het bericht dat verschijnt.
+
 ## Je plant staat niet in de catalogus
 
 Onder de zoekresultaten opent **« Staat je plant niet in de catalogus? Voeg ze toe »** een klein formulier: haar Latijnse naam (geslacht en soort, bijvoorbeeld *Salvia nemorosa*), haar Franse naam, haar laag en haar volgroeide grootte als je die kent.
@@ -45,6 +47,10 @@ Onder de zoekresultaten opent **« Staat je plant niet in de catalogus? Voeg ze 
 Terwijl je de Latijnse naam typt, controleert Terranova hem bij GBIF, de wereldwijde botanische referentie: je krijgt een seintje bij een tikfout, een oude naam (*Stipa tenuissima* heet vandaag *Nassella tenuissima*) of een soort die al onder een andere naam in de catalogus staat. Eén klik volstaat om de juiste naam te nemen.
 
 De plant komt meteen in je plantenlijst. Het team van Semisto leest daarna elke nieuwe soort na voor ze opengesteld wordt voor andere tuinen: tot dan zien alleen jij en de mensen van deze kaart ze, met de vermelding **na te lezen**. De waarden die je ingevuld hebt, blijven op haar fiche gemarkeerd als **na te kijken**.
+
+## De plant volgroeid
+
+Op de fiche van een soort, en op de fiche van een plant op de kaart, tekent **Volgroeid** (« À taille adulte ») de volgroeide plant naast een persoon van 1,75 m, met haar wortels onder de grondlijn. De hoogte, de breedte en de vorm van de kroon komen uit de catalogus. De wortels zijn een schema van hun type (penwortel, kruipend, oppervlakkig…): hoe diep ze echt gaan, hangt af van je bodem. Kent de catalogus hun type nog niet, dan staan ze in stippellijn. Ga voor het planten ter plaatse kijken en stel je haar op die grootte voor: wat zal ze raken, wat zal haar schaduw bedekken?
 
 ## Waar de informatie vandaan komt
 

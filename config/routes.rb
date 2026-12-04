@@ -370,10 +370,14 @@ Rails.application.routes.draw do
         collection { get :check }
       end
       resources :palette_items, only: %i[index create update destroy] do
-        collection { get :suggestions }
+        collection do
+          get :suggestions
+          post :undo_retarget
+        end
         member do
           post :accept
           post :reject
+          post :retarget
         end
       end
       resources :features, only: [] do
@@ -394,7 +398,9 @@ Rails.application.routes.draw do
   # --- sun ---
   resources :maps, only: [] do
     scope module: :maps do
-      resource :sun, only: :show
+      resource :sun, only: :show do
+        get :plant
+      end
     end
   end
   # --- end sun ---

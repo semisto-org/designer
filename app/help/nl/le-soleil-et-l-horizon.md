@@ -45,6 +45,12 @@ De laatste kolom geeft de **straling** van de maand op een horizontaal vlak, in 
 
 De horizon komt uit een terreinmodel met mazen van ongeveer 90 m. Het ziet de heuvels en de hellingen, niet de bomen, de hagen, de huizen of het kleine talud achteraan de tuin. Voor die schaduw kijk je ter plaatse, in verschillende seizoenen, en noteer je ze op de kaart. Een grote boom ten zuiden van je perceel kan je in de winter meer zon afnemen dan de hele heuvel aan de overkant.
 
+## De zon van elke plant
+
+Tik op een plant op de kaart: onder **Haar zon** (« Son soleil ») zegt haar fiche hoeveel uur directe zon de top van haar kroon bereikt, per dag van april tot september en over het hele jaar, vandaag en in jaar 5, 15 en 30 van je ontwerp, wanneer haar buren gegroeid zijn. Zes uur per dag of meer is volle zon; drie tot zes halfschaduw; minder dan drie schaduw. De fiche vergelijkt met wat de soort vraagt: een appelboom onder vier uur zal slecht bloeien en vrucht dragen. Ze noemt ook wat haar het meest beschaduwt (een boom, een haag, een gebouw), in welke richting en hoeveel uur het haar afneemt.
+
+De berekening gebeurt bij helder weer, met de heuvels rondom, de planten en hagen van je ontwerp op hun grootte van dat jaar (een boom die zijn blad verliest, laat de winterzon door) en de gebouwen die je getekend hebt. Ze neemt de grond tussen de planten vlak en de kronen vol: het is een model. Ga ter plaatse kijken op een middag in juni waar de schaduw valt.
+
 ## Waar de cijfers vandaan komen
 
 - De horizonlijn en de straling komen van **PVGIS**, het geografische informatiesysteem over zonne-energie van het Gemeenschappelijk Centrum voor Onderzoek van de Europese Commissie (PVGIS © European Communities, 2001-2026). Het gebruik ervan is vrij, op voorwaarde dat je de bron vermeldt.

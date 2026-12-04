@@ -38,6 +38,8 @@ Pour chaque espèce de la palette, **Modifier** permet de préciser sa strate su
 
 Tu peux aussi [connecter ton IA](/help/connecter-son-ia) : elle cherche dans le même catalogue et te suggère des espèces selon tes objectifs.
 
+Toute une ligne mal nommée, comme un « Caféier » dont tu connais maintenant la variété, ou une aubépine notée prunellier ? Dans la palette, touche le crayon de la ligne, puis **Changer d'espèce ou de variété**. La ligne change, et tous ses plants posés sur la carte la suivent, même ceux déjà en terre, ceux des patches compris. Si ta palette a déjà une ligne pour la nouvelle espèce ou variété, les deux se rejoignent. Tu t'es trompé ? Touche **Annuler** dans le message qui s'affiche.
+
 ## Ta plante n'est pas dans le catalogue
 
 Sous les résultats de la recherche, **« Ta plante n'est pas dans le catalogue ? Ajoute-la »** ouvre un petit formulaire : son nom latin (genre et espèce, par exemple *Salvia nemorosa*), son nom en français, sa strate et sa taille adulte si tu les connais.
@@ -45,6 +47,10 @@ Sous les résultats de la recherche, **« Ta plante n'est pas dans le catalogue 
 Pendant que tu tapes le nom latin, Terranova le vérifie auprès de GBIF, la référence botanique mondiale : il te signale une faute de frappe, un nom ancien (*Stipa tenuissima* s'appelle aujourd'hui *Nassella tenuissima*) ou une espèce déjà présente dans le catalogue sous un autre nom. Un clic suffit pour prendre le bon nom.
 
 La plante rejoint ta palette tout de suite. L'équipe de Semisto relit ensuite chaque nouvelle espèce avant de l'ouvrir aux autres jardins : d'ici là, toi et les personnes de cette carte êtes seuls à la voir, avec la mention **à relire**. Les valeurs que tu as saisies restent marquées **à vérifier** sur sa fiche.
+
+## La plante à taille adulte
+
+Sur la fiche d'une espèce, et sur la fiche d'un plant posé sur la carte, **À taille adulte** dessine la plante grandie à côté d'une personne de 1,75 m, avec ses racines sous la ligne du sol. La hauteur, la largeur et la forme de la couronne viennent du catalogue. Les racines sont un schéma de leur type (pivotantes, traçantes, superficielles…) : leur vraie profondeur dépend de ton sol. Quand le catalogue ne connaît pas encore leur type, elles sont en pointillé. Avant de planter, va sur place et imagine-la à cette taille : qu'est-ce qu'elle touchera, que couvrira son ombre ?
 
 ## D'où viennent les informations
 

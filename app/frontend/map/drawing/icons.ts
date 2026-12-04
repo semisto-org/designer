@@ -46,6 +46,7 @@ import { __iconData as spline } from 'lucide-react/dist/esm/icons/spline.mjs'
 import { __iconData as sprout } from 'lucide-react/dist/esm/icons/sprout.mjs'
 import { __iconData as squareParking } from 'lucide-react/dist/esm/icons/square-parking.mjs'
 import { __iconData as personStanding } from 'lucide-react/dist/esm/icons/person-standing.mjs'
+import { __iconData as grape } from 'lucide-react/dist/esm/icons/grape.mjs'
 import { __iconData as stickyNote } from 'lucide-react/dist/esm/icons/sticky-note.mjs'
 import { __iconData as tent } from 'lucide-react/dist/esm/icons/tent.mjs'
 import { __iconData as thermometerSnowflake } from 'lucide-react/dist/esm/icons/thermometer-snowflake.mjs'
@@ -113,6 +114,7 @@ const ICON_DATA: Record<string, LucideIconData> = {
   'sprout': sprout,
   'square-parking': squareParking,
   'person-standing': personStanding,
+  'grape': grape,
   'sticky-note': stickyNote,
   'tent': tent,
   'thermometer-snowflake': thermometerSnowflake,

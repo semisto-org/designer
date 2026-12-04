@@ -41,6 +41,7 @@ module Relief
 
     def as_json(*)
       plants = plant_rows + existing_tree_rows
+      climbing_heights(plants)
       patches = patch_rows
       dates = plants.filter_map { |p| p[:plantedOn] }
       {
@@ -61,6 +62,21 @@ module Relief
     end
 
     private
+      # A climber goes up what it climbs on (ClimbingSupport): `climbsOnM`,
+      # the height the 3D view draws it to, or nil (a post of its own).
+      def climbing_heights(plants)
+        climbers = plants.select { |p| p[:climbsOn] && p[:strata] == ClimbingSupport::STRATA }
+        plants.each { |p| p.delete(:climbsOn) unless climbers.include?(p) }
+        return if climbers.empty?
+        rows = plants.index_by { |p| p[:id] }
+        supports = @map.features.where(id: climbers.map { |p| p[:climbsOn] }).index_by(&:id)
+        climbers.each do |plant|
+          support = supports[plant.delete(:climbsOn)]
+          next unless ClimbingSupport.usable?(support)
+          plant[:climbsOnM] = ClimbingSupport.height_of(support, tree_height: rows[support.id]&.dig(:heightM)).round(2)
+        end
+      end
+
       def plant_rows
         statuses = @drafts ? %w[active draft] : %w[active]
         @scope.where(kind: PlantableFeature::PLANT, status: statuses).order(:id).filter_map do |feature|
@@ -82,7 +98,9 @@ module Relief
             measures: feature.plant_measures,
             plantedOn: (feature.known_planted_on&.iso8601 rescue nil),
             # In the ground since an unknown date: grown already.
-            plantedLongAgo: feature.planted_on_precision == "unknown"
+            plantedLongAgo: feature.planted_on_precision == "unknown",
+            # What it climbs on (« Grimpe sur »), for a climber: climbing_heights reads it.
+            climbsOn: ClimbingSupport.support_id(feature)
           ).merge(feature.status == "draft" ? { draft: true, rationale: feature.rationale.presence } : {})
         end
       end
