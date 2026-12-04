@@ -43,4 +43,9 @@ class HedgeGrowthTest < ActiveSupport::TestCase
     assert_includes 3..6, hedge
     assert_operator windbreak, :>, hedge
   end
+
+  test "a windbreak is 3 to 4 m high five years after planting (Semisto's practice)" do
+    height = HedgeGrowth.size_at(HedgeGrowth.for("windbreak", {}), age: 5)[:height]
+    assert_includes 3.0..4.0, height
+  end
 end
