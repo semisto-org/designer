@@ -152,7 +152,14 @@ module Collab
         properties.merge!(feature.properties.to_h.slice(*PATH_PROPERTIES)) if PATH_KINDS.include?(feature.kind)
         properties.merge!(feature.properties.to_h.slice(*KIND_PROPERTIES[feature.kind])) if KIND_PROPERTIES.key?(feature.kind)
         properties["notes"] = feature.notes if @options["show_notes"]
-        properties.merge!(situation(feature)) if @options["show_planned"] == true
+        if @options["show_planned"] == true
+          properties.merge!(situation(feature))
+        elsif feature.plant? && feature.planted?
+          # Without the project every plant shown is in the ground: say so,
+          # or the visitor's « Aujourd'hui » would read it as still to plant
+          # (map/scenario.ts) and show none (Michael, 2026-12-04).
+          properties["planted_on"] = feature.planted_on.iso8601
+        end
         # Which variant an element belongs to, for the visitor's switch.
         properties["variant_id"] = feature.variant_id if feature.variant_id && variants.size > 1
         { "type" => "Feature", "id" => feature.id, "geometry" => feature.geometry_geojson, "properties" => properties }

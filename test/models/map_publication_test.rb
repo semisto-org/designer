@@ -125,6 +125,19 @@ class MapPublicationTest < ActiveSupport::TestCase
     assert_includes names(publish), "Maison à construire", "once built, it is on the land like any other"
   end
 
+  test "without the project, the plants shown are in the ground: « Aujourd'hui » keeps them" do
+    planted = with_feature(@map, layer: "plants", kind: "plant", name: "Pommier planté", geometry: point(lng: 4.96))
+    planted.update!(properties: { "planted_on" => "2025-11-20" })
+    published = publish(options: { "feature_layers" => MapFeature::LAYERS - %w[networks] })
+    assert_equal "2025-11-20", published.features.find { _1["id"] == planted.id }["properties"]["planted_on"]
+
+    # A snapshot taken before the fix carries no date: it comes back from the published growth.
+    published.snapshot["features"].each { _1["properties"].delete("planted_on") }
+    published.save!
+    assert_kind_of String, published.reload.features.find { _1["id"] == planted.id }["properties"]["planted_on"]
+    assert_kind_of String, published.as_public[:features][:features].find { _1["id"] == planted.id }["properties"]["planted_on"]
+  end
+
   test "the published 3D stands fences by type and height, and the silhouettes set down for scale" do
     line = { "type" => "LineString", "coordinates" => [ [ 4.98, 50.34 ], [ 4.981, 50.341 ] ] }
     fence = with_feature(@map, layer: "structures", kind: "fence", name: "Clôture", geometry: line).tap { _1.update!(properties: { "fence_type" => "electric", "height_m" => 1, "owner_note" => "x" }) }
