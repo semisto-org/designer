@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
   canopyShare, crownOverWater, distanceTicks, emptyStretch, groundDrop, groundHeight, labelRows, lineParam, midSentence,
-  noonShadow, noonSunInSection, parseLineParam, plantShape, sectionLayout, tallestAt, winterShadow, type SectionData, type SectionPlant,
+  noonShadow, noonSunInSection, parseLineParam, personSpot, plantShape, sectionLayout, tallestAt, winterShadow, type SectionData, type SectionPlant,
 } from '../../../app/frontend/map/section/section.ts'
 
 const tree = (id: number, d: number, sizes: Partial<Record<'today' | 'year5' | 'year15' | 'year30', { h: number; s: number }>>): SectionPlant => ({
@@ -112,4 +112,16 @@ test('a long stretch with no crown is told; a common name is written in lower ca
   assert.equal(emptyStretch(data({ plants: [tree(1, 30, {}), tree(2, 60, {}), tree(3, 90, {})] })), null)
   assert.equal(midSentence({ name: 'Châtaignier' }), 'châtaignier')
   assert.equal(midSentence({ name: 'Castanea sativa', latinName: 'Castanea sativa' }), 'Castanea sativa')
+})
+
+test('someone stands for scale in the first half of the line, clear of the trees and out of the water', () => {
+  assert.equal(personSpot(data()), 4)
+  const crowded = data({
+    plants: [tree(1, 4, {}), tree(2, 10, {})],
+    crossings: [{ id: 9, layer: 'water', kind: 'pond', name: 'Mare', from: 15, to: 22 }],
+  })
+  const d = personSpot(crowded)
+  assert.ok(Math.abs(d - 4) > 5 && Math.abs(d - 10) > 5, 'clear of the crowns')
+  assert.ok(d < 14 || d > 23, 'out of the pond')
+  assert.ok(d <= 50)
 })

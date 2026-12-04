@@ -98,6 +98,8 @@ export function drawOverlay(
     context.lineCap = 'round'
     for (const feature of features) {
       const props = feature.properties
+      // A silhouette stands in 3D (figureModels.ts): no mark under its feet.
+      if (props?.kind === 'scale_figure') continue
       const own = props?.style?.color ?? props?.color
       const color = (typeof own === 'string' && own) || colors[props?.layer ?? ''] || '#fafaf9'
       context.strokeStyle = color

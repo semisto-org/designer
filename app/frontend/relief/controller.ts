@@ -37,6 +37,7 @@ import {
   wetnessThresholdsFor, type Compass, type FrostClass, type WetnessClass,
 } from './station.ts'
 import { fenceRuns } from './fences.ts'
+import { figureSpots } from './figures.ts'
 import { daylightWindow, shadowMask, sunHours, sunPosition, zonedTime, type SunPosition } from './sun.ts'
 import type { LandcoverClassData, SoilModel, TerrainGridData } from '@/types/relief'
 
@@ -1244,13 +1245,23 @@ export class ReliefController {
     this.drawOverlay()
   }
 
-  /** The fences drawn on the map (and paddocks that name theirs), on the shown relief. */
+  /**
+   * The fences drawn on the map (and paddocks that name theirs), and the
+   * silhouettes set down for scale, on the shown relief.
+   */
   private layoutFences() {
     if (!this.scene || !this.full) return
-    const runs = fenceRuns(this.meta, this.options.features as never)
+    const features = this.options.features as never
     const terrain = this.nivaTerrain()
-    this.scene.setFences(runs, (x, y) => terrain.height(x, y))
+    const groundAt = (x: number, y: number) => terrain.height(x, y)
+    this.scene.setFences(fenceRuns(this.meta, features), groundAt)
+    this.scene.setFigures(figureSpots(this.meta, features), groundAt)
     this.scene.showFences(this.view.features)
+  }
+
+  /** The map element (its id) of the silhouette under a pointer, or null. */
+  figureAt(event: { clientX: number; clientY: number }): number | null {
+    return this.scene?.pickFigure(event) ?? null
   }
 
   /** Trees, people, fences and buildings see-through, to read what stands behind. */

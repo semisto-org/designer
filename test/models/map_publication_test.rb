@@ -125,6 +125,15 @@ class MapPublicationTest < ActiveSupport::TestCase
     assert_includes names(publish), "Maison à construire", "once built, it is on the land like any other"
   end
 
+  test "the published 3D stands fences by type and height, and the silhouettes set down for scale" do
+    line = { "type" => "LineString", "coordinates" => [ [ 4.98, 50.34 ], [ 4.981, 50.341 ] ] }
+    fence = with_feature(@map, layer: "structures", kind: "fence", name: "Clôture", geometry: line).tap { _1.update!(properties: { "fence_type" => "electric", "height_m" => 1, "owner_note" => "x" }) }
+    donkey = with_feature(@map, layer: "notes", kind: "scale_figure", name: nil, geometry: point(lng: 4.97)).tap { _1.update!(properties: { "figure" => "donkey" }) }
+    published = publish(options: { "feature_layers" => MapFeature::LAYERS - %w[networks] }).features.index_by { _1["id"] }
+    assert_equal({ "fence_type" => "electric", "height_m" => 1 }, published[fence.id]["properties"].slice("fence_type", "height_m", "owner_note"))
+    assert_equal "donkey", published[donkey.id]["properties"]["figure"]
+  end
+
   test "variants: the retained one unless the team chooses; several to switch between" do
     kept = @map.variants.create!(name: "Verger productif")
     forest = @map.variants.create!(name: "Jardin-forêt")

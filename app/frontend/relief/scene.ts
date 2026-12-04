@@ -32,6 +32,8 @@ import type { PlantStrata, ScenePlant } from './growth.ts'
 import { PlantLayer } from './plantModels.ts'
 import { FenceLayer } from './fenceModels.ts'
 import type { FenceRun } from './fences.ts'
+import { FigureLayer } from './figureModels.ts'
+import type { FigureSpot } from './figures.ts'
 import { RenderLoop } from './renderLoop.ts'
 import type { RainSimulation } from './hydro.ts'
 import type { SunPosition } from './sun.ts'
@@ -41,7 +43,7 @@ export const OVERLAY_SCALE = 2
 const OVERLAY_MAX_PX = 4096
 /** Methods that only read the scene (or draw it): they ask for no new image. */
 const SCENE_READS = new Set([
-  'constructor', 'frame', 'dispose', 'pick', 'pickBuilding', 'pickPlant', 'heightAt', 'groundAt',
+  'constructor', 'frame', 'dispose', 'pick', 'pickBuilding', 'pickPlant', 'pickFigure', 'heightAt', 'groundAt',
   'cameraView', 'heading', 'walkPosition', 'loadImageTexture', 'canvasTexture',
 ])
 const PARTICLES = 5000
@@ -220,6 +222,8 @@ export class ReliefScene {
   /** The fences drawn on the map, and whether the drawn elements are shown. */
   private fences: FenceLayer | null = null
   private fencesOn = true
+  /** The silhouettes set down for scale. */
+  private figures: FigureLayer | null = null
   /** The X-ray view: trees, people, fences and buildings see-through, in their colours. */
   private xray = false
   /** The AI's drafts, as ghosts, and the index in the list given to `setPlants` of each plant of both layers. */
@@ -597,6 +601,7 @@ ${OVERLAY_MIX}`)
     const frame = { x0: ((g.cols - 1) * g.cellSize) / 2, z0: ((g.rows - 1) * g.cellSize) / 2, zBase: g.zBase, exaggeration: this.exaggeration }
     for (const layer of this.plantLayers()) layer.place(frame)
     this.fences?.place(frame)
+    this.figures?.place(frame)
   }
 
   // ---- The fences drawn on the map ----------------------------------------------
@@ -635,17 +640,42 @@ ${OVERLAY_MIX}`)
     const materials: THREE.Material[] = []
     for (const layer of [this.plants, this.draftPlants]) if (layer) materials.push(...layer.materials())
     if (this.fences) materials.push(...this.fences.allMaterials())
+    if (this.figures) materials.push(...this.figures.allMaterials())
     if (this.buildings) materials.push(...this.buildings.material)
-    for (const extra of this.xrayExtras) materials.push(...extra())
     for (const material of materials) seeThrough(material, this.xray)
   }
-
-  /** Other layers (the people standing for scale) that join the X-ray view. */
-  private xrayExtras: Array<() => THREE.Material[]> = []
 
   showFences(on: boolean) {
     this.fencesOn = on
     if (this.fences) this.fences.group.visible = on
+    if (this.figures) this.figures.group.visible = on
+  }
+
+  // ---- The silhouettes set down for scale ------------------------------------------
+
+  /** The silhouettes (grid metres) on the ground given by `groundAt`; null or none removes them. */
+  setFigures(spots: readonly FigureSpot[] | null, groundAt?: (x: number, y: number) => number) {
+    if (this.figures) {
+      this.scene.remove(this.figures.group)
+      this.figures.dispose()
+      this.figures = null
+    }
+    if (!spots?.length || !groundAt) return
+    const layer = new FigureLayer(spots, groundAt)
+    if (layer.empty) return layer.dispose()
+    layer.group.visible = this.fencesOn
+    this.figures = layer
+    this.scene.add(layer.group)
+    this.placePlants()
+    if (this.xray) this.applyXray()
+  }
+
+  /** The map element (its id) of the silhouette under a pointer, or null. */
+  pickFigure(event: { clientX: number; clientY: number }): number | null {
+    if (!this.figures || !this.figures.group.visible) return null
+    const raycaster = new THREE.Raycaster()
+    raycaster.setFromCamera(this.pointer(event), this.camera)
+    return this.figures.pick(raycaster)
   }
 
   setPlantYear(year: number) {
@@ -1837,6 +1867,7 @@ ${OVERLAY_MIX}`)
     this.stopWalk()
     this.setPlants(null)
     this.setFences(null)
+    this.setFigures(null)
     this.setGhostPlant(null)
     this.setSketch(null)
     this.stars?.geometry.dispose()

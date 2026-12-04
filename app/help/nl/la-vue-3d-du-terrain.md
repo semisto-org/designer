@@ -45,6 +45,8 @@ De **hekken** komen omhoog volgens hun type, zoals in hun fiche staat: palen en 
 
 **Röntgenzicht** maakt bomen, hekken en gebouwen doorzichtig maar houdt hun kleur: zo lees je de lagen achter een grote kroon, de haag achter het schuilhok. Ook een presentatiestap onthoudt het.
 
+**Silhouetten voor de schaal.** Kies in het tabblad **Weergave** een volwassene, een kind, een klas van 20, een ezel, een paard, een schaap of een kip en dan **Silhouetten neerzetten**: elke klik op de grond zet er een op ware grootte neer, een klik op een silhouet haalt het weg. Ze blijven op de kaart (laag met notities), in de stappen van **Presenteren** en in de gepubliceerde 3D: een klant ziet meteen dat een notelaar van 15 jaar boven zijn huis uitsteekt. Ook de doorsnede van het terrein toont een persoon van 1,75 m.
+
 ### De blokken en de Niva
 
 De achtergrond **Blokken** toont het terrein in kubussen van ongeveer 2 m, als een bouwspel: gras, paden, water en onderbegroeiing volgens het bodemgebruik, bomen en gebouwen op hun echte hoogte. Regen, zon en je elementen komen erop zoals op het reliëf.

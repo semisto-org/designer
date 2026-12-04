@@ -45,6 +45,8 @@ Les **clôtures** se lèvent selon leur type, noté dans leur fiche : poteaux et
 
 **Vue radiographie** rend transparents les arbres, les clôtures et les bâtiments, en gardant leurs couleurs : on lit les strates derrière une grande couronne, la haie derrière l'abri. Une étape de présentation la garde aussi.
 
+**Silhouettes pour l'échelle.** Dans l'onglet **Vue**, choisis un adulte, un enfant, une classe de 20, un âne, un cheval, un mouton ou une poule, puis **Poser des silhouettes** : chaque clic sur le sol en pose une à sa vraie taille, un clic sur une silhouette la retire. Elles restent sur la carte (calque des notes), dans les étapes de **Présenter** et dans la 3D publiée : un client voit tout de suite qu'un noyer de 15 ans dépasse sa maison. La coupe du terrain montre aussi une personne de 1,75 m.
+
 ### Les blocs et la Niva
 
 Le fond **Blocs** montre le terrain en cubes d'environ 2 m, comme un jeu de construction : herbe, chemins, eau et sous-bois d'après l'occupation du sol, arbres et bâtiments à leur vraie hauteur. La pluie, le soleil et tes éléments s'y posent comme sur le relief.

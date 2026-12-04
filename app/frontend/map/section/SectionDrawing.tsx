@@ -4,7 +4,7 @@ import { STRATA_COLORS } from '@/map/plants/strataColors'
 import type { Strata } from '@/types/plants'
 import { SECTION_COLORS as C, SECTION_WASHES as W } from './colors'
 import {
-  distanceTicks, groundPaths, isWaterCrossing, labelRows, midSentence, noonShadow, noonSunInSection, plantShape, sectionLayout, tallestAt,
+  distanceTicks, groundPaths, isWaterCrossing, labelRows, midSentence, noonShadow, noonSunInSection, PERSON_HEIGHT_M, personSpot, plantShape, sectionLayout, tallestAt,
   type SectionData, type SectionLayout, type SectionMoment, type SectionPlant,
 } from './section'
 
@@ -178,6 +178,9 @@ export const SectionDrawing = forwardRef<SVGSVGElement, { data: SectionData; mom
           )
         })}
 
+        {/* Someone standing there, at 1.75 m: the trees read at their size. */}
+        <Person x={x(personSpot(data))} foot={y(groundAt(personSpot(data)))} h={PERSON_HEIGHT_M * layout.sy} />
+
         {/* A and A′. */}
         {([0, data.lengthM] as const).map((d, i) => (
           <text key={d} x={x(d)} y={y(groundAt(d)) - 8} textAnchor={i ? 'end' : 'start'} fontFamily={SERIF} fontSize={17} fontWeight={700} fill={C.line}>
@@ -218,6 +221,27 @@ export const SectionDrawing = forwardRef<SVGSVGElement, { data: SectionData; mom
 const clip = (text: string, chars: number) => (text.length > chars ? `${text.slice(0, Math.max(10, Math.floor(chars) - 1))}…` : text)
 
 /** Points along the ground between two distances, for a shadow lying on it. */
+/** A person seen from the front, `h` pixels tall, standing at `x` on `foot`. */
+function Person({ x, foot, h }: { x: number; foot: number; h: number }): ReactNode {
+  if (h < 8) return null
+  const u = h / 1.75
+  const head = 0.115 * u
+  const top = foot - h
+  const shoulders = top + head * 2.15 + 0.02 * u
+  const hips = top + h * 0.53
+  const half = 0.19 * u
+  return (
+    <g fill={C.ink} opacity={0.8} aria-hidden="true">
+      <ellipse cx={x} cy={top + head + 0.01 * u} rx={head * 0.85} ry={head} />
+      <path d={`M${x - half} ${shoulders} L${x + half} ${shoulders} L${x + half * 0.85} ${hips} L${x - half * 0.85} ${hips} Z`} />
+      <path d={`M${x - half - 0.01 * u} ${shoulders + 0.02 * u} L${x - half + 0.04 * u} ${shoulders + 0.02 * u} L${x - half + 0.02 * u} ${hips + 0.04 * u} L${x - half - 0.04 * u} ${hips + 0.02 * u} Z`} />
+      <path d={`M${x + half + 0.01 * u} ${shoulders + 0.02 * u} L${x + half - 0.04 * u} ${shoulders + 0.02 * u} L${x + half - 0.02 * u} ${hips + 0.04 * u} L${x + half + 0.04 * u} ${hips + 0.02 * u} Z`} />
+      <path d={`M${x - half * 0.85} ${hips - 0.02 * u} L${x - 0.015 * u} ${hips - 0.02 * u} L${x - 0.03 * u} ${foot} L${x - half * 0.75} ${foot} Z`} />
+      <path d={`M${x + 0.015 * u} ${hips - 0.02 * u} L${x + half * 0.85} ${hips - 0.02 * u} L${x + half * 0.75} ${foot} L${x + 0.03 * u} ${foot} Z`} />
+    </g>
+  )
+}
+
 function shadowPoints(layout: SectionLayout, a: number, b: number): string {
   const from = Math.min(a, b)
   const to = Math.max(a, b)

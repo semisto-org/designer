@@ -14,6 +14,11 @@ module Collab
     # Paths and tracks keep their width: the plan draws them as a band of their true width.
     PATH_KINDS = %w[path track].freeze
     PATH_PROPERTIES = %w[width_m surface].freeze
+    # What the published 3D stands: fences by type and height, and the
+    # silhouettes set down for scale.
+    KIND_PROPERTIES = {
+      "fence" => %w[fence_type height_m], "paddock" => %w[fence_type height_m], "scale_figure" => %w[figure]
+    }.freeze
 
     def initialize(map, options)
       @map = map
@@ -145,6 +150,7 @@ module Collab
         }
         properties.merge!(feature.properties.to_h.slice(*EARTHWORK_PROPERTIES)) if EARTHWORK_KINDS.include?(feature.kind)
         properties.merge!(feature.properties.to_h.slice(*PATH_PROPERTIES)) if PATH_KINDS.include?(feature.kind)
+        properties.merge!(feature.properties.to_h.slice(*KIND_PROPERTIES[feature.kind])) if KIND_PROPERTIES.key?(feature.kind)
         properties["notes"] = feature.notes if @options["show_notes"]
         properties.merge!(situation(feature)) if @options["show_planned"] == true
         # Which variant an element belongs to, for the visitor's switch.

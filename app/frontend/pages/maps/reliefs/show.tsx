@@ -1,7 +1,7 @@
 import { Head, Link, router } from '@inertiajs/react'
 import clsx from 'clsx'
 import {
-  ArrowLeft, Camera, Sprout, CloudRain, Crosshair, Download, Eye, Loader2, Menu, Moon, MoonStar, Pause, Play, RotateCcw, Sun, SunMedium, X,
+  ArrowLeft, Camera, PersonStanding, Sprout, CloudRain, Crosshair, Download, Eye, Loader2, Menu, Moon, MoonStar, Pause, Play, RotateCcw, Sun, SunMedium, X,
 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { HelpButton } from '@/components/help/HelpButton'
@@ -42,6 +42,7 @@ import {
 } from '@/relief/format'
 import type { OverlayFeature, OverlayOptions } from '@/relief/overlay'
 import { ChoiceGroup, GradientLegend, SectionTitle, Slider, Toggle } from '@/relief/ui'
+import { FIGURE_KINDS, type FigureKind } from '@/relief/figures'
 import type { MapData, MapFeature } from '@/types'
 import type { LandcoverClassData, ReliefOverview, SoilModel, TerrainGridData } from '@/types/relief'
 import { cameraFlash } from '@/map/presentation/flash'
@@ -250,6 +251,11 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
 
   // ---- Planting in 3D: a plant of the palette (or one of the map's) carried to its place.
   const [plantTool, setPlantTool] = useState<PlantTool | null>(null)
+  // « Silhouettes pour l'échelle »: the figure chosen, and whether clicks set it down.
+  const [figure, setFigure] = useState<FigureKind>('adult')
+  const [figurePlacing, setFigurePlacing] = useState(false)
+  const figureRef = useRef<{ kind: FigureKind; placing: boolean }>({ kind: 'adult', placing: false })
+  figureRef.current = { kind: figure, placing: figurePlacing }
   const [lastPlanted, setLastPlanted] = useState<LastPlanted | null>(null)
   const [stationReady, setStationReady] = useState(false)
   const plantToolRef = useRef(plantTool)
@@ -748,6 +754,10 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
       await putDown(event)
       return
     }
+    if (figureRef.current.placing) {
+      await placeFigure(event)
+      return
+    }
     if (controller.current?.nivaPlacing) {
       controller.current.placeNiva(event)
       setProbe(null)
@@ -901,6 +911,49 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [waterKind])
+
+  /** A click while setting silhouettes down: one stands there, or the one clicked goes. */
+  async function placeFigure(event: React.PointerEvent) {
+    const c = controller.current
+    if (!c || saving.current) return
+    const hit = c.figureAt(event)
+    const point = hit == null ? c.groundPoint(event) : null
+    if (hit == null && !point) return
+    saving.current = true
+    try {
+      if (hit != null) {
+        await api(`/maps/${map.id}/features/${hit}`, { method: 'DELETE' })
+        featureList.current = featureList.current.filter((f) => f.properties.id !== hit)
+      } else if (point) {
+        const saved = await api<MapFeature>(`/maps/${map.id}/features`, {
+          method: 'POST',
+          body: { feature: { layer: 'notes', kind: 'scale_figure', geometry: { type: 'Point', coordinates: [point.lng, point.lat] }, properties: { figure: figureRef.current.kind } } },
+        })
+        featureList.current = [...featureList.current, saved]
+      }
+      c.setFeatures(shownOf(featureList.current))
+    } catch {
+      toast(t('relief.page.view.figures_failed'), { tone: 'error' })
+    } finally {
+      saving.current = false
+    }
+  }
+
+  function toggleFigures() {
+    if (figurePlacing) return setFigurePlacing(false)
+    stopPlantTool()
+    closeWater()
+    // The silhouettes stand with the map's elements.
+    if (view && !view.features) updateView({ features: true })
+    setFigurePlacing(true)
+  }
+
+  useEffect(() => {
+    if (!figurePlacing) return
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') setFigurePlacing(false) }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [figurePlacing])
 
   /** A building's roof changed or a neighbour was taken over: the 3D follows, and its card. */
   function onFeature(feature: MapFeature) {
@@ -1202,7 +1255,7 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
                           <p className="text-sm text-loam-600">{t('relief.planting.section_intro')}</p>
                           <Button
                             variant={plantTool ? 'primary' : 'secondary'} size="sm" className="w-full" aria-pressed={!!plantTool}
-                            onClick={() => (plantTool ? stopPlantTool() : (closeWater(), setPlantTool({ step: 'choose' })))}
+                            onClick={() => (plantTool ? stopPlantTool() : (closeWater(), setFigurePlacing(false), setPlantTool({ step: 'choose' })))}
                           >
                             <Sprout className="h-4 w-4" />{t('relief.planting.start')}
                           </Button>
@@ -1210,6 +1263,26 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
                       ) : null}
                     />
                   )}
+                  figures={canEdit && !presenting ? (
+                    <div className="space-y-2">
+                      <SectionTitle>{t('relief.page.view.figures')}</SectionTitle>
+                      <p className="text-sm text-loam-600">{t('relief.page.view.figures_intro')}</p>
+                      <ChoiceGroup
+                        value={figure}
+                        columns={4}
+                        label={t('relief.page.view.figures')}
+                        onChange={setFigure}
+                        choices={FIGURE_KINDS.map((kind) => ({ value: kind, label: t(`relief.page.view.figure_kinds.${kind}`) }))}
+                      />
+                      <Button
+                        variant={figurePlacing ? 'primary' : 'secondary'} size="sm" className="w-full" aria-pressed={figurePlacing}
+                        onClick={toggleFigures}
+                      >
+                        <PersonStanding className="h-4 w-4" />{t(figurePlacing ? 'relief.page.view.figures_stop' : 'relief.page.view.figures_start')}
+                      </Button>
+                      {figurePlacing && <p className="text-sm text-loam-600">{t('relief.page.view.figures_placing')}</p>}
+                    </div>
+                  ) : null}
                   niva={(
                     <NivaSection
                       info={niva}
@@ -1423,7 +1496,7 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
 
 // ---- View tab -------------------------------------------------------------------
 
-function ViewTab({ view, update, terrain, zRange, landcoverClasses, buildings, onReset, onTop, scenario, growth, niva }: {
+function ViewTab({ view, update, terrain, zRange, landcoverClasses, buildings, onReset, onTop, scenario, growth, figures, niva }: {
   view: ViewState
   update: (patch: Partial<ViewState>) => void
   terrain: TerrainGridData
@@ -1434,6 +1507,7 @@ function ViewTab({ view, update, terrain, zRange, landcoverClasses, buildings, o
   onTop: () => void
   scenario: ReactNode
   growth: ReactNode
+  figures: ReactNode
   niva: ReactNode
 }) {
   const bases: BaseLayer[] = [
@@ -1525,6 +1599,7 @@ function ViewTab({ view, update, terrain, zRange, landcoverClasses, buildings, o
       </div>
 
       {growth}
+      {figures}
       {niva}
     </>
   )

@@ -70,6 +70,7 @@ nl:
       socket: Stopcontact
       tap: Kraan
       note_point: Notitie
+      scale_figure: Silhouet
       season_sign: Seizoensteken
       sketch: Schets
       sector: Sector
@@ -95,6 +96,7 @@ nl:
       out_of_range: "%{field} van « %{kind} » moet tussen %{min} en %{max} %{unit} liggen."
       invalid_value: "%{field} van « %{kind} » is niet geldig."
     fields:
+      figure: Wie
       above_ground_m: Hoogte boven de grond
       hinge: Niveau van het plateau
       level_m: Peil (hoogte)
@@ -184,6 +186,7 @@ nl:
       people: Inwonersequivalenten
       runoff_pct: Deel van de regen dat wordt opgevangen
     options:
+      figure: { adult: Volwassene, child: Kind, group: Klas van 20, donkey: Ezel, horse: Paard, sheep: Schaap, chicken: Kip }
       spillway_lining: { stones: Breuksteen, grass: Begraasd, concrete: Beton, pipe: Buis }
       hinge:
         upper: "Aan de bovenrand: alles in aanvulling"
