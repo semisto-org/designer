@@ -1,6 +1,7 @@
 import { Check, Compass, ExternalLink, MapPin, Pencil, Plus, Search, Table2, Trash2, X } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Button } from '@/components/ui/Button'
+import { SuggestionsSheet } from '@/palette/Suggestions'
 import { Field, Input, Select, Textarea } from '@/components/ui/Field'
 import { strataLabel } from '@/components/plants/format'
 import { api, ApiError } from '@/lib/api'
@@ -9,7 +10,7 @@ import { useEditor } from '@/map/editor/EditorContext'
 import { PaletteDrafts } from '@/map/plants/PaletteDrafts'
 import { byHardiness, hardinessHere, matchesPalette, type Hardiness } from '@/map/plants/paletteSearch'
 import { ProposeSpecies } from '@/map/plants/ProposeSpecies'
-import { setPlacing, setPlanting, usePlanting } from '@/map/plants/store'
+import { loadPlanting, setPlacing, setPlanting, usePlanting } from '@/map/plants/store'
 import { STRATA_COLORS, StrataDot } from '@/map/plants/strata'
 import { SuccessionBalance } from '@/map/plants/SuccessionBalance'
 import {
@@ -33,6 +34,8 @@ export default function PalettePanel() {
   const [catalogueAsked, setCatalogueAsked] = useState(false)
   const [results, setResults] = useState<SpeciesSummary[] | null>(null)
   const [editing, setEditing] = useState<number | null>(null)
+  // « Suggestions pour ce terrain », over the map as over the palette's table.
+  const [suggesting, setSuggesting] = useState(false)
   const zone = data?.zone ?? null
   const q = query.trim()
 
@@ -135,6 +138,13 @@ export default function PalettePanel() {
 
   return (
     <div className="space-y-5 text-sm">
+      {suggesting && (
+        <SuggestionsSheet
+          mapId={mapId} canEdit={editor.canEdit} inPalette={paletteSpecies}
+          onAdded={async (name) => { await loadPlanting(mapId, { force: true }); editor.notify(t('palette.added', { name })) }}
+          onClose={() => setSuggesting(false)}
+        />
+      )}
       <p className="text-sm text-loam-500">{t('palette.intro')}</p>
       {!editor.canEdit && <p className="rounded-lg bg-loam-50 p-2 text-sm text-loam-600">{t('palette.read_only')}</p>}
       {data.paletteDrafts && data.paletteDrafts.length > 0 && <PaletteDrafts drafts={data.paletteDrafts} />}
@@ -152,9 +162,9 @@ export default function PalettePanel() {
           />
         </div>
         {!q && editor.canEdit && (
-          <a href={`/maps/${mapId}/palette?suggestions=1`} className="inline-flex items-center gap-1.5 text-sm font-medium text-leaf-800 hover:underline">
+          <Button variant="ghost" size="sm" className="px-0 text-leaf-800" onClick={() => setSuggesting(true)}>
             <Compass className="h-4 w-4" aria-hidden />{t('palette.suggestions_link')}
-          </a>
+          </Button>
         )}
       </div>
 
