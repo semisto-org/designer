@@ -108,4 +108,3 @@ class Wind::ShelterTest < ActiveSupport::TestCase
     assert_equal (shelter[:height_m] * 10).round, shelter[:reach_m]
   end
 end
-
