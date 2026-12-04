@@ -57,6 +57,18 @@ fr:
       in_ground:
         one: "%{count} plant en terre dans les jardins"
         other: "%{count} plants en terre dans les jardins"
+    silhouette:
+      title: "À taille adulte"
+      alt: "La plante adulte, %{height} m de haut et %{spread} m de large, à côté d'une personne, avec ses racines sous le sol."
+      caption: "Adulte : %{height} m de haut, %{spread} m de large, à côté d'une personne de %{person} m."
+      roots: "Racines %{type}, en schéma : leur profondeur dépend du sol."
+      roots_unknown: "Le catalogue ne connaît pas encore ses racines : le pointillé n'est qu'une idée."
+      root_types:
+        taproot: "pivotantes"
+        deep: "profondes"
+        fibrous: "fasciculées"
+        spreading: "traçantes"
+        shallow: "superficielles"
     show:
       back: "Retour au catalogue"
       common_names: "Aussi appelée"

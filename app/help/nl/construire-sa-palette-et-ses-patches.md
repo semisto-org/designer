@@ -48,6 +48,10 @@ Terwijl je de Latijnse naam typt, controleert Terranova hem bij GBIF, de wereldw
 
 De plant komt meteen in je plantenlijst. Het team van Semisto leest daarna elke nieuwe soort na voor ze opengesteld wordt voor andere tuinen: tot dan zien alleen jij en de mensen van deze kaart ze, met de vermelding **na te lezen**. De waarden die je ingevuld hebt, blijven op haar fiche gemarkeerd als **na te kijken**.
 
+## De plant volgroeid
+
+Op de fiche van een soort, en op de fiche van een plant op de kaart, tekent **Volgroeid** (« À taille adulte ») de volgroeide plant naast een persoon van 1,75 m, met haar wortels onder de grondlijn. De hoogte, de breedte en de vorm van de kroon komen uit de catalogus. De wortels zijn een schema van hun type (penwortel, kruipend, oppervlakkig…): hoe diep ze echt gaan, hangt af van je bodem. Kent de catalogus hun type nog niet, dan staan ze in stippellijn. Ga voor het planten ter plaatse kijken en stel je haar op die grootte voor: wat zal ze raken, wat zal haar schaduw bedekken?
+
 ## Waar de informatie vandaan komt
 
 Elke soortfiche zegt **waar elke waarde vandaan komt**: haar bron, en een status **gecontroleerd**, **na te kijken** of **niet ingevuld**. « Na te kijken » betekent dat de waarde uit een catalogus overgenomen is zonder dat iemand ze gecontroleerd heeft: kijk er even naar voor je plant. Komt een waarde van PFAF, dan noemt de fiche PFAF als bron. Zegt PFAF alleen hetzelfde als een andere bron, dan houdt de waarde haar eigen bron en voegt de fiche « vergeleken met PFAF » toe: PFAF dient om te vergelijken, het controleert op zichzelf geen waarde.

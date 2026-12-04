@@ -14,6 +14,7 @@ import { t } from '@/lib/i18n'
 import { STRATA_COLORS } from '@/map/plants/strata'
 import { AUTUMN_COLORS, BARK_COLORS, FLOWER_COLORS, FOLIAGE_TONES, FRUIT_COLORS } from '@/relief/plantLook'
 import type { CatalogueRegion, LookTrait, ObservationStats, Provenance, SharedPlace, SpeciesPlantings, SpeciesSheet } from '@/types/plants'
+import { PlantSilhouette } from '@/components/plants/PlantSilhouette'
 
 /** The look the 3D gives the plant, with the swatch it paints (relief/plantLook.ts). */
 const LOOK_ROWS: { trait: LookTrait; field: string; swatches?: Record<string, string> }[] = [
@@ -104,6 +105,13 @@ export default function PlantShow({ species: s, observations, plantings, region,
         <Section title={t('propagation.shared.title')} className="lg:col-span-2">
           <SharedPlantingsSection places={sharedPlantings} plantName={s.commonName ?? s.latinName} speciesId={s.id} materials={materials} />
         </Section>
+
+        {s.heightMaxM != null && <Section title={t('plants.silhouette.title')} className="lg:col-span-2">
+          <PlantSilhouette
+            plant={{ strata: s.strata, plantType: s.plantType, heightM: s.heightMaxM, spreadM: s.spreadMaxM ?? s.crownM, crownForm: s.crownForm, rootSystem: s.rootSystem }}
+            className="mx-auto max-w-xl"
+          />
+        </Section>}
 
         <Section list title={t('plants.show.sections.habit')}>
           <Row label={t('plants.fields.plant_type')} value={s.plantType && vocab('plant_type', s.plantType)} provenance={p('plant_type')} />

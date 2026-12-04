@@ -48,6 +48,10 @@ Pendant que tu tapes le nom latin, Terranova le vérifie auprès de GBIF, la ré
 
 La plante rejoint ta palette tout de suite. L'équipe de Semisto relit ensuite chaque nouvelle espèce avant de l'ouvrir aux autres jardins : d'ici là, toi et les personnes de cette carte êtes seuls à la voir, avec la mention **à relire**. Les valeurs que tu as saisies restent marquées **à vérifier** sur sa fiche.
 
+## La plante à taille adulte
+
+Sur la fiche d'une espèce, et sur la fiche d'un plant posé sur la carte, **À taille adulte** dessine la plante grandie à côté d'une personne de 1,75 m, avec ses racines sous la ligne du sol. La hauteur, la largeur et la forme de la couronne viennent du catalogue. Les racines sont un schéma de leur type (pivotantes, traçantes, superficielles…) : leur vraie profondeur dépend de ton sol. Quand le catalogue ne connaît pas encore leur type, elles sont en pointillé. Avant de planter, va sur place et imagine-la à cette taille : qu'est-ce qu'elle touchera, que couvrira son ombre ?
+
 ## D'où viennent les informations
 
 Chaque fiche d'espèce dit **d'où vient chaque valeur** : sa source, et un statut **vérifiée**, **à vérifier** ou **non renseignée**. « À vérifier » veut dire que la valeur a été reprise d'un catalogue sans être contrôlée par une personne : jettes-y un œil avant de planter. Quand une valeur vient de PFAF, la fiche cite PFAF comme source. Quand PFAF dit seulement la même chose qu'une autre source, la valeur garde sa source et la fiche ajoute « recoupée avec PFAF » : PFAF sert à recouper, il ne vérifie pas une valeur à lui seul.

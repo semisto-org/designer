@@ -54,6 +54,18 @@ nl:
       in_ground:
         one: "%{count} plant in de grond in de tuinen"
         other: "%{count} planten in de grond in de tuinen"
+    silhouette:
+      title: Volgroeid
+      alt: "De volgroeide plant, %{height} m hoog en %{spread} m breed, naast een persoon, met haar wortels onder de grond."
+      caption: "Volgroeid: %{height} m hoog, %{spread} m breed, naast een persoon van %{person} m."
+      roots: "Wortels: %{type}, als schema: hoe diep ze gaan, hangt af van de bodem."
+      roots_unknown: "De catalogus kent haar wortels nog niet: de stippellijn is maar een idee."
+      root_types:
+        taproot: penwortel
+        deep: diep
+        fibrous: bundelvormig
+        spreading: kruipend
+        shallow: oppervlakkig
     show:
       back: Terug naar de catalogus
       common_names: Ook genoemd
