@@ -13,6 +13,7 @@ import { photoUrl } from '@/map/photos/format'
 import { photoActions } from '@/map/photos/store'
 import type { ChatDocument, CommentData, Mentionable } from '@/types/collab'
 import { AgentByline, AgentWorking } from '../AgentMarks'
+import { ApplauseButton } from '../ApplauseButton'
 import { Avatar } from '../Avatar'
 import { ownActionsClass, revealOnTap } from '../ownActions'
 import { geometryCenter } from '../geometry'
@@ -152,16 +153,7 @@ export function ChatMessage({ comment, members, highlighted, editing, busy, onEd
 
         {!editing && (
           <div className="mt-1 flex items-center gap-1 text-sm text-loam-500">
-            <ChipButton
-              onClick={onApplaud}
-              pressed={comment.applause.mine}
-              aria-label={t(comment.applause.mine ? 'collab.comments.unapplaud' : 'collab.comments.applaud')}
-              title={comment.applause.names.length ? comment.applause.names.join(', ') : t('collab.comments.applaud')}
-              className={clsx('!py-0.5', !comment.applause.mine && '!bg-transparent !ring-0 hover:!bg-humus-50')}
-            >
-              <span aria-hidden="true">👏</span>
-              {comment.applause.count > 0 && <span>{comment.applause.count}</span>}
-            </ChipButton>
+            <ApplauseButton applause={comment.applause} onApplaud={onApplaud} />
             {ownActions && (
               <span className={clsx('flex items-center gap-1', ownActionsClass(revealed))}>
                 {comment.canEdit && <IconButton size="sm" label={t('common.edit')} onClick={onEdit}><Pencil /></IconButton>}

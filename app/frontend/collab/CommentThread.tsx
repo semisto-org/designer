@@ -1,5 +1,6 @@
 import { Bell, BellOff, Pencil, Trash2 } from 'lucide-react'
 import { AgentByline, AgentWorking } from './AgentMarks'
+import { ApplauseButton } from './ApplauseButton'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { api, ApiError } from '@/lib/api'
 import { t } from '@/lib/i18n'
@@ -183,17 +184,7 @@ export function CommentThread({ type, id, emptyHint }: { type: ThreadType; id: n
                 {editing !== comment.id && <AgentWorking run={comment.agentRun} />}
                 {editing !== comment.id && (
                   <div className="mt-1 flex items-center gap-1 text-xs text-loam-500">
-                    <button
-                      type="button"
-                      onClick={() => void applaud(comment)}
-                      aria-pressed={comment.applause.mine}
-                      aria-label={t(comment.applause.mine ? 'collab.comments.unapplaud' : 'collab.comments.applaud')}
-                      title={comment.applause.names.length ? comment.applause.names.join(', ') : t('collab.comments.applaud')}
-                      className={'inline-flex items-center gap-1 rounded-full px-2 py-1 hover:bg-humus-50 ' + (comment.applause.mine ? 'bg-humus-100 text-humus-700' : '')}
-                    >
-                      <span aria-hidden="true">👏</span>
-                      {comment.applause.count > 0 && <span>{comment.applause.count}</span>}
-                    </button>
+                    <ApplauseButton applause={comment.applause} onApplaud={() => void applaud(comment)} />
                     {(comment.canEdit || comment.canDelete) && (
                       <span className={'flex items-center gap-1 ' + ownActionsClass(revealed === comment.id)}>
                         {comment.canEdit && (
