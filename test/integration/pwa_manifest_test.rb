@@ -11,6 +11,17 @@ class PwaManifestTest < ActionDispatch::IntegrationTest
     manifest["icons"].each { |icon| assert Rails.public_path.join(icon["src"].delete_prefix("/")).file?, icon["src"] }
   end
 
+  test "another format of the manifest is not found instead of failing" do
+    get "/manifest.js"
+    assert_response :not_found
+  end
+
+  test "the manifest without an extension is the JSON one" do
+    get "/manifest"
+    assert_response :success
+    assert_equal "Semisto Terranova", response.parsed_body["name"]
+  end
+
   test "the layout links the app icons" do
     get "/"
     %w[/favicon-32.png /icon.svg /apple-touch-icon.png].each do |path|
