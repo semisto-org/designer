@@ -128,15 +128,19 @@ export type PhotoRenderingsState = ReturnType<typeof usePhotoRenderings>
  * month's quota stands in the way.
  */
 export function MagicWandButton({ renderings, hasSketch, onClick }: { renderings: PhotoRenderingsState; hasSketch: boolean; onClick: () => void }) {
-  // Not available or not in the plan: still shown, greyed with the reason, so it never seems to vanish (Eric).
+  // Not available or not in the plan: still shown, greyed, so it never seems
+  // to vanish (Eric); a click opens the dialog, which says why (a disabled
+  // button stayed silent, and a tablet shows no tooltip).
   if (!renderings.info || renderings.waiting.length > 0) return null
+  const blocked = renderings.blocked != null
   return (
     <button
-      type="button" onClick={onClick} disabled={renderings.blocked != null}
+      type="button" onClick={onClick} aria-disabled={blocked || undefined}
       title={renderings.blocked ?? t('photo_renderings.open_hint')}
       className={clsx(
         'group inline-flex items-center gap-2 rounded-full bg-white py-2 pl-3 pr-4 text-sm font-semibold text-loam-950 shadow-lg shadow-black/30 ring-1 ring-humus-200',
-        'transition-transform duration-300 hover:-translate-y-0.5 hover:bg-humus-50 focus-visible:outline-2 focus-visible:outline-humus-300 disabled:opacity-60 disabled:hover:translate-y-0',
+        'transition-transform duration-300 hover:bg-humus-50 focus-visible:outline-2 focus-visible:outline-humus-300',
+        blocked ? 'opacity-60' : 'hover:-translate-y-0.5',
       )}
     >
       <span className={clsx('grid h-7 w-7 place-items-center rounded-full bg-humus-100 text-humus-700', hasSketch && 'motion-safe:animate-[wand_2.4s_ease-in-out_infinite]')}>
@@ -228,6 +232,10 @@ export function RenderDialog({ renderings, sketch, onClose }: {
             <Textarea rows={2} maxLength={INSTRUCTIONS_MAX} value={instructions} placeholder={t('photo_renderings.instructions_placeholder')}
               onChange={(e) => setInstructions(e.target.value)} />
           </Field>
+        )}
+
+        {renderings.blocked && (
+          <p role="status" className="rounded-xl bg-humus-100 px-3 py-2 text-sm font-medium text-humus-900">{renderings.blocked}</p>
         )}
 
         <div className="flex flex-wrap items-center gap-3">
