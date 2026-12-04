@@ -58,3 +58,7 @@ Each plant already placed has its own sun count: `get_site_data` (topic `sun`, `
 ## Budget
 
 The Budget view of the « Palette végétale » prices what is still to buy: a unit price, a size (calibre or container) and a supplier per species, and the number of plants aimed at. When the person gives you a nursery quote, a delivery note or a spreadsheet, note them with `update_palette_budget` (directly, not as drafts); `palette_budget` in `get_map` then gives what is left to buy and the whole. Only write prices the person gave you or that come from a source the person handed you, never estimated ones. A tight budget is a design input, not an afterthought: young bare-root plants cost less and often establish better, and pioneers grown from cuttings or seed cost almost nothing.
+
+## Climbers need something to climb
+
+A climber (strata `vine`: kiwi, grape, hop, clematis…) placed on the map should name what it climbs on in its `climbs_on` property: the id of a `climber_support` (layer structures; `support_type` concrete_mesh, trellis, wires, pergola, post or arch, with its `height_m`), a tree (`plant` or `existing_tree`), a building, a wall or a fence of the same map. Prefer what is already there (an old tree, a south-facing wall) over a new structure, and ask the person to go and look on site. Propose the support with `propose_features` and link the climber with `propose_feature_updates`. A climber with no support is listed among the planting alerts; the 3D view grows it up to its support's height (about 70 % of a tree's).

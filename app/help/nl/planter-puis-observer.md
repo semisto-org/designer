@@ -82,6 +82,14 @@ Klik op de computer op een geplande plant of inrichting (een halve maan, een poe
 
 De toets raakt nooit wat al op het terrein staat: een plant in de grond heeft een datum, een dagboek, misschien oogsten; een gegraven poel hoort bij de plek. Moet het echt weg, ga dan via zijn fiche.
 
+## Een klimplant en haar steun
+
+Een klimplant (kiwi, druif, hop, clematis…) heeft iets nodig om op te klimmen. Op haar fiche stelt het onderdeel « Klimt op » voor wat binnen 6 m staat: een steun, een boom, een gebouw, een muur of een omheining. Kies waar ze op zal klimmen.
+
+Past er niets, dan tekent « Haar steun tekenen » met één lijn een **Klimsteun**: bouwstaalmat, latwerk, gespannen draden. Voor een pergola, een paal of een boog neem je het element « Klimsteun » bij de structuren. De hoogte telt: de 3D-weergave laat de klimplant tot daar klimmen, of tot ongeveer twee derde van een boom.
+
+Een klimplant die nergens op klimt, wordt gemeld in de waarschuwingen van het palet. Kijk voor je iets bouwt ter plaatse wat haar al kan dragen: een oude stam, een muur op het zuiden.
+
 ## Het plantdagboek bijhouden
 
 Zodra de plant gemarkeerd is, verschijnt de sectie **Plantdagboek** in zijn fiche. Elke notitie komt bij de vorige zonder ze te wissen: het is de geschiedenis van deze plant, jaar na jaar.

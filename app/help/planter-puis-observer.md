@@ -82,6 +82,14 @@ Sur ordinateur, clique sur un plant ou un aménagement en projet (une demi-lune,
 
 La touche ne touche jamais ce qui est déjà sur le terrain : un plant en terre porte une date, un journal, peut-être des récoltes ; une mare creusée fait partie du lieu. S'il faut vraiment le retirer, passe par sa fiche.
 
+## Une grimpante et son support
+
+Une grimpante (kiwi, vigne, houblon, clématite…) a besoin de quelque chose pour monter. Sur sa fiche, la section « Grimpe sur » propose ce qui se trouve à moins de 6 m : un support, un arbre, un bâtiment, un mur ou une clôture. Choisis celui qu'elle prendra.
+
+Si rien ne convient, « Dessiner son support » trace un **Support de grimpante** d'un trait : grillage à béton, treillage, fils tendus. Pour une pergola, un poteau ou une arche, prends l'élément « Support de grimpante » dans les structures. Sa hauteur compte : la vue 3D fait monter la grimpante jusque-là, ou jusqu'aux deux tiers environ d'un arbre.
+
+Une grimpante qui ne grimpe sur rien est signalée dans les alertes de la palette. Avant de construire, va voir sur place ce qui peut déjà la porter : un vieux tronc, un mur exposé au sud.
+
 ## Tenir le journal du plant
 
 Une fois le plant marqué, la section **Journal du plant** apparaît dans sa fiche. Chaque note s'ajoute aux précédentes sans les effacer : c'est l'histoire de ce plant, année après année.
