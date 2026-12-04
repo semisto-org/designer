@@ -1,3 +1,4 @@
+import { INK_SOURCE } from '@/map/ink/layer'
 import type { Feature, Geometry, Polygon } from 'geojson'
 import type {
   ExpressionSpecification,
@@ -118,6 +119,10 @@ const inRender = expr(IN_PRESENT_RENDER)
 const planLook = expr(IN_PLAN_LOOK)
 const drawnView = expr(IN_DRAWN_VIEW)
 const isTechnical = expr(['in', ['get', 'kind'], ['literal', RENDER_HIDDEN_KINDS]])
+// A sketch drawn with the pen engine (map/ink) carries its strokes: the ink
+// layer paints them with their pressure; its plain line only shows, faint,
+// while the sketch is selected.
+const inkedLine = expr(['case', ['==', ['get', 'inked'], true], ['case', selected, 0.35, 0], 1])
 const visibleFactor = expr(['*',
   ['case', editing, 0, ['all', inRender, isTechnical], 0, isDraft, 0.5, ['all', isPlannedElement, ['!', planLook]], PLANNED_OPACITY, isToRemove, TO_REMOVE_OPACITY, 1],
   ['case', selected, 1, GROUND_IN_PROJECT_FACTOR],
@@ -248,7 +253,7 @@ function drawingLayers(latitude: number): LayerSpecification[] {
       paint: {
         'line-color': byKind((e) => e.line?.casing, '#ffffff', cased),
         'line-width': zoomScaled(expr(['+', lineWidth, 3]), [[14, 0.4], [18, 1], [21, 1.6]], 2),
-        'line-opacity': expr(['*', 0.9, visibleFactor, ['case', isRibbon, 0, 1]]),
+        'line-opacity': expr(['*', 0.9, visibleFactor, inkedLine, ['case', isRibbon, 0, 1]]),
       },
     },
     {
@@ -267,7 +272,7 @@ function drawingLayers(latitude: number): LayerSpecification[] {
             ['+', ['*', ['case', isPolygon, ['min', lineWidth, 2.5], lineWidth], factor], ['case', selected, 2, 0]]]])]),
         'line-blur': expr(['case', ['all', planLook, isWater, isPolygon], 0.8, ['all', planLook, isHedge], 2, 0]),
         // A path is its ribbon; only what the project takes away keeps its dotted line on it.
-        'line-opacity': expr(['*', lineOpacity, visibleFactor, ['case', ['all', planLook, isRibbon], 0, ['all', isRibbon, ['!', isToRemove]], 0, ['all', planLook, isPolygon, ['!', isWater]], ['case', selected, 1, 0.5], 1]]),
+        'line-opacity': expr(['*', lineOpacity, visibleFactor, inkedLine, ['case', ['all', planLook, isRibbon], 0, ['all', isRibbon, ['!', isToRemove]], 0, ['all', planLook, isPolygon, ['!', isWater]], ['case', selected, 1, 0.5], 1]]),
         'line-dasharray': plannedDash as never,
       },
     },
@@ -566,7 +571,8 @@ export function applyLayerVisibility(
   const tag = options.tag ? tagFilter(options.tag) : null
   const key = `${options.activeOnly ? 'active:' : ''}${moment ? `m=${JSON.stringify(moment)}:` : ''}${variant ? `v=${options.variant}:` : ''}${tag ? `t=${options.tag}:` : ''}${[...hidden].sort().join(',')}|${[...hiddenKinds].sort().join(',')}|${hiddenIds.join(',')}`
   for (const id of map.getLayersOrder()) {
-    if (map.getLayer(id)?.source !== FEATURES_SOURCE) continue
+    const source = map.getLayer(id)?.source
+    if (source !== FEATURES_SOURCE && source !== INK_SOURCE) continue
     let entry = store.get(id)
     const current = map.getFilter(id) ?? null
     // New layer, or one whose filter was replaced since (a style reload…): start again from its filter.

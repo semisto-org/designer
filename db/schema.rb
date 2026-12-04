@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_090000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -1932,6 +1932,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_120000) do
     t.index ["user_id"], name: "index_site_visits_on_user_id"
   end
 
+  create_table "sketch_layers", force: :cascade do |t|
+    t.bigint "map_id", null: false
+    t.bigint "created_by_id"
+    t.string "name", null: false
+    t.integer "position", default: 0, null: false
+    t.float "opacity", default: 1.0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_by_id"], name: "index_sketch_layers_on_created_by_id"
+    t.index ["map_id"], name: "index_sketch_layers_on_map_id"
+  end
+
   create_table "soil_samples", force: :cascade do |t|
     t.bigint "map_id", null: false
     t.bigint "created_by_id"
@@ -2418,6 +2430,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_120000) do
   add_foreign_key "site_visits", "map_documents", on_delete: :nullify
   add_foreign_key "site_visits", "maps", on_delete: :cascade
   add_foreign_key "site_visits", "users", on_delete: :nullify
+  add_foreign_key "sketch_layers", "maps", on_delete: :cascade
+  add_foreign_key "sketch_layers", "users", column: "created_by_id", on_delete: :nullify
   add_foreign_key "soil_samples", "maps"
   add_foreign_key "soil_samples", "users", column: "created_by_id", on_delete: :nullify
   add_foreign_key "storage_readings", "map_features", on_delete: :cascade

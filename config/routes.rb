@@ -262,6 +262,7 @@ Rails.application.routes.draw do
       resource :water_settings, only: :update
       resources :water_sources, only: %i[index create update destroy]
       resources :water_links, only: :show
+      resources :sketch_layers, only: %i[index create update destroy]
       resources :plan_images, only: %i[index create update destroy] do
         get :image, on: :member
       end

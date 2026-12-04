@@ -34,6 +34,7 @@ module Mcp
           elements: element_counts(map),
           tags: tag_counts(map),
           variants: variants(map),
+          sketch_layers: sketch_layers(map),
           design_phases: design_phases(map),
           palette: palette(map),
           palette_budget: palette_budget(map),
@@ -538,6 +539,14 @@ module Mcp
         # The project variants (« Projet 1 », « Projet 2 »): each keeps its
         # own elements, the common project is in all; the retained one is
         # what the palette, the offer, the implementation plan and the 3D count.
+        # « Calques de croquis »: named sheets of freehand ink.
+        def sketch_layers(map)
+          layers = map.sketch_layers.to_a
+          return nil if layers.empty?
+          counts = SketchLayer.sketch_counts(map)
+          { list: layers.map { |l| { id: l.id, name: l.name, sketches: counts.fetch(l.id, 0), opacity: l.opacity } }, note: t("notes.sketch_layers") }
+        end
+
         def variants(map)
           own = map.features.where.not(status: "rejected").where.not(variant_id: nil).group(:variant_id).count
           homonyms = variant_tag_homonyms(map)

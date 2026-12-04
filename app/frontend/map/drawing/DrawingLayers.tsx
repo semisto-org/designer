@@ -17,6 +17,8 @@ import { momentFilter } from '@/map/time/moment'
 import { DESIGN_MODE_STATE } from '@/map/scenario'
 import { renderHiddenLayers, usePresentRender } from '@/map/presentation/render'
 import { shownVariantId, useVariants } from '@/map/variants/store'
+import { setInkOpacities } from '@/map/ink/layer'
+import { hiddenSketchIds, sketchLayers, useSketchLayers } from '@/map/ink/sketchLayers'
 
 /**
  * Overlay without UI: styles the library elements on the editor map, keeps
@@ -34,11 +36,24 @@ export default function DrawingLayers() {
   const hiddenKinds = useDrawingState((s) => s.hiddenKinds)
   const hiddenStrata = useDrawingState((s) => s.hiddenStrata)
   const { data: planting } = usePlanting(editor.map.id)
+  // « Calques de croquis »: the sheets this viewer hides, and each sheet's opacity.
+  const hiddenSheets = useSketchLayers((s) => s.hidden)
+  const sheets = useSketchLayers((s) => s.layers)
   const hiddenIds = useMemo(
     // Until the planting data is there, no strata is known: hide nothing rather than every plant.
-    () => (planting ? hiddenPlantIds(editor.features, hiddenStrata, (f) => plantStrata(f as MapFeature, planting)) : []),
-    [editor.features, hiddenStrata, planting],
+    () => [
+      ...(planting ? hiddenPlantIds(editor.features, hiddenStrata, (f) => plantStrata(f as MapFeature, planting)) : []),
+      ...hiddenSketchIds(editor.features, hiddenSheets),
+    ],
+    [editor.features, hiddenStrata, planting, hiddenSheets],
   )
+  useEffect(() => {
+    void sketchLayers.load(editor.map.id)
+  }, [editor.map.id])
+  const opacities = useMemo(() => Object.fromEntries(sheets.map((l) => [l.id, l.opacity])), [sheets])
+  const latestOpacities = useRef(opacities)
+  latestOpacities.current = opacities
+  useEffect(() => setInkOpacities(map, opacities), [map, opacities, editor.features])
   const options = { moment, variant, tag, hiddenKinds, hiddenIds }
   const latest = useRef(options)
   latest.current = options
@@ -65,6 +80,7 @@ export default function DrawingLayers() {
     const ensure = () => { cancel(); cancel = whenStyleReady(map, () => {
       if (map.getGlobalState?.()[DESIGN_MODE_STATE] !== mode.current) map.setGlobalStateProperty(DESIGN_MODE_STATE, mode.current)
       if (installDrawingLayers(map)) applyLayerVisibility(map, renderHiddenLayers(drawingStore.get().hiddenLayers, renderRef.current), latest.current)
+      setInkOpacities(map, latestOpacities.current)
       applyFeatureLabelsVisibility(map, drawingStore.get().labelsHidden)
     }) }
     ensure()

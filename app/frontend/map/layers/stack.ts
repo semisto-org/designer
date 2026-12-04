@@ -24,6 +24,8 @@ export const FEATURE_STACK = [
   'plant-crowns-shadow', 'plant-crowns-fill', 'plant-crowns-reach', 'plant-crowns-support', 'plant-crowns-reach-line', 'plant-crowns-casing', 'plant-crowns-line', 'plant-trunks',
   // Points and their glyphs, over the crowns they mark.
   'features-point', 'drawing-point', 'drawing-icon',
+  // The pen's ink (map/ink): a sketch is drawn over the plan, like on tracing paper.
+  'ink-halo', 'ink-fill',
   // Names: measures, plants, then the other features (placed first, on top).
   'drawing-measure-label', 'plant-labels-text', 'features-label', 'zone-labels', 'zone-labels-line',
 ]

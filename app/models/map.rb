@@ -51,6 +51,7 @@ class Map < ApplicationRecord
   has_many :project_sheet_notes, dependent: :delete_all
   has_many :water_sources, -> { ordered }, dependent: :delete_all, inverse_of: :map
   has_many :plan_images, -> { ordered }, dependent: :destroy, inverse_of: :map
+  has_many :sketch_layers, -> { ordered }, dependent: :delete_all, inverse_of: :map
   has_one :share_link, class_name: "MapShareLink", dependent: :destroy
   # The private link to the project sheet, for the people behind the project.
   has_one :project_sheet_link, dependent: :destroy
