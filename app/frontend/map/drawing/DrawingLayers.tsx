@@ -8,6 +8,7 @@ import { applyLayerVisibility, installDrawingLayers } from '@/map/drawing/style'
 import { FEATURES_SOURCE } from '@/map/layers/features'
 import { applyFeatureLabelsVisibility } from '@/map/layers/labels'
 import { whenStyleReady } from '@/map/layers/styleReady'
+import { syncGlobalState } from '@/map/layers/globalState'
 import { usePhotos } from '@/map/photos/store'
 import { usePlanting } from '@/map/plants/store'
 import { plantStrata } from '@/map/plants/strata'
@@ -69,9 +70,7 @@ export default function DrawingLayers() {
   // « Existant » or « Projet »: what is on the ground fades behind the project (map/scenario, GROUND_IN_PROJECT_FACTOR).
   const mode = useRef(editor.mode)
   mode.current = editor.mode
-  useEffect(() => {
-    if (map.getGlobalState?.()[DESIGN_MODE_STATE] !== editor.mode) map.setGlobalStateProperty(DESIGN_MODE_STATE, editor.mode)
-  }, [map, editor.mode])
+  useEffect(() => syncGlobalState(map, DESIGN_MODE_STATE, editor.mode), [map, editor.mode])
 
   useEffect(() => {
     // The generic feature layers are installed by the editor after its
