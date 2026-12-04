@@ -20,7 +20,7 @@ import type { OverlayFeature } from '@/relief/overlay'
 import type { WalkKey } from '@/relief/scene'
 import { useFlyKeys } from '@/relief/useFlyKeys'
 import { ChoiceGroup, Slider } from '@/relief/ui'
-import { isPlanned, isToRemove } from '@/map/scenario'
+import { featuresOf, grownIn, hasProject, type SceneView } from '@/relief/scenario'
 import type { MultiPolygon } from 'geojson'
 import type { LandcoverClassData, SoilModel, TerrainGridData } from '@/types/relief'
 
@@ -44,30 +44,7 @@ type Props = {
   existing?: boolean
 }
 
-/** What the 3D shows: the land as it is, or the project (one of its variants). */
-type View = 'existing' | 'project' | number
-
-/** The elements of a view: the land leaves out what is still a project, a project what it takes away. */
-function featuresOf(features: OverlayFeature[], view: View): OverlayFeature[] {
-  if (view === 'existing') return features.filter((f) => !isPlanned(f.properties as never))
-  const ofOne = typeof view === 'number' ? ofVariant(features, view) : features
-  return ofOne.filter((f) => !isToRemove(f.properties as never))
-}
-
-/** One variant's own elements, with the common project and what is on the ground. */
-function ofVariant(features: OverlayFeature[], variantId: number | null): OverlayFeature[] {
-  if (variantId == null) return features
-  return features.filter((f) => {
-    const own = (f.properties as { variant_id?: number | null } | null)?.variant_id
-    return own == null || own === variantId
-  })
-}
-
-/** The growing plants and patches of the features kept. */
-function grownIn(data: GrowingPlantsData, features: OverlayFeature[]): GrowingPlantsData {
-  const ids = new Set(features.map((f) => (f.properties as { id?: number } | null)?.id))
-  return { ...data, plants: data.plants.filter((p) => ids.has(p.id)), patches: data.patches.filter((p) => ids.has(p.id)) }
-}
+type View = SceneView
 
 /** What the visitor is looking at: the four simulations, or the terrain alone. */
 type Mode = 'rain' | 'night' | 'shade' | 'tour'
@@ -99,7 +76,7 @@ export default function PublicRelief(props: Props) {
   const variants = props.variants && props.variants.length > 1 ? props.variants : []
   // A project published (or several variants): the visitor switches between the land and it.
   const project = useMemo(
-    () => variants.length > 0 || props.features.some((f) => isPlanned(f.properties as never) || isToRemove(f.properties as never)),
+    () => variants.length > 0 || hasProject(props.features),
     [props.features, variants.length],
   )
   const [view, setView] = useState<View>(() => {

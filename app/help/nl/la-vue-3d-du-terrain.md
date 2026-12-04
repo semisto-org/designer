@@ -37,6 +37,14 @@ Elk nieuw werk krijgt een taak: **na de volgende flinke regenbui het water gaan 
 
 **De echte daken, waar de regio ze meet.** In Brussel publiceert het Gewest elke maand een 3D-model van al zijn gebouwen (UrbIS): de 3D toont dan hun echte daken, met dakkapellen, terrassen en uitsprongen, in plaats van geschatte daken. Je getekende gebouw zonder dakvorm krijgt ook zijn gemeten dak. Wil je in je project een dak tonen dat nog niet bestaat (een optopping, een groendak), klik er dan op en kies **Dak instellen**; **Terug naar het echte dak** zet het terug naar het model wanneer je wilt.
 
+### Vandaag of het project, de hekken, het röntgenzicht
+
+Heeft je kaart een project (elementen die **gepland** zijn, andere die **weg moeten**), dan begint het tabblad **Weergave** met **Wat de 3D toont**: **Vandaag** laat weg wat nog niet bestaat (terrassen, poelen, nog te planten gewassen), **Het project** toont het en haalt weg wat moet verdwijnen. Wissel om te zien wat je grondwerken aan het reliëf veranderen. Een stap van **Presenteren** die in 3D vastgelegd is, onthoudt die keuze, voor een voor-en-na bij de klant.
+
+De **hekken** komen omhoog volgens hun type, zoals in hun fiche staat: palen en gaas, de linten van een elektrische afrastering, houten latten, de latten van een kastanjehouten hekwerk of gespannen draden, op de genoteerde hoogte. Een dierenweide waarvan de fiche het type hek vermeldt, krijgt er een rondom.
+
+**Röntgenzicht** maakt bomen, hekken en gebouwen doorzichtig maar houdt hun kleur: zo lees je de lagen achter een grote kroon, de haag achter het schuilhok. Ook een presentatiestap onthoudt het.
+
 ### De blokken en de Niva
 
 De achtergrond **Blokken** toont het terrein in kubussen van ongeveer 2 m, als een bouwspel: gras, paden, water en onderbegroeiing volgens het bodemgebruik, bomen en gebouwen op hun echte hoogte. Regen, zon en je elementen komen erop zoals op het reliëf.
@@ -53,7 +61,7 @@ Een **geënte fruitboom** groeit niet zoals een zaailing: zijn stam wordt in de 
 
 Elke soort heeft ook **haar eigen uiterlijk**: de tint van haar bladeren (donkergroen voor een eik, grijsgroen voor een duindoorn, purper voor een rode beuk), fijnere facetten voor de kleine blaadjes van een berk en grovere voor die van een notelaar, een luchtige of dichte kroon, de witte schors van de berk of de roodbruine van de kers, haar bloemen en vruchten in hun kleur, en haar herfstkleur. Je leest het in de fiche van de plant, in de sectie **In 3D**. Komt het van het gebruikelijke uiterlijk van het geslacht, dan zegt de fiche dat (« die van het geslacht, te bevestigen »).
 
-Met de **Zon** werpen de planten hun schaduw, op de grootte van het gekozen jaar: zowel de schaduwen op een bepaald uur als de zonuren van een dag. Laat de jaren voorbijgaan in de winter om te zien waar je moestuin of je poel in de schaduw van de bomen terechtkomt, en in de zomer om te zien welke hoeken koel blijven. De bladeren volgen de gekozen dag: bij de winterzonnewende en de maartequinox is een bladverliezende boom kaal en laat hij de zon tussen zijn takken door, alleen wintergroene, halfwintergroene en verdorde bladeren behoudende bomen werpen schaduw. Onder de kroon van een boom of struik in blad telt de grond als schaduw; een jonge plant die smaller is dan een vierkant van een meter, telt nog niet mee.
+Met de **Zon** werpen de planten hun schaduw, op de grootte van het gekozen jaar: zowel de schaduwen op een bepaald uur als de zonuren van een dag. Laat de jaren voorbijgaan in de winter om te zien waar je moestuin of je poel in de schaduw van de bomen terechtkomt, en in de zomer om te zien welke hoeken koel blijven. De bladeren volgen de gekozen dag: bij de winterzonnewende en de maartequinox is een bladverliezende boom kaal en laat hij de zon tussen zijn takken door, alleen wintergroene, halfwintergroene en verdorde bladeren behoudende bomen werpen schaduw. Onder de kroon van een boom of struik in blad telt de grond als schaduw; een jonge plant die smaller is dan een vierkant van een meter, telt nog niet mee. Bomen beschaduwen ook elkaar: op een bepaald uur wordt een kroon in de schaduw van een grotere buur donkerder. Laat de jaren voorbijgaan op een winterochtend om de fruitboom te vinden die over vijftien jaar achter een notelaar staat.
 
 Tik op een plant om haar naam te lezen, haar grootte in het gekozen jaar en haar volwassen grootte. **Kleuren van de lagen** neemt de kleuren van de kaartlegende over. De groei blijft indicatief: vormsnoei, bodem en klimaat veranderen hem, en klimplanten worden getoond op een steun van 2,50 m.
 

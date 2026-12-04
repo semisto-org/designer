@@ -590,6 +590,67 @@ export function plantShade(
   return { heights, cover, count }
 }
 
+/**
+ * How much of each plant's crown stands in another's shadow at an instant
+ * (0 in full sun, 1 all shaded), from the heights the sun reads (`heights`:
+ * the surface or relief with every plant's crown raised on it, as made by
+ * `plantShade`). A few points of the crown (its top and its sun-facing side)
+ * each look towards the sun along the grid; the plant's own crown is stepped
+ * over, so only a neighbour, a building or the relief can shade it. `sun`
+ * azimuth from north, clockwise, and altitude, in radians. Hidden plants
+ * (not planted yet, or bare in `month`) get 0.
+ */
+export function crownShade(
+  heights: ArrayLike<number>, cols: number, rows: number, cell: number,
+  plants: ScenePlant[], altitudes: ArrayLike<number>, year: number, month: number | undefined,
+  sun: { azimuth: number; altitude: number },
+): Float32Array {
+  const out = new Float32Array(plants.length)
+  if (sun.altitude <= 0) return out.fill(1)
+  // Towards the sun: +x east, +y south (rows go down).
+  const ux = Math.sin(sun.azimuth)
+  const uy = -Math.cos(sun.azimuth)
+  // Side vector, to look from both flanks of the crown.
+  const sx = -uy
+  const sy = ux
+  const rise = Math.tan(sun.altitude)
+  let top = -Infinity
+  for (let i = 0; i < heights.length; i++) if (heights[i] > top) top = heights[i]
+  const step = cell / 2
+  const lit = (x: number, y: number, z: number, from: number): boolean => {
+    for (let d = from; ; d += step) {
+      const h = z + d * rise
+      if (h > top) return true
+      const col = Math.round((x + ux * d) / cell)
+      const row = Math.round((y + uy * d) / cell)
+      if (col < 0 || row < 0 || col >= cols || row >= rows) return true
+      if (heights[row * cols + col] > h + 0.25) return false
+    }
+  }
+  plants.forEach((plant, index) => {
+    const size = sizeAt(plant, year - plant.start)
+    if (!size) return
+    const shape = plantShape(plant.form, plant.strata, size.height, size.spread, plant.training, graftTrunk(plant), plant.crownForm ?? null)
+    if (month != null && shape.kind !== 'column' && !inLeaf(plant, month)) return
+    const ground = altitudes[index]
+    const r = Math.max(shape.radius, 0.1)
+    const high = shape.kind === 'crown' ? shape.centre + shape.half * 0.85 : shape.height * 0.85
+    const middle = shape.kind === 'crown' ? shape.centre : shape.height * 0.5
+    // Past the crown's own rim (and the cell it rounds to) before looking.
+    const clear = r + cell
+    const points: [number, number, number, number][] = [
+      [plant.x, plant.y, ground + high, clear],
+      [plant.x + ux * r * 0.7, plant.y + uy * r * 0.7, ground + middle, clear - r * 0.7],
+      [plant.x + ux * r * 0.4 + sx * r * 0.6, plant.y + uy * r * 0.4 + sy * r * 0.6, ground + middle, clear - r * 0.4],
+      [plant.x + ux * r * 0.4 - sx * r * 0.6, plant.y + uy * r * 0.4 - sy * r * 0.6, ground + middle, clear - r * 0.4],
+    ]
+    let shaded = 0
+    for (const [x, y, z, from] of points) if (!lit(x, y, z, Math.max(step, from))) shaded++
+    out[index] = shaded / points.length
+  })
+  return out
+}
+
 /** A small seeded generator (mulberry32). */
 function random(seed: number): () => number {
   let a = seed >>> 0

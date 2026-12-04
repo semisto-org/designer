@@ -167,6 +167,9 @@ function blend(a: THREE.Color, b: string, t: number): THREE.Color {
   return t <= 0 ? a : a.lerp(new THREE.Color(b), Math.min(1, t))
 }
 
+/** The blue-grey a crown takes in shade, as the shaded ground's tint. */
+const SHADE_TONE = '#1c2140'
+
 const ZERO = new THREE.Matrix4().makeScale(0, 0, 0)
 /** How much of a ghost plant shows: enough to read its size, not enough to take it for planted. */
 const GHOST_OPACITY = 0.55
@@ -184,6 +187,8 @@ export class PlantLayer {
   /** The month shown, 1 (1 January) to 13 (31 December): today's by default. */
   private month = todaysSeasonMonth()
   private colors: Record<PlantStrata, string> = NATURAL_GREENS
+  /** Per plant, how much of its crown another's shadow covers at the sun's instant (0–1), or null. */
+  private shade: Float32Array | null = null
   private frame = { x0: 0, z0: 0, zBase: 0, exaggeration: 1 }
 
   /**
@@ -249,10 +254,22 @@ export class PlantLayer {
           blend(color, autumnColor(look, plant.seed), season.autumn * autumnStrength(look))
           if (shape === 'dome' || shape === 'column') blend(color, shape === 'dome' ? STRAW : TWIGS, 1 - season.leaf)
         }
+        const shaded = this.shade?.[index] ?? 0
+        if (shaded > 0) blend(color, SHADE_TONE, shaded * 0.35).multiplyScalar(1 - shaded * 0.4)
         this.meshes.get(shape)!.setColorAt(slot, color)
       }
     })
     for (const mesh of this.meshes.values()) if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true
+  }
+
+  /**
+   * The share of each plant's crown in another's shadow (aligned with
+   * `plants`), darkened like the shaded ground; null in full light again.
+   */
+  setShade(shade: Float32Array | null) {
+    if (!shade && !this.shade) return
+    this.shade = shade
+    this.setColors(this.colors)
   }
 
   /** Every plant as it looks in `month` (1 = 1 January … 13 = 31 December). */
@@ -347,6 +364,11 @@ export class PlantLayer {
   setDots(on: boolean) {
     const dots = this.meshes.get('dots')
     if (dots) dots.visible = on
+  }
+
+  /** Every material of the layer, for the X-ray view. */
+  materials(): THREE.Material[] {
+    return [...this.meshes.values()].map((mesh) => mesh.material as THREE.Material)
   }
 
   /** The plant (index in `plants`) a ray hits first, or null. */

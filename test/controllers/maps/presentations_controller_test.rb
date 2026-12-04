@@ -79,6 +79,19 @@ class Maps::PresentationsControllerTest < ActionDispatch::IntegrationTest
     assert_equal({ "tab" => "night" }, saved[1]["view"]["relief"], "an unreadable hour is left out")
   end
 
+  test "a 3D step can show the land as it is today rather than the project" do
+    sign_in_as users(:michael)
+    presentation = @map.presentations.create!(name: "Avant, après")
+    steps = [ { id: "a", title: "Avant", view: { relief: { tab: "view", existing: true, xray: "true" } } },
+              { id: "b", title: "Après", view: { relief: { tab: "view", existing: false } } } ]
+    patch map_presentation_path(@map, presentation), params: { presentation: { steps:, lock_version: 0 } }, as: :json
+    assert_response :success
+
+    saved = presentation.reload.steps
+    assert_equal({ "tab" => "view", "existing" => true, "xray" => true }, saved[0]["view"]["relief"])
+    assert_equal({ "tab" => "view" }, saved[1]["view"]["relief"], "the project is the plain state")
+  end
+
   test "a slide keeps its text; a viewer gets neither notes nor drafts" do
     sign_in_as users(:michael)
     presentation = @map.presentations.create!(name: "Lautenne")

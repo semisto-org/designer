@@ -34,6 +34,7 @@ import type { WaterSketch, WaterToolKind } from '@/relief/waterTool'
 import { PresentationTimeControl } from '@/relief/PresentationTimeControl'
 import { GROWTH_YEARS, calendarYear, plantForm, seasonOfMonth, yearsBetween, type GrowingPlantsData, type ScenePlant } from '@/relief/growth'
 import type { WalkKey } from '@/relief/scene'
+import { featuresOf, grownIn, hasProject, type SceneView } from '@/relief/scenario'
 import { useFlyKeys } from '@/relief/useFlyKeys'
 import { STRATA_COLORS } from '@/map/plants/strataColors'
 import {
@@ -175,6 +176,7 @@ type ViewState = {
   particles: boolean
   surfaceOn: boolean
   buildingsOn: boolean
+  xray: boolean
 }
 
 const INTENSITIES = [
@@ -219,6 +221,18 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
   // The building clicked (its roof card), and the map's features as edited here.
   const [roofPick, setRoofPick] = useState<BuildingPick | null>(null)
   const featureList = useRef<MapFeature[]>(features)
+  // The land today or the project: the 3D shows one at a time, as the plan does.
+  const projectOn = useMemo(() => hasProject(features as unknown as OverlayFeature[]), [features])
+  const [sceneView, setSceneView] = useState<SceneView>(() => (
+    typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('variante') === 'existant' ? 'existing' : 'project'
+  ))
+  const sceneViewRef = useRef(sceneView)
+  sceneViewRef.current = sceneView
+  /** The elements the 3D shows in the view chosen (all of them while nothing is in project). */
+  const shownOf = useCallback((list: readonly MapFeature[]): OverlayFeature[] => {
+    const all = list as unknown as OverlayFeature[]
+    return hasProject(all) ? featuresOf(all, sceneViewRef.current) : [...all]
+  }, [])
   // « Tracer l'eau »: the tool in hand, the sketch under the cursor, the work just traced.
   const [waterKind, setWaterKind] = useState<WaterToolKind | null>(null)
   const [waterSketch, setWaterSketch] = useState<WaterSketch | null>(null)
@@ -245,8 +259,8 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
 
   // The plants after a write come back with the page's props: the 3D follows.
   useEffect(() => {
-    controller.current?.setGrowingPlants(growingPlants)
-  }, [growingPlants])
+    controller.current?.setGrowingPlants(grownIn(growingPlants, shownOf(featureList.current)))
+  }, [growingPlants, shownOf])
   useEffect(() => { featureList.current = features }, [features])
 
   function reloadPlants() {
@@ -414,7 +428,7 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
     const instance = new ReliefController({
       container: container.current,
       terrain,
-      features: features as unknown as OverlayFeature[],
+      features: shownOf(features),
       boundary: map.boundary,
       landcoverClasses,
       soil: soilModel,
@@ -422,7 +436,7 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
       timezone,
       layerColors: LAYER_COLORS,
       buildingsUrl,
-      growingPlants,
+      growingPlants: grownIn(growingPlants, shownOf(features)),
       strataColors: STRATA_COLORS,
       compact: isCompact(),
       onWalk: (mode) => {
@@ -483,6 +497,7 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
     if (patch.particles !== undefined) c.setParticles(patch.particles)
     if (patch.surfaceOn !== undefined) c.setSurface(patch.surfaceOn)
     if (patch.buildingsOn !== undefined) c.setBuildings(patch.buildingsOn)
+    if (patch.xray !== undefined) c.setXray(patch.xray)
   }, [])
 
   const updateRain = useCallback((patch: Partial<RainSettings>) => {
@@ -857,7 +872,7 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
     try {
       await api(`/maps/${map.id}/features/${id}`, { method: 'DELETE' })
       featureList.current = featureList.current.filter((f) => f.properties.id !== id)
-      controller.current?.setFeatures(featureList.current as unknown as OverlayFeature[])
+      controller.current?.setFeatures(shownOf(featureList.current))
       setDesignCount((count) => Math.max(0, count - 1))
       startWater(result.kind)
     } catch {
@@ -894,7 +909,7 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
     featureList.current = at >= 0 ? list.map((f, k) => (k === at ? feature : f)) : [...list, feature]
     const c = controller.current
     if (!c) return
-    c.setFeatures(featureList.current as unknown as OverlayFeature[])
+    c.setFeatures(shownOf(featureList.current))
     setRoofPick(c.drawnBuilding(feature.properties.id))
   }
 
@@ -907,12 +922,33 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
   const presentationRestore = usePresentation((s) => s.restore)
   const presentationStep = usePresentation((s) => (s.mapId === map.id ? s.presentation?.steps.find((step) => step.id === s.currentId) ?? null : null))
 
+  // The land today or the project: its elements and plants take the place of the others.
+  function chooseSceneView(next: SceneView) {
+    setSceneView(next)
+    sceneViewRef.current = next
+    const c = controller.current
+    if (!c || !ready) return
+    const shown = shownOf(featureList.current)
+    c.setFeatures(shown)
+    c.setGrowingPlants(grownIn(growingPlants, shown))
+    setPlantCount(c.plants.length)
+    setPlantInfo(null)
+    // A reload keeps what is being looked at.
+    const query = new URLSearchParams(window.location.search)
+    if (next === 'existing') query.set('variante', 'existant')
+    else query.delete('variante')
+    const search = query.toString()
+    window.history.replaceState(window.history.state, '', `${window.location.pathname}${search ? `?${search}` : ''}`)
+  }
+
   function applyRelief(relief: ReliefView) {
     const c = controller.current
     if (!c) return
+    if (projectOn && (relief.existing ? 'existing' : 'project') !== sceneViewRef.current) chooseSceneView(relief.existing ? 'existing' : 'project')
     const patch: Partial<ViewState> = {}
     if (relief.base) patch.base = relief.base as BaseLayer
     if (relief.exaggeration) patch.exaggeration = relief.exaggeration
+    patch.xray = relief.xray === true
     if (Object.keys(patch).length) updateView(patch)
     setTab(relief.tab ?? 'view')
     setNightRunning(false)
@@ -955,6 +991,8 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
     if (sun.mode !== 'off') relief.sun = { ...sun, minutes: Math.round(sun.minutes) }
     if (tab === 'night') relief.night = Math.round(coldNight * NIGHT_STEPS) / NIGHT_STEPS
     if (plantCount > 0) relief.year = Math.round(growth.target)
+    if (projectOn && sceneView === 'existing') relief.existing = true
+    if (view.xray) relief.xray = true
     saveSteps(
       presentation.steps.map((s) => (s.id === step.id ? { ...s, view: { ...s.view, relief }, captured: true } : s)),
       () => setCaptureNote(t('presentations.save_failed')),
@@ -1130,6 +1168,20 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
                   buildings={buildings}
                   onReset={() => controller.current?.resetView()}
                   onTop={() => controller.current?.topView()}
+                  scenario={projectOn ? (
+                    <div>
+                      <SectionTitle>{t('relief.page.view.scenario')}</SectionTitle>
+                      <ChoiceGroup
+                        value={sceneView}
+                        onChange={chooseSceneView}
+                        choices={[
+                          { value: 'existing' as SceneView, label: t('relief.page.view.scenario_existing') },
+                          { value: 'project' as SceneView, label: t('relief.page.view.scenario_project') },
+                        ]}
+                      />
+                      <p className="mt-1 text-sm text-loam-500">{t('relief.page.view.scenario_hint')}</p>
+                    </div>
+                  ) : null}
                   growth={(
                     <GrowthSection
                       count={plantCount}
@@ -1371,7 +1423,7 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
 
 // ---- View tab -------------------------------------------------------------------
 
-function ViewTab({ view, update, terrain, zRange, landcoverClasses, buildings, onReset, onTop, growth, niva }: {
+function ViewTab({ view, update, terrain, zRange, landcoverClasses, buildings, onReset, onTop, scenario, growth, niva }: {
   view: ViewState
   update: (patch: Partial<ViewState>) => void
   terrain: TerrainGridData
@@ -1380,6 +1432,7 @@ function ViewTab({ view, update, terrain, zRange, landcoverClasses, buildings, o
   buildings: BuildingsInfo | null
   onReset: () => void
   onTop: () => void
+  scenario: ReactNode
   growth: ReactNode
   niva: ReactNode
 }) {
@@ -1393,6 +1446,7 @@ function ViewTab({ view, update, terrain, zRange, landcoverClasses, buildings, o
   ]
   return (
     <>
+      {scenario}
       <div>
         <SectionTitle>{t('relief.page.view.base')}</SectionTitle>
         <ChoiceGroup
@@ -1432,6 +1486,7 @@ function ViewTab({ view, update, terrain, zRange, landcoverClasses, buildings, o
         <Toggle checked={view.hollows} onChange={(hollows) => update({ hollows })} label={t('relief.page.view.hollows')} hint={t('relief.page.view.hollows_hint')} />
         <Toggle checked={view.features} onChange={(on) => update({ features: on })} label={t('relief.page.view.features')} hint={t('relief.page.view.features_hint')} />
         <Toggle checked={view.particles} onChange={(particles) => update({ particles })} label={t('relief.page.view.particles')} hint={t('relief.page.view.particles_hint')} />
+        <Toggle checked={view.xray} onChange={(xray) => update({ xray })} label={t('relief.page.view.xray')} hint={t('relief.page.view.xray_hint')} />
         {buildings && (
           <Toggle
             checked={view.buildingsOn}

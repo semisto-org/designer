@@ -1,0 +1,47 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { FENCE_STYLES, fenceRuns, fenceType, spotsAlong } from '../../../app/frontend/relief/fences.ts'
+import { toLngLat, toMercator, type GridMeta } from '../../../app/frontend/relief/grid.ts'
+
+function metaAround(lng: number, lat: number, cols: number, rows: number, cell = 1): GridMeta {
+  const [x, y] = toMercator(lng, lat)
+  const step = cell / Math.cos((lat * Math.PI) / 180)
+  return { west: x, north: y, step, cols, rows, cellSizeM: cell }
+}
+
+const meta = metaAround(4.9, 50.34, 100, 100)
+const at = (x: number, y: number) => toLngLat(meta, { x, y })
+
+test('a fence line and a paddock that names its fence stand in 3D, by type and height', () => {
+  const runs = fenceRuns(meta, [
+    { geometry: { type: 'LineString', coordinates: [at(10, 10), at(30, 10)] }, properties: { id: 1, kind: 'fence', fence_type: 'chestnut_paling', height_m: 1.5 } },
+    { geometry: { type: 'Polygon', coordinates: [[at(40, 40), at(60, 40), at(60, 60), at(40, 40)]] }, properties: { id: 2, kind: 'paddock', fence_type: 'electric' } },
+    // A paddock without a fence named, a draft, a fence taken away: nothing.
+    { geometry: { type: 'Polygon', coordinates: [[at(0, 0), at(5, 0), at(5, 5), at(0, 0)]] }, properties: { id: 3, kind: 'paddock' } },
+    { geometry: { type: 'LineString', coordinates: [at(0, 0), at(5, 0)] }, properties: { id: 4, kind: 'fence', status: 'draft' } },
+    { geometry: { type: 'LineString', coordinates: [at(0, 0), at(5, 0)] }, properties: { id: 5, kind: 'fence', removed_on: '2026-01-01' } },
+  ])
+  assert.equal(runs.length, 2)
+  assert.equal(runs[0].type, 'chestnut_paling')
+  assert.equal(runs[0].height, 1.5)
+  assert.ok(Math.abs(runs[0].points[1].x - 30) < 0.01)
+  assert.equal(runs[1].type, 'electric')
+  assert.equal(runs[1].height, 1, 'an electric fence stands lower by default')
+  assert.equal(runs[1].points.length, 4)
+})
+
+test('an unknown type is a wire mesh, and each type has what runs between its posts', () => {
+  assert.equal(fenceType('barbelé'), 'wire_mesh')
+  assert.ok(FENCE_STYLES.wire_mesh.panel)
+  assert.ok(FENCE_STYLES.chestnut_paling.slats)
+  assert.equal(FENCE_STYLES.electric.strands.length, 3)
+})
+
+test('posts are spaced evenly along each side, a post at every corner', () => {
+  const posts = spotsAlong([{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 10, y: 5 }], 2.5)
+  assert.deepEqual(posts.map((p) => [p.x, p.y]), [[0, 0], [2.5, 0], [5, 0], [7.5, 0], [10, 0], [10, 2.5], [10, 5]])
+  // Slats run on through the corners, at their own spacing, and a long line is capped.
+  const slats = spotsAlong([{ x: 0, y: 0 }, { x: 1, y: 0 }], 0.1, { corners: false })
+  assert.equal(slats.length, 11)
+  assert.equal(spotsAlong([{ x: 0, y: 0 }, { x: 1000, y: 0 }], 0.1, { corners: false, limit: 500 }).length, 500)
+})

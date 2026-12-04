@@ -1,0 +1,153 @@
+// Fences in the 3D view: the « Clôture » lines and the outline of a paddock
+// that names its fence, as posts with what runs between them, by type
+// (a wire mesh, an electric fence's tapes, wooden rails, a chestnut paling's
+// slats, plain wires). Pure functions, no three.js: fenceModels.ts builds
+// the meshes from them.
+
+import type { Geometry, Position } from 'geojson'
+import { toGrid, type GridMeta } from './grid.ts'
+
+export type FenceType = 'wire_mesh' | 'electric' | 'wood' | 'chestnut_paling' | 'wire'
+export const FENCE_TYPES: readonly FenceType[] = ['wire_mesh', 'electric', 'wood', 'chestnut_paling', 'wire']
+
+type XY = { x: number; y: number }
+
+/** One fence line on the grid (metres), from its first post to its last. */
+export type FenceRun = {
+  id: string
+  type: FenceType
+  /** Metres above the ground. */
+  height: number
+  points: XY[]
+}
+
+/** What runs between two posts, at a share of the fence's height. */
+type Strand = { at: number; thickness: number; color: string }
+
+export type FenceStyle = {
+  postSpacing: number
+  postWidth: number
+  postColor: string
+  /** Wires, tapes or rails, from the bottom up. */
+  strands: Strand[]
+  /** A see-through panel from the ground to the top (a wire mesh). */
+  panel: { color: string; opacity: number } | null
+  /** Upright slats close together (a chestnut paling). */
+  slats: { spacing: number; width: number; color: string } | null
+}
+
+const STEEL = '#8a8f8c'
+const WIRE = '#6f7471'
+const WOOD = '#8b6a45'
+const CHESTNUT = '#9a7650'
+const TAPE = '#f3efcf'
+
+export const FENCE_STYLES: Record<FenceType, FenceStyle> = {
+  wire_mesh: {
+    postSpacing: 2.5, postWidth: 0.07, postColor: '#5d6b4f',
+    strands: [{ at: 1, thickness: 0.025, color: WIRE }, { at: 0.5, thickness: 0.015, color: WIRE }],
+    panel: { color: '#7f8a80', opacity: 0.32 }, slats: null,
+  },
+  electric: {
+    postSpacing: 5, postWidth: 0.06, postColor: '#ece9de',
+    // Tapes a little wider than real ones, so they still read from afar.
+    strands: [{ at: 0.35, thickness: 0.05, color: TAPE }, { at: 0.65, thickness: 0.05, color: TAPE }, { at: 0.95, thickness: 0.05, color: TAPE }],
+    panel: null, slats: null,
+  },
+  wood: {
+    postSpacing: 2, postWidth: 0.12, postColor: WOOD,
+    strands: [{ at: 0.3, thickness: 0.1, color: WOOD }, { at: 0.62, thickness: 0.1, color: WOOD }, { at: 0.92, thickness: 0.1, color: WOOD }],
+    panel: null, slats: null,
+  },
+  chestnut_paling: {
+    postSpacing: 2, postWidth: 0.08, postColor: CHESTNUT,
+    strands: [{ at: 0.2, thickness: 0.015, color: WIRE }, { at: 0.8, thickness: 0.015, color: WIRE }],
+    panel: null, slats: { spacing: 0.1, width: 0.04, color: CHESTNUT },
+  },
+  wire: {
+    postSpacing: 3, postWidth: 0.08, postColor: WOOD,
+    strands: [0.25, 0.5, 0.75, 1].map((at) => ({ at, thickness: 0.02, color: STEEL })),
+    panel: null, slats: null,
+  },
+}
+
+/** The fence's type, as the card names it, else a wire mesh. */
+export function fenceType(value: unknown): FenceType {
+  return FENCE_TYPES.includes(value as FenceType) ? (value as FenceType) : 'wire_mesh'
+}
+
+const DEFAULT_HEIGHT: Record<FenceType, number> = { wire_mesh: 1.2, electric: 1, wood: 1.1, chestnut_paling: 1.2, wire: 1.2 }
+
+type Feature = { geometry?: Geometry | null; properties?: Record<string, unknown> | null }
+
+/**
+ * The fences among the map's elements: each « Clôture » line, and each
+ * paddock whose card names its fence (around its outline). An element
+ * rejected, still an AI's draft or taken away stands no fence.
+ */
+export function fenceRuns(meta: GridMeta, features: readonly Feature[]): FenceRun[] {
+  const runs: FenceRun[] = []
+  for (const feature of features) {
+    const props = feature.properties ?? {}
+    if ((props.status && props.status !== 'active') || typeof props.removed_on === 'string') continue
+    const kind = String(props.kind ?? '')
+    const geometry = feature.geometry
+    if (!geometry) continue
+    let lines: Position[][] = []
+    if (kind === 'fence') {
+      lines = geometry.type === 'LineString' ? [geometry.coordinates]
+        : geometry.type === 'MultiLineString' ? geometry.coordinates
+        : geometry.type === 'Polygon' ? [geometry.coordinates[0]] : []
+    } else if (kind === 'paddock' && typeof props.fence_type === 'string' && props.fence_type) {
+      lines = geometry.type === 'Polygon' ? [geometry.coordinates[0]]
+        : geometry.type === 'MultiPolygon' ? geometry.coordinates.map((p) => p[0]) : []
+    } else continue
+    const type = fenceType(props.fence_type)
+    const typed = Number(props.height_m)
+    const height = Number.isFinite(typed) && typed > 0 ? Math.min(4, typed) : DEFAULT_HEIGHT[type]
+    lines.forEach((line, k) => {
+      const points = (line ?? []).filter((p) => Array.isArray(p) && p.length >= 2).map((p) => toGrid(meta, p))
+      if (points.length < 2) return
+      runs.push({ id: `${props.id ?? runs.length}-${k}`, type, height, points })
+    })
+  }
+  return runs
+}
+
+/** Length of a line, in metres. */
+function lengthOf(points: readonly XY[]): number {
+  let total = 0
+  for (let i = 1; i < points.length; i++) total += Math.hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y)
+  return total
+}
+
+/**
+ * Spots every `spacing` metres along a line, its corners kept (a post
+ * stands at each), at most `limit` of them; the first and last always.
+ */
+export function spotsAlong(points: readonly XY[], spacing: number, { corners = true, limit = 20000 } = {}): XY[] {
+  if (points.length < 2 || !(spacing > 0)) return points.slice(0, limit)
+  const total = lengthOf(points)
+  const step = Math.max(spacing, total / limit)
+  const out: XY[] = [{ ...points[0] }]
+  let carried = 0
+  for (let i = 1; i < points.length && out.length < limit; i++) {
+    const a = points[i - 1]
+    const b = points[i]
+    const length = Math.hypot(b.x - a.x, b.y - a.y)
+    if (length === 0) continue
+    // Evenly spaced on this segment, so no post stands a hand's width from a corner.
+    const count = corners ? Math.max(1, Math.round(length / step)) : 0
+    if (corners) {
+      for (let k = 1; k <= count && out.length < limit; k++) out.push({ x: a.x + ((b.x - a.x) * k) / count, y: a.y + ((b.y - a.y) * k) / count })
+      continue
+    }
+    let d = step - carried
+    while (d <= length && out.length < limit) {
+      out.push({ x: a.x + ((b.x - a.x) * d) / length, y: a.y + ((b.y - a.y) * d) / length })
+      d += step
+    }
+    carried = length - (d - step)
+  }
+  return out
+}
