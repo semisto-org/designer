@@ -18,8 +18,6 @@ export type MapViewKey = 'map' | 'info' | 'project' | 'palette' | 'implementatio
 
 const VIEWS: { key: MapViewKey; icon: typeof MapIcon; path: string }[] = [
   { key: 'map', icon: MapIcon, path: '' },
-  // « Informations »: the address, « Y aller », who carries the project (Chris).
-  { key: 'info', icon: Info, path: '/info' },
   { key: 'project', icon: ClipboardList, path: '/project' },
   { key: 'palette', icon: Leaf, path: '/palette' },
   { key: 'implementation', icon: CalendarRange, path: '/implementation' },
@@ -31,6 +29,8 @@ const VIEWS: { key: MapViewKey; icon: typeof MapIcon; path: string }[] = [
   { key: 'time', icon: Clock, path: '/time_entries' },
   { key: 'forms', icon: MessageSquareText, path: '/forms' },
   { key: 'ai_journal', icon: Bot, path: '/ai_journal' },
+  // « Informations »: the address, « Y aller », who carries the project (Chris).
+  { key: 'info', icon: Info, path: '/info' },
 ]
 
 type ViewMap = { teamId?: number | null; offerBuilder?: boolean; timeEntries?: boolean; role?: string | null }

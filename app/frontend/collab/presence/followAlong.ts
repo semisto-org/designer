@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react'
 import { mapViewHref, type MapViewKey } from '@/components/map_views/MapViews'
 import { follow, onFollowFocus, pageChanged, showFollowedFocus, usePresence } from './presence'
 
-export const VIEW_KEYS: MapViewKey[] = ['map', 'info', 'project', 'palette', 'implementation', 'tasks', 'photos', 'documents', 'finances', 'offer', 'time', 'forms', 'ai_journal']
+export const VIEW_KEYS: MapViewKey[] = ['map', 'project', 'palette', 'implementation', 'tasks', 'photos', 'documents', 'finances', 'offer', 'time', 'forms', 'ai_journal', 'info']
 
 /**
  * « Suivre » everywhere on a map: while this tab follows someone, it goes
