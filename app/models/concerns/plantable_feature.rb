@@ -8,7 +8,9 @@
 #     (standard | half_standard | bush), trunk_height (m), rootstock_vigor
 #     (ROOTSTOCK_VIGORS) and rootstock (free text, « MM106 »), all optional; and what someone
 #     measured on the tree itself: measured_height (m), crown_width (m), trunk_girth (cm, round
-#     the trunk at 1.30 m) and measured_on (the day, today when not given), all optional;
+#     the trunk at 1.30 m) and measured_on (the day, today when not given), all optional; and for
+#     a climber climbs_on (optional: the id of the element of the same map it climbs on, a
+#     support, a tree, a wall… see ClimbingSupport);
 #   - kind "patch": a Polygon whose composition lives in `patch_items`,
 #     properties { exposure } (sun | partial-shade | shade, optional).
 # A plant without species is allowed (drawn, never counted).
@@ -146,6 +148,9 @@ module PlantableFeature
       elsif props["support_until"].to_s.match?(/\A\d+\z/)
         props["support_until"] = props["support_until"].to_i
       end
+      if props["climbs_on"].blank? then props.delete("climbs_on")
+      elsif props["climbs_on"].to_s.match?(/\A\d+\z/) then props["climbs_on"] = props["climbs_on"].to_i
+      end
       %w[graft_form rootstock_vigor].each { |key| props.delete(key) if props[key].blank? }
       props["rootstock"] = props["rootstock"].to_s.squish
       props.delete("rootstock") if props["rootstock"].blank?
@@ -209,6 +214,17 @@ module PlantableFeature
       if properties.key?("planted_on_precision") && !PLANTED_ON_PRECISIONS.include?(properties["planted_on_precision"])
         errors.add(:properties, :invalid)
       end
+      validate_climbs_on if properties.key?("climbs_on") && properties["climbs_on"] != properties_in_database.to_h["climbs_on"]
+    end
+
+    # What a climber climbs on: another element of the same map that can
+    # carry it. Checked when it changes only: a support taken away later
+    # leaves the plant editable (the sheet says the support is gone).
+    def validate_climbs_on
+      support = properties["climbs_on"]
+      valid = support.is_a?(Integer) && support != id &&
+              MapFeature.where(map_id:, id: support, kind: ClimbingSupport::KINDS).exists?
+      errors.add(:properties, :invalid) unless valid
     end
 
     def validate_patch

@@ -11,6 +11,8 @@
 #   nitrogen    (warning/info) too few nitrogen fixers among woody plants;
 #   strata      (info)    key strata missing from a planting of some size;
 #   pollination (warning) a self-sterile or dioecious species without partner;
+#   support     (warning) a climber placed on the map that climbs on nothing
+#                         (« Grimpe sur », ClimbingSupport);
 #   unknown     (info)    the catalogue does not say a species' hardiness, or
 #                         the exposure it likes while its patch has one: not
 #                         checked, so said rather than taken for a fit.
@@ -41,7 +43,7 @@ class PlantingAlerts
   end
 
   def alerts
-    @alerts ||= (patch_alerts + species_alerts + nitrogen_alerts + strata_alerts + pollination_alerts + unknown_alerts)
+    @alerts ||= (patch_alerts + species_alerts + nitrogen_alerts + strata_alerts + pollination_alerts + support_alerts + unknown_alerts)
                 .sort_by.with_index { |alert, i| [ LEVELS.index(alert.level), i ] }
   end
 
@@ -182,6 +184,29 @@ class PlantingAlerts
         next if partners >= 2
         Alert.new(level: "warning", rule: "pollination", species_id:,
                   message: t("pollination_#{fertility.underscore}", name: name_of(species)))
+      end
+    end
+
+    # A climber left without a support crawls on the ground or takes hold
+    # of whatever is near: each climber placed alone on the map (not in a
+    # patch) whose sheet names nothing it climbs on, or a support gone since.
+    def support_alerts
+      climbers = quantities.plants.select do |plant|
+        !plant.in_patch && plant.species_id && quantities.strata_for([ plant.species_id, plant.variety_id ]) == ClimbingSupport::STRATA
+      end
+      return [] if climbers.empty?
+      features = map.features.where(id: climbers.map(&:id)).index_by(&:id)
+      supports = map.features.where(id: features.values.filter_map { |f| ClimbingSupport.support_id(f) }).index_by(&:id)
+      climbers.filter_map do |plant|
+        feature = features[plant.id]
+        next unless feature
+        next if ClimbingSupport.usable?(supports[ClimbingSupport.support_id(feature)])
+        species = species_index[plant.species_id]
+        number = feature.properties["number"].presence
+        name = feature.name.presence || species&.then { name_of(_1) } || I18n.t("editor.kinds.plant")
+        name = I18n.t("plants.climbing.plant_number", name:, number:) if number && feature.name.blank?
+        Alert.new(level: "warning", rule: "support", feature_id: plant.id, species_id: plant.species_id,
+                  message: t("climber_unsupported", name:))
       end
     end
 

@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  CHOP_MATURITY, CLEAR_TRUNK, GRAFT_CROWN, GRAFT_TRUNK, MANAGED_MATURITY, crownFormOf, foliageOf, inLeaf, monthOfDay, measuredOf, seasonLook, seasonOfMonth, sizeJitter, todaysSeasonMonth, SEASON_MONTH, trunkRadius, MANAGED_SIZE, PLANTING_SIZE, VIGOR_SIZE, calendarYear, crownShade, graftOf, growthShare, insideRing, managedSize, plantForm, plantShade, plantShape, scatter, scenePlants, sizeAt, trainingOf, yearsBetween,
+  CHOP_MATURITY, CLEAR_TRUNK, CLIMBER_SUPPORT, GRAFT_CROWN, GRAFT_TRUNK, MANAGED_MATURITY, crownFormOf, foliageOf, inLeaf, monthOfDay, measuredOf, seasonLook, seasonOfMonth, sizeJitter, todaysSeasonMonth, SEASON_MONTH, trunkRadius, MANAGED_SIZE, PLANTING_SIZE, VIGOR_SIZE, calendarYear, crownShade, graftOf, growthShare, insideRing, managedSize, plantForm, plantShade, plantShape, scatter, scenePlants, sizeAt, trainingOf, yearsBetween,
   type GrowingPlantsData, type GrowthInputs, type ScenePlant,
 } from '../../../app/frontend/relief/growth.ts'
 import type { GridMeta } from '../../../app/frontend/relief/grid.ts'
@@ -436,4 +436,10 @@ test('on a winter day a bare deciduous tree lets the sun through, an evergreen s
   // Without a day, every crown shades (as before).
   assert.equal(plantShade(base, cols, rows, 1, [oak], altitudes, 40).cover[centre], 1)
   assert.equal(inLeaf(oak, december), false)
+})
+
+test('a climber goes up what it climbs on, never higher than it grows', () => {
+  assert.equal(plantShape('climber', 'vine', 8, 3).height, CLIMBER_SUPPORT)
+  assert.equal(plantShape('climber', 'vine', 8, 3, 'free', null, null, 5.6).height, 5.6)
+  assert.equal(plantShape('climber', 'vine', 4, 3, 'free', null, null, 14).height, 4)
 })

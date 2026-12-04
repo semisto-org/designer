@@ -57,6 +57,20 @@ fr:
       in_ground:
         one: "%{count} plant en terre dans les jardins"
         other: "%{count} plants en terre dans les jardins"
+    climbing:
+      title: "Grimpe sur"
+      label: "Son support"
+      nothing: "Rien pour l'instant"
+      option: "%{name} · %{distance} m"
+      plant_number: "%{name} n° %{number}"
+      height: "Elle montera jusqu'à %{height} m environ (vue 3D)."
+      missing: "Elle ne grimpe sur rien : sans support, une grimpante rampe au sol ou s'accroche où elle peut."
+      gone: "Son support n'est plus sur la carte : choisis-en un autre."
+      nothing_near: "Rien à moins de %{reach} m ne peut la porter."
+      draw: "Dessiner son support"
+      drawing: "Trace son support d'un trait. Une pergola ou un poteau se dessinent avec l'élément « Support de grimpante » des structures."
+      drawn: "Support dessiné : elle y grimpe."
+      go_see: "Sur place, regarde ce qui peut déjà la porter : un vieil arbre, un mur au sud, une clôture."
     silhouette:
       title: "À taille adulte"
       alt: "La plante adulte, %{height} m de haut et %{spread} m de large, à côté d'une personne, avec ses racines sous le sol."
@@ -681,7 +695,9 @@ fr:
       strata: "Strates"
       pollination: "Pollinisation"
       unknown: "À vérifier"
+      support: "Support"
     messages:
+      climber_unsupported: "%{name} ne grimpe sur rien : donne-lui un support (grillage, pergola, arbre, mur) dans « Grimpe sur », sur sa fiche."
       density_low: "%{patch}, strate %{strata} : %{density} plants/m², sous la plage %{min} à %{max}."
       density_high: "%{patch}, strate %{strata} : %{density} plants/m², au-dessus de la plage %{min} à %{max}."
       density_item_high: "%{patch} : %{name} seul atteint %{density} plants/m², au-dessus de la plage %{min} à %{max} (%{strata})."

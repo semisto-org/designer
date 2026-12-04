@@ -94,6 +94,8 @@ export type GrowingPlantData = GrowthInputs & {
   plantedOn: string | null
   /** In the ground since a date nobody knows: shown grown from year 0. */
   plantedLongAgo?: boolean
+  /** A climber: how high it goes on what it climbs on (« Grimpe sur », m), or none (a post of its own). */
+  climbsOnM?: number | null
   /** A tree already on the land (« Arbre existant »), drawn at the size noted on it. */
   existing?: boolean
   /** Proposed by an AI, not reviewed yet: a ghost in 3D, with its reason. */
@@ -240,6 +242,8 @@ export type ScenePlant = {
   measured?: Measured | null
   /** Years after year 0 when it goes into the ground. */
   start: number
+  /** A climber: the height of what it climbs on (m), else CLIMBER_SUPPORT. */
+  climbsOnM?: number | null
   /** A support plant, removed `until` years after its planting when that is set. */
   support?: boolean
   until?: number | null
@@ -472,7 +476,7 @@ const WHIP_TRUNK = 0.4
  * a coppice a crown of stems from the ground, a grafted tree a crown on the
  * trunk it was sold with (`graftTrunk`, m).
  */
-export function plantShape(form: PlantForm, _strata: PlantStrata, height: number, spread: number, training: PlantTraining = 'free', graftTrunk: number | null = null, crownForm: CrownForm | null = null):
+export function plantShape(form: PlantForm, _strata: PlantStrata, height: number, spread: number, training: PlantTraining = 'free', graftTrunk: number | null = null, crownForm: CrownForm | null = null, climbsOnM: number | null = null):
   CrownShape
   | { kind: 'dome'; height: number; radius: number }
   | { kind: 'column'; height: number; radius: number } {
@@ -518,9 +522,10 @@ export function plantShape(form: PlantForm, _strata: PlantStrata, height: number
       return crown(0, height * 0.47, height / 2, radius, crownForm === 'conical' ? 'cone' : 'ball')
     }
     case 'climber':
-      // On its support (a post, a pergola, a fence): the catalogue's height
-      // is what it reaches up a tree.
-      return { kind: 'column', height: Math.min(height, CLIMBER_SUPPORT), radius: Math.min(0.6, Math.max(0.08, spread / 3)) }
+      // On its support (a post, a pergola, a fence, a tree: « Grimpe sur »,
+      // else a post of CLIMBER_SUPPORT): the catalogue's height is what it
+      // reaches up a tall tree.
+      return { kind: 'column', height: Math.min(height, climbsOnM != null && climbsOnM > 0 ? climbsOnM : CLIMBER_SUPPORT), radius: Math.min(0.6, Math.max(0.08, spread / 3)) }
     default:
       return { kind: 'dome', height: Math.max(0.03, height), radius: spread / 2 }
   }
@@ -560,7 +565,7 @@ export function plantShade(
   plants.forEach((plant, index) => {
     const size = sizeAt(plant, year - plant.start)
     if (!size) return
-    const shape = plantShape(plant.form, plant.strata, size.height, size.spread, plant.training, graftTrunk(plant), plant.crownForm ?? null)
+    const shape = plantShape(plant.form, plant.strata, size.height, size.spread, plant.training, graftTrunk(plant), plant.crownForm ?? null, plant.climbsOnM ?? null)
     if (month != null && shape.kind !== 'column' && !inLeaf(plant, month)) return
     const r = shape.radius
     // Smaller than a cell: its shadow is lost in the grid.
@@ -630,7 +635,7 @@ export function crownShade(
   plants.forEach((plant, index) => {
     const size = sizeAt(plant, year - plant.start)
     if (!size) return
-    const shape = plantShape(plant.form, plant.strata, size.height, size.spread, plant.training, graftTrunk(plant), plant.crownForm ?? null)
+    const shape = plantShape(plant.form, plant.strata, size.height, size.spread, plant.training, graftTrunk(plant), plant.crownForm ?? null, plant.climbsOnM ?? null)
     if (month != null && shape.kind !== 'column' && !inLeaf(plant, month)) return
     const ground = altitudes[index]
     const r = Math.max(shape.radius, 0.1)
@@ -728,6 +733,7 @@ export function scenePlants(meta: GridMeta, data: GrowingPlantsData): ScenePlant
       crownForm: crownFormOf(p.crownForm), measured: measuredOf(p.measures, p.plantedOn, !!p.plantedLongAgo),
       foliage: p.foliage, flowering: p.flowering ?? [], fruiting: p.fruiting ?? [], look: lookOf(p.look),
       support: !!p.support, until: p.support && !p.plantedLongAgo ? p.supportUntil ?? null : null,
+      ...(p.climbsOnM != null ? { climbsOnM: p.climbsOnM } : {}),
       ...(p.draft ? { draft: true } : {}),
     })
   })

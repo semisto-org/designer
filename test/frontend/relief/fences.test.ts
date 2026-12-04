@@ -45,3 +45,17 @@ test('posts are spaced evenly along each side, a post at every corner', () => {
   assert.equal(slats.length, 11)
   assert.equal(spotsAlong([{ x: 0, y: 0 }, { x: 1000, y: 0 }], 0.1, { corners: false, limit: 500 }).length, 500)
 })
+
+test("a climber's supports stand with the fences: a line, a pergola's outline, a single post", () => {
+  const runs = fenceRuns(meta, [
+    { geometry: { type: 'LineString', coordinates: [at(10, 10), at(14, 10)] }, properties: { id: 7, kind: 'climber_support', support_type: 'wires', height_m: 1.8 } },
+    { geometry: { type: 'Polygon', coordinates: [[at(20, 20), at(24, 20), at(24, 23), at(20, 20)]] }, properties: { id: 8, kind: 'climber_support', support_type: 'pergola' } },
+    { geometry: { type: 'Point', coordinates: at(30, 30) }, properties: { id: 9, kind: 'climber_support', support_type: 'post', height_m: 9 } },
+  ])
+  assert.deepEqual(runs.map((r) => r.type), ['support_wires', 'support_pergola', 'support_post'])
+  assert.equal(runs[0].height, 1.8)
+  assert.equal(runs[1].height, 2, 'a support with no height: 2 m')
+  assert.equal(runs[2].height, 6, 'capped at 6 m')
+  assert.equal(runs[2].points.length, 1)
+  assert.equal(spotsAlong(runs[2].points, FENCE_STYLES[runs[2].type].postSpacing).length, 1, 'one post')
+})
