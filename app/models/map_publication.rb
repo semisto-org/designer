@@ -196,7 +196,10 @@ class MapPublication < ApplicationRecord
     live? && map.updated_at > published_at
   end
 
-  def features = snapshot.fetch("features", [])
+  def features
+    list = snapshot.fetch("features", [])
+    options["show_planned"] == true ? list : with_planting_dates(list)
+  end
 
   # Region layers to draw: those chosen at publication, still enabled, and
   # (defense in depth) never a sensitive one while networks are hidden.
@@ -292,6 +295,22 @@ class MapPublication < ApplicationRecord
   def place_hidden? = options["hide_place"] == true
 
   private
+    # Snapshots taken before 2026-12-04 without the project left out the
+    # planting date of the plants they show, so that « Aujourd'hui » read
+    # them all as still to plant. Every one of them is in the ground (a
+    # plant to plant never leaves without the project): its date comes back
+    # from the published growth, else the garden's first planting.
+    def with_planting_dates(list)
+      growth = snapshot["growth"] || {}
+      dates = Array(growth["plants"]).to_h { |plant| [ plant["id"], plant["plantedOn"] ] }
+      fallback = growth["origin"].presence || published_at&.to_date&.iso8601 || Date.current.iso8601
+      list.map do |feature|
+        properties = feature["properties"] || {}
+        next feature unless properties["kind"] == "plant" && properties["layer"] == "plants" && !properties["planted_on"].is_a?(String)
+        feature.merge("properties" => properties.merge("planted_on" => dates[properties["id"]].presence || fallback))
+      end
+    end
+
     def public_layer(layer)
       {
         key: layer.key, name: layer.name, group: layer.group_name, category: layer.category,
