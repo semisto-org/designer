@@ -385,6 +385,9 @@ export class ReliefController {
     this.drawOverlay()
     this.setupPlants()
     this.options.onLoading?.(null)
+    // The buildings drawn on the map stand at once: they must not wait on
+    // OpenStreetMap, which can take tens of seconds to answer.
+    this.layoutDrawnBuildings()
     void this.loadBuildings(buildings)
   }
 
@@ -783,7 +786,7 @@ export class ReliefController {
   }
 
   /** OpenStreetMap busy or the network down: worth asking again, after these pauses. */
-  private static BUILDINGS_RETRIES_S = [4, 12, 30]
+  private static BUILDINGS_RETRIES_S = [4, 10, 20, 30, 45]
   private buildingsRetry: ReturnType<typeof setTimeout> | null = null
 
   /**
@@ -833,6 +836,14 @@ export class ReliefController {
       this.dayHours = null
       if (this.sun.mode !== 'off') void this.renderSun()
     }
+  }
+
+  /** The drawn buildings alone, before the mapped ones arrive. */
+  private layoutDrawnBuildings() {
+    const drawn = drawnBuildings(this.options.features as never)
+    if (!drawn.length) return
+    this.buildingsData = mergeBuildings(this.mappedBuildings, drawn, this.modelled)
+    this.layoutBuildings()
   }
 
   /** Volumes on the shown relief (redone when ponds and swales are dug). */
