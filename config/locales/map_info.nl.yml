@@ -1,0 +1,54 @@
+# « Informatie », a view of the project: the place, how to get there, who
+# carries the project (Maps::InfosController, pages/maps/infos/show.tsx).
+nl:
+  map_info:
+    title: Informatie
+    intro: Het belangrijkste om deze plek terug te vinden, er naartoe te gaan en de mensen te bereiken die het project dragen.
+    place:
+      title: De plek
+      no_address: Nog geen adres voor deze plek.
+      go: Ga erheen
+      go_hint: De route start vanaf de plek waar je nu bent.
+      copy_address: Adres kopiëren
+      copied_address: Adres gekopieerd.
+      coordinates: GPS-coördinaten
+      copy_coordinates: Coördinaten kopiëren
+      copied_coordinates: Coördinaten gekopieerd.
+      copy_failed: Kopiëren lukt niet. Selecteer de tekst met de hand.
+      area: Oppervlakte
+      parcels: Kadastrale percelen
+      region: Regio
+      open_map: De kaart openen
+      public_hides_place: "De publieke weergave zegt niet waar de plek ligt: dit adres staat er niet in."
+      public_hides_address: De publieke weergave verbergt het adres en de percelen.
+      public_shows_address: De publieke weergave toont dit adres.
+      edit_address: Adres wijzigen
+      add_address: Adres toevoegen
+      find_address: Het adres van de plek zoeken
+      cancel: Annuleren
+      address_saved: Adres opgeslagen.
+      address_failed: Het adres kon niet worden opgeslagen. Probeer het zo meteen opnieuw.
+    locator:
+      title: Waar ze ligt
+      label: De plek in %{region}
+      dot: "De paarse stip: %{name}"
+      no_point: Deze plek heeft nog geen omtrek of punt op de kaart.
+    people:
+      title: De projectdragers
+      empty_title: Wie draagt dit project?
+      empty_why: "Noteer de mensen en hun contactgegevens in de projectfiche: ze verschijnen hier, binnen handbereik op de dag van het bezoek."
+      empty_viewer: Er staat nog niemand in de projectfiche.
+      open_sheet: De projectfiche openen
+      edit_in_sheet: Wijzigen in de projectfiche
+      call: "%{name} bellen"
+      write: "%{name} mailen"
+      no_contact: Geen contactgegevens genoteerd.
+      private_editor: "Uit de projectfiche. Telefoonnummers en e-mailadressen worden alleen gelezen door de mensen die aan de kaart werken: nooit in een publieke link, en nooit door een AI."
+      private_viewer: Contactgegevens zijn alleen zichtbaar voor de mensen die aan de kaart werken.
+      profile: "Profiel: %{value}"
+    team:
+      title: Op Terranova
+      owner: Kaart van
+      team: Team
+      place_owners: Eigenaars van de plek
+      since: Op Terranova sinds %{date}

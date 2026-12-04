@@ -1,6 +1,6 @@
 import { Link } from '@inertiajs/react'
 import clsx from 'clsx'
-import { Bot, CalendarRange, Camera, ChevronDown, ClipboardList, Clock, Files, Leaf, ListChecks, Map as MapIcon, MessageSquareText, PiggyBank, Receipt } from 'lucide-react'
+import { Bot, CalendarRange, Camera, ChevronDown, ClipboardList, Clock, Files, Info, Leaf, ListChecks, Map as MapIcon, MessageSquareText, PiggyBank, Receipt } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { PresenceAvatars } from '@/collab/presence/PresenceAvatars'
 import { TabButton } from '@/components/ui/TabButton'
@@ -8,16 +8,18 @@ import { tabsOnLine } from '@/lib/tabOverflow'
 import { t } from '@/lib/i18n'
 
 /**
- * A project is seen through several views of the same place: the map, the
- * project sheet, its plant palette, its implementation plan, its tasks, its photos, its documents, its 20-year financial plan and, for a team's map,
+ * A project is seen through several views of the same place: the map, its
+ * practical information (address, people), the project sheet, its plant palette, its implementation plan, its tasks, its photos, its documents, its 20-year financial plan and, for a team's map,
  * its forms and, for whoever prices the project, its offer. The full pages
  * show them as tabs, those that do not fit under « Plus ▾ »; the editor's header as a
  * small menu next to the map's name.
  */
-export type MapViewKey = 'map' | 'project' | 'palette' | 'implementation' | 'tasks' | 'photos' | 'documents' | 'finances' | 'offer' | 'time' | 'forms' | 'ai_journal'
+export type MapViewKey = 'map' | 'info' | 'project' | 'palette' | 'implementation' | 'tasks' | 'photos' | 'documents' | 'finances' | 'offer' | 'time' | 'forms' | 'ai_journal'
 
 const VIEWS: { key: MapViewKey; icon: typeof MapIcon; path: string }[] = [
   { key: 'map', icon: MapIcon, path: '' },
+  // « Informations »: the address, « Y aller », who carries the project (Chris).
+  { key: 'info', icon: Info, path: '/info' },
   { key: 'project', icon: ClipboardList, path: '/project' },
   { key: 'palette', icon: Leaf, path: '/palette' },
   { key: 'implementation', icon: CalendarRange, path: '/implementation' },

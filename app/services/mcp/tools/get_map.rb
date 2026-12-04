@@ -40,6 +40,9 @@ module Mcp
           palette_drafts_pending: map.palette_drafts.count,
           planting_round: PlantingRound.new(map).as_json,
           place: place(map),
+          # « Informations »: the address, the point to go to, directions and
+          # the people behind the project by name and role (never contacts).
+          getting_there: MapInfo.new(map, editor: false).as_mcp(origin:),
           succession: SuccessionBalance.new(map).as_json,
           bioindicators: bioindicators(map),
           soil_samples: soil_samples(map),
