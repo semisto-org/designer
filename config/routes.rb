@@ -111,6 +111,8 @@ Rails.application.routes.draw do
   # staff triage of those requests.
   resources :maps, only: [] do
     resource :project, only: %i[show update], controller: "maps/projects"
+    # « Informations »: the place, how to get there, who carries the project.
+    resource :info, only: :show, controller: "maps/infos"
     resource :project_link, path: "project/link", only: %i[create destroy], controller: "maps/project_links" do
       post :reset
     end
