@@ -74,6 +74,7 @@ fr:
       socket: "Prise"
       tap: "Robinet"
       note_point: "Note"
+      scale_figure: "Silhouette"
       season_sign: "Signe de saison"
       sketch: "Croquis"
       sector: "Secteur"
@@ -104,6 +105,7 @@ fr:
       invalid_value: "%{field} de « %{kind} » n'est pas valide."
 
     fields:
+      figure: "Qui"
       above_ground_m: "Hauteur au-dessus du sol"
       hinge: "Niveau du plateau"
       level_m: "Cote (altitude)"
@@ -194,6 +196,7 @@ fr:
       runoff_pct: "Part de la pluie récoltée"
 
     options:
+      figure: { adult: "Adulte", child: "Enfant", group: "Classe de 20", donkey: "Âne", horse: "Cheval", sheep: "Mouton", chicken: "Poule" }
       spillway_lining: { stones: "Enrochement", grass: "Engazonné", concrete: "Béton", pipe: "Tuyau" }
       hinge:
         upper: "Au bord amont : tout en remblai"

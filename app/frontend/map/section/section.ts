@@ -289,3 +289,20 @@ export function midSentence(plant: Pick<SectionPlant, 'name' | 'latinName' | 'co
   const name = plant.name ?? plant.code ?? ''
   return name && name !== plant.latinName ? name.charAt(0).toLowerCase() + name.slice(1) : name
 }
+
+/** A person's height in the section, for scale (m). */
+export const PERSON_HEIGHT_M = 1.75
+
+/**
+ * Where a person stands in the section for scale: in the first half of the
+ * line, clear of the plants and out of the water; near A when nowhere is.
+ */
+export function personSpot(data: Pick<SectionData, 'lengthM' | 'plants' | 'crossings'>): number {
+  const length = data.lengthM
+  const start = Math.min(length * 0.08, 4)
+  const clear = (d: number) =>
+    data.plants.every((p) => Math.abs(p.d - d) > Math.max(1.5, (p.adult?.s ?? 0) / 2)) &&
+    data.crossings.every((c) => !isWaterCrossing(c) || d < c.from - 1 || d > c.to + 1)
+  for (let d = start; d <= length / 2; d += 0.5) if (clear(d)) return d
+  return start
+}

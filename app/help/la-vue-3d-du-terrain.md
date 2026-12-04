@@ -37,6 +37,16 @@ Chaque nouvel ouvrage reçoit une tâche : **aller voir l'eau après la prochain
 
 **Les vrais toits, là où la région les mesure.** À Bruxelles, la Région publie chaque mois un modèle 3D de tous ses bâtiments (UrbIS) : la 3D montre alors leurs vrais toits, lucarnes, terrasses et décrochements compris, au lieu de toits devinés. Ton bâtiment dessiné sans toiture prend lui aussi son toit mesuré. Pour montrer dans ton projet un toit qui n'existe pas encore (une rehausse, une toiture verte), clique dessus et **Régler son toit** ; **Revenir au vrai toit** le rend au modèle quand tu veux.
 
+### Aujourd'hui ou le projet, les clôtures, la radiographie
+
+Quand ta carte porte un projet (des éléments **en projet**, d'autres **à retirer**), l'onglet **Vue** commence par **Ce que montre la 3D** : **Aujourd'hui** laisse de côté ce qui n'existe pas encore (terrasses, mares, plantations à venir), **Le projet** le montre et retire ce qui doit partir. Passe de l'un à l'autre pour voir ce que tes terrassements changent au relief. Une étape de **Présenter** capturée en 3D garde ce choix, pour un avant-après devant le client.
+
+Les **clôtures** se lèvent selon leur type, noté dans leur fiche : poteaux et treillis, rubans d'une clôture électrique, lisses en bois, lattes de ganivelle ou fils tendus, à la hauteur notée. Un parc à animaux dont la fiche donne le type de clôture en est entouré.
+
+**Vue radiographie** rend transparents les arbres, les clôtures et les bâtiments, en gardant leurs couleurs : on lit les strates derrière une grande couronne, la haie derrière l'abri. Une étape de présentation la garde aussi.
+
+**Silhouettes pour l'échelle.** Dans l'onglet **Vue**, choisis un adulte, un enfant, une classe de 20, un âne, un cheval, un mouton ou une poule, puis **Poser des silhouettes** : chaque clic sur le sol en pose une à sa vraie taille, un clic sur une silhouette la retire. Elles restent sur la carte (calque des notes), dans les étapes de **Présenter** et dans la 3D publiée : un client voit tout de suite qu'un noyer de 15 ans dépasse sa maison. La coupe du terrain montre aussi une personne de 1,75 m.
+
 ### Les blocs et la Niva
 
 Le fond **Blocs** montre le terrain en cubes d'environ 2 m, comme un jeu de construction : herbe, chemins, eau et sous-bois d'après l'occupation du sol, arbres et bâtiments à leur vraie hauteur. La pluie, le soleil et tes éléments s'y posent comme sur le relief.
@@ -53,7 +63,7 @@ Un **fruitier greffé** ne pousse pas comme un arbre de semis : son tronc est fo
 
 Chaque espèce a aussi **son allure** : la teinte de son feuillage (vert foncé d'un chêne, gris-vert d'un argousier, pourpre d'un hêtre pourpre), des facettes plus fines pour les petites feuilles d'un bouleau et plus grosses pour celles d'un noyer, une couronne aérée ou dense, l'écorce blanche du bouleau ou brun-rouge du cerisier, ses fleurs et ses fruits à leur couleur, et sa couleur d'automne. Tu la lis dans la fiche de la plante, section **En 3D**. Quand elle vient de l'allure habituelle du genre, la fiche le dit (« celle du genre, à confirmer »).
 
-Avec le **Soleil**, les plantes portent leur ombre, à la taille de l'année choisie : les ombres à une heure donnée comme les heures de soleil d'une journée. Fais passer les années en hiver pour voir où ton potager ou ta mare se retrouveront à l'ombre des arbres, et en été pour voir quels coins resteront frais. Les feuilles suivent le jour choisi : au solstice d'hiver et à l'équinoxe de mars, un arbre caduc est nu et laisse passer le soleil entre ses branches, seuls les persistants, les semi-persistants et les marcescents portent une ombre. Sous la couronne d'un arbre ou d'un arbuste en feuilles, le sol est compté à l'ombre ; une jeune plante plus étroite qu'un carré d'un mètre ne compte pas encore.
+Avec le **Soleil**, les plantes portent leur ombre, à la taille de l'année choisie : les ombres à une heure donnée comme les heures de soleil d'une journée. Fais passer les années en hiver pour voir où ton potager ou ta mare se retrouveront à l'ombre des arbres, et en été pour voir quels coins resteront frais. Les feuilles suivent le jour choisi : au solstice d'hiver et à l'équinoxe de mars, un arbre caduc est nu et laisse passer le soleil entre ses branches, seuls les persistants, les semi-persistants et les marcescents portent une ombre. Sous la couronne d'un arbre ou d'un arbuste en feuilles, le sol est compté à l'ombre ; une jeune plante plus étroite qu'un carré d'un mètre ne compte pas encore. Les arbres s'ombrent aussi entre eux : à une heure donnée, une couronne prise dans l'ombre d'un voisin plus grand se fonce. Fais passer les années un matin d'hiver pour repérer le fruitier qui, à quinze ans, se retrouvera derrière un noyer.
 
 Touche une plante pour lire son nom, sa taille l'année choisie et sa taille adulte. **Couleurs des strates** reprend les couleurs de la légende de la carte. La croissance reste indicative : la taille de formation, le sol et le climat la changent, et les grimpantes sont montrées sur un support de 2,50 m.
 

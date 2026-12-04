@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  CHOP_MATURITY, CLEAR_TRUNK, GRAFT_CROWN, GRAFT_TRUNK, MANAGED_MATURITY, crownFormOf, foliageOf, inLeaf, monthOfDay, measuredOf, seasonLook, seasonOfMonth, sizeJitter, todaysSeasonMonth, SEASON_MONTH, trunkRadius, MANAGED_SIZE, PLANTING_SIZE, VIGOR_SIZE, calendarYear, graftOf, growthShare, insideRing, managedSize, plantForm, plantShade, plantShape, scatter, scenePlants, sizeAt, trainingOf, yearsBetween,
+  CHOP_MATURITY, CLEAR_TRUNK, GRAFT_CROWN, GRAFT_TRUNK, MANAGED_MATURITY, crownFormOf, foliageOf, inLeaf, monthOfDay, measuredOf, seasonLook, seasonOfMonth, sizeJitter, todaysSeasonMonth, SEASON_MONTH, trunkRadius, MANAGED_SIZE, PLANTING_SIZE, VIGOR_SIZE, calendarYear, crownShade, graftOf, growthShare, insideRing, managedSize, plantForm, plantShade, plantShape, scatter, scenePlants, sizeAt, trainingOf, yearsBetween,
   type GrowingPlantsData, type GrowthInputs, type ScenePlant,
 } from '../../../app/frontend/relief/growth.ts'
 import type { GridMeta } from '../../../app/frontend/relief/grid.ts'
@@ -129,6 +129,32 @@ test('a plant casts its volume onto the heights the sun reads, from the year it 
   assert.equal(adult.cover[10 * cols + 15], 0)
   // The base is left as it was.
   assert.equal(base[centre], 100)
+})
+
+test("a tree shades the crowns on its far side from the sun, not those facing it", () => {
+  const cols = 41
+  const rows = 41
+  const base = new Float32Array(cols * rows).fill(100)
+  const plant = (x: number, y: number, heightM: number, spreadM: number, seed: number): ScenePlant => ({
+    x, y, form: 'tree', strata: heightM > 6 ? 'canopy' : 'low_tree', heightM, spreadM, maturityYears: 10, training: 'free',
+    start: 0, plant: seed, patch: null, seed,
+  })
+  const oak = plant(20, 20, 14, 8, 1)
+  // North of the oak (rows grow southwards), then south of it.
+  const behind = plant(20, 13, 4, 3, 2)
+  const before = plant(20, 27, 4, 3, 3)
+  const plants = [oak, behind, before]
+  const altitudes = Float32Array.of(100, 100, 100)
+  const { heights } = plantShade(base, cols, rows, 1, plants, altitudes, 30)
+  // A low winter sun due south.
+  const sun = { azimuth: Math.PI, altitude: (20 * Math.PI) / 180 }
+  const shade = crownShade(heights, cols, rows, 1, plants, altitudes, 30, undefined, sun)
+  assert.equal(shade[0], 0, 'nothing stands between the oak and the sun')
+  assert.ok(shade[1] >= 0.75, `the tree behind the oak: ${shade[1]}`)
+  assert.equal(shade[2], 0, 'the tree on the sunny side')
+  // A lone tree is never shaded by its own crown, and at night every crown is dark.
+  assert.equal(crownShade(base, cols, rows, 1, [behind], Float32Array.of(100), 30, undefined, sun)[0], 0)
+  assert.equal(crownShade(heights, cols, rows, 1, plants, altitudes, 30, undefined, { azimuth: 0, altitude: -0.1 })[1], 1)
 })
 
 test('a perennial raises the heights but leaves the ground under it in the light', () => {

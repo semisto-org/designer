@@ -21,6 +21,10 @@ export type ReliefView = {
   year?: number
   /** The hour of the night, 0 (21:00) to 1 (dawn), on the night tab. */
   night?: number
+  /** The land as it is today rather than the project. */
+  existing?: boolean
+  /** Trees, people and buildings see-through. */
+  xray?: boolean
 }
 
 /**

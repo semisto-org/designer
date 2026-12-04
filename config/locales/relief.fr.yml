@@ -137,6 +137,10 @@ fr:
         running_hint: "Tu peux quitter cette page : le relief continue d'arriver."
         failed: "Le dernier téléchargement a échoué."
       view:
+        scenario: "Ce que montre la 3D"
+        scenario_existing: "Aujourd'hui"
+        scenario_project: "Le projet"
+        scenario_hint: "Aujourd'hui laisse de côté ce qui est encore en projet (terrasses, mares, plantations à venir) : passe de l'un à l'autre pour voir ce que le projet change."
         base: "Fond"
         bases:
           ortho: "Photo"
@@ -176,6 +180,15 @@ fr:
         features_hint: "Ce que tu as dessiné : mares, baissières, bâtiments, plantations…"
         particles: "Traceurs du courant"
         particles_hint: "Pendant la pluie, des points suivent l'eau."
+        xray: "Vue radiographie"
+        xray_hint: "Arbres, personnes, clôtures et bâtiments deviennent transparents, en gardant leurs couleurs : on lit les strates derrière."
+        figures: "Silhouettes pour l'échelle"
+        figures_intro: "Pose une personne, une classe ou un âne à côté des arbres : on lit tout de suite leur taille. Elles restent sur la carte, dans les présentations et la 3D publiée."
+        figures_start: "Poser des silhouettes"
+        figures_stop: "J'ai fini"
+        figures_placing: "Clique sur le sol pour poser, sur une silhouette pour la retirer. Échap pour finir."
+        figures_failed: "La silhouette n'a pas pu être enregistrée. Réessaie dans un instant."
+        figure_kinds: { adult: "Adulte", child: "Enfant", group: "Classe de 20", donkey: "Âne", horse: "Cheval", sheep: "Mouton", chicken: "Poule" }
         surface: "Arbres et toits en relief"
         surface_hint: "La canopée et les bâtiments du modèle de surface, à leur vraie hauteur."
         buildings: "Bâtiments en volume"

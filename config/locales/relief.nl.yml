@@ -136,6 +136,10 @@ nl:
         running_hint: "Je mag deze pagina verlaten: het reliëf blijft binnenkomen."
         failed: Het laatste downloaden is mislukt.
       view:
+        scenario: "Wat de 3D toont"
+        scenario_existing: "Vandaag"
+        scenario_project: "Het project"
+        scenario_hint: "Vandaag laat weg wat nog gepland is (terrassen, poelen, nog te planten gewassen): wissel om te zien wat het project verandert."
         base: Achtergrond
         bases:
           ortho: Foto
@@ -175,6 +179,15 @@ nl:
         features_hint: "Wat je getekend hebt: poelen, wadi's, gebouwen, beplantingen…"
         particles: Stromingsvolgers
         particles_hint: Tijdens de regen volgen puntjes het water.
+        xray: "Röntgenzicht"
+        xray_hint: "Bomen, personen, hekken en gebouwen worden doorzichtig maar houden hun kleur: zo lees je de lagen erachter."
+        figures: Silhouetten voor de schaal
+        figures_intro: "Zet een persoon, een klas of een ezel naast de bomen: zo lees je meteen hoe groot ze zijn. Ze blijven op de kaart, in presentaties en in de gepubliceerde 3D."
+        figures_start: Silhouetten neerzetten
+        figures_stop: Klaar
+        figures_placing: "Klik op de grond om er een neer te zetten, op een silhouet om het weg te halen. Esc om te stoppen."
+        figures_failed: Het silhouet kon niet worden opgeslagen. Probeer het zo meteen opnieuw.
+        figure_kinds: { adult: Volwassene, child: Kind, group: Klas van 20, donkey: Ezel, horse: Paard, sheep: Schaap, chicken: Kip }
         surface: Bomen en daken in reliëf
         surface_hint: De kroonlaag en de gebouwen van het oppervlaktemodel, op hun echte hoogte.
         buildings: Gebouwen in volume

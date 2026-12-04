@@ -22,7 +22,7 @@ import { analyzeDrainage, decodeGrid, downsample, RainSimulation, type Drainage 
 import type { BlocksInput } from './blocks.ts'
 import { createNivaState, stepNiva, type NivaMessage, type NivaState, type NivaTerrain } from './niva.ts'
 import type { NivaLights } from './nivaModel.ts'
-import { GRAFT_FORMS, GROWTH_YEARS, calendarYear, inLeaf, managedSize, monthOfDay, plantShade, scenePlants, sizeAt, yearsBetween, type GrowingPlantsData, type PlantStrata, type PlantTraining, type ScenePlant, type GraftForm, type RootstockVigor } from './growth.ts'
+import { GRAFT_FORMS, GROWTH_YEARS, calendarYear, crownShade, inLeaf, managedSize, monthOfDay, plantShade, scenePlants, sizeAt, yearsBetween, type GrowingPlantsData, type PlantStrata, type PlantTraining, type ScenePlant, type GraftForm, type RootstockVigor } from './growth.ts'
 import { drawOverlay, type OverlayFeature, type OverlayOptions } from './overlay.ts'
 import { FILLED_KINDS, waterDesigns, type SoilEffect, type TankSummary } from './waterDesigns.ts'
 import { WaterNetwork, type NetworkIO } from './waterNetwork.ts'
@@ -36,6 +36,8 @@ import {
   boxBlur, compassPoint, frostClass, frostRisk, slopeAspect, spreadAccumulation, wetnessClass, wetnessIndex,
   wetnessThresholdsFor, type Compass, type FrostClass, type WetnessClass,
 } from './station.ts'
+import { fenceRuns } from './fences.ts'
+import { figureSpots } from './figures.ts'
 import { daylightWindow, shadowMask, sunHours, sunPosition, zonedTime, type SunPosition } from './sun.ts'
 import type { LandcoverClassData, SoilModel, TerrainGridData } from '@/types/relief'
 
@@ -273,8 +275,8 @@ export class ReliefController {
   zRange: [number, number] = [0, 0]
   disposed = false
 
-  view: OverlayOptions & { base: BaseLayer; exaggeration: number; contour: number; surfaceOn: boolean; buildingsOn: boolean; particles: boolean } = {
-    base: 'ortho', exaggeration: 2.5, contour: 5, axes: true, hollows: true, features: true, surfaceOn: false, buildingsOn: true, particles: true,
+  view: OverlayOptions & { base: BaseLayer; exaggeration: number; contour: number; surfaceOn: boolean; buildingsOn: boolean; particles: boolean; xray: boolean } = {
+    base: 'ortho', exaggeration: 2.5, contour: 5, axes: true, hollows: true, features: true, surfaceOn: false, buildingsOn: true, particles: true, xray: false,
   }
   rain: RainSettings = { intensity: 30, duration: 60, soilState: 'normal', speed: 4, dig: true }
   sun: { mode: SunMode; date: SunDate; minutes: number } = { mode: 'off', date: 'summer', minutes: 14 * 60 }
@@ -384,6 +386,9 @@ export class ReliefController {
     this.drawOverlay()
     this.setupPlants()
     this.options.onLoading?.(null)
+    // The buildings drawn on the map stand at once: they must not wait on
+    // OpenStreetMap, which can take tens of seconds to answer.
+    this.layoutDrawnBuildings()
     void this.loadBuildings(buildings)
   }
 
@@ -466,6 +471,22 @@ export class ReliefController {
       : plantShade(base, cols, rows, this.cell, kept.map((i) => this.plants[i]), Float32Array.from(kept, (i) => altitudes[i]), year, month)
     this.plantShadeCache = { base, altitudes, year, month, heights, cover }
     return { heights, cover, plantYear: year }
+  }
+
+  /**
+   * How much of each plant's crown another's shadow covers at the sun's
+   * instant (aligned with `this.plants`; drafts cast and take none).
+   */
+  private crownShadeAt(surface: ArrayLike<number>, year: number, sun: SunPosition): Float32Array | null {
+    const altitudes = this.plantAltitudes
+    if (!altitudes) return null
+    const { cols, rows } = this.meta
+    const month = this.plantMonth ?? this.sunLeafMonth()
+    const kept = this.plants.flatMap((plant, i) => (plant.draft ? [] : [i]))
+    const shade = crownShade(surface, cols, rows, this.cell, kept.map((i) => this.plants[i]), Float32Array.from(kept, (i) => altitudes[i]), year, month, sun)
+    const out = new Float32Array(this.plants.length)
+    kept.forEach((i, k) => { out[i] = shade[k] })
+    return out
   }
 
   /**
@@ -766,7 +787,7 @@ export class ReliefController {
   }
 
   /** OpenStreetMap busy or the network down: worth asking again, after these pauses. */
-  private static BUILDINGS_RETRIES_S = [4, 12, 30]
+  private static BUILDINGS_RETRIES_S = [4, 10, 20, 30, 45]
   private buildingsRetry: ReturnType<typeof setTimeout> | null = null
 
   /**
@@ -816,6 +837,14 @@ export class ReliefController {
       this.dayHours = null
       if (this.sun.mode !== 'off') void this.renderSun()
     }
+  }
+
+  /** The drawn buildings alone, before the mapped ones arrive. */
+  private layoutDrawnBuildings() {
+    const drawn = drawnBuildings(this.options.features as never)
+    if (!drawn.length) return
+    this.buildingsData = mergeBuildings(this.mappedBuildings, drawn, this.modelled)
+    this.layoutBuildings()
   }
 
   /** Volumes on the shown relief (redone when ponds and swales are dug). */
@@ -868,6 +897,7 @@ export class ReliefController {
   setFeatures(features: OverlayFeature[]) {
     this.options.features = features
     this.redigIfChanged()
+    this.layoutFences()
     const drawn = drawnBuildings(features as never)
     this.buildingsData = mergeBuildings(this.mappedBuildings, drawn, this.modelled)
     this.layoutBuildings()
@@ -967,6 +997,7 @@ export class ReliefController {
     }
     if (this.buildingsData) this.layoutBuildings()
     this.layoutPlants()
+    this.layoutFences()
     if (!keepMesh) this.applySurfaceHeights()
     if (this.view.base === 'blocks') void this.renderBlocks()
     this.drainage = analyzeDrainage(this.ground, cols, rows, this.cell)
@@ -1210,7 +1241,33 @@ export class ReliefController {
 
   setOverlay(options: Partial<OverlayOptions>) {
     Object.assign(this.view, options)
+    if (options.features !== undefined) this.scene?.showFences(options.features)
     this.drawOverlay()
+  }
+
+  /**
+   * The fences drawn on the map (and paddocks that name theirs), and the
+   * silhouettes set down for scale, on the shown relief.
+   */
+  private layoutFences() {
+    if (!this.scene || !this.full) return
+    const features = this.options.features as never
+    const terrain = this.nivaTerrain()
+    const groundAt = (x: number, y: number) => terrain.height(x, y)
+    this.scene.setFences(fenceRuns(this.meta, features), groundAt)
+    this.scene.setFigures(figureSpots(this.meta, features), groundAt)
+    this.scene.showFences(this.view.features)
+  }
+
+  /** The map element (its id) of the silhouette under a pointer, or null. */
+  figureAt(event: { clientX: number; clientY: number }): number | null {
+    return this.scene?.pickFigure(event) ?? null
+  }
+
+  /** Trees, people, fences and buildings see-through, to read what stands behind. */
+  setXray(on: boolean) {
+    this.view.xray = on
+    this.scene?.setXray(on)
   }
 
   setParticles(on: boolean) {
@@ -1669,6 +1726,7 @@ export class ReliefController {
     const [lng, lat] = this.location
     const mode = this.sun.mode
     if (mode !== 'day') this.sunAbort?.abort()
+    if (mode !== 'instant') scene.setPlantShade(null)
     if (mode === 'off') {
       scene.setSun(null)
       scene.setSunTint(null)
@@ -1681,6 +1739,7 @@ export class ReliefController {
       const sun: SunPosition = sunPosition(this.sunInstant(), lat, lng)
       scene.setSun(sun)
       if (sun.altitude <= 0) {
+        scene.setPlantShade(null)
         this.lastMask = null
         const tint = this.tintBuffer()
         for (let o = 0; o < tint.length; o += 4) { tint[o] = 20; tint[o + 1] = 24; tint[o + 2] = 48; tint[o + 3] = 120 }
@@ -1692,6 +1751,7 @@ export class ReliefController {
       this.levelBuffer ||= new Float32Array(cols * rows)
       const mask = shadowMask(surface, cols, rows, this.cell, sun, this.maskBuffer, this.levelBuffer, cover)
       this.lastMask = mask
+      scene.setPlantShade(plantYear != null ? this.crownShadeAt(surface, plantYear, sun) : null)
       const tint = this.tintBuffer()
       let shaded = 0
       for (let i = 0; i < mask.length; i++) {

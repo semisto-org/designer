@@ -117,8 +117,8 @@ class MapPresentation < ApplicationRecord
   SUN_DATES = %w[winter equinox summer today].freeze
 
   # A view of the 3D relief: camera position and target in scene metres,
-  # ground, tab, sun, the plants' year and the hour of the night (0 = 21:00,
-  # 1 = dawn). nil when the step has none.
+  # ground, tab, sun, the plants' year, the hour of the night (0 = 21:00,
+  # 1 = dawn) and whether it shows the land today rather than the project. nil when the step has none.
   def self.clean_relief(relief)
     return nil if relief.nil?
     relief = relief.to_h.stringify_keys rescue (return nil)
@@ -137,7 +137,11 @@ class MapPresentation < ApplicationRecord
         "mode" => sun["mode"], "date" => sun["date"], "minutes" => Integer(sun["minutes"], exception: false)&.clamp(0, 1439) || 720
       } : nil,
       "year" => Integer(relief["year"], exception: false)&.clamp(0, 100),
-      "night" => Float(relief["night"], exception: false)&.then { _1.finite? ? _1.clamp(0, 1).round(3) : nil }
+      "night" => Float(relief["night"], exception: false)&.then { _1.finite? ? _1.clamp(0, 1).round(3) : nil },
+      # The land as it is today rather than the project.
+      "existing" => (true if ActiveModel::Type::Boolean.new.cast(relief["existing"])),
+      # Trees, people and buildings see-through (X-ray view).
+      "xray" => (true if ActiveModel::Type::Boolean.new.cast(relief["xray"]))
     }.compact.presence
   end
 

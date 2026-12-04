@@ -913,6 +913,15 @@ layers:
         geometry: Point
         icon: sticky-note
         color: "#726b9f"
+      # A silhouette set down for scale in 3D (an adult, a class, a donkey…),
+      # shown in presentations and the published 3D.
+      scale_figure:
+        geometry: Point
+        icon: person-standing
+        color: "#5b4a3a"
+        defaults: { figure: adult }
+        fields:
+          - { key: figure, type: select, options: [adult, child, group, donkey, horse, sheep, chicken] }
       # « Le carnet des saisons » of the phone app: a sign of the season seen where one stood.
       season_sign:
         geometry: Point

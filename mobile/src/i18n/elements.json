@@ -594,6 +594,14 @@
         "pickable": true,
         "icon": "sticky-note"
       },
+      "scale_figure": {
+        "geometries": [
+          "Point"
+        ],
+        "color": "#5b4a3a",
+        "pickable": true,
+        "icon": "person-standing"
+      },
       "season_sign": {
         "geometries": [
           "Point"
