@@ -522,6 +522,24 @@ nl:
       none: "De catalogus kent er nog geen. Schrijf de naam: ze wordt toegevoegd."
       add: Toevoegen
       add_named: "%{name} toevoegen aan de plantenlijst"
+    retarget:
+      open: Soort of variëteit wijzigen
+      title: Soort en variëteit van deze regel
+      species: "Soort: %{name}. Een andere?"
+      species_placeholder: Een andere soort zoeken…
+      variety: Variëteit
+      variety_placeholder: "Geen: alleen de soort"
+      hint:
+        zero: Er staat nog geen plant op de kaart.
+        one: De plant op de kaart volgt mee, ook als hij al in de grond zit.
+        other: De %{count} planten op de kaart volgen mee, ook die al in de grond zitten.
+      apply: Wijzigen
+      done:
+        zero: De regel is nu %{name}.
+        one: De regel en zijn plant zijn nu %{name}.
+        other: De regel en zijn %{count} planten zijn nu %{name}.
+      undo: Ongedaan maken
+      undone: "Wijziging ongedaan gemaakt: de regel en zijn planten zijn terug."
     remove: Uit de plantenlijst halen
     confirm_remove: "%{name} uit de plantenlijst halen? De planten die al geplaatst zijn, blijven op de kaart."
     removed: "%{name} uit de plantenlijst gehaald."

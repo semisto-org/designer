@@ -38,6 +38,8 @@ Voor elke soort van de plantenlijst kun je met **Bewerken** haar laag op dit ter
 
 Je kunt ook [je AI koppelen](/help/connecter-son-ia): ze zoekt in dezelfde catalogus en stelt je soorten voor volgens je doelen.
 
+Een hele regel met een verkeerde naam, zoals een « Koffieplant » waarvan je nu de variëteit kent, of een meidoorn die als sleedoorn genoteerd staat? Tik in de plantenlijst op het potlood van de regel en dan op **Soort of variëteit wijzigen**. De regel verandert, en al zijn planten op de kaart volgen mee, ook die al in de grond zitten en die in de plantvakken. Heeft je plantenlijst al een regel voor de nieuwe soort of variëteit, dan worden de twee samengevoegd. Vergist? Tik op **Ongedaan maken** in het bericht dat verschijnt.
+
 ## Je plant staat niet in de catalogus
 
 Onder de zoekresultaten opent **« Staat je plant niet in de catalogus? Voeg ze toe »** een klein formulier: haar Latijnse naam (geslacht en soort, bijvoorbeeld *Salvia nemorosa*), haar Franse naam, haar laag en haar volgroeide grootte als je die kent.

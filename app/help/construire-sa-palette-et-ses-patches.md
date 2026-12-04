@@ -38,6 +38,8 @@ Pour chaque espèce de la palette, **Modifier** permet de préciser sa strate su
 
 Tu peux aussi [connecter ton IA](/help/connecter-son-ia) : elle cherche dans le même catalogue et te suggère des espèces selon tes objectifs.
 
+Toute une ligne mal nommée, comme un « Caféier » dont tu connais maintenant la variété, ou une aubépine notée prunellier ? Dans la palette, touche le crayon de la ligne, puis **Changer d'espèce ou de variété**. La ligne change, et tous ses plants posés sur la carte la suivent, même ceux déjà en terre, ceux des patches compris. Si ta palette a déjà une ligne pour la nouvelle espèce ou variété, les deux se rejoignent. Tu t'es trompé ? Touche **Annuler** dans le message qui s'affiche.
+
 ## Ta plante n'est pas dans le catalogue
 
 Sous les résultats de la recherche, **« Ta plante n'est pas dans le catalogue ? Ajoute-la »** ouvre un petit formulaire : son nom latin (genre et espèce, par exemple *Salvia nemorosa*), son nom en français, sa strate et sa taille adulte si tu les connais.

@@ -7,7 +7,7 @@ module Maps
 
     before_action :set_map
     before_action :require_editor!, except: %i[index suggestions]
-    before_action :set_item, only: %i[update destroy]
+    before_action :set_item, only: %i[update destroy retarget]
     before_action :set_draft, only: %i[accept reject]
 
     def index
@@ -49,6 +49,24 @@ module Maps
     def destroy
       @item.destroy!
       render json: { planting: PlantingState.new(@map) }
+    end
+
+    # Another species or cultivar for a line, from the map's palette panel:
+    # its plants follow (PlantPalette::Retarget), with what to undo it.
+    def retarget
+      result = PlantPalette::Retarget.new(
+        @map, @item, species_id: params[:species_id], variety_id: params[:variety_id], variety_name: params[:variety_name], by: Current.user
+      ).run!
+      render json: { item: result[:item], changed: result[:changed], undo: result[:undo], planting: PlantingState.new(@map) }
+    rescue PlantPalette::Retarget::Invalid => e
+      render json: { message: e.message }, status: :unprocessable_entity
+    end
+
+    def undo_retarget
+      PlantPalette::Retarget.undo!(@map, params.require(:undo).to_unsafe_h, by: Current.user)
+      render json: { planting: PlantingState.new(@map) }
+    rescue PlantPalette::Retarget::Invalid => e
+      render json: { message: e.message }, status: :unprocessable_entity
     end
 
     def accept
