@@ -6,6 +6,17 @@ release_notes = [
   # Entries sharing a day show the last created first: newest goes at the
   # bottom of its day.
   {
+    key: "dessiner-au-stylet", published_on: "2026-12-04",
+    title: "Dessine au stylet, comme sur papier, sur des calques",
+    body: <<~TEXT,
+      « Main levée » devient un vrai carnet de croquis : un trait continu qui suit la pression du stylet, au crayon, au feutre ou au lavis. Le stylet dessine, les doigts déplacent la carte. Tiens le stylet immobile en fin de trait : la ligne se redresse, la forme se ferme.
+
+      Range tes idées sur des calques que tu nommes toi-même, partagés en direct avec ton équipe. Ton dernier trait devient une haie, un chemin, une zone ou une mare. Tu dessines dans Concepts ? Importe ton dessin en SVG et pose-le sur deux repères du terrain. Puis emporte ta tablette dehors : c'est devant la pente qu'un trait se pose le mieux.
+    TEXT
+    link_path: "/help/calques-mesures-et-croquis", link_label: "Lire l'aide",
+    screenshot_alt: "Des traits à main levée sur la photo aérienne, un dessin importé de Concepts et le panneau des calques de croquis."
+  },
+  {
     key: "vent-de-ton-terrain", published_on: "2026-11-20",
     title: "D'où vient le vent, et qui abrite tes fruitiers",
     body: <<~TEXT,
