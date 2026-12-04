@@ -53,3 +53,35 @@ nl:
       title: Bronnen
       pvgis: "Horizon en straling: %{attribution}, vrij te gebruiken met bronvermelding (%{detail})"
       noaa: "Zonnebaan en daglichturen: astronomische berekening (NOAA-algoritme)"
+    plant:
+      title: Haar zon
+      loading: We volgen de zon rond deze plant…
+      per_day: "%{hours} uur zon per dag van april tot september"
+      per_year: "%{hours} uur over het jaar, bij helder weer"
+      at:
+        today: Vandaag
+        year: Jaar %{year}
+      light:
+        full_sun: Volle zon
+        half_shade: Halfschaduw
+        shade: Schaduw
+      fit:
+        good: Dat is wat ze nodig heeft.
+        short: "Krap voor een plant voor volle zon: ze zal vrucht dragen, maar minder dan in volle zon."
+        too_shady: "Te weinig voor wat ze vraagt: ze zal hier slecht bloeien en vrucht dragen. Zoek een zonnigere plek, of dun uit wat haar beschaduwt."
+        too_sunny: "Veel zon voor een schaduwplant: ze kan verbranden."
+      blocker: "%{name} (%{height} m), %{direction} op %{distance} m, neemt haar %{hours} uur per dag af."
+      blocker_over: "%{name} (%{height} m), vlak boven haar, neemt haar %{hours} uur per dag af."
+      directions:
+        N: in het noorden
+        NE: in het noordoosten
+        E: in het oosten
+        SE: in het zuidoosten
+        S: in het zuiden
+        SW: in het zuidwesten
+        W: in het westen
+        NW: in het noordwesten
+      how: "Berekend bij helder weer, aan de top van haar kroon, met %{horizon}, de planten en hagen van het ontwerp op hun grootte van dat jaar (een bladverliezend blad laat de winterzon door) en de gebouwen die op de kaart getekend zijn."
+      horizon_terrain: de heuvels rondom
+      horizon_flat: een open horizon
+      go_see: "Het is een model: ga ter plaatse kijken, op een middag in juni, waar de schaduw valt."

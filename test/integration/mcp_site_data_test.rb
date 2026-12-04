@@ -13,6 +13,8 @@ class McpSiteDataTest < ActionDispatch::IntegrationTest
 
   test "get_site_data gives the sun figures without the drawing points" do
     stub_pvgis
+    apple = @map.features.create!(layer: "plants", kind: "plant", geometry: point(lng: 4.9075, lat: 50.341),
+                                  properties: { "species_id" => plant_species(:apple).id })
     data, error = call_tool(@owner, "get_site_data", { map_id: @map.id, topics: %w[sun] })
     refute error
     assert_equal %w[sun], data.keys
@@ -22,6 +24,10 @@ class McpSiteDataTest < ActionDispatch::IntegrationTest
     assert sun["months"].first.key?("terrain_hours"), "keys are snake_case for the AI"
     assert_equal 3, sun["paths"].size
     assert sun["paths"].none? { _1.key?("points") }
+    plant = sun["plants"]["plants"].find { _1["id"] == apple.id }
+    assert_equal "terrain", sun["plants"]["horizon"]
+    assert plant["hours_per_day"]["today"].positive?, "each plant's own sun, under the terrain's horizon"
+    assert_equal %w[sun], plant["exposures"]
     assert_equal({ "topics" => 1, "available" => 1 }, AiAction.last.result)
   end
 

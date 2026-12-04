@@ -12,7 +12,8 @@ module Mcp
     # when its source is not configured or does not answer.
     class GetSiteData < Base
       TOPICS = {
-        "sun" => ->(map) { Sun::MapReport.new(map).as_json },
+        # The place's sun, and each plant's own: hours of direct sun today and as the garden grows.
+        "sun" => ->(map) { Sun::MapReport.new(map).as_json.then { |report| report["available"] ? report.merge("plants" => Sun::PlantSun.new(map).plants) : report } },
         "weather_stations" => ->(map) { WeatherStations::MapReport.new(map).as_json },
         "observed_climate" => ->(map) { ObservedClimate::MapReport.new(map).as_json },
         # The region's wind roses, what the person noted of the wind on the land,

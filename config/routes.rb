@@ -398,7 +398,9 @@ Rails.application.routes.draw do
   # --- sun ---
   resources :maps, only: [] do
     scope module: :maps do
-      resource :sun, only: :show
+      resource :sun, only: :show do
+        get :plant
+      end
     end
   end
   # --- end sun ---

@@ -45,6 +45,12 @@ La dernière colonne donne le **rayonnement** du mois sur une surface horizontal
 
 L'horizon vient d'un modèle du terrain dont les mailles font environ 90 m. Il voit les collines et les versants, pas les arbres, les haies, les maisons ni le petit talus au bout du jardin. Pour ces ombres-là, regarde sur place, à différentes saisons, et note-les sur la carte. Un grand arbre au sud de ta parcelle peut te prendre plus de soleil en hiver que toute la colline d'en face.
 
+## Le soleil de chaque plant
+
+Touche un plant sur la carte : sa fiche dit, sous **Son soleil**, combien d'heures de soleil direct atteignent le haut de sa couronne chaque jour d'avril à septembre, et sur toute l'année, aujourd'hui et aux ans 5, 15 et 30 de ton design, quand ses voisins auront grandi. Six heures par jour ou plus, c'est le plein soleil ; de trois à six, la mi-ombre ; moins de trois, l'ombre. La fiche compare avec ce que demande l'espèce : un pommier sous quatre heures fleurira et fructifiera mal. Elle nomme aussi ce qui lui fait le plus d'ombre (un arbre, une haie, un bâtiment), dans quelle direction et combien d'heures il lui prend.
+
+Le calcul se fait par temps clair, avec les collines autour, les plantes et les haies de ton design à leur taille de l'année (un arbre qui perd ses feuilles laisse passer le soleil d'hiver) et les bâtiments que tu as dessinés. Il prend le sol plat entre les plantes et les couronnes pleines : c'est un modèle. Va voir sur place un midi de juin où tombe l'ombre.
+
 ## D'où viennent les chiffres
 
 - La ligne d'horizon et le rayonnement viennent de **PVGIS**, le système d'information géographique sur l'énergie solaire du Centre commun de recherche de la Commission européenne (PVGIS © European Communities, 2001-2026). Leur usage est libre, à condition de citer la source.
