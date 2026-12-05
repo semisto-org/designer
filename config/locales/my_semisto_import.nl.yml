@@ -32,3 +32,13 @@ nl:
       preview: "  %{at}, %{name}:"
       next_step: Om echt te importeren, start opnieuw met CONFIRM=oui-importer.
       done: "Klaar: %{comments} berichten geïmporteerd, %{users} accounts van oud-leden aangemaakt, %{reads} leden gemarkeerd als gelezen."
+      repaired: "Bestanden teruggegeven aan %{count} eerder geïmporteerde berichten."
+      repairs: "Al geïmporteerde berichten die hun bestand krijgen: %{count}"
+      files_planned: "Bestanden om naar de kaart te kopiëren: %{count} (%{size})"
+      files_done: "Bestanden gekopieerd naar de kaart: %{count} (%{size})"
+      fallback: "  Gebleven in My Semisto: %{name} (%{reason})"
+      fallback_reasons:
+        no_url: "geen downloadlink"
+        too_large: "te groot"
+        download: "download geweigerd of verlopen"
+        refused: "geweigerd door Terranova"
