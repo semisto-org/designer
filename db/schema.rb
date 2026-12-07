@@ -720,6 +720,26 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_110000) do
     t.index ["map_document_id"], name: "index_map_document_collab_updates_on_map_document_id"
   end
 
+  create_table "map_document_versions", force: :cascade do |t|
+    t.bigint "map_document_id", null: false
+    t.bigint "map_id", null: false
+    t.integer "number"
+    t.string "status", default: "past", null: false
+    t.string "source", default: "human", null: false
+    t.text "note"
+    t.bigint "uploaded_by_id"
+    t.datetime "uploaded_at", null: false
+    t.bigint "decided_by_id"
+    t.datetime "decided_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["decided_by_id"], name: "index_map_document_versions_on_decided_by_id"
+    t.index ["map_document_id", "status"], name: "index_map_document_versions_on_map_document_id_and_status"
+    t.index ["map_document_id"], name: "index_map_document_versions_on_map_document_id"
+    t.index ["map_id"], name: "index_map_document_versions_on_map_id"
+    t.index ["uploaded_by_id"], name: "index_map_document_versions_on_uploaded_by_id"
+  end
+
   create_table "map_documents", force: :cascade do |t|
     t.bigint "map_id", null: false
     t.bigint "uploaded_by_id"
@@ -741,8 +761,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_110000) do
     t.bigint "converted_from_id"
     t.boolean "in_deliverable", default: false, null: false
     t.string "share_token"
+    t.integer "version_number", default: 1, null: false
+    t.bigint "file_replaced_by_id"
+    t.datetime "file_replaced_at"
+    t.string "version_source"
+    t.text "version_note"
     t.index ["content_edited_by_id"], name: "index_map_documents_on_content_edited_by_id"
     t.index ["converted_from_id"], name: "index_map_documents_on_converted_from_id"
+    t.index ["file_replaced_by_id"], name: "index_map_documents_on_file_replaced_by_id"
     t.index ["map_id", "created_at"], name: "index_map_documents_on_map_id_and_created_at"
     t.index ["map_id"], name: "index_map_documents_on_map_id"
     t.index ["project_sheet_link_id"], name: "index_map_documents_on_project_sheet_link_id"
@@ -2303,10 +2329,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_110000) do
   add_foreign_key "map_assignments", "maps", on_delete: :cascade
   add_foreign_key "map_assignments", "users", on_delete: :cascade
   add_foreign_key "map_document_collab_updates", "map_documents", on_delete: :cascade
+  add_foreign_key "map_document_versions", "map_documents", on_delete: :cascade
+  add_foreign_key "map_document_versions", "maps", on_delete: :cascade
+  add_foreign_key "map_document_versions", "users", column: "decided_by_id", on_delete: :nullify
+  add_foreign_key "map_document_versions", "users", column: "uploaded_by_id", on_delete: :nullify
   add_foreign_key "map_documents", "map_documents", column: "converted_from_id", on_delete: :nullify
   add_foreign_key "map_documents", "maps"
   add_foreign_key "map_documents", "project_sheet_links", on_delete: :nullify
   add_foreign_key "map_documents", "users", column: "content_edited_by_id", on_delete: :nullify
+  add_foreign_key "map_documents", "users", column: "file_replaced_by_id", on_delete: :nullify
   add_foreign_key "map_documents", "users", column: "uploaded_by_id", on_delete: :nullify
   add_foreign_key "map_features", "map_variants", column: "variant_id", on_delete: :nullify
   add_foreign_key "map_features", "maps"

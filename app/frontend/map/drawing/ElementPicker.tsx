@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-import { Hammer, MapPin, Search, X } from 'lucide-react'
+import { Hammer, MapPin, Search, Sprout, X } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Field'
@@ -76,7 +76,7 @@ export function offered(spec: ElementSpec, mode: DesignMode): boolean {
  * it here switches the whole map), then a design layer, then the element.
  */
 export function ElementPicker({ onPick, onClose }: { onPick: (spec: ElementSpec, planned: boolean) => void; onClose: () => void }) {
-  const { mode, setMode } = useEditor()
+  const { mode, setMode, openPanel } = useEditor()
   const planned = mode === 'project'
   const recent = loadRecent().filter((kind) => offered(elementFor(kind)!, mode))
   const layers = PICKER_LAYERS.filter((l) => l.elements.some((e) => offered(e, mode)))
@@ -135,6 +135,19 @@ export function ElementPicker({ onPick, onClose }: { onPick: (spec: ElementSpec,
         </Button>
       </div>
       <p className="mt-1.5 text-sm text-loam-500">{t(planned ? 'design_mode.picker_project' : 'design_mode.picker_existing')}</p>
+
+      {planned && (
+        // Trees and every plant are planted from the palette, not from this library (Chris looked for them here).
+        <Button
+          variant="ghost" size="sm"
+          onClick={() => { onClose(); openPanel('palette') }}
+          className="mt-2 w-full justify-start! rounded-lg! bg-leaf-50 px-2.5! py-2! text-left font-normal! text-leaf-800! ring-1 ring-leaf-200 hover:bg-leaf-100"
+        >
+          <Sprout className="h-4 w-4 shrink-0" aria-hidden />
+          <span className="min-w-0 flex-1 whitespace-normal">{t('drawing.toolbar.plants_hint')}</span>
+          <span className="shrink-0 font-medium">{t('drawing.toolbar.plants_open')}</span>
+        </Button>
+      )}
 
       {recent.length > 0 && (
         <div className="mt-2">

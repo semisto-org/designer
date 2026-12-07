@@ -16,6 +16,7 @@ import { MapView } from '@/map/MapView'
 import { boxSelect } from '@/map/boxSelect'
 import { clickClaimed, featureAt, hitsAt, hitsIn } from '@/map/featurePick'
 import { useMapInstance } from '@/map/MapContext'
+import { listenFingerTaps } from '@/map/editor/fingerTaps'
 import { Drawer, type DrawOptions, type DrawShape, type PointTool } from '@/map/editor/draw'
 import { EditorContext, type Editor, type FeaturePatch, type NewFeature, type NotifyAction, type SavedFeature } from '@/map/editor/EditorContext'
 import { featureHistory, UndoRefused } from '@/map/editor/featureHistory'
@@ -393,6 +394,16 @@ function EditorShell({ map, setMap, layers, features: initial, mapEntitlements, 
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [canEdit, step, shapeStep])
+
+  // On a tablet, a tap with two fingers undoes and a tap with three redoes, like ⌘Z and ⇧⌘Z.
+  useEffect(() => {
+    if (!canEdit || !instance) return
+    return listenFingerTaps(instance.getContainer(), instance.getCanvasContainer(), (direction) => {
+      if (document.querySelector('[aria-modal="true"]')) return
+      if (drawer.current?.active) return shapeStep(direction)
+      void step(direction)
+    })
+  }, [canEdit, instance, step, shapeStep])
 
   const editor: Editor = useMemo(() => {
     const base = `/maps/${map.id}/features`

@@ -112,6 +112,49 @@ nl:
       failed: De omzetting is niet gelukt. Probeer opnieuw, of open het bestand in je tekstverwerker om het als pdf op te slaan.
       storage_full: "Niet genoeg plaats meer voor de pdf: maak ruimte vrij of kies een grotere formule, en probeer opnieuw."
       not_convertible: Alleen tekstverwerkingsdocumenten (.docx, .doc, .odt, .rtf) kunnen naar pdf worden omgezet.
+    versions:
+      title: Versies
+      current: Versie %{number}, actueel
+      current_by: Versie %{number}, geplaatst door %{name} %{when}
+      number: Versie %{number}
+      replace: Vervangen door een nieuwe versie
+      replace_hint: "Het document houdt zijn titel, labels en links (privé en openbaar): wie het opent, ziet de nieuwe versie. De oude blijft in de geschiedenis."
+      propose: Een nieuwe versie voorstellen
+      propose_hint: De bewerkers zien haar en beslissen; het document verandert pas als de versie aanvaard is.
+      choose_file: Het bestand kiezen
+      note_label: Wat er verandert (optioneel)
+      note_placeholder: Plan verbeterd na het bezoek van 3 december…
+      mode_label: Wat doe je met dit bestand?
+      mode_replace: Meteen online zetten
+      mode_propose: Eerst aan het team voorstellen
+      send: Versturen
+      sending: Versturen… %{progress} %
+      replaced: Nieuwe versie online, de oude is bewaard.
+      proposed_done: "Versie voorgesteld: ze wacht op een beslissing."
+      history: Vorige versies
+      history_empty: Nog geen andere versie.
+      by: door %{name}
+      by_ai: voorgesteld door een AI
+      pending_title: Nieuwe versie voorgesteld
+      pending_count:
+        one: 1 nieuwe versie wacht op je beslissing
+        other: "%{count} nieuwe versies wachten op je beslissing"
+      preview: Bekijken
+      preview_title: Voorbeeld van de voorgestelde versie
+      back_to_current: Terug naar de actuele versie
+      accept: Aanvaarden
+      decline: Weigeren
+      declined: Geweigerd door %{name} %{when}
+      declined_title: Geweigerde voorstellen
+      restore: Terugzetten
+      restore_confirm: Versie %{number} terugzetten? Ze wordt weer de actuele versie; die van vandaag blijft in de geschiedenis.
+      delete: Deze versie verwijderen
+      delete_confirm: Deze versie definitief uit de geschiedenis verwijderen? Dat maakt haar plaats in je opslag vrij.
+      restored_note: Terug naar versie %{number}
+      download: Downloaden
+      errors:
+        wrong_state: Deze versie is al behandeld. Laad de pagina opnieuw.
+        failed: De nieuwe versie kon niet worden verstuurd.
     empty:
       title: Verzamel wat je al over de plek weet
       body: "Voordat je tekent, is het waardevol om te verzamelen wat er al bestaat: elk document vertelt een deel van de geschiedenis van het terrein. Orden ze per label om ze in één oogopslag terug te vinden."

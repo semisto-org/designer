@@ -152,6 +152,8 @@ export default function MapDocuments({ map, documents, canEdit, limits }: Props)
     }
   }
 
+  const replaced = useCallback((doc: MapDocumentData) => setDocs((list) => list.map((d) => (d.id === doc.id ? doc : d))), [])
+
   async function remove(doc: MapDocumentData) {
     setError(null)
     try {
@@ -278,6 +280,8 @@ export default function MapDocuments({ map, documents, canEdit, limits }: Props)
         sharePath={(doc) => (doc.inLibrary ? `${endpoint}?open=${doc.id}` : null)}
         deliverable={!!map.deliverable}
         notesMapId={map.id}
+        versionsUrl={(doc) => `${endpoint}/${doc.id}/versions`}
+        onChanged={replaced}
       />
       {canEdit && (
         <NewDocumentDialog open={writing} onClose={() => setWriting(false)} endpoint={endpoint}

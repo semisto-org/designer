@@ -405,6 +405,8 @@ fr:
       search: "Chercher un élément"
       search_placeholder: "Chercher : mare, gouttière, haie…"
       search_none: "Aucun élément ne correspond à « %{query} »."
+      plants_hint: "Un arbre, un arbuste, une plante ? Ils se plantent depuis la palette."
+      plants_open: "Ouvrir la palette"
       hint_point: "Touche la carte pour placer « %{kind} ». Échap pour annuler."
       hint_line: "Clique point par point pour tracer « %{kind} ». Double-clique ou touche « Terminer » pour finir."
       # Said after the generic hint when one draws these kinds.

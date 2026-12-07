@@ -18,6 +18,9 @@ module Mcp
             pdf_document_id: (document.pdf_copy&.id if OfficePdf.convertible?(document.extension)),
             converted_from_id: document.converted_from_id,
             in_deliverable: document.in_deliverable? || nil,
+            version: document.version_number,
+            version_note: document.version_note,
+            pending_versions: document.pending_versions_count.nonzero?,
             uploaded_by: document.uploaded_by&.display_name || (document.project_sheet_link_id && t("notes.project_link_author")),
             created_at: document.created_at.iso8601, updated_at: document.updated_at.iso8601,
             link: document.share_path && "#{origin}#{document.share_path}",
@@ -31,6 +34,17 @@ module Mcp
           scope = discussion && map.chat_member?(user) ? map.all_documents : map.documents
           scope.includes(:uploaded_by, file_attachment: :blob).find_by(id:) or
             raise ToolError, t("errors.document_not_found", id:)
+        end
+
+        # The former files of a document and the versions proposed for it.
+        def version_json(version)
+          blob = version.file.attached? ? version.file.blob : nil
+          {
+            id: version.id, status: version.status, number: version.number, source: version.source, note: version.note,
+            filename: blob&.filename&.to_s, content_type: blob&.content_type, byte_size: blob&.byte_size,
+            uploaded_by: version.uploaded_by&.display_name, uploaded_at: version.uploaded_at.iso8601,
+            decided_by: version.decided_by&.display_name, decided_at: version.decided_at&.iso8601
+          }.compact
         end
 
         def documents_url(map) = "#{map_url(map)}/documents"

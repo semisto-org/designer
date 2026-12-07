@@ -503,6 +503,15 @@ Rails.application.routes.draw do
           # A PDF made from a word-processor file (ConvertMapDocumentToPdfJob).
           post :pdf, action: :convert_to_pdf
         end
+        # Former files of the document and proposed new versions.
+        resources :versions, only: %i[index create destroy], controller: "document_versions" do
+          member do
+            get :file
+            post :accept
+            post :decline
+            post :restore
+          end
+        end
       end
       resources :soil_samples, only: %i[index create update destroy] do
         collection do

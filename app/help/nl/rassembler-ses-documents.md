@@ -78,6 +78,12 @@ Onder de **Projectfiche** kun je in de sectie **Documenten van het project** bes
 
 Via de privélink ziet de projectdrager alleen wat hij zelf verstuurd heeft, nooit de andere documenten van de kaart.
 
+## Vervangen door een nieuwe versie
+
+Een verbeterd plan, een herziene offerte: open het document en kies onder **Versies** voor **Vervangen door een nieuwe versie**. Kies het bestand en zeg in één zin wat er verandert. Het document houdt zijn titel, labels en links (privé en openbaar): wie het opent, ziet de nieuwe versie. De oude blijft in **Vorige versies**, waar je ze downloadt of **terugzet**.
+
+Wil je eerst laten nalezen, kies dan **Eerst aan het team voorstellen**: de bewerkers zien de voorgestelde versie naast het document, openen ze met **Bekijken** en **aanvaarden** of **weigeren** ze. Ook je AI kan een nieuwe versie voorstellen, bijvoorbeeld na een gesprek; er verandert niets zolang een bewerker ze niet aanvaard heeft.
+
 ## Een document delen
 
 Open het en kies **Link kopiëren**: de link opent dit document opnieuw met zijn fiche, voor iemand die al toegang heeft tot de kaart (na aanmelden als dat nodig is).
