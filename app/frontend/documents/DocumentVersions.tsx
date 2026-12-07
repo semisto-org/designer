@@ -10,7 +10,8 @@ import { api, ApiError } from '@/lib/api'
 import { t } from '@/lib/i18n'
 import { relativeTime } from '@/lib/relativeTime'
 import { formatBytes } from '@/map/photos/format'
-import { isPdf, pdfThumbnail, sendForm } from '@/documents/upload'
+import { isPdf, pdfThumbnail, sendDocumentInParts, sendForm } from '@/documents/upload'
+import { versionPartsEndpoint } from '@/documents/parts'
 import type { MapDocumentData, MapDocumentVersionData } from '@/types/documents'
 import { compareMode } from '@/documents/compare/useVersionDiff'
 
@@ -226,8 +227,10 @@ function NewVersion({ endpoint, onSent }: { endpoint: string; onSent: (answer: V
     if (!file) return
     setError(null)
     setProgress(0)
+    // A heavy file travels in parts, like a heavy document (Cloudflare refuses any request over 100 MB).
+    const parts = versionPartsEndpoint(endpoint, file.size)
     const form = new FormData()
-    form.append('version[file]', file)
+    if (!parts) form.append('version[file]', file)
     form.append('version[note]', note.trim())
     if (mode === 'propose') form.append('version[proposed]', 'true')
     if (isPdf(file)) {
@@ -235,7 +238,14 @@ function NewVersion({ endpoint, onSent }: { endpoint: string; onSent: (answer: V
       if (thumb) form.append('version[thumbnail]', thumb, 'apercu.jpg')
     }
     try {
-      const answer = await sendForm(endpoint, form, file, setProgress, isAnswer)
+      let answer: VersionsAnswer
+      if (parts) {
+        const sent = await sendDocumentInParts(parts.base, file, form, setProgress, parts.documentId)
+        if (!sent) throw new Error(t('documents.errors.still_preparing', { name: file.name }))
+        answer = await api<VersionsAnswer>(endpoint)
+      } else {
+        answer = await sendForm(endpoint, form, file, setProgress, isAnswer)
+      }
       reset()
       onSent(answer, mode)
     } catch (e) {

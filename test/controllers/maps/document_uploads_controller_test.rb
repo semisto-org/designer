@@ -16,8 +16,15 @@ class Maps::DocumentUploadsControllerTest < ActionDispatch::IntegrationTest
 
   teardown { McpUpload.web_photo_part_size = 8.megabytes }
 
-  def announce(byte_size: @bytes.bytesize, filename: "Relevé 3D.pdf")
-    post map_document_uploads_path(@map), params: { file: { filename:, byte_size:, content_type: "application/pdf" } }, as: :json
+  def announce(byte_size: @bytes.bytesize, filename: "Relevé 3D.pdf", document_id: nil)
+    post map_document_uploads_path(@map), params: { file: { filename:, byte_size:, content_type: "application/pdf" }, document_id: }.compact, as: :json
+  end
+
+  def existing_document
+    doc = @map.documents.new(uploaded_by: users(:michael), title: "Plan du verger", tags: [ "Plans" ])
+    doc.file.attach(io: file_fixture("rapport_labo.pdf").open, filename: "plan-v1.pdf", content_type: "application/pdf")
+    doc.save!
+    doc
   end
 
   def part_count = (@bytes.bytesize / 1000.0).ceil
@@ -109,5 +116,54 @@ class Maps::DocumentUploadsControllerTest < ActionDispatch::IntegrationTest
     assert_response :forbidden
     get map_document_upload_path(@map, id), as: :json
     assert_response :forbidden
+  end
+
+  test "a heavy new version travels in parts and replaces the file, the former one in the history" do
+    sign_in_as users(:michael)
+    doc = existing_document
+    old_blob = doc.file.blob
+    announce(document_id: doc.id, filename: "plan-v2.pdf")
+    assert_response :created
+    upload = response.parsed_body["upload"]
+    send_parts(upload)
+    post complete_map_document_upload_path(@map, upload["id"]), params: {
+      checksum: Digest::MD5.base64digest(@bytes), version: { note: "Après la visite", thumbnail: fixture_file_upload("terrain.jpg", "image/jpeg") }
+    }
+    assert_response :accepted
+    perform_enqueued_jobs(only: DocumentUploadJob)
+
+    get map_document_upload_path(@map, upload["id"]), as: :json
+    assert_equal [ "done", doc.id ], [ response.parsed_body["status"], response.parsed_body.dig("document", "id") ]
+    doc.reload
+    assert_equal [ 2, "Après la visite", "plan-v2.pdf", users(:michael) ], [ doc.version_number, doc.version_note, doc.file.filename.to_s, doc.file_replaced_by ]
+    assert_equal @bytes, doc.file.download
+    assert doc.thumbnail.attached?
+    assert_equal [ old_blob.id ], doc.versions.past.map { _1.file.blob_id }
+    assert_equal 1, @map.all_documents.count, "no second document"
+  end
+
+  test "a heavy new version can wait as a proposal" do
+    sign_in_as users(:michael)
+    doc = existing_document
+    announce(document_id: doc.id)
+    upload = response.parsed_body["upload"]
+    send_parts(upload)
+    post complete_map_document_upload_path(@map, upload["id"]), params: { checksum: Digest::MD5.base64digest(@bytes), version: { proposed: "true", note: "À relire" } }, as: :json
+    perform_enqueued_jobs(only: DocumentUploadJob)
+    doc.reload
+    assert_equal 1, doc.version_number
+    proposal = doc.versions.proposed.sole
+    assert_equal [ "À relire", @bytes ], [ proposal.note, proposal.file.download ]
+  end
+
+  test "a new version for a document of another map is refused" do
+    sign_in_as users(:michael)
+    other = Map.create!(name: "Ailleurs", owner: users(:michael), region: regions(:wallonia))
+    doc = other.documents.new(uploaded_by: users(:michael), title: "Ailleurs")
+    doc.file.attach(io: file_fixture("rapport_labo.pdf").open, filename: "a.pdf", content_type: "application/pdf")
+    doc.save!(validate: false)
+    announce(document_id: doc.id)
+    assert_response :not_found
+    assert_equal 0, McpUpload.count
   end
 end
