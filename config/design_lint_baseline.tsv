@@ -306,7 +306,7 @@ small-text	3	app/frontend/map/water/WaterSourcesPanel.tsx
 bare-button	1	app/frontend/map/weather_now/WeatherNowOverlay.tsx
 bare-button	1	app/frontend/map/weather_stations/WeatherStationsSection.tsx
 small-text	15	app/frontend/map/weather_stations/WeatherStationsSection.tsx
-bare-button	3	app/frontend/map/zones/ZoneTool.tsx
+bare-button	2	app/frontend/map/zones/ZoneTool.tsx
 bare-button	1	app/frontend/my_maps/ArchivedMaps.tsx
 hex-color	1	app/frontend/my_maps/ArchivedMaps.tsx
 hex-color	1	app/frontend/my_maps/MapCard.tsx

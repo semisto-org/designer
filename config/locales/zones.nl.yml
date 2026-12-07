@@ -11,6 +11,9 @@ nl:
     surface_hint: Zone, patch, border
     path: Een lijn
     path_hint: Haag, rij, pad
+    freehand: Uit de vrije hand
+    freehand_hint: Sleep met je vinger of pen
+    hint_freehand: Sleep in één beweging met je vinger, pen of muis rond de zone. Ze sluit zodra je loslaat.
     hint_surface: Klik punt voor punt de omtrek van de zone aan. Ga terug naar het eerste punt of tik op « Klaar ».
     hint_path: Klik punt voor punt de lijn aan. Dubbelklik of tik op « Klaar » om af te ronden.
     created: Zone toegevoegd aan de kaart. Teken de volgende, of tik op « Sluiten ».
