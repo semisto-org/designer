@@ -64,6 +64,16 @@ class MapFeatureTrashTest < ActiveSupport::TestCase
     end
   end
 
+  test "deleting wins over an edit saved meanwhile by someone else" do
+    pond = map_features(:pond)
+    seen = MapFeature.find(pond.id)
+    pond.update!(name: "Mare du bas")
+
+    seen.trash!(by: users(:michael))
+    assert pond.reload.trashed?
+    assert_equal "Mare du bas", pond.name
+  end
+
   private
     def point = { "type" => "Point", "coordinates" => [ 4.905, 50.34 ] }
     def square = { "type" => "Polygon", "coordinates" => [ [ [ 4.9, 50.34 ], [ 4.901, 50.34 ], [ 4.901, 50.341 ], [ 4.9, 50.34 ] ] ] }

@@ -22,7 +22,14 @@ module MapFeature::Trash
 
   def trashed? = deleted_at.present?
 
+  # Deleting does not depend on what the element holds, so an edit someone
+  # saved since it was loaded (another editor, the phone) does not stop it:
+  # reload once and trash the current version.
   def trash!(by: nil)
+    self.updated_by = by if by
+    update!(deleted_at: Time.current)
+  rescue ActiveRecord::StaleObjectError
+    reload
     self.updated_by = by if by
     update!(deleted_at: Time.current)
   end
