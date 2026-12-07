@@ -3,12 +3,13 @@
 // Escape gives up (DrawingToolbar, editor/draw.ts). No imports, so node:test
 // can load it.
 
-type KeyEvent = { key: string; code?: string; metaKey: boolean; ctrlKey: boolean; altKey: boolean }
+// Safari's autofill fires keydown events with no key at all.
+type KeyEvent = { key?: string; code?: string; metaKey: boolean; ctrlKey: boolean; altKey: boolean }
 
 /** M alone, whatever the layout or Caps Lock; ⌘M, Ctrl+M and Alt+M stay the system's. */
 export function isMoveShortcut(event: KeyEvent): boolean {
   if (event.metaKey || event.ctrlKey || event.altKey) return false
-  return event.key.toLowerCase() === 'm' || event.code === 'KeyM'
+  return event.key?.toLowerCase() === 'm' || event.code === 'KeyM'
 }
 
 export type MoveTarget = { id: number; from: 'peek' | 'inspector' }

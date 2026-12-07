@@ -18,6 +18,11 @@ test('M with a modifier, or another key, does not', () => {
   assert.equal(isMoveShortcut(key('n')), false)
 })
 
+test('a keydown without a key (Safari autofill) is not M and does not throw', () => {
+  const autofill = { key: undefined as unknown as string, metaKey: false, ctrlKey: false, altKey: false }
+  assert.equal(isMoveShortcut(autofill), false)
+})
+
 test('the open plant card wins over the inspector', () => {
   assert.deepEqual(moveTarget({ peekedId: 4, selectedId: 9, selection: [] }), { id: 4, from: 'peek' })
   assert.deepEqual(moveTarget({ peekedId: null, selectedId: 9, selection: [] }), { id: 9, from: 'inspector' })
