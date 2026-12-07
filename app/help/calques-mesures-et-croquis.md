@@ -64,6 +64,8 @@ Tes traits se rangent dans des **calques**, comme dans une app de dessin : un po
 
 Les noms et l'ordre des calques sont partagés : tes collaborateurs voient les mêmes, en direct.
 
+Tu les retrouves aussi dans le panneau **Calques**, sous **Croquis** : chaque calque y a son œil et son nombre de croquis, à côté des couches du plan. Pour ranger un croquis dans un autre calque, touche-le : sa fiche propose **Calque de croquis**, avec tes calques et **Nouveau calque**.
+
 ### D'un trait à un élément du plan
 
 Quand ton dernier trait est le bon, transforme-le : **Haie**, **Chemin**, **Zone** ou **Mare**. Terranova garde les points qui portent sa forme, crée l'élément et ouvre sa fiche pour que tu le règles. Le trait quitte le croquis.

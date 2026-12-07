@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-import { Camera, ChevronDown, CircleDot, Compass, Droplets, Eye, EyeOff, ShieldAlert, Tag } from 'lucide-react'
+import { Camera, ChevronDown, CircleDot, Compass, Droplets, Eye, EyeOff, PenLine, ShieldAlert, Tag } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { strataLabel } from '@/components/plants/format'
 import { t } from '@/lib/i18n'
@@ -22,6 +22,7 @@ import { sectorView, useSectorView } from '@/map/sectors/store'
 import { STRATA } from '@/types/plants'
 import type { MapFeature } from '@/types'
 import { localeTag } from '@/lib/locale'
+import { sheetOf, sketchLayers, UNSHEETED, useSketchLayers } from '@/map/ink/sketchLayers'
 
 /** The colours of the soil markers on the map (see map/soil/layers). */
 const SOIL_COLORS: Record<SoilMarker, string> = { bioindicators: '#d9a527', samples: '#3d7d42' }
@@ -54,10 +55,12 @@ export default function LayersPanel() {
   const [opened, setOpened] = useState<string[]>(() => [...new Set([
     ...(hiddenStrata.length ? ['plants'] : []),
     ...(hiddenSoil.length ? ['existing'] : []),
+    ...(sketchLayers.hiddenCount() ? ['sketches'] : []),
     ...editor.features.filter((f) => f.properties.kind && hiddenKinds.includes(f.properties.kind)).map((f) => f.properties.layer as string),
   ])])
 
-  const drawn = editor.features.filter((f) => f.properties.status !== 'rejected')
+  // Sketches have their own group, « Croquis », sheet by sheet: they are not counted with the notes.
+  const drawn = editor.features.filter((f) => f.properties.status !== 'rejected' && f.properties.kind !== 'sketch')
   const counts = new Map<string, number>()
   drawn.forEach((f) => counts.set(f.properties.layer, (counts.get(f.properties.layer) ?? 0) + 1))
   // Bio-indicator plants and sampling points are drawn by the « Sol » module, as part of what exists.
@@ -139,7 +142,10 @@ export default function LayersPanel() {
   const shownTag = useDrawingState((s) => s.shownTag)
   const tags = tagCounts(editor.features)
   const waterFocus = DESIGN_LAYERS.every((layer) => (layer === 'water') !== hidden.includes(layer))
-  const somethingHidden = shownTag != null || hidden.length > 0 || hiddenKinds.length > 0 || hiddenStrata.length > 0 || !photos.showOnMap || soilHidden || sectorsHidden || labelsHidden || crownsHidden
+  const sheets = useSketchLayers((st) => st.layers)
+  const hiddenSheets = useSketchLayers((st) => st.hidden)
+  const sketchesHidden = hiddenSheets.length > 0
+  const somethingHidden = sketchesHidden || shownTag != null || hidden.length > 0 || hiddenKinds.length > 0 || hiddenStrata.length > 0 || !photos.showOnMap || soilHidden || sectorsHidden || labelsHidden || crownsHidden
 
   return (
     <div className="space-y-3">
@@ -169,17 +175,7 @@ export default function LayersPanel() {
                   onClick={() => setHiddenLayers(toggled(hidden, layer))}
                   extra={layer === 'networks' && <ShieldAlert className="ml-1.5 inline h-3.5 w-3.5 text-loam-400" aria-hidden />}
                 />
-                {parts.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => setOpened(toggled(opened, layer))}
-                    aria-expanded={open}
-                    aria-label={t(open ? 'drawing.layers_panel.fold' : 'drawing.layers_panel.unfold', { layer: t(`editor.layers.${layer}`) })}
-                    className="ml-1 grid h-9 w-9 shrink-0 place-items-center rounded-md text-loam-500 hover:bg-loam-50"
-                  >
-                    <ChevronDown className={clsx('h-4 w-4 transition-transform', open && 'rotate-180')} aria-hidden />
-                  </button>
-                )}
+                {parts.length > 0 && <FoldButton open={open} layer={t(`editor.layers.${layer}`)} onClick={() => setOpened(toggled(opened, layer))} />}
                 {parts.length === 0 && <span className="ml-1 w-9 shrink-0" aria-hidden />}
               </div>
               {open && parts.length > 0 && (
@@ -201,6 +197,13 @@ export default function LayersPanel() {
             </li>
           )
         })}
+        <SketchSheets
+          features={editor.features}
+          sheets={sheets}
+          hidden={hiddenSheets}
+          open={opened.includes('sketches')}
+          onFold={() => setOpened(toggled(opened, 'sketches'))}
+        />
         {/* Not a design layer, but what one looks for here to clear the map. */}
         <li className="flex items-center">
           <ToggleRow
@@ -283,7 +286,7 @@ export default function LayersPanel() {
         </Field>
       )}
       {somethingHidden && (
-        <button type="button" onClick={() => { showEverything(); photoActions.setShowOnMap(true); soilActions.setShowOnMap(true); sectorView.setHiddenGroups([]) }} className="text-sm font-medium text-prune-700 hover:underline">
+        <button type="button" onClick={() => { showEverything(); hiddenSheets.forEach((id) => sketchLayers.toggleHidden(id)); photoActions.setShowOnMap(true); soilActions.setShowOnMap(true); sectorView.setHiddenGroups([]) }} className="text-sm font-medium text-prune-700 hover:underline">
           {t('drawing.layers_panel.show_all')}
         </button>
       )}
@@ -292,6 +295,79 @@ export default function LayersPanel() {
         {t('drawing.layers_panel.sensitive')}
       </p>
     </div>
+  )
+}
+
+/**
+ * « Croquis »: the named sheets of the « Main levée » pen (map/ink), each
+ * shown or hidden for this viewer, and the sketches drawn before sheets
+ * existed. The sheets are created and renamed in the pen's tool.
+ */
+function SketchSheets({ features, sheets, hidden, open, onFold }: {
+  features: MapFeature[]; sheets: { id: number; name: string }[]; hidden: number[]; open: boolean; onFold: () => void
+}) {
+  const counts = new Map<number, number>()
+  for (const f of features) {
+    if (f.properties.kind !== 'sketch' || f.properties.status === 'rejected') continue
+    const sheet = sheetOf(f.properties)
+    counts.set(sheet, (counts.get(sheet) ?? 0) + 1)
+  }
+  const rows = [
+    ...[...sheets].reverse().map((sheet) => ({ id: sheet.id, label: sheet.name })),
+    ...(counts.get(UNSHEETED) ? [{ id: UNSHEETED, label: t('ink.layers.earlier') }] : []),
+  ]
+  if (rows.length === 0) return null
+  const total = [...counts.values()].reduce((a, b) => a + b, 0)
+  const allHidden = rows.every((row) => hidden.includes(row.id))
+  const label = t('drawing.layers_panel.sketches')
+  // The group's eye: hides every sheet, or shows them all back.
+  const toggleAll = () => rows.forEach((row) => { if (hidden.includes(row.id) !== allHidden) return; sketchLayers.toggleHidden(row.id) })
+  return (
+    <li>
+      <div className="flex items-center">
+        <ToggleRow
+          shown={!allHidden}
+          label={label}
+          ariaLabel={t('drawing.layers_panel.toggle', { layer: label })}
+          marker={<PenLine className={clsx('h-3.5 w-3.5 shrink-0 text-loam-700', allHidden && 'opacity-30')} aria-hidden />}
+          count={t('drawing.layers_panel.count', { count: total })}
+          onClick={toggleAll}
+        />
+        <FoldButton open={open} layer={label} onClick={onFold} />
+      </div>
+      {open && (
+        <ul className="mb-2 ml-6 border-l border-loam-100 pl-2">
+          {rows.map((row) => (
+            <li key={row.id}>
+              <ToggleRow
+                shown={!hidden.includes(row.id)}
+                label={row.label}
+                ariaLabel={t('drawing.layers_panel.toggle', { layer: row.label })}
+                marker={<PenLine className={clsx('h-3 w-3 shrink-0 text-loam-500', hidden.includes(row.id) && 'opacity-30')} aria-hidden />}
+                count={String(counts.get(row.id) ?? 0)}
+                onClick={() => sketchLayers.toggleHidden(row.id)}
+              />
+            </li>
+          ))}
+          <li className="px-1 py-1.5 text-sm text-loam-500">{t('drawing.layers_panel.sketches_hint')}</li>
+        </ul>
+      )}
+    </li>
+  )
+}
+
+/** Opens or folds what a layer holds. */
+function FoldButton({ open, layer, onClick }: { open: boolean; layer: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-expanded={open}
+      aria-label={t(open ? 'drawing.layers_panel.fold' : 'drawing.layers_panel.unfold', { layer })}
+      className="ml-1 grid h-9 w-9 shrink-0 place-items-center rounded-md text-loam-500 hover:bg-loam-50"
+    >
+      <ChevronDown className={clsx('h-4 w-4 transition-transform', open && 'rotate-180')} aria-hidden />
+    </button>
   )
 }
 

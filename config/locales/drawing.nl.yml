@@ -586,6 +586,8 @@ nl:
     layers_panel:
       intro: Toon of verberg elke laag, en in elke laag een elementtype of een plantlaag. Deze keuze geldt alleen voor jouw scherm.
       show_all: Alles tonen
+      sketches: Schetsen
+      sketches_hint: Lagen maak en hernoem je in « Uit de vrije hand ». Tik op een schets om ze naar een andere laag te verplaatsen.
       toggle: « %{layer} » tonen of verbergen
       unfold: Het detail van « %{layer} » bekijken
       fold: « %{layer} » inklappen

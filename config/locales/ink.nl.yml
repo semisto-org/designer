@@ -56,6 +56,9 @@ nl:
       in_use: "Je tekent op « %{name} »."
       error: "De laag kon niet bewaard worden."
       earlier: "Schetsen van vóór de lagen"
+      section: "Schetslaag"
+      section_hint: "Zet deze schets in een andere laag, of in een nieuwe."
+      moved: "Schets verplaatst naar « %{name} »."
     convert:
       title: "Je laatste lijn als"
       hedge: "Haag"

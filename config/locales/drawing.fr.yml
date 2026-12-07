@@ -493,6 +493,8 @@ fr:
     layers_panel:
       intro: "Affiche ou masque chaque couche, et dans chacune un type d'élément ou une strate. Ce choix ne vaut que pour ton écran."
       show_all: "Tout afficher"
+      sketches: "Croquis"
+      sketches_hint: "Les calques se créent et se renomment dans « Main levée ». Pour changer un croquis de calque, touche-le."
       toggle: "Afficher ou masquer « %{layer} »"
       unfold: "Voir le détail de « %{layer} »"
       fold: "Replier « %{layer} »"

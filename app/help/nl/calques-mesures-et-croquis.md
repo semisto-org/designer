@@ -64,6 +64,8 @@ Je lijnen komen in **lagen**, zoals in een tekenapp: een voor het eerste idee, e
 
 De namen en de volgorde van de lagen worden gedeeld: je medewerkers zien dezelfde, live.
 
+Je vindt ze ook terug in het paneel **Tekenlagen**, onder **Schetsen**: elke laag heeft daar haar oog en haar aantal schetsen, naast de lagen van het plan. Om een schets in een andere laag te zetten, tik je erop: haar fiche biedt **Schetslaag** aan, met je lagen en **Nieuwe laag**.
+
 ### Van een lijn naar een element van het plan
 
 Is je laatste lijn de goede? Maak er dan een **Haag**, **Pad**, **Zone** of **Poel** van. Terranova houdt de punten die de vorm dragen, maakt het element en opent de fiche zodat je het kunt instellen. De lijn verlaat de schets.
