@@ -50,6 +50,43 @@ nl:
       title: Titel
       description: Notitie
       description_placeholder: Wat je van dit document moet onthouden, waar het vandaan komt…
+    notes:
+      title: Notities bij het document
+      sides: Notities of fiche van het document
+      tab: Notities
+      tab_count: "Notities · %{count}"
+      tab_details: Fiche
+      add: Opmerking maken
+      draw_hint: Trek een kader rond de passage, rechtstreeks op de pagina. Op een telefoon tik je er gewoon op.
+      new_on_page: "Nieuwe notitie, pagina %{page}"
+      no_quote: "Geen leesbare tekst in dit kader (een afbeelding, een gescand plan): zeg in een paar woorden waarover het gaat."
+      placeholder: Een vraag, een correctie, een idee over deze passage…
+      publish: Notitie plaatsen
+      empty: "Nog geen notitie. Lees dit document samen na: omkader een passage, schrijf wat je ervan vindt, het team antwoordt er meteen naast. Als het beslist is, markeer je de notitie als « Opgelost »."
+      pin: "Notitie %{number}"
+      meta: "Pagina %{page} · %{name} · %{when}"
+      replies:
+        one: 1 antwoord
+        other: "%{count} antwoorden"
+      resolved_by: "Opgelost door %{name}"
+      earlier_version: Geschreven op een vorige versie
+      reply: Antwoorden…
+      answer: Antwoorden
+      resolve: Opgelost
+      reopen: Heropenen
+      confirm_delete: Deze notitie verwijderen?
+      confirm_delete_body: De notitie en haar antwoorden verdwijnen voor iedereen.
+      all_resolved: Alle notities zijn opgelost.
+      show_resolved:
+        one: De opgeloste notitie tonen
+        other: "De %{count} opgeloste notities tonen"
+      hide_resolved: Opgeloste notities verbergen
+      ai_hint: Je AI, gekoppeld aan Terranova, kan deze notities lezen en je helpen een nieuwe versie te schrijven die erop antwoordt.
+    annotations:
+      thread_title: "%{title}, pagina %{page}"
+      errors:
+        cannot_resolve: Alleen de auteur van de notitie en de bewerkers van de kaart markeren ze als « Opgelost ».
+        cannot_delete: "Een notitie waarop anderen geantwoord hebben, verwijder je niet meer: markeer ze als « Opgelost »."
     viewer:
       previous: Vorig document
       next: Volgend document

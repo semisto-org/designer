@@ -1,4 +1,4 @@
-import { MessageSquare } from 'lucide-react'
+import { FileText, MessageSquare } from 'lucide-react'
 import { api } from '@/lib/api'
 import { t } from '@/lib/i18n'
 import { useEditor } from '@/map/editor/EditorContext'
@@ -19,6 +19,8 @@ export default function DiscussionsPanel() {
 
   const mapThread = threads.find((thread) => thread.type === 'Map')
   const elementThreads = threads.filter((thread) => thread.type === 'MapFeature' && thread.count > 0)
+  // Notes pinned on the pages of the map's documents: each opens its document on the note.
+  const noteThreads = threads.filter((thread) => thread.type === 'DocumentAnnotation' && thread.count > 0 && thread.url)
 
   function open(featureId: number) {
     const feature = editor.features.find((f) => f.properties.id === featureId)
@@ -97,6 +99,28 @@ export default function DiscussionsPanel() {
           </ul>
         )}
       </section>
+
+      {noteThreads.length > 0 && (
+        <section aria-label={t('collab.discussions.document_notes')}>
+          <h3 className="mb-1.5 text-sm font-semibold text-loam-600">{t('collab.discussions.document_notes')}</h3>
+          <ul className="divide-y divide-loam-100">
+            {noteThreads.map((thread) => (
+              <li key={thread.key}>
+                <a href={thread.url} className="flex w-full items-start gap-2 px-1 py-2 hover:bg-loam-50">
+                  <FileText className="mt-0.5 h-4 w-4 shrink-0 text-humus-600" aria-hidden />
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-center justify-between gap-2 text-sm text-loam-800">
+                      <span className={'truncate ' + (thread.unread ? 'font-semibold' : '')}>{thread.title}</span>
+                      <Count count={thread.count} unread={thread.unread} />
+                    </span>
+                    <span className="block truncate text-sm text-loam-500">{thread.lastAuthorName} : {thread.preview}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <label className="flex items-start gap-2 border-t border-loam-100 pt-3 text-sm text-loam-700">
         <input type="checkbox" checked={commentEmails} onChange={(e) => void toggleEmails(e.target.checked)} className="mt-0.5 rounded border-loam-300 text-prune-600" />

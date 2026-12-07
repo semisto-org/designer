@@ -279,6 +279,7 @@ export default function MapDocuments({ map, documents, canEdit, limits }: Props)
         pageUrl={(doc) => `${endpoint}/${doc.id}`}
         sharePath={(doc) => (doc.inLibrary ? `${endpoint}?open=${doc.id}` : null)}
         deliverable={!!map.deliverable}
+        notesMapId={map.id}
         versionsUrl={(doc) => `${endpoint}/${doc.id}/versions`}
         onChanged={replaced}
       />

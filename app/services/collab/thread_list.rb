@@ -30,7 +30,7 @@ module Collab
         seen = reads[key]&.last_read_at
         newest_foreign = from_others[key]
         {
-          type: key[0], id: key[1], key: record.comment_key, title: record.comment_title,
+          type: key[0], id: key[1], key: record.comment_key, title: record.comment_title, url: record.comment_path,
           layer: (record.layer if record.respond_to?(:layer)), kind: (record.kind if record.respond_to?(:kind)),
           count: counts[key] || 0,
           lastCommentAt: last&.created_at&.iso8601,
@@ -50,7 +50,9 @@ module Collab
       def load_commentables(keys)
         keys.group_by(&:first).flat_map do |type, pairs|
           next [] unless Commentable::TYPES.include?(type)
-          type.constantize.where(id: pairs.map(&:last)).select { |r| r.comment_map == @map }.map { |r| [ [ type, r.id ], r ] }
+          scope = type.constantize.where(id: pairs.map(&:last))
+          scope = scope.includes(:map_document) if type == "DocumentAnnotation"
+          scope.select { |r| r.comment_map == @map }.map { |r| [ [ type, r.id ], r ] }
         end.to_h
       end
   end

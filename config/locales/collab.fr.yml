@@ -175,6 +175,7 @@ fr:
       intro: "Toutes les conversations de la carte. Un clic ouvre l'élément concerné."
       general: "Discussion de la carte"
       general_hint: "En direct avec l'équipe, pour tout ce qui concerne la carte entière."
+      document_notes: "Notes sur les documents"
       elements: "Discussions sur les éléments"
       empty: "Aucun élément n'a encore été commenté. Sélectionne un élément sur la carte pour lancer une discussion."
       unread: "Nouveaux commentaires"

@@ -32,6 +32,14 @@ Astuce : si une étagère est ouverte quand tu ajoutes des fichiers, ils reçoiv
 
 Touche un document : les **images** et les **PDF** s'affichent directement, avec toutes leurs pages, et un **enregistrement audio** s'écoute sur place. Les autres fichiers (un plan DWG, un tableur) se **téléchargent** pour être ouverts dans leur logiciel. Les flèches du clavier passent au document suivant.
 
+## Relire un PDF à plusieurs
+
+Ouvre un PDF de la bibliothèque, puis **Commenter** : trace un cadre autour du passage, directement sur la page (sur un téléphone, touche-le simplement), et écris ce que tu en penses. Le passage encadré est gardé avec la note.
+
+Chaque note porte un numéro sur la page et ouvre sa discussion dans la colonne **Notes** : l'équipe y répond, avec les @mentions et les e-mails habituels. La personne qui a ajouté le document est prévenue de chaque nouvelle note. Quand le point est tranché, **Résolu** replie la note sans l'effacer.
+
+Toutes les personnes qui ont accès à la carte, lecteurs compris, écrivent des notes. L'auteur d'une note et les éditeurs la marquent **Résolu**. Ton IA, branchée à Terranova, lit les notes et peut t'aider à préparer la nouvelle version du document.
+
 ## Convertir un document Word en PDF
 
 Un document de traitement de texte (**.docx**, et aussi .doc, .odt ou .rtf) ne s'affiche pas tel quel. Ouvre-le et touche **Convertir en PDF** : quelques secondes plus tard, sa **version PDF** rejoint la bibliothèque, juste à côté, avec le même titre, la même note et les mêmes étiquettes. Elle se lit ici et sur le téléphone, au milieu du terrain, s'imprime et s'envoie telle quelle ; l'original reste là, inchangé.

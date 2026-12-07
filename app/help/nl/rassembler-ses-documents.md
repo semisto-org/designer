@@ -32,6 +32,14 @@ Tip: is er een plank open als je bestanden toevoegt, dan krijgen die haar label.
 
 Tik op een document: **afbeeldingen** en **pdf's** worden meteen getoond, met al hun pagina's, en een **geluidsopname** beluister je ter plekke. De andere bestanden (een DWG-plan, een rekenblad) **download** je om ze in hun eigen programma te openen. Met de pijltjestoetsen ga je naar het volgende document.
 
+## Een pdf samen nalezen
+
+Open een pdf uit de bibliotheek en kies **Opmerking maken**: trek een kader rond de passage, rechtstreeks op de pagina (op een telefoon tik je er gewoon op), en schrijf wat je ervan vindt. De omkaderde passage blijft bij de notitie.
+
+Elke notitie krijgt een nummer op de pagina en opent haar gesprek in de kolom **Notities**: het team antwoordt er, met de gewone @vermeldingen en e-mails. Wie het document heeft toegevoegd, wordt van elke nieuwe notitie verwittigd. Als het punt beslist is, vouwt **Opgelost** de notitie dicht zonder ze te wissen.
+
+Iedereen die toegang heeft tot de kaart, lezers inbegrepen, schrijft notities. De auteur van een notitie en de bewerkers markeren ze als **Opgelost**. Je AI, gekoppeld aan Terranova, leest de notities en kan je helpen de nieuwe versie van het document voor te bereiden.
+
 ## Een Word-document omzetten naar pdf
 
 Een tekstverwerkingsdocument (**.docx**, en ook .doc, .odt of .rtf) wordt niet zomaar getoond. Open het en tik op **Omzetten naar pdf**: een paar seconden later komt de **pdf-versie** in de bibliotheek, er vlak naast, met dezelfde titel, dezelfde notitie en dezelfde labels. Je leest ze hier en op de telefoon, midden op het terrein, je drukt ze af en verstuurt ze zoals ze is; het origineel blijft onveranderd staan.

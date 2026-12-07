@@ -76,6 +76,8 @@ class MapDocument < ApplicationRecord
   # The PDF made from this word-processor file, and the file a PDF was made from.
   belongs_to :converted_from, class_name: "MapDocument", optional: true
   has_many :pdf_copies, class_name: "MapDocument", foreign_key: :converted_from_id, inverse_of: :converted_from, dependent: :nullify
+  # Notes pinned on its pages, each with its discussion (« Commenter un PDF »).
+  has_many :annotations, class_name: "DocumentAnnotation", dependent: :destroy
   # The files it carried before, and the new versions proposed for it.
   has_many :versions, class_name: "MapDocumentVersion", inverse_of: :document, dependent: :destroy
   belongs_to :file_replaced_by, class_name: "User", optional: true

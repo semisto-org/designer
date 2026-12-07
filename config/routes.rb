@@ -489,6 +489,8 @@ Rails.application.routes.draw do
       end
       resources :photo_albums, only: %i[create update destroy]
       resources :documents, only: %i[index show create update destroy] do
+        # Notes pinned on its pages (« Commenter un PDF »); answers go through comments.
+        resources :annotations, only: %i[index create update destroy], controller: "document_annotations"
         # Renames a tag (a shelf of the library) on every document carrying it.
         patch :tags, action: :rename_tag, on: :collection
         member do

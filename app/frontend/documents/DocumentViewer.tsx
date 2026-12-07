@@ -1,4 +1,5 @@
-import { BookOpen, ChevronLeft, ChevronRight, ClipboardList, Download, ExternalLink, FileOutput, History, LoaderCircle, MessageSquareText, PenLine, Trash2, X } from 'lucide-react'
+import clsx from 'clsx'
+import { BookOpen, ChevronLeft, ChevronRight, ClipboardList, Download, ExternalLink, FileOutput, History, LoaderCircle, MessageSquarePlus, MessageSquareText, PenLine, Trash2, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Button, buttonClass } from '@/components/ui/Button'
@@ -16,6 +17,9 @@ import { ShareLinkButton } from '@/components/ShareLinkButton'
 import { PublicLinkSection } from '@/components/PublicLinkSection'
 import { documentSize } from '@/documents/compression'
 import type { MapDocumentData, MapDocumentVersionData } from '@/types/documents'
+import { Segmented } from '@/components/ui/Segmented'
+import { NotesPanel } from '@/documents/notes/NotesPanel'
+import { useDocumentNotes } from '@/documents/notes/useDocumentNotes'
 
 /**
  * One document, full screen: images and PDFs are shown right here (the
@@ -23,7 +27,7 @@ import type { MapDocumentData, MapDocumentVersionData } from '@/types/documents'
  * page of its own (`pageUrl`), anything else waits for a download. Its title,
  * note and tags sit beside it; arrows and keys move through the list.
  */
-export function DocumentViewer({ docs, openId, onOpen, canEdit, tagSuggestions, onSave, onDelete, onConvert, pageUrl, sharePath, deliverable = false, versionsUrl, onChanged }: {
+export function DocumentViewer({ docs, openId, onOpen, canEdit, tagSuggestions, onSave, onDelete, onConvert, pageUrl, sharePath, deliverable = false, versionsUrl, onChanged, notesMapId }: {
   docs: MapDocumentData[]
   openId: number | null
   onOpen: (id: number | null) => void
@@ -43,6 +47,8 @@ export function DocumentViewer({ docs, openId, onOpen, canEdit, tagSuggestions, 
   versionsUrl?: (doc: MapDocumentData) => string
   /** The document as the server now has it, after a new version (its file, its number). */
   onChanged?: (doc: MapDocumentData) => void
+  /** The map whose library this is: its PDFs take notes (« Commenter »), as in a PDF reader. */
+  notesMapId?: number
 }) {
   const index = docs.findIndex((d) => d.id === openId)
   const doc = index >= 0 ? docs[index] : null
@@ -51,6 +57,16 @@ export function DocumentViewer({ docs, openId, onOpen, canEdit, tagSuggestions, 
   const [description, setDescription] = useState('')
   // A proposed new version, shown in place of the current file before deciding.
   const [previewing, setPreviewing] = useState<MapDocumentVersionData | null>(null)
+  const notable = !!notesMapId && !!doc && doc.preview === 'pdf' && doc.inLibrary
+  const notes = useDocumentNotes(notable ? notesMapId! : null, notable ? doc!.id : null)
+  const [side, setSide] = useState<'notes' | 'details'>('details')
+  // Notes still open on the document: they come forward when it opens.
+  useEffect(() => { setSide('details') }, [doc?.id])
+  useEffect(() => { if (notes.loaded && notes.open > 0) setSide('notes') }, [notes.loaded])
+  // A note to show (a link, a pin pressed on the page) or to write: the notes come forward.
+  useEffect(() => {
+    if (notes.selectedId || notes.drawing || notes.draft) setSide('notes')
+  }, [notes.selectedId, notes.drawing, notes.draft])
 
   useEffect(() => {
     if (!doc) return
@@ -72,12 +88,15 @@ export function DocumentViewer({ docs, openId, onOpen, canEdit, tagSuggestions, 
     }
   }, [openId == null])
 
+  const notesRef = useRef(notes)
+  notesRef.current = notes
   useEffect(() => {
     if (openId == null) return
     function onKey(event: KeyboardEvent) {
       const target = event.target as HTMLElement
       const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)
-      if (event.key === 'Escape') onOpen(null)
+      if (event.key === 'Escape' && (notesRef.current.drawing || notesRef.current.draft)) notesRef.current.cancel()
+      else if (event.key === 'Escape') onOpen(null)
       else if (!typing && event.key === 'ArrowLeft' && index > 0) onOpen(docs[index - 1].id)
       else if (!typing && event.key === 'ArrowRight' && index < docs.length - 1) onOpen(docs[index + 1].id)
     }
@@ -113,7 +132,12 @@ export function DocumentViewer({ docs, openId, onOpen, canEdit, tagSuggestions, 
         {doc.preview === 'image' && doc.previewUrl && (
           <img src={doc.previewUrl} alt={doc.title} className="max-h-full max-w-full object-contain" />
         )}
-        {doc.preview === 'pdf' && doc.previewUrl && <PdfPages key={doc.id} url={doc.previewUrl} title={doc.title} />}
+        {doc.preview === 'pdf' && doc.previewUrl && <PdfPages key={doc.id} url={doc.previewUrl} title={doc.title} notes={notable ? notes : undefined} />}
+        {notable && !notes.drawing && !notes.draft && (
+          <Button className="absolute bottom-3 right-3 shadow-lg md:bottom-6 md:right-6" onClick={() => { setSide('notes'); notes.startDrawing() }}>
+            <MessageSquarePlus className="h-4 w-4" />{t('documents.notes.add')}
+          </Button>
+        )}
         {doc.preview === 'audio' && doc.previewUrl && (
           <div className="w-full max-w-md text-center">
             <DocumentIcon kind="audio" filename={doc.filename} className="mx-auto h-24 w-24" />
@@ -166,7 +190,14 @@ export function DocumentViewer({ docs, openId, onOpen, canEdit, tagSuggestions, 
         </p>
       </div>
 
-      <aside className="max-h-[45%] shrink-0 space-y-4 overflow-y-auto bg-white p-4 text-loam-800 md:max-h-none md:w-80">
+      <aside className={clsx('max-h-[45%] shrink-0 space-y-4 overflow-y-auto bg-white p-4 text-loam-800 md:max-h-none', notable ? 'md:w-96' : 'md:w-80')}>
+        {notable && (
+          <Segmented<'notes' | 'details'> className="w-full" label={t('documents.notes.sides')} value={side} onChange={setSide} options={[
+            { value: 'notes', label: notes.open > 0 ? t('documents.notes.tab_count', { count: notes.open }) : t('documents.notes.tab') },
+            { value: 'details', label: t('documents.notes.tab_details') },
+          ]} />
+        )}
+        {notable && side === 'notes' ? <NotesPanel notes={notes} /> : <>
         {canEdit && onSave ? (
           <Field label={t('documents.fields.title')}>
             <Input value={title} maxLength={200} onChange={(e) => setTitle(e.target.value)}
@@ -262,6 +293,7 @@ export function DocumentViewer({ docs, openId, onOpen, canEdit, tagSuggestions, 
             <Trash2 className="h-4 w-4" />{t('common.delete')}
           </Button>
         )}
+        </>}
       </aside>
     </div>,
     document.body,

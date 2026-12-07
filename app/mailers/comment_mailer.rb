@@ -36,6 +36,6 @@ class CommentMailer < ApplicationMailer
       @map = comment.map
       @title = comment.commentable.comment_title
       @thread_title = comment.commentable.is_a?(Map) ? "« #{@map.name} »" : t("comment_mailer.on_element", title: @title, map: @map.name)
-      @url = map_url(@map, discussion: comment.commentable.comment_key, anchor: "comment-#{comment.id}")
+      @url = URI.join(root_url, comment.commentable.comment_path(anchor: "comment-#{comment.id}")).to_s
     end
 end

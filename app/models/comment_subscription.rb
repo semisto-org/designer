@@ -19,6 +19,7 @@ class CommentSubscription < ApplicationRecord
   def self.purge(user, map)
     where(user:, commentable_type: "Map", commentable_id: map.id)
       .or(where(user:, commentable_type: "MapFeature", commentable_id: map.features.select(:id)))
+      .or(where(user:, commentable_type: "DocumentAnnotation", commentable_id: DocumentAnnotation.where(map:).select(:id)))
       .destroy_all
   end
 
