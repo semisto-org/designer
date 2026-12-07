@@ -271,10 +271,10 @@ class MapDocument < ApplicationRecord
       versionNumber: version_number, pendingVersions: pending_versions_count, versionNote: version_note, versionSource: version_source,
       fileReplacedAt: file_replaced_at&.iso8601, fileReplacedBy: file_replaced_by&.display_name,
       contentEditedAt: content_edited_at&.iso8601, contentEditedBy: content_edited_by&.display_name,
-      thumbUrl: thumb_available? ? url.call(self, "thumb") : nil,
-      previewUrl: preview ? url.call(self, preview == "image" ? "large" : "original") : nil,
-      fileUrl: url.call(self, "original"),
-      downloadUrl: url.call(self, "download")
+      thumbUrl: thumb_available? ? file_address(url, "thumb") : nil,
+      previewUrl: preview ? file_address(url, preview == "image" ? "large" : "original") : nil,
+      fileUrl: file_address(url, "original"),
+      downloadUrl: file_address(url, "download")
     }
   end
 
@@ -365,6 +365,17 @@ class MapDocument < ApplicationRecord
   # Who put the current file here, and when.
   def current_file_author = file_replaced_by || uploaded_by
   def current_file_at = file_replaced_at || created_at
+
+  # The file route's address carries the stored file's id: the browser keeps
+  # the route's redirect for a few minutes (ServesMapDocuments), so once the
+  # file is replaced (a new version, a compressed copy, a new thumbnail) the
+  # address changes and the new file shows at once.
+  def file_address(url, size)
+    attachment = size == "thumb" && preview != "image" ? thumbnail : file
+    address = url.call(self, size)
+    return address unless attachment.attached?
+    "#{address}#{address.include?("?") ? "&" : "?"}v=#{attachment.blob_id}"
+  end
 
   # « pending », « failed » or « storage_full »; a lost conversion reads as failed.
   def pdf_conversion_state

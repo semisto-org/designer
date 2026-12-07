@@ -23,6 +23,8 @@ class Maps::DocumentVersionsControllerTest < ActionDispatch::IntegrationTest
     sign_in_as users(:michael)
     token = @doc.share_token
     old_blob = @doc.file.blob
+    get map_documents_path(@map), headers: json_headers
+    old_preview = response.parsed_body["documents"].find { _1["id"] == @doc.id }["previewUrl"]
     post map_document_versions_path(@map, @doc), params: { version: { file: upload(as: "plan-v2.pdf"), note: "Après la visite" } }
     assert_response :created
     body = response.parsed_body
@@ -32,6 +34,10 @@ class Maps::DocumentVersionsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "plan-v2.pdf", body.dig("document", "filename")
     assert_equal [ "Plans" ], body.dig("document", "tags")
     assert_equal "Plan du verger", body.dig("document", "title")
+    # The browser keeps the file route's redirect a few minutes: the address
+    # changes with the file, or the former version would still show.
+    refute_equal old_preview, body.dig("document", "previewUrl")
+    assert_includes body.dig("document", "previewUrl"), "v=#{@doc.reload.file.blob_id}"
 
     @doc.reload
     assert_equal token, @doc.share_token, "the public link stays the same"

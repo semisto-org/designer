@@ -22,7 +22,7 @@ class ProjectFormDocumentsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "project_sheet", doc.origin
     assert_equal @link, doc.project_sheet_link
     assert_nil doc.uploaded_by
-    assert_equal project_form_document_file_path(@link.token, doc, size: "original"), response.parsed_body["previewUrl"]
+    assert_equal "#{project_form_document_file_path(@link.token, doc, size: "original")}&v=#{doc.file.blob_id}", response.parsed_body["previewUrl"]
     assert_equal true, response.parsed_body["fromProjectLink"]
   end
 

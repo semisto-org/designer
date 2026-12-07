@@ -132,7 +132,7 @@ export function DocumentViewer({ docs, openId, onOpen, canEdit, tagSuggestions, 
         {doc.preview === 'image' && doc.previewUrl && (
           <img src={doc.previewUrl} alt={doc.title} className="max-h-full max-w-full object-contain" />
         )}
-        {doc.preview === 'pdf' && doc.previewUrl && <PdfPages key={doc.id} url={doc.previewUrl} title={doc.title} notes={notable ? notes : undefined} />}
+        {doc.preview === 'pdf' && doc.previewUrl && <PdfPages key={doc.previewUrl} url={doc.previewUrl} title={doc.title} notes={notable ? notes : undefined} />}
         {notable && !notes.drawing && !notes.draft && (
           <Button className="absolute bottom-3 right-3 shadow-lg md:bottom-6 md:right-6" onClick={() => { setSide('notes'); notes.startDrawing() }}>
             <MessageSquarePlus className="h-4 w-4" />{t('documents.notes.add')}
