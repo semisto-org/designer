@@ -475,6 +475,10 @@ Rails.application.routes.draw do
       resources :photo_uploads, only: %i[create show] do
         post :complete, on: :member
       end
+      # A large document, sent in parts (Maps::DocumentUploadsController).
+      resources :document_uploads, only: %i[create show] do
+        post :complete, on: :member
+      end
       resources :photos, only: %i[index create update destroy] do
         collection do
           patch :bulk, action: :bulk_update

@@ -3,6 +3,9 @@ import { t } from '@/lib/i18n'
 import { trackWrite, writeOutcome } from '@/lib/saveStatus'
 import { formatMegabytes } from '@/map/photos/format'
 import { reportUploadFailure } from '@/documents/uploadFailure'
+import { partsEndpoint } from '@/documents/parts'
+import { sendInParts } from '@/drone/upload'
+import { api, ApiError } from '@/lib/api'
 import type { DocumentLimits, MapDocumentData } from '@/types/documents'
 
 export type DocumentUpload = {
@@ -138,6 +141,54 @@ export function sendForm<T>(endpoint: string, form: FormData, file: File, onProg
   })
 }
 
+type PartsState = { status: 'processing' | 'done' | 'failed'; document?: MapDocumentData; message?: string }
+
+/** How often, and how long, to ask whether the parts became a document. */
+const PREPARE_POLL_MS = 2000
+const PREPARE_WAIT_MS = 10 * 60 * 1000
+const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
+/**
+ * Sends a heavy document in parts to `base` (a map's document_uploads),
+ * then waits while the server puts them together and makes the document.
+ * Resolves with it, or null when it is still being prepared after a while
+ * (it will show up in the library on its own).
+ */
+async function sendDocumentInParts(
+  base: string, file: File, form: FormData, onProgress: (percent: number) => void,
+): Promise<MapDocumentData | null> {
+  // Counted by the header's « Enregistré » from the announce to the last part.
+  const finish = trackWrite()
+  try {
+    const { upload } = await api<{ upload: { id: number; partsUrl: string; partSize: number; partCount: number } }>(base, {
+      method: 'POST',
+      body: { file: { filename: file.name, byte_size: file.size, content_type: file.type || 'application/octet-stream' } },
+    })
+    // The last few percent are for putting the parts together.
+    const checksum = await sendInParts(file, upload, { onProgress: ({ sent, total }) => onProgress(Math.round((sent / total) * 95)) })
+    form.append('checksum', checksum)
+    let state = await api<PartsState>(`${base}/${upload.id}/complete`, { method: 'POST', body: form })
+    const deadline = Date.now() + PREPARE_WAIT_MS
+    while (state.status === 'processing') {
+      if (Date.now() > deadline) {
+        finish('ok')
+        return null
+      }
+      await pause(PREPARE_POLL_MS)
+      state = await api<PartsState>(`${base}/${upload.id}`)
+    }
+    finish(state.status === 'done' ? 'ok' : 'rejected')
+    if (state.status === 'done' && state.document) return state.document
+    throw new ApiError(422, { message: state.message ?? t('documents.errors.upload_failed') })
+  } catch (error) {
+    const status = error instanceof ApiError ? error.status : 0
+    finish(error instanceof ApiError && status < 500 ? 'rejected' : 'lost')
+    const message = error instanceof ApiError && typeof error.data.message === 'string' ? error.data.message : null
+    if (!message) reportUploadFailure({ endpoint: base, file, status, reason: status ? 'refused' : 'network' })
+    throw new Error(message ?? t('documents.errors.upload_failed'))
+  }
+}
+
 /**
  * Sends files to a documents endpoint (the map's, or the project sheet's
  * private link), one after the other, with their progress. Each saved
@@ -162,8 +213,9 @@ export function useDocumentUploads(endpoint: string, limits: DocumentLimits, onS
           patch(key, { status: 'error', message: t('documents.errors.unreadable', { name: file.name }) })
           return
         }
+        const parts = partsEndpoint(endpoint, file.size)
         const form = new FormData()
-        form.append('document[file]', file)
+        if (!parts) form.append('document[file]', file)
         Object.entries(fields).forEach(([name, value]) => {
           if (Array.isArray(value)) value.forEach((v) => form.append(`document[${name}][]`, v))
           else form.append(`document[${name}]`, value)
@@ -173,7 +225,9 @@ export function useDocumentUploads(endpoint: string, limits: DocumentLimits, onS
           if (thumb) form.append('document[thumbnail]', thumb, 'apercu.jpg')
         }
         try {
-          const saved = await send(endpoint, form, file, (progress) => patch(key, { progress }))
+          const onProgress = (progress: number) => patch(key, { progress })
+          const saved = parts ? await sendDocumentInParts(parts, file, form, onProgress) : await send(endpoint, form, file, onProgress)
+          if (!saved) return patch(key, { status: 'error', progress: 100, message: t('documents.errors.still_preparing', { name: file.name }) })
           setUploads((list) => list.filter((u) => u.key !== key))
           onSaved(saved)
         } catch (error) {
