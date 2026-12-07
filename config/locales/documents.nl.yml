@@ -69,6 +69,7 @@ nl:
         one: 1 antwoord
         other: "%{count} antwoorden"
       resolved_by: "Opgelost door %{name}"
+      resolved_in_version: "Behandeld door versie %{number}"
       earlier_version: Geschreven op een vorige versie
       reply: Antwoorden…
       answer: Antwoorden
@@ -139,8 +140,7 @@ nl:
       pending_count:
         one: 1 nieuwe versie wacht op je beslissing
         other: "%{count} nieuwe versies wachten op je beslissing"
-      preview: Bekijken
-      preview_title: Voorbeeld van de voorgestelde versie
+      preview: Vergelijken
       back_to_current: Terug naar de actuele versie
       accept: Aanvaarden
       decline: Weigeren
@@ -155,6 +155,44 @@ nl:
       errors:
         wrong_state: Deze versie is al behandeld. Laad de pagina opnieuw.
         failed: De nieuwe versie kon niet worden verstuurd.
+    compare:
+      title: "De voorgestelde versie, naast de actuele versie"
+      current: "Versie %{number}, actueel"
+      proposed: "Voorgestelde versie"
+      changes: "Wijzigingen in de tekst"
+      changes_title:
+        one: "1 wijziging in de tekst"
+        other: "%{count} wijzigingen in de tekst"
+      added:
+        one: "+1 woord"
+        other: "+%{count} woorden"
+      removed:
+        one: "−1 woord"
+        other: "−%{count} woorden"
+      more:
+        one: "De laatste wijziging bekijken"
+        other: "De %{count} volgende wijzigingen bekijken"
+      same_text: "De tekst is niet veranderd: bekijk de opmaak en de afbeeldingen, naast elkaar."
+      notes_title:
+        one: "Antwoordt op 1 notitie"
+        other: "Antwoordt op %{count} notities"
+      answers_notes:
+        one: "Antwoordt op 1 notitie van het document"
+        other: "Antwoordt op %{count} notities van het document"
+      notes_hint: "Ze worden als « Opgelost » gemarkeerd als je deze versie aanvaardt."
+      note_already_resolved: "al opgelost"
+      decide_hint: "Als je aanvaardt, toont « %{title} » deze versie aan iedereen, met dezelfde links; de actuele versie blijft in de geschiedenis."
+      accept: "Door deze versie vervangen"
+      accepted_with_notes:
+        one: "Nieuwe versie online, 1 notitie opgelost."
+        other: "Nieuwe versie online, %{count} notities opgelost."
+      declined: "Voorstel geweigerd, het blijft bij de geweigerde voorstellen."
+      state:
+        loading: "De twee versies worden gelezen…"
+        no_text: "Geen tekst om te vergelijken (een gescand plan, een afbeelding): bekijk de twee versies naast elkaar."
+        too_many: "De twee versies verschillen te veel om de wijzigingen op te sommen: bekijk ze naast elkaar."
+        failed: "De wijzigingen konden niet berekend worden. De twee versies blijven naast elkaar zichtbaar."
+        no_preview: "Geen voorbeeld voor dit soort bestand: download de voorgestelde versie om ze te openen."
     empty:
       title: Verzamel wat je al over de plek weet
       body: "Voordat je tekent, is het waardevol om te verzamelen wat er al bestaat: elk document vertelt een deel van de geschiedenis van het terrein. Orden ze per label om ze in één oogopslag terug te vinden."

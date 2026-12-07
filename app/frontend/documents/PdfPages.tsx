@@ -11,7 +11,13 @@ import type { DocumentNotes } from '@/documents/notes/useDocumentNotes'
  * into view: the same on a computer and on a phone (whose browsers often
  * cannot show a PDF inside a page).
  */
-export function PdfPages({ url, title, notes }: { url: string; title: string; notes?: DocumentNotes }) {
+export function PdfPages({ url, title, notes, goTo }: {
+  url: string
+  title: string
+  notes?: DocumentNotes
+  /** A page to bring into view (a change chosen in « Comparer »); `at` makes the same page asked twice move again. */
+  goTo?: { page: number; at: number } | null
+}) {
   const [pdf, setPdf] = useState<PDFDocumentProxy | null>(null)
   const [failed, setFailed] = useState(false)
   const box = useRef<HTMLDivElement>(null)
@@ -35,6 +41,12 @@ export function PdfPages({ url, title, notes }: { url: string; title: string; no
       void loaded?.loadingTask.destroy()
     }
   }, [url])
+
+  useEffect(() => {
+    if (!goTo || !pdf || !box.current) return
+    const page = box.current.querySelector<HTMLElement>(`[data-page="${goTo.page}"]`)
+    if (page) box.current.scrollTo({ top: Math.max(0, page.offsetTop - 8), behavior: 'smooth' })
+  }, [goTo, pdf, width])
 
   // A note chosen beside the pages (or by a link) comes into view.
   const focus = notes?.focus

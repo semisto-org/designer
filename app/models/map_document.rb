@@ -316,9 +316,12 @@ class MapDocument < ApplicationRecord
 
   # A new file put forward for this document, shown to the editors only
   # until one of them accepts it (`accept_version!`) or declines it.
-  def propose_version!(attachable, by:, note: nil, source: "human", thumbnail: nil)
+  # `addresses`: ids of notes left on the document that this version answers;
+  # accepting it resolves them (ids of other documents are ignored).
+  def propose_version!(attachable, by:, note: nil, source: "human", thumbnail: nil, addresses: [])
     versions.create!(map:, status: "proposed", source:, note: note.to_s.strip.presence,
-      uploaded_by: by, uploaded_at: Time.current, file: attachable, thumbnail:)
+      uploaded_by: by, uploaded_at: Time.current, file: attachable, thumbnail:,
+      addresses_note_ids: annotations.where(id: Array(addresses)).ids)
   end
 
   # The proposal becomes the current file (same addresses); the former file
@@ -328,9 +331,19 @@ class MapDocument < ApplicationRecord
     transaction do
       replace_file!(version.file.blob, by: version.uploaded_by || by, note: version.note, source: version.source,
         thumbnail: (version.thumbnail.blob if version.thumbnail.attached?), skip_storage_quota: true)
+      resolve_notes!(version.addresses_note_ids, by:)
       version.destroy!
     end
     self
+  end
+
+  # The notes a new version answered: « Résolu », by whoever put the version
+  # online, each remembering the version number that answered it.
+  def resolve_notes!(ids, by:)
+    return [] if ids.blank?
+    annotations.open.where(id: ids).each do |note|
+      note.update!(resolved_at: Time.current, resolved_by: by, resolved_in_version: version_number)
+    end
   end
 
   def decline_version!(version, by:)

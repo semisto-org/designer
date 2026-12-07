@@ -38,7 +38,7 @@ Ouvre un PDF de la bibliothèque, puis **Commenter** : trace un cadre autour du 
 
 Chaque note porte un numéro sur la page et ouvre sa discussion dans la colonne **Notes** : l'équipe y répond, avec les @mentions et les e-mails habituels. La personne qui a ajouté le document est prévenue de chaque nouvelle note. Quand le point est tranché, **Résolu** replie la note sans l'effacer.
 
-Toutes les personnes qui ont accès à la carte, lecteurs compris, écrivent des notes. L'auteur d'une note et les éditeurs la marquent **Résolu**. Ton IA, branchée à Terranova, lit les notes et peut t'aider à préparer la nouvelle version du document.
+Toutes les personnes qui ont accès à la carte, lecteurs compris, écrivent des notes. L'auteur d'une note et les éditeurs la marquent **Résolu**. Ton IA, branchée à Terranova, lit les notes et peut proposer une nouvelle version du document qui y répond. Tu la vois alors **côte à côte** avec la version en cours (une à la fois sur un téléphone), avec la liste des **changements dans le texte** : les mots retirés barrés, les mots ajoutés surlignés en vert ; touche un changement pour voir sa page dans les deux versions. La colonne dit aussi à quelles notes la version répond. **Remplacer par cette version** la met en ligne et marque ces notes **Résolu** (« Traitée par la version 3 ») ; **Refuser** laisse tout comme avant.
 
 ## Convertir un document Word en PDF
 
@@ -82,7 +82,7 @@ Par le lien privé, le porteur de projet ne voit que ce qu'il a lui-même envoy�
 
 Un plan corrigé, un devis revu : ouvre le document, puis, sous **Versions**, **Remplacer par une nouvelle version**. Choisis le fichier et dis en une phrase ce qui change. Le document garde son titre, ses étiquettes et ses liens (privé et public) : ceux qui l'ouvrent voient la nouvelle version. L'ancienne reste dans **Versions précédentes**, d'où tu la télécharges ou la **rétablis**.
 
-Pour faire relire avant de changer, choisis **Le proposer à l'équipe d'abord** : les éditeurs voient la version proposée à côté du document, l'ouvrent avec **Voir**, puis l'**acceptent** ou la **refusent**. Ton IA peut aussi proposer une nouvelle version, par exemple après une discussion ; rien ne change tant qu'un éditeur ne l'a pas acceptée.
+Pour faire relire avant de changer, choisis **Le proposer à l'équipe d'abord** : les éditeurs voient la version proposée à côté du document, la mettent à côté de la version en cours avec **Comparer**, les changements de texte listés, puis l'**acceptent** ou la **refusent**. Ton IA peut aussi proposer une nouvelle version, par exemple après une discussion ; rien ne change tant qu'un éditeur ne l'a pas acceptée.
 
 ## Partager un document
 

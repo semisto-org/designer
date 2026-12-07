@@ -20,6 +20,9 @@ import type { MapDocumentData, MapDocumentVersionData } from '@/types/documents'
 import { Segmented } from '@/components/ui/Segmented'
 import { NotesPanel } from '@/documents/notes/NotesPanel'
 import { useDocumentNotes } from '@/documents/notes/useDocumentNotes'
+import { ProposalPanel } from '@/documents/compare/ProposalPanel'
+import { VersionCompare, type CompareTarget } from '@/documents/compare/VersionCompare'
+import { compareMode, useVersionDiff } from '@/documents/compare/useVersionDiff'
 
 /**
  * One document, full screen: images and PDFs are shown right here (the
@@ -55,10 +58,16 @@ export function DocumentViewer({ docs, openId, onOpen, canEdit, tagSuggestions, 
   const dialog = useRef<HTMLDivElement>(null)
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
-  // A proposed new version, shown in place of the current file before deciding.
+  // A proposed new version, compared with the current file before deciding.
   const [previewing, setPreviewing] = useState<MapDocumentVersionData | null>(null)
+  const [target, setTarget] = useState<CompareTarget | null>(null)
+  useEffect(() => setTarget(null), [previewing?.id])
   const notable = !!notesMapId && !!doc && doc.preview === 'pdf' && doc.inLibrary
   const notes = useDocumentNotes(notable ? notesMapId! : null, notable ? doc!.id : null)
+  const mode = doc && previewing ? compareMode(doc, previewing) : null
+  const diff = useVersionDiff(
+    mode?.source === 'pdf' ? doc!.previewUrl : mode?.source === 'text' ? doc!.fileUrl : null,
+    mode?.source ? previewing!.fileUrl : null, mode?.source ?? null)
   const [side, setSide] = useState<'notes' | 'details'>('details')
   // Notes still open on the document: they come forward when it opens.
   useEffect(() => { setSide('details') }, [doc?.id])
@@ -116,17 +125,8 @@ export function DocumentViewer({ docs, openId, onOpen, canEdit, tagSuggestions, 
     <div ref={dialog} role="dialog" aria-modal="true" aria-label={doc.title} tabIndex={-1}
       className="fixed inset-0 z-[60] flex flex-col bg-loam-950 text-white outline-none md:flex-row">
       <div className="relative flex min-h-0 flex-1 items-center justify-center p-2 md:p-6">
-        {previewing && (
-          <div className="flex h-full w-full flex-col">
-            <p className="mb-2 flex flex-wrap items-center justify-center gap-2 rounded-full bg-humus-100 px-4 py-1.5 text-center text-sm font-medium text-humus-900">
-              {t('documents.versions.preview_title')}
-              <Button variant="ghost" size="sm" onClick={() => setPreviewing(null)}>{t('documents.versions.back_to_current')}</Button>
-            </p>
-            <div className="flex min-h-0 flex-1 items-center justify-center">
-              {previewing.preview === 'image' && <img src={previewing.fileUrl} alt={doc.title} className="max-h-full max-w-full object-contain" />}
-              {previewing.preview === 'pdf' && <PdfPages key={`v${previewing.id}`} url={previewing.fileUrl} title={doc.title} />}
-            </div>
-          </div>
+        {previewing && mode && (
+          <VersionCompare doc={doc} version={previewing} mode={mode} diff={diff} target={target} onClose={() => setPreviewing(null)} />
         )}
         {!previewing && <>
         {doc.preview === 'image' && doc.previewUrl && (
@@ -185,12 +185,24 @@ export function DocumentViewer({ docs, openId, onOpen, canEdit, tagSuggestions, 
             <ChevronRight className="h-6 w-6" />
           </button>
         )}
+{!previewing && (
         <p className="absolute bottom-3 left-3 rounded-full bg-black/50 px-3 py-1 text-sm md:left-1/2 md:-translate-x-1/2">
           {t('documents.viewer.counter', { index: index + 1, total: docs.length })}
         </p>
+        )}
       </div>
 
-      <aside className={clsx('max-h-[45%] shrink-0 space-y-4 overflow-y-auto bg-white p-4 text-loam-800 md:max-h-none', notable ? 'md:w-96' : 'md:w-80')}>
+      <aside className={clsx('max-h-[45%] shrink-0 space-y-4 overflow-y-auto bg-white p-4 text-loam-800 md:max-h-none', notable || previewing ? 'md:w-96' : 'md:w-80')}>
+        {previewing && mode ? (
+          <ProposalPanel doc={doc} version={previewing} mode={mode} diff={diff} notes={notable ? notes : null}
+            endpoint={canEdit && versionsUrl ? versionsUrl(doc) : null}
+            onGoTo={(page, change) => setTarget({ page, change, at: Date.now() })}
+            onDecided={(changed) => {
+              setPreviewing(null)
+              onChanged?.(changed)
+              if (notable) void notes.reload()
+            }} />
+        ) : <>
         {notable && (
           <Segmented<'notes' | 'details'> className="w-full" label={t('documents.notes.sides')} value={side} onChange={setSide} options={[
             { value: 'notes', label: notes.open > 0 ? t('documents.notes.tab_count', { count: notes.open }) : t('documents.notes.tab') },
@@ -293,6 +305,7 @@ export function DocumentViewer({ docs, openId, onOpen, canEdit, tagSuggestions, 
             <Trash2 className="h-4 w-4" />{t('common.delete')}
           </Button>
         )}
+        </>}
         </>}
       </aside>
     </div>,

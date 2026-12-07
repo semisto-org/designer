@@ -72,6 +72,8 @@ export type MapDocumentVersionData = {
   status: 'past' | 'proposed' | 'declined'
   source: 'human' | 'ai'
   note: string | null
+  /** Notes pinned on the document that this version says it answers (resolved on acceptance). */
+  addressesNoteIds: number[]
   uploadedBy: string | null
   uploadedAt: string
   decidedBy: string | null

@@ -36,6 +36,9 @@ class MapDocumentVersion < ApplicationRecord
   # Newest first: the latest past version, the latest proposal.
   scope :newest_first, -> { order(created_at: :desc, id: :desc) }
 
+  # The notes left on the document that this version says it answers.
+  def addressed_notes = document.annotations.where(id: addresses_note_ids)
+
   def past? = status == "past"
   def proposed? = status == "proposed"
   def declined? = status == "declined"
@@ -67,6 +70,7 @@ class MapDocumentVersion < ApplicationRecord
     blob = file.attached? ? file.blob : nil
     {
       id:, number:, status:, source:, note:,
+      addressesNoteIds: addresses_note_ids,
       uploadedBy: uploaded_by&.display_name, uploadedAt: uploaded_at.iso8601,
       decidedBy: decided_by&.display_name, decidedAt: decided_at&.iso8601,
       filename: blob&.filename&.to_s, contentType: blob&.content_type, byteSize: blob&.byte_size,

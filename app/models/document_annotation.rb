@@ -49,7 +49,7 @@ class DocumentAnnotation < ApplicationRecord
   end
 
   def reopen!
-    update!(resolved_at: nil, resolved_by: nil)
+    update!(resolved_at: nil, resolved_by: nil, resolved_in_version: nil)
   end
 
   # Written on the file the document holds now (not on an earlier version).
@@ -76,7 +76,7 @@ class DocumentAnnotation < ApplicationRecord
       id:, key: comment_key, page:, rect:, quote:,
       authorName: author.display_name, authorId: author_id,
       createdAt: created_at.iso8601,
-      resolvedAt: resolved_at&.iso8601, resolvedBy: resolved_by&.display_name,
+      resolvedAt: resolved_at&.iso8601, resolvedBy: resolved_by&.display_name, resolvedInVersion: resolved_in_version,
       onCurrentFile: on_current_file?,
       body: comments.first&.body,
       replies: comments.size - 1,

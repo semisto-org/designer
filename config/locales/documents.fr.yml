@@ -69,6 +69,7 @@ fr:
         one: "1 réponse"
         other: "%{count} réponses"
       resolved_by: "Résolu par %{name}"
+      resolved_in_version: "Traitée par la version %{number}"
       earlier_version: "Écrite sur une version précédente"
       reply: "Répondre…"
       answer: "Répondre"
@@ -139,8 +140,7 @@ fr:
       pending_count:
         one: "1 nouvelle version attend ta décision"
         other: "%{count} nouvelles versions attendent ta décision"
-      preview: "Voir"
-      preview_title: "Aperçu de la version proposée"
+      preview: "Comparer"
       back_to_current: "Revenir à la version en cours"
       accept: "Accepter"
       decline: "Refuser"
@@ -155,6 +155,44 @@ fr:
       errors:
         wrong_state: "Cette version a déjà été traitée. Recharge la page."
         failed: "La nouvelle version n'a pas pu être envoyée."
+    compare:
+      title: "La version proposée, à côté de la version en cours"
+      current: "Version %{number}, en cours"
+      proposed: "Version proposée"
+      changes: "Changements dans le texte"
+      changes_title:
+        one: "1 changement dans le texte"
+        other: "%{count} changements dans le texte"
+      added:
+        one: "+1 mot"
+        other: "+%{count} mots"
+      removed:
+        one: "−1 mot"
+        other: "−%{count} mots"
+      more:
+        one: "Voir le dernier changement"
+        other: "Voir les %{count} changements suivants"
+      same_text: "Le texte n'a pas changé : regarde la mise en page et les images, côte à côte."
+      notes_title:
+        one: "Répond à 1 note"
+        other: "Répond à %{count} notes"
+      answers_notes:
+        one: "Répond à 1 note du document"
+        other: "Répond à %{count} notes du document"
+      notes_hint: "Elles seront marquées « Résolu » si tu acceptes cette version."
+      note_already_resolved: "déjà résolue"
+      decide_hint: "En acceptant, « %{title} » montre cette version à tous, avec les mêmes liens ; la version en cours reste dans l'historique."
+      accept: "Remplacer par cette version"
+      accepted_with_notes:
+        one: "Nouvelle version en ligne, 1 note résolue."
+        other: "Nouvelle version en ligne, %{count} notes résolues."
+      declined: "Proposition refusée, elle reste dans les propositions refusées."
+      state:
+        loading: "Lecture des deux versions…"
+        no_text: "Pas de texte à comparer (un plan scanné, une image) : regarde les deux versions côte à côte."
+        too_many: "Les deux versions diffèrent trop pour lister les changements : regarde-les côte à côte."
+        failed: "Les changements n'ont pas pu être calculés. Les deux versions restent visibles côte à côte."
+        no_preview: "Pas d'aperçu pour ce type de fichier : télécharge la version proposée pour l'ouvrir."
     empty:
       title: "Rassemble ce que l'on sait déjà du lieu"
       body: "Avant de dessiner, il est précieux de réunir ce qui existe : chaque document raconte une partie de l'histoire du terrain. Range-les par étiquette pour les retrouver d'un coup d'œil."
