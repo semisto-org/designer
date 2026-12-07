@@ -161,7 +161,7 @@ module Maps
       end
 
       def documents_json
-        @map.documents.newest_first.includes(:uploaded_by, :content_edited_by, { form_response: :form }, file_attachment: :blob, thumbnail_attachment: :blob).map { as_json(_1) }
+        @map.documents.newest_first.includes(:uploaded_by, :content_edited_by, :file_replaced_by, :versions, { form_response: :form }, file_attachment: :blob, thumbnail_attachment: :blob).map { as_json(_1) }
       end
 
       def as_json(document)

@@ -8,6 +8,8 @@ class StorageUsage
   COUNTED = {
     "MapPhoto" => [ %w[image], -> { MapPhoto.all } ],
     "MapDocument" => [ %w[file], -> { MapDocument.all } ],
+    # Former files of a document and proposed new versions.
+    "MapDocumentVersion" => [ %w[file], -> { MapDocumentVersion.all } ],
     "SoilSample" => [ %w[lab_reports], -> { SoilSample.all } ],
     "PlantObservation" => [ %w[photo], -> { PlantObservation.all } ],
     "PlanImage" => [ %w[image], -> { PlanImage.all } ],

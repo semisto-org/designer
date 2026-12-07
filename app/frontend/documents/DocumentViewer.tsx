@@ -1,4 +1,4 @@
-import { BookOpen, ChevronLeft, ChevronRight, ClipboardList, Download, ExternalLink, FileOutput, LoaderCircle, MessageSquareText, PenLine, Trash2, X } from 'lucide-react'
+import { BookOpen, ChevronLeft, ChevronRight, ClipboardList, Download, ExternalLink, FileOutput, History, LoaderCircle, MessageSquareText, PenLine, Trash2, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Button, buttonClass } from '@/components/ui/Button'
@@ -6,6 +6,7 @@ import { Field, Input, Textarea } from '@/components/ui/Field'
 import { t } from '@/lib/i18n'
 import { relativeTime } from '@/lib/relativeTime'
 import { DocumentIcon } from '@/documents/DocumentIcon'
+import { DocumentVersions } from '@/documents/DocumentVersions'
 import { FormAnswers } from '@/documents/FormAnswers'
 import { MarkdownPreview } from '@/documents/markdown/MarkdownPreview'
 import { PdfPages } from '@/documents/PdfPages'
@@ -14,7 +15,7 @@ import { DeliverableToggle } from '@/deliverables/DeliverableToggle'
 import { ShareLinkButton } from '@/components/ShareLinkButton'
 import { PublicLinkSection } from '@/components/PublicLinkSection'
 import { documentSize } from '@/documents/compression'
-import type { MapDocumentData } from '@/types/documents'
+import type { MapDocumentData, MapDocumentVersionData } from '@/types/documents'
 
 /**
  * One document, full screen: images and PDFs are shown right here (the
@@ -22,7 +23,7 @@ import type { MapDocumentData } from '@/types/documents'
  * page of its own (`pageUrl`), anything else waits for a download. Its title,
  * note and tags sit beside it; arrows and keys move through the list.
  */
-export function DocumentViewer({ docs, openId, onOpen, canEdit, tagSuggestions, onSave, onDelete, onConvert, pageUrl, sharePath, deliverable = false }: {
+export function DocumentViewer({ docs, openId, onOpen, canEdit, tagSuggestions, onSave, onDelete, onConvert, pageUrl, sharePath, deliverable = false, versionsUrl, onChanged }: {
   docs: MapDocumentData[]
   openId: number | null
   onOpen: (id: number | null) => void
@@ -38,17 +39,24 @@ export function DocumentViewer({ docs, openId, onOpen, canEdit, tagSuggestions, 
   deliverable?: boolean
   /** The address that reopens this document here (« Copier le lien »), when it has one. */
   sharePath?: (doc: MapDocumentData) => string | null
+  /** Where the document's versions live (the map's library only): history, new version, proposals. */
+  versionsUrl?: (doc: MapDocumentData) => string
+  /** The document as the server now has it, after a new version (its file, its number). */
+  onChanged?: (doc: MapDocumentData) => void
 }) {
   const index = docs.findIndex((d) => d.id === openId)
   const doc = index >= 0 ? docs[index] : null
   const dialog = useRef<HTMLDivElement>(null)
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
+  // A proposed new version, shown in place of the current file before deciding.
+  const [previewing, setPreviewing] = useState<MapDocumentVersionData | null>(null)
 
   useEffect(() => {
     if (!doc) return
     setTitle(doc.title)
     setDescription(doc.description ?? '')
+    setPreviewing(null)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [doc?.id])
 
@@ -89,6 +97,19 @@ export function DocumentViewer({ docs, openId, onOpen, canEdit, tagSuggestions, 
     <div ref={dialog} role="dialog" aria-modal="true" aria-label={doc.title} tabIndex={-1}
       className="fixed inset-0 z-[60] flex flex-col bg-loam-950 text-white outline-none md:flex-row">
       <div className="relative flex min-h-0 flex-1 items-center justify-center p-2 md:p-6">
+        {previewing && (
+          <div className="flex h-full w-full flex-col">
+            <p className="mb-2 flex flex-wrap items-center justify-center gap-2 rounded-full bg-humus-100 px-4 py-1.5 text-center text-sm font-medium text-humus-900">
+              {t('documents.versions.preview_title')}
+              <Button variant="ghost" size="sm" onClick={() => setPreviewing(null)}>{t('documents.versions.back_to_current')}</Button>
+            </p>
+            <div className="flex min-h-0 flex-1 items-center justify-center">
+              {previewing.preview === 'image' && <img src={previewing.fileUrl} alt={doc.title} className="max-h-full max-w-full object-contain" />}
+              {previewing.preview === 'pdf' && <PdfPages key={`v${previewing.id}`} url={previewing.fileUrl} title={doc.title} />}
+            </div>
+          </div>
+        )}
+        {!previewing && <>
         {doc.preview === 'image' && doc.previewUrl && (
           <img src={doc.previewUrl} alt={doc.title} className="max-h-full max-w-full object-contain" />
         )}
@@ -126,6 +147,7 @@ export function DocumentViewer({ docs, openId, onOpen, canEdit, tagSuggestions, 
             </a>
           </div>
         )}
+        </>}
         <button type="button" onClick={() => onOpen(null)} className="absolute right-3 top-3 rounded-full bg-black/50 p-2 hover:bg-black/70" aria-label={t('common.close')}>
           <X className="h-5 w-5" />
         </button>
@@ -164,6 +186,12 @@ export function DocumentViewer({ docs, openId, onOpen, canEdit, tagSuggestions, 
           <br />
           {doc.filename}{doc.byteSize ? ` · ${documentSize(doc)}` : ''}
         </p>
+        {canEdit && versionsUrl && doc.pendingVersions > 0 && (
+          <Button size="sm" variant="ghost" className="w-full justify-start bg-humus-50 text-humus-900 ring-1 ring-inset ring-humus-200 hover:bg-humus-100"
+            onClick={() => document.getElementById(`versions-${doc.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
+            <History className="h-4 w-4" />{t('documents.versions.pending_count', { count: doc.pendingVersions })}
+          </Button>
+        )}
         {doc.convertedFromId && (
           <div className="rounded-lg bg-leaf-50 px-3 py-2 text-sm text-leaf-800">
             <p className="flex items-center gap-1.5">
@@ -220,6 +248,10 @@ export function DocumentViewer({ docs, openId, onOpen, canEdit, tagSuggestions, 
           )}
           {share && <ShareLinkButton path={share} title={doc.title} variant="ghost" />}
         </div>
+        {versionsUrl && onChanged && (
+          <DocumentVersions doc={doc} endpoint={versionsUrl(doc)} canEdit={canEdit} onDocument={onChanged}
+            previewing={previewing} onPreview={setPreviewing} />
+        )}
         {share && <PublicLinkSection publicPath={doc.publicPath} canEdit={canEdit && !!onSave} onChange={(on) => save({ public_link: on }) ?? Promise.resolve(false)} />}
         {canEdit && onDelete && (
           <Button size="sm" variant="danger-ghost" onClick={() => {

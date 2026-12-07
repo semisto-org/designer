@@ -19,10 +19,10 @@ export function documentRejection(file: File, limits: DocumentLimits): string | 
   return null
 }
 
-const isPdf = (file: File) => file.type === 'application/pdf' || /\.pdf$/i.test(file.name)
+export const isPdf = (file: File) => file.type === 'application/pdf' || /\.pdf$/i.test(file.name)
 
 /** The first page of a PDF as a small JPEG, drawn here: the server has no PDF renderer. */
-async function pdfThumbnail(file: File): Promise<Blob | null> {
+export async function pdfThumbnail(file: File): Promise<Blob | null> {
   try {
     const { openPdf } = await import('@/map/plan_images/pdf')
     const pdf = await openPdf(file)
@@ -84,6 +84,14 @@ export function isSavedDocument(body: unknown): body is MapDocumentData {
 }
 
 function send(endpoint: string, form: FormData, file: File, onProgress: (percent: number) => void): Promise<MapDocumentData> {
+  return sendForm(endpoint, form, file, onProgress, isSavedDocument)
+}
+
+/**
+ * Sends a form carrying a file, with its progress, and resolves with the
+ * answer when `saved` recognises it (any other 2xx saved nothing).
+ */
+export function sendForm<T>(endpoint: string, form: FormData, file: File, onProgress: (percent: number) => void, saved: (body: unknown) => body is T): Promise<T> {
   // Counted by the editor header's « Enregistré » until the file has arrived.
   const finish = trackWrite()
   return new Promise((resolve, reject) => {
@@ -118,10 +126,10 @@ function send(endpoint: string, form: FormData, file: File, onProgress: (percent
       } catch {
         // Not JSON (proxy error page, sign-in page after a redirect): the status says the rest.
       }
-      const saved = xhr.status >= 200 && xhr.status < 300 && isSavedDocument(body)
+      const ok = xhr.status >= 200 && xhr.status < 300 && saved(body)
       // A 2xx that is not a document saved nothing: the header must not say « Enregistré ».
-      finish(saved ? 'ok' : xhr.status >= 300 ? writeOutcome(xhr.status) : 'lost')
-      if (saved) return resolve(body as MapDocumentData)
+      finish(ok ? 'ok' : xhr.status >= 300 ? writeOutcome(xhr.status) : 'lost')
+      if (ok) return resolve(body as T)
       const redirected = xhr.responseURL !== '' && new URL(xhr.responseURL).pathname !== new URL(endpoint, window.location.href).pathname
       reportUploadFailure({ endpoint, file, status: xhr.status, reason: redirected ? 'redirected' : xhr.status < 300 ? 'not_a_document' : 'refused', code: typeof body.code === 'string' ? body.code : undefined })
       reject(new Error(typeof body.message === 'string' ? body.message : t('documents.errors.upload_failed')))

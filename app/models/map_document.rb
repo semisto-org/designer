@@ -22,6 +22,12 @@
 # A word-processor file (.docx, .doc, .odt, .rtf) is turned into a PDF on
 # request (`request_pdf!`, ConvertMapDocumentToPdfJob): the PDF is a new
 # document beside it, which the browser shows and the AI reads page by page.
+#
+# A document can be replaced by a new version of its file (`replace_file!`)
+# while it keeps its id, title, tags and links (private and public): the
+# former file goes into its history (MapDocumentVersion, « past »), where it
+# can be downloaded or restored. A new version can also be proposed first
+# (`propose_version!`), seen by the editors, then accepted or declined.
 class MapDocument < ApplicationRecord
   include PubliclyShareable
   PUBLIC_LINK_SEGMENT = "document"
@@ -70,6 +76,9 @@ class MapDocument < ApplicationRecord
   # The PDF made from this word-processor file, and the file a PDF was made from.
   belongs_to :converted_from, class_name: "MapDocument", optional: true
   has_many :pdf_copies, class_name: "MapDocument", foreign_key: :converted_from_id, inverse_of: :converted_from, dependent: :nullify
+  # The files it carried before, and the new versions proposed for it.
+  has_many :versions, class_name: "MapDocumentVersion", inverse_of: :document, dependent: :destroy
+  belongs_to :file_replaced_by, class_name: "User", optional: true
 
   has_one_attached :file do |attachable|
     attachable.variant :thumb, resize_to_limit: [ 480, 480 ], format: :jpeg, saver: { strip: true, quality: 80 }
@@ -257,6 +266,8 @@ class MapDocument < ApplicationRecord
       convertibleToPdf: convertible_to_pdf?, pdfConversion: pdf_conversion_state,
       pdfCopyId: (pdf_copy&.id if OfficePdf.convertible?(extension)), convertedFromId: converted_from_id,
       excerpt: (markdown_excerpt if excerpt),
+      versionNumber: version_number, pendingVersions: pending_versions_count, versionNote: version_note, versionSource: version_source,
+      fileReplacedAt: file_replaced_at&.iso8601, fileReplacedBy: file_replaced_by&.display_name,
       contentEditedAt: content_edited_at&.iso8601, contentEditedBy: content_edited_by&.display_name,
       thumbUrl: thumb_available? ? url.call(self, "thumb") : nil,
       previewUrl: preview ? url.call(self, preview == "image" ? "large" : "original") : nil,
@@ -264,6 +275,81 @@ class MapDocument < ApplicationRecord
       downloadUrl: url.call(self, "download")
     }
   end
+
+  # Replaces the file with a new version (an uploaded file, a blob, or a
+  # hash for `attach`), keeping everything else: id, title, tags, links.
+  # The former file goes into the history with its number, author and note.
+  # `thumbnail` is the first page the browser drew for a PDF; without it the
+  # server draws one. Refused (ActiveRecord::RecordInvalid) when the new file
+  # is too large or the map's storage is full.
+  def replace_file!(attachable, by:, note: nil, source: "human", thumbnail: nil, skip_storage_quota: false)
+    transaction do
+      lock!
+      archive_current_file!
+      self.file = attachable
+      unless skip_storage_quota || storage_allows_replacement?
+        errors.add(:base, :storage_full, message: StorageUsage.full_message(StorageUsage.for_map(map)))
+        raise ActiveRecord::RecordInvalid, self
+      end
+      self.thumbnail = thumbnail
+      self.thumbnail_tried_at = nil
+      self.compression = nil
+      self.original_byte_size = nil
+      self.pdf_conversion = nil
+      self.version_number += 1
+      self.file_replaced_by = by
+      self.file_replaced_at = Time.current
+      self.version_source = source
+      self.version_note = note.to_s.strip.presence
+      self.collab_epoch += 1
+      plan_compression
+      save!
+      collab_updates.delete_all
+    end
+    compress_later if compression == "pending"
+    thumbnail_later if preview == "pdf"
+    MapDocumentChannel.broadcast_to(self, { type: "reset", checksum: content_checksum, epoch: collab_epoch }) if markdown?
+    self
+  end
+
+  # A new file put forward for this document, shown to the editors only
+  # until one of them accepts it (`accept_version!`) or declines it.
+  def propose_version!(attachable, by:, note: nil, source: "human", thumbnail: nil)
+    versions.create!(map:, status: "proposed", source:, note: note.to_s.strip.presence,
+      uploaded_by: by, uploaded_at: Time.current, file: attachable, thumbnail:)
+  end
+
+  # The proposal becomes the current file (same addresses); the former file
+  # goes into the history. Its note and author come with it.
+  def accept_version!(version, by:)
+    raise ArgumentError, "version #{version.id} is not proposed" unless version.proposed? && version.map_document_id == id
+    transaction do
+      replace_file!(version.file.blob, by: version.uploaded_by || by, note: version.note, source: version.source,
+        thumbnail: (version.thumbnail.blob if version.thumbnail.attached?), skip_storage_quota: true)
+      version.destroy!
+    end
+    self
+  end
+
+  def decline_version!(version, by:)
+    raise ArgumentError, "version #{version.id} is not proposed" unless version.proposed? && version.map_document_id == id
+    version.update!(status: "declined", decided_by: by, decided_at: Time.current)
+  end
+
+  # Brings back a file from the history as a new current version (the file
+  # shown until now goes into the history too: nothing is lost).
+  def restore_version!(version, by:)
+    raise ArgumentError, "version #{version.id} is not past" unless version.past? && version.map_document_id == id
+    replace_file!(version.file.blob, by:, note: I18n.t("documents.versions.restored_note", number: version.number),
+      thumbnail: (version.thumbnail.blob if version.thumbnail.attached?), skip_storage_quota: true)
+  end
+
+  # New versions waiting for an editor's decision.
+  def pending_versions_count = versions.loaded? ? versions.count(&:proposed?) : versions.proposed.count
+
+  # Who put the current file here, and when.
+  def current_file_author = file_replaced_by || uploaded_by
+  def current_file_at = file_replaced_at || created_at
 
   # « pending », « failed » or « storage_full »; a lost conversion reads as failed.
   def pdf_conversion_state
@@ -290,6 +376,21 @@ class MapDocument < ApplicationRecord
   end
 
   private
+    # The file shown until now, kept in the history with what was said of it.
+    def archive_current_file!
+      return unless file.attached?
+      versions.create!(map:, status: "past", number: version_number, source: version_source || "human", note: version_note,
+        uploaded_by: current_file_author, uploaded_at: current_file_at,
+        file: file.blob, thumbnail: (thumbnail.blob if thumbnail.attached?), skip_storage_quota: true)
+    end
+
+    # The new file counts once more against the map's storage; the former
+    # one stays counted in the history.
+    def storage_allows_replacement?
+      return true unless Billing.enabled?
+      StorageUsage.for_map(map).allows?(attachment_changes["file"]&.blob&.byte_size)
+    end
+
     def plan_compression
       return unless file.attached? && file.blob.content_type == "application/pdf"
       self.compression = "pending" if file.blob.byte_size > compress_pdf_above

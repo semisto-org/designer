@@ -70,6 +70,12 @@ Sous la **Fiche projet**, la section **Documents du projet** permet d'y joindre 
 
 Par le lien privé, le porteur de projet ne voit que ce qu'il a lui-même envoyé, jamais les autres documents de la carte.
 
+## Remplacer par une nouvelle version
+
+Un plan corrigé, un devis revu : ouvre le document, puis, sous **Versions**, **Remplacer par une nouvelle version**. Choisis le fichier et dis en une phrase ce qui change. Le document garde son titre, ses étiquettes et ses liens (privé et public) : ceux qui l'ouvrent voient la nouvelle version. L'ancienne reste dans **Versions précédentes**, d'où tu la télécharges ou la **rétablis**.
+
+Pour faire relire avant de changer, choisis **Le proposer à l'équipe d'abord** : les éditeurs voient la version proposée à côté du document, l'ouvrent avec **Voir**, puis l'**acceptent** ou la **refusent**. Ton IA peut aussi proposer une nouvelle version, par exemple après une discussion ; rien ne change tant qu'un éditeur ne l'a pas acceptée.
+
 ## Partager un document
 
 Ouvre-le, puis **Copier le lien** : le lien rouvre ce document avec sa fiche, pour une personne qui a déjà accès à la carte (après connexion si besoin).

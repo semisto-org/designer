@@ -46,10 +46,42 @@ export type MapDocumentData = {
   pdfCopyId: number | null
   /** On a PDF made here: the word-processor file it came from. */
   convertedFromId: number | null
+  /** The number of the file shown now (1 until it is replaced by a new version). */
+  versionNumber: number
+  /** New versions proposed and waiting for an editor's decision. */
+  pendingVersions: number
+  /** What changed in the current version, said by whoever put it there. */
+  versionNote: string | null
+  versionSource: 'human' | 'ai' | null
+  /** Who put the current file here, when it replaced an earlier one. */
+  fileReplacedAt: string | null
+  fileReplacedBy: string | null
   contentEditedAt: string | null
   contentEditedBy: string | null
   thumbUrl: string | null
   previewUrl: string | null
+  fileUrl: string
+  downloadUrl: string
+}
+
+/** A former file of a document (« past »), or a new one proposed for it (MapDocumentVersion#as_inertia). */
+export type MapDocumentVersionData = {
+  id: number
+  /** The number it had as the current file (none for a proposal). */
+  number: number | null
+  status: 'past' | 'proposed' | 'declined'
+  source: 'human' | 'ai'
+  note: string | null
+  uploadedBy: string | null
+  uploadedAt: string
+  decidedBy: string | null
+  decidedAt: string | null
+  filename: string | null
+  contentType: string | null
+  byteSize: number | null
+  preview: 'image' | 'pdf' | null
+  kind: DocumentKind
+  thumbUrl: string | null
   fileUrl: string
   downloadUrl: string
 }
