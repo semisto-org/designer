@@ -57,6 +57,9 @@ fr:
       in_use: "Tu dessines sur « %{name} »."
       error: "Impossible d'enregistrer le calque."
       earlier: "Croquis d'avant les calques"
+      section: "Calque de croquis"
+      section_hint: "Range ce croquis dans un autre calque, ou dans un nouveau."
+      moved: "Croquis rangé dans « %{name} »."
     convert:
       title: "Ton dernier trait en"
       hedge: "Haie"

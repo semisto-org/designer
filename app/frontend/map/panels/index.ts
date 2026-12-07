@@ -136,6 +136,7 @@ export const INSPECTOR_SECTIONS: InspectorSection[] = [
   { id: 'gps-accuracy', applies: appliesToGpsPoint, component: deferred(() => import('@/map/gps/GpsAccuracySection'), 'none'), order: 10 },
   { id: 'tags', applies: () => true, component: deferred(() => import('@/map/tags/TagsSection'), 'none'), order: 15 },
   { id: 'project-state', applies: appliesToProjectState, component: deferred(() => import('@/map/drawing/ProjectStateSection'), 'none'), order: 16 },
+  { id: 'sketch-layer', applies: (f) => f.properties.kind === 'sketch' && f.properties.status !== 'rejected', component: deferred(() => import('@/map/ink/SketchLayerSection'), 'none'), order: 16.4 },
   { id: 'variant', applies: appliesToVariant, component: deferred(() => import('@/map/variants/VariantSection'), 'none'), order: 16.5 },
   { id: 'implementation-phase', applies: appliesToPhase, component: deferred(() => import('@/map/implementation/PhaseSection'), 'none'), order: 17 },
   { id: 'earthworks', applies: appliesToEarthworks, component: deferred(() => import('@/map/earthworks/EarthworksSection'), 'none'), order: 25 },

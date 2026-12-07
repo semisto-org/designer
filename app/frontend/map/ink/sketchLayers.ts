@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { api } from '@/lib/api'
 import { BRUSH_KEYS, INKS, type Brush } from './stroke.ts'
+import { UNSHEETED } from './sheets.ts'
 
 /**
  * « Calques de croquis »: the named sheets of ink of the open map, and the
@@ -78,7 +79,8 @@ function settle(layers: SketchLayer[], activeId = state.activeId) {
     layers,
     loaded: true,
     activeId: activeId != null && ids.has(activeId) ? activeId : (layers[layers.length - 1]?.id ?? null),
-    hidden: state.hidden.filter((id) => ids.has(id)),
+    // 0 stands for the sketches drawn before the sheets existed (« Croquis d'avant les calques »).
+    hidden: state.hidden.filter((id) => id === UNSHEETED || ids.has(id)),
   })
 }
 
@@ -132,6 +134,9 @@ export const sketchLayers = {
     emit({ activeId: id, hidden: id == null ? state.hidden : state.hidden.filter((h) => h !== id) })
   },
 
+  isHidden: (id: number) => state.hidden.includes(id),
+  hiddenCount: () => state.hidden.length,
+
   toggleHidden(id: number) {
     emit({ hidden: state.hidden.includes(id) ? state.hidden.filter((h) => h !== id) : [...state.hidden, id] })
   },
@@ -145,11 +150,4 @@ export const sketchLayers = {
   },
 }
 
-/** The sketches (feature ids) of the sheets this viewer hides. */
-export function hiddenSketchIds(features: { properties: Record<string, unknown> }[], hidden: number[]): number[] {
-  if (hidden.length === 0) return []
-  const set = new Set(hidden)
-  return features
-    .filter((f) => f.properties.kind === 'sketch' && set.has(Number(f.properties.sketch_layer_id)))
-    .map((f) => f.properties.id as number)
-}
+export { hiddenSketchIds, sheetOf, UNSHEETED } from './sheets.ts'
