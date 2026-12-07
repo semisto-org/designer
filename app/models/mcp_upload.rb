@@ -27,11 +27,17 @@
 # single long request is cut by the proxies in front of the app. What was
 # typed with it waits in `photo_params`; PhotoUploadJob puts the parts
 # together and makes the photo (`map_photo`), or says why not (`failure`).
+# A large document sent from the « Documents » library (kind
+# "web_document", Maps::DocumentUploadsController) travels the same way:
+# Cloudflare refuses any request over 100 MB, while a document may weigh
+# up to MapDocument::MAX_BYTES. DocumentUploadJob makes the document
+# (`map_document`) with what was typed, kept in `photo_params` too.
 class McpUpload < ApplicationRecord
   KINDS = %w[photo document].freeze
   AERIAL_VIEW = "aerial_view".freeze
   MISSION_FILE = "mission_file".freeze
   WEB_PHOTO = "web_photo".freeze
+  WEB_DOCUMENT = "web_document".freeze
   LONG_LIVED = [ AERIAL_VIEW, MISSION_FILE ].freeze
   UNATTACHED_LIFETIME = 24.hours
   AERIAL_LIFETIME = 3.days
@@ -59,8 +65,9 @@ class McpUpload < ApplicationRecord
   belongs_to :map
   belongs_to :user
   belongs_to :map_photo, optional: true
+  belongs_to :map_document, optional: true
 
-  validates :kind, inclusion: { in: KINDS + LONG_LIVED + [ WEB_PHOTO ] }
+  validates :kind, inclusion: { in: KINDS + LONG_LIVED + [ WEB_PHOTO, WEB_DOCUMENT ] }
   validates :part_size, numericality: { greater_than: 0 }, allow_nil: true
 
   scope :unattached, -> { where(attached_at: nil) }
