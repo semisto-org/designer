@@ -15,6 +15,8 @@ Voor je elke boom plaatst, begint een ontwerp vaak met **zones**: hier het voeds
 4. Tik op **Een oppervlak** voor een zone, een plantvak of een border, of op **Een lijn** voor een haag, een bomenrij of een pad.
 5. Klik punt voor punt op de kaart. Ga terug naar het eerste punt om een oppervlak te sluiten; dubbelklik om een lijn af te werken. **Klaar** doet hetzelfde, handig op een aanraakscherm.
 
+Voor een vrije vorm tik je liever op **Uit de vrije hand**: sleep in één beweging met je vinger, pen of muis rond de zone. Het oppervlak sluit zodra je loslaat. Op een tablet is dat de meest natuurlijke manier om een zone te schetsen op het terrein, voor wat je ziet.
+
 De zone verschijnt met haar naam en haar maat: « 20 are » onder een voedselbos, « 145 m » langs een haag. Het hulpmiddel blijft open voor de volgende zone, met de volgende kleur. **Sluiten** legt het weg.
 
 ## Een zone bewerken

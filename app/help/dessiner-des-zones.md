@@ -15,6 +15,8 @@ Avant de placer chaque arbre, un design commence souvent par des **zones** : ici
 4. Touche **Une surface** pour une zone, un patch ou un massif, ou **Un tracé** pour une haie, un alignement d'arbres ou un cheminement.
 5. Clique point par point sur la carte. Reviens au premier point pour fermer une surface ; double-clique pour finir un tracé. **Terminer** fait la même chose, pratique sur un écran tactile.
 
+Pour une forme libre, touche plutôt **À main levée** : fais glisser le doigt, le stylet ou la souris autour de la zone, d'un seul geste. La surface se ferme quand tu lâches. Sur une tablette, c'est la façon la plus naturelle de croquer une zone sur le terrain, devant ce que tu vois.
+
 La zone apparaît avec son nom et sa mesure : « 20 ares » sous une forêt-jardin, « 145 m » le long d'une haie. L'outil reste ouvert pour la zone suivante, avec la couleur suivante. **Fermer** le range.
 
 ## Modifier une zone
