@@ -7,6 +7,7 @@ import { useMediaQuery } from '@/lib/useMediaQuery'
 import { saveFeature } from '@/map/drawing/save'
 import { useEditor } from '@/map/editor/EditorContext'
 import { onMoveRequest, selectionMove, translateGeometry } from '@/map/selection/move'
+import { turnShape, type Pixel, type TwoFingers } from '@/map/editor/touchGestures'
 import { ZoneCard } from '@/map/layout/ZoneLayer'
 import { PRIORITY } from '@/map/layout/zones'
 
@@ -92,6 +93,64 @@ export default function SelectionOverlay() {
       drag = { from: [e.lngLat.lng, e.lngLat.lat], base: current }
       instance.getCanvas().style.cursor = 'grabbing'
     }
+    // Two fingers on the orange copies turn them (and carry them), like a sheet
+    // of paper, instead of turning the map (Chris on his iPad). Ours from the
+    // second finger until the last one lifts: MapLibre sees none of it.
+    const container = instance.getCanvasContainer()
+    let twist: { ids: [number, number]; from: TwoFingers['from']; base: Map<number, Geometry> } | null = null
+    let swallowing = false
+    const at = (t: Touch): Pixel => {
+      const box = container.getBoundingClientRect()
+      return { x: t.clientX - box.left, y: t.clientY - box.top }
+    }
+    const onCopies = (p: Pixel) => instance.queryRenderedFeatures([[p.x - GRAB_PX * 3, p.y - GRAB_PX * 3], [p.x + GRAB_PX * 3, p.y + GRAB_PX * 3]], { layers: [...LAYERS] }).length > 0
+    const swallow = (e: TouchEvent) => {
+      e.stopPropagation()
+      if (e.cancelable) e.preventDefault()
+    }
+    const onTouchStart = (e: TouchEvent) => {
+      // A new gesture: whatever the last one left behind is over.
+      if (e.touches.length === 1) { twist = null; swallowing = false }
+      if (swallowing) return swallow(e)
+      const fingers = Array.from(e.touches)
+      if (fingers.length !== 2 || fingers.some((t) => (t as Touch & { touchType?: string }).touchType === 'stylus')) return
+      const from = fingers.map(at) as [Pixel, Pixel]
+      // Two fingers beside the copies still zoom and turn the map.
+      if (!from.some(onCopies)) return
+      drag = null
+      twist = { ids: [fingers[0].identifier, fingers[1].identifier], from, base: current }
+      swallowing = true
+      swallow(e)
+    }
+    const onTouchMove = (e: TouchEvent) => {
+      if (!swallowing) return
+      swallow(e)
+      if (!twist) return
+      const ids = twist.ids
+      const touches = ids.map((id) => Array.from(e.touches).find((t) => t.identifier === id))
+      if (!touches[0] || !touches[1]) return
+      const fingers = { from: twist.from, to: touches.map((t) => at(t as Touch)) as [Pixel, Pixel] }
+      const project = (p: Position) => instance.project(p as [number, number])
+      const unproject = (p: Pixel) => instance.unproject([p.x, p.y]).toArray()
+      current = new Map([...twist.base].map(([id, g]) => [id, turnShape(g, fingers, project, unproject) as Geometry]))
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => installPreview(instance, current))
+    }
+    const onTouchEnd = (e: TouchEvent) => {
+      if (!swallowing) return
+      swallow(e)
+      // A finger lifted: the turn stops there. Kept once both are off the glass
+      // (nothing is saved before « Enregistrer la position »).
+      twist = null
+      if (e.touches.length > 0) return
+      swallowing = false
+      if (current !== moved) setMoved(current)
+    }
+    container.addEventListener('touchstart', onTouchStart, { capture: true, passive: false })
+    container.addEventListener('touchmove', onTouchMove, { capture: true, passive: false })
+    container.addEventListener('touchend', onTouchEnd, { capture: true, passive: false })
+    container.addEventListener('touchcancel', onTouchEnd, { capture: true, passive: false })
+
     instance.on('mousedown', onDown)
     instance.on('touchstart', onDown)
     instance.on('mousemove', onMove)
@@ -100,6 +159,10 @@ export default function SelectionOverlay() {
     instance.on('touchend', onUp)
     return () => {
       cancelAnimationFrame(frame)
+      container.removeEventListener('touchstart', onTouchStart, { capture: true })
+      container.removeEventListener('touchmove', onTouchMove, { capture: true })
+      container.removeEventListener('touchend', onTouchEnd, { capture: true })
+      container.removeEventListener('touchcancel', onTouchEnd, { capture: true })
       instance.off('mousedown', onDown)
       instance.off('touchstart', onDown)
       instance.off('mousemove', onMove)

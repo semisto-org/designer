@@ -90,7 +90,7 @@ Une ligne garde au moins deux points, une surface trois.
 
 ## Déplacer une plante ou un élément
 
-Une plante n'est pas à sa place ? Clique dessus, puis appuie sur **M** (ou touche **Déplacer** dans sa carte ou sa fiche). Fais glisser le point orange où elle doit être et appuie sur **Entrée** pour enregistrer ; **Échap** la laisse où elle était. **M** marche aussi sur une ligne ou une surface sélectionnée : c'est alors **Modifier la forme**, point par point. Pour faire glisser toute une ligne ou toute une surface d'un bloc, sans toucher à sa forme, touche **Déplacer** dans sa fiche, puis **Enregistrer la position**.
+Une plante n'est pas à sa place ? Clique dessus, puis appuie sur **M** (ou touche **Déplacer** dans sa carte ou sa fiche). Fais glisser le point orange où elle doit être et appuie sur **Entrée** pour enregistrer ; **Échap** la laisse où elle était. **M** marche aussi sur une ligne ou une surface sélectionnée : c'est alors **Modifier la forme**, point par point. Pour faire glisser toute une ligne ou toute une surface d'un bloc, sans toucher à sa forme, touche **Déplacer** dans sa fiche, puis **Enregistrer la position**. Sur une tablette, pose deux doigts sur la forme orange et tourne-les : elle pivote et suit tes doigts, comme une feuille de papier ; deux doigts à côté d'elle bougent la carte, comme d'habitude.
 
 ## Dupliquer un élément
 
@@ -106,7 +106,7 @@ Une mare a été relevée trois mètres trop au nord, avec ses berges et les pla
 
 ## Revenir en arrière
 
-Une fausse manœuvre se rattrape : **⌘Z** sur Mac, **Ctrl+Z** sur PC. **⌘⇧Z** (ou **Ctrl+Y**) rétablit ce que tu viens d'annuler.
+Une fausse manœuvre se rattrape : **⌘Z** sur Mac, **Ctrl+Z** sur PC. **⌘⇧Z** (ou **Ctrl+Y**) rétablit ce que tu viens d'annuler. Sur une tablette, touche la carte avec **deux doigts** à la fois pour annuler, avec **trois doigts** pour rétablir.
 
 - **En modifiant une forme**, chaque point glissé, ajouté ou retiré s'annule un par un, avant même d'enregistrer. Au téléphone, touche la flèche de retour à côté de **Enregistrer la forme**.
 - **Sur la carte**, tu annules dans l'ordre ce que tu viens de faire : un élément ajouté, déplacé, modifié ou supprimé, plusieurs éléments déplacés ensemble (en un seul pas), une proposition de ton IA acceptée ou refusée.

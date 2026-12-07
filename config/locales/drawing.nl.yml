@@ -504,6 +504,8 @@ nl:
       search: Een element zoeken
       search_placeholder: "Zoeken: poel, dakgoot, haag…"
       search_none: Geen enkel element komt overeen met « %{query} ».
+      plants_hint: Een boom, een struik, een plant? Die plant je vanuit de plantenlijst.
+      plants_open: Plantenlijst openen
       hint_point: Tik op de kaart om « %{kind} » te plaatsen. Esc om te annuleren.
       hint_line: Klik punt voor punt om « %{kind} » te tekenen. Dubbelklik of tik op « Klaar » om af te ronden.
       kind_hints:
