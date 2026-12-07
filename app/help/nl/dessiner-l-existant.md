@@ -90,7 +90,7 @@ Een lijn houdt minstens twee punten, een vlak drie.
 
 ## Een plant of een element verplaatsen
 
-Staat een plant niet op haar plek? Klik erop en druk dan op **M** (of tik op **Verplaatsen** in haar kaartje of haar fiche). Sleep het oranje punt naar waar ze moet staan en druk op **Enter** om op te slaan; **Esc** laat haar waar ze stond. **M** werkt ook op een geselecteerde lijn of een geselecteerd vlak: dan is het **De vorm bewerken**, punt per punt. Om een hele lijn of een heel vlak in één keer te verschuiven, zonder de vorm aan te raken, tik je op **Verplaatsen** in de fiche, en dan **De positie opslaan**.
+Staat een plant niet op haar plek? Klik erop en druk dan op **M** (of tik op **Verplaatsen** in haar kaartje of haar fiche). Sleep het oranje punt naar waar ze moet staan en druk op **Enter** om op te slaan; **Esc** laat haar waar ze stond. **M** werkt ook op een geselecteerde lijn of een geselecteerd vlak: dan is het **De vorm bewerken**, punt per punt. Om een hele lijn of een heel vlak in één keer te verschuiven, zonder de vorm aan te raken, tik je op **Verplaatsen** in de fiche, en dan **De positie opslaan**. Op een tablet leg je twee vingers op de oranje vorm en draai je ze: hij draait mee en volgt je vingers, zoals een vel papier; twee vingers ernaast bewegen de kaart, zoals gewoonlijk.
 
 ## Een element dupliceren
 
@@ -106,7 +106,7 @@ Een poel werd drie meter te noordelijk opgemeten, met haar oevers en de planten 
 
 ## Teruggaan
 
-Een verkeerde handeling maak je gewoon ongedaan: **⌘Z** op Mac, **Ctrl+Z** op pc. **⌘⇧Z** (of **Ctrl+Y**) herstelt wat je net ongedaan hebt gemaakt.
+Een verkeerde handeling maak je gewoon ongedaan: **⌘Z** op Mac, **Ctrl+Z** op pc. **⌘⇧Z** (of **Ctrl+Y**) herstelt wat je net ongedaan hebt gemaakt. Op een tablet tik je met **twee vingers** tegelijk op de kaart om ongedaan te maken, met **drie vingers** om te herstellen.
 
 - **Bij het bewerken van een vorm** maak je elk gesleept, toegevoegd of weggehaald punt een voor een ongedaan, nog voor je opslaat. Op de telefoon tik je op de terugpijl naast **De vorm opslaan**.
 - **Op de kaart** maak je in volgorde ongedaan wat je net gedaan hebt: een element dat toegevoegd, verplaatst, gewijzigd of verwijderd werd, meerdere elementen die samen verplaatst werden (in één stap), een voorstel van je AI dat aanvaard of geweigerd werd.
