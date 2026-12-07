@@ -58,7 +58,7 @@ class Maps::DocumentsControllerTest < ActionDispatch::IntegrationTest
     doc = props["documents"].sole
     assert_equal [ "Plans" ], doc["tags"]
     assert_equal "pdf", doc["preview"]
-    assert_equal file_map_document_path(@map, doc["id"], size: "original"), doc["previewUrl"]
+    assert_equal "#{file_map_document_path(@map, doc["id"], size: "original")}&v=#{MapDocument.find(doc["id"]).file.blob_id}", doc["previewUrl"]
     assert_equal "Michael", doc["uploadedBy"]
   end
 
