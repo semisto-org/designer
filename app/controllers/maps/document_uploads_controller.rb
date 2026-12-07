@@ -11,6 +11,12 @@
 #     → 202, the parts are put together in the background (DocumentUploadJob)
 #   GET  /maps/:map_id/document_uploads/:id
 #     → { status: "processing" | "done" | "failed", document?, message? }
+#
+# The same road carries a new version of a document already in the library
+# (« Remplacer par une nouvelle version »): `document_id` on the announce,
+# `version: { note, proposed }` on completion. The file then replaces the
+# document's current one, or waits as a proposal (MapDocument#replace_file!,
+# #propose_version!), and `document` is that document.
 module Maps
   class DocumentUploadsController < ApplicationController
     include MapScoped
@@ -27,12 +33,15 @@ module Maps
       byte_size = file[:byte_size].to_i
       refusal = refusal_for(filename, byte_size)
       return render json: { message: refusal }, status: :unprocessable_content if refusal
+      target = params[:document_id].presence && @map.all_documents.find_by(id: params[:document_id])
+      return render json: { message: t("documents.errors.document_gone") }, status: :not_found if params[:document_id].present? && !target
 
       upload = McpUpload.transaction do
         blob = ActiveStorage::Blob.create_before_direct_upload!(
           filename:, byte_size:, checksum: nil, content_type: file[:content_type].presence || "application/octet-stream", metadata: { composed: true }
         )
-        McpUpload.create!(blob:, map: @map, user: Current.user, kind: McpUpload::WEB_DOCUMENT, part_size: McpUpload.web_photo_part_size)
+        McpUpload.create!(blob:, map: @map, user: Current.user, kind: McpUpload::WEB_DOCUMENT, part_size: McpUpload.web_photo_part_size,
+                          photo_params: target ? { "document_id" => target.id } : nil)
       end
       render json: {
         upload: { id: upload.id, partsUrl: mcp_upload_part_path(upload.part_token, 0).delete_suffix("/0"), partSize: upload.part_size, partCount: upload.part_count }
@@ -49,8 +58,13 @@ module Maps
       missing = @upload.missing_parts
       return render json: { message: t("documents.errors.parts_missing"), missing: }, status: :unprocessable_content if missing.any?
 
-      typed = params.fetch(:document, {}).permit(:title, :description, :origin, tags: []).to_h
-      thumbnail = params.dig(:document, :thumbnail)
+      version = (@upload.photo_params || {})["document_id"]
+      typed = if version
+        params.fetch(:version, {}).permit(:note, :proposed).to_h.merge("document_id" => version)
+      else
+        params.fetch(:document, {}).permit(:title, :description, :origin, tags: []).to_h
+      end
+      thumbnail = params.dig(version ? :version : :document, :thumbnail)
       if thumbnail.respond_to?(:read)
         typed["thumbnail"] = ActiveStorage::Blob.create_and_upload!(io: thumbnail, filename: thumbnail.original_filename.presence || "apercu.jpg",
                                                                     content_type: thumbnail.content_type).signed_id

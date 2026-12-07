@@ -15,3 +15,14 @@ export function partsEndpoint(endpoint: string, size: number): string | null {
   const match = /^\/maps\/(\d+)\/documents$/.exec(endpoint)
   return match ? `/maps/${match[1]}/document_uploads` : null
 }
+
+/**
+ * Where to announce a new version of `size` bytes for the document whose
+ * versions live at `endpoint` (/maps/:id/documents/:document_id/versions),
+ * or null when it goes in one request.
+ */
+export function versionPartsEndpoint(endpoint: string, size: number): { base: string; documentId: number } | null {
+  if (size <= PARTS_ABOVE) return null
+  const match = /^\/maps\/(\d+)\/documents\/(\d+)\/versions$/.exec(endpoint)
+  return match ? { base: `/maps/${match[1]}/document_uploads`, documentId: Number(match[2]) } : null
+}

@@ -9,6 +9,7 @@ class DocumentUploadJob < ApplicationJob
   def perform(upload)
     return if upload.attached? || upload.failure.present?
     upload.assemble!
+    return new_version(upload) if upload.photo_params&.dig("document_id")
     document = build_document(upload)
     if document.save
       upload.update!(attached_at: Time.current, map_document: document)
@@ -20,6 +21,23 @@ class DocumentUploadJob < ApplicationJob
   end
 
   private
+    # A new file for a document already in the library: it replaces the
+    # current one, or waits for an editor as a proposal.
+    def new_version(upload)
+      typed = upload.photo_params
+      document = upload.map.all_documents.find_by(id: typed["document_id"])
+      return fail_with(upload, I18n.t("documents.errors.document_gone")) unless document
+      thumbnail = typed["thumbnail"].presence && ActiveStorage::Blob.find_signed(typed["thumbnail"])
+      if ActiveModel::Type::Boolean.new.cast(typed["proposed"])
+        document.propose_version!(upload.blob, by: upload.user, note: typed["note"], thumbnail:)
+      else
+        document.replace_file!(upload.blob, by: upload.user, note: typed["note"], thumbnail:)
+      end
+      upload.update!(attached_at: Time.current, map_document: document)
+    rescue ActiveRecord::RecordInvalid => e
+      fail_with(upload, e.record.errors.full_messages.to_sentence)
+    end
+
     def build_document(upload)
       typed = (upload.photo_params || {}).stringify_keys
       origin = typed["origin"].presence_in(MapDocument::ORIGINS) || "library"

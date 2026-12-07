@@ -336,6 +336,7 @@ fr:
       tag_blank: "Donne un nom à l'étiquette."
       parts_missing: "Une partie du document n'est pas arrivée. Réessaie : l'envoi reprend depuis le début."
       checksum_mismatch: "Le document est arrivé abîmé. Réessaie : l'envoi reprend depuis le début."
+      document_gone: "Ce document n'existe plus : la nouvelle version n'a pas été enregistrée."
       upload_expired: "Cet envoi a expiré. Réessaie depuis le début."
       still_preparing: "« %{name} » est arrivé : sa préparation prend encore un moment. Il apparaîtra dans les documents d'ici quelques minutes."
   photo_pages:

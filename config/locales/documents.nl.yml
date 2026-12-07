@@ -336,6 +336,7 @@ nl:
       tag_blank: Geef het label een naam.
       parts_missing: "Een deel van het document is niet aangekomen. Probeer opnieuw: het versturen begint opnieuw."
       checksum_mismatch: "Het document is beschadigd aangekomen. Probeer opnieuw: het versturen begint opnieuw."
+      document_gone: "Dit document bestaat niet meer: de nieuwe versie is niet bewaard."
       upload_expired: Deze verzending is verlopen. Begin opnieuw.
       still_preparing: "« %{name} » is aangekomen: het voorbereiden duurt nog even. Het verschijnt binnen enkele minuten bij de documenten."
   photo_pages:

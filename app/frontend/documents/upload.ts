@@ -152,17 +152,21 @@ const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
  * Sends a heavy document in parts to `base` (a map's document_uploads),
  * then waits while the server puts them together and makes the document.
  * Resolves with it, or null when it is still being prepared after a while
- * (it will show up in the library on its own).
+ * (it will show up in the library on its own). With `documentId`, the file
+ * is a new version of that document, and `form` carries `version[…]`.
  */
-async function sendDocumentInParts(
-  base: string, file: File, form: FormData, onProgress: (percent: number) => void,
+export async function sendDocumentInParts(
+  base: string, file: File, form: FormData, onProgress: (percent: number) => void, documentId?: number,
 ): Promise<MapDocumentData | null> {
   // Counted by the header's « Enregistré » from the announce to the last part.
   const finish = trackWrite()
   try {
     const { upload } = await api<{ upload: { id: number; partsUrl: string; partSize: number; partCount: number } }>(base, {
       method: 'POST',
-      body: { file: { filename: file.name, byte_size: file.size, content_type: file.type || 'application/octet-stream' } },
+      body: {
+        file: { filename: file.name, byte_size: file.size, content_type: file.type || 'application/octet-stream' },
+        ...(documentId ? { document_id: documentId } : {}),
+      },
     })
     // The last few percent are for putting the parts together.
     const checksum = await sendInParts(file, upload, { onProgress: ({ sent, total }) => onProgress(Math.round((sent / total) * 95)) })
