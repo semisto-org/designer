@@ -172,6 +172,7 @@ nl:
       intro: Alle gesprekken van de kaart. Eén klik opent het betreffende element.
       general: Gesprek van de kaart
       general_hint: Rechtstreeks met het team, voor alles wat de hele kaart aangaat.
+      document_notes: Notities bij de documenten
       elements: Gesprekken over de elementen
       empty: Er is nog geen opmerking bij een element geplaatst. Selecteer een element op de kaart om een gesprek te beginnen.
       unread: Nieuwe opmerkingen

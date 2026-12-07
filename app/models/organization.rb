@@ -129,6 +129,7 @@ class Organization < ApplicationRecord
     maps.each do |map|
       subscribed = CommentSubscription.where(user_id: user_ids, commentable_type: "Map", commentable_id: map.id)
         .or(CommentSubscription.where(user_id: user_ids, commentable_type: "MapFeature", commentable_id: map.features.select(:id)))
+        .or(CommentSubscription.where(user_id: user_ids, commentable_type: "DocumentAnnotation", commentable_id: DocumentAnnotation.where(map:).select(:id)))
         .distinct.pluck(:user_id)
       next if subscribed.empty?
       map.reload

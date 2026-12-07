@@ -8,7 +8,7 @@ module Commentable
   extend ActiveSupport::Concern
 
   # Class names accepted by the comments API (never constantize user input).
-  TYPES = %w[Map MapFeature].freeze
+  TYPES = %w[Map MapFeature DocumentAnnotation].freeze
 
   included do
     has_many :comments, as: :commentable, dependent: :destroy
@@ -28,4 +28,10 @@ module Commentable
 
   # [type, id] pair used in URLs (?discussion=MapFeature:12) and JSON.
   def comment_key = "#{self.class.name}:#{id}"
+
+  # Where the thread opens in the app: the map, on its discussion panel. A
+  # thread that lives elsewhere (a note on a document) says so.
+  def comment_path(anchor: nil)
+    Rails.application.routes.url_helpers.map_path(comment_map, discussion: comment_key, anchor:)
+  end
 end

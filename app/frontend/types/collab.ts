@@ -4,7 +4,7 @@ import type { AerialView } from '@/types/drone'
 import type { PublicGrowth } from '@/public_maps/garden'
 
 /** What a discussion can hang on (server whitelist: Commentable::TYPES). */
-export type ThreadType = 'Map' | 'MapFeature'
+export type ThreadType = 'Map' | 'MapFeature' | 'DocumentAnnotation'
 
 export type Mention = { id: number; handle: string }
 
@@ -59,6 +59,8 @@ export type ThreadSummary = {
   id: number
   key: string
   title: string
+  /** Where the thread opens: a note on a document opens the document on it. */
+  url?: string
   layer: string | null
   kind: string | null
   count: number

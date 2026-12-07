@@ -1,14 +1,17 @@
 import type { PDFDocumentProxy } from 'pdfjs-dist'
 import { Loader2 } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { t } from '@/lib/i18n'
+import { NoteOverlay } from '@/documents/notes/NoteOverlay'
+import { quoteInside } from '@/documents/notes/quote'
+import type { DocumentNotes } from '@/documents/notes/useDocumentNotes'
 
 /**
  * The pages of a PDF, one under the other, drawn by pdf.js as they scroll
  * into view: the same on a computer and on a phone (whose browsers often
  * cannot show a PDF inside a page).
  */
-export function PdfPages({ url, title }: { url: string; title: string }) {
+export function PdfPages({ url, title, notes }: { url: string; title: string; notes?: DocumentNotes }) {
   const [pdf, setPdf] = useState<PDFDocumentProxy | null>(null)
   const [failed, setFailed] = useState(false)
   const box = useRef<HTMLDivElement>(null)
@@ -33,6 +36,18 @@ export function PdfPages({ url, title }: { url: string; title: string }) {
     }
   }, [url])
 
+  // A note chosen beside the pages (or by a link) comes into view.
+  const focus = notes?.focus
+  useEffect(() => {
+    if (!focus || !pdf || !box.current || !notes) return
+    const note = notes.notes.find((n) => n.id === focus.id)
+    const page = note && box.current.querySelector<HTMLElement>(`[data-page="${note.page}"]`)
+    if (!note || !page) return
+    const top = page.offsetTop + note.rect.y * page.offsetHeight - box.current.clientHeight / 3
+    box.current.scrollTo({ top: Math.max(0, top), behavior: 'smooth' })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focus, pdf, width])
+
   useEffect(() => {
     const element = box.current
     if (!element) return
@@ -42,21 +57,28 @@ export function PdfPages({ url, title }: { url: string; title: string }) {
   }, [])
 
   return (
-    <div ref={box} className="h-full w-full overflow-y-auto overscroll-contain" aria-label={title}>
+    <div ref={box} className="relative h-full w-full overflow-y-auto overscroll-contain" aria-label={title}>
       {failed && <p className="p-6 text-center text-loam-200">{t('documents.viewer.pdf_failed')}</p>}
       {!pdf && !failed && (
         <p className="flex h-full items-center justify-center gap-2 text-loam-200"><Loader2 className="h-5 w-5 animate-spin" />{t('documents.viewer.loading')}</p>
       )}
       {pdf && width > 0 && (
         <div className="mx-auto flex max-w-4xl flex-col gap-3 py-1">
-          {Array.from({ length: pdf.numPages }, (_, i) => <PdfPage key={i} pdf={pdf} number={i + 1} width={Math.min(width - 8, 896)} />)}
+          {Array.from({ length: pdf.numPages }, (_, i) => (
+            <PdfPage key={i} pdf={pdf} number={i + 1} width={Math.min(width - 8, 896)}>
+              {notes?.enabled && (
+                <NoteOverlay page={i + 1} notes={notes}
+                  onDrawn={(rect) => void quoteInside(pdf, i + 1, rect).then((quote) => notes.drawn({ page: i + 1, rect, quote }))} />
+              )}
+            </PdfPage>
+          ))}
         </div>
       )}
     </div>
   )
 }
 
-function PdfPage({ pdf, number, width }: { pdf: PDFDocumentProxy; number: number; width: number }) {
+function PdfPage({ pdf, number, width, children }: { pdf: PDFDocumentProxy; number: number; width: number; children?: ReactNode }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const [ratio, setRatio] = useState(1.414)
   const [visible, setVisible] = useState(number === 1)
@@ -96,11 +118,14 @@ function PdfPage({ pdf, number, width }: { pdf: PDFDocumentProxy; number: number
   }, [pdf, number, width, visible])
 
   return (
-    <canvas
-      ref={canvas}
-      aria-label={t('documents.viewer.page', { number })}
-      className="mx-auto block bg-white shadow-lg"
-      style={{ width, height: Math.round(width * ratio) }}
-    />
+    <div className="relative mx-auto" style={{ width, height: Math.round(width * ratio) }} data-page={number}>
+      <canvas
+        ref={canvas}
+        aria-label={t('documents.viewer.page', { number })}
+        className="block bg-white shadow-lg"
+        style={{ width, height: Math.round(width * ratio) }}
+      />
+      {children}
+    </div>
   )
 }

@@ -277,6 +277,7 @@ export default function MapDocuments({ map, documents, canEdit, limits }: Props)
         pageUrl={(doc) => `${endpoint}/${doc.id}`}
         sharePath={(doc) => (doc.inLibrary ? `${endpoint}?open=${doc.id}` : null)}
         deliverable={!!map.deliverable}
+        notesMapId={map.id}
       />
       {canEdit && (
         <NewDocumentDialog open={writing} onClose={() => setWriting(false)} endpoint={endpoint}
