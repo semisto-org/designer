@@ -72,4 +72,27 @@ class DocumentAnnotationTest < ActiveSupport::TestCase
       @doc.destroy!
     end
   end
+
+  test "a proposed version keeps only this document's notes, resolves them once accepted, and reopening forgets the version" do
+    mine = note
+    done = note(page: 1)
+    done.resolve!(users(:alice))
+    other = @map.documents.new(uploaded_by: users(:michael))
+    other.file.attach(io: file_fixture("rapport_labo.pdf").open, filename: "autre.pdf", content_type: "application/pdf")
+    other.save!
+    stranger = other.annotations.create!(author: users(:alice), page: 1, rect: { x: 0, y: 0, w: 0.2, h: 0.1 })
+
+    version = @doc.propose_version!({ io: file_fixture("rapport_labo.pdf").open, filename: "v2.pdf", content_type: "application/pdf" },
+      by: users(:michael), addresses: [ mine.id, done.id, stranger.id ])
+    assert_equal [ mine.id, done.id ].sort, version.addresses_note_ids.sort
+    assert_equal [ mine.id, done.id ].sort, version.as_inertia(url: ->(*) { "/x" })[:addressesNoteIds].sort
+
+    @doc.accept_version!(version, by: users(:michael))
+    assert_equal 2, mine.reload.resolved_in_version
+    assert_equal users(:michael), mine.resolved_by
+    assert_nil done.reload.resolved_in_version, "a note resolved before keeps who resolved it"
+    assert_equal 2, mine.as_inertia[:resolvedInVersion]
+    mine.reopen!
+    assert_nil mine.reload.resolved_in_version
+  end
 end

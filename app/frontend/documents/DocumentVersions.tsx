@@ -12,6 +12,7 @@ import { relativeTime } from '@/lib/relativeTime'
 import { formatBytes } from '@/map/photos/format'
 import { isPdf, pdfThumbnail, sendForm } from '@/documents/upload'
 import type { MapDocumentData, MapDocumentVersionData } from '@/types/documents'
+import { compareMode } from '@/documents/compare/useVersionDiff'
 
 type VersionsAnswer = { document: MapDocumentData; versions: MapDocumentVersionData[] }
 
@@ -89,8 +90,11 @@ export function DocumentVersions({ doc, endpoint, canEdit, onDocument, previewin
           {proposed.map((version) => (
             <div key={version.id} className="rounded-xl bg-humus-50 p-3 text-sm ring-1 ring-inset ring-humus-200">
               <VersionLine version={version} />
+              {version.addressesNoteIds.length > 0 && (
+                <p className="mt-1 text-sm font-medium text-prune-800">{t('documents.compare.answers_notes', { count: version.addressesNoteIds.length })}</p>
+              )}
               <div className="mt-2 flex flex-wrap gap-2">
-                {version.preview && (
+                {(version.preview || compareMode(doc, version).view === 'text') && (
                   <Button size="sm" variant={previewing?.id === version.id ? 'secondary' : 'ghost'} onClick={() => onPreview(previewing?.id === version.id ? null : version)}>
                     <Eye className="h-4 w-4" />{t('documents.versions.preview')}
                   </Button>

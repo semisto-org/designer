@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_110000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_150000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -346,6 +346,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_110000) do
     t.bigint "resolved_by_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "resolved_in_version"
     t.index ["author_id"], name: "index_document_annotations_on_author_id"
     t.index ["map_document_id", "page"], name: "index_document_annotations_on_map_document_id_and_page"
     t.index ["map_id"], name: "index_document_annotations_on_map_id"
@@ -733,6 +734,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_110000) do
     t.datetime "decided_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "addresses_note_ids", default: [], null: false, array: true
     t.index ["decided_by_id"], name: "index_map_document_versions_on_decided_by_id"
     t.index ["map_document_id", "status"], name: "index_map_document_versions_on_map_document_id_and_status"
     t.index ["map_document_id"], name: "index_map_document_versions_on_map_document_id"

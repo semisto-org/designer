@@ -15,6 +15,8 @@ export type DocumentNote = {
   createdAt: string
   resolvedAt?: string | null
   resolvedBy?: string | null
+  /** The version of the document that answered it, when one did. */
+  resolvedInVersion?: number | null
   /** Written on the file the document holds now, not on an earlier version. */
   onCurrentFile: boolean
   body?: string | null

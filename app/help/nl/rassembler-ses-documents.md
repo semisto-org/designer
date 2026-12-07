@@ -38,7 +38,7 @@ Open een pdf uit de bibliotheek en kies **Opmerking maken**: trek een kader rond
 
 Elke notitie krijgt een nummer op de pagina en opent haar gesprek in de kolom **Notities**: het team antwoordt er, met de gewone @vermeldingen en e-mails. Wie het document heeft toegevoegd, wordt van elke nieuwe notitie verwittigd. Als het punt beslist is, vouwt **Opgelost** de notitie dicht zonder ze te wissen.
 
-Iedereen die toegang heeft tot de kaart, lezers inbegrepen, schrijft notities. De auteur van een notitie en de bewerkers markeren ze als **Opgelost**. Je AI, gekoppeld aan Terranova, leest de notities en kan je helpen de nieuwe versie van het document voor te bereiden.
+Iedereen die toegang heeft tot de kaart, lezers inbegrepen, schrijft notities. De auteur van een notitie en de bewerkers markeren ze als **Opgelost**. Je AI, gekoppeld aan Terranova, leest de notities en kan een nieuwe versie van het document voorstellen die erop antwoordt. Je ziet ze dan **naast elkaar** met de actuele versie (één tegelijk op een telefoon), met de lijst van de **wijzigingen in de tekst**: weggehaalde woorden doorgestreept, toegevoegde woorden groen gemarkeerd; tik op een wijziging om haar pagina in beide versies te zien. De kolom zegt ook op welke notities de versie antwoordt. **Door deze versie vervangen** zet ze online en markeert die notities als **Opgelost** (« Behandeld door versie 3 »); **Weigeren** laat alles zoals het was.
 
 ## Een Word-document omzetten naar pdf
 
@@ -82,7 +82,7 @@ Via de privélink ziet de projectdrager alleen wat hij zelf verstuurd heeft, noo
 
 Een verbeterd plan, een herziene offerte: open het document en kies onder **Versies** voor **Vervangen door een nieuwe versie**. Kies het bestand en zeg in één zin wat er verandert. Het document houdt zijn titel, labels en links (privé en openbaar): wie het opent, ziet de nieuwe versie. De oude blijft in **Vorige versies**, waar je ze downloadt of **terugzet**.
 
-Wil je eerst laten nalezen, kies dan **Eerst aan het team voorstellen**: de bewerkers zien de voorgestelde versie naast het document, openen ze met **Bekijken** en **aanvaarden** of **weigeren** ze. Ook je AI kan een nieuwe versie voorstellen, bijvoorbeeld na een gesprek; er verandert niets zolang een bewerker ze niet aanvaard heeft.
+Wil je eerst laten nalezen, kies dan **Eerst aan het team voorstellen**: de bewerkers zien de voorgestelde versie naast het document, zetten ze naast de actuele versie met **Vergelijken**, met de tekstwijzigingen opgesomd, en **aanvaarden** of **weigeren** ze. Ook je AI kan een nieuwe versie voorstellen, bijvoorbeeld na een gesprek; er verandert niets zolang een bewerker ze niet aanvaard heeft.
 
 ## Een document delen
 

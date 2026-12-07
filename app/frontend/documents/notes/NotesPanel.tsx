@@ -100,7 +100,9 @@ function NoteCard({ note, number, notes }: { note: DocumentNote; number: number;
           {!open && note.body && <span className="mt-0.5 line-clamp-2 block text-sm text-loam-800">{note.body}</span>}
           <span className="mt-1 flex flex-wrap gap-x-3 text-sm">
             {note.replies > 0 && !open && <span className="text-prune-700">{t('documents.notes.replies', { count: note.replies })}</span>}
-            {resolved && <span className="inline-flex items-center gap-1 text-leaf-800"><Check className="h-4 w-4" aria-hidden />{t('documents.notes.resolved_by', { name: note.resolvedBy ?? '' })}</span>}
+            {resolved && <span className="inline-flex items-center gap-1 text-leaf-800"><Check className="h-4 w-4" aria-hidden />{note.resolvedInVersion
+              ? t('documents.notes.resolved_in_version', { number: note.resolvedInVersion })
+              : t('documents.notes.resolved_by', { name: note.resolvedBy ?? '' })}</span>}
             {!note.onCurrentFile && <span className="text-humus-800">{t('documents.notes.earlier_version')}</span>}
           </span>
         </span>

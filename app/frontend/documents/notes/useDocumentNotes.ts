@@ -159,6 +159,6 @@ export function useDocumentNotes(mapId: number | null, documentId: number | null
   return {
     enabled: !!base, loaded, notes, visible, numbers, open, members, notified, busy,
     selectedId, drawing, draft, showResolved, focus,
-    setShowResolved, select, startDrawing, cancel, drawn, create, reply, resolve, remove,
+    setShowResolved, select, startDrawing, cancel, drawn, create, reply, resolve, remove, reload: load,
   }
 }

@@ -25,13 +25,16 @@ module Mcp
         all = document.annotations
         scope = include_resolved ? all : all.open
         notes = scope.in_reading_order.includes(:author, :resolved_by, comments: %i[author agent]).to_a
+        # Proposed versions waiting for a decision, by the notes they answer.
+        @proposals = document.versions.proposed.pluck(:id, :addresses_note_ids)
         {
           document: document_json(document),
           open: all.open.count,
           resolved: all.resolved.count,
           notes: notes.map { |note| note_json(note) },
-          url: "#{origin}/maps/#{map.id}/documents?open=#{document.id}"
-        }
+          url: "#{origin}/maps/#{map.id}/documents?open=#{document.id}",
+          next_step: (t("notes.document_notes_next") if all.open.exists?)
+        }.compact
       end
 
       private
@@ -43,6 +46,10 @@ module Mcp
             rect: note.rect,
             resolved: note.resolved? || nil,
             resolved_by: note.resolved_by&.display_name,
+            # The version of the document that answered it, when one did.
+            resolved_in_version: note.resolved_in_version,
+            # Proposed versions (add_document_version) that say they answer it.
+            answered_by_proposals: @proposals.filter_map { |id, ids| id if ids.include?(note.id) }.presence,
             # Written on an earlier version of the file: the passage may have moved.
             earlier_version: !note.on_current_file? || nil,
             messages: comments.map do |c|
