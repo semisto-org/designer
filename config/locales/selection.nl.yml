@@ -17,7 +17,13 @@ nl:
       other: "%{count} elementen verplaatst."
     unmoved: De positie is niet veranderd.
     start: Meerdere elementen selecteren
-    start_hint: "Om ze samen te verplaatsen. Op de computer: Shift+klik, of Shift+slepen rond meerdere elementen."
+    start_hint: "Om ze samen te verplaatsen. De « Lasso » in de werkbalk omcirkelt ze met de hand; op de computer ook Shift+klik of Shift+slepen."
+    lasso:
+      tool: Lasso
+      tool_hint: Met de hand meerdere elementen omcirkelen om ze samen te selecteren en dan in één keer te verplaatsen
+      hint: "Omcirkel met de hand de elementen die je wilt: alle elementen die er volledig in liggen, komen bij de selectie. Met twee vingers zoomen."
+      done: Klaar
+      none: "Geen enkel element ligt volledig in de lasso: omcirkel ze wat ruimer."
     duplicate:
       action: Dupliceren
       hint: "De kopie houdt de soort, de maten, de labels en de notities: alleen de plek verandert."

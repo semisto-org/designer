@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-import { Check, ChevronDown, ChevronUp, Crosshair, PencilLine, Trash2, X } from 'lucide-react'
+import { Check, ChevronDown, ChevronUp, Crosshair, Focus, PencilLine, Trash2, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { t } from '@/lib/i18n'
@@ -8,6 +8,7 @@ import { useEditor } from '@/map/editor/EditorContext'
 import ChangeList from '@/map/feature_updates/ChangeList'
 import { isDeletion, updatesOfBatch, type FeatureUpdateBatch } from '@/map/feature_updates/diff'
 import { focusFeature } from '@/map/feature_updates/focus'
+import { focusStore } from '@/map/focus/store'
 import { acceptBatch, loadFeatureUpdates, rejectBatch, rejectUpdate, acceptUpdate, useFeatureUpdates } from '@/map/feature_updates/store'
 
 const POLL_MS = 30_000
@@ -136,6 +137,15 @@ function BatchBlock({ batch, card, isDesktop }: { batch: FeatureUpdateBatch; car
         {showItems ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
         {t(showItems ? 'feature_updates.hide_items' : 'feature_updates.show_items')}
       </button>
+      {/* « Montre-moi »: the rest of the map fades so the elements concerned stand out (map/focus). */}
+      <Button
+        size="sm"
+        variant="ghost"
+        onClick={() => focusStore.set({ ids: items.map((u) => u.featureId), label: batch.summary || t('feature_updates.no_summary'), strength: 'dim' })}
+      >
+        <Focus className="h-4 w-4" aria-hidden />
+        {t('feature_updates.show_on_map')}
+      </Button>
       {showItems && (
         <ul className="divide-y divide-loam-100 rounded-lg ring-1 ring-loam-100">
           {items.map((update) => {

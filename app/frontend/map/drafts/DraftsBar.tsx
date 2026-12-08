@@ -1,5 +1,5 @@
 import { bbox as turfBbox } from '@turf/turf'
-import { Check, ChevronDown, ChevronUp, Crosshair, Sparkles, X } from 'lucide-react'
+import { Check, ChevronDown, ChevronUp, Crosshair, Focus, Sparkles, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import clsx from 'clsx'
 import { Button } from '@/components/ui/Button'
@@ -7,6 +7,7 @@ import { api } from '@/lib/api'
 import { t } from '@/lib/i18n'
 import { useMediaQuery } from '@/lib/useMediaQuery'
 import { useEditor } from '@/map/editor/EditorContext'
+import { focusStore } from '@/map/focus/store'
 import { acceptDraft, acceptDrafts, rejectDraft, rejectDrafts } from '@/map/drafts/actions'
 import { LAYER_COLORS } from '@/map/layers/features'
 import type { DraftsResponse } from '@/types/mcp'
@@ -146,6 +147,13 @@ export default function DraftsBar() {
           {meta.summary && (
             <p className="whitespace-pre-line bg-humus-50/60 px-3 py-2 text-xs text-loam-700">{meta.summary}</p>
           )}
+          <div className="px-3 pt-2">
+            {/* « Montre-moi »: the rest of the map fades around the proposal (map/focus). */}
+            <Button size="sm" variant="ghost" onClick={() => focusStore.set({ ids: drafts.map((f) => f.properties.id), label: title, strength: 'dim' })}>
+              <Focus className="h-4 w-4" aria-hidden />
+              {t('drafts.show_on_map')}
+            </Button>
+          </div>
           <div className="max-h-[38vh] overflow-y-auto px-3 py-2 md:max-h-[55vh]">
             {groups.map(({ layer, items }) => (
               <div key={layer} className="py-1">

@@ -17,6 +17,7 @@ nl:
     show_items: Toon de elementen
     hide_items: Verberg de elementen
     focus: Bekijk op de kaart
+    show_on_map: Toon ze op de kaart, de rest op de achtergrond
     accept: Aanvaarden
     reject: Weigeren
     adjust: Aanpassen

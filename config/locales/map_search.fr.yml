@@ -1,0 +1,6 @@
+# « Sur cette carte » : the quick switcher (⌘J) finds the open map's elements (map/search).
+fr:
+  map_search:
+    button: "Trouver une plante ou un élément (%{shortcut})"
+    planted: "en terre"
+    planned: "en projet"

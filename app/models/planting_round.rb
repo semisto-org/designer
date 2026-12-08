@@ -29,7 +29,7 @@ class PlantingRound
   def open? = TAKE_MONTHS.cover?(today.month)
 
   def plants
-    map.features.active.where(kind: PlantableFeature::PLANT)
+    map.features.active.of_the_project.where(kind: PlantableFeature::PLANT)
   end
 
   def to_plant

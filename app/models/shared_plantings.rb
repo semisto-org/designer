@@ -19,7 +19,7 @@ class SharedPlantings
            count(*) AS plants,
            min(CASE WHEN f.properties->>'planted_on' ~ '^[0-9]{4}' THEN left(f.properties->>'planted_on', 4)::int END) AS since
     FROM map_features f
-    WHERE f.kind = 'plant' AND f.status = 'active' AND f.deleted_at IS NULL
+    WHERE f.kind = 'plant' AND f.status = 'active' AND f.deleted_at IS NULL AND NOT #{MapFeature::Neighbour.sql("f")}
       AND f.properties->>'species_id' = $1
       AND f.map_id = ANY($2::bigint[])
       AND coalesce(f.properties->>'planned', 'false') <> 'true'

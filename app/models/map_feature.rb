@@ -20,6 +20,7 @@ class MapFeature < ApplicationRecord
   include MapFeature::StormObservation
   include MapFeature::Functions
   include MapFeature::SeasonSign
+  include MapFeature::Neighbour
 
   LAYERS = %w[existing water access structures plants animals networks drawings notes].freeze
   # Drawn over the land without standing on it: free zones and lines

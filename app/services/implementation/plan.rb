@@ -31,7 +31,7 @@ module Implementation
 
     PHASES_SQL = <<~SQL.squish.freeze
       SELECT id, CASE WHEN properties->>'phase_id' ~ '^[0-9]+$' THEN (properties->>'phase_id')::bigint END AS phase_id
-      FROM map_features WHERE map_id = $1 AND kind = 'plant' AND status = 'active' AND deleted_at IS NULL AND (variant_id IS NULL OR variant_id IN (SELECT id FROM map_variants WHERE retained))
+      FROM map_features WHERE map_id = $1 AND kind = 'plant' AND status = 'active' AND deleted_at IS NULL AND NOT #{MapFeature::Neighbour.sql} AND (variant_id IS NULL OR variant_id IN (SELECT id FROM map_variants WHERE retained))
     SQL
 
     BUDGET_CAPS_CENTS = { "under_500" => 50_000, "up_to_2000" => 200_000, "up_to_5000" => 500_000, "up_to_15000" => 1_500_000 }.freeze

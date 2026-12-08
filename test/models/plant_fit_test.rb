@@ -141,7 +141,7 @@ class PlantFitTest < ActiveSupport::TestCase
   end
 
   test "a species already drawn on the map is not suggested again" do
-    @map.features.create!(layer: "plants", kind: "plant", geometry: point(lng: 4.9002, lat: 50.3401), properties: { "species_id" => plant_species(:alder).id })
+    @map.features.create!(layer: "plants", kind: "plant", geometry: point(lng: 4.906, lat: 50.341), properties: { "species_id" => plant_species(:alder).id })
     names = PaletteSuggestions.new(Map.find(@map.id)).suggestions.map { |s| s.species.latin_name }
     assert_not_includes names, "Alnus glutinosa"
   end

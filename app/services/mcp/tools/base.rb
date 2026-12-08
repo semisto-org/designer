@@ -159,7 +159,9 @@ module Mcp
               "variant_id" => feature.variant_id,
               "permaculture_zone" => zone,
               # A support plant, from its sheet or its palette role: hatched on the map.
-              "support" => (true if feature.plant? && feature.support_plant?(palette_role(feature)))
+              "support" => (true if feature.plant? && feature.support_plant?(palette_role(feature))),
+              # A tree at the neighbour's (MapFeature::Neighbour): it shades, it is not counted.
+              "neighbour" => (true if neighbour_feature?(feature))
             ).compact,
             pending_update: pending_update ? pending_update_json(pending_update, feature) : nil
           }.compact
@@ -171,6 +173,15 @@ module Mcp
           strokes = feature.properties["strokes"]
           return nil unless feature.kind == "sketch" && strokes.is_a?(Array)
           strokes.map { |s| { "brush" => s["b"], "width_m" => s["w"], "outline" => (true if s["o"]) }.compact }
+        end
+
+        # Whether a plant or an existing tree stands at the neighbour's, read once per map.
+        def neighbour_feature?(feature)
+          return false unless MapFeature::Neighbour::KINDS.include?(feature.kind)
+          @neighbour_ids ||= {}
+          ids = @neighbour_ids[feature.map_id] ||= MapFeature.where(map_id: feature.map_id, kind: MapFeature::Neighbour::KINDS)
+                                                             .where(MapFeature::Neighbour.sql).pluck(:id).to_set
+          ids.include?(feature.id)
         end
 
         # The palette role of a plant's species or cultivar, read once per map.

@@ -2,6 +2,9 @@ fr:
   quick_switcher:
     title: "Accès rapide"
     placeholder: "Aller à une carte, une page, un guide…"
+    placeholder_map: "Trouver une plante ou un élément de cette carte, ou aller ailleurs…"
+    on_map: "Sur cette carte"
+    preview_element: "Entrée le montre sur la carte : il clignote un instant."
     open: "Aller à une carte"
     escape: "Échap"
     recent: "Tes cartes, de la dernière ouverte"

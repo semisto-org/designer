@@ -88,10 +88,10 @@ class PlantPaletteTest < ActiveSupport::TestCase
   end
 
   test "existing trees join their species' row when their name is a catalogue name, else get their own" do
-    @map.features.create!(layer: "existing", kind: "existing_tree", geometry: point, properties: { "species" => "pommier", "crown_diameter_m" => 7 })
-    @map.features.create!(layer: "existing", kind: "existing_tree", geometry: point(lng: 4.901), properties: { "species" => "Vieux chêne" })
-    @map.features.create!(layer: "existing", kind: "existing_tree", geometry: point(lng: 4.902), properties: { "species" => "Vieux chêne", "keep" => false })
-    @map.features.create!(layer: "existing", kind: "existing_tree", geometry: point(lng: 4.903), properties: { "species" => "Malus domestica", "health" => "dead" })
+    @map.features.create!(layer: "existing", kind: "existing_tree", geometry: point(lng: 4.905, lat: 50.341), properties: { "species" => "pommier", "crown_diameter_m" => 7 })
+    @map.features.create!(layer: "existing", kind: "existing_tree", geometry: point(lng: 4.906, lat: 50.341), properties: { "species" => "Vieux chêne" })
+    @map.features.create!(layer: "existing", kind: "existing_tree", geometry: point(lng: 4.907, lat: 50.341), properties: { "species" => "Vieux chêne", "keep" => false })
+    @map.features.create!(layer: "existing", kind: "existing_tree", geometry: point(lng: 4.908, lat: 50.341), properties: { "species" => "Malus domestica", "health" => "dead" })
 
     palette = PlantPalette.new(@map)
     apple = row(palette, "#{plant_species(:apple).id}-")
@@ -101,6 +101,31 @@ class PlantPaletteTest < ActiveSupport::TestCase
     oak = row(palette, "existing:Vieux chêne")
     assert_equal 1, oak[:existing], "a tree to be felled is not part of the palette"
     assert_nil oak[:speciesId]
+  end
+
+  test "an existing tree linked to a catalogue species joins its row, whatever its text says" do
+    @map.features.create!(layer: "existing", kind: "existing_tree", geometry: point(lng: 4.905, lat: 50.341),
+                          properties: { "species" => "Le vieux du fond", "species_id" => plant_species(:apple).id.to_s })
+    palette = PlantPalette.new(@map)
+    assert_equal 1, row(palette, "#{plant_species(:apple).id}-")[:existing]
+    assert_nil row(palette, "existing:Le vieux du fond")
+  end
+
+  test "the neighbour's trees shade the land but stay out of the palette and its counts" do
+    # Barsy: the copper beech and the robinia over the fence.
+    @map.features.create!(layer: "plants", kind: "plant", geometry: point(lng: 4.9, lat: 50.34), properties: { "species_id" => plant_species(:apple).id })
+    @map.features.create!(layer: "existing", kind: "existing_tree", geometry: point(lng: 4.9, lat: 50.3401), properties: { "species" => "pommier" })
+    # A shared hedge's tree inside the boundary, marked on its sheet.
+    plant!(plant_species(:alder)).update!(properties: { "species_id" => plant_species(:alder).id, "neighbour" => true })
+    # Planted over the line by the project: unmarked.
+    @map.features.create!(layer: "plants", kind: "plant", geometry: point(lng: 4.9, lat: 50.3402), properties: { "species_id" => plant_species(:comfrey).id, "neighbour" => false })
+
+    palette = PlantPalette.new(@map)
+    assert_nil row(palette, "#{plant_species(:apple).id}-")
+    assert_nil row(palette, "#{plant_species(:alder).id}-")
+    assert_equal 1, row(palette, "#{plant_species(:comfrey).id}-")[:planned]
+    assert_equal [ "#{plant_species(:comfrey).id}-" ], palette.as_json[:plants].map { _1[:key] }
+    assert_equal 1, @map.planted_quantities.total
   end
 
   test "details: the plants on the map, their planting dates and latest observation, the patches holding the species" do

@@ -2,6 +2,9 @@ nl:
   quick_switcher:
     title: Snel naar
     placeholder: Naar een kaart, een pagina, een gids…
+    placeholder_map: Een plant of element op deze kaart vinden, of ergens anders heen…
+    on_map: Op deze kaart
+    preview_element: "Enter toont het op de kaart: het knippert even."
     open: Naar een kaart
     escape: Esc
     recent: Je kaarten, laatst geopende eerst

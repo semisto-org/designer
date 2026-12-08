@@ -1,6 +1,6 @@
 import { router, usePage } from '@inertiajs/react'
 import clsx from 'clsx'
-import { ArrowRight, BookOpen, CornerDownLeft, Plus, Search, Users } from 'lucide-react'
+import { ArrowRight, BookOpen, CornerDownLeft, MapPin, Plus, Search, Users } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { nextStepText } from '@/my_maps/ResumeCard'
 import { PaletteStrip } from '@/my_maps/PaletteStrip'
@@ -14,6 +14,7 @@ import type { MapStage, SharedProps } from '@/types'
 import type { HelpArticleSummary } from '@/types/billing'
 import type { ResumeStep } from '@/types/myMaps'
 import type { ListedMap, TeamAwareUser } from '@/types/teams'
+import { mapSearch, searchElements, type ElementMatch } from './onMap'
 import { byRecent, isSwitcherShortcut, rememberOpened, searchMaps, searchPages, type Match, type SwitcherMap, type SwitcherPage } from './match'
 
 /** Anything (a header button) can open the switcher with this event. */
@@ -40,13 +41,14 @@ function writeRecent(ids: number[]) {
 
 type Preview = { map: ListedMap; next: ResumeStep }
 type Entry =
+  | { type: 'element'; match: ElementMatch }
   | { type: 'map'; match: Match }
   | { type: 'page'; page: SwitcherPage }
   | { type: 'guide'; article: HelpArticleSummary }
   | { type: 'create'; name: string }
 
 const entryKey = (entry: Entry) =>
-  entry.type === 'map' ? `map-${entry.match.map.id}` : entry.type === 'page' ? `page-${entry.page.key}` : entry.type === 'guide' ? `guide-${entry.article.slug}` : 'create'
+  entry.type === 'element' ? `element-${entry.match.entry.id}` : entry.type === 'map' ? `map-${entry.match.map.id}` : entry.type === 'page' ? `page-${entry.page.key}` : entry.type === 'guide' ? `guide-${entry.article.slug}` : 'create'
 
 const GUIDES_SHOWN = 4
 
@@ -125,12 +127,15 @@ export default function QuickSwitcher() {
   const pages = useMemo(() => appPages(currentUser as TeamAwareUser | null), [currentUser])
   const { entries, mapCount } = useMemo(() => {
     const found = searchMaps(byRecent(maps ?? [], recent), query)
-    const list: Entry[] = found.map((match) => ({ type: 'map', match }))
+    // In a map's editor, its own elements answer first (« Sur cette carte »).
+    const here = mapSearch.current && mapSearch.current.mapId === currentId ? searchElements(mapSearch.current.entries(), query) : []
+    const list: Entry[] = here.map((match): Entry => ({ type: 'element', match }))
+    list.push(...found.map((match): Entry => ({ type: 'map', match })))
     list.push(...searchPages(pages, query).map((page): Entry => ({ type: 'page', page })))
     list.push(...guides.map((article): Entry => ({ type: 'guide', article })))
-    if (maps && found.length === 0 && query.trim()) list.push({ type: 'create', name: query.trim() })
+    if (maps && found.length === 0 && here.length === 0 && query.trim()) list.push({ type: 'create', name: query.trim() })
     return { entries: list, mapCount: found.length }
-  }, [maps, recent, query, pages, guides])
+  }, [maps, recent, query, pages, guides, currentId])
 
   useEffect(() => { setActive(0) }, [query])
   useEffect(() => {
@@ -144,6 +149,11 @@ export default function QuickSwitcher() {
 
   const go = (entry: Entry | undefined) => {
     if (!entry) return
+    if (entry.type === 'element') {
+      setOpen(false)
+      mapSearch.current?.open(entry.match.entry.id)
+      return
+    }
     if (entry.type === 'guide') {
       setOpen(false)
       openHelp(entry.article.slug)
@@ -169,6 +179,7 @@ export default function QuickSwitcher() {
   }
 
   const listId = 'quick-switcher-results'
+  const onThisMap = mapSearch.current?.mapId === currentId
   const typed = query.trim()
   const option = (entry: Entry, index: number) => ({
     id: `quick-switcher-${entryKey(entry)}`,
@@ -196,8 +207,8 @@ export default function QuickSwitcher() {
               type="text"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder={t('quick_switcher.placeholder')}
-              aria-label={t('quick_switcher.placeholder')}
+              placeholder={onThisMap ? t('quick_switcher.placeholder_map') : t('quick_switcher.placeholder')}
+              aria-label={onThisMap ? t('quick_switcher.placeholder_map') : t('quick_switcher.placeholder')}
               role="combobox"
               aria-expanded="true"
               aria-controls={listId}
@@ -213,21 +224,38 @@ export default function QuickSwitcher() {
 
           <div className="md:grid md:grid-cols-[minmax(0,1fr)_20rem]">
             <div ref={list} id={listId} role="listbox" className="max-h-[min(26rem,60dvh)] overflow-y-auto px-2 pb-2">
-              {(mapCount > 0 || !typed) && (
-                <p className="px-2 pt-3 pb-1 font-hand text-lg leading-none text-loam-500">
-                  {typed ? t('quick_switcher.found', { count: mapCount }) : t('quick_switcher.recent')}
-                </p>
-              )}
+              {!typed && <p className="px-2 pt-3 pb-1 font-hand text-lg leading-none text-loam-500">{t('quick_switcher.recent')}</p>}
               {entries.map((entry, index) => {
                 const selected = index === active
                 const rowClass = clsx(
                   'flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 transition-colors duration-150',
                   selected ? 'bg-white shadow-sm ring-1 ring-prune-200' : 'hover:bg-white/60',
                 )
+                const first = entries[index - 1]?.type !== entry.type
+                if (entry.type === 'element') {
+                  const { entry: element, highlight } = entry.match
+                  return (
+                    <div key={entryKey(entry)}>
+                      {first && <p className="px-2 pt-3 pb-1 font-hand text-lg leading-none text-loam-500">{t('quick_switcher.on_map')}</p>}
+                      <div {...option(entry, index)} className={rowClass}>
+                        <span className={clsx('grid h-9 w-9 shrink-0 place-items-center rounded-full', selected ? 'bg-prune-50 text-prune-600' : 'bg-leaf-50 text-leaf-600')}>
+                          <MapPin className="h-5 w-5" aria-hidden />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate font-medium text-loam-900"><Highlighted text={element.title} range={highlight} /></span>
+                          {element.detail && <span className="block truncate text-sm text-loam-500">{element.detail}</span>}
+                        </span>
+                        {selected && <CornerDownLeft className="h-4 w-4 shrink-0 text-prune-500" aria-hidden />}
+                      </div>
+                    </div>
+                  )
+                }
                 if (entry.type === 'map') {
                   const { map, highlight } = entry.match
                   return (
-                    <div key={entryKey(entry)} {...option(entry, index)} className={rowClass}>
+                    <div key={entryKey(entry)}>
+                    {typed && first && <p className="px-2 pt-3 pb-1 font-hand text-lg leading-none text-loam-500">{t('quick_switcher.found', { count: mapCount })}</p>}
+                    <div {...option(entry, index)} className={rowClass}>
                       <span className={clsx('grid h-9 w-9 shrink-0 place-items-center rounded-full', selected ? 'bg-prune-50 text-prune-600' : 'bg-loam-100 text-leaf-600')}>
                         <StageIcon stage={map.stage as MapStage} className="h-6 w-6" />
                       </span>
@@ -248,9 +276,9 @@ export default function QuickSwitcher() {
                       ) : null}
                       <span className={clsx('hidden shrink-0 font-hand text-base leading-none text-loam-400', !selected && 'sm:block md:hidden')}>{relativeTime(map.updatedAt)}</span>
                     </div>
+                    </div>
                   )
                 }
-                const first = entries[index - 1]?.type !== entry.type
                 const heading = entry.type === 'create' ? t('quick_switcher.none', { query: typed }) : entry.type === 'guide' ? t('quick_switcher.guides') : t('quick_switcher.pages')
                 return (
                   <div key={entryKey(entry)}>
@@ -370,7 +398,7 @@ function PreviewPane({ preview, pending, entry }: { preview: Preview | null; pen
               <span className="mt-1 block font-serif text-xl leading-tight font-semibold text-prune-800">{entry.article.title}</span>
               <span className="mt-2 block text-loam-600">{entry.article.summary}</span>
             </span>
-          ) : pending ? t('quick_switcher.preview_loading') : entry?.type === 'create' ? t('quick_switcher.preview_create') : entry?.type === 'page' ? t('quick_switcher.preview_page') : t('quick_switcher.preview_empty')}
+          ) : pending ? t('quick_switcher.preview_loading') : entry?.type === 'create' ? t('quick_switcher.preview_create') : entry?.type === 'page' ? t('quick_switcher.preview_page') : entry?.type === 'element' ? t('quick_switcher.preview_element') : t('quick_switcher.preview_empty')}
         </div>
       )}
     </aside>

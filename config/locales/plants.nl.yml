@@ -54,6 +54,22 @@ nl:
       in_ground:
         one: "%{count} plant in de grond in de tuinen"
         other: "%{count} planten in de grond in de tuinen"
+    neighbour:
+      label: Bij de buren
+      outside: "Buiten de omtrek van het terrein: hij geeft schaduw en is zichtbaar in 3D, maar telt niet mee in het palet, de aantallen of het budget."
+      marked: "Aangeduid als bij de buren: hij geeft schaduw en is zichtbaar in 3D, maar telt niet mee in het palet, de aantallen of het budget."
+      kept: Buiten de omtrek, maar meegeteld in het project (bijvoorbeeld op de grens geplant).
+      hint: Aan te vinken voor een boom van de buren binnen de omtrek, bijvoorbeeld een gemeenschappelijke haag.
+    tree_species:
+      title: Soort uit de catalogus
+      none: "Nog niet gekoppeld aan een soort: koppel hem zodat de boom op zijn rij in het palet komt."
+      text_only: "« %{text} », met de hand geschreven: koppel aan een soort uit de catalogus zodat de boom op zijn rij in het palet komt."
+      link: Aan een soort koppelen
+      change: Andere soort kiezen
+      unlink: Loskoppelen van de soort
+      placeholder: Eik, Quercus robur, walnoot…
+      no_result: Geen enkele soort uit de catalogus komt overeen.
+      cancel: Annuleren
     climbing:
       title: Klimt op
       label: Haar steun
