@@ -1,5 +1,4 @@
 import { router, usePage } from '@inertiajs/react'
-import { bbox as turfBbox } from '@turf/turf'
 import type { GeoJSONSource } from 'maplibre-gl'
 import { Camera, CheckCircle2, FileText, ListPlus, MessageCircle, PencilLine, Plus, Trash2, X } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
@@ -8,6 +7,7 @@ import { IconButton } from '@/components/ui/IconButton'
 import { t } from '@/lib/i18n'
 import { localeTag } from '@/lib/locale'
 import { useEditor } from '@/map/editor/EditorContext'
+import { focusStore } from '@/map/focus/store'
 
 export type SinceVisit = {
   since: string
@@ -67,10 +67,11 @@ export default function SinceVisitOverlay() {
   const when = new Date(since.since).toLocaleDateString(localeTag(), { weekday: 'long', day: 'numeric', month: 'long' })
   const names = since.people.map((p) => p.name.split(' ')[0])
   const who = names.length === 0 ? t('since_visit.someone') : names.join(', ')
+  // The rest of the map fades (map/focus): what changed is all one sees, until « Tout réafficher ».
   const show = () => {
     if (lit.length === 0) return
-    const [minX, minY, maxX, maxY] = turfBbox({ type: 'FeatureCollection', features: lit })
-    instance.fitBounds([[minX, minY], [maxX, maxY]], { padding: 96, maxZoom: 19, duration: 800 })
+    focusStore.set({ ids: lit.map((f) => f.properties.id), label: t('since_visit.focus_label', { date: when }), strength: 'dim' })
+    setOpen(false)
   }
   const view = (path: string) => router.visit(`/maps/${editor.map.id}/${path}`)
 

@@ -101,8 +101,25 @@ Trente chênes déjà sur le terrain, dix nichoirs du même modèle ? Remplis la
 Une mare a été relevée trois mètres trop au nord, avec ses berges et les plantes autour ? Déplace-les d'un seul geste :
 
 1. Sur ordinateur, garde la touche **Maj** enfoncée et clique sur chaque élément (zone, plante, mare, haie…) ; un nouveau clic le retire. **Maj** et glisser autour de plusieurs éléments les prend tous d'un coup, sauf ceux que le cadre ne contient pas entièrement.
-2. Sur téléphone, touche un premier élément, puis **Sélectionner plusieurs éléments** dans sa fiche, et touche les autres.
-3. Touche **Déplacer ensemble**, fais glisser la sélection orange à sa place, puis **Enregistrer la position**. Chaque élément garde sa distance aux autres ; **Annuler** (ou Échap) les laisse où ils étaient.
+2. Partout, ordinateur, tablette ou téléphone : choisis le **Lasso** dans la barre d'outils et entoure à main levée le bouquet d'arbres ou le massif. Tout ce qui est entièrement dans la boucle rejoint la sélection ; une deuxième boucle en ajoute d'autres. Deux doigts zooment toujours.
+3. Sur téléphone, tu peux aussi toucher un premier élément, puis **Sélectionner plusieurs éléments** dans sa fiche, et toucher les autres.
+4. Touche **Déplacer ensemble**, fais glisser la sélection orange à sa place, puis **Enregistrer la position**. Chaque élément garde sa distance aux autres ; **Annuler** (ou Échap) les laisse où ils étaient.
+
+## Retrouver une plante sur la carte
+
+« Où est mon noyer ? » Tape **⌘J** (Ctrl+J), ou touche la loupe en haut de la carte, et écris quelques lettres : son nom, son espèce (« noyer », « juglans »), son numéro (« 103 ») ou une étiquette. **Sur cette carte** vient en premier : choisis-la, la carte s'y rend et elle clignote un instant. Sur place, c'est le moyen le plus rapide de retrouver l'arbre dont tu veux noter la récolte.
+
+## Isoler un massif, montrer seulement ce qui compte
+
+Dans la fiche d'un massif, d'une zone ou d'un bac, **Isoler** passe le reste de la carte en filigrane : tu places chaque plant avec précision, tu vois la densité et l'ombre du massif sans être distrait par le reste. Ce que tu plantes dedans reste en avant. **Tout réafficher** (ou Échap) rend la carte entière.
+
+De la même façon, **Les montrer sur la carte** (ce qui a changé depuis ta visite, ce que ton IA propose) laisse les éléments concernés en avant et le reste à moitié.
+
+## Un arbre chez le voisin
+
+Le grand hêtre de la parcelle voisine fait de l'ombre à ton terrain : dessine-le, il compte pour l'ombre, la 3D et la **Fenêtre sur l'an 15**. Posé hors du contour du terrain, il est **chez le voisin** tout seul : il n'entre ni dans la palette, ni dans les quantités, ni dans le budget. Dans le contour (une haie mitoyenne), coche **Chez le voisin** sur sa fiche ; hors du contour mais planté par toi sur la limite, décoche-le.
+
+Un arbre existant se relie aussi à une espèce du catalogue : **Relier à une espèce** sur sa fiche, et il rejoint la ligne de cette espèce dans la palette, au lieu d'un nom écrit à la main.
 
 ## Revenir en arrière
 

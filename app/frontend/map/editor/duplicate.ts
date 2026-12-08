@@ -2,6 +2,7 @@ import { transformTranslate } from '@turf/turf'
 import type { Geometry } from 'geojson'
 import type { NewFeature } from '@/map/editor/EditorContext'
 import type { MapFeature } from '@/types'
+import { withoutNumber } from '../plants/labelRank.ts'
 
 // What belongs to the original, not to a copy: the keys as_geojson merges
 // into properties (sent apart or the server's own), a plant's number (the
@@ -22,7 +23,10 @@ export function duplicateInput(feature: MapFeature, geometry: Geometry): NewFeat
     layer: p.layer,
     kind: p.kind,
     geometry,
-    name: p.name,
+    // « 103 - pommier » copied twice made three « 103 » on the plant list
+    // (Beauvechain, Eric, December 2026): a copy gets its own number, so the
+    // number typed in front of the original's name stays with the original.
+    name: p.layer === 'plants' && p.kind === 'plant' && p.name ? withoutNumber(p.name) || null : p.name,
     notes: p.notes,
     properties,
     style: p.style,

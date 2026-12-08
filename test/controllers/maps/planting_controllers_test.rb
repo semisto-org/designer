@@ -343,7 +343,7 @@ class Maps::PlantingControllersTest < ActionDispatch::IntegrationTest
     map = maps(:ahinvaux)
     apple, alder = plant_species(:apple), plant_species(:alder)
     map.palette_items.create!(species: alder)
-    [ apple, alder ].each { map.features.create!(layer: "plants", kind: "plant", geometry: point(lng: 4.9002, lat: 50.3401), properties: { "species_id" => _1.id }) }
+    [ apple, alder ].each { map.features.create!(layer: "plants", kind: "plant", geometry: point(lng: 4.9062, lat: 50.3411), properties: { "species_id" => _1.id }) }
     sign_in_as users(:michael)
     get map_planting_path(map), as: :json
     on_map = response.parsed_body["onMap"]

@@ -1,0 +1,14 @@
+# « Mettre en avant » on the map (map/focus): a few elements kept, the rest
+# faded (« Les montrer sur la carte ») or a ghost (« Isoler »).
+nl:
+  focus:
+    dimmed:
+      one: 1 element op de voorgrond, de rest op de achtergrond
+      other: "%{count} elementen op de voorgrond, de rest op de achtergrond"
+    isolated_alone: apart, alleen op de kaart
+    isolated:
+      one: apart met het element dat erin ligt
+      other: apart met de %{count} elementen die erin liggen
+    clear: Alles weer tonen
+    isolate: Apart zetten
+    isolate_hint: "De rest van de kaart vervaagt: je werkt dit perk alleen uit, plant per plant. Esc om alles weer te tonen."

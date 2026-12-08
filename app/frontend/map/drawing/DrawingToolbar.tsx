@@ -2,7 +2,7 @@ import { ZoneCard } from '@/map/layout/ZoneLayer'
 import { PRIORITY } from '@/map/layout/zones'
 import clsx from 'clsx'
 import type { Geometry } from 'geojson'
-import { Circle, Hand, LandPlot, Minus, MousePointer2, PenLine, Pencil, Plus, Ruler, Shapes, Spline, type LucideIcon } from 'lucide-react'
+import { Circle, Hand, LandPlot, Lasso, Minus, MousePointer2, PenLine, Pencil, Plus, Ruler, Shapes, Spline, type LucideIcon } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { formatArea, formatLength, t, translations } from '@/lib/i18n'
@@ -22,6 +22,7 @@ import { StepBackButton } from '@/map/drawing/StepBackButton'
 import { drawingStore, revealForDrawing, startShapeEdit, useDrawingState, type DrawingTool } from '@/map/drawing/store'
 import { plantPeek } from '@/map/plants/peek'
 import { selectionMove } from '@/map/selection/move'
+import { LassoTool } from '@/map/selection/LassoTool'
 import { ZoneTool } from '@/map/zones/ZoneTool'
 import { BubbleTool } from '@/map/tracing/BubbleTool'
 import { useSheet } from '@/map/tracing/store'
@@ -330,6 +331,9 @@ export default function DrawingToolbar() {
           )}
           <ToolButton icon={Ruler} label={t('drawing.toolbar.measure')} hint={t('drawing.toolbar.measure_hint')} active={tool === 'measure'} onClick={() => setTool(tool === 'measure' ? null : 'measure')} />
           {editor.canEdit && (
+            <ToolButton icon={Lasso} label={t('selection.lasso.tool')} hint={t('selection.lasso.tool_hint')} active={tool === 'lasso'} onClick={() => setTool(tool === 'lasso' ? null : 'lasso')} />
+          )}
+          {editor.canEdit && (
             <ToolButton icon={Pencil} label={t('drawing.toolbar.sketch')} hint={t('drawing.toolbar.sketch_hint')} active={tool === 'sketch'} onClick={() => setTool(tool === 'sketch' ? null : 'sketch')} />
           )}
         </div>
@@ -377,6 +381,7 @@ export default function DrawingToolbar() {
           {tool === 'bubble' && editor.canEdit && <BubbleTool onClose={close} />}
           {tool === 'measure' && <MeasureTool onClose={close} />}
           {tool === 'sketch' && editor.canEdit && <SketchTool onClose={close} />}
+          {tool === 'lasso' && editor.canEdit && <LassoTool onClose={close} />}
           {tool === 'shape' && (
             <HintBar text={movingPoint ? t('drawing.edit.move_hint') : [t(`drawing.edit.points.${pointTool}_hint`), shapeMeasure].filter(Boolean).join(' · ')}>
               <StepBackButton editor={editor} />

@@ -190,7 +190,7 @@ class PlantPalette
 
     # Active plant points with their tags and properties.
     def plant_features
-      @plant_features ||= map.features.active.in_design.where(kind: "plant").select(:id, :map_id, :kind, :name, :tags, :properties, :lock_version).order(:id).to_a
+      @plant_features ||= map.features.active.in_design.of_the_project.where(kind: "plant").select(:id, :map_id, :kind, :name, :tags, :properties, :lock_version).order(:id).to_a
     end
 
     def plant_features_by_key = @plant_features_by_key ||= plant_features.group_by { |f| plant_key(f) }
@@ -220,13 +220,17 @@ class PlantPalette
     # Existing trees kept and alive: what already grows on the land.
     def existing_trees
       @existing_trees ||= begin
-        features = map.features.active.in_design.where(kind: EXISTING_KIND).order(:id).to_a
+        # The neighbour's trees shade the land but are not the project's (MapFeature::Neighbour).
+        features = map.features.active.in_design.of_the_project.where(kind: EXISTING_KIND).order(:id).to_a
                       .reject { |f| f.properties["keep"] == false || f.properties["health"] == "dead" }
         matches = species_for_texts(features.map { |f| f.properties["species"].to_s })
+        # A tree linked to a catalogue species joins its row whatever its text says.
+        linked = PlantSpecies.where(id: features.filter_map(&:tree_species_id)).includes(:common_names).index_by(&:id)
         features.map do |f|
           text = f.properties["species"].to_s.squish
-          species_id = matches[normalize(text)]
-          label = text.presence || f.name.presence || I18n.t("plant_palette.existing_unnamed")
+          own = linked[f.tree_species_id]
+          species_id = own&.id || matches[normalize(text)]
+          label = text.presence || own&.common_name.presence || own&.latin_name || f.name.presence || I18n.t("plant_palette.existing_unnamed")
           ExistingTree.new(feature: f, key: species_id ? [ species_id, nil ] : [ :existing, label ], label:)
         end
       end

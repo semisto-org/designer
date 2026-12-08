@@ -17,7 +17,13 @@ fr:
       other: "%{count} éléments déplacés."
     unmoved: "La position n'a pas changé."
     start: "Sélectionner plusieurs éléments"
-    start_hint: "Pour les déplacer ensemble. Sur ordinateur : Maj+clic, ou Maj+glisser autour de plusieurs éléments."
+    start_hint: "Pour les déplacer ensemble. Le « Lasso » de la barre d'outils les entoure à main levée ; sur ordinateur, Maj+clic ou Maj+glisser aussi."
+    lasso:
+      tool: "Lasso"
+      tool_hint: "Entourer à main levée plusieurs éléments pour les sélectionner ensemble, puis les déplacer d'un bloc"
+      hint: "Entoure à main levée les éléments à prendre : tous ceux qui sont entièrement dedans rejoignent la sélection. Deux doigts pour zoomer."
+      done: "Terminer"
+      none: "Aucun élément entièrement dans le lasso : entoure-les un peu plus large."
     duplicate:
       action: "Dupliquer"
       hint: "La copie garde l’espèce, les mesures, les étiquettes et les notes : seule la place change."

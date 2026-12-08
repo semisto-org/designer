@@ -1,0 +1,6 @@
+# « Sur cette carte » : the quick switcher (⌘J) finds the open map's elements (map/search).
+nl:
+  map_search:
+    button: Een plant of element vinden (%{shortcut})
+    planted: in de grond
+    planned: gepland

@@ -7,6 +7,7 @@ nl:
       other: "%{names} hebben aan de kaart gewerkt."
     someone: "Je team"
     show: "Toon ze op de kaart"
+    focus_label: "Sinds je bezoek van %{date}"
     close: "Sluiten"
     lines:
       added:

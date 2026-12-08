@@ -57,6 +57,22 @@ fr:
       in_ground:
         one: "%{count} plant en terre dans les jardins"
         other: "%{count} plants en terre dans les jardins"
+    neighbour:
+      label: "Chez le voisin"
+      outside: "Hors du contour du terrain : il fait de l'ombre et se voit en 3D, mais n'entre ni dans la palette, ni dans les comptes, ni dans le budget."
+      marked: "Marqué chez le voisin : il fait de l'ombre et se voit en 3D, mais n'entre ni dans la palette, ni dans les comptes, ni dans le budget."
+      kept: "Hors du contour, mais compté dans le projet (planté sur la limite, par exemple)."
+      hint: "À cocher pour un arbre du voisin dans le contour, une haie mitoyenne par exemple."
+    tree_species:
+      title: "Espèce du catalogue"
+      none: "Pas encore reliée à une espèce : relie-la pour que l'arbre rejoigne sa ligne dans la palette."
+      text_only: "« %{text} », écrit à la main : relie-la à une espèce du catalogue pour que l'arbre rejoigne sa ligne dans la palette."
+      link: "Relier à une espèce"
+      change: "Changer d'espèce"
+      unlink: "Délier de l'espèce"
+      placeholder: "Chêne, Quercus robur, noyer…"
+      no_result: "Aucune espèce du catalogue ne correspond."
+      cancel: "Annuler"
     climbing:
       title: "Grimpe sur"
       label: "Son support"

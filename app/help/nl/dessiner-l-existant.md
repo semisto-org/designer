@@ -101,8 +101,25 @@ Dertig eiken die al op het terrein staan, tien nestkastjes van hetzelfde model? 
 Een poel werd drie meter te noordelijk opgemeten, met haar oevers en de planten eromheen? Verplaats ze in één beweging:
 
 1. Op de computer houd je de **Shift**-toets ingedrukt en klik je op elk element (zone, plant, poel, haag…); nog een klik haalt het uit de selectie. **Shift** en slepen rond meerdere elementen neemt ze allemaal in één keer, behalve de elementen die niet volledig binnen het kader vallen.
-2. Op de telefoon tik je op een eerste element, dan op **Meerdere elementen selecteren** in de fiche, en tik je op de andere.
-3. Tik op **Samen verplaatsen**, sleep de oranje selectie naar haar plek, en dan **De positie opslaan**. Elk element houdt zijn afstand tot de andere; **Annuleren** (of Esc) laat ze waar ze stonden.
+2. Overal, op computer, tablet of telefoon: kies de **Lasso** in de werkbalk en omcirkel met de hand de groep bomen of het perk. Alles wat volledig binnen de lus ligt, komt bij de selectie; een tweede lus voegt er andere aan toe. Met twee vingers zoom je nog altijd.
+3. Op de telefoon kun je ook op een eerste element tikken, dan op **Meerdere elementen selecteren** in de fiche, en op de andere tikken.
+4. Tik op **Samen verplaatsen**, sleep de oranje selectie naar haar plek, en dan **De positie opslaan**. Elk element houdt zijn afstand tot de andere; **Annuleren** (of Esc) laat ze waar ze stonden.
+
+## Een plant terugvinden op de kaart
+
+« Waar is mijn walnoot? » Typ **⌘J** (Ctrl+J), of tik op het vergrootglas bovenaan de kaart, en schrijf een paar letters: zijn naam, zijn soort (« walnoot », « juglans »), zijn nummer (« 103 ») of een label. **Op deze kaart** komt eerst: kies hem, de kaart gaat erheen en hij knippert even. Ter plaatse is het de snelste manier om de boom terug te vinden waarvan je de oogst wilt noteren.
+
+## Een perk apart zetten, alleen tonen wat telt
+
+In de fiche van een perk, een zone of een bak zet **Apart zetten** de rest van de kaart op de achtergrond: je plaatst elke plant precies en ziet de dichtheid en de schaduw van het perk zonder afleiding. Wat je erin plant, blijft op de voorgrond. **Alles weer tonen** (of Esc) geeft je de hele kaart terug.
+
+Op dezelfde manier laat **Toon ze op de kaart** (wat veranderd is sinds je bezoek, wat je AI voorstelt) de betrokken elementen op de voorgrond en de rest half zichtbaar.
+
+## Een boom bij de buren
+
+De grote beuk op het perceel ernaast geeft schaduw op je terrein: teken hem, hij telt mee voor de schaduw, de 3D en het **Venster op jaar 15**. Buiten de omtrek van het terrein staat hij vanzelf **bij de buren**: hij komt niet in het palet, de aantallen of het budget. Binnen de omtrek (een gemeenschappelijke haag) vink je **Bij de buren** aan op zijn fiche; buiten de omtrek maar door jou op de grens geplant, vink je het uit.
+
+Een bestaande boom koppel je ook aan een soort uit de catalogus: **Aan een soort koppelen** op zijn fiche, en hij komt op de rij van die soort in het palet, in plaats van een met de hand geschreven naam.
 
 ## Teruggaan
 

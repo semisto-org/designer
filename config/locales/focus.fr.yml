@@ -1,0 +1,14 @@
+# « Mettre en avant » on the map (map/focus): a few elements kept, the rest
+# faded (« Les montrer sur la carte ») or a ghost (« Isoler »).
+fr:
+  focus:
+    dimmed:
+      one: "1 élément en avant, le reste en retrait"
+      other: "%{count} éléments en avant, le reste en retrait"
+    isolated_alone: "isolé, seul sur la carte"
+    isolated:
+      one: "isolé avec l'élément qu'il contient"
+      other: "isolé avec les %{count} éléments qu'il contient"
+    clear: "Tout réafficher"
+    isolate: "Isoler"
+    isolate_hint: "Le reste de la carte passe en filigrane : tu travailles ce massif seul, plant par plant. Échap pour tout réafficher."

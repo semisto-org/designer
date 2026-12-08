@@ -53,6 +53,8 @@ import ExportMenu from '@/map/drawing/ExportMenu'
 import LiveSync from '@/map/drawing/LiveSync'
 import LiveShelves from '@/map/drawing/LiveShelves'
 import SinceVisitOverlay from '@/map/since/SinceVisitOverlay'
+import FocusOverlay from '@/map/focus/FocusOverlay'
+import MapSearch, { MapSearchButton } from '@/map/search/MapSearch'
 import AerialViewsOverlay from '@/drone/AerialViewsOverlay'
 import TransferNotice from '@/transfer/TransferNotice'
 import PlanImagesOverlay from '@/map/plan_images/PlanImagesOverlay'
@@ -132,6 +134,7 @@ export const INSPECTOR_SECTIONS: InspectorSection[] = [
   { id: 'permaculture-zone', applies: appliesToZone, component: deferred(() => import('@/map/zones/ZoneSection'), 'none'), order: 17 },
   { id: 'drawing-element', applies: appliesToElement, component: deferred(() => import('@/map/drawing/ElementSection'), 'none'), order: 20 },
   { id: 'water-source', applies: appliesToWaterSource, component: deferred(() => import('@/map/water/WaterSourceSection'), 'none'), order: 19 },
+  { id: 'tree-links', applies: (f) => (f.properties.kind === 'existing_tree' || isPlant(f)) && f.properties.status !== 'rejected', component: deferred(() => import('@/map/plants/TreeLinksSection'), 'none'), order: 20.15 },
   { id: 'tree-height', applies: (f) => f.properties.kind === 'existing_tree' && f.properties.status === 'active', component: deferred(() => import('@/map/drawing/TreeHeightSection'), 'none'), order: 20.2 },
   { id: 'gps-accuracy', applies: appliesToGpsPoint, component: deferred(() => import('@/map/gps/GpsAccuracySection'), 'none'), order: 10 },
   { id: 'tags', applies: () => true, component: deferred(() => import('@/map/tags/TagsSection'), 'none'), order: 15 },
@@ -160,6 +163,7 @@ export const HEADER_ACTIONS: EditorSlot[] = [
   { id: 'read-only-notice', component: ReadOnlyNotice, order: 5 },
   { id: 'help', component: HelpAction, order: 95 },
   { id: 'shortcuts', component: ShortcutsButton, order: 94 },
+  { id: 'map-search', component: MapSearchButton, order: 92 },
   { id: 'feedback', component: FeedbackButton, order: 93 },
   { id: 'notifications', component: EditorNotificationBell, order: 96 },
   { id: 'drawing-export', component: ExportMenu, order: 60 },
@@ -203,6 +207,8 @@ export const OVERLAYS: EditorSlot[] = [
   { id: 'presence', component: PresenceOverlay, order: 89 },
   { id: 'live-shelves', component: LiveShelves, order: 89.5 },
   { id: 'since-visit', component: SinceVisitOverlay, order: 91 },
+  { id: 'focus', component: FocusOverlay, order: 91.5 },
+  { id: 'map-search', component: MapSearch, order: 91.6 },
   { id: 'aerial-views', component: AerialViewsOverlay, order: 1 },
   { id: 'plan-images', component: PlanImagesOverlay, order: 2 },
   { id: 'gps-accuracy', component: GpsAccuracyOverlay, order: 15 },

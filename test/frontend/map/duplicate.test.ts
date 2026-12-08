@@ -34,3 +34,13 @@ test('points are placed by click, lines and surfaces beside the original', () =>
   // About four metres away: 0.000036° of latitude per metre or so.
   assert.ok(Math.abs(50.34 - moved.coordinates[0][1]) < 0.0001)
 })
+
+test('a copied plant leaves the number written in front of its name to the original', () => {
+  const apple = { ...oak, properties: { ...oak.properties, layer: 'plants', kind: 'plant', name: '103 - pommier Beauvechain', number: 103 } } as unknown as MapFeature
+  const copy = duplicateInput(apple, { type: 'Point', coordinates: [4.9, 50.34] })
+  assert.equal(copy.name, 'pommier Beauvechain')
+  assert.equal(copy.properties.number, undefined)
+  // Anything else keeps its name as it is: « 2 ruches » is not a number on a plan.
+  const hives = { ...oak, properties: { ...oak.properties, layer: 'animals', kind: 'beehive', name: '2 - ruches' } } as unknown as MapFeature
+  assert.equal(duplicateInput(hives, { type: 'Point', coordinates: [4.9, 50.34] }).name, '2 - ruches')
+})

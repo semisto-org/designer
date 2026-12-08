@@ -151,7 +151,7 @@ class PlantingTest < ActiveSupport::TestCase
     plant!(plant_species(:apple), lng: 4.9041, lat: 50.3396)   # inside the patch
     plant!(plant_species(:apple), lng: 4.906, lat: 50.341, planted_on: "2026-02-01")  # isolated
     plant!(plant_species(:alder))
-    @map.features.create!(layer: "plants", kind: "plant", geometry: point, properties: {})  # no species
+    @map.features.create!(layer: "plants", kind: "plant", geometry: point(lng: 4.907, lat: 50.341), properties: {})  # no species
 
     quantities = @map.planted_quantities
     slot = quantities.slot_for([ plant_species(:apple).id, nil ])

@@ -9,7 +9,8 @@
 # A plant point lying inside an active patch whose composition already holds
 # the same species/cultivar is a *placement* of that line: it counts in
 # `placed`, never twice in `planned` (Terranova paid for that double count).
-# Points without species are drawn but never counted (`unlinked_count`).
+# Points without species are drawn but never counted (`unlinked_count`), nor
+# the neighbour's trees (MapFeature::Neighbour): they shade, they are not ours.
 #
 # Logic ported from Terranova (PlantedQuantities), rewritten over PostGIS.
 class PlantedQuantities
@@ -37,7 +38,7 @@ class PlantedQuantities
                AND ($2::text IS NULL OR CASE WHEN $2 = '' THEN cardinality(p.tags) = 0 ELSE EXISTS (SELECT 1 FROM unnest(p.tags) t WHERE lower(t) = lower($2)) END)
            ) AS in_patch
     FROM map_features f
-    WHERE f.map_id = $1 AND f.kind = 'plant' AND f.status = 'active' AND f.deleted_at IS NULL AND (f.variant_id IS NULL OR f.variant_id IN (SELECT id FROM map_variants WHERE CASE WHEN $3::bigint IS NULL THEN retained ELSE id = $3::bigint END))
+    WHERE f.map_id = $1 AND f.kind = 'plant' AND f.status = 'active' AND f.deleted_at IS NULL AND NOT #{MapFeature::Neighbour::SQL_F} AND (f.variant_id IS NULL OR f.variant_id IN (SELECT id FROM map_variants WHERE CASE WHEN $3::bigint IS NULL THEN retained ELSE id = $3::bigint END))
       AND ($2::text IS NULL OR CASE WHEN $2 = '' THEN cardinality(f.tags) = 0 ELSE EXISTS (SELECT 1 FROM unnest(f.tags) t WHERE lower(t) = lower($2)) END)
     ORDER BY f.id
   SQL

@@ -1,6 +1,9 @@
 require "test_helper"
 
 class Maps::PlantPalettesControllerTest < ActionDispatch::IntegrationTest
+  # Plants of the project stand inside the map's boundary; outside it they are the neighbour's.
+  def point(lng: 4.906, lat: 50.341) = super
+
   setup do
     @map = maps(:ahinvaux)
     @apple = plant_species(:apple)

@@ -8,7 +8,7 @@ import type { PointTool } from '@/map/editor/draw'
  * feature whose shape is being edited. Shared by the toolbar, the
  * inspector section, the layers panel and the exports.
  */
-export type DrawingTool = 'draw' | 'zone' | 'bubble' | 'measure' | 'sketch' | 'shape' | null
+export type DrawingTool = 'draw' | 'zone' | 'bubble' | 'measure' | 'sketch' | 'lasso' | 'shape' | null
 
 export type DrawingState = {
   mapId: number | null

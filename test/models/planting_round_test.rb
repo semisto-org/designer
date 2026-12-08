@@ -10,7 +10,7 @@ class PlantingRoundTest < ActiveSupport::TestCase
   end
 
   def plant!(planted_on: nil, precision: nil)
-    @map.features.create!(layer: "plants", kind: "plant", geometry: point,
+    @map.features.create!(layer: "plants", kind: "plant", geometry: point(lng: 4.906, lat: 50.341),
                           properties: { "species_id" => @apple.id, "planted_on" => planted_on, "planted_on_precision" => precision }.compact)
   end
 

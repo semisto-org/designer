@@ -24,7 +24,7 @@ export function fold(text: string): string {
   return out
 }
 
-function words(query: string): string[] {
+export function words(query: string): string[] {
   return fold(query).split(/[\s,'’-]+/).filter(Boolean)
 }
 
@@ -55,7 +55,7 @@ function isSubsequence(needle: string, haystack: string) {
 
 // A loose match: the initials (« jfg » for Jardin-forêt de Gembloux), or a
 // word typed with one slip (« walhian », « gemblou »).
-function looselyFound(term: string, text: string): boolean {
+export function looselyFound(term: string, text: string): boolean {
   const parts = text.split(/[^\p{L}\p{N}]+/u).filter(Boolean)
   if (term.length >= 2 && isSubsequence(term, parts.map((part) => part[0]).join(''))) return true
   if (term.length < 4) return false
@@ -77,7 +77,7 @@ function rank(map: SwitcherMap, query: string, terms: string[]): number | null {
   return 3
 }
 
-function escape(text: string) {
+export function escape(text: string) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }
 

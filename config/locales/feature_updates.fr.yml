@@ -19,6 +19,7 @@ fr:
     show_items: "Voir les éléments"
     hide_items: "Masquer les éléments"
     focus: "Voir sur la carte"
+    show_on_map: "Les montrer sur la carte, le reste en retrait"
     accept: "Accepter"
     reject: "Refuser"
     adjust: "Ajuster"

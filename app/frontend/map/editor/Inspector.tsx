@@ -1,4 +1,4 @@
-import { ChevronRight, Copy, CopyCheck, Trash2, X } from 'lucide-react'
+import { ChevronRight, Copy, CopyCheck, Focus, Trash2, X } from 'lucide-react'
 import clsx from 'clsx'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Button } from '@/components/ui/Button'
@@ -10,6 +10,8 @@ import { requestMove } from '@/map/selection/move'
 import { elementFor } from '@/map/drawing/catalog'
 import { featureName } from '@/map/earthworks/model'
 import { measure } from '@/map/editor/measure'
+import { canIsolate, idsInside } from '@/map/focus/isolate'
+import { focusStore } from '@/map/focus/store'
 import { INSPECTOR_SECTIONS } from '@/map/panels'
 import { ZoneCard } from '@/map/layout/ZoneLayer'
 import { PRIORITY } from '@/map/layout/zones'
@@ -140,6 +142,23 @@ export function Inspector({ feature, frame = 'map', lead }: { feature: MapFeatur
           </SheetFold>
         )}
         {folded && sections.filter((s) => (s.order ?? 50) >= 60).map((s) => <s.component key={s.id} feature={feature} />)}
+        {/* Eric (December 2026): a bed on its own, the rest of the map a ghost, to place its plants precisely (map/focus). */}
+        {frame === 'map' && canIsolate(feature) && (
+          <Button
+            variant="ghost"
+            size="sm"
+            title={t('focus.isolate_hint')}
+            onClick={() => focusStore.set({
+              ids: idsInside(editor.features, feature),
+              label: p.name || t(`editor.kinds.${p.kind}`),
+              strength: 'isolate',
+              anchorId: p.id,
+            })}
+          >
+            <Focus className="h-4 w-4" aria-hidden />
+            {t('focus.isolate')}
+          </Button>
+        )}
         {/* Picking several to move them together needs the map. */}
         {editor.canEdit && frame === 'map' && (
           <Button
