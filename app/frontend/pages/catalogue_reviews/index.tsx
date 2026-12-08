@@ -70,6 +70,8 @@ function formatValue(field: string, value: unknown): string {
   if (field.endsWith('_m')) return metres(Number(value))
   if (field === 'min_temperature_c') return t('plants.units.celsius', { value: formatDecimal(Number(value)) })
   if (field === 'hardiness_zone') return t('plants.units.zone', { zone: String(value) })
+  if (field === 'chill_hours') return t('plants.units.chill_hours', { value: String(value) })
+  if (field === 'growing_degree_days') return t('plants.units.degree_days', { value: String(value) })
   if (RATING_FIELDS.includes(field)) return t('plants.units.rating', { value: String(value) })
   if (field.endsWith('_years') || field.endsWith('_year')) return t('plants.units.years', { count: Number(value) })
   const facet = translations(`plants.vocabulary.${field}`)

@@ -13,6 +13,8 @@ nl:
       value: De juiste waarde
       value_metres: De juiste waarde, in meter
       value_zone: De juiste zone (1 tot 13)
+      value_chill_hours: Kou-uren tussen 0 en 7 °C die de boom nodig heeft
+      value_growing_degree_days: Graaddagen (basis 10 °C) die hij nodig heeft om te rijpen
       note: Waarom, of waar je het vandaan hebt
       note_required: Zeg wat er niet klopt
       note_placeholder: Bij mij wordt ze niet hoger dan 60 cm, in de schaduw van een haag…
@@ -29,6 +31,8 @@ nl:
         height_max_m: Hoogte volgroeid (maximum)
         spread_max_m: Breedte volgroeid (maximum)
         hardiness_zone: Winterhardheidszone
+        chill_hours: Koudebehoefte
+        growing_degree_days: Warmte om te rijpen
         other: Iets anders
       review:
         title: Voorgestelde correcties

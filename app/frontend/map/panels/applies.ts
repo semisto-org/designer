@@ -99,3 +99,6 @@ export function appliesToTracing(feature: MapFeature): boolean {
   // A bubble's functions; the sheet choice of notes and zones left with the sheets' card.
   return p.kind === 'bubble'
 }
+
+// Risks (« Risques extrêmes »): any element of the drawing may be named by one; trees also show their fall circle.
+export const appliesToRisks = (feature: MapFeature) => feature.properties.status === 'active' && !['notes', 'drawings'].includes(String(feature.properties.layer))

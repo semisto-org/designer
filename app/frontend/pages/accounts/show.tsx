@@ -1,6 +1,6 @@
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react'
 import { type ReactNode, useRef, useState } from 'react'
-import { Bell, Briefcase, Camera, CreditCard, KeyRound, LogOut, Mail, Receipt, Smartphone, Sprout, Sparkles, Trash2, Video } from 'lucide-react'
+import { Bell, Briefcase, Camera, CreditCard, KeyRound, LogOut, Mail, Receipt, Smartphone, Snowflake, Sprout, Sparkles, Trash2, Video } from 'lucide-react'
 import { HelpButton } from '@/components/help/HelpButton'
 import { DocumentThemeLink } from '@/components/documents/DocumentThemeLink'
 import { LanguageSwitch } from '@/components/LanguageSwitch'
@@ -149,6 +149,16 @@ function NotificationsCard({ initial }: { initial: NotificationPreferences }) {
     }
   }
 
+  async function stopFrost(mapId: number) {
+    try {
+      await api(`/maps/${mapId}/frost_alert`, { method: 'DELETE' })
+      setPrefs((p) => ({ ...p, frostAlerts: (p.frostAlerts ?? []).filter((x) => x.mapId !== mapId) }))
+      toast(t('climate.frost_alert.stopped'), { tone: 'success' })
+    } catch {
+      toast(t('notifications.preferences.error'), { tone: 'error' })
+    }
+  }
+
   return (
     <section id="notifications" className="scroll-mt-20">
     <Card>
@@ -173,6 +183,20 @@ function NotificationsCard({ initial }: { initial: NotificationPreferences }) {
           </li>
         ))}
       </ul>
+      <h3 className="mt-5 flex items-center gap-2 text-sm font-semibold text-loam-900"><Snowflake className="h-4 w-4 text-loam-400" aria-hidden="true" />{t('climate.frost_alert.account_title')}</h3>
+      {(prefs.frostAlerts ?? []).length === 0 ? (
+        <p className="mt-1 text-sm text-loam-500">{t('climate.frost_alert.account_empty')}</p>
+      ) : (
+        <ul className="mt-2 divide-y divide-dashed divide-loam-200">
+          {(prefs.frostAlerts ?? []).map((alert) => (
+            <li key={alert.mapId} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
+              <a href={`/maps/${alert.mapId}`} className="min-w-0 flex-1 truncate text-sm font-medium text-loam-900 hover:text-prune-700">{alert.mapName}</a>
+              <span className="text-sm text-loam-500">{t('climate.frost_alert.days', { count: alert.daysAhead })}</span>
+              <Button variant="ghost" size="sm" onClick={() => void stopFrost(alert.mapId)}>{t('climate.frost_alert.stop')}</Button>
+            </li>
+          ))}
+        </ul>
+      )}
     </Card>
     </section>
   )

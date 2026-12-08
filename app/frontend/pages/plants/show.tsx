@@ -10,7 +10,7 @@ import { SpeciesSheetPhoto } from '@/components/plants/SpeciesPhoto'
 import { SpeciesTags } from '@/components/plants/SpeciesTags'
 import { SuggestCorrection, type CorrectionOptions } from '@/components/plants/SuggestCorrection'
 import { countryNames, formatDecimal, metres, strataLabel, vocab } from '@/components/plants/format'
-import { t } from '@/lib/i18n'
+import { formatNumber, t } from '@/lib/i18n'
 import { STRATA_COLORS } from '@/map/plants/strata'
 import { AUTUMN_COLORS, BARK_COLORS, FLOWER_COLORS, FOLIAGE_TONES, FRUIT_COLORS } from '@/relief/plantLook'
 import type { CatalogueRegion, LookTrait, ObservationStats, Provenance, SharedPlace, SpeciesPlantings, SpeciesSheet } from '@/types/plants'
@@ -137,6 +137,8 @@ export default function PlantShow({ species: s, observations, plantings, region,
             <Row label={t('plants.fields.hardiness_zone')} value={s.hardinessZone && t('plants.units.zone', { zone: s.hardinessZone })} provenance={p('hardiness_zone')} />
             <Row label={t('plants.fields.min_temperature_c')} value={s.minTemperatureC == null ? null : t('plants.units.celsius', { value: formatDecimal(s.minTemperatureC) })} provenance={p('min_temperature_c')} />
             <Row label={t('plants.fields.exposures')} value={list('exposures', s.exposures)} provenance={p('exposures')} />
+            <Row label={t('plants.fields.chill_hours')} value={s.chillHours == null ? null : t('plants.units.chill_hours', { value: formatNumber(s.chillHours) })} provenance={p('chill_hours')} />
+            <Row label={t('plants.fields.growing_degree_days')} value={s.growingDegreeDays == null ? null : t('plants.units.degree_days', { value: formatNumber(s.growingDegreeDays) })} provenance={p('growing_degree_days')} />
           </Section>
           <Section list title={t('plants.show.sections.soil')}>
             <Row label={t('plants.fields.soil_moisture')} value={list('soil_moisture', s.soilMoisture)} provenance={p('soil_moisture')} />
@@ -209,6 +211,8 @@ export default function PlantShow({ species: s, observations, plantings, region,
                   {v.fertility && <span className="text-loam-600">{vocab('fertility', v.fertility)} <ProvenanceBadge provenance={v.provenance.fertility} /></span>}
                   {v.tasteRating != null && <span className="text-loam-600">{t('plants.fields.taste_rating')} {t('plants.units.rating', { value: v.tasteRating })} <ProvenanceBadge provenance={v.provenance.tasteRating} /></span>}
                   {v.ripening && <span className="text-loam-600">{t('plants.fields.ripening')} : {v.ripening} <ProvenanceBadge provenance={v.provenance.ripening} /></span>}
+                  {v.chillHours != null && <span className="text-loam-600">{t('plants.fields.chill_hours')} : {t('plants.units.chill_hours', { value: formatNumber(v.chillHours) })} <ProvenanceBadge provenance={v.provenance.chillHours} /></span>}
+                  {v.growingDegreeDays != null && <span className="text-loam-600">{t('plants.fields.growing_degree_days')} : {t('plants.units.degree_days', { value: formatNumber(v.growingDegreeDays) })} <ProvenanceBadge provenance={v.provenance.growingDegreeDays} /></span>}
                   {v.productivity && <span className="text-loam-600">{t('plants.fields.productivity')} : {v.productivity}</span>}
                   {v.diseaseResistance && <span className="text-loam-600">{t('plants.fields.disease_resistance')} : {v.diseaseResistance}</span>}
                   {v.uses.length > 0 && <span className="text-loam-600">{t('plant_harvests.advice.good_for', { uses: v.uses.map((u) => t(`plant_harvests.advice.variety_uses.${u}`)).join(', ') })} <ProvenanceBadge provenance={v.provenance.uses} /></span>}

@@ -1,0 +1,8 @@
+<p><%= t(".body", day: @day, temp: @temp, map: @map.name) %></p>
+<% if @details.any? %>
+<ul>
+<% @details.each do |line| %><li><%= line %></li><% end %>
+</ul>
+<% end %>
+<p><a href="<%= @url %>" style="display:inline-block;padding:12px 20px;background:#5b5781;color:#fff;border-radius:999px;text-decoration:none;font-weight:600"><%= t(".button") %></a></p>
+<p style="color:#6b6257;font-size:13px"><%= t(".footer", days: @alert.days_ahead) %></p>

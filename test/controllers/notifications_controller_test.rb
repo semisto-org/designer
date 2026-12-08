@@ -26,7 +26,7 @@ class NotificationsControllerTest < ActionDispatch::IntegrationTest
     sign_in_as @michael
     patch "/notification_preference", params: { app: false, push: "false" }, as: :json
     assert_response :success
-    assert_equal({ "app" => false, "email" => true, "push" => false, "phones" => 0 }, json)
+    assert_equal({ "app" => false, "email" => true, "push" => false, "phones" => 0, "frostAlerts" => [] }, json)
     patch "/notification_preference", params: { email: false }, as: :json
     assert_not @michael.reload.comment_emails
     assert @michael.reload.chat_notify_app == false

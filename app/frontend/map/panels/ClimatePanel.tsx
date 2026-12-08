@@ -2,6 +2,7 @@ import { PenLine, RefreshCw } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { CurrentClimate } from '@/components/climate/CurrentClimate'
+import { FrostAlertToggle } from '@/components/climate/FrostAlertToggle'
 import { Forecast } from '@/components/climate/Forecast'
 import { FutureClimate } from '@/components/climate/FutureClimate'
 import { PlantChecks } from '@/components/climate/PlantChecks'
@@ -117,6 +118,7 @@ export default function ClimatePanel() {
       )}
       {'available' in plants && plants.available && <PlantChecks block={plants} scenario={scenario} />}
       <Forecast report={report.capabilities.forecast ? forecast : null} loading={forecastLoading} />
+      {report.capabilities.forecast && <FrostAlertToggle mapId={Number(mapId)} />}
       <WeatherStationsSection />
       <Sources sources={report.sources} note={current.note} current={current} projections={shownProjections} />
     </div>

@@ -19,6 +19,7 @@ class NotificationPreferencesController < ApplicationController
   end
 
   def self.preferences(user)
-    { app: user.chat_notify_app, email: user.comment_emails, push: user.chat_notify_push, phones: user.push_devices.count }
+    { app: user.chat_notify_app, email: user.comment_emails, push: user.chat_notify_push, phones: user.push_devices.count,
+      frostAlerts: user.frost_alerts.includes(:map).order(:id).map(&:as_json) }
   end
 end

@@ -1,0 +1,119 @@
+nl:
+  risks:
+    kinds:
+      fire: Vuur
+      frost: Vorst
+      wind: Wind
+      rain: Hevige regen
+      power_line: Elektriciteitslijn
+      tree_fall: Omvallende boom
+      chill: Te zachte winters
+    panel:
+      title: Extreme risico's
+      intro: "Wat vuur, vorst, wind, hevige regen, een elektriciteitslijn of een omvallende boom deze plek zouden kunnen aandoen, gelezen uit wat getekend is. Elk risico zegt waar je moet gaan kijken en wat te doen."
+      todo: "Wat te doen:"
+      show: Toon het me
+      show_on_map: Pictogrammen op de kaart
+      show_on_map_hint: "Een pictogram per risico, ook met het paneel dicht. Tik erop om het risico te lezen."
+      perimeters: Veiligheidszones
+      perimeters_hint: "De cirkel die elke boom zou bereiken als hij omvalt, op zijn hoogte op het gekozen moment van de tijdlijn, en de strook die vrij moet blijven rond zones met brandgevaar."
+      networks_hidden: "Elektriciteitslijnen worden gelezen als de laag Netwerken getoond wordt."
+      load_error: "De risico's konden niet gelezen worden."
+      retry: Opnieuw proberen
+      loading: "Risico's lezen…"
+      empty_title: Geen risico gevonden in wat getekend is
+      empty_why: "Markeer een zone die makkelijk brandt (Bodemgebruik › Brandgevaar), teken de sectoren vuur, vorst en overstroming, geef bovengrondse elektriciteitslijnen een hoogte: Terranova zegt wat ze bedreigen."
+      outdoors: "Deze risico's worden uit de tekening gelezen, niet op het terrein: ga ze elk ter plaatse bekijken, op een dag met wind, vorst of onweer."
+    section:
+      title: Risico's
+      fall: "Als hij omvalt, bereikt hij %{value} rond zich."
+      fall_growing: "Als hij omvalt, bereikt hij vandaag %{today} en volgroeid %{adult}: de twee cirkels op de kaart."
+      not_planted: niets (nog niet geplant)
+      corridor: "Lijn op %{height}: %{clearance} vrije strook aan elke kant, als band op de kaart."
+    severity:
+      high: Aanpakken
+      watch: In het oog houden
+    fire:
+      zone:
+        title: "%{name} kan branden"
+        why: "Deze zone is gemarkeerd met brandgevaar: een strook van %{buffer} m rondom blijft vrij."
+        why_buildings: "Deze zone is gemarkeerd met brandgevaar; in haar strook van %{buffer} m: %{names}."
+        todo: "Ga de strook van %{buffer} m bekijken: gemaaid gras, geen dood hout of brandhout tegen de muren, een poel of een haag van weinig brandbare loofbomen tussen de zone en de gebouwen."
+      sector:
+        unnamed: vuursector
+        title: "Vuur vanuit %{name}"
+        why: "Er is een vuursector getekend: langs die kant zou een brand aankomen."
+        todo: "Houd aan die kant weinig brandbare planten (loofbomen, groene hagen), een gemaaide zone en bereikbaar water."
+    frost:
+      sector:
+        unnamed: vorstzak
+        title: "Vorst: %{name}"
+        why: "Koude nachtlucht hoopt zich hier op: de vorst valt er vroeger en strenger dan elders."
+        todo: "Plant er geen vroege bloeiers (abrikoos, perzik, amandel); maak een doorgang zodat de koude lucht lager kan wegstromen."
+      plants:
+        title:
+          one: "%{count} plant loopt vorstgevaar"
+          other: "%{count} planten lopen vorstgevaar"
+        why: "De strengste kou van de plek (%{min} °C) is meer dan %{names} verdraagt."
+        todo: "Kies een andere soort of variëteit, of plant ze op een warme plek: tegen een zuidmuur, onder een bladerdak."
+    wind:
+      cold_wind:
+        title:
+          one: "%{count} boom staat bloot aan de koude voorjaarswind"
+          other: "%{count} bomen staan bloot aan de koude voorjaarswind"
+        why: "Nog geen haag beschermt ze tegen de koude wind die de bloesems verschroeit: %{names}."
+      wind:
+        title:
+          one: "%{count} boom staat bloot aan de overheersende wind"
+          other: "%{count} bomen staan bloot aan de overheersende wind"
+        why: "Nog geen haag beschermt ze tegen de overheersende wind: %{names}."
+      todo: "Een windhaag beschut over ongeveer tien keer haar hoogte: teken ze aan de windkant en ga de wind ter plaatse voelen op een dag met noordoostenwind."
+    rain:
+      pond:
+        title: "%{name} zonder overloop"
+        why: "Er is geen noodoverloop of overloopbuis geplaatst: bij een zware onweersbui stroomt het water over het laagste punt van de oever en kan het die wegspoelen."
+        todo: "Plaats een « Noodoverloop » op het overlooppunt en bescherm die met stenen; kijk waar het water daarna heen gaat."
+      sector:
+        unnamed: overstroming
+        title: "Hevige regen: %{name}"
+        why: "Er is een overstromingssector getekend: daar komt het water bij zware onweersbuien."
+        todo: "Vertraag het water stroomopwaarts (wadi’s, hagen op taluds) en houd een doorgang vrij zodat het zonder schade kan passeren."
+    power_line:
+      title: "%{name} onder %{line}"
+      why_existing: "Hij is al %{height} m hoog voor een lijn op %{line} m, op %{distance} m van het tracé."
+      why_year: "Hij bereikt de hoogte van de lijn (%{line} m) rond %{year}; volgroeid wordt hij %{adult} m, op %{distance} m van het tracé."
+      why: "Volgroeid wordt hij %{adult} m voor een lijn op %{line} m, op %{distance} m van het tracé."
+      todo: "Kies een soort die onder de lijn blijft, houd hem laag (hakhout, knotboom) of verplaats hem buiten de vrije strook."
+    tree_fall:
+      title:
+        one: "Een boom zou op %{name} kunnen vallen"
+        other: "%{count} bomen zouden op %{name} kunnen vallen"
+      detail: "%{name}: %{height} m op %{distance} m"
+      detail_year: "%{name}: volgroeid %{height} m op %{distance} m, groot genoeg om het rond %{year} te raken"
+      todo: "Houd een afstand van minstens de volgroeide hoogte aan, of kies een lage snoeivorm; laat oude bomen nakijken."
+    chill:
+      chill:
+        title:
+          one: "%{name}: te zachte winters sinds %{count} jaar"
+          other: "%{name}: te zachte winters sinds %{count} jaar"
+        why: "Hij heeft %{need} kou-uren (tussen 0 en 7 °C) nodig om goed te bloeien; de winter van %{year} gaf er maar %{value}, en %{short} van de laatste %{of} winters kwamen tekort."
+        todo: "Kies liever een variëteit met een lage koudebehoefte; volg de bloei in het voorjaar en noteer die in het logboek."
+      warmth:
+        title:
+          one: "%{name}: te koele zomers sinds %{count} jaar"
+          other: "%{name}: te koele zomers sinds %{count} jaar"
+        why: "Hij heeft %{need} graaddagen (basis 10 °C) nodig om te rijpen; %{year} gaf er maar %{value}, en %{short} van de laatste %{of} jaren kwamen tekort."
+        todo: "Plant hem op de warmste plek (tegen een zuidmuur) of kies een vroegere variëteit."
+    watch:
+      title:
+        one: "Een nieuw risico op « %{map} »"
+        other: "%{count} nieuwe risico’s op « %{map} »"
+  risk_mailer:
+    new_risks:
+      subject:
+        one: "Een nieuw risico op « %{map} »"
+        other: "%{count} nieuwe risico’s op « %{map} »"
+      intro: "Wat er op « %{map} » veranderde, brengt een risico aan het licht om te bekijken:"
+      todo: "Wat te doen:"
+      button: Bekijk de risico’s van de kaart
+      footer: "Je krijgt dit bericht omdat je de ontwerper van deze kaart bent. Terranova leest de risico’s elke nacht opnieuw als de tekening veranderde."

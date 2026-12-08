@@ -194,4 +194,7 @@ export type MetaTag = {
   [attribute: string]: unknown
 }
 
-export type NotificationPreferences = { app: boolean; email: boolean; push: boolean; phones: number }
+/** « Me prévenir du gel » on one map (FrostAlert#as_json). */
+export type FrostAlertData = { mapId: number; mapName: string; daysAhead: number }
+
+export type NotificationPreferences = { app: boolean; email: boolean; push: boolean; phones: number; frostAlerts?: FrostAlertData[] }

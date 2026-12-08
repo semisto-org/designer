@@ -8,7 +8,9 @@ class PlantCorrection < ApplicationRecord
   # What a correction can change, and how its value is read.
   SINGLE_FIELDS = %w[strata plant_type life_cycle foliage_type].freeze
   NUMBER_FIELDS = %w[height_max_m spread_max_m].freeze
-  FIELDS = [ "common_name", *SINGLE_FIELDS, *NUMBER_FIELDS, "hardiness_zone", "other" ].freeze
+  # What a fruit tree needs of the climate (K02): whole hours and degree days.
+  INTEGER_FIELDS = { "chill_hours" => PlantSpecies::CHILL_HOURS, "growing_degree_days" => PlantSpecies::DEGREE_DAYS }.freeze
+  FIELDS = [ "common_name", *SINGLE_FIELDS, *NUMBER_FIELDS, "hardiness_zone", *INTEGER_FIELDS.keys, "other" ].freeze
   STATUSES = %w[pending accepted rejected].freeze
   ORIGINS = %w[web ai].freeze
 
@@ -67,8 +69,8 @@ class PlantCorrection < ApplicationRecord
       self.proposed_value = proposed_value.to_s.squish.presence if field == "common_name"
       if NUMBER_FIELDS.include?(field)
         self.proposed_value = Float(proposed_value.to_s.tr(",", "."), exception: false)
-      elsif field == "hardiness_zone"
-        self.proposed_value = Integer(proposed_value.to_s.strip, exception: false)
+      elsif field == "hardiness_zone" || INTEGER_FIELDS.key?(field)
+        self.proposed_value = Integer(proposed_value.to_s.strip.delete("   "), exception: false)
       end
     end
 
@@ -80,6 +82,7 @@ class PlantCorrection < ApplicationRecord
       when *SINGLE_FIELDS then self.class.keys_for(field).include?(proposed_value)
       when *NUMBER_FIELDS then proposed_value.is_a?(Float) && proposed_value.positive? && proposed_value < 200
       when "hardiness_zone" then proposed_value.is_a?(Integer) && proposed_value.between?(1, 13)
+      when *INTEGER_FIELDS.keys then proposed_value.is_a?(Integer) && INTEGER_FIELDS[field].cover?(proposed_value) && proposed_value.positive?
       end
       errors.add(:proposed_value, :invalid) unless ok
     end

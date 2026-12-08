@@ -1,7 +1,7 @@
-import { Camera, Waypoints, Compass, Target, Shovel, FileImage, Files, ClipboardList, CloudSun, Droplets, Eye, FlaskConical, FolderLock, Globe, Handshake, Layers3, ListChecks, Map as MapIcon, MapPinned, Mountain, Route, ShieldAlert, Sprout, Sun, TriangleAlert } from 'lucide-react'
+import { Camera, Waypoints, Compass, Target, Shovel, FileImage, Files, ClipboardList, CloudSun, Droplets, Eye, FlaskConical, FolderLock, Globe, Handshake, Layers3, ListChecks, Map as MapIcon, MapPinned, Mountain, Flame, Route, ShieldAlert, Sprout, Sun, TriangleAlert } from 'lucide-react'
 import { Apple, Archive, GitBranch, Presentation, Spline, Trees } from 'lucide-react'
 import { isAnnotationLayer } from '@/map/scenario'
-import { appliesToCatchment, appliesToEarthworks, appliesToElement, appliesToFruitStore, appliesToGpsPoint, appliesToInfiltration, appliesToOverflow, appliesToElementGuide, appliesToKeyline, appliesToLinks, appliesToPhase, appliesToProjectState, appliesToStorm, appliesToTracing, appliesToVariant, appliesToZone } from '@/map/panels/applies'
+import { appliesToCatchment, appliesToEarthworks, appliesToElement, appliesToFruitStore, appliesToGpsPoint, appliesToInfiltration, appliesToOverflow, appliesToElementGuide, appliesToKeyline, appliesToLinks, appliesToPhase, appliesToProjectState, appliesToRisks, appliesToStorm, appliesToTracing, appliesToVariant, appliesToZone } from '@/map/panels/applies'
 import { deferred } from '@/map/panels/deferred'
 import { isSector } from '@/map/sectors/SectorsOverlay'
 import { isLinkable as appliesToWaterSource } from '@/map/water/store'
@@ -60,6 +60,7 @@ import TransferNotice from '@/transfer/TransferNotice'
 import PlanImagesOverlay from '@/map/plan_images/PlanImagesOverlay'
 import EarthworksOverlay from '@/map/earthworks/EarthworksOverlay'
 import DownspoutZonesOverlay from '@/map/water/DownspoutZonesOverlay'
+import RisksOverlay from '@/map/risks/RisksOverlay'
 import PresentationOverlay from '@/map/presentation/PresentationOverlay'
 import DrawnViewOverlay from '@/map/drawn/DrawnViewOverlay'
 import PlaceMarginOverlay from '@/map/drawn/PlaceMarginOverlay'
@@ -78,6 +79,7 @@ export const PANELS: EditorPanel[] = [
   { id: 'relief', label: 'relief.panel', icon: Mountain, group: 'observe', component: deferred(() => import('@/map/panels/ReliefPanel')), order: 30, essential: true },
   { id: 'sun', label: 'sun.panel_title', icon: Sun, group: 'observe', component: deferred(() => import('@/map/sun/SunPanel')), order: 35, essential: true },
   { id: 'sectors', label: 'sectors.panel_title', icon: Compass, group: 'observe', component: deferred(() => import('@/map/sectors/SectorsPanel')), order: 37 },
+  { id: 'risks', label: 'risks.panel.title', icon: Flame, group: 'observe', component: deferred(() => import('@/map/risks/RisksPanel')), order: 38 },
   { id: 'climate', label: 'climate.panel_title', icon: CloudSun, group: 'observe', component: deferred(() => import('@/map/panels/ClimatePanel')), order: 40 },
   { id: 'site-rules', label: 'site_rules.panel_title', icon: ShieldAlert, group: 'observe', component: deferred(() => import('@/map/site_rules/SiteRulesPanel')), order: 50 },
   { id: 'soil', label: 'soil.panel_label', icon: FlaskConical, group: 'observe', component: deferred(() => import('@/map/soil/SoilPanel')), order: 60 },
@@ -145,6 +147,7 @@ export const INSPECTOR_SECTIONS: InspectorSection[] = [
   { id: 'earthworks', applies: appliesToEarthworks, component: deferred(() => import('@/map/earthworks/EarthworksSection'), 'none'), order: 25 },
   { id: 'catchment', applies: appliesToCatchment, component: deferred(() => import('@/map/water/CatchmentSection'), 'none'), order: 24 },
   { id: 'element-guide', applies: appliesToElementGuide, component: deferred(() => import('@/map/drawing/ElementGuide'), 'none'), order: 20.1 },
+  { id: 'risks', applies: appliesToRisks, component: deferred(() => import('@/map/risks/RiskSection'), 'none'), order: 21.6 },
   { id: 'overflow', applies: appliesToOverflow, component: deferred(() => import('@/map/water/OverflowSection'), 'none'), order: 23.6 },
   { id: 'water-links', applies: appliesToLinks, component: deferred(() => import('@/map/water/LinksSection'), 'none'), order: 23.5 },
   { id: 'infiltration', applies: appliesToInfiltration, component: deferred(() => import('@/map/water/InfiltrationSection'), 'none'), order: 18 },
@@ -216,6 +219,7 @@ export const OVERLAYS: EditorSlot[] = [
   { id: 'earthworks', component: EarthworksOverlay, order: 12 },
   { id: 'downspout-zones', component: DownspoutZonesOverlay, order: 12.5 },
   { id: 'sectors', component: SectorsOverlay, order: 13 },
+  { id: 'risks', component: RisksOverlay, order: 13.5 },
   { id: 'presentation', component: PresentationOverlay, order: 95 },
   { id: 'drawn-view', component: DrawnViewOverlay, order: 96 },
   { id: 'design-phase', component: PhaseOverlay, order: 98 },

@@ -199,6 +199,8 @@ nl:
       toxic_for: Giftig voor
       maturity_years: Volwassen leeftijd
       production_start_year: Begin van de productie
+      chill_hours: Koudebehoefte
+      growing_degree_days: Warmte om te rijpen
       taste_rating: Smaak
       productivity: Productiviteit
       ripening: Rijpheid van de vruchten
@@ -207,6 +209,8 @@ nl:
       metres: "%{value} m"
       metres_range: "%{min} tot %{max} m"
       celsius: "%{value} °C"
+      chill_hours: "%{value} kou-uren (0 tot 7 °C)"
+      degree_days: "%{value} graaddagen (basis 10 °C)"
       rating: "%{value}/5"
       zone: Zone %{zone}
       years:

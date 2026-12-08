@@ -95,6 +95,26 @@ fr:
       plants_count:
         one: "%{count} espèce de ta carte attend sa vérification."
         other: "%{count} espèces de ta carte attendent leur vérification."
+    frost_alert:
+      title: "Gel annoncé · %{map}"
+      body: "Gel annoncé %{day} (%{temp} °C)."
+      animals:
+        one: "Les animaux : foin et eau qui gèle (%{names})."
+        other: "Les %{count} animaux : foin et eau qui gèle (%{names})."
+      bring_in: "À rentrer : %{names}."
+      plants: "Sous leur seuil de froid : %{names}."
+      subscribe: "Me prévenir du gel"
+      subscribed: "Je suis prévenu·e du gel %{count} jours avant"
+      days_label: "Combien de jours avant ?"
+      days:
+        one: "%{count} jour avant"
+        other: "%{count} jours avant"
+      hint: "Sur ton téléphone si l'app y est installée, sinon par e-mail. Une seule fois par épisode de gel."
+      stop: "Ne plus me prévenir"
+      saved: "C'est noté : tu seras prévenu·e du gel."
+      stopped: "Tu ne seras plus prévenu·e du gel pour cette carte."
+      account_title: "Alertes gel"
+      account_empty: "Aucune pour l'instant. Dans une carte, panneau Climat, « Me prévenir du gel »."
     frost_push:
       body: "Gel annoncé %{day} (%{temp} °C) : rentre %{names}."
       more: "%{names} et %{count} autres"
@@ -446,3 +466,9 @@ fr:
         value: "Valeur"
         "yes": "Oui"
         "no": "Non"
+  frost_alert_mailer:
+    coming:
+      subject: "Gel annoncé %{day} · %{map}"
+      body: "Du gel est annoncé %{day} (%{temp} °C) sur « %{map} »."
+      button: "Ouvrir la carte"
+      footer: "Tu reçois ce message parce que tu as demandé à être prévenu·e du gel %{days} jours avant. Pour l'arrêter : panneau Climat de la carte, ou Mon compte › Notifications."

@@ -25,7 +25,7 @@ class Maps::WindsControllerTest < ActionDispatch::IntegrationTest
     lat, lng = Providers::Era5Land.cell(50.341, 4.9075)
     rose = { "year" => { "prevailing_deg" => 247.5, "sectors" => [] }, "seasons" => {}, "cold_spring" => { "prevailing_deg" => 45.0 }, "strong" => {}, "hours" => 10, "directions" => 16 }
     ObservedClimate.create!(cell_lat: lat, cell_lng: lng, first_year: 1995, last_year: 2024, status: "ready", computed_at: Time.current,
-                            indicators: { "years" => 30, "months" => [], "wind" => rose })
+                            indicators: { "years" => 30, "months" => [], "wind" => rose, "chill" => { "winters" => {} } })
     sign = @map.features.create!(layer: "notes", kind: "season_sign", geometry: point(lng: 4.906, lat: 50.34),
                                  properties: { "sign" => "wind_exposed", "wind_from_deg" => 252.4, "observed_at" => "2026-11-12" })
     @map.features.create!(layer: "notes", kind: "season_sign", geometry: point(lng: 4.906, lat: 50.34), properties: { "sign" => "puddle" })

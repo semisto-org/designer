@@ -202,6 +202,8 @@ fr:
       toxic_for: "Toxique pour"
       maturity_years: "Âge adulte"
       production_start_year: "Entrée en production"
+      chill_hours: "Besoin en froid"
+      growing_degree_days: "Chaleur pour mûrir"
       taste_rating: "Goût"
       productivity: "Productivité"
       ripening: "Maturité des fruits"
@@ -210,6 +212,8 @@ fr:
       metres: "%{value} m"
       metres_range: "%{min} à %{max} m"
       celsius: "%{value} °C"
+      chill_hours: "%{value} h de froid (0 à 7 °C)"
+      degree_days: "%{value} degrés-jours (base 10 °C)"
       rating: "%{value}/5"
       zone: "Zone %{zone}"
       years:

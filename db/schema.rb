@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_08_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_231000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -544,6 +544,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_200000) do
     t.index ["external_form_id"], name: "index_form_responses_on_external_form_id"
     t.index ["map_document_id"], name: "index_form_responses_on_map_document_id"
     t.index ["map_id"], name: "index_form_responses_on_map_id"
+  end
+
+  create_table "frost_alerts", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "map_id", null: false
+    t.integer "days_ahead", default: 4, null: false
+    t.date "last_frost_on"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["map_id"], name: "index_frost_alerts_on_map_id"
+    t.index ["user_id", "map_id"], name: "index_frost_alerts_on_user_id_and_map_id", unique: true
+    t.index ["user_id"], name: "index_frost_alerts_on_user_id"
   end
 
   create_table "help_feedbacks", force: :cascade do |t|
@@ -1124,6 +1136,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_200000) do
     t.bigint "agent_enabled_by_id"
     t.string "design_phase_name"
     t.jsonb "budget_overrides", default: {}, null: false
+    t.string "risk_keys", array: true
+    t.datetime "risks_checked_at"
     t.index ["board_section_id"], name: "index_maps_on_board_section_id"
     t.index ["boundary"], name: "index_maps_on_boundary", using: :gist
     t.index ["lead_id"], name: "index_maps_on_lead_id"
@@ -1665,6 +1679,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_200000) do
     t.string "fruit_color"
     t.string "bark_color"
     t.string "autumn_color"
+    t.integer "chill_hours"
+    t.integer "growing_degree_days"
     t.index "lower((latin_name)::text)", name: "index_plant_species_on_lower_latin_name", unique: true
     t.index ["eco_services"], name: "index_plant_species_on_eco_services", using: :gin
     t.index ["exposures"], name: "index_plant_species_on_exposures", using: :gin
@@ -1710,6 +1726,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_200000) do
     t.integer "picking_month"
     t.integer "eating_from_month"
     t.integer "eating_until_month"
+    t.integer "chill_hours"
+    t.integer "growing_degree_days"
     t.index ["species_id"], name: "index_plant_varieties_on_species_id"
     t.index ["terranova_id"], name: "index_plant_varieties_on_terranova_id", unique: true
   end
@@ -2335,6 +2353,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_200000) do
   add_foreign_key "form_responses", "external_forms"
   add_foreign_key "form_responses", "map_documents", on_delete: :nullify
   add_foreign_key "form_responses", "maps", on_delete: :nullify
+  add_foreign_key "frost_alerts", "maps"
+  add_foreign_key "frost_alerts", "users"
   add_foreign_key "help_feedbacks", "users", on_delete: :nullify
   add_foreign_key "idempotent_requests", "users", on_delete: :cascade
   add_foreign_key "implementation_phases", "maps", on_delete: :cascade

@@ -93,6 +93,26 @@ nl:
       plants_count:
         one: "%{count} soort van je kaart wacht op controle."
         other: "%{count} soorten van je kaart wachten op controle."
+    frost_alert:
+      title: "Vorst verwacht · %{map}"
+      body: "Vorst verwacht op %{day} (%{temp} °C)."
+      animals:
+        one: "De dieren: hooi en water dat bevriest (%{names})."
+        other: "De %{count} dieren: hooi en water dat bevriest (%{names})."
+      bring_in: "Naar binnen halen: %{names}."
+      plants: "Onder hun koudegrens: %{names}."
+      subscribe: "Waarschuw me bij vorst"
+      subscribed: "Ik word %{count} dagen vooraf gewaarschuwd bij vorst"
+      days_label: "Hoeveel dagen vooraf?"
+      days:
+        one: "%{count} dag vooraf"
+        other: "%{count} dagen vooraf"
+      hint: "Op je telefoon als de app erop staat, anders per e-mail. Eén keer per vorstperiode."
+      stop: "Niet meer waarschuwen"
+      saved: "Genoteerd: je wordt gewaarschuwd bij vorst."
+      stopped: "Je wordt niet meer gewaarschuwd bij vorst voor deze kaart."
+      account_title: "Vorstwaarschuwingen"
+      account_empty: "Nog geen. In een kaart, paneel Klimaat, « Waarschuw me bij vorst »."
     frost_push:
       body: "Vorst verwacht %{day} (%{temp} °C): haal %{names} binnen."
       more: "%{names} en %{count} andere"
@@ -443,3 +463,9 @@ nl:
       someone: Iemand van het team
       clash: "%{name} heeft op hetzelfde moment dezelfde cijfers aangepast als jij: jouw invoer blijft staan, de rest van die wijzigingen ook."
       taken: "%{name} is tegelijk met jou aan dit plan begonnen: hier is die versie, neem je laatste invoer opnieuw over."
+  frost_alert_mailer:
+    coming:
+      subject: "Vorst verwacht op %{day} · %{map}"
+      body: "Er wordt vorst verwacht op %{day} (%{temp} °C) op « %{map} »."
+      button: "De kaart openen"
+      footer: "Je krijgt dit bericht omdat je gevraagd hebt %{days} dagen vooraf gewaarschuwd te worden bij vorst. Stoppen: paneel Klimaat van de kaart, of Mijn account › Meldingen."

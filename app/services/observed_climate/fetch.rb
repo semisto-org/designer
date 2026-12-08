@@ -55,6 +55,7 @@ class ObservedClimate
           wind = series.wind? ? Wind.new(series.each_wind_hour).as_json : nil
           # Stored even when missing, so that the cell is not computed again for it.
           indicators[:wind] = wind || { available: false }
+          indicators[:chill] = Chill.new(series.each_temperature, series.days).as_json
 
           @record.update!(status: "ready", indicators:, computed_at: Time.current, error: nil)
         end

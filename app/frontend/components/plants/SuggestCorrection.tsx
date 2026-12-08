@@ -5,8 +5,11 @@ import { Button } from '@/components/ui/Button'
 import { Dialog } from '@/components/ui/Dialog'
 import { Field, Input, Select, Textarea } from '@/components/ui/Field'
 import { metres, strataLabel, vocab } from '@/components/plants/format'
-import { t } from '@/lib/i18n'
+import { formatNumber, t } from '@/lib/i18n'
 import type { SpeciesSheet } from '@/types/plants'
+
+/** Whole numbers: what a fruit tree needs of the climate (K02). */
+const INTEGER_FIELDS = ['chill_hours', 'growing_degree_days']
 
 export type CorrectionOptions = { fields: string[]; choices: Record<string, string[]>; pending: number }
 
@@ -16,6 +19,8 @@ export function correctionValueLabel(field: string, value: unknown): string | nu
   if (field === 'strata') return strataLabel(String(value))
   if (field === 'height_max_m' || field === 'spread_max_m') return metres(Number(value))
   if (field === 'hardiness_zone') return t('plants.units.zone', { zone: String(value) })
+  if (field === 'chill_hours') return t('plants.units.chill_hours', { value: formatNumber(Number(value)) })
+  if (field === 'growing_degree_days') return t('plants.units.degree_days', { value: formatNumber(Number(value)) })
   if (field === 'common_name') return String(value)
   return vocab(field, String(value))
 }
@@ -30,6 +35,8 @@ function currentValue(s: SpeciesSheet, field: string): unknown {
     case 'height_max_m': return s.heightMaxM
     case 'spread_max_m': return s.spreadMaxM
     case 'hardiness_zone': return s.hardinessZone
+    case 'chill_hours': return s.chillHours
+    case 'growing_degree_days': return s.growingDegreeDays
     default: return null
   }
 }
@@ -86,7 +93,7 @@ export function SuggestCorrection({ species, options }: { species: SpeciesSheet;
             </Select>
           </Field>
           {field !== 'other' && (
-            <Field label={t(field.endsWith('_m') ? 'plants.corrections.value_metres' : field === 'hardiness_zone' ? 'plants.corrections.value_zone' : 'plants.corrections.value')}>
+            <Field label={t(field.endsWith('_m') ? 'plants.corrections.value_metres' : field === 'hardiness_zone' ? 'plants.corrections.value_zone' : INTEGER_FIELDS.includes(field) ? `plants.corrections.value_${field}` : 'plants.corrections.value')}>
               {choices ? (
                 <Select value={value} onChange={(e) => setValue(e.target.value)}>
                   <option value="" />
@@ -95,7 +102,15 @@ export function SuggestCorrection({ species, options }: { species: SpeciesSheet;
               ) : field === 'common_name' ? (
                 <Input value={value} maxLength={120} onChange={(e) => setValue(e.target.value)} />
               ) : (
-                <Input type="number" inputMode="decimal" min={field === 'hardiness_zone' ? 1 : 0.01} max={field === 'hardiness_zone' ? 13 : 199} step={field === 'hardiness_zone' ? 1 : 0.05} value={value} onChange={(e) => setValue(e.target.value)} />
+                <Input
+                  type="number"
+                  inputMode={field === 'hardiness_zone' || INTEGER_FIELDS.includes(field) ? 'numeric' : 'decimal'}
+                  min={field === 'hardiness_zone' || INTEGER_FIELDS.includes(field) ? 1 : 0.01}
+                  max={field === 'hardiness_zone' ? 13 : field === 'chill_hours' ? 3000 : field === 'growing_degree_days' ? 6000 : 199}
+                  step={field === 'hardiness_zone' || INTEGER_FIELDS.includes(field) ? 1 : 0.05}
+                  value={value}
+                  onChange={(e) => setValue(e.target.value)}
+                />
               )}
             </Field>
           )}
