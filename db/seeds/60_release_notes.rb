@@ -6,6 +6,28 @@ release_notes = [
   # Entries sharing a day show the last created first: newest goes at the
   # bottom of its day.
   {
+    key: "planter-dans-la-3d", published_on: "2026-12-09",
+    title: "Plante tes arbres directement dans la 3D",
+    body: <<~TEXT,
+      Dans la vue 3D, onglet « Vue », « Planter dans la 3D » ouvre ta palette. Choisis une plante : elle suit ta souris sur le relief, à la taille qu'elle aura l'année montrée par la frise, avec son ombre de midi par terre. Clique, elle est plantée. Tu la déplaces ou la retires depuis sa fiche.
+
+      Le cercle à ses pieds dit si l'endroit lui convient : vert, orange ou rouge, et pourquoi. Soleil de juin, sol trop humide ou trop sec, creux où gèlent les fleurs précoces. Quand le modèle hésite, il te dit quoi aller voir sur place et quand, un midi de juin ou un matin de gelée, et le note dans tes tâches.
+    TEXT
+    link_path: "/help/la-vue-3d-du-terrain", link_label: "Lire l'aide",
+    screenshot_alt: "Un pommier posé sur la pente dans la vue 3D, et la carte qui dit l'endroit « À surveiller » : plein soleil en juin, mais un sol plus humide qu'il n'aime."
+  },
+  {
+    key: "coupe-dans-le-temps", published_on: "2026-12-09",
+    title: "Coupe ton terrain, et regarde-le grandir",
+    body: <<~TEXT,
+      Dans « Concevoir », « Coupe dans le temps » : trace une ligne sur ton terrain, Terranova la coupe comme un designer sur sa planche. Le sol et sa pente, la mare, les chemins, et chaque plante à sa taille, aujourd'hui puis à l'an 5, 15 et 30.
+
+      Tu vois l'étage haut se fermer, l'arbuste qui passe sous la couronne du noyer, et jusqu'où porte l'ombre de midi en décembre. La coupe le dit aussi en mots, et se télécharge en image. Ouvert à toutes les formules, relief compris. Puis va te tenir sur ta ligne : c'est là qu'on sent la pente.
+    TEXT
+    link_path: "/help/la-coupe-dans-le-temps", link_label: "Lire l'aide",
+    screenshot_alt: "La coupe d'un terrain à l'an 15 : la mare, la pente, les couronnes des arbres et leur taille adulte en pointillé, l'ombre de décembre, et ce que dit la coupe."
+  },
+  {
     key: "dessiner-au-stylet", published_on: "2026-12-04",
     title: "Dessine au stylet, comme sur papier, sur des calques",
     body: <<~TEXT,
