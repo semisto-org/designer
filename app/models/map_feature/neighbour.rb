@@ -34,9 +34,14 @@ module MapFeature::Neighbour
     SQL
   end
 
+  # The test as fixed SQL, for map_features itself and for the alias `f`
+  # (constants, so no query builds it from a value).
+  SQL = sql.freeze
+  SQL_F = sql("f").freeze
+
   included do
-    scope :of_the_project, -> { where("NOT #{MapFeature::Neighbour.sql}") }
-    scope :at_the_neighbours, -> { where(MapFeature::Neighbour.sql) }
+    scope :of_the_project, -> { where("NOT #{MapFeature::Neighbour::SQL}") }
+    scope :at_the_neighbours, -> { where(MapFeature::Neighbour::SQL) }
 
     before_validation :normalize_neighbour_properties, if: -> { KINDS.include?(kind) }
     validate :validate_tree_species, if: -> { kind == EXISTING_TREE }
@@ -47,7 +52,7 @@ module MapFeature::Neighbour
     def neighbour_ids(features)
       ids = Array(features).select { |f| KINDS.include?(f.kind) }.map(&:id)
       return Set.new if ids.empty?
-      unscoped.where(id: ids).where(MapFeature::Neighbour.sql).pluck(:id).to_set
+      unscoped.where(id: ids).where(MapFeature::Neighbour::SQL).pluck(:id).to_set
     end
   end
 
@@ -55,7 +60,7 @@ module MapFeature::Neighbour
     return false unless KINDS.include?(kind)
     return properties["neighbour"] if [ true, false ].include?(properties["neighbour"])
     return false unless persisted?
-    self.class.unscoped.where(id:).where(MapFeature::Neighbour.sql).exists?
+    self.class.unscoped.where(id:).where(MapFeature::Neighbour::SQL).exists?
   end
 
   # The catalogue species an existing tree is linked to, if any.

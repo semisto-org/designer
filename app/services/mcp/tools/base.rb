@@ -180,7 +180,7 @@ module Mcp
           return false unless MapFeature::Neighbour::KINDS.include?(feature.kind)
           @neighbour_ids ||= {}
           ids = @neighbour_ids[feature.map_id] ||= MapFeature.where(map_id: feature.map_id, kind: MapFeature::Neighbour::KINDS)
-                                                             .where(MapFeature::Neighbour.sql).pluck(:id).to_set
+                                                             .where(MapFeature::Neighbour::SQL).pluck(:id).to_set
           ids.include?(feature.id)
         end
 
