@@ -35,6 +35,10 @@ Toujours avec le forfait, chaque espèce de ta palette et des plantes placées s
 
 Le froid est vérifié pour toutes les plantes dont la rusticité est connue dans le catalogue ; la chaleur et la sécheresse, seulement quand la fiche de l'espèce l'indique. Une plante « sans donnée » n'est pas forcément fragile : sa fiche n'est simplement pas encore complète.
 
+## Les plantes en pot
+
+Un citronnier, un figuier en bac, un agrume que tu rentres l'hiver : coche **En pot, rentrée l'hiver** sur la fiche du plant. Il ne compte plus « à risque » pour le froid. À la place, quand le gel est annoncé dans les deux jours, Terranova te dit de le **rentrer**, dans les prévisions et par une notification sur ton téléphone.
+
 ## Les prévisions météo
 
 La section **Prévisions météo** est prévue pour afficher les sept prochains jours, avec des alertes de gel (et les plantes de la carte sous leur seuil) ou de fortes chaleurs. Tant que Semisto n'a pas d'abonnement au service météo, elle indique « Prévisions météo : bientôt disponibles. » Le reste du panneau fonctionne sans elle.

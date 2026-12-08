@@ -57,6 +57,9 @@ fr:
       in_ground:
         one: "%{count} plant en terre dans les jardins"
         other: "%{count} plants en terre dans les jardins"
+    potted:
+      label: "En pot, rentrée l'hiver"
+      hint: "Elle ne compte plus « à risque » pour le froid : quand le gel est annoncé, Terranova te dit de la rentrer."
     neighbour:
       label: "Chez le voisin"
       outside: "Hors du contour du terrain : il fait de l'ombre et se voit en 3D, mais n'entre ni dans la palette, ni dans les comptes, ni dans le budget."

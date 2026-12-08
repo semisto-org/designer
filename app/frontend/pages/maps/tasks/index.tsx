@@ -7,11 +7,13 @@ import { useFollowFocus } from '@/collab/presence/followAlong'
 import { setHere } from '@/collab/presence/presence'
 import { MapViewHeader } from '@/components/map_views/MapViews'
 import { useMapActivity } from '@/lib/mapActivity'
-import { Button } from '@/components/ui/Button'
+import { Button, ButtonLink } from '@/components/ui/Button'
+import { Segmented } from '@/components/ui/Segmented'
 import { EmptyState } from '@/components/ui/Card'
 import { inputClass } from '@/components/ui/Field'
 import { api, ApiError } from '@/lib/api'
 import { t } from '@/lib/i18n'
+import { localeTag } from '@/lib/locale'
 import { relativeTime } from '@/lib/relativeTime'
 import { hasTag, tagCounts, UNTAGGED } from '@/map/tags/tags'
 import { AssigneePicker } from '@/tasks/AssigneePicker'
@@ -20,7 +22,8 @@ import type { Board, Participant, TaskData, TaskListData } from '@/tasks/types'
 import type { CurrentUser } from '@/types'
 import type { BoardStep, StepKind } from '@/types/teamBoard'
 import { toast } from '@/components/ui/toast'
-import { SeasonFrieze, type StepApi } from '@/season/SeasonFrieze'
+import { SeasonFrieze, type FriezeMark, type MarkLane, type StepApi } from '@/season/SeasonFrieze'
+import { gestureCount, type Intervention, type InterventionsIndex } from '@/map/interventions/types'
 
 type Props = Board & {
   map: { id: number; name: string; role: string; teamId?: number | null; offerBuilder?: boolean; timeEntries?: boolean }
@@ -61,6 +64,9 @@ export default function MapTasks({ map, lists: initialLists, tasks: initialTasks
   const [openId, setOpenId] = useState<number | null>(() => (typeof window === 'undefined' ? null : Number(new URLSearchParams(window.location.search).get('open')) || null))
   const [newList, setNewList] = useState(false)
   const [dragId, setDragId] = useState<number | null>(null)
+  // The frieze's « Gestion » lane: dated tasks by phase, or one lane per list.
+  const [friezeView, setFriezeView] = useState<'phases' | 'lists'>('phases')
+  const [interventions, setInterventions] = useState<Intervention[]>([])
 
   const base = `/maps/${map.id}`
   async function run(request: Promise<{ board: Board }>) {
@@ -151,8 +157,42 @@ export default function MapTasks({ map, lists: initialLists, tasks: initialTasks
     update: async (id, body) => { const res = await api<{ step: BoardStep; board: Board }>(`${base}/season_steps/${id}`, { method: 'PATCH', body: { step: body } }); setBoard(res.board); return res.step },
     destroy: async (id) => { const res = await api<{ board: Board }>(`${base}/season_steps/${id}`, { method: 'DELETE' }); setBoard(res.board) },
   }
+  // The interventions on the land, for the frieze and the journal below.
+  useEffect(() => {
+    let live = true
+    api<InterventionsIndex>(`${base}/interventions`).then((res) => { if (live) setInterventions(res.interventions) }).catch(() => {})
+    return () => { live = false }
+  }, [base])
+
+  // A mark on the frieze opens its task in its list, done ones shown if needed.
+  const openTask = (task: TaskData) => {
+    if (task.completedAt) setShowDone(true)
+    setOpenId(task.id)
+    window.setTimeout(() => document.getElementById(`task-${task.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50)
+  }
+  const reportUrl = (i: Intervention) => (i.documentId ? `${base}/documents/${i.documentId}` : null)
+  const markLanes = useMemo<MarkLane[]>(() => {
+    const dated = board.tasks.filter((x) => !x.stepKind && x.dueOn)
+    const taskMark = (x: TaskData): FriezeMark => ({ id: `t${x.id}`, date: x.dueOn!, title: x.title, kind: 'task', done: Boolean(x.completedAt), onOpen: () => openTask(x) })
+    const interventionMarks: FriezeMark[] = interventions.map((i) => {
+      const url = reportUrl(i)
+      return { id: `i${i.id}`, date: i.startedAt.slice(0, 10), title: `${i.title} · ${t('interventions.gestures', { count: gestureCount(i) })}`, kind: 'intervention', done: false, onOpen: url ? () => { window.location.href = url } : undefined }
+    })
+    if (friezeView === 'phases') {
+      const marks = [...dated.map(taskMark), ...interventionMarks]
+      return marks.length > 0 ? [{ key: 'management', label: t('tasks.season.management'), marks }] : []
+    }
+    const lanes: MarkLane[] = board.lists
+      .map((list) => ({ key: `list-${list.id}`, label: list.name, marks: dated.filter((x) => x.listId === list.id).map(taskMark) }))
+      .filter((lane) => lane.marks.length > 0)
+    if (interventionMarks.length > 0) lanes.push({ key: 'interventions', label: t('tasks.season.interventions'), marks: interventionMarks })
+    return lanes
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [board.tasks, board.lists, interventions, friezeView])
+
   const frieze = (
     <SeasonFrieze
+      markLanes={markLanes}
       single
       steps={steps}
       projects={project}
@@ -169,9 +209,23 @@ export default function MapTasks({ map, lists: initialLists, tasks: initialTasks
               <h2 id="season-frieze-title" className="font-serif text-2xl leading-tight text-loam-900">{t('team_board.season.title')}</h2>
               <p className="mt-1 text-sm text-loam-500">{canEdit && hasSteps ? t('team_board.season.hint') : t('tasks.season.hint')}</p>
             </div>
-            {add}
+            <div className="flex flex-wrap items-center gap-2">
+              <Segmented
+                label={t('tasks.season.view_label')}
+                value={friezeView}
+                onChange={setFriezeView}
+                options={[{ value: 'phases', label: t('tasks.season.by_phases') }, { value: 'lists', label: t('tasks.season.by_lists') }]}
+              />
+              {add}
+            </div>
           </div>
           {body}
+          {markLanes.length > 0 && (
+            <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-loam-500">
+              <span className="inline-flex items-center gap-1.5"><span className="h-3 w-3 rounded-full bg-prune-500" />{t('tasks.season.legend_task')}</span>
+              <span className="inline-flex items-center gap-1.5"><span className="h-3 w-3 rounded-full bg-leaf-600" />{t('tasks.season.legend_intervention')}</span>
+            </p>
+          )}
         </section>
       )}
     />
@@ -319,11 +373,40 @@ export default function MapTasks({ map, lists: initialLists, tasks: initialTasks
           {newList
             ? <NewListForm onCancel={() => setNewList(false)} onCreate={async (name) => { if (await createList(name)) setNewList(false) }} />
             : board.lists.length > 0 && <Button variant="secondary" onClick={() => setNewList(true)}><Plus className="h-4 w-4" />{t('tasks.lists.new')}</Button>}
-          {board.lists.length > 0 && board.lists.filter((l) => l.key).length < 4 && (
+          {board.lists.length > 0 && board.lists.filter((l) => l.key && STEPS.includes(l.key)).length < STEPS.length && (
             <Button variant="ghost" onClick={() => void addDefaults()}><Sprout className="h-4 w-4" />{t('tasks.add_defaults_again')}</Button>
           )}
         </div>
       )}
+
+      <section aria-labelledby="interventions-journal-title" className="mt-10">
+        <h2 id="interventions-journal-title" className="font-serif text-2xl leading-tight text-loam-900">{t('interventions.journal.title')}</h2>
+        <p className="mt-1 text-sm text-loam-500">{t('interventions.journal.intro')}</p>
+        {interventions.length === 0 ? (
+          <p className="mt-3 font-hand text-xl text-loam-500">{t('interventions.journal.empty')}</p>
+        ) : (
+          <ul className="mt-3 divide-y divide-loam-900/5 rounded-2xl border border-loam-200 bg-white">
+            {interventions.map((i) => {
+              const url = reportUrl(i)
+              return (
+                <li key={i.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3">
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-medium text-loam-900">{i.title}</span>
+                    <span className="block text-sm text-loam-500">
+                      {new Date(i.startedAt).toLocaleDateString(localeTag(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
+                      {' · '}{t('interventions.gestures', { count: gestureCount(i) })}
+                      {i.people.length > 0 && <> · {i.people.map((p) => p.name).join(', ')}</>}
+                      {!i.endedAt && <> · {t('interventions.journal.under_way')}</>}
+                      {i.autoClosed && <> · {t('interventions.journal.auto_closed')}</>}
+                    </span>
+                  </span>
+                  {url && <ButtonLink href={url} variant="secondary" size="sm">{t('interventions.journal.report')}</ButtonLink>}
+                </li>
+              )
+            })}
+          </ul>
+        )}
+      </section>
     </div>
   )
 }
@@ -425,6 +508,7 @@ function ListSection({
         {shown.map((task) => (
           <li
             key={task.id}
+            id={`task-${task.id}`}
             onDragOver={(e) => { if (dragId != null) { e.preventDefault(); e.stopPropagation() } }}
             onDrop={(e) => { e.stopPropagation(); onDrop(e, all.findIndex((x) => x.id === task.id)) }}
             className={clsx(dragId === task.id && 'opacity-40')}

@@ -43,6 +43,13 @@ fr:
     season:
       hint: "Le design, le chantier et la plantation de ce projet, sur les douze mois qui viennent, avec la fenêtre de plantation à racines nues."
       planting_window: "Saison de plantation"
+      view_label: "Regrouper la frise"
+      by_phases: "Par phases"
+      by_lists: "Par listes"
+      management: "Gestion"
+      interventions: "Interventions"
+      legend_task: "Tâche datée"
+      legend_intervention: "Intervention sur le terrain"
     filters:
       label: "Filtrer les tâches"
       everyone: "Tout le monde"
@@ -78,6 +85,7 @@ fr:
       add_defaults: "Ajouter les tâches de Semisto"
       add_list: "Créer ma propre liste"
     add_defaults_again: "Ajouter les tâches de Semisto"
+    maintenance_list: "Carnet d'entretien"
     # The « + » at the end of a task's line: who takes it on, in one click.
     picker:
       assign: "Confier cette tâche à quelqu'un"

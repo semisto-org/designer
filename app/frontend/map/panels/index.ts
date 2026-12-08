@@ -164,6 +164,7 @@ export const HEADER_ACTIONS: EditorSlot[] = [
   { id: 'help', component: HelpAction, order: 95 },
   { id: 'shortcuts', component: ShortcutsButton, order: 94 },
   { id: 'map-search', component: MapSearchButton, order: 92 },
+  { id: 'intervention', component: deferred(() => import('@/map/interventions/InterventionButton')), order: 76 },
   { id: 'feedback', component: FeedbackButton, order: 93 },
   { id: 'notifications', component: EditorNotificationBell, order: 96 },
   { id: 'drawing-export', component: ExportMenu, order: 60 },

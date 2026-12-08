@@ -40,6 +40,15 @@ Elk vakje zegt precies wat er vertrekt. Een aangevinkt bestand verschijnt **mete
 
 Op zijn telefoon ziet je klant waar hij zich op het plan bevindt (positieknop), en stippen waar de foto's genomen en de bodemstalen gegraven zijn. Hij kan naar elk ervan wandelen en jaren later dezelfde foto opnieuw nemen: dat is de beste manier om de tuin te zien groeien.
 
+## De tuinkalender
+
+De pagina **Tuinkalender** toont plant per plant de oogst, de bloei en het onderhoud. Op elke regel kan je klant:
+
+- **Aan mijn agenda toevoegen**: elk jaar een herinnering op de eerste dag van de maand, in de agenda van zijn telefoon (geen account nodig). « Deze hele kalender in mijn agenda » voegt ze allemaal in één keer toe.
+- **Er een taak van maken**, als hij aangemeld is en uitgenodigd op de kaart: de regel komt in de lijst **Onderhoudsboekje** van de pagina Taken, op zijn naam, om zelf te doen of aan zijn tuinier toe te vertrouwen.
+
+Onderaan de pagina leidt een kader naar de agenda van Semisto: opendeurdagen, stekkenbeurzen, snoeidagen.
+
 ## De link intrekken of wijzigen
 
 **Depubliceren** haalt de oplevering offline: de link toont een melding. **Nieuw adres** verandert de link, de oude werkt niet meer: stuur de nieuwe naar je klant. Stopt je formule, dan blijft de al gepubliceerde oplevering leesbaar: alleen bijwerken vraagt opnieuw een formule Pro of Team.

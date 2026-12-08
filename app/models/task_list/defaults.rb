@@ -1,8 +1,11 @@
-# The task lists Semisto adds to a map the first time someone opens its
-# « Tâches » view: one list per step of the journey, in the order of
+# The task lists Semisto offers a map, one per step of the journey, in the order of
 # Semisto's method (read the place, water before plants). Texts live in
 # config/locales/tasks.fr.yml (`tasks.defaults`); they are copied into the
 # map, so the team renames, completes or deletes them freely.
+#
+# A map starts without tasks (Eric, December 2026: « ça rajoute toutes les
+# tâches par défaut quand on crée une carte »): they come only when someone
+# asks for them with « Ajouter les tâches de Semisto » (`add_missing!`).
 #
 # Each task may name the editor panel where it is done (`panel`) and the
 # journey item that says when the map shows it done (`journey`, Journey).
@@ -40,18 +43,6 @@ class TaskList::Defaults
 
   def self.panel_for(key) = key && TASKS.dig(key, :panel)
   def self.journey_for(key) = key && TASKS.dig(key, :journey)
-
-  # Adds the default lists once per map (`tasks_seeded_at`), so deleting
-  # them never brings them back. Returns true when it added them.
-  def self.seed!(map, by: nil)
-    return false if map.tasks_seeded_at
-    map.with_lock do
-      return false if map.tasks_seeded_at
-      add_missing!(map, by:)
-      map.update_column(:tasks_seeded_at, Time.current)
-    end
-    true
-  end
 
   # Adds the default lists the map does not have (by key), at the end:
   # « Ajouter les tâches de Semisto » after they were deleted.

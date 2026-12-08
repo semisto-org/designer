@@ -35,6 +35,10 @@ Eveneens met het abonnement krijgt elke soort van je plantenlijst en van de plan
 
 De koude wordt getoetst voor alle planten waarvan de winterhardheid in de catalogus bekend is; hitte en droogte alleen als de fiche van de soort het aangeeft. Een plant « zonder gegevens » is niet noodzakelijk kwetsbaar: haar fiche is gewoon nog niet volledig.
 
+## Planten in pot
+
+Een citroenboom, een vijg in een bak, een citrus die je 's winters binnenhaalt: vink **In pot, 's winters binnen** aan op de fiche van de plant. Ze telt dan niet meer als « risico » voor de kou. Wanneer binnen twee dagen vorst verwacht wordt, zegt Terranova je in de plaats daarvan dat je ze **binnen moet halen**, in de weersverwachting en met een melding op je telefoon.
+
 ## De weersverwachting
 
 De sectie **Weersverwachting** is bedoeld om de zeven volgende dagen te tonen, met waarschuwingen voor vorst (en de planten van de kaart onder hun drempel) of voor grote hitte. Zolang Semisto geen abonnement op de weerdienst heeft, staat er « Weersverwachting: binnenkort beschikbaar. » De rest van het paneel werkt zonder.

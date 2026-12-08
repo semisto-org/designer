@@ -180,7 +180,7 @@ export default function DeliverableShow(props: DeliverableProps) {
           <div id="deliverable-page" className="absolute inset-0 z-30 overflow-y-auto bg-loam-50">
             <div className="mx-auto max-w-6xl space-y-8 px-4 py-8">
               {current === 'palette' && plants && <PalettePage plants={plants} variantId={variantId} onOpen={(row) => setFocus({ kind: 'row', row })} />}
-              {current === 'harvest' && plants && <HarvestPage plants={plants} variantId={variantId} onOpen={(row) => setFocus({ kind: 'row', row })} />}
+              {current === 'harvest' && plants && <HarvestPage plants={plants} variantId={variantId} onOpen={(row) => setFocus({ kind: 'row', row })} path={props.path} title={props.title} tasks={props.tasks ?? { canCreate: false }} />}
               {current === 'documents' && <Documents documents={contents.documents} />}
               {current === 'photos' && (
                 <section className="space-y-4">

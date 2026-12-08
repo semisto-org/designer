@@ -17,12 +17,18 @@ class DeliverablesController < ApplicationController
 
   def show
     return render(inertia: "deliverables/gone", props: { title: @publication.title }, status: :gone) unless @publication.live?
+    # « Se connecter » from the garden calendar: back here once signed in.
+    if params[:sign_in].present? && !authenticated?
+      session[:return_to_after_authenticating] = deliverable_url(@publication.token)
+      return redirect_to(new_session_path)
+    end
     count_visit
     render inertia: "deliverables/show", props: @publication.as_public.merge(
       path: @publication.page_path,
       contents: Deliverable::Contents.new(@map, token: @publication.token).as_json,
       plants: Deliverable::Plants.new(@publication).as_json,
-      madeBy: made_by
+      madeBy: made_by,
+      tasks: tasks_access
     ), meta: meta_tags(title: @publication.title, description: @publication.description.presence || t("deliverables.meta.description"))
   end
 
@@ -59,10 +65,36 @@ class DeliverablesController < ApplicationController
     redirect_to stored_file_url(report, expires_in: LINK_LIFETIME, disposition: :inline), allow_other_host: true
   end
 
+  # POST /livrable/:token/tasks {title, month}: a line of the garden
+  # calendar becomes a task of the map's maintenance notebook (« Carnet
+  # d'entretien »), given to whoever asked, so they tick it themselves.
+  # Only for someone signed in who takes part in the map (the client is a
+  # reader of it): an anonymous visitor adds it to their own agenda instead.
+  def create_task
+    return head(:gone) unless @publication.live?
+    return head(:forbidden) unless tasks_access[:canCreate]
+    month = params[:month].to_i
+    return head(:unprocessable_entity) unless (1..12).cover?(month)
+    task = Deliverable::MaintenanceTask.create!(@map, user: Current.user, title: params[:title], month:, notes: params[:notes])
+    render json: { task: task.as_json, tasksUrl: map_tasks_path(@map, open: task.id) }, status: :created
+  rescue ActiveRecord::RecordInvalid => error
+    render json: { error: error.record.errors.full_messages.to_sentence }, status: :unprocessable_entity
+  end
+
   private
     def set_deliverable
       @publication = MapPublication.deliverables.includes(:map).find_by!(token: params[:token])
       @map = @publication.map
+    end
+
+    # Whether the person reading may turn calendar lines into tasks, and
+    # where those tasks live.
+    def tasks_access
+      @tasks_access ||= if authenticated? && @map.role_for(Current.user)
+        { canCreate: true, tasksUrl: map_tasks_path(@map) }
+      else
+        { canCreate: false, signedIn: authenticated? }
+      end
     end
 
     # Who made the design: the team's name on a team map, else nobody named.

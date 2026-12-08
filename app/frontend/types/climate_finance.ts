@@ -107,6 +107,8 @@ export type PlantCheckItem = {
   maxZone: string | null
   drought: 'tolerant' | 'sensitive' | null
   traitsKnown: boolean
+  /** Every plant of it on the map is in a pot, brought indoors for the winter: no cold risk. */
+  potted?: boolean
   today: { status: PlantStatus; marginC: number | null; risks: PlantRisk[] }
   future: Record<Horizon, Record<Scenario, PlantFuture | null>>
 }
@@ -156,7 +158,7 @@ export type ForecastDay = {
 }
 
 export type ForecastAlert =
-  | { kind: 'frost'; dates: string[]; minC: number; plants: { name: string; coldLimitC: number }[] }
+  | { kind: 'frost'; dates: string[]; minC: number; plants: { name: string; coldLimitC: number }[]; bringIn?: string[] }
   | { kind: 'heat'; dates: string[]; maxC: number }
 
 export type ForecastReport =

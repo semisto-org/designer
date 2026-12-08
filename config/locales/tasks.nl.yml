@@ -39,6 +39,13 @@ nl:
     season:
       hint: Het ontwerp, de werken en de aanplant van dit project, over de komende twaalf maanden, met het plantvenster voor wortelnaakt plantgoed.
       planting_window: Plantseizoen
+      view_label: De tijdlijn groeperen
+      by_phases: Per fase
+      by_lists: Per lijst
+      management: Beheer
+      interventions: Interventies
+      legend_task: Taak met datum
+      legend_intervention: Interventie op het terrein
     filters:
       label: Taken filteren
       everyone: Iedereen
@@ -74,6 +81,7 @@ nl:
       add_defaults: De taken van Semisto toevoegen
       add_list: Mijn eigen lijst maken
     add_defaults_again: De taken van Semisto toevoegen
+    maintenance_list: Onderhoudsboekje
     picker:
       assign: Deze taak aan iemand toevertrouwen
       change: "Toevertrouwd aan %{name}: wijzigen"

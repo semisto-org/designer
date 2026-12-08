@@ -1,4 +1,4 @@
-import { Fence, Link2, Search, X } from 'lucide-react'
+import { Fence, Home, Link2, Search, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { IconButton } from '@/components/ui/IconButton'
@@ -19,6 +19,8 @@ import type { PlantSearchResult, SpeciesSummary } from '@/types/plants'
  *   Outside the boundary it is ticked on its own; the box corrects it.
  * - « Espèce du catalogue » (existing trees, Eric: they only had a text
  *   field): linked, the tree joins its species' row in the palette.
+ * - « En pot, rentrée l'hiver » (plants, Eric's basil): no longer « à
+ *   risque » for the cold; a frost forecast says to bring it in instead.
  */
 export default function TreeLinksSection({ feature }: { feature: MapFeature }) {
   const editor = useEditor()
@@ -57,6 +59,21 @@ export default function TreeLinksSection({ feature }: { feature: MapFeature }) {
           </span>
         </span>
       </label>
+      {feature.properties.kind === 'plant' && (
+        <label className="flex items-start gap-2.5 text-loam-700">
+          <input
+            type="checkbox"
+            checked={feature.properties.potted === true}
+            disabled={!editor.canEdit}
+            onChange={(e) => void save({ potted: e.target.checked ? true : null })}
+            className="mt-0.5 h-4 w-4 rounded border-loam-300 text-prune-600 focus:ring-prune-500"
+          />
+          <span>
+            <span className="flex items-center gap-1.5 font-medium text-loam-800"><Home className="h-4 w-4 text-loam-500" aria-hidden />{t('plants.potted.label')}</span>
+            <span className="block text-loam-500">{t('plants.potted.hint')}</span>
+          </span>
+        </label>
+      )}
     </section>
   )
 }

@@ -14,7 +14,7 @@ export type ForecastDay = {
 }
 
 export type ForecastAlert =
-  | { kind: 'frost'; dates: string[]; minC: number; plants: { name: string; coldLimitC: number }[] }
+  | { kind: 'frost'; dates: string[]; minC: number; plants: { name: string; coldLimitC: number }[]; bringIn?: string[] }
   | { kind: 'heat'; dates: string[]; maxC: number }
 
 export type Forecast =

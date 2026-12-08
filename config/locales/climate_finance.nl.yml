@@ -93,6 +93,12 @@ nl:
       plants_count:
         one: "%{count} soort van je kaart wacht op controle."
         other: "%{count} soorten van je kaart wachten op controle."
+    frost_push:
+      body: "Vorst verwacht %{day} (%{temp} °C): haal %{names} binnen."
+      more: "%{names} en %{count} andere"
+    potted:
+      unnamed: "Plant in pot"
+      label: "In pot, 's winters binnen"
     forecast:
       title: Weersverwachting
       soon: "Weersverwachting: binnenkort beschikbaar."
@@ -100,6 +106,7 @@ nl:
       attribution: "Weergegevens: %{name} (%{licence})"
       frost_alert: "Vorst verwacht %{dates} (tot %{temp}): bescherm de bloesems en de jonge planten."
       frost_plants: "Planten onder hun drempel: %{names}."
+      bring_in: "Naar binnen halen, in pot: %{names}."
       heat_alert: "Grote hitte verwacht %{dates} (tot %{temp}): geef de jonge planten 's avonds water en mulch."
       precip: "%{mm} mm"
       max_min: Max. %{max}, min. %{min}

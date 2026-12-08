@@ -1,0 +1,88 @@
+# Interventions on the land (MapIntervention): the editor's header button,
+# its dialogs, the report filed in the documents and the task page's journal.
+fr:
+  interventions:
+    default_title: "Intervention du %{date}"
+    start: "Commencer une intervention"
+    start_title: "Commencer une intervention"
+    start_intro: "Tu arrives sur le terrain ? Tout ce que tu fais sur la carte d'ici là où tu termines s'y rattache : plants posés ou plantés, éléments déplacés, tâches cochées, photos, observations. En terminant, Terranova range un compte rendu dans les documents."
+    title_label: "Titre"
+    title_hint: "Laisse vide pour « Intervention du » et la date."
+    title_placeholder: "Entretien de printemps, taille des fruitiers…"
+    people: "Qui est là ?"
+    cancel: "Annuler"
+    started: "Intervention commencée. Bon travail dehors !"
+    open_current: "Ouvrir l'intervention en cours"
+    under_way: "En cours · %{duration}"
+    since: "Commencée il y a %{duration}."
+    minutes:
+      one: "%{count} min"
+      other: "%{count} min"
+    hours: "%{hours} h %{minutes}"
+    gestures:
+      one: "%{count} geste rattaché"
+      other: "%{count} gestes rattachés"
+    no_gesture_yet: "Rien encore : ce que tu fais sur la carte viendra ici tout seul."
+    counts:
+      planted:
+        one: "%{count} plant mis en terre"
+        other: "%{count} plants mis en terre"
+      added:
+        one: "%{count} élément ajouté"
+        other: "%{count} éléments ajoutés"
+      changed:
+        one: "%{count} élément modifié ou déplacé"
+        other: "%{count} éléments modifiés ou déplacés"
+      tasks_done:
+        one: "%{count} tâche faite"
+        other: "%{count} tâches faites"
+      observations:
+        one: "%{count} observation de plante"
+        other: "%{count} observations de plantes"
+      photos:
+        one: "%{count} photo"
+        other: "%{count} photos"
+    notes_label: "Notes de l'intervention"
+    notes_hint: "Ce que la carte ne sait pas : « repositionné tous les ligneux », « paillé le massif B »."
+    notes_placeholder: "Ce qu'on a fait, ce qu'on a vu, ce qu'il faudra faire la prochaine fois…"
+    keep_going: "Continuer"
+    finish: "Terminer l'intervention"
+    finish_hint: "Le compte rendu va dans les documents de la carte. Relis-le, puis coche-le pour le livrable client si tu veux que le client le voie : rien n'est envoyé tout seul."
+    closed: "Intervention terminée, compte rendu rangé dans les documents."
+    read_report: "Lire le compte rendu"
+    journal:
+      title: "Interventions"
+      intro: "Les demi-journées passées sur le terrain, avec ce qui y a été fait."
+      empty: "Pas encore d'intervention. Commence-en une depuis la carte en arrivant sur le terrain (bouton pelle en haut)."
+      report: "Compte rendu"
+      auto_closed: "fermée à minuit, à relire"
+      under_way: "en cours"
+    report:
+      tag: "Interventions"
+      range: "de %{from} à %{to} (%{duration})"
+      auto_closed: "_Fermée automatiquement à minuit : relis ce compte rendu et complète-le._"
+      notes: "Notes"
+      sections:
+        planted:
+          one: "Mis en terre (%{count})"
+          other: "Mis en terre (%{count})"
+        added:
+          one: "Ajouté sur la carte (%{count})"
+          other: "Ajoutés sur la carte (%{count})"
+        changed:
+          one: "Modifié ou déplacé (%{count})"
+          other: "Modifiés ou déplacés (%{count})"
+        tasks_done:
+          one: "Tâche faite (%{count})"
+          other: "Tâches faites (%{count})"
+        observations:
+          one: "Observation de plante (%{count})"
+          other: "Observations de plantes (%{count})"
+      more:
+        one: "- … et %{count} autre"
+        other: "- … et %{count} autres"
+      photos:
+        one: "%{count} photo prise pendant l'intervention."
+        other: "%{count} photos prises pendant l'intervention."
+      nothing: "Rien n'a été noté sur la carte pendant cette intervention."
+      unnamed: "Élément supprimé"

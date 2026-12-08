@@ -5,19 +5,24 @@
 // palette: this plant (its number, when it went into the ground, its size)
 // and what the catalogue knows of its species and variety.
 import clsx from 'clsx'
-import { Sprout } from 'lucide-react'
+import { CalendarPlus, Check, ListPlus, Sprout } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { MonthsCalendar } from '@/components/plants/MonthsCalendar'
 import { MONTH_KEYS, formatDecimal, metres, strataLabel, vocab } from '@/components/plants/format'
 import { photoCredit } from '@/components/plants/SpeciesPhoto'
+import { Button, ButtonLink } from '@/components/ui/Button'
+import { IconButton } from '@/components/ui/IconButton'
 import { RowButton } from '@/components/ui/RowButton'
+import { toast } from '@/components/ui/toast'
+import { api } from '@/lib/api'
+import { downloadIcs, icsCalendar, monthRuns, type MonthRun } from '@/deliverables/calendarIcs'
 import { Segmented } from '@/components/ui/Segmented'
 import { Sheet } from '@/components/ui/Sheet'
 import { formatDate } from '@/collab/time'
 import { t } from '@/lib/i18n'
 import { STRATA_COLORS, inkOn } from '@/map/plants/strataColors'
 import type { PublicGrowth } from '@/public_maps/garden'
-import type { DeliverablePlantGroup, DeliverablePlantRow, DeliverablePlants } from '@/types/collab'
+import type { DeliverablePlantGroup, DeliverablePlantRow, DeliverablePlants, DeliverableTasks } from '@/types/collab'
 import type { SpeciesPhoto } from '@/types/plants'
 
 const monthName = (month: number) => t(`plants.vocabulary.months.${MONTH_KEYS[month - 1]}`)
@@ -134,12 +139,55 @@ const VIEWS: Record<CalendarView, { months: (row: DeliverablePlantRow) => number
 }
 
 /** « Calendrier du jardin »: the twelve months, one line per plant, harvests, flowerings or care apart, this month circled. */
-export function HarvestPage({ plants, variantId, onOpen }: { plants: DeliverablePlants; variantId: number | null; onOpen: (row: DeliverablePlantRow) => void }) {
+export function HarvestPage({ plants, variantId, onOpen, path, title, tasks }: {
+  plants: DeliverablePlants
+  variantId: number | null
+  onOpen: (row: DeliverablePlantRow) => void
+  /** The deliverable's address (/livrable/:token), for « En faire une tâche ». */
+  path: string
+  title: string
+  tasks: DeliverableTasks
+}) {
   const [group, setGroup] = useGroup(plants.groups, variantId)
   const [view, setView] = useState<CalendarView>('harvest')
   const [month] = useState(() => new Date().getMonth() + 1)
   const reading = VIEWS[view]
   const rows = (group?.rows ?? []).filter((row) => reading.months(row).length > 0)
+  const [added, setAdded] = useState<Record<string, true>>({})
+
+  // L02 (Eric, 3 December 2026): a line becomes a task of the client's
+  // maintenance notebook, or a yearly reminder in their own agenda.
+  const rangeText = (run: MonthRun) => (run.start === 1 && run.end === 12
+    ? t('deliverables.page.every_month')
+    : run.start === run.end ? t('deliverables.page.single_month', { month: monthName(run.start) })
+      : t('deliverables.page.range', { from: monthName(run.start), to: monthName(run.end) }))
+  // The run that comes next from this month on.
+  const nextRun = (row: DeliverablePlantRow) => monthRuns(reading.months(row)).sort((a, b) => ((a.start - month + 12) % 12) - ((b.start - month + 12) % 12))[0]
+  const taskTitle = (row: DeliverablePlantRow) => t(`deliverables.page.task_title.${view}`, { plant: rowName(row) })
+  const addKey = (row: DeliverablePlantRow) => `${view}:${row.key}`
+  async function makeTask(row: DeliverablePlantRow) {
+    const run = nextRun(row)
+    if (!run) return
+    try {
+      const res = await api<{ tasksUrl: string }>(`${path}/tasks`, { method: 'POST', body: { title: taskTitle(row), month: run.start, notes: rangeText(run) } })
+      setAdded((list) => ({ ...list, [addKey(row)]: true }))
+      toast(t('deliverables.page.task_added'), { tone: 'success', action: { label: t('deliverables.page.open_notebook'), run: () => { window.location.href = res.tasksUrl } } })
+    } catch {
+      toast(t('deliverables.page.task_failed'), { tone: 'error' })
+    }
+  }
+  function toAgenda(list: DeliverablePlantRow[]) {
+    const events = list.flatMap((row) => monthRuns(reading.months(row)).map((run) => ({
+      uid: `${path.split('/').pop()}-${view}-${row.key}-${run.start}@terranova.semisto.org`,
+      title: taskTitle(row),
+      description: t('deliverables.page.agenda_description', { range: rangeText(run) }),
+      month: run.start,
+    })))
+    if (events.length === 0) return
+    const name = t('deliverables.page.agenda_name', { title })
+    const slug = list.length === 1 ? rowName(list[0]) : title
+    downloadIcs(icsCalendar(events, { year: new Date().getFullYear(), name, stamp: new Date() }), `${slug.normalize('NFD').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'jardin'}.ics`)
+  }
   // On a phone the twelve months do not fit: open the table on this month.
   const scroller = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -163,7 +211,22 @@ export function HarvestPage({ plants, variantId, onOpen }: { plants: Deliverable
       <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-loam-600">
         <span className="inline-flex items-center gap-1.5"><span aria-hidden className={clsx('h-2 w-4 rounded-full', reading.cell)} />{t(reading.legend)}</span>
         <span className="inline-flex items-center gap-1.5"><span aria-hidden className="h-4 w-4 rounded ring-2 ring-leaf-600" />{t('deliverables.page.harvest_now', { month: monthName(month) })}</span>
+        {rows.length > 0 && (
+          <Button variant="ghost" size="sm" className="-my-1" onClick={() => toAgenda(rows)}>
+            <CalendarPlus className="h-4 w-4" aria-hidden />{t('deliverables.page.whole_agenda')}
+          </Button>
+        )}
       </p>
+      {rows.length > 0 && (
+        tasks.canCreate
+          ? <p className="max-w-2xl text-sm text-loam-600">{t('deliverables.page.notebook_hint')}</p>
+          : !tasks.signedIn && (
+            <p className="flex max-w-2xl flex-wrap items-center gap-x-3 gap-y-1 text-sm text-loam-600">
+              {t('deliverables.page.sign_in_for_tasks')}
+              <ButtonLink href={`${path}?sign_in=1`} variant="secondary" size="sm">{t('deliverables.page.sign_in')}</ButtonLink>
+            </p>
+          )
+      )}
       {rows.length === 0 ? (
         <p className="text-loam-600">{t(reading.empty)}</p>
       ) : (
@@ -177,6 +240,7 @@ export function HarvestPage({ plants, variantId, onOpen }: { plants: Deliverable
                     {t(`plants.vocabulary.months_short.${key}`)}
                   </th>
                 ))}
+                <th className={clsx(tasks.canCreate ? 'w-20' : 'w-10')}><span className="sr-only">{t('deliverables.page.calendar_actions')}</span></th>
               </tr>
             </thead>
             <tbody>
@@ -203,6 +267,16 @@ export function HarvestPage({ plants, variantId, onOpen }: { plants: Deliverable
                         </td>
                       )
                     })}
+                    <td className="pl-1 whitespace-nowrap">
+                      <span className="flex items-center justify-end">
+                        {tasks.canCreate && (
+                          added[addKey(row)]
+                            ? <span className="grid h-8 w-8 place-items-center text-leaf-700" title={t('deliverables.page.task_added')}><Check className="h-4 w-4" aria-hidden /><span className="sr-only">{t('deliverables.page.task_added')}</span></span>
+                            : <IconButton size="sm" label={`${t('deliverables.page.to_task')} · ${taskTitle(row)}`} onClick={() => void makeTask(row)}><ListPlus /></IconButton>
+                        )}
+                        <IconButton size="sm" label={`${t('deliverables.page.to_agenda')} · ${taskTitle(row)}`} onClick={() => toAgenda([row])}><CalendarPlus /></IconButton>
+                      </span>
+                    </td>
                   </tr>
                 )
               })}
@@ -211,6 +285,13 @@ export function HarvestPage({ plants, variantId, onOpen }: { plants: Deliverable
         </div>
       )}
       {view === 'care' && <p className="max-w-2xl text-sm text-loam-600">{t('deliverables.page.care_note')}</p>}
+      <aside className="max-w-2xl rounded-2xl bg-leaf-50 p-5 ring-1 ring-leaf-200">
+        <h3 className="font-serif text-xl text-loam-900">{t('deliverables.page.semisto.title')}</h3>
+        <p className="mt-1 text-loam-700">{t('deliverables.page.semisto.body')}</p>
+        <a href={t('deliverables.page.semisto.url')} target="_blank" rel="noopener" className="mt-3 inline-flex items-center gap-1.5 font-medium text-leaf-800 underline decoration-leaf-300 underline-offset-4 hover:decoration-leaf-700">
+          {t('deliverables.page.semisto.link')}
+        </a>
+      </aside>
     </div>
   )
 }

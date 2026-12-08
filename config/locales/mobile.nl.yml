@@ -288,6 +288,7 @@ nl:
       frost_plant: "%{name} (verdraagt %{temp})"
       frost_hint: "De avond ervoor: een wintervlies over de gevoeligste, mulch aan de voet van de jonge planten. De vorst valt eerst op het laagste punt van het terrein."
       frost_none_at_risk: Niets van wat geplant is, vreest deze kou, volgens de catalogus.
+      frost_bring_in: "Naar binnen halen, in pot: %{names}."
       heat_title: Hitte voorspeld
       heat: Tot %{temp} %{days}. Geef de jonge planten 's avonds water, aan de voet, en laat de mulch liggen.
       days_label: "%{day}, van %{min} tot %{max}"
