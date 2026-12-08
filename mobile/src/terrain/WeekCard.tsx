@@ -23,7 +23,8 @@ export function WeekCard({ report }: { report: WeekReport }) {
           <Body>{t('mobile.week.frost', { temp: formatTemp(week.frost.minC), days: dayList(week.frost.dates) })}</Body>
           {week.frost.plants.length > 0
             ? <Body>{t('mobile.week.frost_plants', { names: names(week.frost.plants.slice(0, RISK_NAMES).map((p) => t('mobile.week.frost_plant', { name: p.name, temp: formatTemp(p.coldLimitC) })), week.frost.plants.length - RISK_NAMES) })}</Body>
-            : <Body muted>{t('mobile.week.frost_none_at_risk')}</Body>}
+            : !week.frost.bringIn?.length && <Body muted>{t('mobile.week.frost_none_at_risk')}</Body>}
+          {(week.frost.bringIn?.length ?? 0) > 0 && <Body>{t('mobile.week.frost_bring_in', { names: names(week.frost.bringIn!.slice(0, RISK_NAMES), week.frost.bringIn!.length - RISK_NAMES) })}</Body>}
           <Body muted>{t('mobile.week.frost_hint')}</Body>
         </View>
       )}

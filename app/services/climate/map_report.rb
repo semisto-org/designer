@@ -10,8 +10,9 @@ module Climate
     HORIZONS = Providers::Climate::Provider::HORIZONS
     SCENARIOS = Providers::Climate::Provider::SCENARIOS
 
-    def initialize(map, provider: nil, entitlements: nil, inventory: nil)
+    def initialize(map, provider: nil, entitlements: nil, inventory: nil, potted: nil)
       @map = map
+      @potted = potted || PottedPlants.new(map)
       @provider = provider || Providers::Climate.for(map.region)
       @entitlements = entitlements || Entitlements.for_map(map)
       @inventory = inventory || MapPlantInventory.new(map)
@@ -70,7 +71,8 @@ module Climate
 
       def plant_json(line)
         traits = PlantTraits.from(line.species)
-        check = PlantCheck.new(traits)
+        potted = line.species_id.present? && @potted.only_potted_species_ids.include?(line.species_id)
+        check = PlantCheck.new(traits, potted:)
         {
           key: line.key,
           name: line.display_name,
@@ -80,6 +82,7 @@ module Climate
           max_zone: traits.max_zone&.code,
           drought: traits.drought,
           traits_known: traits.known?,
+          potted:,
           today: check.today(current.data[:normals]),
           future: projections.transform_values do |by_scenario|
             by_scenario.transform_values { |result| result.available? ? check.future(result.data) : nil }

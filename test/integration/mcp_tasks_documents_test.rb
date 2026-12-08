@@ -24,7 +24,12 @@ class McpTasksDocumentsTest < ActionDispatch::IntegrationTest
     doc
   end
 
-  test "list_tasks gives Semisto's default lists on the first read, with who can be given a task" do
+  test "list_tasks adds no list by itself, gives Semisto's lists once added, with who can be given a task" do
+    data, error = call_tool(@viewer, "list_tasks", { map_id: @map.id })
+    refute error
+    assert_empty data["lists"]
+
+    TaskList::Defaults.add_missing!(@map)
     data, error = call_tool(@viewer, "list_tasks", { map_id: @map.id })
     refute error
     assert_equal 4, data["lists"].size
@@ -67,9 +72,10 @@ class McpTasksDocumentsTest < ActionDispatch::IntegrationTest
     assert_equal [ "offer", "Offre" ], project.values_at("stage", "stage_label")
     assert project.key?("task_lists")
 
+    plain = @map.task_lists.create!(name: "Chantier").tasks.create!(title: "Commander les piquets")
     data, error = call_tool(@owner, "update_tasks", { map_id: @map.id, tasks: [
       { task_id: design["id"], forecast: false, starts_on: "2026-12-08" },
-      { task_id: @map.tasks.where(step_kind: nil).first&.id || 0, forecast: false }
+      { task_id: plain.id, forecast: false }
     ] })
     refute error
     assert_equal({ "kind" => "design", "starts_on" => "2026-12-08", "ends_on" => "2027-01-31", "forecast" => false }, data["updated"].sole["season_step"])
@@ -77,7 +83,7 @@ class McpTasksDocumentsTest < ActionDispatch::IntegrationTest
   end
 
   test "list_tasks filters by status, person and tag" do
-    TaskList::Defaults.seed!(@map)
+    TaskList::Defaults.add_missing!(@map)
     task = @map.tasks.first
     task.update!(assignee: users(:alice), tags: [ "Chantier" ], due_on: Date.current - 1)
     data, = call_tool(@viewer, "list_tasks", { map_id: @map.id, assignee: "me" })
@@ -96,7 +102,7 @@ class McpTasksDocumentsTest < ActionDispatch::IntegrationTest
     @map.update!(organization: team)
     @map.update_board!(lead_id: users(:bob).id)
     @map.invitations.create!(email_address: "dana@example.org", role: "editor", invited_by: users(:michael))
-    TaskList::Defaults.seed!(@map)
+    TaskList::Defaults.add_missing!(@map)
     waiting = @map.tasks.first
     waiting.update!(invitee_email: "dana@example.org")
 
@@ -107,7 +113,7 @@ class McpTasksDocumentsTest < ActionDispatch::IntegrationTest
   end
 
   test "create_tasks writes tasks in a list found or made by name, and e-mails the person given one" do
-    TaskList::Defaults.seed!(@map)
+    TaskList::Defaults.add_missing!(@map)
     first = @map.task_lists.first
     data = nil
     assert_enqueued_emails 1 do
@@ -135,7 +141,7 @@ class McpTasksDocumentsTest < ActionDispatch::IntegrationTest
   end
 
   test "writing tasks needs the drafts access, an editor and the owner's plan" do
-    TaskList::Defaults.seed!(@map)
+    TaskList::Defaults.add_missing!(@map)
     line = { list_id: @map.task_lists.first.id, title: "Tailler la haie" }
     text, error = call_tool(@viewer, "create_tasks", { map_id: @map.id, tasks: [ line ] })
     assert error
@@ -177,7 +183,7 @@ class McpTasksDocumentsTest < ActionDispatch::IntegrationTest
   end
 
   test "update_tasks ticks, moves, dates and gives tasks; a viewer only ticks their own" do
-    TaskList::Defaults.seed!(@map)
+    TaskList::Defaults.add_missing!(@map)
     first, second = @map.task_lists.first(2)
     task, other = first.tasks.first(2)
     data = nil
@@ -216,7 +222,7 @@ class McpTasksDocumentsTest < ActionDispatch::IntegrationTest
   end
 
   test "get_map counts the tasks and documents, and says whether the AI may write them" do
-    TaskList::Defaults.seed!(@map)
+    TaskList::Defaults.add_missing!(@map)
     data, = call_tool(@owner, "get_map", { map_id: @map.id })
     assert_equal @map.tasks.count, data.dig("tasks", "pending")
     assert_equal 0, data["documents"]
@@ -398,5 +404,18 @@ class McpTasksDocumentsTest < ActionDispatch::IntegrationTest
     map_data, = call_tool(@owner, "get_map", { map_id: @map.id })
     season = map_data["team_season"]
     assert_equal [ "Design détaillé", [ "Pré-design", "Design détaillé" ], false ], season.values_at("section", "stage_sections", "on_hold")
+  end
+
+  test "list_interventions gives the half-days on the land, with their gestures and report" do
+    intervention = @map.interventions.create!(title: "Taille des fruitiers", started_by: users(:michael), started_at: 2.hours.ago, person_ids: [ users(:michael).id ])
+    intervention.close!(by: users(:michael), notes: "Tous les pommiers taillés.")
+    data, error = call_tool(@viewer, "list_interventions", { map_id: @map.id })
+    refute error
+    assert_equal 1, data["count"]
+    first = data["interventions"].sole
+    assert_equal "Taille des fruitiers", first["title"]
+    assert_equal [ "Michael" ], first["people"]
+    assert_equal intervention.map_document_id, first.dig("report", "document_id")
+    assert first["gestures"].key?("tasks_done")
   end
 end

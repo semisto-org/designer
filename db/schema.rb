@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_160000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_200000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -807,6 +807,27 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_160000) do
     t.index ["map_id"], name: "index_map_features_on_map_id"
     t.index ["updated_by_id"], name: "index_map_features_on_updated_by_id"
     t.index ["variant_id"], name: "index_map_features_on_variant_id"
+  end
+
+  create_table "map_interventions", force: :cascade do |t|
+    t.bigint "map_id", null: false
+    t.bigint "started_by_id"
+    t.bigint "closed_by_id"
+    t.bigint "map_document_id"
+    t.string "title", null: false
+    t.text "notes"
+    t.bigint "person_ids", default: [], null: false, array: true
+    t.datetime "started_at", null: false
+    t.datetime "ended_at"
+    t.boolean "auto_closed", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["closed_by_id"], name: "index_map_interventions_on_closed_by_id"
+    t.index ["map_document_id"], name: "index_map_interventions_on_map_document_id"
+    t.index ["map_id", "started_at"], name: "index_map_interventions_on_map_id_and_started_at"
+    t.index ["map_id"], name: "index_map_interventions_on_map_id"
+    t.index ["map_id"], name: "index_map_interventions_one_open_per_map", unique: true, where: "(ended_at IS NULL)"
+    t.index ["started_by_id"], name: "index_map_interventions_on_started_by_id"
   end
 
   create_table "map_invitations", force: :cascade do |t|
@@ -2346,6 +2367,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_160000) do
   add_foreign_key "map_features", "maps"
   add_foreign_key "map_features", "users", column: "created_by_id"
   add_foreign_key "map_features", "users", column: "updated_by_id"
+  add_foreign_key "map_interventions", "map_documents", on_delete: :nullify
+  add_foreign_key "map_interventions", "maps", on_delete: :cascade
+  add_foreign_key "map_interventions", "users", column: "closed_by_id", on_delete: :nullify
+  add_foreign_key "map_interventions", "users", column: "started_by_id", on_delete: :nullify
   add_foreign_key "map_invitations", "maps"
   add_foreign_key "map_invitations", "users", column: "invited_by_id"
   add_foreign_key "map_memberships", "maps"

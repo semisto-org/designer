@@ -8,14 +8,19 @@ module Climate
   # - drought: a drought-sensitive plant facing drier, hotter summers.
   #
   # Statuses: ok, borderline, at_risk, unknown (no usable trait).
+  #
+  # A plant grown in a pot and brought indoors for the winter (`potted`,
+  # MapFeature::Potted) never meets the site's winter: its cold check is ok
+  # (« à rentrer » when frost comes, not « à risque »).
   class PlantCheck
     BORDERLINE_MARGIN_C = 2.0
     DRIER_SUMMER_PCT = -10.0
     HOTTER_SUMMER_C = 2.5
     SEVERITY = { "unknown" => 0, "ok" => 1, "borderline" => 2, "at_risk" => 3 }.freeze
 
-    def initialize(traits)
+    def initialize(traits, potted: false)
       @traits = traits
+      @potted = potted
     end
 
     # site: { extreme_min_c: }
@@ -38,6 +43,7 @@ module Climate
     private
       def cold_status(extreme_min_c)
         limit = @traits.cold_limit_c
+        return { status: "ok", margin_c: nil } if @potted
         return { status: "unknown", margin_c: nil } if limit.nil? || extreme_min_c.nil?
         margin = (extreme_min_c.to_f - limit).round(1)
         status = if margin.negative? then "at_risk"

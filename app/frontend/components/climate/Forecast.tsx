@@ -34,6 +34,7 @@ export function Forecast({ report, loading }: { report: ForecastReport | null; l
                   <>
                     <p>{t('climate.forecast.frost_alert', { dates: formatDates(alert.dates), temp: formatTemp(alert.minC) })}</p>
                     {alert.plants.length > 0 && <p className="mt-0.5">{t('climate.forecast.frost_plants', { names: alert.plants.map((p) => p.name).join(', ') })}</p>}
+                    {(alert.bringIn?.length ?? 0) > 0 && <p className="mt-0.5 font-medium">{t('climate.forecast.bring_in', { names: alert.bringIn!.join(', ') })}</p>}
                   </>
                 ) : (
                   <p>{t('climate.forecast.heat_alert', { dates: formatDates(alert.dates), temp: formatTemp(alert.maxC) })}</p>

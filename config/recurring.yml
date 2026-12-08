@@ -20,6 +20,16 @@ production:
     schedule: every day at 8am
   # Billit invoices (Belgian businesses, over Peppol) that a lost job or an
   # unreachable Billit left behind, and the delivery of those sent.
+  # Potted plants to bring in before a frost night (Climate::FrostPush).
+  frost_push:
+    class: FrostPushJob
+    queue: default
+    schedule: every day at 5pm
+  # Interventions left open close themselves after midnight, report to reread.
+  map_interventions_close:
+    class: MapInterventionsCloseJob
+    queue: default
+    schedule: every day at 0:05am
   billit_backfill:
     command: "BillitJob.backfill"
     schedule: every 10 minutes

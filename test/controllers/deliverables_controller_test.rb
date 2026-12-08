@@ -132,6 +132,52 @@ class DeliverablesControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to "/livrable/#{@deliverable.token}"
   end
 
+  test "a signed-in client turns a calendar line into a task of the maintenance notebook" do
+    get deliverable_path(@deliverable.token), headers: inertia_headers
+    assert_equal false, inertia_props.dig("tasks", "canCreate")
+
+    client = users(:alice) # a reader of the map
+    sign_in_as client
+    get deliverable_path(@deliverable.token), headers: inertia_headers
+    assert_equal true, inertia_props.dig("tasks", "canCreate")
+
+    assert_difference -> { @map.tasks.count } do
+      post deliverable_tasks_path(@deliverable.token), params: { title: "Récolter l'abricotier", month: 7 }, as: :json
+    end
+    assert_response :created
+    task = @map.tasks.order(:id).last
+    assert_equal TaskList::MAINTENANCE_KEY, task.task_list.key
+    assert_equal client, task.assignee
+    assert_equal 7, task.due_on.month
+    assert_equal [ "carnet" ], task.tags
+    assert_match %r{/maps/#{@map.id}/tasks\?open=#{task.id}}, response.parsed_body["tasksUrl"]
+
+    # Same list the second time.
+    post deliverable_tasks_path(@deliverable.token), params: { title: "Tailler", month: 2 }, as: :json
+    assert_equal 1, @map.task_lists.where(key: TaskList::MAINTENANCE_KEY).count
+  end
+
+  test "signing in from the deliverable comes back to it" do
+    get deliverable_path(@deliverable.token, sign_in: 1)
+    assert_redirected_to new_session_path
+    assert_equal deliverable_url(@deliverable.token), session[:return_to_after_authenticating]
+  end
+
+  test "someone outside the map cannot add tasks from the deliverable" do
+    post deliverable_tasks_path(@deliverable.token), params: { title: "Récolter", month: 7 }, as: :json
+    assert_response :forbidden
+    sign_in_as users(:bob)
+    post deliverable_tasks_path(@deliverable.token), params: { title: "Récolter", month: 7 }, as: :json
+    assert_response :forbidden
+  end
+
+  test "a calendar task falls due on the next first of its month" do
+    today = Date.new(2026, 12, 8)
+    assert_equal today, Deliverable::MaintenanceTask.due_on(12, today:)
+    assert_equal Date.new(2027, 7, 1), Deliverable::MaintenanceTask.due_on(7, today:)
+    assert_equal Date.new(2026, 3, 1), Deliverable::MaintenanceTask.due_on(3, today: Date.new(2026, 1, 20))
+  end
+
   private
     def inertia_props = JSON.parse(response.body)["props"]
     def inertia_component = JSON.parse(response.body)["component"]

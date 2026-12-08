@@ -23,22 +23,18 @@ class TaskListTest < ActiveSupport::TestCase
     end
   end
 
-  test "Semisto's default lists are added once, one per step" do
-    assert TaskList::Defaults.seed!(@map, by: users(:michael))
+  test "Semisto's default lists come only when asked, one per step" do
+    TaskList::Defaults.add_missing!(@map, by: users(:michael))
     assert_equal [ "Observer le lieu", "Cartographier l'existant", "Concevoir", "Planter" ], @map.task_lists.map(&:name)
     assert_equal 18, @map.tasks.count
     first = @map.task_lists.first.tasks.first
     assert_equal "Remplir la fiche projet", first.title
     assert_match "tout le design en découle", first.notes
     assert_equal users(:michael), first.created_by
-
-    @map.task_lists.destroy_all
-    assert_not TaskList::Defaults.seed!(@map.reload)
-    assert_empty @map.task_lists.reload
   end
 
   test "the missing default lists can be put back" do
-    TaskList::Defaults.seed!(@map)
+    TaskList::Defaults.add_missing!(@map)
     @map.task_lists.find_by(key: "plant").destroy!
     TaskList::Defaults.add_missing!(@map)
     assert_equal %w[observe map design plant], @map.task_lists.reload.map(&:key)

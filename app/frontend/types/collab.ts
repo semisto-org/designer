@@ -239,7 +239,12 @@ export type DeliverableProps = PublicMapProps & {
   contents: { documents: DeliverableDocument[]; photos: DeliverablePhoto[]; soilSamples: DeliverableSoilSample[] }
   /** The plan's plants, for the palette and harvest pages and a plant's sheet (Deliverable::Plants); null without plants. */
   plants: DeliverablePlants | null
+  /** Whether the reader may turn calendar lines into tasks (a signed-in participant of the map). */
+  tasks: DeliverableTasks
 }
+
+/** « En faire une tâche » on the garden calendar (DeliverablesController#tasks_access). */
+export type DeliverableTasks = { canCreate: boolean; tasksUrl?: string; signedIn?: boolean }
 
 /** One line of the deliverable's palette: a species and variety, how many, which numbers. */
 export type DeliverablePlantRow = {

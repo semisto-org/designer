@@ -153,6 +153,30 @@ nl:
       harvest_title: Tuinkalender
       harvest_intro: "Wat de tuin maand na maand zal geven. De huidige maand is omcirkeld; een fruitboom geeft pas na een paar jaar."
       harvest_now: "%{month}, deze maand"
+      calendar_actions: In mijn boekje of mijn agenda
+      to_task: Er een taak van maken
+      to_agenda: Aan mijn agenda toevoegen
+      whole_agenda: Deze hele kalender in mijn agenda
+      task_title:
+        harvest: "Oogsten: %{plant}"
+        flowering: "Bloei bekijken: %{plant}"
+        care: "Snoeien: %{plant}"
+      range: van %{from} tot %{to}
+      single_month: in %{month}
+      every_month: het hele jaar
+      task_added: Toegevoegd aan je onderhoudsboekje.
+      open_notebook: Boekje openen
+      task_failed: De taak kon niet worden toegevoegd. Probeer het zo meteen opnieuw.
+      sign_in_for_tasks: Heb je een Terranova-account? Meld je aan om van deze regels taken in je onderhoudsboekje te maken.
+      sign_in: Aanmelden
+      notebook_hint: Elke regel kan een taak in je onderhoudsboekje worden, om zelf te doen of aan je tuinier toe te vertrouwen.
+      agenda_name: "Tuin · %{title}"
+      agenda_description: "%{range}. Tuinkalender, Semisto Terranova."
+      semisto:
+        title: Leren met Semisto
+        body: "Opendeurdagen in voedselbossen, ruilbeurzen voor stekken en enten, snoeidagen: de agenda van Semisto, de vereniging die Terranova ontwierp, is de plek om andere tuinen te zien groeien."
+        link: De agenda van Semisto bekijken
+        url: https://www.semisto.org/nl/evenementen
       harvest_empty: Geen enkele plant van deze groep heeft al een gekende oogstmaand.
       harvest_from: "oogst %{after}"
       harvest_legend: Oogst

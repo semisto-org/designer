@@ -95,6 +95,12 @@ fr:
       plants_count:
         one: "%{count} espèce de ta carte attend sa vérification."
         other: "%{count} espèces de ta carte attendent leur vérification."
+    frost_push:
+      body: "Gel annoncé %{day} (%{temp} °C) : rentre %{names}."
+      more: "%{names} et %{count} autres"
+    potted:
+      unnamed: "Plante en pot"
+      label: "En pot, rentrée l'hiver"
     forecast:
       title: "Prévisions météo"
       soon: "Prévisions météo : bientôt disponibles."
@@ -102,6 +108,7 @@ fr:
       attribution: "Données météo : %{name} (%{licence})"
       frost_alert: "Gel annoncé %{dates} (jusqu'à %{temp}) : protège les floraisons et les jeunes plants."
       frost_plants: "Plantes sous leur seuil : %{names}."
+      bring_in: "À rentrer, en pot : %{names}."
       heat_alert: "Fortes chaleurs annoncées %{dates} (jusqu'à %{temp}) : arrose les jeunes plants le soir et paille."
       precip: "%{mm} mm"
       max_min: "Max %{max}, min %{min}"

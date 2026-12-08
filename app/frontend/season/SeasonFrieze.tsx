@@ -45,6 +45,14 @@ export type StepApi = {
 type Drag = { id: number; mode: 'move' | 'start' | 'end'; x0: number; dayWidth: number; startsOn: string; dueOn: string; moved: boolean }
 type Lane = { key: string; label: ReactNode; addLabel: string; projectId: number; kind?: StepKind; steps: BoardStep[] }
 
+/** A dated point under the steps: a task due that day, an intervention on the land. */
+export type FriezeMark = { id: string; date: string; title: string; kind: 'task' | 'intervention'; done?: boolean; onOpen?: () => void }
+/** A lane of points (« Gestion », a task list, « Interventions »). */
+export type MarkLane = { key: string; label: ReactNode; marks: FriezeMark[] }
+
+// How far back the frieze reaches for points already past (the memory of the garden).
+const PAST_MONTHS = 3
+
 /**
  * The twelve months to come: design, work site and planting steps on a
  * calendar with the bare-root planting window. A step is dragged to move
@@ -55,7 +63,7 @@ type Lane = { key: string; label: ReactNode; addLabel: string; projectId: number
  * A step of a project still at the offer stage is a forecast
  * (« prévisionnel »): hatched and dashed until someone confirms it.
  */
-export function SeasonFrieze({ steps: initial, projects, single = false, season, today, stepKinds, api, notify, canEdit = true, onChanged, frame }: {
+export function SeasonFrieze({ steps: initial, projects, single = false, season, today, stepKinds, api, notify, canEdit = true, onChanged, frame, markLanes = [] }: {
   steps: BoardStep[]
   projects: SeasonProject[]
   single?: boolean
@@ -68,6 +76,8 @@ export function SeasonFrieze({ steps: initial, projects, single = false, season,
   onChanged?: () => void
   /** Lays the frieze out in its page, with the « Ajouter une étape » button. */
   frame: (parts: { add: ReactNode; body: ReactNode; hasSteps: boolean }) => ReactNode
+  /** Lanes of dated points under the steps (a map's « Tâches » page: its management). */
+  markLanes?: MarkLane[]
 }) {
   const [steps, setSteps] = useState(initial)
   useEffect(() => setSteps(initial), [initial])
@@ -83,10 +93,13 @@ export function SeasonFrieze({ steps: initial, projects, single = false, season,
     setMore(Boolean(el && el.scrollLeft + el.clientWidth < el.scrollWidth - 4))
   }
 
-  const from = isoDay(new Date(toDate(today).getFullYear(), toDate(today).getMonth(), 1, 12))
+  // From this month, or a few months back when points already past are drawn.
+  const earliestMark = markLanes.flatMap((lane) => lane.marks.map((m) => m.date)).reduce((min, d) => (d < min ? d : min), today)
+  const back = Math.min(PAST_MONTHS, Math.max(0, (toDate(today).getFullYear() - toDate(earliestMark).getFullYear()) * 12 + toDate(today).getMonth() - toDate(earliestMark).getMonth()))
+  const from = isoDay(new Date(toDate(today).getFullYear(), toDate(today).getMonth() - back, 1, 12))
   // Twelve months at least, and up to the month the last step ends in: a
   // project planned over several years (2027, 2028…) scrolls to its end.
-  const lastDue = steps.reduce((last, s) => (s.dueOn > last ? s.dueOn : last), from)
+  const lastDue = [...steps.map((s) => s.dueOn), ...markLanes.flatMap((lane) => lane.marks.map((m) => m.date))].reduce((last, d) => (d > last ? d : last), from)
   const count = Math.max(VISIBLE_MONTHS, (toDate(lastDue).getFullYear() - toDate(from).getFullYear()) * 12 + toDate(lastDue).getMonth() - toDate(from).getMonth() + 1)
   const to = isoDay(new Date(toDate(from).getFullYear(), toDate(from).getMonth() + count, 1, 12))
   const total = daysBetween(from, to)
@@ -304,6 +317,38 @@ export function SeasonFrieze({ steps: initial, projects, single = false, season,
               )}
               {single && !hasSteps && lanes.length > 0 && (
                 <p className="relative mt-2 text-center font-hand text-xl text-loam-500">{empty}</p>
+              )}
+              {markLanes.length > 0 && (
+                <ul className="relative mt-1 border-t border-loam-200">
+                  {markLanes.map((lane) => (
+                    <li key={lane.key} data-mark-lane={lane.key} className={clsx('grid items-center gap-x-3 border-b border-dashed border-loam-200/70 py-1.5 last:border-b-0', labelColumn)}>
+                      <span className="season-paper sticky left-0 z-20 -my-1.5 -mr-3 -ml-4 flex min-w-0 items-center self-stretch py-1.5 pr-3 pl-4">
+                        <span className="min-w-0 flex-1 truncate font-medium">{lane.label}</span>
+                      </span>
+                      <div className="relative h-8">
+                        {lane.marks.filter((mark) => mark.date >= from && mark.date <= to).map((mark) => (
+                          <div
+                            key={mark.id}
+                            data-mark={mark.kind}
+                            role={mark.onOpen ? 'button' : undefined}
+                            tabIndex={mark.onOpen ? 0 : undefined}
+                            aria-label={`${mark.title} : ${formatDay(mark.date)}`}
+                            title={`${mark.title} · ${formatDay(mark.date)}`}
+                            onClick={mark.onOpen}
+                            onKeyDown={(e) => { if (mark.onOpen && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); mark.onOpen() } }}
+                            style={{ left: `calc(${pct(mark.date)} - 0.5rem)` }}
+                            className={clsx(
+                              'absolute top-2 h-4 w-4 rounded-full border-2 border-white shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-prune-600',
+                              mark.kind === 'intervention' ? 'bg-leaf-600' : 'bg-prune-500',
+                              mark.done && 'opacity-40',
+                              mark.onOpen && 'cursor-pointer hover:scale-125',
+                            )}
+                          />
+                        ))}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
               )}
             </div>
           </div>

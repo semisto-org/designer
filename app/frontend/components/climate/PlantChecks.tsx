@@ -71,6 +71,7 @@ function PlantRow({ item, scenario }: { item: PlantCheckItem; scenario: Scenario
       </div>
       <p className="text-[11px] text-loam-500">
         {item.coldLimitC != null ? t('climate.plants.cold_limit', { temp: formatTemp(item.coldLimitC) }) : t('climate.plants.unknown_traits')}
+        {item.potted && <> · {t('climate.potted.label')}</>}
       </p>
       <div className="mt-1 grid grid-cols-3 gap-1">
         {columns.map((c) => (

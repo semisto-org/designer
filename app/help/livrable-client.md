@@ -40,6 +40,15 @@ Chaque case dit exactement ce qui part. Un fichier coché apparaît **tout de su
 
 Sur son téléphone, ton client voit où il se trouve sur le plan (bouton de position), et des points là où ont été prises les photos et creusés les prélèvements de sol. Il peut marcher jusqu'à chacun et refaire la même photo des années plus tard : c'est le meilleur moyen de voir le jardin grandir.
 
+## Le calendrier du jardin
+
+La page **Calendrier du jardin** montre, plante par plante, les récoltes, les floraisons et l'entretien. Sur chaque ligne, ton client peut :
+
+- **Ajouter à mon agenda** : un rappel chaque année, au premier jour du mois, dans l'agenda de son téléphone (aucun compte nécessaire). « Tout ce calendrier dans mon agenda » les ajoute tous d'un coup.
+- **En faire une tâche**, s'il est connecté et invité sur la carte : la ligne rejoint la liste **Carnet d'entretien** de la page Tâches, à son nom, pour la faire lui-même ou la confier à son jardinier.
+
+En bas de la page, un encart mène à l'agenda de Semisto : portes ouvertes, bourses aux boutures, journées de taille.
+
 ## Retirer ou changer le lien
 
 **Dépublier** retire le livrable : le lien affiche un message. **Nouvelle adresse** change le lien, l'ancien ne fonctionne plus : renvoie le nouveau à ton client. Si ta formule s'arrête, le livrable déjà publié reste lisible : seule sa mise à jour demande à nouveau une formule Pro ou Team.

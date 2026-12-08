@@ -1,0 +1,88 @@
+# Interventions on the land (MapIntervention): the editor's header button,
+# its dialogs, the report filed in the documents and the task page's journal.
+nl:
+  interventions:
+    default_title: "Interventie van %{date}"
+    start: "Een interventie starten"
+    start_title: "Een interventie starten"
+    start_intro: "Kom je op het terrein aan? Alles wat je vanaf nu tot het einde op de kaart doet, hoort erbij: planten geplaatst of geplant, elementen verplaatst, taken afgevinkt, foto's, observaties. Bij het afronden zet Terranova een verslag bij de documenten."
+    title_label: "Titel"
+    title_hint: "Laat leeg voor « Interventie van » en de datum."
+    title_placeholder: "Voorjaarsonderhoud, snoei van de fruitbomen…"
+    people: "Wie is er?"
+    cancel: "Annuleren"
+    started: "Interventie gestart. Goed werk buiten!"
+    open_current: "De lopende interventie openen"
+    under_way: "Bezig · %{duration}"
+    since: "Gestart %{duration} geleden."
+    minutes:
+      one: "%{count} min"
+      other: "%{count} min"
+    hours: "%{hours} u %{minutes}"
+    gestures:
+      one: "%{count} handeling gekoppeld"
+      other: "%{count} handelingen gekoppeld"
+    no_gesture_yet: "Nog niets: wat je op de kaart doet, komt hier vanzelf."
+    counts:
+      planted:
+        one: "%{count} plant in de grond gezet"
+        other: "%{count} planten in de grond gezet"
+      added:
+        one: "%{count} element toegevoegd"
+        other: "%{count} elementen toegevoegd"
+      changed:
+        one: "%{count} element gewijzigd of verplaatst"
+        other: "%{count} elementen gewijzigd of verplaatst"
+      tasks_done:
+        one: "%{count} taak gedaan"
+        other: "%{count} taken gedaan"
+      observations:
+        one: "%{count} plantobservatie"
+        other: "%{count} plantobservaties"
+      photos:
+        one: "%{count} foto"
+        other: "%{count} foto's"
+    notes_label: "Notities van de interventie"
+    notes_hint: "Wat de kaart niet weet: « alle houtige planten opnieuw gepositioneerd », « border B gemulcht »."
+    notes_placeholder: "Wat we gedaan hebben, wat we gezien hebben, wat er de volgende keer moet gebeuren…"
+    keep_going: "Doorgaan"
+    finish: "De interventie afronden"
+    finish_hint: "Het verslag gaat naar de documenten van de kaart. Lees het na en vink het aan voor de klantenoplevering als je wilt dat de klant het ziet: niets wordt vanzelf verstuurd."
+    closed: "Interventie afgerond, verslag bij de documenten gezet."
+    read_report: "Het verslag lezen"
+    journal:
+      title: "Interventies"
+      intro: "De halve dagen op het terrein, met wat er gedaan is."
+      empty: "Nog geen interventie. Start er een vanaf de kaart wanneer je op het terrein aankomt (schopknop bovenaan)."
+      report: "Verslag"
+      auto_closed: "om middernacht gesloten, na te lezen"
+      under_way: "bezig"
+    report:
+      tag: "Interventies"
+      range: "van %{from} tot %{to} (%{duration})"
+      auto_closed: "_Automatisch gesloten om middernacht: lees dit verslag na en vul het aan._"
+      notes: "Notities"
+      sections:
+        planted:
+          one: "In de grond gezet (%{count})"
+          other: "In de grond gezet (%{count})"
+        added:
+          one: "Toegevoegd op de kaart (%{count})"
+          other: "Toegevoegd op de kaart (%{count})"
+        changed:
+          one: "Gewijzigd of verplaatst (%{count})"
+          other: "Gewijzigd of verplaatst (%{count})"
+        tasks_done:
+          one: "Taak gedaan (%{count})"
+          other: "Taken gedaan (%{count})"
+        observations:
+          one: "Plantobservatie (%{count})"
+          other: "Plantobservaties (%{count})"
+      more:
+        one: "- … en %{count} andere"
+        other: "- … en %{count} andere"
+      photos:
+        one: "%{count} foto genomen tijdens de interventie."
+        other: "%{count} foto's genomen tijdens de interventie."
+      nothing: "Er is niets op de kaart genoteerd tijdens deze interventie."
+      unnamed: "Verwijderd element"

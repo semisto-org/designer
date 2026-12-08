@@ -54,7 +54,6 @@ module Mcp
       def perform(map_id:, tasks:)
         map = find_map!(map_id)
         require_write!(map)
-        TaskList::Defaults.seed!(map, by: user)
         created = []
         rejected = []
         tasks.each_with_index do |line, index|

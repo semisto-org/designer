@@ -317,6 +317,7 @@
       "frost_plant": "%{name} (supporte %{temp})",
       "frost_hint": "La veille au soir : un voile d'hivernage sur les plus fragiles, du paillis au pied des jeunes plants. Le gel tombe d'abord au plus bas du terrain.",
       "frost_none_at_risk": "Rien de ce qui est planté ne craint ce froid, d'après le catalogue.",
+      "frost_bring_in": "À rentrer, en pot : %{names}.",
       "heat_title": "Chaleur annoncée",
       "heat": "Jusqu'à %{temp} %{days}. Arrose les jeunes plants le soir, au pied, et laisse le paillis en place.",
       "days_label": "%{day}, de %{min} à %{max}",

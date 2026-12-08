@@ -91,6 +91,8 @@ Rails.application.routes.draw do
     get "livrable/:token/documents/:id/file", to: "deliverables#document", as: :deliverable_document
     get "livrable/:token/photos/:id/image", to: "deliverables#photo", as: :deliverable_photo
     get "livrable/:token/soil/:id/reports/:report_id", to: "deliverables#soil_report", as: :deliverable_soil_report
+    # « En faire une tâche » from the garden calendar, for a signed-in client.
+    post "livrable/:token/tasks", to: "deliverables#create_task", as: :deliverable_tasks
   end
   # « Lien public » of one photo, video or document (SharedFilesController).
   get "partage/photo/:token", to: "shared_files#photo", as: :shared_photo
@@ -860,6 +862,14 @@ Rails.application.routes.draw do
   resource :time_statement, only: %i[show create destroy], path: "time_entries/statement", controller: "time_entries/statements"
   resources :time_entries, only: %i[index create update destroy]
   # --- end time entries ---
+  # --- interventions ---
+  # A half-day of work on the land: closing it files its report (MapIntervention).
+  resources :maps, only: [] do
+    resources :interventions, only: %i[index create update], controller: "maps/interventions" do
+      member { post :close }
+    end
+  end
+  # --- end interventions ---
   # --- site visits ---
   # Walks on the land with the phone: closing one files its report (SiteVisit).
   resources :maps, only: [] do

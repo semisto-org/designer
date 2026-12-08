@@ -9,7 +9,7 @@ class Maps::TasksControllerTest < ActionDispatch::IntegrationTest
     @map.update_column(:tasks_seeded_at, Time.current)
   end
 
-  test "the first visit adds Semisto's default lists" do
+  test "a map starts without tasks: Semisto's lists come only when asked" do
     @map.task_lists.destroy_all
     @map.update_column(:tasks_seeded_at, nil)
     sign_in_as users(:alice)
@@ -17,10 +17,15 @@ class Maps::TasksControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     props = response.parsed_body["props"]
     assert_equal "maps/tasks/index", response.parsed_body["component"]
-    assert_equal [ "Observer le lieu", "Cartographier l'existant", "Concevoir", "Planter" ], props["lists"].pluck("name")
-    assert_equal 18, props["tasks"].size
+    assert_empty props["lists"]
+    assert_empty props["tasks"]
     assert_equal false, props["canEdit"]
     assert_equal [ "Alice", "Michael" ].sort, props["participants"].pluck("name").sort
+
+    TaskList::Defaults.add_missing!(@map)
+    get map_tasks_path(@map), headers: inertia_headers
+    props = response.parsed_body["props"]
+    assert_equal [ "Observer le lieu", "Cartographier l'existant", "Concevoir", "Planter" ], props["lists"].pluck("name")
     # The fixture map has its outline drawn: the journey says so.
     assert_equal true, props["tasks"].find { |t| t["key"] == "boundary" }["mapSaysDone"]
   end

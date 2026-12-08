@@ -16,7 +16,6 @@ module Maps
     before_action :require_editor_or_assignee!, only: :update
 
     def index
-      TaskList::Defaults.seed!(@map, by: Current.user)
       board = TaskBoard.new(@map)
       respond_to do |format|
         format.html do

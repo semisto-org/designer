@@ -54,6 +54,9 @@ nl:
       in_ground:
         one: "%{count} plant in de grond in de tuinen"
         other: "%{count} planten in de grond in de tuinen"
+    potted:
+      label: "In pot, 's winters binnen"
+      hint: "Ze telt niet meer als « risico » voor de kou: wanneer vorst verwacht wordt, zegt Terranova je dat je haar binnen moet halen."
     neighbour:
       label: Bij de buren
       outside: "Buiten de omtrek van het terrein: hij geeft schaduw en is zichtbaar in 3D, maar telt niet mee in het palet, de aantallen of het budget."

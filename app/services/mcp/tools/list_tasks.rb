@@ -23,7 +23,6 @@ module Mcp
 
       def perform(map_id:, list_id: nil, status: "all", assignee: "anyone", tag: nil, feature_ids: nil, numbers: nil)
         map = find_map!(map_id)
-        TaskList::Defaults.seed!(map, by: user)
         lists = map.task_lists.reload.to_a
         raise ToolError, t("errors.task_list_not_found", id: list_id) if list_id && lists.none? { _1.id == list_id }
         scope = map.tasks.includes(:assignee, :agent, :completed_by, :task_list, :features)

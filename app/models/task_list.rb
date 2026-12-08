@@ -8,6 +8,9 @@ class TaskList < ApplicationRecord
   NAME_MAX_LENGTH = 80
   # The list that holds the season steps of the team board.
   SEASON_KEY = "season"
+  # The client's maintenance notebook (« Carnet d'entretien »): what the
+  # client turns into tasks from the deliverable's garden calendar.
+  MAINTENANCE_KEY = "maintenance"
 
   belongs_to :map
   belongs_to :created_by, class_name: "User", optional: true
@@ -24,6 +27,12 @@ class TaskList < ApplicationRecord
   def self.season!(map, by:)
     map.task_lists.find_by(key: SEASON_KEY) ||
       map.task_lists.create!(key: SEASON_KEY, name: I18n.t("team_board.season_list"), created_by: by)
+  end
+
+  # The map's maintenance notebook, made on first use.
+  def self.maintenance!(map, by:)
+    map.task_lists.find_by(key: MAINTENANCE_KEY) ||
+      map.task_lists.create!(key: MAINTENANCE_KEY, name: I18n.t("tasks.maintenance_list"), created_by: by)
   end
 
   # Puts the list at `index` among the map's lists (0-based, clamped).
