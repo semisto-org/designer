@@ -24,7 +24,7 @@ De voorstellen van een AI worden niet afgedrukt.
 4. Kies het **Formaat** (A4 of A3) en de **Oriëntatie** (**Staand** of **Liggend**).
 5. Kies de **Schaal**:
    - **Aanpassen aan het terrein** zet het hele terrein op het blad en vermeldt de gekozen schaal;
-   - of een vaste schaal: 1:100, 1:200, 1:250, 1:500, 1:1 000, 1:2 000 of 1:2 500. Verschuif dan de kaart: het **oranje kader** toont wat er afgedrukt wordt.
+   - of een vaste schaal: 1:20, 1:25, 1:50, 1:75, 1:100, 1:200, 1:250, 1:500, 1:1 000, 1:2 000 of 1:2 500. Verschuif dan de kaart: het **oranje kader** toont wat er afgedrukt wordt.
 6. Lees het **Afgedrukt gebied**, de werkelijke afmetingen die het blad bestrijkt, bijvoorbeeld « 60 m × 42 m ».
 7. Laat **De omtrek van het terrein tonen** aangevinkt of vink het uit (zie verder).
 8. Vink **De planten nummeren en hun lijst toevoegen** aan als het plan moet dienen om te planten of te bestellen (zie verder).
@@ -42,9 +42,11 @@ De voorstellen van een AI worden niet afgedrukt.
 
 Elke plant op je kaart heeft een nummer. Vink **De planten nummeren en hun lijst toevoegen** aan: op het plan staat het nummer in het punt van elke plant, in de kleur van haar laag, en de **Plantenlijst** volgt na het plan op aparte pagina's, in hetzelfde formaat.
 
-De lijst geeft, in de volgorde van de nummers, elke plant binnen het afgedrukte kader: de **Plant** (de naam die je haar gaf, anders haar soort), de **Variëteit**, de **Latijnse naam**, de **Laag**, en of ze al **In de grond** zit (met het jaar) of nog **Te planten** is. Planten die in **Lagen** verborgen zijn, buiten het kader vallen of nog een voorstel zijn, staan er niet in, net als op het plan.
+De lijst geeft, in de volgorde van de nummers, elke plant binnen het afgedrukte kader: de **Plant** (de naam die je haar gaf, anders haar soort), de **Variëteit**, de **Latijnse naam**, de **Laag**, de **Geplande snoeivorm** (vrij uitgroeiend, knotboom, hakhout, chop and drop, en de vorm van een geënte fruitboom: laagstam, halfstam, hoogstam), de **Zone / patch** waarin ze staat (de naam van de zone of patch die eromheen getekend is, bijvoorbeeld « A1 »; de kleinste als ze in elkaar liggen), en of ze al **In de grond** zit (met het jaar) of nog **Te planten** is. De kolommen **Geplande snoeivorm** en **Zone / patch** verschijnen alleen als minstens één plant ze invult. Planten die in **Lagen** verborgen zijn, buiten het kader vallen of nog een voorstel zijn, staan er niet in, net als op het plan.
 
-Waar de planten dicht op elkaar staan, overlappen de bolletjes niet meer. Twee of drie buren schuiven een stukje op, en een kort streepje in de kleur van de laag verbindt ze met hun plant. Zijn het er meer, bijvoorbeeld in meerdere lagen, dan past het plantvak in één enkel label dat zegt welke nummers het bevat: « 125–133 » als ze elkaar opvolgen, anders « 125 +8 » (het eerste, en hoeveel andere). Op de kaart verschijnen de nummers in de modus **Nummer** op hetzelfde zoomniveau als de namen van de planten; klik op het label van een plantvak of zoom in om het te openen. Op het plan krijgt elk label van een plantvak een letter, « A · 125–133 », en het plantvak heeft zijn eigen **detailblad** meteen na het plan: dezelfde plek op 1/50, 1/100 of 1/200 volgens de grootte, waar elk nummer leesbaar is. In de plantenlijst zegt de kolom **Detail** op welk blad je elke plant van een plantvak vindt.
+Op het plan houdt elk bolletje op papier dezelfde grootte, welke schaal je ook kiest: ongeveer 4 mm, met een nummer in 6 punten. Waar de planten dicht op elkaar staan, schuift het bolletje opzij en verbindt een streepje in de kleur van de laag het met zijn plant, zodat elk nummer op het plan zelf leesbaar is. Alleen een plantvak dat te dicht is om zo te passen (tientallen planten op één vierkante meter) past in één label, « A · 125–133 », en krijgt zijn eigen **detailblad** meteen na het plan: dezelfde plek op 1/20, 1/50, 1/100 of 1/200 volgens de grootte. In de plantenlijst zegt de kolom **Detail** dan op welk blad je elke plant van dat plantvak vindt. Een plantvak met meerdere lagen druk je het best af op 1/50.
+
+Op de kaart verschijnen de nummers in de modus **Nummer** op hetzelfde zoomniveau als de namen van de planten; vanaf vier buren past het plantvak in één label, « 125–133 » als de nummers elkaar opvolgen, anders « 125 +8 » (het eerste, en hoeveel andere): klik erop of zoom in om het te openen.
 
 Dit is het blad dat je meeneemt op de plantdag: het plan om de plek te vinden, de lijst om te weten wat er moet komen. Het vakje is al aangevinkt wanneer de legende van de kaart de planten per **Nummer** toont.
 
@@ -63,6 +65,7 @@ Opdat 1 cm op papier echt de aangegeven afstand is, druk je af **op 100 %**: kie
 
 Welke schaal kies je?
 
+- **1:20 tot 1:50** om een plantvak met meerdere lagen, een heuvelbed of een dichte patch te planten;
 - **1:100 of 1:200** voor een moestuin, een poel, een terras;
 - **1:500** voor een tuin van enkele aren;
 - **1:1 000 en meer** voor een perceel van een hectare of meer.

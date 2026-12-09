@@ -134,42 +134,7 @@ export function clusterLabel(numbers: number[]): string {
  */
 export function layoutNumbers(points: NumberedPoint[], radius: number, gap = 2): NumberLayout {
   const step = 2 * radius + gap
-  const parent = points.map((_, i) => i)
-  const find = (i: number): number => {
-    while (parent[i] !== i) {
-      parent[i] = parent[parent[i]]
-      i = parent[i]
-    }
-    return i
-  }
-  const grid = new Map<string, number[]>()
-  const key = (x: number, y: number) => `${Math.floor(x / step)}:${Math.floor(y / step)}`
-  points.forEach((p, i) => {
-    if (p.selected) return
-    const cx = Math.floor(p.x / step)
-    const cy = Math.floor(p.y / step)
-    for (let a = -1; a <= 1; a++) {
-      for (let b = -1; b <= 1; b++) {
-        for (const j of grid.get(`${cx + a}:${cy + b}`) ?? []) {
-          const q = points[j]
-          if ((q.x - p.x) ** 2 + (q.y - p.y) ** 2 < step * step - 1e-6) parent[find(i)] = find(j)
-        }
-      }
-    }
-    const k = key(p.x, p.y)
-    const list = grid.get(k)
-    if (list) list.push(i)
-    else grid.set(k, [i])
-  })
-
-  const groups = new Map<number, number[]>()
-  points.forEach((p, i) => {
-    if (p.selected) return
-    const root = find(i)
-    const group = groups.get(root)
-    if (group) group.push(i)
-    else groups.set(root, [i])
-  })
+  const groups = touchingGroups(points, step).filter((members) => !(members.length === 1 && points[members[0]].selected))
 
   const placed = new Map<number, NumberPlacement>()
   const clusters: NumberCluster[] = []
@@ -178,7 +143,7 @@ export function layoutNumbers(points: NumberedPoint[], radius: number, gap = 2):
     const y = members.reduce((s, i) => s + points[i].y, 0) / members.length
     clusters.push({ ids: members.map((i) => points[i].id), x, y, label: clusterLabel(members.map((i) => points[i].number)) })
   }
-  for (const members of groups.values()) {
+  for (const members of groups) {
     if (members.length === 1) {
       const p = points[members[0]]
       placed.set(members[0], { id: p.id, x: p.x, y: p.y, moved: false })
@@ -200,6 +165,90 @@ export function layoutNumbers(points: NumberedPoint[], radius: number, gap = 2):
   })
   const placements = points.map((_, i) => placed.get(i)).filter((p): p is NumberPlacement => p != null)
   return { placements, clusters }
+}
+
+/**
+ * Pastilles on a printed plan (« Plan PDF à l'échelle »): a paper size that
+ * does not follow the zoom, in CSS pixels (1/96 inch): a disc of about 4 mm
+ * with its number in 6 pt, small enough to stay on its plant at 1/50.
+ */
+export const PRINT_PASTILLE = { disc: 7.5, stroke: 1, text: 8, leader: 0.8 }
+/** The printed pastille's radius for the layout, ring included. */
+export const PRINT_RADIUS = PRINT_PASTILLE.disc + PRINT_PASTILLE.stroke
+
+/**
+ * Lays the pastilles of a printed plan out (Eric, 2026-12-09: every number
+ * must read, a leader line is fine where plants crowd): each pastille finds
+ * a free spot within `maxRing` pastilles of its plant, a leader line back to
+ * it, the whole plan at once so that two beds never share a spot. Only a
+ * bed too dense for that (a pastille that would go further) becomes a pill,
+ * whose plants then get a detail sheet.
+ */
+export function layoutPrintNumbers(points: NumberedPoint[], radius: number, gap = 2, maxRing = 4): NumberLayout {
+  const step = 2 * radius + gap
+  const groups = touchingGroups(points, step)
+  const groupOf = new Map<number, number[]>()
+  for (const members of groups) for (const i of members) groupOf.set(i, members)
+  const clustered = new Set<number>()
+  let placements: NumberPlacement[] = []
+  // A failed pastille sends its whole bed to a pill; the rest is laid out again without it.
+  for (let pass = 0; pass < 4; pass++) {
+    const order = points.map((_, i) => i).filter((i) => !clustered.has(i)).sort((a, b) => points[a].number - points[b].number || a - b)
+    const spread = spreadNumbers(order.map((i) => ({ id: i, x: points[i].x, y: points[i].y })), radius, gap, maxRing)
+    const failed = spread.filter((s) => s.free === false)
+    placements = spread.map((s) => ({ id: points[s.id].id, x: s.x, y: s.y, moved: s.moved }))
+    if (failed.length === 0) break
+    for (const f of failed) for (const i of groupOf.get(f.id) ?? [f.id]) clustered.add(i)
+  }
+  const clusters: NumberCluster[] = []
+  const done = new Set<number[]>()
+  for (const i of clustered) {
+    const members = groupOf.get(i) ?? [i]
+    if (done.has(members)) continue
+    done.add(members)
+    const x = members.reduce((s, m) => s + points[m].x, 0) / members.length
+    const y = members.reduce((s, m) => s + points[m].y, 0) / members.length
+    clusters.push({ ids: members.map((m) => points[m].id), x, y, label: clusterLabel(members.map((m) => points[m].number)) })
+  }
+  return { placements, clusters }
+}
+
+/** Indices of the points whose pastilles touch, directly or through a neighbour (selected plants stand alone). */
+function touchingGroups(points: NumberedPoint[], step: number): number[][] {
+  const parent = points.map((_, i) => i)
+  const find = (i: number): number => {
+    while (parent[i] !== i) {
+      parent[i] = parent[parent[i]]
+      i = parent[i]
+    }
+    return i
+  }
+  const grid = new Map<string, number[]>()
+  points.forEach((p, i) => {
+    if (p.selected) return
+    const cx = Math.floor(p.x / step)
+    const cy = Math.floor(p.y / step)
+    for (let a = -1; a <= 1; a++) {
+      for (let b = -1; b <= 1; b++) {
+        for (const j of grid.get(`${cx + a}:${cy + b}`) ?? []) {
+          const q = points[j]
+          if ((q.x - p.x) ** 2 + (q.y - p.y) ** 2 < step * step - 1e-6) parent[find(i)] = find(j)
+        }
+      }
+    }
+    const k = `${cx}:${cy}`
+    const list = grid.get(k)
+    if (list) list.push(i)
+    else grid.set(k, [i])
+  })
+  const groups = new Map<number, number[]>()
+  points.forEach((p, i) => {
+    const root = p.selected ? -1 - i : find(i)
+    const group = groups.get(root)
+    if (group) group.push(i)
+    else groups.set(root, [i])
+  })
+  return [...groups.values()]
 }
 
 /** The pastille's radius (px) at a zoom, ring included: the `plant-numbers-disc` circle radius plus its widest stroke. */

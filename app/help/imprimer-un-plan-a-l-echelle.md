@@ -24,7 +24,7 @@ Les brouillons proposés par une IA ne sont pas imprimés.
 4. Choisis le **Format** (A4 ou A3) et l'**Orientation** (**Portrait** ou **Paysage**).
 5. Choisis l'**Échelle** :
    - **Ajuster au terrain** cadre tout le terrain sur la feuille et indique l'échelle retenue ;
-   - ou une échelle fixe : 1:100, 1:200, 1:250, 1:500, 1:1 000, 1:2 000 ou 1:2 500. Déplace alors la carte : le **cadre orange** montre ce qui sera imprimé.
+   - ou une échelle fixe : 1:20, 1:25, 1:50, 1:75, 1:100, 1:200, 1:250, 1:500, 1:1 000, 1:2 000 ou 1:2 500. Déplace alors la carte : le **cadre orange** montre ce qui sera imprimé.
 6. Lis l'**Emprise imprimée**, la taille réelle couverte par la feuille, par exemple « 60 m × 42 m ».
 7. Garde ou décoche **Montrer le contour du terrain** (voir plus bas).
 8. Coche **Numéroter les plantes et joindre leur liste** si le plan doit servir à planter ou à commander (voir plus bas).
@@ -42,9 +42,11 @@ Les brouillons proposés par une IA ne sont pas imprimés.
 
 Chaque plante de ta carte porte un numéro. Coche **Numéroter les plantes et joindre leur liste** : sur le plan, le numéro s'écrit dans le point de chaque plante, à la couleur de sa strate, et la **Liste des plantes** suit le plan sur des pages à part, au même format.
 
-La liste reprend, dans l'ordre des numéros, chaque plante du cadre imprimé : sa **Plante** (le nom que tu lui as donné, sinon son espèce), sa **Variété**, son **Nom latin**, sa **Strate**, et si elle est déjà **En terre** (avec l'année) ou **À planter**. Les plantes masquées dans **Calques**, hors du cadre ou en brouillon n'y figurent pas, comme sur le plan.
+La liste reprend, dans l'ordre des numéros, chaque plante du cadre imprimé : sa **Plante** (le nom que tu lui as donné, sinon son espèce), sa **Variété**, son **Nom latin**, sa **Strate**, sa **Conduite prévue** (libre, trogne, cépée, couper-déposer, et la forme d'un fruitier greffé : basse-tige, demi-tige, haute-tige), la **Zone / patch** où elle se trouve (le nom de la zone ou du patch dessiné autour d'elle, par exemple « A1 » ; le plus petit quand ils s'emboîtent), et si elle est déjà **En terre** (avec l'année) ou **À planter**. Les colonnes **Conduite prévue** et **Zone / patch** n'apparaissent que si au moins une plante les remplit. Les plantes masquées dans **Calques**, hors du cadre ou en brouillon n'y figurent pas, comme sur le plan.
 
-Là où les plantes se serrent, les pastilles ne se chevauchent plus. Deux ou trois voisines s'écartent d'un cran, un trait court à la couleur de la strate les relie à leur plante. Au-delà, en multi-strates par exemple, le massif tient dans une seule étiquette qui dit quels numéros il contient : « 125–133 » quand ils se suivent, sinon « 125 +8 » (le premier, et combien d'autres). Sur la carte, en mode **Numéro**, les numéros apparaissent au même zoom que les noms des plantes ; clique sur une étiquette de massif ou zoome pour l'ouvrir. Sur le plan, chaque étiquette de massif porte une lettre, « A · 125–133 », et le massif a sa **planche de détail** juste après le plan : le même endroit au 1/50, au 1/100 ou au 1/200 selon sa taille, où chaque numéro se lit. Dans la liste des plantes, la colonne **Détail** dit sur quelle planche chercher chaque plante d'un massif.
+Sur le plan, chaque pastille garde la même taille sur le papier, quelle que soit l'échelle : environ 4 mm, avec un numéro en 6 points. Là où les plantes se serrent, la pastille s'écarte et un trait à la couleur de la strate la relie à sa plante, si bien que chaque numéro se lit sur le plan lui-même. Seul un massif trop dense pour tenir ainsi (des dizaines de plantes sur un mètre carré) tient dans une étiquette, « A · 125–133 », et reçoit sa **planche de détail** juste après le plan : le même endroit au 1/20, au 1/50, au 1/100 ou au 1/200 selon sa taille. Dans la liste des plantes, la colonne **Détail** dit alors sur quelle planche chercher chaque plante de ce massif. Pour un massif multi-strates, le plus lisible reste de l'imprimer au 1/50.
+
+Sur la carte, en mode **Numéro**, les numéros apparaissent au même zoom que les noms des plantes ; à partir de quatre voisines, le massif tient dans une étiquette, « 125–133 » quand les numéros se suivent, sinon « 125 +8 » (le premier, et combien d'autres) : clique dessus ou zoome pour l'ouvrir.
 
 C'est la feuille à emporter le jour de la plantation : le plan pour trouver l'endroit, la liste pour savoir quoi y mettre. La case est déjà cochée quand la légende de la carte montre les plantes par **Numéro**.
 
@@ -63,6 +65,7 @@ Pour que 1 cm sur le papier fasse bien la distance annoncée, imprime **à 100 %
 
 Quelle échelle choisir ?
 
+- **1:20 à 1:50** pour planter un massif multi-strates, une butte, un patch dense ;
 - **1:100 ou 1:200** pour un potager, une mare, une terrasse ;
 - **1:500** pour un jardin de quelques ares ;
 - **1:1 000 et au-delà** pour une parcelle d'un hectare ou plus.

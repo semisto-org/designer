@@ -10,26 +10,47 @@ const MUTED = '#6e6355'
 const RULE = '#d9d0c1'
 const ZEBRA = '#f7f3ec'
 
-type ColumnKey = 'name' | 'variety' | 'latin' | 'strata' | 'state' | 'detail'
+type ColumnKey = 'name' | 'variety' | 'latin' | 'strata' | 'training' | 'zone' | 'state' | 'detail'
 
-/** Column widths, as shares of the text width after the number column. */
-const COLUMNS: { key: ColumnKey; share: number }[] = [
-  { key: 'name', share: 0.25 },
-  { key: 'variety', share: 0.2 },
-  { key: 'latin', share: 0.22 },
-  { key: 'strata', share: 0.15 },
-  { key: 'state', share: 0.18 },
+/**
+ * Column widths, as shares of the text width after the number column. The
+ * variety, the planned training (« Conduite prévue ») and the zone or patch
+ * a plant stands in (Eric, 2026-12-09) show when at least one plant has them; a
+ * narrow « Détail » column, with detail sheets, says on which one each plant
+ * of a crowded bed reads. Shares are scaled to the columns kept.
+ */
+const COLUMN_SHARES: { key: ColumnKey; share: number }[] = [
+  { key: 'name', share: 0.19 },
+  { key: 'variety', share: 0.13 },
+  { key: 'latin', share: 0.17 },
+  { key: 'strata', share: 0.1 },
+  { key: 'training', share: 0.14 },
+  { key: 'zone', share: 0.13 },
+  { key: 'state', share: 0.12 },
+  { key: 'detail', share: 0.07 },
 ]
 
-/** With detail sheets: a narrow « Détail » column says on which one each plant of a crowded bed reads. */
-const COLUMNS_WITH_DETAIL: { key: ColumnKey; share: number }[] = [
-  { key: 'name', share: 0.23 },
-  { key: 'variety', share: 0.18 },
-  { key: 'latin', share: 0.2 },
-  { key: 'strata', share: 0.14 },
-  { key: 'state', share: 0.17 },
-  { key: 'detail', share: 0.08 },
-]
+/** The columns of this list: the optional ones only when a plant fills them. */
+export function listColumns(rows: PlantListRow[], details: ReadonlyMap<number, string>): { key: ColumnKey; share: number }[] {
+  const keep = (key: ColumnKey) => {
+    if (key === 'variety') return rows.some((row) => row.variety != null)
+    if (key === 'training') return rows.some((row) => row.training != null || row.graftForm != null)
+    if (key === 'zone') return rows.some((row) => row.zone != null)
+    if (key === 'detail') return rows.some((row) => details.has(row.featureId))
+    return true
+  }
+  const kept = COLUMN_SHARES.filter((column) => keep(column.key))
+  const total = kept.reduce((sum, column) => sum + column.share, 0)
+  return kept.map((column) => ({ key: column.key, share: column.share / total }))
+}
+
+/** « Trogne · haute-tige »: how the plant is kept and, for a grafted fruit tree, its form. */
+function trainingText(row: PlantListRow): string {
+  return [
+    row.training ? t(`drawing.pdf.plant_list.trainings.${row.training}`) : null,
+    row.graftForm ? t(`drawing.pdf.plant_list.graft_forms.${row.graftForm}`) : null,
+  ].filter(Boolean).join(' · ')
+}
 
 function cell(row: PlantListRow, key: ColumnKey, details: ReadonlyMap<number, string>): string {
   switch (key) {
@@ -38,6 +59,8 @@ function cell(row: PlantListRow, key: ColumnKey, details: ReadonlyMap<number, st
     case 'variety': return row.variety ?? ''
     case 'latin': return row.latinName ?? ''
     case 'strata': return row.strata ? t(`plants.strata.${row.strata}`) : ''
+    case 'training': return trainingText(row)
+    case 'zone': return row.zone ?? ''
     case 'state':
       if (!row.planted) return t('drawing.pdf.plant_list.to_plant')
       return row.plantedYear ? t('drawing.pdf.plant_list.planted_in', { year: row.plantedYear }) : t('drawing.pdf.plant_list.planted')
@@ -56,13 +79,13 @@ function fit(doc: JsPDF, text: string, width: number): string {
 /**
  * « Liste des plantes »: the annex that follows the plan, on pages of the
  * same paper, one line per numbered plant (number on its strata colour, as
- * on the map, then name, variety, latin name, strata and whether it is in
- * the ground), so the numbers on the plan can be read in the field.
+ * on the map, then name, variety, latin name, strata, planned training,
+ * zone and whether it is in the ground), so the numbers on the plan can be read in the field.
  */
 export function drawPlantList(doc: JsPDF, rows: PlantListRow[], input: { title: string; paper: Paper; orientation: Orientation; details?: ReadonlyMap<number, string> }) {
   if (rows.length === 0) return
   const details = input.details ?? new Map<number, string>()
-  const columns = rows.some((row) => details.has(row.featureId)) ? COLUMNS_WITH_DETAIL : COLUMNS
+  const columns = listColumns(rows, details)
   const [short, long] = PAPER_MM[input.paper]
   const [width, height] = input.orientation === 'portrait' ? [short, long] : [long, short]
   const big = input.paper !== 'A4'
@@ -103,7 +126,10 @@ export function drawPlantList(doc: JsPDF, rows: PlantListRow[], input: { title: 
     doc.setTextColor(MUTED)
     doc.text(pdfText(t('drawing.pdf.plant_list.number')), margin + numberWidth / 2 - 1, headY, { align: 'center' })
     for (const column of columns) {
-      doc.text(pdfText(t(`drawing.pdf.plant_list.columns.${column.key}`)), x, headY)
+      // A head wider than its column goes on two lines, the second on the baseline.
+      const head: string[] = doc.splitTextToSize(pdfText(t(`drawing.pdf.plant_list.columns.${column.key}`)), restWidth * column.share - 2)
+      const lines = head.slice(0, 2)
+      lines.forEach((line, i) => doc.text(line, x, headY - (lines.length - 1 - i) * (base * 0.42)))
       x += restWidth * column.share
     }
     doc.setDrawColor(RULE)
@@ -132,7 +158,7 @@ export function drawPlantList(doc: JsPDF, rows: PlantListRow[], input: { title: 
       let cx = margin + numberWidth
       for (const column of columns) {
         const w = restWidth * column.share
-        doc.setFont('helvetica', column.key === 'name' || column.key === 'detail' ? 'bold' : 'normal')
+        doc.setFont('helvetica', column.key === 'name' || column.key === 'detail' || column.key === 'zone' ? 'bold' : 'normal')
         doc.setTextColor(column.key === 'latin' || column.key === 'state' ? MUTED : BODY)
         doc.text(fit(doc, cell(row, column.key, details), w - 2), cx, baseline)
         cx += w

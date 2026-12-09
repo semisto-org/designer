@@ -747,8 +747,20 @@ nl:
           variety: Ras
           latin: Latijnse naam
           strata: Laag
+          training: Geplande snoeivorm
+          zone: Zone / patch
           state: In de grond
           detail: Detail
+        trainings:
+          free: Vrij uitgroeiend
+          pollard: Knotboom
+          coppice: Hakhout
+          chop_and_drop: Chop and drop
+        graft_forms:
+          bush: Laagstam
+          half_standard: Halfstam
+          standard: Hoogstam
+          custom: Geënt, stam op maat
         planted: Geplant
         planted_in: Geplant in %{year}
         to_plant: Te planten
