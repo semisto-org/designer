@@ -14,8 +14,8 @@ type ColumnKey = 'name' | 'variety' | 'latin' | 'strata' | 'training' | 'zone' |
 
 /**
  * Column widths, as shares of the text width after the number column. The
- * planned training (« Conduite prévue ») and the zone or patch a plant
- * stands in (Eric, 2026-12-09) show when at least one plant has them; a
+ * variety, the planned training (« Conduite prévue ») and the zone or patch
+ * a plant stands in (Eric, 2026-12-09) show when at least one plant has them; a
  * narrow « Détail » column, with detail sheets, says on which one each plant
  * of a crowded bed reads. Shares are scaled to the columns kept.
  */
@@ -33,6 +33,7 @@ const COLUMN_SHARES: { key: ColumnKey; share: number }[] = [
 /** The columns of this list: the optional ones only when a plant fills them. */
 export function listColumns(rows: PlantListRow[], details: ReadonlyMap<number, string>): { key: ColumnKey; share: number }[] {
   const keep = (key: ColumnKey) => {
+    if (key === 'variety') return rows.some((row) => row.variety != null)
     if (key === 'training') return rows.some((row) => row.training != null || row.graftForm != null)
     if (key === 'zone') return rows.some((row) => row.zone != null)
     if (key === 'detail') return rows.some((row) => details.has(row.featureId))
@@ -125,7 +126,10 @@ export function drawPlantList(doc: JsPDF, rows: PlantListRow[], input: { title: 
     doc.setTextColor(MUTED)
     doc.text(pdfText(t('drawing.pdf.plant_list.number')), margin + numberWidth / 2 - 1, headY, { align: 'center' })
     for (const column of columns) {
-      doc.text(pdfText(t(`drawing.pdf.plant_list.columns.${column.key}`)), x, headY)
+      // A head wider than its column goes on two lines, the second on the baseline.
+      const head: string[] = doc.splitTextToSize(pdfText(t(`drawing.pdf.plant_list.columns.${column.key}`)), restWidth * column.share - 2)
+      const lines = head.slice(0, 2)
+      lines.forEach((line, i) => doc.text(line, x, headY - (lines.length - 1 - i) * (base * 0.42)))
       x += restWidth * column.share
     }
     doc.setDrawColor(RULE)
