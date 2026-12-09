@@ -140,7 +140,9 @@ export function PdfExportPanel({ onClose, initialKind = 'plan', initialPlantList
     return plantListRows(editor.features, planting ?? null, frame, (f) =>
       f.properties.status === 'active' && !left.has(f.properties.id) && inVariant(f.properties, variant?.id ?? null) && inTag(f, tag) &&
       !(f.properties.kind && hiddenKinds.includes(f.properties.kind)) && inMoment(f.properties, editor.moment, editor.timeline.arrival, editor.mode),
-    (f) => plantStrata(f, planting ?? null))
+    (f) => plantStrata(f, planting ?? null),
+    // The zone or patch named in the list: those of the variant printed.
+    (f) => f.properties.status === 'active' && inVariant(f.properties, variant?.id ?? null))
   }, [master, hiddenLayers.join(','), printHiddenIds.join(','), editor.features, planting, frame, variant?.id, tag, hiddenKinds, editor.moment, editor.timeline.arrival, editor.mode]) // eslint-disable-line react-hooks/exhaustive-deps
   const sheets = bookSheets(title.trim() || editor.map.name, legend, editor.features, hiddenLayers, variant?.id ?? null, tag)
 

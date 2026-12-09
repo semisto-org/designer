@@ -1,6 +1,6 @@
 import type { Feature, FeatureCollection, LineString, Point } from 'geojson'
 import type { GeoJSONSource, Map as MapLibreMap, StyleImageMetadata } from 'maplibre-gl'
-import { clusterLetter, layoutNumbers, pastilleRadius } from './numberLayout.ts'
+import { clusterLetter, layoutNumbers, layoutPrintNumbers, pastilleRadius, PRINT_RADIUS } from './numberLayout.ts'
 import { inkOn } from './strataColors.ts'
 
 /** The numbered pastilles and cluster pills (« Numéro » mode), and the leader lines of those that stepped aside. */
@@ -103,7 +103,7 @@ function ensurePill(map: MapLibreMap, color: string, planted: boolean): string {
  * back, the pills dropped); `leaveOut`: plants not drawn (a hidden strata,
  * a draft in the print), which must not join a cluster.
  */
-export function spreadPlantNumbers(map: MapLibreMap, numbers: FeatureCollection<Point, NumberProps>, leaveOut: ReadonlySet<number> = new Set(), options: { lettered?: boolean } = {}): PlacedCluster[] {
+export function spreadPlantNumbers(map: MapLibreMap, numbers: FeatureCollection<Point, NumberProps>, leaveOut: ReadonlySet<number> = new Set(), options: SpreadOptions = {}): PlacedCluster[] {
   const source = map.getSource(NUMBERS_SOURCE) as GeoJSONSource | undefined
   const leaders = map.getSource(LEADERS_SOURCE) as GeoJSONSource | undefined
   if (!source) return []
@@ -117,7 +117,8 @@ export function spreadPlantNumbers(map: MapLibreMap, numbers: FeatureCollection<
     const p = map.project(f.geometry.coordinates as [number, number])
     return { id: i, x: p.x, y: p.y, number: Number(f.properties.number) || 0, selected: !!f.properties.selected }
   })
-  const { placements, clusters } = layoutNumbers(points, pastilleRadius(zoom))
+  // On paper the pastilles keep their printed size, and step aside with a leader line rather than gather in a pill.
+  const { placements, clusters } = options.print ? layoutPrintNumbers(points, PRINT_RADIUS) : layoutNumbers(points, pastilleRadius(zoom))
 
   const out: Feature<Point, NumberProps>[] = [...kept]
   const lines: Feature<LineString, { featureId: number; color: string; planted: boolean }>[] = []
@@ -164,6 +165,9 @@ export function spreadPlantNumbers(map: MapLibreMap, numbers: FeatureCollection<
   return placed
 }
 
+/** `lettered`: each pill on the sheet gets a letter (its detail sheet); `print`: the printed plan's layout (map/plants/numberLayout). */
+export type SpreadOptions = { lettered?: boolean; print?: boolean }
+
 /** A cluster pill as laid out: on screen (`x`, `y`), the plants it holds and their extent, and its letter on a printed plan. */
 export type PlacedCluster = { letter: string | null; label: string; x: number; y: number; bounds: [number, number, number, number]; featureIds: number[] }
 
@@ -172,7 +176,7 @@ export type PlacedCluster = { letter: string | null; label: string; x: number; y
  * The pastilles of a map whose style was copied (the PDF plan): read from
  * the style, they are laid out again at the print's own zoom.
  */
-export function respreadCopiedNumbers(map: MapLibreMap, leaveOut: ReadonlySet<number> = new Set(), options: { lettered?: boolean } = {}): PlacedCluster[] {
+export function respreadCopiedNumbers(map: MapLibreMap, leaveOut: ReadonlySet<number> = new Set(), options: SpreadOptions = {}): PlacedCluster[] {
   const style = map.getStyle().sources[NUMBERS_SOURCE] as { data?: unknown } | undefined
   const data = style?.data as FeatureCollection<Point, NumberProps> | undefined
   if (data && typeof data === 'object' && Array.isArray(data.features)) return spreadPlantNumbers(map, data, leaveOut, options)

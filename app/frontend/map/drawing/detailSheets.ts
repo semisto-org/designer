@@ -6,7 +6,7 @@
  */
 
 /** The detail sheets' scales, the closest first: the first that holds the whole cluster is used. */
-const DETAIL_SCALES = [50, 100, 200]
+const DETAIL_SCALES = [20, 25, 50, 100, 200]
 
 /** The scale and centre of a cluster's detail sheet: its plants fill the frame, with room around them. */
 export function detailFrame(bounds: [number, number, number, number], frame: { w: number; h: number }, planScale: number): { scale: number; center: [number, number] } {

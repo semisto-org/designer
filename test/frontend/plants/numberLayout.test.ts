@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { clusterLabel, layoutNumbers, pastilleRadius, spreadNumbers } from '../../../app/frontend/map/plants/numberLayout.ts'
+import { clusterLabel, layoutNumbers, layoutPrintNumbers, pastilleRadius, spreadNumbers } from '../../../app/frontend/map/plants/numberLayout.ts'
 
 const distance = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(a.x - b.x, a.y - b.y)
 
@@ -82,4 +82,37 @@ test('three touching plants still step aside, a fourth makes them a pill', () =>
   // Four become a pill.
   const four = layoutNumbers([0, 1, 2, 3].map((i) => ({ id: i, x: i, y: 0, number: i + 1 })), 10, 2)
   assert.deepEqual(four.clusters.map((c) => c.label), ['1–4'])
+})
+
+test('on a printed plan a dense bed keeps every number, each beside its plant with a leader (Eric)', () => {
+  // Twelve plants within 20 px, as a bed at 1/100: on screen this is a pill.
+  const bed = Array.from({ length: 12 }, (_, i) => ({ id: i, x: (i % 4) * 6, y: Math.floor(i / 4) * 6, number: 100 + i }))
+  assert.equal(layoutNumbers(bed, 9, 2).clusters.length, 1)
+  const { placements, clusters } = layoutPrintNumbers(bed, 9, 2)
+  assert.equal(clusters.length, 0)
+  assert.equal(placements.length, 12)
+  for (let i = 0; i < placements.length; i++) {
+    for (let j = i + 1; j < placements.length; j++) assert.ok(distance(placements[i], placements[j]) >= 20 - 1e-6, `${i} and ${j} touch`)
+  }
+  // Never far from its plant: within four pastilles.
+  for (const p of placements) assert.ok(distance(p, bed[p.id]) <= 20 * 4 + 1e-6)
+})
+
+test('two beds side by side never share a spot on paper', () => {
+  const bed = (x0: number, first: number) => Array.from({ length: 6 }, (_, i) => ({ id: first + i, x: x0 + (i % 3) * 5, y: Math.floor(i / 3) * 5, number: first + i }))
+  const { placements } = layoutPrintNumbers([...bed(0, 0), ...bed(45, 6)], 9, 2)
+  assert.equal(placements.length, 12)
+  for (let i = 0; i < placements.length; i++) {
+    for (let j = i + 1; j < placements.length; j++) assert.ok(distance(placements[i], placements[j]) >= 20 - 1e-6)
+  }
+})
+
+test('only a bed too dense to lay out within reach becomes a pill on paper', () => {
+  // 120 plants on one spot: four rings of pastilles hold fewer.
+  const crowd = Array.from({ length: 120 }, (_, i) => ({ id: i, x: 0, y: 0, number: i + 1 }))
+  const lone = { id: 500, x: 1000, y: 1000, number: 500 }
+  const { placements, clusters } = layoutPrintNumbers([...crowd, lone], 9, 2)
+  assert.equal(clusters.length, 1)
+  assert.equal(clusters[0].ids.length, 120)
+  assert.deepEqual(placements, [{ id: 500, x: 1000, y: 1000, moved: false }])
 })

@@ -14,6 +14,7 @@ import { inTag } from '@/map/tags/tags'
 import { inVariant } from '@/map/variants/variants'
 import { applyPresentRender } from '@/map/presentation/render'
 import { PLANT_NUMBER_LAYERS } from '@/map/plants/visibility'
+import { PRINT_PASTILLE } from '@/map/plants/numberLayout'
 import { LEADERS_SOURCE, NUMBERS_SOURCE, respreadCopiedNumbers, type PlacedCluster } from '@/map/plants/numberSpread'
 import type { PlantListRow } from '@/map/drawing/plantList'
 import { drawPlantList } from '@/map/drawing/plantListPdf'
@@ -41,8 +42,8 @@ type PaintValue = Parameters<MapLibreMap['setPaintProperty']>[2]
 export type Paper = 'A4' | 'A3' | 'A2' | 'A1' | 'A0'
 export type Orientation = 'portrait' | 'landscape'
 
-export const SCALES = [100, 200, 250, 500, 1000, 2000, 2500]
-const NICE_SCALES = [100, 200, 250, 500, 750, 1000, 1250, 1500, 2000, 2500, 3000, 4000, 5000, 7500, 10000, 15000, 20000, 25000, 50000]
+export const SCALES = [20, 25, 50, 75, 100, 200, 250, 500, 1000, 2000, 2500]
+const NICE_SCALES = [20, 25, 50, 75, 100, 200, 250, 500, 750, 1000, 1250, 1500, 2000, 2500, 3000, 4000, 5000, 7500, 10000, 15000, 20000, 25000, 50000]
 export const PAPER_MM: Record<Paper, [number, number]> = { A4: [210, 297], A3: [297, 420], A2: [420, 594], A1: [594, 841], A0: [841, 1189] }
 const EARTH_CIRCUMFERENCE = 40075016.686
 const CSS_DPI = 96
@@ -252,7 +253,12 @@ function hideDesignNames(map: MapLibreMap) {
   }
 }
 
-/** The plants' numbers in their dots, their names beside them hidden, at any print scale (the editor shows them from zoom 17). */
+/**
+ * The plants' numbers in their dots, their names beside them hidden, at any
+ * print scale (the editor shows them from zoom 17), at a paper size that
+ * does not follow the zoom (map/plants/numberLayout PRINT_PASTILLE): about
+ * 4 mm, so that every number reads at 1/50 as at 1/200.
+ */
 function showPlantNumbers(map: MapLibreMap) {
   for (const id of PLANT_NUMBER_LAYERS) {
     if (!map.getLayer(id)) continue
@@ -260,6 +266,16 @@ function showPlantNumbers(map: MapLibreMap) {
     map.setLayerZoomRange(id, 0, 24)
   }
   if (map.getLayer('plant-labels-text')) map.setLayoutProperty('plant-labels-text', 'visibility', 'none')
+  const set = (layer: string, kind: 'paint' | 'layout', property: string, value: unknown) => {
+    if (!map.getLayer(layer)) return
+    if (kind === 'paint') map.setPaintProperty(layer, property as PaintProperty, value as PaintValue)
+    else map.setLayoutProperty(layer, property as Parameters<MapLibreMap['setLayoutProperty']>[1], value as Parameters<MapLibreMap['setLayoutProperty']>[2])
+  }
+  set('plant-numbers-disc', 'paint', 'circle-radius', PRINT_PASTILLE.disc)
+  set('plant-numbers-disc', 'paint', 'circle-stroke-width', PRINT_PASTILLE.stroke)
+  set('plant-numbers-text', 'layout', 'text-size', PRINT_PASTILLE.text)
+  set('plant-numbers-cluster', 'layout', 'text-size', PRINT_PASTILLE.text)
+  set('plant-numbers-leader', 'paint', 'line-width', PRINT_PASTILLE.leader)
 }
 
 export async function renderMap(source: MapLibreMap, { center, scale, frame, hiddenLayers, variant, tag, hiddenKinds, hiddenIds, theme, hideBoundary, planLook, paintOnly, withoutNames, numbered, inspect, onClusters }: RenderOptions): Promise<string> {
@@ -292,7 +308,7 @@ export async function renderMap(source: MapLibreMap, { center, scale, frame, hid
     if (hiddenIds?.length) hidePlantOverlay(map, hiddenIds)
     if (numbered && !hiddenLayers.includes('plants')) showPlantNumbers(map)
     // Crowded pastilles step aside or gather in a pill again, at the print's own scale (map/plants/numberLayout).
-    const clusters = respreadCopiedNumbers(map, new Set(hiddenIds ?? []), { lettered: numbered && onClusters != null })
+    const clusters = respreadCopiedNumbers(map, new Set(hiddenIds ?? []), { lettered: numbered && onClusters != null, print: numbered })
     onClusters?.(clusters.filter((c) => c.letter != null))
     if (planLook) {
       // The project as designed, in the designer's plan look; the working marks step aside.
