@@ -257,9 +257,9 @@ module Mcp
         end
 
         # Where the person prints the design: the project dossier (sector
-        # page included) and the PDF plan at scale, as one plan or as a book
-        # of thematic sheets, with or without the list of the numbered plants
-        # after it. The PDF is drawn in the browser: the links open it ready
+        # page included) and the PDF plan at scale, as one plan, a book of
+        # thematic sheets or a set of framed views (plan_set), with or without
+        # the list of the numbered plants after it. The PDF is drawn in the browser: the links open it ready
         # to make.
         def exports(map)
           {
@@ -267,6 +267,16 @@ module Mcp
             plan_pdf_url: "#{map_url(map)}?export=plan",
             book_pdf_url: "#{map_url(map)}?export=book",
             plan_pdf_with_plant_list_url: "#{map_url(map)}?export=plan&plant_list=1",
+            # « Jeu de plans »: framed views kept on the map, each at its own scale and paper, some
+            # narrowed to one zone or patch whose plants alone they number; printed as one PDF
+            # (cover with a key map and the team's signature, then each view and its plant list).
+            plan_set: {
+              url: "#{map_url(map)}?export=set&plant_list=1",
+              views: map.print_views.includes(:zone).map do |view|
+                { id: view.id, title: view.title, scale: "1:#{view.scale}", paper: view.paper, orientation: view.orientation,
+                  center: view.center, zone_id: view.zone_feature_id, zone_name: view.zone&.name.presence }.compact
+              end
+            },
             pdf_in_plan: Entitlements.for_map(map).pdf_export?
           }
         end

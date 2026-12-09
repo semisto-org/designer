@@ -79,6 +79,17 @@ class McpToolsTest < ActionDispatch::IntegrationTest
     assert_equal "http://www.example.com/maps/#{@map.id}/dossier", data.dig("exports", "dossier_url")
   end
 
+  test "get_map lists the views of the « Jeu de plans », each with its scale and zone" do
+    zone = @map.features.create!(layer: "drawings", kind: "zone", name: "A1", geometry: { "type" => "Polygon", "coordinates" => [ [ [ 4.906, 50.341 ], [ 4.9062, 50.341 ], [ 4.9062, 50.3412 ], [ 4.906, 50.341 ] ] ] })
+    @map.print_views.create!(title: "Ensemble", scale: 200, paper: "A3", orientation: "landscape", longitude: 4.906, latitude: 50.341)
+    @map.print_views.create!(title: "Massif A1", scale: 50, paper: "A3", orientation: "portrait", longitude: 4.9061, latitude: 50.3411, zone:)
+    data, error = call_tool(@viewer, "get_map", { map_id: @map.id })
+    refute error
+    set = data.dig("exports", "plan_set")
+    assert_equal "http://www.example.com/maps/#{@map.id}?export=set&plant_list=1", set["url"]
+    assert_equal [ [ "Ensemble", "1:200", nil ], [ "Massif A1", "1:50", "A1" ] ], set["views"].map { _1.values_at("title", "scale", "zone_name") }
+  end
+
   test "get_map tells the owner about the public view and what it brought, never the others" do
     data, = call_tool(@owner, "get_map", { map_id: @map.id })
     refute data.dig("publication", "published")

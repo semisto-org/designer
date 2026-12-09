@@ -1,0 +1,57 @@
+nl:
+  activerecord:
+    models:
+      map_print_view: Uitsnede van de planset
+    attributes:
+      map_print_view:
+        title: Titel
+        scale: Schaal
+        paper: Formaat
+        orientation: Oriëntatie
+        zone: Zone
+    errors:
+      models:
+        map_print_view:
+          too_many: "Een planset bewaart maximaal %{count} uitsneden: verwijder de uitsneden die je niet meer nodig hebt."
+  plan_set:
+    option: Planset
+    hint: "Meerdere ingekaderde uitsneden, elk op hun eigen schaal, samen in één pdf: een titelpagina met het overzichtsplan, daarna elke uitsnede met haar plantenlijst."
+    views_title: De uitsneden van de set
+    empty: Nog geen uitsneden. Kies het formaat en de schaal, kader de kaart in en voeg de uitsnede toe. Doe dat opnieuw voor elk deel van het terrein.
+    empty_reader: "Nog geen uitsneden: een bewerker van de kaart kan er toevoegen."
+    view_meta: "1:%{scale} · %{paper} %{orientation}"
+    zone_meta: planten van %{zone}
+    add_title: Het oranje kader als uitsnede toevoegen
+    view_title: Titel van de uitsnede
+    default_title: Uitsnede %{number}
+    zone: Beperken tot een zone of patch
+    zone_all: De hele kaart
+    zone_hint: Alleen de planten in deze zone worden genummerd en opgelijst. Met « Aanpassen aan het terrein » past het kader zich aan de zone aan.
+    add: De uitsnede toevoegen
+    show: Deze uitsnede op de kaart tonen
+    up: Omhoog
+    down: Omlaag
+    remove: De uitsnede verwijderen
+    remove_confirm: De uitsnede « %{title} » uit de planset verwijderen?
+    lists: Plantenlijsten
+    lists_each: Na elke uitsnede
+    lists_summary: Eén lijst op het einde
+    lists_none: Zonder lijst
+    sign: Ondertekenen namens %{name}
+    sign_hint: Het logo, de naam en de voettekst van je huisstijl, op de titelpagina en in elk titelblok.
+    generate: De planset maken
+    file: planset
+    error: De uitsnede kon niet worden opgeslagen. Probeer het opnieuw.
+    pdf:
+      kind:
+        one: Planset · 1 uitsnede
+        other: Planset · %{count} uitsneden
+      views: De uitsneden
+      key_map: Overzichtsplan
+      view_number: Nr.
+      view_title: Uitsnede
+      scale: Schaal
+      paper: Formaat
+      zone: zone %{zone}
+      list_heading: Plantenlijst · %{number}. %{title}
+      summary_heading: Overzichtslijst van de planten

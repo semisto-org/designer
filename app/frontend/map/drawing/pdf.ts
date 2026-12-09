@@ -407,7 +407,7 @@ function tint(hex: string, amount = 0.65): string {
   return `#${[(n >> 16) & 255, (n >> 8) & 255, n & 255].map((c) => mix(c).toString(16).padStart(2, '0')).join('')}`
 }
 
-function drawLegendSwatch(doc: JsPDF, entry: LegendEntry, x: number, y: number) {
+export function drawLegendSwatch(doc: JsPDF, entry: LegendEntry, x: number, y: number) {
   doc.setLineDashPattern([], 0)
   if (entry.geometry === 'Polygon') {
     doc.setFillColor(tint(entry.color))
@@ -485,6 +485,17 @@ export type PdfInput = {
   sheets?: Sheet[]
   /** The plants numbered on the map, listed on pages that follow the plan (« Liste des plantes »). */
   plantList?: PlantListRow[]
+  /** The team (or designer) that signs the plan: its name and logo in the title block. */
+  signature?: Signature | null
+}
+
+/** Who signs a printed plan (their document charter, DocumentTheme): `logo` as a PNG data URL with its size in px. */
+export type Signature = { name: string; logo: { data: string; width: number; height: number } | null }
+
+/** Fits a logo in a box (mm), keeping its proportions. */
+export function logoSize(logo: { width: number; height: number }, maxW: number, maxH: number): { w: number; h: number } {
+  const k = Math.min(maxW / logo.width, maxH / logo.height)
+  return { w: logo.width * k, h: logo.height * k }
 }
 
 /** One page of the PDF: `theme` is the design layer it is about (null: the whole design). */
@@ -517,17 +528,39 @@ type Page = { sheet: Sheet; scale: number; center: [number, number]; detail: Pla
 
 /** Renders the map and writes the PDF, one page per sheet; resolves with the file name. */
 export async function exportPdf(source: MapLibreMap, input: PdfInput, onProgress?: (step: 'map' | 'pdf', sheet?: { page: number; pages: number }) => void): Promise<string> {
+  const sheets: Sheet[] = input.sheets?.length ? input.sheets : [{ theme: null, title: input.title, legend: input.legend }]
+  const { jsPDF } = await import('jspdf')
+  const doc = new jsPDF({ orientation: input.orientation, unit: 'mm', format: input.paper.toLowerCase(), compress: true })
+  doc.setProperties({ title: pdfText(input.title), creator: 'Semisto Terranova', author: pdfText(input.author ?? '') })
+  const letters = await drawPlanPages(doc, source, input, { firstPage: true, onProgress })
+  if (input.plantList?.length) drawPlantList(doc, input.plantList, { ...input, details: letters })
+  const kind = sheets.length > 1 ? `-${slug(t('drawing.pdf.book_file'))}` : ''
+  const fileName = `${slug(input.title) || 'plan'}${kind}-1-${input.scale}.pdf`
+  doc.save(fileName)
+  return fileName
+}
+
+/**
+ * Draws one plan (or book of sheets) onto `doc`, with the detail sheets of
+ * its crowded beds right after it; resolves with the letter of each plant
+ * held in a detail sheet (featureId → letter). `firstPage`: the plan starts
+ * on the document's first page, else on a new page of its own paper;
+ * `numbering`: what the title block says of the plan's place in a larger
+ * set (« Planche 2 / 5 »), instead of counting its own pages.
+ */
+export async function drawPlanPages(doc: JsPDF, source: MapLibreMap, input: PdfInput, options: {
+  firstPage: boolean
+  numbering?: { page: number; pages: number } | null
+  onProgress?: (step: 'map' | 'pdf', sheet?: { page: number; pages: number }) => void
+}): Promise<Map<number, string>> {
   const layout = pageLayout(input.paper, input.orientation)
   const sheets: Sheet[] = input.sheets?.length ? input.sheets : [{ theme: null, title: input.title, legend: input.legend }]
   const numbered = input.plantList != null
   const pages: Page[] = sheets.map((sheet) => ({ sheet, scale: input.scale, center: input.center, detail: null }))
-  const { jsPDF } = await import('jspdf')
-  const doc = new jsPDF({ orientation: input.orientation, unit: 'mm', format: input.paper.toLowerCase(), compress: true })
-  doc.setProperties({ title: pdfText(input.title), creator: 'Semisto Terranova', author: pdfText(input.author ?? '') })
   const letters = new Map<number, string>()
   for (let i = 0; i < pages.length; i++) {
     const page = pages[i]
-    onProgress?.('map', { page: i + 1, pages: pages.length })
+    options.onProgress?.('map', { page: i + 1, pages: pages.length })
     const image = await renderMap(source, {
       center: page.center, scale: page.scale, frame: layout.frame, hiddenLayers: input.hiddenLayers, variant: input.variant, tag: input.tag,
       hiddenKinds: input.hiddenKinds, hiddenIds: input.hiddenIds, theme: page.sheet.theme, hideBoundary: input.hideBoundary,
@@ -546,19 +579,18 @@ export async function exportPdf(source: MapLibreMap, input: PdfInput, onProgress
         pages.splice(1, 0, ...details)
       } : undefined,
     })
-    onProgress?.('pdf', { page: i + 1, pages: pages.length })
-    if (i > 0) doc.addPage()
-    drawSheet(doc, layout, { ...input, scale: page.scale }, page.sheet, image, pages.length > 1 ? { page: i + 1, pages: pages.length } : null)
+    options.onProgress?.('pdf', { page: i + 1, pages: pages.length })
+    if (i > 0 || !options.firstPage) doc.addPage(input.paper.toLowerCase(), input.orientation)
+    const numbering = options.numbering !== undefined
+      ? (page.detail == null ? options.numbering : null)
+      : pages.length > 1 ? { page: i + 1, pages: pages.length } : null
+    drawSheet(doc, layout, { ...input, scale: page.scale }, page.sheet, image, numbering)
   }
-  if (input.plantList?.length) drawPlantList(doc, input.plantList, { ...input, details: letters })
-  const kind = sheets.length > 1 ? `-${slug(t('drawing.pdf.book_file'))}` : ''
-  const fileName = `${slug(input.title) || 'plan'}${kind}-1-${input.scale}.pdf`
-  doc.save(fileName)
-  return fileName
+  return letters
 }
 
 /** One page: the map in its frame, then the title block with this sheet's title and legend. */
-function drawSheet(doc: JsPDF, layout: Layout, input: PdfInput, sheet: Sheet, image: string, numbering: { page: number; pages: number } | null) {
+export function drawSheet(doc: JsPDF, layout: Layout, input: PdfInput, sheet: Sheet, image: string, numbering: { page: number; pages: number } | null) {
   const { frame, cartouche: cart } = layout
   const big = input.paper === 'A3'
 
@@ -611,7 +643,13 @@ function drawSheet(doc: JsPDF, layout: Layout, input: PdfInput, sheet: Sheet, im
   facts.forEach((fact, i) => doc.text(pdfText(fact), cart.x + 4, y + i * (big ? 4.2 : 3.6)))
   doc.setFontSize(6)
   doc.setTextColor('#6e6355')
-  doc.text(pdfText(t('drawing.pdf.made_with')), cart.x + 4, cart.y + cart.h - 3)
+  const signed = input.signature?.name ? `${input.signature.name} · ${t('drawing.pdf.made_with')}` : t('drawing.pdf.made_with')
+  doc.text(pdfText(signed), cart.x + 4, cart.y + cart.h - 3)
+  const logo = input.signature?.logo
+  if (logo) {
+    const size = logoSize(logo, Math.min(28, c1 * 0.3), big ? 14 : 11)
+    doc.addImage(logo.data, 'PNG', cart.x + c1 - 4 - size.w, cart.y + cart.h - 6 - size.h, size.w, size.h)
+  }
 
   // Legend.
   const lx = cart.x + c1 + 4

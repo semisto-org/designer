@@ -659,6 +659,7 @@ fr:
           zone: "Zone / patch"
           state: "En terre"
           detail: "Détail"
+          views: "Vues"
         trainings:
           free: "Libre"
           pollard: "Trogne"

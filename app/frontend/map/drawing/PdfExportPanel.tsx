@@ -13,6 +13,9 @@ import {
   attributions, bookSheets, exportPdf, fitScale, frameGeometry, groundSize, legendEntries, pageLayout, SCALES,
   type Orientation, type Paper,
 } from '@/map/drawing/pdf'
+import { PlanSetSection, type AreaChoice, type PlanSetLists } from '@/map/drawing/PlanSetSection'
+import { plantsOutside, type PrintView } from '@/map/drawing/planSetRows'
+import { exportPlanSet, loadLogo, SEMISTO_COLORS, type PlanSetView } from '@/map/drawing/planSetPdf'
 import { hiddenPlantIds } from '@/map/drawing/hidden'
 import { useDrawingState } from '@/map/drawing/store'
 import { exportMasterPlan, type MasterLook, type GrowthMoment, type MasterPlanData } from '@/map/drawing/masterPlan'
@@ -31,8 +34,12 @@ import { notePrint } from '@/lib/prints'
 import type { BBox, MapFeature, SharedProps } from '@/types'
 
 type Step = { step: 'map' | 'paint' | 'pdf'; page: number; pages: number } | null
-/** One plan, a book of sheets, or the « Plan directeur » (numbered, with its legend by theme). */
-export type PdfKind = 'plan' | 'book' | 'master'
+/** One plan, a book of sheets, the « Plan directeur » (numbered, with its legend by theme), or a « Jeu de plans » (framed views, each at its scale). */
+export type PdfKind = 'plan' | 'book' | 'master' | 'set'
+/** Whose charter signs the set (DocumentTheme#as_json), sent with the views. */
+type SetSignature = { name: string | null; logoUrl: string | null; headingColor: string; accentColor: string; textColor: string; footer: string | null }
+/** The drawn areas a view can be narrowed to (map/drawing/plantList AREA_KINDS). */
+const AREA_KINDS = ['zone', 'bubble', 'patch']
 const PAPERS: Paper[] = ['A4', 'A3']
 const MASTER_PAPERS: Paper[] = ['A3', 'A2', 'A1', 'A0']
 
@@ -86,6 +93,14 @@ export function PdfExportPanel({ onClose, initialKind = 'plan', initialPlantList
   const [kind, setKind] = useState<PdfKind>(initialKind)
   const book = kind === 'book'
   const master = kind === 'master'
+  const set = kind === 'set'
+  // « Jeu de plans »: the views kept on the map, the zone the next one is narrowed to, how the plants are listed, who signs.
+  const [views, setViews] = useState<PrintView[]>([])
+  const [signature, setSignature] = useState<SetSignature | null>(null)
+  const [zoneId, setZoneId] = useState<number | null>(null)
+  const [lists, setLists] = useState<PlanSetLists>('each')
+  const [signed, setSigned] = useState(true)
+  const [setBusy, setSetBusy] = useState(false)
   const [paper, setPaper] = useState<Paper>(initialKind === 'master' ? 'A3' : 'A4')
   const [orientation, setOrientation] = useState<Orientation>('landscape')
   const [scaleChoice, setScaleChoice] = useState<number | 'fit'>('fit')
@@ -116,13 +131,22 @@ export function PdfExportPanel({ onClose, initialKind = 'plan', initialPlantList
   const [withPlantList, setWithPlantList] = useState(initialPlantList || labelStyle === 'number')
   const [viewCenter, setViewCenter] = useState<[number, number]>(() => instance.getCenter().toArray() as [number, number])
 
-  // What the plan covers when fitted: the terrain, else everything drawn.
-  const extent = useMemo<BBox | null>(() => {
+  // The zones and patches a view of the set can be narrowed to: named, drawn as areas, in the variant shown.
+  const areas = useMemo<AreaChoice[]>(() => editor.features
+    .filter((f) => f.properties.status === 'active' && AREA_KINDS.includes(String(f.properties.kind)) && f.geometry.type.endsWith('Polygon') &&
+      typeof f.properties.name === 'string' && f.properties.name.trim() !== '' && inVariant(f.properties, variant?.id ?? null))
+    .map((f) => ({ id: f.properties.id, name: String(f.properties.name).trim() }))
+    .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })), [editor.features, variant?.id])
+  const zone = set && zoneId != null ? editor.features.find((f) => f.properties.id === zoneId) ?? null : null
+
+  // What the plan covers when fitted: the zone of the next view, the terrain, else everything drawn.
+  const terrainExtent = useMemo<BBox | null>(() => {
     if (editor.map.bbox) return editor.map.bbox
     const active = editor.features.filter((f) => f.properties.status === 'active')
     if (active.length === 0) return null
     return turfBbox({ type: 'FeatureCollection', features: active }) as BBox
   }, [editor.map.bbox, editor.features])
+  const extent = useMemo<BBox | null>(() => (zone ? turfBbox(zone) as BBox : terrainExtent), [zone, terrainExtent])
 
   const layout = master ? masterLayout(paper, orientation) : pageLayout(paper, orientation)
   const fitted = scaleChoice === 'fit' && extent != null
@@ -134,16 +158,21 @@ export function PdfExportPanel({ onClose, initialKind = 'plan', initialPlantList
   const hiddenLayers = [...new Set([...hidden, ...(withNetworks && editor.canEdit && !master ? [] : ['networks'])])]
   const legend = legendEntries(editor.features, hiddenLayers, showBoundary, variant?.id ?? null, { kinds: hiddenKinds, ids: hiddenIds, tag })
   // The plants whose numbered dot the printed map shows: inside the frame, as « Calques », the variant, the étiquette and the time strip leave them.
-  const plantList = useMemo(() => {
+  const listFor = (printFrame: typeof frame, leftOut: number[]) => {
     if (master || hiddenLayers.includes('plants')) return []
-    const left = new Set(printHiddenIds)
-    return plantListRows(editor.features, planting ?? null, frame, (f) =>
+    const left = new Set(leftOut)
+    return plantListRows(editor.features, planting ?? null, printFrame, (f) =>
       f.properties.status === 'active' && !left.has(f.properties.id) && inVariant(f.properties, variant?.id ?? null) && inTag(f, tag) &&
       !(f.properties.kind && hiddenKinds.includes(f.properties.kind)) && inMoment(f.properties, editor.moment, editor.timeline.arrival, editor.mode),
     (f) => plantStrata(f, planting ?? null),
     // The zone or patch named in the list: those of the variant printed.
     (f) => f.properties.status === 'active' && inVariant(f.properties, variant?.id ?? null))
-  }, [master, hiddenLayers.join(','), printHiddenIds.join(','), editor.features, planting, frame, variant?.id, tag, hiddenKinds, editor.moment, editor.timeline.arrival, editor.mode]) // eslint-disable-line react-hooks/exhaustive-deps
+  }
+  const zoneLeftOut = useMemo(() => plantsOutside(editor.features, zone), [editor.features, zone])
+  const plantList = useMemo(
+    () => listFor(frame, [...printHiddenIds, ...zoneLeftOut]),
+    [master, hiddenLayers.join(','), printHiddenIds.join(','), zoneLeftOut, editor.features, planting, frame, variant?.id, tag, hiddenKinds, editor.moment, editor.timeline.arrival, editor.mode], // eslint-disable-line react-hooks/exhaustive-deps
+  )
   const sheets = bookSheets(title.trim() || editor.map.name, legend, editor.features, hiddenLayers, variant?.id ?? null, tag)
 
   // The sheet takes the inspector's place.
@@ -169,9 +198,29 @@ export function PdfExportPanel({ onClose, initialKind = 'plan', initialPlantList
     }
   }, [instance])
 
+  // The views of the set, loaded once: everyone on the map reads them.
+  const mapId = editor.map.id
   useEffect(() => {
-    showPrintFrame(instance, frame)
-  }, [instance, frame])
+    let live = true
+    api<{ views: PrintView[]; signature: SetSignature }>(`/maps/${mapId}/print_views`)
+      .then((data) => {
+        if (!live) return
+        setViews(data.views)
+        setSignature(data.signature)
+      })
+      .catch((error) => console.warn(error))
+    return () => {
+      live = false
+    }
+  }, [mapId])
+
+  // On a set, the views already in it are outlined beside the frame being set.
+  const viewFrames = useMemo(() => views.map((view, i) => ({
+    frame: frameGeometry(view.center, view.scale, pageLayout(view.paper, view.orientation).frame), label: `${i + 1}. ${view.title}`,
+  })), [views])
+  useEffect(() => {
+    showPrintFrame(instance, frame, set ? viewFrames : [])
+  }, [instance, frame, set, viewFrames])
   useEffect(() => () => showPrintFrame(instance, null), [instance])
 
   // Show the whole printed extent when the settings change.
@@ -251,8 +300,81 @@ export function PdfExportPanel({ onClose, initialKind = 'plan', initialPlantList
     })
   }
 
+  async function changeViews(path: string, method: 'POST' | 'PATCH' | 'DELETE', body?: unknown) {
+    setSetBusy(true)
+    try {
+      const data = await api<{ views: PrintView[] }>(`/maps/${mapId}/print_views${path}`, { method, body })
+      setViews(data.views)
+    } catch (error) {
+      console.error(error)
+      editor.notify(t('plan_set.error'), 'error')
+    } finally {
+      setSetBusy(false)
+    }
+  }
+
+  async function addView(viewTitle: string) {
+    await changeViews('', 'POST', { print_view: { title: viewTitle, scale, paper, orientation, center, zone_id: zoneId } })
+  }
+
+  // « Voir sur la carte »: the sheet takes the view's paper, scale and zone, and the map its centre.
+  function showView(view: PrintView) {
+    setPaper(view.paper)
+    setOrientation(view.orientation)
+    setZoneId(view.zoneId)
+    setScaleChoice(view.scale)
+    setViewCenter(view.center)
+    instance.easeTo({ center: view.center, duration: 300 })
+  }
+
+  async function generateSet() {
+    if (views.length === 0) return
+    setStep({ step: 'map', page: 0, pages: views.length })
+    try {
+      const entries: PlanSetView[] = views.map((view) => {
+        const viewZone = view.zoneId != null ? editor.features.find((f) => f.properties.id === view.zoneId) ?? null : null
+        const outside = plantsOutside(editor.features, viewZone)
+        const hiddenForView = [...printHiddenIds, ...outside]
+        const viewFrame = frameGeometry(view.center, view.scale, pageLayout(view.paper, view.orientation).frame)
+        return {
+          view,
+          hiddenIds: hiddenForView,
+          plantList: listFor(viewFrame, hiddenForView),
+          legend: legendEntries(editor.features, hiddenLayers, showBoundary, variant?.id ?? null, { kinds: hiddenKinds, ids: [...hiddenIds, ...outside], tag }),
+        }
+      })
+      const sign = signed && signature?.name ? { name: signature.name, logo: await loadLogo(signature.logoUrl) } : null
+      await exportPlanSet(instance, {
+        title: title.trim() || editor.map.name,
+        author: currentUser?.name ?? null,
+        areaM2: editor.map.areaM2,
+        views: entries,
+        base: {
+          hiddenLayers, hiddenKinds, hideBoundary: !showBoundary, variant: variant?.id ?? null, tag,
+          author: currentUser?.name ?? null, areaM2: editor.map.areaM2, sources: attributions(instance),
+        },
+        hiddenIds: printHiddenIds,
+        legend,
+        numbered: withPlantList,
+        lists,
+        signature: sign,
+        colors: signature ? { heading: signature.headingColor, accent: signature.accentColor, text: signature.textColor } : SEMISTO_COLORS,
+        footer: signed ? signature?.footer ?? null : null,
+        extent: terrainExtent,
+      }, (_next, page, pages) => setStep({ step: 'map', page: Math.max(1, page), pages }))
+      editor.notify(t('drawing.pdf.done'))
+      notePrint(editor.map.id, 'book')
+    } catch (error) {
+      console.error(error)
+      editor.notify(t('drawing.pdf.error'), 'error')
+    } finally {
+      setStep(null)
+    }
+  }
+
   async function generate() {
     if (master) return generateMaster()
+    if (set) return generateSet()
     setStep({ step: 'map', page: 1, pages: book ? sheets.length : 1 })
     try {
       await exportPdf(instance, {
@@ -314,8 +436,9 @@ export function PdfExportPanel({ onClose, initialKind = 'plan', initialPlantList
                 const papers = v === 'master' ? MASTER_PAPERS : PAPERS
                 if (!papers.includes(paper)) setPaper(papers[0])
               }}
-              options={[{ value: 'plan', label: t('drawing.pdf.single') }, { value: 'book', label: t('drawing.pdf.book') }, { value: 'master', label: t('master_plan.option') }]}
+              options={[{ value: 'plan', label: t('drawing.pdf.single') }, { value: 'book', label: t('drawing.pdf.book') }, { value: 'set', label: t('plan_set.option') }, { value: 'master', label: t('master_plan.option') }]}
             />
+            {set && <p className="mt-1 text-sm text-loam-500">{t('plan_set.hint')}</p>}
             {master && <p className="mt-1 text-sm text-loam-500">{t('master_plan.hint')}</p>}
             {master && (
               <div className="mt-2">
@@ -347,6 +470,8 @@ export function PdfExportPanel({ onClose, initialKind = 'plan', initialPlantList
             <Select value={String(scaleChoice)} onChange={(e) => setScaleChoice(e.target.value === 'fit' ? 'fit' : Number(e.target.value))}>
               {extent && <option value="fit">{t('drawing.pdf.fit')}</option>}
               {SCALES.map((s) => <option key={s} value={s}>1:{formatNumber(s)}</option>)}
+              {/* A view of the set kept at a fitted scale that is not in the list. */}
+              {typeof scaleChoice === 'number' && !SCALES.includes(scaleChoice) && <option value={scaleChoice}>1:{formatNumber(scaleChoice)}</option>}
             </Select>
           </Field>
           <p className="text-xs text-loam-500">
@@ -402,12 +527,49 @@ export function PdfExportPanel({ onClose, initialKind = 'plan', initialPlantList
               {t('drawing.pdf.include_networks')}
             </label>
           )}
-          <Button className="w-full" disabled={step != null} onClick={() => void generate()}>
+          {set && (
+            <PlanSetSection
+              views={views}
+              canEdit={editor.canEdit}
+              areas={areas}
+              zoneId={zoneId}
+              onZone={setZoneId}
+              nextTitle={zone ? String(zone.properties.name ?? '').trim() || t('plan_set.default_title', { number: views.length + 1 }) : t('plan_set.default_title', { number: views.length + 1 })}
+              onAdd={addView}
+              onShow={showView}
+              onMove={(view, to) => void changeViews(`/${view.id}`, 'PATCH', { print_view: { position: to } })}
+              onRemove={(view) => void changeViews(`/${view.id}`, 'DELETE')}
+              busy={setBusy}
+            />
+          )}
+          {set && views.length > 0 && withPlantList && (
+            <Segmented
+              label={t('plan_set.lists')}
+              value={lists}
+              onChange={setLists}
+              options={(['each', 'summary', 'none'] as const).map((value) => ({ value, label: t(`plan_set.lists_${value}`) }))}
+            />
+          )}
+          {set && signature?.name && (
+            <label className="flex items-start gap-2 text-sm text-loam-700">
+              <input
+                type="checkbox"
+                checked={signed}
+                onChange={(e) => setSigned(e.target.checked)}
+                className="mt-0.5 h-4 w-4 rounded border-loam-300 text-prune-600 focus:ring-prune-500"
+              />
+              <span>
+                {t('plan_set.sign', { name: signature.name })}
+                <span className="block text-loam-500">{t('plan_set.sign_hint')}</span>
+              </span>
+            </label>
+          )}
+          <Button className="w-full" disabled={step != null || (set && views.length === 0)} onClick={() => void generate()}>
             {step
               ? step.pages > 1
                 ? t('drawing.pdf.rendering_sheet', { page: step.page, pages: step.pages })
                 : t(step.step === 'map' ? 'drawing.pdf.rendering' : step.step === 'paint' ? 'master_plan.painting' : 'drawing.pdf.writing')
-              : t('drawing.pdf.generate')}
+              : t(set ? 'plan_set.generate' : 'drawing.pdf.generate')}
           </Button>
         </div>
       )}

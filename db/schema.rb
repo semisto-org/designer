@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_08_231000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_09_150000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -958,6 +958,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_231000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["map_id"], name: "index_map_presentations_on_map_id"
+  end
+
+  create_table "map_print_views", force: :cascade do |t|
+    t.bigint "map_id", null: false
+    t.bigint "zone_feature_id"
+    t.bigint "created_by_id"
+    t.integer "position", default: 0, null: false
+    t.string "title", null: false
+    t.integer "scale", null: false
+    t.string "paper", default: "A3", null: false
+    t.string "orientation", default: "landscape", null: false
+    t.float "longitude", null: false
+    t.float "latitude", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_by_id"], name: "index_map_print_views_on_created_by_id"
+    t.index ["map_id"], name: "index_map_print_views_on_map_id"
+    t.index ["zone_feature_id"], name: "index_map_print_views_on_zone_feature_id"
   end
 
   create_table "map_publications", force: :cascade do |t|
@@ -2409,6 +2427,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_231000) do
   add_foreign_key "map_photos", "soil_samples", on_delete: :nullify
   add_foreign_key "map_photos", "users", column: "uploaded_by_id", on_delete: :nullify
   add_foreign_key "map_presentations", "maps", on_delete: :cascade
+  add_foreign_key "map_print_views", "map_features", column: "zone_feature_id", on_delete: :nullify
+  add_foreign_key "map_print_views", "maps", on_delete: :cascade
+  add_foreign_key "map_print_views", "users", column: "created_by_id", on_delete: :nullify
   add_foreign_key "map_publications", "maps"
   add_foreign_key "map_publications", "users", column: "published_by_id"
   add_foreign_key "map_share_links", "maps"

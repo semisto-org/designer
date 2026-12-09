@@ -1,6 +1,6 @@
 ---
 title: "Een plan op schaal afdrukken"
-summary: "Een pdf maken in A4 of A3, op exacte schaal, met titelblok, legende en noordpijl, voor op het terrein, voor de kwekerij of voor een dossier."
+summary: "Een pdf maken in A4 of A3, op exacte schaal (tot 1/20), met titelblok, legende en noordpijl, of een planset met meerdere uitsneden, voor op het terrein, voor de kwekerij of voor een dossier."
 category: Partager et collaborer
 order: 72
 ---
@@ -58,6 +58,22 @@ Zoals in een ontwerpdossier in permacultuur verdeelt de **Bundel met bladen** je
 - dan één blad per getekende laag, in de volgorde van de methode: **Bestaand**, **Water**, **Toegang**, **Structuren**, **Planten**, **Dieren** (en **Netwerken** als je die opneemt).
 
 Op elk blad houdt de laag van het onderwerp haar kleuren; de rest van de tekening en de luchtfoto worden lichtgrijs, zodat je de context behoudt zonder dat het lezen vertroebelt. De legende toont alleen de elementen van het blad, en het titelblok vermeldt het nummer, bijvoorbeeld « Blad 3 / 6 ».
+
+## De planset
+
+Een groot terrein past niet leesbaar op één blad op 1/50. De **Planset** brengt meerdere ingekaderde uitsneden samen, elk op hun eigen schaal, in één pdf:
+
+1. Kies **Planset** bij **Inhoud**.
+2. Kies voor elk deel van het terrein het **Formaat**, de **Oriëntatie** en de **Schaal**, verschuif de kaart om in te kaderen, geef een **Titel van de uitsnede** en tik op **De uitsnede toevoegen**. Het kader van elke uitsnede die je al toevoegde, blijft met zijn nummer op de kaart getekend.
+3. Wil je alleen de planten van één plantvak nummeren, kies het dan bij **Beperken tot een zone of patch** (alleen zones en patches met een naam staan erin). Planten buiten de zone verdwijnen uit de uitsnede en uit haar lijst; met **Aanpassen aan het terrein** past het kader zich aan de zone aan.
+4. Kies de **Plantenlijsten**: **Na elke uitsnede**, **Eén lijst op het einde** (elke plant één keer, met een kolom **Uitsneden** die zegt op welke uitsneden ze staat) of **Zonder lijst**.
+5. Tik op **De planset maken**.
+
+De pdf begint met een **titelpagina**: de titel, de datum, de auteur, het **overzichtsplan** (het hele terrein, met het genummerde kader van elke uitsnede), de lijst van de uitsneden met hun schaal en formaat, en de legende. Elke uitsnede volgt op een eigen blad, met **haar schaal in haar titelblok**.
+
+Vink **Ondertekenen namens…** aan om het logo, de naam en de voettekst van je **huisstijl** (die van je team of van je pro-account) op de titelpagina en in elk titelblok te zetten.
+
+De uitsneden blijven op de kaart bewaard: open na een wijziging van het ontwerp de planset opnieuw en tik op **De planset maken** voor een nieuwe versie. Bewerkers voegen uitsneden toe, verplaatsen ze (pijlen) en verwijderen ze; iedereen op de kaart kan ze afdrukken, en je AI leest ze.
 
 ## Juist afdrukken
 

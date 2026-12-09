@@ -1,0 +1,60 @@
+# « Jeu de plans » (Eric, 2026-12-09): framed views of a map, each at its own
+# scale, printed in one PDF with a cover page (MapPrintView, the PDF sheet's
+# « Jeu de plans » option, map/drawing/planSetPdf.ts).
+fr:
+  activerecord:
+    models:
+      map_print_view: "Vue du jeu de plans"
+    attributes:
+      map_print_view:
+        title: "Titre"
+        scale: "Échelle"
+        paper: "Format"
+        orientation: "Orientation"
+        zone: "Zone"
+    errors:
+      models:
+        map_print_view:
+          too_many: "Un jeu de plans garde au plus %{count} vues : retire celles dont tu n'as plus besoin."
+  plan_set:
+    option: "Jeu de plans"
+    hint: "Plusieurs vues cadrées, chacune à son échelle, réunies dans un seul PDF : une page de garde avec le plan de repérage, puis chaque vue et sa liste de plantes."
+    views_title: "Les vues du jeu"
+    empty: "Aucune vue pour l'instant. Choisis le format et l'échelle, cadre la carte, puis ajoute la vue. Recommence pour chaque partie du terrain."
+    empty_reader: "Aucune vue pour l'instant : un éditeur de la carte peut en ajouter."
+    view_meta: "1:%{scale} · %{paper} %{orientation}"
+    zone_meta: "plantes de %{zone}"
+    add_title: "Ajouter le cadre orange comme vue"
+    view_title: "Titre de la vue"
+    default_title: "Vue %{number}"
+    zone: "Limiter à une zone ou un patch"
+    zone_all: "Toute la carte"
+    zone_hint: "Seules les plantes de cette zone sont numérotées et listées. En « Ajuster au terrain », le cadre se cale sur elle."
+    add: "Ajouter la vue"
+    show: "Voir cette vue sur la carte"
+    up: "Monter"
+    down: "Descendre"
+    remove: "Retirer la vue"
+    remove_confirm: "Retirer la vue « %{title} » du jeu de plans ?"
+    lists: "Listes des plantes"
+    lists_each: "Après chaque vue"
+    lists_summary: "Une liste à la fin"
+    lists_none: "Sans liste"
+    sign: "Signer au nom de %{name}"
+    sign_hint: "Le logo, le nom et le pied de page de ta charte graphique, sur la page de garde et dans chaque cartouche."
+    generate: "Créer le jeu de plans"
+    file: "jeu-de-plans"
+    error: "La vue n'a pas pu être enregistrée. Réessaie."
+    pdf:
+      kind:
+        one: "Jeu de plans · 1 vue"
+        other: "Jeu de plans · %{count} vues"
+      views: "Les vues"
+      key_map: "Plan de repérage"
+      view_number: "N°"
+      view_title: "Vue"
+      scale: "Échelle"
+      paper: "Format"
+      zone: "zone %{zone}"
+      list_heading: "Liste des plantes · %{number}. %{title}"
+      summary_heading: "Liste récapitulative des plantes"
