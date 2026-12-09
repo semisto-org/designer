@@ -47,6 +47,18 @@ class PlantCorrectionTest < ActiveSupport::TestCase
     assert_equal "accepted", other.status
   end
 
+  test "the chill requirement and the warmth to ripen, filled in by a correction" do
+    correction = @alder.corrections.create!(user: @alice, field: "chill_hours", proposed_value: "1 200", note: "Fiche de pépinière")
+    assert_nil correction.current_value
+    correction.accept!(@reviewer)
+    assert_equal 1200, @alder.reload.chill_hours
+    assert_equal "to_verify", @alder.provenance_for(:chill_hours).status
+    assert_equal "to_verify", @alder.sheet_json[:provenance]["chillHours"][:status]
+
+    assert_not @alder.corrections.new(user: @alice, field: "growing_degree_days", proposed_value: "9000", note: "x").valid?
+    assert_not @alder.corrections.new(user: @alice, field: "chill_hours", proposed_value: "beaucoup", note: "x").valid?
+  end
+
   test "rejecting leaves the sheet as it was" do
     correction = @alder.corrections.create!(user: @alice, field: "strata", proposed_value: "shrub")
     correction.reject!(@reviewer)

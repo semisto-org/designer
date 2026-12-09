@@ -140,6 +140,10 @@ layers:
         defaults: { cover: meadow }
         fields:
           - { key: cover, type: select, options: [lawn, meadow, woodland, crop, orchard, vegetable_garden, fallow, bare] }
+          # A cover that burns easily (resinous wood, scrub, dry fallow): the « Risques extrêmes »
+          # panel and the « Périmètres de sécurité » layer keep a band of `fire_buffer_m` around it.
+          - { key: fire_risk, type: boolean }
+          - { key: fire_buffer_m, type: number, unit: m, min: 0, max: 200, step: 1 }
 
   water:
     color: "#2b7bb9"
@@ -856,10 +860,14 @@ layers:
         line: { width: 2.5, dash: [3, 1.5] }
         defaults: { voltage: v230, buried: true }
         fields:
-          - { key: voltage, type: select, options: [v230, v400, low_voltage] }
+          - { key: voltage, type: select, options: [v230, v400, low_voltage, medium_voltage, high_voltage] }
           - { key: section_mm2, type: number, unit: mm², min: 0.5, max: 300, step: 0.5 }
           - { key: buried, type: boolean }
           - { key: depth_cm, type: integer, unit: cm, min: 0, max: 500 }
+          # An overhead line (buried: false): its height above the ground and the
+          # strip kept clear of trees on each side (MapFeature::PowerCorridor).
+          - { key: height_m, type: number, unit: m, min: 0, max: 80, step: 0.5 }
+          - { key: clearance_m, type: number, unit: m, min: 0, max: 50, step: 0.5 }
       gas_line:
         geometry: LineString
         group: lines

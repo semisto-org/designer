@@ -1,0 +1,11 @@
+<%= t(".intro", map: @map.name) %>
+<% @items.each do |item| %>
+
+* <%= item[:title] %>
+  <%= item[:why] %>
+  <%= t(".todo") %> <%= item[:todo] %>
+<% end %>
+
+<%= t(".button") %> : <%= @url %>
+
+<%= t(".footer") %>

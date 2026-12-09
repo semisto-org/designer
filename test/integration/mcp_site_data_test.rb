@@ -87,7 +87,7 @@ class McpSiteDataTest < ActionDispatch::IntegrationTest
     rose = { "year" => { "prevailing_deg" => 270.0, "sectors" => [ sector ] }, "seasons" => { "spring" => { "prevailing_deg" => 45.0, "sectors" => [ sector ] } },
              "cold_spring" => { "prevailing_deg" => 45.0, "hours_pct" => 5.0 }, "strong" => { "prevailing_deg" => 225.0 } }
     ObservedClimate.create!(cell_lat: lat, cell_lng: lng, first_year: 1995, last_year: 2024, status: "ready", computed_at: Time.current,
-                            indicators: { "years" => 30, "months" => [], "wind" => rose })
+                            indicators: { "years" => 30, "months" => [], "wind" => rose, "chill" => { "winters" => {} } })
     @map.features.create!(layer: "plants", kind: "plant", geometry: point(lng: 4.905, lat: 50.34), properties: { "species_id" => plant_species(:apple).id })
     previous, ENV["CDS_API_KEY"] = ENV["CDS_API_KEY"], "k"
     data, error = call_tool(@owner, "get_site_data", { map_id: @map.id, topics: %w[wind] })

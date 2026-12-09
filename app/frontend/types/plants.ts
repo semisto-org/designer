@@ -85,6 +85,10 @@ export type VarietySheet = VarietySummary & {
   diseaseResistance: string | null
   maturityYears: number | null
   productionStartYear: number | null
+  /** Winter cold it needs to flower: hours between 0 and 7.2 °C (K02). */
+  chillHours: number | null
+  /** Summer warmth it needs to ripen: degree days, base 10 °C. */
+  growingDegreeDays: number | null
   uses: ('fresh' | 'cooking' | 'juice' | 'cider' | 'drying')[]
   pickingMonth: number | null
   eatingFromMonth: number | null
@@ -120,6 +124,8 @@ export type SpeciesSheet = SpeciesSummary & {
   toxicFor: string[]
   maturityYears: number | null
   productionStartYear: number | null
+  chillHours: number | null
+  growingDegreeDays: number | null
   provenance: Record<string, Provenance>
   varieties: VarietySheet[]
 }

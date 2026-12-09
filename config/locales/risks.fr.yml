@@ -1,0 +1,119 @@
+fr:
+  risks:
+    kinds:
+      fire: "Feu"
+      frost: "Gel"
+      wind: "Vent"
+      rain: "Grosses pluies"
+      power_line: "Ligne électrique"
+      tree_fall: "Chute d’arbre"
+      chill: "Hivers trop doux"
+    panel:
+      title: "Risques extrêmes"
+      intro: "Ce que le feu, le gel, le vent, les grosses pluies, une ligne électrique ou un arbre qui tombe pourraient faire à ce lieu, lu sur ce qui est dessiné. Chaque risque dit où aller regarder et quoi faire."
+      todo: "Que faire :"
+      show: "Montre-moi"
+      show_on_map: "Pictos sur la carte"
+      show_on_map_hint: "Un picto par risque, même panneau fermé. Touche-le pour lire le risque."
+      perimeters: "Périmètres de sécurité"
+      perimeters_hint: "Le cercle que chaque arbre atteindrait en tombant, à sa hauteur au moment choisi sur la frise, et la bande à garder dégagée autour des zones à risque d’incendie."
+      networks_hidden: "Les lignes électriques sont lues quand le calque Réseaux est affiché."
+      load_error: "Les risques n’ont pas pu être lus."
+      retry: "Réessayer"
+      loading: "Lecture des risques…"
+      empty_title: "Aucun risque repéré sur ce qui est dessiné"
+      empty_why: "Marque une zone qui brûle facilement (Occupation du sol › Risque d’incendie), dessine les secteurs feu, gel et inondation, donne une hauteur aux lignes électriques aériennes : Terranova dira ce qu’ils menacent."
+      outdoors: "Ces risques sont lus sur le dessin, pas sur le terrain : va voir chacun sur place, un jour de vent, de gel ou d’orage."
+    section:
+      title: "Risques"
+      fall: "En tombant, il atteindrait %{value} autour de lui."
+      fall_growing: "En tombant, il atteindrait %{today} aujourd’hui et %{adult} adulte : les deux cercles sur la carte."
+      not_planted: "rien (pas encore planté)"
+      corridor: "Ligne à %{height} : %{clearance} de réserve de chaque côté, en bande sur la carte."
+    severity:
+      high: "À traiter"
+      watch: "À surveiller"
+    fire:
+      zone:
+        title: "%{name} peut brûler"
+        why: "Cette zone est marquée à risque d’incendie : une bande de %{buffer} m tout autour reste dégagée."
+        why_buildings: "Cette zone est marquée à risque d’incendie ; dans sa bande de %{buffer} m : %{names}."
+        todo: "Va voir la bande de %{buffer} m : herbe fauchée, pas de bois mort ni de bûches contre les murs, une mare ou une haie de feuillus peu inflammables entre la zone et les bâtiments."
+      sector:
+        unnamed: "secteur feu"
+        title: "Feu venant de %{name}"
+        why: "Un secteur de feu est dessiné : c’est par là qu’un incendie arriverait."
+        todo: "De ce côté, garde des plantes peu inflammables (feuillus, haies vertes), une zone fauchée et de l’eau accessible."
+    frost:
+      sector:
+        unnamed: "poche de gel"
+        title: "Gel : %{name}"
+        why: "L’air froid de la nuit s’accumule ici : le gel y tombe plus tôt et plus fort qu’ailleurs."
+        todo: "Évite d’y planter des fleurs précoces (abricotier, pêcher, amandier) ; ouvre un passage pour que l’air froid s’écoule plus bas."
+      plants:
+        title:
+          one: "%{count} plante risque le gel"
+          other: "%{count} plantes risquent le gel"
+        why: "Le froid le plus fort du lieu (%{min} °C) dépasse ce que supporte %{names}."
+        todo: "Change d’espèce ou de variété, ou plante-la au chaud : contre un mur au sud, sous un couvert d’arbres."
+    wind:
+      cold_wind:
+        title:
+          one: "%{count} arbre exposé à la bise de printemps"
+          other: "%{count} arbres exposés à la bise de printemps"
+        why: "Aucune haie ne les abrite encore du vent froid qui brûle les fleurs : %{names}."
+      wind:
+        title:
+          one: "%{count} arbre exposé au vent dominant"
+          other: "%{count} arbres exposés au vent dominant"
+        why: "Aucune haie ne les abrite encore du vent dominant : %{names}."
+      todo: "Une haie brise-vent abrite sur environ dix fois sa hauteur : dessine-la du côté du vent, puis va sentir le vent sur place un jour de bise."
+    rain:
+      pond:
+        title: "%{name} sans trop-plein"
+        why: "Aucun déversoir ni tuyau de trop-plein n’est posé : lors d’un gros orage, l’eau sortira par le point le plus bas de la berge, et peut l’emporter."
+        todo: "Pose un « Déversoir de trop-plein » au point de débordement et protège-le de pierres ; vérifie où va l’eau ensuite."
+      sector:
+        unnamed: "inondation"
+        title: "Grosses pluies : %{name}"
+        why: "Un secteur d’inondation est dessiné : l’eau arrive par là lors des gros orages."
+        todo: "Ralentis l’eau en amont (baissières, haies sur talus) et garde un passage pour qu’elle traverse sans abîmer."
+    power_line:
+      title: "%{name} sous %{line}"
+      why_existing: "Il mesure déjà %{height} m pour une ligne à %{line} m, à %{distance} m de son tracé."
+      why_year: "Il atteindra la hauteur de la ligne (%{line} m) vers %{year} ; adulte il fera %{adult} m, à %{distance} m de son tracé."
+      why: "Adulte il fera %{adult} m pour une ligne à %{line} m, à %{distance} m de son tracé."
+      todo: "Choisis une espèce qui reste sous la ligne, conduis-le bas (cépée, trogne) ou déplace-le hors de la réserve."
+    tree_fall:
+      title:
+        one: "Un arbre pourrait tomber sur %{name}"
+        other: "%{count} arbres pourraient tomber sur %{name}"
+      detail: "%{name} : %{height} m à %{distance} m"
+      detail_year: "%{name} : %{height} m adulte à %{distance} m, assez grand pour l’atteindre vers %{year}"
+      todo: "Garde une distance au moins égale à la hauteur adulte, ou choisis une conduite basse ; fais vérifier les vieux arbres."
+    chill:
+      chill:
+        title:
+          one: "%{name} : hivers trop doux depuis %{count} an"
+          other: "%{name} : hivers trop doux depuis %{count} ans"
+        why: "Il lui faut %{need} heures de froid (entre 0 et 7 °C) pour bien fleurir ; l’hiver %{year} n’en a donné que %{value}, et %{short} hivers sur les %{of} derniers ont manqué."
+        todo: "Préfère une variété à faible besoin en froid ; observe sa floraison au printemps et note-la dans son carnet."
+      warmth:
+        title:
+          one: "%{name} : étés trop frais depuis %{count} an"
+          other: "%{name} : étés trop frais depuis %{count} ans"
+        why: "Il lui faut %{need} degrés-jours (base 10 °C) pour mûrir ; %{year} n’en a donné que %{value}, et %{short} années sur les %{of} dernières ont manqué."
+        todo: "Plante-le au plus chaud (contre un mur au sud) ou choisis une variété plus précoce."
+    watch:
+      title:
+        one: "Un nouveau risque sur « %{map} »"
+        other: "%{count} nouveaux risques sur « %{map} »"
+  risk_mailer:
+    new_risks:
+      subject:
+        one: "Un nouveau risque sur « %{map} »"
+        other: "%{count} nouveaux risques sur « %{map} »"
+      intro: "Ce qui a changé sur « %{map} » fait apparaître un risque à regarder :"
+      todo: "Que faire :"
+      button: "Voir les risques de la carte"
+      footer: "Tu reçois ce message parce que tu es le ou la designer de cette carte. Terranova relit ses risques chaque nuit quand le dessin a changé."

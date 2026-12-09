@@ -14,6 +14,8 @@ fr:
       value: "La bonne valeur"
       value_metres: "La bonne valeur, en mètres"
       value_zone: "La bonne zone (1 à 13)"
+      value_chill_hours: "Heures de froid entre 0 et 7 °C dont l'arbre a besoin"
+      value_growing_degree_days: "Degrés-jours (base 10 °C) dont il a besoin pour mûrir"
       note: "Pourquoi, ou d'où tu le tiens"
       note_required: "Dis ce qui ne va pas"
       note_placeholder: "Elle ne dépasse pas 60 cm chez moi, à l'ombre d'une haie…"
@@ -30,6 +32,8 @@ fr:
         height_max_m: "Hauteur adulte (maximum)"
         spread_max_m: "Envergure adulte (maximum)"
         hardiness_zone: "Zone de rusticité"
+        chill_hours: "Besoin en froid"
+        growing_degree_days: "Chaleur pour mûrir"
         other: "Autre chose"
       review:
         title: "Corrections suggérées"

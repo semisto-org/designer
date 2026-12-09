@@ -25,6 +25,11 @@ production:
     class: FrostPushJob
     queue: default
     schedule: every day at 5pm
+  # New risks of the maps drawn during the day, told to their designer (Risks::Watch).
+  risks_watch:
+    class: RisksWatchJob
+    queue: default
+    schedule: every day at 3:30am
   # Interventions left open close themselves after midnight, report to reread.
   map_interventions_close:
     class: MapInterventionsCloseJob

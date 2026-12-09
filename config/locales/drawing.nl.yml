@@ -132,6 +132,8 @@ nl:
       to_deg: Eindigt bij (graden vanaf het noorden)
       surface: Verharding
       cover: Gebruik
+      fire_risk: Brandgevaar
+      fire_buffer_m: Brandveiligheidsstrook
       depth_m: Diepte
       liner: Afdichting
       purpose: Gebruik
@@ -165,6 +167,7 @@ nl:
       voltage: Spanning
       section_mm2: Doorsnede
       buried: Ingegraven
+      clearance_m: Vrije strook aan elke kant
       cable: Kabel
       network: Netwerk
       outdoor: Waterdicht (buiten)
@@ -391,6 +394,8 @@ nl:
         v230: 230 V
         v400: 400 V
         low_voltage: Zeer lage spanning
+        medium_voltage: Middenspanning
+        high_voltage: Hoogspanning
       cable:
         cat5e: Cat. 5e
         cat6: Cat. 6

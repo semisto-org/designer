@@ -20,9 +20,15 @@ class PlantSpecies < ApplicationRecord
   RATING_FIELDS = %i[watering_need edible_rating medicinal_rating].freeze
   COUNTRY_FIELDS = %i[native_countries invasive_countries].freeze
   YEAR_FIELDS = %i[maturity_years production_start_year].freeze
+  # What the tree needs of the place's climate (K02): winter cold to flower
+  # (chill hours between 0 and 7.2 °C, Climate::ChillRisk) and summer warmth
+  # to ripen (growing degree days, base 10 °C). A variety's own value wins.
+  CLIMATE_NEED_FIELDS = %i[chill_hours growing_degree_days].freeze
+  CHILL_HOURS = 0..3000
+  DEGREE_DAYS = 0..6000
 
   provenanced_fields :common_names, *SINGLE_FACETS, *LIST_FACETS, *MONTH_FIELDS, *SIZE_FIELDS, *RATING_FIELDS,
-                     *COUNTRY_FIELDS, *YEAR_FIELDS, :hardiness_zone, :min_temperature_c
+                     *COUNTRY_FIELDS, *YEAR_FIELDS, *CLIMATE_NEED_FIELDS, :hardiness_zone, :min_temperature_c
 
   # Strata a plant plays by default, from its habit (a designer adjusts it
   # per map in the palette).
@@ -58,6 +64,8 @@ class PlantSpecies < ApplicationRecord
     validates facet, inclusion: { in: keys }, allow_nil: true
   end
   validate :list_facets_are_canonical
+  validates :chill_hours, numericality: { only_integer: true, in: CHILL_HOURS }, allow_nil: true
+  validates :growing_degree_days, numericality: { only_integer: true, in: DEGREE_DAYS }, allow_nil: true
   validate :months_are_valid
   validates(*SIZE_FIELDS, numericality: { greater_than: 0, less_than: 200 }, allow_nil: true)
   validates(*RATING_FIELDS, inclusion: { in: 1..5 }, allow_nil: true)
@@ -193,6 +201,7 @@ class PlantSpecies < ApplicationRecord
       wateringNeed: watering_need, medicinalRating: medicinal_rating,
       floweringMonths: flowering_months, fruitingMonths: fruiting_months, pruningMonths: pruning_months,
       toxicFor: toxic_for, maturityYears: maturity_years, productionStartYear: production_start_year,
+      chillHours: chill_hours, growingDegreeDays: growing_degree_days,
       provenance: provenance_json,
       photo: photo_json,
       varieties: varieties.map(&:sheet_json)

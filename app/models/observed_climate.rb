@@ -8,9 +8,10 @@
 # after RETRY_FAILED_AFTER, a pending one that stopped moving (lost job)
 # after STALE_AFTER.
 #
-# A cell computed before the wind was read (indicators without "wind") is
+# A cell computed before the wind was read (indicators without "wind"), or
+# before the winter cold was counted (without "chill", December 2026), is
 # computed again once, in the background: its indicators stay shown
-# meanwhile (#indicators? below), only the wind waits.
+# meanwhile (#indicators? below), only the wind and the cold wait.
 class ObservedClimate < ApplicationRecord
   FIRST_YEAR = 1995
   LAST_YEAR = 2024
@@ -45,7 +46,7 @@ class ObservedClimate < ApplicationRecord
   end
 
   def restartable?
-    (pending? && updated_at < STALE_AFTER.ago) || (failed? && updated_at < RETRY_FAILED_AFTER.ago) || (ready? && !wind?)
+    (pending? && updated_at < STALE_AFTER.ago) || (failed? && updated_at < RETRY_FAILED_AFTER.ago) || (ready? && !(wind? && chill?))
   end
 
   # Indicators to show: those of a ready record, or those of an earlier
@@ -53,6 +54,7 @@ class ObservedClimate < ApplicationRecord
   def indicators? = indicators.is_a?(Hash) && indicators["years"].to_i.positive?
 
   def wind? = indicators.is_a?(Hash) && indicators["wind"].is_a?(Hash)
+  def chill? = indicators.is_a?(Hash) && indicators["chill"].is_a?(Hash)
 
   # Resets the computation and queues the job again, once even when two
   # requests race: only the one that moves updated_at enqueues.

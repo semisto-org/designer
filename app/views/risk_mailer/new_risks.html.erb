@@ -1,0 +1,6 @@
+<p><%= t(".intro", map: @map.name) %></p>
+<% @items.each do |item| %>
+<p><strong><%= item[:title] %></strong><br><%= item[:why] %><br><em><%= t(".todo") %></em> <%= item[:todo] %></p>
+<% end %>
+<p><a href="<%= @url %>" style="display:inline-block;padding:12px 20px;background:#5b5781;color:#fff;border-radius:999px;text-decoration:none;font-weight:600"><%= t(".button") %></a></p>
+<p style="color:#6b6257;font-size:13px"><%= t(".footer") %></p>

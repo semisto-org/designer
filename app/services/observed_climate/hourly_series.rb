@@ -75,6 +75,16 @@ class ObservedClimate
       end
     end
 
+    # Every hour with a temperature, as [date, °C], in order.
+    def each_temperature
+      return enum_for(:each_temperature) unless block_given?
+      first = @range.first
+      @hours.times do |index|
+        celsius = @temperature[index]
+        yield first + index / 24, celsius unless celsius.nil?
+      end
+    end
+
     # Whether the file carried the 10 m wind.
     def wind? = !@wind_u.nil? && !@wind_v.nil?
 

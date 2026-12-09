@@ -672,6 +672,46 @@ class McpToolsTest < ActionDispatch::IntegrationTest
     assert_equal "get_rain_harvest", AiAction.last.tool
   end
 
+  test "get_risks reads the panel's risks, power lines only for editors who ask" do
+    pond = @map.features.create!(layer: "water", kind: "pond", name: "Mare du bas",
+      geometry: { "type" => "Polygon", "coordinates" => [ [ [ 4.908, 50.341 ], [ 4.9081, 50.341 ], [ 4.9081, 50.3411 ], [ 4.908, 50.341 ] ] ] })
+    @map.features.create!(layer: "networks", kind: "electric_line", properties: { "buried" => false, "height_m" => 4 },
+      geometry: { "type" => "LineString", "coordinates" => [ [ 4.905, 50.341 ], [ 4.907, 50.341 ] ] })
+    @map.features.create!(layer: "existing", kind: "existing_tree", name: "Frêne", properties: { "height_m" => 12 },
+      geometry: { "type" => "Point", "coordinates" => [ 4.906, 50.34101 ] })
+    data, error = call_tool(@viewer, "get_risks", { map_id: @map.id, include_networks: true })
+    refute error
+    found = data["items"].find { _1["key"] == "rain:#{pond.id}" }
+    assert_equal [ "rain", "watch", [ pond.id ] ], found.values_at("kind", "severity", "feature_ids")
+    assert_includes found["title"], "Mare du bas"
+    assert_not data["networks_included"]
+    assert_not data["items"].any? { _1["kind"] == "power_line" }
+
+    data, = call_tool(@owner, "get_risks", { map_id: @map.id, include_networks: true })
+    assert data["networks_included"]
+    assert_equal "high", data["items"].find { _1["kind"] == "power_line" }["severity"]
+    assert_equal "get_risks", AiAction.last.tool
+  end
+
+  test "flag_risk writes the risk in the map's discussion, signed by the person" do
+    pond = @map.features.create!(layer: "water", kind: "pond", name: "Mare",
+      geometry: { "type" => "Polygon", "coordinates" => [ [ [ 4.908, 50.341 ], [ 4.9081, 50.341 ], [ 4.9081, 50.3411 ], [ 4.908, 50.341 ] ] ] })
+    data, error = call_tool(@owner, "flag_risk", { map_id: @map.id, kind: "rain", title: "La mare débordera vers le chemin",
+      why: "Pas de déversoir, le point bas est au nord.", todo: "Aller voir le point bas après la prochaine averse.",
+      feature_ids: [ pond.id, 999_999 ], point: [ 4.908, 50.341 ] })
+    refute error
+    comment = Comment.find(data["message_id"])
+    assert comment.chat?
+    assert_equal users(:michael), comment.author
+    assert_equal [ pond.id ], comment.feature_ids
+    assert_equal [ 4.908, 50.341 ], comment.lnglat
+    assert_match(/Risque \(Grosses pluies\)/, comment.body)
+    assert_match(/Que faire/, comment.body)
+
+    _, error = call_tool(@stranger, "flag_risk", { map_id: @map.id, kind: "rain", title: "Test", why: "Test" })
+    assert error
+  end
+
   test "get_element_functions gives what each element does and which functions only one serves" do
     @map.features.create!(layer: "structures", kind: "compost", geometry: { type: "Point", coordinates: [ 4.9051, 50.3401 ] })
     data, error = call_tool(@viewer, "get_element_functions", { map_id: @map.id })

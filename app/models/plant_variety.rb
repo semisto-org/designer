@@ -4,7 +4,8 @@ class PlantVariety < ApplicationRecord
   include CommonNamed
   provenanced_fields :fertility, :taste_rating, :productivity, :ripening, :disease_resistance,
                      :maturity_years, :production_start_year, :common_names,
-                     :uses, :picking_month, :eating_from_month, :eating_until_month
+                     :uses, :picking_month, :eating_from_month, :eating_until_month,
+                     :chill_hours, :growing_degree_days
 
   # What the fruit is good for. A harvest line says what was done with it
   # (PlantHarvest::USES); this says what the variety is known to be good for.
@@ -18,6 +19,8 @@ class PlantVariety < ApplicationRecord
 
   validates :name, presence: true, length: { maximum: 120 }
   validates :name, uniqueness: { scope: :species_id, case_sensitive: false }
+  validates :chill_hours, numericality: { only_integer: true, in: PlantSpecies::CHILL_HOURS }, allow_nil: true
+  validates :growing_degree_days, numericality: { only_integer: true, in: PlantSpecies::DEGREE_DAYS }, allow_nil: true
   validates :fertility, inclusion: { in: PlantVocabulary.keys(:fertility) }, allow_nil: true
   validates :taste_rating, inclusion: { in: 1..5 }, allow_nil: true
   validates :picking_month, :eating_from_month, :eating_until_month, inclusion: { in: MONTHS }, allow_nil: true
@@ -69,6 +72,7 @@ class PlantVariety < ApplicationRecord
       fertility:, tasteRating: taste_rating, productivity:, ripening:, diseaseResistance: disease_resistance,
       maturityYears: maturity_years, productionStartYear: production_start_year,
       uses:, pickingMonth: picking_month, eatingFromMonth: eating_from_month, eatingUntilMonth: eating_until_month,
+      chillHours: chill_hours, growingDegreeDays: growing_degree_days,
       provenance: provenance_json
     )
   end

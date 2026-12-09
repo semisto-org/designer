@@ -33,7 +33,9 @@ module Climate
       key = "frost-push/#{@map.id}/#{frost['dates'].first}"
       return [] if Rails.cache.read(key)
 
-      devices = PushDevice.where(user_id: @map.participants.where(chat_notify_push: true).select(:id)).to_a
+      # Whoever asked for their own frost alert on this map hears it there (FrostAlerts).
+      subscribed = @map.frost_alerts.select(:user_id)
+      devices = PushDevice.where(user_id: @map.participants.where(chat_notify_push: true).where.not(id: subscribed).select(:id)).to_a
       return [] if devices.empty?
       gone = @provider.deliver(devices.map { message(_1, frost, names) })
       PushDevice.where(token: gone).delete_all if gone.any?

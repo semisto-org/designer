@@ -1,0 +1,8 @@
+<%= t(".body", day: @day, temp: @temp, map: @map.name) %>
+<% @details.each do |line| %>
+- <%= line %>
+<% end %>
+
+<%= t(".button") %> : <%= @url %>
+
+<%= t(".footer", days: @alert.days_ahead) %>

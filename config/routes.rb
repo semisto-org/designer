@@ -869,6 +869,11 @@ Rails.application.routes.draw do
       member { post :close }
     end
   end
+  # « Me prévenir du gel »: the signed-in person's own frost alert on a map.
+  resources :maps, only: [] do
+    resource :frost_alert, only: %i[show update destroy], controller: "maps/frost_alerts"
+    resource :risks, only: :show, controller: "maps/risks"
+  end
   # --- end interventions ---
   # --- site visits ---
   # Walks on the land with the phone: closing one files its report (SiteVisit).

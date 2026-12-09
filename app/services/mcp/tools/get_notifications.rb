@@ -19,6 +19,7 @@ module Mcp
             }
           end,
           channels: { bell: user.chat_notify_app, email: user.comment_emails, phone: user.chat_notify_push, phones: user.push_devices.count },
+          frost_alerts: user.frost_alerts.includes(:map).map { { map_id: _1.map_id, map_name: _1.map.name, days_ahead: _1.days_ahead } },
           email_delay_minutes: (Collab::ChatDigest::DELAY / 60).to_i,
           settings_url: "#{origin}/account#notifications"
         }

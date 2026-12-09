@@ -66,6 +66,8 @@ class ObservedClimateTest < ActiveSupport::TestCase
     assert_equal 30, json["data"]["years"]
 
     record.update!(status: "ready", indicators: record.indicators.merge("wind" => { "available" => false }))
+    assert record.restartable?, "the winter cold is not counted yet"
+    record.update!(indicators: record.indicators.merge("chill" => { "winters" => {} }))
     assert_not record.restartable?
   end
 end

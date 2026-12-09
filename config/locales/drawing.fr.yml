@@ -141,6 +141,8 @@ fr:
       to_deg: "Finit à (degrés depuis le nord)"
       surface: "Revêtement"
       cover: "Occupation"
+      fire_risk: "Risque d’incendie"
+      fire_buffer_m: "Bande de sécurité incendie"
       depth_m: "Profondeur"
       liner: "Étanchéité"
       purpose: "Usage"
@@ -174,6 +176,7 @@ fr:
       voltage: "Tension"
       section_mm2: "Section"
       buried: "Enterré"
+      clearance_m: "Réserve de chaque côté"
       cable: "Câble"
       network: "Réseau"
       outdoor: "Étanche (extérieur)"
@@ -326,7 +329,7 @@ fr:
         llamas: "Lamas"
         rabbits: "Lapins"
         other: "Autres"
-      voltage: { v230: "230 V", v400: "400 V", low_voltage: "Très basse tension" }
+      voltage: { v230: "230 V", v400: "400 V", low_voltage: "Très basse tension", medium_voltage: "Moyenne tension", high_voltage: "Haute tension" }
       cable: { cat5e: "Cat. 5e", cat6: "Cat. 6", cat6a: "Cat. 6a", fiber: "Fibre optique" }
       network: { water: "Eau", gas: "Gaz", electricity: "Électricité", ethernet: "Ethernet" }
 
