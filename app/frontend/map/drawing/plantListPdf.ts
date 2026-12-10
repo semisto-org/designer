@@ -10,7 +10,9 @@ const MUTED = '#6e6355'
 const RULE = '#d9d0c1'
 const ZEBRA = '#f7f3ec'
 
-type ColumnKey = 'name' | 'variety' | 'latin' | 'strata' | 'training' | 'zone' | 'state' | 'detail'
+type ColumnKey = 'name' | 'variety' | 'latin' | 'strata' | 'training' | 'zone' | 'state' | 'detail' | 'views'
+/** A line of the list; in the summary list of a « Jeu de plans », with the views (by number) that show the plant. */
+type ListRow = PlantListRow & { views?: number[] }
 
 /**
  * Column widths, as shares of the text width after the number column. The
@@ -28,15 +30,17 @@ const COLUMN_SHARES: { key: ColumnKey; share: number }[] = [
   { key: 'zone', share: 0.13 },
   { key: 'state', share: 0.12 },
   { key: 'detail', share: 0.07 },
+  { key: 'views', share: 0.08 },
 ]
 
 /** The columns of this list: the optional ones only when a plant fills them. */
-export function listColumns(rows: PlantListRow[], details: ReadonlyMap<number, string>): { key: ColumnKey; share: number }[] {
+export function listColumns(rows: ListRow[], details: ReadonlyMap<number, string>): { key: ColumnKey; share: number }[] {
   const keep = (key: ColumnKey) => {
     if (key === 'variety') return rows.some((row) => row.variety != null)
     if (key === 'training') return rows.some((row) => row.training != null || row.graftForm != null)
     if (key === 'zone') return rows.some((row) => row.zone != null)
     if (key === 'detail') return rows.some((row) => details.has(row.featureId))
+    if (key === 'views') return rows.some((row) => row.views != null)
     return true
   }
   const kept = COLUMN_SHARES.filter((column) => keep(column.key))
@@ -45,16 +49,17 @@ export function listColumns(rows: PlantListRow[], details: ReadonlyMap<number, s
 }
 
 /** « Trogne · haute-tige »: how the plant is kept and, for a grafted fruit tree, its form. */
-function trainingText(row: PlantListRow): string {
+function trainingText(row: ListRow): string {
   return [
     row.training ? t(`drawing.pdf.plant_list.trainings.${row.training}`) : null,
     row.graftForm ? t(`drawing.pdf.plant_list.graft_forms.${row.graftForm}`) : null,
   ].filter(Boolean).join(' · ')
 }
 
-function cell(row: PlantListRow, key: ColumnKey, details: ReadonlyMap<number, string>): string {
+function cell(row: ListRow, key: ColumnKey, details: ReadonlyMap<number, string>): string {
   switch (key) {
     case 'detail': return details.get(row.featureId) ?? ''
+    case 'views': return (row.views ?? []).join(', ')
     case 'name': return row.name || t('drawing.pdf.plant_list.unknown')
     case 'variety': return row.variety ?? ''
     case 'latin': return row.latinName ?? ''
@@ -82,7 +87,7 @@ function fit(doc: JsPDF, text: string, width: number): string {
  * on the map, then name, variety, latin name, strata, planned training,
  * zone and whether it is in the ground), so the numbers on the plan can be read in the field.
  */
-export function drawPlantList(doc: JsPDF, rows: PlantListRow[], input: { title: string; paper: Paper; orientation: Orientation; details?: ReadonlyMap<number, string> }) {
+export function drawPlantList(doc: JsPDF, rows: ListRow[], input: { title: string; paper: Paper; orientation: Orientation; details?: ReadonlyMap<number, string>; heading?: string }) {
   if (rows.length === 0) return
   const details = input.details ?? new Map<number, string>()
   const columns = listColumns(rows, details)
@@ -112,7 +117,7 @@ export function drawPlantList(doc: JsPDF, rows: PlantListRow[], input: { title: 
     doc.setTextColor(INK)
     doc.setFont('helvetica', 'bold')
     doc.setFontSize(big ? 18 : 15)
-    doc.text(pdfText(t('drawing.pdf.plant_list.title')), margin, headerTop + 5)
+    doc.text(fit(doc, input.heading ?? t('drawing.pdf.plant_list.title'), textWidth), margin, headerTop + 5)
     doc.setFont('helvetica', 'normal')
     doc.setFontSize(base)
     doc.setTextColor(BODY)
@@ -158,7 +163,7 @@ export function drawPlantList(doc: JsPDF, rows: PlantListRow[], input: { title: 
       let cx = margin + numberWidth
       for (const column of columns) {
         const w = restWidth * column.share
-        doc.setFont('helvetica', column.key === 'name' || column.key === 'detail' || column.key === 'zone' ? 'bold' : 'normal')
+        doc.setFont('helvetica', column.key === 'name' || column.key === 'detail' || column.key === 'zone' || column.key === 'views' ? 'bold' : 'normal')
         doc.setTextColor(column.key === 'latin' || column.key === 'state' ? MUTED : BODY)
         doc.text(fit(doc, cell(row, column.key, details), w - 2), cx, baseline)
         cx += w

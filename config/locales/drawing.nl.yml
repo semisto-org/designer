@@ -751,6 +751,7 @@ nl:
           zone: Zone / patch
           state: In de grond
           detail: Detail
+          views: Uitsneden
         trainings:
           free: Vrij uitgroeiend
           pollard: Knotboom

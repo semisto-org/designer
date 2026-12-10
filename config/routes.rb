@@ -917,6 +917,13 @@ Rails.application.routes.draw do
   end
   # --- end presentations ---
 
+  # --- print views ---
+  # The framed views of a map's « Jeu de plans » (PDF at scale, several sheets).
+  resources :maps, only: [] do
+    resources :print_views, only: %i[index create update destroy], controller: "maps/print_views"
+  end
+  # --- end print views ---
+
   # --- variants ---
   # Project variants (« Projet 1 », « Projet 2 »), one retained.
   resources :maps, only: [] do

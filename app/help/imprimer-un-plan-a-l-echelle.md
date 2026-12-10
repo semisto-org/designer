@@ -1,6 +1,6 @@
 ---
 title: "Imprimer un plan à l'échelle"
-summary: "Créer un PDF en A4 ou A3, à l'échelle exacte, avec cartouche, légende et nord, pour le terrain, la pépinière ou un dossier."
+summary: "Créer un PDF en A4 ou A3, à l’échelle exacte (jusqu’au 1/20), avec cartouche, légende et nord, ou un jeu de plans de plusieurs vues pour le terrain, la pépinière ou un dossier."
 category: Partager et collaborer
 order: 72
 ---
@@ -58,6 +58,22 @@ Comme dans un dossier de design en permaculture, le **Carnet de planches** sépa
 - puis une planche par couche dessinée, dans l'ordre de la méthode : **Existant**, **Eau**, **Accès**, **Structures**, **Plantes**, **Animaux** (et **Réseaux** si tu les inclus).
 
 Sur chaque planche, la couche du sujet garde ses couleurs ; le reste du dessin et la photo aérienne passent en gris clair, pour garder le contexte sans brouiller la lecture. La légende ne montre que les éléments de la planche, et le cartouche indique son numéro, par exemple « Planche 3 / 6 ».
+
+## Le jeu de plans
+
+Un grand terrain ne tient pas lisiblement sur une seule feuille au 1/50. Le **Jeu de plans** réunit plusieurs vues cadrées, chacune à son échelle, dans un seul PDF :
+
+1. Choisis **Jeu de plans** dans **Contenu**.
+2. Pour chaque partie du terrain, choisis le **Format**, l'**Orientation** et l'**Échelle**, déplace la carte pour cadrer, donne un **Titre de la vue**, puis touche **Ajouter la vue**. Le cadre de chaque vue déjà ajoutée reste dessiné sur la carte, avec son numéro.
+3. Pour ne numéroter que les plantes d'un massif, choisis-le dans **Limiter à une zone ou un patch** (seules les zones et patchs qui ont un nom y figurent). Les plantes hors de la zone disparaissent de la vue et de sa liste ; en **Ajuster au terrain**, le cadre se cale sur la zone.
+4. Choisis les **Listes des plantes** : **Après chaque vue**, **Une liste à la fin** (chaque plante une seule fois, avec une colonne **Vues** qui dit sur quelles vues elle se trouve) ou **Sans liste**.
+5. Touche **Créer le jeu de plans**.
+
+Le PDF commence par une **page de garde** : le titre, la date, l'auteur, le **plan de repérage** (tout le terrain, avec le cadre numéroté de chaque vue), la liste des vues avec leur échelle et leur format, et la légende. Chaque vue suit sur sa propre feuille, avec **son échelle dans son cartouche**.
+
+Coche **Signer au nom de…** pour mettre le logo, le nom et le pied de page de ta **charte graphique** (celle de ton équipe, ou de ton compte pro) sur la page de garde et dans chaque cartouche.
+
+Les vues restent enregistrées sur la carte : après une modification du design, rouvre le jeu de plans et touche **Créer le jeu de plans** pour une nouvelle édition. Les éditeurs ajoutent, déplacent (flèches) et retirent les vues ; tout le monde sur la carte peut les imprimer, et ton IA les lit.
 
 ## Imprimer juste
 

@@ -648,10 +648,23 @@ export function showMeasure(map: MapLibreMap, geometry: Geometry | null, label =
 }
 
 /** Outlines the area a PDF export will print. */
-export function showPrintFrame(map: MapLibreMap, frame: Polygon | null) {
+export function showPrintFrame(map: MapLibreMap, frame: Polygon | null, others: { frame: Polygon; label: string }[] = []) {
   const id = `${TRANSIENT_PREFIX}print-frame`
   const source = transientSource(map, id, [
-    { id: `${id}-line`, type: 'line', source: id, paint: { 'line-color': MEASURE_COLOR, 'line-width': 2.5, 'line-dasharray': [3, 2] } },
+    // The views already in the « Jeu de plans »: a thin plum outline with their number.
+    { id: `${id}-other`, type: 'line', source: id, filter: ['==', ['get', 'saved'], true], paint: { 'line-color': '#5b5781', 'line-width': 1.5, 'line-opacity': 0.85 } },
+    {
+      id: `${id}-other-label`, type: 'symbol', source: id, filter: ['==', ['get', 'saved'], true],
+      layout: { 'text-field': ['get', 'label'], 'text-size': 13, 'text-font': ['Noto Sans Regular'], 'text-allow-overlap': true, 'symbol-placement': 'line', 'text-offset': [0, -0.8] },
+      paint: { 'text-color': '#3c3956', 'text-halo-color': '#ffffff', 'text-halo-width': 2 },
+    },
+    { id: `${id}-line`, type: 'line', source: id, filter: ['!=', ['get', 'saved'], true], paint: { 'line-color': MEASURE_COLOR, 'line-width': 2.5, 'line-dasharray': [3, 2] } },
   ] as LayerSpecification[])
-  source.setData({ type: 'FeatureCollection', features: frame ? [{ type: 'Feature', geometry: frame, properties: {} }] : [] })
+  source.setData({
+    type: 'FeatureCollection',
+    features: [
+      ...others.map((o) => ({ type: 'Feature' as const, geometry: o.frame, properties: { saved: true, label: o.label } })),
+      ...(frame ? [{ type: 'Feature' as const, geometry: frame, properties: {} }] : []),
+    ],
+  })
 }
