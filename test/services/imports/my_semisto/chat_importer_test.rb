@@ -17,7 +17,7 @@ class Imports::MySemisto::ChatImporterTest < ActiveSupport::TestCase
     @lines = [
       line(13, "<p>Voici le <a href=\"https://exemple.org/plan\">plan</a><br>et la suite</p>", 8, "2025-03-02T10:00:00+01:00", thread_parent_id: 10),
       line(12, "Je regarde le sol cette semaine.", 2, "2025-03-01T12:00:00+01:00", author: "Nova"),
-      line(11, nil, 8, "2025-03-01T11:00:00+01:00", attachments: [ { filename: "analyse-sol.pdf" } ]),
+      line(11, nil, 8, "2025-03-01T11:00:00+01:00", attachment: { filename: "analyse-sol.pdf", content_type: "application/pdf", byte_size: 9 }),
       line(10, "Hello @Antoine ! On lance le design de Chiny, tu peux me dire quand tu passes sur le terrain ?", 1,
            "2025-03-01T10:00:00+01:00", thread_replies_count: 1)
     ]
@@ -125,6 +125,90 @@ class Imports::MySemisto::ChatImporterTest < ActiveSupport::TestCase
     stub_api
     importer(confirm: true).call
     assert_equal Comment::MAX_LENGTH, @map.comments.last.body.length
+  end
+
+  # --- Files ---------------------------------------------------------------
+
+  FILE_URL = "https://files.my.semisto.test/rails/active_storage/blobs/abc/analyse-sol.pdf".freeze
+  PDF = "%PDF-1.4\n%%EOF\n".freeze
+
+  def with_file(url: FILE_URL, byte_size: PDF.bytesize, status: 200, voice: false)
+    file = { filename: voice ? "note.m4a" : "analyse-sol.pdf", content_type: voice ? "audio/mp4" : "application/pdf",
+             byte_size:, checksum: "x", download_url: url, expires_at: 30.minutes.from_now.iso8601 }
+    @lines[2] = line(11, nil, 8, "2025-03-01T11:00:00+01:00", (voice ? :voice_note : :attachment) => file)
+    stub_api
+    stub_request(:get, FILE_URL).to_return(status:, body: PDF, headers: { "Content-Type" => voice ? "audio/mp4" : "application/pdf" })
+    Mcp::RemoteFile.stub_resolver(->(_) { [ "93.184.216.34" ] }) { yield }
+  end
+
+  def file_comment = @map.comments.find_by!(created_at: Time.zone.parse("2025-03-01T11:00:00+01:00"))
+
+  test "a file posted in the chat becomes a chat document of the map, linked on its message" do
+    report = nil
+    with_file do
+      assert_no_enqueued_jobs(only: [ CommentNotificationJob, ChatDigestJob ]) { report = importer(confirm: true).call }
+    end
+    comment = file_comment
+    document = comment.map_document
+    assert document
+    assert_equal "📎 analyse-sol.pdf", comment.body
+    assert_equal "chat", document.origin
+    assert_not document.in_library?
+    assert_equal PDF, document.file.download
+    assert_equal comment.author, document.uploaded_by
+    assert_equal 1, report.files_copied
+    assert_match "Fichiers copiés dans la carte : 1", report.to_s
+  end
+
+  test "a voice note is copied the same way" do
+    with_file(voice: true) { importer(confirm: true).call }
+    assert_equal "note.m4a", file_comment.map_document.file.filename.to_s
+  end
+
+  test "a dry run counts the files to copy and downloads nothing" do
+    text = nil
+    with_file do
+      assert_no_difference -> { MapDocument.count } do
+        text = importer.call.to_s
+      end
+    end
+    assert_match "Fichiers à copier dans la carte : 1", text
+    assert_not_requested :get, FILE_URL
+  end
+
+  test "a file too large or refused at download stays a note" do
+    with_file(byte_size: MapDocument::MAX_BYTES + 1) do
+      text = importer.call.to_s
+      assert_match "Resté dans My Semisto : analyse-sol.pdf (trop lourd)", text
+    end
+    with_file(status: 404) { importer(confirm: true).call }
+    assert_equal "📎 Fichier : analyse-sol.pdf (resté dans My Semisto)", file_comment.body
+    assert_nil file_comment.map_document
+  end
+
+  test "a re-run gives its file to a message imported before files were copied" do
+    old = Comment.importing do
+      Comment.create!(commentable: @map, author: users(:michael), body: "📎 Fichier (resté dans My Semisto)",
+                      created_at: Time.zone.parse("2025-03-01T11:00:00+01:00"))
+    end
+    ImportRecord.create!(map: @map, source: "my_semisto", external_type: "CampfireLine", external_id: "11", record: old, imported_at: 1.day.ago)
+
+    report = nil
+    with_file do
+      assert_difference -> { Comment.count }, 2 do # lines 10 and 13; 11 is repaired in place
+        report = importer(confirm: true).call
+      end
+    end
+    old.reload
+    assert_equal "📎 analyse-sol.pdf", old.body
+    assert old.map_document
+    assert_nil old.edited_at
+    assert_equal 1, report.repaired
+    assert_match "Fichiers rendus à 1 messages", report.to_s
+
+    with_file do
+      assert_no_difference(-> { MapDocument.count }) { importer(confirm: true).call }
+    end
   end
 
   private
