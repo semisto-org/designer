@@ -36,7 +36,7 @@ Teken de lijn met het element **Elektriciteitskabel** (laag Netwerken), vink « 
 
 ## Verwittigd worden
 
-Elke nacht leest Terranova de risico's opnieuw van de kaarten waarvan de tekening veranderde. Verschijnt er een **nieuw** risico, dan wordt de ontwerper van de kaart verwittigd: op de telefoon met de app, anders per e-mail.
+Elke nacht leest Terranova de risico's opnieuw van de kaarten waarvan de tekening veranderde. Verschijnt er een **nieuw** risico, dan wordt de ontwerper van de kaart per e-mail verwittigd, nooit op de telefoon.
 
 Je AI kan deze risico's ook lezen (tool `get_risks`) en, met jouw akkoord, er **een melden** aan het team in de discussie van de kaart (tool `flag_risk`).
 

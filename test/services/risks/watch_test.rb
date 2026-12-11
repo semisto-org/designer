@@ -3,16 +3,8 @@ require "test_helper"
 class Risks::WatchTest < ActiveSupport::TestCase
   include ActionMailer::TestHelper
 
-  class FakePush
-    attr_reader :sent
-    def initialize(configured) = (@configured = configured) && (@sent = [])
-    def configured? = @configured
-    def deliver(messages) = (@sent.concat(messages) && [])
-  end
-
   setup do
     @map = maps(:ahinvaux)
-    @push = FakePush.new(false)
   end
 
   def pond(name)
@@ -22,32 +14,31 @@ class Risks::WatchTest < ActiveSupport::TestCase
 
   test "the first reading tells nobody, a new risk then goes to the designer by e-mail, once" do
     pond("Mare")
-    assert_no_enqueued_emails { assert_empty Risks::Watch.new(@map, provider: @push).check }
+    assert_no_enqueued_emails { assert_empty Risks::Watch.new(@map).check }
     assert_includes @map.reload.risk_keys, "rain:#{@map.features.find_by(name: 'Mare').id}"
 
     second = pond("Deuxième mare")
     fresh = nil
-    assert_enqueued_emails(1) { fresh = Risks::Watch.new(@map, provider: @push).check }
+    assert_enqueued_emails(1) { fresh = Risks::Watch.new(@map).check }
     assert_equal [ "rain:#{second.id}" ], fresh.map(&:key)
-    assert_no_enqueued_emails { Risks::Watch.new(@map, provider: @push).check }
+    assert_no_enqueued_emails { Risks::Watch.new(@map).check }
   end
 
-  test "to the phone when the designer has one" do
+  test "never to the phone, even when the designer has one" do
     @map.update_columns(risk_keys: [])
     @map.owner.push_devices.create!(token: "ExponentPushToken[abc]", platform: "ios")
-    push = FakePush.new(true)
     pond("Mare")
-    assert_no_enqueued_emails { Risks::Watch.new(@map, provider: push).check }
-    assert_equal "risks", push.sent.sole[:data][:type]
-    assert_match "Mare", push.sent.sole[:body]
+    stub = stub_request(:post, /exp\.host/)
+    assert_enqueued_emails(1) { Risks::Watch.new(@map).check }
+    assert_not_requested stub
   end
 
   test "each night, only the maps drawn since their last reading" do
     pond("Mare")
     @map.update_columns(risk_keys: [], risks_checked_at: 1.hour.from_now)
-    assert_equal 0, Risks::Watch.check_all(provider: @push)
+    assert_equal 0, Risks::Watch.check_all
     @map.update_columns(risks_checked_at: 1.day.ago)
-    assert_operator Risks::Watch.check_all(provider: @push), :>=, 1
+    assert_operator Risks::Watch.check_all, :>=, 1
     assert @map.reload.risks_checked_at > 1.minute.ago
   end
 

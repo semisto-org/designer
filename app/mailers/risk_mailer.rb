@@ -1,5 +1,5 @@
-# New risks on a map (Risks::Watch), for its designer when no phone with the
-# app is linked: each risk with where, why and what to do, and the link
+# New risks on a map (Risks::Watch), for its designer (never pushed to the
+# phone): each risk with where, why and what to do, and the link
 # that opens the « Risques extrêmes » panel.
 class RiskMailer < ApplicationMailer
   def new_risks(user, map, items)
