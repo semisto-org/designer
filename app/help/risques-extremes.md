@@ -36,7 +36,7 @@ Dessine la ligne avec l’élément **Câble électrique** (calque Réseaux), d�
 
 ## Être prévenu
 
-Chaque nuit, Terranova relit les risques des cartes dont le dessin a changé. Quand un **nouveau** risque apparaît, le ou la designer de la carte est prévenu·e : sur son téléphone avec l'app, sinon par e-mail.
+Chaque nuit, Terranova relit les risques des cartes dont le dessin a changé. Quand un **nouveau** risque apparaît, le ou la designer de la carte est prévenu·e par e-mail, jamais sur son téléphone.
 
 Ton IA peut aussi lire ces risques (outil `get_risks`) et, avec ton accord, en **signaler un** à l'équipe dans la discussion de la carte (outil `flag_risk`).
 
