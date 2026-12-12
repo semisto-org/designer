@@ -6,7 +6,7 @@ import { Field, Input } from '@/components/ui/Field'
 import { t } from '@/lib/i18n'
 import type { SharedProps } from '@/types'
 
-export default function SignIn({ reviewAccess = false, addingTo = null }: { reviewAccess?: boolean; addingTo?: string | null }) {
+export default function SignIn({ reviewAccess = false, addingTo = null, mapLink = false }: { reviewAccess?: boolean; addingTo?: string | null; mapLink?: boolean }) {
   const { env } = usePage().props as unknown as SharedProps
   const query = new URLSearchParams(typeof window !== 'undefined' ? window.location.search : '')
   const sent = query.get('sent')
@@ -21,6 +21,9 @@ export default function SignIn({ reviewAccess = false, addingTo = null }: { revi
       <Head title={t('sessions.new.title')} />
       <h1 className="text-2xl">{t('sessions.new.title')}</h1>
       <p className="mt-2 text-loam-500">{t('sessions.new.intro')}</p>
+      {mapLink && !addingTo && (
+        <p className="mt-4 rounded-xl bg-humus-50 p-4 text-sm text-loam-700 ring-1 ring-humus-200">{t('sessions.new.map_link')}</p>
+      )}
       {addingTo && (
         <p className="mt-4 rounded-xl bg-leaf-50 p-4 text-sm text-leaf-800 ring-1 ring-leaf-200">{t('account_switch.adding', { email: addingTo })}</p>
       )}

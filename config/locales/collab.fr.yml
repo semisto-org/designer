@@ -261,6 +261,19 @@ fr:
         unsupported: "Ce navigateur ne sait pas enregistrer de vidéo. Essaie avec Chrome, Edge ou Safari."
         failed: "La vidéo n'a pas pu être peinte. Réessaie dans un instant."
         no_plants: "La vidéo montre tes plantes qui poussent : publie la couche Plantes pour la peindre."
+    # A map's address opened by someone who is not invited to it
+    # (MapScoped#deny_map_access): says nothing about the map.
+    not_shared:
+      page_title: "Carte non partagée avec toi"
+      title: "Cette carte est à quelqu'un d'autre"
+      body: "Tu es connecté avec %{email}, et cette adresse n'est pas encore invitée sur cette carte. Le lien seul ne suffit pas : un jardin reste privé tant que la personne qui le dessine ne t'y invite pas."
+      how_title: "Pour la rejoindre"
+      steps:
+        ask: "Demande à la personne qui t'a envoyé le lien d'ouvrir sa carte et de toucher « Partager », en haut de l'écran."
+        invite: "Elle t'invite avec ton adresse e-mail : comme éditeur ou éditrice pour dessiner avec elle (c'est gratuit), ou comme lecteur ou lectrice pour découvrir le plan."
+        email: "Tu reçois un e-mail : son lien t'ouvre la carte, et tu la retrouves ensuite dans « Mes cartes »."
+      note: "à deux, le jardin se dessine mieux"
+      other_address: "L'invitation est arrivée à une autre adresse ?"
     joining:
       my_maps: "Mes cartes"
       # The page a signed-out person sees from an invitation or the share

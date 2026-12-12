@@ -26,20 +26,20 @@
     {
       "warning_type": "Redirect",
       "warning_code": 18,
-      "fingerprint": "1553d432ce6f7aae092567fa0a0c07a4c99f1fcae7a92bcdc49fceaf913bd389",
+      "fingerprint": "a21e5dad348671f2e92649c6ab7fd7928a12905d6f71d2e1e8f6c5347e395774",
       "check_name": "Redirect",
       "message": "Possible unprotected redirect",
       "file": "app/controllers/maps/photos_controller.rb",
-      "line": 75,
+      "line": 128,
       "link": "https://brakemanscanner.org/docs/warning_types/redirect/",
-      "code": "redirect_to(storage_link(Map.find((params[:map_id] or params[:id])).photos.find(params[:id]).image, :download => false), :allow_other_host => true)",
+      "code": "redirect_to(storage_link(Map.find_by(:id => ((params[:map_id] or params[:id]))).photos.find(params[:id]).image, :download => false), :allow_other_host => true)",
       "render_path": null,
       "location": {
         "type": "method",
         "class": "Maps::PhotosController",
         "method": "image"
       },
-      "user_input": "Map.find((params[:map_id] or params[:id])).photos.find(params[:id]).image",
+      "user_input": "Map.find_by(:id => ((params[:map_id] or params[:id]))).photos.find(params[:id]).image",
       "confidence": "Weak",
       "cwe_id": [
         601
@@ -118,20 +118,20 @@
     {
       "warning_type": "Redirect",
       "warning_code": 18,
-      "fingerprint": "65bf327f83af9da8a420eea448386b01feebff46f6782ee1c43b2bfad642c230",
+      "fingerprint": "d02a6e45ec3013a48a302b6036612e1db0ec8ee23cccd523156591ac42df07c2",
       "check_name": "Redirect",
       "message": "Possible unprotected redirect",
       "file": "app/controllers/maps/photos_controller.rb",
-      "line": 117,
+      "line": 123,
       "link": "https://brakemanscanner.org/docs/warning_types/redirect/",
-      "code": "redirect_to(storage_link(((Map.find((params[:map_id] or params[:id])).photos.find(params[:id]).image or Map.find((params[:map_id] or params[:id])).photos.find(params[:id]).player_blob) or Map.find((params[:map_id] or params[:id])).photos.find(params[:id]).still((:BRAKEMAN_SAFE_LITERAL or \"large\").to_sym).processed), :download => params[:download].present?), :allow_other_host => true)",
+      "code": "redirect_to(storage_link(((Map.find_by(:id => ((params[:map_id] or params[:id]))).photos.find(params[:id]).image or Map.find_by(:id => ((params[:map_id] or params[:id]))).photos.find(params[:id]).player_blob) or Map.find_by(:id => ((params[:map_id] or params[:id]))).photos.find(params[:id]).still((:BRAKEMAN_SAFE_LITERAL or \"large\").to_sym).processed), :download => params[:download].present?), :allow_other_host => true)",
       "render_path": null,
       "location": {
         "type": "method",
         "class": "Maps::PhotosController",
         "method": "image"
       },
-      "user_input": "Map.find((params[:map_id] or params[:id])).photos.find(params[:id]).image",
+      "user_input": "Map.find_by(:id => ((params[:map_id] or params[:id]))).photos.find(params[:id]).image",
       "confidence": "Weak",
       "cwe_id": [
         601

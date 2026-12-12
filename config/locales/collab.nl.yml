@@ -258,6 +258,17 @@ nl:
         unsupported: Deze browser kan geen video opnemen. Probeer het met Chrome, Edge of Safari.
         failed: De video kon niet worden geschilderd. Probeer het zo meteen opnieuw.
         no_plants: "De video toont je planten die groeien: publiceer de laag Planten om hem te schilderen."
+    not_shared:
+      page_title: "Kaart niet met je gedeeld"
+      title: "Deze kaart is van iemand anders"
+      body: "Je bent aangemeld met %{email}, en dat adres is nog niet uitgenodigd voor deze kaart. Alleen de link is niet genoeg: een tuin blijft privé tot wie hem ontwerpt je uitnodigt."
+      how_title: "Zo kom je erbij"
+      steps:
+        ask: "Vraag wie je de link stuurde om de kaart te openen en bovenaan op « Delen » te tikken."
+        invite: "Die persoon nodigt je uit met je e-mailadres: als bewerker om samen te ontwerpen (gratis), of als lezer om het plan te bekijken."
+        email: "Je krijgt een e-mail: de link daarin opent de kaart, en daarna vind je ze terug in « Mijn kaarten »."
+      note: "met z'n tweeën ontwerp je een tuin beter"
+      other_address: "Kwam de uitnodiging op een ander adres aan?"
     joining:
       my_maps: Mijn kaarten
       welcome:
