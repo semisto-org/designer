@@ -10,6 +10,7 @@ import { Field, Select, Textarea } from '@/components/ui/Field'
 import { Pill } from '@/components/ui/Pill'
 import { t } from '@/lib/i18n'
 import { relativeTime } from '@/lib/relativeTime'
+import { FeedbackFileList, type FeedbackFile } from '@/components/feedback/FeedbackFiles'
 
 type AdminFeedback = {
   id: number
@@ -20,6 +21,7 @@ type AdminFeedback = {
   map: { id: number; name: string } | null
   replayUrl: string | null
   screenshotUrl: string | null
+  files: FeedbackFile[]
   context: Record<string, string> | null
   appVersion: string | null
   status: FeedbackStatusKey
@@ -99,6 +101,7 @@ function FeedbackCard({ feedback }: { feedback: AdminFeedback }) {
               <img src={feedback.screenshotUrl} alt={t('admin.first_hours.screenshot')} loading="lazy" className="max-h-72 max-w-full rounded-lg ring-1 ring-loam-200 hover:ring-prune-400" />
             </a>
           )}
+          <FeedbackFileList files={feedback.files} className="mt-3" />
           <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
             {feedback.wantsCall && <Pill tone="humus" icon={<PhoneCall aria-hidden />}>{t('admin.first_hours.wants_call')}</Pill>}
             {feedback.map && <Link href={`/maps/${feedback.map.id}`} className="text-prune-700 hover:underline">{feedback.map.name}</Link>}

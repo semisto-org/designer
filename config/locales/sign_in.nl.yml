@@ -24,6 +24,7 @@ nl:
       google: "Doorgaan met Google"
       apple: "Doorgaan met Apple"
       or: "of"
+      map_link: "Heb je de link van een kaart gekregen? Meld je aan met het e-mailadres dat de uitnodiging kreeg. Zonder uitnodiging gaat de link niet open: vraag wie de kaart tekende om je uit te nodigen via « Delen »."
       email: "E-mailadres"
       send_link: "Een aanmeldlink ontvangen"
       no_password: "De link en de code zijn 20 minuten geldig en werken maar één keer."

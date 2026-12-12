@@ -16,6 +16,27 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_session_path
   end
 
+  test "a map's link opened signed out: the form says to use the invited address, and signing up comes back to the map" do
+    map = maps(:ahinvaux)
+    get map_path(map)
+    assert_redirected_to new_session_path
+
+    get new_session_path, headers: inertia_headers
+    assert_equal true, response.parsed_body.dig("props", "mapLink")
+
+    post session_path, params: { email_address: "partner@example.org" }
+    post session_code_path, params: { email_address: "partner@example.org", code: User.find_by!(email_address: "partner@example.org").issue_sign_in_code! }
+    assert_redirected_to map_url(map)
+
+    get map_path(map), headers: inertia_headers
+    assert_equal "maps/not_shared", response.parsed_body["component"]
+  end
+
+  test "the sign-in form says nothing about maps when it was not reached from one" do
+    get new_session_path, headers: inertia_headers
+    assert_equal false, response.parsed_body.dig("props", "mapLink")
+  end
+
   test "opening the link only shows the button: a mail preview does not spend it" do
     user = users(:michael)
     token = user.generate_token_for(:magic_link)

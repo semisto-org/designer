@@ -1,6 +1,7 @@
 # POST /feedback — « Un retour ? »: what a person wants to tell us, from any
 # page of the app or from the editor (components/feedback/FeedbackDialog),
-# as JSON or as a form with the screenshot they annotated.
+# as JSON or as a form with the screenshot they annotated and the files
+# they joined.
 # Staff read and answer it in « Retours » (/admin/feedbacks); the person
 # follows it in « Mes retours » (GET /feedback).
 class FeedbacksController < ApplicationController
@@ -9,7 +10,7 @@ class FeedbacksController < ApplicationController
 
   # « Mes retours »: what the person told Semisto and what became of it.
   def index
-    feedbacks = Current.user.feedbacks.newest_first.includes(:map, :handled_by, screenshot_attachment: :blob)
+    feedbacks = Current.user.feedbacks.newest_first.includes(:map, :handled_by, screenshot_attachment: :blob, files_attachments: :blob)
     render inertia: "feedbacks/index", props: {
       feedbacks: feedbacks.map { |feedback| feedback.as_owner_json.merge(repliedBy: feedback.reply.present? ? feedback.handled_by&.display_name : nil) }
     }
@@ -24,13 +25,21 @@ class FeedbacksController < ApplicationController
   end
 
   def create
-    attributes = params.require(:feedback).permit(:message, :path, :wants_call, :sentry_replay_id, :screenshot, context: Feedback::CONTEXT_KEYS)
-    feedback = Current.user.feedbacks.new(attributes.except(:screenshot))
+    attributes = params.require(:feedback).permit(:message, :path, :wants_call, :sentry_replay_id, :screenshot, context: Feedback::CONTEXT_KEYS, files: [])
+    feedback = Current.user.feedbacks.new(attributes.except(:screenshot, :files))
     feedback.map = readable_map
     if (file = attributes[:screenshot]).respond_to?(:content_type)
       # The bytes decide, not the name the browser gave the file.
       return render json: { message: t("feedback.screenshot.invalid") }, status: :unprocessable_entity unless Feedback::SCREENSHOT_TYPES.include?(Marcel::MimeType.for(Pathname(file.path)))
       feedback.screenshot.attach(file)
+    end
+    uploads = Array(attributes[:files]).select { |file| file.respond_to?(:content_type) }
+    return render json: { message: t("feedback.files.too_many", max: Feedback::FILE_LIMIT) }, status: :unprocessable_entity if uploads.size > Feedback::FILE_LIMIT
+    uploads.each do |upload|
+      # Again the bytes decide (with the name for Office files, which are zips inside).
+      type = Marcel::MimeType.for(Pathname(upload.path), name: upload.original_filename)
+      return render json: { message: t("feedback.files.invalid", name: upload.original_filename) }, status: :unprocessable_entity unless Feedback.acceptable_file_type?(type)
+      feedback.files.attach(io: upload.tempfile, filename: upload.original_filename.presence || "fichier", content_type: type, identify: false)
     end
     if feedback.save
       FeedbackMailer.received(feedback).deliver_later

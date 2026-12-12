@@ -8,6 +8,7 @@ import { Card, EmptyState } from '@/components/ui/Card'
 import { Pill } from '@/components/ui/Pill'
 import { t } from '@/lib/i18n'
 import { relativeTime } from '@/lib/relativeTime'
+import { FeedbackFileList, type FeedbackFile } from '@/components/feedback/FeedbackFiles'
 
 const MILESTONES = ['map', 'outline', 'plant', 'print'] as const
 type MilestoneKey = (typeof MILESTONES)[number]
@@ -42,6 +43,7 @@ type FeedbackRow = {
   map: { id: number; name: string } | null
   replayUrl: string | null
   screenshotUrl: string | null
+  files: FeedbackFile[]
   context: Record<string, string> | null
   appVersion: string | null
   status: FeedbackStatusKey
@@ -234,6 +236,7 @@ function FeedbackCard({ feedback }: { feedback: FeedbackRow }) {
             <img src={feedback.screenshotUrl} alt={t('admin.first_hours.screenshot')} loading="lazy" className="max-h-64 max-w-full rounded-lg ring-1 ring-loam-200 hover:ring-prune-400" />
           </a>
         )}
+        <FeedbackFileList files={feedback.files} className="mt-3" />
         {(feedback.context || feedback.appVersion) && (
           <p className="mt-2 text-sm text-loam-500">{[browserName(feedback.context?.user_agent), feedback.context?.viewport, feedback.context?.language, feedback.appVersion && t('admin.first_hours.version', { version: feedback.appVersion.slice(0, 7) })].filter(Boolean).join(' · ')}</p>
         )}

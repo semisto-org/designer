@@ -23,6 +23,7 @@ fr:
       google: "Continuer avec Google"
       apple: "Continuer avec Apple"
       or: "ou"
+      map_link: "Tu as reçu le lien d'une carte ? Connecte-toi avec l'adresse e-mail qui a reçu l'invitation. Sans invitation, le lien ne s'ouvrira pas : demande à la personne qui a dessiné la carte de t'inviter depuis « Partager »."
       email: "Adresse e-mail"
       send_link: "Recevoir un lien de connexion"
       no_password: "Le lien et le code sont valables 20 minutes et ne servent qu'une fois."

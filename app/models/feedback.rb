@@ -1,7 +1,8 @@
 # What a person tells us with « Un retour ? » (in the editor's header and the
 # app's): their words, the page they were on, the map if any, whether they
 # would welcome a call and, if they took one, a screenshot they cropped and
-# drew on to show what they mean. The browser adds a little context (window,
+# drew on to show what they mean, and any other files they chose to join
+# (photos from the garden, a video, a PDF, a spreadsheet…). The browser adds a little context (window,
 # screen, language) and the server the deployed commit. Staff read them in
 # « Premières heures » (/admin/first-hours) and through the MCP tool
 # list_feedback; the browser also sends a copy to Sentry's User Feedback,
@@ -19,12 +20,29 @@ class Feedback < ApplicationRecord
   # « En ligne » stays on the bell until the author opens it, at most this long.
   SHIPPED_BELL_WINDOW = 30.days
   NOTE_LOCALES = %w[fr nl].freeze
+  # Files the person joins besides the screenshot (Eric, 2026-12-12: a photo
+  # of the place, a video of the bug, the PDF that would not open…).
+  FILE_LIMIT = 6
+  FILE_MAX_BYTES = 50.megabytes
+  FILES_MAX_BYTES = 100.megabytes
+  # Pictures, sound and video of any kind, plus documents a person may
+  # really want to show; never a page or a program.
+  FILE_TYPE_PREFIXES = %w[image/ video/ audio/ application/vnd.openxmlformats-officedocument. application/vnd.oasis.opendocument.].freeze
+  FILE_TYPES = %w[
+    application/pdf text/plain text/csv text/markdown application/rtf
+    application/msword application/vnd.ms-excel application/vnd.ms-powerpoint
+    application/zip application/json application/geo+json application/xml text/xml
+    application/gpx+xml application/vnd.google-earth.kml+xml application/vnd.google-earth.kmz
+  ].freeze
+  # Shown as pictures in the admin, « Mes retours » and the MCP.
+  PREVIEW_TYPES = %w[image/jpeg image/png image/webp image/gif].freeze
 
   belongs_to :user
   belongs_to :map, optional: true
   belongs_to :handled_by, class_name: "User", optional: true
   # Semisto keeps it, not the person: it never counts against their storage.
   has_one_attached :screenshot
+  has_many_attached :files
 
   normalizes :message, with: ->(message) { message.strip }
   # A path of this site, as the browser sends it; anything else is dropped
@@ -38,6 +56,7 @@ class Feedback < ApplicationRecord
   validates :status, inclusion: { in: STATUSES }
   validates :reply, length: { maximum: REPLY_LIMIT }
   validate :screenshot_is_an_image
+  validate :files_are_acceptable
 
   before_create { self.app_version ||= ENV["SOURCE_COMMIT"].presence&.first(12) }
 
@@ -113,12 +132,17 @@ class Feedback < ApplicationRecord
       map: map && { id: map.id, name: map.name }, url: try_path }
   end
 
+  def self.acceptable_file_type?(content_type)
+    type = content_type.to_s
+    type != "image/svg+xml" && (type.start_with?(*FILE_TYPE_PREFIXES) || FILE_TYPES.include?(type))
+  end
+
   # What the author reads in « Mes retours ».
   def as_owner_json
     { id:, message:, path:, createdAt: created_at.iso8601, status:, reply:,
       statusChangedAt: status_changed_at&.iso8601,
       map: map && { id: map.id, name: map.name },
-      screenshotUrl: screenshot_path,
+      screenshotUrl: screenshot_path, files: files_json,
       shippedAt: shipped_at&.iso8601, whatChanged: shipped_at ? what_changed : nil, tryUrl: shipped_at ? try_path : nil }
   end
 
@@ -126,7 +150,7 @@ class Feedback < ApplicationRecord
     { id:, message:, path:, wantsCall: wants_call, createdAt: created_at.iso8601,
       map: map && { id: map.id, name: map.name },
       replayUrl: sentry_replay_id && SessionReplay.url_for(sentry_replay_id),
-      screenshotUrl: screenshot_path,
+      screenshotUrl: screenshot_path, files: files_json,
       context: context.presence, appVersion: app_version,
       status:, reply:, statusChangedAt: status_changed_at&.iso8601, authorNotifiedAt: author_notified_at&.iso8601,
       handledBy: handled_by&.display_name,
@@ -137,7 +161,27 @@ class Feedback < ApplicationRecord
     Rails.application.routes.url_helpers.rails_blob_path(screenshot, only_path: true) if screenshot.attached?
   end
 
+  # The joined files, in the order they were chosen.
+  def files_json
+    files.map do |file|
+      { name: file.filename.to_s, contentType: file.content_type, byteSize: file.byte_size,
+        url: Rails.application.routes.url_helpers.rails_blob_path(file, only_path: true),
+        preview: PREVIEW_TYPES.include?(file.content_type) }
+    end
+  end
+
   private
+    def files_are_acceptable
+      return unless files.attached?
+      errors.add(:base, I18n.t("feedback.files.too_many", max: FILE_LIMIT)) if files.size > FILE_LIMIT
+      files.each do |file|
+        name = file.filename.to_s
+        errors.add(:base, I18n.t("feedback.files.invalid", name:)) unless self.class.acceptable_file_type?(file.content_type)
+        errors.add(:base, I18n.t("feedback.files.too_large", name:, max: FILE_MAX_BYTES / 1.megabyte)) if file.byte_size > FILE_MAX_BYTES
+      end
+      errors.add(:base, I18n.t("feedback.files.too_heavy", max: FILES_MAX_BYTES / 1.megabyte)) if files.sum(&:byte_size) > FILES_MAX_BYTES
+    end
+
     def screenshot_is_an_image
       return unless screenshot.attached?
       blob = screenshot.blob

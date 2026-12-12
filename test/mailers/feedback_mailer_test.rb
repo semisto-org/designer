@@ -31,6 +31,17 @@ class FeedbackMailerTest < ActionMailer::TestCase
     assert_includes mail.text_part.body.to_s, "capture annotée est jointe"
   end
 
+  test "received: lists the joined files with a link to each, without carrying them" do
+    feedback = users(:alice).feedbacks.create!(message: "Le PDF ne s'ouvre pas")
+    feedback.files.attach(io: file_fixture("analyse_sol.pdf").open, filename: "analyse_sol.pdf", content_type: "application/pdf")
+    mail = FeedbackMailer.received(feedback).tap(&:deliver_now)
+    assert_empty mail.attachments
+    text = mail.text_part.body.to_s
+    assert_includes text, "analyse_sol.pdf"
+    assert_match %r{http://example.com/rails/active_storage/blobs/\S+/analyse_sol.pdf}, text
+    assert_includes mail.html_part.body.to_s, "analyse_sol.pdf"
+  end
+
   test "answered: to the author, with the status, the reply and a link to « Mes retours »" do
     admin = User.create!(email_address: "staff@example.org", name: "Staff", admin: true)
     feedback = users(:alice).feedbacks.create!(message: "Le bouton est caché", status: "done", reply: "Il est revenu en haut.", handled_by: admin)
