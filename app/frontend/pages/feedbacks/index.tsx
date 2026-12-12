@@ -1,6 +1,6 @@
 import { Head, Link } from '@inertiajs/react'
-import { MessageCircleHeart } from 'lucide-react'
-import { Button } from '@/components/ui/Button'
+import { MessageCircleHeart, Sprout } from 'lucide-react'
+import { Button, ButtonLink } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { CompanionEmpty } from '@/components/ui/Companion'
 import { HandNote } from '@/components/ui/HandNote'
@@ -21,6 +21,9 @@ type MyFeedback = {
   statusChangedAt: string | null
   map: { id: number; name: string } | null
   screenshotUrl: string | null
+  shippedAt: string | null
+  whatChanged: string | null
+  tryUrl: string | null
   files: FeedbackFile[]
 }
 
@@ -72,6 +75,16 @@ export default function MyFeedbacks({ feedbacks }: { feedbacks: MyFeedback[] }) 
                 </div>
                 <FeedbackFileList files={feedback.files} size="sm" className="mt-3" />
                 <p className="mt-2 text-sm text-loam-500">{t(`feedback.status_hints.${feedback.status}`)}</p>
+                {feedback.tryUrl && (
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-leaf-50 px-4 py-3">
+                    <div className="min-w-0 flex-1">
+                      <HandNote tone="leaf">{t('feedback.mine.what_changed')}</HandNote>
+                      {feedback.whatChanged && feedback.whatChanged !== feedback.reply && <p className="mt-1 whitespace-pre-line text-loam-800">{feedback.whatChanged}</p>}
+                      {feedback.shippedAt && <p className="mt-1 text-sm text-loam-500">{t('feedback.mine.online_on', { when: relativeTime(feedback.shippedAt) })}</p>}
+                    </div>
+                    <ButtonLink href={feedback.tryUrl} size="sm"><Sprout className="h-4 w-4" aria-hidden />{t('feedback.mine.try')}</ButtonLink>
+                  </div>
+                )}
                 {feedback.reply && (
                   <div className="mt-3 rounded-xl bg-leaf-50 px-4 py-3">
                     <HandNote tone="leaf">{t('feedback.mine.reply_from', { name: feedback.repliedBy ?? 'Semisto' })}</HandNote>

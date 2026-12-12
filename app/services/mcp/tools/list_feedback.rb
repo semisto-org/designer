@@ -49,6 +49,10 @@ module Mcp
             map: feedback.map && { id: feedback.map.id, name: feedback.map.name },
             wants_call: feedback.wants_call,
             status: feedback.status, reply: feedback.reply, status_changed_at: feedback.status_changed_at&.iso8601,
+            online: feedback.shipped_at && {
+              at: feedback.shipped_at.iso8601, what_changed: feedback.what_changed,
+              try_url: "#{origin}#{feedback.try_path}", commit: user.admin? ? feedback.shipped_commit : nil
+            }.compact,
             screenshot: feedback.screenshot.attached?,
             files: feedback.files.map { |file| { name: file.filename.to_s, content_type: file.content_type, byte_size: file.byte_size, url: "#{origin}#{Rails.application.routes.url_helpers.rails_blob_path(file, only_path: true)}" } }.presence,
             context: feedback.context.presence,

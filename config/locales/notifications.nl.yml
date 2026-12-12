@@ -15,6 +15,10 @@ nl:
       other: "%{count} nieuw"
     toast: "%{author} in « %{map} »: %{body}"
     open: Openen
+    shipped:
+      title: Je feedback is online
+      toast: "Je feedback is online: %{what}"
+      try: Ga het uitproberen
     settings: Mijn meldingen instellen
     push:
       invalid_token: Deze telefoon kon niet aan de meldingen worden gekoppeld.

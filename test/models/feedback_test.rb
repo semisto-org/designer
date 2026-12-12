@@ -1,6 +1,9 @@
 require "test_helper"
 
 class FeedbackTest < ActiveSupport::TestCase
+  include ActiveJob::TestHelper
+  include ActionMailer::TestHelper
+
   test "needs words, trimmed, within the limit" do
     feedback = users(:alice).feedbacks.new(message: "  Je n'ai pas trouvé le contour.  ", path: "/maps/1")
     assert feedback.valid?
@@ -42,6 +45,33 @@ class FeedbackTest < ActiveSupport::TestCase
     assert feedback.answer!(status: "planned", reply: "On s'y met.", by: admin)
     assert feedback.author_notified_at
     assert_not feedback.answer!(status: "lost", reply: "", by: admin)
+  end
+
+  test "ship! sets it online once, with the sentence, and tells the author on every channel" do
+    feedback = users(:alice).feedbacks.create!(message: "Le plan", path: "/maps/#{maps(:ahinvaux).id}/print", map: maps(:ahinvaux))
+    assert_enqueued_jobs 2 do # the e-mail and the phone
+      assert feedback.ship!(note: { fr: "Le plan descend au 1:20.", "de" => "nein" }, commit: "abc123")
+    end
+    assert_equal "done", feedback.status
+    assert_equal({ "fr" => "Le plan descend au 1:20." }, feedback.shipped_note)
+    assert_equal "Le plan descend au 1:20.", feedback.what_changed(:nl), "no Dutch sentence: the French one"
+    assert_equal "/maps/#{maps(:ahinvaux).id}/print", feedback.try_destination
+    assert_includes users(:alice).feedbacks.shipped_unseen, feedback
+    assert_not feedback.ship!(note: {}, commit: "def456"), "never twice"
+
+    feedback.mark_shipped_seen!
+    assert_not_includes users(:alice).feedbacks.shipped_unseen, feedback
+  end
+
+  test "choosing « En ligne » by hand ships it like a deploy" do
+    feedback = users(:alice).feedbacks.create!(message: "Bug")
+    admin = User.create!(email_address: "staff@example.org", name: "Staff", admin: true)
+    assert_enqueued_email_with FeedbackMailer, :shipped, args: [ feedback ] do
+      assert feedback.answer!(status: "done", reply: "Corrigé.", by: admin)
+    end
+    assert feedback.shipped_at
+    assert_equal "Corrigé.", feedback.what_changed
+    assert_equal "/feedback", feedback.try_destination
   end
 
   private
