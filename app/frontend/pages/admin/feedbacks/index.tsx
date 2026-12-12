@@ -26,6 +26,8 @@ type AdminFeedback = {
   reply: string | null
   authorNotifiedAt: string | null
   handledBy: string | null
+  shippedAt: string | null
+  shippedCommit: string | null
   author: { id: number; name: string; email: string }
 }
 
@@ -123,6 +125,13 @@ function FeedbackCard({ feedback }: { feedback: AdminFeedback }) {
           </label>
           <div className="flex items-center justify-between gap-3">
             <p className="text-sm text-loam-500">
+              {feedback.shippedAt && (
+                <span className="block text-leaf-700">
+                  {feedback.shippedCommit
+                    ? t('admin.feedbacks.shipped', { when: relativeTime(feedback.shippedAt), commit: feedback.shippedCommit.slice(0, 7) })
+                    : t('admin.feedbacks.shipped_by_hand', { when: relativeTime(feedback.shippedAt) })}
+                </span>
+              )}
               {feedback.authorNotifiedAt ? t('admin.feedbacks.notified', { when: relativeTime(feedback.authorNotifiedAt) }) : feedback.handledBy ? t('admin.feedbacks.handled_by', { name: feedback.handledBy }) : ''}
             </p>
             <Button onClick={save} disabled={!dirty || saving}>{t('admin.feedbacks.save')}</Button>

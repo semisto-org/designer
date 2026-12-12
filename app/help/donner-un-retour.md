@@ -32,6 +32,10 @@ Dans le menu de ton compte, **Mes retours** rassemble tout ce que tu nous as éc
 
 Quand un retour est prévu, en ligne ou écarté, ou qu'on te répond, tu reçois aussi un e-mail. Tu peux y répondre directement.
 
+## Quand c'est en ligne
+
+Le jour où ce que tu nous as signalé arrive dans Terranova, tu le sais tout de suite, sans rien guetter : une ligne verte dans la cloche, un court e-mail et, si tu as l'app, une notification sur ton téléphone. Chacun dit en une phrase ce qui a changé, avec un bouton **Aller l'essayer** qui t'ouvre la page où tu étais en l'écrivant, sur ta carte. Si ça touche au jardin, va voir dehors : c'est là que tu sauras si c'est vraiment mieux, et tu peux nous le redire.
+
 ## Avec ton IA
 
-Si tu as connecté ton IA à Terranova, elle peut te dire où en sont tes retours (outil `list_feedback`).
+Si tu as connecté ton IA à Terranova, elle peut te dire où en sont tes retours (outil `list_feedback`) et lesquels viennent de passer en ligne (outil `get_notifications`).

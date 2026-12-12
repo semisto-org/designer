@@ -67,6 +67,8 @@ function open(data: ChatData) {
   if (typeof data?.mapId !== 'number') return
   // « Gel annoncé : rentre le basilic »: the terrain, whose week card says what to bring in.
   if (data.type === 'frost') return void router.push(`/maps/${data.mapId}`)
+  // « Ton retour est en ligne »: the map it was about, to go and try it outside.
+  if (data.type === 'feedback') return void router.push(`/maps/${data.mapId}`)
   if (data.type !== 'chat') return
   // The terrain first, so closing the discussion lands on the map.
   router.push(`/maps/${data.mapId}`)

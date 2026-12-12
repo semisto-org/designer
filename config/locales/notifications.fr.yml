@@ -15,6 +15,10 @@ fr:
       other: "%{count} nouveaux"
     toast: "%{author} dans « %{map} » : %{body}"
     open: "Ouvrir"
+    shipped:
+      title: "Ton retour est en ligne"
+      toast: "Ton retour est en ligne : %{what}"
+      try: "Aller l'essayer"
     settings: "Régler mes notifications"
     push:
       invalid_token: "Ce téléphone n'a pas pu être relié aux notifications."

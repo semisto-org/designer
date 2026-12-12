@@ -46,6 +46,10 @@ module Mcp
             map: feedback.map && { id: feedback.map.id, name: feedback.map.name },
             wants_call: feedback.wants_call,
             status: feedback.status, reply: feedback.reply, status_changed_at: feedback.status_changed_at&.iso8601,
+            online: feedback.shipped_at && {
+              at: feedback.shipped_at.iso8601, what_changed: feedback.what_changed,
+              try_url: "#{origin}#{feedback.try_path}", commit: user.admin? ? feedback.shipped_commit : nil
+            }.compact,
             screenshot: feedback.screenshot.attached?,
             context: feedback.context.presence,
             app_version: feedback.app_version

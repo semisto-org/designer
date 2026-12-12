@@ -49,14 +49,20 @@ nl:
     mine:
       nav: Mijn feedback
       title: Mijn feedback
-      intro: Wat je Semisto via « Feedback? » gezegd hebt, en wat ermee gebeurd is. Als een feedback van status verandert of een antwoord krijgt, ontvang je ook een e-mail.
+      intro: Wat je Semisto via « Feedback? » gezegd hebt, en wat ermee gebeurd is. Als een feedback van status verandert of een antwoord krijgt, ontvang je ook een e-mail; als ze online gaat, zeggen de bel en je telefoon het je, met een link om het uit te proberen.
       new: Nieuwe feedback
       empty_title: Je hebt ons nog niets geschreven
       empty_body: "Een knop die zich verstopt, een idee op het terrein, een woord dat je deed glimlachen: de kleine ronde knop rechtsonder op elke pagina stuurt het ons, met een schermafbeelding als je wilt."
       sent_on: Verstuurd %{when}
       from_page: vanaf %{page}
       reply_from: Het antwoord van %{name}
+      what_changed: Wat er veranderd is
+      try: Ga het uitproberen
+      online_on: Online %{when}
       screenshot: Je schermafbeelding
+    shipped_push:
+      title: Je feedback is online
+      body: "Wat je ons gemeld hebt, is online: « %{message} »"
     screenshot:
       invalid: "De schermafbeelding is geen afbeelding: maak ze opnieuw."
       too_large: "De schermafbeelding is te zwaar: snijd ze wat meer bij."
@@ -78,6 +84,15 @@ nl:
       reply: "Het antwoord van %{name}:"
       all: Al je feedback en het vervolg
       thanks: Bedankt om ons te helpen Terranova te laten groeien. Je kunt rechtstreeks op deze e-mail antwoorden.
+    shipped:
+      subject: "Je feedback is online: ga het uitproberen"
+      hello: Hallo %{name},
+      intro: Wat je ons op %{date} gemeld hebt, is nu online.
+      what_changed: "Wat er veranderd is:"
+      try: Ga het uitproberen
+      outside: De link opent « %{map} » waar je was. En als het over de tuin gaat, ga je het best buiten kijken, met de app op je telefoon.
+      thanks: Bedankt om ons te helpen Terranova te laten groeien. Je kunt op deze e-mail antwoorden.
+      all: Al je feedback
     received:
       subject: Feedback over Terranova van %{name}
       body: "%{name} (%{email}) schreef vanaf %{page}:"
@@ -130,6 +145,8 @@ nl:
       reply_placeholder: "Bedankt! Het is verbeterd: de knop staat nu bovenaan het paneel."
       notify: "%{name} verwittigen per e-mail"
       notified: Verwittigd %{when}
+      shipped: Online %{when}, met commit %{commit}
+      shipped_by_hand: Online %{when}
       handled_by: Behandeld door %{name}
       save: Opslaan
       saved: Feedback bijgewerkt.

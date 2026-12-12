@@ -1,5 +1,5 @@
 import { Link, router } from '@inertiajs/react'
-import { AtSign, Bell, BellOff, Settings2 } from 'lucide-react'
+import { AtSign, Bell, BellOff, Settings2, Sprout } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { IconButton } from '@/components/ui/IconButton'
@@ -18,7 +18,16 @@ export type InboxItem = {
   last: { author: string; avatarUrl: string | null; body: string }
   url: string
 }
-type Inbox = { items: InboxItem[]; total: number; enabled: boolean }
+/** My « Un retour ? » that just went online, until I open it. */
+export type ShippedItem = {
+  id: number
+  message: string
+  whatChanged: string | null
+  shippedAt: string
+  map: { id: number; name: string } | null
+  url: string
+}
+type Inbox = { items: InboxItem[]; shipped: ShippedItem[]; total: number; enabled: boolean }
 
 /**
  * The bell in the header (Michael, 2026-11-04): what was said in the
@@ -29,6 +38,10 @@ type Inbox = { items: InboxItem[]; total: number; enabled: boolean }
  * the messages but stays quiet.
  *
  * In the My Bar (`placement="up"`) its list opens upwards.
+ *
+ * My feedback that went online (« Ton retour est en ligne ») comes first,
+ * whatever the discussions' setting: it is my own request, and rare. Its
+ * link (/feedback/:id/try) takes it off the bell and opens where to try it.
  *
  * In the map editor, `currentMapId` is the map open: its discussion has its
  * own button, so its messages do not toast, and its line opens the dock.
@@ -61,7 +74,17 @@ export function NotificationBell({ currentMapId, onOpenCurrent, placement = 'dow
   // Live: told that a message reached me on one of my maps.
   useEffect(() => {
     const subscription = cable().subscriptions.create({ channel: 'NotificationsChannel' }, {
-      received: (event: { type: string; mapId: number }) => {
+      received: (event: { type: string; mapId: number; feedbackId?: number }) => {
+        if (event.type === 'feedback') {
+          void load().then((data) => {
+            const item = data?.shipped.find((entry) => entry.id === event.feedbackId)
+            if (!item) return
+            toast(t('notifications.shipped.toast', { what: item.whatChanged ?? item.message }), {
+              action: { label: t('notifications.shipped.try'), run: () => router.visit(item.url) },
+            })
+          })
+          return
+        }
         if (event.type !== 'chat') return
         void load().then((data) => {
           if (!data?.enabled || event.mapId === current.current) return
@@ -115,18 +138,33 @@ export function NotificationBell({ currentMapId, onOpenCurrent, placement = 'dow
         <div role="dialog" aria-label={t('notifications.bell')} className={(placement === 'up' ? 'bottom-20 sm:bottom-full sm:mb-3' : 'top-16 sm:top-full sm:mt-2') + ' fixed inset-x-4 z-50 rounded-2xl sm:absolute sm:inset-x-auto sm:right-0 sm:w-[22rem] bg-white p-2 shadow-lg ring-1 ring-loam-200'}>
           <div className="flex items-center justify-between gap-2 px-3 pb-1 pt-2">
             <p className="whitespace-nowrap font-hand text-lg text-leaf-600">{t('notifications.title')}</p>
-            {(inbox?.items.length ?? 0) > 0 && (
+            {((inbox?.items.length ?? 0) > 0 || (inbox?.shipped.length ?? 0) > 0) && (
               <Button size="sm" variant="ghost" className="whitespace-nowrap" onClick={() => void readAll()}>{t('notifications.read_all')}</Button>
             )}
           </div>
           {inbox && !inbox.enabled && <p className="px-3 pb-2 text-sm text-humus-800">{t('notifications.off')}</p>}
-          {inbox && inbox.items.length === 0 && (
+          {inbox && inbox.items.length === 0 && inbox.shipped.length === 0 && (
             <div className="space-y-1 px-3 pb-3 pt-1 text-sm">
               <p className="text-loam-700">{t('notifications.empty')}</p>
               <p className="text-loam-500">{t('notifications.empty_hint')}</p>
             </div>
           )}
           <ul className="max-h-[55vh] space-y-1 overflow-y-auto">
+            {inbox?.shipped.map((item) => (
+              <li key={`feedback-${item.id}`}>
+                <Link href={item.url} onClick={() => setOpen(false)} className="flex gap-3 rounded-xl bg-leaf-50 px-3 py-2 hover:bg-leaf-100">
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-leaf-100 text-leaf-700"><Sprout className="h-4 w-4" aria-hidden /></span>
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-baseline justify-between gap-2">
+                      <span className="truncate font-serif text-base text-loam-900">{t('notifications.shipped.title')}</span>
+                      <span className="shrink-0 text-sm text-loam-400">{relativeTime(item.shippedAt)}</span>
+                    </span>
+                    <span className="line-clamp-2 text-sm text-loam-700">{item.whatChanged ?? `« ${item.message} »`}</span>
+                    <span className="mt-1 block text-sm font-medium text-leaf-700">{t('notifications.shipped.try')}{item.map ? ` · ${item.map.name}` : ''}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
             {inbox?.items.map((item) => (
               <li key={item.mapId}>
                 <Link

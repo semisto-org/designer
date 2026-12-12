@@ -53,4 +53,17 @@ class McpFeedbackTest < ActionDispatch::IntegrationTest
     data, = call_tool(personal_token(users(:alice)), "list_feedback", { status: "awaiting" })
     assert_empty data["feedback"]
   end
+
+  test "a feedback online says what changed and where to try it, and waits in get_notifications" do
+    @mine.update_columns(status: "done", shipped_at: Time.current, shipped_commit: "abc123", shipped_note: { "fr" => "Le bouton est revenu en haut." })
+    token = personal_token(users(:alice))
+    data, = call_tool(token, "list_feedback")
+    online = data["feedback"].sole["online"]
+    assert_equal "Le bouton est revenu en haut.", online["what_changed"]
+    assert_match %r{/feedback/#{@mine.id}/try\z}, online["try_url"]
+    assert_nil online["commit"], "the commit is for Semisto's team"
+
+    data, = call_tool(token, "get_notifications")
+    assert_equal @mine.id, data["feedback_online"].sole["feedback_id"]
+  end
 end

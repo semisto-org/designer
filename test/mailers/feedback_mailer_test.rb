@@ -41,4 +41,19 @@ class FeedbackMailerTest < ActionMailer::TestCase
     text = mail.text_part.body.to_s
     [ "réglé et en ligne", "Le bouton est caché", "La réponse de Staff", "Il est revenu en haut.", "http://example.com/feedback" ].each { assert_includes text, _1 }
   end
+
+  test "shipped: short, what changed, a link to try it on the map, in the author's language" do
+    feedback = users(:alice).feedbacks.create!(message: "Le plan est illisible", map: maps(:ahinvaux), path: "/maps/#{maps(:ahinvaux).id}")
+    feedback.update_columns(status: "done", shipped_at: Time.current, shipped_note: { "fr" => "Chaque numéro se lit sur papier.", "nl" => "Elk nummer is leesbaar op papier." })
+    mail = FeedbackMailer.shipped(feedback).tap(&:deliver_now)
+    assert_equal [ "alice@example.org" ], mail.to
+    assert_equal "Ton retour est en ligne : va l'essayer", mail.subject
+    text = mail.text_part.body.to_s
+    [ "Chaque numéro se lit sur papier.", "Le plan est illisible", "http://example.com/feedback/#{feedback.id}/try", "Domaine d'Ahinvaux" ].each { assert_includes text, _1 }
+
+    users(:alice).update!(locale: "nl")
+    mail = FeedbackMailer.shipped(feedback.reload).tap(&:deliver_now)
+    assert_equal "Je feedback is online: ga het uitproberen", mail.subject
+    assert_includes mail.text_part.body.to_s, "Elk nummer is leesbaar op papier."
+  end
 end

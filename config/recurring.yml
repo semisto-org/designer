@@ -35,6 +35,12 @@ production:
     class: MapInterventionsCloseJob
     queue: default
     schedule: every day at 0:05am
+  # « Un retour ? » that the deployed commit answers goes « En ligne » and its
+  # author hears it (Feedbacks::ReleaseWatch: a line « Feedback: 123 » in a
+  # commit message or a pull request description).
+  feedback_release_watch:
+    command: "Feedbacks::ReleaseWatch.run"
+    schedule: every 5 minutes
   billit_backfill:
     command: "BillitJob.backfill"
     schedule: every 10 minutes
