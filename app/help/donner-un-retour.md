@@ -1,6 +1,6 @@
 ---
 title: "Nous donner un retour"
-summary: "Le bouton rond « Un retour ? », une capture recadrée et annotée au crayon, et la page « Mes retours » pour suivre la suite."
+summary: "Le bouton rond « Un retour ? », une capture recadrée et annotée au crayon, des photos ou documents joints, et la page « Mes retours » pour suivre la suite."
 category: Compte et formules
 order: 95
 ---
@@ -19,6 +19,10 @@ Le bouton rond **Un retour ?** est en bas à droite de chaque page, et dans l'en
 - **Crayon** : entoure, souligne ou fais une flèche sur ce que tu veux nous montrer, dans la couleur de ton choix.
 
 Rien ne quitte ton navigateur avant que tu cliques sur **Envoyer**. Tu peux retirer la capture ou la reprendre jusque-là.
+
+## Joindre des photos, une vidéo ou un document
+
+**Joindre des fichiers** ajoute ce que tu as sous la main : des photos du terrain, une vidéo du souci, le PDF qui ne s'ouvre pas, un tableur. Tu peux aussi les glisser sur la fenêtre ou les coller dans ton message. Jusqu'à 6 fichiers de 50 Mo chacun (100 Mo en tout) ; chacun garde une croix pour le retirer avant l'envoi. Tu les retrouves ensuite dans **Mes retours**.
 
 ## Suivre ce qu'il devient
 

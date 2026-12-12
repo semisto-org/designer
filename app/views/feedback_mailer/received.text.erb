@@ -9,6 +9,13 @@
 
 <%= t(".screenshot") %>
 <% end %>
+<% if @feedback.files.attached? %>
+
+<%= t(".files") %>
+<% @feedback.files.each do |file| %>
+- <%= file.filename %> (<%= number_to_human_size(file.byte_size) %>) : <%= rails_blob_url(file) %>
+<% end %>
+<% end %>
 <% if @feedback.wants_call %>
 
 <%= t(".wants_call") %>

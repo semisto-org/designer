@@ -82,4 +82,51 @@ class FeedbacksControllerTest < ActionDispatch::IntegrationTest
     assert_equal "done", row["status"]
     assert_equal "C'est réglé.", row["reply"]
   end
+
+  test "keeps the files joined besides the screenshot, and lists them for the person" do
+    sign_in_as users(:alice)
+    assert_enqueued_emails 1 do
+      post feedback_path, params: { feedback: { message: "Voici le terrain et le PDF", files: [
+        fixture_file_upload("terrain.jpg", "image/jpeg"),
+        fixture_file_upload("terrain.mp4", "video/mp4"),
+        fixture_file_upload("analyse_sol.pdf", "application/pdf"),
+        fixture_file_upload("plan_de_plantation.docx", "application/octet-stream")
+      ] } }
+    end
+    assert_response :created
+    feedback = Feedback.last
+    assert_equal %w[terrain.jpg terrain.mp4 analyse_sol.pdf plan_de_plantation.docx], feedback.files.map { _1.filename.to_s }
+    assert_equal "application/vnd.openxmlformats-officedocument.wordprocessingml.document", feedback.files.last.content_type
+    refute feedback.screenshot.attached?
+
+    get feedbacks_path, headers: inertia_headers
+    files = response.parsed_body["props"]["feedbacks"].sole["files"]
+    assert_equal [ true, false, false, false ], files.map { _1["preview"] }
+    assert_equal "video/mp4", files.second["contentType"]
+    assert files.all? { _1["url"].start_with?("/rails/active_storage/") }
+  end
+
+  test "a file that is a page or a program is refused, whatever its name says" do
+    sign_in_as users(:alice)
+    page = Rack::Test::UploadedFile.new(StringIO.new("<!DOCTYPE html><html><script>alert(1)</script></html>"), "image/jpeg", original_filename: "photo.html")
+    post feedback_path, params: { feedback: { message: "Hum", files: [ page ] } }
+    assert_response :unprocessable_entity
+    assert_match "photo.html", response.parsed_body["message"]
+    assert_equal 0, Feedback.count
+  end
+
+  test "no more than six files" do
+    sign_in_as users(:alice)
+    post feedback_path, params: { feedback: { message: "Beaucoup", files: Array.new(Feedback::FILE_LIMIT + 1) { fixture_file_upload("plant.png", "image/png") } } }
+    assert_response :unprocessable_entity
+    assert_equal 0, Feedback.count
+  end
+
+  test "a file too heavy is refused by the model" do
+    feedback = users(:alice).feedbacks.new(message: "Lourd")
+    feedback.files.attach(io: file_fixture("plant.png").open, filename: "plant.png", content_type: "image/png")
+    feedback.files.first.blob.byte_size = Feedback::FILE_MAX_BYTES + 1
+    refute feedback.valid?
+    assert_match "plant.png", feedback.errors.full_messages.to_sentence
+  end
 end

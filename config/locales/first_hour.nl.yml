@@ -34,6 +34,17 @@ nl:
       alt: Je schermafbeelding, bijgesneden en geannoteerd
       edit: Bijsnijden of tekenen
       remove: Schermafbeelding verwijderen
+    files:
+      attach: Bestanden toevoegen
+      why: "Foto's van het terrein, een video, een pdf of een rekenblad: tot %{count} bestanden van elk %{max} MB."
+      drop: Laat je bestanden hier los om ze toe te voegen
+      remove: "%{name} verwijderen"
+      list: Toegevoegde bestanden
+      too_many: "Je kunt hoogstens %{max} bestanden toevoegen: verwijder er een."
+      invalid: "We kunnen « %{name} » niet toevoegen: stuur liever een afbeelding, een video, geluid, een pdf of een document."
+      too_large: "« %{name} » weegt meer dan %{max} MB: stuur een lichtere versie, of een link in je bericht."
+      too_heavy: "Samen wegen je bestanden meer dan %{max} MB: verwijder er een of twee."
+      sending: Je bestanden worden verstuurd…
     statuses:
       received: Ontvangen
       reviewing: In behandeling
@@ -57,6 +68,7 @@ nl:
       from_page: vanaf %{page}
       reply_from: Het antwoord van %{name}
       screenshot: Je schermafbeelding
+      files: Je bestanden
     screenshot:
       invalid: "De schermafbeelding is geen afbeelding: maak ze opnieuw."
       too_large: "De schermafbeelding is te zwaar: snijd ze wat meer bij."
@@ -86,6 +98,7 @@ nl:
       wants_call: "Deze persoon wil wel gebeld worden: antwoord op dit bericht om een moment af te spreken."
       replay: "De sessie is opgenomen: %{url}"
       screenshot: De geannoteerde schermafbeelding is bij dit bericht gevoegd.
+      files: "Toegevoegde bestanden, te openen in de admin:"
       admin: "Alle feedback en de eerste uren van de testers: %{url}"
   first_hour:
     consent:

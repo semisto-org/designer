@@ -7,7 +7,7 @@ module Admin
 
     def index
       filter = FILTERS.include?(params[:status]) ? params[:status] : "awaiting"
-      scope = Feedback.newest_first.includes(:user, :map, :handled_by, screenshot_attachment: :blob)
+      scope = Feedback.newest_first.includes(:user, :map, :handled_by, screenshot_attachment: :blob, files_attachments: :blob)
       scope = case filter
       when "awaiting" then scope.awaiting
       when "all" then scope
