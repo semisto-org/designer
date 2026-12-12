@@ -11,7 +11,7 @@ class SessionsController < ApplicationController
   def new
     adding = params[:add].present? && authenticated? && !impersonating?
     return redirect_to maps_path if authenticated? && !adding
-    render inertia: "sessions/new", props: { reviewAccess: AppReview.enabled?, addingTo: (Current.user.email_address if adding) }
+    render inertia: "sessions/new", props: { reviewAccess: AppReview.enabled?, addingTo: (Current.user.email_address if adding), mapLink: map_link? }
   end
 
   # « Changer de compte »: another account signed in on this browser.
@@ -77,6 +77,15 @@ class SessionsController < ApplicationController
   end
 
   private
+    MAP_PATH = %r{\A(?:https?://[^/]+)?/maps/\d+(?:[/?#]|\z)}
+
+    # Sent here from a map's address (a link passed on by hand): the form
+    # says that the account must be the invited one, before anyone signs up
+    # and lands on maps of their own.
+    def map_link?
+      MAP_PATH.match?(session[:return_to_after_authenticating].to_s)
+    end
+
     def sign_in(user)
       user.signed_in!
       start_new_session_for user

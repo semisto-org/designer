@@ -4,9 +4,24 @@ module MapScoped
 
   private
     def set_map
-      @map = Map.find(params[:map_id] || params[:id])
-      @role = @map.role_for(Current.user)
-      head :not_found unless @role
+      @map = Map.find_by(id: params[:map_id] || params[:id])
+      @role = @map&.role_for(Current.user)
+      deny_map_access unless @role
+    end
+
+    # Someone opened the link of a map they are not invited to (a partner sent
+    # the address bar, not an invitation). A page in a browser says how to get
+    # invited, the same for every map and for no map at all, so it reveals
+    # nothing: not the name, the place, the owner, nor that the map exists.
+    # Everything else (JSON, the phone app, forms) still gets a bare 404.
+    def deny_map_access
+      raise ActiveRecord::RecordNotFound if @map.nil? && !page_request?
+      return head(:not_found) unless page_request?
+      render inertia: "maps/not_shared", props: { email: Current.user.email_address }, status: :not_found
+    end
+
+    def page_request?
+      request.get? && request.format.html? && !request.authorization.to_s.start_with?("Bearer ")
     end
 
     def require_editor!

@@ -135,6 +135,32 @@ class MapsControllerTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
+  test "a map's link opened without an invitation says how to be invited, and nothing about the map" do
+    map = maps(:ahinvaux)
+    sign_in_as users(:bob)
+    get map_path(map), headers: inertia_headers
+    assert_response :not_found
+    assert_equal "maps/not_shared", response.parsed_body["component"]
+    assert_equal({ "email" => users(:bob).email_address }, response.parsed_body["props"].slice("email", "map", "name"))
+    assert_not_includes response.body, map.name
+
+    # A map that does not exist looks exactly the same: no way to probe ids.
+    get map_path(Map.maximum(:id) + 1000), headers: inertia_headers
+    assert_response :not_found
+    assert_equal "maps/not_shared", response.parsed_body["component"]
+
+    # Inner pages of the map too.
+    get map_photos_path(map), headers: inertia_headers
+    assert_equal "maps/not_shared", response.parsed_body["component"]
+  end
+
+  test "JSON and the phone app still get a bare 404 for a map they cannot see" do
+    sign_in_as users(:bob)
+    get map_features_path(maps(:ahinvaux)), as: :json
+    assert_response :not_found
+    assert_empty response.body.to_s.strip
+  end
+
   test "features API: viewer reads, cannot write" do
     sign_in_as users(:alice)
     get map_features_path(maps(:ahinvaux)), as: :json
