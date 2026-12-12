@@ -53,4 +53,18 @@ class McpFeedbackTest < ActionDispatch::IntegrationTest
     data, = call_tool(personal_token(users(:alice)), "list_feedback", { status: "awaiting" })
     assert_empty data["feedback"]
   end
+
+  test "joined files come with a link, and joined pictures as images" do
+    @mine.files.attach(io: file_fixture("terrain.jpg").open, filename: "terrain.jpg", content_type: "image/jpeg")
+    @mine.files.attach(io: file_fixture("analyse_sol.pdf").open, filename: "analyse_sol.pdf", content_type: "application/pdf")
+    token = personal_token(users(:alice))
+    data, = call_tool(token, "list_feedback")
+    files = data["feedback"].sole["files"]
+    assert_equal %w[terrain.jpg analyse_sol.pdf], files.map { _1["name"] }
+    assert_equal "application/pdf", files.last["content_type"]
+    assert_match %r{\Ahttps?://.+/rails/active_storage/}, files.last["url"]
+
+    body = mcp_request(token, "tools/call", { name: "list_feedback", arguments: { feedback_id: @mine.id } })
+    assert_equal 2, body.dig("result", "content").count { _1["type"] == "image" }
+  end
 end

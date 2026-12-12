@@ -719,7 +719,7 @@ nl:
         cta: "Een discussie openen"
         url: "https://github.com/semisto-org/designer/issues"
     legal:
-      updated_on: 1 december 2026
+      updated_on: 12 december 2026
       privacy:
         title: Privacybeleid
         lead: Wat Semisto Terranova verzamelt, waarom, wie het host, hoe lang we het bewaren en hoe je je rechten uitoefent.
@@ -739,7 +739,7 @@ nl:
               - "De personen die je uitnodigt: het e-mailadres van de personen met wie je een kaart deelt, die je in een team uitnodigt of aan wie je een taak toevertrouwt."
               - "Je betalingen: de gekochte formule, het bedrag, de btw, de datum, de eventuele promotiecode en het factuuradres. De betaling zelf wordt verwerkt door Stripe: we zien noch bewaren je kaartnummer. Als je vraagt om op factuur te betalen, ontvangen we ook de naam en het adres van de organisatie, haar ondernemingsnummer, het e-mailadres voor de facturatie en het bestelbonnummer."
               - "Je verzoeken: wat je ons schrijft (ondersteuning, verwijdering van je account, bestelling van planten, dronemissie, aanvraag voor aanleg of cobeheer) en onze antwoorden."
-              - "Je feedback: het bericht dat je via « Feedback? » stuurt, de pagina en in voorkomend geval de kaart waarop je was, een technische beschrijving van je browser (naam en versie, grootte van het scherm en van het venster, taal en tijdzone), de versie van Terranova, en als je dat kiest, de schermafbeelding die je bijsnijdt en annoteert en je toestemming om je te bellen; daarna de status die we eraan geven en ons antwoord."
+              - "Je feedback: het bericht dat je via « Feedback? » stuurt, de pagina en in voorkomend geval de kaart waarop je was, een technische beschrijving van je browser (naam en versie, grootte van het scherm en van het venster, taal en tijdzone), de versie van Terranova, en als je dat kiest, de schermafbeelding die je bijsnijdt en annoteert, de bestanden die je toevoegt (foto's, video's, documenten) en je toestemming om je te bellen; daarna de status die we eraan geven en ons antwoord."
               - "Tijdens de bèta, en alleen als je dat aanvaardt: de opname van je eerste sessies door Sentry (de schermen, de klikken en de getoonde kaart), alleen gekoppeld aan het nummer van je account, nooit aan je naam of je e-mailadres. Wat je typt, je teksten, je foto's en video's, en de namen en adressen van andere personen blijven gemaskeerd. De vraag wordt je één keer gesteld, en je kunt van gedachten veranderen in « Mijn account »."
               - "Technische gegevens: het IP-adres en de browser die bij elke aanmelding op je account gebruikt worden, en de serverlogboeken, nuttig voor de beveiliging en het oplossen van problemen."
               - "De datum van je laatste activiteit op Semisto Terranova (website, mobiele app of gekoppelde AI-assistent), op enkele minuten na: de leden van je teams zien die op de teampagina, om te weten wie de projecten opvolgt; ze wordt samen met je account gewist."

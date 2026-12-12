@@ -8,6 +8,7 @@ import { FeedbackPath, FeedbackStatusPill, type FeedbackStatusKey } from '@/comp
 import { openFeedback } from '@/components/feedback/openFeedback'
 import { t } from '@/lib/i18n'
 import { relativeTime } from '@/lib/relativeTime'
+import { FeedbackFileList, type FeedbackFile } from '@/components/feedback/FeedbackFiles'
 
 type MyFeedback = {
   id: number
@@ -20,6 +21,7 @@ type MyFeedback = {
   statusChangedAt: string | null
   map: { id: number; name: string } | null
   screenshotUrl: string | null
+  files: FeedbackFile[]
 }
 
 /**
@@ -68,6 +70,7 @@ export default function MyFeedbacks({ feedbacks }: { feedbacks: MyFeedback[] }) 
                     </a>
                   )}
                 </div>
+                <FeedbackFileList files={feedback.files} size="sm" className="mt-3" />
                 <p className="mt-2 text-sm text-loam-500">{t(`feedback.status_hints.${feedback.status}`)}</p>
                 {feedback.reply && (
                   <div className="mt-3 rounded-xl bg-leaf-50 px-4 py-3">

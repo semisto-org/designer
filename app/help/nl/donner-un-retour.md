@@ -1,6 +1,6 @@
 ---
 title: "Ons feedback geven"
-summary: "De ronde knop « Feedback? », een bijgesneden schermafbeelding waarop je met het potlood aantekeningen maakt, en de pagina « Mijn feedback » om te volgen wat ermee gebeurt."
+summary: "De ronde knop « Feedback? », een bijgesneden schermafbeelding waarop je met het potlood aantekeningen maakt, toegevoegde foto's of documenten, en de pagina « Mijn feedback » om te volgen wat ermee gebeurt."
 category: Compte et formules
 order: 95
 ---
@@ -19,6 +19,10 @@ De ronde knop **Feedback?** staat rechtsonder op elke pagina, en in de kop van d
 - **Potlood**: omcirkel, onderstreep of teken een pijl bij wat je ons wilt tonen, in de kleur van je keuze.
 
 Niets verlaat je browser voor je op **Versturen** klikt. Tot dan kun je de schermafbeelding weghalen of opnieuw nemen.
+
+## Foto's, een video of een document toevoegen
+
+**Bestanden toevoegen** voegt toe wat je bij de hand hebt: foto's van het terrein, een video van het probleem, de pdf die niet opengaat, een rekenblad. Je kunt ze ook op het venster slepen of in je bericht plakken. Tot 6 bestanden van elk 50 MB (100 MB in totaal); elk heeft een kruisje om het voor het versturen weg te halen. Je vindt ze daarna terug in **Mijn feedback**.
 
 ## Volgen wat ermee gebeurt
 

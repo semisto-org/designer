@@ -36,6 +36,17 @@ fr:
       alt: "Ta capture, recadrée et annotée"
       edit: "Recadrer ou dessiner"
       remove: "Retirer la capture"
+    files:
+      attach: "Joindre des fichiers"
+      why: "Des photos du terrain, une vidéo, un PDF ou un tableur : jusqu'à %{count} fichiers de %{max} Mo chacun."
+      drop: "Lâche tes fichiers ici pour les joindre"
+      remove: "Retirer %{name}"
+      list: "Fichiers joints"
+      too_many: "Tu peux joindre %{max} fichiers au plus : retires-en un."
+      invalid: "On ne peut pas joindre « %{name} » : envoie plutôt une image, une vidéo, un son, un PDF ou un document."
+      too_large: "« %{name} » pèse plus de %{max} Mo : envoie une version plus légère, ou un lien dans ton message."
+      too_heavy: "Ensemble, tes fichiers pèsent plus de %{max} Mo : retires-en un ou deux."
+      sending: "Envoi de tes fichiers…"
     statuses:
       received: "Reçu"
       reviewing: "À l'étude"
@@ -59,6 +70,7 @@ fr:
       from_page: "depuis %{page}"
       reply_from: "La réponse de %{name}"
       screenshot: "Ta capture"
+      files: "Tes fichiers"
     screenshot:
       invalid: "La capture n'est pas une image : reprends-la."
       too_large: "La capture est trop lourde : recadre-la un peu plus."
@@ -88,6 +100,7 @@ fr:
       wants_call: "Cette personne veut bien qu'on l'appelle : réponds à ce message pour fixer un moment."
       replay: "Sa séance est enregistrée : %{url}"
       screenshot: "Sa capture annotée est jointe à ce message."
+      files: "Fichiers joints, à ouvrir dans l'admin :"
       admin: "Tous les retours et les premières heures des testeurs : %{url}"
   first_hour:
     consent:
