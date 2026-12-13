@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/Button'
 import { t } from '@/lib/i18n'
 import { useEditor } from '@/map/editor/EditorContext'
 import { useElementFunctions } from '@/map/functions/store'
-import { ZoneCard } from '@/map/layout/ZoneLayer'
+import { DrawerSummary, ZoneCard } from '@/map/layout/ZoneLayer'
 import { sectorView, useSectorView } from '@/map/sectors/store'
 import { useDrawnView } from './DrawnViewOverlay'
 import { marginNotes, type MarginNotes } from './margin'
@@ -62,6 +62,14 @@ function PlaceMargin() {
   const seasons = notes.missingSeasons.map((s) => t(`drawn_view.margin.seasons.${s}`)).join(', ')
 
   return (
+    <>
+    {notes.count > 0 && (
+      <DrawerSummary order={9} className="ml-auto rounded-full bg-loam-100 px-2 py-0.5 text-sm font-semibold tabular-nums text-loam-700">
+        <NotebookPen className="h-4 w-4 text-humus-700" aria-hidden />
+        <span className="sr-only">{t('drawn_view.margin.title')}</span>
+        {notes.count}
+      </DrawerSummary>
+    )}
     <ZoneCard id="place-margin" zone="bottom" order={4} className={clsx(open && 'w-full md:w-80')}>
       <section aria-label={t('drawn_view.margin.title')} className="rounded-2xl bg-loam-50/95 shadow-lg ring-1 ring-loam-900/10 backdrop-blur">
         <Button
@@ -125,5 +133,6 @@ function PlaceMargin() {
         )}
       </section>
     </ZoneCard>
+    </>
   )
 }

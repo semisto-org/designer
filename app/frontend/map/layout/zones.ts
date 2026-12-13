@@ -9,10 +9,15 @@
  *   ┌──────┬──────── toolbar ───────┬───────┐  ┌──────── toolbar ────────┐
  *   │      │   top: messages (2)    │       │  │   top: messages (1)     │
  *   │ left │                        │ right │  │                         │
- *   │panel │        the map         │ sheet │  │        the map          │
- *   │ (1)  │                        │  (1)  │  │ bottom: time, legend…   │
- *   │      │ bottom: guide·time·leg.│       │  │ sheet (1), hides bottom │
- *   └──────┴── scale · weather ─────┴───────┘  └──────── tool bar ───────┘
+ *   │panel │        the map         │ sheet │  │        the map      fab │
+ *   │ (1)  │                        │  (1)  │  │ scale · weather · (i)   │
+ *   │      │ bottom: guide·time·leg.│       │  │ drawer: bottom, folded  │
+ *   └──────┴── scale · weather ─────┴───────┘  └── tool bar (5 + Plus) ──┘
+ *
+ * On a phone the bottom row lives in one drawer above the tool bar, folded
+ * by default to a single line that sums it up (DrawerSummary), so the map
+ * keeps the screen; round buttons (« Passer à l'action ») float on the right
+ * in `fab`. A sheet (panel, element) hides the drawer and the round buttons.
  *
  * With both side cards open, the sheet stops at SHORT_SHARE of the height,
  * so the middle and the lower right of the map stay free. « À faire
@@ -22,7 +27,7 @@
  */
 
 export type Device = 'desktop' | 'phone'
-export type Zone = 'toolbar' | 'top' | 'left' | 'right' | 'bottom' | 'sheet'
+export type Zone = 'toolbar' | 'top' | 'left' | 'right' | 'bottom' | 'sheet' | 'fab'
 
 /** A zone for both devices, or one per device. */
 export type ZoneSpec = Zone | { desktop: Zone; phone: Zone }
@@ -58,6 +63,8 @@ export const ZONE_RULES: Record<Device, Partial<Record<Zone, ZoneRule>>> = {
     toolbar: { keep: Infinity },
     top: { keep: 1 },
     bottom: { keep: Infinity, hiddenBy: 'sheet' },
+    // Round buttons on the right, above the drawer.
+    fab: { keep: Infinity, hiddenBy: 'sheet' },
     // One sheet at a time above the tool bar.
     sheet: { keep: 1 },
   },

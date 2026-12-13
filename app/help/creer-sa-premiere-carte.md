@@ -35,7 +35,9 @@ Rien n'est obligatoire ni linéaire : on revient souvent en arrière, et c'est t
 
 ## Les outils, étape par étape
 
-À gauche de la carte (en bas sur un téléphone), chaque étape montre d'abord ses outils essentiels : la fiche projet, les couches, le relief, le soleil et les photos pour observer, le terrain et les éléments pour cartographier, et ainsi de suite. Les autres attendent derrière **N autres outils** : touche-le pour les déplier, **Moins d'outils** pour les replier. Ton choix est gardé sur cet appareil. L'outil que propose « À faire maintenant » reste toujours visible.
+À gauche de la carte, chaque étape montre d'abord ses outils essentiels : la fiche projet, les couches, le relief, le soleil et les photos pour observer, le terrain et les éléments pour cartographier, et ainsi de suite. Les autres attendent derrière **N autres outils** : touche-le pour les déplier, **Moins d'outils** pour les replier. Ton choix est gardé sur cet appareil. L'outil que propose « À faire maintenant » reste toujours visible.
+
+Sur un téléphone, la barre du bas garde cinq outils avec leur nom, ceux de l'étape en cours d'abord, et **Plus** les montre tous, rangés par étape. Juste au-dessus, une ligne résume la carte (la variante, le moment, « Ce que le lieu dit ») : touche-la pour ouvrir le tiroir avec la variante, la frise du temps, la légende et les notes du lieu ; touche la carte pour le refermer.
 
 Une fois ton terrain délimité, **Voici ton lieu** te dit ce que Terranova lit déjà de ton terrain : sa pente, où va l'eau de pluie, le soleil qu'il reçoit. Voir [Voici ton lieu](/help/voici-ton-lieu). Le **carnet de route**, qui raconte la suite du chemin sur un terrain d'exemple, t'attend dans le panneau **Parcours**.
 

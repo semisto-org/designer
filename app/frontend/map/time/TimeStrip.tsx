@@ -6,7 +6,7 @@ import { IconButton } from '@/components/ui/IconButton'
 import { formatDate } from '@/components/plants/format'
 import { t } from '@/lib/i18n'
 import { useEditor } from '@/map/editor/EditorContext'
-import { ZoneCard } from '@/map/layout/ZoneLayer'
+import { DrawerSummary, ZoneCard, useZoneDevice } from '@/map/layout/ZoneLayer'
 import { noonElevation, SEASONS, type Season } from '@/map/time/growth'
 import { availableMoments, FUTURE_YEARS, isFuture, momentDate, type Moment, type Timeline } from '@/map/time/moment'
 import type { DesignMode } from '@/map/time/mode'
@@ -130,12 +130,14 @@ export default function TimeStrip() {
   }, [draftSelected]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const drawn = useDrawnView()
+  // On a phone the strip lives in the drawer, which already folds: it shows whole there.
+  const inDrawer = useZoneDevice() === 'phone'
   if (features.length === 0) return null
   const drafts = features.some((f) => f.properties.status === 'draft')
   const beside = activePanel != null || selected != null
   // Observing is about the land as it is today: the strip shrinks to a pill so it hides less of the map.
   const squeezed = observing || (beside && width < FULL_WIDTH)
-  const folded = putAway || squeezed
+  const folded = !inDrawer && (putAway || squeezed)
   const putAwayOnly = putAway && !squeezed
   const setPutAwayStored = (next: boolean) => {
     setPutAway(next)
@@ -157,7 +159,7 @@ export default function TimeStrip() {
         <Hourglass className="h-4 w-4 shrink-0 text-prune-600" aria-hidden />
         <p className="min-w-0 flex-1 truncate font-serif text-lg leading-tight text-loam-900" aria-live="polite">{title(moment, timeline)}</p>
         <ShadePicker />
-        {!folded && (
+        {!folded && !inDrawer && (
           <IconButton size="sm" label={t('time_strip.put_away')} onClick={() => setPutAwayStored(true)} className="-mr-1">
             <Minimize2 aria-hidden />
           </IconButton>
@@ -171,6 +173,10 @@ export default function TimeStrip() {
 
   return (
     // The middle of the foot of the map (map/layout/zones): the row's free width decides whether it folds.
+    <>
+    <DrawerSummary order={1} className="min-w-0 shrink text-sm font-medium text-loam-700">
+      <span className="truncate">{pillLabel(moment, timeline)}</span>
+    </DrawerSummary>
     <ZoneCard id="time-strip" zone="bottom" order={1} passThrough className="min-w-0 flex-1 basis-full md:basis-auto">
     <div ref={setContainer} className="pointer-events-none flex w-full justify-center">
       {folded ? (
@@ -194,6 +200,7 @@ export default function TimeStrip() {
       ) : card}
     </div>
     </ZoneCard>
+    </>
   )
 }
 

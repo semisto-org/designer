@@ -34,3 +34,37 @@ export function parseExpanded(raw: string | null): string[] {
     return []
   }
 }
+
+/** Tools in the phone's tool bar, beside « Plus ». */
+export const PHONE_BAR_SIZE = 5
+
+export type PhoneBarCandidate = RailCandidate & { group: string }
+
+/**
+ * The tools of the phone's bar: five, never a scrolling row. The essential
+ * tools of the step in focus come first, then those of the other steps in
+ * the journey's order; the open panel and the one to do now always take a
+ * place (they replace the last ones). The step in focus leads the bar, the
+ * others follow in the journey's order.
+ * Every tool stays one touch away in « Plus ».
+ */
+export function phoneBarItems<T extends PhoneBarCandidate>(
+  items: T[],
+  context: { groups: ReadonlyArray<string>; focus: string | null; pinned: ReadonlyArray<string | null> },
+): T[] {
+  const rank = (item: T) => {
+    const index = context.groups.indexOf(item.group)
+    const group = item.group === context.focus ? -1 : index < 0 ? context.groups.length : index
+    return group * 1000 + items.indexOf(item)
+  }
+  const pinned = context.pinned.flatMap((id) => items.filter((item) => item.id === id))
+  const essentials = items.filter((item) => item.essential)
+  const focused = essentials.filter((item) => item.group === context.focus)
+  const others = essentials.filter((item) => item.group !== context.focus).sort((a, b) => rank(a) - rank(b))
+  const chosen: T[] = []
+  for (const item of [...pinned, ...focused, ...others]) {
+    if (chosen.length >= PHONE_BAR_SIZE) break
+    if (!chosen.includes(item)) chosen.push(item)
+  }
+  return chosen.sort((a, b) => rank(a) - rank(b))
+}

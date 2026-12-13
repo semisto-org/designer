@@ -259,11 +259,25 @@ html.presence-looking, html.presence-looking * { cursor: crosshair !important; }
 /* Temperature and humidity right now, beside « Sources de la carte ». */
 .editor-map .maplibregl-ctrl-bottom-right .editor-weather-now { margin: 0 2px 6px 10px; }
 
-/* Map editor on a phone: the panel bar runs along the bottom, so the
-   scale and attribution move above it. */
+/* Map editor on a phone: the tool bar and the folded drawer run along the
+   bottom (map/layout/ZoneLayer publishes their height as --zone-foot), so
+   scale, weather and sources sit just above them, small, on the left: the
+   round buttons (« Passer à l'action ») keep the right. The sources fold to
+   a round (i). */
 @media (max-width: 47.99rem) {
   .editor-map .maplibregl-ctrl-bottom-left,
-  .editor-map .maplibregl-ctrl-bottom-right { bottom: 3.25rem; }
+  .editor-map .maplibregl-ctrl-bottom-right { bottom: var(--zone-foot, 4.5rem); }
+  .editor-map .maplibregl-ctrl-bottom-right { right: auto; left: 0; align-items: center; gap: 6px; padding: 0 0 8px 8px; }
+  .editor-map .maplibregl-ctrl-bottom-right .maplibregl-ctrl { margin: 0; }
+  .editor-map .maplibregl-ctrl-bottom-right .maplibregl-ctrl-scale { margin: 0; }
+  .editor-map .maplibregl-ctrl-bottom-right .editor-weather-now { margin: 0; }
+  .editor-map .maplibregl-ctrl-attrib.maplibregl-compact:not(.maplibregl-compact-show) .maplibregl-ctrl-attrib-button {
+    display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border-radius: 9999px;
+    background: rgb(255 255 255 / 0.94); box-shadow: 0 2px 8px rgb(26 26 26 / 0.12); color: var(--color-prune-700); text-shadow: none;
+    font: 700 15px/1 var(--font-serif);
+  }
+  .editor-map .maplibregl-ctrl-attrib.maplibregl-compact:not(.maplibregl-compact-show) .maplibregl-ctrl-attrib-button::before { content: "i"; }
+  .editor-map[data-phone-drawer-open] [data-zone="fab"] { display: none; }
 }
 
 /* « Mettre en image »: the wand sways like a branch in the wind; the wash crosses the bar while the image is painted. */
