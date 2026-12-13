@@ -13,6 +13,12 @@ fr:
       implementation: "Mise en œuvre"
     phase_hints:
       commercial: "Avant que l’offre soit acceptée : la visite, l’offre."
+    work_types:
+      conception: "Conception"
+      site_visit: "Visite et terrain"
+      coordination: "Coordination"
+      communication: "Communication"
+      follow_up: "Suivi"
     reasons:
       offered: "Offert"
       travel: "Déplacement"
@@ -32,6 +38,9 @@ fr:
       duration: "Durée"
       duration_hint: "2,5 = 2 h 30"
       phase: "Phase"
+      work_type: "Type de travail"
+      work_type_none: "Pas précisé"
+      work_type_hint: "Ce que tu as fait pendant ces heures, quelle que soit la phase."
       billable: "Facturable"
       not_billable: "Pas facturable"
       reason: "Pourquoi ?"
@@ -117,6 +126,9 @@ fr:
       km_no_envelope: "%{km} km"
       out_of_offer: "Hors de l’offre"
       people_title: "Qui a fait quoi"
+      work_types_title: "À quoi le temps est allé"
+      work_types_hint: "Les heures par type de travail, toutes phases confondues. Seule l’équipe voit ce tableau."
+      work_types_none: "Sans type"
       people_who: "Personne"
       phases_title: "Les phases du projet"
       people_hours: "Heures"
@@ -354,6 +366,7 @@ fr:
       offer: "offre %{version}"
       date: "Jour"
       phase: "Phase"
+      work_type: "Type"
       what: "Ce qui a été fait"
       hours: "Heures"
       km: "Km"
@@ -390,6 +403,7 @@ fr:
         worked_on: "Le jour"
         minutes: "La durée"
         phase: "La phase"
+        work_type: "Le type de travail"
         non_billable_reason: "Le motif"
         trip_km: "Le kilométrage"
       project_expense:

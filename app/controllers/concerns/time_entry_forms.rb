@@ -11,7 +11,8 @@ module TimeEntryForms
         id: map.id, name: map.name, teamName: map.organization&.name,
         defaultPhase: TimeEntry.default_phase(map, user),
         billTo: TimeEntry.default_bill_to(map, user),
-        usualTrip: TimeEntry.usual_trip(map, user)
+        usualTrip: TimeEntry.usual_trip(map, user),
+        workTypes: TimeEntry.work_types_for(map)
       }
     end
 
@@ -21,6 +22,13 @@ module TimeEntryForms
 
     def time_entry_catalog
       { phases: TimeEntry::PHASES, reasons: TimeEntry::NON_BILLABLE_REASONS, stepMinutes: TimeEntry::STEP_MINUTES }
+    end
+
+    # « Type de travail » is set apart, once the entry knows its map: a
+    # team's own type is read against that map's team.
+    def assign_work_type(entry)
+      return unless params[:time_entry].respond_to?(:key?) && params[:time_entry].key?(:work_type)
+      entry.work_type_key = params[:time_entry][:work_type]
     end
 
     def time_entry_params

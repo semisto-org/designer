@@ -17,6 +17,8 @@ type Project = {
   minutes: number
   km: number
   phases: { phase: Phase; minutes: number }[]
+  /** Minutes per « type de travail » (only the typed ones). */
+  workTypes: { key: string; label: string; minutes: number }[]
   entries: TimeEntry[]
 }
 type Statement = {
@@ -120,7 +122,7 @@ export default function TimeStatement({ statement, filters }: Props) {
                   <thead>
                     <tr className="border-b border-loam-900/10 text-left text-loam-500">
                       <th scope="col" className="py-1.5 pr-2 font-medium">{t('time_entries.statement.date')}</th>
-                      <th scope="col" className="py-1.5 pr-2 font-medium">{t('time_entries.statement.phase')}</th>
+                      <th scope="col" className="py-1.5 pr-2 font-medium">{t('time_entries.statement.phase')} · {t('time_entries.statement.work_type')}</th>
                       <th scope="col" className="py-1.5 pr-2 font-medium">{t('time_entries.statement.what')}</th>
                       <th scope="col" className="py-1.5 pr-2 text-right font-medium">{t('time_entries.statement.hours')}</th>
                       <th scope="col" className="py-1.5 text-right font-medium">{t('time_entries.statement.km')}</th>
@@ -130,7 +132,10 @@ export default function TimeStatement({ statement, filters }: Props) {
                     {project.entries.map((entry) => (
                       <tr key={entry.id} className="align-top">
                         <td className="whitespace-nowrap py-1.5 pr-2 tabular-nums">{formatDate(entry.workedOn)}</td>
-                        <td className="whitespace-nowrap py-1.5 pr-2">{t(`time_entries.phases.${entry.phase}`)}</td>
+                        <td className="whitespace-nowrap py-1.5 pr-2">
+                          {t(`time_entries.phases.${entry.phase}`)}
+                          {entry.workTypeLabel && <span className="text-loam-500"> · {entry.workTypeLabel}</span>}
+                        </td>
                         <td className="py-1.5 pr-2 text-loam-700">{entry.note}</td>
                         <td className="whitespace-nowrap py-1.5 pr-2 text-right tabular-nums">{formatDuration(entry.minutes)}</td>
                         <td className="whitespace-nowrap py-1.5 text-right tabular-nums">{entry.tripKm != null ? formatNumber(entry.tripKm) : ''}</td>
@@ -142,6 +147,9 @@ export default function TimeStatement({ statement, filters }: Props) {
                       <td colSpan={3} className="py-1.5 pr-2">
                         {t('time_entries.statement.project_total')}
                         <span className="ml-2 font-normal text-loam-500">{project.phases.map((p) => `${t(`time_entries.phases.${p.phase}`)} ${formatDuration(p.minutes)}`).join(' · ')}</span>
+                        {project.workTypes.length > 0 && (
+                          <span className="block font-normal text-loam-500">{project.workTypes.map((w) => `${w.label} ${formatDuration(w.minutes)}`).join(' · ')}</span>
+                        )}
                       </td>
                       <td className="whitespace-nowrap py-1.5 pr-2 text-right tabular-nums">{formatDuration(project.minutes)}</td>
                       <td className="whitespace-nowrap py-1.5 text-right tabular-nums">{project.km ? formatNumber(project.km) : ''}</td>

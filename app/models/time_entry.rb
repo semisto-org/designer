@@ -20,6 +20,11 @@ class TimeEntry < ApplicationRecord
   # the other three are the offer's phases (Offer::Pricing::PHASES).
   PHASES = [ "commercial", *Offer::Pricing::PHASES ].freeze
   NON_BILLABLE_REASONS = %w[offered travel other].freeze
+  # « Type de travail »: what the hours were spent on, next to when in the
+  # project (the phase). Five shared by every team, plus the team's own
+  # (WorkType); optional, so older hours simply have none (Q01 of the day
+  # with Eric, Michael 2026-12-12).
+  WORK_TYPES = %w[conception site_visit coordination communication follow_up].freeze
   SOURCES = %w[web mcp app import].freeze
   MAX_MINUTES = 24 * 60
   STEP_MINUTES = 15
@@ -27,6 +32,7 @@ class TimeEntry < ApplicationRecord
 
   belongs_to :map
   belongs_to :user
+  belongs_to :team_work_type, class_name: "WorkType", optional: true, inverse_of: :time_entries
 
   normalizes :note, :bill_to, :trip_from, :trip_to, :invoice_number, with: ->(value) { value.to_s.strip.presence }
 
@@ -42,6 +48,9 @@ class TimeEntry < ApplicationRecord
   validates :source, inclusion: { in: SOURCES }
   validates :external_ref, length: { maximum: 200 }, uniqueness: { scope: :map_id }, allow_nil: true
   validate :worked_on_not_far_ahead
+  validates :work_type, inclusion: { in: WORK_TYPES }, allow_nil: true
+  validate :one_work_type
+  validate :team_work_type_of_the_map
 
   before_validation { self.non_billable_reason = nil if billable? }
 
@@ -79,6 +88,48 @@ class TimeEntry < ApplicationRecord
     maps.select { usable_by?(_1, user) }.sort_by { |map| [ -(used[map.id]&.to_f || 0), map.name.downcase ] }
   end
 
+  # The types offered on this map: the shared five, then its team's active
+  # ones (a map outside any team has the shared five only).
+  def self.work_types_for(map)
+    base = WORK_TYPES.map { |key| { key:, label: I18n.t("time_entries.work_types.#{key}"), team: false } }
+    team = map.organization ? map.organization.work_types.active.ordered.map { { key: _1.key, label: _1.name, team: true } } : []
+    base + team
+  end
+
+  # Finds a type from what a form or an AI sends: a shared key
+  # (« communication »), a team type's key (« team:12 »), or a name as
+  # written (« Communication », « Animation »), shared or the team's.
+  def self.resolve_work_type(map, value)
+    text = value.to_s.strip
+    return [ nil, nil ] if text.empty?
+    return [ text, nil ] if WORK_TYPES.include?(text)
+    team = map.organization&.work_types
+    if (id = text[/\Ateam:(\d+)\z/, 1])
+      found = team&.find_by(id:)
+      return found ? [ nil, found ] : :unknown
+    end
+    down = text.downcase
+    shared = WORK_TYPES.find { |key| I18n.available_locales.any? { I18n.t("time_entries.work_types.#{key}", locale: _1).downcase == down } }
+    return [ shared, nil ] if shared
+    found = team&.find_by("lower(name) = ?", down)
+    found ? [ nil, found ] : :unknown
+  end
+
+  # Sets the type from a key or a name (see resolve_work_type); an unknown
+  # one is refused at validation.
+  def work_type_key=(value)
+    resolved = self.class.resolve_work_type(map, value)
+    if resolved == :unknown
+      @unknown_work_type = true
+    else
+      @unknown_work_type = false
+      self.work_type, self.team_work_type = resolved
+    end
+  end
+
+  def work_type_key = team_work_type ? team_work_type.key : work_type
+  def work_type_label = team_work_type ? team_work_type.name : (work_type && I18n.t("time_entries.work_types.#{work_type}"))
+
   def invoiced? = invoiced_at.present?
   def hours = (minutes / 60.0).round(2)
   def status = invoiced? ? "invoiced" : "noted"
@@ -105,13 +156,25 @@ class TimeEntry < ApplicationRecord
   def as_json(*)
     {
       id:, mapId: map_id, userId: user_id, userName: user.display_name, workedOn: worked_on.iso8601,
-      minutes:, phase:, billable:, nonBillableReason: non_billable_reason, note:, billTo: bill_to,
+      minutes:, phase:, workType: work_type_key, workTypeLabel: work_type_label, billable:, nonBillableReason: non_billable_reason, note:, billTo: bill_to,
       tripKm: trip_km&.to_f, tripFrom: trip_from, tripTo: trip_to,
       status:, invoicedAt: invoiced_at&.iso8601, invoiceNumber: invoice_number, source:
     }
   end
 
   private
+    def one_work_type
+      errors.add(:work_type, :inclusion) if @unknown_work_type || (work_type && team_work_type_id)
+    end
+
+    # A team's own type belongs on that team's maps only. Hours that kept
+    # theirs after the map left the team stay as they are; a type archived
+    # since stays too, it is only refused as a new choice.
+    def team_work_type_of_the_map
+      return unless team_work_type && will_save_change_to_team_work_type_id?
+      errors.add(:work_type, :inclusion) if team_work_type.organization_id != map&.organization_id || team_work_type.archived?
+    end
+
     def minutes_in_steps
       errors.add(:minutes, :steps, step: STEP_MINUTES) if minutes.is_a?(Integer) && (minutes % STEP_MINUTES).nonzero?
     end

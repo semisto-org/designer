@@ -1,0 +1,37 @@
+nl:
+  team_work_types:
+    title: Soorten werk
+    intro: "Wie uren noteert op een kaart van het team, zegt waarvoor ze gediend hebben. De vijf basissoorten zijn voor alle teams dezelfde; voeg toe wat je team nog mist."
+    base: Basis
+    team: Van het team
+    none_yet: Nog geen eigen soort voor het team.
+    add_label: Nieuwe soort
+    add_placeholder: Animatie, Opleiding, Administratie…
+    add: Toevoegen
+    added: "« %{name} » is toegevoegd aan de soorten van het team."
+    rename: Hernoemen
+    rename_label: Naam van de soort
+    save: Opslaan
+    cancel: Annuleren
+    saved: Soort hernoemd.
+    archive: Archiveren
+    archived: "« %{name} » wordt niet meer voorgesteld. De uren die ze dragen, houden haar."
+    restore: Opnieuw voorstellen
+    restored: "« %{name} » wordt opnieuw voorgesteld."
+    archived_badge: Gearchiveerd
+    hours: "%{hours} genoteerd"
+    admins_only: Alleen de admins van het team voegen een soort toe of archiveren ze.
+    error: Dat kon niet opgeslagen worden. Probeer het zo meteen opnieuw.
+  activerecord:
+    models:
+      work_type: Soort werk
+    attributes:
+      work_type:
+        name: De naam
+    errors:
+      models:
+        work_type:
+          attributes:
+            name:
+              base_type: bestaat al bij de basissoorten
+          too_many: Een team kan hoogstens %{count} soorten werk hebben.
