@@ -76,7 +76,7 @@ module Teams
         }
       end
 
-      # « Types de travail »: the shared five, then the team's own (archived
+      # « Types de travail »: the shared eight, then the team's own (archived
       # ones only for admins, who may offer them again).
       def work_types
         {

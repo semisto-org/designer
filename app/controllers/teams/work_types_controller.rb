@@ -1,5 +1,5 @@
 # /teams/:id/work_types — the team's own « types de travail » for noted
-# hours (WorkType), next to the five every team shares. An admin adds one,
+# hours (WorkType), next to the eight every team shares. An admin adds one,
 # renames it, archives it (no longer offered, kept on the hours that carry
 # it) or offers it again; nothing is ever deleted. Answers with the team's
 # list, as the team page shows it.

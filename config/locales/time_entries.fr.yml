@@ -15,10 +15,13 @@ fr:
       commercial: "Avant que l’offre soit acceptée : la visite, l’offre."
     work_types:
       conception: "Conception"
-      site_visit: "Visite et terrain"
-      coordination: "Coordination"
+      project_management: "Gestion de projet"
+      meeting: "Réunion"
+      site_survey: "Terrain et relevés"
+      works: "Chantier et plantations"
       communication: "Communication"
-      follow_up: "Suivi"
+      follow_up: "Suivi et entretien"
+      peer_review: "Relecture par un pair"
     reasons:
       offered: "Offert"
       travel: "Déplacement"

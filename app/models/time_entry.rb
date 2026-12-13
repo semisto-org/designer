@@ -21,10 +21,11 @@ class TimeEntry < ApplicationRecord
   PHASES = [ "commercial", *Offer::Pricing::PHASES ].freeze
   NON_BILLABLE_REASONS = %w[offered travel other].freeze
   # « Type de travail »: what the hours were spent on, next to when in the
-  # project (the phase). Five shared by every team, plus the team's own
-  # (WorkType); optional, so older hours simply have none (Q01 of the day
-  # with Eric, Michael 2026-12-12).
-  WORK_TYPES = %w[conception site_visit coordination communication follow_up].freeze
+  # project (the phase). Eight shared by every team, drawn from what
+  # Semisto's old Notion timesheets used on design projects (Michael,
+  # 2026-12-13), plus the team's own (WorkType); optional, so older hours
+  # simply have none (Q01 of the day with Eric).
+  WORK_TYPES = %w[conception project_management meeting site_survey works communication follow_up peer_review].freeze
   SOURCES = %w[web mcp app import].freeze
   MAX_MINUTES = 24 * 60
   STEP_MINUTES = 15
@@ -88,8 +89,8 @@ class TimeEntry < ApplicationRecord
     maps.select { usable_by?(_1, user) }.sort_by { |map| [ -(used[map.id]&.to_f || 0), map.name.downcase ] }
   end
 
-  # The types offered on this map: the shared five, then its team's active
-  # ones (a map outside any team has the shared five only).
+  # The types offered on this map: the shared eight, then its team's active
+  # ones (a map outside any team has the shared eight only).
   def self.work_types_for(map)
     base = WORK_TYPES.map { |key| { key:, label: I18n.t("time_entries.work_types.#{key}"), team: false } }
     team = map.organization ? map.organization.work_types.active.ordered.map { { key: _1.key, label: _1.name, team: true } } : []

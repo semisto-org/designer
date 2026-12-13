@@ -23,7 +23,7 @@ class Teams::WorkTypesControllerTest < ActionDispatch::IntegrationTest
     patch team_work_type_path(@team, type), params: { work_type: { archived: false } }, as: :json
     assert_not type.reload.archived?
 
-    post team_work_types_path(@team), params: { work_type: { name: "Suivi" } }, as: :json
+    post team_work_types_path(@team), params: { work_type: { name: "Réunion" } }, as: :json
     assert_response :unprocessable_entity
     assert_match "types de base", response.parsed_body["message"]
   end
@@ -34,7 +34,7 @@ class Teams::WorkTypesControllerTest < ActionDispatch::IntegrationTest
     sign_in_as users(:bob)
     get team_path(@team), headers: inertia_headers
     work_types = response.parsed_body.dig("props", "workTypes")
-    assert_equal 5, work_types["base"].size
+    assert_equal 8, work_types["base"].size
     assert_equal [ "Animation" ], work_types["team"].map { _1["name"] }, "archived types only for admins"
 
     assert_no_difference -> { WorkType.count } do

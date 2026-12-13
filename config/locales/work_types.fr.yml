@@ -1,7 +1,7 @@
 fr:
   team_work_types:
     title: "Types de travail"
-    intro: "Quand on note des heures sur une carte de l’équipe, on dit ce qu’elles ont servi à faire. Les cinq types de base sont communs à toutes les équipes ; ajoute ceux qui manquent à la tienne."
+    intro: "Quand on note des heures sur une carte de l’équipe, on dit ce qu’elles ont servi à faire. Les huit types de base sont communs à toutes les équipes ; ajoute ceux qui manquent à la tienne."
     base: "De base"
     team: "De l’équipe"
     none_yet: "Pas encore de type propre à l’équipe."

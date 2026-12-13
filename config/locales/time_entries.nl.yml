@@ -15,10 +15,13 @@ nl:
       commercial: "Voor de offerte aanvaard is: het bezoek, de offerte."
     work_types:
       conception: Ontwerpwerk
-      site_visit: Bezoek en terrein
-      coordination: Coördinatie
+      project_management: Projectbeheer
+      meeting: Vergadering
+      site_survey: Terrein en opmetingen
+      works: Werf en aanplanting
       communication: Communicatie
-      follow_up: Opvolging
+      follow_up: Opvolging en onderhoud
+      peer_review: Collegiale nalezing
     reasons:
       offered: Aangeboden
       travel: Verplaatsing

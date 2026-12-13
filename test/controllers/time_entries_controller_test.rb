@@ -105,7 +105,7 @@ class TimeEntriesControllerTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_content
 
     get time_entries_path, headers: inertia_headers
-    assert_equal [ "Conception", "Visite et terrain", "Coordination", "Communication", "Suivi", "Animation" ],
+    assert_equal [ "Conception", "Gestion de projet", "Réunion", "Terrain et relevés", "Chantier et plantations", "Communication", "Suivi et entretien", "Relecture par un pair", "Animation" ],
                  response.parsed_body.dig("props", "maps").sole["workTypes"].map { _1["label"] }
 
     get map_time_entries_path(@map), headers: inertia_headers

@@ -1,4 +1,4 @@
-# « Type de travail » of noted hours (Q01 of the day with Eric): five kinds
+# « Type de travail » of noted hours (Q01 of the day with Eric): eight kinds
 # every team shares (TimeEntry::WORK_TYPES, in `time_entries.work_type`)
 # and the team's own, added by an admin (`work_types`, archived, never
 # deleted, so old hours keep theirs).

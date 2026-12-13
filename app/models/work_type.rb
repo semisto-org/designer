@@ -1,5 +1,5 @@
 # A team's own « type de travail » for noted hours (Q01 of the day with
-# Eric), next to the five every team shares (TimeEntry::WORK_TYPES). An
+# Eric), next to the eight every team shares (TimeEntry::WORK_TYPES). An
 # admin of the team adds, renames and archives them; an archived type is
 # no longer offered but stays on the hours that carry it, so it is never
 # deleted (Michael, 2026-12-12).

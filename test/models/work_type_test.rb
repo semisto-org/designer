@@ -1,7 +1,7 @@
 require "test_helper"
 require_relative "../test_helpers/teams_test_helper"
 
-# « Types de travail » of a team, next to the five every team shares (Q01).
+# « Types de travail » of a team, next to the eight every team shares (Q01).
 class WorkTypeTest < ActiveSupport::TestCase
   setup do
     @team = make_team("Semisto", admin: users(:michael), members: [ users(:bob) ])
@@ -9,21 +9,21 @@ class WorkTypeTest < ActiveSupport::TestCase
     @map.update!(organization: @team)
   end
 
-  test "a team adds its own type, once, never one of the shared five" do
+  test "a team adds its own type, once, never one of the shared eight" do
     type = @team.work_types.create!(name: "  Animation ")
     assert_equal "Animation", type.name
     assert_equal "team:#{type.id}", type.key
     assert_not @team.work_types.new(name: "animation").valid?
     assert_not @team.work_types.new(name: "Communication").valid?, "a shared type"
-    assert_not @team.work_types.new(name: "Coördinatie").valid?, "a shared type, in Dutch"
+    assert_not @team.work_types.new(name: "Vergadering").valid?, "a shared type, in Dutch"
   end
 
-  test "the map offers the shared five, then its team's active types" do
+  test "the map offers the shared eight, then its team's active types" do
     @team.work_types.create!(name: "Animation")
     @team.work_types.create!(name: "Ancien", archived_at: Time.current)
     labels = TimeEntry.work_types_for(@map).map { _1[:label] }
-    assert_equal [ "Conception", "Visite et terrain", "Coordination", "Communication", "Suivi", "Animation" ], labels
-    assert_equal 5, TimeEntry.work_types_for(maps(:ahinvaux).tap { _1.organization = nil }).size
+    assert_equal [ "Conception", "Gestion de projet", "Réunion", "Terrain et relevés", "Chantier et plantations", "Communication", "Suivi et entretien", "Relecture par un pair", "Animation" ], labels
+    assert_equal 8, TimeEntry.work_types_for(maps(:ahinvaux).tap { _1.organization = nil }).size
   end
 
   test "an hour takes a shared key, a team key or a name, and refuses another team's type" do

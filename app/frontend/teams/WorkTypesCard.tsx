@@ -12,7 +12,7 @@ import type { TeamPageProps, TeamWorkType } from '@/types/teams'
 type Answer = { workTypes: TeamWorkType[]; workType: TeamWorkType }
 
 /**
- * « Types de travail » on the team page (Q01): the five every team shares,
+ * « Types de travail » on the team page (Q01): the eight every team shares,
  * then the team's own. An admin adds one, renames it, archives it (no
  * longer offered, kept on the hours that carry it) or offers it again;
  * nothing is ever deleted. Members read the list.
