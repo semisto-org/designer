@@ -36,15 +36,20 @@ export default function TakeActionButton() {
   )
 }
 
-/** On a phone: a pill at the foot of the map, which an open sheet covers. */
+/**
+ * On a phone: a round leaf button on the right of the map, above the drawer
+ * (map/layout/zones, `fab`), which an open sheet covers. Round so the map
+ * keeps the room; its name shows on a long press and to screen readers.
+ */
 export function TakeActionChip() {
   const device = useZoneDevice()
   const { open, toggle } = useTakeAction()
   if (device !== 'phone' || open) return null
+  const label = t('journey.requests.panel_title')
   return (
-    <ZoneCard id="take-action" zone={{ desktop: 'bottom', phone: 'bottom' }} priority={PRIORITY.guide - 1} order={5} className="mb-3 self-start">
-      <Button size="sm" variant="leaf" className="shadow-md" onClick={toggle}>
-        <Handshake className="h-4 w-4" aria-hidden />{t('journey.requests.panel_title')}
+    <ZoneCard id="take-action" zone={{ desktop: 'bottom', phone: 'fab' }} priority={PRIORITY.guide - 1}>
+      <Button variant="leaf" className="!h-14 !w-14 !rounded-full !p-0 shadow-[0_6px_16px_rgb(26_26_26/0.25)]" aria-label={label} title={label} onClick={toggle}>
+        <Handshake className="h-6 w-6" aria-hidden />
       </Button>
     </ZoneCard>
   )

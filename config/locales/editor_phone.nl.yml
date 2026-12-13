@@ -1,0 +1,10 @@
+# The map editor on a phone: the drawer at the foot of the map and the tool bar.
+nl:
+  editor:
+    phone:
+      drawer:
+        title: "Op deze kaart"
+        open: "Openen: project, tijd, legenda"
+        close: "Sluiten"
+      more: "Meer"
+      all_tools: "Alle hulpmiddelen"

@@ -159,7 +159,7 @@ hex-color	4	app/frontend/map/earthworks/EarthworksPanel.tsx
 bare-button	1	app/frontend/map/editor/Inspector.tsx
 small-text	5	app/frontend/map/editor/Inspector.tsx
 bare-button	1	app/frontend/map/editor/MapName.tsx
-bare-button	3	app/frontend/map/editor/Rail.tsx
+bare-button	2	app/frontend/map/editor/Rail.tsx
 hex-color	1	app/frontend/map/editor/Rail.tsx
 small-text	5	app/frontend/map/editor/Rail.tsx
 bare-button	1	app/frontend/map/editor/StageStepper.tsx
