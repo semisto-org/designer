@@ -37,7 +37,7 @@ Niets is verplicht of lineair: je gaat vaak terug, en dat is helemaal goed zo. H
 
 Links van de kaart toont elke stap eerst zijn belangrijkste hulpmiddelen: de projectfiche, de lagen, het reliëf, de zon en de foto's om te observeren, het terrein en de elementen om in kaart te brengen, enzovoort. De andere wachten achter **N andere hulpmiddelen**: tik erop om ze open te klappen, op **Minder hulpmiddelen** om ze weer dicht te klappen. Je keuze wordt op dit toestel onthouden. Het hulpmiddel dat « Nu te doen » voorstelt, blijft altijd zichtbaar.
 
-Op een telefoon houdt de balk onderaan vijf hulpmiddelen met hun naam, die van de huidige stap eerst, en **Meer** toont ze allemaal, per stap gerangschikt. Net daarboven vat een regel de kaart samen (de variant, het moment, « Wat de plek vertelt »): tik erop om de lade te openen met de variant, de tijdlijn, de legenda en de notities van de plek; tik op de kaart om ze weer te sluiten.
+Op een telefoon houdt de balk onderaan vier hulpmiddelen met hun naam, die van de huidige stap eerst, dan **3D** om je terrein in reliëf te zien, en **Meer** toont ze allemaal, per stap gerangschikt. Een open paneel gaat weg zodra je de kaart aanraakt. Net daarboven vat een regel de kaart samen (de variant, het moment, « Wat de plek vertelt »): tik erop om de lade te openen met de variant, de tijdlijn, de legenda en de notities van de plek; tik op de kaart om ze weer te sluiten.
 
 Zodra je terrein afgebakend is, vertelt **Dit is je plek** je wat Terranova al van je terrein leest: de helling, waar het regenwater naartoe gaat, de zon die het krijgt. Zie [Dit is je plek](/help/voici-ton-lieu). Het **routeboekje**, dat de rest van de weg vertelt op een voorbeeldterrein, wacht op je in het paneel **Traject**.
 

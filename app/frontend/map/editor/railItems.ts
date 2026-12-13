@@ -38,6 +38,13 @@ export function parseExpanded(raw: string | null): string[] {
 /** Tools in the phone's tool bar, beside « Plus ». */
 export const PHONE_BAR_SIZE = 5
 
+/**
+ * Tools the phone's bar never offers, even when essential (Michael,
+ * 2026-12-13): the project sheet and the water sources are desk work, they
+ * stay in « Plus ». Their place goes to « 3D », a link and not a panel.
+ */
+export const PHONE_BAR_LEFT_OUT: ReadonlyArray<string> = ['project', 'water-sources']
+
 export type PhoneBarCandidate = RailCandidate & { group: string }
 
 /**
@@ -50,8 +57,9 @@ export type PhoneBarCandidate = RailCandidate & { group: string }
  */
 export function phoneBarItems<T extends PhoneBarCandidate>(
   items: T[],
-  context: { groups: ReadonlyArray<string>; focus: string | null; pinned: ReadonlyArray<string | null> },
+  context: { groups: ReadonlyArray<string>; focus: string | null; pinned: ReadonlyArray<string | null>; size?: number },
 ): T[] {
+  const size = context.size ?? PHONE_BAR_SIZE
   const rank = (item: T) => {
     const index = context.groups.indexOf(item.group)
     const group = item.group === context.focus ? -1 : index < 0 ? context.groups.length : index
@@ -63,7 +71,7 @@ export function phoneBarItems<T extends PhoneBarCandidate>(
   const others = essentials.filter((item) => item.group !== context.focus).sort((a, b) => rank(a) - rank(b))
   const chosen: T[] = []
   for (const item of [...pinned, ...focused, ...others]) {
-    if (chosen.length >= PHONE_BAR_SIZE) break
+    if (chosen.length >= size) break
     if (!chosen.includes(item)) chosen.push(item)
   }
   return chosen.sort((a, b) => rank(a) - rank(b))

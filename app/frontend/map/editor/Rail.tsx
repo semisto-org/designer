@@ -1,5 +1,6 @@
 import clsx from 'clsx'
-import { Check, ChevronDown, ChevronUp, Ellipsis, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
+import { router } from '@inertiajs/react'
+import { Box, Check, ChevronDown, ChevronUp, Ellipsis, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Button } from '@/components/ui/Button'
 import { IconButton } from '@/components/ui/IconButton'
@@ -8,8 +9,10 @@ import { t } from '@/lib/i18n'
 import { useEditor } from '@/map/editor/EditorContext'
 import { GuidePill } from '@/map/editor/GuidePill'
 import { STAGES, useGuide } from '@/map/editor/guide'
-import { parseExpanded, phoneBarItems, railItems } from '@/map/editor/railItems'
+import { parseExpanded, PHONE_BAR_LEFT_OUT, PHONE_BAR_SIZE, phoneBarItems, railItems } from '@/map/editor/railItems'
 import { ZoneCard } from '@/map/layout/ZoneLayer'
+import { useMapInstance } from '@/map/MapContext'
+import { getSoilState } from '@/map/soil/store'
 import { PRIORITY } from '@/map/layout/zones'
 import type { EditorPanel, PanelGroup } from '@/map/panels/registry'
 import type { MapStage } from '@/types'
@@ -243,10 +246,17 @@ export function EditorBar({ panels }: RailProps) {
   const [all, setAll] = useState(false)
   const todoPanel = editor.canEdit && guide.target?.kind === 'item' ? guide.target.panel : null
   const tools = panels.filter((p) => !p.hiddenFromRail)
-  const bar = phoneBarItems(tools, { groups: GROUPS, focus: editor.focusStage, pinned: [editor.activePanel, todoPanel] })
+  // Four tools, then « 3D » (the relief page) and « Plus ».
+  const bar = phoneBarItems(tools.filter((p) => !PHONE_BAR_LEFT_OUT.includes(p.id)), {
+    groups: GROUPS, focus: editor.focusStage, pinned: [editor.activePanel, todoPanel], size: PHONE_BAR_SIZE - 1,
+  })
 
   // A panel opened from anywhere closes the list of tools.
   useEffect(() => setAll(false), [editor.activePanel])
+  useTapOnMapCloses(all || editor.activePanel != null, () => {
+    setAll(false)
+    editor.openPanel(null)
+  })
 
   const open = (id: string) => {
     setAll(false)
@@ -264,14 +274,49 @@ export function EditorBar({ panels }: RailProps) {
             <p.icon className="h-5 w-5" aria-hidden />
           </BarButton>
         ))}
+        <BarButton label={t('editor.phone.three_d')} pressed={false} onClick={() => router.visit(`/maps/${editor.map.id}/relief`)}>
+          <Box className="h-5 w-5" aria-hidden />
+        </BarButton>
         <BarButton label={t('editor.phone.more')} pressed={all} onClick={() => setAll(!all)}>
           <Ellipsis className="h-5 w-5" aria-hidden />
         </BarButton>
       </nav>
-      {all && <AllTools panels={tools} todoPanel={todoPanel} onOpen={open} onClose={() => setAll(false)} />}
+      {/* « Passer à l'action » has no round button on a phone: it waits in « Plus », with the tools of « Planter ». */}
+      {all && <AllTools panels={panels.filter((p) => !p.hiddenFromRail || p.id === 'actions')} todoPanel={todoPanel} onOpen={open} onClose={() => setAll(false)} />}
     </>
   )
 }
+
+/**
+ * On a phone a touch on the map puts the open panel (or « Plus ») away: the
+ * map is what the person came for (Michael, 2026-12-13). Except while the map
+ * is the tool: a shape being drawn (and the tap that ends it), the parcels
+ * picked on « Terrain », a soil point being placed.
+ */
+function useTapOnMapCloses(open: boolean, close: () => void) {
+  const editor = useEditor()
+  const instance = useMapInstance()
+  const latest = useRef({ close, panel: editor.activePanel, drawing: editor.drawing, drewAt: 0 })
+  useEffect(() => {
+    const was = latest.current.drawing
+    latest.current = { close, panel: editor.activePanel, drawing: editor.drawing, drewAt: was && !editor.drawing ? Date.now() : latest.current.drewAt }
+  })
+  useEffect(() => {
+    if (!instance || !open) return
+    const onClick = () => {
+      const { close, panel, drawing, drewAt } = latest.current
+      if (drawing || Date.now() - drewAt < 600) return
+      if (panel && MAP_IS_THE_TOOL.has(panel)) return
+      if (panel === 'soil' && getSoilState().placing) return
+      close()
+    }
+    instance.on('click', onClick)
+    return () => void instance.off('click', onClick)
+  }, [instance, open])
+}
+
+/** Panels whose work is a tap on the map. */
+const MAP_IS_THE_TOOL = new Set(['terrain'])
 
 function BarButton({ label, pressed, todo = false, onClick, onPointerDown, children }: {
   label: string; pressed: boolean; todo?: boolean; onClick: () => void; onPointerDown?: () => void; children: ReactNode

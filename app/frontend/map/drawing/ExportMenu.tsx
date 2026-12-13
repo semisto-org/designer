@@ -85,7 +85,7 @@ export default function ExportMenu() {
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={t('drawing.export.button')}
-        className="group flex h-8 items-center rounded-lg px-2 text-sm font-medium text-loam-700 ring-1 ring-inset ring-loam-200 hover:bg-loam-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-prune-600"
+        className="group hidden h-8 items-center rounded-lg px-2 text-sm md:flex font-medium text-loam-700 ring-1 ring-inset ring-loam-200 hover:bg-loam-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-prune-600"
       >
         <Download className="h-4 w-4" />
         <RevealLabel>{t('drawing.export.button')}</RevealLabel>
