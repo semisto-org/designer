@@ -27,7 +27,7 @@ import AiProposalsOverlay from '@/map/drafts/AiProposalsOverlay'
 import PendingUpdatesLayer from '@/map/feature_updates/PendingUpdatesLayer'
 import ReadOnlyNotice from '@/map/panels/ReadOnlyNotice'
 import HelpAction from '@/map/panels/HelpAction'
-import TakeActionButton, { TakeActionChip } from '@/map/actions/TakeAction'
+import TakeActionButton from '@/map/actions/TakeAction'
 import { FeedbackButton } from '@/components/feedback/FeedbackButton'
 import ShortcutsSheet, { ShortcutsButton } from '@/map/shortcuts/ShortcutsSheet'
 import VariantPicker from '@/map/variants/VariantPicker'
@@ -180,7 +180,6 @@ export const OVERLAYS: EditorSlot[] = [
   { id: 'chat', component: MapChat, order: 91 },
   { id: 'welcome', component: WelcomeCard, order: 92 },
   { id: 'journey-chip', component: JourneyOverlay, order: 20 },
-  { id: 'take-action', component: TakeActionChip, order: 21 },
   { id: 'variant', component: VariantPicker, order: 25 },
   { id: 'time-strip', component: TimeStrip, order: 24 },
   { id: 'time-shade', component: ShadeOverlay, order: 19 },

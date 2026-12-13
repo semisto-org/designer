@@ -72,11 +72,12 @@ export default function MapShow(props: Props) {
     <div className="fixed inset-0 flex flex-col overflow-clip overscroll-none bg-loam-100">
       <Head title={map.name} />
       <Flash />
-      <header className="flex h-[52px] shrink-0 items-center gap-3.5 border-b border-loam-900/10 bg-white px-3 md:px-4">
+      <header className="flex h-[52px] shrink-0 items-center gap-1.5 border-b border-loam-900/10 bg-white px-2 sm:gap-3.5 sm:px-3 md:px-4">
         <Link href="/maps" className="rounded-md p-1.5 text-loam-600 hover:bg-loam-100" aria-label={t('maps.show.back')}>
           <ArrowLeft className="h-[18px] w-[18px]" />
         </Link>
-        <div className="flex min-w-0 shrink items-baseline gap-2.5 overflow-hidden">
+        {/* On a phone the actions take the width: the name had none left anyway. */}
+        <div className="hidden min-w-0 shrink items-baseline gap-2.5 overflow-hidden sm:flex">
           <MapName map={map} setMap={setMap} />
           {map.areaM2 != null && <span className="hidden shrink-0 text-[13px] text-loam-400 sm:inline">{headerArea(map.areaM2)}</span>}
         </div>
@@ -85,8 +86,8 @@ export default function MapShow(props: Props) {
         <div className="flex-1" />
         <div id="editor-header-steps" className="hidden shrink-0 md:block" />
         <div id="editor-header-mode" className="hidden shrink-0 md:block" />
-        <div className="flex-1" />
-        <div id="editor-header-actions" className="flex shrink-0 items-center gap-1 sm:gap-2" />
+        <div className="hidden flex-1 md:block" />
+        <div id="editor-header-actions" className="flex shrink-0 items-center gap-0.5 sm:gap-2" />
       </header>
       <div className="flex min-h-0 flex-1">
         <div id="editor-rail" className="hidden md:block" />
@@ -199,7 +200,7 @@ function EditorShell({ map, setMap, layers, features: initial, mapEntitlements, 
       instance.fitBounds(bbox as [number, number, number, number], { padding: 60, maxZoom: 19, duration: 600 })
     })
     instance.addControl(control, 'top-right')
-    const element = instance.getContainer().querySelector('.editor-recenter')
+    const element = instance.getContainer().querySelector('.editor-recenter-fit')
     const locate = element?.parentElement?.querySelector('.maplibregl-ctrl-geolocate')?.closest('.maplibregl-ctrl')
     if (element && locate) element.parentElement?.insertBefore(element, locate)
     return () => void instance.removeControl(control)

@@ -69,9 +69,11 @@ function GuideCard() {
   const guide = useGuide()
   const [stored, setStored] = useGuideCollapsed(editor.map.id)
   // An open panel takes the left of the map: from md up the card becomes a
-  // pill in the rail (map/editor/Rail), which opens it on demand.
-  if (!guide.data || !guide.target || (desktop && editor.activePanel != null)) return null
-  const collapsed = stored ?? !desktop
+  // pill in the rail (map/editor/Rail), which opens it on demand. On a phone
+  // the map keeps its room (Michael, 2026-12-13): the task to do shows as a
+  // dot on its tool in the bar.
+  if (!desktop || !guide.data || !guide.target || editor.activePanel != null) return null
+  const collapsed = stored ?? false
   return (
     // The start of the foot of the map from md up; on a phone, a message under the toolbar that waits behind an AI's drafts (map/layout/zones).
     <ZoneCard id="journey" zone={{ desktop: 'bottom', phone: 'top' }} priority={PRIORITY.guide} order={0} className="w-full md:w-[300px] md:shrink-0">

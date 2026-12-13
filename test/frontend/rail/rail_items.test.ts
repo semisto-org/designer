@@ -69,3 +69,7 @@ test('phone bar: the open panel and the one to do now always take a place', () =
 test('phone bar: a pinned tool that is not on the map is ignored', () => {
   assert.equal(phoneBarItems(tools, { groups: GROUPS, focus: 'observe', pinned: ['gone'] }).length, 5)
 })
+
+test('phoneBarItems: a smaller bar keeps the first tools of the step in focus', () => {
+  assert.deepEqual(ids(phoneBarItems(tools, { groups: GROUPS, focus: 'design', pinned: [], size: 4 })), ['palette', 'zones', 'project', 'layers'])
+})

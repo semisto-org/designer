@@ -205,6 +205,9 @@ html.presence-looking, html.presence-looking * { cursor: crosshair !important; }
 .editor-map .maplibregl-ctrl button.maplibregl-ctrl-compass .maplibregl-ctrl-icon::before { content: "N"; font: 700 13px/1 var(--font-sans); color: var(--color-clay-500); }
 .editor-map .editor-recenter { position: relative; overflow: visible; }
 .editor-map .editor-recenter button { border-radius: 10px; }
+/* MapLibre's `.maplibregl-ctrl-group button { display: block }` outweighs Tailwind's `grid`: centre the icons here. */
+.editor-map .editor-recenter button { display: grid; place-items: center; }
+.editor-map .editor-recenter button svg { display: block; }
 .editor-recenter-tip {
   pointer-events: none;
   position: absolute;
@@ -261,9 +264,9 @@ html.presence-looking, html.presence-looking * { cursor: crosshair !important; }
 
 /* Map editor on a phone: the tool bar and the folded drawer run along the
    bottom (map/layout/ZoneLayer publishes their height as --zone-foot), so
-   scale, weather and sources sit just above them, small, on the left: the
-   round buttons (« Passer à l'action ») keep the right. The sources fold to
-   a round (i). */
+   scale, weather and sources sit just above them, small, on the left. The
+   sources fold to a round (i). « Recentrer » stays on larger screens: on a
+   phone two fingers do it (Michael, 2026-12-13). */
 @media (max-width: 47.99rem) {
   .editor-map .maplibregl-ctrl-bottom-left,
   .editor-map .maplibregl-ctrl-bottom-right { bottom: var(--zone-foot, 4.5rem); }
@@ -278,6 +281,7 @@ html.presence-looking, html.presence-looking * { cursor: crosshair !important; }
   }
   .editor-map .maplibregl-ctrl-attrib.maplibregl-compact:not(.maplibregl-compact-show) .maplibregl-ctrl-attrib-button::before { content: "i"; }
   .editor-map[data-phone-drawer-open] [data-zone="fab"] { display: none; }
+  .editor-map .editor-recenter-fit { display: none; }
 }
 
 /* « Mettre en image »: the wand sways like a branch in the wind; the wash crosses the bar while the image is painted. */
