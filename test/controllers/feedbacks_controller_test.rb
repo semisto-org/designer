@@ -83,6 +83,32 @@ class FeedbacksControllerTest < ActionDispatch::IntegrationTest
     assert_equal "C'est réglé.", row["reply"]
   end
 
+  test "« Aller l'essayer » takes it off the bell and opens where it was written" do
+    feedback = users(:alice).feedbacks.create!(message: "Le plan", path: "/maps/#{maps(:ahinvaux).id}?panel=print")
+    feedback.update_columns(status: "done", shipped_at: Time.current)
+    sign_in_as users(:alice)
+    get "/notifications", as: :json
+    assert_equal feedback.id, response.parsed_body["shipped"].sole["id"]
+    assert_equal 1, response.parsed_body["total"]
+
+    get try_feedback_path(feedback)
+    assert_redirected_to "/maps/#{maps(:ahinvaux).id}?panel=print"
+    assert feedback.reload.shipped_seen_at
+    get "/notifications", as: :json
+    assert_empty response.parsed_body["shipped"]
+
+    get "/feedback", headers: inertia_headers
+    row = response.parsed_body.dig("props", "feedbacks").sole
+    assert_equal "/feedback/#{feedback.id}/try", row["tryUrl"]
+  end
+
+  test "someone else's feedback cannot be opened" do
+    feedback = users(:bob).feedbacks.create!(message: "Bravo")
+    sign_in_as users(:alice)
+    get try_feedback_path(feedback)
+    assert_response :not_found
+  end
+
   test "keeps the files joined besides the screenshot, and lists them for the person" do
     sign_in_as users(:alice)
     assert_enqueued_emails 1 do

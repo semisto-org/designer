@@ -1,0 +1,11 @@
+# The map editor on a phone: the drawer at the foot of the map and the tool bar.
+fr:
+  editor:
+    phone:
+      drawer:
+        title: "Sur cette carte"
+        open: "Ouvrir : projet, temps, légende"
+        close: "Refermer"
+      three_d: "3D"
+      more: "Plus"
+      all_tools: "Tous les outils"

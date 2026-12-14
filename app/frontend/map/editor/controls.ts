@@ -14,7 +14,7 @@ export class RecenterControl implements IControl {
 
   onAdd(_map: MapLibreMap): HTMLElement {
     const container = document.createElement('div')
-    container.className = 'maplibregl-ctrl maplibregl-ctrl-group editor-recenter'
+    container.className = 'maplibregl-ctrl maplibregl-ctrl-group editor-recenter editor-recenter-fit'
     const button = document.createElement('button')
     button.type = 'button'
     button.setAttribute('aria-label', this.label)

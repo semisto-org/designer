@@ -1,0 +1,18 @@
+<%= t(".hello", name: @user.display_name) %>
+
+<%= t(".intro", date: l(@feedback.created_at.to_date, format: :long)) %>
+<% if @what_changed.present? %>
+
+<%= t(".what_changed") %>
+<%= @what_changed %>
+<% end %>
+
+« <%= @feedback.message.truncate(300) %> »
+
+<%= t(".try") %> : <%= @try_url %>
+<% if @map %>
+
+<%= t(".outside", map: @map.name) %>
+<% end %>
+
+<%= t(".thanks") %> <%= t(".all") %> : <%= @feedbacks_url %>

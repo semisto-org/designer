@@ -958,6 +958,7 @@ Rails.application.routes.draw do
   # first print, and the staff page that reads them all.
   post "feedback", to: "feedbacks#create", as: :feedback
   get "feedback", to: "feedbacks#index", as: :feedbacks
+  get "feedback/:id/try", to: "feedbacks#try", as: :try_feedback, constraints: { id: /\d+/ }
   namespace :account do
     resource :replay_consent, only: :update
     resources :session_replays, only: :create

@@ -1,6 +1,7 @@
 import clsx from 'clsx'
-import { Check, ChevronUp, Ellipsis, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { router } from '@inertiajs/react'
+import { Box, Check, ChevronDown, ChevronUp, Ellipsis, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Button } from '@/components/ui/Button'
 import { IconButton } from '@/components/ui/IconButton'
 import { preload } from '@/map/panels/deferred'
@@ -8,8 +9,13 @@ import { t } from '@/lib/i18n'
 import { useEditor } from '@/map/editor/EditorContext'
 import { GuidePill } from '@/map/editor/GuidePill'
 import { STAGES, useGuide } from '@/map/editor/guide'
-import { parseExpanded, railItems } from '@/map/editor/railItems'
+import { parseExpanded, PHONE_BAR_LEFT_OUT, PHONE_BAR_SIZE, phoneBarItems, railItems } from '@/map/editor/railItems'
+import { ZoneCard } from '@/map/layout/ZoneLayer'
+import { useMapInstance } from '@/map/MapContext'
+import { getSoilState } from '@/map/soil/store'
+import { PRIORITY } from '@/map/layout/zones'
 import type { EditorPanel, PanelGroup } from '@/map/panels/registry'
+import type { MapStage } from '@/types'
 
 const GROUPS: PanelGroup[] = [...STAGES, 'share']
 const COLLAPSED_KEY = 'designer.editor.rail-collapsed'
@@ -229,56 +235,154 @@ export function EditorRail({ panels }: RailProps) {
   )
 }
 
-/** On a phone: the same tools, icons only, in a bar along the bottom of the map. */
+/**
+ * On a phone: five tools with their names along the bottom (the step in
+ * focus first, see phoneBarItems) and one « Plus » that lists every tool by
+ * step in a sheet. Never a scrolling row, never two « ••• ».
+ */
 export function EditorBar({ panels }: RailProps) {
   const editor = useEditor()
-  const nav = useRef<HTMLElement>(null)
-  const { groups, toggle, todoPanel } = useRailGroups(panels)
+  const guide = useGuide()
+  const [all, setAll] = useState(false)
+  const todoPanel = editor.canEdit && guide.target?.kind === 'item' ? guide.target.panel : null
+  const tools = panels.filter((p) => !p.hiddenFromRail)
+  // Four tools, then « 3D » (the relief page) and « Plus ».
+  const bar = phoneBarItems(tools.filter((p) => !PHONE_BAR_LEFT_OUT.includes(p.id)), {
+    groups: GROUPS, focus: editor.focusStage, pinned: [editor.activePanel, todoPanel], size: PHONE_BAR_SIZE - 1,
+  })
 
-  // Keep the open panel's button in view in the scrolling bar.
-  useEffect(() => {
-    nav.current?.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
-  }, [editor.activePanel])
+  // A panel opened from anywhere closes the list of tools.
+  useEffect(() => setAll(false), [editor.activePanel])
+  useTapOnMapCloses(all || editor.activePanel != null, () => {
+    setAll(false)
+    editor.openPanel(null)
+  })
+
+  const open = (id: string) => {
+    setAll(false)
+    editor.openPanel(editor.activePanel === id ? null : id)
+  }
 
   return (
-    <nav
-      ref={nav}
-      className="absolute inset-x-2 bottom-2 z-20 flex gap-1 overflow-x-auto rounded-xl bg-white p-1 shadow-lg ring-1 ring-loam-200"
-      aria-label={t('editor.panels_nav')}
+    <>
+      <nav
+        className="absolute inset-x-0 bottom-0 z-30 flex h-[calc(4.5rem+env(safe-area-inset-bottom,0px))] items-start gap-0.5 border-t border-loam-900/10 bg-white px-1 pb-[env(safe-area-inset-bottom,0px)] pt-1"
+        aria-label={t('editor.panels_nav')}
+      >
+        {bar.map((p) => (
+          <BarButton key={p.id} label={t(p.label)} pressed={editor.activePanel === p.id} todo={p.id === todoPanel} onPointerDown={() => preload(p.component)} onClick={() => open(p.id)}>
+            <p.icon className="h-5 w-5" aria-hidden />
+          </BarButton>
+        ))}
+        <BarButton label={t('editor.phone.three_d')} pressed={false} onClick={() => router.visit(`/maps/${editor.map.id}/relief`)}>
+          <Box className="h-5 w-5" aria-hidden />
+        </BarButton>
+        <BarButton label={t('editor.phone.more')} pressed={all} onClick={() => setAll(!all)}>
+          <Ellipsis className="h-5 w-5" aria-hidden />
+        </BarButton>
+      </nav>
+      {/* « Passer à l'action » has no round button on a phone: it waits in « Plus », with the tools of « Planter ». */}
+      {all && <AllTools panels={panels.filter((p) => !p.hiddenFromRail || p.id === 'actions')} todoPanel={todoPanel} onOpen={open} onClose={() => setAll(false)} />}
+    </>
+  )
+}
+
+/**
+ * On a phone a touch on the map puts the open panel (or « Plus ») away: the
+ * map is what the person came for (Michael, 2026-12-13). Except while the map
+ * is the tool: a shape being drawn (and the tap that ends it), the parcels
+ * picked on « Terrain », a soil point being placed.
+ */
+function useTapOnMapCloses(open: boolean, close: () => void) {
+  const editor = useEditor()
+  const instance = useMapInstance()
+  const latest = useRef({ close, panel: editor.activePanel, drawing: editor.drawing, drewAt: 0 })
+  useEffect(() => {
+    const was = latest.current.drawing
+    latest.current = { close, panel: editor.activePanel, drawing: editor.drawing, drewAt: was && !editor.drawing ? Date.now() : latest.current.drewAt }
+  })
+  useEffect(() => {
+    if (!instance || !open) return
+    const onClick = () => {
+      const { close, panel, drawing, drewAt } = latest.current
+      if (drawing || Date.now() - drewAt < 600) return
+      if (panel && MAP_IS_THE_TOOL.has(panel)) return
+      if (panel === 'soil' && getSoilState().placing) return
+      close()
+    }
+    instance.on('click', onClick)
+    return () => void instance.off('click', onClick)
+  }, [instance, open])
+}
+
+/** Panels whose work is a tap on the map. */
+const MAP_IS_THE_TOOL = new Set(['terrain'])
+
+function BarButton({ label, pressed, todo = false, onClick, onPointerDown, children }: {
+  label: string; pressed: boolean; todo?: boolean; onClick: () => void; onPointerDown?: () => void; children: ReactNode
+}) {
+  return (
+    <Button
+      variant="ghost"
+      aria-pressed={pressed}
+      onClick={onClick}
+      onPointerDown={onPointerDown}
+      className={clsx(
+        'relative h-16 min-w-0 flex-1 !flex-col !gap-1 !rounded-xl !px-0.5 !py-1 !font-medium',
+        pressed ? '!bg-prune-50 !text-prune-700' : '!text-loam-600',
+      )}
     >
-      {groups.map(({ group, items, hidden, foldable }, gi) => (
-        <div key={group} className={clsx('flex shrink-0', gi > 0 && 'border-l border-loam-100 pl-1')}>
-          {items.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              title={t(p.label)}
-              aria-label={t(p.label)}
-              aria-pressed={editor.activePanel === p.id}
-              onPointerDown={() => preload(p.component)}
-              onClick={() => editor.openPanel(editor.activePanel === p.id ? null : p.id)}
-              className={clsx(
-                'relative grid h-9 w-9 shrink-0 place-items-center rounded-lg',
-                editor.activePanel === p.id ? 'bg-prune-600 text-white' : 'text-loam-600 hover:bg-loam-100',
-              )}
-            >
-              <p.icon className="h-[18px] w-[18px]" />
-              {p.id === todoPanel && <span aria-hidden className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-humus-400" />}
-            </button>
-          ))}
-          {(hidden > 0 || foldable) && (
-            <IconButton
-              size="sm"
-              className="mt-0.5 rounded-lg"
-              label={hidden > 0 ? t('editor.rail.more', { count: hidden }) : t('editor.rail.less')}
-              onClick={() => toggle(group)}
-            >
-              {hidden > 0 ? <Ellipsis /> : <ChevronUp />}
-            </IconButton>
-          )}
+      {children}
+      <span className="line-clamp-2 max-w-full text-center text-sm leading-[1.1]">{label}</span>
+      {todo && <span aria-hidden className="absolute right-2 top-1 h-2 w-2 rounded-full bg-humus-400" />}
+    </Button>
+  )
+}
+
+/** « Plus »: every tool of the map, by step, in the phone's sheet. */
+function AllTools({ panels, todoPanel, onOpen, onClose }: { panels: EditorPanel[]; todoPanel: string | null; onOpen: (id: string) => void; onClose: () => void }) {
+  const editor = useEditor()
+  const groups = GROUPS.map((group) => ({
+    group,
+    items: panels.filter((p) => p.group === group).sort((a, b) => (a.order ?? 50) - (b.order ?? 50)),
+  })).filter((g) => g.items.length > 0)
+  return (
+    <ZoneCard id="all-tools" zone={{ desktop: 'left', phone: 'sheet' }} priority={PRIORITY.panel} className="max-h-[75%]">
+      <section aria-label={t('editor.phone.all_tools')} className="min-h-0 overflow-y-auto rounded-xl bg-white p-4 shadow-xl ring-1 ring-loam-200">
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <h2 className="text-xl">{t('editor.phone.all_tools')}</h2>
+          <IconButton size="sm" label={t('editor.phone.drawer.close')} onClick={onClose}><ChevronDown /></IconButton>
         </div>
-      ))}
-    </nav>
+        <div className="space-y-4">
+          {groups.map(({ group, items }) => (
+            <div key={group}>
+              <h3 className="mb-1.5 text-sm font-semibold text-loam-600">
+                {STAGES.includes(group as MapStage) ? t(`maps.stages.${group}`) : t('editor.rail.share')}
+              </h3>
+              <div className="grid grid-cols-3 gap-1.5">
+                {items.map((p) => (
+                  <Button
+                    key={p.id}
+                    variant="ghost"
+                    aria-pressed={editor.activePanel === p.id}
+                    onPointerDown={() => preload(p.component)}
+                    onClick={() => onOpen(p.id)}
+                    className={clsx(
+                      'relative min-h-16 !flex-col !gap-1 !rounded-xl !px-1 !py-2 !font-medium ring-1 ring-loam-100',
+                      editor.activePanel === p.id ? '!bg-prune-50 !text-prune-700' : '!text-loam-700',
+                    )}
+                  >
+                    <p.icon className="h-5 w-5" aria-hidden />
+                    <span className="line-clamp-2 text-center text-sm leading-tight">{t(p.label)}</span>
+                    {p.id === todoPanel && <span aria-hidden className="absolute right-2 top-2 h-2 w-2 rounded-full bg-humus-400" />}
+                  </Button>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+    </ZoneCard>
   )
 }
 

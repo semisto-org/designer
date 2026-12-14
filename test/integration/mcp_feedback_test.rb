@@ -54,6 +54,19 @@ class McpFeedbackTest < ActionDispatch::IntegrationTest
     assert_empty data["feedback"]
   end
 
+  test "a feedback online says what changed and where to try it, and waits in get_notifications" do
+    @mine.update_columns(status: "done", shipped_at: Time.current, shipped_commit: "abc123", shipped_note: { "fr" => "Le bouton est revenu en haut." })
+    token = personal_token(users(:alice))
+    data, = call_tool(token, "list_feedback")
+    online = data["feedback"].sole["online"]
+    assert_equal "Le bouton est revenu en haut.", online["what_changed"]
+    assert_match %r{/feedback/#{@mine.id}/try\z}, online["try_url"]
+    assert_nil online["commit"], "the commit is for Semisto's team"
+
+    data, = call_tool(token, "get_notifications")
+    assert_equal @mine.id, data["feedback_online"].sole["feedback_id"]
+  end
+
   test "joined files come with a link, and joined pictures as images" do
     @mine.files.attach(io: file_fixture("terrain.jpg").open, filename: "terrain.jpg", content_type: "image/jpeg")
     @mine.files.attach(io: file_fixture("analyse_sol.pdf").open, filename: "analyse_sol.pdf", content_type: "application/pdf")

@@ -36,6 +36,10 @@ In het menu van je account brengt **Mijn feedback** alles samen wat je ons gesch
 
 Als een feedback gepland, online of afgewezen is, of als we je antwoorden, krijg je ook een e-mail. Je kunt er rechtstreeks op antwoorden.
 
+## Als het online is
+
+De dag dat wat je ons gemeld hebt in Terranova komt, weet je het meteen, zonder iets in de gaten te houden: een groene regel in de bel, een korte e-mail en, als je de app hebt, een melding op je telefoon. Elk zegt in één zin wat er veranderd is, met een knop **Ga het uitproberen** die de pagina opent waar je was toen je het schreef, op je kaart. Gaat het over de tuin, ga dan buiten kijken: daar weet je of het echt beter is, en je kunt het ons opnieuw laten weten.
+
 ## Met je AI
 
-Heb je je AI met Terranova verbonden, dan kan ze je zeggen hoe ver je feedback staat (hulpmiddel `list_feedback`).
+Heb je je AI met Terranova verbonden, dan kan ze je zeggen hoe ver je feedback staat (hulpmiddel `list_feedback`) en welke net online gingen (hulpmiddel `get_notifications`).

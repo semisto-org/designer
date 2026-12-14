@@ -84,3 +84,19 @@ test('a zone the device does not have shows nothing', () => {
   assert.deepEqual(arrange([claim('x', 'sheet')], 'desktop').shown, {})
   assert.deepEqual(arrange([claim('y', 'left')], 'phone').shown, {})
 })
+
+test('phone: the round buttons float beside the folded drawer, and a sheet hides both', () => {
+  const action = claim('take-action', { desktop: 'bottom', phone: 'fab' })
+  const time = claim('time-strip', 'bottom')
+  const free = arrange([action, time], 'phone')
+  assert.deepEqual(free.shown.fab, ['take-action'])
+  assert.deepEqual(free.shown.bottom, ['time-strip'])
+  const covered = arrange([action, time, panel()], 'phone')
+  assert.deepEqual(covered.shown.fab, [])
+  assert.deepEqual(covered.shown.bottom, [])
+  assert.deepEqual(covered.shown.sheet, ['panel'])
+})
+
+test('desktop has no round buttons: a fab card asks for a zone it does not have', () => {
+  assert.equal(arrange([claim('fab-only', 'fab')], 'desktop').visible.has('fab-only'), false)
+})

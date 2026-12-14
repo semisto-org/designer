@@ -44,7 +44,9 @@ jobs:
           # No "force" parameter: Coolify versions that read it as a string
           # took "force=false" as true and built with --no-cache, rebuilding
           # apt packages, gems and node_modules (~1m40) on every deploy.
+          # POST: since December 2026 Coolify answers a GET on /deploy with
+          # 405 « This endpoint has changed to a POST request ».
           curl --fail-with-body --silent --show-error --max-time 60 \
-            --get "${COOLIFY_URL%/}/api/v1/deploy" \
+            --request POST "${COOLIFY_URL%/}/api/v1/deploy" \
             --data-urlencode "uuid=${COOLIFY_APP_UUID}" \
             --header "Authorization: Bearer ${COOLIFY_TOKEN}"

@@ -30,4 +30,19 @@ class FeedbackMailer < ApplicationMailer
       reply_to: Billing.contact_email,
       subject: t(".subject.#{feedback.status}")
   end
+
+  # « Ton retour est en ligne » (Feedback#ship!): what changed, in a
+  # sentence, and the link that takes the author where to try it (it also
+  # takes the line off their bell). Short: one look, then outside.
+  def shipped(feedback)
+    @feedback = feedback
+    @user = feedback.user
+    @map = feedback.map
+    @what_changed = feedback.what_changed
+    @try_url = "#{root_url.chomp('/')}#{feedback.try_path}"
+    @feedbacks_url = feedbacks_url
+    mail to: email_address_with_name(@user.email_address, @user.display_name),
+      reply_to: Billing.contact_email,
+      subject: t(".subject")
+  end
 end

@@ -334,6 +334,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_235000) do
     t.index ["map_photo_id"], name: "index_comments_on_map_photo_id"
   end
 
+  create_table "deployments", force: :cascade do |t|
+    t.string "commit", null: false
+    t.string "previous_commit"
+    t.bigint "feedback_ids", default: [], null: false, array: true
+    t.datetime "checked_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["commit"], name: "index_deployments_on_commit", unique: true
+  end
+
   create_table "document_annotations", force: :cascade do |t|
     t.bigint "map_id", null: false
     t.bigint "map_document_id", null: false
@@ -501,9 +511,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_235000) do
     t.datetime "status_changed_at"
     t.datetime "author_notified_at"
     t.bigint "handled_by_id"
+    t.datetime "shipped_at"
+    t.string "shipped_commit"
+    t.jsonb "shipped_note", default: {}, null: false
+    t.datetime "shipped_seen_at"
     t.index ["created_at"], name: "index_feedbacks_on_created_at"
     t.index ["handled_by_id"], name: "index_feedbacks_on_handled_by_id"
     t.index ["map_id"], name: "index_feedbacks_on_map_id"
+    t.index ["shipped_at"], name: "index_feedbacks_on_shipped_at"
     t.index ["status"], name: "index_feedbacks_on_status"
     t.index ["user_id"], name: "index_feedbacks_on_user_id"
   end

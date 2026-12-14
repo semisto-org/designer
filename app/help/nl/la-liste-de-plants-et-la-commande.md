@@ -5,7 +5,7 @@ category: Planter
 order: 60
 ---
 
-Zodra je planten geplaatst zijn en je plantvakken samengesteld, maakt Terranova de rekensom voor jou. Het paneel **Lijst van planten** zegt wat je moet bestellen en planten; met de groene knop **Aan de slag**, bovenaan de editor (onderaan de kaart op een telefoon), kun je het aan Semisto vragen.
+Zodra je planten geplaatst zijn en je plantvakken samengesteld, maakt Terranova de rekensom voor jou. Het paneel **Lijst van planten** zegt wat je moet bestellen en planten; met de groene knop **Aan de slag**, bovenaan de editor (onder **Meer**, onderaan het scherm, op een telefoon), kun je het aan Semisto vragen.
 
 [Het paneel Lijst van planten openen](action:panel/plant-list)
 

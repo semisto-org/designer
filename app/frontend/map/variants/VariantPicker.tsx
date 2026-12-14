@@ -3,7 +3,7 @@ import { IconButton } from '@/components/ui/IconButton'
 import { t } from '@/lib/i18n'
 import { setShownTag, useDrawingState } from '@/map/drawing/store'
 import { useEditor } from '@/map/editor/EditorContext'
-import { ZoneCard } from '@/map/layout/ZoneLayer'
+import { DrawerSummary, ZoneCard } from '@/map/layout/ZoneLayer'
 import { PRIORITY } from '@/map/layout/zones'
 import { showVariant, useShownVariant, useVariants } from './store'
 
@@ -23,6 +23,14 @@ export default function VariantPicker() {
   if (!withVariant && !tag) return null
   return (
     // The left zone while no panel is open (the panel outranks it); on a phone, in the foot of the map (map/layout/zones).
+    <>
+    {withVariant && shown && (
+      <DrawerSummary order={0} className="min-w-0">
+        <span className={`max-w-[9rem] truncate rounded-full px-2.5 py-1 text-sm font-semibold text-white ${shown.retained ? 'bg-leaf-600' : 'bg-prune-600'}`}>
+          {shown.retained ? t('variants.option_retained', { name: shown.name }) : shown.name}
+        </span>
+      </DrawerSummary>
+    )}
     <ZoneCard id="variant" zone={{ desktop: 'left', phone: 'bottom' }} priority={PRIORITY.variant} order={0} className="items-start gap-1.5">
       {withVariant && shown && (
       <div
@@ -53,5 +61,6 @@ export default function VariantPicker() {
         </div>
       )}
     </ZoneCard>
+    </>
   )
 }

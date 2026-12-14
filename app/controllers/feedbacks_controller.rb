@@ -16,6 +16,14 @@ class FeedbacksController < ApplicationController
     }
   end
 
+  # « Aller l'essayer » (bell, e-mail, phone, « Mes retours »): off the
+  # bell, then where the change can be tried.
+  def try
+    feedback = Current.user.feedbacks.find(params[:id])
+    feedback.mark_shipped_seen!
+    redirect_to feedback.try_destination, status: :see_other
+  end
+
   def create
     attributes = params.require(:feedback).permit(:message, :path, :wants_call, :sentry_replay_id, :screenshot, context: Feedback::CONTEXT_KEYS, files: [])
     feedback = Current.user.feedbacks.new(attributes.except(:screenshot, :files))

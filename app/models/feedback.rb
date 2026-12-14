@@ -17,6 +17,9 @@ class Feedback < ApplicationRecord
   # UserVoice: the loop closes with a word to the author).
   STATUSES = %w[received reviewing planned done declined].freeze
   REPLY_LIMIT = 4000
+  # « En ligne » stays on the bell until the author opens it, at most this long.
+  SHIPPED_BELL_WINDOW = 30.days
+  NOTE_LOCALES = %w[fr nl].freeze
   # Files the person joins besides the screenshot (Eric, 2026-12-12: a photo
   # of the place, a video of the bug, the PDF that would not open…).
   FILE_LIMIT = 6
@@ -60,21 +63,73 @@ class Feedback < ApplicationRecord
   scope :newest_first, -> { order(created_at: :desc, id: :desc) }
   # Still waiting for Semisto: neither done nor declined.
   scope :awaiting, -> { where(status: %w[received reviewing planned]) }
+  # « Ton retour est en ligne », still waiting on the author's bell.
+  scope :shipped_unseen, -> { where(shipped_seen_at: nil).where(shipped_at: SHIPPED_BELL_WINDOW.ago..).order(shipped_at: :desc, id: :desc) }
 
   # Semisto answers: a new status and/or a few words. With `notify`, the
   # author gets them by e-mail (FeedbackMailer.answered) when something
-  # they would care about changed. Returns false when it does not save.
+  # they would care about changed. Choosing « En ligne » here ships it as a
+  # deploy would (ship!): the bell, the phone and the e-mail with the link
+  # to try it. Returns false when it does not save.
   def answer!(status:, reply:, by:, notify: true)
     self.status = status if status.present?
     self.reply = reply.to_s.strip.presence
     return true unless changed?
     self.status_changed_at = Time.current if status_changed?
     self.handled_by = by
-    worth_telling = notify && (reply_changed? && reply.present? || status_changed? && status != "reviewing")
+    shipping = status_changed? && self.status == "done" && shipped_at.nil?
+    worth_telling = notify && (reply_changed? && self.reply.present? || status_changed? && self.status != "reviewing")
+    self.shipped_at = Time.current if shipping
     self.author_notified_at = Time.current if worth_telling
     return false unless save
-    FeedbackMailer.answered(self).deliver_later if worth_telling
+    if shipping && worth_telling
+      Feedbacks::ShippedNotice.new(self).deliver
+    elsif worth_telling
+      FeedbackMailer.answered(self).deliver_later
+    end
     true
+  end
+
+  # Production now runs `commit`, which says it answers this feedback
+  # (Feedbacks::ReleaseWatch): « En ligne », with the sentence that says
+  # what changed ({ "fr" => …, "nl" => … }), and the author hears it.
+  def ship!(note: {}, commit: nil, notify: true)
+    return false if shipped_at
+    now = Time.current
+    self.status_changed_at = now unless status == "done"
+    self.status = "done"
+    self.shipped_at = now
+    self.shipped_commit = commit.presence&.first(40)
+    self.shipped_note = note.to_h.stringify_keys.slice(*NOTE_LOCALES).transform_values { _1.to_s.strip.first(Feedbacks::ReleaseLines::NOTE_MAX) }.compact_blank
+    self.author_notified_at = now if notify
+    return false unless save
+    Feedbacks::ShippedNotice.new(self).deliver if notify
+    true
+  end
+
+  # What changed, in the reader's language: the deploy's sentence, else
+  # Semisto's reply, else nothing.
+  def what_changed(locale = I18n.locale)
+    shipped_note[locale.to_s].presence || shipped_note["fr"].presence || shipped_note.values.first.presence || reply.presence
+  end
+
+  # Where to try it: the page the person was on when they wrote, else the
+  # map, else « Mes retours ». Reached through /feedback/:id/try, which
+  # takes it off the bell.
+  def try_destination
+    path.presence || (map && "/maps/#{map.id}") || "/feedback"
+  end
+
+  def try_path = "/feedback/#{id}/try"
+
+  def mark_shipped_seen!
+    update_column(:shipped_seen_at, Time.current) if shipped_at && shipped_seen_at.nil?
+  end
+
+  # A line of the bell: « Ton retour est en ligne ».
+  def as_bell_json
+    { id:, message: message.squish.truncate(140), whatChanged: what_changed&.squish&.truncate(200), shippedAt: shipped_at.iso8601,
+      map: map && { id: map.id, name: map.name }, url: try_path }
   end
 
   def self.acceptable_file_type?(content_type)
@@ -87,7 +142,8 @@ class Feedback < ApplicationRecord
     { id:, message:, path:, createdAt: created_at.iso8601, status:, reply:,
       statusChangedAt: status_changed_at&.iso8601,
       map: map && { id: map.id, name: map.name },
-      screenshotUrl: screenshot_path, files: files_json }
+      screenshotUrl: screenshot_path, files: files_json,
+      shippedAt: shipped_at&.iso8601, whatChanged: shipped_at ? what_changed : nil, tryUrl: shipped_at ? try_path : nil }
   end
 
   def as_admin_json
@@ -97,7 +153,8 @@ class Feedback < ApplicationRecord
       screenshotUrl: screenshot_path, files: files_json,
       context: context.presence, appVersion: app_version,
       status:, reply:, statusChangedAt: status_changed_at&.iso8601, authorNotifiedAt: author_notified_at&.iso8601,
-      handledBy: handled_by&.display_name }
+      handledBy: handled_by&.display_name,
+      shippedAt: shipped_at&.iso8601, shippedCommit: shipped_commit, shippedNote: shipped_note.presence }
   end
 
   def screenshot_path
