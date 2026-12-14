@@ -19,8 +19,8 @@ export function MapCard({ map, showOwner = false, headingLevel = 'h2' }: { map: 
       <TerrainSketch map={map} className="block aspect-[16/10] w-full border-b border-dashed border-loam-200" />
       <div className="flex flex-1 flex-col gap-2.5 px-[18px] pt-3.5 pb-4">
         <Title className="truncate font-serif text-xl leading-tight font-semibold">{map.name}</Title>
-        {/* A professional's client follows their garden, not the designer's steps. */}
-        {!map.clientView && <StagePath stage={map.stage} small />}
+        {/* A Pro or Team map is a professional's project: no steps. */}
+        {!map.hidesDesignSteps && <StagePath stage={map.stage} small />}
         <PaletteStrip map={map} />
         <div className="mt-auto flex items-baseline justify-between gap-2 text-xs text-loam-500 tabular-nums">
           <span className="min-w-0 truncate">

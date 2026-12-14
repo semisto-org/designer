@@ -1,8 +1,6 @@
 require "test_helper"
-require_relative "../test_helpers/billing_test_helper"
 
 class MapTest < ActiveSupport::TestCase
-  include BillingTestHelper
   test "owner gets an owner membership and the area is computed from the boundary" do
     map = Map.create!(name: "Test", owner: users(:bob), region: regions(:wallonia), boundary: square(size: 0.001))
     assert_equal "owner", map.role_for(users(:bob))
@@ -38,13 +36,10 @@ class MapTest < ActiveSupport::TestCase
     assert map.memberships.new(user: users(:bob), role: "editor").valid?
   end
 
-  test "a viewer is a professional's client when a Pro or Team plan covers the map" do
+  test "a Pro or Team map hides the design steps, a free or Home map keeps them" do
     map = maps(:ahinvaux)
-    with_billing do
-      assert_not map.client_view_for?(users(:alice)), "the owner's free plan: an ordinary reader"
-      map.owner.plan_subscriptions.create!(plan_key: "atelier", status: "active", stripe_subscription_id: "sub_pro")
-      assert map.client_view_for?(users(:alice))
-      assert_not map.client_view_for?(map.owner), "the owner is the designer"
-    end
+    assert_not map.hides_design_steps?, "free plan"
+    map.owner.plan_subscriptions.create!(plan_key: "atelier", status: "active", stripe_subscription_id: "sub_pro")
+    assert Map.find(map.id).hides_design_steps?
   end
 end

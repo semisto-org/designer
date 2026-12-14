@@ -7,8 +7,8 @@ export type SwitcherMap = {
   name: string
   address: string | null
   stage: string
-  /** A professional's client: the design step is not shown. */
-  clientView?: boolean
+  /** A Pro or Team map: the design step is not shown. */
+  hidesDesignSteps?: boolean
   role: string | null
   teamName: string | null
   updatedAt: string

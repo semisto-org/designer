@@ -1,8 +1,6 @@
 require "test_helper"
-require_relative "../test_helpers/billing_test_helper"
 
 class QuickSwitcherControllerTest < ActionDispatch::IntegrationTest
-  include BillingTestHelper
   test "requires sign in" do
     get quick_switcher_path
     assert_response :unauthorized
@@ -60,16 +58,14 @@ class QuickSwitcherControllerTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
-  test "a professional's client gets no design step nor next task" do
+  test "a Pro map gets no design step nor next task" do
     map = maps(:ahinvaux)
     map.owner.plan_subscriptions.create!(plan_key: "atelier", status: "active", stripe_subscription_id: "sub_pro")
-    with_billing do
-      sign_in_as users(:alice)
-      get quick_switcher_path
-      assert response.parsed_body["maps"].find { _1["id"] == map.id }["clientView"]
-      get quick_switcher_map_path(map)
-      assert response.parsed_body.dig("map", "clientView")
-      assert_nil response.parsed_body["next"]
-    end
+    sign_in_as users(:michael)
+    get quick_switcher_path
+    assert response.parsed_body["maps"].find { _1["id"] == map.id }["hidesDesignSteps"]
+    get quick_switcher_map_path(map)
+    assert response.parsed_body.dig("map", "hidesDesignSteps")
+    assert_nil response.parsed_body["next"]
   end
 end
