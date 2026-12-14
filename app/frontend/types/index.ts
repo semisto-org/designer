@@ -127,8 +127,8 @@ export type MapData = {
   bbox: BBox | null
   region: RegionData
   role: MapRole | null
-  /** A professional's client (a viewer on a Pro or Team map): no design steps nor next task. */
-  clientView?: boolean
+  /** A Pro or Team map: no design steps nor next task (they guide free and Home designers). */
+  hidesDesignSteps?: boolean
   /** The team the map belongs to, if any. */
   teamId?: number | null
   ownerName: string

@@ -19,18 +19,22 @@ class MapsController < ApplicationController
     sketch = MapSketch.new(maps)
     sketches = sketch.as_json
     roles = listed_roles(maps)
+    # Pro or Team maps hide the design steps; maps share a few payers, so
+    # the plan is asked once per payer.
+    pro_plans = {}
+    hides_steps = maps.to_h { |m| [ m.id, pro_plans.fetch([ m.organization_id, m.owner_id ]) { pro_plans[[ m.organization_id, m.owner_id ]] = m.hides_design_steps? } ] }
     render inertia: "maps/index", props: {
       # teamId + teams: team maps are listed in a section per team (teams area).
       # sketch: what the card paints of the terrain (MapSketch), with its
       # outline simplified by PostGIS.
       maps: maps.map do |m|
         outline = sketch.outlines[m.id]
-        m.as_inertia(Current.user, role: roles[m.id], boundary: outline&.dig(:boundary), bbox: outline&.dig(:bbox))
+        m.as_inertia(Current.user, role: roles[m.id], boundary: outline&.dig(:boundary), bbox: outline&.dig(:bbox), hides_design_steps: hides_steps[m.id])
           .merge(teamId: m.organization_id, sketch: sketches[m.id])
       end,
       # The map I opened last opens large, with its next step (journey);
       # never opened any yet: the map changed last.
-      resume: resume_json(maps),
+      resume: resume_json(maps, hides_steps),
       # Room for a new map among my own maps, and in each of my teams (a team
       # someone pays for has its own room, whatever my own plan).
       canCreate: new_map_spaces.find(nil).can_create?,
@@ -137,12 +141,12 @@ class MapsController < ApplicationController
     end
 
     # One query for the whole list (see MapsController#index performance).
-    def resume_json(maps)
+    def resume_json(maps, hides_steps)
       return nil if maps.empty?
       opened = MapVisit.opened_at_by_map(Current.user, maps.map(&:id))
       map = maps.select { |m| opened[m.id] }.max_by { |m| opened[m.id] } || maps.first
-      # A professional's client does not get the designer's next task.
-      next_action = Journey.new(map).next_action unless map.client_view_for?(Current.user)
+      # A Pro or Team map shows no next task (Map#hides_design_steps?).
+      next_action = Journey.new(map).next_action unless hides_steps[map.id]
       { mapId: map.id, next: next_action, openedAt: opened[map.id]&.iso8601 }
     end
 

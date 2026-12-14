@@ -139,12 +139,13 @@ class Map < ApplicationRecord
     design_phase_name.presence || I18n.t("design_phases.default_name", number: (phases.maximum(:number) || 0) + 1)
   end
 
-  # A client of a professional: a viewer on a map that a Pro or Team plan
-  # covers. They follow their garden, not the designer's method, so the
-  # design steps (Observer → Planter) and the designer's next task are
-  # not shown to them (Michael, 2026-12-14).
-  def client_view_for?(user, role: role_for(user))
-    role == "viewer" && Entitlements.for_map(self).offers?
+  # The design steps (Observer → Planter) and the next task guide people
+  # designing their own place (free and Home plans). A map that a Pro or
+  # Team plan covers is a professional's project: no steps nor next task,
+  # whoever looks at it (Michael, 2026-12-14). The plan actually paid for
+  # decides, not the open beta (billing off), where everyone keeps the steps.
+  def hides_design_steps?
+    Entitlements::PLANS.fetch(Entitlements.for_map(self).plan)[:offers]
   end
 
   def role_for(user)
@@ -307,7 +308,7 @@ class Map < ApplicationRecord
 
   # A list passes what it read for all its maps at once (MapSketch#outlines):
   # parsing a detailed outline here costs about 10 ms a map.
-  def as_inertia(user = nil, role: role_for(user), boundary: geometry_geojson(:boundary), bbox: self.bbox)
+  def as_inertia(user = nil, role: role_for(user), boundary: geometry_geojson(:boundary), bbox: self.bbox, hides_design_steps: hides_design_steps?)
     {
       id:, name:, description:, address:, stage:, parcels:,
       areaM2: area_m2,
@@ -316,8 +317,8 @@ class Map < ApplicationRecord
       zoom:, bbox:,
       region: region.as_inertia,
       role:,
-      # A professional's client: no design steps nor next task (#client_view_for?).
-      clientView: client_view_for?(user, role:),
+      # A Pro or Team map: no design steps nor next task (#hides_design_steps?).
+      hidesDesignSteps: hides_design_steps,
       # The views show « Formulaires » for a team's maps only.
       teamId: organization_id,
       ownerName: owner.display_name,
