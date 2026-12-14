@@ -27,6 +27,7 @@ import { SaveIndicator } from '@/map/editor/SaveIndicator'
 import { RecenterControl } from '@/map/editor/controls'
 import { EditorBar, EditorRail } from '@/map/editor/Rail'
 import { StageStepper } from '@/map/editor/StageStepper'
+import EditorPresence from '@/collab/presence/EditorPresence'
 import { ZoneCard, ZoneLayer } from '@/map/layout/ZoneLayer'
 import { PRIORITY } from '@/map/layout/zones'
 import { installBoundary } from '@/map/layers/boundary'
@@ -83,8 +84,13 @@ export default function MapShow(props: Props) {
         </div>
         <MapViewMenu mapId={map.id} teamId={map.teamId} offerBuilder={props.offerBuilder} timeEntries={props.timeEntries} role={map.role} />
         {(map.role === 'owner' || map.role === 'editor') && !map.readOnlyByPlan && !map.archived && <SaveIndicator />}
+        {/* Who else is here, on the left: when the header runs out of room it is
+            the right end that gets cut, and these faces must never be. */}
+        <div id="editor-header-presence" className="flex shrink-0 items-center" />
         <div className="flex-1" />
-        <div id="editor-header-steps" className="hidden shrink-0 md:block" />
+        {/* The steps are also the rail's headings: on a laptop they give their
+            room to the actions (the header used to overflow up to ~1,500 px). */}
+        <div id="editor-header-steps" className="hidden shrink-0 2xl:block" />
         <div id="editor-header-mode" className="hidden shrink-0 md:block" />
         <div className="hidden flex-1 md:block" />
         <div id="editor-header-actions" className="flex shrink-0 items-center gap-0.5 sm:gap-2" />
@@ -563,6 +569,7 @@ function EditorShell({ map, setMap, layers, features: initial, mapEntitlements, 
       {editor.selected && <Inspector feature={editor.selected} />}
       {[...OVERLAYS].sort((a, b) => (a.order ?? 50) - (b.order ?? 50)).map((o) => <o.component key={o.id} />)}
       <HeaderActions />
+      <HeaderPresence />
       <HeaderSteps />
       {/* On the body and above every overlay: a message sent from the photo viewer (z-[60]) or one of its dialogs must show over it. */}
       {/* Above the foot of the map (time strip, legend), centred on the part no side card covers (ZoneLayer). */}
@@ -598,6 +605,13 @@ function HeaderActions() {
     <>{[...HEADER_ACTIONS].sort((a, b) => (a.order ?? 50) - (b.order ?? 50)).map((a) => <a.component key={a.id} />)}</>,
     target,
   )
+}
+
+/** The faces of the people on this map, in their own place in the header. */
+function HeaderPresence() {
+  const [target, setTarget] = useState<HTMLElement | null>(null)
+  useEffect(() => setTarget(document.getElementById('editor-header-presence')), [])
+  return target ? createPortal(<EditorPresence />, target) : null
 }
 
 function HeaderSteps() {
