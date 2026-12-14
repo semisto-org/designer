@@ -141,7 +141,9 @@ class MapsController < ApplicationController
       return nil if maps.empty?
       opened = MapVisit.opened_at_by_map(Current.user, maps.map(&:id))
       map = maps.select { |m| opened[m.id] }.max_by { |m| opened[m.id] } || maps.first
-      { mapId: map.id, next: Journey.new(map).next_action, openedAt: opened[map.id]&.iso8601 }
+      # A professional's client does not get the designer's next task.
+      next_action = Journey.new(map).next_action unless map.client_view_for?(Current.user)
+      { mapId: map.id, next: next_action, openedAt: opened[map.id]&.iso8601 }
     end
 
     # Map#role_for for a whole list, in two queries instead of two a map.
