@@ -56,7 +56,7 @@ Tik bovenaan de kaart op **Exporteren**:
 
 ## Wat er te doen is
 
-Naast de naam van de kaart leidt het menu **Kaart** naar de andere weergaven van het project, waaronder **Taken**: wat er nog moet gebeuren om deze tuin te laten groeien, wie het doet, en tegen wanneer. Je kunt alles lezen, en de taken afvinken die aan jou toevertrouwd zijn.
+Linksboven leidt het menu **Kaart** naar de andere weergaven van het project, waaronder **Taken**: wat er nog moet gebeuren om deze tuin te laten groeien, wie het doet, en tegen wanneer. Je kunt alles lezen, en de taken afvinken die aan jou toevertrouwd zijn.
 
 ## Het plan mee naar buiten nemen
 

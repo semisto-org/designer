@@ -11,7 +11,7 @@ Een **kaart** is in Semisto Terranova een terrein: de omtrek ervan, wat er al st
 
 Je hebt geen account nodig om je terrein te zien. Typ bovenaan de startpagina, onder **Begin met het adres van je terrein**, je adres: je perceel verschijnt op de luchtfoto, geschilderd als de eerste pagina van een notitieboek, met wat de helling, de oriëntatie en het water er al over vertellen. Tik op een naburig perceel om het toe te voegen.
 
-Om het te bewaren, typ je je e-mailadres onder **Dit notitieboek bewaren**: je account wordt aangemaakt en je krijgt een link. Open die, op dit toestel of op je telefoon, of typ de code die je ontvangen hebt: je kaart opent, al genoemd naar je gemeente (« Het terrein in Purnode »), met de omtrek getekend. Je kunt de naam wijzigen wanneer je wilt. Zonder account wordt de proef na 48 uur gewist.
+Om het te bewaren, typ je je e-mailadres onder **Dit notitieboek bewaren**: je account wordt aangemaakt en je krijgt een link. Open die, op dit toestel of op je telefoon, of typ de code die je ontvangen hebt: je kaart opent, al genoemd naar je gemeente (« Het terrein in Purnode »), met de omtrek getekend. Je kunt de naam wijzigen wanneer je wilt, via de weergave **Informatie** (menu **Kaart ▾**). Zonder account wordt de proef na 48 uur gewist.
 
 ## In vier stappen
 

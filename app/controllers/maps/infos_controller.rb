@@ -13,7 +13,10 @@ module Maps
         map: { id: @map.id, name: @map.name, role: @role, teamId: @map.organization_id,
                offerBuilder: Offer.shown_to?(@map, Current.user), timeEntries: TimeEntry.tab_for?(@map, Current.user) },
         info: MapInfo.new(@map, editor: editor?).as_inertia,
-        canEdit: editor?
+        canEdit: editor?,
+        # Only its owner renames a map (MapsController#update), here since the
+        # editor's header stopped carrying the name (Michael, 2026-12-14).
+        canRename: @role == "owner" && !@map.read_only_by_plan? && !@map.archived?
       }
     end
 

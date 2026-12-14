@@ -66,5 +66,4 @@ journeys:
     paths:
       - app/frontend/pages/maps/index.tsx
       - app/frontend/map/panels/Journey*.tsx
-      - app/frontend/map/editor/StageStepper.tsx
       - app/models/journey.rb

@@ -43,7 +43,7 @@ export const PHONE_BAR_SIZE = 5
  * 2026-12-13): the project sheet and the water sources are desk work, they
  * stay in « Plus ». Their place goes to « 3D », a link and not a panel.
  */
-export const PHONE_BAR_LEFT_OUT: ReadonlyArray<string> = ['project', 'water-sources']
+export const PHONE_BAR_LEFT_OUT: ReadonlyArray<string> = ['project', 'water-sources', 'actions']
 
 export type PhoneBarCandidate = RailCandidate & { group: string }
 

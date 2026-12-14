@@ -85,9 +85,6 @@ nl:
       rename_label: Naam van de kaart
       rename_blank: Geef je kaart een naam.
       rename_failed: De naam kon niet worden opgeslagen. Probeer het opnieuw.
-      area_ares:
-        one: "%{count} are"
-        other: "%{count} are"
       save:
         idle: Wordt meteen opgeslagen
         saving: Opslaan…
