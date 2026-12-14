@@ -86,4 +86,34 @@ class TimeEntriesControllerTest < ActionDispatch::IntegrationTest
     assert_equal "2026-12-31", props["filters"]["to"]
     refute_equal "202612-12-02", props["statement"]["period"]["from"]
   end
+
+  test "an hour carries a type of work, shared or the team's, shown on the project and the statement" do
+    animation = @team.work_types.create!(name: "Animation")
+    sign_in_as @designer
+    note(phase: "design", work_type: "communication", note: "Réunion avec la commune")
+    assert_response :created
+    assert_equal "Communication", response.parsed_body.dig("entry", "workTypeLabel")
+    note(work_type: "team:#{animation.id}")
+    entry = @designer.time_entries.last
+    assert_equal animation, entry.team_work_type
+
+    patch time_entry_path(entry), params: { time_entry: { work_type: "" } }, as: :json
+    assert_response :success
+    assert_nil entry.reload.work_type_key
+
+    note(work_type: "Inconnu")
+    assert_response :unprocessable_content
+
+    get time_entries_path, headers: inertia_headers
+    assert_equal [ "Conception", "Gestion de projet", "Réunion", "Terrain et relevés", "Chantier et plantations", "Communication", "Suivi et entretien", "Relecture par un pair", "Animation" ],
+                 response.parsed_body.dig("props", "maps").sole["workTypes"].map { _1["label"] }
+
+    get map_time_entries_path(@map), headers: inertia_headers
+    totals = response.parsed_body.dig("props", "envelopes", "workTypes")
+    assert_equal [ "Communication", nil ], totals.map { _1["label"] }
+
+    get time_statement_path(bill_to: "Semisto"), headers: inertia_headers
+    project = response.parsed_body.dig("props", "statement", "projects").sole
+    assert_equal [ { "key" => "communication", "label" => "Communication", "minutes" => 150 } ], project["workTypes"]
+  end
 end

@@ -17,7 +17,7 @@ import { EntryList } from '@/time_entries/EntryList'
 import { formatDuration, formatHours, formatShortDate, readableName } from '@/time_entries/format'
 import { BudgetSection } from '@/time_entries/BudgetSection'
 import { ExpensesSection, SharingCard } from '@/time_entries/ExpensesSection'
-import type { Catalog, Envelopes, Expense, ExpenseCatalog, ExpenseSummary, PhaseEnvelope, ProjectBudget, ProjectChoice, ProjectInvoice, TimeEntry } from '@/time_entries/types'
+import type { Catalog, Envelopes, Expense, ExpenseCatalog, ExpenseSummary, PhaseEnvelope, ProjectBudget, ProjectChoice, ProjectInvoice, TimeEntry, WorkTypeTotal } from '@/time_entries/types'
 import type { CurrentUser } from '@/types'
 import type { SketchGeometry } from '@/types/myMaps'
 
@@ -198,6 +198,8 @@ export default function ProjectTime(props: Props) {
         </section>
       )}
 
+      {envelopes.workTypes.some((w) => w.key) && <WorkTypesSection totals={envelopes.workTypes} />}
+
       <section aria-labelledby="entries" className="mt-6 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-loam-900/10 sm:p-5">
         <h2 id="entries" className="font-serif text-xl font-semibold text-prune-800">{t('time_entries.project.entries_title')}</h2>
         {entries.length === 0 ? (
@@ -289,5 +291,30 @@ function PhaseBar({ phase }: { phase: PhaseEnvelope }) {
         <HandNote tone="leaf" className="mt-1"><Clock className="mr-1 inline h-4 w-4" aria-hidden />{t('time_entries.project.remaining', { hours: formatDuration(remaining * 60) })}</HandNote>
       )}
     </li>
+  )
+}
+
+/**
+ * « À quoi le temps est allé » (Q01): the hours per type of work, every
+ * phase together, for the team only. Hours without a type close the list.
+ */
+function WorkTypesSection({ totals }: { totals: WorkTypeTotal[] }) {
+  const max = Math.max(...totals.map((w) => w.hours), 0.01)
+  return (
+    <section aria-labelledby="work-types" className="mt-6 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-loam-900/10 sm:p-5">
+      <h2 id="work-types" className="font-serif text-xl font-semibold text-prune-800">{t('time_entries.project.work_types_title')}</h2>
+      <p className="mt-1 text-sm text-loam-600">{t('time_entries.project.work_types_hint')}</p>
+      <ul className="mt-3 space-y-2">
+        {totals.map((w) => (
+          <li key={w.key ?? 'none'} className="grid grid-cols-[minmax(0,10rem)_minmax(0,1fr)_auto] items-center gap-3 text-sm">
+            <span className={w.key ? 'truncate text-loam-900' : 'truncate text-loam-500'}>{w.label ?? t('time_entries.project.work_types_none')}</span>
+            <span className="h-2 rounded-full bg-loam-100" aria-hidden>
+              <span className={w.key ? 'block h-2 rounded-full bg-leaf-500' : 'block h-2 rounded-full bg-loam-300'} style={{ width: `${Math.max(2, (w.hours / max) * 100)}%` }} />
+            </span>
+            <span className="font-semibold tabular-nums text-loam-800">{formatHours(w.hours)}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }

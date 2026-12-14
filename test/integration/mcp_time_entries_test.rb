@@ -139,4 +139,21 @@ class McpTimeEntriesTest < ActionDispatch::IntegrationTest
     assert error
     assert_empty @map.project_invoices
   end
+
+  test "an hour noted by the AI carries a type of work, read back per type" do
+    @map.organization.work_types.create!(name: "Animation")
+    data, error = call_tool(@designer, "record_time_entries", { lines: [
+      { map_id: @map.id, worked_on: Date.current.iso8601, hours: 1.5, phase: "design", work_type: "communication" },
+      { map_id: @map.id, worked_on: Date.current.iso8601, hours: 1, phase: "design", work_type: "Animation" },
+      { map_id: @map.id, worked_on: Date.current.iso8601, hours: 1, phase: "design", work_type: "Pique-nique" }
+    ] })
+    refute error, data
+    assert_equal [ "Communication", "Animation" ], data["created"].map { _1["work_type"] }
+    assert_equal 1, data["rejected"].size
+
+    data, error = call_tool(@designer, "list_time_entries", { map_id: @map.id })
+    refute error, data
+    assert_equal({ "Communication" => 1.5, "Animation" => 1.0 }, data["by_work_type"].to_h { [ _1["work_type"], _1["hours"] ] })
+    assert_includes data["work_types"], "Animation"
+  end
 end

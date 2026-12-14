@@ -29,7 +29,7 @@ module Mcp
           return client(map) if ProjectExpense.client_view?(map, user)
           raise ToolError, t("errors.time_not_allowed") unless TimeEntry.shown_to?(map, user)
           raise ToolError, t("errors.time_plan") unless TimeEntry.enabled_for?(map)
-          all = map.time_entries.includes(:user).to_a
+          all = map.time_entries.includes(:user, :team_work_type).to_a
           envelopes = TimeEntry::Envelopes.new(map, entries: all)
           listed = within(all, from, to)
           {
@@ -38,6 +38,8 @@ module Mcp
             phases: envelopes.phases.map { phase_json(_1) },
             totals: envelopes.totals.transform_keys { _1.to_s.underscore },
             people: envelopes.people.map { { name: _1[:name], hours: _1[:hours], billable_hours: _1[:billableHours], km: _1[:km], trips: _1[:trips], by_phase: _1[:byPhase] } },
+            by_work_type: envelopes.work_types.map { { work_type: _1[:label], hours: _1[:hours], billable_hours: _1[:billableHours], by_phase: _1[:byPhase] } },
+            work_types: TimeEntry.work_types_for(map).map { _1[:label] },
             entries: listed.sort_by { [ _1.worked_on, _1.id ] }.reverse.first(MAX_ENTRIES).map { entry_json(_1, person: true) },
             entries_count: listed.size,
             expenses: map.project_expenses.includes(:user).order(spent_on: :desc, id: :desc).map { expense_json(_1, person: true) },
@@ -107,7 +109,7 @@ module Mcp
 
         def mine(from, to)
           from ||= Date.current.beginning_of_month unless to
-          scope = user.time_entries.includes(:map)
+          scope = user.time_entries.includes(:map, :team_work_type)
           listed = within(scope.to_a, from, to)
           {
             url: "#{origin}/time_entries",
@@ -118,7 +120,7 @@ module Mcp
               { bill_to:, hours: (entries.sum(&:minutes) / 60.0).round(2), km: entries.sum { _1.trip_km.to_f }.round(1),
                 statement_url: "#{origin}/time_entries/statement?#{{ bill_to: }.compact.to_query}" }
             end,
-            projects: TimeEntry.maps_for(user).map { { map_id: _1.id, name: _1.name, team: _1.organization&.name, default_phase: TimeEntry.default_phase(_1, user) } },
+            projects: TimeEntry.maps_for(user).map { { map_id: _1.id, name: _1.name, team: _1.organization&.name, default_phase: TimeEntry.default_phase(_1, user), work_types: TimeEntry.work_types_for(_1).map { |w| w[:label] } } },
             phases: TimeEntry::PHASES, non_billable_reasons: TimeEntry::NON_BILLABLE_REASONS
           }
         end
@@ -137,7 +139,7 @@ module Mcp
 
         def entry_json(entry, person: false, project: false)
           {
-            id: entry.id, worked_on: entry.worked_on.iso8601, hours: entry.hours, phase: entry.phase,
+            id: entry.id, worked_on: entry.worked_on.iso8601, hours: entry.hours, phase: entry.phase, work_type: entry.work_type_label,
             billable: entry.billable, non_billable_reason: entry.non_billable_reason, note: entry.note,
             bill_to: entry.bill_to, trip_km: entry.trip_km&.to_f, trip_from: entry.trip_from, trip_to: entry.trip_to,
             status: entry.status, invoice_number: entry.invoice_number,

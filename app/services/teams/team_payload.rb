@@ -17,6 +17,7 @@ module Teams
         members: members,
         maps: maps,
         billing: billing,
+        workTypes: work_types,
         maxNameLength: Organization::NAME_MAX_LENGTH
       }
       data[:invitations] = invitations if admin?
@@ -72,6 +73,15 @@ module Teams
           planName: I18n.t("account.plan_names.#{plan}"),
           maxMaps: Entitlements::PLANS.fetch(plan)[:max_maps],
           mapsCount: team_maps.size
+        }
+      end
+
+      # « Types de travail »: the shared eight, then the team's own (archived
+      # ones only for admins, who may offer them again).
+      def work_types
+        {
+          base: TimeEntry::WORK_TYPES.map { { key: _1, label: I18n.t("time_entries.work_types.#{_1}") } },
+          team: @team.work_types.ordered.reject { _1.archived? && !admin? }.map(&:as_json)
         }
       end
 

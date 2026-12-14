@@ -21,6 +21,7 @@ module Mcp
                 worked_on: { type: "string", format: "date", description: :worked_on },
                 hours: { type: "number", exclusiveMinimum: 0, maximum: 24, multipleOf: 0.25, description: :time_hours },
                 phase: { type: "string", enum: TimeEntry::PHASES, description: :time_phase },
+                work_type: { type: "string", maxLength: 60, description: :time_work_type },
                 billable: { type: "boolean", default: true, description: :time_billable },
                 non_billable_reason: { type: "string", enum: TimeEntry::NON_BILLABLE_REASONS, description: :time_reason },
                 note: { type: "string", maxLength: 1_000, description: :time_note },
@@ -57,7 +58,7 @@ module Mcp
           raise ToolError, t("errors.nothing_written", details: rejected.first(10).map { |r| "##{r[:index]} : #{r[:error]}" }.join(" ; "))
         end
         {
-          created: created.map { { id: _1.id, map_id: _1.map_id, worked_on: _1.worked_on.iso8601, hours: _1.hours, phase: _1.phase, billable: _1.billable, trip_km: _1.trip_km&.to_f, bill_to: _1.bill_to }.compact },
+          created: created.map { { id: _1.id, map_id: _1.map_id, worked_on: _1.worked_on.iso8601, hours: _1.hours, phase: _1.phase, work_type: _1.work_type_label, billable: _1.billable, trip_km: _1.trip_km&.to_f, bill_to: _1.bill_to }.compact },
           rejected:, url: "#{origin}/time_entries", next_step: t("notes.time_written")
         }
       end
@@ -69,7 +70,8 @@ module Mcp
             map:, source: "mcp", worked_on: line["worked_on"], minutes: (line["hours"].to_f * 60).round, phase: line["phase"],
             billable:, non_billable_reason: billable ? nil : (line["non_billable_reason"] || "other"),
             note: line["note"], bill_to: line.key?("bill_to") ? line["bill_to"] : TimeEntry.default_bill_to(map, user),
-            trip_km: line["trip_km"], trip_from: line["trip_from"], trip_to: line["trip_to"]
+            trip_km: line["trip_km"], trip_from: line["trip_from"], trip_to: line["trip_to"],
+            work_type_key: line["work_type"]
           }
         end
 

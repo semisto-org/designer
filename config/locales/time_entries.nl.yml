@@ -13,6 +13,15 @@ nl:
       implementation: Uitvoering
     phase_hints:
       commercial: "Voor de offerte aanvaard is: het bezoek, de offerte."
+    work_types:
+      conception: Ontwerpwerk
+      project_management: Projectbeheer
+      meeting: Vergadering
+      site_survey: Terrein en opmetingen
+      works: Werf en aanplanting
+      communication: Communicatie
+      follow_up: Opvolging en onderhoud
+      peer_review: Collegiale nalezing
     reasons:
       offered: Aangeboden
       travel: Verplaatsing
@@ -32,6 +41,9 @@ nl:
       duration: Duur
       duration_hint: 2,5 = 2 u 30
       phase: Fase
+      work_type: Soort werk
+      work_type_none: Niet opgegeven
+      work_type_hint: Wat je in deze uren gedaan hebt, in welke fase ook.
       billable: Factureerbaar
       not_billable: Niet factureerbaar
       reason: Waarom?
@@ -117,6 +129,9 @@ nl:
       km_no_envelope: "%{km} km"
       out_of_offer: Buiten de offerte
       people_title: Wie wat gedaan heeft
+      work_types_title: Waar de tijd naartoe ging
+      work_types_hint: De uren per soort werk, over alle fasen heen. Alleen het team ziet deze tabel.
+      work_types_none: Zonder soort
       people_who: Persoon
       phases_title: De fasen van het project
       people_hours: Uren
@@ -354,6 +369,7 @@ nl:
       offer: offerte %{version}
       date: Dag
       phase: Fase
+      work_type: Soort
       what: Wat er gedaan is
       hours: Uren
       km: Km
@@ -390,6 +406,7 @@ nl:
         worked_on: De dag
         minutes: De duur
         phase: De fase
+        work_type: Het soort werk
         non_billable_reason: De reden
         trip_km: Het aantal kilometers
       project_expense:

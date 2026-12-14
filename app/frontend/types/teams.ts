@@ -63,6 +63,8 @@ export type TeamBilling = {
   mapsCount?: number
 }
 
+export type TeamWorkType = { id: number; key: string; name: string; archived: boolean; hours: number }
+
 export type TeamPageProps = {
   team: { id: number; name: string; role: TeamRole; createdAt: string; logoUrl: string | null }
   /** « Collègue IA » (TeamAgent), once Semisto opened the module for the team; `name` null until an admin introduced her. */
@@ -71,6 +73,8 @@ export type TeamPageProps = {
   maps: TeamMap[]
   maxNameLength: number
   billing: TeamBilling
+  /** « Types de travail » of noted hours: the shared five, then the team's own (archived ones for admins only). */
+  workTypes: { base: { key: string; label: string }[]; team: TeamWorkType[] }
   /** Admins only. */
   invitations?: TeamInvitation[]
 }

@@ -190,7 +190,11 @@ export function EntryList({ entries, userId, show, projects, catalog, billToSugg
                       <span className="truncate">{who}</span>
                     </span>
                     <div className="min-w-0 text-sm text-loam-600 [grid-area:note]">
-                      {!monthPhase && <span className="text-loam-500">{t(`time_entries.phases.${entry.phase}`)}{entry.note ? ' · ' : ''}</span>}
+                      {(() => {
+                        // « Design · Communication »: the phase (unless the month names it) and the type of work.
+                        const prefix = [!monthPhase && t(`time_entries.phases.${entry.phase}`), entry.workTypeLabel].filter(Boolean).join(' · ')
+                        return prefix ? <span className="text-loam-500">{prefix}{entry.note ? ' · ' : ''}</span> : null
+                      })()}
                       {entry.note}
                       {!entry.billable && <Pill tone="humus" className="ml-1.5 align-baseline">{t(`time_entries.reasons.${entry.nonBillableReason ?? 'other'}`)}</Pill>}
                       {entry.billTo && show === 'project' && <span className="text-loam-500"> · {entry.billTo}</span>}

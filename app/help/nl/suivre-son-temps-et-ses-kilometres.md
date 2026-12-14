@@ -12,6 +12,7 @@ De offerte heeft uren geschat; « Uren en uitgaven » toont hoe het echt loopt. 
 Open via je avatar **Mijn uren**, of het tabblad **Uren en uitgaven** van een project. Alles is vooraf ingevuld: de fase waarin je zat, wie je die uren betaalt, je gewone rit naar die plek. Meestal hoef je alleen de duur te typen: « 2,5 » voor 2 u 30, per kwartier.
 
 - **De fase**: « Commercieel » voor de tijd vóór de offerte aanvaard werd (het bezoek, de offerte zelf), dan voorontwerp, ontwerp en uitvoering, zoals in de offerte.
+- **De soort werk**: wat je in die uren gedaan hebt, in welke fase ook: ontwerpwerk, projectbeheer, vergadering, terrein en opmetingen, werf en aanplanting, communicatie, opvolging en onderhoud, of collegiale nalezing. Een communicatievergadering tijdens het ontwerp noteer je als « Ontwerp · Communicatie ». Het is optioneel. Je team kan eigen soorten toevoegen op zijn pagina (**Teams**, dan **Soorten werk**): alleen de admins voegen ze toe of archiveren ze, en een gearchiveerde soort blijft op de uren die ze dragen.
 - **Niet factureerbaar**: uren die je noteert zonder ze te factureren. Kies waarom: aangeboden, verplaatsing of andere, en leg het in twee woorden uit. Je hoeft niet te zeggen dat je het budget overschrijdt: Terranova berekent het en meldt het je.
 - **De rit**: vink « Ik heb een rit gemaakt » aan en noteer de kilometers heen en terug, van waar je vertrok en waar je heen ging. Terranova onthoudt je gewone rit naar elke plek.
 - **Gefactureerd aan**: Semisto, een andere organisatie… Je overzicht wordt per ontvanger voorbereid.
@@ -20,7 +21,7 @@ Kom je terug van een terreinbezoek? Noteer het nog dezelfde dag: de tijd die je 
 
 ## Hoe ver het project staat
 
-Het tabblad **Uren en uitgaven** toont elke fase naast het **urenbudget** van de aanvaarde versie van de offerte: één budget per fase, gedeeld door het hele team. De balk vult zich met de factureerbare uren, gearceerd voor de andere; hij wordt rood als de fase haar budget overschrijdt. De afgelegde kilometers lees je naast de voorziene kilometers. Verderop geeft **Wie wat gedaan heeft** de uren en de ritten van ieder, fase per fase.
+Het tabblad **Uren en uitgaven** toont elke fase naast het **urenbudget** van de aanvaarde versie van de offerte: één budget per fase, gedeeld door het hele team. De balk vult zich met de factureerbare uren, gearceerd voor de andere; hij wordt rood als de fase haar budget overschrijdt. De afgelegde kilometers lees je naast de voorziene kilometers. Verderop geeft **Wie wat gedaan heeft** de uren en de ritten van ieder, fase per fase, en **Waar de tijd naartoe ging** de uren per soort werk. Alleen het team ziet deze tabel.
 
 Nog geen budget? Markeer een versie van de offerte als « aanvaard » in het tabblad **Offerte**.
 
@@ -53,7 +54,7 @@ Onderaan het tabblad opent **Tonen aan de klant** een pagina « Voortgang van he
 
 ## Je factuur voorbereiden
 
-Bovenaan **Mijn uren** zegt een kaart per ontvanger wat je nog moet factureren. **Mijn overzicht voorbereiden** opent je **prestatieoverzicht**: de uren project per project en fase per fase, je ritten, en ter herinnering de uren die je niet factureert. Kies de periode, druk het dan af of bewaar het als pdf om het bij de factuur te voegen die je in je eigen tool maakt.
+Bovenaan **Mijn uren** zegt een kaart per ontvanger wat je nog moet factureren. **Mijn overzicht voorbereiden** opent je **prestatieoverzicht**: de uren project per project en fase per fase, met hun soort werk, je ritten, en ter herinnering de uren die je niet factureert. Kies de periode, druk het dan af of bewaar het als pdf om het bij de factuur te voegen die je in je eigen tool maakt.
 
 Het overzicht is geen factuur: er staat geen tarief of btw op. In België vertrekt je wettelijke factuur via Peppol vanuit je facturatiesoftware; het overzicht gaat ermee mee.
 

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_12_233000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_12_235000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -2269,9 +2269,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_233000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "external_ref"
+    t.string "work_type"
+    t.bigint "team_work_type_id"
     t.index ["map_id", "external_ref"], name: "index_time_entries_on_map_id_and_external_ref", unique: true, where: "(external_ref IS NOT NULL)"
     t.index ["map_id", "worked_on"], name: "index_time_entries_on_map_id_and_worked_on"
     t.index ["map_id"], name: "index_time_entries_on_map_id"
+    t.index ["team_work_type_id"], name: "index_time_entries_on_team_work_type_id"
     t.index ["user_id", "worked_on"], name: "index_time_entries_on_user_id_and_worked_on"
     t.index ["user_id"], name: "index_time_entries_on_user_id"
   end
@@ -2324,6 +2327,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_233000) do
     t.datetime "updated_at", null: false
     t.index "map_id, lower((name)::text)", name: "index_water_sources_on_map_and_name", unique: true
     t.index ["map_id"], name: "index_water_sources_on_map_id"
+  end
+
+  create_table "work_types", force: :cascade do |t|
+    t.bigint "organization_id", null: false
+    t.string "name", null: false
+    t.integer "position", default: 0, null: false
+    t.datetime "archived_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "organization_id, lower((name)::text)", name: "index_work_types_on_organization_and_name", unique: true
+    t.index ["organization_id"], name: "index_work_types_on_organization_id"
   end
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
@@ -2599,6 +2613,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_233000) do
   add_foreign_key "territory_items", "users", column: "decided_by_id", on_delete: :nullify
   add_foreign_key "time_entries", "maps", on_delete: :cascade
   add_foreign_key "time_entries", "users", on_delete: :cascade
+  add_foreign_key "time_entries", "work_types", column: "team_work_type_id", on_delete: :nullify
   add_foreign_key "users", "map_publications", column: "source_publication_id", on_delete: :nullify
   add_foreign_key "water_sources", "maps"
+  add_foreign_key "work_types", "organizations", on_delete: :cascade
 end

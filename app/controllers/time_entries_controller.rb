@@ -12,7 +12,7 @@ class TimeEntriesController < ApplicationController
 
   def index
     month = month_param
-    entries = Current.user.time_entries.where(worked_on: month.all_month).includes(:map, :user).order(worked_on: :desc, id: :desc)
+    entries = Current.user.time_entries.where(worked_on: month.all_month).includes(:map, :user, :team_work_type).order(worked_on: :desc, id: :desc)
     maps = TimeEntry.maps_for(Current.user)
     render inertia: "time_entries/index", props: {
       month: month.strftime("%Y-%m"), today: Date.current.iso8601,
@@ -31,6 +31,7 @@ class TimeEntriesController < ApplicationController
     return deny unless map && writable?(map)
     entry = Current.user.time_entries.new(time_entry_params.merge(map:, source: source_param))
     entry.bill_to ||= TimeEntry.default_bill_to(map, Current.user) unless time_entry_params.key?(:bill_to)
+    assign_work_type(entry)
     if entry.save
       render json: { entry: entry.as_json }, status: :created
     else
@@ -46,7 +47,9 @@ class TimeEntriesController < ApplicationController
       @entry.map = map
     end
     return deny unless writable?(@entry.map)
-    if @entry.update(attributes)
+    @entry.assign_attributes(attributes)
+    assign_work_type(@entry)
+    if @entry.save
       render json: { entry: @entry.as_json }
     else
       render_errors @entry
