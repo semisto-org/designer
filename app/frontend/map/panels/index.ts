@@ -10,7 +10,6 @@ import type { EditorPanel, EditorSlot, InspectorSection } from '@/map/panels/reg
 import CollabOverlay from '@/collab/CollabOverlay'
 import { DiscussionsIcon } from '@/collab/DiscussionsIcon'
 import ShareButton from '@/collab/ShareButton'
-import EditorPresence from '@/collab/presence/EditorPresence'
 import PresenceOverlay from '@/collab/presence/PresenceOverlay'
 import ChatToggle from '@/collab/chat/ChatToggle'
 import EditorNotificationBell from '@/collab/chat/EditorNotificationBell'
@@ -161,7 +160,6 @@ export const INSPECTOR_SECTIONS: InspectorSection[] = [
 export const HEADER_ACTIONS: EditorSlot[] = [
   { id: 'take-action', component: TakeActionButton, order: 78 },
   { id: 'share', component: ShareButton, order: 80 },
-  { id: 'presence', component: EditorPresence, order: 77 },
   { id: 'chat', component: ChatToggle, order: 79 },
   { id: 'read-only-notice', component: ReadOnlyNotice, order: 5 },
   { id: 'help', component: HelpAction, order: 95 },

@@ -43,8 +43,8 @@ export function SaveIndicator() {
         )}
       >
         <Icon className={clsx('h-4 w-4', state === 'saving' && 'animate-spin')} aria-hidden />
-        <span className={clsx(state === 'failed' ? 'inline' : 'hidden lg:inline')}>{label}</span>
-        {state !== 'failed' && <span className="sr-only lg:hidden">{label}</span>}
+        <span className={clsx(state === 'failed' ? 'inline' : 'hidden 2xl:inline')}>{label}</span>
+        {state !== 'failed' && <span className="sr-only 2xl:hidden">{label}</span>}
       </span>
     </Tooltip>
   )

@@ -29,7 +29,7 @@ export function whereLabel(page: string, device?: 'phone' | null) {
  * their cursor (from the map), or join them on the view they are on.
  * Joins the map's presence for the page (`page`: « map », « palette »…).
  */
-export function PresenceAvatars({ mapId, page, selectedName }: { mapId: number; page: string; selectedName?: (peer: Peer) => string | null }) {
+export function PresenceAvatars({ mapId, page, selectedName, menuAlign = 'right' }: { mapId: number; page: string; selectedName?: (peer: Peer) => string | null; menuAlign?: 'left' | 'right' }) {
   const userId = usePage<SharedProps>().props.currentUser?.id
   useEffect(() => (userId == null ? undefined : joinPresence(mapId, page, userId)), [mapId, page, userId])
   const { peers, following, cursors } = usePresence()
@@ -83,7 +83,7 @@ export function PresenceAvatars({ mapId, page, selectedName }: { mapId: number; 
       {hidden > 0 && <span className="ml-1.5 text-sm text-loam-500">{t('live.presence.more', { count: hidden })}</span>}
 
       {peer && (
-        <div role="menu" className="absolute right-0 top-full z-50 mt-2 w-64 rounded-xl bg-white p-1.5 text-sm shadow-lg ring-1 ring-loam-900/10">
+        <div role="menu" className={clsx('absolute top-full z-50 mt-2 w-64', menuAlign === 'left' ? 'left-0' : 'right-0', 'rounded-xl bg-white p-1.5 text-sm shadow-lg ring-1 ring-loam-900/10')}>
           <div className="flex items-center gap-2.5 px-2.5 py-2">
             <span className="block rounded-full p-0.5" style={{ backgroundColor: colorFor(peer.user.id) }}>
               <Avatar name={peer.user.name} url={peer.user.avatarUrl} className="h-8 w-8 ring-1 ring-white" />
