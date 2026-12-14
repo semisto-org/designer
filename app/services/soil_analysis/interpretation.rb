@@ -58,6 +58,12 @@ module SoilAnalysis
     # The parameters that get a band, in the order of the compare table.
     BANDED = FIELDS.select { |_, f| f[:low_below] }.keys.freeze
     BANDS = %w[low ok high].freeze
+    # Amounts whose « ok » band starts with the references' « conseillé »
+    # class, just enough: in the lower third of the band, the reading says
+    # « tout juste » rather than « correct » (a soil scientist's review of
+    # the Lautenne deliverable, 2026-12-14: 4.8 % organic matter sits
+    # between too little and just right, and that nuance matters).
+    EDGE_KEYS = %w[organic_matter_pct p_mg_100g k_mg_100g mg_mg_100g cec_meq_100g].freeze
 
     module_function
 
@@ -71,15 +77,24 @@ module SoilAnalysis
       end
     end
 
+    # "low" when an amount is in the « ok » band but in its lower third, else nil.
+    def edge(key, value)
+      spec = FIELDS[key]
+      return nil unless EDGE_KEYS.include?(key) && band(key, value) == "ok" && spec[:high_above]
+      "low" if value < spec[:low_below] + (spec[:high_above] - spec[:low_below]) / 3.0
+    end
+
     # The reading of one sample:
-    #   { parameters: [{ key:, value:, unit:, band:, explanation:, sources:, lowBelow:, highAbove: }], texture: { key:, name:, description, sand:, silt:, clay: } | nil }
+    #   { parameters: [{ key:, value:, unit:, band:, edge:, explanation:, sources:, lowBelow:, highAbove: }], texture: { key:, name:, description, sand:, silt:, clay: } | nil }
     def for(sample)
       results = sample.results.to_h
       parameters = BANDED.filter_map do |key|
         value = results[key]
         next unless value.is_a?(Numeric)
         band = band(key, value)
-        { key:, value:, unit: FIELDS[key][:unit], band:, explanation: I18n.t("soil.interpretation.#{key}.#{band}"), sources: sources(key),
+        edge = edge(key, value)
+        { key:, value:, unit: FIELDS[key][:unit], band:, edge:,
+          explanation: I18n.t("soil.interpretation.#{key}.#{edge ? "ok_#{edge}" : band}"), sources: sources(key),
           # The band limits, for a gauge that shows where the value sits.
           lowBelow: FIELDS[key][:low_below], highAbove: FIELDS[key][:high_above] }
       end

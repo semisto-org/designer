@@ -1,13 +1,14 @@
 import { Head, Link } from '@inertiajs/react'
 import type { Situation } from '@/public_maps/situation'
 import clsx from 'clsx'
-import { Box, Camera, Download, ExternalLink, FileText, FlaskConical, Footprints, Leaf, Lock, Map as MapIcon, Play, ShoppingBasket } from 'lucide-react'
+import { Box, Camera, Download, ExternalLink, FileText, FlaskConical, Footprints, House, Leaf, Lock, Map as MapIcon, Play, ShoppingBasket } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Logo } from '@/components/Logo'
 import { HandNote } from '@/components/ui/HandNote'
 import { Pill } from '@/components/ui/Pill'
 import { formatDate } from '@/collab/time'
 import { DocumentIcon } from '@/documents/DocumentIcon'
+import { HomePage, type HomeStep } from '@/deliverables/HomePage'
 import { PhotoViewer } from '@/deliverables/PhotoViewer'
 import { SoilPage } from '@/deliverables/SoilPage'
 import { HarvestPage, PalettePage, PlantSheet, type PlantFocus } from '@/deliverables/PlantPages'
@@ -24,21 +25,23 @@ import { localeTag } from '@/lib/locale'
 /**
  * The client deliverable (/livrable/:token): the project's whole file, read
  * like the last pages of a field notebook, one page at a time (Michael,
- * 2026-12-01): the plan, full screen; the plant palette and the harvest
+ * 2026-12-01). It opens on « Bienvenue », which says what the file holds and
+ * in what order to read it (a client's review, 2026-12-14); then the plan,
+ * full screen; the plant palette and the harvest
  * calendar of the plants it shows; then the documents, photos, videos and
  * soil analyses the team marked for the client, read live. The plan stays
  * mounted under the other pages, so that « Voir sur le plan » flies there at
  * once. A numbered plant opens its sheet (this plant, its variety, its
  * species); so does a line of the palette or the calendar.
  */
-const PAGES = ['map', 'palette', 'harvest', 'documents', 'photos', 'soil'] as const
+const PAGES = ['home', 'map', 'palette', 'harvest', 'documents', 'photos', 'soil'] as const
 type Page = (typeof PAGES)[number]
 // The addresses of the one-page deliverable (#plan, #sol) still open the right page.
 const OLD_ANCHORS: Record<string, Page> = { plan: 'map', sol: 'soil' }
 
 function pageOf(hash: string): Page {
   const id = hash.replace(/^#/, '').split('/')[0]
-  return (PAGES as readonly string[]).includes(id) ? (id as Page) : OLD_ANCHORS[id] ?? 'map'
+  return (PAGES as readonly string[]).includes(id) ? (id as Page) : OLD_ANCHORS[id] ?? 'home'
 }
 
 /** The soil point a page address names (#soil/12), or null. */
@@ -50,12 +53,15 @@ function soilOf(hash: string): number | null {
 export default function DeliverableShow(props: DeliverableProps) {
   const { map, contents, plants } = props
   const [openPhoto, setOpenPhoto] = useState<number | null>(null)
+  // The photo left pinned at its dot on the plan by « Voir sur le plan ».
+  const [pinnedPhoto, setPinnedPhoto] = useState<number | null>(null)
+  const unpin = useCallback(() => setPinnedPhoto(null), [])
   const [plan, setPlan] = useState<MapLibreMap | null>(null)
   // The variant the plan is showing, so that the 3D view and the plant pages open on it.
   const [variantId, setVariantId] = useState<number | null>(() => props.variants?.[0]?.id ?? null)
   const [situation, setSituation] = useState<Situation>('project')
   const [focus, setFocus] = useState<PlantFocus | null>(null)
-  const [page, setPage] = useState<Page>(() => (typeof window === 'undefined' ? 'map' : pageOf(window.location.hash)))
+  const [page, setPage] = useState<Page>(() => (typeof window === 'undefined' ? 'home' : pageOf(window.location.hash)))
   const [soilId, setSoilId] = useState<number | null>(() => (typeof window === 'undefined' ? null : soilOf(window.location.hash)))
 
   useEffect(() => { track('deliverable_view') }, [])
@@ -68,7 +74,7 @@ export default function DeliverableShow(props: DeliverableProps) {
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
   const go = useCallback((next: Page, soil: number | null = null) => {
-    const hash = next === 'map' ? '' : soil != null ? `#${next}/${soil}` : `#${next}`
+    const hash = next === 'home' ? '' : soil != null ? `#${next}/${soil}` : `#${next}`
     if (window.location.hash !== hash) window.history.pushState(null, '', `${window.location.pathname}${window.location.search}${hash}`)
     setPage(next)
     setSoilId(soil)
@@ -89,12 +95,15 @@ export default function DeliverableShow(props: DeliverableProps) {
 
   const onPlant = useCallback((id: number) => {
     const plant = props.growth?.plants.find((p) => p.id === id)
-    if (plant) setFocus({ kind: 'plant', plant })
-  }, [props.growth])
+    if (!plant) return
+    const feature = props.features?.features.find((f) => f.properties?.id === id)
+    setFocus({ kind: 'plant', plant, ownName: ownPlantName(feature?.properties?.name, plant.number, plant.name) })
+  }, [props.growth, props.features])
 
   const hasPlants = plants != null && plants.groups.length > 0
   const hasHarvest = hasPlants && plants.groups.some((g) => g.rows.some((r) => r.harvestMonths.length > 0))
   const pages = ([
+    { id: 'home', label: t('deliverables.page.nav.home'), icon: House, shown: true },
     { id: 'map', label: t('deliverables.page.nav.plan'), icon: MapIcon, shown: true },
     { id: 'palette', label: t('deliverables.page.nav.palette'), icon: Leaf, shown: hasPlants },
     { id: 'harvest', label: t('deliverables.page.nav.harvest'), icon: ShoppingBasket, shown: hasHarvest },
@@ -102,7 +111,8 @@ export default function DeliverableShow(props: DeliverableProps) {
     { id: 'photos', label: t('deliverables.page.nav.photos'), icon: Camera, shown: contents.photos.length > 0 },
     { id: 'soil', label: t('deliverables.page.nav.soil'), icon: FlaskConical, shown: contents.soilSamples.length > 0 },
   ] as const).filter((p) => p.shown)
-  const current: Page = pages.some((p) => p.id === page) ? page : 'map'
+  const current: Page = pages.some((p) => p.id === page) ? page : 'home'
+  const steps = pages.map((p) => p.id).filter((id): id is HomeStep => id !== 'home')
   const located = contents.photos.some((p) => p.lat != null) || contents.soilSamples.some((s) => s.lat != null)
   const outdoors = located && (
     <div className="flex flex-col gap-2 rounded-2xl bg-leaf-50 p-4 md:flex-row md:items-center md:gap-4">
@@ -145,7 +155,7 @@ export default function DeliverableShow(props: DeliverableProps) {
             {pages.map((p) => (
               <a
                 key={p.id}
-                href={p.id === 'map' ? '#map' : `#${p.id}`}
+                href={p.id === 'home' ? '#' : `#${p.id}`}
                 onClick={(e) => { e.preventDefault(); go(p.id) }}
                 aria-current={current === p.id ? 'page' : undefined}
                 className={clsx(
@@ -171,7 +181,7 @@ export default function DeliverableShow(props: DeliverableProps) {
           clientView
           className="absolute inset-0"
         >
-          <PointsLayer photos={contents.photos} samples={contents.soilSamples} onPick={onPick} />
+          <PointsLayer photos={contents.photos} samples={contents.soilSamples} onPick={onPick} pinnedPhotoId={pinnedPhoto} onUnpin={unpin} />
           <MapHandle onMap={setPlan} />
         </PublicMapView>
         </div>
@@ -179,6 +189,7 @@ export default function DeliverableShow(props: DeliverableProps) {
         {current !== 'map' && (
           <div id="deliverable-page" className="absolute inset-0 z-30 overflow-y-auto bg-loam-50">
             <div className="mx-auto max-w-6xl space-y-8 px-4 py-8">
+              {current === 'home' && <HomePage props={props} steps={steps} onGo={(step) => go(step)} />}
               {current === 'palette' && plants && <PalettePage plants={plants} variantId={variantId} onOpen={(row) => setFocus({ kind: 'row', row })} />}
               {current === 'harvest' && plants && <HarvestPage plants={plants} variantId={variantId} onOpen={(row) => setFocus({ kind: 'row', row })} path={props.path} title={props.title} tasks={props.tasks ?? { canCreate: false }} />}
               {current === 'documents' && <Documents documents={contents.documents} />}
@@ -219,10 +230,26 @@ export default function DeliverableShow(props: DeliverableProps) {
         photos={allPhotos(contents.photos, contents.soilSamples)}
         openId={openPhoto}
         onOpen={setOpenPhoto}
-        onLocate={(photo) => showOnPlan(photo.lng, photo.lat)}
+        onLocate={(photo) => { setPinnedPhoto(photo.id); showOnPlan(photo.lng, photo.lat) }}
       />
     </div>
   )
+}
+
+/**
+ * The name the team gave a plant on the plan, without the number it repeats
+ * (« 5 Cerisier Tardif de Schneider » → « Cerisier Tardif de Schneider »);
+ * null when it only says its species again. Twin of Deliverable::Plants#own_name.
+ */
+function ownPlantName(raw: unknown, number: string | number | null | undefined, speciesName: string | null) {
+  let name = typeof raw === 'string' ? raw.trim() : ''
+  if (number != null && String(number) !== '') {
+    const n = String(number).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    name = name.replace(new RegExp(`^${n}(?:\\s*[-–—·.:]\\s*|\\s+)`), '')
+  }
+  const plain = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toLowerCase()
+  if (!name || (speciesName && plain(name) === plain(speciesName))) return null
+  return name
 }
 
 /** Hands the plan's MapLibre instance to the page, for « Voir sur le plan ». */

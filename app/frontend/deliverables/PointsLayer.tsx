@@ -1,5 +1,7 @@
+import * as maplibregl from 'maplibre-gl'
 import type { GeoJSONSource, MapLayerMouseEvent } from 'maplibre-gl'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
+import { t } from '@/lib/i18n'
 import { useMapInstance } from '@/map/MapContext'
 import type { DeliverablePhoto, DeliverableSoilSample } from '@/types/collab'
 
@@ -16,14 +18,35 @@ export type PointPick = { kind: 'photo' | 'soil'; id: number }
 /**
  * The deliverable's photos and soil points on the plan: a dot where each
  * photo was taken and each sample was dug, to walk to on site. A tap opens
- * the photo or scrolls to the analysis. Installed idempotently.
+ * the photo or scrolls to the analysis; hovering a photo's dot shows it. The
+ * photo one came from with « Voir sur le plan » stays pinned at its dot, so
+ * that the plan says what was seen there (a client's review, 2026-12-14).
+ * Installed idempotently.
  */
-export function PointsLayer({ photos, samples, onPick }: {
+export function PointsLayer({ photos, samples, onPick, pinnedPhotoId = null, onUnpin }: {
   photos: DeliverablePhoto[]
   samples: DeliverableSoilSample[]
   onPick: (pick: PointPick) => void
+  pinnedPhotoId?: number | null
+  onUnpin?: () => void
 }) {
   const map = useMapInstance()
+  const photosRef = useRef(photos)
+  photosRef.current = photos
+  const pickRef = useRef(onPick)
+  pickRef.current = onPick
+
+  // The photo pinned at its dot after « Voir sur le plan ».
+  useEffect(() => {
+    const photo = pinnedPhotoId != null ? photos.find((p) => p.id === pinnedPhotoId) : null
+    if (!map || !photo || photo.lng == null || photo.lat == null) return
+    const popup = new maplibregl.Popup({ closeButton: true, closeOnClick: false, offset: 14, maxWidth: '240px', className: 'photo-preview' })
+      .setLngLat([photo.lng, photo.lat])
+      .setDOMContent(photoCard(photo, () => pickRef.current({ kind: 'photo', id: photo.id })))
+      .addTo(map)
+    popup.on('close', () => onUnpin?.())
+    return () => { popup.remove() }
+  }, [map, photos, pinnedPhotoId, onUnpin])
 
   useEffect(() => {
     if (!map) return
@@ -78,8 +101,15 @@ export function PointsLayer({ photos, samples, onPick }: {
       const { kind, id } = feature.properties as { kind: 'photo' | 'soil'; id: number }
       onPick({ kind, id: Number(id) })
     }
-    const enter = () => { map.getCanvas().style.cursor = 'pointer' }
-    const leave = () => { map.getCanvas().style.cursor = '' }
+    const hover = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 12, maxWidth: '200px', className: 'photo-preview' })
+    const enter = (event: MapLayerMouseEvent) => {
+      map.getCanvas().style.cursor = 'pointer'
+      const feature = event.features?.[0]
+      if (feature?.properties?.kind !== 'photo') return
+      const photo = photosRef.current.find((p) => p.id === Number(feature.properties?.id))
+      if (photo && photo.lng != null && photo.lat != null) hover.setLngLat([photo.lng, photo.lat]).setDOMContent(photoCard(photo)).addTo(map)
+    }
+    const leave = () => { map.getCanvas().style.cursor = ''; hover.remove() }
     map.on('click', LAYER, click)
     map.on('mouseenter', LAYER, enter)
     map.on('mouseleave', LAYER, leave)
@@ -87,10 +117,37 @@ export function PointsLayer({ photos, samples, onPick }: {
       map.off('click', LAYER, click)
       map.off('mouseenter', LAYER, enter)
       map.off('mouseleave', LAYER, leave)
+      hover.remove()
     }
   }, [map, onPick])
 
   return null
+}
+
+/** A photo's thumbnail and caption, for the plan's bubbles; a button to open it when `open` is given. */
+function photoCard(photo: DeliverablePhoto, open?: () => void) {
+  const box = document.createElement('div')
+  box.className = 'space-y-1.5'
+  const img = document.createElement('img')
+  img.src = photo.thumbUrl
+  img.alt = photo.caption ?? ''
+  img.className = 'block aspect-[4/3] w-full rounded-lg object-cover'
+  box.append(img)
+  if (photo.caption) {
+    const caption = document.createElement('p')
+    caption.textContent = photo.caption
+    caption.className = 'text-sm text-loam-800'
+    box.append(caption)
+  }
+  if (open) {
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.textContent = t('deliverables.page.open_photo')
+    button.className = 'rounded-full bg-prune-600 px-3 py-1 text-sm font-semibold text-white hover:bg-prune-700'
+    button.addEventListener('click', open)
+    box.append(button)
+  }
+  return box
 }
 
 /** Centres the plan on a point, for « Voir sur le plan ». */

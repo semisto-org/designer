@@ -65,6 +65,12 @@ nl:
       intro: "Een bodemanalyse is een gezondheidscheck van je grond. Dit is wat ze zegt, in eenvoudige woorden: voor elke meting waar ze zit, wat dat hier betekent en waarom het telt."
       menu: Analysepunten
       where: "Grond genomen tussen %{from} en %{to} cm diep"
+      depth: Van %{from} tot %{to} cm
+      depth_switch: Diepte van de staal
+      depths:
+        one: 1 diepte
+        other: "%{count} dieptes"
+      places: "%{samples} stalen, genomen op %{places} plekken. Waar de grond op twee dieptes genomen is, kies je de diepte bovenaan de pagina."
       in_short: Kort gezegd
       all_good: "Alle metingen zitten in de goede zone: je grond is gezond voor een voedselbos."
       good_count: "%{count} van de %{total} metingen zitten in de goede zone."
@@ -81,6 +87,7 @@ nl:
       jar_silt: "leem: zacht als bloem"
       jar_clay: "klei: plakt aan je vingers als ze nat is"
       zones:
+        just_enough: Net genoeg
         amount: { low: Te weinig, ok: Precies goed, high: Veel }
         ph: { low: Zuur, ok: Precies goed, high: Kalkrijk }
         cn: { low: Snel, ok: In evenwicht, high: Traag }
@@ -114,6 +121,44 @@ nl:
       why_mg_mg_100g: "Magnesium zit in het hart van het bladgroen, dat de bladeren groen maakt. Als het ontbreekt, verbleken ze tussen de nerven."
       why_ca_mg_100g: "Calcium kleeft de gronddeeltjes samen tot luchtige kruimels en helpt de pH stabiel te houden. Het lees je altijd samen met de pH."
       why_cec_meq_100g: "De uitwisselingscapaciteit (CEC) zegt hoeveel voedsel de grond voor de planten kan vasthouden, zoals de planken van een voorraadkast. Klei en humus voegen er planken bij: door de bodem met organisch materiaal te voeden, maak je de voorraadkast groter."
+    home:
+      kicker: Het dossier van je project
+      intro: "Hier staat al het werk dat op je terrein gedaan is, op één plek samengebracht. Je hoeft niet alles in één keer te lezen: volg het pad hieronder, in die volgorde, en kom terug wanneer je wilt."
+      path_title: Waar begin je
+      path_note: in deze volgorde
+      start_with: Begin met « %{title} ».
+      outdoors: "Dit dossier lees je ook in de tuin. Open deze link op je telefoon, tik op de locatieknop en wandel naar de foto's en de punten van de bodemanalyses om ter plaatse te zien wat ze tonen."
+      steps:
+        map: "Het plan van je terrein, van bovenaf: wat er vandaag is en wat er voorgesteld wordt. Tik op een nummer om de fiche van de plant te lezen."
+        palette: Alle planten van het plan, geordend per laag van de voedselbos, van de grote bomen tot de bodembedekkers.
+        harvest: "Het jaar van de tuin, maand per maand: wat je oogst, wat bloeit, wat je snoeit."
+        documents: De rapporten en plannen, om te lezen en te downloaden.
+        photos: Wat het team ter plaatse zag. Elke foto staat op het plan, waar ze genomen is.
+        soil: Wat je bodem zegt, geanalyseerd in het labo, in eenvoudige woorden.
+      facts:
+        variants: "%{count} voorstellen: %{names}."
+        growth: Schuif door de jaren om de tuin te zien groeien.
+        existing:
+          one: 1 plant staat er al.
+          other: "%{count} planten staan er al."
+        species_to_come: De soorten van het ontwerp worden gekozen in het detailontwerp.
+        documents:
+          zero: Geen documenten.
+          one: 1 document.
+          other: "%{count} documenten."
+        photos:
+          one: 1 foto of video.
+          other: "%{count} foto's en video's."
+        placed:
+          one: 1 staat op het plan.
+          other: "%{count} staan op het plan."
+        soil: "%{samples} op %{places}."
+        samples:
+          one: 1 staal
+          other: "%{count} stalen"
+        places:
+          one: 1 plek
+          other: "%{count} plekken"
     page:
       kicker: Projectoplevering
       updated_on: Plan van %{date}
@@ -121,6 +166,7 @@ nl:
       private: Privélink
       private_hint: "Dit dossier is niet openbaar: alleen wie deze link heeft, kan het lezen."
       nav:
+        home: Welkom
         plan: Kaart
         palette: Plantenpalet
         harvest: Tuinkalender
@@ -183,6 +229,9 @@ nl:
       flowering_legend: Bloei
       sheet_plant: Deze plant
       sheet_species: De soort
+      sheet_species_named: "De soort: %{name}"
+      sheet_own_name: "Op het plan noemde het team hem « %{name} ». De catalogus kent deze variëteit nog niet: de fiche hieronder is die van zijn soort, %{species}."
+      open_photo: Foto openen
       sheet_variety: Het ras
       sheet_planted_on: "In de grond sinds %{date}"
       sheet_already_there: Al op het terrein

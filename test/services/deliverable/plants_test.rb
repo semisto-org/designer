@@ -86,4 +86,15 @@ class Deliverable::PlantsTest < ActiveSupport::TestCase
     assert_nil shown.snapshot["planned_species_hidden"]
     assert_equal [ "existing", "project" ], Deliverable::Plants.new(shown).as_json[:groups].map { _1[:key] }
   end
+
+  test "a line names the plants the team named otherwise on the plan: their variety, without the number" do
+    @map.features.create!(layer: "existing", kind: "existing_tree", name: "5 Pommier Reinette de Lautenne", geometry: point(lng: 4.9001),
+                          properties: { "species" => "Malus domestica", "number" => 5 }, created_by: @owner, updated_by: @owner)
+    @map.features.create!(layer: "existing", kind: "existing_tree", name: "Pommier", geometry: point(lng: 4.9002),
+                          properties: { "species" => "Malus domestica", "number" => 6 }, created_by: @owner, updated_by: @owner)
+
+    row = Deliverable::Plants.new(publish(variant_ids: [])).as_json[:groups].first[:rows].first
+    assert_equal [ "5", "6" ], row[:numbers]
+    assert_equal [ { number: "5", name: "Pommier Reinette de Lautenne" } ], row[:ownNames], "the one only named by its species is left out"
+  end
 end
