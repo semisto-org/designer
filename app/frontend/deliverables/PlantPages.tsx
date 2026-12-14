@@ -107,6 +107,7 @@ export function PalettePage({ plants, variantId, onOpen }: { plants: Deliverable
                       <span className="block truncate font-medium text-loam-900">{rowName(row)}</span>
                       {row.latinName && <span className="block truncate text-sm text-loam-500">{row.latinName}</span>}
                       {row.numbers.length > 0 && <span className="mt-1.5 block"><Pastilles numbers={row.numbers} strata={row.strata} /></span>}
+                      <OwnNames row={row} />
                     </span>
                     <span className="shrink-0 text-sm text-loam-600">{t('deliverables.page.plants_count', { count: row.count })}</span>
                   </RowButton>
@@ -117,6 +118,16 @@ export function PalettePage({ plants, variantId, onOpen }: { plants: Deliverable
         </section>
       ))}
     </div>
+  )
+}
+
+/** « 5 Cerisier Tardif de Schneider, 25 Cerisier Annabella »: the names the team gave the line's plants. */
+function OwnNames({ row }: { row: DeliverablePlantRow }) {
+  if (!row.ownNames?.length) return null
+  return (
+    <span className="mt-1.5 block text-sm text-loam-700">
+      {row.ownNames.map((n) => (n.number ? `${n.number} ${n.name}` : n.name)).join(' · ')}
+    </span>
   )
 }
 
@@ -298,7 +309,8 @@ export function HarvestPage({ plants, variantId, onOpen, path, title, tasks }: {
 
 /** What the sheet opens on: a plant of the plan (with its growth data and feature), or a line of the palette. */
 export type PlantFocus =
-  | { kind: 'plant'; plant: PublicGrowth['plants'][number] }
+  /** `ownName`: the name the team gave it on the plan (« Cerisier Tardif de Schneider »), when it says more than its species. */
+  | { kind: 'plant'; plant: PublicGrowth['plants'][number]; ownName?: string | null }
   | { kind: 'row'; row: DeliverablePlantRow }
 
 /** The side sheet: this plant first (when one was touched), then its variety and species. */
@@ -308,7 +320,8 @@ export function PlantSheet({ focus, plants, onClose }: { focus: PlantFocus | nul
   const strata = (focus?.kind === 'plant' ? focus.plant.strata : focus?.row.strata) ?? 'shrub'
   // A plant to come whose species the team keeps for the detailed design: named by its strata.
   const speciesToCome = focus?.kind === 'plant' && focus.plant.speciesId == null && !focus.plant.name && !focus.plant.existing && !!plants?.speciesToCome
-  const name = speciesToCome ? strataLabel(strata) : focus?.kind === 'plant' ? focus.plant.name : focus?.row.name
+  const ownName = focus?.kind === 'plant' ? focus.ownName ?? null : null
+  const name = speciesToCome ? strataLabel(strata) : focus?.kind === 'plant' ? ownName ?? focus.plant.name : focus?.row.name
   const species = speciesId != null ? plants?.species[String(speciesId)] : undefined
   const variety = varietyId != null ? plants?.varieties[String(varietyId)] : undefined
   const number = focus?.kind === 'plant' ? focus.plant.number : null
@@ -333,7 +346,12 @@ export function PlantSheet({ focus, plants, onClose }: { focus: PlantFocus | nul
             </figure>
           )}
           {(species?.latinName || variety?.latinName) && (
-            <p className="text-loam-600">{variety?.latinName ?? species?.latinName} · {strataLabel(strata)}</p>
+            <p className="text-loam-600">
+              {[ownName && focus?.kind === 'plant' ? focus.plant.name : null, variety?.latinName ?? species?.latinName, strataLabel(strata)].filter(Boolean).join(' · ')}
+            </p>
+          )}
+          {ownName && !variety && species && (
+            <p className="rounded-2xl bg-humus-50 p-3 text-sm text-humus-900">{t('deliverables.page.sheet_own_name', { name: ownName, species: focus?.kind === 'plant' ? focus.plant.name ?? species.latinName : species.latinName })}</p>
           )}
 
           {focus.kind === 'plant' && <ThisPlant focus={focus} />}
@@ -342,6 +360,7 @@ export function PlantSheet({ focus, plants, onClose }: { focus: PlantFocus | nul
             <div className="space-y-2">
               <p className="text-sm text-loam-700">{t('deliverables.page.sheet_count', { count: t('deliverables.page.plants_count', { count: focus.row.count }) })}</p>
               <Pastilles numbers={focus.row.numbers} strata={focus.row.strata} />
+              <OwnNames row={focus.row} />
             </div>
           )}
 
@@ -363,7 +382,7 @@ export function PlantSheet({ focus, plants, onClose }: { focus: PlantFocus | nul
 
           {species ? (
             <section className="space-y-3">
-              <h3 className="font-serif text-lg text-prune-800">{t('deliverables.page.sheet_species')}</h3>
+              <h3 className="font-serif text-lg text-prune-800">{t('deliverables.page.sheet_species_named', { name: species.commonName ?? species.latinName })}</h3>
               <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
                 <Fact label={t('plants.fields.height_max_m')} value={species.heightMaxM != null ? metres(species.heightMaxM) : null} />
                 <Fact label={t('plants.fields.spread_max_m')} value={species.spreadMaxM != null ? metres(species.spreadMaxM) : null} />

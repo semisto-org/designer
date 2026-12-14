@@ -113,6 +113,8 @@ export type SoilParameterReading = {
   value: number
   unit: string | null
   band: SoilBand
+  /** « low »: in the « ok » band, but in its lower third (« tout juste »). */
+  edge?: 'low' | null
   explanation: string
   sources: { label: string; url: string }[]
   /** The band limits: below `lowBelow` is low, above `highAbove` (when set) is high. */

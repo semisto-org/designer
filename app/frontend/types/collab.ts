@@ -256,6 +256,8 @@ export type DeliverablePlantRow = {
   strata: string
   count: number
   numbers: string[]
+  /** The plants of the line the team named otherwise on the plan (their variety, mostly). */
+  ownNames: { number: string | null; name: string }[]
   harvestMonths: number[]
   floweringMonths: number[]
   /** When to prune it (the species' months): the « Entretien » calendar. */
