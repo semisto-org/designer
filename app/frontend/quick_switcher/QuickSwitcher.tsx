@@ -39,7 +39,7 @@ function writeRecent(ids: number[]) {
   try { localStorage.setItem(RECENT_KEY, JSON.stringify(ids)) } catch { /* private window: no memory, no harm */ }
 }
 
-type Preview = { map: ListedMap; next: ResumeStep }
+type Preview = { map: ListedMap; next: ResumeStep | null }
 type Entry =
   | { type: 'element'; match: ElementMatch }
   | { type: 'map'; match: Match }
@@ -257,7 +257,7 @@ export default function QuickSwitcher() {
                     {typed && first && <p className="px-2 pt-3 pb-1 font-hand text-lg leading-none text-loam-500">{t('quick_switcher.found', { count: mapCount })}</p>}
                     <div {...option(entry, index)} className={rowClass}>
                       <span className={clsx('grid h-9 w-9 shrink-0 place-items-center rounded-full', selected ? 'bg-prune-50 text-prune-600' : 'bg-loam-100 text-leaf-600')}>
-                        <StageIcon stage={map.stage as MapStage} className="h-6 w-6" />
+                        {map.clientView ? <MapPin className="h-5 w-5" aria-hidden /> : <StageIcon stage={map.stage as MapStage} className="h-6 w-6" />}
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate font-medium text-loam-900">
@@ -265,8 +265,8 @@ export default function QuickSwitcher() {
                           {map.id === currentId && <span className="ml-2 text-sm font-normal text-loam-500">{t('quick_switcher.here')}</span>}
                         </span>
                         <span className="flex min-w-0 items-center gap-1.5 text-sm text-loam-500">
-                          <span className="shrink-0">{t(`maps.stages.${map.stage}`)}</span>
-                          {(map.teamName || map.address) && <span aria-hidden>·</span>}
+                          {!map.clientView && <span className="shrink-0">{t(`maps.stages.${map.stage}`)}</span>}
+                          {!map.clientView && (map.teamName || map.address) && <span aria-hidden>·</span>}
                           {map.teamName && <Users className="h-3.5 w-3.5 shrink-0" aria-hidden />}
                           {(map.teamName || map.address) && <span className="truncate">{map.teamName ?? map.address}</span>}
                         </span>
@@ -383,10 +383,12 @@ function PreviewPane({ preview, pending, entry }: { preview: Preview | null; pen
                 {preview.map.areaM2 != null && <>{formatArea(preview.map.areaM2)} · </>}{t(`maps.roles.${preview.map.role}`)}
               </p>
             </div>
-            <StagePath stage={preview.map.stage} small />
-            <p className="font-hand text-lg leading-tight text-loam-800">
-              <span className="bg-[linear-gradient(transparent_62%,rgba(239,155,13,.22)_62%)] box-decoration-clone px-0.5">{nextStepText(preview.next)}</span>
-            </p>
+            {!preview.map.clientView && <StagePath stage={preview.map.stage} small />}
+            {preview.next && (
+              <p className="font-hand text-lg leading-tight text-loam-800">
+                <span className="bg-[linear-gradient(transparent_62%,rgba(239,155,13,.22)_62%)] box-decoration-clone px-0.5">{nextStepText(preview.next)}</span>
+              </p>
+            )}
             <PaletteStrip map={preview.map} />
           </div>
         </>

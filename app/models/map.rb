@@ -139,6 +139,14 @@ class Map < ApplicationRecord
     design_phase_name.presence || I18n.t("design_phases.default_name", number: (phases.maximum(:number) || 0) + 1)
   end
 
+  # A client of a professional: a viewer on a map that a Pro or Team plan
+  # covers. They follow their garden, not the designer's method, so the
+  # design steps (Observer → Planter) and the designer's next task are
+  # not shown to them (Michael, 2026-12-14).
+  def client_view_for?(user, role: role_for(user))
+    role == "viewer" && Entitlements.for_map(self).offers?
+  end
+
   def role_for(user)
     return nil unless user
     return "owner" if owner_id == user.id
@@ -308,6 +316,8 @@ class Map < ApplicationRecord
       zoom:, bbox:,
       region: region.as_inertia,
       role:,
+      # A professional's client: no design steps nor next task (#client_view_for?).
+      clientView: client_view_for?(user, role:),
       # The views show « Formulaires » for a team's maps only.
       teamId: organization_id,
       ownerName: owner.display_name,

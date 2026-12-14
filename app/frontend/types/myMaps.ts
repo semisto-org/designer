@@ -22,5 +22,5 @@ export type ResumeStep =
   | { type: 'advance'; stage: string }
   | { type: 'complete' }
 
-/** openedAt: when I last opened it; null = never (it is the map changed last). */
-export type Resume = { mapId: number; next: ResumeStep; openedAt?: string | null }
+/** openedAt: when I last opened it; null = never (it is the map changed last). next: null for a professional's client. */
+export type Resume = { mapId: number; next: ResumeStep | null; openedAt?: string | null }

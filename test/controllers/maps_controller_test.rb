@@ -1,6 +1,8 @@
 require "test_helper"
+require_relative "../test_helpers/billing_test_helper"
 
 class MapsControllerTest < ActionDispatch::IntegrationTest
+  include BillingTestHelper
   test "requires sign in" do
     get maps_path
     assert_redirected_to new_session_path
@@ -251,5 +253,24 @@ class MapsControllerTest < ActionDispatch::IntegrationTest
     patch map_path(map), params: { map: { name: map.name, stage: "design" } }, as: :json
     assert_response :success
     assert_equal "design", map.reload.stage
+  end
+
+  test "« Mes cartes » hides the design steps and next task from a professional's client" do
+    map = maps(:ahinvaux)
+    map.owner.plan_subscriptions.create!(plan_key: "atelier", status: "active", stripe_subscription_id: "sub_pro")
+    MapVisit.record(users(:alice), map)
+    with_billing do
+      sign_in_as users(:alice)
+      get maps_path, headers: inertia_headers
+      props = JSON.parse(response.body)["props"]
+      listed = props["maps"].find { _1["id"] == map.id }
+      assert listed["clientView"]
+      assert_equal map.id, props.dig("resume", "mapId")
+      assert_nil props.dig("resume", "next")
+
+      sign_in_as users(:michael)
+      get maps_path, headers: inertia_headers
+      assert_not JSON.parse(response.body)["props"]["maps"].find { _1["id"] == map.id }["clientView"]
+    end
   end
 end

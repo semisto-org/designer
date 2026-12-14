@@ -16,7 +16,7 @@ export function nextStepText(next: ResumeStep) {
 }
 
 /** The map worked on last, open as a full notebook page with its next step. */
-export function ResumeCard({ map, next, openedAt }: { map: ListedMap; next: ResumeStep; openedAt?: string | null }) {
+export function ResumeCard({ map, next, openedAt }: { map: ListedMap; next: ResumeStep | null; openedAt?: string | null }) {
   return (
     <Link
       href={`/maps/${map.id}`}
@@ -32,10 +32,13 @@ export function ResumeCard({ map, next, openedAt }: { map: ListedMap; next: Resu
           <h2 className="font-serif text-3xl leading-tight">{map.name}</h2>
           {map.areaM2 != null && <p className="text-sm text-loam-500">{formatArea(map.areaM2)}</p>}
         </div>
-        <StagePath stage={map.stage} />
-        <p className="font-hand text-[1.4rem] leading-tight text-loam-800">
-          <span className="bg-[linear-gradient(transparent_62%,rgba(239,155,13,.22)_62%)] box-decoration-clone px-0.5">{nextStepText(next)}</span>
-        </p>
+        {/* A professional's client follows their garden, not the designer's steps and tasks. */}
+        {!map.clientView && <StagePath stage={map.stage} />}
+        {next && !map.clientView && (
+          <p className="font-hand text-[1.4rem] leading-tight text-loam-800">
+            <span className="bg-[linear-gradient(transparent_62%,rgba(239,155,13,.22)_62%)] box-decoration-clone px-0.5">{nextStepText(next)}</span>
+          </p>
+        )}
         <PaletteStrip map={map} legend />
         <span className={buttonClass('primary', 'md', 'mt-auto self-start')}>{t('my_maps.resume.open')}</span>
       </div>
