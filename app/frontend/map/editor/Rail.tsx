@@ -11,6 +11,7 @@ import { GuidePill } from '@/map/editor/GuidePill'
 import { STAGES, useGuide } from '@/map/editor/guide'
 import { parseExpanded, PHONE_BAR_LEFT_OUT, PHONE_BAR_SIZE, phoneBarItems, railItems } from '@/map/editor/railItems'
 import { ZoneCard } from '@/map/layout/ZoneLayer'
+import { RowButton } from '@/components/ui/RowButton'
 import { useMapInstance } from '@/map/MapContext'
 import { getSoilState } from '@/map/soil/store'
 import { PRIORITY } from '@/map/layout/zones'
@@ -153,14 +154,21 @@ export function EditorRail({ panels }: RailProps) {
                   ? <StepDot number={index + 1} active={active} done={doneSteps.has(group as never)} />
                   : <span aria-hidden className="h-px w-6 bg-loam-900/10" />
               ) : (
-                <h3
-                  className={clsx(
-                    'mb-1 flex items-center gap-2 px-2 font-sans text-[10.5px] font-semibold uppercase tracking-[0.12em]',
-                    active ? 'text-prune-600' : 'text-loam-400',
-                  )}
-                >
-                  {numbered && <StepDot number={index + 1} active={active} done={doneSteps.has(group as never)} />}
-                  {label}
+                <h3 className="mb-1">
+                  {/* Picking a step brings its next task forward in « À faire maintenant »
+                      (the header's stepper used to do it; Michael, 2026-12-14). */}
+                  <RowButton
+                    disabled={!numbered}
+                    aria-current={active ? 'step' : undefined}
+                    onClick={() => numbered && editor.focusStep(group as MapStage)}
+                    className={clsx(
+                      'items-center gap-2 rounded-lg px-2 py-0.5 font-sans text-[10.5px] font-semibold uppercase tracking-[0.12em] disabled:hover:bg-transparent',
+                      active ? 'text-prune-600' : 'text-loam-400 hover:text-loam-700',
+                    )}
+                  >
+                    {numbered && <StepDot number={index + 1} active={active} done={doneSteps.has(group as never)} />}
+                    {label}
+                  </RowButton>
                 </h3>
               )}
               {items.map((p) => {
@@ -282,7 +290,7 @@ export function EditorBar({ panels }: RailProps) {
         </BarButton>
       </nav>
       {/* « Passer à l'action » has no round button on a phone: it waits in « Plus », with the tools of « Planter ». */}
-      {all && <AllTools panels={panels.filter((p) => !p.hiddenFromRail || p.id === 'actions')} todoPanel={todoPanel} onOpen={open} onClose={() => setAll(false)} />}
+      {all && <AllTools panels={panels.filter((p) => !p.hiddenFromRail)} todoPanel={todoPanel} onOpen={open} onClose={() => setAll(false)} />}
     </>
   )
 }

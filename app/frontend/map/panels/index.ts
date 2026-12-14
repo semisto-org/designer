@@ -26,7 +26,6 @@ import AiProposalsOverlay from '@/map/drafts/AiProposalsOverlay'
 import PendingUpdatesLayer from '@/map/feature_updates/PendingUpdatesLayer'
 import ReadOnlyNotice from '@/map/panels/ReadOnlyNotice'
 import HelpAction from '@/map/panels/HelpAction'
-import TakeActionButton from '@/map/actions/TakeAction'
 import { FeedbackButton } from '@/components/feedback/FeedbackButton'
 import ShortcutsSheet, { ShortcutsButton } from '@/map/shortcuts/ShortcutsSheet'
 import VariantPicker from '@/map/variants/VariantPicker'
@@ -103,8 +102,8 @@ export const PANELS: EditorPanel[] = [
   // 4. Planter
   { id: 'plant-list', label: 'editor.panels.plant_list', icon: ListChecks, group: 'plant', component: deferred(() => import('@/map/plants/PlantListPanel')), order: 10, essential: true },
   { id: 'harvests', label: 'plant_harvests.panel_title', icon: Apple, group: 'plant', component: deferred(() => import('@/map/harvests/HarvestsPanel')), order: 15 },
-  // « Passer à l'action » has its own button in the header (map/actions/TakeActionButton), not a rail entry.
-  { id: 'actions', label: 'journey.requests.panel_title', icon: Handshake, group: 'plant', component: deferred(() => import('@/map/panels/ActionsPanel')), order: 30, hiddenFromRail: true },
+  // « Passer à l'action »: a tool of « Planter » in the rail, no longer a header button (Michael, 2026-12-14).
+  { id: 'actions', label: 'journey.requests.panel_title', icon: Handshake, group: 'plant', component: deferred(() => import('@/map/panels/ActionsPanel')), order: 30, essential: true },
   // Échanger (no number)
   { id: 'discussions', label: 'collab.panels.discussions', icon: DiscussionsIcon, group: 'share', component: deferred(() => import('@/collab/DiscussionsPanel')), order: 10, essential: true },
   { id: 'present', label: 'presentations.panel_title', icon: Presentation, group: 'share', component: deferred(() => import('@/map/presentation/PresentationPanel')), order: 17, essential: true },
@@ -158,7 +157,6 @@ export const INSPECTOR_SECTIONS: InspectorSection[] = [
 
 // Top bar actions (right side), e.g. share, export.
 export const HEADER_ACTIONS: EditorSlot[] = [
-  { id: 'take-action', component: TakeActionButton, order: 78 },
   { id: 'share', component: ShareButton, order: 80 },
   { id: 'chat', component: ChatToggle, order: 79 },
   { id: 'read-only-notice', component: ReadOnlyNotice, order: 5 },

@@ -60,7 +60,7 @@ Les lecteurs voient la barre, mais seul un éditeur ou le propriétaire peut dé
 
 ## Le journal IA
 
-Le **Journal IA**, réservé au propriétaire, s'ouvre par le menu **Carte ▾**, à côté du nom de la carte (ou l'onglet **Journal IA** des pages du projet). Il liste chaque action d'une IA sur la carte : avec quel client, pour quel compte, ce qu'elle a lu ou proposé, et le sort de ses propositions (acceptées, refusées, en attente, retirées). Les tentatives qui ont échoué y figurent aussi. **Voir les actions plus anciennes** remonte le temps.
+Le **Journal IA**, réservé au propriétaire, s'ouvre par le menu **Carte ▾**, en haut à gauche (ou l'onglet **Journal IA** des pages du projet). Il liste chaque action d'une IA sur la carte : avec quel client, pour quel compte, ce qu'elle a lu ou proposé, et le sort de ses propositions (acceptées, refusées, en attente, retirées). Les tentatives qui ont échoué y figurent aussi. **Voir les actions plus anciennes** remonte le temps.
 
 Tu sais ainsi toujours ce que l'IA a fait sur ton terrain. Pour couper son accès, révoque l'application depuis la page **Connecter ton IA** de ton compte.
 

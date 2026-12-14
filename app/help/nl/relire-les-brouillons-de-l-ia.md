@@ -60,7 +60,7 @@ Lezers zien de balk, maar alleen een bewerker of de eigenaar kan beslissen.
 
 ## Het AI-logboek
 
-Het **AI-logboek**, voorbehouden aan de eigenaar, open je via het menu **Kaart ▾**, naast de naam van de kaart (of het tabblad **AI-logboek** op de pagina's van het project). Het somt elke actie van een AI op de kaart op: met welke client, voor welk account, wat ze gelezen of voorgesteld heeft, en wat er met haar voorstellen gebeurd is (aanvaard, geweigerd, in afwachting, ingetrokken). Ook de mislukte pogingen staan erin. **Bekijk oudere acties** gaat verder terug in de tijd.
+Het **AI-logboek**, voorbehouden aan de eigenaar, open je via het menu **Kaart ▾**, linksboven (of het tabblad **AI-logboek** op de pagina's van het project). Het somt elke actie van een AI op de kaart op: met welke client, voor welk account, wat ze gelezen of voorgesteld heeft, en wat er met haar voorstellen gebeurd is (aanvaard, geweigerd, in afwachting, ingetrokken). Ook de mislukte pogingen staan erin. **Bekijk oudere acties** gaat verder terug in de tijd.
 
 Zo weet je altijd wat de AI op je terrein gedaan heeft. Om haar toegang af te sluiten, trek je de toepassing in vanaf de pagina **Verbind je AI** van je account.
 

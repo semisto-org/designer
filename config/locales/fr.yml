@@ -58,9 +58,6 @@ fr:
       rename_label: "Nom de la carte"
       rename_blank: "Donne un nom à ta carte."
       rename_failed: "Le nom n’a pas pu être enregistré. Réessaie."
-      area_ares:
-        one: "%{count} are"
-        other: "%{count} ares"
       save:
         idle: "Enregistré au fil de l’eau"
         saving: "Enregistrement…"
