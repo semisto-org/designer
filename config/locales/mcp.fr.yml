@@ -88,7 +88,7 @@ fr:
       tag_from: "L'étiquette à renommer, telle que list_documents la donne (la casse ne compte pas)."
       tag_to: "Son nouveau nom, 40 caractères au plus. S'il existe déjà, les deux étiquettes se rejoignent."
       document_tags: "Étiquettes du document, de préférence parmi celles de la bibliothèque (tags dans list_documents). 20 au plus, 40 caractères chacune."
-      upload_kind: "photo : une photo ou une vidéo du terrain (photo JPEG, PNG, WebP ou HEIC, 25 Mo au plus ; vidéo MP4, MOV ou WebM, 1 Go au plus) ; document : un document de la bibliothèque (PDF, image, Word, tableur, présentation, plan…, 200 Mo au plus)."
+      upload_kind: "photo : une photo ou une vidéo du terrain (photo JPEG, PNG, WebP ou HEIC, 25 Mo au plus ; vidéo MP4, MOV ou WebM, 1 Go au plus) ; document : un document de la bibliothèque (PDF, image, Word, tableur, présentation, plan…, 600 Mo au plus)."
       signed_id: "Le signed_id que create_upload a donné pour ce fichier, après l'envoi par PUT."
       version_id: "Pour lire une autre version du document : l'id d'une version de versions (ancienne, proposée ou refusée). Sans lui : la version en cours."
       photo_ids: "Identifiants des photos, donnés par list_photos."

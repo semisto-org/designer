@@ -57,7 +57,7 @@ class MapDocumentTest < ActiveSupport::TestCase
     big = build
     big.file.blob.byte_size = MapDocument::MAX_BYTES + 1
     refute big.valid?
-    assert_match "200 Mo", big.errors.full_messages.to_sentence
+    assert_match "600 Mo", big.errors.full_messages.to_sentence
   end
 
   test "requires a file" do

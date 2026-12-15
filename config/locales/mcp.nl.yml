@@ -103,7 +103,7 @@ nl:
       tag_from: "Het label dat hernoemd moet worden, zoals list_documents het geeft (hoofdletters tellen niet)."
       tag_to: "De nieuwe naam, hoogstens 40 tekens. Bestaat hij al, dan worden de twee labels samengevoegd."
       document_tags: "Labels van het document, bij voorkeur uit die van de bibliotheek (tags in list_documents). Hoogstens 20, elk 40 tekens."
-      upload_kind: "photo: een foto of een video van het terrein (foto JPEG, PNG, WebP of HEIC, hoogstens 25 MB; video MP4, MOV of WebM, hoogstens 1 GB); document: een document van de bibliotheek (pdf, afbeelding, Word, spreadsheet, presentatie, plan…, hoogstens 200 MB)."
+      upload_kind: "photo: een foto of een video van het terrein (foto JPEG, PNG, WebP of HEIC, hoogstens 25 MB; video MP4, MOV of WebM, hoogstens 1 GB); document: een document van de bibliotheek (pdf, afbeelding, Word, spreadsheet, presentatie, plan…, hoogstens 600 MB)."
       signed_id: "De signed_id die create_upload voor dit bestand gegeven heeft, na het versturen met PUT."
       version_id: "Om een andere versie van het document te lezen: de id van een versie uit versions (oud, voorgesteld of geweigerd). Zonder: de actuele versie."
       photo_ids: "Id's van de foto's, gegeven door list_photos."

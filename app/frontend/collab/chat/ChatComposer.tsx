@@ -31,7 +31,7 @@ export type ChatDraft = {
 }
 
 /** A document joined to a message stays under the library's own limit. */
-const DOCUMENT_LIMITS = { maxBytes: 200 * 1024 * 1024 }
+const DOCUMENT_LIMITS = { maxBytes: 600 * 1024 * 1024 }
 
 /** What the discussion panel can ask of its message box: join a file dropped anywhere on it. */
 export type ChatComposerHandle = {

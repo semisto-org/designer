@@ -24,8 +24,14 @@ export function documentRejection(file: File, limits: DocumentLimits): string | 
 
 export const isPdf = (file: File) => file.type === 'application/pdf' || /\.pdf$/i.test(file.name)
 
-/** The first page of a PDF as a small JPEG, drawn here: the server has no PDF renderer. */
+// pdf.js reads the whole file into memory to draw its first page: above this,
+// a tablet's tab could run out of it. The server draws the thumbnail instead
+// (MapDocumentThumbnailJob).
+const THUMBNAIL_MAX_BYTES = 100 * 1024 * 1024
+
+/** The first page of a PDF as a small JPEG, drawn here while the server's comes. */
 export async function pdfThumbnail(file: File): Promise<Blob | null> {
+  if (file.size > THUMBNAIL_MAX_BYTES) return null
   try {
     const { openPdf } = await import('@/map/plan_images/pdf')
     const pdf = await openPdf(file)

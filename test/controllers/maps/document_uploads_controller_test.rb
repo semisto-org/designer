@@ -101,9 +101,9 @@ class Maps::DocumentUploadsControllerTest < ActionDispatch::IntegrationTest
 
   test "refused before a byte travels when heavier than the library takes" do
     sign_in_as users(:michael)
-    announce(byte_size: 300.megabytes)
+    announce(byte_size: 700.megabytes)
     assert_response :unprocessable_content
-    assert_match "200 Mo", response.parsed_body["message"]
+    assert_match "600 Mo", response.parsed_body["message"]
     assert_equal 0, McpUpload.count
   end
 
