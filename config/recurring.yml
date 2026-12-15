@@ -65,6 +65,11 @@ production:
   map_document_thumbnail_backfill:
     command: "MapDocumentThumbnailJob.backfill"
     schedule: every 10 minutes
+  # PDF compressions lost on the way (a killed worker): the original stays,
+  # the library stops saying « compression en cours ».
+  map_document_stale_compressions:
+    command: "MapDocument.release_stale_compressions!"
+    schedule: every hour at minute 25
   # Main photo of each catalogue species, from Wikimedia Commons, a few
   # species at a time (a species without a free image is retried monthly).
   plant_photo_backfill:

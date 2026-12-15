@@ -1,7 +1,8 @@
 # Compresses a large PDF of a map's library once it is uploaded, and keeps
 # the compressed file instead of the original when it is clearly smaller
 # (see PdfCompressor). The document reads « Compression en cours… » until
-# then; its original size stays known (`original_byte_size`).
+# then; its original size stays known (`original_byte_size`). A PDF over
+# `MapDocument.compress_pdf_up_to` is never opened: it stays as sent.
 class CompressMapDocumentJob < ApplicationJob
   queue_as :default
   discard_on ActiveRecord::RecordNotFound, ActiveJob::DeserializationError
@@ -10,6 +11,7 @@ class CompressMapDocumentJob < ApplicationJob
     return unless document.compression == "pending" && document.file.attached?
     blob = document.file.blob
     output = nil
+    return document.update_columns(compression: "unchanged") if blob.byte_size > MapDocument.compress_pdf_up_to
     blob.open(tmpdir: Dir.tmpdir) do |file|
       output = PdfCompressor.new.compress(file.path)
       if output

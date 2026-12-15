@@ -119,6 +119,8 @@ module Imports
           existing = @map.all_documents.includes(file_attachment: :blob).select { _1.file.attached? }
           by_checksum = existing.index_by { _1.file.blob.checksum }
           by_name = existing.index_by { [ _1.file.blob.filename.to_s.unicode_normalize(:nfc).downcase, _1.file.blob.byte_size ] }
+          # A PDF compressed here keeps its name and the size it was sent with.
+          existing.select(&:original_byte_size).each { by_name[[ _1.file.blob.filename.to_s.unicode_normalize(:nfc).downcase, _1.original_byte_size ]] ||= _1 }
           seen = Set.new
           candidates = @client.recordings(@project_id, "Upload").filter_map do |upload|
             next unless upload["file"].is_a?(Hash)

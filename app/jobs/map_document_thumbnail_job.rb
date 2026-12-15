@@ -8,7 +8,9 @@
 # Called once per new PDF, and by the recurring backfill
 # (`MapDocumentThumbnailJob.backfill`). `thumbnail_tried_at` records the
 # attempt, so each PDF is drawn once; when Ghostscript cannot read it, the
-# browser's thumbnail, if any, stays.
+# browser's thumbnail, if any, stays. The attempt is written BEFORE
+# Ghostscript runs: a worker killed while drawing (out of memory) must not
+# hand the same PDF back to the backfill every ten minutes.
 class MapDocumentThumbnailJob < ApplicationJob
   queue_as :default
   discard_on ActiveRecord::RecordNotFound, ActiveJob::DeserializationError
@@ -28,6 +30,9 @@ class MapDocumentThumbnailJob < ApplicationJob
 
   def perform(document)
     return unless document.preview == "pdf" && document.thumbnail_tried_at.nil?
+    # Written without callbacks or validations: an old document that no
+    # longer passes them still records its attempt.
+    document.update_columns(thumbnail_tried_at: Time.current)
     output = nil
     document.file.blob.open(tmpdir: Dir.tmpdir) do |file|
       output = PdfThumbnail.new.render(file.path)
@@ -36,9 +41,6 @@ class MapDocumentThumbnailJob < ApplicationJob
   rescue ActiveStorage::FileNotFoundError
     nil
   ensure
-    # Written without callbacks or validations: an old document that no
-    # longer passes them still records its attempt.
-    document.update_columns(thumbnail_tried_at: Time.current) if document&.persisted?
     File.delete(output) if output && File.exist?(output)
   end
 end
