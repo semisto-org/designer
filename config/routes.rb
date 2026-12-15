@@ -561,6 +561,7 @@ Rails.application.routes.draw do
   resources :request_forms, only: %i[index create update] do
     resources :requests, only: %i[show update], controller: "request_forms/requests" do
       post :map, on: :member
+      resources :messages, only: %i[create destroy], controller: "request_forms/request_messages"
     end
   end
   constraints slug: /[a-z0-9][a-z0-9-]{1,62}/ do

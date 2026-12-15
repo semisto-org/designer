@@ -62,6 +62,13 @@ module Teams
                                  .order(:created_at, :id).with_attached_photos.to_a : []
       end
 
+      # How many messages the team wrote on each request, and when last.
+      def request_messages
+        @request_messages ||= ProjectRequestMessage.where(project_request_id: requests.map(&:id)).group(:project_request_id)
+                                                   .pluck(:project_request_id, Arel.sql("COUNT(*)"), Arel.sql("MAX(created_at)"))
+                                                   .to_h { |id, count, last| [ id, { count:, last: } ] }
+      end
+
       def maps
         @maps ||= @team.maps.active.includes(:owner, :region, :lead, :crew).order(:name, :id).to_a
       end
@@ -164,6 +171,7 @@ module Teams
           id: r.id, formId: r.request_form_id, name: r.name, email: r.email, phone: r.phone, address: r.address,
           areaM2: r.area_m2, message: r.message.to_s.first(400), answers: r.answers, status: r.status,
           createdAt: r.created_at.iso8601, photos: r.photos.size,
+          messages: request_messages.dig(r.id, :count) || 0, lastMessageAt: request_messages.dig(r.id, :last)&.iso8601,
           boundary: r.boundary && RGeo::GeoJSON.encode(r.boundary),
           center: r.center && [ r.center.x, r.center.y ]
         }

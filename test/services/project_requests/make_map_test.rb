@@ -5,6 +5,7 @@ require_relative "../../test_helpers/teams_test_helper"
 class ProjectRequests::MakeMapTest < ActiveSupport::TestCase
   include MapDataTestHelper
   include ActionDispatch::TestProcess::FixtureFile
+  include ActiveJob::TestHelper
 
   setup do
     seed_wallonia_layers
@@ -36,5 +37,19 @@ class ProjectRequests::MakeMapTest < ActiveSupport::TestCase
     assert_no_difference -> { Map.count } do
       assert_equal map, ProjectRequests::MakeMap.new(@request, users(:michael)).call
     end
+  end
+
+  test "the team's discussion goes on in the map's discussion, quietly and at its dates" do
+    notes = @request.messages.create!(body: "Rencontré aux Jardins d'ici", created_at: 3.days.ago)
+    said = @request.messages.create!(author: users(:michael), body: "Visite jeudi", created_at: 1.day.ago)
+    map = nil
+    assert_no_enqueued_jobs(only: CommentNotificationJob) { map = ProjectRequests::MakeMap.new(@request, users(:bob)).call }
+    chat = map.comments.order(:created_at).to_a
+    assert_equal [ users(:bob), users(:michael) ], chat.map(&:author)
+    assert_equal "Notes de l’équipe\n\nRencontré aux Jardins d'ici", chat.first.body
+    assert_equal "Visite jeudi", chat.second.body
+    assert_in_delta notes.created_at, chat.first.created_at, 1
+    assert_in_delta said.created_at, chat.second.created_at, 1
+    assert chat.all?(&:chat?)
   end
 end

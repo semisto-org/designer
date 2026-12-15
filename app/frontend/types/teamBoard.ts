@@ -48,6 +48,8 @@ export type BoardRequest = {
   status: RequestStatus
   createdAt: string
   photos: number
+  messages: number
+  lastMessageAt: string | null
   boundary: GeoJSON.Geometry | null
   center: [number, number] | null
 }
