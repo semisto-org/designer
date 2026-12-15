@@ -19,7 +19,7 @@ class ProjectRequestMessage < ApplicationRecord
   def as_json_for(user)
     {
       id: id, body: body, createdAt: created_at.iso8601,
-      author: author && { id: author.id, name: author.display_name },
+      author: author && { id: author.id, name: author.display_name, avatarUrl: author.avatar_url },
       mine: author_id.present? && author_id == user&.id
     }
   end

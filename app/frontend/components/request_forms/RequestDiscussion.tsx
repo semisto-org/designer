@@ -1,5 +1,6 @@
 import { MessagesSquare, Send, Trash2 } from 'lucide-react'
 import { useState } from 'react'
+import { Avatar } from '@/collab/Avatar'
 import { Button, ButtonLink } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Textarea } from '@/components/ui/Field'
@@ -68,20 +69,23 @@ export function RequestDiscussion({ request, initial }: { request: RequestDetail
       {messages.length > 0 && (
         <ol className="space-y-4">
           {messages.map((message) => (
-            <li key={message.id} className="group">
-              <div className="flex items-baseline gap-2">
-                <span className="text-sm font-semibold text-loam-900">
-                  {message.author?.name ?? t('request_forms.requests.discussion.team_notes')}
-                </span>
-                <time dateTime={message.createdAt} className="text-sm text-loam-500">{relativeTime(message.createdAt)}</time>
-                {message.mine && !moved && (
-                  <IconButton label={t('request_forms.requests.discussion.delete')} tone="danger" size="sm"
-                    className="ml-auto opacity-0 group-hover:opacity-100 focus-visible:opacity-100" onClick={() => remove(message)}>
-                    <Trash2 aria-hidden />
-                  </IconButton>
-                )}
+            <li key={message.id} className="group flex gap-3">
+              <Avatar name={message.author?.name ?? t('request_forms.requests.discussion.team_notes')} url={message.author?.avatarUrl} className="mt-0.5 h-8 w-8" />
+              <div className="min-w-0 flex-1">
+                <div className="flex items-baseline gap-2">
+                  <span className="text-sm font-semibold text-loam-900">
+                    {message.author?.name ?? t('request_forms.requests.discussion.team_notes')}
+                  </span>
+                  <time dateTime={message.createdAt} className="text-sm text-loam-500">{relativeTime(message.createdAt)}</time>
+                  {message.mine && !moved && (
+                    <IconButton label={t('request_forms.requests.discussion.delete')} tone="danger" size="sm"
+                      className="ml-auto opacity-0 group-hover:opacity-100 focus-visible:opacity-100" onClick={() => remove(message)}>
+                      <Trash2 aria-hidden />
+                    </IconButton>
+                  )}
+                </div>
+                <p className="mt-1 whitespace-pre-line break-words text-loam-800">{message.body}</p>
               </div>
-              <p className="mt-1 whitespace-pre-line break-words text-loam-800">{message.body}</p>
             </li>
           ))}
         </ol>

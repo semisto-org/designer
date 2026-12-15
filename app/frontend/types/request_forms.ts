@@ -71,6 +71,6 @@ export type RequestMessage = {
   id: number
   body: string
   createdAt: string
-  author: { id: number; name: string } | null
+  author: { id: number; name: string; avatarUrl: string | null } | null
   mine: boolean
 }

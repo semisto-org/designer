@@ -9,7 +9,7 @@ module RequestForms
     def show
       render inertia: "request_forms/requests/show", props: {
         request: request_json,
-        messages: @request.messages.chronological.includes(:author).map { _1.as_json_for(Current.user) },
+        messages: @request.messages.chronological.includes(author: { avatar_attachment: :blob }).map { _1.as_json_for(Current.user) },
         account: @form.display_name,
         schema: ProjectRequest.answers_schema,
         statuses: ProjectRequest::STATUSES,
