@@ -37,3 +37,13 @@ fr:
       preview: "  %{at}, %{name} :"
       next_step: "Pour importer pour de bon, relance avec CONFIRM=oui-importer."
       done: "Fait : %{comments} messages importés, %{users} comptes d'anciens membres créés, %{reads} membres marqués comme ayant lu."
+      repaired: "Fichiers rendus à %{count} messages importés plus tôt."
+      repairs: "Messages déjà importés qui recevront leur fichier : %{count}"
+      files_planned: "Fichiers à copier dans la carte : %{count} (%{size})"
+      files_done: "Fichiers copiés dans la carte : %{count} (%{size})"
+      fallback: "  Resté dans My Semisto : %{name} (%{reason})"
+      fallback_reasons:
+        no_url: "pas de lien de téléchargement"
+        too_large: "trop lourd"
+        download: "téléchargement refusé ou expiré"
+        refused: "refusé par Terranova"
