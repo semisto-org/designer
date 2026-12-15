@@ -110,6 +110,7 @@ nl:
         missing_parts: Een deel van het bestand is niet aangekomen. Verstuur het opnieuw.
         busy: "Het beeld wordt voorbereid: wacht tot het klaar is om het te verwijderen."
         network: Het versturen is onderbroken. Controleer je verbinding en probeer opnieuw.
+        remove_failed: Het beeld kon niet worden verwijderd. Controleer je verbinding en probeer opnieuw.
     align:
       button: Het beeld bijstellen
       title: « %{name} » bijstellen
