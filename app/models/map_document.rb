@@ -7,9 +7,13 @@
 # library's tiles and preview; a PDF gets the first page as a small JPEG
 # (`thumbnail`), drawn by the browser at upload (pdf.js), then by the
 # server (MapDocumentThumbnailJob), which also covers PDFs sent through the
-# MCP server. A PDF heavier than COMPRESS_PDF_ABOVE is compressed
+# MCP server. A PDF heavier than `compress_pdf_above` is compressed
 # in the background (CompressMapDocumentJob) and the lighter copy replaces
-# the original, to spare storage.
+# the original, to spare storage. A PDF heavier than `compress_pdf_up_to`
+# is kept as sent: Ghostscript would need more memory than the server has
+# (a 284 MB plan got the container killed). A compression still « pending »
+# after COMPRESSION_STALE_AFTER was lost (the job was killed): it reads as
+# « unchanged », and `release_stale_compressions!` writes it so.
 #
 # A file joined to a message of the map's discussion is a document too, out of
 # the library (`in_library: false`, origin « chat ») until someone adds it
@@ -41,6 +45,9 @@ class MapDocument < ApplicationRecord
   COMPRESSIONS = %w[pending compressed unchanged].freeze
   MAX_THUMBNAIL_BYTES = 2.megabytes
   class_attribute :compress_pdf_above, default: 5.megabytes
+  class_attribute :compress_pdf_up_to, default: 100.megabytes
+  # PdfCompressor gives up after 10 minutes; past this, nobody is working on it.
+  COMPRESSION_STALE_AFTER = 1.hour
   PREVIEW_IMAGE_TYPES = %w[image/jpeg image/png image/webp image/gif].freeze
   ORIGINS = %w[library project_sheet form chat].freeze
   # « pending » while LibreOffice works; « failed » or « storage_full » after.
@@ -103,6 +110,8 @@ class MapDocument < ApplicationRecord
   validate :thumbnail_is_acceptable
   validate :link_belongs_to_map
 
+  scope :compression_pending, -> { where(compression: "pending") }
+  scope :compression_stale, -> { compression_pending.where(updated_at: ...COMPRESSION_STALE_AFTER.ago) }
   scope :newest_first, -> { order(created_at: :desc, id: :desc) }
   scope :from_project_sheet, -> { where(origin: "project_sheet") }
   # Shown to the client in the map's deliverable (« Livrable client »); a
@@ -260,7 +269,7 @@ class MapDocument < ApplicationRecord
     {
       id:, title:, description:, tags:, origin:, kind:, preview:, inLibrary: in_library, inDeliverable: in_deliverable, publicPath: public_path,
       filename: blob&.filename&.to_s, contentType: blob&.content_type, byteSize: blob&.byte_size,
-      compression:, originalByteSize: original_byte_size,
+      compression: compression_state, originalByteSize: original_byte_size,
       createdAt: created_at.iso8601, updatedAt: updated_at.iso8601,
       uploadedBy: uploaded_by&.display_name, fromProjectLink: project_sheet_link_id.present?,
       form: (form_response&.as_inertia if origin == "form"),
@@ -377,6 +386,19 @@ class MapDocument < ApplicationRecord
     "#{address}#{address.include?("?") ? "&" : "?"}v=#{attachment.blob_id}"
   end
 
+  # A compression lost on the way (the job was killed) reads as « unchanged »:
+  # the original is there, nothing is coming.
+  def compression_state
+    return "unchanged" if compression == "pending" && updated_at && updated_at < COMPRESSION_STALE_AFTER.ago
+    compression
+  end
+
+  # Writes « unchanged » on the compressions lost on the way (see
+  # `compression_state`), the original file stays. Returns the documents.
+  def self.release_stale_compressions!(scope = compression_stale)
+    scope.to_a.each { |document| document.update_columns(compression: "unchanged") }
+  end
+
   # « pending », « failed » or « storage_full »; a lost conversion reads as failed.
   def pdf_conversion_state
     return "failed" if pdf_conversion == "pending" && !pdf_conversion_pending?
@@ -419,7 +441,7 @@ class MapDocument < ApplicationRecord
 
     def plan_compression
       return unless file.attached? && file.blob.content_type == "application/pdf"
-      self.compression = "pending" if file.blob.byte_size > compress_pdf_above
+      self.compression = "pending" if file.blob.byte_size > compress_pdf_above && file.blob.byte_size <= compress_pdf_up_to
     end
 
     def compress_later = CompressMapDocumentJob.perform_later(self)

@@ -7,6 +7,15 @@ class MapDocumentTest < ActiveSupport::TestCase
 
   setup { @map = maps(:ahinvaux) }
 
+  # Minitest 6 has no stubs: swap a singleton method for the block.
+  def swap(object, name, impl)
+    original = object.method(name)
+    object.define_singleton_method(name, &impl)
+    yield
+  ensure
+    object.define_singleton_method(name, original)
+  end
+
   def build(file = "rapport_labo.pdf", type = "application/pdf", **attrs)
     doc = @map.documents.new(uploaded_by: users(:michael), **attrs)
     doc.file.attach(io: file_fixture(file).open, filename: attrs.delete(:filename) || file, content_type: type)
@@ -148,6 +157,53 @@ class MapDocumentTest < ActiveSupport::TestCase
         assert_equal heavy_pdf.bytesize, doc.file.blob.byte_size
       end
     end
+  end
+
+  test "a PDF too heavy for the server's memory is kept as sent, never pending" do
+    with_threshold(1.megabyte) do
+      before = MapDocument.compress_pdf_up_to
+      MapDocument.compress_pdf_up_to = 1.5.megabytes
+      doc = heavy_document
+      assert_no_enqueued_jobs(only: CompressMapDocumentJob) { doc.save! }
+      assert_nil doc.compression
+    ensure
+      MapDocument.compress_pdf_up_to = before
+    end
+  end
+
+  test "the job leaves a PDF over the ceiling untouched, even if it was pending" do
+    with_threshold(1.megabyte) do
+      doc = heavy_document.tap(&:save!)
+      before = MapDocument.compress_pdf_up_to
+      MapDocument.compress_pdf_up_to = 1.5.megabytes
+      swap(PdfCompressor, :new, ->(*) { flunk "Ghostscript must not run" }) { CompressMapDocumentJob.perform_now(doc) }
+      assert_equal "unchanged", doc.reload.compression
+      assert_equal heavy_pdf.bytesize, doc.file.blob.byte_size
+    ensure
+      MapDocument.compress_pdf_up_to = before
+    end
+  end
+
+  test "a compression lost on the way reads as unchanged and is released" do
+    with_threshold(1.megabyte) do
+      doc = heavy_document.tap(&:save!)
+      fresh = heavy_document.tap(&:save!)
+      doc.update_columns(updated_at: 2.hours.ago)
+      assert_equal "unchanged", doc.as_inertia(url: ->(*) { "/x" })[:compression]
+      assert_equal "pending", fresh.as_inertia(url: ->(*) { "/x" })[:compression]
+      assert_equal [ doc ], MapDocument.release_stale_compressions!
+      assert_equal "unchanged", doc.reload.compression
+      assert_equal "pending", fresh.reload.compression
+    end
+  end
+
+  test "the thumbnail attempt is written before Ghostscript runs" do
+    doc = build.tap(&:save!)
+    seen = nil
+    thumbnailer = Object.new
+    thumbnailer.define_singleton_method(:render) { |_| seen = MapDocument.find(doc.id).thumbnail_tried_at; nil }
+    swap(PdfThumbnail, :new, ->(*) { thumbnailer }) { MapDocumentThumbnailJob.perform_now(doc) }
+    assert seen, "a worker killed while drawing must not hand the PDF back to the backfill"
   end
 
   test "a PDF sent without a thumbnail gets one from the server" do

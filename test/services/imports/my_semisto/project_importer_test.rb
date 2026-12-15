@@ -113,6 +113,14 @@ class Imports::MySemisto::ProjectImporterTest < ActiveSupport::TestCase
     assert_equal 1, @map.all_documents.joins(:file_blob).where(active_storage_blobs: { checksum: blob.checksum }).count
   end
 
+  test "a PDF compressed on the map is known by the size it was sent with" do
+    lighter = ActiveStorage::Blob.create_and_upload!(io: StringIO.new("%PDF-1.4\n%%EOF"), filename: "analyse-sol.pdf", content_type: "application/pdf")
+    compressed = @map.documents.create!(title: "analyse-sol", file: lighter, compression: "compressed", original_byte_size: PDF.bytesize)
+    text = run_import.to_s
+    assert_match "Fichiers déjà sur la carte (même fichier), laissés de côté : 1", text
+    assert_equal [ compressed ], @map.all_documents.joins(:file_blob).where(active_storage_blobs: { filename: "analyse-sol.pdf" }).to_a
+  end
+
   private
     def run_import
       Mcp::RemoteFile.stub_resolver(->(_) { [ "93.184.216.34" ] }) { importer(confirm: true).call }
