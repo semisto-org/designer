@@ -16,7 +16,7 @@ Avant de dessiner, il est précieux de réunir ce qui existe déjà : le plan de
 
 ## Ajouter des documents
 
-Touche **Ajouter des documents**, ou dépose les fichiers n'importe où sur la page. Tous les formats sont acceptés (PDF, images, Word, tableurs, plans DWG, DXF ou KML, relevés 3D, archives…), jusqu'à 200 Mo par fichier.
+Touche **Ajouter des documents**, ou dépose les fichiers n'importe où sur la page. Tous les formats sont acceptés (PDF, images, Word, tableurs, plans DWG, DXF ou KML, relevés 3D, archives…), jusqu'à 600 Mo par fichier.
 
 Un **PDF de plus de 5 Mo** est compressé juste après l'envoi, sans perte visible : les images passent en qualité impression (300 dpi), le texte et les traits restent nets. C'est la version allégée qui est gardée, si elle est nettement plus légère. Pendant quelques instants, le document affiche « compression en cours… », puis sa nouvelle taille et celle du fichier envoyé.
 

@@ -37,7 +37,7 @@ class MapDocument < ApplicationRecord
   map_activity :documents
   include MapFeature::Tags
 
-  MAX_BYTES = 200.megabytes
+  MAX_BYTES = 600.megabytes
   COMPRESSIONS = %w[pending compressed unchanged].freeze
   MAX_THUMBNAIL_BYTES = 2.megabytes
   class_attribute :compress_pdf_above, default: 5.megabytes

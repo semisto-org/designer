@@ -16,7 +16,7 @@ Voor je begint te tekenen, is het waardevol om bijeen te brengen wat er al besta
 
 ## Documenten toevoegen
 
-Tik op **Documenten toevoegen**, of sleep de bestanden ergens op de pagina. Alle formaten worden aanvaard (pdf, afbeeldingen, Word, rekenbladen, DWG-, DXF- of KML-plannen, 3D-opmetingen, archieven…), tot 200 MB per bestand.
+Tik op **Documenten toevoegen**, of sleep de bestanden ergens op de pagina. Alle formaten worden aanvaard (pdf, afbeeldingen, Word, rekenbladen, DWG-, DXF- of KML-plannen, 3D-opmetingen, archieven…), tot 600 MB per bestand.
 
 Een **pdf van meer dan 5 MB** wordt meteen na het versturen gecomprimeerd, zonder zichtbaar verlies: de afbeeldingen gaan naar drukkwaliteit (300 dpi), tekst en lijnen blijven scherp. De lichtere versie wordt bewaard als ze duidelijk kleiner is. Een paar ogenblikken toont het document « wordt gecomprimeerd… », daarna zijn nieuwe grootte en die van het verstuurde bestand.
 
