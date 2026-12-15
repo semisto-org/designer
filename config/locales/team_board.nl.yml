@@ -71,8 +71,8 @@ nl:
       decline_submit: De aanvraag weigeren
       details: De aanvraag bekijken
       messages:
-        one: 1 bericht van het team
-        other: "%{count} berichten van het team"
+        one: 1 bericht
+        other: "%{count} berichten"
       water: water
       wants: Verwacht %{list}.
       services:
