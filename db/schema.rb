@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_12_233000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_15_140000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -1806,6 +1806,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_233000) do
     t.index ["user_id"], name: "index_project_invoices_on_user_id"
   end
 
+  create_table "project_request_messages", force: :cascade do |t|
+    t.bigint "project_request_id", null: false
+    t.bigint "author_id"
+    t.text "body", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["author_id"], name: "index_project_request_messages_on_author_id"
+    t.index ["project_request_id", "created_at"], name: "index_project_request_messages_on_request_and_time"
+  end
+
   create_table "project_requests", force: :cascade do |t|
     t.bigint "request_form_id", null: false
     t.bigint "map_id"
@@ -2538,6 +2548,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_233000) do
   add_foreign_key "project_expenses", "users", on_delete: :nullify
   add_foreign_key "project_invoices", "maps", on_delete: :cascade
   add_foreign_key "project_invoices", "users", on_delete: :nullify
+  add_foreign_key "project_request_messages", "project_requests", on_delete: :cascade
+  add_foreign_key "project_request_messages", "users", column: "author_id", on_delete: :nullify
   add_foreign_key "project_requests", "maps", on_delete: :nullify
   add_foreign_key "project_requests", "regions"
   add_foreign_key "project_requests", "request_forms", on_delete: :cascade

@@ -70,6 +70,9 @@ nl:
       decline_placeholder: Te ver, buiten ons vak, geen budget…
       decline_submit: De aanvraag weigeren
       details: De aanvraag bekijken
+      messages:
+        one: 1 bericht van het team
+        other: "%{count} berichten van het team"
       water: water
       wants: Verwacht %{list}.
       services:

@@ -43,6 +43,14 @@ class Teams::BoardTest < ActiveSupport::TestCase
     assert_equal [ "Ancienne", "Récente" ], board[:requests].map { _1[:name] }
   end
 
+  test "each request says how many messages the team wrote on it" do
+    request = @form.project_requests.create!(name: "Marie", email: "m@example.org")
+    request.messages.create!(author: users(:michael), body: "Appelée", created_at: TODAY.to_time)
+    request.messages.create!(body: "Notes")
+    assert_equal 2, board[:requests].sole[:messages]
+    assert_not_nil board[:requests].sole[:lastMessageAt]
+  end
+
   test "the season: its window and its steps" do
     list = @map.task_lists.create!(name: "Saison")
     list.tasks.create!(title: "Plantation", step_kind: "plant", starts_on: Date.new(2026, 12, 1), due_on: Date.new(2027, 1, 15))

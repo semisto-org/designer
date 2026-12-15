@@ -5,7 +5,6 @@ import { ArrowLeft, Calculator, Check, Mail, Map as MapIcon, Phone } from 'lucid
 import { useEffect, useState } from 'react'
 import { Button, ButtonLink } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
-import { Field, Textarea } from '@/components/ui/Field'
 import { api } from '@/lib/api'
 import { t } from '@/lib/i18n'
 import { relativeTime } from '@/lib/relativeTime'
@@ -14,7 +13,8 @@ import { useMapInstance } from '@/map/MapContext'
 import { syncRegionLayers } from '@/map/layers/region'
 import { STATUS_TONE } from '@/pages/request_forms/index'
 import type { RegionLayerData } from '@/types'
-import type { AnswersSchema, RequestDetail, RequestStatus } from '@/types/request_forms'
+import type { AnswersSchema, RequestDetail, RequestMessage, RequestStatus } from '@/types/request_forms'
+import { RequestDiscussion } from '@/components/request_forms/RequestDiscussion'
 import { localeTag } from '@/lib/locale'
 
 const SHEET_OPTIONS: Record<string, string> = {
@@ -27,29 +27,24 @@ const SHEET_OPTIONS: Record<string, string> = {
 const optionLabel = (field: string, value: string) =>
   t(SHEET_OPTIONS[field] ? `${SHEET_OPTIONS[field]}.${value}` : `request_forms.public.options.${field}.${value}`)
 
-type Props = { request: RequestDetail; account: string; schema: AnswersSchema; statuses: RequestStatus[]; layers: RegionLayerData[] }
+type Props = { request: RequestDetail; messages: RequestMessage[]; account: string; schema: AnswersSchema; statuses: RequestStatus[]; layers: RegionLayerData[] }
 
 /**
  * One request: who, where (their parcels on the aerial photo), what they
  * answered and wrote; where the team is with it (call, visit, offer) and
- * its notes; then « Créer la carte », where the offer is priced.
+ * its discussion; then « Créer la carte », where the offer is priced.
  */
-export default function RequestShow({ request: initial, account, schema, statuses, layers }: Props) {
+export default function RequestShow({ request: initial, messages, account, schema, statuses, layers }: Props) {
   const [request, setRequest] = useState(initial)
-  const [notes, setNotes] = useState(initial.teamNotes ?? '')
-  const [saved, setSaved] = useState(false)
   const [making, setMaking] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  async function save(patch: { status?: RequestStatus; team_notes?: string }) {
+  async function save(patch: { status?: RequestStatus }) {
     setError(null)
     try {
       const data = await api<{ request: RequestDetail }>(`/request_forms/${request.formId}/requests/${request.id}`, { method: 'PATCH', body: { request: patch } })
       setRequest(data.request)
-      setSaved(true)
-      window.setTimeout(() => setSaved(false), 2000)
     } catch (failure) {
-      // The notes stay in the field: nothing typed is lost.
       setError((failure as Error).message || t('request_forms.index.save_error'))
     }
   }
@@ -127,6 +122,7 @@ export default function RequestShow({ request: initial, account, schema, statuse
               </div>
             )}
           </Card>
+          <RequestDiscussion request={request} initial={messages} />
         </div>
 
         <aside className="space-y-6">
@@ -191,14 +187,6 @@ export default function RequestShow({ request: initial, account, schema, statuse
             )}
           </Card>
 
-          <Card>
-            <Field label={t('request_forms.requests.notes')} hint={t('request_forms.requests.notes_help')}>
-              <Textarea rows={6} value={notes} placeholder={t('request_forms.requests.notes_placeholder')}
-                onChange={(e) => setNotes(e.target.value)} onBlur={() => notes !== (request.teamNotes ?? '') && save({ team_notes: notes })} />
-            </Field>
-            {saved && <p className="mt-2 text-sm text-leaf-700">{t('request_forms.index.saved')}</p>}
-            {error && <p role="alert" className="mt-2 text-sm text-clay-700">{error}</p>}
-          </Card>
         </aside>
       </div>
     </div>

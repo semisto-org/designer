@@ -73,6 +73,9 @@ fr:
       decline_placeholder: "Trop loin, hors de notre métier, pas de budget…"
       decline_submit: "Refuser la demande"
       details: "Voir la demande"
+      messages:
+        one: "1 message de l'équipe"
+        other: "%{count} messages de l'équipe"
       water: "eau"
       wants: "Attend %{list}."
       services:

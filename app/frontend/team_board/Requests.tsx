@@ -1,6 +1,6 @@
 import { Link, router } from '@inertiajs/react'
 import clsx from 'clsx'
-import { Camera, Check, Mail, X } from 'lucide-react'
+import { Camera, Check, Mail, MessagesSquare, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Avatar } from '@/collab/Avatar'
 import { Button, buttonClass } from '@/components/ui/Button'
@@ -118,6 +118,12 @@ function RequestCard({ request, onStatus, onQualify, onDecline }: {
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-loam-500">
           {services.length > 0 && <span>{t('team_board.requests.wants', { list: services.join(', ') })}</span>}
           {request.photos > 0 && <span className="inline-flex items-center gap-1"><Camera className="h-4 w-4" aria-hidden />{t('team_board.requests.photos', { count: request.photos })}</span>}
+          {request.messages > 0 && (
+            <Link href={`/request_forms/${request.formId}/requests/${request.id}`} className="inline-flex items-center gap-1 hover:text-prune-700"
+              title={request.lastMessageAt ? relativeTime(request.lastMessageAt) : undefined}>
+              <MessagesSquare className="h-4 w-4" aria-hidden />{t('team_board.requests.messages', { count: request.messages })}
+            </Link>
+          )}
           <Link href={`/request_forms/${request.formId}/requests/${request.id}`} className="font-semibold text-prune-700 underline-offset-2 hover:underline">{t('team_board.requests.details')}</Link>
         </p>
       </div>

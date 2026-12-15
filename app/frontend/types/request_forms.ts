@@ -55,7 +55,6 @@ export type RequestDetail = {
   message: string | null
   answers: Answers
   status: RequestStatus
-  teamNotes: string | null
   createdAt: string
   statusChangedAt: string | null
   areaM2: number | null
@@ -65,4 +64,13 @@ export type RequestDetail = {
   mapId: number | null
   mapName: string | null
   photos: { id: number; url: string; name: string }[]
+}
+
+/** One message of the team's discussion of a request. No author: the notes kept before the discussion. */
+export type RequestMessage = {
+  id: number
+  body: string
+  createdAt: string
+  author: { id: number; name: string } | null
+  mine: boolean
 }

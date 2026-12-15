@@ -1,6 +1,7 @@
 # One request (ProjectRequest) of a form I read (RequestFormsController):
-# what the prospect sent, its place on a map, the team's status and notes,
-# and « Créer la carte », which turns it into a map for the offer builder.
+# what the prospect sent, its place on a map, the team's status and
+# discussion (RequestMessagesController), and « Créer la carte », which turns
+# it into a map for the offer builder.
 module RequestForms
   class RequestsController < ApplicationController
     before_action :set_request
@@ -8,6 +9,7 @@ module RequestForms
     def show
       render inertia: "request_forms/requests/show", props: {
         request: request_json,
+        messages: @request.messages.chronological.includes(:author).map { _1.as_json_for(Current.user) },
         account: @form.display_name,
         schema: ProjectRequest.answers_schema,
         statuses: ProjectRequest::STATUSES,
@@ -16,7 +18,7 @@ module RequestForms
     end
 
     def update
-      if @request.update(params.require(:request).permit(:status, :team_notes))
+      if @request.update(params.require(:request).permit(:status))
         render json: { request: request_json }
       else
         render_errors @request
@@ -45,7 +47,7 @@ module RequestForms
         r = @request
         {
           id: r.id, formId: @form.id, name: r.name, email: r.email, phone: r.phone, address: r.address,
-          message: r.message, answers: r.answers, status: r.status, teamNotes: r.team_notes,
+          message: r.message, answers: r.answers, status: r.status,
           createdAt: r.created_at.iso8601, statusChangedAt: r.status_changed_at&.iso8601,
           areaM2: r.area_m2, parcels: r.parcels,
           center: r.center && [ r.center.x, r.center.y ],
