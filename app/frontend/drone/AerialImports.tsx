@@ -3,6 +3,7 @@ import { useRef, useState, type FormEvent } from 'react'
 import { Button } from '@/components/ui/Button'
 import { Dialog } from '@/components/ui/Dialog'
 import { Field, Input } from '@/components/ui/Field'
+import { toast } from '@/components/ui/toast'
 import { fileDay, formatBytes } from '@/drone/files'
 import { aerialViewLabel } from '@/drone/format'
 import { importsStore, useImports } from '@/drone/imports'
@@ -109,6 +110,8 @@ function RemoveButton({ view }: { view: AerialImport }) {
     setBusy(true)
     try {
       await importsStore.remove(view.id)
+    } catch (error) {
+      toast(error instanceof Error && error.message && !error.message.startsWith('HTTP') ? error.message : t('drone.import.errors.remove_failed'), { tone: 'error' })
     } finally {
       setBusy(false)
     }

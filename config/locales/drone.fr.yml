@@ -119,6 +119,7 @@ fr:
         missing_parts: "Une partie du fichier n'est pas arrivée. Envoie-le à nouveau."
         busy: "La vue est en préparation : attends qu'elle soit prête pour la retirer."
         network: "L'envoi a été coupé. Vérifie ta connexion, puis réessaie."
+        remove_failed: "La vue n'a pas pu être retirée. Vérifie ta connexion, puis réessaie."
 
     # « Recaler la vue » (Couches panel, then a bar over the map): landmark
     # pairs that line an imported view up with the map.

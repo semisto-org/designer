@@ -6,6 +6,7 @@ import { t } from '@/lib/i18n'
 import { aerialStore } from '@/drone/store'
 import { UploadAborted, uploadAerialView } from '@/drone/upload'
 import { aerialViewLabel } from '@/drone/format'
+import { alreadyGone } from '@/drone/removal'
 import type { AerialImport } from '@/types/drone'
 
 /**
@@ -140,7 +141,12 @@ export const importsStore = {
   async remove(viewId: number) {
     const mapId = state.mapId
     if (mapId == null) return
-    const { aerialViews } = await api<{ aerialViews: AerialImport[] }>(`/maps/${mapId}/aerial_views/${viewId}`, { method: 'DELETE' })
+    const path = `/maps/${mapId}/aerial_views`
+    const aerialViews = await api<{ aerialViews: AerialImport[] }>(`${path}/${viewId}`, { method: 'DELETE' })
+      // Removed elsewhere while this list was open: show the views as they are now.
+      .catch((error: unknown) => (alreadyGone(error) ? api<{ aerialViews: AerialImport[] }>(path) : Promise.reject(error)))
+      .then((body) => body.aerialViews)
+    if (aerialViews.some((v) => v.id === viewId)) throw new Error(t('drone.import.errors.remove_failed'))
     const wasShown = state.imports.find((v) => v.id === viewId)?.status === 'ready'
     set({ imports: aerialViews })
     if (wasShown) router.reload({ only: ['aerialViews'] })
