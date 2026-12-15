@@ -47,3 +47,22 @@ fr:
         too_large: "trop lourd"
         download: "téléchargement refusé ou expiré"
         refused: "refusé par Terranova"
+
+    # Files, documents, links and to-dos of a project (imports:my_semisto_project).
+    project:
+      title: "Import des documents et tâches du projet My Semisto %{project} dans « %{map} » (carte n° %{id})"
+      already: "Déjà repris lors d'un passage précédent : %{count}"
+      files: "Fichiers à copier dans la bibliothèque : %{count} (%{size})"
+      files_known: "Fichiers déjà sur la carte (même fichier), laissés de côté : %{count}"
+      files_to_library: "Fichiers du chat déjà sur la carte, à ranger dans la bibliothèque : %{count}"
+      pages: "Documents My Semisto à reprendre comme pages de texte : %{count}"
+      pages_known: "Documents déjà sur la carte (même titre), laissés de côté : %{count}"
+      links: "Liens à rassembler dans la page « Liens repris de My Semisto » : %{count}"
+      tasks: "Tâches à créer : %{count}, dont %{open} encore à faire"
+      tasks_known: "Tâches déjà sur la carte (même titre), laissées de côté : %{count}"
+      done: "Fait : %{files} fichiers copiés (%{size}), %{library} rangés dans la bibliothèque, %{pages} pages, %{tasks} tâches dont %{assigned} attribuées."
+      preview_file: "  Fichier : %{name} (dossier : %{tags})"
+      preview_task: "  Tâche : %{title} (liste « %{list} »)"
+      links_title: "Liens repris de My Semisto"
+      loose_list: "Tâches reprises de My Semisto"
+      task_assignees: "Attribuée dans My Semisto à %{names}."

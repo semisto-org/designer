@@ -1,9 +1,10 @@
 module Imports
   module MySemisto
     # Read-only client of the My Semisto API (my.semisto.org, Semisto's
-    # internal app): a project's Campfire chat, its lines and the project's
-    # people. Bearer authentication with a personal API token of someone who
-    # can open the project. Nothing is ever written to My Semisto.
+    # internal app): a project's Campfire chat, its lines, its other
+    # recordings (files, documents, links, to-dos) and the project's people.
+    # Bearer authentication with a personal API token of someone who can
+    # open the project. Nothing is ever written to My Semisto.
     #
     # Shapes (https://my.semisto.org/api/v1/openapi.json, checked 2026-11-16):
     # - GET /recordings?type=Campfire&project_id=… → { recordings: [{ id, … }] }
@@ -13,6 +14,14 @@ module Imports
     #   author_id, chatbot_id, thread_parent_id, thread_replies_count,
     #   created_at. No e-mail on a line.
     # - GET /projects/{id}/people → { people: [{ id, name, first_name, email }] }
+    # - GET /recordings?type=Upload|Document|CloudLink|Vault|Todolist|Todo&project_id=…
+    #   → { recordings: [...] }, pages of 100 through `offset` (checked
+    #   2026-12-15). Every row: id, title, status, parent_id, creator_id,
+    #   created_at. Upload: `file` { filename, content_type, byte_size,
+    #   checksum, download_url (signed, 30 minutes) }; Document: `body` (HTML)
+    #   and `attachments` (file blocks); CloudLink: `cloud_link` { url };
+    #   Todo: `todo` { due_on, completed, completed_at, assignees [{ id, name }] }.
+    # - GET /recordings/{id} → { recording: {...} }, with fresh download_urls.
     #
     # ENV: MY_SEMISTO_API_URL (default https://my.semisto.org/api/v1),
     # MY_SEMISTO_API_TOKEN.
@@ -59,6 +68,27 @@ module Imports
 
       def people(project_id)
         Array(get("projects/#{Integer(project_id)}/people")["people"])
+      end
+
+      # Every active recording of one type in the project (Upload, Document,
+      # CloudLink, Vault, Todolist, Todo), in pages of 100.
+      def recordings(project_id, type)
+        rows = []
+        offset = 0
+        MAX_PAGES.times do
+          page = get("recordings", type:, project_id: Integer(project_id), offset:)["recordings"]
+          raise Error.new(:unreadable, url: url_for("recordings")) unless page.is_a?(Array)
+          rows.concat(page)
+          break if page.size < PAGE_SIZE
+          offset += page.size
+        end
+        rows.select { |row| row["status"].blank? || row["status"] == "active" }
+      end
+
+      # One recording, read again: its file blocks carry fresh download_urls
+      # (they expire after 30 minutes, a long import outlives them).
+      def recording(id)
+        get("recordings/#{Integer(id)}")["recording"] || {}
       end
 
       private
