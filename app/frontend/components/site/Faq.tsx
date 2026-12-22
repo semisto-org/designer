@@ -1,6 +1,7 @@
 import { ChevronDown } from 'lucide-react'
 
-export type FaqItem = { q: string; a: string }
+/** `only_during: launch_offer` marks a question shown only while the launch offer runs. */
+export type FaqItem = { q: string; a: string; only_during?: 'launch_offer' }
 
 /** Questions and answers as native disclosure elements: they work without JavaScript and for crawlers. */
 export function Faq({ items }: { items: FaqItem[] }) {
