@@ -11,6 +11,14 @@ fr:
       give: "Offrir une formule"
       plan: "Formule"
       until: "Jusqu'au"
+      duration: "Durée"
+      months:
+        one: "%{count} mois"
+        other: "%{count} mois"
+      until_date: "Jusqu'à une date…"
+      notify: "Prévenir la personne par e-mail"
+      message: "Un mot pour la personne (facultatif)"
+      message_hint: "Il apparaît dans l'e-mail, signé de ton nom."
       submit: "Offrir"
       cancel: "Annuler"
       gifted_until: "offerte jusqu'au %{date}"
@@ -24,6 +32,7 @@ fr:
         created_before: "Comptes créés avant le"
         submit: "Offrir à ces comptes"
         confirm: "Offrir la formule %{plan} jusqu'au %{date} à tous les comptes gratuits créés avant le %{before} ?"
+        confirm_notify: "Offrir la formule %{plan} jusqu'au %{date} à tous les comptes gratuits créés avant le %{before}, et prévenir chacun par e-mail ?"
       flash:
         given: "Formule %{plan} offerte à %{name} jusqu'au %{date}."
         already: "%{name} a déjà la formule %{plan} jusqu'au %{date} ou plus tard."

@@ -229,6 +229,15 @@ fr:
       purchase_order: " Elle mentionnera ton bon de commande n° %{number}."
       activation: "En général, nous activons ta formule dès l'envoi de la facture, sans attendre le paiement : nous te prévenons par e-mail."
       follow: "Suivre ma demande"
+    plan_gifted:
+      subject: "Semisto t'offre la formule %{plan}"
+      body: "Bonne nouvelle : Semisto t'offre la formule %{plan} jusqu'au %{end}. Elle est active dès maintenant, sans rien à payer."
+      word_from: "Un mot de %{name} :"
+      word: "Un mot de l'équipe :"
+      includes: "Avec elle, tu peux avoir jusqu'à %{maps} cartes actives et %{storage} Go pour tes photos et documents, exporter tes plans en PDF à l'échelle et laisser ton IA te proposer des brouillons."
+      outside: "C'est le bon moment pour retourner sur ton terrain, regarder où l'eau passe et noter ce que tu vois."
+      cta: "Ouvrir mes cartes"
+      after: "Après le %{end}, rien n'est effacé : tu choisis librement de continuer avec une formule, ou pas. Nous te le rappellerons avant la fin."
     plan_activated:
       subject: "Ta formule %{plan} est activée"
       body: "Bonne nouvelle : ta formule %{plan} est activée du %{start} au %{end}, réglée sur facture."

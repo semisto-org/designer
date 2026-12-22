@@ -55,7 +55,9 @@ module Mcp
           elsif (pass = user.current_yearly_pass(at:))
             { kind: "ends_unless_renewed", on: pass.expires_at.to_date.iso8601, days_left: pass.days_left(at) }
           elsif (grant = user.plan_grants.current_or_upcoming(at).order(:starts_at).find { _1.active?(at) })
-            { kind: "ends_unless_renewed", on: grant.ends_at.to_date.iso8601 }
+            # given_by_semisto: a plan Semisto offered (Billing::PlanGift),
+            # nothing to pay before it ends.
+            { kind: "ends_unless_renewed", on: (grant.ends_at - 1.second).to_date.iso8601, given_by_semisto: !grant.on_invoice? }
           end
         end
 

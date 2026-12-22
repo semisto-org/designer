@@ -8,6 +8,14 @@ nl:
       give: Een formule aanbieden
       plan: Formule
       until: Tot
+      duration: Duur
+      months:
+        one: "%{count} maand"
+        other: "%{count} maanden"
+      until_date: Tot een datum…
+      notify: De persoon per e-mail op de hoogte brengen
+      message: Een woordje voor de persoon (optioneel)
+      message_hint: Het staat in de e-mail, ondertekend met je naam.
       submit: Aanbieden
       cancel: Annuleren
       gifted_until: aangeboden tot %{date}
@@ -21,6 +29,7 @@ nl:
         created_before: Accounts aangemaakt vóór
         submit: Aan deze accounts aanbieden
         confirm: De formule %{plan} tot %{date} aanbieden aan alle gratis accounts die vóór %{before} zijn aangemaakt?
+        confirm_notify: De formule %{plan} tot %{date} aanbieden aan alle gratis accounts die vóór %{before} zijn aangemaakt, en iedereen per e-mail op de hoogte brengen?
       flash:
         given: Formule %{plan} aangeboden aan %{name} tot %{date}.
         already: "%{name} heeft de formule %{plan} al tot %{date} of later."

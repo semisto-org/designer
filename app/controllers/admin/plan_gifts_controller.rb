@@ -6,8 +6,8 @@ module Admin
   class PlanGiftsController < BaseController
     def create
       user = User.find(params[:user_id])
-      grant = gift.give(user)
-      AdminEvent.record!("plan_gifted", admin: Current.user, target: user, request:, plan: params[:plan_key], ends_on: params[:ends_on]) if grant
+      grant = gift.give(user, notify: notify?, message: params[:message])
+      AdminEvent.record!("plan_gifted", admin: Current.user, target: user, request:, plan: params[:plan_key], ends_on: ends_on.iso8601, notified: notify?) if grant
       done t(grant ? "admin.plan_gifts.flash.given" : "admin.plan_gifts.flash.already", name: user.display_name, plan: plan_name, date: date)
     rescue Billing::PlanGift::Error, ArgumentError, TypeError
       refuse
@@ -17,8 +17,8 @@ module Admin
     # that is on the free plan.
     def create_all
       before = Date.iso8601(params[:created_before].to_s).in_time_zone.beginning_of_day
-      count = gift.give_all(created_before: before)
-      AdminEvent.record!("plans_gifted", admin: Current.user, request:, plan: params[:plan_key], ends_on: params[:ends_on],
+      count = gift.give_all(created_before: before, notify: notify?, message: params[:message])
+      AdminEvent.record!("plans_gifted", admin: Current.user, request:, plan: params[:plan_key], ends_on: ends_on.iso8601, notified: notify?,
         created_before: params[:created_before], count:, label: t("admin.plan_gifts.event_label", count:, plan: plan_name))
       done t("admin.plan_gifts.flash.given_all", count:, plan: plan_name, date: date)
     rescue Billing::PlanGift::Error, ArgumentError, TypeError
@@ -35,11 +35,23 @@ module Admin
 
     private
       def gift
-        Billing::PlanGift.new(plan_key: params[:plan_key].to_s, ends_on: Date.iso8601(params[:ends_on].to_s), by: Current.user)
+        Billing::PlanGift.new(plan_key: params[:plan_key].to_s, ends_on:, by: Current.user)
       end
 
+      # A duration in months (1, 3, 6, 12) or a chosen last day.
+      def ends_on
+        @ends_on ||= if params[:months].present?
+          Billing::PlanGift.ends_on_after(Integer(params[:months].to_s, 10))
+        else
+          Date.iso8601(params[:ends_on].to_s)
+        end
+      end
+
+      # The person is told by e-mail unless the admin unticks the box.
+      def notify? = params[:notify].to_s != "0"
+
       def plan_name = t("billing.plans.#{params[:plan_key]}.name")
-      def date = Billing::FrenchDate.long(Date.iso8601(params[:ends_on].to_s))
+      def date = Billing::FrenchDate.long(ends_on)
 
       def done(message)
         redirect_back_or_to admin_users_path, notice: message, status: :see_other

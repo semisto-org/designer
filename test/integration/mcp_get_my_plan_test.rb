@@ -26,6 +26,17 @@ class McpGetMyPlanTest < ActionDispatch::IntegrationTest
     assert_equal({ "places" => 2 }, AiAction.last.result)
   end
 
+  test "a plan Semisto offered says so, with its last day" do
+    user = users(:bob)
+    admin = User.create!(email_address: "staff@example.org", name: "Staff", admin: true)
+    Billing::PlanGift.new(plan_key: "atelier", ends_on: Date.current + 30, by: admin).give(user)
+    with_billing do
+      data, = call_tool(personal_token(user), "get_my_plan")
+      assert_equal "atelier", data.dig("plan", "key")
+      assert_equal({ "kind" => "ends_unless_renewed", "on" => (Date.current + 30).iso8601, "given_by_semisto" => true }, data["renewal"])
+    end
+  end
+
   test "on the free plan there is nothing to stop" do
     data, = call_tool(personal_token(users(:bob)), "get_my_plan")
     assert_equal "free", data.dig("plan", "key")
