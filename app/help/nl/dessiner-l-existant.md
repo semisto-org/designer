@@ -94,7 +94,7 @@ Staat een plant niet op haar plek? Klik erop en druk dan op **M** (of tik op **V
 
 ## Een element dupliceren
 
-Dertig eiken die al op het terrein staan, tien nestkastjes van hetzelfde model? Vul de fiche van de eerste in en tik dan op **Dupliceren** onderaan de fiche. Bij een boom of elk ander punt zet elke klik op de kaart een kopie neer, tot **Esc**. Een lijn of een vlak (een haag, een bak) wordt naast het origineel gezet, klaar om te verschuiven: sleep het in één keer naar zijn plek, en dan **De positie opslaan**. De kopie behoudt de soort, de afmetingen, de labels en de notities; een plant krijgt het volgende nummer. **⌘Z** haalt de laatst geplaatste kopie weg.
+Dertig eiken die al op het terrein staan, tien nestkastjes van hetzelfde model? Vul de fiche van de eerste in en tik dan op **Dupliceren** onderaan de fiche, of meteen in het kaartje dat opengaat als je op een plant op de kaart klikt. Bij een boom of elk ander punt zet elke klik op de kaart een kopie neer, tot **Esc**. Een lijn of een vlak (een haag, een bak) wordt naast het origineel gezet, klaar om te verschuiven: sleep het in één keer naar zijn plek, en dan **De positie opslaan**. De kopie behoudt de soort, de afmetingen, de labels en de notities; een plant krijgt het volgende nummer. **⌘Z** haalt de laatst geplaatste kopie weg.
 
 ## Meerdere elementen samen verplaatsen
 
