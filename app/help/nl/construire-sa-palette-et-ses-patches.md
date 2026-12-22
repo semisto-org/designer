@@ -16,7 +16,7 @@ Een voedselbos is geen lijst van soorten: het is een geheel van planten die elka
 De **plantenlijst** verzamelt de soorten en variëteiten die voor dit terrein gekozen zijn. In het paneel **Plantenlijst**:
 
 - zoekt het veld « Zoeken: appel, vlier… » eerst **in je plantenlijst**;
-- staat de plant er niet in, dan gaat **Toevoegen uit de catalogus** vanzelf open: tik op **+** om ze toe te voegen. De soorten die de winters van je terrein aankunnen, komen eerst, elk met haar winterhardheidszone;
+- staat de plant er niet in, dan gaat **Plaatsen uit de catalogus** vanzelf open: tik op **Plaatsen** om ze meteen op de kaart te zetten (ze komt onderweg in je plantenlijst), of op **+** om ze alleen aan de plantenlijst toe te voegen. De soorten die de winters van je terrein aankunnen, komen eerst, elk met haar winterhardheidszone;
 - de **Suggesties voor dit terrein** staan in het tabblad **Plantenlijst**: zie [De plantenlijst als tabel](/help/la-palette-vegetale-en-tableau).
 
 ## Een variëteit toevoegen
@@ -46,7 +46,7 @@ Onder de zoekresultaten opent **« Staat je plant niet in de catalogus? Voeg ze 
 
 Terwijl je de Latijnse naam typt, controleert Terranova hem bij GBIF, de wereldwijde botanische referentie: je krijgt een seintje bij een tikfout, een oude naam (*Stipa tenuissima* heet vandaag *Nassella tenuissima*) of een soort die al onder een andere naam in de catalogus staat. Eén klik volstaat om de juiste naam te nemen.
 
-De plant komt meteen in je plantenlijst. Het team van Semisto leest daarna elke nieuwe soort na voor ze opengesteld wordt voor andere tuinen: tot dan zien alleen jij en de mensen van deze kaart ze, met de vermelding **na te lezen**. De waarden die je ingevuld hebt, blijven op haar fiche gemarkeerd als **na te kijken**.
+De plant komt meteen in je plantenlijst. Weet je al waar ze komt? Tik op **Toevoegen en op de kaart plaatsen**: dan hoef je alleen nog op de kaart te klikken. Het team van Semisto leest daarna elke nieuwe soort na voor ze opengesteld wordt voor andere tuinen: tot dan zien alleen jij en de mensen van deze kaart ze, met de vermelding **na te lezen**. De waarden die je ingevuld hebt, blijven op haar fiche gemarkeerd als **na te kijken**.
 
 ## De plant volgroeid
 

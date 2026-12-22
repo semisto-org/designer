@@ -486,12 +486,12 @@ nl:
       all_rejected: Voorstellen geweigerd.
       new_variety: nieuwe variëteit
       new_variety_title: "De catalogus kent deze variëteit nog niet: ze wordt toegevoegd als je aanvaardt."
-    intro: "De soorten en variëteiten gekozen voor dit terrein. Zoek een plant of een variëteit: staat ze er niet bij, voeg ze dan toe uit de catalogus."
+    intro: "De soorten en variëteiten gekozen voor dit terrein. Denk je aan een plant, of zie je er een in een boek? Typ de naam en kies « Plaatsen »: ze komt op de kaart en vanzelf in de plantenlijst, ook als de catalogus ze nog niet kent."
     search_placeholder: "Zoeken: appel, vlier…"
     search_label: Een plant zoeken in de plantenlijst
     not_in_palette: « %{query} » staat nog niet in je plantenlijst.
     search_catalogue: Nog een « %{query} » toevoegen uit de catalogus
-    catalogue_title: Toevoegen uit de catalogus
+    catalogue_title: Plaatsen uit de catalogus
     hardiness_hint: "Je terrein ligt in winterhardheidszone %{zone}: de planten die de winters daar verdragen, komen eerst."
     hardiness:
       fits: Zone %{zone} · winterhard hier
@@ -594,6 +594,8 @@ nl:
     removed: "%{name} uit de plantenlijst gehaald."
     place: Plaatsen
     place_title: "%{name} op de kaart plaatsen"
+    place_now_title: "%{name} op de kaart plaatsen: ze komt in de plantenlijst"
+    added_placing: "%{name} staat in de plantenlijst: klik op de kaart om ze te planten."
     placing: Klik op de kaart om %{name} te planten. Esc om te stoppen.
     stop_placing: Klaar
     placed_count:
