@@ -94,7 +94,7 @@ Une plante n'est pas à sa place ? Clique dessus, puis appuie sur **M** (ou touc
 
 ## Dupliquer un élément
 
-Trente chênes déjà sur le terrain, dix nichoirs du même modèle ? Remplis la fiche du premier, puis touche **Dupliquer** au bas de sa fiche. Pour un arbre ou tout autre point, chaque clic sur la carte pose une copie, jusqu'à **Échap**. Une ligne ou une surface (une haie, un bac) se pose à côté de l'original, prête à glisser : fais-la glisser d'un bloc à sa place, puis **Enregistrer la position**. La copie garde l'espèce, les mesures, les étiquettes et les notes ; une plante prend le numéro suivant. **⌘Z** retire la dernière copie posée.
+Trente chênes déjà sur le terrain, dix nichoirs du même modèle ? Remplis la fiche du premier, puis touche **Dupliquer** au bas de sa fiche, ou directement dans la bulle qui s'ouvre quand tu cliques une plante sur la carte. Pour un arbre ou tout autre point, chaque clic sur la carte pose une copie, jusqu'à **Échap**. Une ligne ou une surface (une haie, un bac) se pose à côté de l'original, prête à glisser : fais-la glisser d'un bloc à sa place, puis **Enregistrer la position**. La copie garde l'espèce, les mesures, les étiquettes et les notes ; une plante prend le numéro suivant. **⌘Z** retire la dernière copie posée.
 
 ## Déplacer plusieurs éléments ensemble
 
