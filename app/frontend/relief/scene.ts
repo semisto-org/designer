@@ -29,6 +29,7 @@ import { anyFlyKey, flyStep, noFlyKeys, type FlyKey } from './flyKeys.ts'
 import { buildNivaModel, nivaParts, setNivaLights, type NivaLights } from './nivaModel.ts'
 import type { ColdAirField } from './coldAir.ts'
 import type { PlantStrata, ScenePlant } from './growth.ts'
+import { detailGovernor, LivingPlants } from './livingPlants.ts'
 import { PlantLayer } from './plantModels.ts'
 import { FenceLayer } from './fenceModels.ts'
 import type { FenceRun } from './fences.ts'
@@ -44,7 +45,7 @@ const OVERLAY_MAX_PX = 4096
 /** Methods that only read the scene (or draw it): they ask for no new image. */
 const SCENE_READS = new Set([
   'constructor', 'frame', 'dispose', 'pick', 'pickBuilding', 'pickPlant', 'pickFigure', 'heightAt', 'groundAt',
-  'cameraView', 'heading', 'walkPosition', 'loadImageTexture', 'canvasTexture',
+  'cameraView', 'heading', 'walkPosition', 'loadImageTexture', 'canvasTexture', 'plantsSettled',
 ])
 const PARTICLES = 5000
 /** How much shows of what stands on the terrain in the X-ray view. */
@@ -219,6 +220,11 @@ export class ReliefScene {
   private buildingOwner: Int32Array | null = null
   private buildingsOn = true
   private plants: PlantLayer | null = null
+  /** The plants near the eye, branch by branch: kept from one list of plants to the next. */
+  private living = new LivingPlants()
+  private plantDetail = true
+  /** The last image was part of a movement (the time between two says how fast this machine draws). */
+  private wasMoving = false
   /** The fences drawn on the map, and whether the drawn elements are shown. */
   private fences: FenceLayer | null = null
   private fencesOn = true
@@ -297,6 +303,7 @@ export class ReliefScene {
     this.resetView()
 
     this.loop = new RenderLoop(() => this.frame())
+    this.living.onReady = () => this.loop.invalidate()
     // Every public method that changes the scene asks for a new image, so a
     // new one cannot forget to; the reads below do not.
     for (const name of Object.getOwnPropertyNames(ReliefScene.prototype)) {
@@ -579,7 +586,7 @@ ${OVERLAY_MIX}`)
     plants.forEach((plant, index) => (plant.draft ? drafts : active).push(index))
     const layer = (indices: number[], ghost: boolean) => {
       if (!indices.length) return null
-      const made = new PlantLayer(indices.map((i) => plants[i]), Float32Array.from(indices, (i) => altitudes[i]), { ghost })
+      const made = new PlantLayer(indices.map((i) => plants[i]), Float32Array.from(indices, (i) => altitudes[i]), { ghost, living: ghost ? null : this.living })
       made.group.visible = this.plantsOn
       made.setDots(this.plantDots)
       this.scene.add(made.group)
@@ -637,6 +644,8 @@ ${OVERLAY_MIX}`)
   }
 
   private applyXray() {
+    // See-through leaves by the thousand would read as fog: simple shapes there.
+    this.living.enabled = this.plantDetail && !this.xray
     const materials: THREE.Material[] = []
     for (const layer of [this.plants, this.draftPlants]) if (layer) materials.push(...layer.materials())
     if (this.fences) materials.push(...this.fences.allMaterials())
@@ -708,6 +717,19 @@ ${OVERLAY_MIX}`)
   setPlantMonth(month: number) {
     this.plantMonth = month
     for (const layer of this.plantLayers()) layer.setMonth(month)
+  }
+
+  /** The plants near the eye branch by branch, or all of them as simple shapes. */
+  setPlantDetail(on: boolean) {
+    // Asked for again: another chance, even on a machine that struggled with them.
+    if (on && !this.plantDetail) detailGovernor().reset()
+    this.plantDetail = on
+    this.living.enabled = on && !this.xray
+  }
+
+  /** Whether every plant in sight has its final look (read by the captures). */
+  plantsSettled(): boolean {
+    return this.living.settled
   }
 
   showPlants(on: boolean) {
@@ -1851,8 +1873,10 @@ ${OVERLAY_MIX}`)
         moving = this.controls.update()
       }
     }
+    const owed = this.plantsOn && this.living.update(this.camera, this.renderer.domElement.clientHeight, now, this.wasMoving)
+    this.wasMoving = moving
     this.renderer.render(this.scene, this.camera)
-    return moving
+    return moving || owed
   }
 
   dispose() {
@@ -1866,6 +1890,7 @@ ${OVERLAY_MIX}`)
     this.setBuildings(null)
     this.stopWalk()
     this.setPlants(null)
+    this.living.dispose()
     this.setFences(null)
     this.setFigures(null)
     this.setGhostPlant(null)

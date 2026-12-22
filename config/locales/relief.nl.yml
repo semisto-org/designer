@@ -265,6 +265,8 @@ nl:
         show: Planten tonen
         strata_colors: Kleuren van de lagen
         strata_colors_hint: De kleuren van de legende van de kaart, in plaats van het groen van het blad.
+        detail: Gedetailleerde planten
+        detail_hint: Van dichtbij toont elke plant haar takken, bladeren, bloemen en vruchten. Van ver, of als je toestel het moeilijk heeft, houdt ze een eenvoudige vorm.
         dots: Bloemen en vruchten
         dots_hint: De kleurtoetsen van de bloei en de oogst van de maand. Zet ze uit voor sobere bomen, bijvoorbeeld voor een presentatie.
         year: Jaar %{year}

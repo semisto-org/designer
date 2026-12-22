@@ -9,6 +9,7 @@
 // faint sheet with its contour lines, to lay it on the real horizon.
 
 import * as THREE from 'three'
+import { LivingPlants } from '../livingPlants.ts'
 import { PlantLayer } from '../plantModels.ts'
 import type { ScenePlant } from '../growth.ts'
 import { RenderLoop } from '../renderLoop.ts'
@@ -43,6 +44,8 @@ export class WindowScene {
   private scene = new THREE.Scene()
   private camera = new THREE.PerspectiveCamera(60, 1, 0.3, 4000)
   private plants: PlantLayer | null = null
+  private living = new LivingPlants()
+  private lastFrame = -Infinity
   private ground: THREE.Mesh
   private groundDepth: THREE.Material
   private groundGuide: THREE.Material
@@ -75,9 +78,11 @@ export class WindowScene {
     this.scene.add(this.ground)
 
     this.loop = new RenderLoop(() => {
+      const owed = this.chooseLiving()
       this.renderer.render(this.scene, this.camera)
-      return false
+      return owed
     })
+    this.living.onReady = () => this.loop.invalidate()
     this.resizeObserver = new ResizeObserver(() => this.resize())
     this.resizeObserver.observe(container)
     this.resize()
@@ -91,7 +96,7 @@ export class WindowScene {
       this.plants = null
     }
     if (plants.length) {
-      this.plants = new PlantLayer(plants, altitudes)
+      this.plants = new PlantLayer(plants, altitudes, { living: this.living })
       this.plants.place({ x0: this.frame.x0, z0: this.frame.z0, zBase: this.frame.zBase, exaggeration: 1 })
       this.plants.setMonth(month)
       this.plants.setYear(year)
@@ -163,8 +168,18 @@ export class WindowScene {
 
   /** The plants as drawn now, for « Garder cette vue » (drawn at once, so the buffer holds them). */
   snapshot(): HTMLCanvasElement {
+    this.chooseLiving()
     this.renderer.render(this.scene, this.camera)
     return this.renderer.domElement
+  }
+
+  /** The trees near the eye, branch by branch. */
+  private chooseLiving(): boolean {
+    const now = performance.now()
+    // Images that follow one another are the phone turning: how fast they come says what it can draw.
+    const turning = now - this.lastFrame < 250
+    this.lastFrame = now
+    return this.living.update(this.camera, this.renderer.domElement.clientHeight, now, turning)
   }
 
   private resize() {
@@ -180,6 +195,7 @@ export class WindowScene {
     this.loop.stop()
     this.resizeObserver.disconnect()
     this.plants?.dispose()
+    this.living.dispose()
     this.ground.geometry.dispose()
     this.groundDepth.dispose()
     this.groundGuide.dispose()

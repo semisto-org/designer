@@ -310,7 +310,7 @@ export class ReliefController {
   /** The map's plants on the grid, the year they are shown at and how. */
   plants: ScenePlant[] = []
   plantYear = 0
-  plantsView = { on: true, strataColors: false, dots: true }
+  plantsView = { on: true, strataColors: false, dots: true, detail: true }
   private plantAltitudes: Float32Array | null = null
   /** The plants raised onto the sun's heights, for the year (to a tenth) they were raised at. */
   private sunBaseCache: { surface: Float32Array; roofs: Float32Array; heights: Float32Array } | null = null
@@ -419,6 +419,7 @@ export class ReliefController {
     this.scene.setPlantYear(this.plantYear)
     this.scene.showPlants(this.plantsView.on)
     this.scene.setPlantDots(this.plantsView.dots)
+    this.scene.setPlantDetail(this.plantsView.detail)
     if (this.plantsView.strataColors && this.options.strataColors) this.scene.setPlantColors(this.options.strataColors)
     if (this.plantMonth != null) this.scene.setPlantMonth(this.plantMonth)
   }
@@ -531,6 +532,16 @@ export class ReliefController {
   }
 
   /** Flowers and fruits on the crowns, or sober trees (for a client meeting). */
+  /**
+   * The plants near the eye drawn with their branches and leaves, or all in
+   * simple shapes. Asked for again, they come back even on a machine that
+   * had struggled with them.
+   */
+  setPlantDetail(on: boolean) {
+    this.plantsView.detail = on
+    this.scene?.setPlantDetail(on)
+  }
+
   setPlantDots(on: boolean) {
     this.plantsView.dots = on
     this.scene?.setPlantDots(on)

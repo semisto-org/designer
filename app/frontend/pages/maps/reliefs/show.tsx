@@ -217,7 +217,7 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
   const [nivaSettings, setNivaSettings] = useState<NivaSettings>({ lights: { low: false, bar: false }, night: false, camera: 'chase' })
   const [walk, setWalk] = useState<WalkMode>('off')
   const [plantCount, setPlantCount] = useState(0)
-  const [plantsView, setPlantsView] = useState(() => ({ on: true, strataColors: false, dots: readPlantDots() }))
+  const [plantsView, setPlantsView] = useState(() => ({ on: true, strataColors: false, dots: readChoice(PLANT_DOTS_KEY), detail: readChoice(PLANT_DETAIL_KEY) }))
   const [plantInfo, setPlantInfo] = useState<PlantInfo | null>(null)
   // The building clicked (its roof card), and the map's features as edited here.
   const [roofPick, setRoofPick] = useState<BuildingPick | null>(null)
@@ -464,6 +464,7 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
     })
     controller.current = instance
     instance.plantsView.dots = plantsView.dots
+    instance.plantsView.detail = plantsView.detail
     instance.load().then(() => {
       if (instance.disposed) return
       setView({ ...instance.view })
@@ -734,7 +735,11 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
     if (patch.strataColors !== undefined) c?.setPlantStrataColors(patch.strataColors)
     if (patch.dots !== undefined) {
       c?.setPlantDots(patch.dots)
-      writePlantDots(patch.dots)
+      writeChoice(PLANT_DOTS_KEY, patch.dots)
+    }
+    if (patch.detail !== undefined) {
+      c?.setPlantDetail(patch.detail)
+      writeChoice(PLANT_DETAIL_KEY, patch.detail)
     }
   }
 
@@ -1247,6 +1252,8 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
                       onStrataColors={(on) => updatePlantsView({ strataColors: on })}
                       dots={plantsView.dots}
                       onDots={(on) => updatePlantsView({ dots: on })}
+                      detail={plantsView.detail}
+                      onDetail={(on) => updatePlantsView({ detail: on })}
                       onWalk={toggleWalk}
                       onMoveWalker={() => controller.current?.moveWalker()}
                       planting={canEdit && !presenting ? (
@@ -2019,9 +2026,11 @@ function PlantingTool({ mapId, onChoose, ...props }: Omit<Parameters<typeof Plan
 
 /** Flowers and fruits on the 3D crowns: remembered per browser, so a sober view stays sober for the next meeting. */
 const PLANT_DOTS_KEY = 'relief.plant_dots'
-function readPlantDots(): boolean {
-  try { return window.localStorage.getItem(PLANT_DOTS_KEY) !== 'off' } catch { return true }
+/** The plants near the eye with their branches and leaves: an old computer keeps its choice. */
+const PLANT_DETAIL_KEY = 'relief.plant_detail'
+function readChoice(key: string): boolean {
+  try { return window.localStorage.getItem(key) !== 'off' } catch { return true }
 }
-function writePlantDots(on: boolean) {
-  try { window.localStorage.setItem(PLANT_DOTS_KEY, on ? 'on' : 'off') } catch { /* private mode: not remembered */ }
+function writeChoice(key: string, on: boolean) {
+  try { window.localStorage.setItem(key, on ? 'on' : 'off') } catch { /* private mode: not remembered */ }
 }
