@@ -7,6 +7,7 @@
 
 import type { Position } from 'geojson'
 import { toGrid, type GridMeta } from './grid.ts'
+import { genusOf } from './leafKinds.ts'
 import { lookOf, type PlantLookTraits } from './plantLook.ts'
 import { hedgePlantSpots, hedgePlantSpread, type HedgeGrowth } from './hedges.ts'
 
@@ -238,6 +239,8 @@ export type ScenePlant = {
   graft?: Graft | null
   /** Its silhouette in the open, or null (round). */
   crownForm?: CrownForm | null
+  /** The genus of its latin name, lower case: its leaves up close (leafKinds.ts). */
+  genus?: string | null
   /** What someone measured on it, or null. */
   measured?: Measured | null
   /** Years after year 0 when it goes into the ground. */
@@ -730,7 +733,7 @@ export function scenePlants(meta: GridMeta, data: GrowingPlantsData): ScenePlant
     plants.push({
       x, y, form, strata: p.strata, heightM: p.heightM, spreadM: p.spreadM,
       maturityYears: p.maturityYears, training, graft: training === 'free' ? graftOf(form, p.graft) : null, start: p.plantedLongAgo ? -p.maturityYears : startOf(p.plantedOn), plant: index, patch: null, seed: p.id * 7919,
-      crownForm: crownFormOf(p.crownForm), measured: measuredOf(p.measures, p.plantedOn, !!p.plantedLongAgo),
+      crownForm: crownFormOf(p.crownForm), genus: genusOf(p.latinName), measured: measuredOf(p.measures, p.plantedOn, !!p.plantedLongAgo),
       foliage: p.foliage, flowering: p.flowering ?? [], fruiting: p.fruiting ?? [], look: lookOf(p.look),
       support: !!p.support, until: p.support && !p.plantedLongAgo ? p.supportUntil ?? null : null,
       ...(p.climbsOnM != null ? { climbsOnM: p.climbsOnM } : {}),
@@ -747,7 +750,7 @@ export function scenePlants(meta: GridMeta, data: GrowingPlantsData): ScenePlant
       for (const point of scatter(ring, count, patch.id * 131 + lineIndex * 17)) {
         plants.push({
           ...point, form: plantForm(line.strata, line.plantType), strata: line.strata, heightM: line.heightM,
-          spreadM: line.spreadM, maturityYears: line.maturityYears, training: 'free', start: patchStart, plant: null, crownForm: crownFormOf(line.crownForm),
+          spreadM: line.spreadM, maturityYears: line.maturityYears, training: 'free', start: patchStart, plant: null, crownForm: crownFormOf(line.crownForm), genus: genusOf(line.latinName),
           foliage: line.foliage, flowering: line.flowering ?? [], fruiting: line.fruiting ?? [], look: lookOf(line.look),
           patch: [patchIndex, lineIndex], seed: Math.round(point.x * 1000 + point.y * 7),
         })
@@ -787,7 +790,7 @@ function hedgePlants(meta: GridMeta, data: GrowingPlantsData, startOf: (date: st
       plants.push({
         ...spot, form: plantForm(g.strata, look?.plantType ?? null), strata: g.strata, heightM: g.heightM, spreadM: spread,
         maturityYears: g.maturityYears, training: 'free', start, plant: null, patch: null, hedge: [hedgeIndex, lookIndex],
-        crownForm: crownFormOf(look?.crownForm), foliage: look?.foliage ?? null, flowering: look?.flowering ?? [], fruiting: look?.fruiting ?? [],
+        crownForm: crownFormOf(look?.crownForm), genus: genusOf(look?.latinName), foliage: look?.foliage ?? null, flowering: look?.flowering ?? [], fruiting: look?.fruiting ?? [],
         look: lookOf(look?.look), seed: hedge.id * 7919 + i * 31,
         ...(hedge.draft ? { draft: true } : {}),
       })

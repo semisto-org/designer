@@ -266,6 +266,8 @@ fr:
         show: "Montrer les plantes"
         strata_colors: "Couleurs des strates"
         strata_colors_hint: "Les couleurs de la légende de la carte, au lieu du vert du feuillage."
+        detail: "Plantes détaillées"
+        detail_hint: "De près, chaque plante montre ses branches, ses feuilles, ses fleurs et ses fruits. De loin, ou si ton appareil peine, elle garde une forme simple."
         dots: "Fleurs et fruits"
         dots_hint: "Les touches de couleur des floraisons et des récoltes du mois. Éteins-les pour des arbres sobres, pour une présentation."
         year: "Année %{year}"
