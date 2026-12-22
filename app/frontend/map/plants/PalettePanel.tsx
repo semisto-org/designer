@@ -69,19 +69,32 @@ export default function PalettePanel() {
 
   // A species, or one of its cultivars by name: the catalogue's, or a new one
   // the server adds to it (a cultivar seen in the orchard, missing so far).
-  async function add(species: SpeciesSummary, varietyName?: string) {
+  // `thenPlace`: the person has the spot in mind (a book open, a web page),
+  // so the plant joins the palette on the way and the map waits for the click.
+  async function add(species: SpeciesSummary, varietyName?: string, thenPlace = false) {
     try {
       const r = await api<{ item: PaletteItem; planting: PlantingState }>(`/maps/${mapId}/palette_items`, {
         method: 'POST', body: { palette_item: { species_id: species.id, ...(varietyName ? { variety_name: varietyName } : {}) } },
       })
       setPlanting(mapId, r.planting)
       setCatalogueAsked(true)
-      editor.notify(t('palette.added', { name: r.item.name }))
+      if (thenPlace) {
+        startPlacing(r.planting.palette.find((i) => i.id === r.item.id) ?? r.item)
+        editor.notify(t('palette.added_placing', { name: r.item.name }))
+      } else {
+        editor.notify(t('palette.added', { name: r.item.name }))
+      }
       return true
     } catch (e) {
       editor.notify(e instanceof ApiError ? e.message : t('palette.load_error'), 'error')
       return false
     }
+  }
+
+  // A species just added to the catalogue from the palette, to plant at once.
+  function placeSpecies(planting: PlantingState, speciesId: number) {
+    const item = planting.palette.find((i) => i.speciesId === speciesId && !i.varietyId)
+    if (item) startPlacing(item)
   }
 
   // A species already drawn on the map joins the palette, to get a role, a target and a price.
@@ -111,6 +124,10 @@ export default function PalettePanel() {
 
   function place(item: PaletteItem) {
     if (placing?.id === item.id) { setPlacing(null); editor.cancelDraw(); return }
+    startPlacing(item)
+  }
+
+  function startPlacing(item: PaletteItem) {
     setPlacing(item)
     // On a phone the panel covers the map: get it out of the way.
     if (window.matchMedia('(max-width: 767px)').matches) editor.openPanel(null)
@@ -253,9 +270,25 @@ export default function PalettePanel() {
           {results && (
             results.length === 0
               ? <p className="text-sm text-loam-500">{t('palette.results_empty')} {t('palette.variety_hint')}</p>
-              : <SpeciesList items={results} zone={zone} inPalette={paletteSpecies} varietiesInPalette={paletteVarieties} onAdd={add} />
+              : (
+                <SpeciesList
+                  items={results} zone={zone} inPalette={paletteSpecies} varietiesInPalette={paletteVarieties} onAdd={add}
+                  onPlaceHeld={(speciesId) => {
+                    const item = data.palette.find((i) => i.speciesId === speciesId && !i.varietyId)
+                    if (item) startPlacing(item)
+                  }}
+                />
+              )
           )}
-          {results && <ProposeSpecies key={q} query={query} inPalette={paletteSpecies} onAdd={add} onDone={() => search('')} />}
+          {results && (
+            <ProposeSpecies
+              key={q} query={query} inPalette={paletteSpecies} onAdd={(s) => void add(s)} onDone={() => search('')}
+              onPlace={(planting, species) => {
+                placeSpecies(planting, species.id)
+                editor.notify(t('palette.added_placing', { name: species.commonName ?? species.latinName }))
+              }}
+            />
+          )}
         </section>
       )}
 
@@ -276,10 +309,16 @@ export default function PalettePanel() {
   )
 }
 
-type AddToPalette = (species: SpeciesSummary, varietyName?: string) => Promise<boolean>
+type AddToPalette = (species: SpeciesSummary, varietyName?: string, thenPlace?: boolean) => Promise<boolean>
 
-function SpeciesList({ items, zone, inPalette, varietiesInPalette, onAdd }: {
-  items: SpeciesSummary[]; zone: number | null; inPalette: Set<number>; varietiesInPalette: Set<number>; onAdd: AddToPalette
+/**
+ * Catalogue results. « Placer » plants the species right away (it joins the
+ * palette on the way): the palette is never a step to take before the map.
+ * « + » only adds it, for a palette prepared ahead.
+ */
+function SpeciesList({ items, zone, inPalette, varietiesInPalette, onAdd, onPlaceHeld }: {
+  items: SpeciesSummary[]; zone: number | null; inPalette: Set<number>; varietiesInPalette: Set<number>
+  onAdd: AddToPalette; onPlaceHeld: (speciesId: number) => void
 }) {
   const [varietyOf, setVarietyOf] = useState<number | null>(null)
   return (
@@ -334,18 +373,26 @@ function SpeciesList({ items, zone, inPalette, varietiesInPalette, onAdd }: {
               ))}
             </ul>
           )}
-          {varietyOf === s.id ? (
-            <VarietyForm species={s} onAdd={onAdd} onDone={() => setVarietyOf(null)} />
-          ) : (
-            <button
-              type="button"
-              onClick={() => setVarietyOf(s.id)}
-              title={t('palette.variety.open_title', { name: s.commonName ?? s.latinName })}
-              className="mt-1 ml-4 inline-flex items-center gap-1 text-sm font-medium text-prune-700 underline-offset-2 hover:underline"
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 pl-4">
+            <Button
+              size="sm" variant="leaf"
+              onClick={() => (inPalette.has(s.id) ? onPlaceHeld(s.id) : void onAdd(s, undefined, true))}
+              title={t('palette.place_now_title', { name: s.commonName ?? s.latinName })}
             >
-              <Plus className="h-3.5 w-3.5" aria-hidden />{t('palette.variety.open')}
-            </button>
-          )}
+              <MapPin className="h-3.5 w-3.5" aria-hidden />{t('palette.place')}
+            </Button>
+            {varietyOf !== s.id && (
+              <button
+                type="button"
+                onClick={() => setVarietyOf(s.id)}
+                title={t('palette.variety.open_title', { name: s.commonName ?? s.latinName })}
+                className="inline-flex items-center gap-1 text-sm font-medium text-prune-700 underline-offset-2 hover:underline"
+              >
+                <Plus className="h-3.5 w-3.5" aria-hidden />{t('palette.variety.open')}
+              </button>
+            )}
+          </div>
+          {varietyOf === s.id && <VarietyForm species={s} onAdd={onAdd} onDone={() => setVarietyOf(null)} />}
         </li>
       ))}
     </ul>
@@ -372,11 +419,11 @@ function VarietyForm({ species, onAdd, onDone }: { species: SpeciesSummary; onAd
     return () => controller.abort()
   }, [species.slug])
 
-  async function submit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent, thenPlace = false) {
     e.preventDefault()
     if (!name.trim() || busy) return
     setBusy(true)
-    const added = await onAdd(species, name.trim())
+    const added = await onAdd(species, name.trim(), thenPlace)
     setBusy(false)
     if (added) onDone()
   }
@@ -402,7 +449,10 @@ function VarietyForm({ species, onAdd, onDone }: { species: SpeciesSummary; onAd
       )}
       <div className="flex justify-end gap-2">
         <Button type="button" variant="ghost" size="sm" onClick={onDone}>{t('common.cancel')}</Button>
-        <Button type="submit" size="sm" disabled={!name.trim() || busy}>{t('palette.variety.add')}</Button>
+        <Button type="submit" size="sm" variant="secondary" disabled={!name.trim() || busy}>{t('palette.variety.add')}</Button>
+        <Button type="button" size="sm" disabled={!name.trim() || busy} onClick={(e) => void submit(e, true)}>
+          <MapPin className="h-3.5 w-3.5" aria-hidden />{t('palette.place')}
+        </Button>
       </div>
     </form>
   )
