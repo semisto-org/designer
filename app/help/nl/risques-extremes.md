@@ -25,7 +25,7 @@ Elk risico is **aanpakken** (rood) of **in het oog houden** (oranje). **Toon het
 
 Twee vakjes in het paneel tekenen de risico's op de kaart:
 
-- **Pictogrammen op de kaart**: een pictogram per risico, ook met het paneel dicht. Tik erop om het risico te lezen.
+- **Pictogrammen op de kaart**: een pictogram per risico om te bekijken, ook met het paneel dicht. Tik erop om het risico te lezen.
 - **Veiligheidszones**: de cirkel die elke boom zou bereiken als hij omvalt, op zijn hoogte op het gekozen moment van de tijdlijn (vandaag, jaar 5, 15 of 30), en de strook die vrij moet blijven rond zones met brandgevaar.
 
 Als je een boom selecteert, toont zijn fiche de twee cirkels, vandaag en volgroeid.
@@ -34,9 +34,15 @@ Als je een boom selecteert, toont zijn fiche de twee cirkels, vandaag en volgroe
 
 Teken de lijn met het element **Elektriciteitskabel** (laag Netwerken), vink « Ingegraven » uit en geef de **hoogte** en de **vrije strook aan elke kant** (standaard 3 m; vraag het aan de netbeheerder). De vrije strook verschijnt als band onder de lijn wanneer de laag Netwerken zichtbaar is, en elke boom die er te hoog zal groeien krijgt een waarschuwing met het jaar.
 
-## Verwittigd worden
+## De ronde doen, op je eigen ritme
 
-Elke nacht leest Terranova de risico's opnieuw van de kaarten waarvan de tekening veranderde. Verschijnt er een **nieuw** risico, dan wordt de ontwerper van de kaart per e-mail verwittigd, nooit op de telefoon.
+Terranova stuurt je geen berichten over risico's. Open het paneel wanneer je zin hebt om de balans op te maken, bijvoorbeeld een keer per seizoen of voor je gaat planten.
+
+1. Ga een risico ter plaatse bekijken, met je telefoon als je wilt.
+2. Vink **Gezien** aan: het risico gaat naar **Al gezien**, met de datum en je voornaam, en het pictogram verdwijnt van de kaart. Het hele team van de kaart ziet het.
+3. **Opnieuw bekijken** zet het weer in de lijst.
+
+Een risico dat al gezien is, komt vanzelf terug als het erger wordt of nieuwe elementen raakt: een boom die sindsdien geplant is, bijvoorbeeld.
 
 Je AI kan deze risico's ook lezen (tool `get_risks`) en, met jouw akkoord, er **een melden** aan het team in de discussie van de kaart (tool `flag_risk`).
 

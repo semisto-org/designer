@@ -25,7 +25,7 @@ Chaque risque est **à traiter** (rouge) ou **à surveiller** (orange). **Montre
 
 Deux cases du panneau dessinent les risques sur la carte :
 
-- **Pictos sur la carte** : un picto par risque, même panneau fermé. Touche-le pour lire le risque.
+- **Pictos sur la carte** : un picto par risque à regarder, même panneau fermé. Touche-le pour lire le risque.
 - **Périmètres de sécurité** : le cercle que chaque arbre atteindrait en tombant, à sa hauteur au moment choisi sur la frise du temps (aujourd'hui, an 5, 15 ou 30), et la bande à garder dégagée autour des zones à risque d'incendie.
 
 Quand tu sélectionnes un arbre, sa fiche montre les deux cercles, aujourd'hui et adulte.
@@ -34,9 +34,15 @@ Quand tu sélectionnes un arbre, sa fiche montre les deux cercles, aujourd'hui e
 
 Dessine la ligne avec l’élément **Câble électrique** (calque Réseaux), décoche « Enterré », puis donne sa **hauteur** et la **réserve de chaque côté** (3 m par défaut ; demande au gestionnaire du réseau). La réserve s'affiche en bande sous la ligne quand le calque Réseaux est visible, et chaque arbre qui y poussera trop haut reçoit une alerte avec l'année.
 
-## Être prévenu
+## Faire le tour, à ton rythme
 
-Chaque nuit, Terranova relit les risques des cartes dont le dessin a changé. Quand un **nouveau** risque apparaît, le ou la designer de la carte est prévenu·e par e-mail, jamais sur son téléphone.
+Terranova ne t'envoie aucun message sur les risques. Ouvre le panneau quand tu as envie de faire le point, par exemple une fois par saison ou avant de planter.
+
+1. Va regarder un risque sur place, avec ton téléphone si tu veux.
+2. Coche **J'ai vu** : le risque se range sous **Déjà vus**, avec la date et ton prénom, et son picto quitte la carte. Toute l'équipe de la carte le voit.
+3. **À revoir** le remet dans la liste.
+
+Un risque déjà vu revient de lui-même s'il s'aggrave, ou s'il touche de nouveaux éléments : un arbre planté depuis, par exemple.
 
 Ton IA peut aussi lire ces risques (outil `get_risks`) et, avec ton accord, en **signaler un** à l'équipe dans la discussion de la carte (outil `flag_risk`).
 

@@ -43,6 +43,9 @@ export type EditorPanel = {
 /** Screens wide enough for modal panels (Tailwind's `lg`). */
 export const MODAL_PANEL_QUERY = '(min-width: 1024px)'
 
+/** The folds of an element's sheet (map/editor/ThemeFold). */
+export type SheetTheme = 'water' | 'project' | 'follow'
+
 /**
  * Extra sections shown in the inspector of a selected feature (comments,
  * plant details, photos…). `applies` decides for which features.
@@ -57,6 +60,11 @@ export type InspectorSection = {
    * `fold`: with the name and notes, folded under « Modifier la fiche » (a plant's editable sheet).
    */
   placement?: 'top' | 'fold'
+  /**
+   * The fold it waits in on the sheet of an element that is not a plant. None
+   * (or undefined for this element): always open, the essentials.
+   */
+  theme?: SheetTheme | ((feature: MapFeature) => SheetTheme | undefined)
 }
 
 /**

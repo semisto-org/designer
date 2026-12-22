@@ -10,11 +10,21 @@ fr:
       chill: "Hivers trop doux"
     panel:
       title: "Risques extrêmes"
-      intro: "Ce que le feu, le gel, le vent, les grosses pluies, une ligne électrique ou un arbre qui tombe pourraient faire à ce lieu, lu sur ce qui est dessiné. Chaque risque dit où aller regarder et quoi faire."
+      intro: "Ce que le feu, le gel, le vent, les grosses pluies, une ligne électrique ou un arbre qui tombe pourraient faire à ce lieu, lu sur ce qui est dessiné. Fais-en le tour quand tu veux : chaque risque dit où aller regarder et quoi faire, et tu coches ce que tu as vu."
       todo: "Que faire :"
       show: "Montre-moi"
+      seen: "J’ai vu"
+      seen_by: "Vu le %{date} par %{name}"
+      seen_on: "Vu le %{date}"
+      unsee: "À revoir"
+      seen_error: "Ce n’est pas enregistré. Vérifie ta connexion, puis réessaie."
+      seen_title: "Déjà vus"
+      to_look_at:
+        zero: "Tu as tout regardé."
+        one: "%{count} risque à aller regarder"
+        other: "%{count} risques à aller regarder"
       show_on_map: "Pictos sur la carte"
-      show_on_map_hint: "Un picto par risque, même panneau fermé. Touche-le pour lire le risque."
+      show_on_map_hint: "Un picto par risque à regarder, même panneau fermé. Touche-le pour lire le risque."
       perimeters: "Périmètres de sécurité"
       perimeters_hint: "Le cercle que chaque arbre atteindrait en tombant, à sa hauteur au moment choisi sur la frise, et la bande à garder dégagée autour des zones à risque d’incendie."
       networks_hidden: "Les lignes électriques sont lues quand le calque Réseaux est affiché."
@@ -104,16 +114,3 @@ fr:
           other: "%{name} : étés trop frais depuis %{count} ans"
         why: "Il lui faut %{need} degrés-jours (base 10 °C) pour mûrir ; %{year} n’en a donné que %{value}, et %{short} années sur les %{of} dernières ont manqué."
         todo: "Plante-le au plus chaud (contre un mur au sud) ou choisis une variété plus précoce."
-    watch:
-      title:
-        one: "Un nouveau risque sur « %{map} »"
-        other: "%{count} nouveaux risques sur « %{map} »"
-  risk_mailer:
-    new_risks:
-      subject:
-        one: "Un nouveau risque sur « %{map} »"
-        other: "%{count} nouveaux risques sur « %{map} »"
-      intro: "Ce qui a changé sur « %{map} » fait apparaître un risque à regarder :"
-      todo: "Que faire :"
-      button: "Voir les risques de la carte"
-      footer: "Tu reçois ce message parce que tu es le ou la designer de cette carte. Terranova relit ses risques chaque nuit quand le dessin a changé."

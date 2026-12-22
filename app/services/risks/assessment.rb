@@ -12,8 +12,8 @@ module Risks
   #   # => [Item(key: "tree_fall:12", kind: "tree_fall", severity: "high", feature_ids: [12, 40], point: [4.9, 50.3],
   #   #          title: "…", why: "…", todo: "…"), …]
   #
-  # `key` is stable from one reading to the next (Risks::Watch tells the
-  # map's designer about new keys). Networks are sensitive: power lines are
+  # `key` is stable from one reading to the next (MapRiskCheck
+  # remembers who went to look at it). Networks are sensitive: power lines are
   # read only with `include_networks`.
   class Assessment
     KINDS = %w[fire frost wind rain power_line tree_fall chill].freeze

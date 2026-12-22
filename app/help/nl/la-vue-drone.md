@@ -20,7 +20,13 @@ Het bestand mag tot **10 GB** groot zijn, genoeg om een heel groot terrein met v
 
 [Het paneel Lagen openen](action:panel/layers)
 
-Mislukt de import, dan zegt Terranova onder **Je imports** waarom. Het vaakst komt het voor dat het beeld niet gegeorefereerd is (een gewone `.jpg` of een `.tif` zonder coördinaten). Exporteer het opnieuw als GeoTIFF vanuit je dronesoftware.
+Mislukt de import, dan zegt Terranova onder **Je imports** waarom. Het vaakst gaat het om een `.tif` zonder coördinaten. Exporteer het opnieuw als gegeorefereerde GeoTIFF vanuit je dronesoftware, of importeer het beeld als JPEG.
+
+### Heb je alleen een JPEG?
+
+Een dronefoto of een samengevoegd beeld in `.jpg` of `.png` bewaart zijn exacte plaats niet, maar kan ook. Kies het op dezelfde plek, met **Een dronebeeld importeren**: Terranova legt het op de kaart (daar waar de foto genomen is, als de gps ervan dat zegt) en je lijnt het meteen met de hand uit op duidelijke herkenningspunten: een hoek van een dak, een grenspaal, een alleenstaande boom. Daarna staat het bij **Achtergrondplannen**. Zie [Een achtergrondplan uitlijnen](/help/caler-un-fond-de-plan).
+
+Eén enkele foto is vervormd naar de randen toe: neem ze recht naar beneden, hoog genoeg om het hele terrein te zien, en ga ter plaatse een of twee afstanden nameten om je uitlijning te controleren.
 
 ## De dronemissie van Semisto
 

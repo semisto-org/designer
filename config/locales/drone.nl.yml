@@ -67,7 +67,10 @@ nl:
       intro_empty: "Heb je een drone boven je terrein laten vliegen? Importeer de orthofoto: ze wordt een achtergrond om op te tekenen, en elke volgende vlucht komt ernaast, zodat je je tuin ziet groeien."
       title: Een dronebeeld importeren
       file: Bestand
-      file_hint: De orthofoto die je dronesoftware exporteert (DJI Terra, WebODM, Pix4D…) als gegeorefereerde GeoTIFF (.tif), of een .mbtiles- of .pmtiles-archief. Tot %{max} GB, ook voor een groot terrein.
+      file_hint: "De orthofoto die je dronesoftware exporteert (DJI Terra, WebODM, Pix4D…) als gegeorefereerde GeoTIFF (.tif), of een .mbtiles- of .pmtiles-archief, tot %{max} GB. Heb je alleen een JPEG- of PNG-beeld? Dat kan ook: je lijnt het met de hand uit op de kaart."
+      photo_hint: "Dit beeld weet niet waar het ligt. Terranova legt het op de kaart, daarna lijn je het met de hand uit: een hoek van een dak, een grenspaal, een alleenstaande boom. Een foto die recht naar beneden genomen is, past het best."
+      photo_submit: Het beeld neerleggen en uitlijnen
+      photo_laying: Beeld wordt neergelegd…
       choose: Het bestand kiezen
       change: Ander bestand
       name: Naam
@@ -96,14 +99,14 @@ nl:
         upload_incomplete: Het bestand is niet volledig aangekomen. Verstuur het opnieuw.
         upload_expired: Het versturen is voor het einde gestopt. Verstuur het bestand opnieuw.
         unsupported_format: Dit bestand is geen leesbare GeoTIFF, MBTiles of PMTiles.
-        not_georeferenced: "Dit beeld is niet gegeorefereerd: exporteer de orthofoto als GeoTIFF vanuit je dronesoftware (een gewone JPEG-foto volstaat niet)."
+        not_georeferenced: "Dit beeld is niet gegeorefereerd: exporteer de orthofoto als GeoTIFF vanuit je dronesoftware, of importeer het hier als JPEG om het met de hand uit te lijnen."
         not_raster: Dit bestand bevat geen leesbaar beeld (twee banden, of vectortegels). Een orthofoto in kleur of een raster met één band (reliëf, thermisch, NDVI) is geschikt.
         empty: Dit bestand bevat geen enkele tegel.
         source_unreachable: Het oorspronkelijke adres van de tegels antwoordt niet, of weigert de toegang.
         conversion_failed: De voorbereiding is mislukt. Probeer opnieuw; als het weer gebeurt, schrijf dan naar Semisto.
       errors:
         no_file: Kies het bestand van je dronebeeld.
-        format: Kies een GeoTIFF (.tif), een .mbtiles of een .pmtiles.
+        format: Kies een GeoTIFF (.tif), een .mbtiles, een .pmtiles, of een JPEG-, PNG- of WebP-beeld.
         too_large: "Dit bestand is groter dan %{max} GB. Schrijf naar Semisto: we zoeken samen hoe het geïmporteerd kan worden."
         checksum: Het bestand kon niet worden gecontroleerd. Verstuur het opnieuw.
         expired: Deze verzending is verlopen. Verstuur het bestand opnieuw.

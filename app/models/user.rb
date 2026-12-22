@@ -29,6 +29,7 @@ class User < ApplicationRecord
   has_many :comment_reads, dependent: :destroy
   has_many :push_devices, dependent: :delete_all
   has_many :frost_alerts, dependent: :delete_all
+  has_many :map_risk_checks, dependent: :nullify
   has_many :applauses, dependent: :destroy
   has_many :release_note_likes, dependent: :delete_all
   has_many :service_requests, dependent: :destroy

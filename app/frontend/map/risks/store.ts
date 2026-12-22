@@ -11,7 +11,10 @@ export type RiskItem = {
   title: string
   why: string
   todo: string
+  /** Who went to look at it (« J'ai vu »), null while it is still to look at. */
+  seen: RiskSeen | null
 }
+export type RiskSeen = { at: string; by: string | null }
 export type RisksData = { items: RiskItem[]; counts: Partial<Record<RiskKind, number>>; networks: boolean }
 
 /** The pictogram of each kind, from the drawing icons (map/drawing/icons). */
@@ -86,6 +89,15 @@ export const risksActions = {
     } catch {
       if (mine === request) set({ loading: false, failed: true })
     }
+  },
+  /** « J'ai vu » on a risk, or back to look at again. Shown once the server kept it. */
+  async setSeen(mapId: number, item: RiskItem, seen: boolean) {
+    const path = `/maps/${mapId}/risk_check`
+    const kept = seen
+      ? (await api<{ seen: RiskSeen }>(path, { method: 'POST', body: { key: item.key, severity: item.severity, feature_ids: item.featureIds } })).seen
+      : (await api(`${path}?key=${encodeURIComponent(item.key)}`, { method: 'DELETE' }), null)
+    if (state.mapId !== mapId || !state.data) return
+    set({ data: { ...state.data, items: state.data.items.map((other) => (other.key === item.key ? { ...other, seen: kept } : other)) } })
   },
   setShowOnMap(showOnMap: boolean) {
     store(SHOW_KEY, showOnMap)

@@ -6,7 +6,7 @@ import { IconButton } from '@/components/ui/IconButton'
 import { toast } from '@/components/ui/toast'
 import { t } from '@/lib/i18n'
 import { VIEW_KEYS } from './followAlong'
-import { onLook, sendLook, type Look } from './presence'
+import { onLook, sendLook, unfold, type Look } from './presence'
 
 /**
  * « Regarde ici » : in a video call, show the others a spot of the map or a
@@ -50,6 +50,7 @@ function show(look: Look) {
   }
   const row = look.focus ? document.querySelector<HTMLElement>(`[data-presence="${CSS.escape(look.focus)}"]`) : null
   if (row) {
+    unfold(row)
     row.scrollIntoView({ behavior: 'smooth', block: 'center' })
     row.classList.add('presence-look')
     window.setTimeout(() => row.classList.remove('presence-look'), PULSE_MS)

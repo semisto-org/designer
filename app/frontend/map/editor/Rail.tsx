@@ -1,6 +1,6 @@
 import clsx from 'clsx'
 import { router } from '@inertiajs/react'
-import { Box, Check, ChevronDown, ChevronUp, Ellipsis, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
+import { Box, Check, ChevronUp, Ellipsis, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Button } from '@/components/ui/Button'
 import { IconButton } from '@/components/ui/IconButton'
@@ -356,12 +356,12 @@ function AllTools({ panels, todoPanel, onOpen, onClose }: { panels: EditorPanel[
   })).filter((g) => g.items.length > 0)
   return (
     <ZoneCard id="all-tools" zone={{ desktop: 'left', phone: 'sheet' }} priority={PRIORITY.panel} className="max-h-[75%]">
-      <section aria-label={t('editor.phone.all_tools')} className="min-h-0 overflow-y-auto rounded-xl bg-white p-4 shadow-xl ring-1 ring-loam-200">
-        <div className="mb-2 flex items-center justify-between gap-2">
+      <section aria-label={t('editor.phone.all_tools')} className="flex min-h-0 flex-col rounded-xl bg-white shadow-xl ring-1 ring-loam-200">
+        <header className="flex items-center justify-between gap-2 py-2 pl-4 pr-2">
           <h2 className="text-xl">{t('editor.phone.all_tools')}</h2>
-          <IconButton size="sm" label={t('editor.phone.drawer.close')} onClick={onClose}><ChevronDown /></IconButton>
-        </div>
-        <div className="space-y-4">
+          <IconButton label={t('common.close')} onClick={onClose}><X aria-hidden /></IconButton>
+        </header>
+        <div className="min-h-0 space-y-4 overflow-y-auto px-4 pb-4">
           {groups.map(({ group, items }) => (
             <div key={group}>
               <h3 className="mb-1.5 text-sm font-semibold text-loam-600">
