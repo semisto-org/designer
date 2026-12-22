@@ -16,7 +16,7 @@ Un jardin-forêt n'est pas une liste d'espèces : c'est un ensemble de plantes q
 La **palette** réunit les espèces et les variétés choisies pour ce terrain. Dans le panneau **Palette** :
 
 - le champ « Chercher : pommier, sureau… » cherche d'abord **dans ta palette** ;
-- si la plante n'y est pas, **L'ajouter depuis le catalogue** s'ouvre de lui-même : touche **+** pour l'ajouter. Les espèces qui supportent les hivers de ton terrain viennent en premier, chacune avec sa zone de rusticité ;
+- si la plante n'y est pas, **La placer depuis le catalogue** s'ouvre de lui-même : touche **Placer** pour la poser tout de suite sur la carte (elle rejoint ta palette en chemin), ou **+** pour seulement l'ajouter à la palette. Les espèces qui supportent les hivers de ton terrain viennent en premier, chacune avec sa zone de rusticité ;
 - les **Suggestions pour ce terrain** sont dans l'onglet **Palette végétale** : voir [La palette végétale en tableau](/help/la-palette-vegetale-en-tableau).
 
 ## Ajouter une variété
@@ -46,7 +46,7 @@ Sous les résultats de la recherche, **« Ta plante n'est pas dans le catalogue 
 
 Pendant que tu tapes le nom latin, Terranova le vérifie auprès de GBIF, la référence botanique mondiale : il te signale une faute de frappe, un nom ancien (*Stipa tenuissima* s'appelle aujourd'hui *Nassella tenuissima*) ou une espèce déjà présente dans le catalogue sous un autre nom. Un clic suffit pour prendre le bon nom.
 
-La plante rejoint ta palette tout de suite. L'équipe de Semisto relit ensuite chaque nouvelle espèce avant de l'ouvrir aux autres jardins : d'ici là, toi et les personnes de cette carte êtes seuls à la voir, avec la mention **à relire**. Les valeurs que tu as saisies restent marquées **à vérifier** sur sa fiche.
+La plante rejoint ta palette tout de suite. Tu sais déjà où elle ira ? Touche **Ajouter et placer sur la carte** : il ne reste qu'à cliquer sur la carte. L'équipe de Semisto relit ensuite chaque nouvelle espèce avant de l'ouvrir aux autres jardins : d'ici là, toi et les personnes de cette carte êtes seuls à la voir, avec la mention **à relire**. Les valeurs que tu as saisies restent marquées **à vérifier** sur sa fiche.
 
 ## La plante à taille adulte
 

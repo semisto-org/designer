@@ -489,12 +489,12 @@ fr:
       all_rejected: "Propositions refusées."
       new_variety: "nouvelle variété"
       new_variety_title: "Le catalogue ne connaît pas encore cette variété : elle y sera ajoutée si tu acceptes."
-    intro: "Les espèces et variétés choisies pour ce terrain. Cherche une plante ou une variété : si elle n'y est pas, ajoute-la depuis le catalogue."
+    intro: "Les espèces et variétés choisies pour ce terrain. Une plante te vient en tête, ou dans un livre ? Tape son nom et « Placer » : elle va sur la carte et rejoint la palette d'elle-même, même si le catalogue ne la connaît pas encore."
     search_placeholder: "Chercher : pommier, sureau…"
     search_label: "Chercher une plante dans la palette"
     not_in_palette: "« %{query} » n'est pas encore dans ta palette."
     search_catalogue: "Ajouter un autre « %{query} » depuis le catalogue"
-    catalogue_title: "L'ajouter depuis le catalogue"
+    catalogue_title: "La placer depuis le catalogue"
     hardiness_hint: "Ton terrain est en zone de rusticité %{zone} : les plantes qui supportent ses hivers viennent en premier."
     hardiness:
       fits: "Zone %{zone} · rustique ici"
@@ -597,6 +597,8 @@ fr:
     removed: "%{name} retiré de la palette."
     place: "Placer"
     place_title: "Placer %{name} sur la carte"
+    place_now_title: "Placer %{name} sur la carte : elle rejoint la palette"
+    added_placing: "%{name} rejoint la palette : clique sur la carte pour la planter."
     placing: "Clique sur la carte pour planter %{name}. Échap pour terminer."
     stop_placing: "Terminer"
     placed_count:
