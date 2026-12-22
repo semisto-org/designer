@@ -30,6 +30,7 @@ fr:
       existing: "Déjà dans le catalogue :"
       existing_add: "Ajouter celle-ci"
       submit: "Ajouter à ma palette"
+      submit_and_place: "Ajouter et placer sur la carte"
       cancel: "Annuler"
       added: "%{name} rejoint ta palette. Semisto relira sa fiche."
       joined: "%{name} était déjà connue : elle rejoint ta palette."
