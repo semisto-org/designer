@@ -435,7 +435,7 @@ function livingMaterial(sheet: { data: Uint8Array; width: number; height: number
         vThin = 0.3;
         if (part < 0.5) { share = aSeason.x; vPaint = aLeaf; }
         else if (part < 1.5) { share = aSeason.y; vPaint = aFlower; }
-        else if (part < 2.5) { share = aSeason.z; vPaint = aFruit; }
+        else if (part < 2.5) { share = aSeason.z; vPaint = aFruit; vThin = 0.1; }
         else if (part < 3.5) { share = clamp(1.25 - aSeason.x * 2.4, 0.0, 1.0); vThin = 0.65; }
         else { vThin = 0.0; if (part > 4.5) share = aSeason.x; }
         if (aInfo.w > 0.5) vThin = 0.0;

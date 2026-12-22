@@ -561,9 +561,10 @@ function woody(spec: ModelSpec, r: Random): LivingModel {
     const n = Math.min(outer.length, Math.round((balls ? 34 * clamp(radius / 2.5, 0.35, 1.4) : 44) * lerp(0.4, 1, detail)))
     for (let i = 0; i < n; i++) {
       const tip = outer[Math.floor(((i + r() * 0.8) / n) * outer.length)]
-      const at = add(tip.p, unit(tip.d), size * (0.35 + r() * 0.35))
+      // At the edge of the leaves, and larger from further away: the harvest of the month still reads.
+      const at = add(tip.p, unit(tip.d), size * (0.5 + r() * 0.25))
       if (balls) {
-        const s = clamp(radius * 0.028, 0.018, 0.085) * (0.85 + r() * 0.35) * (near ? 1 : 1.35)
+        const s = clamp(radius * 0.028, 0.018, 0.085) * (0.85 + r() * 0.35) * (near ? 1.5 : 2)
         mesh.ball(add(at, [0, -s, 0]), s, PART.fruit, r(), near ? 5 : 3, near ? 7 : 4)
       } else {
         // Hanging: the stalk of the painted cluster is at the top of its cell.
