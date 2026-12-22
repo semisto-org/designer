@@ -1,6 +1,7 @@
 require "test_helper"
 
 class Billing::PlanGiftTest < ActiveSupport::TestCase
+  include ActionMailer::TestHelper
   setup do
     @admin = User.create!(email_address: "staff@example.org", name: "Staff", admin: true)
     @now = Time.zone.local(2026, 10, 19, 12)
@@ -37,5 +38,25 @@ class Billing::PlanGiftTest < ActiveSupport::TestCase
     assert_equal "free", late.current_plan_key(at: @now)
     assert_equal 1, paying.plan_grants.count
     assert_equal 0, gift.give_all(created_before: before)
+  end
+
+  test "a duration in months ends the day before the same date" do
+    assert_equal Date.new(2027, 1, 18), Billing::PlanGift.ends_on_after(3, at: @now)
+    assert_equal Date.new(2027, 10, 18), Billing::PlanGift.ends_on_after(12, at: @now)
+    assert_raises(Billing::PlanGift::Error) { Billing::PlanGift.ends_on_after(2, at: @now) }
+  end
+
+  test "tells the person by e-mail only when asked, with the admin's word" do
+    assert_no_enqueued_emails { gift.give(users(:alice)) }
+    assert_enqueued_email_with InvoicingMailer, :plan_gifted, args: ->(args) { args.second == "Profite bien" } do
+      gift("atelier").give(users(:bob), notify: true, message: "  Profite bien ")
+    end
+  end
+
+  test "a short gift with its e-mail skips the « one month left » reminder" do
+    grant = gift("yearly", Date.new(2026, 11, 15)).give(users(:alice), notify: true)
+    assert_equal [ "d30" ], grant.billing_notices.pluck(:kind)
+    long = gift("atelier").give(users(:bob), notify: true)
+    assert_empty long.billing_notices
   end
 end

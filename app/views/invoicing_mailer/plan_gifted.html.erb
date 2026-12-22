@@ -1,0 +1,12 @@
+<p><%= t("billing_mailer.greeting", name: @user.display_name) %></p>
+<p><%= t(".body", plan: @plan, end: @ends_on) %></p>
+<% if @message -%>
+<p><%= @from ? t(".word_from", name: @from) : t(".word") %></p>
+<blockquote style="margin:0 0 16px;padding:8px 16px;border-left:3px solid #5b5781;color:#3d3a35"><%= simple_format(@message, {}, wrapper_tag: "span") %></blockquote>
+<% end -%>
+<p><%= t(".includes", maps: @max_maps, storage: @storage_gb) %></p>
+<%= render "mail_places", places: @place_names %>
+<p><%= t(".outside") %></p>
+<p><a href="<%= @maps_url %>" style="display:inline-block;padding:12px 20px;background:#5b5781;color:#fff;border-radius:999px;text-decoration:none;font-weight:600"><%= t(".cta") %></a></p>
+<p><%= t(".after", end: @ends_on) %></p>
+<p><%= t("billing_mailer.signature") %><br><%= t("billing_mailer.team") %></p>

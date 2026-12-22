@@ -229,6 +229,15 @@ nl:
       purchase_order: " Ze vermeldt je bestelbonnummer %{number}."
       activation: "Meestal activeren we je formule zodra de factuur verstuurd is, zonder op de betaling te wachten: we laten het je per e-mail weten."
       follow: Mijn aanvraag volgen
+    plan_gifted:
+      subject: Semisto schenkt je de formule %{plan}
+      body: "Goed nieuws: Semisto schenkt je de formule %{plan} tot %{end}. Ze is meteen actief, zonder iets te betalen."
+      word_from: "Een woordje van %{name}:"
+      word: "Een woordje van het team:"
+      includes: Daarmee heb je tot %{maps} actieve kaarten en %{storage} GB voor je foto's en documenten, kun je je plannen op schaal als pdf exporteren en kan je AI je ontwerpen voorstellen.
+      outside: Een goed moment om terug naar je terrein te gaan, te kijken waar het water loopt en te noteren wat je ziet.
+      cta: Mijn kaarten openen
+      after: "Na %{end} wordt niets gewist: je kiest zelf of je verdergaat met een formule. We herinneren je er voor het einde nog aan."
     plan_activated:
       subject: Je formule %{plan} is geactiveerd
       body: "Goed nieuws: je formule %{plan} is geactiveerd van %{start} tot %{end}, betaald op factuur."
