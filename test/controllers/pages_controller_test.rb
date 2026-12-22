@@ -101,6 +101,27 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     assert(questions.all? { |q| q["name"].present? && q.dig("acceptedAnswer", "text").present? })
   end
 
+  test "the launch offer question says until 31 December and leaves the FAQ on 1 January 2027" do
+    launch_question = ->(questions) { questions.find { |q| q["name"].include?("offre de lancement") } }
+    faq = -> { inertia_page("/tarifs").dig("props", "_inertia_meta").find { |tag| tag["headKey"] == "ld-json" }.dig("innerContent", "mainEntity") }
+
+    travel_to Time.find_zone("Europe/Brussels").local(2026, 12, 31, 23, 0) do
+      answer = launch_question.(faq.()).dig("acceptedAnswer", "text")
+      assert_includes answer, "au plus tard le 31 décembre 2026"
+      assert_includes answer, "441"
+    end
+    travel_to Time.find_zone("Europe/Brussels").local(2027, 1, 1, 0, 1) do
+      assert_nil launch_question.(faq.())
+    end
+  end
+
+  test "the terms quote the launch offer prices, whatever the date" do
+    travel_to Time.find_zone("Europe/Brussels").local(2027, 2, 1) do
+      get "/conditions"
+      assert_includes response.body, "441 € pour Pro et 1 161 € pour Team"
+    end
+  end
+
   test "the legal pages and the pricing page get the contact address" do
     %w[/confidentialite /conditions /tarifs].each do |path|
       assert_equal Billing.contact_email, inertia_page(path).dig("props", "contactEmail"), path

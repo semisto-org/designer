@@ -615,7 +615,8 @@ fr:
           - q: "Qu'est-ce qu'une carte archivée ?"
             a: "Un projet terminé que tu ranges : il reste lisible, exportable et commentable, et ne compte plus dans tes cartes actives. Tu peux le désarchiver quand ta formule a de la place. Toutes les formules payantes gardent les cartes archivées sans limite."
           - q: "Y a-t-il une offre de lancement ?"
-            a: "Oui : un abonnement Pro ou Team payé à l'année et souscrit avant le 31 décembre 2026 a un mois de plus offert sur sa première année, soit %{atelier_launch} pour Pro et %{bureau_launch} pour Team."
+            only_during: launch_offer
+            a: "Oui : un abonnement Pro ou Team payé à l'année et souscrit au plus tard le 31 décembre 2026 a un mois de plus offert sur sa première année, soit %{atelier_launch} pour Pro et %{bureau_launch} pour Team."
           - q: "Les prix sont-ils TTC ?"
             a: "Oui. Le prix affiché est celui que tu paies, TVA comprise. La TVA applicable est calculée au paiement selon ton pays, et une facture détaillée t'est envoyée automatiquement par e-mail."
           - q: "Comment se passe le paiement ?"
@@ -895,7 +896,7 @@ fr:
               - "La formule gratuite comprend une carte active et 1 Go de stockage, avec les fonctions décrites sur la page des tarifs. Elle n'a pas de durée limitée."
               - "La formule Home coûte %{yearly} TTC. Elle se paie en une fois, vaut un an à partir du paiement et ne se renouvelle pas automatiquement. Un renouvellement fait avant l'échéance s'ajoute à la période en cours."
               - "Pro (%{atelier} TTC par mois, 6 cartes actives) et Team (%{bureau} TTC par mois, 30 cartes actives) sont des abonnements, mensuels ou annuels (%{atelier_yearly} et %{bureau_yearly} TTC par an), reconduits à chaque période jusqu'à résiliation. La formule Team est payée par un administrateur d'une équipe et couvre les cartes de cette équipe."
-              - "Un abonnement Pro ou Team annuel souscrit au plus tard le 31 décembre 2026 bénéficie d'un mois offert sur sa première année (%{atelier_launch} et %{bureau_launch} TTC la première année). Les années suivantes sont au prix annuel en vigueur."
+              - "Un abonnement Pro ou Team annuel souscrit au plus tard le 31 décembre 2026 bénéficie d'un mois offert sur sa première année (441 € pour Pro et 1 161 € pour Team, TTC, la première année). Les années suivantes sont au prix annuel en vigueur."
               - "La mission drone (%{drone} TTC) est une prestation unique, réalisée par Semisto après un échange avec vous (voir « La mission drone »)."
               - "Tous les prix sont en euros, toutes taxes comprises (TVA belge de 21 %). Un professionnel établi dans un autre pays de l'Union européenne qui donne un numéro de TVA valide est facturé sans TVA belge, selon le régime de l'autoliquidation. Il n'y a pas de frais de livraison ni d'autres frais."
             outro: "Les membres de Semisto dont la cotisation est en ordre paient la formule Home %{member} TTC au lieu de %{yearly}. La réduction est reconnue automatiquement à partir de l'adresse e-mail de votre compte, en la demandant au fichier des membres de Semisto ; si votre adhésion utilise une autre adresse, écrivez-nous."

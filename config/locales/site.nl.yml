@@ -603,7 +603,8 @@ nl:
           - q: "Wat is een gearchiveerde kaart?"
             a: "Een afgerond project dat je opbergt: het blijft leesbaar, exporteerbaar en je kunt erop reageren, en het telt niet meer mee bij je actieve kaarten. Je kunt het terughalen uit het archief als je formule plaats heeft. Alle betalende formules bewaren gearchiveerde kaarten zonder limiet."
           - q: "Is er een lanceringsaanbod?"
-            a: "Ja: een Pro- of Team-abonnement dat per jaar betaald en voor 31 december 2026 afgesloten wordt, krijgt in het eerste jaar een extra maand gratis, dus %{atelier_launch} voor Pro en %{bureau_launch} voor Team."
+            only_during: launch_offer
+            a: "Ja: een Pro- of Team-abonnement dat per jaar betaald en uiterlijk op 31 december 2026 afgesloten wordt, krijgt in het eerste jaar een extra maand gratis, dus %{atelier_launch} voor Pro en %{bureau_launch} voor Team."
           - q: "Zijn de prijzen inclusief btw?"
             a: "Ja. De getoonde prijs is wat je betaalt, inclusief btw. De toepasselijke btw wordt bij de betaling berekend volgens je land, en je krijgt automatisch een gedetailleerde factuur per e-mail."
           - q: "Hoe verloopt de betaling?"
@@ -883,7 +884,7 @@ nl:
               - De gratis formule omvat één actieve kaart en 1 GB opslag, met de functies die op de tarievenpagina beschreven staan. Ze is niet in de tijd beperkt.
               - De formule Home kost %{yearly} incl. btw. Ze wordt in één keer betaald, geldt een jaar vanaf de betaling en wordt niet automatisch verlengd. Een verlenging vóór de vervaldatum wordt bij de lopende periode gevoegd.
               - Pro (%{atelier} incl. btw per maand, 6 actieve kaarten) en Team (%{bureau} incl. btw per maand, 30 actieve kaarten) zijn abonnementen, maandelijks of jaarlijks (%{atelier_yearly} en %{bureau_yearly} incl. btw per jaar), die elke periode verlengd worden tot ze opgezegd worden. De formule Team wordt betaald door een beheerder van een team en dekt de kaarten van dat team.
-              - Een jaarabonnement Pro of Team dat uiterlijk op 31 december 2026 genomen wordt, krijgt een gratis maand in het eerste jaar (%{atelier_launch} en %{bureau_launch} incl. btw het eerste jaar). De volgende jaren gelden aan de dan geldende jaarprijs.
+              - Een jaarabonnement Pro of Team dat uiterlijk op 31 december 2026 genomen wordt, krijgt een gratis maand in het eerste jaar (441 € voor Pro en 1 161 € voor Team, incl. btw, het eerste jaar). De volgende jaren gelden aan de dan geldende jaarprijs.
               - De dronemissie (%{drone} incl. btw) is een eenmalige dienst, uitgevoerd door Semisto na een gesprek met jou (zie « De dronemissie »).
               - Alle prijzen zijn in euro, inclusief alle belastingen (Belgische btw van 21 %). Een professional die in een ander land van de Europese Unie gevestigd is en een geldig btw-nummer opgeeft, wordt gefactureerd zonder Belgische btw, volgens de verleggingsregeling. Er zijn geen leveringskosten of andere kosten.
             outro: Leden van Semisto van wie het lidgeld in orde is, betalen voor de formule Home %{member} incl. btw in plaats van %{yearly}. De korting wordt automatisch herkend op basis van het e-mailadres van je account, door het na te vragen in het ledenbestand van Semisto; gebruikt je lidmaatschap een ander adres, schrijf ons dan.
