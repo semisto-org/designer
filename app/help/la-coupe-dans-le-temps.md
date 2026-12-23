@@ -18,11 +18,13 @@ La coupe prend les plantes à quelques mètres de chaque côté de la ligne (la 
 ## Ce qu'elle montre
 
 - **Le sol** et sa pente, d'après le relief téléchargé (panneau « Eau et relief »). Sans relief, il est dessiné plat.
-- **L'eau** creusée dans le sol (baissière, mare, fossé) et, au-dessus, le nom de ce que la ligne traverse : chemin, zone, talus.
-- **Chaque plante à sa taille** au moment choisi, avec son code (« Ju re » pour le noyer, comme sur le plan directeur), et en pointillé la taille qu'elle aura adulte.
+- **L'eau** creusée dans le sol (baissière, mare, fossé) et, sous le sol, le nom de ce que la ligne traverse : chemin, zone, massif, talus. Les plantes gardent le dessus de la coupe.
+- **Chaque plante à sa taille** au moment choisi, avec son numéro, le même que sur le plan PDF, la liste des plantes et l'étiquette A6 (la légende sous la coupe dit quel numéro est quelle plante ; une plante sans numéro garde son code, « Ju re » pour le noyer), et en pointillé la taille qu'elle aura adulte.
 - **Les haies** que la ligne traverse, à leur hauteur ce moment-là : de jeunes plants l'hiver où on les plante, puis une haie qui se ferme en quatre ou cinq ans à la hauteur où on la taille.
 - **Le soleil de midi** en juin et en décembre, quand la ligne va vers lui : trace-la du sud au nord pour voir jusqu'où porte l'ombre en hiver.
 - **Ce que dit la coupe** : la part de la ligne sous les couronnes (l'étage haut qui se ferme), la plus haute plante, la couronne qui couvre l'eau, le sens de la pente.
+
+La coupe garde ses vraies proportions : un mètre en hauteur vaut un mètre en longueur, si bien qu'un arbre se lit à sa vraie silhouette. Sur une très longue coupe, où les arbres deviendraient des points, coche « Étirer les hauteurs » : le facteur s'affiche en bas.
 
 Les tailles sont celles de la vue 3D : indicatives, tirées du catalogue. Mesure tes arbres dans leur fiche pour les recaler.
 
