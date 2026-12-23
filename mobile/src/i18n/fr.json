@@ -1145,6 +1145,7 @@
     "planted": "Plant marqué comme planté.",
     "training": "Conduite",
     "training_hint": "Une trogne, une cépée, un palissé ou une plante coupée chaque année reste plus petit qu'un arbre libre : la vue 3D et l'ombre en tiennent compte.",
+    "training_strata": "Ainsi conduite, elle passe en strate « %{strata} » sur la carte, la légende et le plan.",
     "trainings": {
       "free": "Libre",
       "pollard": "En trogne (taillé en tête)",
