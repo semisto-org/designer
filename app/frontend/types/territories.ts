@@ -149,7 +149,9 @@ export type TerritoryShowProps = {
 }
 
 /** Elevation tiles relayed by the server, for MapLibre's 3D terrain. */
-export type ModelTerrain = { tiles: string; encoding: 'terrarium' | 'mapbox'; maxZoom: number; attribution: string }
+export type ModelTerrain = { tiles: string; encoding: 'terrarium' | 'mapbox'; maxZoom: number; attribution: string; canopy: ModelCanopy | null }
+/** Heights of the trees as grey tiles, one level per metre. */
+export type ModelCanopy = { tiles: string; minZoom: number; maxZoom: number; attribution: string }
 
 export type VerificationCounts = { waiting: number; toVisit: number; unassigned: number; confirmed: number; seen: number; desk: number }
 

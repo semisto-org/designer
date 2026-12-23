@@ -193,6 +193,7 @@ fr:
         label: "Plan ou maquette"
         plan: "Plan"
         model: "Maquette"
+        canopy_source: "Arbres : Meta et WRI (CC BY 4.0)"
         note: "Relief exagéré ×%{factor}. Autour, les courbes et les cours d'eau montrent d'où vient l'eau et où elle va : allez la suivre sur place."
       relief:
         queued: "Relief de la commune : en file d'attente, pour les bassins versants calculés par votre IA."

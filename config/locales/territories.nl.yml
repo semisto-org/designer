@@ -189,6 +189,7 @@ nl:
         label: "Kaart of maquette"
         plan: "Kaart"
         model: "Maquette"
+        canopy_source: "Bomen: Meta en WRI (CC BY 4.0)"
         note: "Reliëf ×%{factor} overdreven. Rondom tonen hoogtelijnen en waterlopen waar het water vandaan komt en heen gaat: volg het ter plaatse."
       relief:
         queued: "Reliëf van de gemeente: in de wachtrij, voor de stroomgebieden die uw AI berekent."

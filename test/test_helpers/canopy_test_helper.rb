@@ -44,6 +44,31 @@ module CanopyTestHelper
       [ RES, RES, 0.0 ].pack("E3") + [ 0, 0, 0, origin[0], origin[1], 0.0 ].pack("E6") + blobs.sort.map(&:last).join
   end
 
+  # A file whose full image is empty and whose reduced copy of `width`
+  # pixels has these tiles ({ [tx, ty] => height }).
+  def canopy_pyramid(width, tiles)
+    across = width / 512
+    blobs = tiles.to_h { |(tx, ty), height| [ ty * across + tx, Zlib::Deflate.deflate([ height ].pack("C") * (512 * 512)) ] }
+    count = across**2
+    full_at = 8
+    copy_at = full_at + 2 + 7 * 12 + 4
+    lists_at = copy_at + 2 + 8 * 12 + 4
+    position = lists_at + count * 8
+    offsets, counts = Array.new(count, 0), Array.new(count, 0)
+    blobs.sort.each do |index, blob|
+      offsets[index], counts[index] = position, blob.bytesize
+      position += blob.bytesize
+    end
+    directory = lambda do |size, extra, offsets_at, counts_at, tiles_count, following|
+      entries = [ *extra, [ 256, 4, 1, size ], [ 257, 4, 1, size ], [ 259, 3, 1, 8 ], [ 322, 3, 1, 512 ], [ 323, 3, 1, 512 ],
+                  [ 324, 4, tiles_count, offsets_at ], [ 325, 4, tiles_count, counts_at ] ]
+      [ entries.size ].pack("v") + entries.map { |entry| entry.pack("vvVV") }.join + [ following ].pack("V")
+    end
+    "II".b + [ 42, 8 ].pack("vV") + directory.call(PX, [], 0, 0, 1, copy_at) +
+      directory.call(width, [ [ 254, 4, 1, 1 ] ], lists_at, lists_at + count * 4, count, 0) +
+      offsets.pack("V*") + counts.pack("V*") + blobs.sort.map(&:last).join
+  end
+
   # Answers range requests on url from the bytes.
   def stub_ranged(url, bytes)
     stub_request(:get, url).to_return do |request|

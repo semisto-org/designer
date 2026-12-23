@@ -149,7 +149,7 @@ export default function TerritoryShow(props: TerritoryShowProps) {
         {/* The far side of the tilted land fades into the paper's haze. */}
         <div aria-hidden className={clsx('pointer-events-none absolute inset-x-0 top-0 z-[1] h-1/4 bg-gradient-to-b from-loam-100 to-transparent transition-opacity duration-700', model ? 'opacity-80' : 'opacity-0')} />
         {model && !placing && (
-          <p className="pointer-events-none absolute bottom-10 right-2 z-10 hidden max-w-sm rounded-2xl md:block bg-white/90 px-4 py-2.5 text-base text-loam-700 shadow ring-1 ring-loam-200">
+          <p className="pointer-events-none absolute bottom-16 right-2 z-10 hidden max-w-sm rounded-2xl md:block bg-white/90 px-4 py-2.5 text-base text-loam-700 shadow ring-1 ring-loam-200">
             {t('territories.show.model.note', { factor: MODEL_EXAGGERATION.toLocaleString(localeTag()) })}
           </p>
         )}

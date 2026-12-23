@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { gradePhoto, modelCamera, neighbourhood, summerPhoto, tilePixel } from '../../../app/frontend/territories/modelView.ts'
+import { gradePhoto, modelCamera, neighbourhood, raiseGround, summerPhoto, tilePixel } from '../../../app/frontend/territories/modelView.ts'
 
 test('the maquette opens on the latest whole summer photo', () => {
   assert.equal(summerPhoto([
@@ -64,3 +64,21 @@ for (const [name, width, height] of [['a computer', 960, 900], ['a phone', 390, 
     assert.ok(filled > 0.97, `fills ${filled}`)
   })
 }
+
+test('trees stand on the relief, less stretched than it', () => {
+  // 2 × 2 terrarium tiles, all at 100 m; a 25 m tree in the first pixel.
+  const relief = new Uint8ClampedArray([1, 2, 3, 4].flatMap(() => [0, 100, 0, 255]))
+  const canopy = new Uint8ClampedArray(16)
+  canopy[0] = 25
+  raiseGround(relief, 2, { parts: 1, column: 0, row: 0 }, canopy)
+  // 25 m × 1.6 once MapLibre has stretched everything by 2.5.
+  assert.equal(relief[1] + relief[2] / 256, 116)
+  assert.deepEqual([...relief.slice(4, 8)], [0, 100, 0, 255])
+})
+
+test('closer than the relief goes, a tile is a smooth corner of its ancestor', () => {
+  // West at 0 m, east at 200 m.
+  const relief = new Uint8ClampedArray([0, 0, 0, 255, 0, 200, 0, 255, 0, 0, 0, 255, 0, 200, 0, 255])
+  raiseGround(relief, 2, { parts: 2, column: 0, row: 1 }, null)
+  assert.deepEqual([relief[1], relief[5]], [0, 50])
+})

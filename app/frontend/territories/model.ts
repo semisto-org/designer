@@ -6,7 +6,8 @@ import garamondLatin from '@fontsource-variable/eb-garamond/files/eb-garamond-la
 import garamondLatinExt from '@fontsource-variable/eb-garamond/files/eb-garamond-latin-ext-wght-normal.woff2?url'
 import { boundaryMask } from '@/map/layers/boundary'
 import { currentLocale } from '@/lib/locale'
-import { MODEL_EXAGGERATION, modelCamera, neighbourhood } from '@/territories/modelView'
+import { groundTiles } from '@/territories/modelGround'
+import { MODEL_EXAGGERATION, VOLUME_EXAGGERATION, modelCamera, neighbourhood } from '@/territories/modelView'
 import type { BBox } from '@/types'
 import type { ModelTerrain } from '@/types/territories'
 
@@ -19,6 +20,9 @@ import type { ModelTerrain } from '@/types/territories'
  * readable. The commune's limit is a pale band; its villages carry their
  * names in white, the neighbouring places theirs in small capitals on the
  * paper; far away the land fades into a soft haze.
+ *
+ * On a computer that can carry it, the woods and hedges stand on that relief
+ * at their measured height (modelGround.ts), and the houses up close.
  *
  * The relief is coarse (about 30 m, Providers::TerrainTiles, relayed by our
  * server) and exaggerated so a Belgian valley can be read at all: it is a
@@ -54,13 +58,14 @@ const BASEMAP_URL = 'https://tiles.openfreemap.org/planet'
 // warmer, as on a model's cut edge.
 const PAPER = '#efe8d8'
 const PAPER_SHADOW = '#8f8470'
-const PAPER_HIGHLIGHT = '#fbf8f0'
+const PAPER_HIGHLIGHT = 'rgba(251, 248, 240, 0.3)' // stronger, it whitens the tree tops
 const CONTOUR = '#94866c'
 const WOOD = '#c9cfa9'
 const BUILT = '#dfd3bd'
 const WATER = '#b9d0d8'
 const RIVER = '#86aabb'
 const ROAD = '#fdfbf6'
+const CARD = '#d3c3ab'
 const BAND = '#f1dfb4'
 const BAND_EDGE = '#c9b58a'
 const NEIGHBOUR_INK = '#5f584c'
@@ -69,7 +74,7 @@ const SKY = '#cfdbe0'
 
 /** The layers of the maquette, bottom to top; labels go above the dossier. */
 export const MODEL_BASE_LAYERS = ['model-paper', 'model-woods', 'model-built', 'model-water', 'model-contours-minor', 'model-contours-major', 'model-waterways', 'model-lanes', 'model-roads', 'model-shade']
-export const MODEL_LABEL_LAYERS = ['model-neighbours', 'model-villages']
+export const MODEL_LABEL_LAYERS = ['model-buildings', 'model-neighbours', 'model-villages']
 /** The territory's own layers the maquette restyles (layers.ts). */
 const VEIL = 'territory-focus-mask'
 const CASING = 'territory-commune-casing'
@@ -98,6 +103,15 @@ function sizeByZoom(farTown: number, farVillage: number, town: number, village: 
   return ['interpolate', ['linear'], ['zoom'], 9, size(farTown, farVillage), 11, size(town, village)] as never
 }
 
+/**
+ * Whether this machine raises the woods and houses. A phone or a modest
+ * computer keeps the photo on the bare relief: same map, lighter to turn.
+ */
+function standsVolumes() {
+  const memory = (navigator as { deviceMemory?: number }).deviceMemory ?? 8
+  return window.innerWidth >= 768 && memory > 4 && (navigator.hardwareConcurrency || 8) > 4
+}
+
 /** Outside the commune. */
 function outside(boundary: MultiPolygon): ExpressionSpecification {
   return ['!', ['within', boundary as never]] as ExpressionSpecification
@@ -108,11 +122,12 @@ function inside(boundary: MultiPolygon | Polygon): ExpressionSpecification {
 }
 
 function install(map: MapLibreMap, terrain: ModelTerrain, boundary: MultiPolygon, bbox: BBox) {
+  const volumes = standsVolumes()
   const before = map.getLayer('boundary-mask') ? 'boundary-mask' : undefined
   if (!map.getSource(DEM_SOURCE)) {
-    const raster = { type: 'raster-dem' as const, tiles: [terrain.tiles], tileSize: 256, encoding: terrain.encoding, maxzoom: terrain.maxZoom }
+    const raster = { type: 'raster-dem' as const, ...groundTiles(volumes ? terrain : { ...terrain, canopy: null }, boundary), tileSize: 256, encoding: terrain.encoding }
     map.setFontFaces({ ...map.getFontFaces(), ...FONT_FACES })
-    map.addSource(DEM_SOURCE, { ...raster, attribution: terrain.attribution })
+    map.addSource(DEM_SOURCE, { ...raster, attribution: [terrain.attribution, volumes && terrain.canopy?.attribution].filter(Boolean).join(' | ') })
     // MapLibre advises a second source for the shading, so both stay sharp.
     map.addSource(SHADE_SOURCE, raster)
     map.addSource(CONTOUR_SOURCE, {
@@ -159,6 +174,15 @@ function install(map: MapLibreMap, terrain: ModelTerrain, boundary: MultiPolygon
       'hillshade-accent-color': PAPER_SHADOW, 'hillshade-illumination-direction': 315,
     } }, before)
 
+    // Up close, the houses stand as plain card blocks.
+    if (volumes) map.addLayer({ id: 'model-buildings', type: 'fill-extrusion', source: BASEMAP_SOURCE, 'source-layer': 'building', minzoom: 13,
+      filter: ['!=', ['get', 'hide_3d'], true],
+      paint: {
+        'fill-extrusion-color': CARD, 'fill-extrusion-opacity': ['interpolate', ['linear'], ['zoom'], 13, 0, 13.6, 0.95],
+        'fill-extrusion-height': ['*', ['coalesce', ['get', 'render_height'], 5], VOLUME_EXAGGERATION],
+        'fill-extrusion-base': ['*', ['coalesce', ['get', 'render_min_height'], 0], VOLUME_EXAGGERATION],
+      } }, map.getLayer('territory-basin-rank') ? 'territory-basin-rank' : undefined)
+
     // Names above everything: neighbours in small capitals on the paper,
     // the commune's villages in white on the photo.
     map.addLayer({ id: 'model-neighbours', type: 'symbol', source: BASEMAP_SOURCE, 'source-layer': 'place',
@@ -183,7 +207,7 @@ function install(map: MapLibreMap, terrain: ModelTerrain, boundary: MultiPolygon
   } else {
     ;(map.getSource(OUTSIDE_SOURCE) as GeoJSONSource).setData(boundaryMask(boundary))
   }
-  for (const id of [...MODEL_BASE_LAYERS, ...MODEL_LABEL_LAYERS]) map.setLayoutProperty(id, 'visibility', 'visible')
+  for (const id of [...MODEL_BASE_LAYERS, ...MODEL_LABEL_LAYERS]) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', 'visible')
 }
 
 /**
@@ -209,9 +233,10 @@ export function setCommuneModel(map: MapLibreMap, on: boolean, terrain: ModelTer
       map.setPaintProperty(LINE, 'line-width', 1)
     }
     // The photo is drawn into textures laid on the relief. Their usual size
-    // blurs it on a dense screen; a phone keeps it, for its memory's sake.
+    // blurs it on a dense screen; a phone or a modest computer keeps it,
+    // for its memory's sake.
     // MapLibre asks for a power of two.
-    map.terrain.qualityFactor = window.devicePixelRatio > 1 && map.getContainer().clientWidth >= 768 ? 4 : 2
+    map.terrain.qualityFactor = window.devicePixelRatio > 1 && standsVolumes() ? 4 : 2
     const { clientWidth: width, clientHeight: height } = map.getContainer()
     const side = width < 768 ? 14 : 36
     const camera = modelCamera(boundary, { width, height, top: 90, bottom: width < 768 ? 60 : 70, left: side, right: side }, MODEL_PITCH, MODEL_BEARING, map.getVerticalFieldOfView())

@@ -4,6 +4,12 @@ import type { BBox, RegionLayerData } from '@/types'
 /** How much the maquette's relief is stretched, so a Belgian valley can be read at all. */
 export const MODEL_EXAGGERATION = 2.5
 
+/**
+ * How much its woods, hedges and houses are: less than the relief, which
+ * would turn an oak into a tower.
+ */
+export const VOLUME_EXAGGERATION = 1.6
+
 /** How far around the commune places are named, in shares of its width and height. */
 const NEIGHBOURHOOD = 0.22
 
@@ -50,6 +56,37 @@ export function gradePhoto(data: Uint8ClampedArray) {
     data[i] = grey + (r - grey) * vivid + green * 0.13 * g
     data[i + 1] = grey + (g - grey) * vivid + green * 0.03 * g
     data[i + 2] = grey + (b - grey) * vivid - (0.09 + 0.17 * green) * b
+  }
+}
+
+/**
+ * Rewrites a relief tile in place (terrarium colours, `size` pixels a side):
+ * takes the asked corner of it, smoothly enlarged, and stands the trees on
+ * it. `canopy` is a picture of the same size with one grey level per metre;
+ * MapLibre stretches the whole by MODEL_EXAGGERATION afterwards.
+ */
+export function raiseGround(relief: Uint8ClampedArray, size: number, corner: { parts: number; column: number; row: number }, canopy: Uint8ClampedArray | null) {
+  const bare = new Float32Array(size * size)
+  for (let i = 0; i < bare.length; i++) bare[i] = relief[i * 4] * 256 + relief[i * 4 + 1] + relief[i * 4 + 2] / 256
+  const last = size - 1
+  const place = (pixel: number, part: number) => Math.min(last, Math.max(0, (part * size + pixel + 0.5) / corner.parts - 0.5))
+  for (let row = 0; row < size; row++) {
+    const fy = place(row, corner.row)
+    const y0 = Math.floor(fy)
+    const y1 = Math.min(last, y0 + 1)
+    for (let column = 0; column < size; column++) {
+      const fx = place(column, corner.column)
+      const x0 = Math.floor(fx)
+      const x1 = Math.min(last, x0 + 1)
+      const north = bare[y0 * size + x0] + (bare[y0 * size + x1] - bare[y0 * size + x0]) * (fx - x0)
+      const south = bare[y1 * size + x0] + (bare[y1 * size + x1] - bare[y1 * size + x0]) * (fx - x0)
+      const i = (row * size + column) * 4
+      const height = north + (south - north) * (fy - y0) + ((canopy?.[i] ?? 0) * VOLUME_EXAGGERATION) / MODEL_EXAGGERATION
+      relief[i] = Math.floor(height / 256)
+      relief[i + 1] = Math.floor(height) % 256
+      relief[i + 2] = Math.floor((height % 1) * 256)
+      relief[i + 3] = 255
+    }
   }
 }
 

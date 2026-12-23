@@ -28,6 +28,7 @@ class TerritoriesControllerTest < ActionDispatch::IntegrationTest
     get territory_path(territory), headers: inertia_headers
     assert_match %r{/terrain-tiles/\{z\}/\{x\}/\{y\}\z}, props.dig("modelTerrain", "tiles")
     assert_equal "terrarium", props.dig("modelTerrain", "encoding")
+    assert_match %r{/canopy-tiles/\{z\}/\{x\}/\{y\}\z}, props.dig("modelTerrain", "canopy", "tiles")
   end
 
   test "requires sign in" do

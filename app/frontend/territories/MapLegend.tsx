@@ -71,7 +71,7 @@ const Dot = ({ className }: { className: string }) => <span className={clsx('blo
 export function TerritoryMapLegend({ leads, priorities, model = false }: { leads: boolean; priorities: string[]; model?: boolean }) {
   const [open, setOpen] = useState(() => !model && (typeof window === 'undefined' || window.matchMedia('(min-width: 768px)').matches))
   return (
-    <div className="absolute bottom-8 left-2 z-10 max-h-[calc(100%-6rem)] w-72 max-w-[calc(100%-1rem)] overflow-y-auto rounded-2xl bg-white/95 shadow-lg ring-1 ring-loam-200">
+    <div className={`${model ? 'bottom-8 md:bottom-16' : 'bottom-8'} absolute left-2 z-10 max-h-[calc(100%-6rem)] w-72 max-w-[calc(100%-1rem)] overflow-y-auto rounded-2xl bg-white/95 shadow-lg ring-1 ring-loam-200`}>
       <Button variant="ghost" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="w-full justify-start">
         <Info className="h-4 w-4 text-prune-700" aria-hidden />
         <span className="flex-1 text-left">{l('title')}</span>

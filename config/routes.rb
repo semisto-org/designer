@@ -152,6 +152,9 @@ Rails.application.routes.draw do
   # Elevation tiles of a territory's maquette (signed-in, see TerrainTilesController).
   get "terrain-tiles/:z/:x/:y", to: "terrain_tiles#show", as: :terrain_tile,
     constraints: { z: /\d+/, x: /\d+/, y: /\d+/ }, format: false
+  # Heights of the trees, for the same maquette (see CanopyTilesController).
+  get "canopy-tiles/:z/:x/:y", to: "canopy_tiles#show", as: :canopy_tile,
+    constraints: { z: /\d+/, x: /\d+/, y: /\d+/ }, format: false
   get "geocode", to: "geocoding#index", as: :geocode
   get "regions/locate", to: "regions#locate", as: :locate_region
   resources :maps, only: [] do
