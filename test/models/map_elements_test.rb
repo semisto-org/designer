@@ -14,6 +14,15 @@ class MapElementsTest < ActiveSupport::TestCase
     assert_equal "water", MapElements.find("swale").layer
   end
 
+  test "a dashed line repeats over at least its own width, or MapLibre draws nothing" do
+    YAML.load_file(MapElements::SOURCE)["layers"].each_value do |layer|
+      layer["elements"].each do |kind, spec|
+        dash = spec.dig("line", "dash") or next
+        assert_operator dash.sum, :>=, 1, kind
+      end
+    end
+  end
+
   test "every kind, field and option has a French label" do
     MapElements.elements.each_value do |element|
       assert I18n.exists?("editor.kinds.#{element.kind}", :fr), "missing label for #{element.kind}"

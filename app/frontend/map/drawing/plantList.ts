@@ -23,7 +23,7 @@ export type PlantListRow = {
   planted: boolean
   plantedYear: number | null
   /** How the plant is to be kept, when its sheet says so: free, pollard, coppice, chop and drop. */
-  training: 'free' | 'pollard' | 'coppice' | 'chop_and_drop' | null
+  training: 'free' | 'pollard' | 'coppice' | 'chop_and_drop' | 'espalier' | null
   /** The grafted fruit tree's form (bush, half standard, standard, custom), when it is one. */
   graftForm: string | null
   /** The named zone or patch the plant stands in (the smallest one), as written on the plan (« A1 »). */

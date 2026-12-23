@@ -11,7 +11,8 @@ import { drawingStore, useDrawingState } from '@/map/drawing/store'
 import { setBaseFilter } from '@/map/drawing/style'
 import { useEditor, type Editor } from '@/map/editor/EditorContext'
 import { ensureLabelBackground, markerLabel } from '@/map/layers/labels'
-import { graftProperty, isPatch, isPlant, numberProperty, trainedCrown, trainingProperty } from '@/map/plants/properties'
+import { espalierBand } from '@/map/plants/espalier'
+import { espalierBearing, graftProperty, keptProperty, isPatch, isPlant, numberProperty, trainedCrown, TRAINABLE_STRATA, trainingProperty } from '@/map/plants/properties'
 import { scheduleReload, setPlacing, usePlanting } from '@/map/plants/store'
 import { FEATURES_SOURCE, featureLabelFilter } from '@/map/layers/features'
 import { mustRaise, stackFeatureLayers } from '@/map/layers/stack'
@@ -25,6 +26,8 @@ import { CLUSTER_LAYER, clusterBounds, LEADERS_SOURCE, spreadPlantNumbers } from
 import { setPlantLabels } from '@/map/plants/labelIndex'
 import { DESIGN_MODE_STATE, GROUND_IN_PROJECT_OPACITY, IN_DRAWN_VIEW, IN_PLAN_LOOK, isPlannedPlant, PLANNED_OPACITY } from '@/map/scenario'
 import { inMoment } from '@/map/time/moment'
+import { ScaleSection } from '@/map/plants/ScaleSection'
+import { growthKey } from '@/map/time/growth'
 import { growingPlant, sizeAtMoment } from '@/map/time/plants'
 import type { PlantingState, Strata } from '@/types/plants'
 import { ZoneCard } from '@/map/layout/ZoneLayer'
@@ -147,9 +150,12 @@ function crownsOf(editor: Editor, data: PlantingState | null, labelStyle: PlantL
     const size = sizeAtMoment(feature, growingPlant(feature, data, strata), editor.moment, editor.timeline)
     if (size === null) continue
     points.set(feature.properties.id, { color: STRATA_COLORS[strata], crowned: true })
-    const crownM = size ? size.spread : trainedCrown(species.crownM, trainingProperty(feature), strata, graftProperty(feature, strata))
+    const crownM = size ? size.spread : trainedCrown(species.crownM, trainingProperty(feature), strata, graftProperty(feature, strata), keptProperty(feature))
     const radiusM = Math.max(crownM / 2, 0.15)
-    const polygon = circle(feature.geometry.coordinates, radiusM / 1000, { steps: 40, units: 'kilometers' })
+    // An espalier is a thin band along its wires, as one draws it on a plan.
+    const polygon = TRAINABLE_STRATA.includes(strata) && trainingProperty(feature) === 'espalier'
+      ? espalierBand(feature.geometry.coordinates as [number, number], crownM, espalierBearing(feature))
+      : circle(feature.geometry.coordinates, radiusM / 1000, { steps: 40, units: 'kilometers' })
     const support = plantIsSupport(feature, data)
     const order = crownOrder(strata, radiusM)
     if (TREE_STRATA.has(strata)) trunks.push({ type: 'Feature', geometry: feature.geometry, properties: { order } })
@@ -561,8 +567,10 @@ export default function PlantsOverlay() {
   }, [placing])
 
   if (!placing) return null
+  const adult = data?.growth?.[growthKey(placing.speciesId, placing.varietyId)]
+    ?? (placing.species.heightMaxM != null ? { heightM: placing.species.heightMaxM, spreadM: placing.species.crownM, maturityYears: 15, indicative: true } : null)
   return (
-    <ZoneCard id="plant-placing" zone="top" priority={PRIORITY.activeTool} passThrough className="items-center">
+    <ZoneCard id="plant-placing" zone="top" priority={PRIORITY.activeTool} passThrough className="flex flex-col items-center gap-2">
       <div className="pointer-events-auto flex max-w-md items-center gap-2 rounded-xl bg-leaf-700 px-3 py-2 text-sm text-white shadow-lg">
         <MapPin className="h-4 w-4 shrink-0" />
         <span className="min-w-0 flex-1">{t('palette.placing', { name: placing.name })}</span>
@@ -574,6 +582,12 @@ export default function PlantsOverlay() {
           <X className="h-3.5 w-3.5" />{t('palette.stop_placing')}
         </button>
       </div>
+      {adult && (
+        <ScaleSection
+          name={placing.name}
+          plant={{ strata: placing.effectiveStrata, plantType: placing.species.plantType, growth: adult, training: 'free', graft: null, supportUntil: null }}
+        />
+      )}
     </ZoneCard>
   )
 }

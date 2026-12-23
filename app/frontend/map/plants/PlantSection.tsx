@@ -8,14 +8,14 @@ import ShapeEditButton from '@/map/drawing/ShapeEditButton'
 import { useEditor } from '@/map/editor/EditorContext'
 import { GRAFTABLE_STRATA, graftProperties, graftProperty, isSupportPlant, numberProperty, ownProperties, SUPPORT_ROLES, TRAINABLE_STRATA, trainingProperty } from '@/map/plants/properties'
 import { knownRootstock, rootstocksFor } from '@/map/plants/rootstocks'
-import { GRAFT_FORMS, GRAFT_TRUNK, ROOTSTOCK_VIGORS, TRUNK_RANGE, type GraftForm } from '@/relief/growth'
+import { GRAFT_FORMS, GRAFT_TRUNK, PLANT_TRAININGS, ROOTSTOCK_VIGORS, TRUNK_RANGE, type GraftForm } from '@/relief/growth'
+import KeptSizeFields from '@/map/plants/KeptSizeFields'
+import { supportBearing } from '@/map/plants/espalier'
 import { usePlanting } from '@/map/plants/store'
 import { paletteItemOf } from '@/map/plants/strata'
 import { VarietyField } from '@/map/plants/VarietyField'
 import PlantMeasures, { MEASURED_STRATA } from '@/map/plants/PlantMeasures'
 import type { MapFeature } from '@/types'
-
-const TRAININGS = ['free', 'pollard', 'coppice', 'chop_and_drop'] as const
 
 /** How the plant came from the nursery, noted with the phone's « Planter ». */
 const NURSERY_FORMS = new Set(['bare_root', 'pot', 'root_ball'])
@@ -59,6 +59,12 @@ export default function PlantSection({ feature }: { feature: MapFeature }) {
     } catch (e) {
       editor.notify(e instanceof Error ? e.message : String(e), 'error')
     }
+  }
+
+  // An espalier follows the wall, fence or trellis it stands by, when there is one.
+  function train(value: string) {
+    if (value === 'free') void save({ training: null, kept_height: null, kept_width: null, espalier_bearing: null })
+    else void save({ training: value, espalier_bearing: value === 'espalier' ? feature.properties.espalier_bearing ?? supportBearing(feature, editor.features) : null })
   }
 
   // A number another plant holds is refused, then offered as a swap.
@@ -133,13 +139,14 @@ export default function PlantSection({ feature }: { feature: MapFeature }) {
 
       {trainable && (editor.canEdit ? (
         <Field label={t('plant_feature.training')} hint={t('plant_feature.training_hint')}>
-          <Select value={training} onChange={(e) => void save({ training: e.target.value === 'free' ? null : e.target.value })}>
-            {TRAININGS.map((value) => <option key={value} value={value}>{t(`plant_feature.trainings.${value}`)}</option>)}
+          <Select value={training} onChange={(e) => train(e.target.value)}>
+            {PLANT_TRAININGS.map((value) => <option key={value} value={value}>{t(`plant_feature.trainings.${value}`)}</option>)}
           </Select>
         </Field>
       ) : training !== 'free' ? (
         <p className="text-loam-600">{t('plant_feature.training')} : <span className="font-medium text-loam-900">{t(`plant_feature.trainings.${training}`)}</span></p>
       ) : null)}
+      {trainable && training !== 'free' && <KeptSizeFields feature={feature} training={training} save={save} />}
 
       {speciesId != null && (editor.canEdit ? (
         <div className="space-y-3">

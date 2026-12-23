@@ -17,7 +17,7 @@ module Collab
     # What the published 3D stands: fences by type and height, and the
     # silhouettes set down for scale.
     KIND_PROPERTIES = {
-      "fence" => %w[fence_type height_m], "paddock" => %w[fence_type height_m], "scale_figure" => %w[figure]
+      "fence" => %w[fence_type height_m], "paddock" => %w[fence_type height_m], "dead_hedge" => %w[height_m width_m], "scale_figure" => %w[figure]
     }.freeze
 
     def initialize(map, options)

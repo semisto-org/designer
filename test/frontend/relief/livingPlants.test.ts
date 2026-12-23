@@ -3,8 +3,8 @@ import assert from 'node:assert/strict'
 import * as THREE from 'three'
 import { genusOf, leafKindOf } from '../../../app/frontend/relief/leafKinds.ts'
 import { growModel, PART, type Builder, type ModelSpec } from '../../../app/frontend/relief/livingModels.ts'
-import { BUDGETS, DetailGovernor, LEVELS, levelFor, modelRequest, shareDetail } from '../../../app/frontend/relief/livingDetail.ts'
-import { CROWN_FORMS, sizeAt, type ScenePlant } from '../../../app/frontend/relief/growth.ts'
+import { BUDGETS, DetailGovernor, drawnSize, LEVELS, levelFor, modelRequest, shareDetail } from '../../../app/frontend/relief/livingDetail.ts'
+import { CROWN_FORMS, plantHeading, sizeAt, type ScenePlant } from '../../../app/frontend/relief/growth.ts'
 import { PlantLayer } from '../../../app/frontend/relief/plantModels.ts'
 import type { LivingPlants, LivingState } from '../../../app/frontend/relief/livingPlants.ts'
 
@@ -124,4 +124,14 @@ test('a plant drawn branch by branch hides its simple shape and still answers th
   assert.equal(scaleOf(0), 0)
   hide(Uint8Array.of(0, 0))
   assert.notEqual(scaleOf(0), 0)
+})
+
+test('an espalier up close is flat across its wires and turned along them; a free tree is round', () => {
+  const pear = plant({ strata: 'sub_canopy', training: 'espalier', kept: { height: 2, width: 4 }, bearing: 0 })
+  const flat = drawnSize(pear, { height: 2, spread: 4 })
+  assert.equal(flat.radius, 2)
+  assert.ok(flat.depth <= 0.25)
+  assert.equal(plantHeading(pear), Math.PI / 2, 'its width, drawn from east to west, turned north to south')
+  const free = drawnSize(plant(), { height: 8, spread: 6 })
+  assert.equal(free.depth, free.radius)
 })

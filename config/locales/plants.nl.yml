@@ -598,6 +598,13 @@ nl:
     added_placing: "%{name} staat in de plantenlijst: klik op de kaart om ze te planten."
     placing: Klik op de kaart om %{name} te planten. Esc om te stoppen.
     stop_placing: Klaar
+    scale:
+      year: Jaar %{year}
+      size: "%{height} × %{spread} m"
+      summary: "Na %{years} jaar: %{height} m hoog, %{spread} m breed"
+      alt: "%{name} na 5, 15 en 30 jaar, naast een persoon"
+      steps: "Zet voor je plant buiten %{steps} stappen: zo breed is zijn kroon na 30 jaar."
+      fold: Doorsnede inklappen
     placed_count:
       zero: Nog niet geplaatst
       one: 1 plant gepland
@@ -847,6 +854,7 @@ nl:
     crown_pollard: als knotboom
     crown_coppice: als hakhout
     crown_chop_and_drop: elk jaar afgeknipt
+    crown_espalier: "als leivorm"
     planted_on: Geplant op %{date}
     planted_in: Geplant in %{year}
     planted_unknown: In de grond, plantdatum onbekend
@@ -857,13 +865,27 @@ nl:
     unmark: Ongedaan maken
     planted: Plant gemarkeerd als geplant.
     training: Snoeivorm
-    training_hint: "Een knotboom, hakhout of een plant die elk jaar wordt afgeknipt, blijft kleiner dan een vrij uitgroeiende boom: de 3D-weergave en de schaduw houden daar rekening mee."
+    training_hint: "Een knotboom, hakhout, een leivorm of een plant die elk jaar wordt afgeknipt, blijft kleiner dan een vrij uitgroeiende boom: de 3D-weergave en de schaduw houden daar rekening mee."
     trainings:
       free: Vrij uitgroeiend
       pollard: Als knotboom (bovenaan geknot)
       coppice: Als hakhout (aan de voet afgezet)
       chop_and_drop: Afknippen en laten liggen (elk jaar afgeknipt, aan de voet van de fruitbomen gelaten)
+      espalier: "Als leivorm (plat, langs draden of een muur)"
     crown_graft: geënt, groeikracht %{vigor}
+    kept:
+      title: Door snoei beperkt
+      kept_height: Hoogte na snoei (m)
+      kept_width: Breedte na snoei (m)
+      value_kept_height: "%{value} m hoog"
+      value_kept_width: "%{value} m breed"
+      hint: "De grootte die je hem laat van de ene snoeibeurt tot de volgende. De kroon op het plan, de schaduw en de 3D-weergave gaan er niet voorbij. Leeg: de gebruikelijke grootte van deze snoeivorm."
+      bearing: Richting van de draden (graden)
+      bearing_hint: "0: van noord naar zuid. 90: van oost naar west, met de zon erop."
+      align: De dichtstbijzijnde muur of omheining volgen
+      no_support: Geen muur, omheining of steun binnen 5 m.
+      invite: "Meet buiten de breedte net voor de volgende snoeibeurt: die telt."
+      invite_espalier: "Span buiten een touwtje waar de draden komen, en kijk wanneer de zon erop schijnt."
     succession: Rol in de successie
     succession_hint: Een ondersteunende plant (stikstofbinder, pionier, biomassaplant) voedt de bodem en beschut de jonge fruitbomen, en maakt daarna plaats voor hen. Op de kaart is ze gearceerd.
     successions:

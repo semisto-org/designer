@@ -60,6 +60,8 @@ Chaque fiche d'espèce dit **d'où vient chaque valeur** : sa source, et un stat
 
 Pour un arbre ou un arbuste seul, touche **Placer** à côté de l'espèce, puis clique sur la carte, autant de fois que de plants. Touche **Terminer** (ou Échap) quand c'est fait.
 
+Pendant que tu places un arbre ou un grand arbuste, une petite **coupe** le montre à 5, 15 et 30 ans, à côté d'une personne : un noyer n'a l'air de rien le jour de la plantation. Elle dit aussi combien de pas fait sa couronne. Va les compter sur place avant de choisir l'endroit. La croix replie la coupe, un clic sur sa ligne la rouvre.
+
 Chaque plant est dessiné à la taille de sa couronne adulte, dans la couleur de sa strate : vert foncé pour la canopée, vert clair pour l'arborée basse, framboise pour les arbustes, mangue pour les herbacées, et ainsi de suite. La **Légende**, en bas à droite de la carte (bouton « Légende » sur un téléphone), rappelle les strates présentes et combien de plants chacune compte. Un plant en pointillés n'est pas encore planté.
 
 Chaque plant porte aussi un numéro. En haut de la légende, choisis comment la carte les nomme : **Nom** (« 12 · Pommier »), **Code** (« 12 · Ma do ») ou **Numéro**. En mode Numéro, le numéro s'écrit dans la pastille du plant, comme sur un plan de plantation dessiné à la main, et la légende dit quelle espèce porte quels numéros (« 3–5 Pommier sauvage »).

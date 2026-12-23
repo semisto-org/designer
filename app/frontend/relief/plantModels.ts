@@ -26,7 +26,7 @@
 // and for the pointer.
 
 import * as THREE from 'three'
-import { foliageOf, graftTrunk, plantShape, seasonLook, sizeAt, sizeJitter, todaysSeasonMonth, trunkRadius, type CrownLook, type PlantStrata, type ScenePlant } from './growth.ts'
+import { foliageOf, graftTrunk, plantHeading, plantShape, seasonLook, sizeAt, sizeJitter, todaysSeasonMonth, trunkRadius, type CrownLook, type PlantStrata, type ScenePlant } from './growth.ts'
 import { barkColor, densityOf, flowerColor, fruitColor, type LeafTexture } from './plantLook.ts'
 import { blend, leafPaint, NATURAL_GREENS, shadePaint, STRAW, TWIGS } from './plantPaint.ts'
 import type { LivingPlants } from './livingPlants.ts'
@@ -34,15 +34,15 @@ import type { LivingPlants } from './livingPlants.ts'
 export { NATURAL_GREENS }
 
 type Shape = 'trunk' | 'stems' | 'branches' | 'crown' | 'crownFine' | 'crownCoarse' | 'lobed' | 'lobedFine' | 'lobedCoarse'
-  | 'cone' | 'weep' | 'dome' | 'column' | 'dots'
-const SHAPES: Shape[] = ['trunk', 'stems', 'branches', 'crown', 'crownFine', 'crownCoarse', 'lobed', 'lobedFine', 'lobedCoarse', 'cone', 'weep', 'dome', 'column', 'dots']
+  | 'cone' | 'weep' | 'panel' | 'dome' | 'column' | 'dots'
+const SHAPES: Shape[] = ['trunk', 'stems', 'branches', 'crown', 'crownFine', 'crownCoarse', 'lobed', 'lobedFine', 'lobedCoarse', 'cone', 'weep', 'panel', 'dome', 'column', 'dots']
 
 /**
  * The leafy shape of a crown: its silhouette, faceted after its leaves
  * (big chunky facets for big leaves, small ones for fine leaves).
  */
 function leafShape(look: CrownLook, texture: LeafTexture | undefined): Shape {
-  if (look === 'cone' || look === 'weep') return look
+  if (look === 'cone' || look === 'weep' || look === 'panel') return look
   const base = look === 'lobed' ? 'lobed' : 'crown'
   return texture === 'fine' ? `${base}Fine` : texture === 'coarse' ? `${base}Coarse` : base
 }
@@ -95,6 +95,15 @@ function lobed(detail: number): THREE.BufferGeometry {
   ])
 }
 
+/** A unit ball pushed out towards its cube (a superellipsoid). */
+function squared(ball: THREE.BufferGeometry): THREE.BufferGeometry {
+  const position = ball.attributes.position
+  const out = (v: number) => Math.sign(v) * Math.abs(v) ** 0.45
+  for (let i = 0; i < position.count; i++) position.setXYZ(i, out(position.getX(i)), out(position.getY(i)), out(position.getZ(i)))
+  ball.computeVertexNormals()
+  return ball
+}
+
 function shapeGeometry(shape: Shape): THREE.BufferGeometry {
   switch (shape) {
     case 'trunk': return new THREE.CylinderGeometry(0.7, 1, 1, 6).translate(0, 0.5, 0)
@@ -130,6 +139,8 @@ function shapeGeometry(shape: Shape): THREE.BufferGeometry {
     case 'weep': return new THREE.LatheGeometry([
       [0.97, -1], [1, -0.55], [1, 0.1], [0.93, 0.5], [0.72, 0.82], [0.4, 0.97], [0, 1],
     ].map(([x, y]) => new THREE.Vector2(x, y)), 10)
+    // An espalier's screen of leaves: a ball pushed out towards a box, squared off where the shears pass.
+    case 'panel': return squared(new THREE.IcosahedronGeometry(1, 2))
     case 'dome': return new THREE.SphereGeometry(1, 9, 4, 0, Math.PI * 2, 0, Math.PI / 2)
     case 'column': return new THREE.CylinderGeometry(0.55, 1, 1, 7).translate(0, 0.5, 0)
   }
@@ -325,11 +336,11 @@ export class PlantLayer {
       const ground = (this.altitudes[index] - zBase) * exaggeration
       const x = plant.x - x0
       const z = plant.y - z0
-      turn.setFromAxisAngle(up, (plant.seed % 360) * (Math.PI / 180))
-      const set = (shape: Shape, y: number, sx: number, sy: number) => {
+      turn.setFromAxisAngle(up, plantHeading(plant))
+      const set = (shape: Shape, y: number, sx: number, sy: number, sz = sx) => {
         const slot = slots[shape]
         if (slot == null) return
-        matrix.compose(position.set(x, ground + y, z), turn, scale.set(sx, sy, sx))
+        matrix.compose(position.set(x, ground + y, z), turn, scale.set(sx, sy, sz))
         matrix.toArray(this.matrices.get(shape)!, slot * 16)
       }
       const shape = plantShape(plant.form, plant.strata, height, spread, plant.training, graftTrunk(plant), plant.crownForm ?? null, plant.climbsOnM ?? null)
@@ -337,15 +348,16 @@ export class PlantLayer {
       for (const [name, slot] of Object.entries(slots) as [Shape, number][]) ZERO.toArray(this.matrices.get(name)!, slot * 16)
       switch (shape.kind) {
         case 'crown': {
+          const depth = shape.depth ?? shape.radius
           if (shape.trunk > 0) set('trunk', -0.1, trunkRadius(plant, size, year - plant.start), shape.trunk + shape.half * 0.4 + 0.1)
           if (shape.stems) set('stems', -0.05, Math.max(0.3, shape.radius * 0.6), shape.centre)
-          set('branches', shape.centre, shape.radius, shape.half)
+          set('branches', shape.centre, shape.radius, shape.half, depth)
           const look = leafShape(shape.look, plant.look?.leafTexture)
           // An airy crown is a little narrower, a dense one a little fuller.
           const density = densityOf(plant.look).scale
           // The cone's unit geometry is 2 tall, centred: scaled to the crown's height.
-          if (leaves > 0) set(look, shape.centre, shape.radius * leaves * density, shape.half * leaves)
-          if (season.blossom || season.fruit) set('dots', shape.centre, shape.radius * 1.02, shape.half * 1.02)
+          if (leaves > 0) set(look, shape.centre, shape.radius * leaves * density, shape.half * leaves, depth * leaves * density)
+          if (season.blossom || season.fruit) set('dots', shape.centre, shape.radius * 1.02, shape.half * 1.02, depth * 1.02)
           break
         }
         case 'column':

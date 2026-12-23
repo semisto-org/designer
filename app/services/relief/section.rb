@@ -111,7 +111,7 @@ module Relief
         near.sort_by { |_, _, offset| offset.abs }.first(PLANT_LIMIT).sort_by { _2 }.map do |plant, d, offset|
           sizes = MOMENTS.to_h do |key, years|
             size = GrowingPlants.size_at(plant, target: years ? origin.next_year(years) : today, today:)
-            [ key, size && { h: size[:height].round(2), s: size[:spread].round(2) } ]
+            [ key, size && { h: size[:height].round(2), s: seen_width(plant, size[:spread], d).round(2) } ]
           end
           {
             id: plant[:id], name: plant[:ownName] || plant[:name], latinName: plant[:latinName],
@@ -124,6 +124,18 @@ module Relief
             sizes:
           }.compact
         end
+      end
+
+      # How wide a crown shows along the section: an espalier is a thin
+      # screen, wide along its wires and hardly deep when the line cuts across them.
+      def seen_width(plant, spread, d)
+        return spread unless plant[:training] == "espalier"
+
+        a = point_at([ d - 0.5, 0 ].max)
+        b = point_at([ d + 0.5, @cumulative.last ].min)
+        heading = Math.atan2((b[0] - a[0]) * @kx, (b[1] - a[1]) * M_PER_DEG)
+        angle = (plant[:bearing] || PlantGrowth::Curve::ESPALIER_BEARING) * Math::PI / 180 - heading
+        Math.hypot(spread * Math.cos(angle), [ PlantGrowth::Curve::ESPALIER_DEPTH, spread ].min * Math.sin(angle))
       end
 
       # What the line crosses (or passes beside, within the corridor), from where to where along it.

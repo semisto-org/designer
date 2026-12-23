@@ -75,10 +75,10 @@ export function modelRequest(plant: ScenePlant, size: { height: number; spread: 
   }
 }
 
-/** The height and crown radius (m) a plant is drawn with at `size`. */
-export function drawnSize(plant: ScenePlant, size: { height: number; spread: number }): { height: number; radius: number } {
+/** The height and crown radius (m) a plant is drawn with at `size`; `depth`: half its thickness across its wires, for an espalier. */
+export function drawnSize(plant: ScenePlant, size: { height: number; spread: number }): { height: number; radius: number; depth: number } {
   const shape = plantShape(plant.form, plant.strata, size.height, size.spread, plant.training, graftTrunk(plant), plant.crownForm ?? null, plant.climbsOnM ?? null)
-  return { height: shape.kind === 'crown' ? shape.centre + shape.half : shape.height, radius: shape.radius }
+  return { height: shape.kind === 'crown' ? shape.centre + shape.half : shape.height, radius: shape.radius, depth: shape.kind === 'crown' ? shape.depth ?? shape.radius : shape.radius }
 }
 
 /** A plant keeps its level until it is this much too small for it: no flicker at the edge. */

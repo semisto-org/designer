@@ -60,6 +60,8 @@ Elke soortfiche zegt **waar elke waarde vandaan komt**: haar bron, en een status
 
 Voor een boom of een struik alleen tik je op **Plaatsen** naast de soort, en dan klik je op de kaart, zo vaak als je planten hebt. Tik op **Klaar** (of Esc) als je klaar bent.
 
+Terwijl je een boom of een grote struik plaatst, toont een kleine **doorsnede** hem na 5, 15 en 30 jaar, naast een persoon: een notelaar lijkt niets op de dag dat je hem plant. Ze zegt ook hoeveel stappen breed zijn kroon wordt. Ga die ter plekke tellen voor je de plek kiest. Met het kruisje klap je de doorsnede in, een klik op de regel opent ze weer.
+
 Elke plant wordt getekend op de grootte van zijn volgroeide kroon, in de kleur van zijn laag: donkergroen voor de kroonlaag, lichtgroen voor de lage boomlaag, framboos voor de struiklaag, mango voor de kruidlaag, enzovoort. De **Legende**, rechtsonder op de kaart (knop « Legende » op een telefoon), herinnert je aan de aanwezige lagen en hoeveel planten elke laag telt. Een gestippelde plant is nog niet geplant.
 
 Elke plant draagt ook een nummer. Kies bovenaan de legende hoe de kaart ze benoemt: **Naam** (« 12 · Appel »), **Code** (« 12 · Ma do ») of **Nummer**. In de modus Nummer staat het nummer in het bolletje van de plant, zoals op een met de hand getekend plantplan, en zegt de legende welke soort welke nummers draagt (« 3–5 Wilde appel »).

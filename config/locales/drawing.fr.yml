@@ -62,6 +62,7 @@ fr:
       playground: "Aire de jeux"
       fence: "Clôture"
       hedge: "Haie à planter"
+      dead_hedge: "Haie sèche"
       windbreak: "Brise-vent"
       paddock: "Parc à animaux"
       poultry_house: "Poulailler"
@@ -665,6 +666,7 @@ fr:
           pollard: "Trogne"
           coppice: "Cépée"
           chop_and_drop: "Couper-déposer"
+          espalier: "Palissé"
         graft_forms:
           bush: "Basse-tige"
           half_standard: "Demi-tige"

@@ -25,6 +25,9 @@ module PlantGrowth
         # Measured on the plant itself: the sizes below start from it.
         measured: @measures && { height_m: @measures[:height], crown_width_m: @measures[:crown], trunk_girth_cm: @measures[:girth], on: @measures[:on] }.compact,
         training: @training,
+        # The size pruning holds it to, and the direction of an espalier's wires (degrees from north).
+        kept: @kept && { height_m: @kept[:height], width_m: @kept[:width] }.compact,
+        espalier_bearing: @training == "espalier" ? @feature.espalier_bearing : nil,
         planted_on: @planted_on&.iso8601,
         planted_long_ago: @long_ago,
         age_years: @long_ago ? nil : age,
@@ -38,7 +41,7 @@ module PlantGrowth
     def size_at(age)
       return nil unless setup
       grown = Curve.size_at(strata: @strata, height: @inputs[:heightM], spread: @inputs[:spreadM], maturity: @inputs[:maturityYears],
-                            age:, training: @training, graft: @graft, until_years: @support_until, measured: @measured)
+                            age:, training: @training, graft: @graft, until_years: @support_until, measured: @measured, kept: @kept)
       grown && { height_m: grown[:height].round(2), spread_m: grown[:spread].round(2) }
     end
 
@@ -78,6 +81,7 @@ module PlantGrowth
         form = Curve.form(@strata, species.plant_type)
         @training = Curve.training(form, @feature.plant_training)
         @graft = @training == "free" ? Curve.graft(form, @feature.plant_graft) : nil
+        @kept = @training == "free" ? nil : @feature.plant_kept
         @long_ago = @feature.planted_on_precision == "unknown"
         @support_until = @feature.support_plant?(@quantities.palette_role_for(key)) && !@long_ago ? @feature.support_until : nil
         @planted_on = @feature.known_planted_on

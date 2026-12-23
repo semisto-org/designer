@@ -297,6 +297,7 @@ nl:
           pollard: "Als knotboom: tot %{height} m × %{spread} m tussen twee knotbeurten."
           coppice: "Als hakhout: tot %{height} m × %{spread} m tussen twee afzetbeurten."
           chop_and_drop: "Elk jaar gesnoeid en ter plaatse gelaten: tot %{height} m × %{spread} m tussen twee snoeibeurten, en de takken voeden de bodem aan de voet van de fruitbomen."
+          espalier: "Leivorm: door snoei op %{height} m × %{spread} m gehouden, plat langs de draden."
           support: "Steunplant: ze voedt de bodem en beschermt de jonge fruitbomen."
           support_until: "Steunplant: ze maakt plaats voor de fruitbomen in %{year}."
           graft: "Geënte fruitboom: %{details}."

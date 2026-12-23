@@ -298,6 +298,7 @@ fr:
           pollard: "Conduite en trogne : jusqu'à %{height} m × %{spread} m entre deux tailles de la tête."
           coppice: "Conduite en cépée : jusqu'à %{height} m × %{spread} m entre deux recépages."
           chop_and_drop: "Coupée et déposée chaque année : jusqu'à %{height} m × %{spread} m entre deux coupes, et ses branches nourrissent le sol au pied des fruitiers."
+          espalier: "Palissé : tenu à %{height} m × %{spread} m par la taille, à plat le long de ses fils."
           support: "Plante de soutien : elle nourrit le sol et abrite les jeunes fruitiers."
           support_until: "Plante de soutien : elle laisse la place aux fruitiers en %{year}."
           graft: "Fruitier greffé : %{details}."

@@ -86,6 +86,10 @@ export type GrowingPlantData = GrowthInputs & {
   supportUntil?: number | null
   /** A grafted fruit tree: its form, trunk height (m), rootstock vigour and rootstock, as the gardener gave them. */
   graft: GraftData | null
+  /** The size pruning keeps it to (m), or null when nobody set one. */
+  kept?: KeptSize | null
+  /** An espalier: the direction its wires run in (degrees from north, 0–179), or null (east-west). */
+  bearing?: number | null
   /** What someone measured on it (height, crown, girth, day), or null. */
   measures?: PlantMeasures | null
   lng: number
@@ -149,9 +153,17 @@ export type GrowingPlantsData = {
  * trunk cut back to a head every few years, « trogne »), coppiced (cut
  * back to the ground, regrowing as many stems, « cépée ») or chopped and
  * dropped (a support plant cut hard every year, its cuttings left at the
- * foot of the fruit trees as mulch, « couper-déposer »).
+ * foot of the fruit trees as mulch, « couper-déposer ») or trained flat
+ * along wires or a wall (an espalier, « palissé »).
  */
-export type PlantTraining = 'free' | 'pollard' | 'coppice' | 'chop_and_drop'
+export type PlantTraining = 'free' | 'pollard' | 'coppice' | 'chop_and_drop' | 'espalier'
+export const PLANT_TRAININGS: readonly PlantTraining[] = ['free', 'pollard', 'coppice', 'chop_and_drop', 'espalier']
+
+/** The height and width pruning keeps a trained plant to (m; properties kept_height, kept_width), each null when not set. */
+export type KeptSize = { height: number | null; width: number | null }
+
+/** Heights and widths the sheet accepts (m; PlantableFeature::KEPT_RANGE). */
+export const KEPT_RANGE = { min: 0.3, max: 20 } as const
 
 /**
  * The form a grafted fruit tree is sold with, named after its trunk: a
@@ -237,6 +249,10 @@ export type ScenePlant = {
   training: PlantTraining
   /** A grafted fruit tree: its trunk and its rootstock's vigour, or null. */
   graft?: Graft | null
+  /** The size pruning keeps it to (m), or null. */
+  kept?: KeptSize | null
+  /** An espalier: the direction of its wires (degrees from north), or null (ESPALIER_BEARING). */
+  bearing?: number | null
   /** Its silhouette in the open, or null (round). */
   crownForm?: CrownForm | null
   /** The genus of its latin name, lower case: its leaves up close (leafKinds.ts). */
@@ -319,7 +335,15 @@ export const MANAGED_SIZE: Record<Exclude<PlantTraining, 'free'>, { height: numb
   coppice: { height: 5, spread: 4 },
   // One summer's regrowth: it is cut every year.
   chop_and_drop: { height: 2.2, spread: 1.8 },
+  // A palmette or a cordon on three or four wires, its top within reach.
+  espalier: { height: 2.5, spread: 3 },
 }
+
+/** How far an espalier's branches stand out across its wires (m), and the height of its lowest arm. */
+export const ESPALIER_DEPTH = 0.5
+export const ESPALIER_TRUNK = 0.5
+/** Its wires run east-west, facing the sun, until someone says otherwise. */
+export const ESPALIER_BEARING = 90
 
 /** Whether a plant drawn with `form` can be pollarded or coppiced (a tree or a bush). */
 export function trainable(form: PlantForm): boolean {
@@ -335,18 +359,30 @@ export const MANAGED_MATURITY = 10
 /** A plant chopped and dropped every year has its stool after about three years. */
 export const CHOP_MATURITY = 3
 
-type Kept = { training?: PlantTraining; graft?: Graft | null }
+/** An espalier fills its wires in about six years. */
+export const ESPALIER_MATURITY = 6
+
+const MATURITY: Record<Exclude<PlantTraining, 'free'>, number> = {
+  pollard: MANAGED_MATURITY, coppice: MANAGED_MATURITY, chop_and_drop: CHOP_MATURITY, espalier: ESPALIER_MATURITY,
+}
+
+type Kept = { training?: PlantTraining; graft?: Graft | null; kept?: KeptSize | null }
 
 /**
  * The size a plant reaches as it is kept, and when: its adult size, or less
  * and sooner when it is cut back or grafted on a weak rootstock. A grafted
- * tree always carries a crown above its trunk.
+ * tree always carries a crown above its trunk. The height and width someone
+ * keeps it to by pruning (`kept`) replace the usual ones.
  */
 export function managedSize(plant: Pick<ScenePlant, 'heightM' | 'spreadM' | 'maturityYears'> & Kept): { height: number; spread: number; maturityYears: number } {
   const cap = plant.training && plant.training !== 'free' ? MANAGED_SIZE[plant.training] : null
   if (cap) {
-    const maturity = plant.training === 'chop_and_drop' ? CHOP_MATURITY : MANAGED_MATURITY
-    return { height: Math.min(plant.heightM, cap.height), spread: Math.min(plant.spreadM, cap.spread), maturityYears: Math.min(plant.maturityYears, maturity) }
+    const maturity = MATURITY[plant.training as Exclude<PlantTraining, 'free'>]
+    return {
+      height: Math.min(plant.heightM, plant.kept?.height ?? cap.height),
+      spread: Math.min(plant.spreadM, plant.kept?.width ?? cap.spread),
+      maturityYears: Math.min(plant.maturityYears, maturity),
+    }
   }
   const graft = plant.graft
   if (graft) {
@@ -402,9 +438,11 @@ export function sizeAt(plant: Pick<ScenePlant, 'strata' | 'heightM' | 'spreadM' 
   const m = plant.measured
   if (!m) return size
   const at = curve(m.age == null ? MEASURED_LONG_AGO : Math.max(0, m.age))
+  // What pruning keeps it to holds whatever was measured: the next cut brings it back.
+  const kept = plant.training && plant.training !== 'free' ? plant.kept : null
   return {
-    height: fromMeasure(size.height, at.height, m.height, age, m.age),
-    spread: fromMeasure(size.spread, at.spread, m.spread, age, m.age),
+    height: Math.min(kept?.height ?? Infinity, fromMeasure(size.height, at.height, m.height, age, m.age)),
+    spread: Math.min(kept?.width ?? Infinity, fromMeasure(size.spread, at.spread, m.spread, age, m.age)),
   }
 }
 
@@ -433,7 +471,7 @@ export function trunkRadius(plant: Pick<ScenePlant, 'training' | 'crownForm' | '
 
 /** A training the server sent, or free when it is unknown or the form cannot take it. */
 export function trainingOf(form: PlantForm, value: string | null | undefined): PlantTraining {
-  return trainable(form) && (value === 'pollard' || value === 'coppice' || value === 'chop_and_drop') ? value : 'free'
+  return trainable(form) && PLANT_TRAININGS.includes(value as PlantTraining) ? (value as PlantTraining) : 'free'
 }
 
 /** The form a plant is drawn with, from its strata and its type. */
@@ -450,13 +488,14 @@ export const CLIMBER_SUPPORT = 2.5
 
 /**
  * How a crown is drawn in 3D: a ball, a cluster of lobes (a spreading tree),
- * a cone, a weeping skirt open underneath. The shade and the 2D shadows read
- * the same ellipsoid whatever the look.
+ * a cone, a weeping skirt open underneath, a flat panel of leaves (an
+ * espalier). The shade and the 2D shadows read the same ellipsoid whatever
+ * the look, flattened for a panel.
  */
-export type CrownLook = 'ball' | 'lobed' | 'cone' | 'weep'
+export type CrownLook = 'ball' | 'lobed' | 'cone' | 'weep' | 'panel'
 
-/** A crown on its trunk: an ellipsoid of horizontal `radius` and vertical half-axis `half`, centred `centre` m above the ground. */
-export type CrownShape = { kind: 'crown'; trunk: number; centre: number; half: number; radius: number; look: CrownLook; stems: boolean }
+/** A crown on its trunk: an ellipsoid of horizontal `radius` and vertical half-axis `half`, centred `centre` m above the ground. `depth`: its half-width across the wires, for an espalier (its `radius` runs along them). */
+export type CrownShape = { kind: 'crown'; trunk: number; centre: number; half: number; radius: number; depth?: number; look: CrownLook; stems: boolean }
 
 /**
  * Share of a grown tree's height its bare trunk takes, by silhouette: low
@@ -468,6 +507,12 @@ export const CLEAR_TRUNK: Record<CrownForm, number> = {
 
 /** A young tree is a whip: mostly stem, up to this share of its height. */
 const WHIP_TRUNK = 0.4
+
+/** How a plant is turned around its trunk in the 3D view (radians): an espalier along its wires, the others each its own way. */
+export function plantHeading(plant: Pick<ScenePlant, 'training' | 'bearing' | 'seed'>): number {
+  if (plant.training === 'espalier') return Math.PI / 2 - ((plant.bearing ?? ESPALIER_BEARING) * Math.PI) / 180
+  return (plant.seed % 360) * (Math.PI / 180)
+}
 
 /**
  * The volume a plant of `height` × `spread` is drawn with, shared by the 3D
@@ -494,6 +539,12 @@ export function plantShape(form: PlantForm, _strata: PlantStrata, height: number
   if (trainable(form) && (training === 'coppice' || training === 'chop_and_drop')) {
     // Many stems from the stool: a crown resting on the ground, a little lifted.
     return crown(0, height * 0.52, height * 0.48, spread / 2)
+  }
+  if (trainable(form) && training === 'espalier') {
+    // Arms along the wires from a low trunk: as wide as they run, hardly deeper than a hand's reach.
+    const trunk = Math.min(ESPALIER_TRUNK, height * 0.4)
+    const half = (height - trunk) / 2
+    return { ...crown(trunk, trunk + half, half, spread / 2, 'panel'), depth: Math.min(ESPALIER_DEPTH, spread) / 2 }
   }
   if (form === 'tree' && graftTrunk != null) {
     // The trunk is the nursery's; only the crown grows, above it.
@@ -539,6 +590,15 @@ export function graftTrunk(plant: Pick<ScenePlant, 'training'> & { graft?: Graft
   return plant.graft && plant.training === 'free' ? plant.graft.trunk : null
 }
 
+/** How far a point `dx` east and `dy` south of a plant is from its foot, as a share of its crown there (1: its edge). */
+export function crownDistance(shape: { radius: number; depth?: number }, bearing: number | null | undefined, dx: number, dy: number): number {
+  if (shape.depth == null) return Math.hypot(dx, dy) / shape.radius
+  const a = ((bearing ?? ESPALIER_BEARING) * Math.PI) / 180
+  const along = dx * Math.sin(a) - dy * Math.cos(a)
+  const across = dx * Math.cos(a) + dy * Math.sin(a)
+  return Math.hypot(along / shape.radius, across / shape.depth)
+}
+
 /** Crowns lower than this leave the ground under them in the light (a perennial is its own sunny top). */
 const SHADING_CROWN = 0.8
 
@@ -581,7 +641,8 @@ export function plantShade(
     let touched = false
     for (let row = r0; row <= r1; row++) {
       for (let col = c0; col <= c1; col++) {
-        const d = Math.hypot(col * cell - plant.x, row * cell - plant.y) / r
+        // An espalier is thinner than a cell: the cells its wires cross stand for it.
+        const d = crownDistance(shape.kind === 'crown' && shape.depth != null ? { ...shape, depth: Math.max(shape.depth, cell * 0.6) } : shape, plant.bearing, col * cell - plant.x, row * cell - plant.y)
         if (d > 1) continue
         const rise = Math.sqrt(1 - d * d)
         const top = shape.kind === 'crown' ? shape.centre + shape.half * rise
@@ -732,7 +793,7 @@ export function scenePlants(meta: GridMeta, data: GrowingPlantsData): ScenePlant
     const training = trainingOf(form, p.training)
     plants.push({
       x, y, form, strata: p.strata, heightM: p.heightM, spreadM: p.spreadM,
-      maturityYears: p.maturityYears, training, graft: training === 'free' ? graftOf(form, p.graft) : null, start: p.plantedLongAgo ? -p.maturityYears : startOf(p.plantedOn), plant: index, patch: null, seed: p.id * 7919,
+      maturityYears: p.maturityYears, training, graft: training === 'free' ? graftOf(form, p.graft) : null, kept: training === 'free' ? null : p.kept ?? null, bearing: p.bearing ?? null, start: p.plantedLongAgo ? -p.maturityYears : startOf(p.plantedOn), plant: index, patch: null, seed: p.id * 7919,
       crownForm: crownFormOf(p.crownForm), genus: genusOf(p.latinName), measured: measuredOf(p.measures, p.plantedOn, !!p.plantedLongAgo),
       foliage: p.foliage, flowering: p.flowering ?? [], fruiting: p.fruiting ?? [], look: lookOf(p.look),
       support: !!p.support, until: p.support && !p.plantedLongAgo ? p.supportUntil ?? null : null,

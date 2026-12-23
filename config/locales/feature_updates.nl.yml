@@ -82,6 +82,9 @@ nl:
       species_id: Soort
       variety_id: Ras
       training: Snoeivorm
+      kept_height: Hoogte na snoei (m)
+      kept_width: Breedte na snoei (m)
+      espalier_bearing: Richting van de draden (graden)
       graft_form: Vorm van de geënte fruitboom
       trunk_height: Stamhoogte (m)
       measured_height: Gemeten hoogte (m)
