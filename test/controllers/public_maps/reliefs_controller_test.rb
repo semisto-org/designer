@@ -58,6 +58,9 @@ class PublicMaps::ReliefsControllerTest < ActionDispatch::IntegrationTest
     stub_request(:get, %r{overpass}).to_return(status: 200, body: { elements: [] }.to_json)
     get props["buildingsUrl"]
     assert_response :success
+    get props["roadsUrl"]
+    assert_response :success
+    assert_empty response.parsed_body["roads"]
   end
 
   test "several variants published: the 3D has them all, opening on the one the plan showed" do

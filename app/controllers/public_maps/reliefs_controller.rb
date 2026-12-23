@@ -31,7 +31,8 @@ module PublicMaps
         location: @publication.snapshot.dig("map", "center"),
         landcoverClasses: @map.region.setting(:relief, :landcover_classes) || {},
         soilModel: soil_model,
-        buildingsUrl: Relief::BuildingsAround.available?(@map) ? public_map_relief_buildings_path(@publication.token, v: terrain.version) : nil
+        buildingsUrl: Relief::BuildingsAround.available?(@map) ? public_map_relief_buildings_path(@publication.token, v: terrain.version) : nil,
+        roadsUrl: Relief::RoadsAround.available? ? public_map_relief_roads_path(@publication.token, v: terrain.version) : nil
       }, meta: meta_tags(title: @publication.title, description: t("public_maps.relief.meta"))
     end
 
@@ -46,6 +47,16 @@ module PublicMaps
 
     def buildings
       answer = Relief::BuildingsAround.new(@map).call
+      return head :not_found unless answer
+
+      response.set_header("Cache-Control", "public, max-age=86400") if answer[:available]
+      render json: answer
+    end
+
+    # The roads over the terrain's extent, drawn on the relief with a few
+    # simulated cars (Relief::RoadsAround).
+    def roads
+      answer = Relief::RoadsAround.new(@map).call
       return head :not_found unless answer
 
       response.set_header("Cache-Control", "public, max-age=86400") if answer[:available]

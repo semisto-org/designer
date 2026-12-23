@@ -37,16 +37,17 @@ module Relief
       }
     end
 
+    # The relief's extent, else the boundary's box with a margin; nil without a place.
+    def extent
+      return @map.terrain.bounds if @map.terrain&.ready?
+
+      box = @map.bbox or return nil
+      dlat = MARGIN_M / 111_320.0
+      dlng = dlat / Math.cos((box[1] + box[3]) / 2 * Math::PI / 180)
+      { south: box[1] - dlat, west: box[0] - dlng, north: box[3] + dlat, east: box[2] + dlng }
+    end
+
     private
-      def extent
-        return @map.terrain.bounds if @map.terrain&.ready?
-
-        box = @map.bbox or return nil
-        dlat = MARGIN_M / 111_320.0
-        dlng = dlat / Math.cos((box[1] + box[3]) / 2 * Math::PI / 180)
-        { south: box[1] - dlat, west: box[0] - dlng, north: box[3] + dlat, east: box[2] + dlng }
-      end
-
       def centre
         point = @map.boundary&.centroid || @map.center
         point && [ point.x, point.y ]

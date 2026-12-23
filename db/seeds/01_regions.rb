@@ -38,6 +38,12 @@ regions = {
       "attribution" => "Géoportail de la Wallonie, SPW", "crs" => "EPSG:31370",
       # ICAR, the official register of addresses (Providers::Geocoder::Icar).
       "geocoder" => { "provider" => "icar", "icar" => { "url" => "https://geoservices.wallonie.be/arcgis/rest/services/DONNEES_BASE/ICAR_ADR_PT/MapServer" } },
+      # The measured edges of the roads (PICC), for their true width in the 3D
+      # view (Providers::RoadEdges); BVT are the kerbs of the pavements.
+      "roads" => { "edges" => {
+        "url" => "https://geoservices.wallonie.be/arcgis/rest/services/TOPOGRAPHIE/PICC_VDIFF/MapServer/20",
+        "where" => "NATUR_CODE = 'VOB' AND TYPE_CODE <> 'BVT'", "attribution" => "SPW, PICC"
+      } },
       # What the SPW publishes about streams and basins (TerritoryHydrography,
       # MCP tool get_hydrography). Managers follow the law of 1967 on
       # non-navigable watercourses (Code de l'eau).

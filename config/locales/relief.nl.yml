@@ -190,6 +190,11 @@ nl:
         figure_kinds: { adult: Volwassene, child: Kind, group: Klas van 20, donkey: Ezel, horse: Paard, sheep: Schaap, chicken: Kip }
         surface: Bomen en daken in reliëf
         surface_hint: De kroonlaag en de gebouwen van het oppervlaktemodel, op hun echte hoogte.
+        roads: Wegen en paden
+        roads_hint: "Tracés van OpenStreetMap, met de echte breedte waar de regio haar rijwegen opmeet. De geschilderde lijnen en het wegdek zijn getekend, te controleren ter plaatse."
+        roads_photo_only: Zichtbaar op de luchtfoto.
+        cars: Af en toe rijdt er een auto voorbij
+        cars_hint: "Simulatie, op goed geluk: dit is niet het echte verkeer. Ga in de tuin naar de weg luisteren om te weten waar een haag goed zou doen."
         buildings: Gebouwen in volume
         buildings_hint:
           one: Eén gebouw uit OpenStreetMap, op een hoogte geschat op basis van zijn verdiepingen of type.

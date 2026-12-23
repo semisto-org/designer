@@ -5,7 +5,7 @@ module Mcp
     # observed over 30 years (ERA5-Land), its wind roses, and its water balance month by
     # month, the trees already there (Meta/WRI
     # canopy height), the buildings around it with their heights (measured
-    # roofs where the region publishes them in 3D) and the town-planning
+    # roofs where the region publishes them in 3D), the roads and tracks and the town-planning
     # rules and risks (France). Each
     # topic reuses the report the editor panel shows, without the heavy
     # drawing data (sun path points, canopy grid), and says why it is missing
@@ -22,6 +22,8 @@ module Mcp
         "water_balance" => ->(map) { WaterBalance::MapReport.new(map).as_json },
         "canopy" => ->(map) { Canopy::MapReport.new(map).as_json },
         "buildings" => ->(map) { Relief::BuildingsReport.new(map).as_json },
+        # Roads and tracks: where a lorry can come in, what a hedge has to screen.
+        "roads" => ->(map) { Relief::RoadsReport.new(map).as_json },
         # Network easements (gas, power lines…) stay hidden from the MCP.
         "site_rules" => ->(map) { SiteRules::MapReport.new(map, include_networks: false).as_json }
       }.freeze

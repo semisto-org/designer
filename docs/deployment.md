@@ -136,6 +136,7 @@ Every night, the backup sends the files it does not have yet and never replaces 
 | `GEOCODER_FALLBACK` | `photon` (default with Nominatim) or `none`: queried when Nominatim finds nothing or does not answer (Photon forgives typos, « Fonds » for « Fond »). |
 | `GEOCODER_FALLBACK_URL` | Optional: another Photon server. |
 | `BUILDINGS_PROVIDER` | `overpass` (default) or `none`: OpenStreetMap building footprints, as volumes in the 3D view. |
+| `ROADS_PROVIDER` | `overpass` (default) or `none`: OpenStreetMap roads and tracks, drawn in the 3D view (with the simulated cars) and read by the MCP. |
 | `OVERPASS_URL` | Optional: another Overpass server (default: the public instance, responses cached for a month). |
 | `MAP_RELAY_EXTRA_HOSTS` | Optional: layer servers other than `geoservices.wallonie.be`. |
 

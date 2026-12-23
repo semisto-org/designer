@@ -37,6 +37,12 @@ Chaque nouvel ouvrage reçoit une tâche : **aller voir l'eau après la prochain
 
 **Les vrais toits, là où la région les mesure.** À Bruxelles, la Région publie chaque mois un modèle 3D de tous ses bâtiments (UrbIS) : la 3D montre alors leurs vrais toits, lucarnes, terrasses et décrochements compris, au lieu de toits devinés. Ton bâtiment dessiné sans toiture prend lui aussi son toit mesuré. Pour montrer dans ton projet un toit qui n'existe pas encore (une rehausse, une toiture verte), clique dessus et **Régler son toit** ; **Revenir au vrai toit** le rend au modèle quand tu veux.
 
+### Les routes, et une voiture de temps en temps
+
+**Routes et chemins** (onglet **Vue**) dessine sur la photo aérienne les routes, les chemins de campagne et les sentiers autour du terrain, d'après OpenStreetMap. En Wallonie, chaque route prend sa vraie largeur, mesurée par la Région (PICC). Les lignes peintes et le grain de l'asphalte sont dessinés pour la lecture : ce n'est pas un relevé.
+
+**Une voiture passe de temps en temps** en fait rouler une au hasard, à sa vraie taille et du bon côté de la route. Elle donne l'échelle du lieu et montre ce que tu verras depuis le banc ou la terrasse, à côté d'arbres de l'an 5 ou de l'an 15. C'est une simulation, pas le trafic réel : assieds-toi un quart d'heure dans ton jardin, à l'heure où tu y seras le plus souvent, et écoute d'où vient la route. C'est là qu'une haie dense fera du bien. Rien ne roule quand la fenêtre passe à l'arrière-plan, ni sur un petit écran tant que tu ne l'as pas demandé.
+
 ### Aujourd'hui ou le projet, les clôtures, la radiographie
 
 Quand ta carte porte un projet (des éléments **en projet**, d'autres **à retirer**), l'onglet **Vue** commence par **Ce que montre la 3D** : **Aujourd'hui** laisse de côté ce qui n'existe pas encore (terrasses, mares, plantations à venir), **Le projet** le montre et retire ce qui doit partir. Passe de l'un à l'autre pour voir ce que tes terrassements changent au relief. Une étape de **Présenter** capturée en 3D garde ce choix, pour un avant-après devant le client.
