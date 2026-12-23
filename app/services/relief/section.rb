@@ -116,6 +116,8 @@ module Relief
           {
             id: plant[:id], name: plant[:ownName] || plant[:name], latinName: plant[:latinName],
             code: plant[:latinName] && MasterPlan.code(plant[:latinName]),
+            # Its number on the plan, the plant list and the A6 label: what the section writes above it.
+            number: plant[:number]&.to_i,
             strata: plant[:strata], existing: plant[:existing] || nil, foliage: plant[:foliage].presence,
             planted: (plant[:plantedOn].present? || plant[:plantedLongAgo]) || nil,
             d: d.round(2), offset: offset.round(2), z: ground_at(d),
@@ -144,7 +146,11 @@ module Relief
         line = MapFeature.sanitize_sql_array([ "ST_SetSRID(ST_GeomFromGeoJSON(?), 4326)", geojson ])
         near = MapFeature.sanitize_sql_array([ "ST_DWithin(geometry::geography, #{line}::geography, ?)", @corridor ])
         shape = "CASE WHEN ST_Intersects(geometry, #{line}) THEN ST_Intersection(geometry, #{line}) ELSE ST_ClosestPoint(geometry, #{line}) END"
-        rows = @map.features.active.in_design.where(layer: CROSSING_LAYERS)
+        # The patches of the plants layer and the permaculture zones too: their names go under the ground.
+        scope = @map.features.active.in_design
+        rows = scope.where(layer: CROSSING_LAYERS)
+          .or(scope.where(layer: "plants", kind: PlantableFeature::PATCH))
+          .or(scope.where(layer: "notes", kind: "permaculture_zone"))
           .where.not(kind: [ MapFeature::PLANT, PlantPalette::EXISTING_KIND, "bubble" ])
           .where(Arel.sql(near))
           .order(Arel.sql("ST_Distance(geometry::geography, #{line}::geography)")).limit(CROSSING_LIMIT * 2)

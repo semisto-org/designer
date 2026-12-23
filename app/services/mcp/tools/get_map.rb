@@ -259,7 +259,7 @@ module Mcp
         # Where the person prints the design: the project dossier (sector
         # page included) and the PDF plan at scale, as one plan, a book of
         # thematic sheets or a set of framed views (plan_set), with or without
-        # the list of the numbered plants after it. The PDF is drawn in the browser: the links open it ready
+        # the list of the numbered plants after it, and the plants' field labels. The PDF is drawn in the browser: the links open it ready
         # to make.
         def exports(map)
           {
@@ -277,6 +277,10 @@ module Mcp
                   center: view.center, zone_id: view.zone_feature_id, zone_name: view.zone&.name.presence }.compact
               end
             },
+            # A6 field labels, four to an A4 sheet, to laminate and tie to each plant: number, names,
+            # strata in nature and in the project, training, uses, services, calendar and a QR code
+            # to the plant's sheet. `?ids=12,14` prints only those plants (ids from list_features).
+            plant_labels_url: "#{map_url(map)}/palette/labels",
             pdf_in_plan: Entitlements.for_map(map).pdf_export?
           }
         end
