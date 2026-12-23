@@ -189,6 +189,11 @@ fr:
     show:
       back: "Territoires"
       area: "%{area} · %{team}"
+      model:
+        label: "Plan ou maquette"
+        plan: "Plan"
+        model: "Maquette"
+        note: "Relief exagéré ×%{factor}. Autour, les courbes et les cours d'eau montrent d'où vient l'eau et où elle va : allez la suivre sur place."
       relief:
         queued: "Relief de la commune : en file d'attente, pour les bassins versants calculés par votre IA."
         running: "Relief de la commune : téléchargement en cours (%{progress} %)."
@@ -660,6 +665,7 @@ fr:
       title: "Légende"
       commune: "Limite de la commune"
       outside: "Hors commune (voilé)"
+      outside_model: "Hors commune (carte papier)"
       basins_title: "Sous-bassins versants"
       priority_high: "Agir d'abord"
       priority_medium: "À suivre"

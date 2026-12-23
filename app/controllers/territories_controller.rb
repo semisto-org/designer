@@ -58,7 +58,8 @@ class TerritoriesController < ApplicationController
       moduleGranted: @territory.organization.territory_module?,
       relief: Relief::TerritoryRelief.new(@territory).state,
       verification: TerritoryConfirmations.new(@territory).counts,
-      summary: TerritoryNotebook.new(@territory).summary
+      summary: TerritoryNotebook.new(@territory).summary,
+      modelTerrain: model_terrain
     }
   end
 
@@ -119,6 +120,14 @@ class TerritoriesController < ApplicationController
   end
 
   private
+    # The relief of the « maquette » (Providers::TerrainTiles), nil when off:
+    # the page then offers the flat map only.
+    def model_terrain
+      tiles = Providers::TerrainTiles.build
+      return nil unless tiles.available?
+      { tiles: "#{request.base_url}/terrain-tiles/{z}/{x}/{y}", encoding: tiles.encoding, maxZoom: tiles.max_zoom, attribution: tiles.attribution }
+    end
+
     def granted_teams
       @granted_teams ||= Organization.where(id: OrganizationMembership.where(user: Current.user).select(:organization_id))
                                      .where.not(territory_module_granted_at: nil).order(:name).to_a

@@ -185,6 +185,11 @@ nl:
     show:
       back: Grondgebieden
       area: "%{area} · %{team}"
+      model:
+        label: "Kaart of maquette"
+        plan: "Kaart"
+        model: "Maquette"
+        note: "Reliëf ×%{factor} overdreven. Rondom tonen hoogtelijnen en waterlopen waar het water vandaan komt en heen gaat: volg het ter plaatse."
       relief:
         queued: "Reliëf van de gemeente: in de wachtrij, voor de stroomgebieden die uw AI berekent."
         running: "Reliëf van de gemeente: wordt gedownload (%{progress} %)."
@@ -652,6 +657,7 @@ nl:
       title: "Legende"
       commune: "Grens van de gemeente"
       outside: "Buiten de gemeente (gesluierd)"
+      outside_model: "Buiten de gemeente (papieren kaart)"
       basins_title: "Deelstroomgebieden"
       priority_high: "Eerst handelen"
       priority_medium: "Op te volgen"

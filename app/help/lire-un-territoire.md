@@ -61,6 +61,8 @@ Sous le nom du territoire, une barre montre où en est la vérification (lu au b
 
 La commune est mise en avant : ce qui est hors de sa limite est voilé. Chaque sous-bassin est coloré selon sa priorité ; sans priorité fixée par l'équipe, elle se déduit des dégâts datés (deux épisodes ou plus : agir d'abord ; un : à suivre). Les points sont les repères datés : orange s'ils sont seulement lus au bureau, prune s'ils sont confirmés par un acteur, vert s'ils ont été vus sur place. La légende, en bas à gauche, le rappelle.
 
+En haut de la carte, **Maquette** montre la commune en relief, posée parmi ses voisines : photo aérienne d'été à l'intérieur, carte papier autour, avec les courbes de niveau et les cours d'eau. On y voit d'un coup d'œil d'où vient l'eau et chez qui elle va : une bonne image pour ouvrir une réunion avec le collège ou avec la commune voisine, avant d'aller voir sur place. Vos sous-bassins, vos repères et vos pistes y restent cliquables. Le relief est exagéré et les couleurs de la photo sont éclaircies pour se lire : c'est une image, pas une mesure ; la photo telle qu'elle a été prise reste sur le plan. **Plan** ramène la carte à plat.
+
 ## Le carnet du territoire
 
 Le carnet s'ouvre sur **En bref** : ce que le dossier compte (dégâts datés, sous-bassins, attentes déjà votées, acteurs, pistes), les sous-bassins où agir d'abord et pourquoi, les premiers chantiers et l'ordre de coût de l'étape suivante. Aucun chiffre n'y est estimé : tout vient du dossier.

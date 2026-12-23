@@ -270,6 +270,7 @@ class McpTerritoriesTest < ActionDispatch::IntegrationTest
     assert_equal [ "Mare disparue" ], data["to_confirm"]["to_visit"].map { _1["title"] }
     assert_equal %w[desk actor site], data["values"]["verification"]
     assert_equal "desk", data["dossier"]["lead"].sole["verification"]
+    assert data["model_url"].end_with?("/territories/#{@territory.id}?view=model")
     assert data["confirmations_url"].end_with?("/territories/#{@territory.id}/confirmations")
 
     lead = @territory.items.find_by!(kind: "lead")

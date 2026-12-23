@@ -12,20 +12,24 @@ const l = (key: string, options?: Record<string, string | number>) => t(`territo
  * the sub-basins by priority, the dated markers by how far they were
  * checked, and the leads (fuzzy or sharp) when there are some.
  */
-export function TerritoryLegendBody({ leads, priorities, explain = true, className }: {
+export function TerritoryLegendBody({ leads, priorities, explain = true, model = false, className }: {
   leads: boolean
   /** The priorities present on the map; all of them when not given. */
   priorities?: string[]
   /** The sentence on how a priority is set (the printed notebook keeps it). */
   explain?: boolean
+  /** Over the maquette: a pale limit and a paper map around, no veil. */
+  model?: boolean
   className?: string
 }) {
   const has = (level: string) => !priorities || priorities.includes(level)
   return (
     <div className={clsx('grid gap-3 text-base text-loam-800', className)}>
       <div className="grid gap-1.5">
-        <Row swatch={<span className="block h-1 w-7 rounded-full bg-prune-900 ring-2 ring-white" />}>{l('commune')}</Row>
-        <Row swatch={<span className="block h-4 w-7 rounded-sm bg-loam-900/50" />}>{l('outside')}</Row>
+        <Row swatch={<span className={clsx('block h-1 w-7 rounded-full', model ? 'bg-humus-200 ring-1 ring-humus-400' : 'bg-prune-900 ring-2 ring-white')} />}>{l('commune')}</Row>
+        {model
+          ? <Row swatch={<span className="block h-4 w-7 rounded-sm bg-loam-100 ring-1 ring-loam-300" />}>{l('outside_model')}</Row>
+          : <Row swatch={<span className="block h-4 w-7 rounded-sm bg-loam-900/50" />}>{l('outside')}</Row>}
       </div>
       <div className="grid gap-1.5">
         <p className="font-medium text-loam-900">{l('basins_title')}</p>
@@ -63,9 +67,9 @@ function Row({ swatch, children }: { swatch: ReactNode; children: ReactNode }) {
 
 const Dot = ({ className }: { className: string }) => <span className={clsx('block h-3.5 w-3.5 rounded-full ring-2 ring-white', className)} />
 
-/** The legend over the map: open on a computer, folded on a phone. */
-export function TerritoryMapLegend({ leads, priorities }: { leads: boolean; priorities: string[] }) {
-  const [open, setOpen] = useState(() => typeof window === 'undefined' || window.matchMedia('(min-width: 768px)').matches)
+/** The legend over the map: open on a computer, folded on a phone and over the maquette. */
+export function TerritoryMapLegend({ leads, priorities, model = false }: { leads: boolean; priorities: string[]; model?: boolean }) {
+  const [open, setOpen] = useState(() => !model && (typeof window === 'undefined' || window.matchMedia('(min-width: 768px)').matches))
   return (
     <div className="absolute bottom-8 left-2 z-10 max-h-[calc(100%-6rem)] w-72 max-w-[calc(100%-1rem)] overflow-y-auto rounded-2xl bg-white/95 shadow-lg ring-1 ring-loam-200">
       <Button variant="ghost" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="w-full justify-start">
@@ -73,7 +77,7 @@ export function TerritoryMapLegend({ leads, priorities }: { leads: boolean; prio
         <span className="flex-1 text-left">{l('title')}</span>
         <ChevronDown className={clsx('h-4 w-4 transition-transform', open && 'rotate-180')} aria-hidden />
       </Button>
-      {open && <TerritoryLegendBody leads={leads} priorities={priorities} explain={false} className="px-3 pb-3" />}
+      {open && <TerritoryLegendBody leads={leads} priorities={priorities} explain={false} model={model} className="px-3 pb-3" />}
     </div>
   )
 }

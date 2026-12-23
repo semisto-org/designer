@@ -18,7 +18,7 @@ import { t } from '@/lib/i18n'
 import { useMapInstance } from '@/map/MapContext'
 import { MapView } from '@/map/MapView'
 import { installBoundary } from '@/map/layers/boundary'
-import { syncRegionLayers } from '@/map/layers/region'
+import { regionSourceId, syncRegionLayers } from '@/map/layers/region'
 import { formatKm2 } from '@/territories/format'
 import { ItemCard } from '@/territories/ItemCard'
 import { ItemForm } from '@/territories/ItemForm'
@@ -28,6 +28,7 @@ import { ActPanel } from '@/territories/ActPanel'
 import { basinRows, territoryHeadline } from '@/territories/act'
 import { tabsOnLine } from '@/lib/tabOverflow'
 import { ITEM_LAYER_IDS, installTeamMaps, installTerritoryItems, itemBounds, type MapItem } from '@/territories/layers'
+import { MODEL_EXAGGERATION, summerPhoto } from '@/territories/modelView'
 import type { RegionLayerData } from '@/types'
 import type { TerritoryItemKind, TerritoryShowProps } from '@/types/territories'
 import { localeTag } from '@/lib/locale'
@@ -59,6 +60,15 @@ export default function TerritoryShow(props: TerritoryShowProps) {
   const [openBasin, setOpenBasin] = useState<number | null>(null)
   const [placing, setPlacing] = useState<((g: Geometry | null) => void) | null>(null)
   const [layersOpen, setLayersOpen] = useState(false)
+  // « La maquette »: the commune in relief among its neighbours (?view=model).
+  const [model, setModelState] = useState(search.get('view') === 'model' && props.modelTerrain != null)
+  const setModel = (next: boolean) => {
+    setModelState(next)
+    const url = new URL(window.location.href)
+    if (next) url.searchParams.set('view', 'model')
+    else url.searchParams.delete('view')
+    window.history.replaceState(window.history.state, '', url)
+  }
   const panel = useRef<HTMLElement>(null)
 
   const setMode = (next: Mode) => {
@@ -122,18 +132,29 @@ export default function TerritoryShow(props: TerritoryShowProps) {
       <Flash />
       <div className="relative h-[45dvh] shrink-0 md:h-auto md:min-w-0 md:flex-1">
         <MapView className="absolute inset-0" center={territory.center} bbox={territory.bbox}>
-          <TerritoryLayers {...props} ranks={ranks} openBasin={mode === 'act' ? openBasin : null} selected={selected} onSelect={select} placing={placing} onPlaced={(g) => { placing?.(g); setPlacing(null) }} layersOpen={layersOpen} />
+          <TerritoryLayers {...props} ranks={ranks} openBasin={mode === 'act' ? openBasin : null} selected={selected} onSelect={select} placing={placing} onPlaced={(g) => { placing?.(g); setPlacing(null) }} layersOpen={layersOpen} model={model} />
         </MapView>
         <div className="absolute left-2 top-2 z-10 flex gap-2">
           <Link href="/territories" className="inline-flex items-center gap-1 rounded-full bg-white/95 px-3 py-1.5 text-base font-medium text-loam-800 shadow ring-1 ring-loam-200">
-            <ArrowLeft className="h-4 w-4" aria-hidden />{t('territories.show.back')}
+            <ArrowLeft className="h-4 w-4" aria-hidden /><span className="max-md:sr-only">{t('territories.show.back')}</span>
           </Link>
           <Button size="sm" variant="secondary" className="shadow" onClick={() => setLayersOpen((o) => !o)} aria-expanded={layersOpen}>
             <Layers className="h-4 w-4" aria-hidden />{t('territories.show.map.layers_title')}
           </Button>
+          {props.modelTerrain && (
+            <Segmented value={model ? 'model' : 'plan'} onChange={(value) => setModel(value === 'model')} label={t('territories.show.model.label')} className="bg-white/95 shadow ring-1 ring-loam-200"
+              options={[{ value: 'plan', label: t('territories.show.model.plan') }, { value: 'model', label: t('territories.show.model.model') }]} />
+          )}
         </div>
+        {/* The far side of the tilted land fades into the paper's haze. */}
+        <div aria-hidden className={clsx('pointer-events-none absolute inset-x-0 top-0 z-[1] h-1/4 bg-gradient-to-b from-loam-100 to-transparent transition-opacity duration-700', model ? 'opacity-80' : 'opacity-0')} />
+        {model && !placing && (
+          <p className="pointer-events-none absolute bottom-10 right-2 z-10 hidden max-w-sm rounded-2xl md:block bg-white/90 px-4 py-2.5 text-base text-loam-700 shadow ring-1 ring-loam-200">
+            {t('territories.show.model.note', { factor: MODEL_EXAGGERATION.toLocaleString(localeTag()) })}
+          </p>
+        )}
         {!placing && (
-          <TerritoryMapLegend
+          <TerritoryMapLegend key={model ? 'model' : 'plan'} model={model}
             leads={items.some((item) => item.kind === 'lead' && item.geometry)}
             priorities={items.filter((item) => item.kind === 'basin' && item.geometry).map((item) => props.summary.basinPriorities[String(item.id)] ?? 'none')}
           />
@@ -392,7 +413,7 @@ function ResearchGrid({ territory, researchGrid }: TerritoryShowProps) {
 }
 
 /** The commune on the map: the region's layers, its boundary, the team's maps and the dossier. */
-function TerritoryLayers({ territory, items, layers, teamMaps, summary, ranks, openBasin, selected, onSelect, placing, onPlaced, layersOpen }: TerritoryShowProps & {
+function TerritoryLayers({ territory, items, layers, teamMaps, summary, ranks, openBasin, selected, onSelect, placing, onPlaced, layersOpen, model, modelTerrain }: TerritoryShowProps & {
   ranks: Map<number, number>
   openBasin: number | null
   selected: number | null
@@ -400,12 +421,16 @@ function TerritoryLayers({ territory, items, layers, teamMaps, summary, ranks, o
   placing: ((g: Geometry | null) => void) | null
   onPlaced: (g: Geometry) => void
   layersOpen: boolean
+  model: boolean
 }) {
   const instance = useMapInstance()
   const bases = layers.filter((layer) => layer.category === 'base')
   const overlays = layers.filter((layer) => layer.category === 'overlay')
   const photos = bases.filter((layer) => layer.kind !== 'style')
-  const [base, setBase] = useState<string | null>(() => (photos.find((l) => l.options.default === true) ?? photos[photos.length - 1] ?? bases[0])?.key ?? null)
+  const [chosen, setBase] = useState<string | null>(null)
+  const usual = useMemo(() => (photos.find((l) => l.options.default === true) ?? photos[photos.length - 1] ?? bases[0])?.key ?? null, [layers]) // eslint-disable-line react-hooks/exhaustive-deps
+  // The maquette opens on the woods in leaf, unless someone picked a photo.
+  const base = chosen ?? ((model && summerPhoto(photos)) || usual)
   const [shown, setShown] = useState<string[]>(() => overlays.filter((l) => l.options.territory_default === true).map((l) => l.key))
   const [showTeamMaps, setShowTeamMaps] = useState(true)
 
@@ -442,6 +467,39 @@ function TerritoryLayers({ territory, items, layers, teamMaps, summary, ranks, o
     // (isStyleLoaded() is then false) do not stop sources from being added.
     apply()
   }, [instance, territory.boundary, teamMaps, showTeamMaps, mapItems, selected, openBasin])
+
+  // The maquette restyles the layers above, so it comes after them; the
+  // first time (opened by its address) without a camera flight.
+  const photo = base ? regionSourceId(base) : null
+  // Opened by its address, the maquette is there at once, without a flight.
+  const firstModel = useRef(model)
+  // Its code (contour lines, fonts) is fetched when it is first asked for.
+  const [modelUp, setModelUp] = useState(false)
+  useEffect(() => {
+    if (!instance || modelUp === model) return
+    let cancelled = false
+    const animate = !firstModel.current
+    firstModel.current = false
+    void import('@/territories/model').then(({ setCommuneModel }) => {
+      if (cancelled) return
+      setCommuneModel(instance, model, modelTerrain, territory.boundary, territory.bbox, animate)
+      setModelUp(model)
+    })
+    return () => { cancelled = true }
+  }, [instance, model, modelUp, modelTerrain, territory.boundary, territory.bbox])
+  // The commune's fine photo, over the paper; again when another one is
+  // chosen in « Couches » while the maquette is up.
+  useEffect(() => {
+    if (!instance || !photo || !modelUp) return
+    let lift = () => {}
+    let cancelled = false
+    void import('@/territories/modelPhoto').then(({ layModelPhoto, liftModelPhoto }) => {
+      if (cancelled || !territory.boundary) return
+      layModelPhoto(instance, photo, territory.boundary, territory.bbox)
+      lift = () => liftModelPhoto(instance)
+    })
+    return () => { cancelled = true; lift() }
+  }, [instance, photo, modelUp, territory.boundary, territory.bbox])
 
   // Opening a sub-basin in « Agir » frames it; closing it frames the commune again.
   useEffect(() => {
