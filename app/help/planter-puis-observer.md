@@ -96,6 +96,8 @@ Un arbre que tu tailles ne prend jamais la place qu'il prendrait en liberté. Da
 
 Sous la conduite, **Tenu par la taille** reçoit la hauteur et la largeur que tu lui laisses d'une coupe à l'autre. La couronne sur le plan, l'ombre et la 3D s'arrêtent là, à toutes les années de la frise. Laisse vide pour garder la taille habituelle de cette conduite.
 
+Une trogne change aussi de strate : tenue vers 5 m sur sa tête, elle passe de la **canopée** à la **sous-canopée**. Une cépée, qui repart du pied, rejoint les **arbustes**. Sa couleur sur la carte, la légende, **Calques** et la liste du plan suivent ; sa croissance reste celle de son espèce.
+
 Un palissé est dessiné comme une bande étroite. Il prend tout seul la direction du mur, de la clôture ou du support le plus proche, à moins de 5 m. Pour en changer, écris la **Direction des fils** : 0 du nord au sud, 90 d'est en ouest.
 
 Avant de choisir un mur pour un poirier, va le voir un jour de soleil : à quelle heure s'éclaire-t-il, et jusqu'à quand ?

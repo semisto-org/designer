@@ -1,11 +1,12 @@
 import { Shovel } from 'lucide-react'
 import { useState } from 'react'
 import { Field, Input, Select } from '@/components/ui/Field'
-import { formatDecimal, plantedLabel, plantedPrecision } from '@/components/plants/format'
+import { formatDecimal, plantedLabel, plantedPrecision, strataLabel } from '@/components/plants/format'
 import { ApiError } from '@/lib/api'
 import { t } from '@/lib/i18n'
 import ShapeEditButton from '@/map/drawing/ShapeEditButton'
 import { useEditor } from '@/map/editor/EditorContext'
+import { trainedStrata } from '@/map/plants/trainedStrata'
 import { GRAFTABLE_STRATA, graftProperties, graftProperty, isSupportPlant, numberProperty, ownProperties, SUPPORT_ROLES, TRAINABLE_STRATA, trainingProperty } from '@/map/plants/properties'
 import { knownRootstock, rootstocksFor } from '@/map/plants/rootstocks'
 import { GRAFT_FORMS, GRAFT_TRUNK, PLANT_TRAININGS, ROOTSTOCK_VIGORS, TRUNK_RANGE, type GraftForm } from '@/relief/growth'
@@ -41,6 +42,9 @@ export default function PlantSection({ feature }: { feature: MapFeature }) {
   const strata = current?.effectiveStrata ?? species?.strata
   const training = trainingProperty(feature)
   const trainable = strata != null && TRAINABLE_STRATA.includes(strata)
+  // A pollard drops to sub-canopy, a coppice to the shrub layer: say it under the choice.
+  const shown = strata != null ? trainedStrata(strata, training) : null
+  const lowered = trainable && shown !== strata ? shown : null
   const graftable = training === 'free' && strata != null && GRAFTABLE_STRATA.includes(strata)
   const graftData = graftProperties(feature)
   const graft = graftable ? graftProperty(feature, strata) : null
@@ -146,6 +150,7 @@ export default function PlantSection({ feature }: { feature: MapFeature }) {
       ) : training !== 'free' ? (
         <p className="text-loam-600">{t('plant_feature.training')} : <span className="font-medium text-loam-900">{t(`plant_feature.trainings.${training}`)}</span></p>
       ) : null)}
+      {lowered && <p className="text-sm text-loam-600">{t('plant_feature.training_strata', { strata: strataLabel(lowered) })}</p>}
       {trainable && training !== 'free' && <KeptSizeFields feature={feature} training={training} save={save} />}
 
       {speciesId != null && (editor.canEdit ? (

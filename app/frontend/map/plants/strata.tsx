@@ -1,6 +1,7 @@
 import type { MapFeature } from '@/types'
 import type { PlantingState, Strata } from '@/types/plants'
-import { isSupportPlant, numberProperty } from '@/map/plants/properties'
+import { isSupportPlant, numberProperty, trainingProperty } from '@/map/plants/properties'
+import { trainedStrata } from '@/map/plants/trainedStrata'
 import { STRATA_COLORS } from '@/map/plants/strataColors'
 
 export { drawsCrown, STRATA_COLORS, strataCounts, type StrataCount } from '@/map/plants/strataColors'
@@ -10,14 +11,24 @@ export function StrataDot({ strata, className = '' }: { strata: Strata; classNam
 }
 
 /**
- * The strata a plant plays on this map: its palette line's (variety first,
- * then species), else its species'. Null while the planting data is loading.
+ * The strata a plant's species plays on this map: its palette line's
+ * (variety first, then species), else its species'. Null while the planting
+ * data is loading. Its growth reads this one.
  */
-export function plantStrata(feature: MapFeature, data: PlantingState | null): Strata | null {
+export function speciesStrata(feature: MapFeature, data: PlantingState | null): Strata | null {
   const speciesId = numberProperty(feature, 'species_id')
   const species = speciesId != null ? data?.species[String(speciesId)] : undefined
   if (!species) return null
   return paletteItemOf(feature, data)?.effectiveStrata ?? species.strata
+}
+
+/**
+ * The strata this plant shows on the map, the legend, the « Calques » and the
+ * plan: its species' (see speciesStrata), lowered by its training (a pollard
+ * is sub-canopy, a coppice a shrub). Its growth keeps the species' strata.
+ */
+export function plantStrata(feature: MapFeature, data: PlantingState | null): Strata | null {
+  return trainedStrata(speciesStrata(feature, data), trainingProperty(feature))
 }
 
 /** A plant's line in the palette: its cultivar's, else its species'. */

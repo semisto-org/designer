@@ -29,6 +29,13 @@ module PlantableFeature
   # The height and width (m) pruning holds a trained plant to: they replace
   # the usual ones of its training everywhere it is drawn.
   KEPT_KEYS = %w[kept_height kept_width].freeze
+  # The strata a kept tree plays on the map once cut back (Michael, December
+  # 2026): a pollard stays a small tree, a coppice grows again as a bush. Its
+  # growth keeps its species' strata. Mirrors map/plants/trainedStrata.ts.
+  TRAINED_STRATA = {
+    "pollard" => { "canopy" => "sub_canopy" },
+    "coppice" => { "canopy" => "shrub", "sub_canopy" => "shrub" }
+  }.freeze
   KEPT_RANGE = (0.3..20.0)
   ESPALIER_BEARINGS = (0..179)
   # What a plant is for as the forest garden grows: a support plant (nitrogen
@@ -81,6 +88,11 @@ module PlantableFeature
   def plant_variety_id = integer_property("variety_id")
 
   def plant_training = properties["training"].presence
+
+  # `strata` (its species' or palette line's) as this plant's training leaves it.
+  def trained_strata(strata)
+    TRAINED_STRATA.dig(plant_training, strata) || strata
+  end
 
   # The size pruning holds a trained plant to (m), or nil when nobody set one.
   def plant_kept

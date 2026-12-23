@@ -6,7 +6,7 @@ import { t } from '@/lib/i18n'
 import { useEditor } from '@/map/editor/EditorContext'
 import { GRAFTABLE_STRATA, graftProperty, keptProperty, numberProperty, TRAINABLE_STRATA, trainedCrown, trainingProperty } from '@/map/plants/properties'
 import { usePlanting } from '@/map/plants/store'
-import { plantStrata, STRATA_COLORS } from '@/map/plants/strata'
+import { plantStrata, speciesStrata, STRATA_COLORS } from '@/map/plants/strata'
 import { inkOn } from '@/map/plants/strataColors'
 import type { MapFeature } from '@/types'
 
@@ -24,11 +24,12 @@ export default function PlantHeading({ feature }: { feature: MapFeature }) {
   const species = speciesId != null ? data?.species[String(speciesId)] : undefined
   const variety = varietyId != null ? data?.varieties[String(varietyId)] : undefined
   const strata = plantStrata(feature, data)
+  const grows = speciesStrata(feature, data)
   const number = numberProperty(feature, 'number')
   const name = species ? species.commonName ?? species.latinName : p.name
   const latin = species?.latinName
   const training = trainingProperty(feature)
-  const graft = strata != null && training === 'free' && GRAFTABLE_STRATA.includes(strata) ? graftProperty(feature, strata) : null
+  const graft = grows != null && training === 'free' && GRAFTABLE_STRATA.includes(grows) ? graftProperty(feature, grows) : null
   const plantedOn = typeof p.planted_on === 'string' ? p.planted_on : null
   const precision = plantedPrecision(p.planted_on_precision)
 
@@ -53,7 +54,7 @@ export default function PlantHeading({ feature }: { feature: MapFeature }) {
       </div>
       {species && strata && (
         <p className="mt-1 text-sm text-loam-600">
-          {strataLabel(strata)} · <span className="whitespace-nowrap">{t('plant_feature.crown', { value: formatDecimal(trainedCrown(species.crownM, training, strata, graft, keptProperty(feature))) })}</span>
+          {strataLabel(strata)} · <span className="whitespace-nowrap">{t('plant_feature.crown', { value: formatDecimal(trainedCrown(species.crownM, training, grows, graft, keptProperty(feature))) })}</span>
           {training !== 'free' && TRAINABLE_STRATA.includes(strata) && <span> ({t(`plant_feature.crown_${training}`)})</span>}
           {species.slug && (
             <a href={`/plants/${species.slug}`} target="_blank" rel="noreferrer" className="mt-0.5 flex w-fit items-center gap-1 text-prune-700 underline-offset-2 hover:underline">

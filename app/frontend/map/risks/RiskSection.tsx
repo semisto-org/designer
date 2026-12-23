@@ -7,7 +7,7 @@ import { useDrawingState } from '@/map/drawing/store'
 import { useEditor } from '@/map/editor/EditorContext'
 import { isPlant } from '@/map/plants/properties'
 import { usePlanting } from '@/map/plants/store'
-import { plantStrata } from '@/map/plants/strata'
+import { speciesStrata } from '@/map/plants/strata'
 import { PERIMETER_COLORS } from '@/map/risks/colors'
 import { FALL_MIN_HEIGHT_M, FALL_STRATA, fallCircle, overheadLine } from '@/map/risks/perimeters'
 import { RiskCard } from '@/map/risks/RisksPanel'
@@ -26,7 +26,8 @@ function fallHeights(feature: MapFeature, data: ReturnType<typeof usePlanting>['
     return Number.isFinite(height) && height > 0 ? { today: height, adult: null } : null
   }
   if (!isPlant(feature)) return null
-  const strata = plantStrata(feature, data)
+  // How high it grows and falls: its species' strata, as on the server.
+  const strata = speciesStrata(feature, data)
   if (!strata || !FALL_STRATA.includes(strata)) return null
   const plant = growingPlant(feature, data, strata)
   const adult = plant && plantSizeAt(plant, 'adult')
