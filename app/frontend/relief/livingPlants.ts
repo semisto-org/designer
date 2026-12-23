@@ -403,6 +403,11 @@ export class LivingPlants {
     }
   }
 
+  /** Grows each time other plants, or other models of them, are drawn. */
+  get choices(): number {
+    return this.turn
+  }
+
   /** Whether every plant in sight has its model (the captures wait for it). */
   get settled(): boolean {
     return !this.plants.length || (!this.dirty && !this.waiting.size)

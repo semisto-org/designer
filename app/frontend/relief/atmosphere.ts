@@ -1,26 +1,32 @@
-// The light and the air of the 3D view: the colour of the sky from the
-// horizon to the zenith, the sun's colour and strength as it climbs, the haze
-// that swallows the distance, and how much of it a machine can afford
-// (projected shadows, soft contact shade). Read from the sun's real position
-// when the person picks a day and an hour: a December 10 o'clock is low,
-// long-shadowed and golden, a June noon is high, white and short-shadowed.
+// The light and the air of the 3D view, as numbers: the sun's colour and
+// strength as it climbs, the light of the open sky that fills the shadows, the
+// colours of the sky, and what a machine can afford of it all. Read from the
+// sun's real position: a December 10 o'clock is low, long-shadowed and golden,
+// a June noon is high, white and short-shadowed.
+//
+// The eye adapts, and so does this light: open level ground always comes out
+// close to the brightness of its aerial photograph (`groundLight`), and only
+// the share between the sun and the sky changes. A winter afternoon then
+// shows long soft shadows on a readable garden, not a dark one.
+//
 // No import (neither three.js nor the DOM) so it can be exercised alone; the
-// scene turns these numbers into its sky dome, lights and fog.
+// scene turns these numbers into its sky, lights and fog.
 
 export type Rgb = [number, number, number]
 
 export type SkyLight = {
-  /** Straight up, and along the horizon. */
+  /** Straight up, along the horizon, and the paper the model stands on. */
   zenith: Rgb
   horizon: Rgb
-  /** The sun's light and its strength (three.js units, before tone mapping). */
+  paper: Rgb
+  /** The sun's light and its strength (three.js units). */
   sun: Rgb
   sunIntensity: number
   /** The light of the whole sky (hemisphere): from above, and bounced off the ground. */
   sky: Rgb
   ground: Rgb
   skyIntensity: number
-  /** A soft glow around the sun in the dome, 0 when there is none. */
+  /** A soft glow around the sun in the sky, 0 when there is none. */
   glow: number
 }
 
@@ -28,7 +34,7 @@ export type SkyLight = {
 export type LightQuality = 'high' | 'medium' | 'low'
 
 export type QualitySettings = {
-  /** Shadows projected by the sun (trees, buildings, the relief itself). */
+  /** Shadows projected by the sun (trees, buildings, fences). */
   shadows: boolean
   /** Shadow map side, in texels. */
   shadowSize: number
@@ -43,6 +49,12 @@ export const QUALITY: Record<LightQuality, QualitySettings> = {
 }
 
 const RAD = Math.PI / 180
+
+/**
+ * The strongest sun: past it, a wall facing a sun low on the horizon would
+ * burn white while the ground stays dim. The sky gives the rest.
+ */
+export const SUN_MAX = 3.3
 
 function hex(value: string): Rgb {
   const n = parseInt(value.slice(1), 16)
@@ -59,58 +71,62 @@ function smooth(edge0: number, edge1: number, x: number): number {
   return t * t * (3 - 2 * t)
 }
 
-// The palette of the field notebook: a paper horizon, a washed blue zenith,
-// a golden hour that stays soft, never a saturated postcard.
-const ZENITH_DAY = hex('#8fb1c5')
-const ZENITH_LOW = hex('#a9b6c6')
-const HORIZON_DAY = hex('#eef0e8')
-const HORIZON_GOLD = hex('#f3d9b4')
-const HORIZON_DUSK = hex('#e7b99a')
-const SUN_WHITE = hex('#fff7ec')
-const SUN_GOLD = hex('#ffd29c')
-const SUN_RED = hex('#ffad7a')
-const SKY_BLUE = hex('#e8f0f7')
-const GROUND_BOUNCE = hex('#6b5f48')
+// The palette of the field notebook: washes on paper, a golden hour that
+// stays soft, never a saturated postcard.
+const ZENITH_DAY = hex('#7fa9c4')
+const ZENITH_LOW = hex('#93a8c0')
+const ZENITH_DUSK = hex('#7583a3')
+const HORIZON_DAY = hex('#e6ece8')
+const HORIZON_GOLD = hex('#f4dcb8')
+const HORIZON_DUSK = hex('#dfb3a2')
+const PAPER_DAY = hex('#ebe7db')
+const PAPER_GOLD = hex('#ecdfc8')
+const PAPER_DUSK = hex('#c9b9b4')
+const SUN_WHITE = hex('#fff8ee')
+const SUN_GOLD = hex('#ffdcae')
+const SUN_RED = hex('#ffb98c')
+const SKY_BLUE = hex('#e9f0f8')
+const SKY_GOLD = hex('#e6e8f2')
+const SKY_DUSK = hex('#c9cbe2')
+const GROUND_BOUNCE = hex('#7d7059')
 
-/**
- * The sky and its light for a sun `altitude` (radians above the horizon), or
- * null for the view's usual light: a bright overcast day lit from the
- * north-west, the convention of relief shading. Below the horizon the night
- * takes over (scene.setNight); this only fades towards it.
- */
-export function skyLight(altitude: number | null): SkyLight {
-  if (altitude === null) {
-    return {
-      zenith: ZENITH_DAY, horizon: HORIZON_DAY, sun: SUN_WHITE, sunIntensity: 2.6,
-      sky: SKY_BLUE, ground: GROUND_BOUNCE, skyIntensity: 0.8, glow: 0,
-    }
-  }
+/** Light received by open level ground, 1 being the photograph as it is. */
+export function groundLight(altitude: number): number {
   const degrees = altitude / RAD
-  // 0 at the horizon, 1 from about 25° up: the golden hour fades out.
-  const day = smooth(-2, 25, degrees)
-  const gold = 1 - smooth(4, 22, degrees)
-  const dusk = 1 - smooth(-1, 6, degrees)
-  const horizon = mix(mix(HORIZON_DAY, HORIZON_GOLD, gold), HORIZON_DUSK, dusk)
-  const zenith = mix(ZENITH_LOW, ZENITH_DAY, day)
-  const sun = mix(mix(SUN_WHITE, SUN_GOLD, gold), SUN_RED, dusk)
-  // Less light through more air when the sun is low; never black before sunset.
-  const strength = 0.55 + 0.45 * Math.sqrt(Math.max(0, Math.sin(Math.max(altitude, 0))))
+  return 0.5 + 0.18 * smooth(-4, 8, degrees) + 0.08 * smooth(8, 45, degrees)
+}
+
+/** How much of that light comes straight from the sun; the rest is what a shadow keeps. */
+export function sunShare(altitude: number): number {
+  const degrees = altitude / RAD
+  return 0.4 * smooth(0, 9, degrees) + 0.24 * smooth(9, 50, degrees)
+}
+
+/** The sky and its light for a sun `altitude` (radians above the horizon; negative once it is set). */
+export function skyLight(altitude: number): SkyLight {
+  const degrees = altitude / RAD
+  // 1 near the horizon, 0 from 22° up: the golden hour fades out.
+  const gold = 1 - smooth(5, 24, degrees)
+  const dusk = 1 - smooth(-3, 6, degrees)
+  const total = groundLight(altitude) * Math.PI
+  const climb = Math.sin(Math.max(altitude, 0))
+  const sunIntensity = climb > 0 ? Math.min(SUN_MAX, (total * sunShare(altitude)) / climb) : 0
   return {
-    zenith,
-    horizon,
-    sun,
-    sunIntensity: 3.2 * strength,
-    sky: mix(hex('#f2e4d4'), SKY_BLUE, day),
+    zenith: mix(mix(ZENITH_DAY, ZENITH_LOW, gold), ZENITH_DUSK, dusk),
+    horizon: mix(mix(HORIZON_DAY, HORIZON_GOLD, gold), HORIZON_DUSK, dusk),
+    paper: mix(mix(PAPER_DAY, PAPER_GOLD, gold), PAPER_DUSK, dusk),
+    sun: mix(mix(SUN_WHITE, SUN_GOLD, gold), SUN_RED, dusk),
+    sunIntensity,
+    sky: mix(mix(SKY_BLUE, SKY_GOLD, gold), SKY_DUSK, dusk),
     ground: GROUND_BOUNCE,
-    skyIntensity: 0.55 + 0.25 * day,
-    glow: 0.25 + 0.55 * gold,
+    skyIntensity: total - sunIntensity * climb,
+    glow: climb > 0 ? 0.25 + 0.55 * gold : 0,
   }
 }
 
 /**
- * What this machine draws. A phone or a machine already found too slow for
- * the detailed plants (livingDetail.ts) skips the projected shadows; a
- * modest computer keeps them without the contact shade.
+ * What this machine draws. A phone skips the projected shadows; a modest
+ * computer keeps them without the contact shade.
  */
 export function lightQuality({ phone, modest }: { phone: boolean; modest: boolean }): LightQuality {
   if (phone) return 'low'
@@ -124,5 +140,16 @@ export function lightQuality({ phone, modest }: { phone: boolean; modest: boolea
  * from across the land, takes a little of the horizon's air.
  */
 export function hazeRange(span: number): { near: number; far: number } {
-  return { near: span * 1.2, far: span * 6 }
+  return { near: span * 1.4, far: span * 7 }
+}
+
+/** The square a shadow map covers, snapped to a coarse grid so it stays still while the plants change detail. */
+export function shadowSquare(box: { minX: number; maxX: number; minY: number; maxY: number }): { x: number; y: number; half: number } {
+  const size = Math.max(box.maxX - box.minX, box.maxY - box.minY, 1)
+  // Steps of an eighth to a quarter of the size.
+  const step = 2 ** Math.floor(Math.log2(size / 4))
+  const x = Math.round((box.minX + box.maxX) / 2 / step) * step
+  const y = Math.round((box.minY + box.maxY) / 2 / step) * step
+  const reach = Math.max(box.maxX - x, x - box.minX, box.maxY - y, y - box.minY)
+  return { x, y, half: Math.ceil(reach / step) * step }
 }

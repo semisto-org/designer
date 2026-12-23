@@ -294,6 +294,7 @@ export class ReliefController {
   private textures: Partial<Record<BaseLayer, unknown>> = {}
   private tint: Uint8Array | null = null
   private maskBuffer: Uint8Array | null = null
+  private baseMaskBuffer: Uint8Array | null = null
   private levelBuffer: Float32Array | null = null
   lastMask: Uint8Array | null = null
   dayHours: { key: string; hours: Float32Array; daylight: number } | null = null
@@ -1737,7 +1738,10 @@ export class ReliefController {
     const [lng, lat] = this.location
     const mode = this.sun.mode
     if (mode !== 'day') this.sunAbort?.abort()
-    if (mode !== 'instant') scene.setPlantShade(null)
+    if (mode !== 'instant') {
+      scene.setPlantShade(null)
+      scene.setShade(null)
+    }
     if (mode === 'off') {
       scene.setSun(null)
       scene.setSunTint(null)
@@ -1749,12 +1753,11 @@ export class ReliefController {
     if (mode === 'instant') {
       const sun: SunPosition = sunPosition(this.sunInstant(), lat, lng)
       scene.setSun(sun)
+      scene.setSunTint(null)
       if (sun.altitude <= 0) {
         scene.setPlantShade(null)
+        scene.setShade(null)
         this.lastMask = null
-        const tint = this.tintBuffer()
-        for (let o = 0; o < tint.length; o += 4) { tint[o] = 20; tint[o + 1] = 24; tint[o + 2] = 48; tint[o + 3] = 120 }
-        scene.setSunTint(tint, cols, rows)
         this.options.onSun?.({ mode: 'instant', altitude: 0, azimuth: compassPoint(sun.azimuth), shadedShare: 1, set: true })
         return
       }
@@ -1762,16 +1765,19 @@ export class ReliefController {
       this.levelBuffer ||= new Float32Array(cols * rows)
       const mask = shadowMask(surface, cols, rows, this.cell, sun, this.maskBuffer, this.levelBuffer, cover)
       this.lastMask = mask
-      scene.setPlantShade(plantYear != null ? this.crownShadeAt(surface, plantYear, sun) : null)
-      const tint = this.tintBuffer()
       let shaded = 0
-      for (let i = 0; i < mask.length; i++) {
-        const o = i * 4
-        if (mask[i]) { tint[o + 3] = 0; continue }
-        shaded++
-        tint[o] = 18; tint[o + 1] = 22; tint[o + 2] = 58; tint[o + 3] = 175
+      for (let i = 0; i < mask.length; i++) if (!mask[i]) shaded++
+      if (scene.projectsShadows && plantYear != null) {
+        // The plants project their own shadows, leaf by leaf: the grid gives
+        // what the scene does not stand up, the relief and the trees around.
+        const base = this.sunBase(this.full.heights)
+        this.baseMaskBuffer ||= new Uint8Array(cols * rows)
+        scene.setShade(shadowMask(base, cols, rows, this.cell, sun, this.baseMaskBuffer, this.levelBuffer), cols, rows)
+        scene.setPlantShade(this.crownShadeAt(base, plantYear, sun))
+      } else {
+        scene.setShade(mask, cols, rows)
+        scene.setPlantShade(plantYear != null ? this.crownShadeAt(surface, plantYear, sun) : null)
       }
-      scene.setSunTint(tint, cols, rows)
       this.options.onSun?.({
         mode: 'instant', altitude: sun.altitude / (Math.PI / 180), azimuth: compassPoint(sun.azimuth),
         shadedShare: shaded / mask.length, set: false,
@@ -1779,7 +1785,7 @@ export class ReliefController {
       return
     }
     // Hours of sun of the day: computed once per date.
-    scene.setSun(null)
+    scene.setSun(null, false)
     const key = `${this.sun.date}:${this.sunDayStart().toISOString()}:${plantYear ?? '-'}`
     if (this.dayHours?.key !== key) {
       this.sunAbort?.abort()

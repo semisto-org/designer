@@ -1,0 +1,154 @@
+// Contact shade (ambient occlusion): the ground darkens a little at the foot
+// of a trunk or a wall, under a hedge, between two crowns, as the eye
+// expects. Read from the depth of the image itself, so a leaf's cut-out
+// shades as a leaf, not as the square card it is drawn on.
+//
+// The image is drawn off screen (anti-aliased, linear), its occlusion is
+// computed at half the resolution and smoothed without crossing an edge, and
+// both are put on screen in one pass, through the renderer's tone curve.
+
+import * as THREE from 'three'
+import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js'
+import { generateMagicSquareNoise, GTAOShader } from 'three/addons/shaders/GTAOShader.js'
+
+/** Metres around each point: a shrub's foot, not a whole valley. */
+const RADIUS_M = 2.5
+/** How dark the shade gets, 1 being the whole occlusion. */
+const STRENGTH = 0.75
+
+const COVER = `varying vec2 vUv;
+void main() {
+  vUv = uv;
+  gl_Position = vec4(position.xy, 0.0, 1.0);
+}`
+
+const SMOOTH = `uniform sampler2D tShade;
+uniform sampler2D tDepth;
+uniform vec2 uStep;
+uniform float uNear;
+uniform float uFar;
+varying vec2 vUv;
+#include <packing>
+float distanceAt(vec2 at) { return -perspectiveDepthToViewZ(texture2D(tDepth, at).x, uNear, uFar); }
+void main() {
+  float here = distanceAt(vUv);
+  float sum = 0.0;
+  float weights = 0.0;
+  // The noise repeats every five pixels: five by five averages it out.
+  for (int y = -2; y <= 2; y++) for (int x = -2; x <= 2; x++) {
+    vec2 at = vUv + vec2(float(x), float(y)) * uStep;
+    float w = max(0.02, 1.0 - abs(distanceAt(at) - here) / (0.6 + here * 0.012));
+    sum += texture2D(tShade, at).r * w;
+    weights += w;
+  }
+  gl_FragColor = vec4(vec3(sum / weights), 1.0);
+}`
+
+const DEVELOP = `uniform sampler2D tImage;
+uniform sampler2D tShade;
+uniform float uStrength;
+varying vec2 vUv;
+void main() {
+  vec3 color = texture2D(tImage, vUv).rgb;
+  float shade = mix(1.0, texture2D(tShade, vUv).r, uStrength);
+  gl_FragColor = vec4(color * shade, 1.0);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}`
+
+export class ContactShade {
+  private image: THREE.WebGLRenderTarget
+  private raw: THREE.WebGLRenderTarget
+  private soft: THREE.WebGLRenderTarget
+  private noise = generateMagicSquareNoise()
+  private occlusion: THREE.ShaderMaterial
+  private smooth: THREE.ShaderMaterial
+  private develop: THREE.ShaderMaterial
+  private quad = new FullScreenQuad()
+
+  constructor() {
+    this.image = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4, depthTexture: new THREE.DepthTexture(1, 1) })
+    this.raw = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false })
+    this.soft = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false })
+    const plain = { depthTest: false, depthWrite: false, toneMapped: false, blending: THREE.NoBlending }
+    this.occlusion = new THREE.ShaderMaterial({
+      ...plain,
+      defines: { ...GTAOShader.defines, PERSPECTIVE_CAMERA: 1, NORMAL_VECTOR_TYPE: 0, DEPTH_SWIZZLING: 'x', SAMPLES: 12 },
+      uniforms: THREE.UniformsUtils.clone(GTAOShader.uniforms),
+      vertexShader: GTAOShader.vertexShader,
+      fragmentShader: GTAOShader.fragmentShader,
+    })
+    const u = this.occlusion.uniforms
+    u.tNoise.value = this.noise
+    u.tDepth.value = this.image.depthTexture
+    u.radius.value = RADIUS_M
+    u.thickness.value = 2
+    u.distanceExponent.value = 1.5
+    this.smooth = new THREE.ShaderMaterial({
+      ...plain,
+      uniforms: {
+        tShade: { value: this.raw.texture }, tDepth: { value: this.image.depthTexture },
+        uStep: { value: new THREE.Vector2() }, uNear: { value: 1 }, uFar: { value: 1 },
+      },
+      vertexShader: COVER,
+      fragmentShader: SMOOTH,
+    })
+    this.develop = new THREE.ShaderMaterial({
+      ...plain,
+      // The only pass on screen: the tone curve belongs here.
+      toneMapped: true,
+      uniforms: { tImage: { value: this.image.texture }, tShade: { value: this.soft.texture }, uStrength: { value: STRENGTH } },
+      vertexShader: COVER,
+      fragmentShader: DEVELOP,
+    })
+  }
+
+  render(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera) {
+    this.fit(renderer.getDrawingBufferSize(new THREE.Vector2()))
+    renderer.setRenderTarget(this.image)
+    renderer.render(scene, camera)
+
+    const u = this.occlusion.uniforms
+    u.cameraNear.value = camera.near
+    u.cameraFar.value = camera.far
+    u.cameraProjectionMatrix.value.copy(camera.projectionMatrix)
+    u.cameraProjectionMatrixInverse.value.copy(camera.projectionMatrixInverse)
+    u.cameraWorldMatrix.value.copy(camera.matrixWorld)
+    this.smooth.uniforms.uNear.value = camera.near
+    this.smooth.uniforms.uFar.value = camera.far
+    // The sky has no depth and is skipped: it must read as unshaded.
+    const clear = renderer.getClearColor(new THREE.Color())
+    const alpha = renderer.getClearAlpha()
+    renderer.setClearColor('#ffffff', 1)
+    this.pass(renderer, this.occlusion, this.raw)
+    this.pass(renderer, this.smooth, this.soft)
+    renderer.setClearColor(clear, alpha)
+    this.pass(renderer, this.develop, null)
+  }
+
+  private pass(renderer: THREE.WebGLRenderer, material: THREE.ShaderMaterial, target: THREE.WebGLRenderTarget | null) {
+    renderer.setRenderTarget(target)
+    this.quad.material = material
+    this.quad.render(renderer)
+  }
+
+  private fit(size: THREE.Vector2) {
+    const width = Math.max(1, size.x)
+    const height = Math.max(1, size.y)
+    if (this.image.width === width && this.image.height === height) return
+    this.image.setSize(width, height)
+    const half = new THREE.Vector2(Math.ceil(width / 2), Math.ceil(height / 2))
+    this.raw.setSize(half.x, half.y)
+    this.soft.setSize(half.x, half.y)
+    this.occlusion.uniforms.resolution.value.copy(half)
+    this.smooth.uniforms.uStep.value.set(1 / half.x, 1 / half.y)
+  }
+
+  dispose() {
+    this.image.depthTexture?.dispose()
+    for (const target of [this.image, this.raw, this.soft]) target.dispose()
+    for (const material of [this.occlusion, this.smooth, this.develop]) material.dispose()
+    this.noise.dispose()
+    this.quad.dispose()
+  }
+}
