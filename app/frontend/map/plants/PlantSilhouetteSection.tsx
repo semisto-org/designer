@@ -5,7 +5,7 @@ import { t } from '@/lib/i18n'
 import { useEditor } from '@/map/editor/EditorContext'
 import { numberProperty } from '@/map/plants/properties'
 import { usePlanting } from '@/map/plants/store'
-import { plantStrata } from '@/map/plants/strata'
+import { speciesStrata } from '@/map/plants/strata'
 import type { MapFeature } from '@/types'
 import type { SpeciesSheet } from '@/types/plants'
 
@@ -18,7 +18,7 @@ export default function PlantSilhouetteSection({ feature }: { feature: MapFeatur
   const { data } = usePlanting(editor.map.id)
   const speciesId = numberProperty(feature, 'species_id')
   const slug = speciesId != null ? data?.species[String(speciesId)]?.slug : undefined
-  const strata = plantStrata(feature, data)
+  const strata = speciesStrata(feature, data)
   const [sheet, setSheet] = useState<SpeciesSheet | null>(null)
 
   useEffect(() => {

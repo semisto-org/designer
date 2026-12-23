@@ -160,6 +160,8 @@ module Mcp
               "permaculture_zone" => zone,
               # A support plant, from its sheet or its palette role: hatched on the map.
               "support" => (true if feature.plant? && feature.support_plant?(palette_role(feature))),
+              # A pollard or a coppice plays a lower strata than its species on the map.
+              "trained_strata" => trained_strata(feature),
               # A tree at the neighbour's (MapFeature::Neighbour): it shades, it is not counted.
               "neighbour" => (true if neighbour_feature?(feature))
             ).compact,
@@ -190,6 +192,19 @@ module Mcp
           roles = @palette_roles[feature.map_id] ||= PaletteItem.active.where(map_id: feature.map_id)
             .pluck(:species_id, :variety_id, :role).to_h { |species, variety, role| [ [ species, variety ], role ] }
           roles[[ feature.plant_species_id, feature.plant_variety_id ]] || roles[[ feature.plant_species_id, nil ]]
+        end
+
+        # The strata a pollard or a coppice shows on the map, when its training
+        # lowers its species' (palette line first); nil otherwise.
+        def trained_strata(feature)
+          return nil unless feature.plant? && feature.plant_training && feature.plant_species_id
+          @palette_strata ||= {}
+          lines = @palette_strata[feature.map_id] ||= PaletteItem.active.where(map_id: feature.map_id)
+            .pluck(:species_id, :variety_id, :strata).to_h { |species, variety, strata| [ [ species, variety ], strata.presence ] }
+          strata = lines[[ feature.plant_species_id, feature.plant_variety_id ]] || lines[[ feature.plant_species_id, nil ]] ||
+                   ((@species_strata ||= {})[feature.plant_species_id] ||= PlantSpecies.find_by(id: feature.plant_species_id)&.default_strata)
+          trained = feature.trained_strata(strata)
+          trained unless trained == strata
         end
 
         def pending_update_json(draft, feature)

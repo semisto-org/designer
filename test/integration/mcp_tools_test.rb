@@ -404,6 +404,20 @@ class McpToolsTest < ActionDispatch::IntegrationTest
     assert_nil by_id[kept.id].dig("properties", "support")
   end
 
+  test "list_features gives the lower strata a pollard or a coppice shows on the map" do
+    pollard = @map.features.create!(layer: "plants", kind: "plant", geometry: point(lng: 4.906),
+                                    properties: { "species_id" => plant_species(:alder).id, "training" => "pollard" })
+    coppice = @map.features.create!(layer: "plants", kind: "plant", geometry: point(lng: 4.9061),
+                                    properties: { "species_id" => plant_species(:apple).id, "training" => "coppice" })
+    free = @map.features.create!(layer: "plants", kind: "plant", geometry: point(lng: 4.9062),
+                                 properties: { "species_id" => plant_species(:alder).id })
+    data, = call_tool(@owner, "list_features", { map_id: @map.id, layer: "plants" })
+    by_id = data["features"].index_by { |f| f["id"] }
+    assert_equal "sub_canopy", by_id[pollard.id].dig("properties", "trained_strata")
+    assert_equal "shrub", by_id[coppice.id].dig("properties", "trained_strata")
+    assert_nil by_id[free.id].dig("properties", "trained_strata")
+  end
+
   test "list_features paginates with after_id and can drop geometries" do
     3.times { |i| @map.features.create!(layer: "plants", kind: "tree", name: "Arbre #{i}", geometry: point(lng: 4.906 + i * 0.0001)) }
     data, = call_tool(@owner, "list_features", { map_id: @map.id, layer: "plants", limit: 2, include_geometry: false })

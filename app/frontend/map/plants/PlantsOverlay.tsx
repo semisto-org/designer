@@ -18,7 +18,7 @@ import { FEATURES_SOURCE, featureLabelFilter } from '@/map/layers/features'
 import { mustRaise, stackFeatureLayers } from '@/map/layers/stack'
 import { plantLabelRank, plantLabelText, plantLabelZoom, type PlantLabelStyle } from '@/map/plants/labelRank'
 import { plantLabelStyleStore, usePlantLabelStyle } from '@/map/plants/labelStyle'
-import { drawsCrown, plantIsSupport, plantStrata, STRATA_COLORS } from '@/map/plants/strata'
+import { drawsCrown, plantIsSupport, plantStrata, speciesStrata, STRATA_COLORS } from '@/map/plants/strata'
 import { ensureSupportHatch, SUPPORT_HATCH } from '@/map/plants/supportHatch'
 import { crownOrder, darken, inkOn, PLAN_COLORS, PLAN_STRATA_COLORS } from '@/map/plants/strataColors'
 import { applyPlantsVisibility } from '@/map/plants/visibility'
@@ -147,13 +147,15 @@ function crownsOf(editor: Editor, data: PlantingState | null, labelStyle: PlantL
     if (!strata || !species) continue
     points.set(feature.properties.id, { color: STRATA_COLORS[strata], crowned: false })
     if (!drawsCrown(strata)) continue
-    const size = sizeAtMoment(feature, growingPlant(feature, data, strata), editor.moment, editor.timeline)
+    // It grows as its species does; only its strata (colour, layer) follows its training.
+    const grows = speciesStrata(feature, data) ?? strata
+    const size = sizeAtMoment(feature, growingPlant(feature, data, grows), editor.moment, editor.timeline)
     if (size === null) continue
     points.set(feature.properties.id, { color: STRATA_COLORS[strata], crowned: true })
-    const crownM = size ? size.spread : trainedCrown(species.crownM, trainingProperty(feature), strata, graftProperty(feature, strata), keptProperty(feature))
+    const crownM = size ? size.spread : trainedCrown(species.crownM, trainingProperty(feature), grows, graftProperty(feature, grows), keptProperty(feature))
     const radiusM = Math.max(crownM / 2, 0.15)
     // An espalier is a thin band along its wires, as one draws it on a plan.
-    const polygon = TRAINABLE_STRATA.includes(strata) && trainingProperty(feature) === 'espalier'
+    const polygon = TRAINABLE_STRATA.includes(grows) && trainingProperty(feature) === 'espalier'
       ? espalierBand(feature.geometry.coordinates as [number, number], crownM, espalierBearing(feature))
       : circle(feature.geometry.coordinates, radiusM / 1000, { steps: 40, units: 'kilometers' })
     const support = plantIsSupport(feature, data)

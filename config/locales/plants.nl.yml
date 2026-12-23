@@ -866,6 +866,7 @@ nl:
     planted: Plant gemarkeerd als geplant.
     training: Snoeivorm
     training_hint: "Een knotboom, hakhout, een leivorm of een plant die elk jaar wordt afgeknipt, blijft kleiner dan een vrij uitgroeiende boom: de 3D-weergave en de schaduw houden daar rekening mee."
+    training_strata: "Zo gesnoeid komt ze in de laag « %{strata} » op de kaart, in de legende en op het plan."
     trainings:
       free: Vrij uitgroeiend
       pollard: Als knotboom (bovenaan geknot)

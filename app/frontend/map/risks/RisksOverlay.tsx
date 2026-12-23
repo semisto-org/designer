@@ -5,7 +5,7 @@ import { useDrawingState } from '@/map/drawing/store'
 import { useEditor } from '@/map/editor/EditorContext'
 import { isPlant } from '@/map/plants/properties'
 import { usePlanting } from '@/map/plants/store'
-import { plantStrata } from '@/map/plants/strata'
+import { speciesStrata } from '@/map/plants/strata'
 import { HALO, PERIMETER_COLORS, RISK_SEVERITY_COLORS } from '@/map/risks/colors'
 import type { Perimeters } from '@/map/risks/perimeters'
 import { RISK_ICONS, risksActions, useRisks } from '@/map/risks/store'
@@ -83,7 +83,8 @@ function treeHeightAt(shapes: Shapes, feature: MapFeature, editor: Pick<ReturnTy
     return Number.isFinite(height) && height >= shapes.FALL_MIN_HEIGHT_M ? height : null
   }
   if (!isPlant(feature)) return null
-  const strata = plantStrata(feature, data)
+  // How high it grows and falls: its species' strata, as on the server.
+  const strata = speciesStrata(feature, data)
   if (!strata || !shapes.FALL_STRATA.includes(strata)) return null
   const size = sizeAtMoment(feature, growingPlant(feature, data, strata), editor.moment, editor.timeline)
   return size && size.height >= shapes.FALL_MIN_HEIGHT_M ? size.height : null

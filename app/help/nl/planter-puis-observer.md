@@ -96,6 +96,8 @@ Een boom die je snoeit, neemt nooit de plaats in die hij vrij zou innemen. Kies 
 
 Onder de snoeivorm vul je bij **Door snoei beperkt** de hoogte en de breedte in die je hem laat van de ene snoeibeurt tot de volgende. De kroon op het plan, de schaduw en de 3D-weergave stoppen daar, in alle jaren van de tijdlijn. Laat leeg om de gebruikelijke grootte van deze snoeivorm te houden.
 
+Een knotboom verandert ook van laag: rond 5 m op zijn kop gehouden, gaat hij van de **kroonlaag** naar de **lage boomlaag**. Hakhout, dat vanaf de voet opnieuw uitloopt, komt bij de **struiken**. Zijn kleur op de kaart, de legende, **Tekenlagen** en de lijst van het plan volgen; zijn groei blijft die van zijn soort.
+
 Een leivorm wordt als een smalle strook getekend. Hij neemt vanzelf de richting aan van de dichtstbijzijnde muur, omheining of steun, binnen 5 m. Wil je dat veranderen, vul dan de **Richting van de draden** in: 0 van noord naar zuid, 90 van oost naar west.
 
 Ga een muur eerst op een zonnige dag bekijken voor je er een perenboom tegen zet: vanaf welk uur valt de zon erop, en tot wanneer?
