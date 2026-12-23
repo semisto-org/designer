@@ -17,6 +17,10 @@
 
 import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js'
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
 import { Line2 } from 'three/addons/lines/Line2.js'
 import { LineGeometry } from 'three/addons/lines/LineGeometry.js'
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js'
@@ -29,7 +33,9 @@ import { anyFlyKey, flyStep, noFlyKeys, type FlyKey } from './flyKeys.ts'
 import { buildNivaModel, nivaParts, setNivaLights, type NivaLights } from './nivaModel.ts'
 import type { ColdAirField } from './coldAir.ts'
 import type { PlantStrata, ScenePlant } from './growth.ts'
-import { detailGovernor, LivingPlants } from './livingPlants.ts'
+import { detailGovernor, LivingPlants, thisDevice } from './livingPlants.ts'
+import { BUDGETS } from './livingDetail.ts'
+import { hazeRange, lightQuality, QUALITY, skyLight, type LightQuality, type Rgb, type SkyLight } from './atmosphere.ts'
 import { PlantLayer } from './plantModels.ts'
 import { FenceLayer } from './fenceModels.ts'
 import type { FenceRun } from './fences.ts'
@@ -46,6 +52,8 @@ const OVERLAY_MAX_PX = 4096
 const SCENE_READS = new Set([
   'constructor', 'frame', 'dispose', 'pick', 'pickBuilding', 'pickPlant', 'pickFigure', 'heightAt', 'groundAt',
   'cameraView', 'heading', 'walkPosition', 'loadImageTexture', 'canvasTexture', 'plantsSettled',
+  // Run while drawing an image: they must not ask for the next one.
+  'fitShadow', 'castShadows', 'paintSky', 'buildComposer',
 ])
 const PARTICLES = 5000
 /** How much shows of what stands on the terrain in the X-ray view. */
@@ -175,6 +183,17 @@ export class ReliefScene {
 
   private hemiLight: THREE.HemisphereLight
   private sunLight: THREE.DirectionalLight
+  /** The sky and its light (atmosphere.ts), from the sun's altitude. */
+  private light: SkyLight = skyLight(null)
+  /** The sun's direction in the scene (towards it), for the glow of the dome. */
+  private sunDirection = new THREE.Vector3(-1, 0.9, -1).normalize()
+  private skyDome!: THREE.Mesh<THREE.SphereGeometry, THREE.ShaderMaterial>
+  private haze!: THREE.Fog
+  /** What this machine draws: shadows, contact shade (atmosphere.ts). */
+  quality: LightQuality = 'high'
+  private shadowFit = ''
+  /** The image drawn off screen, then shaded where things meet (contact shade), then toned. */
+  private composer: EffectComposer | null = null
   private terrain!: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>
   private material!: THREE.MeshStandardMaterial
   private overlayTexture!: THREE.CanvasTexture
@@ -269,6 +288,11 @@ export class ReliefScene {
     this.renderer = new THREE.WebGLRenderer({ antialias: true })
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
     this.renderer.outputColorSpace = THREE.SRGBColorSpace
+    // A film's curve rather than a clip: bright sunlit roofs keep their
+    // detail, and the ortho's colours stay close to the photo.
+    this.renderer.toneMapping = THREE.NeutralToneMapping
+    this.renderer.toneMappingExposure = 1
+    this.renderer.shadowMap.type = THREE.PCFShadowMap
     container.appendChild(this.renderer.domElement)
     this.renderer.domElement.classList.add('block', 'h-full', 'w-full', 'touch-none')
 
@@ -295,6 +319,8 @@ export class ReliefScene {
     this.scene.add(this.hemiLight)
     this.sunLight = new THREE.DirectionalLight('#fffaf0', 1.9)
     this.scene.add(this.sunLight)
+    this.buildSky(span)
+    this.setQuality(lightQuality(thisDevice()))
     this.setSun(null)
 
     this.overlayCanvas = document.createElement('canvas')
@@ -401,6 +427,9 @@ export class ReliefScene {
         .replace('#include <map_fragment>', `#include <map_fragment>\n${OVERLAY_MIX}`)
     }
     this.terrain = new THREE.Mesh(geometry, this.material)
+    this.terrain.receiveShadow = true
+    // The relief shades itself when the sun is low (a hill's long shadow at dusk).
+    this.terrain.castShadow = true
     this.world.add(this.terrain)
   }
 
@@ -1135,18 +1164,185 @@ ${OVERLAY_MIX}`)
   setSun(sun: SunPosition | null) {
     const width = this.size?.width ?? 100
     const depth = this.size?.depth ?? 100
-    const distance = width * 1.5
     if (!sun || sun.altitude <= 0) {
-      this.sunLight.position.set(-width, width * 0.9, -depth)
-      this.sunIntensity = 1.9
-      this.applyLighting()
-      return
+      this.sunDirection.set(-width, width * 0.9, -depth).normalize()
+      this.light = skyLight(null)
+    } else {
+      const horizontal = Math.cos(sun.altitude)
+      this.sunDirection.set(Math.sin(sun.azimuth) * horizontal, Math.sin(sun.altitude), -Math.cos(sun.azimuth) * horizontal)
+      this.light = skyLight(sun.altitude)
     }
-    const horizontal = Math.cos(sun.altitude) * distance
-    this.sunLight.position.set(Math.sin(sun.azimuth) * horizontal, Math.sin(sun.altitude) * distance,
-                               -Math.cos(sun.azimuth) * horizontal)
-    this.sunIntensity = 2.2
+    this.sunIntensity = this.light.sunIntensity
+    this.sunLight.position.copy(this.sunDirection).multiplyScalar(Math.max(width, depth) * 1.5)
+    this.shadowFit = ''
     this.applyLighting()
+  }
+
+  /** Shadows and contact shade as this machine affords them (atmosphere.ts). */
+  setQuality(quality: LightQuality) {
+    this.quality = quality
+    const settings = QUALITY[quality]
+    this.renderer.shadowMap.enabled = settings.shadows
+    this.sunLight.castShadow = settings.shadows
+    if (settings.shadows && this.sunLight.shadow.mapSize.x !== settings.shadowSize) {
+      this.sunLight.shadow.mapSize.set(settings.shadowSize, settings.shadowSize)
+      this.sunLight.shadow.map?.dispose()
+      this.sunLight.shadow.map = null
+    }
+    this.sunLight.shadow.radius = 3
+    this.shadowFit = ''
+    if (settings.contactShade && !this.composer) this.composer = this.buildComposer()
+    else if (!settings.contactShade && this.composer) {
+      this.composer.dispose()
+      this.composer = null
+    }
+    // Materials compiled with or without shadows are compiled again.
+    this.scene.traverse((object) => {
+      const material = (object as THREE.Mesh).material
+      for (const m of Array.isArray(material) ? material : material ? [material] : []) m.needsUpdate = true
+    })
+  }
+
+  /**
+   * Contact shade (ambient occlusion, GTAO): the ground darkens a little
+   * under a hedge, at the foot of a wall, between two crowns, as the eye
+   * expects. Read from the depth of the image itself, so a leaf's cut-out
+   * shades as a leaf, not as the square card it is drawn on.
+   */
+  private buildComposer(): EffectComposer {
+    const size = this.renderer.getDrawingBufferSize(new THREE.Vector2())
+    const target = new THREE.WebGLRenderTarget(Math.max(1, size.x), Math.max(1, size.y), {
+      type: THREE.HalfFloatType,
+      samples: 4,
+      depthTexture: new THREE.DepthTexture(Math.max(1, size.x), Math.max(1, size.y)),
+    })
+    const composer = new EffectComposer(this.renderer, target)
+    composer.addPass(new RenderPass(this.scene, this.camera))
+    const ao = new GTAOPass(this.scene, this.camera, size.x, size.y, { depthTexture: composer.readBuffer.depthTexture! })
+    // Metres around each point: a shrub's foot, not a whole valley.
+    ao.updateGtaoMaterial({ radius: 2.5, distanceExponent: 1.5, thickness: 2, scale: 1, samples: 12 })
+    ao.blendIntensity = 0.85
+    composer.addPass(ao)
+    composer.addPass(new OutputPass())
+    return composer
+  }
+
+  /**
+   * The sun's shadow camera wraps the whole terrain and what stands on it,
+   * seen from the sun: refitted when the sun, the relief or its
+   * exaggeration change, never while the camera moves.
+   */
+  private fitShadow() {
+    const g = this.grid
+    const lift = (Math.max(1, (g.zMid - g.zBase) * 2) + 40) * this.exaggeration
+    const key = `${this.sunDirection.toArray().join()}:${lift}`
+    if (key === this.shadowFit) return
+    this.shadowFit = key
+    const { width, depth } = this.size
+    const radius = Math.hypot(width, depth) / 2 + lift
+    const distance = radius * 2
+    this.sunLight.position.copy(this.sunDirection).multiplyScalar(distance)
+    this.sunLight.target.position.set(0, 0, 0)
+    this.sunLight.target.updateMatrixWorld()
+    const camera = this.sunLight.shadow.camera
+    camera.left = -radius
+    camera.right = radius
+    camera.top = radius
+    camera.bottom = -radius
+    camera.near = Math.max(1, distance - radius * 1.2)
+    camera.far = distance + radius * 1.2
+    camera.updateProjectionMatrix()
+    // A texel of the map on the ground: the offsets that keep a surface from shading itself.
+    const texel = (radius * 2) / this.sunLight.shadow.mapSize.x
+    this.sunLight.shadow.bias = -0.0002
+    this.sunLight.shadow.normalBias = texel * 1.5
+  }
+
+  /**
+   * What casts and catches the sun's shadow: every solid thing, not the
+   * see-through ones (the AI's drafts, the X-ray view, a greenhouse's
+   * glass), nor lines and the sky.
+   */
+  private castShadows() {
+    this.world.parent?.traverse((object) => {
+      const mesh = object as THREE.Mesh & { isLineSegments2?: boolean }
+      if (!mesh.isMesh || mesh === this.terrain) return
+      if (mesh === this.skyDome || mesh.isLineSegments2 || mesh.userData.noShadow) {
+        mesh.castShadow = false
+        mesh.receiveShadow = false
+        return
+      }
+      const material = mesh.material
+      const solid = !(Array.isArray(material) ? material.every((m) => m.transparent) : material.transparent)
+      mesh.castShadow = solid
+      mesh.receiveShadow = true
+    })
+  }
+
+  // ---- The sky -------------------------------------------------------------
+  //
+  // A dome around the eye, from the paper of the horizon to a washed blue at
+  // the zenith, warm and glowing near a low sun. The haze takes the
+  // horizon's colour, so the terrain's far edge melts into the sky instead of
+  // stopping on a flat background.
+
+  private buildSky(span: number) {
+    const material = new THREE.ShaderMaterial({
+      uniforms: {
+        uZenith: { value: new THREE.Color() },
+        uHorizon: { value: new THREE.Color() },
+        uSun: { value: new THREE.Vector3() },
+        uSunColor: { value: new THREE.Color() },
+        uGlow: { value: 0 },
+      },
+      vertexShader: `varying vec3 vDirection;
+void main() {
+  vDirection = position;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}`,
+      fragmentShader: `uniform vec3 uZenith;
+uniform vec3 uHorizon;
+uniform vec3 uSun;
+uniform vec3 uSunColor;
+uniform float uGlow;
+varying vec3 vDirection;
+void main() {
+  vec3 d = normalize(vDirection);
+  float up = max(d.y, 0.0);
+  vec3 color = mix(uHorizon, uZenith, 1.0 - pow(1.0 - up, 3.0));
+  // Below the horizon the haze stays: the terrain floats in its own air.
+  color *= 1.0 - 0.03 * smoothstep(0.0, 0.25, -d.y);
+  float facing = max(dot(d, normalize(uSun)), 0.0);
+  color += uSunColor * uGlow * (pow(facing, 8.0) * 0.35 + pow(facing, 220.0) * 0.9);
+  gl_FragColor = vec4(color, 1.0);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}`,
+      side: THREE.BackSide,
+      depthWrite: false,
+      depthTest: false,
+      fog: false,
+    })
+    this.skyDome = new THREE.Mesh(new THREE.SphereGeometry(1, 64, 48), material)
+    this.skyDome.renderOrder = -1
+    this.skyDome.frustumCulled = false
+    this.skyDome.userData.noShadow = true
+    this.scene.add(this.skyDome)
+    const { near, far } = hazeRange(span)
+    this.haze = new THREE.Fog('#ffffff', near, far)
+  }
+
+  private paintSky() {
+    const light = this.light
+    const set = (color: THREE.Color, rgb: Rgb) => color.setRGB(rgb[0], rgb[1], rgb[2], THREE.SRGBColorSpace)
+    const uniforms = this.skyDome.material.uniforms
+    set(uniforms.uZenith.value, light.zenith)
+    set(uniforms.uHorizon.value, light.horizon)
+    set(uniforms.uSunColor.value, light.sun)
+    uniforms.uSun.value.copy(this.sunDirection)
+    uniforms.uGlow.value = light.glow
+    set(this.haze.color, light.horizon)
+    set(this.scene.background as THREE.Color, light.horizon)
   }
 
   /** One RGBA tint per grid cell (rows north → south) laid on the terrain; null clears it. */
@@ -1231,6 +1427,10 @@ ${OVERLAY_MIX}`)
     const { clientWidth, clientHeight } = this.container
     if (!clientWidth || !clientHeight) return
     this.renderer.setSize(clientWidth, clientHeight, false)
+    if (this.composer) {
+      this.composer.setPixelRatio(this.renderer.getPixelRatio())
+      this.composer.setSize(clientWidth, clientHeight)
+    }
     for (const material of this.sketchMaterials) material.resolution.set(clientWidth, clientHeight)
     this.camera.aspect = clientWidth / clientHeight
     this.camera.updateProjectionMatrix()
@@ -1363,7 +1563,8 @@ ${OVERLAY_MIX}`)
     this.night = on
     this.moonlit = on && moonlit
     ;(this.scene.background as THREE.Color).set(on ? NIGHT_SKY : DAY_SKY)
-    this.scene.fog = on ? new THREE.FogExp2(NIGHT_SKY, 0.0016) : null
+    this.scene.fog = on ? new THREE.FogExp2(NIGHT_SKY, 0.0016) : this.haze
+    this.skyDome.visible = !on
     if (on && !this.stars) this.buildStars()
     if (this.stars) this.stars.visible = on
     this.applyLighting()
@@ -1371,10 +1572,19 @@ ${OVERLAY_MIX}`)
   }
 
   private applyLighting() {
-    this.hemiLight.intensity = this.night ? (this.moonlit ? 0.55 : 0.07) : 1.1
-    this.hemiLight.color.set(this.night ? '#8fa6d6' : '#f4f7fb')
+    const light = this.light
+    const set = (color: THREE.Color, rgb: Rgb) => color.setRGB(rgb[0], rgb[1], rgb[2], THREE.SRGBColorSpace)
+    this.hemiLight.intensity = this.night ? (this.moonlit ? 0.55 : 0.07) : light.skyIntensity
+    if (this.night) this.hemiLight.color.set('#8fa6d6')
+    else set(this.hemiLight.color, light.sky)
+    set(this.hemiLight.groundColor, light.ground)
     this.sunLight.intensity = this.night ? (this.moonlit ? 0.6 : 0.14) : this.sunIntensity
-    this.sunLight.color.set(this.night ? '#9db4ff' : '#fffaf0')
+    if (this.night) this.sunLight.color.set('#9db4ff')
+    else set(this.sunLight.color, light.sun)
+    if (!this.night) {
+      this.paintSky()
+      this.scene.fog = this.haze
+    }
   }
 
   // ---- Cold air at night -----------------------------------------------------
@@ -1875,7 +2085,17 @@ ${OVERLAY_MIX}`)
     }
     const owed = this.plantsOn && this.living.update(this.camera, this.renderer.domElement.clientHeight, now, this.wasMoving)
     this.wasMoving = moving
-    this.renderer.render(this.scene, this.camera)
+    // A machine found too slow for the detailed plants also drops the contact shade.
+    if (this.quality === 'high' && detailGovernor().budget < BUDGETS[1]) this.setQuality('medium')
+    this.skyDome.position.copy(this.camera.position)
+    // Inside the far plane, so no part of it is clipped away.
+    this.skyDome.scale.setScalar(this.camera.far * 0.8)
+    if (this.renderer.shadowMap.enabled) {
+      this.fitShadow()
+      this.castShadows()
+    }
+    if (this.composer) this.composer.render()
+    else this.renderer.render(this.scene, this.camera)
     return moving || owed
   }
 
@@ -1896,6 +2116,9 @@ ${OVERLAY_MIX}`)
     this.setGhostPlant(null)
     this.setSketch(null)
     this.stars?.geometry.dispose()
+    this.composer?.dispose()
+    this.skyDome.geometry.dispose()
+    this.skyDome.material.dispose()
     this.terrain.geometry.dispose()
     this.material.map?.dispose()
     this.material.dispose()
