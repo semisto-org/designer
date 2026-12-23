@@ -191,6 +191,11 @@ fr:
         figure_kinds: { adult: "Adulte", child: "Enfant", group: "Classe de 20", donkey: "Âne", horse: "Cheval", sheep: "Mouton", chicken: "Poule" }
         surface: "Arbres et toits en relief"
         surface_hint: "La canopée et les bâtiments du modèle de surface, à leur vraie hauteur."
+        roads: "Routes et chemins"
+        roads_hint: "Tracés d'OpenStreetMap, avec la vraie largeur là où la région mesure ses chaussées. Les lignes peintes et le revêtement sont dessinés, à vérifier sur place."
+        roads_photo_only: "Visibles sur la photo aérienne."
+        cars: "Une voiture passe de temps en temps"
+        cars_hint: "Simulation, au hasard : ce n'est pas le trafic réel. Va écouter la route depuis le jardin pour savoir où une haie ferait du bien."
         buildings: "Bâtiments en volume"
         buildings_hint:
           one: "Un bâtiment d'OpenStreetMap, à une hauteur estimée d'après ses étages ou son type."

@@ -85,6 +85,7 @@ Rails.application.routes.draw do
     get "p/:token/3d", to: "public_maps/reliefs#show", as: :public_map_relief
     get "p/:token/3d/files/:kind", to: "public_maps/reliefs#file", as: :public_map_relief_file, constraints: { kind: /grid|surface|landcover|texture/ }
     get "p/:token/3d/buildings", to: "public_maps/reliefs#buildings", as: :public_map_relief_buildings
+    get "p/:token/3d/roads", to: "public_maps/reliefs#roads", as: :public_map_relief_roads
     # The client deliverable (« Livrable client ») and its files: the plan's
     # tiles, drone view and 3D are served by the routes above.
     get "livrable/:token", to: "deliverables#show", as: :deliverable
@@ -253,6 +254,7 @@ Rails.application.routes.draw do
       resource :relief, only: :show do
         get "files/:kind", action: :file, as: :file, constraints: { kind: /grid|surface|landcover|texture/ }
         get :buildings
+        get :roads
         get :contour
         get :catchment
         get :overflow

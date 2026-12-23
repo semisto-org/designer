@@ -16,8 +16,9 @@ import { CANOPY_MAX, CANOPY_RAMP, FROST_RAMP, HYPSOMETRY, SUN_RAMP, WETNESS_RAMP
 import {
   ReliefController, type BaseLayer, type DesignSummary, type LoadingStep, type NivaInfo, type NivaKey, type ProbeInfo,
   type RainSettings, type RainStats, type SunDate, type SunInfo, type SunMode,
-  type BuildingPick, type BuildingsInfo, type PlantInfo, type TracedWork, type WalkMode,
+  type BuildingPick, type BuildingsInfo, type PlantInfo, type RoadsInfo, type TracedWork, type WalkMode,
 } from '@/relief/controller'
+import { credits } from '@/relief/credits'
 import { NIGHT_LENGTH, nightClock } from '@/relief/coldAir'
 import { Compass } from '@/relief/Compass'
 import { NivaDashboard, NivaPad, NivaSection, type NivaSettings } from '@/relief/NivaControls'
@@ -63,6 +64,7 @@ type Props = {
   landcoverClasses: Record<string, LandcoverClassData>
   soilModel: SoilModel
   buildingsUrl: string | null
+  roadsUrl: string | null
   canEdit: boolean
 }
 
@@ -177,6 +179,7 @@ type ViewState = {
   particles: boolean
   surfaceOn: boolean
   buildingsOn: boolean
+  roadsOn: boolean
   xray: boolean
 }
 
@@ -191,7 +194,7 @@ function isCompact() {
   return typeof window !== 'undefined' && window.matchMedia('(max-width: 640px)').matches
 }
 
-function ReliefViewer({ map, terrain, features, growingPlants, timezone, location, landcoverClasses, soilModel, buildingsUrl, canEdit }: Props & { terrain: TerrainGridData }) {
+function ReliefViewer({ map, terrain, features, growingPlants, timezone, location, landcoverClasses, soilModel, buildingsUrl, roadsUrl, canEdit }: Props & { terrain: TerrainGridData }) {
   const container = useRef<HTMLDivElement>(null)
   const controller = useRef<ReliefController | null>(null)
   const [loading, setLoading] = useState<LoadingStep | 'failed' | 'webgl'>('download')
@@ -214,6 +217,7 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
   const [zRange, setZRange] = useState<[number, number]>([terrain.zMin, terrain.zMax])
   const [niva, setNiva] = useState<NivaInfo>({ mode: 'off' })
   const [buildings, setBuildings] = useState<BuildingsInfo | null>(null)
+  const [roads, setRoads] = useState<RoadsInfo | null>(null)
   const [nivaSettings, setNivaSettings] = useState<NivaSettings>({ lights: { low: false, bar: false }, night: false, camera: 'chase' })
   const [walk, setWalk] = useState<WalkMode>('off')
   const [plantCount, setPlantCount] = useState(0)
@@ -442,6 +446,7 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
       timezone,
       layerColors: LAYER_COLORS,
       buildingsUrl,
+      roadsUrl,
       growingPlants: grownIn(growingPlants, shownOf(features)),
       strataColors: STRATA_COLORS,
       compact: isCompact(),
@@ -452,6 +457,7 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
         if (mode !== 'off') setProbe(null)
       },
       onBuildings: setBuildings,
+      onRoads: setRoads,
       onLoading: (step) => setLoading(step),
       onStats: setStats,
       onSun: setSunInfo,
@@ -504,6 +510,7 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
     if (patch.particles !== undefined) c.setParticles(patch.particles)
     if (patch.surfaceOn !== undefined) c.setSurface(patch.surfaceOn)
     if (patch.buildingsOn !== undefined) c.setBuildings(patch.buildingsOn)
+    if (patch.roadsOn !== undefined) c.setRoads(patch.roadsOn)
     if (patch.xray !== undefined) c.setXray(patch.xray)
   }, [])
 
@@ -1224,6 +1231,8 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
                   zRange={zRange}
                   landcoverClasses={landcoverClasses}
                   buildings={buildings}
+                  roads={roads}
+                  onCars={(on) => controller.current?.setCars(on, on)}
                   onReset={() => controller.current?.resetView()}
                   onTop={() => controller.current?.topView()}
                   scenario={projectOn ? (
@@ -1436,9 +1445,9 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
         />
       )}
 
-      {(terrain.attribution || buildings?.attribution) && (
+      {(terrain.attribution || buildings?.attribution || roads?.attribution) && (
         <p className="pointer-events-none absolute right-2 top-2 z-10 rounded bg-white/70 px-1.5 py-0.5 text-[0.65rem] text-loam-600 sm:top-auto sm:bottom-1">
-          {[terrain.attribution, view?.buildingsOn !== false ? buildings?.attribution : null].filter(Boolean).join(' · ')}
+          {credits(terrain.attribution, view?.buildingsOn !== false ? buildings?.attribution : null, roads?.attribution)}
         </p>
       )}
       {ready && (
@@ -1503,13 +1512,15 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
 
 // ---- View tab -------------------------------------------------------------------
 
-function ViewTab({ view, update, terrain, zRange, landcoverClasses, buildings, onReset, onTop, scenario, growth, figures, niva }: {
+function ViewTab({ view, update, terrain, zRange, landcoverClasses, buildings, roads, onCars, onReset, onTop, scenario, growth, figures, niva }: {
   view: ViewState
   update: (patch: Partial<ViewState>) => void
   terrain: TerrainGridData
   zRange: [number, number]
   landcoverClasses: Record<string, LandcoverClassData>
   buildings: BuildingsInfo | null
+  roads: RoadsInfo | null
+  onCars: (on: boolean) => void
   onReset: () => void
   onTop: () => void
   scenario: ReactNode
@@ -1583,6 +1594,17 @@ function ViewTab({ view, update, terrain, zRange, landcoverClasses, buildings, o
               t('relief.page.view.buildings_click'),
             ].filter(Boolean).join(' ')}
           />
+        )}
+        {roads && (
+          <Toggle
+            checked={view.roadsOn}
+            onChange={(roadsOn) => update({ roadsOn })}
+            label={t('relief.page.view.roads')}
+            hint={t(view.base === 'ortho' ? 'relief.page.view.roads_hint' : 'relief.page.view.roads_photo_only')}
+          />
+        )}
+        {roads?.traffic && view.roadsOn && view.base === 'ortho' && (
+          <Toggle checked={roads.cars} onChange={onCars} label={t('relief.page.view.cars')} hint={t('relief.page.view.cars_hint')} />
         )}
         {terrain.surface && (
           <Toggle

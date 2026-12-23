@@ -34,8 +34,12 @@ import { BUDGETS } from './livingDetail.ts'
 import { hazeRange, lightQuality, QUALITY, shadowSquare, skyLight, type LightQuality, type Rgb, type SkyLight } from './atmosphere.ts'
 import { ContactShade } from './contactShade.ts'
 import { EarthCut } from './earthCut.ts'
+import { CarLayer } from './carModels.ts'
+import { RoadLayer } from './roadModels.ts'
+import type { Road } from './roads.ts'
 import { SHADED_LIGHTS } from './shadedLights.ts'
 import { SkyDome } from './skyDome.ts'
+import { OVERLAY_DECLARATIONS, OVERLAY_MIX } from './terrainShader.ts'
 import { installToneCurve } from './toneCurve.ts'
 import { PlantLayer } from './plantModels.ts'
 import { FenceLayer } from './fenceModels.ts'
@@ -43,6 +47,7 @@ import type { FenceRun } from './fences.ts'
 import { FigureLayer } from './figureModels.ts'
 import type { FigureSpot } from './figures.ts'
 import { RenderLoop } from './renderLoop.ts'
+import type { Traffic } from './traffic.ts'
 import type { RainSimulation } from './hydro.ts'
 import type { SunPosition } from './sun.ts'
 
@@ -53,6 +58,8 @@ const OVERLAY_MAX_PX = 4096
 const SCENE_READS = new Set([
   'constructor', 'frame', 'dispose', 'pick', 'pickBuilding', 'pickPlant', 'pickFigure', 'heightAt', 'groundAt',
   'cameraView', 'heading', 'walkPosition', 'loadImageTexture', 'canvasTexture', 'plantsSettled',
+  // The controller asks for the image itself, when a car is in view.
+  'updateCars', 'roadGround',
   // Run while drawing an image: they must not ask for the next one.
   'fitShadow', 'drawShadows', 'casterBox', 'setQuality',
 ])
@@ -63,6 +70,7 @@ const SCENE_READS = new Set([
 const KEEPS_SHADOWS = new Set([
   'updateWater', 'clearWater', 'updateParticles', 'updateColdMist', 'setColdAir', 'setSunTint', 'setShade', 'refreshOverlay',
   'setContourInterval', 'setBaseTexture', 'setSketch', 'setCameraView', 'topView', 'faceNorth', 'resize', 'setFlyKey', 'setWalkKey', 'updateWalk',
+  'showRoads', 'showCars', 'setRoads', 'revealRoads', 'placeRoads',
 ])
 /** The usual light, before a day and an hour are chosen: a clear morning, from the south-east. */
 const USUAL_SUN: SunPosition = { azimuth: (125 * Math.PI) / 180, altitude: (36 * Math.PI) / 180 }
@@ -124,36 +132,6 @@ export type SceneGrid = {
   zBase: number
   zMid: number
 }
-
-// The overlays of the terrain (sun, water, contours, axes and features), read
-// at grid coordinates.
-const OVERLAY_DECLARATIONS = `uniform float uContour;
-uniform sampler2D uOverlay;
-uniform sampler2D uWater;
-uniform sampler2D uSun;
-uniform sampler2D uCold;
-uniform sampler2D uShade;
-varying float vElevation;
-varying vec2 vGridUv;
-float contourLine(float value, float width) {
-  float f = abs(fract(value - 0.5) - 0.5) / max(fwidth(value), 1e-5);
-  return 1.0 - min(f / width, 1.0);
-}`
-const OVERLAY_MIX = `float openToSun = 1.0 - texture2D(uShade, vGridUv).r;
-vec4 sunTint = texture2D(uSun, vGridUv);
-diffuseColor.rgb = mix(diffuseColor.rgb, sunTint.rgb, sunTint.a);
-vec4 frost = texture2D(uCold, vGridUv);
-diffuseColor.rgb = mix(diffuseColor.rgb, frost.rgb, frost.a);
-vec4 water = texture2D(uWater, vGridUv);
-diffuseColor.rgb = mix(diffuseColor.rgb, water.rgb, water.a);
-if (uContour > 0.0) {
-  float minor = contourLine(vElevation / uContour, 0.9);
-  float major = contourLine(vElevation / (uContour * 5.0), 1.6);
-  float line = max(minor * 0.35, major * 0.7);
-  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.28, 0.2, 0.12), line);
-}
-vec4 overlay = texture2D(uOverlay, vGridUv);
-diffuseColor.rgb = mix(diffuseColor.rgb, overlay.rgb, overlay.a);`
 
 function dataTexture(data: Uint8Array, width: number, height: number): THREE.DataTexture {
   const texture = new THREE.DataTexture(data, width, height)
@@ -260,6 +238,13 @@ export class ReliefScene {
   /** Per vertex of the buildings' mesh: the index of its volume (for a click). */
   private buildingOwner: Int32Array | null = null
   private buildingsOn = true
+  /** The roads laid on the terrain, and the cars that pass on them. */
+  private roads: RoadLayer | null = null
+  private cars: CarLayer | null = null
+  private roadsOn = true
+  private carsOn = true
+  /** The bare ground under the mesh (real altitudes), when it shows the trees and roofs of the surface model. */
+  private bareGround: ((x: number, y: number) => number) | null = null
   private plants: PlantLayer | null = null
   /** The plants near the eye, branch by branch: kept from one list of plants to the next. */
   private living = new LivingPlants()
@@ -519,6 +504,7 @@ export class ReliefScene {
     this.terrain.visible = false
     this.earth.group.visible = false
     if (this.buildings) this.buildings.visible = false
+    this.revealRoads()
   }
 
   hideBlocks() {
@@ -528,6 +514,7 @@ export class ReliefScene {
     this.earth.group.visible = true
     this.blockData = null
     if (this.buildings) this.buildings.visible = this.buildingsOn
+    this.revealRoads()
   }
 
   /** The top of the block ground (exaggerated group frame) under a point in metres from the north-west corner, or null outside blocks. */
@@ -626,6 +613,7 @@ ${OVERLAY_MIX}`)
     this.world.scale.y = value
     this.placeEarth()
     this.placeBuildings()
+    this.placeRoads()
     this.placePlants()
   }
 
@@ -1176,8 +1164,82 @@ ${OVERLAY_MIX}`)
     this.buildings.geometry.computeBoundingSphere()
   }
 
-  /** Replace the mesh heights (bare terrain ↔ trees and roofs) without rebuilding. */
-  setHeights(heights: ArrayLike<number>) {
+  // ---- Roads and cars --------------------------------------------------------
+
+  /** The roads (grid metres) laid on the terrain; null or none removes them, and their cars. */
+  setRoads(roads: readonly Road[] | null) {
+    if (this.roads) {
+      this.world.remove(this.roads.mesh)
+      this.roads.dispose()
+      this.roads = null
+    }
+    if (this.cars) {
+      this.scene.remove(this.cars.group)
+      this.cars.dispose()
+      this.cars = null
+    }
+    if (!roads?.length) return
+    this.roads = new RoadLayer(roads, this.size, this.uniforms)
+    this.cars = new CarLayer()
+    this.world.add(this.roads.mesh)
+    this.scene.add(this.cars.group)
+    this.placeRoads()
+    this.revealRoads()
+  }
+
+  showRoads(on: boolean) {
+    this.roadsOn = on
+    this.revealRoads()
+  }
+
+  showCars(on: boolean) {
+    this.carsOn = on
+    this.revealRoads()
+  }
+
+  /** The relief in blocks has its own paths. */
+  private revealRoads() {
+    const on = this.roadsOn && this.terrain.visible
+    if (this.roads) this.roads.mesh.visible = on
+    if (this.cars) this.cars.group.visible = on && this.carsOn
+  }
+
+  private placeRoads() {
+    this.roads?.place((x, y) => this.roadGround(x, y), this.exaggeration)
+  }
+
+  /** The height of the ground a road lies on (above `zBase`): the drawn triangles themselves, so that it never sinks into them. */
+  private roadGround(x: number, y: number): number {
+    const g = this.grid
+    if (this.bareGround) return this.bareGround(x, y) - g.zBase
+    const positions = this.terrain.geometry.attributes.position.array as Float32Array
+    const fc = Math.min(g.cols - 1, Math.max(0, x / g.cellSize))
+    const fr = Math.min(g.rows - 1, Math.max(0, y / g.cellSize))
+    const c = Math.min(g.cols - 2, Math.floor(fc))
+    const r = Math.min(g.rows - 2, Math.floor(fr))
+    const u = fc - c
+    const v = fr - r
+    const at = (cc: number, rr: number) => positions[(rr * g.cols + cc) * 3 + 1]
+    const right = at(c + 1, r)
+    const below = at(c, r + 1)
+    if (u + v <= 1) return at(c, r) * (1 - u - v) + right * u + below * v
+    return at(c + 1, r + 1) * (u + v - 1) + below * (1 - u) + right * (1 - v)
+  }
+
+  /** The cars where they are at `now` (seconds); true when that changes the image. */
+  updateCars(traffic: Traffic, now: number): boolean {
+    if (!this.cars || !this.roads) return false
+    const { roads, exaggeration, size } = this
+    return this.roads.mesh.visible && this.cars.update(traffic.cars, now, this.camera, {
+      place: (x, y) => new THREE.Vector3(x - size.width / 2, (roads.deck(x, y) ?? this.roadGround(x, y)) * exaggeration, y - size.depth / 2),
+      sun: this.night || this.sunDirection.y < 0.02 ? null : this.sunDirection,
+      lit: this.night || this.sunDirection.y < 0.12,
+    })
+  }
+
+  /** Replace the mesh heights (bare terrain ↔ trees and roofs) without rebuilding; `bareGround` when they are not the ground's. */
+  setHeights(heights: ArrayLike<number>, bareGround: ((x: number, y: number) => number) | null = null) {
+    this.bareGround = bareGround
     const { zBase } = this.grid
     const geometry = this.terrain.geometry
     const positions = geometry.attributes.position.array as Float32Array
@@ -1191,6 +1253,7 @@ ${OVERLAY_MIX}`)
     geometry.computeVertexNormals()
     geometry.computeBoundingSphere()
     this.placeEarth()
+    this.placeRoads()
   }
 
   /**
@@ -1247,7 +1310,7 @@ ${OVERLAY_MIX}`)
         mesh.receiveShadow = true
         return
       }
-      const drawn = mesh !== this.sky.mesh && mesh.parent !== this.earth.group && !mesh.isLineSegments2
+      const drawn = mesh !== this.sky.mesh && mesh.parent !== this.earth.group && !mesh.isLineSegments2 && !mesh.userData.passing
       const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material]
       // Seen through in the X-ray view, a crown still shades the ground.
       const solid = materials.some((m) => !m.transparent || m.userData.xray?.transparent === false)
@@ -2109,6 +2172,7 @@ ${OVERLAY_MIX}`)
     if (this.onWheel) this.renderer.domElement.removeEventListener('wheel', this.onWheel)
     this.blocks?.geometry.dispose()
     this.setBuildings(null)
+    this.setRoads(null)
     this.stopWalk()
     this.setPlants(null)
     this.living.dispose()

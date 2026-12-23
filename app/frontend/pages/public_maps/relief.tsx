@@ -12,6 +12,7 @@ import { Compass } from '@/relief/Compass'
 import {
   ReliefController, type LoadingStep, type NivaInfo, type NivaKey, type PlantInfo, type RainStats, type SunDate, type SunInfo, type WalkMode,
 } from '@/relief/controller'
+import { credits } from '@/relief/credits'
 import { formatClock, formatDepth, formatDuration, formatNumber, formatVolume } from '@/relief/format'
 import { GrowthBar, PlantCard, WalkPad, useGrowthYear, useSeason } from '@/relief/GrowthControls'
 import { GROWTH_YEARS, yearsBetween, type GrowingPlantsData } from '@/relief/growth'
@@ -36,6 +37,7 @@ type Props = {
   landcoverClasses: Record<string, LandcoverClassData>
   soilModel: SoilModel
   buildingsUrl: string | null
+  roadsUrl: string | null
   /** Several variants published: the visitor switches between them (absent with one or none). */
   variants?: { id: number; name: string }[] | null
   /** The variant shown on arrival: the one the plan was showing, else the first. */
@@ -117,6 +119,7 @@ export default function PublicRelief(props: Props) {
   const [walk, setWalk] = useState<WalkMode>('off')
   const [niva, setNiva] = useState<NivaInfo>({ mode: 'off' })
   const [attribution, setAttribution] = useState<string | null>(null)
+  const [roadsAttribution, setRoadsAttribution] = useState<string | null>(null)
   const touch = useMemo(() => typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches, [])
   // Arrows slide over the terrain in the overview, Shift + arrows turn and come closer.
   useFlyKeys(controller, ready && walk === 'off' && niva.mode === 'off')
@@ -142,6 +145,7 @@ export default function PublicRelief(props: Props) {
       timezone: props.timezone,
       layerColors: LAYER_COLORS,
       buildingsUrl: props.buildingsUrl,
+      roadsUrl: props.roadsUrl,
       growingPlants: shownPlants,
       strataColors: STRATA_COLORS,
       compact: isCompact(),
@@ -150,6 +154,7 @@ export default function PublicRelief(props: Props) {
         if (next !== 'off') setPlantInfo(null)
       },
       onBuildings: (info) => setAttribution(info.attribution),
+      onRoads: (info) => setRoadsAttribution(info.attribution),
       onLoading: (step) => setLoading(step),
       onStats: setStats,
       onSun: setSunInfo,
@@ -640,9 +645,9 @@ export default function PublicRelief(props: Props) {
       {driving && touch && <NivaPad raised onKey={(key, down) => controller.current?.setNivaKey(key, down)} />}
       {walking && touch && <WalkPad raised onKey={(key, down) => controller.current?.setWalkKey(key, down)} />}
 
-      {(terrain.attribution || attribution) && (
+      {(terrain.attribution || attribution || roadsAttribution) && (
         <p className="pointer-events-none absolute bottom-0 right-1 z-10 hidden rounded bg-white/70 px-1.5 py-0.5 text-sm text-loam-600 sm:block">
-          {[terrain.attribution, attribution].filter(Boolean).join(' · ')}
+          {credits(terrain.attribution, attribution, roadsAttribution)}
         </p>
       )}
     </div>

@@ -37,6 +37,12 @@ Elk nieuw werk krijgt een taak: **na de volgende flinke regenbui het water gaan 
 
 **De echte daken, waar de regio ze meet.** In Brussel publiceert het Gewest elke maand een 3D-model van al zijn gebouwen (UrbIS): de 3D toont dan hun echte daken, met dakkapellen, terrassen en uitsprongen, in plaats van geschatte daken. Je getekende gebouw zonder dakvorm krijgt ook zijn gemeten dak. Wil je in je project een dak tonen dat nog niet bestaat (een optopping, een groendak), klik er dan op en kies **Dak instellen**; **Terug naar het echte dak** zet het terug naar het model wanneer je wilt.
 
+### De wegen, en af en toe een auto
+
+**Wegen en paden** (tabblad **Weergave**) tekent op de luchtfoto de wegen, veldwegen en paden rond het terrein, volgens OpenStreetMap. In Wallonië krijgt elke weg zijn echte breedte, opgemeten door het Gewest (PICC). De geschilderde lijnen en de korrel van het asfalt zijn getekend om het beeld leesbaar te maken: het is geen opmeting.
+
+**Af en toe rijdt er een auto voorbij** laat er op goed geluk een rijden, op ware grootte en aan de juiste kant van de weg. Zo zie je de schaal van de plek en wat je vanaf de bank of het terras zult zien, naast bomen van jaar 5 of jaar 15. Het is een simulatie, niet het echte verkeer: ga een kwartier in je tuin zitten, op het uur waarop je er het vaakst zult zijn, en luister waar de weg vandaan komt. Daar zal een dichte haag goed doen. Er rijdt niets wanneer het venster op de achtergrond staat, en op een klein scherm pas als je het zelf vraagt.
+
 ### Vandaag of het project, de hekken, het röntgenzicht
 
 Heeft je kaart een project (elementen die **gepland** zijn, andere die **weg moeten**), dan begint het tabblad **Weergave** met **Wat de 3D toont**: **Vandaag** laat weg wat nog niet bestaat (terrassen, poelen, nog te planten gewassen), **Het project** toont het en haalt weg wat moet verdwijnen. Wissel om te zien wat je grondwerken aan het reliëf veranderen. Een stap van **Presenteren** die in 3D vastgelegd is, onthoudt die keuze, voor een voor-en-na bij de klant.

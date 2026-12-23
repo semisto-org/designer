@@ -12,6 +12,8 @@
 // instant (~30 ms) or the sun hours of a day (~1-3 s).
 
 import type { Geometry } from 'geojson'
+import { layRoads, type Road, type RoadsResponse } from './roads.ts'
+import { Traffic } from './traffic.ts'
 import { buildingLayer, drawnBuildings, mergeBuildings, modelBuildings, sharesPlace, type BuildingData, type BuildingLayer, type BuildingsResponse, type BuildingVolume } from './buildings.ts'
 import { CANOPY_MAX, CANOPY_RAMP, FROST_RAMP, HYPSOMETRY, SUN_RAMP, WETNESS_RAMP, hexToRgb, ramp, type RGB } from './colors.ts'
 import { applyDesigns, downsampleCrest, downsampleDesigned, pointsAlong, ringCells, spillSurface, type Design, type Footprint, type GridPoint } from './design.ts'
@@ -170,6 +172,8 @@ export type ControllerOptions = {
   layerColors: Record<string, string>
   /** The building footprints (GET /maps/:id/relief/buildings), or null without a provider. */
   buildingsUrl: string | null
+  /** The roads around (GET /maps/:id/relief/roads), or null without a provider. */
+  roadsUrl: string | null
   /** Narrow screens get a coarser mesh. */
   compact: boolean
   onLoading?: (step: LoadingStep, progress?: number) => void
@@ -178,6 +182,7 @@ export type ControllerOptions = {
   onDesigns?: (designs: DesignSummary[]) => void
   onNiva?: (info: NivaInfo) => void
   onBuildings?: (info: BuildingsInfo) => void
+  onRoads?: (info: RoadsInfo) => void
   /** The map's plants and their growth inputs (Relief::GrowingPlants), or null. */
   growingPlants?: GrowingPlantsData | null
   /** Strata colours of the map's legend, for « Couleurs des strates ». */
@@ -210,6 +215,9 @@ export type BuildingsInfo = {
   /** From the region's 3D model, with their measured roofs. */
   modelled: number
 }
+
+/** `traffic`: a car can cross the terrain; `cars`: they pass at the moment. */
+export type RoadsInfo = { count: number; attribution: string | null; traffic: boolean; cars: boolean }
 
 /** A point of the terrain under the pointer, on the full grid. */
 export type GroundPoint = {
@@ -275,8 +283,8 @@ export class ReliefController {
   zRange: [number, number] = [0, 0]
   disposed = false
 
-  view: OverlayOptions & { base: BaseLayer; exaggeration: number; contour: number; surfaceOn: boolean; buildingsOn: boolean; particles: boolean; xray: boolean } = {
-    base: 'ortho', exaggeration: 2.5, contour: 5, axes: true, hollows: true, features: true, surfaceOn: false, buildingsOn: true, particles: true, xray: false,
+  view: OverlayOptions & { base: BaseLayer; exaggeration: number; contour: number; surfaceOn: boolean; buildingsOn: boolean; roadsOn: boolean; carsOn: boolean; particles: boolean; xray: boolean } = {
+    base: 'ortho', exaggeration: 2.5, contour: 5, axes: true, hollows: true, features: true, surfaceOn: false, buildingsOn: true, roadsOn: true, carsOn: true, particles: true, xray: false,
   }
   rain: RainSettings = { intensity: 30, duration: 60, soilState: 'normal', speed: 4, dig: true }
   sun: { mode: SunMode; date: SunDate; minutes: number } = { mode: 'off', date: 'summer', minutes: 14 * 60 }
@@ -327,6 +335,8 @@ export class ReliefController {
   private walkExaggeration: number | null = null
 
   constructor(options: ControllerOptions) {
+    // Nothing moves on its own on a phone, nor for someone who asked for calm.
+    this.view.carsOn = !options.compact && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
     this.options = options
     const t = options.terrain
     this.meta = { west: t.west, north: t.north, step: t.step, cols: t.cols, rows: t.rows, cellSizeM: t.cellSizeM }
@@ -391,6 +401,8 @@ export class ReliefController {
     // OpenStreetMap, which can take tens of seconds to answer.
     this.layoutDrawnBuildings()
     void this.loadBuildings(buildings)
+    // One question at a time to OpenStreetMap: the roads after the buildings.
+    void buildings.then(() => this.loadRoads())
   }
 
   // ---- The map's plants, year after year -------------------------------------
@@ -870,6 +882,111 @@ export class ReliefController {
     if (this.view.base === 'blocks') void this.renderBlocks()
   }
 
+  // ---- The roads, and a car now and then ---------------------------------------
+
+  private roads: Road[] = []
+  private roadsCredit: string | null = null
+  private roadsRetry: ReturnType<typeof setTimeout> | null = null
+  private traffic: Traffic | null = null
+  private trafficTimer: ReturnType<typeof setTimeout> | null = null
+  /** Seconds lived by the traffic: they stop with the window in the background. */
+  private trafficClock = 0
+  private trafficLast: number | null = null
+  /** Images drawn while a car is in view, over a few seconds. */
+  private trafficPace = { since: 0, frames: 0, slow: 0 }
+  /** Fewer images a second than this, twice in a row: the cars are not worth it on this machine. */
+  trafficMinPace = 8
+  private carsInsisted = false
+
+  /** The roads come last: the relief and the buildings do not wait for them, nor miss them. */
+  private async loadRoads(attempt = 0) {
+    const url = this.options.roadsUrl
+    if (!url || this.disposed) return
+    const response = await fetch(url, { credentials: 'same-origin', cache: 'no-cache', headers: { Accept: 'application/json' } })
+      .then((r) => (r.ok ? (r.json() as Promise<RoadsResponse>) : null))
+      .catch(() => null)
+    if (this.disposed) return
+    if (!response?.available) {
+      const retries = ReliefController.BUILDINGS_RETRIES_S
+      if ((!response || response.retry) && attempt < retries.length) {
+        this.roadsRetry = setTimeout(() => void this.loadRoads(attempt + 1), retries[attempt] * 1000)
+      }
+      return
+    }
+    this.roads = layRoads(this.meta, response)
+    if (!this.roads.length) return
+    this.roadsCredit = response.attribution.join(' · ') || null
+    this.scene?.setRoads(this.roads)
+    this.traffic = new Traffic(this.roads)
+    this.revealRoads()
+  }
+
+  setRoads(on: boolean) {
+    this.view.roadsOn = on
+    this.revealRoads()
+  }
+
+  /** `insisted`: asked for by the person, so kept even where the images come slowly. */
+  setCars(on: boolean, insisted = false) {
+    this.view.carsOn = on
+    this.carsInsisted = insisted
+    this.trafficPace = { since: 0, frames: 0, slow: 0 }
+    this.revealRoads()
+  }
+
+  /** Roads belong on the aerial photo: the analysis maps are read without them. */
+  private revealRoads() {
+    if (!this.scene || !this.roads.length) return
+    const shown = this.view.roadsOn && this.view.base === 'ortho'
+    this.scene.showRoads(shown)
+    this.scene.showCars(this.view.carsOn)
+    this.options.onRoads?.({
+      count: this.roads.length, attribution: shown ? this.roadsCredit : null,
+      traffic: !!this.traffic?.possible, cars: this.view.carsOn,
+    })
+    if (this.trafficTimer) clearTimeout(this.trafficTimer)
+    this.trafficTimer = null
+    this.trafficLast = null
+    if (shown && this.view.carsOn && this.traffic?.possible) this.driveTraffic()
+  }
+
+  /**
+   * The cars drive on a timer of their own, about thirty images a second and
+   * only for those in view: between two cars, or with the window in the
+   * background (a video call in front), the view draws nothing.
+   */
+  private driveTraffic() {
+    this.trafficTimer = null
+    const { scene, traffic } = this
+    if (!scene || !traffic) return
+    const now = performance.now() / 1000
+    const awake = !document.hidden && document.hasFocus()
+    if (awake) {
+      const step = this.trafficLast === null ? 0 : now - this.trafficLast
+      // A car never jumps after a pause: it was waiting where it stood.
+      this.trafficClock += traffic.cars.length ? Math.min(step, 0.5) : step
+      traffic.update(this.trafficClock)
+      if (scene.updateCars(traffic, this.trafficClock)) {
+        scene.loop.invalidate()
+        if (this.tooSlowForCars(now)) return this.setCars(false)
+      } else this.trafficPace.since = 0
+    }
+    this.trafficLast = awake ? now : null
+    const pause = !awake ? 1000 : traffic.cars.length ? 33 : traffic.wait(this.trafficClock) * 1000 + 5
+    this.trafficTimer = setTimeout(() => this.driveTraffic(), pause)
+  }
+
+  private tooSlowForCars(now: number): boolean {
+    const pace = this.trafficPace
+    const frames = this.scene?.loop.frames ?? 0
+    if (this.carsInsisted) return false
+    if (pace.since && now - pace.since < 3) return false
+    if (pace.since) pace.slow = (frames - pace.frames) / (now - pace.since) < this.trafficMinPace ? pace.slow + 1 : 0
+    pace.since = now
+    pace.frames = frames
+    return pace.slow >= 2
+  }
+
   /** The building under a pointer, as shown, or null. */
   buildingAt(event: { clientX: number; clientY: number }): BuildingPick | null {
     const index = this.scene?.pickBuilding(event)
@@ -939,6 +1056,8 @@ export class ReliefController {
     if (this.sunReplay.timer) clearTimeout(this.sunReplay.timer)
     if (this.blocksTimer) clearTimeout(this.blocksTimer)
     if (this.buildingsRetry) clearTimeout(this.buildingsRetry)
+    if (this.roadsRetry) clearTimeout(this.roadsRetry)
+    if (this.trafficTimer) clearTimeout(this.trafficTimer)
     this.scene?.dispose()
     this.scene = null
   }
@@ -1176,6 +1295,7 @@ export class ReliefController {
     const scene = this.scene
     if (!scene || !this.full) return
     const base = this.view.base
+    this.revealRoads()
     if (base === 'blocks') return this.renderBlocks()
     scene.hideBlocks()
     if (base === 'aspect' || base === 'wetness' || base === 'frost') {
@@ -1316,7 +1436,7 @@ export class ReliefController {
         heights[i] = covered?.[i] ? ground[i] : ground[i] + Math.max(0, this.surface[i] - original[i]) / ex
       }
     }
-    this.scene.setHeights(downsample(heights, this.full.cols, this.full.rows, this.meshFactor).heights)
+    this.scene.setHeights(downsample(heights, this.full.cols, this.full.rows, this.meshFactor).heights, this.view.surfaceOn && this.surface ? this.nivaTerrain().height : null)
   }
 
   resetView() { if (this.walkMode !== 'off') this.stopWalk(); this.scene?.resetView() }

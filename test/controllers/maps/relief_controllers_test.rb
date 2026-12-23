@@ -309,6 +309,38 @@ class Maps::ReliefControllersTest < ActionDispatch::IntegrationTest
     assert_empty response.parsed_body["buildings"]
   end
 
+  test "the roads over the terrain, with their measured edges where the region has them" do
+    stub_spw
+    Relief::TerrainImport.new(@map.create_terrain!, provider: instant_provider).call
+    layer = "https://geoservices.wallonie.be/arcgis/rest/services/PICC/MapServer/20"
+    @map.region.update!(settings: @map.region.settings.merge("roads" => { "edges" => { "url" => layer, "attribution" => "SPW, PICC" } }))
+    stub_request(:get, %r{overpass}).to_return(status: 200, body: {
+      elements: [ { type: "way", id: 9, tags: { highway: "tertiary" }, nodes: [ 1, 2 ], geometry: [ { lon: 4.9, lat: 50.34 }, { lon: 4.901, lat: 50.34 } ] } ]
+    }.to_json)
+    edges = stub_request(:get, %r{PICC/MapServer/20/query}).to_return(status: 200, body: { features: [ { geometry: { paths: [ [ [ 4.9, 50.34 ], [ 4.901, 50.34 ] ] ] } } ] }.to_json)
+    sign_in_as users(:alice)
+
+    get map_relief_path(@map), headers: inertia_headers
+    url = response.parsed_body.dig("props", "roadsUrl")
+    assert_match %r{/maps/#{@map.id}/relief/roads\?v=}, url
+    get url
+    assert_response :success
+    body = response.parsed_body
+    assert_equal [ [ "w9", "tertiary", [ 1, 2 ] ] ], body["roads"].map { |r| r.values_at("id", "kind", "nodes") }
+    assert_equal 1, body["edges"].size
+    assert_equal [ Providers::Roads::ATTRIBUTION, "SPW, PICC" ], body["attribution"]
+
+    # The edges missing, the roads still come; OpenStreetMap busy, the page asks again.
+    remove_request_stub(edges)
+    stub_request(:get, %r{PICC/MapServer/20/query}).to_return(status: 503)
+    get url
+    assert_equal [ true, 1, [] ], response.parsed_body.values_at("available", "roads", "edges").then { |a, r, e| [ a, r.size, e ] }
+    stub_request(:get, %r{overpass}).to_return(status: 429)
+    get url
+    assert_response :success
+    assert_equal [ false, true ], response.parsed_body.values_at("available", "retry")
+  end
+
   test "where the region publishes its buildings in 3D, they come along with the footprints" do
     stub_spw
     Relief::TerrainImport.new(@map.create_terrain!, provider: instant_provider).call
