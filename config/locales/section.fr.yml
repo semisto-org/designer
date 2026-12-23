@@ -49,6 +49,8 @@ fr:
     open_in_3d: "Voir en 3D"
     axis_m: "%{value} m"
     exaggeration: "Hauteurs × %{factor} pour lire les plantes"
+    stretch: "Étirer les hauteurs"
+    stretch_hint: "La coupe garde ses vraies proportions, un mètre en hauteur comme en longueur. Sur une très longue coupe, étire les hauteurs pour lire les plantes : le facteur s'affiche en bas."
     errors:
       line: "Trace une ligne d'au moins deux points, longue d'un mètre au moins."
       too_long: "Cette coupe dépasse 600 m : trace-la plus courte, à travers ce que tu veux voir."
