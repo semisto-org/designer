@@ -148,6 +148,9 @@ Rails.application.routes.draw do
   # Tile relay with cache (public, narrow: see RegionLayerTilesController).
   get "regions/:region_id/layers/:key/tiles/:z/:x/:y", to: "region_layer_tiles#show", as: :region_layer_tile,
     constraints: { z: /\d+/, x: /\d+/, y: /\d+/, key: /[a-z0-9_]+/ }, format: false
+  # Elevation tiles of a territory's maquette (signed-in, see TerrainTilesController).
+  get "terrain-tiles/:z/:x/:y", to: "terrain_tiles#show", as: :terrain_tile,
+    constraints: { z: /\d+/, x: /\d+/, y: /\d+/ }, format: false
   get "geocode", to: "geocoding#index", as: :geocode
   get "regions/locate", to: "regions#locate", as: :locate_region
   resources :maps, only: [] do

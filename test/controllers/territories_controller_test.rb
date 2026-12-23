@@ -22,6 +22,14 @@ class TerritoriesControllerTest < ActionDispatch::IntegrationTest
     stub_request(:get, "#{NOMINATIM}/lookup").with(query: hash_including(osm_ids: "R2268384")).to_return(status: 200, body: [ row ].to_json, headers: { "Content-Type" => "application/json" })
   end
 
+  test "a territory comes with the relief of its maquette" do
+    territory = make_territory(@team)
+    sign_in_as @member
+    get territory_path(territory), headers: inertia_headers
+    assert_match %r{/terrain-tiles/\{z\}/\{x\}/\{y\}\z}, props.dig("modelTerrain", "tiles")
+    assert_equal "terrarium", props.dig("modelTerrain", "encoding")
+  end
+
   test "requires sign in" do
     get territories_path
     assert_redirected_to new_session_path

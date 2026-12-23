@@ -21,6 +21,7 @@ module Providers
       maps.isric.org
       geoservices-urbis.irisnet.be ccff02.minfin.fgov.be
       geo.api.vlaanderen.be www.dov.vlaanderen.be
+      elevation-tiles-prod.s3.amazonaws.com
     ].freeze
 
     OPEN_TIMEOUT = 3

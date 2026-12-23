@@ -713,6 +713,9 @@ fr:
           - source: "Copernicus, Agence européenne pour l'environnement, ISRIC"
             use: "Hors des régions équipées : relief (Copernicus DEM GLO-30), occupation du sol (Corine Land Cover), Natura 2000 et estimations du sol (SoilGrids)."
             licence: "Copernicus DEM : © DLR e.V. 2010-2014 et © Airbus Defence and Space GmbH 2014-2018, fourni sous COPERNICUS par l'Union européenne et l'ESA. EEA : réutilisation avec mention. SoilGrids : CC BY 4.0."
+          - source: "Terrain Tiles (Mapzen, Tilezen)"
+            use: "Relief de la maquette d'une commune, dans le module Territoire."
+            licence: "Données ouvertes (EU-DEM © Copernicus, SRTM © NASA et autres). La source est citée sur la carte."
           - source: "OpenStreetMap"
             use: "Données du fond de carte."
             licence: "ODbL. © les contributrices et contributeurs d'OpenStreetMap."
@@ -732,7 +735,7 @@ fr:
         cta: "Ouvrir une discussion"
         url: "https://github.com/semisto-org/designer/issues"
     legal:
-      updated_on: "12 décembre 2026"
+      updated_on: "23 décembre 2026"
       privacy:
         title: "Politique de confidentialité"
         lead: "Ce que Semisto Terranova collecte, pourquoi, qui l'héberge, combien de temps nous le gardons, et comment exercer vos droits."
@@ -818,7 +821,7 @@ fr:
               - "Billit (Belgique) : uniquement pour les entreprises belges qui donnent leur numéro de TVA, émission de la facture légale et envoi par le réseau Peppol ou par e-mail (nom, adresse de facturation, numéro de TVA, e-mail, montants)."
               - "Magnific (Espagne), et Google pour le modèle d'image : uniquement si vous utilisez « Mettre en image »."
               - "Pl@ntNet (France) : uniquement si vous demandez l'identification d'une plante par photo."
-              - "Les services de cartographie et de données publiques (par exemple le Service public de Wallonie, Urbis, Digitaal Vlaanderen, le SPF Finances, l'IGN, geoportail.lu, l'Agence européenne pour l'environnement, ISRIC, Copernicus, OpenFreeMap, OpenStreetMap, l'IRM, MET Norway, GBIF, Géorisques) : pour afficher les fonds de carte et les couches, et pour lire votre terrain (relief, sol, climat, cadastre, règles), ils reçoivent la zone affichée ou les coordonnées du terrain, et l'adresse IP de votre navigateur ou de notre serveur. Ils ne reçoivent ni votre nom ni votre adresse e-mail."
+              - "Les services de cartographie et de données publiques (par exemple le Service public de Wallonie, Urbis, Digitaal Vlaanderen, le SPF Finances, l'IGN, geoportail.lu, l'Agence européenne pour l'environnement, ISRIC, Copernicus, Terrain Tiles sur Amazon Web Services, OpenFreeMap, OpenStreetMap, l'IRM, MET Norway, GBIF, Géorisques) : pour afficher les fonds de carte et les couches, et pour lire votre terrain (relief, sol, climat, cadastre, règles), ils reçoivent la zone affichée ou les coordonnées du terrain, et l'adresse IP de votre navigateur ou de notre serveur. Ils ne reçoivent ni votre nom ni votre adresse e-mail."
               - "La recherche d'adresse (Nominatim, d'OpenStreetMap, et Photon, de Komoot, en secours ; en Wallonie d'abord le registre des adresses du Service public de Wallonie, en France la Base Adresse Nationale) : elle reçoit, depuis notre serveur, le texte que vous tapez pour trouver votre terrain, ou l'adresse que votre assistant IA cherche."
             outro: "Reçoivent aussi vos données, en tant que responsables de leur propre traitement : Google ou Apple, si vous vous connectez par leur intermédiaire ; votre assistant IA, si vous le connectez ; les personnes avec qui vous partagez une carte. Au sein de Semisto, seules les personnes qui en ont besoin y ont accès : l'équipe peut se connecter à votre compte pour résoudre un problème que vous lui signalez ou un abus, pour une heure au plus ; chaque accès est journalisé avec son motif. Pendant la phase de lancement, l'équipe reçoit aussi une copie des e-mails que le service vous envoie, jamais celle des liens et codes de connexion, pour vérifier qu'ils sont justes et utiles (notre intérêt légitime) ; ces copies suivent la durée de conservation de vos échanges avec nous. Nous ne communiquons des données aux autorités que si la loi nous y oblige."
           - title: "Vos données quittent-elles l'Union européenne ?"

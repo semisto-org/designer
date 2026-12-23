@@ -144,7 +144,12 @@ export type TerritoryShowProps = {
   relief: TerritoryReliefState
   verification: VerificationCounts
   summary: NotebookSummary
+  /** The relief of the « maquette » (Providers::TerrainTiles), null when off. */
+  modelTerrain: ModelTerrain | null
 }
+
+/** Elevation tiles relayed by the server, for MapLibre's 3D terrain. */
+export type ModelTerrain = { tiles: string; encoding: 'terrarium' | 'mapbox'; maxZoom: number; attribution: string }
 
 export type VerificationCounts = { waiting: number; toVisit: number; unassigned: number; confirmed: number; seen: number; desk: number }
 

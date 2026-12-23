@@ -66,6 +66,7 @@
     "jspdf": "^4.2.1",
     "lib0": "^0.2.119",
     "lucide-react": "^1.51.0",
+    "maplibre-contour": "^0.2.0",
     "maplibre-gl": "^6.12.0",
     "modern-screenshot": "^4.7.0",
     "pdfjs-dist": "^6.4.299",

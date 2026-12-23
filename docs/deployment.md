@@ -138,6 +138,8 @@ Every night, the backup sends the files it does not have yet and never replaces 
 | `BUILDINGS_PROVIDER` | `overpass` (default) or `none`: OpenStreetMap building footprints, as volumes in the 3D view. |
 | `OVERPASS_URL` | Optional: another Overpass server (default: the public instance, responses cached for a month). |
 | `MAP_RELAY_EXTRA_HOSTS` | Optional: layer servers other than `geoservices.wallonie.be`. |
+| `TERRAIN_TILES_PROVIDER` | `terrarium` (default) or `none`: coarse elevation tiles for a territory's maquette, relayed and cached by the server. |
+| `TERRAIN_TILES_URL` | Optional: another `{z}/{x}/{y}` template of terrarium tiles (add its host to `MAP_RELAY_EXTRA_HOSTS`). |
 
 ### Plant catalogue
 

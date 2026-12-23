@@ -43,6 +43,8 @@ module Mcp
           properties_by_kind: TerritoryItem::SCHEMA.transform_values { |schema| schema_keys(schema) },
           rules: t("notes.territory_rules"),
           url: territory_url(territory),
+          # The commune in relief among its neighbours, to show in a meeting.
+          model_url: "#{territory_url(territory)}?view=model",
           notebook_urls: { working: "#{territory_url(territory)}/notebook", public: "#{territory_url(territory)}/notebook?version=public" },
           confirmations_url: "#{territory_url(territory)}/confirmations",
           tour_url: "#{territory_url(territory)}/confirmations?view=tour",

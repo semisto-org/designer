@@ -701,6 +701,9 @@ nl:
           - source: "Copernicus, Europees Milieuagentschap, ISRIC"
             use: "Buiten de uitgeruste regio's: reliëf (Copernicus DEM GLO-30), bodemgebruik (Corine Land Cover), Natura 2000 en bodemschattingen (SoilGrids)."
             licence: "Copernicus DEM: © DLR e.V. 2010-2014 en © Airbus Defence and Space GmbH 2014-2018, geleverd onder COPERNICUS door de Europese Unie en ESA. EEA: hergebruik met vermelding. SoilGrids: CC BY 4.0."
+          - source: "Terrain Tiles (Mapzen, Tilezen)"
+            use: "Reliëf van de maquette van een gemeente, in de module Grondgebied."
+            licence: "Open data (EU-DEM © Copernicus, SRTM © NASA en andere). De bron staat op de kaart vermeld."
           - source: "OpenStreetMap"
             use: "Gegevens van de achtergrondkaart."
             licence: "ODbL. © de bijdragers van OpenStreetMap."
@@ -720,7 +723,7 @@ nl:
         cta: "Een discussie openen"
         url: "https://github.com/semisto-org/designer/issues"
     legal:
-      updated_on: 12 december 2026
+      updated_on: 23 december 2026
       privacy:
         title: Privacybeleid
         lead: Wat Semisto Terranova verzamelt, waarom, wie het host, hoe lang we het bewaren en hoe je je rechten uitoefent.
@@ -806,7 +809,7 @@ nl:
               - "Billit (België): alleen voor Belgische ondernemingen die hun btw-nummer opgeven, uitreiking van de wettelijke factuur en verzending via het Peppol-netwerk of per e-mail (naam, factuuradres, btw-nummer, e-mail, bedragen)."
               - "Magnific (Spanje), en Google voor het beeldmodel: alleen als je « In beeld brengen » gebruikt."
               - "Pl@ntNet (Frankrijk): alleen als je vraagt een plant via een foto te identificeren."
-              - "De cartografische diensten en diensten met openbare gegevens (bijvoorbeeld de Service public de Wallonie, Urbis, Digitaal Vlaanderen, de FOD Financiën, het IGN, geoportail.lu, het Europees Milieuagentschap, ISRIC, Copernicus, OpenFreeMap, OpenStreetMap, het KMI, MET Norway, GBIF, Géorisques): om de achtergrondkaarten en de lagen te tonen en om je terrein te lezen (reliëf, bodem, klimaat, kadaster, regels), ontvangen ze de getoonde zone of de coördinaten van het terrein, en het IP-adres van je browser of van onze server. Ze ontvangen noch je naam noch je e-mailadres."
+              - "De cartografische diensten en diensten met openbare gegevens (bijvoorbeeld de Service public de Wallonie, Urbis, Digitaal Vlaanderen, de FOD Financiën, het IGN, geoportail.lu, het Europees Milieuagentschap, ISRIC, Copernicus, Terrain Tiles op Amazon Web Services, OpenFreeMap, OpenStreetMap, het KMI, MET Norway, GBIF, Géorisques): om de achtergrondkaarten en de lagen te tonen en om je terrein te lezen (reliëf, bodem, klimaat, kadaster, regels), ontvangen ze de getoonde zone of de coördinaten van het terrein, en het IP-adres van je browser of van onze server. Ze ontvangen noch je naam noch je e-mailadres."
               - "Het zoeken naar adressen (Nominatim, van OpenStreetMap, en Photon, van Komoot, als reserve; in Wallonië eerst het adressenregister van de Service public de Wallonie, in Frankrijk de Base Adresse Nationale): het ontvangt vanaf onze server de tekst die je typt om je terrein te vinden, of het adres dat je AI-assistent zoekt."
             outro: "Ontvangen ook je gegevens, als verantwoordelijken voor hun eigen verwerking: Google of Apple, als je je via hen aanmeldt; je AI-assistent, als je hem koppelt; de personen met wie je een kaart deelt. Binnen Semisto hebben alleen de personen die het nodig hebben er toegang toe: het team kan zich op je account aanmelden om een probleem op te lossen dat je meldt of een misbruik aan te pakken, gedurende hoogstens een uur; elke toegang wordt met de reden ervan gelogd. Tijdens de lanceringsfase ontvangt het team ook een kopie van de e-mails die de dienst je stuurt, nooit die van de aanmeldlinks en -codes, om na te gaan of ze juist en nuttig zijn (ons gerechtvaardigd belang); deze kopieën volgen de bewaartermijn van je contacten met ons. We geven alleen gegevens door aan de autoriteiten als de wet ons daartoe verplicht."
           - title: Verlaten je gegevens de Europese Unie?
