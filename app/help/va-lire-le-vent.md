@@ -34,4 +34,6 @@ Sous la rose, **Ajouter le vent dominant comme secteur** et **Ajouter la bise de
 
 Sélectionne un arbre ou un arbuste : sa fiche dit, pour chaque vent, s'il est **à l'abri** derrière une haie, un brise-vent ou un mur, ou **exposé**. Un abri protège environ **dix fois sa hauteur** du côté opposé au vent : une haie de 3 m abrite jusqu'à 30 m. Une haie compte à la hauteur qu'elle a **aujourd'hui** : un brise-vent fait 3 à 4 m cinq ans après sa plantation, et une haie encore en projet n'abrite rien tant qu'elle n'est pas en terre. La fiche dit alors vers quelle année elle commencera à abriter l'arbre. Si un fruitier à floraison précoce est exposé à la bise, déplace-le ou plante une haie de ce côté.
 
+En attendant que la haie pousse, une **haie sèche** abrite dès le premier jour : des branches de taille couchées entre deux rangées de piquets. Tu la trouves dans la bibliothèque, sous **Structures**, et tu lui donnes sa hauteur et sa largeur. Elle s'affaisse en pourrissant : recharge-la chaque hiver. Va voir après quelques mois qui s'y est installé, troglodyte ou hérisson.
+
 [Ouvrir le panneau Secteurs](action:panel/sectors)

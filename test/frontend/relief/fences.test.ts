@@ -59,3 +59,13 @@ test("a climber's supports stand with the fences: a line, a pergola's outline, a
   assert.equal(runs[2].points.length, 1)
   assert.equal(spotsAlong(runs[2].points, FENCE_STYLES[runs[2].type].postSpacing).length, 1, 'one post')
 })
+
+test('a dead hedge stands as a mass of branches as wide as it is drawn, not as a single wire', () => {
+  const runs = fenceRuns(meta, [
+    { geometry: { type: 'LineString', coordinates: [at(10, 10), at(30, 10)] }, properties: { id: 1, kind: 'dead_hedge', height_m: 1.4, width_m: 1 } },
+  ])
+  assert.ok(runs.length > 1)
+  assert.ok(runs.every((run) => run.type === 'dead_hedge' && run.height <= 1.4))
+  const ys = runs.map((run) => run.points[0].y)
+  assert.ok(Math.max(...ys) - Math.min(...ys) > 0.4 && Math.max(...ys) - Math.min(...ys) <= 1.01)
+})

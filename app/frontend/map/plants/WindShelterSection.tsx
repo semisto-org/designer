@@ -14,7 +14,7 @@ type Exposure = { type: 'wind' | 'cold_wind'; fromDeg: number; toDeg: number; se
 
 const capitalized = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
 
-const SHELTER_KINDS = ['sector', 'hedge', 'windbreak', 'existing_hedge', 'wall', 'hedge_bank']
+const SHELTER_KINDS = ['sector', 'hedge', 'windbreak', 'existing_hedge', 'wall', 'hedge_bank', 'dead_hedge']
 
 /**
  * « À l'abri du vent ? » on a tree's sheet: for each wind of the place (the

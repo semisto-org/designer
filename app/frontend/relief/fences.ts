@@ -13,7 +13,7 @@ export const FENCE_TYPES: readonly FenceType[] = ['wire_mesh', 'electric', 'wood
 /** A climber's support (« Support de grimpante »), drawn with the fences. */
 export type SupportType = 'concrete_mesh' | 'trellis' | 'wires' | 'pergola' | 'post' | 'arch'
 export const SUPPORT_TYPES: readonly SupportType[] = ['concrete_mesh', 'trellis', 'wires', 'pergola', 'post', 'arch']
-type RunType = FenceType | `support_${SupportType}`
+type RunType = FenceType | `support_${SupportType}` | 'dead_hedge'
 
 type XY = { x: number; y: number }
 
@@ -47,6 +47,8 @@ const WOOD = '#8b6a45'
 const CHESTNUT = '#9a7650'
 const TAPE = '#f3efcf'
 const RUST = '#8a5a3c'
+const BRUSH = '#7a5f45'
+const BRUSH_LIGHT = '#94785a'
 
 export const FENCE_STYLES: Record<RunType, FenceStyle> = {
   wire_mesh: {
@@ -74,6 +76,12 @@ export const FENCE_STYLES: Record<RunType, FenceStyle> = {
     postSpacing: 3, postWidth: 0.08, postColor: WOOD,
     strands: [0.25, 0.5, 0.75, 1].map((at) => ({ at, thickness: 0.02, color: STEEL })),
     panel: null, slats: null,
+  },
+  // A dead hedge: two rows of stakes, prunings laid between them (one run a row, one of brushwood in the middle).
+  dead_hedge: {
+    postSpacing: 1, postWidth: 0.07, postColor: WOOD,
+    strands: [0.12, 0.3, 0.46, 0.63, 0.8, 0.94].map((at, i) => ({ at, thickness: 0.07, color: i % 2 ? BRUSH_LIGHT : BRUSH })),
+    panel: { color: BRUSH, opacity: 0.55 }, slats: null,
   },
   // A climber's supports: a rusty concrete mesh, a wooden trellis, wires
   // between posts, a pergola's heavy posts and beam, a post, an arch.
@@ -125,7 +133,8 @@ type Feature = { geometry?: Geometry | null; properties?: Record<string, unknown
 /**
  * The fences among the map's elements: each « Clôture » line, each
  * paddock whose card names its fence (around its outline), and each
- * climber's support (« Support de grimpante »). An element
+ * climber's support (« Support de grimpante »), and the stakes and
+ * brushwood of a dead hedge (« Haie sèche »). An element
  * rejected, still an AI's draft or taken away stands no fence.
  */
 export function fenceRuns(meta: GridMeta, features: readonly Feature[]): FenceRun[] {
@@ -151,6 +160,22 @@ export function fenceRuns(meta: GridMeta, features: readonly Feature[]): FenceRu
       })
       continue
     }
+    if (kind === 'dead_hedge') {
+      const line = geometry.type === 'LineString' ? geometry.coordinates : []
+      const points = line.filter((p) => Array.isArray(p) && p.length >= 2).map((p) => toGrid(meta, p))
+      if (points.length < 2) continue
+      const size = (key: string, max: number, usual: number) => {
+        const typed = Number(props[key])
+        return Number.isFinite(typed) && typed > 0 ? Math.min(max, typed) : usual
+      }
+      const height = size('height_m', 2.5, 1.2)
+      const half = size('width_m', 3, 0.8) / 2
+      const id = props.id ?? runs.length
+      runs.push({ id: `${id}-0`, type: 'dead_hedge', height, points: beside(points, -half) })
+      runs.push({ id: `${id}-1`, type: 'dead_hedge', height: height * 0.92, points })
+      runs.push({ id: `${id}-2`, type: 'dead_hedge', height, points: beside(points, half) })
+      continue
+    }
     if (kind === 'fence') {
       lines = geometry.type === 'LineString' ? [geometry.coordinates]
         : geometry.type === 'MultiLineString' ? geometry.coordinates
@@ -169,6 +194,22 @@ export function fenceRuns(meta: GridMeta, features: readonly Feature[]): FenceRu
     })
   }
   return runs
+}
+
+/** The line moved `offset` metres to its right, its corners mitred (never past twice the offset). */
+export function beside(points: readonly XY[], offset: number): XY[] {
+  const normals = points.slice(1).map((b, i) => {
+    const a = points[i]
+    const length = Math.hypot(b.x - a.x, b.y - a.y) || 1
+    return { x: -(b.y - a.y) / length, y: (b.x - a.x) / length }
+  })
+  return points.map((p, i) => {
+    const before = normals[Math.max(0, i - 1)]
+    const after = normals[Math.min(normals.length - 1, i)]
+    const [x, y] = [before.x + after.x, before.y + after.y]
+    const reach = Math.max(1, (x * x + y * y) / 2)
+    return { x: p.x + (x / reach) * offset, y: p.y + (y / reach) * offset }
+  })
 }
 
 /** Length of a line, in metres. */

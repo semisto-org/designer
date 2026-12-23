@@ -206,14 +206,29 @@ module Sun
       end
 
       def plant_obstacles(date)
-        growing[:plants].reject { _1[:draft] }.filter_map do |row|
+        growing[:plants].reject { _1[:draft] }.flat_map do |row|
           size = Relief::GrowingPlants.size_at(row, target: date, today: @today)
-          next unless size && size[:height].to_f > MIN_POINT_M
+          next [] unless size && size[:height].to_f > MIN_POINT_M
 
-          x, y = xy(row)
-          Obstacle.new(id: row[:id], name: row[:ownName] || row[:name], kind: row[:existing] ? "existing_tree" : "plant", x:, y:,
-                       radius: [ size[:spread].to_f / 2, 0.2 ].max, top: size[:height].to_f, leafy_only: row[:foliage].blank? || row[:foliage] == "deciduous")
+          spots, radius = crown_spots(row, size[:spread].to_f)
+          spots.map do |x, y|
+            Obstacle.new(id: row[:id], name: row[:ownName] || row[:name], kind: row[:existing] ? "existing_tree" : "plant", x:, y:,
+                         radius:, top: size[:height].to_f, leafy_only: row[:foliage].blank? || row[:foliage] == "deciduous")
+          end
         end
+      end
+
+      # A crown is a disc at the plant's foot; an espalier, a thin screen along its wires.
+      def crown_spots(row, spread)
+        x, y = xy(row)
+        depth = PlantGrowth::Curve::ESPALIER_DEPTH / 2
+        return [ [ [ x, y ] ], [ spread / 2, 0.2 ].max ] unless row[:training] == "espalier" && spread / 2 > depth
+
+        angle = (row[:bearing] || PlantGrowth::Curve::ESPALIER_BEARING) * Math::PI / 180
+        reach = spread / 2 - depth
+        steps = (reach / depth).ceil
+        spots = (-steps..steps).map { |i| [ x + Math.sin(angle) * reach * i / steps, y + Math.cos(angle) * reach * i / steps ] }
+        [ spots, depth ]
       end
 
       def hedge_obstacles(date)

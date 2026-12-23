@@ -90,3 +90,15 @@ test('in December a deciduous tree is bare: only the evergreens and the trees ke
   assert.equal(leafyOn(tree, 'december', -33), true)
   assert.equal(leafyOn(tree, 'june', -33), false)
 })
+
+test('an espalier stays at the size pruning keeps, and its shadow is a thin band when the sun is along its wires', () => {
+  const pear: GrowingPlant = { ...walnut, training: 'espalier', kept: { height: 2, width: 5 }, bearing: 0 }
+  const size = plantSizeAt(pear, 30)!
+  assert.ok(size.height <= 2 && size.spread <= 5)
+  const width = (bearing: number) => {
+    const lng = JSON.stringify(crownShadow([4.92, 50.5], { ...pear, bearing }, size, 'june')).match(/-?\d+\.\d+/g)!.map(Number).filter((n) => n < 10)
+    return (Math.max(...lng) - Math.min(...lng)) * 111_320 * Math.cos((50.5 * Math.PI) / 180)
+  }
+  assert.ok(width(0) < 1.5, 'wires north to south: noon sun runs along them')
+  assert.ok(width(90) > 4, 'wires east to west: the whole width shades')
+})

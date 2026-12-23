@@ -1,7 +1,9 @@
 # Plants and patches drawn on a map are MapFeatures of the "plants" layer:
 #   - kind "plant": a Point, properties { species_id, variety_id, planted_on,
-#     planted_on_precision, training } (pollard | coppice | chop_and_drop, optional: how a tree or a
-#     bush is kept, left free when absent), succession (support | productive, optional: what the
+#     planted_on_precision, training } (pollard | coppice | chop_and_drop | espalier, optional: how a tree or a
+#     bush is kept, left free when absent), with it kept_height and kept_width (m, optional: the
+#     size pruning holds it to) and espalier_bearing (degrees from north, 0-179, optional: the
+#     direction an espalier's wires run in), succession (support | productive, optional: what the
 #     plant is for in the forest garden's succession, else its palette role says), support_until
 #     (optional: the year after planting when a support plant gives way and is removed), and for
 #     a grafted fruit tree graft_form
@@ -21,8 +23,14 @@ module PlantableFeature
   PATCH = "patch"
   # How a tree or a bush is kept when it is not left free: cut back to a head
   # on its trunk (« trogne »), to the ground (« cépée »), or hard every year
-  # and left at its foot as mulch (« couper-déposer », a support plant).
-  TRAININGS = %w[pollard coppice chop_and_drop].freeze
+  # and left at its foot as mulch (« couper-déposer », a support plant), or
+  # trained flat along wires or a wall (« palissé »).
+  TRAININGS = %w[pollard coppice chop_and_drop espalier].freeze
+  # The height and width (m) pruning holds a trained plant to: they replace
+  # the usual ones of its training everywhere it is drawn.
+  KEPT_KEYS = %w[kept_height kept_width].freeze
+  KEPT_RANGE = (0.3..20.0)
+  ESPALIER_BEARINGS = (0..179)
   # What a plant is for as the forest garden grows: a support plant (nitrogen
   # fixer, pioneer, biomass) builds the soil and shelters, then gives way to
   # the productive ones.
@@ -73,6 +81,18 @@ module PlantableFeature
   def plant_variety_id = integer_property("variety_id")
 
   def plant_training = properties["training"].presence
+
+  # The size pruning holds a trained plant to (m), or nil when nobody set one.
+  def plant_kept
+    kept = properties.slice(*KEPT_KEYS).compact_blank
+    return nil if kept.empty? || plant_training.nil?
+    { height: kept["kept_height"]&.to_f, width: kept["kept_width"]&.to_f }
+  end
+
+  # The direction an espalier's wires run in (degrees from north), nil when nobody said.
+  def espalier_bearing
+    properties["espalier_bearing"] if plant_training == "espalier"
+  end
 
   # A support plant: its sheet says so, else its species' palette role does.
   def support_plant?(palette_role = nil)
@@ -142,6 +162,16 @@ module PlantableFeature
       props.delete("planted_on_precision") if props["planted_on"].blank? || props["planted_on_precision"].blank?
       # Free is the default: no key.
       props.delete("training") if props["training"].blank? || props["training"] == "free"
+      # What pruning holds it to goes away with its training.
+      KEPT_KEYS.each do |key|
+        raw = props[key].to_s.tr(",", ".")
+        if raw.blank? || props["training"].nil? then props.delete(key)
+        elsif raw.match?(/\A\d+(\.\d+)?\z/) then props[key] = raw.to_f.round(2)
+        end
+      end
+      if props["espalier_bearing"].blank? || props["training"] != "espalier" then props.delete("espalier_bearing")
+      elsif props["espalier_bearing"].to_s.match?(/\A\d+(\.0+)?\z/) then props["espalier_bearing"] = props["espalier_bearing"].to_i % 180
+      end
       props.delete("succession") if props["succession"].blank?
       if props["support_until"].blank?
         props.delete("support_until")
@@ -189,6 +219,13 @@ module PlantableFeature
         errors.add(:properties, :invalid)
       end
       errors.add(:properties, :invalid) if plant_training && !TRAININGS.include?(plant_training)
+      KEPT_KEYS.each do |key|
+        next unless properties.key?(key)
+        errors.add(:properties, :invalid) unless properties[key].is_a?(Numeric) && KEPT_RANGE.cover?(properties[key])
+      end
+      if properties.key?("espalier_bearing")
+        errors.add(:properties, :invalid) unless properties["espalier_bearing"].is_a?(Integer) && ESPALIER_BEARINGS.cover?(properties["espalier_bearing"])
+      end
       errors.add(:properties, :invalid) if properties["succession"] && !SUCCESSIONS.include?(properties["succession"])
       if properties.key?("support_until")
         errors.add(:properties, :invalid) unless properties["support_until"].is_a?(Integer) && SUPPORT_YEARS.cover?(properties["support_until"])

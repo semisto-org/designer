@@ -64,6 +64,7 @@ kinds:
   playground: { per: m2, hours: 0.2, season: any }
   fence: { per: m, hours: 0.3, season: any }
   hedge: { per: m, hours: 0.6, season: dormant }
+  dead_hedge: { per: m, hours: 0.5, season: dormant }
   windbreak: { per: m, hours: 0.6, season: dormant }
   # Animals.
   paddock: { per: m2, hours: 0.01, season: any }

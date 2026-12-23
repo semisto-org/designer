@@ -8,7 +8,7 @@
 // import this file.
 
 import * as THREE from 'three'
-import { seasonLook, sizeAt, sizeJitter, type PlantStrata, type ScenePlant } from './growth.ts'
+import { plantHeading, seasonLook, sizeAt, sizeJitter, type PlantStrata, type ScenePlant } from './growth.ts'
 import { barkColor, flowerColor, fruitColor } from './plantLook.ts'
 import { ATLAS_CELL, ATLAS_COLUMNS, ATLAS_ROWS, paintAtlas } from './livingAtlas.ts'
 import { DetailGovernor, drawnSize, LEVELS, modelRequest, shareDetail, type Level, type ModelRequest } from './livingDetail.ts'
@@ -82,7 +82,7 @@ export class LivingPlants {
   private hidden = new Uint8Array()
   private levels: Int8Array = new Int8Array()
   private pixels = new Float32Array()
-  /** Per plant, for the year shown: middle, height and radius (0: not there). */
+  /** Per plant, for the year shown: middle, height, radius and half its depth (0 high: not there). */
   private places = new Float32Array()
   private requests: (ModelRequest | null)[] = []
   private paints: (Record<Paint, [number, number, number]> | null)[] = []
@@ -108,7 +108,7 @@ export class LivingPlants {
     this.hidden = new Uint8Array(plants.length)
     this.levels = new Int8Array(plants.length).fill(-1)
     this.pixels = new Float32Array(plants.length)
-    this.places = new Float32Array(plants.length * 5)
+    this.places = new Float32Array(plants.length * 6)
     this.requests = plants.map(() => null)
     this.paints = plants.map(() => null)
     this.state = null
@@ -145,17 +145,18 @@ export class LivingPlants {
     const { x0, z0, zBase, exaggeration } = state.frame
     this.plants.forEach((plant, i) => {
       const size = this.sizeOf(plant)
-      const at = i * 5
+      const at = i * 6
       if (!size) {
         this.places[at + 3] = 0
         return
       }
-      const { height, radius } = drawnSize(plant, size)
+      const { height, radius, depth } = drawnSize(plant, size)
       this.places[at] = plant.x - x0
       this.places[at + 1] = (this.altitudes[i] - zBase) * exaggeration
       this.places[at + 2] = plant.y - z0
       this.places[at + 3] = height
       this.places[at + 4] = radius
+      this.places[at + 5] = depth
     })
   }
 
@@ -197,7 +198,7 @@ export class LivingPlants {
     const sphere = new THREE.Sphere()
     const perPixel = height / (2 * Math.tan((camera.fov * Math.PI) / 360))
     for (let i = 0; i < this.plants.length; i++) {
-      const at = i * 5
+      const at = i * 6
       const tall = places[at + 3]
       pixels[i] = 0
       if (!tall || !budget) continue
@@ -265,11 +266,11 @@ export class LivingPlants {
     const up = new THREE.Vector3(0, 1, 0)
     const buffers = PAINTS.map((name) => mesh.geometry.getAttribute(name) as THREE.InstancedBufferAttribute)
     crowd.forEach((i, slot) => {
-      const at = i * 5
+      const at = i * 6
       const wide = this.places[at + 4] / spec.radius
       position.set(this.places[at], this.places[at + 1], this.places[at + 2])
-      turn.setFromAxisAngle(up, (this.plants[i].seed % 360) * (Math.PI / 180))
-      matrix.compose(position, turn, scale.set(wide, this.places[at + 3] / spec.height, wide))
+      turn.setFromAxisAngle(up, plantHeading(this.plants[i]))
+      matrix.compose(position, turn, scale.set(wide, this.places[at + 3] / spec.height, this.places[at + 5] / spec.radius))
       mesh.setMatrixAt(slot, matrix)
       const paint = (this.paints[i] ??= this.paintOf(i))
       PAINTS.forEach((name, k) => buffers[k].setXYZ(slot, ...paint[name]))

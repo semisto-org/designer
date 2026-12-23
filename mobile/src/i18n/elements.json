@@ -481,6 +481,14 @@
         "pickable": true,
         "icon": "trees"
       },
+      "dead_hedge": {
+        "geometries": [
+          "LineString"
+        ],
+        "color": "#8b5e3c",
+        "pickable": true,
+        "icon": "logs"
+      },
       "windbreak": {
         "geometries": [
           "LineString"

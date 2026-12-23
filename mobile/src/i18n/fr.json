@@ -1133,6 +1133,7 @@
     "crown_pollard": "en trogne",
     "crown_coppice": "en cépée",
     "crown_chop_and_drop": "coupée chaque année",
+    "crown_espalier": "palissé",
     "planted_on": "Planté le %{date}",
     "planted_in": "Planté en %{year}",
     "planted_unknown": "En terre, date de plantation inconnue",
@@ -1143,14 +1144,29 @@
     "unmark": "Annuler",
     "planted": "Plant marqué comme planté.",
     "training": "Conduite",
-    "training_hint": "Une trogne, une cépée ou une plante coupée chaque année reste plus petite qu'un arbre libre : la vue 3D et l'ombre en tiennent compte.",
+    "training_hint": "Une trogne, une cépée, un palissé ou une plante coupée chaque année reste plus petit qu'un arbre libre : la vue 3D et l'ombre en tiennent compte.",
     "trainings": {
       "free": "Libre",
       "pollard": "En trogne (taillé en tête)",
       "coppice": "En cépée (recépé au pied)",
-      "chop_and_drop": "Couper-déposer (coupée chaque année, laissée au pied des fruitiers)"
+      "chop_and_drop": "Couper-déposer (coupée chaque année, laissée au pied des fruitiers)",
+      "espalier": "Palissé (à plat, le long de fils ou d'un mur)"
     },
     "crown_graft": "greffé, vigueur %{vigor}",
+    "kept": {
+      "title": "Tenu par la taille",
+      "kept_height": "Hauteur tenue (m)",
+      "kept_width": "Largeur tenue (m)",
+      "value_kept_height": "%{value} m de haut",
+      "value_kept_width": "%{value} m de large",
+      "hint": "La taille que tu lui laisses d'une coupe à l'autre. La couronne sur le plan, l'ombre et la 3D ne la dépassent pas. Vide : la taille habituelle de cette conduite.",
+      "bearing": "Direction des fils (degrés)",
+      "bearing_hint": "0 : du nord au sud. 90 : d'est en ouest, face au soleil.",
+      "align": "Suivre le mur ou la clôture le plus proche",
+      "no_support": "Aucun mur, clôture ni support à moins de 5 m.",
+      "invite": "Dehors, mesure la largeur juste avant la prochaine taille : c'est elle qui compte.",
+      "invite_espalier": "Dehors, tends une ficelle là où passeront les fils, et regarde quand le soleil l'éclaire."
+    },
     "succession": "Rôle dans la succession",
     "succession_hint": "Une plante de soutien (fixatrice d'azote, pionnière, plante à biomasse) nourrit le sol et abrite les jeunes fruitiers, puis leur laisse la place. Sur la carte, elle est hachurée.",
     "successions": {
@@ -1534,6 +1550,7 @@
       "playground": "Aire de jeux",
       "fence": "Clôture",
       "hedge": "Haie à planter",
+      "dead_hedge": "Haie sèche",
       "windbreak": "Brise-vent",
       "paddock": "Parc à animaux",
       "poultry_house": "Poulailler",

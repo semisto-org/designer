@@ -156,7 +156,7 @@ class McpFeatureUpdatesTest < ActionDispatch::IntegrationTest
     data, error = call_tool(@owner, "propose_feature_updates", {
       map_id: @map.id, updates: [
         { feature_id: @tree.id, changes: { properties: { training: "pollard" } }, rationale: "Taillé en têtard tous les 5 ans, d'après Michael." },
-        { feature_id: @herbs[0].id, changes: { properties: { training: "espalier" } }, rationale: "Une forme qui n'existe pas encore." }
+        { feature_id: @herbs[0].id, changes: { properties: { training: "topiary" } }, rationale: "Une forme qui n'existe pas encore." }
       ]
     })
     refute error, data
@@ -165,6 +165,19 @@ class McpFeatureUpdatesTest < ActionDispatch::IntegrationTest
     assert_match(/training vaut pollard, coppice/, data["rejected"].sole["error"])
     change = FeatureUpdateDraft.find(created["id"]).as_review_json[:changes].sole
     assert_equal "En trogne (taillé en tête)", change[:afterLabel]
+  end
+
+  test "an espalier: the size pruning keeps and the direction of its wires go through, wrong ones are explained" do
+    data, error = call_tool(@owner, "propose_feature_updates", {
+      map_id: @map.id, updates: [
+        { feature_id: @tree.id, changes: { properties: { training: "espalier", kept_height: 2, kept_width: 4, espalier_bearing: 90 } }, rationale: "Palissé sur le mur sud, mesuré par Michael." },
+        { feature_id: @herbs[0].id, changes: { properties: { training: "espalier", espalier_bearing: 200 } }, rationale: "Une direction qui n'existe pas." }
+      ]
+    })
+    refute error, data
+    created = data["created"].sole
+    assert_equal %w[properties.espalier_bearing properties.kept_height properties.kept_width properties.training], created["diff"].map { _1["field"] }.sort
+    assert_match(/0 à 179/, data["rejected"].sole["error"])
   end
 
   test "a grafted fruit tree: its form, trunk and rootstock go through, wrong values come back with the allowed ones" do

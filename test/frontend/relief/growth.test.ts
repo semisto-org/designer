@@ -217,7 +217,8 @@ test('only trees and bushes take a training; anything else is free', () => {
   assert.equal(trainingOf('tree', 'pollard'), 'pollard')
   assert.equal(trainingOf('bush', 'coppice'), 'coppice')
   assert.equal(trainingOf('clump', 'coppice'), 'free')
-  assert.equal(trainingOf('tree', 'espalier'), 'free')
+  assert.equal(trainingOf('tree', 'espalier'), 'espalier')
+  assert.equal(trainingOf('tree', 'topiary'), 'free')
   assert.equal(trainingOf('tree', null), 'free')
   // A climber or a perennial keeps its own shape whatever it is told.
   assert.equal(plantShape('climber', 'vine', 8, 2, 'pollard').kind, 'column')

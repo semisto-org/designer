@@ -58,6 +58,7 @@ nl:
       playground: Speelplek
       fence: Omheining
       hedge: Aan te planten haag
+      dead_hedge: "Takkenril"
       windbreak: Windscherm
       paddock: Dierenweide
       poultry_house: Kippenhok
@@ -757,6 +758,7 @@ nl:
           pollard: Knotboom
           coppice: Hakhout
           chop_and_drop: Chop and drop
+          espalier: "Leivorm"
         graft_forms:
           bush: Laagstam
           half_standard: Halfstam

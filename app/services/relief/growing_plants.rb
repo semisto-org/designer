@@ -35,7 +35,7 @@ module Relief
       PlantGrowth::Curve.size_at(
         strata: plant[:strata], height: plant[:heightM], spread: plant[:spreadM], maturity: plant[:maturityYears],
         age: age.to_f, training:, graft:, until_years: support_until,
-        measured: PlantGrowth::Curve.measured(plant[:measures], planted_on:)
+        measured: PlantGrowth::Curve.measured(plant[:measures], planted_on:), kept: plant[:kept]
       )
     end
 
@@ -94,6 +94,8 @@ module Relief
             support: feature.support_plant?(@quantities.palette_role_for(key)),
             supportUntil: feature.support_until,
             graft: feature.plant_graft,
+            # The height and width pruning holds it to, and the direction of an espalier's wires.
+            kept: feature.plant_kept, bearing: feature.espalier_bearing,
             # What someone measured on the tree itself (height, crown, girth, day).
             measures: feature.plant_measures,
             plantedOn: (feature.known_planted_on&.iso8601 rescue nil),

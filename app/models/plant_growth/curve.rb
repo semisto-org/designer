@@ -16,10 +16,13 @@ module PlantGrowth
     }.freeze
 
     POLLARD_HEAD = 2.0
-    # The most a pollard, a coppice or a chopped-and-dropped plant reaches between two cuts (height, spread).
-    MANAGED_SIZE = { "pollard" => [ POLLARD_HEAD + 3.5, 4.0 ], "coppice" => [ 5.0, 4.0 ], "chop_and_drop" => [ 2.2, 1.8 ] }.freeze
-    MANAGED_MATURITY = 10
-    CHOP_MATURITY = 3
+    # The most a pollard, a coppice, a chopped-and-dropped plant or an espalier reaches between two cuts (height, spread).
+    MANAGED_SIZE = { "pollard" => [ POLLARD_HEAD + 3.5, 4.0 ], "coppice" => [ 5.0, 4.0 ], "chop_and_drop" => [ 2.2, 1.8 ], "espalier" => [ 2.5, 3.0 ] }.freeze
+    MANAGED_MATURITY = { "pollard" => 10, "coppice" => 10, "chop_and_drop" => 3, "espalier" => 6 }.freeze
+
+    # How far an espalier stands out across its wires (m), and the direction they run in until someone says otherwise (degrees from north).
+    ESPALIER_DEPTH = 0.5
+    ESPALIER_BEARING = 90
 
     GRAFT_FORMS = %w[bush half_standard standard].freeze
     ROOTSTOCK_VIGORS = %w[very_dwarf dwarf semi_dwarf semi_vigorous vigorous].freeze
@@ -66,10 +69,10 @@ module PlantGrowth
     end
 
     # The size it reaches as it is kept, and when (height, spread, years).
-    def adult(height:, spread:, maturity:, training: "free", graft: nil)
+    # `kept`: the size pruning holds it to (PlantableFeature#plant_kept).
+    def adult(height:, spread:, maturity:, training: "free", graft: nil, kept: nil)
       if (cap = MANAGED_SIZE[training])
-        years = training == "chop_and_drop" ? CHOP_MATURITY : MANAGED_MATURITY
-        return [ [ height, cap[0] ].min, [ spread, cap[1] ].min, [ maturity, years ].min ]
+        return [ [ height, kept&.dig(:height) || cap[0] ].min, [ spread, kept&.dig(:width) || cap[1] ].min, [ maturity, MANAGED_MATURITY[training] ].min ]
       end
       if graft
         vigor = VIGOR_SIZE[graft[:vigor]]
@@ -86,12 +89,12 @@ module PlantGrowth
     # planted and once a support plant gave way (`until_years`). `measured`:
     # what someone measured on the plant ({ height:, spread:, age: }, age at
     # the measure in years, nil when its planting date is unknown).
-    def size_at(strata:, height:, spread:, maturity:, age:, training: "free", graft: nil, until_years: nil, measured: nil)
+    def size_at(strata:, height:, spread:, maturity:, age:, training: "free", graft: nil, until_years: nil, measured: nil, kept: nil)
       return nil if age.negative?
       return nil if until_years && age >= until_years
       graft = nil unless training == "free"
       start = graft ? [ graft[:trunk] + GRAFTED_CROWN_AT_PLANTING[0], GRAFTED_CROWN_AT_PLANTING[1] ] : PLANTING_SIZE.fetch(strata.to_s, PLANTING_SIZE["shrub"])
-      adult_height, adult_spread, years = adult(height:, spread:, maturity:, training:, graft:)
+      adult_height, adult_spread, years = adult(height:, spread:, maturity:, training:, graft:, kept:)
       adult_height = [ 0.02, adult_height ].max
       adult_spread = [ 0.05, adult_spread ].max
       h0 = [ start[0], adult_height ].min
@@ -103,6 +106,11 @@ module PlantGrowth
         at_measure = curve.(m_age.nil? ? MEASURED_LONG_AGO : [ m_age, 0 ].max)
         h = from_measure(h, at_measure[0], measured[:height], age, m_age)
         sp = from_measure(sp, at_measure[1], measured[:spread], age, m_age)
+        # What pruning keeps it to holds whatever was measured: the next cut brings it back.
+        if kept && training != "free"
+          h = [ h, kept[:height] ].compact.min
+          sp = [ sp, kept[:width] ].compact.min
+        end
       end
       { height: h, spread: sp }
     end

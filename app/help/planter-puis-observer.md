@@ -90,6 +90,16 @@ Si rien ne convient, « Dessiner son support » trace un **Support de grimpante*
 
 Une grimpante qui ne grimpe sur rien est signalée dans les alertes de la palette. Avant de construire, va voir sur place ce qui peut déjà la porter : un vieux tronc, un mur exposé au sud.
 
+## Un arbre tenu par la taille : trogne, cépée ou palissé
+
+Un arbre que tu tailles ne prend jamais la place qu'il prendrait en liberté. Dans sa fiche, choisis sa **Conduite** : en trogne, en cépée, coupé chaque année ou **palissé**, à plat le long de fils ou d'un mur.
+
+Sous la conduite, **Tenu par la taille** reçoit la hauteur et la largeur que tu lui laisses d'une coupe à l'autre. La couronne sur le plan, l'ombre et la 3D s'arrêtent là, à toutes les années de la frise. Laisse vide pour garder la taille habituelle de cette conduite.
+
+Un palissé est dessiné comme une bande étroite. Il prend tout seul la direction du mur, de la clôture ou du support le plus proche, à moins de 5 m. Pour en changer, écris la **Direction des fils** : 0 du nord au sud, 90 d'est en ouest.
+
+Avant de choisir un mur pour un poirier, va le voir un jour de soleil : à quelle heure s'éclaire-t-il, et jusqu'à quand ?
+
 ## Tenir le journal du plant
 
 Une fois le plant marqué, la section **Journal du plant** apparaît dans sa fiche. Chaque note s'ajoute aux précédentes sans les effacer : c'est l'histoire de ce plant, année après année.

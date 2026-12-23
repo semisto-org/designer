@@ -25,7 +25,7 @@ module Implementation
     MIN_DAYS = 28
 
     EARTH_STRUCTURES = %w[mound terrace raised_bed compost shed greenhouse shelter fruit_store playground].freeze
-    STRUCTURE_KINDS = %w[hedge windbreak fence gate hedge_bank].freeze
+    STRUCTURE_KINDS = %w[hedge windbreak fence gate hedge_bank dead_hedge].freeze
 
     attr_reader :map
 

@@ -90,6 +90,16 @@ Past er niets, dan tekent « Haar steun tekenen » met één lijn een **Klimsteu
 
 Een klimplant die nergens op klimt, wordt gemeld in de waarschuwingen van het palet. Kijk voor je iets bouwt ter plaatse wat haar al kan dragen: een oude stam, een muur op het zuiden.
 
+## Een boom die je klein houdt met snoei: knotboom, hakhout of leivorm
+
+Een boom die je snoeit, neemt nooit de plaats in die hij vrij zou innemen. Kies in zijn fiche de **Snoeivorm**: als knotboom, als hakhout, elk jaar afgeknipt of **als leivorm**, plat langs draden of een muur.
+
+Onder de snoeivorm vul je bij **Door snoei beperkt** de hoogte en de breedte in die je hem laat van de ene snoeibeurt tot de volgende. De kroon op het plan, de schaduw en de 3D-weergave stoppen daar, in alle jaren van de tijdlijn. Laat leeg om de gebruikelijke grootte van deze snoeivorm te houden.
+
+Een leivorm wordt als een smalle strook getekend. Hij neemt vanzelf de richting aan van de dichtstbijzijnde muur, omheining of steun, binnen 5 m. Wil je dat veranderen, vul dan de **Richting van de draden** in: 0 van noord naar zuid, 90 van oost naar west.
+
+Ga een muur eerst op een zonnige dag bekijken voor je er een perenboom tegen zet: vanaf welk uur valt de zon erop, en tot wanneer?
+
 ## Het plantdagboek bijhouden
 
 Zodra de plant gemarkeerd is, verschijnt de sectie **Plantdagboek** in zijn fiche. Elke notitie komt bij de vorige zonder ze te wissen: het is de geschiedenis van deze plant, jaar na jaar.

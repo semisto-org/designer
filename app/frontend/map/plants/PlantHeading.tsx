@@ -4,7 +4,7 @@ import { inWinter, wintersInGround } from '@/components/plants/specimen'
 import { StrataPlate } from '@/components/plants/StrataPlate'
 import { t } from '@/lib/i18n'
 import { useEditor } from '@/map/editor/EditorContext'
-import { GRAFTABLE_STRATA, graftProperty, numberProperty, TRAINABLE_STRATA, trainedCrown, trainingProperty } from '@/map/plants/properties'
+import { GRAFTABLE_STRATA, graftProperty, keptProperty, numberProperty, TRAINABLE_STRATA, trainedCrown, trainingProperty } from '@/map/plants/properties'
 import { usePlanting } from '@/map/plants/store'
 import { plantStrata, STRATA_COLORS } from '@/map/plants/strata'
 import { inkOn } from '@/map/plants/strataColors'
@@ -53,7 +53,7 @@ export default function PlantHeading({ feature }: { feature: MapFeature }) {
       </div>
       {species && strata && (
         <p className="mt-1 text-sm text-loam-600">
-          {strataLabel(strata)} · <span className="whitespace-nowrap">{t('plant_feature.crown', { value: formatDecimal(trainedCrown(species.crownM, training, strata, graft)) })}</span>
+          {strataLabel(strata)} · <span className="whitespace-nowrap">{t('plant_feature.crown', { value: formatDecimal(trainedCrown(species.crownM, training, strata, graft, keptProperty(feature))) })}</span>
           {training !== 'free' && TRAINABLE_STRATA.includes(strata) && <span> ({t(`plant_feature.crown_${training}`)})</span>}
           {species.slug && (
             <a href={`/plants/${species.slug}`} target="_blank" rel="noreferrer" className="mt-0.5 flex w-fit items-center gap-1 text-prune-700 underline-offset-2 hover:underline">
