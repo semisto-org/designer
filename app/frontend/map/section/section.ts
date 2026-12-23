@@ -11,6 +11,8 @@ export type SectionPlant = {
   name?: string
   latinName?: string
   code?: string
+  /** Its number on the plan (the plan PDF, the plant list, the A6 label): what the section writes above it. */
+  number?: number
   strata: string
   existing?: boolean
   planted?: boolean
@@ -66,41 +68,71 @@ export type SectionLayout = {
   /** How much heights are stretched against lengths (1 = true scale). */
   exaggeration: number
   zMin: number
+  /** The lowest ground's line: the rows of names start under it. */
+  base: number
   x: (d: number) => number
   y: (z: number) => number
   groundAt: (d: number) => number
 }
 
 const MIN_FILL = 0.5
+/** How much taller than asked a true-scale drawing may grow before it narrows. */
+const MAX_GROWTH = 1.6
+
+export type SectionLayoutOptions = {
+  /** Stretch the heights on a long section so its trees still show (and say so); else true scale. */
+  stretch?: boolean
+  /** Rows of names under the ground (zones, paths, patches, water…). */
+  labelRows?: number
+  labelSize?: number
+  /** Lines of the key of the numbers, at the foot. */
+  keyRows?: number
+}
 
 /**
- * Scales of the drawing: lengths fill the width; heights at the same scale
- * when the tallest plant fills at least half the height, else stretched
- * (and the sheet says so), so a 400 m section still shows its trees.
+ * Scales of the drawing. True scale by default (Eric, 2026-12-11: a stretched
+ * section soon becomes unreadable): one metre is as long up as along, the
+ * sheet growing a little taller, then narrowing, so the tallest crown fits.
+ * With `stretch`, lengths fill the width and heights are stretched as soon as
+ * the tallest plant would fill less than half the height, so a 400 m section
+ * still shows its trees (and the sheet says by how much).
+ * Under the ground, the soil holds the rows of names of what the line crosses.
  */
-export function sectionLayout(data: SectionData, width: number, height: number): SectionLayout {
-  const left = 44
+export function sectionLayout(data: SectionData, width: number, height: number, options: SectionLayoutOptions = {}): SectionLayout {
   const right = 20
-  const top = 70
-  const bottom = 46
+  const top = 44
+  const bottom = 46 + Math.max(0, (options.keyRows ?? 1) - 1) * 13
+  const rows = options.labelRows ?? 0
+  const soil = 14 + (rows > 0 ? rows * ((options.labelSize ?? 11.5) + 3) + 4 : 0)
   const known = data.ground.filter((g) => g.z != null).map((g) => g.z as number)
   const zMin = known.length ? Math.min(...known) : 0
   const zMax = known.length ? Math.max(...known) : 0
   const tallest = Math.max(2,
     ...data.plants.map((p) => Math.max(p.adult.h, ...Object.values(p.sizes).map((s) => s?.h ?? 0)) + ((p.z ?? zMin) - zMin)),
     ...data.crossings.map((c) => (c.hedge ? Math.max(...Object.values(c.hedge)) : 0) + (zMax - zMin)))
-  const sx = (width - left - right) / Math.max(1, data.lengthM)
-  // Room under the ground line for a slice of soil, and above for the tallest crown.
-  const soil = 14
   const span = Math.max(tallest, zMax - zMin + 2)
-  const fit = (height - top - bottom - soil) / span
-  // True scale while the tallest crown fills at least half the height; stretched beyond.
-  const sy = Math.min(fit, Math.max(sx, fit * MIN_FILL))
+  const room = (h: number) => h - top - bottom - soil
+  let left = 44
+  let sx = (width - left - right) / Math.max(1, data.lengthM)
+  let sy: number
+  if (options.stretch) {
+    const fit = room(height) / span
+    // True scale while the tallest crown fills at least half the height; stretched beyond.
+    sy = Math.min(fit, Math.max(sx, fit * MIN_FILL))
+  } else {
+    // Taller first (up to MAX_GROWTH), then narrower, centred: never stretched.
+    height = Math.max(height, Math.min(height * MAX_GROWTH, top + bottom + soil + span * sx))
+    sy = Math.min(sx, room(height) / span)
+    if (sy < sx) {
+      sx = sy
+      left = (width - data.lengthM * sx) / 2
+    }
+  }
   const base = height - bottom - soil
   const y = (z: number) => base - (z - zMin) * sy
   const x = (d: number) => left + d * sx
   const groundAt = (d: number) => groundHeight(data, d) ?? zMin
-  return { width, height, left, right, top, bottom, sx, sy, exaggeration: sy / sx, zMin, x, y, groundAt }
+  return { width, height, left, right, top, bottom, sx, sy, exaggeration: sy / sx, zMin, x, y, groundAt, base }
 }
 
 /** The ground's height at a distance along the line, between samples; null without relief. */
@@ -285,6 +317,34 @@ export function emptyStretch(data: SectionData): { from: number; to: number } | 
 }
 
 /** A common name mid-sentence, in lower case (« le châtaignier »); a Latin name keeps its capital. */
+/** What the section writes above a plant: its number on the plan, else its species code. */
+export const plantTag = (plant: Pick<SectionPlant, 'number' | 'code'>): string | null =>
+  plant.number != null ? String(plant.number) : plant.code ?? null
+
+/**
+ * The key of the tags drawn, « 120 tilleul · 121 pommier », in the order
+ * along the line, cut into lines of about `chars` characters (at most `max`,
+ * the last one ending in « … » when the rest does not fit).
+ */
+export function keyLines(entries: [string, string][], chars: number, max = 3): string[] {
+  const lines: string[] = []
+  let current = ''
+  for (const [tag, name] of entries) {
+    const item = `${tag} ${name}`
+    if (current && current.length + 3 + item.length > chars) {
+      lines.push(current)
+      current = item
+    } else {
+      current = current ? `${current} · ${item}` : item
+    }
+  }
+  if (current) lines.push(current)
+  if (lines.length <= max) return lines
+  const kept = lines.slice(0, max)
+  kept[max - 1] = `${kept[max - 1]} …`
+  return kept
+}
+
 export function midSentence(plant: Pick<SectionPlant, 'name' | 'latinName' | 'code'>): string {
   const name = plant.name ?? plant.code ?? ''
   return name && name !== plant.latinName ? name.charAt(0).toLowerCase() + name.slice(1) : name

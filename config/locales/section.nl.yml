@@ -49,6 +49,8 @@ nl:
     open_in_3d: Bekijken in 3D
     axis_m: "%{value} m"
     exaggeration: Hoogtes × %{factor} om de planten te lezen
+    stretch: Hoogtes uitrekken
+    stretch_hint: "De doorsnede houdt haar ware verhoudingen, een meter in de hoogte zoals in de lengte. Bij een heel lange doorsnede rek je de hoogtes uit om de planten te lezen: de factor staat onderaan."
     errors:
       line: Trek een lijn van minstens twee punten, minstens een meter lang.
       too_long: "Deze doorsnede is langer dan 600 m: trek ze korter, door wat je wilt zien."
