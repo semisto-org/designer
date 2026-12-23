@@ -29,7 +29,14 @@ import { anyFlyKey, flyStep, noFlyKeys, type FlyKey } from './flyKeys.ts'
 import { buildNivaModel, nivaParts, setNivaLights, type NivaLights } from './nivaModel.ts'
 import type { ColdAirField } from './coldAir.ts'
 import type { PlantStrata, ScenePlant } from './growth.ts'
-import { detailGovernor, LivingPlants } from './livingPlants.ts'
+import { detailGovernor, LivingPlants, thisDevice } from './livingPlants.ts'
+import { BUDGETS } from './livingDetail.ts'
+import { hazeRange, lightQuality, QUALITY, shadowSquare, skyLight, type LightQuality, type Rgb, type SkyLight } from './atmosphere.ts'
+import { ContactShade } from './contactShade.ts'
+import { EarthCut } from './earthCut.ts'
+import { SHADED_LIGHTS } from './shadedLights.ts'
+import { SkyDome } from './skyDome.ts'
+import { installToneCurve } from './toneCurve.ts'
 import { PlantLayer } from './plantModels.ts'
 import { FenceLayer } from './fenceModels.ts'
 import type { FenceRun } from './fences.ts'
@@ -46,10 +53,28 @@ const OVERLAY_MAX_PX = 4096
 const SCENE_READS = new Set([
   'constructor', 'frame', 'dispose', 'pick', 'pickBuilding', 'pickPlant', 'pickFigure', 'heightAt', 'groundAt',
   'cameraView', 'heading', 'walkPosition', 'loadImageTexture', 'canvasTexture', 'plantsSettled',
+  // Run while drawing an image: they must not ask for the next one.
+  'fitShadow', 'drawShadows', 'casterBox', 'setQuality',
 ])
+/**
+ * Changes that move nothing the sun could cast a shadow of: the shadows
+ * already drawn stay (a shadow map costs a second drawing of every plant).
+ */
+const KEEPS_SHADOWS = new Set([
+  'updateWater', 'clearWater', 'updateParticles', 'updateColdMist', 'setColdAir', 'setSunTint', 'setShade', 'refreshOverlay',
+  'setContourInterval', 'setBaseTexture', 'setSketch', 'setCameraView', 'topView', 'faceNorth', 'resize', 'setFlyKey', 'setWalkKey', 'updateWalk',
+])
+/** The usual light, before a day and an hour are chosen: a clear morning, from the south-east. */
+const USUAL_SUN: SunPosition = { azimuth: (125 * Math.PI) / 180, altitude: (36 * Math.PI) / 180 }
 const PARTICLES = 5000
 /** How much shows of what stands on the terrain in the X-ray view. */
 const XRAY_OPACITY = 0.3
+
+/** Whether an object and all that holds it are shown. */
+function shown(object: THREE.Object3D): boolean {
+  for (let at: THREE.Object3D | null = object; at; at = at.parent) if (!at.visible) return false
+  return true
+}
 
 /** A material see-through for the X-ray view, or back as it was. */
 function seeThrough(material: THREE.Material, on: boolean) {
@@ -72,7 +97,6 @@ function seeThrough(material: THREE.Material, on: boolean) {
 const PLANNED_ROOF_COLOR = '#b9a9c9'
 const WALL_COLOR = '#d8cfc0'
 const GLASS_COLOR = '#dfeee8'
-const DAY_SKY = '#e3e9e4'
 const NIGHT_SKY = '#0a1220'
 /** Cold-air mist: puffs, and fainter puffs trailing each one. */
 const MIST_PUFFS = 900
@@ -108,13 +132,15 @@ uniform sampler2D uOverlay;
 uniform sampler2D uWater;
 uniform sampler2D uSun;
 uniform sampler2D uCold;
+uniform sampler2D uShade;
 varying float vElevation;
 varying vec2 vGridUv;
 float contourLine(float value, float width) {
   float f = abs(fract(value - 0.5) - 0.5) / max(fwidth(value), 1e-5);
   return 1.0 - min(f / width, 1.0);
 }`
-const OVERLAY_MIX = `vec4 sunTint = texture2D(uSun, vGridUv);
+const OVERLAY_MIX = `float openToSun = 1.0 - texture2D(uShade, vGridUv).r;
+vec4 sunTint = texture2D(uSun, vGridUv);
 diffuseColor.rgb = mix(diffuseColor.rgb, sunTint.rgb, sunTint.a);
 vec4 frost = texture2D(uCold, vGridUv);
 diffuseColor.rgb = mix(diffuseColor.rgb, frost.rgb, frost.a);
@@ -175,6 +201,22 @@ export class ReliefScene {
 
   private hemiLight: THREE.HemisphereLight
   private sunLight: THREE.DirectionalLight
+  /** The sky and its light (atmosphere.ts), from the sun's altitude. */
+  private light: SkyLight = skyLight(USUAL_SUN.altitude)
+  /** The sun's direction in the scene (towards it). */
+  private sunDirection = new THREE.Vector3(0, 1, 0)
+  private sky = new SkyDome()
+  private haze: THREE.Fog
+  /** What this machine draws: shadows, contact shade (atmosphere.ts). */
+  quality: LightQuality = 'high'
+  private contactShade: ContactShade | null = null
+  /** Something that casts a shadow changed since the shadow map was drawn. */
+  private shadowsStale = true
+  private plantsDrawn = -1
+  /** The sides of the terrain, down to the page it stands on. */
+  private earth!: EarthCut
+  private shadeData: Uint8Array = new Uint8Array(1)
+  private shadeTexture!: THREE.DataTexture
   private terrain!: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>
   private material!: THREE.MeshStandardMaterial
   private overlayTexture!: THREE.CanvasTexture
@@ -199,7 +241,6 @@ export class ReliefScene {
   private particleAge = new Float32Array(PARTICLES)
   private smoothed: Float32Array | null = null
   private resizeObserver: ResizeObserver
-  private sunIntensity = 1.9
   private stars: THREE.Points | null = null
   private orbitLimits: { near: number; minDistance: number }
   private blocks: THREE.Mesh | null = null
@@ -269,11 +310,15 @@ export class ReliefScene {
     this.renderer = new THREE.WebGLRenderer({ antialias: true })
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
     this.renderer.outputColorSpace = THREE.SRGBColorSpace
+    installToneCurve(this.renderer)
+    this.renderer.shadowMap.type = THREE.PCFShadowMap
+    // Drawn again only when what casts them changes (`drawShadows`).
+    this.renderer.shadowMap.autoUpdate = false
     container.appendChild(this.renderer.domElement)
     this.renderer.domElement.classList.add('block', 'h-full', 'w-full', 'touch-none')
 
     this.scene = new THREE.Scene()
-    this.scene.background = new THREE.Color(DAY_SKY)
+    this.scene.background = new THREE.Color(NIGHT_SKY)
     this.world = new THREE.Group()
     this.scene.add(this.world)
 
@@ -289,12 +334,12 @@ export class ReliefScene {
     this.controls.maxDistance = span * 3
     this.orbitLimits = { near: this.camera.near, minDistance: this.controls.minDistance }
 
-    // The default light comes from the north-west, as on every hillshade:
-    // the convention the eye reads as "hollow / bump".
-    this.hemiLight = new THREE.HemisphereLight('#f4f7fb', '#5b5140', 1.1)
-    this.scene.add(this.hemiLight)
-    this.sunLight = new THREE.DirectionalLight('#fffaf0', 1.9)
-    this.scene.add(this.sunLight)
+    this.hemiLight = new THREE.HemisphereLight()
+    this.sunLight = new THREE.DirectionalLight()
+    this.scene.add(this.hemiLight, this.sunLight, this.sunLight.target, this.sky.mesh)
+    const { near, far } = hazeRange(span)
+    this.haze = new THREE.Fog('#ffffff', near, far)
+    this.setQuality(lightQuality(thisDevice()))
     this.setSun(null)
 
     this.overlayCanvas = document.createElement('canvas')
@@ -312,6 +357,7 @@ export class ReliefScene {
       if (typeof method !== 'function') continue
       ;(this as unknown as Record<string, unknown>)[name] = (...args: unknown[]) => {
         const result = method.apply(this, args)
+        if (!KEEPS_SHADOWS.has(name)) this.shadowsStale = true
         this.loop.invalidate()
         return result
       }
@@ -381,7 +427,10 @@ export class ReliefScene {
     this.sunTexture = dataTexture(this.sunData, 1, 1)
     this.coldTexture = dataTexture(this.coldData, 1, 1)
 
+    this.shadeTexture = this.makeShade(this.shadeData, 1, 1)
+
     this.uniforms = {
+      uShade: { value: this.shadeTexture },
       uContour: { value: 5 },
       uOverlay: { value: this.overlayTexture },
       uWater: { value: this.waterTexture },
@@ -399,9 +448,20 @@ export class ReliefScene {
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', `#include <common>\n${OVERLAY_DECLARATIONS}`)
         .replace('#include <map_fragment>', `#include <map_fragment>\n${OVERLAY_MIX}`)
+        .replace('#include <lights_fragment_begin>', SHADED_LIGHTS)
     }
     this.terrain = new THREE.Mesh(geometry, this.material)
-    this.world.add(this.terrain)
+    // It catches the shadows and casts none: the relief's own comes from the
+    // grid (`setShade`), true to the real slopes, not to the exaggerated ones.
+    this.terrain.receiveShadow = true
+    this.earth = new EarthCut(cols, rows, this.size)
+    this.world.add(this.terrain, this.earth.group)
+    this.placeEarth()
+  }
+
+  private placeEarth() {
+    const { heights, zBase } = this.grid
+    this.earth.place(this.terrain.geometry.attributes.position.array, (i) => heights[i] - zBase, this.exaggeration)
   }
 
   private buildParticles() {
@@ -457,6 +517,7 @@ export class ReliefScene {
     this.blockData = this.builtBlocks
     this.blocks.visible = true
     this.terrain.visible = false
+    this.earth.group.visible = false
     if (this.buildings) this.buildings.visible = false
   }
 
@@ -464,6 +525,7 @@ export class ReliefScene {
     if (!this.blocks) return
     this.blocks.visible = false
     this.terrain.visible = true
+    this.earth.group.visible = true
     this.blockData = null
     if (this.buildings) this.buildings.visible = this.buildingsOn
   }
@@ -535,6 +597,7 @@ vec2 spread = fwidth(vBlockUv) * 16.0;
 texel = mix(texel, uTileAverage[vTile], smoothstep(0.6, 1.6, max(spread.x, spread.y)));
 diffuseColor.rgb *= texel;
 ${OVERLAY_MIX}`)
+        .replace('#include <lights_fragment_begin>', SHADED_LIGHTS)
     }
     return material
   }
@@ -561,6 +624,7 @@ ${OVERLAY_MIX}`)
   setExaggeration(value: number) {
     this.exaggeration = value
     this.world.scale.y = value
+    this.placeEarth()
     this.placeBuildings()
     this.placePlants()
   }
@@ -1126,27 +1190,163 @@ ${OVERLAY_MIX}`)
     geometry.attributes.elevation.needsUpdate = true
     geometry.computeVertexNormals()
     geometry.computeBoundingSphere()
+    this.placeEarth()
   }
 
   /**
-   * The scene's light comes from the real sun (azimuth from north); without
-   * a sun, from the north-west, the convention of relief shading.
+   * The scene's light comes from the real sun (azimuth from north), below the
+   * horizon included; without one, from the usual clear morning. `shadows`:
+   * false under a map of the analyses, whose colours a shadow would falsify.
    */
-  setSun(sun: SunPosition | null) {
-    const width = this.size?.width ?? 100
-    const depth = this.size?.depth ?? 100
-    const distance = width * 1.5
-    if (!sun || sun.altitude <= 0) {
-      this.sunLight.position.set(-width, width * 0.9, -depth)
-      this.sunIntensity = 1.9
-      this.applyLighting()
+  setSun(sun: SunPosition | null, shadows = true) {
+    const { azimuth, altitude } = sun ?? USUAL_SUN
+    this.light = skyLight(altitude)
+    // Never under the ground: once set, it gives no light anyway.
+    const up = Math.max(altitude, 0.01)
+    this.sunDirection.set(Math.sin(azimuth) * Math.cos(up), Math.sin(up), -Math.cos(azimuth) * Math.cos(up))
+    this.sunLight.position.copy(this.sunDirection).add(this.sunLight.target.position)
+    this.sunLight.shadow.intensity = shadows ? 1 : 0
+    this.applyLighting()
+  }
+
+  /** Whether the plants and buildings project their own shadows here: the grid's shade then leaves them out. */
+  get projectsShadows(): boolean {
+    return QUALITY[this.quality].shadows
+  }
+
+  /** Shadows and contact shade as this machine affords them (atmosphere.ts). */
+  setQuality(quality: LightQuality) {
+    this.quality = quality
+    const { shadows, shadowSize, contactShade } = QUALITY[quality]
+    this.renderer.shadowMap.enabled = shadows
+    this.sunLight.castShadow = shadows
+    this.sunLight.shadow.radius = 2
+    if (shadows && this.sunLight.shadow.mapSize.x !== shadowSize) {
+      this.sunLight.shadow.mapSize.set(shadowSize, shadowSize)
+      this.sunLight.shadow.map?.dispose()
+      this.sunLight.shadow.map = null
+    }
+    this.shadowsStale = true
+    if (contactShade) this.contactShade ??= new ContactShade()
+    else {
+      this.contactShade?.dispose()
+      this.contactShade = null
+    }
+  }
+
+  /** What stands on the terrain, solid enough to cast a shadow: not the AI's drafts nor a greenhouse's glass. */
+  private casterBox(): THREE.Box3 {
+    const box = new THREE.Box3()
+    const one = new THREE.Box3()
+    const matrix = new THREE.Matrix4()
+    this.scene.updateMatrixWorld()
+    this.scene.traverse((object) => {
+      const mesh = object as THREE.Mesh & { isLineSegments2?: boolean }
+      if (!mesh.isMesh) return
+      if (mesh === this.terrain || mesh === this.blocks) {
+        mesh.receiveShadow = true
+        return
+      }
+      const drawn = mesh !== this.sky.mesh && mesh.parent !== this.earth.group && !mesh.isLineSegments2
+      const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material]
+      // Seen through in the X-ray view, a crown still shades the ground.
+      const solid = materials.some((m) => !m.transparent || m.userData.xray?.transparent === false)
+      mesh.castShadow = drawn && solid
+      mesh.receiveShadow = drawn
+      if (!mesh.castShadow || !shown(mesh)) return
+      if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox()
+      const shape = mesh.geometry.boundingBox!
+      const { count, instanceMatrix } = mesh as unknown as THREE.InstancedMesh
+      if (!instanceMatrix) {
+        box.union(one.copy(shape).applyMatrix4(mesh.matrixWorld))
+        return
+      }
+      for (let i = 0; i < count; i++) {
+        // A hidden instance has a matrix of zeros (plantModels.ts).
+        if (instanceMatrix.array[i * 16 + 15]) box.union(one.copy(shape).applyMatrix4(matrix.fromArray(instanceMatrix.array, i * 16).premultiply(mesh.matrixWorld)))
+      }
+    })
+    return box
+  }
+
+  /**
+   * The sun's shadow camera wraps what casts shadows, seen from the sun, and
+   * nothing more: on a large terrain the garden's shadows stay as fine as on
+   * a small one. The ground around only receives them.
+   */
+  private fitShadow(box: THREE.Box3) {
+    const { shadow } = this.sunLight
+    const { width, depth } = this.size
+    const reach = Math.hypot(width, depth)
+    const toLight = new THREE.Matrix4().lookAt(this.sunDirection, new THREE.Vector3(), new THREE.Vector3(0, 1, 0)).invert()
+    const seen = box.clone().expandByScalar(2).applyMatrix4(toLight)
+    const { x, y, half } = shadowSquare({ minX: seen.min.x, maxX: seen.max.x, minY: seen.min.y, maxY: seen.max.y })
+    const centre = new THREE.Vector3(x, y, 0).applyMatrix4(toLight.invert())
+    this.sunLight.target.position.copy(centre)
+    this.sunLight.position.copy(this.sunDirection).multiplyScalar(reach * 2).add(centre)
+    const camera = shadow.camera
+    camera.left = camera.bottom = -half
+    camera.right = camera.top = half
+    camera.near = 1
+    camera.far = reach * 4
+    camera.updateProjectionMatrix()
+    // Offsets that keep a surface from shading itself: a texel on the ground, 10 cm along the light.
+    shadow.normalBias = ((half * 2) / shadow.mapSize.x) * 1.5
+    shadow.bias = -0.1 / camera.far
+  }
+
+  /** Has the shadows drawn again when what casts them changed. */
+  private drawShadows() {
+    if (!this.projectsShadows) return
+    // The plants near the eye take another level of detail as it moves.
+    if (this.living.choices !== this.plantsDrawn) this.shadowsStale = true
+    if (!this.shadowsStale) return
+    this.shadowsStale = false
+    this.plantsDrawn = this.living.choices
+    const box = this.casterBox()
+    if (!box.isEmpty()) this.fitShadow(box)
+    this.renderer.shadowMap.needsUpdate = true
+  }
+
+  /**
+   * The shade computed on the grid: one value per cell (rows north → south),
+   * 1 in the sun and 0 in the shade; null when all is open to the sun.
+   */
+  setShade(mask: Uint8Array | null, cols = 1, rows = 1) {
+    if (!mask) {
+      this.shadeData.fill(0)
+      this.shadeTexture.needsUpdate = true
       return
     }
-    const horizontal = Math.cos(sun.altitude) * distance
-    this.sunLight.position.set(Math.sin(sun.azimuth) * horizontal, Math.sin(sun.altitude) * distance,
-                               -Math.cos(sun.azimuth) * horizontal)
-    this.sunIntensity = 2.2
-    this.applyLighting()
+    if (this.shadeTexture.image.width !== cols || this.shadeTexture.image.height !== rows) {
+      this.shadeTexture.dispose()
+      this.shadeData = new Uint8Array(cols * rows)
+      this.shadeTexture = this.makeShade(this.shadeData, cols, rows)
+      this.uniforms.uShade.value = this.shadeTexture
+    }
+    // Softened over 3 × 3 cells, and bottom-up as a DataTexture is read.
+    for (let r = 0; r < rows; r++) {
+      const out = (rows - 1 - r) * cols
+      const r0 = Math.max(0, r - 1) * cols
+      const r1 = r * cols
+      const r2 = Math.min(rows - 1, r + 1) * cols
+      for (let c = 0; c < cols; c++) {
+        const a = c > 0 ? c - 1 : c
+        const b = c + 1 < cols ? c + 1 : c
+        const lit = mask[r0 + a] + mask[r0 + c] + mask[r0 + b] + mask[r1 + a] + mask[r1 + c] + mask[r1 + b] + mask[r2 + a] + mask[r2 + c] + mask[r2 + b]
+        this.shadeData[out + c] = 255 - Math.round((lit * 255) / 9)
+      }
+    }
+    this.shadeTexture.needsUpdate = true
+  }
+
+  private makeShade(data: Uint8Array, cols: number, rows: number): THREE.DataTexture {
+    const texture = new THREE.DataTexture(data as Uint8Array<ArrayBuffer>, cols, rows, THREE.RedFormat)
+    texture.magFilter = THREE.LinearFilter
+    texture.minFilter = THREE.LinearFilter
+    texture.unpackAlignment = 1
+    texture.needsUpdate = true
+    return texture
   }
 
   /** One RGBA tint per grid cell (rows north → south) laid on the terrain; null clears it. */
@@ -1362,8 +1562,10 @@ ${OVERLAY_MIX}`)
   setNight(on: boolean, moonlit = false) {
     this.night = on
     this.moonlit = on && moonlit
-    ;(this.scene.background as THREE.Color).set(on ? NIGHT_SKY : DAY_SKY)
-    this.scene.fog = on ? new THREE.FogExp2(NIGHT_SKY, 0.0016) : null
+    ;(this.scene.background as THREE.Color).set(NIGHT_SKY)
+    this.scene.fog = on ? new THREE.FogExp2(NIGHT_SKY, 0.0016) : this.haze
+    this.sky.mesh.visible = !on
+    this.earth.setNight(on)
     if (on && !this.stars) this.buildStars()
     if (this.stars) this.stars.visible = on
     this.applyLighting()
@@ -1371,10 +1573,24 @@ ${OVERLAY_MIX}`)
   }
 
   private applyLighting() {
-    this.hemiLight.intensity = this.night ? (this.moonlit ? 0.55 : 0.07) : 1.1
-    this.hemiLight.color.set(this.night ? '#8fa6d6' : '#f4f7fb')
-    this.sunLight.intensity = this.night ? (this.moonlit ? 0.6 : 0.14) : this.sunIntensity
-    this.sunLight.color.set(this.night ? '#9db4ff' : '#fffaf0')
+    if (this.night) {
+      this.hemiLight.intensity = this.moonlit ? 0.55 : 0.07
+      this.hemiLight.color.set('#8fa6d6')
+      this.hemiLight.groundColor.set('#5b5140')
+      this.sunLight.intensity = this.moonlit ? 0.6 : 0.14
+      this.sunLight.color.set('#9db4ff')
+      return
+    }
+    const light = this.light
+    const set = (color: THREE.Color, rgb: Rgb) => color.setRGB(...rgb, THREE.SRGBColorSpace)
+    this.hemiLight.intensity = light.skyIntensity
+    set(this.hemiLight.color, light.sky)
+    set(this.hemiLight.groundColor, light.ground)
+    this.sunLight.intensity = light.sunIntensity
+    set(this.sunLight.color, light.sun)
+    this.sky.paint(light, this.sunDirection)
+    set(this.haze.color, light.horizon)
+    this.scene.fog = this.haze
   }
 
   // ---- Cold air at night -----------------------------------------------------
@@ -1875,7 +2091,12 @@ ${OVERLAY_MIX}`)
     }
     const owed = this.plantsOn && this.living.update(this.camera, this.renderer.domElement.clientHeight, now, this.wasMoving)
     this.wasMoving = moving
-    this.renderer.render(this.scene, this.camera)
+    // A machine found too slow for the detailed plants also drops the contact shade.
+    if (this.quality === 'high' && detailGovernor().budget < BUDGETS[1]) this.setQuality('medium')
+    this.sky.follow(this.camera)
+    this.drawShadows()
+    if (this.contactShade) this.contactShade.render(this.renderer, this.scene, this.camera)
+    else this.renderer.render(this.scene, this.camera)
     return moving || owed
   }
 
@@ -1896,6 +2117,11 @@ ${OVERLAY_MIX}`)
     this.setGhostPlant(null)
     this.setSketch(null)
     this.stars?.geometry.dispose()
+    this.contactShade?.dispose()
+    this.sky.dispose()
+    this.earth.dispose()
+    this.shadeTexture.dispose()
+    this.sunLight.dispose()
     this.terrain.geometry.dispose()
     this.material.map?.dispose()
     this.material.dispose()

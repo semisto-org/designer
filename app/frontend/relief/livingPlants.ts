@@ -27,11 +27,17 @@ const KEPT_MESHES = 260
 let governor: DetailGovernor | null = null
 export function detailGovernor(): DetailGovernor {
   if (!governor) {
-    const memory = (navigator as { deviceMemory?: number }).deviceMemory ?? 8
-    const phone = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600
-    governor = new DetailGovernor(phone || memory <= 4 || (navigator.hardwareConcurrency || 8) <= 4)
+    const { phone, modest } = thisDevice()
+    governor = new DetailGovernor(phone || modest)
   }
   return governor
+}
+
+/** A phone (small touch screen), or a computer with little memory or few cores. */
+export function thisDevice(): { phone: boolean; modest: boolean } {
+  const memory = (navigator as { deviceMemory?: number }).deviceMemory ?? 8
+  const phone = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600
+  return { phone, modest: memory <= 4 || (navigator.hardwareConcurrency || 8) <= 4 }
 }
 
 /** Models already grown, oldest use first. */
@@ -89,6 +95,8 @@ export class LivingPlants {
   private drawn = new Map<string, Drawn>()
   private waiting = new Map<string, { request: ModelRequest; pixels: number }>()
   private material: THREE.MeshLambertMaterial | null = null
+  /** The leaves as the sun sees them (projected shadows), with the same season. */
+  private depthMaterial: THREE.MeshDepthMaterial | null = null
   private work: ReturnType<typeof setTimeout> | null = null
   private turn = 0
   private chosenAt = -Infinity
@@ -321,7 +329,10 @@ export class LivingPlants {
     const until = performance.now() + WORK_MS
     while (!this.material && performance.now() < until) {
       const sheet = paintAtlas()
-      if (sheet) this.material = livingMaterial(sheet, 4)
+      if (sheet) {
+        this.material = livingMaterial(sheet, 4)
+        this.depthMaterial = livingDepthMaterial(this.material.map)
+      }
     }
     if (!this.material) return this.schedule()
     const queue = [...this.waiting.values()].sort((a, b) => b.pixels - a.pixels)
@@ -365,6 +376,7 @@ export class LivingPlants {
       geometry.setAttribute(name, new THREE.InstancedBufferAttribute(new Float32Array(capacity * 3), 3).setUsage(THREE.DynamicDrawUsage))
     }
     const mesh = new THREE.InstancedMesh(geometry, this.material!, capacity)
+    mesh.customDepthMaterial = this.depthMaterial ?? undefined
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
     // Its plants are chosen for what the camera sees.
     mesh.frustumCulled = false
@@ -391,6 +403,11 @@ export class LivingPlants {
     }
   }
 
+  /** Grows each time other plants, or other models of them, are drawn. */
+  get choices(): number {
+    return this.turn
+  }
+
   /** Whether every plant in sight has its model (the captures wait for it). */
   get settled(): boolean {
     return !this.plants.length || (!this.dirty && !this.waiting.size)
@@ -404,22 +421,12 @@ export class LivingPlants {
     this.drawn.clear()
     this.material?.map?.dispose()
     this.material?.dispose()
+    this.depthMaterial?.dispose()
   }
 }
 
-/** The one material of every living plant: its colours and its season come with each plant. */
-function livingMaterial(sheet: { data: Uint8Array; width: number; height: number }, anisotropy: number): THREE.MeshLambertMaterial {
-  const map = new THREE.DataTexture(sheet.data, sheet.width, sheet.height, THREE.RGBAFormat)
-  map.colorSpace = THREE.SRGBColorSpace
-  map.magFilter = THREE.LinearFilter
-  map.minFilter = THREE.LinearMipmapLinearFilter
-  map.generateMipmaps = true
-  map.anisotropy = anisotropy
-  map.needsUpdate = true
-  const material = new THREE.MeshLambertMaterial({ map, alphaTest: 0.42, side: THREE.DoubleSide })
-  material.onBeforeCompile = (shader) => {
-    shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', `#include <common>
+/** The season of each part, shared by the colour and the shadow: a bare winter tree casts no leaves. */
+const SEASON_ATTRIBUTES = `#include <common>
         attribute vec3 aAnchor;
         attribute vec4 aInfo;
         attribute vec3 aLeaf;
@@ -428,8 +435,8 @@ function livingMaterial(sheet: { data: Uint8Array; width: number; height: number
         attribute vec3 aFruit;
         attribute vec3 aBark;
         varying vec3 vPaint;
-        varying float vThin;`)
-      .replace('#include <begin_vertex>', `
+        varying float vThin;`
+const SEASON_VERTEX = `
         float part = aInfo.x;
         float share = 1.0;
         vPaint = aBark;
@@ -444,7 +451,22 @@ function livingMaterial(sheet: { data: Uint8Array; width: number; height: number
         // Each spray opens and falls at its own moment.
         float order = aInfo.y / 255.0 * 0.72;
         float open = share >= 0.999 ? 1.0 : smoothstep(order, order + 0.28, share);
-        vec3 transformed = aAnchor + (position - aAnchor) * open;`)
+        vec3 transformed = aAnchor + (position - aAnchor) * open;`
+
+/** The one material of every living plant: its colours and its season come with each plant. */
+function livingMaterial(sheet: { data: Uint8Array; width: number; height: number }, anisotropy: number): THREE.MeshLambertMaterial {
+  const map = new THREE.DataTexture(sheet.data, sheet.width, sheet.height, THREE.RGBAFormat)
+  map.colorSpace = THREE.SRGBColorSpace
+  map.magFilter = THREE.LinearFilter
+  map.minFilter = THREE.LinearMipmapLinearFilter
+  map.generateMipmaps = true
+  map.anisotropy = anisotropy
+  map.needsUpdate = true
+  const material = new THREE.MeshLambertMaterial({ map, alphaTest: 0.42, side: THREE.DoubleSide })
+  material.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', SEASON_ATTRIBUTES)
+      .replace('#include <begin_vertex>', SEASON_VERTEX)
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vPaint;\nvarying float vThin;')
       // Lit as a volume from both sides: a leaf has no dark back.
@@ -463,5 +485,17 @@ function livingMaterial(sheet: { data: Uint8Array; width: number; height: number
         diffuseColor.rgb *= vPaint;`)
   }
   material.customProgramCacheKey = () => 'living-plants'
+  return material
+}
+
+/** What the sun sees of a living plant: the same leaves, opened or fallen with the season. */
+function livingDepthMaterial(map: THREE.Texture | null): THREE.MeshDepthMaterial {
+  const material = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map, alphaTest: 0.42, side: THREE.DoubleSide })
+  material.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', SEASON_ATTRIBUTES)
+      .replace('#include <begin_vertex>', SEASON_VERTEX)
+  }
+  material.customProgramCacheKey = () => 'living-plants-depth'
   return material
 }
