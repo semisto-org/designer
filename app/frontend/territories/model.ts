@@ -6,7 +6,7 @@ import garamondLatin from '@fontsource-variable/eb-garamond/files/eb-garamond-la
 import garamondLatinExt from '@fontsource-variable/eb-garamond/files/eb-garamond-latin-ext-wght-normal.woff2?url'
 import { boundaryMask } from '@/map/layers/boundary'
 import { currentLocale } from '@/lib/locale'
-import { MODEL_EXAGGERATION, neighbourhood } from '@/territories/modelView'
+import { MODEL_EXAGGERATION, modelCamera, neighbourhood } from '@/territories/modelView'
 import type { BBox } from '@/types'
 import type { ModelTerrain } from '@/types/territories'
 
@@ -26,7 +26,7 @@ import type { ModelTerrain } from '@/types/territories'
  * commune stays on the flat map and with the AI (catchments, flow axes).
  */
 
-export const MODEL_PITCH = 58
+export const MODEL_PITCH = 50
 const MODEL_BEARING = -12
 
 const DEM_SOURCE = 'model-dem'
@@ -55,7 +55,9 @@ const BASEMAP_URL = 'https://tiles.openfreemap.org/planet'
 const PAPER = '#efe8d8'
 const PAPER_SHADOW = '#8f8470'
 const PAPER_HIGHLIGHT = '#fbf8f0'
-const CONTOUR = '#a99d86'
+const CONTOUR = '#94866c'
+const WOOD = '#c9cfa9'
+const BUILT = '#dfd3bd'
 const WATER = '#b9d0d8'
 const RIVER = '#86aabb'
 const ROAD = '#fdfbf6'
@@ -66,7 +68,7 @@ const HAZE = '#ebe5d8'
 const SKY = '#cfdbe0'
 
 /** The layers of the maquette, bottom to top; labels go above the dossier. */
-export const MODEL_BASE_LAYERS = ['model-paper', 'model-shade', 'model-water', 'model-contours-minor', 'model-contours-major', 'model-waterways', 'model-roads']
+export const MODEL_BASE_LAYERS = ['model-paper', 'model-woods', 'model-built', 'model-water', 'model-contours-minor', 'model-contours-major', 'model-waterways', 'model-lanes', 'model-roads', 'model-shade']
 export const MODEL_LABEL_LAYERS = ['model-neighbours', 'model-villages']
 /** The territory's own layers the maquette restyles (layers.ts). */
 const VEIL = 'territory-focus-mask'
@@ -96,7 +98,7 @@ function sizeByZoom(farTown: number, farVillage: number, town: number, village: 
   return ['interpolate', ['linear'], ['zoom'], 9, size(farTown, farVillage), 11, size(town, village)] as never
 }
 
-/** Outside the commune (a point or a line wholly inside is left out). */
+/** Outside the commune. */
 function outside(boundary: MultiPolygon): ExpressionSpecification {
   return ['!', ['within', boundary as never]] as ExpressionSpecification
 }
@@ -117,7 +119,7 @@ function install(map: MapLibreMap, terrain: ModelTerrain, boundary: MultiPolygon
       type: 'vector',
       tiles: [demSource(terrain).contourProtocolUrl({
         // zoom: [minor, major] in metres.
-        thresholds: { 9: [20, 100], 10: [10, 50], 11: [10, 50], 12: [5, 25], 13: [5, 25], 14: [5, 25] },
+        thresholds: { 9: [20, 100], 10: [10, 50], 11: [5, 25], 12: [5, 25], 13: [5, 25], 14: [5, 25] },
         contourLayer: 'contours', elevationKey: 'ele', levelKey: 'level',
       })],
       maxzoom: 14,
@@ -126,27 +128,36 @@ function install(map: MapLibreMap, terrain: ModelTerrain, boundary: MultiPolygon
     map.addSource(OUTSIDE_SOURCE, { type: 'geojson', data: boundaryMask(boundary) })
 
     map.addLayer({ id: 'model-paper', type: 'fill', source: OUTSIDE_SOURCE, paint: { 'fill-color': PAPER, 'fill-opacity': 0.97 } }, before)
+    // From here to the roads, all of it runs under the commune's photo
+    // (modelPhoto.ts), which hides what falls inside the limit.
+    // The neighbours' woods and built-up land, as washes on the paper.
+    map.addLayer({ id: 'model-woods', type: 'fill', source: BASEMAP_SOURCE, 'source-layer': 'landcover',
+      filter: ['==', ['get', 'class'], 'wood'], paint: { 'fill-color': WOOD, 'fill-opacity': 0.6 } }, before)
+    map.addLayer({ id: 'model-built', type: 'fill', source: BASEMAP_SOURCE, 'source-layer': 'landuse',
+      filter: ['match', ['get', 'class'], ['residential', 'commercial', 'industrial'], true, false], paint: { 'fill-color': BUILT, 'fill-opacity': 0.7 } }, before)
+    map.addLayer({ id: 'model-water', type: 'fill', source: BASEMAP_SOURCE, 'source-layer': 'water',
+      paint: { 'fill-color': WATER, 'fill-opacity': 0.85 } }, before)
+    map.addLayer({ id: 'model-contours-minor', type: 'line', source: CONTOUR_SOURCE, 'source-layer': 'contours',
+      filter: ['==', ['get', 'level'], 0],
+      paint: { 'line-color': CONTOUR, 'line-width': 0.5, 'line-opacity': 0.55 } }, before)
+    map.addLayer({ id: 'model-contours-major', type: 'line', source: CONTOUR_SOURCE, 'source-layer': 'contours',
+      filter: ['>', ['get', 'level'], 0],
+      paint: { 'line-color': CONTOUR, 'line-width': 1, 'line-opacity': 0.75 } }, before)
+    map.addLayer({ id: 'model-waterways', type: 'line', source: BASEMAP_SOURCE, 'source-layer': 'waterway',
+      layout: { 'line-join': 'round', 'line-cap': 'round' },
+      paint: { 'line-color': RIVER, 'line-width': ['match', ['get', 'class'], ['river', 'canal'], 2, 0.9] as never, 'line-opacity': 0.9 } }, before)
+    map.addLayer({ id: 'model-lanes', type: 'line', source: BASEMAP_SOURCE, 'source-layer': 'transportation',
+      filter: ['match', ['get', 'class'], ['tertiary', 'minor', 'rail'], true, false],
+      paint: { 'line-color': ROAD, 'line-width': 0.6, 'line-opacity': 0.8 } }, before)
+    map.addLayer({ id: 'model-roads', type: 'line', source: BASEMAP_SOURCE, 'source-layer': 'transportation',
+      filter: ['match', ['get', 'class'], ['motorway', 'trunk', 'primary', 'secondary'], true, false],
+      layout: { 'line-join': 'round', 'line-cap': 'round' },
+      paint: { 'line-color': ROAD, 'line-width': ['match', ['get', 'class'], ['motorway', 'trunk'], 1.6, 1] as never, 'line-opacity': 0.8 } }, before)
     // Over the paper and the photo alike: the valleys show on both.
     map.addLayer({ id: 'model-shade', type: 'hillshade', source: SHADE_SOURCE, paint: {
       'hillshade-exaggeration': 0.45, 'hillshade-shadow-color': PAPER_SHADOW, 'hillshade-highlight-color': PAPER_HIGHLIGHT,
       'hillshade-accent-color': PAPER_SHADOW, 'hillshade-illumination-direction': 315,
     } }, before)
-    map.addLayer({ id: 'model-water', type: 'fill', source: BASEMAP_SOURCE, 'source-layer': 'water',
-      paint: { 'fill-color': WATER, 'fill-opacity': 0.85 } }, before)
-    map.addLayer({ id: 'model-contours-minor', type: 'line', source: CONTOUR_SOURCE, 'source-layer': 'contours',
-      filter: ['all', ['==', ['get', 'level'], 0], outside(boundary)] as never,
-      paint: { 'line-color': CONTOUR, 'line-width': 0.5, 'line-opacity': 0.55 } }, before)
-    map.addLayer({ id: 'model-contours-major', type: 'line', source: CONTOUR_SOURCE, 'source-layer': 'contours',
-      filter: ['all', ['>', ['get', 'level'], 0], outside(boundary)] as never,
-      paint: { 'line-color': CONTOUR, 'line-width': 1, 'line-opacity': 0.75 } }, before)
-    map.addLayer({ id: 'model-waterways', type: 'line', source: BASEMAP_SOURCE, 'source-layer': 'waterway',
-      filter: outside(boundary) as never,
-      layout: { 'line-join': 'round', 'line-cap': 'round' },
-      paint: { 'line-color': RIVER, 'line-width': ['match', ['get', 'class'], ['river', 'canal'], 2, 0.9] as never, 'line-opacity': 0.9 } }, before)
-    map.addLayer({ id: 'model-roads', type: 'line', source: BASEMAP_SOURCE, 'source-layer': 'transportation',
-      filter: ['all', ['match', ['get', 'class'], ['motorway', 'trunk', 'primary', 'secondary'], true, false], outside(boundary)] as never,
-      layout: { 'line-join': 'round', 'line-cap': 'round' },
-      paint: { 'line-color': ROAD, 'line-width': ['match', ['get', 'class'], ['motorway', 'trunk'], 1.6, 1] as never, 'line-opacity': 0.8 } }, before)
 
     // Names above everything: neighbours in small capitals on the paper,
     // the commune's villages in white on the photo.
@@ -197,8 +208,14 @@ export function setCommuneModel(map: MapLibreMap, on: boolean, terrain: ModelTer
       map.setPaintProperty(LINE, 'line-color', BAND_EDGE)
       map.setPaintProperty(LINE, 'line-width', 1)
     }
-    const camera = map.cameraForBounds(bbox, { padding: { top: 70, bottom: 60, left: 30, right: 30 }, bearing: MODEL_BEARING })
-    if (camera) map.easeTo({ ...camera, pitch: MODEL_PITCH, bearing: MODEL_BEARING, duration: animate ? 1400 : 0 })
+    // The photo is drawn into textures laid on the relief. Their usual size
+    // blurs it on a dense screen; a phone keeps it, for its memory's sake.
+    // MapLibre asks for a power of two.
+    map.terrain.qualityFactor = window.devicePixelRatio > 1 && map.getContainer().clientWidth >= 768 ? 4 : 2
+    const { clientWidth: width, clientHeight: height } = map.getContainer()
+    const side = width < 768 ? 14 : 36
+    const camera = modelCamera(boundary, { width, height, top: 90, bottom: width < 768 ? 60 : 70, left: side, right: side }, MODEL_PITCH, MODEL_BEARING, map.getVerticalFieldOfView())
+    map.easeTo({ ...camera, pitch: MODEL_PITCH, bearing: MODEL_BEARING, duration: animate ? 1400 : 0 })
     return
   }
   if (map.getTerrain()) map.setTerrain(null)

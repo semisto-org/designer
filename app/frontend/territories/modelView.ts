@@ -1,5 +1,4 @@
-import type { Map as MapLibreMap } from 'maplibre-gl'
-import type { Polygon } from 'geojson'
+import type { MultiPolygon, Polygon } from 'geojson'
 import type { BBox, RegionLayerData } from '@/types'
 
 /** How much the maquette's relief is stretched, so a Belgian valley can be read at all. */
@@ -26,12 +25,80 @@ export function summerPhoto(layers: Pick<RegionLayerData, 'key' | 'options'>[]):
   return summers[0]?.key ?? null
 }
 
-/** The aerial photo, a little brighter: they are dark once tilted. */
-const PHOTO_PAINT = { 'raster-brightness-min': 0.18, 'raster-saturation': 0.25, 'raster-contrast': 0.08 }
-const PHOTO_DEFAULT = { 'raster-brightness-min': 0, 'raster-saturation': 0, 'raster-contrast': 0 }
+/** Where a place falls in a map tile, in pixels from its top left corner. */
+export function tilePixel([lng, lat]: number[], z: number, x: number, y: number, size: number): [number, number] {
+  const world = 2 ** z
+  const sin = Math.sin((lat * Math.PI) / 180)
+  return [((lng + 180) / 360 * world - x) * size, ((0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI)) * world - y) * size]
+}
 
-/** Brightens the base photo for the maquette, or gives it back its own tones. */
-export function paintPhoto(map: MapLibreMap, layerId: string | null, on: boolean) {
-  if (!layerId || map.getLayer(layerId)?.type !== 'raster') return
-  for (const [key, value] of Object.entries(on ? PHOTO_PAINT : PHOTO_DEFAULT)) map.setPaintProperty(layerId, key as 'raster-saturation', value)
+/**
+ * Lights the photo in place (RGBA bytes): the shadows open, and the bluish
+ * greens and pink soils of a high flight turn to the colours one sees on the ground. Only
+ * the tones change, never what is in the picture; the flat map keeps the
+ * photo as it was taken.
+ */
+export function gradePhoto(data: Uint8ClampedArray) {
+  const lift = Uint8ClampedArray.from({ length: 256 }, (_, v) => 255 * (v / 255) ** 0.68)
+  for (let i = 0; i < data.length; i += 4) {
+    if (data[i + 3] === 0) continue
+    const [r, g, b] = [lift[data[i]], lift[data[i + 1]], lift[data[i + 2]]]
+    // How green this pixel is, from 0 (soil, roofs) to 1 (meadow, wood).
+    const green = Math.min(1, Math.max(0, (g - r) / 22))
+    const grey = 0.3 * r + 0.59 * g + 0.11 * b
+    const vivid = 1.12 + 0.13 * green
+    data[i] = grey + (r - grey) * vivid + green * 0.13 * g
+    data[i + 1] = grey + (g - grey) * vivid + green * 0.03 * g
+    data[i + 2] = grey + (b - grey) * vivid - (0.09 + 0.17 * green) * b
+  }
+}
+
+const EARTH_CIRCUMFERENCE = 40_075_017
+const RAD = Math.PI / 180
+
+export type ModelFrame = { width: number; height: number; top: number; bottom: number; left: number; right: number }
+
+/**
+ * The camera that fills the frame with the tilted commune. MapLibre's own
+ * cameraForBounds frames the flat box, which leaves a third of a tilted view
+ * empty; here the limit itself is projected (a pinhole camera over flat
+ * ground) and the zoom and the centre are adjusted until it fits.
+ */
+export function modelCamera(boundary: MultiPolygon, frame: ModelFrame, pitch: number, bearing: number, fov: number): { center: [number, number]; zoom: number } {
+  const points = boundary.coordinates.flatMap((polygon) => polygon[0])
+  const lngs = points.map(([lng]) => lng)
+  const lats = points.map(([, lat]) => lat)
+  const lng0 = (Math.min(...lngs) + Math.max(...lngs)) / 2
+  const lat0 = (Math.min(...lats) + Math.max(...lats)) / 2
+  const metresPerLat = EARTH_CIRCUMFERENCE / 360
+  const metresPerLng = metresPerLat * Math.cos(lat0 * RAD)
+  const [sin, cos] = [Math.sin(bearing * RAD), Math.cos(bearing * RAD)]
+  // Ground metres, turned so that y points up the screen.
+  const ground = points.map(([lng, lat]) => {
+    const [x, y] = [(lng - lng0) * metresPerLng, (lat - lat0) * metresPerLat]
+    return [x * cos - y * sin, x * sin + y * cos]
+  })
+  const distance = frame.height / 2 / Math.tan((fov * RAD) / 2)
+  const [tilt, lean] = [Math.cos(pitch * RAD), Math.sin(pitch * RAD)]
+  const room = { x: frame.width - frame.left - frame.right, y: frame.height - frame.top - frame.bottom }
+  const target = { x: (frame.left - frame.right) / 2, y: (frame.bottom - frame.top) / 2 }
+  const span = Math.max(...ground.map(([x]) => x)) - Math.min(...ground.map(([x]) => x))
+  let scale = room.x / span // pixels per metre at the centre of the view
+  let [cx, cy] = [0, 0]
+  for (let i = 0; i < 40; i++) {
+    const seen = ground.map(([gx, gy]) => {
+      const [x, y] = [(gx - cx) * scale, (gy - cy) * scale]
+      // Never behind the camera, even on a poor first guess.
+      const depth = Math.max(distance + y * lean, distance * 0.2)
+      return [(x * distance) / depth, (y * tilt * distance) / depth]
+    })
+    const [left, right] = [Math.min(...seen.map(([x]) => x)), Math.max(...seen.map(([x]) => x))]
+    const [low, high] = [Math.min(...seen.map(([, y]) => y)), Math.max(...seen.map(([, y]) => y))]
+    cx += (((left + right) / 2 - target.x) / scale) * 0.8
+    cy += (((low + high) / 2 - target.y) / (scale * tilt)) * 0.8
+    scale *= Math.min(room.x / (right - left), room.y / (high - low)) ** 0.7
+  }
+  const [east, north] = [cx * cos + cy * sin, cy * cos - cx * sin]
+  const center: [number, number] = [lng0 + east / metresPerLng, lat0 + north / metresPerLat]
+  return { center, zoom: Math.log2((scale * EARTH_CIRCUMFERENCE * Math.cos(center[1] * RAD)) / 512) }
 }

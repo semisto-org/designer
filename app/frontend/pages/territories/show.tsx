@@ -28,7 +28,7 @@ import { ActPanel } from '@/territories/ActPanel'
 import { basinRows, territoryHeadline } from '@/territories/act'
 import { tabsOnLine } from '@/lib/tabOverflow'
 import { ITEM_LAYER_IDS, installTeamMaps, installTerritoryItems, itemBounds, type MapItem } from '@/territories/layers'
-import { MODEL_EXAGGERATION, paintPhoto, summerPhoto } from '@/territories/modelView'
+import { MODEL_EXAGGERATION, summerPhoto } from '@/territories/modelView'
 import type { RegionLayerData } from '@/types'
 import type { TerritoryItemKind, TerritoryShowProps } from '@/types/territories'
 import { localeTag } from '@/lib/locale'
@@ -147,7 +147,7 @@ export default function TerritoryShow(props: TerritoryShowProps) {
           )}
         </div>
         {/* The far side of the tilted land fades into the paper's haze. */}
-        <div aria-hidden className={clsx('pointer-events-none absolute inset-x-0 top-0 z-[1] h-2/5 bg-gradient-to-b from-loam-100 to-transparent transition-opacity duration-700', model ? 'opacity-90' : 'opacity-0')} />
+        <div aria-hidden className={clsx('pointer-events-none absolute inset-x-0 top-0 z-[1] h-1/4 bg-gradient-to-b from-loam-100 to-transparent transition-opacity duration-700', model ? 'opacity-80' : 'opacity-0')} />
         {model && !placing && (
           <p className="pointer-events-none absolute bottom-10 right-2 z-10 hidden max-w-sm rounded-2xl md:block bg-white/90 px-4 py-2.5 text-base text-loam-700 shadow ring-1 ring-loam-200">
             {t('territories.show.model.note', { factor: MODEL_EXAGGERATION.toLocaleString(localeTag()) })}
@@ -474,25 +474,32 @@ function TerritoryLayers({ territory, items, layers, teamMaps, summary, ranks, o
   // Opened by its address, the maquette is there at once, without a flight.
   const firstModel = useRef(model)
   // Its code (contour lines, fonts) is fetched when it is first asked for.
-  const modelShown = useRef(false)
+  const [modelUp, setModelUp] = useState(false)
   useEffect(() => {
-    if (!instance || modelShown.current === model) return
+    if (!instance || modelUp === model) return
     let cancelled = false
     const animate = !firstModel.current
     firstModel.current = false
     void import('@/territories/model').then(({ setCommuneModel }) => {
       if (cancelled) return
       setCommuneModel(instance, model, modelTerrain, territory.boundary, territory.bbox, animate)
-      modelShown.current = model
+      setModelUp(model)
     })
     return () => { cancelled = true }
-  }, [instance, model, modelTerrain, territory.boundary, territory.bbox])
-  // Another photo chosen in « Couches » while the maquette is up.
+  }, [instance, model, modelUp, modelTerrain, territory.boundary, territory.bbox])
+  // The commune's fine photo, over the paper; again when another one is
+  // chosen in « Couches » while the maquette is up.
   useEffect(() => {
-    if (!instance || !photo) return
-    paintPhoto(instance, photo, model)
-    return () => paintPhoto(instance, photo, false)
-  }, [instance, photo, model])
+    if (!instance || !photo || !modelUp) return
+    let lift = () => {}
+    let cancelled = false
+    void import('@/territories/modelPhoto').then(({ layModelPhoto, liftModelPhoto }) => {
+      if (cancelled || !territory.boundary) return
+      layModelPhoto(instance, photo, territory.boundary, territory.bbox)
+      lift = () => liftModelPhoto(instance)
+    })
+    return () => { cancelled = true; lift() }
+  }, [instance, photo, modelUp, territory.boundary, territory.bbox])
 
   // Opening a sub-basin in « Agir » frames it; closing it frames the commune again.
   useEffect(() => {
