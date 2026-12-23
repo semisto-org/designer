@@ -827,6 +827,8 @@ Rails.application.routes.draw do
         post "batch/undo", action: :undo_batch, as: :undo_batch
       end
       resources :plant_palette_views, path: "palette/views", only: %i[create update destroy]
+      # A6 field labels of the plants, to print and laminate (PlantLabels).
+      resource :plant_labels, path: "palette/labels", only: :show
     end
   end
   # --- end plant-palette ---
