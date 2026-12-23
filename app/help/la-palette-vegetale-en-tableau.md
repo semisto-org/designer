@@ -58,6 +58,12 @@ En haut du tableau, **Plant par plant** remplace les espèces par chaque plant d
 - **Plantation** : une année (« 2015 »), une date (« 12/03/2024 »), ou rien quand personne ne sait quand il a été planté, comme pour les vieux arbres trouvés en arrivant ;
 - l'épingle ouvre le plant sur la carte.
 
+### Des étiquettes à attacher aux plants
+
+**Étiquettes A6** prépare une étiquette par plant, quatre par feuille A4 : son numéro du plan, son nom et son nom latin, sa strate dans la nature et dans le projet (une trogne reste basse), sa conduite, ses usages, ses services, le calendrier des fleurs, des fruits, de la récolte et de la taille, la date de plantation et quelques lignes pour tes notes. Coche des plants (une zone, un chantier) pour n'imprimer que les leurs ; sans rien cocher, ce sont ceux que montrent les filtres.
+
+Imprime en A4, à 100 % et sans marges, coupe le long des pointillés et plastifie. Au jardin, le QR code de chaque étiquette ouvre la fiche du plant sur ton téléphone : tu y notes tout de suite une observation ou une récolte.
+
 ## Au fil de l'année
 
 Le troisième bouton en haut, **Au fil de l'année**, montre ta palette mois par mois.

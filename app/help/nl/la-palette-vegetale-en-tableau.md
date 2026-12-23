@@ -58,6 +58,12 @@ Bovenaan de tabel vervangt **Plant per plant** de soorten door elke plant op de 
 - **Aanplant**: een jaar (« 2015 »), een datum (« 12/03/2024 »), of niets wanneer niemand weet wanneer hij geplant is, zoals bij de oude bomen die je bij aankomst aantrof;
 - de speld opent de plant op de kaart.
 
+### Labels om aan de planten te hangen
+
+**A6-labels** maakt één label per plant, vier per A4-vel: zijn nummer op het plan, zijn naam en Latijnse naam, zijn laag in de natuur en in het project (een knotboom blijft laag), zijn snoeivorm, gebruik, diensten, de kalender van bloei, vruchten, oogst en snoei, de plantdatum en een paar lijnen voor je notities. Vink planten aan (een zone, een plantdag) om alleen die af te drukken; vink je niets aan, dan zijn het de planten die de filters tonen.
+
+Druk af op A4, op 100 % en zonder marges, knip langs de stippellijnen en plastificeer. In de tuin opent de QR-code van elk label de fiche van de plant op je telefoon: je noteert er meteen een waarneming of een oogst.
+
 ## Door het jaar
 
 De derde knop bovenaan, **Door het jaar**, toont je plantenlijst maand per maand.
