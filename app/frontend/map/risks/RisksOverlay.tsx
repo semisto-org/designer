@@ -95,7 +95,7 @@ function treeHeightAt(shapes: Shapes, feature: MapFeature, editor: Pick<ReturnTy
  * - the « Périmètres de sécurité » when asked (« Risques extrêmes » panel):
  *   the circle each tree would reach if it fell, at its height on the time
  *   strip's moment, and the band around each zone at fire risk;
- * - a pictogram per risk while the panel is open or asked to stay; a click
+ * - a pictogram per risk still to look at while the panel is open or asked to stay; a click
  *   opens the panel on it.
  * The risks are read again a moment after the drawing changes.
  */
@@ -151,7 +151,7 @@ export default function RisksOverlay() {
 
   const points = useMemo<Pictos>(() => featureCollection(
     wanted && risks.data
-      ? risks.data.items.filter((item) => item.point).map((item) => ({
+      ? risks.data.items.filter((item) => item.point && !item.seen).map((item) => ({
         type: 'Feature' as const, geometry: { type: 'Point' as const, coordinates: item.point! },
         properties: { key: item.key, severity: item.severity, icon: RISK_ICONS[item.kind] },
       }))

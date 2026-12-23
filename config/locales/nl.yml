@@ -154,6 +154,10 @@ nl:
       name: Naam
       notes: Notities
       rationale: Waarom dit voorstel
+      themes:
+        water: Water en aarde
+        project: In het project
+        follow: Op te volgen
     measure:
       area: Oppervlakte
       length: Lengte

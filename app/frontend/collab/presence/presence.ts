@@ -96,12 +96,20 @@ export function onFollowFocus(listener: (focus: string | null) => void) {
   }
 }
 
+/** Opens the folds an element waits in, so that it can be brought on screen. */
+export function unfold(element: Element) {
+  for (let fold = element.closest('details'); fold; fold = fold.parentElement?.closest('details') ?? null) fold.open = true
+}
+
 /** Tells the page's listeners, then brings the row on screen. */
 export function showFollowedFocus(focus: string | null) {
   focusListeners.forEach((listener) => listener(focus))
   if (!focus) return
   window.setTimeout(() => {
-    document.querySelector(`[data-presence="${CSS.escape(focus)}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    const row = document.querySelector(`[data-presence="${CSS.escape(focus)}"]`)
+    if (!row) return
+    unfold(row)
+    row.scrollIntoView({ behavior: 'smooth', block: 'center' })
   }, 150)
 }
 

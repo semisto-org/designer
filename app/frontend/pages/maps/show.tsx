@@ -1,6 +1,6 @@
 import { Head, Link } from '@inertiajs/react'
 import type { Geometry } from 'geojson'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, X } from 'lucide-react'
 import { area, polygon, bbox as turfBbox } from '@turf/turf'
 import type { MapMouseEvent, Map as MapLibreMap } from 'maplibre-gl'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
@@ -8,6 +8,7 @@ import { createPortal } from 'react-dom'
 import { MapViewMenu } from '@/components/map_views/MapViews'
 import { Dialog } from '@/components/ui/Dialog'
 import { Flash } from '@/components/ui/Flash'
+import { IconButton } from '@/components/ui/IconButton'
 import { api, ApiError } from '@/lib/api'
 import { t } from '@/lib/i18n'
 import { rebasePatch } from '@/map/editor/rebasePatch'
@@ -544,9 +545,13 @@ function EditorShell({ map, setMap, layers, features: initial, mapEntitlements, 
       ) : panel && (
         // The left zone from md up; on a phone, the one sheet above the tool bar (map/layout/zones).
         <ZoneCard id="panel" zone={{ desktop: 'left', phone: 'sheet' }} priority={PRIORITY.panel} className="max-h-[55%] md:max-h-full">
-          <section data-editor-panel={panel.id} className="min-h-0 overflow-y-auto rounded-xl bg-white p-4 shadow-xl ring-1 ring-loam-200 md:w-80">
-            <h2 className="mb-3 text-base">{t(panel.label)}</h2>
-            <panel.component />
+          <section data-editor-panel={panel.id} className="flex min-h-0 flex-col rounded-xl bg-white shadow-xl ring-1 ring-loam-200 md:w-80">
+            {/* The cross stays in place while the panel scrolls (Cathy, December 2026: « Comment on ferme la fenêtre ? »). */}
+            <header className="flex items-center justify-between gap-2 py-2 pl-4 pr-2">
+              <h2 className="min-w-0 text-base">{t(panel.label)}</h2>
+              <IconButton label={t('common.close')} onClick={() => setActivePanel(null)}><X aria-hidden /></IconButton>
+            </header>
+            <div className="min-h-0 overflow-y-auto px-4 pb-4"><panel.component /></div>
           </section>
         </ZoneCard>
       )}

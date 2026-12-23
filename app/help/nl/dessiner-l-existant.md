@@ -37,7 +37,9 @@ Een boom die er al staat, teken je als **Bestaande boom**, in de laag Bestaand: 
 4. Een punt te veel? **⌘Z** (Mac) of **Ctrl+Z** (pc), of de terugpijl op de telefoon, haalt het laatste weg.
 5. **Annuleren**, of de Esc-toets, breekt het tekenen af.
 
-Het element wordt aan de kaart toegevoegd en de fiche ervan gaat open.
+Het element wordt aan de kaart toegevoegd en de fiche ervan gaat open. Ze toont het belangrijkste; de rest wacht dichtgeklapt per thema: **Water en aarde** (aansluitingen, overloop, stroomgebied, uitgegraven aarde), **In het project** (labels, zone, fase, functies) en **Op te volgen** (taken, risico's). Wat je openklapt, blijft de volgende keer open.
+
+Het kruisje rechtsboven sluit de fiche; elk paneel heeft het zijne op dezelfde plek.
 
 ## Bestaand of ontwerp: wat de kaart toont
 

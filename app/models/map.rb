@@ -31,6 +31,9 @@ class Map < ApplicationRecord
     I18n.t(town.match?(/\A[aeiouyàâéèêëîïôûüAEIOUYÀÂÉÈÊËÎÏÔÛÜ]/) ? "trials.map_name_elided" : "trials.map_name_in", town:)
   end
 
+  # The nightly risk e-mail is gone (Risks::Checkup): to be dropped by a later migration.
+  self.ignored_columns += %w[risk_keys risks_checked_at]
+
   belongs_to :owner, class_name: "User"
   belongs_to :organization, optional: true
   belongs_to :region
@@ -81,6 +84,8 @@ class Map < ApplicationRecord
   has_many :site_visits, -> { chronological }, dependent: :delete_all, inverse_of: :map
   has_many :interventions, -> { chronological }, class_name: "MapIntervention", dependent: :delete_all, inverse_of: :map
   has_many :frost_alerts, dependent: :delete_all
+  # « J'ai vu » on the risks of the map (Risks::Checkup).
+  has_many :risk_checks, class_name: "MapRiskCheck", dependent: :delete_all, inverse_of: :map
 
   # Ownership transfer proposals (« Transférer la carte »), kept as history.
   has_many :transfers, class_name: "MapTransfer", dependent: :delete_all

@@ -1,6 +1,6 @@
-# « Risques extrêmes » of a map (Risks::Assessment): fire, frost, wind, heavy
+# « Risques extrêmes » of a map (Risks::Checkup): fire, frost, wind, heavy
 # rain, overhead lines and falling trees, each with where, why and what to
-# do. Anyone who opens the map reads it; the overhead lines only come with
+# do, and who already went to look. Anyone who opens the map reads it; the overhead lines only come with
 # `networks=1`, which the editor sends while the networks layer is shown,
 # and only for those who may see networks (its editors).
 module Maps
@@ -11,7 +11,7 @@ module Maps
 
     def show
       networks = params[:networks].present? && @map.editable_by?(Current.user)
-      render json: Risks::Assessment.new(@map, include_networks: networks).as_json.merge(networks:)
+      render json: Risks::Checkup.new(@map, include_networks: networks).as_json.merge(networks:)
     end
   end
 end

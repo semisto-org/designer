@@ -2,6 +2,7 @@ import { ChevronRight, Copy, CopyCheck, Focus, Trash2, X } from 'lucide-react'
 import clsx from 'clsx'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Button } from '@/components/ui/Button'
+import { IconButton } from '@/components/ui/IconButton'
 import { Field, Input, Textarea } from '@/components/ui/Field'
 import { formatArea, formatLength, t } from '@/lib/i18n'
 import { useEditor } from '@/map/editor/EditorContext'
@@ -11,6 +12,8 @@ import { measure } from '@/map/editor/measure'
 import { canIsolate, idsInside } from '@/map/focus/isolate'
 import { focusStore } from '@/map/focus/store'
 import { INSPECTOR_SECTIONS } from '@/map/panels'
+import type { InspectorSection } from '@/map/panels/registry'
+import { SHEET_THEMES, ThemeFold } from '@/map/editor/ThemeFold'
 import { ZoneCard } from '@/map/layout/ZoneLayer'
 import { PRIORITY } from '@/map/layout/zones'
 import PlantHeading from '@/map/plants/PlantHeading'
@@ -45,6 +48,8 @@ export function Inspector({ feature, frame = 'map', lead }: { feature: MapFeatur
   const sections = applicable.filter((s) => s.placement !== 'top' && s.placement !== 'fold')
   // A plant reads as a page of the notebook; what is typed into it waits folded, lower down.
   const folded = isPlant(feature)
+  // Any other element shows its essentials; the rest waits folded by theme.
+  const themeOf = (s: InspectorSection) => (folded ? undefined : typeof s.theme === 'function' ? s.theme(feature) : s.theme)
 
   // A sector, a zone or a sketch is made by its own tool, not copied.
   const duplicable = editor.canEdit && frame === 'map' && p.status === 'active' && elementFor(p.kind)?.pickable !== false
@@ -81,11 +86,12 @@ export function Inspector({ feature, frame = 'map', lead }: { feature: MapFeatur
   )
 
   const sheet = (
-    <aside className={clsx('overflow-y-auto bg-white', frame === 'map'
-      ? 'min-h-0 rounded-xl p-4 shadow-xl ring-1 ring-loam-200 md:w-80'
-      : 'h-full w-full p-5')}>
-      <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0 flex-1">
+    <aside className={clsx('flex min-h-0 flex-col bg-white', frame === 'map'
+      ? 'rounded-xl shadow-xl ring-1 ring-loam-200 md:w-80'
+      : 'h-full w-full')}>
+      {/* The cross stays in place while the sheet scrolls, where every panel has it. */}
+      <div className="flex items-start justify-between gap-2 pb-2 pl-4 pr-2 pt-2">
+        <div className="min-w-0 flex-1 self-center">
           {/* A plant is named by its number and species, not « Plantes · Plante ». */}
           {isPlant(feature) ? <PlantHeading feature={feature} /> : (
             <p className="text-xs uppercase tracking-wide text-loam-400">
@@ -94,11 +100,9 @@ export function Inspector({ feature, frame = 'map', lead }: { feature: MapFeatur
           )}
           {p.status === 'draft' && <p className="mt-1 text-xs text-humus-700">{t('editor.draft_hint')}</p>}
         </div>
-        <button type="button" onClick={() => editor.select(null)} className="rounded p-1 text-loam-400 hover:bg-loam-100" aria-label={t('common.close')}>
-          <X className="h-4 w-4" />
-        </button>
+        <IconButton label={t('common.close')} onClick={() => editor.select(null)}><X aria-hidden /></IconButton>
       </div>
-      <div className="mt-3 space-y-3">
+      <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 pb-4 pt-1">
         {lead}
         {topSections.map((s) => <s.component key={s.id} feature={feature} />)}
         {folded ? (
@@ -110,7 +114,15 @@ export function Inspector({ feature, frame = 'map', lead }: { feature: MapFeatur
             <p className="mt-1 whitespace-pre-line">{p.rationale}</p>
           </div>
         )}
-        {sections.filter((s) => !folded || (s.order ?? 50) < 60).map((s) => <s.component key={s.id} feature={feature} />)}
+        {sections.filter((s) => (s.order ?? 50) < 60 && !themeOf(s)).map((s) => <s.component key={s.id} feature={feature} />)}
+        {SHEET_THEMES.map((theme) => {
+          const themed = sections.filter((s) => themeOf(s) === theme)
+          return themed.length > 0 && (
+            <ThemeFold key={theme} theme={theme}>
+              {themed.map((s) => <s.component key={s.id} feature={feature} />)}
+            </ThemeFold>
+          )
+        })}
         {/* A plant's sheet folds before its photos nearby and its discussion. */}
         {folded && (
           <SheetFold feature={feature}>
@@ -118,7 +130,7 @@ export function Inspector({ feature, frame = 'map', lead }: { feature: MapFeatur
             {foldSections.map((s) => <s.component key={s.id} feature={feature} />)}
           </SheetFold>
         )}
-        {folded && sections.filter((s) => (s.order ?? 50) >= 60).map((s) => <s.component key={s.id} feature={feature} />)}
+        {sections.filter((s) => (s.order ?? 50) >= 60 && !themeOf(s)).map((s) => <s.component key={s.id} feature={feature} />)}
         {/* Eric (December 2026): a bed on its own, the rest of the map a ghost, to place its plants precisely (map/focus). */}
         {frame === 'map' && canIsolate(feature) && (
           <Button

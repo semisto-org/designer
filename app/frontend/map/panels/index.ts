@@ -1,7 +1,7 @@
 import { Camera, Waypoints, Compass, Target, Shovel, FileImage, Files, ClipboardList, CloudSun, Droplets, Eye, FlaskConical, FolderLock, Globe, Handshake, Layers3, ListChecks, Map as MapIcon, MapPinned, Mountain, Flame, Route, ShieldAlert, Sprout, Sun, TriangleAlert } from 'lucide-react'
 import { Apple, Archive, GitBranch, Presentation, Spline, Trees } from 'lucide-react'
 import { isAnnotationLayer } from '@/map/scenario'
-import { appliesToCatchment, appliesToEarthworks, appliesToElement, appliesToFruitStore, appliesToGpsPoint, appliesToInfiltration, appliesToOverflow, appliesToElementGuide, appliesToKeyline, appliesToLinks, appliesToPhase, appliesToProjectState, appliesToRisks, appliesToStorm, appliesToTracing, appliesToVariant, appliesToZone } from '@/map/panels/applies'
+import { isLink, appliesToCatchment, appliesToEarthworks, appliesToElement, appliesToFruitStore, appliesToGpsPoint, appliesToInfiltration, appliesToOverflow, appliesToElementGuide, appliesToKeyline, appliesToLinks, appliesToPhase, appliesToProjectState, appliesToRisks, appliesToStorm, appliesToTracing, appliesToVariant, appliesToZone } from '@/map/panels/applies'
 import { deferred } from '@/map/panels/deferred'
 import { isSector } from '@/map/sectors/SectorsOverlay'
 import { isLinkable as appliesToWaterSource } from '@/map/water/store'
@@ -126,32 +126,32 @@ export const INSPECTOR_SECTIONS: InspectorSection[] = [
   { id: 'plant-sun', applies: isPlant, component: deferred(() => import('@/map/plants/PlantSunSection'), 'none'), order: 21.4 },
   { id: 'plant-identify', applies: isPlant, component: deferred(() => import('@/map/plants/IdentifySection'), 'none'), order: 22 },
   { id: 'plant-other-properties', applies: isPlant, component: deferred(() => import('@/map/plants/OtherPropertiesSection'), 'none'), order: 23, placement: 'fold' },
-  { id: 'feature-tasks', applies: (f) => f.properties.status === 'active' && !isAnnotationLayer(f.properties.layer), component: deferred(() => import('@/map/tasks/FeatureTasksSection'), 'none'), order: 21.5 },
+  { id: 'feature-tasks', applies: (f) => f.properties.status === 'active' && !isAnnotationLayer(f.properties.layer), component: deferred(() => import('@/map/tasks/FeatureTasksSection'), 'none'), order: 21.5, theme: 'follow' },
   { id: 'patch', applies: isPatch, component: deferred(() => import('@/map/plants/PatchSection'), 'none'), order: 20 },
   { id: 'photos', applies: (f) => !isPlant(f), component: deferred(() => import('@/map/photos/PhotosInspector'), 'none'), order: 70 },
   { id: 'plant-photos', applies: isPlant, component: deferred(() => import('@/map/plants/PlantPhotosSection'), 'none'), order: 1, placement: 'top' },
   { id: 'sector', applies: isSector, component: deferred(() => import('@/map/sectors/SectorInspector'), 'none'), order: 20 },
-  { id: 'permaculture-zone', applies: appliesToZone, component: deferred(() => import('@/map/zones/ZoneSection'), 'none'), order: 17 },
+  { id: 'permaculture-zone', applies: appliesToZone, component: deferred(() => import('@/map/zones/ZoneSection'), 'none'), order: 17, theme: (f) => (f.properties.kind === 'permaculture_zone' ? undefined : 'project') },
   { id: 'drawing-element', applies: appliesToElement, component: deferred(() => import('@/map/drawing/ElementSection'), 'none'), order: 20 },
   { id: 'water-source', applies: appliesToWaterSource, component: deferred(() => import('@/map/water/WaterSourceSection'), 'none'), order: 19 },
   { id: 'tree-links', applies: (f) => (f.properties.kind === 'existing_tree' || isPlant(f)) && f.properties.status !== 'rejected', component: deferred(() => import('@/map/plants/TreeLinksSection'), 'none'), order: 20.15 },
   { id: 'tree-height', applies: (f) => f.properties.kind === 'existing_tree' && f.properties.status === 'active', component: deferred(() => import('@/map/drawing/TreeHeightSection'), 'none'), order: 20.2 },
   { id: 'gps-accuracy', applies: appliesToGpsPoint, component: deferred(() => import('@/map/gps/GpsAccuracySection'), 'none'), order: 10 },
-  { id: 'tags', applies: () => true, component: deferred(() => import('@/map/tags/TagsSection'), 'none'), order: 15 },
+  { id: 'tags', applies: () => true, component: deferred(() => import('@/map/tags/TagsSection'), 'none'), order: 15, theme: 'project' },
   { id: 'project-state', applies: appliesToProjectState, component: deferred(() => import('@/map/drawing/ProjectStateSection'), 'none'), order: 16 },
   { id: 'sketch-layer', applies: (f) => f.properties.kind === 'sketch' && f.properties.status !== 'rejected', component: deferred(() => import('@/map/ink/SketchLayerSection'), 'none'), order: 16.4 },
   { id: 'variant', applies: appliesToVariant, component: deferred(() => import('@/map/variants/VariantSection'), 'none'), order: 16.5 },
-  { id: 'implementation-phase', applies: appliesToPhase, component: deferred(() => import('@/map/implementation/PhaseSection'), 'none'), order: 17 },
-  { id: 'earthworks', applies: appliesToEarthworks, component: deferred(() => import('@/map/earthworks/EarthworksSection'), 'none'), order: 25 },
-  { id: 'catchment', applies: appliesToCatchment, component: deferred(() => import('@/map/water/CatchmentSection'), 'none'), order: 24 },
+  { id: 'implementation-phase', applies: appliesToPhase, component: deferred(() => import('@/map/implementation/PhaseSection'), 'none'), order: 17, theme: 'project' },
+  { id: 'earthworks', applies: appliesToEarthworks, component: deferred(() => import('@/map/earthworks/EarthworksSection'), 'none'), order: 25, theme: 'water' },
+  { id: 'catchment', applies: appliesToCatchment, component: deferred(() => import('@/map/water/CatchmentSection'), 'none'), order: 24, theme: 'water' },
   { id: 'element-guide', applies: appliesToElementGuide, component: deferred(() => import('@/map/drawing/ElementGuide'), 'none'), order: 20.1 },
-  { id: 'risks', applies: appliesToRisks, component: deferred(() => import('@/map/risks/RiskSection'), 'none'), order: 21.6 },
-  { id: 'overflow', applies: appliesToOverflow, component: deferred(() => import('@/map/water/OverflowSection'), 'none'), order: 23.6 },
-  { id: 'water-links', applies: appliesToLinks, component: deferred(() => import('@/map/water/LinksSection'), 'none'), order: 23.5 },
+  { id: 'risks', applies: appliesToRisks, component: deferred(() => import('@/map/risks/RiskSection'), 'none'), order: 21.6, theme: 'follow' },
+  { id: 'overflow', applies: appliesToOverflow, component: deferred(() => import('@/map/water/OverflowSection'), 'none'), order: 23.6, theme: 'water' },
+  { id: 'water-links', applies: appliesToLinks, component: deferred(() => import('@/map/water/LinksSection'), 'none'), order: 23.5, theme: (f) => (isLink(f) ? undefined : 'water') },
   { id: 'infiltration', applies: appliesToInfiltration, component: deferred(() => import('@/map/water/InfiltrationSection'), 'none'), order: 18 },
   { id: 'keyline', applies: appliesToKeyline, component: deferred(() => import('@/map/water/KeylineSection'), 'none'), order: 23 },
   { id: 'storm', applies: appliesToStorm, component: deferred(() => import('@/map/water/StormSection'), 'none'), order: 18 },
-  { id: 'functions', applies: appliesToFunctions, component: deferred(() => import('@/map/functions/FunctionsSection'), 'none'), order: 26 },
+  { id: 'functions', applies: appliesToFunctions, component: deferred(() => import('@/map/functions/FunctionsSection'), 'none'), order: 26, theme: 'project' },
   { id: 'tracing', applies: appliesToTracing, component: deferred(() => import('@/map/tracing/TracingSection'), 'none'), order: 26.5 },
 ]
 

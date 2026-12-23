@@ -37,7 +37,9 @@ Un arbre déjà en place se dessine comme **Arbre existant**, dans la couche Exi
 4. Un point de trop ? **⌘Z** (Mac) ou **Ctrl+Z** (PC), ou la flèche de retour au téléphone, retire le dernier.
 5. **Annuler**, ou la touche Échap, abandonne le tracé.
 
-L'élément est ajouté à la carte et sa fiche s'ouvre.
+L'élément est ajouté à la carte et sa fiche s'ouvre. Elle montre l'essentiel ; le reste attend, replié par thème : **L'eau et la terre** (raccordements, trop-plein, bassin versant, terre excavée), **Dans le projet** (étiquettes, zone, phase, fonctions) et **À suivre** (tâches, risques). Ce que tu déplies reste déplié la fois suivante.
+
+La croix, en haut à droite, ferme la fiche ; chaque panneau a la sienne au même endroit.
 
 ## Existant ou projet : ce que montre la carte
 

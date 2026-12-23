@@ -137,6 +137,10 @@ fr:
       name: "Nom"
       notes: "Notes"
       rationale: "Pourquoi cette proposition"
+      themes:
+        water: "L'eau et la terre"
+        project: "Dans le projet"
+        follow: "À suivre"
     measure:
       area: "Surface"
       length: "Longueur"

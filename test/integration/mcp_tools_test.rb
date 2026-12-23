@@ -697,10 +697,15 @@ class McpToolsTest < ActionDispatch::IntegrationTest
     assert_includes found["title"], "Mare du bas"
     assert_not data["networks_included"]
     assert_not data["items"].any? { _1["kind"] == "power_line" }
+    assert_nil found["seen"]
+    assert_equal data["items"].size, data["to_look_at"]
+
+    @map.risk_checks.create!(key: "rain:#{pond.id}", severity: "watch", feature_ids: [ pond.id ], user: @map.owner)
 
     data, = call_tool(@owner, "get_risks", { map_id: @map.id, include_networks: true })
     assert data["networks_included"]
     assert_equal "high", data["items"].find { _1["kind"] == "power_line" }["severity"]
+    assert_equal @map.owner.display_name, data["items"].find { _1["key"] == "rain:#{pond.id}" }["seen"]["by"]
     assert_equal "get_risks", AiAction.last.tool
   end
 

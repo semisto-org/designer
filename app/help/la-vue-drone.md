@@ -20,7 +20,13 @@ Le fichier peut peser jusqu'à **10 Go**, de quoi couvrir un très grand terrain
 
 [Ouvrir le panneau Couches](action:panel/layers)
 
-Si l'import échoue, Terranova dit pourquoi sous **Tes imports**. Le cas le plus fréquent : l'image n'est pas géoréférencée (un simple `.jpg` ou un `.tif` sans coordonnées). Réexporte-la en GeoTIFF depuis ton logiciel de drone.
+Si l'import échoue, Terranova dit pourquoi sous **Tes imports**. Le cas le plus fréquent : un `.tif` sans coordonnées. Réexporte-le en GeoTIFF géoréférencé depuis ton logiciel de drone, ou importe l'image en JPEG.
+
+### Tu n'as qu'un JPEG ?
+
+Une photo de drone ou une image assemblée en `.jpg` ou `.png` ne garde pas sa place exacte, mais elle convient aussi. Choisis-la au même endroit, avec **Importer une vue drone** : Terranova la pose sur la carte (là où la photo a été prise, si son GPS le dit) et tu la cales aussitôt à la main sur des repères nets, un coin de toit, une borne, un arbre isolé. Elle se range ensuite dans **Fonds de plan**. Voir [Caler un fond de plan](/help/caler-un-fond-de-plan).
+
+Une seule photo est déformée vers les bords : prends-la bien à la verticale, d'assez haut pour voir tout le terrain, et repasse sur place mesurer une ou deux distances pour vérifier ton calage.
 
 ## La mission drone de Semisto
 

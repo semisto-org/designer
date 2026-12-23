@@ -1,4 +1,5 @@
 import { AlertTriangle, Hourglass, Trash2, Upload, X } from 'lucide-react'
+import { LngLat } from 'maplibre-gl'
 import { useRef, useState, type FormEvent } from 'react'
 import { Button } from '@/components/ui/Button'
 import { Dialog } from '@/components/ui/Dialog'
@@ -8,11 +9,24 @@ import { fileDay, formatBytes } from '@/drone/files'
 import { aerialViewLabel } from '@/drone/format'
 import { importsStore, useImports } from '@/drone/imports'
 import { t } from '@/lib/i18n'
+import { useMediaQuery } from '@/lib/useMediaQuery'
+import { useEditor } from '@/map/editor/EditorContext'
+import { readPhotoMeta } from '@/map/photos/exif'
+import { importPlanImage } from '@/map/plan_images/importImage'
+import { planImagesStore } from '@/map/plan_images/store'
+import { formatDate } from '@/collab/time'
 import type { AerialImport } from '@/types/drone'
 
 // Matches AerialView::MAX_UPLOAD_BYTES and UPLOAD_EXTENSIONS.
 export const MAX_UPLOAD_GB = 10
 const ACCEPT = '.tif,.tiff,.mbtiles,.pmtiles'
+/** Images without a position: laid as a « fond de plan » and placed by hand (map/plan_images). */
+const PHOTO_ACCEPT = '.jpg,.jpeg,.png,.webp'
+/** A photo's own GPS is trusted for where to lay it only when it was taken around the place shown. */
+const NEAR_VIEW_M = 3000
+
+const extensionOf = (file: File) => file.name.slice(file.name.lastIndexOf('.')).toLowerCase()
+const isPhoto = (file: File) => PHOTO_ACCEPT.split(',').includes(extensionOf(file))
 
 /**
  * « Importer une vue drone » for whoever edits the map: the button, the
@@ -129,12 +143,15 @@ function ImportDialog({ open, onClose }: { open: boolean; onClose: () => void })
   const [name, setName] = useState(() => t('drone.default_name'))
   const [capturedOn, setCapturedOn] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const [laying, setLaying] = useState(false)
+  const editor = useEditor()
+  const isDesktop = useMediaQuery('(min-width: 768px)')
+  const photo = file != null && isPhoto(file)
 
   const pick = (picked: File | null) => {
     setError(null)
     if (!picked) return
-    const extension = picked.name.slice(picked.name.lastIndexOf('.')).toLowerCase()
-    if (!ACCEPT.split(',').includes(extension)) return setError(t('drone.import.errors.format'))
+    if (!isPhoto(picked) && !ACCEPT.split(',').includes(extensionOf(picked))) return setError(t('drone.import.errors.format'))
     if (picked.size > MAX_UPLOAD_GB * 1024 ** 3) return setError(t('drone.import.errors.too_large', { max: MAX_UPLOAD_GB }))
     setFile(picked)
     setCapturedOn(fileDay(picked))
@@ -146,9 +163,33 @@ function ImportDialog({ open, onClose }: { open: boolean; onClose: () => void })
     onClose()
   }
 
+  /** Cathy (December 2026): her drone gave a JPEG. It has no position, so it is laid on the map and placed by hand at once. */
+  const layPhoto = async (picked: File) => {
+    setLaying(true)
+    setError(null)
+    try {
+      const { lng, lat } = await readPhotoMeta(picked)
+      const view = editor.instance.getCenter()
+      const near = lng != null && lat != null && view.distanceTo(new LngLat(lng, lat)) < NEAR_VIEW_M
+      const center: [number, number] | undefined = near ? [lng, lat] : undefined
+      const label = name.trim() || t('drone.default_name')
+      const image = await importPlanImage(picked, editor.instance, { name: capturedOn ? `${label} · ${formatDate(`${capturedOn}T12:00:00`)}` : label, shrink: true, center })
+      close()
+      planImagesStore.place(image.id)
+      // On a phone a panel would cover the map: placing happens with it closed.
+      editor.openPanel(isDesktop ? 'plan-images' : null)
+      if (center && !editor.instance.getBounds().contains(center)) editor.instance.easeTo({ center })
+    } catch (failure) {
+      setError((failure as Error).message)
+    } finally {
+      setLaying(false)
+    }
+  }
+
   const submit = (event: FormEvent) => {
     event.preventDefault()
     if (!file) return setError(t('drone.import.errors.no_file'))
+    if (photo) return void layPhoto(file)
     // The file travels in the background: the dialog closes, the panel shows the progress.
     void importsStore.start(file, { name: name.trim() || t('drone.default_name'), capturedOn })
     close()
@@ -158,12 +199,12 @@ function ImportDialog({ open, onClose }: { open: boolean; onClose: () => void })
     <Dialog open={open} onClose={close} title={t('drone.import.title')} dismissOnBackdrop={false}
       footer={<>
         <Button variant="ghost" onClick={close}>{t('drone.import.cancel')}</Button>
-        <Button type="submit" form="aerial-import-form" disabled={!file}>{t('drone.import.submit')}</Button>
+        <Button type="submit" form="aerial-import-form" disabled={!file || laying}>{t(laying ? 'drone.import.photo_laying' : photo ? 'drone.import.photo_submit' : 'drone.import.submit')}</Button>
       </>}>
       <form id="aerial-import-form" onSubmit={submit} className="space-y-4">
         <div className="space-y-1">
           <span className="block text-sm font-medium text-loam-700">{t('drone.import.file')}</span>
-          <input ref={input} type="file" accept={ACCEPT} className="sr-only" onChange={(e) => pick(e.target.files?.[0] ?? null)} />
+          <input ref={input} type="file" accept={`${ACCEPT},${PHOTO_ACCEPT}`} className="sr-only" onChange={(e) => pick(e.target.files?.[0] ?? null)} />
           {file ? (
             <div className="flex items-center gap-3 rounded-lg bg-loam-50 px-3 py-2 text-sm ring-1 ring-inset ring-loam-200">
               <span className="min-w-0 flex-1 truncate font-medium text-loam-800" title={file.name}>{file.name}</span>
@@ -176,7 +217,7 @@ function ImportDialog({ open, onClose }: { open: boolean; onClose: () => void })
               {t('drone.import.choose')}
             </Button>
           )}
-          {error ? <span className="block text-sm text-clay-600">{error}</span> : <span className="block text-sm text-loam-500">{t('drone.import.file_hint', { max: MAX_UPLOAD_GB })}</span>}
+          {error ? <span className="block text-sm text-clay-600">{error}</span> : <span className="block text-sm text-loam-600">{t(photo ? 'drone.import.photo_hint' : 'drone.import.file_hint', { max: MAX_UPLOAD_GB })}</span>}
         </div>
         <Field label={t('drone.import.name')}>
           <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} required />

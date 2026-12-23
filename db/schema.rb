@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_15_140000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_22_140000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -1015,6 +1015,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_140000) do
     t.index ["published_by_id"], name: "index_map_publications_on_published_by_id"
     t.index ["site_tour"], name: "index_map_publications_on_site_tour", unique: true, where: "site_tour"
     t.index ["token"], name: "index_map_publications_on_token", unique: true
+  end
+
+  create_table "map_risk_checks", force: :cascade do |t|
+    t.bigint "map_id", null: false
+    t.bigint "user_id"
+    t.string "key", null: false
+    t.string "severity", null: false
+    t.bigint "feature_ids", default: [], null: false, array: true
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["map_id", "key"], name: "index_map_risk_checks_on_map_id_and_key", unique: true
+    t.index ["user_id"], name: "index_map_risk_checks_on_user_id"
   end
 
   create_table "map_share_links", force: :cascade do |t|
@@ -2457,6 +2469,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_140000) do
   add_foreign_key "map_print_views", "users", column: "created_by_id", on_delete: :nullify
   add_foreign_key "map_publications", "maps"
   add_foreign_key "map_publications", "users", column: "published_by_id"
+  add_foreign_key "map_risk_checks", "maps", on_delete: :cascade
+  add_foreign_key "map_risk_checks", "users", on_delete: :nullify
   add_foreign_key "map_share_links", "maps"
   add_foreign_key "map_share_links", "users", column: "created_by_id"
   add_foreign_key "map_terrains", "maps"
