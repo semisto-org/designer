@@ -28,7 +28,7 @@ class CommentSubscription < ApplicationRecord
   # (a team member outside the project team) follows it once they turned it
   # on (an unmuted subscription).
   def self.subscribed?(user, commentable)
-    return chat_subscribed?(user, commentable) if commentable.is_a?(Map)
+    return chat_subscribed?(user, commentable) if commentable.is_a?(Map) || commentable.is_a?(TeamChannel)
     exists?(user:, commentable:, muted: false)
   end
 

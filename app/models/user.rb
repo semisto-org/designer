@@ -25,6 +25,8 @@ class User < ApplicationRecord
   has_many :project_expenses, dependent: :nullify
   has_many :maps, through: :map_memberships
   has_many :comments, foreign_key: :author_id, inverse_of: :author, dependent: :restrict_with_error
+  has_many :team_messages, foreign_key: :author_id, inverse_of: :author, dependent: :restrict_with_error
+  has_many :team_channel_members, dependent: :delete_all
   has_many :comment_subscriptions, dependent: :destroy
   has_many :comment_reads, dependent: :destroy
   has_many :push_devices, dependent: :delete_all
@@ -180,7 +182,9 @@ class User < ApplicationRecord
       catalogueReviewer: can_review_catalogue?, propagation: propagation_summary, droneMissions: drone_missions_summary,
       # « Mes heures » in the avatar menu: for professionals, team members and whoever noted time.
       timeEntries: professional? || organization_memberships.exists? || time_entries.exists?,
-      territories: territories_access? }
+      territories: territories_access?,
+      # « Messages » in the My Bar.
+      messages: Collab::Rooms.available_to?(self) }
   end
 
   # The « Territoires » link shows once one of my teams was granted the

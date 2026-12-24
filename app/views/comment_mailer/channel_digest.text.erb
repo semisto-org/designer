@@ -1,0 +1,10 @@
+<%= t(".intro", count: @comments.size, channel: @channel.name, team: @channel.organization.name) %>
+<% @comments.each do |comment| %>
+
+<%= comment.author_name %> · <%= l(comment.created_at.in_time_zone("Europe/Brussels"), format: :short) %>
+<%= comment.body %>
+<% end %>
+
+<%= t(".open") %> : <%= @url %>
+
+<%= t(".reason") %> <%= t(".how_to_stop") %>

@@ -44,7 +44,7 @@ Terranova ne t'envoie aucun message sur les risques. Ouvre le panneau quand tu a
 
 Un risque déjà vu revient de lui-même s'il s'aggrave, ou s'il touche de nouveaux éléments : un arbre planté depuis, par exemple.
 
-Ton IA peut aussi lire ces risques (outil `get_risks`) et, avec ton accord, en **signaler un** à l'équipe dans la discussion de la carte (outil `flag_risk`).
+Ton IA peut aussi lire ces risques (outil `get_risks`) et, avec ton accord, en **signaler un** à l'équipe dans la discussion de la carte (outil `flag_risk`), quand la formule de la carte la comprend.
 
 ## Le besoin en froid des fruitiers
 

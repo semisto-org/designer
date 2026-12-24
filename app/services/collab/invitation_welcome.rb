@@ -17,7 +17,8 @@ module Collab
         areaM2: @map.area_m2,
         inviterName: @inviter&.display_name,
         role: @role,
-        chat: @chat,
+        # No promise of a discussion the map's plan does not have.
+        chat: @chat && @map.chat_open?,
         since: @map.created_at.to_date.iso8601,
         plants: plants.count,
         plantsInGround: plants.where.not(MapFeature::PLANNED_SQL).count

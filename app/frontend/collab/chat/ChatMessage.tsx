@@ -1,50 +1,27 @@
 import clsx from 'clsx'
-import { Camera, Check, Download, FolderPlus, MapPin, Pencil, Trash2 } from 'lucide-react'
+import { Camera, Check, Download, Footprints, FolderPlus, MapPin, Pencil, Trash2 } from 'lucide-react'
 import { Fragment, useMemo, useState } from 'react'
+import { Button } from '@/components/ui/Button'
 import { ChipButton } from '@/components/ui/ChipButton'
 import { IconButton } from '@/components/ui/IconButton'
 import { DocumentIcon } from '@/documents/DocumentIcon'
 import { api } from '@/lib/api'
 import { t } from '@/lib/i18n'
 import { formatBytes } from '@/map/photos/format'
-import { useEditor } from '@/map/editor/EditorContext'
 import { LAYER_COLORS } from '@/map/layers/features'
 import { photoUrl } from '@/map/photos/format'
-import { photoActions } from '@/map/photos/store'
 import type { ChatDocument, CommentData, Mentionable } from '@/types/collab'
 import { AgentByline, AgentWorking } from '../AgentMarks'
 import { ApplauseButton } from '../ApplauseButton'
 import { Avatar } from '../Avatar'
 import { ownActionsClass, revealOnTap } from '../ownActions'
-import { geometryCenter } from '../geometry'
 import { timeAgo } from '../time'
 import { ChatComposer, type ChatDraft } from './ChatComposer'
 import { tokenizeChat } from './cite'
-import { chatActions } from './chatStore'
+import { useChatHost } from './host'
 import { localeTag } from '@/lib/locale'
 
-const PHONE = '(max-width: 767px)'
-
-/** Shows an element of the map from a message; on a phone the discussion steps aside. */
-export function useShowOnMap() {
-  const editor = useEditor()
-  return {
-    feature(id: number) {
-      const feature = editor.features.find((f) => f.properties.id === id)
-      if (!feature) return editor.notify(t('collab.chat.feature_gone'))
-      editor.select(id)
-      const center = geometryCenter(feature.geometry)
-      if (center) editor.instance.easeTo({ center, zoom: Math.max(editor.instance.getZoom(), 18), duration: 600 })
-      if (window.matchMedia(PHONE).matches) chatActions.setOpen(false)
-    },
-    place(location: [number, number]) {
-      editor.instance.easeTo({ center: location, zoom: Math.max(editor.instance.getZoom(), 18), duration: 600 })
-      if (window.matchMedia(PHONE).matches) chatActions.setOpen(false)
-    },
-  }
-}
-
-export function ChatMessage({ comment, members, highlighted, editing, busy, onEdit, onCancelEdit, onSave, onRemove, onApplaud }: {
+export function ChatMessage({ comment, members, highlighted, editing, busy, onEdit, onCancelEdit, onSave, onRemove, onApplaud, onCheckOnSite }: {
   comment: CommentData
   members: Mentionable[]
   highlighted: boolean
@@ -55,9 +32,10 @@ export function ChatMessage({ comment, members, highlighted, editing, busy, onEd
   onSave: (draft: ChatDraft) => Promise<void>
   onRemove: () => void
   onApplaud: () => void
+  /** « À voir sur place »: absent when it cannot, or already is, one. */
+  onCheckOnSite?: () => void
 }) {
-  const editor = useEditor()
-  const show = useShowOnMap()
+  const host = useChatHost()
   const features = comment.features ?? []
   const tokens = useMemo(
     () => tokenizeChat(comment.body, comment.mentions.map((m) => m.handle), features),
@@ -101,7 +79,7 @@ export function ChatMessage({ comment, members, highlighted, editing, busy, onEd
               <Fragment key={i}>
                 {token.kind === 'mention' && <span className="rounded bg-prune-50 px-0.5 font-medium text-prune-700">{token.value}</span>}
                 {token.kind === 'feature' && (
-                  <ChipButton inline tone="leaf" onClick={() => show.feature(token.id)} title={t('collab.chat.show_feature', { name: token.value.slice(1) })}>
+                  <ChipButton inline tone="leaf" onClick={() => host.showFeature(token.id)} title={t('collab.chat.show_feature', { name: token.value.slice(1) })}>
                     {token.value}
                   </ChipButton>
                 )}
@@ -119,7 +97,7 @@ export function ChatMessage({ comment, members, highlighted, editing, busy, onEd
             {others.map((feature) => (
               <ChipButton
                 key={feature.id}
-                onClick={() => show.feature(feature.id)}
+                onClick={() => host.showFeature(feature.id)}
                 title={t('collab.chat.show_feature', { name: feature.name })}
                 icon={<span className="h-2.5 w-2.5 rounded-full" style={{ background: LAYER_COLORS[feature.layer] ?? 'var(--color-loam-500)' }} />}
               >
@@ -127,7 +105,7 @@ export function ChatMessage({ comment, members, highlighted, editing, busy, onEd
               </ChipButton>
             ))}
             {comment.location && (
-              <ChipButton tone="prune" icon={<MapPin />} onClick={() => show.place(comment.location as [number, number])}>
+              <ChipButton tone="prune" icon={<MapPin />} onClick={() => host.showPlace(comment.location as [number, number], comment.id)}>
                 {t('collab.chat.show_place')}
               </ChipButton>
             )}
@@ -135,15 +113,15 @@ export function ChatMessage({ comment, members, highlighted, editing, busy, onEd
         )}
         {comment.photo && !editing && (
           <a
-            href={photoUrl(editor.map.id, comment.photo.id, 'large')}
-            onClick={(event) => { event.preventDefault(); photoActions.open(comment.photo!.id) }}
+            href={photoUrl(host.mapId ?? 0, comment.photo.id, 'large')}
+            onClick={(event) => { event.preventDefault(); host.openPhoto(comment.photo!.id) }}
             className="mt-2 block w-fit overflow-hidden rounded-lg ring-1 ring-loam-200 hover:ring-prune-300"
             aria-label={comment.photo.caption ?? t('collab.chat.photo')}
           >
             {comment.photo.video ? (
               <span className="flex h-24 w-40 items-center justify-center bg-loam-100 text-loam-500"><Camera className="h-6 w-6" /></span>
             ) : (
-              <img src={photoUrl(editor.map.id, comment.photo.id, 'thumb')} alt={comment.photo.caption ?? ''} className="h-32 w-auto max-w-full object-cover" loading="lazy" />
+              <img src={photoUrl(host.mapId ?? 0, comment.photo.id, 'thumb')} alt={comment.photo.caption ?? ''} className="h-32 w-auto max-w-full object-cover" loading="lazy" />
             )}
           </a>
         )}
@@ -154,6 +132,21 @@ export function ChatMessage({ comment, members, highlighted, editing, busy, onEd
         {!editing && (
           <div className="mt-1 flex items-center gap-1 text-sm text-loam-500">
             <ApplauseButton applause={comment.applause} onApplaud={onApplaud} />
+            {comment.fieldCheck && host.mapId != null && (
+              <a
+                href={`/maps/${host.mapId}/tasks`}
+                className={clsx('inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-medium', comment.fieldCheck.done ? 'bg-leaf-50 text-leaf-800' : 'bg-humus-50 text-humus-800')}
+              >
+                {comment.fieldCheck.done ? <Check className="h-4 w-4" aria-hidden /> : <Footprints className="h-4 w-4" aria-hidden />}
+                {t(comment.fieldCheck.done ? 'messages.field.seen' : 'messages.field.marked')}
+              </a>
+            )}
+            {onCheckOnSite && (
+              <Button size="sm" variant="ghost" className="h-7 gap-1 px-2 !font-medium !text-loam-600 opacity-100 md:opacity-0 md:focus-visible:opacity-100 md:group-hover:opacity-100" title={t('messages.field.add_title')} onClick={onCheckOnSite}>
+                <Footprints className="h-4 w-4" aria-hidden />
+                {t('messages.field.add')}
+              </Button>
+            )}
             {ownActions && (
               <span className={clsx('flex items-center gap-1', ownActionsClass(revealed))}>
                 {comment.canEdit && <IconButton size="sm" label={t('common.edit')} onClick={onEdit}><Pencil /></IconButton>}
@@ -173,19 +166,19 @@ export function ChatMessage({ comment, members, highlighted, editing, busy, onEd
  * says so and leads to it.
  */
 function ChatDocumentCard({ document }: { document: ChatDocument }) {
-  const editor = useEditor()
+  const host = useChatHost()
   const [inLibrary, setInLibrary] = useState(document.inLibrary)
   const [adding, setAdding] = useState(false)
-  const libraryUrl = `/maps/${editor.map.id}/documents?open=${document.id}`
+  const libraryUrl = `/maps/${host.mapId}/documents?open=${document.id}`
 
   async function addToLibrary() {
     setAdding(true)
     try {
-      await api(`/maps/${editor.map.id}/documents/${document.id}`, { method: 'PATCH', body: { document: { in_library: true } } })
+      await api(`/maps/${host.mapId}/documents/${document.id}`, { method: 'PATCH', body: { document: { in_library: true } } })
       setInLibrary(true)
-      editor.notify(t('collab.chat.document_added'))
+      host.notify(t('collab.chat.document_added'))
     } catch (error) {
-      editor.notify(error instanceof Error ? error.message : t('collab.chat.error'), 'error')
+      host.notify(error instanceof Error ? error.message : t('collab.chat.error'), 'error')
     } finally {
       setAdding(false)
     }
@@ -209,7 +202,7 @@ function ChatDocumentCard({ document }: { document: ChatDocument }) {
             <a href={libraryUrl} className="inline-flex items-center gap-1 text-leaf-700 hover:underline">
               <Check className="h-4 w-4" aria-hidden />{t('collab.chat.document_in_library')}
             </a>
-          ) : editor.canEdit && (
+          ) : host.canEdit && (
             <ChipButton tone="prune" icon={<FolderPlus />} onClick={() => void addToLibrary()} disabled={adding} className="!py-0.5">
               {t('collab.chat.document_add')}
             </ChipButton>

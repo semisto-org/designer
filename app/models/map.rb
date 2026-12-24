@@ -177,6 +177,19 @@ class Map < ApplicationRecord
     end
   end
 
+  # Written in: the discussion comes with the paid plans (Michael,
+  # 2026-12-24). A free map has none, but whoever is invited on a paid map
+  # talks there without paying: the map's payer decides, as for the rest.
+  def chat_open? = Entitlements.for_map(self).discussion?
+
+  # Shown to `user`: open, or closed with something to read back (a plan that
+  # ended takes no message away).
+  def chat_shown_to?(user)
+    chat_member?(user) && (chat_open? || chat_messages.visible.exists?)
+  end
+
+  def chat_messages = comments
+
   # Everyone in the map's discussion (see #chat_member?).
   def chat_participants
     in_chat = memberships.where(role: %w[owner editor]).or(memberships.where(chat_access: true)).select(:user_id)

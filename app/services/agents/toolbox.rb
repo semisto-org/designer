@@ -8,6 +8,7 @@ module Agents
   # other maps and territories, hours, kilometres and expenses (they are a
   # person's own), photos, uploads, imports from a URL, deletions of files,
   # the offline site. Some arguments are taken away too: the networks layer,
+  # the team's channels (a private one must not end up quoted in a map's discussion),
   # ticking a task, giving a task to an address outside the map.
   class Toolbox
     READ = %w[
@@ -26,7 +27,7 @@ module Agents
     NAMES = (READ + PROPOSE + WRITE).freeze
 
     # Arguments she never gets, at the top level of a tool…
-    WITHHELD = %i[include_networks territory_id].freeze
+    WITHHELD = %i[include_networks territory_id channel_id].freeze
     # …and in each line of the task tools.
     WITHHELD_TASK_FIELDS = %i[completed assignee_email].freeze
     RESULT_MAX = 60_000

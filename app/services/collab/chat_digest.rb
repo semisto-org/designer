@@ -12,6 +12,8 @@ module Collab
   # On a team map whose project team is set, the rest of the team is out of
   # the digest unless they turn it on (Map#chat_audience).
   #
+  # A team's channel (TeamChannel) is e-mailed the same way, to its readers.
+  #
   # Out of the digest: people who turned discussion e-mails off
   # (`users.comment_emails`) or muted this map's discussion (a muted
   # CommentSubscription on the map).
@@ -19,46 +21,50 @@ module Collab
     DELAY = 10.minutes
     MAX_MESSAGES = 30
 
-    def self.schedule(map, now: Time.current)
+    def self.schedule(room, now: Time.current)
       due = now + DELAY
       # Only the first message of a quiet map books the job.
-      booked = Map.where(id: map.id).where("chat_digest_at IS NULL OR chat_digest_at < ?", now).update_all(chat_digest_at: due)
-      ChatDigestJob.set(wait_until: due).perform_later(map) if booked == 1
+      booked = room.class.where(id: room.id).where("chat_digest_at IS NULL OR chat_digest_at < ?", now).update_all(chat_digest_at: due)
+      ChatDigestJob.set(wait_until: due).perform_later(room) if booked == 1
     end
 
-    def initialize(map, now: Time.current)
-      @map = map
+    def initialize(room, now: Time.current)
+      @room = room
       @now = now
     end
 
     # Sends the digests; returns the users e-mailed.
     def deliver
-      @map.update_columns(chat_digest_at: nil)
-      return [] if @map.archived?
+      @room.update_columns(chat_digest_at: nil)
+      return [] if @room.archived?
 
       recipients.filter_map do |user|
-        read = CommentRead.find_by(user:, commentable: @map)
+        read = CommentRead.find_by(user:, commentable: @room)
         since = [ read&.last_read_at, read&.emailed_until ].compact.max
         messages = unread_for(user, since)
         next if messages.empty?
-        CommentMailer.chat_digest(@map, user, messages.map(&:id)).deliver_later
+        mail(user, messages.map(&:id)).deliver_later
         mark_emailed(user, read)
         user
       end
     end
 
     private
+      def mail(user, ids)
+        @room.is_a?(TeamChannel) ? CommentMailer.channel_digest(@room, user, ids) : CommentMailer.chat_digest(@room, user, ids)
+      end
+
       # The discussion's audience (on a team map, its project team) and the
       # members who turned the digest on, minus those who muted it.
       def recipients
-        subscriptions = CommentSubscription.where(commentable: @map)
-        ids = @map.chat_audience.pluck(:id) | subscriptions.where(muted: false).pluck(:user_id)
-        @map.chat_participants.where(id: ids, comment_emails: true)
+        subscriptions = CommentSubscription.where(commentable: @room)
+        ids = @room.chat_audience.pluck(:id) | subscriptions.where(muted: false).pluck(:user_id)
+        @room.chat_participants.where(id: ids, comment_emails: true)
           .where.not(id: subscriptions.where(muted: true).select(:user_id)).to_a
       end
 
       def unread_for(user, since)
-        scope = @map.comments.visible.where(created_at: ..@now).not_written_by(user)
+        scope = @room.chat_messages.visible.where(created_at: ..@now).not_written_by(user)
         scope = scope.where(created_at: since..) if since
         scope.chronological.reject { |c| c.mentioned_user_ids.include?(user.id) }.last(MAX_MESSAGES)
       end
@@ -68,7 +74,7 @@ module Collab
           read.update_columns(emailed_until: @now)
         else
           # Never opened: nothing read yet, the digest still counts as sent.
-          CommentRead.create!(user:, commentable: @map, last_read_at: Time.at(0), emailed_until: @now)
+          CommentRead.create!(user:, commentable: @room, last_read_at: Time.at(0), emailed_until: @now)
         end
       end
   end

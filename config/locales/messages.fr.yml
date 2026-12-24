@@ -1,0 +1,142 @@
+# « Messages » (/messages): every discussion of a person on one page, the
+# team's channels, and « À voir sur place », a message turned into a task.
+fr:
+  messages:
+    nav: "Messages"
+    title: "Messages"
+    page_title: "Messages"
+    general: "Général"
+    filters:
+      label: "Quels messages montrer"
+      all: "Tout"
+      unread: "Non lus"
+      mine: "Pour toi"
+    team_section: "Équipe %{name}"
+    projects: "Projets"
+    requests: "Demandes"
+    quiet:
+      one: "%{count} projet tranquille"
+      other: "%{count} projets tranquilles"
+    quiet_hide: "Replier les projets tranquilles"
+    archived:
+      one: "%{count} canal archivé"
+      other: "%{count} canaux archivés"
+    archived_hide: "Replier les canaux archivés"
+    you: "Toi"
+    no_message: "Pas encore de message"
+    private: "Canal privé"
+    all_read: "Tout est lu. C'est le moment d'aller voir dehors."
+    nothing_for_you: "Personne ne t'attend. C'est le moment d'aller voir dehors."
+    back: "Tous les messages"
+    more: "Le lieu et ce qu'il y a à voir"
+    choose:
+      title: "Choisis une conversation"
+      body: "Chaque projet a la sienne : c'est la discussion de sa carte, la même au bureau et sur le terrain."
+    empty:
+      title: "Rien à lire pour l'instant"
+      body: "Dès que tu partages une carte, sa discussion apparaît ici. Le premier message qui compte vient souvent du terrain : une flaque qui reste, un arbre creux, une ombre qui surprend."
+      action: "Voir mes cartes"
+    locked:
+      title: "Toutes tes discussions au même endroit"
+      body: "La page Messages réunit les discussions de tous tes projets. Elle fait partie des formules Pro et Team ; si quelqu'un t'invite sur une carte Pro ou Team, tu y as accès sans rien payer."
+      action: "Voir les formules"
+    channel:
+      placeholder: "Écrire dans « %{name} »…"
+      hint: "@ pour mentionner quelqu'un"
+      whole_team: "Toute l'équipe %{name}"
+      general_intro: "Pour ce qui concerne toute l'équipe et aucun projet en particulier."
+      empty: "Personne n'a encore écrit ici. Une visite à organiser, une question pour tout le monde ? Lance la conversation."
+      people:
+        one: "%{count} personne"
+        other: "%{count} personnes"
+      members: "Dans ce canal"
+      settings: "Régler le canal"
+      archived: "Ce canal est archivé : tu peux tout relire, plus personne n'y écrit."
+      plan: "L'équipe n'est plus en formule Team : tout reste lisible, mais on n'écrit plus dans ses canaux."
+    project:
+      placeholder: "Écrire à l'équipe du projet…"
+      open_map: "Ouvrir la carte"
+      plan: "La formule de cette carte ne comprend plus la discussion : tout reste lisible, mais on n'y écrit plus."
+      places: "On parle de ces endroits"
+      go: "Y aller"
+      next: "Prochaines étapes"
+      all_tasks: "Toutes les tâches"
+    form:
+      new: "Nouveau canal"
+      new_title: "Nouveau canal d'équipe"
+      edit_title: "Régler le canal"
+      name: "De quoi allez-vous parler ?"
+      name_placeholder: "Pépinière, visites, devis…"
+      who: "Qui le lit ?"
+      whole_team: "Toute l'équipe"
+      whole_team_hint: "Les nouveaux membres y entrent d'office."
+      some: "Quelques personnes"
+      some_hint: "Les autres ne voient même pas son nom."
+      people: "Avec qui ?"
+      create: "Créer le canal"
+      archive: "Archiver"
+      unarchive: "Rouvrir le canal"
+      archive_confirm: "Archiver « %{name} » ?"
+      archive_body: "Plus personne n'y écrira, mais tout reste lisible. Tu pourras le rouvrir."
+      error: "Le canal n'a pas pu être enregistré."
+    field:
+      list: "À voir sur place"
+      title: "À voir sur place"
+      add: "À voir sur place"
+      add_title: "En faire une chose à aller voir sur le terrain"
+      added: "Ajouté à ce qu'il y a à voir sur place"
+      marked: "À voir sur place"
+      seen: "Vu sur place"
+      from: "Demandé par %{author} dans la discussion : %{url}"
+      empty: "Rien à vérifier pour l'instant. Sur un message, « À voir sur place » l'ajoute ici, pour la prochaine visite."
+      check: "Marquer « %{title} » comme vu"
+      footnote: "Ces points sont aussi dans les tâches de la carte."
+    switcher:
+      label: "Changer de conversation"
+      this_map: "Cette carte"
+      all: "Ouvrir tous les messages"
+    errors:
+      gone: "Cette conversation n'existe plus, ou tu n'en fais pas partie."
+      plan: "Les canaux d'équipe font partie de la formule Team."
+      archived: "Ce canal est archivé : rouvre-le pour y écrire."
+      not_yours: "Seule la personne qui a créé ce canal ou un administrateur de l'équipe peut le modifier."
+      cannot_delete: "Seul l'auteur du message ou un administrateur de l'équipe peut le supprimer."
+      load: "La conversation n'a pas pu être chargée."
+  collab:
+    chat:
+      closed: "La formule de cette carte ne comprend pas la discussion : tout reste lisible, mais on n'y écrit plus."
+      closed_owner: "Discuter en direct sur une carte commence avec la formule Home. Les commentaires sur les éléments de la carte, eux, sont ouverts à tous."
+      see_plans: "Voir les formules"
+      errors:
+        plan: "La discussion en direct fait partie des formules Home, Pro et Team. Les commentaires sur les éléments de la carte restent ouverts à tous."
+  comment_mailer:
+    channel_mention:
+      subject: "%{author} t'a mentionné dans « %{channel} »"
+      intro: "%{author} t'a mentionné dans le canal « %{channel} » de l'équipe %{team} :"
+      open: "Répondre"
+      reason: "Tu reçois ce message parce que tu as été mentionné."
+      how_to_stop: "Pour choisir ce qui t'arrive de ce canal, ouvre-le et touche la cloche."
+    channel_digest:
+      subject:
+        one: "Un message dans « %{channel} »"
+        other: "%{count} messages dans « %{channel} »"
+      intro:
+        one: "Un message t'attend dans le canal « %{channel} » de l'équipe %{team} :"
+        other: "%{count} messages t'attendent dans le canal « %{channel} » de l'équipe %{team} :"
+      open: "Ouvrir le canal"
+      reason: "Tu reçois ce résumé parce que tu fais partie de ce canal et que ces messages n'étaient pas encore lus."
+      how_to_stop: "Pour choisir ce qui t'arrive de ce canal, ouvre-le et touche la cloche."
+  activerecord:
+    attributes:
+      team_channel:
+        name: "Le nom du canal"
+      team_message:
+        body: "Le message"
+    errors:
+      models:
+        team_channel:
+          attributes:
+            name:
+              taken: "est déjà pris par un autre canal de l'équipe"
+            base:
+              invalid: "Le canal « Général » reste ouvert à toute l'équipe."

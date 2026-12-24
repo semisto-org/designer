@@ -25,7 +25,8 @@ module Mcp
             # The relief, the 3D view and the water on the slope are open on every plan, from the free one;
             # `analyses` is the future climate and the soil reading.
             relief_and_water: true,
-            analyses: entitlements.analyses?, ai_drafts: entitlements.ai_drafts?, offers: entitlements.offers?
+            analyses: entitlements.analyses?, ai_drafts: entitlements.ai_drafts?, offers: entitlements.offers?,
+            discussion: entitlements.discussion?, messages: entitlements.messages?
           },
           usage: {
             active_maps: places[:activeCount], archived_maps: places[:archivedCount],

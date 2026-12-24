@@ -1,0 +1,140 @@
+nl:
+  messages:
+    nav: "Berichten"
+    title: "Berichten"
+    page_title: "Berichten"
+    general: "Algemeen"
+    filters:
+      label: "Welke berichten tonen"
+      all: "Alles"
+      unread: "Ongelezen"
+      mine: "Voor jou"
+    team_section: "Team %{name}"
+    projects: "Projecten"
+    requests: "Aanvragen"
+    quiet:
+      one: "%{count} rustig project"
+      other: "%{count} rustige projecten"
+    quiet_hide: "Rustige projecten inklappen"
+    archived:
+      one: "%{count} gearchiveerd kanaal"
+      other: "%{count} gearchiveerde kanalen"
+    archived_hide: "Gearchiveerde kanalen inklappen"
+    you: "Jij"
+    no_message: "Nog geen bericht"
+    private: "Privékanaal"
+    all_read: "Alles is gelezen. Tijd om buiten te gaan kijken."
+    nothing_for_you: "Niemand wacht op je. Tijd om buiten te gaan kijken."
+    back: "Alle berichten"
+    more: "De plek en wat er te bekijken is"
+    choose:
+      title: "Kies een gesprek"
+      body: "Elk project heeft het zijne: het is het gesprek van zijn kaart, hetzelfde op kantoor en op het terrein."
+    empty:
+      title: "Voorlopig niets te lezen"
+      body: "Zodra je een kaart deelt, verschijnt haar gesprek hier. Het eerste bericht dat telt komt vaak van het terrein: een plas die blijft staan, een holle boom, een schaduw die verrast."
+      action: "Mijn kaarten bekijken"
+    locked:
+      title: "Al je gesprekken op één plek"
+      body: "De pagina Berichten brengt de gesprekken van al je projecten samen. Ze hoort bij de formules Pro en Team; nodigt iemand je uit op een Pro- of Team-kaart, dan heb je er gratis toegang toe."
+      action: "De formules bekijken"
+    channel:
+      placeholder: "Schrijf in « %{name} »…"
+      hint: "@ om iemand te vermelden"
+      whole_team: "Het hele team %{name}"
+      general_intro: "Voor wat het hele team aangaat en geen project in het bijzonder."
+      empty: "Hier heeft nog niemand geschreven. Een bezoek te regelen, een vraag voor iedereen? Begin het gesprek."
+      people:
+        one: "%{count} persoon"
+        other: "%{count} personen"
+      members: "In dit kanaal"
+      settings: "Kanaal instellen"
+      archived: "Dit kanaal is gearchiveerd: je kunt alles nalezen, maar niemand schrijft er nog in."
+      plan: "Het team heeft geen Team-formule meer: alles blijft leesbaar, maar er wordt niet meer in de kanalen geschreven."
+    project:
+      placeholder: "Schrijf naar het projectteam…"
+      open_map: "De kaart openen"
+      plan: "De formule van deze kaart omvat het gesprek niet meer: alles blijft leesbaar, maar je kunt er niet meer schrijven."
+      places: "Over deze plekken gaat het"
+      go: "Erheen"
+      next: "Volgende stappen"
+      all_tasks: "Alle taken"
+    form:
+      new: "Nieuw kanaal"
+      new_title: "Nieuw teamkanaal"
+      edit_title: "Kanaal instellen"
+      name: "Waarover gaan jullie praten?"
+      name_placeholder: "Kwekerij, bezoeken, offertes…"
+      who: "Wie leest het?"
+      whole_team: "Het hele team"
+      whole_team_hint: "Nieuwe leden komen er vanzelf in."
+      some: "Enkele personen"
+      some_hint: "De anderen zien zelfs de naam niet."
+      people: "Met wie?"
+      create: "Kanaal aanmaken"
+      archive: "Archiveren"
+      unarchive: "Kanaal heropenen"
+      archive_confirm: "« %{name} » archiveren?"
+      archive_body: "Niemand schrijft er nog in, maar alles blijft leesbaar. Je kunt het later heropenen."
+      error: "Het kanaal kon niet worden opgeslagen."
+    field:
+      list: "Ter plaatse te bekijken"
+      title: "Ter plaatse te bekijken"
+      add: "Ter plaatse te bekijken"
+      add_title: "Er iets van maken om op het terrein te gaan bekijken"
+      added: "Toegevoegd aan wat er ter plaatse te bekijken is"
+      marked: "Ter plaatse te bekijken"
+      seen: "Ter plaatse gezien"
+      from: "Gevraagd door %{author} in het gesprek: %{url}"
+      empty: "Voorlopig niets na te kijken. Op een bericht voegt « Ter plaatse te bekijken » het hier toe, voor het volgende bezoek."
+      check: "« %{title} » als gezien markeren"
+      footnote: "Deze punten staan ook bij de taken van de kaart."
+    switcher:
+      label: "Van gesprek wisselen"
+      this_map: "Deze kaart"
+      all: "Alle berichten openen"
+    errors:
+      gone: "Dit gesprek bestaat niet meer, of je maakt er geen deel van uit."
+      plan: "Teamkanalen horen bij de Team-formule."
+      archived: "Dit kanaal is gearchiveerd: heropen het om erin te schrijven."
+      not_yours: "Alleen wie dit kanaal gemaakt heeft of een beheerder van het team kan het wijzigen."
+      cannot_delete: "Alleen de auteur van het bericht of een beheerder van het team kan het verwijderen."
+      load: "Het gesprek kon niet worden geladen."
+  collab:
+    chat:
+      closed: "De formule van deze kaart omvat het gesprek niet: alles blijft leesbaar, maar je kunt er niet meer schrijven."
+      closed_owner: "Rechtstreeks praten op een kaart begint met de Home-formule. Opmerkingen bij de elementen van de kaart staan wel voor iedereen open."
+      see_plans: "De formules bekijken"
+      errors:
+        plan: "Het rechtstreekse gesprek hoort bij de formules Home, Pro en Team. Opmerkingen bij de elementen van de kaart blijven voor iedereen open."
+  comment_mailer:
+    channel_mention:
+      subject: "%{author} heeft je vermeld in « %{channel} »"
+      intro: "%{author} heeft je vermeld in het kanaal « %{channel} » van het team %{team}:"
+      open: "Antwoorden"
+      reason: "Je krijgt dit bericht omdat je vermeld werd."
+      how_to_stop: "Wil je kiezen wat je van dit kanaal ontvangt, open het dan en tik op de bel."
+    channel_digest:
+      subject:
+        one: "Een bericht in « %{channel} »"
+        other: "%{count} berichten in « %{channel} »"
+      intro:
+        one: "Er wacht een bericht op je in het kanaal « %{channel} » van het team %{team}:"
+        other: "Er wachten %{count} berichten op je in het kanaal « %{channel} » van het team %{team}:"
+      open: "Het kanaal openen"
+      reason: "Je krijgt deze samenvatting omdat je in dit kanaal zit en deze berichten nog niet gelezen waren."
+      how_to_stop: "Wil je kiezen wat je van dit kanaal ontvangt, open het dan en tik op de bel."
+  activerecord:
+    attributes:
+      team_channel:
+        name: "De naam van het kanaal"
+      team_message:
+        body: "Het bericht"
+    errors:
+      models:
+        team_channel:
+          attributes:
+            name:
+              taken: "wordt al gebruikt door een ander kanaal van het team"
+            base:
+              invalid: "Het kanaal « Algemeen » blijft open voor het hele team."

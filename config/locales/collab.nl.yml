@@ -61,6 +61,7 @@ nl:
       invite_role: Rol
       invite_send: Uitnodigen
       invited: Uitnodiging verstuurd naar %{email}.
+      role_help_viewer_closed: "Een lezer bekijkt de kaart en reageert op de elementen."
       role_help_viewer: Een lezer bekijkt de kaart en geeft opmerkingen bij de elementen; vink « In het gesprek » aan zodat die ook met het team praat.
       role_help_editor: "Een bewerker tekent en bewerkt de kaart, gratis: die werkt met het abonnement dat de kaart dekt."
       pending: Openstaande uitnodigingen

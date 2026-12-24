@@ -7,6 +7,7 @@ import { toast } from '@/components/ui/toast'
 import { api } from '@/lib/api'
 import { cable } from '@/lib/cable'
 import { t } from '@/lib/i18n'
+import { isInFront, onMessages, signalMessages } from '@/lib/messageSignals'
 import { relativeTime } from '@/lib/relativeTime'
 
 export type InboxItem = {
@@ -18,6 +19,8 @@ export type InboxItem = {
   last: { author: string; avatarUrl: string | null; body: string }
   url: string
 }
+/** A channel of one of my teams (« Messages »). */
+export type ChannelItem = Omit<InboxItem, 'mapId' | 'mapName'> & { channelId: number; name: string; teamName: string }
 /** My « Un retour ? » that just went online, until I open it. */
 export type ShippedItem = {
   id: number
@@ -27,7 +30,7 @@ export type ShippedItem = {
   map: { id: number; name: string } | null
   url: string
 }
-type Inbox = { items: InboxItem[]; shipped: ShippedItem[]; total: number; enabled: boolean }
+type Inbox = { items: InboxItem[]; channels: ChannelItem[]; shipped: ShippedItem[]; total: number; enabled: boolean }
 
 /**
  * The bell in the header (Michael, 2026-11-04): what was said in the
@@ -37,7 +40,10 @@ type Inbox = { items: InboxItem[]; shipped: ShippedItem[]; total: number; enable
  * is the one in front of me. Turned off in « Mon compte », it still lists
  * the messages but stays quiet.
  *
- * In the My Bar (`placement="up"`) its list opens upwards.
+ * In the My Bar (`placement="up"`) its list opens upwards; at the foot of
+ * « Messages » (`up-start`), from the left edge of the window.
+ *
+ * The channels of my teams ring here like the discussions of my maps.
  *
  * My feedback that went online (« Ton retour est en ligne ») comes first,
  * whatever the discussions' setting: it is my own request, and rare. Its
@@ -46,7 +52,7 @@ type Inbox = { items: InboxItem[]; shipped: ShippedItem[]; total: number; enable
  * In the map editor, `currentMapId` is the map open: its discussion has its
  * own button, so its messages do not toast, and its line opens the dock.
  */
-export function NotificationBell({ currentMapId, onOpenCurrent, placement = 'down' }: { currentMapId?: number; onOpenCurrent?: () => void; placement?: 'down' | 'up' }) {
+export function NotificationBell({ currentMapId, onOpenCurrent, placement = 'down' }: { currentMapId?: number; onOpenCurrent?: () => void; placement?: 'down' | 'up' | 'up-start' }) {
   const [inbox, setInbox] = useState<Inbox | null>(null)
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
@@ -68,13 +74,18 @@ export function NotificationBell({ currentMapId, onOpenCurrent, placement = 'dow
     // Back on the tab: what was read elsewhere (the phone) is no longer new.
     const onVisible = () => { if (document.visibilityState === 'visible') void load() }
     document.addEventListener('visibilitychange', onVisible)
-    return () => document.removeEventListener('visibilitychange', onVisible)
+    // Read on this very page (« Messages », the dock): the count follows.
+    const off = onMessages((signal) => { if (signal === 'read') void load() })
+    return () => {
+      off()
+      document.removeEventListener('visibilitychange', onVisible)
+    }
   }, [load])
 
   // Live: told that a message reached me on one of my maps.
   useEffect(() => {
     const subscription = cable().subscriptions.create({ channel: 'NotificationsChannel' }, {
-      received: (event: { type: string; mapId: number; feedbackId?: number }) => {
+      received: (event: { type: string; mapId?: number; channelId?: number; feedbackId?: number }) => {
         if (event.type === 'feedback') {
           void load().then((data) => {
             const item = data?.shipped.find((entry) => entry.id === event.feedbackId)
@@ -86,11 +97,15 @@ export function NotificationBell({ currentMapId, onOpenCurrent, placement = 'dow
           return
         }
         if (event.type !== 'chat') return
+        signalMessages('arrived')
+        const front = isInFront(event.channelId ? `channel:${event.channelId}` : `map:${event.mapId}`)
         void load().then((data) => {
-          if (!data?.enabled || event.mapId === current.current) return
-          const item = data.items.find((entry) => entry.mapId === event.mapId)
+          if (!data?.enabled || front || (event.mapId != null && event.mapId === current.current)) return
+          const channel = event.channelId ? data.channels.find((entry) => entry.channelId === event.channelId) : undefined
+          const map = event.channelId ? undefined : data.items.find((entry) => entry.mapId === event.mapId)
+          const item = channel ?? map
           if (!item) return
-          toast(t('notifications.toast', { author: item.last.author, map: item.mapName, body: item.last.body }), {
+          toast(t('notifications.toast', { author: item.last.author, map: channel?.name ?? map?.mapName ?? '', body: item.last.body }), {
             action: { label: t('notifications.open'), run: () => router.visit(item.url) },
           })
         })
@@ -121,6 +136,11 @@ export function NotificationBell({ currentMapId, onOpenCurrent, placement = 'dow
     }
   }
 
+  // My maps' discussions and my teams' channels, the last spoken in first.
+  const conversations = inbox ? [
+    ...inbox.items.map((item) => ({ key: `map:${item.mapId}`, name: item.mapName, mapId: item.mapId as number | null, item })),
+    ...inbox.channels.map((item) => ({ key: `channel:${item.channelId}`, name: `${item.name} · ${item.teamName}`, mapId: null, item })),
+  ].sort((a, b) => b.item.lastAt.localeCompare(a.item.lastAt)) : []
   const total = inbox?.total ?? 0
   const label = total > 0 ? t('notifications.bell_unread', { count: total }) : t('notifications.bell')
   return (
@@ -135,15 +155,15 @@ export function NotificationBell({ currentMapId, onOpenCurrent, placement = 'dow
       </IconButton>
 
       {open && (
-        <div role="dialog" aria-label={t('notifications.bell')} className={(placement === 'up' ? 'bottom-20 sm:bottom-full sm:mb-3' : 'top-16 sm:top-full sm:mt-2') + ' fixed inset-x-4 z-50 rounded-2xl sm:absolute sm:inset-x-auto sm:right-0 sm:w-[22rem] bg-white p-2 shadow-lg ring-1 ring-loam-200'}>
+        <div role="dialog" aria-label={t('notifications.bell')} className={(placement === 'up-start' ? 'bottom-20 sm:fixed sm:bottom-16 sm:left-3 sm:right-auto' : placement === 'up' ? 'bottom-20 sm:bottom-full sm:mb-3' : 'top-16 sm:top-full sm:mt-2') + (placement === 'up-start' ? ' fixed inset-x-4' : ' fixed inset-x-4 sm:absolute sm:inset-x-auto sm:right-0') + ' z-50 rounded-2xl sm:w-[22rem] bg-white p-2 shadow-lg ring-1 ring-loam-200'}>
           <div className="flex items-center justify-between gap-2 px-3 pb-1 pt-2">
             <p className="whitespace-nowrap font-hand text-lg text-leaf-600">{t('notifications.title')}</p>
-            {((inbox?.items.length ?? 0) > 0 || (inbox?.shipped.length ?? 0) > 0) && (
+            {((inbox?.items.length ?? 0) > 0 || (inbox?.channels.length ?? 0) > 0 || (inbox?.shipped.length ?? 0) > 0) && (
               <Button size="sm" variant="ghost" className="whitespace-nowrap" onClick={() => void readAll()}>{t('notifications.read_all')}</Button>
             )}
           </div>
           {inbox && !inbox.enabled && <p className="px-3 pb-2 text-sm text-humus-800">{t('notifications.off')}</p>}
-          {inbox && inbox.items.length === 0 && inbox.shipped.length === 0 && (
+          {inbox && inbox.items.length === 0 && inbox.channels.length === 0 && inbox.shipped.length === 0 && (
             <div className="space-y-1 px-3 pb-3 pt-1 text-sm">
               <p className="text-loam-700">{t('notifications.empty')}</p>
               <p className="text-loam-500">{t('notifications.empty_hint')}</p>
@@ -165,13 +185,13 @@ export function NotificationBell({ currentMapId, onOpenCurrent, placement = 'dow
                 </Link>
               </li>
             ))}
-            {inbox?.items.map((item) => (
-              <li key={item.mapId}>
+            {conversations.map(({ key, name, item, mapId }) => (
+              <li key={key}>
                 <Link
                   href={item.url}
                   onClick={(event) => {
                     setOpen(false)
-                    if (item.mapId === currentMapId && onOpenCurrent) {
+                    if (mapId != null && mapId === currentMapId && onOpenCurrent) {
                       event.preventDefault()
                       onOpenCurrent()
                     }
@@ -181,7 +201,7 @@ export function NotificationBell({ currentMapId, onOpenCurrent, placement = 'dow
                   <Avatar name={item.last.author} url={item.last.avatarUrl} />
                   <span className="min-w-0 flex-1">
                     <span className="flex items-baseline justify-between gap-2">
-                      <span className="truncate font-serif text-base text-loam-900">{item.mapName}</span>
+                      <span className="truncate font-serif text-base text-loam-900">{name}</span>
                       <span className="shrink-0 text-sm text-loam-400">{relativeTime(item.lastAt)}</span>
                     </span>
                     <span className="line-clamp-2 text-sm text-loam-600">
