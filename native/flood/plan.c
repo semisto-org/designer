@@ -36,13 +36,15 @@
 //         chosen.txt   field, kind, hectares, slope, metres from the village:
 //                      the fields that change as a whole
 //         visits.txt   places worth a visit: kind (0: the heart of the town), cell, hectares (or
-//                      hectares drained, or the share built), slope, metres from the village
+//                      hectares drained, or paved around the heart), slope, metres from
+//                      the village; for the heart, the m³ kept there
 //         hold.raw, and again cover.raw ground.raw bed.raw width.raw pipe.raw
 // Prints  what it made: metres, hectares, m³
 #include "slopes.h"
 
 enum { HEDGE = 1, POND = 2, WET = 3, BROOK = 4, DAM = 5, ROW = 6, WAY = 7, LINK = 8, EDGE = 9, ORCHARD = 10, FOREST = 11, GARDEN = 12 };
 enum { VALLEY = 1, DAMP = 2 };
+enum { AROUND_HEART = 250 };  // metres around the heart of the town where its roofs and streets are counted
 enum { SHORT = 6, POOL = 6000, BASINS = 200, HEIGHTS = 5 };
 
 static float *ground, *bed, *width, *pipe_, *upstream;
@@ -560,9 +562,22 @@ int main(void) {
   for (int kind = ORCHARD; kind <= GARDEN; kind++)
     if (seen[kind]) fprintf(visits, "%d %d %.2f %.3f %.0f\n", kind, middle(fields, seen[kind]->at), seen[kind]->cells * hectares, seen[kind]->slope, seen[kind]->away);
   visit_largest(visits, LINK, LINK);
-  int heart = 0;
-  for (int i = 0; i < cells; i++) if (inside[i] && built[i] > built[heart]) heart = i;
-  if (heart) fprintf(visits, "0 %d %.2f\n", heart, built[heart] - 1);
+  const float town_mm = parameter("town_mm", 0);
+  // Where most houses stand together, not the largest roof.
+  const int reach = AROUND_HEART / cell;
+  float *homes_near = built_around(ground, cover, house, reach);
+  int heart = -1;
+  for (int i = 0; i < cells; i++) if (inside[i] && cover[i] == house && (heart < 0 || homes_near[i] > homes_near[heart])) heart = i;
+  if (heart >= 0) {
+    double near = 0;
+    for (int y = -reach; y <= reach; y++)
+      for (int x = -reach; x <= reach; x++) {
+        const int ax = heart % cols + x, ay = heart / cols + y;
+        if (ax >= 0 && ay >= 0 && ax < cols && ay < rows && x * x + y * y <= reach * reach && paved >> cover[ay * cols + ax] & 1) near += hectares;
+      }
+    fprintf(visits, "0 %d %.2f %.0f\n", heart, near, near * town_mm * 10);
+  }
+  free(homes_near);
   if (fclose(visits)) die("cannot write", "visits.txt");
   uint8_t *farmland = need(cells);
   for (int i = 0; i < cells; i++) farmland[i] = inside[i] && FARMED(i);
@@ -571,7 +586,6 @@ int main(void) {
   for (int then = 0; then < 2; then++) homes(wooded, then, farmland, enough, served + then, network + then);
 
   // --- The streets, and the ground of it all ---
-  const float town_mm = parameter("town_mm", 0);
   const int wet_class = parameter("wet_class", NAN), wood_class = parameter("wood_class", NAN), strip_class = parameter("strip_class", NAN), living_a = parameter("living_a", NAN), living_b = parameter("living_b", NAN);
   double kinds[16] = { 0 }, town = 0, kept_by_town = 0, brooks = 0;
   for (int i = 0; i < cells; i++) {

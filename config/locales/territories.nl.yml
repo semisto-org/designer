@@ -895,6 +895,7 @@ nl:
           name: "Het dorp dat drinkt"
           count: "%{area} ha daken en straten"
           why: "Regenputten en regentuinen onder de daken, speelplaatsen en parkings die weer opengaan voor gras en bomen: samen houden ze de eerste %{volume} m³ van een bui vast, vóór de riolering en de beek, en ze koelen de straten in de zomer."
+          here: "Binnen 250 m van hier liggen %{area} ha daken, straten en koeren: ongeveer %{volume} m³ regen om ter plaatse te houden."
           time: "Een regentuin werkt bij de eerste bui; een straatboom geeft echte schaduw na zo'n 10 jaar."
           go: "Ga met de kinderen van de school de regen in en volg het water van een regenpijp tot aan de riolering. De eerste regentuin komt waar het aarzelt."
 

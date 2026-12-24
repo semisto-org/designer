@@ -5,6 +5,8 @@ import type { PlanFigures, PlanKind, PlanSpot } from '@/types/territories'
 const p = (key: string, options?: Record<string, string | number>) => t(`territories.plan.${key}`, options)
 export const count = (value: number, digits = 0) => value.toLocaleString(localeTag(), { maximumFractionDigits: digits })
 const hectares = (value: number) => count(value, value < 10 ? 1 : 0)
+/** A volume worked out from a rule is not known to the last cubic metre. */
+const hundreds = (value: number) => Math.round(value / 100) * 100
 const kilometres = (metres: number) => count(metres / 1000)
 
 type Works = Partial<PlanFigures> & { hedge_m: number; ponds: number; farm_ha: number }
@@ -48,6 +50,7 @@ export function here({ kind, ha, slope, away_m, drained_ha, km2, m3, high_m, lon
     case 'orchard': return ha ? p('kinds.orchard.here', { area: hectares(ha), away: near }) : null
     case 'garden':
     case 'forest': return ha ? p(`kinds.${kind}.here`, { area: hectares(ha), slope: steep, away: near }) : null
+    case 'town': return ha && m3 ? p('kinds.town.here', { area: hectares(ha), volume: count(hundreds(m3)) }) : null
     default: return null
   }
 }
@@ -56,6 +59,6 @@ export function here({ kind, ha, slope, away_m, drained_ha, km2, m3, high_m, lon
 export function why(kind: PlanKind, works: Works): string {
   return p(`kinds.${kind}.why`, {
     before: count(works.network_ha?.[0] ?? 0), after: count(works.network_ha?.[1] ?? 0),
-    volume: count(works.town_m3 ?? 0), rate: count(((works.soils?.rate ?? 1) - 1) * 100), storage: count(((works.soils?.storage ?? 1) - 1) * 100),
+    volume: count(hundreds(works.town_m3 ?? 0)), rate: count(((works.soils?.rate ?? 1) - 1) * 100), storage: count(((works.soils?.storage ?? 1) - 1) * 100),
   })
 }

@@ -902,6 +902,7 @@ fr:
           name: "Le village qui boit"
           count: "%{area} ha de toits et de rues"
           why: "Des citernes et des jardins de pluie sous les toits, des cours d'école et des parkings rouverts à l'herbe et aux arbres : ensemble, ils gardent les premiers %{volume} m³ d'une pluie avant l'égout et le ruisseau, et rafraîchissent les rues l'été."
+          here: "À moins de 250 m d'ici, %{area} ha de toits, de rues et de cours : environ %{volume} m³ de pluie à garder sur place."
           time: "Un jardin de pluie sert à la première averse ; un arbre de rue donne une vraie ombre vers 10 ans."
           go: "Sortez sous la pluie avec les enfants de l'école et suivez l'eau d'une gouttière jusqu'à l'égout. Le premier jardin de pluie va là où elle hésite."
 

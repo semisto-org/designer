@@ -121,7 +121,7 @@ module Flood
         best = rows("basins.txt").select { |basin| own?(basin.first) }.max_by { |basin| basin[6] }
         stops = [
           ([ "basin", best.first, basin_figures(best) ] if best),
-          *{ wet: %w[ha], hedge: %w[drained_ha slope], orchard: %w[ha slope away_m], forest: %w[ha slope away_m], garden: %w[ha slope away_m], link: %w[ha], town: [] }.filter_map do |kind, names|
+          *{ wet: %w[ha], hedge: %w[drained_ha slope], orchard: %w[ha slope away_m], forest: %w[ha slope away_m], garden: %w[ha slope away_m], link: %w[ha], town: %w[ha m3] }.filter_map do |kind, names|
             cell, *figures = found[kind]
             [ kind.to_s, cell, names.zip(figures).to_h ] if cell && own?(cell)
           end

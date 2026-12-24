@@ -113,7 +113,10 @@ class Flood::BuildTest < ActiveSupport::TestCase
     assert_equal basin.except("kind"), drawn["dam"].first["properties"].except("kind")
 
     visits = regenerated.state[:works]["visits"].index_by { |place| place["kind"] }
-    assert_equal %w[basin wet hedge orchard forest link], visits.keys - %w[town garden]
+    assert_equal %w[basin wet hedge orchard forest link town], visits.keys - %w[garden]
+    # The one house, and the 16 mm of rain its roof keeps.
+    assert_operator visits["town"]["ha"], :>, 0
+    assert_in_delta visits["town"]["ha"] * 160, visits["town"]["m3"], 1
     assert_operator visits["hedge"]["drained_ha"], :>, 0
     assert_in_delta 1.8 * 1.4, visits["forest"]["ha"], 0.3
   end
