@@ -31,6 +31,7 @@ export function Planted({ works, building, canEdit }: { works: NonNullable<Storm
   const { hedge_m, ponds, farm_ha, hedge_m3, pond_m3 } = works.works
   return (
     <div className="grid max-h-60 gap-2 overflow-y-auto border-t border-loam-200 pt-2">
+      {works.less_valleys != null && works.less_valleys > 0 && <p className="text-loam-900">{s('planted.valleys', { share: count(works.less_valleys * 100) })}</p>}
       {works.less && works.less.length > 0 && (
         <div>
           <p>{s('planted.less')}</p>

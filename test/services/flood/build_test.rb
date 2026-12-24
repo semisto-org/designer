@@ -70,6 +70,7 @@ class Flood::BuildTest < ActiveSupport::TestCase
     state = Flood::Status.new(@territory.reload).of("2021-07")
     assert_includes state[:planted][:plants], "scenario=planted"
     assert_operator state[:planted][:less_ha], :>=, 0
+    assert_operator state[:planted][:less_valleys] || 0, :>=, 0
     assert_not_includes state.to_json, "highest_flows"
   end
 

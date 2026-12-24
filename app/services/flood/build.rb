@@ -124,7 +124,7 @@ module Flood
         File.open(pack.path, "rb") { |file| @record.pack.attach(io: file, filename: "storm.pack", content_type: "application/octet-stream", identify: false) }
         @record.update!(status: "ready", progress: 100, step: nil, error: nil, built_at: Time.current, tile_index: pack.index, metadata: {
           "from" => @weather.from.iso8601, "hours" => @weather.hours, "place" => @sheets.place, "flooded_ha" => check.flooded_ha(@weather.hours), "most" => check.most_ha,
-          "surveyed_share" => check.surveyed_share, "balance" => @balance, "highest_flows" => check.highest_flows, "bytes" => pack.size, "attribution" => @settings.attribution,
+          "surveyed_share" => check.surveyed_share, "balance" => @balance, "highest_flows" => check.highest_flows, "valley_depth" => check.valley_depth, "bytes" => pack.size, "attribution" => @settings.attribution,
           # What was seen and measured then happened without the works.
           **(@planted ? { "works" => @made } : { "check" => check.as_json, "to_ask" => check.to_ask })
         })

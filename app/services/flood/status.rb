@@ -35,7 +35,8 @@ module Flood
       def records = @records ||= TerritoryStorm.light.where(territory_id: @territory.id).index_by { |storm| [ storm.storm, storm.scenario ] }
       def scenario(record) = { **(record&.state || { status: "none" }), **shown(record) }
 
-      # What the works change to the highest flow at each gauge: 0.2 is a
+      # What the works change to the highest flow at each gauge, and to how
+      # high the water stands in the commune's small valleys: 0.2 is a
       # fifth less. Shares only: the flows themselves would tell the measured ones.
       def effect(before, after)
         return {} unless after&.built?
@@ -43,10 +44,13 @@ module Flood
         flows = after.metadata["highest_flows"].to_a.index_by { |site| site.values_at("name", "km2") }
         less = before.metadata["highest_flows"].to_a.filter_map do |site|
           with = flows[site.values_at("name", "km2")]
-          { **site.slice("name", "river", "km2"), "less" => (1 - (with["flow"] / site["flow"])).round(3) } if with && site["flow"].positive?
+          { **site.slice("name", "river", "km2"), "less" => share(site["flow"], with["flow"]) } if with && site["flow"].positive?
         end
-        { less:, less_ha: (before.metadata["most"].to_f - after.metadata["most"].to_f).round(1) }
+        depths = [ before, after ].map { |storm| storm.metadata["valley_depth"].to_f }
+        { less:, less_valleys: (share(*depths) if depths.first.positive?), less_ha: (before.metadata["most"].to_f - after.metadata["most"].to_f).round(1) }.compact
       end
+
+      def share(before, after) = (1 - (after / before)).round(3)
 
       # What the page reads the water with; the version is in the address:
       # browsers keep a sheet for good.

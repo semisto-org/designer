@@ -734,6 +734,7 @@ nl:
         instead: "(in plaats van %{area} ha)"
         offer: "Dezelfde regen, op dezelfde gemeente, met hagen op een aarden wal langs de hoogtelijnen en bufferpoelen in de droge valleitjes, op alle akkers en weiden. De berekening duurt een tot twee uur; daarna wordt ze bewaard."
         build: "De beplante gemeente berekenen"
+        valleys: "In de kleine valleien van de gemeente komt het water op het hoogtepunt gemiddeld %{share} % minder hoog."
         less: "Piek van de overstroming met de ingrepen, vergeleken met 2021:"
         gauge: "%{river} in %{place}: %{share} % minder"
         upstream: "Bij de buren is niets geplant: het water van stroomopwaarts komt hier aan zoals in 2021. De rest wint u samen met de gemeenten stroomopwaarts."

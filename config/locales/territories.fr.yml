@@ -742,6 +742,7 @@ fr:
         instead: "(au lieu de %{area} ha)"
         offer: "La même pluie, sur la même commune, avec des haies sur talus le long des courbes de niveau et des mares tampons dans les vallons, sur tous les champs et prairies. Le calcul prend une à deux heures ; il est ensuite gardé."
         build: "Calculer la commune plantée"
+        valleys: "Dans les petits vallons de la commune, au plus fort de la pluie, l'eau monte en moyenne %{share} % moins haut."
         less: "Pointe de crue avec les ouvrages, par rapport à 2021 :"
         gauge: "%{river} à %{place} : %{share} % de moins"
         upstream: "Rien n'est planté chez les voisins : l'eau qui vient de l'amont arrive ici comme en 2021. Le reste se gagne avec les communes d'amont."

@@ -15,6 +15,8 @@ module Flood
     LARGE = 0.3
     DEEP = 0.3
     ZERO = 10_000
+    # The small valleys of a commune: what this many km² drain to.
+    VALLEYS = 0.5..30.0
 
     def initialize(land, weather, settings, storm, outline, directory, ponds: nil)
       @land = land
@@ -40,6 +42,16 @@ module Flood
     end
 
     def most_ha = (count(flooded & dry_land & commune) * @hectares).round(1)
+
+    # How high the water stood (m, a mean) along the bottom of the commune's
+    # small valleys: what two scenarios are compared by, away from the rivers
+    # that come from elsewhere.
+    def valley_depth
+      drains = raster(File.binread(path("upstream.raw")), :float)
+      bottoms = (drains >= VALLEYS.begin) & (drains <= VALLEYS.end) & dry_land & commune & surveyed
+      cells = count(bottoms)
+      cells.positive? ? ((depth * (bottoms / 255.0)).avg * @land.cols * @land.rows / cells).round(4) : nil
+    end
 
     # The share of the commune the survey covers: nothing is worked out beyond.
     def surveyed_share = (count(surveyed & commune) / [ count(commune), 1 ].max.to_f).round(3)

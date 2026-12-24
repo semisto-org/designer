@@ -182,6 +182,8 @@ export type Storm = StormWater & {
     works?: { hedge_m: number; hedge_m3: number; ponds: number; pond_m3: number; farm_ha: number }
     /** What they take off the highest flow at each river gauge: 0.2 is a fifth. */
     less?: { name: string; river: string | null; km2: number; less: number }[]
+    /** The same of how high the water stands in the small valleys, on average. */
+    less_valleys?: number
     less_ha?: number
   }
 }

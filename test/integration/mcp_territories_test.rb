@@ -295,11 +295,11 @@ class McpTerritoriesTest < ActionDispatch::IntegrationTest
     refute storm.key?("sheets") || storm.key?("place")
     assert_equal "none", storm.dig("planted", "status")
 
-    @territory.storms.sole.update!(metadata: { "most" => 130.4, "highest_flows" => [ { "name" => "Steenkerque", "river" => "Senne", "km2" => 145, "flow" => 40.0 } ] })
-    @territory.storms.create!(storm: "2021-07", scenario: "planted", status: "ready", built_at: Time.current, metadata: { "most" => 100.4, "place" => {}, "works" => { "ponds" => 12 }, "highest_flows" => [ { "name" => "Steenkerque", "river" => "Senne", "km2" => 145, "flow" => 30.0 } ] })
+    @territory.storms.sole.update!(metadata: { "most" => 130.4, "valley_depth" => 0.5, "highest_flows" => [ { "name" => "Steenkerque", "river" => "Senne", "km2" => 145, "flow" => 40.0 } ] })
+    @territory.storms.create!(storm: "2021-07", scenario: "planted", status: "ready", built_at: Time.current, metadata: { "most" => 100.4, "valley_depth" => 0.4, "place" => {}, "works" => { "ponds" => 12 }, "highest_flows" => [ { "name" => "Steenkerque", "river" => "Senne", "km2" => 145, "flow" => 30.0 } ] })
     data, = call_tool(@token, "get_territory", { territory_id: @territory.id })
     planted = data["storms"].sole["planted"]
-    assert_equal [ 30.0, 12, 0.25 ], [ planted["less_ha"], planted.dig("works", "ponds"), planted["less"].sole["less"] ]
+    assert_equal [ 30.0, 0.2, 12, 0.25 ], [ planted["less_ha"], planted["less_valleys"], planted.dig("works", "ponds"), planted["less"].sole["less"] ]
     refute planted.key?("sheets") || planted.key?("plants") || data.to_json.include?("highest_flows")
   end
 
