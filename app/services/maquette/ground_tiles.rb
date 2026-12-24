@@ -5,7 +5,9 @@ module Maquette
   #
   # Heights are kept to 1/16 m; the four bits that frees say how much this
   # relief counts at each pixel (15 in the commune, fading to 0 around it), so
-  # the page can blend it into the coarse one without a step.
+  # the page can blend it into the coarse one without a step. A commune on the
+  # edge of the survey (a province's border) has nothing measured to fade over:
+  # the land is carried on from its edge there (`extend`), under the fade only.
   class GroundTiles
     SIZE = 512
     ZOOMS = (10..15)
@@ -21,8 +23,10 @@ module Maquette
 
     # Yields z, x, y and the picture's bytes, for each tile with fine land.
     def each
+      return enum_for(:each) unless block_given?
+
       box, cols, rows = tile_box
-      heights = Vips::Image.new_from_file(warp(box, cols, rows)).extract_band(0)
+      heights = extend(Vips::Image.new_from_file(warp(box, cols, rows)).extract_band(0))
       weight = weight_image(box, cols, rows)
       z = ZOOMS.max
       left = (cols_origin(box[0], z) / SIZE).round
@@ -71,6 +75,29 @@ module Maquette
         out
       end
 
+      # Heights where the survey has none, drawn smoothly from the nearest it
+      # has: each coarser picture fills what the finer one lacks.
+      EXTENDED = 4
+      def extend(heights)
+        levels = [ thin(heights, EXTENDED) ]
+        levels << thin(levels.last, 2) while levels.last.min.zero? && [ levels.last.width, levels.last.height ].max > 1
+        filled = levels.reverse.reduce { |coarse, fine| (fine > 0).ifthenelse(fine, over(coarse, fine)).copy_memory }
+        (heights > 0).ifthenelse(heights, over(filled, heights))
+      end
+
+      # The mean of what is known in each square of cells, 0 where nothing is.
+      def thin(heights, by)
+        width, height = [ heights.width, heights.height ].map { |side| side.fdiv(by).ceil * by }
+        pad = ->(image) { image.embed(0, 0, width, height).shrink(by, by) }
+        share = pad.call((heights > 0) / 255.0)
+        (share > 0).ifthenelse(pad.call(heights.cast(:float)) / (share > 0).ifthenelse(share, 1), 0).copy_memory
+      end
+
+      def over(coarse, fine)
+        by = (fine.width.fdiv(coarse.width)).ceil
+        coarse.resize(by, kernel: :linear).crop(0, 0, fine.width, fine.height)
+      end
+
       # How much the fine land counts: 1 in the commune, fading around it.
       def weight_image(box, cols, rows)
         scale = 8
@@ -101,15 +128,12 @@ module Maquette
 
       # The next zoom out, whose tiles start at even numbers.
       def halve(heights, weight, left, top)
-        known = (heights > 0).ifthenelse(1.0, 0.0)
         pad_x = left % 2 * SIZE
         pad_y = top % 2 * SIZE
         width = ((heights.width + pad_x) / (2.0 * SIZE)).ceil * 2 * SIZE
         height = ((heights.height + pad_y) / (2.0 * SIZE)).ceil * 2 * SIZE
-        half = ->(image) { image.embed(pad_x, pad_y, width, height).shrink(2, 2) }
-        share = half.call(known)
-        smaller = (share > 0.4).ifthenelse(half.call(heights * known) / (share > 0.4).ifthenelse(share, 1), 0)
-        [ smaller.copy_memory, half.call(weight).copy_memory, left / 2, top / 2 ]
+        half = ->(image) { image.embed(pad_x, pad_y, width, height).shrink(2, 2).copy_memory }
+        [ half.call(heights), half.call(weight), left / 2, top / 2 ]
       end
   end
 end

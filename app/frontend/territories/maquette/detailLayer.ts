@@ -26,6 +26,8 @@ const CROWNS = [420, 1300]
 /** Tiles kept once read. */
 const KEPT = 40
 const AT_ONCE = 6
+/** How long a tile that failed waits before it is asked again. */
+const RETRY = 20_000
 /** How far the land may rise or fall from its middle, as drawn (metres), before a tile is read. */
 const LAND = 500
 
@@ -190,7 +192,13 @@ export class DetailLayer implements CustomLayerInterface {
       const request = new AbortController()
       this.asked.set(key, request)
       this.read(x, y, request.signal)
-        .catch((error: unknown) => { if (!request.signal.aborted) { this.missing.add(key); console.warn('Maquette tile', key, error) } })
+        .catch((error: unknown) => {
+          if (request.signal.aborted) return
+          console.warn('Maquette tile', key, error)
+          // Not at every frame, but a connection comes back.
+          this.missing.add(key)
+          setTimeout(() => { this.missing.delete(key); this.map?.triggerRepaint() }, RETRY)
+        })
         .finally(() => {
           this.asked.delete(key)
           this.map?.triggerRepaint()
