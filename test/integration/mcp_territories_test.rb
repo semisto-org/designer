@@ -288,5 +288,4 @@ class McpTerritoriesTest < ActionDispatch::IntegrationTest
     assert_equal [ "ready", 12, 340 ], data["detailed_model"].values_at("status", "buildings", "trees")
     refute data["detailed_model"].key?("tiles")
   end
-
 end
