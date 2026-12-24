@@ -59,6 +59,10 @@ production:
   territory_model_resume:
     command: "TerritoryModelJob.resume"
     schedule: every 10 minutes
+  # Storms replayed on a commune whose work lost its worker.
+  territory_storm_resume:
+    command: "TerritoryStormJob.resume"
+    schedule: every 10 minutes
   # First-page thumbnails of PDFs that arrived without one (sent through the
   # MCP server, or uploaded before the server drew them).
   map_document_thumbnail_backfill:

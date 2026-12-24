@@ -33,17 +33,17 @@ const RETRY = 20_000
 /** How far the land may rise or fall from its middle, as drawn (metres), before a tile is read. */
 const LAND = 500
 
-/** `level`: taken off every height, like the relief's (modelGround.ts); `stretch`: how much taller the land and what stands on it are drawn now. */
-type Options = { tiles: string; bbox: BBox; level: number; stretch: () => { relief: number; volume: number } }
+/** `tiles` with no {kind} hold trees alone. `level`: taken off every height, like the relief's (modelGround.ts); `stretch`: how much taller the land and what stands on it are drawn now. */
+type Options = { id?: string; tiles: string; bbox: BBox; level: number; stretch: () => { relief: number; volume: number } }
 type Drawn = { array: WebGLVertexArrayObject; count: number; water: number; low: number[]; high: number[] }
 type Cell = { arrays: WebGLVertexArrayObject[]; count: number; low: number[]; high: number[] }
 type Tile = { x: number; y: number; used: number; buildings: Drawn | null; trees: Cell[]; buffers: WebGLBuffer[] }
 type Program = { program: WebGLProgram; at: Record<string, WebGLUniformLocation | null> }
 
-const UNIFORMS = ['matrix', 'side', 'level', 'relief', 'volume', 'eye', 'reach']
+const UNIFORMS = ['matrix', 'side', 'level', 'relief', 'volume', 'eye', 'reach', 'quiet']
 
 export class DetailLayer implements CustomLayerInterface {
-  readonly id = DETAIL_LAYER
+  readonly id: string
   readonly type = 'custom' as const
   readonly renderingMode = '3d' as const
 
@@ -57,7 +57,15 @@ export class DetailLayer implements CustomLayerInterface {
   private missing = new Set<string>()
   private frame = 0
 
-  constructor(private options: Options) {}
+  private quiet = 0
+
+  constructor(private options: Options) { this.id = options.id ?? DETAIL_LAYER }
+
+  /** Takes the colours towards paper, 0 to 1. */
+  hush(quiet: number) {
+    this.quiet = quiet
+    this.map?.triggerRepaint()
+  }
 
   onAdd(map: MapLibreMap, context: WebGLRenderingContext | WebGL2RenderingContext) {
     const gl = context as WebGL2RenderingContext
@@ -117,6 +125,7 @@ export class DetailLayer implements CustomLayerInterface {
       gl.uniform1f(at.relief, relief)
       gl.uniform1f(at.volume, volume)
       gl.uniform2f(at.reach, reach[0], reach[1])
+      gl.uniform1f(at.quiet, this.quiet)
     }
     const { buildings, trees } = this
     if (!buildings || !trees) return
@@ -216,7 +225,9 @@ export class DetailLayer implements CustomLayerInterface {
   }
 
   private async read(x: number, y: number, signal: AbortSignal) {
+    const alone = !this.options.tiles.includes('{kind}')
     const load = async (kind: string) => {
+      if (alone && kind !== 'trees') return null
       const response = await fetch(this.options.tiles.replace('{kind}', kind).replace('{z}', String(DETAIL_ZOOM)).replace('{x}', String(x)).replace('{y}', String(y)), { signal })
       if (response.status === 204) return null
       if (!response.ok) throw new Error(`Maquette tile ${response.status}`)

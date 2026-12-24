@@ -147,6 +147,7 @@ export type TerritoryShowProps = {
   /** The relief of the « maquette » (Providers::TerrainTiles), null when off. */
   modelTerrain: ModelTerrain | null
   detailedModel: DetailedModel | null
+  storms: Storm[]
 }
 
 /** Elevation tiles relayed by the server, for MapLibre's 3D terrain. */
@@ -168,6 +169,52 @@ export type DetailedModel = {
   measured?: number
   trees?: number
 }
+
+/** A past storm replayed on the commune's land (Flood::Status): `sheets` once worked out. */
+export type Storm = StormWater & {
+  storm: string
+  /** Whether the detailed model it runs on is there. */
+  ready: boolean
+  /** The same rain on the same land with hedges and ponds (Flood::Works), once the storm is there. */
+  planted?: StormWater & {
+    /** The hedges, as the maquette's tiles of trees. */
+    plants?: string
+    works?: { hedge_m: number; hedge_m3: number; ponds: number; pond_m3: number; farm_ha: number }
+    /** What they take off the highest flow at each river gauge: 0.2 is a fifth. */
+    less?: { name: string; river: string | null; km2: number; less: number }[]
+    /** The same of how high the water stands in the small valleys, on average. */
+    less_valleys?: number
+    less_ha?: number
+  }
+}
+/** The water of one storm, as worked out. */
+export type StormWater = {
+  status: DetailedModel['status']
+  step?: 'land' | 'weather' | 'water' | 'sheets'
+  progress?: number
+  sheets?: string
+  place?: SheetPlace
+  built_at?: string
+  /** The first hour, and how many follow. */
+  from?: string
+  hours?: number
+  /** Hectares of the commune under water, hour by hour, and at the highest. */
+  flooded_ha?: number[]
+  most?: number
+  /** The share of the commune the survey covers. */
+  surveyed_share?: number
+  check?: {
+    seen_ha: number
+    found_share: number | null
+    /** Ours against what each river gauge measured: 1 is the same. */
+    gauges: { name: string; river: string | null; km2: number; peak: number; volume: number; late: number; whole: boolean }[]
+  }
+  /** Places flooded here and drawn by nobody then. */
+  to_ask?: { lng: number; lat: number; ha: number }[]
+  attribution?: string
+}
+/** Where a storm's sheets lie in the world's square, from 0 to 1, and their size in points. */
+export type SheetPlace = { x: number; y: number; width: number; height: number; cols: number; rows: number }
 
 export type VerificationCounts = { waiting: number; toVisit: number; unassigned: number; confirmed: number; seen: number; desk: number }
 

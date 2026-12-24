@@ -47,6 +47,9 @@ module Mcp
           model_url: "#{territory_url(territory)}?view=model",
           # Its detailed model at 1 m (« Construire la maquette détaillée »), nil where the region has no survey for it.
           detailed_model: Maquette::Status.new(territory).as_json&.except(:tiles, :level),
+          # Past storms replayed on its land (design guide « territory »): nothing measured is in
+          # there, only what was worked out and how close it comes; `to_ask`: where to go and ask.
+          storms: Flood::Status.new(territory).as_mcp.presence,
           notebook_urls: { working: "#{territory_url(territory)}/notebook", public: "#{territory_url(territory)}/notebook?version=public" },
           confirmations_url: "#{territory_url(territory)}/confirmations",
           tour_url: "#{territory_url(territory)}/confirmations?view=tour",

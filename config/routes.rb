@@ -711,6 +711,11 @@ Rails.application.routes.draw do
       get ":kind/:z/:x/:y", action: :tile, on: :member, as: :tile,
           constraints: { kind: /ground|buildings|trees/, z: /\d+/, x: /\d+/, y: /\d+/ }
     end
+    # Past storms replayed on its land, read hour by hour.
+    resource :storm, path: "storms/:storm", only: %i[show create], controller: "territories/storms" do
+      get "sheets/:sheet", action: :sheet, on: :member, as: :sheet, constraints: { sheet: /\d+|top|seen/ }
+      get "plants/:z/:x/:y", action: :plants, on: :member, as: :plants, constraints: { z: /\d+/, x: /\d+/, y: /\d+/ }
+    end
     resources :items, only: %i[create update destroy], controller: "territories/items" do
       member do
         post :accept

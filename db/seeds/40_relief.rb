@@ -71,6 +71,55 @@ if (wallonia = Region.find_by(key: "wallonia"))
       },
       "attribution" => "© SPW : LiDAR 2021-2022, PICC, orthophotos 2025-2026"
     },
+    # What a past storm is replayed with on a commune's land (Flood::Build).
+    # Measured rain and flows stay on the server: the network's licence
+    # (hydrometrie.wallonie.be) does not let us hand them on.
+    "flood" => {
+      "gauges" => { "url" => "https://hydrometrie.wallonie.be/services/KiWIS/KiWIS", "rain" => "10-Precipitation.1h.Total", "flow" => "10-Debit.1h.Moyen" },
+      # Widths by category (metres), when the land drained says no better.
+      "streams" => {
+        "url" => "#{spw}/EAU/RES_HYDRO_WAL/MapServer/1", "category" => "CATEG", "cover" => "SAV", "underground" => %w[E V I X], "names" => %w[NOMA NOMB], "canal" => "CANAL", "navigable" => "NA",
+        "widths" => { "NA" => 8, "01" => 6, "N1" => 6, "02" => 3, "N2" => 3, "03" => 1.5, "N3" => 1.5 }, "roughness" => 0.04
+      },
+      # WalOUS 2019: the land as it was before the storm, by the colours of
+      # its legend. What soils drink and hold: the relief's own figures;
+      # roughness (Manning): the usual ones of flood models. Set on cells of
+      # 10 m, the ones a storm runs on: coarser ones give higher peaks.
+      "cover" => {
+        "url" => "#{spw}/SOL_SOUS_SOL/WAL_OCS_IA__2019/MapServer", "unknown" => "grass", "water" => "water",
+        "classes" => {
+          "sealed" => { "color" => [ 138, 138, 138 ], "rate" => 1, "storage" => 1, "roughness" => 0.03 },
+          "building" => { "color" => [ 202, 15, 15 ], "rate" => 0, "storage" => 0, "roughness" => 0.1 },
+          "rail" => { "color" => [ 78, 78, 78 ], "rate" => 10, "storage" => 30, "roughness" => 0.03 },
+          "bare" => { "color" => [ 208, 208, 208 ], "rate" => 5, "storage" => 25, "roughness" => 0.04 },
+          "water" => { "color" => [ 36, 97, 247 ], "rate" => 0, "storage" => 0, "roughness" => 0.03 },
+          "crops" => { "color" => [ 255, 255, 155 ], "rate" => 8, "storage" => 40, "roughness" => 0.06 },
+          "grass" => { "color" => [ 233, 255, 190 ], "rate" => 15, "storage" => 50, "roughness" => 0.06 },
+          "conifers" => { "color" => [ 0, 50, 0 ], "rate" => 30, "storage" => 70, "roughness" => 0.12 },
+          "broadleaves" => { "color" => [ 40, 200, 40 ], "rate" => 50, "storage" => 80, "roughness" => 0.12 },
+          "young_conifers" => { "color" => [ 0, 120, 0 ], "rate" => 20, "storage" => 60, "roughness" => 0.12 },
+          "young_broadleaves" => { "color" => [ 183, 232, 176 ], "rate" => 30, "storage" => 60, "roughness" => 0.12 }
+        }
+      },
+      "soil" => { "percolation_mm_h" => 0.2 },
+      # The commune planted (Flood::Works). A trench 1 m wide and 0.3 m deep
+      # behind a planted bank, as in the design guide « water »; the ground
+      # under a hedge drinks like a wood's; a pond of 800 m³ for 8 ha of
+      # fields, the size of those of Belford (Nicholson et al., 2012).
+      "works" => {
+        "on" => %w[crops grass], "clear_of" => %w[sealed building rail water], "houses" => "building", "hedge_as" => "broadleaves",
+        "hedge_fall_m" => 4, "hedge_m3_per_m" => 0.3, "pond_every_ha" => 8, "pond_m3_per_ha" => 100
+      },
+      # `free`: what the soils could still hold that morning, the 14th's rain
+      # drunk, set so that the rivers rise as they were measured to.
+      "storms" => {
+        "2021-07" => {
+          "from" => "2021-07-15T06:00:00+02:00", "hours" => 54, "free" => 0.2,
+          "seen" => { "url" => "#{spw}/EAU/ZONES_INONDEES/MapServer/0" }
+        }
+      },
+      "attribution" => "Sources des données : SPW (hydrometrie.wallonie.be, réseau hydrographique, WalOUS 2019, zones inondées de juillet 2021)"
+    },
     "hydrology" => {
       # Belgian mean annual rainfall is ~850 mm (IRM normals 1991-2020 range
       # from ~750 mm in the north to >1,200 mm in the Ardennes).

@@ -85,6 +85,7 @@ nl:
     nav: Grondgebieden
     errors:
       model_unavailable: "Het gewest van deze gemeente publiceert geen opmeting die fijn genoeg is voor een gedetailleerde maquette."
+      storm_unavailable: "De gedetailleerde maquette moet eerst gebouwd zijn: de regen stroomt over haar reliëf."
       module_off: De module « Grondgebied » is niet toegekend aan dit team. Semisto kan ze voor u activeren.
       archived: "Dit grondgebied is gearchiveerd: het blijft leesbaar, maar kan niet meer worden bewerkt."
       communes_unavailable: Het zoeken naar gemeenten antwoordt op dit moment niet. Probeer het over een paar minuten opnieuw.
@@ -677,6 +678,70 @@ nl:
       failed: "De bouw is niet gelukt. Start hem opnieuw; gebeurt het nog eens, meld het ons via « Feedback? »."
       fresh: "De gedetailleerde maquette is klaar: %{buildings} gebouwen, %{trees} bomen."
       built: "Gedetailleerde maquette van %{date}: %{buildings} gebouwen, %{trees} bomen."
+
+    storm:
+      names:
+        "2021-07": "De regen van juli 2021"
+      offer: "Speel op dit reliëf de regen van 15 en 16 juli 2021 opnieuw af, uur na uur: waar het water afstroomde, waar het steeg. De berekening duurt een tot twee uur; daarna wordt ze bewaard."
+      build: "De regen van juli 2021 opnieuw afspelen"
+      retry: "De berekening opnieuw starten"
+      again: "Opnieuw berekenen"
+      replay: "De regen van juli 2021 bekijken"
+      built: "Berekend op %{date}"
+      fresh: "De regen is klaar om opnieuw af te spelen."
+      see: "Het water zien stijgen"
+      queued: "In de wachtrij: de berekening begint zo meteen, of na die van een andere gemeente."
+      waiting: "Een bron heeft niet geantwoord. De berekening gaat vanzelf verder."
+      running: "Berekening bezig."
+      interrupted: "De berekening is onderweg gestopt. Ze gaat over enkele minuten vanzelf verder."
+      failed: "De berekening is niet gelukt. Start ze opnieuw; gebeurt het nog eens, meld het ons via « Feedback? »."
+      steps:
+        land: "Het terrein, de waterlopen en de bodembedekking worden gelezen."
+        weather: "De regen en de rivieren die toen gemeten zijn, worden gelezen."
+        water: "Het water stroomt af, uur na uur. Dit is de langste stap."
+        sheets: "Het water wordt klaargemaakt voor de kaart."
+      play: "De regen starten"
+      pause: "Pauzeren"
+      hour: "Uur van de regen"
+      close: "De regen verlaten"
+      loading: "Het water komt eraan…"
+      under_water: "%{area} ha onder water"
+      at_highest: "Het hoogste dat het water overal gekomen is: %{area} ha"
+      highest: "Het hoogste"
+      seen: "Zones opgetekend na de overstroming"
+      seen_legend: "Contouren die het gewest na de overstroming optekende"
+      right: "Klopt dit?"
+      measured: "Gemeten: de regen van elk uur en het debiet van de rivieren die hier binnenkomen (meetstations van het gewest), het reliëf per meter, de waterlopen."
+      worked_out: "Berekend: wat de bodem opnam, de weg van het water en de hoogte ervan, in vakken van 10 m. Dit is een orde van grootte om te beslissen waar u gaat kijken, nooit een hydraulische studie."
+      found: "De berekening vindt %{share} % terug van de oppervlakte die het gewest na de overstroming optekende."
+      gauges: "Berekende piek, tegenover de piek die de meetstations maten:"
+      gauge: "%{river} in %{place} (%{km2} km² stroomopwaarts): %{share} %"
+      gauge_partial: "(er ontbreken metingen)"
+      on_time: "op hetzelfde uur"
+      late:
+        one: "1 uur later"
+        other: "%{count} uur later"
+      early:
+        one: "1 uur vroeger"
+        other: "%{count} uur vroeger"
+      limits: "Niet meegerekend: de riolering, verstopte bruggen, stuwen. Het kanaal wordt verondersteld door zijn sluizen op peil te blijven, en al wat het bereikt, verlaat het gebied."
+      to_ask: "De berekening zet ook water op deze plaatsen, die niemand had opgetekend. Ga erheen en vraag de omwonenden wat ze in juli 2021 zagen."
+      place: "Plaats %{number} · %{area} ha"
+      planted:
+        choice: "Met of zonder ingrepen"
+        without: "Zoals in 2021"
+        with: "Met hagen en poelen"
+        instead: "(in plaats van %{area} ha)"
+        offer: "Dezelfde regen, op dezelfde gemeente, met hagen op een aarden wal langs de hoogtelijnen en bufferpoelen in de droge valleitjes, op alle akkers en weiden. De berekening duurt een tot twee uur; daarna wordt ze bewaard."
+        build: "De beplante gemeente berekenen"
+        valleys: "In de kleine valleien van de gemeente komt het water op het hoogtepunt gemiddeld %{share} % minder hoog."
+        change: "Wat het verandert"
+        less: "Piek van de overstroming met de ingrepen, vergeleken met 2021:"
+        gauge: "%{river} in %{place} (%{km2} km² stroomopwaarts): %{share} % minder"
+        upstream: "Bij de buren is niets geplant: het water van stroomopwaarts komt hier aan zoals in 2021. De rest wint u samen met de gemeenten stroomopwaarts."
+        made: "Een hypothese, geen plan: %{km} km hagen en %{ponds} poelen, overal volgens dezelfde regel gelegd op %{farm} ha akkers en weiden. Samen houden ze tot %{volume} m³ vast."
+        time: "Een wal en een poel houden het water vanaf de eerste winter vast; de hagen worden getoond zoals ze er na zo'n 15 jaar uitzien."
+        go: "Kies een lijn boven een plek die onder water stond, en ga ze bekijken met wie die akker bewerkt. Daar wordt over een ingreep beslist."
 
     legend:
       title: "Legende"

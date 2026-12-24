@@ -60,7 +60,8 @@ class TerritoriesController < ApplicationController
       verification: TerritoryConfirmations.new(@territory).counts,
       summary: TerritoryNotebook.new(@territory).summary,
       modelTerrain: model_terrain,
-      detailedModel: Maquette::Status.new(@territory).as_json
+      detailedModel: Maquette::Status.new(@territory).as_json,
+      storms: Flood::Status.new(@territory).as_json
     }
   end
 
