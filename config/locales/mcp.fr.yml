@@ -143,7 +143,7 @@ fr:
         note: "Une photo aérienne montre ce qu'on voyait d'avion ce jour-là : une haie peut s'y cacher sous l'ombre d'un bois, une ancienne mare n'être plus qu'une tache plus verte. Ce que tu en déduis reste une piste à vérifier sur le terrain."
       identify_at_point:
         title: "Interroger les couches en un point"
-        description: "Ce que disent les couches de la région en un point du terrain (map_id) ou du territoire (territory_id) : type de sol, aléa d'inondation, affectation au plan de secteur, parcelle cadastrale… Le point doit se trouver à moins de 1 km du terrain, ou dans le territoire (1 km au-delà de sa limite au plus). Sans layers, toutes les couches interrogeables sont interrogées."
+        description: "Ce que disent les couches de la région en un point du terrain (map_id) ou du territoire (territory_id) : type de sol, part d'argile, de limon et de sable à trois profondeurs (textures_sol, en Wallonie), aléa d'inondation, affectation au plan de secteur, parcelle cadastrale… Le point doit se trouver à moins de 1 km du terrain, ou dans le territoire (1 km au-delà de sa limite au plus). Sans layers, toutes les couches interrogeables sont interrogées."
         params:
           layers: "Clés des couches à interroger (voir get_region_layers). Par défaut : toutes les couches interrogeables."
       get_site_data:

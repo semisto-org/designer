@@ -158,7 +158,7 @@ nl:
         note: "Een luchtfoto toont wat je die dag vanuit het vliegtuig zag: een haag kan zich verbergen in de schaduw van een bos, een oude poel kan nog maar een groenere vlek zijn. Wat je eruit afleidt, blijft een spoor om op het terrein te controleren."
       identify_at_point:
         title: De lagen op een punt bevragen
-        description: "Wat de lagen van de regio zeggen op een punt van het terrein (map_id) of van het territorium (territory_id): bodemtype, overstromingsgevaar, bestemming op het gewestplan, kadastraal perceel… Het punt moet op minder dan 1 km van het terrein liggen, of in het territorium (hoogstens 1 km buiten de grens). Zonder layers worden alle bevraagbare lagen bevraagd."
+        description: "Wat de lagen van de regio zeggen op een punt van het terrein (map_id) of van het territorium (territory_id): bodemtype, aandeel klei, leem en zand op drie dieptes (textures_sol, in Wallonië), overstromingsgevaar, bestemming op het gewestplan, kadastraal perceel… Het punt moet op minder dan 1 km van het terrein liggen, of in het territorium (hoogstens 1 km buiten de grens). Zonder layers worden alle bevraagbare lagen bevraagd."
         params:
           layers: "Sleutels van de te bevragen lagen (zie get_region_layers). Standaard: alle bevraagbare lagen."
       get_site_data:

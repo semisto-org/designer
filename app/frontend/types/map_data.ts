@@ -8,7 +8,11 @@ export type IdentifyEntry = {
   /** https only, checked server side. */
   href: string | null
   hrefLabel: string | null
+  /** Clay, silt and sand of one soil depth, in percent. */
+  fractions?: SoilFractions
 }
+
+export type SoilFractions = { clay: number; silt: number; sand: number }
 
 export type IdentifyStatus = 'ok' | 'empty' | 'unavailable'
 
