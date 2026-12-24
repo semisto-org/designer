@@ -43,6 +43,18 @@ class Relief::SectionTest < ActiveSupport::TestCase
     assert data[:plants].all? { _1[:number].is_a?(Integer) }
   end
 
+  test "the slopes are those of the land, not of the steps the relief is published in" do
+    # 10 % to the north, each height repeated over about 3 × 5 m (the IGN's altimetry API).
+    synthetic_terrain(@map) { |dx, dy| 200 + (dx / 3).floor * 3 * 0.02 + (dy / 5).floor * 5 * 0.1 }
+    profile = Relief::Section.new(@map, line: @line).profile
+    assert_in_delta 10, profile[:meanSlopePct], 0.5
+    assert_in_delta 10, profile[:steepest][:slopePct], 2
+  end
+
+  test "no slopes without relief" do
+    assert_nil Relief::Section.new(@map, line: @line).profile
+  end
+
   test "what the line crosses is placed along it, networks never" do
     swale = @map.features.create!(layer: "water", kind: "swale", name: "Baissière",
       geometry: { "type" => "LineString", "coordinates" => [ [ @centre.x - 0.0003, @centre.y ], [ @centre.x + 0.0003, @centre.y ] ] }, properties: { "planned" => true })

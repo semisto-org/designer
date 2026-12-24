@@ -642,6 +642,8 @@ class McpToolsTest < ActionDispatch::IntegrationTest
     plant = data["plants"].find { _1["id"] == alder.id }
     assert_operator plant.dig("sizes", "year15", "h"), :>, plant.dig("sizes", "year5", "h")
     assert_equal "terrain", data["relief"]
+    assert_in_delta 5, data.dig("profile", "meanSlopePct"), 0.3
+    assert_operator data.dig("profile", "endM"), :>, data.dig("profile", "startM")
     assert_match %r{/maps/#{@map.id}\?.*panel=section}, data["editor_url"]
     assert_equal "get_section", AiAction.last.tool
 
