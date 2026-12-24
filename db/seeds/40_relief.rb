@@ -105,7 +105,7 @@ if (wallonia = Region.find_by(key: "wallonia"))
       # drunk, set so that the rivers rise as they were measured to.
       "storms" => {
         "2021-07" => {
-          "from" => "2021-07-15T06:00:00+02:00", "hours" => 54, "free" => 0.4,
+          "from" => "2021-07-15T06:00:00+02:00", "hours" => 54, "free" => 0.3,
           "seen" => { "url" => "#{spw}/EAU/ZONES_INONDEES/MapServer/0" }
         }
       },
