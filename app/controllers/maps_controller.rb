@@ -88,6 +88,8 @@ class MapsController < ApplicationController
       mapEntitlements: map_entitlements.as_json,
       # Project variants (« Projet 1 », « Projet 2 »): the map shows one at a time.
       variants: @map.variants.includes(:created_by).as_json,
+      # « Phase en cours » at the top of the rail, on a map without the design steps.
+      designPhaseName: @map.current_design_phase_name,
       # Dated drone views, newest first (« Couches », with the base maps),
       # and for editors the ones imported from a file, to follow them.
       aerialViews: @map.aerial_views.ready.map { _1.as_inertia(archive_url: archive_map_aerial_view_path(@map, _1)) },

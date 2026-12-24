@@ -9,6 +9,8 @@ Een voedselbos ontwerpen is een hele reeks kleine taken. Het **traject** ordent 
 
 [Het paneel Traject openen](action:panel/journey)
 
+Het traject begeleidt wie zijn eigen terrein ontwerpt, met de gratis formule of Home. Op een kaart met een **Pro**- of **Team**-formule verschijnt het voor niemand: de kolom met de tools toont in de plaats de **huidige fase** van het project (zie [Een fase van het project opbergen](/help/ranger-une-phase)).
+
 ![Het paneel Traject: de vier stappen en de volgende nuttige actie](/help/captures/panneau-parcours.webp)
 
 ## Het routeboekje

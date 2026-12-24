@@ -43,6 +43,8 @@ Touche **Pourquoi ?** pour lire l'explication. Ces vérifications reposent sur l
 
 ## Passer à l'action avec Semisto
 
+Ce panneau s'adresse à qui conçoit son propre terrain. Il n'est pas dans les outils d'une carte couverte par une formule **Pro** ou **Team** : la mise en œuvre y revient au professionnel qui la suit.
+
 Le panneau **Passer à l'action** propose trois demandes :
 
 - **Commander des plants de qualité** à la pépinière de Semisto ;

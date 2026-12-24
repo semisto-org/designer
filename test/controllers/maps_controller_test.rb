@@ -271,4 +271,24 @@ class MapsControllerTest < ActionDispatch::IntegrationTest
     assert_equal map.id, props.dig("resume", "mapId")
     assert_nil props.dig("resume", "next")
   end
+
+  test "the editor of a Pro map hides the design steps and names the phase in progress, for everyone" do
+    map = maps(:ahinvaux)
+    map.update_columns(design_phase_name: "Avant-projet")
+    map.memberships.find_or_create_by!(user: users(:bob)) { _1.role = "viewer" }
+    open_editor = lambda do |user|
+      sign_in_as user
+      get map_path(map), headers: inertia_headers
+      assert_response :success
+      JSON.parse(response.body)["props"]
+    end
+    assert_not open_editor.(users(:michael)).dig("map", "hidesDesignSteps"), "free plan: the steps guide the owner"
+
+    map.owner.plan_subscriptions.create!(plan_key: "atelier", status: "active", stripe_subscription_id: "sub_pro")
+    [ users(:michael), users(:bob) ].each do |user|
+      props = open_editor.(user)
+      assert props.dig("map", "hidesDesignSteps"), user.email_address
+      assert_equal "Avant-projet", props["designPhaseName"]
+    end
+  end
 end
