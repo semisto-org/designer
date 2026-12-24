@@ -81,6 +81,7 @@ fr:
       more: "En savoir plus"
       close: "Fermer"
       invalid: "Ce point n'est pas valide."
+      soil_hint: "Estimation régionale, par carré de 100 m. Va vérifier à la bêche : roule une poignée de terre humide de chaque profondeur."
       rate_limited: "Trop de demandes. Patiente un instant."
       formatters:
         sols:
@@ -142,8 +143,23 @@ fr:
           detail: "Si la parcelle était en prairie (modèle ERRUISSOL)"
           unmapped: "Érosion diffuse : non cartographiée ici (hors terres agricoles)"
         textures_sol:
-          title: "Texture du sol : %{value}"
-          detail: "En surface, carte régionale de référence"
+          title: "%{depth} : %{value}"
+          fractions: "Argile %{clay} %, limon %{silt} %, sable %{sand} %"
+          unknown: "%{depth} : non décrit"
+          unknown_detail: "Sol peu profond, tourbeux ou non cartographié"
+          depths:
+            surface: "En surface"
+            "40_80": "De 40 à 80 cm"
+            "80_120": "De 80 à 120 cm"
+            below_40: "Sous 40 cm"
+          classes:
+            Z: "Sable"
+            S: "Sable limoneux"
+            P: "Limon sableux léger"
+            L: "Limon sableux"
+            A: "Limon"
+            E: "Argile"
+            U: "Argile lourde"
         cadmium:
           title: "Cadmium probable : %{value}"
           detail: "Au plus %{value} (moins d'une chance sur 20 d'être dépassé)"

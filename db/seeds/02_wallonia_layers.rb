@@ -152,8 +152,8 @@ catalogue = [
            description: "Le type de sol, son drainage et sa charge caillouteuse (Carte numérique des sols de Wallonie)."),
   overlay.("textures_sol", "Texture du sol", "terrain", 6,
            service: "SOL_SOUS_SOL/TEXT", layers: "35", opacity: 0.6, position: 102,
-           info_layers: "1",
-           description: "Limon, argile ou sable en surface : la carte régionale de référence des textures (pixels de 100 m)."),
+           info_layers: "1,2,4,6,13,14,16,18,25,26,28,30", tolerance: 0,
+           description: "Limon, argile ou sable en surface (pixels de 100 m). En un point : la part de chacun en surface, de 40 à 80 cm et de 80 à 120 cm."),
 
   # -- Risques : eau, feu, érosion, sous-sol -------------------------------
   # Flood hazard: WMS 6 (raster, below 1:25 000), 5 (1:25 000 to 1:5000)
