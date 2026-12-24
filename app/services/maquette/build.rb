@@ -7,7 +7,7 @@ module Maquette
   #   survey     the land and what stands on it, cut from the archives
   #   photos     the colours of roofs (summer) and evergreens (spring)
   #   ground     the land as relief tiles
-  #   buildings  a roof fitted on each footprint
+  #   buildings  a roof fitted on each footprint, and the waters
   #   trees      the tops of what else stands
   #
   # The model already there stays served until the new one is complete.
@@ -21,6 +21,7 @@ module Maquette
     # Under this share of cells with a height, the survey does not cover the place.
     KNOWN = 0.3
     COLOURED_CELLS = 60
+    WATER = [ 62, 78, 74 ].freeze
     # Two grids, two photos, the land as pictures and the kept survey.
     BYTES_PER_CELL = 14
 
@@ -185,7 +186,7 @@ module Maquette
 
       def add_buildings(pack)
         step("buildings")
-        @footprints = Providers::BuildingFootprints.new(@settings.buildings).within(@frame.box, srid: @frame.srid)
+        @footprints = Providers::MapShapes.new(@settings.buildings).within(@frame.box, srid: @frame.srid)
         fit = BuildingFit.new(@grids[:terrain], @grids[:surface])
         own = @footprints.select { |footprint| in_commune?(*footprint.rings.first.first) }
         fitted = own.each_with_index.filter_map do |footprint, k|
@@ -197,10 +198,25 @@ module Maquette
           @logger.warn("[maquette] building #{footprint.id}: #{e.class}: #{e.message.to_s.first(200)}")
           nil
         end
-        fitted.group_by { |b| TileFiles.locate(@frame.world(b.x, b.y)) }.each do |tile, list|
-          pack.add("buildings/#{TileFiles::ZOOM}/#{tile.join("/")}", ActiveSupport::Gzip.compress(TileFiles.buildings(list, tile, @frame)))
+        homes = fitted.group_by { |b| TileFiles.locate(@frame.world(b.x, b.y)) }
+        waters = find_waters.group_by { |surface, _| TileFiles.locate(@frame.world(*surface.points.first.first.first(2))) }
+        (homes.keys | waters.keys).each do |tile|
+          pack.add("buildings/#{TileFiles::ZOOM}/#{tile.join("/")}", ActiveSupport::Gzip.compress(TileFiles.buildings(homes.fetch(tile, []), waters.fetch(tile, []), tile, @frame)))
         end
         { "count" => fitted.size, "measured" => fitted.count(&:measured), "faces" => fitted.sum { |b| b.faces.size } }
+      end
+
+      # Each water of the commune with its colour on the photo.
+      def find_waters
+        return [] unless @settings.waters
+
+        water = Water.new(@grids[:terrain])
+        Providers::MapShapes.new(@settings.waters).within(@frame.box, srid: @frame.srid).filter_map do |shape|
+          next unless in_commune?(*shape.rings.first.first)
+
+          surface = water.call(id: shape.id, kind: shape.kind, rings: shape.rings) or next
+          [ surface, @photos[:summer]&.colour(surface.cells) || WATER ]
+        end
       end
 
       # A slope in the shade is darker on the photo, and the page lights it

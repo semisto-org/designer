@@ -695,9 +695,9 @@ nl:
       marker_site: "Ter plaatse gezien"
       leads_title: "Inrichtingssporen"
       truth_title: "Wat er echt is aan de maquette"
-      truth_measured: "Gemeten: het reliëf, de vorm en de hoogte van de daken, de plaats, de hoogte en de breedte van de bomen (LiDAR-opmeting)."
-      truth_seen: "Gezien vanuit de lucht: de kleuren van daken en bladeren."
-      truth_invented: "Verzonnen: de gevels, de ramen en de vorm van de takken. Ter plaatse ziet u de echte."
+      truth_measured: "Gemeten: het reliëf, de vorm en de hoogte van de daken, de plaats, de hoogte en de breedte van de bomen (LiDAR-opmeting); de omtrek van vijvers en kanalen (officiële kaart)."
+      truth_seen: "Gezien vanuit de lucht: de kleuren van daken, bladeren en water."
+      truth_invented: "Verzonnen: de gevels, de ramen, de vorm van de takken en de weerspiegeling op het water. Ter plaatse ziet u de echte."
 
     summary:
       title: "In het kort"

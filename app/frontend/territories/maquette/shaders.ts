@@ -1,6 +1,6 @@
 /**
  * How the houses and trees of the maquette are drawn. Measured: footprints,
- * roof slopes, heights, places of the trees and colours seen from the sky.
+ * roof slopes, waters, heights, places of the trees and colours seen from the sky.
  * Invented, so a wall reads as a house and a crown as leaves: the windows,
  * the doors, the grain of the bricks, the shape of the branches.
  *
@@ -61,6 +61,10 @@ float box(vec2 p, vec2 low, vec2 high, vec2 soft) {
   vec2 e = smoothstep(low - soft, low + soft, p) * (1.0 - smoothstep(high - soft, high + soft, p));
   return e.x * e.y;
 }
+float ripple(vec2 p) {
+  vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+}
 void main() {
   vec3 normal = normalize(n);
   if (dot(normal, eye - at) < 0.0) normal = -normal;
@@ -76,6 +80,20 @@ void main() {
     c *= 0.95 + 0.10 * hash(floor(vec2(w.x / 0.3, w.y / 0.38))) * near;
     c *= 1.0 + 0.10 * slope * (1.0 - smoothstep(0.1, 0.35, w.w));
     finish(lit(c, normal, 1.0));
+    return;
+  }
+  if (what > 2.5) {
+    // Water: its own colour looked at from above, the sky as the eye comes
+    // down, broken by small waves and by the sun.
+    vec3 look = normalize(eye - at);
+    float calm = 1.0 - smoothstep(0.15, 1.2, fine);
+    vec2 wave = vec2(ripple(w.xy * 0.9) - ripple(w.xy * 0.9 + vec2(0.35, 0.0)), ripple(w.xy * 0.9 + 40.0) - ripple(w.xy * 0.9 + vec2(40.0, 40.35)));
+    vec3 skin = normalize(vec3(wave * 0.30 * calm, 1.0));
+    float mirror = 0.03 + 0.97 * pow(1.0 - max(dot(skin, look), 0.0), 4.0);
+    vec3 back = reflect(-look, skin);
+    vec3 sky = mix(vec3(0.86, 0.88, 0.88), vec3(0.42, 0.56, 0.72), smoothstep(0.0, 0.75, back.z));
+    float glint = pow(max(dot(back, SUN), 0.0), 220.0) * 0.9;
+    finish(mix(base * vec3(0.66, 0.74, 0.76), sky, clamp(mirror * 1.15 + 0.06, 0.0, 0.9)) + glint);
     return;
   }
   float u = w.x; float v = w.y; float width = w.z; float eaves = w.w;

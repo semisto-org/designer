@@ -18,13 +18,13 @@ import { EARTH, distanceToBox, eyeOf, inView, tileMatrix } from '@/territories/m
 export const DETAIL_LAYER = 'model-detail'
 
 /** From where to where volumes sink into the photo, metres from the eye. */
-const REACH = { buildings: [4200, 5200], trees: [3600, 4400] } as const
+const REACH = { buildings: [7000, 8500], trees: [6500, 8000] } as const
 /** Cells of trees per tile side. */
 const CELLS = 6
-/** Under these distances (metres), a crown has sprays of leaves, then 80 triangles; beyond, 20. */
-const CROWNS = [420, 1300]
+/** Under these distances (metres), a crown has sprays of leaves, then 80 triangles, then 20; beyond, 8. */
+const CROWNS = [420, 1300, 3000]
 /** Tiles kept once read. */
-const KEPT = 40
+const KEPT = 80
 const AT_ONCE = 6
 /** How long a tile that failed waits before it is asked again. */
 const RETRY = 20_000
@@ -33,7 +33,7 @@ const LAND = 500
 
 /** `level`: taken off every height, like the relief's (modelGround.ts); `stretch`: how much taller the land and what stands on it are drawn now. */
 type Options = { tiles: string; bbox: BBox; level: number; stretch: () => { relief: number; volume: number } }
-type Drawn = { array: WebGLVertexArrayObject; count: number; low: number[]; high: number[] }
+type Drawn = { array: WebGLVertexArrayObject; count: number; water: number; low: number[]; high: number[] }
 type Cell = { arrays: WebGLVertexArrayObject[]; count: number; low: number[]; high: number[] }
 type Tile = { x: number; y: number; used: number; buildings: Drawn | null; trees: Cell[]; buffers: WebGLBuffer[] }
 type Program = { program: WebGLProgram; at: Record<string, WebGLUniformLocation | null> }
@@ -63,7 +63,7 @@ export class DetailLayer implements CustomLayerInterface {
     this.gl = gl
     this.buildings = compile(gl, BUILDING_VERTEX, BUILDING_FRAGMENT)
     this.trees = compile(gl, TREE_VERTEX, TREE_FRAGMENT)
-    this.crowns = [crown(1, true, 70), crown(1, true), crown(0, false)].map((mesh) => this.upload(mesh))
+    this.crowns = [crown(1, true, 70), crown(1, true), crown(0, false), crown(-1, false)].map((mesh) => this.upload(mesh))
   }
 
   onRemove() {
@@ -134,6 +134,12 @@ export class DetailLayer implements CustomLayerInterface {
       gl.uniform3f(buildings.at.eye, own[0], own[1], own[2])
       gl.bindVertexArray(tile.buildings.array)
       gl.drawArrays(gl.TRIANGLES, 0, tile.buildings.count)
+      if (!tile.buildings.water) continue
+      // Water lies in the relief's own surface: it is drawn over it.
+      gl.enable(gl.POLYGON_OFFSET_FILL)
+      gl.polygonOffset(-4, -16)
+      gl.drawArrays(gl.TRIANGLES, tile.buildings.count, tile.buildings.water)
+      gl.disable(gl.POLYGON_OFFSET_FILL)
     }
     gl.enable(gl.CULL_FACE)
     gl.cullFace(gl.BACK)
@@ -149,7 +155,7 @@ export class DetailLayer implements CustomLayerInterface {
         const [low, high] = box(cell)
         const away = distanceToBox(own, [low[0] * side, low[1] * side, low[2]], [high[0] * side, high[1] * side, high[2]])
         if (away > REACH.trees[1] || !inView(matrix, low, high)) continue
-        const level = away < CROWNS[0] ? 0 : away < CROWNS[1] ? 1 : 2
+        const level = CROWNS.filter((limit) => away >= limit).length
         gl.bindVertexArray(cell.arrays[level])
         gl.drawElementsInstanced(gl.TRIANGLES, this.crowns[level].count, gl.UNSIGNED_SHORT, 0, cell.count)
       }
@@ -220,7 +226,7 @@ export class DetailLayer implements CustomLayerInterface {
     const metres = (EARTH * Math.cos(latitude)) / 2 ** DETAIL_ZOOM
     const tile: Tile = { x, y, used: this.frame, buildings: null, trees: [], buffers: [] }
     if (walls) {
-      const { vertices, count, lowest, highest } = readBuildings(walls, metres, gradeRoof)
+      const { vertices, count, water, lowest, highest } = readBuildings(walls, metres, gradeRoof)
       const buffer = this.fill(gl.ARRAY_BUFFER, vertices)
       tile.buffers.push(buffer)
       const array = this.array(() => {
@@ -230,7 +236,9 @@ export class DetailLayer implements CustomLayerInterface {
         attribute(gl, 2, 3, gl.BYTE, BUILDING_BYTES, BUILDING_FLOATS * 4)
         attribute(gl, 3, 4, gl.UNSIGNED_BYTE, BUILDING_BYTES, BUILDING_FLOATS * 4 + 4)
       })
-      tile.buildings = { array, count, low: [-0.05, -0.05, lowest], high: [1.05, 1.05, highest] }
+      // A canal runs far over its tile's edge.
+      const over = water ? 1 : 0.05
+      tile.buildings = { array, count, water, low: [-over, -over, lowest], high: [1 + over, 1 + over, highest] }
     }
     if (crowns) {
       readTrees(crowns, CELLS, gradePhoto).forEach((cell, i) => {

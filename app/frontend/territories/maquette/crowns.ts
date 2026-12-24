@@ -8,11 +8,15 @@
 export const CORNER_BYTES = 36
 export type Mesh = { corners: Float32Array<ArrayBuffer>; order: Uint16Array<ArrayBuffer> }
 
-/** A ball of triangles; `cuts` splits the twenty faces that many times (0: 20 triangles, 1: 80); `sprays` of leaves stand out of it. */
+/** A ball of triangles; `cuts` splits the twenty faces that many times (0: 20 triangles, 1: 80; -1: eight only, for woods far away); `sprays` of leaves stand out of it. */
 export function crown(cuts: number, trunk: boolean, sprays = 0): Mesh {
   const g = (1 + Math.sqrt(5)) / 2
   let points: number[][] = [[-1, g, 0], [1, g, 0], [-1, -g, 0], [1, -g, 0], [0, -1, g], [0, 1, g], [0, -1, -g], [0, 1, -g], [g, 0, -1], [g, 0, 1], [-g, 0, -1], [-g, 0, 1]].map(unit)
   let faces = [[0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11], [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8], [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9], [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]]
+  if (cuts < 0) {
+    points = [[1, 0, 0], [0, 1, 0], [-1, 0, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]
+    faces = [0, 1, 2, 3].flatMap((i) => [[i, (i + 1) % 4, 4], [(i + 1) % 4, i, 5]])
+  }
   for (let cut = 0; cut < cuts; cut++) {
     const middles = new Map<string, number>()
     const middle = (a: number, b: number) => {

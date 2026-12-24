@@ -21,6 +21,7 @@ export const BUILDING_BYTES = BUILDING_FLOATS * 4 + 8
 export const ROOF = 0
 export const HOME_WALL = 1
 export const ANNEX_WALL = 2
+export const WATER = 3
 
 /** One tree: place in the tile, ground, height, radius, chance, then its colour and whether it keeps its needles. */
 export const TREE_FLOATS = 6
@@ -37,10 +38,11 @@ const FACADES = [
 ]
 const ANNEXES = [[144, 108, 92], [164, 150, 134], [138, 126, 113], [184, 176, 164], [122, 110, 98]]
 
-export type TileBuildings = { vertices: ArrayBuffer; count: number; lowest: number; highest: number }
+/** `count` corners of walls and roofs, then `water` corners of water. */
+export type TileBuildings = { vertices: ArrayBuffer; count: number; water: number; lowest: number; highest: number }
 
 /**
- * The walls and roofs of a tile as triangles. `metres`: the tile's side on
+ * The walls, roofs and waters of a tile as triangles. `metres`: the tile's side on
  * the ground; `grade` corrects the colours read on the photo.
  */
 export function readBuildings(bytes: ArrayBuffer, metres: number, grade: (rgba: Uint8ClampedArray) => void): TileBuildings {
@@ -63,7 +65,9 @@ export function readBuildings(bytes: ArrayBuffer, metres: number, grade: (rgba: 
       }
     }
   }
-  const vertices = new ArrayBuffer(count * BUILDING_BYTES)
+  // Waters are cut into triangles first: only then are they counted.
+  const waters = readWaters(view, scan)
+  const vertices = new ArrayBuffer((count + waters.reduce((sum, { order }) => sum + order.length, 0)) * BUILDING_BYTES)
   const floats = new Float32Array(vertices)
   const signed = new Int8Array(vertices)
   const octets = new Uint8Array(vertices)
@@ -147,7 +151,42 @@ export function readBuildings(bytes: ArrayBuffer, metres: number, grade: (rgba: 
       }
     }
   }
-  return { vertices, count: n, lowest: total ? lowest : 0, highest: total ? highest : 0 }
+  const solid = n
+  for (const { xs, ys, levels, order, colour } of waters) {
+    for (const p of order) {
+      corner(xs[p], ys[p], 0, levels[p], [xs[p] * scale, ys[p] * scale, 0, 0], [0, 0, 1], colour, WATER)
+      lowest = Math.min(lowest, levels[p])
+      highest = Math.max(highest, levels[p])
+    }
+  }
+  return { vertices, count: solid, water: n - solid, lowest: n ? lowest : 0, highest: n ? highest : 0 }
+}
+
+type Water = { xs: number[]; ys: number[]; levels: number[]; order: number[]; colour: number[] }
+
+function readWaters(view: DataView, from: number): Water[] {
+  let at = from + 4
+  return Array.from({ length: view.getUint32(from, true) }, () => {
+    const water: Water = { xs: [], ys: [], levels: [], order: [], colour: [view.getUint8(at), view.getUint8(at + 1), view.getUint8(at + 2)] }
+    const rings = view.getUint8(at + 3)
+    const flat: number[] = []
+    const islands: number[] = []
+    at += 4
+    for (let r = 0; r < rings; r++) {
+      if (r > 0) islands.push(water.xs.length)
+      const points = view.getUint32(at, true)
+      at += 4
+      for (let p = 0; p < points; p++, at += 12) {
+        const [x, y] = [view.getInt32(at, true), view.getInt32(at + 4, true)]
+        water.xs.push(x)
+        water.ys.push(y)
+        water.levels.push(view.getUint32(at + 8, true) * HEIGHT)
+        flat.push(x, y)
+      }
+    }
+    water.order = earcut(flat, islands)
+    return water
+  })
 }
 
 /** The way a flat roof face looks (Newell), x east, y south, z up. */

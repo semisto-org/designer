@@ -693,7 +693,7 @@ fr:
           licence: "Licence et mention"
         rows:
           - source: "Géoportail de Wallonie (SPW)"
-            use: "Orthophotos, cadastre, relief, sols, pentes, ruissellement, Natura 2000, plan de secteur et autres couches. Relevé LiDAR 2021-2022 au mètre et bâtiments du PICC, pour la maquette détaillée d'une commune."
+            use: "Orthophotos, cadastre, relief, sols, pentes, ruissellement, Natura 2000, plan de secteur et autres couches. Relevé LiDAR 2021-2022 au mètre, bâtiments et plans d'eau du PICC, pour la maquette détaillée d'une commune."
             licence: "Données ouvertes du Service public de Wallonie, réutilisées selon la licence de chaque couche (CC BY 4.0 pour le relevé LiDAR et le PICC). La source est citée sur la carte."
           - source: "IGN – Géoplateforme (France)"
             use: "Photos aériennes, plan IGN, cadastre (DGFiP), relief RGE ALTI et LiDAR HD, pentes, cours d'eau, forêts, carte des sols (INRAE), Natura 2000 et ZNIEFF (PatriNat)."

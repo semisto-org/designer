@@ -1,13 +1,14 @@
-# The official footprints of the buildings where a region publishes them
-# (Wallonia's PICC today), for a commune's detailed model.
+# The shapes of an official map where a region publishes them (the buildings
+# and waters of Wallonia's PICC today), for a commune's detailed model.
 #
-# Region setting `model.buildings`: the ArcGIS polygon layer (`url`), what to
-# keep of it (`where`) and the field that says what each one is (`kind_field`).
+# Region settings `model.buildings` and `model.waters`: the ArcGIS polygon
+# layer (`url`), what to keep of it (`where`) and the field that says what
+# each shape is (`kind_field`).
 module Providers
-  class BuildingFootprints
+  class MapShapes
     class Unavailable < StandardError; end
 
-    Footprint = Data.define(:id, :kind, :rings)
+    Shape = Data.define(:id, :kind, :rings)
 
     PAGE = 2000
     MAX_PAGES = 100
@@ -22,20 +23,20 @@ module Providers
       GeoHttp.ensure_allowed!(@url)
     end
 
-    # Every footprint that touches a box, in the box's own coordinates.
+    # Every shape that touches a box, in the box's own coordinates.
     def within(box, srid:)
-      footprints = []
+      found = []
       MAX_PAGES.times do |page|
         json = page_of(box, srid, page)
         features = json.fetch("features", [])
         features.each do |feature|
           attributes = feature.fetch("attributes")
           rings = Array(feature.dig("geometry", "rings")).map { |ring| ring.map { |point| point.first(2) } }
-          outlines(rings).each { |own| footprints << Footprint.new(id: attributes["OBJECTID"], kind: attributes[@kind], rings: own) }
+          outlines(rings).each { |own| found << Shape.new(id: attributes["OBJECTID"], kind: attributes[@kind], rings: own) }
         end
-        return footprints.uniq unless json["exceededTransferLimit"] && features.any?
+        return found.uniq unless json["exceededTransferLimit"] && features.any?
       end
-      raise Unavailable, "more than #{MAX_PAGES * PAGE} buildings"
+      raise Unavailable, "more than #{MAX_PAGES * PAGE} shapes"
     end
 
     private

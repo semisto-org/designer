@@ -64,6 +64,7 @@ if (wallonia = Region.find_by(key: "wallonia"))
         end
       },
       "buildings" => { "url" => "#{spw}/TOPOGRAPHIE/PICC_VDIFF/MapServer/11", "kind_field" => "NATUR_CODE" },
+      "waters" => { "url" => "#{spw}/TOPOGRAPHIE/PICC_VDIFF/MapServer/30", "kind_field" => "NATUR_CODE" },
       "photos" => {
         "summer" => [ "#{spw}/IMAGERIE/ORTHO_2025_ETE/MapServer", "#{spw}/IMAGERIE/ORTHO_2023_ETE/MapServer", "#{spw}/IMAGERIE/ORTHO_2022_ETE/MapServer" ],
         "spring" => [ "#{spw}/IMAGERIE/ORTHO_2026_PRINTEMPS/MapServer", "#{spw}/IMAGERIE/ORTHO_2025_PRINTEMPS/MapServer" ]

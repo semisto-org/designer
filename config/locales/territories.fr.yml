@@ -703,9 +703,9 @@ fr:
       marker_site: "Vu sur place"
       leads_title: "Pistes d'aménagement"
       truth_title: "Ce qui est vrai dans la maquette"
-      truth_measured: "Mesuré : le relief, la forme et la hauteur des toits, la place, la hauteur et la largeur des arbres (relevé LiDAR)."
-      truth_seen: "Vu du ciel : les couleurs des toits et des feuillages."
-      truth_invented: "Inventé : les façades, les fenêtres et la forme des branches. Sur place, vous verrez les vraies."
+      truth_measured: "Mesuré : le relief, la forme et la hauteur des toits, la place, la hauteur et la largeur des arbres (relevé LiDAR) ; le contour des étangs et des canaux (carte officielle)."
+      truth_seen: "Vu du ciel : les couleurs des toits, des feuillages et de l'eau."
+      truth_invented: "Inventé : les façades, les fenêtres, la forme des branches et les reflets sur l'eau. Sur place, vous verrez les vraies."
 
     summary:
       title: "En bref"

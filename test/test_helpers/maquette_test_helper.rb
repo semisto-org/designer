@@ -1,7 +1,7 @@
 require "zip"
 
 # A small commune to build a detailed model of: a slope falling south, one
-# house with two roof slopes, one oak, and the services that would give them.
+# house with two roof slopes, one oak, one pond, and the services that would give them.
 module MaquetteTestHelper
   SPW = "https://geoservices.wallonie.be".freeze
   SRID = 3812
@@ -12,6 +12,7 @@ module MaquetteTestHelper
       "archives" => { "Namur" => { "terrain" => "#{SPW}/terrain.zip", "surface" => "#{SPW}/surface.zip" } }
     },
     "buildings" => { "url" => "#{SPW}/buildings/11", "kind_field" => "KIND" },
+    "waters" => { "url" => "#{SPW}/waters/30" },
     "photos" => { "summer" => [ "#{SPW}/summer" ], "spring" => [ "#{SPW}/spring" ] },
     "attribution" => "© SPW"
   }.freeze
@@ -47,6 +48,11 @@ module MaquetteTestHelper
     [ [ cx - 6, cy - 4 ], [ cx - 6, cy + 4 ], [ cx + 6, cy + 4 ], [ cx + 6, cy - 4 ], [ cx - 6, cy - 4 ] ]
   end
 
+  # 20 × 10 m, west of the house.
+  def pond(cx, cy)
+    [ [ cx - 40, cy - 5 ], [ cx - 40, cy + 5 ], [ cx - 20, cy + 5 ], [ cx - 20, cy - 5 ], [ cx - 40, cy - 5 ] ]
+  end
+
   # A zipped BigTIFF, laid out like the region's (LZW, full-width strips).
   def survey_zip(cx, cy, reach: 700)
     cols = rows = reach * 2
@@ -79,6 +85,8 @@ module MaquetteTestHelper
     @surface_zip = stub_request(:get, "#{SPW}/surface.zip").to_return(body: survey_zip(cx, cy) { |x, y| land_at(y, cy) + height_at(x - cx, y - cy) })
     stub_request(:get, "#{SPW}/buildings/11/query").with(query: hash_including({}))
       .to_return(body: { features: [ { attributes: { OBJECTID: 7, KIND: "BAT" }, geometry: { rings: [ footprint(cx, cy) ] } } ] }.to_json, headers: json)
+    stub_request(:get, "#{SPW}/waters/30/query").with(query: hash_including({}))
+      .to_return(body: { features: [ { attributes: { OBJECTID: 3 }, geometry: { rings: [ pond(cx, cy) ] } } ] }.to_json, headers: json)
     { "summer" => [ 90, 120, 60 ], "spring" => [ 120, 110, 100 ] }.each do |season, colour|
       stub_request(:get, "#{SPW}/#{season}/export").with(query: hash_including({})).to_return do |request|
         width, height = Rack::Utils.parse_query(request.uri.query)["size"].split(",").map(&:to_i)

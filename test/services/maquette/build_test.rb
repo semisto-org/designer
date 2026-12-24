@@ -29,6 +29,12 @@ class Maquette::BuildTest < ActiveSupport::TestCase
     assert_in_delta 8, heights.max - 0, 0.5
     assert_in_delta 5, heights.min, 0.6
 
+    # The pond ends the file: its colour on the photo, then its four corners.
+    waters, *colour, rings, points = house.byteslice(-(4 + 4 + 4 + (4 * 12))..).unpack("VC4V")
+    assert_equal [ 1, 1, 4 ], [ waters, rings, points ]
+    assert_in_delta 120, colour[1], 4
+    assert_in_delta 100, house.byteslice(-4..).unpack1("V") * 0.05, 0.4
+
     tile = @model.tile_index.keys.grep(/\Atrees/).sole.split("/").last(3)
     _count, _x, _y, _ground, height, radius, = ActiveSupport::Gzip.decompress(@model.tile("trees", *tile)).unpack("Vs<2vC6")
     assert_in_delta 12, height / 4.0, 0.5

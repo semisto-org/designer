@@ -1,6 +1,6 @@
 module Maquette
   # What the map reads for one tile (zoom ZOOM) of a commune's model: its
-  # buildings, its trees. Small binary files, little-endian, read by
+  # buildings and waters, its trees. Small binary files, little-endian, read by
   # app/frontend/territories/maquette/tileFiles.ts: change both together, and
   # raise VERSION, which is part of their address.
   #
@@ -13,6 +13,7 @@ module Maquette
     # Heights: 5 cm.
     STEP = 20
     NO_WALL = 0xFFFF
+    FAR = (2**31) - 1
     KINDS = { "ANE" => 1, "CPE" => 1 }.freeze
 
     module_function
@@ -23,12 +24,14 @@ module Maquette
       [ x.floor, y.floor ]
     end
 
-    def place(world, tile)
-      world.each_with_index.map { |v, k| (((v * (2**ZOOM)) - tile[k]) * UNITS).round.clamp(-32_768, 32_767) }
+    def place(world, tile, limit = 32_767)
+      world.each_with_index.map { |v, k| (((v * (2**ZOOM)) - tile[k]) * UNITS).round.clamp(-limit - 1, limit) }
     end
 
-    # `buildings`: BuildingFit::Building with `colours` (one RGB per face).
-    def buildings(buildings, tile, frame)
+    # `buildings`: BuildingFit::Building with `colours` (one RGB per face);
+    # `waters`: pairs of a Water::Surface and its colour. Waters run far over
+    # a tile's edge, so their places take more room.
+    def buildings(buildings, waters, tile, frame)
       out = [ buildings.size ].pack("V")
       buildings.each do |building|
         faces = building.faces.reject { |face| face.ring.size > 255 }.first(255)
@@ -40,6 +43,14 @@ module Maquette
             out << place(frame.world(building.x + x, building.y + y), tile).pack("s<2")
             out << [ units(height), *(wall ? wall.map { |low| units(low) } : [ NO_WALL, NO_WALL ]) ].pack("v3")
           end
+        end
+      end
+      out << [ waters.size ].pack("V")
+      waters.each do |surface, colour|
+        out << [ *colour, [ surface.points.size, 255 ].min ].pack("C4")
+        surface.points.first(255).each do |ring|
+          out << [ ring.size ].pack("V")
+          ring.each { |x, y, height| out << place(frame.world(x, y), tile, FAR).pack("l<2") << [ (height * STEP).round.clamp(0, 65_535) ].pack("V") }
         end
       end
       out

@@ -5,7 +5,8 @@ module Maquette
   #   srid, cell_offset   the coordinates of the survey's grids, metres
   #   survey              areas (ArcGIS polygons and the field that names
   #                       them) and, per area, the terrain and surface archives
-  #   buildings           Providers::BuildingFootprints
+  #   buildings, waters   polygons of the official map (Providers::MapShapes);
+  #                       waters may be left out
   #   photos              summer and spring image services, best first
   #   attribution
   class Settings
@@ -23,6 +24,7 @@ module Maquette
     def srid = @values.fetch("srid")
     def cell_offset = @values.fetch("cell_offset", 0.0).to_f
     def buildings = @values.fetch("buildings")
+    def waters = @values["waters"].presence
     def summer_photos = Array(@values.dig("photos", "summer"))
     def spring_photos = Array(@values.dig("photos", "spring"))
     def attribution = @values["attribution"]

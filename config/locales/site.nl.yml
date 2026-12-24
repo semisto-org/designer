@@ -681,7 +681,7 @@ nl:
           licence: "Licentie en vermelding"
         rows:
           - source: "Géoportail de Wallonie (SPW)"
-            use: "Orthofoto's, kadaster, reliëf, bodems, hellingen, afstroming, Natura 2000, gewestplan en andere kaartlagen. LiDAR-opmeting 2021-2022 per meter en gebouwen van de PICC, voor de gedetailleerde maquette van een gemeente."
+            use: "Orthofoto's, kadaster, reliëf, bodems, hellingen, afstroming, Natura 2000, gewestplan en andere kaartlagen. LiDAR-opmeting 2021-2022 per meter, gebouwen en waterpartijen van de PICC, voor de gedetailleerde maquette van een gemeente."
             licence: "Open data van de Waalse Overheidsdienst, hergebruikt volgens de licentie van elke kaartlaag (CC BY 4.0 voor de LiDAR-opmeting en de PICC). De bron wordt op de kaart vermeld."
           - source: "IGN – Géoplateforme (Frankrijk)"
             use: "Luchtfoto's, IGN-kaart, kadaster (DGFiP), RGE ALTI- en LiDAR HD-reliëf, hellingen, waterlopen, bossen, bodemkaart (INRAE), Natura 2000 en ZNIEFF (PatriNat)."
