@@ -26,6 +26,8 @@
 #include "common.h"
 #include <omp.h>
 
+// A cell that keeps more than this is a pond (mm).
+#define SEEN 100
 enum { BLOCK = 32, SINK = 255, ZERO = 10000, CANAL_REACH = 4 };
 // Under this, water does not run (m).
 #define FILM 1e-4f
@@ -126,8 +128,14 @@ int main(void) {
   float drinks, holds, manning;
   while (fscanf(file, "%d %f %f %f", &class, &drinks, &holds, &manning) == 4) { rate[class & 255] = drinks; room[class & 255] = holds; rough[class & 255] = manning; }
   fclose(file);
-  float *hold = NULL;
-  if ((file = fopen("hold.raw", "rb"))) { fclose(file); hold = GRID("hold.raw", float, 0); }
+  // `room_`: what a cell that is a pond could keep at the start (m), so that it is seen filling.
+  float *hold = NULL, *room_ = NULL;
+  if ((file = fopen("hold.raw", "rb"))) {
+    fclose(file);
+    hold = GRID("hold.raw", float, 0);
+    room_ = need((size_t)cells * 4);
+    for (int i = 0; i < cells; i++) room_[i] = hold[i] > SEEN ? hold[i] * 1e-3f : 0;
+  }
   float *left = need((size_t)cells * 4), *friction = need((size_t)cells * 4);
   for (int i = 0; i < cells; i++) { left[i] = room[cover[i]]; friction[i] = rough[cover[i]] * rough[cover[i]] / 2; }
 
@@ -471,7 +479,8 @@ int main(void) {
       int stream = stream_of[i];
       float over = stream >= 0 && depth[i] <= 0 ? bottom[stream] + inside[stream] - bank[stream] : depth[i];
       there += depth[i] + (stream >= 0 ? inside[stream] * share_[stream] : 0);
-      if (stream >= 0 ? inside[stream] > 0.02f : depth[i] > 0.0005f) level[i / cols * wide + i % cols] = (uint16_t)fminf(fmaxf(ZERO + over * 1000, 1), 65535);
+      if (room_ && room_[i] > 0) { over += room_[i] - hold[i] * 1e-3f; deepest[i] = fmaxf(deepest[i], over); }
+      if (stream >= 0 ? inside[stream] > 0.02f : over > 0.0005f) level[i / cols * wide + i % cols] = (uint16_t)fminf(fmaxf(ZERO + over * 1000, 1), 65535);
     }
     if (fwrite(level, 2, (size_t)wide * rows, levels) != (size_t)wide * rows) die("cannot write", "levels.raw");
     for (int s = 0; s < sites; s++) { fprintf(flows, "%.3f%c", passed[s] / 3600, s == sites - 1 ? '\n' : ' '); passed[s] = 0; }

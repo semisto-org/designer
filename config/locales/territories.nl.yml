@@ -727,6 +727,19 @@ nl:
       limits: "Niet meegerekend: de riolering, verstopte bruggen, stuwen. Het kanaal wordt verondersteld door zijn sluizen op peil te blijven, en al wat het bereikt, verlaat het gebied."
       to_ask: "De berekening zet ook water op deze plaatsen, die niemand had opgetekend. Ga erheen en vraag de omwonenden wat ze in juli 2021 zagen."
       place: "Plaats %{number} · %{area} ha"
+      planted:
+        choice: "Met of zonder ingrepen"
+        without: "Zoals in 2021"
+        with: "Met hagen en poelen"
+        instead: "(in plaats van %{area} ha)"
+        offer: "Dezelfde regen, op dezelfde gemeente, met hagen op een aarden wal langs de hoogtelijnen en bufferpoelen in de droge valleitjes, op alle akkers en weiden. De berekening duurt een tot twee uur; daarna wordt ze bewaard."
+        build: "De beplante gemeente berekenen"
+        less: "Piek van de overstroming met de ingrepen, vergeleken met 2021:"
+        gauge: "%{river} in %{place}: %{share} % minder"
+        upstream: "Bij de buren is niets geplant: het water van stroomopwaarts komt hier aan zoals in 2021. De rest wint u samen met de gemeenten stroomopwaarts."
+        made: "Een hypothese, geen plan: %{km} km hagen en %{ponds} poelen, overal volgens dezelfde regel gelegd op %{farm} ha akkers en weiden. Samen houden ze tot %{volume} m³ vast."
+        time: "Een wal en een poel houden het water vanaf de eerste winter vast; de hagen worden getoond zoals ze er na zo'n 15 jaar uitzien."
+        go: "Kies een lijn boven een plek die onder water stond, en ga ze bekijken met wie die akker bewerkt. Daar wordt over een ingreep beslist."
 
     legend:
       title: "Legende"

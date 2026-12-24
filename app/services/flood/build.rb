@@ -10,6 +10,9 @@ module Flood
   #   weather  the rain and the rivers of those days
   #   water    the storm itself, hour by hour: an hour of work, about
   #   sheets   the water as the map shows it
+  #
+  # Scenario « as_is »: the land as it was. « planted »: the same rain on the
+  # same land with hedges and ponds (Works).
   class Build
     class Failure < StandardError; end
 
@@ -24,6 +27,8 @@ module Flood
       @settings = Settings.for(@territory.region) or raise Failure, "no storm in this region"
       @storm = @settings.storms[record.storm] or raise Failure, "no storm « #{record.storm} »"
       @model = @territory.model
+      @planted = record.scenario == "planted"
+      raise Failure, "no works in this region" if @planted && !@settings.works
       raise Failure, "the detailed model comes first" unless @model&.built? && @model.terrain.attached?
 
       @logger = logger
@@ -36,6 +41,7 @@ module Flood
         room!
         write_land
         write_weather
+        plant if @planted
         run_storm
         store
       end
@@ -88,6 +94,12 @@ module Flood
         @weather.write_inflows
       end
 
+      # The works the « planted » scenario adds to the land.
+      def plant
+        @works = Works.new(@land, @settings, @directory)
+        @made = @works.lay(engine, outline)
+      end
+
       def run_storm
         step("water")
         engine.run("storm") do |said|
@@ -103,15 +115,18 @@ module Flood
         step("sheets")
         @sheets.write
         engine.run("sheets")
-        check = Check.new(@land, @weather, @settings, @storm, outline, @directory)
+        check = Check.new(@land, @weather, @settings, @storm, outline, @directory, ponds: @works&.ponds)
         pack = Maquette::Pack.new(File.join(@directory, "storm.pack"))
         @sheets.each(@weather.hours) { |name, bytes| pack.add("sheet/#{name}", bytes) }
-        pack.add("sheet/seen", ActiveSupport::Gzip.compress(seen_json(check.seen)))
+        pack.add("sheet/seen", ActiveSupport::Gzip.compress(seen_json(check.seen))) unless @planted
+        @works&.each_tile { |tile, bytes| pack.add("plants/#{tile}", bytes) }
         pack.close
         File.open(pack.path, "rb") { |file| @record.pack.attach(io: file, filename: "storm.pack", content_type: "application/octet-stream", identify: false) }
         @record.update!(status: "ready", progress: 100, step: nil, error: nil, built_at: Time.current, tile_index: pack.index, metadata: {
           "from" => @weather.from.iso8601, "hours" => @weather.hours, "place" => @sheets.place, "flooded_ha" => check.flooded_ha(@weather.hours), "most" => check.most_ha,
-          "surveyed_share" => check.surveyed_share, "check" => check.as_json, "to_ask" => check.to_ask, "balance" => @balance, "bytes" => pack.size, "attribution" => @settings.attribution
+          "surveyed_share" => check.surveyed_share, "balance" => @balance, "highest_flows" => check.highest_flows, "bytes" => pack.size, "attribution" => @settings.attribution,
+          # What was seen and measured then happened without the works.
+          **(@planted ? { "works" => @made } : { "check" => check.as_json, "to_ask" => check.to_ask })
         })
       end
 

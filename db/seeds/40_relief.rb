@@ -101,6 +101,14 @@ if (wallonia = Region.find_by(key: "wallonia"))
         }
       },
       "soil" => { "percolation_mm_h" => 0.5 },
+      # The commune planted (Flood::Works). A trench 1 m wide and 0.3 m deep
+      # behind a planted bank, as in the design guide « water »; the ground
+      # under a hedge drinks like a wood's; a pond of 800 m³ for 8 ha of
+      # fields, the size of those of Belford (Nicholson et al., 2012).
+      "works" => {
+        "on" => %w[crops grass], "clear_of" => %w[sealed building rail water], "houses" => "building", "hedge_as" => "broadleaves",
+        "hedge_fall_m" => 4, "hedge_m3_per_m" => 0.3, "pond_every_ha" => 8, "pond_m3_per_ha" => 100
+      },
       # `free`: what the soils could still hold that morning, the 14th's rain
       # drunk, set so that the rivers rise as they were measured to.
       "storms" => {

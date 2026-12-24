@@ -74,8 +74,8 @@ export const WATER_FRAGMENT = `${SHARED}
 in vec2 at; in float away;
 uniform float moment;          // seconds, still while the storm is
 out vec4 colour;
-const vec3 SHALLOW = vec3(0.50, 0.64, 0.68);
-const vec3 DEEP = vec3(0.10, 0.27, 0.38);
+const vec3 SHALLOW = vec3(0.36, 0.58, 0.70);
+const vec3 DEEP = vec3(0.05, 0.20, 0.38);
 const vec3 HAZE = vec3(0.92, 0.90, 0.85);
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p) {
@@ -99,7 +99,7 @@ void main() {
   float close = 1.0 - smoothstep(1500.0, 6000.0, away);
   vec3 c = mix(SHALLOW, DEEP, body) * (1.0 - 0.10 * edge);
   c += (grain - 0.5) * 0.10 * close;
-  float opacity = standing * (0.62 + 0.30 * body + 0.10 * edge);
+  float opacity = standing * (0.74 + 0.22 * body + 0.10 * edge);
 
   // Thin water follows the furrows: it shows where the land is hollow.
   if (film > 1.0 && standing < 1.0) {

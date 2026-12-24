@@ -293,6 +293,14 @@ class McpTerritoriesTest < ActionDispatch::IntegrationTest
     assert_equal [ "2021-07", "ready", 130.4, 0.7 ], [ *storm.values_at("storm", "status", "most"), storm.dig("check", "found_share") ]
     assert_equal 1.2, storm.dig("to_ask", 0, "ha")
     refute storm.key?("sheets") || storm.key?("place")
+    assert_equal "none", storm.dig("planted", "status")
+
+    @territory.storms.sole.update!(metadata: { "most" => 130.4, "highest_flows" => [ { "name" => "Steenkerque", "river" => "Senne", "km2" => 145, "flow" => 40.0 } ] })
+    @territory.storms.create!(storm: "2021-07", scenario: "planted", status: "ready", built_at: Time.current, metadata: { "most" => 100.4, "place" => {}, "works" => { "ponds" => 12 }, "highest_flows" => [ { "name" => "Steenkerque", "river" => "Senne", "km2" => 145, "flow" => 30.0 } ] })
+    data, = call_tool(@token, "get_territory", { territory_id: @territory.id })
+    planted = data["storms"].sole["planted"]
+    assert_equal [ 30.0, 12, 0.25 ], [ planted["less_ha"], planted.dig("works", "ponds"), planted["less"].sole["less"] ]
+    refute planted.key?("sheets") || planted.key?("plants") || data.to_json.include?("highest_flows")
   end
 
   test "get_territory says where the commune's detailed model stands" do

@@ -76,7 +76,7 @@ export default function TerritoryShow(props: TerritoryShowProps) {
   const [layersOpen, setLayersOpen] = useState(false)
   // « La maquette »: the commune in relief among its neighbours (?view=model).
   const [model, setModelState] = useState(search.get('view') === 'model' && props.modelTerrain != null)
-  // A past storm over it (?storm=2021-07, and &hour=20 to open on that hour).
+  // A past storm over it (?storm=2021-07, and &hour=20 to open on that hour, &planted=1 with hedges and ponds).
   const [playing, setPlaying] = useState(search.get('storm'))
   const played = props.storms.find((storm) => storm.storm === playing && storm.sheets) ?? null
   const [hour, setHour] = useState(search.get('hour') == null ? null : Math.max(0, Number(search.get('hour')) || 0))
@@ -88,12 +88,12 @@ export default function TerritoryShow(props: TerritoryShowProps) {
   const setModel = (next: boolean) => {
     setModelState(next)
     if (!next) setPlaying(null)
-    address({ view: next ? 'model' : null, ...(next ? {} : { storm: null, hour: null }) })
+    address({ view: next ? 'model' : null, ...(next ? {} : { storm: null, hour: null, planted: null }) })
   }
   const play = (storm: string | null) => {
     setPlaying(storm)
     setHour(null)
-    address({ storm, hour: null })
+    address({ storm, hour: null, planted: null })
   }
   // Down among the houses, the paper's haze lets the distance show.
   const [low, setLow] = useState(false)
@@ -164,7 +164,7 @@ export default function TerritoryShow(props: TerritoryShowProps) {
       <Flash />
       <div className="relative h-[45dvh] shrink-0 md:h-auto md:min-w-0 md:flex-1">
         <MapView className="absolute inset-0" center={territory.center} bbox={territory.bbox} smooth={props.detailedModel?.tiles != null} onReady={ready}>
-          <TerritoryLayers {...props} ranks={ranks} openBasin={mode === 'act' ? openBasin : null} selected={selected} onSelect={select} placing={placing} onPlaced={(g) => { placing?.(g); setPlacing(null) }} layersOpen={layersOpen} model={model} storm={played} hour={hour} onStormClose={() => play(null)} />
+          <TerritoryLayers {...props} ranks={ranks} openBasin={mode === 'act' ? openBasin : null} selected={selected} onSelect={select} placing={placing} onPlaced={(g) => { placing?.(g); setPlacing(null) }} layersOpen={layersOpen} model={model} storm={played} hour={hour} planted={search.get('planted') != null} onStormClose={() => play(null)} />
         </MapView>
         <div className="absolute left-2 top-2 z-10 flex gap-2">
           <Link href="/territories" className="inline-flex items-center gap-1 rounded-full bg-white/95 px-3 py-1.5 text-base font-medium text-loam-800 shadow ring-1 ring-loam-200">
@@ -451,7 +451,7 @@ function ResearchGrid({ territory, researchGrid }: TerritoryShowProps) {
 }
 
 /** The commune on the map: the region's layers, its boundary, the team's maps and the dossier. */
-function TerritoryLayers({ territory, items, layers, teamMaps, summary, ranks, openBasin, selected, onSelect, placing, onPlaced, layersOpen, model, modelTerrain, detailedModel, storm, hour, onStormClose }: TerritoryShowProps & {
+function TerritoryLayers({ territory, items, layers, teamMaps, summary, ranks, openBasin, selected, onSelect, placing, onPlaced, layersOpen, model, modelTerrain, detailedModel, storm, hour, planted, onStormClose, canEdit }: TerritoryShowProps & {
   ranks: Map<number, number>
   openBasin: number | null
   selected: number | null
@@ -462,6 +462,7 @@ function TerritoryLayers({ territory, items, layers, teamMaps, summary, ranks, o
   model: boolean
   storm: Storm | null
   hour: number | null
+  planted: boolean
   onStormClose: () => void
 }) {
   const instance = useMapInstance()
@@ -583,7 +584,7 @@ function TerritoryLayers({ territory, items, layers, teamMaps, summary, ranks, o
 
   // The storm that is played stays the one the page came with, as the maquette does.
   const player = storm && model && modelUp && !placing && detail.current?.tiles
-    ? <StormPlayer key={storm.storm} storm={storm} detail={detail.current} bbox={territory.bbox} start={hour} onClose={onStormClose} />
+    ? <StormPlayer key={storm.storm} territoryId={territory.id} storm={storm} canEdit={canEdit && !territory.archived} startPlanted={planted} detail={detail.current} bbox={territory.bbox} start={hour} onClose={onStormClose} />
     : null
   if (!layersOpen) return player
   const groups = overlays.reduce<Record<string, RegionLayerData[]>>((acc, layer) => {

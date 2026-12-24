@@ -18,6 +18,7 @@ uniform float relief;
 uniform float volume;
 uniform vec3 eye;
 uniform vec2 reach;     // from here to there, volumes sink into the photo
+uniform float quiet;    // from their own colours (0) to paper (1)
 const vec3 SUN = vec3(0.25, 0.62, 0.745);
 const vec3 HAZE = vec3(0.922, 0.898, 0.847);
 `
@@ -33,6 +34,7 @@ vec3 lit(vec3 base, vec3 n, float open) {
 }
 void finish(vec3 c) {
   float haze = 1.0 - exp(-pow(away / 9000.0, 1.6));
+  c = mix(c, mix(vec3(dot(c, vec3(0.30, 0.59, 0.11))), HAZE, 0.30), quiet);
   colour = vec4(mix(c, HAZE, haze), 1.0);
 }
 `

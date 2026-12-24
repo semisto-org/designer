@@ -16,13 +16,14 @@ module Flood
     DEEP = 0.3
     ZERO = 10_000
 
-    def initialize(land, weather, settings, storm, outline, directory)
+    def initialize(land, weather, settings, storm, outline, directory, ponds: nil)
       @land = land
       @weather = weather
       @settings = settings
       @storm = storm
       @outline = outline
       @directory = directory
+      @ponds = ponds
       @hectares = Land::CELL * Land::CELL / 10_000.0
     end
 
@@ -65,6 +66,11 @@ module Flood
       Places.transform(points, @land.frame.srid, 4326).zip(places).map { |(lng, lat), own| { "lng" => lng.round(5), "lat" => lat.round(5), "ha" => (own.size * @hectares).round(1) } }
     end
 
+    # Our highest flow (m³/s) at each gauge the check keeps, to set
+    # two scenarios side by side. Beside `peak`, it would tell the measured
+    # value: it stays on the server.
+    def highest_flows = compared.map { |heard, _measured, own| { "name" => name_of(heard), "river" => heard.gauge.river, "km2" => heard.gauge.catchment.round, "flow" => own.max.round(3) } }
+
     private
       def path(name) = File.join(@directory, name)
       def raster(bytes, format) = Vips::Image.new_from_memory(bytes, @land.cols, @land.rows, 1, format)
@@ -74,44 +80,41 @@ module Flood
       def depth = @depth ||= raster(File.binread(path("deepest.raw")), :float)
       def flooded = depth > WET
       def surveyed = @surveyed ||= raster(File.binread(path("ground.raw")), :float) > 0
-      def drawn = @drawn ||= burn("seen", seen) & surveyed
-      def commune = @commune ||= burn("commune", @outline)
+      def drawn = @drawn ||= @land.mask("seen", seen) & surveyed
+      def commune = @commune ||= @land.mask("commune", @outline)
 
-      # Neither open water nor canals.
+      # Neither open water nor canals, nor the ponds of the works.
       def dry_land
         @dry_land ||= begin
           cover = raster(File.binread(path("cover.raw")), :uchar)
           canal = raster(File.binread(path("canal.raw")), :uchar)
-          (cover != (@settings.water_cover&.index || 255)) & (canal == 0)
+          dry = (cover != (@settings.water_cover&.index || 255)) & (canal == 0)
+          @ponds ? dry & (@ponds ^ 255) : dry
         end
-      end
-
-      def burn(name, polygons)
-        return Vips::Image.black(@land.cols, @land.rows) if polygons.empty?
-
-        json = { type: "FeatureCollection", crs: { type: "name", properties: { name: "EPSG:#{@land.frame.srid}" } },
-                 features: [ { type: "Feature", properties: {}, geometry: { type: "MultiPolygon", coordinates: polygons } } ] }
-        File.write(path("#{name}.geojson"), json.to_json)
-        Maquette::Gdal.run("gdal_rasterize", "-q", "-burn", "255", "-ot", "Byte", "-co", "PROFILE=BASELINE", "-te", *@land.box, "-ts", @land.cols, @land.rows, path("#{name}.geojson"), path("#{name}.tif"))
-        Vips::Image.new_from_file(path("#{name}.tif")).copy_memory
       end
 
       # For each gauge on a stream of ours: how our highest flow and our
       # volume compare with what it measured (1 = the same), and how many
       # hours later ours comes.
       def gauges
-        sites = File.readlines(path("sites.txt")).map { |line| line.split.map(&:to_f) }
-        computed = File.readlines(path("flows.txt")).map { |line| line.split.map(&:to_f) }.transpose
-        @weather.flows.zip(sites, computed).filter_map do |heard, (cell, area), ours|
-          next if ours.nil? || cell.negative? || !area.positive? || Math.log(area / heard.gauge.catchment).abs > SAME_LAND || fed_by_itself?(cell.to_i, area)
-
-          # An hour's mean ends when the hour does.
-          pairs = heard.storm.drop(1).zip(ours).select { |measured, own| measured && own }
-          measured, own = pairs.transpose
-          next if pairs.size < @weather.hours / 2 || measured.max < 0.5
-
-          { "name" => spoken(heard.gauge.name), "river" => heard.gauge.river, "km2" => heard.gauge.catchment.round, "peak" => (own.max / measured.max).round(2), "volume" => (own.sum / measured.sum).round(2),
+        compared.map do |heard, measured, own|
+          { "name" => name_of(heard), "river" => heard.gauge.river, "km2" => heard.gauge.catchment.round, "peak" => (own.max / measured.max).round(2), "volume" => (own.sum / measured.sum).round(2),
             "late" => own.index(own.max) - measured.index(measured.max), "whole" => heard.storm.all? }
+        end
+      end
+
+      # The gauges that tell something, with the hours both have.
+      def compared
+        @compared ||= begin
+          sites = File.readlines(path("sites.txt")).map { |line| line.split.map(&:to_f) }
+          computed = File.readlines(path("flows.txt")).map { |line| line.split.map(&:to_f) }.transpose
+          @weather.flows.zip(sites, computed).filter_map do |heard, (cell, area), ours|
+            next if ours.nil? || cell.negative? || !area.positive? || Math.log(area / heard.gauge.catchment).abs > SAME_LAND || fed_by_itself?(cell.to_i, area)
+
+            # An hour's mean ends when the hour does.
+            measured, own = heard.storm.drop(1).zip(ours).select { |theirs, mine| theirs && mine }.transpose
+            [ heard, measured, own ] if measured && measured.size >= @weather.hours / 2 && measured.max >= 0.5
+          end
         end
       end
 
@@ -121,6 +124,6 @@ module Flood
       end
 
       # Some stations are written in capitals.
-      def spoken(name) = name == name.upcase ? name.downcase.gsub(/\p{L}+/, &:capitalize) : name
+      def name_of(heard) = heard.gauge.name.then { |name| name == name.upcase ? name.downcase.gsub(/\p{L}+/, &:capitalize) : name }
   end
 end

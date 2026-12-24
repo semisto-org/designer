@@ -171,10 +171,22 @@ export type DetailedModel = {
 }
 
 /** A past storm replayed on the commune's land (Flood::Status): `sheets` once worked out. */
-export type Storm = {
+export type Storm = StormWater & {
   storm: string
   /** Whether the detailed model it runs on is there. */
   ready: boolean
+  /** The same rain on the same land with hedges and ponds (Flood::Works), once the storm is there. */
+  planted?: StormWater & {
+    /** The hedges, as the maquette's tiles of trees. */
+    plants?: string
+    works?: { hedge_m: number; hedge_m3: number; ponds: number; pond_m3: number; farm_ha: number }
+    /** What they take off the highest flow at each river gauge: 0.2 is a fifth. */
+    less?: { name: string; river: string | null; km2: number; less: number }[]
+    less_ha?: number
+  }
+}
+/** The water of one storm, as worked out. */
+export type StormWater = {
   status: DetailedModel['status']
   step?: 'land' | 'weather' | 'water' | 'sheets'
   progress?: number

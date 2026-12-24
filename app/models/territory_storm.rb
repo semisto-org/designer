@@ -4,7 +4,8 @@
 class TerritoryStorm < ApplicationRecord
   include BuiltInBackground
 
-  SCENARIOS = %w[as_is].freeze
+  # The land as it was, and the same commune planted (Flood::Works).
+  SCENARIOS = %w[as_is planted].freeze
   validates :storm, presence: true, uniqueness: { scope: %i[territory_id scenario] }
   validates :scenario, inclusion: { in: SCENARIOS }
 
@@ -13,9 +14,12 @@ class TerritoryStorm < ApplicationRecord
   # What the page and the AI are told. No measured value is in there
   # (Providers::RiverGauges says why): shares and gaps only.
   def state
-    figures = built? ? { built_at: built_at.iso8601, **metadata.slice("from", "hours", "flooded_ha", "most", "surveyed_share", "check", "to_ask", "attribution").symbolize_keys } : {}
+    figures = built? ? { built_at: built_at.iso8601, **metadata.slice("from", "hours", "flooded_ha", "most", "surveyed_share", "check", "to_ask", "works", "attribution").symbolize_keys } : {}
     { **progress_state, **figures }.compact
   end
+
+  # The hedges of the planted scenario, tile by tile, as the maquette's trees.
+  def plants(tile) = piece("plants/#{tile}")
 
   # The water of one hour, or what else the pack holds (« top », « seen »).
   def sheet(name) = piece("sheet/#{name}")

@@ -48,6 +48,31 @@ class Flood::BuildTest < ActiveSupport::TestCase
     assert_equal 0, @storm.reload.metadata["most"]
   end
 
+  test "planted, the same rain leaves less water, in hedges and ponds that are counted" do
+    stub_storm
+    @territory.update!(boundary: commune_square(size: 0.004))
+    Flood::Build.new(@storm).call
+    planted = @territory.storms.create!(storm: "2021-07", scenario: "planted")
+    Flood::Build.new(planted).call
+
+    made = planted.reload.state[:works]
+    assert_operator made["hedge_m"], :>, 100
+    assert_operator made["ponds"], :>, 0
+    assert_operator planted.metadata["balance"]["held"], :>, 0
+    assert_operator planted.metadata["balance"]["out"], :<, @storm.reload.metadata["balance"]["out"]
+    assert_operator planted.metadata["most"], :<=, @storm.metadata["most"]
+    assert_nil planted.state[:check], "what was seen happened without the works"
+
+    tile = planted.tile_index.keys.find { |key| key.start_with?("plants/") }
+    count, = ActiveSupport::Gzip.decompress(planted.plants(tile.delete_prefix("plants/"))).unpack("V")
+    assert_operator count, :>, 10
+
+    state = Flood::Status.new(@territory.reload).of("2021-07")
+    assert_includes state[:planted][:plants], "scenario=planted"
+    assert_operator state[:planted][:less_ha], :>=, 0
+    assert_not_includes state.to_json, "highest_flows"
+  end
+
   test "nothing without the detailed model, nor in a region that publishes no gauges" do
     @territory.model.update!(built_at: nil)
     assert_raises(Flood::Build::Failure) { Flood::Build.new(@storm).call }

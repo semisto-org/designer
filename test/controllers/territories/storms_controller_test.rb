@@ -24,6 +24,17 @@ class Territories::StormsControllerTest < ActionDispatch::IntegrationTest
     assert_equal users(:bob), @territory.storms.sole.requested_by
   end
 
+  test "the planted commune is asked for once the storm itself is there" do
+    @territory.create_model!(status: "ready", built_at: Time.current)
+    sign_in_as users(:bob)
+    post territory_storm_path(@territory, "2021-07", scenario: "planted"), as: :json
+    assert_response :unprocessable_entity
+
+    @territory.storms.create!(storm: "2021-07", status: "ready", built_at: Time.current, metadata: { "most" => 3 })
+    assert_enqueued_jobs(1, only: TerritoryStormJob) { post territory_storm_path(@territory, "2021-07", scenario: "planted"), as: :json }
+    assert_equal [ "ready", "queued" ], [ response.parsed_body["status"], response.parsed_body.dig("planted", "status") ]
+  end
+
   test "an unknown storm, an archived territory or another team: nothing" do
     @territory.create_model!(status: "ready", built_at: Time.current)
     sign_in_as users(:bob)

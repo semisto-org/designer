@@ -13,6 +13,7 @@ module Flood
   #               name two of them
   #   soil        `free`: the share of what soils can hold that was still
   #               free when the storm began, `percolation_mm_h`
+  #   works       what is planted where in the « planted » scenario (Works)
   #   storms      by key: `from`, `hours`, `seen` (the polygons of what was
   #               flooded, Providers::MapShapes)
   class Settings
@@ -32,6 +33,7 @@ module Flood
     def gauges = @values.fetch("gauges")
     def streams = @values.fetch("streams")
     def cover_url = @values.dig("cover", "url")
+    def works = @values["works"]
     def attribution = @values["attribution"]
     def percolation = @values.dig("soil", "percolation_mm_h") || 0.5
     def stream_roughness = streams["roughness"] || 0.04
@@ -49,7 +51,6 @@ module Flood
       end
     end
 
-    private
-      def cover_named(key) = covers.find { |cover| cover.key == key }
+    def cover_named(key) = covers.find { |cover| cover.key == key }
   end
 end

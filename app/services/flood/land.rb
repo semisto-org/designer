@@ -46,6 +46,17 @@ module Flood
       write_cover
     end
 
+    # The cells inside some polygons (in the land's own metres): 255, else 0.
+    def mask(name, polygons)
+      return Vips::Image.black(cols, rows) if polygons.empty?
+
+      json = { type: "FeatureCollection", crs: { type: "name", properties: { name: "EPSG:#{@frame.srid}" } },
+               features: [ { type: "Feature", properties: {}, geometry: { type: "MultiPolygon", coordinates: polygons } } ] }
+      File.write(path("#{name}.geojson"), json.to_json)
+      Maquette::Gdal.run("gdal_rasterize", "-q", "-burn", "255", "-ot", "Byte", "-co", "PROFILE=BASELINE", "-te", *box, "-ts", cols, rows, path("#{name}.geojson"), path("#{name}.tif"))
+      Vips::Image.new_from_file(path("#{name}.tif")).copy_memory
+    end
+
     private
       def path(name) = File.join(@directory, name)
       def wide_rows = ((wide_box[3] - wide_box[1]) / WIDE_CELL).ceil

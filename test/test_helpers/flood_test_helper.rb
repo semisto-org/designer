@@ -12,16 +12,20 @@ module FloodTestHelper
     "streams" => { "url" => "#{MaquetteTestHelper::SPW}/streams/1", "category" => "CAT", "cover" => "SAV", "underground" => %w[V], "names" => %w[NAME], "canal" => "CANAL", "navigable" => "NA", "widths" => { "02" => 3 } },
     "cover" => {
       "url" => "#{MaquetteTestHelper::SPW}/cover", "unknown" => "grass", "water" => "water",
-      "classes" => { "water" => { "color" => [ 36, 97, 247 ], "rate" => 0, "storage" => 0, "roughness" => 0.03 }, "grass" => { "color" => [ 233, 255, 190 ], "rate" => 10, "storage" => 20, "roughness" => 0.1 } }
+      "classes" => { "water" => { "color" => [ 36, 97, 247 ], "rate" => 0, "storage" => 0, "roughness" => 0.03 }, "grass" => { "color" => [ 233, 255, 190 ], "rate" => 10, "storage" => 20, "roughness" => 0.1 },
+                     "wood" => { "color" => [ 40, 200, 40 ], "rate" => 50, "storage" => 80, "roughness" => 0.2 } }
     },
     "soil" => { "percolation_mm_h" => 0.5 },
+    "works" => { "on" => %w[grass grass], "clear_of" => %w[water], "houses" => "water", "hedge_as" => "wood", "hedge_fall_m" => 1, "hedge_m3_per_m" => 0.3, "pond_every_ha" => 0.5, "pond_m3_per_ha" => 100 },
     "storms" => { "2021-07" => { "from" => FROM, "hours" => 4, "free" => 0.5, "seen" => { "url" => "#{MaquetteTestHelper::SPW}/seen/0" } } },
     "attribution" => "Sources des données : SPW"
   }.freeze
   REACH = 320
 
-  def make_valley(team)
-    territory = make_small_commune(team)
+  # `size`: the commune's side, in degrees.
+  def make_valley(team, size: 0.0016)
+    model_region
+    territory = make_territory(team, name: "Petit-Lieu", size:)
     territory.region.update!(settings: territory.region.settings.merge("flood" => FLOOD))
     @cx, @cy = corner_of(territory)
     box = [ @cx - REACH + 0.5, @cy - REACH + 0.5, @cx + REACH + 0.5, @cy + REACH + 0.5 ]

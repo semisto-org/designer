@@ -1,21 +1,25 @@
-import { Eye, Footprints, Pause, Play, Scale, Waves, X } from 'lucide-react'
+import { Eye, Footprints, Pause, Play, Scale, Sprout, Waves, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ChipButton } from '@/components/ui/ChipButton'
 import { IconButton } from '@/components/ui/IconButton'
 import { t } from '@/lib/i18n'
 import { localeTag } from '@/lib/locale'
 import { useMapInstance } from '@/map/MapContext'
-import { DETAIL_LAYER } from '@/territories/maquette/detailLayer'
+import { DETAIL_LAYER, DetailLayer } from '@/territories/maquette/detailLayer'
 import { stretchAt } from '@/territories/modelView'
+import { hush } from '@/territories/storm/hush'
+import { Planted } from '@/territories/storm/Planted'
 import { STORM_LAYER, WaterLayer } from '@/territories/storm/waterLayer'
+import { useBuild } from '@/territories/useBuild'
 import type { BBox } from '@/types'
-import type { DetailedModel, Storm } from '@/types/territories'
+import type { DetailedModel, Storm, StormWater } from '@/types/territories'
 
 const s = (key: string, options?: Record<string, string | number>) => t(`territories.storm.${key}`, options)
 
 /** Hours of the storm that go by in a second. */
 const PACE = 2
 const SEEN = 'model-storm-seen'
+const HEDGES = 'model-storm-hedges'
 const SEEN_INK = 'rgb(171, 52, 40)'
 /** The picture behind the slider: its height, in the units of its viewBox. */
 const TALL = 24
@@ -25,9 +29,18 @@ const TALL = 24
  * moment. The curve behind the slider is how much of the commune is under
  * water; « Est-ce juste ? » says how close the work comes to what was seen
  * and measured then, and where only somebody who was there can tell.
+ *
+ * « Avec haies et mares » runs the same rain over the same land, planted: the
+ * hour stays, so that the two are compared.
  */
-export function StormPlayer({ storm, detail, bbox, start, onClose }: { storm: Storm; detail: DetailedModel; bbox: BBox; start: number | null; onClose: () => void }) {
+export function StormPlayer({ territoryId, storm, canEdit, detail, bbox, start, startPlanted, onClose }: {
+  territoryId: number; storm: Storm; canEdit: boolean; detail: DetailedModel; bbox: BBox; start: number | null; startPlanted: boolean; onClose: () => void
+}) {
   const map = useMapInstance()
+  const planting = useBuild(`/territories/${territoryId}/storms/${storm.storm}?scenario=planted`, storm, (state) => state.planted)
+  const works = planting.state.planted
+  const [planted, setPlanted] = useState(startPlanted && works != null)
+  const water: StormWater = planted && works?.sheets ? works : storm
   const hours = storm.hours ?? 1
   const [moment, setMoment] = useState(start ?? 0)
   const [playing, setPlaying] = useState(() => start == null && !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
@@ -37,23 +50,35 @@ export function StormPlayer({ storm, detail, bbox, start, onClose }: { storm: St
   const [waiting, setWaiting] = useState(true)
   const layer = useRef<WaterLayer | null>(null)
   const now = useRef(moment)
+  const top = useRef(highest)
 
   useEffect(() => {
-    if (!map || !detail.tiles || !storm.sheets || !storm.place) return
-    const water = new WaterLayer({ ground: detail.tiles.replace('{kind}', 'ground'), sheets: storm.sheets, place: storm.place, hours, bbox, level: detail.level ?? 0, stretch: () => stretchAt(map.getZoom()).relief })
-    water.onWaiting = setWaiting
-    water.show(now.current)
+    if (!map || !detail.tiles || !water.sheets || !water.place) return
+    const own = new WaterLayer({ ground: detail.tiles.replace('{kind}', 'ground'), sheets: water.sheets, place: water.place, hours, bbox, level: detail.level ?? 0, stretch: () => stretchAt(map.getZoom()).relief })
+    own.onWaiting = setWaiting
+    own.show(now.current, top.current)
     // Over the houses and trees, which hide it where they stand; under the names.
     const layers = map.getStyle().layers.map(({ id }) => id)
-    map.addLayer(water, layers[Math.max(layers.indexOf(DETAIL_LAYER), layers.indexOf('model-shade')) + 1])
-    layer.current = water
+    map.addLayer(own, layers[Math.max(layers.indexOf(DETAIL_LAYER), layers.indexOf('model-shade')) + 1])
+    layer.current = own
     return () => {
       layer.current = null
       if (map.getLayer(STORM_LAYER)) map.removeLayer(STORM_LAYER)
     }
-  }, [map, detail, storm, hours, bbox])
+  }, [map, detail, water.sheets, water.place, hours, bbox])
 
-  useEffect(() => { now.current = moment; layer.current?.show(moment, highest) }, [moment, highest])
+  // The land goes quiet while the player is open.
+  useEffect(() => (map ? hush(map) : undefined), [map, detail])
+
+  useEffect(() => { now.current = moment; top.current = highest; layer.current?.show(moment, highest) }, [moment, highest])
+
+  // The hedges stand where the maquette's own trees do (not on a phone).
+  const plants = planted ? works?.plants : undefined
+  useEffect(() => {
+    if (!map || !plants || !map.getLayer(DETAIL_LAYER)) return
+    map.addLayer(new DetailLayer({ id: HEDGES, tiles: plants, bbox, level: detail.level ?? 0, stretch: () => stretchAt(map.getZoom()) }), DETAIL_LAYER)
+    return () => { if (map.getLayer(HEDGES)) map.removeLayer(HEDGES) }
+  }, [map, plants, detail, bbox])
 
   // The outlines the region drew after the flood.
   useEffect(() => {
@@ -87,15 +112,17 @@ export function StormPlayer({ storm, detail, bbox, start, onClose }: { storm: St
     return () => cancelAnimationFrame(frame)
   }, [playing, map, hours])
 
-  const flooded = storm.flooded_ha ?? []
+  const flooded = useMemo(() => water.flooded_ha ?? [], [water.flooded_ha])
+  // Both curves are drawn at the same scale.
+  const scale = Math.max(...(storm.flooded_ha ?? []), 1)
+  const without = planted && works?.sheets ? storm.flooded_ha?.[Math.round(moment)] : undefined
   const hour = Math.round(moment)
   const time = new Date(new Date(storm.from ?? 0).getTime() + (hour + 1) * 3_600_000)
   const hectares = (value: number) => value.toLocaleString(localeTag(), { maximumFractionDigits: value < 10 ? 1 : 0 })
   const curve = useMemo(() => {
-    const top = Math.max(...flooded, 1)
-    const points = flooded.map((value, k) => `${(k / Math.max(flooded.length - 1, 1)) * 100},${TALL - (value / top) * (TALL - 2)}`)
-    return `M0,${TALL} L${points.join(' L')} L100,${TALL} Z`
-  }, [flooded])
+    const draw = (values: number[]) => `M0,${TALL} L${values.map((value, k) => `${(k / Math.max(values.length - 1, 1)) * 100},${TALL - (value / scale) * (TALL - 2)}`).join(' L')} L100,${TALL} Z`
+    return { now: draw(flooded), before: draw(storm.flooded_ha ?? []) }
+  }, [flooded, storm.flooded_ha, scale])
 
   const play = () => {
     if (!playing && moment >= hours - 1) { now.current = 0; setMoment(0) }
@@ -110,18 +137,27 @@ export function StormPlayer({ storm, detail, bbox, start, onClose }: { storm: St
           <h2 className="font-serif text-xl leading-tight text-loam-900">{s(`names.${storm.storm}`)}</h2>
           <p className="tabular-nums text-loam-700" aria-live={playing ? 'off' : 'polite'}>
             {highest
-              ? s('at_highest', { area: hectares(storm.most ?? 0) })
+              ? s('at_highest', { area: hectares(water.most ?? 0) })
               : <><span className="font-medium text-loam-900">{time.toLocaleString(localeTag(), { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', timeZone: 'Europe/Brussels' })}</span>{' · '}{s('under_water', { area: hectares(flooded[hour] ?? 0) })}</>}
+            {without != null && ` ${s('planted.instead', { area: hectares(highest ? storm.most ?? 0 : without) })}`}
           </p>
         </div>
         <IconButton label={s('close')} size="sm" onClick={onClose}><X /></IconButton>
       </header>
 
+      {works && (
+        <div role="group" aria-label={s('planted.choice')} className="flex flex-wrap gap-1.5">
+          <ChipButton className="text-base" pressed={!planted} onClick={() => setPlanted(false)}>{s('planted.without')}</ChipButton>
+          <ChipButton className="text-base" tone="leaf" pressed={planted} icon={<Sprout aria-hidden />} onClick={() => { setPlanted(true); setSeen(false) }}>{s('planted.with')}</ChipButton>
+        </div>
+      )}
+
       <div className="flex items-center gap-3">
         <IconButton label={s(playing ? 'pause' : 'play')} tone="prune" pressed={playing} onClick={play} className="ring-1 ring-prune-200">{playing ? <Pause /> : <Play />}</IconButton>
         <div className="relative min-w-0 flex-1">
           <svg viewBox={`0 0 100 ${TALL}`} preserveAspectRatio="none" className="block h-9 w-full" aria-hidden>
-            <path d={curve} className="fill-lichen-300/60" />
+            {without != null && <path d={curve.before} className="fill-loam-300/60" />}
+            <path d={curve.now} className="fill-lichen-300/80" />
           </svg>
           <input type="range" min={0} max={hours - 1} step={0.25} value={moment} aria-label={s('hour')} aria-valuetext={time.toLocaleString(localeTag(), { weekday: 'long', hour: 'numeric', timeZone: 'Europe/Brussels' })}
             onChange={(event) => { setPlaying(false); setHighest(false); setMoment(Number(event.target.value)) }} className="-mt-2 block w-full accent-prune-600" />
@@ -130,12 +166,13 @@ export function StormPlayer({ storm, detail, bbox, start, onClose }: { storm: St
 
       <div className="flex flex-wrap items-center gap-1.5">
         <ChipButton className="text-base" pressed={highest} icon={<Waves aria-hidden />} onClick={() => { setPlaying(false); setHighest(!highest) }}>{s('highest')}</ChipButton>
-        {storm.check && storm.check.seen_ha > 0 && <ChipButton className="text-base" pressed={seen} icon={<Eye aria-hidden />} onClick={() => setSeen(!seen)}>{s('seen')}</ChipButton>}
-        <ChipButton className="text-base" pressed={asking} icon={<Scale aria-hidden />} aria-expanded={asking} onClick={() => setAsking(!asking)}>{s('right')}</ChipButton>
+        {!planted && storm.check && storm.check.seen_ha > 0 && <ChipButton className="text-base" pressed={seen} icon={<Eye aria-hidden />} onClick={() => setSeen(!seen)}>{s('seen')}</ChipButton>}
+        {!planted && <ChipButton className="text-base" pressed={asking} icon={<Scale aria-hidden />} aria-expanded={asking} onClick={() => setAsking(!asking)}>{s('right')}</ChipButton>}
         {waiting && <span role="status" className="text-loam-600">{s('loading')}</span>}
       </div>
       {seen && <p className="flex items-center gap-2 text-loam-700"><span aria-hidden className="h-0.5 w-6 shrink-0 bg-clay-500" />{s('seen_legend')}</p>}
-      {asking && <Truth storm={storm} onGo={([lng, lat]) => { setPlaying(false); setHighest(true); map?.flyTo({ center: [lng, lat], zoom: 15.8, pitch: 55, duration: 2500 }) }} />}
+      {planted && works && <Planted works={works} building={planting} canEdit={canEdit} />}
+      {!planted && asking && <Truth storm={storm} onGo={([lng, lat]) => { setPlaying(false); setHighest(true); map?.flyTo({ center: [lng, lat], zoom: 15.8, pitch: 55, duration: 2500 }) }} />}
     </section>
   )
 }
