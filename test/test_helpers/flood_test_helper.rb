@@ -13,11 +13,26 @@ module FloodTestHelper
     "cover" => {
       "url" => "#{MaquetteTestHelper::SPW}/cover", "unknown" => "grass", "water" => "water", "built" => %w[wood],
       "classes" => { "water" => { "color" => [ 36, 97, 247 ], "rate" => 0, "storage" => 0, "roughness" => 0.03 }, "grass" => { "color" => [ 233, 255, 190 ], "rate" => 10, "storage" => 20, "roughness" => 0.1 },
-                     "wood" => { "color" => [ 40, 200, 40 ], "rate" => 50, "storage" => 80, "roughness" => 0.2 } }
+                     "wood" => { "color" => [ 40, 200, 40 ], "rate" => 50, "storage" => 80, "roughness" => 0.2, "deep" => 1 }, "crops" => { "color" => [ 255, 255, 155 ], "rate" => 6, "storage" => 16, "roughness" => 0.06 },
+                     "house" => { "color" => [ 202, 15, 15 ], "rate" => 0, "storage" => 0, "roughness" => 0.1 } }
     },
     "soil" => { "percolation_mm_h" => 0.5 },
-    "works" => { "on" => %w[grass grass], "clear_of" => %w[water], "houses" => "water", "hedge_as" => "wood", "hedge_fall_m" => 1, "hedge_m3_per_m" => 0.3, "pond_every_ha" => 0.5, "pond_m3_per_ha" => 100 },
-    "regenerated" => { "soils" => { "rate" => 1.5, "storage" => 2 }, "banks" => { "rise_m" => 2, "reach_m" => 30, "brook_width_m" => 10, "roughness" => 0.15, "brook_roughness" => 0.1 } },
+    "works" => { "on" => %w[crops grass], "clear_of" => %w[water house], "houses" => "house", "hedge_as" => "wood", "hedge_fall_m" => 1, "hedge_m3_per_m" => 0.3, "pond_every_ha" => 0.5, "pond_m3_per_ha" => 100 },
+    "regenerated" => {
+      "soils" => { "rate" => 1.5, "storage" => 2 },
+      "maps" => {
+        "fields" => { "url" => "#{MaquetteTestHelper::SPW}/fields/0", "kind_field" => "CROP", "meadow" => "Grass" },
+        "valleys" => { "url" => "#{MaquetteTestHelper::SPW}/soils/2" }, "wet" => { "url" => "#{MaquetteTestHelper::SPW}/soils/2" }, "standing" => { "url" => "#{MaquetteTestHelper::SPW}/hedges/0" }
+      },
+      "woods" => %w[wood], "paved" => %w[house],
+      "valleys" => { "rise_m" => 2, "reach_m" => 30, "least_m" => 12, "brook_width_m" => 10, "brook_up" => 0.5, "roughness" => 0.15, "brook_roughness" => 0.1 },
+      # A commune the size of a few fields: everything is smaller.
+      "placing" => {
+        "basins" => 3, "basin_km2_max" => 500, "basin_m3_ha" => 1, "basin_peak" => 0.5, "basin_flood" => 50, "basin_release" => 0.05, "basin_high" => 2, "way_ha" => 5, "belt" => 400, "village_ha" => 0.2, "village" => 0.03,
+        "garden_share" => 0, "forest_share" => 0.05, "orchard_share" => 0.1, "steep" => 0.2, "wood_ha" => 0.3, "link" => 1500, "edge" => 20, "row_ha" => 1, "town_mm" => 16, "homes_enough" => 0.1
+      },
+      "food" => { "orchard" => [ 7_000, 70 ], "forest" => [ 1_000, 10 ] }, "food_sources" => "A market gardener"
+    },
     "storms" => { "2021-07" => { "from" => FROM, "hours" => 4, "free" => 0.5, "seen" => { "url" => "#{MaquetteTestHelper::SPW}/seen/0" } } },
     "attribution" => "Sources des données : SPW"
   }.freeze
@@ -63,6 +78,26 @@ module FloodTestHelper
     stub_gauges(rain)
   end
 
+  # The valley as a team would read it: two woods on the northern slope,
+  # houses by the stream downhill, three fields and a wet bottom.
+  def stub_countryside
+    side = REACH / 5
+    picture = Vips::Image.new_from_buffer(plain(side, side, [ 233, 255, 190 ]), "").extract_band(0, n: 3).copy(interpretation: :srgb)
+    { [ -230, -10, 180, 40 ] => "crops", [ 0, 180, 180, 40 ] => "crops", [ -300, -230, 300, 180 ] => "wood", [ 230, 300, 300, 180 ] => "wood", [ 100, 150, 20, -20 ] => "house" }.each do |(west, east, north, south), kind|
+      picture = picture.draw_rect(FLOOD.dig("cover", "classes", kind, "color"), (REACH + west) / 10, (REACH - north) / 10, (east - west) / 10, (north - south) / 10, fill: true)
+    end
+    stub_request(:get, "#{MaquetteTestHelper::SPW}/cover/export").with(query: hash_including({})).to_return(body: picture.pngsave_buffer, headers: { "Content-Type" => "image/png" })
+    fields = [ [ "Wheat", -230, -10, 180, 40 ], [ "Wheat", 0, 180, 180, 40 ], [ "Grass", 0, 180, -40, -180 ] ]
+    stub_shapes("fields/0", fields.each_with_index.map { |(crop, *sides), k| { attributes: { OBJECTID: k + 1, CROP: crop }, geometry: { rings: [ ring(*sides) ] } } })
+    stub_shapes("soils/2", [ { attributes: { OBJECTID: 1 }, geometry: { rings: [ ring(-310, 310, 30, -30) ] } } ])
+    stub_shapes("hedges/0", [])
+  end
+
+  # The whole valley, for a commune.
+  def valley_boundary
+    { "type" => "Polygon", "coordinates" => [ Flood::Places.transform(ring(-300, 300, 300, -300), MaquetteTestHelper::SRID, 4326) ] }
+  end
+
   def stub_gauges(rain)
     lng, lat = Flood::Places.transform([ [ @cx + 1500, @cy ] ], MaquetteTestHelper::SRID, 4326).first
     stub_request(:get, HYDRO).with(query: hash_including("request" => "getStationList"))
@@ -77,6 +112,9 @@ module FloodTestHelper
   end
 
   private
+    # Clockwise, in metres from the middle of the valley.
+    def ring(west, east, north, south) = [ [ west, south ], [ west, north ], [ east, north ], [ east, south ], [ west, south ] ].map { |x, y| [ @cx + x, @cy + y ] }
+
     def stub_shapes(layer, features)
       stub_request(:get, "#{MaquetteTestHelper::SPW}/#{layer}/query").with(query: hash_including({})).to_return(body: { features: }.to_json, headers: { "Content-Type" => "application/json" })
     end

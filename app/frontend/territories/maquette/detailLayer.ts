@@ -40,7 +40,7 @@ type Cell = { arrays: WebGLVertexArrayObject[]; count: number; low: number[]; hi
 type Tile = { x: number; y: number; used: number; buildings: Drawn | null; trees: Cell[]; buffers: WebGLBuffer[] }
 type Program = { program: WebGLProgram; at: Record<string, WebGLUniformLocation | null> }
 
-const UNIFORMS = ['matrix', 'side', 'level', 'relief', 'volume', 'eye', 'reach', 'quiet']
+const UNIFORMS = ['matrix', 'side', 'level', 'relief', 'volume', 'eye', 'reach', 'quiet', 'age']
 
 export class DetailLayer implements CustomLayerInterface {
   readonly id: string
@@ -58,12 +58,19 @@ export class DetailLayer implements CustomLayerInterface {
   private frame = 0
 
   private quiet = 0
+  private age = 0
 
   constructor(private options: Options) { this.id = options.id ?? DETAIL_LAYER }
 
   /** Takes the colours towards paper, 0 to 1. */
   hush(quiet: number) {
     this.quiet = quiet
+    this.map?.triggerRepaint()
+  }
+
+  /** Shows the trees so many years after they were planted; 0: at the size they are given. */
+  grow(age: number) {
+    this.age = age
     this.map?.triggerRepaint()
   }
 
@@ -126,6 +133,7 @@ export class DetailLayer implements CustomLayerInterface {
       gl.uniform1f(at.volume, volume)
       gl.uniform2f(at.reach, reach[0], reach[1])
       gl.uniform1f(at.quiet, this.quiet)
+      gl.uniform1f(at.age, this.age)
     }
     const { buildings, trees } = this
     if (!buildings || !trees) return

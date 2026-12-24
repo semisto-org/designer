@@ -10,8 +10,8 @@ const s = (key: string, options?: Record<string, string | number>) => t(`territo
 const count = (value: number, digits = 0) => value.toLocaleString(localeTag(), { maximumFractionDigits: digits })
 
 /**
- * The same rain on another landscape: hedges and ponds; living soils and wet
- * woods as well; the neighbours too. What it would change, and what it
+ * The same rain on another landscape: hedges and ponds; the plan of a team
+ * that brings landscapes back to life; the neighbours too. What it would change, and what it
  * would not. A rule applied everywhere, never a plan: the next step is out in
  * a field, with who farms it. Shut, it says one thing.
  */
@@ -30,6 +30,8 @@ export function Planted({ scenario, works, open, building, canEdit }: { scenario
   }
 
   const { hedge_m, ponds, farm_ha, hedge_m3, pond_m3, soils, bank_ha, brook_m, around_km2 } = works.works
+  // What makes up a plan is told by its own view (plan/PlanView).
+  const planned = works.drawing != null
   // Hedges and ponds show in the small valleys; the rest shows down the rivers.
   const valleys = works.less_valleys != null && works.less_valleys > 0 && <p className="text-loam-900">{s('planted.valleys', { share: count(works.less_valleys * 100) })}</p>
   const headline = scenario === 'planted' || !works.less?.length ? valleys : <p className="text-loam-900">{rivers(works.less.map(({ less }) => Math.round(less * 100)))}</p>
@@ -48,10 +50,10 @@ export function Planted({ scenario, works, open, building, canEdit }: { scenario
         </div>
       )}
       <p>{around_km2 ? s('neighbours.upstream', { area: count(around_km2) }) : s('planted.upstream')}</p>
-      <p>{s('planted.made', { km: count(hedge_m / 1000), ponds: count(ponds), farm: count(farm_ha), volume: count(hedge_m3 + pond_m3) })}</p>
+      {!planned && <p>{s('planted.made', { km: count(hedge_m / 1000), ponds: count(ponds), farm: count(farm_ha), volume: count(hedge_m3 + pond_m3) })}</p>}
       {soils && <p>{s('regenerated.soils', { rate: count((soils.rate - 1) * 100), storage: count((soils.storage - 1) * 100) })}</p>}
       {soils && <p>{s('regenerated.soaked')}</p>}
-      {bank_ha > 0 && <p>{s('regenerated.woods', { area: count(bank_ha), km: count(brook_m / 1000) })}</p>}
+      {!planned && bank_ha != null && brook_m != null && bank_ha > 0 && <p>{s('regenerated.woods', { area: count(bank_ha), km: count(brook_m / 1000) })}</p>}
       <p>{s(soils ? 'regenerated.time' : 'planted.time')}</p>
       <p className="flex items-start gap-2 rounded-xl bg-leaf-50 p-3"><Footprints className="mt-0.5 h-5 w-5 shrink-0 text-leaf-700" aria-hidden />{s(`${scenario}.go`)}</p>
       {error && <p className="text-clay-700" role="alert">{error}</p>}

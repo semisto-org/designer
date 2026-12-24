@@ -304,6 +304,21 @@ class McpTerritoriesTest < ActionDispatch::IntegrationTest
     planted = data["storms"].sole["planted"]
     assert_equal [ 30.0, 0.2, 12, 0.25 ], [ planted["less_ha"], planted["less_valleys"], planted.dig("works", "ponds"), planted["less"].sole["less"] ]
     refute planted.key?("sheets") || planted.key?("plants") || data.to_json.include?("highest_flows")
+    assert_nil planted["plan_url"]
+  end
+
+  test "get_territory gives a team's plan: its figures, the places to go and see, where to look at it" do
+    model_region.update!(settings: regions(:wallonia).reload.settings.merge("flood" => FloodTestHelper::FLOOD))
+    built = { storm: "2021-07", status: "ready", built_at: Time.current }
+    @territory.storms.create!(**built, metadata: { "most" => 130.4 })
+    works = { "basins" => 3, "food" => { "garden" => { "people" => 1200 } }, "visits" => [ { "kind" => "basin", "lng" => 4.1, "lat" => 50.6, "houses" => 12 } ] }
+    @territory.storms.create!(**built, scenario: "regenerated", metadata: { "most" => 120, "works" => works })
+    data, error = call_tool(@token, "get_territory", { territory_id: @territory.id })
+    refute error, data
+    plan = data["storms"].sole["regenerated"]
+    assert_equal works, plan["works"]
+    assert plan["plan_url"].end_with?("/territories/#{@territory.id}?view=model&plan=regenerated")
+    refute plan.key?("drawing")
   end
 
   test "get_territory says where the commune's detailed model stands" do

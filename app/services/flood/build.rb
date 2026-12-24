@@ -12,7 +12,7 @@ module Flood
   #   sheets   the water as the map shows it
   #
   # Scenario « as_is »: the land as it was. The others: the same rain on the
-  # same land with what each plants (Works).
+  # same land with what each plants (Works, Plan).
   class Build
     class Failure < StandardError; end
 
@@ -80,7 +80,7 @@ module Flood
         step("land")
         @land.write
         free = @settings.free_share(@record.storm)
-        File.write(File.join(@directory, "classes.txt"), @settings.covers.map { |cover| "#{cover.index} #{cover.rate} #{cover.storage * free} #{cover.roughness}\n" }.join)
+        File.write(File.join(@directory, "classes.txt"), @settings.covers.map { |cover| "#{cover.index} #{cover.rate} #{cover.storage * free} #{cover.roughness} #{cover.deep}\n" }.join)
       end
 
       def write_weather
@@ -97,9 +97,11 @@ module Flood
 
       # The works the scenario adds to the land.
       def plant
-        @works = Works.new(@land, @settings, @values, @directory, free: @settings.free_share(@record.storm))
+        @works = (@values["maps"] ? Plan : Works).new(@land, @settings, @values, @directory, free: @settings.free_share(@record.storm))
         @made = @works.lay(engine, outline)
       end
+
+      def plan? = @works.is_a?(Plan)
 
       def run_storm
         step("water")
@@ -121,13 +123,14 @@ module Flood
         @sheets.each(@weather.hours) { |name, bytes| pack.add("sheet/#{name}", bytes) }
         pack.add("sheet/seen", ActiveSupport::Gzip.compress(seen_json(check.seen))) unless @planted
         @works&.each_tile { |tile, bytes| pack.add("plants/#{tile}", bytes) }
+        pack.add("sheet/plan", ActiveSupport::Gzip.compress(@works.drawing)) if plan?
         pack.close
         File.open(pack.path, "rb") { |file| @record.pack.attach(io: file, filename: "storm.pack", content_type: "application/octet-stream", identify: false) }
         @record.update!(status: "ready", progress: 100, step: nil, error: nil, built_at: Time.current, tile_index: pack.index, metadata: {
           "from" => @weather.from.iso8601, "hours" => @weather.hours, "place" => @sheets.place, "flooded_ha" => check.flooded_ha(@weather.hours), "most" => check.most_ha,
           "surveyed_share" => check.surveyed_share, "balance" => @balance, "highest_flows" => check.highest_flows, "valley_depth" => check.valley_depth, "built_ha" => check.built_ha, "bytes" => pack.size, "attribution" => @settings.attribution,
           # What was seen and measured then happened without the works.
-          **(@planted ? { "works" => { **@made, "flooded_woods_ha" => (check.most_in(@works.woods) if @values["banks"]) }.compact } : { "check" => check.as_json, "to_ask" => check.to_ask })
+          **(@planted ? { "works" => { **@made, "welcome_ha" => (check.most_in(@works.welcome) if plan?) }.compact } : { "check" => check.as_json, "to_ask" => check.to_ask })
         })
       end
 

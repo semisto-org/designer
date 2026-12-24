@@ -27,10 +27,10 @@ class Territories::StormsController < ApplicationController
   end
 
   def sheet
-    serve(params[:sheet] == "seen" ? "application/geo+json" : "application/octet-stream") { |storm| storm.sheet(params[:sheet]) }
+    serve(params[:sheet].in?(%w[seen plan]) ? "application/geo+json" : "application/octet-stream") { |storm| storm.sheet(params[:sheet]) }
   end
 
-  # The hedges and woods a scenario plants, as the maquette's trees.
+  # The trees and shrubs a scenario plants, as the maquette's trees.
   def plants
     serve("application/octet-stream") { |storm| storm.plants(params.values_at(:z, :x, :y).join("/")) }
   end
