@@ -17,6 +17,17 @@ class ProjectSheet
   NEED = [ TypedSchema.text("name", limit: 160, required: true), TypedSchema.boolean("essential") ].freeze
   FUNCTION = [ TypedSchema.text("name", limit: 120, required: true), TypedSchema.text("id", limit: 40, hidden: true) ].freeze
   FACTOR = [ TypedSchema.text("name", limit: 160, required: true), TypedSchema.enum("origin", *%w[people place surroundings], counts: false) ].freeze
+  # A SMART objective, one field per letter: what will have changed (name),
+  # how it is measured, what makes it achievable, the need it answers and by
+  # when, then how it turned out. `due` is free text: « automne 2029 ».
+  OBJECTIVE = [
+    TypedSchema.text("name", limit: 160, required: true),
+    TypedSchema.enum("outcome", *%w[ongoing reached partly missed], counts: false),
+    TypedSchema.text("measure", limit: 200),
+    TypedSchema.text("means", limit: 200),
+    TypedSchema.text("reason", limit: 200),
+    TypedSchema.text("due", limit: 60)
+  ].freeze
   # The lists of functions, and who they belong to.
   FUNCTION_LISTS = { "holder_functions" => "holder", "place_functions" => "place" }.freeze
 
@@ -165,7 +176,10 @@ class ProjectSheet
       TypedSchema.list("place_functions", FUNCTION, max: 20, team_only: true),
       TypedSchema.list("challenges", FACTOR, max: 30, team_only: true),
       TypedSchema.list("assets", FACTOR, max: 30, team_only: true),
-      TypedSchema.text("notes", team_only: true)
+      TypedSchema.text("notes", team_only: true),
+      # How the team will know the project succeeded. Optional: a sheet
+      # already complete stays complete.
+      TypedSchema.list("objectives", OBJECTIVE, max: 8, counts: false, team_only: true)
     ]
   }.each_value(&:freeze).freeze
 
