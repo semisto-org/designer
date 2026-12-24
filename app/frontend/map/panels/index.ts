@@ -1,7 +1,7 @@
 import { Camera, Waypoints, Compass, Target, Shovel, FileImage, Files, ClipboardList, CloudSun, Droplets, Eye, FlaskConical, FolderLock, Globe, Handshake, Layers3, ListChecks, Map as MapIcon, MapPinned, Mountain, Flame, Route, ShieldAlert, Sprout, Sun, TriangleAlert } from 'lucide-react'
 import { Apple, Archive, GitBranch, Presentation, Spline, Trees } from 'lucide-react'
 import { isAnnotationLayer } from '@/map/scenario'
-import { isLink, appliesToCatchment, appliesToEarthworks, appliesToElement, appliesToFruitStore, appliesToGpsPoint, appliesToInfiltration, appliesToOverflow, appliesToElementGuide, appliesToKeyline, appliesToLinks, appliesToPhase, appliesToProjectState, appliesToRisks, appliesToStorm, appliesToTracing, appliesToVariant, appliesToZone } from '@/map/panels/applies'
+import { isLink, appliesToCatchment, appliesToEarthworks, appliesToElement, appliesToFruitStore, appliesToGpsPoint, appliesToInfiltration, appliesToOverflow, appliesToElementGuide, appliesToKeyline, appliesToLinks, appliesToMeasureProfile, appliesToPhase, appliesToProjectState, appliesToRisks, appliesToStorm, appliesToTracing, appliesToVariant, appliesToZone } from '@/map/panels/applies'
 import { deferred } from '@/map/panels/deferred'
 import { isSector } from '@/map/sectors/SectorsOverlay'
 import { isLinkable as appliesToWaterSource } from '@/map/water/store'
@@ -134,6 +134,7 @@ export const INSPECTOR_SECTIONS: InspectorSection[] = [
   { id: 'sector', applies: isSector, component: deferred(() => import('@/map/sectors/SectorInspector'), 'none'), order: 20 },
   { id: 'permaculture-zone', applies: appliesToZone, component: deferred(() => import('@/map/zones/ZoneSection'), 'none'), order: 17, theme: (f) => (f.properties.kind === 'permaculture_zone' ? undefined : 'project') },
   { id: 'drawing-element', applies: appliesToElement, component: deferred(() => import('@/map/drawing/ElementSection'), 'none'), order: 20 },
+  { id: 'measure-profile', applies: appliesToMeasureProfile, component: deferred(() => import('@/map/drawing/MeasureProfileSection'), 'none'), order: 19 },
   { id: 'water-source', applies: appliesToWaterSource, component: deferred(() => import('@/map/water/WaterSourceSection'), 'none'), order: 19 },
   { id: 'tree-links', applies: (f) => (f.properties.kind === 'existing_tree' || isPlant(f)) && f.properties.status !== 'rejected', component: deferred(() => import('@/map/plants/TreeLinksSection'), 'none'), order: 20.15 },
   { id: 'tree-height', applies: (f) => f.properties.kind === 'existing_tree' && f.properties.status === 'active', component: deferred(() => import('@/map/drawing/TreeHeightSection'), 'none'), order: 20.2 },
