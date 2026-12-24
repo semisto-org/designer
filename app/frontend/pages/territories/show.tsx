@@ -1,7 +1,7 @@
 import { Head, Link, router } from '@inertiajs/react'
 import clsx from 'clsx'
 import { ArrowLeft, BookOpen, ChevronDown, Footprints, Globe, Layers, ListChecks, Lock, Map as MapIcon, Plus, Sparkles, X } from 'lucide-react'
-import type { MapMouseEvent } from 'maplibre-gl'
+import type { Map as MapLibreMap, MapMouseEvent } from 'maplibre-gl'
 import type { Geometry } from 'geojson'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Button, ButtonLink } from '@/components/ui/Button'
@@ -19,6 +19,7 @@ import { useMapInstance } from '@/map/MapContext'
 import { MapView } from '@/map/MapView'
 import { installBoundary } from '@/map/layers/boundary'
 import { regionSourceId, syncRegionLayers } from '@/map/layers/region'
+import { DetailedModelCard } from '@/territories/DetailedModelCard'
 import { formatKm2 } from '@/territories/format'
 import { ItemCard } from '@/territories/ItemCard'
 import { ItemForm } from '@/territories/ItemForm'
@@ -28,7 +29,7 @@ import { ActPanel } from '@/territories/ActPanel'
 import { basinRows, territoryHeadline } from '@/territories/act'
 import { tabsOnLine } from '@/lib/tabOverflow'
 import { ITEM_LAYER_IDS, installTeamMaps, installTerritoryItems, itemBounds, type MapItem } from '@/territories/layers'
-import { MODEL_EXAGGERATION, summerPhoto } from '@/territories/modelView'
+import { MODEL_EXAGGERATION, NEAR_EXAGGERATION, summerPhoto } from '@/territories/modelView'
 import type { RegionLayerData } from '@/types'
 import type { TerritoryItemKind, TerritoryShowProps } from '@/types/territories'
 import { localeTag } from '@/lib/locale'
@@ -48,6 +49,15 @@ const MODES: Mode[] = ['act', 'dossier', 'present']
  * « Le dossier » is the team's background work, kind by kind. « Présenter »
  * gathers what is printed or handed over.
  */
+/** Beyond this zoom, the maquette is seen from among its villages. */
+const LOW_ZOOM = 14.5
+
+/** On a phone the map's sources cover its legend: shown first, then folded under their « i », as dragging the map does. */
+function foldSources(map: MapLibreMap) {
+  if (map.getContainer().clientWidth >= 640) return
+  setTimeout(() => map.getContainer().querySelector<HTMLElement>('.maplibregl-compact-show .maplibregl-ctrl-attrib-button')?.click(), 5000)
+}
+
 export default function TerritoryShow(props: TerritoryShowProps) {
   const { territory, items, canEdit } = props
   const search = new URLSearchParams(typeof window === 'undefined' ? '' : window.location.search)
@@ -69,6 +79,12 @@ export default function TerritoryShow(props: TerritoryShowProps) {
     else url.searchParams.delete('view')
     window.history.replaceState(window.history.state, '', url)
   }
+  // Down among the houses, the paper's haze lets the distance show.
+  const [low, setLow] = useState(false)
+  const ready = useCallback((map: MapLibreMap) => {
+    foldSources(map)
+    map.on('zoom', () => setLow(map.getZoom() > LOW_ZOOM))
+  }, [])
   const panel = useRef<HTMLElement>(null)
 
   const setMode = (next: Mode) => {
@@ -131,7 +147,7 @@ export default function TerritoryShow(props: TerritoryShowProps) {
       <Head title={territory.name} />
       <Flash />
       <div className="relative h-[45dvh] shrink-0 md:h-auto md:min-w-0 md:flex-1">
-        <MapView className="absolute inset-0" center={territory.center} bbox={territory.bbox}>
+        <MapView className="absolute inset-0" center={territory.center} bbox={territory.bbox} smooth={props.detailedModel?.tiles != null} onReady={ready}>
           <TerritoryLayers {...props} ranks={ranks} openBasin={mode === 'act' ? openBasin : null} selected={selected} onSelect={select} placing={placing} onPlaced={(g) => { placing?.(g); setPlacing(null) }} layersOpen={layersOpen} model={model} />
         </MapView>
         <div className="absolute left-2 top-2 z-10 flex gap-2">
@@ -147,14 +163,19 @@ export default function TerritoryShow(props: TerritoryShowProps) {
           )}
         </div>
         {/* The far side of the tilted land fades into the paper's haze. */}
-        <div aria-hidden className={clsx('pointer-events-none absolute inset-x-0 top-0 z-[1] h-1/4 bg-gradient-to-b from-loam-100 to-transparent transition-opacity duration-700', model ? 'opacity-80' : 'opacity-0')} />
+        <div aria-hidden className={clsx('pointer-events-none absolute inset-x-0 top-0 z-[1] h-1/4 bg-gradient-to-b from-loam-100 to-transparent transition-opacity duration-700', !model ? 'opacity-0' : low ? 'opacity-25' : 'opacity-80')} />
         {model && !placing && (
-          <p className="pointer-events-none absolute bottom-10 right-2 z-10 hidden max-w-sm rounded-2xl md:block bg-white/90 px-4 py-2.5 text-base text-loam-700 shadow ring-1 ring-loam-200">
-            {t('territories.show.model.note', { factor: MODEL_EXAGGERATION.toLocaleString(localeTag()) })}
-          </p>
+          <div className="absolute bottom-16 right-2 z-10 hidden max-w-sm gap-3 rounded-2xl bg-white/90 px-4 py-3 text-base text-loam-700 shadow ring-1 ring-loam-200 md:grid">
+            <p>
+              {props.detailedModel?.tiles
+                ? t('territories.show.model.note_detailed', { far: MODEL_EXAGGERATION.toLocaleString(localeTag()), near: NEAR_EXAGGERATION.toLocaleString(localeTag()) })
+                : t('territories.show.model.note', { factor: MODEL_EXAGGERATION.toLocaleString(localeTag()) })}
+            </p>
+            {props.detailedModel && <DetailedModelCard territoryId={territory.id} model={props.detailedModel} canEdit={canEdit && !territory.archived} />}
+          </div>
         )}
         {!placing && (
-          <TerritoryMapLegend key={model ? 'model' : 'plan'} model={model}
+          <TerritoryMapLegend key={model ? 'model' : 'plan'} model={model} detailed={props.detailedModel?.tiles != null}
             leads={items.some((item) => item.kind === 'lead' && item.geometry)}
             priorities={items.filter((item) => item.kind === 'basin' && item.geometry).map((item) => props.summary.basinPriorities[String(item.id)] ?? 'none')}
           />
@@ -413,7 +434,7 @@ function ResearchGrid({ territory, researchGrid }: TerritoryShowProps) {
 }
 
 /** The commune on the map: the region's layers, its boundary, the team's maps and the dossier. */
-function TerritoryLayers({ territory, items, layers, teamMaps, summary, ranks, openBasin, selected, onSelect, placing, onPlaced, layersOpen, model, modelTerrain }: TerritoryShowProps & {
+function TerritoryLayers({ territory, items, layers, teamMaps, summary, ranks, openBasin, selected, onSelect, placing, onPlaced, layersOpen, model, modelTerrain, detailedModel }: TerritoryShowProps & {
   ranks: Map<number, number>
   openBasin: number | null
   selected: number | null
@@ -473,6 +494,8 @@ function TerritoryLayers({ territory, items, layers, teamMaps, summary, ranks, o
   const photo = base ? regionSourceId(base) : null
   // Opened by its address, the maquette is there at once, without a flight.
   const firstModel = useRef(model)
+  // The version it opened with stays: a newer one shows on the next visit.
+  const detail = useRef(detailedModel)
   // Its code (contour lines, fonts) is fetched when it is first asked for.
   const [modelUp, setModelUp] = useState(false)
   useEffect(() => {
@@ -482,7 +505,7 @@ function TerritoryLayers({ territory, items, layers, teamMaps, summary, ranks, o
     firstModel.current = false
     void import('@/territories/model').then(({ setCommuneModel }) => {
       if (cancelled) return
-      setCommuneModel(instance, model, modelTerrain, territory.boundary, territory.bbox, animate)
+      setCommuneModel(instance, model, modelTerrain, detail.current, territory.boundary, territory.bbox, animate)
       setModelUp(model)
     })
     return () => { cancelled = true }

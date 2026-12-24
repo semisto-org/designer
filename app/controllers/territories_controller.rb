@@ -59,7 +59,8 @@ class TerritoriesController < ApplicationController
       relief: Relief::TerritoryRelief.new(@territory).state,
       verification: TerritoryConfirmations.new(@territory).counts,
       summary: TerritoryNotebook.new(@territory).summary,
-      modelTerrain: model_terrain
+      modelTerrain: model_terrain,
+      detailedModel: Maquette::Status.new(@territory).as_json
     }
   end
 
@@ -125,7 +126,14 @@ class TerritoriesController < ApplicationController
     def model_terrain
       tiles = Providers::TerrainTiles.build
       return nil unless tiles.available?
-      { tiles: "#{request.base_url}/terrain-tiles/{z}/{x}/{y}", encoding: tiles.encoding, maxZoom: tiles.max_zoom, attribution: tiles.attribution }
+      { tiles: "#{request.base_url}/terrain-tiles/{z}/{x}/{y}", encoding: tiles.encoding, maxZoom: tiles.max_zoom, attribution: tiles.attribution, canopy: model_canopy }
+    end
+
+    # Heights of the woods and hedges, raised on that relief.
+    def model_canopy
+      return nil unless Providers::CanopyHeight.build.available?
+      { tiles: "#{request.base_url}/canopy-tiles/{z}/{x}/{y}", minZoom: Providers::CanopyHeight::TILE_ZOOMS.min,
+        maxZoom: Providers::CanopyHeight::TILE_ZOOMS.max, attribution: t("territories.show.model.canopy_source") }
     end
 
     def granted_teams

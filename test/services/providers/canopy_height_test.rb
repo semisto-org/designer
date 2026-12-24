@@ -80,6 +80,23 @@ class Providers::CanopyHeightTest < ActiveSupport::TestCase
     assert_equal [ 40 ], window.maxima.bytes.uniq
   end
 
+  test "a web tile is one internal tile of the file's reduced copy" do
+    # Zoom 12: the copy of 2048 px, four tiles across.
+    x, y = @fx * 4 + 2, @fy * 4 + 1
+    stub_ranged("#{BASE}/chm/#{@quadkey}.tif", canopy_pyramid(2048, [ 2, 1 ] => 21))
+    heights = @provider.tile(12, x, y)
+    assert_equal 512 * 512, heights.bytesize
+    assert_equal [ 21 ], heights.bytes.uniq
+    assert_nil @provider.tile(12, x + 1, y), "nothing mapped there"
+    assert_nil @provider.tile(13, x * 2, y * 2), "no such copy"
+    assert_raises(Providers::CanopyHeight::Unavailable) { @provider.tile(16, 0, 0) }
+  end
+
+  test "no file, no tile" do
+    stub_request(:get, "#{BASE}/chm/#{@quadkey}.tif").to_return(status: 404)
+    assert_nil @provider.tile(12, @fx * 4, @fy * 4)
+  end
+
   test "refuses a landscape" do
     assert_raises(Providers::CanopyHeight::TooLarge) do
       @provider.window(west: 4.85, south: 50.3, east: 4.95, north: 50.36)

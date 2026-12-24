@@ -47,9 +47,11 @@ type Props = {
   scalePosition?: 'bottom-left' | 'bottom-right'
   /** A small map in a sheet: zoom buttons only, no compass nor « locate me ». */
   compact?: boolean
+  /** Smooth edges for 3D volumes, at the cost of some speed. */
+  smooth?: boolean
 }
 
-export function MapView({ center, zoom, bbox, style, className, children, onReady, scalePosition = 'bottom-left', compact = false }: Props) {
+export function MapView({ center, zoom, bbox, style, className, children, onReady, scalePosition = 'bottom-left', compact = false, smooth = false }: Props) {
   const container = useRef<HTMLDivElement>(null)
   const [map, setMap] = useState<MapLibreMap | null>(null)
   const [unsupported, setUnsupported] = useState(false)
@@ -73,7 +75,7 @@ export function MapView({ center, zoom, bbox, style, className, children, onRead
         },
         attributionControl: { compact: true },
         // Needed to export the canvas (scaled PDF, thumbnails).
-        canvasContextAttributes: { preserveDrawingBuffer: true },
+        canvasContextAttributes: { preserveDrawingBuffer: true, antialias: smooth },
         locale: {
           'NavigationControl.ZoomIn': t('editor.controls.zoom_in'),
           'NavigationControl.ZoomOut': t('editor.controls.zoom_out'),

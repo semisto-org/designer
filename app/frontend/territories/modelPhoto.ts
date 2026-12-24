@@ -2,7 +2,8 @@ import * as maplibregl from 'maplibre-gl'
 import type { Map as MapLibreMap, RasterSourceSpecification } from 'maplibre-gl'
 import type { MultiPolygon } from 'geojson'
 import { MODEL_BASE_LAYERS } from '@/territories/model'
-import { gradePhoto, tilePixel } from '@/territories/modelView'
+import { drawPixels, fetchImage } from '@/territories/modelTiles'
+import { gradePhoto } from '@/territories/modelView'
 import type { BBox } from '@/types'
 
 /**
@@ -26,30 +27,11 @@ function register() {
   registered = true
   maplibregl.addProtocol(PROTOCOL, async ({ url }, abort) => {
     const [, z, x, y, address] = url.match(/^commune-photo:\/\/(\d+)\/(\d+)\/(\d+)\/(.+)$/) ?? []
-    const response = await fetch(address, { signal: abort.signal })
-    if (!response.ok) throw new Error(`Photo tile ${response.status}`)
-    const image = await createImageBitmap(await response.blob())
-    const canvas = document.createElement('canvas')
-    canvas.width = image.width
-    canvas.height = image.height
-    const context = canvas.getContext('2d', { willReadFrequently: true })
-    if (!context || !limit) return { data: image }
-    context.beginPath()
-    for (const ring of limit.coordinates.flat()) {
-      ring.forEach((point, i) => {
-        const [px, py] = tilePixel(point, Number(z), Number(x), Number(y), image.width)
-        if (i === 0) context.moveTo(px, py)
-        else context.lineTo(px, py)
-      })
-      context.closePath()
-    }
-    context.clip('evenodd')
-    context.drawImage(image, 0, 0)
-    image.close()
-    const pixels = context.getImageData(0, 0, canvas.width, canvas.height)
+    const image = await fetchImage(address, abort.signal)
+    if (!image || !limit) throw new Error('No photo')
+    const pixels = drawPixels(image, image.width, { limit, z: Number(z), x: Number(x), y: Number(y) })
     gradePhoto(pixels.data)
-    context.putImageData(pixels, 0, 0)
-    return { data: await createImageBitmap(canvas) }
+    return { data: await createImageBitmap(pixels) }
   })
 }
 

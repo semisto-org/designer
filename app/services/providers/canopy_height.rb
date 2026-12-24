@@ -21,6 +21,11 @@
 # merged into one request. The window is cached per extent: a new outline
 # reads again, the same outline never does.
 #
+# A territory's maquette raises the woods and hedges of a whole commune:
+# `tile(z, x, y)` gives them as Web Mercator tiles of 512 px, read from the
+# file's own reduced copies (each internal tile of a copy is exactly one web
+# tile), so one tile costs one range request.
+#
 # Configured by ENV:
 # - CANOPY_HEIGHT_PROVIDER: meta (default) | none
 # - CANOPY_HEIGHT_URL: the dataset's base URL (defaults to Meta's bucket)
@@ -48,6 +53,12 @@ module Providers
     OPEN_TIMEOUT = 10
     READ_TIMEOUT = 60
     CACHE_TTL = 30.days
+    TILE_PIXELS = 512
+    # Zoom 16 would be the full resolution; 15 (~2.4 m) is enough for a hedge
+    # seen from above the commune.
+    TILE_ZOOMS = (FILE_ZOOM..15)
+    # Every directory of the reduced copies sits in the first bytes of a file.
+    PYRAMID_BYTES = 262_144
 
     # heights and maxima: one byte per cell, row by row from the north-west
     # corner, in metres. A cell is `step` × `step` source pixels: heights is
@@ -89,6 +100,22 @@ module Providers
       w, h = w.fdiv(step).ceil * step, h.fdiv(step).ceil * step
       key = [ "canopy_height/v1", Digest::SHA1.hexdigest(@url)[0, 8], gx0, gy0, w, h, step ].join("/")
       Window.new(**Rails.cache.fetch(key, expires_in: CACHE_TTL) { read(gx0, gy0, w, h, step) })
+    end
+
+    # Heights in metres, one byte per pixel, 512 × 512 from the north-west
+    # corner; nil where the dataset has nothing.
+    def tile(z, x, y)
+      raise Unavailable, "not configured" unless available?
+      raise Unavailable, "no such tile" unless TILE_ZOOMS.cover?(z) && TileMath.valid?(z, x, y)
+
+      depth = z - FILE_ZOOM
+      quadkey = self.class.quadkey(x >> depth, y >> depth)
+      across = 1 << depth
+      copy = pyramid_for(quadkey)&.find { |image| image[:width] == across * TILE_PIXELS } or return nil
+      return nil unless copy[:tile_width] == TILE_PIXELS && copy[:tile_height] == TILE_PIXELS && copy[:bits] == 8
+
+      at = [ x & (across - 1), y & (across - 1) ]
+      tiles(quadkey, copy, [ at ])[at]
     end
 
     def file_url(quadkey) = "#{@url}/chm/#{quadkey}.tif"
@@ -231,6 +258,17 @@ module Providers
         end
         check_grid!(cached, fx, fy) if cached
         @headers[quadkey] = cached || nil
+      rescue GeoTiffHeader::Error => e
+        raise Unavailable, e.message
+      end
+
+      # The reduced copies of a file, or nil when it does not exist.
+      def pyramid_for(quadkey)
+        url = file_url(quadkey)
+        Rails.cache.fetch([ "canopy_height/pyramid", url ].join("/"), expires_in: CACHE_TTL) do
+          bytes = range(url, 0, PYRAMID_BYTES - 1)
+          bytes ? GeoTiffHeader.overviews(bytes, fetch: ->(first, last) { range(url, first, last) }) : false
+        end || nil
       rescue GeoTiffHeader::Error => e
         raise Unavailable, e.message
       end

@@ -271,6 +271,7 @@ class McpTerritoriesTest < ActionDispatch::IntegrationTest
     assert_equal %w[desk actor site], data["values"]["verification"]
     assert_equal "desk", data["dossier"]["lead"].sole["verification"]
     assert data["model_url"].end_with?("/territories/#{@territory.id}?view=model")
+    assert_nil data["detailed_model"], "no survey in this region"
     assert data["confirmations_url"].end_with?("/territories/#{@territory.id}/confirmations")
 
     lead = @territory.items.find_by!(kind: "lead")
@@ -279,5 +280,12 @@ class McpTerritoriesTest < ActionDispatch::IntegrationTest
     ] })
     refute error, data
     assert_equal "desk", lead.reload.verification_level, "nothing changes before a person accepts"
+  end
+  test "get_territory says where the commune's detailed model stands" do
+    @territory.create_model!(status: "ready", built_at: Time.current, metadata: { "buildings" => { "count" => 12, "measured" => 11 }, "trees" => { "count" => 340 } })
+    data, error = call_tool(@token, "get_territory", { territory_id: @territory.id })
+    refute error, data
+    assert_equal [ "ready", 12, 340 ], data["detailed_model"].values_at("status", "buildings", "trees")
+    refute data["detailed_model"].key?("tiles")
   end
 end

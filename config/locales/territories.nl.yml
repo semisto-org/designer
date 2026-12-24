@@ -84,6 +84,7 @@ nl:
         no_body: geen
     nav: Grondgebieden
     errors:
+      model_unavailable: "Het gewest van deze gemeente publiceert geen opmeting die fijn genoeg is voor een gedetailleerde maquette."
       module_off: De module « Grondgebied » is niet toegekend aan dit team. Semisto kan ze voor u activeren.
       archived: "Dit grondgebied is gearchiveerd: het blijft leesbaar, maar kan niet meer worden bewerkt."
       communes_unavailable: Het zoeken naar gemeenten antwoordt op dit moment niet. Probeer het over een paar minuten opnieuw.
@@ -189,7 +190,9 @@ nl:
         label: "Kaart of maquette"
         plan: "Kaart"
         model: "Maquette"
+        canopy_source: "Bomen: Meta en WRI (CC BY 4.0)"
         note: "Reliëf ×%{factor} overdreven. Rondom tonen hoogtelijnen en waterlopen waar het water vandaan komt en heen gaat: volg het ter plaatse."
+        note_detailed: "Overdreven reliëf, ×%{far} van ver en ×%{near} van dichtbij. Volg een helling tot aan het water, en ga ze daarna te voet bekijken."
       relief:
         queued: "Reliëf van de gemeente: in de wachtrij, voor de stroomgebieden die uw AI berekent."
         running: "Reliëf van de gemeente: wordt gedownload (%{progress} %)."
@@ -653,6 +656,28 @@ nl:
         why: Kies bij elk spoor, elke markering of verwachting « Te bevestigen met » en de vraag om te stellen. De lijst wordt per actor geordend, klaar voor de vergadering.
       no_actors: "Het dossier telt nog geen actoren: voeg eerst toe wie er werkt (tabblad « Wie er werkt »)."
       footer: Notitieboek van het grondgebied · werkdocument, niet verspreiden
+    detailed:
+      offer: "Gedetailleerde maquette: het reliëf per meter, elk huis onder zijn echte dak, elke boom op zijn hoogte, volgens de LiDAR-opmeting van het gewest. Reken op enkele uren de eerste keer; daarna wordt ze bewaard en opent ze meteen."
+      build: "Gedetailleerde maquette bouwen"
+      again: "Opnieuw starten"
+      update: "Bijwerken"
+      show: "De nieuwe maquette bekijken"
+      progress: "Voortgang van de bouw"
+      leave: "U mag de pagina sluiten: de bouw gaat door."
+      queued: "In de wachtrij: de bouw begint zo meteen, of na die van een andere gemeente."
+      waiting: "Een bron antwoordde niet. De bouw gaat vanzelf verder."
+      running: "De maquette wordt gebouwd."
+      steps:
+        survey: "De LiDAR-opmeting van het gewest wordt gelezen. Dit is de langste stap."
+        photos: "De luchtfoto's worden gelezen, voor de kleuren."
+        ground: "Het reliëf per meter krijgt vorm."
+        buildings: "De daken worden geplaatst, huis per huis."
+        trees: "De bomen worden opgespoord, een voor een."
+      interrupted: "De bouw is onderweg gestopt. Hij gaat over enkele minuten vanzelf verder."
+      failed: "De bouw is niet gelukt. Start hem opnieuw; gebeurt het nog eens, meld het ons via « Feedback? »."
+      fresh: "De gedetailleerde maquette is klaar: %{buildings} gebouwen, %{trees} bomen."
+      built: "Gedetailleerde maquette van %{date}: %{buildings} gebouwen, %{trees} bomen."
+
     legend:
       title: "Legende"
       commune: "Grens van de gemeente"
@@ -669,6 +694,10 @@ nl:
       marker_actor: "Bevestigd door een actor"
       marker_site: "Ter plaatse gezien"
       leads_title: "Inrichtingssporen"
+      truth_title: "Wat er echt is aan de maquette"
+      truth_measured: "Gemeten: het reliëf, de vorm en de hoogte van de daken, de plaats, de hoogte en de breedte van de bomen (LiDAR-opmeting); de omtrek van vijvers en kanalen (officiële kaart)."
+      truth_seen: "Gezien vanuit de lucht: de kleuren van daken, bladeren en water."
+      truth_invented: "Verzonnen: de gevels, de ramen, de vorm van de takken en de weerspiegeling op het water. Ter plaatse ziet u de echte."
 
     summary:
       title: "In het kort"

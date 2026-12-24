@@ -55,6 +55,10 @@ production:
   video_playback_backfill:
     command: "VideoPlaybackJob.backfill"
     schedule: every 10 minutes
+  # Detailed models of communes whose build lost its worker.
+  territory_model_resume:
+    command: "TerritoryModelJob.resume"
+    schedule: every 10 minutes
   # First-page thumbnails of PDFs that arrived without one (sent through the
   # MCP server, or uploaded before the server drew them).
   map_document_thumbnail_backfill:

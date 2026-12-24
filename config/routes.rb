@@ -152,6 +152,9 @@ Rails.application.routes.draw do
   # Elevation tiles of a territory's maquette (signed-in, see TerrainTilesController).
   get "terrain-tiles/:z/:x/:y", to: "terrain_tiles#show", as: :terrain_tile,
     constraints: { z: /\d+/, x: /\d+/, y: /\d+/ }, format: false
+  # Heights of the trees, for the same maquette (see CanopyTilesController).
+  get "canopy-tiles/:z/:x/:y", to: "canopy_tiles#show", as: :canopy_tile,
+    constraints: { z: /\d+/, x: /\d+/, y: /\d+/ }, format: false
   get "geocode", to: "geocoding#index", as: :geocode
   get "regions/locate", to: "regions#locate", as: :locate_region
   resources :maps, only: [] do
@@ -679,6 +682,11 @@ Rails.application.routes.draw do
       get :confirmations
       get :works
       get "works/sheets", action: :work_sheets, as: :work_sheets
+    end
+    # The commune's detailed model: built on demand, read tile by tile.
+    resource :model, only: %i[show create], controller: "territories/models" do
+      get ":kind/:z/:x/:y", action: :tile, on: :member, as: :tile,
+          constraints: { kind: /ground|buildings|trees/, z: /\d+/, x: /\d+/, y: /\d+/ }
     end
     resources :items, only: %i[create update destroy], controller: "territories/items" do
       member do
