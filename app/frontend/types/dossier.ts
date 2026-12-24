@@ -81,7 +81,8 @@ export type Dossier = {
     address: string | null
     areaM2: number | null
     parcels: string[]
-    stage: MapStage
+    /** Null on a map without the design steps (a Pro or Team plan covers it). */
+    stage: MapStage | null
     ownerName: string
     region: { key: string; name: string }
     updatedAt: string
