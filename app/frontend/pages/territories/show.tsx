@@ -1,7 +1,7 @@
 import { Head, Link, router } from '@inertiajs/react'
 import clsx from 'clsx'
 import { ArrowLeft, BookOpen, ChevronDown, Footprints, Globe, Layers, ListChecks, Lock, Map as MapIcon, Plus, Sparkles, X } from 'lucide-react'
-import type { MapMouseEvent } from 'maplibre-gl'
+import type { Map as MapLibreMap, MapMouseEvent } from 'maplibre-gl'
 import type { Geometry } from 'geojson'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Button, ButtonLink } from '@/components/ui/Button'
@@ -49,6 +49,12 @@ const MODES: Mode[] = ['act', 'dossier', 'present']
  * « Le dossier » is the team's background work, kind by kind. « Présenter »
  * gathers what is printed or handed over.
  */
+/** On a phone the map's sources cover its legend: shown first, then folded under their « i », as dragging the map does. */
+function foldSources(map: MapLibreMap) {
+  if (map.getContainer().clientWidth >= 640) return
+  setTimeout(() => map.getContainer().querySelector<HTMLElement>('.maplibregl-compact-show .maplibregl-ctrl-attrib-button')?.click(), 5000)
+}
+
 export default function TerritoryShow(props: TerritoryShowProps) {
   const { territory, items, canEdit } = props
   const search = new URLSearchParams(typeof window === 'undefined' ? '' : window.location.search)
@@ -132,7 +138,7 @@ export default function TerritoryShow(props: TerritoryShowProps) {
       <Head title={territory.name} />
       <Flash />
       <div className="relative h-[45dvh] shrink-0 md:h-auto md:min-w-0 md:flex-1">
-        <MapView className="absolute inset-0" center={territory.center} bbox={territory.bbox} smooth={props.detailedModel?.tiles != null}>
+        <MapView className="absolute inset-0" center={territory.center} bbox={territory.bbox} smooth={props.detailedModel?.tiles != null} onReady={foldSources}>
           <TerritoryLayers {...props} ranks={ranks} openBasin={mode === 'act' ? openBasin : null} selected={selected} onSelect={select} placing={placing} onPlaced={(g) => { placing?.(g); setPlacing(null) }} layersOpen={layersOpen} model={model} />
         </MapView>
         <div className="absolute left-2 top-2 z-10 flex gap-2">
