@@ -39,7 +39,7 @@ Voeg het kasticket toe als foto of pdf: het blijft bij de uitgave. Bovenaan de s
 
 Elk project heeft hetzelfde budget in **vier posten**: de **prestaties** (voorontwerp en ontwerp), de **kosten** (verplaatsingen, analyses, afdrukken), de **planten** en de **uitvoering** (de aanplant, de benodigdheden, het mee-beheer). In het tabblad **Uren en uitgaven** toont de sectie **Budget van het project** ze naast elkaar, excl. btw:
 
-- **het budget**, overgenomen uit de aanvaarde versie van de offerte. Een offerte die elders gemaakt is, een aanhangsel? **Budgetten bewerken** legt een post met de hand vast; laat hem leeg om terug te keren naar de offerte;
+- **het budget**, overgenomen uit de aanvaarde versie van de offerte. Een offerte die elders gemaakt is, een aanhangsel? **Budgetten bewerken** legt een post met de hand vast; laat hem leeg om terug te keren naar de offerte. Je verbonden AI kan het ook doen op basis van je offerte, nadat ze het je getoond heeft;
 - **wat gedaan is**: de genoteerde uren naast het urenbudget, de uitgaven (zonder de aankopen van de klant zelf), de kilometers;
 - **wat gefactureerd is** aan de klant, en wat nog te factureren is. De staat van elke post berekent zich vanzelf: nog niet gefactureerd, gedeeltelijk, gefactureerd, of boven het budget gefactureerd.
 

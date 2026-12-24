@@ -131,6 +131,31 @@ class McpTimeEntriesTest < ActionDispatch::IntegrationTest
     assert_equal 1_800.0, data.dig("time_entries", "budget", "items").find { _1["item"] == "services" }["invoiced_eur"]
   end
 
+  test "set_project_budget sets the items it is given, says what they were, and null reads the offer again" do
+    @map.update!(budget_overrides: { "services" => 300_000, "plants" => 5_000 })
+    data, error = call_tool(@designer, "set_project_budget", { map_id: @map.id, items_eur: { services: 6_083.36, expenses: 334.71 } })
+    refute error, data
+    assert_equal({ "services" => 608_336, "expenses" => 33_471, "plants" => 5_000 }, @map.reload.budget_overrides)
+    assert_equal 3_000.0, data.dig("previous_budget_eur", "services", "budget_eur")
+    assert_equal %w[services expenses], data["previous_budget_eur"].keys
+    assert_equal 6_468.07, data.dig("totals", "budget_eur")
+
+    data, error = call_tool(@designer, "set_project_budget", { map_id: @map.id, items_eur: { plants: nil } })
+    refute error, data
+    assert_equal %w[expenses services], @map.reload.budget_overrides.keys.sort
+
+    _, error = call_tool(@designer, "set_project_budget", { map_id: @map.id, items_eur: { services: -1 } })
+    assert error
+    assert_equal 608_336, @map.reload.budget_overrides["services"]
+  end
+
+  test "an archived map keeps its budget" do
+    @map.archive!
+    _, error = call_tool(@designer, "set_project_budget", { map_id: @map.id, items_eur: { services: 100 } })
+    assert error
+    assert_empty @map.reload.budget_overrides.to_h
+  end
+
   test "the client's AI neither reads the budget nor records an invoice" do
     @map.update!(time_shared_with_client: true)
     _, error = call_tool(@client, "get_project_budget", { map_id: @map.id })
@@ -138,5 +163,8 @@ class McpTimeEntriesTest < ActionDispatch::IntegrationTest
     _, error = call_tool(@client, "record_client_invoices", { invoices: [ { map_id: @map.id, number: "X", issued_on: Date.current.iso8601, items_eur: { services: 10 } } ] })
     assert error
     assert_empty @map.project_invoices
+    _, error = call_tool(@client, "set_project_budget", { map_id: @map.id, items_eur: { services: 10 } })
+    assert error
+    assert_empty @map.reload.budget_overrides.to_h
   end
 end
