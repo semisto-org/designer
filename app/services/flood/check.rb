@@ -43,8 +43,8 @@ module Flood
 
     def most_ha = (count(flooded & dry_land & commune) * @hectares).round(1)
 
-    # The part of it in `woods`, the wet ones of the works.
-    def most_in(woods) = (count(flooded & dry_land & commune & woods) * @hectares).round(1)
+    # The part of it on some cells: where the works let the water in.
+    def most_in(cells) = (count(flooded & dry_land & commune & cells) * @hectares).round(1)
 
     # How high the water stood (m, a mean) along the bottom of the commune's
     # small valleys: what two scenarios are compared by, away from the rivers

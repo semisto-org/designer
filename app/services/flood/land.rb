@@ -50,15 +50,37 @@ module Flood
     def mask(name, polygons)
       return Vips::Image.black(cols, rows) if polygons.empty?
 
-      json = { type: "FeatureCollection", crs: { type: "name", properties: { name: "EPSG:#{@frame.srid}" } },
-               features: [ { type: "Feature", properties: {}, geometry: { type: "MultiPolygon", coordinates: polygons } } ] }
-      File.write(path("#{name}.geojson"), json.to_json)
-      Maquette::Gdal.run("gdal_rasterize", "-q", "-burn", "255", "-ot", "Byte", "-co", "PROFILE=BASELINE", "-te", *box, "-ts", cols, rows, path("#{name}.geojson"), path("#{name}.tif"))
+      burn(name, [ [ { type: "MultiPolygon", coordinates: polygons }, 255 ] ])
+      Vips::Image.new_from_file(path("#{name}.tif")).copy_memory
+    end
+
+    # The cells some lines cross: 255, else 0.
+    def mask_lines(name, lines)
+      return Vips::Image.black(cols, rows) if lines.empty?
+
+      burn(name, [ [ { type: "MultiLineString", coordinates: lines }, 255 ] ], "-at")
+      Vips::Image.new_from_file(path("#{name}.tif")).copy_memory
+    end
+
+    # For each cell, which of some polygons it lies in: 1 for the first, 0 for none.
+    def numbers(name, polygons)
+      return Vips::Image.black(cols, rows).cast(:int) if polygons.empty?
+
+      burn(name, polygons.each_with_index.map { |rings, k| [ { type: "Polygon", coordinates: rings }, k + 1 ] }, type: "Int32")
       Vips::Image.new_from_file(path("#{name}.tif")).copy_memory
     end
 
     private
       def path(name) = File.join(@directory, name)
+
+      # Shapes, each with the value its cells take, laid on the storm's grid.
+      def burn(name, shapes, *options, type: "Byte")
+        json = { type: "FeatureCollection", crs: { type: "name", properties: { name: "EPSG:#{@frame.srid}" } },
+                 features: shapes.map { |geometry, value| { type: "Feature", properties: { value: }, geometry: } } }
+        File.write(path("#{name}.geojson"), json.to_json)
+        Maquette::Gdal.run("gdal_rasterize", "-q", *options, "-a", "value", "-ot", type, "-co", "PROFILE=BASELINE", "-te", *box, "-ts", cols, rows, path("#{name}.geojson"), path("#{name}.tif"))
+      end
+
       def wide_rows = ((wide_box[3] - wide_box[1]) / WIDE_CELL).ceil
 
       # The survey kept with the model.

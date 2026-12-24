@@ -19,6 +19,7 @@ uniform float volume;
 uniform vec3 eye;
 uniform vec2 reach;     // from here to there, volumes sink into the photo
 uniform float quiet;    // from their own colours (0) to paper (1)
+uniform float age;      // years since the trees were planted; 0: as they were measured
 const vec3 SUN = vec3(0.25, 0.62, 0.745);
 const vec3 HAZE = vec3(0.922, 0.898, 0.847);
 `
@@ -153,7 +154,11 @@ float swell(vec3 d, float seed) {
 void main() {
   vec2 xy = place.xy * side;
   float needles = step(0.5, tint.a * 255.0);
-  float height = size.x; float radius = size.y; float chance = size.z;
+  // A shrub is soon as tall as it gets, a tree takes a generation: the
+  // whole of its height at 30 years, a third of it at 5 for a tall one.
+  float slow = 1.5 + 0.9 * size.x;
+  float aged = age > 0.0 ? min((1.0 - exp(-age / slow)) / (1.0 - exp(-30.0 / slow)), 1.0) : 1.0;
+  float height = size.x * aged; float radius = size.y * aged; float chance = size.z;
   float land = (place.z - level) * relief;
   float far = distance(eye, vec3(xy, land));
   float grown = 1.0 - smoothstep(reach.x, reach.y, far);

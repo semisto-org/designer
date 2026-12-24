@@ -12,7 +12,7 @@
 //         canal.raw    1 where a canal runs (channels.c); with the water
 //                      around it (class `water_class`), it takes all that comes
 //         hold.raw     32-bit mm a cell keeps before any of it runs (optional)
-//         works.raw    the brooks with dead wood in them (works.c), read with
+//         works.raw    the brooks with dead wood in them (plan.c), read with
 //                      the parameter `brook_roughness`
 //         classes.txt  class, what its soil drinks (mm/h), what it can still
 //                      hold (mm), its roughness (Manning), what it lets

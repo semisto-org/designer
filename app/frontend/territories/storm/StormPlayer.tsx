@@ -1,4 +1,4 @@
-import { Eye, Footprints, Handshake, Pause, Play, Scale, Sprout, Trees, Waves, X } from 'lucide-react'
+import { Eye, Footprints, Handshake, Map as MapIcon, Pause, Play, Scale, Sprout, Trees, Waves, X } from 'lucide-react'
 import { createElement, useEffect, useMemo, useRef, useState } from 'react'
 import { ChipButton } from '@/components/ui/ChipButton'
 import { IconButton } from '@/components/ui/IconButton'
@@ -35,8 +35,9 @@ const TALL = 24
  * The same rain also runs over other landscapes (Planted): the hour stays,
  * so that they are compared.
  */
-export function StormPlayer({ territoryId, storm, canEdit, detail, bbox, start, landscape, onClose }: {
-  territoryId: number; storm: Storm; canEdit: boolean; detail: DetailedModel; bbox: BBox; start: number | null; landscape: string | null; onClose: () => void
+export function StormPlayer({ territoryId, storm, canEdit, detail, bbox, start, landscape, onPlan, onClose }: {
+  territoryId: number; storm: Storm; canEdit: boolean; detail: DetailedModel; bbox: BBox; start: number | null; landscape: string | null
+  onPlan: (plan: Planting) => void; onClose: () => void
 }) {
   const map = useMapInstance()
   const [planted, setPlanted] = useState(() => PLANTINGS.find((name) => name === landscape && storm[name]) ?? null)
@@ -143,7 +144,7 @@ export function StormPlayer({ territoryId, storm, canEdit, detail, bbox, start, 
               ? s('at_highest', { area: hectares(water.most ?? 0) })
               : <><span className="font-medium text-loam-900">{time.toLocaleString(localeTag(), { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', timeZone: 'Europe/Brussels' })}</span>{' · '}{s('under_water', { area: hectares(flooded[hour] ?? 0) })}</>}
             {without != null && ` ${s('planted.instead', { area: hectares(highest ? storm.most ?? 0 : without) })}`}
-            {highest && works?.works?.flooded_woods_ha != null && `, ${s('regenerated.in_woods', { area: hectares(works.works.flooded_woods_ha) })}`}
+            {highest && works?.works?.welcome_ha != null && `, ${s('regenerated.welcomed', { area: hectares(works.works.welcome_ha) })}`}
           </p>
         </div>
         <IconButton label={s('close')} size="sm" onClick={onClose}><X /></IconButton>
@@ -175,6 +176,7 @@ export function StormPlayer({ territoryId, storm, canEdit, detail, bbox, start, 
         {!planted && storm.check && storm.check.seen_ha > 0 && <ChipButton className="text-base" pressed={seen} icon={<Eye aria-hidden />} onClick={() => setSeen(!seen)}>{s('seen')}</ChipButton>}
         {!planted && <ChipButton className="text-base" pressed={asking} icon={<Scale aria-hidden />} aria-expanded={asking} onClick={() => setAsking(!asking)}>{s('right')}</ChipButton>}
         {works?.works && <ChipButton className="text-base" pressed={asking} icon={<Scale aria-hidden />} aria-expanded={asking} onClick={() => setAsking(!asking)}>{s('planted.change')}</ChipButton>}
+        {planted && works?.drawing && <ChipButton tone="leaf" className="text-base" icon={<MapIcon aria-hidden />} onClick={() => onPlan(planted)}>{t('territories.plan.see')}</ChipButton>}
         {waiting && <span role="status" className="text-loam-600">{s('loading')}</span>}
       </div>
       {seen && <p className="flex items-center gap-2 text-loam-700"><span aria-hidden className="h-0.5 w-6 shrink-0 bg-clay-500" />{s('seen_legend')}</p>}

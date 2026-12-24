@@ -32,7 +32,7 @@ module Flood
     def land? = @territory.model&.built? || false
 
     private
-      DRAWN = %i[sheets place plants].freeze
+      DRAWN = %i[sheets place plants drawing].freeze
       PLANTING = (TerritoryStorm::SCENARIOS - %w[as_is]).freeze
 
       def settings = @settings ||= Settings.for(@territory.region)
@@ -67,7 +67,8 @@ module Flood
 
         address = "/territories/#{@territory.id}/storms/#{record.storm}"
         query = { scenario: record.scenario, v: record.version }.to_query
-        { sheets: "#{address}/sheets/{sheet}?#{query}", place: record.metadata["place"], plants: ("#{address}/plants/{z}/{x}/{y}?#{query}" if PLANTING.include?(record.scenario)) }.compact
+        { sheets: "#{address}/sheets/{sheet}?#{query}", place: record.metadata["place"], plants: ("#{address}/plants/{z}/{x}/{y}?#{query}" if PLANTING.include?(record.scenario)),
+          drawing: ("#{address}/sheets/plan?#{query}" if record.metadata.dig("works", "visits")) }.compact
       end
   end
 end

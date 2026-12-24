@@ -49,8 +49,9 @@ module Mcp
           detailed_model: Maquette::Status.new(territory).as_json&.except(:tiles, :level),
           # Past storms replayed on its land (design guide « territory »): nothing measured is in
           # there, only what was worked out and how close it comes; `to_ask`: where to go and ask.
-          # `planted`, `regenerated`, `neighbours`: the same rain on other landscapes.
-          storms: Flood::Status.new(territory).as_mcp.presence,
+          # `planted`, `regenerated`, `neighbours`: the same rain on other landscapes. The last two
+          # are a team's plan for the land: what goes where and why, what it feeds, places to go and see.
+          storms: storms_json(territory).presence,
           notebook_urls: { working: "#{territory_url(territory)}/notebook", public: "#{territory_url(territory)}/notebook?version=public" },
           confirmations_url: "#{territory_url(territory)}/confirmations",
           tour_url: "#{territory_url(territory)}/confirmations?view=tour",
@@ -59,6 +60,15 @@ module Mcp
       end
 
       private
+        def storms_json(territory)
+          Flood::Status.new(territory).as_mcp.map do |storm|
+            storm.to_h do |key, value|
+              plan = value.is_a?(Hash) && value.dig(:works, "visits")
+              [ key, plan ? { **value, plan_url: "#{territory_url(territory)}?view=model&plan=#{key}" } : value ]
+            end
+          end
+        end
+
         # What the notebook opens on (TerritoryNotebook#summary), in the
         # MCP's words: counts from the dossier, and the sub-basins where to
         # act first with how their priority was set.

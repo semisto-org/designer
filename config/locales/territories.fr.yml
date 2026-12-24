@@ -664,7 +664,6 @@ fr:
       no_actors: "Le dossier ne compte encore aucun acteur : ajoutez d'abord ceux qui y travaillent (onglet « Qui y travaille »)."
       footer: "Carnet du territoire · document de travail, ne pas diffuser"
 
-
     detailed:
       offer: "Maquette détaillée : le relief au mètre, chaque maison sous son vrai toit, chaque arbre à sa hauteur, d'après le relevé LiDAR de la région. Comptez quelques heures la première fois ; elle est ensuite gardée et s'ouvre aussitôt."
       build: "Construire la maquette détaillée"
@@ -755,20 +754,157 @@ fr:
         go: "Choisissez une ligne au-dessus d'un endroit inondé, puis allez la voir avec la personne qui cultive ce champ. C'est là que se décide un ouvrage."
       regenerated:
         with: "Paysage régénéré"
-        offer: "La même pluie, sur un paysage régénéré : les haies et les mares, des sols vivants dans tous les champs et toutes les prairies, des bois humides le long des ruisseaux. Le calcul prend une à deux heures ; il est ensuite gardé."
-        build: "Calculer le paysage régénéré"
+        offer: "La même pluie, sur le plan d'une équipe à qui l'on demande trois choses : moins de crues, plus de vivant, de quoi se nourrir longtemps. Sols vivants, retenues sèches au-dessus des maisons basses, vallées rendues aux ruisseaux, haies au pied des champs, bois reliés, vergers et forêts comestibles autour des villages. Le calcul prend une à deux heures ; il est ensuite gardé."
+        build: "Calculer le plan"
         soils: "Sols vivants : couverts toute l'année, peu travaillés, prairies pâturées en rotation. Ils boivent %{rate} % plus vite et peuvent retenir %{storage} % d'eau en plus. Ces chiffres viennent d'essais de terrain publiés (Basche et DeLonge, 2019) et de la méthode américaine TR-55, pas de vos champs."
         soaked: "En juillet 2021, la terre était déjà gorgée d'eau : même un sol vivant n'avait plus beaucoup de place. Par une pluie d'orage sur un sol moins mouillé, il compte davantage."
         woods: "Bois humides : %{area} ha de champs et de prairies basses rendus à l'eau, le long de %{km} km de ruisseaux où le bois mort reste en place. L'eau s'y étale exprès : elle monte là pour monter moins en aval."
-        in_woods: "dont %{area} ha dans les bois humides, où elle est la bienvenue"
+        welcomed: "dont %{area} ha là où le plan l'accueille exprès"
         time: "Un talus retient l'eau dès le premier hiver, un sol se refait en quelques années, un bois en une quinzaine. Les arbres sont montrés comme ils seront à ce moment-là."
         go: "Choisissez une prairie souvent mouillée au bord d'un ruisseau, et allez-y après la pluie avec la personne qui la fauche ou la pâture. Prenez une bêche : comparez la terre du champ et celle de la haie voisine."
       neighbours:
         with: "Avec les voisins"
-        offer: "Le même paysage régénéré, chez vos voisins aussi : sur tout le terrain relevé autour de la commune. L'eau ne s'arrête pas aux limites communales. Le calcul prend une à deux heures ; il est ensuite gardé."
+        offer: "Le même plan, chez vos voisins aussi : sur tout le terrain relevé autour de la commune. L'eau ne s'arrête pas aux limites communales. Le calcul prend une à deux heures ; il est ensuite gardé."
         build: "Calculer avec les voisins"
         upstream: "Le même paysage couvre ici les %{area} km² relevés, voisins compris. Au-delà, rien ne change : l'eau de plus haut arrive comme en 2021."
         go: "Montrez cette image aux communes d'amont et au contrat de rivière, puis allez voir ensemble une vallée partagée : c'est là que chacun gagne à ce que fait l'autre."
+
+    plan:
+      title: "Le plan d'une équipe de régénération"
+      see: "Voir le plan"
+      card: "Moins de crues, plus de vivant, de quoi se nourrir longtemps : ce que ferait ici une équipe de régénération des paysages, ouvrage par ouvrage."
+      lead: "Ce que ferait ici une équipe à qui la commune demande trois choses à la fois. Une proposition à discuter champ par champ avec celles et ceux qui y travaillent, jamais une décision."
+      close: "Quitter le plan"
+      legend: "Les ouvrages du plan"
+      visit:
+        one: "Aller voir l'endroit clé"
+        other: "Visiter les %{count} endroits clés"
+      stop: "Endroit %{number} sur %{count}"
+      next: "Suivant"
+      previous: "Endroit précédent"
+      whole: "Toute la commune"
+      rain: "Y faire tomber la pluie de 2021"
+      years: "Le paysage après combien d'années"
+      year:
+        one: "%{count} an"
+        other: "%{count} ans"
+      then:
+        y1: "La première année, les couverts d'hiver tiennent la terre, talus et digues sont en herbe, les mares sont pleines. Les légumes se récoltent déjà. Les arbres sont encore des baguettes, à protéger du bétail et des chevreuils."
+        y5: "À 5 ans, la terre a retrouvé sa structure, les haies nourrissent et abritent, les saules font de l'ombre aux ruisseaux. On cueille des petits fruits, et bientôt des noisettes."
+        y15: "À 15 ans, les vergers donnent, noyers et châtaigniers aussi. Les bêtes des bois suivent les liens d'un bois à l'autre, l'aulnaie est en place dans les vallées."
+        y30: "À 30 ans, les vergers sont en pleine récolte et les grands arbres des champs donnent leur ombre. Ceux qui les ont plantés les montrent à leurs petits-enfants."
+      goals:
+        risk: "Moins de crues"
+        less: "−%{share} %"
+        built: "de rues et de bâtiments touchés, sous la pluie de juillet 2021"
+        rivers: "sur la pointe de crue la mieux tenue, sous la pluie de juillet 2021"
+        life: "Plus de vivant"
+        share: "%{share} %"
+        homes: "des champs ont assez de haies, de bois et de zones humides autour d'eux, contre %{before} % aujourd'hui"
+        food: "De quoi se nourrir"
+        fed: "personnes en légumes, %{fruit} en fruits et %{nuts} en noix, à la dose conseillée pour la santé"
+      truth:
+        ask: "D'où viennent ces chiffres ?"
+        measured: "Mesuré : le relief au mètre, les champs déclarés et leur culture, la carte des sols, les cours d'eau, les bois, les haies et les bâtiments d'aujourd'hui."
+        placed: "Calculé : la place de chaque ouvrage, choisie par la même règle partout. Les droits de chacun, les conduites enterrées et les projets des fermes n'y sont pas : ils se découvrent sur place."
+        food: "Supposé : ce que rend un hectare une fois adulte (légumes %{garden} kg, fruits %{orchard} kg, noix %{forest} kg par an) et ce qu'une personne devrait en manger. Sources : %{sources}."
+        life: "« Assez » veut dire un dixième du terrain dans un rayon d'environ 500 m, l'objectif européen pour 2030."
+      kinds:
+        soils:
+          name: "Sols vivants"
+          count: "%{area} ha de sols vivants"
+          why: "Le premier geste de l'équipe, et le plus grand : une terre couverte toute l'année, peu travaillée, des prairies pâturées en rotation. Elle boit %{rate} % plus vite et peut retenir %{storage} % d'eau en plus. Sans elle, les autres ouvrages se remplissent de boue."
+          time: "Contre la boue, dès le premier couvert d'hiver ; la structure de la terre se refait en 3 à 5 ans."
+          go: "Prenez une bêche. Avec la personne qui cultive, comparez une motte du champ et une motte prise sous la haie voisine : l'odeur, les vers, les racines."
+        basin:
+          name: "Retenue sèche"
+          count:
+            one: "%{count} retenue sèche"
+            other: "%{count} retenues sèches"
+          why: "Une prairie derrière une digue de terre enherbée. Elle reste sèche presque toute l'année ; un jour de crue, elle garde l'eau quelques heures et la rend par une ouverture au fond. Elle est placée là où la terre à remuer protège le plus de maisons basses. Une digue s'étudie et demande un permis."
+          here: "Une digue de %{high} m de haut et %{long} m de long, qui garde jusqu'à %{volume} m³ venus de %{km2} km²."
+          houses:
+            one: "Elle aide une maison basse en aval."
+            other: "Elle aide %{count} maisons basses en aval."
+          time: "Sert dès la première crue, une fois l'herbe prise sur la digue."
+          go: "Allez-y après une forte pluie, avec le gestionnaire du cours d'eau et la personne qui a cette prairie. Cherchez jusqu'où l'eau est montée : herbes couchées, feuilles prises dans les clôtures."
+        wet:
+          name: "Vallée rendue au ruisseau"
+          count: "%{area} ha de vallées humides"
+          why: "La terre y est mouillée de nature. Le lit du ruisseau remonte, le bois mort y reste, les aulnes et les saules reviennent entre des prairies humides. L'eau s'étale ici exprès pour monter moins en aval, et la vallée redevient le grand chemin des bêtes."
+          here: "%{area} ha d'un seul tenant."
+          time: "Le ruisseau reprend ses aises dès la première crue ; les saules ombrent l'eau vers 5 ans, l'aulnaie est en place vers 15 ans."
+          go: "Mettez des bottes et longez le ruisseau avec la personne qui fauche ou fait pâturer ici. Notez où le pied s'enfonce, et où l'eau sort déjà d'elle-même."
+        hedge:
+          name: "Haie au pied du champ"
+          count: "%{km} km de haies sur talus"
+          why: "Posée en travers de la pente, là où l'eau quitte le champ, avec un talus et un fossé : elle arrête la boue, et la terre sous ses racines boit bien plus vite que celle du champ. Elle abrite les oiseaux et les insectes qui protègent les cultures, et donne noisettes, prunelles et bois à broyer."
+          here: "%{area} ha de champs s'égouttent vers elle."
+          time: "Le talus retient l'eau dès le premier hiver ; la haie nourrit et abrite à partir de 5 ans."
+          go: "Allez-y un jour de pluie avec la personne qui cultive ce champ : suivez l'eau jusqu'à l'endroit où elle sort. C'est là que la haie se place."
+        row:
+          name: "Arbres dans les grands champs"
+          count: "%{km} km d'arbres dans les champs"
+          why: "Dans les grands champs, des lignes d'arbres hauts suivent les courbes de niveau, assez loin l'une de l'autre pour les machines. Leur bande d'herbe freine la boue, leurs racines cherchent l'eau et les engrais plus bas que le blé, leur ombre compte les étés de sécheresse."
+          time: "La bande d'herbe agit la première année ; les arbres sont utiles vers 10 ans, et pour les enfants de ceux qui les plantent."
+          go: "Allez voir une ferme qui cultive déjà entre des arbres, avec la personne qui a ce champ. La largeur entre les lignes se décide avec ses machines."
+        pond:
+          name: "Mare tampon"
+          count:
+            one: "%{count} mare"
+            other: "%{count} mares"
+          why: "En bas d'un vallon sec, elle reçoit le premier flot et garde la boue. Le reste de l'année, tritons, libellules et hirondelles l'occupent, et le bétail y boit s'il a son accès."
+          time: "Pleine au premier hiver ; les libellules arrivent dès le printemps."
+          go: "En mars, cherchez dans ce vallon le coin qui reste mouillé : c'est souvent une ancienne mare rebouchée. Les plus âgés s'en souviennent."
+        way:
+          name: "Chemin d'eau en herbe"
+          count: "%{area} ha de chemins d'eau en herbe"
+          why: "Quand l'eau de plusieurs champs se rejoint, elle creuse. Ici, son chemin reste en herbe toute l'année : elle passe sans emporter la terre, et la rue du bas reste propre."
+          time: "Semé en fin d'été, il tient la pluie dès le printemps suivant."
+          go: "Après un orage, remontez la rigole depuis la route jusqu'en haut du champ, avec la personne qui le cultive. Mesurez-la : elle donne la largeur de l'herbe."
+        link:
+          name: "Lien entre deux bois"
+          count:
+            one: "%{count} lien entre les bois"
+            other: "%{count} liens entre les bois"
+          why: "Deux bois séparés par des champs nus sont deux îles. Une bande d'arbres et d'arbustes les rejoint, par le chemin qui prend le moins de terre aux cultures. Le plus grand réseau de la commune passe de %{before} à %{after} ha : chauves-souris, muscardins et carabes y circulent."
+          here: "Une bande de %{area} ha."
+          time: "Les oiseaux y nichent vers 5 ans, les bêtes des bois la suivent vers 15 ans."
+          go: "Allez-y un soir de juin, au crépuscule, au bord d'un des deux bois : regardez jusqu'où les chauves-souris s'aventurent au-dessus du champ."
+        edge:
+          name: "Lisière en étages"
+          count: "%{area} ha de lisières"
+          why: "Un bois qui s'arrête net contre un labour n'a pas de lisière. L'équipe lui en rend une : grands arbres, arbustes à baies, hautes herbes. C'est là que se croisent les espèces du bois et celles des champs, et là aussi qu'on cueille."
+          time: "Il suffit souvent de reculer la charrue : ronces et arbustes viennent seuls en 3 à 5 ans."
+          go: "Longez le bois en mai. Où la lisière est épaisse, écoutez ; où le champ touche les troncs, écoutez encore. La différence s'entend."
+        orchard:
+          name: "Verger de hautes tiges"
+          count: "%{area} ha de vergers pâturés"
+          why: "Sur les prairies proches des maisons, de grands fruitiers au-dessus des bêtes : l'herbe reste, l'ombre protège le bétail les étés chauds, et la chevêche retrouve des trous où nicher."
+          here: "%{area} ha de prairie, à environ %{away} m des maisons."
+          time: "Premières vraies récoltes vers 8 ans, pleine récolte vers 20 ans, pour deux générations."
+          go: "Cherchez les vieux fruitiers encore debout au village et goûtez-les : ils disent quelles variétés aiment cette terre. Demandez-en des greffons en janvier."
+        forest:
+          name: "Forêt comestible"
+          count: "%{area} ha de forêts comestibles"
+          why: "Sur les champs les plus raides, et autour des villages : châtaigniers, noyers, noisetiers, petits fruits et légumes vivaces en étages, le long des courbes de niveau. La terre n'est plus jamais labourée, l'eau y entre, et le champ nourrit encore."
+          here: "%{area} ha de champ, en pente de %{slope} %, à environ %{away} m des maisons."
+          time: "Petits fruits dès la troisième année, noisettes vers 6 ans, noix et châtaignes à partir de 10 ans."
+          go: "Allez-y avec la personne qui cultive ce champ et regardez la couleur de la terre en haut et en bas de la pente : la différence, c'est ce qui est déjà parti."
+        garden:
+          name: "Champ de légumes"
+          count: "%{area} ha de champs de légumes"
+          why: "Les terres labourées les plus plates près des maisons nourrissent les cantines, le marché et les paniers, entre des lignes de petits fruits et de fleurs. C'est court en route, et tout le monde le voit pousser."
+          here: "%{area} ha presque plats, à environ %{away} m des maisons."
+          time: "Récolte dès la première année."
+          go: "Venez-y avec la personne qui cuisine à l'école et celle qui a ce champ. Demandez combien de repas la cantine sert, et d'où viennent ses légumes aujourd'hui."
+        town:
+          name: "Le village qui boit"
+          count: "%{area} ha de toits et de rues"
+          why: "Des citernes et des jardins de pluie sous les toits, des cours d'école et des parkings rouverts à l'herbe et aux arbres : ensemble, ils gardent les premiers %{volume} m³ d'une pluie avant l'égout et le ruisseau, et rafraîchissent les rues l'été."
+          here: "À moins de 250 m d'ici, %{area} ha de toits, de rues et de cours : environ %{volume} m³ de pluie à garder sur place."
+          time: "Un jardin de pluie sert à la première averse ; un arbre de rue donne une vraie ombre vers 10 ans."
+          go: "Sortez sous la pluie avec les enfants de l'école et suivez l'eau d'une gouttière jusqu'à l'égout. Le premier jardin de pluie va là où elle hésite."
 
     legend:
       title: "Légende"
@@ -951,7 +1087,7 @@ fr:
         description: "Les territoires des équipes de l'utilisateur (module « Territoire » : une commune lue en entier pour décider où agir) : nom, équipe, surface en km², région, archivé ou non, modifiable ou non, et ce que contient leur dossier par type (actor, source, expectation, basin, marker, lead, request), avec les brouillons en attente. Passe ensuite l'identifiant à get_territory."
       get_territory:
         title: "Lire un territoire"
-        description: "Un territoire en entier : limite de la commune en GeoJSON, emprise, centre, couches de la région lisibles ici (sols, ruissellement, plan de secteur, parcellaire agricole, photos aériennes depuis 1971…), cartes de terrain de l'équipe dans la commune (get_map les lit), et son dossier par type : actor (qui y travaille déjà : à rencontrer avant toute recherche), basin (sous-bassin versant, l'unité de conception : order 1 pour le plus en amont, outlet, contour facultatif), source (document trouvé : lien, auteur, date, droits, extraits), expectation (ce que la commune a déjà voté, avec son année et ses sources), marker (fait daté et localisable, avec son niveau de preuve : computed, seen, confirmed, qui suit verification), lead (piste d'aménagement : rang soil, slow ou structure, thème water ou tree, foncier, ordre de grandeur, réponse de l'exploitant, qui l'entretient, décision du collège), request (document ou information à obtenir, auprès de qui, où on en est). Chaque élément gardé porte, s'il y en a une, la modification que tu as proposée et qui attend (pending_update), et chaque attente, sous-bassin, repère ou piste son niveau de vérification (verification : desk vu au bureau, actor confirmé par un acteur, site vu sur place). to_confirm range par acteur ce qui attend son avis (by_actor, avec la question à lui poser), ce qui ne peut se vérifier que sur place (to_visit, avec un point) et ce qui n'a encore personne à qui le demander (unassigned) ; confirmations_url est la feuille à imprimer pour la réunion. summary est ce sur quoi s'ouvre le carnet : ce que le dossier compte (dégâts datés, attentes, acteurs, pistes, jamais une estimation), les sous-bassins où agir d'abord (act_first : la priorité posée par l'équipe avec sa raison, sinon déduite des dégâts datés) et où en est la vérification. properties_by_kind donne les attributs de chaque type et leurs valeurs. relief dit où en est le relief de la commune, que get_catchment prépare au premier appel (status none, queued, running avec progress, retrying avec error et retry_at, failed avec error, ready) ; research_grid dit quoi chercher sur ce territoire et où ; rules donne les règles du carnet à respecter dans tes propositions. Avant de proposer, lis aussi get_design_guide avec le chapitre « territory »."
+        description: "Un territoire en entier : limite de la commune en GeoJSON, emprise, centre, couches de la région lisibles ici (sols, ruissellement, plan de secteur, parcellaire agricole, photos aériennes depuis 1971…), cartes de terrain de l'équipe dans la commune (get_map les lit), et son dossier par type : actor (qui y travaille déjà : à rencontrer avant toute recherche), basin (sous-bassin versant, l'unité de conception : order 1 pour le plus en amont, outlet, contour facultatif), source (document trouvé : lien, auteur, date, droits, extraits), expectation (ce que la commune a déjà voté, avec son année et ses sources), marker (fait daté et localisable, avec son niveau de preuve : computed, seen, confirmed, qui suit verification), lead (piste d'aménagement : rang soil, slow ou structure, thème water ou tree, foncier, ordre de grandeur, réponse de l'exploitant, qui l'entretient, décision du collège), request (document ou information à obtenir, auprès de qui, où on en est). Chaque élément gardé porte, s'il y en a une, la modification que tu as proposée et qui attend (pending_update), et chaque attente, sous-bassin, repère ou piste son niveau de vérification (verification : desk vu au bureau, actor confirmé par un acteur, site vu sur place). to_confirm range par acteur ce qui attend son avis (by_actor, avec la question à lui poser), ce qui ne peut se vérifier que sur place (to_visit, avec un point) et ce qui n'a encore personne à qui le demander (unassigned) ; confirmations_url est la feuille à imprimer pour la réunion. summary est ce sur quoi s'ouvre le carnet : ce que le dossier compte (dégâts datés, attentes, acteurs, pistes, jamais une estimation), les sous-bassins où agir d'abord (act_first : la priorité posée par l'équipe avec sa raison, sinon déduite des dégâts datés) et où en est la vérification. properties_by_kind donne les attributs de chaque type et leurs valeurs. relief dit où en est le relief de la commune, que get_catchment prépare au premier appel (status none, queued, running avec progress, retrying avec error et retry_at, failed avec error, ready) ; storms rejoue une pluie passée sur ce relief, puis la même sur d'autres paysages : dans regenerated, works est le plan qu'une équipe de régénération proposerait à la commune (ouvrages, ce qu'ils donnent au vivant et à l'assiette), visits les endroits à aller voir avec leur position, plan_url la page qui le montre ; research_grid dit quoi chercher sur ce territoire et où ; rules donne les règles du carnet à respecter dans tes propositions. Avant de proposer, lis aussi get_design_guide avec le chapitre « territory »."
       propose_territory_items:
         title: "Proposer au dossier d'un territoire"
         description: "Pose en brouillons ce que tu as trouvé sur un territoire : personnes et organismes à rencontrer (actor), documents (source : properties.url, author, published_on, rights open, restricted ou unknown, source_kind, excerpts : une liste de quelques phrases citées, jamais le document entier), attentes votées par la commune (expectation : properties.year, source_ids), sous-bassins versants (basin : properties.order depuis l'amont, outlet ; geometry Polygon facultative), faits datés et localisés (marker : geometry Point, properties.basin_id, occurred_on, proof, marker_kind, source_ids), pistes d'aménagement (lead : properties.basin_id, rank, theme, land, magnitude, expectation_ids ; geometry Point, LineString ou Polygon), documents ou informations à obtenir (request : properties.request_kind document ou info, from, actor_id, state to_ask, asked, received ou refused). Un basin_id renvoie à un sous-bassin du dossier, brouillon compris. Pour renvoyer à un brouillon du même appel, donne-lui un ref (« b1 ») et utilise basin_ref, actor_ref, source_ref, source_refs ou expectation_refs à la place de l'identifiant : les sous-bassins et leurs repères partent ensemble. Chaque brouillon porte sa justification (rationale) : d'où vient l'information et pourquoi elle compte ici. Un axe d'écoulement calculé qui tombe sur une inondation racontée est une concordance à vérifier (proof computed), jamais une preuve. Ne dimensionne aucun ouvrage : un ordre de grandeur seulement. L'humain garde ou écarte chaque brouillon sur la page du territoire. Un doublon (même type et même titre, ou même lien) est refusé."
