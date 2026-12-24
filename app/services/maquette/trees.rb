@@ -105,6 +105,8 @@ module Maquette
         ground = @terrain.read(col, row, 1).first or return
         cells = [ [ 0, 0 ], [ 1, 0 ], [ -1, 0 ], [ 0, 1 ], [ 0, -1 ], [ 1, 1 ], [ -1, -1 ], [ 1, -1 ], [ -1, 1 ] ].map { |di, dj| [ col + di, row + dj ] }
         colour = @summer.colour(cells) || [ 72, 92, 52 ]
+        return if bare?(colour)
+
         Tree.new(@frame.x_of(col), @frame.y_of(row), ground, top, radius, colour, evergreen?(@spring&.colour(cells)))
       end
 
@@ -124,6 +126,13 @@ module Maquette
           (steps.size + 0.5) * step
         end
         reach.sort[4].clamp(0.9, WIDEST)
+      end
+
+      # Pale and without green on the summer photo, which is newer than the
+      # survey: felled since, or never a tree (a mast, a heap of straw).
+      def bare?(rgb)
+        red, green, blue = rgb
+        rgb.sum / 3 > 115 && (2 * green) - red - blue < 12
       end
 
       # Green in early spring, before the leaves come out.

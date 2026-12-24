@@ -40,7 +40,7 @@ module Maquette
             # The weight is 0 all over: nothing of the commune here.
             next if (tile.extract_band(3)).max.zero?
 
-            yield z, left + i, top + j, tile.extract_band(0, n: 3).pngsave_buffer(compression: 9, filter: :all, strip: true)
+            yield z, left + i, top + j, tile.extract_band(0, n: 3).pngsave_buffer(compression: 6, filter: :all, strip: true)
           end
         end
         z -= 1

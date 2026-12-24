@@ -209,7 +209,7 @@ void main() {
   vec3 look = normalize(eye - at);
   float fine = length(fwidth(leaf));
   // Boughs, then leaves while they are bigger than a pixel.
-  float boughs = 1.0 - smoothstep(0.7, 2.6, fine);
+  float boughs = 1.0 - smoothstep(0.35, 1.5, fine);
   float leaves = 1.0 - smoothstep(0.12, 0.5, fine);
   float scale = kind.y > 0.5 ? 1.1 : 0.8;
   float a = noise(leaf * scale);
@@ -232,7 +232,7 @@ void main() {
   } else if (edge < (0.42 * a * boughs + 0.36 * b * leaves) * 0.9 - 0.02) discard;
   if (boughs > 0.0) {
     vec3 slope = vec3(noise(leaf * scale + vec3(0.5, 0, 0)), noise(leaf * scale + vec3(0, 0.5, 0)), noise(leaf * scale + vec3(0, 0, 0.5))) - a;
-    normal = normalize(normal - slope * 1.9 * boughs);
+    normal = normalize(normal - slope * 1.6 * boughs);
   }
   float deep = shade * mix(1.0, 0.62 + 0.62 * a, boughs) * mix(1.0, 0.72 + 0.56 * b, leaves);
   float open = (0.50 + 0.55 * rise) * deep * (kind.x > 2.5 ? 0.55 : 1.0);
