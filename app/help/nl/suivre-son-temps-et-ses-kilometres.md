@@ -47,6 +47,10 @@ Heb je een factuur naar je klant gestuurd? **Een factuur registreren**: haar num
 
 De post **Planten** zegt ook wat er nog te planten valt: « er blijft 1 200 € over voor de planten: genoeg om er deze winter ongeveer 80 te planten ». Van daaruit opent **De aanplant voorbereiden** de uitvoering van het project.
 
+## Alle projecten in één oogopslag
+
+Om een teamvergadering voor te bereiden of alleen de stand op te maken, zet de pagina [Financiële situatie](/help/situation-financiere) al je projecten naast elkaar: wat nog te factureren is, wat op betaling wacht, wat besproken mag worden.
+
 ## Tonen aan de klant
 
 Onderaan het tabblad opent **Tonen aan de klant** een pagina « Voortgang van het project » voor de lezers van de kaart: de voortgang van elke fase in %, de uitgaven en wie ze betaalt, en **het budget**: voor elke post het afgesproken bedrag, wat al gefactureerd is en wat nog te factureren is, excl. btw. Je klant kan er zijn eigen aankopen aan toevoegen, met hun kasticket. Hij ziet nooit de namen, de uren, de tarieven of de kastickets van het team, noch wat er op elke post gedaan is, noch de aankoopprijs, de leverancier en de notitie van wat het team gekocht heeft: hij leest wat er gekocht werd en wie het betaalt, en het bedrag van zijn eigen aankopen. Je notitie blijft dus voor het team. Je zet het met één gebaar uit.

@@ -21,6 +21,8 @@ export type CurrentUser = {
   messages?: boolean
   /** « Mes heures » shows in the avatar menu. */
   timeEntries?: boolean
+  /** « Situation financière » shows in the avatar menu. */
+  financialOverview?: boolean
 }
 
 export type OtherAccount = { sessionId: number; name: string; email: string; avatarUrl: string | null }

@@ -182,6 +182,8 @@ class User < ApplicationRecord
       catalogueReviewer: can_review_catalogue?, propagation: propagation_summary, droneMissions: drone_missions_summary,
       # « Mes heures » in the avatar menu: for professionals, team members and whoever noted time.
       timeEntries: professional? || organization_memberships.exists? || time_entries.exists?,
+      # « Situation financière »: a professional's projects, or a team's.
+      financialOverview: professional? || organization_memberships.exists?,
       territories: territories_access?,
       # « Messages » in the My Bar.
       messages: Collab::Rooms.available_to?(self) }

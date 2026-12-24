@@ -1,6 +1,6 @@
 import { Head, router } from '@inertiajs/react'
 import clsx from 'clsx'
-import { Settings, Sprout } from 'lucide-react'
+import { ChartNoAxesColumn, Settings, Sprout } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { HelpButton } from '@/components/help/HelpButton'
 import { ButtonLink } from '@/components/ui/Button'
@@ -109,6 +109,10 @@ export default function TeamBoard(props: TeamBoardProps) {
                   <span className="sr-only sm:not-sr-only">{t('internships.board.link')}</span>
                 </ButtonLink>
               )}
+              <ButtonLink href={`/teams/${team.id}/financial-overview`} variant="ghost" size="sm">
+                <ChartNoAxesColumn className="h-4 w-4" aria-hidden="true" />
+                <span className="sr-only sm:not-sr-only">{t('financial_overview.nav')}</span>
+              </ButtonLink>
               <ButtonLink href={`/teams/${team.id}`} variant="ghost" size="sm">
                 <Settings className="h-4 w-4" aria-hidden="true" />
                 <span className="sr-only sm:not-sr-only">{t('team_board.settings')}</span>

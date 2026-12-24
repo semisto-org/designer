@@ -633,6 +633,8 @@ Rails.application.routes.draw do
   # The main menu's « Équipe »: the board of the team I opened last.
   get "team", to: "teams#home", as: :team_home
   resources :teams, only: %i[index create show update destroy] do
+    # « Situation financière » of the team's projects.
+    resource :financial_overview, only: :show, path: "financial-overview"
     scope module: :teams do
       resources :memberships, only: %i[update destroy]
       # « Forfait de l'équipe »: an admin's plan pays for every team map.
@@ -898,6 +900,9 @@ Rails.application.routes.draw do
   end
   resource :time_statement, only: %i[show create destroy], path: "time_entries/statement", controller: "time_entries/statements"
   resources :time_entries, only: %i[index create update destroy]
+  # « Situation financière »: every project's budget, invoices and hours on
+  # one page, for my own projects (teams have theirs under /teams/:id).
+  resource :financial_overview, only: :show, path: "financial-overview"
   # --- end time entries ---
   # --- interventions ---
   # A half-day of work on the land: closing it files its report (MapIntervention).
