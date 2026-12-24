@@ -23,6 +23,8 @@ const REACH = { buildings: [7000, 8500], trees: [6500, 8000] } as const
 const CELLS = 6
 /** Under these distances (metres), a crown has sprays of leaves, then fewer and larger ones, then none: 80 triangles, then 20; beyond, 8. */
 const CROWNS = [380, 1000, 1700, 3000]
+/** On a dense screen a crown covers more pixels: its leaves show from farther. */
+const DENSE = 1.5
 /** Tiles kept once read. */
 const KEPT = 80
 const AT_ONCE = 6
@@ -147,6 +149,7 @@ export class DetailLayer implements CustomLayerInterface {
     // spray of leaves has both its sides (crowns.ts).
     gl.frontFace(gl.CW)
     start(trees, REACH.trees)
+    const dense = window.devicePixelRatio > 1.4 ? DENSE : 1
     for (const { tile, matrix, own } of views) {
       if (!tile?.trees.length) continue
       gl.uniformMatrix4fv(trees.at.matrix, false, matrix)
@@ -155,7 +158,7 @@ export class DetailLayer implements CustomLayerInterface {
         const [low, high] = box(cell)
         const away = distanceToBox(own, [low[0] * side, low[1] * side, low[2]], [high[0] * side, high[1] * side, high[2]])
         if (away > REACH.trees[1] || !inView(matrix, low, high)) continue
-        const level = CROWNS.filter((limit) => away >= limit).length
+        const level = CROWNS.filter((limit) => away >= limit * dense).length
         gl.bindVertexArray(cell.arrays[level])
         gl.drawElementsInstanced(gl.TRIANGLES, this.crowns[level].count, gl.UNSIGNED_SHORT, 0, cell.count)
       }
