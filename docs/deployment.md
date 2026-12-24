@@ -129,14 +129,12 @@ Every night, the backup sends the files it does not have yet and never replaces 
 
 ### Answers by e-mail (the « Avec le client » channel)
 
-A client's answers go to `reply+<their key>@<INBOUND_MAIL_DOMAIN>`. Amazon SES receives them, files each raw message in a private bucket and announces it on an SNS topic, which calls `POST /webhooks/inbound_emails`. Terranova checks the signature and the topic, reads the message, puts the answer in the conversation and deletes the copy from the bucket. To set it up, everything in one SES region that receives mail (`eu-west-1` for instance):
+A client's answers go to `reply+<their key>@<INBOUND_MAIL_DOMAIN>`. Amazon SES receives them, files each raw message in a private bucket and announces it on an SNS topic, which calls `POST /webhooks/inbound_emails`. Terranova checks the signature and the topic, reads the message, puts the answer in the conversation and deletes the copy from the bucket. To set it up:
 
-1. Choose a subdomain used for nothing else, such as `reply.terranova.semisto.org`: its MX record sends **all** its mail to SES. Verify it as an identity in SES, then add the MX record `10 inbound-smtp.eu-west-1.amazonaws.com`.
-2. Create a private S3 bucket. Its policy lets `ses.amazonaws.com` put objects, limited to your account (`aws:SourceAccount`). Add a lifecycle rule that deletes everything after 7 days, for the messages Terranova could not read.
-3. Create an SNS topic (standard).
-4. In SES, « Email receiving », create a rule set and make it active, with one rule for the subdomain: spam and virus scanning on, one action « Deliver to S3 bucket » with the bucket **and** the SNS topic. The notification then carries the object key; do not use the separate « Publish to SNS » action.
-5. Create an IAM user allowed `s3:GetObject` and `s3:DeleteObject` on that bucket's objects, plus `s3:ListBucket` on the bucket (without it a missing object reads as « access denied »), and nothing else.
-6. Set the variables above and redeploy. Only then subscribe `https://terranova.semisto.org/webhooks/inbound_emails` to the topic (HTTPS, raw message delivery **off**): Terranova confirms the subscription by itself, for the configured topic only.
+1. **DNS.** Choose a subdomain used for nothing else (`reply.terranova.semisto.org`): the MX record `10 inbound-smtp.eu-west-1.amazonaws.com` sends all its mail to SES. Its parent domain, the one Terranova sends from, must already be verified in SES in the same account and region.
+2. **AWS.** Run `script/aws/inbound_mail.sh` in AWS CloudShell, signed in to that account. It creates the SNS topic, the receipt rule (spam and virus scanning on, « S3 » action with the topic, so that the notification carries the object's key), the private bucket (only that rule writes in it, everything is erased after 7 days) and an IAM user who can only read and delete there. Then it prints the variables. `SENDING_DOMAIN`, `DOMAIN`, `WEBHOOK` and `INBOUND_REGION` change its defaults for another host.
+3. **Variables.** Set them and redeploy. In Coolify, untick « Available at Buildtime »: the Dockerfile refuses a secret passed as a build argument.
+4. The script waits for Terranova to know the variables, then subscribes `/webhooks/inbound_emails` to the topic; Terranova confirms by itself, for the configured topic only. If the window was closed meanwhile, run the script again: it keeps what exists.
 
 To check: invite yourself as a client on a test map, answer the e-mail, and see the answer arrive in « Messages ».
 
