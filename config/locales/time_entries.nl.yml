@@ -294,8 +294,12 @@ nl:
         issued_on: Factuurdatum
         paid_on: Betaald op
         paid_on_hint: Laat leeg zolang ze niet betaald is.
+        step: "Stap die deze factuur dekt"
+        step_none: "Geen stap"
+        step_option: "%{title}, %{date}: %{amount}"
+        step_hint: "Het bedrag verdwijnt uit wat er nog binnenkomt."
         items: Bedrag excl. btw, post per post
-        items_hint: Vooraf ingevuld met wat nog te factureren is. Zet 0 voor een post die de factuur niet dekt.
+        items_hint: "Vooraf ingevuld met de gekozen stap, anders met wat nog te factureren is. Zet 0 voor een post die de factuur niet dekt."
         vat: Btw
         vat_hint: "Berekend aan 21 % (6 % voor de planten): verbeter het volgens je factuur."
         total: "%{amount} excl. btw · %{total} incl. btw"

@@ -1,48 +1,19 @@
 import clsx from 'clsx'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { t } from '@/lib/i18n'
 import { localeTag } from '@/lib/locale'
 import { formatEuros, formatHours, formatMonth } from '@/time_entries/format'
 import { PAID, SENT } from './BudgetBar'
+import { AmountAxis, column, GAP, HEIGHT, M, niceTicks, PlantingSeason, TooltipLine, useChartWidth } from './chart'
 import type { Overview } from './types'
-
-const HEIGHT = 220
-const M = { top: 12, right: 4, bottom: 48, left: 56 }
-const GAP = 2
-/** November to March, when bare-root plants go into the ground: it sets the rhythm of the invoices. */
-const PLANTING = new Set([11, 12, 1, 2, 3])
-
-const monthNumber = (month: string) => Number(month.slice(5, 7))
-
-function niceTicks(max: number): number[] {
-  if (max <= 0) return [0]
-  const raw = max / 3
-  const power = 10 ** Math.floor(Math.log10(raw))
-  const step = [1, 2, 2.5, 5, 10].map((m) => m * power).find((s) => s >= raw) ?? raw
-  return Array.from({ length: Math.ceil(max / step) + 1 }, (_, i) => i * step)
-}
-
-/** A column with its top corners rounded, square where it stands. */
-const column = (x: number, y: number, w: number, h: number, r: number) => {
-  const c = Math.min(r, h, w / 2)
-  return `M${x},${y + h}V${y + c}Q${x},${y} ${x + c},${y}H${x + w - c}Q${x + w},${y} ${x + w},${y + c}V${y + h}Z`
-}
 
 /** « Mois après mois »: what was invoiced over twelve months, paid or not, with the planting season under it. */
 export function MonthsChart({ overview }: { overview: Overview }) {
   const { months, years } = overview
-  const box = useRef<HTMLDivElement>(null)
-  const [width, setWidth] = useState(720)
   const [active, setActive] = useState<number | null>(null)
   const empty = months.every((m) => m.paidCents + m.unpaidCents === 0)
 
-  useEffect(() => {
-    if (!box.current) return
-    const observer = new ResizeObserver(([entry]) => setWidth(Math.max(280, Math.round(entry.contentRect.width))))
-    observer.observe(box.current)
-    return () => observer.disconnect()
-  }, [empty])
-
+  const { box, width } = useChartWidth(empty)
   const letter = useMemo(() => new Intl.DateTimeFormat(localeTag(), { month: width < 560 ? 'narrow' : 'short' }), [width])
   const ticks = niceTicks(Math.max(...months.map((m) => m.paidCents + m.unpaidCents)))
   const top = ticks[ticks.length - 1] || 1
@@ -51,15 +22,6 @@ export function MonthsChart({ overview }: { overview: Overview }) {
   const bar = Math.min(24, band * 0.6)
   const size = (cents: number) => (cents / top) * (base - M.top)
 
-  // The planting months, as runs under the axis.
-  const seasons = months.reduce<[number, number][]>((runs, m, i) => {
-    if (!PLANTING.has(monthNumber(m.month))) return runs
-    const last = runs[runs.length - 1]
-    if (last && last[1] === i - 1) last[1] = i
-    else runs.push([i, i])
-    return runs
-  }, [])
-  const longest = seasons.reduce((best, run) => (run[1] - run[0] > best[1] - best[0] ? run : best), seasons[0])
   const shown = active != null ? months[active] : null
 
   return (
@@ -86,12 +48,7 @@ export function MonthsChart({ overview }: { overview: Overview }) {
             }}
           >
             <svg width={width} height={HEIGHT} className="block font-sans" aria-hidden>
-              {ticks.map((tick) => (
-                <g key={tick}>
-                  <line x1={M.left} x2={width - M.right} y1={base - size(tick)} y2={base - size(tick)} className={tick === 0 ? 'stroke-loam-400' : 'stroke-loam-200'} />
-                  <text x={M.left - 8} y={base - size(tick)} dy="0.32em" textAnchor="end" className="fill-loam-600 text-sm tabular-nums">{formatEuros(tick, true)}</text>
-                </g>
-              ))}
+              <AmountAxis ticks={ticks} width={width} y={(cents) => base - size(cents)} />
               {months.map((m, i) => {
                 const x = M.left + i * band + (band - bar) / 2
                 const paid = size(m.paidCents)
@@ -106,12 +63,7 @@ export function MonthsChart({ overview }: { overview: Overview }) {
                   </g>
                 )
               })}
-              {seasons.map(([from, to]) => (
-                <line key={from} x1={M.left + from * band + 4} x2={M.left + (to + 1) * band - 4} y1={base + 27} y2={base + 27} strokeWidth={3} strokeLinecap="round" className="stroke-leaf-400" />
-              ))}
-              {longest && (
-                <text x={M.left + ((longest[0] + longest[1] + 1) / 2) * band} y={base + 44} textAnchor="middle" className="fill-leaf-700 font-hand text-lg">{t('financial_overview.months.planting')}</text>
-              )}
+              <PlantingSeason months={months} band={band} base={base} />
             </svg>
             {shown && active != null && (
               <div role="status" className="pointer-events-none absolute top-0 z-10 w-44 rounded-lg bg-white p-2.5 text-sm shadow-lg ring-1 ring-loam-200" style={{ left: Math.min(Math.max(M.left + (active + 0.5) * band - 88, 0), width - 176) }}>
@@ -139,16 +91,6 @@ export function MonthsChart({ overview }: { overview: Overview }) {
         </div>
       </details>
     </section>
-  )
-}
-
-function TooltipLine({ color, label, cents }: { color?: string; label: string; cents: number }) {
-  return (
-    <p className="mt-0.5 flex items-center gap-1.5">
-      <span aria-hidden className={clsx('h-0.5 w-3 rounded', color)} />
-      <strong className="font-semibold tabular-nums text-loam-900">{formatEuros(cents, true)}</strong>
-      <span className="text-loam-600">{label}</span>
-    </p>
   )
 }
 

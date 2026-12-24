@@ -17,7 +17,7 @@ import { EntryList } from '@/time_entries/EntryList'
 import { formatDuration, formatHours, formatShortDate, readableName } from '@/time_entries/format'
 import { BudgetSection } from '@/time_entries/BudgetSection'
 import { ExpensesSection, SharingCard } from '@/time_entries/ExpensesSection'
-import type { Catalog, Envelopes, Expense, ExpenseCatalog, ExpenseSummary, PhaseEnvelope, ProjectBudget, ProjectChoice, ProjectInvoice, TimeEntry } from '@/time_entries/types'
+import type { Catalog, Envelopes, Expense, ExpenseCatalog, ExpenseSummary, PhaseEnvelope, ProjectBudget, ProjectChoice, ProjectInvoice, StepToInvoice, TimeEntry } from '@/time_entries/types'
 import type { CurrentUser } from '@/types'
 import type { SketchGeometry } from '@/types/myMaps'
 
@@ -38,6 +38,7 @@ type Props = {
   expenseCatalog?: ExpenseCatalog
   budget?: ProjectBudget
   invoices?: ProjectInvoice[]
+  stepsToInvoice?: StepToInvoice[]
   sharedWithClient?: boolean
   hasViewers?: boolean
 }
@@ -55,7 +56,7 @@ export default function ProjectTime(props: Props) {
   // Several people on the project: their hours, expenses, invoices and budget arrive here.
   useMapActivity(map.id, 'time', currentUser.id, (batch) => {
     if (batch.others.length > 0 || batch.reconnected) {
-      router.reload({ only: ['envelopes', 'entries', 'me', 'budget', 'invoices', 'expenses', 'expenseSummary', 'sharedWithClient'] })
+      router.reload({ only: ['envelopes', 'entries', 'me', 'budget', 'invoices', 'stepsToInvoice', 'expenses', 'expenseSummary', 'sharedWithClient'] })
     }
   })
 
@@ -72,7 +73,7 @@ export default function ProjectTime(props: Props) {
   const { envelopes, entries, me, catalog, today } = props
   const reload = () => router.reload({ only: ['envelopes', 'entries', 'me', 'billToSuggestions', 'budget'] })
   const reloadExpenses = () => router.reload({ only: ['expenses', 'expenseSummary', 'sharedWithClient', 'budget'] })
-  const reloadBudget = () => router.reload({ only: ['budget', 'invoices'] })
+  const reloadBudget = () => router.reload({ only: ['budget', 'invoices', 'stepsToInvoice'] })
   const overHours = Object.fromEntries(envelopes.phases.map((p) => [p.key, p.overHours]))
   const shown = envelopes.phases.filter((p) => p.envelopeHours != null || p.hours > 0)
 
@@ -145,7 +146,7 @@ export default function ProjectTime(props: Props) {
       </section>
 
       {props.budget && props.invoices && (
-        <BudgetSection mapId={map.id} budget={props.budget} invoices={props.invoices} today={today} canWrite={!!props.canWrite} onChanged={reloadBudget} />
+        <BudgetSection mapId={map.id} budget={props.budget} invoices={props.invoices} steps={props.stepsToInvoice ?? []} today={today} canWrite={!!props.canWrite} onChanged={reloadBudget} />
       )}
 
       {!props.canWrite && (

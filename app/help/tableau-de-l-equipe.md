@@ -69,6 +69,7 @@ Les douze mois à venir, projet par projet, avec la fenêtre de plantation à ra
 - Fais **glisser** une étape pour la déplacer, tire un de ses **bords** pour l'étendre. Le pas est la semaine.
 - Au clavier, les flèches déplacent l'étape d'une semaine ; avec Maj, elles l'allongent ou la raccourcissent.
 - Clique sur une étape pour la renommer, changer ses dates ou la retirer ; « Ajouter une étape » en pose une nouvelle.
+- Remplis **À facturer à la fin** si la fin de l'étape déclenche une facture : le montant se place dans [les rentrées à venir](/help/situation-financiere), au mois de la date de fin. Seule l'équipe le voit.
 
 ### Le prévisionnel
 

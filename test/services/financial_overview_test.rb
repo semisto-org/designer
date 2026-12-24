@@ -140,4 +140,71 @@ class FinancialOverviewTest < ActiveSupport::TestCase
     assert_nil overview.own_hours
     assert_equal [ nil, @team.id ], FinancialOverview.scopes_for(@michael).map { _1[:id] }
   end
+
+  def step(map = @map, cents: 100_000, starts_on: Date.current, due_on: Date.current + 40, **attributes)
+    SeasonSteps.create!(map, { step_kind: "design", title: "Pré-design", starts_on:, due_on:, invoice_cents: cents, **attributes }, by: @michael)
+  end
+
+  test "a step brings its amount in the month it ends, and its payment a month later" do
+    travel_to Date.new(2027, 1, 10) do
+      @map.update!(budget_overrides: { "services" => 300_000 })
+      step(cents: 120_000, due_on: Date.new(2027, 3, 20))
+      step(cents: 50_000, title: "Offre en attente", due_on: Date.new(2027, 3, 5), forecast: true)
+      forecast = overview.forecast
+      assert_equal %w[2027-01 2027-02 2027-03 2027-04 2027-05 2027-06], forecast.months.pluck(:month)
+      march, april = forecast.months.values_at(2, 3)
+      assert_equal [ 120_000, 50_000, 0 ], march.values_at(:signedCents, :pencilledCents, :receivedSignedCents)
+      assert_equal [ 0, 120_000, 50_000 ], april.values_at(:signedCents, :receivedSignedCents, :receivedPencilledCents)
+      assert_equal [ 120_000, 50_000, 0 ], forecast.totals.values_at(:signedCents, :pencilledCents, :laterCents)
+      # What no step dates yet: 3 000 € of budget, 1 200 € planned.
+      assert_equal [ @map.id, 180_000 ], forecast.undated.sole.values_at(:mapId, :amountCents)
+    end
+  end
+
+  test "moving a step moves its money, and beyond six months it waits under « plus tard »" do
+    planned = step(due_on: Date.current + 10)
+    assert_equal 100_000, overview.forecast.totals[:signedCents]
+    planned.update!(due_on: Date.current + 300)
+    assert_equal [ 0, 100_000 ], overview.forecast.totals.values_at(:signedCents, :laterCents)
+  end
+
+  test "an invoice sent and not paid is expected a month after it left, or now when it is late" do
+    travel_to Date.new(2027, 1, 10) do
+      invoice(services_cents: 40_000, issued_on: Date.new(2026, 11, 1))
+      invoice(services_cents: 10_000, issued_on: Date.new(2027, 1, 8))
+      assert_equal [ 40_000, 10_000 ], overview.forecast.months.first(2).pluck(:receivedSentCents)
+    end
+  end
+
+  test "a step past its end is worth talking about; finished, it can be invoiced" do
+    @map.update!(budget_overrides: { "services" => 300_000 })
+    late = step(cents: 120_000, starts_on: Date.current - 40, due_on: Date.current - 5)
+    assert_equal [ 120_000, "Pré-design", 5, late.id ], findings("step_late").sole.values_at(:amountCents, :title, :days, :stepId)
+    assert overview.forecast.entries.sole[:late]
+    late.update!(completed_at: Time.current)
+    assert_empty findings("step_late")
+    assert_equal [ 120_000, "step_done" ], findings("ready_to_invoice").sole.values_at(:amountCents, :reason)
+    # Pencilled in and past: it waits for new dates, and brings nothing.
+    late.update!(completed_at: nil, forecast: true)
+    assert_empty overview.forecast.entries
+  end
+
+  test "an invoiced step leaves the forecast, named on the invoice or not" do
+    @map.update!(budget_overrides: { "services" => 300_000 })
+    first = step(cents: 100_000, due_on: Date.current + 5)
+    step(cents: 200_000, title: "Design", due_on: Date.current + 60)
+    SeasonSteps::Invoicing.settle(@map, first.id, invoice(services_cents: 90_000))
+    assert_equal [ "Design" ], overview.forecast.entries.pluck(:title)
+    first.reload.update!(project_invoice: nil)
+    # Nothing links them: the steps plan 900 € more than what is left.
+    assert_equal [ 10_000, 200_000 ], overview.forecast.entries.pluck(:amountCents)
+  end
+
+  test "a project without follow-up brings nothing, one on hold is not asked for a date" do
+    @map.update!(budget_overrides: { "services" => 300_000 }, on_hold_since: Date.current)
+    assert_empty overview.forecast.undated
+    step
+    @map.update!(closed_at: Time.current, closed_reason: MapBoard::CLOSED_REASONS.first)
+    assert_empty overview.forecast.entries
+  end
 end

@@ -62,6 +62,10 @@ export default function MapTasks({ map, lists: initialLists, tasks: initialTasks
   const [overdueOnly, setOverdueOnly] = useState(false)
   // ?open=ID (from « Tâches » across maps) opens that task at once.
   const [openId, setOpenId] = useState<number | null>(() => (typeof window === 'undefined' ? null : Number(new URLSearchParams(window.location.search).get('open')) || null))
+  // ?step=ID (from « Situation financière ») opens that season step.
+  // Read from Inertia's page: after a link, the address bar changes only once this has rendered.
+  const { url } = usePage()
+  const [openStepId] = useState(() => Number(new URLSearchParams(url.split('?')[1] ?? '').get('step')) || null)
   const [newList, setNewList] = useState(false)
   const [dragId, setDragId] = useState<number | null>(null)
   // The frieze's « Gestion » lane: dated tasks by phase, or one lane per list.
@@ -202,6 +206,7 @@ export default function MapTasks({ map, lists: initialLists, tasks: initialTasks
       api={stepApi}
       notify={(message, tone) => toast(message, { tone: tone === 'error' ? 'error' : 'success' })}
       canEdit={canEdit}
+      openStepId={openStepId}
       frame={({ add, body, hasSteps }) => (
         <section aria-labelledby="season-frieze-title" className="space-y-3">
           <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">

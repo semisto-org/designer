@@ -1,4 +1,4 @@
-import { CircleAlert, Clock, FileClock, FilePlus2, Gauge, Scale, Sprout, Wallet, type LucideIcon } from 'lucide-react'
+import { CalendarClock, CircleAlert, Clock, FileClock, FilePlus2, Gauge, Scale, Sprout, Wallet, type LucideIcon } from 'lucide-react'
 import { tf } from '@/lib/content'
 import { formatNumber } from '@/lib/i18n'
 import { formatEuros, formatHours } from '@/time_entries/format'
@@ -9,6 +9,7 @@ import type { Finding, FindingType } from './types'
 export const findingLook: Record<FindingType, { icon: LucideIcon; tone: PillTone }> = {
   unpaid_late: { icon: FileClock, tone: 'clay' },
   ready_to_invoice: { icon: FilePlus2, tone: 'humus' },
+  step_late: { icon: CalendarClock, tone: 'humus' },
   over_spent: { icon: Wallet, tone: 'clay' },
   over_hours: { icon: Clock, tone: 'clay' },
   over_invoiced: { icon: CircleAlert, tone: 'humus' },
@@ -28,7 +29,9 @@ export function findingText(finding: Finding): string {
     case 'ready_to_invoice':
       if (finding.reason === 'completed') return tf('financial_overview.findings.ready_completed', { amount })
       if (finding.reason === 'design_over') return tf('financial_overview.findings.ready_design_over', { amount })
+      if (finding.reason === 'step_done') return tf('financial_overview.findings.ready_step_done', { amount })
       return tf('financial_overview.findings.ready_bought', { amount })
+    case 'step_late': return tf('financial_overview.findings.step_late', { count: finding.count ?? 1, title: finding.title ?? '', days: finding.days ?? 0, amount })
     case 'over_spent': return tf('financial_overview.findings.over_spent', { item, amount })
     case 'over_hours': return tf('financial_overview.findings.over_hours', { item, hours })
     case 'over_invoiced': return tf('financial_overview.findings.over_invoiced', { item, amount })

@@ -16,6 +16,7 @@ module Maps
     def create
       invoice = @map.project_invoices.new(invoice_params.merge(user: Current.user, source: "web"))
       if invoice.save
+        SeasonSteps::Invoicing.settle(@map, params.dig(:invoice, :season_step_id), invoice)
         render json: { invoice: json(invoice) }, status: :created
       else
         render_errors invoice

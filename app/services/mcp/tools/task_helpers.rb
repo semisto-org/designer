@@ -34,9 +34,22 @@ module Mcp
 
         # A season step of the team board (design, site, plant) spans
         # starts_on to due_on; forecast: pencilled in, not confirmed yet.
+        # What it brings in when it ends is for the project's team only.
         def season_step_json(task)
           return nil unless task.step_kind
-          { kind: task.step_kind, starts_on: task.starts_on&.iso8601, ends_on: task.due_on&.iso8601, forecast: task.forecast }
+          { kind: task.step_kind, starts_on: task.starts_on&.iso8601, ends_on: task.due_on&.iso8601, forecast: task.forecast,
+            **(invoicing?(task.map) ? { to_invoice_eur: GetProjectBudget.euros(task.invoice_cents), invoiced: task.project_invoice_id && true }.compact : {}) }
+        end
+
+        # Whether this person reads and sets the amounts of the season steps.
+        def invoicing?(map)
+          (@invoicing ||= {}).fetch(map.id) { @invoicing[map.id] = SeasonSteps::Invoicing.for?(map, user) }
+        end
+
+        # The amount to invoice at the end of a step, in cents; nil clears it.
+        def invoice_cents(map, euros)
+          raise Invalid, t("task_errors.no_invoicing") unless invoicing?(map)
+          euros && (euros.to_f * 100).round
         end
 
         # A date given as YYYY-MM-DD for a season step's start, or an error.

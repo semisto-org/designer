@@ -7,6 +7,7 @@ import { ButtonLink } from '@/components/ui/Button'
 import { ChipButton } from '@/components/ui/ChipButton'
 import { CompanionEmpty } from '@/components/ui/Companion'
 import { Findings } from '@/financial_overview/Findings'
+import { Forecast } from '@/financial_overview/Forecast'
 import { MonthsChart } from '@/financial_overview/MonthsChart'
 import { listed, ProjectList, type ListState } from '@/financial_overview/ProjectList'
 import { ProjectSheet } from '@/financial_overview/ProjectSheet'
@@ -27,8 +28,9 @@ const pathOf = (id: number | null) => (id == null ? '/financial-overview' : `/te
 /**
  * « Situation financière »: every project's money on one page, read from
  * top to bottom at a team meeting, or alone by a freelance designer. Four
- * figures, what to talk about, then project by project. Nothing is entered
- * here: it all comes from each project's « Temps et dépenses ».
+ * figures, what to talk about, the months ahead, then project by project.
+ * Nothing is entered here: it all comes from each project's « Temps et
+ * dépenses » and its season steps.
  */
 export default function FinancialOverview({ team, scopes, overview }: Props) {
   return (
@@ -56,7 +58,7 @@ export default function FinancialOverview({ team, scopes, overview }: Props) {
           </nav>
         )}
       </header>
-      {overview ? <Content key={team?.id ?? 'own'} overview={overview} team={team != null} /> : (
+      {overview ? <Content key={team?.id ?? 'own'} overview={overview} teamId={team?.id ?? null} /> : (
         <CompanionEmpty
           title={tf('financial_overview.locked.title')} why={tf('financial_overview.locked.why')}
           action={<ButtonLink href={plansHref({ plan: 'atelier', returnTo: pathOf(team?.id ?? null) })}>{t('financial_overview.locked.action')}</ButtonLink>}
@@ -66,7 +68,7 @@ export default function FinancialOverview({ team, scopes, overview }: Props) {
   )
 }
 
-function Content({ overview, team }: { overview: Overview; team: boolean }) {
+function Content({ overview, teamId }: { overview: Overview; teamId: number | null }) {
   const { projects, findings, pendingOffers, ownHours } = overview
   const [openId, setOpenId] = useState<number | null>(null)
   const [list, setList] = useState<ListState>({ show: 'current', column: 'left', asc: false })
@@ -89,7 +91,7 @@ function Content({ overview, team }: { overview: Overview; team: boolean }) {
     </p>
   )
 
-  if (projects.length === 0 && pendingOffers.length === 0) {
+  if (projects.length === 0 && pendingOffers.length === 0 && overview.forecast.entries.length === 0) {
     return (
       <>
         {hours}
@@ -101,7 +103,8 @@ function Content({ overview, team }: { overview: Overview; team: boolean }) {
     <>
       <Figures overview={overview} />
       {hours}
-      <Findings findings={findings} team={team} onOpen={open} />
+      <Findings findings={findings} team={teamId != null} onOpen={open} />
+      <Forecast forecast={overview.forecast} boardHref={teamId ? `/teams/${teamId}/board#board-season` : '/maps'} />
       <ProjectList overview={overview} rows={rows} state={list} onState={setList} onOpen={open} />
       {pendingOffers.length > 0 && <PendingOffers offers={pendingOffers} />}
       <MonthsChart overview={overview} />

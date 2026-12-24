@@ -114,6 +114,18 @@ export type ProjectBudget = {
   totals: { budgetCents: number | null; invoicedCents: number; vatCents: number; leftToInvoiceCents: number | null; paidCents: number; unpaidCents: number; invoices: number }
 }
 
+/** A season step whose amount waits for its invoice (SeasonSteps::Invoicing#steps_json). */
+export type StepToInvoice = {
+  id: number
+  title: string
+  kind: 'design' | 'site' | 'plant'
+  dueOn: string
+  done: boolean
+  amountCents: number
+  /** Its amount split over the items the budget has room for. */
+  items: Partial<Record<BudgetItemKey, number>>
+}
+
 export type ProjectInvoice = {
   id: number
   mapId: number

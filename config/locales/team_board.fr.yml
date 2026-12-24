@@ -289,6 +289,16 @@ fr:
       confirm: "Confirmer l'étape"
       confirmed: "Étape confirmée."
       forecast_note: "Prévisionnel : à confirmer quand l'offre est signée."
+      to_invoice: "À facturer à la fin (€ hors TVA)"
+      to_invoice_hint: "Facultatif. Le montant apparaît au mois de la date de fin dans « Situation financière ». Seule l'équipe le voit."
+      to_invoice_error: "Écris un montant, par exemple 1250,50."
+      invoiced: "Étape facturée : %{amount}, facture %{number}."
+      amounts:
+        pre_design: "Solde du pré-design"
+        design: "Solde du design"
+        plants: "Plantes"
+        implementation: "Mise en œuvre"
+        rest: "Tout ce qui reste"
     steps:
       design: "Design"
       site: "Chantier"

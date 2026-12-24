@@ -10,7 +10,13 @@ module SeasonSteps
   PLANTING_CLOSES = [ 2, -1 ].freeze
   PERMITTED = %i[title step_kind starts_on due_on forecast].freeze
 
+  # What only the project's team reads and sets (Invoicing).
+  TEAM_ONLY = %i[invoice_cents].freeze
+
   module_function
+
+  # What `user` may set on the steps of `map`.
+  def permitted(map, user) = Invoicing.for?(map, user) ? PERMITTED + TEAM_ONLY : PERMITTED
 
   # This season's or the coming season's planting window.
   def window(today = Date.current)
@@ -45,7 +51,7 @@ module SeasonSteps
 
   # Adds a step to `map`, in its season list; an empty name takes the kind's.
   def create!(map, attrs, by:)
-    attrs = attrs.to_h.symbolize_keys.slice(*PERMITTED)
+    attrs = attrs.to_h.symbolize_keys.slice(*PERMITTED, *TEAM_ONLY)
     kind = attrs[:step_kind].to_s
     title = attrs[:title].presence || I18n.t("team_board.steps.#{kind}", default: kind)
     TaskList.season!(map, by:).tasks.create!(attrs.merge(map:, created_by: by, title:))

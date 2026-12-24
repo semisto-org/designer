@@ -69,6 +69,7 @@ De twaalf komende maanden, project per project, met het plantvenster voor wortel
 - **Sleep** een stap om hem te verplaatsen, trek aan een van zijn **randen** om hem te verlengen. De stapgrootte is een week.
 - Met het toetsenbord verplaatsen de pijltjes de stap met een week; met Shift verlengen of verkorten ze hem.
 - Klik op een stap om hem te hernoemen, zijn data te wijzigen of hem te verwijderen; « Een stap toevoegen » zet een nieuwe.
+- Vul **Te factureren op het einde** in als het einde van de stap een factuur oplevert: het bedrag komt bij [wat er nog binnenkomt](/help/situation-financiere), in de maand van de einddatum. Alleen het team ziet het.
 
 ### De prognose
 

@@ -286,6 +286,16 @@ nl:
       confirm: De stap bevestigen
       confirmed: Stap bevestigd.
       forecast_note: "Prognose: te bevestigen als de offerte ondertekend is."
+      to_invoice: "Te factureren op het einde (€ excl. btw)"
+      to_invoice_hint: "Optioneel. Het bedrag verschijnt in de maand van de einddatum in « Financiële situatie ». Alleen het team ziet het."
+      to_invoice_error: "Schrijf een bedrag, bijvoorbeeld 1250,50."
+      invoiced: "Stap gefactureerd: %{amount}, factuur %{number}."
+      amounts:
+        pre_design: "Saldo van het pre-design"
+        design: "Saldo van het ontwerp"
+        plants: "Planten"
+        implementation: "Uitvoering"
+        rest: "Alles wat overblijft"
     steps:
       design: Ontwerp
       site: Aanleg

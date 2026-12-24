@@ -36,7 +36,8 @@ module Mcp
                   properties: {
                     kind: { type: "string", enum: Task::STEP_KINDS, description: :season_step_kind },
                     starts_on: { type: "string", format: "date", description: :season_step_starts_on },
-                    forecast: { type: "boolean", description: :season_step_forecast }
+                    forecast: { type: "boolean", description: :season_step_forecast },
+                    to_invoice_eur: { type: "number", exclusiveMinimum: 0, maximum: ProjectInvoice::MAX_CENTS / 100, description: :season_step_to_invoice }
                   }
                 },
                 tags: {
@@ -93,6 +94,7 @@ module Mcp
             task.step_kind = step["kind"]
             task.starts_on = parse_starts_on(step["starts_on"])
             task.forecast = step.fetch("forecast", true)
+            task.invoice_cents = invoice_cents(map, step["to_invoice_eur"]) if step.key?("to_invoice_eur")
           end
           task
         end

@@ -4,7 +4,7 @@ class FinancialOverview
   # worth talking about.
   class Project
     # The findings, the most pressing first.
-    FINDINGS = %w[unpaid_late ready_to_invoice over_spent over_hours over_invoiced no_budget near_envelope low_hourly plants_left].freeze
+    FINDINGS = %w[unpaid_late ready_to_invoice step_late over_spent over_hours over_invoiced no_budget near_envelope low_hourly plants_left].freeze
     # An invoice without a payment is worth a call after a month.
     LATE_DAYS = 30
     # Under this, « tu peux déjà facturer » is noise.
@@ -17,8 +17,10 @@ class FinancialOverview
 
     attr_reader :map, :today
 
-    def initialize(map, invoices:, expenses:, entries:, version:, today:)
+    # `steps`: the season steps with an amount not invoiced yet (Task.to_invoice).
+    def initialize(map, invoices:, expenses:, entries:, version:, today:, steps: [])
       @map = map
+      @steps = steps.sort_by { [ _1.due_on, _1.id ] }
       @invoices = invoices
       @entries = entries
       @expenses = expenses
@@ -40,8 +42,8 @@ class FinancialOverview
         end
     end
 
-    # Nothing budgeted, invoiced, bought nor worked.
-    def blank? = @invoices.empty? && @entries.empty? && @expenses.empty? && budget_totals[:budgetCents].to_i.zero?
+    # Nothing budgeted, invoiced, bought, worked nor signed.
+    def blank? = @steps.all?(&:forecast) && @invoices.empty? && @entries.empty? && @expenses.empty? && budget_totals[:budgetCents].to_i.zero?
 
     # Over, with nothing left to invoice nor to be paid.
     def done? = (map.closed? || phase == "completed") && unpaid.empty? && left_cents.to_i.zero?
@@ -53,10 +55,36 @@ class FinancialOverview
     def spent_cents = items.sum { _1[:spentCents].to_i }
     def hours = (@entries.sum(&:minutes) / 60.0).round(2)
 
-    # What can be invoiced today, never beyond what is left of the project.
+    # What can be invoiced today, never beyond what is left of the project:
+    # what the phase and the purchases say, or the steps already finished.
     def ready_cents
-      return 0 if left_cents.to_i.zero?
-      [ items.sum { ready_for(_1) }, left_cents ].min
+      return finished_cents if left_cents.nil?
+      [ [ items.sum { ready_for(_1) }, finished_cents ].max, left_cents ].min
+    end
+
+    # The season steps still to invoice, with their amount, the earliest
+    # first. An invoice recorded without naming its step is taken off the
+    # earliest ones when the steps plan more than the budget has left.
+    def planned
+      @planned ||= if map.closed?
+        []
+      else
+        signed, pencilled = @steps.partition { !_1.forecast }
+        extra = left_cents ? [ signed.sum(&:invoice_cents) - left_cents, unnamed_invoices_cents ].min.clamp(0..) : 0
+        signed.filter_map do |step|
+          off = [ extra, step.invoice_cents ].min
+          extra -= off
+          [ step, step.invoice_cents - off ] if step.invoice_cents > off
+        end + pencilled.map { [ _1, _1.invoice_cents ] }
+      end
+    end
+
+    # Left to invoice on a project under way, neither planned by a step nor
+    # already invoiceable: money without a date.
+    def undated_cents
+      return 0 if left_cents.nil? || map.on_hold? || map.archived?
+      waiting = signed_steps.reject { |step, _| step.done? }.sum { |_, cents| cents }
+      (left_cents - ready_cents - waiting).clamp(0..)
     end
 
     def services = items.first
@@ -74,7 +102,7 @@ class FinancialOverview
     def findings(average_hourly_cents: nil)
       return [] if done?
       list = [ unpaid_finding ]
-      list += [ ready_finding, *item_findings, no_budget_finding, hourly_finding(average_hourly_cents), plants_finding ] unless map.closed?
+      list += [ ready_finding, step_late_finding, *item_findings, no_budget_finding, hourly_finding(average_hourly_cents), plants_finding ] unless map.closed?
       list.compact.map { { mapId: map.id, name: map.name, **_1 } }
     end
 
@@ -94,6 +122,10 @@ class FinancialOverview
       def reached?(key) = MapBoard::PHASES.index(phase) >= MapBoard::PHASES.index(key)
       def days_since(invoice) = [ (today - invoice.issued_on).to_i, 0 ].max
 
+      def signed_steps = planned.reject { |step, _| step.forecast }
+      def finished_cents = signed_steps.select { |step, _| step.done? }.sum { |_, cents| cents }
+      def unnamed_invoices_cents = @invoices.reject { _1.season_steps.any? }.sum(&:amount_cents)
+
       def ready_for(item)
         left = item[:leftToInvoiceCents].to_i
         return left if reached?(FINISHED_FROM.fetch(item[:key]))
@@ -108,8 +140,17 @@ class FinancialOverview
 
       def ready_finding
         return if ready_cents < READY_FLOOR_CENTS
-        reason = reached?("completed") ? "completed" : (reached?("implementation") && services[:leftToInvoiceCents].to_i.positive? ? "design_over" : "bought")
+        reason = reached?("completed") ? "completed" : (reached?("implementation") && services[:leftToInvoiceCents].to_i.positive? ? "design_over" : (finished_cents.positive? ? "step_done" : "bought"))
         { type: "ready_to_invoice", amountCents: ready_cents, reason: }
+      end
+
+      # The end of a step has passed and its amount waits: invoice it, or
+      # give the step a new date.
+      def step_late_finding
+        late = signed_steps.select { |step, _| !step.done? && step.due_on < today }
+        return if late.empty?
+        step = late.first.first
+        { type: "step_late", amountCents: late.sum { |_, cents| cents }, count: late.size, title: step.title, stepId: step.id, days: (today - step.due_on).to_i }
       end
 
       def item_findings

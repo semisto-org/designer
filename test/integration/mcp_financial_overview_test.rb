@@ -33,4 +33,38 @@ class McpFinancialOverviewTest < ActionDispatch::IntegrationTest
     assert error
     assert_match "team_id", text.to_s
   end
+
+  test "the AI dates an amount on a season step, reads the months ahead, moves it and settles it with its invoice" do
+    token = personal_token(users(:bob))
+    ends_on = Date.current.beginning_of_month >> 2
+    data, error = call_tool(token, "create_tasks", { map_id: @map.id, tasks: [
+      { title: "Pré-design", due_on: ends_on.iso8601, season_step: { kind: "design", starts_on: Date.current.iso8601, forecast: false, to_invoice_eur: 599.5 } }
+    ] })
+    refute error, data
+    task = data["created"].sole
+    assert_equal 599.5, task.dig("season_step", "to_invoice_eur")
+
+    forecast = call_tool(token, "get_financial_overview", { team_id: @team.id }).first["forecast"]
+    assert_equal [ task["id"], 599.5, ends_on.iso8601 ], forecast["steps"].sole.values_at("task_id", "amount_eur", "invoice_on")
+    assert_equal 599.5, forecast["months"][2]["signed_eur"]
+    assert_empty forecast["without_date"]
+
+    data, error = call_tool(token, "update_tasks", { map_id: @map.id, tasks: [ { task_id: task["id"], to_invoice_eur: 500 } ] })
+    refute error, data
+    assert_equal 50_000, Task.find(task["id"]).invoice_cents
+
+    invoice = { map_id: @map.id, number: "2027-01", issued_on: Date.current.iso8601, items_eur: { services: 500 }, season_step_id: task["id"] }
+    data, error = call_tool(token, "record_client_invoices", { invoices: [ invoice ] })
+    refute error, data
+    assert_empty call_tool(token, "get_financial_overview", { team_id: @team.id }).first.dig("forecast", "steps")
+    _, error = call_tool(token, "record_client_invoices", { invoices: [ invoice.merge(number: "2027-02") ] })
+    assert error, "a step is invoiced once"
+  end
+
+  test "a viewer's AI reads the season step without its amount" do
+    SeasonSteps.create!(@map, { step_kind: "design", starts_on: Date.current, due_on: Date.current + 14, invoice_cents: 90_000 }, by: users(:michael))
+    data, error = call_tool(personal_token(users(:alice)), "list_tasks", { map_id: @map.id })
+    refute error, data
+    refute data["tasks"].sole["season_step"].key?("to_invoice_eur")
+  end
 end
