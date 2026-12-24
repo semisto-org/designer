@@ -148,7 +148,7 @@ export function StormPlayer({ territoryId, storm, canEdit, detail, bbox, start, 
       {works && (
         <div role="group" aria-label={s('planted.choice')} className="flex flex-wrap gap-1.5">
           <ChipButton className="text-base" pressed={!planted} onClick={() => setPlanted(false)}>{s('planted.without')}</ChipButton>
-          <ChipButton className="text-base" tone="leaf" pressed={planted} icon={<Sprout aria-hidden />} onClick={() => { setPlanted(true); setSeen(false) }}>{s('planted.with')}</ChipButton>
+          <ChipButton className="text-base" pressed={planted} icon={<Sprout aria-hidden />} onClick={() => { setPlanted(true); setSeen(false) }}>{s('planted.with')}</ChipButton>
         </div>
       )}
 

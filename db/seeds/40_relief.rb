@@ -83,24 +83,25 @@ if (wallonia = Region.find_by(key: "wallonia"))
       },
       # WalOUS 2019: the land as it was before the storm, by the colours of
       # its legend. What soils drink and hold: the relief's own figures;
-      # roughness (Manning): the usual ones of flood models.
+      # roughness (Manning): the usual ones of flood models. Set on cells of
+      # 10 m, the ones a storm runs on: coarser ones give higher peaks.
       "cover" => {
         "url" => "#{spw}/SOL_SOUS_SOL/WAL_OCS_IA__2019/MapServer", "unknown" => "grass", "water" => "water",
         "classes" => {
           "sealed" => { "color" => [ 138, 138, 138 ], "rate" => 1, "storage" => 1, "roughness" => 0.03 },
           "building" => { "color" => [ 202, 15, 15 ], "rate" => 0, "storage" => 0, "roughness" => 0.1 },
-          "rail" => { "color" => [ 78, 78, 78 ], "rate" => 10, "storage" => 30, "roughness" => 0.05 },
-          "bare" => { "color" => [ 208, 208, 208 ], "rate" => 5, "storage" => 25, "roughness" => 0.06 },
+          "rail" => { "color" => [ 78, 78, 78 ], "rate" => 10, "storage" => 30, "roughness" => 0.03 },
+          "bare" => { "color" => [ 208, 208, 208 ], "rate" => 5, "storage" => 25, "roughness" => 0.04 },
           "water" => { "color" => [ 36, 97, 247 ], "rate" => 0, "storage" => 0, "roughness" => 0.03 },
-          "crops" => { "color" => [ 255, 255, 155 ], "rate" => 8, "storage" => 40, "roughness" => 0.1 },
-          "grass" => { "color" => [ 233, 255, 190 ], "rate" => 15, "storage" => 50, "roughness" => 0.1 },
-          "conifers" => { "color" => [ 0, 50, 0 ], "rate" => 30, "storage" => 70, "roughness" => 0.2 },
-          "broadleaves" => { "color" => [ 40, 200, 40 ], "rate" => 50, "storage" => 80, "roughness" => 0.2 },
-          "young_conifers" => { "color" => [ 0, 120, 0 ], "rate" => 20, "storage" => 60, "roughness" => 0.2 },
-          "young_broadleaves" => { "color" => [ 183, 232, 176 ], "rate" => 30, "storage" => 60, "roughness" => 0.2 }
+          "crops" => { "color" => [ 255, 255, 155 ], "rate" => 8, "storage" => 40, "roughness" => 0.06 },
+          "grass" => { "color" => [ 233, 255, 190 ], "rate" => 15, "storage" => 50, "roughness" => 0.06 },
+          "conifers" => { "color" => [ 0, 50, 0 ], "rate" => 30, "storage" => 70, "roughness" => 0.12 },
+          "broadleaves" => { "color" => [ 40, 200, 40 ], "rate" => 50, "storage" => 80, "roughness" => 0.12 },
+          "young_conifers" => { "color" => [ 0, 120, 0 ], "rate" => 20, "storage" => 60, "roughness" => 0.12 },
+          "young_broadleaves" => { "color" => [ 183, 232, 176 ], "rate" => 30, "storage" => 60, "roughness" => 0.12 }
         }
       },
-      "soil" => { "percolation_mm_h" => 0.5 },
+      "soil" => { "percolation_mm_h" => 0.2 },
       # The commune planted (Flood::Works). A trench 1 m wide and 0.3 m deep
       # behind a planted bank, as in the design guide « water »; the ground
       # under a hedge drinks like a wood's; a pond of 800 m³ for 8 ha of
@@ -113,7 +114,7 @@ if (wallonia = Region.find_by(key: "wallonia"))
       # drunk, set so that the rivers rise as they were measured to.
       "storms" => {
         "2021-07" => {
-          "from" => "2021-07-15T06:00:00+02:00", "hours" => 54, "free" => 0.3,
+          "from" => "2021-07-15T06:00:00+02:00", "hours" => 54, "free" => 0.2,
           "seen" => { "url" => "#{spw}/EAU/ZONES_INONDEES/MapServer/0" }
         }
       },
