@@ -1,0 +1,29 @@
+# A past storm replayed on a commune's own land (Flood::Build): the rain that
+# was measured, the water worked out hour by hour, and how close that comes
+# to what was seen and measured then.
+class TerritoryStorm < ApplicationRecord
+  include BuiltInBackground
+
+  # The land as it was, and the same commune planted (Flood::Works).
+  SCENARIOS = %w[as_is planted].freeze
+  validates :storm, presence: true, uniqueness: { scope: %i[territory_id scenario] }
+  validates :scenario, inclusion: { in: SCENARIOS }
+
+  def version = "#{Flood::Build::VERSION}-#{built_at.to_i}"
+
+  # What the page and the AI are told. No measured value is in there
+  # (Providers::RiverGauges says why): shares and gaps only.
+  def state
+    figures = built? ? { built_at: built_at.iso8601, **metadata.slice("from", "hours", "flooded_ha", "most", "surveyed_share", "check", "to_ask", "works", "attribution").symbolize_keys } : {}
+    { **progress_state, **figures }.compact
+  end
+
+  # The hedges of the planted scenario, tile by tile, as the maquette's trees.
+  def plants(tile) = piece("plants/#{tile}")
+
+  # The water of one hour, or what else the pack holds (« top », « seen »).
+  def sheet(name) = piece("sheet/#{name}")
+
+  private
+    def builder = TerritoryStormJob
+end

@@ -19,7 +19,9 @@ import { useMapInstance } from '@/map/MapContext'
 import { MapView } from '@/map/MapView'
 import { installBoundary } from '@/map/layers/boundary'
 import { regionSourceId, syncRegionLayers } from '@/map/layers/region'
+import { deferred } from '@/map/panels/deferred'
 import { DetailedModelCard } from '@/territories/DetailedModelCard'
+import { StormCard } from '@/territories/storm/StormCard'
 import { formatKm2 } from '@/territories/format'
 import { ItemCard } from '@/territories/ItemCard'
 import { ItemForm } from '@/territories/ItemForm'
@@ -31,11 +33,13 @@ import { tabsOnLine } from '@/lib/tabOverflow'
 import { ITEM_LAYER_IDS, installTeamMaps, installTerritoryItems, itemBounds, type MapItem } from '@/territories/layers'
 import { MODEL_EXAGGERATION, NEAR_EXAGGERATION, summerPhoto } from '@/territories/modelView'
 import type { RegionLayerData } from '@/types'
-import type { TerritoryItemKind, TerritoryShowProps } from '@/types/territories'
+import type { Storm, TerritoryItemKind, TerritoryShowProps } from '@/types/territories'
 import { localeTag } from '@/lib/locale'
 
 const TABS: TerritoryItemKind[] = ['actor', 'source', 'expectation', 'basin', 'marker', 'lead', 'request']
 const TAB_KEYS: Record<TerritoryItemKind, string> = { actor: 'actors', source: 'sources', expectation: 'expectations', basin: 'basins', marker: 'markers', lead: 'leads', request: 'requests' }
+// The water and its shaders come when a storm is played.
+const StormPlayer = deferred(() => import('@/territories/storm/StormPlayer').then((module) => ({ default: module.StormPlayer })), 'none')
 const RANK_ORDER = ['soil', 'slow', 'structure']
 
 type Mode = 'act' | 'dossier' | 'present'
@@ -72,12 +76,27 @@ export default function TerritoryShow(props: TerritoryShowProps) {
   const [layersOpen, setLayersOpen] = useState(false)
   // « La maquette »: the commune in relief among its neighbours (?view=model).
   const [model, setModelState] = useState(search.get('view') === 'model' && props.modelTerrain != null)
+  // A past storm over it (?storm=2021-07, and &hour=20 to open on that hour, &planted=1 with hedges and ponds).
+  const [playing, setPlaying] = useState(search.get('storm'))
+  const played = props.storms.find((storm) => storm.storm === playing && storm.sheets) ?? null
+  const [hour, setHour] = useState(search.get('hour') == null ? null : Math.max(0, Number(search.get('hour')) || 0))
+  const address = (change: Record<string, string | null>) => {
+    const url = new URL(window.location.href)
+    for (const [key, value] of Object.entries(change)) value == null ? url.searchParams.delete(key) : url.searchParams.set(key, value)
+    window.history.replaceState(window.history.state, '', url)
+  }
   const setModel = (next: boolean) => {
     setModelState(next)
-    const url = new URL(window.location.href)
-    if (next) url.searchParams.set('view', 'model')
-    else url.searchParams.delete('view')
-    window.history.replaceState(window.history.state, '', url)
+    if (!next) setPlaying(null)
+    address({ view: next ? 'model' : null, ...(next ? {} : { storm: null, hour: null, planted: null }) })
+  }
+  const mapBox = useRef<HTMLDivElement>(null)
+  const play = (storm: string | null) => {
+    setPlaying(storm)
+    setHour(null)
+    address({ storm, hour: null, planted: null })
+    // Asked from the side column, which lies under the map on a phone.
+    if (storm) mapBox.current?.scrollIntoView({ block: 'start' })
   }
   // Down among the houses, the paper's haze lets the distance show.
   const [low, setLow] = useState(false)
@@ -146,9 +165,10 @@ export default function TerritoryShow(props: TerritoryShowProps) {
     <div className="fixed inset-0 flex flex-col overflow-clip overscroll-none bg-loam-100 md:flex-row">
       <Head title={territory.name} />
       <Flash />
-      <div className="relative h-[45dvh] shrink-0 md:h-auto md:min-w-0 md:flex-1">
+      {/* On a phone, the storm's player needs room under the water it shows. */}
+      <div ref={mapBox} className={`relative ${played && model ? 'h-[82dvh]' : 'h-[45dvh]'} shrink-0 md:h-auto md:min-w-0 md:flex-1`}>
         <MapView className="absolute inset-0" center={territory.center} bbox={territory.bbox} smooth={props.detailedModel?.tiles != null} onReady={ready}>
-          <TerritoryLayers {...props} ranks={ranks} openBasin={mode === 'act' ? openBasin : null} selected={selected} onSelect={select} placing={placing} onPlaced={(g) => { placing?.(g); setPlacing(null) }} layersOpen={layersOpen} model={model} />
+          <TerritoryLayers {...props} ranks={ranks} openBasin={mode === 'act' ? openBasin : null} selected={selected} onSelect={select} placing={placing} onPlaced={(g) => { placing?.(g); setPlacing(null) }} layersOpen={layersOpen} model={model} storm={played} hour={hour} planted={search.get('planted') != null} onStormClose={() => play(null)} />
         </MapView>
         <div className="absolute left-2 top-2 z-10 flex gap-2">
           <Link href="/territories" className="inline-flex items-center gap-1 rounded-full bg-white/95 px-3 py-1.5 text-base font-medium text-loam-800 shadow ring-1 ring-loam-200">
@@ -164,7 +184,7 @@ export default function TerritoryShow(props: TerritoryShowProps) {
         </div>
         {/* The far side of the tilted land fades into the paper's haze. */}
         <div aria-hidden className={clsx('pointer-events-none absolute inset-x-0 top-0 z-[1] h-1/4 bg-gradient-to-b from-loam-100 to-transparent transition-opacity duration-700', !model ? 'opacity-0' : low ? 'opacity-25' : 'opacity-80')} />
-        {model && !placing && (
+        {model && !placing && !played && (
           <div className="absolute bottom-16 right-2 z-10 hidden max-w-sm gap-3 rounded-2xl bg-white/90 px-4 py-3 text-base text-loam-700 shadow ring-1 ring-loam-200 md:grid">
             <p>
               {props.detailedModel?.tiles
@@ -172,9 +192,10 @@ export default function TerritoryShow(props: TerritoryShowProps) {
                 : t('territories.show.model.note', { factor: MODEL_EXAGGERATION.toLocaleString(localeTag()) })}
             </p>
             {props.detailedModel && <DetailedModelCard territoryId={territory.id} model={props.detailedModel} canEdit={canEdit && !territory.archived} />}
+            {props.storms.map((storm) => <StormCard key={storm.storm} territoryId={territory.id} storm={storm} canEdit={canEdit && !territory.archived} onPlay={() => play(storm.storm)} />)}
           </div>
         )}
-        {!placing && (
+        {!placing && !(model && played) && (
           <TerritoryMapLegend key={model ? 'model' : 'plan'} model={model} detailed={props.detailedModel?.tiles != null}
             leads={items.some((item) => item.kind === 'lead' && item.geometry)}
             priorities={items.filter((item) => item.kind === 'basin' && item.geometry).map((item) => props.summary.basinPriorities[String(item.id)] ?? 'none')}
@@ -434,7 +455,7 @@ function ResearchGrid({ territory, researchGrid }: TerritoryShowProps) {
 }
 
 /** The commune on the map: the region's layers, its boundary, the team's maps and the dossier. */
-function TerritoryLayers({ territory, items, layers, teamMaps, summary, ranks, openBasin, selected, onSelect, placing, onPlaced, layersOpen, model, modelTerrain, detailedModel }: TerritoryShowProps & {
+function TerritoryLayers({ territory, items, layers, teamMaps, summary, ranks, openBasin, selected, onSelect, placing, onPlaced, layersOpen, model, modelTerrain, detailedModel, storm, hour, planted, onStormClose, canEdit }: TerritoryShowProps & {
   ranks: Map<number, number>
   openBasin: number | null
   selected: number | null
@@ -443,6 +464,10 @@ function TerritoryLayers({ territory, items, layers, teamMaps, summary, ranks, o
   onPlaced: (g: Geometry) => void
   layersOpen: boolean
   model: boolean
+  storm: Storm | null
+  hour: number | null
+  planted: boolean
+  onStormClose: () => void
 }) {
   const instance = useMapInstance()
   const bases = layers.filter((layer) => layer.category === 'base')
@@ -452,7 +477,11 @@ function TerritoryLayers({ territory, items, layers, teamMaps, summary, ranks, o
   const usual = useMemo(() => (photos.find((l) => l.options.default === true) ?? photos[photos.length - 1] ?? bases[0])?.key ?? null, [layers]) // eslint-disable-line react-hooks/exhaustive-deps
   // The maquette opens on the woods in leaf, unless someone picked a photo.
   const base = chosen ?? ((model && summerPhoto(photos)) || usual)
-  const [shown, setShown] = useState<string[]>(() => overlays.filter((l) => l.options.territory_default === true).map((l) => l.key))
+  // Under a storm, the map starts bare: its water is what one looks at.
+  const [read, setRead] = useState({ usually: overlays.filter((l) => l.options.territory_default === true).map((l) => l.key), storm: [] as string[] })
+  const showing = storm ? 'storm' : 'usually'
+  const shown = read[showing]
+  const setShown = (change: (keys: string[]) => string[]) => setRead((r) => ({ ...r, [showing]: change(r[showing]) }))
   const [showTeamMaps, setShowTeamMaps] = useState(true)
 
   useEffect(() => {
@@ -557,7 +586,11 @@ function TerritoryLayers({ territory, items, layers, teamMaps, summary, ranks, o
     instance.getCanvas().style.cursor = placing ? 'crosshair' : ''
   }, [instance, placing])
 
-  if (!layersOpen) return null
+  // The storm that is played stays the one the page came with, as the maquette does.
+  const player = storm && model && modelUp && !placing && detail.current?.tiles
+    ? <StormPlayer key={storm.storm} territoryId={territory.id} storm={storm} canEdit={canEdit && !territory.archived} startPlanted={planted} detail={detail.current} bbox={territory.bbox} start={hour} onClose={onStormClose} />
+    : null
+  if (!layersOpen) return player
   const groups = overlays.reduce<Record<string, RegionLayerData[]>>((acc, layer) => {
     const key = layer.group ?? 'other'
     ;(acc[key] ??= []).push(layer)
@@ -568,36 +601,39 @@ function TerritoryLayers({ territory, items, layers, teamMaps, summary, ranks, o
     return label.startsWith('territories.') ? t('territories.show.map.groups.other') : label
   }
   return (
-    <div className="absolute left-2 top-14 z-10 max-h-[calc(100%-5rem)] w-72 overflow-y-auto rounded-2xl bg-white/95 p-3 text-base shadow-lg ring-1 ring-loam-200">
-      <p className="font-medium text-loam-900">{t('territories.show.map.base')}</p>
-      <Select className="mt-1" value={base ?? ''} onChange={(e) => setBase(e.target.value || null)}>
-        {bases.map((layer) => <option key={layer.key} value={layer.key}>{layer.name}</option>)}
-      </Select>
-      {Object.entries(groups).map(([group, list]) => (
-        <div key={group} className="mt-3">
-          <p className="font-medium text-loam-900">{groupLabel(group)}</p>
-          <div className="mt-1 grid gap-1">
-            {list.map((layer) => (
-              <label key={layer.key} className={clsx('flex items-start gap-2', shown.includes(layer.key) ? 'text-loam-900' : 'text-loam-600')}>
-                <input type="checkbox" className="mt-0.5" checked={shown.includes(layer.key)}
-                  onChange={(e) => setShown((s) => e.target.checked ? [...s, layer.key] : s.filter((k) => k !== layer.key))} />
-                {layer.name}
-              </label>
-            ))}
+    <>
+      {player}
+      <div className="absolute left-2 top-14 z-10 max-h-[calc(100%-5rem)] w-72 overflow-y-auto rounded-2xl bg-white/95 p-3 text-base shadow-lg ring-1 ring-loam-200">
+        <p className="font-medium text-loam-900">{t('territories.show.map.base')}</p>
+        <Select className="mt-1" value={base ?? ''} onChange={(e) => setBase(e.target.value || null)}>
+          {bases.map((layer) => <option key={layer.key} value={layer.key}>{layer.name}</option>)}
+        </Select>
+        {Object.entries(groups).map(([group, list]) => (
+          <div key={group} className="mt-3">
+            <p className="font-medium text-loam-900">{groupLabel(group)}</p>
+            <div className="mt-1 grid gap-1">
+              {list.map((layer) => (
+                <label key={layer.key} className={clsx('flex items-start gap-2', shown.includes(layer.key) ? 'text-loam-900' : 'text-loam-600')}>
+                  <input type="checkbox" className="mt-0.5" checked={shown.includes(layer.key)}
+                    onChange={(e) => setShown((s) => e.target.checked ? [...s, layer.key] : s.filter((k) => k !== layer.key))} />
+                  {layer.name}
+                </label>
+              ))}
+            </div>
           </div>
-        </div>
-      ))}
-      {teamMaps.length > 0 && (
-        <div className="mt-3">
-          <label className="flex items-center gap-2 font-medium text-loam-900">
-            <input type="checkbox" checked={showTeamMaps} onChange={(e) => setShowTeamMaps(e.target.checked)} />
-            {t('territories.show.map.team_maps')}
-          </label>
-          <ul className="mt-1 grid gap-0.5 pl-6">
-            {teamMaps.map((map) => <li key={map.id}><Link href={`/maps/${map.id}`} className="text-prune-700 hover:underline">{map.name}</Link></li>)}
-          </ul>
-        </div>
-      )}
-    </div>
+        ))}
+        {teamMaps.length > 0 && (
+          <div className="mt-3">
+            <label className="flex items-center gap-2 font-medium text-loam-900">
+              <input type="checkbox" checked={showTeamMaps} onChange={(e) => setShowTeamMaps(e.target.checked)} />
+              {t('territories.show.map.team_maps')}
+            </label>
+            <ul className="mt-1 grid gap-0.5 pl-6">
+              {teamMaps.map((map) => <li key={map.id}><Link href={`/maps/${map.id}`} className="text-prune-700 hover:underline">{map.name}</Link></li>)}
+            </ul>
+          </div>
+        )}
+      </div>
+    </>
   )
 }

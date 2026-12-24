@@ -1,0 +1,56 @@
+module Flood
+  # What a region publishes that a past storm can be replayed with (region
+  # setting `flood`): nil where it does not publish enough.
+  #
+  #   gauges      the rain and river gauges (Providers::RiverGauges)
+  #   streams     the official map of the streams: `category` and its
+  #               `widths` (metres), `cover` and its values that mean
+  #               `underground`, `names` and what a `canal` is called (a
+  #               `navigable` one without a name is a canal too)
+  #   cover       the land cover as a picture: `url`, and by class its colour
+  #               there, what its soil drinks (mm/h), can hold (mm), and how
+  #               much it slows the water (Manning); `unknown` and `water`
+  #               name two of them
+  #   soil        `free`: the share of what soils can hold that was still
+  #               free when the storm began, `percolation_mm_h`
+  #   works       what is planted where in the « planted » scenario (Works)
+  #   storms      by key: `from`, `hours`, `seen` (the polygons of what was
+  #               flooded, Providers::MapShapes)
+  class Settings
+    Cover = Data.define(:index, :key, :colour, :rate, :storage, :roughness)
+
+    def self.for(region)
+      values = region&.setting(:flood)
+      values.is_a?(Hash) && values.values_at("gauges", "streams", "cover", "storms").all?(&:present?) && Maquette::Settings.for(region) ? new(values) : nil
+    end
+
+    def initialize(values)
+      @values = values
+    end
+
+    def storms = @values.fetch("storms")
+    def storm(key) = storms.fetch(key)
+    def gauges = @values.fetch("gauges")
+    def streams = @values.fetch("streams")
+    def cover_url = @values.dig("cover", "url")
+    def works = @values["works"]
+    def attribution = @values["attribution"]
+    def percolation = @values.dig("soil", "percolation_mm_h") || 0.5
+    def stream_roughness = streams["roughness"] || 0.04
+
+    # The share of the soils' room still free as a storm begins.
+    def free_share(key) = storm(key)["free"] || @values.dig("soil", "free") || 1
+
+    # Where the picture shows no class; and the class of open water.
+    def unknown_cover = cover_named(@values.dig("cover", "unknown")) || covers.first
+    def water_cover = cover_named(@values.dig("cover", "water"))
+
+    def covers
+      @covers ||= @values.dig("cover", "classes").each_with_index.map do |(key, values), index|
+        Cover.new(index:, key:, colour: values.fetch("color"), rate: values.fetch("rate"), storage: values.fetch("storage"), roughness: values.fetch("roughness"))
+      end
+    end
+
+    def cover_named(key) = covers.find { |cover| cover.key == key }
+  end
+end

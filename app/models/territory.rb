@@ -27,6 +27,8 @@ class Territory < ApplicationRecord
   has_many :detail_terrains, -> { where.not(detail_key: nil) }, class_name: "MapTerrain", dependent: :destroy
   # The commune's detailed model, built on demand (Maquette::Build).
   has_one :model, class_name: "TerritoryModel", dependent: :destroy
+  # Past storms replayed on it (Flood::Build).
+  has_many :storms, class_name: "TerritoryStorm", dependent: :destroy
 
   normalizes :name, with: ->(n) { n.to_s.squish }
   validates :name, presence: true, length: { maximum: NAME_MAX_LENGTH }

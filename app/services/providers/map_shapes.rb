@@ -1,9 +1,10 @@
 # The shapes of an official map where a region publishes them (the buildings
-# and waters of Wallonia's PICC today), for a commune's detailed model.
+# and waters of Wallonia's PICC, its streams, the floods it drew), for a
+# commune's detailed model and the storms replayed on it.
 #
-# Region settings `model.buildings` and `model.waters`: the ArcGIS polygon
-# layer (`url`), what to keep of it (`where`) and the field that says what
-# each shape is (`kind_field`).
+# Region settings `model.buildings`, `model.waters`, `flood.streams`…: the
+# ArcGIS layer (`url`), what to keep of it (`where`) and, for polygons, the
+# field that says what each shape is (`kind_field`).
 module Providers
   class MapShapes
     class Unavailable < StandardError; end
@@ -23,30 +24,41 @@ module Providers
       GeoHttp.ensure_allowed!(@url)
     end
 
-    # Every shape that touches a box, in the box's own coordinates.
+    # Every polygon that touches a box, in the box's own coordinates.
     def within(box, srid:)
-      found = []
-      MAX_PAGES.times do |page|
-        json = page_of(box, srid, page)
-        features = json.fetch("features", [])
-        features.each do |feature|
-          attributes = feature.fetch("attributes")
-          rings = Array(feature.dig("geometry", "rings")).map { |ring| ring.map { |point| point.first(2) } }
-          outlines(rings).each { |own| found << Shape.new(id: attributes["OBJECTID"], kind: attributes[@kind], rings: own) }
-        end
-        return found.uniq unless json["exceededTransferLimit"] && features.any?
+      features(box, srid, [ @kind ].compact).flat_map do |attributes, geometry|
+        rings = Array(geometry["rings"]).map { |ring| ring.map { |point| point.first(2) } }
+        outlines(rings).map { |own| Shape.new(id: attributes["OBJECTID"], kind: attributes[@kind], rings: own) }
+      end.uniq
+    end
+
+    # Every line that touches a box: pairs of what the map says of it
+    # (`fields`) and its points.
+    def lines(box, srid:, fields:)
+      features(box, srid, fields).flat_map do |attributes, geometry|
+        Array(geometry["paths"]).map { |path| [ attributes, path.map { |point| point.first(2) } ] }
       end
-      raise Unavailable, "more than #{MAX_PAGES * PAGE} shapes"
     end
 
     private
-      def page_of(box, srid, page)
+      def features(box, srid, fields)
+        found = []
+        MAX_PAGES.times do |page|
+          json = page_of(box, srid, fields, page)
+          own = json.fetch("features", [])
+          own.each { |feature| found << [ feature.fetch("attributes"), feature["geometry"] || {} ] }
+          return found unless json["exceededTransferLimit"] && own.any?
+        end
+        raise Unavailable, "more than #{MAX_PAGES * PAGE} shapes"
+      end
+
+      def page_of(box, srid, fields, page)
         attempt = 0
         begin
           attempt += 1
           json = JSON.parse(GeoHttp.get("#{@url}/query", timeout: TIMEOUT, breaker: false, params: {
             f: "json", where: @where, geometry: box.join(","), geometryType: "esriGeometryEnvelope", inSR: srid, outSR: srid,
-            outFields: [ "OBJECTID", @kind ].compact.join(","), orderByFields: "OBJECTID", returnGeometry: true, geometryPrecision: 2,
+            outFields: [ "OBJECTID", *fields ].join(","), orderByFields: "OBJECTID", returnGeometry: true, geometryPrecision: 2,
             resultOffset: page * PAGE, resultRecordCount: PAGE
           }).body)
           # ArcGIS says its errors with a 200.

@@ -22,6 +22,12 @@ class Providers::MapShapesTest < ActiveSupport::TestCase
     assert_equal "BAT", found.first.kind
   end
 
+  test "reads lines with what the map says of them" do
+    page(0, [ { attributes: { OBJECTID: 1, NAME: "Senne" }, geometry: { paths: [ [ [ 0, 0, 7 ], [ 5, 5, 6 ] ], [ [ 5, 5 ], [ 9, 9 ] ] ] } } ])
+    found = Providers::MapShapes.new({ "url" => URL }).lines([ 0, 0, 50, 50 ], srid: 3812, fields: %w[NAME])
+    assert_equal [ [ "Senne", [ [ 0, 0 ], [ 5, 5 ] ] ], [ "Senne", [ [ 5, 5 ], [ 9, 9 ] ] ] ], found.map { |attributes, points| [ attributes["NAME"], points ] }
+  end
+
   test "an error said with a 200 is tried again, then raised" do
     stub = stub_request(:get, "#{URL}/query").with(query: hash_including({})).to_return(body: { error: { message: "busy" } }.to_json, headers: { "Content-Type" => "application/json" })
     assert_raises(Providers::MapShapes::Unavailable) do
