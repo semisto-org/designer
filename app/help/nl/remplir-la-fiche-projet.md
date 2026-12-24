@@ -36,6 +36,8 @@ In **Wie** kan elke persoon een telefoonnummer en een e-mailadres achterlaten, m
 
 De laatste sectie is het werk van de ontwerpers: de projectdrager ziet ze niet via zijn privélink. Ze maakt de synthese voor je begint te tekenen: de bestaansreden van het project, de behoeften en functies van de projectdragers en daarna van de plek, en de uitdagingen en troeven met hun oorsprong. De functies die je hier schrijft, komen terecht in het paneel Functies van de kaart: [De functies van de elementen](/help/les-fonctions-des-elements) legt uit hoe je ze aan de elementen van het ontwerp koppelt.
 
+Helemaal onderaan is **Doelen om het succes te meten** de plek voor een tot drie SMART-doelen: wat er veranderd zal zijn, hoe je het nagaat, dankzij wat, aan welke behoefte het beantwoordt en tegen wanneer. Doe de eerste meting nu al, ter plaatse: het aantal regenwormen in één spadesteek, de geoogste kilo's, een foto die je telkens vanaf dezelfde plek maakt. Is de datum daar, meet dan opnieuw en noteer **Hoe ver het staat**. Net als de rest van de analyse staan deze doelen niet op de privélink; ze staan wel in het dossier van de kaart.
+
 ## Het smaakpalet
 
 Een voedselbos moet geven waar je van smult. In **Smaakpalet** voegt elke persoon van het project haar eigen regel toe met **Mijn smaak toevoegen**, kinderen inbegrepen: waar ze dol op is (in het groen), wat ze niet lust (in het rood), haar lievelingsvruchten en haar allergieën. Daarna komen de smaken, wat je met de oogst gaat doen, hoe graag je nieuwe dingen ontdekt en de spreiding van de oogst.

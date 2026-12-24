@@ -48,6 +48,7 @@ Between reading the place and drawing anything, Semisto writes a functional anal
 2. **The people's needs and functions**: what they need (`holder_needs`) and what the place will do for them (`holder_functions`).
 3. **The place's needs and functions**: what the land itself needs to get better (`place_needs`) and what the design will do for it (`place_functions`). Classic permaculture courses survey the land but give it no needs of its own; Semisto treats the place as a party to the project. Keep that.
 4. **Challenges and assets**: what resists and what carries the project, each with where it comes from (`origin`: `people`, `place` or `surroundings`). A challenge of the place (waterlogged soil, a rock plate, the shade of a hedge) is something to go and look at on the land before fixing what depends on it.
+5. **Objectives** (`objectives`, optional): one to three SMART objectives that will tell whether the project succeeded. Each says what will have changed (`name`), how it is measured with today's value (`measure`), what makes it achievable (`means`), the need it answers (`reason`) and by when (`due`, a season and a year). Prefer a measure someone can repeat on the land with their hands and eyes: worms in a spadeful, kilos picked, days the water stands, a photo from the same spot. When today's value is unknown, propose going out to take it instead of inventing it. `outcome` is for the people to fill once they have looked: leave it out.
 
 How to write it well:
 
