@@ -49,6 +49,9 @@ const MODES: Mode[] = ['act', 'dossier', 'present']
  * « Le dossier » is the team's background work, kind by kind. « Présenter »
  * gathers what is printed or handed over.
  */
+/** Beyond this zoom, the maquette is seen from among its villages. */
+const LOW_ZOOM = 14.5
+
 /** On a phone the map's sources cover its legend: shown first, then folded under their « i », as dragging the map does. */
 function foldSources(map: MapLibreMap) {
   if (map.getContainer().clientWidth >= 640) return
@@ -76,6 +79,12 @@ export default function TerritoryShow(props: TerritoryShowProps) {
     else url.searchParams.delete('view')
     window.history.replaceState(window.history.state, '', url)
   }
+  // Down among the houses, the paper's haze lets the distance show.
+  const [low, setLow] = useState(false)
+  const ready = useCallback((map: MapLibreMap) => {
+    foldSources(map)
+    map.on('zoom', () => setLow(map.getZoom() > LOW_ZOOM))
+  }, [])
   const panel = useRef<HTMLElement>(null)
 
   const setMode = (next: Mode) => {
@@ -138,7 +147,7 @@ export default function TerritoryShow(props: TerritoryShowProps) {
       <Head title={territory.name} />
       <Flash />
       <div className="relative h-[45dvh] shrink-0 md:h-auto md:min-w-0 md:flex-1">
-        <MapView className="absolute inset-0" center={territory.center} bbox={territory.bbox} smooth={props.detailedModel?.tiles != null} onReady={foldSources}>
+        <MapView className="absolute inset-0" center={territory.center} bbox={territory.bbox} smooth={props.detailedModel?.tiles != null} onReady={ready}>
           <TerritoryLayers {...props} ranks={ranks} openBasin={mode === 'act' ? openBasin : null} selected={selected} onSelect={select} placing={placing} onPlaced={(g) => { placing?.(g); setPlacing(null) }} layersOpen={layersOpen} model={model} />
         </MapView>
         <div className="absolute left-2 top-2 z-10 flex gap-2">
@@ -154,7 +163,7 @@ export default function TerritoryShow(props: TerritoryShowProps) {
           )}
         </div>
         {/* The far side of the tilted land fades into the paper's haze. */}
-        <div aria-hidden className={clsx('pointer-events-none absolute inset-x-0 top-0 z-[1] h-1/4 bg-gradient-to-b from-loam-100 to-transparent transition-opacity duration-700', model ? 'opacity-80' : 'opacity-0')} />
+        <div aria-hidden className={clsx('pointer-events-none absolute inset-x-0 top-0 z-[1] h-1/4 bg-gradient-to-b from-loam-100 to-transparent transition-opacity duration-700', !model ? 'opacity-0' : low ? 'opacity-25' : 'opacity-80')} />
         {model && !placing && (
           <div className="absolute bottom-16 right-2 z-10 hidden max-w-sm gap-3 rounded-2xl bg-white/90 px-4 py-3 text-base text-loam-700 shadow ring-1 ring-loam-200 md:grid">
             <p>

@@ -239,7 +239,8 @@ export function setCommuneModel(map: MapLibreMap, on: boolean, terrain: ModelTer
     if (detail?.tiles) map.on('zoom', easeRelief)
     map.setSky({
       'sky-color': SKY, 'horizon-color': HAZE, 'fog-color': HAZE,
-      'sky-horizon-blend': 0.7, 'horizon-fog-blend': 0.8, 'fog-ground-blend': 0.55, 'atmosphere-blend': 0,
+      // Over a village, the haze keeps to the horizon.
+      'sky-horizon-blend': 0.7, 'horizon-fog-blend': 0.8, 'fog-ground-blend': ['interpolate', ['linear'], ['zoom'], 13, 0.55, 16, 0.85], 'atmosphere-blend': 0,
     })
     if (map.getLayer(VEIL)) map.setLayoutProperty(VEIL, 'visibility', 'none')
     if (map.getLayer(CASING)) {
