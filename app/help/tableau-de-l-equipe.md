@@ -70,6 +70,7 @@ Les douze mois à venir, projet par projet, avec la fenêtre de plantation à ra
 - Au clavier, les flèches déplacent l'étape d'une semaine ; avec Maj, elles l'allongent ou la raccourcissent.
 - Clique sur une étape pour la renommer, changer ses dates ou la retirer ; « Ajouter une étape » en pose une nouvelle.
 - Remplis **À facturer à la fin** si la fin de l'étape déclenche une facture : le montant se place dans [les rentrées à venir](/help/situation-financiere), au mois de la date de fin. Seule l'équipe le voit.
+- Sous **Qui travaille dessus**, ajoute les personnes et leurs heures pour toute l'étape. À côté de chaque nom, tu lis la place qui reste entre ces deux dates : c'est le moment de décider qui prend le projet.
 
 ### Le prévisionnel
 
@@ -81,4 +82,13 @@ Chaque étape est aussi une tâche datée de sa carte. La page « Tâches » de 
 
 ## La charge de chacun
 
-Pour chaque membre : le nombre de projets où il est impliqué (comme Project Manager ou dans l'équipe du projet), sans compter ceux en co-gestion ou terminés, et ses tâches des quatre semaines à venir. Avant de qualifier une nouvelle demande, regarde ici qui a de la place.
+Pour chaque membre : le nombre de projets où il est impliqué (comme Project Manager, dans l'équipe du projet ou sur une de ses étapes signées), sans compter ceux en co-gestion ou terminés, et ses tâches des quatre semaines à venir. Avant de qualifier une nouvelle demande, regarde ici qui a de la place.
+
+Avec les formules Pro et Team, la charge se lit aussi en heures, sur six mois :
+
+- Chacun note **une fois** ses heures par semaine pour l'équipe, sans les réunions ni l'administratif. Un admin peut le faire pour les autres.
+- Dès que quelqu'un est inscrit sur une étape de la saison, ses mois se dessinent : en vert, les étapes signées ; en hachuré, à côté, le prévisionnel, jamais additionné ; en fond clair, ses heures disponibles. Le rouge signale un mois trop plein.
+- **« Se libère le… »** donne le lundi à partir duquel ses étapes signées lui prennent moins de la moitié de ses heures.
+- **Ses mois et ses étapes** ouvre le détail : ce qu'il reste sur chaque étape, et combien d'heures se passeront dehors, sur les chantiers et les plantations.
+
+Ce qu'il reste d'une étape, ce sont les heures prévues moins celles que la personne a notées sur le projet dans [Temps et dépenses](/help/suivre-son-temps-et-ses-kilometres). Si elle n'en note pas, l'étape avance avec le calendrier. Le client ne voit rien de tout cela.

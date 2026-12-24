@@ -177,8 +177,14 @@ module Teams
         }
       end
 
+      # The hours the season steps ask of each member, month by month.
+      def workload = @workload ||= Workload.new(@team, today: @today)
+
+      # Hours come with « Temps et dépenses » (Pro and Team).
+      def hours? = defined?(@hours) ? @hours : (@hours = projects.any? { TimeEntry.enabled_for?(_1) })
+
       # Who carries what: the projects (still followed, not yet in
-      # co-management) each member manages or works on, the active ones apart
+      # co-management) each member manages, works on or has a signed step in, the active ones apart
       # from those on hold (which no longer count), and their tasks on the
       # team's maps for the coming four weeks.
       def people
@@ -186,15 +192,18 @@ module Teams
         soon = tasks.where(due_on: ..(@today + LOAD_DAYS)).group(:assignee_id).count
         overdue = tasks.where(due_on: ...@today).group(:assignee_id).count
         followed = projects.reject { |m| m.closed? || SETTLED_PHASES.include?(m.board_phase) }
+        loads = hours? ? workload.people.index_by { _1[:userId] } : {}
         memberships.map(&:user).sort_by { |u| u.display_name.downcase }.map do |user|
-          involved = followed.select { |m| m.lead_id == user.id || m.crew.any? { |c| c.id == user.id } }
+          stepping = loads[user.id].to_h.fetch(:steps, []).reject { _1[:pencilled] }.pluck(:mapId)
+          involved = followed.select { |m| m.lead_id == user.id || m.crew.any? { |c| c.id == user.id } || stepping.include?(m.id) }
           dormant, active = involved.partition(&:on_hold?)
           person(user).merge(
             you: user.id == @user.id,
             projects: active.map(&:id),
             dormant: dormant.map(&:id),
             tasksSoon: soon.fetch(user.id, 0),
-            overdue: overdue.fetch(user.id, 0)
+            overdue: overdue.fetch(user.id, 0),
+            load: loads[user.id]&.except(:userId)&.merge(canSetHours: user.id == @user.id || @team.admin?(@user))
           )
         end
       end

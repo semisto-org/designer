@@ -129,7 +129,7 @@ export default function TeamBoard(props: TeamBoardProps) {
           <Frieze projects={projects} />
         </div>
         <Season steps={props.steps} projects={projects} season={season} onChanged={() => refresh()} />
-        <People people={props.people} projects={projects} />
+        <People people={props.people} projects={projects} onChanged={() => refresh()} />
         <Places places={places} />
       </div>
 

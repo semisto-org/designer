@@ -37,7 +37,8 @@ module Mcp
                     kind: { type: "string", enum: Task::STEP_KINDS, description: :season_step_kind },
                     starts_on: { type: "string", format: "date", description: :season_step_starts_on },
                     forecast: { type: "boolean", description: :season_step_forecast },
-                    to_invoice_eur: { type: "number", exclusiveMinimum: 0, maximum: ProjectInvoice::MAX_CENTS / 100, description: :season_step_to_invoice }
+                    to_invoice_eur: { type: "number", exclusiveMinimum: 0, maximum: ProjectInvoice::MAX_CENTS / 100, description: :season_step_to_invoice },
+                    people: TaskHelpers::STEP_PEOPLE
                   }
                 },
                 tags: {
@@ -60,13 +61,16 @@ module Mcp
         tasks.each_with_index do |line, index|
           line = line.to_h.transform_keys(&:to_s)
           task = build(map, line)
-          if task.save
-            created << task
-          else
-            rejected << { index:, title: line["title"], error: task.errors.full_messages.to_sentence }
+          people = line["season_step"].to_h.transform_keys(&:to_s)["people"]
+          Task.transaction do
+            task.save!
+            staff!(task, people) if people
           end
+          created << task
         rescue Invalid => e
           rejected << { index:, title: line["title"], error: e.message }
+        rescue ActiveRecord::RecordInvalid => e
+          rejected << { index:, title: line["title"], error: e.record.errors.full_messages.to_sentence }
         end
         if created.empty?
           raise ToolError, t("errors.nothing_written", details: rejected.first(10).map { |r| "##{r[:index]} : #{r[:error]}" }.join(" ; "))

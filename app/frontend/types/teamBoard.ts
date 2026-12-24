@@ -65,6 +65,23 @@ export type BoardMemberLoad = BoardPerson & {
   dormant: number[]
   tasksSoon: number
   overdue: number
+  /** Their hours on the season steps (Teams::Workload); null without « Temps et dépenses ». */
+  load: MemberHours | null
+}
+
+export type LoadMonth = { month: string; signedMinutes: number; pencilledMinutes: number; availableMinutes: number | null }
+export type MemberHours = {
+  membershipId: number
+  canSetHours: boolean
+  weeklyMinutes: number | null
+  months: LoadMonth[]
+  /** The Monday their signed steps leave them half their hours; null when these are unknown. */
+  freeOn: string | null
+  onSiteMinutes: number
+  steps: {
+    stepId: number; mapId: number; name: string; title: string; kind: StepKind; startsOn: string; endsOn: string
+    pencilled: boolean; late: boolean; plannedMinutes: number; leftMinutes: number
+  }[]
 }
 
 export type TeamBoardProps = {
