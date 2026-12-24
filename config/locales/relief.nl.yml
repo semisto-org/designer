@@ -565,7 +565,8 @@ nl:
       hint: "Tik op een punt van het terrein: « %{kind} » volgt de hoogtelijn die erdoor loopt. Esc om te annuleren."
       freehand: Met de hand
       tracing: Hoogtelijn wordt getekend…
-      created: "Toegevoegd op de hoogtelijn op %{elevation} m hoogte: %{kind}, %{length}."
+      created: "Toegevoegd op de hoogtelijn op %{elevation} m hoogte: %{kind}, %{length}. In stippellijn de hoogtelijn zoals berekend op het reliëf: controleer het niveau ter plaatse voor je gaat graven."
+      computed: berekende hoogtelijn
       errors:
         no_relief: "Download eerst het reliëf van het terrein (paneel « Water en reliëf »): de hoogtelijn wordt daarop getekend."
         outside_boundary: Dit punt ligt buiten de omtrek van het terrein. Klik erbinnen.

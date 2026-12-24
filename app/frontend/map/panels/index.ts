@@ -56,6 +56,7 @@ import MapSearch, { MapSearchButton } from '@/map/search/MapSearch'
 import AerialViewsOverlay from '@/drone/AerialViewsOverlay'
 import TransferNotice from '@/transfer/TransferNotice'
 import PlanImagesOverlay from '@/map/plan_images/PlanImagesOverlay'
+import ComputedContourOverlay from '@/map/drawing/ComputedContourOverlay'
 import EarthworksOverlay from '@/map/earthworks/EarthworksOverlay'
 import DownspoutZonesOverlay from '@/map/water/DownspoutZonesOverlay'
 import RisksOverlay from '@/map/risks/RisksOverlay'
@@ -212,6 +213,7 @@ export const OVERLAYS: EditorSlot[] = [
   { id: 'plan-images', component: PlanImagesOverlay, order: 2 },
   { id: 'gps-accuracy', component: GpsAccuracyOverlay, order: 15 },
   { id: 'earthworks', component: EarthworksOverlay, order: 12 },
+  { id: 'computed-contour', component: ComputedContourOverlay, order: 12.2 },
   { id: 'downspout-zones', component: DownspoutZonesOverlay, order: 12.5 },
   { id: 'sectors', component: SectorsOverlay, order: 13 },
   { id: 'risks', component: RisksOverlay, order: 13.5 },

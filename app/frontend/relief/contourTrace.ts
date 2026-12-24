@@ -2,8 +2,9 @@
 // already loaded, so a swale drawn in the 3D view follows the level line
 // under the cursor at every move. The same method as the server's
 // Relief::Contour (trace_contour, « Suivre la courbe » on the map): heights
-// lightly smoothed over about 2 m, then marching squares from the point both
-// ways, saddles resolved by the square's centre. The server's line is the one
+// lightly smoothed over about 2 m (wider where the relief was served in
+// steps), then marching squares from the point both ways, saddles resolved by
+// the square's centre, and the line drawn taut at its level. The server's line is the one
 // that counts when a work is checked; this one is for the hand.
 
 import { boxBlur } from './station.ts'
@@ -21,6 +22,11 @@ export type ContourLine = {
 
 const SMOOTHING_M = 2
 const MAX_STEPS = 200_000
+// The same settings as Relief::Contour.
+const PLATEAU_CELLS = 1.5
+const MAX_RADIUS = 4
+const TAUT_SIGMA_M = 4
+const LEVEL_TOLERANCE_M = 0.05
 // Edges of a square: 0 top, 1 right, 2 bottom, 3 left; leaving through one
 // enters the neighbour through the opposite edge.
 const MOVES: Array<[number, number, number]> = [[0, -1, 2], [1, 0, 3], [0, 1, 0], [-1, 0, 1]]
@@ -32,12 +38,21 @@ export class ContourField {
   readonly cols: number
   readonly rows: number
   private readonly z: Float32Array
+  private readonly cell: number
 
   constructor(heights: ArrayLike<number>, cols: number, rows: number, cellSizeM: number) {
     this.cols = cols
     this.rows = rows
     const radius = Math.min(3, Math.max(1, Math.round(SMOOTHING_M / 2 / cellSizeM)))
-    this.z = boxBlur(heights, cols, rows, radius)
+    this.cell = cellSizeM
+    const runs = [meanRun(heights, cols, rows, 1, 0), meanRun(heights, cols, rows, 0, 1)]
+    if (runs.every((run) => run < PLATEAU_CELLS)) {
+      this.z = boxBlur(heights, cols, rows, radius)
+    } else {
+      // A mean as wide as the relief's plateaus turns a flight of steps back into a slope.
+      const [rc, rr] = runs.map((run) => Math.min(MAX_RADIUS, Math.max(radius, Math.ceil(run / 2))))
+      this.z = boxBlur(boxBlur(heights, cols, rows, rc, rr), cols, rows, rc, rr)
+    }
   }
 
   /** Smoothed altitude at a fractional cell (bilinear), or null outside the grid. */
@@ -66,9 +81,53 @@ export class ContourField {
     const a = this.crossing(c0, r0, first, z)
     const b = this.crossing(c0, r0, second, z)
     const forward = this.walk(c0, r0, second, z)
-    if (forward.closed) return { points: [a, b, ...forward.points], level: z, closed: true }
+    if (forward.closed) return { points: this.taut([a, b, ...forward.points], z, true), level: z, closed: true }
     const backward = this.walk(c0, r0, first, z)
-    return { points: [...backward.points.reverse(), a, b, ...forward.points], level: z, closed: false }
+    return { points: this.taut([...backward.points.reverse(), a, b, ...forward.points], z, false), level: z, closed: false }
+  }
+
+  /**
+   * The line drawn taut: averaged along its length, and brought back towards
+   * the traced line wherever that would leave the level by more than the tolerance.
+   */
+  private taut(points: CellPoint[], level: number, closed: boolean): CellPoint[] {
+    const line = resample(closed ? [...points, points[0]] : points)
+    if (line.length < 5) return points
+    const last = line.length - 1
+    const at = <T,>(list: readonly T[], i: number): T => list[closed ? ((i % last) + last) % last : Math.min(last, Math.max(0, i))]
+    const reach = Math.ceil(3 * TAUT_SIGMA_M / this.cell)
+    const weights = Array.from({ length: reach + 1 }, (_, k) => Math.exp(-0.5 * (k * this.cell / TAUT_SIGMA_M) ** 2))
+    const smoothed = line.map((_, i) => {
+      const max = closed ? reach : Math.min(reach, i, last - i)
+      let c = 0
+      let r = 0
+      let total = 0
+      for (let k = -max; k <= max; k++) {
+        const w = weights[Math.abs(k)]
+        const p = at(line, i + k)
+        c += p.c * w
+        r += p.r * w
+        total += w
+      }
+      return { c: c / total, r: r / total }
+    })
+    const share = smoothed.map((p) => {
+      const z = this.heightAt(p.c, p.r)
+      return z == null || !Number.isFinite(z) ? 0 : Math.min(1, LEVEL_TOLERANCE_M / Math.max(Math.abs(z - level), 1e-9))
+    })
+    // The strictest share nearby, then its mean: the line comes back without a kink.
+    const spread = Math.ceil(TAUT_SIGMA_M / this.cell)
+    const strict = share.map((_, i) => {
+      let min = 1
+      for (let k = -spread; k <= spread; k++) min = Math.min(min, at(share, i + k))
+      return min
+    })
+    return line.map((p, i) => {
+      let mean = 0
+      for (let k = -spread; k <= spread; k++) mean += at(strict, i + k)
+      mean /= 2 * spread + 1
+      return { c: p.c + (smoothed[i].c - p.c) * mean, r: p.r + (smoothed[i].r - p.r) * mean }
+    })
   }
 
   private inside(c: number, r: number) {
@@ -145,6 +204,46 @@ export class ContourField {
     }
     return { points, closed: false }
   }
+}
+
+/** Mean number of cells along a row (dc) or a column (dr) that share one height, capped. */
+function meanRun(z: ArrayLike<number>, cols: number, rows: number, dc: number, dr: number): number {
+  let pairs = 0
+  let changes = 0
+  for (let r = 0; r < rows - dr; r++) {
+    for (let c = 0; c < cols - dc; c++) {
+      const a = z[r * cols + c]
+      const b = z[(r + dr) * cols + c + dc]
+      if (!Number.isFinite(a) || !Number.isFinite(b)) continue
+      pairs++
+      if (a !== b) changes++
+    }
+  }
+  return Math.min(2 * MAX_RADIUS, pairs / Math.max(1, changes))
+}
+
+/** Points about one cell apart along a line, both ends kept. */
+function resample(points: readonly CellPoint[]): CellPoint[] {
+  const total = lineLength(points)
+  const count = Math.floor(total)
+  if (count < 1) return [...points]
+  const out: CellPoint[] = []
+  let index = 0
+  let travelled = 0
+  for (let k = 0; k <= count; k++) {
+    const target = total * k / count
+    let length = Math.hypot(points[index + 1].c - points[index].c, points[index + 1].r - points[index].r)
+    while (index < points.length - 2 && travelled + length < target) {
+      travelled += length
+      index++
+      length = Math.hypot(points[index + 1].c - points[index].c, points[index + 1].r - points[index].r)
+    }
+    const t = length ? Math.min(1, Math.max(0, (target - travelled) / length)) : 0
+    const a = points[index]
+    const b = points[index + 1]
+    out.push({ c: a.c + (b.c - a.c) * t, r: a.r + (b.r - a.r) * t })
+  }
+  return out
 }
 
 function segmentDistance(p: CellPoint, a: CellPoint, b: CellPoint): number {

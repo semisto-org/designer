@@ -34,7 +34,8 @@ test('a contour around a hill closes on itself', () => {
   const line = field.trace(40.2, 30.1)
   assert.ok(line)
   assert.equal(line.closed, true)
-  for (const p of line.points) assert.ok(Math.abs(Math.hypot(p.c - 30, p.r - 30) - Math.hypot(10.2, 0.1)) < 0.3)
+  // Drawn taut, it stays within about 5 cm of its level: 0.5 m on this 10 % slope.
+  for (const p of line.points) assert.ok(Math.abs(Math.hypot(p.c - 30, p.r - 30) - Math.hypot(10.2, 0.1)) < 0.6)
 })
 
 test('flat ground has no contour', () => {
@@ -100,4 +101,26 @@ test('a pond is a ring from its centre to the click, within bounds', () => {
   const small = new WaterTool('mound', new ContourField(slope(), 60, 60, 1), 0.5)
   small.click({ c: 20, r: 20 })
   assert.equal(small.click({ c: 21, r: 20 }), null)
+})
+
+test('a relief served in steps still gives a smooth line, level on the true slope', () => {
+  // The IGN's API repeats each height over about 3 × 5 cells (feedback 28).
+  const n = 120
+  const truth = (c: number, r: number) => 200 - r * 0.18 + 1.2 * Math.sin(c / 12)
+  const z = new Float32Array(n * n)
+  for (let r = 0; r < n; r++) {
+    for (let c = 0; c < n; c++) z[r * n + c] = Math.round(truth(Math.floor(c / 3.25) * 3.25 + 1.1, Math.floor(r / 4.75) * 4.75 + 1.9) * 100) / 100
+  }
+  const line = new ContourField(z, n, n, 1).trace(60, 60)
+  assert.ok(line)
+  const inner = line.points.filter((p) => p.c > 8 && p.c < n - 8)
+  const heights = inner.map((p) => truth(p.c, p.r))
+  assert.ok(Math.max(...heights) - Math.min(...heights) < 0.25, 'level')
+  let sharpest = 0
+  for (let i = 2; i < inner.length; i++) {
+    const a = Math.atan2(inner[i - 1].r - inner[i - 2].r, inner[i - 1].c - inner[i - 2].c)
+    const b = Math.atan2(inner[i].r - inner[i - 1].r, inner[i].c - inner[i - 1].c)
+    sharpest = Math.max(sharpest, Math.abs(Math.atan2(Math.sin(b - a), Math.cos(b - a))))
+  }
+  assert.ok(sharpest < 0.2, `sharpest turn ${sharpest}`)
 })

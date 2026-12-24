@@ -567,7 +567,8 @@ fr:
       hint: "Touche un point du terrain : « %{kind} » suivra la courbe de niveau qui y passe. Échap pour annuler."
       freehand: "À la main"
       tracing: "Tracé de la courbe de niveau…"
-      created: "Ajouté sur la courbe de niveau à %{elevation} m d'altitude : %{kind}, %{length}."
+      created: "Ajouté sur la courbe de niveau à %{elevation} m d'altitude : %{kind}, %{length}. En pointillé, la courbe calculée sur le relief : vérifie le niveau sur place avant de creuser."
+      computed: "courbe calculée"
       errors:
         no_relief: "Télécharge d'abord le relief du terrain (panneau « Eau et relief ») : la courbe de niveau se trace sur lui."
         outside_boundary: "Ce point est hors du contour du terrain. Clique à l'intérieur."

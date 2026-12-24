@@ -151,7 +151,9 @@ module Mcp
             type: "Feature",
             id: feature.id,
             geometry: geometry ? Geo.encode(feature.geometry) : nil,
-            properties: feature.properties.except(*MapFeature.column_names, "strokes").merge(
+            properties: feature.properties.except(*MapFeature.column_names, "strokes", "contour_line").merge(
+              # Traced with « Suivre la courbe »: the altitude it was laid at (the raw line itself is for the eye).
+              "contour_level_m" => feature.properties["contour_line"].then { |line| line["level_m"] if line.is_a?(Hash) },
               "ink" => ink_summary(feature),
               "layer" => feature.layer, "kind" => feature.kind, "name" => feature.name, "notes" => feature.notes,
               "status" => feature.status, "source" => feature.source, "rationale" => feature.rationale,
