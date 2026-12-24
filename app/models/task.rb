@@ -34,6 +34,9 @@ class Task < ApplicationRecord
   # the client invoice that settled it (SeasonSteps::Invoicing). The team's
   # own figures: never in as_json, which the map's viewers read.
   belongs_to :project_invoice, optional: true
+  # Who works on a season step, for how many hours (SeasonSteps::Staffing):
+  # the team's own planning, never in as_json either.
+  has_many :people, class_name: "SeasonStepPerson", dependent: :delete_all, inverse_of: :task
   has_many :task_features, dependent: :delete_all
   has_many :features, -> { order(:id) }, through: :task_features, source: :map_feature
 

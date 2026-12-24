@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_210000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -1399,6 +1399,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_200000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.datetime "board_opened_at"
+    t.integer "weekly_minutes"
     t.index ["organization_id", "user_id"], name: "index_organization_memberships_on_organization_id_and_user_id", unique: true
     t.index ["organization_id"], name: "index_organization_memberships_on_organization_id"
     t.index ["user_id"], name: "index_organization_memberships_on_user_id"
@@ -2060,6 +2061,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_200000) do
     t.datetime "updated_at", null: false
     t.index ["owner_type", "owner_id"], name: "index_request_forms_on_owner", unique: true
     t.index ["slug"], name: "index_request_forms_on_slug", unique: true
+  end
+
+  create_table "season_step_people", force: :cascade do |t|
+    t.bigint "task_id", null: false
+    t.bigint "user_id", null: false
+    t.integer "minutes", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["task_id", "user_id"], name: "index_season_step_people_on_task_id_and_user_id", unique: true
+    t.index ["user_id"], name: "index_season_step_people_on_user_id"
   end
 
   create_table "service_requests", force: :cascade do |t|
@@ -2727,6 +2738,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_200000) do
   add_foreign_key "release_note_likes", "release_notes", on_delete: :cascade
   add_foreign_key "release_note_likes", "users", on_delete: :cascade
   add_foreign_key "release_notes", "users", column: "created_by_id", on_delete: :nullify
+  add_foreign_key "season_step_people", "tasks", on_delete: :cascade
+  add_foreign_key "season_step_people", "users", on_delete: :cascade
   add_foreign_key "service_requests", "maps"
   add_foreign_key "service_requests", "users"
   add_foreign_key "service_requests", "users", column: "handled_by_id", on_delete: :nullify

@@ -8,7 +8,7 @@ module Mcp
     class UpdateTasks < Base
       include TaskHelpers
 
-      FIELDS = %w[title notes due_on starts_on forecast to_invoice_eur assignee_id assignee_email tags completed list_id feature_ids numbers].freeze
+      FIELDS = %w[title notes due_on starts_on forecast to_invoice_eur people assignee_id assignee_email tags completed list_id feature_ids numbers].freeze
 
       requirement :write
       arguments(
@@ -28,6 +28,7 @@ module Mcp
                 starts_on: { type: "string", format: "date", description: :starts_on_change },
                 forecast: { type: "boolean", description: :forecast_change },
                 to_invoice_eur: { type: [ "number", "null" ], exclusiveMinimum: 0, maximum: ProjectInvoice::MAX_CENTS / 100, description: :to_invoice_change },
+                people: TaskHelpers::STEP_PEOPLE.merge(description: :step_people_change),
                 assignee_id: { type: [ "integer", "null" ], minimum: 1, description: :assignee_change },
                 assignee_email: { type: [ "string", "null" ], format: "email", description: :assignee_email_change },
                 feature_ids: { type: "array", maxItems: Task::MAX_FEATURES, uniqueItems: true, items: { type: "integer", minimum: 1 }, description: :task_feature_ids_change },
@@ -79,7 +80,7 @@ module Mcp
             task.title = changes["title"] if changes.key?("title")
             task.notes = changes["notes"] if changes.key?("notes")
             task.due_on = parse_due_on(changes["due_on"]) if changes.key?("due_on")
-            if %w[starts_on forecast to_invoice_eur].any? { changes.key?(_1) }
+            if %w[starts_on forecast to_invoice_eur people].any? { changes.key?(_1) }
               raise Invalid, t("task_errors.not_a_season_step") unless task.step_kind
               task.starts_on = parse_starts_on(changes["starts_on"]) if changes.key?("starts_on")
               task.forecast = changes["forecast"] if changes.key?("forecast")
@@ -104,6 +105,7 @@ module Mcp
             reassigned = (task.assignee_id_changed? && task.assignee_id.present?) ||
                          (task.invitee_email_changed? && task.invitee_email.present?)
             task.save!
+            staff!(task, changes["people"]) if changes.key?("people")
             if changes.key?("list_id") && changes["list_id"] != task.task_list_id
               list = map.task_lists.find_by(id: changes["list_id"]) or raise Invalid, t("errors.task_list_not_found", id: changes["list_id"])
               task.move_to!(list, list.tasks.size)

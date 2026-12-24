@@ -9,6 +9,17 @@ module Mcp
       # A line of a call the AI must correct (unknown list, unreadable date,
       # a plant not on the map…).
       Invalid = PlantLookup::Invalid
+      # Who works on a season step, and for how many hours.
+      STEP_PEOPLE = {
+        type: "array", maxItems: 20, description: :season_step_people,
+        items: {
+          type: "object", additionalProperties: false, required: %w[user_id hours],
+          properties: {
+            user_id: { type: "integer", minimum: 1, description: :season_step_person },
+            hours: { type: "number", minimum: 0.25, maximum: SeasonStepPerson::MAX_MINUTES / 60, description: :season_step_hours }
+          }
+        }
+      }.freeze
 
       private
         # `done`: the journey items the map shows done (a default task whose
@@ -38,12 +49,27 @@ module Mcp
         def season_step_json(task)
           return nil unless task.step_kind
           { kind: task.step_kind, starts_on: task.starts_on&.iso8601, ends_on: task.due_on&.iso8601, forecast: task.forecast,
-            **(invoicing?(task.map) ? { to_invoice_eur: GetProjectBudget.euros(task.invoice_cents), invoiced: task.project_invoice_id && true }.compact : {}) }
+            **(invoicing?(task.map) ? { to_invoice_eur: GetProjectBudget.euros(task.invoice_cents), invoiced: task.project_invoice_id && true }.compact : {}),
+            **(staffing?(task.map) ? { people: task.people.map { { user_id: _1.user_id, name: _1.user.display_name, hours: (_1.minutes / 60.0).round(2) } }.presence }.compact : {}) }
         end
 
         # Whether this person reads and sets the amounts of the season steps.
         def invoicing?(map)
           (@invoicing ||= {}).fetch(map.id) { @invoicing[map.id] = SeasonSteps::Invoicing.for?(map, user) }
+        end
+
+        # Whether this person plans who works on the steps: the map's team.
+        def staffing?(map)
+          (@staffing ||= {}).fetch(map.id) { @staffing[map.id] = SeasonSteps::Staffing.for?(map, user) }
+        end
+
+        # Replaces the people of a season step: [{ user_id, hours }].
+        def staff!(task, people)
+          raise Invalid, t("task_errors.no_staffing") unless staffing?(task.map)
+          people = people.map { _1.to_h.transform_keys(&:to_s) }
+          strangers = people.pluck("user_id") - task.map.organization.memberships.pluck(:user_id)
+          raise Invalid, t("task_errors.not_in_team", ids: strangers.join(", ")) if strangers.any?
+          SeasonSteps::Staffing.assign!(task, people.map { { user_id: _1["user_id"], minutes: (_1["hours"].to_f * 60).round } })
         end
 
         # The amount to invoice at the end of a step, in cents; nil clears it.

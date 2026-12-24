@@ -10,8 +10,15 @@ class OrganizationMembership < ApplicationRecord
   # The first draft of the model had these roles; they mean "member".
   LEGACY_ROLES = %w[designer intern].freeze
 
+  # The most hours someone can give the team in a week.
+  MAX_WEEKLY_MINUTES = 60 * 60
+
   belongs_to :organization
   belongs_to :user
+
+  # The hours this person has for the team's projects in a week, said once
+  # (Teams::Workload); nil until they are.
+  validates :weekly_minutes, numericality: { only_integer: true, greater_than: 0, less_than_or_equal_to: MAX_WEEKLY_MINUTES }, allow_nil: true
 
   normalizes :role, with: ->(r) { LEGACY_ROLES.include?(r.to_s) ? "member" : r.to_s }
   validates :role, inclusion: { in: ROLES }

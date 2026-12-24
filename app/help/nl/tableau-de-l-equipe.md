@@ -70,6 +70,7 @@ De twaalf komende maanden, project per project, met het plantvenster voor wortel
 - Met het toetsenbord verplaatsen de pijltjes de stap met een week; met Shift verlengen of verkorten ze hem.
 - Klik op een stap om hem te hernoemen, zijn data te wijzigen of hem te verwijderen; « Een stap toevoegen » zet een nieuwe.
 - Vul **Te factureren op het einde** in als het einde van de stap een factuur oplevert: het bedrag komt bij [wat er nog binnenkomt](/help/situation-financiere), in de maand van de einddatum. Alleen het team ziet het.
+- Onder **Wie eraan werkt** voeg je de personen toe en hun uren voor de hele stap. Naast elke naam lees je hoeveel ruimte er tussen die twee data nog is: het moment om te beslissen wie het project neemt.
 
 ### De prognose
 
@@ -81,4 +82,13 @@ Elke stap is ook een gedateerde taak van zijn kaart. De pagina « Taken » van e
 
 ## Ieders werklast
 
-Voor elk lid: het aantal projecten waarbij hij of zij betrokken is (als projectmanager of in het projectteam), zonder die in co-beheer of afgerond, en de taken van de komende vier weken. Kijk hier wie nog ruimte heeft voor je een nieuwe aanvraag kwalificeert.
+Voor elk lid: het aantal projecten waarbij hij of zij betrokken is (als projectmanager, in het projectteam of op een van de ondertekende stappen), zonder die in co-beheer of afgerond, en de taken van de komende vier weken. Kijk hier wie nog ruimte heeft voor je een nieuwe aanvraag kwalificeert.
+
+Met de formules Pro en Team lees je de werklast ook in uren, over zes maanden:
+
+- Ieder noteert **één keer** zijn uren per week voor het team, zonder vergaderingen en administratie. Een beheerder kan het voor de anderen doen.
+- Zodra iemand op een stap van het seizoen staat, worden de maanden getekend: in het groen de ondertekende stappen; gearceerd, ernaast, de prognose, nooit opgeteld; op de lichte achtergrond de beschikbare uren. Rood wijst op een te volle maand.
+- **« Komt vrij op… »** geeft de maandag vanaf wanneer de ondertekende stappen minder dan de helft van de uren vragen.
+- **Maanden en stappen** opent het detail: wat er op elke stap overblijft, en hoeveel uren buiten gebeuren, bij de aanleg en de aanplant.
+
+Wat van een stap overblijft, zijn de geplande uren min die welke de persoon op het project noteerde in [Uren en uitgaven](/help/suivre-son-temps-et-ses-kilometres). Noteert iemand er geen, dan vordert de stap met de kalender. De klant ziet hier niets van.
