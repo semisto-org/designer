@@ -84,6 +84,7 @@ class Flood::BuildTest < ActiveSupport::TestCase
     assert_operator made["bank_ha"], :>, 0
     assert_operator made["brook_m"], :>, 0
     assert_equal({ "rate" => 1.5, "storage" => 2 }, made["soils"])
+    assert_operator made["flooded_woods_ha"], :<=, regenerated.metadata["most"]
     assert_equal [ 0, nil ], planted.reload.state[:works].values_at("bank_ha", "soils")
     assert_operator regenerated.metadata["balance"]["soil"], :>, planted.metadata["balance"]["soil"]
     assert_in_delta 0, regenerated.metadata["balance"]["off"], regenerated.metadata["balance"]["rain"] / 1000

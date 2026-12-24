@@ -186,6 +186,8 @@ export type StormWorks = StormWater & {
     hedge_m: number; hedge_m3: number; ponds: number; pond_m3: number; farm_ha: number; bank_ha: number; brook_m: number
     /** How many times more living soils drink, and can hold. */
     soils?: { rate: number; storage: number }
+    /** Of what is under water at the highest, the part in the wet woods, where it is meant to be. */
+    flooded_woods_ha?: number
     /** With the neighbours: all the land it was done on. */
     around_km2?: number
   }

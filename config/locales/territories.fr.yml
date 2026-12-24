@@ -760,6 +760,7 @@ fr:
         soils: "Sols vivants : couverts toute l'année, peu travaillés, prairies pâturées en rotation. Ils boivent %{rate} % plus vite et peuvent retenir %{storage} % d'eau en plus. Ces chiffres viennent d'essais de terrain publiés (Basche et DeLonge, 2019) et de la méthode américaine TR-55, pas de vos champs."
         soaked: "En juillet 2021, la terre était déjà gorgée d'eau : même un sol vivant n'avait plus beaucoup de place. Par une pluie d'orage sur un sol moins mouillé, il compte davantage."
         woods: "Bois humides : %{area} ha de champs et de prairies basses rendus à l'eau, le long de %{km} km de ruisseaux où le bois mort reste en place. L'eau s'y étale exprès : elle monte là pour monter moins en aval."
+        in_woods: "dont %{area} ha dans les bois humides, où elle est la bienvenue"
         time: "Un talus retient l'eau dès le premier hiver, un sol se refait en quelques années, un bois en une quinzaine. Les arbres sont montrés comme ils seront à ce moment-là."
         go: "Choisissez une prairie souvent mouillée au bord d'un ruisseau, et allez-y après la pluie avec la personne qui la fauche ou la pâture. Prenez une bêche : comparez la terre du champ et celle de la haie voisine."
       neighbours:

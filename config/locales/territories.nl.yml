@@ -752,6 +752,7 @@ nl:
         soils: "Levende bodems: het hele jaar bedekt, weinig bewerkt, weiden met omweidend grazen. Ze drinken %{rate} % sneller en kunnen %{storage} % meer water vasthouden. Die cijfers komen uit gepubliceerde veldproeven (Basche en DeLonge, 2019) en uit de Amerikaanse methode TR-55, niet van uw akkers."
         soaked: "In juli 2021 was de grond al verzadigd: zelfs een levende bodem had niet veel plaats meer. Bij een onweersbui op een minder natte bodem telt hij zwaarder."
         woods: "Natte bossen: %{area} ha laaggelegen akkers en weiden teruggegeven aan het water, langs %{km} km beken waar het dode hout blijft liggen. Het water spreidt zich daar met opzet uit: het stijgt daar om stroomafwaarts minder te stijgen."
+        in_woods: "waarvan %{area} ha in de natte bossen, waar het welkom is"
         time: "Een wal houdt het water vanaf de eerste winter vast, een bodem herstelt in enkele jaren, een bos in een vijftiental. De bomen worden getoond zoals ze er dan uitzien."
         go: "Kies een weide die vaak nat is langs een beek, en ga er na de regen heen met wie ze maait of laat begrazen. Neem een spade mee: vergelijk de grond van de akker met die van de haag ernaast."
       neighbours:

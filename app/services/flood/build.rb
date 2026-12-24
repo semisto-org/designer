@@ -127,7 +127,7 @@ module Flood
           "from" => @weather.from.iso8601, "hours" => @weather.hours, "place" => @sheets.place, "flooded_ha" => check.flooded_ha(@weather.hours), "most" => check.most_ha,
           "surveyed_share" => check.surveyed_share, "balance" => @balance, "highest_flows" => check.highest_flows, "valley_depth" => check.valley_depth, "built_ha" => check.built_ha, "bytes" => pack.size, "attribution" => @settings.attribution,
           # What was seen and measured then happened without the works.
-          **(@planted ? { "works" => @made } : { "check" => check.as_json, "to_ask" => check.to_ask })
+          **(@planted ? { "works" => { **@made, "flooded_woods_ha" => (check.most_in(@works.woods) if @values["banks"]) }.compact } : { "check" => check.as_json, "to_ask" => check.to_ask })
         })
       end
 

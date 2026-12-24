@@ -143,6 +143,7 @@ export function StormPlayer({ territoryId, storm, canEdit, detail, bbox, start, 
               ? s('at_highest', { area: hectares(water.most ?? 0) })
               : <><span className="font-medium text-loam-900">{time.toLocaleString(localeTag(), { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', timeZone: 'Europe/Brussels' })}</span>{' · '}{s('under_water', { area: hectares(flooded[hour] ?? 0) })}</>}
             {without != null && ` ${s('planted.instead', { area: hectares(highest ? storm.most ?? 0 : without) })}`}
+            {highest && works?.works?.flooded_woods_ha != null && `, ${s('regenerated.in_woods', { area: hectares(works.works.flooded_woods_ha) })}`}
           </p>
         </div>
         <IconButton label={s('close')} size="sm" onClick={onClose}><X /></IconButton>

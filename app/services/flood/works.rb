@@ -52,7 +52,10 @@ module Flood
     end
 
     # The cells that are ponds: water there is not a flood.
-    def ponds = Vips::Image.new_from_memory(File.binread(path("works.raw")), @land.cols, @land.rows, 1, :uchar) == POND
+    def ponds = kinds == POND
+
+    # The wet woods with their brooks: water spreads there on purpose.
+    def woods = kinds >= WOOD
 
     # The plants of each tile, as the maquette's trees are written: those of
     # the commune, where the maquette stands.
@@ -66,12 +69,14 @@ module Flood
           plants(row, dice) { |plant| tiles[Maquette::TileFiles.locate(@land.frame.world(plant.x, plant.y))] << plant }
         end
       end
-      woods(dice) { |plant| tiles[Maquette::TileFiles.locate(@land.frame.world(plant.x, plant.y))] << plant }
+      alders(dice) { |plant| tiles[Maquette::TileFiles.locate(@land.frame.world(plant.x, plant.y))] << plant }
       tiles.each { |tile, list| yield "#{Maquette::TileFiles::ZOOM}/#{tile.join("/")}", ActiveSupport::Gzip.compress(Maquette::TileFiles.trees(list, tile, @land.frame)) }
     end
 
     private
       def path(name) = File.join(@directory, name)
+
+      def kinds = Vips::Image.new_from_memory(File.binread(path("works.raw")), @land.cols, @land.rows, 1, :uchar)
 
       def commune?(col, row)
         @cells ||= @commune.write_to_memory
@@ -115,7 +120,7 @@ module Flood
       end
 
       # The trees of the wet woods, anywhere in their cells.
-      def woods(dice)
+      def alders(dice)
         ground = nil
         File.binread(path("works.raw")).each_byte.with_index do |kind, i|
           next unless kind == WOOD && commune?(i % @land.cols, i / @land.cols)
