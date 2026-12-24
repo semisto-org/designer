@@ -37,8 +37,8 @@ export function slopeAspect(heights: ArrayLike<number>, cols: number, rows: numb
 }
 
 /** Separable box blur (radius in cells): 1 m indices are too noisy to read. */
-export function boxBlur(values: ArrayLike<number>, cols: number, rows: number, radius: number): Float32Array {
-  if (radius < 1) return Float32Array.from(values)
+export function boxBlur(values: ArrayLike<number>, cols: number, rows: number, radius: number, radiusRows = radius): Float32Array {
+  if (radius < 1 && radiusRows < 1) return Float32Array.from(values)
   const tmp = new Float32Array(values.length)
   const out = new Float32Array(values.length)
   for (let r = 0; r < rows; r++) {
@@ -57,11 +57,11 @@ export function boxBlur(values: ArrayLike<number>, cols: number, rows: number, r
   for (let c = 0; c < cols; c++) {
     let sum = 0
     let n = 0
-    for (let r = 0; r <= Math.min(radius, rows - 1); r++) { sum += tmp[r * cols + c]; n++ }
+    for (let r = 0; r <= Math.min(radiusRows, rows - 1); r++) { sum += tmp[r * cols + c]; n++ }
     for (let r = 0; r < rows; r++) {
       out[r * cols + c] = sum / n
-      const add = r + radius + 1
-      const drop = r - radius
+      const add = r + radiusRows + 1
+      const drop = r - radiusRows
       if (add < rows) { sum += tmp[add * cols + c]; n++ }
       if (drop >= 0) { sum -= tmp[drop * cols + c]; n-- }
     }

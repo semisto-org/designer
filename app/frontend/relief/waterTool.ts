@@ -81,7 +81,7 @@ export class WaterTool {
     if (!sketch.trace) return null
     if (this.kind === 'swale') {
       if ((sketch.lengthM ?? 0) < SWALE_MIN_M) return null
-      return { kind: 'swale', points: simplify(sketch.trace, 0.3), closed: false, level: sketch.level }
+      return { kind: 'swale', points: simplify(sketch.trace, 0.1), closed: false, level: sketch.level }
     }
     if ((sketch.radiusM ?? 0) < RADIUS_MIN_M) return null
     return { kind: this.kind, points: sketch.trace, closed: true, level: null }

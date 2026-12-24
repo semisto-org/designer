@@ -11,7 +11,7 @@ import { useEditor, type Editor } from '@/map/editor/EditorContext'
 import { isTextTarget } from '@/map/editor/history'
 import { measure } from '@/map/editor/measure'
 import { drawShapeFor, storedProperties } from '@/map/drawing/catalog'
-import { reliefReady, traceContour } from '@/map/drawing/contour'
+import { contourLineProperty, reliefReady, traceContour, type ContourLineProperty } from '@/map/drawing/contour'
 import { ElementPicker, rememberRecent } from '@/map/drawing/ElementPicker'
 import { MeasureTool, measureProperties } from '@/map/drawing/MeasureTool'
 import { deleteTargets, isDeleteShortcut } from '@/map/drawing/deleteShortcut'
@@ -135,6 +135,7 @@ export default function DrawingToolbar() {
     let follow = available && (spec.kind === 'swale' || spec.kind === 'keyline')
     let geometry: Geometry | null = null
     let created: string | null = null
+    let contourLine: ContourLineProperty | undefined
     for (;;) {
       setContourMode(follow)
       const drawn = await latest.current.draw(follow ? 'point' : drawShapeFor(spec.geometries[0]))
@@ -152,6 +153,7 @@ export default function DrawingToolbar() {
       try {
         const contour = await traceContour(latest.current.map.id, drawn.coordinates)
         geometry = contour.geometry
+        contourLine = contourLineProperty(contour)
         created = t('relief.contour.created', {
           kind: t(`editor.kinds.${spec.kind}`),
           elevation: contour.elevationM.toLocaleString(localeTag(), { maximumFractionDigits: 1 }),
@@ -170,7 +172,7 @@ export default function DrawingToolbar() {
     if (drawingStore.get().tool === 'draw') drawingStore.set({ tool: null })
     if (!geometry) return
     try {
-      const properties = { ...spec.defaults, ...(planned ? { planned: true } : {}) }
+      const properties = { ...spec.defaults, ...(planned ? { planned: true } : {}), ...(contourLine ? { contour_line: contourLine } : {}) }
       const feature = await latest.current.createFeature({ layer: spec.layer, kind: spec.kind, geometry, properties })
       latest.current.select(feature.properties.id)
       // A line finished too early (a double click, Enter) goes on from where it stopped.
