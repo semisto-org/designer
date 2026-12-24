@@ -7,12 +7,13 @@ import { t } from '@/lib/i18n'
 import type { ChatLevel, CommentData, ThreadData } from '@/types/collab'
 import type { ChatDraft } from './ChatComposer'
 
-/** A conversation: a map's discussion, or a channel of a team. */
-export type RoomRef = { type: 'map' | 'channel'; id: number }
+/** A conversation: a map's discussion, its client channel (`id` is the map's too), or a channel of a team. */
+export type RoomRef = { type: 'map' | 'client' | 'channel'; id: number }
 
 type Broadcast = { type: 'upsert' | 'delete'; id: number }
 
 function endpoints({ type, id }: RoomRef) {
+  if (type === 'client') return { base: `/maps/${id}/client_messages`, about: {}, cable: { channel: 'ClientChatChannel', map_id: id } }
   return type === 'map'
     ? { base: `/maps/${id}/comments`, about: { commentable_type: 'Map', commentable_id: id }, cable: { channel: 'MapChatChannel', map_id: id } }
     : { base: `/channels/${id}/messages`, about: {}, cable: { channel: 'TeamChannelChannel', channel_id: id } }
@@ -138,7 +139,7 @@ export function useRoom(room: RoomRef, { enabled = true, open, me, onError, onAr
       try {
         const comment = await api<CommentData>(base, {
           method: 'POST',
-          body: { comment: { ...endpoints(room).about, body: draft.body, ...(type === 'map' ? { feature_ids: draft.featureIds, lng: draft.location?.[0], lat: draft.location?.[1], map_photo_id: draft.photoId, map_document_id: draft.documentId } : {}) } },
+          body: { comment: { ...endpoints(room).about, body: draft.body, ...(type === 'map' ? { feature_ids: draft.featureIds } : {}), ...(type === 'channel' ? {} : { lng: draft.location?.[0], lat: draft.location?.[1], map_photo_id: draft.photoId, map_document_id: draft.documentId }) } },
         })
         setThread((current) => current && (current.comments.some((c) => c.id === comment.id) ? current : { ...current, comments: [...current.comments, comment] }))
         callbacks.current.onChanged?.()

@@ -1,0 +1,19 @@
+<% if @can_reply %><%= t("client_mailer.messages.reply_above") %>
+
+<% end %><%= t("client_mailer.messages.hello", name: @guest.name) %>
+
+<%= t("client_mailer.messages.intro", count: @messages.size, map: @map.name) %>
+<% @messages.each do |message| %>
+
+<%= message.author_name %> · <%= l(message.created_at.in_time_zone("Europe/Brussels"), format: :short) %>
+<%= raw message.body %>
+<% if message.location %><%= t("client_mailer.messages.with_place") %>
+<% end %><% if message.map_photo %><%= t("client_mailer.messages.with_photo") %>
+<% end %><% if message.map_document %><%= raw t("client_mailer.messages.with_document", name: message.map_document.title) %>
+<% end %><% end %>
+
+<%= t("client_mailer.messages.open") %> : <%= @url %>
+
+<%= t(@can_reply ? "client_mailer.messages.how_to_reply" : "client_mailer.messages.no_reply") %>
+
+<%= t("client_mailer.messages.reason", host: @host) %>

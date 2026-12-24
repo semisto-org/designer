@@ -67,6 +67,8 @@ gem "sqlite3", "~> 2.1"
 
 # S3-compatible object storage (Hetzner, Scaleway…) for Active Storage in production
 gem "aws-sdk-s3", "~> 1.233", require: false
+# Checks the signature of the e-mail answers Amazon announces (Webhooks::InboundEmailsController)
+gem "aws-sdk-sns", "~> 1.0", require: false
 
 group :development, :test do
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem

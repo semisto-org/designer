@@ -503,7 +503,7 @@ nl:
             lines:
               - "Alles wat Home bevat"
               - "Offertes en tarieven voor je klanten"
-              - "Al je gesprekken op één pagina"
+              - "Al je gesprekken op één pagina, en een kanaal voor elke klant"
               - "%{storage} GB, %{images} beelden per maand"
           bureau:
             story: "Een team, een hele streek"
@@ -571,6 +571,8 @@ nl:
           - label: "Live gesprek op de kaart, gratis voor je genodigden"
             values: [ "no", "yes", "yes", "yes" ]
           - label: "« Berichten »: al je gesprekken op één pagina"
+            values: [ "no", "no", "yes", "yes" ]
+          - label: "Een kanaal « Met de klant » per project, gratis voor de klant"
             values: [ "no", "no", "yes", "yes" ]
           - label: "Teamkanalen"
             values: [ "no", "no", "no", "yes" ]
@@ -751,7 +753,7 @@ nl:
             items:
               - "Je account: je e-mailadres, je naam, en je profielfoto als je je aanmeldt met Google of er zelf een kiest. Als je je aanmeldt met Apple, ontvangen we je naam (één keer) en je e-mailadres, of het doorstuuradres dat Apple voor je aanmaakt als je ervoor kiest het jouwe te verbergen. Als je een wachtwoord kiest, bewaren we daarvan alleen een versleutelde hash."
               - "Je profiel: als je voor anderen ontwerpt, het soort account (particulier of professional), je ondernemings- of btw-nummer en je logo, voor correcte facturen en documenten."
-              - "Je inhoud: de kaarten, omtrekken, percelen, tekeningen, aanplantingen, notities, projectfiches, taken, oogstboekjes, opmerkingen, berichten (van de kaarten en van de kanalen van een team), documenten, foto's en video's die je aanmaakt of toevoegt. Voor de formules Pro en Team ook de tijd, de ritten en de uitgaven die op een project genoteerd worden, en de facturen aan de klant die het team daar registreert (nummer, datum, bedragen, pdf). Een foto behoudt de plaats en de datum waarop ze genomen is, die dienen om ze op de kaart te plaatsen; het originele bestand, met al zijn metagegevens, wordt alleen aan de bewerkers van de kaart getoond, andere personen zien alleen versies zonder metagegevens."
+              - "Je inhoud: de kaarten, omtrekken, percelen, tekeningen, aanplantingen, notities, projectfiches, taken, oogstboekjes, opmerkingen, berichten (van de kaarten, van de kanalen van een team en van de gesprekken met een klant), documenten, foto's en video's die je aanmaakt of toevoegt. Voor de formules Pro en Team ook de tijd, de ritten en de uitgaven die op een project genoteerd worden, en de facturen aan de klant die het team daar registreert (nummer, datum, bedragen, pdf). Een foto behoudt de plaats en de datum waarop ze genomen is, die dienen om ze op de kaart te plaatsen; het originele bestand, met al zijn metagegevens, wordt alleen aan de bewerkers van de kaart getoond, andere personen zien alleen versies zonder metagegevens."
               - "De personen die je uitnodigt: het e-mailadres van de personen met wie je een kaart deelt, die je in een team uitnodigt of aan wie je een taak toevertrouwt."
               - "Je betalingen: de gekochte formule, het bedrag, de btw, de datum, de eventuele promotiecode en het factuuradres. De betaling zelf wordt verwerkt door Stripe: we zien noch bewaren je kaartnummer. Als je vraagt om op factuur te betalen, ontvangen we ook de naam en het adres van de organisatie, haar ondernemingsnummer, het e-mailadres voor de facturatie en het bestelbonnummer."
               - "Je verzoeken: wat je ons schrijft (ondersteuning, verwijdering van je account, bestelling van planten, dronemissie, aanvraag voor aanleg of cobeheer) en onze antwoorden."
@@ -799,7 +801,8 @@ nl:
               - "Als je interesse laat weten voor een stage in een team (de stagepagina van een team), zien alle leden van dat team je naam, je e-mailadres, je woonplaats, je beschikbaarheid, je voorstelling en de gekozen mogelijkheden, en noteren ze hoe het met jou staat. Die fiche blijft tot je ze intrekt op dezelfde pagina, het team ze wist of je account verwijderd wordt. Een team dat zijn lijst van stagiairs uit een ander hulpmiddel overneemt, kan je fiche er al plaatsen voor je een account hebt: je krijgt dan een e-mail en kunt ze met één klik intrekken."
           - title: De gegevens die professionals met Terranova verzamelen
             paragraphs:
-              - "Een professional of een team kan Terranova voor het eigen werk gebruiken: een openbaar aanvraagformulier voor een project, een projectfiche die klanten moeten invullen, antwoorden op de eigen formulieren (bijvoorbeeld Tally) die in een kaart opgeborgen worden, prijsoffertes."
+              - "Een professional of een team kan Terranova voor het eigen werk gebruiken: een openbaar aanvraagformulier voor een project, een projectfiche die klanten moeten invullen, antwoorden op de eigen formulieren (bijvoorbeeld Tally) die in een kaart opgeborgen worden, prijsoffertes, een gesprek met een klant over het project."
+              - "Als een professional zo'n gesprek met je opent, geeft die ons je naam en je e-mailadres. Je ontvangt de berichten per e-mail en antwoordt erop, zonder account, vanaf een pagina waarvan het adres alleen van jou is, of, als de e-mail dat aanbiedt, door erop te antwoorden. Je berichten, foto's, documenten en de plekken die je aanwijst, worden gelezen door de personen die aan dat project werken en door wie er net als jij uitgenodigd is. De pagina onthoudt ook wanneer je ze geopend hebt, wat die personen zien. Je kunt de e-mails stopzetten vanaf de pagina; de professional kan je uit het gesprek halen, en het adres opent het dan niet meer."
               - "Als je zo'n formulier invult, is die professional of dat team verantwoordelijk voor je gegevens: richt je eerst tot hem om je rechten uit te oefenen. Semisto host ze in zijn opdracht, volgens zijn instructies, zonder ze voor zichzelf te gebruiken, en helpt je als hij je niet antwoordt."
           - title: Terranova en artificiële intelligentie
             items:
@@ -815,7 +818,7 @@ nl:
               - "Infomaniak (Zwitserland): opslag van je foto's, video's en documenten (Public Cloud, in Genève) en van hun reservekopieën (Swiss Backup)."
               - "Infomaniak (Zwitserland): de server waarop de dienst en zijn databank draaien, een virtuele privéserver die voorbehouden is aan Semisto en door haar beheerd wordt."
               - "Cloudflare: netwerk dat de website beschermt tegen aanvallen en het verkeer tussen je browser en onze server doorgeeft; het ziet je IP-adres en de gevraagde pagina's passeren."
-              - "Amazon Web Services (Amazon Simple Email Service): versturen van de e-mails van de dienst (aanmeldlinks, uitnodigingen, opmerkingen, facturen, herinneringen)."
+              - "Amazon Web Services (Amazon Simple Email Service): versturen van de e-mails van de dienst (aanmeldlinks, uitnodigingen, opmerkingen, facturen, herinneringen), en ontvangen van de antwoorden per e-mail op een gesprek met een professional: het bericht wordt er gewist zodra het in het gesprek opgeborgen is."
               - "Sentry: opvolging van de fouten van de server, de browser en de mobiele app. Het ontvangt de technische beschrijving van een fout (pagina, browser, bericht), zo ingesteld dat je naam en je e-mailadres er niet in staan; en, alleen als je dat aanvaardt, de opname van je eerste sessies, met een kopie van de feedback die tijdens een opgenomen sessie verstuurd is."
               - "Stripe: betaling, facturatie, berekening van de btw en portaal voor het beheer van het abonnement. Voor fraudebestrijding en zijn eigen wettelijke verplichtingen treedt Stripe ook op als zelfstandige verwerkingsverantwoordelijke."
               - "Billit (België): alleen voor Belgische ondernemingen die hun btw-nummer opgeven, uitreiking van de wettelijke factuur en verzending via het Peppol-netwerk of per e-mail (naam, factuuradres, btw-nummer, e-mail, bedragen)."
@@ -839,6 +842,7 @@ nl:
               - "De aanmeldlinks en -codes: 20 minuten, en ze dienen maar één keer."
               - "Een proef « En bij jou? » die geen kaart geworden is: 48 uur, daarna wordt ze gewist bij de opschoning van de volgende nacht."
               - "Een account dat op je adres aangemaakt is (om een proef te bewaren of een aanmeldlink te ontvangen) maar nooit geopend: 30 dagen, daarna wordt het gewist."
+              - "Een gesprek met een professional over je project: zolang de kaart van dat project bestaat. Om het eerder te laten wissen, richt je je tot die professional, of tot ons als je geen antwoord krijgt."
               - "Een bestand dat je AI-assistent verstuurd heeft en dat nooit aan een kaart gekoppeld is: 24 uur."
               - "Je contacten met ons (ondersteuning, verzoeken): de tijd om ze te behandelen, daarna hoogstens 3 jaar om een spoor te bewaren van wat afgesproken is, tenzij ze deel uitmaken van de boekhoudstukken."
               - "Je feedback: zolang je account bestaat."
@@ -961,9 +965,9 @@ nl:
               - Een gepubliceerde kaart is zonder account zichtbaar voor iedereen die het adres ervan heeft, zoals ze was op het moment van de publicatie. Je kunt ze op elk moment depubliceren of haar adres wijzigen. Controleer vóór het publiceren of je de toestemming hebt van de andere personen die bij de plek betrokken zijn.
           - title: De gegevens die je voor je klanten verwerkt
             paragraphs:
-              - Als je Terranova in het kader van een professionele of verenigingsactiviteit gebruikt om persoonsgegevens van derden te verwerken (openbaar aanvraagformulier voor een project, projectfiche ingevuld door een klant, antwoorden op je formulieren, offertes, kaarten van je klanten), ben je verantwoordelijk voor die verwerkingen en treedt Semisto op als je verwerker in de zin van artikel 28 van de AVG. Deze afdeling vormt onze verwerkersovereenkomst.
+              - Als je Terranova in het kader van een professionele of verenigingsactiviteit gebruikt om persoonsgegevens van derden te verwerken (openbaar aanvraagformulier voor een project, projectfiche ingevuld door een klant, antwoorden op je formulieren, offertes, kaarten van je klanten, gesprekken met hen), ben je verantwoordelijk voor die verwerkingen en treedt Semisto op als je verwerker in de zin van artikel 28 van de AVG. Deze afdeling vormt onze verwerkersovereenkomst.
             items:
-              - "Voorwerp en duur: het hosten en verwerken van die gegevens om je Terranova te leveren, gedurende de duur van je gebruik van de dienst. Betrokken gegevens: identiteit, contactgegevens, adres en percelen van de plek, antwoorden en documenten van je prospecten, klanten en partners."
+              - "Voorwerp en duur: het hosten en verwerken van die gegevens om je Terranova te leveren, gedurende de duur van je gebruik van de dienst. Betrokken gegevens: identiteit, contactgegevens, adres en percelen van de plek, antwoorden, berichten, foto's en documenten van je prospecten, klanten en partners."
               - Semisto verwerkt deze gegevens alleen volgens je instructies, namelijk deze voorwaarden en het gebruik dat je van de functies van Terranova maakt, en laat je weten als een instructie haar in strijd met de wet lijkt. Ze gebruikt ze nooit voor eigen doeleinden.
               - De personen bij Semisto die er toegang toe hebben, zijn tot geheimhouding verplicht. Semisto past de beveiligingsmaatregelen toe die in haar privacybeleid beschreven staan.
               - Je geeft Semisto toestemming een beroep te doen op de verwerkers die in haar privacybeleid vermeld staan. Ze laat je elke toevoeging of vervanging per e-mail of in de app weten; je kunt je daartegen verzetten door zonder kosten op te zeggen, met terugbetaling van het niet-gebruikte deel van de betaalde periode.

@@ -28,6 +28,7 @@ Interface labels are quoted in French, as they appear in the app.
 | `MAIL_FROM` | Sender, e.g. `Semisto Terranova <designer@semisto.org>`. |
 | `SMTP_ADDRESS`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD` | Sending e-mails: magic-link sign-in, invitations, comments, requests. Without them, the screen says « lien envoyé » but the delivery job fails (visible in the logs and Sentry): nobody can sign in by e-mail. |
 | `MAIL_BCC_ADDRESS` | Optional. Blind copy of every e-mail sent (invitations, comments, invoices…) except sign-in links and codes, which would let the reader sign in (`MailBccInterceptor::NO_COPY_HEADER`), to this address, e.g. `hello@semisto.org` during the beta; several addresses separated by commas. Empty or missing: no copy. Read on every delivery: removing it (and redeploying) is enough to stop the copies. |
+| `INBOUND_MAIL_DOMAIN`, `INBOUND_MAIL_BUCKET`, `INBOUND_MAIL_SNS_TOPIC_ARN`, `INBOUND_MAIL_ACCESS_KEY_ID`, `INBOUND_MAIL_SECRET_ACCESS_KEY`, `INBOUND_MAIL_REGION` | Optional. Lets a project's client answer a message of the « Avec le client » channel by replying to the e-mail (see « Answers by e-mail » below). Until the first five are all set, nothing offers it: the client answers on their page. `INBOUND_MAIL_REGION` defaults to `eu-west-1`. |
 | `SOLID_QUEUE_IN_PUMA` | Optional. By default in production, background jobs (e-mails, relief import, renewal reminders) run inside the web server, on a single machine. `false` turns them off there, to hand them to a separate `bin/jobs` process. |
 
 ### Google sign-in
@@ -125,6 +126,19 @@ Every night, the backup sends the files it does not have yet and never replaces 
 |---|---|
 | `SEMISTO_CONTACT_EMAIL` | Shown on the site; receives drone mission orders, pay-by-invoice requests and account deletion requests (default `designer@semisto.org`). |
 | `SEMISTO_REQUESTS_EMAIL` | Receives « Passer à l'action » requests: plant orders, implementation, co-management (several addresses separated by commas; default `designer@semisto.org`). |
+
+### Answers by e-mail (the « Avec le client » channel)
+
+A client's answers go to `reply+<their key>@<INBOUND_MAIL_DOMAIN>`. Amazon SES receives them, files each raw message in a private bucket and announces it on an SNS topic, which calls `POST /webhooks/inbound_emails`. Terranova checks the signature and the topic, reads the message, puts the answer in the conversation and deletes the copy from the bucket. To set it up, everything in one SES region that receives mail (`eu-west-1` for instance):
+
+1. Choose a subdomain used for nothing else, such as `reply.terranova.semisto.org`: its MX record sends **all** its mail to SES. Verify it as an identity in SES, then add the MX record `10 inbound-smtp.eu-west-1.amazonaws.com`.
+2. Create a private S3 bucket. Its policy lets `ses.amazonaws.com` put objects, limited to your account (`aws:SourceAccount`). Add a lifecycle rule that deletes everything after 7 days, for the messages Terranova could not read.
+3. Create an SNS topic (standard).
+4. In SES, « Email receiving », create a rule set and make it active, with one rule for the subdomain: spam and virus scanning on, one action « Deliver to S3 bucket » with the bucket **and** the SNS topic. The notification then carries the object key; do not use the separate « Publish to SNS » action.
+5. Create an IAM user allowed `s3:GetObject` and `s3:DeleteObject` on that bucket's objects, plus `s3:ListBucket` on the bucket (without it a missing object reads as « access denied »), and nothing else.
+6. Set the variables above and redeploy. Only then subscribe `https://terranova.semisto.org/webhooks/inbound_emails` to the topic (HTTPS, raw message delivery **off**): Terranova confirms the subscription by itself, for the configured topic only.
+
+To check: invite yourself as a client on a test map, answer the e-mail, and see the answer arrive in « Messages ».
 
 ### Map and addresses
 

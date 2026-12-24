@@ -12,7 +12,8 @@ module Collab
   # On a team map whose project team is set, the rest of the team is out of
   # the digest unless they turn it on (Map#chat_audience).
   #
-  # A team's channel (TeamChannel) is e-mailed the same way, to its readers.
+  # A team's channel (TeamChannel) and a project's client channel
+  # (ClientChannel, its team's side) are e-mailed the same way.
   #
   # Out of the digest: people who turned discussion e-mails off
   # (`users.comment_emails`) or muted this map's discussion (a muted
@@ -51,7 +52,11 @@ module Collab
 
     private
       def mail(user, ids)
-        @room.is_a?(TeamChannel) ? CommentMailer.channel_digest(@room, user, ids) : CommentMailer.chat_digest(@room, user, ids)
+        case @room
+        when TeamChannel then CommentMailer.channel_digest(@room, user, ids)
+        when ClientChannel then CommentMailer.client_digest(@room, user, ids)
+        else CommentMailer.chat_digest(@room, user, ids)
+        end
       end
 
       # The discussion's audience (on a team map, its project team) and the

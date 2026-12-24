@@ -5,7 +5,7 @@ import type { SketchGeometry } from '@/types/myMaps'
 export type LastMessage = { author: string | null; mine: boolean; body: string; at: string }
 
 type RoomBase = {
-  /** « map:12 » or « channel:3 ». */
+  /** « map:12 », « client:12 » or « channel:3 ». */
   key: string
   id: number
   name: string
@@ -19,8 +19,19 @@ type RoomBase = {
   teamName: string | null
 }
 
+type Place = { address: string | null; boundary: SketchGeometry | null; bbox: BBox | null }
+
+/** « Avec le client »: the second side of a project, for the people who edit its map. */
+export type ClientSide = Pick<RoomBase, 'key' | 'open' | 'url' | 'unread' | 'mentions' | 'last'> & {
+  /** The clients invited, by name. */
+  people: string[]
+}
+
 /** A project: the live discussion of its map. */
-export type ProjectRoom = RoomBase & { type: 'map'; address: string | null; boundary: SketchGeometry | null; bbox: BBox | null }
+export type ProjectRoom = RoomBase & Place & { type: 'map'; client?: ClientSide | null }
+
+/** That second side, as a conversation of its own; `id` is the map's. */
+export type ClientRoom = RoomBase & Place & { type: 'client'; people: string[] }
 
 /** A channel of a team. */
 export type ChannelRoom = RoomBase & {
@@ -34,7 +45,17 @@ export type ChannelRoom = RoomBase & {
   manageable: boolean
 }
 
-export type RoomSummary = ProjectRoom | ChannelRoom
+export type RoomSummary = ProjectRoom | ClientRoom | ChannelRoom
+
+/** Someone the project is for, invited to its client channel. */
+export type ClientGuest = { id: number; name: string; email: string; path: string; emails: boolean; lastSeenAt: string | null }
+
+export type ClientGuestsData = {
+  guests: ClientGuest[]
+  /** The people behind the project, as its sheet names them. */
+  suggestions: { name: string; email: string }[]
+  replyByEmail: boolean
+}
 
 export type TeamRooms = {
   id: number

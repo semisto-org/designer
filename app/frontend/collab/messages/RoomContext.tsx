@@ -9,7 +9,7 @@ import { api } from '@/lib/api'
 import { formatArea, t } from '@/lib/i18n'
 import { directionsUrl } from '@/territories/tour'
 import type { CommentData } from '@/types/collab'
-import type { ChannelRoom, ContextTask, ProjectContextData, ProjectRoom, TeamRooms } from '@/types/messages'
+import type { ChannelRoom, ClientRoom, ContextTask, ProjectContextData, ProjectRoom, TeamRooms } from '@/types/messages'
 import { PlacesSketch, type SpokenPlace } from './Outline'
 import { shortDay } from './when'
 
@@ -21,8 +21,34 @@ function spokenPlaces(comments: CommentData[]): SpokenPlace[] {
     messageId: comment.id,
     location: comment.location as [number, number],
     number: i + 1,
-    label: `${comment.author.name} : ${comment.body}`,
+    label: comment.body ? `${comment.author.name} : ${comment.body}` : comment.author.name,
   }))
+}
+
+/** The place itself, with the spots the messages are pinned to, and the way there. */
+export function Places({ room, comments, areaM2, onOpenMessage }: {
+  room: ProjectRoom | ClientRoom
+  comments: CommentData[]
+  areaM2: number | null
+  onOpenMessage: (id: number) => void
+}) {
+  const places = spokenPlaces(comments)
+  if (!room.boundary && places.length === 0) return null
+  const center: [number, number] | null = room.bbox ? [(room.bbox[0] + room.bbox[2]) / 2, (room.bbox[1] + room.bbox[3]) / 2] : places[0]?.location ?? null
+  return (
+    <section className="space-y-3" aria-label={t('messages.project.places')}>
+      {places.length > 0 && <Heading>{t('messages.project.places')}</Heading>}
+      <PlacesSketch name={room.name} boundary={room.boundary} places={places} onOpen={(place) => onOpenMessage(place.messageId)} />
+      <div className="flex items-center justify-between gap-2 text-sm text-loam-600">
+        <span>{areaM2 ? formatArea(areaM2) : ''}</span>
+        {center && (
+          <a href={directionsUrl(center)} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1.5 font-medium text-prune-700 hover:underline">
+            <Navigation className="h-4 w-4" aria-hidden />{t('messages.project.go')}
+          </a>
+        )}
+      </div>
+    </section>
+  )
 }
 
 /**
@@ -36,24 +62,9 @@ export function ProjectContext({ room, comments, context, onOpenMessage, onChang
   onOpenMessage: (id: number) => void
   onChanged: () => void
 }) {
-  const places = spokenPlaces(comments)
-  const center: [number, number] | null = room.bbox ? [(room.bbox[0] + room.bbox[2]) / 2, (room.bbox[1] + room.bbox[3]) / 2] : places[0]?.location ?? null
   return (
     <div className="space-y-6">
-      {(room.boundary || places.length > 0) && (
-        <section className="space-y-3" aria-label={t('messages.project.places')}>
-          {places.length > 0 && <Heading>{t('messages.project.places')}</Heading>}
-          <PlacesSketch name={room.name} boundary={room.boundary} places={places} onOpen={(place) => onOpenMessage(place.messageId)} />
-          <div className="flex items-center justify-between gap-2 text-sm text-loam-600">
-            <span>{context?.map.areaM2 ? formatArea(context.map.areaM2) : ''}</span>
-            {center && (
-              <a href={directionsUrl(center)} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1.5 font-medium text-prune-700 hover:underline">
-                <Navigation className="h-4 w-4" aria-hidden />{t('messages.project.go')}
-              </a>
-            )}
-          </div>
-        </section>
-      )}
+      <Places room={room} comments={comments} areaM2={context?.map.areaM2 ?? null} onOpenMessage={onOpenMessage} />
 
       {context && (
         <section className="space-y-2" aria-label={t('messages.field.title')}>
@@ -148,7 +159,7 @@ export function ChannelContext({ room, team }: { room: ChannelRoom; team: TeamRo
   )
 }
 
-const Heading = ({ children }: { children: ReactNode }) => (
+export const Heading = ({ children }: { children: ReactNode }) => (
   <h3 className="flex items-center gap-2 font-serif text-lg font-semibold text-loam-900">{children}</h3>
 )
 

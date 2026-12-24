@@ -21,6 +21,8 @@ export type InboxItem = {
 }
 /** A channel of one of my teams (« Messages »). */
 export type ChannelItem = Omit<InboxItem, 'mapId' | 'mapName'> & { channelId: number; name: string; teamName: string }
+/** The client of one of my projects (« Avec le client »). */
+export type ClientItem = Omit<InboxItem, 'mapId'> & { clientMapId: number; name: string }
 /** My « Un retour ? » that just went online, until I open it. */
 export type ShippedItem = {
   id: number
@@ -30,7 +32,7 @@ export type ShippedItem = {
   map: { id: number; name: string } | null
   url: string
 }
-type Inbox = { items: InboxItem[]; channels: ChannelItem[]; shipped: ShippedItem[]; total: number; enabled: boolean }
+type Inbox = { items: InboxItem[]; channels: ChannelItem[]; clients: ClientItem[]; shipped: ShippedItem[]; total: number; enabled: boolean }
 
 /**
  * The bell in the header (Michael, 2026-11-04): what was said in the
@@ -43,7 +45,8 @@ type Inbox = { items: InboxItem[]; channels: ChannelItem[]; shipped: ShippedItem
  * In the My Bar (`placement="up"`) its list opens upwards; at the foot of
  * « Messages » (`up-start`), from the left edge of the window.
  *
- * The channels of my teams ring here like the discussions of my maps.
+ * The channels of my teams, and my projects' clients, ring here like the
+ * discussions of my maps.
  *
  * My feedback that went online (« Ton retour est en ligne ») comes first,
  * whatever the discussions' setting: it is my own request, and rare. Its
@@ -85,7 +88,7 @@ export function NotificationBell({ currentMapId, onOpenCurrent, placement = 'dow
   // Live: told that a message reached me on one of my maps.
   useEffect(() => {
     const subscription = cable().subscriptions.create({ channel: 'NotificationsChannel' }, {
-      received: (event: { type: string; mapId?: number; channelId?: number; feedbackId?: number }) => {
+      received: (event: { type: string; mapId?: number; channelId?: number; clientMapId?: number; feedbackId?: number }) => {
         if (event.type === 'feedback') {
           void load().then((data) => {
             const item = data?.shipped.find((entry) => entry.id === event.feedbackId)
@@ -98,14 +101,15 @@ export function NotificationBell({ currentMapId, onOpenCurrent, placement = 'dow
         }
         if (event.type !== 'chat') return
         signalMessages('arrived')
-        const front = isInFront(event.channelId ? `channel:${event.channelId}` : `map:${event.mapId}`)
+        const front = isInFront(event.channelId ? `channel:${event.channelId}` : event.clientMapId ? `client:${event.clientMapId}` : `map:${event.mapId}`)
         void load().then((data) => {
           if (!data?.enabled || front || (event.mapId != null && event.mapId === current.current)) return
           const channel = event.channelId ? data.channels.find((entry) => entry.channelId === event.channelId) : undefined
-          const map = event.channelId ? undefined : data.items.find((entry) => entry.mapId === event.mapId)
-          const item = channel ?? map
+          const client = event.clientMapId ? data.clients.find((entry) => entry.clientMapId === event.clientMapId) : undefined
+          const map = event.mapId == null ? undefined : data.items.find((entry) => entry.mapId === event.mapId)
+          const item = channel ?? client ?? map
           if (!item) return
-          toast(t('notifications.toast', { author: item.last.author, map: channel?.name ?? map?.mapName ?? '', body: item.last.body }), {
+          toast(t('notifications.toast', { author: item.last.author, map: channel?.name ?? client?.name ?? map?.mapName ?? '', body: item.last.body }), {
             action: { label: t('notifications.open'), run: () => router.visit(item.url) },
           })
         })
@@ -140,6 +144,7 @@ export function NotificationBell({ currentMapId, onOpenCurrent, placement = 'dow
   const conversations = inbox ? [
     ...inbox.items.map((item) => ({ key: `map:${item.mapId}`, name: item.mapName, mapId: item.mapId as number | null, item })),
     ...inbox.channels.map((item) => ({ key: `channel:${item.channelId}`, name: `${item.name} · ${item.teamName}`, mapId: null, item })),
+    ...inbox.clients.map((item) => ({ key: `client:${item.clientMapId}`, name: item.name, mapId: null, item })),
   ].sort((a, b) => b.item.lastAt.localeCompare(a.item.lastAt)) : []
   const total = inbox?.total ?? 0
   const label = total > 0 ? t('notifications.bell_unread', { count: total }) : t('notifications.bell')
@@ -158,12 +163,12 @@ export function NotificationBell({ currentMapId, onOpenCurrent, placement = 'dow
         <div role="dialog" aria-label={t('notifications.bell')} className={(placement === 'up-start' ? 'bottom-20 sm:fixed sm:bottom-16 sm:left-3 sm:right-auto' : placement === 'up' ? 'bottom-20 sm:bottom-full sm:mb-3' : 'top-16 sm:top-full sm:mt-2') + (placement === 'up-start' ? ' fixed inset-x-4' : ' fixed inset-x-4 sm:absolute sm:inset-x-auto sm:right-0') + ' z-50 rounded-2xl sm:w-[22rem] bg-white p-2 shadow-lg ring-1 ring-loam-200'}>
           <div className="flex items-center justify-between gap-2 px-3 pb-1 pt-2">
             <p className="whitespace-nowrap font-hand text-lg text-leaf-600">{t('notifications.title')}</p>
-            {((inbox?.items.length ?? 0) > 0 || (inbox?.channels.length ?? 0) > 0 || (inbox?.shipped.length ?? 0) > 0) && (
+            {((inbox?.items.length ?? 0) > 0 || (inbox?.channels.length ?? 0) > 0 || (inbox?.clients.length ?? 0) > 0 || (inbox?.shipped.length ?? 0) > 0) && (
               <Button size="sm" variant="ghost" className="whitespace-nowrap" onClick={() => void readAll()}>{t('notifications.read_all')}</Button>
             )}
           </div>
           {inbox && !inbox.enabled && <p className="px-3 pb-2 text-sm text-humus-800">{t('notifications.off')}</p>}
-          {inbox && inbox.items.length === 0 && inbox.channels.length === 0 && inbox.shipped.length === 0 && (
+          {inbox && inbox.items.length === 0 && inbox.channels.length === 0 && inbox.clients.length === 0 && inbox.shipped.length === 0 && (
             <div className="space-y-1 px-3 pb-3 pt-1 text-sm">
               <p className="text-loam-700">{t('notifications.empty')}</p>
               <p className="text-loam-500">{t('notifications.empty_hint')}</p>

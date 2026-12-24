@@ -1,6 +1,6 @@
 ---
-title: "Messages et canaux d'équipe"
-summary: "Retrouver au même endroit les discussions de tous ses projets, et ouvrir des canaux pour ce qui concerne toute l'équipe."
+title: "Messages, canaux d'équipe et clients"
+summary: "Retrouver au même endroit les discussions de tous ses projets, échanger avec son client, et ouvrir des canaux pour toute l'équipe."
 category: Partager et collaborer
 order: 71
 ---
@@ -11,7 +11,7 @@ Tu l'ouvres avec **Messages**, dans la barre en bas de l'écran, à côté de te
 
 ## Qui y a accès
 
-- **Pro** : les discussions de tous tes projets sur une page.
+- **Pro** : les discussions de tous tes projets sur une page, et un canal avec le client de chaque projet.
 - **Team** : en plus, les canaux de l'équipe.
 - **Invité** sur une carte Pro ou Team, ou membre d'une équipe en formule Team : tu y as accès aussi, sans rien payer.
 
@@ -32,6 +32,24 @@ Sur un téléphone, le bouton en haut à droite ouvre tout cela.
 ## D'un message à une visite
 
 « Est-ce que l'eau stagne encore là-bas ? » La réponse n'est pas dans la conversation, elle est sur le terrain. Sous le message, touche **À voir sur place** : il rejoint une liste du même nom dans les tâches de la carte, avec les éléments dont il parle et un lien vers le message. Une fois sur place, coche ce que tu as vu ; le message d'origine dit alors **Vu sur place**, et tout le monde le sait.
+
+## Avec le client
+
+Si tu dessines pour quelqu'un, chaque projet a deux côtés : **Équipe** et **Avec le client**. Le côté client est couleur ocre, et un bandeau rappelle qui te lit. Ton client ne voit jamais le canal de l'équipe.
+
+Pour ouvrir la conversation, donne son nom et son adresse e-mail. Il reçoit tes messages par e-mail et ouvre d'un clic une page à lui, **sans compte et sans rien payer**. Il y trouve :
+
+- le nom de la carte et le contour de son terrain, avec les endroits dont vous parlez ;
+- vos messages, tes photos et tes documents ;
+- de quoi répondre, joindre une photo ou un fichier, et montrer un endroit en touchant le dessin ou depuis l'endroit où il se tient.
+
+Il ne voit ni le design, ni la palette, ni vos notes. Quand tu publies un [livrable client](/help/livrable-client), sa page y mène.
+
+Demande-lui ce que seule la vie sur place apprend : où l'eau reste après la pluie, où la neige fond en premier. Une photo prise dehors vaut souvent mieux qu'un long message.
+
+Dans **Dans ce canal**, tu vois si la personne a ouvert la conversation. Tu peux y copier son lien, inviter quelqu'un d'autre (un couple, un architecte) ou la retirer : son adresse n'ouvre alors plus rien. Un lien est personnel ; copie-le seulement pour la personne concernée.
+
+Un document envoyé dans ce canal porte la mention **Visible par le client**.
 
 ## Les canaux d'équipe
 
@@ -56,9 +74,9 @@ Dans la discussion d'une carte, touche son titre : la liste de tes conversations
 
 ## Si la formule s'arrête
 
-Rien n'est effacé. Les canaux et les discussions restent lisibles ; on n'y écrit plus tant que la formule n'est pas reprise.
+Rien n'est effacé. Les canaux et les discussions restent lisibles, pour toi comme pour ton client ; on n'y écrit plus tant que la formule n'est pas reprise.
 
-Ton IA peut lire tes canaux et tes discussions (outils `list_channels` et `list_discussion`) pour te dire ce qui t'attend ou préparer une visite ; elle n'y écrit pas.
+Ton IA peut lire tes canaux et tes discussions, client compris (outils `list_channels` et `list_discussion`) pour te dire ce qui t'attend ou préparer une visite ; elle n'y écrit pas.
 
 ## Voir aussi
 

@@ -1,9 +1,10 @@
 import clsx from 'clsx'
-import { Camera, Check, Download, Footprints, FolderPlus, MapPin, Pencil, Trash2 } from 'lucide-react'
+import { Camera, Check, Download, Eye, Footprints, FolderPlus, MapPin, Pencil, Trash2 } from 'lucide-react'
 import { Fragment, useMemo, useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { ChipButton } from '@/components/ui/ChipButton'
 import { IconButton } from '@/components/ui/IconButton'
+import { Pill } from '@/components/ui/Pill'
 import { DocumentIcon } from '@/documents/DocumentIcon'
 import { api } from '@/lib/api'
 import { t } from '@/lib/i18n'
@@ -55,6 +56,7 @@ export function ChatMessage({ comment, members, highlighted, editing, busy, onEd
       <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-baseline gap-x-2 text-sm text-loam-500">
           <span className="font-medium text-loam-900">{comment.author.name}</span>
+          {comment.client && <Pill tone="humus">{t('messages.client.people.client')}</Pill>}
           {comment.agent && <AgentByline agent={comment.agent} />}
           <time dateTime={comment.createdAt} title={new Date(comment.createdAt).toLocaleString(localeTag())}>{timeAgo(comment.createdAt)}</time>
           {comment.editedAt && <span>{t('collab.comments.edited')}</span>}
@@ -73,7 +75,7 @@ export function ChatMessage({ comment, members, highlighted, editing, busy, onEd
               onCancel={onCancelEdit}
             />
           </div>
-        ) : (
+        ) : comment.body && (
           <p className="whitespace-pre-wrap break-words text-sm text-loam-800">
             {tokens.map((token, i) => (
               <Fragment key={i}>
@@ -198,6 +200,7 @@ function ChatDocumentCard({ document }: { document: ChatDocument }) {
         </a>
         <p className="flex flex-wrap items-center gap-x-2 text-sm text-loam-500">
           {document.byteSize != null && <span>{formatBytes(document.byteSize)}</span>}
+          {host.withClient && <span className="inline-flex items-center gap-1 text-humus-800"><Eye className="h-4 w-4" aria-hidden />{t('messages.client.visible')}</span>}
           {inLibrary ? (
             <a href={libraryUrl} className="inline-flex items-center gap-1 text-leaf-700 hover:underline">
               <Check className="h-4 w-4" aria-hidden />{t('collab.chat.document_in_library')}

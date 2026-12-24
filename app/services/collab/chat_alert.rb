@@ -39,8 +39,16 @@ module Collab
     end
 
     private
-      # The map's discussion, or the team's channel.
-      def where = @room.is_a?(TeamChannel) ? { channelId: @room.id } : { mapId: @room.id }
+      # The map's discussion, its client channel, or the team's channel. The
+      # phone app of before the client channel only knows the first and leaves
+      # what has no mapId alone.
+      def where
+        case @room
+        when TeamChannel then { channelId: @room.id }
+        when ClientChannel then { clientMapId: @room.map_id }
+        else { mapId: @room.id }
+        end
+      end
 
       def mentioned?(user) = @comment.mentioned_user_ids.include?(user.id)
   end

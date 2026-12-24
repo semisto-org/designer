@@ -44,6 +44,7 @@ Rails.application.routes.draw do
   get "messages/rooms", to: "messages#rooms", as: :messages_rooms, defaults: { format: :json }
   get "messages/channels/:id", to: "messages#channel", as: :messages_channel, constraints: { id: /\d+/ }
   get "messages/maps/:id", to: "messages#map", as: :messages_map, constraints: { id: /\d+/ }
+  get "messages/maps/:id/client", to: "messages#client", as: :messages_client, constraints: { id: /\d+/ }
   get "messages/maps/:id/context", to: "messages#map_context", as: :messages_map_context, defaults: { format: :json }
   scope "teams/:team_id" do
     resources :channels, only: :create, controller: "team_channels", as: :team_channels
@@ -86,6 +87,15 @@ Rails.application.routes.draw do
         # « À voir sur place »: the message becomes a task of the map.
         resource :field_check, only: :create, controller: "comments/field_checks"
       end
+      # « Avec le client »: the project's second conversation, and its guests.
+      resources :client_messages, only: %i[index show create update destroy] do
+        collection do
+          post :read
+          patch :subscribe
+        end
+        resource :applause, only: %i[create destroy], controller: "client_messages/applauses"
+      end
+      resources :client_guests, only: %i[index create destroy]
       resource :publication, only: %i[show create update destroy] do
         post :renew
         resource :preview, only: :create, controller: "publication_previews"
@@ -95,6 +105,17 @@ Rails.application.routes.draw do
         post :renew
       end
     end
+  end
+
+  # The page of a project's client, without an account (ClientGuest#token).
+  scope "conversation/:token", controller: "client_conversations", constraints: { token: /[A-Za-z0-9]{40}/ } do
+    get "/", action: :show, as: :client_conversation
+    patch "/", action: :update
+    get "messages", action: :messages, as: :client_conversation_messages, defaults: { format: :json }
+    post "messages", action: :create
+    post "read", action: :read, as: :client_conversation_read
+    get "photos/:id", action: :photo, as: :client_conversation_photo
+    get "documents/:id", action: :document, as: :client_conversation_document
   end
 
   # Public, account-free view of a published map (snapshot) and its tiles.
@@ -343,6 +364,8 @@ Rails.application.routes.draw do
   post "account/deletion_request", to: "accounts#deletion_request", as: :account_deletion_request
   post "webhooks/stripe", to: "webhooks/stripe#create"
   # Answers to a team's Tally forms (FormInbox), filed in the map's documents.
+  # E-mail answers of the projects' clients, received by Amazon SES.
+  post "webhooks/inbound_emails", to: "webhooks/inbound_emails#create"
   post "webhooks/tally/:token", to: "webhooks/tally#create", as: :tally_webhook, constraints: { token: /[A-Za-z0-9]{20,64}/ }
   # A team map's « Formulaires » view: the links to send, the answers received.
   get "maps/:map_id/forms", to: "maps/forms#index", as: :map_forms

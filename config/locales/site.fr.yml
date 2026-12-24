@@ -515,7 +515,7 @@ fr:
             lines:
               - "Tout ce que contient Home"
               - "Les offres et les barèmes pour tes clients"
-              - "Toutes tes discussions sur une seule page"
+              - "Toutes tes discussions sur une seule page, et un canal pour chaque client"
               - "%{storage} Go, %{images} images par mois"
           bureau:
             story: "Une équipe, tout un territoire"
@@ -583,6 +583,8 @@ fr:
           - label: "Discussion en direct sur la carte, gratuite pour tes invités"
             values: ["no", "yes", "yes", "yes"]
           - label: "« Messages » : toutes tes discussions sur une page"
+            values: ["no", "no", "yes", "yes"]
+          - label: "Un canal « Avec le client » par projet, gratuit pour lui"
             values: ["no", "no", "yes", "yes"]
           - label: "Canaux d'équipe"
             values: ["no", "no", "no", "yes"]
@@ -763,7 +765,7 @@ fr:
             items:
               - "Votre compte : votre adresse e-mail, votre nom, et votre photo de profil si vous vous connectez avec Google ou en choisissez une. Si vous vous connectez avec Apple, nous recevons votre nom (une seule fois) et votre adresse e-mail, ou l'adresse relais qu'Apple crée pour vous si vous choisissez de masquer la vôtre. Si vous choisissez un mot de passe, nous n'en gardons qu'une empreinte chiffrée."
               - "Votre profil : si vous concevez pour d'autres, le type de compte (particulier ou professionnel), votre numéro d'entreprise ou de TVA et votre logo, pour des factures et des documents corrects."
-              - "Vos contenus : les cartes, contours, parcelles, dessins, plantations, notes, fiches projet, tâches, journaux de récolte, commentaires, messages (des cartes et des canaux d'une équipe), documents, photos et vidéos que vous créez ou ajoutez. Pour les formules Pro et Team, aussi le temps, les trajets et les dépenses notés sur un projet, et les factures envoyées au client que l'équipe y enregistre (numéro, date, montants, PDF). Une photo garde la position et la date où elle a été prise, qui servent à la placer sur la carte ; le fichier d'origine, avec toutes ses métadonnées, n'est montré qu'aux éditeurs de la carte, les autres personnes n'en voient que des versions sans métadonnées."
+              - "Vos contenus : les cartes, contours, parcelles, dessins, plantations, notes, fiches projet, tâches, journaux de récolte, commentaires, messages (des cartes, des canaux d'une équipe et des conversations avec un client), documents, photos et vidéos que vous créez ou ajoutez. Pour les formules Pro et Team, aussi le temps, les trajets et les dépenses notés sur un projet, et les factures envoyées au client que l'équipe y enregistre (numéro, date, montants, PDF). Une photo garde la position et la date où elle a été prise, qui servent à la placer sur la carte ; le fichier d'origine, avec toutes ses métadonnées, n'est montré qu'aux éditeurs de la carte, les autres personnes n'en voient que des versions sans métadonnées."
               - "Les personnes que vous invitez : l'adresse e-mail des personnes à qui vous partagez une carte, que vous invitez dans une équipe ou à qui vous confiez une tâche."
               - "Vos paiements : la formule achetée, le montant, la TVA, la date, le code promotionnel éventuel et l'adresse de facturation. Le paiement lui-même est traité par Stripe : nous ne voyons ni ne conservons votre numéro de carte. Si vous demandez à payer sur facture, nous recevons aussi le nom et l'adresse de l'organisation, son numéro d'entreprise, l'adresse e-mail de facturation et le numéro de bon de commande."
               - "Vos demandes : ce que vous nous écrivez (assistance, suppression de compte, commande de plants, mission drone, demande de réalisation ou de cogestion) et nos réponses."
@@ -811,7 +813,8 @@ fr:
               - "Si vous marquez votre intérêt pour un stage dans une équipe (page « Stage » d'une équipe), tous les membres de cette équipe voient votre nom, votre adresse e-mail, votre ville, vos disponibilités, votre présentation et les occasions choisies, et notent où vous en êtes avec eux. Cette fiche reste jusqu'à ce que vous la retiriez depuis la même page, que l'équipe l'efface ou que votre compte soit supprimé. Une équipe qui reprend sa liste de stagiaires d'un autre outil peut y déposer votre fiche avant que vous ayez un compte : vous en êtes alors prévenu par e-mail et pouvez la retirer en un clic."
           - title: "Les données que des professionnels recueillent avec Terranova"
             paragraphs:
-              - "Un professionnel ou une équipe peut utiliser Terranova pour son propre travail : un formulaire public de demande de projet, une fiche projet à faire remplir par ses clients, des réponses à ses propres formulaires (par exemple Tally) classées dans une carte, des offres de prix."
+              - "Un professionnel ou une équipe peut utiliser Terranova pour son propre travail : un formulaire public de demande de projet, une fiche projet à faire remplir par ses clients, des réponses à ses propres formulaires (par exemple Tally) classées dans une carte, des offres de prix, une conversation avec un client au sujet de son projet."
+              - "Si un professionnel ouvre une telle conversation avec vous, il nous donne votre nom et votre adresse e-mail. Vous recevez ses messages par e-mail et y répondez, sans compte, depuis une page dont l'adresse n'appartient qu'à vous, ou, quand l'e-mail le propose, en y répondant. Vos messages, photos, documents et les endroits que vous montrez sont lus par les personnes qui travaillent sur ce projet et par celles qui y sont invitées comme vous. La page retient aussi quand vous l'avez ouverte, ce que ces personnes voient. Vous pouvez arrêter les e-mails depuis la page ; le professionnel peut vous retirer de la conversation, et l'adresse cesse alors de l'ouvrir."
               - "Si vous remplissez un tel formulaire, c'est ce professionnel ou cette équipe qui est responsable de vos données : adressez-vous d'abord à lui pour exercer vos droits. Semisto les héberge pour son compte, selon ses instructions, sans les utiliser pour elle-même, et vous aidera s'il ne vous répond pas."
           - title: "Terranova et l'intelligence artificielle"
             items:
@@ -827,7 +830,7 @@ fr:
               - "Infomaniak (Suisse) : stockage de vos photos, vidéos et documents (Public Cloud, à Genève) et de leurs copies de sauvegarde (Swiss Backup)."
               - "Infomaniak (Suisse) : le serveur qui fait tourner le service et sa base de données, un serveur privé virtuel réservé à Semisto et administré par elle."
               - "Cloudflare : réseau qui protège le site contre les attaques et achemine les échanges entre votre navigateur et notre serveur ; il voit passer votre adresse IP et les pages demandées."
-              - "Amazon Web Services (Amazon Simple Email Service) : envoi des e-mails du service (liens de connexion, invitations, commentaires, factures, rappels)."
+              - "Amazon Web Services (Amazon Simple Email Service) : envoi des e-mails du service (liens de connexion, invitations, commentaires, factures, rappels), et réception des réponses faites par e-mail à une conversation avec un professionnel : le message y est effacé dès qu'il est rangé dans la conversation."
               - "Sentry : suivi des erreurs du serveur, du navigateur et de l'application mobile. Il reçoit la description technique d'une erreur (page, navigateur, message), configurée pour ne pas inclure votre nom ni votre adresse e-mail ; et, seulement si vous l'acceptez, l'enregistrement de vos premières séances, avec une copie des retours envoyés pendant une séance enregistrée."
               - "Stripe : paiement, facturation, calcul de la TVA et portail de gestion de l'abonnement. Pour la lutte contre la fraude et ses propres obligations légales, Stripe agit aussi comme responsable de traitement indépendant."
               - "Billit (Belgique) : uniquement pour les entreprises belges qui donnent leur numéro de TVA, émission de la facture légale et envoi par le réseau Peppol ou par e-mail (nom, adresse de facturation, numéro de TVA, e-mail, montants)."
@@ -851,6 +854,7 @@ fr:
               - "Les liens et codes de connexion : 20 minutes, et ils ne servent qu'une fois."
               - "Un essai « Et chez toi ? » qui n'est pas devenu une carte : 48 heures, puis il est effacé lors du nettoyage de la nuit suivante."
               - "Un compte créé à votre adresse (pour garder un essai ou recevoir un lien de connexion) mais jamais ouvert : 30 jours, puis il est effacé."
+              - "Une conversation avec un professionnel au sujet de votre projet : tant que la carte de ce projet existe. Pour la faire effacer plus tôt, adressez-vous à lui, ou à nous s'il ne vous répond pas."
               - "Un fichier envoyé par votre assistant IA et jamais rattaché à une carte : 24 heures."
               - "Vos échanges avec nous (assistance, demandes) : le temps de les traiter, puis 3 ans au plus pour garder la trace de ce qui a été convenu, sauf s'ils font partie des pièces comptables."
               - "Vos retours : tant que votre compte existe."
@@ -973,9 +977,9 @@ fr:
               - "Une carte publiée est visible sans compte par quiconque a son adresse, telle qu'elle était au moment de la publication. Vous pouvez la dépublier ou changer son adresse à tout moment. Avant de publier, vérifiez que vous avez l'accord des autres personnes concernées par le lieu."
           - title: "Les données que vous traitez pour vos clients"
             paragraphs:
-              - "Si vous utilisez Terranova dans le cadre d'une activité professionnelle ou associative pour traiter des données personnelles de tiers (formulaire public de demande de projet, fiche projet remplie par un client, réponses à vos formulaires, offres, cartes de vos clients), vous êtes responsable de ces traitements et Semisto agit comme votre sous-traitant au sens de l'article 28 du RGPD. Cette section constitue notre contrat de sous-traitance."
+              - "Si vous utilisez Terranova dans le cadre d'une activité professionnelle ou associative pour traiter des données personnelles de tiers (formulaire public de demande de projet, fiche projet remplie par un client, réponses à vos formulaires, offres, cartes de vos clients, conversations avec eux), vous êtes responsable de ces traitements et Semisto agit comme votre sous-traitant au sens de l'article 28 du RGPD. Cette section constitue notre contrat de sous-traitance."
             items:
-              - "Objet et durée : l'hébergement et le traitement de ces données pour vous fournir Terranova, pendant la durée de votre utilisation du service. Données concernées : identité, coordonnées, adresse et parcelles du lieu, réponses et documents de vos prospects, clients et partenaires."
+              - "Objet et durée : l'hébergement et le traitement de ces données pour vous fournir Terranova, pendant la durée de votre utilisation du service. Données concernées : identité, coordonnées, adresse et parcelles du lieu, réponses, messages, photos et documents de vos prospects, clients et partenaires."
               - "Semisto ne traite ces données que selon vos instructions, qui sont ces conditions et l'usage que vous faites des fonctions de Terranova, et vous informe si une instruction lui paraît contraire à la loi. Elle ne les utilise jamais à ses propres fins."
               - "Les personnes de Semisto qui y ont accès sont tenues à la confidentialité. Semisto applique les mesures de sécurité décrites dans sa politique de confidentialité."
               - "Vous autorisez Semisto à faire appel aux sous-traitants listés dans sa politique de confidentialité. Elle vous informe par e-mail ou dans l'application de tout ajout ou remplacement ; vous pouvez vous y opposer en résiliant sans frais, avec remboursement de la part non utilisée de la période payée."

@@ -46,6 +46,26 @@ class CommentMailer < ApplicationMailer
     mail to: user.email_address, subject: t(".subject", count: @comments.size, channel: channel.name)
   end
 
+  # And for a project's client channel (ClientChannel): the team's side.
+  def client_mention(message, user)
+    return if message.deleted?
+    @comment = message
+    @author_name = message.author_name
+    @map = message.client_channel.map
+    @url = messages_client_url(@map, message: message.id)
+    show_place(@map)
+    mail to: user.email_address, subject: t(".subject", author: @author_name, map: @map.name)
+  end
+
+  def client_digest(channel, user, message_ids)
+    @map = channel.map
+    @comments = channel.messages.visible.where(id: message_ids).chronological.includes(:author, :client_guest).to_a
+    return if @comments.empty?
+    @url = messages_client_url(@map)
+    show_place(@map)
+    mail to: user.email_address, subject: t(".subject", count: @comments.size, map: @map.name)
+  end
+
   private
     def prepare(comment, user)
       @comment = comment

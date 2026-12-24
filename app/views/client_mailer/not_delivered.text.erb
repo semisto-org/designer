@@ -1,0 +1,6 @@
+<%= t("client_mailer.messages.hello", name: @guest.name) %>
+
+<%= t("client_mailer.not_delivered.body", map: @map.name, host: @host) %>
+<% if @readable %>
+<%= t("client_mailer.not_delivered.open") %> : <%= @url %>
+<% end %>

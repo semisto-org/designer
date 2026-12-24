@@ -1,0 +1,15 @@
+<% if @can_reply %><p style="margin:0 0 18px;color:#595650;font-size:14px"><%= t("client_mailer.messages.reply_above") %></p><% end %>
+<p><%= t("client_mailer.messages.hello", name: @guest.name) %></p>
+<p><%= t("client_mailer.messages.intro", count: @messages.size, map: @map.name) %></p>
+<% @messages.each do |message| %>
+  <p style="margin:16px 0 4px;color:#595650;font-size:14px"><strong style="color:#36342f"><%= message.author_name %></strong> · <%= l(message.created_at.in_time_zone("Europe/Brussels"), format: :short) %></p>
+  <blockquote style="margin:0;padding:4px 16px;border-left:3px solid #ef9b0d;color:#1b1712">
+    <%= simple_format(h(message.body)) if message.body.present? %>
+    <% if message.location %><p style="color:#595650"><%= t("client_mailer.messages.with_place") %></p><% end %>
+    <% if message.map_photo %><p style="color:#595650"><%= t("client_mailer.messages.with_photo") %></p><% end %>
+    <% if message.map_document %><p style="color:#595650"><%= t("client_mailer.messages.with_document", name: message.map_document.title) %></p><% end %>
+  </blockquote>
+<% end %>
+<p style="margin-top:20px"><a href="<%= @url %>" style="display:inline-block;padding:12px 20px;background:#5b5781;color:#fff;border-radius:999px;text-decoration:none;font-weight:600"><%= t("client_mailer.messages.open") %></a></p>
+<p style="color:#595650;font-size:14px"><%= t(@can_reply ? "client_mailer.messages.how_to_reply" : "client_mailer.messages.no_reply") %></p>
+<p style="color:#595650;font-size:14px"><%= t("client_mailer.messages.reason", host: @host) %></p>

@@ -22,6 +22,13 @@ class MessagesController < ApplicationController
     render_page("map:#{map.id}")
   end
 
+  # « Avec le client »: the same project's conversation with its client.
+  def client
+    map = Map.active.find_by(id: params[:id])
+    return redirect_to(messages_path, alert: t("messages.errors.gone")) unless map && ClientChannel.shown_to?(Current.user, map)
+    render_page("client:#{map.id}")
+  end
+
   # What stands beside a project's conversation: its place, its next step and
   # what its messages asked to go and see (« À voir sur place »).
   def map_context

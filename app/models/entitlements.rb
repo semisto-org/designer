@@ -63,6 +63,9 @@ class Entitlements
   # « Messages », every project's discussion on one page: the professional
   # plans. The team's own channels come with Team (Organization#channels_allowed?).
   def messages? = offers?
+  # « Avec le client », a project's second conversation (ClientChannel): the
+  # professional plans too. The client answers without paying.
+  def client_channel? = offers?
 
   # Drafts come from the trial only, not from the plan.
   def ai_trial? = !PLANS[plan][:ai_drafts] && @ai_trial_ends_at.present? && Time.current < @ai_trial_ends_at
@@ -72,7 +75,7 @@ class Entitlements
   def as_json(*)
     {
       plan:, maxMaps: max_maps, storageBytes: storage_bytes, pdfExport: pdf_export?, analyses: analyses?, aiDrafts: ai_drafts?,
-      renderings: renderings?, renderingsPerMonth: renderings_per_month, offers: offers?, deliverables: deliverables?, discussion: discussion?, messages: messages?, aiTrialEndsAt: ai_trial_ends_at&.iso8601
+      renderings: renderings?, renderingsPerMonth: renderings_per_month, offers: offers?, deliverables: deliverables?, discussion: discussion?, messages: messages?, clientChannel: client_channel?, aiTrialEndsAt: ai_trial_ends_at&.iso8601
     }
   end
 

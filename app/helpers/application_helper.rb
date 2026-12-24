@@ -17,7 +17,8 @@ module ApplicationHelper
   # Plausible. The script follows Inertia's client-side navigations by itself.
   def plausible_script_tag(env = ENV)
     domain = env["PLAUSIBLE_DOMAIN"].presence
-    return if domain.blank?
+    # A page whose address is a key (ClientConversationsController) is not measured: the script sends the address.
+    return if domain.blank? || @private_page
 
     tag.script(defer: true, data: { domain: domain }, src: env["PLAUSIBLE_SCRIPT_URL"].presence || "https://stats.semisto.org/js/script.js")
   end

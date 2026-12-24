@@ -101,8 +101,25 @@ class McpDiscussionTest < ActionDispatch::IntegrationTest
     assert error
   end
 
+  test "the client's channel is read apart, by those who edit the map" do
+    guest = ClientGuest.invite!(ClientChannel.for(@map), name: "Claire", email: "claire@example.org", by: users(:michael))
+    guest.client_channel.messages.create!(client_guest: guest, body: "La mare déborde")
+    data, error = call_tool(@owner, "list_discussion", { map_id: @map.id, with_client: true })
+    assert_not error
+    assert_equal [ [ "Claire", true, true ] ], data["messages"].map { _1.values_at("author", "by_client", "unread") }
+    data, = call_tool(@owner, "list_discussion", { map_id: @map.id })
+    assert_empty data["messages"]
+    data, = call_tool(@owner, "list_channels", {})
+    assert_equal [ 1, [ "Claire" ] ], data["projects"].first["with_client"].values_at("unread", "people")
+    data, = call_tool(@owner, "get_notifications", {})
+    assert_equal [ @map.id ], data["clients_unread"].map { _1["map_id"] }
+    _, error = call_tool(@viewer, "list_discussion", { map_id: @map.id, with_client: true })
+    assert error
+  end
+
   test "the team's AI colleague never reads the team's channels" do
     assert_includes Agents::Toolbox::WITHHELD, :channel_id
+    assert_includes Agents::Toolbox::WITHHELD, :with_client
     assert_not_includes Agents::Toolbox::NAMES, "list_channels"
   end
 end

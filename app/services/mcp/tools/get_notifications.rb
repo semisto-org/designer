@@ -27,6 +27,14 @@ module Mcp
               url: "#{origin}#{item.channel.path}"
             }
           end,
+          # What the projects' clients wrote (« Avec le client »), read with list_discussion's with_client.
+          clients_unread: inbox.client_items.map do |item|
+            {
+              map_id: item.channel.map_id, map_name: item.channel.map.name, unread: item.unread, mentions: item.mentions,
+              last_message: { author: item.last.author_name, by_client: item.last.from_client?, body: item.last.excerpt(Collab::ChatInbox::EXCERPT), created_at: item.last.created_at.iso8601 },
+              url: "#{origin}#{item.channel.path}"
+            }
+          end,
           feedback_online: user.feedbacks.shipped_unseen.includes(:map).limit(10).map do |feedback|
             {
               feedback_id: feedback.id, message: feedback.message.squish.truncate(Collab::ChatInbox::EXCERPT),
@@ -43,7 +51,7 @@ module Mcp
       end
 
       private
-        def summarize_result(data) = { maps: data[:unread].size, channels: data[:team_channels_unread].size }
+        def summarize_result(data) = { maps: data[:unread].size, channels: data[:team_channels_unread].size, clients: data[:clients_unread].size }
     end
   end
 end

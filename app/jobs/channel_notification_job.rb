@@ -1,4 +1,4 @@
-# Tells a channel's readers about a new (or edited) message, off the request.
+# Tells the readers of a team's channel, or the team's side of a client channel, about a new (or edited) message, off the request.
 class ChannelNotificationJob < ApplicationJob
   queue_as :default
   discard_on ActiveJob::DeserializationError

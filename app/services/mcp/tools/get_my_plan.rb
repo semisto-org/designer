@@ -26,7 +26,7 @@ module Mcp
             # `analyses` is the future climate and the soil reading.
             relief_and_water: true,
             analyses: entitlements.analyses?, ai_drafts: entitlements.ai_drafts?, offers: entitlements.offers?,
-            discussion: entitlements.discussion?, messages: entitlements.messages?
+            discussion: entitlements.discussion?, messages: entitlements.messages?, client_channel: entitlements.client_channel?
           },
           usage: {
             active_maps: places[:activeCount], archived_maps: places[:archivedCount],

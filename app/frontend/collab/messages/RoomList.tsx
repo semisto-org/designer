@@ -8,7 +8,7 @@ import { RowButton } from '@/components/ui/RowButton'
 import { t } from '@/lib/i18n'
 import type { ChannelRoom, LastMessage, RoomsData, RoomSummary, TeamRooms } from '@/types/messages'
 import { RoomOutline } from './Outline'
-import { splitQuiet } from './rooms'
+import { projectLine, sideToOpen, splitQuiet } from './rooms'
 import { shortWhen } from './when'
 
 export type RoomFilter = 'all' | 'unread' | 'mine'
@@ -30,10 +30,12 @@ export function RoomList({ rooms, filter, selected, onPick, onNewChannel, compac
   const keep = (room: RoomSummary) => filter === 'all' || room.key === selected || (filter === 'unread' ? room.unread > 0 : room.mentions > 0)
   const teams = rooms.teams.map((team) => ({ team, channels: team.channels.filter(keep) }))
     .filter(({ team, channels }) => channels.length > 0 || (filter === 'all' && team.channelsAllowed))
-  const projects = rooms.projects.filter(keep)
-  const { lively, quiet } = filter === 'all' ? splitQuiet(projects, selected) : { lively: projects, quiet: [] }
+  // One line per project, for both its sides (« Équipe », « Avec le client »).
+  const current = selected?.replace(/^client:/, 'map:') ?? null
+  const projects = rooms.projects.map(projectLine).filter((room) => keep(room) || room.key === current)
+  const { lively, quiet } = filter === 'all' ? splitQuiet(projects, current) : { lively: projects, quiet: [] }
   const requests = filter === 'all' && !compact ? rooms.requests : []
-  const nothing = filter !== 'all' && !teams.some(({ channels }) => channels.some((c) => c.key !== selected)) && !projects.some((p) => p.key !== selected)
+  const nothing = filter !== 'all' && !teams.some(({ channels }) => channels.some((c) => c.key !== selected)) && !projects.some((p) => p.key !== current)
 
   return (
     <div className="space-y-5">
@@ -49,8 +51,8 @@ export function RoomList({ rooms, filter, selected, onPick, onNewChannel, compac
               <li key={room.key}>
                 <Row
                   room={room}
-                  selected={room.key === selected}
-                  onPick={() => onPick(room)}
+                  selected={room.key === current}
+                  onPick={() => onPick(sideToOpen(rooms.projects.find((project) => project.key === room.key) ?? room))}
                   icon={<RoomOutline boundary={room.boundary} lively={room.unread > 0} />}
                 />
               </li>

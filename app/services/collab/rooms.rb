@@ -4,6 +4,9 @@ module Collab
   # (TeamChannel) and one channel per project, which is the map's own
   # discussion, plus the requests that are not a map yet and have a thread.
   #
+  # A project the person edits has a second side, « Avec le client »
+  # (ClientChannel), carried by its room (`client`).
+  #
   # Who has it: the professional plans, and whoever works with them, a member
   # of a team on Team or a guest in the discussion of a Pro or Team map.
   # Answering there is free.
@@ -25,6 +28,8 @@ module Collab
       return true if teams.any?(&:channels_allowed?)
       # A team that left the plan: what was written stays readable.
       return true if teams.any? && TeamMessage.visible.where(team_channel_id: TeamChannel.readable_by(@user).select(:id)).exists?
+      # A plan that ended: what was said with a client stays readable too.
+      return true if ClientMessage.visible.joins(:client_channel).exists?(client_channels: { map_id: ClientChannel.maps_read_by(@user).select(:id) })
       one_map_per_payer.any? { |map| Entitlements.for_map(map).messages? }
     end
 
@@ -38,9 +43,10 @@ module Collab
       maps = @inbox.maps.includes(:organization, owner: { avatar_attachment: :blob }).to_a
       last = last_comments(maps)
       open = {}
+      clients = client_sides(maps)
       maps = maps.select do |map|
         chat_open = open.fetch(payer_key(map)) { open[payer_key(map)] = map.chat_open? }
-        chat_open || last.key?(map.id)
+        chat_open || last.key?(map.id) || clients.key?(map.id)
       end
       outlines = MapSketch.new(maps).outlines
       unread = @inbox.items.index_by { |item| item.map.id }
@@ -49,9 +55,9 @@ module Collab
         room_json(unread[map.id], last[map.id]).merge(
           key: "map:#{map.id}", type: "map", id: map.id, name: map.name, address: map.address,
           teamId: map.organization_id, teamName: map.organization&.name, open: open[payer_key(map)],
-          boundary: outline&.dig(:boundary), bbox: outline&.dig(:bbox), url: "/messages/maps/#{map.id}"
+          boundary: outline&.dig(:boundary), bbox: outline&.dig(:bbox), url: "/messages/maps/#{map.id}", client: clients[map.id]
         )
-      end.sort_by { |room| [ room[:last] ? 0 : 1, room[:last] ? -Time.iso8601(room[:last][:at]).to_i : 0, room[:name].downcase ] }
+      end.sort_by { |room| [ -last_spoken(room), room[:name].downcase ] }
     end
 
     private
@@ -93,8 +99,36 @@ module Collab
       def room_json(item, last)
         {
           unread: item&.unread || 0, mentions: item&.mentions || 0,
-          last: last && { author: last.author_name, mine: last.written_by?(@user), body: last.body.squish.truncate(EXCERPT), at: last.created_at.iso8601 }
+          last: last && { author: last.author_name, mine: last.written_by?(@user), body: excerpt(last), at: last.created_at.iso8601 }
         }
+      end
+
+      def excerpt(message) = message.respond_to?(:excerpt) ? message.excerpt(EXCERPT) : message.body.squish.truncate(EXCERPT)
+
+      # When a project was last spoken in, on either side.
+      def last_spoken(room)
+        [ room[:last], room.dig(:client, :last) ].compact.map { |last| Time.iso8601(last[:at]).to_i }.max || 0
+      end
+
+      # { map_id => the client's side }, for the maps the person edits whose
+      # plan has it, or had it and left something to read.
+      def client_sides(maps)
+        mine = ClientChannel.maps_read_by(@user, Map.where(id: maps.map(&:id))).pluck(:id).to_set
+        channels = ClientChannel.where(map_id: mine.to_a).index_by(&:map_id)
+        last = ClientMessage.visible.where(client_channel_id: channels.values.map(&:id)).select("DISTINCT ON (client_channel_id) client_messages.*")
+          .order(:client_channel_id, created_at: :desc, id: :desc).includes(:author, :client_guest).index_by(&:client_channel_id)
+        guests = ClientGuest.active.where(client_channel_id: channels.values.map(&:id)).order(:id).group_by(&:client_channel_id)
+        unread = @inbox.client_items.index_by { |item| item.channel.map_id }
+        allowed = {}
+        maps.each_with_object({}) do |map, sides|
+          next unless mine.include?(map.id)
+          channel = channels[map.id]
+          open = allowed.fetch(payer_key(map)) { allowed[payer_key(map)] = Entitlements.for_map(map).client_channel? }
+          next unless open || last.key?(channel&.id)
+          sides[map.id] = room_json(unread[map.id], last[channel&.id]).merge(
+            key: "client:#{map.id}", open: open && !map.archived?, url: "/messages/maps/#{map.id}/client", people: Array(guests[channel&.id]).map(&:name)
+          )
+        end
       end
 
       def last_comments(maps)

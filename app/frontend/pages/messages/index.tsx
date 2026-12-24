@@ -5,11 +5,14 @@ import { useCallback, useMemo, useState } from 'react'
 import { ChatNotifyMenu } from '@/collab/chat/ChatNotifyMenu'
 import type { Room } from '@/collab/chat/useRoom'
 import { ChannelDialog } from '@/collab/messages/ChannelDialog'
+import { ClientContext } from '@/collab/messages/ClientContext'
 import { RoomOutline } from '@/collab/messages/Outline'
 import { RoomConversation, useProjectContext } from '@/collab/messages/RoomConversation'
 import { ChannelContext, OpenMapLink, ProjectContext } from '@/collab/messages/RoomContext'
 import { RoomList, type RoomFilter } from '@/collab/messages/RoomList'
-import { allRooms, useRooms } from '@/collab/messages/rooms'
+import { allRooms, projectOf, useRooms } from '@/collab/messages/rooms'
+import { SideSwitch } from '@/collab/messages/SideSwitch'
+import { useClientGuests } from '@/collab/messages/useClientGuests'
 import { HelpButton } from '@/components/help/HelpButton'
 import { MyBar } from '@/components/MyBar'
 import { ButtonLink } from '@/components/ui/Button'
@@ -25,7 +28,7 @@ import type { ChannelRoom, RoomsData, RoomSummary, TeamRooms } from '@/types/mes
 type Props = {
   available: boolean
   rooms: RoomsData | null
-  /** « map:12 » or « channel:3 »: the conversation of this address. */
+  /** « map:12 », « client:12 » or « channel:3 »: the conversation of this address. */
   selected: string | null
   /** A message to bring into view (an e-mail's link). */
   focus: number | null
@@ -67,6 +70,8 @@ function MessagesPage({ initial, selected, focus }: { initial: RoomsData | null;
   const room = useMemo(() => allRooms(rooms).find((r) => r.key === selected) ?? null, [rooms, selected])
   const team = rooms?.teams.find((entry) => entry.id === room?.teamId)
   const { context, refresh: refreshContext } = useProjectContext(room)
+  const clients = useClientGuests(room, refresh)
+  const project = projectOf(rooms, room)
 
   // The address follows without asking the server again: the list is here,
   // and the conversation loads itself.
@@ -83,6 +88,8 @@ function MessagesPage({ initial, selected, focus }: { initial: RoomsData | null;
 
   const beside = room && (room.type === 'map'
     ? <ProjectContext room={room} comments={comments.key === room.key ? comments.list : []} context={context} onOpenMessage={openMessage} onChanged={() => { refreshContext(); refresh() }} />
+    : room.type === 'client'
+    ? <ClientContext room={room} clients={clients} comments={comments.key === room.key ? comments.list : []} context={context} onOpenMessage={openMessage} />
     : <ChannelContext room={room} team={team} />)
   const empty = rooms && allRooms(rooms).length === 0 && rooms.requests.length === 0
 
@@ -116,19 +123,23 @@ function MessagesPage({ initial, selected, focus }: { initial: RoomsData | null;
             key={room.key}
             room={room}
             context={context}
+            clients={clients}
             focusId={focusId}
             onFocused={() => setFocusId(null)}
             onFieldChange={refreshContext}
             onComments={(list) => setComments({ key: room.key, list })}
             header={(live) => (
-              <Header
-                room={room}
-                team={team}
-                live={live}
-                onBack={() => open('/messages', null)}
-                onMore={() => setAside(true)}
-                onSettings={room.type === 'channel' && room.manageable && team ? () => setDialog({ team, channel: room }) : undefined}
-              />
+              <>
+                <Header
+                  room={room}
+                  team={team}
+                  live={live}
+                  onBack={() => open('/messages', null)}
+                  onMore={() => setAside(true)}
+                  onSettings={room.type === 'channel' && room.manageable && team ? () => setDialog({ team, channel: room }) : undefined}
+                />
+                {project && room.type !== 'channel' && <SideSwitch project={project} side={room.type} onSwitch={(side) => open(side.url, side.key)} />}
+              </>
             )}
           />
         ) : (
@@ -173,13 +184,15 @@ function Header({ room, team, live, onBack, onMore, onSettings }: {
   onSettings?: () => void
 }) {
   const people = room.type === 'channel' && room.memberIds ? room.memberIds.length : team?.members.length ?? 0
-  const sub = room.type === 'map'
+  const sub = room.type === 'client'
+    ? room.address
+    : room.type === 'map'
     ? [room.address, t('collab.chat.members', { count: (live.thread?.members.filter((m) => !m.agent).length ?? 0) + 1 })].filter(Boolean).join(' · ')
     : [room.restricted ? t('messages.private') : t('messages.channel.whole_team', { name: room.teamName ?? '' }), t('messages.channel.people', { count: people })].join(' · ')
   return (
     <header className="flex items-center gap-2 border-b border-loam-100 px-3 py-3 md:gap-3 md:px-6">
       <IconButton label={t('messages.back')} className="md:!hidden" onClick={onBack}><ArrowLeft /></IconButton>
-      {room.type === 'map'
+      {room.type !== 'channel'
         ? <RoomOutline boundary={room.boundary} className="h-9 w-9" />
         : room.restricted ? <Lock className="h-6 w-6 shrink-0 text-prune-500" aria-hidden /> : <Hash className="h-6 w-6 shrink-0 text-prune-500" aria-hidden />}
       <div className="min-w-0 flex-1">
@@ -188,8 +201,8 @@ function Header({ room, team, live, onBack, onMore, onSettings }: {
       </div>
       {live.thread && <ChatNotifyMenu level={live.thread.level ?? (live.thread.subscribed ? 'all' : 'mentions')} onChange={(level) => void live.changeLevel(level)} />}
       {onSettings && <IconButton label={t('messages.channel.settings')} onClick={onSettings}><Settings2 /></IconButton>}
-      {room.type === 'map' && <span className="hidden sm:block"><OpenMapLink mapId={room.id} /></span>}
-      <IconButton label={room.type === 'map' ? t('messages.more') : t('messages.channel.members')} className="xl:!hidden" onClick={onMore}><PanelRight /></IconButton>
+      {room.type !== 'channel' && <span className="hidden sm:block"><OpenMapLink mapId={room.id} /></span>}
+      <IconButton label={room.type !== 'channel' ? t('messages.more') : t('messages.channel.members')} className="xl:!hidden" onClick={onMore}><PanelRight /></IconButton>
     </header>
   )
 }

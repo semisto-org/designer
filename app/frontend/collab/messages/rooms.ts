@@ -1,10 +1,35 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { api } from '@/lib/api'
 import { onMessages } from '@/lib/messageSignals'
-import type { RoomsData, RoomSummary } from '@/types/messages'
+import type { ClientRoom, ProjectRoom, RoomsData, RoomSummary } from '@/types/messages'
+
+/** A project's conversation with its client, null where there is none. */
+export function clientRoom(project: ProjectRoom): ClientRoom | null {
+  if (!project.client) return null
+  const { client, ...place } = project
+  return { ...place, ...client, type: 'client' }
+}
 
 export const allRooms = (rooms: RoomsData | null): RoomSummary[] =>
-  rooms ? [...rooms.teams.flatMap((team) => team.channels), ...rooms.projects] : []
+  rooms ? [...rooms.teams.flatMap((team) => team.channels), ...rooms.projects, ...rooms.projects.flatMap((project) => clientRoom(project) ?? [])] : []
+
+/** The project a conversation belongs to, whichever of its two sides it is. */
+export const projectOf = (rooms: RoomsData | null, room: RoomSummary | null): ProjectRoom | null =>
+  room && room.type !== 'channel' ? rooms?.projects.find((project) => project.id === room.id) ?? null : null
+
+/** A project's line in the list: what waits on both sides, and the last word of either. */
+export function projectLine(project: ProjectRoom): ProjectRoom {
+  const { client } = project
+  if (!client) return project
+  const last = !client.last || (project.last && project.last.at >= client.last.at) ? project.last : client.last
+  return { ...project, unread: project.unread + client.unread, mentions: project.mentions + client.mentions, last }
+}
+
+/** The side a click on that line opens: the client's when only they are waiting. */
+export function sideToOpen(project: ProjectRoom): RoomSummary {
+  const client = clientRoom(project)
+  return client && client.unread > 0 && project.unread === 0 ? client : project
+}
 
 /** A project nobody spoke in for a month steps back behind « projets tranquilles ». */
 const QUIET_DAYS = 30
