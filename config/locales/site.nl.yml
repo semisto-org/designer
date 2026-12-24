@@ -495,6 +495,7 @@ nl:
             lines:
               - "Het klimaat van 2050 en het lezen van je bodem"
               - "De ontwerpen van je AI en het plan op schaal"
+              - "Live met elkaar praten op elke kaart"
               - "%{storage} GB foto's en documenten, %{images} beelden per maand"
             member: "%{member} voor leden van Semisto"
           atelier:
@@ -502,12 +503,14 @@ nl:
             lines:
               - "Alles wat Home bevat"
               - "Offertes en tarieven voor je klanten"
+              - "Al je gesprekken op één pagina"
               - "%{storage} GB, %{images} beelden per maand"
           bureau:
             story: "Een team, een hele streek"
             lines:
               - "Alles wat Pro bevat"
               - "Het hele team op dezelfde kaarten, betaald door een beheerder"
+              - "Teamkanalen voor wat geen project aangaat"
               - "%{storage} GB, %{images} beelden per maand"
         unit_month: "per maand"
         unit_year: "per jaar"
@@ -565,6 +568,12 @@ nl:
             values: [ "yes", "yes", "yes", "yes" ]
           - label: "Reacties en delen"
             values: [ "yes", "yes", "yes", "yes" ]
+          - label: "Live gesprek op de kaart, gratis voor je genodigden"
+            values: [ "no", "yes", "yes", "yes" ]
+          - label: "« Berichten »: al je gesprekken op één pagina"
+            values: [ "no", "no", "yes", "yes" ]
+          - label: "Teamkanalen"
+            values: [ "no", "no", "no", "yes" ]
           - label: "Je AI, alleen lezen (MCP)"
             values: [ "yes", "yes", "yes", "yes" ]
           - label: "Andere kaarten dan de eerste"
@@ -726,7 +735,7 @@ nl:
         cta: "Een discussie openen"
         url: "https://github.com/semisto-org/designer/issues"
     legal:
-      updated_on: 23 december 2026
+      updated_on: 24 december 2026
       privacy:
         title: Privacybeleid
         lead: Wat Semisto Terranova verzamelt, waarom, wie het host, hoe lang we het bewaren en hoe je je rechten uitoefent.
@@ -742,7 +751,7 @@ nl:
             items:
               - "Je account: je e-mailadres, je naam, en je profielfoto als je je aanmeldt met Google of er zelf een kiest. Als je je aanmeldt met Apple, ontvangen we je naam (één keer) en je e-mailadres, of het doorstuuradres dat Apple voor je aanmaakt als je ervoor kiest het jouwe te verbergen. Als je een wachtwoord kiest, bewaren we daarvan alleen een versleutelde hash."
               - "Je profiel: als je voor anderen ontwerpt, het soort account (particulier of professional), je ondernemings- of btw-nummer en je logo, voor correcte facturen en documenten."
-              - "Je inhoud: de kaarten, omtrekken, percelen, tekeningen, aanplantingen, notities, projectfiches, taken, oogstboekjes, opmerkingen, documenten, foto's en video's die je aanmaakt of toevoegt. Voor de formules Pro en Team ook de tijd, de ritten en de uitgaven die op een project genoteerd worden, en de facturen aan de klant die het team daar registreert (nummer, datum, bedragen, pdf). Een foto behoudt de plaats en de datum waarop ze genomen is, die dienen om ze op de kaart te plaatsen; het originele bestand, met al zijn metagegevens, wordt alleen aan de bewerkers van de kaart getoond, andere personen zien alleen versies zonder metagegevens."
+              - "Je inhoud: de kaarten, omtrekken, percelen, tekeningen, aanplantingen, notities, projectfiches, taken, oogstboekjes, opmerkingen, berichten (van de kaarten en van de kanalen van een team), documenten, foto's en video's die je aanmaakt of toevoegt. Voor de formules Pro en Team ook de tijd, de ritten en de uitgaven die op een project genoteerd worden, en de facturen aan de klant die het team daar registreert (nummer, datum, bedragen, pdf). Een foto behoudt de plaats en de datum waarop ze genomen is, die dienen om ze op de kaart te plaatsen; het originele bestand, met al zijn metagegevens, wordt alleen aan de bewerkers van de kaart getoond, andere personen zien alleen versies zonder metagegevens."
               - "De personen die je uitnodigt: het e-mailadres van de personen met wie je een kaart deelt, die je in een team uitnodigt of aan wie je een taak toevertrouwt."
               - "Je betalingen: de gekochte formule, het bedrag, de btw, de datum, de eventuele promotiecode en het factuuradres. De betaling zelf wordt verwerkt door Stripe: we zien noch bewaren je kaartnummer. Als je vraagt om op factuur te betalen, ontvangen we ook de naam en het adres van de organisatie, haar ondernemingsnummer, het e-mailadres voor de facturatie en het bestelbonnummer."
               - "Je verzoeken: wat je ons schrijft (ondersteuning, verwijdering van je account, bestelling van planten, dronemissie, aanvraag voor aanleg of cobeheer) en onze antwoorden."

@@ -29,17 +29,21 @@ Stelt een lezer de **eerste vraag** bij een element, dan krijgt de eigenaar van 
 
 ## Het gesprek van de kaart
 
-Elke kaart heeft haar **live gesprek**, om met elkaar te praten terwijl je werkt, op kantoor of op het terrein. Tik bovenaan de kaart op **Gesprek** (of druk op de toets **D**) om het te tonen, en nog eens om het te verbergen: het klapt weg zonder iets te verliezen, en wat er intussen binnenkomt, verschijnt als bolletje op de knop. Op de computer neemt het de rechterkant van de kaart in; open je de fiche van een element, dan neemt de fiche zijn plaats in en komt het gesprek terug zodra je haar sluit.
+Met de formules **Home, Pro en Team** heeft elke kaart haar **live gesprek**, om met elkaar te praten terwijl je werkt, op kantoor of op het terrein. Tik bovenaan de kaart op **Gesprek** (of druk op de toets **D**) om het te tonen, en nog eens om het te verbergen: het klapt weg zonder iets te verliezen, en wat er intussen binnenkomt, verschijnt als bolletje op de knop. Op de computer neemt het de rechterkant van de kaart in; open je de fiche van een element, dan neemt de fiche zijn plaats in en komt het gesprek terug zodra je haar sluit.
 
 - **Wie erin zit**: de eigenaar, de bewerkers en het team van de kaart, altijd. Een lezer (een klant, een bewoner van de plek) komt er alleen in als de eigenaar in **Delen** naast zijn of haar naam **In het gesprek** aanvinkt; je kunt dat ook al bij de uitnodiging aanvinken.
+- **Gratis voor wie uitgenodigd is**: de formule die de kaart dekt, telt. Iemand met de gratis formule die uitgenodigd is op een Home-, Pro- of Team-kaart, praat er mee zoals de anderen. Op een gratis kaart praat je via de opmerkingen bij de elementen; loopt een formule af, dan blijft leesbaar wat er gezegd is.
 - **@** vermeldt iemand: die krijgt meteen een e-mail.
 - **#** noemt een element van de kaart (« #Onderste poel », « #Appelboom nr. 12 »): een klik erop toont het op de kaart.
 - **Een plek vastpinnen**: op het terrein pint de locatieknop je bericht vast waar je staat; op kantoor laat het vizier je de plek op de kaart aantikken. Vastgepinde berichten verschijnen op de kaart zolang het gesprek getoond wordt.
 - **Een foto toevoegen** (bewerkers): met de camera, door haar vanaf je computer op het gesprek te slepen, of door haar in het bericht te plakken (een schermafbeelding bijvoorbeeld). Ze komt ook bij de foto's van de kaart. Ze pint je bericht alleen vast als ze weet waar ze genomen is: haar gps, of je telefoon ter plaatse; een schermafbeelding pint niets vast.
 - **Een document toevoegen** (bewerkers): de paperclip voegt een bestand van elk type toe (offerte, plan, pdf, rekenblad…); je kunt het ook op het gesprek slepen of in het bericht plakken. Het blijft in het gesprek; **Aan de documenten toevoegen**, onder het bericht, zet het met één klik bij de documenten van de kaart. Verwijder je het bericht, dan verdwijnt ook een document dat in het gesprek gebleven is.
+- **Ter plaatse te bekijken** (bewerkers), onder een bericht, maakt er iets van om buiten te gaan bekijken: het komt bij de taken van de kaart, en het bericht zegt **Ter plaatse gezien** zodra het afgevinkt is.
 - Ga met de muis over een knop onder het bericht om te zien wat hij doet.
 
 In de **Terranova-app** (voorlopig alleen in het Frans) open je het gesprek met de knop **Discussion** onder de kop van de kaart, en klap je het weg door naar beneden te vegen, zonder iets te verliezen. Op het terrein pint **Ici** je bericht vast waar je staat en voegt de camera toe wat je ziet; # stelt eerst de elementen rondom jou voor. Zonder netwerk wacht je bericht bij je verzendingen en vertrekt het zodra het netwerk terug is. Vastgepinde berichten verschijnen op de kaart, en het blad van het terrein toont onder **Dit ici** de berichten die achtergelaten zijn waar jij staat.
+
+Met Pro of Team brengt de pagina [Berichten](/help/messages-et-canaux) de gesprekken van al je projecten samen, en de titel van het gesprek laat je van het ene naar het andere gaan zonder de kaart te verlaten.
 
 ### Op de hoogte blijven van berichten
 

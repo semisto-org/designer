@@ -30,6 +30,8 @@ module Collab
         location: comment.lnglat,
         photo: comment.map_photo && { id: comment.map_photo.id, caption: comment.map_photo.caption, video: comment.map_photo.kind == "video" },
         document: comment.map_document && document_json(comment.map_document),
+        # « À voir sur place »: the task it became.
+        fieldCheck: comment.field_check && { taskId: comment.field_check.id, done: comment.field_check.done? },
         canEdit: comment.written_by?(@user),
         canDelete: comment.author_id == @user.id || @map.manageable_by?(@user)
       }

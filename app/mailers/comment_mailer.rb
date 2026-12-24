@@ -28,6 +28,24 @@ class CommentMailer < ApplicationMailer
     mail to: user.email_address, subject: t(".subject", count: @comments.size, map: map.name)
   end
 
+  # The same two e-mails for a team's channel (TeamChannel).
+  def channel_mention(message, user)
+    return if message.deleted?
+    @comment = message
+    @author_name = message.author_name
+    @channel = message.team_channel
+    @url = messages_channel_url(@channel, message: message.id)
+    mail to: user.email_address, subject: t(".subject", author: @author_name, channel: @channel.name)
+  end
+
+  def channel_digest(channel, user, message_ids)
+    @channel = channel
+    @comments = channel.messages.visible.where(id: message_ids).chronological.includes(:author).to_a
+    return if @comments.empty?
+    @url = messages_channel_url(channel)
+    mail to: user.email_address, subject: t(".subject", count: @comments.size, channel: channel.name)
+  end
+
   private
     def prepare(comment, user)
       @comment = comment

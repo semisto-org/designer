@@ -9,6 +9,8 @@ Concevoir un jardin-forêt, c'est une foule de petites tâches. Le **parcours** 
 
 [Ouvrir le panneau Parcours](action:panel/journey)
 
+Le parcours accompagne qui conçoit son propre terrain, avec la formule gratuite ou Home. Sur une carte couverte par une formule **Pro** ou **Team**, il n'apparaît pour personne : la colonne des outils montre à la place la **phase en cours** du projet (voir [Ranger une phase du projet](/help/ranger-une-phase)).
+
 ![Le panneau Parcours : les quatre étapes et la prochaine action utile](/help/captures/panneau-parcours.webp)
 
 ## Le carnet de route

@@ -33,7 +33,7 @@ class McpDiscussionTest < ActionDispatch::IntegrationTest
     assert_nil older["next_before_id"]
 
     map, = call_tool(@owner, "get_map", { map_id: @map.id })
-    assert_equal({ "member" => true, "messages" => 2, "unread" => 1, "pinned" => 1 }, map["discussion"].except("last_message_at"))
+    assert_equal({ "member" => true, "open" => true, "messages" => 2, "unread" => 1, "pinned" => 1 }, map["discussion"].except("last_message_at"))
   end
 
   test "a document joined to a message is listed with it and read by the discussion's members only" do
@@ -79,5 +79,30 @@ class McpDiscussionTest < ActionDispatch::IntegrationTest
     assert_equal "none", data.dig("notifications", "level")
     data, = call_tool(@owner, "get_notifications", {})
     assert_empty data["unread"]
+  end
+
+  test "list_channels gives every conversation, and list_discussion reads a team's channel" do
+    team = Organization.create_with_admin!(users(:michael), name: "Semisto")
+    team.memberships.create!(user: users(:alice), role: "member")
+    channel = team.team_channels.create!(name: "Pépinière", created_by: users(:michael), restricted: true)
+    channel.set_people!([], by: users(:michael))
+    TeamMessage.create!(team_channel: channel, author: users(:michael), body: "Il manque les cormiers")
+
+    data, error = call_tool(@owner, "list_channels", {})
+    assert_not error
+    assert_equal [ "Général", "Pépinière" ], data["teams"].first["channels"].map { _1["name"] }
+    assert_equal [ @map.id ], data["projects"].map { _1["map_id"] }
+
+    data, = call_tool(@owner, "list_discussion", { channel_id: channel.id })
+    assert_equal [ "Il manque les cormiers" ], data["messages"].map { _1["body"] }
+    _, error = call_tool(@viewer, "list_discussion", { channel_id: channel.id })
+    assert error, "a private channel does not exist for the others"
+    _, error = call_tool(@owner, "list_discussion", {})
+    assert error
+  end
+
+  test "the team's AI colleague never reads the team's channels" do
+    assert_includes Agents::Toolbox::WITHHELD, :channel_id
+    assert_not_includes Agents::Toolbox::NAMES, "list_channels"
   end
 end

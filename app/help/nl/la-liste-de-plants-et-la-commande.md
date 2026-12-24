@@ -43,6 +43,8 @@ Tik op **Waarom?** om de uitleg te lezen. Die controles steunen op de fiches van
 
 ## Aan de slag met Semisto
 
+Dit paneel is bedoeld voor wie zijn eigen terrein ontwerpt. Het staat niet bij de tools van een kaart met een **Pro**- of **Team**-formule: daar is de uitvoering de taak van de professional die het project opvolgt.
+
 Het paneel **Aan de slag** stelt drie aanvragen voor:
 
 - **Kwaliteitsvolle planten bestellen** bij de kwekerij van Semisto;

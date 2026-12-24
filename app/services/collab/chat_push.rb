@@ -27,19 +27,26 @@ module Collab
 
     private
       def still_unread
-        read = CommentRead.where(commentable: @comment.map, user_id: @user_ids).where(last_read_at: @comment.created_at..).pluck(:user_id)
+        read = CommentRead.where(commentable: @comment.room, user_id: @user_ids).where(last_read_at: @comment.created_at..).pluck(:user_id)
         User.where(id: @user_ids - read, chat_notify_push: true).select(:id)
+      end
+
+      # An app from before the team's channels opens a map for a "chat": a
+      # channel has its own type, which such an app leaves alone.
+      def where
+        room = @comment.room
+        room.is_a?(TeamChannel) ? { type: "channel", channelId: room.id } : { type: "chat", mapId: room.id }
       end
 
       def message(device)
         mention = @comment.mentioned_user_ids.include?(device.user_id)
         {
           to: device.token,
-          title: @comment.map.name,
+          title: @comment.room.name,
           body: I18n.t(mention ? "collab.chat.push.mention" : "collab.chat.push.message", author: @comment.author_name, body: @comment.body.squish.truncate(BODY_MAX)),
           sound: "default",
           channelId: "discussion",
-          data: { type: "chat", mapId: @comment.map_id, commentId: @comment.id }
+          data: { **where, commentId: @comment.id }
         }
       end
   end

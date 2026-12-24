@@ -225,7 +225,7 @@ module Mcp
           unread = messages.not_written_by(user)
           unread = unread.where(created_at: read..) if read
           {
-            member: true, messages: messages.count, unread: unread.count,
+            member: true, open: map.chat_open?, messages: messages.count, unread: unread.count,
             pinned: messages.where.not(location: nil).count,
             last_message_at: messages.maximum(:created_at)&.iso8601
           }

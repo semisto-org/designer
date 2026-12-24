@@ -17,7 +17,6 @@ bare-button	3	app/frontend/collab/ShareDialog.tsx
 native-confirm	3	app/frontend/collab/ShareDialog.tsx
 small-text	11	app/frontend/collab/ShareDialog.tsx
 bare-button	2	app/frontend/components/AccountMenu.tsx
-small-text	2	app/frontend/components/admin/ImpersonationBanner.tsx
 bare-button	1	app/frontend/components/admin/PlanGift.tsx
 native-confirm	2	app/frontend/components/admin/PlanGift.tsx
 native-confirm	3	app/frontend/components/admin/UserActions.tsx

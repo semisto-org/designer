@@ -38,6 +38,25 @@ Rails.application.routes.draw do
   end
   resource :notification_preference, only: %i[show update]
 
+  # « Messages »: every discussion the person takes part in, on one page,
+  # and the team's channels outside any project.
+  get "messages", to: "messages#index", as: :messages
+  get "messages/rooms", to: "messages#rooms", as: :messages_rooms, defaults: { format: :json }
+  get "messages/channels/:id", to: "messages#channel", as: :messages_channel, constraints: { id: /\d+/ }
+  get "messages/maps/:id", to: "messages#map", as: :messages_map, constraints: { id: /\d+/ }
+  get "messages/maps/:id/context", to: "messages#map_context", as: :messages_map_context, defaults: { format: :json }
+  scope "teams/:team_id" do
+    resources :channels, only: :create, controller: "team_channels", as: :team_channels
+  end
+  resources :channels, only: :update, controller: "team_channels" do
+    resource :archive, only: %i[create destroy], controller: "team_channels/archives"
+    resources :messages, only: %i[index show create update destroy], controller: "team_channels/messages" do
+      post :read, on: :collection
+      patch :subscribe, on: :collection
+      resource :applause, only: %i[create destroy], controller: "team_channels/applauses"
+    end
+  end
+
   resources :maps, only: [] do
     scope module: :maps do
       resource :sharing, only: :show
@@ -64,6 +83,8 @@ Rails.application.routes.draw do
           patch :subscribe, to: "comment_subscriptions#update"
         end
         resource :applause, only: %i[create destroy], controller: "comments/applauses"
+        # « À voir sur place »: the message becomes a task of the map.
+        resource :field_check, only: :create, controller: "comments/field_checks"
       end
       resource :publication, only: %i[show create update destroy] do
         post :renew

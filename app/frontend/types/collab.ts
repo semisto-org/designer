@@ -4,7 +4,7 @@ import type { AerialView } from '@/types/drone'
 import type { PublicGrowth } from '@/public_maps/garden'
 
 /** What a discussion can hang on (server whitelist: Commentable::TYPES). */
-export type ThreadType = 'Map' | 'MapFeature' | 'DocumentAnnotation'
+export type ThreadType = 'Map' | 'MapFeature' | 'DocumentAnnotation' | 'TeamChannel'
 
 export type Mention = { id: number; handle: string }
 
@@ -30,6 +30,8 @@ export type CommentData = {
   photo?: { id: number; caption: string | null; video: boolean } | null
   /** A document of any kind joined to the message; out of the map's library until someone adds it. */
   document?: ChatDocument | null
+  /** « À voir sur place »: the task of the map this message became. */
+  fieldCheck?: { taskId: number; done: boolean } | null
   canEdit: boolean
   canDelete: boolean
 }
@@ -46,6 +48,8 @@ export type ThreadData = {
   /** The map's discussion: how much of it reaches me (the bell, e-mail, the phone). */
   level?: ChatLevel | null
   lastReadAt: string | null
+  /** A live conversation: false once nobody can write in it (the plan, an archived channel); it stays readable. */
+  open?: boolean | null
   members: Mentionable[]
   /** The team's AI colleague when she is switched on for this map; `canAsk` for the members of her team. */
   colleague?: { id: number; name: string; avatarUrl?: string | null; canAsk: boolean } | null
@@ -105,6 +109,8 @@ export type SharingData = {
   link?: { enabled: boolean; role: 'editor' | 'viewer'; url: string | null }
   /** Owner only: their teams, where the map can be moved (teams area). */
   teams?: { id: number; name: string }[]
+  /** The map's plan has a live discussion to let people into. */
+  discussion: boolean
   /** The place's owners and the choices only they make. */
   place: SharingPlace
 }

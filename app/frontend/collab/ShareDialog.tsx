@@ -123,7 +123,7 @@ function Members({ data, owner, busy, base, run, onLeft }: SectionProps & { owne
   )
 }
 
-function MemberRow({ member, owner, busy, base, run }: SectionProps & { member: SharingMember; owner: boolean }) {
+function MemberRow({ member, owner, busy, base, run, data: { discussion } }: SectionProps & { member: SharingMember; owner: boolean }) {
   const canManage = owner && member.role !== 'owner'
   return (
     <li className="flex items-center gap-3 py-2">
@@ -142,7 +142,7 @@ function MemberRow({ member, owner, busy, base, run }: SectionProps & { member: 
               disabled={busy}
               onChange={(placeOwner) => void run(() => api<SharingData>(`${base}/memberships/${member.id}`, { method: 'PATCH', body: { membership: { place_owner: placeOwner } } }))}
             />
-            {member.role === 'viewer' && (
+            {member.role === 'viewer' && discussion && (
               <ChatToggleBox
                 label={t('collab.share.chat_mark_of', { name: member.name })}
                 checked={member.chat}
@@ -226,7 +226,7 @@ function Invite({ data, busy, base, run }: SectionProps) {
     e.preventDefault()
     const address = email.trim().toLowerCase()
     const ok = await run(
-      () => api<SharingData>(`${base}/invitations`, { method: 'POST', body: { invitation: { email_address: email, role, place_owner: placeOwner, chat_access: role === 'viewer' && chat } } }),
+      () => api<SharingData>(`${base}/invitations`, { method: 'POST', body: { invitation: { email_address: email, role, place_owner: placeOwner, chat_access: data.discussion && role === 'viewer' && chat } } }),
     )
     setSent(ok ? address : null)
     if (ok) {
@@ -257,9 +257,9 @@ function Invite({ data, busy, base, run }: SectionProps) {
       </form>
       <div className="flex flex-wrap gap-x-4">
         <PlaceOwnerToggle label={t('propagation.place.mark')} checked={placeOwner} disabled={busy} onChange={setPlaceOwner} />
-        {role === 'viewer' && <ChatToggleBox label={t('collab.share.chat_mark')} checked={chat} disabled={busy} onChange={setChat} />}
+        {role === 'viewer' && data.discussion && <ChatToggleBox label={t('collab.share.chat_mark')} checked={chat} disabled={busy} onChange={setChat} />}
       </div>
-      <p className="text-xs text-loam-500">{t(`collab.share.role_help_${role}`)}</p>
+      <p className="text-xs text-loam-500">{t(role === 'viewer' && !data.discussion ? 'collab.share.role_help_viewer_closed' : `collab.share.role_help_${role}`)}</p>
       {sent && <HandNote tone="leaf" arrow="right">{t('collab.share.invited', { email: sent })}</HandNote>}
 
       {invitations.length > 0 && (
@@ -277,7 +277,7 @@ function Invite({ data, busy, base, run }: SectionProps) {
                       disabled={busy}
                       onChange={(value) => void run(() => api<SharingData>(`${base}/invitations/${invitation.id}`, { method: 'PATCH', body: { invitation: { place_owner: value } } }))}
                     />
-                    {invitation.role === 'viewer' && (
+                    {invitation.role === 'viewer' && data.discussion && (
                       <ChatToggleBox
                         label={t('collab.share.chat_mark_of', { name: invitation.email })}
                         checked={invitation.chat}

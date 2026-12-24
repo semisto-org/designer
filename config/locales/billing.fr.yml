@@ -81,6 +81,7 @@ fr:
           pdf: "PDF à l'échelle"
           analyses: "Analyses : climat futur et lecture du sol"
           claude: "Brouillons de ton IA sur la carte"
+          discussion: "La discussion en direct sur chaque carte"
           renderings: "10 images par mois avec « Mettre en image »"
           all_free: "Tout ce que contient la carte gratuite"
       atelier:
@@ -92,6 +93,7 @@ fr:
           maps: "6 cartes actives à la fois, archivées sans limite"
           storage: "20 Go pour tes photos et documents"
           offers: "Offres et barèmes pour tes clients"
+          messages: "Toutes tes discussions réunies dans « Messages »"
           renderings: "30 images par mois avec « Mettre en image »"
           all: "PDF, analyses et brouillons de ton IA"
           invite: "Éditeurs invités sans limite"
@@ -104,6 +106,7 @@ fr:
           maps: "30 cartes actives à la fois, archivées sans limite"
           storage: "120 Go pour les photos et documents de l'équipe"
           team: "Toute l'équipe travaille sur les mêmes cartes"
+          messages: "Des canaux d'équipe, en plus de la discussion de chaque projet"
           renderings: "120 images par mois avec « Mettre en image »"
           all: "Offres et barèmes, PDF, analyses et brouillons de ton IA"
           invite: "Éditeurs invités sans limite"

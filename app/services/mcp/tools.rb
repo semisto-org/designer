@@ -6,10 +6,10 @@ module Mcp
         ListMaps, GetMap, ListFeatures, GetFeature, GetRegionLayers, GetAerialPhoto, IdentifyAtPoint, GetSiteData, TraceContour, GetCatchment, GetViewFromPoint, GetFlowAxes, FindKeypoints, TraceParallels, GetStormObservations, GetRainHarvest, GetRisks, GetSeasonSigns, GetElementFunctions, GetDesignPhases, GetMasterPlan, GetSection,
         ListTerritories, GetTerritory, GetHydrography, Geocode,
         SearchPlants, GetPlant, SuggestPlantCorrections, GetDesignGuide, GetHelp, GetMyPlan, ListTeams, ListInterns, GetProjectSheet, GetImplementationPlan, GetBioindicatorPhoto, GetSoilSamples, GetSoilReport, GetOffer, GetDocumentTheme,
-        ListTasks, ListTimeEntries, GetProjectBudget, ListDiscussion, GetNotifications, ListFeedback, ListHarvests, ListPlantObservations, ListStorageReadings, ListDocuments, GetDocument, ListDocumentNotes, ListSiteVisits, ListInterventions, ListPhotos, GetPhoto, ListDronePilots, ListDroneMissions, ListPropagationRequests,
+        ListTasks, ListTimeEntries, GetProjectBudget, ListDiscussion, ListChannels, GetNotifications, ListFeedback, ListHarvests, ListPlantObservations, ListStorageReadings, ListDocuments, GetDocument, ListDocumentNotes, ListSiteVisits, ListInterventions, ListPhotos, GetPhoto, ListDronePilots, ListDroneMissions, ListPropagationRequests,
         ProposeFeatures, ProposeSectors, ProposeZones, ProposeBubbles, ProposeFeatureUpdates, ProposeDeletions, ProposePalette, ProposeProjectSheet, ProposePhases, ProposePresentationSlides, ProposeBioindicators, ProposeSoilResults, ProposeOfferLetter, ProposeDocumentTheme, WithdrawDraft, FlagRisk,
         ProposeTerritoryItems, ProposeTerritoryUpdates, ProposeTerritoryDeletions, WithdrawTerritoryDrafts,
-        CreateTasks, UpdateTasks, RecordTimeEntries, ImportTimeEntries, RecordProjectExpenses, RecordClientInvoices, RecordHarvests, RecordPlantObservations, RecordPlantLooks, RecordStorageReadings, AddDocument, UpdateDocument, AddDocumentVersion, ConvertDocumentToPdf, AddPhoto, UpdatePhotos, DeletePhotos, UpdatePaletteBudget,
+        CreateTasks, UpdateTasks, RecordTimeEntries, ImportTimeEntries, RecordProjectExpenses, RecordClientInvoices, SetProjectBudget, RecordHarvests, RecordPlantObservations, RecordPlantLooks, RecordStorageReadings, AddDocument, UpdateDocument, AddDocumentVersion, ConvertDocumentToPdf, AddPhoto, UpdatePhotos, DeletePhotos, UpdatePaletteBudget,
         CreateUpload, AttachPhotos, AttachDocuments, ImportFromUrl, DeleteDocuments, RenameDocumentTag, MarkForDeliverable, PrepareOfflineSite
       ]
     end

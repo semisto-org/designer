@@ -22,7 +22,7 @@ export function Cover({ dossier, cadastre, contents }: { dossier: Dossier; cadas
     [t('dossier.cover.facts.region'), map.region.name],
     [t('dossier.cover.facts.author'), map.ownerName],
     [t('dossier.cover.facts.date'), formatDate(dossier.generatedOn)],
-    [t('dossier.cover.facts.stage'), t(`maps.stages.${map.stage}`)],
+    [t('dossier.cover.facts.stage'), map.stage ? t(`maps.stages.${map.stage}`) : ''],
     [t('dossier.cover.facts.plants'), plants.total > 0 ? t('dossier.cover.plants_value', { total: formatNumber(plants.total), species: plants.speciesCount }) : ''],
   ]
 

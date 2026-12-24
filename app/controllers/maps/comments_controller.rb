@@ -19,7 +19,7 @@ module Maps
     # phone app reads the discussion when the map opens, for its pins and
     # its unread count, before anyone has looked at it.
     def index
-      comments = @commentable.comments.visible.chronological.includes(:author, :agent, :map_photo, { map_document: { file_attachment: :blob } }, applauses: :user)
+      comments = @commentable.comments.visible.chronological.includes(:author, :agent, :map_photo, :field_check, { map_document: { file_attachment: :blob } }, applauses: :user)
       last_read = CommentRead.find_by(user: Current.user, commentable: @commentable)&.last_read_at
       payload = {
         commentable: { type: @commentable.class.name, id: @commentable.id, key: @commentable.comment_key, title: @commentable.comment_title },
@@ -31,6 +31,8 @@ module Maps
         members: comment_serializer.mentionable(@commentable),
         # « Collègue IA »: the team's colleague when she is switched on for this map.
         colleague: comment_serializer.colleague,
+        # False on a map whose plan has no discussion any more: read only.
+        open: (@map.chat_open? if @commentable.is_a?(Map)),
         notified: Collab::CommentNotifier.recipients_for(@commentable, Current.user)&.map(&:display_name),
         commentEmails: Current.user.comment_emails
       }
@@ -56,6 +58,7 @@ module Maps
     end
 
     def create
+      return refuse_closed_chat if @commentable.is_a?(Map) && !@map.chat_open?
       comment = @commentable.comments.new(body: comment_body, author: Current.user, **pointers)
       if comment.save
         render json: comment_serializer.call(comment), status: :created
@@ -65,6 +68,7 @@ module Maps
     end
 
     def update
+      return refuse_closed_chat if @comment.chat? && !@map.chat_open?
       return render json: { message: t("collab.comments.errors.author_only") }, status: :forbidden unless @comment.written_by?(Current.user)
       if @comment.update(body: comment_body, **pointers.slice(:feature_ids))
         render json: comment_serializer.call(@comment)
