@@ -23,6 +23,7 @@ export function MyBar({ user }: { user: CurrentUser }) {
   const tasksActive = url === '/tasks' || url.startsWith('/tasks?') || url.startsWith('/tasks/')
   return (
     <nav
+      data-my-bar
       aria-label={t('my_bar.label')}
       className={'pointer-events-none fixed inset-x-0 bottom-4 z-40 flex justify-center px-4 sm:bottom-5 print:hidden ' + STEPS_ASIDE_FOR_PAGE_BAR}
     >
