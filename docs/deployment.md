@@ -243,7 +243,7 @@ Any editor of a map imports their own orthophoto from **Couches → Vues drone �
 
 ### A past storm replayed on a commune (« Territoire »)
 
-« Rejouer la pluie de juillet 2021 » (`TerritoryStormJob`, `Flood::Build`) needs the detailed model above and waits in the same line: one build at a time on the server. It reads the hourly rain and river flows, the streams, the land cover and the outlines drawn after the flood from the region's services, moves the water over the commune's survey hour by hour, and stores one file per storm (about HOW MUCH).
+« Rejouer la pluie de juillet 2021 » (`TerritoryStormJob`, `Flood::Build`) needs the detailed model above and waits in the same line: one build at a time on the server. It reads the hourly rain and river flows, the streams, the land cover and the outlines drawn after the flood from the region's services, moves the water over the commune's survey hour by hour, and stores one file per storm.
 
 - **Programs**: `native/flood/*.c`, compiled by `native/flood/build.sh` in a `Dockerfile` step (they need `libgomp1` when they run). In development they are compiled the first time they are used (a C compiler with OpenMP).
 - **Processors**: `FLOOD_THREADS` (default 2), run at low priority so that the site stays quick. About 45 minutes for a commune of 85 km² with 4 threads, twice that with 2. A deployment stops the computation: it starts again on its own, from the beginning.
