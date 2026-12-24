@@ -25,7 +25,7 @@ Elke kaart van het team is een project, geplaatst in een van de zes kolommen: Aa
 - Het **grote gezicht** is de projectmanager van het project; de kleine zijn de leden die eraan werken.
 - « **12 d** » zegt sinds wanneer het project in zijn kolom staat. Na een maand licht het getal op: misschien zit het project vast.
 - De **datum die aan de klant beloofd is**, kleurt rood twee weken voor de deadline.
-- **Te factureren**: met de formule Pro of Team, wat het projectbudget nog niet aan de klant gefactureerd heeft, excl. btw. Een klik opent het budget in « Tijd en uitgaven ».
+- **Te factureren**: met de formule Pro of Team, wat het projectbudget nog niet aan de klant gefactureerd heeft, excl. btw. Een klik opent het budget in « Tijd en uitgaven ». Om het geld van alle projecten tegelijk te zien, open je de [Financiële situatie](/help/situation-financiere), bovenaan het bord.
 - « Afgerond » toont de projecten die minder dan drie maanden geleden afgerond zijn; de oudere klap je uit met « De … andere bekijken ».
 - Een project **in de wacht** houdt zijn kolom en zakt naar « In de wacht », altijd onderaan de kolom, in het grijs. Sleep het daarheen om het in de wacht te zetten, of haal het eruit om het weer op te starten. Een project **zonder vervolg** (offerte geweigerd, geen antwoord) verlaat de tijdlijn en komt eronder te staan, waar je het weer kunt oppakken.
 

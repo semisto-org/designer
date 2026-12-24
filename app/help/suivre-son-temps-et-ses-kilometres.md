@@ -47,6 +47,10 @@ Tu as envoyé une facture à ton client ? **Enregistrer une facture** : son num�
 
 Le poste **Plantes** dit aussi ce qu'il reste à planter : « il reste 1 200 € pour les plantes : de quoi en planter environ 80 cet hiver ». De là, **Préparer la plantation** ouvre la mise en œuvre du projet.
 
+## Tous les projets d'un coup
+
+Pour préparer une réunion d'équipe ou faire le point seul, la page [Situation financière](/help/situation-financiere) met tous tes projets côte à côte : ce qu'il reste à facturer, ce qui attend un paiement, ce qui mérite d'en parler.
+
 ## Montrer au client
 
 En bas de l'onglet, **Montrer au client** ouvre une page « Avancement du projet » aux lecteurs de la carte : l'avancement de chaque phase en %, les dépenses et qui les paie, et **le budget** : pour chaque poste, le montant convenu, ce qui est déjà facturé et ce qu'il reste à facturer, hors TVA. Ton client peut y ajouter ses propres achats, avec leur ticket. Il ne voit jamais les noms, les heures, les tarifs ni les tickets de l'équipe, ni ce qui est fait sur chaque poste, ni le prix d'achat, le fournisseur et la note de ce que l'équipe a acheté : il lit ce qui a été acheté et qui le paie, et le montant de ses propres achats. Ta note reste donc pour l'équipe. Tu le désactives d'un geste.
