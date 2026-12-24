@@ -46,7 +46,16 @@ module Maquette
       def tidy(ring)
         kept = ring.each_with_object([]) { |p, out| out << p if out.empty? || Math.hypot(p[0] - out.last[0], p[1] - out.last[1]) > 0.15 }
         kept.pop if kept.size > 1 && Math.hypot(kept.first[0] - kept.last[0], kept.first[1] - kept.last[1]) <= 0.15
-        kept = kept.each_index.reject { |i| kept.size > 4 && straight?(kept[i - 1], kept[i], kept[(i + 1) % kept.size]) }.map { |i| kept[i] }
+        # One at a time, each against the points still there: on a round tower
+        # every point is nearly straight between its two neighbours.
+        i = 0
+        while i < kept.size
+          if kept.size > 4 && straight?(kept[i - 1], kept[i], kept[(i + 1) % kept.size])
+            kept.delete_at(i)
+          else
+            i += 1
+          end
+        end
         kept + [ kept.first ]
       end
 

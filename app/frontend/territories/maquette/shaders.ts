@@ -156,7 +156,8 @@ void main() {
   float far = distance(eye, vec3(xy, land));
   float grown = 1.0 - smoothstep(reach.x, reach.y, far);
   vec3 d = corner.xyz;
-  float low = height < 5.0 ? 0.02 : mix(0.24, 0.08, needles);
+  // Seen from afar the trunk is lost in the shade: the crown comes down to the grass.
+  float low = height < 5.0 ? 0.02 : corner.w < 0.5 ? 0.04 : mix(0.17, 0.07, needles);
   vec3 p;
   card = vec3(0.0);
   if (corner.w > 0.5 && corner.w < 1.5) {
@@ -167,7 +168,7 @@ void main() {
     // Sprays start from the crown's own surface.
     float t = d.z * 0.5 + 0.5;
     float tiers = 0.80 + 0.20 * (1.0 - fract(t * 6.0 + chance));
-    float bulge = 1.0 + 0.16 * swell(d, chance);
+    float bulge = 1.0 + (corner.w < 0.5 ? 0.24 : 0.16) * swell(d, chance);
     // A broad crown is widest under its middle; a pointed one at its foot.
     float broad = length(d.xy) * bulge * (1.0 + 0.16 * (0.4 - t));
     float pointed = pow(max(1.0 - t, 0.0), 0.8) * smoothstep(0.0, 0.10, t) * tiers * 1.1;
@@ -212,6 +213,8 @@ void main() {
   float boughs = 1.0 - smoothstep(0.35, 1.5, fine);
   float leaves = 1.0 - smoothstep(0.12, 0.5, fine);
   float scale = kind.y > 0.5 ? 1.1 : 0.8;
+  // From farther still, only the large masses of the crown.
+  float masses = (1.0 - boughs) * (1.0 - smoothstep(1.6, 5.0, fine));
   float a = noise(leaf * scale);
   float b = leaves > 0.0 ? noise(leaf * 4.2) : 0.5;
   // Leaves do not end on a clean line.
@@ -233,6 +236,13 @@ void main() {
   if (boughs > 0.0) {
     vec3 slope = vec3(noise(leaf * scale + vec3(0.5, 0, 0)), noise(leaf * scale + vec3(0, 0.5, 0)), noise(leaf * scale + vec3(0, 0, 0.5))) - a;
     normal = normalize(normal - slope * 1.6 * boughs);
+  }
+  if (masses > 0.0) {
+    vec3 far = leaf * 0.36;
+    float whole = noise(far);
+    vec3 slope = vec3(noise(far + vec3(0.5, 0, 0)), noise(far + vec3(0, 0.5, 0)), noise(far + vec3(0, 0, 0.5))) - whole;
+    normal = normalize(normal - slope * 1.5 * masses);
+    shade *= mix(1.0, 0.60 + 0.80 * whole, masses);
   }
   float deep = shade * mix(1.0, 0.62 + 0.62 * a, boughs) * mix(1.0, 0.72 + 0.56 * b, leaves);
   float open = (0.50 + 0.55 * rise) * deep * (kind.x > 2.5 ? 0.55 : 1.0);

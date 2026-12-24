@@ -31,4 +31,9 @@ class Maquette::RoofTest < ActiveSupport::TestCase
     face = Maquette::Roof.level([ ring ], 5.5).sole
     assert_equal [ 5.5 ], face.ring.map { |p| p[2] }.uniq
   end
+
+  test "an official outline that crosses itself still gets its roof" do
+    bow = [ [ 0, 0 ], [ 8, 6 ], [ 8, 0 ], [ 0, 6 ], [ 0, 0 ] ]
+    assert_equal 2, Maquette::Roof.level([ bow ], 5.5).size
+  end
 end

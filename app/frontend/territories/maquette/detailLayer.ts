@@ -21,8 +21,8 @@ export const DETAIL_LAYER = 'model-detail'
 const REACH = { buildings: [7000, 8500], trees: [6500, 8000] } as const
 /** Cells of trees per tile side. */
 const CELLS = 6
-/** Under these distances (metres), a crown has sprays of leaves, then 80 triangles, then 20; beyond, 8. */
-const CROWNS = [420, 1300, 3000]
+/** Under these distances (metres), a crown has sprays of leaves, then fewer and larger ones, then none: 80 triangles, then 20; beyond, 8. */
+const CROWNS = [380, 1000, 1700, 3000]
 /** Tiles kept once read. */
 const KEPT = 80
 const AT_ONCE = 6
@@ -63,7 +63,7 @@ export class DetailLayer implements CustomLayerInterface {
     this.gl = gl
     this.buildings = compile(gl, BUILDING_VERTEX, BUILDING_FRAGMENT)
     this.trees = compile(gl, TREE_VERTEX, TREE_FRAGMENT)
-    this.crowns = [crown(1, true, 70), crown(1, true), crown(0, false), crown(-1, false)].map((mesh) => this.upload(mesh))
+    this.crowns = [crown(1, true, 70), crown(0, true, 26), crown(1, false), crown(0, false), crown(-1, false)].map((mesh) => this.upload(mesh))
   }
 
   onRemove() {

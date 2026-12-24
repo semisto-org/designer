@@ -55,7 +55,8 @@ export function crown(cuts: number, trunk: boolean, sprays = 0): Mesh {
     const a = unit(cross(lean, Math.abs(lean[2]) > 0.9 ? [1, 0, 0] : [0, 0, 1]))
     const b = cross(lean, a)
     const first = corners.length / 9
-    const half = 0.36 + 0.12 * Math.sin(i * 5.3)
+    // Fewer sprays are larger, and cover the crown as well.
+    const half = (0.36 + 0.12 * Math.sin(i * 5.3)) * Math.sqrt(70 / sprays)
     for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) corners.push(...out, 2, ...a.map((k, n) => (k * u + b[n] * v) * half), u, v)
     // Both sides.
     order.push(first, first + 1, first + 2, first, first + 2, first + 3, first, first + 2, first + 1, first, first + 3, first + 2)

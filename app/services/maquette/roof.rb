@@ -91,7 +91,9 @@ module Maquette
 
       def footprint
         outer, *holes = @rings.map { |ring| FACTORY.linear_ring(ring.map { |x, y| FACTORY.point(x, y) }) }
-        polygons(FACTORY.polygon(outer, holes))
+        polygon = FACTORY.polygon(outer, holes)
+        # A few official outlines cross themselves.
+        polygons(polygon.valid? ? polygon : polygon.make_valid)
       end
 
       def polygons(geometry)
