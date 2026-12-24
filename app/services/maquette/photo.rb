@@ -31,6 +31,9 @@ module Maquette
         Thread.new do
           while (row, col = queue.pop)
             write(block(col, row), col, row)
+            # A block is 12 MB that Ruby does not see (Vips holds it): without
+            # this, dozens wait to be let go of.
+            GC.start(full_mark: false)
           end
         end
       end.each(&:join)

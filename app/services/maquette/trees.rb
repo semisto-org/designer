@@ -16,6 +16,8 @@ module Maquette
     # How far a crown is looked for around its top.
     WIDEST = 8
     WAYS = [ [ 1, 0 ], [ 0, 1 ], [ -1, 0 ], [ 0, -1 ], [ 1, 1 ], [ -1, 1 ], [ -1, -1 ], [ 1, -1 ] ].freeze
+    # A pylon or a mast: tall, narrow, and standing alone.
+    MAST = { height: 12, slender: 0.115, alone: 20 }.freeze
     # Within this of a wall, a height is the building's.
     WALL = 1.2
 
@@ -54,7 +56,11 @@ module Maquette
 
         found << [ top, i, j ]
       end
-      spaced(found).filter_map { |top, i, j| tree(top, col + i, row + j, crown(above, width, top, i, j)) }
+      tops = spaced(found)
+      tops.filter_map do |top, i, j|
+        radius = crown(above, width, top, i, j)
+        tree(top, col + i, row + j, radius) unless mast?(top, i, j, radius, tops)
+      end
     end
 
     private
@@ -128,11 +134,21 @@ module Maquette
         reach.sort[4].clamp(0.9, WIDEST)
       end
 
-      # Pale and without green on the summer photo, which is newer than the
-      # survey: felled since, or never a tree (a mast, a heap of straw).
+      def mast?(top, i, j, radius, tops)
+        return false if top < MAST[:height] || radius > top * MAST[:slender]
+
+        tops.count { |_, x, y| Math.hypot(x - i, y - j) < MAST[:alone] } <= 2
+      end
+
+      # Without green on the summer photo, which is newer than the survey:
+      # felled since, or never a tree. Pale (a heap of straw), or a plain grey
+      # (a bridge, a wall, a parked train); a copper beech is dark and red.
       def bare?(rgb)
         red, green, blue = rgb
-        rgb.sum / 3 > 115 && (2 * green) - red - blue < 12
+        light = rgb.sum / 3
+        return true if light > 115 && (2 * green) - red - blue < 12
+
+        light > 45 && (2 * green) - red - blue < 12 && rgb.max - rgb.min <= rgb.max * 0.13
       end
 
       # Green in early spring, before the leaves come out.
