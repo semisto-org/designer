@@ -140,8 +140,10 @@ catalogue = [
            service: "RELIEF/WALLONIE_MNP_2013_2014__PENTES", layers: "1", opacity: 0.55, position: 70,
            info_layers: "0", tolerance: 0,
            description: "L'inclinaison du terrain, du plat au très pentu, d'après le LiDAR 2013-2014."),
+  # Its "complex zones" (WMS 4: streams in pipes under a town) are an opaque
+  # grey that hides the town; a click still tells about them (REST 10).
   overlay.("ruissellement", "Ruissellement et cours d'eau", "terrain", 3,
-           service: "EAU/LIDAXES", layers: "13,11,9,8,7,6,5,4", opacity: 1.0, position: 130, min_zoom: 12, max_zoom: 18,
+           service: "EAU/LIDAXES", layers: "13,11,9,8,7,6,5", opacity: 1.0, position: 130, min_zoom: 12, max_zoom: 18,
            info_layers: "1,3,5,6,7,8,9,10",
            description: "Là où l'eau de pluie se concentre et s'écoule : axes de ruissellement, cuvettes et cours d'eau."),
   overlay.("sols", "Carte des sols", "terrain", 4,
