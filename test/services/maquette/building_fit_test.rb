@@ -6,7 +6,7 @@ class Maquette::BuildingFitTest < ActiveSupport::TestCase
     Dir.mktmpdir do |directory|
       ground, top = { "ground" => 100.0, "top" => 109.0 }.map do |name, height|
         path = File.join(directory, "#{name}.raw")
-        File.binwrite(path, Array.new(frame.cols * frame.rows, height).pack("e*"))
+        File.binwrite(path, Array.new(frame.cols * frame.rows, (height / Maquette::HeightGrid::UNIT).round).pack("v*"))
         Maquette::HeightGrid.new(path, frame)
       end
       ring = (0..40).map { |i| [ 20 + (3 * Math.cos(i * Math::PI / 20)), 20 + (3 * Math.sin(i * Math::PI / 20)) ] }
