@@ -52,6 +52,12 @@ export function forMap(mapId: number) {
   if (state.mapId !== mapId) emit({ mapId, current: '', phases: [], loaded: false, open: null, picked: null, fade: 0.6 })
 }
 
+/** The page brought the name of the phase in progress, fresher than what was read on an earlier visit. */
+export function seedCurrent(mapId: number, current: string) {
+  forMap(mapId)
+  if (state.current !== current) emit({ current })
+}
+
 /** Reads the map's phases again (each time the panel opens: a teammate may have put one away). */
 export async function loadPhases(mapId: number) {
   forMap(mapId)

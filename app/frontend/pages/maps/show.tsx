@@ -45,6 +45,7 @@ import { liftSheetFor } from '@/map/tracing/store'
 import { ModeSwitch } from '@/map/time/ModeSwitch'
 import { isPlanned } from '@/map/scenario'
 import type { EntitlementsData, MapData, MapFeature, MapStage, RegionLayerData } from '@/types'
+import { panelToOpen } from '@/map/editor/designSteps'
 import { OPEN_EDITOR_PANEL } from '@/components/help/actions'
 import { usePresentation } from '@/map/presentation/store'
 import { initVariants, shownVariantId } from '@/map/variants/store'
@@ -150,16 +151,16 @@ function EditorShell({ map, setMap, layers, features: initial, mapEntitlements, 
   // « Existant » or « Projet » (map/time/mode): what the map shows today and what one draws.
   const mode = time.mapId === map.id ? time.mode : modeForStage(map.stage)
   // `?panel=palette` opens a panel on arrival (links from the « Tâches » view).
-  const [activePanel, setActivePanel] = useState<string | null>(() => panelFromUrl() ?? (map.boundary ? null : 'terrain'))
+  const [activePanel, setActivePanel] = useState<string | null>(() => panelToOpen(panelFromUrl(), map.hidesDesignSteps) ?? (map.boundary ? null : 'terrain'))
   // A guide's « Ouvrir le panneau… » button asks for a panel (components/help/actions).
   useEffect(() => {
     const onOpen = (event: Event) => {
       const panel = (event as CustomEvent<{ panel: string }>).detail?.panel
-      if (panel) setActivePanel(panel)
+      if (panel) setActivePanel(panelToOpen(panel, map.hidesDesignSteps))
     }
     window.addEventListener(OPEN_EDITOR_PANEL, onOpen)
     return () => window.removeEventListener(OPEN_EDITOR_PANEL, onOpen)
-  }, [])
+  }, [map.hidesDesignSteps])
   const [pickedStage, setPickedStage] = useState<MapStage | null>(null)
   const focusStage = pickedStage ?? map.stage
   const [drawingShape, setDrawingShape] = useState<DrawShape | 'edit' | null>(null)

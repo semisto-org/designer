@@ -127,7 +127,7 @@ export type MapData = {
   bbox: BBox | null
   region: RegionData
   role: MapRole | null
-  /** A Pro or Team map: no design steps nor next task (they guide free and Home designers). */
+  /** A Pro or Team map: no design steps, next task nor « Passer à l'action » (they guide free and Home designers; map/editor/designSteps). */
   hidesDesignSteps?: boolean
   /** The team the map belongs to, if any. */
   teamId?: number | null
