@@ -19,6 +19,8 @@ class Organization < ApplicationRecord
   has_many :users, through: :memberships
   has_many :invitations, class_name: "OrganizationInvitation", dependent: :destroy
   has_many :maps, dependent: :nullify
+  # « Messages »: the team's channels outside any project (Team plan).
+  has_many :team_channels, dependent: :destroy
   # The sections of the team board's columns (BoardSection).
   has_many :board_sections, dependent: :delete_all
   has_many :offer_templates, as: :owner, dependent: :destroy
@@ -64,7 +66,13 @@ class Organization < ApplicationRecord
   # « Stagiaires » is a Team plan feature: the team's payer is on Team (or
   # billing is off, during the beta). Without it the pool stays readable,
   # nothing is deleted, but the public page is offline.
-  def internships_allowed?
+  def internships_allowed? = team_plan?
+
+  # The team's channels in « Messages » are a Team plan feature too. Without
+  # it they stay readable; nobody writes in them.
+  def channels_allowed? = team_plan?
+
+  def team_plan?
     return true unless Billing.enabled?
     billing_user.present? && billing_user.current_plan_key == "bureau"
   end

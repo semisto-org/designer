@@ -1,6 +1,6 @@
 import clsx from 'clsx'
 import { Camera, Crosshair, LocateFixed, Paperclip, Send, X } from 'lucide-react'
-import { forwardRef, useCallback, useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type ClipboardEvent, type KeyboardEvent, type ReactNode } from 'react'
+import { forwardRef, useCallback, useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { Button } from '@/components/ui/Button'
 import { ChipButton } from '@/components/ui/ChipButton'
 import { inputClass } from '@/components/ui/Field'
@@ -8,7 +8,6 @@ import { IconButton } from '@/components/ui/IconButton'
 import { Tooltip } from '@/components/ui/Tooltip'
 import { t } from '@/lib/i18n'
 import { useMediaQuery } from '@/lib/useMediaQuery'
-import { useEditor } from '@/map/editor/EditorContext'
 import { LAYER_COLORS } from '@/map/layers/features'
 import { devicePosition, uploadActions, useUploads } from '@/map/photos/upload'
 import type { Mentionable } from '@/types/collab'
@@ -18,8 +17,8 @@ import { api } from '@/lib/api'
 import { useDocumentUploads } from '@/documents/upload'
 import type { MapDocumentData } from '@/types/documents'
 import { splitDrop } from './attach'
-import { chatFeatureLabel, citedIds, citeQuery, matchCitables, type Citable } from './cite'
-import { chatActions } from './chatStore'
+import { citedIds, citeQuery, matchCitables, type Citable } from './cite'
+import { useChatHost } from './host'
 
 /** A message ready to send: its text and what it points at on the map. */
 export type ChatDraft = {
@@ -68,7 +67,8 @@ export const ChatComposer = forwardRef<ChatComposerHandle, {
   onSubmit: (draft: ChatDraft) => Promise<void> | void
   onCancel?: () => void
 }>(function ChatComposer({ members, initial = '', initialFeatures = [], submitLabel, busy, autoFocus, editOnly, onSubmit, onCancel }, ref) {
-  const editor = useEditor()
+  const host = useChatHost()
+  const { mapId, notify } = host
   const wide = useMediaQuery('(min-width: 768px)')
   const [text, setText] = useState(initial)
   const [cursor, setCursor] = useState(0)
@@ -93,15 +93,11 @@ export const ChatComposer = forwardRef<ChatComposerHandle, {
     pendingCursor.current = null
   }, [text])
 
-  const citables = useMemo<Citable[]>(() => editor.features
-    .filter((f) => f.properties.status !== 'rejected')
-    .map((f) => ({ id: f.properties.id, layer: f.properties.layer, label: chatFeatureLabel(f.properties, t(`editor.kinds.${f.properties.kind}`)) })), [editor.features])
-
   const mentioning = mentionQuery(text, cursor)
-  const citing = mentioning ? null : citeQuery(text, cursor)
+  const citing = mentioning || mapId == null ? null : citeQuery(text, cursor)
   const suggestions: Suggestion[] = dismissed ? [] : mentioning
     ? matchMembers(members, mentioning.query).map((member) => ({ kind: 'member' as const, key: `m${member.id}`, member }))
-    : citing ? matchCitables(citables, citing.query).map((item) => ({ kind: 'feature' as const, key: `f${item.id}`, item })) : []
+    : citing ? matchCitables(host.citables, citing.query).map((item) => ({ kind: 'feature' as const, key: `f${item.id}`, item })) : []
 
   // The photo being sent: its id once on the server, and the spot it was taken.
   const uploads = useUploads()
@@ -109,24 +105,24 @@ export const ChatComposer = forwardRef<ChatComposerHandle, {
   const photo = sending?.status === 'done' || sending?.status === 'duplicate' ? sending.photo : null
   useEffect(() => {
     if (sending?.status === 'error') {
-      editor.notify(sending.message ?? t('collab.chat.photo_failed'), 'error')
+      notify(sending.message ?? t('collab.chat.photo_failed'), 'error')
       setUpload(null)
     }
     // The photo pins the message only where it was really taken (its GPS, or the phone on the spot).
     if (photo && !location && photo.lng != null && photo.lat != null && (photo.locationSource === 'exif' || photo.locationSource === 'device')) setLocation([photo.lng, photo.lat])
-  }, [sending?.status, sending?.message, photo, location, editor])
+  }, [sending?.status, sending?.message, photo, location, notify])
 
   // The document being sent: the library's uploader, kept out of the library (origin « chat »).
-  const documentsUrl = `/maps/${editor.map.id}/documents`
+  const documentsUrl = `/maps/${mapId}/documents`
   const onDocSaved = useCallback((saved: MapDocumentData) => setDoc(saved), [])
   const docUploads = useDocumentUploads(documentsUrl, DOCUMENT_LIMITS, onDocSaved)
   const docSending = docUploads.uploads.find((u) => u.status === 'uploading')
   const docFailed = docUploads.uploads.find((u) => u.status === 'error')
   useEffect(() => {
     if (!docFailed) return
-    editor.notify(docFailed.message ?? t('collab.chat.document_failed'), 'error')
+    notify(docFailed.message ?? t('collab.chat.document_failed'), 'error')
     docUploads.dismiss(docFailed.key)
-  }, [docFailed, editor, docUploads])
+  }, [docFailed, notify, docUploads])
 
   function removeDocument() {
     // Never sent with a message, it would only take room: it goes.
@@ -177,23 +173,18 @@ export const ChatComposer = forwardRef<ChatComposerHandle, {
     const position = await devicePosition()
     setLocating(false)
     if (position) setLocation([position.lng, position.lat])
-    else editor.notify(t('collab.chat.no_position'), 'error')
+    else notify(t('collab.chat.no_position'), 'error')
   }
 
   async function pinOnMap() {
-    chatActions.setPicking(true)
-    editor.notify(t('collab.chat.pin_picking'))
-    try {
-      const geometry = await editor.draw('point')
-      if (geometry?.type === 'Point') setLocation([geometry.coordinates[0], geometry.coordinates[1]])
-    } finally {
-      chatActions.setPicking(false)
-      field.current?.focus()
-    }
+    const spot = await host.pickSpot?.()
+    if (spot) setLocation(spot)
+    field.current?.focus()
   }
 
-  const canAttachPhoto = !editOnly && editor.canEdit && !(upload && !photo)
-  const canAttachDocument = !editOnly && editor.canEdit && !docSending
+  const joins = !editOnly && mapId != null && host.canEdit
+  const canAttachPhoto = joins && !(upload && !photo)
+  const canAttachDocument = joins && !docSending
   const canAttach = canAttachPhoto || canAttachDocument
 
   /** Joins what was chosen, pasted or dropped: a picture as the photo, anything else as the document. */
@@ -215,8 +206,8 @@ export const ChatComposer = forwardRef<ChatComposerHandle, {
   /** Joins the first picture among the files (the camera, a paste or a drop). */
   function attach(files: ArrayLike<File> | null | undefined): boolean {
     const chosen = splitDrop(files).photo
-    if (!chosen || !canAttachPhoto) return false
-    const [key] = uploadActions.add(editor.map.id, [chosen], {
+    if (!chosen || !canAttachPhoto || mapId == null) return false
+    const [key] = uploadActions.add(mapId, [chosen], {
       source: wide ? 'web' : 'phone',
       // Only a phone knows where it stands: a computer's position comes from its
       // internet line, often far from the place, and would pin a screenshot there.
@@ -243,8 +234,8 @@ export const ChatComposer = forwardRef<ChatComposerHandle, {
         value={text}
         autoFocus={autoFocus}
         maxLength={5000}
-        placeholder={t('collab.chat.placeholder')}
-        aria-label={t('collab.chat.placeholder')}
+        placeholder={host.placeholder}
+        aria-label={host.placeholder}
         aria-autocomplete="list"
         aria-controls={suggestions.length ? listId : undefined}
         aria-activedescendant={suggestions.length ? activeId : undefined}
@@ -302,19 +293,21 @@ export const ChatComposer = forwardRef<ChatComposerHandle, {
       )}
 
       <div className="mt-2 flex items-center gap-1">
-        {!editOnly && (
+        {!editOnly && mapId != null && (
           <>
             <ComposerTip title={t('collab.chat.pin_here')} text={t('collab.chat.pin_here_tip')}>
               <IconButton size="sm" label={t('collab.chat.pin_here')} title={undefined} onClick={() => void pinHere()} disabled={locating} pressed={locating}>
                 <LocateFixed />
               </IconButton>
             </ComposerTip>
-            <ComposerTip title={t('collab.chat.pin_on_map')} text={t('collab.chat.pin_on_map_tip')}>
-              <IconButton size="sm" label={t('collab.chat.pin_on_map')} title={undefined} onClick={() => void pinOnMap()} disabled={!!editor.drawing}>
-                <Crosshair />
-              </IconButton>
-            </ComposerTip>
-            {editor.canEdit && (
+            {host.pickSpot && (
+              <ComposerTip title={t('collab.chat.pin_on_map')} text={t('collab.chat.pin_on_map_tip')}>
+                <IconButton size="sm" label={t('collab.chat.pin_on_map')} title={undefined} onClick={() => void pinOnMap()} disabled={host.drawing}>
+                  <Crosshair />
+                </IconButton>
+              </ComposerTip>
+            )}
+            {host.canEdit && (
               <>
                 <ComposerTip title={t('collab.chat.photo')} text={t(wide ? 'collab.chat.photo_tip' : 'collab.chat.photo_tip_phone')}>
                   <IconButton size="sm" label={t('collab.chat.photo')} title={undefined} onClick={() => file.current?.click()} disabled={!!upload && !photo}>
@@ -332,7 +325,7 @@ export const ChatComposer = forwardRef<ChatComposerHandle, {
             )}
           </>
         )}
-        <span className="min-w-0 flex-1 truncate text-sm text-loam-400">{locating ? t('collab.chat.locating') : wide ? t('collab.chat.hint') : ''}</span>
+        <span className="min-w-0 flex-1 truncate text-sm text-loam-500">{locating ? t('collab.chat.locating') : wide ? host.hint : ''}</span>
         {onCancel && <Button size="sm" variant="ghost" onClick={onCancel}>{t('common.cancel')}</Button>}
         <Button size="sm" onClick={() => void submit()} disabled={busy || text.trim() === '' || (!!upload && !photo) || !!docSending}>
           <Send className="h-4 w-4" />

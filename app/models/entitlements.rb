@@ -12,10 +12,10 @@
 # "bureau" is Team.
 class Entitlements
   PLANS = {
-    "free" => { max_maps: 1, storage_gb: 1, renderings_per_month: 0, pdf_export: false, analyses: false, ai_drafts: false, offers: false },
-    "yearly" => { max_maps: 3, storage_gb: 5, renderings_per_month: 10, pdf_export: true, analyses: true, ai_drafts: true, offers: false },
-    "atelier" => { max_maps: 6, storage_gb: 20, renderings_per_month: 30, pdf_export: true, analyses: true, ai_drafts: true, offers: true },
-    "bureau" => { max_maps: 30, storage_gb: 120, renderings_per_month: 120, pdf_export: true, analyses: true, ai_drafts: true, offers: true }
+    "free" => { max_maps: 1, storage_gb: 1, renderings_per_month: 0, pdf_export: false, analyses: false, ai_drafts: false, offers: false, discussion: false },
+    "yearly" => { max_maps: 3, storage_gb: 5, renderings_per_month: 10, pdf_export: true, analyses: true, ai_drafts: true, offers: false, discussion: true },
+    "atelier" => { max_maps: 6, storage_gb: 20, renderings_per_month: 30, pdf_export: true, analyses: true, ai_drafts: true, offers: true, discussion: true },
+    "bureau" => { max_maps: 30, storage_gb: 120, renderings_per_month: 120, pdf_export: true, analyses: true, ai_drafts: true, offers: true, discussion: true }
   }.freeze
 
   # While billing is off (closed beta), « Mettre en image » keeps the former
@@ -57,6 +57,12 @@ class Entitlements
   # The client deliverable (« Livrable client »): the professional plans, the
   # same ones as the offer builder.
   def deliverables? = offers?
+  # The map's live discussion (Map#chat_open?): every paid plan. The threads
+  # on its elements stay open on every plan.
+  def discussion? = PLANS[plan][:discussion] || unlimited?
+  # « Messages », every project's discussion on one page: the professional
+  # plans. The team's own channels come with Team (Organization#channels_allowed?).
+  def messages? = offers?
 
   # Drafts come from the trial only, not from the plan.
   def ai_trial? = !PLANS[plan][:ai_drafts] && @ai_trial_ends_at.present? && Time.current < @ai_trial_ends_at
@@ -66,7 +72,7 @@ class Entitlements
   def as_json(*)
     {
       plan:, maxMaps: max_maps, storageBytes: storage_bytes, pdfExport: pdf_export?, analyses: analyses?, aiDrafts: ai_drafts?,
-      renderings: renderings?, renderingsPerMonth: renderings_per_month, offers: offers?, deliverables: deliverables?, aiTrialEndsAt: ai_trial_ends_at&.iso8601
+      renderings: renderings?, renderingsPerMonth: renderings_per_month, offers: offers?, deliverables: deliverables?, discussion: discussion?, messages: messages?, aiTrialEndsAt: ai_trial_ends_at&.iso8601
     }
   end
 

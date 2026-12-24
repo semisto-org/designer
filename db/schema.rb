@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_010000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -2185,9 +2185,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_010000) do
     t.citext "invitee_email"
     t.boolean "forecast", default: false, null: false
     t.bigint "agent_id"
+    t.bigint "comment_id"
     t.index ["agent_id"], name: "index_tasks_on_agent_id"
     t.index ["assignee_id", "completed_at"], name: "index_tasks_on_assignee_id_and_completed_at"
     t.index ["assignee_id"], name: "index_tasks_on_assignee_id"
+    t.index ["comment_id"], name: "index_tasks_on_comment_id", unique: true
     t.index ["completed_by_id"], name: "index_tasks_on_completed_by_id"
     t.index ["created_by_id"], name: "index_tasks_on_created_by_id"
     t.index ["invitee_email"], name: "index_tasks_on_invitee_email", where: "(invitee_email IS NOT NULL)"
@@ -2206,6 +2208,44 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_010000) do
     t.datetime "updated_at", null: false
     t.index ["created_by_id"], name: "index_team_agents_on_created_by_id"
     t.index ["organization_id"], name: "index_team_agents_on_organization_id", unique: true
+  end
+
+  create_table "team_channel_members", force: :cascade do |t|
+    t.bigint "team_channel_id", null: false
+    t.bigint "user_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["team_channel_id", "user_id"], name: "index_team_channel_members_on_team_channel_id_and_user_id", unique: true
+    t.index ["user_id"], name: "index_team_channel_members_on_user_id"
+  end
+
+  create_table "team_channels", force: :cascade do |t|
+    t.bigint "organization_id", null: false
+    t.bigint "created_by_id"
+    t.string "name", null: false
+    t.boolean "general", default: false, null: false
+    t.boolean "restricted", default: false, null: false
+    t.datetime "archived_at"
+    t.datetime "chat_digest_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_by_id"], name: "index_team_channels_on_created_by_id"
+    t.index ["organization_id"], name: "index_team_channels_on_organization_id"
+    t.index ["organization_id"], name: "index_team_channels_one_general", unique: true, where: "general"
+  end
+
+  create_table "team_messages", force: :cascade do |t|
+    t.bigint "team_channel_id", null: false
+    t.bigint "author_id", null: false
+    t.text "body", null: false
+    t.bigint "mentioned_user_ids", default: [], null: false, array: true
+    t.bigint "applauded_by_ids", default: [], null: false, array: true
+    t.datetime "edited_at"
+    t.datetime "deleted_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["author_id"], name: "index_team_messages_on_author_id"
+    t.index ["team_channel_id", "created_at"], name: "index_team_messages_on_team_channel_id_and_created_at"
   end
 
   create_table "territories", force: :cascade do |t|
@@ -2624,6 +2664,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_010000) do
   add_foreign_key "task_features", "tasks", on_delete: :cascade
   add_foreign_key "task_lists", "maps", on_delete: :cascade
   add_foreign_key "task_lists", "users", column: "created_by_id", on_delete: :nullify
+  add_foreign_key "tasks", "comments", on_delete: :nullify
   add_foreign_key "tasks", "maps", on_delete: :cascade
   add_foreign_key "tasks", "task_lists", on_delete: :cascade
   add_foreign_key "tasks", "team_agents", column: "agent_id", on_delete: :nullify
@@ -2632,6 +2673,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_010000) do
   add_foreign_key "tasks", "users", column: "created_by_id", on_delete: :nullify
   add_foreign_key "team_agents", "organizations"
   add_foreign_key "team_agents", "users", column: "created_by_id", on_delete: :nullify
+  add_foreign_key "team_channel_members", "team_channels", on_delete: :cascade
+  add_foreign_key "team_channel_members", "users", on_delete: :cascade
+  add_foreign_key "team_channels", "organizations", on_delete: :cascade
+  add_foreign_key "team_channels", "users", column: "created_by_id", on_delete: :nullify
+  add_foreign_key "team_messages", "team_channels", on_delete: :cascade
+  add_foreign_key "team_messages", "users", column: "author_id"
   add_foreign_key "territories", "organizations", on_delete: :cascade
   add_foreign_key "territories", "regions", on_delete: :nullify
   add_foreign_key "territories", "users", column: "created_by_id", on_delete: :nullify

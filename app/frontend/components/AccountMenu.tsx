@@ -42,7 +42,7 @@ export function AccountMenu({ user, placement = 'down' }: { user: CurrentUser; p
         className="flex items-center gap-2 rounded-full py-0.5 pl-0.5 pr-1 text-loam-600 hover:text-loam-900 sm:pr-2"
       >
         <Avatar name={user.name} url={user.avatarUrl} />
-        <span className="hidden sm:inline">{user.name}</span>
+        <span data-account-name className="hidden sm:inline">{user.name}</span>
         {otherAccounts.length > 0 && (
           <span className="grid h-6 min-w-6 place-items-center rounded-full bg-leaf-100 px-1.5 text-sm font-semibold text-leaf-700" title={t('account_switch.count', { count: otherAccounts.length + 1 })}>
             {otherAccounts.length + 1}

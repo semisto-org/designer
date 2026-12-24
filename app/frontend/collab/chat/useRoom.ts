@@ -1,0 +1,211 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { confirmAction } from '@/components/ui/confirm'
+import { toast } from '@/components/ui/toast'
+import { api, ApiError } from '@/lib/api'
+import { cable } from '@/lib/cable'
+import { t } from '@/lib/i18n'
+import type { ChatLevel, CommentData, ThreadData } from '@/types/collab'
+import type { ChatDraft } from './ChatComposer'
+
+/** A conversation: a map's discussion, or a channel of a team. */
+export type RoomRef = { type: 'map' | 'channel'; id: number }
+
+type Broadcast = { type: 'upsert' | 'delete'; id: number }
+
+function endpoints({ type, id }: RoomRef) {
+  return type === 'map'
+    ? { base: `/maps/${id}/comments`, about: { commentable_type: 'Map', commentable_id: id }, cable: { channel: 'MapChatChannel', map_id: id } }
+    : { base: `/channels/${id}/messages`, about: {}, cable: { channel: 'TeamChannelChannel', channel_id: id } }
+}
+
+/**
+ * One conversation, live: loaded the first time it shows (`open`), kept
+ * connected while mounted, marked read only when someone can see it. A map's
+ * discussion and a team's channel answer the same way.
+ */
+export function useRoom(room: RoomRef, { enabled = true, open, me, onError, onArrived, onChanged }: {
+  enabled?: boolean
+  /** It shows: load it, and mark what arrives as read. */
+  open: boolean
+  me: number | null
+  onError: (message: string) => void
+  /** Someone else wrote while it was hidden. */
+  onArrived?: () => void
+  /** Something moved (a message, or what I have read): lists that count messages reload. */
+  onChanged?: () => void
+}) {
+  const { type, id } = room
+  const [thread, setThread] = useState<ThreadData | null>(null)
+  const [failed, setFailed] = useState(false)
+  const [offline, setOffline] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const loaded = useRef(false)
+  const openRef = useRef(open)
+  openRef.current = open
+  const callbacks = useRef({ onError, onArrived, onChanged })
+  callbacks.current = { onError, onArrived, onChanged }
+  const base = endpoints(room).base
+
+  // Read only when someone can see it: a tab left open with the discussion
+  // showing must not swallow the messages (they would never ring nor be
+  // e-mailed, Chris's to Michael on 2026-11-03). Hidden, the tab waits and
+  // marks them read when it shows again.
+  const pendingRead = useRef(false)
+  const markRead = useCallback(() => {
+    if (document.visibilityState !== 'visible') {
+      pendingRead.current = true
+      return
+    }
+    pendingRead.current = false
+    const { base, about } = endpoints({ type, id })
+    void api(`${base}/read`, { method: 'POST', body: about }).then(() => callbacks.current.onChanged?.()).catch(() => undefined)
+  }, [type, id])
+
+  useEffect(() => {
+    const onVisible = () => {
+      if (document.visibilityState === 'visible' && pendingRead.current && openRef.current) markRead()
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => document.removeEventListener('visibilitychange', onVisible)
+  }, [markRead])
+
+  // Opening it marks it read, unless the tab is hidden: it is then read when it shows.
+  const load = useCallback(async () => {
+    const { base, about } = endpoints({ type, id })
+    const hidden = document.visibilityState !== 'visible' || !openRef.current
+    const query = new URLSearchParams({ ...Object.fromEntries(Object.entries(about).map(([k, v]) => [k, String(v)])), ...(hidden ? { peek: '1' } : {}) })
+    try {
+      const data = await api<ThreadData>(`${base}?${query}`)
+      if (hidden) pendingRead.current = true
+      setThread(data)
+      loaded.current = true
+      setFailed(false)
+      callbacks.current.onChanged?.()
+    } catch {
+      setFailed(true)
+    }
+  }, [type, id])
+
+  useEffect(() => {
+    if (!enabled || !open) return
+    if (!loaded.current) void load()
+    else markRead()
+  }, [enabled, open, load, markRead])
+
+  // Live: told which message changed, each tab reads it with its own rights.
+  useEffect(() => {
+    if (!enabled) return
+    const { base, cable: params } = endpoints({ type, id })
+    const subscription = cable().subscriptions.create(params, {
+      connected: () => {
+        setOffline(false)
+        // Back after a cut: catch up on what was said meanwhile.
+        if (loaded.current) void load()
+      },
+      disconnected: () => setOffline(true),
+      received: (message: Broadcast) => {
+        if (message.type === 'delete') {
+          setThread((current) => current && { ...current, comments: current.comments.filter((c) => c.id !== message.id) })
+          callbacks.current.onChanged?.()
+          return
+        }
+        void api<CommentData>(`${base}/${message.id}`).then((comment) => {
+          let added = false
+          setThread((current) => {
+            if (!current) return current
+            const exists = current.comments.some((c) => c.id === comment.id)
+            added = !exists
+            return { ...current, comments: exists ? current.comments.map((c) => (c.id === comment.id ? comment : c)) : [...current.comments, comment] }
+          })
+          if (comment.author.id === me) return
+          if (openRef.current) markRead()
+          else if (added || !loaded.current) callbacks.current.onArrived?.()
+        }).catch(() => undefined)
+      },
+    })
+    return () => { subscription.unsubscribe() }
+  }, [enabled, type, id, me, load, markRead])
+
+  const fail = (error: unknown) => callbacks.current.onError(error instanceof ApiError ? error.message : t('collab.network_error'))
+  const replace = (updated: CommentData) =>
+    setThread((current) => current && { ...current, comments: current.comments.map((c) => (c.id === updated.id ? updated : c)) })
+
+  return {
+    thread, failed, offline, busy,
+
+    async post(draft: ChatDraft) {
+      setBusy(true)
+      try {
+        const comment = await api<CommentData>(base, {
+          method: 'POST',
+          body: { comment: { ...endpoints(room).about, body: draft.body, ...(type === 'map' ? { feature_ids: draft.featureIds, lng: draft.location?.[0], lat: draft.location?.[1], map_photo_id: draft.photoId, map_document_id: draft.documentId } : {}) } },
+        })
+        setThread((current) => current && (current.comments.some((c) => c.id === comment.id) ? current : { ...current, comments: [...current.comments, comment] }))
+        callbacks.current.onChanged?.()
+      } catch (error) {
+        fail(error)
+        throw error
+      } finally {
+        setBusy(false)
+      }
+    },
+
+    /** Saves an edited message; false when the server refused it. */
+    async save(comment: CommentData, draft: ChatDraft): Promise<boolean> {
+      setBusy(true)
+      try {
+        replace(await api<CommentData>(`${base}/${comment.id}`, { method: 'PATCH', body: { comment: { body: draft.body, ...(type === 'map' ? { feature_ids: draft.featureIds } : {}) } } }))
+        return true
+      } catch (error) {
+        fail(error)
+        return false
+      } finally {
+        setBusy(false)
+      }
+    },
+
+    async remove(comment: CommentData) {
+      if (!(await confirmAction({ title: t('collab.chat.confirm_delete'), confirmLabel: t('common.delete'), tone: 'danger' }))) return
+      try {
+        await api(`${base}/${comment.id}`, { method: 'DELETE' })
+        setThread((current) => current && { ...current, comments: current.comments.filter((c) => c.id !== comment.id) })
+        callbacks.current.onChanged?.()
+      } catch (error) {
+        fail(error)
+      }
+    },
+
+    async applaud(comment: CommentData) {
+      try {
+        replace(await api<CommentData>(`${base}/${comment.id}/applause`, { method: comment.applause.mine ? 'DELETE' : 'POST' }))
+      } catch (error) {
+        fail(error)
+      }
+    },
+
+    /** « À voir sur place »: the message becomes a task of its map. */
+    async checkOnSite(comment: CommentData) {
+      try {
+        replace(await api<CommentData>(`${base}/${comment.id}/field_check`, { method: 'POST' }))
+        toast(t('messages.field.added'), { tone: 'success' })
+        callbacks.current.onChanged?.()
+      } catch (error) {
+        fail(error)
+      }
+    },
+
+    async changeLevel(level: ChatLevel) {
+      try {
+        const result = await api<{ level: ChatLevel; subscribed: boolean }>(`${base}/subscribe`, { method: 'PATCH', body: { ...endpoints(room).about, level } })
+        setThread((current) => current && { ...current, level: result.level, subscribed: result.subscribed })
+        toast(t('collab.chat.notify.saved', { level: t(`collab.chat.notify.${result.level}`) }), { tone: 'success' })
+      } catch (error) {
+        fail(error)
+      }
+    },
+
+    reload: load,
+  }
+}
+
+export type Room = ReturnType<typeof useRoom>

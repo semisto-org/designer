@@ -5,6 +5,9 @@ module Collab
   # (CommentSubscription.chat_level): every message, only the ones naming
   # them, or nothing. Messages older than WINDOW are left out, so joining a
   # long-running map does not ring for its whole past.
+  #
+  # The team's channels (TeamChannel) are counted the same way, on their own
+  # list (`channel_items`): the phone app of before them only knows maps.
   class ChatInbox
     WINDOW = 30.days
     EXCERPT = 140
@@ -20,6 +23,17 @@ module Collab
       end
     end
 
+    ChannelItem = Data.define(:channel, :unread, :mentions, :last) do
+      def as_json(*)
+        {
+          channelId: channel.id, name: channel.name, teamName: channel.organization.name, unread:, mentions:,
+          lastAt: last.created_at.iso8601,
+          last: { author: last.author_name, avatarUrl: last.author.avatar_url, body: last.body.squish.truncate(EXCERPT) },
+          url: channel.path
+        }
+      end
+    end
+
     def initialize(user, now: Time.current)
       @user = user
       @now = now
@@ -29,15 +43,22 @@ module Collab
       @items ||= build
     end
 
-    # Messages counted on the bell (0 when the person turned it off).
-    def total = @user.chat_notify_app ? items.sum(&:unread) : 0
+    def channel_items
+      @channel_items ||= build_channels
+    end
 
-    def as_json(*) = { items: items.map(&:as_json), total:, enabled: @user.chat_notify_app }
+    # Messages counted on the bell (0 when the person turned it off).
+    def total = @user.chat_notify_app ? (items + channel_items).sum(&:unread) : 0
+
+    def as_json(*)
+      { items: items.map(&:as_json), channels: channel_items.map(&:as_json), total:, enabled: @user.chat_notify_app }
+    end
 
     # « Tout marquer comme lu ».
     def mark_all_read!
       items.each { |item| CommentRead.mark!(@user, item.map, at: @now) }
-      @items = []
+      channel_items.each { |item| CommentRead.mark!(@user, item.channel, at: @now) }
+      @items = @channel_items = []
     end
 
     # The person's discussions: maps where they take part in the chat.
@@ -58,13 +79,45 @@ module Collab
         rows.filter_map do |map_id, (count, mentions)|
           map = by_id[map_id]
           next unless map && lasts[map_id]
-          unread = case CommentSubscription.chat_level(@user, map)
-          when "all" then count
-          when "mentions" then mentions
-          else 0
-          end
+          unread = counted(map, count, mentions)
           Item.new(map:, unread:, mentions:, last: lasts[map_id]) if unread.positive?
         end.sort_by { |item| -item.last.created_at.to_f }
+      end
+
+      def build_channels
+        channels = TeamChannel.active.readable_by(@user)
+        rows = unread_channel_rows(channels)
+        return [] if rows.empty?
+        lasts = TeamMessage.visible.where(team_channel_id: rows.keys).not_written_by(@user)
+          .select("DISTINCT ON (team_channel_id) team_messages.*").order(:team_channel_id, created_at: :desc, id: :desc)
+          .includes(:author).index_by(&:team_channel_id)
+
+        channels.where(id: rows.keys).includes(:organization).filter_map do |channel|
+          count, mentions = rows[channel.id]
+          unread = counted(channel, count, mentions)
+          ChannelItem.new(channel:, unread:, mentions:, last: lasts[channel.id]) if unread.positive?
+        end.sort_by { |item| -item.last.created_at.to_f }
+      end
+
+      # What a room adds to the bell, by the person's level on it.
+      def counted(room, count, mentions)
+        case CommentSubscription.chat_level(@user, room)
+        when "all" then count
+        when "mentions" then mentions
+        else 0
+        end
+      end
+
+      def unread_channel_rows(channels)
+        join = TeamMessage.sanitize_sql_array([ <<~SQL, @user.id ])
+          LEFT JOIN comment_reads cr ON cr.user_id = ? AND cr.commentable_type = 'TeamChannel' AND cr.commentable_id = team_messages.team_channel_id
+        SQL
+        mention = TeamMessage.sanitize_sql_array([ "COUNT(*) FILTER (WHERE ? = ANY(team_messages.mentioned_user_ids))", @user.id ])
+        TeamMessage.visible.where(team_channel_id: channels.select(:id)).not_written_by(@user)
+          .where(created_at: (@now - WINDOW)..)
+          .joins(join).where("cr.last_read_at IS NULL OR team_messages.created_at > cr.last_read_at")
+          .group(:team_channel_id).pluck(:team_channel_id, Arel.sql("COUNT(*)"), Arel.sql(mention))
+          .to_h { |id, count, mentions| [ id, [ count, mentions ] ] }
       end
 
       # { map_id => [unread, unread naming the person] }

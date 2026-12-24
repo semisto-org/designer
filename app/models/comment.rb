@@ -27,6 +27,8 @@ class Comment < ApplicationRecord
   # the member who mentioned her or gave her the task.
   belongs_to :agent, class_name: "TeamAgent", optional: true
   has_many :applauses, dependent: :destroy
+  # « À voir sur place »: the task this message was turned into.
+  has_one :field_check, class_name: "Task", dependent: :nullify
 
   # Keep line breaks, drop control characters and surrounding blank space.
   normalizes :body, with: ->(b) { b.to_s.gsub(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/, "").gsub("\r\n", "\n").strip }
@@ -75,6 +77,8 @@ class Comment < ApplicationRecord
 
   def deleted? = deleted_at.present?
   def chat? = commentable_type == "Map"
+  # The discussion a chat message belongs to (a TeamMessage's is its channel).
+  def room = map
   def edited? = edited_at.present?
   def imported? = @imported == true || Comment.importing?
   # A document joined only to this message goes with it; one added to the
@@ -116,6 +120,11 @@ class Comment < ApplicationRecord
   def newly_mentioned_ids
     change = saved_change_to_mentioned_user_ids
     change ? mentioned_user_ids - change.first : []
+  end
+
+  # Tells the discussion's open tabs that this message changed (MapChatChannel).
+  def relay_live
+    MapChatChannel.broadcast_to(map, { type: destroyed? || deleted? ? "delete" : "upsert", id: })
   end
 
   private
@@ -160,11 +169,6 @@ class Comment < ApplicationRecord
 
     def wake_colleague
       Agents::Wake.for_comment(self)
-    end
-
-    # Tells the discussion's open tabs that this message changed (MapChatChannel).
-    def relay_live
-      MapChatChannel.broadcast_to(map, { type: destroyed? || deleted? ? "delete" : "upsert", id: })
     end
 
     def stamp_edit

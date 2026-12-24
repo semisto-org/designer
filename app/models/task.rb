@@ -28,6 +28,8 @@ class Task < ApplicationRecord
   belongs_to :agent, class_name: "TeamAgent", optional: true
   belongs_to :completed_by, class_name: "User", optional: true
   belongs_to :created_by, class_name: "User", optional: true
+  # « À voir sur place »: the message of the map's discussion it came from.
+  belongs_to :comment, optional: true
   has_many :task_features, dependent: :delete_all
   has_many :features, -> { order(:id) }, through: :task_features, source: :map_feature
 
@@ -41,12 +43,17 @@ class Task < ApplicationRecord
   validates :starts_on, :due_on, presence: true, if: :step_kind
   validate :starts_before_due
   validate :list_on_the_same_map
+  validates :comment_id, uniqueness: true, allow_nil: true
   validate :features_on_the_same_map
   validate :assignee_takes_part, if: -> { assignee_id && will_save_change_to_assignee_id? }
   validate :invitee_is_invited, if: -> { invitee_email && will_save_change_to_invitee_email? }
   validate :agent_works_on_map, if: -> { agent_id && will_save_change_to_agent_id? }
 
   scope :ordered, -> { order(:position, :id) }
+  # Seen on site: the message it came from says so in the open tabs.
+  after_update_commit -> { comment.relay_live }, if: -> { comment && saved_change_to_completed_at? }
+  after_destroy_commit -> { comment.relay_live }, if: :comment
+
   scope :pending, -> { where(completed_at: nil) }
   scope :done, -> { where.not(completed_at: nil) }
   scope :overdue, ->(today = Date.current) { pending.where(due_on: ...today) }
