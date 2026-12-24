@@ -37,6 +37,16 @@ class Feedbacks::ReleaseWatchTest < ActiveSupport::TestCase
     assert_no_enqueued_emails { assert_empty Feedbacks::ReleaseWatch.run(commit: "bbb222") }
   end
 
+  test "one commit answers two feedbacks: each author reads their own sentence" do
+    message = "Labels and plan (#612)\n\nFeedback: #{@feedback.id}\nFeedback-fr: Les étiquettes s'impriment.\n\nFeedback: #{@other.id}\nFeedback-fr: Le plan descend au 1:20."
+    stub_request(:get, "#{API}/compare/aaa111...bbb222").to_return(json(commits: [ { sha: "bbb222", commit: { message: } } ]))
+    stub_request(:get, "#{API}/pulls/612").to_return(json(body: message))
+
+    Feedbacks::ReleaseWatch.run(commit: "bbb222")
+    assert_equal "Les étiquettes s'impriment.", @feedback.reload.what_changed(:fr)
+    assert_equal "Le plan descend au 1:20.", @other.reload.what_changed(:fr)
+  end
+
   test "GitHub out of reach: nothing remembered, the next run tries again" do
     stub_request(:get, "#{API}/compare/aaa111...bbb222").to_return(status: 502)
     assert_empty Feedbacks::ReleaseWatch.run(commit: "bbb222")
