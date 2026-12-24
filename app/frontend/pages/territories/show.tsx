@@ -90,10 +90,13 @@ export default function TerritoryShow(props: TerritoryShowProps) {
     if (!next) setPlaying(null)
     address({ view: next ? 'model' : null, ...(next ? {} : { storm: null, hour: null, planted: null }) })
   }
+  const mapBox = useRef<HTMLDivElement>(null)
   const play = (storm: string | null) => {
     setPlaying(storm)
     setHour(null)
     address({ storm, hour: null, planted: null })
+    // Asked from the side column, which lies under the map on a phone.
+    if (storm) mapBox.current?.scrollIntoView({ block: 'start' })
   }
   // Down among the houses, the paper's haze lets the distance show.
   const [low, setLow] = useState(false)
@@ -162,7 +165,8 @@ export default function TerritoryShow(props: TerritoryShowProps) {
     <div className="fixed inset-0 flex flex-col overflow-clip overscroll-none bg-loam-100 md:flex-row">
       <Head title={territory.name} />
       <Flash />
-      <div className="relative h-[45dvh] shrink-0 md:h-auto md:min-w-0 md:flex-1">
+      {/* On a phone, the storm's player needs room under the water it shows. */}
+      <div ref={mapBox} className={`relative ${played && model ? 'h-[82dvh]' : 'h-[45dvh]'} shrink-0 md:h-auto md:min-w-0 md:flex-1`}>
         <MapView className="absolute inset-0" center={territory.center} bbox={territory.bbox} smooth={props.detailedModel?.tiles != null} onReady={ready}>
           <TerritoryLayers {...props} ranks={ranks} openBasin={mode === 'act' ? openBasin : null} selected={selected} onSelect={select} placing={placing} onPlaced={(g) => { placing?.(g); setPlacing(null) }} layersOpen={layersOpen} model={model} storm={played} hour={hour} planted={search.get('planted') != null} onStormClose={() => play(null)} />
         </MapView>
