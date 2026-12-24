@@ -78,10 +78,11 @@ module Flood
       Places.transform(points, @land.frame.srid, 4326).zip(places).map { |(lng, lat), own| { "lng" => lng.round(5), "lat" => lat.round(5), "ha" => (own.size * @hectares).round(1) } }
     end
 
-    # Our highest flow (m³/s) at each gauge the check keeps, to set
-    # two scenarios side by side. Beside `peak`, it would tell the measured
-    # value: it stays on the server.
-    def highest_flows = compared.map { |heard, _measured, own| { "name" => name_of(heard), "river" => heard.gauge.river, "km2" => heard.gauge.catchment.round, "flow" => own.max.round(3) } }
+    # Our highest flow (m³/s) at each gauge the check keeps, at any hour (a
+    # gauge may have been silent just then), to set two scenarios side
+    # by side. Beside `peak`, it would tell the measured value: it stays on
+    # the server.
+    def highest_flows = compared.map { |heard, _measured, _own, ours| { "name" => name_of(heard), "river" => heard.gauge.river, "km2" => heard.gauge.catchment.round, "flow" => ours.max.round(3) } }
 
     private
       def path(name) = File.join(@directory, name)
@@ -115,7 +116,7 @@ module Flood
         end
       end
 
-      # The gauges that tell something, with the hours both have.
+      # The gauges that tell something, with the hours both have, and all of ours.
       def compared
         @compared ||= begin
           sites = File.readlines(path("sites.txt")).map { |line| line.split.map(&:to_f) }
@@ -125,7 +126,7 @@ module Flood
 
             # An hour's mean ends when the hour does.
             measured, own = heard.storm.drop(1).zip(ours).select { |theirs, mine| theirs && mine }.transpose
-            [ heard, measured, own ] if measured && measured.size >= @weather.hours / 2 && measured.max >= 0.5
+            [ heard, measured, own, ours ] if measured && measured.size >= @weather.hours / 2 && measured.max >= 0.5
           end
         end
       end

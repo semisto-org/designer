@@ -168,10 +168,11 @@ export function StormPlayer({ territoryId, storm, canEdit, detail, bbox, start, 
         <ChipButton className="text-base" pressed={highest} icon={<Waves aria-hidden />} onClick={() => { setPlaying(false); setHighest(!highest) }}>{s('highest')}</ChipButton>
         {!planted && storm.check && storm.check.seen_ha > 0 && <ChipButton className="text-base" pressed={seen} icon={<Eye aria-hidden />} onClick={() => setSeen(!seen)}>{s('seen')}</ChipButton>}
         {!planted && <ChipButton className="text-base" pressed={asking} icon={<Scale aria-hidden />} aria-expanded={asking} onClick={() => setAsking(!asking)}>{s('right')}</ChipButton>}
+        {planted && works?.works && <ChipButton className="text-base" pressed={asking} icon={<Scale aria-hidden />} aria-expanded={asking} onClick={() => setAsking(!asking)}>{s('planted.change')}</ChipButton>}
         {waiting && <span role="status" className="text-loam-600">{s('loading')}</span>}
       </div>
       {seen && <p className="flex items-center gap-2 text-loam-700"><span aria-hidden className="h-0.5 w-6 shrink-0 bg-clay-500" />{s('seen_legend')}</p>}
-      {planted && works && <Planted works={works} building={planting} canEdit={canEdit} />}
+      {planted && works && <Planted works={works} open={asking} building={planting} canEdit={canEdit} />}
       {!planted && asking && <Truth storm={storm} onGo={([lng, lat]) => { setPlaying(false); setHighest(true); map?.flyTo({ center: [lng, lat], zoom: 15.8, pitch: 55, duration: 2500 }) }} />}
     </section>
   )
@@ -200,7 +201,7 @@ function Truth({ storm, onGo }: { storm: Storm; onGo: (place: [number, number]) 
           <ul className="ml-5 list-disc">
             {check.gauges.map((gauge) => (
               <li key={`${gauge.name}-${gauge.km2}`}>
-                {s('gauge', { place: gauge.name, river: gauge.river ?? '', share: percent(gauge.peak) })}, {s(gauge.late === 0 ? 'on_time' : gauge.late > 0 ? 'late' : 'early', { count: Math.abs(gauge.late) })}
+                {s('gauge', { place: gauge.name, river: gauge.river ?? '', km2: gauge.km2, share: percent(gauge.peak) })}, {s(gauge.late === 0 ? 'on_time' : gauge.late > 0 ? 'late' : 'early', { count: Math.abs(gauge.late) })}
                 {!gauge.whole && ` ${s('gauge_partial')}`}
               </li>
             ))}

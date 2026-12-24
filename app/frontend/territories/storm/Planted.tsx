@@ -12,9 +12,9 @@ const count = (value: number, digits = 0) => value.toLocaleString(localeTag(), {
 /**
  * The same rain on the commune planted: what hedges and ponds would change,
  * and what they would not. A rule applied everywhere, never a plan: the
- * next step is out in a field, with who farms it.
+ * next step is out in a field, with who farms it. Shut, it says one thing.
  */
-export function Planted({ works, building, canEdit }: { works: NonNullable<Storm['planted']>; building: ReturnType<typeof useBuild<Storm>>; canEdit: boolean }) {
+export function Planted({ works, open, building, canEdit }: { works: NonNullable<Storm['planted']>; open: boolean; building: ReturnType<typeof useBuild<Storm>>; canEdit: boolean }) {
   const { working, stopped, error, sending, build } = building
   if (working) return <BuildProgress text={works.step ? s(`steps.${works.step}`) : s(works.status)} progress={works.progress} />
 
@@ -28,15 +28,18 @@ export function Planted({ works, building, canEdit }: { works: NonNullable<Storm
     )
   }
 
+  const valleys = works.less_valleys != null && works.less_valleys > 0 && <p className="text-loam-900">{s('planted.valleys', { share: count(works.less_valleys * 100) })}</p>
+  if (!open) return valleys
+
   const { hedge_m, ponds, farm_ha, hedge_m3, pond_m3 } = works.works
   return (
     <div className="grid max-h-60 gap-2 overflow-y-auto border-t border-loam-200 pt-2">
-      {works.less_valleys != null && works.less_valleys > 0 && <p className="text-loam-900">{s('planted.valleys', { share: count(works.less_valleys * 100) })}</p>}
+      {valleys}
       {works.less && works.less.length > 0 && (
         <div>
           <p>{s('planted.less')}</p>
           <ul className="ml-5 list-disc">
-            {works.less.map(({ name, river, km2, less }) => <li key={`${name}-${km2}`}>{s('planted.gauge', { place: name, river: river ?? '', share: count(less * 100) })}</li>)}
+            {works.less.map(({ name, river, km2, less }) => <li key={`${name}-${km2}`}>{s('planted.gauge', { place: name, river: river ?? '', km2, share: count(less * 100) })}</li>)}
           </ul>
         </div>
       )}

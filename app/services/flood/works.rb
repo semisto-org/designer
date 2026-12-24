@@ -15,8 +15,8 @@ module Flood
     # three a tree. Heights in metres, at the year the maquette shows.
     EVERY = 4.0
     TREE = { height: 9.0..13.0, radius: 2.6..3.6 }.freeze
-    SHRUB = { height: 3.0..4.5, radius: 1.7..2.3 }.freeze
-    GREENS = [ [ 78, 104, 52 ], [ 92, 116, 58 ], [ 70, 96, 50 ], [ 104, 122, 66 ], [ 84, 108, 62 ] ].freeze
+    SHRUB = { height: 3.0..4.5, radius: 2.1..2.7 }.freeze
+    GREENS = [ [ 50, 80, 46 ], [ 60, 88, 50 ], [ 46, 74, 46 ], [ 68, 92, 54 ], [ 54, 82, 52 ] ].freeze
     ROW = 6
 
     def initialize(land, settings, directory)
