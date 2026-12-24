@@ -1,6 +1,6 @@
 import { Link, usePage } from '@inertiajs/react'
 import { ArrowUpRight, ChevronDown, Sparkles, Users, X } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Button, ButtonLink } from '@/components/ui/Button'
 import { IconButton } from '@/components/ui/IconButton'
 import { t } from '@/lib/i18n'
@@ -12,13 +12,15 @@ import type { SharedProps } from '@/types'
 import type { RoomSummary } from '@/types/messages'
 import { RoomConversation, useProjectContext } from '../messages/RoomConversation'
 import { RoomList, UnreadBadge } from '../messages/RoomList'
-import { allRooms, useRooms } from '../messages/rooms'
+import { allRooms, projectOf, useRooms } from '../messages/rooms'
+import { SideSwitch } from '../messages/SideSwitch'
+import { useClientGuests } from '../messages/useClientGuests'
 import { refreshThreads, useThreads } from '../threadsStore'
 import { ChatNotifyMenu } from './ChatNotifyMenu'
 import { ChatPins } from './ChatPins'
 import { chatActions, rememberedOpen, useChat } from './chatStore'
 import { Conversation } from './Conversation'
-import { ChatHostProvider, useEditorChatHost } from './host'
+import { ChatHostProvider, useEditorChatHost, type ChatHost } from './host'
 import { useRoom, type Room } from './useRoom'
 
 /**
@@ -43,7 +45,7 @@ export default function MapChat() {
   const { threads } = useThreads(mapId)
   const host = useEditorChatHost()
   const switches = member && user?.messages === true
-  const { rooms } = useRooms(null, switches && chat.open)
+  const { rooms, refresh } = useRooms(null, switches && chat.open)
   const [elsewhere, setElsewhere] = useState<string | null>(null)
   const [choosing, setChoosing] = useState(false)
   const mine = `map:${mapId}`
@@ -55,6 +57,17 @@ export default function MapChat() {
       setChoosing(false)
     }
   }, [chat.focusId])
+
+  // With this map's client, the spots are still picked and shown on it.
+  const { pickSpot, showPlace, openPhoto, drawing } = host
+  const spots = useRef({ pickSpot, showPlace, openPhoto })
+  spots.current = { pickSpot, showPlace, openPhoto }
+  const onThisMap = useMemo<Partial<ChatHost>>(() => ({
+    drawing,
+    pickSpot: () => spots.current.pickSpot?.() ?? Promise.resolve(null),
+    showPlace: (location, messageId) => spots.current.showPlace(location, messageId),
+    openPhoto: (id) => spots.current.openPhoto(id),
+  }), [drawing])
 
   const live = useRoom({ type: 'map', id: mapId }, {
     enabled: member,
@@ -99,48 +112,55 @@ export default function MapChat() {
   if (!member) return null
 
   const shown = chat.open && !chat.picking
-  const waiting = allRooms(rooms).filter((room) => room.key !== (other?.key ?? mine))
+  const here = rooms?.projects.find((project) => project.id === mapId) ?? null
+  const project = other ? projectOf(rooms, other) : here
+  // Both sides of a project say for themselves what waits there.
+  const waiting = allRooms(rooms).filter((room) => room.key !== (other?.key ?? mine) && (room.type === 'channel' || room.id !== project?.id))
+  const show = (room: RoomSummary) => setElsewhere(room.key === mine ? null : room.key)
   const header = (room: Room) => (
-    <header className={'flex items-start gap-2 border-b border-loam-100 px-4 py-3 ' + (choosing ? 'h-14' : '')}>
-      <div className="min-w-0 flex-1">
-        {switches ? (
-          <Button
-            variant="ghost"
-            aria-expanded={choosing}
-            aria-label={`${t('messages.switcher.label')} : ${other?.name ?? t('collab.chat.title')}`}
-            className="-ml-2 max-w-full !justify-start gap-1.5 !rounded-xl !px-2 !py-0.5"
-            onClick={() => setChoosing((value) => !value)}
-          >
-            <span className="min-w-0 truncate font-serif text-lg font-medium leading-tight text-loam-900">{other?.name ?? t('collab.chat.title')}</span>
-            <ChevronDown className={'h-4 w-4 shrink-0 text-loam-600 transition-transform ' + (choosing ? 'rotate-180' : '')} aria-hidden />
-            <UnreadBadge unread={waiting.reduce((sum, r) => sum + r.unread, 0)} mentions={waiting.reduce((sum, r) => sum + r.mentions, 0)} />
-          </Button>
-        ) : <h2 className="font-serif text-lg leading-tight text-loam-900">{t('collab.chat.title')}</h2>}
-        {choosing ? null : other ? (
-          <p className="mt-0.5 truncate text-sm text-loam-500">{other.type === 'channel' ? t('messages.team_section', { name: other.teamName ?? '' }) : other.address}</p>
-        ) : (
-          <p className="mt-0.5 flex items-center gap-1 text-sm text-loam-500" title={t('collab.chat.who')}>
-            <Users className="h-4 w-4 shrink-0" />
-            {t('collab.chat.members', { count: (room.thread?.members.filter((m) => !m.agent).length ?? 0) + 1 })}
-          </p>
+    <>
+      <header className={'flex items-start gap-2 border-b border-loam-100 px-4 py-3 ' + (choosing ? 'h-14' : '')}>
+        <div className="min-w-0 flex-1">
+          {switches ? (
+            <Button
+              variant="ghost"
+              aria-expanded={choosing}
+              aria-label={`${t('messages.switcher.label')} : ${other?.name ?? t('collab.chat.title')}`}
+              className="-ml-2 max-w-full !justify-start gap-1.5 !rounded-xl !px-2 !py-0.5"
+              onClick={() => setChoosing((value) => !value)}
+            >
+              <span className="min-w-0 truncate font-serif text-lg font-medium leading-tight text-loam-900">{other?.name ?? t('collab.chat.title')}</span>
+              <ChevronDown className={'h-4 w-4 shrink-0 text-loam-600 transition-transform ' + (choosing ? 'rotate-180' : '')} aria-hidden />
+              <UnreadBadge unread={waiting.reduce((sum, r) => sum + r.unread, 0)} mentions={waiting.reduce((sum, r) => sum + r.mentions, 0)} />
+            </Button>
+          ) : <h2 className="font-serif text-lg leading-tight text-loam-900">{t('collab.chat.title')}</h2>}
+          {choosing ? null : other ? (
+            <p className="mt-0.5 truncate text-sm text-loam-500">{other.type === 'channel' ? t('messages.team_section', { name: other.teamName ?? '' }) : other.address}</p>
+          ) : (
+            <p className="mt-0.5 flex items-center gap-1 text-sm text-loam-500" title={t('collab.chat.who')}>
+              <Users className="h-4 w-4 shrink-0" />
+              {t('collab.chat.members', { count: (room.thread?.members.filter((m) => !m.agent).length ?? 0) + 1 })}
+            </p>
+          )}
+          {!other && !choosing && room.thread?.colleague && (
+            <p className="mt-1 flex items-start gap-1 text-sm text-leaf-800">
+              <Sparkles className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+              <span>
+                {t('agents.chat.active', { name: room.thread.colleague.name })}{' '}
+                <span className="text-loam-500">{t(room.thread.colleague.canAsk ? 'agents.chat.active_hint_member' : 'agents.chat.active_hint_other', { name: room.thread.colleague.name })}</span>
+              </span>
+            </p>
+          )}
+        </div>
+        {room.thread && (
+          <ChatNotifyMenu level={room.thread.level ?? (room.thread.subscribed ? 'all' : 'mentions')} onChange={(level) => void room.changeLevel(level)} />
         )}
-        {!other && !choosing && room.thread?.colleague && (
-          <p className="mt-1 flex items-start gap-1 text-sm text-leaf-800">
-            <Sparkles className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-            <span>
-              {t('agents.chat.active', { name: room.thread.colleague.name })}{' '}
-              <span className="text-loam-500">{t(room.thread.colleague.canAsk ? 'agents.chat.active_hint_member' : 'agents.chat.active_hint_other', { name: room.thread.colleague.name })}</span>
-            </span>
-          </p>
-        )}
-      </div>
-      {room.thread && (
-        <ChatNotifyMenu level={room.thread.level ?? (room.thread.subscribed ? 'all' : 'mentions')} onChange={(level) => void room.changeLevel(level)} />
-      )}
-      <IconButton size="sm" label={`${t('collab.chat.hide')} (D)`} onClick={() => chatActions.setOpen(false)}>
-        <X />
-      </IconButton>
-    </header>
+        <IconButton size="sm" label={`${t('collab.chat.hide')} (D)`} onClick={() => chatActions.setOpen(false)}>
+          <X />
+        </IconButton>
+      </header>
+      {project && !choosing && <SideSwitch project={project} side={other?.type === 'client' ? 'client' : 'map'} onSwitch={show} />}
+    </>
   )
 
   return (
@@ -174,7 +194,7 @@ export default function MapChat() {
                 />
               </ChatHostProvider>
             </div>
-            {other && chat.open && <Elsewhere key={other.key} room={other} header={header} />}
+            {other && chat.open && <Elsewhere key={other.key} room={other} header={header} over={other.type === 'client' && other.id === mapId ? onThisMap : undefined} onGuests={refresh} />}
             {choosing && rooms && (
               <div className="absolute inset-x-0 bottom-0 top-14 z-10 flex flex-col bg-white">
                 <div className="min-h-0 flex-1 overflow-y-auto px-2 py-2">
@@ -187,7 +207,7 @@ export default function MapChat() {
                     compact
                     selected={other?.key ?? mine}
                     onPick={(room) => {
-                      setElsewhere(room.key === mine ? null : room.key)
+                      show(room)
                       setChoosing(false)
                     }}
                   />
@@ -206,9 +226,10 @@ export default function MapChat() {
 }
 
 /** Another conversation, read from this map. */
-function Elsewhere({ room, header }: { room: RoomSummary; header: (live: Room) => ReactNode }) {
+function Elsewhere({ room, header, over, onGuests }: { room: RoomSummary; header: (live: Room) => ReactNode; over?: Partial<ChatHost>; onGuests: () => void }) {
   const { context } = useProjectContext(room)
-  return <div className="flex min-h-0 flex-1 flex-col"><RoomConversation room={room} context={context} header={header} /></div>
+  const clients = useClientGuests(room, onGuests)
+  return <div className="flex min-h-0 flex-1 flex-col"><RoomConversation room={room} context={context} clients={clients} over={over} header={header} /></div>
 }
 
 /** While it shows, its messages do not toast. */

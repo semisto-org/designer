@@ -4,7 +4,7 @@ import type { AerialView } from '@/types/drone'
 import type { PublicGrowth } from '@/public_maps/garden'
 
 /** What a discussion can hang on (server whitelist: Commentable::TYPES). */
-export type ThreadType = 'Map' | 'MapFeature' | 'DocumentAnnotation' | 'TeamChannel'
+export type ThreadType = 'Map' | 'MapFeature' | 'DocumentAnnotation' | 'TeamChannel' | 'ClientChannel'
 
 export type Mention = { id: number; handle: string }
 
@@ -14,6 +14,8 @@ export type CommentData = {
   id: number
   body: string
   author: { id: number; name: string; avatarUrl: string | null }
+  /** Written by the project's client, a guest without an account (« Avec le client »). */
+  client?: boolean
   /** Written by the team's AI colleague (« Collègue IA »), at the request of this member; `author` then bears her name. */
   agent?: { id: number; name: string; requestedBy: string } | null
   /** This message asked the colleague something: where her work stands. */

@@ -1,6 +1,6 @@
 ---
-title: "Berichten en teamkanalen"
-summary: "De gesprekken van al je projecten op één plek terugvinden, en kanalen openen voor wat het hele team aangaat."
+title: "Berichten, teamkanalen en klanten"
+summary: "De gesprekken van al je projecten op één plek terugvinden, met je klant overleggen, en kanalen openen voor het hele team."
 category: Partager et collaborer
 order: 71
 ---
@@ -11,7 +11,7 @@ Je opent haar met **Berichten**, in de balk onderaan het scherm, naast je taken.
 
 ## Wie er toegang toe heeft
 
-- **Pro**: de gesprekken van al je projecten op één pagina.
+- **Pro**: de gesprekken van al je projecten op één pagina, en een kanaal met de klant van elk project.
 - **Team**: daarbovenop de kanalen van het team.
 - **Uitgenodigd** op een Pro- of Team-kaart, of lid van een team met de formule Team: jij hebt er ook toegang toe, zonder iets te betalen.
 
@@ -32,6 +32,24 @@ Op een telefoon opent de knop rechtsboven dat allemaal.
 ## Van een bericht naar een bezoek
 
 « Blijft het water daar nog staan? » Het antwoord zit niet in het gesprek, het ligt op het terrein. Tik onder het bericht op **Ter plaatse te bekijken**: het komt in een lijst met dezelfde naam bij de taken van de kaart, met de elementen waarover het gaat en een link naar het bericht. Eenmaal ter plaatse vink je af wat je gezien hebt; het oorspronkelijke bericht zegt dan **Ter plaatse gezien**, en iedereen weet het.
+
+## Met de klant
+
+Ontwerp je voor iemand anders, dan heeft elk project twee kanten: **Team** en **Met de klant**. De kant van de klant is okerkleurig, en een balk herinnert eraan wie je leest. Je klant ziet het kanaal van het team nooit.
+
+Om het gesprek te openen geef je een naam en een e-mailadres. Je klant krijgt je berichten per e-mail en opent met één klik een eigen pagina, **zonder account en zonder iets te betalen**. Daar staat:
+
+- de naam van de kaart en de omtrek van het terrein, met de plekken waarover jullie praten;
+- jullie berichten, je foto's en je documenten;
+- alles om te antwoorden, een foto of een bestand toe te voegen, en een plek te tonen door de tekening aan te raken of vanaf de plek zelf.
+
+Het ontwerp, het palet en jullie notities zijn er niet te zien. Publiceer je een [klantoplevering](/help/livrable-client), dan leidt de pagina ernaartoe.
+
+Vraag wat alleen het leven ter plaatse leert: waar het water blijft staan na de regen, waar de sneeuw het eerst smelt. Een foto van buiten zegt vaak meer dan een lang bericht.
+
+Onder **In dit kanaal** zie je of iemand het gesprek geopend heeft. Je kunt er de link kopiëren, nog iemand uitnodigen (een partner, een architect) of iemand eruit halen: het adres opent dan niets meer. Een link is persoonlijk; kopieer hem alleen voor de persoon in kwestie.
+
+Een document dat je in dit kanaal stuurt, draagt de vermelding **Zichtbaar voor de klant**.
 
 ## De teamkanalen
 
@@ -56,9 +74,9 @@ Tik in het gesprek van een kaart op de titel: de lijst van je gesprekken gaat op
 
 ## Als de formule afloopt
 
-Er wordt niets gewist. De kanalen en de gesprekken blijven leesbaar; je schrijft er niet meer in zolang de formule niet hervat is.
+Er wordt niets gewist. De kanalen en de gesprekken blijven leesbaar, voor jou en voor je klant; je schrijft er niet meer in zolang de formule niet hervat is.
 
-Je AI kan je kanalen en gesprekken lezen (tools `list_channels` en `list_discussion`) om je te zeggen wat op je wacht of een bezoek voor te bereiden; ze schrijft er zelf niet in.
+Je AI kan je kanalen en gesprekken lezen, ook die met klanten (tools `list_channels` en `list_discussion`) om je te zeggen wat op je wacht of een bezoek voor te bereiden; ze schrijft er zelf niet in.
 
 ## Zie ook
 

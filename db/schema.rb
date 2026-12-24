@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_160000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -282,6 +282,58 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_120000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["organization_id", "phase", "position"], name: "index_board_sections_on_organization_id_and_phase_and_position"
+  end
+
+  create_table "client_channels", force: :cascade do |t|
+    t.bigint "map_id", null: false
+    t.datetime "chat_digest_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["map_id"], name: "index_client_channels_on_map_id", unique: true
+  end
+
+  create_table "client_guests", force: :cascade do |t|
+    t.bigint "client_channel_id", null: false
+    t.bigint "invited_by_id"
+    t.string "name", null: false
+    t.string "email", null: false
+    t.string "locale", default: "fr", null: false
+    t.string "token", null: false
+    t.string "reply_key", null: false
+    t.boolean "emails", default: true, null: false
+    t.datetime "last_read_at"
+    t.datetime "emailed_until"
+    t.datetime "revoked_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["client_channel_id", "email"], name: "index_client_guests_on_client_channel_id_and_email", unique: true
+    t.index ["invited_by_id"], name: "index_client_guests_on_invited_by_id"
+    t.index ["reply_key"], name: "index_client_guests_on_reply_key", unique: true
+    t.index ["token"], name: "index_client_guests_on_token", unique: true
+  end
+
+  create_table "client_messages", force: :cascade do |t|
+    t.bigint "client_channel_id", null: false
+    t.bigint "author_id"
+    t.bigint "client_guest_id"
+    t.text "body", default: "", null: false
+    t.bigint "mentioned_user_ids", default: [], null: false, array: true
+    t.bigint "applauded_by_ids", default: [], null: false, array: true
+    t.geometry "location", limit: {:srid=>4326, :type=>"st_point"}
+    t.bigint "map_photo_id"
+    t.bigint "map_document_id"
+    t.string "email_message_id"
+    t.datetime "edited_at"
+    t.datetime "deleted_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["author_id"], name: "index_client_messages_on_author_id"
+    t.index ["client_channel_id", "created_at"], name: "index_client_messages_on_client_channel_id_and_created_at"
+    t.index ["client_channel_id", "email_message_id"], name: "index_client_messages_on_email", unique: true, where: "(email_message_id IS NOT NULL)"
+    t.index ["client_guest_id"], name: "index_client_messages_on_client_guest_id"
+    t.index ["map_document_id"], name: "index_client_messages_on_map_document_id"
+    t.index ["map_photo_id"], name: "index_client_messages_on_map_photo_id"
+    t.check_constraint "num_nonnulls(author_id, client_guest_id) = 1", name: "client_messages_one_author"
   end
 
   create_table "comment_reads", force: :cascade do |t|
@@ -2458,6 +2510,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_120000) do
   add_foreign_key "bioindicator_observations", "maps"
   add_foreign_key "bioindicator_observations", "users", column: "observed_by_id", on_delete: :nullify
   add_foreign_key "board_sections", "organizations", on_delete: :cascade
+  add_foreign_key "client_channels", "maps", on_delete: :cascade
+  add_foreign_key "client_guests", "client_channels", on_delete: :cascade
+  add_foreign_key "client_guests", "users", column: "invited_by_id", on_delete: :nullify
+  add_foreign_key "client_messages", "client_channels", on_delete: :cascade
+  add_foreign_key "client_messages", "client_guests"
+  add_foreign_key "client_messages", "map_documents", on_delete: :nullify
+  add_foreign_key "client_messages", "map_photos", on_delete: :nullify
+  add_foreign_key "client_messages", "users", column: "author_id"
   add_foreign_key "comment_reads", "users"
   add_foreign_key "comment_subscriptions", "users"
   add_foreign_key "comments", "map_documents", on_delete: :nullify

@@ -15,7 +15,7 @@ import type { Room } from './useRoom'
  * the dock over a map, « Messages », a team's channel. Its host
  * (ChatHostProvider) says what the messages can point at.
  */
-export function Conversation({ room, header, shown = true, focusId, onFocused, closedNotice, empty }: {
+export function Conversation({ room, header, shown = true, focusId, onFocused, closedNotice, empty, box }: {
   room: Room
   header?: ReactNode
   shown?: boolean
@@ -25,12 +25,14 @@ export function Conversation({ room, header, shown = true, focusId, onFocused, c
   /** Said in place of the message box when nobody can write any more. */
   closedNotice: ReactNode
   empty: ReactNode
+  /** Stands in place of the message box; null leaves nothing there. */
+  box?: ReactNode
 }) {
   const host = useChatHost()
   const composer = useRef<ChatComposerHandle>(null)
   const open = room.thread?.open !== false
   // A picture or any file dragged from the computer can be dropped anywhere on it.
-  const fileDrag = useFileDrag(shown && open && host.mapId != null && host.canEdit)
+  const fileDrag = useFileDrag(shown && open && box === undefined && host.mapId != null && host.canEdit)
 
   return (
     <div
@@ -56,11 +58,11 @@ export function Conversation({ room, header, shown = true, focusId, onFocused, c
       {header}
       {room.offline && <p role="status" className="bg-humus-50 px-4 py-2 text-sm text-humus-800">{t('collab.chat.offline')}</p>}
       <MessageList room={room} shown={shown} focusId={focusId ?? null} onFocused={onFocused} empty={empty} />
-      <div className="border-t border-loam-100 p-3">
-        {open
+      {box !== null && <div className="border-t border-loam-100 p-3">
+        {open && box !== undefined ? box : open
           ? <ChatComposer ref={composer} members={room.thread?.members ?? []} busy={room.busy} onSubmit={room.post} />
           : <div className="rounded-xl bg-loam-50 px-3 py-2 text-sm text-loam-600">{closedNotice}</div>}
-      </div>
+      </div>}
     </div>
   )
 }
@@ -106,7 +108,7 @@ function MessageList({ room, shown, focusId, onFocused, empty }: {
   if (!thread) return <p className="flex-1 p-4 text-sm text-loam-500">{t('common.loading')}</p>
 
   const firstNew = thread.comments.find((c) => c.author.id !== me && lastRead.current && new Date(c.createdAt) > new Date(lastRead.current))?.id
-  const canCheck = (comment: CommentData) => open && host.mapId != null && host.canEdit && !comment.fieldCheck
+  const canCheck = (comment: CommentData) => open && host.mapId != null && host.canEdit && !host.withClient && !comment.fieldCheck
   return (
     <ol
       ref={list}
@@ -116,7 +118,7 @@ function MessageList({ room, shown, focusId, onFocused, empty }: {
       }}
       className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-3"
     >
-      {thread.comments.length === 0 && <li className="space-y-2 py-6 text-center text-sm text-loam-500">{empty}</li>}
+      {thread.comments.length === 0 && <li className="space-y-2 py-6 text-center text-sm text-loam-600">{empty}</li>}
       {thread.comments.map((comment) => (
         <li key={comment.id} data-message={comment.id}>
           {comment.id === firstNew && (

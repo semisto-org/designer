@@ -27,7 +27,7 @@ module Agents
     NAMES = (READ + PROPOSE + WRITE).freeze
 
     # Arguments she never gets, at the top level of a tool…
-    WITHHELD = %i[include_networks territory_id channel_id].freeze
+    WITHHELD = %i[include_networks territory_id channel_id with_client].freeze
     # …and in each line of the task tools.
     WITHHELD_TASK_FIELDS = %i[completed assignee_email].freeze
     RESULT_MAX = 60_000

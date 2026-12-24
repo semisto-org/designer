@@ -21,6 +21,8 @@ export type ChatHost = {
   placeholder: string
   hint: string
   notify: (message: string, tone?: 'info' | 'error') => void
+  /** The project's client reads it: nothing meant for the team alone is offered. */
+  withClient?: boolean
   /** Picks a spot on the map; absent away from it. */
   pickSpot?: () => Promise<[number, number] | null>
   /** Something is already being drawn on the map. */

@@ -18,6 +18,7 @@ class CommentSubscription < ApplicationRecord
   # Drops a user's subscriptions inside a map (they left it).
   def self.purge(user, map)
     where(user:, commentable_type: "Map", commentable_id: map.id)
+      .or(where(user:, commentable_type: "ClientChannel", commentable_id: ClientChannel.where(map_id: map.id).select(:id)))
       .or(where(user:, commentable_type: "MapFeature", commentable_id: map.features.select(:id)))
       .or(where(user:, commentable_type: "DocumentAnnotation", commentable_id: DocumentAnnotation.where(map:).select(:id)))
       .destroy_all
@@ -28,7 +29,7 @@ class CommentSubscription < ApplicationRecord
   # (a team member outside the project team) follows it once they turned it
   # on (an unmuted subscription).
   def self.subscribed?(user, commentable)
-    return chat_subscribed?(user, commentable) if commentable.is_a?(Map) || commentable.is_a?(TeamChannel)
+    return chat_subscribed?(user, commentable) if commentable.respond_to?(:chat_member?)
     exists?(user:, commentable:, muted: false)
   end
 

@@ -65,6 +65,8 @@ class Map < ApplicationRecord
   has_one :offline_site, class_name: "MapOfflineSite", dependent: :destroy
   # Every comment of the map, whatever it hangs on (`comments` is the map's own thread).
   has_many :discussion_comments, class_name: "Comment", dependent: :destroy
+  # « Avec le client »: the conversation with the people the project is for.
+  has_one :client_channel, dependent: :destroy
   has_many :service_requests, dependent: :destroy
   has_many :drone_missions, dependent: :restrict_with_error
   has_one :financial_plan, dependent: :destroy

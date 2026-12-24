@@ -6,7 +6,8 @@ module Mcp
     # photo or document (read with get_document). Read only: the AI summarizes, finds what was decided, links a
     # remark to the map; it does not speak in the discussion.
     # With channel_id instead: a channel of the person's team (« Messages »,
-    # TeamChannel), found with list_channels.
+    # TeamChannel), found with list_channels. With `with_client`: the
+    # project's conversation with its client (ClientChannel).
     class ListDiscussion < Base
       MAX = 200
 
@@ -14,6 +15,7 @@ module Mcp
         properties: {
           map_id: { type: "integer", minimum: 1, description: :discussion_map_id },
           channel_id: { type: "integer", minimum: 1, description: :discussion_channel_id },
+          with_client: { type: "boolean", description: :discussion_with_client },
           limit: { type: "integer", minimum: 1, maximum: MAX, default: 50, description: :limit },
           before_id: { type: "integer", minimum: 1, description: :discussion_before_id },
           since: { type: "string", format: "date", description: :discussion_since }
@@ -21,10 +23,11 @@ module Mcp
       )
       hints
 
-      def perform(map_id: nil, channel_id: nil, limit: 50, before_id: nil, since: nil)
+      def perform(map_id: nil, channel_id: nil, with_client: false, limit: 50, before_id: nil, since: nil)
         raise ToolError, t("errors.discussion_target") unless map_id.nil? ^ channel_id.nil?
         return channel_messages(channel_id, limit.clamp(1, MAX), before_id, since) if channel_id
         map = find_map!(map_id)
+        return client_messages(map, limit.clamp(1, MAX), before_id, since) if with_client
         raise ToolError, t("errors.discussion_closed") unless map.chat_member?(user)
 
         scope = map.comments.visible.includes(:author, :agent, :map_photo, :map_document, :field_check)
@@ -79,6 +82,35 @@ module Mcp
             open: channel.chat_open?,
             members: channel.chat_participants.order(:id).map(&:display_name),
             notifications: { level: CommentSubscription.chat_level(user, channel), bell: user.chat_notify_app, email: user.comment_emails, phone: user.chat_notify_push },
+            next_before_id: (page.last.id if older),
+            url: "#{origin}#{channel.path}"
+          }
+        end
+
+        # Never made just to be read: an AI looking does not open a channel.
+        def client_messages(map, limit, before_id, since)
+          raise ToolError, t("errors.client_channel_closed") unless ClientChannel.shown_to?(user, map)
+          channel = ClientChannel.find_by(map_id: map.id) || ClientChannel.new(map:)
+          scope = channel.persisted? ? channel.messages.visible.includes(:author, :client_guest, :map_document) : ClientMessage.none
+          scope = scope.where(client_messages: { id: ...before_id }) if before_id
+          scope = scope.where(created_at: Date.iso8601(since).beginning_of_day..) if since
+          page = scope.order(created_at: :desc, id: :desc).limit(limit).to_a
+          older = page.size == limit && scope.where(client_messages: { id: ...page.last.id }).exists?
+          read = CommentRead.find_by(user:, commentable: channel)&.last_read_at if channel.persisted?
+          {
+            with_client: true,
+            clients: channel.guests.active.order(:id).map { |guest| { name: guest.name, last_seen_at: guest.last_read_at&.iso8601 } },
+            messages: page.reverse.map do |message|
+              {
+                id: message.id, author: message.author_name, by_client: message.from_client?, mine: message.written_by?(user), body: message.body,
+                created_at: message.created_at.iso8601, edited: message.edited_at.present?,
+                unread: !message.written_by?(user) && (read.nil? || message.created_at > read),
+                location: message.lnglat, photo_id: message.map_photo_id,
+                document: message.map_document && { id: message.map_document_id, title: message.map_document.title, in_library: message.map_document.in_library? }
+              }.compact
+            end,
+            open: channel.chat_open?,
+            members: channel.chat_participants.order(:id).map(&:display_name),
             next_before_id: (page.last.id if older),
             url: "#{origin}#{channel.path}"
           }

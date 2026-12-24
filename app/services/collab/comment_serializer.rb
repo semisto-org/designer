@@ -29,7 +29,7 @@ module Collab
         features: comment.cited_features.map { |f| { id: f.id, name: feature_label(f), layer: f.layer, kind: f.kind } },
         location: comment.lnglat,
         photo: comment.map_photo && { id: comment.map_photo.id, caption: comment.map_photo.caption, video: comment.map_photo.kind == "video" },
-        document: comment.map_document && document_json(comment.map_document),
+        document: comment.map_document && self.class.document_json(@map, comment.map_document),
         # « À voir sur place »: the task it became.
         fieldCheck: comment.field_check && { taskId: comment.field_check.id, done: comment.field_check.done? },
         canEdit: comment.written_by?(@user),
@@ -67,6 +67,18 @@ module Collab
 
     def feature_label(feature) = self.class.feature_label(feature)
 
+    # A document joined to a message, for the people who can open the map.
+    def self.document_json(map, document)
+      blob = document.file.attached? ? document.file.blob : nil
+      url = ->(size) { Rails.application.routes.url_helpers.file_map_document_path(map, document, size:) }
+      {
+        id: document.id, title: document.title, filename: blob&.filename&.to_s, kind: document.kind,
+        byteSize: blob&.byte_size, inLibrary: document.in_library?,
+        previewUrl: document.preview ? url.call(document.preview == "image" ? "large" : "original") : nil,
+        downloadUrl: url.call("download")
+      }
+    end
+
     private
       def author_json(comment)
         return { id: 0, name: comment.agent.name, avatarUrl: comment.agent.avatar_url } if comment.by_agent?
@@ -83,19 +95,6 @@ module Collab
         run = AgentRun.where(source: comment).order(:id).last
         run && { status: run.status, name: run.team_agent.name }
       end
-
-      def document_json(document)
-        blob = document.file.attached? ? document.file.blob : nil
-        url = ->(size) { routes.file_map_document_path(@map, document, size:) }
-        {
-          id: document.id, title: document.title, filename: blob&.filename&.to_s, kind: document.kind,
-          byteSize: blob&.byte_size, inLibrary: document.in_library?,
-          previewUrl: document.preview ? url.call(document.preview == "image" ? "large" : "original") : nil,
-          downloadUrl: url.call("download")
-        }
-      end
-
-      def routes = Rails.application.routes.url_helpers
 
       def participants = @participants ||= @map.participants.order(:id).to_a
       def handles = @handles ||= Collab::Mentions.handles(participants)

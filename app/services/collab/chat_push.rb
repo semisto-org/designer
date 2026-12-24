@@ -34,16 +34,21 @@ module Collab
       # An app from before the team's channels opens a map for a "chat": a
       # channel has its own type, which such an app leaves alone.
       def where
-        room = @comment.room
-        room.is_a?(TeamChannel) ? { type: "channel", channelId: room.id } : { type: "chat", mapId: room.id }
+        case (room = @comment.room)
+        when TeamChannel then { type: "channel", channelId: room.id }
+        when ClientChannel then { type: "client", mapId: room.map_id }
+        else { type: "chat", mapId: room.id }
+        end
       end
+
+      def excerpt = @comment.respond_to?(:excerpt) ? @comment.excerpt(BODY_MAX) : @comment.body.squish.truncate(BODY_MAX)
 
       def message(device)
         mention = @comment.mentioned_user_ids.include?(device.user_id)
         {
           to: device.token,
           title: @comment.room.name,
-          body: I18n.t(mention ? "collab.chat.push.mention" : "collab.chat.push.message", author: @comment.author_name, body: @comment.body.squish.truncate(BODY_MAX)),
+          body: I18n.t(mention ? "collab.chat.push.mention" : "collab.chat.push.message", author: @comment.author_name, body: excerpt),
           sound: "default",
           channelId: "discussion",
           data: { **where, commentId: @comment.id }

@@ -1,0 +1,5 @@
+<p><%= t("client_mailer.messages.hello", name: @guest.name) %></p>
+<p><%= t("client_mailer.not_delivered.body", map: @map.name, host: @host) %></p>
+<% if @readable %>
+<p style="margin-top:20px"><a href="<%= @url %>" style="display:inline-block;padding:12px 20px;background:#5b5781;color:#fff;border-radius:999px;text-decoration:none;font-weight:600"><%= t("client_mailer.not_delivered.open") %></a></p>
+<% end %>
