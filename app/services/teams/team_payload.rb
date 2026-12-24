@@ -55,9 +55,15 @@ module Teams
             id: map.id, name: map.name, address: map.address, regionName: map.region.name,
             ownerName: map.owner.display_name, ownedByYou: map.owner_id == @user.id,
             ownerInTeam: memberships.any? { |m| m.user_id == map.owner_id },
-            areaM2: map.area_m2, stage: map.stage, updatedAt: map.updated_at.iso8601
+            areaM2: map.area_m2, stage: (map.stage unless hides_steps?(map)), updatedAt: map.updated_at.iso8601
           }
         end
+      end
+
+      # A Pro or Team map shows no design step (Map#hides_design_steps?). The
+      # team's maps share a few payers: the plan is asked once per owner.
+      def hides_steps?(map)
+        (@hides_steps ||= {}).fetch(map.owner_id) { @hides_steps[map.owner_id] = map.hides_design_steps? }
       end
 
       # « Forfait de l'équipe »: whose plan pays for the team's maps, if anyone's.

@@ -374,7 +374,7 @@ function Maps({ maps, paid }: { maps: TeamMap[]; paid: boolean }) {
                       {map.ownedByYou
                         ? t('teams.show.owner_you')
                         : map.ownerInTeam ? t('teams.show.owner', { name: map.ownerName }) : t('teams.show.owner_left', { name: map.ownerName })}
-                      {' · '}{t(`maps.stages.${map.stage}`)}
+                      {map.stage && ` · ${t(`maps.stages.${map.stage}`)}`}
                       {map.areaM2 != null && ` · ${formatArea(map.areaM2)}`}
                     </p>
                   </div>
