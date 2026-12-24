@@ -64,7 +64,7 @@ module MaquetteTestHelper
       File.binwrite(raw, values.flatten.pack("e*"))
       File.write(File.join(dir, "a.vrt"), <<~XML)
         <VRTDataset rasterXSize="#{cols}" rasterYSize="#{rows}"><SRS>EPSG:#{SRID}</SRS><GeoTransform>#{west}, 1, 0, #{north}, 0, -1</GeoTransform>
-        <VRTRasterBand dataType="Float32" band="1" subClass="VRTRawRasterBand"><NoDataValue>-9999</NoDataValue><SourceFilename relativeToVRT="0">#{raw}</SourceFilename>
+        <VRTRasterBand dataType="Float32" band="1" subClass="VRTRawRasterBand"><NoDataValue>-9999</NoDataValue><SourceFilename relativeToVRT="1">a.raw</SourceFilename>
         <ImageOffset>0</ImageOffset><PixelOffset>4</PixelOffset><LineOffset>#{cols * 4}</LineOffset><ByteOrder>LSB</ByteOrder></VRTRasterBand></VRTDataset>
       XML
       tif = File.join(dir, "a.tif")

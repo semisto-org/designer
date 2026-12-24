@@ -13,7 +13,8 @@ module Maquette
       raise Error, "#{command.first}: #{output.first(300)}" unless status.success?
     end
 
-    # Describes a HeightGrid's raw file, so that the commands can read it.
+    # Describes a HeightGrid's raw file, so that the commands can read it. The
+    # description goes in the same directory: GDAL reads no raw file elsewhere.
     def describe(grid, path)
       frame = grid.frame
       File.write(path, <<~XML)
@@ -22,7 +23,7 @@ module Maquette
           <GeoTransform>#{frame.west}, 1, 0, #{frame.north}, 0, -1</GeoTransform>
           <VRTRasterBand dataType="UInt16" band="1" subClass="VRTRawRasterBand">
             <NoDataValue>0</NoDataValue>
-            <SourceFilename relativeToVRT="0">#{File.expand_path(grid.path)}</SourceFilename>
+            <SourceFilename relativeToVRT="1">#{File.basename(grid.path)}</SourceFilename>
             <ImageOffset>0</ImageOffset><PixelOffset>2</PixelOffset><LineOffset>#{frame.cols * 2}</LineOffset><ByteOrder>LSB</ByteOrder>
           </VRTRasterBand>
         </VRTDataset>
