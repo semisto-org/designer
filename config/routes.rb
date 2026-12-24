@@ -902,7 +902,9 @@ Rails.application.routes.draw do
   resources :maps, only: [] do
     resources :tasks, only: %i[index create update destroy], controller: "maps/tasks"
     # The project's season steps (design, work site, planting) on its frieze.
-    resources :season_steps, only: %i[create update destroy], controller: "maps/season_steps"
+    resources :season_steps, only: %i[create update destroy], controller: "maps/season_steps" do
+      get :invoicing, on: :collection
+    end
     resources :task_lists, only: %i[create update destroy], controller: "maps/task_lists" do
       post :defaults, on: :collection
     end

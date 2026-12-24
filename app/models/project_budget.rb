@@ -59,6 +59,18 @@ class ProjectBudget
     }
   end
 
+  # What the accepted offer asks for each design phase (fees and costs,
+  # before VAT): « le solde du pré-design » is read here. nil without an
+  # offer, or when the team set those items by hand.
+  def design_phases_cents
+    return nil if @version.nil? || %w[services expenses].any? { map.budget_overrides.to_h.key?(_1) }
+    DESIGN_PHASES.index_with do |key|
+      phase = phase_result(key)
+      next 0 if phase.nil? || phase["enabled"] == false
+      ((phase.dig("prices", "fees").to_f + phase.dig("prices", "expenses").to_f) / vat_factor * 100).round
+    end
+  end
+
   def version_json
     @version && { number: @version.number, label: @version.label }
   end

@@ -10,6 +10,7 @@ import { t } from '@/lib/i18n'
 import { addDays, daysBetween, formatDay, isoDay, toDate } from '@/team_board/board'
 import type { BoardStep, StepKind } from '@/types/teamBoard'
 import { localeTag } from '@/lib/locale'
+import { StepAmount, useStepAmount } from './StepAmount'
 
 const WEEK = 7
 export const KIND_STYLE: Record<StepKind, string> = {
@@ -34,7 +35,7 @@ const VISIBLE_MONTHS = 12
 
 /** A project the frieze draws steps for: a map, with its stage when it has one. */
 export type SeasonProject = { id: number; name: string; phase?: string | null; closedAt?: string | null }
-export type StepBody = { map_id?: number; step_kind?: StepKind; title?: string; starts_on?: string; due_on?: string; forecast?: boolean }
+export type StepBody = { map_id?: number; step_kind?: StepKind; title?: string; starts_on?: string; due_on?: string; forecast?: boolean; invoice_cents?: number | null }
 /** Where the frieze saves: the team board's endpoints, or the map's. */
 export type StepApi = {
   create: (body: StepBody) => Promise<BoardStep>
@@ -63,7 +64,7 @@ const PAST_MONTHS = 3
  * A step of a project still at the offer stage is a forecast
  * (« prévisionnel »): hatched and dashed until someone confirms it.
  */
-export function SeasonFrieze({ steps: initial, projects, single = false, season, today, stepKinds, api, notify, canEdit = true, onChanged, frame, markLanes = [] }: {
+export function SeasonFrieze({ steps: initial, projects, single = false, season, today, stepKinds, api, notify, canEdit = true, onChanged, frame, markLanes = [], openStepId }: {
   steps: BoardStep[]
   projects: SeasonProject[]
   single?: boolean
@@ -78,10 +79,12 @@ export function SeasonFrieze({ steps: initial, projects, single = false, season,
   frame: (parts: { add: ReactNode; body: ReactNode; hasSteps: boolean }) => ReactNode
   /** Lanes of dated points under the steps (a map's « Tâches » page: its management). */
   markLanes?: MarkLane[]
+  /** Opens this step at once (a link from « Situation financière »). */
+  openStepId?: number | null
 }) {
   const [steps, setSteps] = useState(initial)
   useEffect(() => setSteps(initial), [initial])
-  const [editing, setEditing] = useState<BoardStep | 'new' | null>(null)
+  const [editing, setEditing] = useState<BoardStep | 'new' | null>(() => (canEdit && initial.find((step) => step.id === openStepId)) || null)
   const [newFor, setNewFor] = useState<{ projectId: number | null; kind?: StepKind }>({ projectId: null })
   const drag = useRef<Drag | null>(null)
   const [dragId, setDragId] = useState<number | null>(null)
@@ -440,6 +443,8 @@ function StepDialog({ step, projects, defaultProject, defaultKind, today, stepKi
     }
   }, [step, defaultProject, defaultKind]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  const amount = useStepAmount({ mapId, stepId: step && step !== 'new' ? step.id : null, kind, open: step != null })
+
   if (!step) return <Dialog open={false} onClose={onClose} title="">{null}</Dialog>
   const project = projects.find((p) => String(p.id) === mapId)
 
@@ -447,7 +452,7 @@ function StepDialog({ step, projects, defaultProject, defaultKind, today, stepKi
     setBusy(true)
     setError(null)
     try {
-      const body: StepBody = { map_id: Number(mapId), step_kind: kind, title: title.trim(), starts_on: startsOn, due_on: dueOn, forecast: confirm ? false : forecast }
+      const body: StepBody = { map_id: Number(mapId), step_kind: kind, title: title.trim(), starts_on: startsOn, due_on: dueOn, forecast: confirm ? false : forecast, ...amount.params }
       const saved = creating ? await api.create(body) : await api.update((step as BoardStep).id, body)
       onSaved(saved)
       notify(t(confirm ? 'team_board.season.confirmed' : 'team_board.frieze.saved'))
@@ -481,9 +486,9 @@ function StepDialog({ step, projects, defaultProject, defaultKind, today, stepKi
         {!creating && <Button variant="danger-ghost" className="mr-auto" onClick={() => void remove()} disabled={busy}><Trash2 className="h-4 w-4" aria-hidden />{t('team_board.season.delete')}</Button>}
         <Button variant="ghost" onClick={onClose}>{t('common.cancel')}</Button>
         {!creating && (step as BoardStep).forecast && (
-          <Button variant="leaf" onClick={() => void submit(true)} disabled={busy || dueOn < startsOn}><Check className="h-4 w-4" aria-hidden />{t('team_board.season.confirm')}</Button>
+          <Button variant="leaf" onClick={() => void submit(true)} disabled={busy || dueOn < startsOn || amount.invalid}><Check className="h-4 w-4" aria-hidden />{t('team_board.season.confirm')}</Button>
         )}
-        <Button variant={!creating && (step as BoardStep).forecast ? 'secondary' : undefined} onClick={() => void submit()} disabled={busy || !mapId || dueOn < startsOn}>{creating ? t('team_board.season.add_submit') : t('team_board.project.save')}</Button>
+        <Button variant={!creating && (step as BoardStep).forecast ? 'secondary' : undefined} onClick={() => void submit()} disabled={busy || !mapId || dueOn < startsOn || amount.invalid}>{creating ? t('team_board.season.add_submit') : t('team_board.project.save')}</Button>
       </>}
     >
       <div className="space-y-4">
@@ -524,6 +529,7 @@ function StepDialog({ step, projects, defaultProject, defaultKind, today, stepKi
             <Input type="date" required value={dueOn} min={startsOn} onChange={(e) => setDueOn(e.target.value)} />
           </Field>
         </div>
+        <StepAmount amount={amount} />
       </div>
     </Dialog>
   )

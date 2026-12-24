@@ -13,14 +13,14 @@ module Teams
     def create
       map = @team.maps.active.find(params.require(:step).require(:map_id))
       return render_read_only if map.read_only_by_plan?
-      task = SeasonSteps.create!(map, step_params, by: Current.user)
+      task = SeasonSteps.create!(map, step_params(map), by: Current.user)
       render json: { step: Teams::Board.step_json(task) }, status: :created
     rescue ActiveRecord::RecordInvalid => e
       render json: { message: e.record.errors.full_messages.to_sentence }, status: :unprocessable_entity
     end
 
     def update
-      @step.update!(step_params)
+      @step.update!(step_params(@step.map))
       render json: { step: Teams::Board.step_json(@step) }
     rescue ActiveRecord::RecordInvalid => e
       render json: { message: e.record.errors.full_messages.to_sentence }, status: :unprocessable_entity
@@ -39,8 +39,8 @@ module Teams
 
       def render_read_only = render(json: { message: t("maps.errors.read_only") }, status: :forbidden)
 
-      def step_params
-        params.require(:step).permit(*SeasonSteps::PERMITTED)
+      def step_params(map)
+        params.require(:step).permit(*SeasonSteps.permitted(map, Current.user))
       end
   end
 end

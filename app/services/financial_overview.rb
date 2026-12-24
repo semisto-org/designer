@@ -10,7 +10,10 @@
 # a map whose plan has no « Temps et dépenses » (Pro and Team only).
 # Archived maps count: their invoices belong to the year.
 #
-# Not accounting: no ledger, no forecast, no salary.
+# It looks ahead too (Forecast): the amounts carried by the season steps say
+# what the next six months should bring in.
+#
+# Not accounting: no ledger, no salary.
 class FinancialOverview
   MONTHS = 12
 
@@ -83,6 +86,10 @@ class FinancialOverview
     end.sort_by { -_1[:amountCents].to_i }
   end
 
+  # What the next six months should bring in, from the season steps. Reads
+  # every map, a project with nothing but a pencilled step included.
+  def forecast = @forecast ||= Forecast.new(all, today:)
+
   # The last twelve months, this one included: invoiced (paid or not) by the
   # date of the invoice, and bought by the date of the expense.
   def months
@@ -121,7 +128,7 @@ class FinancialOverview
   def as_json(*)
     {
       today: today.iso8601, totals:, findings:, projects: projects.map(&:as_json),
-      quiet: quiet.map { { id: _1.id, name: _1.name } }, pendingOffers: pending_offers, months:, years:, ownHours: own_hours
+      quiet: quiet.map { { id: _1.id, name: _1.name } }, pendingOffers: pending_offers, forecast: forecast.as_json, months:, years:, ownHours: own_hours
     }
   end
 
@@ -144,12 +151,14 @@ class FinancialOverview
         by_map = [ invoices, expenses, entries ].map { |list| list.group_by(&:map_id) }
         maps.map do |map|
           invoiced, spent, worked = by_map.map { _1.fetch(map.id, []) }
-          Project.new(map, invoices: invoiced, expenses: spent, entries: worked, version: accepted_versions[map.id], today:)
+          Project.new(map, invoices: invoiced, expenses: spent, entries: worked, version: accepted_versions[map.id], today:,
+                           steps: steps.fetch(map.id, []))
         end
       end
     end
 
-    def invoices = @invoices ||= ProjectInvoice.where(map_id: ids).chronological.to_a
+    def steps = @steps ||= Task.to_invoice.where(map_id: ids).group_by(&:map_id)
+    def invoices = @invoices ||= ProjectInvoice.where(map_id: ids).includes(:season_steps).chronological.to_a
     def expenses = @expenses ||= ProjectExpense.where(map_id: ids).to_a
     # What the client bought themselves is not the team's money.
     def purchases = @purchases ||= expenses.reject { _1.paid_by == "client" }

@@ -24,6 +24,7 @@ La liste **À regarder ensemble** (ou **À regarder de près**, si tu es seul) s
 
 - une facture impayée depuis plus de 30 jours ;
 - un montant que tu peux déjà facturer ;
+- une étape dont la date de fin est passée, et dont le montant n'est pas facturé ;
 - des achats ou des heures au-delà de ce qui était prévu, ou une enveloppe d'heures utilisée à plus de 80 % ;
 - un montant facturé au-delà du budget : il manque peut-être un avenant ;
 - un projet qui avance sans budget ;
@@ -31,6 +32,17 @@ La liste **À regarder ensemble** (ou **À regarder de près**, si tu es seul) s
 - un budget de plantes à mettre en terre.
 
 Clique sur un point pour ouvrir le projet.
+
+## Les rentrées à venir
+
+Les six prochains mois se lisent dans les étapes de **La saison qui vient** (page « Tâches » d'une carte, ou tableau de l'équipe). Ouvre une étape et remplis **À facturer à la fin** : Terranova propose le solde du pré-design, du design ou des plantes, d'après l'offre et les factures déjà enregistrées. Le montant se place au mois où l'étape se termine. Si tu déplaces l'étape, il suit.
+
+- **À facturer** range les montants au mois de la facture ; **À recevoir** compte 30 jours de plus pour le paiement, et ajoute les factures déjà envoyées.
+- Les étapes **prévisionnelles** (l'offre n'est pas signée) sont hachurées et comptées à part, jamais ajoutées au reste.
+- Quand tu enregistres la facture dans « Temps et dépenses », choisis l'étape qu'elle couvre : son montant quitte les rentrées à venir.
+- Sous le graphique, **à facturer sans date** cite les projets en cours dont la suite n'a pas encore d'étape. Va voir où en est le terrain, puis donne-lui une date de fin.
+
+Seule l'équipe voit ces montants. Un lecteur de la carte, le client par exemple, voit l'étape sans son montant.
 
 ## Projet par projet
 
@@ -46,7 +58,7 @@ Le graphique montre les factures des douze derniers mois, par date d'envoi, avec
 
 ## D'où viennent les chiffres
 
-Rien ne se note sur cette page. Tout vient de l'onglet [Temps et dépenses](/help/suivre-son-temps-et-ses-kilometres) de chaque projet : le budget (l'offre acceptée ou un montant fixé à la main), les factures, les dépenses et les heures. Un projet sans rien de tout ça est cité sous la liste. Les lieux de l'équipe et les achats payés par le client ne comptent pas.
+Rien ne se note sur cette page. À part les rentrées à venir, tout vient de l'onglet [Temps et dépenses](/help/suivre-son-temps-et-ses-kilometres) de chaque projet : le budget (l'offre acceptée ou un montant fixé à la main), les factures, les dépenses et les heures. Un projet sans rien de tout ça est cité sous la liste. Les lieux de l'équipe et les achats payés par le client ne comptent pas.
 
 Terranova ne tient pas de comptabilité : les salaires, les charges et les impôts n'y sont pas. La page dit où en sont tes projets, pas ton bénéfice.
 

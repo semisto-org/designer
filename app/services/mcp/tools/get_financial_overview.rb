@@ -23,6 +23,7 @@ module Mcp
           projects: overview.projects.map { project_json(_1.as_json) },
           projects_without_figures: overview.quiet.map { { map_id: _1.id, name: _1.name } },
           pending_offers: overview.pending_offers.map { in_euros(_1) },
+          forecast: forecast_json(overview.forecast),
           months: overview.months.map { in_euros(_1) }, years: overview.years.map { in_euros(_1) },
           own_hours_to_invoice: overview.own_hours && { hours: (overview.own_hours[:minutes] / 60.0).round(2), km: overview.own_hours[:km] },
           url: "#{origin}#{team ? "/teams/#{team.id}" : ""}/financial-overview"
@@ -36,6 +37,19 @@ module Mcp
             name = key.to_s.underscore
             name.end_with?("_cents") ? [ name.sub(/_cents\z/, "_eur").to_sym, GetProjectBudget.euros(value) ] : [ name.to_sym, value ]
           end.compact
+        end
+
+        # « Les rentrées à venir »: signed and pencilled amounts side by side.
+        def forecast_json(forecast)
+          {
+            payment_days: FinancialOverview::Forecast::PAYMENT_DAYS, totals: in_euros(forecast.totals),
+            months: forecast.months.map { in_euros(_1) },
+            steps: forecast.entries.map do |entry|
+              in_euros(entry.except(:stepId, :invoiceOn, :paymentOn)).merge(
+                task_id: entry[:stepId], invoice_on: entry[:invoiceOn].iso8601, payment_on: entry[:paymentOn].iso8601)
+            end,
+            without_date: forecast.undated.map { in_euros(_1) }
+          }
         end
 
         def project_json(project)
