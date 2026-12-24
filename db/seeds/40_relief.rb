@@ -86,7 +86,7 @@ if (wallonia = Region.find_by(key: "wallonia"))
       # roughness (Manning): the usual ones of flood models. Set on cells of
       # 10 m, the ones a storm runs on: coarser ones give higher peaks.
       "cover" => {
-        "url" => "#{spw}/SOL_SOUS_SOL/WAL_OCS_IA__2019/MapServer", "unknown" => "grass", "water" => "water",
+        "url" => "#{spw}/SOL_SOUS_SOL/WAL_OCS_IA__2019/MapServer", "unknown" => "grass", "water" => "water", "built" => %w[sealed building],
         "classes" => {
           "sealed" => { "color" => [ 138, 138, 138 ], "rate" => 1, "storage" => 1, "roughness" => 0.03 },
           "building" => { "color" => [ 202, 15, 15 ], "rate" => 0, "storage" => 0, "roughness" => 0.1 },
@@ -109,6 +109,21 @@ if (wallonia = Region.find_by(key: "wallonia"))
       "works" => {
         "on" => %w[crops grass], "clear_of" => %w[sealed building rail water], "houses" => "building", "hedge_as" => "broadleaves",
         "hedge_fall_m" => 4, "hedge_m3_per_m" => 0.3, "pond_every_ha" => 8, "pond_m3_per_ha" => 100
+      },
+      # The landscape regenerated: those works, and
+      # - living soils (covered all year, not ploughed, grazed in rotation):
+      #   cover crops raise infiltration by 35 % over 89 field trials (Basche
+      #   and DeLonge, 2019), and the retention of a loam under contoured,
+      #   covered crops or a good pasture is a third higher than under bare
+      #   rows or a fair one (curve numbers 81 for 85, 74 for 79: USDA TR-55);
+      # - wet woods beside the brooks: roughness 0.15 as in the model of the
+      #   River Cary (Thomas and Nisbet, 2007), 0.1 in a brook with dead wood
+      #   (Chow, 1959).
+      # Larger ponds, or ponds that empty between two rains, were tried: they
+      # changed next to nothing to this storm.
+      "regenerated" => {
+        "soils" => { "rate" => 1.35, "storage" => 1.33 },
+        "banks" => { "rise_m" => 1, "reach_m" => 50, "brook_width_m" => 5, "roughness" => 0.15, "brook_roughness" => 0.1 }
       },
       # `free`: what the soils could still hold that morning, the 14th's rain
       # drunk, set so that the rivers rise as they were measured to.

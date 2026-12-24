@@ -11,12 +11,13 @@ module FloodTestHelper
     "gauges" => { "url" => HYDRO, "rain" => "rain.1h", "flow" => "flow.1h" },
     "streams" => { "url" => "#{MaquetteTestHelper::SPW}/streams/1", "category" => "CAT", "cover" => "SAV", "underground" => %w[V], "names" => %w[NAME], "canal" => "CANAL", "navigable" => "NA", "widths" => { "02" => 3 } },
     "cover" => {
-      "url" => "#{MaquetteTestHelper::SPW}/cover", "unknown" => "grass", "water" => "water",
+      "url" => "#{MaquetteTestHelper::SPW}/cover", "unknown" => "grass", "water" => "water", "built" => %w[wood],
       "classes" => { "water" => { "color" => [ 36, 97, 247 ], "rate" => 0, "storage" => 0, "roughness" => 0.03 }, "grass" => { "color" => [ 233, 255, 190 ], "rate" => 10, "storage" => 20, "roughness" => 0.1 },
                      "wood" => { "color" => [ 40, 200, 40 ], "rate" => 50, "storage" => 80, "roughness" => 0.2 } }
     },
     "soil" => { "percolation_mm_h" => 0.5 },
     "works" => { "on" => %w[grass grass], "clear_of" => %w[water], "houses" => "water", "hedge_as" => "wood", "hedge_fall_m" => 1, "hedge_m3_per_m" => 0.3, "pond_every_ha" => 0.5, "pond_m3_per_ha" => 100 },
+    "regenerated" => { "soils" => { "rate" => 1.5, "storage" => 2 }, "banks" => { "rise_m" => 2, "reach_m" => 30, "brook_width_m" => 10, "roughness" => 0.15, "brook_roughness" => 0.1 } },
     "storms" => { "2021-07" => { "from" => FROM, "hours" => 4, "free" => 0.5, "seen" => { "url" => "#{MaquetteTestHelper::SPW}/seen/0" } } },
     "attribution" => "Sources des données : SPW"
   }.freeze

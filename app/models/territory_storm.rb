@@ -4,8 +4,10 @@
 class TerritoryStorm < ApplicationRecord
   include BuiltInBackground
 
-  # The land as it was, and the same commune planted (Flood::Works).
-  SCENARIOS = %w[as_is planted].freeze
+  # The land as it was; the same commune with hedges and ponds; with its
+  # landscape brought back to life; and the same with all the land known
+  # around it, the neighbours' (Flood::Works).
+  SCENARIOS = %w[as_is planted regenerated neighbours].freeze
   validates :storm, presence: true, uniqueness: { scope: %i[territory_id scenario] }
   validates :scenario, inclusion: { in: SCENARIOS }
 
@@ -18,7 +20,7 @@ class TerritoryStorm < ApplicationRecord
     { **progress_state, **figures }.compact
   end
 
-  # The hedges of the planted scenario, tile by tile, as the maquette's trees.
+  # What a scenario plants, tile by tile, as the maquette's trees.
   def plants(tile) = piece("plants/#{tile}")
 
   # The water of one hour, or what else the pack holds (« top », « seen »).

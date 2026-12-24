@@ -74,6 +74,35 @@ class Flood::BuildTest < ActiveSupport::TestCase
     assert_not_includes state.to_json, "highest_flows"
   end
 
+  test "regenerated, the soils drink more and woods stand along the brook" do
+    stub_storm
+    @territory.update!(boundary: commune_square(size: 0.004))
+    Flood::Build.new(@storm).call
+    planted, regenerated = %w[planted regenerated].map { |scenario| @territory.storms.create!(storm: "2021-07", scenario:).tap { |storm| Flood::Build.new(storm).call } }
+
+    made = regenerated.reload.state[:works]
+    assert_operator made["bank_ha"], :>, 0
+    assert_operator made["brook_m"], :>, 0
+    assert_equal({ "rate" => 1.5, "storage" => 2 }, made["soils"])
+    assert_equal [ 0, nil ], planted.reload.state[:works].values_at("bank_ha", "soils")
+    assert_operator regenerated.metadata["balance"]["soil"], :>, planted.metadata["balance"]["soil"]
+    assert_in_delta 0, regenerated.metadata["balance"]["off"], regenerated.metadata["balance"]["rain"] / 1000
+
+    state = Flood::Status.new(@territory.reload).of("2021-07")
+    assert_includes state[:regenerated][:plants], "scenario=regenerated"
+    assert_operator state[:regenerated][:less_ha], :>=, 0
+  end
+
+  test "the neighbours too, all the land around is planted, the maquette shows the commune's" do
+    stub_storm
+    @territory.update!(boundary: commune_square(size: 0.002))
+    alone, together = %w[regenerated neighbours].map { |scenario| @territory.storms.create!(storm: "2021-07", scenario:).tap { |storm| Flood::Build.new(storm).call } }
+    assert_operator together.state[:works]["farm_ha"], :>, alone.state[:works]["farm_ha"] * 2
+    assert_equal 0, together.state[:works]["around_km2"], "40 ha"
+    trees = [ alone, together ].map { |storm| storm.tile_index.keys.grep(/plants/).sum { |key| ActiveSupport::Gzip.decompress(storm.plants(key.delete_prefix("plants/"))).unpack1("V") } }
+    assert_operator trees.last, :<, trees.first * 1.5
+  end
+
   test "nothing without the detailed model, nor in a region that publishes no gauges" do
     @territory.model.update!(built_at: nil)
     assert_raises(Flood::Build::Failure) { Flood::Build.new(@storm).call }

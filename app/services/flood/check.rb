@@ -53,6 +53,13 @@ module Flood
       cells.positive? ? ((depth * (bottoms / 255.0)).avg * @land.cols * @land.rows / cells).round(4) : nil
     end
 
+    # Hectares of its streets and houses the water reached; nil where the
+    # region does not say which land those are.
+    def built_ha
+      built = @settings.built_covers.compact.map { |cover| raster(File.binread(path("cover.raw")), :uchar) == cover.index }
+      (count(flooded & commune & built.reduce(:|)) * @hectares).round(2) if built.any?
+    end
+
     # The share of the commune the survey covers: nothing is worked out beyond.
     def surveyed_share = (count(surveyed & commune) / [ count(commune), 1 ].max.to_f).round(3)
 

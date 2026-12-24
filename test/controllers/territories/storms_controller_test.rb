@@ -33,6 +33,8 @@ class Territories::StormsControllerTest < ActionDispatch::IntegrationTest
     @territory.storms.create!(storm: "2021-07", status: "ready", built_at: Time.current, metadata: { "most" => 3 })
     assert_enqueued_jobs(1, only: TerritoryStormJob) { post territory_storm_path(@territory, "2021-07", scenario: "planted"), as: :json }
     assert_equal [ "ready", "queued" ], [ response.parsed_body["status"], response.parsed_body.dig("planted", "status") ]
+    post territory_storm_path(@territory, "2021-07", scenario: "neighbours"), as: :json
+    assert_equal %w[queued none queued], response.parsed_body.values_at("planted", "regenerated", "neighbours").pluck("status")
   end
 
   test "an unknown storm, an archived territory or another team: nothing" do
