@@ -11,7 +11,7 @@ import type { SharedProps } from '@/types'
 import type { TeamAwareUser } from '@/types/teams'
 
 export default function AppLayout({ children }: { children: ReactNode }) {
-  const { currentUser, releaseNotes } = usePage().props as unknown as SharedProps
+  const { currentUser, releaseNotes, impersonation } = usePage().props as unknown as SharedProps
   const unseen = releaseNotes?.unseen ?? 0
   const url = usePage().url
   const newRequests = (currentUser as TeamAwareUser | null)?.newRequests
@@ -78,8 +78,8 @@ export default function AppLayout({ children }: { children: ReactNode }) {
           </div>
         </div>
       </header>
-      {/* Room at the bottom so the My Bar never hides the end of a page. */}
-      <main className={'mx-auto max-w-6xl px-4 py-8' + (currentUser ? ' pb-28' : '')}>{children}</main>
+      {/* Room at the bottom so the My Bar (and the « connecté en tant que » pill above it) never hides the end of a page. */}
+      <main className={'mx-auto max-w-6xl px-4 py-8' + (currentUser ? (impersonation ? ' pb-48' : ' pb-28') : '')}>{children}</main>
       {currentUser && <MyBar user={currentUser} />}
       {currentUser && <FeedbackButton floating />}
     </div>
