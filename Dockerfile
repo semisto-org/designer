@@ -19,7 +19,7 @@ WORKDIR /rails
 # and Caladea have the metrics of Calibri and Cambria, Liberation those of
 # Arial and Times, so Word documents keep their page breaks.
 RUN apt-get update -qq && \
-    apt-get install --no-install-recommends -y curl libjemalloc2 libvips postgresql-client libgeos-c1v5 ghostscript ffmpeg gdal-bin \
+    apt-get install --no-install-recommends -y curl libjemalloc2 libvips postgresql-client libgeos-c1v5 ghostscript ffmpeg gdal-bin libgomp1 \
       libreoffice-writer-nogui fonts-liberation fonts-crosextra-carlito fonts-crosextra-caladea fonts-dejavu-core && \
     ln -s /usr/lib/$(uname -m)-linux-gnu/libjemalloc.so.2 /usr/local/lib/libjemalloc.so && \
     rm -rf /var/lib/apt/lists /var/cache/apt/archives
@@ -72,6 +72,10 @@ COPY . .
 # Precompile bootsnap code for faster boot times.
 # -j 1 disable parallel compilation to avoid a QEMU bug: https://github.com/rails/bootsnap/issues/495
 RUN bundle exec bootsnap precompile -j 1 app/ lib/
+
+# The programs that replay a storm on a commune's land (Flood::Engine), in C;
+# they use libgomp1, installed above.
+RUN native/flood/build.sh
 
 # Precompiling assets (Vite build included) without requiring production secrets.
 # node_modules is already installed above: vite_ruby must not run `npm ci` a

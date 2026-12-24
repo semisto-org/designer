@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_010000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_090000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -2291,6 +2291,27 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_010000) do
     t.index ["territory_id"], name: "index_territory_models_on_territory_id", unique: true
   end
 
+  create_table "territory_storms", force: :cascade do |t|
+    t.bigint "territory_id", null: false
+    t.bigint "requested_by_id"
+    t.string "storm", null: false
+    t.string "scenario", default: "as_is", null: false
+    t.string "status", default: "pending", null: false
+    t.string "step"
+    t.integer "progress", default: 0, null: false
+    t.integer "attempts", default: 0, null: false
+    t.text "error"
+    t.datetime "queued_at"
+    t.datetime "started_at"
+    t.datetime "built_at"
+    t.jsonb "tile_index", default: {}, null: false
+    t.jsonb "metadata", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["requested_by_id"], name: "index_territory_storms_on_requested_by_id"
+    t.index ["territory_id", "storm", "scenario"], name: "index_territory_storms_on_territory_id_and_storm_and_scenario", unique: true
+  end
+
   create_table "time_entries", force: :cascade do |t|
     t.bigint "map_id", null: false
     t.bigint "user_id", null: false
@@ -2644,6 +2665,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_010000) do
   add_foreign_key "territory_items", "users", column: "decided_by_id", on_delete: :nullify
   add_foreign_key "territory_models", "territories", on_delete: :cascade
   add_foreign_key "territory_models", "users", column: "requested_by_id", on_delete: :nullify
+  add_foreign_key "territory_storms", "territories", on_delete: :cascade
+  add_foreign_key "territory_storms", "users", column: "requested_by_id", on_delete: :nullify
   add_foreign_key "time_entries", "maps", on_delete: :cascade
   add_foreign_key "time_entries", "users", on_delete: :cascade
   add_foreign_key "users", "map_publications", column: "source_publication_id", on_delete: :nullify

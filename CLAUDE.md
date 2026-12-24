@@ -67,6 +67,7 @@ Why the project exists, its principles and what it refuses: @INTENT.md (imported
 - Plant data provenance is stored **per field** (source, upstream source, licence, status: sourced / to_verify / empty).
 - PFAF: values may be shown, each citing PFAF as source; **never copy PFAF texts or images**.
 - Rekentool (Dutch financial tool): **no data from it** in the repo or UI.
+- Hourly rain and flows of hydrometrie.wallonie.be (`Providers::RiverGauges`): used to replay a storm (`Flood::Build`), but **never handed on** without the SPW's written agreement: no measured series in the repo, pages, MCP or logs, only what is computed from them and shares of them.
 - Open-Meteo free API is non-commercial: weather/climate go through a configurable provider with an "unavailable" state.
 - Code ported from Claudy (MIT, © Fondation Les 4 Sources) keeps a header comment: `# Ported from Claudy (MIT, © 2022-2023 Fondation Les 4 Sources)`. The internal Terranova app has no licence and contains personal data: port logic file by file, never data or history.
 - Sensitive layers (networks: water, gas, electricity, ethernet) are hidden by default in public views, exports and the MCP.

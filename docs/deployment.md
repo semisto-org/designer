@@ -241,6 +241,15 @@ Any editor of a map imports their own orthophoto from **Couches → Vues drone �
 - **Working disk**: about 4 GB for a commune of 80 km², in the drone views' working folder (`AERIAL_WORK_DIR`), emptied at the end. Without the room, the build says it failed and the log gives the figures.
 - **Tools in the image**: `gdal-bin`, already there for the drone views.
 
+### A past storm replayed on a commune (« Territoire »)
+
+« Rejouer la pluie de juillet 2021 » (`TerritoryStormJob`, `Flood::Build`) needs the detailed model above and waits in the same line: one build at a time on the server. It reads the hourly rain and river flows, the streams, the land cover and the outlines drawn after the flood from the region's services, moves the water over the commune's survey hour by hour, and stores one file per storm (about HOW MUCH).
+
+- **Programs**: `native/flood/*.c`, compiled by `native/flood/build.sh` in a `Dockerfile` step (they need `libgomp1` when they run). In development they are compiled the first time they are used (a C compiler with OpenMP).
+- **Processors**: `FLOOD_THREADS` (default 2), run at low priority so that the site stays quick. About 45 minutes for a commune of 85 km² with 4 threads, twice that with 2. A deployment stops the computation: it starts again on its own, from the beginning.
+- **Working disk and memory**: under 1 GB each, in the drone views' working folder (`AERIAL_WORK_DIR`), emptied at the end.
+- **Licence**: the measured series of hydrometrie.wallonie.be may be used but not passed on without the SPW's written agreement. They never leave the server: not in the pages, the MCP, the repository or the logs.
+
 ### Views placed by Semisto (drone mission)
 
 No variable. After a drone mission (paid order: a « Mission drone commandée » e-mail arrives at `SEMISTO_CONTACT_EMAIL`), the team places the view on one of the customer's maps from **Demandes → Vues drone** (`/admin/drone-views`, `admin` accounts only). The customer then receives the « Votre vue drone est sur votre carte » e-mail. Tiles do not go through the server: the browser reads them straight from the host.
