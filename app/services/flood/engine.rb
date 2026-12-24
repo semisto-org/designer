@@ -45,15 +45,25 @@ module Flood
         @wide = %w[avx2 fma bmi2].all? { |flag| flags.include?(flag) } && BINARIES.join("storm-avx2").exist?
       end
 
+      # One at a time: two builds may need the programs at the same moment.
       def compile
-        sources = SOURCES.glob("*.{c,h}")
-        built = BINARIES.join("storm")
-        return if built.exist? && (Rails.env.production? || built.mtime >= sources.map(&:mtime).max)
+        return if compiled?
 
-        output, status = Open3.capture2e(SOURCES.join("build.sh").to_s)
-        raise Missing, "native/flood: #{output.first(300)}" unless status.success?
+        SOURCES.join("build.sh").open do |lock|
+          lock.flock(File::LOCK_EX)
+          next if compiled?
+
+          output, status = Open3.capture2e(SOURCES.join("build.sh").to_s)
+          raise Missing, "native/flood: #{output.first(300)}" unless status.success?
+        end
       rescue Errno::ENOENT, Errno::EACCES => e
         raise Missing, e.message
+      end
+
+      # build.sh puts the storm in place last, once the others are there.
+      def compiled?
+        built = BINARIES.join("storm")
+        built.exist? && (Rails.env.production? || built.mtime >= SOURCES.glob("*.{c,h}").map(&:mtime).max)
       end
   end
 end
