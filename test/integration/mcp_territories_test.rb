@@ -293,11 +293,14 @@ class McpTerritoriesTest < ActionDispatch::IntegrationTest
     assert_equal [ "2021-07", "ready", 130.4, 0.7 ], [ *storm.values_at("storm", "status", "most"), storm.dig("check", "found_share") ]
     assert_equal 1.2, storm.dig("to_ask", 0, "ha")
     refute storm.key?("sheets") || storm.key?("place")
-    assert_equal "none", storm.dig("planted", "status")
+    assert_equal %w[none none none], storm.values_at("planted", "regenerated", "neighbours").pluck("status")
 
-    @territory.storms.sole.update!(metadata: { "most" => 130.4, "valley_depth" => 0.5, "highest_flows" => [ { "name" => "Steenkerque", "river" => "Senne", "km2" => 145, "flow" => 40.0 } ] })
+    @territory.storms.sole.update!(metadata: { "most" => 130.4, "valley_depth" => 0.5, "built_ha" => 20.0, "highest_flows" => [ { "name" => "Steenkerque", "river" => "Senne", "km2" => 145, "flow" => 40.0 } ] })
     @territory.storms.create!(storm: "2021-07", scenario: "planted", status: "ready", built_at: Time.current, metadata: { "most" => 100.4, "valley_depth" => 0.4, "place" => {}, "works" => { "ponds" => 12 }, "highest_flows" => [ { "name" => "Steenkerque", "river" => "Senne", "km2" => 145, "flow" => 30.0 } ] })
+    @territory.storms.create!(storm: "2021-07", scenario: "neighbours", status: "ready", built_at: Time.current, metadata: { "most" => 90.4, "built_ha" => 15.0, "place" => {}, "works" => { "around_km2" => 163 } })
     data, = call_tool(@token, "get_territory", { territory_id: @territory.id })
+    planted, neighbours = data["storms"].sole.values_at("planted", "neighbours")
+    assert_equal [ 40.0, 0.25, 163, nil ], [ neighbours["less_ha"], neighbours["less_built"], neighbours.dig("works", "around_km2"), neighbours["plants"] ]
     planted = data["storms"].sole["planted"]
     assert_equal [ 30.0, 0.2, 12, 0.25 ], [ planted["less_ha"], planted["less_valleys"], planted.dig("works", "ponds"), planted["less"].sole["less"] ]
     refute planted.key?("sheets") || planted.key?("plants") || data.to_json.include?("highest_flows")

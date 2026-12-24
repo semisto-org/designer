@@ -43,6 +43,9 @@ module Flood
 
     def most_ha = (count(flooded & dry_land & commune) * @hectares).round(1)
 
+    # The part of it in `woods`, the wet ones of the works.
+    def most_in(woods) = (count(flooded & dry_land & commune & woods) * @hectares).round(1)
+
     # How high the water stood (m, a mean) along the bottom of the commune's
     # small valleys: what two scenarios are compared by, away from the rivers
     # that come from elsewhere.
@@ -51,6 +54,13 @@ module Flood
       bottoms = (drains >= VALLEYS.begin) & (drains <= VALLEYS.end) & dry_land & commune & surveyed
       cells = count(bottoms)
       cells.positive? ? ((depth * (bottoms / 255.0)).avg * @land.cols * @land.rows / cells).round(4) : nil
+    end
+
+    # Hectares of its streets and houses the water reached; nil where the
+    # region does not say which land those are.
+    def built_ha
+      built = @settings.built_covers.compact.map { |cover| raster(File.binread(path("cover.raw")), :uchar) == cover.index }
+      (count(flooded & commune & built.reduce(:|)) * @hectares).round(2) if built.any?
     end
 
     # The share of the commune the survey covers: nothing is worked out beyond.

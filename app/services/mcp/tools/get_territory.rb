@@ -49,6 +49,7 @@ module Mcp
           detailed_model: Maquette::Status.new(territory).as_json&.except(:tiles, :level),
           # Past storms replayed on its land (design guide « territory »): nothing measured is in
           # there, only what was worked out and how close it comes; `to_ask`: where to go and ask.
+          # `planted`, `regenerated`, `neighbours`: the same rain on other landscapes.
           storms: Flood::Status.new(territory).as_mcp.presence,
           notebook_urls: { working: "#{territory_url(territory)}/notebook", public: "#{territory_url(territory)}/notebook?version=public" },
           confirmations_url: "#{territory_url(territory)}/confirmations",

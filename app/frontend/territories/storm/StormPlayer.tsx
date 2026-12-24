@@ -1,5 +1,5 @@
-import { Eye, Footprints, Pause, Play, Scale, Sprout, Waves, X } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Eye, Footprints, Handshake, Pause, Play, Scale, Sprout, Trees, Waves, X } from 'lucide-react'
+import { createElement, useEffect, useMemo, useRef, useState } from 'react'
 import { ChipButton } from '@/components/ui/ChipButton'
 import { IconButton } from '@/components/ui/IconButton'
 import { t } from '@/lib/i18n'
@@ -12,7 +12,7 @@ import { Planted } from '@/territories/storm/Planted'
 import { STORM_LAYER, WaterLayer } from '@/territories/storm/waterLayer'
 import { useBuild } from '@/territories/useBuild'
 import type { BBox } from '@/types'
-import type { DetailedModel, Storm, StormWater } from '@/types/territories'
+import type { DetailedModel, Planting, Storm, StormWater } from '@/types/territories'
 
 const s = (key: string, options?: Record<string, string | number>) => t(`territories.storm.${key}`, options)
 
@@ -20,7 +20,9 @@ const s = (key: string, options?: Record<string, string | number>) => t(`territo
 const PACE = 2
 const SEEN = 'model-storm-seen'
 const HEDGES = 'model-storm-hedges'
+const PLANTINGS: Planting[] = ['planted', 'regenerated', 'neighbours']
 const SEEN_INK = 'rgb(171, 52, 40)'
+const LANDSCAPES = { planted: Sprout, regenerated: Trees, neighbours: Handshake }
 /** The picture behind the slider: its height, in the units of its viewBox. */
 const TALL = 24
 
@@ -30,17 +32,18 @@ const TALL = 24
  * water; « Est-ce juste ? » says how close the work comes to what was seen
  * and measured then, and where only somebody who was there can tell.
  *
- * « Avec haies et mares » runs the same rain over the same land, planted: the
- * hour stays, so that the two are compared.
+ * The same rain also runs over other landscapes (Planted): the hour stays,
+ * so that they are compared.
  */
-export function StormPlayer({ territoryId, storm, canEdit, detail, bbox, start, startPlanted, onClose }: {
-  territoryId: number; storm: Storm; canEdit: boolean; detail: DetailedModel; bbox: BBox; start: number | null; startPlanted: boolean; onClose: () => void
+export function StormPlayer({ territoryId, storm, canEdit, detail, bbox, start, landscape, onClose }: {
+  territoryId: number; storm: Storm; canEdit: boolean; detail: DetailedModel; bbox: BBox; start: number | null; landscape: string | null; onClose: () => void
 }) {
   const map = useMapInstance()
-  const planting = useBuild(`/territories/${territoryId}/storms/${storm.storm}?scenario=planted`, storm, (state) => state.planted)
-  const works = planting.state.planted
-  const [planted, setPlanted] = useState(startPlanted && works != null)
-  const water: StormWater = planted && works?.sheets ? works : storm
+  const [planted, setPlanted] = useState(() => PLANTINGS.find((name) => name === landscape && storm[name]) ?? null)
+  const planting = useBuild(`/territories/${territoryId}/storms/${storm.storm}?scenario=${planted ?? 'as_is'}`, storm, (state) => (planted ? state[planted] : undefined))
+  const plantings = PLANTINGS.filter((name) => planting.state[name])
+  const works = planted ? planting.state[planted] : undefined
+  const water: StormWater = works?.sheets ? works : storm
   const hours = storm.hours ?? 1
   const [moment, setMoment] = useState(start ?? 0)
   const [playing, setPlaying] = useState(() => start == null && !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
@@ -72,8 +75,8 @@ export function StormPlayer({ territoryId, storm, canEdit, detail, bbox, start, 
 
   useEffect(() => { now.current = moment; top.current = highest; layer.current?.show(moment, highest) }, [moment, highest])
 
-  // The hedges stand where the maquette's own trees do (not on a phone).
-  const plants = planted ? works?.plants : undefined
+  // The hedges and woods stand where the maquette's own trees do (not on a phone).
+  const plants = works?.plants
   useEffect(() => {
     if (!map || !plants || !map.getLayer(DETAIL_LAYER)) return
     map.addLayer(new DetailLayer({ id: HEDGES, tiles: plants, bbox, level: detail.level ?? 0, stretch: () => stretchAt(map.getZoom()) }), DETAIL_LAYER)
@@ -115,7 +118,7 @@ export function StormPlayer({ territoryId, storm, canEdit, detail, bbox, start, 
   const flooded = useMemo(() => water.flooded_ha ?? [], [water.flooded_ha])
   // Both curves are drawn at the same scale.
   const scale = Math.max(...(storm.flooded_ha ?? []), 1)
-  const without = planted && works?.sheets ? storm.flooded_ha?.[Math.round(moment)] : undefined
+  const without = works?.sheets ? storm.flooded_ha?.[Math.round(moment)] : undefined
   const hour = Math.round(moment)
   const time = new Date(new Date(storm.from ?? 0).getTime() + (hour + 1) * 3_600_000)
   const hectares = (value: number) => value.toLocaleString(localeTag(), { maximumFractionDigits: value < 10 ? 1 : 0 })
@@ -140,15 +143,18 @@ export function StormPlayer({ territoryId, storm, canEdit, detail, bbox, start, 
               ? s('at_highest', { area: hectares(water.most ?? 0) })
               : <><span className="font-medium text-loam-900">{time.toLocaleString(localeTag(), { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', timeZone: 'Europe/Brussels' })}</span>{' · '}{s('under_water', { area: hectares(flooded[hour] ?? 0) })}</>}
             {without != null && ` ${s('planted.instead', { area: hectares(highest ? storm.most ?? 0 : without) })}`}
+            {highest && works?.works?.flooded_woods_ha != null && `, ${s('regenerated.in_woods', { area: hectares(works.works.flooded_woods_ha) })}`}
           </p>
         </div>
         <IconButton label={s('close')} size="sm" onClick={onClose}><X /></IconButton>
       </header>
 
-      {works && (
+      {plantings.length > 0 && (
         <div role="group" aria-label={s('planted.choice')} className="flex flex-wrap gap-1.5">
-          <ChipButton className="text-base" pressed={!planted} onClick={() => setPlanted(false)}>{s('planted.without')}</ChipButton>
-          <ChipButton className="text-base" pressed={planted} icon={<Sprout aria-hidden />} onClick={() => { setPlanted(true); setSeen(false) }}>{s('planted.with')}</ChipButton>
+          <ChipButton className="text-base" pressed={!planted} onClick={() => setPlanted(null)}>{s('planted.without')}</ChipButton>
+          {plantings.map((name) => (
+            <ChipButton key={name} className="text-base" pressed={planted === name} icon={createElement(LANDSCAPES[name], { 'aria-hidden': true })} onClick={() => { setPlanted(name); setSeen(false) }}>{s(`${name}.with`)}</ChipButton>
+          ))}
         </div>
       )}
 
@@ -168,11 +174,11 @@ export function StormPlayer({ territoryId, storm, canEdit, detail, bbox, start, 
         <ChipButton className="text-base" pressed={highest} icon={<Waves aria-hidden />} onClick={() => { setPlaying(false); setHighest(!highest) }}>{s('highest')}</ChipButton>
         {!planted && storm.check && storm.check.seen_ha > 0 && <ChipButton className="text-base" pressed={seen} icon={<Eye aria-hidden />} onClick={() => setSeen(!seen)}>{s('seen')}</ChipButton>}
         {!planted && <ChipButton className="text-base" pressed={asking} icon={<Scale aria-hidden />} aria-expanded={asking} onClick={() => setAsking(!asking)}>{s('right')}</ChipButton>}
-        {planted && works?.works && <ChipButton className="text-base" pressed={asking} icon={<Scale aria-hidden />} aria-expanded={asking} onClick={() => setAsking(!asking)}>{s('planted.change')}</ChipButton>}
+        {works?.works && <ChipButton className="text-base" pressed={asking} icon={<Scale aria-hidden />} aria-expanded={asking} onClick={() => setAsking(!asking)}>{s('planted.change')}</ChipButton>}
         {waiting && <span role="status" className="text-loam-600">{s('loading')}</span>}
       </div>
       {seen && <p className="flex items-center gap-2 text-loam-700"><span aria-hidden className="h-0.5 w-6 shrink-0 bg-clay-500" />{s('seen_legend')}</p>}
-      {planted && works && <Planted works={works} open={asking} building={planting} canEdit={canEdit} />}
+      {planted && works && <Planted key={planted} scenario={planted} works={works} open={asking} building={planting} canEdit={canEdit} />}
       {!planted && asking && <Truth storm={storm} onGo={([lng, lat]) => { setPlaying(false); setHighest(true); map?.flyTo({ center: [lng, lat], zoom: 15.8, pitch: 55, duration: 2500 }) }} />}
     </section>
   )

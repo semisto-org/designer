@@ -11,8 +11,8 @@ module Flood
   #   water    the storm itself, hour by hour: an hour of work, about
   #   sheets   the water as the map shows it
   #
-  # Scenario « as_is »: the land as it was. « planted »: the same rain on the
-  # same land with hedges and ponds (Works).
+  # Scenario « as_is »: the land as it was. The others: the same rain on the
+  # same land with what each plants (Works).
   class Build
     class Failure < StandardError; end
 
@@ -27,8 +27,9 @@ module Flood
       @settings = Settings.for(@territory.region) or raise Failure, "no storm in this region"
       @storm = @settings.storms[record.storm] or raise Failure, "no storm « #{record.storm} »"
       @model = @territory.model
-      @planted = record.scenario == "planted"
-      raise Failure, "no works in this region" if @planted && !@settings.works
+      @planted = record.scenario != "as_is"
+      @values = @settings.works(record.scenario)
+      raise Failure, "no works « #{record.scenario} » in this region" if @planted && !@values
       raise Failure, "the detailed model comes first" unless @model&.built? && @model.terrain.attached?
 
       @logger = logger
@@ -94,9 +95,9 @@ module Flood
         @weather.write_inflows
       end
 
-      # The works the « planted » scenario adds to the land.
+      # The works the scenario adds to the land.
       def plant
-        @works = Works.new(@land, @settings, @directory)
+        @works = Works.new(@land, @settings, @values, @directory, free: @settings.free_share(@record.storm))
         @made = @works.lay(engine, outline)
       end
 
@@ -124,9 +125,9 @@ module Flood
         File.open(pack.path, "rb") { |file| @record.pack.attach(io: file, filename: "storm.pack", content_type: "application/octet-stream", identify: false) }
         @record.update!(status: "ready", progress: 100, step: nil, error: nil, built_at: Time.current, tile_index: pack.index, metadata: {
           "from" => @weather.from.iso8601, "hours" => @weather.hours, "place" => @sheets.place, "flooded_ha" => check.flooded_ha(@weather.hours), "most" => check.most_ha,
-          "surveyed_share" => check.surveyed_share, "balance" => @balance, "highest_flows" => check.highest_flows, "valley_depth" => check.valley_depth, "bytes" => pack.size, "attribution" => @settings.attribution,
+          "surveyed_share" => check.surveyed_share, "balance" => @balance, "highest_flows" => check.highest_flows, "valley_depth" => check.valley_depth, "built_ha" => check.built_ha, "bytes" => pack.size, "attribution" => @settings.attribution,
           # What was seen and measured then happened without the works.
-          **(@planted ? { "works" => @made } : { "check" => check.as_json, "to_ask" => check.to_ask })
+          **(@planted ? { "works" => { **@made, "flooded_woods_ha" => (check.most_in(@works.woods) if @values["banks"]) }.compact } : { "check" => check.as_json, "to_ask" => check.to_ask })
         })
       end
 

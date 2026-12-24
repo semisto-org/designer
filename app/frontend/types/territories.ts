@@ -175,17 +175,28 @@ export type Storm = StormWater & {
   storm: string
   /** Whether the detailed model it runs on is there. */
   ready: boolean
-  /** The same rain on the same land with hedges and ponds (Flood::Works), once the storm is there. */
-  planted?: StormWater & {
-    /** The hedges, as the maquette's tiles of trees. */
-    plants?: string
-    works?: { hedge_m: number; hedge_m3: number; ponds: number; pond_m3: number; farm_ha: number }
-    /** What they take off the highest flow at each river gauge: 0.2 is a fifth. */
-    less?: { name: string; river: string | null; km2: number; less: number }[]
-    /** The same of how high the water stands in the small valleys, on average. */
-    less_valleys?: number
-    less_ha?: number
+  /** The same rain on other landscapes (Flood::Works), once the storm is there. */
+} & Partial<Record<Planting, StormWorks>>
+/** With hedges and ponds; with living soils and wet woods as well; the neighbours too. */
+export type Planting = 'planted' | 'regenerated' | 'neighbours'
+export type StormWorks = StormWater & {
+  /** What grows there, as the maquette's tiles of trees. */
+  plants?: string
+  works?: {
+    hedge_m: number; hedge_m3: number; ponds: number; pond_m3: number; farm_ha: number; bank_ha: number; brook_m: number
+    /** How many times more living soils drink, and can hold. */
+    soils?: { rate: number; storage: number }
+    /** Of what is under water at the highest, the part in the wet woods, where it is meant to be. */
+    flooded_woods_ha?: number
+    /** With the neighbours: all the land it was done on. */
+    around_km2?: number
   }
+  /** What it takes off the highest flow at each river gauge: 0.2 is a fifth. */
+  less?: { name: string; river: string | null; km2: number; less: number }[]
+  /** The same of how high the water stands in the small valleys, on average, and of the streets and houses it reaches. */
+  less_valleys?: number
+  less_built?: number
+  less_ha?: number
 }
 /** The water of one storm, as worked out. */
 export type StormWater = {
