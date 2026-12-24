@@ -6,10 +6,11 @@ import garamondLatin from '@fontsource-variable/eb-garamond/files/eb-garamond-la
 import garamondLatinExt from '@fontsource-variable/eb-garamond/files/eb-garamond-latin-ext-wght-normal.woff2?url'
 import { boundaryMask } from '@/map/layers/boundary'
 import { currentLocale } from '@/lib/locale'
+import { DETAIL_LAYER, DetailLayer } from '@/territories/maquette/detailLayer'
 import { groundTiles } from '@/territories/modelGround'
-import { MODEL_EXAGGERATION, VOLUME_EXAGGERATION, modelCamera, neighbourhood } from '@/territories/modelView'
+import { MODEL_EXAGGERATION, VOLUME_EXAGGERATION, modelCamera, neighbourhood, stretchAt } from '@/territories/modelView'
 import type { BBox } from '@/types'
-import type { ModelTerrain } from '@/types/territories'
+import type { DetailedModel, ModelTerrain } from '@/types/territories'
 
 /**
  * « La maquette de la commune »: the commune in relief, tilted like a model
@@ -22,7 +23,9 @@ import type { ModelTerrain } from '@/types/territories'
  * paper; far away the land fades into a soft haze.
  *
  * On a computer that can carry it, the woods and hedges stand on that relief
- * at their measured height (modelGround.ts), and the houses up close.
+ * at their measured height (modelGround.ts), and the houses up close. Once
+ * the commune's detailed model is built (Maquette::Build on the server), its
+ * own relief at 1 m, roofs and trees take over (maquette/detailLayer.ts).
  *
  * The relief is coarse (about 30 m, Providers::TerrainTiles, relayed by our
  * server) and exaggerated so a Belgian valley can be read at all: it is a
@@ -74,7 +77,7 @@ const SKY = '#cfdbe0'
 
 /** The layers of the maquette, bottom to top; labels go above the dossier. */
 export const MODEL_BASE_LAYERS = ['model-paper', 'model-woods', 'model-built', 'model-water', 'model-contours-minor', 'model-contours-major', 'model-waterways', 'model-lanes', 'model-roads', 'model-shade']
-export const MODEL_LABEL_LAYERS = ['model-buildings', 'model-neighbours', 'model-villages']
+export const MODEL_LABEL_LAYERS = [DETAIL_LAYER, 'model-buildings', 'model-neighbours', 'model-villages']
 /** The territory's own layers the maquette restyles (layers.ts). */
 const VEIL = 'territory-focus-mask'
 const CASING = 'territory-commune-casing'
@@ -121,13 +124,14 @@ function inside(boundary: MultiPolygon | Polygon): ExpressionSpecification {
   return ['within', boundary as never] as ExpressionSpecification
 }
 
-function install(map: MapLibreMap, terrain: ModelTerrain, boundary: MultiPolygon, bbox: BBox) {
+function install(map: MapLibreMap, terrain: ModelTerrain, detail: DetailedModel | null, boundary: MultiPolygon, bbox: BBox) {
   const volumes = standsVolumes()
+  const tiles = detail?.tiles ?? null
   const before = map.getLayer('boundary-mask') ? 'boundary-mask' : undefined
   if (!map.getSource(DEM_SOURCE)) {
-    const raster = { type: 'raster-dem' as const, ...groundTiles(volumes ? terrain : { ...terrain, canopy: null }, boundary), tileSize: 256, encoding: terrain.encoding }
+    const raster = { type: 'raster-dem' as const, ...groundTiles(volumes ? terrain : { ...terrain, canopy: null }, tiles ? { tiles: tiles.replace('{kind}', 'ground'), level: detail?.level ?? 0 } : null, boundary), tileSize: 256, encoding: terrain.encoding }
     map.setFontFaces({ ...map.getFontFaces(), ...FONT_FACES })
-    map.addSource(DEM_SOURCE, { ...raster, attribution: [terrain.attribution, volumes && terrain.canopy?.attribution].filter(Boolean).join(' | ') })
+    map.addSource(DEM_SOURCE, { ...raster, attribution: [terrain.attribution, volumes && terrain.canopy?.attribution, detail?.attribution].filter(Boolean).join(' | ') })
     // MapLibre advises a second source for the shading, so both stay sharp.
     map.addSource(SHADE_SOURCE, raster)
     map.addSource(CONTOUR_SOURCE, {
@@ -174,14 +178,17 @@ function install(map: MapLibreMap, terrain: ModelTerrain, boundary: MultiPolygon
       'hillshade-accent-color': PAPER_SHADOW, 'hillshade-illumination-direction': 315,
     } }, before)
 
-    // Up close, the houses stand as plain card blocks.
-    if (volumes) map.addLayer({ id: 'model-buildings', type: 'fill-extrusion', source: BASEMAP_SOURCE, 'source-layer': 'building', minzoom: 13,
+    // Up close, every house under its own roof and every tree at its height;
+    // without the detailed model, plain card blocks.
+    const under = map.getLayer('territory-basin-rank') ? 'territory-basin-rank' : undefined
+    if (volumes && tiles) map.addLayer(new DetailLayer({ tiles, bbox, level: detail?.level ?? 0, stretch: () => stretchAt(map.getZoom()) }), under)
+    else if (volumes) map.addLayer({ id: 'model-buildings', type: 'fill-extrusion', source: BASEMAP_SOURCE, 'source-layer': 'building', minzoom: 13,
       filter: ['!=', ['get', 'hide_3d'], true],
       paint: {
         'fill-extrusion-color': CARD, 'fill-extrusion-opacity': ['interpolate', ['linear'], ['zoom'], 13, 0, 13.6, 0.95],
         'fill-extrusion-height': ['*', ['coalesce', ['get', 'render_height'], 5], VOLUME_EXAGGERATION],
         'fill-extrusion-base': ['*', ['coalesce', ['get', 'render_min_height'], 0], VOLUME_EXAGGERATION],
-      } }, map.getLayer('territory-basin-rank') ? 'territory-basin-rank' : undefined)
+      } }, under)
 
     // Names above everything: neighbours in small capitals on the paper,
     // the commune's villages in white on the photo.
@@ -202,8 +209,7 @@ function install(map: MapLibreMap, terrain: ModelTerrain, boundary: MultiPolygon
         // Beside a sub-basin's number rather than over it.
         'text-variable-anchor': ['center', 'top', 'bottom', 'left', 'right'], 'text-radial-offset': 0.9,
       },
-      paint: { 'text-color': '#ffffff', 'text-halo-color': 'rgba(26, 26, 26, 0.8)', 'text-halo-width': 1.8, 'text-halo-blur': 1.2 } },
-    map.getLayer('territory-basin-rank') ? 'territory-basin-rank' : undefined)
+      paint: { 'text-color': '#ffffff', 'text-halo-color': 'rgba(26, 26, 26, 0.8)', 'text-halo-width': 1.8, 'text-halo-blur': 1.2 } }, under)
   } else {
     ;(map.getSource(OUTSIDE_SOURCE) as GeoJSONSource).setData(boundaryMask(boundary))
   }
@@ -211,13 +217,26 @@ function install(map: MapLibreMap, terrain: ModelTerrain, boundary: MultiPolygon
 }
 
 /**
+ * The closer, the truer the relief (stretchAt). MapLibre has no expression
+ * for it, and setTerrain would load the whole relief again.
+ */
+function easeRelief({ target: map }: { target: MapLibreMap }) {
+  const { terrain } = map
+  if (!terrain) return
+  terrain.exaggeration = stretchAt(map.getZoom()).relief
+  // Its own copy, for where a click falls on the land.
+  ;(terrain.coverage as unknown as { exaggeration: number }).exaggeration = terrain.exaggeration
+}
+
+/**
  * Turns the maquette on (relief, paper around, names, haze, tilted camera)
  * or off (the flat map of the dossier, as before). Idempotent.
  */
-export function setCommuneModel(map: MapLibreMap, on: boolean, terrain: ModelTerrain | null, boundary: MultiPolygon | null, bbox: BBox, animate = true) {
+export function setCommuneModel(map: MapLibreMap, on: boolean, terrain: ModelTerrain | null, detail: DetailedModel | null, boundary: MultiPolygon | null, bbox: BBox, animate = true) {
   if (on && terrain && boundary) {
-    install(map, terrain, boundary, bbox)
-    map.setTerrain({ source: DEM_SOURCE, exaggeration: MODEL_EXAGGERATION })
+    install(map, terrain, detail, boundary, bbox)
+    map.setTerrain({ source: DEM_SOURCE, exaggeration: detail?.tiles ? stretchAt(map.getZoom()).relief : MODEL_EXAGGERATION })
+    if (detail?.tiles) map.on('zoom', easeRelief)
     map.setSky({
       'sky-color': SKY, 'horizon-color': HAZE, 'fog-color': HAZE,
       'sky-horizon-blend': 0.7, 'horizon-fog-blend': 0.8, 'fog-ground-blend': 0.55, 'atmosphere-blend': 0,
@@ -243,6 +262,7 @@ export function setCommuneModel(map: MapLibreMap, on: boolean, terrain: ModelTer
     map.easeTo({ ...camera, pitch: MODEL_PITCH, bearing: MODEL_BEARING, duration: animate ? 1400 : 0 })
     return
   }
+  map.off('zoom', easeRelief)
   if (map.getTerrain()) map.setTerrain(null)
   for (const id of [...MODEL_BASE_LAYERS, ...MODEL_LABEL_LAYERS]) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', 'none')
   if (map.getLayer(VEIL)) map.setLayoutProperty(VEIL, 'visibility', 'visible')

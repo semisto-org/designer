@@ -146,12 +146,28 @@ export type TerritoryShowProps = {
   summary: NotebookSummary
   /** The relief of the « maquette » (Providers::TerrainTiles), null when off. */
   modelTerrain: ModelTerrain | null
+  detailedModel: DetailedModel | null
 }
 
 /** Elevation tiles relayed by the server, for MapLibre's 3D terrain. */
 export type ModelTerrain = { tiles: string; encoding: 'terrarium' | 'mapbox'; maxZoom: number; attribution: string; canopy: ModelCanopy | null }
 /** Heights of the trees as grey tiles, one level per metre. */
 export type ModelCanopy = { tiles: string; minZoom: number; maxZoom: number; attribution: string }
+
+/** The commune's own detailed model (Maquette::Status): `tiles` once built, even while it is being updated. */
+export type DetailedModel = {
+  status: 'none' | 'queued' | 'waiting' | 'running' | 'interrupted' | 'failed' | 'ready'
+  step?: 'survey' | 'photos' | 'ground' | 'buildings' | 'trees'
+  progress?: number
+  tiles?: string
+  /** The commune's middle height, metres. */
+  level?: number
+  attribution?: string
+  built_at?: string
+  buildings?: number
+  measured?: number
+  trees?: number
+}
 
 export type VerificationCounts = { waiting: number; toVisit: number; unassigned: number; confirmed: number; seen: number; desk: number }
 

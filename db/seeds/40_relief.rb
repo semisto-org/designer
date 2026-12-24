@@ -43,6 +43,33 @@ if (wallonia = Region.find_by(key: "wallonia"))
         "90" => { "label" => "Feuillus (≤ 3 m)", "rate" => 30, "storage" => 60, "color" => "#78aa5a", "kind" => "forest" }
       }
     },
+    # What a commune's detailed model is built from (Maquette::Build): the
+    # LiDAR survey at 1 m, published whole by province (CC BY 4.0), the
+    # official footprints (PICC) and the aerial photos: summer for the
+    # colours, early spring to tell the evergreens.
+    "model" => {
+      "srid" => 3812,
+      "cell_offset" => 0.5,
+      "survey" => {
+        "areas" => { "url" => "#{spw}/LIMITES/LIMITES_ADMINISTRATIVES/MapServer/1", "field" => "NAMEFRE" },
+        "archives" => {
+          "Province du Brabant wallon" => "BRABANT_WALLON", "Province de Hainaut" => "HAINAUT", "Province de Liège" => "LIEGE",
+          "Province de Luxembourg" => "LUXEMBOURG", "Province de Namur" => "NAMUR"
+        }.transform_values do |province|
+          files = "https://geoservices.wallonie.be/geotraitement/spwdatadownload/results"
+          {
+            "terrain" => "#{files}/fe13bc84-e371-46ca-9632-8ad4139f1ee5/RELIEF_WALLONIE_MNT_1M_2021_2022_GEOTIFF_3812_PROV_#{province}.zip",
+            "surface" => "#{files}/e82665e2-4f89-4b7b-87a0-e77a4d4d9c5b/RELIEF_WALLONIE_MNS_1M_2021_2022_GEOTIFF_3812_PROV_#{province}.zip"
+          }
+        end
+      },
+      "buildings" => { "url" => "#{spw}/TOPOGRAPHIE/PICC_VDIFF/MapServer/11", "kind_field" => "NATUR_CODE" },
+      "photos" => {
+        "summer" => [ "#{spw}/IMAGERIE/ORTHO_2025_ETE/MapServer", "#{spw}/IMAGERIE/ORTHO_2023_ETE/MapServer", "#{spw}/IMAGERIE/ORTHO_2022_ETE/MapServer" ],
+        "spring" => [ "#{spw}/IMAGERIE/ORTHO_2026_PRINTEMPS/MapServer", "#{spw}/IMAGERIE/ORTHO_2025_PRINTEMPS/MapServer" ]
+      },
+      "attribution" => "© SPW : LiDAR 2021-2022, PICC, orthophotos 2025-2026"
+    },
     "hydrology" => {
       # Belgian mean annual rainfall is ~850 mm (IRM normals 1991-2020 range
       # from ~750 mm in the north to >1,200 mm in the Ardennes).

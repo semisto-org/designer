@@ -683,6 +683,11 @@ Rails.application.routes.draw do
       get :works
       get "works/sheets", action: :work_sheets, as: :work_sheets
     end
+    # The commune's detailed model: built on demand, read tile by tile.
+    resource :model, only: %i[show create], controller: "territories/models" do
+      get ":kind/:z/:x/:y", action: :tile, on: :member, as: :tile,
+          constraints: { kind: /ground|buildings|trees/, z: /\d+/, x: /\d+/, y: /\d+/ }
+    end
     resources :items, only: %i[create update destroy], controller: "territories/items" do
       member do
         post :accept

@@ -59,7 +59,8 @@ class TerritoriesController < ApplicationController
       relief: Relief::TerritoryRelief.new(@territory).state,
       verification: TerritoryConfirmations.new(@territory).counts,
       summary: TerritoryNotebook.new(@territory).summary,
-      modelTerrain: model_terrain
+      modelTerrain: model_terrain,
+      detailedModel: Maquette::Status.new(@territory).as_json
     }
   end
 

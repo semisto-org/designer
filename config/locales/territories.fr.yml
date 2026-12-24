@@ -86,6 +86,7 @@ fr:
         no_body: "aucune"
     nav: "Territoires"
     errors:
+      model_unavailable: "La région de cette commune ne publie pas de relevé assez fin pour une maquette détaillée."
       module_off: "Le module « Territoire » n'est pas attribué à cette équipe. Semisto peut l'activer pour vous."
       archived: "Ce territoire est archivé : il reste lisible, mais ne se modifie plus."
       communes_unavailable: "La recherche de communes ne répond pas pour l'instant. Réessayez dans quelques minutes."
@@ -195,6 +196,7 @@ fr:
         model: "Maquette"
         canopy_source: "Arbres : Meta et WRI (CC BY 4.0)"
         note: "Relief exagéré ×%{factor}. Autour, les courbes et les cours d'eau montrent d'où vient l'eau et où elle va : allez la suivre sur place."
+        note_detailed: "Relief exagéré, ×%{far} de loin et ×%{near} de près. Suivez une pente jusqu'à l'eau, puis allez la parcourir à pied."
       relief:
         queued: "Relief de la commune : en file d'attente, pour les bassins versants calculés par votre IA."
         running: "Relief de la commune : téléchargement en cours (%{progress} %)."
@@ -662,6 +664,28 @@ fr:
       footer: "Carnet du territoire · document de travail, ne pas diffuser"
 
 
+    detailed:
+      offer: "Maquette détaillée : le relief au mètre, chaque maison sous son vrai toit, chaque arbre à sa hauteur, d'après le relevé LiDAR de la région. Comptez quelques heures la première fois ; elle est ensuite gardée et s'ouvre aussitôt."
+      build: "Construire la maquette détaillée"
+      again: "Relancer la construction"
+      update: "Mettre à jour"
+      show: "Voir la nouvelle maquette"
+      progress: "Avancement de la construction"
+      leave: "Vous pouvez fermer la page : la construction continue."
+      queued: "En file d'attente : la construction commence dans un instant, ou après celle d'une autre commune."
+      waiting: "Une source n'a pas répondu. La construction reprendra d'elle-même."
+      running: "Construction en cours."
+      steps:
+        survey: "Lecture du relevé LiDAR de la région. C'est l'étape la plus longue."
+        photos: "Lecture des photos aériennes, pour les couleurs."
+        ground: "Mise en forme du relief au mètre."
+        buildings: "Pose des toits, maison par maison."
+        trees: "Repérage des arbres, un par un."
+      interrupted: "La construction s'est arrêtée en route. Elle reprendra d'elle-même dans quelques minutes."
+      failed: "La construction n'a pas abouti. Relancez-la ; si cela se répète, dites-le-nous par « Un retour ? »."
+      fresh: "La maquette détaillée est prête : %{buildings} bâtiments, %{trees} arbres."
+      built: "Maquette détaillée du %{date} : %{buildings} bâtiments, %{trees} arbres."
+
     legend:
       title: "Légende"
       commune: "Limite de la commune"
@@ -678,6 +702,10 @@ fr:
       marker_actor: "Confirmé par un acteur"
       marker_site: "Vu sur place"
       leads_title: "Pistes d'aménagement"
+      truth_title: "Ce qui est vrai dans la maquette"
+      truth_measured: "Mesuré : le relief, la forme et la hauteur des toits, la place, la hauteur et la largeur des arbres (relevé LiDAR)."
+      truth_seen: "Vu du ciel : les couleurs des toits et des feuillages."
+      truth_invented: "Inventé : les façades, les fenêtres et la forme des branches. Sur place, vous verrez les vraies."
 
     summary:
       title: "En bref"

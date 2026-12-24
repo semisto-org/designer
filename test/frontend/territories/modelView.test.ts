@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { gradePhoto, modelCamera, neighbourhood, raiseGround, summerPhoto, tilePixel } from '../../../app/frontend/territories/modelView.ts'
+import { MODEL_EXAGGERATION, NEAR_EXAGGERATION, VOLUME_EXAGGERATION, gradePhoto, gradeRoof, layFineGround, modelCamera, neighbourhood, raiseGround, stretchAt, summerPhoto, tilePixel } from '../../../app/frontend/territories/modelView.ts'
 
 test('the maquette opens on the latest whole summer photo', () => {
   assert.equal(summerPhoto([
@@ -70,15 +70,44 @@ test('trees stand on the relief, less stretched than it', () => {
   const relief = new Uint8ClampedArray([1, 2, 3, 4].flatMap(() => [0, 100, 0, 255]))
   const canopy = new Uint8ClampedArray(16)
   canopy[0] = 25
-  raiseGround(relief, 2, { parts: 1, column: 0, row: 0 }, canopy)
+  const raised = raiseGround(relief, 2, 2, { parts: 1, column: 0, row: 0 }, canopy)
   // 25 m × 1.6 once MapLibre has stretched everything by 2.5.
-  assert.equal(relief[1] + relief[2] / 256, 116)
-  assert.deepEqual([...relief.slice(4, 8)], [0, 100, 0, 255])
+  assert.equal(raised[1] + raised[2] / 256, 116)
+  assert.deepEqual([...raised.slice(4, 8)], [0, 100, 0, 255])
 })
 
 test('closer than the relief goes, a tile is a smooth corner of its ancestor', () => {
   // West at 0 m, east at 200 m.
   const relief = new Uint8ClampedArray([0, 0, 0, 255, 0, 200, 0, 255, 0, 0, 0, 255, 0, 200, 0, 255])
-  raiseGround(relief, 2, { parts: 2, column: 0, row: 1 }, null)
-  assert.deepEqual([relief[1], relief[5]], [0, 50])
+  const corner = raiseGround(relief, 2, 2, { parts: 2, column: 0, row: 1 }, null)
+  assert.deepEqual([corner[1], corner[5]], [0, 50])
+  // The same into a finer picture: still smooth, from 0 to 200 m.
+  const finer = raiseGround(relief, 2, 4, { parts: 1, column: 0, row: 0 }, null)
+  assert.deepEqual([0, 1, 2, 3].map((i) => finer[i * 4 + 1]), [0, 50, 150, 200])
+})
+
+test('the fine relief takes over as much as its last four bits say', () => {
+  const height = (pixels: Uint8ClampedArray, i: number) => pixels[i] * 256 + pixels[i + 1] + pixels[i + 2] / 256 - 32768
+  const coarse = raiseGround(new Uint8ClampedArray([1, 2, 3].flatMap(() => [128, 100, 0, 255]).concat([128, 100, 0, 255])), 2, 2, { parts: 1, column: 0, row: 0 }, null, 90)
+  assert.equal(height(coarse, 0), 10)
+  // 104.5 m: all of it, about half of it, none of it.
+  layFineGround(coarse, new Uint8ClampedArray([128, 104, 128 + 15, 255, 128, 104, 128 + 8, 255, 128, 104, 128, 255, 128, 104, 128, 255]), null, 90)
+  assert.equal(height(coarse, 0), 14.5)
+  assert.ok(Math.abs(height(coarse, 4) - 12.4) < 0.01)
+  assert.equal(height(coarse, 8), 10)
+})
+
+test('the closer one comes, the truer the relief and what stands on it', () => {
+  assert.deepEqual(stretchAt(11), { relief: MODEL_EXAGGERATION, volume: VOLUME_EXAGGERATION })
+  assert.ok(Math.abs(stretchAt(17).relief - NEAR_EXAGGERATION) < 1e-9)
+  assert.ok(stretchAt(14).relief < MODEL_EXAGGERATION && stretchAt(14).relief > NEAR_EXAGGERATION)
+})
+
+test('a roof keeps the red of its tiles, never a green', () => {
+  const tiles = new Uint8ClampedArray([150, 95, 80, 255])
+  const mossy = new Uint8ClampedArray([90, 110, 90, 255])
+  gradeRoof(tiles)
+  gradeRoof(mossy)
+  assert.ok(tiles[0] > tiles[1] + 40)
+  assert.ok(Math.abs(mossy[1] - mossy[0]) < 4)
 })

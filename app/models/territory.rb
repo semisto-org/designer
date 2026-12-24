@@ -25,6 +25,8 @@ class Territory < ApplicationRecord
   has_one :terrain, -> { where(detail_key: nil) }, class_name: "MapTerrain", dependent: :destroy
   # Fine windows at 5 m around the places an AI reads closely (Relief::DetailWindow).
   has_many :detail_terrains, -> { where.not(detail_key: nil) }, class_name: "MapTerrain", dependent: :destroy
+  # The commune's detailed model, built on demand (Maquette::Build).
+  has_one :model, class_name: "TerritoryModel", dependent: :destroy
 
   normalizes :name, with: ->(n) { n.to_s.squish }
   validates :name, presence: true, length: { maximum: NAME_MAX_LENGTH }

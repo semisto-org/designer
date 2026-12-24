@@ -233,6 +233,14 @@ Any editor of a map imports their own orthophoto from **Couches → Vues drone �
 - **Duration**: a few minutes for 1 GB, one to two hours for several GB. Each conversion step is stopped after 4 hours.
 - An abandoned upload is cleaned up after 3 days (`McpUploadPurgeJob`): the view fails with « envoi expiré ».
 
+### Detailed model of a commune (« Territoire »)
+
+« Construire la maquette détaillée » (`TerritoryModelJob`, one commune at a time on the server) reads the region's LiDAR survey from its public archives, then stores one file per commune in file storage and serves it tile by tile.
+
+- **Duration**: one to two hours the first time in Wallonia, nearly all of it spent reading the archives (they cannot be read in part); minutes for « Mettre à jour », as the commune's part of the survey is kept. A deployment stops a build: it starts again on its own, from the grids already kept.
+- **Working disk**: about 4 GB for a commune of 80 km², in the drone views' working folder (`AERIAL_WORK_DIR`), emptied at the end. Without the room, the build says it failed and the log gives the figures.
+- **Tools in the image**: `gdal-bin`, already there for the drone views.
+
 ### Views placed by Semisto (drone mission)
 
 No variable. After a drone mission (paid order: a « Mission drone commandée » e-mail arrives at `SEMISTO_CONTACT_EMAIL`), the team places the view on one of the customer's maps from **Demandes → Vues drone** (`/admin/drone-views`, `admin` accounts only). The customer then receives the « Votre vue drone est sur votre carte » e-mail. Tiles do not go through the server: the browser reads them straight from the host.
