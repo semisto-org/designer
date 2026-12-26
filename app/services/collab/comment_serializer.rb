@@ -16,6 +16,7 @@ module Collab
         # The message it answers, in a thread of the map's discussion.
         parentId: comment.parent_id,
         body: comment.body,
+        voice: comment.voice_json(Rails.application.routes.url_helpers.voice_map_comment_path(@map, comment)),
         author: author_json(comment),
         # The team's colleague wrote it, at the request of this member.
         agent: comment.by_agent? ? { id: comment.agent_id, name: comment.agent.name, requestedBy: comment.author.display_name } : nil,

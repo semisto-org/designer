@@ -23,6 +23,7 @@ import { ChatComposer, type ChatDraft } from './ChatComposer'
 import { tokenizeChat } from './cite'
 import { FormattedText } from './FormattedText'
 import { useChatHost } from './host'
+import { VoicePlayer } from './VoicePlayer'
 import { localeTag } from '@/lib/locale'
 
 export function ChatMessage({ comment, members, highlighted, editing, busy, onEdit, onCancelEdit, onSave, onRemove, onApplaud, onCheckOnSite, thread, onOpenThread }: {
@@ -108,6 +109,7 @@ export function ChatMessage({ comment, members, highlighted, editing, busy, onEd
           ))} />
         )}
 
+        {comment.voice && !editing && <VoicePlayer voice={comment.voice} onError={() => host.notify(t('collab.chat.voice.unplayable'), 'error')} />}
         {(others.length > 0 || comment.location || comment.photo) && !editing && (
           <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
             {others.map((feature) => (
@@ -172,7 +174,8 @@ export function ChatMessage({ comment, members, highlighted, editing, busy, onEd
               )}
               {ownActions && (
                 <span className={clsx('flex items-center gap-1', !revealed && 'max-md:hidden', ownActionsClass(revealed))}>
-                  {comment.canEdit && <IconButton size="sm" label={t('common.edit')} onClick={onEdit}><Pencil /></IconButton>}
+                  {/* What was said cannot be rewritten. */}
+                  {comment.canEdit && !comment.voice && <IconButton size="sm" label={t('common.edit')} onClick={onEdit}><Pencil /></IconButton>}
                   {comment.canDelete && <IconButton size="sm" tone="danger" label={t('common.delete')} onClick={onRemove}><Trash2 /></IconButton>}
                 </span>
               )}

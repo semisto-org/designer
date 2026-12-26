@@ -2,6 +2,7 @@ module CommentsHelper
   # Comment body for e-mail: escaped text, line breaks and formatting kept
   # (Collab::MessageFormat), @mentions in bold.
   def comment_body_html(comment)
+    return comment.excerpt(100) if comment.body.blank?
     handles = Collab::Mentions.handles(comment.mentioned_users).values
     return Collab::MessageFormat.html(comment.body) if handles.empty?
 
@@ -15,7 +16,7 @@ module CommentsHelper
   # the discussion; nil for a message of its own.
   def thread_context(message)
     first = message.parent or return
-    excerpt = first.deleted? ? t("collab.chat.thread.deleted") : Collab::MessageFormat.excerpt(first.body, 80)
+    excerpt = first.deleted? ? t("collab.chat.thread.deleted") : first.excerpt(80)
     t("comment_mailer.in_thread", author: first.author_name, excerpt:)
   end
 end

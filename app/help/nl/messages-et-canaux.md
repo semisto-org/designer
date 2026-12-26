@@ -68,6 +68,10 @@ Tik in het gesprek van een kaart of in een teamkanaal op **Antwoorden** onder ee
 
 Een antwoord verwittigt je zoals elk ander bericht van het gesprek. Wordt een bericht verwijderd waarop iemand geantwoord heeft, dan verdwijnen de woorden en blijft de draad.
 
+## Een spraakbericht versturen
+
+In het gesprek van een kaart of in een teamkanaal is de verzendknop een **microfoon** zolang je niets geschreven hebt. Tik erop, praat (hoogstens vijf minuten) en verstuur. De eerste keer vraagt je browser of je telefoon toegang tot de microfoon. Gesprekken met een klant en kanalen die je met een klant deelt, hebben nog geen spraakberichten.
+
 ## Vinden wat op je wacht
 
 Bovenaan de lijst houdt **Ongelezen** alleen de gesprekken over waar iets binnengekomen is, en **Voor jou** die waarin je vermeld bent. Een okerkleurig bolletje met een @ betekent dat iemand je bij naam roept.

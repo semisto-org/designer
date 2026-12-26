@@ -1,13 +1,15 @@
 import clsx from 'clsx'
 import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react'
 
-type Tone = 'neutral' | 'prune' | 'danger' | 'onDark'
+type Tone = 'neutral' | 'prune' | 'danger' | 'onDark' | 'solid'
 
 const tones: Record<Tone, string> = {
   neutral: 'text-loam-500 hover:bg-loam-100 hover:text-loam-900',
   prune: 'text-prune-700 hover:bg-prune-50',
   danger: 'text-loam-500 hover:bg-clay-50 hover:text-clay-700',
   onDark: 'text-white/80 hover:bg-white/10 hover:text-white',
+  /** The one thing to do where it stands (play a sound). */
+  solid: 'bg-prune-600 text-white hover:bg-prune-700',
 }
 
 /**

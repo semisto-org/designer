@@ -337,5 +337,6 @@ describe('a message of the map\'s discussion', () => {
   it('keeps its photo on the phone until it is sent', () => {
     expect(filesOf(message({ photo: 'file:///photos/a.jpg' }))).toEqual(['file:///photos/a.jpg'])
     expect(filesOf(message())).toEqual([])
+    expect(filesOf(message({ photo: 'file:///photos/a.jpg', voice: { file: 'file:///photos/b.m4a', seconds: 4, peaks: [] } }))).toEqual(['file:///photos/a.jpg', 'file:///photos/b.m4a'])
   })
 })

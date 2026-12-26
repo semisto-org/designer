@@ -231,12 +231,14 @@ const transport: Transport = {
       }), once(`${key}:photo`))
       photoId = photo.id
     }
-    const message = await api<ChatMessage>('POST', `/maps/${mapId}/comments`, {
-      comment: {
-        body: op.body, commentable_type: 'Map', commentable_id: mapId, feature_ids: featureIds, ...(op.parentId ? { parent_id: op.parentId } : {}),
-        ...(op.lng !== null && op.lat !== null ? { lng: op.lng, lat: op.lat } : {}), ...(photoId ? { map_photo_id: photoId } : {}),
-      },
-    }, once(key))
+    const about = {
+      body: op.body, commentable_type: 'Map', commentable_id: mapId, ...(op.parentId ? { parent_id: op.parentId } : {}),
+      ...(op.lng !== null && op.lat !== null ? { lng: op.lng, lat: op.lat } : {}), ...(photoId ? { map_photo_id: photoId } : {}),
+    }
+    // A spoken message cites nothing: its sound leaves in a form.
+    const message = op.voice
+      ? await api<ChatMessage>('POST', `/maps/${mapId}/comments`, form('comment', { ...about, voice: { uri: present(op.voice.file), name: 'voice.m4a', type: 'audio/mp4' } }), upload(key))
+      : await api<ChatMessage>('POST', `/maps/${mapId}/comments`, { comment: { ...about, feature_ids: featureIds } }, once(key))
     if (message?.id) chat.received(mapId, message)
   },
   async closeVisit(mapId, op, questionIds, key) {

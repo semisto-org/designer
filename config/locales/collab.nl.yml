@@ -155,6 +155,21 @@ nl:
       digest_hint: Een vermelding krijg je meteen; de andere berichten in één e-mail tien minuten later, als je ze niet gelezen hebt. Op een teamkaart krijgt het projectteam standaard alle berichten; de andere teamleden alleen hun vermeldingen, tenzij ze « Alle berichten » kiezen.
       offline: "Verbinding verbroken: de berichten komen terug zodra ze hersteld is."
       new_below: Nieuwe berichten
+      voice:
+        record: Spraakbericht
+        tip: "Spreek in plaats van te typen, tot %{minutes} minuten. De plek en de bestanden die je al toevoegde, gaan mee."
+        recording: Opname bezig
+        full: "%{minutes} minuten is het maximum: verstuur dit bericht en ga verder in een nieuw."
+        stopped: Opname gestopt, klaar om te versturen
+        discard: Spraakbericht weggooien
+        denied: De microfoon is niet toegankelijk. Sta ze voor deze site toe in je browser en probeer opnieuw.
+        unsupported: Deze browser kan geen geluid opnemen.
+        play: "Spraakbericht beluisteren (%{time})"
+        pause: Pauzeren
+        position: Positie in het spraakbericht
+        speed: Afspeelsnelheid
+        unplayable: Het spraakbericht kon niet worden afgespeeld. Probeer opnieuw.
+        excerpt: "Spraakbericht (%{time})"
       format:
         title: "Opmaak"
         tip: "Vet, cursief, lijsten, citaat. Je kunt ook **vet**, *cursief* of « - » aan het begin van een regel typen."
@@ -183,6 +198,7 @@ nl:
       error: Het bericht kon niet worden verstuurd.
       confirm_delete: Dit bericht verwijderen?
       errors:
+        voice: Dit spraakbericht kon niet worden gelezen. Neem het opnieuw op.
         thread_gone: "Dit bericht is net verwijderd: je kunt er niet meer op antwoorden."
         not_member: Dit gesprek is voorbehouden aan de leden van de kaart. Vraag de eigenaar om je toe te voegen.
     sharing:

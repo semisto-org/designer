@@ -68,6 +68,10 @@ Dans la discussion d'une carte ou un canal d'équipe, touche **Répondre** sous 
 
 Une réponse te prévient comme n'importe quel message de la discussion. Si on supprime un message auquel quelqu'un a répondu, ses mots disparaissent et le fil reste.
 
+## Envoyer un message vocal
+
+Dans la discussion d'une carte ou un canal d'équipe, le bouton d'envoi est un **micro** tant que tu n'as rien écrit. Touche-le, parle (cinq minutes au plus), puis envoie. La première fois, ton navigateur ou ton téléphone te demande l'accès au micro. Les discussions avec un client et les canaux partagés avec lui n'ont pas encore de messages vocaux.
+
 ## Trouver ce qui t'attend
 
 En haut de la liste, **Non lus** ne garde que les conversations où quelque chose est arrivé, et **Pour toi** celles où l'on t'a mentionné. Une pastille ocre avec un @ veut dire que quelqu'un t'appelle par ton nom.

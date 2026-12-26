@@ -7,13 +7,16 @@
 // element (those around oneself first), « @ » calls someone. A pin or a
 // cited element, tapped, shows it on the map.
 //
+// With nothing written, the send button is a microphone: a spoken message
+// leaves with the spot and the photo already joined (lib/voice.ts).
+//
 // A message's thread opens in the same sheet, over the discussion, which
 // stays mounted under it: its scroll and the message begun are kept.
 import * as Linking from 'expo-linking'
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import {
-  ActivityIndicator, Alert, BackHandler, FlatList, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View,
+  ActivityIndicator, Alert, BackHandler, FlatList, Keyboard, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View,
 } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { chat, useChat } from '@/lib/chat'
@@ -33,6 +36,7 @@ import type { Op } from '@/lib/outbox-core'
 import { takePhoto } from '@/lib/photos'
 import { compass } from '@/lib/terrain'
 import { canEdit, type Position } from '@/lib/types'
+import { useVoiceRecorder, voicePlayer } from '@/lib/voice'
 import { useMapBundle } from '@/state/useMapBundle'
 import { useOnline, useOutbox } from '@/state/sync'
 import { whereLabel } from '@/terrain/SheetContent'
@@ -40,6 +44,7 @@ import { Icon, type IconName } from '@/ui/Icon'
 import { KeyboardAvoid } from '@/ui/KeyboardAvoid'
 import { Body, Button, IconButton, MAX_FONT_SCALE, Notice } from '@/ui/kit'
 import { RemoteImage } from '@/ui/RemoteImage'
+import { VoiceNote, VoiceRecorderBar } from '@/ui/VoiceNote'
 import { colors, fonts, radius, shadows, space, touch, type } from '@/ui/theme'
 
 type Pending = Extract<Op, { type: 'chatMessage' }>
@@ -62,7 +67,7 @@ export default function ChatScreen() {
   // Shown while this screen is in front; hidden (not closed) when it goes.
   useFocusEffect(useCallback(() => {
     chat.show(mapId)
-    return () => chat.hide()
+    return () => { chat.hide(); voicePlayer.pause() }
   }, [mapId]))
 
   // Where one stands, for « à 12 m au nord » under each pin.
@@ -240,7 +245,7 @@ function MessageList({ messages, pending, focusId, threads, onOpenThread, firstI
         ? <MessageRow {...row} message={item.message} previous={item.previous} highlighted={item.message.id === highlight}
             thread={threads?.get(item.message.id)}
             onOpenThread={onOpenThread && (() => { haptics.select(); onOpenThread(item.message.id) })}
-            onSpot={(position) => onSpot(position, item.message.id)}
+            online={online} onSpot={(position) => onSpot(position, item.message.id)}
             onLongPress={item.message.canDelete ? () => onRemove(item.message) : undefined} />
         : <PendingRow op={item.op} online={online} />}
     />
@@ -259,8 +264,8 @@ function EmptyChat() {
   )
 }
 
-function MessageRow({ mapId, message, previous, handles, me, highlighted, thread, onOpenThread, onFeature, onSpot, onPhoto, onDocument, onLongPress }: {
-  mapId: number; message: ChatMessage; previous?: ChatMessage; handles: string[]; me: Position | null; highlighted: boolean
+function MessageRow({ mapId, message, previous, handles, me, online, highlighted, thread, onOpenThread, onFeature, onSpot, onPhoto, onDocument, onLongPress }: {
+  mapId: number; message: ChatMessage; previous?: ChatMessage; handles: string[]; me: Position | null; online: boolean; highlighted: boolean
   onFeature: (id: number) => void; onSpot: (position: Position) => void; onPhoto: (photoId: number) => void
   onDocument: (document: ChatDocument) => void; onLongPress?: () => void
   /** Its answers, when it has some; `onOpenThread` is absent inside a thread. */
@@ -301,6 +306,7 @@ function MessageRow({ mapId, message, previous, handles, me, highlighted, thread
             <Text style={s.time}>  {message.agent ? `${t('mobile.chat.by_agent', { name: message.agent.requestedBy })} · ` : ''}{formatTime(message.createdAt)}{message.editedAt ? ` · ${t('mobile.chat.edited')}` : ''}</Text>
           </Text>
         )}
+        {message.voice && <VoiceNote id={`m${message.id}`} sound={message.voice} seconds={message.voice.seconds} peaks={message.voice.peaks} online={online} />}
         <FormattedMessage body={message.body} render={(text) => tokenizeChat(text, handles, features).map((token, i) => {
           if (token.kind === 'mention') return <Text key={i} style={s.mention}>{token.value}</Text>
           if (token.kind === 'feature' && token.id) return <Text key={i} style={s.cited} onPress={() => onFeature(token.id)} accessibilityRole="link">{token.value}</Text>
@@ -378,6 +384,7 @@ function PendingRow({ op, online }: { op: Pending; online: boolean }) {
         {t('mobile.chat.you')}
         <Text style={s.time}>  {op.error ? t('mobile.chat.refused') : online ? t('mobile.chat.sending') : t('mobile.chat.waiting')}</Text>
       </Text>
+      {op.voice && <VoiceNote id={op.id} sound={{ file: op.voice.file }} seconds={op.voice.seconds} peaks={op.voice.peaks} online={online} />}
       <FormattedMessage body={op.body} render={(text) => text} />
       {op.photo && <RemoteImage local={op.photo} style={s.photo} />}
       {op.lng !== null && <View style={s.chips}><PointChip icon="point" label={t('mobile.chat.pinned')} /></View>}
@@ -397,6 +404,8 @@ function FormattedMessage({ body, render }: { body: string; render: (text: strin
   const inline = (spans: Span[]) => spans.map((span, i) => (
     <Text key={i} style={span.marks.map((mark) => s[mark])}>{span.marks.includes('code') ? span.text : render(span.text)}</Text>
   ))
+  // A spoken message has no words.
+  if (!body) return null
   return (
     <View style={s.blocks}>
       {blocks.map((block, i) => {
@@ -508,14 +517,17 @@ function Composer({ mapId, parentId, members, citables, me, canPhoto, bottomInse
     if (!pin && taken.position) setPin({ position: taken.position, accuracy: null })
   }
 
+  /** The spot and the photo that leave with the message. */
+  const joined = () => ({
+    lng: pin?.position[0] ?? null, lat: pin?.position[1] ?? null,
+    photo: shot?.file ?? null, takenAt: shot?.takenAt ?? null, heading: shot?.heading ?? null,
+  })
+
   const send = () => {
     const body = text.trim()
     if (!body) return
-    const at = pin?.position ?? null
     outbox.add({
-      type: 'chatMessage', mapId, body, featureIds: citedIds(body, cited.current),
-      lng: at?.[0] ?? null, lat: at?.[1] ?? null,
-      photo: shot?.file ?? null, takenAt: shot?.takenAt ?? null, heading: shot?.heading ?? null, parentId,
+      type: 'chatMessage', mapId, body, featureIds: citedIds(body, cited.current), ...joined(), parentId,
     })
     haptics.tap()
     setText('')
@@ -523,6 +535,18 @@ function Composer({ mapId, parentId, members, citables, me, canPhoto, bottomInse
     setPin(null)
     setShot(null)
     cited.current = new Map()
+  }
+
+  const recorder = useVoiceRecorder((reason) => Alert.alert(t(`mobile.chat.voice.${reason}`)))
+
+  // The text begun stays in the box: what was said is a message of its own.
+  const sendVoice = async () => {
+    const voice = await recorder.finish()
+    if (!voice) return
+    outbox.add({ type: 'chatMessage', mapId, body: '', featureIds: [], ...joined(), parentId, voice })
+    haptics.tap()
+    setPin(null)
+    setShot(null)
   }
 
   const placeholder = t(parentId ? 'mobile.chat.thread_placeholder' : 'mobile.chat.placeholder')
@@ -555,13 +579,15 @@ function Composer({ mapId, parentId, members, citables, me, canPhoto, bottomInse
       <View style={s.tools}>
         <PointChip icon={locating ? 'sending' : 'point'} label={pinLabel} active={!!pin} onPress={() => void pinHere()} />
         {canPhoto && <PointChip icon="photo" label={shot ? t('mobile.chat.photo_ready') : t('mobile.chat.photo')} active={!!shot} onPress={() => void photo()} />}
-        <Pressable onPress={() => { haptics.select(); setFormatting(!formatting) }} accessibilityRole="button" accessibilityLabel={t('mobile.chat.format.title')}
-          accessibilityState={{ expanded: formatting }} hitSlop={4} style={({ pressed }) => [s.chip, formatting && s.chipActive, pressed && { opacity: 0.8 }]}>
-          <Icon name="format" size={18} color={formatting ? colors.white : colors.prune700} />
-        </Pressable>
+        {recorder.state === 'idle' && (
+          <Pressable onPress={() => { haptics.select(); setFormatting(!formatting) }} accessibilityRole="button" accessibilityLabel={t('mobile.chat.format.title')}
+            accessibilityState={{ expanded: formatting }} hitSlop={4} style={({ pressed }) => [s.chip, formatting && s.chipActive, pressed && { opacity: 0.8 }]}>
+            <Icon name="format" size={18} color={formatting ? colors.white : colors.prune700} />
+          </Pressable>
+        )}
         {!me && !pin && <Text style={s.meta} maxFontSizeMultiplier={MAX_FONT_SCALE}>{t('mobile.chat.tools_hint')}</Text>}
       </View>
-      {formatting && (
+      {formatting && recorder.state === 'idle' && (
         <View style={s.formatBar} accessibilityRole="toolbar" accessibilityLabel={t('mobile.chat.format.title')}>
           <FormatButton icon="bold" label={t('mobile.chat.format.bold')} onPress={() => applyFormat((field) => toggleMark(field, '**'))} />
           <FormatButton icon="italic" label={t('mobile.chat.format.italic')} onPress={() => applyFormat((field) => toggleMark(field, '*'))} />
@@ -571,17 +597,24 @@ function Composer({ mapId, parentId, members, citables, me, canPhoto, bottomInse
           <FormatButton icon="quote" label={t('mobile.chat.format.quote')} onPress={() => applyFormat((field) => toggleLines(field, 'quote'))} />
         </View>
       )}
-      <View style={s.inputRow}>
+      {recorder.state !== 'idle' && <VoiceRecorderBar recorder={recorder} onSend={() => void sendVoice()} />}
+      <View style={recorder.state === 'idle' ? s.inputRow : s.hidden}>
         <TextInput ref={input} value={text} multiline maxLength={MAX_LENGTH}
           onChangeText={onType} selection={placed}
           onSelectionChange={(e) => { selection.current = e.nativeEvent.selection; setCursor(e.nativeEvent.selection.end); setPlaced(undefined) }}
           placeholder={placeholder} placeholderTextColor={colors.loam400} maxFontSizeMultiplier={MAX_FONT_SCALE}
           style={s.input} accessibilityLabel={placeholder} />
-        <Pressable onPress={send} disabled={!text.trim()} accessibilityRole="button" accessibilityLabel={t('mobile.chat.send')}
-          accessibilityState={{ disabled: !text.trim() }}
-          style={({ pressed }) => [s.send, !text.trim() && s.sendOff, pressed && { transform: [{ scale: 0.96 }] }]}>
-          <Icon name="send" color={text.trim() ? colors.white : colors.loam500} />
-        </Pressable>
+        {text.trim() ? (
+          <Pressable onPress={send} accessibilityRole="button" accessibilityLabel={t('mobile.chat.send')}
+            style={({ pressed }) => [s.send, pressed && { transform: [{ scale: 0.96 }] }]}>
+            <Icon name="send" color={colors.white} />
+          </Pressable>
+        ) : (
+          <Pressable onPress={() => { haptics.tap(); Keyboard.dismiss(); void recorder.start() }} accessibilityRole="button" accessibilityLabel={t('mobile.chat.voice.record')}
+            style={({ pressed }) => [s.send, s.microphone, pressed && { transform: [{ scale: 0.96 }] }]}>
+            <Icon name="sound" color={colors.prune700} />
+          </Pressable>
+        )}
       </View>
     </View>
   )
@@ -669,5 +702,5 @@ const s = StyleSheet.create({
     backgroundColor: colors.white, paddingHorizontal: space.md, paddingTop: 12, paddingBottom: 12, fontSize: 16, fontFamily: fonts.body, color: colors.loam900,
   },
   send: { width: touch.min, height: touch.min, borderRadius: touch.min / 2, backgroundColor: colors.prune600, alignItems: 'center', justifyContent: 'center' },
-  sendOff: { backgroundColor: colors.loam100 },
+  microphone: { backgroundColor: colors.prune50, borderWidth: 1, borderColor: colors.prune200 },
 })

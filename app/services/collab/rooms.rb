@@ -99,11 +99,9 @@ module Collab
       def room_json(item, last)
         {
           unread: item&.unread || 0, mentions: item&.mentions || 0,
-          last: last && { author: last.author_name, mine: last.written_by?(@user), body: excerpt(last), at: last.created_at.iso8601 }
+          last: last && { author: last.author_name, mine: last.written_by?(@user), body: last.excerpt(EXCERPT), at: last.created_at.iso8601 }
         }
       end
-
-      def excerpt(message) = message.respond_to?(:excerpt) ? message.excerpt(EXCERPT) : MessageFormat.excerpt(message.body, EXCERPT)
 
       # When a project was last spoken in, on either side.
       def last_spoken(room)

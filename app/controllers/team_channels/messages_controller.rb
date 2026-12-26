@@ -3,9 +3,10 @@
 module TeamChannels
   class MessagesController < ApplicationController
     include TeamChannelScoped
+    include VoicedMessages
 
     before_action :set_channel
-    before_action :set_message, only: %i[show update destroy]
+    before_action :set_message, only: %i[show update destroy voice]
     before_action :require_open_channel!, only: %i[create update]
 
     def index
@@ -29,11 +30,15 @@ module TeamChannels
       render json: message_serializer.call(@message)
     end
 
+    # The sound of a spoken message.
+    def voice = serve_voice(@message)
+
     def create
       parent_id = params.require(:comment)[:parent_id].presence
       parent = @channel.messages.shown.find_by(id: parent_id) if parent_id
       return render(json: { message: t("collab.chat.errors.thread_gone") }, status: :unprocessable_entity) if parent_id && !parent
       message = @channel.messages.new(author: Current.user, body: body_param, parent:)
+      return unless take_voice(message)
       return render_errors(message) unless message.save
       render json: message_serializer.call(message), status: :created
     end
