@@ -8,10 +8,13 @@ module Collab
     end
 
     def call(comment)
+      return MessagePlaceholder.new(comment).as_json if comment.deleted?
       applauses = comment.applauses.to_a
       names = comment.chat? ? chat_handles : handles
       {
         id: comment.id,
+        # The message it answers, in a thread of the map's discussion.
+        parentId: comment.parent_id,
         body: comment.body,
         author: author_json(comment),
         # The team's colleague wrote it, at the request of this member.

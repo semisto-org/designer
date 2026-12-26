@@ -1,6 +1,7 @@
 <p><%= t(".intro", count: @comments.size, channel: @channel.name, team: @channel.organization.name) %></p>
 <% @comments.each do |comment| %>
   <p style="margin:16px 0 4px;color:#6b6257;font-size:13px"><strong style="color:#332d25"><%= comment.author_name %></strong> · <%= l(comment.created_at.in_time_zone("Europe/Brussels"), format: :short) %></p>
+  <% if thread_context(comment) %><p style="margin:0 0 4px;color:#6b6257;font-size:13px"><%= thread_context(comment) %></p><% end %>
   <blockquote style="margin:0;padding:4px 16px;border-left:3px solid #b4acce;color:#332d25">
     <%= comment_body_html(comment) %>
   </blockquote>

@@ -62,6 +62,12 @@ La personne qui a créé un canal, ou un administrateur de l'équipe qui en fait
 
 Un canal n'a pas de terrain : on n'y cite pas d'élément et on n'y joint pas de photo. Pour parler d'un lieu, écris dans la discussion de son projet ; ce qui a été dit y reste attaché.
 
+## Répondre dans un fil
+
+Dans la discussion d'une carte ou un canal d'équipe, touche **Répondre** sous un message : son fil s'ouvre, et ta réponse reste avec lui au lieu de se perdre dans la suite. Sous le message, une pastille dit combien de réponses il a reçues et de qui, et combien sont nouvelles pour toi. La flèche en haut du fil te ramène à la discussion, là où tu en étais, avec le message que tu avais commencé.
+
+Une réponse te prévient comme n'importe quel message de la discussion. Si on supprime un message auquel quelqu'un a répondu, ses mots disparaissent et le fil reste.
+
 ## Trouver ce qui t'attend
 
 En haut de la liste, **Non lus** ne garde que les conversations où quelque chose est arrivé, et **Pour toi** celles où l'on t'a mentionné. Une pastille ocre avec un @ veut dire que quelqu'un t'appelle par ton nom.

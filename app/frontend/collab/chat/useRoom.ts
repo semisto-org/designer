@@ -6,6 +6,7 @@ import { cable } from '@/lib/cable'
 import { t } from '@/lib/i18n'
 import type { ChatLevel, CommentData, ThreadData } from '@/types/collab'
 import type { ChatDraft } from './ChatComposer'
+import { placeMessage, removeMessage } from './threads'
 
 /** A conversation: a map's discussion, its client channel (`id` is the map's too), or a channel of a team. */
 export type RoomRef = { type: 'map' | 'client' | 'channel'; id: number }
@@ -148,7 +149,7 @@ export function useRoom(room: RoomRef, { enabled = true, open, me, onError, onAr
       disconnected: () => setOffline(true),
       received: (message: Broadcast) => {
         if (message.type === 'delete') {
-          setThread((current) => current && { ...current, comments: current.comments.filter((c) => c.id !== message.id) })
+          setThread((current) => current && { ...current, comments: removeMessage(current.comments, message.id) })
           callbacks.current.onChanged?.()
           return
         }
@@ -156,9 +157,8 @@ export function useRoom(room: RoomRef, { enabled = true, open, me, onError, onAr
           let added = false
           setThread((current) => {
             if (!current) return current
-            const exists = current.comments.some((c) => c.id === comment.id)
-            added = !exists
-            return { ...current, comments: exists ? current.comments.map((c) => (c.id === comment.id ? comment : c)) : [...current.comments, comment] }
+            added = !current.comments.some((c) => c.id === comment.id)
+            return { ...current, comments: placeMessage(current.comments, comment) }
           })
           if (comment.author.id === me) return
           if (openRef.current) markRead()
@@ -176,14 +176,15 @@ export function useRoom(room: RoomRef, { enabled = true, open, me, onError, onAr
   return {
     thread, failed, offline, busy,
 
-    async post(draft: ChatDraft) {
+    /** `parentId`: the message it answers, in its thread. */
+    async post(draft: ChatDraft, parentId?: number) {
       setBusy(true)
       try {
         const comment = await api<CommentData>(base, {
           method: 'POST',
-          body: { comment: { ...endpoints(room).about, body: draft.body, ...(type === 'map' ? { feature_ids: draft.featureIds } : {}), ...(type === 'channel' ? {} : { lng: draft.location?.[0], lat: draft.location?.[1], map_photo_id: draft.photoId, map_document_id: draft.documentId }) } },
+          body: { comment: { ...endpoints(room).about, body: draft.body, ...(parentId ? { parent_id: parentId } : {}), ...(type === 'map' ? { feature_ids: draft.featureIds } : {}), ...(type === 'channel' ? {} : { lng: draft.location?.[0], lat: draft.location?.[1], map_photo_id: draft.photoId, map_document_id: draft.documentId }) } },
         })
-        setThread((current) => current && (current.comments.some((c) => c.id === comment.id) ? current : { ...current, comments: [...current.comments, comment] }))
+        setThread((current) => current && { ...current, comments: placeMessage(current.comments, comment) })
         callbacks.current.onChanged?.()
       } catch (error) {
         fail(error)
@@ -211,7 +212,9 @@ export function useRoom(room: RoomRef, { enabled = true, open, me, onError, onAr
       if (!(await confirmAction({ title: t('collab.chat.confirm_delete'), confirmLabel: t('common.delete'), tone: 'danger' }))) return
       try {
         await api(`${base}/${comment.id}`, { method: 'DELETE' })
-        setThread((current) => current && { ...current, comments: current.comments.filter((c) => c.id !== comment.id) })
+        // Answered in a thread, it leaves its place behind.
+        const left = threadRef.current?.comments.some((c) => c.parentId === comment.id) ? await api<CommentData>(`${base}/${comment.id}`).catch(() => null) : null
+        setThread((current) => current && { ...current, comments: left ? placeMessage(current.comments, left) : removeMessage(current.comments, comment.id) })
         callbacks.current.onChanged?.()
       } catch (error) {
         fail(error)

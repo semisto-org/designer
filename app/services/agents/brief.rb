@@ -50,7 +50,10 @@ module Agents
       end
 
       def earlier(comment)
-        comment.commentable.comments.visible.where(comments: { id: ...comment.id })
+        messages = comment.commentable.comments.visible.where(comments: { id: ...comment.id })
+        # Asked in a thread, she is told that thread.
+        messages = messages.where(id: comment.parent_id).or(messages.where(parent_id: comment.parent_id)) if comment.parent_id
+        messages
           .order(id: :desc).limit(THREAD_MESSAGES).includes(:author, :agent).to_a.reverse
           .map { |c| "[#{c.created_at.to_date.iso8601}] #{c.author_name}: #{c.body.truncate(MESSAGE_MAX)}" }.join("\n")
       end

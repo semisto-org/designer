@@ -74,10 +74,10 @@ module Mcp
             channel: { id: channel.id, name: channel.name, team: channel.organization.name, private: channel.restricted? },
             messages: page.reverse.map do |message|
               {
-                id: message.id, author: message.author_name, mine: message.written_by?(user), body: message.body,
+                id: message.id, in_reply_to: message.parent_id, author: message.author_name, mine: message.written_by?(user), body: message.body,
                 created_at: message.created_at.iso8601, edited: message.edited_at.present?,
                 unread: !message.written_by?(user) && (read.nil? || message.created_at > read)
-              }
+              }.compact
             end,
             open: channel.chat_open?,
             members: channel.chat_participants.order(:id).map(&:display_name),
@@ -119,6 +119,8 @@ module Mcp
         def message_json(comment, features, read)
           {
             id: comment.id,
+            # Answers this message, in a thread.
+            in_reply_to: comment.parent_id,
             author: comment.author_name,
             # Written by the team's AI colleague, at the request of a member.
             by_ai_colleague: comment.by_agent? || nil,

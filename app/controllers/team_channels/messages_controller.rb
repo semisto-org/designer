@@ -12,12 +12,13 @@ module TeamChannels
       last_read = CommentRead.find_by(user: Current.user, commentable: @channel)&.last_read_at
       payload = {
         commentable: { type: "TeamChannel", id: @channel.id, key: "channel:#{@channel.id}", title: @channel.name },
-        comments: @channel.messages.visible.chronological.includes(author: { avatar_attachment: :blob }).map { message_serializer.call(_1) },
+        comments: @channel.messages.shown.chronological.includes(author: { avatar_attachment: :blob }).map { message_serializer.call(_1) },
         subscribed: CommentSubscription.chat_subscribed?(Current.user, @channel),
         level: CommentSubscription.chat_level(Current.user, @channel),
         lastReadAt: last_read&.iso8601,
         members: message_serializer.mentionable,
         open: @channel.chat_open?,
+        threads: true,
         commentEmails: Current.user.comment_emails
       }
       CommentRead.mark!(Current.user, @channel) unless params[:peek].present?
@@ -29,7 +30,10 @@ module TeamChannels
     end
 
     def create
-      message = @channel.messages.new(author: Current.user, body: body_param)
+      parent_id = params.require(:comment)[:parent_id].presence
+      parent = @channel.messages.shown.find_by(id: parent_id) if parent_id
+      return render(json: { message: t("collab.chat.errors.thread_gone") }, status: :unprocessable_entity) if parent_id && !parent
+      message = @channel.messages.new(author: Current.user, body: body_param, parent:)
       return render_errors(message) unless message.save
       render json: message_serializer.call(message), status: :created
     end
@@ -63,7 +67,8 @@ module TeamChannels
 
     private
       def set_message
-        @message = @channel.messages.visible.find(params[:id])
+        messages = @channel.messages
+        @message = (action_name == "show" ? messages.shown : messages.visible).find(params[:id])
       end
 
       def body_param = params.require(:comment).permit(:body)[:body]

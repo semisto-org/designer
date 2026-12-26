@@ -60,14 +60,17 @@ export const ChatComposer = forwardRef<ChatComposerHandle, {
   initial?: string
   initialFeatures?: { id: number; name: string }[]
   submitLabel?: string
+  /** In place of the discussion's own (a thread). */
+  placeholder?: string
   busy?: boolean
   autoFocus?: boolean
   /** Editing a sent message: its text and citations only. */
   editOnly?: boolean
   onSubmit: (draft: ChatDraft) => Promise<void> | void
   onCancel?: () => void
-}>(function ChatComposer({ members, initial = '', initialFeatures = [], submitLabel, busy, autoFocus, editOnly, onSubmit, onCancel }, ref) {
+}>(function ChatComposer({ members, initial = '', initialFeatures = [], submitLabel, placeholder, busy, autoFocus, editOnly, onSubmit, onCancel }, ref) {
   const host = useChatHost()
+  const invitation = placeholder ?? host.placeholder
   const { mapId, notify } = host
   const wide = useMediaQuery('(min-width: 768px)')
   const [text, setText] = useState(initial)
@@ -234,8 +237,8 @@ export const ChatComposer = forwardRef<ChatComposerHandle, {
         value={text}
         autoFocus={autoFocus}
         maxLength={5000}
-        placeholder={host.placeholder}
-        aria-label={host.placeholder}
+        placeholder={invitation}
+        aria-label={invitation}
         aria-autocomplete="list"
         aria-controls={suggestions.length ? listId : undefined}
         aria-activedescendant={suggestions.length ? activeId : undefined}

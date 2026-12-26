@@ -109,4 +109,16 @@ class TeamChannelTest < ActiveJob::TestCase
     message.applaud!(@sam, false)
     assert_equal [ users(:michael).id ], message.applauded_by_ids
   end
+
+  test "answers stay in their channel; the digest says what they answer" do
+    first = @general.messages.create!(author: @nora, body: "Qui prend la visite de mardi ?")
+    answer = @general.messages.create!(author: @sam, body: "Moi", parent: first)
+    assert_equal [ answer ], first.replies.to_a
+    other = @team.team_channels.create!(name: "Pépinière", created_by: @nora)
+    assert_not other.messages.new(author: @sam, body: "Non", parent: first).valid?
+
+    mail = CommentMailer.channel_digest(@general, users(:michael), [ first.id, answer.id ])
+    assert_includes mail.text_part.body.decoded.force_encoding("UTF-8"), "en réponse à #{@nora.display_name} : « Qui prend la visite de mardi ? »"
+    assert_includes mail.html_part.body.decoded.force_encoding("UTF-8"), "en réponse à"
+  end
 end

@@ -155,9 +155,26 @@ nl:
       digest_hint: Een vermelding krijg je meteen; de andere berichten in één e-mail tien minuten later, als je ze niet gelezen hebt. Op een teamkaart krijgt het projectteam standaard alle berichten; de andere teamleden alleen hun vermeldingen, tenzij ze « Alle berichten » kiezen.
       offline: "Verbinding verbroken: de berichten komen terug zodra ze hersteld is."
       new_below: Nieuwe berichten
+      thread:
+        reply: Antwoorden
+        open: De draad openen
+        title: Draad
+        back: Terug naar het gesprek
+        replies:
+          one: "%{count} antwoord"
+          other: "%{count} antwoorden"
+        new:
+          one: "%{count} nieuw"
+          other: "%{count} nieuwe"
+        waiting:
+          one: "%{count} nieuw antwoord in een draad"
+          other: "%{count} nieuwe antwoorden in de draden"
+        placeholder: In de draad antwoorden…
+        deleted: Verwijderd bericht
       error: Het bericht kon niet worden verstuurd.
       confirm_delete: Dit bericht verwijderen?
       errors:
+        thread_gone: "Dit bericht is net verwijderd: je kunt er niet meer op antwoorden."
         not_member: Dit gesprek is voorbehouden aan de leden van de kaart. Vraag de eigenaar om je toe te voegen.
     sharing:
       errors:
@@ -401,6 +418,7 @@ nl:
       open: Het gesprek openen
       reason: Je krijgt deze samenvatting omdat je deel uitmaakt van het gesprek van deze kaart en deze berichten nog niet gelezen waren.
       how_to_stop: Wil je ze niet meer krijgen, open dan het gesprek van de kaart en vink « Een samenvatting per e-mail ontvangen » uit.
+    in_thread: "als antwoord op %{author}: « %{excerpt} »"
     open_thread: Het gesprek bekijken
     how_to_stop: Wil je deze e-mails niet meer krijgen, open dan het paneel « Gesprekken » van de kaart en vink « De gesprekken per e-mail ontvangen » uit.
     on_element: « %{title} » (kaart « %{map} »)

@@ -122,4 +122,11 @@ class McpDiscussionTest < ActionDispatch::IntegrationTest
     assert_includes Agents::Toolbox::WITHHELD, :with_client
     assert_not_includes Agents::Toolbox::NAMES, "list_channels"
   end
+
+  test "an answer in a thread says what it answers" do
+    first = Comment.create!(commentable: @map, author: users(:alice), body: "La mare déborde")
+    Comment.create!(commentable: @map, author: users(:michael), body: "Depuis hier", parent: first)
+    data, = call_tool(@owner, "list_discussion", { map_id: @map.id })
+    assert_equal({ "La mare déborde" => nil, "Depuis hier" => first.id }, data["messages"].to_h { [ _1["body"], _1["in_reply_to"] ] })
+  end
 end

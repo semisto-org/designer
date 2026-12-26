@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-import { Camera, Check, Download, Eye, Footprints, FolderPlus, MapPin, Pencil, Trash2 } from 'lucide-react'
+import { Camera, Check, CornerDownRight, Download, Eye, Footprints, FolderPlus, MapPin, Pencil, Trash2 } from 'lucide-react'
 import { Fragment, useMemo, useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { ChipButton } from '@/components/ui/ChipButton'
@@ -17,12 +17,14 @@ import { ApplauseButton } from '../ApplauseButton'
 import { Avatar } from '../Avatar'
 import { ownActionsClass, revealOnTap } from '../ownActions'
 import { timeAgo } from '../time'
+import { ThreadButton } from './ThreadButton'
+import type { ThreadSummary } from './threads'
 import { ChatComposer, type ChatDraft } from './ChatComposer'
 import { tokenizeChat } from './cite'
 import { useChatHost } from './host'
 import { localeTag } from '@/lib/locale'
 
-export function ChatMessage({ comment, members, highlighted, editing, busy, onEdit, onCancelEdit, onSave, onRemove, onApplaud, onCheckOnSite }: {
+export function ChatMessage({ comment, members, highlighted, editing, busy, onEdit, onCancelEdit, onSave, onRemove, onApplaud, onCheckOnSite, thread, onOpenThread }: {
   comment: CommentData
   members: Mentionable[]
   highlighted: boolean
@@ -35,6 +37,10 @@ export function ChatMessage({ comment, members, highlighted, editing, busy, onEd
   onApplaud: () => void
   /** « À voir sur place »: absent when it cannot, or already is, one. */
   onCheckOnSite?: () => void
+  /** Its answers, when it has some. */
+  thread?: ThreadSummary
+  /** Opens its thread, to read or to answer; absent inside a thread. */
+  onOpenThread?: () => void
 }) {
   const host = useChatHost()
   const features = comment.features ?? []
@@ -47,9 +53,21 @@ export function ChatMessage({ comment, members, highlighted, editing, busy, onEd
   const ownActions = comment.canEdit || comment.canDelete
   const [revealed, setRevealed] = useState(false)
 
+  if (comment.deleted) {
+    return (
+      <article className={clsx('flex gap-2 rounded-lg transition-colors duration-700', highlighted && 'bg-humus-50 ring-4 ring-humus-50')}>
+        <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-loam-100 text-loam-500"><Trash2 className="h-4 w-4" aria-hidden /></span>
+        <div className="min-w-0 flex-1 pt-1">
+          <p className="text-sm text-loam-500">{comment.body}</p>
+          {thread && onOpenThread && <div className="mt-1"><ThreadButton thread={thread} onOpen={onOpenThread} /></div>}
+        </div>
+      </article>
+    )
+  }
+
   return (
     <article
-      className={clsx('group flex gap-2 rounded-lg transition-colors duration-700', highlighted && 'bg-humus-50 ring-4 ring-humus-50')}
+      className={clsx('group relative flex gap-2 rounded-lg transition-colors duration-700', highlighted && 'bg-humus-50 ring-4 ring-humus-50')}
       onClick={ownActions ? (event) => revealOnTap(event, setRevealed) : undefined}
     >
       <Avatar name={comment.author.name} url={comment.author.avatarUrl} agent={!!comment.agent} />
@@ -132,8 +150,13 @@ export function ChatMessage({ comment, members, highlighted, editing, busy, onEd
         {!editing && <AgentWorking run={comment.agentRun} />}
 
         {!editing && (
-          <div className="mt-1 flex items-center gap-1 text-sm text-loam-500">
+          <div className="mt-1 flex flex-wrap items-center gap-1 text-sm text-loam-500">
             <ApplauseButton applause={comment.applause} onApplaud={onApplaud} />
+            {onOpenThread && (thread ? <ThreadButton thread={thread} onOpen={onOpenThread} /> : (
+              <ChipButton icon={<CornerDownRight aria-hidden />} onClick={onOpenThread} className="!bg-transparent !px-1.5 !py-0.5 !text-loam-400 !ring-0 hover:!text-loam-700">
+                {t('collab.chat.thread.reply')}
+              </ChipButton>
+            ))}
             {comment.fieldCheck && host.mapId != null && (
               <a
                 href={`/maps/${host.mapId}/tasks`}
@@ -143,18 +166,21 @@ export function ChatMessage({ comment, members, highlighted, editing, busy, onEd
                 {t(comment.fieldCheck.done ? 'messages.field.seen' : 'messages.field.marked')}
               </a>
             )}
-            {onCheckOnSite && (
-              <Button size="sm" variant="ghost" className="h-7 gap-1 px-2 !font-medium !text-loam-600 opacity-100 md:opacity-0 md:focus-visible:opacity-100 md:group-hover:opacity-100" title={t('messages.field.add_title')} onClick={onCheckOnSite}>
-                <Footprints className="h-4 w-4" aria-hidden />
-                {t('messages.field.add')}
-              </Button>
-            )}
-            {ownActions && (
-              <span className={clsx('flex items-center gap-1', ownActionsClass(revealed))}>
-                {comment.canEdit && <IconButton size="sm" label={t('common.edit')} onClick={onEdit}><Pencil /></IconButton>}
-                {comment.canDelete && <IconButton size="sm" tone="danger" label={t('common.delete')} onClick={onRemove}><Trash2 /></IconButton>}
-              </span>
-            )}
+            {/* On a computer, what only shows on hover sits in the corner: it never leaves an empty line under the message. */}
+            {(onCheckOnSite || ownActions) && <span className="flex flex-wrap items-center gap-1 md:absolute md:-top-3 md:right-0 md:rounded-full md:bg-white md:opacity-0 md:shadow-sm md:ring-1 md:ring-loam-200 md:transition-opacity md:focus-within:opacity-100 md:group-hover:opacity-100">
+              {onCheckOnSite && (
+                <Button size="sm" variant="ghost" className="h-7 gap-1 px-2 !font-medium !text-loam-600 max-md:!px-1.5" title={t('messages.field.add_title')} onClick={onCheckOnSite}>
+                  <Footprints className="h-4 w-4" aria-hidden />
+                  {t('messages.field.add')}
+                </Button>
+              )}
+              {ownActions && (
+                <span className={clsx('flex items-center gap-1', !revealed && 'max-md:hidden', ownActionsClass(revealed))}>
+                  {comment.canEdit && <IconButton size="sm" label={t('common.edit')} onClick={onEdit}><Pencil /></IconButton>}
+                  {comment.canDelete && <IconButton size="sm" tone="danger" label={t('common.delete')} onClick={onRemove}><Trash2 /></IconButton>}
+                </span>
+              )}
+            </span>}
           </div>
         )}
       </div>

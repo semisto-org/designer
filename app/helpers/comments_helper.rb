@@ -11,4 +11,12 @@ module CommentsHelper
     end
     simple_format(safe_join(escaped), {}, sanitize: false)
   end
+
+  # Which message an answer of a thread is about, for an e-mail read far from
+  # the discussion; nil for a message of its own.
+  def thread_context(message)
+    first = message.parent or return
+    excerpt = first.deleted? ? t("collab.chat.thread.deleted") : first.body.squish.truncate(80)
+    t("comment_mailer.in_thread", author: first.author_name, excerpt:)
+  end
 end
