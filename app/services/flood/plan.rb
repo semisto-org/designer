@@ -37,12 +37,13 @@ module Flood
     # A smaller building can be moved (m²).
     SHED = 25
 
-    # What stands in each cell of 10 m: how many of what. Heights in metres, once grown.
+    # What stands in each cell of 10 m: how many of what (0.5: one in every two cells, 50 a hectare:
+    # a meadow with a hundred trees loses its CAP aid). Heights in metres, once grown.
     ALDERS = [ [ 44, 78, 58 ], [ 52, 86, 60 ], [ 64, 92, 62 ], [ 78, 104, 72 ] ].freeze
     FRUITS = [ [ 74, 102, 52 ], [ 84, 108, 56 ], [ 66, 96, 50 ], [ 92, 112, 62 ] ].freeze
     NUTS = [ [ 66, 92, 42 ], [ 78, 98, 48 ], [ 58, 86, 44 ], [ 86, 100, 46 ] ].freeze
     STANDS = {
-      wet: [ [ 1, { height: 8.0..16.0, radius: 2.4..3.8, greens: ALDERS } ], [ 1, { height: 2.0..5.0, radius: 1.4..2.4, greens: ALDERS } ] ],
+      wet: [ [ 0.5, { height: 8.0..16.0, radius: 2.4..3.8, greens: ALDERS } ], [ 1, { height: 2.0..5.0, radius: 1.4..2.4, greens: ALDERS } ] ],
       link: [ [ 1, { height: 12.0..18.0, radius: 3.2..4.6 } ], [ 2, SHRUB ] ],
       edge: [ [ 3, { height: 1.6..5.0, radius: 1.3..2.4 } ] ],
       forest: [ [ 1, { height: 9.0..16.0, radius: 3.2..4.6, greens: NUTS } ], [ 1, { height: 4.0..7.0, radius: 2.0..3.0, greens: FRUITS } ], [ 2, { height: 1.4..3.0, radius: 0.9..1.6, greens: NUTS } ] ],
@@ -66,7 +67,7 @@ module Flood
 
     # Each holds water back where it stands; but only the wet valleys and the
     # basins are there to be flooded.
-    def takes_in = KINDS.values_at(:hedge, :pond, :wet, :brook, :dam, :row, :way, :alley)
+    def takes_in = KINDS.values_at(:hedge, :pond, :wet, :brook, :dam, :row, :way)
     def welcome = (kinds == KINDS[:wet]) | (kinds == KINDS[:brook]) | (basins > 0)
 
     # A line of classes.txt for each ground the plan adds (Flood::Build
@@ -74,7 +75,8 @@ module Flood
     # valley, the strip of a hedge, half wood and half meadow, a planted wood.
     def grounds
       soils, valleys = @values.values_at("soils", "valleys")
-      living = farm.map { |cover| [ cover.rate * soils["rate"], cover.storage * soils["storage"] * @free, cover.roughness, cover.deep * soils["rate"] ] }
+      # They drink faster; what they let down below was never measured, so it stays the field's.
+      living = farm.map { |cover| [ cover.rate * soils["rate"], cover.storage * soils["storage"] * @free, cover.roughness, cover.deep ] }
       strip = living.last.zip(grove).map { |pair| pair.sum / 2.0 }
       # The ground of a valley is wet: it drinks no more than the meadow it was.
       [ *living, [ farm.last.rate, farm.last.storage * @free, valleys.fetch("roughness"), farm.last.deep ], strip, grove ].each_with_index.map { |ground, k| [ first_ground + k, *ground ] }
@@ -190,7 +192,7 @@ module Flood
           next [] unless within?(rings.first)
 
           place = Hash.new(-1)
-          Rows.new(rings, [ east, -south ], @values.fetch("alleys")).each.filter_map do |kind, at, row|
+          Rows.new(rings, [ east, south ], @values.fetch("alleys")).each.filter_map do |kind, at, row|
             k = place[row] += 1
             column, line = cell_of(*at)
             { field: number, number: row, k:, kind:, at:, row: row_of(kind) } if commune?(column, line) && kind_at(column, line) == KINDS[:alley]
@@ -215,7 +217,7 @@ module Flood
           next yield(plant((column + 0.5) * Land::CELL, (row + 0.5) * Land::CELL, land, STANDARD, dice)) if kind == KINDS[:orchard]
 
           stands[kind].each do |count, size|
-            count.times { yield plant((column + dice.rand) * Land::CELL, (row + dice.rand) * Land::CELL, land, size, dice) }
+            (count + dice.rand).floor.times { yield plant((column + dice.rand) * Land::CELL, (row + dice.rand) * Land::CELL, land, size, dice) }
           end
         end
       end

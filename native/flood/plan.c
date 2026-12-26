@@ -424,6 +424,8 @@ static void homes(unsigned wooded, int placed_too, const uint8_t *farmland, floa
   free(is); free(linked); free(patch); free(around); free(size);
 }
 
+// A field whose sides fall so differently that together they fall less than this share of its slope is folded.
+#define FOLDED 0.6f
 typedef struct { int at, cells, free, ploughed, ours; float slope, away, damp, threat, east, south; } Field;
 static int by_threat(const void *a, const void *b) { const float x = ((const Field *)a)->threat, y = ((const Field *)b)->threat; return (x < y) - (x > y); }
 static int by_distance(const void *a, const void *b) { const float x = ((const Field *)a)->away, y = ((const Field *)b)->away; return (x > y) - (x < y); }
@@ -528,7 +530,7 @@ int main(void) {
     all[0].cells = 0;
     for (int k = 1; k <= last; k++) if (all[k].cells) { all[k].slope /= all[k].cells; all[k].away /= all[k].cells; all[k].threat /= all[k].cells; all[k].east /= all[k].cells; all[k].south /= all[k].cells; }
     double rows_left = parameter("alley_share", 0) * farm;
-    const float alley_least = parameter("alley_ha_min", 1), alley_most = parameter("alley_ha_max", 12);
+    const float alley_least = parameter("alley_ha_min", 1), alley_most = parameter("alley_ha_max", 12), flat = parameter("alley_flat", 0.015);
     qsort(all, last + 1, sizeof(Field), by_distance);
     const float largest = parameter("belt_field_ha", 5), steep = parameter("steep", NAN);
     #define FITS(one) ((one)->at && (one)->ours * 2 >= (one)->cells && (one)->free * 2 >= (one)->cells && (one)->damp * 2 <= (one)->cells)
@@ -556,6 +558,8 @@ int main(void) {
       const Field *one = &next[k];
       const float size = one->cells * hectares;
       if (!FITS(one) || choice[one->at] || one->threat <= 0 || one->ploughed * 2 <= one->cells || size < alley_least || size > alley_most || one->slope >= steep) continue;
+      // Folded around a dry valley, its two sides fall towards each other: no straight row lies across both.
+      if (one->slope >= flat && hypotf(one->east, one->south) < FOLDED * one->slope) continue;
       choice[one->at] = ALLEY;
       rows_left -= size;
       if (!seen[ALLEY] || one->threat * one->cells > seen[ALLEY]->threat * seen[ALLEY]->cells) seen[ALLEY] = one;
@@ -593,7 +597,7 @@ int main(void) {
     for (int i = 0; i < cells; i++) is[i] = patch[i] > 0;
     float *away = away_from(is, 40);
     const float edge = parameter("edge", 0);
-    for (int i = 0; i < cells; i++) if (open[i] && !works[i] && away[i] <= edge) works[i] = EDGE;
+    for (int i = 0; i < cells; i++) if (open[i] && !works[i] && !ROOM(i) && away[i] <= edge) works[i] = EDGE;
     free(toll); free(way); free(bare); free(patch); free(away);
   }
 

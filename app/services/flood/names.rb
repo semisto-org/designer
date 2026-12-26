@@ -15,7 +15,7 @@ module Flood
     # A stream's name as its map writes it, in capitals and maybe in two
     # parts, what comes first after the rest: « ESCAILLE », « Ruisseau de l' ».
     def self.stream(last, first = nil)
-      last = last.to_s.sub(/\s*[(\-].*\z/, "").strip
+      last = last.to_s.sub(/\s*\(.*\z|\s+-\s.*\z/, "").strip
       return if last.empty?
 
       first = first.to_s.strip

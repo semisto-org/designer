@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { between, holdsWater, readSheet, wetSquares } from '../../../app/frontend/territories/storm/sheet.ts'
+import { doubtOf } from '../../../app/frontend/territories/storm/doubtful.ts'
 
 const COLS = 20
 const ROWS = 10
@@ -34,4 +35,13 @@ test('a moment lies between two hours', () => {
   assert.deepEqual(between(99, 54), [52, 53, 1])
   assert.deepEqual(between(-1, 54), [0, 1, 0])
   assert.deepEqual(between(0, 1), [0, 0, 0])
+})
+
+test('a river worked out far from its gauge is named, the farthest first', () => {
+  const gauge = (name: string, peak: number) => ({ name, river: name, km2: 50, peak, volume: 1, late: 0, whole: true })
+  const check = (...peaks: number[]) => ({ seen_ha: 10, found_share: 0.8, gauges: peaks.map((peak, k) => gauge(`G${k}`, peak)) })
+  assert.equal(doubtOf(undefined), null)
+  assert.equal(doubtOf(check(0.75, 1.1, 1.4)), null, 'as near as it gets')
+  assert.deepEqual([doubtOf(check(1.5, 0.49, 1.05))].map((doubt) => [doubt?.worst.name, doubt?.useless]), [['G1', false]])
+  assert.equal(doubtOf(check(3, 0.2))?.useless, true)
 })

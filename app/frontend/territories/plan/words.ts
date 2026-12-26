@@ -37,6 +37,9 @@ export function amount(kind: PlanKind, works: Works): string | null {
   }
 }
 
+/** Hectares of fields and meadows that would no longer be used as they are: what has to be agreed with who farms them. */
+export const given = (works: Partial<PlanFigures> = {}) => [works.bank_ha, works.way_ha, works.link_ha, works.edge_ha, works.alley_ha, works.forest_ha, works.orchard_ha].reduce<number>((sum, area) => sum + (area ?? 0), 0)
+
 /** What is known of a work where it stands; null when only its kind was asked about. */
 export function here({ kind, ha, slope, away_m, drained_ha, km2, m3, high_m, long_m, houses }: PlanSpot): string | null {
   const steep = slope == null ? '' : count(slope * 100)

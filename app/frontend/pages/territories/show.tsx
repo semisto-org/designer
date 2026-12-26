@@ -247,8 +247,9 @@ export default function TerritoryShow(props: TerritoryShowProps) {
       </div>
 
       <aside ref={panel} className="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden bg-white md:w-[32rem] md:flex-none md:border-l md:border-loam-200">
-        {(planned || played) && model && <div ref={setPlanPanel} />}
-        <div hidden={(planned != null || played != null) && model}>
+        {(planned || played) && model && <div ref={setPlanPanel} className="peer" />}
+        {/* Away only once the plan or the storm speaks: where the maquette cannot be drawn, the dossier stays. */}
+        <div className="peer-not-empty:hidden">
           <header className="px-5 pb-4 pt-5">
             <p className="text-base text-loam-500">{t('territories.show.area', { area: formatKm2(territory.areaM2), team: territory.teamName })}</p>
             <h1 className="text-4xl">{territory.name}</h1>

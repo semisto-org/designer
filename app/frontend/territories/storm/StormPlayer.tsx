@@ -1,5 +1,5 @@
 import type { MultiPolygon } from 'geojson'
-import { Eye, Footprints, Handshake, Map as MapIcon, Pause, Play, Scale, Sprout, Trees, X } from 'lucide-react'
+import { Eye, Footprints, Handshake, Map as MapIcon, Pause, Play, Sprout, Trees, X } from 'lucide-react'
 import { createElement, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Button } from '@/components/ui/Button'
@@ -10,12 +10,14 @@ import { t } from '@/lib/i18n'
 import { localeTag } from '@/lib/locale'
 import { useMapInstance } from '@/map/MapContext'
 import { ChangeLegend, Here, Houses, InView, useChange } from '@/territories/change/Change'
+import { Doubt } from '@/territories/storm/Doubt'
 import { hush } from '@/territories/storm/hush'
 import { Planted } from '@/territories/storm/Planted'
 import { useWater } from '@/territories/storm/useWater'
 import { useBuild } from '@/territories/useBuild'
 import { useAsked, usePlants, useWorks } from '@/territories/works/useWorks'
 import { WorkCard } from '@/territories/works/Work'
+import { Said } from '@/territories/Said'
 import type { BBox } from '@/types'
 import type { DetailedModel, PlanKind, PlanSpot, Planting, Storm, StormWater, StormWorks } from '@/types/territories'
 
@@ -73,7 +75,7 @@ export function StormPlayer({ territoryId, storm, canEdit, detail, bbox, boundar
   const drawing = useWorks(map, works?.sheets ? works : undefined, { detail, look: 'rain', only: shown === 'change' ? HOLDING : null })
   usePlants(map, works?.plants, detail, bbox)
   const sheet = useChange(works, shown !== 'hour')
-  useAsked(map, (hit) => { setAt(null); setSpot(hit) }, (place) => { setSpot(null); setAt(shown === 'change' ? place : null) })
+  useAsked(map, shown === 'change' ? HOLDING : null, (hit) => { setAt(null); setSpot(hit) }, (place) => { setSpot(null); setAt(shown === 'change' ? place : null) })
 
   // The land goes quiet while the player is open, less so where the works are to be seen on it.
   const under = shown === 'change' ? 'change' : drawing ? 'plan' : 'storm'
@@ -141,10 +143,10 @@ export function StormPlayer({ territoryId, storm, canEdit, detail, bbox, boundar
   const said = (
     <section aria-label={s(`names.${storm.storm}`)} className="grid gap-4 px-5 pb-8 pt-5 text-base text-loam-800">
       <header className="flex items-start justify-between gap-3">
-        <h2 className="text-3xl leading-tight">{s(works?.works && shown === 'change' ? 'shown.change' : `names.${storm.storm}`)}</h2>
+        <Said>{s(works?.works && shown === 'change' ? 'shown.change' : `names.${storm.storm}`)}</Said>
         <IconButton label={s('close')} size="sm" onClick={onClose}><X /></IconButton>
       </header>
-      {doubtful(storm) && <p className="flex items-start gap-2 rounded-xl bg-humus-50 p-3 text-humus-900"><Scale className="mt-0.5 h-5 w-5 shrink-0" aria-hidden />{s('doubt')}</p>}
+      <Doubt storm={storm} />
       {shown === 'change' && <p>{s('compared')}</p>}
       {shown !== 'hour' && works?.changes && <InView map={map} sheet={sheet} change={works.change} boundary={boundary} neighbours={planted === 'neighbours'} onGo={(place) => { setAsked('change'); goTo(place) }} />}
       {works?.change && <Houses change={works.change} onGo={(place) => { setAsked('change'); goTo(place) }} />}
@@ -177,7 +179,7 @@ export function StormPlayer({ territoryId, storm, canEdit, detail, bbox, boundar
           <Segmented value={shown} onChange={show} label={s('shown.label')} options={options} />
           {waiting && <span role="status" className="text-loam-600">{s('loading')}</span>}
         </div>
-        {shown === 'change' ? <ChangeLegend change={works?.change} /> : (
+        {shown === 'change' ? <ChangeLegend /> : (
           <p className="tabular-nums text-loam-700" aria-live={playing ? 'off' : 'polite'}>
             {shown === 'highest' ? s('at_highest', { area: hectares(water.most ?? 0) })
               : <><span className="font-medium text-loam-900">{time.toLocaleString(localeTag(), { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', timeZone: 'Europe/Brussels' })}</span>{' · '}{s('under_water', { area: hectares(flooded[Math.round(moment)] ?? 0) })}</>}
@@ -203,9 +205,6 @@ export function StormPlayer({ territoryId, storm, canEdit, detail, bbox, boundar
     </>
   )
 }
-
-/** Whether the flood worked out here has little to do with the one the gauges measured. */
-const doubtful = ({ check }: Storm) => check != null && check.gauges.length > 0 && check.gauges.every(({ peak }) => peak < 0.4 || peak > 2.5)
 
 /** What is measured, what is worked out, how close it comes; and where to go and ask. */
 function Truth({ storm, onGo }: { storm: Storm; onGo: (place: [number, number]) => void }) {

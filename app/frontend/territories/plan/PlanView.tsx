@@ -16,6 +16,7 @@ import { Story } from '@/territories/plan/Story'
 import { KINDS, amount, count } from '@/territories/plan/words'
 import { hush } from '@/territories/storm/hush'
 import { useWater } from '@/territories/storm/useWater'
+import { Said } from '@/territories/Said'
 import { Swatch, Work } from '@/territories/works/Work'
 import { useAsked, usePlants, useWorks } from '@/territories/works/useWorks'
 import type { BBox } from '@/types'
@@ -116,7 +117,7 @@ export function PlanView({ plan, storm, detail, bbox, panel, start, page, onPlac
     else seeWhole(map, bbox)
   }, [map, reading, chapters, panel, bbox])
 
-  useAsked(map, (hit) => {
+  useAsked(map, chapter && !spot ? chapter.kinds : null, (hit) => {
     setHere(null)
     setAsked(hit)
   }, (place) => setHere(telling ? place : null))
@@ -146,7 +147,7 @@ export function PlanView({ plan, storm, detail, bbox, panel, start, page, onPlac
           <header className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               {over && <p className="text-loam-600">{over}</p>}
-              <h2 className="flex items-center gap-2 text-3xl leading-tight">{spot && <Swatch kind={spot.kind} />}{title}</h2>
+              <Said>{spot && <Swatch kind={spot.kind} />}{title}</Said>
             </div>
             <IconButton label={p('close')} size="sm" onClick={onClose}><X /></IconButton>
           </header>
@@ -245,6 +246,7 @@ function Truth({ plan }: { plan: StormWorks }) {
         <>
           <p>{p('truth.measured')}</p>
           <p>{p('truth.placed')}</p>
+          <p>{p('truth.effect')}</p>
           <p>{p('truth.life')}</p>
           {food?.garden && food.orchard && food.forest && food_sources && (
             <p>{p(food.alley_fruit ? 'truth.food_rows' : 'truth.food', { rows_nuts: count(food.alley_nuts?.kg_ha ?? 0), rows_fruit: count(food.alley_fruit?.kg_ha ?? 0), garden: count(food.garden.kg_ha), orchard: count(food.orchard.kg_ha), forest: count(food.forest.kg_ha), sources: food_sources })}</p>

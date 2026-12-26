@@ -96,7 +96,8 @@ export class WaterLayer implements CustomLayerInterface {
 
   /** The two sheets the water is read from, and the one that tells more about it. */
   private around(): { names: [string, string, string?]; blend: number } {
-    const more = this.options.changes ? CHANGE : undefined
+    // Without what tells it from afar, the highest water is drawn as an hour's.
+    const more = this.options.changes && !this.missing.has(CHANGE) ? CHANGE : undefined
     switch (this.view) {
       case 'highest': return { names: [HIGHEST, HIGHEST, more], blend: 0 }
       case 'before': return { names: [BEFORE, BEFORE, more], blend: 0 }

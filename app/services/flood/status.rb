@@ -18,7 +18,7 @@ module Flood
       record = records[[ key, "as_is" ]]
       with = PLANTING.filter_map do |name|
         after = records[[ key, name ]]
-        [ name.to_sym, { **scenario(after), **effect(record, after) } ] if record&.built? && settings.works(name)
+        [ name.to_sym, comparable?(record, after) ? { **scenario(after), **effect(record, after) } : scenario(after).except(:change, :changes) ] if record&.built? && settings.works(name)
       end
       { storm: key, ready: land?, **scenario(record), **with.to_h, partners: settings.partners.map { |name, url| { key: name, url: } } }
     end
@@ -38,7 +38,12 @@ module Flood
       def settings = @settings ||= Settings.for(@territory.region)
       def keys = settings&.storms&.keys || []
       def records = @records ||= TerritoryStorm.light.where(territory_id: @territory.id).index_by { |storm| [ storm.storm, storm.scenario ] }
-      def scenario(record) = { **(record&.state || { status: "none" }), **shown(record) }
+      def scenario(record) = { **(record&.state || { status: "none" }), **shown(record), outdated: (true if record&.built? && record.metadata["version"] != Build::VERSION) }.compact
+
+      # Worked out by the same version, and set over this very storm, not over one worked out again since.
+      def comparable?(before, after)
+        !after&.built? || (before.metadata["version"] == after.metadata["version"] && [ nil, before.built_at.to_i ].include?(after.metadata["against"]))
+      end
 
       # What the works change to the highest flow at each gauge, to how high
       # the water stands in the commune's small valleys, and to the streets

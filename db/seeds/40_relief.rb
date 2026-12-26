@@ -106,6 +106,9 @@ if (wallonia = Region.find_by(key: "wallonia"))
         }
       },
       "soil" => { "percolation_mm_h" => 0.2 },
+      # Rain that runs off as a film goes between the blades of grass, not over them: three times as rough
+      # at first, as usual once 10 cm deep (what flood models that take the rain on their own cells do).
+      "thin_water" => { "under_m" => 0.1, "rougher" => 3 },
       # The commune planted (Flood::Works). A trench 1 m wide and 0.3 m deep
       # behind a planted bank, as in the design guide « water »; the topsoil
       # under a hedge drinks like a wood's; a pond of 800 m³ for 8 ha of
@@ -121,6 +124,7 @@ if (wallonia = Region.find_by(key: "wallonia"))
       #   cover crops raise infiltration by 35 % (81 comparisons in 23
       #   studies: Basche and DeLonge, 2019); perennials and covers raise the
       #   water a soil holds by 8 to 10 % (27 studies: Basche and DeLonge, 2017).
+      #   What goes down below was not measured: the same as before.
       # - Planted trees: the topsoil of a wood, but no more water let down
       #   below than under the field: nobody has measured that (Monger et al.,
       #   2021, find no difference 15 cm down), and in July 2021 that alone
@@ -140,15 +144,16 @@ if (wallonia = Region.find_by(key: "wallonia"))
       # - Fields planted in rows, each row one kind to be picked by machine,
       #   grass between them, after the food forest of Schijndel (Voedselbosbouw
       #   Nederland, 20 ha in North Brabant) and what ILVO and WUR advise:
-      #   working lanes of 7 to 8 m, rows 3 to 4 m apart between two lanes, tall
+      #   working lanes of 8 m, 10 beside the walnut trees, whose crowns come to 5 m,
+      #   rows 3 to 5 m apart between two lanes, tall
       #   trees 10 m apart, all along the contour. They go first where the
       #   rain that runs off counts most for the houses below.
       # - Food: market gardens 24 t/ha once sorted (CRA-W, SYCMA trials),
       #   grazed orchards of standard trees 7 t/ha (GRAB), nuts 2 t/ha in a grown orchard
-      #   (ILVO), half of it in a forest garden. A hectare in rows, headlands
-      #   taken off: 38 walnut trees at 18.5 kg and 128 hazels at 5 kg, 86 fruit
-      #   trees at 19.5 kg and 308 bushes at 5 kg (grown plants, ILVO, 2024), so 1 t of
-      #   nuts and 2.5 t of fruit; modelled, for nobody has published a
+      #   (ILVO), half of it in a forest garden. A hectare in rows, a quarter
+      #   taken off for the headlands: 34 walnut trees at 18.5 kg and 115 hazels at 5 kg, 77 fruit
+      #   trees at 19.5 kg and 276 bushes at 5 kg (grown plants, ILVO, 2024), so 0.9 t of
+      #   nuts and 2.2 t of fruit; modelled, for nobody has published a
       #   measured harvest yet. A person's year at what the
       #   health council advises (300 g of vegetables, 250 g of fruit, 25 g of
       #   nuts a day, 20 kg a year in their shells), about twice what Belgians eat (Sciensano, 2022-2023).
@@ -175,27 +180,30 @@ if (wallonia = Region.find_by(key: "wallonia"))
           "town_mm" => 16, "homes_enough" => 0.1, "alley_share" => 0.025, "alley_ha_min" => 1, "alley_ha_max" => 12
         },
         "alleys" => {
-          "headland_m" => 8, "flat" => 0.015,
-          "rows" => [ [ 8, 5, "nut", "alder" ], [ 4, 3, "hazel" ], [ 3, 2.5, "berry" ], [ 8, 4.5, "fruit" ], [ 3, 2.5, "berry" ] ]
+          "headland_m" => 12, "flat" => 0.015,
+          "rows" => [ [ 10, 5, "nut", "alder" ], [ 5, 3, "hazel" ], [ 3, 2.5, "berry" ], [ 8, 4.5, "fruit" ], [ 3, 2.5, "berry" ] ]
         },
-        "food" => { "garden" => [ 24_000, 110 ], "orchard" => [ 7_000, 91 ], "forest" => [ 1_000, 20 ], "alley_nuts" => [ 1_000, 20, "alley" ], "alley_fruit" => [ 2_500, 91, "alley" ] },
+        "food" => { "garden" => [ 24_000, 110 ], "orchard" => [ 7_000, 91 ], "forest" => [ 1_000, 20 ], "alley_nuts" => [ 900, 20, "alley" ], "alley_fruit" => [ 2_200, 91, "alley" ] },
         "food_sources" => "CRA-W (SYCMA), GRAB, ILVO (2024), Sciensano (2022-2023)"
       },
       # `free`: what the soils could still hold that morning, the 14th's rain
-      # drunk, set so that the rivers rise as they were measured to.
+      # drunk, set so that the rivers rise as they were measured to. `free_works`: ponds, trenches
+      # and cisterns would have been half full by then.
       "storms" => {
         "2021-07" => {
-          "from" => "2021-07-15T06:00:00+02:00", "hours" => 54, "free" => 0.2,
+          "from" => "2021-07-15T06:00:00+02:00", "hours" => 54, "free" => 0.2, "free_works" => 0.5,
           "seen" => { "url" => "#{spw}/EAU/ZONES_INONDEES/MapServer/0" }
         }
       },
-      # Who helps a commune here, read in December 2026 (texts in
+      # Who helps a commune here, in the order to call them, read in December 2026 (texts in
       # config/locales/territories.*.yml, `partners`).
-      "partners" => {
-        "giser" => "https://www.uvcw.be/environnement/actus/art-9811",
-        "dafor" => "https://uvcw.be/no_index/articles-pdf/download/10118.pdf",
-        "ligneux" => "https://wallonie.be/fr/demarches/utiliser-le-droit-de-tirage-pour-la-mise-en-oeuvre-et-le-renforcement-de-projets-de-plantation-de-ligneux-indigenes-de-2023-2027"
-      },
+      "partners" => [
+        [ "giser", "https://www.uvcw.be/environnement/actus/art-9811" ],
+        [ "dafor", "https://uvcw.be/no_index/articles-pdf/download/10118.pdf" ],
+        [ "ligneux", "https://wallonie.be/fr/demarches/utiliser-le-droit-de-tirage-pour-la-mise-en-oeuvre-et-le-renforcement-de-projets-de-plantation-de-ligneux-indigenes-de-2023-2027" ],
+        [ "natagriwal", "https://www.natagriwal.be" ],
+        [ "awaf", "https://www.awaf.be" ]
+      ],
       "attribution" => "Sources des données : SPW (hydrometrie.wallonie.be, réseau hydrographique, WalOUS 2019, zones inondées de juillet 2021, parcellaire agricole anonyme 2023, carte numérique des sols, éléments ligneux du paysage 2021)"
     },
     "hydrology" => {

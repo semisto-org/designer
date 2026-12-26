@@ -144,7 +144,7 @@ module Flood
             underground = map.fetch("underground").include?(said[cover])
             file.puts [ map.fetch("widths").fetch(said[category].to_s, 1), underground ? 1 : 0, canal ? 1 : 0, points.size, *points.flatten ].join(" ")
             # Those of the land itself keep their name, for who reads the plan.
-            near << [ Names.stream(*names.first(2).map { |field| said[field] }), points ] if !underground && points.any? { |point| within?(point) }
+            near << [ Names.stream(names[0] && said[names[0]], names[1] && said[names[1]]), points ] if !underground && points.any? { |point| within?(point) }
           end
         end
         File.write(path("streams.json"), near.to_json)

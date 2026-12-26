@@ -8,7 +8,9 @@ class Flood::NamesTest < ActiveSupport::TestCase
     assert_equal "Ruisseau de l'Escaille", Flood::Names.stream("ESCAILLE", "Ruisseau de l'")
     assert_equal "La Sennette", Flood::Names.stream("la SENNETTE (bras)")
     assert_equal "Ruisseau du Pont à Vache", Flood::Names.stream("PONT à VACHE", "Ruisseau du")
+    assert_equal "Train-Nethen", Flood::Names.stream("TRAIN-NETHEN - bras gauche"), "a hyphen inside a name is part of it"
     assert_nil Flood::Names.stream("", "Ruisseau de")
+    assert_nil Flood::Names.stream(nil)
   end
 
   test "the nearest place and stream, not too far, and nobody's farm" do

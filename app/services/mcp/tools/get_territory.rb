@@ -65,7 +65,7 @@ module Mcp
             storm.to_h do |key, value|
               plan = value.is_a?(Hash) && value.dig(:works, "visits")
               address = "#{territory_url(territory)}?view=model"
-              links = { plan_url: "#{address}&plan=#{key}", story_url: "#{address}&plan=#{key}&page=1", change_url: "#{address}&storm=#{storm[:storm]}&landscape=#{key}&water=change" } if plan
+              links = { plan_url: "#{address}&plan=#{key}", story_url: "#{address}&plan=#{key}&page=1", change_url: ("#{address}&storm=#{storm[:storm]}&landscape=#{key}&water=change" if value[:change]) }.compact if plan
               [ key, plan ? { **value, **links } : value ]
             end
           end

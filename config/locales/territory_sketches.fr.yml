@@ -9,10 +9,10 @@ fr:
           top: "3 m en haut"
           brook: "le ruisseau passe"
         flood:
-          alt: "La même vallée un jour de grande pluie : un lac s'est formé derrière la digue, un courant régulier sort par l'ouverture du bas, les maisons en aval restent au sec."
+          alt: "La même vallée un jour de grande pluie : un lac s'est formé derrière la digue, un courant régulier sort par l'ouverture du bas, moins d'eau arrive aux maisons en aval."
           waits: "l'eau attend ici"
           trickle: "un courant régulier"
-          homes: "maisons au sec"
+          homes: "moins d'eau ici"
       wet:
         dry:
           alt: "Coupe d'un fond de vallée un jour ordinaire : le ruisseau coule dans un lit peu profond, du bois mort en travers, entre des aulnes, des saules et des prairies en fleurs ; un héron y pêche."

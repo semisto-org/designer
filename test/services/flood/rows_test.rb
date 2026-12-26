@@ -16,6 +16,14 @@ class Flood::RowsTest < ActiveSupport::TestCase
     assert_equal [ 4, 8 ], across.each_cons(2).map { |a, b| (b - a).round }.uniq.sort
   end
 
+  test "on a slope that falls to the south-east, the rows run from south-west to north-east" do
+    square = [ [ [ 0, 0 ], [ 0, 200 ], [ 200, 200 ], [ 200, 0 ], [ 0, 0 ] ] ]
+    rows = Flood::Rows.new(square, [ 0.05, 0.05 ], VALUES).each.group_by(&:last).values.select { |row| row.size > 2 }
+    assert_predicate rows, :any?
+    # Metres go up to the north: a row that stays level goes as far north as east.
+    rows.each { |row| row.each_cons(2) { |(_, (x, y), _), (_, (a, b), _)| assert_in_delta a - x, b - y, 0.01 } }
+  end
+
   test "on flat land they follow the longest side" do
     rows = Flood::Rows.new(FIELD, [ 0.001, 0.002 ], VALUES).each.group_by(&:last).values
     rows.each { |row| assert_operator row.map { |_, (_, y), _| y }.minmax.reduce(:-).abs, :<, 0.01 }

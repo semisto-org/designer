@@ -56,15 +56,17 @@ export function usePlants(map: MapLibreMap | null, tiles: string | undefined, de
   return plants
 }
 
-/** A click on a work asks about it; `onElse`: one beside them all, where it fell. */
-export function useAsked(map: MapLibreMap | null, onAsk: (spot: PlanSpot & { lng: number; lat: number }) => void, onElse?: (place: { lng: number; lat: number }) => void) {
-  const told = useRef({ onAsk, onElse })
-  told.current = { onAsk, onElse }
+/** A click on a work asks about it; `only`: the kinds that are shown (null: all); `onElse`: a click beside them, where it fell. */
+export function useAsked(map: MapLibreMap | null, only: PlanKind[] | null, onAsk: (spot: PlanSpot & { lng: number; lat: number }) => void, onElse?: (place: { lng: number; lat: number }) => void) {
+  const told = useRef({ only, onAsk, onElse })
+  told.current = { only, onAsk, onElse }
   useEffect(() => {
     if (!map) return
     const under = (event: MapMouseEvent) => {
       const layers = ASKED_LAYERS.filter((id) => map.getLayer(id))
-      return layers.length ? map.queryRenderedFeatures(event.point, { layers }).sort((a, b) => layers.indexOf(a.layer.id) - layers.indexOf(b.layer.id))[0] : undefined
+      const { only: shown } = told.current
+      const hits = layers.length ? map.queryRenderedFeatures(event.point, { layers }).filter((hit) => !shown || shown.includes(workOf((hit.properties as PlanSpot).kind))) : []
+      return hits.sort((a, b) => layers.indexOf(a.layer.id) - layers.indexOf(b.layer.id))[0]
     }
     const click = (event: MapMouseEvent) => {
       const hit = under(event)

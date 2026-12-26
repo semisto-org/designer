@@ -9,10 +9,10 @@ nl:
           top: "3 m bovenaan"
           brook: "de beek loopt door"
         flood:
-          alt: "Dezelfde vallei op een dag met zware regen: achter de dijk staat een meer, onderaan loopt een gestage stroom naar buiten, de huizen stroomafwaarts blijven droog."
+          alt: "Dezelfde vallei op een dag met zware regen: achter de dijk staat een meer, onderaan loopt een gestage stroom naar buiten, bij de huizen stroomafwaarts komt minder water."
           waits: "hier wacht het water"
           trickle: "een gestage stroom"
-          homes: "droge huizen"
+          homes: "minder water hier"
       wet:
         dry:
           alt: "Doorsnede van een dalbodem op een gewone dag: de beek stroomt in een ondiepe bedding met dood hout erin, tussen elzen, wilgen en bloemrijke hooilanden; een reiger vist er."

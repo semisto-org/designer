@@ -11,6 +11,8 @@ module Flood
     # Two houses this near (m) are in the same place; so many places at most, each way.
     NEAR = 250
     PLACES = 8
+    # Fewer houses are only told to a hundred metres.
+    FEW = 5
     PIXEL = Sheets::PIXEL
 
     # `before`: the highest sheet of the land as it was; `welcome`: the kinds
@@ -94,7 +96,9 @@ module Flood
         end
         found = found.max_by(PLACES) { |_, _, group| group.size }
         Places.transform(found.map { |_, at, _| at }, @land.frame.srid, 4326).zip(found).map do |(lng, lat), (place, _, group)|
-          { "lng" => lng.round(5), "lat" => lat.round(5), "houses" => group.size, "freed" => group.count { |house| house[:is] < Doors::DEEP },
+          # Which way to look, not whose house it is.
+          near = group.size < FEW ? 3 : 5
+          { "lng" => lng.round(near), "lat" => lat.round(near), "houses" => group.size, "freed" => group.count { |house| house[:is] < Doors::DEEP },
             "cm" => (group.sum { |house| house[:is] - house[:was] } / group.size * 100).round, "place" => place }.compact
         end
       end

@@ -257,6 +257,8 @@ export type StormWater = {
   sheets?: string
   place?: SheetPlace
   built_at?: string
+  /** Worked out before the water was made to run otherwise: to be worked out again. */
+  outdated?: boolean
   /** The first hour, and how many follow. */
   from?: string
   hours?: number

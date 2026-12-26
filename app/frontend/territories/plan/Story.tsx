@@ -6,7 +6,8 @@ import { IconButton } from '@/components/ui/IconButton'
 import { t } from '@/lib/i18n'
 import { ChangeLegend, OriginLegend, Places } from '@/territories/change/Change'
 import type { Chapter, ChapterName } from '@/territories/plan/chapters'
-import { amount, count } from '@/territories/plan/words'
+import { amount, count, given } from '@/territories/plan/words'
+import { Doubt } from '@/territories/storm/Doubt'
 import { Sketch, Swatch } from '@/territories/works/Work'
 import type { PlanKind, Storm, StormWorks } from '@/types/territories'
 
@@ -57,6 +58,8 @@ function Page({ name, plan, storm, age, onGo }: { name: ChapterName; plan: Storm
           <Figure value={count(storm.most ?? 0)} text={p('flood.area')} />
         </Figures>
         <Places places={change?.hit ?? []} onGo={onGo} />
+        {storm.check?.found_share != null && <p>{p('flood.limits', { share: count(storm.check.found_share * 100) })}</p>}
+        <Doubt storm={storm} />
         <Outside>{p('flood.go')}</Outside>
       </>
     )
@@ -68,33 +71,33 @@ function Page({ name, plan, storm, age, onGo }: { name: ChapterName; plan: Storm
         <p>{p(change && change.farther >= 0.5 ? 'origin.so_together' : 'origin.so_here')}</p>
       </>
     )
-    case 'slopes': return <><p>{p('slopes.text')}</p><Sketch kind="hedge" age={age} start="flood" /></>
-    case 'hold': return <><p>{p('hold.text', { count: works.basins ?? 0, volume: count(Math.round((works.basin_m3 ?? 0) / 1000) * 1000) })}</p><Sketch kind="basin" age={age} start="flood" /></>
-    case 'room': return <><p>{p('room.text')}</p><Sketch kind="wet" age={age} start="flood" /></>
+    case 'slopes': return <><p>{p('slopes.text')}</p><Sketch key="hedge" kind="hedge" age={age} start="flood" /></>
+    case 'hold': return <><p>{works.basins ? p('hold.text', { count: works.basins, volume: count(Math.round((works.basin_m3 ?? 0) / 1000) * 1000) }) : p('hold.none')}</p><Sketch key="hold" kind={works.basins ? 'basin' : 'pond'} age={age} start="flood" /></>
+    case 'room': return <><p>{p('room.text')}</p><Sketch key="wet" kind="wet" age={age} start="flood" /></>
     case 'feed': return (
       <>
         <p>{p('feed.text')}</p>
-        <Sketch kind={works.alley_ha ? 'alley' : 'orchard'} age={age} />
+        <Sketch key="feed" kind={works.alley_ha ? 'alley' : 'orchard'} age={age} />
         {works.homes_share && <Figures><Figure value={p('percent', { share: count(works.homes_share[1] * 100) })} text={p('feed.life', { before: count(works.homes_share[0] * 100) })} /></Figures>}
       </>
     )
     case 'change': return change ? (
       <>
-        <Figures>
-          <Figure value={count(change.houses_lower)} text={p('change.lower', { all: count(change.houses) })} />
-          <Figure value={count(change.houses_with)} text={p('change.left')} />
-        </Figures>
-        <ChangeLegend change={change} />
+        <p>{p('change.when')}</p>
+        <p className="font-serif text-3xl leading-tight tabular-nums text-loam-900">{p('change.from_to', { before: count(change.houses), after: count(change.houses_with) })}</p>
+        <Figures><Figure value={count(change.houses_lower)} text={p('change.lower')} /></Figures>
+        <p>{p('change.not_all')}</p>
+        <ChangeLegend />
         <Places places={change.places} tone="leaf" onGo={onGo} />
         {change.houses_higher > 0 && <><p>{t('territories.change.houses.higher', { count: change.houses_higher })}</p><Places places={change.higher} tone="humus" onGo={onGo} /></>}
-        <p>{p('change.land', { freed: count(change.freed_ha), lower: count(change.lower_ha), let_in: count(change.let_in_ha) })}</p>
+        <p>{p('change.land', { freed: count(change.freed_ha), lower: count(change.lower_ha), higher: count(change.higher_ha), let_in: count(change.let_in_ha) })}</p>
         <p className="rounded-xl bg-loam-50 p-3">{p('change.elsewhere')}</p>
       </>
     ) : null
     case 'neighbours': return storm.neighbours?.change ? (
       <>
         <p>{p('neighbours.text', { area: count(storm.neighbours.works?.around_km2 ?? 0) })}</p>
-        <ChangeLegend change={storm.neighbours.change} />
+        <ChangeLegend />
         <Figures>
           {change && <Figure value={count(change.houses_with)} text={p('neighbours.alone')} />}
           <Figure value={count(storm.neighbours.change.houses_with)} text={p('neighbours.together')} />
@@ -112,7 +115,7 @@ function Start({ plan, storm, onGo }: { plan: StormWorks; storm: Storm; onGo: (p
   const steps = (['hedge', 'wet', 'basin'] as const).flatMap((kind) => { const place = visits.find((visit) => visit.kind === kind); return place ? [{ kind, place }] : [] })
   return (
     <>
-      <p>{p('start.text')}</p>
+      <p>{p('start.text', { count: steps.length })}</p>
       <ol className="grid gap-3">
         {steps.map(({ kind, place }) => (
           <li key={kind} className="grid justify-items-start gap-2 rounded-2xl bg-leaf-50 p-4">
@@ -121,6 +124,7 @@ function Start({ plan, storm, onGo }: { plan: StormWorks; storm: Storm; onGo: (p
           </li>
         ))}
       </ol>
+      <p className="rounded-xl bg-loam-50 p-3">{p('start.agreed', { area: count(Math.round(given(plan.works) / 10) * 10) })}</p>
       {storm.partners && storm.partners.length > 0 && (
         <div className="grid gap-2">
           <h3 className="text-xl">{p('start.who')}</h3>

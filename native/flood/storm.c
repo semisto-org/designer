@@ -11,12 +11,14 @@
 //         cover.raw    8 bits a cell: its class
 //         canal.raw    1 where a canal runs (channels.c); with the water
 //                      around it (class `water_class`), it takes all that comes
-//         hold.raw     32-bit mm a cell keeps before any of it runs (optional)
+//         hold.raw     32-bit mm a cell keeps before any of it runs (optional), of
+//                      which `hold_free` is still empty when the storm begins
 //         works.raw    the brooks with dead wood in them (plan.c), read with
 //                      the parameter `brook_roughness`
 //         classes.txt  class, what its soil drinks (mm/h), what it can still
 //                      hold (mm), its roughness (Manning), what it lets
-//                      down once full (mm/h; else `percolation_mm_h`)
+//                      down once full (mm/h; else `percolation_mm_h`). Water thinner than
+//                      `thin_m` goes through the grass, not over it: up to `thin_rougher` times as rough
 //         rain.txt     gauges, hours; then x y (metres from the north-west
 //                      corner) and mm for each hour
 //         inflows.txt  entries, gauges, hours; cell, km², gauge for each
@@ -41,7 +43,7 @@ enum { BLOCK = 32, SINK = 255, ZERO = 10000, CANAL_REACH = 4, BROOK = 4 };
 #define LAND_OUT 0.005f
 
 static int cols, rows, blocks;
-static float cell;
+static float cell, thin = 0.1f, thinner = 0;
 
 // Cube root, close enough and quick on many values at once.
 static inline float root3(float x) {
@@ -58,6 +60,8 @@ static inline float across(float flow, float ground_a, float ground_b, float dep
   float depth = fmaxf(a, b) - fmaxf(ground_a, ground_b);
   float wet = depth > FILM ? 1.f : 0.f;
   depth = depth > FILM ? fminf(depth, DEEP) : 1.f;
+  float grass = 1 + thinner * fmaxf(0.f, 1 - depth / thin);
+  rough *= grass * grass;
   float next = (flow - GRAVITY * depth * step * (b - a) / cell) / (1 + GRAVITY * step * rough * fabsf(flow) / (depth * depth * root3(depth)));
   float limit = depth * sqrtf(GRAVITY * depth);
   return fminf(fmaxf(next, -limit), limit) * wet;
@@ -99,6 +103,7 @@ int main(void) {
   const int cells = cols * rows, hours = parameter("hours", NAN);
   const float seep = parameter("percolation_mm_h", 0.5), stream_rough = parameter("stream_roughness", 0.04);
   omp_set_num_threads((int)parameter("threads", 2));
+  thin = parameter("thin_m", 0.1); thinner = parameter("thin_rougher", 1) - 1;
 
   #define GRID(name, type, missing) ({ \
     type *small = load(name, (size_t)wide * rows * sizeof(type)), *large = need((size_t)cells * sizeof(type)); \
@@ -141,8 +146,10 @@ int main(void) {
   if ((file = fopen("hold.raw", "rb"))) {
     fclose(file);
     hold = GRID("hold.raw", float, 0);
+    const float empty = fmaxf(parameter("hold_free", 1), 1e-3f);
+    for (int i = 0; i < cells; i++) hold[i] *= empty;
     room_ = need((size_t)cells * 4);
-    for (int i = 0; i < cells; i++) room_[i] = hold[i] > SEEN ? hold[i] * 1e-3f : 0;
+    for (int i = 0; i < cells; i++) room_[i] = hold[i] > SEEN ? hold[i] * 1e-3f / empty : 0;
   }
   float *left = need((size_t)cells * 4), *friction = need((size_t)cells * 4);
   for (int i = 0; i < cells; i++) { left[i] = room[cover[i]]; friction[i] = rough[cover[i]] * rough[cover[i]] / 2; }

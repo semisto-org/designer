@@ -34,9 +34,8 @@ export function useChange(works: StormWorks | undefined, wanted: boolean): Chang
 }
 
 /** The colours of the map of what changes. */
-export function ChangeLegend({ change }: { change?: StormChange }) {
-  const kinds = (['freed', 'lower', 'same', 'welcome', 'higher'] as const).filter((kind) => kind !== 'higher' || !change || change.higher_ha >= TOLD)
-  return <Legend items={kinds.map((kind) => ({ ink: CHANGE_INKS[kind], text: c(`legend.${kind}`), hatched: kind === 'welcome' }))} />
+export function ChangeLegend() {
+  return <Legend items={(['freed', 'lower', 'same', 'welcome', 'higher'] as const).map((kind) => ({ ink: CHANGE_INKS[kind], text: c(`legend.${kind}`), hatched: kind === 'welcome' }))} />
 }
 
 export function OriginLegend() {
