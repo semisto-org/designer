@@ -41,23 +41,29 @@ module Flood
     # The sheet the map draws it with.
     def bytes = @bytes ||= File.binread(path("change.raw"))
 
+    # The commune's houses the water comes to, before or after: where, and how high (m).
+    def houses = @houses ||= @land.houses.filter_map { |house| at_the_door(house) if @land.area(house) >= Doors::SMALLEST }
+
+    # How many of some houses it came to, comes to now, and where it stands lower and higher.
+    def self.count(houses)
+      { "houses" => houses.count { |house| house[:was] >= Doors::DEEP }, "houses_with" => houses.count { |house| house[:is] >= Doors::DEEP },
+        "houses_lower" => houses.count { |house| lower?(house) }, "houses_higher" => houses.count { |house| higher?(house) } }
+    end
+
+    def self.lower?(house) = house[:was] >= Doors::DEEP && house[:was] - house[:is] >= TOLD
+    def self.higher?(house) = house[:is] >= Doors::DEEP && house[:is] - house[:was] >= TOLD
+
     def figures
-      touched = @land.houses.filter_map { |house| at_the_door(house) if @land.area(house) >= Doors::SMALLEST }
       {
-        **@said,
-        "houses" => touched.count { |house| house[:was] >= Doors::DEEP }, "houses_with" => touched.count { |house| house[:is] >= Doors::DEEP },
-        "houses_lower" => touched.count { |house| lower?(house) }, "houses_higher" => touched.count { |house| higher?(house) },
-        "places" => places(touched.select { |house| lower?(house) }), "higher" => places(touched.select { |house| higher?(house) }),
-        "hit" => places(touched.select { |house| house[:was] >= Doors::DEEP })
+        **@said, **self.class.count(houses),
+        "places" => places(houses.select { |house| self.class.lower?(house) }), "higher" => places(houses.select { |house| self.class.higher?(house) }),
+        "hit" => places(houses.select { |house| house[:was] >= Doors::DEEP })
       }
     end
 
     private
       def path(name) = File.join(@directory, name)
       def bits(numbers) = numbers.sum { |number| 1 << number }
-
-      def lower?(house) = house[:was] >= Doors::DEEP && house[:was] - house[:is] >= TOLD
-      def higher?(house) = house[:is] >= Doors::DEEP && house[:is] - house[:was] >= TOLD
 
       # The highest water around a building, before and after; nil where there is none, or outside the commune.
       def at_the_door(house)

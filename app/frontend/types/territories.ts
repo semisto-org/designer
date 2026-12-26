@@ -196,7 +196,26 @@ export type StormWorks = StormWater & {
   less_valleys?: number
   less_built?: number
   less_ha?: number
+  /** Where to start; a plan worked out before they were thought of has none. */
+  pilots?: { summer_mm: number; valleys: PilotValley[] }
 }
+/** A small valley where a first team could start (Flood::Pilots); they come in the order the figures suggest. */
+export type PilotValley = {
+  /** Its number on the drawing, which its address keeps. */
+  valley: number
+  /** Its middle, and where its water leaves. */
+  lng: number; lat: number; outlet: [number, number]
+  km2: number
+  /** The share of it in the commune. */
+  inside: number
+  place?: string; stream?: string
+  farm_ha: number; fields: number
+  works: Pick<PlanFigures, 'basins' | 'basin_m3' | 'bank_ha' | 'way_ha' | 'garden_ha' | 'forest_ha' | 'orchard_ha' | 'link_ha' | 'edge_ha' | 'row_m'> & { alley_ha: number; ponds: number; pond_m3: number; hedge_m: number }
+  /** The storm of the plan, and a summer one on drier ground, on this valley's own water alone. */
+  storm: PilotEffect; summer: PilotEffect
+}
+/** What its works change: the share off the highest flow where its water leaves; the houses the water comes to, without and with them. */
+export type PilotEffect = { less_peak?: number; houses?: number; houses_with?: number; houses_lower?: number; houses_higher?: number }
 /**
  * The highest water with the works against the one without, on the commune
  * alone: hectares, and the houses with 10 cm of water or more beside them.
@@ -252,7 +271,7 @@ export type PlanSpot = {
 /** The water of one storm, as worked out. */
 export type StormWater = {
   status: DetailedModel['status']
-  step?: 'land' | 'weather' | 'water' | 'sheets'
+  step?: 'land' | 'weather' | 'water' | 'valleys' | 'sheets'
   progress?: number
   sheets?: string
   place?: SheetPlace

@@ -16,7 +16,7 @@ class TerritoryStorm < ApplicationRecord
   # What the page and the AI are told. No measured value is in there
   # (Providers::RiverGauges says why): shares and gaps only.
   def state
-    figures = built? ? { built_at: built_at.iso8601, **metadata.slice("from", "hours", "flooded_ha", "most", "surveyed_share", "check", "to_ask", "works", "change", "attribution").symbolize_keys } : {}
+    figures = built? ? { built_at: built_at.iso8601, **metadata.slice("from", "hours", "flooded_ha", "most", "surveyed_share", "check", "to_ask", "works", "change", "pilots", "attribution").symbolize_keys } : {}
     { **progress_state, **figures }.compact
   end
 

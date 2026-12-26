@@ -5,7 +5,7 @@ import { changeAt, changeIn, communeOf, readChange } from '../../../app/frontend
 import { GATHERED, gather } from '../../../app/frontend/territories/change/far.ts'
 import { chaptersOf } from '../../../app/frontend/territories/plan/chapters.ts'
 import { DARK, FLOATS, GRASS, STONE, damMesh } from '../../../app/frontend/territories/works/dam.ts'
-import { readDrawing } from '../../../app/frontend/territories/works/drawing.ts'
+import { boxOf, readDrawing } from '../../../app/frontend/territories/works/drawing.ts'
 import type { PlanFigures, PlanKind, PlanPlace, Storm, StormWorks } from '../../../app/frontend/types/territories.ts'
 
 /** A sheet of 4 by 2 squares, about 600 m each, on the equator. */
@@ -85,8 +85,10 @@ test('a plan reads as shapes for the map, dams, and works that carry a label', (
     feature({ kind: 'spot', work: 'basin', m3: 9000, houses: 12 }, { type: 'Point', coordinates: [4.2, 50.6] }),
     feature({ kind: 'crest', grounds: [60, 58, 60], top: 60, opening: 1 }, { type: 'LineString', coordinates: [[4.2, 50.6], [4.201, 50.6], [4.202, 50.6]] }),
     feature({ kind: 'hedge' }, { type: 'MultiLineString', coordinates: [[[4.1, 50.6], [4.11, 50.6]]] }),
+    feature({ kind: 'pilot', valley: 7 }, { type: 'MultiPolygon', coordinates: [[[[4.1, 50.6], [4.12, 50.6], [4.12, 50.63], [4.1, 50.6]]], [[[4.13, 50.61], [4.14, 50.61], [4.14, 50.62], [4.13, 50.61]]]] }),
   ] }
-  const { shapes, crests, spots } = readDrawing(file)
+  const { shapes, crests, spots, valleys } = readDrawing(file)
+  assert.deepEqual(valleys.map((valley) => [valley.properties.valley, boxOf(valley)]), [[7, [4.1, 50.6, 4.14, 50.63]]])
   assert.deepEqual(spots.map(({ kind, houses }) => [kind, houses]), [['pond', undefined], ['basin', 12]])
   assert.deepEqual([crests.length, crests[0].top, crests[0].opening], [1, 60, 1])
   const kinds = shapes.features.map(({ properties }) => properties?.kind)
@@ -124,6 +126,10 @@ test('the story has only the pages the plan can show, and ends on where to start
   const pages = chaptersOf(plan, storm, ['basin', 'hedge', 'wet', 'orchard'])
   assert.deepEqual(pages.map(({ name }) => name), ['flood', 'origin', 'slopes', 'hold', 'room', 'feed', 'change', 'start'])
   assert.deepEqual([pages[3].at, pages[4].at, pages.at(-1)?.kinds], [basin, null, null])
+
+  const pilots = { summer_mm: 35, valleys: [{ valley: 3 }] } as StormWorks['pilots']
+  assert.deepEqual(names({ ...plan, pilots }, []).slice(-2), ['pilot', 'start'], 'the small valley is chosen before the first outings')
+  assert.ok(!names({ ...plan, pilots: { summer_mm: 35, valleys: [] } }, []).includes('pilot'), 'none of that size in this commune')
 
   const neighbours = { ...plan } as StormWorks
   assert.ok(names(plan, [], { ...storm, neighbours }).includes('neighbours'))

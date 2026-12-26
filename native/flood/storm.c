@@ -28,6 +28,8 @@
 //                      else its level over the ground in mm + ZERO
 //         deepest.raw  32-bit metres, the most each cell had over its ground
 //         flows.txt    m³/s at each site, one line an hour (its mean)
+//         peaks.txt    the most each site saw, a mean of ten minutes (m³/s): a brook's flood may
+//                      be over within the hour
 #include "common.h"
 #include <omp.h>
 
@@ -283,7 +285,7 @@ int main(void) {
   enum { SITES = 32, SIDES = 1024 };
   static int side[SITES][SIDES], sides[SITES];
   static float sign[SITES][SIDES];
-  double passed[SITES] = { 0 };
+  double passed[SITES] = { 0 }, lately[SITES] = { 0 }, peak[SITES] = { 0 };
   int sites = 0, at;
   double land, dx, dy;
   const float reach = parameter("site_reach", 250);
@@ -322,7 +324,7 @@ int main(void) {
   for (int i = 0; i < cells; i++) part[i] = 1;
   FILE *levels = fopen("levels.raw", "wb"), *flows = fopen("flows.txt", "w");
   if (!levels || !flows) die("cannot write", "levels.raw");
-  double time = 0, minute = 0, fell = 0, came = 0, drank = 0, out = 0, held = 0;
+  double time = 0, minute = 0, since = 0, fell = 0, came = 0, drank = 0, out = 0, held = 0;
   long steps = 0;
   float step = 1;
   const float metres = cell * cell;
@@ -492,12 +494,17 @@ int main(void) {
           q += sign[s][k] * (j < 0 ? along[-1 - j] * narrow[-1 - j] : (j & 1 ? south : east)[j >> 1] * cell);
         }
         passed[s] += q * step;
+        lately[s] += q * step;
       }
       if (!(steps++ & 31)) {
         #pragma omp parallel for schedule(static)
         for (int i = 0; i < cells; i++) deepest[i] = fmaxf(deepest[i], depth[i]);
       }
       time += step;
+      if (time - since >= 600) {
+        for (int s = 0; s < sites; s++) { peak[s] = fmax(peak[s], lately[s] / (time - since)); lately[s] = 0; }
+        since = time;
+      }
       step = fminf(5, 0.7f * cell / sqrtf(GRAVITY * fminf(fmaxf(highest, 0.05f), DEEP)));
     }
 
@@ -522,6 +529,10 @@ int main(void) {
   }
   fclose(levels);
   fclose(flows);
+  FILE *peaks = fopen("peaks.txt", "w");
+  if (!peaks) die("cannot write", "peaks.txt");
+  for (int s = 0; s < sites; s++) fprintf(peaks, "%.4f\n", peak[s]);
+  fclose(peaks);
   float *result = need((size_t)wide * rows * 4);
   for (int i = 0; i < wide * rows; i++) result[i] = deepest[PLACE(i)];
   save("deepest.raw", result, (size_t)wide * rows * 4);

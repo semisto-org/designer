@@ -7,6 +7,7 @@ module Flood
   # Read by app/frontend/territories/plan/*.
   module Drawing
     AREAS = %i[wet way link edge].freeze
+    STEP = 5
     # The outline of a kind of work runs where its blurred mask crosses this (of 255).
     EDGE = 110
     # The patches worth a label: at least so many hectares, the largest so many, so many at most by a same stream.
@@ -14,9 +15,15 @@ module Flood
     # The hedges at the foot of most land.
     FEET = 16
 
-    # What goes where, to draw and to ask about.
-    def drawing
-      { type: "FeatureCollection", features: [ wood, soils, *areas, brooks, *own_basins, *crests, *own_fields, *planted_rows, *lines, *own_ponds, *spots ].compact }.to_json
+    # What goes where, to draw and to ask about; `pilots`: the small valleys where to start (Pilots).
+    def drawing(pilots = nil)
+      { type: "FeatureCollection", features: [ *pilots&.valleys&.map { |valley| feature(:pilot, outlines(pilots.mask(valley), simplify: 6), valley: valley.number) }, wood, soils, *areas, brooks, *own_basins, *crests, *own_fields, *planted_rows, *lines, *own_ponds, *spots ].compact }.to_json
+    end
+
+    # The one of some cells nearest to their middle.
+    def middle_cell(cells)
+      column, row = [ cells.sum { |i| i % @land.cols }, cells.sum { |i| i / @land.cols } ].map { |sum| sum / cells.size.to_f }
+      cells.min_by { |i| Math.hypot((i % @land.cols) - column, (i / @land.cols) - row) }
     end
 
     private
@@ -59,10 +66,10 @@ module Flood
         feature(:brook, degrees({ type: "MultiLineString", coordinates: lines }, simplify: 2)) if lines.any?
       end
 
-      # A line, a point every few metres.
+      # A line, a point every STEP metres at most.
       def steps(points)
         points.each_cons(2).flat_map do |(ax, ay), (bx, by)|
-          count = [ (Math.hypot(bx - ax, by - ay) / 5).ceil, 1 ].max
+          count = [ (Math.hypot(bx - ax, by - ay) / STEP).ceil, 1 ].max
           Array.new(count) { |k| [ ax + ((bx - ax) * k / count), ay + ((by - ay) * k / count) ] }
         end << points.last
       end
@@ -173,11 +180,6 @@ module Flood
           groups << group
         end
         groups
-      end
-
-      def middle_cell(cells)
-        column, row = [ cells.sum { |i| i % @land.cols }, cells.sum { |i| i / @land.cols } ].map { |sum| sum / cells.size.to_f }
-        cells.min_by { |i| Math.hypot((i % @land.cols) - column, (i / @land.cols) - row) }
       end
 
       # A point inside a field, near its middle.

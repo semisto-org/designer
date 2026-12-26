@@ -1,7 +1,7 @@
 import type { WaterView } from '@/territories/storm/waterLayer'
 import type { PlanKind, PlanPlace, Storm, StormWorks } from '@/types/territories'
 
-export type ChapterName = 'flood' | 'origin' | 'slopes' | 'hold' | 'room' | 'feed' | 'change' | 'neighbours' | 'start'
+export type ChapterName = 'flood' | 'origin' | 'slopes' | 'hold' | 'room' | 'feed' | 'change' | 'neighbours' | 'pilot' | 'start'
 export type Chapter = {
   name: ChapterName
   /** The water that is shown, and of which landscape. */
@@ -34,6 +34,7 @@ export function chaptersOf(plan: StormWorks, storm: Storm, made: PlanKind[]): Ch
     has(FEED) && { name: 'feed', water: null, scenario: 'plan', kinds: FEED, at: first('alley', 'orchard', 'forest') },
     told && { name: 'change', water: 'change', scenario: 'plan', kinds: ['basin', 'wet'], at: null },
     beside?.changes != null && beside.change != null && { name: 'neighbours', water: 'change', scenario: 'neighbours', kinds: [], at: null },
+    !!plan.pilots?.valleys.length && { name: 'pilot', water: null, scenario: 'plan', kinds: [], at: null },
     { name: 'start', water: null, scenario: 'plan', kinds: null, at: null },
   ]
   return pages.filter((page) => page !== false)

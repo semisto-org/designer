@@ -123,6 +123,8 @@ class Flood::BuildTest < ActiveSupport::TestCase
     regenerated = @territory.storms.create!(storm: "2021-07", scenario: "regenerated").tap { |storm| Flood::Build.new(storm).call }
     assert_equal "ready", regenerated.reload.status
     assert_nil regenerated.state[:change]
+    first = regenerated.state[:pilots]["valleys"].first
+    assert_equal [ false, true ], first.values_at("storm", "summer").map { |storm| storm.key?("houses") }, "the summer storm needs no other"
     assert_nil regenerated.sheet("change")
   end
 
@@ -154,6 +156,33 @@ class Flood::BuildTest < ActiveSupport::TestCase
     assert_in_delta 1.8 * 1.4, visits["forest"]["ha"], 0.3
   end
 
+  test "the small valleys where to start are replayed alone, with the plan and without" do
+    regenerated = plan_after_the_storm
+    pilots = regenerated.state[:pilots]
+    assert_equal 35, pilots["summer_mm"]
+    valleys = pilots["valleys"]
+    assert_operator valleys.size, :>, 0
+    valleys.each { |valley| assert_operator valley["km2"], :<=, 0.5 }
+    first = valleys.first
+    assert_equal [ "Le Fond", "Ry" ], first.values_at("place", "stream")
+    assert_operator first["inside"], :>=, 0.5
+    assert_operator first["fields"], :>, 0
+    assert_operator first["farm_ha"], :>, 0
+    %w[hedge_m row_m].each { |figure| assert_operator first["works"][figure], :>, 0, figure }
+    %w[storm summer].each do |storm|
+      assert_operator first[storm]["less_peak"], :>, 0, storm
+      assert_operator first[storm]["houses_with"], :<=, first[storm]["houses"], storm
+    end
+    assert_equal 1, first["storm"]["houses"], "the house by the stream"
+    figures = valleys.map { |valley| valley["summer"].then { |summer| summer["houses"] - summer["houses_with"] } }
+    assert_equal figures.sort.reverse, figures
+
+    outlines = drawn(regenerated)["pilot"]
+    assert_equal valleys.pluck("valley").sort, outlines.map { |outline| outline["properties"]["valley"] }.sort
+    assert within_commune?(outlines)
+    assert_not_includes regenerated.metadata.to_json, FloodTestHelper::MEASURED.to_s
+  end
+
   test "the neighbours too, all the land around is planted, the maquette shows the commune's" do
     stub_storm
     stub_countryside
@@ -161,6 +190,7 @@ class Flood::BuildTest < ActiveSupport::TestCase
     alone, together = %w[regenerated neighbours].map { |scenario| @territory.storms.create!(storm: "2021-07", scenario:).tap { |storm| Flood::Build.new(storm).call } }
     assert_operator together.state[:works]["farm_ha"], :>, alone.state[:works]["farm_ha"] * 2
     assert_equal 0, together.state[:works]["around_km2"], "40 ha"
+    assert_nil together.state[:pilots], "they are the commune's own"
     assert_operator together.state[:works]["hedge_m"], :>, alone.state[:works]["hedge_m"]
     drawn(together).slice("wet", "hedge", "row").each { |kind, features| assert within_commune?(features), kind }
   end

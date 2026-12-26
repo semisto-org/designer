@@ -50,9 +50,9 @@ module Flood
     # The kinds of works that hold water back.
     def takes_in = KINDS.values_at(:hedge, :pond)
 
-    # What they all change to the highest water; `before`: its sheet without them.
-    def change(sheets, before)
-      Change.new(@land, sheets, @directory, before:, commune: @commune, welcome: takes_in, names: (names if respond_to?(:names, true)),
+    # What they all change to the highest water; `before`: its sheet without them; `directory`: where the water with them is.
+    def change(sheets, before, directory: @directory)
+      Change.new(@land, sheets, directory, before:, commune: @commune, welcome: takes_in, names: (names if respond_to?(:names, true)),
         built: @settings.built_covers.compact.map(&:index), lake: @settings.water_cover&.index)
     end
 

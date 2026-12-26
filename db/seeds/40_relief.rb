@@ -186,7 +186,12 @@ if (wallonia = Region.find_by(key: "wallonia"))
           "rows" => [ [ 10, 5, "nut", "alder" ], [ 5, 3, "hazel" ], [ 3, 2.5, "berry" ], [ 8, 4.5, "fruit" ], [ 3, 2.5, "berry" ] ]
         },
         "food" => { "garden" => [ 24_000, 110 ], "orchard" => [ 7_000, 91 ], "forest" => [ 1_000, 20 ], "alley_nuts" => [ 900, 20, "alley" ], "alley_fruit" => [ 2_200, 91, "alley" ] },
-        "food_sources" => "CRA-W (SYCMA), GRAB, ILVO (2024), Sciensano (2022-2023)"
+        "food_sources" => "CRA-W (SYCMA), GRAB, ILVO (2024), Sciensano (2022-2023)",
+        # Where a first team could start (Flood::Pilots): valleys of the size where such works were measured,
+        # as at Velm. The summer storm is the 35 mm in one hour the Walloon runoff unit takes as a calamity
+        # (SPW, GISER), about once in thirty years, on soils half full and works half full: nobody
+        # knows how dry the ground will be that day.
+        "pilots" => { "km2" => [ 1, 3 ], "inside" => 0.8, "foreign" => 0.1, "rise_m" => 2, "up_m" => 400, "summer" => { "mm" => 35, "hours" => 6, "free" => 0.5, "free_works" => 0.5 } }
       },
       # `free`: what the soils could still hold that morning, the 14th's rain
       # drunk, set so that the rivers rise as they were measured to. `free_works`: ponds, trenches

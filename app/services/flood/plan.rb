@@ -34,6 +34,11 @@ module Flood
     # Added to the number of a basin on the cells of its dam.
     DAM = 32_768
 
+    # The areas of a small valley's works, as plan.c names those of the whole plan.
+    HECTARES = { "bank_ha" => :wet, "way_ha" => :way, "alley_ha" => :alley, "forest_ha" => :forest, "orchard_ha" => :orchard, "garden_ha" => :garden, "link_ha" => :link, "edge_ha" => :edge }.freeze
+    # A valley takes the name of a stream that runs this far in it (m).
+    RUNS = 200
+
     # A smaller building can be moved (m²).
     SHED = 25
 
@@ -69,6 +74,34 @@ module Flood
     # basins are there to be flooded.
     def takes_in = KINDS.values_at(:hedge, :pond, :wet, :brook, :dam, :row, :way)
     def welcome = (kinds == KINDS[:wet]) | (kinds == KINDS[:brook]) | (basins > 0)
+
+    # How much of each work stands on some cells, under the names of the whole plan's.
+    def made_in(cells)
+      among = cells.to_set
+      own = { basins: "basins.txt", ponds: "ponds.txt" }.transform_values { |list| rows(list).select { |work| among.include?(work.first.to_i) } }
+      found = cells.map { |cell| kind_byte(cell) }.tally
+      metres = Hash.new(0)
+      each_line { |x, y, _, _, _, long, kind| metres[KINDS.key(kind.to_i)] += long if among.include?(((y / Land::CELL).floor * @land.cols) + (x / Land::CELL).floor) }
+      {
+        "basins" => own[:basins].size, "basin_m3" => own[:basins].sum { |basin| basin[2] }.round(-2), "ponds" => own[:ponds].size, "pond_m3" => own[:ponds].sum { |pond| pond[2] }.round(-2),
+        "hedge_m" => metres[:hedge].round(-1), "row_m" => metres[:row].round(-1),
+        **HECTARES.transform_values { |kind| (found.fetch(KINDS[kind], 0) * Land::CELL * Land::CELL / 1e4).round(1) }
+      }
+    end
+
+    # How many fields have at least half a hectare on some cells.
+    def fields_in(cells)
+      @field_bytes ||= File.binread(path("fields.raw"))
+      cells.map { |cell| @field_bytes.unpack1("l<", offset: cell * 4) }.tally.count { |field, count| field.positive? && count * Land::CELL * Land::CELL >= 5_000 }
+    end
+
+    # What people call a valley: the stream that runs in it farthest, and the place nearest to where its water leaves.
+    def called(cells, outlet)
+      among = cells.to_set
+      inside = ->(point) { cell_of(*point).then { |column, row| among.include?((row * @land.cols) + column) } }
+      stream, long = streams.group_by(&:first).except(nil).transform_values { |lines| lines.sum { |_, points| steps(points).count(&inside) * STEP } }.max_by(&:last)
+      { "stream" => (stream if long.to_i >= RUNS), "place" => names.place(*centre(outlet), &inside) || names.place(*centre(outlet)) }.compact
+    end
 
     # A line of classes.txt for each ground the plan adds (Flood::Build
     # writes the region's own): living soils under each farmland, a wet
@@ -161,7 +194,7 @@ module Flood
             line = Crest.new(cells.to_h { |_, cell, ground, _| [ [ cell.to_i % @land.cols, cell.to_i / @land.cols ], ground ] }).line
             next if line.size < 2
 
-            points = line.map { |column, row, _| metres_of(column, row) }
+            points = line.map { |column, row, _| @land.centre((row * @land.cols) + column) }
             [ at.fetch(number.to_i - 1), { points:, grounds: line.map { |_, _, ground| ground.round(1) }, top: cells.first.last.round(1), long: points.each_cons(2).sum { |a, b| Math.hypot(b[0] - a[0], b[1] - a[1]) } + Land::CELL } ]
           end.to_h
         end
@@ -169,7 +202,7 @@ module Flood
 
       def rows(name) = File.readlines(path(name)).map { |line| line.split.map(&:to_f) }
       def own?(cell) = commune?(cell.to_i % @land.cols, cell.to_i / @land.cols)
-      def centre(cell) = metres_of(cell.to_i % @land.cols, cell.to_i / @land.cols)
+      def centre(cell) = @land.centre(cell.to_i)
 
       # --- What each cell holds, and what it is called ---
 
@@ -179,8 +212,6 @@ module Flood
       def kind_byte(cell) = work_bytes.getbyte(cell)
       def kind_at(column, row) = kind_byte((row * @land.cols) + column)
       def cell_of(x, y) = [ ((x - @land.frame.west) / Land::CELL).floor, ((@land.frame.north - y) / Land::CELL).floor ]
-      # The middle of a cell, in the land's own metres.
-      def metres_of(column, row) = [ @land.frame.west + ((column + 0.5) * Land::CELL), @land.frame.north - ((row + 0.5) * Land::CELL) ]
       # Each stream of the land that is not underground: its name, if it has one, and its points.
       def streams = @streams ||= JSON.parse(File.read(path("streams.json")))
       def names = @names ||= Names.new(@values.dig("maps", "names"), @land, streams)

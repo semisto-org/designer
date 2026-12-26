@@ -1,13 +1,18 @@
-import type { Feature, FeatureCollection, LineString, MultiLineString, Point, Polygon } from 'geojson'
+import type { Feature, FeatureCollection, LineString, MultiLineString, MultiPolygon, Point, Polygon, Position } from 'geojson'
+import type { BBox } from '@/types'
 import type { PlanKind, PlanSpot } from '@/types/territories'
 
 /** The line a dam follows, the land under each of its points and its top (metres above the sea); `opening`: which point its opening is at. */
 export type Crest = { line: [number, number][]; grounds: number[]; top: number; opening: number }
 /** A work worth a label: its kind, where, and what is known of it. */
 export type Spot = PlanSpot & { lng: number; lat: number }
+/** The outline of a small valley where to start. */
+export type ValleyShape = Feature<Polygon | MultiPolygon, { kind: 'pilot'; valley: number }>
 /** What the map draws of a plan (Flood::Drawing), sorted. */
-export type PlanDrawing = { shapes: FeatureCollection; crests: Crest[]; spots: Spot[] }
+export type PlanDrawing = { shapes: FeatureCollection; crests: Crest[]; spots: Spot[]; valleys: ValleyShape[] }
 
+/** Drawn by layers of their own. */
+const APART = ['spot', 'pilot']
 /** Points around a pond, and how unevenly it was dug. */
 const ROUND = 18
 const UNEVEN = 0.16
@@ -33,8 +38,8 @@ export function readDrawing({ features }: FeatureCollection): PlanDrawing {
   const hedges = of('hedge').map(({ geometry }): Feature => ({ type: 'Feature', properties: { kind: 'ditch' }, geometry: geometry as MultiLineString }))
   const dots = spots.filter(({ kind }) => kind === 'basin').map(({ lng, lat, ...figures }): Feature => ({ type: 'Feature', properties: { ...figures, kind: 'dot' }, geometry: { type: 'Point', coordinates: [lng, lat] } }))
   return {
-    shapes: { type: 'FeatureCollection', features: [...features.filter(({ properties }) => properties?.kind !== 'spot'), ...ponds, ...dots, ...hedges] },
-    crests, spots,
+    shapes: { type: 'FeatureCollection', features: [...features.filter(({ properties }) => !APART.includes(properties?.kind)), ...ponds, ...dots, ...hedges] },
+    crests, spots, valleys: of('pilot') as ValleyShape[],
   }
 }
 
@@ -49,6 +54,14 @@ function pond({ lng, lat, m3 = 0, drained_ha }: Spot): Feature<Polygon> {
     return [lng + Math.cos(way) * far * 1.15 * east, lat + Math.sin(way) * far * 0.87 * north]
   })
   return { type: 'Feature', properties: { kind: 'water', m3, drained_ha }, geometry: { type: 'Polygon', coordinates: [[...edge, edge[0]]] } }
+}
+
+/** The outer edge of each part of a valley, and the box around them all. */
+export const edgesOf = ({ geometry }: ValleyShape): Position[][] => (geometry.type === 'Polygon' ? [geometry.coordinates[0]] : geometry.coordinates.map(([edge]) => edge))
+export function boxOf(shape: ValleyShape): BBox {
+  const points = edgesOf(shape).flat()
+  const [lngs, lats] = [points.map(([lng]) => lng), points.map(([, lat]) => lat)]
+  return [Math.min(...lngs), Math.min(...lats), Math.max(...lngs), Math.max(...lats)]
 }
 
 const read = new Map<string, Promise<PlanDrawing>>()
