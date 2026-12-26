@@ -34,7 +34,9 @@ module FloodTestHelper
         "alley_share" => 0.1, "alley_ha_min" => 0.5, "alley_ha_max" => 12
       },
       "alleys" => { "headland_m" => 8, "flat" => 0.015, "rows" => [ [ 8, 5, "nut", "alder" ], [ 4, 3, "hazel" ], [ 3, 2.5, "berry" ], [ 8, 4.5, "fruit" ] ] },
-      "food" => { "orchard" => [ 7_000, 70 ], "forest" => [ 1_000, 10 ], "alley_nuts" => [ 1_000, 20, "alley" ] }, "food_sources" => "A market gardener"
+      "food" => { "orchard" => [ 7_000, 70 ], "forest" => [ 1_000, 10 ], "alley_nuts" => [ 1_000, 20, "alley" ] }, "food_sources" => "A market gardener",
+      # Its stream comes from far away.
+      "pilots" => { "km2" => [ 0.02, 0.5 ], "inside" => 0.5, "foreign" => 1_000, "rise_m" => 0, "up_m" => 0, "summer" => { "mm" => 35, "hours" => 2, "free" => 0.5, "free_works" => 0.5 } }
     },
     "storms" => { "2021-07" => { "from" => FROM, "hours" => 4, "free" => 0.5, "seen" => { "url" => "#{MaquetteTestHelper::SPW}/seen/0" } } },
     "partners" => { "giser" => "https://example.org/giser" },
@@ -75,7 +77,7 @@ module FloodTestHelper
   # A house by the stream downhill, its shed beside it.
   def stub_storm(rain: [ 30, 30, 0, 0 ])
     stub_shapes("buildings/11", [ [ "HOUSE", 104, 116, 9, 2 ], [ "SHED", 120, 128, 9, 2 ] ].each_with_index.map { |(kind, *sides), k| { attributes: { OBJECTID: k + 1, KIND: kind }, geometry: { rings: [ ring(*sides) ] } } })
-    stub_shapes("streams/1", [ { attributes: { OBJECTID: 1, CAT: "02", SAV: "A", NAME: "RY" }, geometry: { paths: [ [ [ @cx - 3000, @cy ], [ @cx + 3000, @cy ] ] ] } } ])
+    stub_shapes("streams/1", [ { attributes: { OBJECTID: 1, CAT: "02", SAV: "A", NAME: "RY" }, geometry: { paths: [ [ [ @cx - 3000, @cy ], [ @cx, @cy ], [ @cx + 3000, @cy ] ] ] } } ])
     stub_shapes("seen/0", [ { attributes: { OBJECTID: 1 }, geometry: { rings: [ [ [ @cx, @cy - 15 ], [ @cx, @cy + 15 ], [ @cx + 60, @cy + 15 ], [ @cx + 60, @cy - 15 ], [ @cx, @cy - 15 ] ] ] } } ])
     stub_request(:get, "#{MaquetteTestHelper::SPW}/cover/export").with(query: hash_including({})).to_return do |request|
       width, height = Rack::Utils.parse_query(request.uri.query)["size"].split(",").map(&:to_i)

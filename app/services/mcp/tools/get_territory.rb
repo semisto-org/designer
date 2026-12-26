@@ -66,7 +66,9 @@ module Mcp
               plan = value.is_a?(Hash) && value.dig(:works, "visits")
               address = "#{territory_url(territory)}?view=model"
               links = { plan_url: "#{address}&plan=#{key}", story_url: "#{address}&plan=#{key}&page=1", change_url: ("#{address}&storm=#{storm[:storm]}&landscape=#{key}&water=change" if value[:change]) }.compact if plan
-              [ key, plan ? { **value, **links } : value ]
+              # Each small valley where to start, open on the map.
+              pilots = value[:pilots].merge("valleys" => value[:pilots]["valleys"].map { |valley| { **valley, "url" => "#{address}&plan=#{key}&valley=#{valley["valley"]}" } }) if plan && value[:pilots]
+              [ key, plan ? { **value, **links, pilots: }.compact : value ]
             end
           end
         end

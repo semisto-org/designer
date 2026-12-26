@@ -6,10 +6,11 @@ import { IconButton } from '@/components/ui/IconButton'
 import { t } from '@/lib/i18n'
 import { ChangeLegend, OriginLegend, Places } from '@/territories/change/Change'
 import type { Chapter, ChapterName } from '@/territories/plan/chapters'
+import { Pilot, Pilots } from '@/territories/plan/Pilots'
 import { amount, count, given } from '@/territories/plan/words'
 import { Doubt } from '@/territories/storm/Doubt'
 import { Sketch, Swatch } from '@/territories/works/Work'
-import type { PlanKind, Storm, StormWorks } from '@/types/territories'
+import type { PilotValley, PlanKind, Storm, StormWorks } from '@/types/territories'
 
 const p = (key: string, options?: Record<string, string | number>) => t(`territories.plan.story.${key}`, options)
 /** The pages that say how much of each work there is. */
@@ -22,15 +23,20 @@ const LISTED: ChapterName[] = ['slopes', 'hold', 'room', 'feed']
  * what it does not, and the first three places to go and see. Each page shows one
  * thing on the map, and nothing else.
  */
-export function Story({ chapters, at, plan, storm, age, onTurn, onAsk, onGo, onEnd }: {
+export function Story({ chapters, at, plan, storm, age, valley, onTurn, onAsk, onGo, onValley, onWhole, onEnd }: {
   chapters: Chapter[]; at: number; plan: StormWorks; storm: Storm; age: 1 | 5 | 15 | 30
-  onTurn: (page: number) => void; onAsk: (kind: PlanKind) => void; onGo: (place: { lng: number; lat: number }) => void; onEnd: () => void
+  /** The small valley that is open, on the page where one is chosen. */
+  valley: PilotValley | null
+  onTurn: (page: number) => void; onAsk: (kind: PlanKind) => void; onGo: (place: { lng: number; lat: number }) => void
+  onValley: (valley: number | null) => void; onWhole: () => void; onEnd: () => void
 }) {
   const { name, kinds } = chapters[at]
   const works = plan.works as NonNullable<StormWorks['works']>
   return (
     <div className="grid gap-4">
-      <Page name={name} plan={plan} storm={storm} age={age} onGo={onGo} />
+      {name !== 'pilot' || !plan.pilots ? <Page name={name} plan={plan} storm={storm} age={age} onGo={onGo} />
+        : valley ? <Pilot valley={valley} valleys={plan.pilots.valleys} summer={plan.pilots.summer_mm} onPick={onValley} onAsk={onAsk} onOutlet={() => { const [lng, lat] = valley.outlet; onGo({ lng, lat }) }} onWhole={onWhole} />
+          : <Pilots valleys={plan.pilots.valleys} onPick={onValley} />}
       {kinds && LISTED.includes(name) && (
         <ul className="flex flex-wrap gap-1.5">
           {kinds.flatMap((kind) => { const text = amount(kind, works); return text ? [<li key={kind}><ChipButton className="text-base" icon={<Swatch kind={kind} />} onClick={() => onAsk(kind)}>{text}</ChipButton></li>] : [] })}
@@ -105,6 +111,7 @@ function Page({ name, plan, storm, age, onGo }: { name: ChapterName; plan: Storm
         <p className="rounded-xl bg-loam-50 p-3">{p('neighbours.careful')}</p>
       </>
     ) : null
+    case 'pilot': return null
     case 'start': return <Start plan={plan} storm={storm} onGo={onGo} />
   }
 }
@@ -115,7 +122,7 @@ function Start({ plan, storm, onGo }: { plan: StormWorks; storm: Storm; onGo: (p
   const steps = (['hedge', 'wet', 'basin'] as const).flatMap((kind) => { const place = visits.find((visit) => visit.kind === kind); return place ? [{ kind, place }] : [] })
   return (
     <>
-      <p className="font-medium text-loam-900">{p('start.pilot')}</p>
+      {!plan.pilots?.valleys.length && <p className="font-medium text-loam-900">{p('start.pilot')}</p>}
       <p>{p('start.text', { count: steps.length })}</p>
       <ol className="grid gap-3">
         {steps.map(({ kind, place }) => (

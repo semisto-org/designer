@@ -15,9 +15,10 @@ const NOWHERE: { lng: number; lat: number }[] = []
 /**
  * The works of a plan on the maquette, the same for the plan, its story and
  * the rain on it: the washes, the dams in relief, the ponds, the tags.
- * `only`: the kinds that stand out (none: the land alone); `pinned`: the places that carry a pin of their own.
+ * `only`: the kinds that stand out (none: the land alone); `pinned`: the places that carry a pin of their own;
+ * `valley`: the small valley whose works alone are named.
  */
-export function useWorks(map: MapLibreMap | null, plan: StormWorks | undefined, { detail, look, only = null, pinned = NOWHERE }: { detail: DetailedModel; look: Look; only?: PlanKind[] | null; pinned?: { lng: number; lat: number }[] }) {
+export function useWorks(map: MapLibreMap | null, plan: StormWorks | undefined, { detail, look, only = null, pinned = NOWHERE, valley = null }: { detail: DetailedModel; look: Look; only?: PlanKind[] | null; pinned?: { lng: number; lat: number }[]; valley?: number | null }) {
   const [drawing, setDrawing] = useState<PlanDrawing | null>(null)
   const address = plan?.drawing
   const attribution = plan?.attribution
@@ -35,8 +36,8 @@ export function useWorks(map: MapLibreMap | null, plan: StormWorks | undefined, 
   useEffect(() => {
     if (!map || !drawing) return
     brighten(map, only, look)
-    labelOnly(map, only)
-  }, [map, drawing, only, look, pinned])
+    labelOnly(map, only, drawing.valleys.find(({ properties }) => properties.valley === valley))
+  }, [map, drawing, only, look, pinned, valley])
   return drawing
 }
 

@@ -1,4 +1,5 @@
-import type { GeoJSONSource, Map as MapLibreMap } from 'maplibre-gl'
+import type { Feature, MultiPolygon, Polygon } from 'geojson'
+import type { ExpressionSpecification, GeoJSONSource, Map as MapLibreMap } from 'maplibre-gl'
 import { PAPER, SERIF } from '@/territories/model'
 import type { Look } from '@/territories/plan/layers'
 import { INKS } from '@/territories/plan/ink'
@@ -63,9 +64,11 @@ export function layLabels(map: MapLibreMap, spots: Spot[], { look, words, pinned
   }
 }
 
-/** Only the works of these kinds keep their tag; null: all. */
-export function labelOnly(map: MapLibreMap, only: PlanKind[] | null) {
-  if (map.getLayer(LABELS)) map.setFilter(LABELS, only ? ['all', ['match', ['get', 'kind'], only.length ? only : ['none'], true, false], ['>=', ['zoom'], ['-', ['get', 'from'], 0.8]]] : ['>=', ['zoom'], ['get', 'from']])
+/** Only the works of these kinds keep their tag; null: all. `within`: only those in this outline. */
+export function labelOnly(map: MapLibreMap, only: PlanKind[] | null, within: Feature<Polygon | MultiPolygon> | null = null) {
+  if (!map.getLayer(LABELS)) return
+  const kinds: ExpressionSpecification = only ? ['all', ['match', ['get', 'kind'], only.length ? only : ['none'], true, false], ['>=', ['zoom'], ['-', ['get', 'from'], 0.8]]] : ['>=', ['zoom'], ['get', 'from']]
+  map.setFilter(LABELS, within ? ['all', ['within', within], kinds] : kinds)
 }
 
 const tag = (kind: PlanKind) => `plan-tag-${kind}`

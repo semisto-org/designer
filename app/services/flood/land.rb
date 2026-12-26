@@ -57,6 +57,9 @@ module Flood
       (row * cols) + column if column.between?(0, cols - 1) && row.between?(0, rows - 1)
     end
 
+    # The middle of a cell, in the land's own metres.
+    def centre(cell) = [ @frame.west + (((cell % cols) + 0.5) * CELL), @frame.north - (((cell / cols) + 0.5) * CELL) ]
+
     # What a building covers (m²).
     def area(building) = building.rings.first.each_cons(2).sum { |(ax, ay), (bx, by)| (ax * by) - (bx * ay) }.abs / 2
 

@@ -30,7 +30,11 @@ module Flood
       @places = map ? read(map, land) : []
     end
 
-    def place(x, y) = near(@places, PLACE) { |_, (px, py)| Math.hypot(px - x, py - y) }
+    # The nearest name; with a block, among those whose point it says yes to, however far.
+    def place(x, y, &among)
+      near(among ? @places.select { |_, point| among.call(point) } : @places, among ? Float::INFINITY : PLACE) { |_, (px, py)| Math.hypot(px - x, py - y) }
+    end
+
     def stream(x, y) = near(@streams, STREAM) { |_, points| points.each_cons(2).map { |a, b| away(x, y, a, b) }.min || Float::INFINITY }
 
     # Both, for the figures of a work.

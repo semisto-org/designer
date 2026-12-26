@@ -313,7 +313,7 @@ class McpTerritoriesTest < ActionDispatch::IntegrationTest
     @territory.storms.create!(**built, metadata: { "most" => 130.4 })
     change = { "freed_ha" => 4.1, "places" => { "lower" => [ { "lng" => 4.1, "lat" => 50.6, "buildings" => 9 } ] } }
     works = { "basins" => 3, "food" => { "garden" => { "people" => 1200 } }, "visits" => [ { "kind" => "basin", "lng" => 4.1, "lat" => 50.6, "houses" => 12 } ] }
-    @territory.storms.create!(**built, scenario: "regenerated", metadata: { "most" => 120, "works" => works, "change" => change })
+    @territory.storms.create!(**built, scenario: "regenerated", metadata: { "most" => 120, "works" => works, "change" => change, "pilots" => { "summer_mm" => 35, "valleys" => [ { "valley" => 7, "place" => "Le Fond" }, { "valley" => 1 } ] } })
     data, error = call_tool(@token, "get_territory", { territory_id: @territory.id })
     refute error, data
     plan = data["storms"].sole["regenerated"]
@@ -323,6 +323,8 @@ class McpTerritoriesTest < ActionDispatch::IntegrationTest
     assert plan["story_url"].end_with?("#{page}&plan=regenerated&page=1"), "the same, told page by page"
     assert plan["change_url"].end_with?("#{page}&storm=2021-07&landscape=regenerated&water=change")
     assert_equal change, plan["change"]
+    assert_equal [ 7, 1 ], plan["pilots"]["valleys"].pluck("valley"), "where to start, the first one first"
+    assert plan["pilots"]["valleys"].first["url"].end_with?("#{page}&plan=regenerated&valley=7")
     refute plan.key?("drawing") || plan.key?("changes")
   end
 

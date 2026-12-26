@@ -4,7 +4,7 @@ set -e
 cd "$(dirname "$0")"
 mkdir -p bin
 flags="-O3 -Wall -Wextra"
-for program in channels works plan sheets change; do
+for program in channels works plan sheets change pilots; do
   cc $flags -o "bin/$program" "$program.c" -lm
 done
 # Speed comes from working on many cells at once: twice as many where the

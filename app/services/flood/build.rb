@@ -9,6 +9,7 @@ module Flood
   #   land     the survey, the streams, what covers the ground
   #   weather  the rain and the rivers of those days
   #   water    the storm itself, hour by hour: an hour of work, about
+  #   valleys  for a plan: the small valleys where to start, each replayed alone (Pilots)
   #   sheets   the water as the map shows it
   #
   # Scenario « as_is »: the land as it was. The others: the same rain on the
@@ -19,7 +20,7 @@ module Flood
     # Raised when the water would run otherwise on the same land: two scenarios are
     # only compared when the same version worked both out (Status).
     VERSION = 2
-    STEPS = { "land" => 0..5, "weather" => 5..8, "water" => 8..94, "sheets" => 94..99 }.freeze
+    STEPS = { "land" => 0..5, "weather" => 5..8, "water" => 8..88, "valleys" => 88..94, "sheets" => 94..99 }.freeze
     # The storm's grids, its hours of water twice.
     BYTES_PER_CELL = 700
 
@@ -46,6 +47,7 @@ module Flood
         write_weather
         plant if @planted
         run_storm
+        replay_valleys
         store
       end
       @record
@@ -100,6 +102,10 @@ module Flood
       # The works the scenario adds to the land.
       def plant
         @works = (@values["maps"] ? Plan : Works).new(@land, @settings, @values, @directory, free: @settings.free_share(@record.storm), doors: (Doors.new(@land, @sheets, @directory, highest) if highest))
+        if (values = @values["pilots"]) && !@values["around"]
+          @pilots = Pilots.new(@land, @settings, values, @directory, storm: @record.storm)
+          @pilots.find(engine, @land.mask("commune", outline))
+        end
         @made = @works.lay(engine, outline)
       end
 
@@ -116,6 +122,14 @@ module Flood
         raise "#{(off * 100).round(2)} % of the water went astray" if off > 0.001
       end
 
+      # What the plan changes in each small valley, its own water only.
+      def replay_valleys
+        return unless @pilots
+
+        step("valleys")
+        @pilots.replay { |share| advance("valleys", share) }
+      end
+
       def store
         step("sheets")
         @sheets.write
@@ -125,7 +139,7 @@ module Flood
         @sheets.each(@weather.hours) { |name, bytes| pack.add("sheet/#{name}", bytes) }
         pack.add("sheet/seen", ActiveSupport::Gzip.compress(seen_json(check.seen))) unless @planted
         @works&.each_tile { |tile, bytes| pack.add("plants/#{tile}", bytes) }
-        pack.add("sheet/plan", ActiveSupport::Gzip.compress(@works.drawing)) if plan?
+        pack.add("sheet/plan", ActiveSupport::Gzip.compress(@works.drawing(@pilots))) if plan?
         change = compare
         pack.add("sheet/change", ActiveSupport::Gzip.compress(change.bytes)) if change
         pack.close
@@ -134,7 +148,7 @@ module Flood
           "from" => @weather.from.iso8601, "hours" => @weather.hours, "place" => @sheets.place, "flooded_ha" => check.flooded_ha(@weather.hours), "most" => check.most_ha,
           "surveyed_share" => check.surveyed_share, "balance" => @balance, "highest_flows" => check.highest_flows, "valley_depth" => check.valley_depth, "built_ha" => check.built_ha, "bytes" => pack.size, "attribution" => @settings.attribution, "version" => VERSION, "against" => (as_is.built_at.to_i if change),
           # What was seen and measured then happened without the works.
-          **(@planted ? { "works" => { **@made, "welcome_ha" => (check.most_in(@works.welcome) if plan?) }.compact, "change" => change&.figures } : { "check" => check.as_json, "to_ask" => check.to_ask })
+          **(@planted ? { "works" => { **@made, "welcome_ha" => (check.most_in(@works.welcome) if plan?) }.compact, "change" => change&.figures, "pilots" => @pilots&.figures(change, @works) }.compact : { "check" => check.as_json, "to_ask" => check.to_ask })
         })
       end
 
