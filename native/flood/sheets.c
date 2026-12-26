@@ -7,14 +7,13 @@
 // cells. The thin water that runs over the fields is given by its depth.
 //
 // Reads   levels.raw (storm.c), ground.raw (channels.c)
-//         places.txt  across, down (nodes), every (pixels), then the column
-//                     and row of the land's grid at each node
+//         places.txt  where the map's pixels fall (pixels.h)
 //         params.txt  cols, rows, hours, wide, high (pixels)
 // Writes  sheets.raw  for each hour, then for the highest of all: a 16-bit
 //                     surface for each pixel (cm above the sea, 0 = none),
 //                     then 8 bits for each (0 = dry, else the square root of
 //                     the thin water's depth, 1 mm = 8)
-#include "common.h"
+#include "pixels.h"
 
 // Water deeper than this stands (m); under it, it runs.
 #define STANDS 0.05f
@@ -24,12 +23,7 @@ int main(void) {
   const int cols = parameter("cols", NAN), rows = parameter("rows", NAN), hours = parameter("hours", NAN), wide = parameter("wide", NAN), high = parameter("high", NAN);
   const size_t cells = (size_t)cols * rows, pixels = (size_t)wide * high;
   float *ground = load("ground.raw", cells * 4);
-  int across, down, every;
-  FILE *file = fopen("places.txt", "r");
-  if (!file || fscanf(file, "%d %d %d", &across, &down, &every) != 3) die("cannot read", "places.txt");
-  float *node = need((size_t)across * down * 8);
-  for (int i = 0; i < across * down * 2; i++) if (fscanf(file, "%f", node + i) != 1) die("cannot read", "places.txt");
-  fclose(file);
+  load_places();
 
   uint16_t *level = need(cells * 2), *surface = need(pixels * 2);
   uint8_t *film = need(pixels);
@@ -69,13 +63,8 @@ int main(void) {
 
     for (int y = 0; y < high; y++)
       for (int x = 0; x < wide; x++) {
-        const int a = least(x / every, across - 2), b = least(y / every, down - 2);
-        const float u = (float)(x - a * every) / every, v = (float)(y - b * every) / every;
         float at[2];
-        for (int k = 0; k < 2; k++) {
-          #define NODE(i, j) node[((size_t)(j) * across + (i)) * 2 + k]
-          at[k] = (1 - v) * ((1 - u) * NODE(a, b) + u * NODE(a + 1, b)) + v * ((1 - u) * NODE(a, b + 1) + u * NODE(a + 1, b + 1)) - 0.5f;
-        }
+        place_of(x, y, at);
         const size_t p = (size_t)y * wide + x;
         const int c = floorf(at[0]), r = floorf(at[1]);
         surface[p] = 0;

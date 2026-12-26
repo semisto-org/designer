@@ -20,7 +20,7 @@ module Flood
         after = records[[ key, name ]]
         [ name.to_sym, { **scenario(after), **effect(record, after) } ] if record&.built? && settings.works(name)
       end
-      { storm: key, ready: land?, **scenario(record), **with.to_h }
+      { storm: key, ready: land?, **scenario(record), **with.to_h, partners: settings.partners.map { |name, url| { key: name, url: } } }
     end
 
     # What the AI needs of it: everything but what draws it.
@@ -32,7 +32,7 @@ module Flood
     def land? = @territory.model&.built? || false
 
     private
-      DRAWN = %i[sheets place plants drawing].freeze
+      DRAWN = %i[sheets place plants drawing changes].freeze
       PLANTING = (TerritoryStorm::SCENARIOS - %w[as_is]).freeze
 
       def settings = @settings ||= Settings.for(@territory.region)
@@ -68,7 +68,7 @@ module Flood
         address = "/territories/#{@territory.id}/storms/#{record.storm}"
         query = { scenario: record.scenario, v: record.version }.to_query
         { sheets: "#{address}/sheets/{sheet}?#{query}", place: record.metadata["place"], plants: ("#{address}/plants/{z}/{x}/{y}?#{query}" if PLANTING.include?(record.scenario)),
-          drawing: ("#{address}/sheets/plan?#{query}" if record.metadata.dig("works", "visits")) }.compact
+          drawing: ("#{address}/sheets/plan?#{query}" if record.metadata.dig("works", "visits")), changes: ("#{address}/sheets/change?#{query}" if record.metadata["change"]) }.compact
       end
   end
 end

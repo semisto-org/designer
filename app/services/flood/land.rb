@@ -46,11 +46,25 @@ module Flood
       write_cover
     end
 
-    # The cells inside some polygons (in the land's own metres): 255, else 0.
-    def mask(name, polygons)
+    # The buildings of the official map (Providers::MapShapes) on this land.
+    def buildings = @buildings ||= Providers::MapShapes.new(building_map).within(box, srid: @frame.srid)
+    # The houses among them: neither sheds nor garages.
+    def houses = @houses ||= buildings.reject { |building| building_map["annexes"].to_a.include?(building.kind) }
+
+    # The number of the storm's cell a point lies in; nil outside.
+    def cell_at(x, y)
+      column, row = ((x - @frame.west) / CELL).floor, ((@frame.north - y) / CELL).floor
+      (row * cols) + column if column.between?(0, cols - 1) && row.between?(0, rows - 1)
+    end
+
+    # What a building covers (m²).
+    def area(building) = building.rings.first.each_cons(2).sum { |(ax, ay), (bx, by)| (ax * by) - (bx * ay) }.abs / 2
+
+    # The cells inside some polygons (in the land's own metres): 255, else 0. `touched`: those they only touch too.
+    def mask(name, polygons, touched: false)
       return Vips::Image.black(cols, rows) if polygons.empty?
 
-      burn(name, [ [ { type: "MultiPolygon", coordinates: polygons }, 255 ] ])
+      burn(name, [ [ { type: "MultiPolygon", coordinates: polygons }, 255 ] ], *("-at" if touched))
       Vips::Image.new_from_file(path("#{name}.tif")).copy_memory
     end
 
@@ -72,6 +86,7 @@ module Flood
 
     private
       def path(name) = File.join(@directory, name)
+      def building_map = Maquette::Settings.for(@model.territory.region).buildings
 
       # Shapes, each with the value its cells take, laid on the storm's grid.
       def burn(name, shapes, *options, type: "Byte")
@@ -119,15 +134,25 @@ module Flood
       def write_streams
         map = @settings.streams
         category, cover, names = map.fetch("category"), map.fetch("cover"), Array(map["names"])
+        near = []
         lines = Providers::MapShapes.new(map).lines(wide_box, srid: @frame.srid, fields: [ category, cover, *names ])
         File.open(path("streams.txt"), "w") do |file|
           lines.each do |said, points|
             next if points.size < 2
 
             canal = names.any? { |name| said[name].to_s.upcase.include?(map.fetch("canal")) } || (map["navigable"] == said[category] && names.none? { |name| said[name].present? })
-            file.puts [ map.fetch("widths").fetch(said[category].to_s, 1), map.fetch("underground").include?(said[cover]) ? 1 : 0, canal ? 1 : 0, points.size, *points.flatten ].join(" ")
+            underground = map.fetch("underground").include?(said[cover])
+            file.puts [ map.fetch("widths").fetch(said[category].to_s, 1), underground ? 1 : 0, canal ? 1 : 0, points.size, *points.flatten ].join(" ")
+            # Those of the land itself keep their name, for who reads the plan.
+            near << [ Names.stream(*names.first(2).map { |field| said[field] }), points ] if !underground && points.any? { |point| within?(point) }
           end
         end
+        File.write(path("streams.json"), near.to_json)
+      end
+
+      def within?((x, y))
+        west, south, east, north = box
+        x.between?(west, east) && y.between?(south, north)
       end
 
       # The class of each cell, told by its colour on the region's picture.

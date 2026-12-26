@@ -311,14 +311,19 @@ class McpTerritoriesTest < ActionDispatch::IntegrationTest
     model_region.update!(settings: regions(:wallonia).reload.settings.merge("flood" => FloodTestHelper::FLOOD))
     built = { storm: "2021-07", status: "ready", built_at: Time.current }
     @territory.storms.create!(**built, metadata: { "most" => 130.4 })
+    change = { "freed_ha" => 4.1, "places" => { "lower" => [ { "lng" => 4.1, "lat" => 50.6, "buildings" => 9 } ] } }
     works = { "basins" => 3, "food" => { "garden" => { "people" => 1200 } }, "visits" => [ { "kind" => "basin", "lng" => 4.1, "lat" => 50.6, "houses" => 12 } ] }
-    @territory.storms.create!(**built, scenario: "regenerated", metadata: { "most" => 120, "works" => works })
+    @territory.storms.create!(**built, scenario: "regenerated", metadata: { "most" => 120, "works" => works, "change" => change })
     data, error = call_tool(@token, "get_territory", { territory_id: @territory.id })
     refute error, data
     plan = data["storms"].sole["regenerated"]
     assert_equal works, plan["works"]
-    assert plan["plan_url"].end_with?("/territories/#{@territory.id}?view=model&plan=regenerated")
-    refute plan.key?("drawing")
+    page = "/territories/#{@territory.id}?view=model"
+    assert plan["plan_url"].end_with?("#{page}&plan=regenerated")
+    assert plan["story_url"].end_with?("#{page}&plan=regenerated&page=1"), "the same, told page by page"
+    assert plan["change_url"].end_with?("#{page}&storm=2021-07&landscape=regenerated&water=change")
+    assert_equal change, plan["change"]
+    refute plan.key?("drawing") || plan.key?("changes")
   end
 
   test "get_territory says where the commune's detailed model stands" do

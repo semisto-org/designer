@@ -25,6 +25,17 @@ class TerritoryStormTest < ActiveSupport::TestCase
     assert_not Flood::Status.new(@territory).as_mcp.sole.key?(:sheets)
   end
 
+  test "what the works change is told to the page and to the AI, the sheet that draws it to the page alone" do
+    @storm.update!(status: "ready", built_at: 1.day.ago, metadata: { "most" => 12.5 })
+    @territory.storms.create!(storm: "2021-07", scenario: "regenerated", status: "ready", built_at: Time.current, metadata: { "most" => 9.5, "change" => { "freed_ha" => 4.1 } })
+    status = Flood::Status.new(@territory)
+    page, ai = status.of("2021-07"), status.as_mcp.sole
+    [ page, ai ].each { |told| assert_equal({ "freed_ha" => 4.1 }, told.dig(:regenerated, :change)) }
+    assert_includes page.dig(:regenerated, :changes), "/sheets/change?"
+    assert_not ai[:regenerated].key?(:changes)
+    assert_equal FloodTestHelper::FLOOD["partners"].keys, ai[:partners].pluck(:key), "who to call for the first steps"
+  end
+
   test "a land that cannot be read ends the storm, a service that does not answer has it wait" do
     @storm.request!(users(:michael))
     assert_no_enqueued_jobs(only: TerritoryStormJob) { TerritoryStormJob.new.perform(@storm) }

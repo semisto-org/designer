@@ -25,13 +25,14 @@ module Flood
     ROW = 7
 
     # `values`: the works' settings; `free`: the share of the soils' room
-    # still free as the storm begins.
-    def initialize(land, settings, values, directory, free: 1)
+    # still free as the storm begins; `doors`: the houses that storm reaches (Doors), where it is known.
+    def initialize(land, settings, values, directory, free: 1, doors: nil)
       @land = land
       @settings = settings
       @values = values
       @directory = directory
       @free = free
+      @doors = doors
     end
 
     # Places them, once channels.c has laid the streams; what it made of the commune.
@@ -45,6 +46,18 @@ module Flood
 
     # The cells that hold water on purpose: a flood there is no flood.
     def ponds = kinds == KINDS[:pond]
+
+    # The kinds of works that hold water back.
+    def takes_in = KINDS.values_at(:hedge, :pond)
+
+    # What they all change to the highest water; `before`: its sheet without them.
+    def change(sheets, before)
+      Change.new(@land, sheets, @directory, before:, commune: @commune, welcome: takes_in, names: (names if respond_to?(:names, true)),
+        built: @settings.built_covers.compact.map(&:index), lake: @settings.water_cover&.index)
+    end
+
+    # The ground under what is planted, as a line of classes.txt.
+    def grounds = [ [ first_ground, *grove ] ]
 
     # The plants of each tile, as the maquette's trees are written: those of
     # the commune, where the maquette stands.
@@ -60,7 +73,22 @@ module Flood
       def kinds = @kinds ||= raster("works.raw", :uchar)
 
       # What the program reads beside the land.
-      def prepare = write_cells("inside.raw", @commune)
+      def prepare
+        write_grounds
+        write_cells("inside.raw", @commune)
+      end
+
+      def first_ground = @settings.covers.size
+      def write_grounds = File.write(path("classes.txt"), grounds.map { |ground| "#{ground.join(" ")}\n" }.join, mode: "a")
+
+      # The ground under planted trees: the topsoil of a wood, over the subsoil
+      # of the field it was. Nobody has measured that young trees let more
+      # water down there, so nothing is claimed.
+      def grove
+        wood = @settings.cover_named(@values.fetch("hedge_as"))
+        [ wood.rate, wood.storage * @free, wood.roughness, farm.last.deep ]
+      end
+
       # A mask as the programs read it: 1 or 0 for each cell.
       def write_cells(name, mask) = File.binwrite(path(name), mask.ifthenelse(1, 0).cast(:uchar).write_to_memory)
 
@@ -75,7 +103,7 @@ module Flood
       def parameters
         {
           farm_a: farm.first.index, farm_b: farm.last.index, hard: bits(@values.fetch("clear_of")), house_class: @settings.cover_named(@values.fetch("houses")).index,
-          wood_class: @settings.cover_named(@values.fetch("hedge_as")).index,
+          wood_class: first_ground,
           hedge_fall: @values.fetch("hedge_fall_m"), hedge_m3: @values.fetch("hedge_m3_per_m"), pond_ha: @values.fetch("pond_every_ha"), pond_m3: @values.fetch("pond_m3_per_ha")
         }
       end

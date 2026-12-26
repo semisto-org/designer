@@ -63,7 +63,7 @@ if (wallonia = Region.find_by(key: "wallonia"))
           }
         end
       },
-      "buildings" => { "url" => "#{spw}/TOPOGRAPHIE/PICC_VDIFF/MapServer/11", "kind_field" => "NATUR_CODE" },
+      "buildings" => { "url" => "#{spw}/TOPOGRAPHIE/PICC_VDIFF/MapServer/11", "kind_field" => "NATUR_CODE", "annexes" => %w[ANE CPE] },
       "waters" => { "url" => "#{spw}/TOPOGRAPHIE/PICC_VDIFF/MapServer/30", "kind_field" => "NATUR_CODE" },
       "photos" => {
         "summer" => [ "#{spw}/IMAGERIE/ORTHO_2025_ETE/MapServer", "#{spw}/IMAGERIE/ORTHO_2023_ETE/MapServer", "#{spw}/IMAGERIE/ORTHO_2022_ETE/MapServer" ],
@@ -107,7 +107,7 @@ if (wallonia = Region.find_by(key: "wallonia"))
       },
       "soil" => { "percolation_mm_h" => 0.2 },
       # The commune planted (Flood::Works). A trench 1 m wide and 0.3 m deep
-      # behind a planted bank, as in the design guide « water »; the ground
+      # behind a planted bank, as in the design guide « water »; the topsoil
       # under a hedge drinks like a wood's; a pond of 800 m³ for 8 ha of
       # fields, the size of those of Belford (Nicholson et al., 2012).
       "works" => {
@@ -118,10 +118,13 @@ if (wallonia = Region.find_by(key: "wallonia"))
       # wild life and food for long would do, each work where the land asks for
       # it (Flood::Plan, native/flood/plan.c).
       # - Living soils (covered all year, not ploughed, grazed in rotation):
-      #   cover crops raise infiltration by 35 % over 89 field trials (Basche
-      #   and DeLonge, 2019), and the retention of a loam under contoured,
-      #   covered crops or a good pasture is a third higher than under bare
-      #   rows or a fair one (curve numbers 81 for 85, 74 for 79: USDA TR-55).
+      #   cover crops raise infiltration by 35 % (81 comparisons in 23
+      #   studies: Basche and DeLonge, 2019); perennials and covers raise the
+      #   water a soil holds by 8 to 10 % (27 studies: Basche and DeLonge, 2017).
+      # - Planted trees: the topsoil of a wood, but no more water let down
+      #   below than under the field: nobody has measured that (Monger et al.,
+      #   2021, find no difference 15 cm down), and in July 2021 that alone
+      #   would have carried nearly all the trees do.
       # - Valleys: roughness 0.15 as in the model of the River Cary (Thomas and
       #   Nisbet, 2007), 0.1 in a brook with dead wood (Chow, 1959).
       # - Basins that empty by themselves, 80 m³ for each hectare where the
@@ -134,30 +137,49 @@ if (wallonia = Region.find_by(key: "wallonia"))
       #   rule of 2023), so 16 mm over all.
       # - Homes for wild life: a tenth of the land around every field, the
       #   aim of the European biodiversity strategy for 2030.
+      # - Fields planted in rows, each row one kind to be picked by machine,
+      #   grass between them, after the food forest of Schijndel (Voedselbosbouw
+      #   Nederland, 20 ha in North Brabant) and what ILVO and WUR advise:
+      #   working lanes of 7 to 8 m, rows 3 to 4 m apart between two lanes, tall
+      #   trees 10 m apart, all along the contour. They go first where the
+      #   rain that runs off counts most for the houses below.
       # - Food: market gardens 24 t/ha once sorted (CRA-W, SYCMA trials),
       #   grazed orchards of standard trees 7 t/ha (GRAB), nuts 2 t/ha in a grown orchard
-      #   (ILVO), half of it in a forest garden; a person's year at what the
+      #   (ILVO), half of it in a forest garden. A hectare in rows, headlands
+      #   taken off: 38 walnut trees at 18.5 kg and 128 hazels at 5 kg, 86 fruit
+      #   trees at 19.5 kg and 308 bushes at 5 kg (grown plants, ILVO, 2024), so 1 t of
+      #   nuts and 2.5 t of fruit; modelled, for nobody has published a
+      #   measured harvest yet. A person's year at what the
       #   health council advises (300 g of vegetables, 250 g of fruit, 25 g of
-      #   nuts a day), about twice what Belgians eat (Sciensano, 2022-2023).
+      #   nuts a day, 20 kg a year in their shells), about twice what Belgians eat (Sciensano, 2022-2023).
       # Larger ponds, or ponds that empty between two rains, were tried: they
       # changed next to nothing to this storm.
       "regenerated" => {
-        "soils" => { "rate" => 1.35, "storage" => 1.33 },
+        "soils" => { "rate" => 1.35, "storage" => 1.1 },
         "maps" => {
           "fields" => { "url" => "#{spw}/AGRICULTURE/SIGEC_PARC_AGRI_ANON/MapServer/0", "kind_field" => "GROUPE_CULT", "meadow" => "Production fourragère" },
           "valleys" => { "url" => "#{spw}/SOL_SOUS_SOL/CNSW/MapServer/2", "where" => "DEV_PROFIL = 'p'" },
           "wet" => { "url" => "#{spw}/SOL_SOUS_SOL/CNSW/MapServer/2", "where" => "DRAINAGE IN ('e','f','g','h','i','F','G','I')" },
-          "standing" => { "url" => "#{spw}/FAUNE_FLORE/ESP_LIGNEUX/MapServer/2" }
+          "standing" => { "url" => "#{spw}/FAUNE_FLORE/ESP_LIGNEUX/MapServer/2" },
+          # What people call the places. Not the farms and houses, which are somebody's, nor what a map notes by the way.
+          "names" => {
+            "url" => "#{spw}/TOPOGRAPHIE/PICC_VDIFF/MapServer/0", "field" => "LIEU_NOM",
+            "skip" => %w[ferme maison château villa chapelle calvaire carrière pylone pylône camping station gendarmerie couvent clinique abattoir abatoir dépôt cité ancienne ancien captage antenne cimetière éolienne éoliennes institut gaz école usine zoning réservoir sucrerie hôpital home]
+          }
         },
         "woods" => %w[conifers broadleaves young_conifers young_broadleaves], "paved" => %w[sealed building],
         "valleys" => { "rise_m" => 2, "reach_m" => 150, "least_m" => 12, "brook_width_m" => 5, "brook_up" => 0.5, "roughness" => 0.15, "brook_roughness" => 0.1 },
         "placing" => {
-          "basins" => 60, "basin_m3_ha" => 80, "basin_peak" => 1.1, "basin_flood" => 168, "basin_release" => 0.5, "basin_high" => 3, "way_ha" => 5, "belt" => 400,
+          "basins" => 60, "basin_m3_ha" => 80, "basin_peak" => 1.1, "basin_flood" => 168, "basin_release" => 0.5, "basin_high" => 2, "way_ha" => 5, "belt" => 400,
           "garden_share" => 0.01, "forest_share" => 0.015, "orchard_share" => 0.03, "steep" => 0.09, "wood_ha" => 2, "link" => 1500, "edge" => 20, "row_ha" => 3,
-          "town_mm" => 16, "homes_enough" => 0.1
+          "town_mm" => 16, "homes_enough" => 0.1, "alley_share" => 0.025, "alley_ha_min" => 1, "alley_ha_max" => 12
         },
-        "food" => { "garden" => [ 24_000, 110 ], "orchard" => [ 7_000, 91 ], "forest" => [ 1_000, 9 ] },
-        "food_sources" => "CRA-W (SYCMA), GRAB, ILVO, Sciensano (2022-2023)"
+        "alleys" => {
+          "headland_m" => 8, "flat" => 0.015,
+          "rows" => [ [ 8, 5, "nut", "alder" ], [ 4, 3, "hazel" ], [ 3, 2.5, "berry" ], [ 8, 4.5, "fruit" ], [ 3, 2.5, "berry" ] ]
+        },
+        "food" => { "garden" => [ 24_000, 110 ], "orchard" => [ 7_000, 91 ], "forest" => [ 1_000, 20 ], "alley_nuts" => [ 1_000, 20, "alley" ], "alley_fruit" => [ 2_500, 91, "alley" ] },
+        "food_sources" => "CRA-W (SYCMA), GRAB, ILVO (2024), Sciensano (2022-2023)"
       },
       # `free`: what the soils could still hold that morning, the 14th's rain
       # drunk, set so that the rivers rise as they were measured to.
@@ -166,6 +188,13 @@ if (wallonia = Region.find_by(key: "wallonia"))
           "from" => "2021-07-15T06:00:00+02:00", "hours" => 54, "free" => 0.2,
           "seen" => { "url" => "#{spw}/EAU/ZONES_INONDEES/MapServer/0" }
         }
+      },
+      # Who helps a commune here, read in December 2026 (texts in
+      # config/locales/territories.*.yml, `partners`).
+      "partners" => {
+        "giser" => "https://www.uvcw.be/environnement/actus/art-9811",
+        "dafor" => "https://uvcw.be/no_index/articles-pdf/download/10118.pdf",
+        "ligneux" => "https://wallonie.be/fr/demarches/utiliser-le-droit-de-tirage-pour-la-mise-en-oeuvre-et-le-renforcement-de-projets-de-plantation-de-ligneux-indigenes-de-2023-2027"
       },
       "attribution" => "Sources des données : SPW (hydrometrie.wallonie.be, réseau hydrographique, WalOUS 2019, zones inondées de juillet 2021, parcellaire agricole anonyme 2023, carte numérique des sols, éléments ligneux du paysage 2021)"
     },

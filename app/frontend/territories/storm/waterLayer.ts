@@ -1,6 +1,7 @@
 import type { CustomLayerInterface, CustomRenderMethodInput, Map as MapLibreMap } from 'maplibre-gl'
 import type { BBox } from '@/types'
 import type { SheetPlace } from '@/types/territories'
+import { gather, type Far } from '@/territories/change/far'
 import { EARTH, distanceToBox, eyeOf, inView, tileMatrix } from '@/territories/maquette/view'
 import { WATER_FRAGMENT, WATER_VERTEX } from '@/territories/storm/waterShaders'
 import { between, holdsWater, readSheet, wetSquares, type Sheet } from '@/territories/storm/sheet'
@@ -31,12 +32,25 @@ const THIN = 9
 /** Metres the land may rise or fall from its middle, as drawn. */
 const LAND = 700
 
-/** `ground`: the detailed model's relief tiles; `sheets`: the address of an hour, its name in {sheet}. */
-export type WaterOptions = { ground: string; sheets: string; place: SheetPlace; hours: number; bbox: BBox; level: number; stretch: () => number }
+/**
+ * What is shown of it: an hour; the highest it went; the highest it went on
+ * the land as it was; that same water, told by where it fell; what the works
+ * change to it.
+ */
+export type WaterView = 'hour' | 'highest' | 'before' | 'origin' | 'change'
+/** How the shader draws each; the highest water like an hour's where nothing was worked out to tell it from afar. */
+const KIND: Record<WaterView, number> = { hour: 0, highest: 4, before: 3, origin: 2, change: 1 }
+/** The sheets that are no hour of this storm. */
+const HIGHEST = 'top'
+const BEFORE = 'before'
+const CHANGE = 'change'
+
+/** `ground`: the detailed model's relief tiles; `sheets`: the address of an hour, its name in {sheet}; `before`: the same of the land as it was, `changes`: what the works change (native/flood/change.c). */
+export type WaterOptions = { ground: string; sheets: string; before?: string; changes?: string; place: SheetPlace; hours: number; bbox: BBox; level: number; stretch: () => number }
 type Land = { texture: WebGLTexture; used: number }
-type Water = { surface: WebGLTexture; film: WebGLTexture; wet: Uint8Array; used: number }
+type Water = { surface: WebGLTexture; film: WebGLTexture; far: WebGLTexture | null; wet: Uint8Array; used: number }
 type View = { z: number; x: number; y: number; matrix: number[]; eye: number[]; side: number; away: number }
-const UNIFORMS = ['matrix', 'land', 'surfaces', 'films', 'blend', 'window', 'level', 'relief', 'side', 'eye', 'moment'] as const
+const UNIFORMS = ['matrix', 'land', 'surfaces', 'films', 'blend', 'window', 'level', 'relief', 'side', 'eye', 'moment', 'kind', 'far'] as const
 
 export class WaterLayer implements CustomLayerInterface {
   readonly id = STORM_LAYER
@@ -48,6 +62,7 @@ export class WaterLayer implements CustomLayerInterface {
   private program: WebGLProgram | null = null
   private at: Partial<Record<(typeof UNIFORMS)[number], WebGLUniformLocation | null>> = {}
   private mesh: { array: WebGLVertexArrayObject; buffers: WebGLBuffer[]; count: number } | null = null
+  private nothing: WebGLTexture | null = null
   private lands = new Map<string, Land>()
   private waters = new Map<string, Water>()
   /** Read, waiting for the next frame to go to the graphics card. */
@@ -56,7 +71,7 @@ export class WaterLayer implements CustomLayerInterface {
   private missing = new Set<string>()
   private frame = 0
   private moment = 0
-  private highest = false
+  private view: WaterView = 'hour'
   private clock = 0
   /** Told when an hour has come, or is awaited. */
   onWaiting: (waiting: boolean) => void = () => {}
@@ -64,10 +79,10 @@ export class WaterLayer implements CustomLayerInterface {
 
   constructor(private options: WaterOptions) {}
 
-  /** The hour shown (12.5: half way between two), or the highest the water went. */
-  show(moment: number, highest = false) {
+  /** The hour shown (12.5: half way between two), or another view of the water. */
+  show(moment: number, view: WaterView = 'hour') {
     this.moment = moment
-    this.highest = highest
+    this.view = view
     this.map?.triggerRepaint()
   }
 
@@ -75,14 +90,26 @@ export class WaterLayer implements CustomLayerInterface {
   tick(clock: number) { this.clock = clock }
 
   /** Whether the hours around the moment are there. */
-  get ready() { return this.around().names.every((name) => this.waters.has(name)) }
+  get ready() { return this.around().names.every((name) => !name || this.waters.has(name)) }
   /** Whether everything the present view needs is there (for captures). */
   get settled() { return this.asked.size === 0 && this.read.size === 0 && this.ready }
 
-  private around(): { names: [string, string]; blend: number } {
-    if (this.highest) return { names: ['top', 'top'], blend: 0 }
+  /** The two sheets the water is read from, and the one that tells more about it. */
+  private around(): { names: [string, string, string?]; blend: number } {
+    const more = this.options.changes ? CHANGE : undefined
+    switch (this.view) {
+      case 'highest': return { names: [HIGHEST, HIGHEST, more], blend: 0 }
+      case 'before': return { names: [BEFORE, BEFORE, more], blend: 0 }
+      case 'origin': return { names: [BEFORE, BEFORE, CHANGE], blend: 0 }
+      case 'change': return { names: [BEFORE, HIGHEST, CHANGE], blend: 0 }
+    }
     const [from, to, blend] = between(this.moment, this.options.hours)
     return { names: [String(from), String(to)], blend }
+  }
+
+  private address(name: string): string {
+    const { sheets, before = sheets, changes = '' } = this.options
+    return name === CHANGE ? changes : name === BEFORE ? before.replace('{sheet}', HIGHEST) : sheets.replace('{sheet}', name)
   }
 
   onAdd(map: MapLibreMap, context: WebGLRenderingContext | WebGL2RenderingContext) {
@@ -115,7 +142,9 @@ export class WaterLayer implements CustomLayerInterface {
         for (const buffer of this.mesh.buffers) gl.deleteBuffer(buffer)
       }
       if (this.program) gl.deleteProgram(this.program)
+      if (this.nothing) gl.deleteTexture(this.nothing)
     }
+    this.nothing = null
     this.lands.clear()
     this.waters.clear()
     this.read.clear()
@@ -131,11 +160,13 @@ export class WaterLayer implements CustomLayerInterface {
     this.load()
     const { names, blend } = this.around()
     this.askWater(names)
-    const [first, second] = names.map((name) => this.waters.get(name))
-    const waiting = !first || !second
+    const [first, second] = names.map((name) => name && this.waters.get(name))
+    const more = names[2] ? this.waters.get(names[2]) : undefined
+    const waiting = !first || !second || (names[2] != null && !more)
     if (waiting !== this.waiting) this.onWaiting((this.waiting = waiting))
-    if (!first || !second) return
+    if (!first || !second || waiting) return
     first.used = second.used = this.frame
+    if (more) more.used = this.frame
 
     const relief = options.stretch()
     const main = input.defaultProjectionData.mainMatrix as unknown as ArrayLike<number>
@@ -159,15 +190,21 @@ export class WaterLayer implements CustomLayerInterface {
     gl.enable(gl.BLEND)
     gl.blendEquation(gl.FUNC_ADD)
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
-    const bound: [WebGLTexture, number][] = [[first.surface, 1], [second.surface, 2], [first.film, 3], [second.film, 4]]
+    const bound: [WebGLTexture, number][] = [[first.surface, 1], [second.surface, 2], [(more ?? first).film, 3], [second.film, 4]]
     for (const [texture, unit] of bound) {
       gl.activeTexture(gl.TEXTURE0 + unit)
       gl.bindTexture(gl.TEXTURE_2D, texture)
     }
+    // Bound even when it is not read: a texture that is not there would be of another kind than the shader's.
+    this.nothing ??= this.pile(gl, { cols: 1, rows: 1, squares: new Uint8Array(8) })
+    gl.activeTexture(gl.TEXTURE0 + 5)
+    gl.bindTexture(gl.TEXTURE_2D_ARRAY, more?.far ?? this.nothing)
+    gl.uniform1i(at.far!, 5)
     gl.uniform1i(at.land!, 0)
     gl.uniform1iv(at.surfaces!, [1, 2])
     gl.uniform1iv(at.films!, [3, 4])
     gl.uniform1f(at.blend!, blend)
+    gl.uniform1i(at.kind!, more ? KIND[this.view] : 0)
     gl.uniform1f(at.level!, options.level)
     gl.uniform1f(at.relief!, relief)
     gl.uniform1f(at.moment!, this.clock)
@@ -249,15 +286,16 @@ export class WaterLayer implements CustomLayerInterface {
     }
   }
 
-  private askWater(names: string[]) {
+  private askWater(names: (string | undefined)[]) {
     const last = Number(names[1])
     const next = Number.isNaN(last) ? [] : Array.from({ length: AHEAD }, (_, k) => last + 1 + k).filter((hour) => hour < this.options.hours).map(String)
     for (const name of [...names, ...next]) {
-      if (this.waters.has(name) || this.asked.has(name) || this.read.has(name) || this.missing.has(name)) continue
+      if (!name || this.waters.has(name) || this.asked.has(name) || this.read.has(name) || this.missing.has(name)) continue
       this.ask(name, async (signal) => {
-        const response = await fetch(this.options.sheets.replace('{sheet}', name), { signal })
+        const response = await fetch(this.address(name), { signal })
         if (!response.ok || response.status === 204) throw new Error(`Storm sheet ${response.status}`)
-        return readSheet(await response.arrayBuffer(), this.options.place)
+        const bytes = await response.arrayBuffer()
+        return { ...readSheet(bytes, this.options.place), ...(name === CHANGE ? { far: gather(bytes, this.options.place) } : {}) }
       })
     }
   }
@@ -305,7 +343,7 @@ export class WaterLayer implements CustomLayerInterface {
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16UI, cols, rows, 0, gl.RED_INTEGER, gl.UNSIGNED_SHORT, found.surface as Uint16Array<ArrayBuffer>)
         const film = texture(gl.LINEAR)
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, cols, rows, 0, gl.RED, gl.UNSIGNED_BYTE, found.film as Uint8Array<ArrayBuffer>)
-        this.waters.set(key, { surface, film, wet: wetSquares(found, cols, rows, THIN), used: this.frame })
+        this.waters.set(key, { surface, film, far: found.far ? this.pile(gl, found.far) : null, wet: wetSquares(found, cols, rows, THIN), used: this.frame })
       } else {
         const land = texture(gl.NEAREST)
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, found)
@@ -332,9 +370,17 @@ export class WaterLayer implements CustomLayerInterface {
     if (water) this.drain(water)
   }
 
-  private drain({ surface, film }: Water) {
-    this.gl?.deleteTexture(surface)
-    this.gl?.deleteTexture(film)
+  private drain({ surface, film, far }: Water) {
+    for (const texture of [surface, film, far]) if (texture) this.gl?.deleteTexture(texture)
+  }
+
+  /** The two planes of change/far.ts, one over the other. */
+  private pile(gl: WebGL2RenderingContext, { cols, rows, squares }: Far): WebGLTexture {
+    const made = gl.createTexture()
+    gl.bindTexture(gl.TEXTURE_2D_ARRAY, made)
+    for (const [name, value] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D_ARRAY, name, value)
+    gl.texImage3D(gl.TEXTURE_2D_ARRAY, 0, gl.RGBA8, cols, rows, 2, 0, gl.RGBA, gl.UNSIGNED_BYTE, squares as Uint8Array<ArrayBuffer>)
+    return made
   }
 
   /** A square of the land, cut in MESH × MESH, shared by all the tiles. */

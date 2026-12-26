@@ -62,7 +62,7 @@ static Place pull(Heap *heap) {
 
 // The share of the land around each cell that `is` takes (0 to 1 a cell),
 // within about `r` cells: 1, and that share; 0 where the land is not known.
-static float *share_around(const float *ground, const float *is, int r) {
+static inline float *share_around(const float *ground, const float *is, int r) {
   float *with = need((size_t)cols * rows * 4), *around;
   for (int i = 0; i < cols * rows; i++) with[i] = ground[i] > 0 ? 1 + is[i] : 0;
   around = smooth(with, r);
@@ -71,7 +71,7 @@ static float *share_around(const float *ground, const float *is, int r) {
 }
 
 // How built it is: gardens are not farmland.
-static float *built_around(const float *ground, const uint8_t *cover, uint8_t house, int r) {
+static inline float *built_around(const float *ground, const uint8_t *cover, uint8_t house, int r) {
   float *is = need((size_t)cols * rows * 4), *around;
   for (int i = 0; i < cols * rows; i++) is[i] = cover[i] == house;
   around = share_around(ground, is, r);
@@ -81,7 +81,7 @@ static float *built_around(const float *ground, const uint8_t *cover, uint8_t ho
 
 // Where works may go: the farmland `inside`, away from villages, a cell away
 // from streams, houses, roads and water. A wood beside it is no obstacle.
-static uint8_t *free_land(const float *ground, const float *bed, const uint8_t *canal, const uint8_t *cover, const uint8_t *inside, const float *built, uint8_t farm_a, uint8_t farm_b, unsigned hard) {
+static inline uint8_t *free_land(const float *ground, const float *bed, const uint8_t *canal, const uint8_t *cover, const uint8_t *inside, const float *built, uint8_t farm_a, uint8_t farm_b, unsigned hard) {
   uint8_t *open = need((size_t)cols * rows);
   for (int y = 1; y < rows - 1; y++)
     for (int x = 1; x < cols - 1; x++) {
@@ -97,7 +97,7 @@ static uint8_t *free_land(const float *ground, const float *bed, const uint8_t *
 
 // Whether a contour line, one every `fall` metres, runs along a cell, on its
 // higher side: how many metres of it (0: none).
-static float contour(const float *land, int i, float fall) {
+static inline float contour(const float *land, int i, float fall) {
   const int sides[4] = { i - 1, i + 1, i - cols, i + cols };
   const float band = floorf(land[i] / fall), east = (land[i + 1] - land[i - 1]) / (2 * cell), south = (land[i + cols] - land[i - cols]) / (2 * cell), slope = hypotf(east, south);
   if (slope < FLAT || slope > STEEP) return 0;
@@ -136,12 +136,42 @@ static int route(const float *ground, const float *bed, const uint8_t *canal, in
   return placed;
 }
 
+// Down the streams too, each cell to the one channels.c found below it
+// (below.raw, -1: none). Then the whole land is a tree, numbered so that all that
+// drains to a cell lies between `into` and `leaves` of it. `way_up`: the cells
+// in that order, each after the one it leads to.
+static inline void lead(const float *ground, int *down, int *into, int *leaves, int *way_up) {
+  const int cells = cols * rows;
+  int *below = load("below.raw", (size_t)cells * 4);
+  for (int i = 0; i < cells; i++) if (below[i] >= 0 && ground[i] > 0 && ground[below[i]] > 0) down[i] = below[i];
+  free(below);
+  int *first = need((size_t)cells * 4), *next = need((size_t)cells * 4), *stack = need((size_t)cells * 4), number = 0;
+  for (int i = 0; i < cells; i++) first[i] = -1;
+  for (int i = 0; i < cells; i++) if (down[i] >= 0) { next[i] = first[down[i]]; first[down[i]] = i; }
+  for (int root = 0; root < cells; root++) {
+    if (down[root] >= 0 || ground[root] <= 0) continue;
+    int size = 0;
+    stack[size++] = root;
+    way_up[number] = root;
+    into[root] = number++;
+    while (size) {
+      const int i = stack[size - 1], child = first[i];
+      if (child < 0) { leaves[i] = number; size--; continue; }
+      first[i] = next[child];
+      way_up[number] = child;
+      into[child] = number++;
+      stack[size++] = child;
+    }
+  }
+  free(first); free(next); free(stack);
+}
+
 // The lines of works of one kind: bits shorter than `shortest` cells go, and
 // each cell that stays is written to `lines` (32-bit: where the line runs,
 // metres from the north-west corner, the way it goes, east and south, the land there,
 // metres of it, its kind). `fall`: the line is a contour line of `land`, one
 // every so many metres (0: it runs through the middle of its cells).
-static double draw_lines(FILE *lines, uint8_t *works, int kind, int shortest, const float *ground, const float *land, float *metres, float fall) {
+static inline double draw_lines(FILE *lines, uint8_t *works, int kind, int shortest, const float *ground, const float *land, float *metres, float fall) {
   const int cells = cols * rows;
   uint8_t *seen = need(cells);
   int *queue = need((size_t)cells * 4);
@@ -174,7 +204,7 @@ static double draw_lines(FILE *lines, uint8_t *works, int kind, int shortest, co
 // Ponds in the dry valleys of the land that is `open`, wherever `every`
 // hectares more drain to one place, and at the last field before a
 // stream: what each keeps goes to `hold` (mm). Prints them to `list`.
-static int dig_ponds(FILE *list, uint8_t *works, int kind, const uint8_t *open, const int *down, const int *order, int placed, float every, float m3_per_ha, float *hold, double *stored) {
+static inline int dig_ponds(FILE *list, uint8_t *works, int kind, const uint8_t *open, const int *down, const int *order, int placed, float every, float m3_per_ha, float *hold, double *stored) {
   const float area = cell * cell, hectares = area / 1e4f;
   float *drained = need((size_t)cols * rows * 4);
   int ponds = 0;

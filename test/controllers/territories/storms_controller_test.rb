@@ -87,4 +87,20 @@ class Territories::StormsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "application/geo+json", response.media_type
     assert_equal [], JSON.parse(ActiveSupport::Gzip.decompress(response.body))["features"]
   end
+
+  test "a landscape compared with the storm says where to read what it changes, place by place" do
+    compared = ActiveSupport::Gzip.compress("change")
+    built = { storm: "2021-07", status: "ready", built_at: Time.current }
+    @territory.storms.create!(**built, metadata: { "most" => 3 })
+    storm = @territory.storms.create!(**built, scenario: "regenerated", tile_index: { "sheet/change" => [ 2, compared.bytesize ] }, metadata: { "most" => 2, "change" => { "freed_ha" => 1.2 } })
+    storm.pack.attach(io: StringIO.new("--#{compared}".b), filename: "storm.pack")
+    sign_in_as users(:bob)
+    get territory_storm_path(@territory, "2021-07"), as: :json
+    assert_equal 1.2, response.parsed_body.dig("regenerated", "change", "freed_ha")
+    assert_not response.parsed_body.key?("changes"), "nothing to compare the storm itself with"
+
+    get response.parsed_body.dig("regenerated", "changes")
+    assert_response :success
+    assert_equal "change", ActiveSupport::Gzip.decompress(response.body)
+  end
 end

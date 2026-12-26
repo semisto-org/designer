@@ -44,7 +44,7 @@ const OUTSIDE_SOURCE = 'model-outside'
 
 // Place names in the notebook's serif: MapLibre draws them from our own font
 // files, as the glyph server has no EB Garamond.
-const SERIF = 'EB Garamond SemiBold'
+export const SERIF = 'EB Garamond SemiBold'
 const FONT_FACES = {
   [SERIF]: [
     { url: garamondLatin, 'unicode-range': ['U+0000-00FF', 'U+0131', 'U+0152-0153', 'U+2000-206F'] },

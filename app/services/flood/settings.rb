@@ -17,6 +17,8 @@ module Flood
   #               free when the storm began, `percolation_mm_h`
   #   works       what is planted where in the « planted » scenario (Works)
   #   regenerated what the « regenerated » one changes and adds to it (Plan)
+  #   partners    who helps a commune with it there: by key (their name and
+  #               what they do are in the texts), their page
   #   storms      by key: `from`, `hours`, `seen` (the polygons of what was
   #               flooded, Providers::MapShapes)
   class Settings
@@ -45,6 +47,7 @@ module Flood
       end
     end
     def attribution = @values["attribution"]
+    def partners = @values["partners"].to_h
     def percolation = @values.dig("soil", "percolation_mm_h") || 0.5
     def stream_roughness = streams["roughness"] || 0.04
 

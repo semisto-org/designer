@@ -97,7 +97,7 @@ module Flood
 
       # The works the scenario adds to the land.
       def plant
-        @works = (@values["maps"] ? Plan : Works).new(@land, @settings, @values, @directory, free: @settings.free_share(@record.storm))
+        @works = (@values["maps"] ? Plan : Works).new(@land, @settings, @values, @directory, free: @settings.free_share(@record.storm), doors: (Doors.new(@land, @sheets, @directory, highest) if highest))
         @made = @works.lay(engine, outline)
       end
 
@@ -124,14 +124,31 @@ module Flood
         pack.add("sheet/seen", ActiveSupport::Gzip.compress(seen_json(check.seen))) unless @planted
         @works&.each_tile { |tile, bytes| pack.add("plants/#{tile}", bytes) }
         pack.add("sheet/plan", ActiveSupport::Gzip.compress(@works.drawing)) if plan?
+        change = compare
+        pack.add("sheet/change", ActiveSupport::Gzip.compress(change.bytes)) if change
         pack.close
         File.open(pack.path, "rb") { |file| @record.pack.attach(io: file, filename: "storm.pack", content_type: "application/octet-stream", identify: false) }
         @record.update!(status: "ready", progress: 100, step: nil, error: nil, built_at: Time.current, tile_index: pack.index, metadata: {
           "from" => @weather.from.iso8601, "hours" => @weather.hours, "place" => @sheets.place, "flooded_ha" => check.flooded_ha(@weather.hours), "most" => check.most_ha,
           "surveyed_share" => check.surveyed_share, "balance" => @balance, "highest_flows" => check.highest_flows, "valley_depth" => check.valley_depth, "built_ha" => check.built_ha, "bytes" => pack.size, "attribution" => @settings.attribution,
           # What was seen and measured then happened without the works.
-          **(@planted ? { "works" => { **@made, "welcome_ha" => (check.most_in(@works.welcome) if plan?) }.compact } : { "check" => check.as_json, "to_ask" => check.to_ask })
+          **(@planted ? { "works" => { **@made, "welcome_ha" => (check.most_in(@works.welcome) if plan?) }.compact, "change" => change&.figures } : { "check" => check.as_json, "to_ask" => check.to_ask })
         })
+      end
+
+      # The scenario's water set over the storm's own, where that one is there.
+      def compare
+        @works.change(@sheets, highest).tap { |change| change.run(engine) } if @planted && highest
+      end
+
+      # The highest water of the storm on the land as it was; nil where it is
+      # not worked out, or on another grid (a survey made since).
+      def highest
+        return @highest if defined?(@highest)
+
+        sheet = @territory.storms.find_by(storm: @record.storm, scenario: "as_is")&.sheet("top")
+        bytes = ActiveSupport::Gzip.decompress(sheet) if sheet
+        @highest = (bytes if bytes&.bytesize == @sheets.pixels * Sheets::PIXEL)
       end
 
       # The commune's limit in the survey's metres.

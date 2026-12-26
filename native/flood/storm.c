@@ -7,7 +7,7 @@
 // Bates, 2012). Every drop is counted: what fell and came in is what the soil
 // drank, what left and what is there, and the difference is printed.
 //
-// Reads   ground.raw bed.raw width.raw pipe.raw upstream.raw links.raw (channels.c)
+// Reads   ground.raw bed.raw width.raw pipe.raw upstream.raw below.raw links.raw (channels.c)
 //         cover.raw    8 bits a cell: its class
 //         canal.raw    1 where a canal runs (channels.c); with the water
 //                      around it (class `water_class`), it takes all that comes
@@ -105,6 +105,7 @@ int main(void) {
     for (int i = 0; i < cells; i++) large[i] = i % cols < wide ? small[i / cols * wide + i % cols] : (type)(missing); \
     free(small); large; })
   float *ground = GRID("ground.raw", float, 0), *bed = GRID("bed.raw", float, NOWHERE), *width = GRID("width.raw", float, 0), *pipe = GRID("pipe.raw", float, NOWHERE), *upstream = GRID("upstream.raw", float, 0);
+  int *below = GRID("below.raw", int, -1);
   // Nothing is worked out on the outermost cells: they count as unknown.
   for (int i = 0; i < cells; i++) if (i % cols == 0 || i % cols >= wide - 1 || i / cols == 0 || i / cols == rows - 1) ground[i] = 0;
   uint8_t *cover = GRID("cover.raw", uint8_t, 0);
@@ -251,7 +252,8 @@ int main(void) {
     int edge = ground[i - 1] <= 0 || ground[i + 1] <= 0 || ground[i - cols] <= 0 || ground[i + cols] <= 0;
     int own = stream_of[i], meets = own < 0 ? 0 : touch[own + 1] - touch[own], one = meets ? link_of[touch[own]] : -1;
     // One that only runs along the edge, or comes back beyond a gap, goes on.
-    int goes_on = meets > 1 || (one >= 0 && far(place[from[one >> 1]], place[to[one >> 1]], cols));
+    // A ditch that leads to a stream has no way out at its other end.
+    int goes_on = meets > 1 || (own >= 0 && below[i] >= 0) || (one >= 0 && far(place[from[one >> 1]], place[to[one >> 1]], cols));
     if (own >= 0 && mouth(canal, i, meets, cols, rows) && bottom[one & 1 ? from[one >> 1] : to[one >> 1]] >= bottom[own]) kind[i] = MOUTH;
     else if (cover[i] == SINK) kind[i] = CANAL;
     else if (edge) {

@@ -64,7 +64,9 @@ module Mcp
           Flood::Status.new(territory).as_mcp.map do |storm|
             storm.to_h do |key, value|
               plan = value.is_a?(Hash) && value.dig(:works, "visits")
-              [ key, plan ? { **value, plan_url: "#{territory_url(territory)}?view=model&plan=#{key}" } : value ]
+              address = "#{territory_url(territory)}?view=model"
+              links = { plan_url: "#{address}&plan=#{key}", story_url: "#{address}&plan=#{key}&page=1", change_url: "#{address}&storm=#{storm[:storm]}&landscape=#{key}&water=change" } if plan
+              [ key, plan ? { **value, **links } : value ]
             end
           end
         end
