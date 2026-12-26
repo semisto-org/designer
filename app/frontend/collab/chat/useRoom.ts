@@ -10,6 +10,11 @@ import type { ChatDraft } from './ChatComposer'
 /** A conversation: a map's discussion, its client channel (`id` is the map's too), or a channel of a team. */
 export type RoomRef = { type: 'map' | 'client' | 'channel'; id: number }
 
+/** Showing, a discussion asks again this often, in case the live connection missed a message. */
+const CATCH_UP_EVERY = 20_000
+/** Coming back to the window asks at once, but never twice in a row. */
+const CATCH_UP_GAP = 3_000
+
 type Broadcast = { type: 'upsert' | 'delete'; id: number }
 
 function endpoints({ type, id }: RoomRef) {
@@ -41,6 +46,8 @@ export function useRoom(room: RoomRef, { enabled = true, open, me, onError, onAr
   const [offline, setOffline] = useState(false)
   const [busy, setBusy] = useState(false)
   const loaded = useRef(false)
+  const threadRef = useRef(thread)
+  threadRef.current = thread
   const openRef = useRef(open)
   openRef.current = open
   const callbacks = useRef({ onError, onArrived, onChanged })
@@ -92,6 +99,41 @@ export function useRoom(room: RoomRef, { enabled = true, open, me, onError, onAr
     if (!loaded.current) void load()
     else markRead()
   }, [enabled, open, load, markRead])
+
+  // A live connection can look fine and still miss a message (a sleeping
+  // computer, a frozen tab, a cut): while the discussion shows, and each time
+  // the person comes back to it, it quietly asks for what it does not have.
+  const live = enabled && open
+  useEffect(() => {
+    if (!live) return
+    const { base, about } = endpoints({ type, id })
+    const query = new URLSearchParams({ ...Object.fromEntries(Object.entries(about).map(([k, v]) => [k, String(v)])), peek: '1' })
+    let gone = false
+    let asked = Date.now()
+    const catchUp = async () => {
+      const before = threadRef.current
+      if (!before || document.visibilityState !== 'visible' || Date.now() - asked < CATCH_UP_GAP) return
+      asked = Date.now()
+      const data = await api<ThreadData>(`${base}?${query}`).catch(() => null)
+      // Something moved meanwhile (a message just sent): this answer is older.
+      if (gone || !data || threadRef.current !== before) return
+      if (JSON.stringify(data.comments) === JSON.stringify(before.comments)) return
+      setThread({ ...before, comments: data.comments })
+      const known = new Set(before.comments.map((comment) => comment.id))
+      if (data.comments.some((comment) => !known.has(comment.id) && comment.author.id !== me)) markRead()
+      else callbacks.current.onChanged?.()
+    }
+    const back = () => void catchUp()
+    const timer = window.setInterval(back, CATCH_UP_EVERY)
+    window.addEventListener('focus', back)
+    document.addEventListener('visibilitychange', back)
+    return () => {
+      gone = true
+      window.clearInterval(timer)
+      window.removeEventListener('focus', back)
+      document.removeEventListener('visibilitychange', back)
+    }
+  }, [live, type, id, me, markRead])
 
   // Live: told which message changed, each tab reads it with its own rights.
   useEffect(() => {
