@@ -175,6 +175,8 @@ export type Storm = StormWater & {
   storm: string
   /** Whether the detailed model it runs on is there. */
   ready: boolean
+  /** Who helps a commune with it there (the region's settings): its key in the texts, and its page. */
+  partners?: { key: string; url: string }[]
   /** The same rain on other landscapes (Flood::Works), once the storm is there. */
 } & Partial<Record<Planting, StormWorks>>
 /** With hedges and ponds; the plan of a team that brings landscapes back to life; the same with the neighbours. */
@@ -184,6 +186,9 @@ export type StormWorks = StormWater & {
   plants?: string
   /** What goes where (Flood::Plan#drawing): the address of a GeoJSON file. */
   drawing?: string
+  /** What it changes to the highest water, place by place (Flood::Change): the address of its sheet, and its figures. */
+  changes?: string
+  change?: StormChange
   works?: { hedge_m: number; hedge_m3: number; ponds: number; pond_m3: number; farm_ha: number } & Partial<PlanFigures>
   /** What it takes off the highest flow at each river gauge: 0.2 is a fifth. */
   less?: { name: string; river: string | null; km2: number; less: number }[]
@@ -192,14 +197,32 @@ export type StormWorks = StormWater & {
   less_built?: number
   less_ha?: number
 }
+/**
+ * The highest water with the works against the one without, on the commune
+ * alone: hectares, and the houses with 10 cm of water or more beside them.
+ */
+export type StormChange = {
+  before_ha: number; after_ha: number; lower_ha: number; freed_ha: number; higher_ha: number
+  /** Hectares where more water is let in on purpose. */
+  let_in_ha: number
+  /** The share of the land under water before whose water mostly fell farther than the works go. */
+  farther: number
+  houses: number; houses_with: number; houses_lower: number; houses_higher: number
+  /** Where houses stand that the water comes to less, or more; and all those it came to. */
+  places: ChangedPlace[]; higher: ChangedPlace[]; hit?: ChangedPlace[]
+}
+/** `freed`: how many of its houses the water no longer comes to; `cm`: how much higher it stands, on average (lower: under 0). */
+export type ChangedPlace = { lng: number; lat: number; houses: number; freed: number; cm: number; place?: string }
 /** The works of the plan (native/flood/plan.c), as the page and the legend name them. */
-export type PlanKind = 'basin' | 'wet' | 'way' | 'pond' | 'hedge' | 'row' | 'link' | 'edge' | 'orchard' | 'forest' | 'garden' | 'town' | 'soils'
+export type PlanKind = 'basin' | 'wet' | 'way' | 'pond' | 'hedge' | 'row' | 'alley' | 'link' | 'edge' | 'orchard' | 'forest' | 'garden' | 'town' | 'soils'
 /** What the plan makes of the commune, in all (Flood::Plan#lay). */
 export type PlanFigures = {
   basins: number; basin_m3: number
   /** Hectares given back to the brooks, and metres of brooks with dead wood. */
   bank_ha: number; brook_m: number
   way_ha: number; garden_ha: number; forest_ha: number; orchard_ha: number
+  /** Fields planted in rows, trees and soft fruit; a plan laid before they were thought of has none. */
+  alley_ha?: number
   /** Woods joined two by two, hectares of the strips between them and of the edges. */
   links: number; link_ha: number; edge_ha: number
   row_m: number
@@ -209,7 +232,7 @@ export type PlanFigures = {
   /** How many times more living soils drink, and can hold. */
   soils: { rate: number; storage: number }
   /** People fed by each kind of field, at what each should eat. */
-  food: Partial<Record<'garden' | 'orchard' | 'forest', { kg_ha: number; kg_person: number; people: number }>>
+  food: Partial<Record<'garden' | 'orchard' | 'forest' | 'alley_nuts' | 'alley_fruit', { kg_ha: number; kg_person: number; people: number }>>
   food_sources: string
   visits: PlanPlace[]
   /** Of what is under water at the highest, the part where it is let in on purpose. */
@@ -223,6 +246,8 @@ export type PlanSpot = {
   kind: PlanKind
   ha?: number; slope?: number; away_m?: number; drained_ha?: number
   km2?: number; m3?: number; high_m?: number; long_m?: number; houses?: number
+  /** What people call the place, and the stream it lies by. */
+  place?: string; stream?: string
 }
 /** The water of one storm, as worked out. */
 export type StormWater = {
@@ -232,6 +257,8 @@ export type StormWater = {
   sheets?: string
   place?: SheetPlace
   built_at?: string
+  /** Worked out before the water was made to run otherwise: to be worked out again. */
+  outdated?: boolean
   /** The first hour, and how many follow. */
   from?: string
   hours?: number

@@ -50,12 +50,12 @@ module Flood
           nearest = telling.each_index.min_by { |k| Math.hypot(telling[k].x - x, telling[k].y - y) }
           file.puts [ cell, area, nearest ].join(" ")
         end
-        telling.each { |heard| file.puts heard.storm.map { |flow| (flow / heard.gauge.catchment).round(6) }.join(" ") }
+        telling.each { |heard| file.puts on_the_hour(heard.storm).map { |flow| (flow / heard.gauge.catchment).round(6) }.join(" ") }
       end
     end
 
     # The river gauges, in the order of gauges.txt; `storm`: m³/s above the
-    # usual flow, hour by hour.
+    # usual flow, the mean of each hour from its beginning on (as the network dates them).
     def flows
       @flows ||= place(listen("flow", from: @from - BEFORE.hours).select(&:catchment)).filter_map do |gauge, x, y|
         usual = gauge.series.first(BEFORE).compact.min
@@ -99,6 +99,9 @@ module Flood
 
         gauges.zip(Places.transform(gauges.map { |gauge| [ gauge.lng, gauge.lat ] }, 4326, @land.frame.srid)).map { |gauge, (x, y)| [ gauge, x.round, y.round ] }
       end
+
+      # The flow as an hour strikes: between the means of the two around it.
+      def on_the_hour(means) = [ means.first, *means ].each_cons(2).map { |before, after| (before + after) / 2.0 }
 
       # Short silences are drawn straight from the value before to the one after.
       def bridge(series)

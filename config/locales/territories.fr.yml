@@ -707,6 +707,7 @@ fr:
         weather: "Lecture de la pluie et des rivières mesurées ces jours-là."
         water: "L'eau descend, heure après heure. C'est l'étape la plus longue."
         sheets: "Mise en forme de l'eau pour la carte."
+      player: "Rejouer la pluie"
       play: "Lancer la pluie"
       pause: "Mettre en pause"
       hour: "Heure de la pluie"
@@ -731,9 +732,15 @@ fr:
       early:
         one: "1 heure plus tôt"
         other: "%{count} heures plus tôt"
-      limits: "Laissés de côté : les égouts, les ponts bouchés, les vannes. Le canal est supposé tenu à son niveau par ses écluses, et tout ce qui l'atteint le quitte."
+      limits: "Laissés de côté : les égouts, les ponts, les passages sous les routes, les vannes. Le canal est supposé tenu à son niveau par ses écluses, et tout ce qui l'atteint le quitte."
       to_ask: "Le calcul met aussi de l'eau à ces endroits, que personne n'avait relevés. Allez-y et demandez aux riverains ce qu'ils ont vu en juillet 2021."
       place: "Endroit %{number} · %{area} ha"
+      compared: "Le plus haut de l'eau dans ce paysage, comparé à 2021. Touchez la carte pour lire une hauteur."
+      shown:
+        label: "Ce que montre la carte"
+        hour: "Heure par heure"
+        highest: "Le plus haut"
+        change: "Ce qui change"
       planted:
         choice: "Quel paysage reçoit la pluie"
         without: "Comme en 2021"
@@ -743,38 +750,49 @@ fr:
         build: "Calculer la commune plantée"
         valleys: "Dans les petits vallons de la commune, au plus fort de la pluie, l'eau monte en moyenne %{share} % moins haut."
         change: "Ce que ça change"
-        rivers: "Au plus fort de la crue, les rivières baissent de %{low} à %{high} % selon l'endroit."
-        rivers_same: "Au plus fort de la crue, les rivières baissent d'environ %{share} %."
-        built: "Dans la commune, l'eau touche %{share} % moins de rues et de bâtiments."
+        rivers: "Au plus fort de la crue, il passerait de %{low} à %{high} % d'eau en moins dans les rivières, selon l'endroit."
+        rivers_same: "Au plus fort de la crue, il passerait environ %{share} % d'eau en moins dans les rivières."
+        rivers_none: "Au plus fort de la crue, le débit des rivières mesurées baisserait de moins de 1 % : l'effet est dans les vallons, pas dans les grandes vallées."
+        rivers_more: "Au plus fort de la crue, il passerait %{share} % d'eau en plus dans une rivière : à revoir avant toute décision."
+        built: "Dans la commune, la surface de rues et de bâtiments touchée baisserait de %{share} %."
         less: "Pointe de crue dans ce paysage, par rapport à 2021 :"
         gauge: "%{river} à %{place} (%{km2} km² en amont) : %{share} % de moins"
+        gauge_same: "%{river} à %{place} (%{km2} km² en amont) : comme en 2021"
+        gauge_more: "%{river} à %{place} (%{km2} km² en amont) : %{share} % de plus"
         upstream: "Rien n'est planté chez les voisins : l'eau qui vient de l'amont arrive ici comme en 2021. Le reste se gagne avec les communes d'amont."
         made: "Une hypothèse, pas un plan : %{km} km de haies et %{ponds} mares, posées partout par la même règle sur %{farm} ha de champs et de prairies. Ensemble, elles retiennent jusqu'à %{volume} m³."
         time: "Un talus et une mare retiennent l'eau dès le premier hiver ; les haies sont montrées comme elles seront vers 15 ans."
         go: "Choisissez une ligne au-dessus d'un endroit inondé, puis allez la voir avec la personne qui cultive ce champ. C'est là que se décide un ouvrage."
       regenerated:
-        with: "Paysage régénéré"
+        with: "Avec le plan"
         offer: "La même pluie, sur le plan d'une équipe à qui l'on demande trois choses : moins de crues, plus de vivant, de quoi se nourrir longtemps. Sols vivants, retenues sèches au-dessus des maisons basses, vallées rendues aux ruisseaux, haies au pied des champs, bois reliés, vergers et forêts comestibles autour des villages. Le calcul prend une à deux heures ; il est ensuite gardé."
         build: "Calculer le plan"
-        soils: "Sols vivants : couverts toute l'année, peu travaillés, prairies pâturées en rotation. Ils boivent %{rate} % plus vite et peuvent retenir %{storage} % d'eau en plus. Ces chiffres viennent d'essais de terrain publiés (Basche et DeLonge, 2019) et de la méthode américaine TR-55, pas de vos champs."
+        soils: "Sols vivants : couverts toute l'année, peu travaillés, prairies pâturées en rotation. Ils boivent %{rate} % plus vite et peuvent retenir %{storage} % d'eau en plus. Ces chiffres viennent d'essais de terrain publiés (Basche et DeLonge, 2017 et 2019), pas de vos champs."
         soaked: "En juillet 2021, la terre était déjà gorgée d'eau : même un sol vivant n'avait plus beaucoup de place. Par une pluie d'orage sur un sol moins mouillé, il compte davantage."
         woods: "Bois humides : %{area} ha de champs et de prairies basses rendus à l'eau, le long de %{km} km de ruisseaux où le bois mort reste en place. L'eau s'y étale exprès : elle monte là pour monter moins en aval."
-        welcomed: "dont %{area} ha là où le plan l'accueille exprès"
+        welcomed: "dont %{area} ha là où le plan prévoit de la retenir"
         time: "Un talus retient l'eau dès le premier hiver, un sol se refait en quelques années, un bois en une quinzaine. Les arbres sont montrés comme ils seront à ce moment-là."
         go: "Choisissez une prairie souvent mouillée au bord d'un ruisseau, et allez-y après la pluie avec la personne qui la fauche ou la pâture. Prenez une bêche : comparez la terre du champ et celle de la haie voisine."
       neighbours:
-        with: "Avec les voisins"
+        with: "Avec le plan et les voisins"
         offer: "Le même plan, chez vos voisins aussi : sur tout le terrain relevé autour de la commune. L'eau ne s'arrête pas aux limites communales. Le calcul prend une à deux heures ; il est ensuite gardé."
         build: "Calculer avec les voisins"
         upstream: "Le même paysage couvre ici les %{area} km² relevés, voisins compris. Au-delà, rien ne change : l'eau de plus haut arrive comme en 2021."
         go: "Montrez cette image aux communes d'amont et au contrat de rivière, puis allez voir ensemble une vallée partagée : c'est là que chacun gagne à ce que fait l'autre."
+      doubt:
+        more: "À %{place}, le calcul donne à la rivière (%{river}) une pointe %{times} fois plus forte que celle qui a été mesurée en juillet 2021."
+        less: "À %{place}, le calcul ne donne à la rivière (%{river}) que %{share} % de la pointe mesurée en juillet 2021."
+        use: "Cette carte aide à choisir où aller voir. Elle ne permet pas de promettre une hauteur d'eau."
+        never: "Ne vous appuyez pas sur cette image pour décider."
+      outdated: "Ce calcul a été fait avec une version précédente, qui pouvait se tromper de beaucoup au bord des ruisseaux. Relancez-le avant de montrer cette carte."
 
     plan:
       title: "Le plan d'une équipe de régénération"
       see: "Voir le plan"
       card: "Moins de crues, plus de vivant, de quoi se nourrir longtemps : ce que ferait ici une équipe de régénération des paysages, ouvrage par ouvrage."
-      lead: "Ce que ferait ici une équipe à qui la commune demande trois choses à la fois. Une proposition à discuter champ par champ avec celles et ceux qui y travaillent, jamais une décision."
+      lead: "Ce que ferait ici une équipe à qui la commune demande trois choses à la fois. Une proposition à discuter champ par champ : aucune ferme n'a encore dit oui. Si la personne qui cultive refuse, le dessin change."
       close: "Quitter le plan"
+      close_work: "Fermer cette fiche"
       legend: "Les ouvrages du plan"
       visit:
         one: "Aller voir l'endroit clé"
@@ -796,24 +814,115 @@ fr:
       goals:
         risk: "Moins de crues"
         less: "−%{share} %"
-        built: "de rues et de bâtiments touchés, sous la pluie de juillet 2021"
+        built: "de surface de rues et de bâtiments touchée, sous la pluie de juillet 2021"
         rivers: "sur la pointe de crue la mieux tenue, sous la pluie de juillet 2021"
+        houses: "bâtiments où l'eau monterait moins haut, sur %{all} touchés dans la commune par la pluie de juillet 2021, d'après le calcul"
         life: "Plus de vivant"
         share: "%{share} %"
-        homes: "des champs ont assez de haies, de bois et de zones humides autour d'eux, contre %{before} % aujourd'hui"
+        homes: "des champs auraient assez de haies, de bois et de zones humides autour d'eux, contre %{before} % aujourd'hui"
         food: "De quoi se nourrir"
         fed: "personnes en légumes, %{fruit} en fruits et %{nuts} en noix, à la dose conseillée pour la santé"
       truth:
         ask: "D'où viennent ces chiffres ?"
         measured: "Mesuré : le relief au mètre, les champs déclarés et leur culture, la carte des sols, les cours d'eau, les bois, les haies et les bâtiments d'aujourd'hui."
-        placed: "Calculé : la place de chaque ouvrage, choisie par la même règle partout. Les droits de chacun, les conduites enterrées et les projets des fermes n'y sont pas : ils se découvrent sur place."
+        placed: "Calculé : la place de chaque ouvrage, choisie par la même règle partout. Les droits de chacun, les drains, les conduites enterrées et les projets des fermes n'y sont pas : ils se découvrent sur place."
         food: "Supposé : ce que rend un hectare une fois adulte (légumes %{garden} kg, fruits %{orchard} kg, noix %{forest} kg par an) et ce qu'une personne devrait en manger. Sources : %{sources}."
-        life: "« Assez » veut dire un dixième du terrain dans un rayon d'environ 500 m, l'objectif européen pour 2030."
+        food_rows: "Supposé : ce que rend un hectare une fois adulte (légumes %{garden} kg, vergers %{orchard} kg, forêts comestibles %{forest} kg, et dans les champs en rangs %{rows_fruit} kg de fruits et %{rows_nuts} kg de noix par an) et ce qu'une personne devrait en manger. Sources : %{sources}."
+        life: "« Assez » veut dire au moins un dixième du terrain en haies, bois ou zones humides dans un rayon d'environ 500 m, l'objectif européen pour 2030."
+        effect: "Supposé : que toutes les fermes changent leurs pratiques, que tout est planté et a poussé une quinzaine d'années, et que les mares, les fossés et les citernes sont à moitié pleins quand la pluie commence. Le plan a été dessiné sur la crue de juillet 2021 : une autre pluie donnerait d'autres chiffres."
+      tags:
+        volume: "%{volume} m³"
+        area: "%{area} ha"
+        drains: "reçoit l'eau de %{area} ha"
+        basin: "Retenue sèche, %{place}"
+        houses:
+          one: "%{count} maison basse en aval"
+          other: "%{count} maisons basses en aval"
+      weather:
+        label: "Le temps qu'il fait"
+        dry: "Un jour ordinaire"
+        flood: "Pendant la crue"
+      story:
+        open:
+          one: "Comprendre le plan en %{count} étape"
+          other: "Comprendre le plan en %{count} étapes"
+        page: "Étape %{number} sur %{count}"
+        pages: "D'une étape à l'autre"
+        back: "Étape précédente"
+        resume: "Reprendre où j'en étais"
+        end: "Voir toute la carte"
+        percent: "%{share} %"
+        next:
+          origin: "D'où venait cette eau ?"
+          slopes: "Que faire sur les pentes ?"
+          hold: "Et au-dessus des maisons ?"
+          room: "Et dans les vallées ?"
+          feed: "Et le reste de l'année ?"
+          change: "Qu'est-ce que ça change ?"
+          neighbours: "Et avec les voisins ?"
+          start: "Par où commencer ?"
+        flood:
+          title: "Ce qui s'est passé en juillet 2021"
+          text: "Deux jours de pluie sur une terre déjà gorgée d'eau. En bleu, le plus haut que l'eau soit montée, partout dans la commune, d'après le calcul."
+          houses:
+            one: "bâtiment avec au moins 10 cm d'eau contre un mur"
+            other: "bâtiments avec au moins 10 cm d'eau contre un mur"
+          area: "hectares sous l'eau à un moment ou à un autre"
+          go: "Montrez cette carte à celles et ceux qui étaient là. L'eau est-elle bien montée jusque-là ?"
+          limits: "Un ordre de grandeur, sur des carrés de 10 m, sans les égouts ni les ponts. Le calcul retrouve %{share} % des zones relevées après la crue. Ce n'est pas une étude hydraulique."
+        origin:
+          title: "D'où venait cette eau"
+          text: "Une vallée rassemble l'eau de tout ce qui est au-dessus d'elle. La carte montre où l'eau est tombée sur la commune, et où elle est arrivée de plus haut."
+          farther: "des terres inondées l'ont été surtout par de l'eau venue d'au-delà de la commune"
+          so_together: "La commune peut beaucoup pour ses ruisseaux. Pour les grandes vallées, il lui faut les communes d'amont."
+          so_here: "La plus grande part se joue donc ici, sur les terres de la commune. En mauve, il faut agir avec les communes d'amont."
+        slopes:
+          title: "Sur les pentes : ralentir l'eau"
+          text: "La pluie tombe d'abord sur les champs et les prairies. Une terre couverte toute l'année, des haies au pied des champs, des arbres en rangs : l'eau entre dans le sol ou descend plus lentement, et la terre reste au champ. Le calcul suppose que toutes les fermes le font ; aucune n'a encore dit oui."
+        hold:
+          title: "Au-dessus des maisons : garder l'eau"
+          text:
+            one: "%{count} retenue sèche et des mares garderaient l'eau au-dessus des maisons, puis la rendraient en un jour environ. La retenue garderait jusqu'à %{volume} m³. À écrire avant tout accord : qui entretient la digue, qui paie le fourrage perdu."
+            other: "%{count} retenues sèches et des mares garderaient l'eau au-dessus des maisons, puis la rendraient en un jour environ. Ensemble, les retenues garderaient jusqu'à %{volume} m³. À écrire avant tout accord : qui entretient la digue, qui paie le fourrage perdu."
+          none: "Des mares en bas des vallons et des citernes dans les rues garderaient la première eau au-dessus des maisons. Aucun endroit de la commune ne se prête à une retenue sèche."
+        room:
+          title: "Dans les vallées : laisser de la place"
+          text: "Certaines prairies sont mouillées depuis toujours. Le plan leur rend leur ruisseau. Avec l'accord de la ferme, et contre indemnité, l'eau peut s'y étaler, là où il n'y a pas de maison, pour monter moins en aval."
+        feed:
+          title: "Le reste de l'année : nourrir et abriter"
+          text: "Une crue dure deux jours. Ces ouvrages servent aussi tous les autres jours : des fruits, des noix et des légumes, de l'ombre pour le bétail, un chemin d'un bois à l'autre pour les bêtes sauvages."
+          life: "des champs auraient au moins 10 % de haies, de bois ou de zones humides à moins de 500 m, contre %{before} % aujourd'hui"
+        change:
+          title: "Ce que ça change, et ce que ça ne change pas"
+          lower: "bâtiments où l'eau baisserait d'au moins 3 cm"
+          land: "Sur le terrain : %{freed} ha passeraient sous 10 cm d'eau, l'eau monterait moins haut sur %{lower} ha, plus haut sur %{higher} ha, et %{let_in} ha seraient prévus pour la retenir."
+          elsewhere: "C'est un ordre de grandeur, pour une crue exceptionnelle. Ailleurs, on a mesuré l'effet de pluies plus courantes : à Velm, en Flandre, trois petites digues et un chemin d'eau en herbe ont baissé la pointe de 50 à 65 % sur 3 km² ; à Pickering, en Angleterre, on l'estime entre 15 et 20 % sur 68 km². Plus la vallée est grande, plus l'effet diminue."
+          when: "Si tout le plan était réalisé et avait poussé une quinzaine d'années, sous la pluie de juillet 2021 :"
+          from_to: "De %{before} à %{after} bâtiments touchés"
+          not_all: "Le plan réduit le risque, il ne l'efface pas."
+        neighbours:
+          title: "Si les communes voisines font de même"
+          text: "Le même plan, posé sur les %{area} km² étudiés autour de la commune."
+          alone: "bâtiments touchés, si la commune agit seule"
+          together: "bâtiments touchés, si les voisins font de même"
+          careful: "Personne ne peut décider cela seul. C'est une raison de réunir les communes d'amont et le contrat de rivière avant de dessiner quoi que ce soit."
+        start:
+          title: "Par où commencer"
+          pilot: "Toute la commune, c'est la vision. Le premier pas est plus petit : choisir ensemble un vallon pilote de 1 à 3 km², avec des maisons à protéger en bas et quelques fermes prêtes à essayer. Mesurez-y l'eau avant les premiers travaux, puis après."
+          hedge: "Le plus rapide : une haie au pied d'un champ. Allez-y un jour de pluie avec la personne qui le cultive."
+          wet: "Ensuite : une vallée mouillée. Allez-y en bottes avec la personne qui fauche ou fait pâturer, et le gestionnaire du cours d'eau."
+          basin: "Le plus long : une retenue sèche. Allez-y après une forte pluie. Elle demande une étude, un permis et un accord avec la ferme."
+          see: "Voir l'endroit"
+          who: "À qui vous adresser"
+          text:
+            one: "Rien de tout cela ne se décide sur un écran. Une sortie pour commencer à vérifier."
+            other: "Rien de tout cela ne se décide sur un écran. %{count} sorties pour commencer à vérifier."
+          agreed: "Rien n'a encore été discuté avec les agriculteurs et les propriétaires. Environ %{area} ha changeraient d'usage. Coût : pas encore chiffré."
       kinds:
         soils:
-          name: "Sols vivants"
-          count: "%{area} ha de sols vivants"
-          why: "Le premier geste de l'équipe, et le plus grand : une terre couverte toute l'année, peu travaillée, des prairies pâturées en rotation. Elle boit %{rate} % plus vite et peut retenir %{storage} % d'eau en plus. Sans elle, les autres ouvrages se remplissent de boue."
+          name: "Terres couvertes toute l'année"
+          count: "%{area} ha de terres couvertes toute l'année"
+          why: "Le premier geste de l'équipe, et le plus grand : une terre jamais nue, peu travaillée, des prairies pâturées en rotation. Elle boit %{rate} % plus vite et peut retenir %{storage} % d'eau en plus, d'après des essais de terrain publiés. Sans elle, les autres ouvrages se remplissent de boue. Le calcul suppose que toutes les fermes changent leurs pratiques."
           time: "Contre la boue, dès le premier couvert d'hiver ; la structure de la terre se refait en 3 à 5 ans."
           go: "Prenez une bêche. Avec la personne qui cultive, comparez une motte du champ et une motte prise sous la haie voisine : l'odeur, les vers, les racines."
         basin:
@@ -821,11 +930,11 @@ fr:
           count:
             one: "%{count} retenue sèche"
             other: "%{count} retenues sèches"
-          why: "Une prairie derrière une digue de terre enherbée. Elle reste sèche presque toute l'année ; un jour de crue, elle garde l'eau quelques heures et la rend par une ouverture au fond. Elle est placée là où la terre à remuer protège le plus de maisons basses. Une digue s'étudie et demande un permis."
+          why: "Une zone d'immersion temporaire : une prairie derrière une digue de terre enherbée. Elle reste sèche presque toute l'année ; un jour de crue, elle garde l'eau, puis la rend par une ouverture au fond, en un jour environ. Elle est placée là où la terre à remuer sert le plus de maisons basses. Une digue s'étudie et demande un permis."
           here: "Une digue de %{high} m de haut et %{long} m de long, qui garde jusqu'à %{volume} m³ venus de %{km2} km²."
           houses:
-            one: "Elle aide une maison basse en aval."
-            other: "Elle aide %{count} maisons basses en aval."
+            one: "Une maison basse se trouve en aval."
+            other: "%{count} maisons basses se trouvent en aval."
           time: "Sert dès la première crue, une fois l'herbe prise sur la digue."
           go: "Allez-y après une forte pluie, avec le gestionnaire du cours d'eau et la personne qui a cette prairie. Cherchez jusqu'où l'eau est montée : herbes couchées, feuilles prises dans les clôtures."
         wet:
@@ -834,18 +943,18 @@ fr:
           why: "La terre y est mouillée de nature. Le lit du ruisseau remonte, le bois mort y reste, les aulnes et les saules reviennent entre des prairies humides. L'eau s'étale ici exprès pour monter moins en aval, et la vallée redevient le grand chemin des bêtes."
           here: "%{area} ha d'un seul tenant."
           time: "Le ruisseau reprend ses aises dès la première crue ; les saules ombrent l'eau vers 5 ans, l'aulnaie est en place vers 15 ans."
-          go: "Mettez des bottes et longez le ruisseau avec la personne qui fauche ou fait pâturer ici. Notez où le pied s'enfonce, et où l'eau sort déjà d'elle-même."
+          go: "Mettez des bottes et longez le ruisseau avec la personne qui fauche ou fait pâturer ici. Demandez-lui le plan des drains. Notez où le pied s'enfonce, et où l'eau sort déjà d'elle-même."
         hedge:
           name: "Haie au pied du champ"
           count: "%{km} km de haies sur talus"
           why: "Posée en travers de la pente, là où l'eau quitte le champ, avec un talus et un fossé : elle arrête la boue, et la terre sous ses racines boit bien plus vite que celle du champ. Elle abrite les oiseaux et les insectes qui protègent les cultures, et donne noisettes, prunelles et bois à broyer."
           here: "%{area} ha de champs s'égouttent vers elle."
           time: "Le talus retient l'eau dès le premier hiver ; la haie nourrit et abrite à partir de 5 ans."
-          go: "Allez-y un jour de pluie avec la personne qui cultive ce champ : suivez l'eau jusqu'à l'endroit où elle sort. C'est là que la haie se place."
+          go: "Allez-y un jour de pluie avec la personne qui cultive ce champ : suivez l'eau jusqu'à l'endroit où elle sort. C'est là que la haie se place. Terre louée : il faut l'accord écrit du propriétaire. Une haie indigène ne s'arrache plus sans autorisation."
         row:
           name: "Arbres dans les grands champs"
           count: "%{km} km d'arbres dans les champs"
-          why: "Dans les grands champs, des lignes d'arbres hauts suivent les courbes de niveau, assez loin l'une de l'autre pour les machines. Leur bande d'herbe freine la boue, leurs racines cherchent l'eau et les engrais plus bas que le blé, leur ombre compte les étés de sécheresse."
+          why: "Dans les grands champs, des lignes d'arbres hauts suivent les courbes de niveau, à la distance que demandent les machines. Leur bande d'herbe freine la boue, leurs racines cherchent l'eau et les engrais plus bas que le blé, leur ombre compte les étés de sécheresse."
           time: "La bande d'herbe agit la première année ; les arbres sont utiles vers 10 ans, et pour les enfants de ceux qui les plantent."
           go: "Allez voir une ferme qui cultive déjà entre des arbres, avec la personne qui a ce champ. La largeur entre les lignes se décide avec ses machines."
         pond:
@@ -854,6 +963,7 @@ fr:
             one: "%{count} mare"
             other: "%{count} mares"
           why: "En bas d'un vallon sec, elle reçoit le premier flot et garde la boue. Le reste de l'année, tritons, libellules et hirondelles l'occupent, et le bétail y boit s'il a son accès."
+          here: "Elle garde %{volume} m³, venus de %{area} ha."
           time: "Pleine au premier hiver ; les libellules arrivent dès le printemps."
           go: "En mars, cherchez dans ce vallon le coin qui reste mouillé : c'est souvent une ancienne mare rebouchée. Les plus âgés s'en souviennent."
         way:
@@ -875,7 +985,7 @@ fr:
           name: "Lisière en étages"
           count: "%{area} ha de lisières"
           why: "Un bois qui s'arrête net contre un labour n'a pas de lisière. L'équipe lui en rend une : grands arbres, arbustes à baies, hautes herbes. C'est là que se croisent les espèces du bois et celles des champs, et là aussi qu'on cueille."
-          time: "Il suffit souvent de reculer la charrue : ronces et arbustes viennent seuls en 3 à 5 ans."
+          time: "Ronces et arbustes viennent seuls en 3 à 5 ans si la charrue recule. Reculer de 20 m coûte de la terre à la ferme : cela se compense."
           go: "Longez le bois en mai. Où la lisière est épaisse, écoutez ; où le champ touche les troncs, écoutez encore. La différence s'entend."
         orchard:
           name: "Verger de hautes tiges"
@@ -884,13 +994,20 @@ fr:
           here: "%{area} ha de prairie, à environ %{away} m des maisons."
           time: "Premières vraies récoltes vers 8 ans, pleine récolte vers 20 ans, pour deux générations."
           go: "Cherchez les vieux fruitiers encore debout au village et goûtez-les : ils disent quelles variétés aiment cette terre. Demandez-en des greffons en janvier."
+        alley:
+          name: "Champ d'arbres en rangs"
+          count: "%{area} ha de champs d'arbres en rangs"
+          why: "Ce champ ne porterait plus de céréales : des rangs de noyers, de noisetiers, de fruitiers et de petits fruits, avec de l'herbe entre eux. Une seule récolte par rang, pour cueillir à la machine. Les rangs suivent les courbes de niveau, dans les champs d'où l'eau descend vers le plus de maisons. Adulte, un tel champ demanderait 300 à 550 heures par hectare et par an. Le modèle existe : 20 ha plantés ainsi à Schijndel, aux Pays-Bas, où aucun rendement n'est encore publié."
+          here: "%{area} ha en pente de %{slope} %, à environ %{away} m des maisons."
+          time: "L'herbe freine l'eau dès la première année. Petits fruits vers 3 ans, noisettes vers 6 ans, noix à partir de 10 ans."
+          go: "Avec la personne qui cultive ce champ, marchez le long de la pente un jour de pluie : les rangs iraient en travers de l'eau que vous voyez couler. Apportez le plan des drains. Demandez la largeur de ses machines, elle fixe l'écart entre les rangs."
         forest:
           name: "Forêt comestible"
           count: "%{area} ha de forêts comestibles"
           why: "Sur les champs les plus raides, et autour des villages : châtaigniers, noyers, noisetiers, petits fruits et légumes vivaces en étages, le long des courbes de niveau. La terre n'est plus jamais labourée, l'eau y entre, et le champ nourrit encore."
           here: "%{area} ha de champ, en pente de %{slope} %, à environ %{away} m des maisons."
           time: "Petits fruits dès la troisième année, noisettes vers 6 ans, noix et châtaignes à partir de 10 ans."
-          go: "Allez-y avec la personne qui cultive ce champ et regardez la couleur de la terre en haut et en bas de la pente : la différence, c'est ce qui est déjà parti."
+          go: "Allez-y avec la personne qui cultive ce champ, une bêche à la main, et comparez la terre en haut et en bas de la pente : sa couleur, son épaisseur."
         garden:
           name: "Champ de légumes"
           count: "%{area} ha de champs de légumes"
@@ -900,11 +1017,75 @@ fr:
           go: "Venez-y avec la personne qui cuisine à l'école et celle qui a ce champ. Demandez combien de repas la cantine sert, et d'où viennent ses légumes aujourd'hui."
         town:
           name: "Le village qui boit"
-          count: "%{area} ha de toits et de rues"
+          count: "%{area} ha de toits et de rues qui gardent la pluie"
           why: "Des citernes et des jardins de pluie sous les toits, des cours d'école et des parkings rouverts à l'herbe et aux arbres : ensemble, ils gardent les premiers %{volume} m³ d'une pluie avant l'égout et le ruisseau, et rafraîchissent les rues l'été."
           here: "À moins de 250 m d'ici, %{area} ha de toits, de rues et de cours : environ %{volume} m³ de pluie à garder sur place."
           time: "Un jardin de pluie sert à la première averse ; un arbre de rue donne une vraie ombre vers 10 ans."
           go: "Sortez sous la pluie avec les enfants de l'école et suivez l'eau d'une gouttière jusqu'à l'égout. Le premier jardin de pluie va là où elle hésite."
+
+    partners:
+      checked: "Lu en décembre 2026 : vérifiez les conditions avant de vous engager."
+      giser:
+        name: "Cellule GISER (SPW)"
+        what: "Diagnostic gratuit du ruissellement et des coulées de boue, demandé par la commune au Guichet des pouvoirs locaux."
+      dafor:
+        name: "DAFOR (SPW)"
+        what: "Subsides de 60 à 80 % pour les travaux contre les coulées de boue, plantations comprises, après une étude."
+      ligneux:
+        name: "Droit de tirage « ligneux »"
+        what: "Un budget déjà versé aux communes pour planter haies, alignements et bosquets d'espèces indigènes, à utiliser avant la fin de 2027."
+      natagriwal:
+        name: "Natagriwal"
+        what: "Conseille les fermes : haies, bandes enherbées, protection des sols, aides agro-environnementales."
+      awaf:
+        name: "AWAF"
+        what: "L'association wallonne d'agroforesterie : conseils et formations pour les fermes qui plantent dans leurs champs."
+
+    change:
+      legend:
+        freed: "Moins de 10 cm d'eau"
+        lower: "L'eau monte moins haut"
+        same: "Comme en 2021"
+        welcome: "Zone prévue pour retenir l'eau"
+        higher: "L'eau monte plus haut"
+      origin:
+        here: "Eau tombée sur la commune"
+        farther: "Eau venue de plus haut"
+      view:
+        dry: "Dans cette vue, l'eau n'est presque pas montée dans la commune en juillet 2021."
+        wet: "Dans cette vue, %{area} ha de la commune étaient sous l'eau."
+        wet_around: "Dans cette vue, %{area} ha étaient sous l'eau, communes voisines comprises."
+        with: "Avec le plan,"
+        nothing: "Avec le plan, rien ne change ici."
+        freed: "%{area} ha passent sous 10 cm d'eau"
+        lower: "l'eau monte moins haut sur %{area} ha (%{cm} cm en moyenne)"
+        welcome: "%{area} ha sont prévus pour la retenir"
+        higher: "elle monte plus haut sur %{area} ha"
+        farther: "Environ %{share} % de l'eau qui passe ici est tombée en amont de la commune. C'est là-haut qu'elle se retient, avec les voisins."
+        farther_still: "Environ %{share} % de l'eau qui passe ici vient d'encore plus haut que le terrain étudié."
+        show: "Aller où le plan change le plus"
+      houses:
+        count:
+          one: "%{count} bâtiment"
+          other: "%{count} bâtiments"
+        lower:
+          one: "Dans toute la commune, l'eau monterait moins haut contre %{count} bâtiment, sur %{all} touchés en 2021 d'après le calcul."
+          other: "Dans toute la commune, l'eau monterait moins haut contre %{count} bâtiments, sur %{all} touchés en 2021 d'après le calcul."
+        left:
+          one: "%{count} bâtiment en aurait encore au moins 10 cm contre un mur."
+          other: "%{count} bâtiments en auraient encore au moins 10 cm contre un mur."
+        higher:
+          one: "Dans cette version, l'eau monterait plus haut contre %{count} bâtiment. Le plan ne peut pas être réalisé tel quel."
+          other: "Dans cette version, l'eau monterait plus haut contre %{count} bâtiments. Le plan ne peut pas être réalisé tel quel."
+        none_higher: "Elle ne monterait plus haut contre aucun bâtiment."
+      here:
+        ours: "Cette eau vient presque toute des terres du plan."
+        farther: "%{share} % de cette eau vient de plus haut que les terres du plan."
+        welcome: "Le plan prévoit de retenir ici jusqu'à %{after} cm d'eau."
+        new: "Moins de 5 cm en 2021, %{after} cm d'eau avec le plan."
+        freed: "%{before} cm d'eau en 2021, moins de 5 cm avec le plan."
+        same: "%{before} cm d'eau en 2021, autant avec le plan."
+        change: "%{before} cm d'eau en 2021, %{after} cm avec le plan."
 
     legend:
       title: "Légende"

@@ -700,6 +700,7 @@ nl:
         weather: "De regen en de rivieren die toen gemeten zijn, worden gelezen."
         water: "Het water stroomt af, uur na uur. Dit is de langste stap."
         sheets: "Het water wordt klaargemaakt voor de kaart."
+      player: "De regen opnieuw afspelen"
       play: "De regen starten"
       pause: "Pauzeren"
       hour: "Uur van de regen"
@@ -724,9 +725,15 @@ nl:
       early:
         one: "1 uur vroeger"
         other: "%{count} uur vroeger"
-      limits: "Niet meegerekend: de riolering, verstopte bruggen, stuwen. Het kanaal wordt verondersteld door zijn sluizen op peil te blijven, en al wat het bereikt, verlaat het gebied."
+      limits: "Niet meegerekend: de riolen, de bruggen, de doorgangen onder de wegen, de schuiven. Het kanaal wordt verondersteld op peil te blijven dankzij zijn sluizen, en alles wat het bereikt, stroomt weg."
       to_ask: "De berekening zet ook water op deze plaatsen, die niemand had opgetekend. Ga erheen en vraag de omwonenden wat ze in juli 2021 zagen."
       place: "Plaats %{number} · %{area} ha"
+      compared: "De hoogste waterstand in dit landschap, vergeleken met 2021. Tik op de kaart om de waterhoogte af te lezen."
+      shown:
+        label: "Wat de kaart toont"
+        hour: "Uur na uur"
+        highest: "Hoogste stand"
+        change: "Wat verandert"
       planted:
         choice: "Op welk landschap de regen valt"
         without: "Zoals in 2021"
@@ -736,38 +743,49 @@ nl:
         build: "De beplante gemeente berekenen"
         valleys: "In de kleine valleien van de gemeente komt het water op het hoogtepunt gemiddeld %{share} % minder hoog."
         change: "Wat het verandert"
-        rivers: "Op het hoogtepunt van de overstroming dalen de rivieren met %{low} tot %{high} %, naargelang de plaats."
-        rivers_same: "Op het hoogtepunt van de overstroming dalen de rivieren met ongeveer %{share} %."
-        built: "In de gemeente bereikt het water %{share} % minder straten en gebouwen."
+        rivers: "Op het hoogtepunt van de overstroming zou er %{low} tot %{high} % minder water door de rivieren stromen, naargelang de plaats."
+        rivers_same: "Op het hoogtepunt van de overstroming zou er ongeveer %{share} % minder water door de rivieren stromen."
+        rivers_none: "Op het hoogtepunt van de overstroming zou het debiet van de gemeten rivieren met minder dan 1 % dalen: het effect zit in de kleine valleien, niet in de grote."
+        rivers_more: "Op het hoogtepunt van de overstroming zou er %{share} % meer water door een rivier stromen: te herzien voor er iets beslist wordt."
+        built: "In de gemeente zou de getroffen oppervlakte straten en gebouwen %{share} % kleiner zijn."
         less: "Piek van de overstroming in dit landschap, vergeleken met 2021:"
         gauge: "%{river} in %{place} (%{km2} km² stroomopwaarts): %{share} % minder"
+        gauge_same: "%{river} in %{place} (%{km2} km² stroomopwaarts): zoals in 2021"
+        gauge_more: "%{river} in %{place} (%{km2} km² stroomopwaarts): %{share} % meer"
         upstream: "Bij de buren is niets geplant: het water van stroomopwaarts komt hier aan zoals in 2021. De rest wint u samen met de gemeenten stroomopwaarts."
         made: "Een hypothese, geen plan: %{km} km hagen en %{ponds} poelen, overal volgens dezelfde regel gelegd op %{farm} ha akkers en weiden. Samen houden ze tot %{volume} m³ vast."
         time: "Een wal en een poel houden het water vanaf de eerste winter vast; de hagen worden getoond zoals ze er na zo'n 15 jaar uitzien."
         go: "Kies een lijn boven een plek die onder water stond, en ga ze bekijken met wie die akker bewerkt. Daar wordt over een ingreep beslist."
       regenerated:
-        with: "Hersteld landschap"
+        with: "Met het plan"
         offer: "Dezelfde regen, op het plan van een team dat drie dingen tegelijk gevraagd wordt: minder overstromingen, meer leven, voedsel voor lange tijd. Levende bodems, droge bufferbekkens boven de laaggelegen huizen, valleien teruggegeven aan de beken, hagen aan de voet van de akkers, verbonden bossen, boomgaarden en voedselbossen rond de dorpen. De berekening duurt een tot twee uur; daarna wordt ze bewaard."
         build: "Het plan berekenen"
-        soils: "Levende bodems: het hele jaar bedekt, weinig bewerkt, weiden met omweidend grazen. Ze drinken %{rate} % sneller en kunnen %{storage} % meer water vasthouden. Die cijfers komen uit gepubliceerde veldproeven (Basche en DeLonge, 2019) en uit de Amerikaanse methode TR-55, niet van uw akkers."
+        soils: "Levende bodems: het hele jaar bedekt, weinig bewerkt, weiden met omweidend grazen. Ze drinken %{rate} % sneller en kunnen %{storage} % meer water vasthouden. Die cijfers komen uit gepubliceerde veldproeven (Basche en DeLonge, 2017 en 2019), niet van uw akkers."
         soaked: "In juli 2021 was de grond al verzadigd: zelfs een levende bodem had niet veel plaats meer. Bij een onweersbui op een minder natte bodem telt hij zwaarder."
         woods: "Natte bossen: %{area} ha laaggelegen akkers en weiden teruggegeven aan het water, langs %{km} km beken waar het dode hout blijft liggen. Het water spreidt zich daar met opzet uit: het stijgt daar om stroomafwaarts minder te stijgen."
-        welcomed: "waarvan %{area} ha waar het plan het met opzet opvangt"
+        welcomed: "waarvan %{area} ha waar het plan het water wil vasthouden"
         time: "Een wal houdt het water vanaf de eerste winter vast, een bodem herstelt in enkele jaren, een bos in een vijftiental. De bomen worden getoond zoals ze er dan uitzien."
         go: "Kies een weide die vaak nat is langs een beek, en ga er na de regen heen met wie ze maait of laat begrazen. Neem een spade mee: vergelijk de grond van de akker met die van de haag ernaast."
       neighbours:
-        with: "Met de buren"
+        with: "Met het plan en de buren"
         offer: "Hetzelfde plan, ook bij uw buren: op al het opgemeten terrein rond de gemeente. Water stopt niet aan de gemeentegrens. De berekening duurt een tot twee uur; daarna wordt ze bewaard."
         build: "Met de buren berekenen"
         upstream: "Hetzelfde landschap bedekt hier de %{area} opgemeten km², buren inbegrepen. Verderop verandert er niets: het water van hogerop komt aan zoals in 2021."
         go: "Toon dit beeld aan de gemeenten stroomopwaarts en aan het riviercontract, en ga daarna samen een gedeelde vallei bekijken: daar wint ieder bij wat de ander doet."
+      doubt:
+        more: "In %{place} geeft de berekening de rivier (%{river}) een piek die %{times} keer zo hoog is als wat in juli 2021 gemeten werd."
+        less: "In %{place} geeft de berekening de rivier (%{river}) maar %{share} % van de piek die in juli 2021 gemeten werd."
+        use: "Deze kaart helpt om te kiezen waar u gaat kijken. Ze laat niet toe een waterhoogte te beloven."
+        never: "Baseer geen beslissingen op dit beeld."
+      outdated: "Deze berekening is met een vorige versie gemaakt, die er langs de beken ver naast kon zitten. Start ze opnieuw voor u deze kaart toont."
 
     plan:
       title: "Het plan van een team voor landschapsherstel"
       see: "Het plan bekijken"
       card: "Minder overstromingen, meer leven, voedsel voor lange tijd: wat een team voor landschapsherstel hier zou doen, ingreep per ingreep."
-      lead: "Wat een team hier zou doen als de gemeente het drie dingen tegelijk vraagt. Een voorstel om akker per akker te bespreken met wie er werkt, nooit een beslissing."
+      lead: "Wat een team hier zou doen als de gemeente drie dingen tegelijk vraagt. Een voorstel om akker per akker te bespreken: nog geen enkele boerderij heeft ja gezegd. Weigert wie het land bewerkt, dan verandert de tekening."
       close: "Het plan verlaten"
+      close_work: "Deze fiche sluiten"
       legend: "De ingrepen van het plan"
       visit:
         one: "Naar de sleutelplek"
@@ -789,24 +807,115 @@ nl:
       goals:
         risk: "Minder overstromingen"
         less: "−%{share} %"
-        built: "getroffen straten en gebouwen, bij de regen van juli 2021"
+        built: "getroffen oppervlakte straten en gebouwen, bij de regen van juli 2021"
         rivers: "op de best getemperde piek, bij de regen van juli 2021"
+        houses: "gebouwen waar het water minder hoog zou komen, van de %{all} die de regen van juli 2021 in de gemeente trof, volgens de berekening"
         life: "Meer leven"
         share: "%{share} %"
-        homes: "van de akkers heeft genoeg hagen, bossen en natte zones om zich heen, tegenover %{before} % vandaag"
+        homes: "van de akkers zou genoeg hagen, bossen en natte zones om zich heen hebben, tegenover %{before} % vandaag"
         food: "Eten van hier"
         fed: "mensen aan groenten, %{fruit} aan fruit en %{nuts} aan noten, volgens de aanbevolen hoeveelheid"
       truth:
         ask: "Waar komen deze cijfers vandaan?"
         measured: "Gemeten: het reliëf per meter, de aangegeven akkers en hun teelt, de bodemkaart, de waterlopen, de bossen, hagen en gebouwen van vandaag."
-        placed: "Berekend: de plaats van elke ingreep, overal volgens dezelfde regel gekozen. Ieders rechten, ondergrondse leidingen en de plannen van de boerderijen zitten er niet in: die ontdekt u ter plaatse."
+        placed: "Berekend: de plaats van elke ingreep, overal volgens dezelfde regel gekozen. Ieders rechten, drainagebuizen, ondergrondse leidingen en de plannen van de boerderijen zitten er niet in: die ontdekt u ter plaatse."
         food: "Aangenomen: wat een hectare opbrengt eens volgroeid (groenten %{garden} kg, fruit %{orchard} kg, noten %{forest} kg per jaar) en wat iemand ervan zou moeten eten. Bronnen: %{sources}."
-        life: "« Genoeg » betekent een tiende van het land in een straal van ongeveer 500 m, het Europese doel voor 2030."
+        food_rows: "Aangenomen: wat een hectare opbrengt eens volgroeid (groenten %{garden} kg, boomgaarden %{orchard} kg, voedselbossen %{forest} kg, en in de akkers met rijen %{rows_fruit} kg fruit en %{rows_nuts} kg noten per jaar) en wat iemand ervan zou moeten eten. Bronnen: %{sources}."
+        life: "« Genoeg » betekent minstens een tiende van het land met hagen, bossen of natte zones in een straal van ongeveer 500 m, het Europese doel voor 2030."
+        effect: "Aangenomen: dat alle boerderijen hun aanpak veranderen, dat alles aangeplant is en een vijftiental jaar gegroeid heeft, en dat poelen, grachten en regenputten halfvol zijn als de regen begint. Het plan is getekend op het hoogwater van juli 2021: een andere regen geeft andere cijfers."
+      tags:
+        volume: "%{volume} m³"
+        area: "%{area} ha"
+        drains: "vangt het water van %{area} ha op"
+        basin: "Droog bufferbekken, %{place}"
+        houses:
+          one: "%{count} laaggelegen huis stroomafwaarts"
+          other: "%{count} laaggelegen huizen stroomafwaarts"
+      weather:
+        label: "Het weer"
+        dry: "Een gewone dag"
+        flood: "Tijdens het hoogwater"
+      story:
+        open:
+          one: "Het plan begrijpen in %{count} stap"
+          other: "Het plan begrijpen in %{count} stappen"
+        page: "Stap %{number} van %{count}"
+        pages: "Van stap naar stap"
+        back: "Vorige stap"
+        resume: "Verder waar ik was"
+        end: "De hele kaart bekijken"
+        percent: "%{share} %"
+        next:
+          origin: "Waar kwam dat water vandaan?"
+          slopes: "Wat te doen op de hellingen?"
+          hold: "En boven de huizen?"
+          room: "En in de valleien?"
+          feed: "En de rest van het jaar?"
+          change: "Wat verandert dat?"
+          neighbours: "En samen met de buren?"
+          start: "Waar te beginnen?"
+        flood:
+          title: "Wat er in juli 2021 gebeurde"
+          text: "Twee dagen regen op grond die al verzadigd was. In het blauw: de hoogste waterstand overal in de gemeente, volgens de berekening."
+          houses:
+            one: "gebouw met minstens 10 cm water tegen een muur"
+            other: "gebouwen met minstens 10 cm water tegen een muur"
+          area: "hectare die op een bepaald moment onder water stonden"
+          go: "Toon deze kaart aan wie erbij was. Kwam het water echt tot daar?"
+          limits: "Een orde van grootte, op vakken van 10 m, zonder de riolen en de bruggen. De berekening vindt %{share} % terug van de zones die na het hoogwater opgemeten zijn. Dit is geen hydraulische studie."
+        origin:
+          title: "Waar dat water vandaan kwam"
+          text: "Een vallei verzamelt het water van alles wat erboven ligt. De kaart toont waar het water op de gemeente viel, en waar het van hogerop kwam."
+          farther: "van het overstroomde land kreeg vooral water van buiten de gemeente"
+          so_together: "Voor haar beken kan de gemeente veel doen. Voor de grote valleien heeft ze de gemeenten stroomopwaarts nodig."
+          so_here: "Het grootste deel wordt dus hier beslist, op het land van de gemeente. In het paars moet u met de gemeenten stroomopwaarts samenwerken."
+        slopes:
+          title: "Op de hellingen: het water vertragen"
+          text: "De regen valt eerst op de akkers en de weiden. Grond die het hele jaar bedekt is, hagen aan de voet van de akkers, bomen in rijen: het water dringt in de bodem of stroomt trager weg, en de aarde blijft op de akker. De berekening gaat ervan uit dat alle boerderijen dat doen; nog geen enkele heeft ja gezegd."
+        hold:
+          title: "Boven de huizen: het water vasthouden"
+          text:
+            one: "%{count} droog bufferbekken en poelen zouden het water boven de huizen vasthouden en het in ongeveer een dag weer afgeven. Het bekken zou tot %{volume} m³ vasthouden. Vast te leggen voor elk akkoord: wie de dijk onderhoudt, wie het verloren voeder betaalt."
+            other: "%{count} droge bufferbekkens en poelen zouden het water boven de huizen vasthouden en het in ongeveer een dag weer afgeven. Samen zouden de bekkens tot %{volume} m³ vasthouden. Vast te leggen voor elk akkoord: wie de dijk onderhoudt, wie het verloren voeder betaalt."
+          none: "Poelen onderaan de droge valleitjes en regenputten in de straten zouden het eerste water boven de huizen vasthouden. Geen enkele plek in de gemeente leent zich voor een droog bufferbekken."
+        room:
+          title: "In de valleien: ruimte geven"
+          text: "Sommige weiden zijn altijd al nat geweest. Het plan geeft ze hun beek terug. Met het akkoord van de boerderij, en tegen vergoeding, mag het water zich daar verspreiden, waar geen huizen staan, zodat het stroomafwaarts minder stijgt."
+        feed:
+          title: "De rest van het jaar: voeden en beschutten"
+          text: "Een overstroming duurt twee dagen. Deze ingrepen dienen ook alle andere dagen: fruit, noten en groenten, schaduw voor het vee, een weg van bos naar bos voor de wilde dieren."
+          life: "van de akkers zou binnen 500 m minstens 10 % hagen, bossen of natte zones hebben, tegenover %{before} % vandaag"
+        change:
+          title: "Wat het verandert, en wat niet"
+          lower: "gebouwen waar het water minstens 3 cm lager zou staan"
+          land: "Op het terrein: op %{freed} ha zou minder dan 10 cm water komen, op %{lower} ha zou het minder hoog staan, op %{higher} ha hoger, en %{let_in} ha zou dienen om het vast te houden."
+          elsewhere: "Dit is een orde van grootte, voor een uitzonderlijke overstroming. Elders is het effect gemeten bij gewonere regens: in Velm, in Vlaanderen, verlaagden drie kleine dammen en een waterweg in gras de piek met 50 tot 65 % op 3 km²; in Pickering, in Engeland, wordt het op 15 tot 20 % geschat op 68 km². Hoe groter de vallei, hoe kleiner het effect."
+          when: "Als het hele plan uitgevoerd was en een vijftiental jaar gegroeid had, bij de regen van juli 2021:"
+          from_to: "Van %{before} naar %{after} getroffen gebouwen"
+          not_all: "Het plan verkleint het risico, het neemt het niet weg."
+        neighbours:
+          title: "Als de buurgemeenten hetzelfde doen"
+          text: "Hetzelfde plan, op de %{area} km² die rond de gemeente bestudeerd zijn."
+          alone: "getroffen gebouwen, als de gemeente alleen handelt"
+          together: "getroffen gebouwen, als de buren hetzelfde doen"
+          careful: "Niemand kan dit alleen beslissen. Het is een reden om de gemeenten stroomopwaarts en het riviercontract samen te brengen voor er iets getekend wordt."
+        start:
+          title: "Waar beginnen?"
+          pilot: "De hele gemeente, dat is de visie. De eerste stap is kleiner: samen een proefvallei van 1 tot 3 km² kiezen, met huizen om te beschermen onderaan en enkele boerderijen die het willen proberen. Meet er het water vóór de eerste werken, en daarna opnieuw."
+          hedge: "Het snelst: een haag aan de voet van een akker. Ga er op een regendag heen met wie hem bewerkt."
+          wet: "Daarna: een natte vallei. Ga er met laarzen aan heen, met wie er maait of laat grazen en met de beheerder van de waterloop."
+          basin: "Wat het langst duurt: een droog bufferbekken. Ga er na zware regen heen. Er is een studie, een vergunning en een akkoord met de landbouwer voor nodig."
+          see: "De plek bekijken"
+          who: "Bij wie u terechtkunt"
+          text:
+            one: "Niets hiervan wordt op een scherm beslist. Eén keer naar buiten, om te beginnen nagaan."
+            other: "Niets hiervan wordt op een scherm beslist. %{count} keer naar buiten, om te beginnen nagaan."
+          agreed: "Er is nog niets besproken met de landbouwers en de eigenaars. Ongeveer %{area} ha zou een ander gebruik krijgen. Kosten: nog niet geraamd."
       kinds:
         soils:
-          name: "Levende bodems"
-          count: "%{area} ha levende bodems"
-          why: "Het eerste en grootste werk van het team: grond die het hele jaar bedekt is en weinig bewerkt wordt, weiden met omweidend grazen. Hij drinkt %{rate} % sneller en kan %{storage} % meer water vasthouden. Zonder die bodem slibben de andere ingrepen dicht."
+          name: "Grond die het hele jaar bedekt is"
+          count: "%{area} ha grond het hele jaar bedekt"
+          why: "Het eerste en grootste werk van het team: grond die nooit kaal ligt en weinig bewerkt wordt, weiden met omweidend grazen. Hij drinkt %{rate} % sneller en kan %{storage} % meer water vasthouden, volgens gepubliceerde veldproeven. Zonder die bodem slibben de andere ingrepen dicht. De berekening gaat ervan uit dat alle boerderijen hun aanpak veranderen."
           time: "Tegen modder vanaf de eerste winterbedekking; de structuur van de grond herstelt in 3 tot 5 jaar."
           go: "Neem een spade mee. Vergelijk met wie de akker bewerkt een kluit van de akker met een kluit van onder de haag ernaast: de geur, de wormen, de wortels."
         basin:
@@ -814,11 +923,11 @@ nl:
           count:
             one: "%{count} droog bufferbekken"
             other: "%{count} droge bufferbekkens"
-          why: "Een weide achter een begroeide aarden dam. Ze staat bijna het hele jaar droog; bij hoogwater houdt ze het water enkele uren vast en laat het langs een opening onderaan weer weg. Ze ligt waar het grondwerk de meeste laaggelegen huizen beschermt. Een dam vraagt een studie en een vergunning."
+          why: "Een tijdelijk overstromingsgebied: een weide achter een begroeide aarden dam. Ze staat bijna het hele jaar droog; bij hoogwater houdt ze het water vast en laat het in ongeveer een dag langs een opening onderaan weer weg. Ze ligt waar het grondwerk de meeste laaggelegen huizen ten goede komt. Een dam vraagt een studie en een vergunning."
           here: "Een dam van %{high} m hoog en %{long} m lang, die tot %{volume} m³ vasthoudt, afkomstig van %{km2} km²."
           houses:
-            one: "Hij helpt één laaggelegen huis stroomafwaarts."
-            other: "Hij helpt %{count} laaggelegen huizen stroomafwaarts."
+            one: "Stroomafwaarts ligt één laaggelegen huis."
+            other: "Stroomafwaarts liggen %{count} laaggelegen huizen."
           time: "Werkt vanaf het eerste hoogwater, zodra het gras op de dam vast zit."
           go: "Ga er na zware regen heen, met de beheerder van de waterloop en met wie deze weide heeft. Zoek hoe hoog het water kwam: platgelegd gras, bladeren in de omheining."
         wet:
@@ -827,18 +936,18 @@ nl:
           why: "De grond is er van nature nat. De bedding van de beek komt omhoog, het dode hout blijft liggen, elzen en wilgen keren terug tussen natte graslanden. Het water spreidt zich hier met opzet uit om stroomafwaarts minder te stijgen, en de vallei wordt weer de grote weg van de dieren."
           here: "%{area} ha aan één stuk."
           time: "De beek neemt haar ruimte vanaf het eerste hoogwater; de wilgen geven schaduw na zo'n 5 jaar, het elzenbos staat er na zo'n 15 jaar."
-          go: "Trek laarzen aan en volg de beek met wie hier maait of laat grazen. Noteer waar uw voet wegzakt, en waar het water al vanzelf uit de beek treedt."
+          go: "Trek laarzen aan en volg de beek met wie hier maait of laat grazen. Vraag naar het drainageplan. Noteer waar uw voet wegzakt, en waar het water al vanzelf naar buiten komt."
         hedge:
           name: "Haag aan de voet van de akker"
           count: "%{km} km hagen op een wal"
           why: "Dwars op de helling gelegd, waar het water de akker verlaat, met een wal en een greppel: ze houdt de modder tegen, en de grond onder haar wortels drinkt veel sneller dan die van de akker. Ze herbergt de vogels en insecten die de gewassen beschermen, en geeft hazelnoten, sleedoornbessen en snipperhout."
           here: "%{area} ha akkers wateren naar haar af."
           time: "De wal houdt het water vanaf de eerste winter vast; de haag voedt en beschut vanaf 5 jaar."
-          go: "Ga er op een regendag heen met wie deze akker bewerkt: volg het water tot waar het de akker verlaat. Daar komt de haag."
+          go: "Ga er op een regendag heen met wie deze akker bewerkt: volg het water tot waar het de akker verlaat. Daar komt de haag. Gepachte grond: dan is het schriftelijke akkoord van de eigenaar nodig. Een inheemse haag mag niet meer zonder toelating gerooid worden."
         row:
           name: "Bomen in de grote akkers"
           count: "%{km} km bomen in de akkers"
-          why: "In de grote akkers volgen rijen hoge bomen de hoogtelijnen, ver genoeg uit elkaar voor de machines. Hun grasstrook remt de modder, hun wortels halen water en meststoffen dieper dan de tarwe, hun schaduw telt in droge zomers."
+          why: "In de grote akkers volgen rijen hoge bomen de hoogtelijnen, op de afstand die de machines vragen. Hun strook gras remt de modder, hun wortels halen water en meststoffen dieper dan de tarwe, hun schaduw telt in droge zomers."
           time: "De grasstrook werkt het eerste jaar; de bomen zijn nuttig na zo'n 10 jaar, en voor de kinderen van wie ze plant."
           go: "Ga een boerderij bezoeken die al tussen bomen teelt, samen met wie deze akker heeft. De afstand tussen de rijen beslist u met de machines erbij."
         pond:
@@ -847,6 +956,7 @@ nl:
             one: "%{count} poel"
             other: "%{count} poelen"
           why: "Onderaan een droog valleitje vangt hij de eerste stroom op en houdt hij de modder vast. De rest van het jaar is hij voor salamanders, libellen en zwaluwen, en het vee drinkt eraan als het zijn eigen toegang heeft."
+          here: "Hij houdt %{volume} m³ vast, afkomstig van %{area} ha."
           time: "Vol in de eerste winter; de libellen komen al in de lente."
           go: "Zoek in maart in dit valleitje de hoek die nat blijft: vaak is dat een oude, gedempte poel. De oudste bewoners herinneren hem zich."
         way:
@@ -868,7 +978,7 @@ nl:
           name: "Gelaagde bosrand"
           count: "%{area} ha bosranden"
           why: "Een bos dat pal tegen een akker stopt, heeft geen rand. Het team geeft het er een terug: hoge bomen, bessenstruiken, hoog gras. Daar ontmoeten de soorten van het bos die van de akkers, en daar wordt ook geplukt."
-          time: "Vaak volstaat het de ploeg wat verder te houden: bramen en struiken komen vanzelf in 3 tot 5 jaar."
+          time: "Bramen en struiken komen in 3 tot 5 jaar vanzelf als de ploeg afstand houdt. 20 m opschuiven kost de boerderij grond: dat moet vergoed worden."
           go: "Loop in mei langs het bos. Luister waar de rand dik is, en luister opnieuw waar de akker de stammen raakt. U hoort het verschil."
         orchard:
           name: "Hoogstamboomgaard"
@@ -877,13 +987,20 @@ nl:
           here: "%{area} ha weide, op ongeveer %{away} m van de huizen."
           time: "De eerste echte oogsten na zo'n 8 jaar, de volle oogst na zo'n 20 jaar, voor twee generaties."
           go: "Zoek de oude fruitbomen die in het dorp nog rechtop staan en proef ervan: zij vertellen welke rassen deze grond graag hebben. Vraag er in januari enthout van."
+        alley:
+          name: "Akker met bomen in rijen"
+          count: "%{area} ha akkers met bomen in rijen"
+          why: "Deze akker zou geen graan meer dragen: rijen walnotelaars, hazelaars, fruitbomen en kleinfruit, met gras ertussen. Eén oogst per rij, om machinaal te plukken. De rijen volgen de hoogtelijnen, in de akkers vanwaar het water naar de meeste huizen stroomt. Volgroeid zou zo'n akker 300 tot 550 uur werk per hectare en per jaar vragen. Het voorbeeld bestaat: 20 ha zo aangeplant in Schijndel, in Nederland, waar nog geen opbrengst gepubliceerd is."
+          here: "%{area} ha met een helling van %{slope} %, op ongeveer %{away} m van de huizen."
+          time: "Het gras remt het water vanaf het eerste jaar. Klein fruit na zo'n 3 jaar, hazelnoten na zo'n 6 jaar, walnoten vanaf 10 jaar."
+          go: "Wandel op een regendag met wie deze akker bewerkt langs de helling: de rijen zouden dwars op het water komen dat u ziet stromen. Breng het drainageplan mee. Vraag hoe breed de machines zijn, dat bepaalt de afstand tussen de rijen."
         forest:
           name: "Voedselbos"
           count: "%{area} ha voedselbossen"
           why: "Op de steilste akkers en rond de dorpen: kastanjes, walnoten, hazelaars, klein fruit en vaste groenten in lagen, langs de hoogtelijnen. De grond wordt nooit meer geploegd, het water dringt erin, en de akker voedt nog steeds."
           here: "%{area} ha akker, met een helling van %{slope} %, op ongeveer %{away} m van de huizen."
           time: "Klein fruit vanaf het derde jaar, hazelnoten na zo'n 6 jaar, walnoten en kastanjes vanaf 10 jaar."
-          go: "Ga erheen met wie deze akker bewerkt en vergelijk de kleur van de grond boven en onder aan de helling: het verschil is wat al weggespoeld is."
+          go: "Ga er met wie deze akker bewerkt heen, met een spade, en vergelijk de grond boven en onder aan de helling: de kleur, de dikte."
         garden:
           name: "Groenteakker"
           count: "%{area} ha groenteakkers"
@@ -893,11 +1010,75 @@ nl:
           go: "Kom hier met wie op school kookt en met wie deze akker heeft. Vraag hoeveel maaltijden de keuken serveert, en waar de groenten vandaag vandaan komen."
         town:
           name: "Het dorp dat drinkt"
-          count: "%{area} ha daken en straten"
+          count: "%{area} ha daken en straten die de regen vasthouden"
           why: "Regenputten en regentuinen onder de daken, speelplaatsen en parkings die weer opengaan voor gras en bomen: samen houden ze de eerste %{volume} m³ van een bui vast, vóór de riolering en de beek, en ze koelen de straten in de zomer."
           here: "Binnen 250 m van hier liggen %{area} ha daken, straten en koeren: ongeveer %{volume} m³ regen om ter plaatse te houden."
           time: "Een regentuin werkt bij de eerste bui; een straatboom geeft echte schaduw na zo'n 10 jaar."
           go: "Ga met de kinderen van de school de regen in en volg het water van een regenpijp tot aan de riolering. De eerste regentuin komt waar het aarzelt."
+
+    partners:
+      checked: "Gelezen in december 2026: ga de voorwaarden na voor u zich vastlegt."
+      giser:
+        name: "Cel GISER (SPW)"
+        what: "Gratis diagnose van afstromend water en modderstromen, die de gemeente aanvraagt bij het Waalse loket voor lokale besturen (Guichet des pouvoirs locaux)."
+      dafor:
+        name: "DAFOR (SPW)"
+        what: "Subsidies van 60 tot 80 % voor werken tegen modderstromen, beplanting inbegrepen, na een studie."
+      ligneux:
+        name: "Trekkingsrecht « ligneux »"
+        what: "Een budget dat de gemeenten al kregen om hagen, bomenrijen en bosjes van inheemse soorten te planten, te gebruiken voor eind 2027."
+      natagriwal:
+        name: "Natagriwal"
+        what: "Adviseert de boerderijen: hagen, grasstroken, bodembescherming, agromilieusteun."
+      awaf:
+        name: "AWAF"
+        what: "De Waalse vereniging voor agroforestry: advies en opleiding voor boerderijen die in hun akkers planten."
+
+    change:
+      legend:
+        freed: "Minder dan 10 cm water"
+        lower: "Het water komt minder hoog"
+        same: "Zoals in 2021"
+        welcome: "Zone bedoeld om water vast te houden"
+        higher: "Het water komt hoger"
+      origin:
+        here: "Water dat op de gemeente viel"
+        farther: "Water dat van hogerop kwam"
+      view:
+        dry: "In dit beeld steeg het water in de gemeente in juli 2021 nauwelijks."
+        wet: "In dit beeld stond %{area} ha van de gemeente onder water."
+        wet_around: "In dit beeld stond %{area} ha onder water, buurgemeenten inbegrepen."
+        with: "Met het plan:"
+        nothing: "Met het plan verandert hier niets."
+        freed: "op %{area} ha komt minder dan 10 cm water"
+        lower: "op %{area} ha komt het water minder hoog (gemiddeld %{cm} cm lager)"
+        welcome: "%{area} ha is bedoeld om het vast te houden"
+        higher: "op %{area} ha komt het hoger"
+        farther: "Ongeveer %{share} % van het water dat hier passeert, viel stroomopwaarts van de gemeente. Daar wordt het vastgehouden, samen met de buren."
+        farther_still: "Ongeveer %{share} % van het water dat hier passeert, komt van nog hoger dan het bestudeerde gebied."
+        show: "Naar waar het plan het meest verandert"
+      houses:
+        count:
+          one: "%{count} gebouw"
+          other: "%{count} gebouwen"
+        lower:
+          one: "In de hele gemeente zou het water minder hoog komen tegen %{count} gebouw, van de %{all} die in 2021 volgens de berekening getroffen werden."
+          other: "In de hele gemeente zou het water minder hoog komen tegen %{count} gebouwen, van de %{all} die in 2021 volgens de berekening getroffen werden."
+        left:
+          one: "Bij %{count} gebouw zou nog altijd minstens 10 cm water tegen een muur staan."
+          other: "Bij %{count} gebouwen zou nog altijd minstens 10 cm water tegen een muur staan."
+        higher:
+          one: "In deze versie zou het water hoger komen tegen %{count} gebouw. Zo kan het plan niet uitgevoerd worden."
+          other: "In deze versie zou het water hoger komen tegen %{count} gebouwen. Zo kan het plan niet uitgevoerd worden."
+        none_higher: "Tegen geen enkel gebouw zou het hoger komen."
+      here:
+        ours: "Dit water komt bijna helemaal van het land van het plan."
+        farther: "%{share} % van dit water komt van hogerop dan het land van het plan."
+        welcome: "Het plan wil hier tot %{after} cm water vasthouden."
+        new: "Minder dan 5 cm in 2021, %{after} cm water met het plan."
+        freed: "%{before} cm water in 2021, minder dan 5 cm met het plan."
+        same: "%{before} cm water in 2021, evenveel met het plan."
+        change: "%{before} cm water in 2021, %{after} cm met het plan."
 
     legend:
       title: "Legende"

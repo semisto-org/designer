@@ -15,9 +15,13 @@ module Flood
   #               are streets and houses
   #   soil        `free`: the share of what soils can hold that was still
   #               free when the storm began, `percolation_mm_h`
+  #   thin_water  `under_m`: thinner than this, water goes through the grass and
+  #               not over it, up to so many times `rougher`
   #   works       what is planted where in the « planted » scenario (Works)
   #   regenerated what the « regenerated » one changes and adds to it (Plan)
-  #   storms      by key: `from`, `hours`, `seen` (the polygons of what was
+  #   partners    who helps a commune with it there: by key (their name and
+  #               what they do are in the texts), their page: pairs, for jsonb keeps no order
+  #   storms      by key: `from`, `hours`, `free`, `free_works`, `seen` (the polygons of what was
   #               flooded, Providers::MapShapes)
   class Settings
     Cover = Data.define(:index, :key, :colour, :rate, :storage, :roughness, :deep)
@@ -45,11 +49,16 @@ module Flood
       end
     end
     def attribution = @values["attribution"]
+    def partners = @values["partners"].to_h
     def percolation = @values.dig("soil", "percolation_mm_h") || 0.5
+    # How the storm is told of water thinner than the grass is high.
+    def thin_water = { thin_m: @values.dig("thin_water", "under_m") || 0.1, thin_rougher: @values.dig("thin_water", "rougher") || 1 }
     def stream_roughness = streams["roughness"] || 0.04
 
     # The share of the soils' room still free as a storm begins.
     def free_share(key) = storm(key)["free"] || @values.dig("soil", "free") || 1
+    # The share of the works' own room (ponds, trenches, cisterns) it finds empty.
+    def free_works(key) = storm(key)["free_works"] || 1
 
     # Where the picture shows no class; and the class of open water.
     def unknown_cover = cover_named(@values.dig("cover", "unknown")) || covers.first

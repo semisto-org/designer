@@ -1,7 +1,14 @@
+import { CHANGE_INKS, ORIGIN_INKS, shade } from '@/territories/change/inks'
+
 /**
  * The storm's water over the maquette. The page has the land at 1.5 m and,
  * from the server, the height of the water's surface every 12 m: where the
- * land comes out of the water is found here, point by point.
+ * land comes out of the water is found here, point by point. `kind`: the water
+ * itself (0); what the works change to it (1: the surfaces are those without
+ * and with them); where it fell (2); the highest it went without them (3) and
+ * with them (4). But for the first, films[0] is not thin water but
+ * the last plane of native/flood/change.c, and from afar the water is told by the
+ * squares of change/far.ts, wide enough to be seen.
  */
 const SHARED = `#version 300 es
 precision highp float;
@@ -15,6 +22,7 @@ uniform float blend;           // from the first hour to the next
 uniform vec4 window;           // where the tile lies on the storm's grid: corner, size (points)
 uniform float level; uniform float relief; uniform float side;
 uniform vec3 eye;
+uniform int kind;
 
 const float SIZE = 512.0;
 // Bits the relief spares, taken off its lowest colour.
@@ -60,7 +68,8 @@ out vec2 at; out float away;
 void main() {
   at = corner;
   float ground = landAt(corner).x;
-  float deep = mix(depthAt(surfaces[0], corner, ground), depthAt(surfaces[1], corner, ground), blend);
+  float one = depthAt(surfaces[0], corner, ground), two = depthAt(surfaces[1], corner, ground);
+  float deep = kind == 1 ? max(one, two) : mix(one, two, blend);
   float up = (ground + max(deep, 0.0) - level) * relief;
   vec3 p = vec3(corner * side, up);
   away = distance(eye, p);
@@ -73,22 +82,79 @@ void main() {
 export const WATER_FRAGMENT = `${SHARED}
 in vec2 at; in float away;
 uniform float moment;          // seconds, still while the storm is
+uniform mediump sampler2DArray far;
 out vec4 colour;
 const vec3 SHALLOW = vec3(0.36, 0.58, 0.70);
 const vec3 DEEP = vec3(0.05, 0.20, 0.38);
 const vec3 HAZE = vec3(0.92, 0.90, 0.85);
+const vec3 SAME = ${shade(CHANGE_INKS.same)}, LOWER = ${shade(CHANGE_INKS.lower)}, FREED = ${shade(CHANGE_INKS.freed)}, WELCOME = ${shade(CHANGE_INKS.welcome)}, HIGHER = ${shade(CHANGE_INKS.higher)};
+const vec3 HERE = ${shade(ORIGIN_INKS.here)}, FARTHER = ${shade(ORIGIN_INKS.farther)};
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p) {
   vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
 }
+// How much of a place's water fell where works may go, and whether they let it in on purpose.
+vec2 toldAt(vec2 place) {
+  ivec2 grid = textureSize(films[0], 0);
+  float mark = floor(texelFetch(films[0], clamp(ivec2(place * vec2(grid)), ivec2(0), grid - 1), 0).r * 255.0 + 0.5);
+  return mark >= 128.0 ? vec2((mark - 128.0) / 100.0, 1.0) : vec2(mark / 100.0, 0.0);
+}
+// Water that is meant to be there.
+vec3 hatched() {
+  float stroke = smoothstep(0.35, 0.5, abs(fract((gl_FragCoord.x + gl_FragCoord.y) / 14.0) - 0.5) * 2.0);
+  return mix(WELCOME, vec3(0.86, 0.92, 0.97), stroke * 0.55);
+}
+// What one sees of it from afar: all that is wet around, in a ribbon as wide wherever one looks from.
+vec4 fromAfar(vec2 place) {
+  vec2 squares = vec2(textureSize(films[0], 0)) / 4.0;
+  vec2 at_ = place * squares / vec2(textureSize(far, 0).xy);
+  // Metres on the ground for a ribbon a few points wide, in squares.
+  float reach = away * 0.0019 / (side / window.z * 4.0);
+  vec4 changed = vec4(0.0), rest = vec4(0.0); float all = 0.0;
+  for (int k = 0; k < 17; k++) {
+    float ring = k == 0 ? 0.0 : k < 7 ? 0.5 : 1.0, turn = float(k) * (k < 7 ? 1.0472 : 0.6283), w = 1.0 - 0.45 * ring;
+    vec2 near_ = at_ + vec2(cos(turn), sin(turn)) * ring * reach / vec2(textureSize(far, 0).xy);
+    changed += w * texture(far, vec3(near_, 0.0)); rest += w * texture(far, vec3(near_, 1.0)); all += w;
+  }
+  changed /= all; rest /= all;
+  // A puddle in a field is left to those who come near.
+  if (kind > 2) return vec4(mix(SHALLOW, DEEP, 0.55), smoothstep(0.10, 0.18, kind == 3 ? rest.g : rest.a));
+  if (kind == 2) return vec4(mix(FARTHER, HERE, smoothstep(0.25, 0.75, rest.b / max(rest.g, 0.001))), smoothstep(0.10, 0.18, rest.g));
+  float lower = changed.r + changed.g, most = max(max(lower, changed.b), changed.a);
+  vec3 c = most * 2.5 < rest.r ? SAME : lower >= most ? mix(LOWER, FREED, smoothstep(0.35, 0.65, changed.r / max(lower, 0.001))) : changed.b >= most ? hatched() : HIGHER;
+  return vec4(c, smoothstep(0.10, 0.18, lower * 1.6 + changed.b + changed.a * 1.6 + rest.r));
+}
+// The highest water without the works and with them, told by its difference.
+void tell(vec2 place, float without, float with_) {
+  float was = max(without, 0.0), is = max(with_, 0.0), more = is - was;
+  vec2 told = toldAt(place);
+  vec3 c; float opacity;
+  if (kind == 2) {
+    c = mix(FARTHER, HERE, smoothstep(0.25, 0.75, told.x));
+    opacity = smoothstep(0.0, 0.08, was) * 0.9;
+  } else {
+    float lower = smoothstep(0.02, 0.05, -more), higher = smoothstep(0.02, 0.05, more);
+    vec3 less = is < 0.03 ? FREED : mix(LOWER, FREED, smoothstep(0.10, 0.60, -more) * 0.75);
+    vec3 greater = told.y > 0.5 ? hatched() : HIGHER;
+    c = mix(mix(SAME, less, lower), greater, higher);
+    opacity = smoothstep(0.0, 0.06, max(was, is)) * mix(0.72, 0.95, max(lower, higher));
+  }
+  float distant = smoothstep(9000.0, 17000.0, away);
+  if (distant > 0.0) { vec4 ribbon = fromAfar(place); c = mix(c, ribbon.rgb, distant); opacity = mix(opacity, ribbon.a * 0.95, distant); }
+  opacity *= smoothstep(0.1, 0.9, landAt(at).y);
+  if (opacity < 0.01) discard;
+  colour = vec4(c * opacity, opacity);
+}
 void main() {
   vec2 here = landAt(at);
   if (here.y < 0.02) discard;
-  float deep = mix(depthAt(surfaces[0], at, here.x), depthAt(surfaces[1], at, here.x), blend);
+  float one = depthAt(surfaces[0], at, here.x), two = depthAt(surfaces[1], at, here.x);
   vec2 place = (window.xy + at * window.zw) / vec2(textureSize(films[0], 0));
+  if (kind == 1 || kind == 2) { tell(place, one, two); return; }
+  float deep = mix(one, two, blend);
   // The square root of its depth in mm, a tenth of which shows.
-  float film = mix(texture(films[0], place).r, texture(films[1], place).r, blend) * 255.0 / 8.0;
+  float film = mix(kind > 2 ? texture(films[1], place).r : texture(films[0], place).r, texture(films[1], place).r, blend) * 255.0 / 8.0;
 
   float standing = smoothstep(0.0, 0.10, deep);
   float body = 1.0 - exp(-max(deep, 0.0) * 1.5);
@@ -110,8 +176,10 @@ void main() {
     c = mix(mix(SHALLOW, vec3(0.80, 0.90, 0.93), 0.35), c, standing);
     opacity = max(opacity, runs);
   }
+  float distant = kind > 2 ? smoothstep(9000.0, 17000.0, away) : 0.0;
+  if (distant > 0.0) { vec4 ribbon = fromAfar(place); c = mix(c, ribbon.rgb, distant); opacity = mix(opacity, ribbon.a * 0.95, distant); }
   opacity *= smoothstep(0.1, 0.9, here.y);
   if (opacity < 0.01) discard;
-  c = mix(c, HAZE, 0.35 * smoothstep(7000.0, 26000.0, away));
+  c = mix(c, HAZE, (1.0 - distant) * 0.35 * smoothstep(7000.0, 26000.0, away));
   colour = vec4(c * opacity, opacity);
 }`

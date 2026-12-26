@@ -81,7 +81,7 @@ export default function TerritoryShow(props: TerritoryShowProps) {
   const [layersOpen, setLayersOpen] = useState(false)
   // « La maquette »: the commune in relief among its neighbours (?view=model).
   const [model, setModelState] = useState(search.get('view') === 'model' && props.modelTerrain != null)
-  // A past storm over it (?storm=2021-07, and &hour=20 to open on that hour, &landscape=planted, regenerated or neighbours).
+  // A past storm over it (?storm=2021-07, and &hour=20 to open on that hour, &landscape=planted, regenerated or neighbours, &water=highest or change).
   const [playing, setPlaying] = useState(search.get('storm'))
   const played = props.storms.find((storm) => storm.storm === playing && storm.sheets) ?? null
   const [hour, setHour] = useState(search.get('hour') == null ? null : Math.max(0, Number(search.get('hour')) || 0))
@@ -96,28 +96,33 @@ export default function TerritoryShow(props: TerritoryShowProps) {
   const setModel = (next: boolean) => {
     setModelState(next)
     if (!next) { setPlaying(null); setPlan(null) }
-    address({ view: next ? 'model' : null, ...(next ? {} : { storm: null, hour: null, landscape: null, plan: null, place: null }) })
+    address({ view: next ? 'model' : null, ...(next ? {} : { storm: null, hour: null, landscape: null, water: null, plan: null, place: null, page: null }) })
   }
   const mapBox = useRef<HTMLDivElement>(null)
   // From the plan to the rain on it, and back.
   const [landscape, setLandscape] = useState(search.get('landscape'))
+  const [water, setWater] = useState((['highest', 'change'] as const).find((shown) => shown === search.get('water')) ?? null)
   const play = (storm: string | null, on: Planting | null = null) => {
     setPlaying(storm)
     setPlan(null)
     setHour(null)
     setLandscape(on)
-    address({ storm, hour: null, landscape: on, plan: null, place: null })
+    setWater(null)
+    address({ storm, hour: null, landscape: on, water: null, plan: null, place: null, page: null })
     // Asked from the side column, which lies under the map on a phone.
     if (storm) mapBox.current?.scrollIntoView({ block: 'start' })
   }
   const [place, setPlace] = useState(Number(search.get('place')) || null)
+  // Or on a page of its story (&page=2).
+  const [page, setPage] = useState(Number(search.get('page')) || null)
   const showPlan = (name: Planting | null) => {
     panel.current?.scrollTo({ top: 0 })
     setPlaying(null)
     setPlan(name)
     setPlace(null)
+    setPage(null)
     if (name) setModelState(true)
-    address({ ...(name ? { view: 'model' } : {}), plan: name, place: null, storm: null, hour: null, landscape: null })
+    address({ ...(name ? { view: 'model' } : {}), plan: name, place: null, page: null, storm: null, hour: null, landscape: null, water: null })
     if (name) mapBox.current?.scrollIntoView({ block: 'start' })
   }
   const hasPlan = props.storms.some((storm) => storm.regenerated?.drawing)
@@ -194,7 +199,7 @@ export default function TerritoryShow(props: TerritoryShowProps) {
       <div ref={mapBox} className={`relative ${!model ? 'h-[45dvh]' : played ? 'h-[82dvh]' : planned ? 'h-[60dvh]' : 'h-[45dvh]'} shrink-0 md:h-auto md:min-w-0 md:flex-1`}>
         <MapView className="absolute inset-0" center={territory.center} bbox={territory.bbox} smooth={props.detailedModel?.tiles != null} onReady={ready}>
           <TerritoryLayers {...props} ranks={ranks} openBasin={mode === 'act' ? openBasin : null} selected={selected} onSelect={select} placing={placing} onPlaced={(g) => { placing?.(g); setPlacing(null) }} layersOpen={layersOpen} model={model} storm={played} hour={hour} landscape={landscape} onStormClose={() => play(null)}
-            planned={planned} plan={plan} planPanel={planPanel} place={place} onPlace={(stop) => address({ place: stop == null ? null : String(stop) })} onPlan={showPlan} onRain={play} />
+            planned={planned} plan={plan} planPanel={planPanel} place={place} onPlace={(stop) => address({ place: stop == null ? null : String(stop) })} page={page} onPage={(at) => address({ page: at == null ? null : String(at) })} water={water} onShow={(on, shown) => address({ landscape: on, water: shown === 'hour' ? null : shown })} onPlan={showPlan} onRain={play} />
         </MapView>
         <div className="absolute left-2 top-2 z-10 flex gap-2">
           <Link href="/territories" className="inline-flex items-center gap-1 rounded-full bg-white/95 px-3 py-1.5 text-base font-medium text-loam-800 shadow ring-1 ring-loam-200">
@@ -242,8 +247,9 @@ export default function TerritoryShow(props: TerritoryShowProps) {
       </div>
 
       <aside ref={panel} className="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden bg-white md:w-[32rem] md:flex-none md:border-l md:border-loam-200">
-        {planned && model && <div ref={setPlanPanel} />}
-        <div hidden={planned != null && model}>
+        {(planned || played) && model && <div ref={setPlanPanel} className="peer" />}
+        {/* Away only once the plan or the storm speaks: where the maquette cannot be drawn, the dossier stays. */}
+        <div className="peer-not-empty:hidden">
           <header className="px-5 pb-4 pt-5">
             <p className="text-base text-loam-500">{t('territories.show.area', { area: formatKm2(territory.areaM2), team: territory.teamName })}</p>
             <h1 className="text-4xl">{territory.name}</h1>
@@ -493,7 +499,7 @@ function ResearchGrid({ territory, researchGrid }: TerritoryShowProps) {
 }
 
 /** The commune on the map: the region's layers, its boundary, the team's maps and the dossier. */
-function TerritoryLayers({ territory, items, layers, teamMaps, summary, ranks, openBasin, selected, onSelect, placing, onPlaced, layersOpen, model, modelTerrain, detailedModel, storm, hour, landscape, onStormClose, planned, plan, planPanel, place, onPlace, onPlan, onRain, canEdit }: TerritoryShowProps & {
+function TerritoryLayers({ territory, items, layers, teamMaps, summary, ranks, openBasin, selected, onSelect, placing, onPlaced, layersOpen, model, modelTerrain, detailedModel, storm, hour, landscape, onStormClose, planned, plan, planPanel, place, onPlace, page, onPage, water, onShow, onPlan, onRain, canEdit }: TerritoryShowProps & {
   ranks: Map<number, number>
   openBasin: number | null
   selected: number | null
@@ -512,6 +518,10 @@ function TerritoryLayers({ territory, items, layers, teamMaps, summary, ranks, o
   planPanel: HTMLElement | null
   place: number | null
   onPlace: (place: number | null) => void
+  page: number | null
+  onPage: (page: number | null) => void
+  water: 'highest' | 'change' | null
+  onShow: (landscape: Planting | null, shown: 'hour' | 'highest' | 'change') => void
   onPlan: (plan: Planting | null) => void
   onRain: (storm: string, on: Planting) => void
 }) {
@@ -557,12 +567,12 @@ function TerritoryLayers({ territory, items, layers, teamMaps, summary, ranks, o
     const apply = () => {
       installBoundary(instance, territory.boundary)
       installTeamMaps(instance, teamMaps, showTeamMaps)
-      installTerritoryItems(instance, planned ? NOTHING : mapItems, selected, territory.boundary, planned ? null : openBasin)
+      installTerritoryItems(instance, showing === 'storm' ? NOTHING : mapItems, selected, territory.boundary, showing === 'storm' ? null : openBasin)
     }
     // The children mount once the style is loaded; tiles still loading
     // (isStyleLoaded() is then false) do not stop sources from being added.
     apply()
-  }, [instance, territory.boundary, teamMaps, showTeamMaps, mapItems, planned, selected, openBasin])
+  }, [instance, territory.boundary, teamMaps, showTeamMaps, mapItems, showing, selected, openBasin])
 
   // The maquette restyles the layers above, so it comes after them; the
   // first time (opened by its address) without a camera flight.
@@ -638,9 +648,9 @@ function TerritoryLayers({ territory, items, layers, teamMaps, summary, ranks, o
   // The storm that is played, or the plan, stays the one the page came with, as the maquette does.
   const up = model && modelUp && !placing && (laid != null || !photo)
   const player = storm && up && detail.current?.tiles
-    ? <StormPlayer key={storm.storm} territoryId={territory.id} storm={storm} canEdit={canEdit && !territory.archived} landscape={landscape} detail={detail.current} bbox={territory.bbox} start={hour} onPlan={onPlan} onClose={onStormClose} />
+    ? <StormPlayer key={storm.storm} territoryId={territory.id} storm={storm} canEdit={canEdit && !territory.archived} landscape={landscape} detail={detail.current} bbox={territory.bbox} boundary={territory.boundary} panel={planPanel} start={hour} open={water} onShow={onShow} onPlan={onPlan} onClose={onStormClose} />
     : planned && plan && up && detail.current?.tiles
-      ? <PlanView key={`${plan}-${laid}`} plan={planned[plan] as StormWorks} detail={detail.current} bbox={territory.bbox} panel={planPanel} start={place} onPlace={onPlace} onRain={() => onRain(planned.storm, plan)} onClose={() => onPlan(null)} />
+      ? <PlanView key={`${plan}-${laid}`} plan={planned[plan] as StormWorks} storm={planned} detail={detail.current} bbox={territory.bbox} panel={planPanel} start={place} page={page} onPlace={onPlace} onPage={onPage} onRain={() => onRain(planned.storm, plan)} onClose={() => onPlan(null)} />
       : null
   if (!layersOpen) return player
   const groups = overlays.reduce<Record<string, RegionLayerData[]>>((acc, layer) => {

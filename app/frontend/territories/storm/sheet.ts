@@ -1,12 +1,14 @@
+import type { Far } from '@/territories/change/far'
 import type { SheetPlace } from '@/types/territories'
 
 /**
  * One hour of a storm's water, as the server packs it
  * (native/flood/sheets.c): for each point of the grid the height of the
  * standing water's surface (16 bits, cm above the sea, 0 = none), then the
- * thin water that runs (8 bits, the square root of its depth).
+ * thin water that runs (8 bits, the square root of its depth). `far`: of the
+ * sheet of what the works change only, to be seen from afar.
  */
-export type Sheet = { surface: Uint16Array; film: Uint8Array }
+export type Sheet = { surface: Uint16Array; film: Uint8Array; far?: Far }
 
 /** Points a side of the squares `wetSquares` tells apart, about 100 m. */
 export const SQUARE = 8

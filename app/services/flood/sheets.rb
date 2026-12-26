@@ -29,6 +29,13 @@ module Flood
     end
 
     def parameters = { wide:, high: }
+    def pixels = wide * high
+
+    # The number of the pixel at a place in the world's square; nil outside.
+    def pixel_of(x, y)
+      column, row = (x * SIZE * (2**ZOOM)).floor - @left.floor, (y * SIZE * (2**ZOOM)).floor - @top.floor
+      (row * wide) + column if column.between?(0, wide - 1) && row.between?(0, high - 1)
+    end
 
     # For each point of a loose mesh, the storm's cell it falls on.
     def write

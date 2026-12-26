@@ -32,6 +32,11 @@ module Providers
       end.uniq
     end
 
+    # Every point in a box: pairs of what the map says of it (`fields`) and where it is.
+    def points(box, srid:, fields:)
+      features(box, srid, fields).filter_map { |attributes, geometry| [ attributes, geometry.values_at("x", "y") ] if geometry["x"].is_a?(Numeric) }
+    end
+
     # Every line that touches a box: pairs of what the map says of it
     # (`fields`) and its points.
     def lines(box, srid:, fields:)

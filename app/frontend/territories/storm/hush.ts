@@ -1,12 +1,14 @@
 import type { Map as MapLibreMap } from 'maplibre-gl'
 import { DETAIL_LAYER, type DetailLayer } from '@/territories/maquette/detailLayer'
 
-/** How far the maquette's colours go to paper while water runs over it, or among the trees of a plan. */
-const QUIET = { storm: 0.6, plan: 0.35 }
+/** How far the maquette's colours go to paper while water runs over it, among the trees of a plan, or under the map of what changes. */
+const QUIET = { storm: 0.6, plan: 0.35, change: 0.8 }
 const PALE = {
   storm: { 'raster-saturation': -0.55, 'raster-contrast': -0.18, 'raster-brightness-min': 0.12 },
   // Under a plan the land keeps some of its green.
   plan: { 'raster-saturation': -0.2, 'raster-contrast': -0.2, 'raster-brightness-min': 0.14 },
+  // Nothing but what changes has a colour: the paper comes through the photograph.
+  change: { 'raster-saturation': -0.7, 'raster-contrast': -0.3, 'raster-brightness-min': 0.34, 'raster-opacity': 0.42 },
 } as const
 
 /**

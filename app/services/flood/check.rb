@@ -134,8 +134,7 @@ module Flood
           @weather.flows.zip(sites, computed).filter_map do |heard, (cell, area), ours|
             next if ours.nil? || cell.negative? || !area.positive? || Math.log(area / heard.gauge.catchment).abs > SAME_LAND || fed_by_itself?(cell.to_i, area)
 
-            # An hour's mean ends when the hour does.
-            measured, own = heard.storm.drop(1).zip(ours).select { |theirs, mine| theirs && mine }.transpose
+            measured, own = heard.storm.zip(ours).select { |theirs, mine| theirs && mine }.transpose
             [ heard, measured, own, ours ] if measured && measured.size >= @weather.hours / 2 && measured.max >= 0.5
           end
         end

@@ -12,7 +12,7 @@ const kilometres = (metres: number) => count(metres / 1000)
 type Works = Partial<PlanFigures> & { hedge_m: number; ponds: number; farm_ha: number }
 
 /** In the order a team would work: soil and water first, then the links, then the food. */
-export const KINDS: PlanKind[] = ['soils', 'basin', 'wet', 'hedge', 'row', 'pond', 'way', 'link', 'edge', 'orchard', 'forest', 'garden', 'town']
+export const KINDS: PlanKind[] = ['soils', 'basin', 'wet', 'hedge', 'row', 'pond', 'way', 'link', 'edge', 'alley', 'forest', 'orchard', 'garden', 'town']
 
 /** How much of a kind the plan has: « 20 retenues sèches »; null where it has none. */
 export function amount(kind: PlanKind, works: Works): string | null {
@@ -32,9 +32,13 @@ export function amount(kind: PlanKind, works: Works): string | null {
     case 'orchard': return area(works.orchard_ha)
     case 'forest': return area(works.forest_ha)
     case 'garden': return area(works.garden_ha)
+    case 'alley': return area(works.alley_ha)
     case 'town': return area(works.town_ha)
   }
 }
+
+/** Hectares of fields and meadows that would no longer be used as they are: what has to be agreed with who farms them. */
+export const given = (works: Partial<PlanFigures> = {}) => [works.bank_ha, works.way_ha, works.link_ha, works.edge_ha, works.alley_ha, works.forest_ha, works.orchard_ha].reduce<number>((sum, area) => sum + (area ?? 0), 0)
 
 /** What is known of a work where it stands; null when only its kind was asked about. */
 export function here({ kind, ha, slope, away_m, drained_ha, km2, m3, high_m, long_m, houses }: PlanSpot): string | null {
@@ -48,11 +52,23 @@ export function here({ kind, ha, slope, away_m, drained_ha, km2, m3, high_m, lon
     case 'wet':
     case 'link': return ha ? p(`kinds.${kind}.here`, { area: hectares(ha) }) : null
     case 'orchard': return ha ? p('kinds.orchard.here', { area: hectares(ha), away: near }) : null
+    case 'pond': return m3 && drained_ha ? p('kinds.pond.here', { volume: count(m3), area: hectares(drained_ha) }) : null
     case 'garden':
+    case 'alley':
     case 'forest': return ha ? p(`kinds.${kind}.here`, { area: hectares(ha), slope: steep, away: near }) : null
     case 'town': return ha && m3 ? p('kinds.town.here', { area: hectares(ha), volume: count(hundreds(m3)) }) : null
     default: return null
   }
+}
+
+/** What is written on a work's tag on the map: its name, with the place's where people have one, and the figure that says what it does. */
+export function tagOf({ kind, place, houses, m3, ha, drained_ha }: PlanSpot): [name: string, figure: string | null] {
+  const volume = m3 ? p('tags.volume', { volume: count(m3) }) : null
+  const area = ha ? p('tags.area', { area: hectares(ha) }) : null
+  const parts = kind === 'basin' ? [volume, houses ? p('tags.houses', { count: houses }) : null]
+    : kind === 'hedge' ? [drained_ha ? p('tags.drains', { area: hectares(drained_ha) }) : null]
+      : kind === 'pond' ? [volume] : [place, area]
+  return [kind === 'basin' && place ? p('tags.basin', { place }) : p(`kinds.${kind}.name`), parts.filter(Boolean).join(' · ') || null]
 }
 
 /** Why it goes there and what it gives, in the figures of the whole plan. */

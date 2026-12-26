@@ -1,0 +1,152 @@
+fr:
+  territories:
+    # The painted cross-sections of the works (territories/plan/sketches): the notes written on them, and what each one shows, for a screen reader.
+    sketches:
+      basin:
+        dry:
+          alt: "Coupe d'une vallée un jour ordinaire : une digue basse couverte d'herbe traverse une prairie où des vaches broutent ; le ruisseau passe par une ouverture à son pied et continue vers les maisons."
+          meadow: "prairie pâturée"
+          top: "3 m en haut"
+          brook: "le ruisseau passe"
+        flood:
+          alt: "La même vallée un jour de grande pluie : un lac s'est formé derrière la digue, un courant régulier sort par l'ouverture du bas, moins d'eau arrive aux maisons en aval."
+          waits: "l'eau attend ici"
+          trickle: "un courant régulier"
+          homes: "moins d'eau ici"
+      wet:
+        dry:
+          alt: "Coupe d'un fond de vallée un jour ordinaire : le ruisseau coule dans un lit peu profond, du bois mort en travers, entre des aulnes, des saules et des prairies en fleurs ; un héron y pêche."
+          trees: "aulnes et saules"
+          wood: "bois mort"
+          bed: "lit remonté"
+        flood:
+          alt: "La même vallée un jour de grande pluie : l'eau quitte le lit et s'étale lentement, en couche mince, entre les arbres et sur les prairies."
+          spreads: "l'eau s'étale"
+          slows: "les arbres la freinent"
+          logs: "le bois la freine"
+      hedge:
+        dry:
+          alt: "Coupe du bas d'un champ en pente un jour ordinaire : un fossé de 1 m de large, puis un talus planté d'une haie dont les racines descendent profond, puis la rue et une maison."
+          field: "champ en pente"
+          trench: "fossé, 1 m"
+          bank: "haie sur talus"
+        flood:
+          alt: "Le même champ un jour de grande pluie : l'eau brune qui descend s'arrête dans le fossé, la boue s'y dépose, l'eau entre en terre le long des racines ; la rue reste propre."
+          stops: "la boue s'arrête"
+          sinks: "l'eau s'infiltre"
+          clean: "la rue reste propre"
+      row:
+        dry:
+          alt: "Coupe d'un grand champ de céréales un jour ordinaire : une ligne de grands arbres le traverse sur une bande d'herbe, les racines passent sous le blé, une moissonneuse travaille à côté."
+          line: "une ligne d'arbres"
+          machine: "place pour la machine"
+          roots: "racines sous le blé"
+        flood:
+          alt: "Le même champ un jour de grande pluie : l'eau brune ralentit dans la bande d'herbe et entre dans la terre au pied des arbres."
+          slows: "l'herbe freine la boue"
+          drinks: "les racines boivent"
+      alley:
+        dry:
+          alt: "Coupe d'un champ planté en lignes un jour ordinaire : une haie double, puis des lignes de noyers et d'aulnes, de noisetiers, de groseilliers, de cognassiers et de châtaigniers ; entre elles, des allées d'herbe de 8 m où passe un petit tracteur."
+          nurse: "l'aulne nourrit le sol"
+          lane: "8 m pour la machine"
+          storeys: "récolte à chaque étage"
+          soon: "baies dans 3 ans"
+        flood:
+          alt: "Le même champ un jour de grande pluie : l'herbe des allées ralentit l'eau, elle entre en terre sous chaque ligne d'arbres, et la noue du bas se remplit."
+          slows: "l'herbe freine l'eau"
+          sinks: "elle s'infiltre"
+          swale: "la noue se remplit"
+      pond:
+        dry:
+          alt: "Coupe d'une mare dans un vallon sec un jour ordinaire : de l'eau au fond, des roseaux, des libellules, un petit talus du côté bas, une vache dans la prairie."
+          reeds: "roseaux, libellules"
+          size: "800 m³ pour 8 ha"
+          bank: "petit talus"
+        flood:
+          alt: "La même mare un jour de grande pluie : elle est pleine jusqu'au talus, la boue du champ se dépose au fond, la prairie en contrebas reste propre."
+          full: "la mare se remplit"
+          settles: "la boue se dépose"
+          clean: "le bas reste propre"
+      way:
+        dry:
+          alt: "Un vallon sec un jour ordinaire : une large bande d'herbe en occupe le fond, entre deux champs labourés."
+          ploughed: "champ labouré"
+          grass: "herbe toute l'année"
+        flood:
+          alt: "Le même vallon un jour de grande pluie : une nappe d'eau coule sur l'herbe couchée sans arracher la terre."
+          glides: "l'eau glisse"
+          holds: "la terre tient"
+      link:
+        dry:
+          alt: "Une bande d'arbres et d'arbustes relie deux bois à travers les champs : un chevreuil, un hérisson et des oiseaux la suivent."
+          one: "un bois"
+          path: "le chemin des bêtes"
+          other: "l'autre bois"
+        flood:
+          alt: "La même bande un jour de grande pluie : les bêtes s'abritent sous les arbres et l'eau entre dans la terre entre les racines."
+          shelter: "à l'abri"
+          sinks: "l'eau entre ici"
+      edge:
+        dry:
+          alt: "Le bord d'un bois en étages, un jour ordinaire : de grands arbres, puis des plus petits, des arbustes à baies, de hautes herbes en fleurs, enfin le champ."
+          trees: "grands arbres"
+          shrubs: "arbustes à baies"
+          herbs: "hautes herbes"
+        flood:
+          alt: "Le même bord un jour de grande pluie : les feuilles ralentissent les gouttes, et la terre pleine de racines boit l'eau."
+          leaves: "les feuilles freinent l'eau"
+          drinks: "la terre boit"
+      orchard:
+        dry:
+          alt: "De grands fruitiers au-dessus d'une prairie, un jour ordinaire : des moutons broutent dessous, quelqu'un cueille des pommes."
+          fruit: "pommes et poires"
+          sheep: "moutons dessous"
+          years: "pour deux générations"
+        flood:
+          alt: "Le même verger un jour de grande pluie : les moutons s'abritent sous les arbres, l'eau entre dans la terre le long des racines."
+          drinks: "les racines boivent"
+          stays: "rien ne ruisselle"
+      forest:
+        dry:
+          alt: "Un champ raide devenu forêt comestible, un jour ordinaire : châtaigniers et noyers, noisetiers, petits fruits et plantes vivaces en étages sur la pente."
+          nuts: "noix et châtaignes"
+          low: "noisettes et baies"
+          never: "plus jamais labouré"
+        flood:
+          alt: "La même pente un jour de grande pluie : l'eau entre dans la terre sous les feuilles mortes, au lieu d'emporter le champ."
+          mulch: "les feuilles mortes boivent"
+          grass: "l'herbe freine l'eau"
+          stays: "la terre reste"
+      garden:
+        dry:
+          alt: "Un champ de légumes près du village, un jour ordinaire : carottes, choux, poireaux et tomates en planches, des petits fruits au bout, des gens au travail."
+          near: "près du village"
+          beds: "planches de légumes"
+          berries: "petits fruits"
+        flood:
+          alt: "Le même champ un jour de grande pluie : la terre couverte de paille boit l'eau planche par planche."
+          covered: "la terre paillée boit"
+          hedge: "la haie protège"
+      town:
+        dry:
+          alt: "Une rue de village un jour ordinaire : une citerne contre la maison, un creux planté de fleurs, un arbre dans sa fosse, une cour de pavés et d'herbe."
+          tank: "citerne"
+          hollow: "jardin de pluie"
+          yard: "pavés et herbe"
+        flood:
+          alt: "La même rue un jour de grande pluie : la citerne se remplit, son trop-plein va dans le creux planté, l'eau entre en terre au pied de l'arbre et sous la cour."
+          fills: "la citerne se remplit"
+          keeps: "le creux garde l'eau"
+          drinks: "la cour boit"
+      soils:
+        dry:
+          alt: "Deux terres côte à côte : à gauche, nue, fendue et tassée, avec peu de racines ; à droite, couverte de plantes, sombre, pleine de racines et de vers."
+          bare: "nue et tassée"
+          covered: "couverte, vivante"
+          worms: "vers et racines"
+        flood:
+          alt: "Les deux mêmes terres un jour de grande pluie : à gauche, l'eau brune file en surface et le dessous reste sec ; à droite, elle entre en profondeur."
+          runs: "l'eau file, brune"
+          enters: "ici, elle entre"
+          dry_below: "sec en dessous"

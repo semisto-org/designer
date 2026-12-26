@@ -9,7 +9,7 @@ class Flood::BuildTest < ActiveSupport::TestCase
   end
 
   test "the rain runs down to the stream, and every drop is counted" do
-    stub_storm
+    stub_storm(rain: [ 300, 200, 0, 0 ])
     Flood::Build.new(@storm).call
     @storm.reload
     assert_equal [ "ready", 4 ], [ @storm.status, @storm.metadata["hours"] ]
@@ -19,9 +19,10 @@ class Flood::BuildTest < ActiveSupport::TestCase
 
     place = @storm.metadata["place"]
     points = place["cols"] * place["rows"]
-    dry, wet = %w[0 1].map { |hour| standing(@storm.sheet(hour), points) }
-    assert_operator wet, :>, 0, "60 mm of rain gathers along the stream"
-    assert_operator wet, :>=, dry
+    wet = standing(@storm.sheet("1"), points)
+    assert_operator wet, :>, 0, "the rain gathers along the stream"
+    raining, *, later = @storm.metadata["flooded_ha"]
+    assert_operator raining, :>, later, "it floods, then runs off"
     assert_operator standing(@storm.sheet("top"), points), :>=, wet
     seen = JSON.parse(ActiveSupport::Gzip.decompress(@storm.sheet("seen")))
     assert_equal [ "MultiPolygon", 1 ], [ seen["type"], seen["coordinates"].size ]
@@ -75,19 +76,16 @@ class Flood::BuildTest < ActiveSupport::TestCase
   end
 
   test "a team's plan puts each work where the land asks for it, and the same rain does less" do
-    stub_storm
-    stub_countryside
-    @territory.update!(boundary: valley_boundary)
-    regenerated = @territory.storms.create!(storm: "2021-07", scenario: "regenerated")
-    [ @storm, regenerated ].each { |storm| Flood::Build.new(storm).call }
+    regenerated = plan_after_the_storm
 
-    made = regenerated.reload.state[:works]
-    assert_operator made["basins"], :>, 0, "above the houses by the stream"
+    made = regenerated.state[:works]
+    assert_operator made["basins"], :>, 0, "above the house by the stream"
     assert_equal 1, made["links"], "the two woods are joined"
-    %w[bank_ha brook_m forest_ha orchard_ha edge_ha hedge_m row_m town_m3].each { |figure| assert_operator made[figure], :>, 0, figure }
+    %w[bank_ha brook_m forest_ha orchard_ha alley_ha edge_ha hedge_m row_m town_m3].each { |figure| assert_operator made[figure], :>, 0, figure }
     assert_operator made["homes_share"].last, :>, made["homes_share"].first
     assert_equal({ "rate" => 1.5, "storage" => 2 }, made["soils"])
     assert_equal({ "kg_ha" => 7_000, "kg_person" => 70, "people" => (made["orchard_ha"] * 100).round(-2) }, made["food"]["orchard"])
+    assert_equal({ "kg_ha" => 1_000, "kg_person" => 20, "field" => "alley", "people" => (made["alley_ha"] * 50).round(-2) }, made["food"]["alley_nuts"])
     assert_operator made["welcome_ha"], :<=, regenerated.metadata["most"]
 
     before, after = [ @storm.reload, regenerated ].map { |storm| storm.metadata["balance"] }
@@ -97,26 +95,61 @@ class Flood::BuildTest < ActiveSupport::TestCase
     state = Flood::Status.new(@territory.reload)
     assert_includes state.of("2021-07")[:regenerated][:drawing], "sheets/plan?"
     assert_not_includes state.as_mcp.to_json, "sheets/plan"
+    assert_equal [ { key: "giser", url: "https://example.org/giser" } ], state.of("2021-07")[:partners]
   end
 
-  test "the plan is drawn where it goes, with places to visit" do
+  test "what the plan changes is said place by place, against the storm's own water" do
+    regenerated = plan_after_the_storm
+    change = regenerated.state[:change]
+    assert_equal [ 1, 1, 0 ], change.values_at("houses", "houses_lower", "houses_higher"), "its shed does not count"
+    place = change["places"].first
+    assert_equal [ "Le Fond", 1 ], place.values_at("place", "houses"), "not the farm, which is somebody's"
+    assert_operator place["cm"], :<, 0
+    assert_equal [ "Le Fond" ], change["hit"].pluck("place")
+    assert_empty change["higher"]
+    assert_operator change["lower_ha"], :>, 0
+    assert_operator change["let_in_ha"], :>, 0, "in the basin, on purpose"
+    assert_in_delta @storm.reload.metadata["most"], change["before_ha"], 0.3
+
+    place = regenerated.metadata["place"]
+    assert_equal place["cols"] * place["rows"] * 3, ActiveSupport::Gzip.decompress(regenerated.sheet("change")).bytesize
+    assert_nil @storm.state[:change], "nothing to set it against"
+  end
+
+  test "without the storm's own water, nothing is compared" do
     stub_storm
     stub_countryside
     @territory.update!(boundary: valley_boundary)
     regenerated = @territory.storms.create!(storm: "2021-07", scenario: "regenerated").tap { |storm| Flood::Build.new(storm).call }
+    assert_equal "ready", regenerated.reload.status
+    assert_nil regenerated.state[:change]
+    assert_nil regenerated.sheet("change")
+  end
+
+  test "the plan is drawn where it goes, each work named, with places to visit" do
+    regenerated = plan_after_the_storm
 
     drawn = drawn(regenerated)
-    assert_empty %w[wood soils wet link edge basin dam forest orchard hedge row] - drawn.keys
+    assert_empty %w[wood soils wet link edge basin dam forest orchard alley rows hedge row crest spot] - drawn.keys
     drawn.each { |kind, features| assert within_commune?(features), kind }
     basin = drawn["basin"].first["properties"]
     assert_operator basin["m3"], :>, 0
+    assert_equal 1, basin["houses"]
     assert_equal basin.except("kind"), drawn["dam"].first["properties"].except("kind")
+    crest = drawn["crest"].first
+    assert_equal crest["geometry"]["coordinates"].size, crest["properties"]["grounds"].size
+    assert crest["properties"]["grounds"].all? { |ground| ground <= crest["properties"]["top"] }, "the land under a dam lies under its top"
+    assert_equal %w[berry fruit hazel nut], drawn["rows"].map { |row| row["properties"]["species"] }.sort
+    spots = drawn["spot"].map { |spot| spot["properties"] }.group_by { |spot| spot["work"] }
+    assert_empty %w[basin wet link forest orchard alley pond] - spots.keys
+    assert_equal [ basin["m3"], "Le Fond" ], spots["basin"].first.values_at("m3", "place")
 
     visits = regenerated.state[:works]["visits"].index_by { |place| place["kind"] }
-    assert_equal %w[basin wet hedge orchard forest link town], visits.keys - %w[garden]
+    assert_equal %w[basin wet hedge alley orchard forest link town], visits.keys - %w[garden]
     # The one house, and the 16 mm of rain its roof keeps.
     assert_operator visits["town"]["ha"], :>, 0
     assert_in_delta visits["town"]["ha"] * 160, visits["town"]["m3"], 1
+    assert_nil visits["town"]["place"]
     assert_operator visits["hedge"]["drained_ha"], :>, 0
     assert_in_delta 1.8 * 1.4, visits["forest"]["ha"], 0.3
   end
@@ -140,6 +173,16 @@ class Flood::BuildTest < ActiveSupport::TestCase
   end
 
   private
+    # A rain that reaches the house by the stream, then the plan against it.
+    def plan_after_the_storm
+      stub_storm(rain: [ 300, 200, 0, 0 ])
+      stub_countryside
+      @territory.update!(boundary: valley_boundary)
+      regenerated = @territory.storms.create!(storm: "2021-07", scenario: "regenerated")
+      [ @storm, regenerated ].each { |storm| Flood::Build.new(storm).call }
+      regenerated.reload
+    end
+
     def drawn(storm) = JSON.parse(ActiveSupport::Gzip.decompress(storm.sheet("plan"))).fetch("features").group_by { |feature| feature.dig("properties", "kind") }
 
     # Within some metres of its box: outlines are smoothed.

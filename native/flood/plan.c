@@ -14,86 +14,154 @@
 //   villages around each, the nearest fields: gardens on the flattest arable
 //            land, forest gardens on the rest, standard orchards on meadows
 //   slopes   the steepest arable fields become forest gardens of nut trees
+//   rows     arable fields planted in straight rows across the slope, one
+//            kind a row, with grass lanes a machine drives through: those whose rain
+//            counts most for the houses below, once the basins are there
 //   links    the woods are joined by strips of trees, by the way that crosses the
 //            least farmland; around each, an edge of shrubs
 //   hedges   at the foot of each field, where its water leaves; and in the
 //            large ones, rows of trees along the contour lines
 //   ponds    in the dry valleys (slopes.h)
 //   streets  yards and roofs keep the first millimetres of a rain
+// Nothing brings water to a door: a basin that is full stays well under the
+// buildings around it, and beside low houses, and some way down from them, the
+// valley keeps its bed and its room.
 //
 // Reads   ground.raw bed.raw width.raw pipe.raw canal.raw upstream.raw
-//         links.raw (channels.c), cover.raw
+//         below.raw (channels.c), cover.raw
 //         inside.raw   1 where the works may go
 //         fields.raw   32-bit: the field each cell belongs to (0: none)
 //         arable.raw   8 bits: 1 where the field is ploughed
 //         soils.raw    8 bits: 1 the soil of a valley's bottom, 2 a wet one
 //         standing.raw 8 bits: 1 where a hedge or a row of trees stands
+//         homes.raw    8 bits: 1 where a building stands
+//         doors.raw    8 bits: how many houses to protect in the cell: those the
+//                      storm reached (Flood::Plan)
 //         params.txt   see main()
 // Writes  works.raw    8 bits a cell, the kinds below
 //         basins.raw   16-bit: the basin each cell belongs to when it is full,
 //                      and 32768 more on its dam
 //         basins.txt   see lay_basins(); ponds.txt, hedges.raw (slopes.h)
 //         chosen.txt   field, kind, hectares, slope, metres from the village:
-//                      the fields that change as a whole
+//                      the fields that change as a whole, and which way they fall (east, south)
+//         walls.txt    a dam's cells: its basin, the cell, the land there before, its top
 //         visits.txt   places worth a visit: kind (0: the heart of the town), cell, hectares (or
 //                      hectares drained, or paved around the heart), slope, metres from
 //                      the village; for the heart, the m³ kept there
+//         feet.txt     the hedges at the foot of most land: cell, hectares drained, slope, metres long
 //         hold.raw, and again cover.raw ground.raw bed.raw width.raw pipe.raw
 // Prints  what it made: metres, hectares, m³
 #include "slopes.h"
 
-enum { HEDGE = 1, POND = 2, WET = 3, BROOK = 4, DAM = 5, ROW = 6, WAY = 7, LINK = 8, EDGE = 9, ORCHARD = 10, FOREST = 11, GARDEN = 12 };
+enum { HEDGE = 1, POND = 2, WET = 3, BROOK = 4, DAM = 5, ROW = 6, WAY = 7, LINK = 8, EDGE = 9, ORCHARD = 10, FOREST = 11, GARDEN = 12, ALLEY = 13 };
 enum { VALLEY = 1, DAMP = 2 };
+enum { FOOT_HA = 2 };  // the least land (ha) at whose foot a hedge is told of
 enum { AROUND_HEART = 250 };  // metres around the heart of the town where its roofs and streets are counted
+// Where a building beside a stream lies low: this near it, and this little over its bank (m).
+static float low_away, low_rise;
+// How far under the buildings around it a full basin stays (m).
+#define UNDER_DOORS 0.3f
+// Down from a low house, its brook is left as it is until it has gone down this much (m), or this far (m).
+#define SPARED_FALL 1
+enum { SPARED_AWAY = 400 };
+// On a plain the water stands level from one stream to the next: nothing slows
+// it this near (m) a building that is no more than this over it, or under it.
+enum { PLAIN_AWAY = 500 };
+#define PLAIN_OVER 1.0f
+#define PLAIN_UNDER 0.3f
+// A brook's bed comes up by no more (m); one this deep under the land runs under a road or a bank.
+#define BED_UP 0.5f
+#define TOO_DEEP 2.5f
 enum { SHORT = 6, POOL = 6000, BASINS = 200, HEIGHTS = 5 };
 
 static float *ground, *bed, *width, *pipe_, *upstream;
-static uint8_t *cover, *inside, *canal, *arable, *soils, *standing, *works;
+static uint8_t *cover, *inside, *canal, *arable, *soils, *standing, *homes_at, *doors, *works;
+static float *sill;  // the lowest ground of the buildings within 20 m of a cell (m), NOWHERE without
 static int32_t *fields;
-static int cells, *down, *order, placed, *into, *leaves;
+static int cells, *down, *order, placed, *into, *leaves, *way_up;
 static float hectares;
 
 #define STREAM(i) (bed[i] < NOWHERE)
-
-// Down the streams: each cell leads to the linked one that drains more land,
-// or lies lower. Then the whole land is a tree, numbered so that all that
-// drains to a cell lies between `into` and `leaves` of it.
-static void lead(void) {
-  FILE *file = fopen("links.raw", "rb");
-  int links;
-  if (!file || fread(&links, 4, 1, file) != 1) die("cannot read", "links.raw");
-  int *ends = need((size_t)links * 8);
-  if (fread(ends, 4, (size_t)links * 2, file) != (size_t)links * 2) die("cannot read", "links.raw");
-  fclose(file);
-  for (int k = 0; k < links * 2; k++) {
-    const int i = ends[k], j = ends[(k + links) % (links * 2)];
-    if (!STREAM(i) || !STREAM(j) || ground[i] <= 0 || ground[j] <= 0) continue;
-    if (upstream[j] < upstream[i] || (upstream[j] == upstream[i] && (bed[j] > bed[i] || (bed[j] == bed[i] && j >= i)))) continue;
-    if (down[i] < 0 || upstream[j] > upstream[down[i]]) down[i] = j;
-  }
-  free(ends);
-  int *first = need((size_t)cells * 4), *next = need((size_t)cells * 4), *stack = need((size_t)cells * 4), number = 0;
-  for (int i = 0; i < cells; i++) first[i] = -1;
-  for (int i = 0; i < cells; i++) if (down[i] >= 0) { next[i] = first[down[i]]; first[down[i]] = i; }
-  for (int root = 0; root < cells; root++) {
-    if (down[root] >= 0 || ground[root] <= 0) continue;
-    int size = 0;
-    stack[size++] = root;
-    into[root] = number++;
-    while (size) {
-      const int i = stack[size - 1], child = first[i];
-      if (child < 0) { leaves[i] = number; size--; continue; }
-      first[i] = next[child];
-      into[child] = number++;
-      stack[size++] = child;
-    }
-  }
-  free(first); free(next); free(stack);
-}
 #define DRAINS_TO(i, j) (into[i] >= into[j] && into[i] < leaves[j])
 
+// The stream each cell drains to (-1: none), and metres to it.
+static int *root;
+static float *run;
+static void find_roots(void) {
+  root = need((size_t)cells * 4); run = need((size_t)cells * 4);
+  for (int k = 0; k < placed; k++) {
+    const int i = order[k], next = down[i];
+    root[i] = STREAM(i) ? i : next < 0 ? -1 : root[next];
+    run[i] = STREAM(i) || next < 0 ? 0 : run[next] + hypotf(i % cols - next % cols, i / cols - next / cols) * cell;
+  }
+}
+#define LIES_LOW(i) (root[i] >= 0 && run[i] <= low_away && ground[i] - ground[root[i]] < low_rise)
+
+// The houses to protect beside each stream.
+static float *low_houses(void) {
+  float *low = need((size_t)cells * 4);
+  for (int i = 0; i < cells; i++) if (doors[i] && LIES_LOW(i)) low[root[i]] += doors[i];
+  return low;
+}
+
+// The streams nothing slows, because a low building stands beside them or a little higher up.
+static uint8_t *spared_streams(void) {
+  uint8_t *spared = need(cells);
+  for (int i = 0; i < cells; i++) {
+    if (!homes_at[i] || !LIES_LOW(i)) continue;
+    float away = 0;
+    for (int j = root[i]; j >= 0 && away <= SPARED_AWAY && bed[root[i]] - bed[j] < SPARED_FALL; j = down[j], away += cell) spared[j] = 1;
+  }
+  return spared;
+}
+
+// The land where water held back would rise against a building.
+static uint8_t *level_with_homes(void) {
+  uint8_t *level = need(cells);
+  const int reach = PLAIN_AWAY / cell;
+  for (int i = 0; i < cells; i++) {
+    if (!homes_at[i] || !LIES_LOW(i)) continue;
+    for (int b = -reach; b <= reach; b++)
+      for (int a = -reach; a <= reach; a++) {
+        const int x = i % cols + a, y = i / cols + b, j = y * cols + x;
+        if (x < 0 || y < 0 || x >= cols || y >= rows || level[j] || a * a + b * b > reach * reach) continue;
+        const float over = ground[i] - ground[j];
+        level[j] = over >= -PLAIN_UNDER && over <= PLAIN_OVER;
+      }
+  }
+  return level;
+}
+
+static float *lowest_sill(void) {
+  float *lowest = need((size_t)cells * 4);
+  for (int i = 0; i < cells; i++) lowest[i] = NOWHERE;
+  for (int i = 0; i < cells; i++) {
+    if (!homes_at[i] || ground[i] <= 0) continue;
+    for (int r = -2; r <= 2; r++)
+      for (int c = -2; c <= 2; c++) {
+        const int x = i % cols + c, y = i / cols + r;
+        if (x >= 0 && y >= 0 && x < cols && y < rows) lowest[y * cols + x] = fminf(lowest[y * cols + x], ground[i]);
+      }
+  }
+  return lowest;
+}
+
+// How much the rain of each place counts for the houses below it: each low
+// one beside the streams it goes down, and each one it crosses on its way there,
+// for what a km² here is of all that comes to it. A basin in between keeps most of it.
+static float *threat_of(const float *low, const float *drained) {
+  float *threat = need((size_t)cells * 4);
+  for (int k = 0; k < placed; k++) {
+    const int i = way_up[k], next = down[i];
+    threat[i] = next < 0 ? 0 : threat[next] * (works[next] == DAM ? 0.3f : 1);
+    if (STREAM(i)) threat[i] += low[i] / fmaxf(upstream[i], 0.1f);
+    else if (doors[i] && drained[i] >= 1) threat[i] += doors[i] / fmaxf(drained[i] / 100, 0.1f);
+  }
+  return threat;
+}
+
 // --- The basins ---
-typedef struct { int at, cells, wall; float high, area, volume, earth, open, houses, flow; } Basin;
+typedef struct { int at, cells, wall; float high, area, volume, earth, open, houses, below, flow; } Basin;
 static int *pool, *wall, *mark, turn;
 
 // The basin a dam `high` metres over the bank would fill at a stream's cell:
@@ -108,7 +176,9 @@ static int fill(Basin *basin, const uint8_t *taken, unsigned hard) {
   wall[0] = at;
   #define VISIT(i) for (int n = 0; n < 9; n++) { \
     const int j = NEXT_TO(i, n); \
-    if (mark[j] == turn || ground[j] >= top) continue; \
+    if (mark[j] == turn) continue; \
+    if (sill[j] < top + UNDER_DOORS) return 0; \
+    if (ground[j] >= top) continue; \
     mark[j] = turn; \
     if (ground[j] <= 0 || taken[j] || !inside[j] || canal[j] || hard >> cover[j] & 1) return 0; \
     if (DRAINS_TO(j, at)) { if (size == POOL) return 0; pool[size++] = j; volume += (top - ground[j]) * cell * cell; } \
@@ -124,29 +194,24 @@ static int fill(Basin *basin, const uint8_t *taken, unsigned hard) {
 // Chooses the dams and builds them into the land: basins.txt has, for each,
 // its cell, the km² it holds back, m³, metres high, metres long, hectares
 // when full, the low houses it helps (each counted for the share of its
-// water that is held), m³ of earth, and the opening (m wide, m high).
-static int lay_basins(const uint8_t *houses, unsigned hard, uint16_t *basins, double *stored) {
+// water that is held), m³ of earth, the opening (m wide, m high), and how many
+// low houses stand beside the water on its way down.
+static int lay_basins(const float *low, unsigned hard, uint16_t *basins, double *stored) {
   const float least_km2 = parameter("basin_km2_min", 0.4), most_km2 = parameter("basin_km2_max", 25), wanted = parameter("basin_m3_ha", NAN), released = parameter("basin_release", NAN);
   const float tallest = parameter("basin_high", NAN), longest = parameter("basin_long", 250), reach = parameter("basin_reach", 6000), opening = parameter("basin_opening", 0.5);
   const float peak = parameter("basin_peak", NAN), flood = parameter("basin_flood", NAN);
+  // The fewest houses worth a dam, each for the share of its water that is held.
+  const float worth_it = parameter("basin_houses", 1);
   const int number = parameter("basins", 0);
-  // The low houses beside each stream: within 80 m of it, less than 1.5 m over its bank.
-  float *low = need((size_t)cells * 4), *run = need((size_t)cells * 4), *held = need((size_t)cells * 4);
-  int *root = need((size_t)cells * 4);
-  for (int k = 0; k < placed; k++) {
-    const int i = order[k], next = down[i];
-    root[i] = STREAM(i) ? i : next < 0 ? -1 : root[next];
-    run[i] = STREAM(i) || next < 0 ? 0 : run[next] + cell;
-    if (root[i] >= 0 && houses[i] && run[i] <= 80 && ground[i] - ground[root[i]] < 1.5f) low[root[i]] += 1;
-  }
+  float *held = need((size_t)cells * 4);
   int *sites = need((size_t)cells * 4), count = 0, chosen = 0;
   for (int i = 0; i < cells; i++)
     if (STREAM(i) && inside[i] && !canal[i] && pipe_[i] >= NOWHERE && upstream[i] >= least_km2 && upstream[i] <= most_km2 && !(hard >> cover[i] & 1) && down[i] >= 0) sites[count++] = i;
   Basin *best = need((size_t)count * sizeof(Basin)), *made = need(BASINS * sizeof(Basin));
   uint8_t *taken = need(cells);
   pool = need(POOL * 4); wall = need(POOL * 4); mark = need((size_t)cells * 4);
-  FILE *list = fopen("basins.txt", "w");
-  if (!list) die("cannot write", "basins.txt");
+  FILE *list = fopen("basins.txt", "w"), *walls = fopen("walls.txt", "w");
+  if (!list || !walls) die("cannot write", "basins.txt");
   while (chosen < least(number, BASINS)) {
     Basin pick = { 0 };
     float worth = 0;
@@ -154,7 +219,7 @@ static int lay_basins(const uint8_t *houses, unsigned hard, uint16_t *basins, do
       const int i = sites[k];
       if (taken[i]) continue;
       // What it would hold back that no dam above does, and how much that counts for the low houses below.
-      float loose = upstream[i], helps = 0, away = 0;
+      float loose = upstream[i], helps = 0, below = 0, away = 0;
       for (int b = 0; b < chosen; b++) if (DRAINS_TO(made[b].at, i)) loose -= held[made[b].at];
       if (loose < least_km2 / 2) continue;
       int guarded = 0, beside = 0;
@@ -164,19 +229,20 @@ static int lay_basins(const uint8_t *houses, unsigned hard, uint16_t *basins, do
         if (away <= 200 && upstream[j] > 5 && upstream[j] > 5 * upstream[i] && ground[i] - ground[j] < 2) beside = 1;
         if (taken[j]) guarded = 1;
         helps += low[j] * loose / upstream[j] * (guarded ? 0.3f : 1);
+        below += low[j];
       }
-      if (beside || helps < 1) continue;
+      if (beside || helps < worth_it) continue;
       for (int h = 1; h <= HEIGHTS; h++) {
         Basin try = { .at = i, .high = tallest * h / HEIGHTS, .area = upstream[i] };
         if (!fill(&try, taken, hard)) break;
         if (try.wall * cell > longest) break;
         const float share = fminf(try.volume / (loose * 100 * wanted), 1), value = helps * share / powf(1000 + try.earth, parameter("basin_thrift", 0.5));
         if (try.volume < 1500 || share < 0.15f || value <= worth) continue;
-        worth = value; pick = try; pick.houses = helps * share;
+        worth = value; pick = try; pick.houses = helps * share; pick.below = below;
         best[0] = try;
       }
     }
-    if (!worth || pick.houses < 1) break;
+    if (!worth || pick.houses < worth_it) break;
     fill(&pick, taken, hard);
     const float top = ground[pick.at] + pick.high;
     chosen++;
@@ -194,7 +260,7 @@ static int lay_basins(const uint8_t *houses, unsigned hard, uint16_t *basins, do
     held[pick.at] = alone * fminf(pick.volume / (alone * 100 * wanted), 1);
     pick.open = top;
     made[chosen - 1] = pick;
-    fprintf(list, "%d %.3f %.0f %.2f %.0f %.2f %.1f %.0f %.2f %.2f\n", pick.at, pick.area, pick.volume, pick.high, pick.wall * cell, pick.cells * hectares, pick.houses, pick.earth, broad, tall);
+    fprintf(list, "%d %.3f %.0f %.2f %.0f %.2f %.1f %.0f %.2f %.2f %.0f\n", pick.at, pick.area, pick.volume, pick.high, pick.wall * cell, pick.cells * hectares, pick.houses, pick.earth, broad, tall, pick.below);
     *stored += pick.volume;
     width[pick.at] = broad; pipe_[pick.at] = tall;
   }
@@ -204,9 +270,15 @@ static int lay_basins(const uint8_t *houses, unsigned hard, uint16_t *basins, do
     Basin one = made[b];
     memset(taken, 0, cells);
     fill(&one, taken, 0);
-    for (int k = 0; k < one.wall; k++) if (works[wall[k]] == DAM) ground[wall[k]] = fmaxf(ground[wall[k]], one.open);
+    for (int k = 0; k < one.wall; k++) {
+      const int i = wall[k];
+      if (works[i] != DAM) continue;
+      fprintf(walls, "%d %d %.2f %.2f\n", b + 1, i, ground[i], one.open);
+      ground[i] = fmaxf(ground[i], one.open);
+    }
   }
-  free(low); free(run); free(held); free(root); free(sites); free(best); free(made); free(taken);
+  if (fclose(walls)) die("cannot write", "walls.txt");
+  free(held); free(sites); free(best); free(made); free(taken);
   return chosen;
 }
 
@@ -327,7 +399,7 @@ static void visit_largest(FILE *list, int kind, int along) {
 // Where wild life finds a home all year: the share of each cell that is one, with what is placed or without.
 static float home(int i, unsigned wooded, int placed_too) {
   const float now = ground[i] <= 0 ? 0 : wooded >> cover[i] & 1 ? 1 : standing[i] ? 0.4f : 0;
-  const float then[] = { 0, 0.5f, 1, 1, 1, 0.5f, 0.5f, 0.5f, 1, 1, 0.5f, 1, 0 };
+  const float then[] = { 0, 0.5f, 1, 1, 1, 0.5f, 0.5f, 0.5f, 1, 1, 0.5f, 1, 0, 0.5f };
   return placed_too ? fmaxf(now, then[works[i]]) : now;
 }
 
@@ -352,7 +424,10 @@ static void homes(unsigned wooded, int placed_too, const uint8_t *farmland, floa
   free(is); free(linked); free(patch); free(around); free(size);
 }
 
-typedef struct { int at, cells, free, ploughed, ours; float slope, away, damp; } Field;
+// A field whose sides fall so differently that together they fall less than this share of its slope is folded.
+#define FOLDED 0.6f
+typedef struct { int at, cells, free, ploughed, ours; float slope, away, damp, threat, east, south; } Field;
+static int by_threat(const void *a, const void *b) { const float x = ((const Field *)a)->threat, y = ((const Field *)b)->threat; return (x < y) - (x > y); }
 static int by_distance(const void *a, const void *b) { const float x = ((const Field *)a)->away, y = ((const Field *)b)->away; return (x > y) - (x < y); }
 
 int main(void) {
@@ -367,13 +442,17 @@ int main(void) {
   ground = load("ground.raw", (size_t)cells * 4); bed = load("bed.raw", (size_t)cells * 4); width = load("width.raw", (size_t)cells * 4);
   pipe_ = load("pipe.raw", (size_t)cells * 4); upstream = load("upstream.raw", (size_t)cells * 4); fields = load("fields.raw", (size_t)cells * 4);
   cover = load("cover.raw", cells); inside = load("inside.raw", cells); canal = load("canal.raw", cells);
-  arable = load("arable.raw", cells); soils = load("soils.raw", cells); standing = load("standing.raw", cells);
+  arable = load("arable.raw", cells); soils = load("soils.raw", cells); standing = load("standing.raw", cells); homes_at = load("homes.raw", cells); doors = load("doors.raw", cells);
   works = need(cells);
   // Nothing on the outermost cells: every cell of a work has its eight neighbours.
   for (int i = 0; i < cells; i++) if (i % cols < 2 || i % cols >= cols - 2 || i / cols < 2 || i / cols >= rows - 2) inside[i] = 0;
-  down = need((size_t)cells * 4); order = need((size_t)cells * 4); into = need((size_t)cells * 4); leaves = need((size_t)cells * 4);
+  down = need((size_t)cells * 4); order = need((size_t)cells * 4); into = need((size_t)cells * 4); leaves = need((size_t)cells * 4); way_up = need((size_t)cells * 4);
   placed = route(ground, bed, canal, down, order);
-  lead();
+  lead(ground, down, into, leaves, way_up);
+  find_roots();
+  low_away = parameter("low_away", 80); low_rise = parameter("low_rise", 1.5);
+  sill = lowest_sill();
+  uint8_t *spared = spared_streams(), *level = level_with_homes();
   // Lawns and verges are green too: where the fields are known, only they are farmed.
   int known = 0;
   for (int i = 0; i < cells && !known; i++) known = fields[i] > 0;
@@ -390,32 +469,26 @@ int main(void) {
   // --- The basins ---
   uint8_t *is = need(cells);
   uint16_t *basins = need((size_t)cells * 2);
-  for (int i = 0; i < cells; i++) is[i] = cover[i] == house;
+  float *low = low_houses();
   double kept_by_basins = 0;
-  const int dams = lay_basins(is, hard, basins, &kept_by_basins);
+  const int dams = lay_basins(low, hard, basins, &kept_by_basins);
 
   // --- The valleys ---
   const float bank_reach = parameter("bank_reach", NAN), bank_rise = parameter("bank_rise", NAN), bank_least = parameter("bank_least", NAN), brook_width = parameter("brook_width", NAN), brook_up = parameter("brook_up", 0);
-  {
-    int *root = need((size_t)cells * 4);
-    float *run = need((size_t)cells * 4);
-    #define BROOK_AT(i) (STREAM(i) && pipe_[i] >= NOWHERE && !canal[i] && width[i] <= brook_width)
-    for (int k = 0; k < placed; k++) {
-      const int i = order[k], next = down[i];
-      root[i] = BROOK_AT(i) ? i : next < 0 || STREAM(i) ? -1 : root[next];
-      run[i] = STREAM(i) || next < 0 ? 0 : run[next] + hypotf(i % cols - next % cols, i / cols - next / cols) * cell;
-      if (root[i] < 0 || root[i] == i || works[i] || !inside[i] || !FARM(i) || built[i] >= 1 + BUILT) continue;
-      const float over = ground[i] - ground[root[i]];
-      if ((soils[i] & DAMP && soils[i] & VALLEY && run[i] <= bank_reach && over <= bank_rise) || run[i] <= bank_least) works[i] = WET;
-    }
-    // The brook itself, where a wood or a wet meadow lies beside it and no house does.
-    for (int i = 0; i < cells; i++) {
-      if (!inside[i] || works[i] || !BROOK_AT(i) || built[i] >= 1 + BUILT) continue;
-      int beside = 0;
-      for (int n = 0; n < 9; n++) beside += works[NEXT_TO(i, n)] == WET || WOOD(NEXT_TO(i, n));
-      if (beside >= 2) { works[i] = BROOK; bed[i] += brook_up * (ground[i] - bed[i]); }
-    }
-    free(root); free(run);
+  // What drains to a stream nothing slows, beside it: the room its floods need.
+  #define ROOM(i) (root[i] >= 0 && (spared[root[i]] || level[i]) && run[i] <= bank_reach && ground[i] - ground[root[i]] <= bank_rise)
+  #define BROOK_AT(i) (STREAM(i) && pipe_[i] >= NOWHERE && !canal[i] && width[i] <= brook_width && !spared[i] && !level[i])
+  for (int i = 0; i < cells; i++) {
+    if (root[i] < 0 || root[i] == i || !BROOK_AT(root[i]) || level[i] || works[i] || !inside[i] || !FARM(i) || built[i] >= 1 + BUILT || sill[i] < NOWHERE) continue;
+    const float over = ground[i] - ground[root[i]];
+    if ((soils[i] & DAMP && soils[i] & VALLEY && run[i] <= bank_reach && over <= bank_rise) || run[i] <= bank_least) works[i] = WET;
+  }
+  // The brook itself, where a wood or a wet meadow lies beside it and no house does; not where it goes under a road.
+  for (int i = 0; i < cells; i++) {
+    if (!inside[i] || works[i] || !BROOK_AT(i) || built[i] >= 1 + BUILT || sill[i] < NOWHERE || ground[i] - bed[i] > TOO_DEEP) continue;
+    int beside = 0, crossed = 0;
+    for (int n = 0; n < 9; n++) { const int j = NEXT_TO(i, n); beside += works[j] == WET || WOOD(j); crossed |= hard >> cover[j] & 1; }
+    if (beside >= 2 && !crossed) { works[i] = BROOK; bed[i] += fminf(brook_up * (ground[i] - bed[i]), BED_UP); }
   }
 
   // --- The ways of the water over the fields ---
@@ -427,13 +500,16 @@ int main(void) {
     for (int n = 0; n < 9; n++) { const int j = NEXT_TO(i, n); if ((n == 4 || n % 2) && open[j] && arable[j] && !works[j]) works[j] = WAY; }
   }
 
-  // --- Around the villages, and the steepest fields ---
+  float *threat = threat_of(low, drained);
+  free(low);
+
+  // --- Around the villages, the steepest fields, and those planted in rows ---
   int last = 0;
   for (int i = 0; i < cells; i++) last = most(last, fields[i]);
   Field *all = need((size_t)(last + 1) * sizeof(Field));
   uint8_t *choice = need(last + 1);
   // The field of each kind to go and see: the largest close to a village; the largest and steepest forest garden.
-  const Field *seen[GARDEN + 1] = { 0 };
+  const Field *seen[ALLEY + 1] = { 0 };
   {
     float *around = built_around(ground, cover, house, 10);
     const float village = parameter("village", 0.08);
@@ -447,17 +523,21 @@ int main(void) {
       Field *field = &all[fields[i]];
       field->at = fields[i]; field->cells++;
       field->slope += slope[i]; field->away += fminf(away[i], belt * 4); field->ploughed += arable[i]; field->ours += inside[i]; field->damp += (soils[i] & DAMP) > 0;
-      field->free += open[i] && !works[i];
+      field->free += open[i] && !works[i]; field->threat += threat[i];
+      if (slope[i] > 0) { field->east -= (land[i + 1] - land[i - 1]) / (2 * cell); field->south -= (land[i + cols] - land[i - cols]) / (2 * cell); }
     }
     double left[3] = { parameter("garden_share", 0) * farm, parameter("forest_share", 0) * farm, parameter("orchard_share", 0) * farm };
     all[0].cells = 0;
-    for (int k = 1; k <= last; k++) if (all[k].cells) { all[k].slope /= all[k].cells; all[k].away /= all[k].cells; }
+    for (int k = 1; k <= last; k++) if (all[k].cells) { all[k].slope /= all[k].cells; all[k].away /= all[k].cells; all[k].threat /= all[k].cells; all[k].east /= all[k].cells; all[k].south /= all[k].cells; }
+    double rows_left = parameter("alley_share", 0) * farm;
+    const float alley_least = parameter("alley_ha_min", 1), alley_most = parameter("alley_ha_max", 12), flat = parameter("alley_flat", 0.015);
     qsort(all, last + 1, sizeof(Field), by_distance);
     const float largest = parameter("belt_field_ha", 5), steep = parameter("steep", NAN);
+    #define FITS(one) ((one)->at && (one)->ours * 2 >= (one)->cells && (one)->free * 2 >= (one)->cells && (one)->damp * 2 <= (one)->cells)
     for (int k = 0; k <= last; k++) {
       const Field *one = &all[k];
       const float size = one->cells * hectares;
-      if (!one->at || one->ours * 2 < one->cells || one->free * 2 < one->cells || one->damp * 2 > one->cells) continue;
+      if (!FITS(one)) continue;
       const int ploughed = one->ploughed * 2 > one->cells;
       int kind = 0;
       if (one->away <= belt && size <= largest && size >= 0.2f) {
@@ -470,11 +550,25 @@ int main(void) {
       #define DRAWS(f) (kind == FOREST ? (f)->slope * sqrtf((f)->cells) : (f)->cells / (100 + (f)->away))
       if (kind && size >= 1 && (!seen[kind] || DRAWS(one) > DRAWS(seen[kind]))) seen[kind] = one;
     }
-    free(around); free(patch); free(away);
+    // Wide enough for a machine and its lanes, not so steep that it needs trees all over.
+    Field *next = need((size_t)(last + 1) * sizeof(Field));
+    memcpy(next, all, (size_t)(last + 1) * sizeof(Field));
+    qsort(next, last + 1, sizeof(Field), by_threat);
+    for (int k = 0; k <= last && rows_left > 0; k++) {
+      const Field *one = &next[k];
+      const float size = one->cells * hectares;
+      if (!FITS(one) || choice[one->at] || one->threat <= 0 || one->ploughed * 2 <= one->cells || size < alley_least || size > alley_most || one->slope >= steep) continue;
+      // Folded around a dry valley, its two sides fall towards each other: no straight row lies across both.
+      if (one->slope >= flat && hypotf(one->east, one->south) < FOLDED * one->slope) continue;
+      choice[one->at] = ALLEY;
+      rows_left -= size;
+      if (!seen[ALLEY] || one->threat * one->cells > seen[ALLEY]->threat * seen[ALLEY]->cells) seen[ALLEY] = one;
+    }
+    free(around); free(patch); free(away); free(threat);
   }
   FILE *list = fopen("chosen.txt", "w");
   if (!list) die("cannot write", "chosen.txt");
-  for (int k = 0; k <= last; k++) if (choice[all[k].at]) fprintf(list, "%d %d %.2f %.3f %.0f\n", all[k].at, choice[all[k].at], all[k].cells * hectares, all[k].slope, all[k].away);
+  for (int k = 0; k <= last; k++) if (choice[all[k].at]) fprintf(list, "%d %d %.2f %.3f %.0f %.4f %.4f\n", all[k].at, choice[all[k].at], all[k].cells * hectares, all[k].slope, all[k].away, all[k].east, all[k].south);
   if (fclose(list)) die("cannot write", "chosen.txt");
   for (int i = 0; i < cells; i++) if (choice[fields[i]] && inside[i] && FARM(i) && !works[i]) works[i] = choice[fields[i]];
 
@@ -486,13 +580,13 @@ int main(void) {
     for (int i = 0; i < cells; i++) {
       const int k = works[i];
       is[i] = ground[i] > 0 && WOOD(i);
-      toll[i] = ground[i] <= 0 || canal[i] ? 1e6f : WOOD(i) ? 0.2f : k == WET || k == BROOK || k == FOREST ? 0.3f : STREAM(i) ? 0.6f : standing[i] ? 0.5f : k == WAY || k == ORCHARD ? 0.7f
-        : cover[i] == house || built[i] >= 1 + 2 * BUILT ? 40 : hard >> cover[i] & 1 ? 6 : !inside[i] ? 3 : arable[i] ? 1.6f : FARM(i) ? 1.3f : 2;
+      toll[i] = ground[i] <= 0 || canal[i] ? 1e6f : WOOD(i) ? 0.2f : k == WET || k == BROOK || k == FOREST || k == ALLEY ? 0.3f : STREAM(i) ? 0.6f : standing[i] ? 0.5f : k == WAY || k == ORCHARD ? 0.7f
+        : cover[i] == house || built[i] >= 1 + 2 * BUILT ? 40 : hard >> cover[i] & 1 ? 6 : !inside[i] || ROOM(i) || sill[i] < NOWHERE ? 3 : arable[i] ? 1.6f : FARM(i) ? 1.3f : 2;
       // Along the side of a field rather than through it.
       if (toll[i] >= 1.2f && toll[i] <= 1.6f && inside[i] && (fields[i + 1] != fields[i] || fields[i + cols] != fields[i])) toll[i] = 0.8f;
     }
     uint8_t *way = need(cells), *bare = need(cells);
-    for (int i = 0; i < cells; i++) bare[i] = inside[i] && FARM(i) && built[i] < 1 + 2 * BUILT && !STREAM(i) && (!works[i] || works[i] == WAY || works[i] == ORCHARD || works[i] == GARDEN);
+    for (int i = 0; i < cells; i++) bare[i] = inside[i] && FARM(i) && built[i] < 1 + 2 * BUILT && sill[i] >= NOWHERE && !STREAM(i) && !ROOM(i) && (!works[i] || works[i] == WAY || works[i] == ORCHARD || works[i] == GARDEN);
     joined = join(is, wood_cells, parameter("link", NAN), toll, bare, way);
     for (int i = 0; i < cells; i++) {
       if (!way[i] || !inside[i]) continue;
@@ -503,7 +597,7 @@ int main(void) {
     for (int i = 0; i < cells; i++) is[i] = patch[i] > 0;
     float *away = away_from(is, 40);
     const float edge = parameter("edge", 0);
-    for (int i = 0; i < cells; i++) if (open[i] && !works[i] && away[i] <= edge) works[i] = EDGE;
+    for (int i = 0; i < cells; i++) if (open[i] && !works[i] && !ROOM(i) && away[i] <= edge) works[i] = EDGE;
     free(toll); free(way); free(bare); free(patch); free(away);
   }
 
@@ -546,7 +640,7 @@ int main(void) {
   }
 
   // --- The ponds ---
-  for (int i = 0; i < cells; i++) open[i] = open[i] && (!works[i] || works[i] == HEDGE || works[i] == ROW || works[i] == WAY);
+  for (int i = 0; i < cells; i++) open[i] = open[i] && sill[i] >= NOWHERE && (!works[i] || works[i] == HEDGE || works[i] == ROW || works[i] == WAY);
   double kept_by_ponds = 0;
   if (!(list = fopen("ponds.txt", "w"))) die("cannot write", "ponds.txt");
   const int ponds = dig_ponds(list, works, POND, open, down, order, placed, parameter("pond_ha", NAN), parameter("pond_m3", NAN), hold, &kept_by_ponds);
@@ -556,10 +650,24 @@ int main(void) {
   FILE *visits = fopen("visits.txt", "w");
   if (!visits) die("cannot write", "visits.txt");
   visit_largest(visits, WET, BROOK);
+  // The hedges, each with the most land that drains to a point of it.
+  {
+    int32_t *line = need((size_t)cells * 4);
+    for (int i = 0; i < cells; i++) is[i] = works[i] == HEDGE;
+    const int count = patches(is, SHORT, line);
+    int *foot = need((size_t)(count + 1) * 4);
+    double *long_ = need((size_t)(count + 1) * 8);
+    for (int i = 0; i < cells; i++) if (line[i]) { const int k = line[i]; long_[k] += metres[i]; if (!foot[k] || drained[i] > drained[foot[k]]) foot[k] = i; }
+    FILE *feet = fopen("feet.txt", "w");
+    if (!feet) die("cannot write", "feet.txt");
+    for (int k = 1; k <= count; k++) if (drained[foot[k]] >= FOOT_HA) fprintf(feet, "%d %.1f %.3f %.0f\n", foot[k], drained[foot[k]], slope[foot[k]], long_[k]);
+    if (fclose(feet)) die("cannot write", "feet.txt");
+    free(line); free(foot); free(long_);
+  }
   int foot = -1;
   for (int i = 0; i < cells; i++) if (works[i] == HEDGE && arable[i] && (foot < 0 || drained[i] > drained[foot])) foot = i;
   if (foot >= 0) fprintf(visits, "%d %d %.2f %.3f\n", HEDGE, foot, drained[foot], slope[foot]);
-  for (int kind = ORCHARD; kind <= GARDEN; kind++)
+  for (int kind = ORCHARD; kind <= ALLEY; kind++)
     if (seen[kind]) fprintf(visits, "%d %d %.2f %.3f %.0f\n", kind, middle(fields, seen[kind]->at), seen[kind]->cells * hectares, seen[kind]->slope, seen[kind]->away);
   visit_largest(visits, LINK, LINK);
   const float town_mm = parameter("town_mm", 0);
@@ -595,7 +703,7 @@ int main(void) {
     kinds[kind] += hectares;
     if (kind == BROOK) brooks += cell;
     if (kind == WET) cover[i] = wet_class;
-    else if (kind == HEDGE || kind == ROW) cover[i] = strip_class;
+    else if (kind == HEDGE || kind == ROW || kind == ALLEY) cover[i] = strip_class;
     else if (kind == LINK || kind == EDGE || kind == FOREST) cover[i] = wood_class;
     else if (kind == GARDEN) cover[i] = living_a;
     else if (kind == WAY || kind == ORCHARD || kind == DAM) cover[i] = living_b;
@@ -603,9 +711,9 @@ int main(void) {
   }
   save("works.raw", works, cells); save("basins.raw", basins, (size_t)cells * 2); save("hold.raw", hold, (size_t)cells * 4); save("cover.raw", cover, cells);
   save("ground.raw", ground, (size_t)cells * 4); save("bed.raw", bed, (size_t)cells * 4); save("width.raw", width, (size_t)cells * 4); save("pipe.raw", pipe_, (size_t)cells * 4);
-  printf("{\"farm_ha\":%.0f,\"basins\":%d,\"basin_m3\":%.0f,\"bank_ha\":%.0f,\"brook_m\":%.0f,\"way_ha\":%.0f,\"garden_ha\":%.0f,\"forest_ha\":%.0f,\"orchard_ha\":%.0f,\"links\":%d,\"link_ha\":%.0f,\"edge_ha\":%.0f,"
+  printf("{\"farm_ha\":%.0f,\"basins\":%d,\"basin_m3\":%.0f,\"bank_ha\":%.0f,\"brook_m\":%.0f,\"way_ha\":%.0f,\"garden_ha\":%.0f,\"forest_ha\":%.0f,\"orchard_ha\":%.0f,\"alley_ha\":%.0f,\"links\":%d,\"link_ha\":%.0f,\"edge_ha\":%.0f,"
          "\"hedge_m\":%.0f,\"row_m\":%.0f,\"hedge_m3\":%.0f,\"ponds\":%d,\"pond_m3\":%.0f,\"town_ha\":%.0f,\"town_m3\":%.0f,"
          "\"homes_share\":[%.3f,%.3f],\"network_ha\":[%.0f,%.0f]}\n",
-         farm, dams, kept_by_basins, kinds[WET], brooks, kinds[WAY], kinds[GARDEN], kinds[FOREST], kinds[ORCHARD], joined, kinds[LINK], kinds[EDGE], hedges, in_rows, (hedges + in_rows) * hedge_m3, ponds, kept_by_ponds, town, kept_by_town, served[0], served[1], network[0], network[1]);
+         farm, dams, kept_by_basins, kinds[WET], brooks, kinds[WAY], kinds[GARDEN], kinds[FOREST], kinds[ORCHARD], kinds[ALLEY], joined, kinds[LINK], kinds[EDGE], hedges, in_rows, (hedges + in_rows) * hedge_m3, ponds, kept_by_ponds, town, kept_by_town, served[0], served[1], network[0], network[1]);
   return 0;
 }

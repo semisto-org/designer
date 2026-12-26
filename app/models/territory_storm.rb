@@ -16,7 +16,7 @@ class TerritoryStorm < ApplicationRecord
   # What the page and the AI are told. No measured value is in there
   # (Providers::RiverGauges says why): shares and gaps only.
   def state
-    figures = built? ? { built_at: built_at.iso8601, **metadata.slice("from", "hours", "flooded_ha", "most", "surveyed_share", "check", "to_ask", "works", "attribution").symbolize_keys } : {}
+    figures = built? ? { built_at: built_at.iso8601, **metadata.slice("from", "hours", "flooded_ha", "most", "surveyed_share", "check", "to_ask", "works", "change", "attribution").symbolize_keys } : {}
     { **progress_state, **figures }.compact
   end
 
@@ -24,7 +24,8 @@ class TerritoryStorm < ApplicationRecord
   def plants(tile) = piece("plants/#{tile}")
 
   # The water of one hour, or what else the pack holds (« top », « seen »,
-  # « plan »: what goes where).
+  # « plan »: what goes where; « change »: the highest water against the
+  # storm's own, Flood::Change).
   def sheet(name) = piece("sheet/#{name}")
 
   private

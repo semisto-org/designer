@@ -7,7 +7,8 @@
 //         streams.txt one stream a line: width (m, 0 = not known), pipe (1 =
 //                     underground), canal (0/1), points, then x y x y…
 //         gauges.txt  the river gauges: x y catchment (km²)
-// Writes  ground.raw bed.raw width.raw pipe.raw upstream.raw canal.raw links.raw entries.txt sites.txt
+// Writes  ground.raw bed.raw width.raw pipe.raw upstream.raw canal.raw below.raw links.raw entries.txt sites.txt
+//         below.raw: the cell each stream cell runs to (32-bit, -1: none)
 //
 // Streams narrower than a cell keep their own width and bed inside it (Neal,
 // Schumann and Bates, 2012). Their bed is the water's level the day the
@@ -58,16 +59,36 @@ static int by_key(const void *a, const void *b) {
   return (x > y) - (x < y);
 }
 
+// Where each stream cell leads: `next` from `first[i]` to `first[i + 1]`.
+typedef struct { int *first, *next; } Ways;
+
+static Ways lead_to(const int64_t *link, int links, int cells) {
+  Ways ways = { need((size_t)(cells + 2) * 4), need((size_t)links * 8) };
+  for (int k = 0; k < links; k++) { ways.first[link[k] / cells + 2]++; ways.first[link[k] % cells + 2]++; }
+  for (int i = 0; i < cells; i++) ways.first[i + 2] += ways.first[i + 1];
+  for (int k = 0; k < links; k++) {
+    int a = (int)(link[k] / cells), b = (int)(link[k] % cells);
+    ways.next[ways.first[a + 1]++] = b;
+    ways.next[ways.first[b + 1]++] = a;
+  }
+  return ways;
+}
+
 // How deep a stream is dug into the coarse land, so that it leads its water.
 #define CARVE 30
 // How far a gauge or an entry may be from the stream it belongs to (cells).
 #define NEAR 6
 // A stream may be out of the survey for this long (m, as the crow flies).
 #define BRIDGED 2500
+// Ditches narrower than this on the map (m) may end anywhere.
+#define BROOK 2
+// How many cells of a stream tell which way it runs.
+#define WALKED 100
 // Land outside that sends less than this inside counts for nothing (km²).
 #define SMALL 0.04
 
 enum { STREAM = 1, KEPT_LEVEL };
+enum { IN = 1, OUT };
 
 int main(void) {
   const double west = parameter("west", NAN), north = parameter("north", NAN);
@@ -202,17 +223,77 @@ int main(void) {
     if (!kept || link[k] != link[kept - 1]) link[kept++] = link[k];
   }
   links = kept;
-  int *from = need((size_t)links * 4), *to = need((size_t)links * 4), *first = need((size_t)(cells + 2) * 4), *next = need((size_t)links * 8);
+
+  #define RIM(i) (!((i) % cols) || !((i) / cols) || (i) % cols == cols - 1 || (i) / cols == rows - 1)
+  #define EDGE(i) (RIM(i) || ground[(i) - 1] <= 0 || ground[(i) + 1] <= 0 || ground[(i) - cols] <= 0 || ground[(i) + cols] <= 0)
+  #define WIDE_OF(x, y, c, r) int c = (int)floor(((x) - wide_west) / wide_cell), r = (int)floor((wide_north - (y)) / wide_cell)
+  // --- The map of the streams may stop at a border, and a stream cross it
+  // for a while: one that ends at the edge of the survey runs on into the
+  // nearest one, lower, that begins there. ---
+  Ways ways = lead_to(link, links, cells);
+  int *border = need((size_t)cells * 4), *found = need((size_t)cells * 4), *paces = need((size_t)cells * 4), ends = 0;
+  uint8_t *runs = need(cells);
+  for (int i = 0; i < cells; i++) {
+    // The rim of the grid is no border: what crosses it is gone.
+    if (width[i] < BROOK || RIM(i) || !EDGE(i)) continue;
+    int meets = 0;
+    for (int k = ways.first[i]; k < ways.first[i + 1]; k++) meets += width[ways.next[k]] >= BROOK;
+    if (meets != 1 || mouth(canal, i, meets, cols, rows)) continue;
+    // Its water lies lower further along the map, or higher.
+    float here = NOWHERE, further = NOWHERE;
+    int queue = 0;
+    found[queue++] = i;
+    paces[i] = 1;
+    for (int at = 0; at < queue; at++) {
+      if (paces[found[at]] <= WALKED / 5) here = fminf(here, bed[found[at]]);
+      if (paces[found[at]] > WALKED / 4) further = fminf(further, bed[found[at]]);
+      for (int k = ways.first[found[at]]; k < ways.first[found[at] + 1] && paces[found[at]] <= WALKED; k++) {
+        int j = ways.next[k];
+        if (paces[j] || width[j] < BROOK) continue;
+        paces[j] = paces[found[at]] + 1;
+        found[queue++] = j;
+      }
+    }
+    while (queue) paces[found[--queue]] = 0;
+    runs[i] = further >= NOWHERE || fabsf(further - here) < 0.2f ? 0 : further < here ? IN : OUT;
+    border[ends++] = i;
+  }
+  for (int k = 0; k < ends; k++) {
+    const int end = border[k];
+    int start = -1;
+    double nearest = BRIDGED;
+    if (runs[end] != OUT) continue;
+    for (int o = 0; o < ends; o++) {
+      const double away = cell * hypot(border[o] % cols - end % cols, border[o] / cols - end / cols);
+      if (runs[border[o]] != IN || bed[border[o]] > bed[end] || away >= nearest) continue;
+      nearest = away;
+      start = border[o];
+    }
+    if (start < 0) continue;
+    if (links == room) { room *= 2; link = realloc(link, (size_t)room * 8); if (!link) die("no memory", ""); }
+    link[links++] = (int64_t)least(end, start) * cells + most(end, start);
+    // The coarse land is led the same way.
+    const int steps = (int)(2 * nearest / wide_cell) + 1;
+    for (int s = 0; s <= steps; s++) {
+      double x = end % cols + (double)s / steps * (start % cols - end % cols), y = end / cols + (double)s / steps * (start / cols - end / cols);
+      WIDE_OF(west + (x + 0.5) * cell, north - (y + 0.5) * cell, c, r);
+      if (c >= 0 && r >= 0 && c < wide_cols && r < wide_rows) lead[r * wide_cols + c] = STREAM;
+    }
+  }
+  free(border);
+  free(found);
+  free(paces);
+  free(ways.first);
+  free(ways.next);
+  qsort(link, links, 8, by_key);
+  ways = lead_to(link, links, cells);
+  int *from = need((size_t)links * 4), *to = need((size_t)links * 4), *first = ways.first, *next = ways.next;
   float *length = need((size_t)links * 4);
   for (int k = 0; k < links; k++) {
     from[k] = (int)(link[k] / cells);
     to[k] = (int)(link[k] % cells);
     length[k] = (float)(cell * hypot(from[k] % cols - to[k] % cols, from[k] / cols - to[k] / cols));
-    first[from[k] + 2]++;
-    first[to[k] + 2]++;
   }
-  for (int i = 0; i < cells; i++) first[i + 2] += first[i + 1];
-  for (int k = 0; k < links; k++) { next[first[from[k] + 1]++] = to[k]; next[first[to[k] + 1]++] = from[k]; }
 
   Heap heap = { 0 };
   // --- The land upstream, on the wide grid, led by the streams: every
@@ -246,17 +327,22 @@ int main(void) {
   for (int k = turned - 1; k >= 0; k--) if (down[turn[k]] >= 0) upstream[down[turn[k]]] += upstream[turn[k]];
 
   float *area = need((size_t)cells * 4);
-  #define WIDE_OF(x, y, c, r) int c = (int)floor(((x) - wide_west) / wide_cell), r = (int)floor((wide_north - (y)) / wide_cell)
   for (int i = 0; i < cells; i++) {
     if (bed[i] >= NOWHERE) continue;
     WIDE_OF(west + (i % cols + 0.5) * cell, north - (i / cols + 0.5) * cell, c, r);
-    for (int b = most(r - 1, 0); b <= least(r + 1, wide_rows - 1); b++)
-      for (int a = most(c - 1, 0); a <= least(c + 1, wide_cols - 1); a++) {
+    // A ditch beside a river does not drain the river's land.
+    const int about = width[i] >= BROOK;
+    for (int b = most(r - about, 0); b <= least(r + about, wide_rows - 1); b++)
+      for (int a = most(c - about, 0); a <= least(c + about, wide_cols - 1); a++) {
         int j = b * wide_cols + a;
         if (lead[j] == STREAM && upstream[j] > area[i]) area[i] = (float)upstream[j];
       }
   }
 
+  #define INSIDE_OF(i) ({ \
+    int c = (int)floor((wide_west + ((i) % wide_cols + 0.5) * wide_cell - west) / cell); \
+    int r = (int)floor((north - wide_north + ((i) / wide_cols + 0.5) * wide_cell) / cell); \
+    c >= 0 && r >= 0 && c < cols && r < rows && ground[r * cols + c] > 0 ? r * cols + c : -1; })
   // --- Where water comes in: land outside whose way down goes inside. ---
   int *comes_at = need((size_t)wide_cells * 4), comers = 0;
   float *brings = need((size_t)wide_cells * 4);
@@ -266,9 +352,7 @@ int main(void) {
       int j = side ? down[i] : i;
       inside[side] = -1;
       if (j < 0) continue;
-      double x = wide_west + (j % wide_cols + 0.5) * wide_cell, y = wide_north - (j / wide_cols + 0.5) * wide_cell;
-      int c = (int)floor((x - west) / cell), r = (int)floor((north - y) / cell);
-      if (c >= 0 && r >= 0 && c < cols && r < rows && ground[r * cols + c] > 0) inside[side] = r * cols + c;
+      inside[side] = INSIDE_OF(j);
     }
     if (inside[0] >= 0 || down[i] < 0) continue;
     fresh[i] += share;
@@ -280,12 +364,13 @@ int main(void) {
 
   // --- No bridge nor bank may dam a stream: from each way out upwards, a
   // bed is never higher than the one above it (Lehner's « carving »). Where
-  // a stream comes in is no way out. ---
+  // a stream comes in is no way out. The streams come first, then the
+  // ditches that lead to them; only what remains has a way out of its own,
+  // or drains to its lowest point. ---
   int *below = need((size_t)cells * 4), *order = need((size_t)cells * 4), ordered = 0;
   uint8_t *seen = need(cells);
-  #define EDGE(i) (!((i) % cols) || !((i) / cols) || (i) % cols == cols - 1 || (i) / cols == rows - 1 || \
-                   ground[(i) - 1] <= 0 || ground[(i) + 1] <= 0 || ground[(i) - cols] <= 0 || ground[(i) + cols] <= 0)
-  int *loose = need((size_t)cells * 4), streamed = 0;
+  int *loose = need((size_t)cells * 4), streamed = 0, *way_out = need((size_t)cells * 4), ways_out = 0;
+  float *risen = need((size_t)cells * 4);
   for (int i = 0; i < cells; i++) {
     below[i] = -1;
     if (bed[i] >= NOWHERE) continue;
@@ -293,34 +378,40 @@ int main(void) {
     // One that only runs along the edge goes on.
     int meets = first[i + 1] - first[i];
     if (meets > 1 || (meets == 1 && far(i, next[first[i]], cols)) || !(EDGE(i) || mouth(canal, i, meets, cols, rows))) continue;
-    int comes_in = 0;
+    int comes_in = runs[i] == IN;
     for (int k = 0; k < comers && !comes_in; k++) comes_in = entrance(brings[k], hypot(comes_at[k] % cols - i % cols, comes_at[k] / cols - i / cols) * cell, area[i]);
-    if (!comes_in) { push(&heap, bed[i], i); seen[i] = 1; }
+    if (!comes_in) way_out[ways_out++] = i;
   }
   order_by = bed;
   qsort(loose, streamed, 4, by_level);
-  // The pieces that never reach the edge drain to their lowest point.
-  for (int start = -1; start < streamed; start++) {
-    if (start >= 0) {
-      if (seen[loose[start]]) continue;
-      seen[loose[start]] = 1;
-      push(&heap, bed[loose[start]], loose[start]);
-    }
+  enum { STREAMS, DITCHES, OTHERS, LOOSE };
+  #define CLIMB(up, level) (seen[up] = 1, push(&heap, risen[up] = fmaxf(level, bed[up]), up))
+  for (int turn = STREAMS, start = 0; start < streamed; turn == LOOSE ? start++ : turn++) {
+    if (turn == STREAMS || turn == OTHERS) {
+      for (int k = 0; k < ways_out; k++) if (!seen[way_out[k]] && (turn == OTHERS || width[way_out[k]] >= BROOK)) CLIMB(way_out[k], bed[way_out[k]]);
+    } else if (turn == DITCHES) {
+      for (int k = 0, before = ordered; k < before; k++)
+        for (int n = first[order[k]]; n < first[order[k] + 1]; n++) if (!seen[next[n]]) { below[next[n]] = order[k]; CLIMB(next[n], risen[order[k]]); }
+    } else if (!seen[loose[start]]) CLIMB(loose[start], bed[loose[start]]);
     while (heap.count) {
       Step step = pop(&heap);
       order[ordered++] = step.cell;
       for (int k = first[step.cell]; k < first[step.cell + 1]; k++) {
         int up = next[k];
-        if (seen[up]) continue;
-        seen[up] = 1;
+        if (seen[up] || (turn == STREAMS && width[up] < BROOK)) continue;
         below[up] = step.cell;
-        push(&heap, fmaxf(step.level, bed[up]), up);
+        CLIMB(up, step.level);
       }
     }
   }
   for (int k = ordered - 1; k >= 0; k--) {
     int i = order[k];
-    if (below[i] >= 0 && bed[below[i]] > bed[i]) bed[below[i]] = bed[i];
+    if (below[i] < 0) continue;
+    const int from_ditch = width[i] < BROOK && width[below[i]] >= BROOK;
+    // A ditch that lies lower than its stream takes water from it.
+    if (bed[below[i]] > bed[i] && !from_ditch) bed[below[i]] = bed[i];
+    // A stream drains at least what it drained higher up.
+    if (area[below[i]] < area[i] && !from_ditch) area[below[i]] = area[i];
   }
 
   // --- The banks and the width of each stream. ---
@@ -396,6 +487,7 @@ int main(void) {
   save("pipe.raw", pipe, (size_t)cells * 4);
   save("upstream.raw", area, (size_t)cells * 4);
   save("canal.raw", canal, cells);
+  save("below.raw", below, (size_t)cells * 4);
   FILE *out = fopen("links.raw", "wb");
   if (!out) die("cannot write", "links.raw");
   fwrite(&links, 4, 1, out);
