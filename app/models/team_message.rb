@@ -5,6 +5,7 @@
 # Collab::ChannelNotifier.
 class TeamMessage < ApplicationRecord
   include Threaded
+  include Voiced
 
   MAX_LENGTH = Comment::MAX_LENGTH
 
@@ -12,7 +13,7 @@ class TeamMessage < ApplicationRecord
   belongs_to :author, class_name: "User"
 
   normalizes :body, with: ->(b) { b.to_s.gsub(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/, "").gsub("\r\n", "\n").strip }
-  validates :body, presence: true, length: { maximum: MAX_LENGTH }
+  validates :body, length: { maximum: MAX_LENGTH }
 
   before_save :resolve_mentions, if: -> { new_record? || will_save_change_to_body? }
   before_update :stamp_edit, if: :will_save_change_to_body?
@@ -29,7 +30,12 @@ class TeamMessage < ApplicationRecord
   def written_by?(user) = author_id == user&.id
   def mentioned_users = team_channel.chat_participants.where(id: mentioned_user_ids)
 
-  def soft_delete! = update!(deleted_at: Time.current)
+  def soft_delete!
+    transaction do
+      update!(deleted_at: Time.current)
+      erase_voice
+    end
+  end
 
   # One applause per person, added and taken back in one statement so two
   # people clapping at once both count.

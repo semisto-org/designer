@@ -68,7 +68,13 @@ What it does, for the maps one belongs to:
   opens a message's thread over the discussion (one level, `parentId`): the
   answers stay out of the list, which keeps their number and what is new.
   Messages carry a few signs of Markdown (`lib/format.ts`, an exact copy of
-  the website's `collab/chat/format.ts`, checked by its tests);
+  the website's `collab/chat/format.ts`, checked by its tests). With nothing
+  written, the send button is a microphone (`lib/voice.ts`,
+  `ui/VoiceNote.tsx`): five minutes at most, mono AAC, sent through the
+  outbox like any message (`voice` of `chatMessage`), and converted by the
+  server (`Collab::VoiceRecording`). A recording ends when the app goes to
+  the background, and is refused while a site visit is being recorded. One
+  player serves every message; it plays a short-lived link the API gives;
 - geolocated photos, on the map or on an element, with the direction the
   camera faced;
 - a photo taken again from the same spot (« Reprendre cette photo »,

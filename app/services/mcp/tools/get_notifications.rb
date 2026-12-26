@@ -15,7 +15,7 @@ module Mcp
           unread: inbox.items.map do |item|
             {
               map_id: item.map.id, map_name: item.map.name, unread: item.unread, mentions: item.mentions,
-              last_message: { author: item.last.author_name, body: Collab::MessageFormat.excerpt(item.last.body, Collab::ChatInbox::EXCERPT), created_at: item.last.created_at.iso8601 },
+              last_message: { author: item.last.author_name, body: item.last.excerpt(Collab::ChatInbox::EXCERPT), created_at: item.last.created_at.iso8601 },
               url: "#{map_url(item.map)}?discussion=#{item.map.comment_key}"
             }
           end,
@@ -23,7 +23,7 @@ module Mcp
           team_channels_unread: inbox.channel_items.map do |item|
             {
               channel_id: item.channel.id, name: item.channel.name, team: item.channel.organization.name, unread: item.unread, mentions: item.mentions,
-              last_message: { author: item.last.author_name, body: Collab::MessageFormat.excerpt(item.last.body, Collab::ChatInbox::EXCERPT), created_at: item.last.created_at.iso8601 },
+              last_message: { author: item.last.author_name, body: item.last.excerpt(Collab::ChatInbox::EXCERPT), created_at: item.last.created_at.iso8601 },
               url: "#{origin}#{item.channel.path}"
             }
           end,

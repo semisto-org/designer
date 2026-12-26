@@ -38,6 +38,9 @@ export const visitAudio = {
     return { live: true, recording: recorder.isRecording, seconds: recorder.currentTime }
   },
 
+  /** Gives the phone's sound back to the visit, recorded or not, after a spoken message used it (lib/voice.ts). */
+  restoreMode: () => mode(!!recorder),
+
   /** Starts recording; returns the file being written, to find it again if the app is closed. */
   async start(): Promise<{ file: string | null } | 'no_permission' | 'failed'> {
     const permission = await requestRecordingPermissionsAsync()

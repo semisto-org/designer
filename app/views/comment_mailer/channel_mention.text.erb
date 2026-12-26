@@ -1,6 +1,6 @@
 <%= t(".intro", author: @author_name, channel: @channel.name, team: @channel.organization.name) %>
 
-<%= @comment.body %>
+<%= @comment.body.presence || @comment.excerpt(100) %>
 
 <%= t(".open") %> : <%= @url %>
 
