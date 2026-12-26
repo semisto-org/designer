@@ -9,7 +9,7 @@ class Flood::BuildTest < ActiveSupport::TestCase
   end
 
   test "the rain runs down to the stream, and every drop is counted" do
-    stub_storm(rain: [ 120, 90, 0, 0 ])
+    stub_storm(rain: [ 300, 200, 0, 0 ])
     Flood::Build.new(@storm).call
     @storm.reload
     assert_equal [ "ready", 4 ], [ @storm.status, @storm.metadata["hours"] ]
@@ -175,7 +175,7 @@ class Flood::BuildTest < ActiveSupport::TestCase
   private
     # A rain that reaches the house by the stream, then the plan against it.
     def plan_after_the_storm
-      stub_storm(rain: [ 120, 90, 0, 0 ])
+      stub_storm(rain: [ 300, 200, 0, 0 ])
       stub_countryside
       @territory.update!(boundary: valley_boundary)
       regenerated = @territory.storms.create!(storm: "2021-07", scenario: "regenerated")

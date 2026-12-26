@@ -77,9 +77,11 @@ if (wallonia = Region.find_by(key: "wallonia"))
     "flood" => {
       "gauges" => { "url" => "https://hydrometrie.wallonie.be/services/KiWIS/KiWIS", "rain" => "10-Precipitation.1h.Total", "flow" => "10-Debit.1h.Moyen" },
       # Widths by category (metres), when the land drained says no better.
+      # Roughness: a slow brook, weedy in summer (Chow, 1959); it also stands for the bridges and bends
+      # that cells of 10 m do not have. Chosen on the gauges of Néthen and Braine-le-Comte.
       "streams" => {
         "url" => "#{spw}/EAU/RES_HYDRO_WAL/MapServer/1", "category" => "CATEG", "cover" => "SAV", "underground" => %w[E V I X], "names" => %w[NOMA NOMB], "canal" => "CANAL", "navigable" => "NA",
-        "widths" => { "NA" => 8, "01" => 6, "N1" => 6, "02" => 3, "N2" => 3, "03" => 1.5, "N3" => 1.5 }, "roughness" => 0.04
+        "widths" => { "NA" => 8, "01" => 6, "N1" => 6, "02" => 3, "N2" => 3, "03" => 1.5, "N3" => 1.5 }, "roughness" => 0.07
       },
       # WalOUS 2019: the land as it was before the storm, by the colours of
       # its legend. What soils drink and hold: the relief's own figures;
