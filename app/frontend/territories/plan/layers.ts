@@ -1,5 +1,6 @@
 import type { ExpressionSpecification, Map as MapLibreMap } from 'maplibre-gl'
 import { BOUNDARY_SOURCE } from '@/map/layers/boundary'
+import { takeAway } from '@/map/layers/takeAway'
 import { DETAIL_LAYER } from '@/territories/maquette/detailLayer'
 import { PAPER } from '@/territories/model'
 import { stretchAt } from '@/territories/modelView'
@@ -83,11 +84,7 @@ export function layPlan(map: MapLibreMap, drawing: PlanDrawing, { attribution, l
     map.addLayer({ id: 'plan-dams', type: 'fill-extrusion', source: SOURCE, filter: kind('dam'), paint: { 'fill-extrusion-color': DAM_INK, 'fill-extrusion-height': ['interpolate', ['linear'], ['zoom'], ...[12.5, 14, 15.5].flatMap((zoom) => [zoom, ['*', ['get', 'high_m'], stretchAt(zoom).relief]])] as unknown as ExpressionSpecification, 'fill-extrusion-opacity': 0.95 } })
   }
   brighten(map, null, look)
-  return () => {
-    for (const id of PLAN_LAYERS) if (map.getLayer(id)) map.removeLayer(id)
-    if (map.getSource(SOURCE)) map.removeSource(SOURCE)
-    if (map.hasImage(HATCH)) map.removeImage(HATCH)
-  }
+  return () => takeAway(map, { layers: PLAN_LAYERS, sources: [SOURCE], images: [HATCH] })
 }
 
 /** Before what the plan's own things in relief go: the houses and trees; the water, drawn after them, covers their foot. */
