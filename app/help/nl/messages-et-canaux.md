@@ -37,7 +37,7 @@ Op een telefoon opent de knop rechtsboven dat allemaal.
 
 Ontwerp je voor iemand anders, dan heeft elk project twee kanten: **Team** en **Met de klant**. De kant van de klant is okerkleurig, en een balk herinnert eraan wie je leest. Je klant ziet het kanaal van het team nooit.
 
-Om het gesprek te openen geef je een naam en een e-mailadres. Je klant krijgt je berichten per e-mail en opent met één klik een eigen pagina, **zonder account en zonder iets te betalen**. Daar staat:
+Om het gesprek te openen geef je een naam, een e-mailadres en een eerste bericht: er staat er al een klaar, dat je naar wens aanpast. Dat bericht vertrekt per e-mail; zonder bericht vertrekt er niets. Je klant krijgt je berichten per e-mail en opent met één klik een eigen pagina, **zonder account en zonder iets te betalen**. Daar staat:
 
 - de naam van de kaart en de omtrek van het terrein, met de plekken waarover jullie praten;
 - jullie berichten, je foto's en je documenten;

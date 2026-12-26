@@ -13,9 +13,15 @@ module Maps
       render json: guests_json
     end
 
+    # `message`: the first words, sent by e-mail like any other. Being added to
+    # the channel sends nothing by itself (Clients::Delivery).
     def create
-      attrs = params.require(:guest).permit(:name, :email)
-      guest = ClientGuest.invite!(@channel, name: attrs[:name], email: attrs[:email], by: Current.user)
+      attrs = params.require(:guest).permit(:name, :email, :message)
+      guest = ClientGuest.transaction do
+        ClientGuest.invite!(@channel, name: attrs[:name], email: attrs[:email], by: Current.user).tap do
+          @channel.messages.create!(author: Current.user, body: attrs[:message]) if attrs[:message].present?
+        end
+      end
       render json: guests_json.merge(invited: guest.id), status: :created
     rescue ActiveRecord::RecordInvalid => error
       render_errors(error.record)

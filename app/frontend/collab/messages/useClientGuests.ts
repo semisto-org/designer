@@ -32,7 +32,7 @@ export function useClientGuests(room: RoomSummary | null, onChanged?: () => void
   return {
     data: loaded && loaded.mapId === mapId ? loaded.data : null,
     /** Throws what the server refused (ApiError). */
-    invite: (guest: { name: string; email: string }) => change('', { method: 'POST', body: { guest } }),
+    invite: (guest: { name: string; email: string; message: string }) => change('', { method: 'POST', body: { guest } }),
     remove: (id: number) => change(`/${id}`, { method: 'DELETE' }),
   }
 }
