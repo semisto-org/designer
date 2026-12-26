@@ -901,6 +901,15 @@
       "feature_gone": "Cet élément n'est plus sur la carte, ou il est masqué par l'affichage.",
       "here_title": "Dit ici",
       "here_hint": "Ouvre la discussion sur ce message",
+      "format": {
+        "title": "Mise en forme",
+        "bold": "Gras",
+        "italic": "Italique",
+        "strike": "Barré",
+        "bullets": "Liste à puces",
+        "numbers": "Liste numérotée",
+        "quote": "Citation"
+      },
       "reply": "Répondre",
       "thread": "Fil",
       "thread_back": "Retour à la discussion",

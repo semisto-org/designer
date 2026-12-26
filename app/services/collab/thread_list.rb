@@ -35,7 +35,7 @@ module Collab
           count: counts[key] || 0,
           lastCommentAt: last&.created_at&.iso8601,
           lastAuthorName: last&.author_name,
-          preview: last && last.body.squish.truncate(PREVIEW),
+          preview: last && MessageFormat.excerpt(last.body, PREVIEW),
           unread: newest_foreign.present? && (seen.nil? || newest_foreign > seen),
           subscribed: key[0] == "Map" ? CommentSubscription.chat_subscribed?(@user, @map) : subscribed.include?(key)
         }

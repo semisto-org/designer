@@ -29,7 +29,7 @@ module Maps
         end
 
         def make_task
-          title = @comment.body.squish.truncate(Task::TITLE_MAX_LENGTH)
+          title = Collab::MessageFormat.excerpt(@comment.body, Task::TITLE_MAX_LENGTH)
           Task.create!(
             map: @map, task_list: TaskList.field!(@map, by: Current.user), comment: @comment, created_by: Current.user, title:,
             notes: t("messages.field.from", author: @comment.author_name, url: messages_map_url(@map, message: @comment.id)),

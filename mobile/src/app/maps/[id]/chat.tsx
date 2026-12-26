@@ -11,7 +11,7 @@
 // stays mounted under it: its scroll and the message begun are kept.
 import * as Linking from 'expo-linking'
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import {
   ActivityIndicator, Alert, BackHandler, FlatList, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View,
 } from 'react-native'
@@ -22,6 +22,7 @@ import {
   type Citable, type ChatDocument, type ChatMember, type ChatMessage, type ThreadSummary,
 } from '@/lib/chat-core'
 import { kindLabel } from '@/lib/elements'
+import { continueList, formatBlocks, toggleLines, toggleMark, type Field, type Span } from '@/lib/format'
 import { anchor, bearing, distance } from '@/lib/geo'
 import { openDocument } from '@/lib/documents'
 import { haptics } from '@/lib/haptics'
@@ -44,6 +45,8 @@ import { colors, fonts, radius, shadows, space, touch, type } from '@/ui/theme'
 type Pending = Extract<Op, { type: 'chatMessage' }>
 type Pin = { position: Position; accuracy: number | null }
 type Shot = { file: string; position: Position | null; takenAt: string; heading: number | null }
+
+const MAX_LENGTH = 4000
 
 export default function ChatScreen() {
   const mapId = Number(useLocalSearchParams<{ id: string }>().id)
@@ -298,14 +301,12 @@ function MessageRow({ mapId, message, previous, handles, me, highlighted, thread
             <Text style={s.time}>  {message.agent ? `${t('mobile.chat.by_agent', { name: message.agent.requestedBy })} · ` : ''}{formatTime(message.createdAt)}{message.editedAt ? ` · ${t('mobile.chat.edited')}` : ''}</Text>
           </Text>
         )}
-        <Text style={s.body} maxFontSizeMultiplier={MAX_FONT_SCALE}>
-          {tokens.map((token, i) => {
-            if (token.kind === 'mention') return <Text key={i} style={s.mention}>{token.value}</Text>
-            if (token.kind === 'feature' && token.id) return <Text key={i} style={s.cited} onPress={() => onFeature(token.id)} accessibilityRole="link">{token.value}</Text>
-            if (token.kind === 'link') return <Text key={i} style={s.link} onPress={() => void Linking.openURL(token.value)} accessibilityRole="link">{token.value}</Text>
-            return <Text key={i}>{token.value}</Text>
-          })}
-        </Text>
+        <FormattedMessage body={message.body} render={(text) => tokenizeChat(text, handles, features).map((token, i) => {
+          if (token.kind === 'mention') return <Text key={i} style={s.mention}>{token.value}</Text>
+          if (token.kind === 'feature' && token.id) return <Text key={i} style={s.cited} onPress={() => onFeature(token.id)} accessibilityRole="link">{token.value}</Text>
+          if (token.kind === 'link') return <Text key={i} style={s.link} onPress={() => void Linking.openURL(token.value)} accessibilityRole="link">{token.value}</Text>
+          return <Text key={i}>{token.value}</Text>
+        })} />
         {message.photo && (
           <Pressable onPress={() => onPhoto(message.photo!.id)} accessibilityRole="imagebutton" accessibilityLabel={message.photo.caption ?? t('mobile.chat.photo')}>
             <RemoteImage path={`/maps/${mapId}/photos/${message.photo.id}/image?size=thumb`} style={s.photo} />
@@ -377,7 +378,7 @@ function PendingRow({ op, online }: { op: Pending; online: boolean }) {
         {t('mobile.chat.you')}
         <Text style={s.time}>  {op.error ? t('mobile.chat.refused') : online ? t('mobile.chat.sending') : t('mobile.chat.waiting')}</Text>
       </Text>
-      <Text style={s.body} maxFontSizeMultiplier={MAX_FONT_SCALE}>{op.body}</Text>
+      <FormattedMessage body={op.body} render={(text) => text} />
       {op.photo && <RemoteImage local={op.photo} style={s.photo} />}
       {op.lng !== null && <View style={s.chips}><PointChip icon="point" label={t('mobile.chat.pinned')} /></View>}
       {op.error && (
@@ -387,6 +388,40 @@ function PendingRow({ op, online }: { op: Pending; online: boolean }) {
         </View>
       )}
     </View>
+  )
+}
+
+/** The words of a message with their formatting; `render` draws each plain stretch (mentions, elements, links). */
+function FormattedMessage({ body, render }: { body: string; render: (text: string) => ReactNode }) {
+  const blocks = useMemo(() => formatBlocks(body), [body])
+  const inline = (spans: Span[]) => spans.map((span, i) => (
+    <Text key={i} style={span.marks.map((mark) => s[mark])}>{span.marks.includes('code') ? span.text : render(span.text)}</Text>
+  ))
+  return (
+    <View style={s.blocks}>
+      {blocks.map((block, i) => {
+        if (block.kind === 'text') return <Text key={i} style={s.body} maxFontSizeMultiplier={MAX_FONT_SCALE}>{inline(block.spans)}</Text>
+        if (block.kind === 'quote') return <View key={i} style={s.quote}><Text style={[s.body, s.quoted]} maxFontSizeMultiplier={MAX_FONT_SCALE}>{inline(block.spans)}</Text></View>
+        return (
+          <View key={i} style={s.items}>
+            {block.items.map((item, j) => (
+              <View key={j} style={s.item}>
+                <Text style={[s.body, s.marker]} maxFontSizeMultiplier={MAX_FONT_SCALE}>{block.kind === 'bullets' ? '•' : `${block.start + j}.`}</Text>
+                <Text style={[s.body, s.itemText]} maxFontSizeMultiplier={MAX_FONT_SCALE}>{inline(item)}</Text>
+              </View>
+            ))}
+          </View>
+        )
+      })}
+    </View>
+  )
+}
+
+function FormatButton({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={({ pressed }) => [s.formatButton, pressed && { backgroundColor: colors.prune50 }]}>
+      <Icon name={icon} size={20} color={colors.prune700} />
+    </Pressable>
   )
 }
 
@@ -410,12 +445,40 @@ function Composer({ mapId, parentId, members, citables, me, canPhoto, bottomInse
   const [pin, setPin] = useState<Pin | null>(null)
   const [locating, setLocating] = useState(false)
   const [shot, setShot] = useState<Shot | null>(null)
+  const [formatting, setFormatting] = useState(false)
+  // What is selected, and where to put the cursor after a rewrite (given to the field once, then it is free again).
+  const selection = useRef({ start: 0, end: 0 })
+  const [placed, setPlaced] = useState<{ start: number; end: number } | undefined>()
   const cited = useRef(new Map<number, string>())
   const input = useRef<TextInput>(null)
 
   const query = typedQuery(text, cursor)
   const featureMatches = query?.sign === '#' ? matchCitables(citables, query.query) : []
   const memberMatches = query?.sign === '@' ? matchMembers(members, query.query) : []
+
+  const applyFormat = (change: (field: Field) => Field) => {
+    const next = change({ text, ...selection.current })
+    if (next.text.length > MAX_LENGTH) return
+    place(next.text, next.start, next.end)
+    haptics.select()
+  }
+
+  const place = (body: string, start: number, end: number) => {
+    setText(body)
+    setCursor(end)
+    selection.current = { start, end }
+    setPlaced({ start, end })
+  }
+
+  // A line break inside a list starts the next item. The phone tells the new
+  // selection before the text (iPhone) or after it (Android).
+  const onType = (typed: string) => {
+    const { start } = selection.current
+    const at = [start, start - 1].find((i) => typed[i] === '\n' && typed.slice(0, i) + typed.slice(i + 1) === text)
+    const list = at === undefined ? null : continueList(typed, at + 1)
+    if (list && list.text.length <= MAX_LENGTH) place(list.text, list.cursor, list.cursor)
+    else setText(typed)
+  }
 
   const choose = (token: string) => {
     if (!query) return
@@ -492,11 +555,26 @@ function Composer({ mapId, parentId, members, citables, me, canPhoto, bottomInse
       <View style={s.tools}>
         <PointChip icon={locating ? 'sending' : 'point'} label={pinLabel} active={!!pin} onPress={() => void pinHere()} />
         {canPhoto && <PointChip icon="photo" label={shot ? t('mobile.chat.photo_ready') : t('mobile.chat.photo')} active={!!shot} onPress={() => void photo()} />}
+        <Pressable onPress={() => { haptics.select(); setFormatting(!formatting) }} accessibilityRole="button" accessibilityLabel={t('mobile.chat.format.title')}
+          accessibilityState={{ expanded: formatting }} hitSlop={4} style={({ pressed }) => [s.chip, formatting && s.chipActive, pressed && { opacity: 0.8 }]}>
+          <Icon name="format" size={18} color={formatting ? colors.white : colors.prune700} />
+        </Pressable>
         {!me && !pin && <Text style={s.meta} maxFontSizeMultiplier={MAX_FONT_SCALE}>{t('mobile.chat.tools_hint')}</Text>}
       </View>
+      {formatting && (
+        <View style={s.formatBar} accessibilityRole="toolbar" accessibilityLabel={t('mobile.chat.format.title')}>
+          <FormatButton icon="bold" label={t('mobile.chat.format.bold')} onPress={() => applyFormat((field) => toggleMark(field, '**'))} />
+          <FormatButton icon="italic" label={t('mobile.chat.format.italic')} onPress={() => applyFormat((field) => toggleMark(field, '*'))} />
+          <FormatButton icon="strike" label={t('mobile.chat.format.strike')} onPress={() => applyFormat((field) => toggleMark(field, '~~'))} />
+          <FormatButton icon="bullets" label={t('mobile.chat.format.bullets')} onPress={() => applyFormat((field) => toggleLines(field, 'bullets'))} />
+          <FormatButton icon="numbers" label={t('mobile.chat.format.numbers')} onPress={() => applyFormat((field) => toggleLines(field, 'numbers'))} />
+          <FormatButton icon="quote" label={t('mobile.chat.format.quote')} onPress={() => applyFormat((field) => toggleLines(field, 'quote'))} />
+        </View>
+      )}
       <View style={s.inputRow}>
-        <TextInput ref={input} value={text} multiline maxLength={4000}
-          onChangeText={setText} onSelectionChange={(e) => setCursor(e.nativeEvent.selection.end)}
+        <TextInput ref={input} value={text} multiline maxLength={MAX_LENGTH}
+          onChangeText={onType} selection={placed}
+          onSelectionChange={(e) => { selection.current = e.nativeEvent.selection; setCursor(e.nativeEvent.selection.end); setPlaced(undefined) }}
           placeholder={placeholder} placeholderTextColor={colors.loam400} maxFontSizeMultiplier={MAX_FONT_SCALE}
           style={s.input} accessibilityLabel={placeholder} />
         <Pressable onPress={send} disabled={!text.trim()} accessibilityRole="button" accessibilityLabel={t('mobile.chat.send')}
@@ -539,6 +617,18 @@ const s = StyleSheet.create({
   author: { fontFamily: fonts.bold, fontSize: 14, lineHeight: 20, color: colors.loam800 },
   time: { fontFamily: fonts.body, fontSize: 14, color: colors.loam500 },
   body: { ...type.body, color: colors.loam900 },
+  blocks: { gap: space.xs },
+  bold: { fontFamily: fonts.bold },
+  // Inter ships upright here: the phone slants it.
+  italic: { fontStyle: 'italic' },
+  strike: { textDecorationLine: 'line-through', color: colors.loam500 },
+  code: { fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace', fontSize: 14, backgroundColor: colors.loam100 },
+  quote: { borderLeftWidth: 3, borderLeftColor: colors.loam300, paddingLeft: space.sm },
+  quoted: { color: colors.loam600 },
+  items: { gap: 2 },
+  item: { flexDirection: 'row', gap: space.sm },
+  marker: { color: colors.loam500, minWidth: 14, textAlign: 'right' },
+  itemText: { flexShrink: 1 },
   mention: { fontFamily: fonts.bold, color: colors.prune700 },
   cited: { fontFamily: fonts.bold, color: colors.leaf700, textDecorationLine: 'underline' },
   link: { color: colors.prune700, textDecorationLine: 'underline' },
@@ -569,6 +659,8 @@ const s = StyleSheet.create({
   composer: { borderTopWidth: 1, borderTopColor: colors.loam200, backgroundColor: colors.paper, paddingTop: space.sm, paddingHorizontal: space.md, gap: space.sm },
   suggestions: { gap: space.sm, paddingVertical: 2 },
   tools: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.sm },
+  formatBar: { flexDirection: 'row', justifyContent: 'space-between', borderRadius: radius.control, borderWidth: 1, borderColor: colors.loam200, backgroundColor: colors.white },
+  formatButton: { flexGrow: 1, height: touch.min, alignItems: 'center', justifyContent: 'center', borderRadius: radius.control },
   attached: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   attachedPhoto: { width: 56, height: 56, borderRadius: radius.md },
   inputRow: { flexDirection: 'row', alignItems: 'flex-end', gap: space.sm },

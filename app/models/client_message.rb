@@ -45,7 +45,7 @@ class ClientMessage < ApplicationRecord
 
   # What stands for the message where only words fit: the bell, a phone, a list.
   def excerpt(length)
-    body.squish.truncate(length).presence || I18n.t(map_photo_id ? "messages.client.a_photo" : "messages.client.a_document")
+    Collab::MessageFormat.excerpt(body, length).presence || I18n.t(map_photo_id ? "messages.client.a_photo" : "messages.client.a_document")
   end
 
   # A document joined only to this message goes with it, as in Comment.

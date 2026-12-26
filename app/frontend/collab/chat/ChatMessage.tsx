@@ -1,6 +1,6 @@
 import clsx from 'clsx'
 import { Camera, Check, CornerDownRight, Download, Eye, Footprints, FolderPlus, MapPin, Pencil, Trash2 } from 'lucide-react'
-import { Fragment, useMemo, useState } from 'react'
+import { Fragment, useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { ChipButton } from '@/components/ui/ChipButton'
 import { IconButton } from '@/components/ui/IconButton'
@@ -21,6 +21,7 @@ import { ThreadButton } from './ThreadButton'
 import type { ThreadSummary } from './threads'
 import { ChatComposer, type ChatDraft } from './ChatComposer'
 import { tokenizeChat } from './cite'
+import { FormattedText } from './FormattedText'
 import { useChatHost } from './host'
 import { localeTag } from '@/lib/locale'
 
@@ -44,11 +45,8 @@ export function ChatMessage({ comment, members, highlighted, editing, busy, onEd
 }) {
   const host = useChatHost()
   const features = comment.features ?? []
-  const tokens = useMemo(
-    () => tokenizeChat(comment.body, comment.mentions.map((m) => m.handle), features),
-    [comment.body, comment.mentions, features],
-  )
-  const inline = new Set(tokens.flatMap((token) => (token.kind === 'feature' ? [token.id] : [])))
+  const handles = comment.mentions.map((m) => m.handle)
+  const inline = new Set(tokenizeChat(comment.body, handles, features).flatMap((token) => (token.kind === 'feature' ? [token.id] : [])))
   const others = features.filter((f) => !inline.has(f.id))
   const ownActions = comment.canEdit || comment.canDelete
   const [revealed, setRevealed] = useState(false)
@@ -94,22 +92,20 @@ export function ChatMessage({ comment, members, highlighted, editing, busy, onEd
             />
           </div>
         ) : comment.body && (
-          <p className="whitespace-pre-wrap break-words text-sm text-loam-800">
-            {tokens.map((token, i) => (
-              <Fragment key={i}>
-                {token.kind === 'mention' && <span className="rounded bg-prune-50 px-0.5 font-medium text-prune-700">{token.value}</span>}
-                {token.kind === 'feature' && (
-                  <ChipButton inline tone="leaf" onClick={() => host.showFeature(token.id)} title={t('collab.chat.show_feature', { name: token.value.slice(1) })}>
-                    {token.value}
-                  </ChipButton>
-                )}
-                {token.kind === 'link' && (
-                  <a href={token.value} target="_blank" rel="noopener noreferrer nofollow ugc" className="text-prune-600 underline underline-offset-2">{token.value}</a>
-                )}
-                {token.kind === 'text' && token.value}
-              </Fragment>
-            ))}
-          </p>
+          <FormattedText body={comment.body} render={(text) => tokenizeChat(text, handles, features).map((token, i) => (
+            <Fragment key={i}>
+              {token.kind === 'mention' && <span className="rounded bg-prune-50 px-0.5 font-medium text-prune-700">{token.value}</span>}
+              {token.kind === 'feature' && (
+                <ChipButton inline tone="leaf" onClick={() => host.showFeature(token.id)} title={t('collab.chat.show_feature', { name: token.value.slice(1) })}>
+                  {token.value}
+                </ChipButton>
+              )}
+              {token.kind === 'link' && (
+                <a href={token.value} target="_blank" rel="noopener noreferrer nofollow ugc" className="text-prune-600 underline underline-offset-2">{token.value}</a>
+              )}
+              {token.kind === 'text' && token.value}
+            </Fragment>
+          ))} />
         )}
 
         {(others.length > 0 || comment.location || comment.photo) && !editing && (

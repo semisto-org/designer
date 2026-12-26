@@ -808,6 +808,14 @@ nl:
       feature_gone: Dit element staat niet meer op de kaart, of het is verborgen door de weergave.
       here_title: Hier gezegd
       here_hint: Opent het gesprek bij dit bericht
+      format:
+        title: "Opmaak"
+        bold: "Vet"
+        italic: "Cursief"
+        strike: "Doorgestreept"
+        bullets: "Lijst met opsommingstekens"
+        numbers: "Genummerde lijst"
+        quote: "Citaat"
       reply: Antwoorden
       thread: Draad
       thread_back: Terug naar het gesprek
