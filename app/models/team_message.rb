@@ -4,6 +4,8 @@
 # (TeamChannelChannel), and a new message reaches its readers through
 # Collab::ChannelNotifier.
 class TeamMessage < ApplicationRecord
+  include Threaded
+
   MAX_LENGTH = Comment::MAX_LENGTH
 
   belongs_to :team_channel
@@ -18,12 +20,10 @@ class TeamMessage < ApplicationRecord
   after_update_commit :notify_new_mentions, if: :saved_change_to_body?
   after_commit :relay_live
 
-  scope :visible, -> { where(deleted_at: nil) }
   scope :chronological, -> { order(:created_at, :id) }
   scope :not_written_by, ->(user) { where.not(author_id: user.id) }
 
   def room = team_channel
-  def deleted? = deleted_at.present?
   def author_name = author.display_name
   def human_author_id = author_id
   def written_by?(user) = author_id == user&.id
@@ -56,6 +56,6 @@ class TeamMessage < ApplicationRecord
     end
 
     def relay_live
-      TeamChannelChannel.broadcast_to(team_channel, { type: destroyed? || deleted? ? "delete" : "upsert", id: })
+      TeamChannelChannel.broadcast_to(team_channel, live_change)
     end
 end

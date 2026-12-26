@@ -9,9 +9,11 @@ module Collab
     end
 
     def call(message)
+      return MessagePlaceholder.new(message).as_json if message.deleted?
       clappers = message.applauded_by_ids
       {
         id: message.id,
+        parentId: message.parent_id,
         body: message.body,
         author: { id: message.author_id, name: message.author.display_name, avatarUrl: message.author.avatar_url },
         createdAt: message.created_at.iso8601,

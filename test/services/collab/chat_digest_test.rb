@@ -100,4 +100,11 @@ class Collab::ChatDigestTest < ActiveJob::TestCase
     digests { say "@Olivier tu passes voir ?" }
     assert_includes ActionMailer::Base.deliveries.select { |m| m.subject.include?("mentionné") }.flat_map(&:to), outside.email_address
   end
+
+  test "an answer says which message it is about" do
+    first = say "Le noyer a souffert du gel"
+    Comment.create!(commentable: @map, author: @owner, body: "Je passe demain", parent: first)
+    mail = digests { Collab::ChatDigest.new(@map).deliver }.first
+    assert_includes mail.text_part.body.decoded.force_encoding("UTF-8"), "en réponse à #{@owner.display_name} : « Le noyer a souffert du gel »"
+  end
 end

@@ -158,9 +158,26 @@ fr:
       digest_hint: "Une mention t'arrive tout de suite ; les autres messages, en un seul e-mail dix minutes plus tard, si tu ne les as pas lus. Sur une carte d'équipe, l'équipe du projet reçoit tous les messages d'office ; les autres membres de l'équipe, seulement leurs mentions, à moins de choisir « Tous les messages »."
       offline: "Connexion perdue : les messages reviendront dès qu'elle sera rétablie."
       new_below: "Nouveaux messages"
+      thread:
+        reply: "Répondre"
+        open: "Ouvrir le fil"
+        title: "Fil"
+        back: "Retour à la discussion"
+        replies:
+          one: "%{count} réponse"
+          other: "%{count} réponses"
+        new:
+          one: "%{count} nouvelle"
+          other: "%{count} nouvelles"
+        waiting:
+          one: "%{count} nouvelle réponse dans un fil"
+          other: "%{count} nouvelles réponses dans les fils"
+        placeholder: "Répondre dans le fil…"
+        deleted: "Message supprimé"
       error: "Le message n'a pas pu être envoyé."
       confirm_delete: "Supprimer ce message ?"
       errors:
+        thread_gone: "Ce message vient d'être supprimé : on ne peut plus y répondre."
         not_member: "Cette discussion est réservée aux membres de la carte. Demande à son propriétaire de t'y ajouter."
     sharing:
       errors:
@@ -408,6 +425,7 @@ fr:
       open: "Ouvrir la discussion"
       reason: "Tu reçois ce résumé parce que tu fais partie de la discussion de cette carte et que ces messages n'étaient pas encore lus."
       how_to_stop: "Pour ne plus le recevoir, ouvre la discussion de la carte et décoche « Recevoir un résumé par e-mail »."
+    in_thread: "en réponse à %{author} : « %{excerpt} »"
     open_thread: "Voir la discussion"
     how_to_stop: "Pour ne plus recevoir ces e-mails, ouvre le panneau « Discussions » de la carte et décoche « Recevoir les discussions par e-mail »."
     on_element: "« %{title} » (carte « %{map} »)"

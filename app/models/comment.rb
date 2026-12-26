@@ -6,7 +6,8 @@
 # relayed live (MapChatChannel) and e-mailed as a digest (Collab::ChatDigest)
 # rather than one by one. Any message can point at the map: elements cited
 # with « # » (`feature_ids`), a pinned spot (`location`), a photo and a
-# document of any kind (kept out of the library until someone adds it).
+# document of any kind (kept out of the library until someone adds it). It
+# is also the only one with threads (`parent`, Threaded).
 #
 # Messages brought in from elsewhere (Imports::MySemisto::ChatImporter) are
 # saved inside `Comment.importing { }`: they keep their original text and
@@ -14,6 +15,7 @@
 # ring no bell or phone, wake no colleague and are not relayed live.
 class Comment < ApplicationRecord
   include PointLocation
+  include Threaded
 
   MAX_LENGTH = 5_000
   MAX_FEATURES = 20
@@ -38,6 +40,7 @@ class Comment < ApplicationRecord
   validate :commentable_in_map
   validate :photo_in_map
   validate :document_in_map
+  validate :threads_in_chat_only
   before_save :keep_features_of_map, if: -> { new_record? || will_save_change_to_feature_ids? }
   before_validation :mark_imported, on: :create
   before_save :resolve_mentions, if: -> { !imported? && (new_record? || will_save_change_to_body?) }
@@ -63,7 +66,6 @@ class Comment < ApplicationRecord
 
   def self.importing? = importing_messages == true
 
-  scope :visible, -> { where(deleted_at: nil) }
   scope :chronological, -> { order(:created_at, :id) }
   # What `user` did not write themselves: other people's messages, and the
   # colleague's answers to them.
@@ -75,7 +77,6 @@ class Comment < ApplicationRecord
   def human_author_id = by_agent? ? nil : author_id
   def written_by?(user) = !by_agent? && author_id == user&.id
 
-  def deleted? = deleted_at.present?
   def chat? = commentable_type == "Map"
   # The discussion a chat message belongs to (a TeamMessage's is its channel).
   def room = map
@@ -124,7 +125,7 @@ class Comment < ApplicationRecord
 
   # Tells the discussion's open tabs that this message changed (MapChatChannel).
   def relay_live
-    MapChatChannel.broadcast_to(map, { type: destroyed? || deleted? ? "delete" : "upsert", id: })
+    MapChatChannel.broadcast_to(map, live_change)
   end
 
   private
@@ -147,6 +148,11 @@ class Comment < ApplicationRecord
 
     def document_in_map
       errors.add(:map_document, :invalid) if map_document && map && map_document.map_id != map.id
+    end
+
+    # An element's discussion is a thread already.
+    def threads_in_chat_only
+      errors.add(:parent, :invalid) if parent_id && !(chat? && parent&.chat?)
     end
 
     # Cited elements: those of this map only, each once, at most MAX_FEATURES.

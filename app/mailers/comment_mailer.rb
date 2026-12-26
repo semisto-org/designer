@@ -21,7 +21,7 @@ class CommentMailer < ApplicationMailer
   def chat_digest(map, user, comment_ids)
     @map = map
     @user = user
-    @comments = map.comments.visible.where(id: comment_ids).chronological.includes(:author, :agent).to_a
+    @comments = map.comments.visible.where(id: comment_ids).chronological.includes(:author, :agent, parent: %i[author agent]).to_a
     return if @comments.empty?
     @url = map_url(map, discussion: map.comment_key)
     show_place(map)
@@ -40,7 +40,7 @@ class CommentMailer < ApplicationMailer
 
   def channel_digest(channel, user, message_ids)
     @channel = channel
-    @comments = channel.messages.visible.where(id: message_ids).chronological.includes(:author).to_a
+    @comments = channel.messages.visible.where(id: message_ids).chronological.includes(:author, parent: :author).to_a
     return if @comments.empty?
     @url = messages_channel_url(channel)
     mail to: user.email_address, subject: t(".subject", count: @comments.size, channel: channel.name)

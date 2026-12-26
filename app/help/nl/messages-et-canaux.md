@@ -62,6 +62,12 @@ Wie een kanaal aanmaakte, of een beheerder van het team die erin zit, kan het he
 
 Een kanaal heeft geen terrein: je noemt er geen element en voegt er geen foto toe. Wil je het over een plek hebben, schrijf dan in het gesprek van haar project; wat er gezegd is, blijft er dan aan vasthangen.
 
+## In een draad antwoorden
+
+Tik in het gesprek van een kaart of in een teamkanaal op **Antwoorden** onder een bericht: zijn draad gaat open, en je antwoord blijft erbij in plaats van te verdwijnen tussen de rest. Onder het bericht zegt een knopje hoeveel antwoorden er zijn, van wie, en hoeveel er nieuw zijn voor jou. De pijl bovenaan de draad brengt je terug naar het gesprek, waar je gebleven was, met het bericht dat je begonnen was.
+
+Een antwoord verwittigt je zoals elk ander bericht van het gesprek. Wordt een bericht verwijderd waarop iemand geantwoord heeft, dan verdwijnen de woorden en blijft de draad.
+
 ## Vinden wat op je wacht
 
 Bovenaan de lijst houdt **Ongelezen** alleen de gesprekken over waar iets binnengekomen is, en **Voor jou** die waarin je vermeld bent. Een okerkleurig bolletje met een @ betekent dat iemand je bij naam roept.

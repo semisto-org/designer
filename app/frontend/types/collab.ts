@@ -12,6 +12,10 @@ export type CitedFeature = { id: number; name: string; layer: string; kind: stri
 
 export type CommentData = {
   id: number
+  /** The first message of the thread it answers in (a live discussion only). */
+  parentId?: number | null
+  /** Deleted, but answered: only its place is left. */
+  deleted?: boolean
   body: string
   author: { id: number; name: string; avatarUrl: string | null }
   /** Written by the project's client, a guest without an account (« Avec le client »). */
@@ -52,6 +56,8 @@ export type ThreadData = {
   lastReadAt: string | null
   /** A live conversation: false once nobody can write in it (the plan, an archived channel); it stays readable. */
   open?: boolean | null
+  /** Its messages can be answered in a thread. */
+  threads?: boolean
   members: Mentionable[]
   /** The team's AI colleague when she is switched on for this map; `canAsk` for the members of her team. */
   colleague?: { id: number; name: string; avatarUrl?: string | null; canAsk: boolean } | null
