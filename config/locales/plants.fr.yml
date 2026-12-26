@@ -1064,6 +1064,7 @@ fr:
       not_an_integer: "doit être un nombre entier"
       greater_than: "doit être supérieur à %{count}"
       greater_than_or_equal_to: "doit être supérieur ou égal à %{count}"
+      less_than_or_equal_to: "doit être inférieur ou égal à %{count}"
       less_than: "doit être inférieur à %{count}"
       too_long:
         one: "est trop long (1 caractère au maximum)"

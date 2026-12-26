@@ -117,6 +117,7 @@ class Maps::ReliefControllersTest < ActionDispatch::IntegrationTest
     assert_in_delta 200, body["elevationM"], 0.05
     assert_in_delta 17.8, body["lengthM"], 1
     refute body["closed"]
+    assert_equal "LineString", body.dig("computed", "type")
 
     get contour_map_relief_path(@map, lng: 4.95, lat: 50.34), as: :json
     assert_response :unprocessable_entity

@@ -33,6 +33,8 @@ class Territories::StormsControllerTest < ActionDispatch::IntegrationTest
     @territory.storms.create!(storm: "2021-07", status: "ready", built_at: Time.current, metadata: { "most" => 3 })
     assert_enqueued_jobs(1, only: TerritoryStormJob) { post territory_storm_path(@territory, "2021-07", scenario: "planted"), as: :json }
     assert_equal [ "ready", "queued" ], [ response.parsed_body["status"], response.parsed_body.dig("planted", "status") ]
+    post territory_storm_path(@territory, "2021-07", scenario: "neighbours"), as: :json
+    assert_equal %w[queued none queued], response.parsed_body.values_at("planted", "regenerated", "neighbours").pluck("status")
   end
 
   test "an unknown storm, an archived territory or another team: nothing" do
@@ -68,5 +70,21 @@ class Territories::StormsControllerTest < ActionDispatch::IntegrationTest
     sign_in_as users(:alice)
     get address
     assert_response :not_found
+  end
+
+  test "a landscape laid as a plan says where to read its drawing" do
+    drawn = ActiveSupport::Gzip.compress({ type: "FeatureCollection", features: [] }.to_json)
+    built = { storm: "2021-07", status: "ready", built_at: Time.current }
+    @territory.storms.create!(**built, metadata: { "most" => 3 })
+    storm = @territory.storms.create!(**built, scenario: "regenerated", tile_index: { "sheet/plan" => [ 2, drawn.bytesize ] },
+      metadata: { "most" => 3, "works" => { "hedge_m" => 100, "visits" => [ { "kind" => "town", "lng" => 4.1, "lat" => 50.6 } ] } })
+    storm.pack.attach(io: StringIO.new("--#{drawn}".b), filename: "storm.pack")
+    sign_in_as users(:bob)
+    get territory_storm_path(@territory, "2021-07"), as: :json
+    assert_equal "town", response.parsed_body.dig("regenerated", "works", "visits", 0, "kind")
+
+    get response.parsed_body.dig("regenerated", "drawing")
+    assert_equal "application/geo+json", response.media_type
+    assert_equal [], JSON.parse(ActiveSupport::Gzip.decompress(response.body))["features"]
   end
 end

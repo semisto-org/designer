@@ -19,6 +19,9 @@ class ProjectInvoice < ApplicationRecord
   belongs_to :map
   belongs_to :user, optional: true
 
+  # The season steps this invoice settled (SeasonSteps::Invoicing).
+  has_many :season_steps, class_name: "Task", dependent: :nullify
+
   has_one_attached :document
 
   normalizes :number, :note, with: ->(value) { value.to_s.strip.presence }

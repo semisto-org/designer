@@ -68,6 +68,14 @@ module Relief
       }.compact
     end
 
+    # The slopes along the line (Relief::Profile), nil without relief: read on
+    # the relief without its steps, where it is published in steps.
+    def profile
+      return unless heights
+
+      Profile.new(ground.map { |sample| { d: sample[:d], z: heights.level_at(*point_at(sample[:d])) } }).as_json
+    end
+
     private
       def heights
         return @heights if defined?(@heights)

@@ -656,8 +656,12 @@ Rails.application.routes.draw do
   # The main menu's « Équipe »: the board of the team I opened last.
   get "team", to: "teams#home", as: :team_home
   resources :teams, only: %i[index create show update destroy] do
+    # « Situation financière » of the team's projects.
+    resource :financial_overview, only: :show, path: "financial-overview"
     scope module: :teams do
-      resources :memberships, only: %i[update destroy]
+      resources :memberships, only: %i[update destroy] do
+        patch :hours, on: :member
+      end
       # « Forfait de l'équipe »: an admin's plan pays for every team map.
       resource :billing, only: %i[update destroy]
       # « Collègue IA »: the team's AI colleague, her settings and the maps
@@ -734,7 +738,7 @@ Rails.application.routes.draw do
     end
     # Past storms replayed on its land, read hour by hour.
     resource :storm, path: "storms/:storm", only: %i[show create], controller: "territories/storms" do
-      get "sheets/:sheet", action: :sheet, on: :member, as: :sheet, constraints: { sheet: /\d+|top|seen/ }
+      get "sheets/:sheet", action: :sheet, on: :member, as: :sheet, constraints: { sheet: /\d+|top|seen|plan/ }
       get "plants/:z/:x/:y", action: :plants, on: :member, as: :plants, constraints: { z: /\d+/, x: /\d+/, y: /\d+/ }
     end
     resources :items, only: %i[create update destroy], controller: "territories/items" do
@@ -900,7 +904,10 @@ Rails.application.routes.draw do
   resources :maps, only: [] do
     resources :tasks, only: %i[index create update destroy], controller: "maps/tasks"
     # The project's season steps (design, work site, planting) on its frieze.
-    resources :season_steps, only: %i[create update destroy], controller: "maps/season_steps"
+    resources :season_steps, only: %i[create update destroy], controller: "maps/season_steps" do
+      get :invoicing, on: :collection
+      get :staffing, on: :collection
+    end
     resources :task_lists, only: %i[create update destroy], controller: "maps/task_lists" do
       post :defaults, on: :collection
     end
@@ -926,6 +933,9 @@ Rails.application.routes.draw do
   end
   resource :time_statement, only: %i[show create destroy], path: "time_entries/statement", controller: "time_entries/statements"
   resources :time_entries, only: %i[index create update destroy]
+  # « Situation financière »: every project's budget, invoices and hours on
+  # one page, for my own projects (teams have theirs under /teams/:id).
+  resource :financial_overview, only: :show, path: "financial-overview"
   # --- end time entries ---
   # --- interventions ---
   # A half-day of work on the land: closing it files its report (MapIntervention).

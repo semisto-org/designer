@@ -1,5 +1,5 @@
 import { Link, router, usePage } from '@inertiajs/react'
-import { Check, Clock, LogOut, MessageCircleHeart, Plus, ShieldCheck, UserRound } from 'lucide-react'
+import { ChartNoAxesColumn, Check, Clock, LogOut, MessageCircleHeart, Plus, ShieldCheck, UserRound } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { t } from '@/lib/i18n'
 import type { CurrentUser, SharedProps } from '@/types'
@@ -72,6 +72,12 @@ export function AccountMenu({ user, placement = 'down' }: { user: CurrentUser; p
             <Link href="/time_entries" className={item} onClick={() => setOpen(false)}>
               <Clock className="h-4 w-4 text-loam-400" aria-hidden="true" />
               {t('time_entries.nav')}
+            </Link>
+          )}
+          {user.financialOverview && (
+            <Link href="/financial-overview" className={item} onClick={() => setOpen(false)}>
+              <ChartNoAxesColumn className="h-4 w-4 text-loam-400" aria-hidden="true" />
+              {t('financial_overview.nav')}
             </Link>
           )}
           {user.admin && (

@@ -17,6 +17,17 @@ module Teams
       redirect_to team_path(@team), notice:, status: :see_other
     end
 
+    # « Heures par semaine »: each person says theirs once, an admin may do it
+    # for them (Teams::Workload). An empty value takes them away.
+    def hours
+      return render(json: { message: t("teams.errors.admin_only") }, status: :forbidden) unless team_admin? || @membership.user_id == Current.user.id
+      if @membership.update(weekly_minutes: params[:weekly_minutes].presence)
+        head :no_content
+      else
+        render json: { message: @membership.errors.full_messages.to_sentence }, status: :unprocessable_entity
+      end
+    end
+
     def destroy
       leaving = @membership.user_id == Current.user.id
       return back_with_alert(t("teams.errors.admin_only")) unless leaving || team_admin?

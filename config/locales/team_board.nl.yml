@@ -286,10 +286,57 @@ nl:
       confirm: De stap bevestigen
       confirmed: Stap bevestigd.
       forecast_note: "Prognose: te bevestigen als de offerte ondertekend is."
+      to_invoice: "Te factureren op het einde (€ excl. btw)"
+      to_invoice_hint: "Optioneel. Het bedrag verschijnt in de maand van de einddatum in « Financiële situatie ». Alleen het team ziet het."
+      to_invoice_error: "Schrijf een bedrag, bijvoorbeeld 1250,50."
+      invoiced: "Stap gefactureerd: %{amount}, factuur %{number}."
+      amounts:
+        pre_design: "Saldo van het pre-design"
+        design: "Saldo van het ontwerp"
+        plants: "Planten"
+        implementation: "Uitvoering"
+        rest: "Alles wat overblijft"
     steps:
       design: Ontwerp
       site: Aanleg
       plant: Aanplant
+    staffing:
+      title: "Wie eraan werkt"
+      hint: "Optioneel. De uren van ieder, van het begin tot het einde van de stap. Naast de naam staat hoeveel ruimte er tussen deze twee data nog is."
+      free: "%{hours} vrij"
+      over: "%{hours} te veel"
+      unknown: "uren nog niet genoteerd"
+      hours_of: "Uren van %{name}"
+      remove: "%{name} weghalen"
+      offer: "De offerte laat %{left} voor deze stap, %{planned} verdeeld."
+    load:
+      hours: "%{hours} u"
+      none: "Nog geen stap op naam"
+      open: "Maanden en stappen"
+      set_hours: "Uren per week noteren"
+      free_now: "Heeft nu al ruimte"
+      free_on: "Komt vrij op %{date}"
+      until: "Ondertekende stappen tot %{date}"
+      over_in: "Boven de beschikbare uren: %{months}"
+      of_available: "van %{hours} beschikbaar"
+      plus_pencilled: "en %{hours} in prognose"
+      month: "Maand"
+      signed: "Ondertekend"
+      available: "Beschikbaar"
+      steps: "De stappen"
+      no_steps: "Nog geen stap op deze naam. Open een stap van « Het komende seizoen » en voeg deze persoon toe onder « Wie eraan werkt »."
+      until_date: "tot %{date}"
+      late: "moest klaar zijn op %{date}"
+      left: "nog %{hours}"
+      planned: "van %{hours} gepland"
+      on_site: "Waarvan %{hours} buiten, bij de aanleg en de aanplant."
+      method: "Wat van een stap overblijft, wordt verdeeld over de werkdagen, van maandag tot vrijdag. De uren uit « Uren en uitgaven » gaan eraf; zonder genoteerde uren vordert de stap met de kalender."
+      weekly: "Uren per week voor het team"
+      weekly_yours: "Je uren per week voor het team"
+      weekly_hint: "Wat naar projecten kan gaan, zonder vergaderingen en administratie. Eén keer te noteren."
+      weekly_error: "Schrijf een aantal uren, bijvoorbeeld 24."
+      weekly_of: "%{hours} per week voor het team."
+      weekly_unknown: "De uren per week zijn nog niet genoteerd."
     people:
       title: Ieders werklast
       hint: De actieve projecten waarbij iemand betrokken is (in lichtgroen die in de wacht, die niet meetellen) en zijn of haar taken voor de komende vier weken, om te weten of we een nieuwe aanvraag aankunnen.

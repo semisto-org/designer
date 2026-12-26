@@ -31,7 +31,7 @@ export function Sheet({ open, onClose, title, children, footer }: {
       className={clsx(
         'm-0 max-h-none max-w-none bg-loam-50 p-0 text-loam-900 shadow-2xl backdrop:bg-loam-950/40 open:flex open:flex-col',
         // Phone: a bottom sheet. Computer: a side page.
-        'inset-x-0 bottom-0 top-auto max-h-[85dvh] w-full rounded-t-2xl',
+        'inset-x-0 bottom-0 top-auto w-full max-md:max-h-[85dvh] rounded-t-2xl',
         'md:inset-y-0 md:left-auto md:right-0 md:h-dvh md:max-h-dvh md:w-[28rem] md:rounded-l-2xl md:rounded-tr-none',
         'open:animate-[sheet-up_220ms_ease-out] md:open:animate-[sheet-left_220ms_ease-out] motion-reduce:open:animate-none',
       )}

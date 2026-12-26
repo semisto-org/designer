@@ -75,6 +75,7 @@ nl:
       unavailable: Geoportaal momenteel onbereikbaar.
       more: Meer weten
       close: Sluiten
+      soil_hint: "Regionale schatting, per vak van 100 m. Ga het na met de spade: rol een handvol vochtige grond van elke diepte."
       invalid: Dit punt is niet geldig.
       rate_limited: Te veel aanvragen. Wacht even.
       formatters:
@@ -137,8 +138,23 @@ nl:
           detail: Als het perceel grasland was (model ERRUISSOL)
           unmapped: "Diffuse erosie: hier niet in kaart gebracht (buiten landbouwgrond)"
         textures_sol:
-          title: "Bodemtextuur: %{value}"
-          detail: Aan het oppervlak, regionale referentiekaart
+          title: "%{depth}: %{value}"
+          fractions: "Klei %{clay} %, leem %{silt} %, zand %{sand} %"
+          unknown: "%{depth}: niet beschreven"
+          unknown_detail: Ondiepe, venige of niet in kaart gebrachte bodem
+          depths:
+            surface: Aan het oppervlak
+            "40_80": Van 40 tot 80 cm
+            "80_120": Van 80 tot 120 cm
+            below_40: Onder 40 cm
+          classes:
+            Z: Zand
+            S: Lemig zand
+            P: Licht zandleem
+            L: Zandleem
+            A: Leem
+            E: Klei
+            U: Zware klei
         cadmium:
           title: "Waarschijnlijk cadmium: %{value}"
           detail: Hoogstens %{value} (minder dan één kans op 20 dat het overschreden wordt)

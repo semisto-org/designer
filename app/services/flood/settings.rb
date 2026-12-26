@@ -8,16 +8,19 @@ module Flood
   #               `underground`, `names` and what a `canal` is called (a
   #               `navigable` one without a name is a canal too)
   #   cover       the land cover as a picture: `url`, and by class its colour
-  #               there, what its soil drinks (mm/h), can hold (mm), and how
-  #               much it slows the water (Manning); `unknown` and `water`
-  #               name two of them
+  #               there, what its soil drinks (mm/h), can hold (mm), how much
+  #               it slows the water (Manning) and, where it is not the soil's usual
+  #               `percolation_mm_h`, what it lets down once full (`deep`, mm/h); `unknown` and `water`
+  #               name two of them, `built` those that
+  #               are streets and houses
   #   soil        `free`: the share of what soils can hold that was still
   #               free when the storm began, `percolation_mm_h`
   #   works       what is planted where in the « planted » scenario (Works)
+  #   regenerated what the « regenerated » one changes and adds to it (Plan)
   #   storms      by key: `from`, `hours`, `seen` (the polygons of what was
   #               flooded, Providers::MapShapes)
   class Settings
-    Cover = Data.define(:index, :key, :colour, :rate, :storage, :roughness)
+    Cover = Data.define(:index, :key, :colour, :rate, :storage, :roughness, :deep)
 
     def self.for(region)
       values = region&.setting(:flood)
@@ -33,7 +36,14 @@ module Flood
     def gauges = @values.fetch("gauges")
     def streams = @values.fetch("streams")
     def cover_url = @values.dig("cover", "url")
-    def works = @values["works"]
+    # The works of a scenario; nil where the region has none by that name.
+    def works(scenario = "planted")
+      case scenario
+      when "planted" then @values["works"]
+      when "regenerated" then @values["works"].merge(@values["regenerated"]) if @values.values_at("works", "regenerated").all?
+      when "neighbours" then works("regenerated")&.merge("around" => true)
+      end
+    end
     def attribution = @values["attribution"]
     def percolation = @values.dig("soil", "percolation_mm_h") || 0.5
     def stream_roughness = streams["roughness"] || 0.04
@@ -44,10 +54,11 @@ module Flood
     # Where the picture shows no class; and the class of open water.
     def unknown_cover = cover_named(@values.dig("cover", "unknown")) || covers.first
     def water_cover = cover_named(@values.dig("cover", "water"))
+    def built_covers = @values.dig("cover", "built").to_a.map { |key| cover_named(key) }
 
     def covers
       @covers ||= @values.dig("cover", "classes").each_with_index.map do |(key, values), index|
-        Cover.new(index:, key:, colour: values.fetch("color"), rate: values.fetch("rate"), storage: values.fetch("storage"), roughness: values.fetch("roughness"))
+        Cover.new(index:, key:, colour: values.fetch("color"), rate: values.fetch("rate"), storage: values.fetch("storage"), roughness: values.fetch("roughness"), deep: values["deep"] || percolation)
       end
     end
 

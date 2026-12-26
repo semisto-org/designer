@@ -15,7 +15,7 @@ Een wadi houdt het water alleen vast als hij **precies** de hoogtelijn volgt: ee
 
 Kies, zodra het reliëf gedownload is, **Tekenen** › **Water** › **Wadi**: het tool start in **De hoogtelijn volgen**. Tik op een punt van het terrein, en de wadi komt op de hoogtelijn te liggen die er doorheen loopt, van de ene rand van het terrein naar de andere, met haar hoogte. Dezelfde knop bestaat voor een **haag**, een **windscherm** of een **looppad**: een haag dwars op de helling remt het water en de koude lucht af, een pad dat het reliëf volgt wordt geen beek. **Met de hand** keert terug naar het tekenen punt per punt.
 
-De hoogtelijn wordt berekend op het reliëf, afgevlakt over ongeveer 2 m: ze negeert de kleine bulten in de grond, niet de echte vormen van het terrein. Controleer ze ter plaatse met een waterpas of een laserwaterpas voor je gaat graven. Je gekoppelde AI tekent dezelfde hoogtelijnen voor ze je een wadi voorstelt.
+De hoogtelijn wordt berekend op het reliëf, afgevlakt over ongeveer 2 m, en meer waar het reliëf minder fijn is (in Frankrijk bijvoorbeeld): ze negeert de kleine bulten in de grond, niet de echte vormen van het terrein. Terranova stelt je daarna een **strakke** lijn voor, makkelijk uit te zetten, die hoogstens ongeveer 5 cm van dat niveau afwijkt. Als het element geselecteerd is, verschijnt de **berekende hoogtelijn** in stippellijn: waar de twee lijnen uit elkaar lopen, is het reliëf minder zeker, en dat is de plek om buiten van dichtbij te bekijken. Controleer ze ter plaatse met een waterpas of een laserwaterpas voor je gaat graven. Je gekoppelde AI tekent dezelfde hoogtelijnen voor ze je een wadi voorstelt.
 
 ## De keyline: het water van de dalen naar de ruggen leiden
 

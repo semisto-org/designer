@@ -1060,6 +1060,7 @@ nl:
       not_an_integer: moet een geheel getal zijn
       greater_than: moet groter zijn dan %{count}
       greater_than_or_equal_to: moet groter dan of gelijk aan %{count} zijn
+      less_than_or_equal_to: moet kleiner dan of gelijk aan %{count} zijn
       less_than: moet kleiner zijn dan %{count}
       too_long:
         one: is te lang (maximaal 1 teken)

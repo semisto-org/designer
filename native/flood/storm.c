@@ -12,8 +12,11 @@
 //         canal.raw    1 where a canal runs (channels.c); with the water
 //                      around it (class `water_class`), it takes all that comes
 //         hold.raw     32-bit mm a cell keeps before any of it runs (optional)
+//         works.raw    the brooks with dead wood in them (plan.c), read with
+//                      the parameter `brook_roughness`
 //         classes.txt  class, what its soil drinks (mm/h), what it can still
-//                      hold (mm), its roughness (Manning)
+//                      hold (mm), its roughness (Manning), what it lets
+//                      down once full (mm/h; else `percolation_mm_h`)
 //         rain.txt     gauges, hours; then x y (metres from the north-west
 //                      corner) and mm for each hour
 //         inflows.txt  entries, gauges, hours; cell, km², gauge for each
@@ -28,7 +31,7 @@
 
 // A cell that keeps more than this is a pond (mm).
 #define SEEN 100
-enum { BLOCK = 32, SINK = 255, ZERO = 10000, CANAL_REACH = 4 };
+enum { BLOCK = 32, SINK = 255, ZERO = 10000, CANAL_REACH = 4, BROOK = 4 };
 // Under this, water does not run (m).
 #define FILM 1e-4f
 // A quarry deeper than this changes nothing to how fast the rest runs (m).
@@ -121,12 +124,16 @@ int main(void) {
   #define PLACE(i) ((i) / wide * cols + (i) % wide)
 
   // --- The soils ---
-  float rate[256] = { 0 }, room[256] = { 0 }, rough[256];
-  for (int k = 0; k < 256; k++) rough[k] = 0.05f;
+  float rate[256] = { 0 }, room[256] = { 0 }, rough[256], deeper[256];
+  for (int k = 0; k < 256; k++) { rough[k] = 0.05f; deeper[k] = seep; }
   FILE *file = reading("classes.txt");
   int class;
-  float drinks, holds, manning;
-  while (fscanf(file, "%d %f %f %f", &class, &drinks, &holds, &manning) == 4) { rate[class & 255] = drinks; room[class & 255] = holds; rough[class & 255] = manning; }
+  char line[200];
+  while (fgets(line, sizeof line, file)) {
+    float drinks, holds, manning, lets = seep;
+    if (sscanf(line, "%d %f %f %f %f", &class, &drinks, &holds, &manning, &lets) < 4) continue;
+    class &= 255; rate[class] = drinks; room[class] = holds; rough[class] = manning; deeper[class] = lets;
+  }
   fclose(file);
   // `room_`: what a cell that is a pond could keep at the start (m), so that it is seen filling.
   float *hold = NULL, *room_ = NULL;
@@ -185,6 +192,9 @@ int main(void) {
     stream_of[i] = -1;
     if (bed[i] < NOWHERE && ground[i] > 0) { place[streams] = i; stream_of[i] = streams++; }
   }
+  // Dead wood in a brook slows it.
+  const float wooded = parameter("brook_roughness", 0);
+  uint8_t *works = wooded > 0 ? GRID("works.raw", uint8_t, 0) : NULL;
   // `share_`: the part of its cell a stream covers; `full`: the water it holds up to its banks, as metres over the cell.
   float *bottom = need(streams * 4), *bank = need(streams * 4), *wide_of = need(streams * 4), *share_ = need(streams * 4), *full = need(streams * 4);
   float *inside = need(streams * 4), *surface = need(streams * 4), *water = need(streams * 4);
@@ -193,7 +203,7 @@ int main(void) {
     bottom[k] = bed[i]; bank[k] = ground[i]; wide_of[k] = width[i];
     share_[k] = width[i] / cell; full[k] = (bank[k] - bottom[k]) * share_[k];
   }
-  float *sill = need((size_t)links * 4), *roof = need((size_t)links * 4), *narrow = need((size_t)links * 4), *along = need((size_t)links * 4), *moved = need((size_t)links * 4);
+  float *sill = need((size_t)links * 4), *roof = need((size_t)links * 4), *narrow = need((size_t)links * 4), *along = need((size_t)links * 4), *moved = need((size_t)links * 4), *slowed = need((size_t)links * 4);
   int *touch = need((size_t)(streams + 2) * 4), *link_of = need((size_t)links * 8);
   int kept_links = 0;
   for (int k = 0; k < links; k++) {
@@ -205,6 +215,8 @@ int main(void) {
   for (int k = 0; k < links; k++) {
     int a = from[k], b = to[k];
     roof[k] = fminf(pipe[a], pipe[b]);
+    const float manning = works && (works[a] == BROOK || works[b] == BROOK) ? wooded : stream_rough;
+    slowed[k] = manning * manning;
     a = from[k] = stream_of[a];
     b = to[k] = stream_of[b];
     sill[k] = fmaxf(bottom[a], bottom[b]);
@@ -306,7 +318,7 @@ int main(void) {
       int h = (int)(time / 3600);
       if (time >= minute) {
         // Every minute: the rain, and what the soil drinks of it.
-        const float share = 60 / 3.6e6f, seeps = seep * share;
+        const float share = 60 / 3.6e6f;
         for (int j = 0; j < bands * blocks; j++) {
           falling[j] = 0;
           for (int g = 0; g < rain_gauges; g++) falling[j] += weights[j * rain_gauges + g] * rain[g * rain_hours + least(h, rain_hours - 1)] * share;
@@ -323,7 +335,7 @@ int main(void) {
               rained += drop;
               if (stream_of[i] < 0 && cover[i] != SINK) {
                 if (hold && hold[i] > 0) { float in = fminf(depth[i], hold[i] * 1e-3f); depth[i] -= in; hold[i] -= in * 1e3f; kept += in; }
-                float in = fminf(depth[i], left[i] > 0 ? fminf(rate[cover[i]] * share, left[i] * 1e-3f) : rate[cover[i]] > 0 ? seeps : 0);
+                float in = fminf(depth[i], left[i] > 0 ? fminf(rate[cover[i]] * share, left[i] * 1e-3f) : rate[cover[i]] > 0 ? deeper[cover[i]] * share : 0);
                 depth[i] -= in;
                 left[i] = fmaxf(0, left[i] - in * 1e3f);
                 soaked += in;
@@ -412,7 +424,7 @@ int main(void) {
       float running = 0;
       for (int k = 0; k < links; k++) running = fmaxf(running, fminf(fmaxf(surface[from[k]], surface[to[k]]) - sill[k], roof[k]));
       const int turns = most(1, (int)ceilf(step * sqrtf(GRAVITY * running) / (0.7f * cell)));
-      const float turn = step / turns, rub = GRAVITY * turn * stream_rough * stream_rough;
+      const float turn = step / turns, rub = GRAVITY * turn;
       #pragma omp parallel
       for (int u = 0; u < turns; u++) {
         #pragma omp for simd schedule(static)
@@ -420,7 +432,7 @@ int main(void) {
           float a = surface[from[k]], b = surface[to[k]], high = fmaxf(a, b) - sill[k], wet = high > 1e-3f ? 1.f : 0.f;
           high = fminf(high > 1e-3f ? high : 1.f, roof[k]);
           float radius = narrow[k] * high / (narrow[k] + 2 * high), limit = high * sqrtf(GRAVITY * high);
-          float q = (along[k] - GRAVITY * high * turn * (b - a) / length[k]) / (1 + rub * fabsf(along[k]) / (high * radius * root3(radius)));
+          float q = (along[k] - GRAVITY * high * turn * (b - a) / length[k]) / (1 + rub * slowed[k] * fabsf(along[k]) / (high * radius * root3(radius)));
           q = fminf(fmaxf(q, -limit), limit) * wet;
           float goes = q * narrow[k] * turn / metres, there = (q > 0 ? water[from[k]] : water[to[k]]) * 0.45f;
           float some = fabsf(goes) > there ? there / (fabsf(goes) + 1e-20f) : 1.f;

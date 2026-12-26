@@ -33,6 +33,7 @@ import { detailGovernor, LivingPlants, thisDevice } from './livingPlants.ts'
 import { BUDGETS } from './livingDetail.ts'
 import { hazeRange, lightQuality, QUALITY, shadowSquare, skyLight, type LightQuality, type Rgb, type SkyLight } from './atmosphere.ts'
 import { ContactShade } from './contactShade.ts'
+import { fineAt, type FineGround } from './detail.ts'
 import { EarthCut } from './earthCut.ts'
 import { CarLayer } from './carModels.ts'
 import { RoadLayer } from './roadModels.ts'
@@ -59,7 +60,7 @@ const SCENE_READS = new Set([
   'constructor', 'frame', 'dispose', 'pick', 'pickBuilding', 'pickPlant', 'pickFigure', 'heightAt', 'groundAt',
   'cameraView', 'heading', 'walkPosition', 'loadImageTexture', 'canvasTexture', 'plantsSettled',
   // The controller asks for the image itself, when a car is in view.
-  'updateCars', 'roadGround',
+  'updateCars', 'roadGround', 'meshValue', 'drawnHeight',
   // Run while drawing an image: they must not ask for the next one.
   'fitShadow', 'drawShadows', 'casterBox', 'setQuality',
 ])
@@ -196,6 +197,8 @@ export class ReliefScene {
   private shadeData: Uint8Array = new Uint8Array(1)
   private shadeTexture!: THREE.DataTexture
   private terrain!: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>
+  /** The finer mesh around the works (detail.ts), in place of the terrain's squares there. */
+  private fine: { ground: FineGround; mesh: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial> } | null = null
   private material!: THREE.MeshStandardMaterial
   private overlayTexture!: THREE.CanvasTexture
   private waterData = new Uint8Array(4)
@@ -1212,18 +1215,7 @@ ${OVERLAY_MIX}`)
   private roadGround(x: number, y: number): number {
     const g = this.grid
     if (this.bareGround) return this.bareGround(x, y) - g.zBase
-    const positions = this.terrain.geometry.attributes.position.array as Float32Array
-    const fc = Math.min(g.cols - 1, Math.max(0, x / g.cellSize))
-    const fr = Math.min(g.rows - 1, Math.max(0, y / g.cellSize))
-    const c = Math.min(g.cols - 2, Math.floor(fc))
-    const r = Math.min(g.rows - 2, Math.floor(fr))
-    const u = fc - c
-    const v = fr - r
-    const at = (cc: number, rr: number) => positions[(rr * g.cols + cc) * 3 + 1]
-    const right = at(c + 1, r)
-    const below = at(c, r + 1)
-    if (u + v <= 1) return at(c, r) * (1 - u - v) + right * u + below * v
-    return at(c + 1, r + 1) * (u + v - 1) + below * (1 - u) + right * (1 - v)
+    return this.drawnHeight(x, y)
   }
 
   /** The cars where they are at `now` (seconds); true when that changes the image. */
@@ -1237,8 +1229,13 @@ ${OVERLAY_MIX}`)
     })
   }
 
-  /** Replace the mesh heights (bare terrain ↔ trees and roofs) without rebuilding; `bareGround` when they are not the ground's. */
-  setHeights(heights: ArrayLike<number>, bareGround: ((x: number, y: number) => number) | null = null) {
+  /**
+   * Replace the mesh heights (bare terrain ↔ trees and roofs) without
+   * rebuilding; `bareGround` when they are not the ground's. `fine` is the
+   * ground around the works at a finer step, and `rise` what stands on it.
+   */
+  setHeights(heights: ArrayLike<number>, bareGround: ((x: number, y: number) => number) | null = null,
+    fine: FineGround | null = null, rise: ((x: number, y: number) => number) | null = null) {
     this.bareGround = bareGround
     const { zBase } = this.grid
     const geometry = this.terrain.geometry
@@ -1250,10 +1247,120 @@ ${OVERLAY_MIX}`)
     }
     geometry.attributes.position.needsUpdate = true
     geometry.attributes.elevation.needsUpdate = true
+    // The whole mesh gives the normals; the refined squares leave it after.
+    if (this.fine) this.fillSquares(this.fine.ground.squares, true)
     geometry.computeVertexNormals()
     geometry.computeBoundingSphere()
+    this.layFine(fine, rise)
     this.placeEarth()
     this.placeRoads()
+  }
+
+  /** Draws the terrain's squares, or leaves them to the finer mesh. */
+  private fillSquares(squares: ArrayLike<number>, drawn: boolean) {
+    const { cols } = this.grid
+    const index = this.terrain.geometry.index!
+    const array = index.array as Uint32Array
+    for (let k = 0; k < squares.length; k++) {
+      const s = squares[k]
+      const a = s + Math.floor(s / (cols - 1))
+      const at = s * 6
+      // Six times the same vertex: triangles without area, drawn as nothing.
+      if (drawn) array.set([a, a + cols, a + 1, a + 1, a + cols, a + cols + 1], at)
+      else array.fill(a, at, at + 6)
+    }
+    index.needsUpdate = true
+  }
+
+  /** The finer mesh, its heights joined to the terrain's along the seam. */
+  private layFine(ground: FineGround | null, rise: ((x: number, y: number) => number) | null) {
+    if (this.fine && this.fine.ground !== ground) {
+      this.terrain.remove(this.fine.mesh)
+      this.fine.mesh.geometry.dispose()
+      this.fine = null
+    }
+    if (!ground) return
+    const g = this.grid
+    const { x, y, weight, ids, cuts, squares } = ground
+    const count = x.length
+    if (!this.fine) {
+      const side = cuts + 1
+      const indices = new Uint32Array(squares.length * cuts * cuts * 6)
+      let at = 0
+      for (let k = 0; k < squares.length; k++) {
+        for (let j = 0; j < cuts; j++) {
+          for (let i = 0; i < cuts; i++) {
+            const slot = (k * side + j) * side + i
+            const [a, b, d, e] = [ids[slot], ids[slot + 1], ids[slot + side], ids[slot + side + 1]]
+            indices[at++] = a; indices[at++] = d; indices[at++] = b
+            indices[at++] = b; indices[at++] = d; indices[at++] = e
+          }
+        }
+      }
+      const uvs = new Float32Array(count * 2)
+      for (let i = 0; i < count; i++) {
+        uvs[i * 2] = x[i] / this.size.width
+        uvs[i * 2 + 1] = 1 - y[i] / this.size.depth
+      }
+      const geometry = new THREE.BufferGeometry()
+      geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(count * 3), 3))
+      geometry.setAttribute('uv', new THREE.BufferAttribute(uvs, 2))
+      geometry.setAttribute('elevation', new THREE.BufferAttribute(new Float32Array(count), 1))
+      geometry.setIndex(new THREE.BufferAttribute(indices, 1))
+      const mesh = new THREE.Mesh(geometry, this.material)
+      mesh.receiveShadow = true
+      this.fine = { ground, mesh }
+      // Shown and hidden with the terrain.
+      this.terrain.add(mesh)
+    }
+    const { geometry } = this.fine.mesh
+    const coarse = this.terrain.geometry.attributes
+    const position = geometry.attributes.position.array as Float32Array
+    const elevation = geometry.attributes.elevation.array as Float32Array
+    for (let i = 0; i < count; i++) {
+      const own = ground.ground[i] + (rise ? rise(x[i], y[i]) : 0) - g.zBase
+      const height = weight[i] === 1 ? own : own * weight[i] + this.meshValue(coarse.position.array, 1, x[i], y[i]) * (1 - weight[i])
+      position[i * 3] = x[i] - this.size.width / 2
+      position[i * 3 + 1] = height
+      position[i * 3 + 2] = y[i] - this.size.depth / 2
+      elevation[i] = height + g.zBase
+    }
+    geometry.attributes.position.needsUpdate = true
+    geometry.attributes.elevation.needsUpdate = true
+    geometry.computeVertexNormals()
+    // The terrain's own light along the seam.
+    const normal = geometry.attributes.normal
+    for (let i = 0; i < count; i++) {
+      if (weight[i] > 0) continue
+      const [nx, ny, nz] = [0, 1, 2].map((axis) => this.meshValue(coarse.normal.array, axis, x[i], y[i]))
+      const length = Math.hypot(nx, ny, nz) || 1
+      normal.setXYZ(i, nx / length, ny / length, nz / length)
+    }
+    normal.needsUpdate = true
+    geometry.computeBoundingSphere()
+    this.fillSquares(squares, false)
+  }
+
+  /** A component of the terrain mesh's vertices at a point (m), on its own triangles. */
+  private meshValue(values: ArrayLike<number>, component: number, x: number, y: number): number {
+    const g = this.grid
+    const fc = Math.min(g.cols - 1, Math.max(0, x / g.cellSize))
+    const fr = Math.min(g.rows - 1, Math.max(0, y / g.cellSize))
+    const c = Math.min(g.cols - 2, Math.floor(fc))
+    const r = Math.min(g.rows - 2, Math.floor(fr))
+    const u = fc - c
+    const v = fr - r
+    const at = (cc: number, rr: number) => values[(rr * g.cols + cc) * 3 + component]
+    const right = at(c + 1, r)
+    const below = at(c, r + 1)
+    if (u + v <= 1) return at(c, r) * (1 - u - v) + right * u + below * v
+    return at(c + 1, r + 1) * (u + v - 1) + below * (1 - u) + right * (1 - v)
+  }
+
+  /** The height drawn at a point (m, above `zBase`): the finer mesh where there is one. */
+  private drawnHeight(x: number, y: number): number {
+    const fine = this.fine && fineAt(this.fine.ground, this.fine.mesh.geometry.attributes.position.array, x, y, 3, 1)
+    return fine ?? this.meshValue(this.terrain.geometry.attributes.position.array, 1, x, y)
   }
 
   /**
@@ -2046,7 +2153,6 @@ ${OVERLAY_MIX}`)
     const raycaster = new THREE.Raycaster()
     raycaster.setFromCamera(this.pointer(event), this.camera)
     const g = this.grid
-    const positions = this.terrain.geometry.attributes.position.array as Float32Array
     const x0 = ((g.cols - 1) * g.cellSize) / 2
     const z0 = ((g.rows - 1) * g.cellSize) / 2
     const scale = this.world.scale.y
@@ -2060,14 +2166,7 @@ ${OVERLAY_MIX}`)
       const fc = (x + x0) / g.cellSize
       const fr = (z + z0) / g.cellSize
       if (fc < 0 || fr < 0 || fc > g.cols - 1 || fr > g.rows - 1) return null
-      const c = Math.min(g.cols - 2, Math.floor(fc))
-      const r = Math.min(g.rows - 2, Math.floor(fr))
-      const u = fc - c
-      const v = fr - r
-      const at = (cc: number, rr: number) => positions[(rr * g.cols + cc) * 3 + 1]
-      const top = at(c, r) + (at(c + 1, r) - at(c, r)) * u
-      const bottom = at(c, r + 1) + (at(c + 1, r + 1) - at(c, r + 1)) * u
-      return top + (bottom - top) * v
+      return this.drawnHeight(x + x0, z + z0)
     }
     const step = g.cellSize * 0.75
     const maxDistance = Math.max(this.size.width, this.size.depth) * 8
@@ -2119,7 +2218,7 @@ ${OVERLAY_MIX}`)
     )
     const raycaster = new THREE.Raycaster()
     raycaster.setFromCamera(pointer, this.camera)
-    const hit = raycaster.intersectObject(this.terrain, false)[0]
+    const hit = raycaster.intersectObject(this.terrain)[0]
     if (!hit?.uv) return null
     const g = this.grid
     return { col: Math.round(hit.uv.x * (g.cols - 1)), row: Math.round((1 - hit.uv.y) * (g.rows - 1)) }
@@ -2186,6 +2285,7 @@ ${OVERLAY_MIX}`)
     this.earth.dispose()
     this.shadeTexture.dispose()
     this.sunLight.dispose()
+    this.fine?.mesh.geometry.dispose()
     this.terrain.geometry.dispose()
     this.material.map?.dispose()
     this.material.dispose()

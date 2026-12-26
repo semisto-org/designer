@@ -416,6 +416,7 @@ function appPages(user: TeamAwareUser | null): SwitcherPage[] {
     { key: 'tasks', label: t('tasks.nav'), href: '/tasks', keywords: t('quick_switcher.keywords.tasks') },
     ...(user.teamsCount ? [{ key: 'teams', label: t('teams.nav'), href: '/team', keywords: t('quick_switcher.keywords.teams') }] : []),
     ...(user.newRequests != null ? [{ key: 'requests', label: t('request_forms.nav'), href: '/request_forms' }] : []),
+    ...(user.financialOverview ? [{ key: 'finances', label: t('financial_overview.nav'), href: '/financial-overview', keywords: t('quick_switcher.keywords.finances') }] : []),
     { key: 'plants', label: t('nav.plants'), href: '/plants', keywords: t('quick_switcher.keywords.plants') },
     { key: 'help', label: t('nav.help'), href: '/help', keywords: t('quick_switcher.keywords.help') },
     { key: 'news', label: t('release_notes.nav'), href: '/nouveautes' },

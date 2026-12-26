@@ -16,7 +16,8 @@ import { layRoads, type Road, type RoadsResponse } from './roads.ts'
 import { Traffic } from './traffic.ts'
 import { buildingLayer, drawnBuildings, mergeBuildings, modelBuildings, sharesPlace, type BuildingData, type BuildingLayer, type BuildingsResponse, type BuildingVolume } from './buildings.ts'
 import { CANOPY_MAX, CANOPY_RAMP, FROST_RAMP, HYPSOMETRY, SUN_RAMP, WETNESS_RAMP, hexToRgb, ramp, type RGB } from './colors.ts'
-import { applyDesigns, downsampleCrest, downsampleDesigned, pointsAlong, ringCells, spillSurface, type Design, type Footprint, type GridPoint } from './design.ts'
+import { applyDesigns, downsampleCrest, downsampleDesigned, heightAt, pointsAlong, ringCells, spillSurface, type Design, type Footprint, type GridPoint } from './design.ts'
+import { COMPACT_DETAIL_BUDGET, DETAIL_BUDGET, fineAt, refineGround, type FineGround } from './detail.ts'
 import { polygonMask, toGrid, toLngLat, type GridMeta } from './grid.ts'
 import { crownShadow, noonSun, plantFit, type PlantFit, type PlantNeeds } from './plantFit.ts'
 import { coldAirField, coldLayer, type ColdAirField } from './coldAir.ts'
@@ -38,6 +39,7 @@ import {
   boxBlur, compassPoint, frostClass, frostRisk, slopeAspect, spreadAccumulation, wetnessClass, wetnessIndex,
   wetnessThresholdsFor, type Compass, type FrostClass, type WetnessClass,
 } from './station.ts'
+import { withoutSteps } from './steps.ts'
 import { fenceRuns } from './fences.ts'
 import { figureSpots } from './figures.ts'
 import { daylightWindow, shadowMask, sunHours, sunPosition, zonedTime, type SunPosition } from './sun.ts'
@@ -331,6 +333,8 @@ export class ReliefController {
   private contourField: ContourField | null = null
   /** An outline laid on the terrain (the catchment of a work just traced). */
   private highlight: Geometry | null = null
+  /** The ground around the works at a finer step, as drawn (detail.ts). */
+  private fine: FineGround | null = null
   private designKey = ''
   private walkExaggeration: number | null = null
 
@@ -364,9 +368,13 @@ export class ReliefController {
     ])
     if (!grid) throw new Error('grid unavailable')
     const encoding = { cols: terrain.cols, rows: terrain.rows, zMin: terrain.zMin, zUnit: terrain.zUnit, nodata: terrain.nodata }
-    const heights = decodeGrid(grid, encoding)
+    const measured = decodeGrid(grid, encoding)
+    // France: the staircase of the IGN's altimetry, back to the slope it samples.
+    const heights = withoutSteps(measured, terrain.cols, terrain.rows)
     // Without a surface model, the shadows fall from the relief alone.
     this.surface = surface && terrain.surface ? decodeGrid(surface, { ...encoding, zMin: terrain.surface.zMin, zUnit: terrain.surface.zUnit }) : null
+    // Trees and roofs keep their height above the ground.
+    if (this.surface && heights !== measured) for (let i = 0; i < heights.length; i++) this.surface[i] += heights[i] - measured[i]
     this.landcover = landcover && landcover.byteLength === terrain.cols * terrain.rows ? new Uint8Array(landcover) : null
     this.roles = landcoverRoles(this.landcover, this.options.landcoverClasses)
     if (this.disposed) return
@@ -1120,7 +1128,10 @@ export class ReliefController {
       this.flowGround = result.flow
       this.crestFull = result.flow === result.heights ? null : { crest: result.crest, seep: result.seep }
       this.footprints = result.footprints
+      this.fine = refineGround({ base: heights, dug: result.heights, cols, rows, cell: this.cell, factor: this.meshFactor },
+        this.designs, result.footprints, this.options.compact ? COMPACT_DETAIL_BUDGET : DETAIL_BUDGET)
     } else {
+      this.fine = null
       this.ground = heights
       this.flowGround = null
       this.crestFull = null
@@ -1436,7 +1447,10 @@ export class ReliefController {
         heights[i] = covered?.[i] ? ground[i] : ground[i] + Math.max(0, this.surface[i] - original[i]) / ex
       }
     }
-    this.scene.setHeights(downsample(heights, this.full.cols, this.full.rows, this.meshFactor).heights, this.view.surfaceOn && this.surface ? this.nivaTerrain().height : null)
+    const { cols, rows } = this.full
+    const raised = heights !== ground
+    const rise = (x: number, y: number) => heightAt(heights, cols, rows, this.cell, x, y) - heightAt(ground, cols, rows, this.cell, x, y)
+    this.scene.setHeights(downsample(heights, cols, rows, this.meshFactor).heights, raised ? this.nivaTerrain().height : null, this.fine, raised ? rise : null)
   }
 
   resetView() { if (this.walkMode !== 'off') this.stopWalk(); this.scene?.resetView() }
@@ -2097,12 +2111,14 @@ export class ReliefController {
     if (this.nivaTerrainCache?.ground === ground) return this.nivaTerrainCache
     const { cols, rows, heights: original } = full
     const cell = this.cell
-    const { surface, roles } = this
+    const { surface, roles, fine } = this
     this.nivaTerrainCache = {
       ground,
       width: (cols - 1) * cell,
       depth: (rows - 1) * cell,
       height(x, z) {
+        const drawn = fine && fineAt(fine, fine.ground, x, z)
+        if (drawn != null) return drawn
         const fx = Math.min(cols - 1.001, Math.max(0, x / cell))
         const fz = Math.min(rows - 1.001, Math.max(0, z / cell))
         const c = Math.floor(fx)
@@ -2208,6 +2224,8 @@ export class ReliefController {
     const full = this.full
     const z = this.ground ?? full?.heights
     if (!full || !z) return 0
+    const drawn = this.fine && fineAt(this.fine, this.fine.ground, c * this.cell, r * this.cell)
+    if (drawn != null) return drawn
     const c0 = Math.min(full.cols - 2, Math.max(0, Math.floor(c)))
     const r0 = Math.min(full.rows - 2, Math.max(0, Math.floor(r)))
     const u = Math.min(1, Math.max(0, c - c0))

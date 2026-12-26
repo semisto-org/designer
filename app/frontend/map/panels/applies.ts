@@ -102,3 +102,6 @@ export function appliesToTracing(feature: MapFeature): boolean {
 
 // Risks (« Risques extrêmes »): any element of the drawing may be named by one; trees also show their fall circle.
 export const appliesToRisks = (feature: MapFeature) => feature.properties.status === 'active' && !['notes', 'drawings'].includes(String(feature.properties.layer))
+
+/** A saved distance: its elevation profile. */
+export const appliesToMeasureProfile = (feature: MapFeature) => feature.properties.kind === 'measure' && feature.geometry.type === 'LineString'

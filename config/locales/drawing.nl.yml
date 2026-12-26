@@ -537,9 +537,33 @@ nl:
       start: Klik op de kaart om te beginnen.
       save: De meting opslaan
       saved: Meting opgeslagen in de notities.
+      save_short: Opslaan
       again: Nieuwe meting
+      again_short: Nieuwe
       close: De meting sluiten
       not_saved: Een meting wordt alleen opgeslagen als je dat vraagt.
+      profile:
+        title: Hoogteprofiel
+        metres: "%{value} m"
+        percent: "%{value} %"
+        loading: Ik lees het reliëf…
+        failed: Het reliëf kon niet worden gelezen. Probeer het zo meteen opnieuw.
+        no_relief: Om het profiel van het terrein langs je lijn te zien, download je eerst het reliëf.
+        open_relief: "« Water en reliëf » openen"
+        outside: "Deze lijn ligt buiten het gedownloade reliëf: hier is geen profiel."
+        from: "Begin: %{altitude}"
+        to: "Einde: %{altitude}"
+        spot: "Op %{distance} · hoogte %{altitude}"
+        spot_project: "ontwerp %{change}"
+        off_relief: Buiten het gedownloade reliëf
+        rise: Hoogteverschil
+        mean: Gemiddelde helling
+        steepest: Steilste stuk
+        project: "In het paars het ontwerp: de grond verandert van %{lowest} tot %{highest} langs de lijn."
+        walk_steep: "Loop ze eens af: het steilste stuk, %{slope}, begint op %{distance} van het begin."
+        walk_even: "Regelmatige helling. Loop ze eens af: je voelt of ze geschikt is voor een kruiwagen of een pad."
+        walk_flat: "Bijna vlak. Loop ze eens af na een regenbui: dan zie je waar het water blijft staan."
+        exaggeration: "hoogtes × %{factor}"
     sketch:
       hint: "Teken uit de vrije hand: klik (of tik) om te beginnen, teken, en klik dan om af te ronden."
       saved: Schets opgeslagen in de notities.

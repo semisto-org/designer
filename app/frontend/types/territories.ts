@@ -175,17 +175,54 @@ export type Storm = StormWater & {
   storm: string
   /** Whether the detailed model it runs on is there. */
   ready: boolean
-  /** The same rain on the same land with hedges and ponds (Flood::Works), once the storm is there. */
-  planted?: StormWater & {
-    /** The hedges, as the maquette's tiles of trees. */
-    plants?: string
-    works?: { hedge_m: number; hedge_m3: number; ponds: number; pond_m3: number; farm_ha: number }
-    /** What they take off the highest flow at each river gauge: 0.2 is a fifth. */
-    less?: { name: string; river: string | null; km2: number; less: number }[]
-    /** The same of how high the water stands in the small valleys, on average. */
-    less_valleys?: number
-    less_ha?: number
-  }
+  /** The same rain on other landscapes (Flood::Works), once the storm is there. */
+} & Partial<Record<Planting, StormWorks>>
+/** With hedges and ponds; the plan of a team that brings landscapes back to life; the same with the neighbours. */
+export type Planting = 'planted' | 'regenerated' | 'neighbours'
+export type StormWorks = StormWater & {
+  /** What grows there, as the maquette's tiles of trees. */
+  plants?: string
+  /** What goes where (Flood::Plan#drawing): the address of a GeoJSON file. */
+  drawing?: string
+  works?: { hedge_m: number; hedge_m3: number; ponds: number; pond_m3: number; farm_ha: number } & Partial<PlanFigures>
+  /** What it takes off the highest flow at each river gauge: 0.2 is a fifth. */
+  less?: { name: string; river: string | null; km2: number; less: number }[]
+  /** The same of how high the water stands in the small valleys, on average, and of the streets and houses it reaches. */
+  less_valleys?: number
+  less_built?: number
+  less_ha?: number
+}
+/** The works of the plan (native/flood/plan.c), as the page and the legend name them. */
+export type PlanKind = 'basin' | 'wet' | 'way' | 'pond' | 'hedge' | 'row' | 'link' | 'edge' | 'orchard' | 'forest' | 'garden' | 'town' | 'soils'
+/** What the plan makes of the commune, in all (Flood::Plan#lay). */
+export type PlanFigures = {
+  basins: number; basin_m3: number
+  /** Hectares given back to the brooks, and metres of brooks with dead wood. */
+  bank_ha: number; brook_m: number
+  way_ha: number; garden_ha: number; forest_ha: number; orchard_ha: number
+  /** Woods joined two by two, hectares of the strips between them and of the edges. */
+  links: number; link_ha: number; edge_ha: number
+  row_m: number
+  town_ha: number; town_m3: number
+  /** The share of the farmland with a tenth of homes for wild life around it, and the largest network of them: before, after. */
+  homes_share: [number, number]; network_ha: [number, number]
+  /** How many times more living soils drink, and can hold. */
+  soils: { rate: number; storage: number }
+  /** People fed by each kind of field, at what each should eat. */
+  food: Partial<Record<'garden' | 'orchard' | 'forest', { kg_ha: number; kg_person: number; people: number }>>
+  food_sources: string
+  visits: PlanPlace[]
+  /** Of what is under water at the highest, the part where it is let in on purpose. */
+  welcome_ha: number
+  /** With the neighbours: all the land it was done on. */
+  around_km2: number
+}
+/** One work, somewhere: what is known of it there. */
+export type PlanPlace = PlanSpot & { lng: number; lat: number }
+export type PlanSpot = {
+  kind: PlanKind
+  ha?: number; slope?: number; away_m?: number; drained_ha?: number
+  km2?: number; m3?: number; high_m?: number; long_m?: number; houses?: number
 }
 /** The water of one storm, as worked out. */
 export type StormWater = {

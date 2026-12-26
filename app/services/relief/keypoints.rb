@@ -57,7 +57,7 @@ module Relief
 
     private
       def cache_key
-        [ "relief/keypoints/v1", @terrain.id, @terrain.version, @map.boundary && Digest::SHA1.hexdigest(@map.boundary.as_text)[0, 12] ]
+        [ "relief/keypoints/v2", @terrain.id, @terrain.version, @map.boundary && Digest::SHA1.hexdigest(@map.boundary.as_text)[0, 12] ]
       end
 
       def compute

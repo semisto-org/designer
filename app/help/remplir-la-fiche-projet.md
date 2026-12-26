@@ -36,6 +36,8 @@ Dans **Qui**, chaque personne peut laisser un téléphone et un e-mail, avec son
 
 La dernière section est le travail des concepteurs : le porteur de projet ne la voit pas sur son lien privé. Elle fait la synthèse avant de dessiner : la raison d'être du projet, les besoins et les fonctions des porteurs de projet puis du lieu, et les défis et atouts avec leur origine. Les fonctions que tu y écris rejoignent le panneau Fonctions de la carte : [Les fonctions des éléments](/help/les-fonctions-des-elements) explique comment les relier aux éléments du design.
 
+Tout en bas, **Objectifs pour mesurer la réussite** accueille un à trois objectifs SMART : ce qui aura changé, comment on le vérifie, grâce à quoi, à quel besoin il répond et pour quand. Prends la première mesure dès maintenant, sur place : le nombre de vers dans une bêchée, les kilos récoltés, une photo toujours prise du même endroit. À l'échéance, refais-la et note **Où on en est**. Comme le reste de l'analyse, ces objectifs ne sont pas sur le lien privé ; ils sont dans le dossier de la carte.
+
 ## La palette gustative
 
 Un jardin-forêt doit donner ce qui régale. Dans **Palette gustative**, chaque personne du projet ajoute sa ligne avec **Ajouter mes goûts**, enfants compris : ce qu'elle adore (en vert), ce qu'elle n'aime pas (en rouge), ses fruits préférés et ses allergies. Viennent ensuite les saveurs, ce que tu feras des récoltes, ton envie de découvrir et l'étalement des récoltes.

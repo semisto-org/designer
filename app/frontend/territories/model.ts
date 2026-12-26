@@ -59,7 +59,7 @@ const BASEMAP_URL = 'https://tiles.openfreemap.org/planet'
 // The paper of the notebook and its inks (Semisto loam, lichen and a soft
 // water blue); the band of the commune is the paper's own cream, a shade
 // warmer, as on a model's cut edge.
-const PAPER = '#efe8d8'
+export const PAPER = '#efe8d8'
 const PAPER_SHADOW = '#8f8470'
 const PAPER_HIGHLIGHT = 'rgba(251, 248, 240, 0.3)' // stronger, it whitens the tree tops
 const CONTOUR = '#94866c'
