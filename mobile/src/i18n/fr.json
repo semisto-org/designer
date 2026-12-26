@@ -900,7 +900,24 @@
       "delete_failed": "Le message n'a pas pu être supprimé. Réessaie avec du réseau.",
       "feature_gone": "Cet élément n'est plus sur la carte, ou il est masqué par l'affichage.",
       "here_title": "Dit ici",
-      "here_hint": "Ouvre la discussion sur ce message"
+      "here_hint": "Ouvre la discussion sur ce message",
+      "reply": "Répondre",
+      "thread": "Fil",
+      "thread_back": "Retour à la discussion",
+      "thread_open": "Ouvrir le fil",
+      "thread_placeholder": "Répondre dans le fil…",
+      "replies": {
+        "one": "%{count} réponse",
+        "other": "%{count} réponses"
+      },
+      "new_replies": {
+        "one": "%{count} nouvelle",
+        "other": "%{count} nouvelles"
+      },
+      "waiting_replies": {
+        "one": "%{count} nouvelle réponse dans un fil",
+        "other": "%{count} nouvelles réponses dans les fils"
+      }
     },
     "trace": {
       "notification_title": "Trace en cours",

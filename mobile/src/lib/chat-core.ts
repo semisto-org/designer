@@ -11,6 +11,10 @@ export type ChatAuthor = { id: number; name: string; avatarUrl: string | null }
 /** A message as the comments API gives it (Collab::CommentSerializer). */
 export type ChatMessage = {
   id: number
+  /** The message it answers, in its thread. */
+  parentId?: number | null
+  /** Deleted, but answered: only its place is left. */
+  deleted?: boolean
   body: string
   author: ChatAuthor
   createdAt: string
@@ -77,7 +81,42 @@ export function upsertMessage(list: ChatMessage[], message: ChatMessage): ChatMe
 }
 
 export function removeMessage(list: ChatMessage[], id: number): ChatMessage[] {
-  return list.filter((m) => m.id !== id)
+  const left = list.filter((m) => m.id !== id)
+  // The place of a deleted message goes with the last answer to it.
+  return left.filter((m) => !m.deleted || left.some((answer) => answer.parentId === m.id))
+}
+
+/** What a message says of its thread. */
+export type ThreadSummary = { count: number; unread: number; last: ChatMessage }
+
+/** The messages of the discussion itself, without the answers (an answer whose first message is gone stands on its own). */
+export function mainMessages(list: ChatMessage[]): ChatMessage[] {
+  const ids = new Set(list.map((m) => m.id))
+  return list.filter((m) => !m.parentId || !ids.has(m.parentId))
+}
+
+/** A thread: its first message, then its answers. */
+export function threadMessages(list: ChatMessage[], firstId: number): ChatMessage[] {
+  return list.filter((m) => m.id === firstId || m.parentId === firstId)
+}
+
+/** The thread a message is read in: null in the discussion itself. */
+export function threadOf(list: ChatMessage[], id: number): number | null {
+  const parentId = list.find((m) => m.id === id)?.parentId
+  return parentId && list.some((m) => m.id === parentId) ? parentId : null
+}
+
+/** Each answered message's thread; `seenAt` is when the person last looked at it. */
+export function threadSummaries(list: ChatMessage[], seenAt: (firstId: number) => string | null | undefined): Map<number, ThreadSummary> {
+  const threads = new Map<number, ThreadSummary>()
+  for (const message of list) {
+    if (!message.parentId) continue
+    const known = threads.get(message.parentId)
+    const seen = seenAt(message.parentId)
+    const fresh = !message.canEdit && !!seen && message.createdAt > seen
+    threads.set(message.parentId, { count: (known?.count ?? 0) + 1, unread: (known?.unread ?? 0) + (fresh ? 1 : 0), last: message })
+  }
+  return threads
 }
 
 /** What the composer knows of an element it can cite. */
@@ -205,5 +244,5 @@ export function continues(previous: ChatMessage | undefined, message: ChatMessag
 
 /** Messages from others after the last time one read the discussion (all of them when never read). */
 export function unreadSince(messages: ChatMessage[], lastReadAt: string | null): number {
-  return messages.filter((m) => !m.canEdit && (!lastReadAt || m.createdAt > lastReadAt)).length
+  return messages.filter((m) => !m.canEdit && !m.deleted && (!lastReadAt || m.createdAt > lastReadAt)).length
 }

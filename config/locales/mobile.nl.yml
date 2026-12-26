@@ -808,6 +808,20 @@ nl:
       feature_gone: Dit element staat niet meer op de kaart, of het is verborgen door de weergave.
       here_title: Hier gezegd
       here_hint: Opent het gesprek bij dit bericht
+      reply: Antwoorden
+      thread: Draad
+      thread_back: Terug naar het gesprek
+      thread_open: De draad openen
+      thread_placeholder: In de draad antwoorden…
+      replies:
+        one: "%{count} antwoord"
+        other: "%{count} antwoorden"
+      new_replies:
+        one: "%{count} nieuw"
+        other: "%{count} nieuwe"
+      waiting_replies:
+        one: "%{count} nieuw antwoord in een draad"
+        other: "%{count} nieuwe antwoorden in de draden"
     trace:
       notification_title: Spoor bezig
       notification_body: Semisto Terranova neemt je spoor op.

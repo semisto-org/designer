@@ -1,7 +1,7 @@
 // The app's icons: Lucide (the website's set), one stroke for all, hidden
 // from screen readers (the button around an icon carries the label).
 import {
-  Apple, Aperture, Car, Clock, Minus, Plus, Bandage, Bug, Flower2, Scissors, Wrench, BookOpen, Camera, Check, ChevronLeft, ChevronRight, CircleAlert, CircleCheck, CircleQuestionMark, CloudOff, CloudRainWind, CloudUpload, Droplet, Droplets,
+  Apple, Aperture, Car, Clock, Minus, Plus, Bandage, Bug, Flower2, Scissors, Wrench, BookOpen, Camera, Check, ChevronLeft, ChevronRight, CircleAlert, CircleCheck, CircleQuestionMark, CloudOff, CloudRainWind, CloudUpload, CornerDownRight, Droplet, Droplets,
   Eye, EyeOff, Fence, FileText, Leaf, Snowflake, Sun, SunSnow, Flag, Footprints, Heart, HeartPulse, Hourglass, Images, Info, Layers, Layers2, LocateFixed, MapPin, MapPinCheck, Mic, Navigation2, NotebookPen, PenLine, PawPrint, Pause, Route, Ruler, ScanSearch, Shovel, Sprout,
   SkipForward, Tag, CircleOff, Crosshair, Square, ChevronDown, MessagesSquare, SendHorizontal, User, SquareCheck, TreeDeciduous, TriangleAlert, Undo2, Waves, Wind, X, type LucideIcon,
 } from 'lucide-react-native'
@@ -12,7 +12,7 @@ const ICONS = {
   photo: Camera, plant: Sprout, point: MapPin, measure: Ruler, identify: ScanSearch, trace: Footprints,
   display: Layers, follow: LocateFixed,
   // The map's discussion.
-  chat: MessagesSquare, hide: ChevronDown, send: SendHorizontal, person: User,
+  chat: MessagesSquare, hide: ChevronDown, send: SendHorizontal, person: User, reply: CornerDownRight,
   note: NotebookPen, storm: CloudRainWind, planted: Shovel, followUp: HeartPulse, sheet: BookOpen,
   flowering: Flower2, pruning: Scissors, damage: Bandage, disease: Bug, intervention: Wrench, harvest: Apple,
   flows: Waves, pools: Droplet, seeps: Droplets,

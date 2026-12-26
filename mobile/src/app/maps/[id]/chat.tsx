@@ -6,17 +6,20 @@
 // stands (GPS), the camera joins a photo taken there, « # » cites an
 // element (those around oneself first), « @ » calls someone. A pin or a
 // cited element, tapped, shows it on the map.
+//
+// A message's thread opens in the same sheet, over the discussion, which
+// stays mounted under it: its scroll and the message begun are kept.
 import * as Linking from 'expo-linking'
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
-  ActivityIndicator, Alert, FlatList, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View,
+  ActivityIndicator, Alert, BackHandler, FlatList, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View,
 } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { chat, useChat } from '@/lib/chat'
 import {
-  chatFeatureLabel, citedIds, continues, documentPath, fileSize, insertToken, matchCitables, matchMembers, showsAsPicture, tokenizeChat, typedQuery,
-  type Citable, type ChatDocument, type ChatMember, type ChatMessage,
+  chatFeatureLabel, citedIds, continues, documentPath, fileSize, insertToken, mainMessages, matchCitables, matchMembers, showsAsPicture, threadMessages, threadOf, threadSummaries, tokenizeChat, typedQuery,
+  type Citable, type ChatDocument, type ChatMember, type ChatMessage, type ThreadSummary,
 } from '@/lib/chat-core'
 import { kindLabel } from '@/lib/elements'
 import { anchor, bearing, distance } from '@/lib/geo'
@@ -50,8 +53,8 @@ export default function ChatScreen() {
   const insets = useSafeAreaInsets()
   const pending = useOutbox().ops.filter((op): op is Pending => op.type === 'chatMessage' && op.mapId === mapId)
   const [me, setMe] = useState<Position | null>(null)
-  const list = useRef<FlatList<Row>>(null)
-  const [highlight, setHighlight] = useState<number | null>(null)
+  const [threadId, setThreadId] = useState<number | null>(null)
+  const [focus, setFocus] = useState<number | null>(null)
 
   // Shown while this screen is in front; hidden (not closed) when it goes.
   useFocusEffect(useCallback(() => {
@@ -67,23 +70,35 @@ export default function ChatScreen() {
   }, [])
 
   const handles = useMemo(() => state.members.map((m) => m.handle), [state.members])
-  // Newest first, for an inverted list: the latest message sits above the composer.
-  const rows = useMemo<Row[]>(() => {
-    const sent: Row[] = state.messages.map((message, index) => ({ key: `m${message.id}`, message, previous: state.messages[index - 1] }))
-    const waiting: Row[] = pending.map((op) => ({ key: op.id, op }))
-    return [...sent, ...waiting].reverse()
-  }, [state.messages, pending])
+  const { messages, readAt, seenThreads } = state
+  const main = useMemo(() => mainMessages(messages), [messages])
+  const threads = useMemo(() => threadSummaries(messages, (id) => seenThreads[id] ?? readAt), [messages, seenThreads, readAt])
+  const thread = useMemo(() => (threadId ? threadMessages(messages, threadId) : []), [messages, threadId])
+  // Its first message can go while one reads it, when nobody had answered.
+  const inThread = threadId !== null && thread.some((message) => message.id === threadId)
+  const shownIn = (op: Pending) => (op.parentId && messages.some((message) => message.id === op.parentId) ? op.parentId : null)
+  const waiting = [...threads].filter(([, summary]) => summary.unread > 0).sort(([, a], [, b]) => a.last.createdAt.localeCompare(b.last.createdAt))
 
-  // A pin tapped on the map: that message, in view and marked.
+  // What the open thread shows is seen.
+  const lastInThread = thread[thread.length - 1]?.createdAt
+  useEffect(() => {
+    if (threadId && lastInThread) chat.seeThread(threadId, lastInThread)
+  }, [threadId, lastInThread])
+
+  // Android's back button leaves the thread before the discussion.
+  useEffect(() => {
+    if (!inThread) return
+    const back = BackHandler.addEventListener('hardwareBackPress', () => { setThreadId(null); return true })
+    return () => back.remove()
+  }, [inThread])
+
+  // A pin tapped on the map, a notification: that message, in its thread if it answers one.
   useEffect(() => {
     if (!state.focusId || state.status !== 'ready') return
-    const index = rows.findIndex((row) => 'message' in row && row.message.id === state.focusId)
-    if (index >= 0) {
-      setHighlight(state.focusId)
-      setTimeout(() => list.current?.scrollToIndex({ index, viewPosition: 0.5, animated: true }), 250)
-    }
+    setThreadId(threadOf(messages, state.focusId))
+    setFocus(state.focusId)
     chat.clearFocus()
-  }, [state.focusId, state.status, rows])
+  }, [state.focusId, state.status, messages])
 
   const showOnMap = (focus: Parameters<typeof chat.focusMap>[0]) => {
     chat.focusMap(focus)
@@ -100,14 +115,35 @@ export default function ChatScreen() {
     ])
   }
 
+  const rowProps: RowProps = {
+    mapId, handles, me, online,
+    onFeature: (id) => showOnMap({ kind: 'feature', id }),
+    onSpot: (position, messageId) => showOnMap({ kind: 'spot', position, messageId }),
+    onPhoto: (photoId) => router.push({ pathname: '/maps/[id]/photo/[photoId]', params: { id: String(mapId), photoId: String(photoId) } }),
+    onDocument: (document) => showsAsPicture(document)
+      ? router.push({ pathname: '/maps/[id]/document/[documentId]', params: { id: String(mapId), documentId: String(document.id), title: document.title } })
+      : void openDocument(mapId, document.id).catch(() => Alert.alert(t(online ? 'mobile.chat.document_failed' : 'mobile.chat.document_offline'))),
+    onRemove: remove,
+  }
+
   const editable = !!bundle && canEdit(bundle.map)
   const closed = state.status === 'closed' || (bundle && bundle.map.chat === false)
+
+  const composer = (parentId: number | null) => bundle && (
+    <Composer mapId={mapId} parentId={parentId} members={state.members} me={me} canPhoto={editable}
+      citables={bundle.features.filter((f) => f.properties.status !== 'rejected').map((f) => ({
+        id: f.id, layer: f.properties.layer, label: chatFeatureLabel(f.properties, kindLabel(f.properties.kind)),
+        meters: me ? distance(me, anchor(f.geometry)) : null,
+      }))}
+      bottomInset={insets.bottom} onMe={setMe} />
+  )
 
   return (
     <KeyboardAvoid style={s.screen} reserved={Math.max(0, insets.bottom - space.sm)}>
       <View style={[s.header, { paddingTop: Platform.OS === 'android' ? insets.top + space.sm : space.md }]}>
+        {inThread && <IconButton icon="back" size={touch.min} label={t('mobile.chat.thread_back')} onPress={() => setThreadId(null)} />}
         <View style={{ flex: 1 }}>
-          <Text accessibilityRole="header" style={s.title} maxFontSizeMultiplier={MAX_FONT_SCALE}>{t('mobile.chat.title')}</Text>
+          <Text accessibilityRole="header" style={s.title} maxFontSizeMultiplier={MAX_FONT_SCALE}>{t(inThread ? 'mobile.chat.thread' : 'mobile.chat.title')}</Text>
           <View style={s.headerLine}>
             <View style={[s.liveDot, { backgroundColor: state.live && online ? colors.leaf500 : colors.loam300 }]} />
             <Text style={s.meta} numberOfLines={1} maxFontSizeMultiplier={MAX_FONT_SCALE}>
@@ -115,7 +151,7 @@ export default function ChatScreen() {
             </Text>
           </View>
         </View>
-        <IconButton icon="hide" label={t('mobile.chat.hide')} onPress={() => router.back()} />
+        <IconButton icon="hide" size={touch.min} label={t('mobile.chat.hide')} onPress={() => router.back()} />
       </View>
 
       {closed ? (
@@ -128,39 +164,83 @@ export default function ChatScreen() {
           {online && <Button variant="secondary" label={t('mobile.chat.retry')} onPress={() => chat.reload(mapId)} />}
         </View>
       ) : (
-        <FlatList
-          ref={list}
-          inverted
-          data={rows}
-          keyExtractor={(row) => row.key}
-          contentContainerStyle={s.list}
-          keyboardDismissMode="interactive"
-          keyboardShouldPersistTaps="handled"
-          onScrollToIndexFailed={() => undefined}
-          ListFooterComponent={rows.length === 0 ? null : <Text style={s.hint} maxFontSizeMultiplier={MAX_FONT_SCALE}>{t('mobile.chat.beginning')}</Text>}
-          ListEmptyComponent={<EmptyChat />}
-          renderItem={({ item }) => 'message' in item
-            ? <MessageRow mapId={mapId} message={item.message} previous={item.previous} handles={handles} me={me} highlighted={item.message.id === highlight}
-                onFeature={(id) => showOnMap({ kind: 'feature', id })}
-                onSpot={(position) => showOnMap({ kind: 'spot', position, messageId: item.message.id })}
-                onPhoto={(photoId) => router.push({ pathname: '/maps/[id]/photo/[photoId]', params: { id: String(mapId), photoId: String(photoId) } })}
-                onDocument={(document) => showsAsPicture(document)
-                  ? router.push({ pathname: '/maps/[id]/document/[documentId]', params: { id: String(mapId), documentId: String(document.id), title: document.title } })
-                  : void openDocument(mapId, document.id).catch(() => Alert.alert(t(online ? 'mobile.chat.document_failed' : 'mobile.chat.document_offline')))}
-                onLongPress={item.message.canDelete ? () => remove(item.message) : undefined} />
-            : <PendingRow op={item.op} online={online} />}
-        />
-      )}
-
-      {!closed && state.status === 'ready' && bundle && (
-        <Composer mapId={mapId} members={state.members} me={me} canPhoto={editable}
-          citables={bundle.features.filter((f) => f.properties.status !== 'rejected').map((f) => ({
-            id: f.id, layer: f.properties.layer, label: chatFeatureLabel(f.properties, kindLabel(f.properties.kind)),
-            meters: me ? distance(me, anchor(f.geometry)) : null,
-          }))}
-          bottomInset={insets.bottom} onMe={setMe} />
+        <>
+          <View style={inThread ? s.hidden : s.fill}>
+            <MessageList messages={main} pending={pending.filter((op) => !shownIn(op))} focusId={inThread ? null : focus} threads={threads} onOpenThread={setThreadId} {...rowProps} />
+            {waiting.length > 0 && (
+              <Pressable onPress={() => { haptics.select(); setThreadId(waiting[0][0]) }} accessibilityRole="button" style={({ pressed }) => [s.newReplies, pressed && { opacity: 0.8 }]}>
+                <Icon name="chat" size={18} color={colors.prune700} />
+                <Text style={s.newRepliesLabel} maxFontSizeMultiplier={1.3}>{t('mobile.chat.waiting_replies', { count: waiting.reduce((sum, [, summary]) => sum + summary.unread, 0) })}</Text>
+                <Icon name="next" size={18} color={colors.prune700} />
+              </Pressable>
+            )}
+            {composer(null)}
+          </View>
+          {inThread && (
+            <View key={threadId} style={s.fill}>
+              <MessageList messages={thread} pending={pending.filter((op) => shownIn(op) === threadId)} focusId={focus} firstId={threadId} {...rowProps} />
+              {composer(threadId)}
+            </View>
+          )}
+        </>
       )}
     </KeyboardAvoid>
+  )
+}
+
+/** What every row needs, in the discussion as in a thread. */
+type RowProps = {
+  mapId: number; handles: string[]; me: Position | null; online: boolean
+  onFeature: (id: number) => void; onSpot: (position: Position, messageId: number) => void; onPhoto: (photoId: number) => void
+  onDocument: (document: ChatDocument) => void; onRemove: (message: ChatMessage) => void
+}
+
+/** The messages of the discussion, or of one thread (`firstId`), the ones still in the outbox last. */
+function MessageList({ messages, pending, focusId, threads, onOpenThread, firstId, online, onRemove, onSpot, ...row }: RowProps & {
+  messages: ChatMessage[]; pending: Pending[]; focusId: number | null
+  threads?: Map<number, ThreadSummary>; onOpenThread?: (id: number) => void; firstId?: number
+}) {
+  const list = useRef<FlatList<Row>>(null)
+  const [highlight, setHighlight] = useState<number | null>(null)
+  // Newest first, for an inverted list: the latest message sits above the composer.
+  const rows = useMemo<Row[]>(() => {
+    const sent: Row[] = messages.map((message, index) => ({ key: `m${message.id}`, message, previous: messages[index - 1] }))
+    const waiting: Row[] = pending.map((op) => ({ key: op.id, op }))
+    return [...sent, ...waiting].reverse()
+  }, [messages, pending])
+
+  // The message to show, in view and marked.
+  const shown = useRef<number | null>(null)
+  useEffect(() => {
+    if (!focusId || shown.current === focusId) return
+    const index = rows.findIndex((item) => 'message' in item && item.message.id === focusId)
+    if (index < 0) return
+    shown.current = focusId
+    setHighlight(focusId)
+    setTimeout(() => list.current?.scrollToIndex({ index, viewPosition: 0.5, animated: true }), 250)
+  }, [focusId, rows])
+
+  return (
+    <FlatList
+      ref={list}
+      inverted
+      style={s.fill}
+      data={rows}
+      keyExtractor={(item) => item.key}
+      contentContainerStyle={[s.list, firstId !== undefined && s.fromTop]}
+      keyboardDismissMode="interactive"
+      keyboardShouldPersistTaps="handled"
+      onScrollToIndexFailed={() => undefined}
+      ListFooterComponent={rows.length === 0 || firstId ? null : <Text style={s.hint} maxFontSizeMultiplier={MAX_FONT_SCALE}>{t('mobile.chat.beginning')}</Text>}
+      ListEmptyComponent={<EmptyChat />}
+      renderItem={({ item }) => 'message' in item
+        ? <MessageRow {...row} message={item.message} previous={item.previous} highlighted={item.message.id === highlight}
+            thread={threads?.get(item.message.id)}
+            onOpenThread={onOpenThread && (() => { haptics.select(); onOpenThread(item.message.id) })}
+            onSpot={(position) => onSpot(position, item.message.id)}
+            onLongPress={item.message.canDelete ? () => onRemove(item.message) : undefined} />
+        : <PendingRow op={item.op} online={online} />}
+    />
   )
 }
 
@@ -176,10 +256,12 @@ function EmptyChat() {
   )
 }
 
-function MessageRow({ mapId, message, previous, handles, me, highlighted, onFeature, onSpot, onPhoto, onDocument, onLongPress }: {
+function MessageRow({ mapId, message, previous, handles, me, highlighted, thread, onOpenThread, onFeature, onSpot, onPhoto, onDocument, onLongPress }: {
   mapId: number; message: ChatMessage; previous?: ChatMessage; handles: string[]; me: Position | null; highlighted: boolean
   onFeature: (id: number) => void; onSpot: (position: Position) => void; onPhoto: (photoId: number) => void
   onDocument: (document: ChatDocument) => void; onLongPress?: () => void
+  /** Its answers, when it has some; `onOpenThread` is absent inside a thread. */
+  thread?: ThreadSummary; onOpenThread?: () => void
 }) {
   const same = continues(previous, message)
   const newDay = !previous || previous.createdAt.slice(0, 10) !== message.createdAt.slice(0, 10)
@@ -193,6 +275,17 @@ function MessageRow({ mapId, message, previous, handles, me, highlighted, onFeat
         })()
       : t('mobile.chat.pinned')
     : null
+  if (message.deleted) {
+    return (
+      <View>
+        {newDay && <Text style={s.day} maxFontSizeMultiplier={MAX_FONT_SCALE}>{formatDate(message.createdAt)}</Text>}
+        <View style={[s.message, highlighted && s.highlighted]}>
+          <Text style={s.gone} maxFontSizeMultiplier={MAX_FONT_SCALE}>{message.body}</Text>
+          {onOpenThread && <ThreadLine thread={thread} onPress={onOpenThread} />}
+        </View>
+      </View>
+    )
+  }
   return (
     <View>
       {newDay && <Text style={s.day} maxFontSizeMultiplier={MAX_FONT_SCALE}>{formatDate(message.createdAt)}</Text>}
@@ -231,8 +324,24 @@ function MessageRow({ mapId, message, previous, handles, me, highlighted, onFeat
         {message.applause.count > 0 && (
           <Text style={s.time} maxFontSizeMultiplier={MAX_FONT_SCALE}>{t('mobile.chat.applause', { count: message.applause.count })}</Text>
         )}
+        {onOpenThread && <ThreadLine thread={thread} onPress={onOpenThread} />}
       </Pressable>
     </View>
+  )
+}
+
+/** Under a message: « Répondre », or how many answered and what is new there. */
+function ThreadLine({ thread, onPress }: { thread?: ThreadSummary; onPress: () => void }) {
+  const label = thread ? t('mobile.chat.replies', { count: thread.count }) : t('mobile.chat.reply')
+  const fresh = thread && thread.unread > 0 ? t('mobile.chat.new_replies', { count: thread.unread }) : null
+  return (
+    <Pressable onPress={onPress} hitSlop={{ top: 4, bottom: 10, left: 8, right: 16 }} accessibilityRole="button"
+      accessibilityLabel={[label, fresh].filter(Boolean).join(', ')} accessibilityHint={t('mobile.chat.thread_open')}
+      style={({ pressed }) => [s.thread, pressed && { opacity: 0.7 }]}>
+      <Icon name={thread ? 'chat' : 'reply'} size={16} color={colors.prune700} />
+      <Text style={s.threadLabel} maxFontSizeMultiplier={1.3}>{label}</Text>
+      {fresh && <Text style={s.threadNew} maxFontSizeMultiplier={1.3}>{fresh}</Text>}
+    </Pressable>
   )
 }
 
@@ -293,8 +402,8 @@ function PointChip({ icon, label, onPress, active, onRemove }: { icon: IconName;
   )
 }
 
-function Composer({ mapId, members, citables, me, canPhoto, bottomInset, onMe }: {
-  mapId: number; members: ChatMember[]; citables: Citable[]; me: Position | null; canPhoto: boolean; bottomInset: number; onMe: (position: Position) => void
+function Composer({ mapId, parentId, members, citables, me, canPhoto, bottomInset, onMe }: {
+  mapId: number; parentId: number | null; members: ChatMember[]; citables: Citable[]; me: Position | null; canPhoto: boolean; bottomInset: number; onMe: (position: Position) => void
 }) {
   const [text, setText] = useState('')
   const [cursor, setCursor] = useState(0)
@@ -343,7 +452,7 @@ function Composer({ mapId, members, citables, me, canPhoto, bottomInset, onMe }:
     outbox.add({
       type: 'chatMessage', mapId, body, featureIds: citedIds(body, cited.current),
       lng: at?.[0] ?? null, lat: at?.[1] ?? null,
-      photo: shot?.file ?? null, takenAt: shot?.takenAt ?? null, heading: shot?.heading ?? null,
+      photo: shot?.file ?? null, takenAt: shot?.takenAt ?? null, heading: shot?.heading ?? null, parentId,
     })
     haptics.tap()
     setText('')
@@ -353,6 +462,7 @@ function Composer({ mapId, members, citables, me, canPhoto, bottomInset, onMe }:
     cited.current = new Map()
   }
 
+  const placeholder = t(parentId ? 'mobile.chat.thread_placeholder' : 'mobile.chat.placeholder')
   const pinLabel = pin
     ? pin.accuracy ? t('mobile.chat.pin_set_accuracy', { meters: String(Math.round(pin.accuracy)) }) : t('mobile.chat.pin_set')
     : t('mobile.chat.pin')
@@ -387,8 +497,8 @@ function Composer({ mapId, members, citables, me, canPhoto, bottomInset, onMe }:
       <View style={s.inputRow}>
         <TextInput ref={input} value={text} multiline maxLength={4000}
           onChangeText={setText} onSelectionChange={(e) => setCursor(e.nativeEvent.selection.end)}
-          placeholder={t('mobile.chat.placeholder')} placeholderTextColor={colors.loam400} maxFontSizeMultiplier={MAX_FONT_SCALE}
-          style={s.input} accessibilityLabel={t('mobile.chat.placeholder')} />
+          placeholder={placeholder} placeholderTextColor={colors.loam400} maxFontSizeMultiplier={MAX_FONT_SCALE}
+          style={s.input} accessibilityLabel={placeholder} />
         <Pressable onPress={send} disabled={!text.trim()} accessibilityRole="button" accessibilityLabel={t('mobile.chat.send')}
           accessibilityState={{ disabled: !text.trim() }}
           style={({ pressed }) => [s.send, !text.trim() && s.sendOff, pressed && { transform: [{ scale: 0.96 }] }]}>
@@ -410,6 +520,10 @@ const s = StyleSheet.create({
   liveDot: { width: 8, height: 8, borderRadius: 4 },
   meta: { ...type.meta, color: colors.loam600 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: space.xl },
+  fill: { flex: 1 },
+  hidden: { display: 'none' },
+  // A short thread starts at the top, under its title (the list is upside down).
+  fromTop: { justifyContent: 'flex-end' },
   list: { padding: space.lg, gap: space.md, flexGrow: 1 },
   hint: { ...type.meta, color: colors.loam500, textAlign: 'center', paddingVertical: space.md },
   empty: { flex: 1, justifyContent: 'center', gap: space.sm, paddingVertical: space.xxl },
@@ -443,6 +557,15 @@ const s = StyleSheet.create({
   },
   chipActive: { backgroundColor: colors.prune600, borderColor: colors.prune600 },
   chipLabel: { fontFamily: fonts.medium, fontSize: 14, color: colors.prune700, flexShrink: 1 },
+  thread: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 32, marginBottom: -space.xs },
+  threadLabel: { fontFamily: fonts.medium, fontSize: 14, color: colors.prune700 },
+  threadNew: { fontFamily: fonts.bold, fontSize: 14, color: colors.white, backgroundColor: colors.prune600, borderRadius: radius.pill, overflow: 'hidden', paddingHorizontal: space.sm, paddingVertical: 1 },
+  gone: { ...type.body, color: colors.loam500 },
+  newReplies: {
+    minHeight: touch.min, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm, marginHorizontal: space.md, marginVertical: space.sm,
+    borderRadius: radius.pill, backgroundColor: colors.prune50, borderWidth: 1, borderColor: colors.prune100,
+  },
+  newRepliesLabel: { fontFamily: fonts.bold, fontSize: 14, color: colors.prune700 },
   composer: { borderTopWidth: 1, borderTopColor: colors.loam200, backgroundColor: colors.paper, paddingTop: space.sm, paddingHorizontal: space.md, gap: space.sm },
   suggestions: { gap: space.sm, paddingVertical: 2 },
   tools: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.sm },
