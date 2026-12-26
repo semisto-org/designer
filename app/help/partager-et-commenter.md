@@ -42,7 +42,7 @@ Avec les formules **Home, Pro et Team**, chaque carte a sa **discussion en direc
 - **À voir sur place** (éditeurs), sous un message, en fait une chose à aller regarder dehors : elle rejoint les tâches de la carte, et le message dit **Vu sur place** une fois qu'elle est cochée.
 - Survole un bouton sous le message pour voir ce qu'il fait.
 
-Dans l'**app Terranova**, la discussion s'ouvre avec le bouton **Discussion** sous l'en-tête de la carte, et se range d'un glissement vers le bas, sans rien perdre. Sur le terrain, **Ici** épingle ton message là où tu te tiens et l'appareil photo y joint ce que tu vois ; # propose d'abord les éléments autour de toi. Sans réseau, ton message attend dans tes envois et part dès qu'il revient. Les messages épinglés apparaissent sur la carte, et la feuille du terrain montre sous **Dit ici** ceux qu'on a laissés là où tu te tiens.
+Dans l'**app Terranova**, la discussion s'ouvre avec le bouton **Discussion** sous l'en-tête de la carte, et se range d'un glissement vers le bas, sans rien perdre. **Répondre**, sous un message, ouvre son fil ; quand on a répondu depuis ta dernière lecture, un bandeau au-dessus du champ te mène aux nouvelles réponses. Sur le terrain, **Ici** épingle ton message là où tu te tiens et l'appareil photo y joint ce que tu vois ; # propose d'abord les éléments autour de toi. Sans réseau, ton message attend dans tes envois et part dès qu'il revient. Les messages épinglés apparaissent sur la carte, et la feuille du terrain montre sous **Dit ici** ceux qu'on a laissés là où tu te tiens.
 
 Avec Pro ou Team, la page [Messages](/help/messages-et-canaux) réunit les discussions de tous tes projets, et le titre de la discussion te fait passer de l'une à l'autre sans quitter la carte.
 

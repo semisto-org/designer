@@ -26,12 +26,16 @@ export type ChatState = {
   visible: boolean
   /** A message to bring into view and highlight once shown (a pin tapped on the map). */
   focusId: number | null
+  /** When the person last read the discussion, before this visit: later answers in a thread are new until it is opened. */
+  readAt: string | null
+  /** The threads looked at since, by first message: up to when. */
+  seenThreads: Record<number, string>
 }
 
 /** What the discussion asks the map to show when one taps a pin or a cited element. */
 export type MapFocus = { kind: 'spot'; position: Position; messageId: number } | { kind: 'feature'; id: number }
 
-const empty: ChatState = { mapId: null, status: 'idle', messages: [], members: [], live: false, unread: 0, visible: false, focusId: null }
+const empty: ChatState = { mapId: null, status: 'idle', messages: [], members: [], live: false, unread: 0, visible: false, focusId: null, readAt: null, seenThreads: {} }
 let state: ChatState = empty
 const listeners = new Set<() => void>()
 const focusListeners = new Set<(focus: MapFocus) => void>()
@@ -56,6 +60,8 @@ async function load(mapId: number, { quiet = false, peek = false } = {}) {
     const thread = await api<ChatThread>('GET', `${base(mapId)}?commentable_type=Map&commentable_id=${mapId}${peek ? '&peek=1' : ''}`)
     if (state.mapId !== mapId) return
     const patch: Partial<ChatState> = { status: 'ready', messages: thread.comments, members: thread.members }
+    // Never read: what is already there is not new, only what comes next.
+    if (!state.readAt) patch.readAt = thread.lastReadAt ?? thread.comments.at(-1)?.createdAt ?? new Date(0).toISOString()
     if (peek && !state.visible) patch.unread = unreadSince(thread.comments, thread.lastReadAt)
     set(patch)
   } catch (error) {
@@ -169,6 +175,13 @@ export const chat = {
   async remove(mapId: number, id: number) {
     await api('DELETE', `${base(mapId)}/${id}`)
     set({ messages: removeMessage(state.messages, id) })
+    // Answered in a thread, it leaves its place behind.
+    if (state.messages.some((m) => m.parentId === id)) void arrived(mapId, id)
+  },
+
+  /** The person looks at a thread: its answers up to the last one are seen. */
+  seeThread(firstId: number, lastAt: string) {
+    if (state.seenThreads[firstId] !== lastAt) set({ seenThreads: { ...state.seenThreads, [firstId]: lastAt } })
   },
 
   /** Asks the terrain screen to show a spot or an element (the discussion closes over it). */

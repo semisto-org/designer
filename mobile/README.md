@@ -64,7 +64,9 @@ What it does, for the maps one belongs to:
   « @ » the people; messages leave through the outbox (`chatMessage`: the
   photo, then the message, each with its own key). Pinned messages show on
   the map (`map/ChatPins.tsx`) and under « Dit ici » in the sheet; a pin or
-  a cited element tapped in the discussion is shown on the map;
+  a cited element tapped in the discussion is shown on the map. « Répondre »
+  opens a message's thread over the discussion (one level, `parentId`): the
+  answers stay out of the list, which keeps their number and what is new;
 - geolocated photos, on the map or on an element, with the direction the
   camera faced;
 - a photo taken again from the same spot (« Reprendre cette photo »,

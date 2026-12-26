@@ -30,8 +30,8 @@ export type Op = Base & (
   | { type: 'createHarvest'; featureId: FeatureRef; harvest: NewHarvest }
   | { type: 'createStorageReading'; featureId: FeatureRef; reading: NewStorageReading }
   | { type: 'createComment'; featureId: FeatureRef | null; body: string }
-  // A message of the map's discussion, maybe pinned where one stood and with a photo taken there.
-  | { type: 'chatMessage'; body: string; featureIds: FeatureRef[]; lng: number | null; lat: number | null; photo: string | null; takenAt: string | null; heading?: number | null }
+  // A message of the map's discussion, maybe pinned where one stood and with a photo taken there; `parentId` when it answers one, in its thread.
+  | { type: 'chatMessage'; body: string; featureIds: FeatureRef[]; lng: number | null; lat: number | null; photo: string | null; takenAt: string | null; heading?: number | null; parentId?: number | null }
   | { type: 'createBioindicator'; observation: NewBioindicator; photo: string }
   | { type: 'closeVisit'; key: string; startedAt: string; endedAt: string; questionIds: FeatureRef[]; track?: [number, number][] }
   // The sound of the walk, filed in the documents; queued just before closeVisit so the report can name it.

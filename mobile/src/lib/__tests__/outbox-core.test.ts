@@ -327,6 +327,13 @@ describe('a message of the map\'s discussion', () => {
     expect(calls).toEqual(['chat Regarde ici [5]'])
   })
 
+  it('keeps the thread it answers until it leaves', async () => {
+    const parents: (number | null | undefined)[] = []
+    const { t } = transport({ chatMessage: async (_m, op) => { parents.push(op.parentId) } })
+    await flush(state([message({ parentId: 12 }), { ...message(), id: 'n' }]), t)
+    expect(parents).toEqual([12, undefined])
+  })
+
   it('keeps its photo on the phone until it is sent', () => {
     expect(filesOf(message({ photo: 'file:///photos/a.jpg' }))).toEqual(['file:///photos/a.jpg'])
     expect(filesOf(message())).toEqual([])

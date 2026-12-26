@@ -233,7 +233,7 @@ const transport: Transport = {
     }
     const message = await api<ChatMessage>('POST', `/maps/${mapId}/comments`, {
       comment: {
-        body: op.body, commentable_type: 'Map', commentable_id: mapId, feature_ids: featureIds,
+        body: op.body, commentable_type: 'Map', commentable_id: mapId, feature_ids: featureIds, ...(op.parentId ? { parent_id: op.parentId } : {}),
         ...(op.lng !== null && op.lat !== null ? { lng: op.lng, lat: op.lat } : {}), ...(photoId ? { map_photo_id: photoId } : {}),
       },
     }, once(key))
