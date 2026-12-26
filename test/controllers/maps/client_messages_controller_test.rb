@@ -45,6 +45,26 @@ class Maps::ClientMessagesControllerTest < ActionDispatch::IntegrationTest
     assert_no_emails { perform_enqueued_jobs { ClientDeliveryJob.perform_later(guest.client_channel) } }
   end
 
+  test "a first message written with the invitation leaves by e-mail" do
+    sign_in_as @chris
+    path = "/maps/#{@map.id}/client_guests"
+    assert_emails 1 do
+      perform_enqueued_jobs(only: [ ClientDeliveryJob, ActionMailer::MailDeliveryJob ]) do
+        post path, params: { guest: { name: "Claire", email: "claire@example.org", message: "Bonjour Claire, où l'eau reste-t-elle ?" } }, as: :json
+      end
+    end
+    assert_response :created
+    assert_equal @chris, ClientGuest.find(json["invited"]).client_channel.messages.sole.author
+    assert_equal [ "claire@example.org" ], ActionMailer::Base.deliveries.last.to
+
+    # Refused words invite nobody.
+    assert_no_difference [ "ClientGuest.count", "ClientMessage.count" ] do
+      post path, params: { guest: { name: "Luc", email: "luc@example.org", message: "a" * (ClientMessage::MAX_LENGTH + 1) } }, as: :json
+    end
+    assert_response :unprocessable_entity
+    assert json["errors"].key?("body")
+  end
+
   test "readers of the map and strangers do not know it exists" do
     invite_client(@map)
     [ users(:alice), make_user("Zoé") ].each do |user|

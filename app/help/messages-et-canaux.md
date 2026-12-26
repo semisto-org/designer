@@ -37,7 +37,7 @@ Sur un téléphone, le bouton en haut à droite ouvre tout cela.
 
 Si tu dessines pour quelqu'un, chaque projet a deux côtés : **Équipe** et **Avec le client**. Le côté client est couleur ocre, et un bandeau rappelle qui te lit. Ton client ne voit jamais le canal de l'équipe.
 
-Pour ouvrir la conversation, donne son nom et son adresse e-mail. Il reçoit tes messages par e-mail et ouvre d'un clic une page à lui, **sans compte et sans rien payer**. Il y trouve :
+Pour ouvrir la conversation, donne son nom, son adresse e-mail et un premier message : il y en a déjà un de prêt, à changer comme tu veux. C'est lui qui part par e-mail ; sans message, rien ne part. Il reçoit tes messages par e-mail et ouvre d'un clic une page à lui, **sans compte et sans rien payer**. Il y trouve :
 
 - le nom de la carte et le contour de son terrain, avec les endroits dont vous parlez ;
 - vos messages, tes photos et tes documents ;

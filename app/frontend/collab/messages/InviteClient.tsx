@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Button } from '@/components/ui/Button'
 import { ChipButton } from '@/components/ui/ChipButton'
-import { Field, Input } from '@/components/ui/Field'
+import { Field, Input, Textarea } from '@/components/ui/Field'
 import { toast } from '@/components/ui/toast'
 import { ApiError } from '@/lib/api'
 import { t } from '@/lib/i18n'
@@ -11,6 +11,7 @@ import type { ClientGuests } from './useClientGuests'
 export function GuestForm({ mapName, clients, submitLabel, onDone }: { mapName: string; clients: ClientGuests; submitLabel: string; onDone?: () => void }) {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
+  const [message, setMessage] = useState(() => t('messages.client.invite.message_default', { map: mapName }))
   const [busy, setBusy] = useState(false)
   const [errors, setErrors] = useState<Record<string, string[]>>({})
 
@@ -19,12 +20,12 @@ export function GuestForm({ mapName, clients, submitLabel, onDone }: { mapName: 
     setBusy(true)
     setErrors({})
     try {
-      await clients.invite({ name, email })
-      toast(t('messages.client.invite.added', { name: name.trim() }), { tone: 'success' })
+      await clients.invite({ name, email, message })
+      toast(t(message.trim() ? 'messages.client.invite.sent' : 'messages.client.invite.added', { name: name.trim() }), { tone: 'success' })
       onDone?.()
     } catch (error) {
       const fields = error instanceof ApiError ? (error.data.errors as Record<string, string[]> | undefined) : undefined
-      if (fields?.name || fields?.email) setErrors(fields)
+      if (fields?.name || fields?.email || fields?.body) setErrors(fields)
       else toast(error instanceof ApiError ? error.message : t('collab.network_error'), { tone: 'error' })
       setBusy(false)
     }
@@ -46,6 +47,9 @@ export function GuestForm({ mapName, clients, submitLabel, onDone }: { mapName: 
       </Field>
       <Field label={t('messages.client.invite.email')} error={errors.email}>
         <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={254} required autoComplete="off" />
+      </Field>
+      <Field label={t('messages.client.invite.message')} hint={t(message.trim() ? 'messages.client.invite.message_hint' : 'messages.client.invite.message_none')} error={errors.body}>
+        <Textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={5} />
       </Field>
       <p className="text-sm text-loam-600">{t('messages.client.invite.sees', { map: mapName })}</p>
       <Button type="submit" disabled={busy || !name.trim() || !email.trim()}>{submitLabel}</Button>
