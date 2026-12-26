@@ -65,10 +65,10 @@ module Flood
     end
 
     private
-      def from(name) = File.join(@from, name)
+      def given(name) = File.join(@from, name)
       def into(name) = File.join(@to, name)
       def cut(image) = image.extract_area(@left, @top, @cols, @rows).copy_memory
-      def known = File.readlines(from("params.txt")).to_h { |line| line.split.then { |name, value| [ name.to_sym, value ] } }
+      def known = File.readlines(given("params.txt")).to_h { |line| line.split.then { |name, value| [ name.to_sym, value ] } }
 
       # The number here of a cell of the whole land; -1 outside.
       def here(cell)
@@ -80,19 +80,19 @@ module Flood
         side = (2 * RIM) + 1
         near = @cells.rank(side, side, (side * side) - 1) > 0
         GRIDS.each do |name, format|
-          next unless File.exist?(from("#{name}.raw"))
+          next unless File.exist?(given("#{name}.raw"))
 
-          own = cut(Vips::Image.new_from_memory(File.binread(from("#{name}.raw")), @land.cols, @land.rows, 1, format))
+          own = cut(Vips::Image.new_from_memory(File.binread(given("#{name}.raw")), @land.cols, @land.rows, 1, format))
           own = near.ifthenelse(own, name == "cover" ? DRY : 0).cast(format) if %w[cover hold].include?(name)
           File.binwrite(into("#{name}.raw"), own.write_to_memory)
         end
-        below = cut(Vips::Image.new_from_memory(File.binread(from("below.raw")), @land.cols, @land.rows, 1, :int))
+        below = cut(Vips::Image.new_from_memory(File.binread(given("below.raw")), @land.cols, @land.rows, 1, :int))
         File.binwrite(into("below.raw"), below.write_to_memory.unpack("l<*").map { |cell| here(cell) }.pack("l<*"))
       end
 
       # The bits of stream between two of its cells.
       def write_links
-        bytes = File.binread(from("links.raw"))
+        bytes = File.binread(given("links.raw"))
         count = bytes.unpack1("l<")
         starts, ends = [ 0, 1 ].map { |k| bytes.byteslice(4 + (k * count * 4), count * 4).unpack("l<*").map { |cell| here(cell) } }
         lengths = bytes.byteslice(4 + (2 * count * 4), count * 4).unpack("e*")
@@ -102,7 +102,7 @@ module Flood
 
       # The gauges stand elsewhere, seen from its corner.
       def moved_rain
-        count, *gauges = File.readlines(from("rain.txt"), chomp: true)
+        count, *gauges = File.readlines(given("rain.txt"), chomp: true)
         [ count, *gauges.map { |line| line.split(" ", 3).then { |x, y, rain| "#{x.to_f - (@left * Land::CELL)} #{y.to_f - (@top * Land::CELL)} #{rain}" } } ].join("\n") << "\n"
       end
   end
