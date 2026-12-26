@@ -158,6 +158,15 @@ fr:
       digest_hint: "Une mention t'arrive tout de suite ; les autres messages, en un seul e-mail dix minutes plus tard, si tu ne les as pas lus. Sur une carte d'équipe, l'équipe du projet reçoit tous les messages d'office ; les autres membres de l'équipe, seulement leurs mentions, à moins de choisir « Tous les messages »."
       offline: "Connexion perdue : les messages reviendront dès qu'elle sera rétablie."
       new_below: "Nouveaux messages"
+      format:
+        title: "Mise en forme"
+        tip: "Gras, italique, listes, citation. Tu peux aussi taper **gras**, *italique* ou « - » en début de ligne."
+        bold: "Gras"
+        italic: "Italique"
+        strike: "Barré"
+        bullets: "Liste à puces"
+        numbers: "Liste numérotée"
+        quote: "Citation"
       thread:
         reply: "Répondre"
         open: "Ouvrir le fil"

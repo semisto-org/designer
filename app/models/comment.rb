@@ -1,5 +1,6 @@
-# One message of a discussion thread. Plain text; @mentions are resolved on
-# the server against the people who can open the map. Deleting is soft.
+# One message of a discussion thread. Plain text with a few signs of Markdown
+# (Collab::MessageFormat); @mentions are resolved on the server against the
+# people who can open the map. Deleting is soft.
 #
 # The comments on the map itself are its live discussion (« Discussion de la
 # carte », `chat?`): only its members read them (Map#chat_member?), they are

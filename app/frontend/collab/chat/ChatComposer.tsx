@@ -1,6 +1,6 @@
 import clsx from 'clsx'
-import { Camera, Crosshair, LocateFixed, Paperclip, Send, X } from 'lucide-react'
-import { forwardRef, useCallback, useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent, type ReactNode } from 'react'
+import { Bold, Camera, Crosshair, Italic, List, ListOrdered, LocateFixed, Paperclip, Quote, Send, Strikethrough, Type, X } from 'lucide-react'
+import { forwardRef, useCallback, useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState, type ChangeEvent, type ClipboardEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { Button } from '@/components/ui/Button'
 import { ChipButton } from '@/components/ui/ChipButton'
 import { inputClass } from '@/components/ui/Field'
@@ -18,6 +18,7 @@ import { useDocumentUploads } from '@/documents/upload'
 import type { MapDocumentData } from '@/types/documents'
 import { splitDrop } from './attach'
 import { citedIds, citeQuery, matchCitables, type Citable } from './cite'
+import { continueList, toggleLines, toggleMark, type Field, type LineKind } from './format'
 import { useChatHost } from './host'
 
 /** A message ready to send: its text and what it points at on the map. */
@@ -31,6 +32,26 @@ export type ChatDraft = {
 
 /** A document joined to a message stays under the library's own limit. */
 const DOCUMENT_LIMITS = { maxBytes: 600 * 1024 * 1024 }
+
+const MAX_LENGTH = 5000
+
+/** The formatting buttons, in two groups: words, then lines. */
+const MARKS = [
+  { sign: '**', key: 'b', icon: Bold, label: 'collab.chat.format.bold' },
+  { sign: '*', key: 'i', icon: Italic, label: 'collab.chat.format.italic' },
+  { sign: '~~', key: null, icon: Strikethrough, label: 'collab.chat.format.strike' },
+] as const
+const LINES: { kind: LineKind; icon: typeof List; label: string }[] = [
+  { kind: 'bullets', icon: List, label: 'collab.chat.format.bullets' },
+  { kind: 'numbers', icon: ListOrdered, label: 'collab.chat.format.numbers' },
+  { kind: 'quote', icon: Quote, label: 'collab.chat.format.quote' },
+]
+
+/** Whether the person keeps the formatting buttons in view, on this device. */
+const FORMAT_KEY = 'chat-format-bar'
+function readFormatBar(): boolean {
+  try { return localStorage.getItem(FORMAT_KEY) === '1' } catch { return false }
+}
 
 /** What the discussion panel can ask of its message box: join a file dropped anywhere on it. */
 export type ChatComposerHandle = {
@@ -52,6 +73,8 @@ type Suggestion =
  * someone adds it from the message). A file can also be pasted into the box
  * or dropped on the panel: a picture becomes the photo, anything else the
  * document.
+ * « Aa » shows the formatting buttons (bold, lists…; ⌘B and ⌘I work without
+ * them), which write the signs of `format.ts` in the text.
  * Enter sends on a computer (Shift+Enter for a new line); a phone keeps
  * Enter for new lines and sends with the button.
  */
@@ -80,6 +103,7 @@ export const ChatComposer = forwardRef<ChatComposerHandle, {
   const [location, setLocation] = useState<[number, number] | null>(null)
   const [locating, setLocating] = useState(false)
   const [upload, setUpload] = useState<string | null>(null)
+  const [formatting, setFormatting] = useState(readFormatBar)
   const cited = useRef(new Map(initialFeatures.map((f) => [f.id, f.name])))
   const field = useRef<HTMLTextAreaElement>(null)
   const file = useRef<HTMLInputElement>(null)
@@ -94,6 +118,14 @@ export const ChatComposer = forwardRef<ChatComposerHandle, {
     field.current.setSelectionRange(pendingCursor.current, pendingCursor.current)
     setCursor(pendingCursor.current)
     pendingCursor.current = null
+  }, [text])
+
+  // The box grows with the text (a list takes lines), then scrolls.
+  useLayoutEffect(() => {
+    const box = field.current
+    if (!box) return
+    box.style.height = 'auto'
+    if (box.scrollHeight > box.clientHeight) box.style.height = `${box.scrollHeight + box.offsetHeight - box.clientHeight}px`
   }, [text])
 
   const mentioning = mentionQuery(text, cursor)
@@ -144,6 +176,39 @@ export const ChatComposer = forwardRef<ChatComposerHandle, {
     setActive(0)
   }
 
+  /** Rewrites the text as formatted, the way typing does, so ⌘Z takes it back. */
+  function applyFormat(change: (current: Field) => Field) {
+    const box = field.current
+    if (!box) return
+    const next = change({ text, start: box.selectionStart, end: box.selectionEnd })
+    if (next.text.length > MAX_LENGTH) return
+    box.focus()
+    box.setSelectionRange(0, box.value.length)
+    if (!document.execCommand(next.text ? 'insertText' : 'delete', false, next.text)) box.setRangeText(next.text, 0, box.value.length)
+    setText(next.text)
+    box.setSelectionRange(next.start, next.end)
+    setCursor(next.start)
+  }
+
+  function toggleFormatBar() {
+    const shown = !formatting
+    setFormatting(shown)
+    try { localStorage.setItem(FORMAT_KEY, shown ? '1' : '0') } catch { /* Private browsing: this visit only. */ }
+    field.current?.focus()
+  }
+
+  function onType(e: ChangeEvent<HTMLTextAreaElement>) {
+    const typed = e.target.value
+    const at = e.target.selectionStart
+    const broke = ['insertLineBreak', 'insertParagraph'].includes((e.nativeEvent as InputEvent).inputType)
+    const list = broke ? continueList(typed, at) : null
+    if (list && list.text.length <= MAX_LENGTH) pendingCursor.current = list.cursor
+    setText(list?.text ?? typed)
+    setCursor(list?.cursor ?? at)
+    setDismissed(false)
+    setActive(0)
+  }
+
   async function submit() {
     const body = text.trim()
     if (!body || busy || (sending && !photo) || docSending) return
@@ -166,6 +231,10 @@ export const ChatComposer = forwardRef<ChatComposerHandle, {
       if (e.key === 'ArrowUp') { e.preventDefault(); setActive((i) => (i - 1 + suggestions.length) % suggestions.length); return }
       if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); insert(suggestions[active] ?? suggestions[0]); return }
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setDismissed(true); return }
+    }
+    if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey) {
+      const mark = MARKS.find((m) => m.key === e.key.toLowerCase())
+      if (mark) { e.preventDefault(); applyFormat((current) => toggleMark(current, mark.sign)); return }
     }
     if (e.key === 'Enter' && (e.metaKey || e.ctrlKey || (wide && !e.shiftKey))) { e.preventDefault(); void submit() }
     if (e.key === 'Escape' && onCancel) onCancel()
@@ -236,14 +305,14 @@ export const ChatComposer = forwardRef<ChatComposerHandle, {
         rows={editOnly ? 3 : 2}
         value={text}
         autoFocus={autoFocus}
-        maxLength={5000}
+        maxLength={MAX_LENGTH}
         placeholder={invitation}
         aria-label={invitation}
         aria-autocomplete="list"
         aria-controls={suggestions.length ? listId : undefined}
         aria-activedescendant={suggestions.length ? activeId : undefined}
-        className={inputClass + ' resize-none'}
-        onChange={(e) => { setText(e.target.value); setCursor(e.target.selectionStart); setDismissed(false); setActive(0) }}
+        className={inputClass + ' max-h-48 resize-none'}
+        onChange={onType}
         onSelect={(e) => setCursor(e.currentTarget.selectionStart)}
         onKeyDown={onKeyDown}
         onPaste={onPaste}
@@ -295,7 +364,24 @@ export const ChatComposer = forwardRef<ChatComposerHandle, {
         </div>
       )}
 
+      {formatting && !host.withClient && (
+        <div role="toolbar" aria-label={t('collab.chat.format.title')} className="mt-2 flex items-center gap-0.5 rounded-xl bg-loam-50 p-0.5 ring-1 ring-loam-200">
+          {MARKS.map(({ sign, icon: Mark, label, key }) => (
+            <IconButton key={sign} size="sm" label={key ? `${t(label)} (${SHORTCUT}${key.toUpperCase()})` : t(label)} onMouseDown={keepFocus} onClick={() => applyFormat((current) => toggleMark(current, sign))}><Mark /></IconButton>
+          ))}
+          <span className="mx-1 h-5 w-px bg-loam-200" aria-hidden />
+          {LINES.map(({ kind, icon: Line, label }) => (
+            <IconButton key={kind} size="sm" label={t(label)} onMouseDown={keepFocus} onClick={() => applyFormat((current) => toggleLines(current, kind))}><Line /></IconButton>
+          ))}
+        </div>
+      )}
+
       <div className="mt-2 flex items-center gap-1">
+        {!host.withClient && (
+          <ComposerTip title={t('collab.chat.format.title')} text={t('collab.chat.format.tip')}>
+            <IconButton size="sm" label={t('collab.chat.format.title')} title={undefined} pressed={formatting} aria-expanded={formatting} onMouseDown={keepFocus} onClick={toggleFormatBar}><Type /></IconButton>
+          </ComposerTip>
+        )}
         {!editOnly && mapId != null && (
           <>
             <ComposerTip title={t('collab.chat.pin_here')} text={t('collab.chat.pin_here_tip')}>
@@ -338,6 +424,11 @@ export const ChatComposer = forwardRef<ChatComposerHandle, {
     </div>
   )
 })
+
+/** The buttons act on the selection: the text box keeps it, and the phone its keyboard. */
+const keepFocus = (e: { preventDefault: () => void }) => e.preventDefault()
+
+const SHORTCUT = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl+'
 
 /** A composer button's tooltip: what it is, then what it does. Lined up left so it stays inside the panel. */
 function ComposerTip({ title, text, children }: { title: string; text: string; children: ReactNode }) {

@@ -155,6 +155,15 @@ nl:
       digest_hint: Een vermelding krijg je meteen; de andere berichten in één e-mail tien minuten later, als je ze niet gelezen hebt. Op een teamkaart krijgt het projectteam standaard alle berichten; de andere teamleden alleen hun vermeldingen, tenzij ze « Alle berichten » kiezen.
       offline: "Verbinding verbroken: de berichten komen terug zodra ze hersteld is."
       new_below: Nieuwe berichten
+      format:
+        title: "Opmaak"
+        tip: "Vet, cursief, lijsten, citaat. Je kunt ook **vet**, *cursief* of « - » aan het begin van een regel typen."
+        bold: "Vet"
+        italic: "Cursief"
+        strike: "Doorgestreept"
+        bullets: "Lijst met opsommingstekens"
+        numbers: "Genummerde lijst"
+        quote: "Citaat"
       thread:
         reply: Antwoorden
         open: De draad openen

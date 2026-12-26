@@ -66,7 +66,9 @@ What it does, for the maps one belongs to:
   the map (`map/ChatPins.tsx`) and under « Dit ici » in the sheet; a pin or
   a cited element tapped in the discussion is shown on the map. « Répondre »
   opens a message's thread over the discussion (one level, `parentId`): the
-  answers stay out of the list, which keeps their number and what is new;
+  answers stay out of the list, which keeps their number and what is new.
+  Messages carry a few signs of Markdown (`lib/format.ts`, an exact copy of
+  the website's `collab/chat/format.ts`, checked by its tests);
 - geolocated photos, on the map or on an element, with the direction the
   camera faced;
 - a photo taken again from the same spot (« Reprendre cette photo »,

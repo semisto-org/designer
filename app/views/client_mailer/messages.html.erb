@@ -4,7 +4,7 @@
 <% @messages.each do |message| %>
   <p style="margin:16px 0 4px;color:#595650;font-size:14px"><strong style="color:#36342f"><%= message.author_name %></strong> · <%= l(message.created_at.in_time_zone("Europe/Brussels"), format: :short) %></p>
   <blockquote style="margin:0;padding:4px 16px;border-left:3px solid #ef9b0d;color:#1b1712">
-    <%= simple_format(h(message.body)) if message.body.present? %>
+    <%= Collab::MessageFormat.html(message.body) if message.body.present? %>
     <% if message.location %><p style="color:#595650"><%= t("client_mailer.messages.with_place") %></p><% end %>
     <% if message.map_photo %><p style="color:#595650"><%= t("client_mailer.messages.with_photo") %></p><% end %>
     <% if message.map_document %><p style="color:#595650"><%= t("client_mailer.messages.with_document", name: message.map_document.title) %></p><% end %>

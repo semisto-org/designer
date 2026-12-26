@@ -103,7 +103,7 @@ module Collab
         }
       end
 
-      def excerpt(message) = message.respond_to?(:excerpt) ? message.excerpt(EXCERPT) : message.body.squish.truncate(EXCERPT)
+      def excerpt(message) = message.respond_to?(:excerpt) ? message.excerpt(EXCERPT) : MessageFormat.excerpt(message.body, EXCERPT)
 
       # When a project was last spoken in, on either side.
       def last_spoken(room)
@@ -148,7 +148,7 @@ module Collab
           message = last[request.id]
           {
             id: request.id, name: request.name, address: request.address, teamName: request.request_form.display_name,
-            last: message && { author: message.author&.display_name, mine: message.author_id == @user.id, body: message.body.squish.truncate(EXCERPT), at: message.created_at.iso8601 },
+            last: message && { author: message.author&.display_name, mine: message.author_id == @user.id, body: MessageFormat.excerpt(message.body, EXCERPT), at: message.created_at.iso8601 },
             url: "/request_forms/#{request.request_form_id}/requests/#{request.id}"
           }
         end
