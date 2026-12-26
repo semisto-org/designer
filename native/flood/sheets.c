@@ -71,14 +71,21 @@ int main(void) {
         film[p] = 0;
         if (c < 0 || r < 0 || c >= cols - 1 || r >= rows - 1) continue;
         const float fx = at[0] - c, fy = at[1] - r;
-        float sum = 0, weight = 0, thin = 0;
+        float sum = 0, weight = 0, thin = 0, low = 0, under = 0;
         for (int k = 0; k < 4; k++) {
           const size_t j = (size_t)(r + (k >> 1)) * cols + c + (k & 1);
           const float w = (k & 1 ? fx : 1 - fx) * (k >> 1 ? fy : 1 - fy);
           if (spread[j] > 0) { sum += w * spread[j]; weight += w; }
           if (top[j] > 0) thin += w * fminf(top[j], STANDS);
         }
-        if (weight > 0.25f) surface[p] = (uint16_t)fminf(sum / weight * 100 + 0.5f, 65535);
+        // Dry land lower down brings the surface down to it: the water of a
+        // terrace does not hang over the slope below.
+        for (int k = 0; k < 4; k++) {
+          const size_t j = (size_t)(r + (k >> 1)) * cols + c + (k & 1);
+          const float w = (k & 1 ? fx : 1 - fx) * (k >> 1 ? fy : 1 - fy);
+          if (spread[j] <= 0 && ground[j] > 0 && ground[j] * weight < sum) { low += w * ground[j]; under += w; }
+        }
+        if (weight > 0.25f) surface[p] = (uint16_t)fminf((sum + low) / (weight + under) * 100 + 0.5f, 65535);
         film[p] = (uint8_t)fminf(8 * sqrtf(thin * 1000), 255);
       }
     if (fwrite(surface, 2, pixels, out) != pixels || fwrite(film, 1, pixels, out) != pixels) die("cannot write", "sheets.raw");

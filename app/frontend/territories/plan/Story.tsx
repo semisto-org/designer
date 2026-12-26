@@ -115,6 +115,7 @@ function Start({ plan, storm, onGo }: { plan: StormWorks; storm: Storm; onGo: (p
   const steps = (['hedge', 'wet', 'basin'] as const).flatMap((kind) => { const place = visits.find((visit) => visit.kind === kind); return place ? [{ kind, place }] : [] })
   return (
     <>
+      <p className="font-medium text-loam-900">{p('start.pilot')}</p>
       <p>{p('start.text', { count: steps.length })}</p>
       <ol className="grid gap-3">
         {steps.map(({ kind, place }) => (

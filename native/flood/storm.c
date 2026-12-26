@@ -33,6 +33,10 @@
 
 // A cell that keeps more than this is a pond (mm).
 #define SEEN 100
+// A stream gives way to the water gathering behind it, and holds back from
+// where it gathers ahead: without it false waves settle in a steep stream,
+// one cell high, the next one low (de Almeida et al., 2012: this is their theta of 0.6).
+#define EASED 0.2f
 enum { BLOCK = 32, SINK = 255, ZERO = 10000, CANAL_REACH = 4, BROOK = 4 };
 // Under this, water does not run (m).
 #define FILM 1e-4f
@@ -205,7 +209,8 @@ int main(void) {
   uint8_t *works = wooded > 0 ? GRID("works.raw", uint8_t, 0) : NULL;
   // `share_`: the part of its cell a stream covers; `full`: the water it holds up to its banks, as metres over the cell.
   float *bottom = need(streams * 4), *bank = need(streams * 4), *wide_of = need(streams * 4), *share_ = need(streams * 4), *full = need(streams * 4);
-  float *inside = need(streams * 4), *surface = need(streams * 4), *water = need(streams * 4);
+  // `gathers`: what comes in by its links less what leaves by them (m³/s).
+  float *inside = need(streams * 4), *surface = need(streams * 4), *water = need(streams * 4), *gathers = need(streams * 4);
   for (int k = 0; k < streams; k++) {
     int i = place[k];
     bottom[k] = bed[i]; bank[k] = ground[i]; wide_of[k] = width[i];
@@ -441,7 +446,7 @@ int main(void) {
           float a = surface[from[k]], b = surface[to[k]], high = fmaxf(a, b) - sill[k], wet = high > 1e-3f ? 1.f : 0.f;
           high = fminf(high > 1e-3f ? high : 1.f, roof[k]);
           float radius = narrow[k] * high / (narrow[k] + 2 * high), limit = high * sqrtf(GRAVITY * high);
-          float q = (along[k] - GRAVITY * high * turn * (b - a) / length[k]) / (1 + rub * slowed[k] * fabsf(along[k]) / (high * radius * root3(radius)));
+          float q = (along[k] + EASED * (gathers[from[k]] - gathers[to[k]]) / narrow[k] - GRAVITY * high * turn * (b - a) / length[k]) / (1 + rub * slowed[k] * fabsf(along[k]) / (high * radius * root3(radius)));
           q = fminf(fmaxf(q, -limit), limit) * wet;
           float goes = q * narrow[k] * turn / metres, there = (q > 0 ? water[from[k]] : water[to[k]]) * 0.45f;
           float some = fabsf(goes) > there ? there / (fabsf(goes) + 1e-20f) : 1.f;
@@ -450,7 +455,10 @@ int main(void) {
         }
         #pragma omp for schedule(static)
         for (int k = 0; k < streams; k++) {
-          for (int j = touch[k]; j < touch[k + 1]; j++) water[k] += link_of[j] & 1 ? moved[link_of[j] >> 1] : -moved[link_of[j] >> 1];
+          float more = 0;
+          for (int j = touch[k]; j < touch[k + 1]; j++) more += link_of[j] & 1 ? moved[link_of[j] >> 1] : -moved[link_of[j] >> 1];
+          water[k] += more;
+          gathers[k] = more * metres / turn;
           surface[k] = water[k] <= full[k] ? bottom[k] + water[k] / share_[k] : bank[k] + water[k] - full[k];
         }
       }
