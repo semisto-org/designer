@@ -70,7 +70,7 @@ function Parallels({ feature }: { feature: MapFeature }) {
 
   const lines = state.status === 'ready' ? state.lines : null
   useEffect(() => {
-    if (!lines?.length) return
+    if (!lines?.length || !editor.instance) return
     return installKeylinePreview(editor.instance, 'parallels', lines.map((line) => ({ type: 'Feature', geometry: line.geometry, properties: { role: 'parallel' } })))
   }, [editor.instance, lines])
 

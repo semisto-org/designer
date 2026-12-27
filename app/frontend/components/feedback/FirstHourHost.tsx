@@ -22,12 +22,16 @@ let replayLoaded = false
 export default function FirstHourHost() {
   const { currentUser, env, sessionReplay = 'off' } = usePage().props as unknown as SharedProps
   const [feedbackOpen, setFeedbackOpen] = useState(false)
+  const [draft, setDraft] = useState<string | null>(null)
   const [answered, setAnswered] = useState<ReplayState | null>(null)
   const state = answered ?? sessionReplay
   const userId = currentUser?.id
 
   useEffect(() => {
-    const onOpen = () => setFeedbackOpen(true)
+    const onOpen = (event: Event) => {
+      setDraft((event as CustomEvent<string | null>).detail ?? null)
+      setFeedbackOpen(true)
+    }
     window.addEventListener(OPEN_FEEDBACK, onOpen)
     return () => window.removeEventListener(OPEN_FEEDBACK, onOpen)
   }, [])
@@ -54,7 +58,7 @@ export default function FirstHourHost() {
 
   return (
     <>
-      {currentUser && <FeedbackDialog open={feedbackOpen} onClose={() => setFeedbackOpen(false)} />}
+      {currentUser && <FeedbackDialog open={feedbackOpen} draft={draft} onClose={() => setFeedbackOpen(false)} />}
       {currentUser && state === 'ask' && <ConsentCard sessions={env.replaySessions} onAnswer={answer} />}
     </>
   )

@@ -58,7 +58,7 @@ Un message dans la discussion d'une de tes cartes te prévient de trois façons,
 
 Où tu es prévenu se règle une fois pour toutes tes cartes, dans **Mon compte**, section **Notifications**. Combien, carte par carte, avec la cloche de la discussion : **Tous les messages**, **Seulement quand on me mentionne**, ou **Rien**. Sur une carte d'équipe, l'équipe du projet reçoit tous les messages d'office ; les autres membres de l'équipe, seulement leurs mentions, à moins de choisir **Tous les messages**.
 
-**Ton équipe est un hub Semisto ?** Pour les cartes de cette équipe, c'est My Semisto qui te prévient, une seule fois, et tu y réponds dans sa Messagerie. L'app Terranova sur ton téléphone continue de sonner si tu l'as. La cloche d'une discussion règle les deux à la fois.
+**Ton équipe est un hub Semisto ?** Pour les cartes de cette équipe, c'est My Semisto qui te prévient, une seule fois, et tu y réponds dans sa Messagerie, à l'équipe comme au client. Pour inviter quelqu'un à parler avec l'équipe, reviens ici. L'app Terranova sur ton téléphone continue de sonner si tu l'as. La cloche d'une discussion règle les deux à la fois.
 
 Ton IA peut lire la discussion (si tu en fais partie) pour te résumer ce qui s'est dit ou relier une remarque de terrain à la carte ; elle n'y écrit pas.
 

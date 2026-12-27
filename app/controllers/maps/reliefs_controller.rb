@@ -27,6 +27,8 @@ module Maps
         soilModel: soil_model,
         buildingsUrl: terrain&.ready? && Relief::BuildingsAround.available?(@map) ? buildings_map_relief_path(@map, v: terrain.version) : nil,
         roadsUrl: terrain&.ready? && Relief::RoadsAround.available? ? roads_map_relief_path(@map, v: terrain.version) : nil,
+        # The plan that covers the map, for the elements' sheets opened over the 3D.
+        mapEntitlements: Entitlements.for_map(@map).as_json,
         canEdit: @map.editable_by?(Current.user),
         aerialViews: @map.aerial_views.ready.newest_first.map { _1.as_inertia(archive_url: archive_map_aerial_view_path(@map, _1)) }
       }

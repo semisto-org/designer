@@ -144,6 +144,8 @@ export default function DrawingToolbar() {
   }, [])
   const close = useCallback(() => setTool(null), [setTool])
 
+  const reopen = useRef(false)
+
   async function drawElement(spec: ElementSpec, planned: boolean) {
     const editor = latest.current
     revealForDrawing(spec.layer, spec.kind)
@@ -196,7 +198,7 @@ export default function DrawingToolbar() {
     }
     setDrawingSpec(null)
     setContourMode(false)
-    if (drawingStore.get().tool === 'draw') drawingStore.set({ tool: null })
+    endDrawing()
     if (!geometry) return
     try {
       const properties = { ...spec.defaults, ...chosenForm.current?.properties, ...(planned ? { planned: true } : {}), ...(contourLine ? { contour_line: contourLine } : {}) }
@@ -212,12 +214,24 @@ export default function DrawingToolbar() {
     }
   }
 
+  /** « Annuler » while an element is being set down: back to the library, on the family one chose from. */
+  function backToLibrary() {
+    reopen.current = true
+    latest.current.cancelDraw()
+  }
+
+  /** Once an element is drawn or given up: the tool closes, or the library opens again. */
+  function endDrawing() {
+    if (drawingStore.get().tool === 'draw' && !reopen.current) drawingStore.set({ tool: null })
+    reopen.current = false
+  }
+
   /** What the library does not have: a plain marker with the name typed, on the land or in the project. */
   async function drawFree(name: string, planned: boolean) {
     setFreeName(name)
     const geometry = await latest.current.draw('point')
     setFreeName(null)
-    if (drawingStore.get().tool === 'draw') drawingStore.set({ tool: null })
+    endDrawing()
     if (!geometry) return
     const layer = planned ? 'structures' : 'existing'
     revealForDrawing(layer)
@@ -418,7 +432,7 @@ export default function DrawingToolbar() {
           )}
           {tool === 'draw' && freeName != null && (
             <HintBar text={t('drawing.toolbar.hint_point', { kind: freeName })}>
-              <Button size="sm" variant="ghost" className="text-white hover:bg-white/10" onClick={() => editor.cancelDraw()}>{t('drawing.toolbar.cancel')}</Button>
+              <Button size="sm" variant="ghost" className="text-white hover:bg-white/10" onClick={backToLibrary}>{t('drawing.toolbar.cancel')}</Button>
             </HintBar>
           )}
           {tool === 'draw' && drawingSpec && (
@@ -440,7 +454,7 @@ export default function DrawingToolbar() {
               {geometry !== 'Point' && !contourMode && (
                 <Button size="sm" variant="secondary" onClick={() => editor.finishDraw()}>{t('drawing.toolbar.finish')}</Button>
               )}
-              <Button size="sm" variant="ghost" className="text-white hover:bg-white/10" onClick={() => editor.cancelDraw()}>{t('drawing.toolbar.cancel')}</Button>
+              <Button size="sm" variant="ghost" className="text-white hover:bg-white/10" onClick={backToLibrary}>{t('drawing.toolbar.cancel')}</Button>
             </HintBar>
           )}
           {tool === 'zone' && editor.canEdit && <ZoneTool onClose={close} />}

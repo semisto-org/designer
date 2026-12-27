@@ -11,7 +11,7 @@ import { headings, pointAt, roadJoints, roadMarks, type Road, type RoadSurface, 
 import { SHADED_LIGHTS } from './shadedLights.ts'
 import { OVERLAY_DECLARATIONS, OVERLAY_MIX } from './terrainShader.ts'
 
-const SURFACES: Record<RoadSurface, number> = { asphalt: 0, paved: 1, ruts: 2, path: 3 }
+const SURFACES: Record<RoadSurface, number> = { asphalt: 0, paved: 1, ruts: 2, path: 3, gravel: 4, chips: 5, mown: 6, water: 7 }
 const MARKS = { none: 0, centre: 1, full: 2 }
 /** The verge a road fades into, beyond its edge (m). */
 const VERGE_M = 0.35
@@ -88,6 +88,24 @@ if (surface == 0) {
   float rut = 1.0 - smoothstep(0.16, 0.5, abs(away - min(0.72, halfWidth * 0.6)) + ragged * 0.6);
   made = vec3(0.265, 0.205, 0.14) * (0.78 + 0.34 * patches + 0.3 * (grain - 0.5));
   body *= mix(0.12, 0.88, rut);
+} else if (surface == 4) {
+  // Gravel: small stones, each its own grey.
+  float grey = mix(0.5, roadHash(floor(spot * 26.0)), fine);
+  made = vec3(0.4, 0.375, 0.33) * (0.82 + 0.2 * patches + 0.42 * (grey - 0.5));
+} else if (surface == 5) {
+  // Wood chips, lying every way.
+  vec2 chip = floor(vec2(spot.x * 17.0 + spot.y * 6.0, spot.y * 29.0 - spot.x * 8.0));
+  float tone = mix(0.5, roadHash(chip), fine);
+  made = mix(vec3(0.25, 0.145, 0.075), vec3(0.47, 0.32, 0.185), tone) * (0.84 + 0.3 * patches);
+} else if (surface == 6) {
+  made = vec3(0.19, 0.27, 0.095) * (0.8 + 0.3 * patches + 0.4 * (grain - 0.5));
+  body *= 0.85;
+} else if (surface == 7) {
+  // Water: deeper in the middle, ripples drawn out along the current.
+  float ripple = roadNoise(vec2(across * 5.0, along * 1.3)) * 0.6 + roadNoise(vec2(across * 13.0, along * 3.4)) * 0.4;
+  float deep = 1.0 - smoothstep(0.0, 1.0, away / max(halfWidth, 0.1));
+  made = mix(vec3(0.17, 0.27, 0.27), vec3(0.045, 0.14, 0.19), deep) + vec3(0.11, 0.14, 0.145) * smoothstep(0.58, 0.85, ripple) * fine;
+  body *= 0.94;
 } else {
   made = vec3(0.3, 0.24, 0.165) * (0.78 + 0.34 * patches + 0.3 * (grain - 0.5));
   body *= 0.7;

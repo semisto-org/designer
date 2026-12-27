@@ -35,8 +35,12 @@ export type RoadsResponse = {
   edges: Array<Array<[number, number]>>
 }
 
-/** What a road is made of: asphalt, cobbles or concrete, two ruts in the grass, a trodden strip. */
-export type RoadSurface = 'asphalt' | 'paved' | 'ruts' | 'path'
+/**
+ * What a road is made of: asphalt, cobbles or concrete, two ruts in the
+ * grass, a trodden strip; and for the paths and rivers drawn on the map
+ * (fixtures.ts), gravel, wood chips, mown grass and water.
+ */
+export type RoadSurface = 'asphalt' | 'paved' | 'ruts' | 'path' | 'gravel' | 'chips' | 'mown' | 'water'
 
 type KindSpec = {
   width: number

@@ -145,6 +145,13 @@ fr:
       none: "Rien ne s'appelle « %{query} » dans la bibliothèque."
       free_hint: "Pose-le quand même : un repère à ce nom, que tu pourras décrire dans sa fiche."
       free: "Poser « %{name} »"
+      missing: "Il manque un élément ?"
+      missing_hint: "Dis-nous lequel : la bibliothèque grandit avec vos terrains."
+      missing_none: "Dis-nous à quoi il te servirait, et nous le dessinerons peut-être pour tout le monde."
+      missing_ask: "Nous le demander"
+      missing_draft: "Il me manque un élément dans la bibliothèque : %{name}"
+      missing_use: "Sur mon terrain, il servirait à : "
+      missing_family: "(Je l'ai cherché dans « %{family} ».)"
 
     # Other words people use for an element, for the search only.
     keywords:

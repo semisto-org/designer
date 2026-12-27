@@ -1,7 +1,7 @@
 import type { Geometry } from 'geojson'
 import type { GeoJSONSource, Map as MapLibreMap } from 'maplibre-gl'
 import { Eye, EyeOff, Gauge, Waves } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { api, ApiError } from '@/lib/api'
 import { formatArea, formatNumber, t } from '@/lib/i18n'
 import { useEditor } from '@/map/editor/EditorContext'
@@ -97,6 +97,9 @@ export default function CatchmentSection({ feature }: { feature: MapFeature }) {
   const p = feature.properties
   const [state, setState] = useState<State>({ status: 'loading' })
   const [shown, setShown] = useState(true)
+  // In the 3D view the outline lies on the terrain.
+  const highlight = useRef(editor.highlight)
+  highlight.current = editor.highlight
 
   useEffect(() => {
     const controller = new AbortController()
@@ -114,6 +117,10 @@ export default function CatchmentSection({ feature }: { feature: MapFeature }) {
   const geometry = state.status === 'ready' && shown ? state.result.geometry : null
   useEffect(() => {
     if (!geometry) return
+    if (!map) {
+      highlight.current?.(geometry)
+      return () => highlight.current?.(null)
+    }
     const timer = window.setTimeout(() => install(map, geometry), 0)
     const reinstall = () => { if (!map.getSource(SOURCE)) install(map, geometry) }
     map.on('styledata', reinstall)

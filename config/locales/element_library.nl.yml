@@ -141,6 +141,13 @@ nl:
       none: "Niets heet « %{query} » in de bibliotheek."
       free_hint: "Zet het toch neer: een merkpunt met die naam, dat je op zijn fiche kunt beschrijven."
       free: "« %{name} » plaatsen"
+      missing: "Ontbreekt er een element?"
+      missing_hint: "Zeg ons welk: de bibliotheek groeit mee met jullie terreinen."
+      missing_none: "Vertel ons waarvoor je het zou gebruiken, en misschien tekenen we het voor iedereen."
+      missing_ask: "Vraag het ons"
+      missing_draft: "Ik mis een element in de bibliotheek: %{name}"
+      missing_use: "Op mijn terrein zou het dienen om: "
+      missing_family: "(Ik zocht het onder « %{family} ».)"
 
     keywords:
       pond: "vijver waterplas natuurpoel biodiversiteit"

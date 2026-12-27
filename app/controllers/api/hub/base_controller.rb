@@ -1,5 +1,6 @@
 # What a hub's app (My Semisto) reads and writes for one of its people: the
-# discussions of the maps of its team (HubLink). Server to server, so nothing here sets
+# discussions of the maps of its team (HubLink), each with its two sides, the
+# team's and the client's (ClientChannel). Server to server, so nothing here sets
 # or reads a session.
 #
 # `X-Member-Emails` names the person, by the addresses they confirmed over
@@ -38,9 +39,22 @@ module Api
         # The team's maps whose discussion the person takes part in.
         def maps = Collab::ChatInbox.new(@member).maps.where(organization_id: @link.organization_id)
 
+        # The side comes from the route, never from the request: words meant for the
+        # team cannot be sent to a client by a stray parameter.
+        def client_side? = request.path_parameters[:side] == "client"
+
+        # The map, and which of its two conversations: the map itself (its team's), or
+        # its client channel, for whoever may see it.
+        def set_room
+          @map = maps.find(params[:map_id])
+          raise ActiveRecord::RecordNotFound if client_side? && !ClientChannel.shown_to?(@member, @map)
+          @room = client_side? ? ClientChannel.for(@map) : @map
+        end
+
         # As the map shows it, without the addresses that need a session here.
         def message_json(message)
           json = serializer.call(message).except(:agentRun)
+          json[:byEmail] = message.email_message_id.present? if client_side? && !message.deleted?
           json[:voice] = json[:voice].except(:url) if json[:voice]
           json[:document] = json[:document].except(:previewUrl, :downloadUrl) if json[:document]
           json
@@ -50,7 +64,7 @@ module Api
 
         def in_their_language(&) = I18n.with_locale(@member.try(:locale).presence || I18n.default_locale, &)
 
-        def serializer = @serializer ||= Collab::CommentSerializer.new(@map, @member)
+        def serializer = @serializer ||= client_side? ? Collab::ClientMessageSerializer.new(@room, @member) : Collab::CommentSerializer.new(@map, @member)
 
         def refuse(code, status, **details) = render(json: { code:, **details }, status:)
     end
