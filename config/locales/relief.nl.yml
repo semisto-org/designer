@@ -101,7 +101,7 @@ nl:
         blocks: Blokken worden opgebouwd…
         failed: Het reliëf kon niet worden geladen. Herlaad de pagina om het opnieuw te proberen.
         webgl: Deze browser toont geen 3D (WebGL niet beschikbaar).
-      hint: Slepen om te draaien · pijltjes om te verplaatsen, Shift + pijltjes om te draaien en te zoomen · scrollwiel om te zoomen · een klik peilt het terrein
+      hint: Slepen om te draaien · pijltjes om te verplaatsen, Shift + pijltjes om te draaien en te zoomen · scrollwiel om te zoomen · een klik opent een element of peilt het terrein
       hint_touch: Eén vinger om te draaien, twee om te zoomen · tik op het terrein om het te peilen
       tabs:
         view: Weergave

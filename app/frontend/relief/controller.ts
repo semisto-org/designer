@@ -2486,6 +2486,15 @@ export class ReliefController {
     })
   }
 
+  /** Slides the view so that an element stays in sight above its sheet, on a phone. */
+  bringAbove(id: number) {
+    const feature = this.options.features.find((f) => (f.properties as { id?: number } | null)?.id === id)
+    if (!feature?.geometry || !shapeOf(feature.geometry)) return
+    const points = pointsOf(feature.geometry, (p) => toGrid(this.meta, p))
+    const middle = points.reduce((sum, p) => ({ x: sum.x + p.x / points.length, y: sum.y + p.y / points.length }), { x: 0, y: 0 })
+    this.scene?.bringAbove(middle.x, middle.y)
+  }
+
   /** The element whose sheet is open, outlined on the terrain; null for none. */
   setMarked(id: number | null) {
     const scene = this.scene
@@ -2525,8 +2534,11 @@ export class ReliefController {
       const width = Number((feature.properties as { width_m?: unknown } | null)?.width_m)
       if (far <= within || (shape === 'linestring' && width > 0 && distanceToLine(point, points) <= width / 2)) near.push({ id, far })
     }
+    // What stands under the pointer comes first: a mast is touched at its top, far from its foot.
+    const standing = this.furnishingAt(event)
+    const nearest = near.sort((a, b) => a.far - b.far).map((n) => n.id)
     return {
-      near: near.sort((a, b) => a.far - b.far).map((n) => n.id),
+      near: standing == null ? nearest : [standing, ...nearest.filter((id) => id !== standing)],
       around: around.sort((a, b) => a.area - b.area).map((s) => s.id),
     }
   }

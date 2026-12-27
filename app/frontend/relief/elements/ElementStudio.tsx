@@ -441,6 +441,7 @@ export default function ElementStudio(props: Props) {
   useEffect(() => {
     setArmed(false)
     if (openId == null) return
+    if (window.matchMedia('(max-width: 639px)').matches) latest.current.controller.current?.bringAbove(openId)
     const timer = setTimeout(() => setArmed(true), 350)
     return () => clearTimeout(timer)
   }, [openId])

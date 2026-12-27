@@ -144,7 +144,11 @@ class MapPublicationTest < ActiveSupport::TestCase
     donkey = with_feature(@map, layer: "notes", kind: "scale_figure", name: nil, geometry: point(lng: 4.97)).tap { _1.update!(properties: { "figure" => "donkey" }) }
     pontoon = with_feature(@map, layer: "structures", kind: "pontoon", name: nil, geometry: line).tap { _1.update!(properties: { "width_m" => 1.4, "wood" => "oak", "owner_note" => "x" }) }
     yurt = with_feature(@map, layer: "structures", kind: "light_dwelling", name: nil, geometry: point(lng: 4.96)).tap { _1.update!(properties: { "dwelling_type" => "yurt", "length_m" => 6, "rotation_deg" => 90, "owner_note" => "x" }) }
+    well = with_feature(@map, layer: "water", kind: "well", name: nil, geometry: point(lng: 4.95)).tap { _1.update!(properties: { "potable" => false }) }
+    hives = with_feature(@map, layer: "animals", kind: "beehive", name: nil, geometry: point(lng: 4.94)).tap { _1.update!(properties: { "hives" => 4, "rotation_deg" => 135 }) }
     published = publish(options: { "feature_layers" => MapFeature::LAYERS - %w[networks] }).features.index_by { _1["id"] }
+    assert_equal({ "rotation_deg" => 135 }, published[hives.id]["properties"].slice("hives", "rotation_deg"), "only what changes its look")
+    assert_not_includes published[well.id]["properties"], "potable"
     assert_equal({ "dwelling_type" => "yurt", "length_m" => 6, "rotation_deg" => 90 }, published[yurt.id]["properties"].slice("dwelling_type", "length_m", "rotation_deg", "owner_note"))
     assert_equal({ "width_m" => 1.4, "wood" => "oak" }, published[pontoon.id]["properties"].slice("width_m", "wood", "owner_note"))
     assert_equal({ "fence_type" => "electric", "height_m" => 1 }, published[fence.id]["properties"].slice("fence_type", "height_m", "owner_note"))

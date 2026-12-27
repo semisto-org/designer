@@ -97,8 +97,9 @@ class Maps::ReliefControllersTest < ActionDispatch::IntegrationTest
       assert_response :success
       patch map_water_settings_path(@map), params: { water_settings: { annual_rainfall_mm: 900 } }, as: :json
       assert_not_equal 402, response.status, "never a paid extra (the map may still be read-only by its map count)"
-      get map_relief_path(@map)
+      get map_relief_path(@map), headers: inertia_headers
       assert_response :success
+      assert_equal Entitlements.for_map(@map).as_json.keys.map(&:to_s).sort, response.parsed_body.dig("props", "mapEntitlements").keys.sort
       get map_window_path(@map)
       assert_response :success
       get keypoints_map_relief_path(@map), as: :json

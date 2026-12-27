@@ -1707,6 +1707,19 @@ ${OVERLAY_MIX}`)
     this.controls.update()
   }
 
+  /** Slides the view, without turning it, so that a spot of the grid shows in the upper part of the screen (a sheet covers the rest on a phone). */
+  bringAbove(x: number, y: number) {
+    const { position } = this.camera
+    const { target } = this.controls
+    const spot = new THREE.Vector3(x - this.size.width / 2, this.drawnHeight(x, y) * this.exaggeration, y - this.size.depth / 2)
+    const ahead = new THREE.Vector3(target.x - position.x, 0, target.z - position.z)
+    if (ahead.lengthSq() > 1e-6) spot.addScaledVector(ahead.normalize(), -position.distanceTo(target) * 0.28)
+    const by = spot.sub(target)
+    target.add(by)
+    position.add(by)
+    this.controls.update()
+  }
+
   /** Look straight down, north up. */
   topView() {
     const span = Math.max(this.size.width, this.size.depth)
