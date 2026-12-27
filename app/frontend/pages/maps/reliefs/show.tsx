@@ -291,6 +291,7 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
   const [studioRequest, setStudioRequest] = useState<StudioRequest>(null)
   // Once opened it stays: « Annuler » remembers what was done in this view.
   const [studioOn, setStudioOn] = useState(false)
+  const [studioBusy, setStudioBusy] = useState(false)
   const studio = useRef<StudioHandle | null>(null)
   const reshaping = useRef(false)
   // What one draws while nothing is « En projet » yet: as on the map, the step of the journey says.
@@ -1485,11 +1486,12 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
             request={studioRequest}
             onRequest={askStudio}
             onDrawing={putToolsDown}
+            onBusy={setStudioBusy}
             onPlants={() => { setStudioRequest(null); setPlantTool({ step: 'choose' }) }}
           />
         </Suspense>
       )}
-      {ready && canEdit && !presenting && !studioRequest && !plantTool && !waterKind && !waterResult && !plantInfo && !roofPick && walk === 'off' && !nivaActive && (
+      {ready && canEdit && !presenting && !studioRequest && !studioBusy && !plantTool && !waterKind && !waterResult && !plantInfo && !roofPick && walk === 'off' && !nivaActive && (
         <Button
           variant="primary"
           className="absolute right-3 top-28 z-10 shadow-lg sm:top-[6.5rem]"

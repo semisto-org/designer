@@ -3,7 +3,7 @@
 // the way to step back, finish or give up.
 
 import clsx from 'clsx'
-import { Check, Hand, Loader2, Minus, Spline, Undo2, X } from 'lucide-react'
+import { Check, Hand, Loader2, Minus, RotateCw, Spline, Undo2, X } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { IconButton } from '@/components/ui/IconButton'
 import { formatArea, formatLength, t, translations } from '@/lib/i18n'
@@ -19,16 +19,21 @@ export type Trace = {
   planned: boolean
   form: ElementForm | null
   follow: boolean | null
+  /** The side it faces, degrees from north; null for what has no front. */
+  heading: number | null
   state: ShapeState | null
   contour: WaterSketch | null
 }
 
-export function TraceCard({ trace, touch, saving, onForm, onFollow, onBack, onRemovePoint, onFinish, onCancel }: {
+const SIDES = ['n', 'ne', 'e', 'se', 's', 'sw', 'w', 'nw'] as const
+
+export function TraceCard({ trace, touch, saving, onForm, onFollow, onTurn, onBack, onRemovePoint, onFinish, onCancel }: {
   trace: Trace
   touch: boolean
   saving: boolean
   onForm: (form: ElementForm) => void
   onFollow: (follow: boolean) => void
+  onTurn: () => void
   onBack: () => void
   onRemovePoint: () => void
   onFinish: () => void
@@ -73,6 +78,12 @@ export function TraceCard({ trace, touch, saving, onForm, onFollow, onBack, onRe
             {follow ? <Hand className="h-4 w-4" aria-hidden /> : <Spline className="h-4 w-4" aria-hidden />}
             {t(follow ? 'relief.contour.freehand' : 'relief.contour.follow')}
           </Button>
+        )}
+        {trace.heading != null && (
+          <>
+            <Button size="sm" variant="secondary" onClick={onTurn}><RotateCw className="h-4 w-4" aria-hidden />{t('relief.elements.turn')}</Button>
+            <span>{t('relief.elements.turned', { side: t(`relief.page.compass.towards.${SIDES[Math.round(trace.heading / 45) % 8]}`) })}</span>
+          </>
         )}
         {(state?.canUndo || contour?.anchor) && (
           <Button size="sm" variant="secondary" onClick={onBack}>

@@ -46,7 +46,7 @@ import {
 import { withoutSteps } from './steps.ts'
 import { fenceRuns } from './fences.ts'
 import { figureSpots } from './figures.ts'
-import { furnishings } from './furnishings.ts'
+import { fixtures, ribbons } from './fixtures.ts'
 import { onPontoon, pontoons, type Pontoon } from './pontoons.ts'
 import { daylightWindow, shadowMask, sunHours, sunPosition, zonedTime, type SunPosition } from './sun.ts'
 import type { LandcoverClassData, SoilModel, TerrainGridData } from '@/types/relief'
@@ -1440,7 +1440,8 @@ export class ReliefController {
       return under ? Math.max(ground, under.level + under.pontoon.rise / (this.view.exaggeration || 1)) : ground
     }
     this.scene.setFigures(figureSpots(this.meta, features), standingAt)
-    this.scene.setFurnishings(furnishings(this.meta, features), standingAt)
+    this.scene.setFurnishings(fixtures(this.meta, features), standingAt)
+    this.scene.setRibbons(ribbons(this.meta, features))
     this.scene.showFences(this.view.features)
   }
 
@@ -2329,7 +2330,7 @@ export class ReliefController {
     this.scene?.holdCamera(false)
     this.scene?.setSketch(null)
     this.scene?.setHandles(null)
-    this.ghostAt = null
+    this.ghost = null
     this.placeGhost()
   }
 
@@ -2451,24 +2452,36 @@ export class ReliefController {
         ...points.map((p, i) => ({ ...lift(p), color, size: i === picked ? 17 : 11 })),
         ...(drawing ? [] : tool.midpoints.map((p) => ({ ...lift(p), color: GUIDE_COLOR, size: 6 }))),
       ])
-      this.ghostAt = tool.shape === 'point' ? points[0] ?? null : null
       this.placeGhost()
     }
     return this.shapeState()
   }
 
-  /** The model of the element carried by the pointer, and where it stands. */
+  /** The element being drawn or moved: its model follows the shape. */
   private ghost: { kind: string; properties: Record<string, unknown> } | null = null
-  private ghostAt: XY | null = null
+  private ghostFrame = 0
 
   setGhostElement(element: { kind: string; properties: Record<string, unknown> } | null) {
     this.ghost = element
     this.placeGhost()
   }
 
+  /** Once per image at most: a pointer moves faster than that. */
   private placeGhost() {
-    void this.ghost
-    void this.ghostAt
+    if (this.ghostFrame) return
+    this.ghostFrame = requestAnimationFrame(() => {
+      this.ghostFrame = 0
+      const session = this.shape
+      if (this.disposed || !this.scene || !this.full) return
+      const tool = session?.tool
+      const points = tool instanceof DrawTool ? tool.trace : tool?.points
+      const enough = tool && points && points.length >= (tool.shape === 'point' ? 1 : tool.shape === 'linestring' ? 2 : 3)
+      if (!this.ghost || !enough) return this.scene.setGhostFurnishings(null)
+      const geometry = geometryOf(tool.shape, points, (p) => toLngLat(this.meta, p), [])
+      const feature = { geometry, properties: { ...this.ghost.properties, kind: this.ghost.kind } }
+      const terrain = this.nivaTerrain()
+      this.scene.setGhostFurnishings(fixtures(this.meta, [feature]), (x, y) => terrain.height(x, y))
+    })
   }
 
   /** The element whose sheet is open, outlined on the terrain; null for none. */

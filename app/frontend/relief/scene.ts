@@ -283,6 +283,10 @@ export class ReliefScene {
   private figures: FigureLayer | null = null
   /** The library's elements that stand: benches, yurts, steps… */
   private furnishings: FurnishingLayer | null = null
+  /** The model carried by the pointer, before it is set down. */
+  private ghostFurnishing: FurnishingLayer | null = null
+  /** The paths, tracks and rivers drawn on the map. */
+  private ribbons: RoadLayer | null = null
   /** The X-ray view: trees, people, fences and buildings see-through, in their colours. */
   private xray = false
   /** The AI's drafts, as ghosts, and the index in the list given to `setPlants` of each plant of both layers. */
@@ -693,6 +697,7 @@ ${OVERLAY_MIX}`)
     this.pontoons?.place(frame)
     this.figures?.place(frame)
     this.furnishings?.place(frame)
+    this.ghostFurnishing?.place(frame)
   }
 
   // ---- The fences drawn on the map ----------------------------------------------
@@ -746,6 +751,7 @@ ${OVERLAY_MIX}`)
     if (this.pontoons) this.pontoons.group.visible = on
     if (this.figures) this.figures.group.visible = on
     if (this.furnishings) this.furnishings.group.visible = on
+    this.revealRibbons()
   }
 
   // ---- The ponds' still water, and the pontoons ----------------------------------
@@ -822,6 +828,46 @@ ${OVERLAY_MIX}`)
     this.scene.add(layer.group)
     this.placePlants()
     if (this.xray) this.applyXray()
+  }
+
+  /** The model of an element not set down yet, see-through; null removes it. */
+  setGhostFurnishings(items: readonly Furnishing[] | null, groundAt?: (x: number, y: number) => number) {
+    if (this.ghostFurnishing) {
+      this.scene.remove(this.ghostFurnishing.group)
+      this.ghostFurnishing.dispose()
+      this.ghostFurnishing = null
+    }
+    if (!items?.length || !groundAt) return
+    const layer = new FurnishingLayer(items, groundAt)
+    if (layer.empty) return layer.dispose()
+    for (const material of layer.allMaterials()) {
+      material.transparent = true
+      material.opacity = 0.72
+    }
+    this.ghostFurnishing = layer
+    this.scene.add(layer.group)
+    const g = this.grid
+    layer.place({ x0: ((g.cols - 1) * g.cellSize) / 2, z0: ((g.rows - 1) * g.cellSize) / 2, zBase: g.zBase, exaggeration: this.exaggeration })
+  }
+
+  /** The paths, tracks and rivers drawn on the map, laid on the ground; null or none removes them. */
+  setRibbons(roads: readonly Road[] | null) {
+    if (this.ribbons) {
+      this.world.remove(this.ribbons.mesh)
+      this.ribbons.dispose()
+      this.ribbons = null
+    }
+    if (!roads?.length) return
+    this.ribbons = new RoadLayer(roads, this.size, this.uniforms)
+    // Over the roads around the map.
+    this.ribbons.mesh.renderOrder = -9
+    this.world.add(this.ribbons.mesh)
+    this.ribbons.place((x, y) => this.roadGround(x, y), this.exaggeration)
+    this.revealRibbons()
+  }
+
+  private revealRibbons() {
+    if (this.ribbons) this.ribbons.mesh.visible = this.fencesOn && this.terrain.visible
   }
 
   /** The map element (its id) standing under a pointer, or null. */
@@ -1294,11 +1340,13 @@ ${OVERLAY_MIX}`)
   private revealRoads() {
     const on = this.roadsOn && this.terrain.visible
     if (this.roads) this.roads.mesh.visible = on
+    this.revealRibbons()
     if (this.cars) this.cars.group.visible = on && this.carsOn
   }
 
   private placeRoads() {
     this.roads?.place((x, y) => this.roadGround(x, y), this.exaggeration)
+    this.ribbons?.place((x, y) => this.roadGround(x, y), this.exaggeration)
   }
 
   /** The height of the ground a road lies on (above `zBase`): the drawn triangles themselves, so that it never sinks into them. */
@@ -2427,6 +2475,8 @@ ${OVERLAY_MIX}`)
     this.setPontoons(null)
     this.setFigures(null)
     this.setFurnishings(null)
+    this.setGhostFurnishings(null)
+    this.setRibbons(null)
     this.setGhostPlant(null)
     this.setSketch(null)
     this.setHandles(null)

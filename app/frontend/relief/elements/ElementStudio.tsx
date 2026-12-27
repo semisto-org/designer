@@ -7,6 +7,7 @@
 // the page hands it the pointer while something is being drawn.
 
 import { router } from '@inertiajs/react'
+import clsx from 'clsx'
 import type { Geometry } from 'geojson'
 import type { Map as MapLibreMap } from 'maplibre-gl'
 import { useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref, type RefObject } from 'react'
@@ -14,7 +15,9 @@ import { toast } from '@/components/ui/toast'
 import { api, ApiError } from '@/lib/api'
 import { t } from '@/lib/i18n'
 import { drawShapeFor, elementFor, featureColor, layerColor } from '@/map/drawing/catalog'
-import { ElementPicker, rememberRecent } from '@/map/drawing/ElementPicker'
+import { ElementPicker } from '@/map/drawing/ElementPicker'
+import { headingOf } from '@/map/drawing/footprint'
+import { rememberRecent } from '@/map/drawing/recent'
 import { saveFeature } from '@/map/drawing/save'
 import { featureName } from '@/map/earthworks/model'
 import { EditorContext, type Editor, type FeaturePatch, type NewFeature, type NotifyAction, type SavedFeature } from '@/map/editor/EditorContext'
@@ -62,11 +65,14 @@ type Props = {
   onRequest: (request: StudioRequest) => void
   /** Something starts to be drawn: the other tools of the view are put down. */
   onDrawing: () => void
+  /** Whether the pointer is held by a drawing: the page keeps its other buttons away. */
+  onBusy: (busy: boolean) => void
   /** « Planter » in the library: the palette's plants have their own tool here. */
   onPlants: () => void
 }
 
-type Drawn = { geometry: Geometry; level: number | null }
+/** `heading`: the side a point element was turned to while it was carried. */
+type Drawn = { geometry: Geometry; level: number | null; heading?: number | null }
 
 export default function ElementStudio(props: Props) {
   const { ref, controller, map, entitlements, canEdit, touch, features, mode, request, onRequest } = props
@@ -77,6 +83,8 @@ export default function ElementStudio(props: Props) {
   const traceRef = useRef(trace)
   traceRef.current = trace
   const [saving, setSaving] = useState(false)
+  /** The element in hand, whose model follows the shape; `turn` faces it elsewhere. */
+  const held = useRef<{ kind: string; properties: Record<string, unknown> } | null>(null)
   const settle = useRef<((drawn: Drawn | null) => void) | null>(null)
   // Another shape or « Suivre la courbe » chosen while drawing: start again with it.
   const again = useRef<{ form: ElementForm | null; follow: boolean | null } | null>(null)
@@ -111,13 +119,14 @@ export default function ElementStudio(props: Props) {
     controller.current?.stopShaping()
     controller.current?.setWaterTool(null)
     controller.current?.setGhostElement(null)
+    held.current = null
     setTrace(null)
     resolve(drawn)
   }
 
   function finish() {
     const geometry = controller.current?.shapeGeometry()
-    if (geometry) end({ geometry, level: null })
+    if (geometry) end({ geometry, level: null, heading: traceRef.current?.heading })
   }
 
   const update = (state: ShapeState | null | undefined) => { if (state) setTrace((current) => (current ? { ...current, state } : current)) }
@@ -127,6 +136,20 @@ export default function ElementStudio(props: Props) {
     if (!traceRef.current?.follow) return update(c?.shapeBack())
     c?.resetWaterTool()
     setTrace((current) => (current ? { ...current, contour: null } : current))
+  }
+
+  function hold(kind: string, properties: Record<string, unknown>) {
+    held.current = { kind, properties }
+    controller.current?.setGhostElement(held.current)
+  }
+
+  /** One eighth of a turn, clockwise. */
+  function turn() {
+    const inHand = held.current
+    if (!inHand || traceRef.current?.heading == null) return
+    const heading = (headingOf(inHand.properties) + 45) % 360
+    hold(inHand.kind, { ...inHand.properties, rotation_deg: heading })
+    setTrace((current) => (current ? { ...current, heading } : current))
   }
 
   useImperativeHandle(ref, () => {
@@ -170,6 +193,25 @@ export default function ElementStudio(props: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  /** What the library does not have: a plain marker with the name typed. */
+  async function drawFree(name: string, planned: boolean) {
+    onRequest(null)
+    const waiting = onTerrain((c) => c.startDrawing('point', layerColor(planned ? 'structures' : 'existing')), { spec: null, name, planned, form: null, follow: null, heading: null })
+    hold('point', {})
+    const drawn = await waiting
+    if (!drawn) return onRequest({ step: 'choose' })
+    try {
+      const feature = await editorRef.current.createFeature({
+        layer: planned ? 'structures' : 'existing', kind: 'point', geometry: drawn.geometry, name: name.slice(0, 120), properties: { traced_in: '3d', ...(planned ? { planned: true } : {}) },
+      })
+      onRequest({ step: 'sheet', id: feature.properties.id })
+      notify(t(planned ? 'relief.elements.created_planned' : 'relief.elements.created', { name }))
+    } catch (error) {
+      notify((error as Error).message, 'error')
+      onRequest({ step: 'choose' })
+    }
+  }
+
   async function drawElement(spec: ElementSpec, planned: boolean) {
     rememberRecent(spec.kind)
     onRequest(null)
@@ -177,14 +219,15 @@ export default function ElementStudio(props: Props) {
     // A swale or a keyline belongs on the contour, as on the map.
     let follow: boolean | null = spec.contour ? spec.kind === 'swale' || spec.kind === 'keyline' : null
     let drawn: Drawn | null
+    const turns = spec.fields.some((field) => field.key === 'rotation_deg')
     for (;;) {
       again.current = null
-      const properties = { ...spec.defaults, ...form?.properties }
+      const properties: Record<string, unknown> = { ...spec.defaults, ...form?.properties }
       const shape = drawShapeFor(form?.geometry ?? spec.geometries[0])
       const waiting = onTerrain((c) => c.startDrawing(shape === 'point' ? 'point' : shape === 'polygon' ? 'polygon' : 'linestring', spec.color), {
-        spec, name: t(`editor.kinds.${spec.kind}`), planned, form, follow,
+        spec, name: t(`editor.kinds.${spec.kind}`), planned, form, follow, heading: turns && shape === 'point' ? headingOf(properties) : null,
       })
-      if (!follow && shape === 'point') controller.current?.setGhostElement({ kind: spec.kind, properties })
+      if (!follow) hold(spec.kind, properties)
       drawn = await waiting
       const next = again.current as { form: ElementForm | null; follow: boolean | null } | null
       if (!next) break
@@ -197,6 +240,7 @@ export default function ElementStudio(props: Props) {
         layer: spec.layer, kind: spec.kind, geometry: drawn.geometry,
         properties: {
           ...spec.defaults, ...form?.properties, ...(planned ? { planned: true } : {}), traced_in: '3d',
+          ...(drawn.heading != null ? { rotation_deg: drawn.heading } : {}),
           ...(drawn.level != null ? { contour_level_m: Math.round(drawn.level * 100) / 100 } : {}),
         },
       })
@@ -219,9 +263,9 @@ export default function ElementStudio(props: Props) {
     if (!feature) return
     const spec = elementFor(feature.properties.kind)
     const waiting = onTerrain((c) => c.startReshaping(feature.geometry, featureColor(feature), whole), {
-      spec, name: featureName(feature), planned: false, form: null, follow: null,
+      spec, name: featureName(feature), planned: false, form: null, follow: null, heading: null,
     })
-    if (feature.geometry.type === 'Point') controller.current?.setGhostElement({ kind: feature.properties.kind, properties: feature.properties })
+    hold(feature.properties.kind, { ...feature.properties })
     const drawn = await waiting
     if (drawn && JSON.stringify(drawn.geometry) !== JSON.stringify(feature.geometry)) {
       setSaving(true)
@@ -322,13 +366,13 @@ export default function ElementStudio(props: Props) {
     async draw(shape) {
       const kind = shape === 'polygon' ? 'polygon' : shape === 'point' ? 'point' : 'linestring'
       const drawn = await onTerrain((c) => c.startDrawing(kind, open ? featureColor(open) : layerColor('drawings')), {
-        spec: null, name: open ? featureName(open) : '', planned: false, form: null, follow: null,
+        spec: null, name: open ? featureName(open) : '', planned: false, form: null, follow: null, heading: null,
       })
       return drawn?.geometry ?? null
     },
     async editGeometry(geometry) {
       const drawn = await onTerrain((c) => c.startReshaping(geometry, open ? featureColor(open) : layerColor('drawings')), {
-        spec: null, name: open ? featureName(open) : '', planned: false, form: null, follow: null,
+        spec: null, name: open ? featureName(open) : '', planned: false, form: null, follow: null, heading: null,
       })
       return drawn?.geometry ?? null
     },
@@ -360,6 +404,8 @@ export default function ElementStudio(props: Props) {
     } else if (event.key === 'Escape') {
       if (settle.current) end(null)
       else if (request) onRequest(null)
+    } else if (settle.current && event.key.toLowerCase() === 'r' && !event.metaKey && !event.ctrlKey && !event.altKey) {
+      turn()
     } else if (settle.current && event.key === 'Enter') {
       event.preventDefault()
       finish()
@@ -382,6 +428,23 @@ export default function ElementStudio(props: Props) {
     controller.current?.setMarked(trace ? null : openId)
   }, [controller, openId, trace, features])
 
+  const { onBusy } = props
+  const busy = trace != null
+  useEffect(() => onBusy(busy), [onBusy, busy])
+
+  // The element of the sheet is gone (« Annuler », a teammate): so is its sheet.
+  const missing = openId != null && !open && !busy
+  useEffect(() => { if (missing) latest.current.onRequest(null) }, [missing])
+
+  // On a phone the tap that opened the sheet ends in a click, right where its buttons just came up.
+  const [armed, setArmed] = useState(false)
+  useEffect(() => {
+    setArmed(false)
+    if (openId == null) return
+    const timer = setTimeout(() => setArmed(true), 350)
+    return () => clearTimeout(timer)
+  }, [openId])
+
   const another = open && elementFor(open.properties.kind)
 
   return (
@@ -393,6 +456,7 @@ export default function ElementStudio(props: Props) {
           saving={saving}
           onForm={(form) => restart(form, trace.follow)}
           onFollow={(follow) => restart(trace.form, follow)}
+          onTurn={turn}
           onBack={stepBack}
           onRemovePoint={() => update(controller.current?.shapeRemovePoint())}
           onFinish={finish}
@@ -400,15 +464,15 @@ export default function ElementStudio(props: Props) {
         />
       )}
       {!trace && request?.step === 'choose' && (
-        <div className="absolute inset-x-3 top-3 z-30 sm:inset-x-auto sm:left-1/2 sm:w-[30rem] sm:-translate-x-1/2">
-          <ElementPicker onPick={(spec, planned) => void drawElement(spec, planned)} onClose={() => onRequest(null)} />
+        <div className="absolute inset-x-3 top-3 z-30 sm:inset-x-auto sm:left-1/2 sm:w-[min(46rem,calc(100%-1.5rem))] sm:-translate-x-1/2">
+          <ElementPicker onPick={(spec, planned) => void drawElement(spec, planned)} onPickFree={(name, planned) => void drawFree(name, planned)} onClose={() => onRequest(null)} />
         </div>
       )}
       {/* Kept while one draws: a section that asked for a shape waits for it. */}
       {open && (
         <div
           hidden={trace != null}
-          className={trace ? undefined : 'absolute inset-x-0 bottom-0 z-30 flex h-[62dvh] flex-col overflow-hidden rounded-t-2xl border-t border-loam-200 bg-white shadow-2xl sm:inset-x-auto sm:bottom-3 sm:right-3 sm:top-3 sm:h-auto sm:w-[23rem] sm:rounded-2xl sm:border'}
+          className={trace ? undefined : clsx(!armed && 'pointer-events-none', 'absolute inset-x-0 bottom-0 z-30 flex h-[62dvh] flex-col overflow-hidden rounded-t-2xl border-t border-loam-200 bg-white shadow-2xl sm:inset-x-auto sm:bottom-3 sm:right-3 sm:top-3 sm:h-auto sm:w-[23rem] sm:rounded-2xl sm:border')}
         >
           <ElementSheet
             key={open.properties.id}
