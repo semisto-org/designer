@@ -45,6 +45,8 @@ import { installToneCurve } from './toneCurve.ts'
 import { PlantLayer } from './plantModels.ts'
 import { FenceLayer } from './fenceModels.ts'
 import type { FenceRun } from './fences.ts'
+import { PontoonLayer, type PlacedPontoon } from './pontoonModels.ts'
+import { StillWater, type StillPond } from './stillWater.ts'
 import { FigureLayer } from './figureModels.ts'
 import type { FigureSpot } from './figures.ts'
 import { RenderLoop } from './renderLoop.ts'
@@ -257,6 +259,10 @@ export class ReliefScene {
   /** The fences drawn on the map, and whether the drawn elements are shown. */
   private fences: FenceLayer | null = null
   private fencesOn = true
+  /** The ponds' water while no rain plays. */
+  private stillWater: StillWater | null = null
+  /** The pontoons drawn on the map. */
+  private pontoons: PontoonLayer | null = null
   /** The silhouettes set down for scale. */
   private figures: FigureLayer | null = null
   /** The X-ray view: trees, people, fences and buildings see-through, in their colours. */
@@ -663,6 +669,8 @@ ${OVERLAY_MIX}`)
     const frame = { x0: ((g.cols - 1) * g.cellSize) / 2, z0: ((g.rows - 1) * g.cellSize) / 2, zBase: g.zBase, exaggeration: this.exaggeration }
     for (const layer of this.plantLayers()) layer.place(frame)
     this.fences?.place(frame)
+    this.stillWater?.place(frame)
+    this.pontoons?.place(frame)
     this.figures?.place(frame)
   }
 
@@ -704,6 +712,7 @@ ${OVERLAY_MIX}`)
     const materials: THREE.Material[] = []
     for (const layer of [this.plants, this.draftPlants]) if (layer) materials.push(...layer.materials())
     if (this.fences) materials.push(...this.fences.allMaterials())
+    if (this.pontoons) materials.push(...this.pontoons.allMaterials())
     if (this.figures) materials.push(...this.figures.allMaterials())
     if (this.buildings) materials.push(...this.buildings.material)
     for (const material of materials) seeThrough(material, this.xray)
@@ -712,7 +721,38 @@ ${OVERLAY_MIX}`)
   showFences(on: boolean) {
     this.fencesOn = on
     if (this.fences) this.fences.group.visible = on
+    if (this.pontoons) this.pontoons.group.visible = on
     if (this.figures) this.figures.group.visible = on
+  }
+
+  // ---- The ponds' still water, and the pontoons ----------------------------------
+
+  /** The ponds, full, as flat sheets of water; null or none removes them. */
+  setStillWater(ponds: readonly StillPond[] | null) {
+    if (this.stillWater) {
+      this.scene.remove(this.stillWater.group)
+      this.stillWater.dispose()
+      this.stillWater = null
+    }
+    if (!ponds?.length) return
+    this.stillWater = new StillWater(ponds)
+    this.scene.add(this.stillWater.group)
+    this.placePlants()
+  }
+
+  /** The pontoons, each at its water's level, on the bed given by `groundAt`; null or none removes them. */
+  setPontoons(placed: readonly PlacedPontoon[] | null, groundAt?: (x: number, y: number) => number) {
+    if (this.pontoons) {
+      this.scene.remove(this.pontoons.group)
+      this.pontoons.dispose()
+      this.pontoons = null
+    }
+    if (!placed?.length || !groundAt) return
+    this.pontoons = new PontoonLayer(placed, groundAt)
+    this.pontoons.group.visible = this.fencesOn
+    this.scene.add(this.pontoons.group)
+    this.placePlants()
+    if (this.xray) this.applyXray()
   }
 
   // ---- The silhouettes set down for scale ------------------------------------------
@@ -2276,6 +2316,8 @@ ${OVERLAY_MIX}`)
     this.setPlants(null)
     this.living.dispose()
     this.setFences(null)
+    this.setStillWater(null)
+    this.setPontoons(null)
     this.setFigures(null)
     this.setGhostPlant(null)
     this.setSketch(null)
