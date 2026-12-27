@@ -1,7 +1,7 @@
 import raw from '../../../../config/map_elements.yml'
 import type { DrawShape } from '@/map/editor/draw'
 import type { FeatureLayer, MapFeature } from '@/types'
-import type { ElementGeometry, ElementLayer, ElementSpec } from '@/types/drawing'
+import type { ElementFamily, ElementGeometry, ElementLayer, ElementSpec } from '@/types/drawing'
 
 type RawElement = Omit<ElementSpec, 'kind' | 'layer' | 'geometries' | 'defaults' | 'fields' | 'computed' | 'pickable'> & {
   geometry: ElementGeometry | ElementGeometry[]
@@ -10,7 +10,7 @@ type RawElement = Omit<ElementSpec, 'kind' | 'layer' | 'geometries' | 'defaults'
   computed?: string[]
   pickable?: boolean
 }
-type RawCatalog = { layers: Record<string, { color: string; groups?: string[]; elements: Record<string, RawElement> }> }
+type RawCatalog = { families: { key: string; icon: string; from: string[] }[]; layers: Record<string, { color: string; groups?: string[]; elements: Record<string, RawElement> }> }
 
 /** The element library, shared with the server (MapElements). */
 export const ELEMENT_LAYERS: ElementLayer[] = Object.entries((raw as unknown as RawCatalog).layers).map(([layer, config]) => ({
@@ -32,6 +32,23 @@ export const ELEMENT_LAYERS: ElementLayer[] = Object.entries((raw as unknown as 
 export const ELEMENTS: Record<string, ElementSpec> = Object.fromEntries(
   ELEMENT_LAYERS.flatMap((l) => l.elements).map((e) => [e.kind, e]),
 )
+
+/** A layer's elements under its groups, in their order, then those without one. */
+function sectionsOf(layer: ElementLayer): ElementFamily['sections'] {
+  const known = layer.groups.map((group) => ({ layer: layer.layer, group: group as string | null, specs: layer.elements.filter((e) => e.group === group) }))
+  const loose = layer.elements.filter((e) => !e.group || !layer.groups.includes(e.group))
+  return [...known, { layer: layer.layer, group: null, specs: loose }].filter((section) => section.specs.length)
+}
+
+/** The library's families (« L'eau », « Se poser et jouer »…): whole layers, or some groups of one. */
+export const ELEMENT_FAMILIES: ElementFamily[] = (raw as unknown as RawCatalog).families.map(({ key, icon, from }) => {
+  const sections = from.flatMap((source) => {
+    const [name, group] = source.split('.')
+    const layer = ELEMENT_LAYERS.find((l) => l.layer === name)
+    return layer ? sectionsOf(layer).filter((section) => !group || section.group === group) : []
+  })
+  return { key, icon, color: ELEMENT_LAYERS.find((l) => l.layer === sections[0]?.layer)?.color ?? '#6e6355', sections }
+})
 
 /** Generic shapes of the editor shell, editable like library elements. */
 export const GENERIC_KINDS = ['zone', 'line', 'point', 'bubble']

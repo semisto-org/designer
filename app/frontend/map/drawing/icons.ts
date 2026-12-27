@@ -61,6 +61,29 @@ import { __iconData as warehouse } from 'lucide-react/dist/esm/icons/warehouse.m
 import { __iconData as waves } from 'lucide-react/dist/esm/icons/waves-horizontal.mjs'
 import { __iconData as wavesArrowUp } from 'lucide-react/dist/esm/icons/waves-arrow-up.mjs'
 import { __iconData as wind } from 'lucide-react/dist/esm/icons/wind.mjs'
+import { __iconData as toilet } from 'lucide-react/dist/esm/icons/toilet.mjs'
+import { __iconData as caravan } from 'lucide-react/dist/esm/icons/caravan.mjs'
+import { __iconData as tentTree } from 'lucide-react/dist/esm/icons/tent-tree.mjs'
+import { __iconData as solarPanel } from 'lucide-react/dist/esm/icons/solar-panel.mjs'
+import { __iconData as panelTop } from 'lucide-react/dist/esm/icons/panel-top.mjs'
+import { __iconData as snail } from 'lucide-react/dist/esm/icons/snail.mjs'
+import { __iconData as shovel } from 'lucide-react/dist/esm/icons/shovel.mjs'
+import { __iconData as axe } from 'lucide-react/dist/esm/icons/axe.mjs'
+import { __iconData as utensils } from 'lucide-react/dist/esm/icons/utensils.mjs'
+import { __iconData as flameKindling } from 'lucide-react/dist/esm/icons/flame-kindling.mjs'
+import { __iconData as cookingPot } from 'lucide-react/dist/esm/icons/cooking-pot.mjs'
+import { __iconData as users } from 'lucide-react/dist/esm/icons/users.mjs'
+import { __iconData as disc3 } from 'lucide-react/dist/esm/icons/disc-3.mjs'
+import { __iconData as birdhouse } from 'lucide-react/dist/esm/icons/birdhouse.mjs'
+import { __iconData as bug } from 'lucide-react/dist/esm/icons/bug.mjs'
+import { __iconData as bird } from 'lucide-react/dist/esm/icons/bird.mjs'
+import { __iconData as glassWater } from 'lucide-react/dist/esm/icons/glass-water.mjs'
+import { __iconData as wheat } from 'lucide-react/dist/esm/icons/wheat.mjs'
+import { __iconData as stone } from 'lucide-react/dist/esm/icons/stone.mjs'
+import { __iconData as milestone } from 'lucide-react/dist/esm/icons/milestone.mjs'
+import { __iconData as bridge } from 'lucide-react/dist/esm/icons/bridge.mjs'
+import { __iconData as bike } from 'lucide-react/dist/esm/icons/bike.mjs'
+import { __iconData as signpost } from 'lucide-react/dist/esm/icons/signpost.mjs'
 import { __iconData as zap } from 'lucide-react/dist/esm/icons/zap.mjs'
 
 // Icons of the element library (config/map_elements.yml `icon`), as raw
@@ -81,7 +104,47 @@ const pontoon: LucideIconData = {
   ],
 }
 
+const own = (name: string, paths: string[]): LucideIconData => ({ name, size: 24, node: paths.map((d, i) => ['path', { d, key: `${name}-${i}` }]) })
+const stairs = own('stairs', ['M3 20h4.5v-4H12v-4h4.5V8H21V4'])
+const bench = own('bench', ['M3 6h18', 'M3 10h18', 'M2 14h20', 'M5 6v8', 'M19 6v8', 'M5 14v5', 'M19 14v5'])
+const woodPile = own('wood-pile', ['M8.5 8a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0', 'M4.5 15.5a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0', 'M12.5 15.5a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0', 'M2 21h20'])
+const swing = own('swing', ['M4 4h16', 'M4 4 2 21', 'M20 4l2 17', 'M9 4v11', 'M15 4v11', 'M7.5 15h9'])
+const wheel = (x: number) => `M${x - 2} 19a2 2 0 1 0 4 0a2 2 0 1 0-4 0`
+const tinyHouse = own('tiny-house', ['M2 10 12 3l10 7', 'M4 9v8h16V9', 'M13 17v-5h3v5', 'M7 11h3v3H7z', wheel(8), wheel(16)])
+const livingWagon = own('living-wagon', ['M2 8c2-5 18-5 20 0z', 'M4 8v9h16V8', 'M13 17v-6h3v6', 'M7 11h3v3H7z', wheel(7), wheel(17)])
+const mobileHome = own('mobile-home', ['M1 9l3-3h16l3 3z', 'M2 9v9h20V9', 'M5 12h4v3H5z', 'M11 18v-6h3v6', 'M17 12h2v3h-2z', 'M5 18v2', 'M19 18v2'])
+
 const ICON_DATA: Record<string, LucideIconData> = {
+  'stairs': stairs,
+  'bench': bench,
+  'swing': swing,
+  'toilet': toilet,
+  'tent-tree': tentTree,
+  'caravan': caravan,
+  'tiny-house': tinyHouse,
+  'living-wagon': livingWagon,
+  'mobile-home': mobileHome,
+  'solar-panel': solarPanel,
+  'panel-top': panelTop,
+  'snail': snail,
+  'shovel': shovel,
+  'axe': axe,
+  'utensils': utensils,
+  'flame-kindling': flameKindling,
+  'cooking-pot': cookingPot,
+  'users': users,
+  'disc-3': disc3,
+  'birdhouse': birdhouse,
+  'bug': bug,
+  'bird': bird,
+  'glass-water': glassWater,
+  'wheat': wheat,
+  'stone': stone,
+  'wood-pile': woodPile,
+  'milestone': milestone,
+  'bridge': bridge,
+  'bike': bike,
+  'signpost': signpost,
   'armchair': armchair,
   'archive': archive,
   'arrow-down-to-line': arrowDownToLine,

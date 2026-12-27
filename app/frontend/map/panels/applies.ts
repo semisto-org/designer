@@ -53,8 +53,8 @@ export function appliesToCatchment(feature: MapFeature): boolean {
   return CATCHMENT_KINDS.includes(feature.properties.kind) && feature.properties.status !== 'rejected'
 }
 
-/** Water elements: what they are for, when to use them, an example (map/drawing/ElementGuide). */
-export const appliesToElementGuide = (feature: MapFeature) => feature.properties.layer === 'water' && feature.properties.status !== 'rejected'
+/** What an element is for, when to use it, an example (map/drawing/ElementGuide, which shows nothing without a guide). */
+export const appliesToElementGuide = (feature: MapFeature) => elementFor(feature.properties.kind) != null && feature.properties.status !== 'rejected'
 
 /** Ponds, basins, wetlands and dry ponds drawn as an outline: where they overflow. */
 export const appliesToOverflow = (feature: MapFeature) =>

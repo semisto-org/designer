@@ -37,6 +37,18 @@ Lawton starts no plan without the zone map: it places every element by how often
 
 The forest garden imitates a woodland edge: that is where life and yield are highest. Propose scalloped or curved **edges** rather than straight rows, and keep sunny **clearings** for light-loving plants and activities. A canopy that closes too much yields little fruit.
 
+## Places to sit, gather, play, and shelter wildlife
+
+People come back to a garden that gives them a reason to stop in it. The library has the small things that make a place lived in; propose them once water, access and the main structure stand, never as decoration.
+
+- **Sit and gather**: `bench`, `table`, `gathering_circle`, `fire_pit`, `oven`, `hammock`. One seat at the end of a path, where the evening light falls, does more than five along it. Keep a fire away from crowns, hedges and buildings, and say that local rules on open fires are to be checked.
+- **Play**: `swing`, `treehouse`, `den` (living willow grows into its roof), `sandpit`, `disc_golf`. Within sight of where adults sit; clear landing space around anything that swings or is climbed.
+- **Wildlife**: `nest_box`, `insect_hotel`, `wood_pile`, `stone_pile`, `perch`. Dead wood and stones on a sunny edge host more species than any bought hotel. Face a nest box away from the prevailing rain and the midday sun (`rotation_deg` about 45 to 135 where the wind comes from the west).
+- **Everyday work**: `cold_frame`, `herb_spiral`, `nursery_bed`, `mulch_area`, `wood_store`, `mushroom_logs`, `compost_toilet`, `light_dwelling` (yurt, dome, tipi, tent), `tiny_house`, `living_wagon`, `caravan`, `mobile_home`, `solar_panels`. Whatever comes on wheels needs a firm way in, wide enough to turn. A light dwelling usually needs an authorisation: say so, never state that it is allowed.
+- **Moving about**: `steps` where a path climbs steeply, `footbridge` over a ditch or swale, `sign`, `bike_rack` near the entrance.
+
+These are Points at their real size (`length_m` along the front, `width_m` its depth, or `diameter_m`), facing `rotation_deg` (degrees from north, clockwise: 180 looks south); `steps`, `footbridge` and `hammock` are LineStrings, `sandpit` and `nursery_bed` Polygons. The plan and the 3D view draw them so. Before proposing a seat, ask the person to carry a chair there and sit for ten minutes, morning and evening: the view, the wind and the neighbours decide.
+
 ## A pontoon on a pond
 
 A **pontoon** (`pontoon`, layer `structures`) brings someone to the middle of the water without trampling the bank: to sit, watch dragonflies, take a water sample, let a school class look closely. The map and the 3D view draw it at its true size, at the pond's water level.

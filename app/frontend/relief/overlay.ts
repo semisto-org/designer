@@ -4,6 +4,7 @@
 // flow axes and depressions at the grid's resolution, then the map's
 // features (and its boundary) as vectors on top.
 
+import { standsInRelief } from './furnishings.ts'
 import type { Feature, Geometry, Position } from 'geojson'
 import { axisColor } from './colors.ts'
 import { displayGeometry } from '../map/zones/zones.ts'
@@ -55,7 +56,7 @@ export function drainageImage(drainage: Pick<Drainage, 'accumulation' | 'depress
   return image
 }
 
-export type OverlayFeature = Feature<Geometry, { color?: unknown; layer?: string; kind?: string; style?: Record<string, unknown> | null; rounded?: unknown; rounding?: unknown } | null>
+export type OverlayFeature = Feature<Geometry, { color?: unknown; layer?: string; kind?: string; status?: string; style?: Record<string, unknown> | null; rounded?: unknown; rounding?: unknown } | null>
 
 /**
  * Draw the overlay: drainage raster (scaled to the canvas), the map's
@@ -98,8 +99,8 @@ export function drawOverlay(
     context.lineCap = 'round'
     for (const feature of features) {
       const props = feature.properties
-      // A silhouette and a pontoon stand in 3D (figureModels.ts, pontoonModels.ts): no mark under them.
-      if (props?.kind === 'scale_figure' || props?.kind === 'pontoon') continue
+      // What stands in 3D (figureModels.ts, pontoonModels.ts, furnishingModels.ts) leaves no mark under it.
+      if (props?.kind === 'scale_figure' || props?.kind === 'pontoon' || (props?.status !== 'draft' && standsInRelief(props?.kind))) continue
       const own = props?.style?.color ?? props?.color
       const color = (typeof own === 'string' && own) || colors[props?.layer ?? ''] || '#fafaf9'
       context.strokeStyle = color

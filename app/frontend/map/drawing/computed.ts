@@ -76,6 +76,15 @@ const FORMULAS: Record<string, (p: Record<string, unknown>, m: { area: number | 
   rain_garden_volume: (p, m) => (m.area != null && num(p.depth_m) != null ? volume(m.area * num(p.depth_m)!) : null),
   raised_bed_soil: (p, m) => (m.area != null && num(p.height_m) != null ? volume(m.area * num(p.height_m)!) : null),
   deck_area: (_p, m) => (m.area ? formatArea(m.area) : null),
+  // A heap settles as a cone.
+  heap_volume: (p) => {
+    const [diameter, height] = [num(p.diameter_m), num(p.height_m)]
+    return diameter && height ? volume((Math.PI * (diameter / 2) ** 2 * height) / 3) : null
+  },
+  stacked_wood: (p) => {
+    const [length, width, height] = [num(p.length_m), num(p.width_m), num(p.height_m)]
+    return length && width && height ? t('drawing.computed.steres', { value: formatNumber(length * width * height) }) : null
+  },
   hedge_plants: (p, m) => {
     const spacing = num(p.spacing_m)
     const rows = num(p.rows)

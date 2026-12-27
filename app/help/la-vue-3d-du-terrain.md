@@ -51,6 +51,8 @@ Les **clôtures** se lèvent selon leur type, noté dans leur fiche : poteaux et
 
 Les **pontons** se lèvent aussi, planche par planche, au niveau de l'eau de leur mare : passerelle, plateforme ou terrasse au bord, avec le bois et le garde-corps de leur fiche. Pose une silhouette dessus pour juger de la place. Tant qu'il ne pleut pas, les mares sont montrées pleines, d'une eau calme ; en vrai, le niveau baisse en été, va voir jusqu'où.
 
+Les **éléments de la bibliothèque** (banc, table, yourte, foyer, escalier, petit pont, nichoir…) se dressent en volume, à la taille et dans le sens notés sur leur fiche, avec leur ombre. Tourne autour, puis va te tenir à la même place dehors : est-ce bien là que tu veux t'asseoir ?
+
 **Vue radiographie** rend transparents les arbres, les clôtures et les bâtiments, en gardant leurs couleurs : on lit les strates derrière une grande couronne, la haie derrière l'abri. Une étape de présentation la garde aussi.
 
 **Silhouettes pour l'échelle.** Dans l'onglet **Vue**, choisis un adulte, un enfant, une classe de 20, un âne, un cheval, un mouton ou une poule, puis **Poser des silhouettes** : chaque clic sur le sol en pose une à sa vraie taille, un clic sur une silhouette la retire. Elles restent sur la carte (calque des notes), dans les étapes de **Présenter** et dans la 3D publiée : un client voit tout de suite qu'un noyer de 15 ans dépasse sa maison. La coupe du terrain montre aussi une personne de 1,75 m.

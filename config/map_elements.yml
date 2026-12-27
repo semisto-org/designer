@@ -35,12 +35,37 @@
 #             terrace does (relief/waterNetwork.ts, WaterLinks::Collection)
 #   forms     the shapes one chooses between while drawing (key, geometry, properties set
 #             on creation), the first proposed (labels: drawing.forms.<kind>.<key>)
+#   footprint rect | disc: a point drawn on the plan at its true size, from its
+#             length_m (along its front) × width_m (its depth), turned to rotation_deg,
+#             or its diameter_m
 #   group     the element's group in the library's picker; a layer's `groups`
 #             gives their order (labels: drawing.groups.<layer>.<group>)
 #
 # Labels are in config/locales/drawing.fr.yml: editor.kinds.<kind>,
 # drawing.fields.<field>, drawing.options.<field>.<option>.
 # Plants and patches (layer "plants") belong to the plants module.
+#
+# `rotation_deg` is the side an element faces: degrees from north, clockwise.
+#
+# The library shows the elements by family, named by what one wants to do.
+# A family gathers whole layers (« water ») or groups of a layer
+# (« structures.gather »); every pickable element belongs to exactly one.
+# Labels: drawing.families.<key>, a sentence under it: drawing.family_hints.<key>;
+# other words an element answers to in the search: drawing.keywords.<kind>.
+families:
+  - { key: water, icon: droplets, from: [water] }
+  - { key: paths, icon: footprints, from: [access] }
+  - { key: gather, icon: armchair, from: [structures.gather, structures.play] }
+  - { key: grow, icon: sprout, from: [structures.garden] }
+  - { key: build, icon: house, from: [structures.buildings] }
+  - { key: edges, icon: fence, from: [structures.boundaries] }
+  - { key: ground, icon: layers, from: [structures.earthworks] }
+  - { key: wildlife, icon: bird, from: [structures.wildlife] }
+  - { key: animals, icon: paw-print, from: [animals] }
+  - { key: networks, icon: plug-zap, from: [networks] }
+  - { key: existing, icon: tree-deciduous, from: [existing] }
+  - { key: notes, icon: sticky-note, from: [notes] }
+
 layers:
   existing:
     color: "#6e6355"
@@ -147,6 +172,33 @@ layers:
           # panel and the « Périmètres de sécurité » layer keep a band of `fire_buffer_m` around it.
           - { key: fire_risk, type: boolean }
           - { key: fire_buffer_m, type: number, unit: m, min: 0, max: 200, step: 1 }
+      rock:
+        geometry: Point
+        group: ground
+        functions: [microclimate, habitat]
+        footprint: disc
+        icon: stone
+        color: "#7d7a72"
+        defaults: { diameter_m: 1.5, height_m: 0.8 }
+        fields:
+          - { key: diameter_m, type: number, unit: m, min: 0.2, max: 20, step: 0.1 }
+          - { key: height_m, type: number, unit: m, min: 0.1, max: 10, step: 0.1 }
+      stump:
+        geometry: Point
+        group: vegetation
+        functions: [habitat]
+        footprint: disc
+        icon: circle-dot
+        color: "#7a5c3e"
+        defaults: { diameter_m: 0.6, height_m: 0.4 }
+        fields:
+          - { key: diameter_m, type: number, unit: m, min: 0.1, max: 4, step: 0.1 }
+          - { key: height_m, type: number, unit: m, min: 0, max: 3, step: 0.1 }
+      boundary_stone:
+        geometry: Point
+        group: ground
+        icon: milestone
+        color: "#8a8577"
 
   water:
     color: "#2b7bb9"
@@ -349,6 +401,7 @@ layers:
           - { key: tank_type, type: select, options: [buried, above_ground, ibc, masonry, self_built] }
           - { key: depth_m, type: number, unit: m, min: 0.2, max: 10, step: 0.1 }
           - { key: above_ground_m, type: number, unit: m, min: 0, max: 30, step: 0.1 }
+          - { key: rotation_deg, type: integer, unit: "°", min: 0, max: 359, step: 15, geometry: Point }
         computed: [tank_volume, gravity_pressure]
       well:
         geometry: Point
@@ -576,6 +629,7 @@ layers:
         fields:
           - { key: width_m, type: number, unit: m, min: 0.5, max: 10, step: 0.1 }
           - { key: gate_type, type: select, options: [pedestrian, vehicle] }
+          - { key: rotation_deg, type: integer, unit: "°", min: 0, max: 359, step: 15 }
       parking:
         geometry: Polygon
         icon: square-parking
@@ -585,10 +639,50 @@ layers:
         fields:
           - { key: spaces, type: integer, min: 0, max: 500 }
           - { key: surface, type: select, options: [earth, grass, gravel, paved] }
+      # Garden steps up a slope, drawn from the bottom or the top: the 3D view lays one tread after the other on the ground.
+      steps:
+        geometry: LineString
+        icon: stairs
+        color: "#946614"
+        line: { width: 5, dash: [0.6, 0.4] }
+        defaults: { width_m: 1.2, material: wood }
+        fields:
+          - { key: width_m, type: number, unit: m, min: 0.4, max: 6, step: 0.1 }
+          - { key: material, type: select, options: [wood, stone, brick, concrete] }
+      # Over a ditch or a stream, from bank to bank (over a pond: `pontoon`).
+      footbridge:
+        geometry: LineString
+        icon: bridge
+        color: "#8a6843"
+        line: { width: 6, casing: "#ffffff" }
+        defaults: { width_m: 1.2, wood: larch, railing: both_sides }
+        fields:
+          - { key: width_m, type: number, unit: m, min: 0.4, max: 5, step: 0.1 }
+          - { key: wood, type: select, options: [larch, oak, grey] }
+          - { key: railing, type: select, options: [none, one_side, both_sides] }
+      bike_rack:
+        geometry: Point
+        footprint: rect
+        icon: bike
+        color: "#5f7fa3"
+        defaults: { bikes: 5, length_m: 2.5, width_m: 1.8, rotation_deg: 180 }
+        fields:
+          - { key: bikes, type: integer, min: 1, max: 200 }
+          - { key: length_m, type: number, unit: m, min: 0.5, max: 30, step: 0.1 }
+          - { key: width_m, type: number, unit: m, min: 0.5, max: 5, step: 0.1 }
+          - { key: rotation_deg, type: integer, unit: "°", min: 0, max: 359, step: 15 }
+      sign:
+        geometry: Point
+        icon: signpost
+        color: "#b8851a"
+        defaults: { sign_type: information, rotation_deg: 180 }
+        fields:
+          - { key: sign_type, type: select, options: [information, direction, plant_label, rules] }
+          - { key: rotation_deg, type: integer, unit: "°", min: 0, max: 359, step: 15 }
 
   structures:
     color: "#5b5781"
-    groups: [buildings, garden, earthworks, boundaries]
+    groups: [buildings, garden, gather, play, wildlife, earthworks, boundaries]
     elements:
       greenhouse:
         geometry: Polygon
@@ -655,6 +749,7 @@ layers:
         fields:
           - { key: compost_type, type: select, options: [heap, bins, worm] }
           - { key: bins, type: integer, min: 0, max: 20 }
+          - { key: rotation_deg, type: integer, unit: "°", min: 0, max: 359, step: 15 }
       raised_bed:
         geometry: Polygon
         group: garden
@@ -740,7 +835,7 @@ layers:
           - { key: fill_slope_pct, type: number, unit: "%", min: 10, max: 150, step: 5 }
       playground:
         geometry: Polygon
-        group: garden
+        group: play
         icon: toy-brick
         color: "#9189b8"
         fill: { opacity: 0.25, pattern: dots }
@@ -750,7 +845,7 @@ layers:
       # both at their true size (map/drawing/pontoonShape.ts, relief/pontoons.ts).
       pontoon:
         geometry: [LineString, Polygon]
-        group: garden
+        group: gather
         icon: pontoon
         color: "#8a6843"
         line: { width: 2 }
@@ -836,6 +931,369 @@ layers:
           - { key: spacing_m, type: number, unit: m, min: 0.5, max: 20, step: 0.5 }
           - { key: height_m, type: number, unit: m, min: 1, max: 40, step: 0.5 }
         computed: [hedge_plants]
+      # ---- Set down as a point, at its true size: `footprint` draws it on the plan
+      # (map/drawing/footprint.ts) and relief/furnishings.ts gives it its volume in 3D.
+      compost_toilet:
+        geometry: Point
+        group: buildings
+        functions: [fertility]
+        needs: [organic_matter]
+        yields: [compost]
+        footprint: rect
+        icon: toilet
+        color: "#6e6355"
+        defaults: { length_m: 1.5, width_m: 1.5, rotation_deg: 180 }
+        fields:
+          - { key: length_m, type: number, unit: m, min: 0.8, max: 6, step: 0.1 }
+          - { key: width_m, type: number, unit: m, min: 0.8, max: 6, step: 0.1 }
+          - { key: rotation_deg, type: integer, unit: "°", min: 0, max: 359, step: 15 }
+      light_dwelling:
+        geometry: Point
+        group: buildings
+        footprint: rect
+        icon: tent-tree
+        color: "#5b5781"
+        forms:
+          - { key: yurt, geometry: Point, properties: { dwelling_type: yurt, length_m: 6, width_m: 6 } }
+          - { key: dome, geometry: Point, properties: { dwelling_type: dome, length_m: 6, width_m: 6 } }
+          - { key: tipi, geometry: Point, properties: { dwelling_type: tipi, length_m: 5, width_m: 5 } }
+          - { key: tent, geometry: Point, properties: { dwelling_type: tent, length_m: 4, width_m: 3 } }
+        defaults: { dwelling_type: yurt, length_m: 6, width_m: 6, rotation_deg: 180 }
+        fields:
+          - { key: dwelling_type, type: select, options: [yurt, dome, tipi, tent] }
+          - { key: length_m, type: number, unit: m, min: 1, max: 25, step: 0.1 }
+          - { key: width_m, type: number, unit: m, min: 1, max: 25, step: 0.1 }
+          - { key: rotation_deg, type: integer, unit: "°", min: 0, max: 359, step: 15 }
+      # Homes on wheels, each under its own name: people look for « Roulotte », not for a type of dwelling.
+      tiny_house:
+        geometry: Point
+        group: buildings
+        footprint: rect
+        icon: tiny-house
+        color: "#8a6a45"
+        defaults: { length_m: 7, width_m: 2.5, rotation_deg: 180 }
+        fields:
+          - { key: length_m, type: number, unit: m, min: 2, max: 14, step: 0.1 }
+          - { key: width_m, type: number, unit: m, min: 1.5, max: 4, step: 0.1 }
+          - { key: rotation_deg, type: integer, unit: "°", min: 0, max: 359, step: 15 }
+      living_wagon:
+        geometry: Point
+        group: buildings
+        footprint: rect
+        icon: living-wagon
+        color: "#7a4f3a"
+        defaults: { length_m: 6, width_m: 2.4, rotation_deg: 180 }
+        fields:
+          - { key: length_m, type: number, unit: m, min: 2, max: 14, step: 0.1 }
+          - { key: width_m, type: number, unit: m, min: 1.5, max: 4, step: 0.1 }
+          - { key: rotation_deg, type: integer, unit: "°", min: 0, max: 359, step: 15 }
+      caravan:
+        geometry: Point
+        group: buildings
+        footprint: rect
+        icon: caravan
+        color: "#6f7f86"
+        defaults: { length_m: 6, width_m: 2.3, rotation_deg: 180 }
+        fields:
+          - { key: length_m, type: number, unit: m, min: 2, max: 14, step: 0.1 }
+          - { key: width_m, type: number, unit: m, min: 1.5, max: 4, step: 0.1 }
+          - { key: rotation_deg, type: integer, unit: "°", min: 0, max: 359, step: 15 }
+      mobile_home:
+        geometry: Point
+        group: buildings
+        footprint: rect
+        icon: mobile-home
+        color: "#6b7a5a"
+        defaults: { length_m: 8, width_m: 4, rotation_deg: 180 }
+        fields:
+          - { key: length_m, type: number, unit: m, min: 2, max: 16, step: 0.1 }
+          - { key: width_m, type: number, unit: m, min: 1.5, max: 8, step: 0.1 }
+          - { key: rotation_deg, type: integer, unit: "°", min: 0, max: 359, step: 15 }
+      # Panels standing on the ground; `rotation_deg` is the side they face.
+      solar_panels:
+        geometry: Point
+        group: buildings
+        functions: []
+        footprint: rect
+        icon: solar-panel
+        color: "#2f4f7a"
+        defaults: { length_m: 3.4, width_m: 1.8, tilt_deg: 35, rotation_deg: 180 }
+        fields:
+          - { key: length_m, type: number, unit: m, min: 0.5, max: 60, step: 0.1 }
+          - { key: width_m, type: number, unit: m, min: 0.5, max: 60, step: 0.1 }
+          - { key: tilt_deg, type: integer, unit: "°", min: 0, max: 90, step: 5 }
+          - { key: rotation_deg, type: integer, unit: "°", min: 0, max: 359, step: 15 }
+      cold_frame:
+        geometry: Point
+        group: garden
+        functions: [food, microclimate]
+        needs: [water, compost]
+        yields: [food]
+        footprint: rect
+        icon: panel-top
+        color: "#5f9a78"
+        defaults: { length_m: 1.5, width_m: 1, height_m: 0.4, rotation_deg: 180 }
+        fields:
+          - { key: length_m, type: number, unit: m, min: 0.4, max: 12, step: 0.1 }
+          - { key: width_m, type: number, unit: m, min: 0.4, max: 12, step: 0.1 }
+          - { key: height_m, type: number, unit: m, min: 0.1, max: 1.2, step: 0.05 }
+          - { key: rotation_deg, type: integer, unit: "°", min: 0, max: 359, step: 15 }
+      herb_spiral:
+        geometry: Point
+        group: garden
+        functions: [food, pollination, microclimate]
+        yields: [food]
+        footprint: disc
+        icon: snail
+        color: "#6f8f4e"
+        defaults: { diameter_m: 2, height_m: 0.8 }
+        fields:
+          - { key: diameter_m, type: number, unit: m, min: 0.8, max: 8, step: 0.1 }
+          - { key: height_m, type: number, unit: m, min: 0.2, max: 2, step: 0.05 }
+      mushroom_logs:
+        geometry: Point
+        group: garden
+        functions: [food]
+        needs: [wood, water]
+        yields: [food]
+        footprint: rect
+        icon: logs
+        color: "#8a6a50"
+        defaults: { logs: 8, length_m: 2, width_m: 1, rotation_deg: 180 }
+        fields:
+          - { key: logs, type: integer, min: 1, max: 500 }
+          - { key: length_m, type: number, unit: m, min: 0.3, max: 30, step: 0.1 }
+          - { key: width_m, type: number, unit: m, min: 0.3, max: 30, step: 0.1 }
+          - { key: rotation_deg, type: integer, unit: "°", min: 0, max: 359, step: 15 }
+      nursery_bed:
+        geometry: Polygon
+        group: garden
+        functions: [food]
+        needs: [water, compost]
+        yields: [organic_matter]
+        icon: sprout
+        color: "#7d9a4a"
+        fill: { opacity: 0.3, pattern: hatch }
+      # A heap of wood chips, leaves, straw or manure waiting to be spread.
+      mulch_area:
+        geometry: Point
+        group: garden
+        functions: [fertility]
+        needs: [organic_matter]
+        yields: [organic_matter]
+        footprint: disc
+        icon: shovel
+        color: "#8b5e3c"
+        defaults: { diameter_m: 3, height_m: 1.2 }
+        fields:
+          - { key: diameter_m, type: number, unit: m, min: 0.5, max: 20, step: 0.1 }
+          - { key: height_m, type: number, unit: m, min: 0.2, max: 4, step: 0.1 }
+        computed: [heap_volume]
+      wood_store:
+        geometry: Point
+        group: garden
+        functions: []
+        needs: [wood]
+        footprint: rect
+        icon: axe
+        color: "#7a5c3e"
+        defaults: { length_m: 3, width_m: 1, height_m: 1.8, rotation_deg: 180 }
+        fields:
+          - { key: length_m, type: number, unit: m, min: 0.3, max: 30, step: 0.1 }
+          - { key: width_m, type: number, unit: m, min: 0.3, max: 30, step: 0.1 }
+          - { key: height_m, type: number, unit: m, min: 0.5, max: 4, step: 0.1 }
+          - { key: rotation_deg, type: integer, unit: "°", min: 0, max: 359, step: 15 }
+        computed: [stacked_wood]
+      bench:
+        geometry: Point
+        group: gather
+        footprint: rect
+        icon: bench
+        color: "#8a6843"
+        defaults: { bench_type: backrest, length_m: 1.6, width_m: 0.6, rotation_deg: 180 }
+        fields:
+          - { key: bench_type, type: select, options: [backrest, plain, log, stone] }
+          - { key: length_m, type: number, unit: m, min: 0.3, max: 30, step: 0.1 }
+          - { key: width_m, type: number, unit: m, min: 0.3, max: 30, step: 0.1 }
+          - { key: rotation_deg, type: integer, unit: "°", min: 0, max: 359, step: 15 }
+      table:
+        geometry: Point
+        group: gather
+        footprint: rect
+        icon: utensils
+        color: "#8a6843"
+        defaults: { table_type: picnic, length_m: 2, width_m: 1.6, rotation_deg: 180 }
+        fields:
+          - { key: table_type, type: select, options: [picnic, garden, round] }
+          - { key: length_m, type: number, unit: m, min: 0.3, max: 30, step: 0.1 }
+          - { key: width_m, type: number, unit: m, min: 0.3, max: 30, step: 0.1 }
+          - { key: rotation_deg, type: integer, unit: "°", min: 0, max: 359, step: 15 }
+      fire_pit:
+        geometry: Point
+        group: gather
+        functions: []
+        needs: [wood]
+        yields: [heat]
+        footprint: disc
+        icon: flame-kindling
+        color: "#b5532a"
+        defaults: { diameter_m: 1.2 }
+        fields:
+          - { key: diameter_m, type: number, unit: m, min: 0.4, max: 6, step: 0.1 }
+      oven:
+        geometry: Point
+        group: gather
+        functions: [food]
+        needs: [wood]
+        yields: [heat]
+        footprint: rect
+        icon: cooking-pot
+        color: "#a4553a"
+        defaults: { oven_type: bread, length_m: 1.6, width_m: 1.8, rotation_deg: 180 }
+        fields:
+          - { key: oven_type, type: select, options: [bread, barbecue, rocket_stove] }
+          - { key: length_m, type: number, unit: m, min: 0.3, max: 30, step: 0.1 }
+          - { key: width_m, type: number, unit: m, min: 0.3, max: 30, step: 0.1 }
+          - { key: rotation_deg, type: integer, unit: "°", min: 0, max: 359, step: 15 }
+      gathering_circle:
+        geometry: Point
+        group: gather
+        footprint: disc
+        icon: users
+        color: "#726b9f"
+        defaults: { seating: logs, seats: 12, diameter_m: 6 }
+        fields:
+          - { key: seating, type: select, options: [logs, benches, stones] }
+          - { key: seats, type: integer, min: 3, max: 200 }
+          - { key: diameter_m, type: number, unit: m, min: 2, max: 40, step: 0.1 }
+      hammock:
+        geometry: LineString
+        group: gather
+        icon: waves
+        color: "#c8703f"
+        line: { width: 3 }
+      swing:
+        geometry: Point
+        group: play
+        footprint: rect
+        icon: swing
+        color: "#9189b8"
+        defaults: { seats: 2, length_m: 3.2, width_m: 2, height_m: 2.3, rotation_deg: 180 }
+        fields:
+          - { key: seats, type: integer, min: 1, max: 12 }
+          - { key: length_m, type: number, unit: m, min: 0.3, max: 30, step: 0.1 }
+          - { key: width_m, type: number, unit: m, min: 0.3, max: 30, step: 0.1 }
+          - { key: height_m, type: number, unit: m, min: 1, max: 6, step: 0.1 }
+          - { key: rotation_deg, type: integer, unit: "°", min: 0, max: 359, step: 15 }
+      # `height_m` is the height of its floor above the ground.
+      treehouse:
+        geometry: Point
+        group: play
+        footprint: rect
+        icon: trees
+        color: "#7a5c3e"
+        defaults: { length_m: 2.5, width_m: 2.5, height_m: 2.5, rotation_deg: 180 }
+        fields:
+          - { key: length_m, type: number, unit: m, min: 0.8, max: 12, step: 0.1 }
+          - { key: width_m, type: number, unit: m, min: 0.8, max: 12, step: 0.1 }
+          - { key: height_m, type: number, unit: m, min: 0.3, max: 15, step: 0.1 }
+          - { key: rotation_deg, type: integer, unit: "°", min: 0, max: 359, step: 15 }
+      den:
+        geometry: Point
+        group: play
+        functions: [habitat]
+        footprint: disc
+        icon: tent
+        color: "#6f8f4e"
+        defaults: { den_type: willow, diameter_m: 2.5, height_m: 2 }
+        fields:
+          - { key: den_type, type: select, options: [willow, branches] }
+          - { key: diameter_m, type: number, unit: m, min: 0.8, max: 10, step: 0.1 }
+          - { key: height_m, type: number, unit: m, min: 0.8, max: 6, step: 0.1 }
+      sandpit:
+        geometry: Polygon
+        group: play
+        icon: shovel
+        color: "#c9a227"
+        fill: { opacity: 0.45, pattern: dots }
+      disc_golf:
+        geometry: Point
+        group: play
+        footprint: rect
+        icon: disc-3
+        color: "#5f7fa3"
+        forms:
+          - { key: tee, geometry: Point, properties: { disc_golf_part: tee, length_m: 1.5, width_m: 3 } }
+          - { key: basket, geometry: Point, properties: { disc_golf_part: basket, length_m: 0.7, width_m: 0.7 } }
+        defaults: { disc_golf_part: tee, length_m: 1.5, width_m: 3, rotation_deg: 0 }
+        fields:
+          - { key: disc_golf_part, type: select, options: [tee, basket] }
+          - { key: hole_number, type: integer, min: 1, max: 36 }
+          - { key: length_m, type: number, unit: m, min: 0.3, max: 30, step: 0.1 }
+          - { key: width_m, type: number, unit: m, min: 0.3, max: 30, step: 0.1 }
+          - { key: rotation_deg, type: integer, unit: "°", min: 0, max: 359, step: 15 }
+      nest_box:
+        geometry: Point
+        group: wildlife
+        functions: [habitat]
+        icon: birdhouse
+        color: "#5f9a78"
+        defaults: { nest_type: tits, height_m: 3, rotation_deg: 120 }
+        fields:
+          - { key: nest_type, type: select, options: [tits, robin, owl, kestrel, bats, hedgehog] }
+          - { key: height_m, type: number, unit: m, min: 0, max: 15, step: 0.1 }
+          - { key: rotation_deg, type: integer, unit: "°", min: 0, max: 359, step: 15 }
+      insect_hotel:
+        geometry: Point
+        group: wildlife
+        functions: [habitat, pollination]
+        needs: [wood]
+        footprint: rect
+        icon: bug
+        color: "#a07a2c"
+        defaults: { length_m: 1.2, width_m: 0.4, height_m: 1.6, rotation_deg: 150 }
+        fields:
+          - { key: length_m, type: number, unit: m, min: 0.2, max: 6, step: 0.1 }
+          - { key: width_m, type: number, unit: m, min: 0.2, max: 6, step: 0.1 }
+          - { key: height_m, type: number, unit: m, min: 0.3, max: 4, step: 0.1 }
+          - { key: rotation_deg, type: integer, unit: "°", min: 0, max: 359, step: 15 }
+      # Dead wood left for wildlife (firewood: `wood_store`; a line of brushwood: `dead_hedge`).
+      wood_pile:
+        geometry: Point
+        group: wildlife
+        functions: [habitat, fertility]
+        needs: [wood]
+        yields: [organic_matter]
+        footprint: rect
+        icon: wood-pile
+        color: "#7a5c3e"
+        defaults: { length_m: 2.5, width_m: 1.5, height_m: 1, rotation_deg: 180 }
+        fields:
+          - { key: length_m, type: number, unit: m, min: 0.3, max: 30, step: 0.1 }
+          - { key: width_m, type: number, unit: m, min: 0.3, max: 30, step: 0.1 }
+          - { key: height_m, type: number, unit: m, min: 0.2, max: 4, step: 0.1 }
+          - { key: rotation_deg, type: integer, unit: "°", min: 0, max: 359, step: 15 }
+      stone_pile:
+        geometry: Point
+        group: wildlife
+        functions: [habitat, microclimate]
+        yields: [heat]
+        footprint: disc
+        icon: mountain
+        color: "#7d7a72"
+        defaults: { diameter_m: 2, height_m: 0.8 }
+        fields:
+          - { key: diameter_m, type: number, unit: m, min: 0.5, max: 15, step: 0.1 }
+          - { key: height_m, type: number, unit: m, min: 0.2, max: 3, step: 0.1 }
+      perch:
+        geometry: Point
+        group: wildlife
+        functions: [habitat]
+        icon: bird
+        color: "#6e6355"
+        defaults: { height_m: 4 }
+        fields:
+          - { key: height_m, type: number, unit: m, min: 1, max: 12, step: 0.1 }
 
   animals:
     color: "#946614"
@@ -866,6 +1324,7 @@ layers:
         fields:
           - { key: species, type: select, options: [chickens, ducks, geese, quails] }
           - { key: capacity, type: integer, min: 0, max: 1000 }
+          - { key: rotation_deg, type: integer, unit: "°", min: 0, max: 359, step: 15 }
       beehive:
         geometry: Point
         functions: [pollination, food]
@@ -875,6 +1334,45 @@ layers:
         defaults: { hives: 1 }
         fields:
           - { key: hives, type: integer, min: 1, max: 100 }
+          - { key: rotation_deg, type: integer, unit: "°", min: 0, max: 359, step: 15 }
+      animal_shelter:
+        geometry: Point
+        functions: [microclimate, fertility]
+        yields: [compost]
+        footprint: rect
+        icon: warehouse
+        color: "#946614"
+        defaults: { length_m: 4, width_m: 3, height_m: 2.3, rotation_deg: 180 }
+        fields:
+          - { key: length_m, type: number, unit: m, min: 0.8, max: 40, step: 0.1 }
+          - { key: width_m, type: number, unit: m, min: 0.8, max: 40, step: 0.1 }
+          - { key: height_m, type: number, unit: m, min: 0.6, max: 8, step: 0.1 }
+          - { key: rotation_deg, type: integer, unit: "°", min: 0, max: 359, step: 15 }
+      drinking_trough:
+        geometry: Point
+        functions: [livestock_watering]
+        needs: [water]
+        footprint: rect
+        icon: glass-water
+        color: "#2b7bb9"
+        defaults: { capacity_l: 200, length_m: 1.4, width_m: 0.6, rotation_deg: 180 }
+        fields:
+          - { key: capacity_l, type: number, unit: L, min: 0, max: 20000, step: 10 }
+          - { key: length_m, type: number, unit: m, min: 0.3, max: 30, step: 0.1 }
+          - { key: width_m, type: number, unit: m, min: 0.3, max: 30, step: 0.1 }
+          - { key: rotation_deg, type: integer, unit: "°", min: 0, max: 359, step: 15 }
+      hay_rack:
+        geometry: Point
+        functions: []
+        needs: [food]
+        footprint: rect
+        icon: wheat
+        color: "#b8851a"
+        defaults: { length_m: 2, width_m: 1.2, rotation_deg: 180 }
+        fields:
+          - { key: length_m, type: number, unit: m, min: 0.3, max: 30, step: 0.1 }
+          - { key: width_m, type: number, unit: m, min: 0.3, max: 30, step: 0.1 }
+          - { key: rotation_deg, type: integer, unit: "°", min: 0, max: 359, step: 15 }
 
   networks:
     color: "#c03c28"

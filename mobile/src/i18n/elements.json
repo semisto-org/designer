@@ -65,6 +65,30 @@
         "color": "#899e79",
         "pickable": true,
         "icon": "land-plot"
+      },
+      "rock": {
+        "geometries": [
+          "Point"
+        ],
+        "color": "#7d7a72",
+        "pickable": true,
+        "icon": "stone"
+      },
+      "stump": {
+        "geometries": [
+          "Point"
+        ],
+        "color": "#7a5c3e",
+        "pickable": true,
+        "icon": "circle-dot"
+      },
+      "boundary_stone": {
+        "geometries": [
+          "Point"
+        ],
+        "color": "#8a8577",
+        "pickable": true,
+        "icon": "milestone"
       }
     }
   },
@@ -360,6 +384,38 @@
         "color": "#b8851a",
         "pickable": true,
         "icon": "square-parking"
+      },
+      "steps": {
+        "geometries": [
+          "LineString"
+        ],
+        "color": "#946614",
+        "pickable": true,
+        "icon": "stairs"
+      },
+      "footbridge": {
+        "geometries": [
+          "LineString"
+        ],
+        "color": "#8a6843",
+        "pickable": true,
+        "icon": "bridge"
+      },
+      "bike_rack": {
+        "geometries": [
+          "Point"
+        ],
+        "color": "#5f7fa3",
+        "pickable": true,
+        "icon": "bike"
+      },
+      "sign": {
+        "geometries": [
+          "Point"
+        ],
+        "color": "#b8851a",
+        "pickable": true,
+        "icon": "signpost"
       }
     }
   },
@@ -505,6 +561,238 @@
         "color": "#2f6334",
         "pickable": true,
         "icon": "wind"
+      },
+      "compost_toilet": {
+        "geometries": [
+          "Point"
+        ],
+        "color": "#6e6355",
+        "pickable": true,
+        "icon": "toilet"
+      },
+      "light_dwelling": {
+        "geometries": [
+          "Point"
+        ],
+        "color": "#5b5781",
+        "pickable": true,
+        "icon": "tent-tree"
+      },
+      "tiny_house": {
+        "geometries": [
+          "Point"
+        ],
+        "color": "#8a6a45",
+        "pickable": true,
+        "icon": "tiny-house"
+      },
+      "living_wagon": {
+        "geometries": [
+          "Point"
+        ],
+        "color": "#7a4f3a",
+        "pickable": true,
+        "icon": "living-wagon"
+      },
+      "caravan": {
+        "geometries": [
+          "Point"
+        ],
+        "color": "#6f7f86",
+        "pickable": true,
+        "icon": "caravan"
+      },
+      "mobile_home": {
+        "geometries": [
+          "Point"
+        ],
+        "color": "#6b7a5a",
+        "pickable": true,
+        "icon": "mobile-home"
+      },
+      "solar_panels": {
+        "geometries": [
+          "Point"
+        ],
+        "color": "#2f4f7a",
+        "pickable": true,
+        "icon": "solar-panel"
+      },
+      "cold_frame": {
+        "geometries": [
+          "Point"
+        ],
+        "color": "#5f9a78",
+        "pickable": true,
+        "icon": "panel-top"
+      },
+      "herb_spiral": {
+        "geometries": [
+          "Point"
+        ],
+        "color": "#6f8f4e",
+        "pickable": true,
+        "icon": "snail"
+      },
+      "mushroom_logs": {
+        "geometries": [
+          "Point"
+        ],
+        "color": "#8a6a50",
+        "pickable": true,
+        "icon": "logs"
+      },
+      "nursery_bed": {
+        "geometries": [
+          "Polygon"
+        ],
+        "color": "#7d9a4a",
+        "pickable": true,
+        "icon": "sprout"
+      },
+      "mulch_area": {
+        "geometries": [
+          "Point"
+        ],
+        "color": "#8b5e3c",
+        "pickable": true,
+        "icon": "shovel"
+      },
+      "wood_store": {
+        "geometries": [
+          "Point"
+        ],
+        "color": "#7a5c3e",
+        "pickable": true,
+        "icon": "axe"
+      },
+      "bench": {
+        "geometries": [
+          "Point"
+        ],
+        "color": "#8a6843",
+        "pickable": true,
+        "icon": "bench"
+      },
+      "table": {
+        "geometries": [
+          "Point"
+        ],
+        "color": "#8a6843",
+        "pickable": true,
+        "icon": "utensils"
+      },
+      "fire_pit": {
+        "geometries": [
+          "Point"
+        ],
+        "color": "#b5532a",
+        "pickable": true,
+        "icon": "flame-kindling"
+      },
+      "oven": {
+        "geometries": [
+          "Point"
+        ],
+        "color": "#a4553a",
+        "pickable": true,
+        "icon": "cooking-pot"
+      },
+      "gathering_circle": {
+        "geometries": [
+          "Point"
+        ],
+        "color": "#726b9f",
+        "pickable": true,
+        "icon": "users"
+      },
+      "hammock": {
+        "geometries": [
+          "LineString"
+        ],
+        "color": "#c8703f",
+        "pickable": true,
+        "icon": "waves"
+      },
+      "swing": {
+        "geometries": [
+          "Point"
+        ],
+        "color": "#9189b8",
+        "pickable": true,
+        "icon": "swing"
+      },
+      "treehouse": {
+        "geometries": [
+          "Point"
+        ],
+        "color": "#7a5c3e",
+        "pickable": true,
+        "icon": "trees"
+      },
+      "den": {
+        "geometries": [
+          "Point"
+        ],
+        "color": "#6f8f4e",
+        "pickable": true,
+        "icon": "tent"
+      },
+      "sandpit": {
+        "geometries": [
+          "Polygon"
+        ],
+        "color": "#c9a227",
+        "pickable": true,
+        "icon": "shovel"
+      },
+      "disc_golf": {
+        "geometries": [
+          "Point"
+        ],
+        "color": "#5f7fa3",
+        "pickable": true,
+        "icon": "disc-3"
+      },
+      "nest_box": {
+        "geometries": [
+          "Point"
+        ],
+        "color": "#5f9a78",
+        "pickable": true,
+        "icon": "birdhouse"
+      },
+      "insect_hotel": {
+        "geometries": [
+          "Point"
+        ],
+        "color": "#a07a2c",
+        "pickable": true,
+        "icon": "bug"
+      },
+      "wood_pile": {
+        "geometries": [
+          "Point"
+        ],
+        "color": "#7a5c3e",
+        "pickable": true,
+        "icon": "wood-pile"
+      },
+      "stone_pile": {
+        "geometries": [
+          "Point"
+        ],
+        "color": "#7d7a72",
+        "pickable": true,
+        "icon": "mountain"
+      },
+      "perch": {
+        "geometries": [
+          "Point"
+        ],
+        "color": "#6e6355",
+        "pickable": true,
+        "icon": "bird"
       }
     }
   },
@@ -534,6 +822,30 @@
         "color": "#d9a527",
         "pickable": true,
         "icon": "hexagon"
+      },
+      "animal_shelter": {
+        "geometries": [
+          "Point"
+        ],
+        "color": "#946614",
+        "pickable": true,
+        "icon": "warehouse"
+      },
+      "drinking_trough": {
+        "geometries": [
+          "Point"
+        ],
+        "color": "#2b7bb9",
+        "pickable": true,
+        "icon": "glass-water"
+      },
+      "hay_rack": {
+        "geometries": [
+          "Point"
+        ],
+        "color": "#b8851a",
+        "pickable": true,
+        "icon": "wheat"
       }
     }
   },
