@@ -5,7 +5,7 @@ category: Observer son terrain
 order: 29
 ---
 
-Tu ne sais pas ce qui pousse là ? Sur la fiche d'une plante de la carte, **« Identifier l'espèce par photo »** envoie tes photos à **Pl@ntNet**, un service d'identification de plantes, qui propose les espèces les plus probables. **C'est toi qui décides** : rien n'est enregistré tant que tu n'as pas choisi.
+Tu ne sais pas ce qui pousse là ? Ouvre la plante sur la carte : dans l'onglet **Fiche**, sous **Qui est-ce ?**, **« L'identifier par photo »** envoie tes photos à **Pl@ntNet**, un service d'identification de plantes, qui propose les espèces les plus probables. **C'est toi qui décides** : rien n'est enregistré tant que tu n'as pas choisi.
 
 ## Bien photographier la plante
 

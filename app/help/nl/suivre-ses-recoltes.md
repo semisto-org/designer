@@ -35,7 +35,7 @@ Open op je telefoon een boom op de kaart: de sectie **Oogst** staat bovenaan zij
 
 Na elke boom stelt de app je de **volgende boom** voor: de dichtstbijzijnde fruitboom die vandaag nog niemand genoteerd heeft. Zo maak je de ronde van de boomgaard zonder er een te vergeten.
 
-Op de computer staat dezelfde sectie **Oogsten** in de fiche van de plant, met haar tijdlijn van de seizoenen.
+Op de computer staat dezelfde sectie **Oogsten** op het tabblad **Opvolging** van de plant, met haar tijdlijn van de seizoenen.
 
 ## De seizoenen van een boom lezen
 
@@ -45,7 +45,7 @@ Een jonge boom verschijnt bleek in de jaren dat hij nog niet kon dragen: Terrano
 
 ## Sap, moes of tafelfruit?
 
-Op de fiche van een boom vertrekt de kaart **Wat doe je met deze oogst?** van zijn variëteit:
+Op dezelfde plek vertrekt de kaart **Wat doe je met deze oogst?** van zijn variëteit:
 
 - waar ze het best voor dient (**om zo te eten**, **moes en koken**, **sap**, **cider of perencider**, **drogen**);
 - wanneer je ze plukt en tot wanneer je ze eet;

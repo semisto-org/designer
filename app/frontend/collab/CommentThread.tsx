@@ -159,7 +159,7 @@ export function CommentThread({ type, id, emptyHint }: { type: ThreadType; id: n
             >
               <Avatar name={comment.author.name} url={comment.author.avatarUrl} agent={!!comment.agent} />
               <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-baseline gap-x-2 text-xs text-loam-500">
+                <div className="flex flex-wrap items-baseline gap-x-2 text-sm text-loam-500">
                   <span className="font-medium text-loam-800">{comment.author.name}</span>
                   {comment.agent && <AgentByline agent={comment.agent} />}
                   <time dateTime={comment.createdAt} title={new Date(comment.createdAt).toLocaleString(localeTag())}>{timeAgo(comment.createdAt)}</time>
@@ -183,7 +183,7 @@ export function CommentThread({ type, id, emptyHint }: { type: ThreadType; id: n
                 )}
                 {editing !== comment.id && <AgentWorking run={comment.agentRun} />}
                 {editing !== comment.id && (
-                  <div className="mt-1 flex items-center gap-1 text-xs text-loam-500">
+                  <div className="mt-1 flex items-center gap-1 text-sm text-loam-500">
                     <ApplauseButton applause={comment.applause} onApplaud={() => void applaud(comment)} />
                     {(comment.canEdit || comment.canDelete) && (
                       <span className={'flex items-center gap-1 ' + ownActionsClass(revealed === comment.id)}>
@@ -211,7 +211,7 @@ export function CommentThread({ type, id, emptyHint }: { type: ThreadType; id: n
         type="button"
         onClick={() => void toggleSubscription()}
         aria-pressed={thread.subscribed}
-        className="inline-flex items-center gap-1.5 text-xs text-loam-500 hover:text-loam-800"
+        className="inline-flex items-center gap-1.5 text-sm text-loam-500 hover:text-loam-800"
       >
         {thread.subscribed ? <Bell className="h-3.5 w-3.5 text-prune-600" /> : <BellOff className="h-3.5 w-3.5" />}
         {thread.subscribed ? t('collab.comments.following') : t('collab.comments.follow')}

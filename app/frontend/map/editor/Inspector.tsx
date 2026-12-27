@@ -1,4 +1,4 @@
-import { ChevronRight, Copy, CopyCheck, Focus, Trash2, X } from 'lucide-react'
+import { Copy, CopyCheck, Focus, Trash2, X } from 'lucide-react'
 import clsx from 'clsx'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Button } from '@/components/ui/Button'
@@ -14,19 +14,37 @@ import { focusStore } from '@/map/focus/store'
 import { INSPECTOR_SECTIONS } from '@/map/panels'
 import type { InspectorSection } from '@/map/panels/registry'
 import { SHEET_THEMES, ThemeFold } from '@/map/editor/ThemeFold'
+import { deferred } from '@/map/panels/deferred'
 import { ZoneCard } from '@/map/layout/ZoneLayer'
 import { PRIORITY } from '@/map/layout/zones'
-import PlantHeading from '@/map/plants/PlantHeading'
 import { isPlant } from '@/map/plants/properties'
 import { displayGeometry } from '@/map/zones/zones'
 import type { MapFeature } from '@/types'
 
+type InspectorProps = { feature: MapFeature; frame?: 'map' | 'page'; lead?: ReactNode }
+
+const PlantPanel = deferred(() => import('@/map/plants/panel/PlantPanel'), 'none')
+
+/** Sections a plant's panel already places in one of its tabs, its head or its foot. */
+const IN_PLANT_PANEL = ['discussion', 'draft-review', 'update-review', 'feature-tasks', 'permaculture-zone', 'tree-links', 'gps-accuracy', 'tags', 'variant', 'implementation-phase', 'risks', 'functions']
+
+const applicableTo = (feature: MapFeature) => INSPECTOR_SECTIONS.filter((s) => s.applies(feature)).sort((a, b) => (a.order ?? 50) - (b.order ?? 50))
+
 /**
- * Details of the selected feature: name, notes, measures, extra sections.
- * `frame="page"` fills a side sheet outside the map (the « Palette végétale »
- * opens a plant with it); `lead` comes first, under the heading.
+ * Details of the selected feature: a plant opens its own panel, anything
+ * else the sheet below. `frame="page"` fills a side sheet outside the map
+ * (the « Palette végétale » opens a plant with it); `lead` comes first,
+ * under the heading.
  */
-export function Inspector({ feature, frame = 'map', lead }: { feature: MapFeature; frame?: 'map' | 'page'; lead?: ReactNode }) {
+export function Inspector({ feature, frame = 'map', lead }: InspectorProps) {
+  if (isPlant(feature)) {
+    return <PlantPanel feature={feature} frame={frame} lead={lead} extra={applicableTo(feature).filter((s) => !IN_PLANT_PANEL.includes(s.id))} />
+  }
+  return <ElementInspector feature={feature} frame={frame} lead={lead} />
+}
+
+/** Name, notes, measures, extra sections. */
+function ElementInspector({ feature, frame = 'map', lead }: InspectorProps) {
   const editor = useEditor()
   const p = feature.properties
   const [name, setName] = useState(p.name ?? '')
@@ -42,14 +60,9 @@ export function Inspector({ feature, frame = 'map', lead }: { feature: MapFeatur
   }, [p.id, p.name, p.notes])
   // A rounded surface is measured as drawn, like the area written on the map.
   const m = measure(displayGeometry(feature))
-  const applicable = INSPECTOR_SECTIONS.filter((s) => s.applies(feature)).sort((a, b) => (a.order ?? 50) - (b.order ?? 50))
-  const topSections = applicable.filter((s) => s.placement === 'top')
-  const foldSections = applicable.filter((s) => s.placement === 'fold')
-  const sections = applicable.filter((s) => s.placement !== 'top' && s.placement !== 'fold')
-  // A plant reads as a page of the notebook; what is typed into it waits folded, lower down.
-  const folded = isPlant(feature)
-  // Any other element shows its essentials; the rest waits folded by theme.
-  const themeOf = (s: InspectorSection) => (folded ? undefined : typeof s.theme === 'function' ? s.theme(feature) : s.theme)
+  const sections = applicableTo(feature)
+  // The sheet shows its essentials; the rest waits folded by theme.
+  const themeOf = (s: InspectorSection) => (typeof s.theme === 'function' ? s.theme(feature) : s.theme)
 
   // A sector, a zone or a sketch is made by its own tool, not copied.
   const duplicable = editor.canEdit && frame === 'map' && p.status === 'active' && elementFor(p.kind)?.pickable !== false
@@ -92,22 +105,16 @@ export function Inspector({ feature, frame = 'map', lead }: { feature: MapFeatur
       {/* The cross stays in place while the sheet scrolls, where every panel has it. */}
       <div className="flex items-start justify-between gap-2 pb-2 pl-4 pr-2 pt-2">
         <div className="min-w-0 flex-1 self-center">
-          {/* A plant is named by its number and species, not « Plantes · Plante ». */}
-          {isPlant(feature) ? <PlantHeading feature={feature} /> : (
-            <p className="text-xs uppercase tracking-wide text-loam-400">
-              {t(`editor.layers.${p.layer}`)} · {t(`editor.kinds.${p.kind}`)}
-            </p>
-          )}
+          <p className="text-sm uppercase tracking-wide text-loam-500">
+            {t(`editor.layers.${p.layer}`)} · {t(`editor.kinds.${p.kind}`)}
+          </p>
           {p.status === 'draft' && <p className="mt-1 text-xs text-humus-700">{t('editor.draft_hint')}</p>}
         </div>
         <IconButton label={t('common.close')} onClick={() => editor.select(null)}><X aria-hidden /></IconButton>
       </div>
       <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 pb-4 pt-1">
         {lead}
-        {topSections.map((s) => <s.component key={s.id} feature={feature} />)}
-        {folded ? (
-          p.notes ? <p className="whitespace-pre-line text-sm text-loam-700">{p.notes}</p> : null
-        ) : fields}
+        {fields}
         {p.rationale && (
           <div className="rounded-lg bg-prune-50 p-3 text-sm text-prune-800">
             <p className="text-xs font-semibold uppercase tracking-wide">{t('editor.inspector.rationale')}</p>
@@ -123,13 +130,6 @@ export function Inspector({ feature, frame = 'map', lead }: { feature: MapFeatur
             </ThemeFold>
           )
         })}
-        {/* A plant's sheet folds before its photos nearby and its discussion. */}
-        {folded && (
-          <SheetFold feature={feature}>
-            {fields}
-            {foldSections.map((s) => <s.component key={s.id} feature={feature} />)}
-          </SheetFold>
-        )}
         {sections.filter((s) => (s.order ?? 50) >= 60 && !themeOf(s)).map((s) => <s.component key={s.id} feature={feature} />)}
         {/* Eric (December 2026): a bed on its own, the rest of the map a ghost, to place its plants precisely (map/focus). */}
         {frame === 'map' && canIsolate(feature) && (
@@ -188,39 +188,4 @@ export function Inspector({ feature, frame = 'map', lead }: { feature: MapFeatur
   if (frame !== 'map') return sheet
   // The right zone from md up, the one sheet on a phone; it outranks the discussion, which waits (map/layout/zones).
   return <ZoneCard id="inspector" zone={{ desktop: 'right', phone: 'sheet' }} priority={PRIORITY.inspector} className="max-h-[60%] md:max-h-full">{sheet}</ZoneCard>
-}
-
-const FOLD_KEY = 'terranova.plant-sheet-open'
-
-/**
- * « Modifier la fiche »: a plant's editable fields, folded under its page.
- * Open by default only where something is missing (no species yet); the
- * person's own choice to keep it open is remembered on this browser.
- */
-function SheetFold({ feature, children }: { feature: MapFeature; children: ReactNode }) {
-  const editor = useEditor()
-  const missing = editor.canEdit && feature.properties.species_id == null
-  const [open, setOpen] = useState(() => missing || readFold())
-  useEffect(() => { if (missing) setOpen(true) }, [missing, feature.properties.id])
-  return (
-    <details open={open} onToggle={(e) => {
-      const next = (e.currentTarget as HTMLDetailsElement).open
-      setOpen(next)
-      writeFold(next)
-    }} className="group border-t border-loam-200 pt-3">
-      <summary className="flex cursor-pointer list-none items-center gap-1.5 text-sm font-semibold text-prune-700 [&::-webkit-details-marker]:hidden">
-        <ChevronRight className="h-4 w-4 transition-transform group-open:rotate-90" aria-hidden />
-        {t(editor.canEdit ? 'plant_feature.specimen.edit' : 'plant_feature.specimen.details')}
-      </summary>
-      <div className="mt-3 space-y-3">{children}</div>
-    </details>
-  )
-}
-
-function readFold(): boolean {
-  try { return window.localStorage.getItem(FOLD_KEY) === '1' } catch { return false }
-}
-
-function writeFold(open: boolean) {
-  try { window.localStorage.setItem(FOLD_KEY, open ? '1' : '0') } catch { /* private window: the choice lasts the visit */ }
 }

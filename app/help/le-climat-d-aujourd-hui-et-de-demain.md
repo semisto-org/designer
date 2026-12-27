@@ -37,7 +37,7 @@ Le froid est vérifié pour toutes les plantes dont la rusticité est connue dan
 
 ## Les plantes en pot
 
-Un citronnier, un figuier en bac, un agrume que tu rentres l'hiver : coche **En pot, rentrée l'hiver** sur la fiche du plant. Il ne compte plus « à risque » pour le froid. À la place, quand le gel est annoncé dans les deux jours, Terranova te dit de le **rentrer**, dans les prévisions et par une notification sur ton téléphone.
+Un citronnier, un figuier en bac, un agrume que tu rentres l'hiver : dans l'onglet **Fiche** du plant, sous **+ Chez le voisin, en pot**, coche **En pot, rentrée l'hiver**. Il ne compte plus « à risque » pour le froid. À la place, quand le gel est annoncé dans les deux jours, Terranova te dit de le **rentrer**, dans les prévisions et par une notification sur ton téléphone.
 
 ## Les prévisions météo
 

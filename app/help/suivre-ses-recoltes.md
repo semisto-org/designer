@@ -35,7 +35,7 @@ Sur ton téléphone, ouvre un arbre sur la carte : la section **Récolte** est e
 
 Après chaque arbre, l'application te propose l'**arbre suivant** : le fruitier le plus proche que personne n'a encore noté aujourd'hui. Tu fais ainsi le tour du verger sans en oublier un.
 
-Sur ordinateur, la même section **Récoltes** est dans la fiche du plant, avec sa frise des saisons.
+Sur ordinateur, la même section **Récoltes** est dans l'onglet **Suivi** du plant, avec sa frise des saisons.
 
 ## Lire les saisons d'un arbre
 
@@ -45,7 +45,7 @@ Un jeune arbre apparaît en pâle les années où il ne pouvait pas encore porte
 
 ## Jus, compote ou table ?
 
-Sur la fiche d'un arbre, la carte **Que faire de cette récolte ?** part de sa variété :
+Au même endroit, la carte **Que faire de cette récolte ?** part de sa variété :
 
 - ce qu'elle donne de mieux (**à croquer**, **compote et cuisson**, **jus**, **cidre ou poiré**, **séchage**) ;
 - quand on la cueille et jusqu'à quand on la mange ;

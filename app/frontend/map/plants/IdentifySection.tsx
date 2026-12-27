@@ -142,14 +142,14 @@ export default function IdentifySection({ feature }: { feature: MapFeature }) {
   return (
     <section className="space-y-3 border-t border-loam-100 pt-3 text-sm" aria-labelledby={`plantnet-title-${featureId}`}>
       <div className="flex items-center justify-between gap-2">
-        <h3 id={`plantnet-title-${featureId}`} className="text-xs font-semibold uppercase tracking-wide text-loam-500">{t('plantnet.section.title')}</h3>
+        <h3 id={`plantnet-title-${featureId}`} className="text-sm font-semibold uppercase tracking-wide text-loam-500">{t('plantnet.section.title')}</h3>
         <HelpButton slug="identifier-une-plante" iconOnly label={t('plantnet.section.help')} />
       </div>
 
       {configured ? (
-        <p className="text-xs text-loam-600">{t('plantnet.section.intro')}</p>
+        <p className="text-sm text-loam-600">{t('plantnet.section.intro')}</p>
       ) : (
-        <p id={explanationId} className="rounded-lg bg-humus-50 p-2 text-xs text-humus-700">{t('plantnet.section.not_configured')}</p>
+        <p id={explanationId} className="rounded-lg bg-humus-50 p-2 text-sm text-humus-700">{t('plantnet.section.not_configured')}</p>
       )}
 
       <div className="grid grid-cols-2 gap-2">
@@ -157,7 +157,7 @@ export default function IdentifySection({ feature }: { feature: MapFeature }) {
         <PickButton icon={ImagePlus} label={t('plantnet.section.choose')} disabled={pickDisabled} describedBy={configured ? undefined : explanationId} onPick={addPhotos} />
       </div>
 
-      {notice && <p className="text-xs text-humus-700" role="status">{notice}</p>}
+      {notice && <p className="text-sm text-humus-700" role="status">{notice}</p>}
 
       {photos.length > 0 && (
         <div className="space-y-2">
@@ -179,7 +179,7 @@ export default function IdentifySection({ feature }: { feature: MapFeature }) {
               </li>
             ))}
           </ul>
-          <p className="text-xs text-loam-400">{t('plantnet.section.count', { count: photos.length, max: MAX_PHOTOS })}</p>
+          <p className="text-sm text-loam-400">{t('plantnet.section.count', { count: photos.length, max: MAX_PHOTOS })}</p>
           <Button className="w-full" onClick={identify} disabled={busy || !configured}>
             {phase === 'resizing' ? t('plantnet.section.resizing') : phase === 'identifying' ? t('plantnet.section.identifying') : t('plantnet.section.identify')}
           </Button>
@@ -187,18 +187,18 @@ export default function IdentifySection({ feature }: { feature: MapFeature }) {
       )}
 
       <div ref={outcome} aria-live="polite" className="space-y-2">
-        {error && <p className="rounded-lg bg-clay-50 p-2 text-xs text-clay-700" role="alert">{error}</p>}
+        {error && <p className="rounded-lg bg-clay-50 p-2 text-sm text-clay-700" role="alert">{error}</p>}
 
         {candidates && (
           <div className="space-y-2">
-            <h4 className="text-xs font-semibold text-loam-700">{t('plantnet.results.title')}</h4>
+            <h4 className="text-sm font-semibold text-loam-700">{t('plantnet.results.title')}</h4>
             {candidates.length === 0 ? (
-              <p className="rounded-lg bg-loam-50 p-2 text-xs text-loam-600">{t('plantnet.results.empty')}</p>
+              <p className="rounded-lg bg-loam-50 p-2 text-sm text-loam-600">{t('plantnet.results.empty')}</p>
             ) : (
               <>
                 <ul className="space-y-2">
                   {candidates.map((candidate) => (
-                    <li key={candidate.latinName} className="rounded-lg bg-loam-50 p-2.5 text-xs">
+                    <li key={candidate.latinName} className="rounded-lg bg-loam-50 p-2.5 text-sm">
                       <div className="flex items-baseline justify-between gap-2">
                         <p className="min-w-0 font-medium italic text-loam-900">{candidate.latinName}</p>
                         <span className="shrink-0 tabular-nums text-loam-600">{t('plantnet.results.score', { percent: candidate.percent })}</span>
@@ -224,11 +224,11 @@ export default function IdentifySection({ feature }: { feature: MapFeature }) {
                     </li>
                   ))}
                 </ul>
-                <p className="text-xs text-loam-400">{t('plantnet.results.hint')}</p>
+                <p className="text-sm text-loam-400">{t('plantnet.results.hint')}</p>
               </>
             )}
             <Button variant="secondary" size="sm" className="w-full" onClick={reset}>{candidates.length === 0 ? t('plantnet.results.retry') : t('plantnet.results.none')}</Button>
-            <p className="text-xs text-loam-400">
+            <p className="text-sm text-loam-400">
               {t('plantnet.results.credit')}
               <a href="https://plantnet.org" target="_blank" rel="noreferrer" className="underline hover:text-loam-600">Pl@ntNet</a>
             </p>

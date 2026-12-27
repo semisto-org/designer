@@ -19,8 +19,8 @@
  * keeps the screen; round buttons (« Passer à l'action ») float on the right
  * in `fab`. A sheet (panel, element) hides the drawer and the round buttons.
  *
- * With both side cards open, the sheet stops at SHORT_SHARE of the height,
- * so the middle and the lower right of the map stay free. « À faire
+ * A side card may run the whole height of the map, with or without one on the
+ * other side (Michael, 2026-12-27: a plant's panel needs it). « À faire
  * maintenant » leaves the foot for a pill in the rail while a panel is open
  * (map/editor/GuidePill). The map's own controls (zoom, scale, sources,
  * weather) keep the corners and move beside an open side card (ZoneLayer).
@@ -37,16 +37,7 @@ export type ZoneRule = {
   keep: number
   /** Hidden altogether while this other zone shows a card. */
   hiddenBy?: Zone
-  /** Shorter (SHORT_SHARE of the height) while this other zone shows a card. */
-  shortWith?: Zone
 }
-
-/**
- * The share of the map's height a short zone keeps: with a panel on the left
- * and an element's sheet on the right, the sheet stops there (and scrolls),
- * so the two margins never both run the whole height of the map.
- */
-export const SHORT_SHARE = 0.6
 
 export const ZONE_RULES: Record<Device, Partial<Record<Zone, ZoneRule>>> = {
   desktop: {
@@ -55,7 +46,7 @@ export const ZONE_RULES: Record<Device, Partial<Record<Zone, ZoneRule>>> = {
     top: { keep: 2 },
     // One card per side: the open panel, the element sheet.
     left: { keep: 1 },
-    right: { keep: 1, shortWith: 'left' },
+    right: { keep: 1 },
     // A row along the foot: guide card, time strip, legend.
     bottom: { keep: Infinity },
   },
@@ -102,8 +93,6 @@ export type Arrangement = {
   shown: Partial<Record<Zone, string[]>>
   /** Ids shown, for a quick lookup. */
   visible: Set<string>
-  /** Zones that keep only SHORT_SHARE of the height right now. */
-  short: Set<Zone>
 }
 
 /** Which cards show, given everything that claims a zone right now. */
@@ -125,10 +114,5 @@ export function arrange(claims: Claim[], device: Device): Arrangement {
     const by = rules[zone]?.hiddenBy
     if (by && shown[by]?.length) shown[zone] = []
   }
-  const short = new Set<Zone>()
-  for (const zone of Object.keys(shown) as Zone[]) {
-    const other = rules[zone]?.shortWith
-    if (other && shown[zone]?.length && shown[other]?.length) short.add(zone)
-  }
-  return { shown, visible: new Set(Object.values(shown).flat()), short }
+  return { shown, visible: new Set(Object.values(shown).flat()) }
 }

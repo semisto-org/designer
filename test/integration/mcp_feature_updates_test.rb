@@ -5,6 +5,7 @@ require "test_helpers/mcp_test_helper"
 # the map, a person reviews them.
 class McpFeatureUpdatesTest < ActionDispatch::IntegrationTest
   setup do
+    stub_flat_horizon
     @map = maps(:ahinvaux)
     @owner = personal_token(users(:michael))
     @viewer = personal_token(users(:alice))

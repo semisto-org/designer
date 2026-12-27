@@ -14,7 +14,7 @@ module Maps
     # A plant's hours of direct sun, today and as the garden grows (Sun::PlantSun).
     def plant
       feature = @map.features.find(params.require(:feature_id))
-      render json: { sun: Sun::PlantSun.new(@map).for(feature)&.then { camelize(_1) } }
+      render json: { sun: Sun::PlantSun.around(@map, feature).for(feature)&.then { camelize(_1) } }
     end
 
     private

@@ -48,18 +48,15 @@ export type SheetTheme = 'water' | 'project' | 'follow'
 
 /**
  * Extra sections shown in the inspector of a selected feature (comments,
- * plant details, photos…). `applies` decides for which features.
+ * photos…). `applies` decides for which features. A plant has its own panel
+ * (map/plants/panel/PlantPanel): it places the sections it knows itself and
+ * lists the others at the end of « Fiche ».
  */
 export type InspectorSection = {
   id: string
   applies: (feature: MapFeature) => boolean
   component: ComponentType<{ feature: MapFeature }>
   order?: number
-  /**
-   * `top`: above the name and notes (a plant's photos and recent observations);
-   * `fold`: with the name and notes, folded under « Modifier la fiche » (a plant's editable sheet).
-   */
-  placement?: 'top' | 'fold'
   /**
    * The fold it waits in on the sheet of an element that is not a plant. None
    * (or undefined for this element): always open, the essentials.
