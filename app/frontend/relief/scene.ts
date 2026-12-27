@@ -49,6 +49,8 @@ import { PontoonLayer, type PlacedPontoon } from './pontoonModels.ts'
 import { StillWater, type StillPond } from './stillWater.ts'
 import { FigureLayer } from './figureModels.ts'
 import type { FigureSpot } from './figures.ts'
+import { FurnishingLayer } from './furnishingModels.ts'
+import type { Furnishing } from './furnishings.ts'
 import { RenderLoop } from './renderLoop.ts'
 import type { Traffic } from './traffic.ts'
 import type { RainSimulation } from './hydro.ts'
@@ -59,7 +61,7 @@ export const OVERLAY_SCALE = 2
 const OVERLAY_MAX_PX = 4096
 /** Methods that only read the scene (or draw it): they ask for no new image. */
 const SCENE_READS = new Set([
-  'constructor', 'frame', 'dispose', 'pick', 'pickBuilding', 'pickPlant', 'pickFigure', 'heightAt', 'groundAt',
+  'constructor', 'frame', 'dispose', 'pick', 'pickBuilding', 'pickPlant', 'pickFigure', 'pickFurnishing', 'heightAt', 'groundAt',
   'cameraView', 'heading', 'walkPosition', 'loadImageTexture', 'canvasTexture', 'plantsSettled',
   // The controller asks for the image itself, when a car is in view.
   'updateCars', 'roadGround', 'meshValue', 'drawnHeight',
@@ -265,6 +267,8 @@ export class ReliefScene {
   private pontoons: PontoonLayer | null = null
   /** The silhouettes set down for scale. */
   private figures: FigureLayer | null = null
+  /** The library's elements that stand: benches, yurts, steps… */
+  private furnishings: FurnishingLayer | null = null
   /** The X-ray view: trees, people, fences and buildings see-through, in their colours. */
   private xray = false
   /** The AI's drafts, as ghosts, and the index in the list given to `setPlants` of each plant of both layers. */
@@ -672,6 +676,7 @@ ${OVERLAY_MIX}`)
     this.stillWater?.place(frame)
     this.pontoons?.place(frame)
     this.figures?.place(frame)
+    this.furnishings?.place(frame)
   }
 
   // ---- The fences drawn on the map ----------------------------------------------
@@ -714,6 +719,7 @@ ${OVERLAY_MIX}`)
     if (this.fences) materials.push(...this.fences.allMaterials())
     if (this.pontoons) materials.push(...this.pontoons.allMaterials())
     if (this.figures) materials.push(...this.figures.allMaterials())
+    if (this.furnishings) materials.push(...this.furnishings.allMaterials())
     if (this.buildings) materials.push(...this.buildings.material)
     for (const material of materials) seeThrough(material, this.xray)
   }
@@ -723,6 +729,7 @@ ${OVERLAY_MIX}`)
     if (this.fences) this.fences.group.visible = on
     if (this.pontoons) this.pontoons.group.visible = on
     if (this.figures) this.figures.group.visible = on
+    if (this.furnishings) this.furnishings.group.visible = on
   }
 
   // ---- The ponds' still water, and the pontoons ----------------------------------
@@ -780,6 +787,33 @@ ${OVERLAY_MIX}`)
     const raycaster = new THREE.Raycaster()
     raycaster.setFromCamera(this.pointer(event), this.camera)
     return this.figures.pick(raycaster)
+  }
+
+  // ---- The library's elements ------------------------------------------------------
+
+  /** The elements that stand (grid metres) on the ground given by `groundAt`; null or none removes them. */
+  setFurnishings(items: readonly Furnishing[] | null, groundAt?: (x: number, y: number) => number) {
+    if (this.furnishings) {
+      this.scene.remove(this.furnishings.group)
+      this.furnishings.dispose()
+      this.furnishings = null
+    }
+    if (!items?.length || !groundAt) return
+    const layer = new FurnishingLayer(items, groundAt)
+    if (layer.empty) return layer.dispose()
+    layer.group.visible = this.fencesOn
+    this.furnishings = layer
+    this.scene.add(layer.group)
+    this.placePlants()
+    if (this.xray) this.applyXray()
+  }
+
+  /** The map element (its id) standing under a pointer, or null. */
+  pickFurnishing(event: { clientX: number; clientY: number }): number | null {
+    if (!this.furnishings || !this.furnishings.group.visible) return null
+    const raycaster = new THREE.Raycaster()
+    raycaster.setFromCamera(this.pointer(event), this.camera)
+    return this.furnishings.pick(raycaster)
   }
 
   setPlantYear(year: number) {
@@ -2319,6 +2353,7 @@ ${OVERLAY_MIX}`)
     this.setStillWater(null)
     this.setPontoons(null)
     this.setFigures(null)
+    this.setFurnishings(null)
     this.setGhostPlant(null)
     this.setSketch(null)
     this.stars?.geometry.dispose()

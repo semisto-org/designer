@@ -1,6 +1,6 @@
-# What each water element is for, when to use it and a concrete example
+# What each element is for, when to use it and a concrete example
 # (map/drawing/ElementGuide): shown in the inspector and the element picker.
-# No prices: they change by region and year.
+# Only water elements carry an example. No prices: they change by region and year.
 fr:
   element_guides:
     labels:
@@ -133,3 +133,200 @@ fr:
         what: "Ce que tu as vu pendant une averse : où l'eau coulait, stagnait ou sortait du sol."
         when: "Pendant ou juste après une grosse pluie, téléphone en main : c'est la meilleure carte de l'eau qui soit."
         example: "Un trait le long du chemin où l'eau coulait boueuse, et une flaque qui reste au bas de la prairie."
+    existing:
+      rock:
+        what: "Un gros bloc posé là par la nature ou par une machine : il garde la chaleur et abrite lézards et mousses."
+        when: "Note ceux que tu gardes. Touche-les en fin de journée : le côté chaud est une bonne place pour une plante frileuse."
+      stump:
+        what: "Ce qui reste d'un arbre coupé : un garde-manger pour les champignons et les insectes."
+        when: "Laisse-la en place si elle ne gêne pas. Regarde si elle rejette : tu as peut-être déjà une trogne."
+      boundary_stone:
+        what: "La borne qui marque un coin de la propriété."
+        when: "Cherche-les avant de planter une haie ou une clôture : les distances légales se mesurent depuis elles."
+      building:
+        what: "Une construction : maison, grange, garage. Son toit donne de l'eau, ses murs de la chaleur et de l'ombre."
+      existing_tree:
+        what: "Un arbre déjà là, avec sa couronne à sa vraie taille."
+      existing_hedge:
+        what: "Une haie déjà en place : abri, nourriture et limite."
+      wall:
+        what: "Un mur ou un muret, qui rend la nuit la chaleur du jour."
+      slope_break:
+        what: "La ligne où la pente change d'un coup."
+      wet_area:
+        what: "Un endroit où l'eau reste, toute l'année ou après la pluie."
+      path_existing:
+        what: "Un chemin qui existe déjà, ou un passage que les pas ont tracé."
+      land_cover:
+        what: "Ce qui couvre le sol aujourd'hui : prairie, bois, potager, friche."
+    access:
+      steps:
+        what: "Des marches pour monter une pente sans glisser ni l'user."
+        when: "Là où tu ralentis ou te retiens en descendant après la pluie. Dessine-les d'un trait, du bas vers le haut."
+      footbridge:
+        what: "Un petit pont au-dessus d'un fossé ou d'un ruisseau, d'une berge à l'autre."
+        when: "Là où la traversée est la plus courte et les berges fermes. Va voir le niveau après une grosse pluie avant de fixer sa hauteur."
+      bike_rack:
+        what: "De quoi ranger les vélos, près de l'entrée."
+        when: "Avant le premier endroit boueux, et visible en arrivant : sinon les vélos finiront contre un jeune arbre."
+      sign:
+        what: "Un panneau qui accueille, oriente ou raconte une plante."
+        when: "Là où l'on hésite. Fais venir quelqu'un qui ne connaît pas le lieu, et note où il s'arrête."
+      path:
+        what: "Un chemin pour les pieds et la brouette, à sa vraie largeur."
+      track:
+        what: "Un chemin assez large et solide pour une voiture ou un tracteur."
+      gate:
+        what: "Un passage dans une clôture ou une haie."
+      parking:
+        what: "La place des voitures, assez près pour décharger."
+    structures:
+      compost_toilet:
+        what: "Des toilettes sans eau, qui rendent de la matière au sol une fois compostée."
+        when: "À moins de deux minutes des lieux de vie, à l'abri des regards, loin d'un puits ou d'un cours d'eau. Vérifie les règles de ta commune."
+      light_dwelling:
+        what: "Un logement qui se pose sans fondation : yourte, dôme, tipi, tiny house, caravane ou tente."
+        when: "Sur un sol qui draine, avec du soleil en hiver et l'abri du vent. Dors-y une nuit sous tente avant de choisir, et demande à ta commune ce qui est permis."
+      solar_panels:
+        what: "Des panneaux posés au sol, tournés vers le soleil."
+        when: "Là où aucune ombre ne passe entre 10 h et 16 h, même en hiver. Pense à la taille qu'auront les arbres dans 15 ans."
+      cold_frame:
+        what: "Un petit coffre vitré qui avance les semis de quelques semaines."
+        when: "Contre un mur au soleil, sur ton passage : on l'ouvre le matin et on le ferme le soir."
+      herb_spiral:
+        what: "Une butte de pierres en spirale : sec et chaud en haut, frais en bas, une place pour chaque aromatique."
+        when: "À quelques pas de la cuisine, au soleil. Si tu dois mettre des bottes pour y aller, c'est trop loin."
+      mushroom_logs:
+        what: "Des bûches ensemencées de mycélium, qui donnent des champignons pendant plusieurs années."
+        when: "À l'ombre toute la journée et à l'abri du vent, près d'un point d'eau : elles ne doivent pas sécher."
+      nursery_bed:
+        what: "Une planche de bonne terre où tes boutures et jeunes plants grandissent un an ou deux."
+        when: "Près de l'eau et de la maison, à mi-ombre. Commence deux ans avant de planter : tu multiplieras tes propres plants."
+      mulch_area:
+        what: "Une réserve de broyat, de feuilles ou de paille, prête à nourrir le sol."
+        when: "Là où un camion peut vider, en haut de la pente : la brouette pleine descend, la vide remonte."
+      wood_store:
+        what: "Le bois de chauffage empilé, qui sèche au vent."
+        when: "Ouvert au vent, à l'abri de la pluie, sur le chemin de la maison, mais pas collé à ses murs."
+      bench:
+        what: "Une place pour s'arrêter et regarder."
+        when: "Là où tu t'arrêtes déjà debout. Essaie l'endroit avec une chaise, le matin et le soir, avant d'y poser un banc."
+      table:
+        what: "Une table pour manger, travailler ou apprendre dehors."
+        when: "À l'ombre à midi en été, sur un sol plat, pas trop loin de la cuisine. Portes-y un plateau une fois pour voir."
+      fire_pit:
+        what: "Un cercle de pierres pour faire du feu ensemble."
+        when: "Loin des couronnes, des haies sèches et des toits. Allume une bougie un soir de vent : tu verras où ira la fumée."
+      oven:
+        what: "Un four, un barbecue ou un poêle pour cuisiner dehors avec le bois du jardin."
+        when: "Près de la table et du bûcher, la bouche à l'abri du vent dominant."
+      gathering_circle:
+        what: "Un cercle de sièges pour se parler, raconter, faire classe dehors."
+        when: "Dans un creux abrité du vent et du bruit. Parles-y à voix basse à quelqu'un placé en face : s'il t'entend, c'est là."
+      hammock:
+        what: "Une toile tendue entre deux arbres ou deux poteaux."
+        when: "Entre deux troncs de plus de 15 cm, distants de 3 à 5 m. Trace d'un point d'attache à l'autre."
+      swing:
+        what: "Une balançoire sur son portique."
+        when: "Avec deux mètres libres devant et derrière, sur un sol souple (copeaux, herbe), visible depuis la maison."
+      treehouse:
+        what: "Une plateforme ou une cabane en hauteur, sur poteaux ou dans un arbre."
+        when: "Près d'un arbre solide et sain, sans percer ses racines. Grimpe voir la vue avant de construire."
+      den:
+        what: "Une cabane vivante en saule tressé, ou faite de branches, pour se cacher."
+        when: "En sol frais pour le saule, planté en hiver. Laisse les enfants choisir l'endroit : ils savent déjà où ils se cachent."
+      sandpit:
+        what: "Un carré de sable pour creuser et bâtir."
+        when: "À mi-ombre en été, en vue d'un banc, avec un couvercle contre les chats."
+      disc_golf:
+        what: "Un départ ou une corbeille d'un parcours de disc-golf."
+        when: "Lance quelques disques avant de fixer le trou, et garde les chemins hors de la ligne de vol."
+      nest_box:
+        what: "Un abri pour des oiseaux, des chauves-souris ou un hérisson, là où les vieux arbres manquent encore."
+        when: "L'entrée entre l'est et le sud-est, à l'abri de la pluie, loin des chats. Observe d'abord qui passe déjà."
+      insect_hotel:
+        what: "Des tiges creuses et du bois percé où pondent les abeilles solitaires."
+        when: "Au soleil du matin, à l'abri de la pluie, à moins de 300 m de fleurs du printemps à l'automne."
+      wood_pile:
+        what: "Des branches et des rondins laissés là : gîte pour le hérisson, table pour les champignons."
+        when: "Dans un coin tranquille à mi-ombre, touchant le sol. Une fois posé, n'y touche plus en hiver."
+      stone_pile:
+        what: "Un tas de pierres au soleil, où lézards et orvets se chauffent et hivernent."
+        when: "Face au sud, à l'abri du vent, avec des herbes hautes autour. Enterre-le de 50 cm pour l'hiver des reptiles."
+      perch:
+        what: "Un poteau d'où buses et faucons surveillent les campagnols, avant que tes arbres soient assez hauts."
+        when: "Dans une jeune plantation ou un verger, à découvert. Cherche les galeries de campagnols au sol : pose-le là."
+      greenhouse:
+        what: "Un abri vitré ou bâché qui allonge la saison."
+      shelter:
+        what: "Un toit ouvert sur les côtés, pour s'abriter ou ranger."
+      shed:
+        what: "Une construction fermée : outils, atelier, réserve."
+      fruit_store:
+        what: "Un lieu frais où garder pommes, noix et légumes tout l'hiver."
+      compost:
+        what: "Ce que la cuisine et le jardin rejettent y redevient de la terre."
+      raised_bed:
+        what: "Un bac de culture à bonne hauteur, qui se réchauffe tôt au printemps."
+      climber_support:
+        what: "Pergola, treillage, fils ou arche : de quoi faire monter vigne, kiwi et houblon."
+      playground:
+        what: "Une surface gardée pour le jeu."
+      pontoon:
+        what: "Des planches au-dessus de l'eau, pour s'asseoir et observer sans abîmer la berge."
+      mound:
+        what: "De la terre levée : pour cultiver, abriter du vent, cacher une vue ou jouer."
+      graded_terrace:
+        what: "Un plateau à niveau taillé dans la pente, avec ses talus et ses volumes de terre."
+      graded_profile:
+        what: "Une banquette ou un talus tiré le long d'une ligne."
+      terrace:
+        what: "Un sol plat et dur pour vivre dehors, près de la maison."
+      fence:
+        what: "Une limite qui arrête les animaux, à la hauteur que tu choisis."
+      hedge:
+        what: "Une haie à planter : fruits, fleurs, nids et limite, tout en un."
+      dead_hedge:
+        what: "Des branches empilées entre des piquets : une clôture faite avec tes tailles."
+      windbreak:
+        what: "Plusieurs rangs d'arbres et d'arbustes qui abritent sur dix fois leur hauteur."
+    animals:
+      animal_shelter:
+        what: "Un toit pour les moutons, chèvres, ânes ou cochons, contre la pluie, le vent et le soleil."
+        when: "Dos au vent dominant, sur un sol qui reste sec. Va voir où les bêtes se couchent déjà : elles ont choisi avant toi."
+      drinking_trough:
+        what: "De l'eau propre pour les animaux, toujours pleine."
+        when: "Sur un sol stabilisé, à mi-distance de l'ombre et de l'herbe. Compte 5 à 10 L par mouton et 40 L par âne les jours chauds."
+      hay_rack:
+        what: "Le foin de l'hiver, tenu au sec et hors des pieds."
+        when: "Déplace-le de temps en temps : là où il se tenait, le sol est nourri et prêt à planter."
+      paddock:
+        what: "Un parc où les animaux pâturent, avec sa clôture et son effectif."
+      poultry_house:
+        what: "La maison des poules, à fermer chaque soir."
+      beehive:
+        what: "Une ou plusieurs ruches, l'entrée tournée vers le soleil du matin."
+    networks:
+      water_pipe:
+        what: "Une conduite d'eau sous pression."
+      electric_line:
+        what: "Un câble électrique, enterré ou aérien."
+      gas_line:
+        what: "Une conduite de gaz, à repérer avant tout coup de bêche."
+      ethernet_line:
+        what: "Un câble réseau ou une fibre."
+      valve:
+        what: "De quoi couper l'eau ou le gaz."
+      meter:
+        what: "Un compteur d'eau, d'électricité ou de gaz."
+      socket:
+        what: "Une prise électrique ou réseau, dehors."
+      tap:
+        what: "Un robinet au jardin."
+    notes:
+      note_point:
+        what: "Une remarque épinglée à un endroit précis."
+      scale_figure:
+        what: "Une personne ou un animal à sa vraie taille, pour sentir l'échelle en 3D."
+      season_sign:
+        what: "Ce que la saison te montre : givre qui reste, flaque, premières fleurs."
