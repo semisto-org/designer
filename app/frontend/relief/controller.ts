@@ -35,6 +35,7 @@ import {
   circle, closestOnLine, densified, distanceToLine, DrawTool, EditTool, geometryOf, GRAB_PX, inside, measured, pointsOf, shapeOf, TOUCH_GRAB_PX,
   type ShapeKind, type ShapeMeasure, type XY,
 } from './shapeTool.ts'
+import { aspectColor, groundPreviews } from './panel/previews.ts'
 import { WaterTool, type WaterSketch, type WaterToolKind, type WaterTrace } from './waterTool.ts'
 import type { CameraMode, ReliefScene, WalkKey } from './scene.ts'
 import type { FlyKey } from './flyKeys.ts'
@@ -343,6 +344,7 @@ export class ReliefController {
   private lastStats = 0
   /** The drone view on the ground, and which one it is. */
   private drone: { id: number; ground: DroneGround } | null = null
+  private droneCanvas: HTMLCanvasElement | null = null
   private textures: Partial<Record<BaseLayer, unknown>> = {}
   private tint: Uint8Array | null = null
   private maskBuffer: Uint8Array | null = null
@@ -1375,7 +1377,10 @@ export class ReliefController {
     scene.setDronePatch('near', null)
     const view = this.options.droneViews?.find((v) => v.id === id)
     if (!view) return
-    const ground = new DroneGround(view, this.meta, this.options.compact, (name, canvas, place) => this.scene?.setDronePatch(name, canvas, place))
+    const ground = new DroneGround(view, this.meta, this.options.compact, (name, canvas, place) => {
+      if (name === 'whole' && canvas) this.droneCanvas = canvas
+      this.scene?.setDronePatch(name, canvas, place)
+    })
     this.drone = { id: view.id, ground }
     this.options.onDrone?.('loading')
     void ground.load().then((status) => {
@@ -1569,6 +1574,8 @@ export class ReliefController {
   resetView() { if (this.walkMode !== 'off') this.stopWalk(); this.scene?.resetView() }
   topView() { if (this.walkMode !== 'off') this.stopWalk(); this.scene?.topView() }
   faceNorth() { this.scene?.faceNorth() }
+  /** The scene drawn higher, by a share of the view's height, above a phone's open sheet. */
+  setLift(share: number) { this.scene?.setLift(share) }
   cameraView() { return this.scene?.cameraView() ?? null }
   /** The same, from above: on foot, the view the walk started from. */
   overviewCamera() { return this.scene?.cameraView(true) ?? null }
@@ -1635,16 +1642,7 @@ export class ReliefController {
     const { slope, aspect, wetness, frost } = station
     const [low] = wetnessThresholdsFor(this.cell)
     return this.rasterCanvas((i) => {
-      if (kind === 'aspect') {
-        // From north (blue) to south (orange) through east and west
-        // (neutral); a gentle slope tends to grey.
-        const southness = -Math.cos(aspect[i])
-        const strength = Math.min(1, Math.tan(slope[i]) / 0.25)
-        const tone: RGB = southness >= 0 ? [232, 119, 46] : [59, 111, 182]
-        const neutral: RGB = [222, 216, 200]
-        const t = Math.abs(southness) * strength
-        return neutral.map((v, j) => Math.round(v + (tone[j] - v) * t)) as RGB
-      }
+      if (kind === 'aspect') return aspectColor(aspect[i], slope[i])
       if (kind === 'wetness') return ramp((wetness[i] - (low - 1.5)) / 9, WETNESS_RAMP)
       return ramp(frost[i], FROST_RAMP)
     })
@@ -1662,6 +1660,43 @@ export class ReliefController {
     const { heights } = this.full!
     const surface = this.surface as Float32Array
     return this.rasterCanvas((i) => ramp(Math.max(0, surface[i] - heights[i]) / CANOPY_MAX, CANOPY_RAMP))
+  }
+
+  /** This place as each ground paints it, stamp-size, for the « Vue » tab (panel/previews.ts). */
+  previews(): Partial<Record<BaseLayer, string>> {
+    if (!this.full) return {}
+    const colors = new Map<number, RGB>(Object.entries(this.options.landcoverClasses).map(([code, value]) => [Number(code), hexToRgb(value.color)]))
+    const unknown = hexToRgb(UNKNOWN_CLASS.color)
+    const { heights, cols, rows } = this.full
+    const pictures = groundPreviews({
+      heights, cols, rows, cell: this.cell, surface: this.surface, landcover: this.landcover, landcoverColor: (code) => colors.get(code) ?? unknown,
+    })
+    const canvas = document.createElement('canvas')
+    const context = canvas.getContext('2d')
+    if (!context) return {}
+    return Object.fromEntries(Object.entries(pictures).map(([base, picture]) => {
+      canvas.width = picture.cols
+      canvas.height = picture.rows
+      const image = context.createImageData(picture.cols, picture.rows)
+      for (let i = 0; i < picture.cols * picture.rows; i++) {
+        image.data.set(picture.rgb.subarray(i * 3, i * 3 + 3), i * 4)
+        image.data[i * 4 + 3] = 255
+      }
+      context.putImageData(image, 0, 0)
+      return [base, canvas.toDataURL()]
+    }))
+  }
+
+  /** The drone view on the relief, stamp-size; null until one has been laid. */
+  dronePreview(): string | null {
+    const source = this.droneCanvas
+    if (!source?.width) return null
+    const canvas = document.createElement('canvas')
+    canvas.width = 220
+    canvas.height = Math.max(1, Math.round((220 * source.height) / source.width))
+    canvas.getContext('2d')?.drawImage(source, 0, 0, canvas.width, canvas.height)
+    // A tile host without CORS would refuse to give its pixels back.
+    try { return canvas.toDataURL('image/jpeg', 0.8) } catch { return null }
   }
 
   private hypsometryCanvas(): HTMLCanvasElement {

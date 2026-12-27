@@ -1,29 +1,26 @@
 import { Head, Link, router } from '@inertiajs/react'
 import clsx from 'clsx'
-import {
-  ArrowLeft, Camera, FileText, Plus, PersonStanding, Sprout, CloudRain, Crosshair, Download, Eye, Loader2, Menu, Moon, MoonStar, Pause, Play, RotateCcw, Sun, SunMedium, X,
-} from 'lucide-react'
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { HelpButton } from '@/components/help/HelpButton'
+import { Camera, Download, FileText, Loader2, Plus, X } from 'lucide-react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Button } from '@/components/ui/Button'
 import { IconButton } from '@/components/ui/IconButton'
-import { Select } from '@/components/ui/Field'
 import { Flash } from '@/components/ui/Flash'
+import { Segmented } from '@/components/ui/Segmented'
 import { toast } from '@/components/ui/toast'
 import { api } from '@/lib/api'
 import { t } from '@/lib/i18n'
+import { useMediaQuery } from '@/lib/useMediaQuery'
 import { LAYER_COLORS } from '@/map/layers/features'
-import { CANOPY_MAX, CANOPY_RAMP, FROST_RAMP, HYPSOMETRY, SUN_RAMP, WETNESS_RAMP } from '@/relief/colors'
 import {
   ReliefController, type BaseLayer, type DesignSummary, type LoadingStep, type NivaInfo, type NivaKey, type ProbeInfo,
   type RainSettings, type RainStats, type SunDate, type SunInfo, type SunMode,
   type BuildingPick, type BuildingsInfo, type PlantInfo, type RoadsInfo, type TracedWork, type WalkMode,
 } from '@/relief/controller'
 import { credits } from '@/relief/credits'
-import { NIGHT_LENGTH, nightClock } from '@/relief/coldAir'
+import { nightClock } from '@/relief/coldAir'
 import { Compass } from '@/relief/Compass'
-import { NivaDashboard, NivaPad, NivaSection, type NivaSettings } from '@/relief/NivaControls'
-import { GrowthBar, GrowthSection, PlantCard, WalkPad, plantSizes, useGrowthYear, useSeason } from '@/relief/GrowthControls'
+import { NivaPad, type NivaSettings } from '@/relief/NivaControls'
+import { GrowthBar, PlantCard, WalkPad, plantSizes, useGrowthYear, useSeason } from '@/relief/GrowthControls'
 import { RoofCard } from '@/relief/RoofCard'
 import { PlantingCard, checksText, type LastPlanted, type PlantTool } from '@/relief/PlantingCard'
 import { growthKey } from '@/map/time/growth'
@@ -31,24 +28,32 @@ import { scheduleReload, usePlanting } from '@/map/plants/store'
 import { confirmAction } from '@/components/ui/confirm'
 import { ApiError } from '@/lib/api'
 import type { PaletteItem, PlantingState } from '@/types/plants'
-import { WaterToolCard, WaterToolPicker, type CatchmentInfo, type TracedResult } from '@/relief/WaterToolCard'
+import { WaterToolCard, type CatchmentInfo, type TracedResult } from '@/relief/WaterToolCard'
 import type { WaterSketch, WaterToolKind } from '@/relief/waterTool'
 import { PresentationTimeControl } from '@/relief/PresentationTimeControl'
-import { GROWTH_YEARS, calendarYear, plantForm, seasonOfMonth, yearsBetween, type GrowingPlantsData, type ScenePlant } from '@/relief/growth'
+import { GROWTH_YEARS, calendarYear, plantForm, seasonOfMonth, yearsBetween, type GrowingPlantsData, type ScenePlant, type Season } from '@/relief/growth'
 import type { WalkKey } from '@/relief/scene'
 import { featuresOf, grownIn, hasProject, type SceneView } from '@/relief/scenario'
 import { useFlyKeys } from '@/relief/useFlyKeys'
 import { STRATA_COLORS } from '@/map/plants/strataColors'
 import {
-  formatClock, formatDepth, formatDuration, formatHours, formatMinutes, formatNumber, formatSurface, formatVolume,
+  formatClock, formatDepth, formatHours, formatMinutes, formatNumber, formatSurface,
 } from '@/relief/format'
 import type { OverlayFeature, OverlayOptions } from '@/relief/overlay'
-import { aerialViewLabel } from '@/drone/format'
 import { aerialStore } from '@/drone/store'
 import type { DroneStatus } from '@/relief/droneGround'
 import type { AerialView } from '@/types/drone'
-import { ChoiceGroup, GradientLegend, SectionTitle, Slider, Toggle } from '@/relief/ui'
-import { FIGURE_KINDS, type FigureKind } from '@/relief/figures'
+import type { AddPage } from '@/relief/panel/AddSheet'
+import { Dock } from '@/relief/panel/Dock'
+import { ExploreCard, PlacingPill } from '@/relief/panel/ExploreCard'
+import { kindsDrawn, rainPhase, sunDayOfSeason, sunPath, type PanelTab } from '@/relief/panel/logic'
+import { NIGHT_STEPS, NightTab, nightStatus } from '@/relief/panel/NightTab'
+import { RainFoot, RainTab, rainName } from '@/relief/panel/RainTab'
+import { PanelCard, PanelPhone, type PanelShellProps } from '@/relief/panel/ReliefPanel'
+import { SceneChips, type SceneChip } from '@/relief/panel/SceneChips'
+import { PlayFoot, SunTab } from '@/relief/panel/SunTab'
+import { ViewTab, heightsLabel, type ViewState } from '@/relief/panel/ViewTab'
+import type { FigureKind } from '@/relief/figures'
 import type { EntitlementsData, MapData, MapFeature } from '@/types'
 import type { LandcoverClassData, ReliefOverview, SoilModel, TerrainGridData } from '@/types/relief'
 import { cameraFlash } from '@/map/presentation/flash'
@@ -179,35 +184,11 @@ function ReliefEmpty({ map, overview, canEdit }: Props) {
 
 // ---- The 3D viewer -------------------------------------------------------------
 
-type Tab = 'view' | 'rain' | 'sun' | 'night'
-
 /** What Relief::GrowingPlants draws: a change to one of these asks the server for the plants again. */
 const GROWING_KINDS = new Set(['plant', 'patch', 'existing_tree', 'existing_hedge', 'hedge', 'windbreak', 'hedge_bank'])
 
-/** The night slider moves by 10 minutes. */
-const NIGHT_STEPS = NIGHT_LENGTH / 10
-
-type ViewState = {
-  base: BaseLayer
-  droneViewId: number | null
-  exaggeration: number
-  contour: number
-  axes: boolean
-  hollows: boolean
-  features: boolean
-  particles: boolean
-  surfaceOn: boolean
-  buildingsOn: boolean
-  roadsOn: boolean
-  xray: boolean
-}
-
-const INTENSITIES = [
-  { value: 10, key: 'light' }, { value: 30, key: 'heavy' }, { value: 60, key: 'storm' },
-] as const
-const DURATIONS = [15, 30, 60, 120]
-const SPEEDS = [{ value: 1, key: 'slow' }, { value: 4, key: 'normal' }, { value: 16, key: 'fast' }] as const
-const CONTOURS = [0, 1, 2.5, 5]
+/** Drawn elsewhere in the panel, or no element of the design. */
+const NOT_DRAWN = new Set([...GROWING_KINDS, 'boundary'])
 
 function isCompact() {
   return typeof window !== 'undefined' && window.matchMedia('(max-width: 640px)').matches
@@ -219,19 +200,27 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
   const [loading, setLoading] = useState<LoadingStep | 'failed' | 'webgl'>('download')
   const [ready, setReady] = useState(false)
   const [panelOpen, setPanelOpen] = useState(() => !isCompact())
-  const [tab, setTab] = useState<Tab>('view')
+  const [tab, setTab] = useState<PanelTab>('view')
   const [view, setView] = useState<ViewState | null>(null)
   const [rain, setRainState] = useState<RainSettings>({ intensity: 30, duration: 60, soilState: 'normal', speed: 4, dig: true })
   const [playing, setPlaying] = useState(false)
   const [stats, setStats] = useState<RainStats | null>(null)
   const [designs, setDesigns] = useState<DesignSummary[]>([])
   const [designCount, setDesignCount] = useState(0)
-  const [sun, setSunState] = useState<{ mode: SunMode; date: SunDate; minutes: number }>({ mode: 'off', date: 'summer', minutes: 14 * 60 })
+  const [sun, setSunState] = useState<{ mode: SunMode; date: SunDate; minutes: number }>({ mode: 'off', date: 'today', minutes: 14 * 60 })
+  // What « Soleil » shows again once lit: shadows, or the hours of sun.
+  const [sunMode, setSunMode] = useState<Exclude<SunMode, 'off'>>('instant')
   const [sunInfo, setSunInfo] = useState<SunInfo>({ mode: 'off' })
   const [dayRunning, setDayRunning] = useState(false)
   const [coldNight, setColdNight] = useState(0.6)
   const [coldPeak, setColdPeak] = useState(0)
   const [nightRunning, setNightRunning] = useState(false)
+  /** The cold air is shown: it stays when one changes tab, until its chip is closed. */
+  const [nightOn, setNightOn] = useState(false)
+  /** What the works kept of this very shower (m³): said again when it falls without them. */
+  const [kept, setKept] = useState<number | null>(null)
+  const [previews, setPreviews] = useState<Partial<Record<BaseLayer, string>>>({})
+  const [dronePreview, setDronePreview] = useState<string | null>(null)
   const [probe, setProbe] = useState<ProbeInfo | null>(null)
   const [zRange, setZRange] = useState<[number, number]>([terrain.zMin, terrain.zMax])
   const [niva, setNiva] = useState<NivaInfo>({ mode: 'off' })
@@ -276,6 +265,7 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
   const growth = useGrowthYear(Math.round(plantToday), (year) => controller.current?.setPlantYear(year))
   const season = useSeason(growth, (month) => controller.current?.setPlantMonth(month))
   const pointer = useRef<[number, number] | null>(null)
+  const phone = useMediaQuery('(max-width: 639px)')
   const touch = useMemo(() => typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches, [])
 
   // ---- Planting in 3D: a plant of the palette (or one of the map's) carried to its place.
@@ -478,19 +468,24 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
   /** « À vérifier sur place »: a task of the project, tied to the plant, says what to look at and when. */
   async function addCheck(last: LastPlanted) {
     const notes = last.fit.notes.filter((n) => n.tone !== 'good').map((n) => t(`relief.planting.fit.${n.key}`).toLowerCase()).join(', ')
+    const added = await addTask({
+      title: t('relief.planting.check.task_title', { name: last.name }),
+      notes: t('relief.planting.check.task_notes', { notes, checks: checksText(last.fit.checks) }),
+      feature_ids: [last.featureId],
+    })
+    if (added) setLastPlanted(null)
+  }
+
+  /** Something to go and look at outside, at the foot of the project's last list. */
+  async function addTask(task: { title: string; notes?: string; feature_ids?: number[] }): Promise<boolean> {
     try {
-      await api(`/maps/${map.id}/tasks`, {
-        method: 'POST',
-        body: { task: {
-          title: t('relief.planting.check.task_title', { name: last.name }),
-          notes: t('relief.planting.check.task_notes', { notes, checks: checksText(last.fit.checks) }),
-          feature_ids: [last.featureId],
-        } },
-      })
+      const { lists } = await api<{ lists: Array<{ id: number }> }>(`/maps/${map.id}/tasks.json`)
+      await api(`/maps/${map.id}/tasks`, { method: 'POST', body: { task: { task_list_id: lists[lists.length - 1]?.id, ...task } } })
       toast(t('relief.planting.check.added'), { tone: 'success' })
-      setLastPlanted(null)
+      return true
     } catch {
       toast(t('relief.planting.failed'), { tone: 'error' })
+      return false
     }
   }
 
@@ -588,6 +583,16 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [terrain.version])
 
+  // The grounds' pictures, once the terrain is there and the machine has a moment.
+  useEffect(() => {
+    if (!ready) return
+    const timer = setTimeout(() => setPreviews(controller.current?.previews() ?? {}), 300)
+    return () => clearTimeout(timer)
+  }, [ready])
+  useEffect(() => {
+    if (droneStatus === 'ready') setDronePreview(controller.current?.dronePreview() ?? null)
+  }, [droneStatus, view?.droneViewId])
+
   const compassHeading = useCallback(() => controller.current?.heading() ?? null, [])
   // The region's wind rose under the compass needle, turning with the view.
   const wind = useWind(map.id)
@@ -628,6 +633,7 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
     setRainState((current) => ({ ...current, ...patch }))
     const c = controller.current
     if (!c) return
+    if (patch.intensity ?? patch.duration ?? patch.soilState) setKept(null)
     if (patch.dig !== undefined) {
       setPlaying(false)
       void c.setDig(patch.dig).then(() => setStats(c.stats()))
@@ -650,6 +656,21 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
     setStats(controller.current?.stats() ?? null)
   }
 
+  /** The same shower, with or without the works: from its first drop. */
+  async function replayRain(dig: boolean) {
+    const c = controller.current
+    if (!c) return
+    setRainState((current) => ({ ...current, dig }))
+    setPlaying(false)
+    await c.setDig(dig)
+    c.resetRain()
+    c.play()
+    setPlaying(c.playing)
+  }
+
+  const gain = stats?.comparison?.gain ?? null
+  useEffect(() => { if (gain != null && gain > 0) setKept(gain) }, [gain])
+
   // ---- Sun: the hour slider coalesces to the latest value.
   const sunQueue = useRef<{ busy: boolean; pending: number | null }>({ busy: false, pending: null })
   const applyMinutes = useCallback(async (minutes: number) => {
@@ -670,13 +691,19 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
     [ready, sun.date],
   )
 
-  function updateSun(patch: Partial<{ mode: SunMode; date: SunDate; minutes: number }>) {
+  /** `dress`: false when the season was chosen first, and the sun follows it. */
+  function updateSun(patch: Partial<{ mode: SunMode; date: SunDate; minutes: number }>, dress = true) {
     const next = { ...sun, ...patch }
     if (patch.date && controller.current) {
       const window = controller.current.sunWindow(patch.date)
       next.minutes = Math.min(window.max, Math.max(window.min, next.minutes))
       // The trees dress for the sun's day, so their shade and their leaves agree.
-      season.setSeason(seasonOfMonth(controller.current.sunLeafMonth(patch.date)))
+      if (dress) season.setSeason(seasonOfMonth(controller.current.sunLeafMonth(patch.date)))
+    }
+    if (patch.mode && patch.mode !== 'off') {
+      setSunMode(patch.mode)
+      // One sky at a time.
+      setNightOn(false)
     }
     if (patch.mode && patch.mode !== 'instant') setDayRunning(false)
     setSunState(next)
@@ -684,16 +711,47 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
     else void controller.current?.setSun(next)
   }
 
-  // ---- Cold air: shown while the night tab is open, under a clear moonlit sky.
+  // ---- Cold air, under a clear moonlit sky.
   useEffect(() => {
     const c = controller.current
     if (!ready || !c) return
-    c.setColdAir(tab === 'night', nivaSettings.night)
-    if (tab === 'night') setColdPeak(c.coldPeak())
+    c.setColdAir(nightOn, nivaSettings.night)
+    if (nightOn) setColdPeak(c.coldPeak())
     else setNightRunning(false)
-    // The Niva's night setting is only read when leaving the tab.
+    // The Niva's night setting is only read when the cold night ends.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tab, ready])
+  }, [nightOn, ready])
+
+  const seasonNow = seasonOfMonth(new Date().getMonth() + 1)
+
+  /** The sun of the season shown, at the hour left. */
+  function lightSun() {
+    const date = sunDayOfSeason(season.season, sun.date, seasonNow)
+    updateSun({ mode: sunMode, ...(date !== sun.date ? { date } : {}) }, false)
+  }
+
+  function lightNight() {
+    if (sun.mode !== 'off') updateSun({ mode: 'off' })
+    setNightOn(true)
+  }
+
+  /** Opening « Soleil » or « Nuit » shows it; rain waits for its button. */
+  function openTab(next: PanelTab) {
+    setTab(next)
+    setPanelOpen(true)
+    if (phone) setStudioRequest(null)
+    if (tab === next && panelOpen) return
+    if (next === 'sun' && sun.mode === 'off') lightSun()
+    if (next === 'night' && !nightOn) lightNight()
+  }
+
+  /** The season under the years: the sun of the scene takes its path. */
+  function chooseSeason(next: Season) {
+    season.setSeason(next)
+    if (sun.mode === 'off') return
+    const date = sunDayOfSeason(next, sun.date, seasonNow)
+    if (date !== sun.date) updateSun({ date }, false)
+  }
 
   const updateColdNight = useCallback((night: number) => {
     setColdNight(night)
@@ -836,11 +894,34 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
     }
   }, [walk])
 
-  function toggleWalk() {
-    controller.current?.toggleWalk()
-    // On a phone the sheet would hide the terrain to touch.
-    if (isCompact()) setPanelOpen(false)
+  function parkNiva() {
+    if (nivaActive) controller.current?.toggleNiva()
   }
+
+  /** The car put away, one is back above the whole place. */
+  function leaveNiva() {
+    const driving = niva.mode === 'driving'
+    parkNiva()
+    if (driving) controller.current?.resetView()
+  }
+
+  // Standing in the scene, one looks at the scene: the panel folds, and comes back after.
+  const exploring = walk !== 'off' || nivaActive
+  // On a phone the open sheet covers the lower half: the terrain moves up above it.
+  const lift = phone && panelOpen && !exploring ? 0.2 : 0
+  useEffect(() => { controller.current?.setLift(lift) }, [lift, ready])
+  const panelBefore = useRef(false)
+  useEffect(() => {
+    if (exploring) {
+      panelBefore.current = panelOpen
+      setPanelOpen(false)
+      setStudioRequest(null)
+    } else if (panelBefore.current && !isCompact()) {
+      setPanelOpen(true)
+    }
+    // Only when one goes in or out.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [exploring])
 
   function updatePlantsView(patch: Partial<typeof plantsView>) {
     setPlantsView((current) => ({ ...current, ...patch }))
@@ -1059,9 +1140,10 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
 
   /** Rain on the work just traced: the rain tab, and the shower starts (or pauses). */
   function rainOnWork() {
-    setTab('rain')
+    openTab('rain')
     if (!rain.dig) updateRain({ dig: true })
     togglePlay()
+    if (phone) setPanelOpen(false)
   }
 
   useEffect(() => {
@@ -1106,13 +1188,13 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
     }
   }
 
-  function toggleFigures() {
-    if (figurePlacing) return setFigurePlacing(false)
-    stopPlantTool()
-    closeWater()
+  function chooseFigure(kind: FigureKind) {
     // The silhouettes stand with the map's elements.
     if (view && !view.features) updateView({ features: true })
+    setFigure(kind)
     setFigurePlacing(true)
+    // On a phone the sheet would hide the ground to touch.
+    if (phone) setStudioRequest(null)
   }
 
   useEffect(() => {
@@ -1173,6 +1255,7 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
     patch.xray = relief.xray === true
     if (Object.keys(patch).length) updateView(patch)
     setTab(relief.tab ?? 'view')
+    setNightOn(relief.tab === 'night' || relief.night != null)
     setNightRunning(false)
     setDayRunning(false)
     setPresentSettings(false)
@@ -1209,7 +1292,7 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
     const relief: ReliefView = { ...(camera ?? {}), base: view.base, exaggeration: view.exaggeration, tab }
     if (view.base === 'drone' && view.droneViewId != null) relief.droneViewId = view.droneViewId
     if (sun.mode !== 'off') relief.sun = { ...sun, minutes: Math.round(sun.minutes) }
-    if (tab === 'night') relief.night = Math.round(coldNight * NIGHT_STEPS) / NIGHT_STEPS
+    if (nightOn) relief.night = Math.round(coldNight * NIGHT_STEPS) / NIGHT_STEPS
     if (plantCount > 0) relief.year = Math.round(growth.target)
     if (projectOn && sceneView === 'existing') relief.existing = true
     if (view.xray) relief.xray = true
@@ -1268,11 +1351,147 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
       : loading ? t(`relief.page.loading.${loading}`) : null
   const sourcesLabel = Object.values(terrain.sources).join(' · ')
 
+  // ---- What the panel and the scene around it show.
+  const phase = rainPhase(stats, playing)
+  const live = { view: false, rain: phase !== 'idle', sun: sun.mode !== 'off', night: nightOn }
+  const seasonName = t(`relief_panel.in_season.${season.season}`)
+  const plantsAt = t('relief_panel.plants.at', { year: growth.target, season: seasonName })
+  const drawn = useMemo(() => kindsDrawn(shownOf(elements), NOT_DRAWN), [elements, sceneView, shownOf]) // eslint-disable-line react-hooks/exhaustive-deps
+  const arc = useMemo(() => {
+    const c = controller.current
+    return ready && c ? sunPath(c.sunDayStart(sun.date), c.location, sunWindow) : null
+  }, [ready, sun.date, sunWindow])
+  const firstHeights = useRef<number | null>(null)
+  if (ready && firstHeights.current == null) firstHeights.current = controller.current?.view.exaggeration ?? null
+
+  const chips: SceneChip[] = []
+  if (phase !== 'idle') {
+    chips.push({
+      key: 'rain', close: t('relief_panel.rain.stop'), onOpen: () => openTab('rain'), onClose: resetRain,
+      label: phase === 'after' ? t('relief_panel.chips.rain_after', { rain: rainName(rain.intensity) })
+        : t(`relief_panel.chips.rain_${phase}`, { duration: formatMinutes(rain.duration) }),
+    })
+  }
+  if (sun.mode !== 'off') {
+    chips.push({
+      key: 'sun', close: t('relief_panel.chips.sun_off'), onOpen: () => openTab('sun'), onClose: () => updateSun({ mode: 'off' }),
+      label: sun.mode === 'instant' ? t('relief_panel.chips.shadows', { time: formatClock(sun.minutes) })
+        : t('relief_panel.chips.sun_hours', { day: t(`relief_panel.sun.days.${sun.date}`).toLowerCase() }),
+    })
+  }
+  if (nightOn) {
+    chips.push({
+      key: 'night', close: t('relief_panel.chips.night_off'), onOpen: () => openTab('night'), onClose: () => setNightOn(false),
+      label: t('relief_panel.chips.night', { time: formatClock(nightClock(coldNight)) }),
+    })
+  }
+  if (view && walk === 'off' && firstHeights.current != null && view.exaggeration > firstHeights.current) {
+    const first = firstHeights.current
+    chips.push({
+      key: 'heights', close: t('relief_panel.chips.heights_off'), onOpen: () => openTab('view'), onClose: () => updateView({ exaggeration: first }),
+      label: t('relief_panel.chips.heights', { value: heightsLabel(view.exaggeration) }),
+    })
+  }
+  if (view?.xray) {
+    chips.push({ key: 'xray', close: t('relief_panel.chips.xray_off'), onOpen: () => openTab('view'), onClose: () => updateView({ xray: false }), label: t('relief.page.view.xray') })
+  }
+
+  function openAdd(page: AddPage = 'root') {
+    askStudio({ step: 'choose', page })
+    // Two open sheets would leave no scene between them.
+    if (window.matchMedia('(max-width: 1099px)').matches) setPanelOpen(false)
+  }
+
+  const scenario = projectOn ? (
+    <Segmented
+      solid className="w-full" label={t('relief.page.view.scenario')} value={sceneView === 'existing' ? 'existing' : 'project'} onChange={chooseSceneView}
+      options={(['existing', 'project'] as const).map((value) => ({ value, label: t(`relief.page.view.scenario_${value}`) }))}
+    />
+  ) : null
+
+  let content: ReactNode = <p className="py-2 text-sm text-loam-600">{loadingLabel}</p>
+  let foot: ReactNode = null
+  if (ready && view) {
+    if (tab === 'view') {
+      content = (
+        <ViewTab
+          view={view} update={updateView} onGround={chooseGround}
+          aerialViews={aerialViews} droneStatus={droneStatus} terrain={terrain} zRange={zRange} landcoverClasses={landcoverClasses}
+          previews={previews} dronePreview={dronePreview}
+          buildings={buildings} roads={roads} onCars={(on) => controller.current?.setCars(on, on)}
+          drawn={drawn} plants={plantsView} plantCount={plantCount} plantsAt={plantsAt} patches={growingPlants.patches.length > 0} updatePlants={updatePlantsView}
+        />
+      )
+    } else if (tab === 'rain') {
+      content = (
+        <RainTab
+          rain={rain} playing={playing} stats={stats} update={updateRain}
+          designs={designs} designCount={designCount} today={projectOn && sceneView === 'existing'} kept={kept}
+          soilModel={soilModel} landcover={terrain.landcover} simCell={controller.current ? controller.current.cell * controller.current.simFactor : terrain.cellSizeM}
+          particles={view.particles} onParticles={(particles) => updateView({ particles })}
+          onEdit={resetRain} onReplay={(dig) => void replayRain(dig)}
+          onTask={canEdit && !presenting ? () => void addTask({ title: t('relief_panel.rain.task_title') }) : undefined}
+          onWork={canEdit && !presenting ? () => openAdd('water') : undefined}
+        />
+      )
+      foot = <RainFoot rain={rain} playing={playing} stats={stats} update={updateRain} onStop={resetRain} onPlay={() => {
+        togglePlay()
+        // On a phone the sheet would hide the water.
+        if (phone && phase === 'idle') setPanelOpen(false)
+      }} />
+    } else if (tab === 'sun') {
+      content = (
+        <SunTab
+          sun={sun} lastMode={sunMode} info={sunInfo} window={sunWindow} arc={arc} update={updateSun} onLight={lightSun}
+          surface={!!terrain.surface} plants={plantCount > 0 && plantsView.on} marginM={terrain.marginM} timezone={timezone}
+        />
+      )
+      if ((sun.mode === 'off' ? sunMode : sun.mode) === 'instant') {
+        foot = <PlayFoot running={dayRunning} play={t('relief.page.sun.play_day')} onToggle={() => { if (sun.mode === 'off') lightSun(); toggleDay() }} />
+      }
+    } else {
+      content = (
+        <NightTab
+          on={nightOn} night={coldNight} peak={coldPeak} surface={!!terrain.surface} onLight={lightNight}
+          onNight={(night) => { setNightRunning(false); if (!nightOn) lightNight(); updateColdNight(night) }}
+        />
+      )
+      foot = <PlayFoot running={nightRunning} play={t('relief.page.night.play')} onToggle={() => { if (!nightOn) lightNight(); toggleNight() }} />
+    }
+  }
+
+  const shell: PanelShellProps = {
+    mapId: map.id, mapName: map.name, tab, onTab: openTab, open: panelOpen, onOpen: setPanelOpen, live, scenario, touch, foot, children: content,
+    sources: (
+      <>
+        {sourcesLabel && <p>{t('relief.page.sources', { sources: sourcesLabel })}</p>}
+        <p>{t('relief.page.grid', { cell: formatNumber(terrain.cellSizeM, terrain.cellSizeM % 1 ? 1 : 0), margin: Math.round(terrain.marginM) })}</p>
+        {terrain.fetchedAt && <p>{t('relief.page.fetched', { date: new Date(terrain.fetchedAt).toLocaleDateString(localeTag(), { day: 'numeric', month: 'long', year: 'numeric' }) })}</p>}
+      </>
+    ),
+  }
+  const inScene = walking || niva.mode === 'driving'
+  const sheetOpen = !!studioRequest && !studioBusy
+  const waterOpen = !!(waterKind || waterResult)
+  const barShown = plantCount > 0 && plantsView.on && niva.mode !== 'driving'
+  // The scene between the panel and what stands on the right: chips, years and tools keep to it.
+  const room = {
+    '--scene-left': presenting ? (presentSettings ? '25rem' : '0.75rem') : inScene ? '26rem' : panelOpen ? '25rem' : '5.75rem',
+    '--scene-right': presenting ? '0.75rem' : sheetOpen ? '30.75rem' : waterOpen ? '31.75rem' : plantTool ? '33.75rem' : '7rem',
+    '--credits-top': '4.25rem',
+    '--credits-right': sheetOpen ? '24.5rem' : '0.5rem',
+    '--dock-right': sheetOpen ? '24.5rem' : '0.75rem',
+    '--card-right': presenting ? '0.75rem' : sheetOpen ? '30.75rem' : '7rem',
+    // Above the years, themselves above the sources of the pictures.
+    '--card-bottom': barShown ? '10rem' : '3rem',
+    '--card-top': phone && !presenting ? '4.25rem' : '0.75rem',
+  } as CSSProperties
+
   return (
-    <div className="relative h-dvh w-full overflow-hidden bg-[#dfe9ee]">
+    <div className="relative h-dvh w-full overflow-hidden bg-[#dfe9ee]" style={room}>
       <div
         ref={container}
-        className={clsx('absolute inset-0', (niva.mode === 'placing' || walk === 'placing' || waterKind || plantTool?.step === 'carry') && 'cursor-crosshair', walking && 'cursor-grab active:cursor-grabbing')}
+        className={clsx('absolute inset-0', (niva.mode === 'placing' || walk === 'placing' || waterKind || figurePlacing || plantTool?.step === 'carry') && 'cursor-crosshair', walking && 'cursor-grab active:cursor-grabbing')}
         onPointerDown={onPointerDown}
         onPointerUp={onPointerUp}
         onPointerCancel={() => {
@@ -1299,7 +1518,7 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
       {presenting && <PresentationBar />}
       {presenting && ready && (
         <PresentationTimeControl
-          tab={tab}
+          tab={tab !== 'rain' && nightOn ? 'night' : tab}
           night={{
             time: formatClock(nightClock(coldNight)),
             value: Math.round(coldNight * NIGHT_STEPS),
@@ -1321,24 +1540,24 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
             onToggle: toggleDay,
           } : undefined}
           rain={{ playing, onPlay: togglePlay, onReset: resetRain }}
-          status={tab === 'night' ? nightStatus(coldNight, coldPeak) : null}
+          status={nightOn && tab !== 'rain' ? nightStatus(coldNight, coldPeak) : null}
           settingsOpen={presentSettings}
           onSettings={() => {
             setPresentSettings((open) => !open)
             setPanelOpen(true)
           }}
           className={clsx(
-            'absolute inset-x-3 sm:left-1/2 sm:right-auto sm:w-[32rem] sm:-translate-x-1/2',
+            'absolute inset-x-3 sm:left-(--scene-left) sm:right-(--scene-right) sm:mx-auto sm:max-w-[32rem]',
             plantCount > 0 && plantsView.on && niva.mode !== 'driving'
-              ? 'bottom-[calc(8.5rem+env(safe-area-inset-bottom))] sm:bottom-24'
+              ? 'bottom-[calc(8.5rem+env(safe-area-inset-bottom))] sm:bottom-40'
               : 'bottom-[calc(0.75rem+env(safe-area-inset-bottom))] sm:bottom-3',
             // On a phone the settings open as a bottom sheet: the bar goes up.
-            presentSettings && 'max-sm:bottom-auto max-sm:top-20',
+            presentSettings && 'max-sm:bottom-auto max-sm:top-26',
           )}
         />
       )}
       {!presenting && presentationStep && ready && (
-        <div className="absolute inset-x-0 top-3 z-30 flex flex-col items-center gap-2 px-3 sm:left-[21rem] sm:right-28">
+        <div className="absolute inset-x-0 top-3 z-30 flex flex-col items-center gap-2 px-3 sm:left-(--scene-left) sm:right-(--scene-right)">
           <div className="flex max-w-full items-center gap-1 rounded-full bg-white py-1 pl-4 pr-1 shadow-[0_6px_16px_rgb(26_26_26/0.14)] ring-1 ring-loam-200">
             <span className="min-w-0 truncate text-sm text-loam-800">{presentationStep.title}</span>
             {canEdit && (
@@ -1357,209 +1576,9 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
           {captureNote && <p className="rounded-full bg-leaf-700 px-3 py-1 text-sm text-white shadow">{captureNote}</p>}
         </div>
       )}
-      <aside
-        className={clsx(
-          'absolute z-20 flex flex-col border-loam-200 bg-white/95 shadow-lg backdrop-blur',
-          presenting && !presentSettings && 'hidden',
-          'inset-x-0 bottom-0 max-h-[60dvh] rounded-t-2xl border-t pb-[env(safe-area-inset-bottom)]',
-          'sm:inset-x-auto sm:bottom-auto sm:left-3 sm:top-3 sm:max-h-[calc(100%-1.5rem)] sm:w-80 sm:rounded-xl sm:border sm:pb-0',
-        )}
-      >
-        <header className="flex items-center gap-2 px-3 py-2.5">
-          <Link
-            href={`/maps/${map.id}`}
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-loam-500 hover:bg-loam-100 hover:text-prune-700"
-            aria-label={t('relief.page.back')}
-            title={t('relief.page.back')}
-          >
-            <ArrowLeft className="h-4 w-4" />
-          </Link>
-          <div className="min-w-0 flex-1">
-            <h1 className="truncate font-sans text-sm font-semibold text-loam-900">{t('relief.page.title')}</h1>
-            <p className="truncate text-xs text-loam-500">{map.name}</p>
-          </div>
-          <HelpButton iconOnly slug="la-vue-3d-du-terrain" className="px-2" />
-          <button
-            type="button"
-            onClick={() => setPanelOpen((open) => !open)}
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-loam-500 hover:bg-loam-100"
-            aria-expanded={panelOpen}
-            aria-label={panelOpen ? t('relief.page.collapse') : t('relief.page.expand')}
-          >
-            {panelOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-          </button>
-        </header>
-
-        {panelOpen && (
-          <>
-            <nav className="flex gap-1 border-t border-loam-100 px-3 pt-2" role="tablist">
-              {([['view', Eye], ['rain', CloudRain], ['sun', SunMedium], ['night', Moon]] as const).map(([key, Icon]) => (
-                <button
-                  key={key}
-                  type="button"
-                  role="tab"
-                  aria-selected={tab === key}
-                  onClick={() => setTab(key)}
-                  className={clsx(
-                    'flex flex-1 items-center justify-center gap-1.5 rounded-t-lg border-b-2 px-2 py-1.5 text-sm',
-                    tab === key ? 'border-prune-600 font-semibold text-prune-700' : 'border-transparent text-loam-500 hover:text-loam-800',
-                  )}
-                >
-                  <Icon className="h-4 w-4" />
-                  {t(`relief.page.tabs.${key}`)}
-                  {key === 'rain' && playing && <span className="h-1.5 w-1.5 rounded-full bg-sky-500" />}
-                </button>
-              ))}
-            </nav>
-            <div className="min-h-0 flex-1 space-y-4 overflow-y-auto border-t border-loam-100 px-3 pb-3 pt-3">
-              {!ready || !view ? (
-                <p className="text-xs text-loam-400">{loadingLabel}</p>
-              ) : tab === 'view' ? (
-                <ViewTab
-                  view={view}
-                  update={updateView}
-                  onGround={chooseGround}
-                  aerialViews={aerialViews}
-                  droneStatus={droneStatus}
-                  terrain={terrain}
-                  zRange={zRange}
-                  landcoverClasses={landcoverClasses}
-                  buildings={buildings}
-                  roads={roads}
-                  onCars={(on) => controller.current?.setCars(on, on)}
-                  onReset={() => controller.current?.resetView()}
-                  onTop={() => controller.current?.topView()}
-                  scenario={projectOn ? (
-                    <div>
-                      <SectionTitle>{t('relief.page.view.scenario')}</SectionTitle>
-                      <ChoiceGroup
-                        value={sceneView}
-                        onChange={chooseSceneView}
-                        choices={[
-                          { value: 'existing' as SceneView, label: t('relief.page.view.scenario_existing') },
-                          { value: 'project' as SceneView, label: t('relief.page.view.scenario_project') },
-                        ]}
-                      />
-                      <p className="mt-1 text-sm text-loam-500">{t('relief.page.view.scenario_hint')}</p>
-                    </div>
-                  ) : null}
-                  growth={(
-                    <GrowthSection
-                      count={plantCount}
-                      patches={growingPlants.patches.length > 0}
-                      plantsOn={plantsView.on}
-                      strataColors={plantsView.strataColors}
-                      walk={walk}
-                      touch={touch}
-                      onPlants={(on) => updatePlantsView({ on })}
-                      onStrataColors={(on) => updatePlantsView({ strataColors: on })}
-                      dots={plantsView.dots}
-                      onDots={(on) => updatePlantsView({ dots: on })}
-                      detail={plantsView.detail}
-                      onDetail={(on) => updatePlantsView({ detail: on })}
-                      onWalk={toggleWalk}
-                      onMoveWalker={() => controller.current?.moveWalker()}
-                      planting={canEdit && !presenting ? (
-                        <div className="space-y-2">
-                          <SectionTitle>{t('relief.planting.section_title')}</SectionTitle>
-                          <p className="text-sm text-loam-600">{t('relief.planting.section_intro')}</p>
-                          <Button
-                            variant={plantTool ? 'primary' : 'secondary'} size="sm" className="w-full" aria-pressed={!!plantTool}
-                            onClick={() => (plantTool ? stopPlantTool() : (closeWater(), setFigurePlacing(false), setPlantTool({ step: 'choose' })))}
-                          >
-                            <Sprout className="h-4 w-4" />{t('relief.planting.start')}
-                          </Button>
-                        </div>
-                      ) : null}
-                    />
-                  )}
-                  figures={canEdit && !presenting ? (
-                    <div className="space-y-2">
-                      <SectionTitle>{t('relief.page.view.figures')}</SectionTitle>
-                      <p className="text-sm text-loam-600">{t('relief.page.view.figures_intro')}</p>
-                      <ChoiceGroup
-                        value={figure}
-                        columns={4}
-                        label={t('relief.page.view.figures')}
-                        onChange={setFigure}
-                        choices={FIGURE_KINDS.map((kind) => ({ value: kind, label: t(`relief.page.view.figure_kinds.${kind}`) }))}
-                      />
-                      <Button
-                        variant={figurePlacing ? 'primary' : 'secondary'} size="sm" className="w-full" aria-pressed={figurePlacing}
-                        onClick={toggleFigures}
-                      >
-                        <PersonStanding className="h-4 w-4" />{t(figurePlacing ? 'relief.page.view.figures_stop' : 'relief.page.view.figures_start')}
-                      </Button>
-                      {figurePlacing && <p className="text-sm text-loam-600">{t('relief.page.view.figures_placing')}</p>}
-                    </div>
-                  ) : null}
-                  niva={(
-                    <NivaSection
-                      info={niva}
-                      settings={nivaSettings}
-                      onToggle={() => controller.current?.toggleNiva()}
-                      onMove={() => controller.current?.moveNiva()}
-                      onLight={(which, on) => updateNiva({ lights: { ...nivaSettings.lights, [which]: on } })}
-                      onNight={(night) => updateNiva({ night })}
-                      onCamera={(camera) => updateNiva({ camera })}
-                    />
-                  )}
-                />
-              ) : tab === 'rain' ? (
-                <RainTab
-                  rain={rain}
-                  update={updateRain}
-                  playing={playing}
-                  stats={stats}
-                  designs={designs}
-                  designCount={designCount}
-                  soilModel={soilModel}
-                  landcover={terrain.landcover}
-                  simCell={controller.current ? controller.current.cell * controller.current.simFactor : terrain.cellSizeM}
-                  onPlay={togglePlay}
-                  onReset={resetRain}
-                  tools={canEdit && (
-                    <div>
-                      <SectionTitle>{t('relief.water_tool.section')}</SectionTitle>
-                      <p className="mb-2 text-sm text-loam-500">{t('relief.water_tool.section_hint')}</p>
-                      <WaterToolPicker value={waterKind} onChange={startWater} />
-                    </div>
-                  )}
-                />
-              ) : tab === 'night' ? (
-                <NightTab
-                  night={coldNight}
-                  peak={coldPeak}
-                  running={nightRunning}
-                  surface={!!terrain.surface}
-                  onNight={(night) => { setNightRunning(false); updateColdNight(night) }}
-                  onToggle={toggleNight}
-                />
-              ) : (
-                <SunTab
-                  sun={sun}
-                  info={sunInfo}
-                  window={sunWindow}
-                  update={updateSun}
-                  dayRunning={dayRunning}
-                  onToggleDay={toggleDay}
-                  surface={!!terrain.surface}
-                  plants={plantCount > 0 && plantsView.on}
-                  marginM={terrain.marginM}
-                  timezone={timezone}
-                />
-              )}
-              <footer className="border-t border-loam-100 pt-3 text-[0.7rem] leading-snug text-loam-400">
-                {sourcesLabel && <p>{t('relief.page.sources', { sources: sourcesLabel })}</p>}
-                <p>{t('relief.page.grid', { cell: formatNumber(terrain.cellSizeM, terrain.cellSizeM % 1 ? 1 : 0), margin: Math.round(terrain.marginM) })}</p>
-                {terrain.fetchedAt && (
-                  <p>{t('relief.page.fetched', { date: new Date(terrain.fetchedAt).toLocaleDateString(localeTag(), { day: 'numeric', month: 'long', year: 'numeric' }) })}</p>
-                )}
-              </footer>
-            </div>
-          </>
-        )}
-      </aside>
+      {phone
+        ? (!presenting || presentSettings) && !inScene && <PanelPhone {...shell} bars={!presenting} open={panelOpen && !sheetOpen} onAdd={canEdit && ready ? () => openAdd() : undefined} />
+        : <PanelCard {...shell} hidden={presenting && !presentSettings} />}
 
       {studioOn && (
         <Suspense fallback={null}>
@@ -1582,21 +1601,14 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
             onBusy={setStudioBusy}
             onMovePlant={movePlant}
             onGround={() => { setStudioRequest(null); setProbe(groundUnder.current) }}
-            onPlants={() => { setStudioRequest(null); setPlantTool({ step: 'choose' }) }}
+            onPlants={() => { setStudioRequest(null); setFigurePlacing(false); setPlantTool({ step: 'choose' }) }}
+            onWater={(kind) => { setFigurePlacing(false); startWater(kind) }}
+            figure={figurePlacing ? figure : null}
+            onFigure={chooseFigure}
+            modeChosen={projectOn}
           />
         </Suspense>
       )}
-      {ready && canEdit && !presenting && !studioRequest && !studioBusy && !plantTool && !waterKind && !waterResult && !plantInfo && !roofPick && walk === 'off' && !nivaActive && (
-        <Button
-          variant="primary"
-          className="absolute right-3 top-28 z-10 shadow-lg sm:top-[6.5rem]"
-          onPointerEnter={() => void import('@/relief/elements/ElementStudio')}
-          onClick={() => askStudio({ step: 'choose' })}
-        >
-          <Plus className="h-4 w-4" aria-hidden />{t('relief.elements.add')}
-        </Button>
-      )}
-
       {(waterKind || waterResult) && (
         <WaterToolCard
           mapId={map.id}
@@ -1685,23 +1697,60 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
       )}
 
       {(terrain.attribution || buildings?.attribution || roads?.attribution || droneCredit) && (
-        <p className="pointer-events-none absolute right-2 top-2 z-10 rounded bg-white/70 px-1.5 py-0.5 text-[0.65rem] text-loam-600 sm:top-auto sm:bottom-1">
+        <p className="pointer-events-none absolute right-2 top-(--credits-top) z-10 rounded max-sm:left-2 bg-white/70 px-1.5 py-0.5 text-[0.65rem] text-loam-600 sm:top-auto sm:bottom-1 sm:right-(--credits-right)">
           {credits(terrain.attribution, view?.buildingsOn !== false ? buildings?.attribution : null, roads?.attribution, droneCredit)}
         </p>
       )}
       {ready && (
-        <Compass
-          heading={compassHeading}
-          wind={windPetals}
-          onFaceNorth={() => controller.current?.faceNorth()}
-          className="absolute right-3 top-10 z-10 h-16 w-16 rounded-full focus-visible:outline-2 focus-visible:outline-prune-600 sm:top-3 sm:h-20 sm:w-20"
+        <div className={clsx(
+          'absolute right-3 z-10 flex flex-col items-end gap-2.5 sm:right-(--dock-right)',
+          'top-26 sm:top-3',
+          presenting && presentSettings && 'max-sm:hidden',
+          // On a phone the settings and the sheets take the room.
+          !presenting && ((panelOpen && !exploring) || sheetOpen || inScene) && 'max-sm:hidden',
+        )}>
+          {canEdit && !presenting && !phone && !sheetOpen && (
+            <Button
+              size="lg" className={clsx('shadow-lg', (studioBusy || plantTool || waterOpen || exploring) && 'invisible')}
+              onPointerEnter={() => void import('@/relief/elements/ElementStudio')}
+              onClick={() => openAdd()}
+            >
+              <Plus className="h-5 w-5" aria-hidden />{t('relief_panel.add.title')}
+            </Button>
+          )}
+          <Compass
+            heading={compassHeading}
+            wind={windPetals}
+            onFaceNorth={() => controller.current?.faceNorth()}
+            className="h-16 w-16 rounded-full focus-visible:outline-2 focus-visible:outline-prune-600 sm:mr-2 sm:h-17 sm:w-17"
+          />
+          {!presenting && (
+            <Dock
+              walking={walk !== 'off'} driving={nivaActive}
+              onReset={() => { parkNiva(); controller.current?.resetView() }} onTop={() => { parkNiva(); controller.current?.topView() }}
+              onWalk={() => { putToolsDown(); if (walk === 'off') { parkNiva(); controller.current?.toggleWalk() } }}
+              onDrive={() => { putToolsDown(); if (nivaActive) leaveNiva(); else controller.current?.toggleNiva() }}
+            />
+          )}
+        </div>
+      )}
+      {ready && !presenting && (
+        <SceneChips chips={chips} className={clsx(
+          'left-2 right-24 sm:left-(--scene-left) sm:right-(--scene-right) sm:justify-center',
+          presentationStep ? 'top-34 sm:top-16' : 'top-26 sm:top-3',
+          studioBusy && 'sm:top-auto sm:bottom-40',
+        )} />
+      )}
+      {inScene && !presenting && (
+        <ExploreCard
+          niva={niva.mode === 'driving' ? niva : null} settings={nivaSettings} onSettings={updateNiva} touch={touch}
+          onLeave={() => (niva.mode === 'driving' ? leaveNiva() : controller.current?.stopWalk())}
+          onMove={() => (niva.mode === 'driving' ? controller.current?.moveNiva() : controller.current?.moveWalker())}
+          className={panelOpen ? 'left-[25rem] top-3' : 'left-[5.25rem] top-3'}
         />
       )}
-      {niva.mode === 'driving' && <NivaDashboard info={niva} />}
-      {niva.mode === 'driving' && touch && (
-        <NivaPad raised={panelOpen} onKey={(key, down) => controller.current?.setNivaKey(key, down)} />
-      )}
-      {ready && plantCount > 0 && plantsView.on && niva.mode !== 'driving' && (
+      {niva.mode === 'driving' && touch && <NivaPad onKey={(key, down) => controller.current?.setNivaKey(key, down)} />}
+      {ready && barShown && (
         <GrowthBar
           year={growth.target}
           shown={growth.shown}
@@ -1711,523 +1760,28 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
           onYear={growth.set}
           onToggle={growth.toggle}
           season={season.season}
-          onSeason={season.setSeason}
+          onSeason={chooseSeason}
+          compact={phone && !presenting}
           className={clsx(
-            'absolute sm:bottom-3 sm:left-1/2 sm:right-auto sm:top-auto sm:w-[34rem] sm:-translate-x-1/2',
-            // On a phone, above the settings sheet when it is open.
-            panelOpen ? 'left-3 right-[5.25rem] top-3' : 'inset-x-3 bottom-[calc(4.25rem+env(safe-area-inset-bottom))]',
+            'absolute sm:bottom-8 sm:left-(--scene-left) sm:right-(--scene-right) sm:mx-auto sm:max-w-[34rem]',
+            presenting ? clsx('inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))]', presentSettings && 'max-sm:hidden')
+              : inScene ? 'inset-x-2 bottom-[calc(0.5rem+env(safe-area-inset-bottom))]'
+                : sheetOpen || waterOpen || plantTool ? 'max-sm:hidden'
+                  : panelOpen ? 'inset-x-2 bottom-[calc(46dvh+5.25rem+env(safe-area-inset-bottom))]' : 'inset-x-2 bottom-[calc(5.25rem+env(safe-area-inset-bottom))]',
           )}
         />
       )}
-      {walking && touch && (
-        <WalkPad raised={panelOpen} onKey={(key, down) => controller.current?.setWalkKey(key, down)} />
-      )}
-      {walk === 'placing' && (
-        <p className="pointer-events-none absolute left-1/2 top-3 z-10 -translate-x-1/2 rounded-full bg-prune-600 px-3 py-1 text-sm font-medium text-white shadow sm:top-3">
-          {t(touch ? 'relief.page.walk.placing_touch' : 'relief.page.walk.placing')}
-        </p>
-      )}
-      {walking && !touch && (
-        <p className="pointer-events-none absolute left-1/2 top-3 z-10 hidden -translate-x-1/2 rounded-full bg-white/85 px-3 py-1 text-sm text-loam-600 shadow-sm md:block">
-          {t('relief.page.walk.keys')}
-        </p>
-      )}
-      {niva.mode === 'placing' && (
-        <p className="pointer-events-none absolute left-1/2 top-3 z-10 -translate-x-1/2 rounded-full bg-prune-600 px-3 py-1 text-xs font-medium text-white shadow sm:top-auto sm:bottom-3">
-          {t('relief.page.niva.placing')}
-        </p>
-      )}
-      {ready && !presenting && !probe && !plantInfo && !nivaActive && walk === 'off' && (
-        <p className={clsx(
-          'pointer-events-none absolute left-1/2 z-10 hidden -translate-x-1/2 rounded-full bg-white/80 px-3 py-1 text-[0.7rem] text-loam-500 md:block',
-          plantCount > 0 && plantsView.on ? 'bottom-24' : 'bottom-3',
-        )}>
-          {touch ? t('relief.page.hint_touch') : t('relief.page.hint')}
-        </p>
+      {walking && touch && <WalkPad onKey={(key, down) => controller.current?.setWalkKey(key, down)} />}
+      {(walk === 'placing' || niva.mode === 'placing' || figurePlacing) && (
+        <PlacingPill
+          action={t(figurePlacing ? 'relief_panel.placing.done' : 'relief_panel.placing.cancel')}
+          onStop={() => (figurePlacing ? setFigurePlacing(false) : walk === 'placing' ? controller.current?.stopWalk() : controller.current?.cancelPlacing())}
+          className={clsx('inset-x-0 sm:left-(--scene-left) sm:right-(--scene-right)', barShown ? 'bottom-[calc(10rem+env(safe-area-inset-bottom))] sm:bottom-40' : 'bottom-[calc(5.5rem+env(safe-area-inset-bottom))] sm:bottom-6')}
+        >
+          {t(`relief_panel.placing.${figurePlacing ? 'figure' : walk === 'placing' ? 'walk' : 'drive'}${touch ? '_touch' : ''}`)}
+        </PlacingPill>
       )}
     </div>
-  )
-}
-
-// ---- View tab -------------------------------------------------------------------
-
-function ViewTab({ view, update, onGround, aerialViews, droneStatus, terrain, zRange, landcoverClasses, buildings, roads, onCars, onReset, onTop, scenario, growth, figures, niva }: {
-  view: ViewState
-  update: (patch: Partial<ViewState>) => void
-  onGround: (base: BaseLayer, droneViewId?: number) => void
-  aerialViews: AerialView[]
-  droneStatus: DroneStatus
-  terrain: TerrainGridData
-  zRange: [number, number]
-  landcoverClasses: Record<string, LandcoverClassData>
-  buildings: BuildingsInfo | null
-  roads: RoadsInfo | null
-  onCars: (on: boolean) => void
-  onReset: () => void
-  onTop: () => void
-  scenario: ReactNode
-  growth: ReactNode
-  figures: ReactNode
-  niva: ReactNode
-}) {
-  const drone = aerialViews.find((v) => v.id === view.droneViewId) ?? aerialViews[0]
-  const onPhoto = view.base === 'ortho' || view.base === 'drone'
-  const bases: BaseLayer[] = [
-    ...(aerialViews.length ? ['drone' as const] : []),
-    ...(terrain.files.texture ? ['ortho' as const] : []),
-    'altitude',
-    ...(terrain.surface ? ['canopy' as const] : []),
-    'aspect', 'wetness', 'frost',
-    ...(terrain.landcover ? ['landcover' as const] : []),
-    'blocks',
-  ]
-  return (
-    <>
-      {scenario}
-      <div>
-        <SectionTitle>{t('relief.page.view.base')}</SectionTitle>
-        <ChoiceGroup
-          value={view.base}
-          columns={bases.length > 4 ? 3 : bases.length}
-          onChange={(base) => onGround(base, base === 'drone' ? drone.id : undefined)}
-          choices={bases.map((base) => ({ value: base, label: t(`relief.page.view.bases.${base}`), title: t(`relief.page.view.base_titles.${base}`) }))}
-        />
-        {view.base === 'drone' && drone && (
-          <div className="mt-2 space-y-1.5">
-            {aerialViews.length > 1 ? (
-              <Select aria-label={t('relief.page.view.drone.which')} value={String(drone.id)} onChange={(event) => onGround('drone', Number(event.target.value))}>
-                {aerialViews.map((v) => <option key={v.id} value={v.id}>{aerialViewLabel(v)}</option>)}
-              </Select>
-            ) : (
-              <p className="text-sm text-loam-700">{aerialViewLabel(drone)}</p>
-            )}
-            <p role="status" className={clsx('text-sm', droneStatus === 'failed' || droneStatus === 'outside' ? 'text-clay-700' : 'text-loam-600')}>
-              {t(`relief.page.view.drone.${droneStatus}`)}
-            </p>
-          </div>
-        )}
-        <BaseLegend base={view.base} zRange={zRange} landcoverClasses={landcoverClasses} />
-      </div>
-
-      <Slider
-        id="relief-exaggeration"
-        label={t('relief.page.view.exaggeration')}
-        display={`×${formatNumber(view.exaggeration, view.exaggeration % 1 ? 1 : 0)}`}
-        min={1}
-        max={5}
-        step={0.5}
-        value={view.exaggeration}
-        onChange={(exaggeration) => update({ exaggeration })}
-      />
-
-      <div>
-        <SectionTitle>{t('relief.page.view.contours')}</SectionTitle>
-        <ChoiceGroup
-          value={view.contour}
-          onChange={(contour) => update({ contour })}
-          choices={CONTOURS.map((value) => ({
-            value, label: value ? `${formatNumber(value, value % 1 ? 1 : 0)} m` : t('relief.page.view.contour_none'),
-          }))}
-        />
-        <p className="mt-1 text-xs text-loam-400">{t('relief.page.view.contours_hint')}</p>
-      </div>
-
-      <div className="space-y-2">
-        <Toggle checked={view.axes} onChange={(axes) => update({ axes })} label={t('relief.page.view.axes')} hint={t('relief.page.view.axes_hint')} />
-        <Toggle checked={view.hollows} onChange={(hollows) => update({ hollows })} label={t('relief.page.view.hollows')} hint={t('relief.page.view.hollows_hint')} />
-        <Toggle checked={view.features} onChange={(on) => update({ features: on })} label={t('relief.page.view.features')} hint={t('relief.page.view.features_hint')} />
-        <Toggle checked={view.particles} onChange={(particles) => update({ particles })} label={t('relief.page.view.particles')} hint={t('relief.page.view.particles_hint')} />
-        <Toggle checked={view.xray} onChange={(xray) => update({ xray })} label={t('relief.page.view.xray')} hint={t('relief.page.view.xray_hint')} />
-        {buildings && (
-          <Toggle
-            checked={view.buildingsOn}
-            onChange={(buildingsOn) => update({ buildingsOn })}
-            label={t('relief.page.view.buildings')}
-            hint={[
-              buildings.modelled ? t('relief.page.view.buildings_modelled', { count: buildings.modelled }) : null,
-              buildings.count ? (buildings.measured
-                ? t('relief.page.view.buildings_measured', { count: buildings.count, measured: buildings.measured })
-                : t('relief.page.view.buildings_hint', { count: buildings.count })) : null,
-              buildings.drawn ? t('relief.page.view.buildings_drawn', { count: buildings.drawn }) : null,
-              buildings.planned ? t('relief.page.view.buildings_planned', { count: buildings.planned }) : null,
-              t('relief.page.view.buildings_click'),
-            ].filter(Boolean).join(' ')}
-          />
-        )}
-        {roads && (
-          <Toggle
-            checked={view.roadsOn}
-            onChange={(roadsOn) => update({ roadsOn })}
-            label={t('relief.page.view.roads')}
-            hint={t(onPhoto ? 'relief.page.view.roads_hint' : 'relief.page.view.roads_photo_only')}
-          />
-        )}
-        {roads?.traffic && view.roadsOn && onPhoto && (
-          <Toggle checked={roads.cars} onChange={onCars} label={t('relief.page.view.cars')} hint={t('relief.page.view.cars_hint')} />
-        )}
-        {terrain.surface && (
-          <Toggle
-            checked={view.surfaceOn}
-            onChange={(surfaceOn) => update({ surfaceOn })}
-            label={t(buildings ? 'relief.page.view.trees' : 'relief.page.view.surface')}
-            hint={t(buildings ? 'relief.page.view.trees_hint' : 'relief.page.view.surface_hint')}
-          />
-        )}
-      </div>
-
-      <div className="flex gap-2">
-        <Button variant="secondary" size="sm" className="flex-1 whitespace-nowrap text-xs" onClick={onReset}>
-          <RotateCcw className="h-3.5 w-3.5" />
-          {t('relief.page.view.reset')}
-        </Button>
-        <Button variant="secondary" size="sm" className="flex-1 whitespace-nowrap text-xs" onClick={onTop}>
-          <Crosshair className="h-3.5 w-3.5" />
-          {t('relief.page.view.top')}
-        </Button>
-      </div>
-
-      {growth}
-      {figures}
-      {niva}
-    </>
-  )
-}
-
-function BaseLegend({ base, zRange, landcoverClasses }: {
-  base: BaseLayer
-  zRange: [number, number]
-  landcoverClasses: Record<string, LandcoverClassData>
-}) {
-  const legend = (key: string) => t(`relief.page.view.legends.${key}`)
-  switch (base) {
-    case 'altitude':
-      return <GradientLegend stops={HYPSOMETRY} left={`${formatNumber(zRange[0])} m`} right={`${formatNumber(zRange[1])} m`}>{legend('altitude')}</GradientLegend>
-    case 'canopy':
-      return <GradientLegend stops={CANOPY_RAMP} left="0 m" right={`${CANOPY_MAX} m`}>{legend('canopy')}</GradientLegend>
-    case 'wetness':
-      return <GradientLegend stops={WETNESS_RAMP} left={t('relief.page.wetness.dry')} right={t('relief.page.wetness.wet')}>{legend('wetness')}</GradientLegend>
-    case 'frost':
-      return <GradientLegend stops={FROST_RAMP} left={t('relief.page.frost.low')} right={t('relief.page.frost.high')}>{legend('frost')}</GradientLegend>
-    case 'aspect':
-      return <p className="mt-2 text-xs text-loam-500">{legend('aspect')}</p>
-    case 'blocks':
-      return <p className="mt-2 text-xs text-loam-500">{legend('blocks')}</p>
-    case 'landcover':
-      return (
-        <div className="mt-2">
-          <ul className="grid grid-cols-2 gap-x-2 gap-y-0.5 text-xs text-loam-600">
-            {Object.entries(landcoverClasses).map(([code, item]) => (
-              <li key={code} className="flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{ background: item.color }} />
-                <span className="truncate">{item.label}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-1 text-xs text-loam-400">{legend('landcover')}</p>
-        </div>
-      )
-    default:
-      return null
-  }
-}
-
-// ---- Rain tab -------------------------------------------------------------------
-
-function RainTab({ rain, update, playing, stats, designs, designCount, soilModel, landcover, simCell, onPlay, onReset, tools }: {
-  rain: RainSettings
-  update: (patch: Partial<RainSettings>) => void
-  playing: boolean
-  stats: RainStats | null
-  designs: DesignSummary[]
-  designCount: number
-  soilModel: SoilModel
-  landcover: boolean
-  simCell: number
-  onPlay: () => void
-  onReset: () => void
-  /** « Tracer l'eau » (editors): a swale, a pond or a mound traced on the slope. */
-  tools?: ReactNode
-}) {
-  const started = !!stats && stats.time > 0
-  const signed = (volume: number) => (Math.abs(volume) < 0.05 ? formatVolume(0) : `${volume < 0 ? '−' : '+'}${formatVolume(Math.abs(volume))}`)
-  return (
-    <>
-      {tools}
-      <div>
-        <SectionTitle>{t('relief.page.rain.intensity')}</SectionTitle>
-        <ChoiceGroup
-          value={rain.intensity}
-          onChange={(intensity) => update({ intensity })}
-          choices={INTENSITIES.map(({ value, key }) => ({ value, label: t(`relief.page.rain.intensities.${key}`), sub: `${value} mm/h` }))}
-        />
-      </div>
-      <div>
-        <SectionTitle>{t('relief.page.rain.duration')}</SectionTitle>
-        <ChoiceGroup value={rain.duration} onChange={(duration) => update({ duration })} choices={DURATIONS.map((value) => ({ value, label: formatMinutes(value) }))} />
-      </div>
-      <div>
-        <SectionTitle>{t('relief.page.rain.soil_state')}</SectionTitle>
-        <ChoiceGroup
-          value={rain.soilState}
-          onChange={(soilState) => update({ soilState })}
-          choices={(['dry', 'normal', 'wet'] as const).map((value) => ({ value, label: t(`relief.page.rain.soil_states.${value}`) }))}
-        />
-        <p className="mt-1 text-xs text-loam-500">
-          {landcover
-            ? t('relief.page.rain.soil_landcover')
-            : t('relief.page.rain.soil_uniform', {
-              rate: formatNumber(soilModel.uniformRate * soilModel.rateFactor, 1),
-              storage: formatNumber(soilModel.storage * soilModel.storageFactor),
-            })}
-        </p>
-        {(soilModel.measurements?.length ?? 0) > 0 && (
-          <p className="mt-1 text-sm text-[#3d7ea6]">{t('relief.page.rain.soil_measured', { count: soilModel.measurements!.length })}</p>
-        )}
-        <details className="mt-1 text-xs text-loam-500">
-          <summary className="cursor-pointer">
-            {t('relief.page.rain.soil_model', { soil: t(`relief.soils.${soilModel.soil}`) })}
-            <span className="ml-1.5 rounded bg-humus-100 px-1 py-px text-[0.65rem] font-medium uppercase tracking-wide text-humus-700">
-              {t('relief.page.rain.indicative')}
-            </span>
-          </summary>
-          <p className="mt-1 font-medium text-loam-600">{t('relief.page.rain.limits_title')}</p>
-          <p className="mt-0.5 text-loam-500">{t('relief.page.rain.limits')}</p>
-        </details>
-      </div>
-
-      <div>
-        {designCount > 0 ? (
-          <>
-            <Toggle checked={rain.dig} onChange={(dig) => update({ dig })} label={t('relief.page.rain.dig')} hint={t('relief.page.rain.dig_hint')} />
-            {rain.dig && designs.length > 0 && (
-              <ul className="mt-2 space-y-1 text-xs">
-                {designs.map((design) => (
-                  <li key={String(design.id)} className="rounded-md bg-loam-50 px-2 py-1">
-                    <span className="block truncate font-medium text-loam-700">{design.name || t(`relief.page.rain.kinds.${design.kind}`)}</span>
-                    <span className="block tabular-nums text-loam-500">
-                      {t('relief.page.rain.design_line', { capacity: formatVolume(design.capacity), water: formatVolume(design.water) })}
-                    </span>
-                    {design.kind === 'water_tank' && (
-                      <span className="block text-loam-500">
-                        {design.roofArea
-                          ? t('relief.page.rain.tank_roofs', { area: formatNumber(Math.round(design.roofArea)) })
-                          : t('relief.page.rain.tank_no_roof')}
-                      </span>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </>
-        ) : (
-          <p className="text-xs text-loam-400">{t('relief.page.rain.no_designs')}</p>
-        )}
-      </div>
-
-      <div>
-        <SectionTitle>{t('relief.page.rain.speed')}</SectionTitle>
-        <ChoiceGroup value={rain.speed} onChange={(speed) => update({ speed })} choices={SPEEDS.map(({ value, key }) => ({ value, label: t(`relief.page.rain.speeds.${key}`) }))} />
-      </div>
-
-      <div className="flex gap-2">
-        <Button className="flex-1" onClick={onPlay}>
-          {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
-          {playing ? t('relief.page.rain.pause') : started ? t('relief.page.rain.resume') : t('relief.page.rain.play')}
-        </Button>
-        <Button variant="secondary" onClick={onReset}>{t('relief.page.rain.reset')}</Button>
-      </div>
-
-      <div className="rounded-lg bg-loam-50 p-2 text-xs" aria-live="polite">
-        <div className="flex items-baseline justify-between">
-          <span className="text-loam-500">{t('relief.page.rain.clock')}</span>
-          <span className="font-semibold tabular-nums text-loam-800">{formatDuration(stats?.time ?? 0)}</span>
-        </div>
-        <p className="mt-0.5 text-loam-500">
-          {!started
-            ? t('relief.page.rain.planned', { intensity: rain.intensity, duration: formatMinutes(rain.duration) })
-            : stats.raining ? t('relief.page.rain.raining', { intensity: rain.intensity }) : t('relief.page.rain.stopped')}
-        </p>
-        {started && (
-          <dl className="mt-2 space-y-0.5">
-            <StatRow label={t('relief.page.rain.stats.rained')} value={formatVolume(stats.rained)} />
-            <StatRow label={t('relief.page.rain.stats.infiltrated')} value={formatVolume(stats.infiltrated)} />
-            <StatRow label={t('relief.page.rain.stats.outflow')} value={formatVolume(stats.outflow)} />
-            <StatRow label={t('relief.page.rain.stats.stored')} value={formatVolume(stats.stored)} />
-            <StatRow label={t('relief.page.rain.stats.deepest')} value={formatDepth(stats.deepest)} />
-            {stats.saturated != null && (
-              <StatRow label={t('relief.page.rain.stats.saturated')} value={`${formatNumber(stats.saturated * 100)} %`} />
-            )}
-          </dl>
-        )}
-        {started && stats.comparison && (
-          <div className="mt-2 border-t border-loam-200 pt-2">
-            <p className="mb-1 font-semibold text-loam-700">{t('relief.page.rain.comparison.title')}</p>
-            <dl className="space-y-0.5">
-              <StatRow strong label={t('relief.page.rain.comparison.held')} value={formatVolume(stats.comparison.held)} />
-              <StatRow
-                strong
-                label={t('relief.page.rain.comparison.kept')}
-                value={`${signed(stats.comparison.gain)} (${stats.comparison.gainPercent > 0 ? '+' : ''}${stats.comparison.gainPercent} %)`}
-              />
-              <StatRow strong label={t('relief.page.rain.comparison.soaked')} value={signed(stats.comparison.soakedMore)} />
-            </dl>
-            <p className="mt-1 text-loam-400">{t('relief.page.rain.comparison.hint')}</p>
-          </div>
-        )}
-        <p className="mt-2 text-loam-400">{t('relief.page.rain.grid', { cell: formatNumber(simCell, simCell % 1 ? 1 : 0) })}</p>
-      </div>
-    </>
-  )
-}
-
-function StatRow({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
-  return (
-    <div className="flex justify-between gap-2">
-      <dt className="text-loam-500">{label}</dt>
-      <dd className={clsx('tabular-nums', strong ? 'font-semibold text-sky-800' : 'text-loam-800')}>{value}</dd>
-    </div>
-  )
-}
-
-// ---- Sun tab --------------------------------------------------------------------
-
-function SunTab({ sun, info, window, update, dayRunning, onToggleDay, surface, plants, marginM, timezone }: {
-  sun: { mode: SunMode; date: SunDate; minutes: number }
-  info: SunInfo
-  window: { min: number; max: number }
-  update: (patch: Partial<{ mode: SunMode; date: SunDate; minutes: number }>) => void
-  dayRunning: boolean
-  onToggleDay: () => void
-  surface: boolean
-  /** The design's plants are shown, and cast their shadows of the year shown. */
-  plants: boolean
-  marginM: number
-  timezone: string
-}) {
-  const localZone = useMemo(() => Intl.DateTimeFormat().resolvedOptions().timeZone, [])
-  return (
-    <>
-      <div>
-        <SectionTitle>{t('relief.page.sun.mode')}</SectionTitle>
-        <ChoiceGroup
-          value={sun.mode}
-          onChange={(mode) => update({ mode })}
-          choices={(['off', 'instant', 'day'] as const).map((value) => ({ value, label: t(`relief.page.sun.modes.${value}`) }))}
-        />
-      </div>
-      <div>
-        <SectionTitle>{t('relief.page.sun.date')}</SectionTitle>
-        <ChoiceGroup
-          value={sun.date}
-          onChange={(date) => update({ date })}
-          choices={(['winter', 'equinox', 'summer', 'today'] as const).map((value) => ({
-            value, label: t(`relief.page.sun.dates.${value}`), title: t(`relief.page.sun.date_titles.${value}`),
-          }))}
-        />
-      </div>
-      {sun.mode === 'instant' && (
-        <>
-          <Slider
-            id="relief-sun-hour"
-            label={t('relief.page.sun.hour')}
-            display={formatClock(sun.minutes)}
-            min={window.min}
-            max={window.max}
-            step={5}
-            value={sun.minutes}
-            onChange={(minutes) => update({ minutes })}
-          />
-          <Button variant="secondary" size="sm" className="w-full" onClick={onToggleDay}>
-            {dayRunning ? <Pause className="h-3.5 w-3.5" /> : <Sun className="h-3.5 w-3.5" />}
-            {dayRunning ? t('relief.page.sun.stop_day') : t('relief.page.sun.play_day')}
-          </Button>
-          {localZone !== timezone && <p className="text-sm text-loam-400">{t('relief.page.sun.timezone', { zone: timezone })}</p>}
-        </>
-      )}
-      <SunStatus info={info} marginM={marginM} />
-      {sun.mode !== 'off' && plants && <p className="text-sm text-leaf-800">{t('relief.page.sun.plants')}</p>}
-      {sun.mode !== 'off' && !surface && <p className="text-sm text-humus-700">{t(plants ? 'relief.page.sun.no_surface_plants' : 'relief.page.sun.no_surface')}</p>}
-    </>
-  )
-}
-
-function SunStatus({ info, marginM }: { info: SunInfo; marginM: number }) {
-  if (info.mode === 'instant') {
-    return (
-      <p className="text-xs text-loam-600" aria-live="polite">
-        {info.set
-          ? t('relief.page.sun.status_set')
-          : t('relief.page.sun.status_instant', {
-            altitude: formatNumber(info.altitude),
-            direction: t(`relief.page.compass.at.${info.azimuth}`),
-            shaded: formatNumber(info.shadedShare * 100),
-          })}
-      </p>
-    )
-  }
-  if (info.mode === 'day') {
-    if (info.computing != null || info.daylight == null) {
-      return (
-        <p className="flex items-center gap-1.5 text-xs text-loam-600" aria-live="polite">
-          <Loader2 className="h-3.5 w-3.5 animate-spin" />
-          {t('relief.page.sun.computing', { progress: Math.round((info.computing ?? 0) * 100) })}
-        </p>
-      )
-    }
-    return (
-      <GradientLegend stops={SUN_RAMP} left={t('relief.page.sun.legend_min')} right={t('relief.page.sun.daylight', { hours: formatHours(info.daylight) })}>
-        {t('relief.page.sun.legend_hint', { margin: Math.round(marginM) })}
-      </GradientLegend>
-    )
-  }
-  return null
-}
-
-// ---- Night tab: cold air -----------------------------------------------------------
-
-/** Where the cold air stands at this hour of the night. */
-function nightStatus(night: number, peak: number): string {
-  const time = formatClock(nightClock(night))
-  return peak > 0.05
-    ? t('relief.page.night.status', { time, depth: formatNumber(peak, 1) })
-    : t('relief.page.night.status_none', { time })
-}
-
-function NightTab({ night, peak, running, surface, onNight, onToggle }: {
-  night: number
-  peak: number
-  running: boolean
-  surface: boolean
-  onNight: (night: number) => void
-  onToggle: () => void
-}) {
-  const time = formatClock(nightClock(night))
-  return (
-    <>
-      <p className="text-sm text-loam-600">{t('relief.page.night.intro')}</p>
-      <Slider
-        id="relief-night-hour"
-        label={t('relief.page.night.hour')}
-        display={time}
-        min={0}
-        max={NIGHT_STEPS}
-        step={1}
-        value={Math.round(night * NIGHT_STEPS)}
-        onChange={(step) => onNight(step / NIGHT_STEPS)}
-      />
-      <Button variant="secondary" size="sm" className="w-full" onClick={onToggle}>
-        {running ? <Pause className="h-3.5 w-3.5" /> : <MoonStar className="h-3.5 w-3.5" />}
-        {running ? t('relief.page.night.stop') : t('relief.page.night.play')}
-      </Button>
-      <p className="text-sm text-loam-700" aria-live="polite">{nightStatus(night, peak)}</p>
-      <ul className="space-y-1.5 text-sm text-loam-600">
-        <li className="flex gap-2"><span className="mt-1.5 h-2 w-6 shrink-0 rounded-full bg-gradient-to-r from-transparent via-loam-200 to-white" />{t('relief.page.night.legend_mist')}</li>
-        <li className="flex gap-2"><span className="mt-1.5 h-2 w-6 shrink-0 rounded-full bg-loam-100" />{t('relief.page.night.legend_layer')}</li>
-        <li className="flex gap-2"><span className="mt-1.5 h-2 w-6 shrink-0 rounded-full bg-white ring-1 ring-loam-200" />{t('relief.page.night.legend_frost')}</li>
-      </ul>
-      <p className="text-sm text-loam-600">{t('relief.page.night.tip')}</p>
-      <p className="text-sm text-loam-400">{t(surface ? 'relief.page.night.indicative' : 'relief.page.night.indicative_no_surface')}</p>
-    </>
   )
 }
 
@@ -2281,8 +1835,8 @@ function ProbeCard({ probe, sunTime, coldTime, surfaces, onSheet, onClose }: {
   return (
     <div
       className={clsx(
-        'absolute z-30 space-y-0.5 rounded-xl border border-loam-200 bg-white/95 p-3 pr-8 text-xs text-loam-600 shadow-lg backdrop-blur',
-        'inset-x-3 top-3 sm:inset-x-auto sm:bottom-8 sm:right-3 sm:top-auto sm:max-w-xs',
+        'absolute z-30 space-y-0.5 rounded-xl border border-loam-200 bg-white/95 p-3 pr-9 text-sm leading-snug text-loam-600 shadow-lg backdrop-blur',
+        'inset-x-3 top-(--card-top,0.75rem) sm:inset-x-auto sm:bottom-(--card-bottom,7rem) sm:right-(--card-right,0.75rem) sm:top-auto sm:max-w-xs',
       )}
       aria-live="polite"
     >

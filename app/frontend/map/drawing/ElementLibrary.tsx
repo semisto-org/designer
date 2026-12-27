@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-import { ArrowLeft, Hand, MapPin, MessageCircleHeart, Search } from 'lucide-react'
+import { ArrowLeft, ChevronRight, Hand, MapPin, MessageCircleHeart, Search } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Field'
@@ -69,9 +69,11 @@ export function familyOfKind(kind: string): string | null {
  * The element library, wherever one draws from (the map, the 3D view): it
  * knows nothing of the editor. A search first; then the families, by what
  * one wants to do, beside the elements of the one that is open. On a phone
- * the families come first and the elements replace them.
+ * the families come first and the elements replace them, and so do they in
+ * a `narrow` place (the « Ajouter » sheet of the 3D view), as lines with a
+ * picture; `between` stands under the search until one searches.
  */
-export function ElementLibrary({ mode, used = [], family = null, lastKind = null, onFamily, onPick, onPickFree, onMissing, autoFocus = false }: {
+export function ElementLibrary({ mode, used = [], family = null, lastKind = null, onFamily, onPick, onPickFree, onMissing, autoFocus = false, narrow = false, between }: {
   mode: DesignMode
   /** The kinds already on this map, the most frequent first. */
   used?: readonly string[]
@@ -87,6 +89,8 @@ export function ElementLibrary({ mode, used = [], family = null, lastKind = null
   /** « Il manque un élément ? »: tells us, with the name searched or the family open. */
   onMissing?: (place: { query?: string; family?: string }) => void
   autoFocus?: boolean
+  narrow?: boolean
+  between?: ReactNode
 }) {
   const [query, setQuery] = useState('')
   const families = useMemo(() => familiesFor(mode), [mode])
@@ -128,10 +132,11 @@ export function ElementLibrary({ mode, used = [], family = null, lastKind = null
         </label>
       </form>
 
+      {!found && between}
       {found ? (
         <div className="mt-3 min-h-0 flex-1 overflow-y-auto">
           <p className="sr-only" role="status">{t('drawing.library.found', { count: found.length })}</p>
-          {found.length > 0 && <ElementList specs={found} onPick={(spec) => onPick(spec, true)} />}
+          {found.length > 0 && <ElementList specs={found} narrow={narrow} onPick={(spec) => onPick(spec, true)} />}
           {found.length === 0 && <p className="text-sm text-loam-600">{t('drawing.library.none', { query: query.trim() })}</p>}
           {onPickFree && found.length === 0 && (
             <div className="mt-3 rounded-2xl bg-loam-50 p-3">
@@ -146,7 +151,20 @@ export function ElementLibrary({ mode, used = [], family = null, lastKind = null
         </div>
       ) : (
         <div className="mt-3 flex min-h-0 flex-1 gap-4">
-          <nav aria-label={t('drawing.library.families')} className={clsx('min-h-0 w-full overflow-y-auto md:block md:w-52 md:shrink-0', shown && 'hidden')}>
+          {narrow && !shown && (
+            <div className="min-h-0 w-full overflow-y-auto pb-3">
+              <h3 className="font-sans! text-sm! font-semibold! text-loam-700">{t('drawing.library.by_family')}</h3>
+              <ul className="mt-1 divide-y divide-loam-200">
+                {atHand.length > 0 && (
+                  <li><FamilyLine onClick={() => onFamily(AT_HAND)} label={t('drawing.library.at_hand')} picture={elementPicture(atHand[0].kind)} /></li>
+                )}
+                {families.map((f) => (
+                  <li key={f.key}><FamilyLine onClick={() => onFamily(f.key)} label={t(`drawing.families.${f.key}`)} picture={familyPicture(f)} /></li>
+                ))}
+              </ul>
+            </div>
+          )}
+          <nav aria-label={t('drawing.library.families')} className={clsx('min-h-0 w-full overflow-y-auto md:w-52 md:shrink-0', narrow ? 'hidden' : 'md:block', shown && 'hidden')}>
             <ul className="grid grid-cols-2 gap-1 md:grid-cols-1 md:gap-0.5">
               {atHand.length > 0 && (
                 <li className="col-span-2 md:col-span-1">
@@ -162,15 +180,15 @@ export function ElementLibrary({ mode, used = [], family = null, lastKind = null
             </ul>
           </nav>
 
-          <div className={clsx('min-h-0 min-w-0 flex-1 overflow-y-auto md:block', !shown && 'hidden')}>
-            <Button variant="ghost" size="sm" className="-ml-2 mb-1 md:hidden" onClick={() => onFamily(null)}>
+          <div className={clsx('min-h-0 min-w-0 flex-1 overflow-y-auto', !narrow && 'md:block', !shown && 'hidden')}>
+            <Button variant="ghost" size="sm" className={clsx('-ml-2 mb-1', !narrow && 'md:hidden')} onClick={() => onFamily(null)}>
               <ArrowLeft className="h-4 w-4" aria-hidden />{t('drawing.library.back')}
             </Button>
             {beside === AT_HAND ? (
               <>
                 <FamilyHeading title={t('drawing.library.at_hand')} />
                 <p className="mb-2 text-sm text-loam-600">{t('drawing.library.at_hand_hint')}</p>
-                <ElementList specs={atHand} onPick={pick} />
+                <ElementList specs={atHand} narrow={narrow} onPick={pick} />
               </>
             ) : open && (
               <>
@@ -182,7 +200,7 @@ export function ElementLibrary({ mode, used = [], family = null, lastKind = null
                   {open.sections.map((s) => (
                     <section key={`${s.layer}.${s.group}`}>
                       {s.group && open.sections.length > 1 && <h4 className="mb-0.5 px-1.5 text-sm font-medium text-loam-500">{t(`drawing.groups.${s.layer}.${s.group}`)}</h4>}
-                      <ElementList specs={s.specs} lastKind={lastKind} onPick={pick} />
+                      <ElementList specs={s.specs} narrow={narrow} lastKind={lastKind} onPick={pick} />
                     </section>
                   ))}
                 </div>
@@ -210,15 +228,32 @@ function FamilyRow({ label, badge, current, onClick }: { label: string; badge: R
   )
 }
 
+/** The first element of a family that has a picture speaks for it. */
+function familyPicture(family: ElementFamily): string | undefined {
+  return family.sections.flatMap((s) => s.specs).map((spec) => elementPicture(spec.kind)).find(Boolean)
+}
+
+function FamilyLine({ label, picture, onClick }: { label: string; picture?: string; onClick: () => void }) {
+  return (
+    <RowButton onClick={onClick} className="min-h-13 items-center! py-1.5 text-loam-900">
+      <span className="block h-10 w-15 shrink-0 overflow-hidden rounded-lg bg-leaf-50 ring-1 ring-loam-900/5">
+        {picture && <img src={picture} alt="" width={90} height={60} loading="lazy" decoding="async" className="h-full w-full object-cover" />}
+      </span>
+      <span className="min-w-0 flex-1 leading-snug">{label}</span>
+      <ChevronRight className="h-4 w-4 shrink-0 text-loam-500" aria-hidden />
+    </RowButton>
+  )
+}
+
 /** The elements, each as it stands in the 3D view, with its name and what it is for. */
-function ElementList({ specs, lastKind, onPick }: { specs: ElementSpec[]; lastKind?: string | null; onPick: (spec: ElementSpec) => void }) {
+function ElementList({ specs, narrow, lastKind, onPick }: { specs: ElementSpec[]; narrow?: boolean; lastKind?: string | null; onPick: (spec: ElementSpec) => void }) {
   const last = useRef<HTMLLIElement>(null)
   // Only when the list opens: back to where one was.
   useEffect(() => {
     last.current?.scrollIntoView({ block: 'center' })
   }, [])
   return (
-    <ul className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+    <ul className={clsx('grid grid-cols-2 gap-1.5', !narrow && 'sm:grid-cols-3')}>
       {specs.map((spec) => {
         const guide = elementGuide(spec.layer, spec.kind)
         const picture = elementPicture(spec.kind)

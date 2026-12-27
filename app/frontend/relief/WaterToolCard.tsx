@@ -79,7 +79,7 @@ export function WaterToolCard({ mapId, kind, sketch, saving, result, designs, pl
 }) {
   return (
     <div
-      className="absolute inset-x-3 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-30 max-h-[42dvh] space-y-3 overflow-y-auto rounded-2xl border border-loam-200 bg-white/95 p-4 pr-10 text-sm text-loam-600 shadow-lg backdrop-blur sm:inset-x-auto sm:bottom-auto sm:right-3 sm:top-24 sm:w-[24rem] sm:max-h-[calc(100%-7rem)] sm:overflow-y-auto"
+      className="absolute inset-x-3 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-30 max-h-[42dvh] space-y-3 overflow-y-auto rounded-2xl border border-loam-200 bg-white/95 p-4 pr-10 text-sm text-loam-600 shadow-lg backdrop-blur sm:inset-x-auto sm:bottom-auto sm:right-(--card-right,0.75rem) sm:top-3 sm:w-[24rem] sm:max-h-[calc(100%-9rem)] sm:overflow-y-auto"
       aria-live="polite"
     >
       <IconButton label={t('relief.water_tool.close')} size="sm" className="absolute right-1.5 top-1.5" onClick={onClose}>

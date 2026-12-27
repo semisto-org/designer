@@ -101,24 +101,17 @@ nl:
         blocks: Blokken worden opgebouwd…
         failed: Het reliëf kon niet worden geladen. Herlaad de pagina om het opnieuw te proberen.
         webgl: Deze browser toont geen 3D (WebGL niet beschikbaar).
-      hint: Slepen om te draaien · pijltjes om te verplaatsen, Shift + pijltjes om te draaien en te zoomen · scrollwiel om te zoomen · een klik opent een element of peilt het terrein
-      hint_touch: Eén vinger om te draaien, twee om te zoomen · tik op het terrein om het te peilen
       tabs:
         view: Weergave
         rain: Regen
         sun: Zon
         night: Nacht
       night:
-        intro: Op een heldere, windstille nacht koelt de lucht af bij contact met de bodem, wordt zwaarder en glijdt naar beneden, wat de wind hogerop ook doet. Ze hoopt zich op in de laagtes tot een koude laag die tot de ochtend dikker wordt.
         hour: Uur van de nacht
         play: De nacht laten voorbijgaan
         stop: Stoppen
         status: Rond %{time} is de koudeluchtlaag %{depth} m dik in de laagtes.
         status_none: "Om %{time} begint de lucht net af te koelen: nog geen koude laag."
-        legend_mist: "De nevel die glijdt: de koude lucht die de helling af stroomt."
-        legend_layer: "De melkachtige sluier: de koudeluchtlaag die blijft hangen."
-        legend_frost: "De witte bodem: waar de rijp zich het eerst vormt."
-        tip: "Een haag of muur dwars op de helling houdt de koude lucht erboven tegen; een opening laat ze doorstromen. Hou vroege bloeiers uit de koude laag: hoger op de helling bevriezen ze minder."
         indicative: "Indicatief: afgeleid van het reliëf, de hagen en de gebouwen van het oppervlaktemodel. Je ziet waar de koude lucht heen gaat, niet de temperatuur. Op een winderige nacht mengt de lucht zich en vormt er zich geen koude laag."
         indicative_no_surface: "Indicatief: alleen afgeleid van het reliëf (hier geen oppervlaktemodel, dus zonder hagen of gebouwen). Je ziet waar de koude lucht heen gaat, niet de temperatuur. Op een winderige nacht mengt de lucht zich en vormt er zich geen koude laag."
       present:
@@ -139,7 +132,6 @@ nl:
         scenario: "Wat de 3D toont"
         scenario_existing: "Vandaag"
         scenario_project: "Het project"
-        scenario_hint: "Vandaag laat weg wat nog gepland is (terrassen, poelen, nog te planten gewassen): wissel om te zien wat het project verandert."
         base: Achtergrond
         bases:
           drone: Dronebeeld
@@ -167,42 +159,14 @@ nl:
           frost: Waar de koude lucht 's nachts blijft hangen (index)
           landcover: "Bos, grasland, bebouwing…: wat de bodem bedekt"
           blocks: Het terrein in blokjes, als een bouwspel
-        legends:
-          altitude: Van het groen van de laagtes tot het bruin van de hoogtes.
-          canopy: Hoogte van bomen, hagen en daken boven de grond.
-          aspect: "Oranje: hellingen op het zuiden, warm. Blauw: op het noorden, fris. Grijs: vlak."
-          wetness: "Topografische index (indicatief): waar het reliëf het water verzamelt. Beige droog, groen fris, blauw vochtig."
-          frost: "Koudeluchtindex (indicatief): 's nachts stroomt koude lucht als water en blijft ze in de laagtes hangen. Hoe paarser, hoe groter het risico op vorst."
-          landcover: Het bodemgebruik bepaalt hoeveel regen er infiltreert.
-          blocks: "Het terrein in blokjes van ongeveer 2 m: gras, paden, water en onderbegroeiing volgens het bodemgebruik, bomen en gebouwen op hun echte hoogte. Regen en zon vallen erop zoals op het reliëf."
-        exaggeration: Overdrijving van het reliëf
         contours: Hoogtelijnen
-        contour_none: Geen
-        contours_hint: Eén lijn op vijf is dikker.
-        axes: Afstroomassen
-        axes_hint: "Waar het water samenkomt: van lichtblauw tot het diepe blauw onderin het dal."
-        hollows: Laagtes
-        hollows_hint: De kuilen waar het water blijft staan voor het overloopt.
-        features: Elementen van de kaart
-        features_hint: "Wat je getekend hebt: poelen, wadi's, gebouwen, beplantingen…"
-        particles: Stromingsvolgers
-        particles_hint: Tijdens de regen volgen puntjes het water.
         xray: "Röntgenzicht"
-        xray_hint: "Bomen, personen, hekken en gebouwen worden doorzichtig maar houden hun kleur: zo lees je de lagen erachter."
         figures: Silhouetten voor de schaal
-        figures_intro: "Zet een persoon, een klas of een ezel naast de bomen: zo lees je meteen hoe groot ze zijn. Ze blijven op de kaart, in presentaties en in de gepubliceerde 3D."
-        figures_start: Silhouetten neerzetten
-        figures_stop: Klaar
-        figures_placing: "Klik op de grond om er een neer te zetten, op een silhouet om het weg te halen. Esc om te stoppen."
         figures_failed: Het silhouet kon niet worden opgeslagen. Probeer het zo meteen opnieuw.
         figure_kinds: { adult: Volwassene, child: Kind, group: Klas van 20, donkey: Ezel, horse: Paard, sheep: Schaap, chicken: Kip }
         surface: Bomen en daken in reliëf
-        surface_hint: De kroonlaag en de gebouwen van het oppervlaktemodel, op hun echte hoogte.
         roads: Wegen en paden
-        roads_hint: "Tracés van OpenStreetMap, met de echte breedte waar de regio haar rijwegen opmeet. De geschilderde lijnen en het wegdek zijn getekend, te controleren ter plaatse."
         roads_photo_only: Zichtbaar op de luchtfoto en het dronebeeld.
-        cars: Af en toe rijdt er een auto voorbij
-        cars_hint: "Simulatie, op goed geluk: dit is niet het echte verkeer. Ga in de tuin naar de weg luisteren om te weten waar een haag goed zou doen."
         buildings: Gebouwen in volume
         buildings_hint:
           one: Eén gebouw uit OpenStreetMap, op een hoogte geschat op basis van zijn verdiepingen of type.
@@ -210,20 +174,12 @@ nl:
         buildings_measured:
           one: Eén gebouw uit OpenStreetMap, op de hoogte gemeten op het oppervlaktemodel.
           other: "%{count} gebouwen uit OpenStreetMap, waarvan %{measured} op de hoogte gemeten op het oppervlaktemodel."
-        buildings_drawn:
-          one: Eén gebouw getekend op je kaart, op de hoogte die in de fiche staat.
-          other: "%{count} gebouwen getekend op je kaart, op de hoogte die in hun fiche staat."
         buildings_planned:
           one: "Het geplande gebouw heeft een paars dak: zijn schaduw telt al mee."
           other: "%{count} gepland, met een paars dak: hun schaduw telt al mee."
         buildings_modelled:
           one: Eén gebouw uit het 3D-model van de regio, met zijn echte dak.
           other: "%{count} gebouwen uit het 3D-model van de regio, met hun echte dak."
-        buildings_click: Klik op een gebouw om zijn dak in te stellen.
-        trees: Bomen in reliëf
-        trees_hint: De kroonlaag van het oppervlaktemodel, op haar echte hoogte.
-        reset: Weergave centreren
-        top: Bovenaanzicht
       rose:
         title: De weergave naar het noorden draaien
         label: "Kompas: je kijkt naar %{facing}. Klik om de weergave naar het noorden te draaien."
@@ -241,21 +197,11 @@ nl:
           "6": het westen
           "7": het noordwesten
       niva:
-        title: De Niva
-        intro: "Neem de Lada Niva en rijd over je terrein: ze klimt hellingen op tot 55 %, stopt voor water en gebouwen, en vertraagt in de onderbegroeiing."
-        take: De Niva nemen
-        park: De Niva parkeren
-        cancel: Annuleren
-        move: Ze ergens anders zetten
-        placing: Klik op het terrein om de Niva daar te zetten
         headlights: Koplampen
-        light_bar: Dakrek en ledbalk
         camera: Camera
         cameras:
           chase: Achter
           orbit: Vrij
-        night: Nacht
-        night_hint: "Een sterrenhemel: het terrein is alleen nog te zien in de koplampen."
         keys: Pijltjes (of Z Q S D) om te rijden, spatie om te remmen · H koplampen · L dakrek · N nacht · C camera · scrollwiel om uit te zoomen
         dashboard: Helling %{pitch} % · dwarshelling %{roll} % · %{altitude} m
         status:
@@ -273,15 +219,6 @@ nl:
           right: Rechts afslaan
           brake: Handrem
       growth:
-        title: De planten van het ontwerp
-        intro: "De planten van de kaart in volume, op de grootte die ze in het gekozen jaar zullen hebben: volgroeide hoogte en breedte uit de catalogus, bereikt na de tijd die elke soort nodig heeft. Hun schaduw volgt het jaar in de modus Zon. Kies het seizoen: bladverliezende bomen verliezen hun blad in de winter, bloemen en vruchten verschijnen in hun maand, volgens de fiche van elke plant."
-        show: Planten tonen
-        strata_colors: Kleuren van de lagen
-        strata_colors_hint: De kleuren van de legende van de kaart, in plaats van het groen van het blad.
-        detail: Gedetailleerde planten
-        detail_hint: Van dichtbij toont elke plant haar takken, bladeren, bloemen en vruchten. Van ver, of als je toestel het moeilijk heeft, houdt ze een eenvoudige vorm.
-        dots: Bloemen en vruchten
-        dots_hint: De kleurtoetsen van de bloei en de oogst van de maand. Zet ze uit voor sobere bomen, bijvoorbeeld voor een presentatie.
         year: Jaar %{year}
         planting: de aanplant, %{year}
         calendar: in %{year}
@@ -295,10 +232,6 @@ nl:
           spring: Lente
           summer: Zomer
           autumn: Herfst
-        count:
-          one: "%{count} plant"
-          other: "%{count} planten"
-        indicative: "Indicatieve groei: één curve per laag, op basis van de volgroeide maten uit de catalogus. Een vormsnoei, de bodem of het klimaat veranderen haar. Klimplanten worden getoond op een steun van 2,50 m."
         patch_note: De planten van de plantvakken zijn over hun oppervlakte verdeeld.
         card:
           planted_in: geplant in %{year}
@@ -338,13 +271,6 @@ nl:
         failed: Het dak kon niet worden opgeslagen. Probeer het zo meteen opnieuw.
         close: Sluiten
       walk:
-        title: Op ooghoogte
-        intro: Wandel door je tuin alsof je er bent, met je ogen op 1,60 m, en laat de jaren voorbijgaan.
-        start: Wandelen
-        stop: Terug naar het overzicht
-        move: Ergens anders gaan staan
-        placing: Klik op het terrein waar je wilt staan
-        placing_touch: Tik op het terrein waar je wilt staan
         keys: Slepen om te kijken · pijltjes (of Z Q S D) om te lopen · Shift om te rennen · Esc om terug te gaan
         keys_touch: Sleep om te kijken · pijltjes om te lopen
         pad:
@@ -373,10 +299,7 @@ nl:
         indicative: indicatief
         limits_title: Wat de simulatie niet weet
         limits: "De regen is een illustratie: een bui met constante intensiteit op een bodem zonder sloten of drains. De infiltratie volgt het bodemgebruik, vermenigvuldigd volgens het bodemtype dat op de kaart is ingesteld; ze negeert verdichting, bodemdiepte en grondwater. Drempels, takkenbossen en nagebootste beverdammen laten een deel van het water onder hun kruin door, een haag op een talud en een grasstrook laten de bodem meer opnemen: het zijn grootteordes. Doe ter plekke een infiltratietest om een werk te dimensioneren."
-        dig: De waterwerken van de kaart bouwen
-        dig_hint: Poelen, wadi's, halvemaanvormige kuilen, drempels, taluds, grasstroken, heuvelbedden en verhoogde bakken komen in het gesimuleerde reliëf; de regenwatertanks vullen zich met de regen van de daken die erop aangesloten zijn. Dezelfde regen valt ook op het huidige terrein, om te vergelijken.
         no_designs: Teken een poel, een wadi, halvemaanvormige kuilen, een filterende drempel, een haag op een talud of een regenwatertank op de kaart om te zien wat ze vasthouden.
-        design_line: "%{capacity} capaciteit · %{water} water"
         tank_roofs: Gevuld door %{area} m² aangesloten daken (de regen, min een tiende dat in de dakgoten verloren gaat).
         tank_no_roof: "Er is geen dak op aangesloten: trek de dakgoot van een dak tot aan de tank om ze te zien vollopen."
         kinds:
@@ -399,19 +322,11 @@ nl:
         resume: Hervatten
         pause: Pauze
         reset: Opnieuw instellen
-        clock: Gesimuleerde tijd
-        planned: "%{intensity} mm/u gedurende %{duration}"
-        raining: "Het regent: %{intensity} mm/u"
-        stopped: De regen is gestopt, het water stroomt weg
         stats:
           rained: Gevallen regen
-          infiltrated: Opgenomen door de bodem
-          outflow: Uit de zone weggestroomd
-          stored: Nog op het terrein
           deepest: Diepste waterlaag
           saturated: Verzadigde bodem op het terrein
         comparison:
-          title: Met de werken, tegenover het huidige terrein
           held: Water vastgehouden in de werken
           kept: Water bewaard op het terrein
           soaked: Extra opgenomen door de bodem
@@ -424,11 +339,6 @@ nl:
           instant: Schaduwen
           day: Zonuren
         date: Dag
-        dates:
-          winter: Winter
-          equinox: Equinox
-          summer: Zomer
-          today: Vandaag
         date_titles:
           winter: Winterzonnewende
           equinox: Lente-equinox
@@ -437,15 +347,11 @@ nl:
         hour: Uur
         play_day: De dag laten voorbijgaan
         stop_day: Stoppen
-        status_instant: Zon op %{altitude}° %{direction} · %{shaded} % van het terrein in de schaduw
         status_set: De zon is onder.
         computing: Zonuren worden berekend… %{progress} %
-        daylight: "%{hours} daglicht"
-        legend_min: 0 u
         legend_hint: In bos is de waarde die van de boomtoppen; het reliëf verder dan %{margin} m rond het terrein telt niet mee.
         no_surface: "Zonder oppervlaktemodel tellen alleen de schaduwen van het reliëf: bomen en daken werpen geen schaduw."
         no_surface_plants: "Zonder oppervlaktemodel werpen de bestaande bomen en de daken geen schaduw: alleen het reliëf en de planten van het ontwerp doen dat."
-        plants: "De planten van het ontwerp werpen hun schaduw op de grootte van het gekozen jaar: laat de jaren voorbijgaan om ze te zien groeien."
         timezone: Lokale tijd van het terrein (%{zone}).
       probe:
         cold_layer: "Koude lucht: een laag van ongeveer %{depth} m rond %{time}"

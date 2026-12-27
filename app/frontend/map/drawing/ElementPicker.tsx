@@ -1,5 +1,5 @@
 import { Sprout, X } from 'lucide-react'
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, type ReactNode } from 'react'
 import { askFeedback } from '@/components/feedback/openFeedback'
 import { Button } from '@/components/ui/Button'
 import { IconButton } from '@/components/ui/IconButton'
@@ -13,16 +13,17 @@ import type { DesignMode } from '@/map/time/mode'
 import type { ElementSpec } from '@/types/drawing'
 
 /**
- * The element library over the map: the editor's mode first (« Existant » or
- * « Projet », map/time/mode: what is drawn is on the land or still a
- * project; switching it here switches the whole map), then the library.
+ * The library as an editor uses it: in its mode, on the family one left,
+ * with what this map already holds. `narrow`: one column, for a side sheet,
+ * with what the caller puts between the search and the families.
  */
-export function ElementPicker({ onPick, onPickFree, onClose }: {
+export function PickerLibrary({ onPick, onPickFree, narrow, between }: {
   onPick: (spec: ElementSpec, planned: boolean) => void
   onPickFree: (name: string, planned: boolean) => void
-  onClose: () => void
+  narrow?: boolean
+  between?: ReactNode
 }) {
-  const { mode, setMode, openPanel, features } = useEditor()
+  const { mode, features } = useEditor()
   const planned = mode === 'project'
   // Opened from a tracing sheet (map/tracing): on that sheet's family. Asked
   // again while the picker is open (another sheet's button): follow, then
@@ -41,6 +42,38 @@ export function ElementPicker({ onPick, onPickFree, onClose }: {
     for (const { properties } of features) if (properties.status === 'active') counts.set(properties.kind, (counts.get(properties.kind) ?? 0) + 1)
     return [...counts].sort((a, b) => b[1] - a[1]).map(([kind]) => kind)
   }, [features])
+
+  return (
+    <ElementLibrary
+      mode={mode} used={used} family={family} onFamily={setFamily}
+      autoFocus={window.matchMedia('(min-width: 768px) and (pointer: fine)').matches}
+      lastKind={lastKind} narrow={narrow} between={between}
+      onPick={(spec, searched) => {
+        drawingStore.set({ pickerKind: spec.kind, ...(searched ? { pickerFamily: familyOfKind(spec.kind) } : {}) })
+        onPick(spec, planned && canBePlanned(spec.layer, spec.kind))
+      }}
+      onPickFree={(name) => onPickFree(name, planned)}
+      onMissing={({ query, family: where }) => askFeedback([
+        t('drawing.library.missing_draft', { name: query ?? '' }),
+        where && t('drawing.library.missing_family', { family: where }),
+        t('drawing.library.missing_use'),
+      ].filter(Boolean).join('\n'))}
+    />
+  )
+}
+
+/**
+ * The element library over the map: the editor's mode first (« Existant » or
+ * « Projet », map/time/mode: what is drawn is on the land or still a
+ * project; switching it here switches the whole map), then the library.
+ */
+export function ElementPicker({ onPick, onPickFree, onClose }: {
+  onPick: (spec: ElementSpec, planned: boolean) => void
+  onPickFree: (name: string, planned: boolean) => void
+  onClose: () => void
+}) {
+  const { mode, setMode, openPanel } = useEditor()
+  const planned = mode === 'project'
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -64,21 +97,7 @@ export function ElementPicker({ onPick, onPickFree, onClose }: {
         <p className="hidden min-w-0 flex-1 text-sm text-loam-600 md:block">{t(planned ? 'design_mode.picker_project' : 'design_mode.picker_existing')}</p>
       </div>
 
-      <ElementLibrary
-        mode={mode} used={used} family={family} onFamily={setFamily}
-        autoFocus={window.matchMedia('(min-width: 768px) and (pointer: fine)').matches}
-        lastKind={lastKind}
-        onPick={(spec, searched) => {
-          drawingStore.set({ pickerKind: spec.kind, ...(searched ? { pickerFamily: familyOfKind(spec.kind) } : {}) })
-          onPick(spec, planned && canBePlanned(spec.layer, spec.kind))
-        }}
-        onPickFree={(name) => onPickFree(name, planned)}
-        onMissing={({ query, family: where }) => askFeedback([
-          t('drawing.library.missing_draft', { name: query ?? '' }),
-          where && t('drawing.library.missing_family', { family: where }),
-          t('drawing.library.missing_use'),
-        ].filter(Boolean).join('\n'))}
-      />
+      <PickerLibrary onPick={onPick} onPickFree={onPickFree} />
 
       {planned && (
         // Trees and every plant are planted from the palette, not from this library (Chris looked for them here).
