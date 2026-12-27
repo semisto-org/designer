@@ -33,6 +33,8 @@ class Organization < ApplicationRecord
   # team brings its own API key, kept encrypted and never shown again.
   has_one :team_agent, dependent: :destroy
   has_many :agent_runs, dependent: :destroy
+  # The hub (My Semisto) that shows the discussions of the team's maps.
+  has_one :hub_link, dependent: :destroy
   # « Stagiaires » (Team plan): the public page /internships/:slug, its
   # opportunities, the pool of people who would like to join as interns and
   # the invitations sent to them.
