@@ -21,6 +21,7 @@ fr:
       another: "En poser un autre"
       on_map: "Voir sur la carte"
       whole_sheet: "Toute la fiche"
+      ground: "Le sol à cet endroit"
       open_sheet: "Fiche : %{name}"
       created: "%{name} : c'est posé. Sur le terrain, plante un piquet à cet endroit pour voir s'il te convient."
       created_planned: "%{name} : c'est au projet. Va te tenir à cet endroit pour voir s'il te convient."

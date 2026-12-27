@@ -26,6 +26,7 @@ import { waterColor } from './colors.ts'
 import { NIVA, type NivaState } from './niva.ts'
 import { headingOf } from './heading.ts'
 import { anyFlyKey, flyStep, noFlyKeys, type FlyKey } from './flyKeys.ts'
+import { CLOSEST, liftAbove, nearPlane, orbitDistance, targetAhead } from './orbit.ts'
 import { buildNivaModel, nivaParts, setNivaLights, type NivaLights } from './nivaModel.ts'
 import type { ColdAirField } from './coldAir.ts'
 import type { PlantStrata, ScenePlant } from './growth.ts'
@@ -67,7 +68,9 @@ const SCENE_READS = new Set([
   // The controller asks for the image itself, when a car is in view.
   'updateCars', 'roadGround', 'meshValue', 'drawnHeight',
   // Run while drawing an image: they must not ask for the next one.
-  'fitShadow', 'drawShadows', 'casterBox', 'setQuality',
+  'fitShadow', 'drawShadows', 'casterBox', 'setQuality', 'settleCamera', 'blockTop',
+  // Slides the point the camera turns around along the line of sight: the image stays the same.
+  'anchorOrbit',
 ])
 /**
  * Changes that move nothing the sun could cast a shadow of: the shadows
@@ -248,7 +251,7 @@ export class ReliefScene {
   private smoothed: Float32Array | null = null
   private resizeObserver: ResizeObserver
   private stars: THREE.Points | null = null
-  private orbitLimits: { near: number; minDistance: number }
+  private orbitLimits: { near: number }
   private blocks: THREE.Mesh | null = null
   private blocksInput: BlocksInput | null = null
   private builtBlocks: { tops: Float32Array; cols: number; rows: number; size: number; cell: number } | null = null
@@ -355,9 +358,11 @@ export class ReliefScene {
     this.controls = new OrbitControls(this.camera, this.renderer.domElement)
     this.controls.enableDamping = true
     this.controls.maxPolarAngle = Math.PI * 0.47
-    this.controls.minDistance = Math.max(5, span / 40)
+    this.controls.minDistance = CLOSEST
+    // Towards what is under the cursor or between the fingers, not the middle of the screen.
+    this.controls.zoomToCursor = true
     this.controls.maxDistance = span * 3
-    this.orbitLimits = { near: this.camera.near, minDistance: this.controls.minDistance }
+    this.orbitLimits = { near: this.camera.near }
 
     this.hemiLight = new THREE.HemisphereLight()
     this.sunLight = new THREE.DirectionalLight()
@@ -388,6 +393,11 @@ export class ReliefScene {
       }
     }
     this.controls.addEventListener('change', this.onControlsChange)
+    // On the container and in the capture phase: before OrbitControls reads the gesture.
+    container.addEventListener('wheel', this.onGestureWheel, { capture: true, passive: true })
+    container.addEventListener('pointerdown', this.onGestureDown, true)
+    window.addEventListener('pointerup', this.onGestureUp, true)
+    window.addEventListener('pointercancel', this.onGestureUp, true)
     document.addEventListener('visibilitychange', this.onVisibility)
 
     this.resizeObserver = new ResizeObserver(() => this.resize())
@@ -398,6 +408,60 @@ export class ReliefScene {
 
   private onControlsChange = () => this.loop.invalidate()
   private onVisibility = () => this.loop.resume()
+
+  // ---- Coming close to the ground (orbit.ts) ---------------------------------
+
+  /** Fingers on the screen, by pointer: a pinch aims between the two. */
+  private fingers = new Map<number, { clientX: number; clientY: number }>()
+
+  private onGestureWheel = (event: WheelEvent) => this.anchorOrbit(event)
+
+  private onGestureDown = (event: PointerEvent) => {
+    if (event.pointerType === 'touch') this.fingers.set(event.pointerId, { clientX: event.clientX, clientY: event.clientY })
+    const [a, b] = [...this.fingers.values()]
+    this.anchorOrbit(b ? { clientX: (a.clientX + b.clientX) / 2, clientY: (a.clientY + b.clientY) / 2 } : undefined)
+  }
+
+  private onGestureUp = (event: PointerEvent) => { this.fingers.delete(event.pointerId) }
+
+  /**
+   * Puts the point the camera turns around at the distance of the ground
+   * under `at` (the middle of the screen by default), so that zooming goes on
+   * until that ground and turning or sliding follows it. The Niva keeps its own.
+   */
+  private anchorOrbit(at?: { clientX: number; clientY: number }) {
+    if (this.walk || this.niva?.parent) return
+    const rect = this.renderer.domElement.getBoundingClientRect()
+    const middle = { clientX: rect.left + rect.width / 2, clientY: rect.top + rect.height / 2 }
+    // Under the sky, the ground in the middle of the screen gives the distance.
+    const ground = (at && this.groundAt(at)) ?? this.groundAt(middle)
+    if (!ground) return
+    const { cellSize } = this.grid
+    const x = ground.col * cellSize
+    const z = ground.row * cellSize
+    const { position } = this.camera
+    const point = new THREE.Vector3(x - this.size.width / 2, this.drawnHeight(x, z) * this.exaggeration, z - this.size.depth / 2)
+    const { x: tx, y: ty, z: tz } = targetAhead(position, this.controls.target, orbitDistance(position.distanceTo(point), this.controls.maxDistance))
+    this.controls.target.set(tx, ty, tz)
+  }
+
+  /** Before an image of the overview: the camera out of the ground, and nothing cut in front of it. */
+  private settleCamera() {
+    if (this.walk || this.niva?.parent) return
+    const { position } = this.camera
+    const { target } = this.controls
+    const x = position.x + this.size.width / 2
+    const z = position.z + this.size.depth / 2
+    const over = x >= 0 && z >= 0 && x <= this.size.width && z <= this.size.depth
+    const lift = liftAbove(position.y, over ? Math.max(this.drawnHeight(x, z), this.blockTop(x, z) ?? -Infinity) * this.exaggeration : null)
+    // Both rise together: the camera keeps looking the same way.
+    position.y += lift
+    target.y += lift
+    const near = nearPlane(position.distanceTo(target), this.orbitLimits.near)
+    if (near === this.camera.near) return
+    this.camera.near = near
+    this.camera.updateProjectionMatrix()
+  }
 
   /** The mesh: one vertex per cell, two triangles per square. */
   private buildTerrain() {
@@ -1156,6 +1220,7 @@ ${OVERLAY_MIX}`)
 
   /** An arrow (or Shift) pressed or released in the overview: slide, turn, come closer. */
   setFlyKey(key: FlyKey, down: boolean) {
+    if (down && !this.fly[key]) this.anchorOrbit()
     this.fly[key] = down
   }
 
@@ -2207,6 +2272,7 @@ ${OVERLAY_MIX}`)
       this.setNivaLights(this.nivaLights)
       this.camera.near = 0.3
       this.controls.minDistance = 4
+      this.controls.zoomToCursor = false
       this.setCameraMode(this.cameraMode)
       if (!this.onWheel) {
         this.onWheel = (event: WheelEvent) => {
@@ -2219,7 +2285,8 @@ ${OVERLAY_MIX}`)
     } else if (this.niva) {
       this.scene.remove(this.niva)
       this.camera.near = this.orbitLimits.near
-      this.controls.minDistance = this.orbitLimits.minDistance
+      this.controls.minDistance = CLOSEST
+      this.controls.zoomToCursor = true
       this.controls.enabled = true
     }
     this.camera.updateProjectionMatrix()
@@ -2503,6 +2570,7 @@ ${OVERLAY_MIX}`)
       } else {
         moving = this.controls.update()
       }
+      this.settleCamera()
     }
     const owed = this.plantsOn && this.living.update(this.camera, this.renderer.domElement.clientHeight, now, this.wasMoving)
     this.wasMoving = moving
@@ -2518,6 +2586,10 @@ ${OVERLAY_MIX}`)
   dispose() {
     this.loop.stop()
     this.controls.removeEventListener('change', this.onControlsChange)
+    this.container.removeEventListener('wheel', this.onGestureWheel, true)
+    this.container.removeEventListener('pointerdown', this.onGestureDown, true)
+    window.removeEventListener('pointerup', this.onGestureUp, true)
+    window.removeEventListener('pointercancel', this.onGestureUp, true)
     document.removeEventListener('visibilitychange', this.onVisibility)
     this.resizeObserver.disconnect()
     this.controls.dispose()

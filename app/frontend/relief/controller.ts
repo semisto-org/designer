@@ -150,6 +150,8 @@ export type PlantInfo = {
   indicative: boolean
   /** The map feature of a plant point (null for a plant of a patch), to move or remove it in 3D. */
   featureId: number | null
+  /** The element whose sheet describes it: the plant itself, or the patch or hedge it belongs to. */
+  sheetId: number | null
   /** An AI's proposal waiting for a human, with its reason. */
   draft: boolean
   rationale: string | null
@@ -656,6 +658,7 @@ export class ReliefController {
       } : null,
       indicative: inputs.indicative,
       featureId: point?.id ?? null,
+      sheetId: point?.id ?? patch?.id ?? hedge?.id ?? null,
       draft: !!point?.draft || !!hedge?.draft,
       rationale: point?.rationale ?? hedge?.rationale ?? null,
       existing: !!point?.existing || hedge?.kind === 'existing_hedge',
@@ -2586,12 +2589,36 @@ export class ReliefController {
       if (far <= within || (shape === 'linestring' && width > 0 && distanceToLine(point, points) <= width / 2)) near.push({ id, far })
     }
     // What stands under the pointer comes first: a mast is touched at its top, far from its foot.
-    const standing = this.furnishingAt(event)
+    const first = [this.furnishingAt(event), this.hedgeNear(event, within)].filter((id) => id != null)
     const nearest = near.sort((a, b) => a.far - b.far).map((n) => n.id)
     return {
-      near: standing == null ? nearest : [standing, ...nearest.filter((id) => id !== standing)],
+      near: [...new Set([...first, ...nearest])],
       around: around.sort((a, b) => a.area - b.area).map((s) => s.id),
     }
+  }
+
+  /**
+   * The hedge under the pointer, touched between its plants: they are thin
+   * and stand apart, above all in winter, yet one points at a hedge as a
+   * whole, from the ground to its top.
+   */
+  private hedgeNear(event: ShapePointer, within: number): number | null {
+    const hedges = this.options.growingPlants?.hedges
+    if (!hedges?.length || !this.scene || !this.plantsView.on) return null
+    let best: { id: number; far: number } | null = null
+    for (const plant of this.plants) {
+      const size = plant.hedge ? sizeAt(plant, this.plantYear - plant.start) : null
+      if (!plant.hedge || !size) continue
+      const ground = this.groundHeight({ c: plant.x / this.cell, r: plant.y / this.cell })
+      const foot = this.scene.screenOf(plant.x, plant.y, ground)
+      const top = this.scene.screenOf(plant.x, plant.y, ground + size.height)
+      if (!foot || !top) continue
+      const pointer = { x: event.clientX, y: event.clientY }
+      const on = closestOnLine(pointer, [foot, top])
+      const far = Math.hypot(on.x - pointer.x, on.y - pointer.y)
+      if (far <= within && (!best || far < best.far)) best = { id: hedges[plant.hedge[0]].id, far }
+    }
+    return best?.id ?? null
   }
 
   // ---- The probe: what we know of the point touched ------------------------

@@ -328,34 +328,14 @@ nl:
           guess: "Gelezen op OpenStreetMap, hoogte geschat op basis van het type: %{height} m."
         take_over_intro: "Het dak is geraden. Om het zelf in te stellen, voeg je het toe aan je kaart: het behoudt zijn vorm en wordt een bestaand gebouw dat je kunt bewerken."
         take_over_model: "Dit dak is het echte. Om in je ontwerp een ander te tonen (een verhoging, een groendak), voeg je het toe aan je kaart: het wordt een eenvoudig dak dat je zelf instelt."
-        take_over_drawn: Dit gebouw staat op je kaart, en de 3D geeft het het dak dat de regio heeft gemeten. Om in je ontwerp een ander te tonen, stel je het zelf in.
         back_to_model: Terug naar het echte dak
         back_to_model_hint: "De regio heeft dit dak gemeten: je kunt altijd terug naar de echte vorm."
         take_over: Dak instellen
         taking_over: Wordt aan je kaart toegevoegd…
         viewer: Alleen de bewerkers van de kaart kunnen daken instellen.
-        shape: Dakvorm
-        shapes:
-          pitched: Zadeldak
-          hip: Schilddak
-          shed: Lessenaarsdak
-          flat: Plat dak
-        ridge: Nok
-        ridges:
-          long: In de lengte
-          short: In de breedte
-        flip: Helling omkeren
-        height: Nok (m)
-        height_flat: Hoogte (m)
-        eaves: Dakgoten (m)
-        eaves_auto: helling van 35°
         measure_hint: "Tel ter plekke de rijen bakstenen tot aan de dakgoot (ongeveer 15 per meter): een hoogte die je van dichtbij ziet, is beter dan een schatting."
         complex_hint: Een ingewikkelder dak? Teken het gebouw op de kaart in meerdere volumes, elk met zijn eigen dak.
-        saving: Bezig met opslaan…
-        saved: Dak opgeslagen.
         failed: Het dak kon niet worden opgeslagen. Probeer het zo meteen opnieuw.
-        conflict: Iemand heeft dit gebouw net bewerkt. Open het opnieuw om van zijn versie te vertrekken.
-        open_on_map: Fiche op de kaart bekijken
         close: Sluiten
       walk:
         title: Op ooghoogte
