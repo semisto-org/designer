@@ -64,3 +64,9 @@ export function yearsAgo(layer: RegionLayerData, now: number = new Date().getFul
   const last = years.length ? Math.max(...years) : yearOf(layer)
   return last == null ? null : Math.max(0, now - last)
 }
+
+/** The photo to go back to when the base map is a plan: the region's default one, else its latest flight. */
+export function defaultPhoto(layers: RegionLayerData[]): RegionLayerData | null {
+  const steps = photoSteps(layers)
+  return steps.find((l) => l.options.default === true) ?? steps[steps.length - 1] ?? null
+}

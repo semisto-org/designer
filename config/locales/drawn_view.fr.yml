@@ -1,11 +1,15 @@
 fr:
   drawn_view:
-    turn_on: "Voir le terrain dessiné, comme sur la table à dessin"
-    turn_off: "Revenir à la photo aérienne"
+    title: "Fond de carte"
+    button: "Fond de carte : %{name}"
+    paper: "Papier dessiné"
+    paper_short: "Papier"
+    drone_short: "Vue drone"
+    all_layers: "Toutes les couches"
+    covering: "En « Projet », le papier du plan recouvre la photo aérienne et la vue drone."
+    take_off: "Enlever le papier"
     photo: "Photo sous le papier"
-    photo_hint: "Régler la photo sous le papier"
     photo_value: "Photo à %{percent} %"
-    photo_help: "À 0 %, le terrain n’est plus qu’un dessin : l’existant à l’encre, les courbes de niveau, ton projet en couleurs."
     margin:
       title: "Ce que le lieu dit"
       challenges: "Défis du lieu"

@@ -9,12 +9,14 @@ Een ontwerper ontwerpt zelden op een luchtfoto. Hij werkt op een **ondergrond**:
 
 ## Wat er op de kaart verandert
 
-- **Het papier** komt over de luchtfoto te liggen. Met de fotoknop naast « Bestaand | Ontwerp » stel je in hoeveel de foto erdoor schemert: op 0 % is het terrein alleen nog een tekening.
+- **Het papier** komt over de luchtfoto te liggen. Met de achtergrondknop naast « Bestaand | Ontwerp » stel je in hoeveel de foto erdoor schemert: op 0 % is het terrein alleen nog een tekening.
 - **Het bestaande treedt terug**: de bomen die er al staan als grijze cirkels, de planten die al in de grond zitten als grijze wassing, de gebouwen gearceerd.
 - **Je ontwerp staat in kleur**, met een volle lijn, zoals op het plan van een ontwerper: de kronen op volwassen grootte, de paden op hun echte breedte, het water in leiblauw.
 - **De hoogtelijnen** van je terrein worden in inkt getekend, één op vijf wat dikker, met haar hoogte. Ze komen van het reliëf van je terrein: heb je dat nog niet geïmporteerd, open dan « Water en reliëf ».
 
-Het potlood naast « Bestaand | Ontwerp » zet de luchtfoto terug als je die nodig hebt. Je keuze wordt voor deze kaart bewaard, op dit toestel.
+## Terug naar het dronebeeld of de luchtfoto
+
+De achtergrondknop naast « Bestaand | Ontwerp » zegt wat er onder je ontwerp ligt. Klik erop om van het **getekende papier** naar je **dronebeeld** of de **luchtfoto** te gaan, en op dezelfde manier terug naar het papier. Heeft je kaart meerdere dronebeelden, dan staat elk erbij, met zijn datum. Je keuze wordt voor deze kaart bewaard, op dit toestel.
 
 ## Wat de plek vertelt
 

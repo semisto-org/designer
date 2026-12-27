@@ -49,3 +49,11 @@ export function parseChoice(raw: unknown): DrawnViewChoice {
   const saved = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>
   return { enabled: saved.enabled !== false, photo: clampPhoto(saved.photo) }
 }
+
+/** What lies under the plan in « Projet »: the drawn paper, a drone view, or the base map (photo or street plan). */
+export type Backdrop = { kind: 'paper' } | { kind: 'drone'; viewId: number } | { kind: 'base' }
+
+export function backdropOf(paper: boolean, droneViewId: number | null): Backdrop {
+  if (paper) return { kind: 'paper' }
+  return droneViewId == null ? { kind: 'base' } : { kind: 'drone', viewId: droneViewId }
+}
