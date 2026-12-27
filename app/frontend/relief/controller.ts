@@ -31,6 +31,10 @@ import { FILLED_KINDS, waterDesigns, type SoilEffect, type TankSummary } from '.
 import { WaterNetwork, type NetworkIO } from './waterNetwork.ts'
 import { landcoverRoles } from './roles.ts'
 import { ContourField, type CellPoint } from './contourTrace.ts'
+import {
+  circle, closestOnLine, densified, distanceToLine, DrawTool, EditTool, geometryOf, GRAB_PX, inside, measured, pointsOf, shapeOf, TOUCH_GRAB_PX,
+  type ShapeKind, type ShapeMeasure, type XY,
+} from './shapeTool.ts'
 import { WaterTool, type WaterSketch, type WaterToolKind, type WaterTrace } from './waterTool.ts'
 import type { CameraMode, ReliefScene, WalkKey } from './scene.ts'
 import type { FlyKey } from './flyKeys.ts'
@@ -42,7 +46,7 @@ import {
 import { withoutSteps } from './steps.ts'
 import { fenceRuns } from './fences.ts'
 import { figureSpots } from './figures.ts'
-import { furnishings } from './furnishings.ts'
+import { fixtures, ribbons } from './fixtures.ts'
 import { onPontoon, pontoons, type Pontoon } from './pontoons.ts'
 import { daylightWindow, shadowMask, sunHours, sunPosition, zonedTime, type SunPosition } from './sun.ts'
 import type { LandcoverClassData, SoilModel, TerrainGridData } from '@/types/relief'
@@ -242,6 +246,31 @@ export type TracedWork = { kind: WaterToolKind; geometry: Geometry; level: numbe
 
 const SKETCH_COLORS: Record<WaterToolKind, string> = { swale: '#0e8fd6', pond: '#2b7bb9', mound: '#8b5e3c' }
 const GUIDE_COLOR = '#ffffff'
+/** Around the element whose sheet is open: the plum of the brand. */
+const MARK_COLOR = '#5b5781'
+
+/** The shape being drawn or changed in the 3D view, as its card shows it. */
+export type ShapeState = ShapeMeasure & {
+  mode: 'draw' | 'edit'
+  shape: ShapeKind
+  /** The whole of it is being carried. */
+  whole: boolean
+  points: number
+  canUndo: boolean
+  canFinish: boolean
+  /** A point is picked, and the shape can do without it. */
+  canRemove: boolean
+}
+
+type ShapePointer = { clientX: number; clientY: number; pointerType?: string }
+type ShapeSession = {
+  tool: DrawTool | EditTool
+  color: string
+  /** The rings cut out of the surface being changed. */
+  holes: XY[][]
+  /** The first point as it was: what the holes follow when the whole is carried. */
+  start: XY | null
+}
 
 const AXIS_FRAME_BUDGET_MS = 11
 const nextPaint = () => new Promise((resolve) => setTimeout(resolve, 30))
@@ -1411,7 +1440,8 @@ export class ReliefController {
       return under ? Math.max(ground, under.level + under.pontoon.rise / (this.view.exaggeration || 1)) : ground
     }
     this.scene.setFigures(figureSpots(this.meta, features), standingAt)
-    this.scene.setFurnishings(furnishings(this.meta, features), standingAt)
+    this.scene.setFurnishings(fixtures(this.meta, features), standingAt)
+    this.scene.setRibbons(ribbons(this.meta, features))
     this.scene.showFences(this.view.features)
   }
 
@@ -2267,6 +2297,250 @@ export class ReliefController {
     const top = at(c0, r0) + (at(c0 + 1, r0) - at(c0, r0)) * u
     const bottom = at(c0, r0 + 1) + (at(c0 + 1, r0 + 1) - at(c0, r0 + 1)) * u
     return top + (bottom - top) * v
+  }
+
+  // ---- Any element's shape, drawn or changed on the terrain (shapeTool.ts) -------
+
+  private shape: ShapeSession | null = null
+
+  get shaping(): 'draw' | 'edit' | null {
+    return this.shape ? (this.shape.tool instanceof DrawTool ? 'draw' : 'edit') : null
+  }
+
+  /** The next clicks draw a point, a line or an outline, in the element's colour. */
+  startDrawing(shape: ShapeKind, color: string): ShapeState {
+    this.shape = { tool: new DrawTool(shape), color, holes: [], start: null }
+    return this.drawShape()
+  }
+
+  /** Change a shape already there: its points, or (`whole`) where it stands. Null: these tools cannot change it. */
+  startReshaping(geometry: Geometry, color: string, whole = false): ShapeState | null {
+    const shape = shapeOf(geometry)
+    if (!shape) return null
+    const grid = (p: number[]) => toGrid(this.meta, p)
+    const points = pointsOf(geometry, grid)
+    this.shape = {
+      tool: new EditTool(shape, points, whole), color,
+      holes: geometry.type === 'Polygon' ? geometry.coordinates.slice(1).map((ring) => ring.slice(0, -1).map(grid)) : [],
+      start: points[0] ?? null,
+    }
+    return this.drawShape()
+  }
+
+  stopShaping() {
+    this.shape = null
+    this.scene?.holdCamera(false)
+    this.scene?.setSketch(null)
+    this.scene?.setHandles(null)
+    this.ghost = null
+    this.placeGhost()
+  }
+
+  /** The pointer moved: the next point follows it, or the point held goes with it. */
+  shapeMove(event: ShapePointer): ShapeState | null {
+    const session = this.shape
+    if (!session) return null
+    const point = this.groundPoint(event)
+    if (!point) return this.shapeState()
+    if (session.tool instanceof DrawTool) session.tool.hover({ x: point.x, y: point.y })
+    else if (session.tool.grabbing) session.tool.drag({ x: point.x, y: point.y })
+    else return this.shapeState()
+    return this.drawShape()
+  }
+
+  /** The pointer went down: true when it takes a point of the shape (the view then holds still). */
+  shapeDown(event: ShapePointer): boolean {
+    const session = this.shape
+    if (!(session?.tool instanceof EditTool)) return false
+    const point = this.groundPoint(event)
+    if (!point || !session.tool.grab(point, this.reachFrom(event), event.pointerType === 'touch' ? TOUCH_GRAB_PX : GRAB_PX)) return false
+    this.scene?.holdCamera(true)
+    this.drawShape()
+    return true
+  }
+
+  /** The point held is put down. */
+  shapeUp(): ShapeState | null {
+    const session = this.shape
+    this.scene?.holdCamera(false)
+    if (!(session?.tool instanceof EditTool)) return null
+    session.tool.drop()
+    return this.drawShape()
+  }
+
+  /** A click (not a drag): the next point of a drawing. `done`: that ends it. */
+  shapeClick(event: ShapePointer): { state: ShapeState; done: boolean } | null {
+    const session = this.shape
+    const point = session && this.groundPoint(event)
+    if (!session || !point) return null
+    let done = false
+    if (session.tool instanceof DrawTool) {
+      done = session.tool.click({ x: point.x, y: point.y }, this.reachFrom(event), event.pointerType === 'touch' ? TOUCH_GRAB_PX : GRAB_PX)
+    } else {
+      session.tool.put({ x: point.x, y: point.y })
+    }
+    return { state: this.drawShape(), done }
+  }
+
+  /** The last point, or the last change, taken back. */
+  shapeBack(): ShapeState | null {
+    if (!this.shape) return null
+    this.shape.tool.back()
+    return this.drawShape()
+  }
+
+  shapeRemovePoint(): ShapeState | null {
+    if (!(this.shape?.tool instanceof EditTool)) return null
+    this.shape.tool.removePicked()
+    return this.drawShape()
+  }
+
+  /** The shape as it stands, for the map; null while it has too few points. */
+  shapeGeometry(): Geometry | null {
+    const session = this.shape
+    if (!session) return null
+    const { tool } = session
+    if (tool instanceof DrawTool && !tool.ready) return null
+    let holes = session.holes
+    if (tool instanceof EditTool && tool.whole && session.start) {
+      const [dx, dy] = [tool.points[0].x - session.start.x, tool.points[0].y - session.start.y]
+      holes = holes.map((hole) => hole.map((p) => ({ x: p.x + dx, y: p.y + dy })))
+    }
+    return geometryOf(tool.shape, tool.points, (p) => toLngLat(this.meta, p), holes)
+  }
+
+  private shapeState(): ShapeState {
+    const { tool } = this.shape as ShapeSession
+    const drawing = tool instanceof DrawTool
+    return {
+      mode: drawing ? 'draw' : 'edit', shape: tool.shape, whole: !drawing && tool.whole,
+      points: tool.points.length,
+      canUndo: drawing ? tool.points.length > 0 : tool.canUndo,
+      canFinish: drawing ? tool.ready : true,
+      canRemove: !drawing && !tool.whole && tool.picked != null && tool.points.length > (tool.shape === 'polygon' ? 3 : 2),
+      ...measured(tool.shape, drawing ? tool.trace : tool.points),
+    }
+  }
+
+  /** How far, on screen, the pointer is from a point of the ground. */
+  private reachFrom(event: { clientX: number; clientY: number }): (p: XY) => number {
+    return (p) => {
+      const at = this.scene?.screenOf(p.x, p.y, this.groundHeight({ c: p.x / this.cell, r: p.y / this.cell }))
+      return at ? Math.hypot(at.x - event.clientX, at.y - event.clientY) : Infinity
+    }
+  }
+
+  private drawShape(): ShapeState {
+    const { tool, color } = this.shape as ShapeSession
+    const scene = this.scene
+    const drawing = tool instanceof DrawTool
+    const points = drawing ? tool.trace : tool.points
+    const lift = (p: XY) => ({ x: p.x, z: p.y, y: this.groundHeight({ c: p.x / this.cell, r: p.y / this.cell }) })
+    if (scene) {
+      const step = Math.max(0.5, this.cell)
+      const lines: NonNullable<Parameters<ReliefScene['setSketch']>[0]> = []
+      if (points.length > 1) {
+        const line = densified(points, step).map(lift)
+        lines.push({ points: line, color: GUIDE_COLOR, width: 7, opacity: 0.85 }, { points: line, color, width: 4 })
+        if (tool.shape === 'polygon' && points.length > 2) {
+          const closing = densified([points[points.length - 1], points[0]], step).map(lift)
+          // Still open while drawing: the side to come is a hint.
+          lines.push({ points: closing, color: drawing ? GUIDE_COLOR : color, width: drawing ? 2.5 : 4, opacity: 0.9, dashed: drawing })
+        }
+      }
+      scene.setSketch(lines)
+      const picked = drawing ? null : tool.picked
+      scene.setHandles([
+        ...points.map((p, i) => ({ ...lift(p), color, size: i === picked ? 17 : 11 })),
+        ...(drawing ? [] : tool.midpoints.map((p) => ({ ...lift(p), color: GUIDE_COLOR, size: 6 }))),
+      ])
+      this.placeGhost()
+    }
+    return this.shapeState()
+  }
+
+  /** The element being drawn or moved: its model follows the shape. */
+  private ghost: { kind: string; properties: Record<string, unknown> } | null = null
+  private ghostFrame = 0
+
+  setGhostElement(element: { kind: string; properties: Record<string, unknown> } | null) {
+    this.ghost = element
+    this.placeGhost()
+  }
+
+  /** Once per image at most: a pointer moves faster than that. */
+  private placeGhost() {
+    if (this.ghostFrame) return
+    this.ghostFrame = requestAnimationFrame(() => {
+      this.ghostFrame = 0
+      const session = this.shape
+      if (this.disposed || !this.scene || !this.full) return
+      const tool = session?.tool
+      const points = tool instanceof DrawTool ? tool.trace : tool?.points
+      const enough = tool && points && points.length >= (tool.shape === 'point' ? 1 : tool.shape === 'linestring' ? 2 : 3)
+      if (!this.ghost || !enough) return this.scene.setGhostFurnishings(null)
+      const geometry = geometryOf(tool.shape, points, (p) => toLngLat(this.meta, p), [])
+      const feature = { geometry, properties: { ...this.ghost.properties, kind: this.ghost.kind } }
+      const terrain = this.nivaTerrain()
+      this.scene.setGhostFurnishings(fixtures(this.meta, [feature]), (x, y) => terrain.height(x, y))
+    })
+  }
+
+  /** Slides the view so that an element stays in sight above its sheet, on a phone. */
+  bringAbove(id: number) {
+    const feature = this.options.features.find((f) => (f.properties as { id?: number } | null)?.id === id)
+    if (!feature?.geometry || !shapeOf(feature.geometry)) return
+    const points = pointsOf(feature.geometry, (p) => toGrid(this.meta, p))
+    const middle = points.reduce((sum, p) => ({ x: sum.x + p.x / points.length, y: sum.y + p.y / points.length }), { x: 0, y: 0 })
+    this.scene?.bringAbove(middle.x, middle.y)
+  }
+
+  /** The element whose sheet is open, outlined on the terrain; null for none. */
+  setMarked(id: number | null) {
+    const scene = this.scene
+    if (!scene || this.shape || this.waterTool) return
+    const feature = id == null ? null : this.options.features.find((f) => (f.properties as { id?: number } | null)?.id === id)
+    const shape = shapeOf(feature?.geometry)
+    if (!feature?.geometry || !shape) return scene.setSketch(null)
+    const points = pointsOf(feature.geometry, (p) => toGrid(this.meta, p))
+    const outline = shape === 'point' ? circle(points[0], 1.2) : shape === 'polygon' ? [...points, points[0]] : points
+    const line = densified(outline, Math.max(0.5, this.cell)).map((p) => ({ x: p.x, z: p.y, y: this.groundHeight({ c: p.x / this.cell, r: p.y / this.cell }) }))
+    scene.setSketch([{ points: line, color: GUIDE_COLOR, width: 6, opacity: 0.9 }, { points: line, color: MARK_COLOR, width: 3 }])
+  }
+
+  /**
+   * The elements of the map at a point of the ground, nearest first: points
+   * and lines within reach of the pointer, then the surfaces around it, the
+   * smallest first. Plants and buildings are picked by their own volume.
+   */
+  elementsAt(event: ShapePointer): { near: number[]; around: number[] } {
+    const point = this.groundPoint(event)
+    if (!point) return { near: [], around: [] }
+    const reach = this.reachFrom(event)
+    const within = event.pointerType === 'touch' ? TOUCH_GRAB_PX : GRAB_PX
+    const near: Array<{ id: number; far: number }> = []
+    const around: Array<{ id: number; area: number }> = []
+    for (const feature of this.options.features) {
+      const id = (feature.properties as { id?: number } | null)?.id
+      const shape = shapeOf(feature.geometry)
+      if (typeof id !== 'number' || !shape) continue
+      const points = pointsOf(feature.geometry, (p) => toGrid(this.meta, p))
+      if (shape === 'polygon') {
+        if (inside(point, points)) around.push({ id, area: measured('polygon', points).areaM2 ?? 0 })
+        continue
+      }
+      // The nearest point of the line on the ground, then how far it shows from the pointer.
+      const far = shape === 'point' ? reach(points[0]) : reach(closestOnLine(point, points))
+      const width = Number((feature.properties as { width_m?: unknown } | null)?.width_m)
+      if (far <= within || (shape === 'linestring' && width > 0 && distanceToLine(point, points) <= width / 2)) near.push({ id, far })
+    }
+    // What stands under the pointer comes first: a mast is touched at its top, far from its foot.
+    const standing = this.furnishingAt(event)
+    const nearest = near.sort((a, b) => a.far - b.far).map((n) => n.id)
+    return {
+      near: standing == null ? nearest : [standing, ...nearest.filter((id) => id !== standing)],
+      around: around.sort((a, b) => a.area - b.area).map((s) => s.id),
+    }
   }
 
   // ---- The probe: what we know of the point touched ------------------------

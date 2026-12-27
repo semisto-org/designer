@@ -53,6 +53,20 @@ Ook de **steigers** komen omhoog, plank voor plank, op het waterniveau van hun p
 
 De **elementen uit de bibliotheek** (bank, tafel, yurt, vuurplaats, trap, bruggetje, nestkast…) staan er in volume, met de maat en de richting van hun fiche, en met hun schaduw. Draai eromheen en ga dan buiten op dezelfde plek staan: wil je hier echt zitten?
 
+Ook de rest van de kaart krijgt volume: regentanks, waterputten, composthopen, bijenkasten, poorten, paden in hun breedte en materiaal, rivieren, natte zones, weiden en elektriciteitslijnen op hun palen. Ondergrondse leidingen en kabels lees je op de grond, als streepjes in de kleur van hun net. Vraag altijd de echte plannen op bij de beheerders voor je graaft.
+
+### Eender welk element plaatsen en instellen
+
+Als je de kaart mag aanpassen, opent **Element toevoegen** (rechtsboven) dezelfde bibliotheek als op de kaart:
+
+1. Kies een element. Het model volgt je muis over het reliëf, op ware grootte.
+2. Zet het neer: één klik voor een punt, een klik per punt voor een lijn of een vlak, en dan **Klaar**. **Draaien** (of de toets R) verandert de kant waarnaar het gericht is. Een wadi volgt vanzelf de hoogtelijn.
+3. De volledige fiche opent naast het 3D-beeld: afmetingen, materiaal, notities, foto's, taken. Elke instelling zie je meteen op het terrein.
+
+Klik daarna op eender welk element om de fiche opnieuw te openen, het te **Verplaatsen** (toets M), de **Vorm aan te passen** of het te verwijderen. Klik bij een vlak op het terrein en kies dan **Fiche** op het kaartje dat verschijnt. **Ctrl + Z** (⌘ + Z op Mac) maakt de laatste stap ongedaan. Alles wat je hier plaatst staat ook op je kaart: het is één en hetzelfde plan.
+
+Ga na het plaatsen naar buiten met een paar paaltjes en markeer de plek. Kijk vanwaar de zon komt, waar je loopt en wat je er ziet, en kom dan terug om bij te sturen.
+
 **Röntgenzicht** maakt bomen, hekken en gebouwen doorzichtig maar houdt hun kleur: zo lees je de lagen achter een grote kroon, de haag achter het schuilhok. Ook een presentatiestap onthoudt het.
 
 **Silhouetten voor de schaal.** Kies in het tabblad **Weergave** een volwassene, een kind, een klas van 20, een ezel, een paard, een schaap of een kip en dan **Silhouetten neerzetten**: elke klik op de grond zet er een op ware grootte neer, een klik op een silhouet haalt het weg. Ze blijven op de kaart (laag met notities), in de stappen van **Presenteren** en in de gepubliceerde 3D: een klant ziet meteen dat een notelaar van 15 jaar boven zijn huis uitsteekt. Ook de doorsnede van het terrein toont een persoon van 1,75 m.

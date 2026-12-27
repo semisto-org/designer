@@ -42,7 +42,8 @@ export function useFallCircle(feature: MapFeature) {
   const heights = useMemo(() => fallHeights(feature, planting, editor.timeline), [feature, planting, editor.timeline])
 
   useEffect(() => {
-    if (!heights || feature.geometry.type !== 'Point') return
+    // No map in the 3D view: its models show the tree.
+    if (!map || !heights || feature.geometry.type !== 'Point') return
     const center = feature.geometry.coordinates as [number, number]
     const rings = [heights.today, heights.adult].filter((h): h is number => h != null && h > 0).map((h) => fallCircle(center, h, feature.properties.id))
     const data = featureCollection(rings)

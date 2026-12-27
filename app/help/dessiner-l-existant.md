@@ -45,9 +45,13 @@ La croix, en haut à droite, ferme la fiche ; chaque panneau a la sienne au mêm
 
 La bibliothèque range ses éléments par **famille**, selon ce que tu veux faire : **L'eau**, **Circuler**, **Se poser et jouer**, **Cultiver**, **Bâtir et abriter**, **Clôtures et haies**, **Vie sauvage**… Chaque famille commence par un conseil : ce qu'il faut aller regarder dehors avant de dessiner.
 
+- Chaque élément se montre **en image**, tel qu'il se dressera dans la vue 3D.
 - **À portée de main** réunit tes derniers choix et ce que cette carte contient déjà.
 - La **recherche** connaît d'autres mots que les noms : « pergola » trouve le support de grimpante, « barbecue » le four. La touche Entrée prend le premier résultat.
 - Rien ne correspond ? Touche **Poser « … »** : un repère à ce nom se place sur la carte, et sa fiche accueille tes notes et tes photos.
+- **Il manque un élément ?** Touche **Nous le demander**, au bas de chaque famille : un mot déjà commencé s'ouvre, tu le complètes et il nous arrive.
+
+Quand tu rouvres la bibliothèque, elle revient à la famille où tu étais.
 
 ## Donner sa taille et son sens à un élément
 

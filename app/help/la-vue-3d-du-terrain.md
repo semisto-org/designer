@@ -53,6 +53,20 @@ Les **pontons** se lèvent aussi, planche par planche, au niveau de l'eau de leu
 
 Les **éléments de la bibliothèque** (banc, table, yourte, foyer, escalier, petit pont, nichoir…) se dressent en volume, à la taille et dans le sens notés sur leur fiche, avec leur ombre. Tourne autour, puis va te tenir à la même place dehors : est-ce bien là que tu veux t'asseoir ?
 
+Le reste de la carte a aussi son volume : citernes, puits, composts, ruches, barrières, chemins à leur largeur et dans leur matière, rivières, zones humides, prairies et lignes électriques sur leurs poteaux. Les conduites et les câbles enterrés se lisent au sol, en tirets de la couleur de leur réseau. Avant de creuser, demande toujours les vrais plans aux gestionnaires.
+
+### Poser et régler n'importe quel élément
+
+Si tu peux modifier la carte, **Ajouter un élément** (en haut à droite) ouvre la même bibliothèque que sur la carte :
+
+1. Choisis un élément. Son modèle suit ta souris sur le relief, à sa vraie taille.
+2. Pose-le : un clic pour un point, un clic par point pour une ligne ou une surface, puis **Terminer**. **Tourner** (ou la touche R) change le côté vers lequel il regarde. Une baissière suit d'elle-même la courbe de niveau.
+3. Sa fiche s'ouvre à côté de la 3D, complète : dimensions, matière, notes, photos, tâches. Chaque réglage se voit aussitôt sur le terrain.
+
+Clique ensuite sur n'importe quel élément pour rouvrir sa fiche, le **Déplacer** (touche M), **Modifier la forme** ou le supprimer. Pour une surface, clique dessus puis choisis **Fiche** sur la carte qui s'affiche. **Ctrl + Z** (⌘ + Z sur Mac) annule le dernier geste. Tout ce que tu poses ici est aussi sur ta carte : c'est un seul et même plan.
+
+Une fois l'élément posé, va dehors avec quelques piquets et marque sa place. Regarde d'où vient le soleil, où tu passes, ce que tu vois de là, puis reviens ajuster.
+
 **Vue radiographie** rend transparents les arbres, les clôtures et les bâtiments, en gardant leurs couleurs : on lit les strates derrière une grande couronne, la haie derrière l'abri. Une étape de présentation la garde aussi.
 
 **Silhouettes pour l'échelle.** Dans l'onglet **Vue**, choisis un adulte, un enfant, une classe de 20, un âne, un cheval, un mouton ou une poule, puis **Poser des silhouettes** : chaque clic sur le sol en pose une à sa vraie taille, un clic sur une silhouette la retire. Elles restent sur la carte (calque des notes), dans les étapes de **Présenter** et dans la 3D publiée : un client voit tout de suite qu'un noyer de 15 ans dépasse sa maison. La coupe du terrain montre aussi une personne de 1,75 m.

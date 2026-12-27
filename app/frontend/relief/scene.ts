@@ -62,7 +62,7 @@ const OVERLAY_MAX_PX = 4096
 /** Methods that only read the scene (or draw it): they ask for no new image. */
 const SCENE_READS = new Set([
   'constructor', 'frame', 'dispose', 'pick', 'pickBuilding', 'pickPlant', 'pickFigure', 'pickFurnishing', 'heightAt', 'groundAt',
-  'cameraView', 'heading', 'walkPosition', 'loadImageTexture', 'canvasTexture', 'plantsSettled',
+  'cameraView', 'heading', 'walkPosition', 'loadImageTexture', 'canvasTexture', 'plantsSettled', 'screenOf', 'holdCamera',
   // The controller asks for the image itself, when a car is in view.
   'updateCars', 'roadGround', 'meshValue', 'drawnHeight',
   // Run while drawing an image: they must not ask for the next one.
@@ -74,7 +74,7 @@ const SCENE_READS = new Set([
  */
 const KEEPS_SHADOWS = new Set([
   'updateWater', 'clearWater', 'updateParticles', 'updateColdMist', 'setColdAir', 'setSunTint', 'setShade', 'refreshOverlay',
-  'setContourInterval', 'setBaseTexture', 'setSketch', 'setCameraView', 'topView', 'faceNorth', 'resize', 'setFlyKey', 'setWalkKey', 'updateWalk',
+  'setContourInterval', 'setBaseTexture', 'setSketch', 'setHandles', 'setCameraView', 'topView', 'faceNorth', 'resize', 'setFlyKey', 'setWalkKey', 'updateWalk',
   'showRoads', 'showCars', 'setRoads', 'revealRoads', 'placeRoads',
 ])
 /** The usual light, before a day and an hour are chosen: a clear morning, from the south-east. */
@@ -87,6 +87,20 @@ const XRAY_OPACITY = 0.3
 function shown(object: THREE.Object3D): boolean {
   for (let at: THREE.Object3D | null = object; at; at = at.parent) if (!at.visible) return false
   return true
+}
+
+/** A white disc with a soft rim, tinted by its material. */
+function disc(): THREE.Texture {
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = 64
+  const g = canvas.getContext('2d')
+  if (g) {
+    g.fillStyle = '#ffffff'
+    g.beginPath()
+    g.arc(32, 32, 30, 0, Math.PI * 2)
+    g.fill()
+  }
+  return new THREE.CanvasTexture(canvas)
 }
 
 /** A material see-through for the X-ray view, or back as it was. */
@@ -269,6 +283,10 @@ export class ReliefScene {
   private figures: FigureLayer | null = null
   /** The library's elements that stand: benches, yurts, steps… */
   private furnishings: FurnishingLayer | null = null
+  /** The model carried by the pointer, before it is set down. */
+  private ghostFurnishing: FurnishingLayer | null = null
+  /** The paths, tracks and rivers drawn on the map. */
+  private ribbons: RoadLayer | null = null
   /** The X-ray view: trees, people, fences and buildings see-through, in their colours. */
   private xray = false
   /** The AI's drafts, as ghosts, and the index in the list given to `setPlants` of each plant of both layers. */
@@ -298,6 +316,8 @@ export class ReliefScene {
   /** Lines drawn over the terrain while tracing a work (« Tracer l'eau »), by name. */
   private sketch: THREE.Group | null = null
   private sketchMaterials: LineMaterial[] = []
+  private handles: THREE.Group | null = null
+  private discTexture: THREE.Texture | null = null
   private walkPointer: { down: (e: PointerEvent) => void; move: (e: PointerEvent) => void; up: (e: PointerEvent) => void } | null = null
 
   constructor(container: HTMLElement, grid: SceneGrid) {
@@ -677,6 +697,7 @@ ${OVERLAY_MIX}`)
     this.pontoons?.place(frame)
     this.figures?.place(frame)
     this.furnishings?.place(frame)
+    this.ghostFurnishing?.place(frame)
   }
 
   // ---- The fences drawn on the map ----------------------------------------------
@@ -730,6 +751,7 @@ ${OVERLAY_MIX}`)
     if (this.pontoons) this.pontoons.group.visible = on
     if (this.figures) this.figures.group.visible = on
     if (this.furnishings) this.furnishings.group.visible = on
+    this.revealRibbons()
   }
 
   // ---- The ponds' still water, and the pontoons ----------------------------------
@@ -806,6 +828,46 @@ ${OVERLAY_MIX}`)
     this.scene.add(layer.group)
     this.placePlants()
     if (this.xray) this.applyXray()
+  }
+
+  /** The model of an element not set down yet, see-through; null removes it. */
+  setGhostFurnishings(items: readonly Furnishing[] | null, groundAt?: (x: number, y: number) => number) {
+    if (this.ghostFurnishing) {
+      this.scene.remove(this.ghostFurnishing.group)
+      this.ghostFurnishing.dispose()
+      this.ghostFurnishing = null
+    }
+    if (!items?.length || !groundAt) return
+    const layer = new FurnishingLayer(items, groundAt)
+    if (layer.empty) return layer.dispose()
+    for (const material of layer.allMaterials()) {
+      material.transparent = true
+      material.opacity = 0.72
+    }
+    this.ghostFurnishing = layer
+    this.scene.add(layer.group)
+    const g = this.grid
+    layer.place({ x0: ((g.cols - 1) * g.cellSize) / 2, z0: ((g.rows - 1) * g.cellSize) / 2, zBase: g.zBase, exaggeration: this.exaggeration })
+  }
+
+  /** The paths, tracks and rivers drawn on the map, laid on the ground; null or none removes them. */
+  setRibbons(roads: readonly Road[] | null) {
+    if (this.ribbons) {
+      this.world.remove(this.ribbons.mesh)
+      this.ribbons.dispose()
+      this.ribbons = null
+    }
+    if (!roads?.length) return
+    this.ribbons = new RoadLayer(roads, this.size, this.uniforms)
+    // Over the roads around the map.
+    this.ribbons.mesh.renderOrder = -9
+    this.world.add(this.ribbons.mesh)
+    this.ribbons.place((x, y) => this.roadGround(x, y), this.exaggeration)
+    this.revealRibbons()
+  }
+
+  private revealRibbons() {
+    if (this.ribbons) this.ribbons.mesh.visible = this.fencesOn && this.terrain.visible
   }
 
   /** The map element (its id) standing under a pointer, or null. */
@@ -1278,11 +1340,13 @@ ${OVERLAY_MIX}`)
   private revealRoads() {
     const on = this.roadsOn && this.terrain.visible
     if (this.roads) this.roads.mesh.visible = on
+    this.revealRibbons()
     if (this.cars) this.cars.group.visible = on && this.carsOn
   }
 
   private placeRoads() {
     this.roads?.place((x, y) => this.roadGround(x, y), this.exaggeration)
+    this.ribbons?.place((x, y) => this.roadGround(x, y), this.exaggeration)
   }
 
   /** The height of the ground a road lies on (above `zBase`): the drawn triangles themselves, so that it never sinks into them. */
@@ -1640,6 +1704,19 @@ ${OVERLAY_MIX}`)
   setCameraView(position: [number, number, number], target: [number, number, number]) {
     this.controls.target.set(...target)
     this.camera.position.set(...position)
+    this.controls.update()
+  }
+
+  /** Slides the view, without turning it, so that a spot of the grid shows in the upper part of the screen (a sheet covers the rest on a phone). */
+  bringAbove(x: number, y: number) {
+    const { position } = this.camera
+    const { target } = this.controls
+    const spot = new THREE.Vector3(x - this.size.width / 2, this.drawnHeight(x, y) * this.exaggeration, y - this.size.depth / 2)
+    const ahead = new THREE.Vector3(target.x - position.x, 0, target.z - position.z)
+    if (ahead.lengthSq() > 1e-6) spot.addScaledVector(ahead.normalize(), -position.distanceTo(target) * 0.28)
+    const by = spot.sub(target)
+    target.add(by)
+    position.add(by)
     this.controls.update()
   }
 
@@ -2217,6 +2294,63 @@ ${OVERLAY_MIX}`)
   }
 
   /**
+   * The points of the shape being drawn or changed: discs of a few pixels,
+   * whatever the distance, over the relief (same frame as setSketch).
+   */
+  setHandles(handles: ReadonlyArray<{ x: number; y: number; z: number; color: string; size: number }> | null) {
+    if (this.handles) {
+      this.world.remove(this.handles)
+      for (const child of this.handles.children as THREE.Points<THREE.BufferGeometry, THREE.PointsMaterial>[]) {
+        child.geometry.dispose()
+        child.material.dispose()
+      }
+      this.handles = null
+    }
+    if (!handles?.length) return
+    const g = this.grid
+    const x0 = ((g.cols - 1) * g.cellSize) / 2
+    const z0 = ((g.rows - 1) * g.cellSize) / 2
+    this.discTexture ??= disc()
+    const group = new THREE.Group()
+    const sheet = (points: typeof handles, color: string, size: number, order: number) => {
+      const geometry = new THREE.BufferGeometry()
+      geometry.setAttribute('position', new THREE.Float32BufferAttribute(points.flatMap((p) => [p.x - x0, p.y - g.zBase + 0.15, p.z - z0]), 3))
+      const dots = new THREE.Points(geometry, new THREE.PointsMaterial({
+        color, size: size * this.renderer.getPixelRatio(), sizeAttenuation: false, map: this.discTexture, transparent: true, alphaTest: 0.05, depthTest: false, depthWrite: false, fog: false,
+      }))
+      dots.renderOrder = order
+      group.add(dots)
+    }
+    // One white rim under each colour and size.
+    const kinds = new Map<string, Array<(typeof handles)[number]>>()
+    for (const handle of handles) {
+      const key = `${handle.color} ${handle.size}`
+      kinds.set(key, [...(kinds.get(key) ?? []), handle])
+    }
+    for (const points of kinds.values()) {
+      sheet(points, '#ffffff', points[0].size + 5, 11)
+      sheet(points, points[0].color, points[0].size, 12)
+    }
+    this.handles = group
+    this.world.add(group)
+  }
+
+  /** Where a point of the terrain (grid metres, real altitude) shows on the page (px), or null behind the camera. */
+  screenOf(x: number, y: number, altitude: number): { x: number; y: number } | null {
+    const g = this.grid
+    const at = new THREE.Vector3(x - ((g.cols - 1) * g.cellSize) / 2, (altitude - g.zBase) * this.world.scale.y, y - ((g.rows - 1) * g.cellSize) / 2)
+    at.project(this.camera)
+    if (at.z > 1) return null
+    const rect = this.renderer.domElement.getBoundingClientRect()
+    return { x: rect.left + ((at.x + 1) / 2) * rect.width, y: rect.top + ((1 - at.y) / 2) * rect.height }
+  }
+
+  /** The view holds still while a point is dragged over the terrain. */
+  holdCamera(on: boolean) {
+    if (!this.walk) this.controls.enabled = !on
+  }
+
+  /**
    * The terrain point under a pointer, as fractional { col, row } of the mesh
    * grid, or null off the terrain. A march along the ray over the mesh's
    * current heights (dug works and all), cheap enough for every move of
@@ -2353,8 +2487,12 @@ ${OVERLAY_MIX}`)
     this.setPontoons(null)
     this.setFigures(null)
     this.setFurnishings(null)
+    this.setGhostFurnishings(null)
+    this.setRibbons(null)
     this.setGhostPlant(null)
     this.setSketch(null)
+    this.setHandles(null)
+    this.discTexture?.dispose()
     this.stars?.geometry.dispose()
     this.contactShade?.dispose()
     this.sky.dispose()

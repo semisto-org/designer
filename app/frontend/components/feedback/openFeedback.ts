@@ -6,6 +6,11 @@ export function openFeedback() {
   window.dispatchEvent(new CustomEvent(OPEN_FEEDBACK))
 }
 
+/** Opens « Un retour ? » with its first words written, for the person to finish. */
+export function askFeedback(draft: string) {
+  window.dispatchEvent(new CustomEvent<string>(OPEN_FEEDBACK, { detail: draft }))
+}
+
 /** The map of the page, from its address (/maps/12, /maps/12/palette…). */
 export function mapIdFromPath(path: string): number | null {
   const match = /^\/maps\/(\d+)(?:\/|$)/.exec(path)

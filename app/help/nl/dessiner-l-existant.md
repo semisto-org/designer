@@ -45,9 +45,13 @@ Het kruisje rechtsboven sluit de fiche; elk paneel heeft het zijne op dezelfde p
 
 De bibliotheek ordent haar elementen per **familie**, volgens wat je wilt doen: **Water**, **Paden en toegang**, **Zitten en spelen**, **Telen**, **Bouwen en schuilen**, **Omheiningen en hagen**, **Wilde dieren**… Elke familie begint met een tip: wat je buiten gaat bekijken voor je tekent.
 
+- Elk element toont zich **in beeld**, zoals het in de 3D-weergave zal staan.
 - **Bij de hand** verzamelt je laatste keuzes en wat al op deze kaart staat.
 - Het **zoekveld** kent ook andere woorden dan de namen: « pergola » vindt de klimsteun, « barbecue » de oven. Met Enter neem je het eerste resultaat.
 - Niets gevonden? Tik op **« … » plaatsen**: een merkteken met die naam komt op de kaart, en op de fiche is plaats voor je notities en foto's.
+- **Ontbreekt er een element?** Tik op **Vraag het ons**, onderaan elke familie: er opent een berichtje dat al begonnen is, jij vult het aan en het komt bij ons aan.
+
+Open je de bibliotheek opnieuw, dan kom je terug in de familie waar je was.
 
 ## Een element zijn maat en richting geven
 

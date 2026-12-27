@@ -1,9 +1,9 @@
 import { Head, Link, router } from '@inertiajs/react'
 import clsx from 'clsx'
 import {
-  ArrowLeft, Camera, PersonStanding, Sprout, CloudRain, Crosshair, Download, Eye, Loader2, Menu, Moon, MoonStar, Pause, Play, RotateCcw, Sun, SunMedium, X,
+  ArrowLeft, Camera, FileText, Plus, PersonStanding, Sprout, CloudRain, Crosshair, Download, Eye, Loader2, Menu, Moon, MoonStar, Pause, Play, RotateCcw, Sun, SunMedium, X,
 } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { HelpButton } from '@/components/help/HelpButton'
 import { Button } from '@/components/ui/Button'
 import { IconButton } from '@/components/ui/IconButton'
@@ -44,7 +44,7 @@ import {
 import type { OverlayFeature, OverlayOptions } from '@/relief/overlay'
 import { ChoiceGroup, GradientLegend, SectionTitle, Slider, Toggle } from '@/relief/ui'
 import { FIGURE_KINDS, type FigureKind } from '@/relief/figures'
-import type { MapData, MapFeature } from '@/types'
+import type { EntitlementsData, MapData, MapFeature } from '@/types'
 import type { LandcoverClassData, ReliefOverview, SoilModel, TerrainGridData } from '@/types/relief'
 import { cameraFlash } from '@/map/presentation/flash'
 import { PresentationBar } from '@/map/presentation/PresentationBar'
@@ -52,7 +52,12 @@ import { markApplied, presentationStore, requestStep, saveSteps, usePresentation
 import type { ReliefView } from '@/map/presentation/types'
 import { useWind } from '@/components/wind/useWind'
 import { localeTag } from '@/lib/locale'
+import { modeForStage, type DesignMode } from '@/map/time/mode'
+import type { StudioHandle, StudioRequest } from '@/relief/elements/ElementStudio'
 import { keepViewForReload, readReloadView } from '@/lib/reloadView'
+
+// The element library and the sheets weigh as much as the editor: fetched on the first use.
+const ElementStudio = lazy(() => import('@/relief/elements/ElementStudio'))
 
 type Props = {
   map: MapData
@@ -66,6 +71,7 @@ type Props = {
   soilModel: SoilModel
   buildingsUrl: string | null
   roadsUrl: string | null
+  mapEntitlements: EntitlementsData
   canEdit: boolean
 }
 
@@ -167,6 +173,9 @@ function ReliefEmpty({ map, overview, canEdit }: Props) {
 
 type Tab = 'view' | 'rain' | 'sun' | 'night'
 
+/** What Relief::GrowingPlants draws: a change to one of these asks the server for the plants again. */
+const GROWING_KINDS = new Set(['plant', 'patch', 'existing_tree', 'existing_hedge', 'hedge', 'windbreak', 'hedge_bank'])
+
 /** The night slider moves by 10 minutes. */
 const NIGHT_STEPS = NIGHT_LENGTH / 10
 
@@ -195,7 +204,7 @@ function isCompact() {
   return typeof window !== 'undefined' && window.matchMedia('(max-width: 640px)').matches
 }
 
-function ReliefViewer({ map, terrain, features, growingPlants, timezone, location, landcoverClasses, soilModel, buildingsUrl, roadsUrl, canEdit }: Props & { terrain: TerrainGridData }) {
+function ReliefViewer({ map, terrain, features, growingPlants, timezone, location, landcoverClasses, soilModel, buildingsUrl, roadsUrl, mapEntitlements, canEdit }: Props & { terrain: TerrainGridData }) {
   const container = useRef<HTMLDivElement>(null)
   const controller = useRef<ReliefController | null>(null)
   const [loading, setLoading] = useState<LoadingStep | 'failed' | 'webgl'>('download')
@@ -226,9 +235,14 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
   const [plantInfo, setPlantInfo] = useState<PlantInfo | null>(null)
   // The building clicked (its roof card), and the map's features as edited here.
   const [roofPick, setRoofPick] = useState<BuildingPick | null>(null)
+  const [elements, setElements] = useState<MapFeature[]>(features)
   const featureList = useRef<MapFeature[]>(features)
+  const keepElements = useCallback((list: MapFeature[]) => {
+    featureList.current = list
+    setElements(list)
+  }, [])
   // The land today or the project: the 3D shows one at a time, as the plan does.
-  const projectOn = useMemo(() => hasProject(features as unknown as OverlayFeature[]), [features])
+  const projectOn = useMemo(() => hasProject(elements as unknown as OverlayFeature[]), [elements])
   const [sceneView, setSceneView] = useState<SceneView>(() => (
     typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('variante') === 'existant' ? 'existing' : 'project'
   ))
@@ -272,7 +286,59 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
   useEffect(() => {
     controller.current?.setGrowingPlants(grownIn(growingPlants, shownOf(featureList.current)))
   }, [growingPlants, shownOf])
-  useEffect(() => { featureList.current = features }, [features])
+  useEffect(() => { keepElements(features) }, [features, keepElements])
+
+  // ---- Any element of the library, drawn and set here (relief/elements).
+  const [studioRequest, setStudioRequest] = useState<StudioRequest>(null)
+  // Once opened it stays: « Annuler » remembers what was done in this view.
+  const [studioOn, setStudioOn] = useState(false)
+  const [studioBusy, setStudioBusy] = useState(false)
+  const studio = useRef<StudioHandle | null>(null)
+  const reshaping = useRef(false)
+  // What one draws while nothing is « En projet » yet: as on the map, the step of the journey says.
+  const [drawMode, setDrawMode] = useState<DesignMode>(() => modeForStage(map.stage))
+  /** Surfaces around the point touched: their sheets are one click away on its card. */
+  const [around, setAround] = useState<number[]>([])
+
+  function askStudio(request: StudioRequest) {
+    setStudioRequest(request)
+    if (!request) return
+    setStudioOn(true)
+    setProbe(null)
+    setPlantInfo(null)
+    setRoofPick(null)
+    if (request.step === 'choose') putToolsDown()
+    if (isCompact()) setPanelOpen(false)
+  }
+
+  /** Only one tool holds the pointer. */
+  function putToolsDown() {
+    if (plantToolRef.current) stopPlantTool()
+    if (controller.current?.waterKind || waterResult) closeWater()
+    setFigurePlacing(false)
+    if (walk !== 'off') controller.current?.stopWalk()
+    if (view && !view.features) updateView({ features: true })
+  }
+
+  /** The elements changed from their sheet: the 3D follows, plants and hedges with it. */
+  function elementsChanged(list: MapFeature[], touched: MapFeature[]) {
+    keepElements(list)
+    controller.current?.setFeatures(shownOf(list))
+    const c = controller.current
+    if (c) setDesignCount(c.designs.length + c.strips.length + c.tanks.length)
+    if (touched.some((f) => GROWING_KINDS.has(f.properties.kind))) reloadPlants()
+  }
+
+  function upsertElements(incoming: MapFeature[]) {
+    const byId = new Map(featureList.current.map((f) => [f.properties.id, f]))
+    incoming.forEach((f) => byId.set(f.properties.id, f))
+    elementsChanged([...byId.values()].filter((f) => f.properties.status !== 'rejected'), incoming)
+  }
+
+  function removeElements(ids: number[]) {
+    const gone = featureList.current.filter((f) => ids.includes(f.properties.id))
+    elementsChanged(featureList.current.filter((f) => !ids.includes(f.properties.id)), gone)
+  }
 
   function reloadPlants() {
     router.reload({ only: ['growingPlants', 'features'] })
@@ -470,6 +536,8 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
       },
     })
     controller.current = instance
+    // script/element_pictures.mjs photographs the elements through it.
+    if (import.meta.env.MODE === 'development') Object.assign(window, { __relief: instance })
     instance.plantsView.dots = plantsView.dots
     instance.plantsView.detail = plantsView.detail
     instance.load().then(() => {
@@ -755,7 +823,16 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
   async function onPointerUp(event: React.PointerEvent) {
     const start = pointer.current
     pointer.current = null
+    if (reshaping.current) {
+      reshaping.current = false
+      studio.current?.up()
+      return
+    }
     if (!start || Math.hypot(event.clientX - start[0], event.clientY - start[1]) > 5) return
+    if (studio.current?.drawing()) {
+      studio.current.click(event)
+      return
+    }
     // Tracing a work: the click is the tool's, before plants and buildings.
     if (controller.current?.waterKind && !waterSaving) {
       const answer = controller.current.waterClick(event)
@@ -786,6 +863,7 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
     const plant = controller.current?.plantAt(event) ?? null
     setPlantInfo(plant)
     if (plant) {
+      setStudioRequest(null)
       setProbe(null)
       setRoofPick(null)
       return
@@ -794,10 +872,19 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
     const building = walking ? null : controller.current?.buildingAt(event) ?? null
     setRoofPick(building)
     if (building) {
+      setStudioRequest(null)
       setProbe(null)
       return
     }
     if (walking) return
+    // Then an element drawn there; a surface waits on the point's card, which says what the ground is like.
+    const under = presenting ? null : controller.current?.elementsAt(event)
+    if (under?.near.length) {
+      askStudio({ step: 'sheet', id: under.near[0] })
+      return
+    }
+    setStudioRequest(null)
+    setAround(under?.around ?? [])
     const info = await controller.current?.probe(event)
     setProbe(info ?? null)
   }
@@ -806,6 +893,7 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
   function startWater(kind: WaterToolKind) {
     const c = controller.current
     if (!c) return
+    setStudioRequest(null)
     if (plantToolRef.current) stopPlantTool()
     c.setWaterTool(kind)
     c.setHighlight(null)
@@ -828,8 +916,18 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
     setWaterResult(null)
   }
 
+  function onPointerDown(event: React.PointerEvent) {
+    pointer.current = [event.clientX, event.clientY]
+    if (studio.current?.drawing()) reshaping.current = studio.current.down(event)
+  }
+
   function onPointerMove(event: React.PointerEvent) {
     const c = controller.current
+    if (studio.current?.drawing()) {
+      // A point held goes with the pointer; else the next one shows where a mouse is.
+      if (reshaping.current || (!event.buttons && event.pointerType !== 'touch')) studio.current.move(event)
+      return
+    }
     if (!c?.waterKind) { hoverPlant(event); return }
     if (waterSaving || event.buttons) return
     const { clientX, clientY } = event
@@ -894,7 +992,7 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
     const id = result.feature.properties.id
     try {
       await api(`/maps/${map.id}/features/${id}`, { method: 'DELETE' })
-      featureList.current = featureList.current.filter((f) => f.properties.id !== id)
+      keepElements(featureList.current.filter((f) => f.properties.id !== id))
       controller.current?.setFeatures(shownOf(featureList.current))
       setDesignCount((count) => Math.max(0, count - 1))
       startWater(result.kind)
@@ -936,13 +1034,13 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
     try {
       if (hit != null) {
         await api(`/maps/${map.id}/features/${hit}`, { method: 'DELETE' })
-        featureList.current = featureList.current.filter((f) => f.properties.id !== hit)
+        keepElements(featureList.current.filter((f) => f.properties.id !== hit))
       } else if (point) {
         const saved = await api<MapFeature>(`/maps/${map.id}/features`, {
           method: 'POST',
           body: { feature: { layer: 'notes', kind: 'scale_figure', geometry: { type: 'Point', coordinates: [point.lng, point.lat] }, properties: { figure: figureRef.current.kind } } },
         })
-        featureList.current = [...featureList.current, saved]
+        keepElements([...featureList.current, saved])
       }
       c.setFeatures(shownOf(featureList.current))
     } catch {
@@ -972,7 +1070,7 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
   function onFeature(feature: MapFeature) {
     const list = featureList.current
     const at = list.findIndex((f) => f.properties.id === feature.properties.id)
-    featureList.current = at >= 0 ? list.map((f, k) => (k === at ? feature : f)) : [...list, feature]
+    keepElements(at >= 0 ? list.map((f, k) => (k === at ? feature : f)) : [...list, feature])
     const c = controller.current
     if (!c) return
     c.setFeatures(shownOf(featureList.current))
@@ -1116,8 +1214,13 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
       <div
         ref={container}
         className={clsx('absolute inset-0', (niva.mode === 'placing' || walk === 'placing' || waterKind || plantTool?.step === 'carry') && 'cursor-crosshair', walking && 'cursor-grab active:cursor-grabbing')}
-        onPointerDown={(event) => { pointer.current = [event.clientX, event.clientY] }}
+        onPointerDown={onPointerDown}
         onPointerUp={onPointerUp}
+        onPointerCancel={() => {
+          pointer.current = null
+          if (reshaping.current) studio.current?.up()
+          reshaping.current = false
+        }}
         onPointerMove={onPointerMove}
       />
 
@@ -1396,6 +1499,40 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
         )}
       </aside>
 
+      {studioOn && (
+        <Suspense fallback={null}>
+          <ElementStudio
+            ref={studio}
+            controller={controller}
+            map={map}
+            entitlements={mapEntitlements}
+            canEdit={canEdit}
+            touch={touch}
+            features={elements}
+            upsert={upsertElements}
+            remove={removeElements}
+            replace={(list) => elementsChanged(list, list)}
+            mode={projectOn ? (sceneView === 'existing' ? 'existing' : 'project') : drawMode}
+            setMode={(next) => { setDrawMode(next); chooseSceneView(next) }}
+            request={studioRequest}
+            onRequest={askStudio}
+            onDrawing={putToolsDown}
+            onBusy={setStudioBusy}
+            onPlants={() => { setStudioRequest(null); setPlantTool({ step: 'choose' }) }}
+          />
+        </Suspense>
+      )}
+      {ready && canEdit && !presenting && !studioRequest && !studioBusy && !plantTool && !waterKind && !waterResult && !plantInfo && !roofPick && walk === 'off' && !nivaActive && (
+        <Button
+          variant="primary"
+          className="absolute right-3 top-28 z-10 shadow-lg sm:top-[6.5rem]"
+          onPointerEnter={() => void import('@/relief/elements/ElementStudio')}
+          onClick={() => askStudio({ step: 'choose' })}
+        >
+          <Plus className="h-4 w-4" aria-hidden />{t('relief.elements.add')}
+        </Button>
+      )}
+
       {(waterKind || waterResult) && (
         <WaterToolCard
           mapId={map.id}
@@ -1439,6 +1576,11 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
           ) : canEdit && plantInfo.patchName ? (
             <p className="text-loam-500">{t('relief.planting.card.patch')}</p>
           ) : null}
+          {plantInfo.featureId != null && !presenting && (
+            <Button size="sm" variant="ghost" onClick={() => plantInfo.featureId != null && askStudio({ step: 'sheet', id: plantInfo.featureId })}>
+              <FileText className="h-4 w-4" aria-hidden />{t('relief.elements.whole_sheet')}
+            </Button>
+          )}
         </PlantCard>
       )}
       {plantTool && (
@@ -1462,6 +1604,7 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
           drawnFeature={roofPick.drawnId != null ? featureList.current.find((f) => f.properties.id === roofPick.drawnId) ?? null : null}
           canEdit={canEdit}
           onFeature={onFeature}
+          onSheet={(id) => askStudio({ step: 'sheet', id })}
           onClose={() => setRoofPick(null)}
         />
       )}
@@ -1470,6 +1613,11 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
           probe={probe}
           sunTime={sun.mode === 'instant' ? formatClock(sun.minutes) : null}
           coldTime={formatClock(nightClock(coldNight))}
+          surfaces={around.slice(0, 3).flatMap((id) => {
+            const feature = elements.find((f) => f.properties.id === id)
+            return feature ? [{ id, name: feature.properties.name || t(`editor.kinds.${feature.properties.kind}`) }] : []
+          })}
+          onSheet={(id) => askStudio({ step: 'sheet', id })}
           onClose={() => setProbe(null)}
         />
       )}
@@ -2003,8 +2151,11 @@ function NightTab({ night, peak, running, surface, onNight, onToggle }: {
 
 // ---- Probe ----------------------------------------------------------------------
 
-function ProbeCard({ probe, sunTime, coldTime, onClose }: {
+function ProbeCard({ probe, sunTime, coldTime, surfaces, onSheet, onClose }: {
   probe: ProbeInfo
+  /** The surfaces drawn around the point touched: a pond, a bed, a zone. */
+  surfaces: Array<{ id: number; name: string }>
+  onSheet: (id: number) => void
   sunTime: string | null
   coldTime: string
   onClose: () => void
@@ -2063,6 +2214,15 @@ function ProbeCard({ probe, sunTime, coldTime, onClose }: {
       </button>
       <p className="font-semibold text-loam-900">{t('relief.page.probe.altitude', { value: formatNumber(probe.altitude, 1) })}</p>
       {lines}
+      {surfaces.length > 0 && (
+        <div className="flex flex-wrap gap-1.5 pt-1.5">
+          {surfaces.map(({ id, name }) => (
+            <Button key={id} size="sm" variant="secondary" onClick={() => onSheet(id)}>
+              <FileText className="h-4 w-4" aria-hidden />{t('relief.elements.open_sheet', { name })}
+            </Button>
+          ))}
+        </div>
+      )}
     </div>
   )
 }

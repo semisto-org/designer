@@ -1,10 +1,11 @@
 import { Sprout, X } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo } from 'react'
+import { askFeedback } from '@/components/feedback/openFeedback'
 import { Button } from '@/components/ui/Button'
 import { IconButton } from '@/components/ui/IconButton'
 import { Segmented } from '@/components/ui/Segmented'
 import { t } from '@/lib/i18n'
-import { ElementLibrary, familyOfLayer } from '@/map/drawing/ElementLibrary'
+import { ElementLibrary, familyOfKind, familyOfLayer } from '@/map/drawing/ElementLibrary'
 import { drawingStore, useDrawingState } from '@/map/drawing/store'
 import { useEditor } from '@/map/editor/EditorContext'
 import { canBePlanned } from '@/map/scenario'
@@ -27,11 +28,12 @@ export function ElementPicker({ onPick, onPickFree, onClose }: {
   // again while the picker is open (another sheet's button): follow, then
   // forget the request.
   const asked = useDrawingState((s) => s.pickerLayer)
-  const [family, setFamily] = useState<string | null>(() => (asked ? familyOfLayer(asked) : null))
+  // Otherwise where one left it: « Choisir un autre élément » comes back to the same family.
+  const family = useDrawingState((s) => (s.pickerLayer ? familyOfLayer(s.pickerLayer) : s.pickerFamily))
+  const lastKind = useDrawingState((s) => s.pickerKind)
+  const setFamily = (next: string | null) => drawingStore.set({ pickerFamily: next, pickerKind: null })
   useEffect(() => {
-    if (!asked) return
-    setFamily(familyOfLayer(asked))
-    drawingStore.set({ pickerLayer: null })
+    if (asked) drawingStore.set({ pickerFamily: familyOfLayer(asked), pickerKind: null, pickerLayer: null })
   }, [asked])
 
   const used = useMemo(() => {
@@ -41,7 +43,10 @@ export function ElementPicker({ onPick, onPickFree, onClose }: {
   }, [features])
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    const onKey = (e: KeyboardEvent) => {
+      // A dialog over the picker (« Un retour ? ») keeps its own Escape.
+      if (e.key === 'Escape' && !document.querySelector('dialog[open]')) onClose()
+    }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
@@ -62,8 +67,17 @@ export function ElementPicker({ onPick, onPickFree, onClose }: {
       <ElementLibrary
         mode={mode} used={used} family={family} onFamily={setFamily}
         autoFocus={window.matchMedia('(min-width: 768px) and (pointer: fine)').matches}
-        onPick={(spec) => onPick(spec, planned && canBePlanned(spec.layer, spec.kind))}
+        lastKind={lastKind}
+        onPick={(spec, searched) => {
+          drawingStore.set({ pickerKind: spec.kind, ...(searched ? { pickerFamily: familyOfKind(spec.kind) } : {}) })
+          onPick(spec, planned && canBePlanned(spec.layer, spec.kind))
+        }}
         onPickFree={(name) => onPickFree(name, planned)}
+        onMissing={({ query, family: where }) => askFeedback([
+          t('drawing.library.missing_draft', { name: query ?? '' }),
+          where && t('drawing.library.missing_family', { family: where }),
+          t('drawing.library.missing_use'),
+        ].filter(Boolean).join('\n'))}
       />
 
       {planned && (

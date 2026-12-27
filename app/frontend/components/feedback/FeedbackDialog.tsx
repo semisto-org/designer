@@ -32,7 +32,12 @@ type Chosen = { file: File; url: string | null }
  * (FeedbacksController); while a replay is recording, a copy goes to Sentry
  * next to it.
  */
-export function FeedbackDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function FeedbackDialog({ open, draft = null, onClose }: {
+  open: boolean
+  /** The first words, written by the screen that asks; never over what the person has already typed. */
+  draft?: string | null
+  onClose: () => void
+}) {
   const { url, props } = usePage()
   const { sessionReplay } = props as unknown as SharedProps
   const [message, setMessage] = useState('')
@@ -55,9 +60,16 @@ export function FeedbackDialog({ open, onClose }: { open: boolean; onClose: () =
   const [dragging, setDragging] = useState(false)
   const fileInput = useRef<HTMLInputElement>(null)
 
+  const drafted = useRef('')
   useEffect(() => {
-    if (open) setError(null)
-  }, [open])
+    if (!open) return
+    setError(null)
+    // A draft left as it was gives way to the next one, or to an empty page.
+    setMessage((typed) => {
+      if (typed.trim() && typed !== drafted.current) return typed
+      return (drafted.current = draft ?? '')
+    })
+  }, [open, draft])
 
   async function takeScreenshot() {
     setCapturing(true)

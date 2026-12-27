@@ -6,7 +6,7 @@
 // Where the region publishes a 3D model of its buildings, the roof shown is
 // the measured one: the card says so, and a roof set by hand for the
 // project can go back to it.
-import { ArrowLeftRight, X } from 'lucide-react'
+import { ArrowLeftRight, FileText, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { Field, Input } from '@/components/ui/Field'
@@ -35,7 +35,7 @@ function parsed(text: string): number | null {
   return text.trim() && Number.isFinite(n) && n > 0 ? n : null
 }
 
-export function RoofCard({ mapId, pick, feature, drawnFeature, canEdit, onFeature, onClose }: {
+export function RoofCard({ mapId, pick, feature, drawnFeature, canEdit, onFeature, onSheet, onClose }: {
   mapId: number
   pick: BuildingPick
   /** The drawn building, null for an OpenStreetMap one. */
@@ -45,6 +45,8 @@ export function RoofCard({ mapId, pick, feature, drawnFeature, canEdit, onFeatur
   canEdit: boolean
   /** A feature changed (here, before saving, then as saved) or was created. */
   onFeature: (feature: MapFeature) => void
+  /** Its whole sheet, beyond the roof. */
+  onSheet?: (id: number) => void
   onClose: () => void
 }) {
   return (
@@ -58,6 +60,11 @@ export function RoofCard({ mapId, pick, feature, drawnFeature, canEdit, onFeatur
       {feature
         ? <DrawnRoof key={feature.properties.id} mapId={mapId} feature={feature} pick={pick} canEdit={canEdit} onFeature={onFeature} />
         : <MappedBuilding mapId={mapId} pick={pick} drawnFeature={drawnFeature} canEdit={canEdit} onFeature={onFeature} />}
+      {onSheet && (feature ?? drawnFeature) && (
+        <Button size="sm" variant="ghost" onClick={() => onSheet((feature ?? drawnFeature)!.properties.id)}>
+          <FileText className="h-4 w-4" aria-hidden />{t('relief.elements.whole_sheet')}
+        </Button>
+      )}
     </div>
   )
 }
