@@ -143,6 +143,7 @@ fr:
         scenario_hint: "Aujourd'hui laisse de côté ce qui est encore en projet (terrasses, mares, plantations à venir) : passe de l'un à l'autre pour voir ce que le projet change."
         base: "Fond"
         bases:
+          drone: "Vue drone"
           ortho: "Photo"
           altitude: "Altitudes"
           canopy: "Végétation"
@@ -151,7 +152,14 @@ fr:
           frost: "Gel"
           landcover: "Occupation"
           blocks: "Blocs"
+        drone:
+          which: "Quelle vue drone ?"
+          loading: "La vue drone se pose sur le relief…"
+          ready: "Approche-toi : le détail du vol arrive là où tu regardes."
+          outside: "Cette vue drone ne couvre pas ce terrain. La photo aérienne reste affichée."
+          failed: "La vue drone ne répond pas. La photo aérienne reste affichée ; réessaie un peu plus tard."
         base_titles:
+          drone: "Ta vue drone, posée sur le relief"
           ortho: "La photo aérienne la plus récente"
           altitude: "Teinte selon l'altitude"
           canopy: "Hauteur au-dessus du sol : herbe, arbustes, arbres"
@@ -193,7 +201,7 @@ fr:
         surface_hint: "La canopée et les bâtiments du modèle de surface, à leur vraie hauteur."
         roads: "Routes et chemins"
         roads_hint: "Tracés d'OpenStreetMap, avec la vraie largeur là où la région mesure ses chaussées. Les lignes peintes et le revêtement sont dessinés, à vérifier sur place."
-        roads_photo_only: "Visibles sur la photo aérienne."
+        roads_photo_only: "Visibles sur la photo aérienne et la vue drone."
         cars: "Une voiture passe de temps en temps"
         cars_hint: "Simulation, au hasard : ce n'est pas le trafic réel. Va écouter la route depuis le jardin pour savoir où une haie ferait du bien."
         buildings: "Bâtiments en volume"

@@ -30,3 +30,21 @@ if (uContour > 0.0) {
 }
 vec4 overlay = texture2D(uOverlay, vGridUv);
 diffuseColor.rgb = mix(diffuseColor.rgb, overlay.rgb, overlay.a);`
+
+// The drone view over the aerial photo: the whole of it, then the detail near
+// the eye, whose border melts into the whole. `uv` is the grid's (v northwards).
+export const DRONE_DECLARATIONS = `uniform sampler2D uDroneWhole;
+uniform sampler2D uDroneNear;
+uniform vec4 uDroneWholePlace;
+uniform vec4 uDroneNearPlace;
+vec3 withDrone(vec3 ground, vec2 uv) {
+  vec2 whole = (uv - uDroneWholePlace.xy) / uDroneWholePlace.zw;
+  vec4 view = texture2D(uDroneWhole, whole);
+  vec2 inWhole = step(vec2(0.0), whole) * step(whole, vec2(1.0));
+  vec3 color = mix(ground, view.rgb, view.a * inWhole.x * inWhole.y);
+  vec2 near = (uv - uDroneNearPlace.xy) / uDroneNearPlace.zw;
+  vec4 detail = texture2D(uDroneNear, near);
+  vec2 inNear = smoothstep(vec2(0.0), vec2(0.06), near) * smoothstep(vec2(0.0), vec2(0.06), 1.0 - near);
+  return mix(color, detail.rgb, detail.a * inNear.x * inNear.y);
+}`
+export const DRONE_MIX = `diffuseColor.rgb = withDrone(diffuseColor.rgb, vMapUv);`

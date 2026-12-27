@@ -113,7 +113,9 @@ module Mcp
             id: view.id, name: view.name, captured_on: view.captured_on.iso8601, product: view.product,
             realignable: view.alignable?,
             realigned: (done.any? ? { count: done.size, last_at: done.last["finished_at"] || done.last["at"], shift_m: done.last["shift_m"], landmarks: done.last["pairs"].size } : nil),
-            realigning: view.pending_alignment.present? || nil
+            realigning: view.pending_alignment.present? || nil,
+            # The 3D view opens on the drone view, laid on the relief.
+            view_3d_url: ("#{map_url(map)}/relief" if map.terrain&.ready?)
           }.compact
         end
       end
@@ -298,7 +300,7 @@ module Mcp
                 { id: step["id"], title: step["title"], shown: step["shown"], view_adjusted: step["captured"], note: (step["note"] if editor?),
                   slide: step["slide"] && { text: step["slide"]["body"], format: "markdown" },
                   pending_proposal: step["proposal"]&.slice("title", "body", "new"),
-                  panel: view["panel"], sectors: view["sectors"], moment: view["moment"], mode: view["mode"], variant_id: view["variantId"], in_3d: view["relief"].present? || nil, view_3d: view["relief"]&.slice("tab", "year", "night", "existing", "xray").presence }.compact
+                  panel: view["panel"], sectors: view["sectors"], moment: view["moment"], mode: view["mode"], variant_id: view["variantId"], in_3d: view["relief"].present? || nil, view_3d: view["relief"]&.slice("tab", "base", "year", "night", "existing", "xray").presence }.compact
               end
             }
           end

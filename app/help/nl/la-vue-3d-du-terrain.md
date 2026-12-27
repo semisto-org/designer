@@ -11,12 +11,18 @@ De 3D-weergave toont je terrein in reliëf, op basis van het reliëf dat je in h
 
 **3D-weergave openen** toont het terrein in reliëf, in vier tabbladen:
 
-- **Weergave**: de achtergrond (foto, hoogtes, vegetatie, oriëntatie, vochtigheid, vorst, bodemgebruik, blokken), de overdrijving van het reliëf, de **Hoogtelijnen** om de 1, 2,5 of 5 m, de **Afstroomassen**, de **Laagtes** en je getekende elementen. Een klik op het terrein peilt het: hoogte, helling, oriëntatie.
+- **Weergave**: de achtergrond (dronebeeld, foto, hoogtes, vegetatie, oriëntatie, vochtigheid, vorst, bodemgebruik, blokken), de overdrijving van het reliëf, de **Hoogtelijnen** om de 1, 2,5 of 5 m, de **Afstroomassen**, de **Laagtes** en je getekende elementen. Een klik op het terrein peilt het: hoogte, helling, oriëntatie.
 - **Regen**: kies de intensiteit (**Regen**, **Hevig** of **Onweer**), de duur van de bui en de toestand van de bodem bij de start, en dan **Laten regenen**. Zet **De waterwerken van de kaart bouwen** aan om te zien wat je poelen, wadi's, halvemaanvormige walletjes, drempels, taluds en grasstroken tegenhouden, vergeleken met het huidige terrein. Je heuvelbedden en verhoogde bakken komen ook omhoog op het reliëf, tot de hoogte die in hun fiche staat, en het water stroomt eromheen; een regenwatertank die op een dak is aangesloten, loopt vol met de regen van dat dak.
 - **Zon**: de schaduwen op een bepaald uur, of de **Zonuren** in de winter, bij de equinox, in de zomer of vandaag.
 - **Nacht**: waar de koude lucht naartoe glijdt en zich ophoopt in een heldere, windstille nacht, van 21 uur tot de dageraad. Verschuif het uur of tik op **De nacht laten voorbijgaan**: de nevel daalt de hellingen af, een laag koude lucht wordt dikker in de laagtes en de grond wordt wit waar de rijp zich het eerst vormt. Een haag of muur dwars op de helling houdt de koude lucht erboven tegen. Een klik op het terrein geeft de dikte van de koudeluchtlaag op die plek. Houd vroege bloeiers buiten die laag.
 
 De **windroos**, rechtsboven, draait mee met de camera en wijst altijd het noorden aan; een klik erop zet de weergave terug met het noorden voor je.
+
+### Je dronebeeld op het reliëf
+
+Heeft je kaart een dronebeeld, dan opent de 3D daarmee: je terrein op de dag van de vlucht, op zijn echte hellingen gelegd. In het tabblad **Weergave**, onder de achtergrond, wissel je van **Dronebeeld** naar **Foto** (de openbare luchtfoto) of kies je een andere datum als je meerdere vluchten hebt. Rond het overvlogen gebied blijft de luchtfoto zichtbaar. Kom dichterbij, of wandel rond op ooghoogte: het detail van de vlucht verschijnt waar je kijkt. Je keuze geldt ook voor de kaart. Zie [Het dronebeeld van je terrein](/help/la-vue-drone).
+
+Zoek van bovenaf een groenere vlek, een laagte of een kale plek, en ga er dan je hand op leggen: het dronebeeld toont waar je moet kijken, buiten begrijp je waarom.
 
 ### Water op de helling tekenen
 
@@ -39,7 +45,7 @@ Elk nieuw werk krijgt een taak: **na de volgende flinke regenbui het water gaan 
 
 ### De wegen, en af en toe een auto
 
-**Wegen en paden** (tabblad **Weergave**) tekent op de luchtfoto de wegen, veldwegen en paden rond het terrein, volgens OpenStreetMap. In Wallonië krijgt elke weg zijn echte breedte, opgemeten door het Gewest (PICC). De geschilderde lijnen en de korrel van het asfalt zijn getekend om het beeld leesbaar te maken: het is geen opmeting.
+**Wegen en paden** (tabblad **Weergave**) tekent op de luchtfoto of het dronebeeld de wegen, veldwegen en paden rond het terrein, volgens OpenStreetMap. In Wallonië krijgt elke weg zijn echte breedte, opgemeten door het Gewest (PICC). De geschilderde lijnen en de korrel van het asfalt zijn getekend om het beeld leesbaar te maken: het is geen opmeting.
 
 **Af en toe rijdt er een auto voorbij** laat er op goed geluk een rijden, op ware grootte en aan de juiste kant van de weg. Zo zie je de schaal van de plek en wat je vanaf de bank of het terras zult zien, naast bomen van jaar 5 of jaar 15. Het is een simulatie, niet het echte verkeer: ga een kwartier in je tuin zitten, op het uur waarop je er het vaakst zult zijn, en luister waar de weg vandaan komt. Daar zal een dichte haag goed doen. Er rijdt niets wanneer het venster op de achtergrond staat, en op een klein scherm pas als je het zelf vraagt.
 

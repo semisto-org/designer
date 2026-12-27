@@ -44,6 +44,7 @@ Open je kaart: het beeld dat net is aangekomen, verschijnt meteen. Je vindt het 
 - De schuifregelaar stelt de **dekking** in: zet hem lager om de foto eronder te zien en op te merken wat er veranderd is.
 - **Zonder dronebeeld** verbergt het, zonder iets te verwijderen.
 - In **Ontwerp** ligt het papier van het plan erover. Met de achtergrondknop naast « Bestaand | Ontwerp » leg je het dronebeeld met één klik weer onder je ontwerp. Zie [Ontwerpen op papier](/help/concevoir-sur-le-papier).
+- In de **3D-weergave** ligt het op het reliëf: kies **Dronebeeld** in het tabblad **Weergave**. Zie [De 3D-weergave van het terrein](/help/la-vue-3d-du-terrain).
 
 Je keuze wordt onthouden voor deze kaart, op dit toestel.
 
@@ -75,7 +76,7 @@ Je kunt een beeld zo vaak bijstellen als je wilt. Alleen beelden die op de kaart
 
 Het hoort bij je kaart: iedereen met wie je deze kaart deelt, ziet het, of ze hem nu kunnen bewerken of alleen bekijken.
 
-Publiceer je je kaart (paneel **Publiceren**), dan verschijnt het dronebeeld niet in de openbare weergave, tenzij je **Dronebeeld** aanvinkt: het meest recente dient dan als achtergrond, voor iedereen die de link heeft. Een beeld dat na de publicatie is aangekomen, verschijnt er pas na **De gepubliceerde weergave bijwerken**. Zie [Je kaart publiceren](/help/publier-sa-carte).
+Publiceer je je kaart (paneel **Publiceren**), dan verschijnt het dronebeeld niet in de openbare weergave, tenzij je **Dronebeeld** aanvinkt: het meest recente dient dan als achtergrond, op het plan en in 3D, voor iedereen die de link heeft. Een beeld dat na de publicatie is aangekomen, verschijnt er pas na **De gepubliceerde weergave bijwerken**. Zie [Je kaart publiceren](/help/publier-sa-carte).
 
 ## Een geïmporteerd beeld verwijderen
 

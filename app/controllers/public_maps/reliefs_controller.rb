@@ -32,7 +32,9 @@ module PublicMaps
         landcoverClasses: @map.region.setting(:relief, :landcover_classes) || {},
         soilModel: soil_model,
         buildingsUrl: Relief::BuildingsAround.available?(@map) ? public_map_relief_buildings_path(@publication.token, v: terrain.version) : nil,
-        roadsUrl: Relief::RoadsAround.available? ? public_map_relief_roads_path(@publication.token, v: terrain.version) : nil
+        roadsUrl: Relief::RoadsAround.available? ? public_map_relief_roads_path(@publication.token, v: terrain.version) : nil,
+        # The drone view the owner shows on the plan lies on the relief too.
+        aerialView: @publication.aerial_view&.as_inertia(archive_url: public_map_aerial_view_path(@publication.token))
       }, meta: meta_tags(title: @publication.title, description: t("public_maps.relief.meta"))
     end
 

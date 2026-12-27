@@ -112,7 +112,7 @@ class MapPresentation < ApplicationRecord
   end
 
   RELIEF_TABS = %w[view rain sun night].freeze
-  RELIEF_BASES = %w[ortho altitude canopy aspect wetness frost landcover blocks].freeze
+  RELIEF_BASES = %w[ortho drone altitude canopy aspect wetness frost landcover blocks].freeze
   SUN_MODES = %w[off instant day].freeze
   SUN_DATES = %w[winter equinox summer today].freeze
 
@@ -131,6 +131,8 @@ class MapPresentation < ApplicationRecord
       "position" => vector.(relief["position"]),
       "target" => vector.(relief["target"]),
       "base" => relief["base"].presence_in(RELIEF_BASES),
+      # Which drone view, on the « drone » ground (gone since: the aerial photo shows).
+      "droneViewId" => (Integer(relief["droneViewId"], exception: false)&.then { _1 if _1.positive? } if relief["base"] == "drone"),
       "exaggeration" => Float(relief["exaggeration"], exception: false)&.clamp(0.5, 10)&.round(2),
       "tab" => relief["tab"].presence_in(RELIEF_TABS),
       "sun" => sun["mode"].presence_in(SUN_MODES) && sun["date"].presence_in(SUN_DATES) ? {

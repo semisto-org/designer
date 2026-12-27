@@ -46,8 +46,11 @@ import { furnishings } from './furnishings.ts'
 import { onPontoon, pontoons, type Pontoon } from './pontoons.ts'
 import { daylightWindow, shadowMask, sunHours, sunPosition, zonedTime, type SunPosition } from './sun.ts'
 import type { LandcoverClassData, SoilModel, TerrainGridData } from '@/types/relief'
+import type { AerialView } from '@/types/drone'
+import { DroneGround, type DroneStatus } from './droneGround.ts'
 
-export type BaseLayer = 'ortho' | 'altitude' | 'canopy' | 'aspect' | 'wetness' | 'frost' | 'landcover' | 'blocks'
+/** `ortho` the region's aerial photo, `drone` one of the map's drone views laid over it. */
+export type BaseLayer = 'ortho' | 'drone' | 'altitude' | 'canopy' | 'aspect' | 'wetness' | 'frost' | 'landcover' | 'blocks'
 export type SunMode = 'off' | 'instant' | 'day'
 export type SunDate = 'winter' | 'equinox' | 'summer' | 'today'
 
@@ -178,6 +181,10 @@ export type ControllerOptions = {
   buildingsUrl: string | null
   /** The roads around (GET /maps/:id/relief/roads), or null without a provider. */
   roadsUrl: string | null
+  /** The map's drone views, and the one to open on (none: the aerial photo). */
+  droneViews?: AerialView[]
+  droneViewId?: number | null
+  onDrone?: (status: DroneStatus) => void
   /** Narrow screens get a coarser mesh. */
   compact: boolean
   onLoading?: (step: LoadingStep, progress?: number) => void
@@ -287,8 +294,8 @@ export class ReliefController {
   zRange: [number, number] = [0, 0]
   disposed = false
 
-  view: OverlayOptions & { base: BaseLayer; exaggeration: number; contour: number; surfaceOn: boolean; buildingsOn: boolean; roadsOn: boolean; carsOn: boolean; particles: boolean; xray: boolean } = {
-    base: 'ortho', exaggeration: 2.5, contour: 5, axes: true, hollows: true, features: true, surfaceOn: false, buildingsOn: true, roadsOn: true, carsOn: true, particles: true, xray: false,
+  view: OverlayOptions & { base: BaseLayer; droneViewId: number | null; exaggeration: number; contour: number; surfaceOn: boolean; buildingsOn: boolean; roadsOn: boolean; carsOn: boolean; particles: boolean; xray: boolean } = {
+    base: 'ortho', droneViewId: null, exaggeration: 2.5, contour: 5, axes: true, hollows: true, features: true, surfaceOn: false, buildingsOn: true, roadsOn: true, carsOn: true, particles: true, xray: false,
   }
   rain: RainSettings = { intensity: 30, duration: 60, soilState: 'normal', speed: 4, dig: true }
   sun: { mode: SunMode; date: SunDate; minutes: number } = { mode: 'off', date: 'summer', minutes: 14 * 60 }
@@ -303,6 +310,8 @@ export class ReliefController {
   private domainCells: number[] | null = null
   private simCells = new Map<number | string, number[]>()
   private lastStats = 0
+  /** The drone view on the ground, and which one it is. */
+  private drone: { id: number; ground: DroneGround } | null = null
   private textures: Partial<Record<BaseLayer, unknown>> = {}
   private tint: Uint8Array | null = null
   private maskBuffer: Uint8Array | null = null
@@ -347,6 +356,12 @@ export class ReliefController {
     const t = options.terrain
     this.meta = { west: t.west, north: t.north, step: t.step, cols: t.cols, rows: t.rows, cellSizeM: t.cellSizeM }
     if (!t.files.texture) this.view.base = 'altitude'
+    const views = options.droneViews ?? []
+    this.view.droneViewId = views[0]?.id ?? null
+    if (views.some((view) => view.id === options.droneViewId)) {
+      this.view.base = 'drone'
+      this.view.droneViewId = options.droneViewId!
+    }
   }
 
   get cell() { return this.meta.cellSizeM }
@@ -944,10 +959,13 @@ export class ReliefController {
     this.revealRoads()
   }
 
-  /** Roads belong on the aerial photo: the analysis maps are read without them. */
+  /** A picture of the land under the 3D: the aerial photo or a drone view. */
+  private get onPhoto() { return this.view.base === 'ortho' || this.view.base === 'drone' }
+
+  /** Roads belong on a photo: the analysis maps are read without them. */
   private revealRoads() {
     if (!this.scene || !this.roads.length) return
-    const shown = this.view.roadsOn && this.view.base === 'ortho'
+    const shown = this.view.roadsOn && this.onPhoto
     this.scene.showRoads(shown)
     this.scene.showCars(this.view.carsOn)
     this.options.onRoads?.({
@@ -1068,6 +1086,7 @@ export class ReliefController {
     if (this.buildingsRetry) clearTimeout(this.buildingsRetry)
     if (this.roadsRetry) clearTimeout(this.roadsRetry)
     if (this.trafficTimer) clearTimeout(this.trafficTimer)
+    this.drone?.ground.stop()
     this.scene?.dispose()
     this.scene = null
   }
@@ -1305,11 +1324,42 @@ export class ReliefController {
     await this.applyBase()
   }
 
+  /** Another drone view (or the first shown) on the ground. */
+  async setDroneView(id: number) {
+    if (!this.options.droneViews?.some((view) => view.id === id)) return
+    this.view.droneViewId = id
+    await this.setBase('drone')
+  }
+
+  /** Lays the chosen drone view, or takes it off. It comes when it comes: the photo shows meanwhile. */
+  private applyDrone() {
+    const scene = this.scene
+    if (!scene) return
+    const id = this.view.base === 'drone' ? this.view.droneViewId : null
+    if ((this.drone?.id ?? null) === id) return
+    this.drone?.ground.stop()
+    this.drone = null
+    scene.setDronePatch('whole', null)
+    scene.setDronePatch('near', null)
+    const view = this.options.droneViews?.find((v) => v.id === id)
+    if (!view) return
+    const ground = new DroneGround(view, this.meta, this.options.compact, (name, canvas, place) => this.scene?.setDronePatch(name, canvas, place))
+    this.drone = { id: view.id, ground }
+    this.options.onDrone?.('loading')
+    void ground.load().then((status) => {
+      if (this.disposed || this.drone?.ground !== ground) return
+      this.options.onDrone?.(status)
+      // Chosen again, a view that did not answer is asked again.
+      if (status === 'failed') this.drone = null
+    })
+  }
+
   private async applyBase() {
     const scene = this.scene
     if (!scene || !this.full) return
     const base = this.view.base
     this.revealRoads()
+    this.applyDrone()
     if (base === 'blocks') return this.renderBlocks()
     scene.hideBlocks()
     if (base === 'aspect' || base === 'wetness' || base === 'frost') {
@@ -1319,10 +1369,10 @@ export class ReliefController {
       this.textures.landcover ||= scene.canvasTexture(this.landcoverCanvas())
     } else if (base === 'canopy' && this.surface) {
       this.textures.canopy ||= scene.canvasTexture(this.canopyCanvas())
-    } else if (base === 'ortho' && this.options.terrain.files.texture) {
+    } else if (this.onPhoto && this.options.terrain.files.texture) {
       this.textures.ortho ||= await scene.loadImageTexture(this.options.terrain.files.texture).catch(() => null)
     }
-    const texture = this.textures[base]
+    const texture = this.textures[base === 'drone' ? 'ortho' : base]
     if (texture) return scene.setBaseTexture(texture as Parameters<ReliefScene['setBaseTexture']>[0])
     this.textures.altitude ||= scene.canvasTexture(this.hypsometryCanvas())
     scene.setBaseTexture(this.textures.altitude as Parameters<ReliefScene['setBaseTexture']>[0])
@@ -1729,6 +1779,7 @@ export class ReliefController {
 
   /** Called on every frame by the scene: as many steps as the budget allows. */
   private tick() {
+    if (this.drone && this.scene) this.drone.ground.look(this.scene.look())
     this.tickNiva()
     if (this.cold.on) this.scene?.updateColdMist()
     const sim = this.simulation

@@ -44,6 +44,7 @@ Ouvre ta carte : la vue qui vient d'arriver s'affiche d'emblée. Tu la retrouves
 - Le curseur règle son **opacité** : baisse-le pour voir la photo en dessous et repérer ce qui a changé.
 - **Sans vue drone** la masque, sans rien supprimer.
 - En **Projet**, le papier du plan la recouvre. Le bouton du fond, à côté de « Existant | Projet », la remet sous ton projet en un clic. Voir [Concevoir sur le papier](/help/concevoir-sur-le-papier).
+- Dans la **vue 3D**, elle se pose sur le relief : choisis **Vue drone** dans l'onglet **Vue**. Voir [La vue 3D du terrain](/help/la-vue-3d-du-terrain).
 
 Ton choix est retenu pour cette carte, sur cet appareil.
 
@@ -75,7 +76,7 @@ Tu peux recaler une vue autant de fois que tu veux. Seules les vues importées s
 
 Elle fait partie de ta carte : toutes les personnes avec qui tu partages cette carte la voient, qu'elles puissent la modifier ou seulement la consulter.
 
-Si tu publies ta carte (panneau **Publier**), la vue drone n'apparaît pas dans la vue publique, sauf si tu coches **Vue drone** : la plus récente sert alors de fond, pour tous ceux qui ont le lien. Une vue arrivée après la publication n'y apparaît qu'après **Mettre à jour la vue publiée**. Voir [Publier sa carte](/help/publier-sa-carte).
+Si tu publies ta carte (panneau **Publier**), la vue drone n'apparaît pas dans la vue publique, sauf si tu coches **Vue drone** : la plus récente sert alors de fond, sur le plan et en 3D, pour tous ceux qui ont le lien. Une vue arrivée après la publication n'y apparaît qu'après **Mettre à jour la vue publiée**. Voir [Publier sa carte](/help/publier-sa-carte).
 
 ## Retirer une vue importée
 
