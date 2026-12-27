@@ -56,7 +56,7 @@ Tik op **Nieuw document** om een notitieboekpagina te schrijven die het hele tea
 Een Markdown-document (een `.md`-bestand, dat je hier schrijft of dat je toevoegt) opent als een echte pagina: titels, lijsten, selectievakjes en tabellen worden opgemaakt, met een **Inhoud** ernaast als het lang is.
 
 - Tik op **Bewerken** om te schrijven. De werkbalk zorgt voor de opmaak; je kunt ook meteen `#` typen voor een titel, `-` voor een lijst, `[]` voor een selectievakje, `>` voor een citaat.
-- Alles wordt doorlopend bewaard (« Opgeslagen » verschijnt bovenaan). Zonder verbinding probeert Terranova het vanzelf opnieuw.
+- Alles wordt doorlopend bewaard: « Opgeslagen om 14:32 » verschijnt bovenaan. Wil je zeker zijn, tik dan op **Opslaan**: Terranova bewaart meteen en bevestigt het. Zonder verbinding probeert Terranova het vanzelf opnieuw.
 - **Met meerderen tegelijk**: de bewerkers van de kaart die hetzelfde document openen, schrijven op dezelfde pagina. Je ziet hun woorden binnenkomen, hun cursor in hun kleur met hun voornaam, en bovenaan met wie je schrijft. Wie leest, ziet de pagina bijgewerkt worden.
 - Valt je verbinding weg, schrijf dan gewoon verder: je woorden komen bij die van de anderen zodra ze terug is.
 - Herschrijft je AI het document terwijl jij het open hebt, dan vertrekt de pagina van de nieuwe versie en zegt ze je dat.
