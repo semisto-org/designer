@@ -61,6 +61,40 @@ class ClientConversationsControllerTest < ActionDispatch::IntegrationTest
     assert_response :redirect
   end
 
+  test "the client answers a message, and speaks" do
+    asked = @channel.messages.create!(author: @map.owner, body: "Où l'eau **reste**-t-elle ?")
+    post "#{@path}/messages", params: { message: { parent_id: asked.id, voice: fixture_file_upload("voice.webm", "video/webm") } }
+    assert_response :created
+    assert_equal({ "id" => asked.id, "author" => @map.owner.display_name, "excerpt" => "Où l'eau reste-t-elle ?" }, json["replyTo"])
+    assert_equal [ "", 2 ], [ json["body"], json["voice"]["seconds"] ]
+    assert_equal "Message vocal (0:02)", ClientMessage.last.excerpt(80)
+
+    sound = json["voice"]["url"]
+    get sound
+    assert_response :redirect
+    other = invite_client(maps(:ahinvaux), name: "Luc", email: "luc@example.org")
+    get sound.sub(@guest.token, other.token)
+    assert_response :redirect, "whoever reads the conversation hears it"
+    get sound.sub(@guest.token, "a" * 40)
+    assert_response :gone
+
+    # The first message goes: the answer stays, and says so.
+    asked.soft_delete!
+    get "#{@path}/messages"
+    assert_equal [ nil, "Message supprimé" ], json["messages"].sole["replyTo"].values_at("id", "excerpt")
+    ClientMessage.last.soft_delete!
+    get sound
+    assert_response :not_found
+  end
+
+  test "what is no sound is refused" do
+    assert_no_difference "ClientMessage.count" do
+      post "#{@path}/messages", params: { message: { voice: fixture_file_upload("terrain.jpg", "image/jpeg") } }
+    end
+    assert_response :unprocessable_entity
+    assert_match "message vocal", json["message"]
+  end
+
   test "only the files of the conversation are served" do
     other = @map.photos.create!(image: fixture_file_upload("terrain.png", "image/png"), source: "web")
     get "#{@path}/photos/#{other.id}"

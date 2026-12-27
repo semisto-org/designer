@@ -1,6 +1,7 @@
 module Clients
   # A guest writes in their project's client channel, from their page or by
-  # e-mail: words, a spot on the land, one file. A picture or a video joins
+  # e-mail: words, a spot on the land, one file, or their voice
+  # (`voice`, a Collab::VoiceRecording). A picture or a video joins
   # the project's photos (the team finds it with the others, where it was
   # taken); anything else becomes a document of the message.
   #
@@ -13,22 +14,27 @@ module Clients
     # A photo taken at home shows no spot of the land.
     NEARBY_METERS = 500
 
-    def initialize(guest, body:, file: nil, location: nil, email_message_id: nil)
+    def initialize(guest, body:, file: nil, location: nil, voice: nil, parent: nil, email_message_id: nil)
       @guest = guest
       @channel = guest.client_channel
       @body = body
       @file = file
       @location = location
+      @voice = voice
+      @parent = parent
       @email_message_id = email_message_id
     end
 
     def call
       ClientMessage.transaction do
         photo, document = store_file
-        @channel.messages.create!(
-          client_guest: @guest, body: @body, email_message_id: @email_message_id,
+        message = @channel.messages.new(
+          client_guest: @guest, body: @body, parent: @parent, email_message_id: @email_message_id,
           location: [ @location, photo&.lnglat ].compact.find { on_the_land?(_1) }, map_photo: photo, map_document: document
         )
+        message.voice_recording = @voice if @voice
+        message.save!
+        message
       end
     end
 

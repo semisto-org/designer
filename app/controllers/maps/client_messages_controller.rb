@@ -4,13 +4,14 @@
 module Maps
   class ClientMessagesController < ApplicationController
     include ClientChannelScoped
+    include VoicedMessages
 
-    before_action :set_message, only: %i[show update destroy]
+    before_action :set_message, only: %i[show update destroy voice]
     before_action :require_open_channel!, only: %i[create update]
 
     def index
       last_read = CommentRead.find_by(user: Current.user, commentable: @channel)&.last_read_at
-      messages = @channel.messages.visible.chronological.includes(:client_guest, :map_photo, author: { avatar_attachment: :blob }, map_document: { file_attachment: :blob })
+      messages = @channel.messages.shown.chronological.includes(:client_guest, :map_photo, author: { avatar_attachment: :blob }, map_document: { file_attachment: :blob })
       payload = {
         commentable: { type: "ClientChannel", id: @map.id, key: "client:#{@map.id}", title: @channel.name },
         comments: messages.map { message_serializer.call(_1) },
@@ -19,6 +20,7 @@ module Maps
         lastReadAt: last_read&.iso8601,
         members: message_serializer.mentionable,
         open: @channel.chat_open?,
+        threads: true,
         commentEmails: Current.user.comment_emails
       }
       CommentRead.mark!(Current.user, @channel) unless params[:peek].present?
@@ -29,10 +31,17 @@ module Maps
       render json: message_serializer.call(@message)
     end
 
+    # The sound of a spoken message.
+    def voice = serve_voice(@message)
+
     def create
       # Words sent to nobody would look sent.
       return render(json: { message: t("messages.client.errors.no_guest"), code: "no_guest" }, status: :unprocessable_entity) unless @channel.guests.active.exists?
-      message = @channel.messages.new(author: Current.user, body: message_params[:body], **pointers)
+      parent_id = params.require(:comment)[:parent_id].presence
+      parent = @channel.messages.shown.find_by(id: parent_id) if parent_id
+      return render(json: { message: t("collab.chat.errors.thread_gone") }, status: :unprocessable_entity) if parent_id && !parent
+      message = @channel.messages.new(author: Current.user, body: message_params[:body], parent:, **pointers)
+      return unless take_voice(message)
       return render_errors(message) unless message.save
       render json: message_serializer.call(message), status: :created
     end
@@ -65,7 +74,8 @@ module Maps
 
     private
       def set_message
-        @message = @channel.messages.visible.find(params[:id])
+        messages = @channel.messages
+        @message = (action_name == "show" ? messages.shown : messages.visible).find(params[:id])
       end
 
       def message_params = params.require(:comment).permit(:body, :lng, :lat, :map_photo_id, :map_document_id)

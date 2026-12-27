@@ -1,5 +1,5 @@
 # A message that can be spoken (« Message vocal »): a map's own discussion
-# (Comment) or a team's channel (TeamMessage). The sound is always the one
+# (Comment), a team's channel (TeamMessage) or a client's (ClientMessage). The sound is always the one
 # Collab::VoiceRecording made: AAC, which every browser and phone plays.
 #
 # A spoken message needs no words; where only words fit (the bell, a phone,
@@ -11,10 +11,12 @@ module Voiced
     has_one_attached :voice
     # Without words, the column keeps an empty text.
     normalizes :body, with: ->(body) { body.to_s }, apply_to_nil: true
-    validates :body, presence: true, unless: :spoken?
+    validates :body, presence: true, unless: :wordless?
   end
 
   def spoken? = voice_seconds.present?
+  # What it carries says enough without a text.
+  def wordless? = spoken?
 
   def voice_recording=(recording)
     self.voice_seconds = recording.seconds

@@ -41,11 +41,13 @@ Pour ouvrir la conversation, donne son nom, son adresse e-mail et un premier mes
 
 - le nom de la carte et le contour de son terrain, avec les endroits dont vous parlez ;
 - vos messages, tes photos et tes documents ;
-- de quoi répondre, joindre une photo ou un fichier, et montrer un endroit en touchant le dessin ou depuis l'endroit où il se tient.
+- de quoi répondre, enregistrer un **message vocal**, joindre une photo ou un fichier, et montrer un endroit en touchant le dessin ou depuis l'endroit où il se tient.
 
 Il ne voit ni le design, ni la palette, ni vos notes. Quand tu publies un [livrable client](/help/livrable-client), sa page y mène.
 
 Demande-lui ce que seule la vie sur place apprend : où l'eau reste après la pluie, où la neige fond en premier. Une photo prise dehors vaut souvent mieux qu'un long message.
+
+De ton côté, tu y retrouves les fils, la mise en forme et les messages vocaux de la discussion d'équipe ; **ton client lit et entend aussi ce que tu mets dans un fil**. Sur sa page, tout reste dans une seule suite, plus simple à lire : chaque réponse rappelle le message auquel elle répond, et un bouton **Répondre** se trouve sous chacun. L'e-mail le rappelle aussi. Un message vocal ne part pas par e-mail : on l'écoute en ouvrant la conversation.
 
 Dans **Dans ce canal**, tu vois si la personne a ouvert la conversation. Tu peux y copier son lien, inviter quelqu'un d'autre (un couple, un architecte) ou la retirer : son adresse n'ouvre alors plus rien. Un lien est personnel ; copie-le seulement pour la personne concernée.
 
@@ -64,13 +66,13 @@ Un canal n'a pas de terrain : on n'y cite pas d'élément et on n'y joint pas de
 
 ## Répondre dans un fil
 
-Dans la discussion d'une carte ou un canal d'équipe, touche **Répondre** sous un message : son fil s'ouvre, et ta réponse reste avec lui au lieu de se perdre dans la suite. Sous le message, une pastille dit combien de réponses il a reçues et de qui, et combien sont nouvelles pour toi. La flèche en haut du fil te ramène à la discussion, là où tu en étais, avec le message que tu avais commencé.
+Dans la discussion d'une carte, avec un client ou dans un canal d'équipe, touche **Répondre** sous un message : son fil s'ouvre, et ta réponse reste avec lui au lieu de se perdre dans la suite. Sous le message, une pastille dit combien de réponses il a reçues et de qui, et combien sont nouvelles pour toi. La flèche en haut du fil te ramène à la discussion, là où tu en étais, avec le message que tu avais commencé.
 
 Une réponse te prévient comme n'importe quel message de la discussion. Si on supprime un message auquel quelqu'un a répondu, ses mots disparaissent et le fil reste.
 
 ## Envoyer un message vocal
 
-Dans la discussion d'une carte ou un canal d'équipe, le bouton d'envoi est un **micro** tant que tu n'as rien écrit. Touche-le, parle (cinq minutes au plus), puis envoie. La première fois, ton navigateur ou ton téléphone te demande l'accès au micro. Les discussions avec un client et les canaux partagés avec lui n'ont pas encore de messages vocaux.
+Dans la discussion d'une carte, avec un client ou dans un canal d'équipe, le bouton d'envoi est un **micro** tant que tu n'as rien écrit. Touche-le, parle (cinq minutes au plus), puis envoie. La première fois, ton navigateur ou ton téléphone te demande l'accès au micro.
 
 ## Trouver ce qui t'attend
 

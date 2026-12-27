@@ -15,14 +15,16 @@ module VoicedMessages
     # False, with the refusal rendered, when no sound can be read in what was sent.
     def take_voice(message)
       upload = params.require(:comment)[:voice].presence or return true
-      recording = Collab::VoiceRecording.read(upload.tempfile.path) if upload.respond_to?(:tempfile)
-      if recording
+      if (recording = read_voice(upload))
         message.voice_recording = recording
         return true
       end
-      render json: { message: t("collab.chat.errors.voice") }, status: :unprocessable_entity
+      refuse_voice
       false
     end
+
+    def read_voice(upload) = (Collab::VoiceRecording.read(upload.tempfile.path) if upload.respond_to?(:tempfile))
+    def refuse_voice = render(json: { message: t("collab.chat.errors.voice") }, status: :unprocessable_entity)
 
     # The browser follows the redirect; the phone app asks for JSON and hands
     # the link, short-lived, to its player.

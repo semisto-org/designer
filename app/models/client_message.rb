@@ -1,12 +1,15 @@
 # One message of a project's client channel (ClientChannel), written by
 # someone of the team (`author`) or by a guest (`client_guest`). It can point
-# at the land (`location`), carry a photo of the map and a document. Plain
-# text; @mentions reach the team only. Deleting is soft.
+# at the land (`location`), carry a photo of the map and a document, answer
+# another message (Threaded) and be spoken (Voiced). Plain text; @mentions
+# reach the team only. Deleting is soft.
 #
 # A new message reaches the team through Collab::ChannelNotifier (the bell,
 # phones, the digest) and the guests through Clients::Delivery (e-mail).
 class ClientMessage < ApplicationRecord
   include PointLocation
+  include Threaded
+  include Voiced
 
   MAX_LENGTH = Comment::MAX_LENGTH
 
@@ -16,9 +19,7 @@ class ClientMessage < ApplicationRecord
   belongs_to :map_photo, optional: true
   belongs_to :map_document, optional: true
 
-  normalizes :body, with: ->(b) { b.to_s.gsub(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/, "").gsub("\r\n", "\n").strip }, apply_to_nil: true
-  # A photo speaks for itself.
-  validates :body, presence: true, if: -> { map_photo_id.nil? && map_photo.nil? && map_document.nil? }
+  normalizes :body, with: ->(b) { b.to_s.gsub(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/, "").gsub("\r\n", "\n").strip }
   validates :body, length: { maximum: MAX_LENGTH }
   validate :one_author
   validate :files_of_this_map
@@ -29,13 +30,13 @@ class ClientMessage < ApplicationRecord
   after_update_commit :notify_new_mentions, if: :saved_change_to_body?
   after_commit :relay_live
 
-  scope :visible, -> { where(deleted_at: nil) }
   scope :chronological, -> { order(:created_at, :id) }
   # A guest's messages have no author: never the person's own.
   scope :not_written_by, ->(user) { where("client_messages.author_id IS DISTINCT FROM ?", user.id) }
 
   def room = client_channel
-  def deleted? = deleted_at.present?
+  # A photo speaks for itself.
+  def wordless? = super || map_photo.present? || map_document.present?
   def from_client? = client_guest_id.present?
   def author_name = from_client? ? client_guest.name : author.display_name
   def author_avatar_url = from_client? ? nil : author.avatar_url
@@ -45,13 +46,14 @@ class ClientMessage < ApplicationRecord
 
   # What stands for the message where only words fit: the bell, a phone, a list.
   def excerpt(length)
-    Collab::MessageFormat.excerpt(body, length).presence || I18n.t(map_photo_id ? "messages.client.a_photo" : "messages.client.a_document")
+    super.presence || I18n.t(map_photo_id ? "messages.client.a_photo" : "messages.client.a_document")
   end
 
   # A document joined only to this message goes with it, as in Comment.
   def soft_delete!
     transaction do
       update!(deleted_at: Time.current)
+      erase_voice
       map_document.destroy! if map_document && !map_document.in_library? && !Comment.exists?(map_document_id:)
     end
   end
@@ -94,6 +96,6 @@ class ClientMessage < ApplicationRecord
     end
 
     def relay_live
-      ClientChatChannel.broadcast_to(client_channel, { type: destroyed? || deleted? ? "delete" : "upsert", id: })
+      ClientChatChannel.broadcast_to(client_channel, live_change)
     end
 end

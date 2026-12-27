@@ -5,7 +5,7 @@ import type { ClientPageData, ClientPageMessage, ClientPageMessages } from './ty
 /** The page has no account, so no live connection: it asks again while someone looks at it. */
 const EVERY_MS = 15_000
 
-export type ClientDraft = { body: string; location: [number, number] | null; file: File | null }
+export type ClientDraft = { body: string; location: [number, number] | null; file: File | null; replyTo: number | null; voice?: Blob }
 
 /** The client's side of the conversation: its messages kept fresh, told read once before their eyes, and sending. */
 export function useConversation(initial: ClientPageData) {
@@ -40,7 +40,7 @@ export function useConversation(initial: ClientPageData) {
     return () => document.removeEventListener('visibilitychange', tell)
   }, [path, newest])
 
-  const send = useCallback(async ({ body, location, file }: ClientDraft) => {
+  const send = useCallback(async ({ body, location, file, replyTo, voice }: ClientDraft) => {
     const form = new FormData()
     form.set('message[body]', body)
     if (location) {
@@ -48,6 +48,8 @@ export function useConversation(initial: ClientPageData) {
       form.set('message[lat]', String(location[1]))
     }
     if (file) form.set('message[file]', file)
+    if (replyTo) form.set('message[parent_id]', String(replyTo))
+    if (voice) form.set('message[voice]', voice, 'voice')
     const sent = await api<ClientPageMessage>(`${path}/messages`, { method: 'POST', body: form })
     setData((current) => (current.messages.some((message) => message.id === sent.id) ? current : { ...current, messages: [...current.messages, sent] }))
   }, [path])

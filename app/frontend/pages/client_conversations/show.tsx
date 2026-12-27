@@ -30,6 +30,7 @@ export default function ClientConversation({ conversation }: { conversation: Cli
   const { messages, open, send } = useConversation(conversation)
   const [location, setLocation] = useState<[number, number] | null>(null)
   const [highlight, setHighlight] = useState<number | null>(null)
+  const [replyId, setReplyId] = useState<number | null>(null)
   const sketch = useRef<HTMLDivElement>(null)
   const end = useRef<HTMLDivElement>(null)
 
@@ -45,6 +46,11 @@ export default function ClientConversation({ conversation }: { conversation: Cli
     if (count > 1 && count > before.current) end.current?.scrollIntoView({ block: 'end', behavior: before.current ? 'smooth' : 'auto' })
     before.current = count
   }, [count])
+
+  function showMessage(id: number) {
+    document.getElementById(`message-${id}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    glow(id)
+  }
 
   function glow(id: number) {
     setHighlight(id)
@@ -80,10 +86,7 @@ export default function ClientConversation({ conversation }: { conversation: Cli
                 places={places.slice(-MAX_PINS)}
                 chosen={location}
                 onPoint={open ? setLocation : undefined}
-                onOpen={(place) => {
-                  document.getElementById(`message-${place.messageId}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' })
-                  glow(place.messageId)
-                }}
+                onOpen={(place) => showMessage(place.messageId)}
                 className="mx-auto max-w-72 !bg-white md:max-w-none"
               />
               <div className="flex items-baseline justify-between gap-3 text-sm text-loam-600">
@@ -109,6 +112,8 @@ export default function ClientConversation({ conversation }: { conversation: Cli
                       place={places.find((place) => place.messageId === message.id)?.number ?? null}
                       highlighted={highlight === message.id}
                       onShowPlace={() => sketch.current?.scrollIntoView({ block: 'start', behavior: 'smooth' })}
+                      onShowReplied={showMessage}
+                      onReply={open ? () => setReplyId(message.id) : undefined}
                     />
                   </li>
                 ))}
@@ -117,7 +122,7 @@ export default function ClientConversation({ conversation }: { conversation: Cli
           </section>
           {open ? (
             <div className="sticky bottom-0 -mx-4 border-t border-loam-200 bg-white px-4 py-3 md:mx-0 md:rounded-t-2xl md:border md:border-b-0 md:px-5 md:py-4">
-              <AnswerBox host={host} maxFileBytes={conversation.maxFileBytes} location={location} onLocation={setLocation} nearby={(spot) => nearOutline(boundary, spot)} onSend={send} />
+              <AnswerBox host={host} maxFileBytes={conversation.maxFileBytes} location={location} onLocation={setLocation} nearby={(spot) => nearOutline(boundary, spot)} replyTo={messages.find((message) => message.id === replyId) ?? null} onCancelReply={() => setReplyId(null)} onSend={send} />
             </div>
           ) : <p className="rounded-2xl bg-loam-100 px-4 py-3 text-loam-700">{t('messages.client.page.closed')}</p>}
           <div ref={end} />

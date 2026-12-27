@@ -9,6 +9,10 @@ export type ClientPageMessage = {
   side: 'me' | 'team' | 'guest'
   at: string
   edited: boolean
+  /** What it answers; without `id` when that was deleted, without `author` when it was mine. */
+  replyTo: { id: number | null; author: string | null; excerpt: string } | null
+  /** Spoken, in place of the text. */
+  voice: { seconds: number; peaks: number[]; url: string } | null
   location: [number, number] | null
   applause: number
   photo: { id: number; video: boolean; thumbUrl: string; url: string } | null

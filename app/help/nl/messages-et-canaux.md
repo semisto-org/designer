@@ -41,11 +41,13 @@ Om het gesprek te openen geef je een naam, een e-mailadres en een eerste bericht
 
 - de naam van de kaart en de omtrek van het terrein, met de plekken waarover jullie praten;
 - jullie berichten, je foto's en je documenten;
-- alles om te antwoorden, een foto of een bestand toe te voegen, en een plek te tonen door de tekening aan te raken of vanaf de plek zelf.
+- alles om te antwoorden, een **spraakbericht** op te nemen, een foto of een bestand toe te voegen, en een plek te tonen door de tekening aan te raken of vanaf de plek zelf.
 
 Het ontwerp, het palet en jullie notities zijn er niet te zien. Publiceer je een [klantoplevering](/help/livrable-client), dan leidt de pagina ernaartoe.
 
 Vraag wat alleen het leven ter plaatse leert: waar het water blijft staan na de regen, waar de sneeuw het eerst smelt. Een foto van buiten zegt vaak meer dan een lang bericht.
+
+Aan jouw kant vind je er de draden, de opmaak en de spraakberichten van het teamgesprek terug; **je klant leest en hoort ook wat je in een draad zet**. Op de pagina van de klant blijft alles in één doorlopend gesprek, wat makkelijker leest: elk antwoord herinnert aan het bericht waarop het antwoordt, en onder elk bericht staat een knop **Antwoorden**. De e-mail herinnert er ook aan. Een spraakbericht gaat niet mee per e-mail: je luistert ernaar in het gesprek zelf.
 
 Onder **In dit kanaal** zie je of iemand het gesprek geopend heeft. Je kunt er de link kopiëren, nog iemand uitnodigen (een partner, een architect) of iemand eruit halen: het adres opent dan niets meer. Een link is persoonlijk; kopieer hem alleen voor de persoon in kwestie.
 
@@ -64,13 +66,13 @@ Een kanaal heeft geen terrein: je noemt er geen element en voegt er geen foto to
 
 ## In een draad antwoorden
 
-Tik in het gesprek van een kaart of in een teamkanaal op **Antwoorden** onder een bericht: zijn draad gaat open, en je antwoord blijft erbij in plaats van te verdwijnen tussen de rest. Onder het bericht zegt een knopje hoeveel antwoorden er zijn, van wie, en hoeveel er nieuw zijn voor jou. De pijl bovenaan de draad brengt je terug naar het gesprek, waar je gebleven was, met het bericht dat je begonnen was.
+Tik in het gesprek van een kaart, met een klant of in een teamkanaal op **Antwoorden** onder een bericht: zijn draad gaat open, en je antwoord blijft erbij in plaats van te verdwijnen tussen de rest. Onder het bericht zegt een knopje hoeveel antwoorden er zijn, van wie, en hoeveel er nieuw zijn voor jou. De pijl bovenaan de draad brengt je terug naar het gesprek, waar je gebleven was, met het bericht dat je begonnen was.
 
 Een antwoord verwittigt je zoals elk ander bericht van het gesprek. Wordt een bericht verwijderd waarop iemand geantwoord heeft, dan verdwijnen de woorden en blijft de draad.
 
 ## Een spraakbericht versturen
 
-In het gesprek van een kaart of in een teamkanaal is de verzendknop een **microfoon** zolang je niets geschreven hebt. Tik erop, praat (hoogstens vijf minuten) en verstuur. De eerste keer vraagt je browser of je telefoon toegang tot de microfoon. Gesprekken met een klant en kanalen die je met een klant deelt, hebben nog geen spraakberichten.
+In het gesprek van een kaart, met een klant of in een teamkanaal is de verzendknop een **microfoon** zolang je niets geschreven hebt. Tik erop, praat (hoogstens vijf minuten) en verstuur. De eerste keer vraagt je browser of je telefoon toegang tot de microfoon.
 
 ## Vinden wat op je wacht
 

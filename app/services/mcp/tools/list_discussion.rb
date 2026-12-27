@@ -103,7 +103,8 @@ module Mcp
             clients: channel.guests.active.order(:id).map { |guest| { name: guest.name, last_seen_at: guest.last_read_at&.iso8601 } },
             messages: page.reverse.map do |message|
               {
-                id: message.id, author: message.author_name, by_client: message.from_client?, mine: message.written_by?(user), body: message.body,
+                id: message.id, in_reply_to: message.parent_id, author: message.author_name, by_client: message.from_client?, mine: message.written_by?(user), body: message.body,
+                voice_seconds: message.voice_seconds,
                 created_at: message.created_at.iso8601, edited: message.edited_at.present?,
                 unread: !message.written_by?(user) && (read.nil? || message.created_at > read),
                 location: message.lnglat, photo_id: message.map_photo_id,

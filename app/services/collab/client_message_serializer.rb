@@ -10,10 +10,13 @@ module Collab
     end
 
     def call(message)
+      return MessagePlaceholder.new(message).as_json if message.deleted?
       clappers = message.applauded_by_ids
       {
         id: message.id,
+        parentId: message.parent_id,
         body: message.body,
+        voice: message.voice_json(Rails.application.routes.url_helpers.voice_map_client_message_path(@channel.map, message)),
         # Below zero: a guest is nobody's account.
         author: { id: message.author_id || -message.client_guest_id, name: message.author_name, avatarUrl: message.author_avatar_url },
         client: message.from_client?,

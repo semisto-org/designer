@@ -1,6 +1,6 @@
 <%= t(".intro", author: @author_name, map: @map.name) %>
 
-<%= @comment.body %>
+<%= @comment.body.presence || @comment.excerpt(80) %>
 
 <%= t(".open") %> : <%= @url %>
 
