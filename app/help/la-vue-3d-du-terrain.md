@@ -16,6 +16,8 @@ La vue 3D montre ton terrain en relief, à partir du relief téléchargé dans l
 - **Soleil** : les ombres à une heure donnée, ou les **Heures de soleil** en hiver, à l'équinoxe, en été ou aujourd'hui.
 - **Nuit** : où glisse et où s'accumule l'air froid par nuit claire et sans vent, de 21 h à l'aube. Fais glisser l'heure ou touche **Faire passer la nuit** : la brume descend les pentes, une nappe d'air froid s'épaissit dans les fonds et le sol blanchit là où le givre se forme en premier. Une haie ou un mur en travers de la pente retient l'air froid au-dessus de lui. Un clic sur le terrain donne l'épaisseur de la nappe à cet endroit. Garde les floraisons précoces hors de la nappe.
 
+Pour **t'approcher**, pose le curseur sur l'endroit qui t'intéresse et fais tourner la molette, ou écarte deux doigts dessus : la vue avance droit vers lui, jusqu'à environ 2 m du sol, de quoi regarder une planche ou le pied d'un arbre. Au clavier, les flèches survolent le terrain et Maj avec la flèche du haut rapproche du centre de l'écran.
+
 La **rose des vents**, en haut à droite, tourne avec la caméra et montre toujours le nord ; un clic dessus remet la vue face au nord.
 
 ### Tracer l'eau sur la pente
