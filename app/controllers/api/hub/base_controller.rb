@@ -1,5 +1,5 @@
-# What a hub's app (My Semisto) reads for one of its people: the discussions
-# of the maps of its team (HubLink). Server to server, so nothing here sets
+# What a hub's app (My Semisto) reads and writes for one of its people: the
+# discussions of the maps of its team (HubLink). Server to server, so nothing here sets
 # or reads a session.
 #
 # `X-Member-Emails` names the person, by the addresses they confirmed over
@@ -37,9 +37,21 @@ module Api
         # The team's maps whose discussion the person takes part in.
         def maps = Collab::ChatInbox.new(@member).maps.where(organization_id: @link.organization_id)
 
+        # As the map shows it, without the addresses that need a session here.
+        def message_json(message)
+          json = serializer.call(message).except(:agentRun)
+          json[:voice] = json[:voice].except(:url) if json[:voice]
+          json[:document] = json[:document].except(:previewUrl, :downloadUrl) if json[:document]
+          json
+        end
+
+        def show(message, status = :ok) = render(json: { member: { id: @member.id }, message: message_json(message) }, status:)
+
         def in_their_language(&) = I18n.with_locale(@member.try(:locale).presence || I18n.default_locale, &)
 
-        def refuse(code, status) = render(json: { code: }, status:)
+        def serializer = @serializer ||= Collab::CommentSerializer.new(@map, @member)
+
+        def refuse(code, status, **details) = render(json: { code:, **details }, status:)
     end
   end
 end
