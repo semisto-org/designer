@@ -16,6 +16,8 @@ De 3D-weergave toont je terrein in reliëf, op basis van het reliëf dat je in h
 - **Zon**: de schaduwen op een bepaald uur, of de **Zonuren** in de winter, bij de equinox, in de zomer of vandaag.
 - **Nacht**: waar de koude lucht naartoe glijdt en zich ophoopt in een heldere, windstille nacht, van 21 uur tot de dageraad. Verschuif het uur of tik op **De nacht laten voorbijgaan**: de nevel daalt de hellingen af, een laag koude lucht wordt dikker in de laagtes en de grond wordt wit waar de rijp zich het eerst vormt. Een haag of muur dwars op de helling houdt de koude lucht erboven tegen. Een klik op het terrein geeft de dikte van de koudeluchtlaag op die plek. Houd vroege bloeiers buiten die laag.
 
+Wil je **dichterbij komen**, zet dan de cursor op de plek die je interesseert en draai aan het muiswiel, of spreid er twee vingers op: de weergave gaat er recht naartoe, tot ongeveer 2 m van de grond, dichtbij genoeg om een plantbed of de voet van een boom te bekijken. Met het toetsenbord vlieg je met de pijltjes over het terrein en brengt Shift met pijltje omhoog je dichter bij het midden van het scherm.
+
 De **windroos**, rechtsboven, draait mee met de camera en wijst altijd het noorden aan; een klik erop zet de weergave terug met het noorden voor je.
 
 ### Water op de helling tekenen
