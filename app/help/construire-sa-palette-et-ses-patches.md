@@ -28,7 +28,7 @@ Un pommier 'Belle fleur double', une poire 'Saint-Mathieu' : chaque variété a 
 
 Si l'espèce est déjà dans ta palette, touche **Ajouter un autre « pommier » depuis le catalogue** sous tes résultats pour retrouver l'espèce et sa ligne **Une variété**.
 
-Un arbre déjà sur la carte, noté « pommier » sans plus ? Touche-le, ouvre sa fiche : le champ **Variété**, juste sous l'espèce, se remplit de la même façon (une variété du catalogue ou le nom de la tienne). Elle rejoint ta palette toute seule. Vide le champ pour revenir à l'espèce seule. Le nom de la variété est souvent sur l'étiquette de la pépinière, encore accrochée à une branche : va voir.
+Un arbre déjà sur la carte, noté « pommier » sans plus ? Touche-le, ouvre l'onglet **Fiche** : **+ Variété**, juste sous l'espèce, se remplit de la même façon (une variété du catalogue ou le nom de la tienne). Elle rejoint ta palette toute seule. Vide le champ pour revenir à l'espèce seule. Le nom de la variété est souvent sur l'étiquette de la pépinière, encore accrochée à une branche : va voir.
 
 Pour chercher plus largement, le catalogue **Plantes** se filtre par strate, port, rusticité, exposition, humidité du sol, usages, plantes comestibles, fixatrices d'azote, mellifères ou indigènes, et peut écarter les invasives.
 
@@ -50,7 +50,7 @@ La plante rejoint ta palette tout de suite. Tu sais déjà où elle ira ? Touche
 
 ## La plante à taille adulte
 
-Sur la fiche d'une espèce, et sur la fiche d'un plant posé sur la carte, **À taille adulte** dessine la plante grandie à côté d'une personne de 1,75 m, avec ses racines sous la ligne du sol. La hauteur, la largeur et la forme de la couronne viennent du catalogue. Les racines sont un schéma de leur type (pivotantes, traçantes, superficielles…) : leur vraie profondeur dépend de ton sol. Quand le catalogue ne connaît pas encore leur type, elles sont en pointillé. Avant de planter, va sur place et imagine-la à cette taille : qu'est-ce qu'elle touchera, que couvrira son ombre ?
+Sur la fiche d'une espèce, **À taille adulte** dessine la plante grandie à côté d'une personne de 1,75 m, avec ses racines sous la ligne du sol. Pour un plant posé sur la carte, l'onglet **Sa place** la dessine à sa taille d'aujourd'hui, ou à l'an 1, 5, 15 et 30 tant qu'il est en projet, sa taille adulte en pointillé autour. La hauteur, la largeur et la forme de la couronne viennent du catalogue. Les racines sont un schéma de leur type (pivotantes, traçantes, superficielles…) : leur vraie profondeur dépend de ton sol. Quand le catalogue ne connaît pas encore leur type, elles sont en pointillé. Avant de planter, va sur place et imagine-la à cette taille : qu'est-ce qu'elle touchera, que couvrira son ombre ?
 
 ## D'où viennent les informations
 
@@ -66,7 +66,7 @@ Chaque plant est dessiné à la taille de sa couronne adulte, dans la couleur de
 
 Chaque plant porte aussi un numéro. En haut de la légende, choisis comment la carte les nomme : **Nom** (« 12 · Pommier »), **Code** (« 12 · Ma do ») ou **Numéro**. En mode Numéro, le numéro s'écrit dans la pastille du plant, comme sur un plan de plantation dessiné à la main, et la légende dit quelle espèce porte quels numéros (« 3–5 Pommier sauvage »).
 
-Pour reprendre la numérotation d'un plan existant, change le **Numéro sur le plan** dans la fiche du plant : si un autre plant le porte déjà, **Échanger les numéros** lui donne l'ancien numéro de celui-ci. Pour tout un plan, la vue **Plant par plant** de la [palette végétale](/help/la-palette-vegetale-en-tableau) va plus vite.
+Pour reprendre la numérotation d'un plan existant, change le **Numéro** dans l'onglet **Fiche** du plant : si un autre plant le porte déjà, **Échanger les numéros** lui donne l'ancien numéro de celui-ci. Pour tout un plan, la vue **Plant par plant** de la [palette végétale](/help/la-palette-vegetale-en-tableau) va plus vite.
 
 ## Les patches : où va quoi
 

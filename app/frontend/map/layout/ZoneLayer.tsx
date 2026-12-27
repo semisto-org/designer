@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/Button'
 import { t } from '@/lib/i18n'
 import { useMediaQuery } from '@/lib/useMediaQuery'
 import { useMapInstance } from '@/map/MapContext'
-import { arrange, SHORT_SHARE, zoneOn, type Arrangement, type Claim, type Device, type Zone, type ZoneSpec } from '@/map/layout/zones'
+import { arrange, zoneOn, type Arrangement, type Claim, type Device, type Zone, type ZoneSpec } from '@/map/layout/zones'
 
 /** Same breakpoint as the rail: a desktop column from md up, a phone below. */
 export const DESKTOP_QUERY = '(min-width: 768px)'
@@ -70,7 +70,7 @@ export function useZoneOccupied(zone: Zone): boolean {
 }
 
 const noop = () => () => {}
-const EMPTY: Arrangement = { shown: {}, visible: new Set(), short: new Set() }
+const EMPTY: Arrangement = { shown: {}, visible: new Set() }
 const empty = () => EMPTY
 
 /**
@@ -100,12 +100,7 @@ export function ZoneLayer({ children }: { children: ReactNode }) {
     <ZoneContext.Provider value={host}>
       <div ref={layer} data-zone-layer className="pointer-events-none absolute inset-0 z-20 flex">
         {desktop && <div ref={slot('left')} data-zone="left" className={clsx('order-1 flex min-h-0 flex-col p-2', !occupied('left') && 'hidden')} />}
-        {desktop && <div
-            ref={slot('right')}
-            data-zone="right"
-            className={clsx('order-3 flex min-h-0 flex-col p-2', !occupied('right') && 'hidden')}
-            style={arrangement.short.has('right') ? { height: `${SHORT_SHARE * 100}%` } : undefined}
-          />}
+        {desktop && <div ref={slot('right')} data-zone="right" className={clsx('order-3 flex min-h-0 flex-col p-2', !occupied('right') && 'hidden')} />}
         {/* Last in the page so what unfolds from the middle (a picker, the time card) shows over the side cards. */}
         <div className="relative order-2 flex min-w-0 flex-1 flex-col">
           <div ref={slot('toolbar')} data-zone="toolbar" className="flex flex-wrap items-start justify-center gap-2 px-2 pt-2 md:pt-3.5" />

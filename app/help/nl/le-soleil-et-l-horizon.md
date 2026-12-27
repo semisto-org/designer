@@ -47,7 +47,7 @@ De horizon komt uit een terreinmodel met mazen van ongeveer 90 m. Het ziet de he
 
 ## De zon van elke plant
 
-Tik op een plant op de kaart: onder **Haar zon** (« Son soleil ») zegt haar fiche hoeveel uur directe zon de top van haar kroon bereikt, per dag van april tot september en over het hele jaar, vandaag en in jaar 5, 15 en 30 van je ontwerp, wanneer haar buren gegroeid zijn. Zes uur per dag of meer is volle zon; drie tot zes halfschaduw; minder dan drie schaduw. De fiche vergelijkt met wat de soort vraagt: een appelboom onder vier uur zal slecht bloeien en vrucht dragen. Ze noemt ook wat haar het meest beschaduwt (een boom, een haag, een gebouw), in welke richting en hoeveel uur het haar afneemt.
+Open een plant op de kaart: op het tabblad **Standplaats**, onder **Zon**, lees je hoeveel uur directe zon de top van haar kroon krijgt, per dag van april tot september en over het hele jaar, vandaag en in jaar 5, 15 en 30 van je ontwerp, wanneer haar buren gegroeid zijn. Zes uur per dag of meer is volle zon; drie tot zes halfschaduw; minder dan drie schaduw. Terranova vergelijkt met wat de soort vraagt: een appelboom onder vier uur zal slecht bloeien en vrucht dragen. Het noemt ook wat haar het meest beschaduwt (een boom, een haag, een gebouw), in welke richting en hoeveel uur het haar afneemt.
 
 De berekening gebeurt bij helder weer, met de heuvels rondom, de planten en hagen van je ontwerp op hun grootte van dat jaar (een boom die zijn blad verliest, laat de winterzon door) en de gebouwen die je getekend hebt. Ze neemt de grond tussen de planten vlak en de kronen vol: het is een model. Ga ter plaatse kijken op een middag in juni waar de schaduw valt.
 

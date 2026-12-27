@@ -46,6 +46,20 @@ class Api::Hub::DiscussionsTest < ActionDispatch::IntegrationTest
     assert_equal 0, json["rooms"].sole["unread"]
   end
 
+  test "the level chosen over there is the one here, and marks who reads there" do
+    membership = @team.memberships.find_by!(user: @lou)
+    assert_nil membership.hub_seen_at
+    headers = { "Authorization" => "Bearer #{@key}", "X-Member-Emails" => @lou.email_address }
+    put "/api/hub/maps/#{@map.id}/level", params: { level: "mentions" }, headers:, as: :json
+    assert_response :no_content
+    assert_equal "mentions", CommentSubscription.chat_level(@lou, @map)
+    assert membership.reload.hub_seen_at
+    put "/api/hub/maps/#{@map.id}/level", params: { level: "loud" }, headers:, as: :json
+    assert_equal [ 422, "invalid" ], [ response.status, json["code"] ]
+    read "/api/hub/maps/#{@map.id}/messages"
+    assert_equal "mentions", json["level"]
+  end
+
   test "goes back page by page, answers with their message" do
     roots = Array.new(62) { |i| say(@owner, "Message #{i}") }
     say(@lou, "Tardif", parent: roots.first)

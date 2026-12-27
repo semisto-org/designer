@@ -39,10 +39,9 @@ test('the version pill waits while a panel is open', () => {
   assert.deepEqual(arrange([version], 'desktop').shown.left, ['version'])
 })
 
-test('with both side cards, the right one is short; alone it runs the whole height', () => {
-  assert.ok(arrange([panel(), inspector()], 'desktop').short.has('right'))
-  assert.equal(arrange([inspector()], 'desktop').short.has('right'), false)
-  assert.equal(arrange([panel(), inspector()], 'phone').short.size, 0)
+test('both side cards show together, neither one shortens the other', () => {
+  const { shown } = arrange([panel(), inspector()], 'desktop')
+  assert.deepEqual([shown.left, shown.right], [['panel'], ['inspector']])
 })
 
 test('desktop messages: two at once, an action in progress before the AI, then notices', () => {

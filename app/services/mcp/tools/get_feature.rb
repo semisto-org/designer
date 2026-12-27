@@ -21,6 +21,7 @@ module Mcp
           created_at: feature.created_at.iso8601,
           **plant_journal(feature),
           **plant_growth(feature),
+          **plant_place(map, feature),
           **height_from_above(map, feature),
           **water_links(map, feature),
           **overflow(map, feature),
@@ -51,6 +52,15 @@ module Mcp
           return {} unless feature.plant?
           growth = PlantGrowth::Projection.new(feature).as_json
           growth ? { growth: } : {}
+        end
+
+        # For a plant: whether it stands where it should, as « Sa place » says
+        # it in its panel: its hours of sun and what shades it, the winds it is open to.
+        def plant_place(map, feature)
+          return {} unless feature.plant?
+          sun = Sun::PlantSun.around(map, feature).for(feature)
+          wind = Wind::Shelter.new(map).for(feature)
+          { sun:, wind_shelter: wind && wind[:winds] }.compact
         end
 
         # For a tree already on the land: how tall the relief's surface model

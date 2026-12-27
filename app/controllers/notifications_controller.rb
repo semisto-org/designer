@@ -3,11 +3,11 @@
 # (Feedback.shipped_unseen), and « Tout marquer comme lu ».
 class NotificationsController < ApplicationController
   def index
-    render json: payload(Collab::ChatInbox.new(Current.user))
+    render json: payload(Collab::ChatInbox.new(Current.user, here: true))
   end
 
   def read_all
-    inbox = Collab::ChatInbox.new(Current.user)
+    inbox = Collab::ChatInbox.new(Current.user, here: true)
     inbox.mark_all_read!
     Current.user.feedbacks.shipped_unseen.update_all(shipped_seen_at: Time.current)
     render json: payload(inbox)

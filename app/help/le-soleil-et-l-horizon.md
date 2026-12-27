@@ -47,7 +47,7 @@ L'horizon vient d'un modèle du terrain dont les mailles font environ 90 m. Il v
 
 ## Le soleil de chaque plant
 
-Touche un plant sur la carte : sa fiche dit, sous **Son soleil**, combien d'heures de soleil direct atteignent le haut de sa couronne chaque jour d'avril à septembre, et sur toute l'année, aujourd'hui et aux ans 5, 15 et 30 de ton design, quand ses voisins auront grandi. Six heures par jour ou plus, c'est le plein soleil ; de trois à six, la mi-ombre ; moins de trois, l'ombre. La fiche compare avec ce que demande l'espèce : un pommier sous quatre heures fleurira et fructifiera mal. Elle nomme aussi ce qui lui fait le plus d'ombre (un arbre, une haie, un bâtiment), dans quelle direction et combien d'heures il lui prend.
+Ouvre un plant sur la carte : l'onglet **Sa place** dit, sous **Soleil**, combien d'heures de soleil direct atteignent le haut de sa couronne chaque jour d'avril à septembre, et sur toute l'année, aujourd'hui et aux ans 5, 15 et 30 de ton design, quand ses voisins auront grandi. Six heures par jour ou plus, c'est le plein soleil ; de trois à six, la mi-ombre ; moins de trois, l'ombre. Terranova compare avec ce que demande l'espèce : un pommier sous quatre heures fleurira et fructifiera mal. Il nomme aussi ce qui lui fait le plus d'ombre (un arbre, une haie, un bâtiment), dans quelle direction et combien d'heures il lui prend.
 
 Le calcul se fait par temps clair, avec les collines autour, les plantes et les haies de ton design à leur taille de l'année (un arbre qui perd ses feuilles laisse passer le soleil d'hiver) et les bâtiments que tu as dessinés. Il prend le sol plat entre les plantes et les couronnes pleines : c'est un modèle. Va voir sur place un midi de juin où tombe l'ombre.
 

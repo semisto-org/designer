@@ -1,19 +1,26 @@
 import { useId } from 'react'
 import { formatDecimal } from '@/components/plants/format'
 import { PLATE_COLORS, PLATE_INK } from '@/components/plants/specimen'
-import { PERSON_M, personPath, silhouette, type SilhouetteInput } from '@/components/plants/silhouette'
+import { PERSON_M, personPath, silhouette, type Silhouette, type SilhouetteInput } from '@/components/plants/silhouette'
 import { t } from '@/lib/i18n'
 
 /**
  * « À taille adulte »: the grown plant in ink and watercolour beside a person
  * of 1.75 m, its roots drawn under the ground line after their type. Says
  * nothing when the catalogue does not know its height.
+ *
+ * With `now`, the plant is drawn at that size and the adult becomes a dotted
+ * outline around it (« Sa place »); the words beside it are then the caller's.
  */
-export function PlantSilhouette({ plant, className = '' }: { plant: SilhouetteInput; className?: string }) {
+export function PlantSilhouette({ plant, now, className = '' }: { plant: SilhouetteInput; now?: { height: number; spread: number }; className?: string }) {
   const id = useId().replace(/:/g, '')
-  const drawing = silhouette(plant)
+  const adult = silhouette(plant)
+  const current = now ? silhouette({ ...plant, heightM: now.height, spreadM: now.spread }) : null
+  const drawing = current ?? adult
   if (!drawing) return null
-  const { box, roots } = drawing
+  const { roots } = drawing
+  const box = current && adult ? around(current, adult) : drawing.box
+  const personX = box.left + (adult ?? drawing).personX - (adult ?? drawing).box.left
   const tall = box.top - box.bottom
   const color = PLATE_COLORS[plant.strata] ?? PLATE_COLORS.shrub
   const rootKnown = roots.shape !== 'unknown'
@@ -22,7 +29,7 @@ export function PlantSilhouette({ plant, className = '' }: { plant: SilhouetteIn
     <figure className={className}>
       <svg
         viewBox={`${box.left} ${-box.top} ${box.right - box.left} ${tall}`}
-        className="max-h-80 w-full"
+        className={now ? 'h-52 w-full' : 'max-h-80 w-full'}
         role="img"
         aria-label={t('plants.silhouette.alt', { height: formatDecimal(drawing.height), spread: formatDecimal(drawing.spread) })}
       >
@@ -35,6 +42,11 @@ export function PlantSilhouette({ plant, className = '' }: { plant: SilhouetteIn
         <g transform="scale(1 -1)">
           {/* Soil: a light band under the ground line. */}
           <rect x={box.left} y={box.bottom} width={box.right - box.left} height={-box.bottom} className="fill-loam-100" />
+          {current && adult && (
+            <g fill="none" stroke={PLATE_INK} strokeOpacity={0.55}>
+              {adult.wash.map((d, i) => <path key={i} d={d} strokeWidth={1.4} strokeDasharray="4 4" vectorEffect="non-scaling-stroke" />)}
+            </g>
+          )}
           <g filter={`url(#wash-${id})`} style={{ mixBlendMode: 'multiply' }}>
             {drawing.wash.map((d, i) => <path key={i} d={d} fill={color} fillOpacity={0.55} stroke={color} strokeOpacity={0.6} strokeWidth={tall * 0.004} />)}
           </g>
@@ -45,15 +57,23 @@ export function PlantSilhouette({ plant, className = '' }: { plant: SilhouetteIn
             ))}
             <line x1={box.left} y1={0} x2={box.right} y2={0} strokeWidth={1.2} vectorEffect="non-scaling-stroke" />
           </g>
-          <path d={personPath(drawing.personX)} fill={PLATE_INK} />
+          <path d={personPath(personX)} fill={PLATE_INK} />
         </g>
       </svg>
-      <figcaption className="mt-1 text-sm text-loam-600">
+      {!now && <figcaption className="mt-1 text-sm text-loam-600">
         {t('plants.silhouette.caption', { height: formatDecimal(drawing.height), spread: formatDecimal(drawing.spread), person: formatDecimal(PERSON_M) })}{' '}
         {rootKnown
           ? t('plants.silhouette.roots', { type: t(`plants.silhouette.root_types.${roots.shape}`) })
           : t('plants.silhouette.roots_unknown')}
-      </figcaption>
+      </figcaption>}
     </figure>
   )
+}
+
+/** The frame that holds both the plant as it is and the adult, so a year more never moves the person. */
+function around(a: Silhouette, b: Silhouette): Silhouette['box'] {
+  return {
+    left: Math.min(a.box.left, b.box.left), right: Math.max(a.box.right, b.box.right),
+    top: Math.max(a.box.top, b.box.top), bottom: Math.min(a.box.bottom, b.box.bottom),
+  }
 }

@@ -6,9 +6,8 @@ bare-button	1	app/frontend/collab/CommentComposer.tsx
 small-text	1	app/frontend/collab/CommentComposer.tsx
 bare-button	3	app/frontend/collab/CommentThread.tsx
 native-confirm	1	app/frontend/collab/CommentThread.tsx
-small-text	4	app/frontend/collab/CommentThread.tsx
+small-text	1	app/frontend/collab/CommentThread.tsx
 bare-button	1	app/frontend/collab/Dialog.tsx
-small-text	2	app/frontend/collab/DiscussionSection.tsx
 bare-button	2	app/frontend/collab/DiscussionsPanel.tsx
 hex-color	1	app/frontend/collab/DiscussionsPanel.tsx
 small-text	6	app/frontend/collab/DiscussionsPanel.tsx
@@ -155,7 +154,7 @@ small-text	1	app/frontend/map/drawing/PdfExportPanel.tsx
 hex-color	4	app/frontend/map/earthworks/EarthworksOverlay.tsx
 bare-button	2	app/frontend/map/earthworks/EarthworksPanel.tsx
 hex-color	4	app/frontend/map/earthworks/EarthworksPanel.tsx
-small-text	5	app/frontend/map/editor/Inspector.tsx
+small-text	4	app/frontend/map/editor/Inspector.tsx
 bare-button	2	app/frontend/map/editor/Rail.tsx
 hex-color	1	app/frontend/map/editor/Rail.tsx
 small-text	5	app/frontend/map/editor/Rail.tsx
@@ -165,8 +164,6 @@ hex-color	1	app/frontend/map/feature_updates/PendingUpdatesLayer.tsx
 hex-color	1	app/frontend/map/gps/GpsAccuracyOverlay.tsx
 bare-button	4	app/frontend/map/harvests/HarvestsPanel.tsx
 bare-button	1	app/frontend/map/harvests/HarvestsSection.tsx
-native-confirm	1	app/frontend/map/harvests/HarvestsSection.tsx
-small-text	1	app/frontend/map/harvests/HarvestsSection.tsx
 bare-button	4	app/frontend/map/harvests/shared.tsx
 hex-color	4	app/frontend/map/harvests/shared.tsx
 hex-color	1	app/frontend/map/MapView.tsx
@@ -220,8 +217,6 @@ small-text	2	app/frontend/map/plan_images/PlanImagesPanel.tsx
 bare-button	2	app/frontend/map/plants/AlertsList.tsx
 small-text	1	app/frontend/map/plants/AlertsList.tsx
 bare-button	1	app/frontend/map/plants/IdentifySection.tsx
-small-text	11	app/frontend/map/plants/IdentifySection.tsx
-bare-button	4	app/frontend/map/plants/ObservationsSection.tsx
 bare-button	2	app/frontend/map/plants/PaletteDrafts.tsx
 native-confirm	1	app/frontend/map/plants/PaletteDrafts.tsx
 small-text	3	app/frontend/map/plants/PaletteDrafts.tsx
@@ -231,9 +226,7 @@ bare-button	2	app/frontend/map/plants/PatchSection.tsx
 small-text	13	app/frontend/map/plants/PatchSection.tsx
 small-text	12	app/frontend/map/plants/PlantListPanel.tsx
 bare-button	4	app/frontend/map/plants/PlantPeekOverlay.tsx
-bare-button	2	app/frontend/map/plants/PlantPhotosSection.tsx
-bare-button	3	app/frontend/map/plants/PlantSection.tsx
-small-text	1	app/frontend/map/plants/PlantSection.tsx
+bare-button	1	app/frontend/map/plants/PlantPhotosSection.tsx
 bare-button	1	app/frontend/map/plants/PlantsOverlay.tsx
 hex-color	5	app/frontend/map/plants/PlantsOverlay.tsx
 small-text	1	app/frontend/map/plants/PlantsOverlay.tsx
@@ -279,7 +272,6 @@ small-text	4	app/frontend/map/sun/SunPanel.tsx
 bare-button	3	app/frontend/map/tags/TagFilter.tsx
 small-text	4	app/frontend/map/tags/TagFilter.tsx
 bare-button	1	app/frontend/map/tags/TagsSection.tsx
-small-text	2	app/frontend/map/tags/TagsSection.tsx
 bare-button	6	app/frontend/map/tour/TourDialog.tsx
 small-text	8	app/frontend/map/tour/TourDialog.tsx
 bare-button	3	app/frontend/map/water/CatchmentSection.tsx

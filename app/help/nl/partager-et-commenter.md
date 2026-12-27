@@ -58,6 +58,8 @@ Een bericht in het gesprek van een van je kaarten laat je dat op drie manieren w
 
 Waar je verwittigd wordt, stel je één keer in voor al je kaarten, in **Mijn account**, onderdeel **Meldingen**. Hoeveel, kaart per kaart, met het belletje van het gesprek: **Alle berichten**, **Alleen als ik vermeld word**, of **Niets**. Op een teamkaart krijgt het projectteam automatisch alle berichten; de andere teamleden alleen hun vermeldingen, tenzij ze **Alle berichten** kiezen.
 
+**Is je team een Semisto-hub?** Voor de kaarten van dat team verwittigt My Semisto je, één enkele keer, en je antwoordt er in de Messagerie. De Terranova-app op je telefoon blijft rinkelen als je ze hebt. Het belletje van een gesprek regelt beide tegelijk.
+
 Je AI kan het gesprek lezen (als je erin zit) om je samen te vatten wat er gezegd is of een opmerking van het terrein aan de kaart te koppelen; ze schrijft er zelf niet in.
 
 ## De kaart overdragen

@@ -54,6 +54,16 @@ module Sun
 
     Obstacle = Data.define(:id, :name, :kind, :x, :y, :radius, :top, :leafy_only)
 
+    # The calculator for one plant's own sheet. An AI's draft counts as if it
+    # stood there, alone among the drafts: « is this a good place? » is the
+    # question it raises.
+    def self.around(map, feature, **)
+      return new(map, **) unless feature.status == "draft"
+
+      growing = Relief::GrowingPlants.new(map, drafts: true).as_json
+      new(map, growing: growing.merge(plants: growing[:plants].reject { _1[:draft] && _1[:id] != feature.id }), **)
+    end
+
     def initialize(map, growing: nil, provider: nil, today: Date.current)
       @map = map
       @growing = growing

@@ -28,7 +28,7 @@ Een appel 'Belle fleur double', een peer 'Saint-Mathieu': elke variëteit heeft 
 
 Staat de soort al in je plantenlijst, tik dan op **Nog een « appel » toevoegen uit de catalogus** onder je resultaten om de soort en haar regel **Een variëteit** terug te vinden.
 
-Staat er al een boom op de kaart, genoteerd als « appel » en niet meer? Tik erop en open zijn fiche: het veld **Variëteit**, net onder de soort, vul je op dezelfde manier in (een variëteit uit de catalogus of de naam van de jouwe). Ze komt vanzelf in je plantenlijst. Maak het veld leeg om terug te gaan naar alleen de soort. De naam van de variëteit staat vaak op het label van de kwekerij, dat nog aan een tak hangt: ga kijken.
+Staat er al een boom op de kaart, genoteerd als « appel » en niet meer? Tik erop en open het tabblad **Fiche**: **+ Variëteit**, net onder de soort, vul je op dezelfde manier in (een variëteit uit de catalogus of de naam van de jouwe). Ze komt vanzelf in je plantenlijst. Maak het veld leeg om terug te gaan naar alleen de soort. De naam van de variëteit staat vaak op het label van de kwekerij, dat nog aan een tak hangt: ga kijken.
 
 Om breder te zoeken, kun je de catalogus **Planten** filteren op laag, groeiwijze, winterhardheid, standplaats, bodemvochtigheid, gebruik, eetbare planten, stikstofbinders, drachtplanten of inheemse planten, en kun je de invasieve soorten weglaten.
 
@@ -50,7 +50,7 @@ De plant komt meteen in je plantenlijst. Weet je al waar ze komt? Tik op **Toevo
 
 ## De plant volgroeid
 
-Op de fiche van een soort, en op de fiche van een plant op de kaart, tekent **Volgroeid** (« À taille adulte ») de volgroeide plant naast een persoon van 1,75 m, met haar wortels onder de grondlijn. De hoogte, de breedte en de vorm van de kroon komen uit de catalogus. De wortels zijn een schema van hun type (penwortel, kruipend, oppervlakkig…): hoe diep ze echt gaan, hangt af van je bodem. Kent de catalogus hun type nog niet, dan staan ze in stippellijn. Ga voor het planten ter plaatse kijken en stel je haar op die grootte voor: wat zal ze raken, wat zal haar schaduw bedekken?
+Op de fiche van een soort tekent **Volgroeid** (« À taille adulte ») de volgroeide plant naast een persoon van 1,75 m, met haar wortels onder de grondlijn. Voor een plant op de kaart tekent het tabblad **Standplaats** haar op haar grootte van vandaag, of in jaar 1, 5, 15 en 30 zolang ze gepland is, met de volwassen maat in stippellijn eromheen. De hoogte, de breedte en de vorm van de kroon komen uit de catalogus. De wortels zijn een schema van hun type (penwortel, kruipend, oppervlakkig…): hoe diep ze echt gaan, hangt af van je bodem. Kent de catalogus hun type nog niet, dan staan ze in stippellijn. Ga voor het planten ter plaatse kijken en stel je haar op die grootte voor: wat zal ze raken, wat zal haar schaduw bedekken?
 
 ## Waar de informatie vandaan komt
 
@@ -66,7 +66,7 @@ Elke plant wordt getekend op de grootte van zijn volgroeide kroon, in de kleur v
 
 Elke plant draagt ook een nummer. Kies bovenaan de legende hoe de kaart ze benoemt: **Naam** (« 12 · Appel »), **Code** (« 12 · Ma do ») of **Nummer**. In de modus Nummer staat het nummer in het bolletje van de plant, zoals op een met de hand getekend plantplan, en zegt de legende welke soort welke nummers draagt (« 3–5 Wilde appel »).
 
-Om de nummering van een bestaand plan over te nemen, wijzig je het **Nummer op het plan** in de fiche van de plant: draagt een andere plant het al, dan geeft **Nummers wisselen** die het oude nummer van deze plant. Voor een heel plan gaat het sneller met de weergave **Plant per plant** van de [plantenlijst](/help/la-palette-vegetale-en-tableau).
+Om de nummering van een bestaand plan over te nemen, wijzig je het **Nummer** op het tabblad **Fiche** van de plant: draagt een andere plant het al, dan geeft **Nummers wisselen** die het oude nummer van deze plant. Voor een heel plan gaat het sneller met de weergave **Plant per plant** van de [plantenlijst](/help/la-palette-vegetale-en-tableau).
 
 ## De plantvakken: wat waar komt
 

@@ -10,16 +10,43 @@ module Collab
   # Who has it: the professional plans, and whoever works with them, a member
   # of a team on Team or a guest in the discussion of a Pro or Team map.
   # Answering there is free.
+  #
+  # `here`: what this site's page keeps for someone who follows a team's
+  # discussions in My Semisto (HubLink): not that team's maps, unless something was said with
+  # their client, which is only here, nor its channels nobody wrote in. `with`:
+  # the id of a map whose client's side is open, said or not.
   class Rooms
     EXCERPT = 90
     MAX_REQUESTS = 30
 
     def self.available_to?(user) = new(user).available?
 
-    def initialize(user)
+    def initialize(user, here: false, with: nil)
       @user = user
+      @with = with
+      @here = here
       @inbox = ChatInbox.new(user)
     end
+
+    # Where the « Messages » button leads: My Semisto (its address) for someone
+    # who follows everything there, this site's page otherwise (nil).
+    def self.elsewhere_for(user)
+      hub = ChatInbox.new(user).hub_team_ids
+      return if hub.empty? || new(user).kept_here?
+      Providers::MySemisto.messages_url
+    end
+
+    # Something they only find here: said on a map of nobody's hub, with a
+    # client, in a channel, or about a request.
+    def kept_here?
+      others = Map.where(id: @inbox.maps.select(:id))
+      others = others.where(organization_id: nil).or(others.where.not(organization_id: hub_team_ids))
+      ClientMessage.visible.joins(:client_channel).exists?(client_channels: { map_id: ClientChannel.maps_read_by(@user).select(:id) }) ||
+        TeamMessage.visible.exists?(team_channel_id: TeamChannel.readable_by(@user).select(:id)) ||
+        Comment.visible.exists?(commentable_type: "Map", map_id: others.select(:id)) || requests.any?
+    end
+
+    def in_hub?(map) = hub_team_ids.include?(map.organization_id)
 
     # Asked on every page (User#as_inertia): the cheap answers first, then one
     # look per payer, never per map.
@@ -34,7 +61,7 @@ module Collab
     end
 
     def as_json(*)
-      { teams: teams.map { |team| team_json(team) }, projects:, requests:, total: @inbox.total }
+      { teams: teams.map { |team| team_json(team) }, projects:, requests:, total: @inbox.total, hub: hub_json }
     end
 
     # The discussions of the maps: the ones open, and the closed ones that
@@ -48,11 +75,14 @@ module Collab
         chat_open = open.fetch(payer_key(map)) { open[payer_key(map)] = map.chat_open? }
         chat_open || last.key?(map.id) || clients.key?(map.id)
       end
+      maps.reject! { |map| in_hub?(map) && map.id != @with && !clients.dig(map.id, :last) } if @here
       outlines = MapSketch.new(maps).outlines
       unread = @inbox.items.index_by { |item| item.map.id }
       maps.map do |map|
         outline = outlines[map.id]
-        room_json(unread[map.id], last[map.id]).merge(
+        # Of a hub's map, only what was said with the client is told here.
+        elsewhere = @here && in_hub?(map)
+        room_json(*([ unread[map.id], last[map.id] ] unless elsewhere)).merge(
           key: "map:#{map.id}", type: "map", id: map.id, name: map.name, address: map.address,
           teamId: map.organization_id, teamName: map.organization&.name, open: open[payer_key(map)],
           boundary: outline&.dig(:boundary), bbox: outline&.dig(:bbox), url: "/messages/maps/#{map.id}", client: clients[map.id]
@@ -61,6 +91,14 @@ module Collab
     end
 
     private
+      delegate :hub_team_ids, to: :@inbox
+
+      # What the page says of the discussions followed over there.
+      def hub_json
+        return unless @here && hub_team_ids.any? && Providers::MySemisto.messages_url
+        { url: Providers::MySemisto.messages_url, teams: teams.select { |team| hub_team_ids.include?(team.id) }.map(&:name) }
+      end
+
       def teams
         @teams ||= @user.organizations.includes(:billing_user).order(:name, :id).to_a
       end
@@ -79,11 +117,11 @@ module Collab
         channels = TeamChannel.readable_by(@user).where(organization: team).ordered.includes(:channel_members).to_a
         last = TeamMessage.visible.where(team_channel_id: channels.map(&:id)).select("DISTINCT ON (team_channel_id) team_messages.*")
           .order(:team_channel_id, created_at: :desc, id: :desc).includes(:author).index_by(&:team_channel_id)
-        channels.select! { |channel| last.key?(channel.id) } unless allowed
+        channels.select! { |channel| last.key?(channel.id) } unless allowed && !(@here && hub_team_ids.include?(team.id))
         unread = @inbox.channel_items.index_by { |item| item.channel.id }
         admin = team.admin?(@user)
         {
-          id: team.id, name: team.name, admin:, channelsAllowed: allowed,
+          id: team.id, name: team.name, admin:, channelsAllowed: allowed && !(@here && hub_team_ids.include?(team.id)),
           members: team.users.includes(avatar_attachment: :blob).sort_by { |u| u.display_name.downcase }.map { |u| { id: u.id, name: u.display_name, avatarUrl: u.avatar_url } },
           channels: channels.map do |channel|
             room_json(unread[channel.id], last[channel.id]).merge(
@@ -96,7 +134,7 @@ module Collab
         }
       end
 
-      def room_json(item, last)
+      def room_json(item = nil, last = nil)
         {
           unread: item&.unread || 0, mentions: item&.mentions || 0,
           last: last && { author: last.author_name, mine: last.written_by?(@user), body: last.excerpt(EXCERPT), at: last.created_at.iso8601 }

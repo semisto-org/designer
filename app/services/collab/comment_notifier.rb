@@ -8,6 +8,7 @@ module Collab
   # the other messages wait for the digest (Collab::ChatDigest); the bell and
   # the phones hear of every message at once (Collab::ChatAlert). Someone who
   # chose « Rien » on a map's discussion gets no e-mail from it, mention or not.
+  # Members who follow it in My Semisto are warned over there (HubAlert).
   class CommentNotifier
     def initialize(comment)
       @comment = comment
@@ -26,12 +27,13 @@ module Collab
 
     # `only_mentions: [ids]` is used after an edit: just the new mentions.
     def deliver(only_mentions: nil)
-      mentioned = mentioned_recipients(only_mentions)
+      elsewhere = @comment.chat? ? told_elsewhere(only_mentions) : []
+      mentioned = mentioned_recipients(only_mentions).reject { |user| elsewhere.include?(user.id) }
       mentioned.each { |user| CommentMailer.mentioned(@comment, user).deliver_later }
       return mentioned if only_mentions
 
       if @comment.chat?
-        ChatAlert.new(@comment).deliver
+        ChatAlert.new(@comment).deliver(elsewhere:)
         ChatDigest.schedule(@comment.map)
         return mentioned
       end
@@ -43,6 +45,12 @@ module Collab
     end
 
     private
+      def told_elsewhere(only_mentions)
+        reached = ChatAlert.new(@comment).recipients
+        reached = reached.select { |user| only_mentions.include?(user.id) } if only_mentions
+        HubAlert.new(@comment).deliver(reached)
+      end
+
       def audience
         @audience ||= @comment.mention_pool.where(comment_emails: true).where.not(id: @comment.human_author_id).to_a
       end

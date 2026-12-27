@@ -301,7 +301,10 @@ function EditorShell({ map, setMap, layers, features: initial, mapEntitlements, 
       // A plant opens its card first; the card opens the inspector. An AI
       // draft goes straight to the inspector, where it is reviewed.
       const feature = featuresRef.current.find((f) => f.properties.id === id)
-      if (feature && isPlant(feature) && feature.properties.status !== 'draft') {
+      // With a plant's panel already open, the next plant takes its place:
+      // one walks along a row without a card in between.
+      const current = featuresRef.current.find((f) => f.properties.id === selectedIdRef.current)
+      if (feature && isPlant(feature) && feature.properties.status !== 'draft' && !(current && isPlant(current))) {
         setSelectedId(null)
         plantPeek.open(id)
         return

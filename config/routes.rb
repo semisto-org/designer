@@ -240,6 +240,7 @@ Rails.application.routes.draw do
       resources :rooms, only: :index
       resources :maps, only: [] do
         post :read, to: "messages#read"
+        put :level, to: "messages#level"
         resources :messages, only: %i[index create update destroy] do
           member do
             get :voice

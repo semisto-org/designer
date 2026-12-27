@@ -69,7 +69,7 @@ export type TeamRooms = {
 /** A request that is not a map yet: its thread lives on its own page. */
 export type RequestRoom = { id: number; name: string; address: string | null; teamName: string; last: LastMessage | null; url: string }
 
-export type RoomsData = { teams: TeamRooms[]; projects: ProjectRoom[]; requests: RequestRoom[]; total: number }
+export type RoomsData = { teams: TeamRooms[]; projects: ProjectRoom[]; requests: RequestRoom[]; total: number; hub: { url: string; teams: string[] } | null }
 
 /** A task of the map, as « Messages » lists it. */
 export type ContextTask = { id: number; title: string; dueOn?: string; completedAt?: string }

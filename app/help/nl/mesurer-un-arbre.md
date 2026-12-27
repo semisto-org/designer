@@ -7,7 +7,7 @@ order: 58
 
 De catalogus kent de grootte van een soort in het algemeen, vaak die welke ze in het bos bereikt. Jouw oude kastanje is alleen opgegroeid, in de wind, op zijn eigen manier: breder, minder hoog, met een enorme stam. Meet hem op, en de 3D-weergave, de schaduw en de tijdlijn vertrekken van zijn echte grootte in plaats van die uit de catalogus.
 
-Selecteer de boom op de kaart: in zijn fiche, zodra de boom als geplant gemarkeerd is, wacht het blok **Ter plaatse gemeten** op drie getallen. Geen enkel is verplicht, elk telt.
+Open de boom op de kaart. Zodra hij als geplant gemarkeerd is, vind je op het tabblad **Standplaats** de knop **De huidige afmetingen ingeven**, onder zijn tekening (op de telefoon staat **Meten** ook onderaan het paneel). Daar wachten drie getallen. Geen enkel is verplicht, elk telt.
 
 ## De stamomtrek, met een touwtje
 
@@ -37,4 +37,4 @@ Loop onder de boom van de ene rand van de kroon naar de andere, in de richting w
 - De datum van de meting wordt genoteerd: meet hem over een paar jaar opnieuw, en je ziet hoeveel hij erbij gekregen heeft.
 - Je AI leest die metingen (tool `get_feature`) en kan je voorstellen ze te noteren als je haar de getallen geeft.
 
-Het silhouet komt van de soort: rond, uitgespreid, zuilvormig, kegelvormig, treurend of meerstammig. Het staat op de fiche van de plant. Een knotboom of hakhout stel je in bij **Snoeivorm**, op de fiche van de boom.
+Het silhouet komt van de soort: rond, uitgespreid, zuilvormig, kegelvormig, treurend of meerstammig. Het staat op de fiche van de plant. Een knotboom of hakhout stel je in bij **Snoeivorm**, op het tabblad **Fiche** van de boom.

@@ -29,6 +29,7 @@ module Api
         render json: {
           member: { id: @member.id, name: @member.display_name },
           map: { id: @map.id, name: @map.name, open: @map.chat_open?, files: joins_files?, url: "#{request.base_url}/messages/maps/#{@map.id}" },
+          level: CommentSubscription.chat_level(@member, @map),
           lastReadAt: CommentRead.find_by(user: @member, commentable: @map)&.last_read_at&.iso8601,
           older: page.size > PAGE,
           people: serializer.mentionable(@map).map { _1.slice(:name, :handle, :agent) },
@@ -62,6 +63,14 @@ module Api
 
       def read
         CommentRead.mark!(@member, @map)
+        head :no_content
+      end
+
+      # How much of it reaches them, the same choice in both apps (CHAT_LEVELS).
+      def level
+        level = params[:level].to_s
+        return refuse("invalid", :unprocessable_entity) unless CommentSubscription::CHAT_LEVELS.include?(level)
+        CommentSubscription.set_chat_level(@member, @map, level)
         head :no_content
       end
 

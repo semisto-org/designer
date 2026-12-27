@@ -9,6 +9,8 @@ Quand on suit plusieurs lieux, ouvrir chaque carte pour savoir si quelqu'un a é
 
 Tu l'ouvres avec **Messages**, dans la barre en bas de l'écran, à côté de tes tâches.
 
+Membre d'un hub Semisto ? **Messages** ouvre la Messagerie de My Semisto, où sont les discussions des cartes du hub, avec le reste de tes conversations. Si tu as aussi d'autres cartes, leurs discussions restent ici.
+
 ## Qui y a accès
 
 - **Pro** : les discussions de tous tes projets sur une page, et un canal avec le client de chaque projet.

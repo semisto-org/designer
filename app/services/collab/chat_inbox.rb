@@ -47,8 +47,11 @@ module Collab
       end
     end
 
-    def initialize(user, now: Time.current)
+    # `here`: without the maps whose discussion the person follows in My
+    # Semisto (HubLink), as on this site's bell and « Messages ».
+    def initialize(user, here: false, now: Time.current)
       @user = user
+      @here = here
       @now = now
     end
 
@@ -85,7 +88,12 @@ module Collab
       Map.active.where(id: direct).or(Map.active.where(organization_id: @user.organization_memberships.select(:organization_id)))
     end
 
+    # The teams whose discussions they follow over there.
+    def hub_team_ids = @hub_team_ids ||= @user.organization_memberships.in_hub.pluck(:organization_id)
+
     private
+      def counted_maps = @here && hub_team_ids.any? ? maps.where.not(organization_id: hub_team_ids).or(maps.where(organization_id: nil)) : maps
+
       def build
         rows = unread_rows
         return [] if rows.empty?
@@ -171,7 +179,7 @@ module Collab
           LEFT JOIN comment_reads cr ON cr.user_id = ? AND cr.commentable_type = 'Map' AND cr.commentable_id = comments.map_id
         SQL
         mention = Comment.sanitize_sql_array([ "COUNT(*) FILTER (WHERE ? = ANY(comments.mentioned_user_ids))", @user.id ])
-        Comment.visible.where(commentable_type: "Map", map_id: maps.select(:id)).not_written_by(@user)
+        Comment.visible.where(commentable_type: "Map", map_id: counted_maps.select(:id)).not_written_by(@user)
           .where(created_at: (@now - WINDOW)..)
           .joins(join).where("cr.last_read_at IS NULL OR comments.created_at > cr.last_read_at")
           .group(:map_id).pluck(:map_id, Arel.sql("COUNT(*)"), Arel.sql(mention))
