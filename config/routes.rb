@@ -240,12 +240,13 @@ Rails.application.routes.draw do
       resources :rooms, only: :index
       resources :maps, only: [] do
         post :read, to: "messages#read"
-        resources :messages, only: :index do
+        resources :messages, only: %i[index create update destroy] do
           member do
             get :voice
             get :photo
             get :document
           end
+          resource :applause, only: %i[create destroy]
         end
       end
     end

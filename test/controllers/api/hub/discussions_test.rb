@@ -106,7 +106,88 @@ class Api::Hub::DiscussionsTest < ActionDispatch::IntegrationTest
     assert_response :forbidden
   end
 
+  test "a member writes, answers in a thread and mentions, in their own name" do
+    first = say(@owner, "Et la mare ?")
+    write "/api/hub/maps/#{@map.id}/messages", { body: "**Plus bas** @#{@owner.display_name}", parent_id: first.id }
+    assert_response :created
+    message = @map.comments.last
+    assert_equal [ @lou, first.id, [ @owner.id ] ], [ message.author, message.parent_id, message.mentioned_user_ids ]
+    assert_equal [ message.id, true, true ], json["message"].values_at("id", "canEdit", "canDelete")
+
+    write "/api/hub/maps/#{@map.id}/messages", { body: "Trop tard", parent_id: 0 }
+    assert_equal "thread_gone", json["code"]
+    write "/api/hub/maps/#{@map.id}/messages", { body: " " }
+    assert_equal [ 422, "invalid" ], [ response.status, json["code"] ]
+
+    read "/api/hub/maps/#{@map.id}/messages"
+    assert_includes json["people"].pluck("name"), @owner.display_name
+    assert json["map"]["files"]
+  end
+
+  test "a message sent again is written once" do
+    cache, Rails.cache = Rails.cache, ActiveSupport::Cache::MemoryStore.new
+    2.times { write "/api/hub/maps/#{@map.id}/messages", { body: "Une fois", key: "abcd-1234" } }
+    assert_response :success
+    assert_equal @map.comments.sole.id, json["message"]["id"]
+    # Refused, it can be sent again once corrected.
+    write "/api/hub/maps/#{@map.id}/messages", { body: "", key: "abcd-5678" }
+    write "/api/hub/maps/#{@map.id}/messages", { body: "Corrigé", key: "abcd-5678" }
+    assert_response :created
+  ensure
+    Rails.cache = cache
+  end
+
+  test "edits and deletes their own messages, applauds the others" do
+    theirs = say(@owner, "Et la mare ?")
+    mine = say(@lou, "Plus bat")
+    write "/api/hub/maps/#{@map.id}/messages/#{mine.id}", { body: "Plus bas" }, verb: :patch
+    assert_equal "Plus bas", mine.reload.body
+    write "/api/hub/maps/#{@map.id}/messages/#{theirs.id}", { body: "Non" }, verb: :patch
+    assert_equal "not_yours", json["code"]
+    write "/api/hub/maps/#{@map.id}/messages/#{theirs.id}", {}, verb: :delete
+    assert_response :forbidden
+    write "/api/hub/maps/#{@map.id}/messages/#{mine.id}", {}, verb: :delete
+    assert mine.reload.deleted?
+
+    2.times { write "/api/hub/maps/#{@map.id}/messages/#{theirs.id}/applause", {} }
+    assert_equal({ "count" => 1, "mine" => true, "names" => [ "Lou" ] }, json["message"]["applause"])
+    write "/api/hub/maps/#{@map.id}/messages/#{theirs.id}/applause", {}, verb: :delete
+    assert_equal 0, json["message"]["applause"]["count"]
+  end
+
+  test "joins a photo, a document or a voice, without words" do
+    path = "/api/hub/maps/#{@map.id}/messages"
+    2.times { write path, { file: fixture_file_upload("terrain.jpg", "image/jpeg") } }
+    assert_response :created
+    assert_equal [ @map.photos.sole ], @map.comments.map(&:map_photo).uniq
+    assert_equal "Photo", @map.comments.last.excerpt(80)
+
+    write path, { body: "Le labo", file: fixture_file_upload("rapport_labo.pdf", "application/pdf") }
+    document = @map.comments.reload.last.map_document
+    assert_equal [ "chat", false, @lou ], [ document.origin, document.in_library, document.uploaded_by ]
+
+    write path, { voice: fixture_file_upload("voice.webm", "audio/webm") }
+    assert_equal 2, json["message"]["voice"]["seconds"]
+    write path, { voice: fixture_file_upload("terrain.jpg", "audio/webm") }
+    assert_equal "invalid", json["code"]
+  end
+
+  test "writes nothing where the map's page would refuse it" do
+    say(@owner, "Et la mare ?")
+    @map.update!(archived_at: Time.current)
+    write "/api/hub/maps/#{@map.id}/messages", { file: fixture_file_upload("terrain.jpg", "image/jpeg") }
+    assert_includes [ [ 403, "cannot_join" ], [ 404, "not_found" ] ], [ response.status, json["code"] ]
+    assert_empty @map.photos
+
+    write "/api/hub/maps/#{maps(:ahinvaux).id}/messages", { body: "Bonjour" }, emails: "nobody@example.org"
+    assert_response :forbidden
+  end
+
   private
+    def write(path, params, verb: :post, emails: @lou.email_address)
+      public_send(verb, path, params:, headers: { "Authorization" => "Bearer #{@key}", "X-Member-Emails" => emails })
+    end
+
     def say(author, body, parent: nil) = Comment.create!(commentable: @map, author:, body:, parent:)
 
     def read(path, key: @key, emails: @lou.email_address)
