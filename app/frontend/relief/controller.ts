@@ -1457,6 +1457,8 @@ export class ReliefController {
   topView() { if (this.walkMode !== 'off') this.stopWalk(); this.scene?.topView() }
   faceNorth() { this.scene?.faceNorth() }
   cameraView() { return this.scene?.cameraView() ?? null }
+  /** The same, from above: on foot, the view the walk started from. */
+  overviewCamera() { return this.scene?.cameraView(true) ?? null }
   setCameraView(position: [number, number, number], target: [number, number, number]) {
     if (this.walkMode !== 'off') this.stopWalk()
     this.scene?.setCameraView(position, target)

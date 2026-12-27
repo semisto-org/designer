@@ -1556,11 +1556,10 @@ ${OVERLAY_MIX}`)
     this.controls.update()
   }
 
-  /** Where the camera stands and looks, in scene metres (a presentation step keeps it). */
-  cameraView(): { position: [number, number, number]; target: [number, number, number] } {
+  /** Where the camera stands and looks, in scene metres (a presentation step keeps it); `overview`: on foot, where it stood before the walk. */
+  cameraView(overview = false): { position: [number, number, number]; target: [number, number, number] } {
     const r = (v: number) => Math.round(v * 100) / 100
-    const { position } = this.camera
-    const { target } = this.controls
+    const { position, target } = (overview && this.walk?.saved) || { position: this.camera.position, target: this.controls.target }
     return { position: [r(position.x), r(position.y), r(position.z)], target: [r(target.x), r(target.y), r(target.z)] }
   }
 
