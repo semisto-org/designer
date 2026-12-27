@@ -7,7 +7,7 @@ class MessagesController < ApplicationController
 
   # The list again: unread counts and last messages, when something moved.
   def rooms
-    render json: Collab::Rooms.new(Current.user)
+    render json: Collab::Rooms.new(Current.user, here: params[:everywhere].blank?, with: params[:with].presence&.to_i)
   end
 
   def channel
@@ -19,6 +19,8 @@ class MessagesController < ApplicationController
   def map
     map = Map.active.find_by(id: params[:id])
     return redirect_to(messages_path, alert: t("messages.errors.gone")) unless map&.chat_shown_to?(Current.user)
+    # Followed in My Semisto: what is left of it here is beside the map.
+    return redirect_to(beside_map(map)) if Collab::Rooms.new(Current.user).in_hub?(map) && ClientMessage.visible.joins(:client_channel).where(client_channels: { map_id: map.id }).none?
     render_page("map:#{map.id}")
   end
 
@@ -46,8 +48,10 @@ class MessagesController < ApplicationController
   end
 
   private
+    def beside_map(map) = map_path(map, discussion: map.comment_key, anchor: ("comment-#{params[:message].to_i}" if params[:message].present?))
+
     def render_page(selected = nil)
-      rooms = Collab::Rooms.new(Current.user)
+      rooms = Collab::Rooms.new(Current.user, here: true, with: selected.to_s[/\Aclient:(\d+)\z/, 1]&.to_i)
       available = rooms.available?
       # A link to one conversation works for whoever takes part in it, even
       # without « Messages »: the page then shows that map's own dock.

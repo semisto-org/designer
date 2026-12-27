@@ -4,6 +4,11 @@ nl:
     title: "Berichten"
     page_title: "Berichten"
     general: "Algemeen"
+    hub:
+      title: "Er zijn gesprekken in My Semisto"
+      body: "Die van het team %{teams} volg je in je Messagerie."
+      open: "Je Messagerie openen in My Semisto"
+      elsewhere: "(in My Semisto, nieuw tabblad)"
     filters:
       label: "Welke berichten tonen"
       all: "Alles"

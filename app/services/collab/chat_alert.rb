@@ -14,11 +14,13 @@ module Collab
       @room = comment.room
     end
 
+    # `elsewhere`: ids of those My Semisto warns (HubAlert); their phone, if it
+    # has this app, still rings from here.
     # Returns the users reached (whatever the channel).
-    def deliver
+    def deliver(elsewhere: [])
       reached = recipients
       reached.each do |user|
-        next unless user.chat_notify_app
+        next if !user.chat_notify_app || elsewhere.include?(user.id)
         NotificationsChannel.broadcast_to(user, { type: "chat", **where, commentId: @comment.id, mention: mentioned?(user) })
       end
       push_ids = reached.select(&:chat_notify_push).map(&:id).sort

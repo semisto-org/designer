@@ -37,6 +37,13 @@ class OrganizationMembership < ApplicationRecord
   after_create { Task.hand_over!(user, emails: user.email_address, maps: organization.maps.select(:id)) }
 
   scope :admins, -> { where(role: "admin") }
+  # Follow the team's discussions in My Semisto (HubLink).
+  scope :in_hub, -> { where.not(hub_seen_at: nil).where(organization_id: HubLink.select(:organization_id)) }
+
+  # Throttled: a hub asks every few seconds.
+  def seen_in_hub!
+    update_column(:hub_seen_at, Time.current) if hub_seen_at.nil? || hub_seen_at < 1.day.ago
+  end
 
   def admin? = role == "admin"
 

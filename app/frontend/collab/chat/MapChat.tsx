@@ -45,7 +45,7 @@ export default function MapChat() {
   const { threads } = useThreads(mapId)
   const host = useEditorChatHost()
   const switches = member && user?.messages === true
-  const { rooms, refresh } = useRooms(null, switches && chat.open)
+  const { rooms, refresh } = useRooms(null, { enabled: switches && chat.open, scope: '?everywhere=1' })
   const [elsewhere, setElsewhere] = useState<string | null>(null)
   const [choosing, setChoosing] = useState(false)
   const mine = `map:${mapId}`

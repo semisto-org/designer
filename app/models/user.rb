@@ -187,7 +187,9 @@ class User < ApplicationRecord
       financialOverview: professional? || organization_memberships.exists?,
       territories: territories_access?,
       # « Messages » in the My Bar.
-      messages: Collab::Rooms.available_to?(self) }
+      messages: Collab::Rooms.available_to?(self),
+      # … which My Semisto keeps for a hub's member.
+      messagesUrl: Collab::Rooms.elsewhere_for(self) }
   end
 
   # The « Territoires » link shows once one of my teams was granted the

@@ -50,18 +50,19 @@ export function splitQuiet<T extends RoomSummary>(rooms: T[], selected: string |
 /**
  * The list of conversations, kept fresh: read again when a message reaches
  * me, when I read or write one, and when the tab shows again. Several moves
- * at once make one request.
+ * at once make one request. `scope`: what the list holds for someone who
+ * follows a team's discussions in My Semisto (Collab::Rooms).
  */
-export function useRooms(initial: RoomsData | null, enabled = true) {
+export function useRooms(initial: RoomsData | null, { enabled = true, scope = '' }: { enabled?: boolean; scope?: string } = {}) {
   const [rooms, setRooms] = useState<RoomsData | null>(initial)
   const timer = useRef<number | undefined>(undefined)
 
   const refresh = useCallback(() => {
     window.clearTimeout(timer.current)
     timer.current = window.setTimeout(() => {
-      void api<RoomsData>('/messages/rooms').then(setRooms).catch(() => undefined)
+      void api<RoomsData>(`/messages/rooms${scope}`).then(setRooms).catch(() => undefined)
     }, 250)
-  }, [])
+  }, [scope])
 
   useEffect(() => {
     if (!enabled) return
