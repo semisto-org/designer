@@ -1,7 +1,7 @@
 import { EditorContent, useEditor, type Editor } from '@tiptap/react'
 import { ySyncPluginKey } from '@tiptap/y-tiptap'
 import clsx from 'clsx'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { t } from '@/lib/i18n'
 import { markdownExtensions } from '@/documents/markdown/extensions'
 import { MarkdownToolbar } from '@/documents/markdown/MarkdownToolbar'
@@ -48,13 +48,15 @@ function focusFirstBlank(editor: Editor) {
  * `content`, shows where the others write, and says whose change it hands
  * back (`mine`), so that each edit is saved, and credited to its author.
  */
-export function MarkdownEditor({ content, editable, onChange, onReady, className, autofocus = false, collab, prose = PAGE_PROSE, placeholder, toolbarClassName }: {
+export function MarkdownEditor({ content, editable, onChange, onReady, className, autofocus = false, collab, prose = PAGE_PROSE, placeholder, toolbarClassName, toolbarEnd }: {
   content: string
   /** The page's typography (a slide reads larger than a document). */
   prose?: string
   placeholder?: string
   /** Where the toolbar sits, when not above a full page. */
   toolbarClassName?: string
+  /** Kept in sight at the end of the toolbar (the save button on a phone). */
+  toolbarEnd?: ReactNode
   editable: boolean
   /** Puts the cursor at the end of the text (a document just created). */
   autofocus?: boolean
@@ -95,7 +97,7 @@ export function MarkdownEditor({ content, editable, onChange, onReady, className
   if (!editor) return null
   return (
     <div className={className}>
-      {editable && <MarkdownToolbar editor={editor} className={toolbarClassName} />}
+      {editable && <MarkdownToolbar editor={editor} className={toolbarClassName} end={toolbarEnd} />}
       <EditorContent editor={editor} />
     </div>
   )
