@@ -158,6 +158,7 @@ fr:
       digest_hint: "Une mention t'arrive tout de suite ; les autres messages, en un seul e-mail dix minutes plus tard, si tu ne les as pas lus. Sur une carte d'équipe, l'équipe du projet reçoit tous les messages d'office ; les autres membres de l'équipe, seulement leurs mentions, à moins de choisir « Tous les messages »."
       offline: "Connexion perdue : les messages reviendront dès qu'elle sera rétablie."
       new_below: "Nouveaux messages"
+      photo_excerpt: "Photo"
       voice:
         record: "Message vocal"
         tip: "Parle au lieu d'écrire, jusqu'à %{minutes} minutes. L'endroit et les fichiers déjà joints partent avec."
