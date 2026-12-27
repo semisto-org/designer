@@ -122,7 +122,9 @@ export class Traffic {
       if (!crossing) {
         const cut = (forward ? road.end : road.start) === -1
         // A dead end inside the terrain: this car would have to turn round.
-        return cut && line.length > 8 ? plan(line, limits) : null
+        if (!cut || line.length <= 8) return null
+        const journey = plan(line, limits)
+        return drivable(journey) ? journey : null
       }
       const key = `${road.id}:${crossing.id}:${forward}`
       if (used.has(key)) return null
@@ -206,6 +208,11 @@ export function plan(line: XY[], limits: number[]): Journey {
   const times = [0]
   for (let i = 1; i < speeds.length; i++) times.push(times[i - 1] + (2 * (along[i] - along[i - 1])) / (speeds[i - 1] + speeds[i]))
   return { points, along, speeds, times, duration: times[times.length - 1] }
+}
+
+/** Whether a car can follow it: a road point missing its place (NaN) leaves a journey with no points at all. */
+export function drivable(journey: Journey): boolean {
+  return journey.points.length > 1 && Number.isFinite(journey.duration)
 }
 
 /** Where a car is, `seconds` after setting off. */
