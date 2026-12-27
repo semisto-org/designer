@@ -177,7 +177,7 @@ layers:
         group: ground
         functions: [microclimate, habitat]
         footprint: disc
-        icon: gem
+        icon: stone
         color: "#7d7a72"
         defaults: { diameter_m: 1.5, height_m: 0.8 }
         fields:
@@ -644,7 +644,7 @@ layers:
         geometry: LineString
         icon: stairs
         color: "#946614"
-        line: { width: 5, dash: [0.4, 0.3] }
+        line: { width: 5, dash: [0.6, 0.4] }
         defaults: { width_m: 1.2, material: wood }
         fields:
           - { key: width_m, type: number, unit: m, min: 0.4, max: 6, step: 0.1 }
@@ -1222,7 +1222,7 @@ layers:
         needs: [wood]
         yields: [organic_matter]
         footprint: rect
-        icon: package-open
+        icon: wood-pile
         color: "#7a5c3e"
         defaults: { length_m: 2.5, width_m: 1.5, height_m: 1, rotation_deg: 180 }
         fields:

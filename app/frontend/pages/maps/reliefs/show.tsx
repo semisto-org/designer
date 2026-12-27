@@ -54,6 +54,7 @@ import { useWind } from '@/components/wind/useWind'
 import { localeTag } from '@/lib/locale'
 import { modeForStage, type DesignMode } from '@/map/time/mode'
 import type { StudioHandle, StudioRequest } from '@/relief/elements/ElementStudio'
+import { keepViewForReload, readReloadView } from '@/lib/reloadView'
 
 // The element library and the sheets weigh as much as the editor: fetched on the first use.
 const ElementStudio = lazy(() => import('@/relief/elements/ElementStudio'))
@@ -1143,17 +1144,45 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [presentationToken, presentationRestore, ready, map.id])
 
-  function captureRelief() {
-    const { presentation } = presentationStore.get()
-    const step = presentationStep
-    const c = controller.current
-    if (!presentation || !step || !c || !view) return
-    const relief: ReliefView = { ...(c.cameraView() ?? {}), base: view.base, exaggeration: view.exaggeration, tab }
+  /** The 3D as it is shown now: a presentation step keeps it, and so does a reload. */
+  function reliefView(view: ViewState, camera: ReturnType<ReliefController['cameraView']>): ReliefView {
+    const relief: ReliefView = { ...(camera ?? {}), base: view.base, exaggeration: view.exaggeration, tab }
     if (sun.mode !== 'off') relief.sun = { ...sun, minutes: Math.round(sun.minutes) }
     if (tab === 'night') relief.night = Math.round(coldNight * NIGHT_STEPS) / NIGHT_STEPS
     if (plantCount > 0) relief.year = Math.round(growth.target)
     if (projectOn && sceneView === 'existing') relief.existing = true
     if (view.xray) relief.xray = true
+    return relief
+  }
+
+  // A reload (a new version, F5) comes back to the 3D as it was left.
+  const keptRelief = useRef<ReliefView | null>(null)
+  const looking = useRef<() => ReliefView | null>(() => null)
+  looking.current = () => {
+    const c = controller.current
+    // Reloaded again before the scene was ready: still the view it was coming back to.
+    if (!c || !view || !ready) return keptRelief.current
+    return reliefView(view, c.overviewCamera())
+  }
+  useEffect(() => {
+    keptRelief.current = readReloadView<ReliefView>(`relief:${map.id}`)
+    return keepViewForReload(`relief:${map.id}`, () => looking.current())
+  }, [map.id])
+  useEffect(() => {
+    if (!ready || !keptRelief.current) return
+    const relief = keptRelief.current
+    keptRelief.current = null
+    if (!presenting) applyRelief(relief)
+    // Once, when the scene is there.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready])
+
+  function captureRelief() {
+    const { presentation } = presentationStore.get()
+    const step = presentationStep
+    const c = controller.current
+    if (!presentation || !step || !c || !view) return
+    const relief = reliefView(view, c.cameraView())
     saveSteps(
       presentation.steps.map((s) => (s.id === step.id ? { ...s, view: { ...s.view, relief }, captured: true } : s)),
       () => setCaptureNote(t('presentations.save_failed')),

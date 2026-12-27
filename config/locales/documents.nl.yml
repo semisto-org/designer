@@ -234,7 +234,10 @@ nl:
       edited_anonymous: Bewerkt %{when}
       created: Aangemaakt door %{name} %{when}
       saving: Opslaan…
+      save: Opslaan
+      save_done: "Opgeslagen: het team ziet je wijzigingen."
       saved: Opgeslagen
+      saved_at: Opgeslagen om %{time}
       unsaved: Niet-opgeslagen wijzigingen
       offline: "Geen verbinding: je wijzigingen worden opgeslagen zodra ze terug is."
       read_only: Je kunt dit document lezen. Vraag een bewerker van de kaart om het te wijzigen.

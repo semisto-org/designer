@@ -47,7 +47,7 @@ export function ElementPicker({ onPick, onPickFree, onClose }: {
   }, [onClose])
 
   return (
-    <div className="pointer-events-auto flex h-[70dvh] flex-col rounded-2xl bg-white p-3 shadow-xl ring-1 ring-loam-200 md:h-[min(38rem,74dvh)] md:p-4" role="dialog" aria-label={t('drawing.toolbar.choose')}>
+    <div className="pointer-events-auto flex h-[calc(100dvh-15rem)] flex-col rounded-2xl bg-white p-3 shadow-xl ring-1 ring-loam-200 md:h-[min(43rem,78dvh)] md:p-4" role="dialog" aria-label={t('drawing.toolbar.choose')}>
       <div className="flex items-start justify-between gap-2">
         <h2 className="font-serif text-xl leading-tight text-loam-900 md:text-2xl">{t('drawing.toolbar.choose')}</h2>
         <IconButton size="sm" label={t('common.close')} onClick={onClose}><X /></IconButton>
@@ -56,7 +56,7 @@ export function ElementPicker({ onPick, onPickFree, onClose }: {
       <div className="mb-3 mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
         <Segmented<DesignMode> label={t('design_mode.label')} value={mode} onChange={setMode}
           options={[{ value: 'existing', label: t('design_mode.existing'), tone: 'leaf' }, { value: 'project', label: t('design_mode.project') }]} />
-        <p className="min-w-0 flex-1 basis-56 text-sm text-loam-600">{t(planned ? 'design_mode.picker_project' : 'design_mode.picker_existing')}</p>
+        <p className="hidden min-w-0 flex-1 text-sm text-loam-600 md:block">{t(planned ? 'design_mode.picker_project' : 'design_mode.picker_existing')}</p>
       </div>
 
       <ElementLibrary

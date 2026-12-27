@@ -183,6 +183,11 @@ export const KIND_ZONES: Record<string, [ZoneNumber, ZoneNumber]> = {
   fruit_store: [1, 2],
   playground: [1, 2],
   shed: [1, 3],
+  cold_frame: [1, 2],
+  herb_spiral: [1, 2],
+  nursery_bed: [1, 2],
+  wood_store: [1, 2],
+  sandpit: [1, 2],
   beehive: [2, 4],
   paddock: [2, 4],
 }

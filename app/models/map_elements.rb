@@ -24,7 +24,7 @@ class MapElements
   end
 
   # functions is nil for kinds left out of the functions review (ElementFunctions).
-  Element = Data.define(:kind, :layer, :geometries, :defaults, :fields, :pickable, :functions, :needs, :yields, :links, :receives, :collects, :group) do
+  Element = Data.define(:kind, :layer, :geometries, :defaults, :fields, :pickable, :functions, :needs, :yields, :links, :receives, :collects, :group, :footprint) do
     def field(key) = fields.find { |f| f.key == key.to_s }
   end
 
@@ -55,6 +55,11 @@ class MapElements
     # Lines with a width whose rain can be led to a tank or a pond (a path, a track).
     def collecting_line_kinds
       @collecting_line_kinds ||= elements.values.select(&:collects).map(&:kind).freeze
+    end
+
+    # Points drawn on the plan at their true size (a bench, a yurt, a fire pit).
+    def footprint_kinds
+      elements.values.select(&:footprint).map(&:kind)
     end
 
     def kinds_for(layer)
@@ -112,7 +117,8 @@ class MapElements
               links: spec["links"] == true,
               receives: spec["receives"] == true,
               collects: spec["collects"] == true,
-              group: spec["group"]
+              group: spec["group"],
+              footprint: spec["footprint"]
             )
           end
         end.freeze

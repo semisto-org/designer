@@ -164,6 +164,7 @@ export function ElementLibrary({ mode, used = [], family = null, onFamily, onPic
                 <FamilyHeading title={t(`drawing.families.${open.key}`)} />
                 {/* What to look at outside before drawing it. */}
                 <HandNote tone="leaf" className="mb-2 rotate-0!">{t(`drawing.family_hints.${open.key}`)}</HandNote>
+                {open.key === 'networks' && <p className="mb-2 text-sm text-loam-600">{t('drawing.layers_panel.sensitive')}</p>}
                 <div className="space-y-3">
                   {open.sections.map((s) => (
                     <section key={`${s.layer}.${s.group}`}>
@@ -188,7 +189,7 @@ function FamilyHeading({ title }: { title: string }) {
 function FamilyRow({ label, badge, current, onClick }: { label: string; badge: ReactNode; current: boolean; onClick: () => void }) {
   return (
     <RowButton onClick={onClick} aria-current={current || undefined}
-      className={clsx('min-h-11 items-center! gap-2! px-2 py-1.5 text-sm text-loam-800 md:min-h-9', current && 'md:bg-prune-50 md:font-medium md:text-prune-800')}>
+      className={clsx('min-h-11 items-center! gap-2! px-2 py-1.5 text-sm text-loam-800 md:min-h-8 md:py-1', current && 'md:bg-prune-50 md:font-medium md:text-prune-800')}>
       {badge}
       <span className="min-w-0 flex-1 leading-tight">{label}</span>
     </RowButton>
@@ -207,7 +208,7 @@ function ElementList({ specs, onPick }: { specs: ElementSpec[]; onPick: (spec: E
               <ElementBadge spec={spec} />
               <span className="min-w-0">
                 <span className="block text-sm font-medium text-loam-900">{t(`editor.kinds.${spec.kind}`)}</span>
-                {guide && <span className="line-clamp-2 text-sm text-loam-600">{guide.what}</span>}
+                {guide && <span className="line-clamp-3 text-sm text-loam-600">{guide.what}</span>}
               </span>
             </RowButton>
           </li>

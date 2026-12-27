@@ -260,6 +260,7 @@ class McpTasksDocumentsTest < ActionDispatch::IntegrationTest
     data, error = call_tool(@viewer, "list_documents", { map_id: @map.id })
     refute error
     assert_equal "Les pommiers ont fleuri.", data["documents"].find { _1["title"] == "Journal" }["excerpt"]
+    assert_equal "Michael", data["documents"].find { _1["title"] == "Journal" }["text_edited_by"]
   end
 
   test "get_document gives an image to look at, pages long texts, and says why a file cannot be read" do

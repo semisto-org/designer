@@ -143,7 +143,9 @@ class MapPublicationTest < ActiveSupport::TestCase
     fence = with_feature(@map, layer: "structures", kind: "fence", name: "Clôture", geometry: line).tap { _1.update!(properties: { "fence_type" => "electric", "height_m" => 1, "owner_note" => "x" }) }
     donkey = with_feature(@map, layer: "notes", kind: "scale_figure", name: nil, geometry: point(lng: 4.97)).tap { _1.update!(properties: { "figure" => "donkey" }) }
     pontoon = with_feature(@map, layer: "structures", kind: "pontoon", name: nil, geometry: line).tap { _1.update!(properties: { "width_m" => 1.4, "wood" => "oak", "owner_note" => "x" }) }
+    yurt = with_feature(@map, layer: "structures", kind: "light_dwelling", name: nil, geometry: point(lng: 4.96)).tap { _1.update!(properties: { "dwelling_type" => "yurt", "length_m" => 6, "rotation_deg" => 90, "owner_note" => "x" }) }
     published = publish(options: { "feature_layers" => MapFeature::LAYERS - %w[networks] }).features.index_by { _1["id"] }
+    assert_equal({ "dwelling_type" => "yurt", "length_m" => 6, "rotation_deg" => 90 }, published[yurt.id]["properties"].slice("dwelling_type", "length_m", "rotation_deg", "owner_note"))
     assert_equal({ "width_m" => 1.4, "wood" => "oak" }, published[pontoon.id]["properties"].slice("width_m", "wood", "owner_note"))
     assert_equal({ "fence_type" => "electric", "height_m" => 1 }, published[fence.id]["properties"].slice("fence_type", "height_m", "owner_note"))
     assert_equal "donkey", published[donkey.id]["properties"]["figure"]

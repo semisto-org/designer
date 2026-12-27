@@ -584,15 +584,15 @@ function edging(length: number, height: number): Part[] {
   return range(count).map((i) => box(0, ((i + 0.5) * length) / count, -0.1, 0.05, length / count + 0.03, height + 0.1, WOOD.mid))
 }
 
-/** Young plants in rows, inside an outline (grid metres), around a point. */
-function seedlings(outline: XY[], centre: XY): Part[] {
+/** One piece on every spot of a grid laid inside an outline (grid metres), counted from a point. */
+function laid(outline: XY[], centre: XY, finest: number, piece: (right: number, ahead: number, step: number, k: number) => Part): Part[] {
   const [xs, ys] = [outline.map((p) => p.x), outline.map((p) => p.y)]
   const [west, east, north, south] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]
-  const step = Math.max(0.45, Math.sqrt(((east - west) * (south - north)) / 300))
+  const step = Math.max(finest, Math.sqrt(((east - west) * (south - north)) / 300))
   const parts: Part[] = []
   for (let y = north + step / 2; y < south; y += step) {
     for (let x = west + step / 2; x < east && parts.length < MAX_PARTS; x += step) {
-      if (insideRing(x, y, outline)) parts.push(cone(x - centre.x, centre.y - y, 0, 0.2, 0.2, 0.25 + 0.2 * shuffle(parts.length), parts.length % 2 ? LEAF.light : LEAF.mid))
+      if (insideRing(x, y, outline)) parts.push(piece(x - centre.x, centre.y - y, step, parts.length))
     }
   }
   return parts
@@ -649,7 +649,10 @@ export function furnishings(meta: GridMeta, features: readonly Feature[], partsO
         if (length < 0.05) return
         standing.push({ ...own, id: `${own.id}-${i}`, ...from, heading: headingBetween(from, to), parts: edging(length, kind === 'sandpit' ? 0.25 : 0.2), standing: 'each' })
       })
-      if (kind === 'nursery_bed') standing.push({ ...own, id: `${own.id}-rows`, ...outline[0], heading: 0, parts: seedlings(outline, outline[0]), standing: 'each' })
+      const inside = kind === 'sandpit'
+        ? laid(outline, outline[0], 0.2, (right, ahead, step) => box(right, ahead, -0.1, step * 1.02, step * 1.02, 0.2, '#e0c894'))
+        : laid(outline, outline[0], 0.45, (right, ahead, _step, k) => cone(right, ahead, 0, 0.2, 0.2, 0.25 + 0.2 * shuffle(k), k % 2 ? LEAF.light : LEAF.mid))
+      standing.push({ ...own, id: `${own.id}-inside`, ...outline[0], heading: 0, parts: inside, standing: 'each' })
     }
   }
   return standing

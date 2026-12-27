@@ -35,6 +35,36 @@ class MapElementsTest < ActiveSupport::TestCase
     end
   end
 
+  test "every element one can pick is in exactly one family of the library, and says what it is for in both languages" do
+    families = MapElements.catalog["families"]
+    sources = families.flat_map { _1["from"] }
+    MapElements.elements.each_value.select(&:pickable).each do |element|
+      homes = sources.count { |source| source == element.layer || source == "#{element.layer}.#{element.group}" }
+      assert_equal 1, homes, "#{element.kind} is in #{homes} families"
+      %i[fr nl].each do |locale|
+        assert I18n.exists?("element_guides.#{element.layer}.#{element.kind}.what", locale), "#{locale}: nothing says what #{element.kind} is for"
+      end
+    end
+    families.each do |family|
+      %w[families family_hints].each { |area| %i[fr nl].each { |locale| assert I18n.exists?("drawing.#{area}.#{family["key"]}", locale), "#{locale}: #{area}.#{family["key"]}" } }
+    end
+  end
+
+  test "an element drawn at its size has the fields that give it, and the side it faces" do
+    kinds = MapElements.footprint_kinds
+    assert_includes kinds, "bench"
+    kinds.each do |kind|
+      element = MapElements.find(kind)
+      assert_equal %w[Point], element.geometries, kind
+      sizes = element.footprint == "disc" ? %w[diameter_m] : %w[length_m width_m rotation_deg]
+      sizes.each { |key| assert element.field(key) && element.defaults[key], "#{kind} has no #{key}" }
+    end
+    bench = ->(props) { feature(layer: "structures", kind: "bench", geometry: { "type" => "Point", "coordinates" => [ 4.9, 50.34 ] }, properties: props) }
+    assert bench.({ "bench_type" => "log", "rotation_deg" => 90 }).valid?
+    assert_not bench.({ "rotation_deg" => 400 }).valid?
+    assert_not bench.({ "bench_type" => "throne" }).valid?
+  end
+
   test "a building's roof for the 3D view: shape, gutters, ridge and side, the old « En pente » still valid" do
     house = { "type" => "Polygon", "coordinates" => [ [ [ 4.9, 50.34 ], [ 4.9002, 50.34 ], [ 4.9002, 50.3401 ], [ 4.9, 50.3401 ], [ 4.9, 50.34 ] ] ] }
     building = ->(props) { maps(:ahinvaux).features.new(layer: "existing", kind: "building", geometry: house, properties: props) }

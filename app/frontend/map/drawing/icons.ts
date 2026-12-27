@@ -76,10 +76,9 @@ import { __iconData as disc3 } from 'lucide-react/dist/esm/icons/disc-3.mjs'
 import { __iconData as birdhouse } from 'lucide-react/dist/esm/icons/birdhouse.mjs'
 import { __iconData as bug } from 'lucide-react/dist/esm/icons/bug.mjs'
 import { __iconData as bird } from 'lucide-react/dist/esm/icons/bird.mjs'
-import { __iconData as packageOpen } from 'lucide-react/dist/esm/icons/package-open.mjs'
 import { __iconData as glassWater } from 'lucide-react/dist/esm/icons/glass-water.mjs'
 import { __iconData as wheat } from 'lucide-react/dist/esm/icons/wheat.mjs'
-import { __iconData as gem } from 'lucide-react/dist/esm/icons/gem.mjs'
+import { __iconData as stone } from 'lucide-react/dist/esm/icons/stone.mjs'
 import { __iconData as milestone } from 'lucide-react/dist/esm/icons/milestone.mjs'
 import { __iconData as bridge } from 'lucide-react/dist/esm/icons/bridge.mjs'
 import { __iconData as bike } from 'lucide-react/dist/esm/icons/bike.mjs'
@@ -107,6 +106,7 @@ const pontoon: LucideIconData = {
 const own = (name: string, paths: string[]): LucideIconData => ({ name, size: 24, node: paths.map((d, i) => ['path', { d, key: `${name}-${i}` }]) })
 const stairs = own('stairs', ['M3 20h4.5v-4H12v-4h4.5V8H21V4'])
 const bench = own('bench', ['M3 6h18', 'M3 10h18', 'M2 14h20', 'M5 6v8', 'M19 6v8', 'M5 14v5', 'M19 14v5'])
+const woodPile = own('wood-pile', ['M8.5 8a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0', 'M4.5 15.5a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0', 'M12.5 15.5a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0', 'M2 21h20'])
 const swing = own('swing', ['M4 4h16', 'M4 4 2 21', 'M20 4l2 17', 'M9 4v11', 'M15 4v11', 'M7.5 15h9'])
 
 const ICON_DATA: Record<string, LucideIconData> = {
@@ -128,10 +128,10 @@ const ICON_DATA: Record<string, LucideIconData> = {
   'birdhouse': birdhouse,
   'bug': bug,
   'bird': bird,
-  'package-open': packageOpen,
   'glass-water': glassWater,
   'wheat': wheat,
-  'gem': gem,
+  'stone': stone,
+  'wood-pile': woodPile,
   'milestone': milestone,
   'bridge': bridge,
   'bike': bike,

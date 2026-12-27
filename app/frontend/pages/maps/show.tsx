@@ -11,6 +11,7 @@ import { Flash } from '@/components/ui/Flash'
 import { IconButton } from '@/components/ui/IconButton'
 import { api, ApiError } from '@/lib/api'
 import { t } from '@/lib/i18n'
+import { keepViewForReload, parseCamera, readReloadView, type MapCamera } from '@/lib/reloadView'
 import { rebasePatch } from '@/map/editor/rebasePatch'
 import { useMediaQuery } from '@/lib/useMediaQuery'
 import { MapView } from '@/map/MapView'
@@ -63,9 +64,16 @@ type Props = {
   offerBuilder?: boolean; timeEntries?: boolean
 }
 
+/** What a reload brings back: the framing, the open panel and the selected element. */
+type EditorView = { camera: MapCamera; panel: string | null; featureId: number | null }
+const editorViewName = (mapId: number) => `map:${mapId}`
+// These panels frame their own rings as they open: brought back, they would move the map again.
+const REFRAMING_PANELS = new Set(['sectors', 'zones'])
+
 /** The map editor: full-screen map, panel rail, inspector of the selection. */
 export default function MapShow(props: Props) {
   const [map, setMap] = useState(props.map)
+  const [kept] = useState(() => readReloadView<EditorView>(editorViewName(props.map.id)))
   // Pinned to the viewport and clipped, never scrollable: a find in page (Ctrl+F),
   // a focus or a scrollIntoView inside a panel used to scroll the whole page,
   // lifting the editor and leaving an empty band at the bottom.
@@ -95,9 +103,10 @@ export default function MapShow(props: Props) {
             center={map.center ?? map.region.center}
             zoom={map.zoom ?? (map.center ? 17 : map.region.defaultZoom)}
             bbox={map.bbox}
+            camera={parseCamera(kept?.camera)}
             scalePosition="bottom-right"
           >
-            <EditorShell {...props} map={map} setMap={setMap} />
+            <EditorShell {...props} map={map} setMap={setMap} kept={kept} />
           </MapView>
         </div>
       </div>
@@ -132,11 +141,11 @@ function featureFromUrl(features: MapFeature[]): MapFeature | null {
   return features.find((f) => f.properties.id === id) ?? null
 }
 
-function EditorShell({ map, setMap, layers, features: initial, mapEntitlements, variants = [], offerBuilder = false }: Props & { setMap: (m: MapData) => void }) {
+function EditorShell({ map, setMap, layers, features: initial, mapEntitlements, variants = [], offerBuilder = false, kept }: Props & { setMap: (m: MapData) => void; kept: Partial<EditorView> | null }) {
   const instance = useMapInstance() as MapLibreMap
   const [features, setFeatures] = useState<MapFeature[]>(initial)
   const [arrival] = useState(() => featureFromUrl(initial))
-  const [selectedId, setSelectedId] = useState<number | null>(arrival?.properties.id ?? null)
+  const [selectedId, setSelectedId] = useState<number | null>(() => (arrival ?? initial.find((f) => f.properties.id === kept?.featureId))?.properties.id ?? null)
   const [selection, setSelection] = useState<number[]>([])
   const [multiSelect, setMultiSelect] = useState(false)
   // The time strip (map/time): the moment is remembered per map and read by
@@ -151,7 +160,21 @@ function EditorShell({ map, setMap, layers, features: initial, mapEntitlements, 
   // « Existant » or « Projet » (map/time/mode): what the map shows today and what one draws.
   const mode = time.mapId === map.id ? time.mode : modeForStage(map.stage)
   // `?panel=palette` opens a panel on arrival (links from the « Tâches » view).
-  const [activePanel, setActivePanel] = useState<string | null>(() => panelToOpen(panelFromUrl(), map.hidesDesignSteps) ?? (map.boundary ? null : 'terrain'))
+  const [activePanel, setActivePanel] = useState<string | null>(() => (
+    panelToOpen(panelFromUrl(), map.hidesDesignSteps)
+      ?? (kept ? panelToOpen(kept.panel ?? null, map.hidesDesignSteps) : map.boundary ? null : 'terrain')
+  ))
+  // A reload (a new version, F5) comes back to this framing, panel and element.
+  const lookedAt = useRef({ panel: activePanel, featureId: selectedId })
+  lookedAt.current = { panel: activePanel, featureId: selectedId }
+  useEffect(() => keepViewForReload<EditorView>(editorViewName(map.id), () => {
+    const { panel, featureId } = lookedAt.current
+    return {
+      camera: { center: instance.getCenter().toArray(), zoom: instance.getZoom(), bearing: instance.getBearing(), pitch: instance.getPitch() },
+      panel: panel && REFRAMING_PANELS.has(panel) ? null : panel,
+      featureId,
+    }
+  }), [instance, map.id])
   // A guide's « Ouvrir le panneau… » button asks for a panel (components/help/actions).
   useEffect(() => {
     const onOpen = (event: Event) => {

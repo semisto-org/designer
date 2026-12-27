@@ -18,7 +18,7 @@ module Mcp
 
       def perform(map_id:, tag: nil, kind: nil)
         map = find_map!(map_id)
-        scope = map.documents.newest_first.includes(:uploaded_by, file_attachment: :blob)
+        scope = map.documents.newest_first.includes(:uploaded_by, :content_edited_by, file_attachment: :blob)
         scope = scope.tagged(tag) if tag
         documents = scope.to_a
         documents = documents.select { _1.kind == kind } if kind
