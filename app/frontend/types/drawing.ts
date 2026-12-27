@@ -34,6 +34,8 @@ export type ElementSpec = {
   fill?: ElementFillStyle
   /** Property holding a crown diameter in meters (drawn at true size). */
   crown?: string
+  /** A point drawn on the plan at its true size (map/drawing/footprint.ts). */
+  footprint?: 'rect' | 'disc'
   defaults: Record<string, unknown>
   fields: ElementField[]
   computed: string[]
@@ -54,6 +56,14 @@ export type ElementSpec = {
   functions?: string[]
   needs?: string[]
   yields?: string[]
+}
+
+/** A family of the library, by what one wants to do: its elements under the headings of their groups. */
+export type ElementFamily = {
+  key: string
+  icon: string
+  color: string
+  sections: { layer: FeatureLayer; group: string | null; specs: ElementSpec[] }[]
 }
 
 export type ElementLayer = { layer: FeatureLayer; color: string; groups: string[]; elements: ElementSpec[] }

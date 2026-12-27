@@ -46,6 +46,7 @@ import {
 import { withoutSteps } from './steps.ts'
 import { fenceRuns } from './fences.ts'
 import { figureSpots } from './figures.ts'
+import { furnishings } from './furnishings.ts'
 import { onPontoon, pontoons, type Pontoon } from './pontoons.ts'
 import { daylightWindow, shadowMask, sunHours, sunPosition, zonedTime, type SunPosition } from './sun.ts'
 import type { LandcoverClassData, SoilModel, TerrainGridData } from '@/types/relief'
@@ -1420,8 +1421,9 @@ export class ReliefController {
   }
 
   /**
-   * The fences drawn on the map (and paddocks that name theirs), and the
-   * silhouettes set down for scale, on the shown relief.
+   * The fences drawn on the map (and paddocks that name theirs), the
+   * silhouettes set down for scale and the library's elements (benches,
+   * steps, a yurt…), on the shown relief.
    */
   private layoutFences() {
     if (!this.scene || !this.full) return
@@ -1431,12 +1433,14 @@ export class ReliefController {
     this.scene.setFences(fenceRuns(this.meta, features), groundAt)
     const placed = pontoons(this.meta, features).map((pontoon) => ({ pontoon, level: this.pontoonLevel(pontoon, groundAt) }))
     this.scene.setPontoons(placed, groundAt)
-    // Someone set down on a pontoon stands on its boards.
-    this.scene.setFigures(figureSpots(this.meta, features), (x, y) => {
+    // What is set down on a pontoon, someone or a bench, stands on its boards.
+    const standingAt = (x: number, y: number) => {
       const under = placed.find(({ pontoon }) => onPontoon(pontoon, x, y))
       const ground = groundAt(x, y)
       return under ? Math.max(ground, under.level + under.pontoon.rise / (this.view.exaggeration || 1)) : ground
-    })
+    }
+    this.scene.setFigures(figureSpots(this.meta, features), standingAt)
+    this.scene.setFurnishings(furnishings(this.meta, features), standingAt)
     this.scene.showFences(this.view.features)
   }
 
@@ -1455,6 +1459,11 @@ export class ReliefController {
   /** The map element (its id) of the silhouette under a pointer, or null. */
   figureAt(event: { clientX: number; clientY: number }): number | null {
     return this.scene?.pickFigure(event) ?? null
+  }
+
+  /** The map element (its id) standing under a pointer (a bench, a yurt…), or null. */
+  furnishingAt(event: { clientX: number; clientY: number }): number | null {
+    return this.scene?.pickFurnishing(event) ?? null
   }
 
   /** Trees, people, fences and buildings see-through, to read what stands behind. */

@@ -4,6 +4,8 @@ import { ensureLabelBackground, markerLabel, PAPER_LABEL_IMAGE } from '@/map/lay
 import { measure } from '@/map/editor/measure'
 import { stackFeatureLayers } from '@/map/layers/stack'
 import { BUBBLE_KIND, TRACING_FACTOR } from '@/map/tracing/sheets'
+import { elementFor } from '@/map/drawing/catalog'
+import { footprintOf, footprintPolygon } from '@/map/drawing/footprint'
 import { pontoonGeometry } from '@/map/drawing/pontoonShape'
 import { displayGeometry, isRounded, isZoneKind, ZONE_FILL_OPACITY, ZONE_KINDS, zoneMeasureText } from '@/map/zones/zones'
 import { installInk, withoutStrokes } from '@/map/ink/layer'
@@ -137,11 +139,27 @@ function withoutSectors(data: MapFeatureCollection): MapFeatureCollection {
   return { ...data, features: data.features.filter((f) => !OWN_PANEL_KINDS.includes(f.properties?.kind as string)) }
 }
 
+/**
+ * A point element with a size (a bench, a yurt, a fire pit) also shows the
+ * ground it covers: the same element once more as an outline under its
+ * badge, so a click or a selection on either is the same. Without its name,
+ * written beside the badge only.
+ */
+function withFootprints(data: MapFeatureCollection): MapFeatureCollection {
+  const outlines = data.features.flatMap((f) => {
+    const spec = f.geometry.type === 'Point' ? elementFor(f.properties?.kind) : null
+    if (!spec?.footprint || f.geometry.type !== 'Point') return []
+    const geometry = footprintPolygon(f.geometry.coordinates, footprintOf(spec.footprint, f.properties, spec.defaults))
+    return [{ ...f, geometry, properties: { ...f.properties, name: null } }]
+  })
+  return outlines.length ? { ...data, features: [...outlines, ...data.features] } : data
+}
+
 /** Adds (once) the GeoJSON source and the fill/line/point layers for features. */
 export function installFeatureLayers(map: MapLibreMap, data: MapFeatureCollection) {
   ensureLabelBackground(map)
   const all = data
-  data = withoutStrokes(withDrawnShapes(withoutSectors(data)))
+  data = withoutStrokes(withFootprints(withDrawnShapes(withoutSectors(data))))
   if (map.getSource(FEATURES_SOURCE)) {
     ;(map.getSource(FEATURES_SOURCE) as GeoJSONSource).setData(data)
     installInk(map, all)

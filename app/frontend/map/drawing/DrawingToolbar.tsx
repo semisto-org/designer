@@ -12,7 +12,8 @@ import { isTextTarget } from '@/map/editor/history'
 import { measure } from '@/map/editor/measure'
 import { drawShapeFor, storedProperties } from '@/map/drawing/catalog'
 import { contourLineProperty, reliefReady, traceContour, type ContourLineProperty } from '@/map/drawing/contour'
-import { ElementPicker, rememberRecent } from '@/map/drawing/ElementPicker'
+import { ElementPicker } from '@/map/drawing/ElementPicker'
+import { rememberRecent } from '@/map/drawing/recent'
 import { MeasureTool, measureProperties } from '@/map/drawing/MeasureTool'
 import { deleteTargets, isDeleteShortcut } from '@/map/drawing/deleteShortcut'
 import { isMoveShortcut, moveTarget } from '@/map/drawing/moveShortcut'
@@ -127,6 +128,8 @@ export default function DrawingToolbar() {
   const [contourMode, setContourMode] = useState(false)
   // The shape chosen in the bar, for an element with several (a pontoon: walkway, platform, deck).
   const [form, setForm] = useState<ElementForm | null>(null)
+  // The name of a plain marker being set down, for what the library does not have.
+  const [freeName, setFreeName] = useState<string | null>(null)
   const chosenForm = useRef<ElementForm | null>(null)
   const formChanged = useRef(false)
   const [tracing, setTracing] = useState(false)
@@ -204,6 +207,24 @@ export default function DrawingToolbar() {
         ? { label: t('drawing.edit.extend'), run: () => startShapeEdit(feature.properties.id, 'inspector', 'extend') }
         : undefined
       latest.current.notify(created ?? t(planned ? 'scenario.picker.created' : 'drawing.toolbar.created', { kind: t(`editor.kinds.${spec.kind}`) }), 'info', extend)
+    } catch (error) {
+      latest.current.notify((error as Error).message, 'error')
+    }
+  }
+
+  /** What the library does not have: a plain marker with the name typed, on the land or in the project. */
+  async function drawFree(name: string, planned: boolean) {
+    setFreeName(name)
+    const geometry = await latest.current.draw('point')
+    setFreeName(null)
+    if (drawingStore.get().tool === 'draw') drawingStore.set({ tool: null })
+    if (!geometry) return
+    const layer = planned ? 'structures' : 'existing'
+    revealForDrawing(layer)
+    try {
+      const feature = await latest.current.createFeature({ layer, kind: 'point', geometry, name: name.slice(0, 120), properties: planned ? { planned: true } : {} })
+      latest.current.select(feature.properties.id)
+      latest.current.notify(t(planned ? 'scenario.picker.created' : 'drawing.toolbar.created', { kind: name }))
     } catch (error) {
       latest.current.notify((error as Error).message, 'error')
     }
@@ -391,9 +412,14 @@ export default function DrawingToolbar() {
 
       {tool && (
         // The picker keeps its width even when the side cards leave a narrow middle: it opens over them, on demand.
-        <ZoneCard id="drawing-tool" zone="top" priority={PRIORITY.activeTool} passThrough className="w-full md:w-[30rem] md:max-w-none">
-          {tool === 'draw' && !drawingSpec && (
-            <ElementPicker onPick={(spec, planned) => void drawElement(spec, planned)} onClose={close} />
+        <ZoneCard id="drawing-tool" zone="top" priority={PRIORITY.activeTool} passThrough className={clsx('w-full md:max-w-none', tool === 'draw' && !drawingSpec && freeName == null ? 'md:w-[46rem]' : 'md:w-[30rem]')}>
+          {tool === 'draw' && !drawingSpec && freeName == null && (
+            <ElementPicker onPick={(spec, planned) => void drawElement(spec, planned)} onPickFree={(name, planned) => void drawFree(name, planned)} onClose={close} />
+          )}
+          {tool === 'draw' && freeName != null && (
+            <HintBar text={t('drawing.toolbar.hint_point', { kind: freeName })}>
+              <Button size="sm" variant="ghost" className="text-white hover:bg-white/10" onClick={() => editor.cancelDraw()}>{t('drawing.toolbar.cancel')}</Button>
+            </HintBar>
           )}
           {tool === 'draw' && drawingSpec && (
             <HintBar
