@@ -394,7 +394,7 @@ export const ChatComposer = forwardRef<ChatComposerHandle, {
         </div>
       )}
 
-      {formatting && !host.withClient && voice.state === 'idle' && (
+      {formatting && voice.state === 'idle' && (
         <div role="toolbar" aria-label={t('collab.chat.format.title')} className="mt-2 flex items-center gap-0.5 rounded-xl bg-loam-50 p-0.5 ring-1 ring-loam-200">
           {MARKS.map(({ sign, icon: Mark, label, key }) => (
             <IconButton key={sign} size="sm" label={key ? `${t(label)} (${SHORTCUT}${key.toUpperCase()})` : t(label)} onMouseDown={keepFocus} onClick={() => applyFormat((current) => toggleMark(current, sign))}><Mark /></IconButton>
@@ -407,11 +407,9 @@ export const ChatComposer = forwardRef<ChatComposerHandle, {
       )}
 
       <div className={clsx('mt-2 flex items-center gap-1', voice.state !== 'idle' && 'hidden')}>
-        {!host.withClient && (
-          <ComposerTip title={t('collab.chat.format.title')} text={t('collab.chat.format.tip')}>
-            <IconButton size="sm" label={t('collab.chat.format.title')} title={undefined} pressed={formatting} aria-expanded={formatting} onMouseDown={keepFocus} onClick={toggleFormatBar}><Type /></IconButton>
-          </ComposerTip>
-        )}
+        <ComposerTip title={t('collab.chat.format.title')} text={t('collab.chat.format.tip')}>
+          <IconButton size="sm" label={t('collab.chat.format.title')} title={undefined} pressed={formatting} aria-expanded={formatting} onMouseDown={keepFocus} onClick={toggleFormatBar}><Type /></IconButton>
+        </ComposerTip>
         {!editOnly && mapId != null && (
           <>
             <ComposerTip title={t('collab.chat.pin_here')} text={t('collab.chat.pin_here_tip')}>
@@ -444,7 +442,7 @@ export const ChatComposer = forwardRef<ChatComposerHandle, {
             )}
           </>
         )}
-        {!editOnly && !host.withClient && canRecord() && (
+        {!editOnly && canRecord() && (
           <ComposerTip title={t('collab.chat.voice.record')} text={t('collab.chat.voice.tip', { minutes: MAX_SECONDS / 60 })}>
             <IconButton size="sm" label={t('collab.chat.voice.record')} title={undefined} onClick={() => void voice.start()} disabled={busy}><Mic /></IconButton>
           </ComposerTip>

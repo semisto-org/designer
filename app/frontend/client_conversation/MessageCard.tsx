@@ -1,9 +1,12 @@
 import clsx from 'clsx'
-import { MapPin, Play } from 'lucide-react'
+import { CornerDownRight, MapPin, Play } from 'lucide-react'
 import { formatDateTime } from '@/collab/time'
 import { shortWhen } from '@/collab/messages/when'
 import { tokenizeChat } from '@/collab/chat/cite'
+import { FormattedText } from '@/collab/chat/FormattedText'
+import { VoicePlayer } from '@/collab/chat/VoicePlayer'
 import { ChipButton } from '@/components/ui/ChipButton'
+import { toast } from '@/components/ui/toast'
 import { DocumentIcon } from '@/documents/DocumentIcon'
 import { t } from '@/lib/i18n'
 import { formatBytes } from '@/map/photos/format'
@@ -11,14 +14,19 @@ import type { DocumentKind } from '@/types/documents'
 import type { ClientPageMessage } from './types'
 
 /** One message on the client's page: theirs on the right, the others' on the left with a name. */
-export function MessageCard({ message, place, highlighted, onShowPlace }: {
+export function MessageCard({ message, place, highlighted, onShowPlace, onShowReplied, onReply }: {
   message: ClientPageMessage
   /** The number of its spot on the sketch. */
   place: number | null
   highlighted: boolean
   onShowPlace: () => void
+  /** Goes to the message it answers. */
+  onShowReplied: (id: number) => void
+  /** Absent once the conversation is closed. */
+  onReply?: () => void
 }) {
   const mine = message.side === 'me'
+  const replied = message.replyTo
   return (
     <article className={clsx('flex flex-col', mine ? 'items-end' : 'items-start')}>
       <p className="mb-1 px-1 text-sm text-loam-600">
@@ -27,13 +35,27 @@ export function MessageCard({ message, place, highlighted, onShowPlace }: {
         {message.edited && ` · ${t('messages.client.page.edited')}`}
       </p>
       <div className={clsx('max-w-[88%] space-y-2.5 rounded-2xl px-4 py-3 ring-1 transition-shadow duration-500', mine ? 'rounded-tr-md bg-leaf-50 ring-leaf-200' : 'rounded-tl-md bg-white ring-loam-200', highlighted && 'ring-4 ring-humus-300')}>
-        {message.body && (
-          <p className="whitespace-pre-wrap break-words text-loam-900">
-            {tokenizeChat(message.body, [], []).map((token, i) => (token.kind === 'link'
-              ? <a key={i} href={token.value} target="_blank" rel="noopener noreferrer nofollow ugc" className="text-prune-700 underline underline-offset-2">{token.value}</a>
-              : token.value))}
-          </p>
+        {replied && (
+          // design-lint-ok: the quoted message is the way back to it, drawn as a quote
+          <button
+            type="button"
+            disabled={!replied.id}
+            title={replied.id ? t('messages.client.page.reply_show') : undefined}
+            onClick={() => { if (replied.id) onShowReplied(replied.id) }}
+            className="block w-full border-l-2 border-humus-400 pl-3 text-left text-sm text-loam-600 enabled:hover:text-loam-900"
+          >
+            {replied.id && <span className="block font-medium">{replied.author ? t('messages.client.page.reply_to', { name: replied.author }) : t('messages.client.page.reply_to_me')}</span>}
+            <span className="line-clamp-2 break-words">{replied.excerpt}</span>
+          </button>
         )}
+        {message.body && (
+          <FormattedText className="text-loam-900" body={message.body} render={(text) => (
+            tokenizeChat(text, [], []).map((token, i) => (token.kind === 'link'
+              ? <a key={i} href={token.value} target="_blank" rel="noopener noreferrer nofollow ugc" className="text-prune-700 underline underline-offset-2">{token.value}</a>
+              : token.value))
+          )} />
+        )}
+        {message.voice && <VoicePlayer voice={message.voice} onError={() => toast(t('collab.chat.voice.unplayable'), { tone: 'error' })} />}
         {message.photo && (
           <a
             href={message.photo.url}
@@ -57,7 +79,10 @@ export function MessageCard({ message, place, highlighted, onShowPlace }: {
         )}
         {place != null && <ChipButton tone="humus" icon={<MapPin />} onClick={onShowPlace}>{t('messages.client.page.place', { number: place })}</ChipButton>}
       </div>
-      {mine && message.applause > 0 && <p className="mt-1 px-1 text-sm text-leaf-800">{t('messages.client.page.applause')}</p>}
+      <div className="mt-1 flex flex-wrap items-center gap-x-3 px-1 text-sm text-leaf-800">
+        {mine && message.applause > 0 && t('messages.client.page.applause')}
+        {onReply && <ChipButton icon={<CornerDownRight aria-hidden />} onClick={onReply} className="!bg-transparent !px-1 !text-loam-600 !ring-0 hover:!text-loam-900">{t('messages.client.page.reply')}</ChipButton>}
+      </div>
     </article>
   )
 }

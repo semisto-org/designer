@@ -112,7 +112,7 @@ export function Conversation({ room, header, shown = true, focusId, onFocused, c
             />
             {box === undefined && <div className="border-t border-loam-100 p-3">
               {open
-                ? <ChatComposer ref={threadComposer} members={room.thread?.members ?? []} busy={room.busy} autoFocus={wide} placeholder={t('collab.chat.thread.placeholder')} onSubmit={(draft) => room.post(draft, threadId)} />
+                ? <ChatComposer ref={threadComposer} members={room.thread?.members ?? []} busy={room.busy} autoFocus={wide} placeholder={host.threadPlaceholder ?? t('collab.chat.thread.placeholder')} onSubmit={(draft) => room.post(draft, threadId)} />
                 : <Closed>{closedNotice}</Closed>}
             </div>}
           </section>

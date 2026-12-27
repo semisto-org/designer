@@ -95,6 +95,7 @@ Rails.application.routes.draw do
           post :read
           patch :subscribe
         end
+        get :voice, on: :member
         resource :applause, only: %i[create destroy], controller: "client_messages/applauses"
       end
       resources :client_guests, only: %i[index create destroy]
@@ -116,6 +117,7 @@ Rails.application.routes.draw do
     get "messages", action: :messages, as: :client_conversation_messages, defaults: { format: :json }
     post "messages", action: :create
     post "read", action: :read, as: :client_conversation_read
+    get "voices/:id", action: :voice, as: :client_conversation_voice
     get "photos/:id", action: :photo, as: :client_conversation_photo
     get "documents/:id", action: :document, as: :client_conversation_document
   end

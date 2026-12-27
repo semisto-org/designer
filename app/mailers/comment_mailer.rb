@@ -59,7 +59,7 @@ class CommentMailer < ApplicationMailer
 
   def client_digest(channel, user, message_ids)
     @map = channel.map
-    @comments = channel.messages.visible.where(id: message_ids).chronological.includes(:author, :client_guest).to_a
+    @comments = channel.messages.visible.where(id: message_ids).chronological.includes(:author, :client_guest, parent: %i[author client_guest map_photo map_document]).to_a
     return if @comments.empty?
     @url = messages_client_url(@map)
     show_place(@map)

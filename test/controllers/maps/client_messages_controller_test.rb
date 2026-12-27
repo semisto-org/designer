@@ -45,6 +45,38 @@ class Maps::ClientMessagesControllerTest < ActionDispatch::IntegrationTest
     assert_no_emails { perform_enqueued_jobs { ClientDeliveryJob.perform_later(guest.client_channel) } }
   end
 
+  test "answers the client in a thread and speaks; the e-mail says what it answers" do
+    guest = invite_client(@map)
+    asked = guest.client_channel.messages.create!(client_guest: guest, body: "On garde le vieux pommier ?")
+    sign_in_as @chris
+    assert_emails 1 do
+      perform_enqueued_jobs(only: [ ClientDeliveryJob, ActionMailer::MailDeliveryJob ]) do
+        post @base, params: { comment: { parent_id: asked.id, voice: fixture_file_upload("voice.webm", "video/webm") } }
+      end
+    end
+    assert_response :created
+    assert_equal [ asked.id, 2 ], [ json["parentId"], json["voice"]["seconds"] ]
+    sound = json["voice"]["url"]
+    get sound
+    assert_response :redirect
+    mail = CGI.unescapeHTML(ActionMailer::Base.deliveries.last.html_part.body.decoded)
+    assert_match "en réponse à Claire Dumont : « On garde le vieux pommier ? »", mail
+    assert_match "Message vocal (0:02)", mail
+
+    # Answered, a deleted message keeps its place.
+    asked.soft_delete!
+    get @base, as: :json
+    assert_equal true, json["threads"]
+    assert_equal [ true, nil ], json["comments"].map { _1["deleted"] }
+
+    # Not another project's message, and not for a reader of the map.
+    write "Ailleurs", parent_id: 0
+    assert_response :unprocessable_entity
+    sign_in_as users(:alice)
+    get sound
+    assert_response :not_found
+  end
+
   test "a first message written with the invitation leaves by e-mail" do
     sign_in_as @chris
     path = "/maps/#{@map.id}/client_guests"

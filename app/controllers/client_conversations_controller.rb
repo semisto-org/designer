@@ -1,10 +1,11 @@
 # The page of a project's client (ClientGuest): GET /conversation/:token, no
-# account, never indexed. They read what the team wrote, answer, show a spot
-# of their land and send a photo. The token is the permission: every file is
+# account, never indexed. They read and hear what the team said, answer, show
+# a spot of their land and send a photo or their voice. The token is the permission: every file is
 # checked against it, and only files joined to a message of this very
 # conversation are served.
 class ClientConversationsController < ApplicationController
   include ServesMapDocuments
+  include VoicedMessages
 
   allow_unauthenticated_access
   before_action { response.set_header("X-Robots-Tag", "noindex, nofollow") }
@@ -34,7 +35,10 @@ class ClientConversationsController < ApplicationController
     attrs = params.require(:message).permit(:body, :lng, :lat, :file)
     location = [ attrs[:lng], attrs[:lat] ] if attrs[:lng].present? && attrs[:lat].present?
     file = attrs[:file] if attrs[:file].is_a?(ActionDispatch::Http::UploadedFile)
-    message = Clients::Post.new(guest, body: attrs[:body], file:, location:).call
+    parent = guest.client_channel.messages.visible.find_by(id: params[:message][:parent_id]) if params[:message][:parent_id].present?
+    voice = read_voice(params[:message][:voice]) if params[:message][:voice].present?
+    return refuse_voice if params[:message][:voice].present? && voice.nil?
+    message = Clients::Post.new(guest, body: attrs[:body], file:, location:, voice:, parent:).call
     guest.update_column(:last_read_at, Time.current)
     render json: conversation.message(message), status: :created
   rescue Clients::Post::FileRefused => error
@@ -54,6 +58,11 @@ class ClientConversationsController < ApplicationController
   def update
     guest.update!(emails: ActiveModel::Type::Boolean.new.cast(params[:emails]))
     render json: { emails: guest.emails }
+  end
+
+  # The sound of a spoken message.
+  def voice
+    serve_voice(guest.client_channel.messages.visible.find(params[:id]))
   end
 
   def photo

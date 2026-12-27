@@ -60,7 +60,7 @@ export function VoicePlayer({ voice, onError }: { voice: NonNullable<CommentData
 
   const label = playing ? t('collab.chat.voice.pause') : t('collab.chat.voice.play', { time: clock(voice.seconds) })
   return (
-    <div className="mt-1.5 flex w-full max-w-sm items-center gap-3 rounded-xl bg-loam-50 p-2 ring-1 ring-loam-200">
+    <div className="mt-1.5 flex w-96 max-w-full items-center gap-3 rounded-xl bg-loam-50 p-2 ring-1 ring-loam-200">
       <audio
         ref={audio}
         src={voice.url}

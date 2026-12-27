@@ -15,6 +15,8 @@ class ClientChannel < ApplicationRecord
   MAX_GUESTS = 8
 
   belongs_to :map
+  # Its messages go in one statement: what was spoken goes first.
+  before_destroy -> { messages.with_attached_voice.where.not(voice_seconds: nil).find_each(&:erase_voice) }, prepend: true
   # The messages first: they point at the guests who wrote them.
   has_many :messages, class_name: "ClientMessage", dependent: :delete_all
   has_many :guests, class_name: "ClientGuest", dependent: :delete_all

@@ -40,6 +40,7 @@ function useRemoteHost(room: RoomSummary, context: ProjectContextData | null, ov
     citables: client ? [] : context?.citables ?? [],
     withClient: !!client,
     placeholder: client ? t('messages.client.placeholder', { names: people }) : mapId == null ? t('messages.channel.placeholder', { name: room.name }) : t('messages.project.placeholder'),
+    threadPlaceholder: client ? t('messages.client.thread_placeholder', { names: people }) : undefined,
     hint: t(client ? 'messages.client.hint' : mapId == null ? 'messages.channel.hint' : 'collab.chat.hint'),
     notify,
     showFeature: (id) => window.location.assign(`/maps/${mapId}?discussion=MapFeature:${id}`),

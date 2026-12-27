@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_26_233000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_27_103000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -327,12 +327,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_233000) do
     t.datetime "deleted_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "parent_id"
+    t.integer "voice_seconds"
+    t.integer "voice_peaks", default: [], null: false, array: true
     t.index ["author_id"], name: "index_client_messages_on_author_id"
     t.index ["client_channel_id", "created_at"], name: "index_client_messages_on_client_channel_id_and_created_at"
     t.index ["client_channel_id", "email_message_id"], name: "index_client_messages_on_email", unique: true, where: "(email_message_id IS NOT NULL)"
     t.index ["client_guest_id"], name: "index_client_messages_on_client_guest_id"
     t.index ["map_document_id"], name: "index_client_messages_on_map_document_id"
     t.index ["map_photo_id"], name: "index_client_messages_on_map_photo_id"
+    t.index ["parent_id"], name: "index_client_messages_on_parent_id", where: "(parent_id IS NOT NULL)"
     t.check_constraint "num_nonnulls(author_id, client_guest_id) = 1", name: "client_messages_one_author"
   end
 
@@ -2537,6 +2541,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_233000) do
   add_foreign_key "client_guests", "users", column: "invited_by_id", on_delete: :nullify
   add_foreign_key "client_messages", "client_channels", on_delete: :cascade
   add_foreign_key "client_messages", "client_guests"
+  add_foreign_key "client_messages", "client_messages", column: "parent_id", on_delete: :nullify
   add_foreign_key "client_messages", "map_documents", on_delete: :nullify
   add_foreign_key "client_messages", "map_photos", on_delete: :nullify
   add_foreign_key "client_messages", "users", column: "author_id"

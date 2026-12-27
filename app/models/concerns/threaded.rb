@@ -1,5 +1,6 @@
 # A message of a live discussion that can be answered in a thread: a map's
-# own discussion (Comment) or a team's channel (TeamMessage).
+# own discussion (Comment), a team's channel (TeamMessage) or a client's
+# (ClientMessage).
 #
 # A thread has one level: answering an answer joins the same thread. Answers
 # are messages of the discussion like any other (read, notified, e-mailed and

@@ -3,8 +3,10 @@
 # Each carries their private link, so none is ever copied to the team of
 # Semisto (MailBccInterceptor).
 class ClientMailer < ApplicationMailer
+  helper CommentsHelper
+
   def messages(guest, message_ids)
-    @messages = guest.client_channel.messages.visible.where(id: message_ids).chronological.includes(:author, :client_guest, :map_photo, :map_document).to_a
+    @messages = guest.client_channel.messages.visible.where(id: message_ids).chronological.includes(:author, :client_guest, :map_photo, :map_document, parent: %i[author client_guest map_photo map_document]).to_a
     return if @messages.empty? || !guest.active?
     I18n.with_locale(guest.locale) do
       prepare(guest)
