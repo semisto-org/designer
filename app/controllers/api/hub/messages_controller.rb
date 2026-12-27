@@ -1,6 +1,7 @@
 module Api
   module Hub
-    # One map's team discussion, read only: reading it here does not mark it read.
+    # One map's team discussion, to read. Loading it does not mark it read: `read`
+    # does, once it was in front of someone.
     class MessagesController < BaseController
       LINK_LIFETIME = 1.hour
       PAGE = 60
@@ -23,6 +24,11 @@ module Api
           older: page.size > PAGE,
           messages: messages.map { message_json(_1) }
         }
+      end
+
+      def read
+        CommentRead.mark!(@member, @map)
+        head :no_content
       end
 
       # Files are handed out one at a time, as short-lived links.

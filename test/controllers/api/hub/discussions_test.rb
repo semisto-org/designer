@@ -38,6 +38,12 @@ class Api::Hub::DiscussionsTest < ActionDispatch::IntegrationTest
     assert_equal [ [ nil, "Et la mare ?" ], [ first.id, "Plus bas" ] ], json["messages"].map { _1.values_at("parentId", "body") }
     refute json["older"]
     assert_nil CommentRead.find_by(user: @lou, commentable: @map)
+
+    # One read state for the two apps.
+    post "/api/hub/maps/#{@map.id}/read", headers: { "Authorization" => "Bearer #{@key}", "X-Member-Emails" => @lou.email_address }
+    assert_response :no_content
+    read "/api/hub/rooms"
+    assert_equal 0, json["rooms"].sole["unread"]
   end
 
   test "goes back page by page, answers with their message" do

@@ -239,6 +239,7 @@ Rails.application.routes.draw do
       resource :team, only: :show
       resources :rooms, only: :index
       resources :maps, only: [] do
+        post :read, to: "messages#read"
         resources :messages, only: :index do
           member do
             get :voice
