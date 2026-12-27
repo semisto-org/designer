@@ -56,7 +56,7 @@ export default function RiskSection({ feature }: { feature: MapFeature }) {
   const line = overheadLine(feature.properties)
 
   useEffect(() => {
-    if (!heights || feature.geometry.type !== 'Point') return
+    if (!map || !heights || feature.geometry.type !== 'Point') return
     const center = feature.geometry.coordinates as [number, number]
     const rings = [heights.today, heights.adult].filter((h): h is number => h != null && h > 0).map((h) => fallCircle(center, h, feature.properties.id))
     const data = featureCollection(rings)

@@ -60,7 +60,7 @@ const OVERLAY_MAX_PX = 4096
 /** Methods that only read the scene (or draw it): they ask for no new image. */
 const SCENE_READS = new Set([
   'constructor', 'frame', 'dispose', 'pick', 'pickBuilding', 'pickPlant', 'pickFigure', 'heightAt', 'groundAt',
-  'cameraView', 'heading', 'walkPosition', 'loadImageTexture', 'canvasTexture', 'plantsSettled',
+  'cameraView', 'heading', 'walkPosition', 'loadImageTexture', 'canvasTexture', 'plantsSettled', 'screenOf', 'holdCamera',
   // The controller asks for the image itself, when a car is in view.
   'updateCars', 'roadGround', 'meshValue', 'drawnHeight',
   // Run while drawing an image: they must not ask for the next one.
@@ -72,7 +72,7 @@ const SCENE_READS = new Set([
  */
 const KEEPS_SHADOWS = new Set([
   'updateWater', 'clearWater', 'updateParticles', 'updateColdMist', 'setColdAir', 'setSunTint', 'setShade', 'refreshOverlay',
-  'setContourInterval', 'setBaseTexture', 'setSketch', 'setCameraView', 'topView', 'faceNorth', 'resize', 'setFlyKey', 'setWalkKey', 'updateWalk',
+  'setContourInterval', 'setBaseTexture', 'setSketch', 'setHandles', 'setCameraView', 'topView', 'faceNorth', 'resize', 'setFlyKey', 'setWalkKey', 'updateWalk',
   'showRoads', 'showCars', 'setRoads', 'revealRoads', 'placeRoads',
 ])
 /** The usual light, before a day and an hour are chosen: a clear morning, from the south-east. */
@@ -85,6 +85,20 @@ const XRAY_OPACITY = 0.3
 function shown(object: THREE.Object3D): boolean {
   for (let at: THREE.Object3D | null = object; at; at = at.parent) if (!at.visible) return false
   return true
+}
+
+/** A white disc with a soft rim, tinted by its material. */
+function disc(): THREE.Texture {
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = 64
+  const g = canvas.getContext('2d')
+  if (g) {
+    g.fillStyle = '#ffffff'
+    g.beginPath()
+    g.arc(32, 32, 30, 0, Math.PI * 2)
+    g.fill()
+  }
+  return new THREE.CanvasTexture(canvas)
 }
 
 /** A material see-through for the X-ray view, or back as it was. */
@@ -294,6 +308,8 @@ export class ReliefScene {
   /** Lines drawn over the terrain while tracing a work (« Tracer l'eau »), by name. */
   private sketch: THREE.Group | null = null
   private sketchMaterials: LineMaterial[] = []
+  private handles: THREE.Group | null = null
+  private discTexture: THREE.Texture | null = null
   private walkPointer: { down: (e: PointerEvent) => void; move: (e: PointerEvent) => void; up: (e: PointerEvent) => void } | null = null
 
   constructor(container: HTMLElement, grid: SceneGrid) {
@@ -2184,6 +2200,63 @@ ${OVERLAY_MIX}`)
   }
 
   /**
+   * The points of the shape being drawn or changed: discs of a few pixels,
+   * whatever the distance, over the relief (same frame as setSketch).
+   */
+  setHandles(handles: ReadonlyArray<{ x: number; y: number; z: number; color: string; size: number }> | null) {
+    if (this.handles) {
+      this.world.remove(this.handles)
+      for (const child of this.handles.children as THREE.Points<THREE.BufferGeometry, THREE.PointsMaterial>[]) {
+        child.geometry.dispose()
+        child.material.dispose()
+      }
+      this.handles = null
+    }
+    if (!handles?.length) return
+    const g = this.grid
+    const x0 = ((g.cols - 1) * g.cellSize) / 2
+    const z0 = ((g.rows - 1) * g.cellSize) / 2
+    this.discTexture ??= disc()
+    const group = new THREE.Group()
+    const sheet = (points: typeof handles, color: string, size: number, order: number) => {
+      const geometry = new THREE.BufferGeometry()
+      geometry.setAttribute('position', new THREE.Float32BufferAttribute(points.flatMap((p) => [p.x - x0, p.y - g.zBase + 0.15, p.z - z0]), 3))
+      const dots = new THREE.Points(geometry, new THREE.PointsMaterial({
+        color, size: size * this.renderer.getPixelRatio(), sizeAttenuation: false, map: this.discTexture, transparent: true, alphaTest: 0.05, depthTest: false, depthWrite: false, fog: false,
+      }))
+      dots.renderOrder = order
+      group.add(dots)
+    }
+    // One white rim under each colour and size.
+    const kinds = new Map<string, Array<(typeof handles)[number]>>()
+    for (const handle of handles) {
+      const key = `${handle.color} ${handle.size}`
+      kinds.set(key, [...(kinds.get(key) ?? []), handle])
+    }
+    for (const points of kinds.values()) {
+      sheet(points, '#ffffff', points[0].size + 5, 11)
+      sheet(points, points[0].color, points[0].size, 12)
+    }
+    this.handles = group
+    this.world.add(group)
+  }
+
+  /** Where a point of the terrain (grid metres, real altitude) shows on the page (px), or null behind the camera. */
+  screenOf(x: number, y: number, altitude: number): { x: number; y: number } | null {
+    const g = this.grid
+    const at = new THREE.Vector3(x - ((g.cols - 1) * g.cellSize) / 2, (altitude - g.zBase) * this.world.scale.y, y - ((g.rows - 1) * g.cellSize) / 2)
+    at.project(this.camera)
+    if (at.z > 1) return null
+    const rect = this.renderer.domElement.getBoundingClientRect()
+    return { x: rect.left + ((at.x + 1) / 2) * rect.width, y: rect.top + ((1 - at.y) / 2) * rect.height }
+  }
+
+  /** The view holds still while a point is dragged over the terrain. */
+  holdCamera(on: boolean) {
+    if (!this.walk) this.controls.enabled = !on
+  }
+
+  /**
    * The terrain point under a pointer, as fractional { col, row } of the mesh
    * grid, or null off the terrain. A march along the ray over the mesh's
    * current heights (dug works and all), cheap enough for every move of
@@ -2321,6 +2394,8 @@ ${OVERLAY_MIX}`)
     this.setFigures(null)
     this.setGhostPlant(null)
     this.setSketch(null)
+    this.setHandles(null)
+    this.discTexture?.dispose()
     this.stars?.geometry.dispose()
     this.contactShade?.dispose()
     this.sky.dispose()
