@@ -86,6 +86,13 @@ test('a large surface and a long line stay light', () => {
   assert.ok(count('water_pipe', long) < 1500)
 })
 
+test('an orchard is grass: no tree stands that nobody planted', () => {
+  const standing = fixtures(meta, [element('land_cover', 'Polygon', { cover: 'orchard' })])
+  const highest = Math.max(...standing.flatMap(({ parts }) => parts.map((p) => p.at[2] + p.size[2])))
+  assert.ok(standing.length > 0)
+  assert.ok(highest < 0.5, `something stands ${highest} m high`)
+})
+
 test('a surface is framed along its longest side', () => {
   const { centre, length, width } = framed(OUTLINE.map(([a, b]) => ({ x: a, y: b })))
   assert.deepEqual([centre.x, centre.y, length, width].map(Math.round), [26, 24, 12, 8])
