@@ -12,9 +12,9 @@ module Collab
   # Answering there is free.
   #
   # `here`: what this site's page keeps for someone who follows a team's
-  # discussions in My Semisto (HubLink): not that team's maps, unless something was said with
-  # their client, which is only here, nor its channels nobody wrote in. `with`:
-  # the id of a map whose client's side is open, said or not.
+  # discussions in My Semisto (HubLink): not that team's maps, read there on both
+  # sides, nor its channels nobody wrote in. `with`: the id of a map whose client's
+  # side was opened here all the same, to invite someone in it.
   class Rooms
     EXCERPT = 90
     MAX_REQUESTS = 30
@@ -36,12 +36,12 @@ module Collab
       Providers::MySemisto.messages_url
     end
 
-    # Something they only find here: said on a map of nobody's hub, with a
-    # client, in a channel, or about a request.
+    # Something they only find here: said on a map of nobody's hub, on either
+    # side, in a channel, or about a request.
     def kept_here?
       others = Map.where(id: @inbox.maps.select(:id))
       others = others.where(organization_id: nil).or(others.where.not(organization_id: hub_team_ids))
-      ClientMessage.visible.joins(:client_channel).exists?(client_channels: { map_id: ClientChannel.maps_read_by(@user).select(:id) }) ||
+      ClientMessage.visible.joins(:client_channel).exists?(client_channels: { map_id: ClientChannel.maps_read_by(@user, others).select(:id) }) ||
         TeamMessage.visible.exists?(team_channel_id: TeamChannel.readable_by(@user).select(:id)) ||
         Comment.visible.exists?(commentable_type: "Map", map_id: others.select(:id)) || requests.any?
     end
@@ -75,7 +75,7 @@ module Collab
         chat_open = open.fetch(payer_key(map)) { open[payer_key(map)] = map.chat_open? }
         chat_open || last.key?(map.id) || clients.key?(map.id)
       end
-      maps.reject! { |map| in_hub?(map) && map.id != @with && !clients.dig(map.id, :last) } if @here
+      maps.reject! { |map| in_hub?(map) && map.id != @with } if @here
       outlines = MapSketch.new(maps).outlines
       unread = @inbox.items.index_by { |item| item.map.id }
       maps.map do |map|

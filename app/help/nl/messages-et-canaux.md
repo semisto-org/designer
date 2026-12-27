@@ -9,7 +9,7 @@ Volg je meerdere plekken, dan wordt het omslachtig om elke kaart te openen om te
 
 Je opent haar met **Berichten**, in de balk onderaan het scherm, naast je taken.
 
-Lid van een Semisto-hub? **Berichten** opent de Messagerie van My Semisto, met de gesprekken van de kaarten van de hub naast al je andere gesprekken. Heb je ook andere kaarten, dan blijven die gesprekken hier.
+Lid van een Semisto-hub? **Berichten** opent de Messagerie van My Semisto, met de gesprekken van de kaarten van de hub, met het team en met de klant, naast al je andere gesprekken. Heb je ook andere kaarten, dan blijven die gesprekken hier.
 
 ## Wie er toegang toe heeft
 

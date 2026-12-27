@@ -5,21 +5,22 @@ module Api
       before_action :set_message
 
       def create
-        @message.applauses.find_or_create_by!(user: @member)
-        show(@message.reload)
-      rescue ActiveRecord::RecordNotUnique
-        show(@message.reload)
+        applaud(true)
       end
 
       def destroy
-        @message.applauses.where(user: @member).destroy_all
-        show(@message.reload)
+        applaud(false)
       end
 
       private
         def set_message
-          @map = maps.find(params[:map_id])
-          @message = @map.comments.visible.find(params[:message_id])
+          set_room
+          @message = @room.chat_messages.visible.find(params[:message_id])
+        end
+
+        def applaud(clap)
+          @message.applaud!(@member, clap)
+          show(@message)
         end
     end
   end

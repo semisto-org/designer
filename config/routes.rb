@@ -238,16 +238,19 @@ Rails.application.routes.draw do
     namespace :hub do
       resource :team, only: :show
       resources :rooms, only: :index
-      resources :maps, only: [] do
-        post :read, to: "messages#read"
-        put :level, to: "messages#level"
-        resources :messages, only: %i[index create update destroy] do
-          member do
-            get :voice
-            get :photo
-            get :document
+      # Each map has two sides: its team's discussion, and « Avec le client ».
+      { "maps/:map_id" => "team", "maps/:map_id/client" => "client" }.each do |path, side|
+        scope path:, as: side, defaults: { side: } do
+          post :read, to: "messages#read"
+          put :level, to: "messages#level"
+          resources :messages, only: %i[index create update destroy] do
+            member do
+              get :voice
+              get :photo
+              get :document
+            end
+            resource :applause, only: %i[create destroy]
           end
-          resource :applause, only: %i[create destroy]
         end
       end
     end
