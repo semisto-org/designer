@@ -18,7 +18,10 @@ namespace :elements do
     Map.where(owner:, name:).destroy_all
     ring = [ [ -70, -50 ], [ 70, -50 ], [ 70, 50 ], [ -70, 50 ], [ -70, -50 ] ].map { |x, y| at.(x, y) }
     map = Map.create!(name:, owner:, boundary: { "type" => "Polygon", "coordinates" => [ ring ] })
-    synthetic_terrain(map, cell_size_m: 0.5, margin_m: 10) { 100 }
+    synthetic_terrain(map, cell_size_m: 0.5, margin_m: 10) do |x, y|
+      # Flat, but for a hillside to the south-west: steps, terraces and swales belong on a slope.
+      x < -27 && y < 0 ? 100 + (y + 35).clamp(0, 25) * 0.3 : 100
+    end
 
     planted_on = 9.years.ago.to_date.iso8601
     grown = {

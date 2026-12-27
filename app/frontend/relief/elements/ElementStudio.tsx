@@ -396,7 +396,7 @@ export default function ElementStudio(props: Props) {
   // ---- Keys: ⌘Z and Entrée as on the map, M moves, Suppr takes a point away, Échap goes one step back.
   const keys = useRef<(event: KeyboardEvent) => void>(() => {})
   keys.current = (event) => {
-    if (event.defaultPrevented || isTextTarget(event.target) || document.querySelector('[aria-modal="true"]')) return
+    if (event.defaultPrevented || isTextTarget(event.target) || document.querySelector('[aria-modal="true"], dialog[open]')) return
     const direction = historyShortcut(event)
     if (direction && canEdit) {
       event.preventDefault()
