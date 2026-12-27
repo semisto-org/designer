@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { clampPhoto, drawnViewOn, paperBefore, paperOpacity, parseChoice, PHOTO_DEFAULT, PHOTO_MAX } from '../../../app/frontend/map/drawn/rules.ts'
+import { backdropOf, clampPhoto, drawnViewOn, paperBefore, paperOpacity, parseChoice, PHOTO_DEFAULT, PHOTO_MAX } from '../../../app/frontend/map/drawn/rules.ts'
 import { contourInterval, gridContours, isMaster } from '../../../app/frontend/map/drawn/contours.ts'
 
 test('the drawn view shows while designing the project, not while presenting it', () => {
@@ -101,4 +101,10 @@ test('the margin keeps what the place says, a few lines of each', async () => {
   assert.deepEqual(notes.unserved, ['Accueillir des stages'])
   assert.deepEqual(notes.missingSeasons, ['summer', 'autumn'])
   assert.equal(notes.count, 3 + 1 + 1 + 1)
+})
+
+test('under the project lies the paper, else the drone view, else the base map', () => {
+  assert.deepEqual(backdropOf(true, 4), { kind: 'paper' })
+  assert.deepEqual(backdropOf(false, 4), { kind: 'drone', viewId: 4 })
+  assert.deepEqual(backdropOf(false, null), { kind: 'base' })
 })

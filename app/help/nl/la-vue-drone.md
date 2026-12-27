@@ -43,6 +43,7 @@ Open je kaart: het beeld dat net is aangekomen, verschijnt meteen. Je vindt het 
 - Het dronebeeld komt **op de gekozen achtergrond** (kaart of luchtfoto): rond je terrein houd je het landschap.
 - De schuifregelaar stelt de **dekking** in: zet hem lager om de foto eronder te zien en op te merken wat er veranderd is.
 - **Zonder dronebeeld** verbergt het, zonder iets te verwijderen.
+- In **Ontwerp** ligt het papier van het plan erover. Met de achtergrondknop naast « Bestaand | Ontwerp » leg je het dronebeeld met één klik weer onder je ontwerp. Zie [Ontwerpen op papier](/help/concevoir-sur-le-papier).
 
 Je keuze wordt onthouden voor deze kaart, op dit toestel.
 
