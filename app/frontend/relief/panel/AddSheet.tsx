@@ -1,9 +1,9 @@
 // « Ajouter » in the 3D view, one place for all of it: a plant of the
-// palette, a work that keeps the water, a silhouette for the scale, or any
+// palette or of the whole catalogue, a patch, a work that keeps the water, a silhouette for the scale, or any
 // element of the library, by its name or its family.
 import clsx from 'clsx'
 import { ArrowLeft, ChevronRight, Droplets, PersonStanding, Sprout, X } from 'lucide-react'
-import { useEffect, useRef, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useRef, type ReactNode } from 'react'
 import { HandNote } from '@/components/ui/HandNote'
 import { IconButton } from '@/components/ui/IconButton'
 import { RowButton } from '@/components/ui/RowButton'
@@ -19,21 +19,26 @@ import { useEditor } from '@/map/editor/EditorContext'
 import { canBePlanned } from '@/map/scenario'
 import type { DesignMode } from '@/map/time/mode'
 import type { ElementSpec } from '@/types/drawing'
+import type { PaletteItem } from '@/types/plants'
 import { FIGURE_KINDS, FIGURE_SIZES, type FigureKind } from '../figures.ts'
 import { formatNumber } from '../format.ts'
 import type { WaterToolKind } from '../waterTool.ts'
 
-export type AddPage = 'root' | 'water' | 'figures'
+export type AddPage = 'root' | 'plants' | 'water' | 'figures'
+
+// The map's own « Palette » panel: search, catalogue, varieties, suggestions, patches.
+const PalettePanel = lazy(() => import('@/map/plants/PalettePanel'))
 
 const WATER_KINDS: WaterToolKind[] = ['swale', 'pond', 'mound']
 
-export function AddSheet({ page, onPage, onPick, onPickFree, onClose, onPlants, onWater, figure, onFigure, modeChosen }: {
+export function AddSheet({ page, onPage, onPick, onPickFree, onClose, onPlant, onWater, figure, onFigure, modeChosen }: {
   page: AddPage
   onPage: (page: AddPage) => void
   onPick: (spec: ElementSpec, planned: boolean) => void
   onPickFree: (name: string, planned: boolean) => void
   onClose: () => void
-  onPlants: () => void
+  /** A plant taken in hand, to set down on the terrain. */
+  onPlant: (item: PaletteItem) => void
   onWater: (kind: WaterToolKind) => void
   figure: FigureKind | null
   onFigure: (kind: FigureKind) => void
@@ -44,8 +49,8 @@ export function AddSheet({ page, onPage, onPick, onPickFree, onClose, onPlants, 
   close.current = onClose
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      // A dialog over the sheet (« Un retour ? ») keeps its own Escape.
-      if (event.key === 'Escape' && !document.querySelector('dialog[open]')) close.current()
+      // A dialog over the sheet (« Un retour ? », the suggestions) keeps its own Escape.
+      if (event.key === 'Escape' && !document.querySelector('dialog[open], [aria-modal="true"]')) close.current()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -75,12 +80,17 @@ export function AddSheet({ page, onPage, onPick, onPickFree, onClose, onPlants, 
             )}
             <PickerLibrary narrow onPick={onPick} onPickFree={onPickFree} between={(
               <div className="mt-3 flex shrink-0 gap-2">
-                {shortcut(t('relief_panel.add.plant'), <Sprout aria-hidden />, onPlants)}
+                {shortcut(t('relief_panel.add.plant'), <Sprout aria-hidden />, () => onPage('plants'))}
                 {shortcut(t('relief_panel.add.water'), <Droplets aria-hidden />, () => onPage('water'))}
                 {shortcut(t('relief_panel.add.figure'), <PersonStanding aria-hidden />, () => onPage('figures'))}
               </div>
             )} />
           </>
+        )}
+        {page === 'plants' && (
+          <Suspense fallback={<p className="text-sm text-loam-600">{t('common.loading')}</p>}>
+            <PalettePanel onPlace={onPlant} />
+          </Suspense>
         )}
         {page === 'water' && (
           <>

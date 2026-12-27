@@ -1,5 +1,6 @@
 import { Head, Link, router } from '@inertiajs/react'
 import clsx from 'clsx'
+import type { Point } from 'geojson'
 import { Camera, Download, FileText, Loader2, Plus, X } from 'lucide-react'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Button } from '@/components/ui/Button'
@@ -24,10 +25,10 @@ import { GrowthBar, PlantCard, WalkPad, plantSizes, useGrowthYear, useSeason } f
 import { RoofCard } from '@/relief/RoofCard'
 import { PlantingCard, checksText, type LastPlanted, type PlantTool } from '@/relief/PlantingCard'
 import { growthKey } from '@/map/time/growth'
-import { scheduleReload, usePlanting } from '@/map/plants/store'
+import { currentPlanting, scheduleReload } from '@/map/plants/store'
 import { confirmAction } from '@/components/ui/confirm'
 import { ApiError } from '@/lib/api'
-import type { PaletteItem, PlantingState } from '@/types/plants'
+import type { PaletteItem } from '@/types/plants'
 import { WaterToolCard, type CatchmentInfo, type TracedResult } from '@/relief/WaterToolCard'
 import type { WaterSketch, WaterToolKind } from '@/relief/waterTool'
 import { PresentationTimeControl } from '@/relief/PresentationTimeControl'
@@ -282,10 +283,17 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
   const saving = useRef(false)
   const touchPreview = useRef<[number, number] | null>(null)
 
+  /** Stands the plants shown in the 3D, and counts them: on bare land, the first one brings the time strip. */
+  const growPlants = useCallback((plants: GrowingPlantsData) => {
+    const c = controller.current
+    if (!c) return
+    c.setGrowingPlants(grownIn(plants, shownOf(featureList.current)))
+    setPlantCount(c.plants.length)
+  }, [shownOf])
   // The plants after a write come back with the page's props: the 3D follows.
   useEffect(() => {
-    controller.current?.setGrowingPlants(grownIn(growingPlants, shownOf(featureList.current)))
-  }, [growingPlants, shownOf])
+    growPlants(growingPlants)
+  }, [growingPlants, growPlants])
   useEffect(() => { keepElements(features) }, [features, keepElements])
 
   // ---- Any element of the library, drawn and set here (relief/elements).
@@ -343,6 +351,8 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
   function removeElements(ids: number[]) {
     const gone = featureList.current.filter((f) => ids.includes(f.properties.id))
     elementsChanged(featureList.current.filter((f) => !ids.includes(f.properties.id)), gone)
+    // A plant taken back leaves the 3D at once, without waiting for the server's list.
+    growPlants(growingPlants)
   }
 
   function reloadPlants() {
@@ -358,6 +368,7 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
     setRoofPick(null)
     setProbe(null)
     setStationReady(false)
+    setStudioOn(true)
     // A new plant is shown grown: fifteen years on, unless another year is chosen.
     if (Math.round(growth.target) === Math.round(plantToday)) growth.set(Math.min(GROWTH_YEARS, Math.round(plantToday) + 15))
     if (isCompact()) setPanelOpen(false)
@@ -365,9 +376,9 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
     setStationReady(true)
   }
 
-  function choosePlant(item: PaletteItem, data: PlantingState | null) {
+  function choosePlant(item: PaletteItem) {
     const species = item.species
-    const size = data?.growth?.[growthKey(item.speciesId, item.varietyId)]
+    const size = currentPlanting(map.id)?.growth?.[growthKey(item.speciesId, item.varietyId)]
     const strata = item.effectiveStrata
     const form = plantForm(strata, species.plantType)
     const plant: ScenePlant = {
@@ -378,7 +389,11 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
       training: 'free', start: Math.round(plantToday), plant: null, patch: null, seed: item.id * 7919,
       foliage: species.foliageType, flowering: [], fruiting: species.harvestMonths ?? [],
     }
-    setPlantTool({ step: 'carry', mode: 'place', name: item.name, item, featureId: null, info: null })
+    setStudioRequest(null)
+    setLastPlanted(null)
+    // What one plants is a project: « Aujourd'hui » would hide it.
+    if (projectOn && sceneViewRef.current === 'existing') chooseSceneView('project')
+    setPlantTool({ mode: 'place', name: item.name, item, featureId: null, info: null })
     void carry(plant, { exposures: species.exposures ?? [], soilMoisture: species.soilMoisture ?? [] })
   }
 
@@ -389,7 +404,7 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
     const data = growingPlants.plants.find((p) => p.id === id)
     const name = data?.ownName ?? data?.name ?? t(`plants.strata.${found.plant.strata}`)
     setStudioRequest(null)
-    setPlantTool({ step: 'carry', mode: 'move', name, item: null, featureId: id, info: null })
+    setPlantTool({ mode: 'move', name, item: null, featureId: id, info: null })
     void carry(found.plant, found.needs)
     return true
   }
@@ -411,7 +426,7 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
   /** Hovering while carrying a plant: the ghost and its ring follow the pointer. */
   function hoverPlant(event: React.PointerEvent) {
     const tool = plantToolRef.current
-    if (!tool || tool.step !== 'carry' || event.pointerType === 'touch') return
+    if (!tool || event.pointerType === 'touch') return
     const info = controller.current?.hoverCarry(event) ?? null
     if (info) setPlantTool({ ...tool, info })
   }
@@ -420,7 +435,7 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
   async function putDown(event: React.PointerEvent) {
     const tool = plantToolRef.current
     const c = controller.current
-    if (!tool || tool.step !== 'carry' || !c || saving.current) return
+    if (!tool || !c || saving.current) return
     const info = c.hoverCarry(event)
     if (!info) return
     setPlantTool({ ...tool, info })
@@ -431,33 +446,29 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
       if (!seen || Math.hypot(event.clientX - seen[0], event.clientY - seen[1]) > 30) return
     }
     touchPreview.current = null
-    const geometry = { type: 'Point', coordinates: [info.lng, info.lat] }
+    const geometry: Point = { type: 'Point', coordinates: [info.lng, info.lat] }
     saving.current = true
     try {
+      // Saved through the studio, so that « Annuler » (⌘Z) takes the plant back.
+      const editor = studio.current
+      if (!editor) throw new Error('The studio is not loaded yet')
       if (tool.mode === 'place' && tool.item) {
         const item = tool.item
-        const saved = await api<MapFeature>(`/maps/${map.id}/features`, {
-          method: 'POST',
-          body: { feature: { layer: 'plants', kind: 'plant', geometry, properties: { species_id: item.speciesId, ...(item.varietyId ? { variety_id: item.varietyId } : {}) } } },
+        const saved = await editor.create({
+          layer: 'plants', kind: 'plant', geometry,
+          properties: { species_id: item.speciesId, ...(item.varietyId ? { variety_id: item.varietyId } : {}) },
         })
         setLastPlanted({ featureId: saved.properties.id, name: item.name, fit: info.fit })
         toast(t('relief.planting.placed', { name: item.name }), { tone: 'success' })
       } else if (tool.mode === 'move' && tool.featureId != null) {
-        const feature = featureList.current.find((f) => f.properties.id === tool.featureId)
-        const moved = await api<MapFeature>(`/maps/${map.id}/features/${tool.featureId}`, {
-          method: 'PATCH',
-          body: { feature: { geometry, ...(feature ? { lock_version: feature.properties.lockVersion } : {}) } },
-        })
+        // Its new place shows at once, under the ring of its sheet.
+        await editor.update(tool.featureId, { geometry })
         setLastPlanted({ featureId: tool.featureId, name: tool.name, fit: info.fit })
         toast(t('relief.planting.moved', { name: tool.name }), { tone: 'success' })
         c.stopCarry()
         setPlantTool(null)
-        // Its new place shows at once, under the ring of its sheet.
-        upsertElements([moved])
         if (walk === 'off') askStudio({ step: 'sheet', id: tool.featureId })
-        return
       }
-      reloadPlants()
     } catch (error) {
       toast(t(error instanceof ApiError && error.status === 409 ? 'relief.planting.conflict' : 'relief.planting.failed'), { tone: 'error' })
     } finally {
@@ -962,7 +973,7 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
       if (answer?.work) void saveWork(answer.work)
       return
     }
-    if (plantToolRef.current?.step === 'carry') {
+    if (plantToolRef.current) {
       await putDown(event)
       return
     }
@@ -1103,6 +1114,7 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
       setWaterSketch(null)
       setWaterResult({ feature, kind: work.kind, catchment: work.kind === 'mound' ? null : 'loading', rainCheck })
       upsertElements([feature])
+      studio.current?.created(feature)
       setDesignCount((count) => count + 1)
       if (work.kind !== 'mound') {
         try {
@@ -1129,6 +1141,7 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
     const id = result.feature.properties.id
     try {
       await api(`/maps/${map.id}/features/${id}`, { method: 'DELETE' })
+      studio.current?.removed(result.feature)
       keepElements(featureList.current.filter((f) => f.properties.id !== id))
       controller.current?.setFeatures(shownOf(featureList.current))
       setDesignCount((count) => Math.max(0, count - 1))
@@ -1137,6 +1150,10 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
       toast(t('relief.water_tool.undo_failed'), { tone: 'error' })
     }
   }
+
+  // The work of the card taken back with ⌘Z, or by a teammate: so is its card.
+  const workGone = waterResult != null && !elements.some((f) => f.properties.id === waterResult.feature.properties.id)
+  useEffect(() => { if (workGone) closeWater() }, [workGone])
 
   /** Rain on the work just traced: the rain tab, and the shower starts (or pauses). */
   function rainOnWork() {
@@ -1491,7 +1508,7 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
     <div className="relative h-dvh w-full overflow-hidden bg-[#dfe9ee]" style={room}>
       <div
         ref={container}
-        className={clsx('absolute inset-0', (niva.mode === 'placing' || walk === 'placing' || waterKind || figurePlacing || plantTool?.step === 'carry') && 'cursor-crosshair', walking && 'cursor-grab active:cursor-grabbing')}
+        className={clsx('absolute inset-0', (niva.mode === 'placing' || walk === 'placing' || waterKind || figurePlacing || plantTool) && 'cursor-crosshair', walking && 'cursor-grab active:cursor-grabbing')}
         onPointerDown={onPointerDown}
         onPointerUp={onPointerUp}
         onPointerCancel={() => {
@@ -1601,7 +1618,8 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
             onBusy={setStudioBusy}
             onMovePlant={movePlant}
             onGround={() => { setStudioRequest(null); setProbe(groundUnder.current) }}
-            onPlants={() => { setStudioRequest(null); setFigurePlacing(false); setPlantTool({ step: 'choose' }) }}
+            onPlant={choosePlant}
+            onPlantingChanged={() => router.reload({ only: ['growingPlants', 'features'] })}
             onWater={(kind) => { setFigurePlacing(false); startWater(kind) }}
             figure={figurePlacing ? figure : null}
             onFigure={chooseFigure}
@@ -1660,14 +1678,13 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
         </PlantCard>
       )}
       {plantTool && (
-        <PlantingTool
-          mapId={map.id}
+        <PlantingCard
           tool={plantTool}
           touch={touch}
           yearLabel={String(calendarYear(growingPlants.origin, growth.target))}
           stationReady={stationReady}
-          last={lastPlanted}
-          onChoose={choosePlant}
+          last={lastPlanted && elements.some((f) => f.properties.id === lastPlanted.featureId) ? lastPlanted : null}
+          onAnother={() => openAdd('plants')}
           onStop={stopPlantTool}
           onAddCheck={(last) => void addCheck(last)}
         />
@@ -1861,14 +1878,6 @@ function ProbeCard({ probe, sunTime, coldTime, surfaces, onSheet, onClose }: {
       )}
     </div>
   )
-}
-
-/** The plant tool's card, with the map's palette (loaded when the tool opens). */
-function PlantingTool({ mapId, onChoose, ...props }: Omit<Parameters<typeof PlantingCard>[0], 'palette' | 'loading' | 'onChoose'> & {
-  onChoose: (item: PaletteItem, data: PlantingState | null) => void
-}) {
-  const { data, loading } = usePlanting(mapId)
-  return <PlantingCard mapId={mapId} palette={data?.palette ?? null} loading={loading} onChoose={(item) => onChoose(item, data)} {...props} />
 }
 
 /** Flowers and fruits on the 3D crowns: remembered per browser, so a sober view stays sober for the next meeting. */

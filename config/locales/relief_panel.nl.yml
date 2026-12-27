@@ -203,6 +203,7 @@ nl:
       title: "Toevoegen"
       titles:
         root: "Toevoegen"
+        plants: "Planten"
         water: "Water vasthouden"
         figures: "Een silhouet"
       back: "Terug naar «\u00a0Toevoegen\u00a0»"
