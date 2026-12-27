@@ -20,6 +20,17 @@ module Collab
       "fence" => %w[fence_type height_m], "paddock" => %w[fence_type height_m], "dead_hedge" => %w[height_m width_m], "scale_figure" => %w[figure],
       "pontoon" => %w[width_m platform_width_m platform_length_m deck_height_m wood railing]
     }.freeze
+    # The library's other elements drawn at their size or standing in 3D
+    # (map/drawing/footprint.ts, relief/furnishings.ts) publish the fields of
+    # their card, which only say what they look like.
+    SHAPED_KINDS = %w[steps footbridge sign nest_box perch].freeze
+
+    def self.kind_properties(kind)
+      return KIND_PROPERTIES[kind] if KIND_PROPERTIES.key?(kind)
+
+      element = MapElements.find(kind)
+      element.fields.map(&:key) if element && (element.footprint || SHAPED_KINDS.include?(kind))
+    end
 
     def initialize(map, options)
       @map = map
@@ -151,7 +162,7 @@ module Collab
         }
         properties.merge!(feature.properties.to_h.slice(*EARTHWORK_PROPERTIES)) if EARTHWORK_KINDS.include?(feature.kind)
         properties.merge!(feature.properties.to_h.slice(*PATH_PROPERTIES)) if PATH_KINDS.include?(feature.kind)
-        properties.merge!(feature.properties.to_h.slice(*KIND_PROPERTIES[feature.kind])) if KIND_PROPERTIES.key?(feature.kind)
+        properties.merge!(feature.properties.to_h.slice(*self.class.kind_properties(feature.kind)))
         properties["notes"] = feature.notes if @options["show_notes"]
         if @options["show_planned"] == true
           properties.merge!(situation(feature))

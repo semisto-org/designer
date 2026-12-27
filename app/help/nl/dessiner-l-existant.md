@@ -17,10 +17,10 @@ Alles wat je tekent is een **element**, ondergebracht in een laag:
 | --- | --- |
 | Bestaand | Bestaande gebouwen, bomen en hagen, muren, hellingsbreuken, natte zones, bestaande paden, bodemgebruik (weiland, bos, moestuin…) |
 | Water | Poelen, wadi's, sloten, overloopbuizen, regenwatertanks, putten, bronnen, regentuinen |
-| Toegang | Looppaden, berijdbare wegen, poorten, parkeerplaatsen |
-| Structuren | Serres, schuilplaatsen, hutten, composthopen, verhoogde bakken, terrassen, steigers, speelplekken, afsluitingen, aan te planten hagen, windschermen |
+| Toegang | Looppaden, berijdbare wegen, trappen, bruggetjes, poorten, borden, parkeerplaatsen, fietsenrekken |
+| Structuren | Serres, schuilplaatsen, hutten, composthopen, verhoogde bakken, terrassen, steigers, zitbanken, tafels, vuurplaatsen, lichte woonvormen, composttoiletten, speeltuigen, nestkasten, afsluitingen, aan te planten hagen, windschermen |
 | Planten | De planten en plantvakken van je ontwerp, geplaatst vanuit de [plantenlijst](/help/construire-sa-palette-et-ses-patches) |
-| Dieren | Dierenweides, kippenhokken, bijenkasten |
+| Dieren | Dierenweides, kippenhokken, bijenkasten, schuilhokken, drinkbakken, hooiruiven |
 | Netwerken | Water- en gasleidingen, elektriciteits- en netwerkkabels, kranen, meters, stopcontacten, tappunten |
 | Notities | Notities, schetsen en opgeslagen metingen |
 
@@ -29,7 +29,7 @@ Een boom die er al staat, teken je als **Bestaande boom**, in de laag Bestaand: 
 ## Een element tekenen
 
 1. Tik bovenaan de kaart op **Elementen**.
-2. Controleer in « Wat wil je tekenen? » bovenaan of je in **Bestaand** (wat er al is) of in **Ontwerp** (wat nog komt) zit, en kies dan de laag en het element: in elke laag staan ze per familie gerangschikt (in de laag Water: opslaan, infiltreren, afvoeren, vertragen…). Sneller gaat het als je de naam in het zoekveld typt (« dakgoot », « poel »): het zoekt in alle lagen. Je **Recent** gebruikte elementen staan eerst.
+2. Controleer in « Wat wil je tekenen? » bovenaan of je in **Bestaand** (wat er al is) of in **Ontwerp** (wat nog komt) zit, en typ dan wat je zoekt (« bank », « poel »), of open een familie.
 3. Volg de aanwijzing die verschijnt, volgens de vorm van het element:
    - **een punt** (boom, put, meter): tik op de kaart op de gewenste plek;
    - **een lijn** (haag, sloot, pad): klik punt per punt, en dubbelklik dan of tik op **Klaar**;
@@ -41,9 +41,23 @@ Het element wordt aan de kaart toegevoegd en de fiche ervan gaat open. Ze toont 
 
 Het kruisje rechtsboven sluit de fiche; elk paneel heeft het zijne op dezelfde plek.
 
+## Het juiste element vinden
+
+De bibliotheek ordent haar elementen per **familie**, volgens wat je wilt doen: **Water**, **Paden en toegang**, **Zitten en spelen**, **Telen**, **Bouwen en schuilen**, **Omheiningen en hagen**, **Wilde dieren**… Elke familie begint met een tip: wat je buiten gaat bekijken voor je tekent.
+
+- **Bij de hand** verzamelt je laatste keuzes en wat al op deze kaart staat.
+- Het **zoekveld** kent ook andere woorden dan de namen: « pergola » vindt de klimsteun, « barbecue » de oven. Met Enter neem je het eerste resultaat.
+- Niets gevonden? Tik op **« … » plaatsen**: een merkteken met die naam komt op de kaart, en op de fiche is plaats voor je notities en foto's.
+
+## Een element zijn maat en richting geven
+
+Een bank, een yurt of een vuurplaats zet je met één klik neer, en wordt daarna **op ware grootte** rond zijn bolletje getekend. Op de fiche regel je de lengte, de breedte of de diameter, het model (een bank met rugleuning, een boomstam, een steen…) en **Richting**: de kant waarnaar het element kijkt, in graden vanaf het noorden (90 voor het oosten, 180 voor het zuiden). In de [3D-weergave](/help/la-vue-3d-du-terrain) staan ze er in volume.
+
+Draag een stoel naar de plek voor je er een bank tekent, en ga er tien minuten zitten, 's morgens en dan 's avonds.
+
 ## Een steiger op een poel plaatsen
 
-Kies in de laag **Structuren**, familie **Tuin**, voor **Steiger**, en dan zijn vorm in de balk bovenaan:
+Kies in de familie **Zitten en spelen** voor **Steiger**, en dan zijn vorm in de balk bovenaan:
 
 - **Loopsteiger**: teken een lijn die op de oever begint en boven het water verdergaat;
 - **Met platform**: dezelfde lijn, met een platform aan het einde. Stop je lijn dus iets vóór de plek waar je wilt zitten;

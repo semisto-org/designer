@@ -17,10 +17,10 @@ Chaque chose que tu dessines est un **élément**, rangé dans une couche :
 | --- | --- |
 | Existant | Bâtiments, arbres et haies existants, murs, ruptures de pente, zones humides, chemins existants, occupation du sol (prairie, bois, potager…) |
 | Eau | Mares, baissières, fossés, tuyaux de trop-plein, citernes, puits, sources, jardins de pluie |
-| Accès | Cheminements, chemins carrossables, portails, stationnement |
-| Structures | Serres, abris, cabanes, composts, bacs surélevés, terrasses, pontons, aires de jeux, clôtures, haies à planter, brise-vent |
+| Accès | Cheminements, chemins carrossables, escaliers, petits ponts, portails, panneaux, stationnement, range-vélos |
+| Structures | Serres, abris, cabanes, composts, bacs surélevés, terrasses, pontons, bancs, tables, foyers, habitats légers, toilettes sèches, jeux, nichoirs, clôtures, haies à planter, brise-vent |
 | Plantes | Les plants et les patches de ton design, posés depuis la [palette](/help/construire-sa-palette-et-ses-patches) |
-| Animaux | Parcs à animaux, poulaillers, ruches |
+| Animaux | Parcs à animaux, poulaillers, ruches, abris, abreuvoirs, râteliers |
 | Réseaux | Conduites d'eau et de gaz, câbles électriques et réseau, vannes, compteurs, prises, robinets |
 | Notes | Notes, croquis et mesures enregistrées |
 
@@ -29,7 +29,7 @@ Un arbre déjà en place se dessine comme **Arbre existant**, dans la couche Exi
 ## Dessiner un élément
 
 1. En haut de la carte, touche **Éléments**.
-2. Dans « Que veux-tu dessiner ? », vérifie en haut que tu es en **Existant** (ce qui est déjà là) ou en **Projet** (ce qui est à venir), puis choisis la couche et l'élément : dans chaque couche, ils sont rangés par famille (dans la couche Eau : stocker, infiltrer, conduire, ralentir…). Pour aller plus vite, tape son nom dans le champ de recherche (« gouttière », « mare ») : il cherche dans toutes les couches. Tes éléments **Récents** sont proposés en premier.
+2. Dans « Que veux-tu dessiner ? », vérifie en haut que tu es en **Existant** (ce qui est déjà là) ou en **Projet** (ce qui est à venir), puis tape ce que tu cherches (« banc », « mare »), ou ouvre une famille.
 3. Suis l'indication affichée, selon la forme de l'élément :
    - **un point** (arbre, puits, compteur) : touche la carte à l'endroit voulu ;
    - **une ligne** (haie, fossé, chemin) : clique point par point, puis double-clique ou touche **Terminer** ;
@@ -41,9 +41,23 @@ L'élément est ajouté à la carte et sa fiche s'ouvre. Elle montre l'essentiel
 
 La croix, en haut à droite, ferme la fiche ; chaque panneau a la sienne au même endroit.
 
+## Trouver le bon élément
+
+La bibliothèque range ses éléments par **famille**, selon ce que tu veux faire : **L'eau**, **Circuler**, **Se poser et jouer**, **Cultiver**, **Bâtir et abriter**, **Clôtures et haies**, **Vie sauvage**… Chaque famille commence par un conseil : ce qu'il faut aller regarder dehors avant de dessiner.
+
+- **À portée de main** réunit tes derniers choix et ce que cette carte contient déjà.
+- La **recherche** connaît d'autres mots que les noms : « pergola » trouve le support de grimpante, « barbecue » le four. La touche Entrée prend le premier résultat.
+- Rien ne correspond ? Touche **Poser « … »** : un repère à ce nom se place sur la carte, et sa fiche accueille tes notes et tes photos.
+
+## Donner sa taille et son sens à un élément
+
+Un banc, une yourte, un foyer se posent d'un clic, puis se dessinent **à leur vraie taille** autour de leur pastille. Leur fiche règle la longueur, la largeur ou le diamètre, le modèle (un banc à dossier, un rondin, une pierre…) et **Orientation** : le côté vers lequel l'élément regarde, en degrés depuis le nord (90 pour l'est, 180 pour le sud). Dans la [vue 3D](/help/la-vue-3d-du-terrain), ils se dressent en volume.
+
+Avant de choisir la place d'un banc, porte une chaise à cet endroit et assieds-toi dix minutes, le matin puis le soir.
+
 ## Poser un ponton sur une mare
 
-Dans la couche **Structures**, famille **Jardin**, choisis **Ponton**, puis sa forme dans la barre du haut :
+Dans la famille **Se poser et jouer**, choisis **Ponton**, puis sa forme dans la barre du haut :
 
 - **Passerelle** : trace une ligne qui part de la berge et avance au-dessus de l'eau ;
 - **Avec plateforme** : la même ligne, et une plateforme se pose au bout. Arrête donc ta ligne un peu avant l'endroit où tu veux t'asseoir ;
