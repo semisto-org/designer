@@ -13,11 +13,15 @@ import type { CurrentUser } from '@/types'
  */
 export const STEPS_ASIDE_FOR_PAGE_BAR = '[body:has([data-page-bar])_&]:hidden max-lg:[body:has([data-page-bar-mobile])_&]:hidden'
 
+const messagesLink = 'flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 font-medium text-loam-600 hover:bg-prune-50 hover:text-prune-700'
+
 /**
  * The « My Bar » (Michael, 2026-11-10): what concerns me, fixed at the bottom
  * of the app's pages, so the header keeps only the features. It opens with
  * my account, then my tasks and my bell; whatever else is personal joins it
  * here rather than in the header. Its menus open upwards.
+ *
+ * « Messages » opens My Semisto for a hub's member who follows everything there.
  *
  * `docked`: « Messages » fills the window, so the bar sits at the foot of its
  * list instead of floating over the message box, « Un retour ? » with it.
@@ -59,16 +63,18 @@ export function MyBar({ user, docked = false }: { user: CurrentUser; docked?: bo
           <ListChecks className="h-4 w-4" aria-hidden />
           {t('tasks.nav')}
         </Link>
-        {user.messages && (
-          <Link
-            href="/messages"
-            title={t('messages.nav')}
-            className="flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 font-medium text-loam-600 hover:bg-prune-50 hover:text-prune-700"
-          >
+        {user.messages && (user.messagesUrl ? (
+          <a href={user.messagesUrl} target="_blank" rel="noopener" title={t('messages.hub.open')} className={messagesLink}>
+            <MessagesSquare className="h-4 w-4" aria-hidden />
+            <span className="max-sm:sr-only">{t('messages.nav')}</span>
+            <span className="sr-only">{t('messages.hub.elsewhere')}</span>
+          </a>
+        ) : (
+          <Link href="/messages" title={t('messages.nav')} className={messagesLink}>
             <MessagesSquare className="h-4 w-4" aria-hidden />
             <span className="max-sm:sr-only">{t('messages.nav')}</span>
           </Link>
-        )}
+        ))}
         <NotificationBell placement="up" />
       </div>
     </nav>

@@ -1,6 +1,6 @@
 import { Head, router, usePage } from '@inertiajs/react'
 import clsx from 'clsx'
-import { ArrowLeft, Hash, Lock, PanelRight, Settings2 } from 'lucide-react'
+import { ArrowLeft, ExternalLink, Hash, Lock, PanelRight, Settings2 } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
 import { ChatNotifyMenu } from '@/collab/chat/ChatNotifyMenu'
 import type { Room } from '@/collab/chat/useRoom'
@@ -45,6 +45,19 @@ export default function Messages({ available, rooms: initial, selected, focus }:
   return <MessagesPage initial={initial} selected={selected} focus={focus} />
 }
 
+/** The team whose discussions I follow in My Semisto: where they went. */
+function HubNote({ hub }: { hub: NonNullable<RoomsData['hub']> }) {
+  return (
+    <a href={hub.url} target="_blank" rel="noopener" className="mb-4 mt-px flex items-center gap-3 rounded-xl bg-leaf-50 px-3 py-2.5 text-sm text-loam-800 ring-1 ring-leaf-200 hover:bg-leaf-100">
+      <span className="min-w-0 flex-1">
+        <span className="block font-medium text-loam-950">{t('messages.hub.title')}</span>
+        {t('messages.hub.body', { teams: hub.teams.join(', ') })}
+      </span>
+      <ExternalLink className="h-4 w-4 shrink-0 text-leaf-700" aria-hidden />
+    </a>
+  )
+}
+
 function Locked() {
   return (
     <>
@@ -60,7 +73,7 @@ function Locked() {
 
 function MessagesPage({ initial, selected, focus }: { initial: RoomsData | null; selected: string | null; focus: number | null }) {
   const user = usePage<SharedProps>().props.currentUser
-  const { rooms, refresh } = useRooms(initial)
+  const { rooms, refresh } = useRooms(initial, { scope: selected?.startsWith('client:') ? `?with=${selected.slice(7)}` : '' })
   const [filter, setFilter] = useState<RoomFilter>('all')
   const [focusId, setFocusId] = useState<number | null>(focus)
   const [dialog, setDialog] = useState<{ team: TeamRooms; channel?: ChannelRoom } | null>(null)
@@ -112,6 +125,7 @@ function MessagesPage({ initial, selected, focus }: { initial: RoomsData | null;
           />
         </div>
         <nav aria-label={t('messages.title')} className="min-h-0 flex-1 overflow-y-auto px-2.5 pb-4">
+          {rooms?.hub && <HubNote hub={rooms.hub} />}
           {rooms && <RoomList rooms={rooms} filter={filter} selected={selected} onPick={(r) => open(r.url, r.key)} onNewChannel={(entry) => setDialog({ team: entry })} />}
         </nav>
         {user && <MyBar user={user} docked />}

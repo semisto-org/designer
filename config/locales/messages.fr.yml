@@ -6,6 +6,11 @@ fr:
     title: "Messages"
     page_title: "Messages"
     general: "Général"
+    hub:
+      title: "Des discussions sont dans My Semisto"
+      body: "Tu suis celles de l'équipe %{teams} dans ta Messagerie."
+      open: "Ouvrir ta Messagerie dans My Semisto"
+      elsewhere: "(dans My Semisto, nouvel onglet)"
     filters:
       label: "Quels messages montrer"
       all: "Tout"

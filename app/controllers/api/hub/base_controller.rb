@@ -32,6 +32,7 @@ module Api
           found = @link.organization.users.where(email_address: emails).limit(2).to_a
           return refuse(found.empty? ? "unknown_member" : "several_members", :forbidden) unless found.one?
           @member = found.first
+          @member.organization_memberships.find_by(organization_id: @link.organization_id)&.seen_in_hub!
         end
 
         # The team's maps whose discussion the person takes part in.

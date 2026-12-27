@@ -19,6 +19,8 @@ export type CurrentUser = {
   accountKind?: 'individual' | 'professional' | null
   /** « Messages » shows in the My Bar and the discussion's switcher (Collab::Rooms). */
   messages?: boolean
+  /** My Semisto's Messagerie, for a hub's member who follows everything there. */
+  messagesUrl?: string | null
   /** « Mes heures » shows in the avatar menu. */
   timeEntries?: boolean
   /** « Situation financière » shows in the avatar menu. */
