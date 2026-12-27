@@ -406,7 +406,9 @@ const COVERS: Record<string, Scatter> = {
   lawn: { step: 1.1, piece: (k, r, a) => tuft(r, a, 0.1, LEAF[k % 2], k) },
   meadow: { step: 0.9, piece: (k, r, a) => (k % 4 ? tuft(r, a, 0.45, k % 3 ? LEAF[0] : STRAW, k) : flower(r, a, k)) },
   woodland: { step: 5, piece: (k, r, a) => tree(r, a, 8 + 6 * shuffle(k), k) },
-  orchard: { step: 6.5, piece: (k, r, a) => [...tree(r, a, 4.2, 0), ...ring(5, 0.95, (x, y, _yaw, i) => [sphere(r + x, a + y, 2 + 0.3 * i, 0.14, 0.14, 0.14, k % 2 ? '#c0563c' : '#d9a83f')])] },
+  // Only its grass: its trees are plants, each drawn where it stands. Trees made
+  // up here would pass for real ones that the plan does not know.
+  orchard: { step: 1.1, piece: (k, r, a) => tuft(r, a, 0.1, LEAF[k % 2], k) },
   crop: { step: 0.8, piece: (k, r, a) => [post(r, a, 0, 0.03, 0.6, STRAW), sphere(r, a, 0.55, 0.08, 0.08, 0.2, STRAW), ...tuft(r + 0.15, a, 0.5, STRAW, k)] },
   vegetable_garden: { step: 1, piece: (k, r, a) => [box(r, a, -0.05, 0.98, 0.6, 0.17, EARTH), ...[-0.3, 0, 0.3].map((x) => (k % 3 === 0 ? sphere(r + x, a, 0.1, 0.26, 0.26, 0.2, LEAF[0]) : k % 3 === 1 ? cone(r + x, a, 0.1, 0.14, 0.14, 0.36, LEAF[1]) : sphere(r + x, a, 0.1, 0.2, 0.2, 0.24, '#7c6a86')))] },
   fallow: { step: 1.2, piece: (k, r, a) => (k % 3 ? tuft(r, a, 0.7, k % 2 ? STRAW : LEAF[0], k) : [sphere(r, a, -0.1, 0.8, 0.7, 0.65, LEAF[2])]) },
