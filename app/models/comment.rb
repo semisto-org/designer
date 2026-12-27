@@ -85,6 +85,14 @@ class Comment < ApplicationRecord
   # The discussion a chat message belongs to (a TeamMessage's is its channel).
   def room = map
   def edited? = edited_at.present?
+
+  # A photo or a document says enough without a text, as a voice does (Voiced).
+  def wordless? = super || map_photo.present? || map_document.present?
+
+  def excerpt(length)
+    super.presence || map_document&.title&.truncate(length) || (I18n.t("collab.chat.photo_excerpt") if map_photo) || ""
+  end
+
   def imported? = @imported == true || Comment.importing?
   # A document joined only to this message goes with it; one added to the
   # library stays there.
