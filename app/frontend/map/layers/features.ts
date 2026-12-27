@@ -4,6 +4,7 @@ import { ensureLabelBackground, markerLabel, PAPER_LABEL_IMAGE } from '@/map/lay
 import { measure } from '@/map/editor/measure'
 import { stackFeatureLayers } from '@/map/layers/stack'
 import { BUBBLE_KIND, TRACING_FACTOR } from '@/map/tracing/sheets'
+import { pontoonGeometry } from '@/map/drawing/pontoonShape'
 import { displayGeometry, isRounded, isZoneKind, ZONE_FILL_OPACITY, ZONE_KINDS, zoneMeasureText } from '@/map/zones/zones'
 import { installInk, withoutStrokes } from '@/map/ink/layer'
 import type { MapFeatureCollection } from '@/types'
@@ -52,17 +53,20 @@ const tracing = TRACING_FACTOR
 // (feature state, see PlantsOverlay), else the colour of its layer.
 const pointColor = ['case', ['!=', ['feature-state', 'strataColor'], null], ['to-color', ['feature-state', 'strataColor']], color]
 
+const isPontoon = (f: MapFeatureCollection['features'][number]) => f.properties?.kind === 'pontoon'
+
 /**
  * Features as the map draws them: rounded when asked (`rounded: true`, any
  * surface), zones with the measure written under their name
- * (`zone_measure`), so every map that shows features (editor, public map,
+ * (`zone_measure`), a pontoon at its true width with its platform, so every map that shows features (editor, public map,
  * dossier, printed plan) draws them the same way.
  */
-function withZones(data: MapFeatureCollection): MapFeatureCollection {
-  if (!data.features.some((f) => isZoneKind(f.properties?.kind) || isRounded(f.properties))) return data
+function withDrawnShapes(data: MapFeatureCollection): MapFeatureCollection {
+  if (!data.features.some((f) => isPontoon(f) || isZoneKind(f.properties?.kind) || isRounded(f.properties))) return data
   return {
     ...data,
     features: data.features.map((f) => {
+      if (isPontoon(f)) return { ...f, geometry: pontoonGeometry(f) }
       if (!isZoneKind(f.properties?.kind) && !isRounded(f.properties)) return f
       const geometry = displayGeometry(f)
       if (!isZoneKind(f.properties?.kind)) return { ...f, geometry }
@@ -137,7 +141,7 @@ function withoutSectors(data: MapFeatureCollection): MapFeatureCollection {
 export function installFeatureLayers(map: MapLibreMap, data: MapFeatureCollection) {
   ensureLabelBackground(map)
   const all = data
-  data = withoutStrokes(withZones(withoutSectors(data)))
+  data = withoutStrokes(withDrawnShapes(withoutSectors(data)))
   if (map.getSource(FEATURES_SOURCE)) {
     ;(map.getSource(FEATURES_SOURCE) as GeoJSONSource).setData(data)
     installInk(map, all)

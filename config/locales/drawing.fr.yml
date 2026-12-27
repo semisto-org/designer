@@ -60,6 +60,7 @@ fr:
       graded_profile: "Profil le long d'une ligne"
       terrace: "Terrasse"
       playground: "Aire de jeux"
+      pontoon: "Ponton"
       fence: "Clôture"
       hedge: "Haie à planter"
       dead_hedge: "Haie sèche"
@@ -107,6 +108,11 @@ fr:
       invalid_value: "%{field} de « %{kind} » n'est pas valide."
 
     fields:
+      platform_width_m: "Largeur de la plateforme"
+      platform_length_m: "Longueur de la plateforme"
+      deck_height_m: "Hauteur au-dessus de l'eau"
+      wood: "Bois"
+      railing: "Garde-corps"
       support_type: "Type de support"
       figure: "Qui"
       above_ground_m: "Hauteur au-dessus du sol"
@@ -201,7 +207,20 @@ fr:
       people: "Équivalents-habitants"
       runoff_pct: "Part de la pluie récoltée"
 
+    # The shapes of an element that has several, chosen while drawing it.
+    forms:
+      label: "Forme"
+      pontoon:
+        walkway: "Passerelle"
+        walkway_hint: "Pars de la berge et avance au-dessus de l'eau."
+        platform: "Avec plateforme"
+        platform_hint: "Pars de la berge : la plateforme se pose au bout de ta ligne."
+        deck: "Terrasse au bord"
+        deck_hint: "Garde un côté sur la berge, le reste avance sur l'eau."
+
     options:
+      wood: { larch: "Mélèze", oak: "Chêne", grey: "Grisé par le temps" }
+      railing: { none: "Aucun", one_side: "D'un côté", both_sides: "Des deux côtés" }
       support_type:
         concrete_mesh: "Grillage à béton"
         trellis: "Treillage"
@@ -379,6 +398,9 @@ fr:
       half_moon_volume:
         label: "Eau retenue quand elles sont pleines"
         hint: "Par demi-lune : demi-disque × profondeur × 0,5, pour une cuvette."
+      deck_area:
+        label: "Surface de planches"
+        hint: "Ce que couvre le ponton, plateforme comprise. Compte environ 10 % de plus pour les coupes."
       raised_bed_soil:
         label: "Terre à apporter"
         hint: "Surface × hauteur."

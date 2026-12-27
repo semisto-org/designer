@@ -26,7 +26,7 @@ import { LassoTool } from '@/map/selection/LassoTool'
 import { ZoneTool } from '@/map/zones/ZoneTool'
 import { BubbleTool } from '@/map/tracing/BubbleTool'
 import { useSheet } from '@/map/tracing/store'
-import type { ElementSpec } from '@/types/drawing'
+import type { ElementForm, ElementSpec } from '@/types/drawing'
 import { localeTag } from '@/lib/locale'
 
 function ToolButton({ icon: Icon, label, hint, active, onClick }: { icon: LucideIcon; label: string; hint: string; active: boolean; onClick: () => void }) {
@@ -91,6 +91,20 @@ function PointTools({ tool, line, onPick }: { tool: PointTool; line: boolean; on
   )
 }
 
+/** The shapes of an element that has several, chosen before or while drawing it. */
+function FormChoice({ kind, forms, chosen, onPick }: { kind: string; forms: ElementForm[]; chosen?: string; onPick: (form: ElementForm) => void }) {
+  return (
+    <div role="group" aria-label={t('drawing.forms.label')} className="flex flex-wrap rounded-2xl bg-white/10 p-0.5">
+      {forms.map((form) => (
+        <Button key={form.key} size="sm" variant={form.key === chosen ? 'secondary' : 'ghost'} aria-pressed={form.key === chosen}
+          className={form.key === chosen ? undefined : 'text-white hover:bg-white/15'} onClick={() => onPick(form)}>
+          {t(`drawing.forms.${kind}.${form.key}`)}
+        </Button>
+      ))}
+    </div>
+  )
+}
+
 const sameGeometry = (a: Geometry, b: Geometry) => JSON.stringify(a) === JSON.stringify(b)
 
 /**
@@ -111,6 +125,10 @@ export default function DrawingToolbar() {
   // « Suivre la courbe »: the line follows the contour through a clicked point.
   const [contourAvailable, setContourAvailable] = useState(false)
   const [contourMode, setContourMode] = useState(false)
+  // The shape chosen in the bar, for an element with several (a pontoon: walkway, platform, deck).
+  const [form, setForm] = useState<ElementForm | null>(null)
+  const chosenForm = useRef<ElementForm | null>(null)
+  const formChanged = useRef(false)
   const [tracing, setTracing] = useState(false)
   const switchTo = useRef<boolean | null>(null)
   const [shapeMeasure, setShapeMeasure] = useState<string | null>(null)
@@ -129,6 +147,8 @@ export default function DrawingToolbar() {
     rememberRecent(spec.kind)
     setDrawingSpec(spec)
     setDrawingPlanned(planned)
+    chooseForm(spec.forms?.[0] ?? null)
+    formChanged.current = false
     // A swale or a keyline belongs on the contour: it starts there whenever the relief allows it.
     const available = !!spec.contour && (await reliefReady(editor.map.id))
     setContourAvailable(available)
@@ -138,7 +158,11 @@ export default function DrawingToolbar() {
     let contourLine: ContourLineProperty | undefined
     for (;;) {
       setContourMode(follow)
-      const drawn = await latest.current.draw(follow ? 'point' : drawShapeFor(spec.geometries[0]))
+      const drawn = await latest.current.draw(follow ? 'point' : drawShapeFor(chosenForm.current?.geometry ?? spec.geometries[0]))
+      // Another shape was chosen, drawn another way: start again with it.
+      const restart = formChanged.current
+      formChanged.current = false
+      if (!drawn && restart) continue
       const next = switchTo.current
       switchTo.current = null
       if (!drawn && next !== null) {
@@ -172,7 +196,7 @@ export default function DrawingToolbar() {
     if (drawingStore.get().tool === 'draw') drawingStore.set({ tool: null })
     if (!geometry) return
     try {
-      const properties = { ...spec.defaults, ...(planned ? { planned: true } : {}), ...(contourLine ? { contour_line: contourLine } : {}) }
+      const properties = { ...spec.defaults, ...chosenForm.current?.properties, ...(planned ? { planned: true } : {}), ...(contourLine ? { contour_line: contourLine } : {}) }
       const feature = await latest.current.createFeature({ layer: spec.layer, kind: spec.kind, geometry, properties })
       latest.current.select(feature.properties.id)
       // A line finished too early (a double click, Enter) goes on from where it stopped.
@@ -183,6 +207,19 @@ export default function DrawingToolbar() {
     } catch (error) {
       latest.current.notify((error as Error).message, 'error')
     }
+  }
+
+  function chooseForm(next: ElementForm | null) {
+    chosenForm.current = next
+    setForm(next)
+  }
+
+  function switchForm(next: ElementForm) {
+    const redraw = chosenForm.current?.geometry !== next.geometry
+    chooseForm(next)
+    if (!redraw) return
+    formChanged.current = true
+    latest.current.cancelDraw()
   }
 
   function toggleContour() {
@@ -316,7 +353,7 @@ export default function DrawingToolbar() {
   const shapeType = shapeEditId != null ? editor.features.find((f) => f.properties.id === shapeEditId)?.geometry.type : null
   const movingPoint = shapeType === 'Point'
   const kindLabel = drawingSpec ? t(`editor.kinds.${drawingSpec.kind}`) : ''
-  const geometry = drawingSpec?.geometries[0]
+  const geometry = form?.geometry ?? drawingSpec?.geometries[0]
 
   return (
     <>
@@ -363,9 +400,10 @@ export default function DrawingToolbar() {
               text={
                 tracing ? t('relief.contour.tracing')
                 : contourMode ? t('relief.contour.hint', { kind: kindLabel })
-                : [drawingPlanned ? t('scenario.picker.drawing') : null, t(geometry === 'Point' ? 'drawing.toolbar.hint_point' : geometry === 'Polygon' ? 'drawing.toolbar.hint_polygon' : 'drawing.toolbar.hint_line', { kind: kindLabel }), translations('drawing.toolbar.kind_hints')[drawingSpec.kind]].filter(Boolean).join(' ')
+                : [drawingPlanned ? t('scenario.picker.drawing') : null, t(geometry === 'Point' ? 'drawing.toolbar.hint_point' : geometry === 'Polygon' ? 'drawing.toolbar.hint_polygon' : 'drawing.toolbar.hint_line', { kind: kindLabel }), form ? t(`drawing.forms.${drawingSpec.kind}.${form.key}_hint`) : translations('drawing.toolbar.kind_hints')[drawingSpec.kind]].filter(Boolean).join(' ')
               }
             >
+              {drawingSpec.forms && <FormChoice kind={drawingSpec.kind} forms={drawingSpec.forms} chosen={form?.key} onPick={switchForm} />}
               {contourAvailable && (
                 <Button size="sm" variant="secondary" onClick={toggleContour} disabled={tracing} title={contourMode ? undefined : t('relief.contour.follow_hint')}>
                   {contourMode ? <Hand className="h-4 w-4" aria-hidden /> : <Spline className="h-4 w-4" aria-hidden />}

@@ -37,6 +37,17 @@ Lawton starts no plan without the zone map: it places every element by how often
 
 The forest garden imitates a woodland edge: that is where life and yield are highest. Propose scalloped or curved **edges** rather than straight rows, and keep sunny **clearings** for light-loving plants and activities. A canopy that closes too much yields little fruit.
 
+## A pontoon on a pond
+
+A **pontoon** (`pontoon`, layer `structures`) brings someone to the middle of the water without trampling the bank: to sit, watch dragonflies, take a water sample, let a school class look closely. The map and the 3D view draw it at its true size, at the pond's water level.
+
+- **A walkway**: a LineString drawn **from the bank out over the water**, with its `width_m` (1.4 by default; 1.2 or more for two people to pass, wider for a wheelchair or a class). With `platform_width_m` (wider than the walkway) and `platform_length_m`, a platform is added **beyond the end of the line**: stop the line where the platform starts, and check that it still fits in the pond.
+- **A deck at the water's edge**: a Polygon that keeps one side on the bank and covers part of the water.
+- `deck_height_m` is the height of the boards above the water (0.35 by default), `wood` is `larch`, `oak` or `grey`, `railing` is `none`, `one_side` or `both_sides`. Propose a railing where children come or the water is deep, and say that the rules for a public place are to be checked.
+- **Leave most of the bank to life.** The shallow, sunny shore, often the north one, is where amphibians lay and dragonflies emerge: land the pontoon elsewhere, on firm ground, near the path that leads to it. A small pond may be better served by a flat stone at its edge; say so.
+- Durable untreated wood only (heartwood of larch, oak, black locust). On a lined pond the posts stand on pads, never through the liner. Build at low water, from late summer to early autumn, outside the breeding season.
+- Before proposing one, invite the person to stand on the bank at the hour they would use it, look where the light falls and which shore the animals use, and push a stick into the bed: its depth and firmness decide where the posts can stand.
+
 ## Light and shade
 
 - Large trees (walnut, chestnut, lime) to the **north** of cultivated areas, so they do not shade them.

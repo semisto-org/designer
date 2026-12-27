@@ -18,7 +18,7 @@ Chaque chose que tu dessines est un **élément**, rangé dans une couche :
 | Existant | Bâtiments, arbres et haies existants, murs, ruptures de pente, zones humides, chemins existants, occupation du sol (prairie, bois, potager…) |
 | Eau | Mares, baissières, fossés, tuyaux de trop-plein, citernes, puits, sources, jardins de pluie |
 | Accès | Cheminements, chemins carrossables, portails, stationnement |
-| Structures | Serres, abris, cabanes, composts, bacs surélevés, terrasses, aires de jeux, clôtures, haies à planter, brise-vent |
+| Structures | Serres, abris, cabanes, composts, bacs surélevés, terrasses, pontons, aires de jeux, clôtures, haies à planter, brise-vent |
 | Plantes | Les plants et les patches de ton design, posés depuis la [palette](/help/construire-sa-palette-et-ses-patches) |
 | Animaux | Parcs à animaux, poulaillers, ruches |
 | Réseaux | Conduites d'eau et de gaz, câbles électriques et réseau, vannes, compteurs, prises, robinets |
@@ -40,6 +40,18 @@ Un arbre déjà en place se dessine comme **Arbre existant**, dans la couche Exi
 L'élément est ajouté à la carte et sa fiche s'ouvre. Elle montre l'essentiel ; le reste attend, replié par thème : **L'eau et la terre** (raccordements, trop-plein, bassin versant, terre excavée), **Dans le projet** (étiquettes, zone, phase, fonctions) et **À suivre** (tâches, risques). Ce que tu déplies reste déplié la fois suivante.
 
 La croix, en haut à droite, ferme la fiche ; chaque panneau a la sienne au même endroit.
+
+## Poser un ponton sur une mare
+
+Dans la couche **Structures**, famille **Jardin**, choisis **Ponton**, puis sa forme dans la barre du haut :
+
+- **Passerelle** : trace une ligne qui part de la berge et avance au-dessus de l'eau ;
+- **Avec plateforme** : la même ligne, et une plateforme se pose au bout. Arrête donc ta ligne un peu avant l'endroit où tu veux t'asseoir ;
+- **Terrasse au bord** : trace le contour, un côté sur la berge, le reste sur l'eau.
+
+La carte le dessine à sa vraie taille. Sa fiche règle la largeur, la plateforme, la hauteur au-dessus de l'eau, le bois et le garde-corps, et donne la surface de planches à prévoir. Pour ajouter ou retirer la plateforme après coup, change sa largeur : plus étroite que la passerelle, elle disparaît. Dans la [vue 3D](/help/la-vue-3d-du-terrain), le ponton se lève au niveau de l'eau, sur ses pieux.
+
+Avant de choisir l'endroit, va t'asseoir au bord de la mare à l'heure où tu y viendras. Laisse tranquille la rive peu profonde et ensoleillée, souvent celle du nord : c'est là que pondent grenouilles et tritons. Enfonce un bâton dans le fond pour savoir s'il porterait des pieux ; si la mare a une bâche, ne la perce jamais.
 
 ## Existant ou projet : ce que montre la carte
 

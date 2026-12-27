@@ -4,6 +4,7 @@
 // railing. Pure functions, no three.js: pontoonModels.ts builds the meshes.
 
 import type { Geometry } from 'geojson'
+import { distinct, platformAxis, stripSides, walkwaySize, type WalkwaySize } from '../map/drawing/pontoonShape.ts'
 import { insideRing } from './design.ts'
 import { spotsAlong } from './fences.ts'
 import { toGrid, type GridMeta } from './grid.ts'
@@ -43,7 +44,7 @@ export const RAIL_HEIGHT = 1
 const POST_SPACING = 2
 const JOIST_WIDTH = 0.08
 const MAX_BOARDS = 6000
-const DEFAULTS = { width: 1.4, rise: 0.35 }
+const USUAL_RISE = 0.35
 
 type Feature = { geometry?: Geometry | null; properties?: Record<string, unknown> | null }
 
@@ -56,14 +57,6 @@ function size(value: unknown, usual: number, min: number, max: number): number {
 
 function standing(props: Record<string, unknown>): boolean {
   return (!props.status || props.status === 'active') && typeof props.removed_on !== 'string'
-}
-
-/** The four corners of a strip `width` wide from `a` to `b`. */
-function strip(a: XY, b: XY, width: number): XY[] {
-  const length = Math.hypot(b.x - a.x, b.y - a.y) || 1
-  const nx = (-(b.y - a.y) / length) * (width / 2)
-  const ny = ((b.x - a.x) / length) * (width / 2)
-  return [{ x: a.x + nx, y: a.y + ny }, { x: b.x + nx, y: b.y + ny }, { x: b.x - nx, y: b.y - ny }, { x: a.x - nx, y: a.y - ny }]
 }
 
 /**
@@ -125,13 +118,13 @@ export function pontoons(meta: GridMeta, features: readonly Feature[]): Pontoon[
     const railing = PONTOON_RAILINGS.includes(props.railing as PontoonRailing) ? (props.railing as PontoonRailing) : 'none'
     const pontoon: Pontoon = {
       id: String(props.id ?? out.length), featureId: typeof props.id === 'number' ? props.id : null, wood,
-      rise: size(props.deck_height_m, DEFAULTS.rise, 0.1, 2), pond: null,
+      rise: size(props.deck_height_m, USUAL_RISE, 0.1, 2), pond: null,
       boards: [], joists: [], posts: [], rails: [], railPosts: [], outlines: [],
     }
     if (geometry?.type === 'LineString') {
-      const line = geometry.coordinates.map((p) => toGrid(meta, p)).filter((p, i, all) => i === 0 || Math.hypot(p.x - all[i - 1].x, p.y - all[i - 1].y) > 0.05)
+      const line = distinct(geometry.coordinates.map((p) => toGrid(meta, p)))
       if (line.length < 2) continue
-      alongLine(pontoon, line, size(props.width_m, DEFAULTS.width, 0.4, 10), size(props.platform_width_m, 0, 0, 20), size(props.platform_length_m, 2.5, 0.5, 20), railing)
+      alongLine(pontoon, line, walkwaySize(props), railing)
     } else if (geometry?.type === 'Polygon') {
       const ring = open(geometry.coordinates[0].map((p) => toGrid(meta, p)))
       if (ring.length < 3) continue
@@ -182,28 +175,23 @@ function rail(pontoon: Pontoon, line: XY[]) {
   pontoon.railPosts.push(...spotsAlong(line, 1.5))
 }
 
-function alongLine(pontoon: Pontoon, line: XY[], width: number, platform: number, platformLength: number, railing: PontoonRailing) {
-  const sides = railing === 'both_sides' ? [1, -1] : railing === 'one_side' ? [1] : []
+function alongLine(pontoon: Pontoon, line: XY[], { width, platformWidth, platformLength }: WalkwaySize, railing: PontoonRailing) {
+  const [left, right] = stripSides(line, width)
   for (let i = 0; i + 1 < line.length; i++) {
-    const [a, b] = [line[i], line[i + 1]]
-    const angle = Math.atan2(b.y - a.y, b.x - a.x)
-    const ring = strip(a, b, width)
-    deck(pontoon, ring, angle)
-    // The posts stand just outside the boards, in pairs.
-    const pairs = strip(a, b, width + POST_WIDTH)
-    pontoon.posts.push(...spotsAlong([pairs[0], pairs[1]], POST_SPACING), ...spotsAlong([pairs[3], pairs[2]], POST_SPACING))
-    for (const side of sides) rail(pontoon, side === 1 ? [pairs[0], pairs[1]] : [pairs[3], pairs[2]])
+    deck(pontoon, [left[i], left[i + 1], right[i + 1], right[i]], Math.atan2(line[i + 1].y - line[i].y, line[i + 1].x - line[i].x))
   }
-  if (platform <= width) return
-  const [a, b] = [line[line.length - 2], line[line.length - 1]]
-  const angle = Math.atan2(b.y - a.y, b.x - a.x)
-  const end = { x: b.x + Math.cos(angle) * platformLength, y: b.y + Math.sin(angle) * platformLength }
-  deck(pontoon, strip(b, end, platform), angle)
-  const corners = strip(b, end, platform + POST_WIDTH)
-  pontoon.posts.push(...spotsAlong([...corners, corners[0]], POST_SPACING).slice(0, -1))
+  // The posts stand just outside the boards, in pairs.
+  const pairs = stripSides(line, width + POST_WIDTH)
+  for (const side of pairs) pontoon.posts.push(...spotsAlong(side, POST_SPACING))
+  const railed = railing === 'both_sides' ? pairs : railing === 'one_side' ? [pairs[0]] : []
+  for (const side of railed) rail(pontoon, side)
+  if (!platformWidth) return
+  const [from, to] = platformAxis(line, platformLength)
+  const [a, b] = stripSides([from, to], platformWidth)
+  deck(pontoon, [a[0], a[1], b[1], b[0]], Math.atan2(to.y - from.y, to.x - from.x))
+  const [c, d] = stripSides([from, to], platformWidth + POST_WIDTH)
+  pontoon.posts.push(...spotsAlong([c[0], c[1], d[1], d[0], c[0]], POST_SPACING).slice(0, -1))
   // The far side stays open: that is where one sits, feet above the water.
-  if (sides.length) {
-    rail(pontoon, [corners[0], corners[1]])
-    if (sides.length > 1) rail(pontoon, [corners[3], corners[2]])
-  }
+  if (railed.length) rail(pontoon, c)
+  if (railed.length > 1) rail(pontoon, d)
 }

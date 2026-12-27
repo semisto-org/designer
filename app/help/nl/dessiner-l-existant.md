@@ -18,7 +18,7 @@ Alles wat je tekent is een **element**, ondergebracht in een laag:
 | Bestaand | Bestaande gebouwen, bomen en hagen, muren, hellingsbreuken, natte zones, bestaande paden, bodemgebruik (weiland, bos, moestuin…) |
 | Water | Poelen, wadi's, sloten, overloopbuizen, regenwatertanks, putten, bronnen, regentuinen |
 | Toegang | Looppaden, berijdbare wegen, poorten, parkeerplaatsen |
-| Structuren | Serres, schuilplaatsen, hutten, composthopen, verhoogde bakken, terrassen, speelplekken, afsluitingen, aan te planten hagen, windschermen |
+| Structuren | Serres, schuilplaatsen, hutten, composthopen, verhoogde bakken, terrassen, steigers, speelplekken, afsluitingen, aan te planten hagen, windschermen |
 | Planten | De planten en plantvakken van je ontwerp, geplaatst vanuit de [plantenlijst](/help/construire-sa-palette-et-ses-patches) |
 | Dieren | Dierenweides, kippenhokken, bijenkasten |
 | Netwerken | Water- en gasleidingen, elektriciteits- en netwerkkabels, kranen, meters, stopcontacten, tappunten |
@@ -40,6 +40,18 @@ Een boom die er al staat, teken je als **Bestaande boom**, in de laag Bestaand: 
 Het element wordt aan de kaart toegevoegd en de fiche ervan gaat open. Ze toont het belangrijkste; de rest wacht dichtgeklapt per thema: **Water en aarde** (aansluitingen, overloop, stroomgebied, uitgegraven aarde), **In het project** (labels, zone, fase, functies) en **Op te volgen** (taken, risico's). Wat je openklapt, blijft de volgende keer open.
 
 Het kruisje rechtsboven sluit de fiche; elk paneel heeft het zijne op dezelfde plek.
+
+## Een steiger op een poel plaatsen
+
+Kies in de laag **Structuren**, familie **Tuin**, voor **Steiger**, en dan zijn vorm in de balk bovenaan:
+
+- **Loopsteiger**: teken een lijn die op de oever begint en boven het water verdergaat;
+- **Met platform**: dezelfde lijn, met een platform aan het einde. Stop je lijn dus iets vóór de plek waar je wilt zitten;
+- **Terras aan de rand**: teken de omtrek, één kant op de oever, de rest boven het water.
+
+De kaart tekent hem op ware grootte. In zijn fiche regel je de breedte, het platform, de hoogte boven het water, het hout en de leuning, en je leest er hoeveel oppervlakte aan planken je nodig hebt. Wil je het platform later toevoegen of weghalen, verander dan zijn breedte: smaller dan de loopsteiger verdwijnt het. In de [3D-weergave](/help/la-vue-3d-du-terrain) staat de steiger op zijn palen, op het niveau van het water.
+
+Ga voor je de plek kiest aan de rand van de poel zitten, op het uur waarop je er zult komen. Laat de ondiepe, zonnige oever met rust, vaak die aan de noordkant: daar zetten kikkers en salamanders hun eitjes af. Duw een stok in de bodem om te voelen of die palen kan dragen; ligt er een folie in de poel, doorboor ze dan nooit.
 
 ## Bestaand of ontwerp: wat de kaart toont
 

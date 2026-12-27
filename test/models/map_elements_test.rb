@@ -58,6 +58,20 @@ class MapElementsTest < ActiveSupport::TestCase
     assert_not feature(kind: "pump", geometry: { "type" => "Point", "coordinates" => [ 4.9, 50.34 ] }, properties: { "pump_power" => "nuclear" }).valid?
   end
 
+  test "a pontoon is a walkway from the bank or a deck, in each shape the toolbar offers" do
+    line = { "type" => "LineString", "coordinates" => [ [ 4.9, 50.34 ], [ 4.9001, 50.34 ] ] }
+    pontoon = ->(geometry, props) { feature(layer: "structures", kind: "pontoon", geometry:, properties: MapElements.defaults_for("pontoon").merge(props)) }
+    forms = MapElements.catalog.dig("layers", "structures", "elements", "pontoon", "forms")
+    assert_equal %w[walkway platform deck], forms.map { _1["key"] }
+    forms.each do |form|
+      drawn = pontoon.(form["geometry"] == "Polygon" ? square(size: 0.0001) : line, form["properties"].to_h)
+      assert drawn.valid?, "#{form["key"]}: #{drawn.errors.full_messages.to_sentence}"
+      %i[fr nl].each { |locale| assert I18n.exists?("drawing.forms.pontoon.#{form["key"]}", locale), "#{locale}: #{form["key"]}" }
+    end
+    assert_not pontoon.(line, { "wood" => "steel" }).valid?
+    assert_not feature(layer: "structures", kind: "pontoon", geometry: { "type" => "Point", "coordinates" => [ 4.9, 50.34 ] }).valid?
+  end
+
   test "a sector is an arc of the notes layer with a known type" do
     arc = { "type" => "LineString", "coordinates" => [ [ 4.9, 50.341 ], [ 4.901, 50.3405 ], [ 4.9012, 50.34 ] ] }
     sector = maps(:ahinvaux).features.new(layer: "notes", kind: "sector", geometry: arc, properties: { "sector_type" => "wind" })
