@@ -46,7 +46,7 @@ export function RoofCard({ mapId, pick, feature, canEdit, onFeature, onClose }: 
 }) {
   return (
     <div
-      className="absolute inset-x-3 top-3 z-30 space-y-3 rounded-2xl border border-loam-200 bg-white/95 p-4 pr-10 text-sm text-loam-600 shadow-lg backdrop-blur sm:inset-x-auto sm:bottom-28 sm:right-3 sm:top-auto sm:w-80"
+      className="absolute inset-x-3 top-(--card-top,0.75rem) z-30 space-y-3 rounded-2xl border border-loam-200 bg-white/95 p-4 pr-10 text-sm text-loam-600 shadow-lg backdrop-blur sm:inset-x-auto sm:bottom-(--card-bottom,7rem) sm:right-(--card-right,0.75rem) sm:top-auto sm:w-80"
       aria-live="polite"
     >
       <IconButton label={t('relief.page.roof.close')} size="sm" className="absolute right-1.5 top-1.5" onClick={onClose}>

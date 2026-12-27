@@ -348,9 +348,9 @@ bare-button	8	app/frontend/pages/maps/plant_palettes/show.tsx
 native-confirm	2	app/frontend/pages/maps/plant_palettes/show.tsx
 bare-button	2	app/frontend/pages/maps/project.tsx
 small-text	2	app/frontend/pages/maps/project.tsx
-bare-button	3	app/frontend/pages/maps/reliefs/show.tsx
-hex-color	2	app/frontend/pages/maps/reliefs/show.tsx
-small-text	22	app/frontend/pages/maps/reliefs/show.tsx
+bare-button	1	app/frontend/pages/maps/reliefs/show.tsx
+hex-color	1	app/frontend/pages/maps/reliefs/show.tsx
+small-text	2	app/frontend/pages/maps/reliefs/show.tsx
 bare-button	1	app/frontend/pages/maps/show.tsx
 bare-button	7	app/frontend/pages/maps/tasks/index.tsx
 native-confirm	2	app/frontend/pages/maps/tasks/index.tsx
@@ -412,9 +412,9 @@ hex-color	2	app/frontend/release_notes/Vine.tsx
 bare-button	1	app/frontend/relief/Compass.tsx
 bare-button	3	app/frontend/relief/GrowthControls.tsx
 bare-button	1	app/frontend/relief/NivaControls.tsx
-small-text	8	app/frontend/relief/NivaControls.tsx
+small-text	3	app/frontend/relief/NivaControls.tsx
 bare-button	1	app/frontend/relief/ui.tsx
-small-text	8	app/frontend/relief/ui.tsx
+small-text	4	app/frontend/relief/ui.tsx
 bare-button	3	app/frontend/tasks/parts.tsx
 small-text	1	app/frontend/tasks/parts.tsx
 hex-color	2	app/frontend/team_board/board.tsx

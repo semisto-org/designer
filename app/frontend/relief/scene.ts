@@ -78,7 +78,7 @@ const SCENE_READS = new Set([
  */
 const KEEPS_SHADOWS = new Set([
   'updateWater', 'clearWater', 'updateParticles', 'updateColdMist', 'setColdAir', 'setSunTint', 'setShade', 'refreshOverlay',
-  'setContourInterval', 'setBaseTexture', 'setDronePatch', 'setSketch', 'setHandles', 'setCameraView', 'topView', 'faceNorth', 'resize', 'setFlyKey', 'setWalkKey', 'updateWalk',
+  'setContourInterval', 'setBaseTexture', 'setDronePatch', 'setSketch', 'setHandles', 'setCameraView', 'topView', 'faceNorth', 'resize', 'setLift', 'setFlyKey', 'setWalkKey', 'updateWalk',
   'showRoads', 'showCars', 'setRoads', 'revealRoads', 'placeRoads',
 ])
 /** The usual light, before a day and an hour are chosen: a clear morning, from the south-east. */
@@ -250,6 +250,7 @@ export class ReliefScene {
   private particleAge = new Float32Array(PARTICLES)
   private smoothed: Float32Array | null = null
   private resizeObserver: ResizeObserver
+  private lift = 0
   private stars: THREE.Points | null = null
   private orbitLimits: { near: number }
   private blocks: THREE.Mesh | null = null
@@ -1864,7 +1865,16 @@ ${OVERLAY_MIX}`)
     this.renderer.setSize(clientWidth, clientHeight, false)
     for (const material of this.sketchMaterials) material.resolution.set(clientWidth, clientHeight)
     this.camera.aspect = clientWidth / clientHeight
-    this.camera.updateProjectionMatrix()
+    // Also updates the projection. The camera itself does not move: picking and gestures follow.
+    if (this.lift) this.camera.setViewOffset(clientWidth, clientHeight, 0, this.lift * clientHeight, clientWidth, clientHeight)
+    else this.camera.clearViewOffset()
+  }
+
+  /** Draws the scene higher, by a share of the view's height: the terrain stays in sight above a phone's sheet. */
+  setLift(share: number) {
+    if (this.lift === share) return
+    this.lift = share
+    this.resize()
   }
 
   /**

@@ -10,7 +10,11 @@ import { Field, Input } from '@/components/ui/Field'
 import { HandNote } from '@/components/ui/HandNote'
 import { IconButton } from '@/components/ui/IconButton'
 import { ChipButton } from '@/components/ui/ChipButton'
+import { Fold } from '@/components/ui/Fold'
+import { PictureButton } from '@/components/ui/PictureButton'
+import { RunningChip } from '@/components/ui/RunningChip'
 import { Segmented } from '@/components/ui/Segmented'
+import { Switch } from '@/components/ui/Switch'
 import { Pill, type PillTone } from '@/components/ui/Pill'
 import { PlaceSketch } from '@/components/ui/PlaceSketch'
 import { Sheet } from '@/components/ui/Sheet'
@@ -19,6 +23,7 @@ import { toast } from '@/components/ui/toast'
 import { Tooltip } from '@/components/ui/Tooltip'
 import { UsageMeter } from '@/components/ui/UsageMeter'
 import { formatNumber, t } from '@/lib/i18n'
+import { elementPicture } from '@/map/drawing/pictures'
 import type { SketchGeometry } from '@/types/myMaps'
 
 type Rule = 'small-text' | 'native-confirm' | 'hex-color' | 'bare-button'
@@ -162,6 +167,14 @@ export default function AdminDesignPage({ guard }: { guard: Guard }) {
           <SegmentedDemo />
         </Specimen>
 
+        <Specimen id="switch" code="Switch, Fold">
+          <SwitchDemo />
+        </Specimen>
+
+        <Specimen id="picture" code="PictureButton, RunningChip">
+          <PictureDemo />
+        </Specimen>
+
         <Specimen id="empty" code="CompanionEmpty">
           <CompanionEmpty
             title={k('sections.empty.heading')}
@@ -211,6 +224,31 @@ export default function AdminDesignPage({ guard }: { guard: Guard }) {
           </Card>
         </Specimen>
       </div>
+    </div>
+  )
+}
+
+function SwitchDemo() {
+  const [on, setOn] = useState(true)
+  return (
+    <div className="max-w-80">
+      <Switch checked={on} onChange={setOn} label={k('sections.switch.label')} hint={k('sections.switch.hint')} />
+      <Switch checked={false} disabled onChange={() => {}} label={k('sections.switch.off')} />
+      <Fold label={k('sections.switch.fold')}><p className="text-sm text-loam-600">{k('sections.switch.inside')}</p></Fold>
+    </div>
+  )
+}
+
+function PictureDemo() {
+  const [picked, setPicked] = useState('pond')
+  return (
+    <div className="space-y-4">
+      <div className="grid max-w-80 grid-cols-3 gap-2">
+        {['pond', 'swale', 'mound'].map((kind) => (
+          <PictureButton key={kind} label={k(`sections.picture.${kind}`)} picture={elementPicture(kind)} pressed={picked === kind} onClick={() => setPicked(kind)} />
+        ))}
+      </div>
+      <RunningChip closeLabel={k('sections.picture.stop')} onOpen={() => {}} onClose={() => {}}>{k('sections.picture.running')}</RunningChip>
     </div>
   )
 }

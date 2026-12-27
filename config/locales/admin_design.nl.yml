@@ -96,6 +96,22 @@ nl:
           use: "Twee of drie keuzes die elkaar uitsluiten, de gekozen opgetild als een papiertje: factureerbaar of niet."
           "yes": Factureerbaar
           "no": Niet factureerbaar
+        switch:
+          title: "Schakelaar en vouw"
+          use: "Iets meteen tonen of verbergen. De vouw bewaart wat de meesten niet eerst nodig hebben."
+          label: "De stroming zien"
+          hint: "Puntjes volgen het water."
+          "off": "Wegen en paden"
+          fold: "Alle metingen"
+          inside: "Gevallen regen, diepste waterlaag, volle bodem."
+        picture:
+          title: "Keuze in beeld en herinnering"
+          use: "Kiezen door te kijken; en op een scène herinneren aan wat er nu loopt, met een knop om het te stoppen."
+          pond: "Poel"
+          swale: "Wadi"
+          mound: "Heuvel"
+          running: "Het regent · 30 min"
+          stop: "De regen stoppen"
         empty:
           title: Lege toestand van de gids
           use: Een leeg scherm zegt waar je eerst naar kijkt, en waarom.

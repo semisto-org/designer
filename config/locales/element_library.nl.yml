@@ -136,6 +136,7 @@ nl:
       at_hand: "Bij de hand"
       at_hand_hint: "Je laatste keuzes, en wat je al op deze kaart hebt getekend."
       families: "Families van elementen"
+      by_family: "Alle elementen, per familie"
       back: "Alle families"
       found: { one: "%{count} element gevonden", other: "%{count} elementen gevonden" }
       none: "Niets heet « %{query} » in de bibliotheek."

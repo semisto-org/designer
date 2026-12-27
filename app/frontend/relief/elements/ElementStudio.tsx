@@ -15,7 +15,6 @@ import { toast } from '@/components/ui/toast'
 import { api, ApiError } from '@/lib/api'
 import { t } from '@/lib/i18n'
 import { drawShapeFor, elementFor, featureColor, layerColor } from '@/map/drawing/catalog'
-import { ElementPicker } from '@/map/drawing/ElementPicker'
 import { headingOf } from '@/map/drawing/footprint'
 import { rememberRecent } from '@/map/drawing/recent'
 import { saveFeature } from '@/map/drawing/save'
@@ -30,15 +29,19 @@ import { timeline as timelineOf } from '@/map/time/moment'
 import type { ReliefController, ShapeState } from '@/relief/controller'
 import type { EntitlementsData, MapData, MapFeature } from '@/types'
 import type { ElementForm, ElementSpec } from '@/types/drawing'
+import type { FigureKind } from '../figures.ts'
+import { AddSheet, type AddPage } from '../panel/AddSheet.tsx'
+import type { WaterToolKind } from '../waterTool.ts'
 import { ElementSheet } from './ElementSheet'
 import { TraceCard, type Trace } from './TraceCard'
 
 /**
- * What the page asks for: the library, or an element's sheet. `now`: the
+ * What the page asks for: « Ajouter » (`page`: straight to the water or the
+ * silhouettes), or an element's sheet. `now`: the
  * size of the plant clicked, at the year shown. `ground`: a surface was
  * clicked, and the page also knows what the ground is like there.
  */
-export type StudioRequest = { step: 'choose' } | { step: 'sheet'; id: number; now?: string; ground?: boolean } | null
+export type StudioRequest = { step: 'choose'; page?: AddPage } | { step: 'sheet'; id: number; now?: string; ground?: boolean } | null
 
 type Pointer = { clientX: number; clientY: number; pointerType: string }
 
@@ -77,6 +80,12 @@ type Props = {
   onGround: () => void
   /** « Planter » in the library: the palette's plants have their own tool here. */
   onPlants: () => void
+  onWater: (kind: WaterToolKind) => void
+  /** The silhouette clicks set down; null while none is. */
+  figure: FigureKind | null
+  onFigure: (kind: FigureKind) => void
+  /** The land today and the project are chosen elsewhere on the page. */
+  modeChosen: boolean
 }
 
 /** `heading`: the side a point element was turned to while it was carried. */
@@ -473,9 +482,18 @@ export default function ElementStudio(props: Props) {
         />
       )}
       {!trace && request?.step === 'choose' && (
-        <div className="absolute inset-x-3 top-3 z-30 sm:inset-x-auto sm:left-1/2 sm:w-[min(46rem,calc(100%-1.5rem))] sm:-translate-x-1/2">
-          <ElementPicker onPick={(spec, planned) => void drawElement(spec, planned)} onPickFree={(name, planned) => void drawFree(name, planned)} onClose={() => onRequest(null)} />
-        </div>
+        <AddSheet
+          page={request.page ?? 'root'}
+          onPage={(page) => onRequest({ step: 'choose', page })}
+          onPick={(spec, planned) => void drawElement(spec, planned)}
+          onPickFree={(name, planned) => void drawFree(name, planned)}
+          onClose={() => onRequest(null)}
+          onPlants={props.onPlants}
+          onWater={props.onWater}
+          figure={props.figure}
+          onFigure={props.onFigure}
+          modeChosen={props.modeChosen}
+        />
       )}
       {/* Kept while one draws: a section that asked for a shape waits for it. */}
       {open && (

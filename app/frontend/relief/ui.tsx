@@ -1,12 +1,8 @@
-// Small controls of the relief page's floating panel (segmented choices,
-// toggles, sliders, colour legends).
+// Small controls of the public 3D view (segmented choices, sliders), and a
+// colour ramp as a gradient.
 import clsx from 'clsx'
 import type { ReactNode } from 'react'
 import type { Ramp } from './colors.ts'
-
-export function SectionTitle({ children }: { children: ReactNode }) {
-  return <p className="mb-1 text-xs font-medium text-loam-500">{children}</p>
-}
 
 export type Choice<T> = { value: T; label: ReactNode; title?: string; sub?: ReactNode }
 
@@ -45,30 +41,6 @@ export function ChoiceGroup<T extends string | number>({ value, choices, onChang
   )
 }
 
-export function Toggle({ checked, onChange, label, hint, disabled }: {
-  checked: boolean
-  onChange: (checked: boolean) => void
-  label: ReactNode
-  hint?: ReactNode
-  disabled?: boolean
-}) {
-  return (
-    <label className={clsx('flex items-start gap-2 text-sm text-loam-800', disabled ? 'opacity-50' : 'cursor-pointer')}>
-      <input
-        type="checkbox"
-        checked={checked}
-        disabled={disabled}
-        onChange={(event) => onChange(event.target.checked)}
-        className="mt-0.5 h-4 w-4 shrink-0 rounded border-loam-300 accent-prune-600"
-      />
-      <span>
-        <span className="block">{label}</span>
-        {hint && <span className="block text-xs text-loam-400">{hint}</span>}
-      </span>
-    </label>
-  )
-}
-
 export function Slider({ id, label, display, ...input }: {
   id: string
   label: ReactNode
@@ -101,22 +73,4 @@ export function Slider({ id, label, display, ...input }: {
 
 export function rampGradient(stops: Ramp): string {
   return `linear-gradient(to right, ${stops.map(([t, [r, g, b]]) => `rgb(${r}, ${g}, ${b}) ${Math.round(t * 100)}%`).join(', ')})`
-}
-
-export function GradientLegend({ stops, left, right, children }: {
-  stops: Ramp
-  left: ReactNode
-  right: ReactNode
-  children?: ReactNode
-}) {
-  return (
-    <div className="mt-2">
-      <div className="h-2 rounded-full" style={{ background: rampGradient(stops) }} />
-      <div className="mt-1 flex justify-between text-xs text-loam-500">
-        <span>{left}</span>
-        <span>{right}</span>
-      </div>
-      {children && <p className="mt-1 text-xs text-loam-400">{children}</p>}
-    </div>
-  )
 }

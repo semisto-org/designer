@@ -140,6 +140,7 @@ fr:
       at_hand: "À portée de main"
       at_hand_hint: "Tes derniers choix, et ce que tu as déjà dessiné sur cette carte."
       families: "Familles d'éléments"
+      by_family: "Tous les éléments, par famille"
       back: "Toutes les familles"
       found: { one: "%{count} élément trouvé", other: "%{count} éléments trouvés" }
       none: "Rien ne s'appelle « %{query} » dans la bibliothèque."
