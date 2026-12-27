@@ -92,7 +92,12 @@ module Collab
     def hub_team_ids = @hub_team_ids ||= @user.organization_memberships.in_hub.pluck(:organization_id)
 
     private
-      def counted_maps = @here && hub_team_ids.any? ? maps.where.not(organization_id: hub_team_ids).or(maps.where(organization_id: nil)) : maps
+      def counted_maps = out_of_hub(maps)
+
+      def out_of_hub(maps)
+        return maps unless @here && hub_team_ids.any?
+        maps.where(id: Map.where.not(organization_id: hub_team_ids).or(Map.where(organization_id: nil)).select(:id))
+      end
 
       def build
         rows = unread_rows
@@ -126,7 +131,7 @@ module Collab
       end
 
       def build_clients
-        channels = ClientChannel.where(map_id: ClientChannel.maps_read_by(@user).select(:id))
+        channels = ClientChannel.where(map_id: out_of_hub(ClientChannel.maps_read_by(@user)).select(:id))
         rows = unread_client_rows(channels)
         return [] if rows.empty?
         lasts = ClientMessage.visible.where(client_channel_id: rows.keys).not_written_by(@user)

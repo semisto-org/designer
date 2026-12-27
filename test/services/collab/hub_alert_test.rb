@@ -102,11 +102,31 @@ class Collab::HubAlertTest < ActiveJob::TestCase
     assert_equal [ mine.id ], Collab::Rooms.new(@lou, here: true).projects.pluck(:id)
   end
 
-  test "a hub's map with something said to the client stays, for that side only" do
-    say("Entre nous")
-    ClientChannel.for(@map).messages.create!(author: @owner, body: "Bonjour Nora")
-    room = Collab::Rooms.new(@lou, here: true).projects.sole
-    assert_equal [ nil, 0, "Bonjour Nora" ], [ room[:last], room[:unread], room.dig(:client, :last, :body) ]
-    assert_nil Collab::Rooms.elsewhere_for(@lou)
+  test "what a client says is told over there too, and leaves this site's page" do
+    asked = answer(@lou.id)
+    channel = ClientChannel.for(@map)
+    nora = ClientGuest.invite!(channel, name: "Nora", email: "nora@example.org", by: @owner)
+    message = channel.messages.create!(client_guest: nora, body: "Le pré est sous eau")
+    mails = capture_emails { perform_enqueued_jobs(only: ActionMailer::MailDeliveryJob) { Collab::ChannelNotifier.new(message).deliver } }
+    assert_empty mails
+    assert_requested(asked.with do |request|
+      sent = JSON.parse(request.body)
+      sent["side"] == "client" && sent["map"]["id"] == @map.id && sent["people"].pluck("id") == [ @lou.id ] &&
+        sent["message"].values_at("id", "author", "from_client") == [ message.id, "Nora", true ]
+    end)
+    travel(11.minutes) { refute_includes Collab::ChatDigest.new(channel).deliver, @lou }
+
+    assert_equal [ 0, 1 ], [ Collab::ChatInbox.new(@lou, here: true).total, Collab::ChatInbox.new(@lou).total ]
+    assert_equal 1, Collab::ChatInbox.new(@zoe, here: true).total
+    assert_empty Collab::Rooms.new(@lou, here: true).projects
+    assert_equal "https://hub.exemple.org/app/messagerie", Collab::Rooms.elsewhere_for(@lou)
+  end
+
+  test "someone the team names to each other in front of a client is warned once" do
+    answer(@lou.id)
+    channel = ClientChannel.for(@map)
+    message = channel.messages.create!(author: @owner, body: "@Lou et @Zoé viendront mardi")
+    mails = capture_emails { perform_enqueued_jobs(only: ActionMailer::MailDeliveryJob) { Collab::ChannelNotifier.new(message).deliver } }
+    assert_equal [ @zoe.email_address ], mails.flat_map(&:to)
   end
 end

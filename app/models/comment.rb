@@ -81,6 +81,12 @@ class Comment < ApplicationRecord
   def human_author_id = by_agent? ? nil : author_id
   def written_by?(user) = !by_agent? && author_id == user&.id
 
+  # Applauds it for `user` (once per person), or takes that back.
+  def applaud!(user, clap)
+    clap ? applauses.find_or_create_by!(user:) : applauses.where(user:).destroy_all
+    reload
+  end
+
   def chat? = commentable_type == "Map"
   # The discussion a chat message belongs to (a TeamMessage's is its channel).
   def room = map
