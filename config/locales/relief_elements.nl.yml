@@ -21,6 +21,7 @@ nl:
       another: "Nog een plaatsen"
       on_map: "Op de kaart bekijken"
       whole_sheet: "Volledige fiche"
+      ground: "De bodem op deze plek"
       open_sheet: "Fiche: %{name}"
       created: "%{name}: het staat er. Zet op het terrein een paaltje op die plek om te zien of ze je bevalt."
       created_planned: "%{name}: het zit in het ontwerp. Ga op die plek staan om te zien of ze je bevalt."

@@ -22,7 +22,7 @@ import { credits } from '@/relief/credits'
 import { NIGHT_LENGTH, nightClock } from '@/relief/coldAir'
 import { Compass } from '@/relief/Compass'
 import { NivaDashboard, NivaPad, NivaSection, type NivaSettings } from '@/relief/NivaControls'
-import { GrowthBar, GrowthSection, PlantCard, WalkPad, useGrowthYear, useSeason } from '@/relief/GrowthControls'
+import { GrowthBar, GrowthSection, PlantCard, WalkPad, plantSizes, useGrowthYear, useSeason } from '@/relief/GrowthControls'
 import { RoofCard } from '@/relief/RoofCard'
 import { PlantingCard, checksText, type LastPlanted, type PlantTool } from '@/relief/PlantingCard'
 import { growthKey } from '@/map/time/growth'
@@ -54,6 +54,7 @@ import { useWind } from '@/components/wind/useWind'
 import { localeTag } from '@/lib/locale'
 import { modeForStage, type DesignMode } from '@/map/time/mode'
 import type { StudioHandle, StudioRequest } from '@/relief/elements/ElementStudio'
+import { surfaceToOpen } from '@/relief/elements/surfaces'
 import { keepViewForReload, readReloadView } from '@/lib/reloadView'
 
 // The element library and the sheets weigh as much as the editor: fetched on the first use.
@@ -300,6 +301,11 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
   /** Surfaces around the point touched: their sheets are one click away on its card. */
   const [around, setAround] = useState<number[]>([])
 
+  /** What the ground is like where a surface was clicked: one button away on its sheet. */
+  const groundUnder = useRef<ProbeInfo | null>(null)
+
+  const hasSheet = (id: number | null): id is number => id != null && featureList.current.some((f) => f.properties.id === id)
+
   function askStudio(request: StudioRequest) {
     setStudioRequest(request)
     if (!request) return
@@ -377,12 +383,16 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
     void carry(plant, { exposures: species.exposures ?? [], soilMoisture: species.soilMoisture ?? [] })
   }
 
-  function startMove(info: PlantInfo) {
-    const found = info.featureId != null ? controller.current?.plantOfFeature(info.featureId) : null
-    if (!found || info.featureId == null) return
-    const name = info.ownName ?? info.name ?? t(`plants.strata.${info.strata}`)
-    setPlantTool({ step: 'carry', mode: 'move', name, item: null, featureId: info.featureId, info: null })
+  /** A plant of the map carried to another place; false when the 3D does not show it. */
+  function movePlant(id: number): boolean {
+    const found = controller.current?.plantOfFeature(id)
+    if (!found) return false
+    const data = growingPlants.plants.find((p) => p.id === id)
+    const name = data?.ownName ?? data?.name ?? t(`plants.strata.${found.plant.strata}`)
+    setStudioRequest(null)
+    setPlantTool({ step: 'carry', mode: 'move', name, item: null, featureId: id, info: null })
     void carry(found.plant, found.needs)
+    return true
   }
 
   function stopPlantTool() {
@@ -435,7 +445,7 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
         toast(t('relief.planting.placed', { name: item.name }), { tone: 'success' })
       } else if (tool.mode === 'move' && tool.featureId != null) {
         const feature = featureList.current.find((f) => f.properties.id === tool.featureId)
-        await api<MapFeature>(`/maps/${map.id}/features/${tool.featureId}`, {
+        const moved = await api<MapFeature>(`/maps/${map.id}/features/${tool.featureId}`, {
           method: 'PATCH',
           body: { feature: { geometry, ...(feature ? { lock_version: feature.properties.lockVersion } : {}) } },
         })
@@ -443,6 +453,10 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
         toast(t('relief.planting.moved', { name: tool.name }), { tone: 'success' })
         c.stopCarry()
         setPlantTool(null)
+        // Its new place shows at once, under the ring of its sheet.
+        upsertElements([moved])
+        if (walk === 'off') askStudio({ step: 'sheet', id: tool.featureId })
+        return
       }
       reloadPlants()
     } catch (error) {
@@ -861,6 +875,12 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
     }
     // A plant first: it stands in front of the ground.
     const plant = controller.current?.plantAt(event) ?? null
+    // Its whole sheet, to set it from here; walking or presenting, a small card is enough.
+    if (plant && !walking && !presenting && hasSheet(plant.sheetId)) {
+      const sizes = plantSizes(plant)
+      askStudio({ step: 'sheet', id: plant.sheetId, now: `${sizes.now} ${sizes.adult}` })
+      return
+    }
     setPlantInfo(plant)
     if (plant) {
       setStudioRequest(null)
@@ -868,8 +888,13 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
       setRoofPick(null)
       return
     }
-    // Then a building: its roof card.
+    // Then a building: its sheet when it is on the map, else the card that takes it over.
     const building = walking ? null : controller.current?.buildingAt(event) ?? null
+    const drawnId = building?.featureId ?? building?.drawnId ?? null
+    if (!presenting && hasSheet(drawnId)) {
+      askStudio({ step: 'sheet', id: drawnId })
+      return
+    }
     setRoofPick(building)
     if (building) {
       setStudioRequest(null)
@@ -877,16 +902,21 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
       return
     }
     if (walking) return
-    // Then an element drawn there; a surface waits on the point's card, which says what the ground is like.
+    // Then an element drawn there. A surface opens too, and its sheet leads to
+    // the ground's card; one that lies under everything waits on that card.
     const under = presenting ? null : controller.current?.elementsAt(event)
     if (under?.near.length) {
       askStudio({ step: 'sheet', id: under.near[0] })
       return
     }
-    setStudioRequest(null)
+    const surface = surfaceToOpen(under?.around ?? [], featureList.current)
     setAround(under?.around ?? [])
-    const info = await controller.current?.probe(event)
-    setProbe(info ?? null)
+    groundUnder.current = null
+    if (surface != null) askStudio({ step: 'sheet', id: surface, ground: true })
+    else setStudioRequest(null)
+    const info = await controller.current?.probe(event) ?? null
+    if (surface != null) groundUnder.current = info
+    else setProbe(info)
   }
 
   // ---- « Tracer l'eau »: a swale on the contour, a pond, a mound, dug live.
@@ -964,8 +994,7 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
       setWaterKind(null)
       setWaterSketch(null)
       setWaterResult({ feature, kind: work.kind, catchment: work.kind === 'mound' ? null : 'loading', rainCheck })
-      onFeature(feature)
-      setRoofPick(null)
+      upsertElements([feature])
       setDesignCount((count) => count + 1)
       if (work.kind !== 'mound') {
         try {
@@ -1066,15 +1095,10 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
     return () => window.removeEventListener('keydown', onKey)
   }, [figurePlacing])
 
-  /** A building's roof changed or a neighbour was taken over: the 3D follows, and its card. */
-  function onFeature(feature: MapFeature) {
-    const list = featureList.current
-    const at = list.findIndex((f) => f.properties.id === feature.properties.id)
-    keepElements(at >= 0 ? list.map((f, k) => (k === at ? feature : f)) : [...list, feature])
-    const c = controller.current
-    if (!c) return
-    c.setFeatures(shownOf(featureList.current))
-    setRoofPick(c.drawnBuilding(feature.properties.id))
+  /** A neighbour was taken over: it is on the map now, with a sheet of its own. */
+  function onTakenOver(feature: MapFeature) {
+    upsertElements([feature])
+    askStudio({ step: 'sheet', id: feature.properties.id })
   }
 
   // ---- « Présenter »: a step with a 3D view is shown here; the others,
@@ -1518,6 +1542,8 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
             onRequest={askStudio}
             onDrawing={putToolsDown}
             onBusy={setStudioBusy}
+            onMovePlant={movePlant}
+            onGround={() => { setStudioRequest(null); setProbe(groundUnder.current) }}
             onPlants={() => { setStudioRequest(null); setPlantTool({ step: 'choose' }) }}
           />
         </Suspense>
@@ -1566,7 +1592,7 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
                 </>
               ) : (
                 <>
-                  <Button size="sm" variant="secondary" onClick={() => startMove(plantInfo)}>{t('relief.planting.card.move')}</Button>
+                  <Button size="sm" variant="secondary" onClick={() => plantInfo.featureId != null && movePlant(plantInfo.featureId)}>{t('relief.planting.card.move')}</Button>
                   <Button size="sm" variant="danger-ghost" onClick={() => void removePlant(plantInfo)}>{t('relief.planting.card.remove')}</Button>
                 </>
               )}
@@ -1601,10 +1627,8 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
           mapId={map.id}
           pick={roofPick}
           feature={roofPick.featureId != null ? featureList.current.find((f) => f.properties.id === roofPick.featureId) ?? null : null}
-          drawnFeature={roofPick.drawnId != null ? featureList.current.find((f) => f.properties.id === roofPick.drawnId) ?? null : null}
-          canEdit={canEdit}
-          onFeature={onFeature}
-          onSheet={(id) => askStudio({ step: 'sheet', id })}
+          canEdit={canEdit && !presenting}
+          onFeature={onTakenOver}
           onClose={() => setRoofPick(null)}
         />
       )}
