@@ -20,6 +20,8 @@ export type GrowthInputs = {
   strata: PlantStrata
   name: string | null
   latinName: string | null
+  /** Its genus (lower case) when it has no latin name: an existing tree only known by « Pin ». */
+  genus?: string | null
   foliage: string | null
   plantType: string | null
   heightM: number
@@ -794,7 +796,7 @@ export function scenePlants(meta: GridMeta, data: GrowingPlantsData): ScenePlant
     plants.push({
       x, y, form, strata: p.strata, heightM: p.heightM, spreadM: p.spreadM,
       maturityYears: p.maturityYears, training, graft: training === 'free' ? graftOf(form, p.graft) : null, kept: training === 'free' ? null : p.kept ?? null, bearing: p.bearing ?? null, start: p.plantedLongAgo ? -p.maturityYears : startOf(p.plantedOn), plant: index, patch: null, seed: p.id * 7919,
-      crownForm: crownFormOf(p.crownForm), genus: genusOf(p.latinName), measured: measuredOf(p.measures, p.plantedOn, !!p.plantedLongAgo),
+      crownForm: crownFormOf(p.crownForm), genus: p.genus ?? genusOf(p.latinName), measured: measuredOf(p.measures, p.plantedOn, !!p.plantedLongAgo),
       foliage: p.foliage, flowering: p.flowering ?? [], fruiting: p.fruiting ?? [], look: lookOf(p.look),
       support: !!p.support, until: p.support && !p.plantedLongAgo ? p.supportUntil ?? null : null,
       ...(p.climbsOnM != null ? { climbsOnM: p.climbsOnM } : {}),

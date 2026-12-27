@@ -109,6 +109,25 @@ class Relief::GrowingPlantsTest < ActiveSupport::TestCase
     assert_equal "dark_green", plant[:look][:foliageTone]
   end
 
+  test "a tree the catalogue does not know still looks like itself" do
+    tree = ->(name, properties = {}) { @map.features.create!(layer: "existing", kind: "existing_tree", name:, geometry: point(lng: 4.9002, lat: 50.3401), properties:) }
+    tree.("Pin d'Autriche", { "species" => "Pinus nigra", "height_m" => 15 })
+    tree.("Pin")
+    tree.("Mélèze")
+    tree.("Arbre à préciser")
+    tree.("Vieil arbre", { "species_id" => plant_species(:alder).id })
+
+    austrian, pine, larch, unknown, linked = Relief::GrowingPlants.new(@map).as_json[:plants]
+    assert_equal [ "pinus", "evergreen", "round" ], austrian.values_at(:genus, :foliage, :crownForm)
+    assert_equal "Pinus nigra", austrian[:latinName]
+    assert_equal "dark", austrian[:look][:barkColor]
+    assert_equal [ "pinus", "evergreen", nil ], pine.values_at(:genus, :foliage, :latinName), "a guess is not shown as a fact"
+    assert_equal "deciduous", larch[:foliage]
+    assert_nil unknown[:foliage]
+    assert_nil unknown[:genus]
+    assert_equal plant_species(:alder).id, linked[:speciesId], "the species it is linked to"
+  end
+
   test "the trees already on the land grow in 3D at the size noted on them" do
     lime = @map.features.create!(layer: "existing", kind: "existing_tree", name: "Grand tilleul", geometry: point(lng: 4.9002, lat: 50.3401),
                                  properties: { "species" => "alnus glutinosa", "height_m" => 18, "crown_diameter_m" => 18, "keep" => true, "number" => 7 })
