@@ -43,6 +43,16 @@ test('sizes and variants come from the card', () => {
   near(furnishingParts('treehouse', { height_m: 4 }).find((p) => p.size[2] === 0.1)!.at[2], 4)
 })
 
+test('homes on wheels keep to their length and stand taller than someone', () => {
+  for (const kind of ['tiny_house', 'living_wagon', 'caravan', 'mobile_home']) {
+    const parts = furnishingParts(kind, { length_m: 6, width_m: 2.4 })
+    assert.ok(standsInRelief(kind) && parts.length > 8, kind)
+    const walls = parts.filter((p) => p.shape === 'box')
+    assert.ok(Math.max(...walls.map((p) => p.size[0])) <= 6.1, kind)
+    assert.ok(Math.max(...walls.map((p) => p.at[2] + p.size[2])) > 1.9, kind)
+  }
+})
+
 test('an element turns to the side it faces', () => {
   // Ahead of someone facing east is east; their right is south.
   const spot = partSpot({ x: 10, y: 10, heading: 90 }, [1, 2, 0])

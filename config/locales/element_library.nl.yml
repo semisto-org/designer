@@ -10,7 +10,11 @@ nl:
       bike_rack: "Fietsenrek"
       sign: "Bord"
       compost_toilet: "Composttoilet"
-      light_dwelling: "Lichte woonvorm"
+      light_dwelling: "Joert, tipi of tent"
+      tiny_house: "Tiny house"
+      living_wagon: "Woonwagen"
+      caravan: "Caravan"
+      mobile_home: "Stacaravan"
       solar_panels: "Zonnepanelen"
       cold_frame: "Koude bak"
       herb_spiral: "Kruidenspiraal"
@@ -57,7 +61,7 @@ nl:
       bikes: "Fietsen"
 
     options:
-      dwelling_type: { yurt: "Joert", dome: "Koepel", tipi: "Tipi", tiny_house: "Tiny house", caravan: "Caravan of woonwagen", tent: "Tent" }
+      dwelling_type: { yurt: "Joert", dome: "Koepel", tipi: "Tipi", tent: "Tent" }
       bench_type: { backrest: "Met rugleuning", plain: "Eenvoudig", log: "Boomstam", stone: "Steen" }
       table_type: { picnic: "Picknicktafel", garden: "Tafel en stoelen", round: "Ronde tafel" }
       oven_type: { bread: "Brood- of pizzaoven", barbecue: "Barbecue", rocket_stove: "Rocketstove" }
@@ -75,10 +79,6 @@ nl:
         dome_hint: "Hij komt op ware grootte op de kaart: 6 m doorsnee om te beginnen."
         tipi: "Tipi"
         tipi_hint: "Hij komt op ware grootte op de kaart: 5 m doorsnee om te beginnen."
-        tiny_house: "Tiny house"
-        tiny_house_hint: "Het komt op ware grootte op de kaart: 7 × 2,5 m om te beginnen. Denk aan de toegang voor de aanhanger."
-        caravan: "Caravan"
-        caravan_hint: "Hij komt op ware grootte op de kaart: 6 × 2,3 m om te beginnen."
         tent: "Tent"
         tent_hint: "Ze komt op ware grootte op de kaart: 4 × 3 m om te beginnen."
       disc_golf:
@@ -171,7 +171,11 @@ nl:
       shed: "tuinhuis gereedschap atelier berging chalet"
       fruit_store: "kelder berging koelcel"
       compost_toilet: "wc droogtoilet"
-      light_dwelling: "joert koepel tipi tiny house caravan woonwagen tent kamperen wonen"
+      light_dwelling: "lichte woonvorm yurt koepel kamperen wonen"
+      tiny_house: "lichte woonvorm huisje op wielen wonen"
+      living_wagon: "lichte woonvorm pipowagen houten wagen wielen wonen"
+      caravan: "lichte woonvorm kamperen wonen aanhanger wielen"
+      mobile_home: "lichte woonvorm mobilhome mobile home chalet kamperen wonen"
       solar_panels: "fotovoltaïsch energie elektriciteit zon"
       compost: "compostvat bak mest wormen"
       raised_bed: "moestuin vierkante meter plantenbak groenten"

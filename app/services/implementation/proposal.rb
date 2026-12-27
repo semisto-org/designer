@@ -25,7 +25,7 @@ module Implementation
     MIN_DAYS = 28
 
     EARTH_STRUCTURES = %w[mound terrace raised_bed compost shed greenhouse shelter fruit_store playground pontoon
-                          herb_spiral sandpit compost_toilet light_dwelling solar_panels wood_store oven gathering_circle treehouse
+                          herb_spiral sandpit compost_toilet light_dwelling tiny_house living_wagon caravan mobile_home solar_panels wood_store oven gathering_circle treehouse
                           animal_shelter].freeze
     STRUCTURE_KINDS = %w[hedge windbreak fence gate hedge_bank dead_hedge].freeze
 

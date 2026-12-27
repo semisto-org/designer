@@ -70,6 +70,10 @@ kinds:
   sign: { per: each, hours: 2, season: any }
   compost_toilet: { per: each, hours: 24, season: any }
   light_dwelling: { per: each, hours: 24, season: any }
+  tiny_house: { per: each, hours: 8, season: any }
+  living_wagon: { per: each, hours: 8, season: any }
+  caravan: { per: each, hours: 8, season: any }
+  mobile_home: { per: each, hours: 8, season: any }
   solar_panels: { per: each, hours: 12, season: any }
   cold_frame: { per: each, hours: 3, season: any }
   herb_spiral: { per: each, hours: 8, season: any }

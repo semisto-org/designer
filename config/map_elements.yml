@@ -957,14 +957,57 @@ layers:
           - { key: yurt, geometry: Point, properties: { dwelling_type: yurt, length_m: 6, width_m: 6 } }
           - { key: dome, geometry: Point, properties: { dwelling_type: dome, length_m: 6, width_m: 6 } }
           - { key: tipi, geometry: Point, properties: { dwelling_type: tipi, length_m: 5, width_m: 5 } }
-          - { key: tiny_house, geometry: Point, properties: { dwelling_type: tiny_house, length_m: 7, width_m: 2.5 } }
-          - { key: caravan, geometry: Point, properties: { dwelling_type: caravan, length_m: 6, width_m: 2.3 } }
           - { key: tent, geometry: Point, properties: { dwelling_type: tent, length_m: 4, width_m: 3 } }
         defaults: { dwelling_type: yurt, length_m: 6, width_m: 6, rotation_deg: 180 }
         fields:
-          - { key: dwelling_type, type: select, options: [yurt, dome, tipi, tiny_house, caravan, tent] }
+          - { key: dwelling_type, type: select, options: [yurt, dome, tipi, tent] }
           - { key: length_m, type: number, unit: m, min: 1, max: 25, step: 0.1 }
           - { key: width_m, type: number, unit: m, min: 1, max: 25, step: 0.1 }
+          - { key: rotation_deg, type: integer, unit: "°", min: 0, max: 359, step: 15 }
+      # Homes on wheels, each under its own name: people look for « Roulotte », not for a type of dwelling.
+      tiny_house:
+        geometry: Point
+        group: buildings
+        footprint: rect
+        icon: tiny-house
+        color: "#8a6a45"
+        defaults: { length_m: 7, width_m: 2.5, rotation_deg: 180 }
+        fields:
+          - { key: length_m, type: number, unit: m, min: 2, max: 14, step: 0.1 }
+          - { key: width_m, type: number, unit: m, min: 1.5, max: 4, step: 0.1 }
+          - { key: rotation_deg, type: integer, unit: "°", min: 0, max: 359, step: 15 }
+      living_wagon:
+        geometry: Point
+        group: buildings
+        footprint: rect
+        icon: living-wagon
+        color: "#7a4f3a"
+        defaults: { length_m: 6, width_m: 2.4, rotation_deg: 180 }
+        fields:
+          - { key: length_m, type: number, unit: m, min: 2, max: 14, step: 0.1 }
+          - { key: width_m, type: number, unit: m, min: 1.5, max: 4, step: 0.1 }
+          - { key: rotation_deg, type: integer, unit: "°", min: 0, max: 359, step: 15 }
+      caravan:
+        geometry: Point
+        group: buildings
+        footprint: rect
+        icon: caravan
+        color: "#6f7f86"
+        defaults: { length_m: 6, width_m: 2.3, rotation_deg: 180 }
+        fields:
+          - { key: length_m, type: number, unit: m, min: 2, max: 14, step: 0.1 }
+          - { key: width_m, type: number, unit: m, min: 1.5, max: 4, step: 0.1 }
+          - { key: rotation_deg, type: integer, unit: "°", min: 0, max: 359, step: 15 }
+      mobile_home:
+        geometry: Point
+        group: buildings
+        footprint: rect
+        icon: mobile-home
+        color: "#6b7a5a"
+        defaults: { length_m: 8, width_m: 4, rotation_deg: 180 }
+        fields:
+          - { key: length_m, type: number, unit: m, min: 2, max: 16, step: 0.1 }
+          - { key: width_m, type: number, unit: m, min: 1.5, max: 8, step: 0.1 }
           - { key: rotation_deg, type: integer, unit: "°", min: 0, max: 359, step: 15 }
       # Panels standing on the ground; `rotation_deg` is the side they face.
       solar_panels:

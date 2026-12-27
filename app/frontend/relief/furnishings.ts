@@ -111,6 +111,10 @@ function heap(diameter: number, height: number, piece: number, make: (right: num
   })
 }
 
+/** Two wheels on each side, at `apart` from the middle. */
+const wheels = (apart: number, width: number, diameter: number) =>
+  [-1, 1].flatMap((end) => [-1, 1].map((side) => log(end * apart, side * (width / 2 - 0.12), 0, diameter, 0.2, '#2f2c29', 90)))
+
 /** What each element is made of. */
 const MODELS: Record<string, (p: Props) => Part[]> = {
   rock: (p) => {
@@ -184,30 +188,63 @@ const MODELS: Record<string, (p: Props) => Part[]> = {
       const h = Math.max(1.2, Math.min(2.6, w * 0.65))
       return [prism(0, 0, 0, l, w, h, CANVAS.sand), box(l / 2, 0, 0, 0.03, w * 0.3, h * 0.55, WOOD.dark), log(0, 0, h - 0.03, 0.06, l + 0.4, WOOD.dark)]
     }
-    if (type === 'tiny_house' || type === 'caravan') {
-      const wheels = [-0.12, 0.12].flatMap((r) => [-1, 1].map((side) => log(l * r, side * (w / 2 - 0.12), 0, 0.62, 0.2, '#2f2c29', 90)))
-      if (type === 'caravan') {
-        return [
-          ...wheels,
-          box(0, 0, 0.45, l * 0.9, w, 1.9, CANVAS.cream), box(0, 0, 0.75, l, w * 0.98, 1.3, CANVAS.cream),
-          box(0, 0, 0.95, l * 1.002, w * 1.004, 0.12, LEAF.mid),
-          box(-l * 0.22, w / 2, 1.3, l * 0.25, 0.03, 0.6, GLASS), box(l * 0.18, w / 2, 0.5, 0.65, 0.03, 1.7, WOOD.light),
-          log(l * 0.62, 0, 0.5, 0.09, l * 0.3, METAL),
-        ]
-      }
-      return [
-        ...wheels,
-        box(0, 0, 0.5, l, w, 0.12, METAL), box(0, 0, 0.62, l, w, 2.2, WOOD.mid),
-        prism(0, 0, 2.82, l * 1.06, w * 1.16, Math.min(1.2, w * 0.42), '#4e5557'),
-        box(l * 0.12, w / 2, 0.65, 0.85, 0.05, 1.95, WOOD.dark), box(l * 0.12, w / 2 + 0.25, 0, 0.9, 0.5, 0.35, WOOD.light),
-        box(-l * 0.24, w / 2, 1.35, l * 0.24, 0.05, 0.9, GLASS), box(l / 2, 0, 1.4, 0.05, w * 0.4, 0.8, GLASS),
-      ]
-    }
     // A yurt: a drum of felt under a low cone, with its crown of light.
     return [
       post(0, 0, 0, l, 1.65, CANVAS.cream), post(0, 0, 1.2, l * 1.004, 0.1, WOOD.light),
       cone(0, 0, 1.65, l * 1.06, l * 1.06, l * 0.24, CANVAS.sand), dome(0, 0, 1.65 + l * 0.2, l * 0.2, l * 0.2, l * 0.05, GLASS),
       box(0, l / 2, 0, 1, 0.12, 1.6, WOOD.dark), box(0, l / 2 + 0.07, 0.08, 0.8, 0.05, 1.45, WOOD.light),
+    ]
+  },
+  tiny_house: (p) => {
+    const { length: l, width: w } = footprintOf('rect', p, { length_m: 7, width_m: 2.5 })
+    return [
+      ...wheels(l * 0.12, w, 0.62),
+      box(0, 0, 0.5, l, w, 0.12, METAL), box(0, 0, 0.62, l, w, 2.2, WOOD.mid),
+      prism(0, 0, 2.82, l * 1.06, w * 1.16, Math.min(1.2, w * 0.42), '#4e5557'),
+      box(l * 0.12, w / 2, 0.65, 0.85, 0.05, 1.95, WOOD.dark), box(l * 0.12, w / 2 + 0.25, 0, 0.9, 0.5, 0.35, WOOD.light),
+      box(-l * 0.24, w / 2, 1.35, l * 0.24, 0.05, 0.9, GLASS), box(l / 2, 0, 1.4, 0.05, w * 0.4, 0.8, GLASS),
+    ]
+  },
+  living_wagon: (p) => {
+    const { length: l, width: w } = footprintOf('rect', p, { length_m: 6, width_m: 2.4 })
+    const [floor, wall] = [0.75, 1.85]
+    const eaves = floor + wall
+    const rise = w * 0.26
+    // Its round roof: a flattened drum lying along the wagon, its lower half inside the walls.
+    const roof = (length: number, wide: number, up: number, color: string) => solid('cylinder')(0, 0, eaves - length / 2, up * 2, wide, length, color, { roll: 90 })
+    return [
+      ...wheels(l * 0.33, w, 0.85),
+      ...[-1, 1].flatMap((end) => [-1, 1].map((side) => log(end * l * 0.33, side * (w / 2 - 0.01), 0.32, 0.2, 0.06, WOOD.light, 90))),
+      box(0, 0, floor - 0.12, l, w * 0.94, 0.12, WOOD.dark), box(0, 0, floor, l * 0.96, w * 0.94, wall, '#7c3f34'),
+      ...spread(Math.max(3, Math.round(l / 1.2) + 1), l * 0.95).flatMap((r) => [-1, 1].map((side) => box(r, side * w * 0.473, floor, 0.07, 0.03, wall, CANVAS.sand))),
+      roof(l * 1.08, w * 1.12, rise, '#5c6b4a'), box(0, 0, eaves - 0.08, l, w * 1.02, 0.1, CANVAS.sand),
+      box(l * 0.16, w * 0.475, floor + 0.03, 0.75, 0.05, 1.7, WOOD.light), ...range(3).map((i) => box(l * 0.16, w / 2 + 0.15 + i * 0.24, 0, 0.8, 0.24, (floor * (3 - i)) / 4, WOOD.mid)),
+      box(-l * 0.2, w * 0.475, floor + 0.7, 0.8, 0.05, 0.75, GLASS), ...[-1, 1].map((s) => box(-l * 0.2 + s * 0.56, w * 0.48, floor + 0.68, 0.3, 0.05, 0.8, LEAF.mid)),
+      box(l * 0.48, 0, floor + 0.7, 0.05, w * 0.36, 0.75, GLASS),
+      post(-l * 0.32, -w * 0.2, eaves, 0.13, rise + 0.55, METAL), log(l * 0.6, 0, 0.42, 0.08, l * 0.24, WOOD.dark),
+    ]
+  },
+  caravan: (p) => {
+    const { length: l, width: w } = footprintOf('rect', p, { length_m: 6, width_m: 2.3 })
+    return [
+      ...wheels(l * 0.12, w, 0.62),
+      box(0, 0, 0.45, l * 0.9, w, 1.9, CANVAS.cream), box(0, 0, 0.75, l, w * 0.98, 1.3, CANVAS.cream),
+      box(0, 0, 0.95, l * 1.002, w * 1.004, 0.12, LEAF.mid),
+      box(-l * 0.22, w / 2, 1.3, l * 0.25, 0.03, 0.6, GLASS), box(l * 0.18, w / 2, 0.5, 0.65, 0.03, 1.7, WOOD.light),
+      log(l * 0.62, 0, 0.5, 0.09, l * 0.3, METAL),
+    ]
+  },
+  mobile_home: (p) => {
+    const { length: l, width: w } = footprintOf('rect', p, { length_m: 8, width_m: 4 })
+    const [floor, wall] = [0.5, 2.3]
+    return [
+      ...corners(l * 0.86, w * 0.8).map(([r, a]) => box(r, a, 0, 0.4, 0.4, floor, STONE.mid)),
+      box(0, 0, floor - 0.14, l * 0.99, w * 0.98, 0.14, METAL), box(0, 0, floor, l * 0.98, w * 0.96, wall, CANVAS.cream),
+      ...range(4).map((i) => box(0, 0, floor + ((i + 1) * wall) / 5, l * 0.982, w * 0.964, 0.02, CANVAS.sand)),
+      prism(0, 0, floor + wall, l * 1.02, w * 1.06, Math.min(0.7, w * 0.15), '#6d6f6b'),
+      box(l * 0.08, w * 0.48, floor + 0.04, 0.85, 0.06, 1.95, WOOD.mid), ...range(2).map((i) => box(l * 0.08, w / 2 + 0.13 + i * 0.28, 0, 1, 0.28, (floor * (2 - i)) / 3, WOOD.light)),
+      box(-l * 0.24, w * 0.48, floor + 0.5, l * 0.24, 0.06, 1.35, GLASS), box(l * 0.34, w * 0.48, floor + 1, l * 0.13, 0.06, 0.85, GLASS),
+      box(l * 0.49, 0, floor + 0.9, 0.06, w * 0.4, 0.95, GLASS),
     ]
   },
   solar_panels: (p) => {
@@ -498,7 +535,7 @@ const MODELS: Record<string, (p: Props) => Part[]> = {
 }
 
 /** Those that keep level, on a base where the ground drops away. */
-const LEVEL = new Set(['compost_toilet', 'light_dwelling', 'wood_store', 'oven', 'animal_shelter', 'table', 'insect_hotel'])
+const LEVEL = new Set(['compost_toilet', 'light_dwelling', 'tiny_house', 'living_wagon', 'caravan', 'mobile_home', 'wood_store', 'oven', 'animal_shelter', 'table', 'insect_hotel'])
 /** Those whose pieces each stand on their own ground. */
 const EACH = new Set(['gathering_circle'])
 

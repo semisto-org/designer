@@ -8,7 +8,7 @@ test('an element takes the sizes of its card, its kind filling in', () => {
   assert.deepEqual(footprintOf('rect', { length_m: 3 }, { length_m: 2, width_m: 1.6 }), { round: false, length: 3, width: 1.6, heading: 180 })
   assert.deepEqual(footprintOf('disc', { diameter_m: '' }, { diameter_m: 1.2 }), { round: true, length: 1.2, width: 1.2, heading: 180 })
   assert.equal(footprintOf('rect', { dwelling_type: 'yurt', length_m: 6 }).round, true)
-  assert.equal(footprintOf('rect', { dwelling_type: 'caravan', length_m: 6 }).round, false)
+  assert.equal(footprintOf('rect', { dwelling_type: 'tent', length_m: 6 }).round, false)
   assert.equal(headingOf({ rotation_deg: -90 }), 270)
 })
 

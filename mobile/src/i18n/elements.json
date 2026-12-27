@@ -578,6 +578,38 @@
         "pickable": true,
         "icon": "tent-tree"
       },
+      "tiny_house": {
+        "geometries": [
+          "Point"
+        ],
+        "color": "#8a6a45",
+        "pickable": true,
+        "icon": "tiny-house"
+      },
+      "living_wagon": {
+        "geometries": [
+          "Point"
+        ],
+        "color": "#7a4f3a",
+        "pickable": true,
+        "icon": "living-wagon"
+      },
+      "caravan": {
+        "geometries": [
+          "Point"
+        ],
+        "color": "#6f7f86",
+        "pickable": true,
+        "icon": "caravan"
+      },
+      "mobile_home": {
+        "geometries": [
+          "Point"
+        ],
+        "color": "#6b7a5a",
+        "pickable": true,
+        "icon": "mobile-home"
+      },
       "solar_panels": {
         "geometries": [
           "Point"
