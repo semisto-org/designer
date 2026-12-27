@@ -1,0 +1,27 @@
+nl:
+  admin:
+    teams:
+      hub:
+        linked_on: "Gekoppeld aan My Semisto sinds %{date}"
+        link: "Koppelen aan My Semisto"
+        renew: "Nieuwe sleutel"
+        unlink: "Ontkoppelen"
+        failed: "De sleutel kon niet aangemaakt worden. Probeer het opnieuw."
+        renew_confirm:
+          title: "De sleutel van %{name} vervangen?"
+          body: "De oude sleutel werkt meteen niet meer. De gesprekken van de kaarten verdwijnen uit de Messagerie tot de nieuwe er geplakt is."
+        unlink_confirm:
+          title: "%{name} ontkoppelen?"
+          body: "De gesprekken van de kaarten verdwijnen uit de Messagerie van My Semisto. Er wordt niets gewist: ze blijven hier staan."
+        key:
+          title: "De sleutel van %{name}"
+          body: "Plak hem in My Semisto, bij de instellingen van de hub, onder Terranova. Hij opent de gesprekken van de kaarten van dit team voor de leden ervan, en niets anders."
+          once: "Hij wordt maar één keer getoond."
+          done: "Gekopieerd"
+      flash:
+        hub_unlinked: "%{name} is niet langer gekoppeld aan My Semisto."
+    dashboard:
+      events:
+        actions:
+          hub_linked: "koppelde aan My Semisto"
+          hub_unlinked: "ontkoppelde van My Semisto"

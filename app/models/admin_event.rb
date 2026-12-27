@@ -8,7 +8,8 @@ class AdminEvent < ApplicationRecord
                promotion_code_created promotion_code_deactivated plan_gifted plans_gifted plan_gift_revoked
                drone_pilot_approved drone_pilot_rejected drone_pilot_suspended drone_mission_payout drone_mission_refund
                territory_module_granted territory_module_revoked
-               agents_module_granted agents_module_revoked].freeze
+               agents_module_granted agents_module_revoked
+               hub_linked hub_unlinked].freeze
 
   belongs_to :admin, class_name: "User", optional: true
   belongs_to :target_user, class_name: "User", optional: true

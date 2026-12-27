@@ -232,6 +232,23 @@ Rails.application.routes.draw do
     end
   end
   # --- end mobile ---
+  # --- hub ---
+  # My Semisto, server to server: the discussions of its team's maps (HubLink).
+  namespace :api do
+    namespace :hub do
+      resources :rooms, only: :index
+      resources :maps, only: [] do
+        resources :messages, only: :index do
+          member do
+            get :voice
+            get :photo
+            get :document
+          end
+        end
+      end
+    end
+  end
+  # --- end hub ---
   # --- mcp ---
   # Remote MCP server (Streamable HTTP, stateless) and its OAuth 2.1
   # authorization server, for Claude and other agents.
@@ -870,7 +887,9 @@ Rails.application.routes.draw do
     post "plan-gifts/:id/revoke", to: "plan_gifts#revoke", as: :revoke_plan_gift, constraints: { id: /\d+/ }
     resources :maps, only: :index
     # « Équipes »: every team and the modules Semisto grants it (« Territoire »).
-    resources :teams, only: %i[index update]
+    resources :teams, only: %i[index update] do
+      resource :hub_link, path: "hub-link", only: %i[create destroy]
+    end
     # « Carnets ouverts »: the maps the public site's gallery shows.
     resources :gallery, only: %i[index update]
     get "tech", to: "tech#show", as: :tech

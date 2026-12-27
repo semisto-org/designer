@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_27_103000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_27_113000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -651,6 +651,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_103000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["query"], name: "index_help_search_misses_on_query", unique: true
+  end
+
+  create_table "hub_links", force: :cascade do |t|
+    t.bigint "organization_id", null: false
+    t.bigint "created_by_id"
+    t.string "token_digest", null: false
+    t.string "token_hint", null: false
+    t.datetime "last_used_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_by_id"], name: "index_hub_links_on_created_by_id"
+    t.index ["organization_id"], name: "index_hub_links_on_organization_id", unique: true
+    t.index ["token_digest"], name: "index_hub_links_on_token_digest", unique: true
   end
 
   create_table "idempotent_requests", force: :cascade do |t|
@@ -2579,6 +2592,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_103000) do
   add_foreign_key "frost_alerts", "maps"
   add_foreign_key "frost_alerts", "users"
   add_foreign_key "help_feedbacks", "users", on_delete: :nullify
+  add_foreign_key "hub_links", "organizations", on_delete: :cascade
+  add_foreign_key "hub_links", "users", column: "created_by_id", on_delete: :nullify
   add_foreign_key "idempotent_requests", "users", on_delete: :cascade
   add_foreign_key "implementation_phases", "maps", on_delete: :cascade
   add_foreign_key "import_records", "maps", on_delete: :cascade
