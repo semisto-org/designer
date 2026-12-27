@@ -13,7 +13,11 @@ fr:
       bike_rack: "Range-vélos"
       sign: "Panneau"
       compost_toilet: "Toilettes sèches"
-      light_dwelling: "Habitat léger"
+      light_dwelling: "Yourte, tipi ou tente"
+      tiny_house: "Tiny house"
+      living_wagon: "Roulotte"
+      caravan: "Caravane"
+      mobile_home: "Mobil-home"
       solar_panels: "Panneaux solaires"
       cold_frame: "Châssis froid"
       herb_spiral: "Spirale à aromatiques"
@@ -60,7 +64,7 @@ fr:
       bikes: "Vélos"
 
     options:
-      dwelling_type: { yurt: "Yourte", dome: "Dôme", tipi: "Tipi", tiny_house: "Tiny house", caravan: "Caravane ou roulotte", tent: "Tente" }
+      dwelling_type: { yurt: "Yourte", dome: "Dôme", tipi: "Tipi", tent: "Tente" }
       bench_type: { backrest: "Avec dossier", plain: "Simple", log: "Rondin", stone: "Pierre" }
       table_type: { picnic: "Table de pique-nique", garden: "Table et chaises", round: "Table ronde" }
       oven_type: { bread: "Four à pain ou à pizza", barbecue: "Barbecue", rocket_stove: "Poêle rocket" }
@@ -78,10 +82,6 @@ fr:
         dome_hint: "Il se pose à sa taille réelle : 6 m de diamètre au départ."
         tipi: "Tipi"
         tipi_hint: "Il se pose à sa taille réelle : 5 m de diamètre au départ."
-        tiny_house: "Tiny house"
-        tiny_house_hint: "Elle se pose à sa taille réelle : 7 × 2,5 m au départ. Pense à l'accès de la remorque."
-        caravan: "Caravane"
-        caravan_hint: "Elle se pose à sa taille réelle : 6 × 2,3 m au départ."
         tent: "Tente"
         tent_hint: "Elle se pose à sa taille réelle : 4 × 3 m au départ."
       disc_golf:
@@ -176,7 +176,11 @@ fr:
       shed: "abri de jardin outils atelier remise chalet"
       fruit_store: "cave cellier légumier chambre froide"
       compost_toilet: "wc toilette sèche tlb"
-      light_dwelling: "yourte dôme tipi tiny house caravane roulotte tente logement camping"
+      light_dwelling: "habitat léger dôme marabout logement camping"
+      tiny_house: "habitat léger maison sur roues logement"
+      living_wagon: "habitat léger wagon forain logement bois roues"
+      caravan: "habitat léger camping logement remorque roues"
+      mobile_home: "habitat léger mobilhome mobile home résidentielle chalet logement camping"
       solar_panels: "photovoltaïque énergie électricité soleil"
       compost: "composteur bac fumier lombricompost"
       raised_bed: "potager carré bac jardinière légumes"

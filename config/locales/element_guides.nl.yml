@@ -182,8 +182,20 @@ nl:
         what: "Een toilet zonder water, dat na compostering organische stof aan de bodem teruggeeft."
         when: "Op minder dan twee minuten van waar mensen verblijven, uit het zicht, ver van een put of waterloop. Kijk de regels van je gemeente na."
       light_dwelling:
-        what: "Een woonvorm zonder fundering: joert, koepel, tipi, tiny house, caravan of tent."
+        what: "Een woonvorm zonder fundering: joert, koepel, tipi of tent."
         when: "Op een bodem die water doorlaat, met winterzon en beschut tegen de wind. Slaap er eerst een nacht in een tent en vraag je gemeente wat mag."
+      tiny_house:
+        what: "Een klein houten huis op een aanhanger, met alle comfort van een groot."
+        when: "Loop de weg die de aanhanger zal nemen, met bochten en lage takken. Zoek een stevige bodem met winterzon en vraag je gemeente wat mag."
+      living_wagon:
+        what: "Een houten woonwagen met een rond dak, om te slapen, te schrijven of vrienden te ontvangen."
+        when: "Bij een boom die in de zomer schaduw geeft en in de winter kaal is. Ga na een flinke bui kijken of de bodem de wielen nog draagt en vraag je gemeente wat mag."
+      caravan:
+        what: "Een caravan voor een seizoen of langer: een eerste onderdak op het terrein."
+        when: "Op een vlakke bodem die water doorlaat, dicht bij de toegangsweg. Breng er een winderige nacht door voor je hem vastzet en vraag je gemeente wat mag."
+      mobile_home:
+        what: "Een woning die in één stuk geleverd wordt, breed en laag, op blokken."
+        when: "Meet ter plaatse hoe breed de doorgang is: hij komt met een vrachtwagen. Voorzie water, elektriciteit en afvoer en vraag je gemeente wat mag."
       solar_panels:
         what: "Panelen op de grond, naar de zon gericht."
         when: "Waar tussen 10 en 16 uur geen schaduw valt, ook niet in de winter. Denk aan hoe groot de bomen over 15 jaar zijn."

@@ -185,8 +185,20 @@ fr:
         what: "Des toilettes sans eau, qui rendent de la matière au sol une fois compostée."
         when: "À moins de deux minutes des lieux de vie, à l'abri des regards, loin d'un puits ou d'un cours d'eau. Vérifie les règles de ta commune."
       light_dwelling:
-        what: "Un logement qui se pose sans fondation : yourte, dôme, tipi, tiny house, caravane ou tente."
+        what: "Un logement qui se pose sans fondation : yourte, dôme, tipi ou tente."
         when: "Sur un sol qui draine, avec du soleil en hiver et l'abri du vent. Dors-y une nuit sous tente avant de choisir, et demande à ta commune ce qui est permis."
+      tiny_house:
+        what: "Une petite maison en bois sur une remorque, avec tout le confort d'une grande."
+        when: "Marche le trajet de la remorque, virages et branches basses compris. Cherche un sol ferme, du soleil en hiver, et demande à ta commune ce qui est permis."
+      living_wagon:
+        what: "Une roulotte en bois au toit arrondi, pour dormir, écrire ou recevoir des amis."
+        when: "Près d'un arbre qui l'ombre en été et perd ses feuilles en hiver. Va voir après une grosse pluie si le sol porte encore les roues, et demande à ta commune ce qui est permis."
+      caravan:
+        what: "Une caravane posée pour une saison ou plus : un premier abri sur le terrain."
+        when: "Sur un sol plat qui draine, près du chemin d'accès. Passes-y une nuit de vent avant de la caler, et demande à ta commune ce qui est permis."
+      mobile_home:
+        what: "Un logement livré d'une pièce, large et bas, posé sur des plots."
+        when: "Mesure sur place la largeur du passage : il arrive par camion. Prévois l'eau, l'électricité et l'évacuation, et demande à ta commune ce qui est permis."
       solar_panels:
         what: "Des panneaux posés au sol, tournés vers le soleil."
         when: "Là où aucune ombre ne passe entre 10 h et 16 h, même en hiver. Pense à la taille qu'auront les arbres dans 15 ans."
