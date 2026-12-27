@@ -17,6 +17,7 @@ module Api
         messages = discussion.where(id: roots).or(discussion.where(parent_id: roots)).chronological
           .includes(:author, :agent, :field_check, { map_photo: { image_attachment: :blob } }, { map_document: { file_attachment: :blob } }, applauses: :user)
         render json: {
+          member: { id: @member.id, name: @member.display_name },
           map: { id: @map.id, name: @map.name, open: @map.chat_open?, url: "#{request.base_url}/messages/maps/#{@map.id}" },
           lastReadAt: CommentRead.find_by(user: @member, commentable: @map)&.last_read_at&.iso8601,
           older: page.size > PAGE,

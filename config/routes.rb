@@ -236,6 +236,7 @@ Rails.application.routes.draw do
   # My Semisto, server to server: the discussions of its team's maps (HubLink).
   namespace :api do
     namespace :hub do
+      resource :team, only: :show
       resources :rooms, only: :index
       resources :maps, only: [] do
         resources :messages, only: :index do

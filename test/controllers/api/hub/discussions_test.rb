@@ -86,6 +86,13 @@ class Api::Hub::DiscussionsTest < ActionDispatch::IntegrationTest
     assert_response :unauthorized
   end
 
+  test "says which team a key opens, before anyone is named" do
+    get "/api/hub/team", headers: { "Authorization" => "Bearer #{@key}" }
+    assert_equal({ "id" => @team.id, "name" => "Semisto", "maps" => 1 }, json["team"])
+    get "/api/hub/team", headers: { "Authorization" => "Bearer thl_no" }
+    assert_response :unauthorized
+  end
+
   test "a guest of the map who is not of the team stays in Terranova" do
     guest = make_user("Guest")
     add_member @map, guest, "editor"
