@@ -43,6 +43,7 @@ Ouvre ta carte : la vue qui vient d'arriver s'affiche d'emblée. Tu la retrouves
 - La vue drone se pose **sur le fond choisi** (plan ou photo aérienne) : autour de ton terrain, tu gardes le paysage.
 - Le curseur règle son **opacité** : baisse-le pour voir la photo en dessous et repérer ce qui a changé.
 - **Sans vue drone** la masque, sans rien supprimer.
+- En **Projet**, le papier du plan la recouvre. Le bouton du fond, à côté de « Existant | Projet », la remet sous ton projet en un clic. Voir [Concevoir sur le papier](/help/concevoir-sur-le-papier).
 
 Ton choix est retenu pour cette carte, sur cet appareil.
 

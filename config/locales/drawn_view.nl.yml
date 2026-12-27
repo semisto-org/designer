@@ -1,11 +1,15 @@
 nl:
   drawn_view:
-    turn_on: Het getekende terrein bekijken, zoals op de tekentafel
-    turn_off: Terug naar de luchtfoto
+    title: Achtergrondkaart
+    button: "Achtergrondkaart: %{name}"
+    paper: Getekend papier
+    paper_short: Papier
+    drone_short: Dronebeeld
+    all_layers: Alle lagen
+    covering: In « Ontwerp » bedekt het papier van het plan de luchtfoto en het dronebeeld.
+    take_off: Het papier weghalen
     photo: Foto onder het papier
-    photo_hint: De foto onder het papier instellen
     photo_value: Foto op %{percent} %
-    photo_help: "Op 0 % is het terrein alleen nog een tekening: het bestaande in inkt, de hoogtelijnen, je ontwerp in kleur."
     margin:
       title: Wat de plek vertelt
       challenges: Uitdagingen van de plek
