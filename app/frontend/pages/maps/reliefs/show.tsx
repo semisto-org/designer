@@ -536,6 +536,8 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
       },
     })
     controller.current = instance
+    // script/element_pictures.mjs photographs the elements through it.
+    if (import.meta.env.MODE === 'development') Object.assign(window, { __relief: instance })
     instance.plantsView.dots = plantsView.dots
     instance.plantsView.detail = plantsView.detail
     instance.load().then(() => {
