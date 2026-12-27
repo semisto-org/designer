@@ -19,7 +19,7 @@ module PlantCrownForm
     "salix alba" => "spreading", "salix caprea" => "multi_stem", "salix viminalis" => "multi_stem",
     "salix purpurea" => "multi_stem", "cupressus sempervirens" => "columnar", "juniperus communis" => "columnar",
     "populus nigra" => "spreading", "betula pendula" => "weeping", "corylus colurna" => "conical",
-    "pinus pinea" => "spreading", "prunus spinosa" => "multi_stem", "prunus cerasifera" => "round",
+    "pinus pinea" => "spreading", "pinus nigra" => "round", "pinus sylvestris" => "round", "prunus spinosa" => "multi_stem", "prunus cerasifera" => "round",
     "acer campestre" => "round", "carpinus betulus" => "round", "tilia cordata" => "round",
     "sorbus domestica" => "round", "cornus mas" => "multi_stem", "morus alba" => "spreading", "morus nigra" => "spreading"
   }.freeze

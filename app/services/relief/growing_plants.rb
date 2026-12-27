@@ -109,20 +109,26 @@ module Relief
 
       # The trees already on the land (« Arbre existant »), alive and not
       # taken away: drawn at the size noted on them (height, crown), grown
-      # already. Their species comes from the name typed on them when the
-      # catalogue knows it; otherwise their crown says how tall a tree to draw.
+      # already. Their species is the one they are linked to, else the
+      # catalogue's for the species or the name typed on them. A tree the
+      # catalogue does not know (« Pin d'Autriche ») still looks like itself:
+      # TreeName reads its genus, and its crown says how tall a tree to draw.
       def existing_tree_rows
         trees = @scope.where(kind: PlantPalette::EXISTING_KIND, status: "active").order(:id).to_a
                     .reject { |f| f.removed? || f.properties["health"] == "dead" || !f.geometry.respond_to?(:x) }
-        ids = PlantSpecies.ids_for_names(trees.map { |f| f.properties["species"].to_s })
+        ids = PlantSpecies.ids_for_names(trees.flat_map { |f| [ f.properties["species"].to_s, f.name.to_s ] })
+        linked = PlantSpecies.where(id: trees.filter_map(&:tree_species_id)).pluck(:id).to_set
         trees.map do |feature|
           props = feature.properties
-          species_id = ids[PlantSpecies.normalize_name(props["species"])]
+          species_id = feature.tree_species_id if linked.include?(feature.tree_species_id)
+          species_id ||= ids[PlantSpecies.normalize_name(props["species"])]
+          # Its name counts only when its species was left empty or says nothing.
+          species_id ||= ids[PlantSpecies.normalize_name(feature.name)] unless TreeName.latin(props["species"])
           height = positive(props["height_m"])
           crown = positive(props["crown_diameter_m"])
           girth = positive(props["trunk_circumference_cm"])&.round
           strata = species_id ? nil : existing_strata(height, crown)
-          growth([ species_id, nil ], strata:).merge(
+          growth([ species_id, nil ], strata:).merge(species_id ? {} : unlisted_looks(props["species"], feature.name)).merge(
             id: feature.id, lng: feature.geometry.x.round(7), lat: feature.geometry.y.round(7),
             number: props["number"].presence, ownName: feature.name.presence, existing: true,
             training: nil, support: false, supportUntil: nil, graft: nil,
@@ -130,6 +136,20 @@ module Relief
             plantedOn: nil, plantedLongAgo: true
           )
         end
+      end
+
+      # What the 3D draws a tree out of the catalogue with, from the species or
+      # the name typed on it: its genus, silhouette, foliage and colours. Its
+      # latin name only when someone typed one: a guess is never shown.
+      def unlisted_looks(species, name)
+        latin = TreeName.latin(species) || TreeName.latin(name)
+        return {} unless latin
+
+        {
+          latinName: TreeName.latin_as_typed(species), genus: latin.split.first.downcase,
+          foliage: PlantFoliage.guess(latin), crownForm: PlantCrownForm.guess(latin)&.fetch(:form),
+          look: PlantLook.guess(latin).transform_keys { |trait| trait.to_s.camelize(:lower).to_sym }
+        }
       end
 
       # The hedges, windbreaks and hedge banks of the design, and the hedges
@@ -213,7 +233,7 @@ module Relief
             speciesId: species&.id, varietyId: variety&.id, strata:,
             name: [ species&.common_name || species&.latin_name, variety && "'#{variety.name}'" ].compact.join(" ").presence,
             latinName: variety&.full_latin_name || species&.latin_name,
-            foliage: species&.foliage_type, plantType: species&.plant_type,
+            foliage: species&.foliage_type.presence || PlantFoliage.guess(species&.latin_name), plantType: species&.plant_type,
             # Its months in flower and in fruit, for the seasons of the 3D view.
             flowering: species&.flowering_months.presence || [],
             fruiting: species&.fruiting_months.presence || species&.harvest_months.presence || [],

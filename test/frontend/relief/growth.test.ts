@@ -73,6 +73,20 @@ const inputs = (over: Partial<GrowthInputs> = {}): GrowthInputs => ({
   plantType: 'shrub', heightM: 1.5, spreadM: 1.2, maturityYears: 4, indicative: false, ...over,
 })
 
+test('scene plants: an existing tree known only by its genus is drawn as that genus, and a pine keeps its needles', () => {
+  const [lng, lat] = lngLat(525_000 + 15, 6_590_000 - 15)
+  const tree = (over: Partial<GrowingPlantsData['plants'][number]>) => ({
+    ...inputs({ speciesId: null, latinName: null, strata: 'canopy', plantType: null }), id: 1, lng, lat, number: null, ownName: 'Pin', training: null, plantedOn: null, plantedLongAgo: true, ...over,
+  })
+  const [pine, larch] = scenePlants(meta, {
+    today: '2028-06-01', origin: '2026-06-01', patches: [],
+    plants: [tree({ genus: 'pinus', foliage: 'evergreen', crownForm: 'round' }), tree({ genus: 'larix', foliage: 'deciduous', crownForm: 'conical' })],
+  })
+  assert.equal(pine.genus, 'pinus')
+  assert.equal(seasonLook(pine, 1.5).leaf, 1)
+  assert.equal(seasonLook(larch, 1.5).leaf, 0)
+})
+
 test('scene plants: points where they stand, planted ones from their year, patches filled but not twice', () => {
   const [lng, lat] = lngLat(525_000 + 15, 6_590_000 - 15)
   const data: GrowingPlantsData = {
