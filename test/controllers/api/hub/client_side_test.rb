@@ -45,10 +45,11 @@ class Api::Hub::ClientSideTest < ActionDispatch::IntegrationTest
     mine = @channel.messages.sole
     assert_equal @lou, mine.author
     assert_empty @map.comments
-    call :post, "/api/hub/maps/#{@map.id}/messages", { body: "Entre nous", side: "client" }
-    assert_equal [ "Entre nous", 1 ], [ @map.comments.sole.body, @channel.messages.count ]
+    # The two sides count apart: an id of one can exist on the other, so asked while the team's is empty.
     call :patch, "/api/hub/maps/#{@map.id}/messages/#{mine.id}", { body: "Non" }
     assert_response :not_found
+    call :post, "/api/hub/maps/#{@map.id}/messages", { body: "Entre nous", side: "client" }
+    assert_equal [ "Entre nous", 1 ], [ @map.comments.sole.body, @channel.messages.count ]
 
     call :patch, "#{@path}/messages/#{mine.id}", { body: "Bonjour, tous les hivers ?" }
     assert_equal "Bonjour, tous les hivers ?", json["message"]["body"]
