@@ -34,7 +34,7 @@ module Imports
         "water" => { "valve" => "valve", "meter" => "meter", "tap" => "tap" },
         "electricity" => { "meter" => "meter", "outlet" => "socket" },
         "ethernet" => { "wall_jack" => "socket" },
-        "gas" => { "valve" => "valve", "meter" => "meter" }
+        "gas" => { "valve" => "valve", "meter" => "meter", "tank" => "gas_tank" }
       }.freeze
       # Rain and forest catchment water is not drinkable; the well is.
       WATER_POTABILITY = { "rain" => false, "forest_catchment" => false, "well" => true }.freeze

@@ -58,6 +58,8 @@ test('the card changes the model', () => {
   const widest = (properties: object) => Math.max(...pointParts('water_tank', { tank_type: 'above_ground', depth_m: 2, ...properties }).map((p) => p.size[0]))
   assert.ok(widest({ capacity_l: 20_000 }) > widest({ capacity_l: 2000 }) * 2)
   assert.notDeepEqual(pointParts('compost', { compost_type: 'heap' }), pointParts('compost', { compost_type: 'bins' }))
+  const top = (tank_type: string) => Math.max(...pointParts('gas_tank', { tank_type, capacity_l: 2750 }).map((p) => p.at[2] + p.size[2]))
+  assert.ok(top('above_ground') > 1.2 && top('buried') < 0.5)
   const poles = (properties: object) => fixtures(meta, [element('electric_line', 'LineString', properties)]).filter((f) => f.id.includes('-p')).length
   assert.equal(poles({ buried: true }), 0)
   assert.equal(poles({ buried: false }), 3)

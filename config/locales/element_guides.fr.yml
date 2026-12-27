@@ -325,6 +325,9 @@ fr:
         what: "Un câble électrique, enterré ou aérien."
       gas_line:
         what: "Une conduite de gaz, à repérer avant tout coup de bêche."
+      gas_tank:
+        what: "Du propane en citerne, posée sur ses pieds ou enterrée sous son regard."
+        when: "Va voir ce que dit sa plaque : la capacité et l'année y sont souvent gravées. Garde le regard et le passage du camion dégagés, ne plante rien à racines profondes au-dessus d'une citerne enterrée, et demande à ton fournisseur les distances à respecter."
       ethernet_line:
         what: "Un câble réseau ou une fibre."
       valve:

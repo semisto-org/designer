@@ -67,6 +67,7 @@ nl:
       water_pipe: Waterleiding
       electric_line: Elektriciteitskabel
       gas_line: Gasleiding
+      gas_tank: "Gastank"
       ethernet_line: Netwerkkabel
       valve: Afsluiter
       meter: Meter
@@ -148,6 +149,7 @@ nl:
       use: Inrichting
       capacity_l: Inhoud
       tank_type: Type tank
+      installed_on: "Installatiedatum"
       irrigation_type: Bewatering
       emitter_spacing_cm: Afstand tussen druppelaars
       pump_power: Energie

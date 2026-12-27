@@ -12,6 +12,14 @@ test('an element takes the sizes of its card, its kind filling in', () => {
   assert.equal(headingOf({ rotation_deg: -90 }), 270)
 })
 
+test('a gas tank is as large as its capacity asks', () => {
+  const size = (capacity_l?: number) => footprintOf('tank', { capacity_l }, { capacity_l: 1600 })
+  assert.equal(size().width, 1)
+  assert.ok(size().length > 2 && size().length < 2.4)
+  assert.ok(size(5000).length > size(2750).length && size(5000).width === 1.25)
+  assert.ok(size(50_000).width < 2.5)
+})
+
 test('the outline has its true size, turned to the side it faces', () => {
   const at = [4.9, 50.3]
   const [a, b, c] = footprintPolygon(at, { round: false, length: 4, width: 1, heading: 0 }).coordinates[0]

@@ -49,6 +49,10 @@ People come back to a garden that gives them a reason to stop in it. The library
 
 These are Points at their real size (`length_m` along the front, `width_m` its depth, or `diameter_m`), facing `rotation_deg` (degrees from north, clockwise: 180 looks south); `steps`, `footbridge` and `hammock` are LineStrings, `sandpit` and `nursery_bed` Polygons. The plan and the 3D view draw them so. The rest of the library stands in 3D too, from its card: fill in what changes its look (`tank_type`, `capacity_l`, `compost_type`, `bins`, `gate_type`, `surface`, `width_m`, `cover`, `rotation_deg`…), so that a draft, once accepted, looks like what will be built. The person can place, turn, move and set any element straight in the 3D view (« Ajouter un élément »): suggest it when they hesitate about a spot, then send them outside with a few stakes to check it. Before proposing a seat, ask the person to carry a chair there and sit for ten minutes, morning and evening: the view, the wind and the neighbours decide.
 
+## A gas tank already there
+
+A house off the gas main often has a `gas_tank` (layer `networks`): `tank_type` (`above_ground` or `buried`), `capacity_l`, `installed_on`, `rotation_deg`. An editor's AI sees it with `list_features` and `include_networks: true`; you never propose or change one. Ask the person to go and find it, then design around it: nothing with deep roots over a buried tank, no fire or dry brushwood beside any tank, the manhole and the lorry's way in kept clear. Safety distances differ by country, size and type: send the person to their supplier, never state one.
+
 ## A pontoon on a pond
 
 A **pontoon** (`pontoon`, layer `structures`) brings someone to the middle of the water without trampling the bank: to sit, watch dragonflies, take a water sample, let a school class look closely. The map and the 3D view draw it at its true size, at the pond's water level.

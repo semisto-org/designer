@@ -2,7 +2,7 @@ import type { FeatureLayer } from '@/types'
 
 // Element library (config/map_elements.yml), as the frontend uses it.
 export type ElementGeometry = 'Point' | 'LineString' | 'Polygon' | 'MultiLineString'
-export type ElementFieldType = 'number' | 'integer' | 'select' | 'boolean' | 'text'
+export type ElementFieldType = 'number' | 'integer' | 'select' | 'boolean' | 'text' | 'date'
 
 export type ElementField = {
   key: string
@@ -35,7 +35,7 @@ export type ElementSpec = {
   /** Property holding a crown diameter in meters (drawn at true size). */
   crown?: string
   /** A point drawn on the plan at its true size (map/drawing/footprint.ts). */
-  footprint?: 'rect' | 'disc'
+  footprint?: 'rect' | 'disc' | 'tank'
   defaults: Record<string, unknown>
   fields: ElementField[]
   computed: string[]

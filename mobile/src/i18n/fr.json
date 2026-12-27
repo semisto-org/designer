@@ -1602,6 +1602,7 @@
       "water_pipe": "Conduite d'eau",
       "electric_line": "Câble électrique",
       "gas_line": "Conduite de gaz",
+      "gas_tank": "Citerne de gaz",
       "ethernet_line": "Câble réseau",
       "valve": "Vanne",
       "meter": "Compteur",

@@ -45,7 +45,7 @@ const SHOTS = {
   boundary_stone: SMALL, valve: SMALL, meter: { reach: 0.6, up: 0.1 }, tap: { reach: 0.8, up: 0.4 }, socket: { reach: 0.8, up: 0.4 }, pump: { reach: 0.8, up: 0.25 },
   beehive: { reach: 0.9, up: 0.5 }, infiltration_test: { reach: 0.9, up: 0.1 }, note_point: PLATE, season_sign: PLATE, scale_figure: { reach: 1.3, up: 0.9 },
   gate: { reach: 1.15, up: 0.6 }, well: { reach: 1.8, up: 1 }, spillway: { reach: 2 }, downspout: { reach: 1.7, up: 1.2 }, rock: { reach: 1.5, up: 0.3 }, stump: { reach: 0.9, up: 0.2 },
-  water_tank: { props: { tank_type: 'above_ground', above_ground_m: 2 }, reach: 1.8, up: 1 }, storage_pit: { reach: 2.6 },
+  water_tank: { props: { tank_type: 'above_ground', above_ground_m: 2 }, reach: 1.8, up: 1 }, gas_tank: { reach: 1.45, up: 0.65 }, storage_pit: { reach: 2.6 },
   den: { reach: 2, up: 1 }, treehouse: { reach: 3.6, up: 2.3, tilt: 16 }, nest_box: { reach: 0.8, up: 3.05, tilt: 8 }, perch: { reach: 2.6, up: 2.2, tilt: 10 },
   insect_hotel: { reach: 1.35, up: 0.8, turn: -60 }, oven: { reach: 1.9, up: 0.9 }, hay_rack: { reach: 1.6, up: 0.8 }, animal_shelter: { reach: 3.2, up: 1 }, wood_store: { reach: 2.1, up: 0.8 }, poultry_house: { reach: 1.7, up: 0.7 },
   electric_line: { props: { buried: false, height_m: 6 }, size: [16], reach: 5.6, up: 3, tilt: 14 },

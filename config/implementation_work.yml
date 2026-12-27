@@ -112,6 +112,7 @@ kinds:
   water_pipe: { per: m, hours: 0.4, season: dry }
   electric_line: { per: m, hours: 0.4, season: dry }
   gas_line: { machine: true, season: dry }
+  gas_tank: { machine: true, season: any }
   ethernet_line: { per: m, hours: 0.4, season: dry }
   valve: { per: each, hours: 1, season: any }
   meter: { per: each, hours: 1, season: any }
