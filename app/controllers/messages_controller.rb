@@ -20,7 +20,7 @@ class MessagesController < ApplicationController
     map = Map.active.find_by(id: params[:id])
     return redirect_to(messages_path, alert: t("messages.errors.gone")) unless map&.chat_shown_to?(Current.user)
     # Followed in My Semisto: what is left of it here is beside the map.
-    return redirect_to(beside_map(map)) if Collab::Rooms.new(Current.user).in_hub?(map) && ClientMessage.visible.joins(:client_channel).where(client_channels: { map_id: map.id }).none?
+    return redirect_to(beside_map(map)) if Collab::Rooms.new(Current.user).in_hub?(map)
     render_page("map:#{map.id}")
   end
 

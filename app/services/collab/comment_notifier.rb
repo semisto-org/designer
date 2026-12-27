@@ -27,7 +27,7 @@ module Collab
 
     # `only_mentions: [ids]` is used after an edit: just the new mentions.
     def deliver(only_mentions: nil)
-      elsewhere = @comment.chat? ? told_elsewhere(only_mentions) : []
+      elsewhere = @comment.chat? ? HubAlert.tell(@comment, only: only_mentions) : []
       mentioned = mentioned_recipients(only_mentions).reject { |user| elsewhere.include?(user.id) }
       mentioned.each { |user| CommentMailer.mentioned(@comment, user).deliver_later }
       return mentioned if only_mentions
@@ -45,12 +45,6 @@ module Collab
     end
 
     private
-      def told_elsewhere(only_mentions)
-        reached = ChatAlert.new(@comment).recipients
-        reached = reached.select { |user| only_mentions.include?(user.id) } if only_mentions
-        HubAlert.new(@comment).deliver(reached)
-      end
-
       def audience
         @audience ||= @comment.mention_pool.where(comment_emails: true).where.not(id: @comment.human_author_id).to_a
       end

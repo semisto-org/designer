@@ -1,8 +1,9 @@
 module Api
   module Hub
-    # One map's team discussion. Loading it does not mark it read: `read` does,
-    # once it was in front of someone. Writing follows the rules of the map's own
-    # page (Maps::CommentsController), and tells everyone the same way.
+    # One side of a map's discussion: its team's, or « Avec le client ». Loading it
+    # does not mark it read: `read` does, once it was in front of someone. Writing
+    # follows the rules of the map's own page (Maps::CommentsController,
+    # Maps::ClientMessagesController), and tells everyone the same way.
     class MessagesController < BaseController
       LINK_LIFETIME = 1.hour
       PAGE = 60
@@ -12,7 +13,7 @@ module Api
       SENT_KEPT = 1.day
       KEY = /\A[\w-]{8,64}\z/
 
-      before_action :set_map
+      before_action :set_room
       before_action :require_open_chat, only: %i[create update]
       before_action :set_own_message, only: :update
       rate_limit to: 60, within: 1.minute, by: -> { @member.id }, only: %i[create update destroy], with: -> { refuse("too_many", :too_many_requests) }
@@ -25,24 +26,27 @@ module Api
         page = shown.order(id: :desc).limit(PAGE + 1).pluck(:id)
         roots = page.first(PAGE)
         messages = discussion.where(id: roots).or(discussion.where(parent_id: roots)).chronological
-          .includes(:author, :agent, :field_check, { map_photo: { image_attachment: :blob } }, { map_document: { file_attachment: :blob } }, applauses: :user)
+          .includes({ map_photo: { image_attachment: :blob } }, { map_document: { file_attachment: :blob } }, *(client_side? ? %i[author client_guest] : [ :author, :agent, :field_check, { applauses: :user } ]))
         render json: {
           member: { id: @member.id, name: @member.display_name },
-          map: { id: @map.id, name: @map.name, open: @map.chat_open?, files: joins_files?, url: "#{request.base_url}/messages/maps/#{@map.id}" },
-          level: CommentSubscription.chat_level(@member, @map),
-          lastReadAt: CommentRead.find_by(user: @member, commentable: @map)&.last_read_at&.iso8601,
+          map: { id: @map.id, name: @map.name, open: @room.chat_open?, files: joins_files?, url: "#{request.base_url}/messages/maps/#{@map.id}#{"/client" if client_side?}" },
+          level: CommentSubscription.chat_level(@member, @room),
+          lastReadAt: CommentRead.find_by(user: @member, commentable: @room)&.last_read_at&.iso8601,
           older: page.size > PAGE,
-          people: serializer.mentionable(@map).map { _1.slice(:name, :handle, :agent) },
+          people: mentionable.map { _1.slice(:name, :handle, :agent) },
+          guests: (guests_json if client_side?),
           messages: messages.map { message_json(_1) }
-        }
+        }.compact
       end
 
       # `key`: chosen by the sender for this message, the same when it is sent again.
       def create
+        # Words sent to nobody would look sent.
+        return refuse("no_guest", :unprocessable_entity) if client_side? && @room.guests.active.none?
         parent = discussion.find_by(id: params[:parent_id]) if params[:parent_id].present?
         return refuse("thread_gone", :unprocessable_entity) if params[:parent_id].present? && !parent
         once do
-          message = @map.comments.new(commentable: @map, author: @member, body: params[:body], parent:)
+          message = @room.chat_messages.new(author: @member, body: params[:body], parent:)
           next unless join_file(message) && join_voice(message)
           message.save ? show(message, :created) : refuse_invalid(message)
           message if message.persisted?
@@ -62,7 +66,7 @@ module Api
       end
 
       def read
-        CommentRead.mark!(@member, @map)
+        CommentRead.mark!(@member, @room)
         head :no_content
       end
 
@@ -70,7 +74,7 @@ module Api
       def level
         level = params[:level].to_s
         return refuse("invalid", :unprocessable_entity) unless CommentSubscription::CHAT_LEVELS.include?(level)
-        CommentSubscription.set_chat_level(@member, @map, level)
+        CommentSubscription.set_chat_level(@member, @room, level)
         head :no_content
       end
 
@@ -94,9 +98,12 @@ module Api
       end
 
       private
-        def set_map = @map = maps.find(params[:map_id])
-        def discussion = @map.comments.shown
-        def require_open_chat = (refuse("closed", :forbidden) unless @map.chat_open?)
+        def discussion = @room.chat_messages.shown
+        def require_open_chat = (refuse("closed", :forbidden) unless @room.chat_open?)
+        def mentionable = client_side? ? serializer.mentionable : serializer.mentionable(@map)
+        # Who reads on the other side, and whether e-mails still reach them.
+        def guests_json = @room.guests.active.order(:id).map { |guest| { id: guest.id, name: guest.name, emails: guest.emails, lastReadAt: guest.last_read_at&.iso8601 } }
+
         # What the map's page asks of who adds a photo or a document (MapScoped#require_editor!).
         def joins_files? = @map.editable_by?(@member) && !@map.archived? && !@map.read_only_by_plan?
 
@@ -108,9 +115,9 @@ module Api
         # The block writes the message, and gives it back once saved.
         def once
           return yield unless params[:key].to_s.match?(KEY)
-          kept = "hub/sent/#{@member.id}/#{@map.id}/#{params[:key]}"
+          kept = "hub/sent/#{@member.id}/#{@room.class.name}/#{@room.id}/#{params[:key]}"
           unless Rails.cache.write(kept, 0, unless_exist: true, expires_in: SENT_KEPT)
-            sent = @map.comments.find_by(id: Rails.cache.read(kept))
+            sent = @room.chat_messages.find_by(id: Rails.cache.read(kept))
             return sent ? show(sent) : refuse("being_sent", :conflict)
           end
           written = nil
