@@ -21,7 +21,7 @@ Alles wat je tekent is een **element**, ondergebracht in een laag:
 | Structuren | Serres, schuilplaatsen, hutten, composthopen, verhoogde bakken, terrassen, steigers, zitbanken, tafels, vuurplaatsen, lichte woonvormen, composttoiletten, speeltuigen, nestkasten, afsluitingen, aan te planten hagen, windschermen |
 | Planten | De planten en plantvakken van je ontwerp, geplaatst vanuit de [plantenlijst](/help/construire-sa-palette-et-ses-patches) |
 | Dieren | Dierenweides, kippenhokken, bijenkasten, schuilhokken, drinkbakken, hooiruiven |
-| Netwerken | Water- en gasleidingen, elektriciteits- en netwerkkabels, kranen, meters, stopcontacten, tappunten |
+| Netwerken | Water- en gasleidingen, gastanks, elektriciteits- en netwerkkabels, kranen, meters, stopcontacten, tappunten |
 | Notities | Notities, schetsen en opgeslagen metingen |
 
 Een boom die er al staat, teken je als **Bestaande boom**, in de laag Bestaand: de laag Planten is voorbehouden voor wat je gaat planten.
@@ -172,6 +172,7 @@ De geschiedenis duurt zolang je bezoek: ze begint opnieuw bij nul wanneer je de 
 - **Punten die je met de telefoon opmeet** behouden de nauwkeurigheid van hun gps. Onder bomen is die vaak meer dan 10 m: die punten krijgen een gestippelde cirkel en worden gemarkeerd als « Positie te controleren ». Sleep ze naar hun echte plek, bijvoorbeeld op het dronebeeld, of tik op **Het staat goed**.
 - **Een poel die overloopt in een andere?** Teken de **Overloopbuis** (laag Water) vanaf de poel die overloopt tot in de poel die het water ontvangt: pijlen tonen de richting van het water. Vink **Ingegraven** aan als hij niet zichtbaar is. Anders dan de leidingen van het netwerk blijft hij zichtbaar voor je AI, die er rekening mee houdt voor het water op het terrein.
 - **Waar komt het water van elke kraan vandaan?** Voeg in het paneel **Waterbronnen** je bronnen toe (put, regen, bronwatervang, openbaar net…) en zeg of elk ervan drinkbaar is. Selecteer daarna een kraan en kies haar bron: ze neemt er de drinkbaarheid van over.
+- **Een gastank?** Plaats de **Gastank** (laag Netwerken) en kies « Bovengronds » of « Ingegraven », de inhoud en de installatiedatum, die vaak op het typeplaatje staan. Het plan en de 3D-weergave tonen hem op een grootte berekend uit zijn inhoud, gedraaid zoals je wilt: is hij ingegraven, dan zie je waar hij ligt voor je plant.
 - **De netwerken** (water, gas, elektriciteit) zijn gevoelig: ze blijven verborgen in de openbare weergaven, de exports en voor de AI, tenzij je er anders over beslist.
 
 ## En daarna?

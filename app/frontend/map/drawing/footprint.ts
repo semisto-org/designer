@@ -1,12 +1,12 @@
 // The ground a point element covers (« Banc », « Yourte », « Foyer »…): a
-// rectangle turned to the side it faces, or a disc, at its true size
+// rectangle turned to the side it faces, a disc or a tank, at its true size
 // (config/map_elements.yml `footprint`). The plan draws it under the
 // element's badge (map/layers/features.ts) and the 3D view stands its volume
 // on it (relief/furnishings.ts). Pure functions.
 
 import type { Position, Polygon } from 'geojson'
 
-export type FootprintShape = 'rect' | 'disc'
+export type FootprintShape = 'rect' | 'disc' | 'tank'
 /** `length` along its front, `width` its depth, `heading` the side it faces (degrees from north, clockwise). */
 export type Footprint = { round: boolean; length: number; width: number; heading: number }
 
@@ -27,6 +27,17 @@ export function headingOf(properties: Record<string, unknown> | null | undefined
   return Number.isFinite(typed) ? ((typed % 360) + 360) % 360 : 180
 }
 
+/**
+ * The drum lying down that holds a gas tank's litres, with its rounded ends:
+ * 1 m across for the usual 1600 L, 1.25 m up to 8000 L, then growing both ways.
+ */
+export function gasTankSize(litres: unknown): { length: number; diameter: number } {
+  const typed = Number(litres)
+  const volume = (Number.isFinite(typed) && typed > 0 ? Math.min(100_000, Math.max(100, typed)) : 1600) / 1000
+  const diameter = Math.max(Math.min(Math.cbrt(volume / 1.6), 1.25), 0.62 * Math.cbrt(volume))
+  return { length: volume / ((Math.PI * diameter ** 2) / 4) + diameter / 6, diameter }
+}
+
 /** The footprint an element's card gives, its kind's usual sizes filling in. */
 export function footprintOf(shape: FootprintShape, properties: Record<string, unknown> | null | undefined, defaults: Record<string, unknown> = {}): Footprint {
   const props = properties ?? {}
@@ -34,6 +45,10 @@ export function footprintOf(shape: FootprintShape, properties: Record<string, un
   if (shape === 'disc') {
     const diameter = size(props.diameter_m, size(defaults.diameter_m, 1))
     return { round: true, length: diameter, width: diameter, heading }
+  }
+  if (shape === 'tank') {
+    const { length, diameter } = gasTankSize(props.capacity_l ?? defaults.capacity_l)
+    return { round: false, length, width: diameter, heading }
   }
   const length = size(props.length_m, size(defaults.length_m, 1))
   const width = size(props.width_m, size(defaults.width_m, 1))

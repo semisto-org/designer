@@ -10,7 +10,7 @@
 class MapElements
   SOURCE = Rails.root.join("config/map_elements.yml")
   KIND_FORMAT = /\A[a-z][a-z0-9_]{0,49}\z/
-  FIELD_TYPES = %w[number integer select boolean text].freeze
+  FIELD_TYPES = %w[number integer select boolean text date].freeze
   TEXT_MAX = 200
 
   Field = Data.define(:key, :type, :unit, :min, :max, :options, :readonly) do
@@ -147,7 +147,12 @@ class MapElements
         when "select" then field.options.include?(value.to_s)
         when "boolean" then value == true || value == false
         when "text" then value.is_a?(String) && value.length <= TEXT_MAX
+        when "date" then iso_date?(value)
         end
+      end
+
+      def iso_date?(value)
+        value.is_a?(String) && value.match?(/\A\d{4}-\d{2}-\d{2}\z/) && Date.valid_date?(*value.split("-").map(&:to_i))
       end
 
       def in_range?(field, value)

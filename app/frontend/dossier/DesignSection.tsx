@@ -1,4 +1,5 @@
 import { Fragment } from 'react'
+import { formatDate } from '@/components/plants/format'
 import { formatArea, formatLength, formatNumber, t } from '@/lib/i18n'
 import { elementFor } from '@/map/drawing/catalog'
 import { computedValues } from '@/map/drawing/computed'
@@ -27,6 +28,8 @@ function details(feature: MapFeature | undefined): string[] {
         return [`${label}\u00a0: ${t(`drawing.options.${field.key}.${value}`).toLowerCase()}`]
       case 'boolean':
         return value === true ? [`${label.toLowerCase()}\u00a0: ${t('dossier.design.yes_value')}`] : []
+      case 'date':
+        return [`${label}\u00a0: ${formatDate(String(value))}`]
       case 'text':
         return [`${label}\u00a0: ${String(value)}`]
       default:

@@ -6,7 +6,7 @@
 // no three.js.
 
 import type { Geometry, Position } from 'geojson'
-import { headingOf } from '../map/drawing/footprint.ts'
+import { gasTankSize, headingOf } from '../map/drawing/footprint.ts'
 import { displayGeometry } from '../map/zones/zones.ts'
 import { insideRing } from './design.ts'
 import { box, cone, dome, furnishingParts, furnishings, log, post, prism, sphere, standsInRelief, stone, WOOD, type Furnishing, type Part } from './furnishings.ts'
@@ -126,6 +126,33 @@ function tank(p: Props): Part[] {
   ]
 }
 
+/** Gas in a white drum on its two feet, or buried: its manhole and, as for a pipe, the paint that says where it lies. */
+function gasTank(p: Props): Part[] {
+  const { length: l, diameter: d } = gasTankSize(p.capacity_l)
+  if (p.tank_type === 'buried') {
+    const dashes = (long: number, side: number, yaw: number) => {
+      const count = Math.max(2, Math.round(long / 0.5))
+      return row(count, long / count).flatMap((t) => [-1, 1].map((s) => (yaw ? box(s * side, t, -0.12, 0.08, (long / count) * 0.6, 0.15, NETWORK.gas) : box(t, s * side, -0.12, (long / count) * 0.6, 0.08, 0.15, NETWORK.gas))))
+    }
+    return [
+      ...dashes(l, d / 2, 0), ...dashes(d, l / 2, 90),
+      post(0, 0, -0.2, 0.62, 0.5, '#4f7a4a'), post(0, 0, 0.3, 0.7, 0.07, '#3f6340'), dome(0, 0, 0.37, 0.66, 0.66, 0.08, '#3f6340'), box(0, 0.33, 0.24, 0.12, 0.05, 0.08, DARK),
+    ]
+  }
+  const [white, foot] = ['#f1f1ec', 0.24]
+  return [
+    log(0, 0, foot, d, l - d / 2, white), ...[-1, 1].map((s) => sphere(s * (l / 2 - d / 4), 0, foot, d / 2, d, d, white)),
+    ...[-1, 1].flatMap((s) => [
+      box(s * l * 0.27, 0, -0.15, 0.24, d * 0.85, 0.22, CONCRETE),
+      ...[-1, 1].map((a) => box(s * l * 0.27, a * d * 0.27, 0.07, 0.1, 0.07, foot + d * 0.12, '#dcdcd4', { pitch: a * -14 })),
+      box(s * l * 0.3, 0, foot + d - 0.02, 0.09, 0.03, 0.1, white),
+    ]),
+    // The valves under their hood, and the hose down to the ground.
+    post(l * 0.12, 0, foot + d - 0.06, 0.42, 0.2, white), dome(l * 0.12, 0, foot + d + 0.14, 0.42, 0.42, 0.07, white),
+    post(l * 0.12 + 0.3, 0, foot + d - 0.03, 0.05, 0.16, DARK), post(l / 2 + 0.04, 0, -0.1, 0.035, foot + d * 0.6, NETWORK.gas),
+  ]
+}
+
 function compost(p: Props): Part[] {
   const type = String(p.compost_type ?? 'bins')
   if (type === 'heap') return [cone(0, 0, -0.05, 1.8, 1.5, 0.95, EARTH), cone(0.3, 0.1, -0.05, 1.2, 1.1, 0.7, '#7b6249'), ...ring(9, 0.6, (r, a, _yaw, i) => [box(r, a, 0.2 + 0.2 * shuffle(i), 0.3, 0.05, 0.03, i % 2 ? STRAW : LEAF[1], { yaw: i * 47 })])]
@@ -212,7 +239,7 @@ const beehives = (p: Props): Part[] => {
 }
 
 const POINTS: Record<string, (p: Props) => Part[]> = {
-  water_tank: tank,
+  water_tank: tank, gas_tank: gasTank,
   storage_pit: (p) => {
     const depth = num(p, 'depth_m', 2, 0.3, 8)
     const d = Math.min(8, Math.max(1.2, Math.sqrt((4 * num(p, 'capacity_l', 5000, 50, 500_000)) / 1000 / depth / Math.PI)))

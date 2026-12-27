@@ -13,7 +13,7 @@
 #             arrows (true: arrows along the line, in the direction it was drawn)
 #   fill      polygon styling: opacity, pattern (hatch | dots)
 #   defaults  properties set on creation
-#   fields    editable properties: key, type (number | integer | select | boolean | text),
+#   fields    editable properties: key, type (number | integer | select | boolean | text | date),
 #             unit, min, max, step, options (select), geometry (asked only of an element
 #             drawn that way)
 #   computed  derived values shown in the inspector (formulas in map/drawing/computed.ts)
@@ -35,9 +35,9 @@
 #             terrace does (relief/waterNetwork.ts, WaterLinks::Collection)
 #   forms     the shapes one chooses between while drawing (key, geometry, properties set
 #             on creation), the first proposed (labels: drawing.forms.<kind>.<key>)
-#   footprint rect | disc: a point drawn on the plan at its true size, from its
+#   footprint rect | disc | tank: a point drawn on the plan at its true size, from its
 #             length_m (along its front) × width_m (its depth), turned to rotation_deg,
-#             or its diameter_m
+#             its diameter_m, or the drum lying down that holds its capacity_l
 #   group     the element's group in the library's picker; a layer's `groups`
 #             gives their order (labels: drawing.groups.<layer>.<group>)
 #
@@ -1418,6 +1418,20 @@ layers:
           - { key: diameter_mm, type: integer, unit: mm, min: 4, max: 1000 }
           - { key: material, type: select, options: [pe, copper, steel] }
           - { key: depth_cm, type: integer, unit: cm, min: 0, max: 500 }
+      # Propane or butane beside the house, standing on its feet or buried
+      # under its manhole. Its size follows its capacity (map/drawing/footprint.ts).
+      gas_tank:
+        geometry: Point
+        group: fittings
+        footprint: tank
+        icon: cylinder
+        color: "#ca8a04"
+        defaults: { tank_type: above_ground, capacity_l: 1600, rotation_deg: 180 }
+        fields:
+          - { key: tank_type, type: select, options: [above_ground, buried] }
+          - { key: capacity_l, type: integer, unit: L, min: 100, max: 100000, step: 50 }
+          - { key: installed_on, type: date }
+          - { key: rotation_deg, type: integer, unit: °, min: 0, max: 360, step: 5 }
       ethernet_line:
         geometry: LineString
         group: lines

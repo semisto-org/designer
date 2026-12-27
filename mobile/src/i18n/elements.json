@@ -876,6 +876,14 @@
         "pickable": true,
         "icon": "flame"
       },
+      "gas_tank": {
+        "geometries": [
+          "Point"
+        ],
+        "color": "#ca8a04",
+        "pickable": true,
+        "icon": "cylinder"
+      },
       "ethernet_line": {
         "geometries": [
           "LineString"

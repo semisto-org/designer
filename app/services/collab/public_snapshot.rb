@@ -28,7 +28,7 @@ module Collab
       "river" => %w[width_m permanent], "path_existing" => %w[width_m surface], "parking" => %w[spaces surface], "gate" => %w[width_m gate_type rotation_deg],
       "land_cover" => %w[cover], "grass_strip" => %w[cover], "lagoon" => %w[lagoon_type], "fruit_store" => %w[store_type],
       "compost" => %w[compost_type bins rotation_deg], "poultry_house" => %w[species capacity rotation_deg], "beehive" => %w[rotation_deg],
-      "infiltration_test" => %w[method], "season_sign" => %w[sign]
+      "gas_tank" => %w[tank_type capacity_l rotation_deg], "infiltration_test" => %w[method], "season_sign" => %w[sign]
     }.freeze
     # The library's other elements drawn at their size or standing in 3D
     # (map/drawing/footprint.ts, relief/furnishings.ts) publish the fields of

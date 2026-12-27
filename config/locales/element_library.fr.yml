@@ -189,6 +189,7 @@ fr:
       caravan: "habitat léger camping logement remorque roues"
       mobile_home: "habitat léger mobilhome mobile home résidentielle chalet logement camping"
       solar_panels: "photovoltaïque énergie électricité soleil"
+      gas_tank: "propane butane gpl réservoir cuve chauffage bonbonne"
       compost: "composteur bac fumier lombricompost"
       raised_bed: "potager carré bac jardinière légumes"
       cold_frame: "couche semis mini serre"

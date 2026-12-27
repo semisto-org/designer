@@ -322,6 +322,9 @@ nl:
         what: "Een elektriciteitskabel, ondergronds of in de lucht."
       gas_line:
         what: "Een gasleiding, op te sporen voor je een spade in de grond zet."
+      gas_tank:
+        what: "Propaan in een tank, op poten of ingegraven onder zijn mangat."
+        when: "Ga kijken wat er op het typeplaatje staat: vaak de inhoud en het bouwjaar. Houd het mangat en de doorgang voor de tankwagen vrij, plant niets met diepe wortels boven een ingegraven tank en vraag je leverancier welke afstanden gelden."
       ethernet_line:
         what: "Een netwerkkabel of glasvezel."
       valve:

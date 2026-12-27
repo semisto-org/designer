@@ -2,6 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import * as THREE from 'three'
+import { pointParts } from '../../../app/frontend/relief/fixtures.ts'
 import { furnishingParts, furnishings, partSpot, standsInRelief } from '../../../app/frontend/relief/furnishings.ts'
 import { FurnishingLayer } from '../../../app/frontend/relief/furnishingModels.ts'
 import { toLngLat, toMercator, type GridMeta } from '../../../app/frontend/relief/grid.ts'
@@ -19,7 +20,7 @@ const withFootprint = [...library.matchAll(/^ {6}(\w+):\n((?: {8}.*\n)+)/gm)].fi
 test('every element drawn at its size on the plan has its volume', () => {
   assert.ok(withFootprint.length > 20)
   for (const kind of withFootprint) {
-    const parts = furnishingParts(kind, {})
+    const parts = pointParts(kind, {})
     assert.ok(parts.length, `${kind} has no volume`)
     for (const part of parts) {
       assert.ok(part.size.every((n) => Number.isFinite(n) && n > 0) && part.at.every(Number.isFinite), `${kind}: ${JSON.stringify(part)}`)

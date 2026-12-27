@@ -56,13 +56,20 @@ class MapElementsTest < ActiveSupport::TestCase
     kinds.each do |kind|
       element = MapElements.find(kind)
       assert_equal %w[Point], element.geometries, kind
-      sizes = element.footprint == "disc" ? %w[diameter_m] : %w[length_m width_m rotation_deg]
+      sizes = { "disc" => %w[diameter_m], "tank" => %w[capacity_l rotation_deg] }.fetch(element.footprint, %w[length_m width_m rotation_deg])
       sizes.each { |key| assert element.field(key) && element.defaults[key], "#{kind} has no #{key}" }
     end
     bench = ->(props) { feature(layer: "structures", kind: "bench", geometry: { "type" => "Point", "coordinates" => [ 4.9, 50.34 ] }, properties: props) }
     assert bench.({ "bench_type" => "log", "rotation_deg" => 90 }).valid?
     assert_not bench.({ "rotation_deg" => 400 }).valid?
     assert_not bench.({ "bench_type" => "throne" }).valid?
+  end
+
+  test "a gas tank says its capacity and the day it was installed" do
+    tank = ->(props) { feature(layer: "networks", kind: "gas_tank", geometry: { "type" => "Point", "coordinates" => [ 4.9, 50.34 ] }, properties: props) }
+    assert tank.({ "tank_type" => "buried", "capacity_l" => 2750, "installed_on" => "2019-05-14" }).valid?
+    [ "2019-02-30", "14/05/2019", "2019", 2019 ].each { |day| assert_not tank.({ "installed_on" => day }).valid?, day.to_s }
+    assert_not tank.({ "tank_type" => "ibc" }).valid?
   end
 
   test "a building's roof for the 3D view: shape, gutters, ridge and side, the old « En pente » still valid" do

@@ -21,7 +21,7 @@ Chaque chose que tu dessines est un **élément**, rangé dans une couche :
 | Structures | Serres, abris, cabanes, composts, bacs surélevés, terrasses, pontons, bancs, tables, foyers, habitats légers, toilettes sèches, jeux, nichoirs, clôtures, haies à planter, brise-vent |
 | Plantes | Les plants et les patches de ton design, posés depuis la [palette](/help/construire-sa-palette-et-ses-patches) |
 | Animaux | Parcs à animaux, poulaillers, ruches, abris, abreuvoirs, râteliers |
-| Réseaux | Conduites d'eau et de gaz, câbles électriques et réseau, vannes, compteurs, prises, robinets |
+| Réseaux | Conduites d'eau et de gaz, citernes de gaz, câbles électriques et réseau, vannes, compteurs, prises, robinets |
 | Notes | Notes, croquis et mesures enregistrées |
 
 Un arbre déjà en place se dessine comme **Arbre existant**, dans la couche Existant : la couche Plantes est réservée à ce que tu vas planter.
@@ -172,6 +172,7 @@ L'historique dure le temps de ta visite : il repart à zéro quand tu rouvres la
 - **Les points relevés au téléphone** gardent la précision de leur GPS. Sous les arbres, elle dépasse souvent 10 m : ces points s'entourent d'un cercle pointillé et sont marqués « Position à vérifier ». Fais-les glisser à leur vraie place, par exemple sur la vue drone, ou touche **Il est bien placé**.
 - **Une mare qui déborde dans une autre ?** Dessine le **Tuyau de trop-plein** (couche Eau) en partant de la mare qui déborde et en finissant dans celle qui reçoit : des flèches montrent le sens de l'eau. Coche **Enterré** s'il ne se voit pas. Contrairement aux conduites du réseau, il reste visible pour ton IA, qui en tient compte pour l'eau du terrain.
 - **D'où vient l'eau de chaque robinet ?** Dans le panneau **Sources d'eau**, ajoute tes sources (puits, pluie, captage, réseau public…) et dis si chacune est potable. Sélectionne ensuite un robinet et choisis sa source : il en prend la potabilité.
+- **Une citerne de gaz ?** Pose la **Citerne de gaz** (couche Réseaux) et choisis « Hors sol » ou « Enterrée », sa capacité et sa date d'installation, souvent gravées sur sa plaque. Le plan et la 3D la montrent à une taille calculée d'après sa capacité, tournée comme tu veux : enterrée, tu vois où elle se cache avant de planter.
 - **Les réseaux** (eau, gaz, électricité) sont sensibles : ils restent masqués dans les vues publiques, les exports et pour l'IA, sauf si tu décides autrement.
 
 ## Et ensuite ?
