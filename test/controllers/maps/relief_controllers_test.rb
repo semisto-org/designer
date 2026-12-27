@@ -1,10 +1,12 @@
 require "test_helper"
 require_relative "../../test_helpers/relief_test_helper"
 require "test_helpers/synthetic_terrain_helper"
+require_relative "../../test_helpers/drone_test_helper"
 
 class Maps::ReliefControllersTest < ActionDispatch::IntegrationTest
   include ReliefTestHelper
   include SyntheticTerrainHelper
+  include DroneTestHelper
   include ActiveJob::TestHelper
 
   setup do
@@ -224,6 +226,17 @@ class Maps::ReliefControllersTest < ActionDispatch::IntegrationTest
     assert_equal "Europe/Brussels", page.dig("props", "timezone")
     assert_in_delta 4.9001, page.dig("props", "location", 0), 0.0001
     assert_equal [], page.dig("props", "growingPlants", "plants")
+  end
+
+  test "the relief page brings the map's ready drone views, newest first, to viewers too" do
+    older = aerial_view(@map, captured_on: Date.new(2026, 9, 3), kind: "xyz", url: XYZ_URL)
+    newer = aerial_view(@map, captured_on: Date.new(2027, 5, 12))
+    aerial_view(@map, captured_on: Date.new(2027, 6, 1), status: "processing")
+    sign_in_as users(:alice)
+    get map_relief_path(@map), headers: inertia_headers
+    views = response.parsed_body.dig("props", "aerialViews")
+    assert_equal [ newer.id, older.id ], views.map { _1["id"] }
+    assert_equal PMTILES_URL, views.first["url"]
   end
 
   test "the relief page brings the map's plants to grow in 3D" do

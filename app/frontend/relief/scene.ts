@@ -41,7 +41,8 @@ import { RoadLayer } from './roadModels.ts'
 import type { Road } from './roads.ts'
 import { SHADED_LIGHTS } from './shadedLights.ts'
 import { SkyDome } from './skyDome.ts'
-import { OVERLAY_DECLARATIONS, OVERLAY_MIX } from './terrainShader.ts'
+import type { Look, PatchName, PatchPlace } from './droneGround.ts'
+import { DRONE_DECLARATIONS, DRONE_MIX, OVERLAY_DECLARATIONS, OVERLAY_MIX } from './terrainShader.ts'
 import { installToneCurve } from './toneCurve.ts'
 import { PlantLayer } from './plantModels.ts'
 import { FenceLayer } from './fenceModels.ts'
@@ -63,7 +64,7 @@ const OVERLAY_MAX_PX = 4096
 /** Methods that only read the scene (or draw it): they ask for no new image. */
 const SCENE_READS = new Set([
   'constructor', 'frame', 'dispose', 'pick', 'pickBuilding', 'pickPlant', 'pickFigure', 'pickFurnishing', 'heightAt', 'groundAt',
-  'cameraView', 'heading', 'walkPosition', 'loadImageTexture', 'canvasTexture', 'plantsSettled', 'screenOf', 'holdCamera',
+  'cameraView', 'look', 'heading', 'walkPosition', 'loadImageTexture', 'canvasTexture', 'plantsSettled', 'screenOf', 'holdCamera',
   // The controller asks for the image itself, when a car is in view.
   'updateCars', 'roadGround', 'meshValue', 'drawnHeight',
   // Run while drawing an image: they must not ask for the next one.
@@ -77,7 +78,7 @@ const SCENE_READS = new Set([
  */
 const KEEPS_SHADOWS = new Set([
   'updateWater', 'clearWater', 'updateParticles', 'updateColdMist', 'setColdAir', 'setSunTint', 'setShade', 'refreshOverlay',
-  'setContourInterval', 'setBaseTexture', 'setSketch', 'setHandles', 'setCameraView', 'topView', 'faceNorth', 'resize', 'setFlyKey', 'setWalkKey', 'updateWalk',
+  'setContourInterval', 'setBaseTexture', 'setDronePatch', 'setSketch', 'setHandles', 'setCameraView', 'topView', 'faceNorth', 'resize', 'setFlyKey', 'setWalkKey', 'updateWalk',
   'showRoads', 'showCars', 'setRoads', 'revealRoads', 'placeRoads',
 ])
 /** The usual light, before a day and an hour are chosen: a clear morning, from the south-east. */
@@ -238,6 +239,12 @@ export class ReliefScene {
   private moonlit = false
   private sunTexture!: THREE.DataTexture
   private uniforms!: Record<string, THREE.IUniform>
+  /** The drone view laid over the base (droneGround.ts): empty until one is shown. */
+  private noDrone = dataTexture(new Uint8Array(4), 1, 1)
+  private droneUniforms: Record<string, THREE.IUniform> = {
+    uDroneWhole: { value: this.noDrone }, uDroneWholePlace: { value: new THREE.Vector4(0, 0, 1, 1) },
+    uDroneNear: { value: this.noDrone }, uDroneNearPlace: { value: new THREE.Vector4(0, 0, 1, 1) },
+  }
   private particles!: THREE.Points
   private particlePositions = new Float32Array(PARTICLES * 3)
   private particleAge = new Float32Array(PARTICLES)
@@ -518,6 +525,7 @@ export class ReliefScene {
       uWater: { value: this.waterTexture },
       uSun: { value: this.sunTexture },
       uCold: { value: this.coldTexture },
+      ...this.droneUniforms,
     }
     const placeholder = new THREE.DataTexture(new Uint8Array([200, 200, 190, 255]), 1, 1)
     placeholder.needsUpdate = true
@@ -528,8 +536,8 @@ export class ReliefScene {
         .replace('#include <common>', '#include <common>\nattribute float elevation;\nvarying float vElevation;\nvarying vec2 vGridUv;')
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nvElevation = elevation;\nvGridUv = uv;')
       shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', `#include <common>\n${OVERLAY_DECLARATIONS}`)
-        .replace('#include <map_fragment>', `#include <map_fragment>\n${OVERLAY_MIX}`)
+        .replace('#include <common>', `#include <common>\n${OVERLAY_DECLARATIONS}\n${DRONE_DECLARATIONS}`)
+        .replace('#include <map_fragment>', `#include <map_fragment>\n${DRONE_MIX}\n${OVERLAY_MIX}`)
         .replace('#include <lights_fragment_begin>', SHADED_LIGHTS)
     }
     this.terrain = new THREE.Mesh(geometry, this.material)
@@ -695,6 +703,38 @@ ${OVERLAY_MIX}`)
       this.buildings.material[0].map = texture
       this.buildings.material[0].needsUpdate = true
     }
+  }
+
+  /** A patch of the drone view on the ground and the roofs (null: none). */
+  setDronePatch(name: PatchName, canvas: HTMLCanvasElement | null, place: PatchPlace | null = null) {
+    const picture = this.droneUniforms[name === 'whole' ? 'uDroneWhole' : 'uDroneNear']
+    const at = this.droneUniforms[name === 'whole' ? 'uDroneWholePlace' : 'uDroneNearPlace']
+    if (picture.value !== this.noDrone) (picture.value as THREE.Texture).dispose()
+    picture.value = this.noDrone
+    if (!canvas || !place) return
+    const texture = new THREE.CanvasTexture(canvas)
+    texture.colorSpace = THREE.SRGBColorSpace
+    texture.anisotropy = this.renderer.capabilities.getMaxAnisotropy()
+    picture.value = texture
+    const { width, depth } = this.size
+    ;(at.value as THREE.Vector4).set(place.x / width, 1 - (place.y + place.height) / depth, place.width / width, place.height / depth)
+  }
+
+  /** Where the middle of the image falls on the ground, and how wide a piece is seen around it. */
+  look(): Look {
+    const { width, depth } = this.size
+    const direction = this.camera.getWorldDirection(new THREE.Vector3())
+    const { x, y, z } = this.camera.position
+    const ground = (px: number, pz: number) => (this.heightAt(px + width / 2, pz + depth / 2) - this.grid.zBase) * this.exaggeration
+    const above = Math.max(1, y - ground(x, z))
+    // Towards the horizon, the ground at one's feet counts more than the far end.
+    const farthest = Math.max(15, above * 6)
+    let distance = farthest
+    for (let k = 0, height = y - above; k < 3 && direction.y < -0.02; k++) {
+      distance = Math.max(1, Math.min(farthest, (height - y) / direction.y))
+      height = ground(x + direction.x * distance, z + direction.z * distance)
+    }
+    return { x: x + direction.x * distance + width / 2, y: z + direction.z * distance + depth / 2, span: Math.max(30, distance * 2.2) }
   }
 
   loadImageTexture(url: string): Promise<THREE.Texture> {
@@ -1333,6 +1373,12 @@ ${OVERLAY_MIX}`)
     geometry.addGroup(roofIndices.length + wallIndices.length, plannedRoofIndices.length, 2)
     geometry.addGroup(roofIndices.length + wallIndices.length + plannedRoofIndices.length, glassIndices.length, 3)
     const roof = new THREE.MeshStandardMaterial({ map: this.material.map, roughness: 1, metalness: 0, side: THREE.DoubleSide })
+    roof.onBeforeCompile = (shader) => {
+      Object.assign(shader.uniforms, this.droneUniforms)
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', `#include <common>\n${DRONE_DECLARATIONS}`)
+        .replace('#include <map_fragment>', `#include <map_fragment>\n${DRONE_MIX}`)
+    }
     const walls = new THREE.MeshStandardMaterial({ color: WALL_COLOR, roughness: 1, metalness: 0, side: THREE.DoubleSide })
     const plannedRoof = new THREE.MeshStandardMaterial({ color: PLANNED_ROOF_COLOR, roughness: 1, metalness: 0, side: THREE.DoubleSide })
     // Glass catches a little sky; plastic and polycarbonate are milkier. One
@@ -2573,6 +2619,9 @@ ${OVERLAY_MIX}`)
     this.sunLight.dispose()
     this.fine?.mesh.geometry.dispose()
     this.terrain.geometry.dispose()
+    this.setDronePatch('whole', null)
+    this.setDronePatch('near', null)
+    this.noDrone.dispose()
     this.material.map?.dispose()
     this.material.dispose()
     this.particles.geometry.dispose()

@@ -1,8 +1,10 @@
 require "test_helper"
 require_relative "../../test_helpers/relief_test_helper"
+require_relative "../../test_helpers/drone_test_helper"
 
 class PublicMaps::ReliefsControllerTest < ActionDispatch::IntegrationTest
   include ReliefTestHelper
+  include DroneTestHelper
 
   setup do
     configure_relief_region
@@ -26,6 +28,18 @@ class PublicMaps::ReliefsControllerTest < ActionDispatch::IntegrationTest
     assert_nil response.parsed_body.dig("props", "reliefPath")
     get public_map_relief_path(publication.token)
     assert_response :not_found
+  end
+
+  test "the drone view lies on the public 3D only when the owner shows it" do
+    import_terrain
+    aerial_view(@map)
+    publication = publish
+    get public_map_relief_path(publication.token), headers: inertia_headers
+    assert_nil response.parsed_body.dig("props", "aerialView")
+
+    publication = publish(options: { "show_aerial_view" => true })
+    get public_map_relief_path(publication.token), headers: inertia_headers
+    assert_equal PMTILES_URL, response.parsed_body.dig("props", "aerialView", "url")
   end
 
   test "without an account: the 3D page, its files and buildings, from the snapshot" do

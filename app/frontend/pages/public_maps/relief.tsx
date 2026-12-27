@@ -23,6 +23,7 @@ import { useFlyKeys } from '@/relief/useFlyKeys'
 import { ChoiceGroup, Slider } from '@/relief/ui'
 import { featuresOf, grownIn, hasProject, type SceneView } from '@/relief/scenario'
 import type { MultiPolygon } from 'geojson'
+import type { AerialView } from '@/types/drone'
 import type { LandcoverClassData, SoilModel, TerrainGridData } from '@/types/relief'
 
 type Props = {
@@ -38,6 +39,8 @@ type Props = {
   soilModel: SoilModel
   buildingsUrl: string | null
   roadsUrl: string | null
+  /** The drone view shown on the published plan, when the owner chose to: it lies on the relief too. */
+  aerialView?: AerialView | null
   /** Several variants published: the visitor switches between them (absent with one or none). */
   variants?: { id: number; name: string }[] | null
   /** The variant shown on arrival: the one the plan was showing, else the first. */
@@ -146,6 +149,8 @@ export default function PublicRelief(props: Props) {
       layerColors: LAYER_COLORS,
       buildingsUrl: props.buildingsUrl,
       roadsUrl: props.roadsUrl,
+      droneViews: props.aerialView ? [props.aerialView] : [],
+      droneViewId: props.aerialView?.id ?? null,
       growingPlants: shownPlants,
       strataColors: STRATA_COLORS,
       compact: isCompact(),
@@ -645,9 +650,9 @@ export default function PublicRelief(props: Props) {
       {driving && touch && <NivaPad raised onKey={(key, down) => controller.current?.setNivaKey(key, down)} />}
       {walking && touch && <WalkPad raised onKey={(key, down) => controller.current?.setWalkKey(key, down)} />}
 
-      {(terrain.attribution || attribution || roadsAttribution) && (
+      {(terrain.attribution || attribution || roadsAttribution || props.aerialView) && (
         <p className="pointer-events-none absolute bottom-0 right-1 z-10 hidden rounded bg-white/70 px-1.5 py-0.5 text-sm text-loam-600 sm:block">
-          {credits(terrain.attribution, attribution, roadsAttribution)}
+          {credits(terrain.attribution, attribution, roadsAttribution, props.aerialView && (props.aerialView.attribution || t('drone.attribution_default')))}
         </p>
       )}
     </div>

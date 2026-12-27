@@ -11,7 +11,7 @@ La vue 3D montre ton terrain en relief, à partir du relief téléchargé dans l
 
 **Ouvrir la vue 3D** affiche le terrain en relief, en quatre onglets :
 
-- **Vue** : le fond (photo, altitudes, végétation, exposition, humidité, gel, occupation du sol, blocs), l'exagération du relief, les **Courbes de niveau** tous les 1, 2,5 ou 5 m, les **Axes d'écoulement**, les **Cuvettes** et tes éléments dessinés. Un clic sur le terrain le sonde : altitude, pente, orientation.
+- **Vue** : le fond (vue drone, photo, altitudes, végétation, exposition, humidité, gel, occupation du sol, blocs), l'exagération du relief, les **Courbes de niveau** tous les 1, 2,5 ou 5 m, les **Axes d'écoulement**, les **Cuvettes** et tes éléments dessinés. Un clic sur le terrain le sonde : altitude, pente, orientation.
 - **Pluie** : choisis l'intensité (**Pluie**, **Forte** ou **Orage**), la durée de l'averse et l'état du sol au départ, puis **Faire pleuvoir**. Active **Construire les ouvrages de l'eau de la carte** pour voir ce que tes mares, baissières, demi-lunes, seuils, talus et bandes enherbées retiennent, comparé au terrain actuel. Tes buttes et tes bacs surélevés se lèvent aussi sur le relief, à la hauteur notée dans leur fiche, et l'eau les contourne ; une citerne raccordée à un toit se remplit de sa pluie.
 - **Soleil** : les ombres à une heure donnée, ou les **Heures de soleil** en hiver, à l'équinoxe, en été ou aujourd'hui.
 - **Nuit** : où glisse et où s'accumule l'air froid par nuit claire et sans vent, de 21 h à l'aube. Fais glisser l'heure ou touche **Faire passer la nuit** : la brume descend les pentes, une nappe d'air froid s'épaissit dans les fonds et le sol blanchit là où le givre se forme en premier. Une haie ou un mur en travers de la pente retient l'air froid au-dessus de lui. Un clic sur le terrain donne l'épaisseur de la nappe à cet endroit. Garde les floraisons précoces hors de la nappe.
@@ -19,6 +19,12 @@ La vue 3D montre ton terrain en relief, à partir du relief téléchargé dans l
 Pour **t'approcher**, pose le curseur sur l'endroit qui t'intéresse et fais tourner la molette, ou écarte deux doigts dessus : la vue avance droit vers lui, jusqu'à environ 2 m du sol, de quoi regarder une planche ou le pied d'un arbre. Au clavier, les flèches survolent le terrain et Maj avec la flèche du haut rapproche du centre de l'écran.
 
 La **rose des vents**, en haut à droite, tourne avec la caméra et montre toujours le nord ; un clic dessus remet la vue face au nord.
+
+### Ta vue drone sur le relief
+
+Si ta carte a une vue drone, la 3D s'ouvre dessus : c'est ton terrain le jour du vol, posé sur ses vraies pentes. Dans l'onglet **Vue**, sous le fond, passe de **Vue drone** à **Photo** (la photo aérienne publique) ou choisis une autre date si tu as plusieurs vols. La photo aérienne reste visible autour de la zone survolée. Approche-toi, ou promène-toi à hauteur d'yeux : le détail du vol arrive là où tu regardes. Ton choix vaut aussi pour la carte. Voir [La vue drone de ton terrain](/help/la-vue-drone).
+
+Repère de là-haut une tache plus verte, un creux ou un sol nu, puis va y poser la main : la vue drone montre où regarder, c'est dehors que tu comprends pourquoi.
 
 ### Tracer l'eau sur la pente
 
@@ -41,7 +47,7 @@ Chaque nouvel ouvrage reçoit une tâche : **aller voir l'eau après la prochain
 
 ### Les routes, et une voiture de temps en temps
 
-**Routes et chemins** (onglet **Vue**) dessine sur la photo aérienne les routes, les chemins de campagne et les sentiers autour du terrain, d'après OpenStreetMap. En Wallonie, chaque route prend sa vraie largeur, mesurée par la Région (PICC). Les lignes peintes et le grain de l'asphalte sont dessinés pour la lecture : ce n'est pas un relevé.
+**Routes et chemins** (onglet **Vue**) dessine sur la photo aérienne ou la vue drone les routes, les chemins de campagne et les sentiers autour du terrain, d'après OpenStreetMap. En Wallonie, chaque route prend sa vraie largeur, mesurée par la Région (PICC). Les lignes peintes et le grain de l'asphalte sont dessinés pour la lecture : ce n'est pas un relevé.
 
 **Une voiture passe de temps en temps** en fait rouler une au hasard, à sa vraie taille et du bon côté de la route. Elle donne l'échelle du lieu et montre ce que tu verras depuis le banc ou la terrasse, à côté d'arbres de l'an 5 ou de l'an 15. C'est une simulation, pas le trafic réel : assieds-toi un quart d'heure dans ton jardin, à l'heure où tu y seras le plus souvent, et écoute d'où vient la route. C'est là qu'une haie dense fera du bien. Rien ne roule quand la fenêtre passe à l'arrière-plan, ni sur un petit écran tant que tu ne l'as pas demandé.
 

@@ -15,6 +15,8 @@ export type ReliefView = {
   position?: [number, number, number]
   target?: [number, number, number]
   base?: string
+  /** The drone view on the ground, when `base` is « drone ». */
+  droneViewId?: number
   exaggeration?: number
   tab?: 'view' | 'rain' | 'sun' | 'night'
   sun?: { mode: 'off' | 'instant' | 'day'; date: 'winter' | 'equinox' | 'summer' | 'today'; minutes: number }

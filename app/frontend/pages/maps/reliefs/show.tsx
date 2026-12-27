@@ -7,6 +7,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type
 import { HelpButton } from '@/components/help/HelpButton'
 import { Button } from '@/components/ui/Button'
 import { IconButton } from '@/components/ui/IconButton'
+import { Select } from '@/components/ui/Field'
 import { Flash } from '@/components/ui/Flash'
 import { toast } from '@/components/ui/toast'
 import { api } from '@/lib/api'
@@ -42,6 +43,10 @@ import {
   formatClock, formatDepth, formatDuration, formatHours, formatMinutes, formatNumber, formatSurface, formatVolume,
 } from '@/relief/format'
 import type { OverlayFeature, OverlayOptions } from '@/relief/overlay'
+import { aerialViewLabel } from '@/drone/format'
+import { aerialStore } from '@/drone/store'
+import type { DroneStatus } from '@/relief/droneGround'
+import type { AerialView } from '@/types/drone'
 import { ChoiceGroup, GradientLegend, SectionTitle, Slider, Toggle } from '@/relief/ui'
 import { FIGURE_KINDS, type FigureKind } from '@/relief/figures'
 import type { EntitlementsData, MapData, MapFeature } from '@/types'
@@ -74,6 +79,8 @@ type Props = {
   roadsUrl: string | null
   mapEntitlements: EntitlementsData
   canEdit: boolean
+  /** The map's drone views, newest first. */
+  aerialViews: AerialView[]
 }
 
 /** The map's terrain in 3D: relief, rain and runoff, sun and shade. */
@@ -182,6 +189,7 @@ const NIGHT_STEPS = NIGHT_LENGTH / 10
 
 type ViewState = {
   base: BaseLayer
+  droneViewId: number | null
   exaggeration: number
   contour: number
   axes: boolean
@@ -205,7 +213,7 @@ function isCompact() {
   return typeof window !== 'undefined' && window.matchMedia('(max-width: 640px)').matches
 }
 
-function ReliefViewer({ map, terrain, features, growingPlants, timezone, location, landcoverClasses, soilModel, buildingsUrl, roadsUrl, mapEntitlements, canEdit }: Props & { terrain: TerrainGridData }) {
+function ReliefViewer({ map, terrain, features, growingPlants, timezone, location, landcoverClasses, soilModel, buildingsUrl, roadsUrl, mapEntitlements, canEdit, aerialViews }: Props & { terrain: TerrainGridData }) {
   const container = useRef<HTMLDivElement>(null)
   const controller = useRef<ReliefController | null>(null)
   const [loading, setLoading] = useState<LoadingStep | 'failed' | 'webgl'>('download')
@@ -229,6 +237,7 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
   const [niva, setNiva] = useState<NivaInfo>({ mode: 'off' })
   const [buildings, setBuildings] = useState<BuildingsInfo | null>(null)
   const [roads, setRoads] = useState<RoadsInfo | null>(null)
+  const [droneStatus, setDroneStatus] = useState<DroneStatus>('loading')
   const [nivaSettings, setNivaSettings] = useState<NivaSettings>({ lights: { low: false, bar: false }, night: false, camera: 'chase' })
   const [walk, setWalk] = useState<WalkMode>('off')
   const [plantCount, setPlantCount] = useState(0)
@@ -516,6 +525,8 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
 
   useEffect(() => {
     if (!container.current) return
+    // The 3D opens on the drone view the plan shows (« Couches »), a new one first.
+    aerialStore.init(map.id, aerialViews)
     const instance = new ReliefController({
       container: container.current,
       terrain,
@@ -528,6 +539,9 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
       layerColors: LAYER_COLORS,
       buildingsUrl,
       roadsUrl,
+      droneViews: aerialViews,
+      droneViewId: aerialStore.get().viewId,
+      onDrone: setDroneStatus,
       growingPlants: grownIn(growingPlants, shownOf(features)),
       strataColors: STRATA_COLORS,
       compact: isCompact(),
@@ -582,7 +596,8 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
     setView((current) => (current ? { ...current, ...patch } : current))
     const c = controller.current
     if (!c) return
-    if (patch.base) void c.setBase(patch.base)
+    if (patch.droneViewId != null) void c.setDroneView(patch.droneViewId)
+    else if (patch.base) void c.setBase(patch.base)
     if (patch.exaggeration !== undefined) c.setExaggeration(patch.exaggeration)
     if (patch.contour !== undefined) c.setContour(patch.contour)
     const overlay: Partial<OverlayOptions> = {}
@@ -596,6 +611,18 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
     if (patch.roadsOn !== undefined) c.setRoads(patch.roadsOn)
     if (patch.xray !== undefined) c.setXray(patch.xray)
   }, [])
+
+  /** The ground chosen by hand: a drone view or the photo is the plan's choice too (« Couches »). */
+  const chooseGround = useCallback((base: BaseLayer, droneViewId?: number) => {
+    if (base === 'drone' && droneViewId != null) {
+      aerialStore.select(droneViewId)
+      if (aerialStore.get().opacity < 0.3) aerialStore.setOpacity(1)
+      updateView({ base, droneViewId })
+      return
+    }
+    if (base === 'ortho') aerialStore.select(null)
+    updateView({ base })
+  }, [updateView])
 
   const updateRain = useCallback((patch: Partial<RainSettings>) => {
     setRainState((current) => ({ ...current, ...patch }))
@@ -1110,6 +1137,9 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
   const presentationRestore = usePresentation((s) => s.restore)
   const presentationStep = usePresentation((s) => (s.mapId === map.id ? s.presentation?.steps.find((step) => step.id === s.currentId) ?? null : null))
 
+  const shownDrone = view?.base === 'drone' ? aerialViews.find((v) => v.id === view.droneViewId) : null
+  const droneCredit = shownDrone ? shownDrone.attribution || t('drone.attribution_default') : null
+
   // The land today or the project: its elements and plants take the place of the others.
   function chooseSceneView(next: SceneView) {
     setSceneView(next)
@@ -1134,7 +1164,11 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
     if (!c) return
     if (projectOn && (relief.existing ? 'existing' : 'project') !== sceneViewRef.current) chooseSceneView(relief.existing ? 'existing' : 'project')
     const patch: Partial<ViewState> = {}
-    if (relief.base) patch.base = relief.base as BaseLayer
+    if (relief.base === 'drone') {
+      // A view removed since the step was captured: the newest, else the aerial photo.
+      const drone = aerialViews.find((v) => v.id === relief.droneViewId) ?? aerialViews[0]
+      Object.assign(patch, drone ? { base: 'drone', droneViewId: drone.id } : { base: terrain.files.texture ? 'ortho' : 'altitude' })
+    } else if (relief.base) patch.base = relief.base as BaseLayer
     if (relief.exaggeration) patch.exaggeration = relief.exaggeration
     patch.xray = relief.xray === true
     if (Object.keys(patch).length) updateView(patch)
@@ -1173,6 +1207,7 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
   /** The 3D as it is shown now: a presentation step keeps it, and so does a reload. */
   function reliefView(view: ViewState, camera: ReturnType<ReliefController['cameraView']>): ReliefView {
     const relief: ReliefView = { ...(camera ?? {}), base: view.base, exaggeration: view.exaggeration, tab }
+    if (view.base === 'drone' && view.droneViewId != null) relief.droneViewId = view.droneViewId
     if (sun.mode !== 'off') relief.sun = { ...sun, minutes: Math.round(sun.minutes) }
     if (tab === 'night') relief.night = Math.round(coldNight * NIGHT_STEPS) / NIGHT_STEPS
     if (plantCount > 0) relief.year = Math.round(growth.target)
@@ -1383,6 +1418,9 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
                 <ViewTab
                   view={view}
                   update={updateView}
+                  onGround={chooseGround}
+                  aerialViews={aerialViews}
+                  droneStatus={droneStatus}
                   terrain={terrain}
                   zRange={zRange}
                   landcoverClasses={landcoverClasses}
@@ -1646,9 +1684,9 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
         />
       )}
 
-      {(terrain.attribution || buildings?.attribution || roads?.attribution) && (
+      {(terrain.attribution || buildings?.attribution || roads?.attribution || droneCredit) && (
         <p className="pointer-events-none absolute right-2 top-2 z-10 rounded bg-white/70 px-1.5 py-0.5 text-[0.65rem] text-loam-600 sm:top-auto sm:bottom-1">
-          {credits(terrain.attribution, view?.buildingsOn !== false ? buildings?.attribution : null, roads?.attribution)}
+          {credits(terrain.attribution, view?.buildingsOn !== false ? buildings?.attribution : null, roads?.attribution, droneCredit)}
         </p>
       )}
       {ready && (
@@ -1713,9 +1751,12 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
 
 // ---- View tab -------------------------------------------------------------------
 
-function ViewTab({ view, update, terrain, zRange, landcoverClasses, buildings, roads, onCars, onReset, onTop, scenario, growth, figures, niva }: {
+function ViewTab({ view, update, onGround, aerialViews, droneStatus, terrain, zRange, landcoverClasses, buildings, roads, onCars, onReset, onTop, scenario, growth, figures, niva }: {
   view: ViewState
   update: (patch: Partial<ViewState>) => void
+  onGround: (base: BaseLayer, droneViewId?: number) => void
+  aerialViews: AerialView[]
+  droneStatus: DroneStatus
   terrain: TerrainGridData
   zRange: [number, number]
   landcoverClasses: Record<string, LandcoverClassData>
@@ -1729,7 +1770,10 @@ function ViewTab({ view, update, terrain, zRange, landcoverClasses, buildings, r
   figures: ReactNode
   niva: ReactNode
 }) {
+  const drone = aerialViews.find((v) => v.id === view.droneViewId) ?? aerialViews[0]
+  const onPhoto = view.base === 'ortho' || view.base === 'drone'
   const bases: BaseLayer[] = [
+    ...(aerialViews.length ? ['drone' as const] : []),
     ...(terrain.files.texture ? ['ortho' as const] : []),
     'altitude',
     ...(terrain.surface ? ['canopy' as const] : []),
@@ -1745,9 +1789,23 @@ function ViewTab({ view, update, terrain, zRange, landcoverClasses, buildings, r
         <ChoiceGroup
           value={view.base}
           columns={bases.length > 4 ? 3 : bases.length}
-          onChange={(base) => update({ base })}
+          onChange={(base) => onGround(base, base === 'drone' ? drone.id : undefined)}
           choices={bases.map((base) => ({ value: base, label: t(`relief.page.view.bases.${base}`), title: t(`relief.page.view.base_titles.${base}`) }))}
         />
+        {view.base === 'drone' && drone && (
+          <div className="mt-2 space-y-1.5">
+            {aerialViews.length > 1 ? (
+              <Select aria-label={t('relief.page.view.drone.which')} value={String(drone.id)} onChange={(event) => onGround('drone', Number(event.target.value))}>
+                {aerialViews.map((v) => <option key={v.id} value={v.id}>{aerialViewLabel(v)}</option>)}
+              </Select>
+            ) : (
+              <p className="text-sm text-loam-700">{aerialViewLabel(drone)}</p>
+            )}
+            <p role="status" className={clsx('text-sm', droneStatus === 'failed' || droneStatus === 'outside' ? 'text-clay-700' : 'text-loam-600')}>
+              {t(`relief.page.view.drone.${droneStatus}`)}
+            </p>
+          </div>
+        )}
         <BaseLegend base={view.base} zRange={zRange} landcoverClasses={landcoverClasses} />
       </div>
 
@@ -1801,10 +1859,10 @@ function ViewTab({ view, update, terrain, zRange, landcoverClasses, buildings, r
             checked={view.roadsOn}
             onChange={(roadsOn) => update({ roadsOn })}
             label={t('relief.page.view.roads')}
-            hint={t(view.base === 'ortho' ? 'relief.page.view.roads_hint' : 'relief.page.view.roads_photo_only')}
+            hint={t(onPhoto ? 'relief.page.view.roads_hint' : 'relief.page.view.roads_photo_only')}
           />
         )}
-        {roads?.traffic && view.roadsOn && view.base === 'ortho' && (
+        {roads?.traffic && view.roadsOn && onPhoto && (
           <Toggle checked={roads.cars} onChange={onCars} label={t('relief.page.view.cars')} hint={t('relief.page.view.cars_hint')} />
         )}
         {terrain.surface && (
