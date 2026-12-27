@@ -9,12 +9,12 @@ import { useEditor } from '@/map/editor/EditorContext'
 import type { MapFeature } from '@/types'
 
 
-type PhaseOption = { id: number; name: string }
+export type PhaseOption = { id: number; name: string }
 
 /** Work still to do (or already given a phase) on a design layer. */
 // The phases of a map, fetched once per map and shared by every selection.
 const cache = new Map<number, Promise<PhaseOption[]>>()
-function loadPhases(mapId: number, fresh = false): Promise<PhaseOption[]> {
+export function loadPhases(mapId: number, fresh = false): Promise<PhaseOption[]> {
   if (fresh || !cache.has(mapId)) {
     cache.set(mapId, api<{ plan: ImplementationPlan }>(`/maps/${mapId}/implementation`)
       .then(({ plan }) => plan.phases.map(({ id, name }) => ({ id, name })))

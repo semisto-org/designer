@@ -22,8 +22,9 @@ class PlantingState
       onMap: on_map_json,
       # An AI's proposals for the palette, waiting for a human (« Palette » panel).
       paletteDrafts: map.palette_drafts.includes(species: :common_names, variety: %i[common_names species]).map { _1.as_json(prices: @prices) },
-      species: quantities.species_index.transform_keys(&:to_s).transform_values(&:summary_json),
-      varieties: quantities.variety_index.transform_keys(&:to_s).transform_values(&:summary_json),
+      # An AI's draft plants too, so their panel names them before anyone accepts.
+      species: quantities.species_index.merge(draft_species).transform_keys(&:to_s).transform_values(&:summary_json),
+      varieties: quantities.variety_index.merge(draft_varieties).transform_keys(&:to_s).transform_values(&:summary_json),
       patches: patches_json,
       strata: strata_json,
       list: PlantList.new(quantities).as_json,
@@ -76,16 +77,25 @@ class PlantingState
     # from them (map/time, with the 3D view's curve).
     # An AI's draft plants count too: the strip shows them in the future.
     def growth_json
-      drafts = map.features.where(kind: PlantableFeature::PLANT, status: "draft").map { |f| [ f.plant_species_id, f.plant_variety_id ] }
-      keys = quantities.by_key.keys | quantities.palette.map(&:key) | drafts
-      others = PlantSpecies.where(id: keys.map(&:first) - quantities.species_index.keys).index_by(&:id)
-      varieties = PlantVariety.where(id: keys.filter_map(&:last) - quantities.variety_index.keys).index_by(&:id)
+      keys = quantities.by_key.keys | quantities.palette.map(&:key) | draft_keys
       keys.filter_map do |species_id, variety_id|
-        species = quantities.species_index[species_id] || others[species_id]
+        species = quantities.species_index[species_id] || draft_species[species_id]
         next unless species
-        variety = variety_id && (quantities.variety_index[variety_id] || varieties[variety_id])
+        variety = variety_id && (quantities.variety_index[variety_id] || draft_varieties[variety_id])
         [ "#{species_id}:#{variety_id}", PlantGrowth.inputs(strata: quantities.strata_for([ species_id, variety_id ]) || species.default_strata, species:, variety:) ]
       end.to_h
+    end
+
+    def draft_keys
+      @draft_keys ||= map.features.where(kind: PlantableFeature::PLANT, status: "draft").map { |f| [ f.plant_species_id, f.plant_variety_id ] }
+    end
+
+    def draft_species
+      @draft_species ||= PlantSpecies.where(id: draft_keys.map(&:first) - quantities.species_index.keys).includes(:common_names).index_by(&:id)
+    end
+
+    def draft_varieties
+      @draft_varieties ||= PlantVariety.where(id: draft_keys.filter_map(&:last) - quantities.variety_index.keys).includes(:common_names, :species).index_by(&:id)
     end
 
     # Plants planned per strata, every strata listed (the palette balance).

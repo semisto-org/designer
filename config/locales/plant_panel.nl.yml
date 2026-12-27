@@ -1,0 +1,207 @@
+nl:
+  plant_panel:
+    unknown_name: Plant te herkennen
+    unknown_latin: Soort nog onbekend
+    previous: Vorige plant
+    next: Volgende plant
+    talk:
+      zero: Gesprek
+      one: Gesprek, 1 bericht
+      other: Gesprek, %{count} berichten
+    more: Meer acties
+    move: Verplaatsen
+    select_several: Meerdere selecteren
+    taller: Fiche vergroten
+    shorter: Fiche verkleinen
+    tabs:
+      label: Onderdelen van de plant
+      follow: Opvolging
+      place: Standplaats
+      sheet: Fiche
+    state:
+      established: Doet het goed
+      struggling: Heeft het moeilijk
+      dead: Dood
+      in_ground: In de grond
+      planned: Gepland
+      draft: Voorgesteld
+      draft_ai: Voorgesteld door je AI
+    seen_on: gezien op %{date}
+    seen_today: vandaag gezien
+    never_seen: nog geen notitie
+    in_variant: in %{name}
+    draft_reason: Waarom hier, volgens je AI
+    advice:
+      title: Deze maand te bekijken
+      dead: 'Genoteerd als dood. Krab vóór je haar uittrekt aan de schors onderaan en kijk of ze opnieuw uitloopt vanaf de stronk.'
+      struggling_woody: 'Had het de vorige keer moeilijk: ga nog eens kijken. Zoek vanaf de grond naar dood hout, scheuren en paddenstoelen aan de voet. Krab aan een lage twijg: groen eronder, dan leeft die twijg.'
+      struggling_low: 'Had het de vorige keer moeilijk: ga nog eens kijken. Schuif wat aarde weg bij de wortelhals: een stevige scheut, en de plant komt terug.'
+      flowering: 'Dit is de bloeimaand: ga kijken of de bloemen opengaan en wie ze bezoekt.'
+      harvest: 'Dit is de oogstmaand: ga proeven en noteer wat je plukt.'
+      pruning: 'Dit is de snoeimaand: kijk eerst zonder snoeischaar wat dood is en wat elkaar kruist.'
+      winter: 'Alles is in rust. Kijk aan de voet: ligt de mulch er nog, is de schors niet aangevreten, schuurt de paal niet?'
+      spring: 'Ga kijken naar de knoppen en scheuten. De dag van het ontwaken, elk jaar genoteerd, zegt of de plek bevalt.'
+      summer_young: 'Nog jonge aanplant: steek een vinger in de grond aan de voet. Droog tot twee kootjes diep, dan is er water nodig.'
+      summer: 'Ga ''s middags naar de bladeren kijken: bleek, met gaten of slap hangend, zeggen ze wat er ontbreekt.'
+      autumn: 'Ga kijken waar de bladeren vallen en wat eronder leeft. Laat ze aan de voet liggen: ze voeden de bodem.'
+      next:
+        leafing: Kom dan terug in %{month}, als de knoppen openbreken.
+        leafing_low: Kom dan terug in %{month}, als alles weer uitloopt.
+        flowering: Kom dan terug in %{month}, voor de bloemen.
+        harvest: Kom dan terug in %{month}, voor de oogst.
+        pruning: Kom dan terug in %{month}, om te snoeien.
+    journal:
+      title: Dagboek
+      all: Alles bekijken (%{count})
+      fewer: Minder tonen
+      on_paper: Het dagboek begint op de dag dat je plant.
+    year:
+      title: Het jaar
+      flowering: Bloei
+      pruning: Snoeien
+      harvest: Oogst
+      alt: "%{label}: %{months}"
+      span: "%{from} tot %{to}"
+    trace:
+      title: Een spoor bewaren
+      photo: Foto
+      measure: Meting
+      harvest: Oogst
+      task: Taak
+    note:
+      title: Wat heb je gezien?
+      how: Hoe gaat het ermee?
+      how_hint: als je het kunt zeggen
+      vigor: De groeikracht
+      vigor_hint: van 1, zwak, tot 5, krachtig
+      about: Waarover gaat je notitie?
+      kinds:
+        flowering: Bloei
+        disease: Ziekte, plaag
+        damage: Breuk, schade
+        pruning: Gesnoeid
+        intervention: Verzorging
+        other: Andere
+      seen_on: Gezien op
+      needs_words: Zeg hoe het ermee gaat, kies een onderwerp of schrijf een paar woorden.
+    measure:
+      title: De huidige afmetingen
+      first: De huidige afmetingen ingeven
+      again: Opnieuw meten
+      trunk_girth: Stamomtrek
+      trunk_girth_how: op 1,30 m boven de grond
+      measured_height: Hoogte
+      measured_height_how: op het oog is genoeg
+      crown_width: Breedte
+      crown_width_how: in stappen, van rand tot rand
+      invite_tree: Een touwtje rond de stam, dan de meter langs het touwtje.
+      out_of_range: Tussen %{min} en %{max}, of laat leeg.
+      save: Metingen opslaan
+      saved: 'Metingen opgeslagen: het plan, de schaduw en 3D vertrekken hiervan.'
+    planted:
+      title: In de grond
+      'on': Geplant op
+      year_hint: Alleen het jaar telt.
+      approximate: Datum bij benadering
+      unknown: Datum onbekend
+      save: Datum opslaan
+      undo: Toch nog niet in de grond
+    place:
+      fit:
+        good: Goede plek voor het licht
+        good_planned: Een goede plek voor het licht
+        short: Net wat weinig zon
+        too_shady: Te veel schaduw hier
+        too_sunny: Veel zon voor deze plant
+        unknown: Is dit de juiste plek?
+      cold_flowers: 'In het oog te houden: de koude wind op de bloesem in de lente.'
+      check_ground: 'Buiten na te gaan: blijft het water aan de voet staan na een flinke regenbui?'
+      check_before: 'Buiten na te gaan voor je plant: graaf twee spaden diep, de grond moet los blijven, zonder water onderin.'
+      check_water: 'Buiten na te gaan: hoe ver zakt het water in augustus? De wortels moeten nat blijven.'
+      year: Jaar
+      at_year: Jaar %{year}
+      size: "%{height} m hoog, %{width} m breed"
+      size_measured: Volgens je metingen van %{date}.
+      size_catalogue: Volwassen maat uit de catalogus, in afwachting van je metingen.
+      size_age: Geschat volgens de leeftijd, in afwachting van je metingen.
+      dotted: In stippellijn de volwassen maat.
+      gone: Op dat moment heeft deze steunplant plaatsgemaakt.
+      alt: "%{height} m hoog en %{width} m breed, naast een persoon, met de wortels onder de grond."
+      give_date: Een plantdatum ingeven
+      sun: Zon
+      sun_loading: We volgen de zon rond deze plant…
+      wind: Wind
+      wind_summary:
+        none: De winden van deze plek zijn nog niet aangegeven.
+        sheltered: Beschut tegen de winden van deze plek.
+        exposed: Vol in de overheersende wind.
+        exposed_cold: Vol in de wind, ook in de koude lentewind.
+        mixed: Aan de ene kant beschut, aan de andere kant open.
+        mixed_cold: Aan de ene kant beschut, open voor de koude lentewind.
+      neighbours: De buren
+      touching: De kroon raakt
+      touching_year: Op die leeftijd raakt de kroon
+      alone: Geen enkele kroon raakt deze.
+      alone_year: Op die leeftijd raakt geen enkele kroon deze.
+      and_more:
+        one: en 1 andere
+        other: en %{count} andere
+      go_to: Naar %{name}
+      fall: Bij omvallen
+      fall_size: Zou %{value} rondom bedekken.
+      fall_risks:
+        one: 1 punt om te bekijken.
+        other: "%{count} punten om te bekijken."
+      role: De rol
+      role_none: Geen functie gekozen.
+      zone: Permacultuurzone
+    sheet:
+      plant: De plant
+      planting: De aanplant
+      project: In het project
+      name: Naam
+      name_hint: Een eigen naam, « de oude bij het hek ».
+      species: Soort
+      variety: Variëteit
+      training: Snoeivorm
+      succession: Successie
+      graft: Enting
+      number: Nummer
+      date: Datum
+      date_unknown: Onbekend
+      nursery: Verpakking
+      nursery_hint: Hoe ze van de kwekerij kwam.
+      nursery_forms:
+        bare_root: Met blote wortel
+        pot: In pot
+        root_ball: Met kluit
+      nursery_none: Niet opgegeven
+      visible_in: Zichtbaar in
+      everywhere: Alle varianten
+      notes: Notities
+      tags: Labels
+      phase: Fase
+      apart: Apart geval
+      apart_add: Bij de buren, in pot
+      neighbour: Bij de buren
+      potted: In pot, 's winters binnen
+      change: Wijzigen
+      from_palette: Kiezen uit je plantenlijst
+      search: Zoeken in de catalogus
+      search_placeholder: Walnoot, vlier, smeerwortel…
+      searching: We zoeken…
+      no_result: Niets met die naam in de catalogus.
+      by_photo: Herkennen met een foto
+      who: Wie is dit?
+      who_why: Met de soort vertelt Terranova je de volwassen maat, de nodige zon en wat er elke maand te doen is.
+      i_know: Ik ken de soort
+      winter_photo: Fotografeer in de winter de schors, de knoppen en wat er op de grond ligt.
+      photo_tip: Fotografeer een blad langs beide kanten, en dan de hele plant.
+    foot:
+      note: Noteren wat ik zie
+      note_short: Noteren
+      photo: Foto
+      measure: Meten
+      refuse: Weigeren
+      accept: Aanvaarden
+      write: Een bericht schrijven

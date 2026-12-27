@@ -7,7 +7,7 @@ order: 58
 
 Le catalogue connaît la taille d'une espèce en général, souvent celle qu'elle atteint en forêt. Ton vieux châtaignier, lui, a poussé seul, au vent, à sa façon : plus large, moins haut, avec un tronc énorme. Mesure-le, et la vue 3D, l'ombre et la frise du temps partent de sa vraie taille au lieu de celle du catalogue.
 
-Sélectionne l'arbre sur la carte : dans sa fiche, une fois l'arbre marqué comme planté, le bloc **Mesuré sur place** attend trois chiffres. Aucun n'est obligatoire, chacun compte.
+Ouvre l'arbre sur la carte. Une fois qu'il est marqué comme planté, l'onglet **Sa place** a le bouton **Donner ses dimensions actuelles**, sous son dessin (sur téléphone, **Mesurer** est aussi en bas du panneau). Trois chiffres t'y attendent. Aucun n'est obligatoire, chacun compte.
 
 ## Le tour du tronc, avec une ficelle
 
@@ -37,4 +37,4 @@ Marche sous l'arbre, d'un bord de la couronne à l'autre, dans le sens où elle 
 - La date de la mesure est notée : dans quelques années, mesure-le à nouveau, et tu verras ce qu'il a pris.
 - Ton IA lit ces mesures (outil `get_feature`) et peut te proposer de les noter quand tu lui donnes les chiffres.
 
-La silhouette, elle, vient de l'espèce : ronde, étalée, colonnaire, conique, pleureuse ou à plusieurs troncs. Elle est donnée sur la fiche de la plante. Une trogne ou une cépée se règle dans **Conduite**, sur la fiche de l'arbre.
+La silhouette, elle, vient de l'espèce : ronde, étalée, colonnaire, conique, pleureuse ou à plusieurs troncs. Elle est donnée sur la fiche de la plante. Une trogne ou une cépée se règle dans **Conduite**, dans l'onglet **Fiche** de l'arbre.

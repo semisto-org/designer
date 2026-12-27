@@ -7,13 +7,23 @@ order: 61
 
 Het ontwerp stopt niet bij het planten: dan begint de tuin je pas te antwoorden. Terranova helpt je de cirkel rond te maken: **geplant, en dan geobserveerd**. Elke plant die in de grond gaat, kan seizoen na seizoen zijn waarnemingen krijgen.
 
+## Het paneel van een plant
+
+Tik op een plant op de kaart en open ze: haar paneel neemt rechts de volle hoogte in. Drie tabbladen, elk met één vraag.
+
+- **Opvolging**: hoe gaat het met haar? Wat er deze maand buiten te zien is, haar dagboek, haar jaar (bloei, snoei, oogst), haar oogsten, taken en foto's, en de discussie.
+- **Standplaats**: staat ze op de juiste plek? Haar licht, haar grootte naast een mens, de wind, de buren, wat ze bij het omvallen zou raken, haar rol in de tuin.
+- **Fiche**: wat weten we van haar? Soort, variëteit, snoeivorm, enting, nummer, plantdatum, notities, labels. Tik op een regel om hem te wijzigen; wat nog niet ingevuld is, wacht in de knoppen **+**.
+
+De knop onderaan volgt het leven van de plant: **Markeren als geplant** zolang ze gepland is, **Noteren wat ik zie** zodra ze in de grond staat. De pijlen rond haar nummer brengen je naar de volgende plant, op hetzelfde tabblad: handig om een rij na te lopen. Verplaatsen, dupliceren en verwijderen staan onder **…**. Op de telefoon maakt het pijltje bovenaan het paneel groter.
+
 ## Een plant markeren als geplant
 
-1. Selecteer op de kaart een plant die je vanuit de plantenlijst hebt geplaatst.
-2. Controleer in zijn fiche, sectie **Plant**, de getoonde soort. Heeft hij er geen, kies ze dan onder **Soort kiezen**, uit de soorten van de plantenlijst: een plant zonder soort kan niet als geplant gemarkeerd worden.
-3. Vul de **Plantdatum** in en tik dan op **Markeren als geplant**.
+1. Open op de kaart een plant die je vanuit de plantenlijst geplaatst hebt.
+2. Heeft ze nog geen soort, dan vraagt het tabblad **Fiche**: **Wie is dit?** Kies ze uit je plantenlijst, zoek ze in de catalogus of herken ze met een foto. Een plant zonder soort kan niet als geplant gemarkeerd worden.
+3. Tik onderaan het paneel op **Markeren als geplant** en geef de datum. Voor een oude boom bewaart **Datum bij benadering** alleen het jaar, en **Datum onbekend** volstaat.
 
-De fiche toont dan « Geplant op … ». Een vergissing? **Annuleren** haalt de datum weg.
+Een vergissing? Tik in **Fiche** op de regel **Datum** en dan op **Toch nog niet in de grond**.
 
 Een boom die geplant werd vóór jij er kwam, en waarvan niemand het jaar kent? Tik dan liever op **Al in de grond, datum onbekend**: hij telt als geplant, en de 3D-weergave toont hem al volgroeid. Ken je alleen het jaar, typ het dan in de weergave **Plant per plant** van de [plantenlijst](/help/la-palette-vegetale-en-tableau). In de [lijst van planten](/help/la-liste-de-plants-et-la-commande) wordt het aantal geplante planten bijgewerkt.
 
@@ -84,7 +94,7 @@ De toets raakt nooit wat al op het terrein staat: een plant in de grond heeft ee
 
 ## Een klimplant en haar steun
 
-Een klimplant (kiwi, druif, hop, clematis…) heeft iets nodig om op te klimmen. Op haar fiche stelt het onderdeel « Klimt op » voor wat binnen 6 m staat: een steun, een boom, een gebouw, een muur of een omheining. Kies waar ze op zal klimmen.
+Een klimplant (kiwi, druif, hop, clematis…) heeft iets nodig om op te klimmen. Op het tabblad **Standplaats** stelt « Klimt op » voor wat binnen 6 m staat: een steun, een boom, een gebouw, een muur of een omheining. Kies waar ze op zal klimmen.
 
 Past er niets, dan tekent « Haar steun tekenen » met één lijn een **Klimsteun**: bouwstaalmat, latwerk, gespannen draden. Voor een pergola, een paal of een boog neem je het element « Klimsteun » bij de structuren. De hoogte telt: de 3D-weergave laat de klimplant tot daar klimmen, of tot ongeveer twee derde van een boom.
 
@@ -92,7 +102,7 @@ Een klimplant die nergens op klimt, wordt gemeld in de waarschuwingen van het pa
 
 ## Een boom die je klein houdt met snoei: knotboom, hakhout of leivorm
 
-Een boom die je snoeit, neemt nooit de plaats in die hij vrij zou innemen. Kies in zijn fiche de **Snoeivorm**: als knotboom, als hakhout, elk jaar afgeknipt of **als leivorm**, plat langs draden of een muur.
+Een boom die je snoeit, neemt nooit de plaats in die hij vrij zou innemen. Kies op het tabblad **Fiche** de **Snoeivorm**: als knotboom, als hakhout, elk jaar afgeknipt of **als leivorm**, plat langs draden of een muur.
 
 Onder de snoeivorm vul je bij **Door snoei beperkt** de hoogte en de breedte in die je hem laat van de ene snoeibeurt tot de volgende. De kroon op het plan, de schaduw en de 3D-weergave stoppen daar, in alle jaren van de tijdlijn. Laat leeg om de gebruikelijke grootte van deze snoeivorm te houden.
 
@@ -104,22 +114,23 @@ Ga een muur eerst op een zonnige dag bekijken voor je er een perenboom tegen zet
 
 ## Het plantdagboek bijhouden
 
-Zodra de plant gemarkeerd is, verschijnt de sectie **Plantdagboek** in zijn fiche. Elke notitie komt bij de vorige zonder ze te wissen: het is de geschiedenis van deze plant, jaar na jaar.
+Zodra de plant gemarkeerd is, begint haar **Dagboek** op het tabblad **Opvolging**. Elke notitie komt bij de vorige zonder ze te wissen: het is de geschiedenis van deze plant, jaar na jaar.
 
-1. Tik op **Toevoegen aan het dagboek**.
-2. Kies de **Datum**, tussen de aanplant en vandaag.
-3. Kies **Wat je noteert**: **Aanslag**, **Bloei**, **Snoei**, **Breuk of schade**, **Ziekte of plaag**, **Ingreep** (bescherming, steunpaal, mulch, water geven, enten…) of **Andere**.
-4. Geef voor een **Aanslag** aan: **Aangeslagen**, **In moeilijkheden** of **Dood**. Voor de andere notities is het facultatief.
-5. Noteer als je wilt de **Groeikracht**, van 1 (**Kwijnend**) tot 5 (**Krachtig**), een **Notitie** en een **Foto** (JPEG, PNG, WebP of HEIC, hoogstens 15 MB).
-6. Tik op **Bewaren**.
+1. Tik onderaan het paneel op **Noteren wat ik zie**.
+2. Zeg **hoe het ermee gaat**, als je het kunt zeggen: **Doet het goed**, **Heeft het moeilijk** of **Dood**, en de groeikracht, van 1 (zwak) tot 5 (krachtig).
+3. Zeg waarover je notitie gaat: **Bloei**, **Gesnoeid**, **Breuk, schade**, **Ziekte, plaag**, **Verzorging** (bescherming, steunpaal, mulch, water geven, enten…) of **Andere**.
+4. Schrijf wat je gezien hebt, voeg een **Foto** toe (JPEG, PNG, WebP of HEIC, hoogstens 15 MB) en wijzig de datum als het op een andere dag was.
+5. Tik op **Opslaan**.
 
-De notities staan op datum, met de naam van wie ze schreef. De laatst genoteerde aanslag zegt hoe de plant ervoor staat. Het prullenbakje naast een notitie verwijdert ze. De vruchten die je gezien en geplukt hebt, gaan naar de [oogsten](/help/suivre-ses-recoltes), net daarboven.
+Niets is verplicht: een foto alleen, of « Doet het goed », is al een notitie.
+
+De notities staan op datum, met de naam van wie ze schreef. De laatst genoteerde toestand staat bovenaan het paneel. Het prullenbakje naast een notitie verwijdert ze. De vruchten die je gezien en geplukt hebt, gaan naar de [oogsten](/help/suivre-ses-recoltes), op hetzelfde tabblad.
 
 Je AI kan dit dagboek ook lezen en er notities aan toevoegen, als je vertelt wat er in de tuin gebeurd is.
 
 ## Wat er aan deze plant te doen is
 
-Onder het dagboek toont de sectie **Te doen** de taken die deze plant aangaan: een snoeibeurt, een bescherming die vervangen moet worden, een steunpaal om bij te stellen. Vink een taak af als ze gedaan is. **Taak toevoegen** maakt er een nieuwe aan, gekoppeld aan deze plant, in de lijst van je keuze.
+Ook op **Opvolging** toont **Te doen** de taken die deze plant aangaan: een snoeibeurt, een bescherming die vervangen moet worden, een steunpaal om bij te stellen. Vink een taak af als ze gedaan is. Onder **Een spoor bewaren** maakt **Taak** er een nieuwe aan, gekoppeld aan deze plant, in de lijst van je keuze.
 
 Die taken staan ook op de pagina **Taken** van de kaart. Elke taak toont daar de planten die ze aangaat: tik op een plant om hem op de kaart terug te vinden. Eenzelfde taak kan meerdere planten aangaan, zoals « Waterloten wegknippen » bij alle appelbomen van de boomgaard.
 

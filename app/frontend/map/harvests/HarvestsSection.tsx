@@ -1,6 +1,6 @@
 import { Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { Button } from '@/components/ui/Button'
+import { confirmAction } from '@/components/ui/confirm'
 import { formatDate } from '@/components/plants/format'
 import { api, ApiError } from '@/lib/api'
 import { t } from '@/lib/i18n'
@@ -17,12 +17,18 @@ import { localeTag } from '@/lib/locale'
  * seen and picked, and the line to add. Hidden for plants that give no
  * fruit (herbs, ground cover) unless someone already noted a harvest.
  */
-export default function HarvestsSection({ feature }: { feature: MapFeature }) {
+export default function HarvestsSection({ feature, adding, onAdding, onAvailable }: {
+  feature: MapFeature
+  /** The form is asked for from elsewhere in the plant's panel (« Garder une trace »). */
+  adding: boolean
+  onAdding: (adding: boolean) => void
+  /** Whether a harvest can be noted on this plant: it fruits, and it is in the ground. */
+  onAvailable: (available: boolean) => void
+}) {
   const editor = useEditor()
   const mapId = editor.map.id
   const base = `/maps/${mapId}/features/${feature.properties.id}/plant_harvests`
   const [data, setData] = useState<PlantHarvestsData | null>(null)
-  const [adding, setAdding] = useState(false)
   const [saving, setSaving] = useState(false)
   const [errors, setErrors] = useState<Record<string, string[]>>({})
 
@@ -33,6 +39,9 @@ export default function HarvestsSection({ feature }: { feature: MapFeature }) {
     return () => controller.abort()
   }, [base])
 
+  const available = data?.plant?.plantedOn != null
+  useEffect(() => { onAvailable(available) }, [onAvailable, available])
+
   if (!data?.plant) return null
   const row = data.plant
 
@@ -40,7 +49,7 @@ export default function HarvestsSection({ feature }: { feature: MapFeature }) {
     setSaving(true)
     try {
       setData(await api<PlantHarvestsData>(base, { method: 'POST', body: { plant_harvest: harvestBody(input) } }))
-      setAdding(false)
+      onAdding(false)
       setErrors({})
       editor.notify(t('plant_harvests.saved'))
       harvestsActions.refresh(mapId)
@@ -53,7 +62,7 @@ export default function HarvestsSection({ feature }: { feature: MapFeature }) {
   }
 
   async function remove(harvest: PlantHarvest) {
-    if (!window.confirm(t('plant_harvests.confirm_delete'))) return
+    if (!await confirmAction({ title: t('plant_harvests.confirm_delete'), confirmLabel: t('common.delete'), tone: 'danger' })) return
     try {
       setData(await api<PlantHarvestsData>(`${base}/${harvest.id}`, { method: 'DELETE' }))
       editor.notify(t('plant_harvests.deleted'))
@@ -65,7 +74,7 @@ export default function HarvestsSection({ feature }: { feature: MapFeature }) {
 
   return (
     <section className="space-y-3 border-t border-loam-100 pt-3 text-sm">
-      <h3 className="text-xs font-semibold uppercase tracking-wide text-loam-500">{t('plant_harvests.title')}</h3>
+      <h3 className="text-sm font-semibold text-loam-900">{t('plant_harvests.title')}</h3>
       <div className="space-y-1.5">
         <SeasonStrip row={row} seasons={data.seasons} labels />
         <p className="text-sm text-loam-600">
@@ -109,9 +118,7 @@ export default function HarvestsSection({ feature }: { feature: MapFeature }) {
           </ul>
         )}
       {editor.canEdit && !row.plantedOn && <p className="text-sm text-loam-500">{t('plant_harvests.not_planted')}</p>}
-      {editor.canEdit && row.plantedOn && (adding
-        ? <HarvestForm withWeight saving={saving} errors={errors} onSubmit={save} onCancel={() => { setAdding(false); setErrors({}) }} />
-        : <Button variant="secondary" size="sm" className="w-full" onClick={() => setAdding(true)}>{t('plant_harvests.add')}</Button>)}
+      {editor.canEdit && row.plantedOn && adding && <HarvestForm withWeight saving={saving} errors={errors} onSubmit={save} onCancel={() => { onAdding(false); setErrors({}) }} />}
     </section>
   )
 }

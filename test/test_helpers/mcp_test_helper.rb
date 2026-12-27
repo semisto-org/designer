@@ -7,6 +7,9 @@ module McpTestHelper
     "MCP-Protocol-Version" => "2025-06-18"
   }.freeze
 
+  # No horizon from PVGIS: a plant's sun (get_feature) is read over a flat one.
+  def stub_flat_horizon = stub_request(:get, /re\.jrc\.ec\.europa\.eu/).to_return(status: 503)
+
   def personal_token(user, access: "drafts", **attributes)
     token = ApiToken.create!(user:, name: "Claude Code", access:, **attributes)
     token.plaintext
