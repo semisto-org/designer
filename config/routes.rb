@@ -54,6 +54,7 @@ Rails.application.routes.draw do
     resources :messages, only: %i[index show create update destroy], controller: "team_channels/messages" do
       post :read, on: :collection
       patch :subscribe, on: :collection
+      get :voice, on: :member
       resource :applause, only: %i[create destroy], controller: "team_channels/applauses"
     end
   end
@@ -83,6 +84,7 @@ Rails.application.routes.draw do
           delete :subscribe, to: "comment_subscriptions#destroy"
           patch :subscribe, to: "comment_subscriptions#update"
         end
+        get :voice, on: :member
         resource :applause, only: %i[create destroy], controller: "comments/applauses"
         # « À voir sur place »: the message becomes a task of the map.
         resource :field_check, only: :create, controller: "comments/field_checks"

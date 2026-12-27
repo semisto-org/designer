@@ -8,7 +8,8 @@
 # rather than one by one. Any message can point at the map: elements cited
 # with « # » (`feature_ids`), a pinned spot (`location`), a photo and a
 # document of any kind (kept out of the library until someone adds it). It
-# is also the only one with threads (`parent`, Threaded).
+# is also the only one with threads (`parent`, Threaded) and spoken
+# messages (`voice`, Voiced).
 #
 # Messages brought in from elsewhere (Imports::MySemisto::ChatImporter) are
 # saved inside `Comment.importing { }`: they keep their original text and
@@ -17,6 +18,7 @@
 class Comment < ApplicationRecord
   include PointLocation
   include Threaded
+  include Voiced
 
   MAX_LENGTH = 5_000
   MAX_FEATURES = 20
@@ -37,11 +39,12 @@ class Comment < ApplicationRecord
   normalizes :body, with: ->(b) { b.to_s.gsub(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/, "").gsub("\r\n", "\n").strip }
 
   before_validation :set_map, on: :create
-  validates :body, presence: true, length: { maximum: MAX_LENGTH }
+  validates :body, length: { maximum: MAX_LENGTH }
   validate :commentable_in_map
   validate :photo_in_map
   validate :document_in_map
   validate :threads_in_chat_only
+  validate :voice_in_chat_only
   before_save :keep_features_of_map, if: -> { new_record? || will_save_change_to_feature_ids? }
   before_validation :mark_imported, on: :create
   before_save :resolve_mentions, if: -> { !imported? && (new_record? || will_save_change_to_body?) }
@@ -88,6 +91,7 @@ class Comment < ApplicationRecord
   def soft_delete!
     transaction do
       update!(deleted_at: Time.current)
+      erase_voice
       map_document.destroy! if map_document && !map_document.in_library?
     end
   end
@@ -154,6 +158,10 @@ class Comment < ApplicationRecord
     # An element's discussion is a thread already.
     def threads_in_chat_only
       errors.add(:parent, :invalid) if parent_id && !(chat? && parent&.chat?)
+    end
+
+    def voice_in_chat_only
+      errors.add(:voice, :invalid) if spoken? && !chat?
     end
 
     # Cited elements: those of this map only, each once, at most MAX_FEATURES.

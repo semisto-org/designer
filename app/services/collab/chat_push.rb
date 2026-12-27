@@ -41,14 +41,12 @@ module Collab
         end
       end
 
-      def excerpt = @comment.respond_to?(:excerpt) ? @comment.excerpt(BODY_MAX) : MessageFormat.excerpt(@comment.body, BODY_MAX)
-
       def message(device)
         mention = @comment.mentioned_user_ids.include?(device.user_id)
         {
           to: device.token,
           title: @comment.room.name,
-          body: I18n.t(mention ? "collab.chat.push.mention" : "collab.chat.push.message", author: @comment.author_name, body: excerpt),
+          body: I18n.t(mention ? "collab.chat.push.mention" : "collab.chat.push.message", author: @comment.author_name, body: @comment.excerpt(BODY_MAX)),
           sound: "default",
           channelId: "discussion",
           data: { **where, commentId: @comment.id }

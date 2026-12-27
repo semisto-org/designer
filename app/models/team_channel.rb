@@ -18,6 +18,8 @@ class TeamChannel < ApplicationRecord
   belongs_to :created_by, class_name: "User", optional: true
   has_many :channel_members, class_name: "TeamChannelMember", dependent: :delete_all
   has_many :members, through: :channel_members, source: :user
+  # Its messages go in one statement: what was spoken goes first.
+  before_destroy -> { messages.with_attached_voice.where.not(voice_seconds: nil).find_each(&:erase_voice) }, prepend: true
   has_many :messages, class_name: "TeamMessage", dependent: :delete_all
   has_many :comment_reads, as: :commentable, dependent: :delete_all
   has_many :comment_subscriptions, as: :commentable, dependent: :delete_all

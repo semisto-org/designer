@@ -29,6 +29,8 @@ export type ChatMessage = {
   photo?: { id: number; caption: string | null; video: boolean } | null
   /** A file joined to the message on the website: a pasted screenshot, a PDF… */
   document?: ChatDocument | null
+  /** Spoken (« Message vocal »): its length, the bars drawn for it (0 to 100) and where its sound is. */
+  voice?: { seconds: number; peaks: number[]; url: string } | null
   /** Written by the team's AI colleague (« Collègue IA »), at the request of this member; `author` bears her name. */
   agent?: { id: number; name: string; requestedBy: string } | null
   canEdit: boolean

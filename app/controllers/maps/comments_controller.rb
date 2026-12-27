@@ -7,10 +7,11 @@ module Maps
   class CommentsController < ApplicationController
     include MapScoped
     include CommentScoped
+    include VoicedMessages
 
     before_action :set_map
     before_action :set_commentable, only: %i[index create read]
-    before_action :set_comment, only: %i[show update destroy]
+    before_action :set_comment, only: %i[show update destroy voice]
     before_action :set_parent, only: :create
 
     # One thread: its comments, whether I follow it, who I can mention, who
@@ -49,6 +50,9 @@ module Maps
       render json: comment_serializer.call(@comment)
     end
 
+    # The sound of a spoken message.
+    def voice = serve_voice(@comment)
+
     # The person has the thread open and saw the latest messages.
     def read
       CommentRead.mark!(Current.user, @commentable)
@@ -63,6 +67,7 @@ module Maps
     def create
       return refuse_closed_chat if @commentable.is_a?(Map) && !@map.chat_open?
       comment = @commentable.comments.new(body: comment_body, author: Current.user, parent: @parent, **pointers)
+      return unless take_voice(comment)
       if comment.save
         render json: comment_serializer.call(comment), status: :created
       else

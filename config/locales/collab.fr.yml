@@ -158,6 +158,21 @@ fr:
       digest_hint: "Une mention t'arrive tout de suite ; les autres messages, en un seul e-mail dix minutes plus tard, si tu ne les as pas lus. Sur une carte d'équipe, l'équipe du projet reçoit tous les messages d'office ; les autres membres de l'équipe, seulement leurs mentions, à moins de choisir « Tous les messages »."
       offline: "Connexion perdue : les messages reviendront dès qu'elle sera rétablie."
       new_below: "Nouveaux messages"
+      voice:
+        record: "Message vocal"
+        tip: "Parle au lieu d'écrire, jusqu'à %{minutes} minutes. L'endroit et les fichiers déjà joints partent avec."
+        recording: "Enregistrement en cours"
+        full: "%{minutes} minutes, c'est le maximum : envoie ce message, puis continues-en un autre."
+        stopped: "Enregistrement arrêté, prêt à partir"
+        discard: "Abandonner le message vocal"
+        denied: "Le micro n'est pas accessible. Autorise-le pour ce site dans ton navigateur, puis réessaie."
+        unsupported: "Ce navigateur ne sait pas enregistrer de son."
+        play: "Écouter le message vocal (%{time})"
+        pause: "Mettre en pause"
+        position: "Position dans le message vocal"
+        speed: "Vitesse de lecture"
+        unplayable: "Le message vocal n'a pas pu être lu. Réessaie."
+        excerpt: "Message vocal (%{time})"
       format:
         title: "Mise en forme"
         tip: "Gras, italique, listes, citation. Tu peux aussi taper **gras**, *italique* ou « - » en début de ligne."
@@ -186,6 +201,7 @@ fr:
       error: "Le message n'a pas pu être envoyé."
       confirm_delete: "Supprimer ce message ?"
       errors:
+        voice: "Ce message vocal n'a pas pu être lu. Enregistre-le à nouveau."
         thread_gone: "Ce message vient d'être supprimé : on ne peut plus y répondre."
         not_member: "Cette discussion est réservée aux membres de la carte. Demande à son propriétaire de t'y ajouter."
     sharing:

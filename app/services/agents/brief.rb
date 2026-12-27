@@ -55,7 +55,7 @@ module Agents
         messages = messages.where(id: comment.parent_id).or(messages.where(parent_id: comment.parent_id)) if comment.parent_id
         messages
           .order(id: :desc).limit(THREAD_MESSAGES).includes(:author, :agent).to_a.reverse
-          .map { |c| "[#{c.created_at.to_date.iso8601}] #{c.author_name}: #{c.body.truncate(MESSAGE_MAX)}" }.join("\n")
+          .map { |c| "[#{c.created_at.to_date.iso8601}] #{c.author_name}: #{(c.body.presence || c.excerpt(MESSAGE_MAX)).truncate(MESSAGE_MAX)}" }.join("\n")
       end
 
       def task_request(task)

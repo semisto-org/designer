@@ -808,6 +808,21 @@ nl:
       feature_gone: Dit element staat niet meer op de kaart, of het is verborgen door de weergave.
       here_title: Hier gezegd
       here_hint: Opent het gesprek bij dit bericht
+      voice:
+        record: Een spraakbericht opnemen
+        recording: Opname bezig
+        stopped: Opgenomen, klaar om te versturen
+        full: "5 minuten is het maximum: verstuur dit bericht en ga verder in een nieuw."
+        discard: Spraakbericht weggooien
+        denied: Terranova heeft geen toegang tot de microfoon. Sta ze toe in de instellingen van je telefoon.
+        failed: De opname kon niet starten. Probeer het zo meteen opnieuw.
+        visit: Het geluid van je bezoek wordt opgenomen. Pauzeer het om in het gesprek te spreken.
+        play: "Spraakbericht beluisteren, %{time}"
+        pause: Pauzeren
+        position: Positie in het spraakbericht
+        speed: "Afspeelsnelheid, %{speed}"
+        unplayable: Het spraakbericht kon niet worden afgespeeld. Probeer het zo meteen opnieuw.
+        offline: "Geen netwerk: je kunt dit bericht beluisteren zodra het terug is."
       format:
         title: "Opmaak"
         bold: "Vet"

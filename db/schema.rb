@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_26_230000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_233000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -378,6 +378,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_230000) do
     t.bigint "agent_id"
     t.bigint "mentioned_agent_ids", default: [], null: false, array: true
     t.bigint "parent_id"
+    t.integer "voice_seconds"
+    t.integer "voice_peaks", default: [], null: false, array: true
     t.index ["agent_id"], name: "index_comments_on_agent_id"
     t.index ["author_id"], name: "index_comments_on_author_id"
     t.index ["commentable_type", "commentable_id", "created_at"], name: "index_comments_on_thread"
@@ -2313,6 +2315,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_230000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "parent_id"
+    t.integer "voice_seconds"
+    t.integer "voice_peaks", default: [], null: false, array: true
     t.index ["author_id"], name: "index_team_messages_on_author_id"
     t.index ["parent_id"], name: "index_team_messages_on_parent_id", where: "(parent_id IS NOT NULL)"
     t.index ["team_channel_id", "created_at"], name: "index_team_messages_on_team_channel_id_and_created_at"

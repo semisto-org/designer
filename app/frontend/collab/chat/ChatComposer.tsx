@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-import { Bold, Camera, Crosshair, Italic, List, ListOrdered, LocateFixed, Paperclip, Quote, Send, Strikethrough, Type, X } from 'lucide-react'
+import { Bold, Camera, Crosshair, Italic, List, ListOrdered, LocateFixed, Mic, Paperclip, Quote, Send, Strikethrough, Type, X } from 'lucide-react'
 import { forwardRef, useCallback, useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState, type ChangeEvent, type ClipboardEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { Button } from '@/components/ui/Button'
 import { ChipButton } from '@/components/ui/ChipButton'
@@ -20,6 +20,8 @@ import { splitDrop } from './attach'
 import { citedIds, citeQuery, matchCitables, type Citable } from './cite'
 import { continueList, toggleLines, toggleMark, type Field, type LineKind } from './format'
 import { useChatHost } from './host'
+import { VoiceBar } from './VoiceBar'
+import { MAX_SECONDS, canRecord, useVoiceRecorder } from './voice'
 
 /** A message ready to send: its text and what it points at on the map. */
 export type ChatDraft = {
@@ -28,6 +30,8 @@ export type ChatDraft = {
   location: [number, number] | null
   photoId: number | null
   documentId: number | null
+  /** Spoken: the recording, as the browser made it. */
+  voice?: Blob
 }
 
 /** A document joined to a message stays under the library's own limit. */
@@ -75,6 +79,8 @@ type Suggestion =
  * document.
  * « Aa » shows the formatting buttons (bold, lists…; ⌘B and ⌘I work without
  * them), which write the signs of `format.ts` in the text.
+ * The microphone records a spoken message, in place of the box: it leaves with
+ * the spot and the files already joined, and the text begun waits for it.
  * Enter sends on a computer (Shift+Enter for a new line); a phone keeps
  * Enter for new lines and sends with the button.
  */
@@ -209,20 +215,43 @@ export const ChatComposer = forwardRef<ChatComposerHandle, {
     setActive(0)
   }
 
+  const joining = (!!upload && !photo) || !!docSending
+
   async function submit() {
     const body = text.trim()
-    if (!body || busy || (sending && !photo) || docSending) return
+    if (!body || busy || joining) return
     try {
-      await onSubmit({ body, featureIds: citedIds(body, cited.current), location, photoId: photo?.id ?? null, documentId: doc?.id ?? null })
+      await onSubmit({ body, featureIds: citedIds(body, cited.current), ...joined() })
     } catch {
       return // The chat already said why; the text stays for another try.
     }
     setText('')
     setCursor(0)
+    cited.current.clear()
+    clearJoined()
+  }
+
+  const joined = () => ({ location, photoId: photo?.id ?? null, documentId: doc?.id ?? null })
+
+  function clearJoined() {
     setLocation(null)
     setUpload(null)
     setDoc(null)
-    cited.current.clear()
+  }
+
+  const voice = useVoiceRecorder((reason) => notify(t(`collab.chat.voice.${reason}`), 'error'))
+
+  async function sendVoice() {
+    if (busy || joining) return
+    const sound = await voice.finish()
+    if (!sound) return
+    try {
+      await onSubmit({ body: '', featureIds: [], ...joined(), voice: sound })
+    } catch {
+      return // The recording stays for another try.
+    }
+    voice.discard()
+    clearJoined()
   }
 
   function onKeyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
@@ -300,6 +329,7 @@ export const ChatComposer = forwardRef<ChatComposerHandle, {
   const activeId = suggestions[active] ? `${listId}-${suggestions[active].key}` : undefined
   return (
     <div className="relative">
+      {voice.state !== 'idle' && <VoiceBar recorder={voice} busy={busy || joining} onSend={() => void sendVoice()} />}
       <textarea
         ref={field}
         rows={editOnly ? 3 : 2}
@@ -311,7 +341,7 @@ export const ChatComposer = forwardRef<ChatComposerHandle, {
         aria-autocomplete="list"
         aria-controls={suggestions.length ? listId : undefined}
         aria-activedescendant={suggestions.length ? activeId : undefined}
-        className={inputClass + ' max-h-48 resize-none'}
+        className={clsx(inputClass, 'max-h-48 resize-none', voice.state !== 'idle' && 'hidden')}
         onChange={onType}
         onSelect={(e) => setCursor(e.currentTarget.selectionStart)}
         onKeyDown={onKeyDown}
@@ -364,7 +394,7 @@ export const ChatComposer = forwardRef<ChatComposerHandle, {
         </div>
       )}
 
-      {formatting && !host.withClient && (
+      {formatting && !host.withClient && voice.state === 'idle' && (
         <div role="toolbar" aria-label={t('collab.chat.format.title')} className="mt-2 flex items-center gap-0.5 rounded-xl bg-loam-50 p-0.5 ring-1 ring-loam-200">
           {MARKS.map(({ sign, icon: Mark, label, key }) => (
             <IconButton key={sign} size="sm" label={key ? `${t(label)} (${SHORTCUT}${key.toUpperCase()})` : t(label)} onMouseDown={keepFocus} onClick={() => applyFormat((current) => toggleMark(current, sign))}><Mark /></IconButton>
@@ -376,7 +406,7 @@ export const ChatComposer = forwardRef<ChatComposerHandle, {
         </div>
       )}
 
-      <div className="mt-2 flex items-center gap-1">
+      <div className={clsx('mt-2 flex items-center gap-1', voice.state !== 'idle' && 'hidden')}>
         {!host.withClient && (
           <ComposerTip title={t('collab.chat.format.title')} text={t('collab.chat.format.tip')}>
             <IconButton size="sm" label={t('collab.chat.format.title')} title={undefined} pressed={formatting} aria-expanded={formatting} onMouseDown={keepFocus} onClick={toggleFormatBar}><Type /></IconButton>
@@ -414,9 +444,14 @@ export const ChatComposer = forwardRef<ChatComposerHandle, {
             )}
           </>
         )}
+        {!editOnly && !host.withClient && canRecord() && (
+          <ComposerTip title={t('collab.chat.voice.record')} text={t('collab.chat.voice.tip', { minutes: MAX_SECONDS / 60 })}>
+            <IconButton size="sm" label={t('collab.chat.voice.record')} title={undefined} onClick={() => void voice.start()} disabled={busy}><Mic /></IconButton>
+          </ComposerTip>
+        )}
         <span className="min-w-0 flex-1 truncate text-sm text-loam-500">{locating ? t('collab.chat.locating') : wide ? host.hint : ''}</span>
         {onCancel && <Button size="sm" variant="ghost" onClick={onCancel}>{t('common.cancel')}</Button>}
-        <Button size="sm" onClick={() => void submit()} disabled={busy || text.trim() === '' || (!!upload && !photo) || !!docSending}>
+        <Button size="sm" onClick={() => void submit()} disabled={busy || text.trim() === '' || joining}>
           <Send className="h-4 w-4" />
           {submitLabel ?? t('collab.chat.send')}
         </Button>

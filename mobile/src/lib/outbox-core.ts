@@ -30,8 +30,8 @@ export type Op = Base & (
   | { type: 'createHarvest'; featureId: FeatureRef; harvest: NewHarvest }
   | { type: 'createStorageReading'; featureId: FeatureRef; reading: NewStorageReading }
   | { type: 'createComment'; featureId: FeatureRef | null; body: string }
-  // A message of the map's discussion, maybe pinned where one stood and with a photo taken there; `parentId` when it answers one, in its thread.
-  | { type: 'chatMessage'; body: string; featureIds: FeatureRef[]; lng: number | null; lat: number | null; photo: string | null; takenAt: string | null; heading?: number | null; parentId?: number | null }
+  // A message of the map's discussion, maybe pinned where one stood and with a photo taken there; `parentId` when it answers one, in its thread; `voice` when it is spoken.
+  | { type: 'chatMessage'; body: string; featureIds: FeatureRef[]; lng: number | null; lat: number | null; photo: string | null; takenAt: string | null; heading?: number | null; parentId?: number | null; voice?: SpokenMessage | null }
   | { type: 'createBioindicator'; observation: NewBioindicator; photo: string }
   | { type: 'closeVisit'; key: string; startedAt: string; endedAt: string; questionIds: FeatureRef[]; track?: [number, number][] }
   // The sound of the walk, filed in the documents; queued just before closeVisit so the report can name it.
@@ -39,6 +39,9 @@ export type Op = Base & (
   // The hours of a site visit, noted in « Temps et dépenses » (the server picks who they are billed to).
   | { type: 'createTimeEntry'; entry: NewTimeEntry }
 )
+
+/** What was said, waiting to leave: the recording, and what is drawn of it meanwhile. */
+export type SpokenMessage = { file: string; seconds: number; peaks: number[] }
 
 /** A line of hours noted on the phone, at the end of a site visit. */
 export type NewTimeEntry = {
@@ -251,7 +254,7 @@ export function filesOf(op: Op): string[] {
   if (op.type === 'createObservation' && op.photo) return [op.photo]
   if (op.type === 'createBioindicator') return [op.photo]
   if (op.type === 'uploadVisitAudio') return [op.file]
-  if (op.type === 'chatMessage' && op.photo) return [op.photo]
+  if (op.type === 'chatMessage') return [op.photo, op.voice?.file].filter((file): file is string => !!file)
   return []
 }
 

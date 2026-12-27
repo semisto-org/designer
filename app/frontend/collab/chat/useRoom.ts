@@ -25,6 +25,18 @@ function endpoints({ type, id }: RoomRef) {
     : { base: `/channels/${id}/messages`, about: {}, cable: { channel: 'TeamChannelChannel', channel_id: id } }
 }
 
+/** A new message as the API takes it: JSON, or a form when it is spoken. */
+function messageBody(comment: Record<string, unknown>, voice: Blob | undefined) {
+  if (!voice) return { comment }
+  const form = new FormData()
+  for (const [key, value] of Object.entries(comment)) {
+    if (Array.isArray(value)) value.forEach((item) => form.append(`comment[${key}][]`, String(item)))
+    else if (value != null) form.append(`comment[${key}]`, String(value))
+  }
+  form.append('comment[voice]', voice, 'voice')
+  return form
+}
+
 /**
  * One conversation, live: loaded the first time it shows (`open`), kept
  * connected while mounted, marked read only when someone can see it. A map's
@@ -182,7 +194,7 @@ export function useRoom(room: RoomRef, { enabled = true, open, me, onError, onAr
       try {
         const comment = await api<CommentData>(base, {
           method: 'POST',
-          body: { comment: { ...endpoints(room).about, body: draft.body, ...(parentId ? { parent_id: parentId } : {}), ...(type === 'map' ? { feature_ids: draft.featureIds } : {}), ...(type === 'channel' ? {} : { lng: draft.location?.[0], lat: draft.location?.[1], map_photo_id: draft.photoId, map_document_id: draft.documentId }) } },
+          body: messageBody({ ...endpoints(room).about, body: draft.body, ...(parentId ? { parent_id: parentId } : {}), ...(type === 'map' ? { feature_ids: draft.featureIds } : {}), ...(type === 'channel' ? {} : { lng: draft.location?.[0], lat: draft.location?.[1], map_photo_id: draft.photoId, map_document_id: draft.documentId }) }, draft.voice),
         })
         setThread((current) => current && { ...current, comments: placeMessage(current.comments, comment) })
         callbacks.current.onChanged?.()

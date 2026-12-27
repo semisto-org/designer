@@ -2,7 +2,7 @@
 <% @comments.each do |comment| %>
 
 <%= comment.author_name %> · <%= l(comment.created_at.in_time_zone("Europe/Brussels"), format: :short) %><% if thread_context(comment) %> (<%= thread_context(comment) %>)<% end %>
-<%= comment.body %>
+<%= comment.body.presence || comment.excerpt(100) %>
 <% end %>
 
 <%= t(".open") %> : <%= @url %>

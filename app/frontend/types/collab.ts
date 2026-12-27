@@ -36,6 +36,8 @@ export type CommentData = {
   photo?: { id: number; caption: string | null; video: boolean } | null
   /** A document of any kind joined to the message; out of the map's library until someone adds it. */
   document?: ChatDocument | null
+  /** Spoken (« Message vocal »): its length, the bars drawn for it (0 to 100) and where its sound is. */
+  voice?: { seconds: number; peaks: number[]; url: string } | null
   /** « À voir sur place »: the task of the map this message became. */
   fieldCheck?: { taskId: number; done: boolean } | null
   canEdit: boolean

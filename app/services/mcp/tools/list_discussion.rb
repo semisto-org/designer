@@ -75,6 +75,7 @@ module Mcp
             messages: page.reverse.map do |message|
               {
                 id: message.id, in_reply_to: message.parent_id, author: message.author_name, mine: message.written_by?(user), body: message.body,
+                voice_seconds: message.voice_seconds,
                 created_at: message.created_at.iso8601, edited: message.edited_at.present?,
                 unread: !message.written_by?(user) && (read.nil? || message.created_at > read)
               }.compact
@@ -127,6 +128,8 @@ module Mcp
             requested_by: (comment.author.display_name if comment.by_agent?),
             mine: comment.written_by?(user),
             body: comment.body,
+            # Spoken, without words: only the website and the app play it.
+            voice_seconds: comment.voice_seconds,
             created_at: comment.created_at.iso8601,
             edited: comment.edited?,
             unread: read.nil? || (comment.created_at > read && !comment.written_by?(user)),

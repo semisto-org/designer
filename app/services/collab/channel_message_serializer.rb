@@ -15,6 +15,7 @@ module Collab
         id: message.id,
         parentId: message.parent_id,
         body: message.body,
+        voice: message.voice_json(Rails.application.routes.url_helpers.voice_channel_message_path(@channel, message)),
         author: { id: message.author_id, name: message.author.display_name, avatarUrl: message.author.avatar_url },
         createdAt: message.created_at.iso8601,
         editedAt: message.edited_at&.iso8601,

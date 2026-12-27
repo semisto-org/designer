@@ -1,6 +1,6 @@
 <%= t(".intro", author: @author_name, title: @thread_title) %>
 
-<%= @comment.body %>
+<%= @comment.body.presence || @comment.excerpt(100) %>
 
 <%= t("comment_mailer.open_thread") %> : <%= @url %>
 

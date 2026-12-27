@@ -3,8 +3,8 @@
 import {
   Bold, Italic, List, ListOrdered, Quote, Strikethrough, Type,
   Apple, Aperture, Car, Clock, Minus, Plus, Bandage, Bug, Flower2, Scissors, Wrench, BookOpen, Camera, Check, ChevronLeft, ChevronRight, CircleAlert, CircleCheck, CircleQuestionMark, CloudOff, CloudRainWind, CloudUpload, CornerDownRight, Droplet, Droplets,
-  Eye, EyeOff, Fence, FileText, Leaf, Snowflake, Sun, SunSnow, Flag, Footprints, Heart, HeartPulse, Hourglass, Images, Info, Layers, Layers2, LocateFixed, MapPin, MapPinCheck, Mic, Navigation2, NotebookPen, PenLine, PawPrint, Pause, Route, Ruler, ScanSearch, Shovel, Sprout,
-  SkipForward, Tag, CircleOff, Crosshair, Square, ChevronDown, MessagesSquare, SendHorizontal, User, SquareCheck, TreeDeciduous, TriangleAlert, Undo2, Waves, Wind, X, type LucideIcon,
+  Eye, EyeOff, Fence, FileText, Leaf, Snowflake, Sun, SunSnow, Flag, Footprints, Heart, HeartPulse, Hourglass, Images, Info, Layers, Layers2, LocateFixed, MapPin, MapPinCheck, Mic, Navigation2, NotebookPen, PenLine, PawPrint, Pause, Play, Route, Ruler, ScanSearch, Shovel, Sprout,
+  SkipForward, Tag, Trash2, CircleOff, Crosshair, Square, ChevronDown, MessagesSquare, SendHorizontal, User, SquareCheck, TreeDeciduous, TriangleAlert, Undo2, Waves, Wind, X, type LucideIcon,
 } from 'lucide-react-native'
 import { colors } from './theme'
 
@@ -19,7 +19,7 @@ const ICONS = {
   flows: Waves, pools: Droplet, seeps: Droplets,
   synced: CircleCheck, sending: CloudUpload, offline: CloudOff,
   info: Info, warning: TriangleAlert, error: CircleAlert,
-  visit: Flag, time: Clock, minus: Minus, plus: Plus, car: Car, ticked: SquareCheck, unticked: Square, sound: Mic, walk: Route, pause: Pause,
+  visit: Flag, time: Clock, minus: Minus, plus: Plus, car: Car, ticked: SquareCheck, unticked: Square, sound: Mic, walk: Route, pause: Pause, play: Play, trash: Trash2,
   heading: Navigation2, arrived: MapPinCheck, skip: SkipForward,
   // The planting rounds: the label read again, the plant moved where it stands, a plant that did not take.
   label: Tag, here: Crosshair, dead: CircleOff,
