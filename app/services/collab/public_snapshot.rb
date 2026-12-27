@@ -14,10 +14,11 @@ module Collab
     # Paths and tracks keep their width: the plan draws them as a band of their true width.
     PATH_KINDS = %w[path track].freeze
     PATH_PROPERTIES = %w[width_m surface].freeze
-    # What the published 3D stands: fences by type and height, and the
-    # silhouettes set down for scale.
+    # What the published 3D stands: fences by type and height, the pontoons
+    # (the plan draws them at their size too) and the silhouettes set down for scale.
     KIND_PROPERTIES = {
-      "fence" => %w[fence_type height_m], "paddock" => %w[fence_type height_m], "dead_hedge" => %w[height_m width_m], "scale_figure" => %w[figure]
+      "fence" => %w[fence_type height_m], "paddock" => %w[fence_type height_m], "dead_hedge" => %w[height_m width_m], "scale_figure" => %w[figure],
+      "pontoon" => %w[width_m platform_width_m platform_length_m deck_height_m wood railing]
     }.freeze
 
     def initialize(map, options)

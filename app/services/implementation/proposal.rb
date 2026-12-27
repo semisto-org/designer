@@ -24,7 +24,7 @@ module Implementation
     # A season that ends sooner than this after today waits for next year.
     MIN_DAYS = 28
 
-    EARTH_STRUCTURES = %w[mound terrace raised_bed compost shed greenhouse shelter fruit_store playground].freeze
+    EARTH_STRUCTURES = %w[mound terrace raised_bed compost shed greenhouse shelter fruit_store playground pontoon].freeze
     STRUCTURE_KINDS = %w[hedge windbreak fence gate hedge_bank dead_hedge].freeze
 
     attr_reader :map

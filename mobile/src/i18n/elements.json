@@ -455,6 +455,15 @@
         "pickable": true,
         "icon": "toy-brick"
       },
+      "pontoon": {
+        "geometries": [
+          "LineString",
+          "Polygon"
+        ],
+        "color": "#8a6843",
+        "pickable": true,
+        "icon": "pontoon"
+      },
       "climber_support": {
         "geometries": [
           "LineString",

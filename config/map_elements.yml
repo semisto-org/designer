@@ -14,7 +14,8 @@
 #   fill      polygon styling: opacity, pattern (hatch | dots)
 #   defaults  properties set on creation
 #   fields    editable properties: key, type (number | integer | select | boolean | text),
-#             unit, min, max, step, options (select)
+#             unit, min, max, step, options (select), geometry (asked only of an element
+#             drawn that way)
 #   computed  derived values shown in the inspector (formulas in map/drawing/computed.ts)
 #   functions what the element does in the design (ElementFunctions::FUNCTIONS),
 #             proposed for a new element; a feature's `properties.functions` overrides them.
@@ -32,6 +33,8 @@
 #   collects  true when a line with a width (a path, a track) can send the rain
 #             falling on it to a tank or a pond through a link, as a roof or a
 #             terrace does (relief/waterNetwork.ts, WaterLinks::Collection)
+#   forms     the shapes one chooses between while drawing (key, geometry, properties set
+#             on creation), the first proposed (labels: drawing.forms.<kind>.<key>)
 #   group     the element's group in the library's picker; a layer's `groups`
 #             gives their order (labels: drawing.groups.<layer>.<group>)
 #
@@ -741,6 +744,30 @@ layers:
         icon: toy-brick
         color: "#9189b8"
         fill: { opacity: 0.25, pattern: dots }
+      # Boards over the water: a walkway drawn as a line from the bank, with a
+      # wider platform at its end when platform_width_m says so, or a deck at
+      # the water's edge drawn as an outline. The plan and the 3D view draw
+      # both at their true size (map/drawing/pontoonShape.ts, relief/pontoons.ts).
+      pontoon:
+        geometry: [LineString, Polygon]
+        group: garden
+        icon: pontoon
+        color: "#8a6843"
+        line: { width: 2 }
+        fill: { opacity: 0.75, pattern: hatch }
+        forms:
+          - { key: walkway, geometry: LineString, properties: { width_m: 1.4 } }
+          - { key: platform, geometry: LineString, properties: { width_m: 1.4, platform_width_m: 3, platform_length_m: 2.5 } }
+          - { key: deck, geometry: Polygon }
+        defaults: { deck_height_m: 0.35, wood: larch, railing: none }
+        fields:
+          - { key: width_m, type: number, unit: m, min: 0.4, max: 10, step: 0.1, geometry: LineString }
+          - { key: platform_width_m, type: number, unit: m, min: 0, max: 20, step: 0.1, geometry: LineString }
+          - { key: platform_length_m, type: number, unit: m, min: 0.5, max: 20, step: 0.1, geometry: LineString }
+          - { key: deck_height_m, type: number, unit: m, min: 0.1, max: 2, step: 0.05 }
+          - { key: wood, type: select, options: [larch, oak, grey] }
+          - { key: railing, type: select, options: [none, one_side, both_sides] }
+        computed: [deck_area]
       # What a climber grows on (lot 5, C20): a concrete mesh, a trellis, wires,
       # a pergola, a post or an arch. A climber's sheet links to it (`climbs_on`).
       climber_support:

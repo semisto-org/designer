@@ -13,7 +13,12 @@ export type ElementField = {
   step?: number
   options?: string[]
   readonly?: boolean
+  /** Only asked of an element drawn with this geometry (a walkway's width, not a deck's). */
+  geometry?: ElementGeometry
 }
+
+/** A shape the element can take, chosen while drawing it (`drawing.forms.<kind>.<key>`). */
+export type ElementForm = { key: string; geometry: ElementGeometry; properties?: Record<string, unknown> }
 
 /** `arrows`: arrows along the line, in the direction it was drawn (where the water goes). */
 export type ElementLineStyle = { width?: number; dash?: number[]; opacity?: number; casing?: string; arrows?: boolean }
@@ -41,6 +46,8 @@ export type ElementSpec = {
   receives?: boolean
   /** A line with a width (a path) can send the rain on it to a tank or a pond through a link. */
   collects?: boolean
+  /** Its shapes, when one chooses between several while drawing (a pontoon). The first is proposed. */
+  forms?: ElementForm[]
   /** Its group in the library's picker (`groups` of its layer gives the order). */
   group?: string
   /** What the element does in the design, proposed from its kind (absent: left out of the functions review). */

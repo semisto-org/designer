@@ -138,11 +138,13 @@ class MapPublicationTest < ActiveSupport::TestCase
     assert_kind_of String, published.as_public[:features][:features].find { _1["id"] == planted.id }["properties"]["planted_on"]
   end
 
-  test "the published 3D stands fences by type and height, and the silhouettes set down for scale" do
+  test "the published 3D stands fences by type and height, the pontoons, and the silhouettes set down for scale" do
     line = { "type" => "LineString", "coordinates" => [ [ 4.98, 50.34 ], [ 4.981, 50.341 ] ] }
     fence = with_feature(@map, layer: "structures", kind: "fence", name: "Clôture", geometry: line).tap { _1.update!(properties: { "fence_type" => "electric", "height_m" => 1, "owner_note" => "x" }) }
     donkey = with_feature(@map, layer: "notes", kind: "scale_figure", name: nil, geometry: point(lng: 4.97)).tap { _1.update!(properties: { "figure" => "donkey" }) }
+    pontoon = with_feature(@map, layer: "structures", kind: "pontoon", name: nil, geometry: line).tap { _1.update!(properties: { "width_m" => 1.4, "wood" => "oak", "owner_note" => "x" }) }
     published = publish(options: { "feature_layers" => MapFeature::LAYERS - %w[networks] }).features.index_by { _1["id"] }
+    assert_equal({ "width_m" => 1.4, "wood" => "oak" }, published[pontoon.id]["properties"].slice("width_m", "wood", "owner_note"))
     assert_equal({ "fence_type" => "electric", "height_m" => 1 }, published[fence.id]["properties"].slice("fence_type", "height_m", "owner_note"))
     assert_equal "donkey", published[donkey.id]["properties"]["figure"]
   end

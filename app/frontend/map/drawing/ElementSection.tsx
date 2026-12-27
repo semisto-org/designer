@@ -208,7 +208,7 @@ export default function ElementSection({ feature }: { feature: MapFeature }) {
     ? ZONE_COLORS
     : [...new Set([spec?.color ?? color, ...COLOR_SWATCHES])]
   // A tap fed by a water source takes its potability (WaterSourceSection).
-  const fields = (spec?.fields ?? []).filter((field) => !(field.key === 'potable' && linkedSourceId(feature) != null))
+  const fields = (spec?.fields ?? []).filter((field) => !(field.key === 'potable' && linkedSourceId(feature) != null) && (!field.geometry || field.geometry === feature.geometry.type))
 
   function saveProperty(key: string, value: unknown) {
     const next = { ...stored }
@@ -287,7 +287,8 @@ export default function ElementSection({ feature }: { feature: MapFeature }) {
         </section>
       )}
 
-      {(zone || surface || line) && <RoundingControl feature={feature} disabled={!editor.canEdit} onSave={saveProperties} />}
+      {/* A pontoon's boards run straight. */}
+      {(zone || surface || line) && feature.properties.kind !== 'pontoon' && <RoundingControl feature={feature} disabled={!editor.canEdit} onSave={saveProperties} />}
 
       {zone && (
         <label className="flex items-start gap-2.5 text-sm text-loam-700">

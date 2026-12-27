@@ -66,6 +66,21 @@ import { __iconData as zap } from 'lucide-react/dist/esm/icons/zap.mjs'
 // Icons of the element library (config/map_elements.yml `icon`), as raw
 // lucide data: React components for the toolbar and the inspector, canvas
 // drawings for the map symbols and the PDF legend.
+/** Ours, on lucide's grid: boards on two posts, over the water. */
+const pontoon: LucideIconData = {
+  name: 'pontoon',
+  size: 24,
+  node: [
+    ['path', { d: 'M2 9h20', key: 'deck' }],
+    ['path', { d: 'M2 13h20', key: 'joist' }],
+    ['path', { d: 'M9 9v4', key: 'board-1' }],
+    ['path', { d: 'M15 9v4', key: 'board-2' }],
+    ['path', { d: 'M6 5v11', key: 'post-1' }],
+    ['path', { d: 'M18 5v11', key: 'post-2' }],
+    ['path', { d: 'M2 19c1.7 0 1.7 1.5 3.3 1.5S7 19 8.7 19s1.6 1.5 3.3 1.5 1.7-1.5 3.3-1.5 1.7 1.5 3.4 1.5S20.3 19 22 19', key: 'water' }],
+  ],
+}
+
 const ICON_DATA: Record<string, LucideIconData> = {
   'armchair': armchair,
   'archive': archive,
@@ -104,6 +119,7 @@ const ICON_DATA: Record<string, LucideIconData> = {
   'move-right': moveRight,
   'paw-print': pawPrint,
   'plug-zap': plugZap,
+  'pontoon': pontoon,
   'rectangle-horizontal': rectangleHorizontal,
   'recycle': recycle,
   'route': route,

@@ -1,6 +1,7 @@
 import { formatArea, formatNumber, t } from '@/lib/i18n'
 import { measure } from '@/map/editor/measure'
 import { SOAKAWAY_VOID } from '@/map/water/collection'
+import { pontoonGeometry } from '@/map/drawing/pontoonShape'
 import { displayGeometry } from '@/map/zones/zones'
 import type { MapFeature } from '@/types'
 import type { ElementSpec } from '@/types/drawing'
@@ -74,6 +75,7 @@ const FORMULAS: Record<string, (p: Record<string, unknown>, m: { area: number | 
   },
   rain_garden_volume: (p, m) => (m.area != null && num(p.depth_m) != null ? volume(m.area * num(p.depth_m)!) : null),
   raised_bed_soil: (p, m) => (m.area != null && num(p.height_m) != null ? volume(m.area * num(p.height_m)!) : null),
+  deck_area: (_p, m) => (m.area ? formatArea(m.area) : null),
   hedge_plants: (p, m) => {
     const spacing = num(p.spacing_m)
     const rows = num(p.rows)
@@ -89,7 +91,7 @@ const FORMULAS: Record<string, (p: Record<string, unknown>, m: { area: number | 
 
 /** Derived values of a feature (pond volume, plants for a hedge…). */
 export function computedValues(feature: MapFeature, spec: ElementSpec): ComputedValue[] {
-  const m = measure(displayGeometry(feature))
+  const m = measure(spec.kind === 'pontoon' ? pontoonGeometry(feature) : displayGeometry(feature))
   return spec.computed.flatMap((key) => {
     const value = FORMULAS[key]?.(feature.properties, m)
     if (value == null) return []

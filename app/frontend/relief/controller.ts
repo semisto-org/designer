@@ -42,6 +42,7 @@ import {
 import { withoutSteps } from './steps.ts'
 import { fenceRuns } from './fences.ts'
 import { figureSpots } from './figures.ts'
+import { onPontoon, pontoons, type Pontoon } from './pontoons.ts'
 import { daylightWindow, shadowMask, sunHours, sunPosition, zonedTime, type SunPosition } from './sun.ts'
 import type { LandcoverClassData, SoilModel, TerrainGridData } from '@/types/relief'
 
@@ -1189,8 +1190,9 @@ export class ReliefController {
   /** The water on the relief while no rain plays: the full ponds, or nothing. */
   private showStill() {
     if (!this.scene) return
-    if (this.simulation && this.prefilled > 0) this.scene.updateWater(this.simulation)
-    else this.scene.clearWater()
+    this.scene.clearWater()
+    const full = new Set(this.fillable().map((footprint) => footprint.id))
+    this.scene.setStillWater(this.designs.flatMap((design) => (design.type === 'pond' && full.has(design.id) ? [{ ring: design.ring, level: this.pondLevel(design.ring) }] : [])))
   }
 
   async setDig(dig: boolean) {
@@ -1398,8 +1400,27 @@ export class ReliefController {
     const terrain = this.nivaTerrain()
     const groundAt = (x: number, y: number) => terrain.height(x, y)
     this.scene.setFences(fenceRuns(this.meta, features), groundAt)
-    this.scene.setFigures(figureSpots(this.meta, features), groundAt)
+    const placed = pontoons(this.meta, features).map((pontoon) => ({ pontoon, level: this.pontoonLevel(pontoon, groundAt) }))
+    this.scene.setPontoons(placed, groundAt)
+    // Someone set down on a pontoon stands on its boards.
+    this.scene.setFigures(figureSpots(this.meta, features), (x, y) => {
+      const under = placed.find(({ pontoon }) => onPontoon(pontoon, x, y))
+      const ground = groundAt(x, y)
+      return under ? Math.max(ground, under.level + under.pontoon.rise / (this.view.exaggeration || 1)) : ground
+    })
     this.scene.showFences(this.view.features)
+  }
+
+  /** A full pond's water level, as `digPond` sets it: the lowest ground under its outline. */
+  private pondLevel(ring: readonly GridPoint[]): number {
+    const { heights, cols, rows } = this.full as NonNullable<typeof this.full>
+    return Math.min(...ring.map((p) => heightAt(heights, cols, rows, this.cell, p.x, p.y)))
+  }
+
+  /** The level a pontoon's deck is counted from: its pond's water, else the highest ground under it. */
+  private pontoonLevel(pontoon: Pontoon, groundAt: (x: number, y: number) => number): number {
+    if (pontoon.pond) return this.pondLevel(pontoon.pond)
+    return Math.max(...pontoon.boards.map((p) => groundAt(p.x, p.y)))
   }
 
   /** The map element (its id) of the silhouette under a pointer, or null. */
@@ -1713,6 +1734,7 @@ export class ReliefController {
       if (performance.now() - start > AXIS_FRAME_BUDGET_MS) break
     }
     this.stepNetwork(sim, elapsed)
+    this.scene.setStillWater(null)
     this.scene.updateWater(sim)
     this.scene.updateParticles(sim)
     const now = performance.now()

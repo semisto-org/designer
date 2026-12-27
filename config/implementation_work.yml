@@ -61,6 +61,8 @@ kinds:
   raised_bed: { per: m2, hours: 0.6, season: any }
   mound: { per: m2, hours: 0.8, season: dry }
   terrace: { machine: true, season: dry }
+  # Best built when the water is at its lowest, once the amphibians have left the pond.
+  pontoon: { per: each, hours: 24, season: dry }
   playground: { per: m2, hours: 0.2, season: any }
   fence: { per: m, hours: 0.3, season: any }
   hedge: { per: m, hours: 0.6, season: dormant }
