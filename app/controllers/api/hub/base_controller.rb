@@ -45,6 +45,8 @@ module Api
           json
         end
 
+        def show(message, status = :ok) = render(json: { member: { id: @member.id }, message: message_json(message) }, status:)
+
         def in_their_language(&) = I18n.with_locale(@member.try(:locale).presence || I18n.default_locale, &)
 
         def serializer = @serializer ||= Collab::CommentSerializer.new(@map, @member)

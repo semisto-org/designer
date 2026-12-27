@@ -6,14 +6,14 @@ module Api
 
       def create
         @message.applauses.find_or_create_by!(user: @member)
-        show
+        show(@message.reload)
       rescue ActiveRecord::RecordNotUnique
-        show
+        show(@message.reload)
       end
 
       def destroy
         @message.applauses.where(user: @member).destroy_all
-        show
+        show(@message.reload)
       end
 
       private
@@ -21,8 +21,6 @@ module Api
           @map = maps.find(params[:map_id])
           @message = @map.comments.visible.find(params[:message_id])
         end
-
-        def show = render(json: { message: message_json(@message.reload) })
     end
   end
 end

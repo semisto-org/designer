@@ -43,14 +43,14 @@ module Api
         once do
           message = @map.comments.new(commentable: @map, author: @member, body: params[:body], parent:)
           next unless join_file(message) && join_voice(message)
-          message.save ? render(json: { message: message_json(message) }, status: :created) : refuse_invalid(message)
+          message.save ? show(message, :created) : refuse_invalid(message)
           message if message.persisted?
         end
       end
 
       def update
         return refuse_invalid(@message) unless @message.update(body: params[:body])
-        render json: { message: message_json(@message) }
+        show(@message)
       end
 
       def destroy
@@ -102,7 +102,7 @@ module Api
           kept = "hub/sent/#{@member.id}/#{@map.id}/#{params[:key]}"
           unless Rails.cache.write(kept, 0, unless_exist: true, expires_in: SENT_KEPT)
             sent = @map.comments.find_by(id: Rails.cache.read(kept))
-            return sent ? render(json: { message: message_json(sent) }) : refuse("being_sent", :conflict)
+            return sent ? show(sent) : refuse("being_sent", :conflict)
           end
           written = nil
           begin
