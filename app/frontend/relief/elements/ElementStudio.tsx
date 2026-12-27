@@ -33,8 +33,12 @@ import type { ElementForm, ElementSpec } from '@/types/drawing'
 import { ElementSheet } from './ElementSheet'
 import { TraceCard, type Trace } from './TraceCard'
 
-/** What the page asks for: the library, or an element's sheet. */
-export type StudioRequest = { step: 'choose' } | { step: 'sheet'; id: number } | null
+/**
+ * What the page asks for: the library, or an element's sheet. `now`: the
+ * size of the plant clicked, at the year shown. `ground`: a surface was
+ * clicked, and the page also knows what the ground is like there.
+ */
+export type StudioRequest = { step: 'choose' } | { step: 'sheet'; id: number; now?: string; ground?: boolean } | null
 
 type Pointer = { clientX: number; clientY: number; pointerType: string }
 
@@ -67,6 +71,10 @@ type Props = {
   onDrawing: () => void
   /** Whether the pointer is held by a drawing: the page keeps its other buttons away. */
   onBusy: (busy: boolean) => void
+  /** Carry a plant with the planting tool (its ghost, the places that suit it); false when it cannot. */
+  onMovePlant: (id: number) => boolean
+  /** The card of the ground under the surface clicked. */
+  onGround: () => void
   /** « Planter » in the library: the palette's plants have their own tool here. */
   onPlants: () => void
 }
@@ -478,7 +486,10 @@ export default function ElementStudio(props: Props) {
           <ElementSheet
             key={open.properties.id}
             feature={open}
-            onMove={() => void reshape(open.properties.id, true)}
+            now={request?.step === 'sheet' ? request.now : undefined}
+            building={controller.current?.drawnBuilding(open.properties.id) ?? null}
+            onGround={request?.step === 'sheet' && request.ground ? props.onGround : null}
+            onMove={() => { if (!props.onMovePlant(open.properties.id)) void reshape(open.properties.id, true) }}
             onReshape={() => void reshape(open.properties.id, false)}
             onAnother={another ? () => void drawElement(another, mode === 'project' && canBePlanned(another.layer, another.kind)) : null}
           />

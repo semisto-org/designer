@@ -230,10 +230,23 @@ export function GrowthSection({ count, patches, plantsOn, strataColors, dots = t
   )
 }
 
-/** What a plant touched in 3D is, and its size at the year shown. */
+const cardMetres = (value: number) => formatNumber(value, value < 10 ? 1 : 0)
+
+/** Its size at the year shown, then the one it grows to. */
+export function plantSizes(info: PlantInfo): { now: string; adult: string } {
+  return {
+    now: info.height != null && info.spread != null
+      ? t('relief.page.growth.card.now', { year: info.yearCalendar, height: cardMetres(info.height), spread: cardMetres(info.spread) })
+      : t('relief.page.growth.card.not_yet', { year: info.yearCalendar }),
+    adult: info.training === 'free'
+      ? t('relief.page.growth.card.adult', { height: cardMetres(info.adultHeight), spread: cardMetres(info.adultSpread), years: info.maturityYears })
+      : t(`relief.page.growth.card.${info.training}`, { height: cardMetres(info.adultHeight), spread: cardMetres(info.adultSpread) }),
+  }
+}
+
 /** A plant touched in 3D; `children`: what an editor can do with it (move, remove, review a draft). */
 export function PlantCard({ info, onClose, children }: { info: PlantInfo; onClose: () => void; children?: ReactNode }) {
-  const m = (value: number) => formatNumber(value, value < 10 ? 1 : 0)
+  const sizes = plantSizes(info)
   const title = [info.number != null ? String(info.number) : null, info.ownName ?? info.name ?? t(`plants.strata.${info.strata}`)].filter(Boolean).join(' · ')
   return (
     <div
@@ -256,18 +269,8 @@ export function PlantCard({ info, onClose, children }: { info: PlantInfo; onClos
       {info.latinName && <p className="text-loam-500">{info.latinName}</p>}
       {info.patchName && <p className="text-loam-500">{info.patchName}</p>}
       <p>{info.ownName || info.name ? `${t(`plants.strata.${info.strata}`)} · ` : ''}{info.longAgo ? t('relief.page.growth.card.planted_long_ago') : t(info.planted ? 'relief.page.growth.card.planted_in' : 'relief.page.growth.card.planned_in', { year: info.plantedYear })}</p>
-      {info.height != null && info.spread != null ? (
-        <p className="font-medium text-leaf-800">
-          {t('relief.page.growth.card.now', { year: info.yearCalendar, height: m(info.height), spread: m(info.spread) })}
-        </p>
-      ) : (
-        <p className="font-medium text-loam-700">{t('relief.page.growth.card.not_yet', { year: info.yearCalendar })}</p>
-      )}
-      {info.training === 'free' ? (
-        <p>{t('relief.page.growth.card.adult', { height: m(info.adultHeight), spread: m(info.adultSpread), years: info.maturityYears })}</p>
-      ) : (
-        <p>{t(`relief.page.growth.card.${info.training}`, { height: m(info.adultHeight), spread: m(info.adultSpread) })}</p>
-      )}
+      <p className={clsx('font-medium', info.height != null ? 'text-leaf-800' : 'text-loam-700')}>{sizes.now}</p>
+      <p>{sizes.adult}</p>
       {info.support && (
         <p className="text-leaf-800">{info.givesWayIn != null ? t('relief.page.growth.card.support_until', { year: info.givesWayIn }) : t('relief.page.growth.card.support')}</p>
       )}
@@ -275,7 +278,7 @@ export function PlantCard({ info, onClose, children }: { info: PlantInfo; onClos
         <p>{t('relief.page.growth.card.graft', {
           details: [
             info.graft.form && t(`plant_feature.graft_form_names.${info.graft.form}`),
-            t('relief.page.growth.card.trunk', { value: m(info.graft.trunk) }),
+            t('relief.page.growth.card.trunk', { value: cardMetres(info.graft.trunk) }),
             t('relief.page.growth.card.vigor', { value: t(`plant_feature.vigor_names.${info.graft.vigor}`) }),
             info.graft.rootstock,
           ].filter(Boolean).join(', '),
