@@ -203,6 +203,7 @@ fr:
       title: "Ajouter"
       titles:
         root: "Ajouter"
+        plants: "Planter"
         water: "Garder l'eau"
         figures: "Une silhouette"
       back: "Revenir à «\u00a0Ajouter\u00a0»"

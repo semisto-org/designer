@@ -25,8 +25,11 @@ const ROLES: PaletteRole[] = ['food', 'support', 'pioneer', 'hedge', 'ornamental
  * palette, and the catalogue when the plant isn't in it yet (hardy species
  * first), start from suggestions, place plants on the map, draw a patch,
  * and watch the strata balance.
+ *
+ * The 3D view shows it too (relief/panel/AddSheet.tsx): there `onPlace`
+ * takes the plant in hand, instead of the map waiting for a click.
  */
-export default function PalettePanel() {
+export default function PalettePanel({ onPlace }: { onPlace?: (item: PaletteItem) => void }) {
   const editor = useEditor()
   const mapId = editor.map.id
   const { data, error, placing } = usePlanting(mapId)
@@ -80,7 +83,7 @@ export default function PalettePanel() {
       setCatalogueAsked(true)
       if (thenPlace) {
         startPlacing(r.planting.palette.find((i) => i.id === r.item.id) ?? r.item)
-        editor.notify(t('palette.added_placing', { name: r.item.name }))
+        notifyPlacing(r.item.name)
       } else {
         editor.notify(t('palette.added', { name: r.item.name }))
       }
@@ -127,20 +130,26 @@ export default function PalettePanel() {
     startPlacing(item)
   }
 
+  function notifyPlacing(name: string) {
+    editor.notify(onPlace ? t('relief.planting.added_placing', { name }) : t('palette.added_placing', { name }))
+  }
+
   function startPlacing(item: PaletteItem) {
+    if (onPlace) return onPlace(item)
     setPlacing(item)
     // On a phone the panel covers the map: get it out of the way.
     if (window.matchMedia('(max-width: 767px)').matches) editor.openPanel(null)
   }
 
   async function drawPatch() {
-    editor.notify(t('palette.drawing_patch'))
+    // In 3D the drawing's own card says what to do.
+    if (!onPlace) editor.notify(t('palette.drawing_patch'))
     const geometry = await editor.draw('polygon')
     if (!geometry) return
     try {
       const feature = await editor.createFeature({ layer: 'plants', kind: 'patch', geometry, properties: {} })
       editor.select(feature.properties.id)
-      editor.notify(t('palette.patch_created'))
+      editor.notify(onPlace ? t('relief.planting.patch_created') : t('palette.patch_created'))
     } catch (e) {
       editor.notify(e instanceof Error ? e.message : String(e), 'error')
     }
@@ -285,7 +294,7 @@ export default function PalettePanel() {
               key={q} query={query} inPalette={paletteSpecies} onAdd={(s) => void add(s)} onDone={() => search('')}
               onPlace={(planting, species) => {
                 placeSpecies(planting, species.id)
-                editor.notify(t('palette.added_placing', { name: species.commonName ?? species.latinName }))
+                notifyPlacing(species.commonName ?? species.latinName)
               }}
             />
           )}

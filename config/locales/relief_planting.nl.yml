@@ -1,21 +1,15 @@
 nl:
   relief:
     planting:
-      section_title: Planten in 3D
-      section_intro: "Kies een plant uit je plantenlijst: ze volgt je muis (of je vinger) over het reliëf, op de grootte van het getoonde jaar, met haar schaduw op een middag in december. De cirkel op de grond zegt of de plek haar past."
-      start: Planten in 3D
-      choose: Welke plant?
-      pick: Planten
-      choose_hint: De planten uit je plantenlijst. De cirkel op de grond zegt of de plek ze past.
-      palette_empty: Je plantenlijst is leeg. Kies eerst je planten in « Plantenlijst », op de kaart.
-      open_palette: Plantenlijst openen
-      loading: Plantenlijst laden…
       close: Sluiten
       placing: Klik waar je « %{name} » wilt planten. Eén plant per klik.
       placing_touch: Tik op het terrein om te zien of de plek past bij « %{name} », en tik nog eens op dezelfde plek om ze te planten.
       moving: Klik op de nieuwe plaats van « %{name} ».
       moving_touch: Tik op de nieuwe plaats van « %{name} », en tik nog eens op dezelfde plek om ze daar te zetten.
       stop: Klaar
+      another: Een andere plant
+      added_placing: "« %{name} » staat in je plantenlijst. Kies nu haar plek op het terrein."
+      patch_created: "Plantvak gemaakt: stel het samen in de fiche. Zet ter plaatse de omtrek uit met enkele paaltjes om de grootte te beoordelen."
       year_hint: "Getoonde grootte: %{year}. Verschuif de tijdlijn om ze jonger of groter te zien."
       shadow_hint: "De donkere vlek: haar schaduw om 12 uur op 21 december."
       reading_station: Terrein lezen…

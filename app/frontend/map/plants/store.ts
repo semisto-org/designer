@@ -55,6 +55,11 @@ export function setPlanting(mapId: number, data: PlantingState) {
   if (store.mapId === mapId) emit({ data, error: false })
 }
 
+/** The planting of `mapId` as it is now, for what runs outside a render. */
+export function currentPlanting(mapId: number): PlantingState | null {
+  return store.mapId === mapId ? store.data : null
+}
+
 export function setPlacing(item: PaletteItem | null) {
   emit({ placing: item })
 }

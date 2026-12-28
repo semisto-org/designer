@@ -29,15 +29,17 @@ import { timeline as timelineOf } from '@/map/time/moment'
 import type { ReliefController, ShapeState } from '@/relief/controller'
 import type { EntitlementsData, MapData, MapFeature } from '@/types'
 import type { ElementForm, ElementSpec } from '@/types/drawing'
+import type { PaletteItem } from '@/types/plants'
 import type { FigureKind } from '../figures.ts'
 import { AddSheet, type AddPage } from '../panel/AddSheet.tsx'
 import type { WaterToolKind } from '../waterTool.ts'
 import { ElementSheet } from './ElementSheet'
+import { PlantingWatch } from './PlantingWatch'
 import { TraceCard, type Trace } from './TraceCard'
 
 /**
- * What the page asks for: « Ajouter » (`page`: straight to the water or the
- * silhouettes), or an element's sheet. `now`: the
+ * What the page asks for: « Ajouter » (`page`: straight to the plants, the
+ * water or the silhouettes), or an element's sheet. `now`: the
  * size of the plant clicked, at the year shown. `ground`: a surface was
  * clicked, and the page also knows what the ground is like there.
  */
@@ -53,6 +55,11 @@ export type StudioHandle = {
   /** True when a point of the shape was taken: the pointer drags it. */
   down: (event: Pointer) => boolean
   up: () => void
+  /** Saved by the page's own tools (planting, water): « Annuler » takes them back like the rest. */
+  create: (input: NewFeature) => Promise<MapFeature>
+  update: (id: number, patch: FeaturePatch) => Promise<MapFeature>
+  created: (feature: MapFeature) => void
+  removed: (feature: MapFeature) => void
 }
 
 type Props = {
@@ -78,8 +85,10 @@ type Props = {
   onMovePlant: (id: number) => boolean
   /** The card of the ground under the surface clicked. */
   onGround: () => void
-  /** « Planter » in the library: the palette's plants have their own tool here. */
-  onPlants: () => void
+  /** A plant chosen: it has its own tool here (its ghost, the places that suit it). */
+  onPlant: (item: PaletteItem) => void
+  /** The composition of a patch or the palette changed: what grows in 3D with it. */
+  onPlantingChanged: () => void
   onWater: (kind: WaterToolKind) => void
   /** The silhouette clicks set down; null while none is. */
   figure: FigureKind | null
@@ -205,6 +214,10 @@ export default function ElementStudio(props: Props) {
         cancelAnimationFrame(frame)
         update(controller.current?.shapeUp())
       },
+      create: (input) => editorRef.current.createFeature(input),
+      update: (id, patch) => editorRef.current.updateFeature(id, patch),
+      created: (feature) => trackedRef.current.create(feature),
+      removed: (feature) => trackedRef.current.remove(feature),
     }
     // The handle reads everything through refs.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -301,6 +314,8 @@ export default function ElementStudio(props: Props) {
     upsert: (incoming) => latest.current.upsert(incoming),
     remove: (ids) => latest.current.remove(ids),
   }), [base, history])
+  const trackedRef = useRef(tracked)
+  trackedRef.current = tracked
 
   async function step(direction: 'undo' | 'redo') {
     if (history.running) return
@@ -382,8 +397,10 @@ export default function ElementStudio(props: Props) {
     },
     async draw(shape) {
       const kind = shape === 'polygon' ? 'polygon' : shape === 'point' ? 'point' : 'linestring'
-      const drawn = await onTerrain((c) => c.startDrawing(kind, open ? featureColor(open) : layerColor('drawings')), {
-        spec: null, name: open ? featureName(open) : '', planned: false, form: null, follow: null, heading: null,
+      // Asked from the palette rather than from a sheet: the outline of a patch.
+      const patch = !open && request?.step === 'choose' && request.page === 'plants'
+      const drawn = await onTerrain((c) => c.startDrawing(kind, open ? featureColor(open) : layerColor(patch ? 'plants' : 'drawings')), {
+        spec: null, name: open ? featureName(open) : patch ? t('editor.kinds.patch') : '', planned: false, form: null, follow: null, heading: null,
       })
       return drawn?.geometry ?? null
     },
@@ -396,8 +413,8 @@ export default function ElementStudio(props: Props) {
     setPointTool: () => {}, finishDraw: finish, undoDrawStep: stepBack, cancelDraw: () => end(null),
     drawing: trace != null, drawingShape: null,
     activePanel: null,
-    // The panels are the map's: « Palette » has its own tool here, the others open there.
-    openPanel: (id) => (id === 'palette' ? props.onPlants() : id && router.visit(`/maps/${map.id}?panel=${id}`)),
+    // The panels are the map's: « Palette » is a page of « Ajouter » here, the others open there.
+    openPanel: (id) => (id === 'palette' ? onRequest({ step: 'choose', page: 'plants' }) : id && router.visit(`/maps/${map.id}?panel=${id}`)),
     focusStage: map.stage, focusStep: () => {},
     notify,
     highlight: (geometry) => controller.current?.setHighlight(geometry),
@@ -488,13 +505,14 @@ export default function ElementStudio(props: Props) {
           onPick={(spec, planned) => void drawElement(spec, planned)}
           onPickFree={(name, planned) => void drawFree(name, planned)}
           onClose={() => onRequest(null)}
-          onPlants={props.onPlants}
+          onPlant={props.onPlant}
           onWater={props.onWater}
           figure={props.figure}
           onFigure={props.onFigure}
           modeChosen={props.modeChosen}
         />
       )}
+      {((request?.step === 'choose' && request.page === 'plants') || open?.properties.kind === 'patch') && <PlantingWatch mapId={map.id} onChange={props.onPlantingChanged} />}
       {/* Kept while one draws: a section that asked for a shape waits for it. */}
       {open && (
         <div
