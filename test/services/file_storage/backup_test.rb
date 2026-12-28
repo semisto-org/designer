@@ -30,6 +30,9 @@ class FileStorage::BackupTest < ActiveSupport::TestCase
   end
 
   test "keeps a file the app deleted for the retention period, then erases it" do
+    # A fixed day far from a clock change: 89 days added on the wall clock
+    # across the end of March land an hour off, and the minute below with them.
+    travel_to Time.zone.local(2026, 6, 1, 12)
     kept = blob("kept")
     deleted = blob("deleted")
     run_backup
