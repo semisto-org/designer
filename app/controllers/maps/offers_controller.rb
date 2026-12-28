@@ -19,24 +19,27 @@ module Maps
         end
         format.json do
           # ?live=1: the whole working offer, for a teammate's open page to catch up.
-          next render(json: { offer: offer_json, measures: measures_json, result: @offer.result, versions: versions_json }) if params[:live].present?
-          render json: { offer: offer_json.slice(:persisted, :updatedAt), totals: @offer.result["totals"], precision: @offer.result["precision"], versions: versions_json }
+          next render(json: { offer: offer_json, measures: measures_json, result: result_json, versions: versions_json }) if params[:live].present?
+          render json: { offer: offer_json.slice(:persisted, :updatedAt, :formulas), totals: @offer.result["totals"], precision: @offer.result["precision"], versions: versions_json }
         end
       end
     end
 
     def update
       @offer.offer_template = template_param if params[:offer]&.key?(:template_id)
-      @offer.assign_attributes(offer_params)
+      attributes = offer_params
+      @offer.set_formula_inputs(@formula, attributes.delete(:inputs)) if attributes.key?(:inputs)
+      @offer.assign_attributes(attributes)
       @offer.updated_by = Current.user
       if @offer.save
-        render json: { offer: offer_json, measures: measures_json, result: @offer.result }
+        render json: { offer: offer_json, measures: measures_json, result: result_json }
       else
         render_errors @offer
       end
     rescue ActiveRecord::StaleObjectError, ActiveRecord::RecordNotUnique
       @offer = @map.reload.offer
-      render json: { message: t("offers.errors.stale"), offer: offer_json, measures: measures_json, result: @offer.result }, status: :conflict
+      @formula = Offer::Formulas::MAIN unless @offer.formula?(@formula)
+      render json: { message: t("offers.errors.stale"), offer: offer_json, measures: measures_json, result: result_json }, status: :conflict
     end
 
     # The client document of the working offer, as the client would read it
@@ -49,7 +52,8 @@ module Maps
             preview: true,
             version: {
               label: t("offers.document.preview_label"), createdAt: Time.current.iso8601,
-              inputs: @offer.inputs, measures: @offer.measures.to_h, result: @offer.result, terms: document.terms
+              inputs: @offer.inputs, measures: @offer.measures.to_h, result: @offer.result, terms: document.terms,
+              formulas: document.formulas
             }
           )
         end
@@ -73,7 +77,9 @@ module Maps
         inputs = @offer.inputs.deep_dup
         inputs["document"] = yield(inputs["document"].to_h)
         @offer.update!(inputs:, updated_by: Current.user)
-        render json: { offer: offer_json, measures: measures_json, result: @offer.result }
+        # The letter is the offer's own: answer with its own formula.
+        @formula = Offer::Formulas::MAIN
+        render json: { offer: offer_json, measures: measures_json, result: result_json }
       end
 
       def page_props
@@ -85,7 +91,7 @@ module Maps
         }
         return base unless offer_access?
         base.merge(
-          offer: offer_json, measures: measures_json, result: @offer.result, versions: versions_json,
+          offer: offer_json, measures: measures_json, result: result_json, versions: versions_json,
           catalog: catalog_json, templates: templates_json,
           canEdit: %w[owner editor].include?(@role) && !@map.read_only_by_plan?
         )

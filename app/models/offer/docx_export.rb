@@ -81,9 +81,13 @@ class Offer
             xml << markdown(phase[:markdown])
           end
         when "scope"
-          xml << heading(section[:title], 1) << markdown(section[:markdown]) << scope_xml
+          xml << heading(section[:title], 1) << markdown(section[:markdown])
+          xml << each_formula { |formula| scope_xml(formula["measures"].to_h) }
         when "budget"
-          xml << heading(section[:title], 1) << budget_xml << markdown(section[:markdown]) << terms_xml
+          xml << heading(section[:title], 1) << formulas_choice_xml
+          xml << each_formula { |formula| budget_xml(formula["result"].to_h, formula["inputs"].to_h["settings"].to_h) }
+          xml << paragraph(I18n.t("offers.version_page.billing"))
+          xml << markdown(section[:markdown]) << terms_xml
         when "letter"
           xml << heading(section[:title], 1) << markdown(section[:markdown]) << markdown(section[:closing])
         else
@@ -99,8 +103,31 @@ class Offer
       def step_label(key) = key == "co_management" ? I18n.t("offers.co_management.title") : I18n.t("offers.phases.#{key}")
       def step_mark(key) = key == "co_management" ? I18n.t("offers.co_management.number") : I18n.t("offers.phase_numbers.#{key}")
 
-      def scope_xml
-        items = Array(@document.measures["scope"]).reject { _1["missing"] }
+      # Every formula of the offer under its name; the offer alone without one.
+      def each_formula
+        return yield({ "measures" => @document.measures, "result" => @document.result, "inputs" => @document.inputs }) unless @document.multiple_formulas?
+        @document.formulas.map { |formula| heading(formula_title(formula), 2) + yield(formula) }.join
+      end
+
+      def formula_title(formula)
+        name = I18n.t("offers.formulas.formula_heading", name: formula["name"])
+        formula["recommended"] ? "#{name} · #{I18n.t('offers.formulas.recommended')}" : name
+      end
+
+      # The formulas side by side, before their detail: name and total.
+      def formulas_choice_xml
+        return "" unless @document.multiple_formulas?
+        rows = @document.formulas.map do |formula|
+          totals = formula.dig("result", "totals").to_h
+          share = totals["design_share_pct"]
+          hint = share ? I18n.t("offers.formulas.design_share", share: share.round) : nil
+          [ formula_title(formula), totals["total_tvac"], hint, formula["recommended"] == true ]
+        end
+        paragraph(I18n.t("offers.formulas.choice_title"), bold: true) + paragraph(I18n.t("offers.formulas.choice_intro")) + table(rows)
+      end
+
+      def scope_xml(measures = @document.measures)
+        items = Array(measures["scope"]).reject { _1["missing"] }
         base, options = items.partition { !_1["option"] }
         xml = base.map { bullet(scope_line(_1)) }.join
         if options.any?
@@ -118,9 +145,7 @@ class Offer
       end
 
       # Phase by phase, then plants, co-management and the total, TVAC.
-      def budget_xml
-        result = @document.result
-        settings = @document.inputs["settings"].to_h
+      def budget_xml(result = @document.result, settings = @document.inputs["settings"].to_h)
         rows = []
         phases = Array(result["phases"]).select { _1["enabled"] != false }
         phases.each do |phase|
@@ -144,7 +169,6 @@ class Offer
         xml = table(rows)
         max = result.dig("totals", "total_max_tvac").to_f
         xml << paragraph(I18n.t("offers.version_page.total_max", amount: euros(max))) if max > result.dig("totals", "total_tvac").to_f
-        xml << paragraph(I18n.t("offers.version_page.billing"))
         xml
       end
 

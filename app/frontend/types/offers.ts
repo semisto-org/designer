@@ -116,8 +116,32 @@ export type PricingInfo = {
   documentBlocks: Record<DocumentBlockKey, DocumentBlock>
 }
 
-export type OfferData = {
+/** One formula of an offer, in a list (Offer::Formulas): the offer's own is « main ». */
+export type OfferFormulaSummary = {
+  key: string
+  name: string | null
+  recommended: boolean
+  totalTvac: number | null
+  totalMaxTvac: number | null
+}
+
+/** A formula with its numbers, as a version froze it (the client document). */
+export type OfferFormula = {
+  key: string
+  name: string | null
+  recommended: boolean
   inputs: OfferInputs
+  measures: OfferMeasures
+  result: OfferResult
+}
+
+export type OfferData = {
+  /** The inputs of the formula the page works on. */
+  inputs: OfferInputs
+  /** That formula: « main » for the offer's own. */
+  formula: string
+  /** Every formula of the offer; empty when it has only one. */
+  formulas: OfferFormulaSummary[]
   lockVersion: number
   persisted: boolean
   templateId: number | null
@@ -292,6 +316,8 @@ export type OfferVersionSummary = {
   pricingName: string | null
   totalTvac: number | null
   totalMaxTvac: number | null
+  /** Its formulas, when it froze two or three. */
+  formulas?: OfferFormulaSummary[]
 }
 
 export type OfferCatalog = {
@@ -328,5 +354,9 @@ export type OfferVersionPageProps = {
   /** The working offer, not a saved version. */
   preview?: boolean
   document: ClientDocumentData
-  version: Partial<OfferVersionSummary> & { label: string; createdAt: string; inputs: OfferInputs; measures: OfferMeasures; result: OfferResult; terms: OfferTerms }
+  version: Omit<Partial<OfferVersionSummary>, 'formulas'> & {
+    label: string; createdAt: string; inputs: OfferInputs; measures: OfferMeasures; result: OfferResult; terms: OfferTerms
+    /** Every formula, the offer's own first; empty with only one. */
+    formulas?: OfferFormula[]
+  }
 }

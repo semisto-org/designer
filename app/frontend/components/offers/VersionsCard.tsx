@@ -76,7 +76,11 @@ export function VersionsCard({ mapId, versions, readOnly, beforeSave, onVersions
             <li key={version.number} className="rounded-xl bg-loam-50 p-3 text-sm">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <Link href={`${base}/${version.number}`} className="font-serif text-lg font-semibold text-prune-800 hover:underline">{version.label}</Link>
-                <span className="tabular-nums font-medium">{euros(version.totalTvac)}</span>
+                <span className="tabular-nums font-medium">
+                  {version.formulas && version.formulas.length > 1
+                    ? t('offers.formulas.versions_count', { count: version.formulas.length })
+                    : euros(version.totalTvac)}
+                </span>
               </div>
               <p className="text-xs text-loam-500">
                 {dateFormat.format(new Date(version.createdAt))}

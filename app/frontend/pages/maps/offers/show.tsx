@@ -1,4 +1,4 @@
-import { Head, usePage } from '@inertiajs/react'
+import { Head, router, usePage } from '@inertiajs/react'
 import { Eye, X } from 'lucide-react'
 import { Component, useState, type ReactNode } from 'react'
 import { PresenceSection } from '@/collab/presence/PresenceSection'
@@ -6,6 +6,7 @@ import { HelpButton } from '@/components/help/HelpButton'
 import { MapViewHeader } from '@/components/map_views/MapViews'
 import { CoManagementCard } from '@/components/offers/CoManagementCard'
 import { DocumentCard } from '@/components/offers/DocumentCard'
+import { FormulasCard } from '@/components/offers/FormulasCard'
 import { InternalCard } from '@/components/offers/InternalCard'
 import { PhaseCard } from '@/components/offers/PhaseCard'
 import { PlantsCard } from '@/components/offers/PlantsCard'
@@ -16,7 +17,7 @@ import { VersionsCard } from '@/components/offers/VersionsCard'
 import { euros, SaveIndicator } from '@/components/offers/shared'
 import { useOfferAutosave } from '@/components/offers/useOfferAutosave'
 import { Button, ButtonLink } from '@/components/ui/Button'
-import { EmptyState } from '@/components/ui/Card'
+import { Card, EmptyState } from '@/components/ui/Card'
 import { api } from '@/lib/api'
 import { t } from '@/lib/i18n'
 import { useMapActivity } from '@/lib/mapActivity'
@@ -47,7 +48,8 @@ export default function OffersShow(props: OfferPageProps) {
   }
   return (
     <BuilderGuard>
-      <Builder {...props} offer={props.offer} measures={props.measures} result={props.result} catalog={props.catalog} />
+      {/* Each formula is its own working copy: another formula, a fresh builder. */}
+      <Builder key={props.offer.formula ?? 'main'} {...props} offer={props.offer} measures={props.measures} result={props.result} catalog={props.catalog} />
     </BuilderGuard>
   )
 }
@@ -81,10 +83,19 @@ function Builder({ map, team, offer, measures: initialMeasures, result: initialR
   })
   const latest = versions.reduce<OfferVersionSummary | null>((best, version) => (!best || version.number > best.number ? version : best), null)
 
+  // Another formula than the offer's own: the letter and the texts are edited in the first one.
+  const onMain = autosave.formula === 'main'
+  const mainName = autosave.formulas.find((formula) => formula.key === 'main')?.name ?? ''
+
   async function restore(number: number) {
     await autosave.save()
     try {
       const data = await api<{ offer: OfferData; measures: OfferMeasures; result: OfferResult }>(`/maps/${map.id}/offer/versions/${number}/restore`, { method: 'POST' })
+      // The version may bring other formulas: start again from the offer's own.
+      if (!onMain || data.offer.formulas.length > 0 || autosave.formulas.length > 0) {
+        router.visit(`/maps/${map.id}/offer`)
+        return
+      }
       autosave.adopt(data, true)
       setNotice(t('offers.versions.restored', { number }))
     } catch (error) {
@@ -134,6 +145,11 @@ function Builder({ map, team, offer, measures: initialMeasures, result: initialR
         </div>
       )}
 
+      <FormulasCard
+        mapId={map.id} current={autosave.formula} formulas={autosave.formulas} currentTotal={result.totals.total_tvac}
+        readOnly={readOnly} beforeLeave={autosave.flush} onFormulas={autosave.setFormulas}
+      />
+
       {/* On a phone the gauge comes first: it says what to fill in before the numbers mean much. */}
       <div className="lg:hidden"><PrecisionCard mapId={map.id} precision={result.precision} /></div>
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
@@ -154,10 +170,19 @@ function Builder({ map, team, offer, measures: initialMeasures, result: initialR
           {result.totals.planting_included !== false && <PresenceSection page="offer" id="plants"><PlantsCard inputs={inputs} result={result} readOnly={readOnly} onChange={setInputs} /></PresenceSection>}
           <PresenceSection page="offer" id="co-management"><CoManagementCard inputs={inputs} result={result} readOnly={readOnly} onChange={setInputs} /></PresenceSection>
           <PresenceSection page="offer" id="document"><div id="document" className="scroll-mt-6">
-            <DocumentCard
-              mapId={map.id} inputs={inputs} base={autosave.pricing.documentBlocks} readOnly={readOnly} onChange={setInputs}
-              beforeLeave={autosave.flush} onAdopt={(data) => autosave.adopt(data, true)}
-            />
+            {onMain ? (
+              <DocumentCard
+                mapId={map.id} inputs={inputs} base={autosave.pricing.documentBlocks} readOnly={readOnly} onChange={setInputs}
+                beforeLeave={autosave.flush} onAdopt={(data) => autosave.adopt(data, true)}
+              />
+            ) : (
+              <Card className="flex flex-wrap items-center justify-between gap-3 bg-loam-50/70">
+                <p className="max-w-xl text-sm text-loam-600">{t('offers.formulas.shared_document', { name: mainName })}</p>
+                <Button variant="ghost" size="sm" onClick={() => void autosave.flush().then(() => router.visit(`/maps/${map.id}/offer#document`))}>
+                  {t('offers.formulas.open_main', { name: mainName })}
+                </Button>
+              </Card>
+            )}
           </div></PresenceSection>
         </div>
         <aside className="space-y-6 lg:sticky lg:top-6 lg:self-start">

@@ -14,7 +14,8 @@ module Maps
         format.html do
           render inertia: "maps/offers/version", props: client_document_props(document).merge(
             version: version_json(@version).merge(
-              inputs: @version.inputs, measures: @version.measures, result: @version.result, terms: document.terms
+              inputs: @version.inputs, measures: @version.measures, result: @version.result, terms: document.terms,
+              formulas: document.formulas
             )
           )
         end
@@ -40,7 +41,8 @@ module Maps
 
     def restore
       @offer.restore!(@version, user: Current.user)
-      render json: { offer: offer_json, measures: measures_json, result: @offer.result }
+      @formula = Offer::Formulas::MAIN
+      render json: { offer: offer_json, measures: measures_json, result: result_json }
     end
 
     private

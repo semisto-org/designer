@@ -1,14 +1,15 @@
 import { Head, Link } from '@inertiajs/react'
 import clsx from 'clsx'
-import { ArrowLeft, FileText, Printer } from 'lucide-react'
+import { ArrowLeft, FileText, Printer, Star } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Prose } from '@/components/help/Prose'
 import { phaseLabel, euros, lineLabel } from '@/components/offers/shared'
 import { Button, buttonClass } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
+import { Pill } from '@/components/ui/Pill'
 import { THEMED_PROSE_COLORS, themeStyle } from '@/lib/documentTheme'
 import { formatArea, formatLength, formatNumber, t } from '@/lib/i18n'
-import type { ClientSection, DocumentStep, OfferTerms, OfferVersionPageProps } from '@/types/offers'
+import type { ClientSection, DocumentStep, OfferFormula, OfferInputs, OfferMeasures, OfferResult, OfferTerms, OfferVersionPageProps } from '@/types/offers'
 import { localeTag } from '@/lib/locale'
 
 const dateFormat = new Intl.DateTimeFormat(localeTag(), { day: 'numeric', month: 'long', year: 'numeric' })
@@ -179,9 +180,28 @@ function Cover({ section, map, version, issuer, letterhead, theme }: OfferVersio
 }
 
 function Scope({ section, version }: OfferVersionPageProps & { section: ClientSection }) {
-  const scope = version.measures.scope.filter((item) => !item.missing)
+  const formulas = version.formulas ?? []
+  return (
+    <>
+      <Title>{section.title}</Title>
+      <Text html={section.html} />
+      {formulas.length > 1
+        ? formulas.map((formula) => (
+          <section key={formula.key} className="space-y-2 border-t border-loam-100 pt-4">
+            <FormulaHeading formula={formula} />
+            <ScopeList measures={formula.measures} result={formula.result} />
+          </section>
+        ))
+        : <ScopeList measures={version.measures} result={version.result} />}
+    </>
+  )
+}
+
+/** What one formula covers on the map, base and extensions, and the work that only comes with them. */
+function ScopeList({ measures, result }: { measures: OfferMeasures; result: OfferResult }) {
+  const scope = measures.scope.filter((item) => !item.missing)
   const [base, options] = [scope.filter((item) => !item.option), scope.filter((item) => item.option)]
-  const phases = version.result.phases.filter((phase) => phase.enabled !== false)
+  const phases = result.phases.filter((phase) => phase.enabled !== false)
   // Work that only comes with an extension (the pond, its supplies…): the client sees it before agreeing to it.
   const optionLines = phases.flatMap((phase) => [...phase.lines, ...phase.expenses].filter((line) => line.option && !line.disabled).map((line) => ({ line, phase: phase.key })))
   const item = (entry: (typeof scope)[number]) => (
@@ -199,8 +219,6 @@ function Scope({ section, version }: OfferVersionPageProps & { section: ClientSe
   )
   return (
     <>
-      <Title>{section.title}</Title>
-      <Text html={section.html} />
       <ul className="space-y-1 text-loam-800">{base.map(item)}</ul>
       {options.length > 0 && (
         <>
@@ -222,9 +240,93 @@ function Scope({ section, version }: OfferVersionPageProps & { section: ClientSe
   )
 }
 
+/** « Formule « Co-design » », with its star when the team recommends it. */
+function FormulaHeading({ formula }: { formula: OfferFormula }) {
+  return (
+    <h3 className="flex flex-wrap items-center gap-2 font-doc-heading text-2xl font-semibold text-doc-heading">
+      {t('offers.formulas.formula_heading', { name: formula.name ?? '' })}
+      {formula.recommended && <Pill tone="humus" icon={<Star className="h-3.5 w-3.5" aria-hidden />}>{t('offers.formulas.recommended')}</Pill>}
+    </h3>
+  )
+}
+
+/** The formulas side by side: what each covers and costs, the recommended one marked. */
+function FormulasChoice({ formulas }: { formulas: OfferFormula[] }) {
+  return (
+    <section className="space-y-3">
+      <h3 className="text-xl font-semibold text-loam-900">{t('offers.formulas.choice_title')}</h3>
+      <p className="text-base text-loam-700">{t('offers.formulas.choice_intro')}</p>
+      <div className={clsx('grid gap-3', formulas.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2')}>
+        {formulas.map((formula) => {
+          const { result } = formula
+          const phases = result.phases.filter((phase) => phase.enabled !== false)
+          const plants = result.totals.planting_included !== false ? result.plants.count_base : 0
+          return (
+            <article
+              key={formula.key}
+              className={clsx('space-y-2 rounded-2xl p-4 ring-1 ring-inset print:break-inside-avoid', formula.recommended ? 'bg-humus-50 ring-humus-300' : 'bg-loam-50 ring-loam-200')}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h4 className="font-doc-heading text-xl font-semibold text-doc-heading">{formula.name}</h4>
+                {formula.recommended && <Pill tone="humus" icon={<Star className="h-3.5 w-3.5" aria-hidden />}>{t('offers.formulas.recommended')}</Pill>}
+              </div>
+              <p className="font-doc-heading text-3xl font-semibold tabular-nums text-doc-heading">{euros(result.totals.total_tvac)}</p>
+              <ul className="space-y-0.5 text-base text-loam-700">
+                {result.totals.design_share_pct != null && <li>{t('offers.formulas.design_share', { share: Math.round(result.totals.design_share_pct) })}</li>}
+                {phases.length > 0 && <li>{t('offers.formulas.phases_included', { phases: phases.map((phase) => phaseLabel(phase.key)).join(', ') })}</li>}
+                {plants > 0 && <li>{t('offers.formulas.plants_count', { count: formatNumber(plants) })}</li>}
+                {result.co_management.enabled && <li>{t('offers.formulas.co_management_included')}</li>}
+              </ul>
+            </article>
+          )
+        })}
+      </div>
+    </section>
+  )
+}
+
 /** The budget phase by phase, plants and supplies, co-management, the total, how it is billed and what the price covers. */
 function Budget({ section, version }: OfferVersionPageProps & { section: ClientSection }) {
   const { result, inputs } = version
+  const formulas = version.formulas ?? []
+  const settings = inputs.settings
+  const rates = { rate: euros(settings.hourly_rate), rate_tvac: euros(result.regie_rate_tvac) }
+
+  return (
+    <>
+      <Title>{section.title}</Title>
+      {formulas.length > 1 ? (
+        <div className="space-y-6">
+          <FormulasChoice formulas={formulas} />
+          {formulas.map((formula) => (
+            <section key={formula.key} className="space-y-3 border-t border-loam-100 pt-5 print:break-before-page print:border-0 print:pt-0">
+              <FormulaHeading formula={formula} />
+              <BudgetDetail result={formula.result} inputs={formula.inputs} terms={version.terms} />
+            </section>
+          ))}
+        </div>
+      ) : (
+        <BudgetDetail result={result} inputs={inputs} terms={version.terms} />
+      )}
+
+      <Text html={section.html} />
+      <div className="space-y-4 border-t border-loam-100 pt-4 text-base text-loam-700">
+        <section>
+          <h3 className="font-semibold text-loam-900">{t('offers.version_page.billing_title')}</h3>
+          <p>{t('offers.version_page.billing')}</p>
+        </section>
+        <section>
+          <h3 className="font-semibold text-loam-900">{t('offers.version_page.regie_title')}</h3>
+          <p>{t('offers.version_page.regie', rates)}</p>
+        </section>
+        <Terms terms={version.terms} />
+      </div>
+    </>
+  )
+}
+
+/** One formula's budget: phase by phase, plants and supplies, co-management, the total and the design share. */
+function BudgetDetail({ result, inputs, terms }: { result: OfferResult; inputs: OfferInputs; terms: OfferTerms }) {
   const settings = inputs.settings
   const vatServices = settings.vat_services_pct
   const plants = result.plants
@@ -235,12 +337,10 @@ function Budget({ section, version }: OfferVersionPageProps & { section: ClientS
   const planting = result.totals.planting_included !== false
   const rates = { rate: euros(settings.hourly_rate), rate_tvac: euros(result.regie_rate_tvac) }
   // The markup on the fees is named by the account's price scale, or not at all.
-  const markupLabel = version.terms.markup_label?.trim()
+  const markupLabel = terms.markup_label?.trim()
   const feesDetail = markupLabel ? t('offers.version_page.fees_detail_markup', { label: markupLabel }) : t('offers.version_page.fees_detail')
 
   return (
-    <>
-      <Title>{section.title}</Title>
       <div className="space-y-5">
         {phases.map((phase) => (
           <section key={phase.key} className="space-y-1.5">
@@ -305,20 +405,6 @@ function Budget({ section, version }: OfferVersionPageProps & { section: ClientS
           </section>
         )}
       </div>
-
-      <Text html={section.html} />
-      <div className="space-y-4 border-t border-loam-100 pt-4 text-base text-loam-700">
-        <section>
-          <h3 className="font-semibold text-loam-900">{t('offers.version_page.billing_title')}</h3>
-          <p>{t('offers.version_page.billing')}</p>
-        </section>
-        <section>
-          <h3 className="font-semibold text-loam-900">{t('offers.version_page.regie_title')}</h3>
-          <p>{t('offers.version_page.regie', rates)}</p>
-        </section>
-        <Terms terms={version.terms} />
-      </div>
-    </>
   )
 }
 

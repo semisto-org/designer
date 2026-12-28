@@ -46,6 +46,15 @@ Le but : que le budget de ton client aille d'abord à la plantation. L'offre aff
 
 Un **barème** rassemble ta façon de chiffrer : taux, tâches et heures, part de la gestion de projet, prix des plants, complexité, conditions (allers-retours compris, validité, acompte, hypothèses, exclusions) et le document client. Tu pars du barème Semisto et tu en fais autant de copies que tu veux, par exemple une pour les particuliers et une pour les communes. La fiche projet choisit celui qui ouvre l'offre ; tu peux en changer à tout moment.
 
+## Plusieurs formules au choix
+
+Ton client hésite entre un design seul, un design plus complet et un co-design ? Mets-lui **deux ou trois formules** côte à côte dans la même offre. Sous le titre de l'offre, **Proposer plusieurs formules** copie l'offre en une deuxième formule ; chaque onglet a ensuite tout son chiffrage à lui : périmètre retenu, services, déplacements, lignes et prix. Donne-leur un nom (« Design », « Design plus », « Co-design ») et marque d'une étoile celle que tu recommandes.
+
+- **La lettre et les textes** du document sont communs : tu les écris une fois, dans la première formule, et ils présentent toutes les formules.
+- **Le document client** montre les formules côte à côte (total, part du design, étapes, plants, co-gestion), puis le périmètre et le budget de chacune. La formule recommandée est mise en avant.
+- **Une version** fige toutes les formules ensemble ; repartir d'une version les ramène toutes.
+- Le meilleur moment pour décider ? Souvent à la fin de la visite de terrain : vous avez vu le lieu ensemble, tu sais ce que le client veut faire lui-même et ce qu'il préfère vous confier.
+
 ## Le document client
 
 Ton client ne lit pas la page de calcul : il reçoit un **document**, bloc par bloc. Une page de garde, la lettre « Votre projet », l'approche en trois étapes, le périmètre, une page par étape, la co-gestion, le logiciel, les livrables, le prix avec la facturation et tes conditions, puis une conclusion avec vos contacts.
