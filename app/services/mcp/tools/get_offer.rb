@@ -27,6 +27,8 @@ module Mcp
             plants: result.dig("totals", "planting_included") == false ? nil : result["plants"].slice("count_base", "plants_base_tvac", "supplies_base_tvac"),
             co_management: result.dig("co_management", "enabled") ? result["co_management"].slice("amount_tvac", "years") : nil
           }.compact,
+          # Two or three formulas for the client to choose from: each its own budget (the one above is the first).
+          formulas: (offer.formulas_with_numbers.map { formula_json(_1) } if offer.multiple_formulas?),
           scope: Array(offer.measures.to_h["scope"]).reject { _1["missing"] }.map { _1.slice("planting_type", "label", "measure_kind", "measure", "plants_total", "option") },
           letter: document.letter,
           letter_draft: document.letter_draft&.slice("body", "proposed_at"),
@@ -37,6 +39,20 @@ module Mcp
       end
 
       private
+        def formula_json(formula)
+          result = formula["result"].to_h
+          {
+            key: formula["key"], name: formula["name"], recommended: formula["recommended"] == true,
+            total_tvac: result.dig("totals", "total_tvac"), total_max_tvac: result.dig("totals", "total_max_tvac"),
+            design_share_pct: result.dig("totals", "design_share_pct"),
+            phases: Array(result["phases"]).select { _1["enabled"] != false }.map { { key: _1["key"], price_tvac: _1["price_tvac"] } },
+            plants: result.dig("totals", "planting_included") == false ? nil : result.dig("plants", "count_base"),
+            co_management: result.dig("co_management", "enabled") == true,
+            services: formula.dig("inputs", "services"),
+            scope: Array(formula.dig("measures", "scope")).reject { _1["missing"] }.map { _1.slice("planting_type", "label", "measure_kind", "measure", "plants_total", "option") }
+          }.compact
+        end
+
         def summarize_result(data) = { sections: data[:sections].size, letter: data[:letter].present? }
     end
   end

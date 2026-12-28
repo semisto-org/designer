@@ -46,6 +46,15 @@ Het doel: dat het budget van je klant eerst naar de aanplant gaat. De offerte to
 
 Een **tarief** bundelt jouw manier van rekenen: tarieven, taken en uren, het aandeel projectbeheer, plantprijzen, complexiteit, voorwaarden (inbegrepen heen-en-terugritten, geldigheid, voorschot, aannames, uitsluitingen) en het klantdocument. Je vertrekt van het Semisto-tarief en maakt er zoveel kopieën van als je wilt, bijvoorbeeld een voor particulieren en een voor gemeenten. De projectfiche kiest welk tarief de offerte opent; je kunt op elk moment wisselen.
 
+## Meerdere formules naar keuze
+
+Twijfelt je klant tussen enkel een ontwerp, een uitgebreider ontwerp en een co-ontwerp? Zet dan **twee of drie formules** naast elkaar in dezelfde offerte. Onder de titel van de offerte maakt **Meerdere formules voorstellen** een kopie van de offerte als tweede formule; elk tabblad heeft daarna een volledige eigen berekening: gekozen scope, diensten, verplaatsingen, regels en prijzen. Geef ze een naam (« Design », « Design plus », « Co-design ») en markeer met een ster de formule die je aanbeveelt.
+
+- **De brief en de teksten** van het document zijn voor alle formules dezelfde: je schrijft ze één keer, in de eerste formule, en ze stellen alle formules voor.
+- **Het klantdocument** toont de formules naast elkaar (totaal, aandeel ontwerp, stappen, planten, co-beheer), en daarna de scope en het budget van elke formule. De aanbevolen formule valt op.
+- **Een versie** legt alle formules samen vast; van een versie opnieuw vertrekken brengt ze allemaal terug.
+- Het beste moment om te kiezen? Vaak op het einde van het terreinbezoek: jullie hebben de plek samen gezien, je weet wat de klant zelf wil doen en wat hij jullie liever toevertrouwt.
+
 ## Het klantdocument
 
 Je klant leest de rekenpagina niet: hij krijgt een **document**, blok per blok. Een titelpagina, de brief « Uw project », de aanpak in drie fasen, de scope, een pagina per fase, het co-beheer, de software, de opleveringen, de prijs met de facturatie en je voorwaarden, en dan een besluit met jullie contactgegevens.

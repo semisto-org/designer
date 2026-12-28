@@ -23,6 +23,10 @@ const DEBOUNCE_MS = 600
  */
 export function useOfferAutosave(mapId: number, initial: OfferData, initialMeasures: OfferMeasures, initialResult: OfferResult, canEdit: boolean) {
   const url = `/maps/${mapId}/offer`
+  // The formula this page prices (the offer's own, or another: Offer::Formulas).
+  const formula = initial.formula && initial.formula !== 'main' ? initial.formula : null
+  const saveUrl = formula ? `${url}?formula=${encodeURIComponent(formula)}` : url
+  const [formulas, setFormulas] = useState(initial.formulas ?? [])
   const [inputs, setInputsState] = useState(initial.inputs)
   const [measures, setMeasures] = useState(initialMeasures)
   const [result, setResult] = useState(initialResult)
@@ -49,6 +53,7 @@ export function useOfferAutosave(mapId: number, initial: OfferData, initialMeasu
     setPersisted(data.offer.persisted)
     setTemplateId(data.offer.templateId)
     setPricing(data.offer.pricing)
+    setFormulas(data.offer.formulas ?? [])
     setMeasures((current) => ({ ...data.measures, candidates: data.measures.candidates ?? current.candidates }))
     setResult(data.result)
     if (force || !dirty.current) {
@@ -90,7 +95,7 @@ export function useOfferAutosave(mapId: number, initial: OfferData, initialMeasu
       try {
         const offer = { inputs: latest.current, lock_version: lockVersion.current, ...(template ? { template_id: template.id ?? '' } : {}) }
         // A new pricing brings its rates: take the server's inputs back.
-        adopt(await api<Response>(url, { method: 'PATCH', body: { offer } }), template != null && !dirty.current)
+        adopt(await api<Response>(saveUrl, { method: 'PATCH', body: { offer } }), template != null && !dirty.current)
         setStatus(dirty.current ? 'pending' : 'saved')
       } catch (error) {
         if (error instanceof ApiError && error.status === 409 && error.data.offer) {
@@ -113,7 +118,7 @@ export function useOfferAutosave(mapId: number, initial: OfferData, initialMeasu
     await run
     inflight.current = null
     if (dirty.current) timer.current = window.setTimeout(() => void save(), DEBOUNCE_MS)
-  }, [adopt, canEdit, rebase, url])
+  }, [adopt, canEdit, rebase, saveUrl])
 
   /**
    * A teammate saved: read the offer back and merge it with this tab's
@@ -121,7 +126,7 @@ export function useOfferAutosave(mapId: number, initial: OfferData, initialMeasu
    */
   const refresh = useCallback(async (): Promise<OfferVersionSummary[] | null> => {
     if (inflight.current) await inflight.current
-    const data = await api<LiveResponse>(`${url}.json?live=1`)
+    const data = await api<LiveResponse>(`${url}.json?live=1${formula ? `&formula=${encodeURIComponent(formula)}` : ''}`)
     // A save left meanwhile: it meets the newer copy and merges itself.
     if (inflight.current) return data.versions
     if (data.offer.persisted && data.offer.lockVersion <= lockVersion.current && basePersisted.current) return data.versions
@@ -133,7 +138,7 @@ export function useOfferAutosave(mapId: number, initial: OfferData, initialMeasu
       adopt(data, true)
     }
     return data.versions
-  }, [adopt, rebase, url])
+  }, [adopt, formula, rebase, url])
 
   const setInputs = useCallback((next: OfferInputs) => {
     if (!canEdit) return
@@ -171,5 +176,5 @@ export function useOfferAutosave(mapId: number, initial: OfferData, initialMeasu
     }
   }, [])
 
-  return { inputs, setInputs, measures, result, status, persisted, templateId, pricing, setTemplate, save, flush, adopt, refresh, conflict, clearConflict: () => setConflict(null) }
+  return { inputs, setInputs, measures, result, status, persisted, templateId, pricing, formula: formula ?? 'main', formulas, setFormulas, setTemplate, save, flush, adopt, refresh, conflict, clearConflict: () => setConflict(null) }
 }

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_27_143000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_230000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -1379,6 +1379,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_143000) do
     t.bigint "created_by_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.jsonb "formulas", default: [], null: false
     t.index ["created_by_id"], name: "index_offer_versions_on_created_by_id"
     t.index ["offer_id", "number"], name: "index_offer_versions_on_offer_id_and_number", unique: true
     t.index ["offer_id"], name: "index_offer_versions_on_offer_id"
@@ -1392,6 +1393,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_143000) do
     t.bigint "updated_by_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.jsonb "formulas", default: [], null: false
     t.index ["map_id"], name: "index_offers_on_map_id", unique: true
     t.index ["offer_template_id"], name: "index_offers_on_offer_template_id"
     t.index ["updated_by_id"], name: "index_offers_on_updated_by_id"

@@ -34,20 +34,28 @@ module OfferScoped
     end
 
     def set_offer
-      @offer = @map.offer || Offer.build_for(@map) if offer_access?
+      return unless offer_access?
+      @offer = @map.offer || Offer.build_for(@map)
+      # The formula the page works on (?formula=…): the offer's own by default.
+      key = params[:formula].to_s
+      @formula = @offer.formula?(key) ? key : Offer::Formulas::MAIN
     end
 
-    def offer_json(offer = @offer)
+    def offer_json(offer = @offer, formula = @formula)
       {
-        inputs: offer.inputs, lockVersion: offer.lock_version, persisted: offer.persisted?,
+        inputs: offer.formula_inputs(formula), lockVersion: offer.lock_version, persisted: offer.persisted?,
+        formula: formula || Offer::Formulas::MAIN, formulas: offer.formulas_summary,
         templateId: offer.offer_template_id, pricing: pricing_json(offer.pricing, offer.pricing_name),
         updatedAt: offer.updated_at&.iso8601, updatedBy: offer.updated_by&.display_name
       }
     end
 
-    def measures_json(offer = @offer)
-      offer.measures.to_h.merge("candidates" => offer.measures.candidates)
+    def measures_json(offer = @offer, formula = @formula)
+      measures = offer.formula_measures(formula)
+      measures.to_h.merge("candidates" => measures.candidates)
     end
+
+    def result_json(offer = @offer, formula = @formula) = offer.formula_result(formula)
 
     def versions_json(offer = @offer)
       offer.versions.includes(:created_by).map { version_json(_1) }
@@ -57,7 +65,8 @@ module OfferScoped
       {
         number: version.number, label: version.label, status: version.status, note: version.note,
         createdAt: version.created_at.iso8601, createdBy: version.created_by&.display_name, pricingName: version.pricing_name,
-        totalTvac: version.result.dig("totals", "total_tvac"), totalMaxTvac: version.result.dig("totals", "total_max_tvac")
+        totalTvac: version.result.dig("totals", "total_tvac"), totalMaxTvac: version.result.dig("totals", "total_max_tvac"),
+        formulas: version.formulas_summary
       }
     end
 

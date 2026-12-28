@@ -6,10 +6,18 @@
 # « Enregistrer la version » freezes a copy (V1, V2…) to send, mark
 # accepted, or start again from.
 #
+# Formulas (Offer::Formulas): an offer can put two or three formulas side by
+# side for the client to choose from (« Design », « Design plus »,
+# « Co-design »…). Each has its whole pricing (scope, services, trips,
+# lines, prices); the letter and the document's texts are the offer's, one
+# for all. The first formula is the offer's own `inputs`; `formulas` names
+# them all and keeps the others' inputs. A version freezes every formula.
+#
 # Never for the client: on a team map, for its members; on any other map,
 # for its owner with a professional plan (Offer.usable_by?).
 class Offer < ApplicationRecord
   include MapActivity
+  include Formulas
   map_activity :offer
 
   belongs_to :map
@@ -84,6 +92,7 @@ class Offer < ApplicationRecord
     kept = inputs.to_h
     designers = kept.dig("settings", "designers")
     self.inputs = kept.merge("settings" => { "designers" => designers })
+    reprice_formulas
   end
 
   def measures = @measures ||= Measures.new(map, inputs, pricing)
@@ -91,6 +100,7 @@ class Offer < ApplicationRecord
 
   def reload(*)
     @measures = @result = nil
+    @formula_cache = nil
     super
   end
 
@@ -99,13 +109,13 @@ class Offer < ApplicationRecord
   # Freezes the offer as it stands into a new version.
   def save_version!(user:, note: nil)
     versions.create!(number: next_version_number, note:, inputs:, measures: measures.to_h, result:,
-                     pricing: pricing.to_h, pricing_name:, created_by: user)
+                     formulas: frozen_formulas, pricing: pricing.to_h, pricing_name:, created_by: user)
   end
 
   # Starts again from a saved version: its inputs become the working offer
   # (the map's measures are read live again, with today's pricing).
   def restore!(version, user:)
-    update!(inputs: version.inputs, updated_by: user)
+    update!(inputs: version.inputs, formulas: version.formulas_to_restore, updated_by: user)
   end
 
   private

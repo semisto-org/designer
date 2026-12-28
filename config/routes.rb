@@ -807,6 +807,8 @@ Rails.application.routes.draw do
       resources :versions, only: %i[create show update], param: :number, controller: "maps/offer_versions" do
         post :restore, on: :member
       end
+      # Two or three formulas for the client to choose from (Offer::Formulas).
+      resources :formulas, only: %i[create update destroy], param: :key, controller: "maps/offer_formulas"
     end
   end
   # --- end offers ---

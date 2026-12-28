@@ -176,6 +176,13 @@ class McpToolsTest < ActionDispatch::IntegrationTest
 
     _, error = call_tool(@viewer, "propose_offer_letter", { map_id: @map.id, body: letter, rationale: "Fiche projet et notes." })
     assert error, "a viewer (maybe the client) proposes nothing"
+
+    offer = @map.offer
+    offer.add_formula(name: "Co-design")
+    offer.save!
+    data, = call_tool(@owner, "get_offer", { map_id: @map.id })
+    assert_equal [ "Formule 1", "Co-design" ], data["formulas"].map { _1["name"] }
+    assert data["formulas"].all? { _1["total_tvac"] }
   end
 
   test "get_document_theme reads a charter; propose_document_theme leaves it as a proposal on the page" do
