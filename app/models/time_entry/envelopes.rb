@@ -13,7 +13,7 @@ class TimeEntry
 
     attr_reader :map, :entries
 
-    def initialize(map, entries: map.time_entries.includes(:user).to_a)
+    def initialize(map, entries: map.time_entries.includes(:user, :team_work_type).to_a)
       @map = map
       @entries = entries
     end
@@ -64,12 +64,27 @@ class TimeEntry
       end.sort_by { -_1[:hours] }
     end
 
+    # Hours per « type de travail » (Q01), the team's view: what the time
+    # went to, whatever the phase. Hours without a type are counted apart.
+    def work_types
+      self.class.by_work_type(entries)
+    end
+
+    def self.by_work_type(entries)
+      entries.group_by(&:work_type_key).map do |key, mine|
+        minutes = mine.sum(&:minutes)
+        billable = mine.select(&:billable?).sum(&:minutes)
+        { key:, label: mine.first.work_type_label, hours: (minutes / 60.0).round(2), billableHours: (billable / 60.0).round(2),
+          byPhase: TimeEntry::PHASES.index_with { |phase| (mine.select { _1.phase == phase }.sum(&:minutes) / 60.0).round(2) } }
+      end.sort_by { [ _1[:key] ? 0 : 1, -_1[:hours] ] }
+    end
+
     def version_json
       version && { number: version.number, label: version.label, createdAt: version.created_at.iso8601 }
     end
 
     def as_json(*)
-      { version: version_json, phases:, totals:, people: }
+      { version: version_json, phases:, totals:, people:, workTypes: work_types }
     end
 
     private

@@ -12,6 +12,7 @@ import { formatArea, t } from '@/lib/i18n'
 import { relativeTime } from '@/lib/relativeTime'
 import type { TeamBilling, TeamInvitation, TeamMap, TeamMember, TeamPageProps, TeamRole } from '@/types/teams'
 import { localeTag } from '@/lib/locale'
+import { WorkTypesCard } from '@/teams/WorkTypesCard'
 
 const dateFormat = new Intl.DateTimeFormat(localeTag(), { day: 'numeric', month: 'long', year: 'numeric' })
 const formatDate = (iso: string) => dateFormat.format(new Date(iso))
@@ -19,7 +20,7 @@ const dateTimeFormat = new Intl.DateTimeFormat(localeTag(), { day: 'numeric', mo
 const formatDateTime = (iso: string) => dateTimeFormat.format(new Date(iso))
 
 /** A team's page: members and roles, invitations, the team's maps, leaving. */
-export default function TeamShow({ team, colleague, members, maps, billing, invitations, maxNameLength }: TeamPageProps) {
+export default function TeamShow({ team, colleague, members, maps, billing, workTypes, invitations, maxNameLength }: TeamPageProps) {
   const admin = team.role === 'admin'
   const base = `/teams/${team.id}`
   const me = members.find((m) => m.you)
@@ -56,6 +57,7 @@ export default function TeamShow({ team, colleague, members, maps, billing, invi
       {admin && <Invite invitations={invitations ?? []} base={base} />}
       <Maps maps={maps} paid={Boolean(billing.payer)} />
       <BillingCard billing={billing} admin={admin} base={base} />
+      <WorkTypesCard base={base} admin={admin} workTypes={workTypes} />
       <DocumentThemeLink href={`${base}/charte`} team />
       {me && <Leave team={team} me={me} />}
       {admin && <DeleteTeam team={team} base={base} />}

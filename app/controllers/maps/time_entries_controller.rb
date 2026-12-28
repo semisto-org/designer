@@ -27,7 +27,7 @@ module Maps
         canUse: usable, canUpgrade: @map.billing_user == Current.user
       }
       return render(inertia: "maps/time_entries/index", props:) unless usable
-      entries = @map.time_entries.includes(:user).order(worked_on: :desc, id: :desc).to_a
+      entries = @map.time_entries.includes(:user, :team_work_type).order(worked_on: :desc, id: :desc).to_a
       expenses = load_expenses
       invoices = @map.project_invoices.includes(:user, document_attachment: :blob).chronological.to_a
       render inertia: "maps/time_entries/index", props: props.merge(

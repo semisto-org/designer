@@ -17,7 +17,7 @@ class TimeEntry
     end
 
     def scope
-      entries = user.time_entries.not_invoiced.where(bill_to:).includes(:map)
+      entries = user.time_entries.not_invoiced.where(bill_to:).includes(:map, :team_work_type)
       entries = entries.where(worked_on: from..) if from
       entries = entries.where(worked_on: ..to) if to
       entries.chronological
@@ -34,6 +34,7 @@ class TimeEntry
           offer: TimeEntry::Envelopes.accepted_version(map)&.label,
           minutes: lines.sum(&:minutes), km: lines.sum { _1.trip_km.to_f }.round(1),
           phases: lines.group_by(&:phase).sort_by { TimeEntry::PHASES.index(_1.first) }.map { |phase, mine| { phase:, minutes: mine.sum(&:minutes) } },
+          workTypes: lines.select(&:work_type_key).group_by(&:work_type_key).map { |key, mine| { key:, label: mine.first.work_type_label, minutes: mine.sum(&:minutes) } },
           entries: lines.map(&:as_json)
         }
       end.sort_by { _1[:name].downcase }

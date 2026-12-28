@@ -1,0 +1,37 @@
+fr:
+  team_work_types:
+    title: "Types de travail"
+    intro: "Quand on note des heures sur une carte de l’équipe, on dit ce qu’elles ont servi à faire. Les huit types de base sont communs à toutes les équipes ; ajoute ceux qui manquent à la tienne."
+    base: "De base"
+    team: "De l’équipe"
+    none_yet: "Pas encore de type propre à l’équipe."
+    add_label: "Nouveau type"
+    add_placeholder: "Animation, Formation, Administration…"
+    add: "Ajouter"
+    added: "« %{name} » est ajouté aux types de l’équipe."
+    rename: "Renommer"
+    rename_label: "Nom du type"
+    save: "Enregistrer"
+    cancel: "Annuler"
+    saved: "Type renommé."
+    archive: "Archiver"
+    archived: "« %{name} » n’est plus proposé. Les heures qui le portent le gardent."
+    restore: "Proposer à nouveau"
+    restored: "« %{name} » est de nouveau proposé."
+    archived_badge: "Archivé"
+    hours: "%{hours} notées"
+    admins_only: "Seuls les admins de l’équipe ajoutent ou archivent un type."
+    error: "Ça n’a pas pu être enregistré. Réessaie dans un instant."
+  activerecord:
+    models:
+      work_type: "Type de travail"
+    attributes:
+      work_type:
+        name: "Le nom"
+    errors:
+      models:
+        work_type:
+          attributes:
+            name:
+              base_type: "existe déjà parmi les types de base"
+          too_many: "Une équipe peut avoir au plus %{count} types de travail."

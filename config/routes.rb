@@ -690,6 +690,8 @@ Rails.application.routes.draw do
       resources :memberships, only: %i[update destroy] do
         patch :hours, on: :member
       end
+      # « Types de travail » of the team's noted hours (admins add, rename, archive).
+      resources :work_types, only: %i[create update]
       # « Forfait de l'équipe »: an admin's plan pays for every team map.
       resource :billing, only: %i[update destroy]
       # « Collègue IA »: the team's AI colleague, her settings and the maps

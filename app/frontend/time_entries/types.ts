@@ -10,6 +10,9 @@ export type TimeEntry = {
   workedOn: string
   minutes: number
   phase: Phase
+  /** « Type de travail »: a shared key (« communication ») or a team's own (« team:12 »); null when not given. */
+  workType: string | null
+  workTypeLabel: string | null
   billable: boolean
   nonBillableReason: Reason | null
   note: string | null
@@ -31,7 +34,13 @@ export type ProjectChoice = {
   defaultPhase: Phase
   billTo: string | null
   usualTrip: { km: number; from: string | null; to: string | null } | null
+  /** The types offered on this project: the shared five, then its team's own. */
+  workTypes: WorkTypeChoice[]
 }
+
+export type WorkTypeChoice = { key: string; label: string; team: boolean }
+
+export type WorkTypeTotal = { key: string | null; label: string | null; hours: number; billableHours: number; byPhase: Record<Phase, number> }
 
 export type Catalog = { phases: Phase[]; reasons: Reason[]; stepMinutes: number }
 
@@ -56,6 +65,7 @@ export type Envelopes = {
   phases: PhaseEnvelope[]
   totals: { hours: number; billableHours: number; nonBillableHours: number; km: number; envelopeHours: number | null; envelopeKm: number | null }
   people: { userId: number; name: string; hours: number; billableHours: number; km: number; trips: number; byPhase: Record<Phase, number> }[]
+  workTypes: WorkTypeTotal[]
 }
 
 export type ExpenseCategory = 'plants' | 'mulch' | 'protections' | 'amendments' | 'small_material' | 'analysis' | 'rental' | 'other'

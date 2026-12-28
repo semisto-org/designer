@@ -23,6 +23,8 @@ class Organization < ApplicationRecord
   has_many :team_channels, dependent: :destroy
   # The sections of the team board's columns (BoardSection).
   has_many :board_sections, dependent: :delete_all
+  # « Types de travail » of the team's noted hours, besides the shared ones.
+  has_many :work_types, dependent: :delete_all
   has_many :offer_templates, as: :owner, dependent: :destroy
   has_one :request_form, as: :owner, dependent: :destroy
   has_one :form_inbox, dependent: :destroy

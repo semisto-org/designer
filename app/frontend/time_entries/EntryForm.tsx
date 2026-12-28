@@ -9,7 +9,7 @@ import { toast } from '@/components/ui/toast'
 import { api, ApiError } from '@/lib/api'
 import { formatNumber, t } from '@/lib/i18n'
 import { durationInput, formatDuration, formatHours, parseDuration } from './format'
-import type { Catalog, Phase, ProjectChoice, Reason, TimeEntry } from './types'
+import type { Catalog, Phase, ProjectChoice, Reason, TimeEntry, WorkTypeChoice } from './types'
 
 type Props = {
   /** The projects to choose from; one only on a project's own page. */
@@ -42,6 +42,7 @@ export function EntryForm({ projects, catalog, billToSuggestions, today, entry, 
   const [workedOn, setWorkedOn] = useState(entry?.workedOn ?? today)
   const [duration, setDuration] = useState(entry ? durationInput(entry.minutes) : '')
   const [phase, setPhase] = useState<Phase>(entry?.phase ?? project?.defaultPhase ?? 'commercial')
+  const [workType, setWorkType] = useState(entry?.workType ?? '')
   const [billable, setBillable] = useState(entry?.billable ?? true)
   const [reason, setReason] = useState<Reason | null>(entry?.nonBillableReason ?? null)
   const [note, setNote] = useState(entry?.note ?? '')
@@ -59,6 +60,7 @@ export function EntryForm({ projects, catalog, billToSuggestions, today, entry, 
   function pickProject(next: number) {
     setMapId(next)
     const chosen = projects.find((p) => p.id === next)
+    if (chosen && workType && !chosen.workTypes.some((w) => w.key === workType)) setWorkType('')
     if (!chosen || entry) return
     setPhase(chosen.defaultPhase)
     setBillTo(chosen.billTo ?? '')
@@ -79,7 +81,7 @@ export function EntryForm({ projects, catalog, billToSuggestions, today, entry, 
     setSaving(true)
     const body = {
       time_entry: {
-        map_id: project.id, worked_on: workedOn, minutes, phase, billable,
+        map_id: project.id, worked_on: workedOn, minutes, phase, work_type: workType || null, billable,
         non_billable_reason: billable ? null : reason ?? 'other', note, bill_to: billTo,
         trip_km: trip && km ? Number(km.replace(',', '.')) : null,
         trip_from: trip ? from : null, trip_to: trip ? to : null,
@@ -126,11 +128,16 @@ export function EntryForm({ projects, catalog, billToSuggestions, today, entry, 
         </Field>
       </div>
 
-      {projects.length > 1 && (
-        <Field label={t('time_entries.form.phase')} error={errors.phase} hint={phase === 'commercial' ? t('time_entries.phase_hints.commercial') : undefined}>
-          <PhaseSelect value={phase} onChange={setPhase} phases={catalog.phases} />
+      <div className="grid gap-3 sm:grid-cols-2">
+        {projects.length > 1 && (
+          <Field label={t('time_entries.form.phase')} error={errors.phase} hint={phase === 'commercial' ? t('time_entries.phase_hints.commercial') : undefined}>
+            <PhaseSelect value={phase} onChange={setPhase} phases={catalog.phases} />
+          </Field>
+        )}
+        <Field label={t('time_entries.form.work_type')} error={errors.work_type} hint={t('time_entries.form.work_type_hint')}>
+          <WorkTypeSelect value={workType} onChange={setWorkType} choices={project?.workTypes ?? []} entry={entry} />
         </Field>
-      )}
+      </div>
 
       <Field label={t('time_entries.form.note')} error={errors.note}>
         <Textarea rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder={t('time_entries.form.note_placeholder')} maxLength={1000} />
@@ -197,6 +204,28 @@ function PhaseSelect({ value, onChange, phases }: { value: Phase; onChange: (pha
   return (
     <Select value={value} onChange={(e) => onChange(e.target.value as Phase)}>
       {phases.map((p) => <option key={p} value={p}>{t(`time_entries.phases.${p}`)}</option>)}
+    </Select>
+  )
+}
+
+/**
+ * « Type de travail »: the shared five, then the team's own (grouped), and
+ * « Pas précisé ». An entry keeps a type its team archived since.
+ */
+function WorkTypeSelect({ value, onChange, choices, entry }: { value: string; onChange: (key: string) => void; choices: WorkTypeChoice[]; entry?: TimeEntry }) {
+  const shared = choices.filter((c) => !c.team)
+  const team = choices.filter((c) => c.team)
+  const kept = entry?.workType && entry.workTypeLabel && !choices.some((c) => c.key === entry.workType) ? entry : null
+  return (
+    <Select value={value} onChange={(e) => onChange(e.target.value)}>
+      <option value="">{t('time_entries.form.work_type_none')}</option>
+      {shared.map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}
+      {team.length > 0 && (
+        <optgroup label={t('team_work_types.team')}>
+          {team.map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}
+        </optgroup>
+      )}
+      {kept && <option value={kept.workType ?? ''}>{kept.workTypeLabel}</option>}
     </Select>
   )
 }
