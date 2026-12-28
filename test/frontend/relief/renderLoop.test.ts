@@ -111,3 +111,20 @@ test('stop cancels the pending image', () => {
   assert.equal(loop.frames, 0)
   assert.equal(screen.waiting, 0)
 })
+
+test('tells an image where only the cars moved from one where the scene changed', () => {
+  const screen = display()
+  const seen: boolean[] = []
+  const loop = new RenderLoop((changed) => { seen.push(changed); return false }, screen.clock)
+  loop.invalidate()
+  screen.run(4)
+  loop.refresh()
+  screen.run(4)
+  loop.refresh()
+  loop.invalidate()
+  loop.refresh()
+  screen.run(4)
+  loop.refresh()
+  screen.run(4)
+  assert.deepEqual(seen, [true, false, true, false])
+})

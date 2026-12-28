@@ -111,19 +111,21 @@ test('a plant drawn branch by branch hides its simple shape and still answers th
   layer.setYear(30)
   assert.equal(state!.year, 30)
   const crown = layer.group.children.at(-2) as THREE.InstancedMesh
-  const scaleOf = (slot: number) => crown.instanceMatrix.array[slot * 16]
-  const shown = [scaleOf(0), scaleOf(1)]
+  // Where the crowns drawn stand: the second plant is 30 m further east.
+  const drawnAt = () => Array.from({ length: crown.count }, (_, slot) => crown.instanceMatrix.array[slot * 16 + 12])
+  const [first, second] = drawnAt()
+  assert.equal(second - first, 30)
   hide(Uint8Array.of(1, 0))
-  assert.deepEqual([scaleOf(0), scaleOf(1)], [0, shown[1]])
+  assert.deepEqual(drawnAt(), [second])
   layer.group.updateMatrixWorld(true)
   const ray = new THREE.Raycaster(new THREE.Vector3(0, 8, 60), new THREE.Vector3(0, 0, -1))
   assert.equal(layer.pick(ray), 0)
   // Picking leaves what is drawn alone, and another year keeps it hidden.
-  assert.equal(scaleOf(0), 0)
+  assert.deepEqual(drawnAt(), [second])
   layer.setYear(10)
-  assert.equal(scaleOf(0), 0)
+  assert.deepEqual(drawnAt(), [second])
   hide(Uint8Array.of(0, 0))
-  assert.notEqual(scaleOf(0), 0)
+  assert.deepEqual(drawnAt(), [first, second])
 })
 
 test('an espalier up close is flat across its wires and turned along them; a free tree is round', () => {
