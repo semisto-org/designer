@@ -45,6 +45,9 @@ import { aerialStore } from '@/drone/store'
 import type { DroneStatus } from '@/relief/droneGround'
 import type { AerialView } from '@/types/drone'
 import type { AddPage } from '@/relief/panel/AddSheet'
+import { NamesLayer } from '@/relief/NamesLayer'
+import { toggled } from '@/map/selection/move'
+import { featureName } from '@/map/earthworks/model'
 import { Dock } from '@/relief/panel/Dock'
 import { ExploreCard, PlacingPill } from '@/relief/panel/ExploreCard'
 import { kindsDrawn, rainPhase, sunDayOfSeason, sunPath, type PanelTab } from '@/relief/panel/logic'
@@ -232,6 +235,7 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
   const [walk, setWalk] = useState<WalkMode>('off')
   const [plantCount, setPlantCount] = useState(0)
   const [plantsView, setPlantsView] = useState(() => ({ on: true, strataColors: false, dots: readChoice(PLANT_DOTS_KEY), detail: readChoice(PLANT_DETAIL_KEY) }))
+  const [namesOn, setNamesOn] = useState(readNames)
   const [plantInfo, setPlantInfo] = useState<PlantInfo | null>(null)
   // The building clicked (its roof card), and the map's features as edited here.
   const [roofPick, setRoofPick] = useState<BuildingPick | null>(null)
@@ -320,7 +324,7 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
     setProbe(null)
     setPlantInfo(null)
     setRoofPick(null)
-    if (request.step === 'choose') putToolsDown()
+    if (request.step !== 'sheet') putToolsDown()
     if (isCompact()) setPanelOpen(false)
   }
 
@@ -333,9 +337,18 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
     if (view && !view.features) updateView({ features: true })
   }
 
+  /** On foot or at the wheel, nothing is arranged. */
+  function dropGroup() {
+    if (studioRequest?.step === 'group') setStudioRequest(null)
+  }
+
   /** The elements changed from their sheet: the 3D follows, plants and hedges with it. */
   function elementsChanged(list: MapFeature[], touched: MapFeature[]) {
     keepElements(list)
+    if (heldScene.current) {
+      heldScene.current.push(...touched)
+      return
+    }
     controller.current?.setFeatures(shownOf(list))
     const c = controller.current
     if (c) setDesignCount(c.designs.length + c.strips.length + c.tanks.length)
@@ -352,11 +365,25 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
     const gone = featureList.current.filter((f) => ids.includes(f.properties.id))
     elementsChanged(featureList.current.filter((f) => !ids.includes(f.properties.id)), gone)
     // A plant taken back leaves the 3D at once, without waiting for the server's list.
+    if (!heldScene.current) growPlants(growingPlants)
+  }
+
+  /** Several elements saved one after the other: the 3D is redrawn once, after the last. */
+  const heldScene = useRef<MapFeature[] | null>(null)
+  function holdScene(on: boolean) {
+    const touched = heldScene.current
+    heldScene.current = on ? touched ?? [] : null
+    if (on || !touched?.length) return
+    elementsChanged(featureList.current, touched)
     growPlants(growingPlants)
   }
 
+  // Several plants moved together ask once, after the last one.
+  const plantsReload = useRef(0)
+  useEffect(() => () => window.clearTimeout(plantsReload.current), [])
   function reloadPlants() {
-    router.reload({ only: ['growingPlants', 'features'] })
+    window.clearTimeout(plantsReload.current)
+    plantsReload.current = window.setTimeout(() => router.reload({ only: ['growingPlants', 'features'] }), 200)
     scheduleReload(map.id)
   }
 
@@ -952,6 +979,18 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
     }
   }
 
+  /** The element of the map under the pointer: a plant, a building, then what is drawn on the ground. */
+  function elementUnder(event: { clientX: number; clientY: number; pointerType?: string }): number | null {
+    const c = controller.current
+    const plant = c?.plantAt(event)
+    if (hasSheet(plant?.sheetId ?? null)) return plant?.sheetId ?? null
+    const building = c?.buildingAt(event)
+    const drawnId = building?.featureId ?? building?.drawnId ?? null
+    if (hasSheet(drawnId)) return drawnId
+    const under = c?.elementsAt(event)
+    return under?.near[0] ?? surfaceToOpen(under?.around ?? [], featureList.current)
+  }
+
   // ---- Probe: a click (not a drag) on the terrain; while placing the Niva, sets it down.
   async function onPointerUp(event: React.PointerEvent) {
     const start = pointer.current
@@ -990,6 +1029,13 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
       controller.current.placeWalker(event)
       setProbe(null)
       setPlantInfo(null)
+      return
+    }
+    // Shift+click picks several, as on the map.
+    if (event.shiftKey && canEdit && !walking && !presenting) {
+      const id = elementUnder(event)
+      const open = studioRequest?.step === 'sheet' ? studioRequest.id : null
+      if (id != null) askStudio({ step: 'group', ids: toggled([], id, open), lasso: false })
       return
     }
     // A plant first: it stands in front of the ground.
@@ -1436,6 +1482,7 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
           aerialViews={aerialViews} droneStatus={droneStatus} terrain={terrain} zRange={zRange} landcoverClasses={landcoverClasses}
           previews={previews} dronePreview={dronePreview}
           buildings={buildings} roads={roads} onCars={(on) => controller.current?.setCars(on, on)}
+          names={namesOn} onNames={chooseNames}
           drawn={drawn} plants={plantsView} plantCount={plantCount} plantsAt={plantsAt} patches={growingPlants.patches.length > 0} updatePlants={updatePlantsView}
         />
       )
@@ -1475,6 +1522,24 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
       )
       foot = <PlayFoot running={nightRunning} play={t('relief.page.night.play')} onToggle={() => { if (!nightOn) lightNight(); toggleNight() }} />
     }
+  }
+
+  // A new object each time what stands in the 3D changes: the names are read again.
+  const namesYear = Math.round(growth.shown)
+  const namesVersion = useMemo(() => ({ elements, growingPlants, namesYear, sceneView, plantsView, heights: view?.exaggeration }), [elements, growingPlants, namesYear, sceneView, plantsView, view?.exaggeration])
+
+  function chooseNames(on: boolean) {
+    setNamesOn(on)
+    writeChoice(NAMES_KEY, on)
+  }
+
+  /** A plant by its species, unless someone named it; anything else by its name or its kind. */
+  function nameOf(id: number): { text: string; own: boolean } | null {
+    const feature = elements.find((f) => f.properties.id === id)
+    if (!feature || feature.properties.kind === 'measure') return null
+    const own = !!feature.properties.name?.trim()
+    const plant = feature.properties.kind === 'plant' ? growingPlants.plants.find((p) => p.id === id) : null
+    return { text: (own ? null : plant?.name) ?? featureName(feature), own }
   }
 
   const shell: PanelShellProps = {
@@ -1518,6 +1583,8 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
         }}
         onPointerMove={onPointerMove}
       />
+
+      {ready && namesOn && <NamesLayer controller={controller} nameOf={nameOf} version={namesVersion} />}
 
       {loadingLabel && (
         <div className="pointer-events-none absolute inset-x-0 top-1/2 z-10 flex -translate-y-1/2 justify-center px-6">
@@ -1616,6 +1683,8 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
             onRequest={askStudio}
             onDrawing={putToolsDown}
             onBusy={setStudioBusy}
+            pick={elementUnder}
+            onSeveral={holdScene}
             onMovePlant={movePlant}
             onGround={() => { setStudioRequest(null); setProbe(groundUnder.current) }}
             onPlant={choosePlant}
@@ -1724,7 +1793,7 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
           'top-26 sm:top-3',
           presenting && presentSettings && 'max-sm:hidden',
           // On a phone the settings and the sheets take the room.
-          !presenting && ((panelOpen && !exploring) || sheetOpen || inScene) && 'max-sm:hidden',
+          !presenting && ((panelOpen && !exploring) || sheetOpen || studioBusy || inScene) && 'max-sm:hidden',
         )}>
           {canEdit && !presenting && !phone && !sheetOpen && (
             <Button
@@ -1745,8 +1814,10 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
             <Dock
               walking={walk !== 'off'} driving={nivaActive}
               onReset={() => { parkNiva(); controller.current?.resetView() }} onTop={() => { parkNiva(); controller.current?.topView() }}
-              onWalk={() => { putToolsDown(); if (walk === 'off') { parkNiva(); controller.current?.toggleWalk() } }}
-              onDrive={() => { putToolsDown(); if (nivaActive) leaveNiva(); else controller.current?.toggleNiva() }}
+              onWalk={() => { putToolsDown(); dropGroup(); if (walk === 'off') { parkNiva(); controller.current?.toggleWalk() } }}
+              onDrive={() => { putToolsDown(); dropGroup(); if (nivaActive) leaveNiva(); else controller.current?.toggleNiva() }}
+              onGroup={canEdit ? () => { parkNiva(); askStudio({ step: 'group', ids: [], lasso: true }) } : undefined}
+              onMeasure={() => { parkNiva(); askStudio({ step: 'measure' }) }}
             />
           )}
         </div>
@@ -1884,6 +1955,11 @@ function ProbeCard({ probe, sunTime, coldTime, surfaces, onSheet, onClose }: {
 const PLANT_DOTS_KEY = 'relief.plant_dots'
 /** The plants near the eye with their branches and leaves: an old computer keeps its choice. */
 const PLANT_DETAIL_KEY = 'relief.plant_detail'
+/** Names over the relief: off until one asks for them. */
+const NAMES_KEY = 'relief.names'
+function readNames(): boolean {
+  try { return window.localStorage.getItem(NAMES_KEY) === 'on' } catch { return false }
+}
 function readChoice(key: string): boolean {
   try { return window.localStorage.getItem(key) !== 'off' } catch { return true }
 }

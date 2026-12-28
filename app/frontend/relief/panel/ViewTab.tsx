@@ -41,7 +41,7 @@ const metres = (value: number) => `${formatNumber(value, value % 1 ? 1 : 0)} m`
 export const heightsLabel = (value: number) => `×${formatNumber(value, value % 1 ? 1 : 0)}`
 
 /** « Vue »: how the ground is painted, what it tells, and what stands on it. */
-export function ViewTab({ view, update, onGround, aerialViews, droneStatus, terrain, zRange, landcoverClasses, previews, dronePreview, buildings, roads, onCars, drawn, plants, plantCount, plantsAt, patches, updatePlants }: {
+export function ViewTab({ view, update, onGround, aerialViews, droneStatus, terrain, zRange, landcoverClasses, previews, dronePreview, buildings, roads, onCars, names, onNames, drawn, plants, plantCount, plantsAt, patches, updatePlants }: {
   view: ViewState
   update: (patch: Partial<ViewState>) => void
   onGround: (base: BaseLayer, droneViewId?: number) => void
@@ -59,6 +59,9 @@ export function ViewTab({ view, update, onGround, aerialViews, droneStatus, terr
   drawn: Array<[string, number]>
   plants: PlantsView
   plantCount: number
+  /** The names of plants and elements over the relief. */
+  names: boolean
+  onNames: (on: boolean) => void
   /** « An 15, en été ». */
   plantsAt: string
   patches: boolean
@@ -148,6 +151,9 @@ export function ViewTab({ view, update, onGround, aerialViews, droneStatus, terr
               ? t('relief_panel.drawn.summary', { count: drawnTotal, kinds: drawn.slice(0, 3).map(([kind]) => t(`editor.kinds.${kind}`)).join(', ') })
               : t('relief_panel.drawn.none')}
           />
+          {(plantCount > 0 || drawnTotal > 0) && (
+            <LayerRow on={names} onToggle={onNames} name={t('relief_panel.names.name')} summary={names ? t('relief_panel.names.summary') : t('relief_panel.hidden.m')} />
+          )}
           {around.length > 0 && (
             <LayerRow
               {...layer('around')} on={aroundOn.length > 0} name={t('relief_panel.around.name')}

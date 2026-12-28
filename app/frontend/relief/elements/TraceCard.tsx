@@ -10,6 +10,7 @@ import { formatArea, formatLength, t, translations } from '@/lib/i18n'
 import type { ShapeState } from '@/relief/controller'
 import type { WaterSketch } from '@/relief/waterTool'
 import type { ElementForm, ElementSpec } from '@/types/drawing'
+import type { MeasureMode } from './MeasureCard'
 
 /** The drawing under way. `follow`: along the contour, null when the element does not ask for it. */
 export type Trace = {
@@ -21,6 +22,8 @@ export type Trace = {
   follow: boolean | null
   /** The side it faces, degrees from north; null for what has no front. */
   heading: number | null
+  /** « Mesurer »: nothing is placed, its own card shows (MeasureCard). */
+  measure?: MeasureMode
   state: ShapeState | null
   contour: WaterSketch | null
 }

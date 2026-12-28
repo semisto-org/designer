@@ -1,6 +1,26 @@
 # Any element of the library, drawn and set in the 3D view (app/frontend/relief/elements).
 fr:
   relief:
+    group:
+      title: "Plusieurs éléments"
+      lasso_hint: "Entoure les éléments à la souris. Un clic en ajoute ou en retire un."
+      lasso_hint_touch: "Entoure les éléments du doigt. Un toucher en ajoute ou en retire un, deux doigts bougent la vue."
+      click_hint: "Clique sur un élément pour l'ajouter ou le retirer. La souris fait tourner la vue."
+      click_hint_touch: "Touche un élément pour l'ajouter ou le retirer. Un doigt fait tourner la vue."
+      move_hint: "Fais glisser le groupe, ou clique là où le poser. Entrée enregistre, Échap annule."
+      move_hint_touch: "Fais glisser le groupe du doigt, ou touche l'endroit où le poser."
+      delete: "Supprimer"
+      moved:
+        one: "Un élément déplacé."
+        other: "%{count} éléments déplacés."
+    measure:
+      flat: "À plat"
+      along: "Sur le terrain"
+      rise: "Dénivelé"
+      slope: "Pente moyenne de %{slope} % entre les deux bouts."
+      hint_distance: "Clique point par point sur le terrain, double-clique pour terminer."
+      hint_area: "Clique le contour sur le terrain, reviens au premier point pour fermer."
+      done: "Fais glisser un point pour corriger. Avant de creuser ou de planter, vérifie sur place avec un mètre ruban."
     elements:
       add: "Ajouter un élément"
       add_intro: "Choisis un élément de la bibliothèque et pose-le sur le terrain. Touche ensuite n'importe quel élément pour le régler, le déplacer ou le retirer."

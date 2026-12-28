@@ -173,12 +173,17 @@ nl:
       heights: "Hoogten %{value}"
       heights_off: "De oorspronkelijke hoogten herstellen"
       xray_off: "De röntgenzicht verlaten"
+    names:
+      name: "De namen"
+      summary: "Op de planten en de elementen"
     dock:
       label: "Rondbewegen in de weergave"
       reset: "Centreren"
       top: "Van boven"
       walk: "Te voet"
       drive: "Met de Niva"
+      group: "Meerdere kiezen"
+      measure: "Meten"
     explore:
       walk: "Te voet in je tuin"
       drive: "Aan het stuur van de Niva"

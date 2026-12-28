@@ -173,12 +173,17 @@ fr:
       heights: "Hauteurs %{value}"
       heights_off: "Remettre les hauteurs d'origine"
       xray_off: "Quitter la vue radiographie"
+    names:
+      name: "Les noms"
+      summary: "Sur les plantes et les éléments"
     dock:
       label: "Se déplacer dans la vue"
       reset: "Recentrer"
       top: "D'en haut"
       walk: "À pied"
       drive: "En Niva"
+      group: "Choisir plusieurs"
+      measure: "Mesurer"
     explore:
       walk: "À pied dans ton jardin"
       drive: "Au volant de la Niva"
