@@ -27,6 +27,7 @@
 
 import * as THREE from 'three'
 import { foliageOf, graftTrunk, plantHeading, plantShape, seasonLook, sizeAt, sizeJitter, todaysSeasonMonth, trunkRadius, type CrownLook, type PlantStrata, type ScenePlant } from './growth.ts'
+import { gatherInstances } from './instances.ts'
 import { barkColor, densityOf, flowerColor, fruitColor, type LeafTexture } from './plantLook.ts'
 import { blend, leafPaint, NATURAL_GREENS, shadePaint, STRAW, TWIGS } from './plantPaint.ts'
 import type { LivingPlants } from './livingPlants.ts'
@@ -187,9 +188,10 @@ export class PlantLayer {
   private shade: Float32Array | null = null
   private frame = { x0: 0, z0: 0, zBase: 0, exaggeration: 1 }
   private living: LivingPlants | null
-  /** Per plant: 1 when the living plants draw it, and per mesh its instances as if none were hidden. */
+  /** Per plant: 1 when the living plants draw it; per mesh, every instance (place and colour) as if none were hidden. */
   private hidden: Uint8Array
   private matrices = new Map<Shape, Float32Array>()
+  private paints = new Map<Shape, Float32Array>()
 
   /**
    * `ghost`: drawn see-through, for a plant that is not on the map yet (an
@@ -217,11 +219,13 @@ export class PlantLayer {
       }
       const mesh = new THREE.InstancedMesh(shapeGeometry(shape), material, counts[shape])
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
+      mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(counts[shape] * 3), 3)
       // The bounding sphere changes with every year: never culled.
       mesh.frustumCulled = false
       this.meshes.set(shape, mesh)
       this.owners.set(shape, new Int32Array(counts[shape]))
       this.matrices.set(shape, new Float32Array(counts[shape] * 16))
+      this.paints.set(shape, new Float32Array(counts[shape] * 3))
       this.group.add(mesh)
     }
     plants.forEach((_, index) => {
@@ -246,15 +250,21 @@ export class PlantLayer {
     this.showShapes()
   }
 
-  /** The instances on the GPU: the plants at their size, those drawn elsewhere left out. */
+  /**
+   * The instances on the GPU: the plants at their size, side by side. Those
+   * drawn elsewhere, not planted yet or without this shape in the month shown
+   * are left out for good: an instance scaled to nothing still costs every
+   * one of its vertices, and most flowers and crowns are absent at once.
+   */
   private showShapes() {
     for (const [shape, mesh] of this.meshes) {
-      const out = mesh.instanceMatrix.array as Float32Array
-      out.set(this.matrices.get(shape)!)
-      this.owners.get(shape)!.forEach((plant, slot) => {
-        if (this.hidden[plant]) out.fill(0, slot * 16, slot * 16 + 16)
-      })
+      const count = gatherInstances(
+        this.matrices.get(shape)!, this.paints.get(shape)!, this.owners.get(shape)!, this.hidden,
+        mesh.instanceMatrix.array as Float32Array, mesh.instanceColor!.array as Float32Array,
+      )
+      mesh.count = count
       mesh.instanceMatrix.needsUpdate = true
+      mesh.instanceColor!.needsUpdate = true
     }
   }
 
@@ -281,10 +291,10 @@ export class PlantLayer {
           if (shape === 'dome' || shape === 'column') blend(color, shape === 'dome' ? STRAW : TWIGS, 1 - season.leaf)
         }
         shadePaint(color, this.shade?.[index] ?? 0)
-        this.meshes.get(shape)!.setColorAt(slot, color)
+        color.toArray(this.paints.get(shape)!, slot * 3)
       }
     })
-    for (const mesh of this.meshes.values()) if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true
+    this.showShapes()
     this.tellLiving()
   }
 
@@ -404,15 +414,19 @@ export class PlantLayer {
   /** The plant (index in `plants`) a ray hits first, or null. */
   pick(raycaster: THREE.Raycaster): number | null {
     // Every plant answers by its simple shape, whichever way it is drawn.
-    const shown = new Map<THREE.InstancedMesh, THREE.InstancedBufferAttribute['array']>()
+    const shown = new Map<THREE.InstancedMesh, { array: THREE.InstancedBufferAttribute['array']; count: number }>()
     for (const [shape, mesh] of this.meshes) {
-      shown.set(mesh, mesh.instanceMatrix.array)
+      shown.set(mesh, { array: mesh.instanceMatrix.array, count: mesh.count })
       mesh.instanceMatrix.array = this.matrices.get(shape)!
+      mesh.count = this.owners.get(shape)!.length
       // Three.js keeps the sphere of the first ray: the plants have grown since.
       mesh.boundingSphere = null
     }
     const hit = raycaster.intersectObjects([...this.meshes.values()], false)[0]
-    for (const [mesh, array] of shown) mesh.instanceMatrix.array = array
+    for (const [mesh, { array, count }] of shown) {
+      mesh.instanceMatrix.array = array
+      mesh.count = count
+    }
     if (!hit || hit.instanceId == null) return null
     for (const [shape, mesh] of this.meshes) if (mesh === hit.object) return this.owners.get(shape)![hit.instanceId] ?? null
     return null

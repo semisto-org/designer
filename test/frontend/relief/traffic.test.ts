@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { toLngLat, toMercator, type GridMeta } from '../../../app/frontend/relief/grid.ts'
 import { layRoads, type RoadData } from '../../../app/frontend/relief/roads.ts'
-import { laneOffset, MAX_CARS, meets, plan, poseAt, Traffic } from '../../../app/frontend/relief/traffic.ts'
+import { drivable, laneOffset, MAX_CARS, meets, plan, poseAt, Traffic } from '../../../app/frontend/relief/traffic.ts'
 
 const [west, north] = toMercator(4.9, 50.34)
 const meta: GridMeta = { west, north, step: 1 / Math.cos((50.34 * Math.PI) / 180), cols: 301, rows: 301, cellSizeM: 1 }
@@ -70,4 +70,10 @@ test('a narrow lane is driven in its middle', () => {
   assert.equal(laneOffset(1.1, false), 0)
   assert.equal(laneOffset(3, true), 0)
   assert.equal(laneOffset(3, false), 1.5)
+})
+
+test('a path with a point out of place gives no car to drive', () => {
+  const line = Array.from({ length: 10 }, (_, i) => ({ x: i * 10, y: i === 4 ? Number.NaN : 0 }))
+  assert.equal(drivable(plan(line, line.map(() => 15))), false)
+  assert.equal(drivable(plan([{ x: 0, y: 0 }, { x: 100, y: 0 }], [15, 15])), true)
 })

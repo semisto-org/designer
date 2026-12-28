@@ -104,10 +104,20 @@ export class ContactShade {
   }
 
   render(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera) {
+    this.expose(renderer, scene, camera)
+    this.finish(renderer, camera)
+  }
+
+  /** Draws the scene off screen: its light and its depth, before any shade. */
+  expose(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera): THREE.WebGLRenderTarget {
     this.fit(renderer.getDrawingBufferSize(new THREE.Vector2()))
     renderer.setRenderTarget(this.image)
     renderer.render(scene, camera)
+    return this.image
+  }
 
+  /** The shade of the image exposed, then both on screen. */
+  private finish(renderer: THREE.WebGLRenderer, camera: THREE.PerspectiveCamera) {
     const u = this.occlusion.uniforms
     u.cameraNear.value = camera.near
     u.cameraFar.value = camera.far
