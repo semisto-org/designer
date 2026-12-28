@@ -61,6 +61,8 @@ type Drawn = {
   capacity: number
   /** The choice it was last part of. */
   used: number
+  /** The plants on its instances, as last written; null when they must be written again. */
+  crowd: number[] | null
 }
 
 /** Where, what and when the layer's plants are (kept by PlantLayer). */
@@ -101,6 +103,9 @@ export class LivingPlants {
   private turn = 0
   private chosenAt = -Infinity
   private dirty = true
+  /** The plants themselves changed (size, colour, season), not just the eye's place: every instance is written again. */
+  private restated = true
+  private version = 0
   private view = new THREE.Matrix4()
   private seen = new THREE.Matrix4()
   private lastHeight = 0
@@ -121,6 +126,7 @@ export class LivingPlants {
     this.paints = plants.map(() => null)
     this.state = null
     this.waiting.clear()
+    this.restated = true
     this.dirty = true
   }
 
@@ -133,12 +139,14 @@ export class LivingPlants {
   set enabled(on: boolean) {
     if (on === this.on) return
     this.on = on
+    this.restated = true
     this.dirty = true
   }
 
   setDots(on: boolean) {
     this.dots = on
     this.paints.fill(null)
+    this.restated = true
     this.dirty = true
   }
 
@@ -146,6 +154,7 @@ export class LivingPlants {
   setState(state: LivingState) {
     const before = this.state
     this.state = state
+    this.restated = true
     this.dirty = true
     this.paints.fill(null)
     if (before && before.year === state.year && before.frame === state.frame) return
@@ -229,8 +238,23 @@ export class LivingPlants {
       if (crowd) crowd.push(i)
       else crowds.set(drawn, [i])
     }
-    for (const drawn of this.drawn.values()) drawn.mesh.visible = crowds.has(drawn)
-    for (const [drawn, crowd] of crowds) this.fill(drawn, crowd)
+    // The eye moved a little and every plant keeps its model: nothing to send
+    // to the GPU again, nor any shadow to draw.
+    let changed = this.restated
+    for (const drawn of this.drawn.values()) {
+      if (this.restated) drawn.crowd = null
+      if (drawn.mesh.visible === crowds.has(drawn)) continue
+      drawn.mesh.visible = !drawn.mesh.visible
+      changed = true
+    }
+    this.restated = false
+    for (const [drawn, crowd] of crowds) {
+      drawn.used = this.turn
+      if (drawn.crowd?.length === crowd.length && crowd.every((plant, slot) => plant === drawn.crowd![slot])) continue
+      this.fill(drawn, crowd)
+      changed = true
+    }
+    if (changed) this.version++
     this.hide(this.hidden)
     this.prune()
     if (this.waiting.size) this.schedule()
@@ -264,7 +288,7 @@ export class LivingPlants {
 
   /** Puts plants `crowd` on the instances of a mesh. */
   private fill(drawn: Drawn, crowd: number[]) {
-    drawn.used = this.turn
+    drawn.crowd = crowd
     if (crowd.length > drawn.capacity) this.grow(drawn, crowd.length)
     const { mesh, request: { spec } } = drawn
     const matrix = new THREE.Matrix4()
@@ -355,7 +379,7 @@ export class LivingPlants {
     geometry.setAttribute('aAnchor', new THREE.BufferAttribute(model.anchor, 3))
     geometry.setAttribute('aInfo', new THREE.BufferAttribute(model.info, 4))
     geometry.setIndex(new THREE.BufferAttribute(model.index, 1))
-    const drawn: Drawn = { mesh: null as unknown as THREE.InstancedMesh, request, capacity: 0, used: this.turn }
+    const drawn: Drawn = { mesh: null as unknown as THREE.InstancedMesh, request, capacity: 0, used: this.turn, crowd: null }
     this.grow(drawn, 1, geometry)
     return drawn
   }
@@ -405,7 +429,7 @@ export class LivingPlants {
 
   /** Grows each time other plants, or other models of them, are drawn. */
   get choices(): number {
-    return this.turn
+    return this.version
   }
 
   /** Whether every plant in sight has its model (the captures wait for it). */

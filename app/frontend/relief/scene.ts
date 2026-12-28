@@ -34,6 +34,8 @@ import { detailGovernor, LivingPlants, thisDevice } from './livingPlants.ts'
 import { BUDGETS } from './livingDetail.ts'
 import { hazeRange, lightQuality, QUALITY, shadowSquare, skyLight, type LightQuality, type Rgb, type SkyLight } from './atmosphere.ts'
 import { ContactShade } from './contactShade.ts'
+import { MotionSharpness } from './motionSharpness.ts'
+import { StillImage } from './stillImage.ts'
 import { fineAt, type FineGround } from './detail.ts'
 import { EarthCut } from './earthCut.ts'
 import { CarLayer } from './carModels.ts'
@@ -211,6 +213,10 @@ export class ReliefScene {
   /** What this machine draws: shadows, contact shade (atmosphere.ts). */
   quality: LightQuality = 'high'
   private contactShade: ContactShade | null = null
+  /** The scene without its cars, kept while only they move. */
+  private still = new StillImage()
+  private sharpness = new MotionSharpness()
+  private pixelRatio = Math.min(window.devicePixelRatio || 1, 2)
   /** Something that casts a shadow changed since the shadow map was drawn. */
   private shadowsStale = true
   private plantsDrawn = -1
@@ -337,7 +343,7 @@ export class ReliefScene {
     // No `preserveDrawingBuffer`: nothing reads this canvas back, and keeping
     // the buffer costs a full copy of the image at every frame.
     this.renderer = new THREE.WebGLRenderer({ antialias: true })
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
+    this.renderer.setPixelRatio(this.pixelRatio)
     this.renderer.outputColorSpace = THREE.SRGBColorSpace
     installToneCurve(this.renderer)
     this.renderer.shadowMap.type = THREE.PCFShadowMap
@@ -378,7 +384,7 @@ export class ReliefScene {
     this.buildParticles()
     this.resetView()
 
-    this.loop = new RenderLoop(() => this.frame())
+    this.loop = new RenderLoop((changed) => this.frame(changed))
     this.living.onReady = () => this.loop.invalidate()
     // Every public method that changes the scene asks for a new image, so a
     // new one cannot forget to; the reads below do not.
@@ -2439,7 +2445,7 @@ ${OVERLAY_MIX}`)
       const geometry = new THREE.BufferGeometry()
       geometry.setAttribute('position', new THREE.Float32BufferAttribute(points.flatMap((p) => [p.x - x0, p.y - g.zBase + 0.15, p.z - z0]), 3))
       const dots = new THREE.Points(geometry, new THREE.PointsMaterial({
-        color, size: size * this.renderer.getPixelRatio(), sizeAttenuation: false, map: this.discTexture, transparent: true, alphaTest: 0.05, depthTest: false, depthWrite: false, fog: false,
+        color, size: size * this.pixelRatio, sizeAttenuation: false, map: this.discTexture, transparent: true, alphaTest: 0.05, depthTest: false, depthWrite: false, fog: false,
       }))
       dots.renderOrder = order
       group.add(dots)
@@ -2555,12 +2561,20 @@ ${OVERLAY_MIX}`)
   }
 
   /** One image; true while the scene keeps moving by itself (damped camera, walk). */
-  private frame(): boolean {
+  private frame(changed: boolean): boolean {
+    if (!changed && this.cars) {
+      this.still.pass(this.renderer, this.scene, this.camera, this.cars.group, this.contactShade)
+      return false
+    }
+    this.still.forget()
     const now = performance.now()
-    const dt = Math.min(0.1, (now - this.lastFrame) / 1000)
+    const since = now - this.lastFrame
+    const dt = Math.min(0.1, since / 1000)
     this.lastFrame = now
     this.onFrame?.()
     let moving = false
+    // The camera glides to its stop in the same time on every machine, not in the same number of images.
+    this.controls.dampingFactor = 1 - 0.95 ** ((this.wasMoving ? Math.min(1000, since) : 16) * 0.06)
     if (this.walk) {
       this.updateWalk(dt)
       moving = true
@@ -2582,7 +2596,9 @@ ${OVERLAY_MIX}`)
       }
       this.settleCamera()
     }
-    const owed = this.plantsOn && this.living.update(this.camera, this.renderer.domElement.clientHeight, now, this.wasMoving)
+    const owed = this.plantsOn && this.living.update(this.camera, this.renderer.domElement.clientHeight, now, this.wasMoving && this.sharpness.spent)
+    const ratio = this.pixelRatio * this.sharpness.frame(moving, now, this.wasMoving ? since : null)
+    if (ratio !== this.renderer.getPixelRatio()) this.renderer.setPixelRatio(ratio)
     this.wasMoving = moving
     // A machine found too slow for the detailed plants also drops the contact shade.
     if (this.quality === 'high' && detailGovernor().budget < BUDGETS[1]) this.setQuality('medium')
@@ -2590,7 +2606,7 @@ ${OVERLAY_MIX}`)
     this.drawShadows()
     if (this.contactShade) this.contactShade.render(this.renderer, this.scene, this.camera)
     else this.renderer.render(this.scene, this.camera)
-    return moving || owed
+    return moving || owed || this.sharpness.owes(now)
   }
 
   dispose() {
@@ -2623,6 +2639,7 @@ ${OVERLAY_MIX}`)
     this.discTexture?.dispose()
     this.stars?.geometry.dispose()
     this.contactShade?.dispose()
+    this.still.dispose()
     this.sky.dispose()
     this.earth.dispose()
     this.shadeTexture.dispose()

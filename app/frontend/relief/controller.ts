@@ -1029,7 +1029,7 @@ export class ReliefController {
       this.trafficClock += traffic.cars.length ? Math.min(step, 0.5) : step
       traffic.update(this.trafficClock)
       if (scene.updateCars(traffic, this.trafficClock)) {
-        scene.loop.invalidate()
+        scene.loop.refresh()
         if (this.tooSlowForCars(now)) return this.setCars(false)
       } else this.trafficPace.since = 0
     }
