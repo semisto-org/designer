@@ -1,5 +1,6 @@
 import type { ImageSource, Map as MapLibreMap } from 'maplibre-gl'
 import { aerialViewIdOf } from '@/drone/placement'
+import { isDrawnLayer } from '@/map/drawn/rules'
 import { regionKeyOfSource } from '@/map/layers/region'
 import { corners, planImageIdOf, planImageLayerId, planImagesMove } from '@/map/plan_images/pose'
 import type { PlanImage } from '@/map/plan_images/store'
@@ -40,13 +41,15 @@ export function syncPlanImages(map: MapLibreMap, images: PlanImage[]) {
 }
 
 /**
- * Keeps the plan images right above the base map and the drone views, in
+ * Keeps the plan images right above the base map and the drone views, or on
+ * the paper of the drawn view and its contour lines while they show, in
  * their order (the last one on top), whatever was added since. Moves
  * nothing when the order is already right: safe on every `styledata`.
  */
 export function placePlanImages(map: MapLibreMap, images: PlanImage[], layers: { key: string; category: string }[]) {
   const bases = new Set(layers.filter((l) => l.category === 'base').map((l) => l.key))
   const isFloor = (id: string) => {
+    if (isDrawnLayer(id)) return map.getLayoutProperty(id, 'visibility') !== 'none'
     const key = regionKeyOfSource(id)
     return MAPVIEW_LAYERS.has(id) || aerialViewIdOf(id) != null || (key != null && bases.has(key))
   }

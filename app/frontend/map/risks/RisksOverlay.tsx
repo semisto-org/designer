@@ -168,8 +168,11 @@ export default function RisksOverlay() {
       pictos(map, latest.current.points)
     })
     apply()
-    map.on('styledata', apply)
-    return () => { map.off('styledata', apply) }
+    // Only what a base map change dropped: sending the same data again at
+    // every `styledata` redraws the map, which can bring the next one.
+    const reinstall = () => { if (![CORRIDORS, PERIMETERS, PICTOS].every((id) => map.getSource(id))) apply() }
+    map.on('styledata', reinstall)
+    return () => { map.off('styledata', reinstall) }
   }, [map, corridors, perimeters, points])
   useEffect(() => () => remove(map), [map])
 

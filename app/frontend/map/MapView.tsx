@@ -10,6 +10,7 @@ import { MapContext } from '@/map/MapContext'
 import { boxSelect } from '@/map/boxSelect'
 import { MAP_CLICK_TOLERANCE } from '@/map/editor/pointerTolerance'
 import type { MapCamera } from '@/lib/reloadView'
+import { guardMoves } from '@/map/performance/guardMoves'
 import { isWebGLError } from '@/map/webgl'
 
 // MapLibre locates its worker next to its own module, which a bundler moves:
@@ -102,6 +103,7 @@ export function MapView({ center, zoom, bbox, camera, style, className, children
       setUnsupported(true)
       return
     }
+    guardMoves(instance)
     instance.addControl(new maplibregl.NavigationControl(compact ? { showCompass: false } : { visualizePitch: true }), 'top-right')
     instance.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), scalePosition)
     if (!compact) {
