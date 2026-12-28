@@ -6,10 +6,9 @@ import { terrainGrid } from '@/relief/mapGrid'
 import { loadHeights } from '@/relief/mapOverlay'
 import { boxBlur } from '@/relief/station'
 import { contourInterval, gridContours, thinGrid } from './contours'
+import { CONTOUR_LABEL_LAYER, CONTOUR_LINE_LAYER } from './rules'
 
 export const CONTOURS_SOURCE = 'drawn-contours'
-export const CONTOUR_LINE_LAYER = 'drawn-contours-line'
-export const CONTOUR_LABEL_LAYER = 'drawn-contours-label'
 
 export type Contours = FeatureCollection<LineString, { level: number; master: boolean; label: string }>
 
