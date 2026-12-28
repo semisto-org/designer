@@ -84,7 +84,9 @@ class MapDossier
     def map_json
       {
         id: map.id, name: map.name, description: map.description.presence, address: map.address.presence,
-        areaM2: map.area_m2, parcels: Array(map.parcels).map(&:to_s), stage: map.stage,
+        areaM2: map.area_m2, parcels: Array(map.parcels).map(&:to_s),
+        # No design step on a Pro or Team map (Map#hides_design_steps?).
+        stage: (map.stage unless map.hides_design_steps?),
         ownerName: map.owner.display_name, region: { key: map.region.key, name: map.region.name },
         updatedAt: map.updated_at.iso8601
       }

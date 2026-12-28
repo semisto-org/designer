@@ -112,7 +112,7 @@ export type Footprint = { id: number | string; cells: number[]; capacity: number
  * contour still holds water in pockets), and a `berm` m above that level,
  * as wide, on the downhill side.
  */
-function digSwale(out: Float32Array, base: ArrayLike<number>, cols: number, rows: number, cellSize: number, design: SwaleDesign): number[] {
+function digSwale(out: Float32Array, base: ArrayLike<number>, cols: number, rows: number, cellSize: number, design: SwaleDesign, only?: Uint8Array): number[] {
   const { points } = design
   const width = design.width ?? 2
   const depth = design.depth ?? 0.5
@@ -147,6 +147,7 @@ function digSwale(out: Float32Array, base: ArrayLike<number>, cols: number, rows
   const r1 = Math.min(rows - 1, Math.ceil((maxY + reach) / cellSize))
   for (let r = r0; r <= r1; r++) {
     for (let c = c0; c <= c1; c++) {
+      if (only && !only[r * cols + c]) continue
       const px = c * cellSize
       const py = r * cellSize
       let nearest: (ReturnType<typeof segmentDistance> & { k: number }) | null = null
@@ -194,7 +195,7 @@ function lineLowest(base: ArrayLike<number>, cols: number, rows: number, cellSiz
  * `crest` and `seep` instead of `flow`, the terrain the water runs on.
  */
 function digBarrier(out: Float32Array, flow: Float32Array, crest: Float32Array, seep: Float32Array, base: ArrayLike<number>,
-  cols: number, rows: number, cellSize: number, design: BarrierDesign): number[] {
+  cols: number, rows: number, cellSize: number, design: BarrierDesign, only?: Uint8Array): number[] {
   const { points } = design
   const height = design.height ?? 0.4
   const half = Math.max((design.width ?? 0.6) / 2, cellSize * 0.75)
@@ -229,6 +230,7 @@ function digBarrier(out: Float32Array, flow: Float32Array, crest: Float32Array, 
   const r1 = Math.min(rows - 1, Math.ceil((maxY + reach) / cellSize))
   for (let r = r0; r <= r1; r++) {
     for (let c = c0; c <= c1; c++) {
+      if (only && !only[r * cols + c]) continue
       const px = c * cellSize
       const py = r * cellSize
       let nearest: (ReturnType<typeof segmentDistance> & { k: number }) | null = null
@@ -263,7 +265,7 @@ function digBarrier(out: Float32Array, flow: Float32Array, crest: Float32Array, 
  * high on its downhill half, so the open side faces the slope and catches
  * the runoff coming down it.
  */
-function digHalfMoons(out: Float32Array, base: ArrayLike<number>, cols: number, rows: number, cellSize: number, design: HalfMoonDesign): number[] {
+function digHalfMoons(out: Float32Array, base: ArrayLike<number>, cols: number, rows: number, cellSize: number, design: HalfMoonDesign, only?: Uint8Array): number[] {
   const radius = Math.max(design.radius ?? 1.5, cellSize * 0.75)
   const depth = design.depth ?? 0.2
   const berm = design.berm ?? 0.15
@@ -285,6 +287,7 @@ function digHalfMoons(out: Float32Array, base: ArrayLike<number>, cols: number, 
     const r1 = Math.min(rows - 1, Math.ceil((centre.y + outer) / cellSize))
     for (let r = r0; r <= r1; r++) {
       for (let c = c0; c <= c1; c++) {
+        if (only && !only[r * cols + c]) continue
         const x = c * cellSize - centre.x
         const y = r * cellSize - centre.y
         const d = Math.hypot(x, y)
@@ -338,7 +341,7 @@ export function insideRing(x: number, y: number, ring: GridPoint[]): boolean {
  * water surface), ringed by a 2 m berm `berm` m above that level. On a slope
  * the berm holds the water downhill; uphill the terrain makes the shore.
  */
-function digPond(out: Float32Array, base: ArrayLike<number>, cols: number, rows: number, cellSize: number, design: PondDesign): number[] {
+function digPond(out: Float32Array, base: ArrayLike<number>, cols: number, rows: number, cellSize: number, design: PondDesign, only?: Uint8Array): number[] {
   const ring = design.ring
   const depth = design.depth ?? 1
   const berm = design.berm ?? 0.3
@@ -373,6 +376,7 @@ function digPond(out: Float32Array, base: ArrayLike<number>, cols: number, rows:
       const x = c * cellSize
       const y = r * cellSize
       const i = r * cols + c
+      if (only && !only[i]) continue
       const d = shoreDistance(x, y)
       if (insideRing(x, y, ring)) {
         inside.push({ i, d })
@@ -425,12 +429,12 @@ function spillwayChannel(ring: GridPoint[], spillway: GridPoint, length: number,
  * volume the earthworks count (half of footprint × height). A flat one (a
  * raised bed) stands `height` everywhere. It holds no water: no footprint.
  */
-function raiseMound(out: Float32Array, base: ArrayLike<number>, cols: number, rows: number, cellSize: number, design: MoundDesign): number[] {
+function raiseMound(out: Float32Array, base: ArrayLike<number>, cols: number, rows: number, cellSize: number, design: MoundDesign, only?: Uint8Array): number[] {
   const ring = design.ring
   const height = design.height ?? 0.8
   const touched: number[] = []
   if (!ring || ring.length < 3 || !(height > 0)) return touched
-  const cells = ringCells(cols, rows, cellSize, ring)
+  const cells = ringCells(cols, rows, cellSize, ring).filter((i) => !only || only[i])
   if (design.profile === 'flat') {
     for (const i of cells) {
       out[i] = Math.max(out[i], base[i] + height)
@@ -463,29 +467,35 @@ function raiseMound(out: Float32Array, base: ArrayLike<number>, cols: number, ro
  * NaN elsewhere) and `seep`. The stored relief is never modified.
  */
 export function applyDesigns(base: ArrayLike<number>, cols: number, rows: number, cellSize: number, designs: Design[]) {
+  const { heights, flow, crest, seep, cells } = digDesigns(base, cols, rows, cellSize, designs)
+  const footprints: Footprint[] = designs.map((design, index) => ({
+    id: design.id, cells: cells[index], capacity: capacity(heights, cols, rows, cellSize, cells[index]),
+  }))
+  return { heights, flow, crest, seep, footprints }
+}
+
+/** The digging alone, without the capacities; with `only`, in the cells it marks. */
+export function digDesigns(base: ArrayLike<number>, cols: number, rows: number, cellSize: number, designs: Design[], only?: Uint8Array) {
   const out = Float32Array.from(base)
   const n = out.length
   const crest = new Float32Array(n).fill(NaN)
   const seep = new Float32Array(n)
-  const footprints: Footprint[] = []
   // Porous structures last: `flow` is the dug relief before them.
   const ordered = designs.map((design, index) => ({ design, index }))
     .sort((a, b) => Number(porous(a.design)) - Number(porous(b.design)) || a.index - b.index)
   let flow: Float32Array | null = null
-  const cellsByIndex: number[][] = []
+  const cells: number[][] = []
   for (const { design, index } of ordered) {
     if (porous(design) && !flow) flow = Float32Array.from(out)
     const target = flow ?? out
-    cellsByIndex[index] = design.type === 'pond' ? digPond(out, base, cols, rows, cellSize, design)
-      : design.type === 'half_moon' ? digHalfMoons(out, base, cols, rows, cellSize, design)
-        : design.type === 'barrier' ? digBarrier(out, target, crest, seep, base, cols, rows, cellSize, design)
-          : design.type === 'mound' ? raiseMound(out, base, cols, rows, cellSize, design)
-            : design.type === 'grade' ? applyGrade(out, base, cols, rows, cellSize, design)
-            : digSwale(out, base, cols, rows, cellSize, design)
+    cells[index] = design.type === 'pond' ? digPond(out, base, cols, rows, cellSize, design, only)
+      : design.type === 'half_moon' ? digHalfMoons(out, base, cols, rows, cellSize, design, only)
+        : design.type === 'barrier' ? digBarrier(out, target, crest, seep, base, cols, rows, cellSize, design, only)
+          : design.type === 'mound' ? raiseMound(out, base, cols, rows, cellSize, design, only)
+            : design.type === 'grade' ? applyGrade(out, base, cols, rows, cellSize, design, only)
+            : digSwale(out, base, cols, rows, cellSize, design, only)
   }
-  designs.forEach((design, index) => footprints.push({ id: design.id, cells: cellsByIndex[index], capacity: 0 }))
-  for (const footprint of footprints) footprint.capacity = capacity(out, cols, rows, cellSize, footprint.cells)
-  return { heights: out, flow: flow ?? out, crest, seep, footprints }
+  return { heights: out, flow: flow ?? out, crest, seep, cells }
 }
 
 const porous = (design: Design) => design.type === 'barrier' && (design.seep ?? 0) > 0

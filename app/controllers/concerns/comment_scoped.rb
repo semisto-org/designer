@@ -22,6 +22,12 @@ module CommentScoped
       render json: { message: t("collab.chat.errors.not_member"), code: "chat_closed" }, status: :forbidden
     end
 
+    # A map without a paid plan has no live discussion: what was said stays
+    # readable, nothing is added (Map#chat_open?).
+    def refuse_closed_chat
+      render json: { message: t("collab.chat.errors.plan"), code: "chat_plan", upsellUrl: billing_path }, status: :forbidden
+    end
+
     def comment_serializer
       @comment_serializer ||= Collab::CommentSerializer.new(@map, Current.user)
     end

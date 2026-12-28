@@ -1,31 +1,19 @@
 import type { FeatureCollection, LineString } from 'geojson'
 import type { GeoJSONSource, Map as MapLibreMap } from 'maplibre-gl'
-import { api } from '@/lib/api'
 import { PLAN_COLORS } from '@/map/plants/strataColors'
 import { toLngLat, type GridMeta } from '@/relief/grid'
+import { terrainGrid } from '@/relief/mapGrid'
 import { loadHeights } from '@/relief/mapOverlay'
 import { boxBlur } from '@/relief/station'
-import type { ReliefOverview, TerrainGridData } from '@/types/relief'
 import { contourInterval, gridContours, thinGrid } from './contours'
+import { CONTOUR_LABEL_LAYER, CONTOUR_LINE_LAYER } from './rules'
 
 export const CONTOURS_SOURCE = 'drawn-contours'
-export const CONTOUR_LINE_LAYER = 'drawn-contours-line'
-export const CONTOUR_LABEL_LAYER = 'drawn-contours-label'
 
 export type Contours = FeatureCollection<LineString, { level: number; master: boolean; label: string }>
 
 /** Contours per grid version: switching the view off and on is instant. */
 const cache = new Map<string, Promise<Contours | null>>()
-
-/** The map's imported relief, or null when there is none yet (or no right to it). */
-async function terrainGrid(mapId: number): Promise<TerrainGridData | null> {
-  try {
-    const overview = await api<ReliefOverview>(`/maps/${mapId}/terrain`)
-    return overview.available && overview.terrain?.status === 'ready' ? overview.terrainGrid : null
-  } catch {
-    return null
-  }
-}
 
 const MAX_SIDE = 320
 const SMOOTHING_M = 3

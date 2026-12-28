@@ -1,0 +1,27 @@
+fr:
+  admin:
+    teams:
+      hub:
+        linked_on: "Relié à My Semisto depuis le %{date}"
+        link: "Relier à My Semisto"
+        renew: "Nouvelle clé"
+        unlink: "Couper le lien"
+        failed: "La clé n'a pas pu être créée. Réessaie."
+        renew_confirm:
+          title: "Remplacer la clé de %{name} ?"
+          body: "L'ancienne clé cesse de marcher tout de suite. Les discussions des cartes disparaissent de la Messagerie jusqu'à ce que la nouvelle y soit collée."
+        unlink_confirm:
+          title: "Couper le lien de %{name} ?"
+          body: "Les discussions des cartes quittent la Messagerie de My Semisto. Rien n'est effacé : elles restent ici."
+        key:
+          title: "La clé de %{name}"
+          body: "Colle-la dans My Semisto, dans les réglages du hub, sous Terranova. Elle ouvre les discussions des cartes de cette équipe à ses membres, et rien d'autre."
+          once: "Elle ne s'affiche qu'une fois."
+          done: "C'est copié"
+      flash:
+        hub_unlinked: "%{name} n'est plus relié à My Semisto."
+    dashboard:
+      events:
+        actions:
+          hub_linked: "a relié à My Semisto"
+          hub_unlinked: "a coupé de My Semisto"

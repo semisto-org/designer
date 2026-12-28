@@ -35,6 +35,7 @@ class ProjectRequest < ApplicationRecord
   belongs_to :map, optional: true
   belongs_to :region, optional: true
   has_many_attached :photos
+  has_many :messages, class_name: "ProjectRequestMessage", dependent: :delete_all
 
   normalizes :email, with: ->(e) { e.to_s.strip.downcase }
   normalizes :name, :phone, :address, :decline_note, with: ->(v) { v.to_s.squish.presence }

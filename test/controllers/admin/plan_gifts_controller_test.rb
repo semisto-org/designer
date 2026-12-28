@@ -49,4 +49,21 @@ class Admin::PlanGiftsControllerTest < ActionDispatch::IntegrationTest
     post admin_user_plan_gifts_path(users(:bob)), params: { plan_key: "yearly", ends_on: "pas une date" }
     assert_empty PlanGrant.all
   end
+
+  test "gives for a number of months and tells the person, or not" do
+    sign_in_as @admin
+    assert_enqueued_emails 1 do
+      post admin_user_plan_gifts_path(users(:bob)), params: { plan_key: "yearly", months: "6", message: "Bonne saison !" }
+    end
+    grant = users(:bob).plan_grants.sole
+    assert_equal Billing::PlanGift.ends_at(Date.current + 6.months - 1), grant.ends_at
+    assert AdminEvent.newest_first.first.details["notified"]
+
+    assert_no_enqueued_emails do
+      post admin_user_plan_gifts_path(users(:alice)), params: { plan_key: "yearly", months: "1", notify: "0" }
+    end
+    assert users(:alice).plan_grants.exists?
+    post admin_user_plan_gifts_path(users(:alice)), params: { plan_key: "atelier", months: "2" }
+    assert_equal "Choisis une formule et une date de fin à venir.", flash[:alert]
+  end
 end

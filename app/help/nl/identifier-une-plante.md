@@ -5,7 +5,7 @@ category: Observer son terrain
 order: 29
 ---
 
-Weet je niet wat daar groeit? Op de fiche van een plant op de kaart stuurt **« De soort herkennen via foto »** je foto's naar **Pl@ntNet**, een dienst die planten herkent, en die stelt de meest waarschijnlijke soorten voor. **Jij beslist**: er wordt niets opgeslagen zolang je niet gekozen hebt.
+Weet je niet wat daar groeit? Open de plant op de kaart: op het tabblad **Fiche**, onder **Wie is dit?**, stuurt **« Herkennen met een foto »** je foto's naar **Pl@ntNet**, een dienst die planten herkent, en die stelt de meest waarschijnlijke soorten voor. **Jij beslist**: er wordt niets opgeslagen zolang je niet gekozen hebt.
 
 ## De plant goed fotograferen
 

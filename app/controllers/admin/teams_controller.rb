@@ -5,7 +5,7 @@
 module Admin
   class TeamsController < BaseController
     def index
-      teams = Organization.order(:name).to_a
+      teams = Organization.order(:name).includes(:hub_link).to_a
       members = OrganizationMembership.group(:organization_id).count
       maps = Map.where.not(organization_id: nil).group(:organization_id).count
       territories = Territory.group(:organization_id, Arel.sql("archived_at IS NULL")).count
@@ -16,6 +16,7 @@ module Admin
             membersCount: members[team.id] || 0, mapsCount: maps[team.id] || 0,
             territoryModule: team.territory_module_granted_at&.iso8601,
             agentsModule: team.agents_module_granted_at&.iso8601,
+            hubLink: team.hub_link&.created_at&.iso8601,
             territoriesActive: territories[[ team.id, true ]] || 0,
             territoriesArchived: territories[[ team.id, false ]] || 0
           }

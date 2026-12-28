@@ -12,9 +12,12 @@
 // instant (~30 ms) or the sun hours of a day (~1-3 s).
 
 import type { Geometry } from 'geojson'
+import { layRoads, type Road, type RoadsResponse } from './roads.ts'
+import { Traffic } from './traffic.ts'
 import { buildingLayer, drawnBuildings, mergeBuildings, modelBuildings, sharesPlace, type BuildingData, type BuildingLayer, type BuildingsResponse, type BuildingVolume } from './buildings.ts'
 import { CANOPY_MAX, CANOPY_RAMP, FROST_RAMP, HYPSOMETRY, SUN_RAMP, WETNESS_RAMP, hexToRgb, ramp, type RGB } from './colors.ts'
-import { applyDesigns, downsampleCrest, downsampleDesigned, pointsAlong, ringCells, spillSurface, type Design, type Footprint, type GridPoint } from './design.ts'
+import { applyDesigns, downsampleCrest, downsampleDesigned, heightAt, pointsAlong, ringCells, spillSurface, type Design, type Footprint, type GridPoint } from './design.ts'
+import { COMPACT_DETAIL_BUDGET, DETAIL_BUDGET, fineAt, refineGround, type FineGround } from './detail.ts'
 import { polygonMask, toGrid, toLngLat, type GridMeta } from './grid.ts'
 import { crownShadow, noonSun, plantFit, type PlantFit, type PlantNeeds } from './plantFit.ts'
 import { coldAirField, coldLayer, type ColdAirField } from './coldAir.ts'
@@ -28,6 +31,11 @@ import { FILLED_KINDS, waterDesigns, type SoilEffect, type TankSummary } from '.
 import { WaterNetwork, type NetworkIO } from './waterNetwork.ts'
 import { landcoverRoles } from './roles.ts'
 import { ContourField, type CellPoint } from './contourTrace.ts'
+import {
+  circle, closestOnLine, densified, distanceToLine, DrawTool, EditTool, geometryOf, GRAB_PX, inside, measured, pointsOf, shapeOf, TOUCH_GRAB_PX,
+  type ShapeKind, type ShapeMeasure, type XY,
+} from './shapeTool.ts'
+import { aspectColor, groundPreviews } from './panel/previews.ts'
 import { WaterTool, type WaterSketch, type WaterToolKind, type WaterTrace } from './waterTool.ts'
 import type { CameraMode, ReliefScene, WalkKey } from './scene.ts'
 import type { FlyKey } from './flyKeys.ts'
@@ -36,12 +44,18 @@ import {
   boxBlur, compassPoint, frostClass, frostRisk, slopeAspect, spreadAccumulation, wetnessClass, wetnessIndex,
   wetnessThresholdsFor, type Compass, type FrostClass, type WetnessClass,
 } from './station.ts'
+import { withoutSteps } from './steps.ts'
 import { fenceRuns } from './fences.ts'
 import { figureSpots } from './figures.ts'
+import { fixtures, ribbons } from './fixtures.ts'
+import { onPontoon, pontoons, type Pontoon } from './pontoons.ts'
 import { daylightWindow, shadowMask, sunHours, sunPosition, zonedTime, type SunPosition } from './sun.ts'
 import type { LandcoverClassData, SoilModel, TerrainGridData } from '@/types/relief'
+import type { AerialView } from '@/types/drone'
+import { DroneGround, type DroneStatus } from './droneGround.ts'
 
-export type BaseLayer = 'ortho' | 'altitude' | 'canopy' | 'aspect' | 'wetness' | 'frost' | 'landcover' | 'blocks'
+/** `ortho` the region's aerial photo, `drone` one of the map's drone views laid over it. */
+export type BaseLayer = 'ortho' | 'drone' | 'altitude' | 'canopy' | 'aspect' | 'wetness' | 'frost' | 'landcover' | 'blocks'
 export type SunMode = 'off' | 'instant' | 'day'
 export type SunDate = 'winter' | 'equinox' | 'summer' | 'today'
 
@@ -137,6 +151,8 @@ export type PlantInfo = {
   indicative: boolean
   /** The map feature of a plant point (null for a plant of a patch), to move or remove it in 3D. */
   featureId: number | null
+  /** The element whose sheet describes it: the plant itself, or the patch or hedge it belongs to. */
+  sheetId: number | null
   /** An AI's proposal waiting for a human, with its reason. */
   draft: boolean
   rationale: string | null
@@ -170,6 +186,12 @@ export type ControllerOptions = {
   layerColors: Record<string, string>
   /** The building footprints (GET /maps/:id/relief/buildings), or null without a provider. */
   buildingsUrl: string | null
+  /** The roads around (GET /maps/:id/relief/roads), or null without a provider. */
+  roadsUrl: string | null
+  /** The map's drone views, and the one to open on (none: the aerial photo). */
+  droneViews?: AerialView[]
+  droneViewId?: number | null
+  onDrone?: (status: DroneStatus) => void
   /** Narrow screens get a coarser mesh. */
   compact: boolean
   onLoading?: (step: LoadingStep, progress?: number) => void
@@ -178,6 +200,7 @@ export type ControllerOptions = {
   onDesigns?: (designs: DesignSummary[]) => void
   onNiva?: (info: NivaInfo) => void
   onBuildings?: (info: BuildingsInfo) => void
+  onRoads?: (info: RoadsInfo) => void
   /** The map's plants and their growth inputs (Relief::GrowingPlants), or null. */
   growingPlants?: GrowingPlantsData | null
   /** Strata colours of the map's legend, for « Couleurs des strates ». */
@@ -211,6 +234,9 @@ export type BuildingsInfo = {
   modelled: number
 }
 
+/** `traffic`: a car can cross the terrain; `cars`: they pass at the moment. */
+export type RoadsInfo = { count: number; attribution: string | null; traffic: boolean; cars: boolean }
+
 /** A point of the terrain under the pointer, on the full grid. */
 export type GroundPoint = {
   /** Fractional column and row of the full grid. */
@@ -230,6 +256,31 @@ export type TracedWork = { kind: WaterToolKind; geometry: Geometry; level: numbe
 
 const SKETCH_COLORS: Record<WaterToolKind, string> = { swale: '#0e8fd6', pond: '#2b7bb9', mound: '#8b5e3c' }
 const GUIDE_COLOR = '#ffffff'
+/** Around the element whose sheet is open: the plum of the brand. */
+const MARK_COLOR = '#5b5781'
+
+/** The shape being drawn or changed in the 3D view, as its card shows it. */
+export type ShapeState = ShapeMeasure & {
+  mode: 'draw' | 'edit'
+  shape: ShapeKind
+  /** The whole of it is being carried. */
+  whole: boolean
+  points: number
+  canUndo: boolean
+  canFinish: boolean
+  /** A point is picked, and the shape can do without it. */
+  canRemove: boolean
+}
+
+type ShapePointer = { clientX: number; clientY: number; pointerType?: string }
+type ShapeSession = {
+  tool: DrawTool | EditTool
+  color: string
+  /** The rings cut out of the surface being changed. */
+  holes: XY[][]
+  /** The first point as it was: what the holes follow when the whole is carried. */
+  start: XY | null
+}
 
 const AXIS_FRAME_BUDGET_MS = 11
 const nextPaint = () => new Promise((resolve) => setTimeout(resolve, 30))
@@ -275,8 +326,8 @@ export class ReliefController {
   zRange: [number, number] = [0, 0]
   disposed = false
 
-  view: OverlayOptions & { base: BaseLayer; exaggeration: number; contour: number; surfaceOn: boolean; buildingsOn: boolean; particles: boolean; xray: boolean } = {
-    base: 'ortho', exaggeration: 2.5, contour: 5, axes: true, hollows: true, features: true, surfaceOn: false, buildingsOn: true, particles: true, xray: false,
+  view: OverlayOptions & { base: BaseLayer; droneViewId: number | null; exaggeration: number; contour: number; surfaceOn: boolean; buildingsOn: boolean; roadsOn: boolean; carsOn: boolean; particles: boolean; xray: boolean } = {
+    base: 'ortho', droneViewId: null, exaggeration: 2.5, contour: 5, axes: true, hollows: true, features: true, surfaceOn: false, buildingsOn: true, roadsOn: true, carsOn: true, particles: true, xray: false,
   }
   rain: RainSettings = { intensity: 30, duration: 60, soilState: 'normal', speed: 4, dig: true }
   sun: { mode: SunMode; date: SunDate; minutes: number } = { mode: 'off', date: 'summer', minutes: 14 * 60 }
@@ -291,9 +342,13 @@ export class ReliefController {
   private domainCells: number[] | null = null
   private simCells = new Map<number | string, number[]>()
   private lastStats = 0
+  /** The drone view on the ground, and which one it is. */
+  private drone: { id: number; ground: DroneGround } | null = null
+  private droneCanvas: HTMLCanvasElement | null = null
   private textures: Partial<Record<BaseLayer, unknown>> = {}
   private tint: Uint8Array | null = null
   private maskBuffer: Uint8Array | null = null
+  private baseMaskBuffer: Uint8Array | null = null
   private levelBuffer: Float32Array | null = null
   lastMask: Uint8Array | null = null
   dayHours: { key: string; hours: Float32Array; daylight: number } | null = null
@@ -310,7 +365,7 @@ export class ReliefController {
   /** The map's plants on the grid, the year they are shown at and how. */
   plants: ScenePlant[] = []
   plantYear = 0
-  plantsView = { on: true, strataColors: false, dots: true }
+  plantsView = { on: true, strataColors: false, dots: true, detail: true }
   private plantAltitudes: Float32Array | null = null
   /** The plants raised onto the sun's heights, for the year (to a tenth) they were raised at. */
   private sunBaseCache: { surface: Float32Array; roofs: Float32Array; heights: Float32Array } | null = null
@@ -322,14 +377,24 @@ export class ReliefController {
   private contourField: ContourField | null = null
   /** An outline laid on the terrain (the catchment of a work just traced). */
   private highlight: Geometry | null = null
+  /** The ground around the works at a finer step, as drawn (detail.ts). */
+  private fine: FineGround | null = null
   private designKey = ''
   private walkExaggeration: number | null = null
 
   constructor(options: ControllerOptions) {
+    // Nothing moves on its own on a phone, nor for someone who asked for calm.
+    this.view.carsOn = !options.compact && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
     this.options = options
     const t = options.terrain
     this.meta = { west: t.west, north: t.north, step: t.step, cols: t.cols, rows: t.rows, cellSizeM: t.cellSizeM }
     if (!t.files.texture) this.view.base = 'altitude'
+    const views = options.droneViews ?? []
+    this.view.droneViewId = views[0]?.id ?? null
+    if (views.some((view) => view.id === options.droneViewId)) {
+      this.view.base = 'drone'
+      this.view.droneViewId = options.droneViewId!
+    }
   }
 
   get cell() { return this.meta.cellSizeM }
@@ -353,9 +418,13 @@ export class ReliefController {
     ])
     if (!grid) throw new Error('grid unavailable')
     const encoding = { cols: terrain.cols, rows: terrain.rows, zMin: terrain.zMin, zUnit: terrain.zUnit, nodata: terrain.nodata }
-    const heights = decodeGrid(grid, encoding)
+    const measured = decodeGrid(grid, encoding)
+    // France: the staircase of the IGN's altimetry, back to the slope it samples.
+    const heights = withoutSteps(measured, terrain.cols, terrain.rows)
     // Without a surface model, the shadows fall from the relief alone.
     this.surface = surface && terrain.surface ? decodeGrid(surface, { ...encoding, zMin: terrain.surface.zMin, zUnit: terrain.surface.zUnit }) : null
+    // Trees and roofs keep their height above the ground.
+    if (this.surface && heights !== measured) for (let i = 0; i < heights.length; i++) this.surface[i] += heights[i] - measured[i]
     this.landcover = landcover && landcover.byteLength === terrain.cols * terrain.rows ? new Uint8Array(landcover) : null
     this.roles = landcoverRoles(this.landcover, this.options.landcoverClasses)
     if (this.disposed) return
@@ -390,6 +459,8 @@ export class ReliefController {
     // OpenStreetMap, which can take tens of seconds to answer.
     this.layoutDrawnBuildings()
     void this.loadBuildings(buildings)
+    // One question at a time to OpenStreetMap: the roads after the buildings.
+    void buildings.then(() => this.loadRoads())
   }
 
   // ---- The map's plants, year after year -------------------------------------
@@ -419,6 +490,7 @@ export class ReliefController {
     this.scene.setPlantYear(this.plantYear)
     this.scene.showPlants(this.plantsView.on)
     this.scene.setPlantDots(this.plantsView.dots)
+    this.scene.setPlantDetail(this.plantsView.detail)
     if (this.plantsView.strataColors && this.options.strataColors) this.scene.setPlantColors(this.options.strataColors)
     if (this.plantMonth != null) this.scene.setPlantMonth(this.plantMonth)
   }
@@ -531,6 +603,16 @@ export class ReliefController {
   }
 
   /** Flowers and fruits on the crowns, or sober trees (for a client meeting). */
+  /**
+   * The plants near the eye drawn with their branches and leaves, or all in
+   * simple shapes. Asked for again, they come back even on a machine that
+   * had struggled with them.
+   */
+  setPlantDetail(on: boolean) {
+    this.plantsView.detail = on
+    this.scene?.setPlantDetail(on)
+  }
+
   setPlantDots(on: boolean) {
     this.plantsView.dots = on
     this.scene?.setPlantDots(on)
@@ -578,6 +660,7 @@ export class ReliefController {
       } : null,
       indicative: inputs.indicative,
       featureId: point?.id ?? null,
+      sheetId: point?.id ?? patch?.id ?? hedge?.id ?? null,
       draft: !!point?.draft || !!hedge?.draft,
       rationale: point?.rationale ?? hedge?.rationale ?? null,
       existing: !!point?.existing || hedge?.kind === 'existing_hedge',
@@ -858,6 +941,114 @@ export class ReliefController {
     if (this.view.base === 'blocks') void this.renderBlocks()
   }
 
+  // ---- The roads, and a car now and then ---------------------------------------
+
+  private roads: Road[] = []
+  private roadsCredit: string | null = null
+  private roadsRetry: ReturnType<typeof setTimeout> | null = null
+  private traffic: Traffic | null = null
+  private trafficTimer: ReturnType<typeof setTimeout> | null = null
+  /** Seconds lived by the traffic: they stop with the window in the background. */
+  private trafficClock = 0
+  private trafficLast: number | null = null
+  /** Images drawn while a car is in view, over a few seconds. */
+  private trafficPace = { since: 0, frames: 0, slow: 0 }
+  /** Fewer images a second than this, twice in a row: the cars are not worth it on this machine. */
+  trafficMinPace = 8
+  private carsInsisted = false
+
+  /** The roads come last: the relief and the buildings do not wait for them, nor miss them. */
+  private async loadRoads(attempt = 0) {
+    const url = this.options.roadsUrl
+    if (!url || this.disposed) return
+    const response = await fetch(url, { credentials: 'same-origin', cache: 'no-cache', headers: { Accept: 'application/json' } })
+      .then((r) => (r.ok ? (r.json() as Promise<RoadsResponse>) : null))
+      .catch(() => null)
+    if (this.disposed) return
+    if (!response?.available) {
+      const retries = ReliefController.BUILDINGS_RETRIES_S
+      if ((!response || response.retry) && attempt < retries.length) {
+        this.roadsRetry = setTimeout(() => void this.loadRoads(attempt + 1), retries[attempt] * 1000)
+      }
+      return
+    }
+    this.roads = layRoads(this.meta, response)
+    if (!this.roads.length) return
+    this.roadsCredit = response.attribution.join(' · ') || null
+    this.scene?.setRoads(this.roads)
+    this.traffic = new Traffic(this.roads)
+    this.revealRoads()
+  }
+
+  setRoads(on: boolean) {
+    this.view.roadsOn = on
+    this.revealRoads()
+  }
+
+  /** `insisted`: asked for by the person, so kept even where the images come slowly. */
+  setCars(on: boolean, insisted = false) {
+    this.view.carsOn = on
+    this.carsInsisted = insisted
+    this.trafficPace = { since: 0, frames: 0, slow: 0 }
+    this.revealRoads()
+  }
+
+  /** A picture of the land under the 3D: the aerial photo or a drone view. */
+  private get onPhoto() { return this.view.base === 'ortho' || this.view.base === 'drone' }
+
+  /** Roads belong on a photo: the analysis maps are read without them. */
+  private revealRoads() {
+    if (!this.scene || !this.roads.length) return
+    const shown = this.view.roadsOn && this.onPhoto
+    this.scene.showRoads(shown)
+    this.scene.showCars(this.view.carsOn)
+    this.options.onRoads?.({
+      count: this.roads.length, attribution: shown ? this.roadsCredit : null,
+      traffic: !!this.traffic?.possible, cars: this.view.carsOn,
+    })
+    if (this.trafficTimer) clearTimeout(this.trafficTimer)
+    this.trafficTimer = null
+    this.trafficLast = null
+    if (shown && this.view.carsOn && this.traffic?.possible) this.driveTraffic()
+  }
+
+  /**
+   * The cars drive on a timer of their own, about thirty images a second and
+   * only for those in view: between two cars, or with the window in the
+   * background (a video call in front), the view draws nothing.
+   */
+  private driveTraffic() {
+    this.trafficTimer = null
+    const { scene, traffic } = this
+    if (!scene || !traffic) return
+    const now = performance.now() / 1000
+    const awake = !document.hidden && document.hasFocus()
+    if (awake) {
+      const step = this.trafficLast === null ? 0 : now - this.trafficLast
+      // A car never jumps after a pause: it was waiting where it stood.
+      this.trafficClock += traffic.cars.length ? Math.min(step, 0.5) : step
+      traffic.update(this.trafficClock)
+      if (scene.updateCars(traffic, this.trafficClock)) {
+        scene.loop.refresh()
+        if (this.tooSlowForCars(now)) return this.setCars(false)
+      } else this.trafficPace.since = 0
+    }
+    this.trafficLast = awake ? now : null
+    const pause = !awake ? 1000 : traffic.cars.length ? 33 : traffic.wait(this.trafficClock) * 1000 + 5
+    this.trafficTimer = setTimeout(() => this.driveTraffic(), pause)
+  }
+
+  private tooSlowForCars(now: number): boolean {
+    const pace = this.trafficPace
+    const frames = this.scene?.loop.frames ?? 0
+    if (this.carsInsisted) return false
+    if (pace.since && now - pace.since < 3) return false
+    if (pace.since) pace.slow = (frames - pace.frames) / (now - pace.since) < this.trafficMinPace ? pace.slow + 1 : 0
+    pace.since = now
+    pace.frames = frames
+    return pace.slow >= 2
+  }
+
   /** The building under a pointer, as shown, or null. */
   buildingAt(event: { clientX: number; clientY: number }): BuildingPick | null {
     const index = this.scene?.pickBuilding(event)
@@ -927,6 +1118,9 @@ export class ReliefController {
     if (this.sunReplay.timer) clearTimeout(this.sunReplay.timer)
     if (this.blocksTimer) clearTimeout(this.blocksTimer)
     if (this.buildingsRetry) clearTimeout(this.buildingsRetry)
+    if (this.roadsRetry) clearTimeout(this.roadsRetry)
+    if (this.trafficTimer) clearTimeout(this.trafficTimer)
+    this.drone?.ground.stop()
     this.scene?.dispose()
     this.scene = null
   }
@@ -989,7 +1183,10 @@ export class ReliefController {
       this.flowGround = result.flow
       this.crestFull = result.flow === result.heights ? null : { crest: result.crest, seep: result.seep }
       this.footprints = result.footprints
+      this.fine = refineGround({ base: heights, dug: result.heights, cols, rows, cell: this.cell, factor: this.meshFactor },
+        this.designs, result.footprints, this.options.compact ? COMPACT_DETAIL_BUDGET : DETAIL_BUDGET)
     } else {
+      this.fine = null
       this.ground = heights
       this.flowGround = null
       this.crestFull = null
@@ -1047,8 +1244,9 @@ export class ReliefController {
   /** The water on the relief while no rain plays: the full ponds, or nothing. */
   private showStill() {
     if (!this.scene) return
-    if (this.simulation && this.prefilled > 0) this.scene.updateWater(this.simulation)
-    else this.scene.clearWater()
+    this.scene.clearWater()
+    const full = new Set(this.fillable().map((footprint) => footprint.id))
+    this.scene.setStillWater(this.designs.flatMap((design) => (design.type === 'pond' && full.has(design.id) ? [{ ring: design.ring, level: this.pondLevel(design.ring) }] : [])))
   }
 
   async setDig(dig: boolean) {
@@ -1160,10 +1358,45 @@ export class ReliefController {
     await this.applyBase()
   }
 
+  /** Another drone view (or the first shown) on the ground. */
+  async setDroneView(id: number) {
+    if (!this.options.droneViews?.some((view) => view.id === id)) return
+    this.view.droneViewId = id
+    await this.setBase('drone')
+  }
+
+  /** Lays the chosen drone view, or takes it off. It comes when it comes: the photo shows meanwhile. */
+  private applyDrone() {
+    const scene = this.scene
+    if (!scene) return
+    const id = this.view.base === 'drone' ? this.view.droneViewId : null
+    if ((this.drone?.id ?? null) === id) return
+    this.drone?.ground.stop()
+    this.drone = null
+    scene.setDronePatch('whole', null)
+    scene.setDronePatch('near', null)
+    const view = this.options.droneViews?.find((v) => v.id === id)
+    if (!view) return
+    const ground = new DroneGround(view, this.meta, this.options.compact, (name, canvas, place) => {
+      if (name === 'whole' && canvas) this.droneCanvas = canvas
+      this.scene?.setDronePatch(name, canvas, place)
+    })
+    this.drone = { id: view.id, ground }
+    this.options.onDrone?.('loading')
+    void ground.load().then((status) => {
+      if (this.disposed || this.drone?.ground !== ground) return
+      this.options.onDrone?.(status)
+      // Chosen again, a view that did not answer is asked again.
+      if (status === 'failed') this.drone = null
+    })
+  }
+
   private async applyBase() {
     const scene = this.scene
     if (!scene || !this.full) return
     const base = this.view.base
+    this.revealRoads()
+    this.applyDrone()
     if (base === 'blocks') return this.renderBlocks()
     scene.hideBlocks()
     if (base === 'aspect' || base === 'wetness' || base === 'frost') {
@@ -1173,10 +1406,10 @@ export class ReliefController {
       this.textures.landcover ||= scene.canvasTexture(this.landcoverCanvas())
     } else if (base === 'canopy' && this.surface) {
       this.textures.canopy ||= scene.canvasTexture(this.canopyCanvas())
-    } else if (base === 'ortho' && this.options.terrain.files.texture) {
+    } else if (this.onPhoto && this.options.terrain.files.texture) {
       this.textures.ortho ||= await scene.loadImageTexture(this.options.terrain.files.texture).catch(() => null)
     }
-    const texture = this.textures[base]
+    const texture = this.textures[base === 'drone' ? 'ortho' : base]
     if (texture) return scene.setBaseTexture(texture as Parameters<ReliefScene['setBaseTexture']>[0])
     this.textures.altitude ||= scene.canvasTexture(this.hypsometryCanvas())
     scene.setBaseTexture(this.textures.altitude as Parameters<ReliefScene['setBaseTexture']>[0])
@@ -1246,8 +1479,9 @@ export class ReliefController {
   }
 
   /**
-   * The fences drawn on the map (and paddocks that name theirs), and the
-   * silhouettes set down for scale, on the shown relief.
+   * The fences drawn on the map (and paddocks that name theirs), the
+   * silhouettes set down for scale and the library's elements (benches,
+   * steps, a yurt…), on the shown relief.
    */
   private layoutFences() {
     if (!this.scene || !this.full) return
@@ -1255,13 +1489,40 @@ export class ReliefController {
     const terrain = this.nivaTerrain()
     const groundAt = (x: number, y: number) => terrain.height(x, y)
     this.scene.setFences(fenceRuns(this.meta, features), groundAt)
-    this.scene.setFigures(figureSpots(this.meta, features), groundAt)
+    const placed = pontoons(this.meta, features).map((pontoon) => ({ pontoon, level: this.pontoonLevel(pontoon, groundAt) }))
+    this.scene.setPontoons(placed, groundAt)
+    // What is set down on a pontoon, someone or a bench, stands on its boards.
+    const standingAt = (x: number, y: number) => {
+      const under = placed.find(({ pontoon }) => onPontoon(pontoon, x, y))
+      const ground = groundAt(x, y)
+      return under ? Math.max(ground, under.level + under.pontoon.rise / (this.view.exaggeration || 1)) : ground
+    }
+    this.scene.setFigures(figureSpots(this.meta, features), standingAt)
+    this.scene.setFurnishings(fixtures(this.meta, features), standingAt)
+    this.scene.setRibbons(ribbons(this.meta, features))
     this.scene.showFences(this.view.features)
+  }
+
+  /** A full pond's water level, as `digPond` sets it: the lowest ground under its outline. */
+  private pondLevel(ring: readonly GridPoint[]): number {
+    const { heights, cols, rows } = this.full as NonNullable<typeof this.full>
+    return Math.min(...ring.map((p) => heightAt(heights, cols, rows, this.cell, p.x, p.y)))
+  }
+
+  /** The level a pontoon's deck is counted from: its pond's water, else the highest ground under it. */
+  private pontoonLevel(pontoon: Pontoon, groundAt: (x: number, y: number) => number): number {
+    if (pontoon.pond) return this.pondLevel(pontoon.pond)
+    return Math.max(...pontoon.boards.map((p) => groundAt(p.x, p.y)))
   }
 
   /** The map element (its id) of the silhouette under a pointer, or null. */
   figureAt(event: { clientX: number; clientY: number }): number | null {
     return this.scene?.pickFigure(event) ?? null
+  }
+
+  /** The map element (its id) standing under a pointer (a bench, a yurt…), or null. */
+  furnishingAt(event: { clientX: number; clientY: number }): number | null {
+    return this.scene?.pickFurnishing(event) ?? null
   }
 
   /** Trees, people, fences and buildings see-through, to read what stands behind. */
@@ -1304,13 +1565,20 @@ export class ReliefController {
         heights[i] = covered?.[i] ? ground[i] : ground[i] + Math.max(0, this.surface[i] - original[i]) / ex
       }
     }
-    this.scene.setHeights(downsample(heights, this.full.cols, this.full.rows, this.meshFactor).heights)
+    const { cols, rows } = this.full
+    const raised = heights !== ground
+    const rise = (x: number, y: number) => heightAt(heights, cols, rows, this.cell, x, y) - heightAt(ground, cols, rows, this.cell, x, y)
+    this.scene.setHeights(downsample(heights, cols, rows, this.meshFactor).heights, raised ? this.nivaTerrain().height : null, this.fine, raised ? rise : null)
   }
 
   resetView() { if (this.walkMode !== 'off') this.stopWalk(); this.scene?.resetView() }
   topView() { if (this.walkMode !== 'off') this.stopWalk(); this.scene?.topView() }
   faceNorth() { this.scene?.faceNorth() }
+  /** The scene drawn higher, by a share of the view's height, above a phone's open sheet. */
+  setLift(share: number) { this.scene?.setLift(share) }
   cameraView() { return this.scene?.cameraView() ?? null }
+  /** The same, from above: on foot, the view the walk started from. */
+  overviewCamera() { return this.scene?.cameraView(true) ?? null }
   setCameraView(position: [number, number, number], target: [number, number, number]) {
     if (this.walkMode !== 'off') this.stopWalk()
     this.scene?.setCameraView(position, target)
@@ -1374,16 +1642,7 @@ export class ReliefController {
     const { slope, aspect, wetness, frost } = station
     const [low] = wetnessThresholdsFor(this.cell)
     return this.rasterCanvas((i) => {
-      if (kind === 'aspect') {
-        // From north (blue) to south (orange) through east and west
-        // (neutral); a gentle slope tends to grey.
-        const southness = -Math.cos(aspect[i])
-        const strength = Math.min(1, Math.tan(slope[i]) / 0.25)
-        const tone: RGB = southness >= 0 ? [232, 119, 46] : [59, 111, 182]
-        const neutral: RGB = [222, 216, 200]
-        const t = Math.abs(southness) * strength
-        return neutral.map((v, j) => Math.round(v + (tone[j] - v) * t)) as RGB
-      }
+      if (kind === 'aspect') return aspectColor(aspect[i], slope[i])
       if (kind === 'wetness') return ramp((wetness[i] - (low - 1.5)) / 9, WETNESS_RAMP)
       return ramp(frost[i], FROST_RAMP)
     })
@@ -1401,6 +1660,43 @@ export class ReliefController {
     const { heights } = this.full!
     const surface = this.surface as Float32Array
     return this.rasterCanvas((i) => ramp(Math.max(0, surface[i] - heights[i]) / CANOPY_MAX, CANOPY_RAMP))
+  }
+
+  /** This place as each ground paints it, stamp-size, for the « Vue » tab (panel/previews.ts). */
+  previews(): Partial<Record<BaseLayer, string>> {
+    if (!this.full) return {}
+    const colors = new Map<number, RGB>(Object.entries(this.options.landcoverClasses).map(([code, value]) => [Number(code), hexToRgb(value.color)]))
+    const unknown = hexToRgb(UNKNOWN_CLASS.color)
+    const { heights, cols, rows } = this.full
+    const pictures = groundPreviews({
+      heights, cols, rows, cell: this.cell, surface: this.surface, landcover: this.landcover, landcoverColor: (code) => colors.get(code) ?? unknown,
+    })
+    const canvas = document.createElement('canvas')
+    const context = canvas.getContext('2d')
+    if (!context) return {}
+    return Object.fromEntries(Object.entries(pictures).map(([base, picture]) => {
+      canvas.width = picture.cols
+      canvas.height = picture.rows
+      const image = context.createImageData(picture.cols, picture.rows)
+      for (let i = 0; i < picture.cols * picture.rows; i++) {
+        image.data.set(picture.rgb.subarray(i * 3, i * 3 + 3), i * 4)
+        image.data[i * 4 + 3] = 255
+      }
+      context.putImageData(image, 0, 0)
+      return [base, canvas.toDataURL()]
+    }))
+  }
+
+  /** The drone view on the relief, stamp-size; null until one has been laid. */
+  dronePreview(): string | null {
+    const source = this.droneCanvas
+    if (!source?.width) return null
+    const canvas = document.createElement('canvas')
+    canvas.width = 220
+    canvas.height = Math.max(1, Math.round((220 * source.height) / source.width))
+    canvas.getContext('2d')?.drawImage(source, 0, 0, canvas.width, canvas.height)
+    // A tile host without CORS would refuse to give its pixels back.
+    try { return canvas.toDataURL('image/jpeg', 0.8) } catch { return null }
   }
 
   private hypsometryCanvas(): HTMLCanvasElement {
@@ -1551,6 +1847,7 @@ export class ReliefController {
 
   /** Called on every frame by the scene: as many steps as the budget allows. */
   private tick() {
+    if (this.drone && this.scene) this.drone.ground.look(this.scene.look())
     this.tickNiva()
     if (this.cold.on) this.scene?.updateColdMist()
     const sim = this.simulation
@@ -1565,6 +1862,7 @@ export class ReliefController {
       if (performance.now() - start > AXIS_FRAME_BUDGET_MS) break
     }
     this.stepNetwork(sim, elapsed)
+    this.scene.setStillWater(null)
     this.scene.updateWater(sim)
     this.scene.updateParticles(sim)
     const now = performance.now()
@@ -1726,7 +2024,10 @@ export class ReliefController {
     const [lng, lat] = this.location
     const mode = this.sun.mode
     if (mode !== 'day') this.sunAbort?.abort()
-    if (mode !== 'instant') scene.setPlantShade(null)
+    if (mode !== 'instant') {
+      scene.setPlantShade(null)
+      scene.setShade(null)
+    }
     if (mode === 'off') {
       scene.setSun(null)
       scene.setSunTint(null)
@@ -1738,12 +2039,11 @@ export class ReliefController {
     if (mode === 'instant') {
       const sun: SunPosition = sunPosition(this.sunInstant(), lat, lng)
       scene.setSun(sun)
+      scene.setSunTint(null)
       if (sun.altitude <= 0) {
         scene.setPlantShade(null)
+        scene.setShade(null)
         this.lastMask = null
-        const tint = this.tintBuffer()
-        for (let o = 0; o < tint.length; o += 4) { tint[o] = 20; tint[o + 1] = 24; tint[o + 2] = 48; tint[o + 3] = 120 }
-        scene.setSunTint(tint, cols, rows)
         this.options.onSun?.({ mode: 'instant', altitude: 0, azimuth: compassPoint(sun.azimuth), shadedShare: 1, set: true })
         return
       }
@@ -1751,16 +2051,19 @@ export class ReliefController {
       this.levelBuffer ||= new Float32Array(cols * rows)
       const mask = shadowMask(surface, cols, rows, this.cell, sun, this.maskBuffer, this.levelBuffer, cover)
       this.lastMask = mask
-      scene.setPlantShade(plantYear != null ? this.crownShadeAt(surface, plantYear, sun) : null)
-      const tint = this.tintBuffer()
       let shaded = 0
-      for (let i = 0; i < mask.length; i++) {
-        const o = i * 4
-        if (mask[i]) { tint[o + 3] = 0; continue }
-        shaded++
-        tint[o] = 18; tint[o + 1] = 22; tint[o + 2] = 58; tint[o + 3] = 175
+      for (let i = 0; i < mask.length; i++) if (!mask[i]) shaded++
+      if (scene.projectsShadows && plantYear != null) {
+        // The plants project their own shadows, leaf by leaf: the grid gives
+        // what the scene does not stand up, the relief and the trees around.
+        const base = this.sunBase(this.full.heights)
+        this.baseMaskBuffer ||= new Uint8Array(cols * rows)
+        scene.setShade(shadowMask(base, cols, rows, this.cell, sun, this.baseMaskBuffer, this.levelBuffer), cols, rows)
+        scene.setPlantShade(this.crownShadeAt(base, plantYear, sun))
+      } else {
+        scene.setShade(mask, cols, rows)
+        scene.setPlantShade(plantYear != null ? this.crownShadeAt(surface, plantYear, sun) : null)
       }
-      scene.setSunTint(tint, cols, rows)
       this.options.onSun?.({
         mode: 'instant', altitude: sun.altitude / (Math.PI / 180), azimuth: compassPoint(sun.azimuth),
         shadedShare: shaded / mask.length, set: false,
@@ -1768,7 +2071,7 @@ export class ReliefController {
       return
     }
     // Hours of sun of the day: computed once per date.
-    scene.setSun(null)
+    scene.setSun(null, false)
     const key = `${this.sun.date}:${this.sunDayStart().toISOString()}:${plantYear ?? '-'}`
     if (this.dayHours?.key !== key) {
       this.sunAbort?.abort()
@@ -1960,12 +2263,14 @@ export class ReliefController {
     if (this.nivaTerrainCache?.ground === ground) return this.nivaTerrainCache
     const { cols, rows, heights: original } = full
     const cell = this.cell
-    const { surface, roles } = this
+    const { surface, roles, fine } = this
     this.nivaTerrainCache = {
       ground,
       width: (cols - 1) * cell,
       depth: (rows - 1) * cell,
       height(x, z) {
+        const drawn = fine && fineAt(fine, fine.ground, x, z)
+        if (drawn != null) return drawn
         const fx = Math.min(cols - 1.001, Math.max(0, x / cell))
         const fz = Math.min(rows - 1.001, Math.max(0, z / cell))
         const c = Math.floor(fx)
@@ -2071,6 +2376,8 @@ export class ReliefController {
     const full = this.full
     const z = this.ground ?? full?.heights
     if (!full || !z) return 0
+    const drawn = this.fine && fineAt(this.fine, this.fine.ground, c * this.cell, r * this.cell)
+    if (drawn != null) return drawn
     const c0 = Math.min(full.cols - 2, Math.max(0, Math.floor(c)))
     const r0 = Math.min(full.rows - 2, Math.max(0, Math.floor(r)))
     const u = Math.min(1, Math.max(0, c - c0))
@@ -2079,6 +2386,274 @@ export class ReliefController {
     const top = at(c0, r0) + (at(c0 + 1, r0) - at(c0, r0)) * u
     const bottom = at(c0, r0 + 1) + (at(c0 + 1, r0 + 1) - at(c0, r0 + 1)) * u
     return top + (bottom - top) * v
+  }
+
+  // ---- Any element's shape, drawn or changed on the terrain (shapeTool.ts) -------
+
+  private shape: ShapeSession | null = null
+
+  get shaping(): 'draw' | 'edit' | null {
+    return this.shape ? (this.shape.tool instanceof DrawTool ? 'draw' : 'edit') : null
+  }
+
+  /** The next clicks draw a point, a line or an outline, in the element's colour. */
+  startDrawing(shape: ShapeKind, color: string): ShapeState {
+    this.shape = { tool: new DrawTool(shape), color, holes: [], start: null }
+    return this.drawShape()
+  }
+
+  /** Change a shape already there: its points, or (`whole`) where it stands. Null: these tools cannot change it. */
+  startReshaping(geometry: Geometry, color: string, whole = false): ShapeState | null {
+    const shape = shapeOf(geometry)
+    if (!shape) return null
+    const grid = (p: number[]) => toGrid(this.meta, p)
+    const points = pointsOf(geometry, grid)
+    this.shape = {
+      tool: new EditTool(shape, points, whole), color,
+      holes: geometry.type === 'Polygon' ? geometry.coordinates.slice(1).map((ring) => ring.slice(0, -1).map(grid)) : [],
+      start: points[0] ?? null,
+    }
+    return this.drawShape()
+  }
+
+  stopShaping() {
+    this.shape = null
+    this.scene?.holdCamera(false)
+    this.scene?.setSketch(null)
+    this.scene?.setHandles(null)
+    this.ghost = null
+    this.placeGhost()
+  }
+
+  /** The pointer moved: the next point follows it, or the point held goes with it. */
+  shapeMove(event: ShapePointer): ShapeState | null {
+    const session = this.shape
+    if (!session) return null
+    const point = this.groundPoint(event)
+    if (!point) return this.shapeState()
+    if (session.tool instanceof DrawTool) session.tool.hover({ x: point.x, y: point.y })
+    else if (session.tool.grabbing) session.tool.drag({ x: point.x, y: point.y })
+    else return this.shapeState()
+    return this.drawShape()
+  }
+
+  /** The pointer went down: true when it takes a point of the shape (the view then holds still). */
+  shapeDown(event: ShapePointer): boolean {
+    const session = this.shape
+    if (!(session?.tool instanceof EditTool)) return false
+    const point = this.groundPoint(event)
+    if (!point || !session.tool.grab(point, this.reachFrom(event), event.pointerType === 'touch' ? TOUCH_GRAB_PX : GRAB_PX)) return false
+    this.scene?.holdCamera(true)
+    this.drawShape()
+    return true
+  }
+
+  /** The point held is put down. */
+  shapeUp(): ShapeState | null {
+    const session = this.shape
+    this.scene?.holdCamera(false)
+    if (!(session?.tool instanceof EditTool)) return null
+    session.tool.drop()
+    return this.drawShape()
+  }
+
+  /** A click (not a drag): the next point of a drawing. `done`: that ends it. */
+  shapeClick(event: ShapePointer): { state: ShapeState; done: boolean } | null {
+    const session = this.shape
+    const point = session && this.groundPoint(event)
+    if (!session || !point) return null
+    let done = false
+    if (session.tool instanceof DrawTool) {
+      done = session.tool.click({ x: point.x, y: point.y }, this.reachFrom(event), event.pointerType === 'touch' ? TOUCH_GRAB_PX : GRAB_PX)
+    } else {
+      session.tool.put({ x: point.x, y: point.y })
+    }
+    return { state: this.drawShape(), done }
+  }
+
+  /** The last point, or the last change, taken back. */
+  shapeBack(): ShapeState | null {
+    if (!this.shape) return null
+    this.shape.tool.back()
+    return this.drawShape()
+  }
+
+  shapeRemovePoint(): ShapeState | null {
+    if (!(this.shape?.tool instanceof EditTool)) return null
+    this.shape.tool.removePicked()
+    return this.drawShape()
+  }
+
+  /** The shape as it stands, for the map; null while it has too few points. */
+  shapeGeometry(): Geometry | null {
+    const session = this.shape
+    if (!session) return null
+    const { tool } = session
+    if (tool instanceof DrawTool && !tool.ready) return null
+    let holes = session.holes
+    if (tool instanceof EditTool && tool.whole && session.start) {
+      const [dx, dy] = [tool.points[0].x - session.start.x, tool.points[0].y - session.start.y]
+      holes = holes.map((hole) => hole.map((p) => ({ x: p.x + dx, y: p.y + dy })))
+    }
+    return geometryOf(tool.shape, tool.points, (p) => toLngLat(this.meta, p), holes)
+  }
+
+  private shapeState(): ShapeState {
+    const { tool } = this.shape as ShapeSession
+    const drawing = tool instanceof DrawTool
+    return {
+      mode: drawing ? 'draw' : 'edit', shape: tool.shape, whole: !drawing && tool.whole,
+      points: tool.points.length,
+      canUndo: drawing ? tool.points.length > 0 : tool.canUndo,
+      canFinish: drawing ? tool.ready : true,
+      canRemove: !drawing && !tool.whole && tool.picked != null && tool.points.length > (tool.shape === 'polygon' ? 3 : 2),
+      ...measured(tool.shape, drawing ? tool.trace : tool.points),
+    }
+  }
+
+  /** How far, on screen, the pointer is from a point of the ground. */
+  private reachFrom(event: { clientX: number; clientY: number }): (p: XY) => number {
+    return (p) => {
+      const at = this.scene?.screenOf(p.x, p.y, this.groundHeight({ c: p.x / this.cell, r: p.y / this.cell }))
+      return at ? Math.hypot(at.x - event.clientX, at.y - event.clientY) : Infinity
+    }
+  }
+
+  private drawShape(): ShapeState {
+    const { tool, color } = this.shape as ShapeSession
+    const scene = this.scene
+    const drawing = tool instanceof DrawTool
+    const points = drawing ? tool.trace : tool.points
+    const lift = (p: XY) => ({ x: p.x, z: p.y, y: this.groundHeight({ c: p.x / this.cell, r: p.y / this.cell }) })
+    if (scene) {
+      const step = Math.max(0.5, this.cell)
+      const lines: NonNullable<Parameters<ReliefScene['setSketch']>[0]> = []
+      if (points.length > 1) {
+        const line = densified(points, step).map(lift)
+        lines.push({ points: line, color: GUIDE_COLOR, width: 7, opacity: 0.85 }, { points: line, color, width: 4 })
+        if (tool.shape === 'polygon' && points.length > 2) {
+          const closing = densified([points[points.length - 1], points[0]], step).map(lift)
+          // Still open while drawing: the side to come is a hint.
+          lines.push({ points: closing, color: drawing ? GUIDE_COLOR : color, width: drawing ? 2.5 : 4, opacity: 0.9, dashed: drawing })
+        }
+      }
+      scene.setSketch(lines)
+      const picked = drawing ? null : tool.picked
+      scene.setHandles([
+        ...points.map((p, i) => ({ ...lift(p), color, size: i === picked ? 17 : 11 })),
+        ...(drawing ? [] : tool.midpoints.map((p) => ({ ...lift(p), color: GUIDE_COLOR, size: 6 }))),
+      ])
+      this.placeGhost()
+    }
+    return this.shapeState()
+  }
+
+  /** The element being drawn or moved: its model follows the shape. */
+  private ghost: { kind: string; properties: Record<string, unknown> } | null = null
+  private ghostFrame = 0
+
+  setGhostElement(element: { kind: string; properties: Record<string, unknown> } | null) {
+    this.ghost = element
+    this.placeGhost()
+  }
+
+  /** Once per image at most: a pointer moves faster than that. */
+  private placeGhost() {
+    if (this.ghostFrame) return
+    this.ghostFrame = requestAnimationFrame(() => {
+      this.ghostFrame = 0
+      const session = this.shape
+      if (this.disposed || !this.scene || !this.full) return
+      const tool = session?.tool
+      const points = tool instanceof DrawTool ? tool.trace : tool?.points
+      const enough = tool && points && points.length >= (tool.shape === 'point' ? 1 : tool.shape === 'linestring' ? 2 : 3)
+      if (!this.ghost || !enough) return this.scene.setGhostFurnishings(null)
+      const geometry = geometryOf(tool.shape, points, (p) => toLngLat(this.meta, p), [])
+      const feature = { geometry, properties: { ...this.ghost.properties, kind: this.ghost.kind } }
+      const terrain = this.nivaTerrain()
+      this.scene.setGhostFurnishings(fixtures(this.meta, [feature]), (x, y) => terrain.height(x, y))
+    })
+  }
+
+  /** Slides the view so that an element stays in sight above its sheet, on a phone. */
+  bringAbove(id: number) {
+    const feature = this.options.features.find((f) => (f.properties as { id?: number } | null)?.id === id)
+    if (!feature?.geometry || !shapeOf(feature.geometry)) return
+    const points = pointsOf(feature.geometry, (p) => toGrid(this.meta, p))
+    const middle = points.reduce((sum, p) => ({ x: sum.x + p.x / points.length, y: sum.y + p.y / points.length }), { x: 0, y: 0 })
+    this.scene?.bringAbove(middle.x, middle.y)
+  }
+
+  /** The element whose sheet is open, outlined on the terrain; null for none. */
+  setMarked(id: number | null) {
+    const scene = this.scene
+    if (!scene || this.shape || this.waterTool) return
+    const feature = id == null ? null : this.options.features.find((f) => (f.properties as { id?: number } | null)?.id === id)
+    const shape = shapeOf(feature?.geometry)
+    if (!feature?.geometry || !shape) return scene.setSketch(null)
+    const points = pointsOf(feature.geometry, (p) => toGrid(this.meta, p))
+    const outline = shape === 'point' ? circle(points[0], 1.2) : shape === 'polygon' ? [...points, points[0]] : points
+    const line = densified(outline, Math.max(0.5, this.cell)).map((p) => ({ x: p.x, z: p.y, y: this.groundHeight({ c: p.x / this.cell, r: p.y / this.cell }) }))
+    scene.setSketch([{ points: line, color: GUIDE_COLOR, width: 6, opacity: 0.9 }, { points: line, color: MARK_COLOR, width: 3 }])
+  }
+
+  /**
+   * The elements of the map at a point of the ground, nearest first: points
+   * and lines within reach of the pointer, then the surfaces around it, the
+   * smallest first. Plants and buildings are picked by their own volume.
+   */
+  elementsAt(event: ShapePointer): { near: number[]; around: number[] } {
+    const point = this.groundPoint(event)
+    if (!point) return { near: [], around: [] }
+    const reach = this.reachFrom(event)
+    const within = event.pointerType === 'touch' ? TOUCH_GRAB_PX : GRAB_PX
+    const near: Array<{ id: number; far: number }> = []
+    const around: Array<{ id: number; area: number }> = []
+    for (const feature of this.options.features) {
+      const id = (feature.properties as { id?: number } | null)?.id
+      const shape = shapeOf(feature.geometry)
+      if (typeof id !== 'number' || !shape) continue
+      const points = pointsOf(feature.geometry, (p) => toGrid(this.meta, p))
+      if (shape === 'polygon') {
+        if (inside(point, points)) around.push({ id, area: measured('polygon', points).areaM2 ?? 0 })
+        continue
+      }
+      // The nearest point of the line on the ground, then how far it shows from the pointer.
+      const far = shape === 'point' ? reach(points[0]) : reach(closestOnLine(point, points))
+      const width = Number((feature.properties as { width_m?: unknown } | null)?.width_m)
+      if (far <= within || (shape === 'linestring' && width > 0 && distanceToLine(point, points) <= width / 2)) near.push({ id, far })
+    }
+    // What stands under the pointer comes first: a mast is touched at its top, far from its foot.
+    const first = [this.furnishingAt(event), this.hedgeNear(event, within)].filter((id) => id != null)
+    const nearest = near.sort((a, b) => a.far - b.far).map((n) => n.id)
+    return {
+      near: [...new Set([...first, ...nearest])],
+      around: around.sort((a, b) => a.area - b.area).map((s) => s.id),
+    }
+  }
+
+  /**
+   * The hedge under the pointer, touched between its plants: they are thin
+   * and stand apart, above all in winter, yet one points at a hedge as a
+   * whole, from the ground to its top.
+   */
+  private hedgeNear(event: ShapePointer, within: number): number | null {
+    const hedges = this.options.growingPlants?.hedges
+    if (!hedges?.length || !this.scene || !this.plantsView.on) return null
+    let best: { id: number; far: number } | null = null
+    for (const plant of this.plants) {
+      const size = plant.hedge ? sizeAt(plant, this.plantYear - plant.start) : null
+      if (!plant.hedge || !size) continue
+      const ground = this.groundHeight({ c: plant.x / this.cell, r: plant.y / this.cell })
+      const foot = this.scene.screenOf(plant.x, plant.y, ground)
+      const top = this.scene.screenOf(plant.x, plant.y, ground + size.height)
+      if (!foot || !top) continue
+      const pointer = { x: event.clientX, y: event.clientY }
+      const on = closestOnLine(pointer, [foot, top])
+      const far = Math.hypot(on.x - pointer.x, on.y - pointer.y)
+      if (far <= within && (!best || far < best.far)) best = { id: hedges[plant.hedge[0]].id, far }
+    }
+    return best?.id ?? null
   }
 
   // ---- The probe: what we know of the point touched ------------------------

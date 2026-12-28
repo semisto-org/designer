@@ -11,6 +11,7 @@ import { onSingleClick } from '@/map/singleClick'
 import { useLayerState, visibleOverlays } from '@/map/data/store'
 import type { RegionLayerData } from '@/types'
 import type { IdentifyLayerResult, IdentifyResponse } from '@/types/map_data'
+import SoilFractionsBar from '@/map/data/SoilFractionsBar'
 import { ZoneCard } from '@/map/layout/ZoneLayer'
 import { PRIORITY } from '@/map/layout/zones'
 
@@ -191,20 +192,26 @@ function LayerAnswer({ result, loading }: { result: IdentifyLayerResult | undefi
     return <p className="mt-0.5 text-sm text-loam-400">{t('map_data.identify.empty')}</p>
   }
   return (
-    <ul className="mt-1 space-y-1.5">
-      {result.entries.map((entry, index) => (
-        <li key={index} className="text-sm leading-snug">
-          {/* Third-party values: rendered as text, never as HTML. */}
-          <div className="text-loam-800">{entry.text}</div>
-          {entry.detail && <div className="text-xs text-loam-500">{entry.detail}</div>}
-          {entry.href?.startsWith('https://') && (
-            <a href={entry.href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs text-prune-600 underline hover:text-prune-700">
-              {entry.hrefLabel || t('map_data.identify.more')}
-              <ExternalLink className="h-3 w-3" aria-hidden="true" />
-            </a>
-          )}
-        </li>
-      ))}
-    </ul>
+    <>
+      <ul className="mt-1 space-y-1.5">
+        {result.entries.map((entry, index) => (
+          <li key={index} className="text-sm leading-snug">
+            {/* Third-party values: rendered as text, never as HTML. */}
+            <div className="text-loam-800">{entry.text}</div>
+            {entry.fractions && <SoilFractionsBar fractions={entry.fractions} />}
+            {entry.detail && <div className={entry.fractions ? 'text-sm text-loam-500' : 'text-xs text-loam-500'}>{entry.detail}</div>}
+            {entry.href?.startsWith('https://') && (
+              <a href={entry.href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs text-prune-600 underline hover:text-prune-700">
+                {entry.hrefLabel || t('map_data.identify.more')}
+                <ExternalLink className="h-3 w-3" aria-hidden="true" />
+              </a>
+            )}
+          </li>
+        ))}
+      </ul>
+      {result.entries.some((entry) => entry.fractions) && (
+        <p className="mt-2 text-sm leading-snug text-loam-600">{t('map_data.identify.soil_hint')}</p>
+      )}
+    </>
   )
 }

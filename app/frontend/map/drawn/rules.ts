@@ -28,14 +28,29 @@ export function paperOpacity(photo: number): number {
   return Math.round((1 - clampPhoto(photo)) * 100) / 100
 }
 
-/** Prefixes of what the paper is laid under: sketches traced on the land (« Fonds de plan »), the relief read from the land (flow axes, hillshade) and the plan. */
-const ABOVE_PAPER_PREFIXES = ['plan-image-', 'relief-overlay']
+/** The paper of the drawn view, laid between the photo and the plan. */
+export const DRAWN_PAPER_LAYER = 'drawn-paper'
+export const CONTOUR_LINE_LAYER = 'drawn-contours-line'
+export const CONTOUR_LABEL_LAYER = 'drawn-contours-label'
+
+const DRAWN_LAYERS = new Set([DRAWN_PAPER_LAYER, CONTOUR_LINE_LAYER, CONTOUR_LABEL_LAYER])
+
+/**
+ * The paper and its contour lines: while they show, sketches traced on the
+ * land (« Fonds de plan ») lie on them as on a base map. `placePlanImages`
+ * is alone to decide where the sketches go; the paper never goes and slips
+ * under them, or the two would take each other's place at every redraw.
+ */
+export const isDrawnLayer = (id: string) => DRAWN_LAYERS.has(id)
+
+/** Prefixes of what the paper is laid under: the relief read from the land (flow axes, hillshade), besides the plan. */
+const ABOVE_PAPER_PREFIXES = ['relief-overlay']
 /** Sources of the plan: the elements, the plants' crowns, the terrain's outline, and the time strip's shade and hedges. */
 const PLAN_SOURCES = new Set(['features', 'plant-crowns', 'boundary', 'boundary-mask', 'time-shade', 'time-hedges'])
 
 /**
- * The layer the paper goes under: the first sketch laid on the land, else
- * the first layer of the plan. Base maps, region overlays and drone views
+ * The layer the paper goes under: the first relief overlay, else the first
+ * layer of the plan. Base maps, region overlays and drone views
  * stay below it, so the slider pales all of them alike.
  */
 export function paperBefore(order: string[], sourceOf: (id: string) => string, paperId: string): string | undefined {
@@ -48,4 +63,12 @@ export type DrawnViewChoice = { enabled: boolean; photo: number }
 export function parseChoice(raw: unknown): DrawnViewChoice {
   const saved = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>
   return { enabled: saved.enabled !== false, photo: clampPhoto(saved.photo) }
+}
+
+/** What lies under the plan in « Projet »: the drawn paper, a drone view, or the base map (photo or street plan). */
+export type Backdrop = { kind: 'paper' } | { kind: 'drone'; viewId: number } | { kind: 'base' }
+
+export function backdropOf(paper: boolean, droneViewId: number | null): Backdrop {
+  if (paper) return { kind: 'paper' }
+  return droneViewId == null ? { kind: 'base' } : { kind: 'drone', viewId: droneViewId }
 }

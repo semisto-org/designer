@@ -35,4 +35,11 @@ class MapTest < ActiveSupport::TestCase
     assert_equal 5, map.editors_count
     assert map.memberships.new(user: users(:bob), role: "editor").valid?
   end
+
+  test "a Pro or Team map hides the design steps, a free or Home map keeps them" do
+    map = maps(:ahinvaux)
+    assert_not map.hides_design_steps?, "free plan"
+    map.owner.plan_subscriptions.create!(plan_key: "atelier", status: "active", stripe_subscription_id: "sub_pro")
+    assert Map.find(map.id).hides_design_steps?
+  end
 end

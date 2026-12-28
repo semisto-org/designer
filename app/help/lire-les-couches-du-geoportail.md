@@ -47,7 +47,7 @@ Ton IA peut aussi regarder ces photos, année par année, avec le contour de ton
 - **Pentes** : la même idée en couleurs, utile pour savoir où l'on peut circuler, tondre, planter en rangs.
 - **Ruissellement et cours d'eau** : les axes où l'eau descend, les cuvettes où elle s'accumule. C'est la base pour placer des baissières, des mares et des haies qui freinent l'eau.
 - **Carte des sols** : la nature du sol (texture, drainage). Elle est à lire avec prudence : c'est une carte régionale, pas une analyse de ton jardin.
-- **Textures du sol** : limon, sable ou argile en surface. Vérifie-la toi-même avec le test du boudin : une poignée de terre humide roulée entre les mains.
+- **Textures du sol** : limon, sable ou argile en surface. Un clic droit sur la carte (un toucher sur téléphone) donne la part d'argile, de limon et de sable à cet endroit, en surface, de 40 à 80 cm et de 80 à 120 cm : utile pour savoir où descendront les racines et l'eau. C'est une estimation régionale, par carré de 100 m, et certains sols (peu profonds, tourbeux, bâtis) n'y sont pas décrits. Vérifie-la toi-même avec le test du boudin : une poignée de terre humide roulée entre les mains.
 
 ## Choisir ses arbres (Fichier écologique des essences)
 

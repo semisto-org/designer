@@ -18,11 +18,13 @@ De doorsnede neemt de planten tot een paar meter aan weerszijden van de lijn mee
 ## Wat ze toont
 
 - **De bodem** en zijn helling, volgens het gedownloade reliëf (paneel « Water en reliëf »). Zonder reliëf wordt hij vlak getekend.
-- **Het water** dat in de bodem gegraven is (wadi, poel, sloot) en, erboven, de naam van wat de lijn doorkruist: pad, zone, talud.
-- **Elke plant op haar grootte** op het gekozen moment, met haar code (« Ju re » voor de notelaar, zoals op het masterplan), en gestippeld de grootte die ze volgroeid zal hebben.
+- **Het water** dat in de bodem gegraven is (wadi, poel, sloot) en, onder de grond, de naam van wat de lijn doorkruist: pad, zone, plantvak, talud. De planten houden de bovenkant van de doorsnede.
+- **Elke plant op haar grootte** op het gekozen moment, met haar nummer, hetzelfde als op het pdf-plan, de plantenlijst en het A6-label (de legende onder de doorsnede zegt welk nummer welke plant is; een plant zonder nummer houdt haar code, « Ju re » voor de notelaar), en gestippeld de grootte die ze volgroeid zal hebben.
 - **De hagen** die de lijn doorkruist, op hun hoogte op dat moment: jonge plantjes in de winter waarin je ze plant, daarna een haag die zich in vier à vijf jaar sluit, op de hoogte waarop je ze snoeit.
 - **De middagzon** in juni en in december, wanneer de lijn naar de zon toe loopt: teken ze van zuid naar noord om te zien tot waar de schaduw in de winter reikt.
 - **Wat de doorsnede vertelt**: het deel van de lijn onder de kronen (de hoge etage die zich sluit), de hoogste plant, de kroon die het water bedekt, de richting van de helling.
+
+De doorsnede houdt haar ware verhoudingen: een meter in de hoogte is een meter in de lengte, zodat een boom zijn echte silhouet heeft. Bij een heel lange doorsnede, waar de bomen puntjes zouden worden, vink je « Hoogtes uitrekken » aan: de factor staat onderaan.
 
 De groottes zijn die van de 3D-weergave: indicatief, uit de catalogus. Meet je bomen in hun fiche om ze bij te stellen.
 

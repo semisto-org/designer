@@ -7,7 +7,7 @@ import { useDrawingState } from '@/map/drawing/store'
 import { useEditor } from '@/map/editor/EditorContext'
 import { isPlant } from '@/map/plants/properties'
 import { usePlanting } from '@/map/plants/store'
-import { plantStrata } from '@/map/plants/strata'
+import { plantStrata, speciesStrata } from '@/map/plants/strata'
 import { crownShadow, leafyOn } from '@/map/time/growth'
 import { inMoment } from '@/map/time/moment'
 import { growingPlant, sizeAtMoment } from '@/map/time/plants'
@@ -119,7 +119,7 @@ export default function ShadeOverlay() {
       if (!inMoment(feature.properties, moment, timeline.arrival, mode)) continue
       const strata = plantStrata(feature, data)
       if (!strata || hiddenStrata.includes(strataKey(strata))) continue
-      const plant = growingPlant(feature, data, strata)
+      const plant = growingPlant(feature, data, speciesStrata(feature, data))
       const size = sizeAtMoment(feature, plant, moment, timeline)
       if (!plant || !size) continue
       const ring = crownShadow(feature.geometry.coordinates as [number, number], plant, size, shade)

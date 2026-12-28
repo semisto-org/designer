@@ -1,4 +1,5 @@
 import { FileText, MessageSquare } from 'lucide-react'
+import { ButtonLink } from '@/components/ui/Button'
 import { api } from '@/lib/api'
 import { t } from '@/lib/i18n'
 import { useEditor } from '@/map/editor/EditorContext'
@@ -64,6 +65,13 @@ export default function DiscussionsPanel() {
           </span>
         </span>
       </button>}
+
+      {!editor.map.chat && editor.map.role === 'owner' && (
+        <div className="space-y-2 rounded-lg bg-loam-50 p-3 text-sm text-loam-700">
+          <p>{t('collab.chat.closed_owner')}</p>
+          <ButtonLink href="/billing" variant="secondary" size="sm">{t('collab.chat.see_plans')}</ButtonLink>
+        </div>
+      )}
 
       <section aria-label={t('collab.discussions.elements')}>
         <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-loam-500">{t('collab.discussions.elements')}</h3>

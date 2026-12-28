@@ -1,10 +1,12 @@
 require "test_helper"
 require_relative "../../test_helpers/relief_test_helper"
 require "test_helpers/synthetic_terrain_helper"
+require_relative "../../test_helpers/drone_test_helper"
 
 class Maps::ReliefControllersTest < ActionDispatch::IntegrationTest
   include ReliefTestHelper
   include SyntheticTerrainHelper
+  include DroneTestHelper
   include ActiveJob::TestHelper
 
   setup do
@@ -97,8 +99,9 @@ class Maps::ReliefControllersTest < ActionDispatch::IntegrationTest
       assert_response :success
       patch map_water_settings_path(@map), params: { water_settings: { annual_rainfall_mm: 900 } }, as: :json
       assert_not_equal 402, response.status, "never a paid extra (the map may still be read-only by its map count)"
-      get map_relief_path(@map)
+      get map_relief_path(@map), headers: inertia_headers
       assert_response :success
+      assert_equal Entitlements.for_map(@map).as_json.keys.map(&:to_s).sort, response.parsed_body.dig("props", "mapEntitlements").keys.sort
       get map_window_path(@map)
       assert_response :success
       get keypoints_map_relief_path(@map), as: :json
@@ -117,6 +120,7 @@ class Maps::ReliefControllersTest < ActionDispatch::IntegrationTest
     assert_in_delta 200, body["elevationM"], 0.05
     assert_in_delta 17.8, body["lengthM"], 1
     refute body["closed"]
+    assert_equal "LineString", body.dig("computed", "type")
 
     get contour_map_relief_path(@map, lng: 4.95, lat: 50.34), as: :json
     assert_response :unprocessable_entity
@@ -224,6 +228,17 @@ class Maps::ReliefControllersTest < ActionDispatch::IntegrationTest
     assert_equal [], page.dig("props", "growingPlants", "plants")
   end
 
+  test "the relief page brings the map's ready drone views, newest first, to viewers too" do
+    older = aerial_view(@map, captured_on: Date.new(2026, 9, 3), kind: "xyz", url: XYZ_URL)
+    newer = aerial_view(@map, captured_on: Date.new(2027, 5, 12))
+    aerial_view(@map, captured_on: Date.new(2027, 6, 1), status: "processing")
+    sign_in_as users(:alice)
+    get map_relief_path(@map), headers: inertia_headers
+    views = response.parsed_body.dig("props", "aerialViews")
+    assert_equal [ newer.id, older.id ], views.map { _1["id"] }
+    assert_equal PMTILES_URL, views.first["url"]
+  end
+
   test "the relief page brings the map's plants to grow in 3D" do
     @map.features.create!(layer: "plants", kind: "plant", geometry: point(lng: 4.9001, lat: 50.3401),
                           properties: { "species_id" => plant_species(:apple).id })
@@ -307,6 +322,38 @@ class Maps::ReliefControllersTest < ActionDispatch::IntegrationTest
     assert_not response.parsed_body["available"]
     assert response.parsed_body["retry"], "a busy OpenStreetMap: the page asks again"
     assert_empty response.parsed_body["buildings"]
+  end
+
+  test "the roads over the terrain, with their measured edges where the region has them" do
+    stub_spw
+    Relief::TerrainImport.new(@map.create_terrain!, provider: instant_provider).call
+    layer = "https://geoservices.wallonie.be/arcgis/rest/services/PICC/MapServer/20"
+    @map.region.update!(settings: @map.region.settings.merge("roads" => { "edges" => { "url" => layer, "attribution" => "SPW, PICC" } }))
+    stub_request(:get, %r{overpass}).to_return(status: 200, body: {
+      elements: [ { type: "way", id: 9, tags: { highway: "tertiary" }, nodes: [ 1, 2 ], geometry: [ { lon: 4.9, lat: 50.34 }, { lon: 4.901, lat: 50.34 } ] } ]
+    }.to_json)
+    edges = stub_request(:get, %r{PICC/MapServer/20/query}).to_return(status: 200, body: { features: [ { geometry: { paths: [ [ [ 4.9, 50.34 ], [ 4.901, 50.34 ] ] ] } } ] }.to_json)
+    sign_in_as users(:alice)
+
+    get map_relief_path(@map), headers: inertia_headers
+    url = response.parsed_body.dig("props", "roadsUrl")
+    assert_match %r{/maps/#{@map.id}/relief/roads\?v=}, url
+    get url
+    assert_response :success
+    body = response.parsed_body
+    assert_equal [ [ "w9", "tertiary", [ 1, 2 ] ] ], body["roads"].map { |r| r.values_at("id", "kind", "nodes") }
+    assert_equal 1, body["edges"].size
+    assert_equal [ Providers::Roads::ATTRIBUTION, "SPW, PICC" ], body["attribution"]
+
+    # The edges missing, the roads still come; OpenStreetMap busy, the page asks again.
+    remove_request_stub(edges)
+    stub_request(:get, %r{PICC/MapServer/20/query}).to_return(status: 503)
+    get url
+    assert_equal [ true, 1, [] ], response.parsed_body.values_at("available", "roads", "edges").then { |a, r, e| [ a, r.size, e ] }
+    stub_request(:get, %r{overpass}).to_return(status: 429)
+    get url
+    assert_response :success
+    assert_equal [ false, true ], response.parsed_body.values_at("available", "retry")
   end
 
   test "where the region publishes its buildings in 3D, they come along with the footprints" do

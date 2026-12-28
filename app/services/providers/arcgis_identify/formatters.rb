@@ -21,6 +21,15 @@ module Providers
       # Fichier écologique reads (two neighbouring levels can share a name).
       ESSENCES_FIELDS = { "NT_DESC" => "NIVEAUX_TROPHIQUES", "NH_DESC" => "NIVEAUX_HYDRIQUES", "SS_DESC" => nil, "AE_DESC" => nil }.freeze
 
+      # The SPW's soil texture service (SOL_SOUS_SOL/TEXT): the REST ids of the
+      # class and of the mean fractions (0 to 1), for each depth it describes.
+      SOIL_DEPTHS = {
+        "surface" => { texture: 1, clay: 2, silt: 4, sand: 6 },
+        "40_80" => { texture: 13, clay: 14, silt: 16, sand: 18 },
+        "80_120" => { texture: 25, clay: 26, silt: 28, sand: 30 }
+      }.freeze
+      SOIL_CLASSES = %w[Z S P L A E U].freeze
+
       module_function
 
       # Entries for one layer, de-duplicated (neighbouring polygons often
@@ -48,7 +57,7 @@ module Providers
 
       # Raster pixel value (« Stretch.Pixel Value »), nil outside coverage.
       def pixel_value(attributes)
-        raw = attributes["Stretch.Pixel Value"] || attributes["Pixel Value"]
+        raw = attributes["Stretch.Pixel Value"] || attributes["Classify.Pixel Value"] || attributes["Pixel Value"]
         return nil if !present?(raw) || raw.to_s == "NoData"
         Float(raw.to_s.tr(",", "."))
       rescue ArgumentError
@@ -218,12 +227,38 @@ module Providers
       end
 
       def format_textures_sol(results)
-        results.filter_map do |result|
-          a = attrs(result)
-          sub = a["Raster.Libellé de la sous-classe texturale"]
-          next unless present?(sub)
-          entry(t("textures_sol.title", value: capitalize(sub.to_s.downcase)), detail: t("textures_sol.detail"))
+        by_id = results.index_by { |result| result["layerId"] }
+        depths = SOIL_DEPTHS.transform_values do |ids|
+          { name: soil_class(attrs(by_id[ids[:texture]] || {})), fractions: soil_fractions(by_id, ids) }
         end
+        return [] if depths.values.all? { |depth| depth.values.none? }
+
+        # Thin soils are described at the surface only: one line says so.
+        if depths.values_at("40_80", "80_120").all? { |depth| depth.values.none? }
+          depths = depths.slice("surface").merge("below_40" => depths["80_120"])
+        end
+        depths.map do |key, depth|
+          title = t("textures_sol.depths.#{key}")
+          next entry(t("textures_sol.unknown", depth: title), detail: t("textures_sol.unknown_detail")) if depth.values.none?
+          fractions = depth[:fractions]
+          percents = t("textures_sol.fractions", **fractions) if fractions
+          entry(depth[:name] ? t("textures_sol.title", depth: title, value: depth[:name]) : title, detail: percents).merge(fractions:)
+        end
+      end
+
+      # The Belgian texture class (the seven of the legend), by its letter; the
+      # SPW's own French label if it ever publishes another one.
+      def soil_class(attributes)
+        letter = attributes["Raster.Abréviation de la classe texturale"].to_s.strip
+        label = attributes["Raster.Libellé de la classe texturale"]
+        return t("textures_sol.classes.#{letter}") if SOIL_CLASSES.include?(letter)
+        capitalize(label.to_s.downcase) if present?(label)
+      end
+
+      # { clay:, silt:, sand: } in whole percent, nil unless all three are known.
+      def soil_fractions(by_id, ids)
+        shares = ids.slice(:clay, :silt, :sand).transform_values { |id| pixel_value(attrs(by_id[id] || {})) }
+        shares.transform_values { |share| (share * 100).round } if shares.values.all?
       end
 
       def format_cadmium(results)
@@ -298,7 +333,8 @@ module Providers
         return nil if text.blank?
         href = entry[:href].to_s.strip
         href = nil unless href.start_with?("https://") && href.length <= 1000
-        { text:, detail: clean(entry[:detail]).presence, href:, href_label: href && clean(entry[:href_label]).presence }
+        { text:, detail: clean(entry[:detail]).presence, href:, href_label: href && clean(entry[:href_label]).presence,
+          fractions: entry[:fractions] }.compact_blank.reverse_merge(detail: nil, href: nil, href_label: nil)
       end
 
       def clean(value)

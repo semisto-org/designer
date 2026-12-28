@@ -27,6 +27,23 @@ class InvoicingMailer < ApplicationMailer
     mail to: @user.email_address, subject: t(".subject", plan: @plan)
   end
 
+  # A plan Semisto gave (Billing::PlanGift): what it opens, until when, and
+  # the word the admin wrote, if any.
+  def plan_gifted(grant, message = nil)
+    @grant = grant
+    @user = grant.user
+    @plan = I18n.t("billing.plans.#{grant.plan_key}.name")
+    limits = Entitlements::PLANS.fetch(grant.plan_key)
+    @max_maps = limits[:max_maps]
+    @storage_gb = limits[:storage_gb]
+    @ends_on = french_date(grant.ends_at - 1.second)
+    @message = message
+    @from = grant.granted_by&.display_name
+    @maps_url = maps_url
+    show_places(@user)
+    mail to: @user.email_address, subject: t(".subject", plan: @plan)
+  end
+
   # kind: "d30" (30 days before the end), "d7", "expired".
   def grant_reminder(grant, kind)
     @grant = grant

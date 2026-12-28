@@ -1,6 +1,7 @@
 require "test_helper"
 require "test_helpers/mcp_test_helper"
 require "test_helpers/territories_test_helper"
+require "test_helpers/flood_test_helper"
 
 # The user's AI reads a territory and proposes what it found for its dossier.
 class McpTerritoriesTest < ActionDispatch::IntegrationTest
@@ -270,6 +271,8 @@ class McpTerritoriesTest < ActionDispatch::IntegrationTest
     assert_equal [ "Mare disparue" ], data["to_confirm"]["to_visit"].map { _1["title"] }
     assert_equal %w[desk actor site], data["values"]["verification"]
     assert_equal "desk", data["dossier"]["lead"].sole["verification"]
+    assert data["model_url"].end_with?("/territories/#{@territory.id}?view=model")
+    assert_nil data["detailed_model"], "no survey in this region"
     assert data["confirmations_url"].end_with?("/territories/#{@territory.id}/confirmations")
 
     lead = @territory.items.find_by!(kind: "lead")
@@ -278,5 +281,58 @@ class McpTerritoriesTest < ActionDispatch::IntegrationTest
     ] })
     refute error, data
     assert_equal "desk", lead.reload.verification_level, "nothing changes before a person accepts"
+  end
+
+  test "get_territory says what a past storm did, without what draws it" do
+    model_region.update!(settings: regions(:wallonia).reload.settings.merge("flood" => FloodTestHelper::FLOOD))
+    @territory.create_model!(status: "ready", built_at: Time.current)
+    @territory.storms.create!(storm: "2021-07", status: "ready", built_at: Time.current, metadata: { "most" => 130.4, "place" => { "cols" => 3 }, "check" => { "found_share" => 0.7 }, "to_ask" => [ { "lng" => 4.1, "lat" => 50.6, "ha" => 1.2 } ] })
+    data, error = call_tool(@token, "get_territory", { territory_id: @territory.id })
+    refute error, data
+    storm = data["storms"].sole
+    assert_equal [ "2021-07", "ready", 130.4, 0.7 ], [ *storm.values_at("storm", "status", "most"), storm.dig("check", "found_share") ]
+    assert_equal 1.2, storm.dig("to_ask", 0, "ha")
+    refute storm.key?("sheets") || storm.key?("place")
+    assert_equal %w[none none none], storm.values_at("planted", "regenerated", "neighbours").pluck("status")
+
+    @territory.storms.sole.update!(metadata: { "most" => 130.4, "valley_depth" => 0.5, "built_ha" => 20.0, "highest_flows" => [ { "name" => "Steenkerque", "river" => "Senne", "km2" => 145, "flow" => 40.0 } ] })
+    @territory.storms.create!(storm: "2021-07", scenario: "planted", status: "ready", built_at: Time.current, metadata: { "most" => 100.4, "valley_depth" => 0.4, "place" => {}, "works" => { "ponds" => 12 }, "highest_flows" => [ { "name" => "Steenkerque", "river" => "Senne", "km2" => 145, "flow" => 30.0 } ] })
+    @territory.storms.create!(storm: "2021-07", scenario: "neighbours", status: "ready", built_at: Time.current, metadata: { "most" => 90.4, "built_ha" => 15.0, "place" => {}, "works" => { "around_km2" => 163 } })
+    data, = call_tool(@token, "get_territory", { territory_id: @territory.id })
+    planted, neighbours = data["storms"].sole.values_at("planted", "neighbours")
+    assert_equal [ 40.0, 0.25, 163, nil ], [ neighbours["less_ha"], neighbours["less_built"], neighbours.dig("works", "around_km2"), neighbours["plants"] ]
+    planted = data["storms"].sole["planted"]
+    assert_equal [ 30.0, 0.2, 12, 0.25 ], [ planted["less_ha"], planted["less_valleys"], planted.dig("works", "ponds"), planted["less"].sole["less"] ]
+    refute planted.key?("sheets") || planted.key?("plants") || data.to_json.include?("highest_flows")
+    assert_nil planted["plan_url"]
+  end
+
+  test "get_territory gives a team's plan: its figures, the places to go and see, where to look at it" do
+    model_region.update!(settings: regions(:wallonia).reload.settings.merge("flood" => FloodTestHelper::FLOOD))
+    built = { storm: "2021-07", status: "ready", built_at: Time.current }
+    @territory.storms.create!(**built, metadata: { "most" => 130.4 })
+    change = { "freed_ha" => 4.1, "places" => { "lower" => [ { "lng" => 4.1, "lat" => 50.6, "buildings" => 9 } ] } }
+    works = { "basins" => 3, "food" => { "garden" => { "people" => 1200 } }, "visits" => [ { "kind" => "basin", "lng" => 4.1, "lat" => 50.6, "houses" => 12 } ] }
+    @territory.storms.create!(**built, scenario: "regenerated", metadata: { "most" => 120, "works" => works, "change" => change, "pilots" => { "summer_mm" => 35, "valleys" => [ { "valley" => 7, "place" => "Le Fond" }, { "valley" => 1 } ] } })
+    data, error = call_tool(@token, "get_territory", { territory_id: @territory.id })
+    refute error, data
+    plan = data["storms"].sole["regenerated"]
+    assert_equal works, plan["works"]
+    page = "/territories/#{@territory.id}?view=model"
+    assert plan["plan_url"].end_with?("#{page}&plan=regenerated")
+    assert plan["story_url"].end_with?("#{page}&plan=regenerated&page=1"), "the same, told page by page"
+    assert plan["change_url"].end_with?("#{page}&storm=2021-07&landscape=regenerated&water=change")
+    assert_equal change, plan["change"]
+    assert_equal [ 7, 1 ], plan["pilots"]["valleys"].pluck("valley"), "where to start, the first one first"
+    assert plan["pilots"]["valleys"].first["url"].end_with?("#{page}&plan=regenerated&valley=7")
+    refute plan.key?("drawing") || plan.key?("changes")
+  end
+
+  test "get_territory says where the commune's detailed model stands" do
+    @territory.create_model!(status: "ready", built_at: Time.current, metadata: { "buildings" => { "count" => 12, "measured" => 11 }, "trees" => { "count" => 340 } })
+    data, error = call_tool(@token, "get_territory", { territory_id: @territory.id })
+    refute error, data
+    assert_equal [ "ready", 12, 340 ], data["detailed_model"].values_at("status", "buildings", "trees")
+    refute data["detailed_model"].key?("tiles")
   end
 end

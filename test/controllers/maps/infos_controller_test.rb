@@ -58,6 +58,22 @@ class Maps::InfosControllerTest < ActionDispatch::IntegrationTest
     assert_equal({ "hidesAddress" => true, "hidesPlace" => true }, response.parsed_body.dig("props", "info", "publicView"))
   end
 
+  test "only the owner of an open map may rename it here" do
+    sign_in_as users(:michael)
+    get map_info_path(@map), headers: inertia_headers
+    assert response.parsed_body.dig("props", "canRename")
+
+    @map.update!(archived_at: Time.current)
+    get map_info_path(@map), headers: inertia_headers
+    refute response.parsed_body.dig("props", "canRename")
+
+    @map.update!(archived_at: nil)
+    @map.memberships.create!(user: users(:bob), role: "editor")
+    sign_in_as users(:bob)
+    get map_info_path(@map), headers: inertia_headers
+    refute response.parsed_body.dig("props", "canRename")
+  end
+
   test "someone without a role on the map does not see it" do
     sign_in_as users(:bob)
     get map_info_path(@map)

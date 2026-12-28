@@ -1,10 +1,11 @@
+import { usePage } from '@inertiajs/react'
 import { useEffect, useMemo, useRef } from 'react'
 import { useEditor } from '@/map/editor/EditorContext'
 import { clickClaimers } from '@/map/featurePick'
 import { deferred } from '@/map/panels/deferred'
 import { useVariants } from '@/map/variants/store'
 import { applyPhaseLayers, PHASE_HIT_LAYERS, setPhaseFadeOn } from './layers'
-import { forMap, pickPhaseElement, usePhases } from './store'
+import { pickPhaseElement, seedCurrent, usePhases } from './store'
 import { compareWith, phaseCollection } from './types'
 
 const PhaseCard = deferred(() => import('./PhaseCard'), 'none')
@@ -18,7 +19,8 @@ const PhaseCard = deferred(() => import('./PhaseCard'), 'none')
  */
 export default function PhaseOverlay() {
   const editor = useEditor()
-  useEffect(() => forMap(editor.map.id), [editor.map.id])
+  const { designPhaseName = '' } = usePage<{ designPhaseName?: string }>().props
+  useEffect(() => seedCurrent(editor.map.id, designPhaseName), [editor.map.id, designPhaseName])
   const open = usePhases((s) => (s.mapId === editor.map.id ? s.open : null))
   const fade = usePhases((s) => s.fade)
   const variant = usePhases((s) => s.variant)

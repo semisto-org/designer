@@ -14,13 +14,14 @@ module Providers
     # with MAP_RELAY_EXTRA_HOSTS (comma separated) when a region adds a
     # provider; never make this an open proxy.
     RELAY_HOSTS = %w[
-      geoservices.wallonie.be
+      geoservices.wallonie.be hydrometrie.wallonie.be
       data.geopf.fr apicarto.ign.fr
       wmts1.geoportail.lu wms.geoportail.lu wms.inspire.geoportail.lu
       bio.discomap.eea.europa.eu image.discomap.eea.europa.eu
       maps.isric.org
       geoservices-urbis.irisnet.be ccff02.minfin.fgov.be
       geo.api.vlaanderen.be www.dov.vlaanderen.be
+      elevation-tiles-prod.s3.amazonaws.com
     ].freeze
 
     OPEN_TIMEOUT = 3

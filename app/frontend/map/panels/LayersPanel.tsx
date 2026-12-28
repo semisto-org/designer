@@ -10,6 +10,7 @@ import AerialViewsChoice from '@/drone/AerialViewsChoice'
 import ReliefOverlaySection from '@/map/data/ReliefOverlaySection'
 import { LayerLegend } from '@/components/legend/LayerLegend'
 import { isPhoto, photoSteps, trueColourKey } from '@/map/data/photoArchive'
+import { PaperNote } from '@/map/drawn/PaperNote'
 import PhotoTimeline from '@/map/panels/PhotoTimeline'
 import type { RegionLayerData } from '@/types'
 
@@ -87,6 +88,7 @@ export default function LayersPanel() {
 
   return (
     <div className="space-y-5">
+      <PaperNote />
       {bases.length > 0 && (
         <section aria-labelledby="layers-base-title">
           <h3 id="layers-base-title" className="mb-2 text-xs font-semibold uppercase tracking-wide text-loam-500">

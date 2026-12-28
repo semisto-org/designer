@@ -4,7 +4,7 @@ import type { AerialView } from '@/types/drone'
 import type { PublicGrowth } from '@/public_maps/garden'
 
 /** What a discussion can hang on (server whitelist: Commentable::TYPES). */
-export type ThreadType = 'Map' | 'MapFeature' | 'DocumentAnnotation'
+export type ThreadType = 'Map' | 'MapFeature' | 'DocumentAnnotation' | 'TeamChannel' | 'ClientChannel'
 
 export type Mention = { id: number; handle: string }
 
@@ -12,8 +12,14 @@ export type CitedFeature = { id: number; name: string; layer: string; kind: stri
 
 export type CommentData = {
   id: number
+  /** The first message of the thread it answers in (a live discussion only). */
+  parentId?: number | null
+  /** Deleted, but answered: only its place is left. */
+  deleted?: boolean
   body: string
   author: { id: number; name: string; avatarUrl: string | null }
+  /** Written by the project's client, a guest without an account (« Avec le client »). */
+  client?: boolean
   /** Written by the team's AI colleague (« Collègue IA »), at the request of this member; `author` then bears her name. */
   agent?: { id: number; name: string; requestedBy: string } | null
   /** This message asked the colleague something: where her work stands. */
@@ -30,6 +36,10 @@ export type CommentData = {
   photo?: { id: number; caption: string | null; video: boolean } | null
   /** A document of any kind joined to the message; out of the map's library until someone adds it. */
   document?: ChatDocument | null
+  /** Spoken (« Message vocal »): its length, the bars drawn for it (0 to 100) and where its sound is. */
+  voice?: { seconds: number; peaks: number[]; url: string } | null
+  /** « À voir sur place »: the task of the map this message became. */
+  fieldCheck?: { taskId: number; done: boolean } | null
   canEdit: boolean
   canDelete: boolean
 }
@@ -46,6 +56,10 @@ export type ThreadData = {
   /** The map's discussion: how much of it reaches me (the bell, e-mail, the phone). */
   level?: ChatLevel | null
   lastReadAt: string | null
+  /** A live conversation: false once nobody can write in it (the plan, an archived channel); it stays readable. */
+  open?: boolean | null
+  /** Its messages can be answered in a thread. */
+  threads?: boolean
   members: Mentionable[]
   /** The team's AI colleague when she is switched on for this map; `canAsk` for the members of her team. */
   colleague?: { id: number; name: string; avatarUrl?: string | null; canAsk: boolean } | null
@@ -105,6 +119,8 @@ export type SharingData = {
   link?: { enabled: boolean; role: 'editor' | 'viewer'; url: string | null }
   /** Owner only: their teams, where the map can be moved (teams area). */
   teams?: { id: number; name: string }[]
+  /** The map's plan has a live discussion to let people into. */
+  discussion: boolean
   /** The place's owners and the choices only they make. */
   place: SharingPlace
 }
@@ -256,6 +272,8 @@ export type DeliverablePlantRow = {
   strata: string
   count: number
   numbers: string[]
+  /** The plants of the line the team named otherwise on the plan (their variety, mostly). */
+  ownNames: { number: string | null; name: string }[]
   harvestMonths: number[]
   floweringMonths: number[]
   /** When to prune it (the species' months): the « Entretien » calendar. */

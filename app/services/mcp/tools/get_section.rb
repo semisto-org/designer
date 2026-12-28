@@ -1,7 +1,7 @@
 module Mcp
   module Tools
     # « Coupe dans le temps »: the section through the land along a line
-    # (Relief::Section): the ground's profile, the plants within a corridor
+    # (Relief::Section): the ground's profile with its slopes, the plants within a corridor
     # on either side with their height and crown today and at years 5, 15
     # and 30, and what the line crosses. For an AI that wants to say « at
     # year 15 the walnut's crown reaches over the swale and shades the bed
@@ -27,9 +27,10 @@ module Mcp
       def perform(map_id:, line:, corridor_m: Relief::Section::CORRIDOR_M)
         map = find_map!(map_id)
         line.each { |lng, lat| require_point_near!(map, lng, lat, MAX_DISTANCE_M) }
-        section = Relief::Section.new(map, line:, corridor_m:).as_json
+        section = Relief::Section.new(map, line:, corridor_m:)
+        data = section.as_json
         query = { panel: "section", line: line.map { |lng, lat| "#{lng.round(7)},#{lat.round(7)}" }.join(";"), corridor: corridor_m }.to_query
-        section.merge(editor_url: "#{map_url(map)}?#{query}", note: t("tools.get_section.note"))
+        data.merge(profile: section.profile, editor_url: "#{map_url(map)}?#{query}", note: t("tools.get_section.note"))
       rescue Relief::Section::Error => error
         raise ToolError, error.message
       end

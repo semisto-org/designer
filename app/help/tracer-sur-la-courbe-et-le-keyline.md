@@ -15,7 +15,7 @@ Une baissière ne retient l'eau que si elle suit **exactement** la courbe de niv
 
 Une fois le relief téléchargé, choisis **Dessiner** › **Eau** › **Baissière** : l'outil démarre en **Suivre la courbe**. Touche un point du terrain, et la baissière se pose sur la courbe de niveau qui y passe, d'un bord à l'autre du terrain, avec son altitude. Le même bouton existe pour une **haie**, un **brise-vent** ou un **cheminement** : une haie en travers de la pente freine l'eau et l'air froid, un chemin qui suit le relief ne devient pas un ruisseau. **À la main** revient au tracé point par point.
 
-La courbe se calcule sur le relief lissé sur environ 2 m : elle ignore les petites bosses du sol, pas les vraies formes du terrain. Avant de creuser, vérifie-la sur place avec un niveau à eau ou un niveau laser. Ton IA connectée trace les mêmes courbes avant de te proposer une baissière.
+La courbe se calcule sur le relief lissé sur environ 2 m, davantage là où le relief est moins fin (en France, par exemple) : elle ignore les petites bosses du sol, pas les vraies formes du terrain. Terranova te propose ensuite un tracé **tendu**, facile à piqueter, qui s'écarte d'environ 5 cm au plus de ce niveau. Quand l'ouvrage est sélectionné, la **courbe calculée** apparaît en pointillé : là où les deux lignes s'écartent, le relief est moins sûr, et c'est l'endroit à regarder de près dehors. Avant de creuser, vérifie-la sur place avec un niveau à eau ou un niveau laser. Ton IA connectée trace les mêmes courbes avant de te proposer une baissière.
 
 ## Le keyline : mener l'eau des vallons vers les croupes
 

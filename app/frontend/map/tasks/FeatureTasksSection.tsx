@@ -18,12 +18,18 @@ const todayIso = () => new Date().toISOString().slice(0, 10)
  * hedge…), to tick, and a new one added from here, linked to it. The same
  * tasks are on the « Tâches » page, where they show this element.
  */
-export default function FeatureTasksSection({ feature }: { feature: MapFeature }) {
+export default function FeatureTasksSection({ feature, asked }: {
+  feature: MapFeature
+  /** In a plant's panel, the form opens from « Garder une trace »; the section shows once it has something to show. */
+  asked?: { adding: boolean; onAdding: (adding: boolean) => void }
+}) {
   const editor = useEditor()
   const featureId = Number(feature.properties.id)
   const base = `/maps/${editor.map.id}/tasks`
   const [data, setData] = useState<Response | null>(null)
-  const [adding, setAdding] = useState(false)
+  const [own, setOwn] = useState(false)
+  const adding = asked?.adding ?? own
+  const setAdding = asked?.onAdding ?? setOwn
 
   const load = useCallback((signal?: AbortSignal) => {
     api<Response>(`${base}.json?feature_id=${featureId}`, { signal }).then(setData).catch(() => undefined)
@@ -47,7 +53,7 @@ export default function FeatureTasksSection({ feature }: { feature: MapFeature }
   if (!data) return null
   const pending = data.tasks.filter((task) => !task.completedAt)
   const done = data.tasks.length - pending.length
-  if (data.tasks.length === 0 && !editor.canEdit) return null
+  if (data.tasks.length === 0 && (!editor.canEdit || (asked && !adding))) return null
 
   return (
     <section className="space-y-2 border-t border-loam-100 pt-3 text-sm">
@@ -81,7 +87,7 @@ export default function FeatureTasksSection({ feature }: { feature: MapFeature }
       {done > 0 && <p className="text-loam-500">{t('tasks.feature_section.done_count', { count: done })}</p>}
       {editor.canEdit && (adding ? (
         <NewTask base={base} featureId={featureId} lists={data.lists} onDone={(added) => { setAdding(false); if (added) load() }} />
-      ) : (
+      ) : !asked && (
         <Button variant="secondary" size="sm" className="w-full" onClick={() => setAdding(true)}><Plus className="h-4 w-4" />{t('tasks.feature_section.add')}</Button>
       ))}
       {data.tasks.length > 0 && (

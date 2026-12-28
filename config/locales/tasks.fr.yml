@@ -7,6 +7,9 @@ fr:
       task: "Tâche"
       task_list: "Liste de tâches"
     attributes:
+      season_step_person:
+        user: "La personne"
+        minutes: "Les heures"
       task:
         title: "Le titre"
         notes: "Les notes"

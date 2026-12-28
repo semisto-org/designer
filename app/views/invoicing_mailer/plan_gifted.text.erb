@@ -1,0 +1,17 @@
+<%= t("billing_mailer.greeting", name: @user.display_name) %>
+
+<%= t(".body", plan: @plan, end: @ends_on) %>
+<% if @message %>
+<%= @from ? t(".word_from", name: @from) : t(".word") %>
+<%= @message %>
+<% end %>
+<%= t(".includes", maps: @max_maps, storage: @storage_gb) %>
+
+<%= render "mail_places", places: @place_names %><%= t(".outside") %>
+
+<%= t(".cta") %> : <%= @maps_url %>
+
+<%= t(".after", end: @ends_on) %>
+
+<%= t("billing_mailer.signature") %>
+<%= t("billing_mailer.team") %>

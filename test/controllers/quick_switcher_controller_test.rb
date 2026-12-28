@@ -39,8 +39,10 @@ class QuickSwitcherControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "the preview gives the terrain sketch and the next step of a map I can open" do
+    map = maps(:ahinvaux)
+    map.memberships.find_by(user: users(:alice)).update!(role: "editor")
     sign_in_as users(:alice)
-    get quick_switcher_map_path(maps(:ahinvaux))
+    get quick_switcher_map_path(map)
     assert_response :success
     body = response.parsed_body
     assert_equal maps(:ahinvaux).name, body.dig("map", "name")
@@ -54,5 +56,16 @@ class QuickSwitcherControllerTest < ActionDispatch::IntegrationTest
     sign_in_as users(:alice)
     get quick_switcher_map_path(other)
     assert_response :not_found
+  end
+
+  test "a Pro map gets no design step nor next task" do
+    map = maps(:ahinvaux)
+    map.owner.plan_subscriptions.create!(plan_key: "atelier", status: "active", stripe_subscription_id: "sub_pro")
+    sign_in_as users(:michael)
+    get quick_switcher_path
+    assert response.parsed_body["maps"].find { _1["id"] == map.id }["hidesDesignSteps"]
+    get quick_switcher_map_path(map)
+    assert response.parsed_body.dig("map", "hidesDesignSteps")
+    assert_nil response.parsed_body["next"]
   end
 end

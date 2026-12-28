@@ -12,6 +12,22 @@ class SoilAnalysis::InterpretationTest < ActiveSupport::TestCase
     assert_equal "high", I.band("c_n_ratio", 15)
   end
 
+  test "an amount in the lower third of the right zone reads « tout juste », with its own explanation" do
+    assert_equal "low", I.edge("organic_matter_pct", 4.82), "Lautenne point 1: between too little and just right"
+    assert_nil I.edge("organic_matter_pct", 5.85)
+    assert_nil I.edge("organic_matter_pct", 3.0), "already low: no edge"
+    assert_nil I.edge("ph_kcl", 5.6), "only amounts"
+    assert_nil I.edge("ca_mg_100g", 160), "no upper limit, no third"
+
+    sample = SoilSample.new(results: { "organic_matter_pct" => 4.82 })
+    reading = I.for(sample)[:parameters].first
+    assert_equal [ "ok", "low" ], reading.values_at(:band, :edge)
+    assert_equal I18n.t("soil.interpretation.organic_matter_pct.ok_low"), reading[:explanation]
+    I::EDGE_KEYS.each do |key|
+      %i[fr nl].each { |locale| assert I18n.exists?("soil.interpretation.#{key}.ok_low", locale), "#{locale} #{key}" }
+    end
+  end
+
   test "calcium has no upper limit: no Walloon reference gives one" do
     assert_equal "low", I.band("ca_mg_100g", 120)
     assert_equal "ok", I.band("ca_mg_100g", 3000)

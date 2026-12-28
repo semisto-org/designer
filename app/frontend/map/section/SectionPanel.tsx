@@ -45,6 +45,8 @@ export default function SectionPanel() {
   const boxRef = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(760)
   const moment = sectionMoment(editor.moment)
+  // True scale unless the person asks to stretch the heights (a long section's trees would be dots).
+  const [stretch, setStretch] = useState(false)
   // On a wide screen the drawing starts right of the panel, so both stay readable.
   const rootRef = useRef<HTMLDivElement>(null)
   const [sheetLeft, setSheetLeft] = useState<number | null>(null)
@@ -128,7 +130,11 @@ export default function SectionPanel() {
       aria-label={t('section.panel_title')}
     >
       {/* The moment on the drawing itself: the section and the map grow together. */}
-      <div className="mb-2 flex justify-end">
+      <div className="mb-2 flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
+        <label className="inline-flex items-center gap-2 text-sm text-loam-700" title={t('section.stretch_hint')}>
+          <input type="checkbox" checked={stretch} onChange={(e) => setStretch(e.target.checked)} className="h-4 w-4 rounded border-loam-300 text-prune-600 focus:ring-prune-600" />
+          {t('section.stretch')}
+        </label>
         <Segmented
           label={t('section.moment')}
           value={moment}
@@ -137,7 +143,7 @@ export default function SectionPanel() {
         />
       </div>
       <div ref={boxRef} className="w-full">
-        <SectionDrawing ref={svgRef} data={data} moment={moment} width={width} height={HEIGHT} />
+        <SectionDrawing ref={svgRef} data={data} moment={moment} width={width} height={HEIGHT} stretch={stretch} />
       </div>
     </div>
   )

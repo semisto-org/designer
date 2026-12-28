@@ -1,8 +1,9 @@
 import { Head, Link, usePage } from '@inertiajs/react'
 import clsx from 'clsx'
-import { AlertTriangle, ArrowLeft, BookOpen, Check, CloudOff, Download, FileDown, Loader2, PenLine } from 'lucide-react'
+import { AlertTriangle, ArrowLeft, BookOpen, Check, CloudOff, Download, FileDown, Loader2, PenLine, Save } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Button } from '@/components/ui/Button'
+import { toast } from '@/components/ui/toast'
 import { Contents } from '@/documents/markdown/Contents'
 import { Letterhead } from '@/documents/markdown/Letterhead'
 import { MarkdownEditor } from '@/documents/markdown/MarkdownEditor'
@@ -10,6 +11,7 @@ import { useAutosave, type SaveStatus } from '@/documents/markdown/useAutosave'
 import { colorFor, useCollab, type External, type Peer } from '@/documents/markdown/useCollab'
 import { api, ApiError } from '@/lib/api'
 import { t } from '@/lib/i18n'
+import { localeTag } from '@/lib/locale'
 import { relativeTime } from '@/lib/relativeTime'
 import type { Letterhead as LetterheadData, MapDocumentData } from '@/types/documents'
 import type { DocumentTheme } from '@/types/documentThemes'
@@ -61,7 +63,7 @@ export default function MarkdownDocument({ map, document: initial, content, chec
     setText(serverText)
     setDoc(serverDoc)
   }, [])
-  const { status, change, flush, conflict, dismissConflict } = useAutosave({ url: `${base}/content`, checksum, live: !solo, onSaved: setDoc, onStale })
+  const { status, savedAt, change, flush, conflict, dismissConflict } = useAutosave({ url: `${base}/content`, checksum, live: !solo, onSaved: setDoc, onStale })
 
   // Readers follow the writers: the page reloads its text when they save.
   const refresh = useRef<number | undefined>(undefined)
@@ -111,15 +113,30 @@ export default function MarkdownDocument({ map, document: initial, content, chec
     window.print()
   }
 
-  async function saveTitle() {
+  // « Enregistrer »: the page saves on its own, the button does it now and
+  // says so, for whoever wants to be sure.
+  async function saveNow() {
+    const titled = await saveTitle()
+    const outcome = await flush()
+    // A title refused says why on the page.
+    if (outcome === 'saved' && titled) toast(t('documents.markdown.save_done'), { tone: 'success' })
+    else if (outcome === 'failed') toast(t('documents.markdown.errors.save_failed'), { tone: 'error' })
+  }
+
+  async function saveTitle(): Promise<boolean> {
     const next = title.trim()
-    if (!next || next === doc.title) return setTitle(doc.title)
+    if (!next || next === doc.title) {
+      setTitle(doc.title)
+      return true
+    }
     try {
       const saved = await api<MapDocumentData>(base, { method: 'PATCH', body: { document: { title: next } } })
       setDoc(saved)
+      return true
     } catch (e) {
       setTitle(doc.title)
       setNotice(e instanceof ApiError ? e.message : t('documents.markdown.errors.title_failed'))
+      return false
     }
   }
 
@@ -128,12 +145,12 @@ export default function MarkdownDocument({ map, document: initial, content, chec
     function onKey(event: KeyboardEvent) {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 's') {
         event.preventDefault()
-        void flush()
+        if (editing) void saveNow()
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [flush])
+  })
 
   // The library's title is the page's heading, unless the text opens with one.
   const showTitle = !/^\s*#\s/.test(text)
@@ -143,6 +160,9 @@ export default function MarkdownDocument({ map, document: initial, content, chec
       ? t('documents.markdown.edited', { name: doc.contentEditedBy, when: relativeTime(doc.contentEditedAt) })
       : t('documents.markdown.edited_anonymous', { when: relativeTime(doc.contentEditedAt) })
     : doc.uploadedBy ? t('documents.markdown.created', { name: doc.uploadedBy, when: relativeTime(doc.createdAt) }) : null
+
+  // On a phone the header scrolls away; the toolbar stays.
+  const phoneSave = <SaveButton saving={status === 'saving'} onClick={() => void saveNow()} className="shrink-0 sm:hidden" />
 
   return (
     <div className="min-h-dvh bg-[#f1ece1] text-loam-900 print:min-h-0 print:bg-white">
@@ -155,7 +175,8 @@ export default function MarkdownDocument({ map, document: initial, content, chec
           </Link>
           <div className="ml-auto flex flex-wrap items-center gap-2">
             {editing && peers.length > 0 && <Peers peers={peers} />}
-            {canEdit && editing && <SaveBadge status={status} />}
+            {canEdit && editing && <SaveBadge status={status} savedAt={savedAt} />}
+            {canEdit && editing && <SaveButton saving={status === 'saving'} onClick={() => void saveNow()} className="max-sm:hidden" />}
             {canEdit && (
               <div className="flex rounded-full bg-white p-0.5 ring-1 ring-loam-900/10" role="group">
                 {(['read', 'edit'] as const).map((m) => {
@@ -211,9 +232,9 @@ export default function MarkdownDocument({ map, document: initial, content, chec
             <div ref={setPage}>
               {editing && !solo
                 ? session
-                  ? <MarkdownEditor key="live" content={text} editable collab={session} onChange={onChange} autofocus={fresh} />
+                  ? <MarkdownEditor key="live" content={text} editable collab={session} onChange={onChange} autofocus={fresh} toolbarEnd={phoneSave} />
                   : <p className="flex items-center gap-2 text-loam-500"><Loader2 className="h-4 w-4 animate-spin" aria-hidden />{t('documents.markdown.live.connecting')}</p>
-                : <MarkdownEditor key={mode} content={text} editable={editing} onChange={onChange} autofocus={fresh} />}
+                : <MarkdownEditor key={mode} content={text} editable={editing} onChange={onChange} autofocus={fresh} toolbarEnd={phoneSave} />}
             </div>
           )}
           {mode === 'read' && empty && (
@@ -247,9 +268,19 @@ function Peers({ peers }: { peers: Peer[] }) {
   )
 }
 
-function SaveBadge({ status }: { status: SaveStatus }) {
+function SaveButton({ saving, onClick, className }: { saving: boolean; onClick: () => void; className?: string }) {
+  return (
+    // The cursor stays in the text (and a phone's keyboard open).
+    <Button size="sm" onMouseDown={(event) => event.preventDefault()} onClick={onClick} aria-busy={saving} className={className}>
+      <Save className="h-4 w-4" aria-hidden />{t('documents.markdown.save')}
+    </Button>
+  )
+}
+
+function SaveBadge({ status, savedAt }: { status: SaveStatus; savedAt: Date | null }) {
+  const time = savedAt?.toLocaleTimeString(localeTag(), { hour: '2-digit', minute: '2-digit' })
   const map = {
-    saved: { icon: Check, label: t('documents.markdown.saved'), className: 'text-leaf-700' },
+    saved: { icon: Check, label: time ? t('documents.markdown.saved_at', { time }) : t('documents.markdown.saved'), className: 'text-leaf-700' },
     dirty: { icon: PenLine, label: t('documents.markdown.unsaved'), className: 'text-loam-500' },
     saving: { icon: Loader2, label: t('documents.markdown.saving'), className: 'text-loam-500 [&>svg]:animate-spin' },
     error: { icon: CloudOff, label: t('documents.markdown.offline'), className: 'text-clay-700' },
@@ -257,7 +288,7 @@ function SaveBadge({ status }: { status: SaveStatus }) {
   const Icon = map.icon
   return (
     <span role="status" className={clsx('inline-flex max-w-[16rem] items-center gap-1.5 text-sm', map.className)}>
-      <Icon className="h-4 w-4 shrink-0" aria-hidden /><span className={status === 'error' ? '' : 'hidden sm:inline'}>{map.label}</span>
+      <Icon className="h-4 w-4 shrink-0" aria-hidden /><span className={status === 'error' ? '' : 'max-sm:sr-only'}>{map.label}</span>
     </span>
   )
 }

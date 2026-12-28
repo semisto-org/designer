@@ -7,10 +7,12 @@ module Maps
   class CommentsController < ApplicationController
     include MapScoped
     include CommentScoped
+    include VoicedMessages
 
     before_action :set_map
     before_action :set_commentable, only: %i[index create read]
-    before_action :set_comment, only: %i[show update destroy]
+    before_action :set_comment, only: %i[show update destroy voice]
+    before_action :set_parent, only: :create
 
     # One thread: its comments, whether I follow it, who I can mention, who
     # my next comment will e-mail.
@@ -19,7 +21,7 @@ module Maps
     # phone app reads the discussion when the map opens, for its pins and
     # its unread count, before anyone has looked at it.
     def index
-      comments = @commentable.comments.visible.chronological.includes(:author, :agent, :map_photo, { map_document: { file_attachment: :blob } }, applauses: :user)
+      comments = @commentable.comments.shown.chronological.includes(:author, :agent, :map_photo, :field_check, { map_document: { file_attachment: :blob } }, applauses: :user)
       last_read = CommentRead.find_by(user: Current.user, commentable: @commentable)&.last_read_at
       payload = {
         commentable: { type: @commentable.class.name, id: @commentable.id, key: @commentable.comment_key, title: @commentable.comment_title },
@@ -31,6 +33,10 @@ module Maps
         members: comment_serializer.mentionable(@commentable),
         # « Collègue IA »: the team's colleague when she is switched on for this map.
         colleague: comment_serializer.colleague,
+        # False on a map whose plan has no discussion any more: read only.
+        open: (@map.chat_open? if @commentable.is_a?(Map)),
+        # Messages can be answered in a thread (Threaded).
+        threads: @commentable.is_a?(Map),
         notified: Collab::CommentNotifier.recipients_for(@commentable, Current.user)&.map(&:display_name),
         commentEmails: Current.user.comment_emails
       }
@@ -44,6 +50,9 @@ module Maps
       render json: comment_serializer.call(@comment)
     end
 
+    # The sound of a spoken message.
+    def voice = serve_voice(@comment)
+
     # The person has the thread open and saw the latest messages.
     def read
       CommentRead.mark!(Current.user, @commentable)
@@ -56,7 +65,9 @@ module Maps
     end
 
     def create
-      comment = @commentable.comments.new(body: comment_body, author: Current.user, **pointers)
+      return refuse_closed_chat if @commentable.is_a?(Map) && !@map.chat_open?
+      comment = @commentable.comments.new(body: comment_body, author: Current.user, parent: @parent, **pointers)
+      return unless take_voice(comment)
       if comment.save
         render json: comment_serializer.call(comment), status: :created
       else
@@ -65,6 +76,7 @@ module Maps
     end
 
     def update
+      return refuse_closed_chat if @comment.chat? && !@map.chat_open?
       return render json: { message: t("collab.comments.errors.author_only") }, status: :forbidden unless @comment.written_by?(Current.user)
       if @comment.update(body: comment_body, **pointers.slice(:feature_ids))
         render json: comment_serializer.call(@comment)
@@ -83,8 +95,17 @@ module Maps
 
     private
       def set_comment
-        @comment = @map.discussion_comments.visible.find(params[:id])
+        messages = @map.discussion_comments
+        @comment = (action_name == "show" ? messages.shown : messages.visible).find(params[:id])
         require_chat_member_for(@comment)
+      end
+
+      # The message answered in a thread; deleted meanwhile, its thread still
+      # takes answers while it has some.
+      def set_parent
+        id = params.require(:comment)[:parent_id].presence or return
+        @parent = @commentable.comments.shown.find_by(id:)
+        render json: { message: t("collab.chat.errors.thread_gone") }, status: :unprocessable_entity unless @parent
       end
 
       def comment_body

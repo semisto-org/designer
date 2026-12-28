@@ -72,7 +72,7 @@ export default function OverflowSection({ feature }: { feature: MapFeature }) {
 
   const point = overflow && overflow.outlet === 'low_point' ? overflow.point : null
   useEffect(() => {
-    if (!point) return
+    if (!point || !map) return
     const timer = window.setTimeout(() => install(map, point), 0)
     const reinstall = () => { if (!map.getSource(SOURCE)) install(map, point) }
     map.on('styledata', reinstall)

@@ -112,6 +112,8 @@ export type Editor = {
    */
   mode: DesignMode
   setMode: (mode: DesignMode) => void
+  /** Only where there is no 2D map (the 3D view, relief/elements): an outline laid on the terrain, or cleared. */
+  highlight?: (geometry: Geometry | null) => void
   shade: Season | null
   setShade: (season: Season | null) => void
 }

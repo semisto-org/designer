@@ -5,6 +5,12 @@ module Relief
   # nil outside the grid or where it has no data.
   class Heights
     RADIUS_M = 1.0
+    # A relief published in steps (see Contour): the mean run of equal heights
+    # that counts as a plateau, the widest mean allowed (cells), and how many
+    # rows and columns are read to measure it. Twin of relief/steps.ts.
+    PLATEAU_CELLS = 2
+    MAX_PLATEAU_RADIUS = 6
+    PLATEAU_SAMPLES = 120
 
     def initialize(terrain, heights: nil)
       @terrain = terrain
@@ -13,9 +19,7 @@ module Relief
 
     def at(lng, lat)
       load_grid
-      x, y = Mercator.forward(lng.to_f, lat.to_f)
-      c = ((x - @terrain.west) / @terrain.step).round
-      r = ((@terrain.north - y) / @terrain.step).round
+      c, r = cell(lng, lat)
       return nil if c.negative? || r.negative? || c >= @cols || r >= @rows
 
       values = ((r - @radius)..(r + @radius)).flat_map do |rr|
@@ -28,7 +32,64 @@ module Relief
       values.empty? ? nil : @z_min + values.sum.to_f / values.size * @z_unit
     end
 
+    # The same, with the steps of the relief turned back into slopes: a mean
+    # as wide as its plateaus, twice (one triangular mean).
+    def level_at(lng, lat)
+      load_grid
+      radii = plateau_radii
+      return at(lng, lat) unless radii
+
+      c, r = cell(lng, lat)
+      return nil if c.negative? || r.negative? || c >= @cols || r >= @rows
+
+      reach_c, reach_r = radii.map { _1 * 2 }
+      total = weights = 0.0
+      ([ r - reach_r, 0 ].max..[ r + reach_r, @rows - 1 ].min).each do |rr|
+        ([ c - reach_c, 0 ].max..[ c + reach_c, @cols - 1 ].min).each do |cc|
+          v = @raw[rr * @cols + cc]
+          next if v.nil? || v == @nodata
+
+          weight = (reach_c + 1 - (cc - c).abs) * (reach_r + 1 - (rr - r).abs)
+          total += v * weight
+          weights += weight
+        end
+      end
+      weights.zero? ? nil : @z_min + total / weights * @z_unit
+    end
+
     private
+      # [columns, rows] of the mean that undoes the steps, nil when there are none.
+      # Both ways: a plain slope facing east is level from north to south, yet has no steps.
+      def plateau_radii
+        return @plateau_radii if defined?(@plateau_radii)
+
+        runs = [ mean_run(1, 0), mean_run(0, 1) ]
+        @plateau_radii = runs.min < PLATEAU_CELLS ? nil : runs.map { |run| (run / 2).ceil.clamp(1, MAX_PLATEAU_RADIUS) }
+      end
+
+      def mean_run(dc, dr)
+        # Whole lines along the way measured, a sample of them across it.
+        across, along = dc == 1 ? [ @rows, @cols ] : [ @cols, @rows ]
+        pairs = changes = 0
+        (0...across).step([ across / PLATEAU_SAMPLES, 1 ].max) do |line|
+          (0...(along - 1)).each do |i|
+            c, r = dc == 1 ? [ i, line ] : [ line, i ]
+            a = @raw[r * @cols + c]
+            b = @raw[(r + dr) * @cols + c + dc]
+            next if a == @nodata || b == @nodata
+
+            pairs += 1
+            changes += 1 if a != b
+          end
+        end
+        [ pairs / [ changes, 1 ].max.to_f, 2.0 * MAX_PLATEAU_RADIUS ].min
+      end
+
+      def cell(lng, lat)
+        x, y = Mercator.forward(lng.to_f, lat.to_f)
+        [ ((x - @terrain.west) / @terrain.step).round, ((@terrain.north - y) / @terrain.step).round ]
+      end
+
       def load_grid
         return if @cols
 

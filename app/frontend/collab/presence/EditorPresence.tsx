@@ -9,6 +9,7 @@ export default function EditorPresence() {
     <PresenceAvatars
       mapId={editor.map.id}
       page="map"
+      menuAlign="left"
       selectedName={(peer) => {
         const feature = peer.selectedId == null ? null : editor.features.find((f) => f.properties.id === peer.selectedId)
         if (!feature) return null

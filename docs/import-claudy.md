@@ -26,7 +26,7 @@ The command prints a summary in French: created, updated and unchanged per featu
 | Claudy | Terranova |
 |---|---|
 | Management: zones, paths, points | Existing: zone, existing path, point. Description, « Gestion : … » and the dated log in the notes. |
-| Networks (water, electricity, ethernet, gas) | Networks (sensitive layer, hidden by default in public views, exports and the MCP): water pipe, power line, ethernet cable, gas pipe; valve, meter, tap, socket; otherwise a point named after its type (« Citerne », « Switch »…). Water origin and drinkability (rain and forest catchment: not drinkable; well: drinkable). |
+| Networks (water, electricity, ethernet, gas) | Networks (sensitive layer, hidden by default in public views, exports and the MCP): water pipe, power line, ethernet cable, gas pipe; valve, meter, tap, socket, gas tank; otherwise a point named after its type (« Citerne », « Switch »…). Water origin and drinkability (rain and forest catchment: not drinkable; well: drinkable). |
 | 3D view: swale, keyline, pond, hedge | Water: swale, line (`design_type: keyline`), pond; Structures: hedge. Width, depth, berm, slope. |
 | Biodiversity: records entered in Claudy | Notes: note point (kingdom, names, date, count). Without the observer. |
 | Bioindicator plants | Notes: note point with the diagnosis, leads and limits; each species becomes an observation in the Soil panel, linked to the bioindicator catalogue. Without the observer or the analyst. |

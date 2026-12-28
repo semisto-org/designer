@@ -56,6 +56,22 @@ class InvoicingMailerTest < ActionMailer::TestCase
     assert_includes mail.text_part.body.to_s, "http://example.com/maps"
   end
 
+  test "plan_gifted: the plan, what it opens, its last day and the admin's word" do
+    admin = User.create!(email_address: "staff@example.org", name: "Camille", admin: true)
+    grant = users(:bob).plan_grants.create!(plan_key: "atelier", starts_at: Time.zone.local(2026, 12, 22, 10),
+      ends_at: Time.zone.local(2027, 3, 22), granted_by: admin)
+    mail = InvoicingMailer.plan_gifted(grant, "Merci pour tes retours")
+    assert_equal [ "bob@example.org" ], mail.to
+    assert_equal "Semisto t'offre la formule Pro", mail.subject
+    text = mail.text_part.body.to_s
+    assert_includes text, "la formule Pro jusqu'au 21 mars 2027"
+    assert_includes text, "jusqu'à 6 cartes actives et 20 Go"
+    assert_includes text, "Un mot de Camille :"
+    assert_includes text, "Merci pour tes retours"
+    assert_includes mail.html_part.body.to_s, "http://example.com/maps"
+    assert_not_includes InvoicingMailer.plan_gifted(grant).text_part.body.to_s, "Un mot"
+  end
+
   test "grant_reminder: when the plan ends and how to ask for the next invoice" do
     grant = @request.activate!(starts_at: Time.zone.local(2026, 10, 4))
     mail = InvoicingMailer.grant_reminder(grant, "d30")

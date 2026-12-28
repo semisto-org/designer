@@ -486,12 +486,12 @@ nl:
       all_rejected: Voorstellen geweigerd.
       new_variety: nieuwe variëteit
       new_variety_title: "De catalogus kent deze variëteit nog niet: ze wordt toegevoegd als je aanvaardt."
-    intro: "De soorten en variëteiten gekozen voor dit terrein. Zoek een plant of een variëteit: staat ze er niet bij, voeg ze dan toe uit de catalogus."
+    intro: "De soorten en variëteiten gekozen voor dit terrein. Denk je aan een plant, of zie je er een in een boek? Typ de naam en kies « Plaatsen »: ze komt op de kaart en vanzelf in de plantenlijst, ook als de catalogus ze nog niet kent."
     search_placeholder: "Zoeken: appel, vlier…"
     search_label: Een plant zoeken in de plantenlijst
     not_in_palette: « %{query} » staat nog niet in je plantenlijst.
     search_catalogue: Nog een « %{query} » toevoegen uit de catalogus
-    catalogue_title: Toevoegen uit de catalogus
+    catalogue_title: Plaatsen uit de catalogus
     hardiness_hint: "Je terrein ligt in winterhardheidszone %{zone}: de planten die de winters daar verdragen, komen eerst."
     hardiness:
       fits: Zone %{zone} · winterhard hier
@@ -594,8 +594,17 @@ nl:
     removed: "%{name} uit de plantenlijst gehaald."
     place: Plaatsen
     place_title: "%{name} op de kaart plaatsen"
+    place_now_title: "%{name} op de kaart plaatsen: ze komt in de plantenlijst"
+    added_placing: "%{name} staat in de plantenlijst: klik op de kaart om ze te planten."
     placing: Klik op de kaart om %{name} te planten. Esc om te stoppen.
     stop_placing: Klaar
+    scale:
+      year: Jaar %{year}
+      size: "%{height} × %{spread} m"
+      summary: "Na %{years} jaar: %{height} m hoog, %{spread} m breed"
+      alt: "%{name} na 5, 15 en 30 jaar, naast een persoon"
+      steps: "Zet voor je plant buiten %{steps} stappen: zo breed is zijn kroon na 30 jaar."
+      fold: Doorsnede inklappen
     placed_count:
       zero: Nog niet geplaatst
       one: 1 plant gepland
@@ -845,6 +854,7 @@ nl:
     crown_pollard: als knotboom
     crown_coppice: als hakhout
     crown_chop_and_drop: elk jaar afgeknipt
+    crown_espalier: "als leivorm"
     planted_on: Geplant op %{date}
     planted_in: Geplant in %{year}
     planted_unknown: In de grond, plantdatum onbekend
@@ -855,13 +865,28 @@ nl:
     unmark: Ongedaan maken
     planted: Plant gemarkeerd als geplant.
     training: Snoeivorm
-    training_hint: "Een knotboom, hakhout of een plant die elk jaar wordt afgeknipt, blijft kleiner dan een vrij uitgroeiende boom: de 3D-weergave en de schaduw houden daar rekening mee."
+    training_hint: "Een knotboom, hakhout, een leivorm of een plant die elk jaar wordt afgeknipt, blijft kleiner dan een vrij uitgroeiende boom: de 3D-weergave en de schaduw houden daar rekening mee."
+    training_strata: "Zo gesnoeid komt ze in de laag « %{strata} » op de kaart, in de legende en op het plan."
     trainings:
       free: Vrij uitgroeiend
       pollard: Als knotboom (bovenaan geknot)
       coppice: Als hakhout (aan de voet afgezet)
       chop_and_drop: Afknippen en laten liggen (elk jaar afgeknipt, aan de voet van de fruitbomen gelaten)
+      espalier: "Als leivorm (plat, langs draden of een muur)"
     crown_graft: geënt, groeikracht %{vigor}
+    kept:
+      title: Door snoei beperkt
+      kept_height: Hoogte na snoei (m)
+      kept_width: Breedte na snoei (m)
+      value_kept_height: "%{value} m hoog"
+      value_kept_width: "%{value} m breed"
+      hint: "De grootte die je hem laat van de ene snoeibeurt tot de volgende. De kroon op het plan, de schaduw en de 3D-weergave gaan er niet voorbij. Leeg: de gebruikelijke grootte van deze snoeivorm."
+      bearing: Richting van de draden (graden)
+      bearing_hint: "0: van noord naar zuid. 90: van oost naar west, met de zon erop."
+      align: De dichtstbijzijnde muur of omheining volgen
+      no_support: Geen muur, omheining of steun binnen 5 m.
+      invite: "Meet buiten de breedte net voor de volgende snoeibeurt: die telt."
+      invite_espalier: "Span buiten een touwtje waar de draden komen, en kijk wanneer de zon erop schijnt."
     succession: Rol in de successie
     succession_hint: Een ondersteunende plant (stikstofbinder, pionier, biomassaplant) voedt de bodem en beschut de jonge fruitbomen, en maakt daarna plaats voor hen. Op de kaart is ze gearceerd.
     successions:
@@ -1035,6 +1060,7 @@ nl:
       not_an_integer: moet een geheel getal zijn
       greater_than: moet groter zijn dan %{count}
       greater_than_or_equal_to: moet groter dan of gelijk aan %{count} zijn
+      less_than_or_equal_to: moet kleiner dan of gelijk aan %{count} zijn
       less_than: moet kleiner zijn dan %{count}
       too_long:
         one: is te lang (maximaal 1 teken)

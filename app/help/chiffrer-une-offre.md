@@ -7,7 +7,7 @@ order: 75
 
 Tu conçois des jardins-forêts pour d'autres ? Le **constructeur d'offre** chiffre ton travail à partir de ce que la carte mesure, sans tableur. Il est réservé à qui chiffre : l'équipe à qui la carte appartient, ou son propriétaire avec une formule Pro ou Team. Une personne invitée sur la carte, souvent ton client, ne le voit jamais.
 
-Ouvre-le depuis l'éditeur avec le menu **Carte ▾**, à côté du nom de la carte, puis **Offre**. Depuis la fiche projet ou les photos, c'est l'onglet **Offre**.
+Ouvre-le depuis l'éditeur avec le menu **Carte ▾**, en haut à gauche, puis **Offre**. Depuis la fiche projet ou les photos, c'est l'onglet **Offre**.
 
 ## Ce que lit la carte
 

@@ -26,7 +26,7 @@ module Wind
   #               later: { id:, name:, kind:, planned:, year:, in_years:, height_m:, distance_m:, reach_m: } | nil }] }
   class Shelter
     SHELTER_REACH = 10
-    SHELTER_KINDS = { "windbreak" => 10.0, "hedge" => 3.0, "existing_hedge" => 2.0, "wall" => 1.0, "hedge_bank" => 2.0 }.freeze
+    SHELTER_KINDS = { "windbreak" => 10.0, "hedge" => 3.0, "existing_hedge" => 2.0, "wall" => 1.0, "hedge_bank" => 2.0, "dead_hedge" => 1.2 }.freeze
     # How far ahead `later` looks for a hedge that will shelter a tree (years).
     LATER_YEARS = 30
     # The strata a wind can break, and that a hedge is planted to shelter.

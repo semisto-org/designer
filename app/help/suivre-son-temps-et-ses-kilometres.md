@@ -40,13 +40,17 @@ Joins le ticket en photo ou en PDF : il reste avec la dépense. En haut de la se
 
 Chaque projet a le même budget en **quatre postes** : les **prestations** (pré-design et design), les **frais** (déplacements, analyses, impressions), les **plantes** et la **mise en œuvre** (la plantation, les fournitures, la co-gestion). Dans l'onglet **Temps et dépenses**, la section **Budget du projet** les montre côte à côte, hors TVA :
 
-- **le budget**, repris de la version acceptée de l'offre. Une offre faite ailleurs, un avenant ? **Modifier les budgets** fixe un poste à la main ; laisse-le vide pour revenir à l'offre ;
+- **le budget**, repris de la version acceptée de l'offre. Une offre faite ailleurs, un avenant ? **Modifier les budgets** fixe un poste à la main ; laisse-le vide pour revenir à l'offre. Ton IA connectée peut aussi le faire à partir de ton offre, après te l'avoir montré ;
 - **ce qui est fait** : les heures notées face à l'enveloppe, les dépenses (sans les achats du client lui-même), les kilomètres ;
 - **ce qui est facturé** au client, et ce qu'il reste à facturer. L'état de chaque poste se calcule seul : pas encore facturé, en partie, facturé, ou facturé au-delà du budget.
 
 Tu as envoyé une facture à ton client ? **Enregistrer une facture** : son numéro, sa date, le montant hors TVA de chaque poste qu'elle couvre (prérempli avec ce qu'il reste à facturer), la TVA telle qu'elle est écrite dessus, et son PDF. Note le jour où elle est payée : le haut de la section dit ce qui attend encore un paiement. Terranova n'émet pas la facture et ne tient pas de comptabilité : la facture se fait dans ton outil de facturation, et part par Peppol en Belgique.
 
 Le poste **Plantes** dit aussi ce qu'il reste à planter : « il reste 1 200 € pour les plantes : de quoi en planter environ 80 cet hiver ». De là, **Préparer la plantation** ouvre la mise en œuvre du projet.
+
+## Tous les projets d'un coup
+
+Pour préparer une réunion d'équipe ou faire le point seul, la page [Situation financière](/help/situation-financiere) met tous tes projets côte à côte : ce qu'il reste à facturer, ce qui attend un paiement, ce qui mérite d'en parler.
 
 ## Montrer au client
 

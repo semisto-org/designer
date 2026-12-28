@@ -16,7 +16,7 @@ Avant de dessiner, il est précieux de réunir ce qui existe déjà : le plan de
 
 ## Ajouter des documents
 
-Touche **Ajouter des documents**, ou dépose les fichiers n'importe où sur la page. Tous les formats sont acceptés (PDF, images, Word, tableurs, plans DWG, DXF ou KML, relevés 3D, archives…), jusqu'à 200 Mo par fichier.
+Touche **Ajouter des documents**, ou dépose les fichiers n'importe où sur la page. Tous les formats sont acceptés (PDF, images, Word, tableurs, plans DWG, DXF ou KML, relevés 3D, archives…), jusqu'à 600 Mo par fichier.
 
 Un **PDF de plus de 5 Mo** est compressé juste après l'envoi, sans perte visible : les images passent en qualité impression (300 dpi), le texte et les traits restent nets. C'est la version allégée qui est gardée, si elle est nettement plus légère. Pendant quelques instants, le document affiche « compression en cours… », puis sa nouvelle taille et celle du fichier envoyé.
 
@@ -56,7 +56,7 @@ Touche **Nouveau document** pour écrire une page de carnet que toute l'équipe 
 Un document Markdown (un fichier `.md`, celui que tu écris ici ou que tu déposes) s'ouvre comme une vraie page : les titres, les listes, les cases à cocher et les tableaux sont mis en forme, avec un **Sommaire** à côté quand il est long.
 
 - Touche **Modifier** pour écrire. La barre d'outils met en forme ; tu peux aussi taper directement `#` pour un titre, `-` pour une liste, `[]` pour une case à cocher, `>` pour une citation.
-- Tout s'enregistre en continu (« Enregistré » s'affiche en haut). Sans connexion, Terranova réessaie tout seul.
+- Tout s'enregistre en continu : « Enregistré à 14:32 » s'affiche en haut. Pour en être sûr·e, touche **Enregistrer** : Terranova enregistre tout de suite et te le confirme. Sans connexion, Terranova réessaie tout seul.
 - **À plusieurs en même temps** : les éditeurs de la carte qui ouvrent le même document écrivent sur la même page. Tu vois leurs mots arriver, leur curseur à leur couleur avec leur prénom, et en haut, avec qui tu écris. Ceux qui lisent voient la page se mettre à jour.
 - Si ta connexion se coupe, continue d'écrire : tes mots rejoignent les autres dès qu'elle revient.
 - Si ton IA réécrit le document pendant que tu l'as ouvert, la page repart de sa nouvelle version et te le dit.

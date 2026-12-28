@@ -1,4 +1,5 @@
 require "test_helper"
+require_relative "../../test_helpers/teams_test_helper"
 
 class Maps::SeasonStepsControllerTest < ActionDispatch::IntegrationTest
   setup do
@@ -54,5 +55,34 @@ class Maps::SeasonStepsControllerTest < ActionDispatch::IntegrationTest
     assert props.dig("season", "opensOn")
     found = props["tasks"].find { _1["id"] == step.id }
     assert_equal [ "design", Date.current.iso8601 ], found.values_at("stepKind", "startsOn")
+  end
+
+  test "the amount to invoice is set by the team, and never read by a viewer" do
+    step = SeasonSteps.create!(@map, { step_kind: "design", starts_on: Date.current, due_on: Date.current + 14 }, by: users(:michael))
+    @map.update!(organization: make_team("Semisto", admin: users(:michael)), budget_overrides: { "services" => 90_000 })
+    sign_in_as users(:michael)
+    get invoicing_map_season_steps_path(@map, step_id: step.id), as: :json
+    assert_equal [ true, nil, 90_000 ], [ response.parsed_body["available"], response.parsed_body["amountCents"], response.parsed_body.dig("suggestions", "design", 0, "cents") ]
+    patch map_season_step_path(@map, step), params: { step: { invoice_cents: 90_000 } }, as: :json
+    assert_response :success
+    assert_equal 90_000, step.reload.invoice_cents
+    refute_match(/90.?000/, response.body)
+
+    sign_in_as users(:alice)
+    get invoicing_map_season_steps_path(@map, step_id: step.id), as: :json
+    assert_response :forbidden
+    get map_tasks_path(@map), as: :json
+    refute_match(/invoice|90.?000/i, response.body)
+  end
+
+  test "without a budget to follow (a personal account's own map), the amount is neither shown nor saved" do
+    @map.owner.update!(account_kind: "individual")
+    @map.update!(organization: nil)
+    sign_in_as users(:michael)
+    get invoicing_map_season_steps_path(@map), as: :json
+    assert_equal({ "available" => false }, response.parsed_body)
+    post map_season_steps_path(@map), as: :json,
+      params: { step: { step_kind: "design", starts_on: "2026-12-01", due_on: "2026-12-14", invoice_cents: 5_000 } }
+    assert_nil Task.find(response.parsed_body.dig("step", "id")).invoice_cents
   end
 end

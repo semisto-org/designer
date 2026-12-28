@@ -1,6 +1,6 @@
 import { Head, Link } from '@inertiajs/react'
 import type { Geometry } from 'geojson'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, X } from 'lucide-react'
 import { area, polygon, bbox as turfBbox } from '@turf/turf'
 import type { MapMouseEvent, Map as MapLibreMap } from 'maplibre-gl'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
@@ -8,8 +8,10 @@ import { createPortal } from 'react-dom'
 import { MapViewMenu } from '@/components/map_views/MapViews'
 import { Dialog } from '@/components/ui/Dialog'
 import { Flash } from '@/components/ui/Flash'
+import { IconButton } from '@/components/ui/IconButton'
 import { api, ApiError } from '@/lib/api'
-import { formatArea, t } from '@/lib/i18n'
+import { t } from '@/lib/i18n'
+import { keepViewForReload, parseCamera, readReloadView, type MapCamera } from '@/lib/reloadView'
 import { rebasePatch } from '@/map/editor/rebasePatch'
 import { useMediaQuery } from '@/lib/useMediaQuery'
 import { MapView } from '@/map/MapView'
@@ -22,11 +24,10 @@ import { EditorContext, type Editor, type FeaturePatch, type NewFeature, type No
 import { featureHistory, UndoRefused } from '@/map/editor/featureHistory'
 import { historyShortcut, isTextTarget, UndoHistory } from '@/map/editor/history'
 import { Inspector } from '@/map/editor/Inspector'
-import { MapName } from '@/map/editor/MapName'
 import { SaveIndicator } from '@/map/editor/SaveIndicator'
 import { RecenterControl } from '@/map/editor/controls'
 import { EditorBar, EditorRail } from '@/map/editor/Rail'
-import { StageStepper } from '@/map/editor/StageStepper'
+import EditorPresence from '@/collab/presence/EditorPresence'
 import { ZoneCard, ZoneLayer } from '@/map/layout/ZoneLayer'
 import { PRIORITY } from '@/map/layout/zones'
 import { installBoundary } from '@/map/layers/boundary'
@@ -45,6 +46,7 @@ import { liftSheetFor } from '@/map/tracing/store'
 import { ModeSwitch } from '@/map/time/ModeSwitch'
 import { isPlanned } from '@/map/scenario'
 import type { EntitlementsData, MapData, MapFeature, MapStage, RegionLayerData } from '@/types'
+import { panelToOpen } from '@/map/editor/designSteps'
 import { OPEN_EDITOR_PANEL } from '@/components/help/actions'
 import { usePresentation } from '@/map/presentation/store'
 import { initVariants, shownVariantId } from '@/map/variants/store'
@@ -62,9 +64,16 @@ type Props = {
   offerBuilder?: boolean; timeEntries?: boolean
 }
 
+/** What a reload brings back: the framing, the open panel and the selected element. */
+type EditorView = { camera: MapCamera; panel: string | null; featureId: number | null }
+const editorViewName = (mapId: number) => `map:${mapId}`
+// These panels frame their own rings as they open: brought back, they would move the map again.
+const REFRAMING_PANELS = new Set(['sectors', 'zones'])
+
 /** The map editor: full-screen map, panel rail, inspector of the selection. */
 export default function MapShow(props: Props) {
   const [map, setMap] = useState(props.map)
+  const [kept] = useState(() => readReloadView<EditorView>(editorViewName(props.map.id)))
   // Pinned to the viewport and clipped, never scrollable: a find in page (Ctrl+F),
   // a focus or a scrollIntoView inside a panel used to scroll the whole page,
   // lifting the editor and leaving an empty band at the bottom.
@@ -76,15 +85,12 @@ export default function MapShow(props: Props) {
         <Link href="/maps" className="rounded-md p-1.5 text-loam-600 hover:bg-loam-100" aria-label={t('maps.show.back')}>
           <ArrowLeft className="h-[18px] w-[18px]" />
         </Link>
-        {/* On a phone the actions take the width: the name had none left anyway. */}
-        <div className="hidden min-w-0 shrink items-baseline gap-2.5 overflow-hidden sm:flex">
-          <MapName map={map} setMap={setMap} />
-          {map.areaM2 != null && <span className="hidden shrink-0 text-[13px] text-loam-400 sm:inline">{headerArea(map.areaM2)}</span>}
-        </div>
         <MapViewMenu mapId={map.id} teamId={map.teamId} offerBuilder={props.offerBuilder} timeEntries={props.timeEntries} role={map.role} />
         {(map.role === 'owner' || map.role === 'editor') && !map.readOnlyByPlan && !map.archived && <SaveIndicator />}
+        {/* Who else is here, on the left: when the header runs out of room it is
+            the right end that gets cut, and these faces must never be. */}
+        <div id="editor-header-presence" className="flex shrink-0 items-center" />
         <div className="flex-1" />
-        <div id="editor-header-steps" className="hidden shrink-0 md:block" />
         <div id="editor-header-mode" className="hidden shrink-0 md:block" />
         <div className="hidden flex-1 md:block" />
         <div id="editor-header-actions" className="flex shrink-0 items-center gap-0.5 sm:gap-2" />
@@ -97,20 +103,15 @@ export default function MapShow(props: Props) {
             center={map.center ?? map.region.center}
             zoom={map.zoom ?? (map.center ? 17 : map.region.defaultZoom)}
             bbox={map.bbox}
+            camera={parseCamera(kept?.camera)}
             scalePosition="bottom-right"
           >
-            <EditorShell {...props} map={map} setMap={setMap} />
+            <EditorShell {...props} map={map} setMap={setMap} kept={kept} />
           </MapView>
         </div>
       </div>
     </div>
   )
-}
-
-/** The terrain's size in the header: ares, the unit of a garden (hectares beyond). */
-function headerArea(m2: number): string {
-  if (m2 < 100 || m2 >= 10_000) return formatArea(m2)
-  return t('maps.show.area_ares', { count: Math.round(m2 / 100) })
 }
 
 function panelFromUrl(): string | null {
@@ -140,11 +141,11 @@ function featureFromUrl(features: MapFeature[]): MapFeature | null {
   return features.find((f) => f.properties.id === id) ?? null
 }
 
-function EditorShell({ map, setMap, layers, features: initial, mapEntitlements, variants = [], offerBuilder = false }: Props & { setMap: (m: MapData) => void }) {
+function EditorShell({ map, setMap, layers, features: initial, mapEntitlements, variants = [], offerBuilder = false, kept }: Props & { setMap: (m: MapData) => void; kept: Partial<EditorView> | null }) {
   const instance = useMapInstance() as MapLibreMap
   const [features, setFeatures] = useState<MapFeature[]>(initial)
   const [arrival] = useState(() => featureFromUrl(initial))
-  const [selectedId, setSelectedId] = useState<number | null>(arrival?.properties.id ?? null)
+  const [selectedId, setSelectedId] = useState<number | null>(() => (arrival ?? initial.find((f) => f.properties.id === kept?.featureId))?.properties.id ?? null)
   const [selection, setSelection] = useState<number[]>([])
   const [multiSelect, setMultiSelect] = useState(false)
   // The time strip (map/time): the moment is remembered per map and read by
@@ -159,16 +160,30 @@ function EditorShell({ map, setMap, layers, features: initial, mapEntitlements, 
   // « Existant » or « Projet » (map/time/mode): what the map shows today and what one draws.
   const mode = time.mapId === map.id ? time.mode : modeForStage(map.stage)
   // `?panel=palette` opens a panel on arrival (links from the « Tâches » view).
-  const [activePanel, setActivePanel] = useState<string | null>(() => panelFromUrl() ?? (map.boundary ? null : 'terrain'))
+  const [activePanel, setActivePanel] = useState<string | null>(() => (
+    panelToOpen(panelFromUrl(), map.hidesDesignSteps)
+      ?? (kept ? panelToOpen(kept.panel ?? null, map.hidesDesignSteps) : map.boundary ? null : 'terrain')
+  ))
+  // A reload (a new version, F5) comes back to this framing, panel and element.
+  const lookedAt = useRef({ panel: activePanel, featureId: selectedId })
+  lookedAt.current = { panel: activePanel, featureId: selectedId }
+  useEffect(() => keepViewForReload<EditorView>(editorViewName(map.id), () => {
+    const { panel, featureId } = lookedAt.current
+    return {
+      camera: { center: instance.getCenter().toArray(), zoom: instance.getZoom(), bearing: instance.getBearing(), pitch: instance.getPitch() },
+      panel: panel && REFRAMING_PANELS.has(panel) ? null : panel,
+      featureId,
+    }
+  }), [instance, map.id])
   // A guide's « Ouvrir le panneau… » button asks for a panel (components/help/actions).
   useEffect(() => {
     const onOpen = (event: Event) => {
       const panel = (event as CustomEvent<{ panel: string }>).detail?.panel
-      if (panel) setActivePanel(panel)
+      if (panel) setActivePanel(panelToOpen(panel, map.hidesDesignSteps))
     }
     window.addEventListener(OPEN_EDITOR_PANEL, onOpen)
     return () => window.removeEventListener(OPEN_EDITOR_PANEL, onOpen)
-  }, [])
+  }, [map.hidesDesignSteps])
   const [pickedStage, setPickedStage] = useState<MapStage | null>(null)
   const focusStage = pickedStage ?? map.stage
   const [drawingShape, setDrawingShape] = useState<DrawShape | 'edit' | null>(null)
@@ -286,7 +301,10 @@ function EditorShell({ map, setMap, layers, features: initial, mapEntitlements, 
       // A plant opens its card first; the card opens the inspector. An AI
       // draft goes straight to the inspector, where it is reviewed.
       const feature = featuresRef.current.find((f) => f.properties.id === id)
-      if (feature && isPlant(feature) && feature.properties.status !== 'draft') {
+      // With a plant's panel already open, the next plant takes its place:
+      // one walks along a row without a card in between.
+      const current = featuresRef.current.find((f) => f.properties.id === selectedIdRef.current)
+      if (feature && isPlant(feature) && feature.properties.status !== 'draft' && !(current && isPlant(current))) {
         setSelectedId(null)
         plantPeek.open(id)
         return
@@ -554,16 +572,21 @@ function EditorShell({ map, setMap, layers, features: initial, mapEntitlements, 
       ) : panel && (
         // The left zone from md up; on a phone, the one sheet above the tool bar (map/layout/zones).
         <ZoneCard id="panel" zone={{ desktop: 'left', phone: 'sheet' }} priority={PRIORITY.panel} className="max-h-[55%] md:max-h-full">
-          <section data-editor-panel={panel.id} className="min-h-0 overflow-y-auto rounded-xl bg-white p-4 shadow-xl ring-1 ring-loam-200 md:w-80">
-            <h2 className="mb-3 text-base">{t(panel.label)}</h2>
-            <panel.component />
+          <section data-editor-panel={panel.id} className="flex min-h-0 flex-col rounded-xl bg-white shadow-xl ring-1 ring-loam-200 md:w-80">
+            {/* The cross stays in place while the panel scrolls (Cathy, December 2026: « Comment on ferme la fenêtre ? »). */}
+            <header className="flex items-center justify-between gap-2 py-2 pl-4 pr-2">
+              <h2 className="min-w-0 text-base">{t(panel.label)}</h2>
+              <IconButton label={t('common.close')} onClick={() => setActivePanel(null)}><X aria-hidden /></IconButton>
+            </header>
+            <div className="min-h-0 overflow-y-auto px-4 pb-4"><panel.component /></div>
           </section>
         </ZoneCard>
       )}
       {editor.selected && <Inspector feature={editor.selected} />}
       {[...OVERLAYS].sort((a, b) => (a.order ?? 50) - (b.order ?? 50)).map((o) => <o.component key={o.id} />)}
       <HeaderActions />
-      <HeaderSteps />
+      <HeaderPresence />
+      <HeaderMode />
       {/* On the body and above every overlay: a message sent from the photo viewer (z-[60]) or one of its dialogs must show over it. */}
       {/* Above the foot of the map (time strip, legend), centred on the part no side card covers (ZoneLayer). */}
       {toast && createPortal(
@@ -600,19 +623,17 @@ function HeaderActions() {
   )
 }
 
-function HeaderSteps() {
+/** The faces of the people on this map, in their own place in the header. */
+function HeaderPresence() {
   const [target, setTarget] = useState<HTMLElement | null>(null)
-  const [modeTarget, setModeTarget] = useState<HTMLElement | null>(null)
-  useEffect(() => {
-    setTarget(document.getElementById('editor-header-steps'))
-    setModeTarget(document.getElementById('editor-header-mode'))
-  }, [])
-  return (
-    <>
-      {target && createPortal(<StageStepper />, target)}
-      {modeTarget && createPortal(<div className="flex items-center gap-1.5"><ModeSwitch /><DrawnViewControl /></div>, modeTarget)}
-    </>
-  )
+  useEffect(() => setTarget(document.getElementById('editor-header-presence')), [])
+  return target ? createPortal(<EditorPresence />, target) : null
+}
+
+function HeaderMode() {
+  const [target, setTarget] = useState<HTMLElement | null>(null)
+  useEffect(() => setTarget(document.getElementById('editor-header-mode')), [])
+  return target ? createPortal(<div className="flex items-center gap-1.5"><ModeSwitch /><DrawnViewControl /></div>, target) : null
 }
 
 function RailPortal({ panels }: { panels: Parameters<typeof EditorRail>[0]['panels'] }) {

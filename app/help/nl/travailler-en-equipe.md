@@ -10,6 +10,7 @@ Een studiebureau, een vereniging, een groep in opleiding: wanneer meerdere mense
 ## Wat een team doet
 
 - Elk lid van het team **bewerkt alle kaarten die aan het team zijn toevertrouwd** en neemt deel aan de gesprekken erover.
+- Met de formule **Team** heeft het team zijn eigen **kanalen** voor wat geen project aangaat: zie [Berichten en teamkanalen](/help/messages-et-canaux).
 - De leden **hoeven niet uitgenodigd te worden** op elke kaart. Je kunt er nog altijd externe gasten aan toevoegen (een klant, een buur, een opleider), zoveel als je wilt.
 - Een kaart die aan het team is toevertrouwd, **blijft van haar eigenaar**. Ze volgt diens abonnement, tenzij een beheerder het **abonnement van het team** heeft genomen: alle kaarten van het team volgen dan het abonnement van die beheerder, en ze tellen niet meer mee in dat van de ontwerpers.
 - Een ontwerper die ook voor eigen rekening werkt, houdt zo zijn persoonlijke kaarten op zijn eigen abonnement, en die van het team op het abonnement van het team.

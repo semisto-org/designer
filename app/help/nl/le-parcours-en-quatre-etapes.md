@@ -9,6 +9,8 @@ Een voedselbos ontwerpen is een hele reeks kleine taken. Het **traject** ordent 
 
 [Het paneel Traject openen](action:panel/journey)
 
+Het traject begeleidt wie zijn eigen terrein ontwerpt, met de gratis formule of Home. Op een kaart met een **Pro**- of **Team**-formule verschijnt het voor niemand: de kolom met de tools toont in de plaats de **huidige fase** van het project (zie [Een fase van het project opbergen](/help/ranger-une-phase)).
+
 ![Het paneel Traject: de vier stappen en de volgende nuttige actie](/help/captures/panneau-parcours.webp)
 
 ## Het routeboekje
@@ -19,7 +21,7 @@ Het opent niet meer vanzelf: het is je eigen plek die je verwelkomt ([Dit is je 
 
 ## De stappen in de editor
 
-De vier stappen staan bovenaan het scherm, in het midden van de balk. De stap waar je bent heeft een vol rondje, een afgeronde stap een vinkje. Tik op een stap: de kolom met de tools, links, zet die van die stap in de verf, en de kaart « Nu te doen » stelt je de volgende taak ervan voor.
+De vier stappen zijn de titels van de kolom met de tools, links. De stap waar je bent heeft een vol rondje, een afgeronde stap een vinkje. Tik op de titel van een stap: de kolom zet hem in de verf, en de kaart « Nu te doen » stelt je de volgende taak ervan voor.
 
 De kolom met de tools is in dezelfde volgorde geordend: **1 Observeren**, **2 In kaart brengen**, **3 Ontwerpen**, **4 Planten**, en daarna **Uitwisselen** (gesprekken, publicatie, AI-logboek). Een oranje stip wijst het tool aan van de taak die nu te doen is. **Tot iconen inklappen**, onderaan de kolom, laat meer plaats aan de kaart; je toestel onthoudt die keuze. Op een telefoon staan dezelfde tools in de balk onderaan.
 

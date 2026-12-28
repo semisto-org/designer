@@ -1,4 +1,4 @@
-import { graftOf, MANAGED_SIZE, managedSize, type Graft, type GraftData, type PlantMeasures, type PlantTraining } from '@/relief/growth'
+import { graftOf, managedSize, PLANT_TRAININGS, type Graft, type GraftData, type KeptSize, type PlantMeasures, type PlantTraining } from '@/relief/growth'
 import type { MapFeature } from '@/types'
 
 // Keys MapFeature#as_geojson merges into properties: not part of the
@@ -24,7 +24,23 @@ export const TRAINABLE_STRATA: readonly string[] = ['canopy', 'sub_canopy', 'shr
 /** How a plant is kept, from its properties: free when absent or unknown. */
 export function trainingProperty(feature: MapFeature): PlantTraining {
   const value = feature.properties.training
-  return value === 'pollard' || value === 'coppice' || value === 'chop_and_drop' ? value : 'free'
+  return PLANT_TRAININGS.includes(value as PlantTraining) ? (value as PlantTraining) : 'free'
+}
+
+/** The height and width (m) pruning keeps the plant to, or null when nobody set one. */
+export function keptProperty(feature: MapFeature): KeptSize | null {
+  const value = (key: string) => {
+    const n = Number(feature.properties[key] ?? NaN)
+    return Number.isFinite(n) && n > 0 ? n : null
+  }
+  const kept = { height: value('kept_height'), width: value('kept_width') }
+  return kept.height == null && kept.width == null ? null : kept
+}
+
+/** The direction an espalier's wires run in (degrees from north), or null when nobody said. */
+export function espalierBearing(feature: MapFeature): number | null {
+  const value = feature.properties.espalier_bearing
+  return feature.properties.training === 'espalier' && typeof value === 'number' ? value : null
 }
 
 /** Palette roles whose plants are support plants unless their sheet says otherwise (PlantableFeature::SUPPORT_ROLES). */
@@ -75,9 +91,9 @@ export function graftProperty(feature: MapFeature, strata: string | null | undef
  * narrower than its species left free, and so does a tree grafted on a weak
  * rootstock.
  */
-export function trainedCrown(crownM: number, training: PlantTraining, strata: string | null | undefined, graft: Graft | null = null): number {
+export function trainedCrown(crownM: number, training: PlantTraining, strata: string | null | undefined, graft: Graft | null = null, kept: KeptSize | null = null): number {
   if (!strata || !TRAINABLE_STRATA.includes(strata)) return crownM
-  if (training !== 'free') return Math.min(crownM, MANAGED_SIZE[training].spread)
+  if (training !== 'free') return managedSize({ heightM: 0, spreadM: crownM, maturityYears: 1, training, kept }).spread
   return graft ? managedSize({ heightM: 0, spreadM: crownM, maturityYears: 1, graft }).spread : crownM
 }
 

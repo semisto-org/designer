@@ -233,12 +233,13 @@ nl:
         ok: Bereik dat past bij de meeste fruitbomen, struiken en groenten. Heideplanten (blauwe bessen, rododendrons) verkiezen het zuurder.
         high: "Basische bodem, vaak kalkrijk. IJzer en sommige sporenelementen worden minder beschikbaar: bij gevoelige planten (blauwe bessen bijvoorbeeld) verkleuren de bladeren geel. Kies kalkverdragende soorten."
       ph_kcl:
-        low: "Lage pH KCl: de reservezuurtegraad is hoog en de bodem verzuurt gemakkelijk. Onder 5 kan aluminium giftig worden voor de wortels. Grasland en bomen hebben genoeg aan 5,5 tot 6; een moestuin mikt eerder op 6,3 tot 6,9."
+        low: "Lage pH KCl: de bodem houdt veel zuur in reserve en verzuurt gemakkelijk, zoals vaak op kalkarm gesteente (schiefer, zandsteen). Onder 5 komt het aluminium dat van nature in de klei zit langzaam vrij en kan het de wortels hinderen. Grasland en bomen hebben genoeg aan 5,5 tot 6; een moestuin mikt eerder op 6,3 tot 6,9."
         ok: "Matige reservezuurtegraad: een eerder stabiele bodem. Het optimum gaat van 5,5 tot 6 onder grasland en bomen tot ongeveer 6,5 voor een moestuin."
         high: "Hoge pH KCl: bodem rijk aan actieve kalk of sterk bekalkt."
       organic_matter_pct:
         low: "Weinig organische stof: onder 2 % organische koolstof (ongeveer 3,4 % organische stof) wordt de bodemstructuur kwetsbaar en houdt de bodem water en voedingsstoffen slecht vast. Mulch, compost en groenbedekkers laten ze langzaam stijgen."
         ok: Voldoende organische stof voor een tuin- of boomgaardbodem. Mulch en bomen houden ze op peil en laten ze toenemen.
+        ok_low: "Net voldoende organische stof: boven de drempel waaronder de bodem kwetsbaar wordt, maar nipt. Dit is de grens tussen te weinig en precies goed. Mulch, houtsnippers en dode bladeren laten ze stijgen, daarna houden de bomen ze op peil."
         high: Veel organische stof, typisch voor oude tuinen, blijvend grasland en bosbodems. Niets toe te voegen. Is de bodem koud of zuur, dan breekt ze langzaam af.
       c_n_ratio:
         low: "Lage C/N-verhouding: de organische stof breekt snel af en geeft veel stikstof vrij, maar de humus vernieuwt weinig. Breng koolstofrijk materiaal aan (stro, houtsnippers)."
@@ -247,14 +248,17 @@ nl:
       p_mg_100g:
         low: "Weinig fosfor: dat kan de beworteling en de bloei van jonge planten afremmen. Compost, rijpe mest of een aangepaste gift volgens het labo; mycorrhiza helpen."
         ok: Voldoende fosfor voor de meeste teelten en bomen.
+        ok_low: "Net voldoende fosfor: vandaag ontbreekt er niets, maar zonder reserve. Compost en bodemschimmels (mycorrhiza) houden het op peil."
         high: "Veel fosfor: toevoegen is zinloos. Een overmaat hindert het bodemleven en vervuilt het water; sommige planten van arme bodems verdragen het slecht."
       k_mg_100g:
         low: "Weinig kalium: dat weegt op de vruchtzetting en de weerstand tegen ziekten. Houtas (met mate), compost, rijpe mest."
         ok: Voldoende kalium.
+        ok_low: "Net voldoende kalium, zonder reserve: compost en houtas (met mate) houden het op peil."
         high: "Veel kalium: dat kan de opname van magnesium hinderen. Geen gift."
       mg_mg_100g:
         low: "Weinig magnesium: de bladeren worden geel tussen de nerven. Een magnesiumhoudende bodemverbeteraar kan helpen, vooral bij een lage pH."
         ok: Voldoende magnesium.
+        ok_low: Net voldoende magnesium, zonder reserve.
         high: "Veel magnesium: niets toe te voegen. Controleer de verhouding kalium op magnesium (ideaal tussen 1 en 2): te veel magnesium kan de opname van kalium hinderen."
       ca_mg_100g:
         low: "Weinig calcium, vaak samen met een lage pH: de bodem mist structuur. Kijk naar de pH voor je ingrijpt; bekalken kan nuttig zijn."
@@ -263,6 +267,7 @@ nl:
       cec_meq_100g:
         low: "Lage uitwisselingscapaciteit: de bodem houdt voedingsstoffen slecht vast (zandige of humusarme bodem). Geef weinig en vaak, en verhoog de organische stof."
         ok: "Gemiddelde uitwisselingscapaciteit: voedingsstoffen worden goed vastgehouden."
+        ok_low: "Net gemiddelde uitwisselingscapaciteit: de bodem houdt voedingsstoffen vast, zonder grote reserve. Meer humus vergroot ze."
         high: "Hoge uitwisselingscapaciteit: bodem rijk aan klei of humus, die voedingsstoffen en water goed vasthoudt."
     texture:
       classes:

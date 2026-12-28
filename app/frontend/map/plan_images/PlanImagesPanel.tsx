@@ -9,36 +9,15 @@ import { useMediaQuery } from '@/lib/useMediaQuery'
 import { useEditor } from '@/map/editor/EditorContext'
 import OpacitySlider from '@/map/plan_images/OpacitySlider'
 import PdfPagePicker from '@/map/plan_images/PdfPagePicker'
+import { importPlanImage, PLAN_IMAGE_MAX_MEGABYTES, PLAN_IMAGE_TYPES } from '@/map/plan_images/importImage'
 import { isPdf, openPdf, pageAsImage } from '@/map/plan_images/pdf'
 import { PlacingDetails } from '@/map/plan_images/PlacingBar'
-import { initialPose, toLocal } from '@/map/plan_images/pose'
 import { type PlanImage, planImagesStore, usePlanImages } from '@/map/plan_images/store'
 
-// Same rules as the server (PlanImage::CONTENT_TYPES, MAX_BYTES).
-const CONTENT_TYPES = ['image/jpeg', 'image/png', 'image/webp']
-const MAX_MEGABYTES = 30
 // A PDF never leaves the browser (one page is sent, as an image): it may be heavier.
 const MAX_PDF_MEGABYTES = 200
 
 type Picking = { pdf: PDFDocumentProxy; name: string; resolve: (page: number | null) => void }
-
-/** Width / height of an image file, read in the browser. */
-function aspectOf(file: File): Promise<number> {
-  return new Promise((resolve, reject) => {
-    const url = URL.createObjectURL(file)
-    const image = new Image()
-    image.onload = () => {
-      URL.revokeObjectURL(url)
-      if (image.naturalWidth && image.naturalHeight) resolve(image.naturalWidth / image.naturalHeight)
-      else reject(new Error('empty'))
-    }
-    image.onerror = () => {
-      URL.revokeObjectURL(url)
-      reject(new Error('unreadable'))
-    }
-    image.src = url
-  })
-}
 
 function RenameForm({ image, onDone }: { image: PlanImage; onDone: () => void }) {
   const { notify } = useEditor()
@@ -79,32 +58,7 @@ export default function PlanImagesPanel() {
   const listed = [...images].sort((a, b) => b.position - a.position || b.id - a.id)
 
   async function importFile(file: File) {
-    const max = { max: MAX_MEGABYTES }
-    if (!CONTENT_TYPES.includes(file.type)) return editor.notify(t('plan_images.not_an_image', { name: file.name }), 'error')
-    if (file.size > MAX_MEGABYTES * 1024 * 1024) return editor.notify(t('plan_images.too_large', { name: file.name, ...max }), 'error')
-    let aspect: number
-    try {
-      aspect = await aspectOf(file)
-    } catch {
-      return editor.notify(t('plan_images.unreadable', { name: file.name }), 'error')
-    }
-    const map = editor.instance
-    const center = map.getCenter()
-    const bounds = map.getBounds()
-    const origin = { centerLng: center.lng, centerLat: center.lat }
-    const viewWidth = Math.abs(toLocal(origin, [bounds.getEast(), center.lat])[0] - toLocal(origin, [bounds.getWest(), center.lat])[0])
-    const viewHeight = Math.abs(toLocal(origin, [center.lng, bounds.getNorth()])[1] - toLocal(origin, [center.lng, bounds.getSouth()])[1])
-    const pose = initialPose([center.lng, center.lat], viewWidth, viewHeight, aspect)
-
-    const form = new FormData()
-    form.append('plan_image[image]', file)
-    form.append('plan_image[name]', file.name.replace(/\.[^.]+$/, '').slice(0, 80) || file.name)
-    form.append('plan_image[center_lng]', String(pose.centerLng))
-    form.append('plan_image[center_lat]', String(pose.centerLat))
-    form.append('plan_image[width_m]', String(pose.widthM))
-    form.append('plan_image[rotation]', '0')
-    form.append('plan_image[aspect]', String(pose.aspect))
-    const created = await planImagesStore.create(form)
+    const created = await importPlanImage(file, editor.instance)
     startPlacing(created.id)
   }
 
@@ -123,7 +77,7 @@ export default function PlanImagesPanel() {
     try {
       const page = pdf.numPages === 1 ? 1 : await new Promise<number | null>((resolve) => setPicking({ pdf, name, resolve }))
       if (page == null) return
-      const image = await pageAsImage(pdf, page, pdf.numPages === 1 ? name : t('plan_images.pdf.name_with_page', { name, page }), MAX_MEGABYTES * 1024 * 1024)
+      const image = await pageAsImage(pdf, page, pdf.numPages === 1 ? name : t('plan_images.pdf.name_with_page', { name, page }), PLAN_IMAGE_MAX_MEGABYTES * 1024 * 1024)
       await importFile(image)
     } finally {
       setPicking(null)
@@ -241,7 +195,7 @@ export default function PlanImagesPanel() {
           <input
             ref={input}
             type="file"
-            accept={['application/pdf', ...CONTENT_TYPES].join(',')}
+            accept={['application/pdf', ...PLAN_IMAGE_TYPES].join(',')}
             multiple
             className="hidden"
             onChange={(e) => void onFiles(e.target.files)}
@@ -250,7 +204,7 @@ export default function PlanImagesPanel() {
             <ImagePlus className="h-4 w-4" />
             {t(busy ? 'plan_images.adding' : 'plan_images.add')}
           </Button>
-          <p className="mt-2 text-xs text-loam-500">{t('plan_images.formats', { max: MAX_MEGABYTES })}</p>
+          <p className="mt-2 text-xs text-loam-500">{t('plan_images.formats', { max: PLAN_IMAGE_MAX_MEGABYTES })}</p>
           {picking && (
             <PdfPagePicker
               pdf={picking.pdf}

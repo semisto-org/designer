@@ -17,7 +17,9 @@ module Collab
         editorsCount: @map.editors_count,
         members: members(owner),
         organization: organization,
-        place: place
+        place: place,
+        # The map's plan has a live discussion to let people into.
+        discussion: @map.chat_open?
       }
       data[:invitations] = invitations if owner
       data[:link] = link if owner

@@ -17,11 +17,11 @@ Alles wat je tekent is een **element**, ondergebracht in een laag:
 | --- | --- |
 | Bestaand | Bestaande gebouwen, bomen en hagen, muren, hellingsbreuken, natte zones, bestaande paden, bodemgebruik (weiland, bos, moestuin…) |
 | Water | Poelen, wadi's, sloten, overloopbuizen, regenwatertanks, putten, bronnen, regentuinen |
-| Toegang | Looppaden, berijdbare wegen, poorten, parkeerplaatsen |
-| Structuren | Serres, schuilplaatsen, hutten, composthopen, verhoogde bakken, terrassen, speelplekken, afsluitingen, aan te planten hagen, windschermen |
+| Toegang | Looppaden, berijdbare wegen, trappen, bruggetjes, poorten, borden, parkeerplaatsen, fietsenrekken |
+| Structuren | Serres, schuilplaatsen, hutten, composthopen, verhoogde bakken, terrassen, steigers, zitbanken, tafels, vuurplaatsen, lichte woonvormen, composttoiletten, speeltuigen, nestkasten, afsluitingen, aan te planten hagen, windschermen |
 | Planten | De planten en plantvakken van je ontwerp, geplaatst vanuit de [plantenlijst](/help/construire-sa-palette-et-ses-patches) |
-| Dieren | Dierenweides, kippenhokken, bijenkasten |
-| Netwerken | Water- en gasleidingen, elektriciteits- en netwerkkabels, kranen, meters, stopcontacten, tappunten |
+| Dieren | Dierenweides, kippenhokken, bijenkasten, schuilhokken, drinkbakken, hooiruiven |
+| Netwerken | Water- en gasleidingen, gastanks, elektriciteits- en netwerkkabels, kranen, meters, stopcontacten, tappunten |
 | Notities | Notities, schetsen en opgeslagen metingen |
 
 Een boom die er al staat, teken je als **Bestaande boom**, in de laag Bestaand: de laag Planten is voorbehouden voor wat je gaat planten.
@@ -29,7 +29,7 @@ Een boom die er al staat, teken je als **Bestaande boom**, in de laag Bestaand: 
 ## Een element tekenen
 
 1. Tik bovenaan de kaart op **Elementen**.
-2. Controleer in « Wat wil je tekenen? » bovenaan of je in **Bestaand** (wat er al is) of in **Ontwerp** (wat nog komt) zit, en kies dan de laag en het element: in elke laag staan ze per familie gerangschikt (in de laag Water: opslaan, infiltreren, afvoeren, vertragen…). Sneller gaat het als je de naam in het zoekveld typt (« dakgoot », « poel »): het zoekt in alle lagen. Je **Recent** gebruikte elementen staan eerst.
+2. Controleer in « Wat wil je tekenen? » bovenaan of je in **Bestaand** (wat er al is) of in **Ontwerp** (wat nog komt) zit, en typ dan wat je zoekt (« bank », « poel »), of open een familie.
 3. Volg de aanwijzing die verschijnt, volgens de vorm van het element:
    - **een punt** (boom, put, meter): tik op de kaart op de gewenste plek;
    - **een lijn** (haag, sloot, pad): klik punt per punt, en dubbelklik dan of tik op **Klaar**;
@@ -37,7 +37,39 @@ Een boom die er al staat, teken je als **Bestaande boom**, in de laag Bestaand: 
 4. Een punt te veel? **⌘Z** (Mac) of **Ctrl+Z** (pc), of de terugpijl op de telefoon, haalt het laatste weg.
 5. **Annuleren**, of de Esc-toets, breekt het tekenen af.
 
-Het element wordt aan de kaart toegevoegd en de fiche ervan gaat open.
+Het element wordt aan de kaart toegevoegd en de fiche ervan gaat open. Ze toont het belangrijkste; de rest wacht dichtgeklapt per thema: **Water en aarde** (aansluitingen, overloop, stroomgebied, uitgegraven aarde), **In het project** (labels, zone, fase, functies) en **Op te volgen** (taken, risico's). Wat je openklapt, blijft de volgende keer open.
+
+Het kruisje rechtsboven sluit de fiche; elk paneel heeft het zijne op dezelfde plek.
+
+## Het juiste element vinden
+
+De bibliotheek ordent haar elementen per **familie**, volgens wat je wilt doen: **Water**, **Paden en toegang**, **Zitten en spelen**, **Telen**, **Bouwen en schuilen**, **Omheiningen en hagen**, **Wilde dieren**… Elke familie begint met een tip: wat je buiten gaat bekijken voor je tekent.
+
+- Elk element toont zich **in beeld**, zoals het in de 3D-weergave zal staan.
+- **Bij de hand** verzamelt je laatste keuzes en wat al op deze kaart staat.
+- Het **zoekveld** kent ook andere woorden dan de namen: « pergola » vindt de klimsteun, « barbecue » de oven. Met Enter neem je het eerste resultaat.
+- Niets gevonden? Tik op **« … » plaatsen**: een merkteken met die naam komt op de kaart, en op de fiche is plaats voor je notities en foto's.
+- **Ontbreekt er een element?** Tik op **Vraag het ons**, onderaan elke familie: er opent een berichtje dat al begonnen is, jij vult het aan en het komt bij ons aan.
+
+Open je de bibliotheek opnieuw, dan kom je terug in de familie waar je was.
+
+## Een element zijn maat en richting geven
+
+Een bank, een yurt of een vuurplaats zet je met één klik neer, en wordt daarna **op ware grootte** rond zijn bolletje getekend. Op de fiche regel je de lengte, de breedte of de diameter, het model (een bank met rugleuning, een boomstam, een steen…) en **Richting**: de kant waarnaar het element kijkt, in graden vanaf het noorden (90 voor het oosten, 180 voor het zuiden). In de [3D-weergave](/help/la-vue-3d-du-terrain) staan ze er in volume.
+
+Draag een stoel naar de plek voor je er een bank tekent, en ga er tien minuten zitten, 's morgens en dan 's avonds.
+
+## Een steiger op een poel plaatsen
+
+Kies in de familie **Zitten en spelen** voor **Steiger**, en dan zijn vorm in de balk bovenaan:
+
+- **Loopsteiger**: teken een lijn die op de oever begint en boven het water verdergaat;
+- **Met platform**: dezelfde lijn, met een platform aan het einde. Stop je lijn dus iets vóór de plek waar je wilt zitten;
+- **Terras aan de rand**: teken de omtrek, één kant op de oever, de rest boven het water.
+
+De kaart tekent hem op ware grootte. In zijn fiche regel je de breedte, het platform, de hoogte boven het water, het hout en de leuning, en je leest er hoeveel oppervlakte aan planken je nodig hebt. Wil je het platform later toevoegen of weghalen, verander dan zijn breedte: smaller dan de loopsteiger verdwijnt het. In de [3D-weergave](/help/la-vue-3d-du-terrain) staat de steiger op zijn palen, op het niveau van het water.
+
+Ga voor je de plek kiest aan de rand van de poel zitten, op het uur waarop je er zult komen. Laat de ondiepe, zonnige oever met rust, vaak die aan de noordkant: daar zetten kikkers en salamanders hun eitjes af. Duw een stok in de bodem om te voelen of die palen kan dragen; ligt er een folie in de poel, doorboor ze dan nooit.
 
 ## Bestaand of ontwerp: wat de kaart toont
 
@@ -94,7 +126,7 @@ Staat een plant niet op haar plek? Klik erop en druk dan op **M** (of tik op **V
 
 ## Een element dupliceren
 
-Dertig eiken die al op het terrein staan, tien nestkastjes van hetzelfde model? Vul de fiche van de eerste in en tik dan op **Dupliceren** onderaan de fiche. Bij een boom of elk ander punt zet elke klik op de kaart een kopie neer, tot **Esc**. Een lijn of een vlak (een haag, een bak) wordt naast het origineel gezet, klaar om te verschuiven: sleep het in één keer naar zijn plek, en dan **De positie opslaan**. De kopie behoudt de soort, de afmetingen, de labels en de notities; een plant krijgt het volgende nummer. **⌘Z** haalt de laatst geplaatste kopie weg.
+Dertig eiken die al op het terrein staan, tien nestkastjes van hetzelfde model? Vul de fiche van de eerste in en tik dan op **Dupliceren** onderaan de fiche, of meteen in het kaartje dat opengaat als je op een plant op de kaart klikt. Bij een boom of elk ander punt zet elke klik op de kaart een kopie neer, tot **Esc**. Een lijn of een vlak (een haag, een bak) wordt naast het origineel gezet, klaar om te verschuiven: sleep het in één keer naar zijn plek, en dan **De positie opslaan**. De kopie behoudt de soort, de afmetingen, de labels en de notities; een plant krijgt het volgende nummer. **⌘Z** haalt de laatst geplaatste kopie weg.
 
 ## Meerdere elementen samen verplaatsen
 
@@ -140,6 +172,7 @@ De geschiedenis duurt zolang je bezoek: ze begint opnieuw bij nul wanneer je de 
 - **Punten die je met de telefoon opmeet** behouden de nauwkeurigheid van hun gps. Onder bomen is die vaak meer dan 10 m: die punten krijgen een gestippelde cirkel en worden gemarkeerd als « Positie te controleren ». Sleep ze naar hun echte plek, bijvoorbeeld op het dronebeeld, of tik op **Het staat goed**.
 - **Een poel die overloopt in een andere?** Teken de **Overloopbuis** (laag Water) vanaf de poel die overloopt tot in de poel die het water ontvangt: pijlen tonen de richting van het water. Vink **Ingegraven** aan als hij niet zichtbaar is. Anders dan de leidingen van het netwerk blijft hij zichtbaar voor je AI, die er rekening mee houdt voor het water op het terrein.
 - **Waar komt het water van elke kraan vandaan?** Voeg in het paneel **Waterbronnen** je bronnen toe (put, regen, bronwatervang, openbaar net…) en zeg of elk ervan drinkbaar is. Selecteer daarna een kraan en kies haar bron: ze neemt er de drinkbaarheid van over.
+- **Een gastank?** Plaats de **Gastank** (laag Netwerken) en kies « Bovengronds » of « Ingegraven », de inhoud en de installatiedatum, die vaak op het typeplaatje staan. Het plan en de 3D-weergave tonen hem op een grootte berekend uit zijn inhoud, gedraaid zoals je wilt: is hij ingegraven, dan zie je waar hij ligt voor je plant.
 - **De netwerken** (water, gas, elektriciteit) zijn gevoelig: ze blijven verborgen in de openbare weergaven, de exports en voor de AI, tenzij je er anders over beslist.
 
 ## En daarna?

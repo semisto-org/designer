@@ -142,9 +142,11 @@ export default function FirstHourOverlay() {
       title={t('place_reading.title', { name: map.name })}
       footer={
         <>
-          <Button variant="ghost" onClick={() => { close(); openTour() }}>
-            <BookOpen className="h-4 w-4" aria-hidden />{t('place_reading.tour')}
-          </Button>
+          {!map.hidesDesignSteps && (
+            <Button variant="ghost" onClick={() => { close(); openTour() }}>
+              <BookOpen className="h-4 w-4" aria-hidden />{t('place_reading.tour')}
+            </Button>
+          )}
           <Button onClick={close}>{t('place_reading.start')}<ArrowRight className="h-4 w-4" aria-hidden /></Button>
         </>
       }

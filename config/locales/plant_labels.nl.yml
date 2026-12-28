@@ -1,0 +1,44 @@
+nl:
+  plant_labels:
+    page_title: "Plantlabels · %{map}"
+    title: "Plantlabels"
+    back: "Terug naar het plantenpalet"
+    print: "Afdrukken"
+    count:
+      one: "%{count} label"
+      other: "%{count} labels"
+    sheets:
+      one: "%{count} A4-vel"
+      other: "%{count} A4-vellen"
+    hint: "Druk af op A4, op 100 % en zonder marges. Knip langs de stippellijnen, plastificeer, en maak elk label vast aan zijn plant: de QR-code opent de fiche van de plant op je telefoon, om er je waarnemingen te noteren."
+    truncated: "Alleen de eerste %{limit} labels zijn klaar: vink minder planten aan in het palet om de andere af te drukken."
+    empty: "Geen planten om te labelen: teken planten op de kaart, of vink ze aan in het palet."
+    open_palette: "Palet openen"
+    unknown: "Plant zonder soort"
+    nature: "in de natuur"
+    in_project: "in het project"
+    strata: "laag"
+    training: "snoeivorm"
+    free: "vrij"
+    uses: "gebruik"
+    edible: "eetbaar"
+    medicinal: "medicinaal"
+    rating: "(%{rating}/5)"
+    services: "diensten"
+    calendar:
+      flowering: "bloei"
+      fruiting: "vruchten"
+      harvest: "oogst"
+      pruning: "snoei"
+    notes: "notities"
+    planted: "geplant"
+    height_range: "%{min}–%{max} m"
+    height_max: "tot %{max} m"
+    scan: "Scan me"
+  plant_palette:
+    plants:
+      labels: "A6-labels"
+      labels_selected:
+        one: "A6-label van de aangevinkte plant"
+        other: "A6-labels van de %{count} aangevinkte planten"
+      labels_hint: "Vier A6-kaarten per A4-vel, om te plastificeren en aan elke plant vast te maken: zijn nummer, lagen, snoeivorm, gebruik, kalender en een QR-code naar zijn fiche."

@@ -56,8 +56,10 @@ nl:
       graded_profile: Profiel langs een lijn
       terrace: Terras
       playground: Speelplek
+      pontoon: "Steiger"
       fence: Omheining
       hedge: Aan te planten haag
+      dead_hedge: "Takkenril"
       windbreak: Windscherm
       paddock: Dierenweide
       poultry_house: Kippenhok
@@ -65,6 +67,7 @@ nl:
       water_pipe: Waterleiding
       electric_line: Elektriciteitskabel
       gas_line: Gasleiding
+      gas_tank: "Gastank"
       ethernet_line: Netwerkkabel
       valve: Afsluiter
       meter: Meter
@@ -97,6 +100,11 @@ nl:
       out_of_range: "%{field} van « %{kind} » moet tussen %{min} en %{max} %{unit} liggen."
       invalid_value: "%{field} van « %{kind} » is niet geldig."
     fields:
+      platform_width_m: Breedte van het platform
+      platform_length_m: Lengte van het platform
+      deck_height_m: Hoogte boven het water
+      wood: Hout
+      railing: Leuning
       support_type: Soort steun
       figure: Wie
       above_ground_m: Hoogte boven de grond
@@ -141,6 +149,7 @@ nl:
       use: Inrichting
       capacity_l: Inhoud
       tank_type: Type tank
+      installed_on: "Installatiedatum"
       irrigation_type: Bewatering
       emitter_spacing_cm: Afstand tussen druppelaars
       pump_power: Energie
@@ -190,7 +199,19 @@ nl:
       lagoon_type: Systeem
       people: Inwonersequivalenten
       runoff_pct: Deel van de regen dat wordt opgevangen
+    # The shapes of an element that has several, chosen while drawing it.
+    forms:
+      label: Vorm
+      pontoon:
+        walkway: Loopsteiger
+        walkway_hint: Begin op de oever en ga verder boven het water.
+        platform: Met platform
+        platform_hint: "Begin op de oever: het platform komt aan het einde van je lijn."
+        deck: Terras aan de rand
+        deck_hint: Houd één kant op de oever, de rest steekt uit boven het water.
     options:
+      wood: { larch: Lork, oak: Eik, grey: Vergrijsd door de tijd }
+      railing: { none: Geen, one_side: Aan één kant, both_sides: Aan beide kanten }
       support_type:
         concrete_mesh: Bouwstaalmat
         trellis: Latwerk
@@ -476,6 +497,9 @@ nl:
       half_moon_volume:
         label: Vastgehouden water als ze vol zijn
         hint: "Per halvemaankom: halve schijf × diepte × 0,5, voor een kom."
+      deck_area:
+        label: Oppervlakte aan planken
+        hint: "Wat de steiger bedekt, platform inbegrepen. Reken ongeveer 10 % extra voor het zaagwerk."
       raised_bed_soil:
         label: Aan te voeren grond
         hint: Oppervlakte × hoogte.
@@ -505,10 +529,6 @@ nl:
       sketch: Uit de vrije hand
       sketch_hint: Uit de vrije hand tekenen, zoals op calqueerpapier
       choose: Wat wil je tekenen?
-      recent: Recent
-      search: Een element zoeken
-      search_placeholder: "Zoeken: poel, dakgoot, haag…"
-      search_none: Geen enkel element komt overeen met « %{query} ».
       plants_hint: Een boom, een struik, een plant? Die plant je vanuit de plantenlijst.
       plants_open: Plantenlijst openen
       hint_point: Tik op de kaart om « %{kind} » te plaatsen. Esc om te annuleren.
@@ -536,9 +556,33 @@ nl:
       start: Klik op de kaart om te beginnen.
       save: De meting opslaan
       saved: Meting opgeslagen in de notities.
+      save_short: Opslaan
       again: Nieuwe meting
+      again_short: Nieuwe
       close: De meting sluiten
       not_saved: Een meting wordt alleen opgeslagen als je dat vraagt.
+      profile:
+        title: Hoogteprofiel
+        metres: "%{value} m"
+        percent: "%{value} %"
+        loading: Ik lees het reliëf…
+        failed: Het reliëf kon niet worden gelezen. Probeer het zo meteen opnieuw.
+        no_relief: Om het profiel van het terrein langs je lijn te zien, download je eerst het reliëf.
+        open_relief: "« Water en reliëf » openen"
+        outside: "Deze lijn ligt buiten het gedownloade reliëf: hier is geen profiel."
+        from: "Begin: %{altitude}"
+        to: "Einde: %{altitude}"
+        spot: "Op %{distance} · hoogte %{altitude}"
+        spot_project: "ontwerp %{change}"
+        off_relief: Buiten het gedownloade reliëf
+        rise: Hoogteverschil
+        mean: Gemiddelde helling
+        steepest: Steilste stuk
+        project: "In het paars het ontwerp: de grond verandert van %{lowest} tot %{highest} langs de lijn."
+        walk_steep: "Loop ze eens af: het steilste stuk, %{slope}, begint op %{distance} van het begin."
+        walk_even: "Regelmatige helling. Loop ze eens af: je voelt of ze geschikt is voor een kruiwagen of een pad."
+        walk_flat: "Bijna vlak. Loop ze eens af na een regenbui: dan zie je waar het water blijft staan."
+        exaggeration: "hoogtes × %{factor}"
     sketch:
       hint: "Teken uit de vrije hand: klik (of tik) om te beginnen, teken, en klik dan om af te ronden."
       saved: Schets opgeslagen in de notities.
@@ -757,6 +801,7 @@ nl:
           pollard: Knotboom
           coppice: Hakhout
           chop_and_drop: Chop and drop
+          espalier: "Leivorm"
         graft_forms:
           bush: Laagstam
           half_standard: Halfstam

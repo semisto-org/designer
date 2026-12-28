@@ -43,6 +43,15 @@ module Mcp
           properties_by_kind: TerritoryItem::SCHEMA.transform_values { |schema| schema_keys(schema) },
           rules: t("notes.territory_rules"),
           url: territory_url(territory),
+          # The commune in relief among its neighbours, to show in a meeting.
+          model_url: "#{territory_url(territory)}?view=model",
+          # Its detailed model at 1 m (« Construire la maquette détaillée »), nil where the region has no survey for it.
+          detailed_model: Maquette::Status.new(territory).as_json&.except(:tiles, :level),
+          # Past storms replayed on its land (design guide « territory »): nothing measured is in
+          # there, only what was worked out and how close it comes; `to_ask`: where to go and ask.
+          # `planted`, `regenerated`, `neighbours`: the same rain on other landscapes. The last two
+          # are a team's plan for the land: what goes where and why, what it feeds, places to go and see.
+          storms: storms_json(territory).presence,
           notebook_urls: { working: "#{territory_url(territory)}/notebook", public: "#{territory_url(territory)}/notebook?version=public" },
           confirmations_url: "#{territory_url(territory)}/confirmations",
           tour_url: "#{territory_url(territory)}/confirmations?view=tour",
@@ -51,6 +60,19 @@ module Mcp
       end
 
       private
+        def storms_json(territory)
+          Flood::Status.new(territory).as_mcp.map do |storm|
+            storm.to_h do |key, value|
+              plan = value.is_a?(Hash) && value.dig(:works, "visits")
+              address = "#{territory_url(territory)}?view=model"
+              links = { plan_url: "#{address}&plan=#{key}", story_url: "#{address}&plan=#{key}&page=1", change_url: ("#{address}&storm=#{storm[:storm]}&landscape=#{key}&water=change" if value[:change]) }.compact if plan
+              # Each small valley where to start, open on the map.
+              pilots = value[:pilots].merge("valleys" => value[:pilots]["valleys"].map { |valley| { **valley, "url" => "#{address}&plan=#{key}&valley=#{valley["valley"]}" } }) if plan && value[:pilots]
+              [ key, plan ? { **value, **links, pilots: }.compact : value ]
+            end
+          end
+        end
+
         # What the notebook opens on (TerritoryNotebook#summary), in the
         # MCP's words: counts from the dossier, and the sub-basins where to
         # act first with how their priority was set.

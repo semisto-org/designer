@@ -11,6 +11,8 @@ class TaskList < ApplicationRecord
   # The client's maintenance notebook (« Carnet d'entretien »): what the
   # client turns into tasks from the deliverable's garden calendar.
   MAINTENANCE_KEY = "maintenance"
+  # What a message of the discussion asked to go and see (« À voir sur place »).
+  FIELD_KEY = "field"
 
   belongs_to :map
   belongs_to :created_by, class_name: "User", optional: true
@@ -33,6 +35,12 @@ class TaskList < ApplicationRecord
   def self.maintenance!(map, by:)
     map.task_lists.find_by(key: MAINTENANCE_KEY) ||
       map.task_lists.create!(key: MAINTENANCE_KEY, name: I18n.t("tasks.maintenance_list"), created_by: by)
+  end
+
+  # The map's list of things to go and see, made on first use.
+  def self.field!(map, by:)
+    map.task_lists.find_by(key: FIELD_KEY) ||
+      map.task_lists.create!(key: FIELD_KEY, name: I18n.t("messages.field.list"), created_by: by)
   end
 
   # Puts the list at `index` among the map's lists (0-based, clamped).

@@ -1,4 +1,4 @@
-import { BookOpenCheck, ExternalLink, Sprout } from 'lucide-react'
+import { BookOpenCheck, ExternalLink, MapPin, Sprout } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { Field, Input, Select } from '@/components/ui/Field'
@@ -29,8 +29,10 @@ const capitalise = (q: string) => q.trim().replace(/\s+/g, ' ').replace(/^./, (c
  * typed (typo, old name, already in the catalogue); it joins the palette at
  * once and waits for Semisto's review before other gardens see it.
  */
-export function ProposeSpecies({ query, inPalette, onAdd, onDone }: {
+export function ProposeSpecies({ query, inPalette, onAdd, onDone, onPlace }: {
   query: string; inPalette: Set<number>; onAdd: (species: SpeciesSummary) => void; onDone: () => void
+  /** « Ajouter et placer »: the new species goes straight onto the map. */
+  onPlace?: (planting: PlantingState, species: SpeciesSummary) => void
 }) {
   const editor = useEditor()
   const mapId = editor.map.id
@@ -66,8 +68,9 @@ export function ProposeSpecies({ query, inPalette, onAdd, onDone }: {
     return () => { window.clearTimeout(timer); controller.abort() }
   }, [latinName, open, mapId])
 
-  async function submit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent, thenPlace = false) {
     e.preventDefault()
+    if (saving || latinName.trim().length < 3) return
     setSaving(true)
     setError(null)
     try {
@@ -77,7 +80,8 @@ export function ProposeSpecies({ query, inPalette, onAdd, onDone }: {
       })
       setPlanting(mapId, r.planting)
       const name = r.species.commonName ?? r.species.latinName
-      editor.notify(t(r.created ? 'plants.proposal.added' : 'plants.proposal.joined', { name }))
+      if (thenPlace && onPlace) onPlace(r.planting, r.species)
+      else editor.notify(t(r.created ? 'plants.proposal.added' : 'plants.proposal.joined', { name }))
       setOpen(false)
       onDone()
     } catch (err) {
@@ -175,7 +179,12 @@ export function ProposeSpecies({ query, inPalette, onAdd, onDone }: {
 
       {error && <p className="text-sm text-clay-600" role="alert">{error}</p>}
       <div className="flex flex-wrap gap-2">
-        <Button type="submit" disabled={saving || latinName.trim().length < 3}>{t('plants.proposal.submit')}</Button>
+        {onPlace && (
+          <Button type="button" disabled={saving || latinName.trim().length < 3} onClick={(e) => void submit(e, true)}>
+            <MapPin className="h-4 w-4" aria-hidden />{t('plants.proposal.submit_and_place')}
+          </Button>
+        )}
+        <Button type="submit" variant={onPlace ? 'secondary' : 'primary'} disabled={saving || latinName.trim().length < 3}>{t('plants.proposal.submit')}</Button>
         <Button variant="ghost" onClick={() => setOpen(false)}>{t('plants.proposal.cancel')}</Button>
       </div>
     </form>

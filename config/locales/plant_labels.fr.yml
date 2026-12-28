@@ -1,0 +1,44 @@
+fr:
+  plant_labels:
+    page_title: "Étiquettes des plants · %{map}"
+    title: "Étiquettes des plants"
+    back: "Retour à la palette"
+    print: "Imprimer"
+    count:
+      one: "%{count} étiquette"
+      other: "%{count} étiquettes"
+    sheets:
+      one: "%{count} feuille A4"
+      other: "%{count} feuilles A4"
+    hint: "Imprime en A4, à 100 % et sans marges. Coupe le long des pointillés, plastifie, et attache chaque étiquette à son plant : son QR code ouvre la fiche du plant sur le téléphone, pour y noter ce que tu observes."
+    truncated: "Seules les %{limit} premières étiquettes sont prêtes : coche moins de plants dans la palette pour imprimer les autres."
+    empty: "Aucun plant à étiqueter : dessine des plants sur la carte, ou coche-les dans la palette."
+    open_palette: "Ouvrir la palette"
+    unknown: "Plant sans espèce"
+    nature: "naturelle"
+    in_project: "dans le projet"
+    strata: "strate"
+    training: "conduite"
+    free: "libre"
+    uses: "usages"
+    edible: "comestible"
+    medicinal: "médicinal"
+    rating: "(%{rating}/5)"
+    services: "services"
+    calendar:
+      flowering: "fleurs"
+      fruiting: "fruits"
+      harvest: "récolte"
+      pruning: "taille"
+    notes: "notes"
+    planted: "plantation"
+    height_range: "%{min}–%{max} m"
+    height_max: "jusqu'à %{max} m"
+    scan: "Scanne-moi"
+  plant_palette:
+    plants:
+      labels: "Étiquettes A6"
+      labels_selected:
+        one: "Étiquette A6 du plant coché"
+        other: "Étiquettes A6 des %{count} plants cochés"
+      labels_hint: "Quatre cartes A6 par feuille A4, à plastifier et attacher à chaque plant : son numéro, ses strates, sa conduite, ses usages, son calendrier et un QR code vers sa fiche."

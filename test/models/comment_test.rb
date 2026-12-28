@@ -138,4 +138,27 @@ class CommentTest < ActiveSupport::TestCase
     assert_nil Commentable.find_in_map(@map, "MapFeature", with_feature(other).id)
     assert_nil Commentable.find_in_map(@map, "Map", other.id)
   end
+
+  test "a thread has one level, inside one live discussion" do
+    first = Comment.create!(commentable: @map, author: @owner, body: "La mare déborde")
+    answer = Comment.create!(commentable: @map, author: @owner, body: "Depuis hier", parent: first)
+    again = Comment.create!(commentable: @map, author: @owner, body: "Oui", parent: answer)
+    assert_equal first, again.parent, "answering an answer joins the same thread"
+
+    feature = with_feature(@map)
+    remark = Comment.create!(commentable: feature, author: @owner, body: "Sur l'élément")
+    assert_not Comment.new(commentable: feature, author: @owner, body: "Non", parent: remark).valid?
+    assert_not Comment.new(commentable: @map, author: @owner, body: "Non", parent: remark).valid?
+  end
+
+  test "a deleted message is shown while someone's answer to it is" do
+    first = Comment.create!(commentable: @map, author: @owner, body: "La mare déborde")
+    answer = Comment.create!(commentable: @map, author: @owner, body: "Depuis hier", parent: first)
+    first.soft_delete!
+    assert_equal [ first, answer ], @map.discussion_comments.shown.order(:id).to_a
+    assert_equal "upsert", first.live_change[:type]
+    answer.soft_delete!
+    assert_empty @map.discussion_comments.shown
+    assert_equal "delete", first.reload.live_change[:type]
+  end
 end

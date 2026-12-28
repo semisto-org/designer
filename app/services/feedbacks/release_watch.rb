@@ -52,7 +52,7 @@ module Feedbacks
       # sentences wherever they are written.
       def ship(groups)
         notes = Hash.new { |hash, id| hash[id] = {} }
-        groups.each { |group| group.ids.each { |id| notes[id] = group.note.merge(notes[id]) } }
+        groups.each { |group| group.notes.each { |id, note| notes[id] = note.merge(notes[id]) } }
         Feedback.where(id: notes.keys, shipped_at: nil).includes(:user, :map).order(:id).select do |feedback|
           feedback.ship!(note: notes[feedback.id], commit: @commit)
         end

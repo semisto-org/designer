@@ -39,7 +39,18 @@ En haut de la carte, la barre d'outils propose **Éléments**, **Zone**, **Mesur
 
 **Nouvelle mesure** recommence. Une mesure ne s'enregistre que si tu le demandes : propriétaire et éditeurs peuvent toucher **Enregistrer la mesure**. Elle rejoint alors la couche **Notes**, et ses valeurs suivent si tu modifies sa forme ensuite.
 
-Quelques idées : la distance entre la future mare et la limite du voisin, la longueur d'une haie pour compter les plants, la surface d'un potager.
+### Le profil altimétrique
+
+Sous une **Distance**, Terranova dessine le profil du terrain le long de ta ligne, dès que le relief est téléchargé (panneau [Eau et relief](action:panel/relief)). Tu lis l'altitude au départ et à l'arrivée, le **Dénivelé**, la **Pente moyenne** et **La plus raide**, surlignée en ocre sur le dessin quand elle se détache.
+
+- Glisse la souris ou le doigt sur le profil : le même endroit s'affiche sur la carte, avec son altitude. Au clavier, les flèches font pareil.
+- En mode **Projet**, une ligne violette montre le sol une fois tes ouvrages creusés ou montés : baissières, mares, buttes, terrasses. En mode **Existant**, tu vois le terrain tel qu'il est.
+- Les hauteurs sont étirées pour que la pente se lise ; le facteur est écrit en bas du dessin (« hauteurs × 2 »).
+- Une distance enregistrée garde son profil sur sa fiche.
+
+En France, le relief publié avance par petites marches : Terranova les lisse ici, pour que la pente soit juste. Le relief a une maille d'un mètre ou plus : une marche, un muret ou une petite rigole peuvent y échapper. Va parcourir la ligne, surtout à l'endroit le plus raide, et fie-toi à ce que tu vois. Pour voir aussi les plantes et leur taille au fil des ans, ouvre la [Coupe dans le temps](action:panel/section).
+
+Quelques idées : la distance entre la future mare et la limite du voisin, la longueur d'une haie pour compter les plants, la surface d'un potager, la pente d'un futur chemin de brouette.
 
 ## Le croquis
 

@@ -1,18 +1,17 @@
 // The map's plants growing on the relief page: the year bar over the scene
-// (a slider from planting to year 20, « Laisser pousser »), the panel
-// section (show them, strata colours, walk at eye level), the card of a
+// (a slider from planting to year 20, « Laisser pousser »), the card of a
 // plant touched and the touch pad to walk.
 import clsx from 'clsx'
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Footprints, Pause, Sprout, X } from 'lucide-react'
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ChevronsDownUp, ChevronsUpDown, Pause, Sprout, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { Button } from '@/components/ui/Button'
+import { IconButton } from '@/components/ui/IconButton'
+import { RowButton } from '@/components/ui/RowButton'
 import { Segmented } from '@/components/ui/Segmented'
 import { t } from '@/lib/i18n'
-import type { PlantInfo, WalkMode } from './controller.ts'
+import type { PlantInfo } from './controller.ts'
 import { formatNumber } from './format.ts'
 import { GROWTH_YEARS, SEASONS, SEASON_MONTH, calendarYear, seasonOfMonth, type Season } from './growth.ts'
 import type { WalkKey } from './scene.ts'
-import { SectionTitle, Toggle } from './ui.tsx'
 
 /** How long « Laisser pousser » takes for one year (ms). */
 const YEAR_MS = 900
@@ -98,7 +97,7 @@ export function useSeason(growth: { shown: number; playing: boolean }, apply: (m
 }
 
 /** The years bar over the scene. */
-export function GrowthBar({ year, shown, playing, today, origin, onYear, onToggle, season, onSeason, className }: {
+export function GrowthBar({ year, shown, playing, today, origin, onYear, onToggle, season, onSeason, compact, className }: {
   year: number
   shown: number
   playing: boolean
@@ -110,10 +109,26 @@ export function GrowthBar({ year, shown, playing, today, origin, onYear, onToggl
   /** The season the plants are dressed for, and its picker. */
   season?: Season
   onSeason?: (season: Season) => void
+  /** On a phone's 3D view: one line, « Année 15, en été », that opens into the bar. */
+  compact?: boolean
   className?: string
 }) {
+  const [unfolded, setUnfolded] = useState(false)
   const label = playing ? Math.floor(shown + 0.001) : year
   const todayPct = (Math.min(GROWTH_YEARS, today) / GROWTH_YEARS) * 100
+  if (compact && !unfolded) {
+    return (
+      <div className={clsx('pointer-events-none z-20 flex justify-center', className)}>
+        <div className="pointer-events-auto flex items-center rounded-full bg-paper p-1 shadow-lg ring-1 ring-loam-200">
+          <IconButton tone="solid" className="bg-leaf-600! hover:bg-leaf-700!" label={playing ? t('relief.page.growth.pause') : t('relief.page.growth.play')} onClick={onToggle}>{playing ? <Pause /> : <Sprout />}</IconButton>
+          <RowButton onClick={() => setUnfolded(true)} aria-expanded={false} aria-label={t('relief_panel.years.open')} className="min-h-11 items-center! gap-2! whitespace-nowrap pl-3! font-semibold tabular-nums text-loam-900">
+            {t('relief_panel.plants.at', { year: label, season: t(`relief_panel.in_season.${season ?? 'summer'}`) })}
+            <ChevronsUpDown className="h-4 w-4 text-loam-500" aria-hidden />
+          </RowButton>
+        </div>
+      </div>
+    )
+  }
   return (
     <div className={clsx('z-20 flex flex-col gap-2 rounded-2xl border border-loam-200 bg-white/95 px-3 py-2 shadow-lg backdrop-blur', className)}>
     <div className="flex items-center gap-3">
@@ -159,6 +174,7 @@ export function GrowthBar({ year, shown, playing, today, origin, onYear, onToggl
           />
         )}
       </div>
+      {compact && <IconButton size="sm" className="-mr-1.5" label={t('relief_panel.years.close')} onClick={() => setUnfolded(false)}><ChevronsDownUp /></IconButton>}
     </div>
     {season && onSeason && (
       <Segmented
@@ -173,69 +189,29 @@ export function GrowthBar({ year, shown, playing, today, origin, onYear, onToggl
   )
 }
 
-/** The panel section of the « Vue » tab: the plants and the walk. */
-export function GrowthSection({ count, patches, plantsOn, strataColors, dots = true, walk, touch, onPlants, onStrataColors, onDots, onWalk, onMoveWalker, planting }: {
-  /** « Planter dans la 3D », for an editor. */
-  planting?: ReactNode
-  count: number
-  patches: boolean
-  plantsOn: boolean
-  strataColors: boolean
-  /** Flowers and fruits shown on the crowns. */
-  dots?: boolean
-  walk: WalkMode
-  touch: boolean
-  onPlants: (on: boolean) => void
-  onStrataColors: (on: boolean) => void
-  onDots?: (on: boolean) => void
-  onWalk: () => void
-  onMoveWalker: () => void
-}) {
-  return (
-    <div className="space-y-3 border-t border-loam-100 pt-3">
-      {planting}
-      {count > 0 && (
-        <div className="space-y-2">
-          <SectionTitle>{t('relief.page.growth.title')}</SectionTitle>
-          <p className="text-sm text-loam-600">{t('relief.page.growth.intro')}</p>
-          <Toggle checked={plantsOn} onChange={onPlants} label={t('relief.page.growth.show')} hint={t('relief.page.growth.count', { count })} />
-          <Toggle checked={strataColors} onChange={onStrataColors} label={t('relief.page.growth.strata_colors')} hint={t('relief.page.growth.strata_colors_hint')} />
-          {onDots && <Toggle checked={dots} onChange={onDots} label={t('relief.page.growth.dots')} hint={t('relief.page.growth.dots_hint')} />}
-          <p className="text-sm text-loam-500">{t('relief.page.growth.indicative')}</p>
-          {patches && <p className="text-sm text-loam-500">{t('relief.page.growth.patch_note')}</p>}
-        </div>
-      )}
-      <div className="space-y-2">
-        <SectionTitle>{t('relief.page.walk.title')}</SectionTitle>
-        <p className="text-sm text-loam-600">{t('relief.page.walk.intro')}</p>
-        <div className="flex flex-wrap gap-2">
-          <Button variant={walk === 'off' ? 'secondary' : 'primary'} size="sm" className="flex-1 whitespace-nowrap text-sm" onClick={onWalk} aria-pressed={walk !== 'off'}>
-            <Footprints className="h-4 w-4" />
-            {walk === 'off' ? t('relief.page.walk.start') : t('relief.page.walk.stop')}
-          </Button>
-          {walk === 'walking' && (
-            <Button variant="secondary" size="sm" className="whitespace-nowrap text-sm" onClick={onMoveWalker}>
-              {t('relief.page.walk.move')}
-            </Button>
-          )}
-        </div>
-        {walk === 'placing' && <p className="text-sm font-medium text-prune-700">{t(touch ? 'relief.page.walk.placing_touch' : 'relief.page.walk.placing')}</p>}
-        {walk === 'walking' && <p className="text-sm text-loam-500">{t(touch ? 'relief.page.walk.keys_touch' : 'relief.page.walk.keys')}</p>}
-      </div>
-    </div>
-  )
+const cardMetres = (value: number) => formatNumber(value, value < 10 ? 1 : 0)
+
+/** Its size at the year shown, then the one it grows to. */
+export function plantSizes(info: PlantInfo): { now: string; adult: string } {
+  return {
+    now: info.height != null && info.spread != null
+      ? t('relief.page.growth.card.now', { year: info.yearCalendar, height: cardMetres(info.height), spread: cardMetres(info.spread) })
+      : t('relief.page.growth.card.not_yet', { year: info.yearCalendar }),
+    adult: info.training === 'free'
+      ? t('relief.page.growth.card.adult', { height: cardMetres(info.adultHeight), spread: cardMetres(info.adultSpread), years: info.maturityYears })
+      : t(`relief.page.growth.card.${info.training}`, { height: cardMetres(info.adultHeight), spread: cardMetres(info.adultSpread) }),
+  }
 }
 
-/** What a plant touched in 3D is, and its size at the year shown. */
 /** A plant touched in 3D; `children`: what an editor can do with it (move, remove, review a draft). */
 export function PlantCard({ info, onClose, children }: { info: PlantInfo; onClose: () => void; children?: ReactNode }) {
-  const m = (value: number) => formatNumber(value, value < 10 ? 1 : 0)
+  const sizes = plantSizes(info)
   const title = [info.number != null ? String(info.number) : null, info.ownName ?? info.name ?? t(`plants.strata.${info.strata}`)].filter(Boolean).join(' · ')
   return (
     <div
       className={clsx(
         'absolute z-30 space-y-1 rounded-2xl border border-loam-200 bg-white/95 p-3 pr-9 text-sm text-loam-600 shadow-lg backdrop-blur',
-        'inset-x-3 top-3 sm:inset-x-auto sm:bottom-28 sm:right-3 sm:top-auto sm:max-w-xs',
+        'inset-x-3 top-(--card-top,0.75rem) sm:inset-x-auto sm:bottom-(--card-bottom,7rem) sm:right-(--card-right,0.75rem) sm:top-auto sm:max-w-xs',
       )}
       aria-live="polite"
     >
@@ -252,18 +228,8 @@ export function PlantCard({ info, onClose, children }: { info: PlantInfo; onClos
       {info.latinName && <p className="text-loam-500">{info.latinName}</p>}
       {info.patchName && <p className="text-loam-500">{info.patchName}</p>}
       <p>{info.ownName || info.name ? `${t(`plants.strata.${info.strata}`)} · ` : ''}{info.longAgo ? t('relief.page.growth.card.planted_long_ago') : t(info.planted ? 'relief.page.growth.card.planted_in' : 'relief.page.growth.card.planned_in', { year: info.plantedYear })}</p>
-      {info.height != null && info.spread != null ? (
-        <p className="font-medium text-leaf-800">
-          {t('relief.page.growth.card.now', { year: info.yearCalendar, height: m(info.height), spread: m(info.spread) })}
-        </p>
-      ) : (
-        <p className="font-medium text-loam-700">{t('relief.page.growth.card.not_yet', { year: info.yearCalendar })}</p>
-      )}
-      {info.training === 'free' ? (
-        <p>{t('relief.page.growth.card.adult', { height: m(info.adultHeight), spread: m(info.adultSpread), years: info.maturityYears })}</p>
-      ) : (
-        <p>{t(`relief.page.growth.card.${info.training}`, { height: m(info.adultHeight), spread: m(info.adultSpread) })}</p>
-      )}
+      <p className={clsx('font-medium', info.height != null ? 'text-leaf-800' : 'text-loam-700')}>{sizes.now}</p>
+      <p>{sizes.adult}</p>
       {info.support && (
         <p className="text-leaf-800">{info.givesWayIn != null ? t('relief.page.growth.card.support_until', { year: info.givesWayIn }) : t('relief.page.growth.card.support')}</p>
       )}
@@ -271,7 +237,7 @@ export function PlantCard({ info, onClose, children }: { info: PlantInfo; onClos
         <p>{t('relief.page.growth.card.graft', {
           details: [
             info.graft.form && t(`plant_feature.graft_form_names.${info.graft.form}`),
-            t('relief.page.growth.card.trunk', { value: m(info.graft.trunk) }),
+            t('relief.page.growth.card.trunk', { value: cardMetres(info.graft.trunk) }),
             t('relief.page.growth.card.vigor', { value: t(`plant_feature.vigor_names.${info.graft.vigor}`) }),
             info.graft.rootstock,
           ].filter(Boolean).join(', '),
@@ -284,7 +250,7 @@ export function PlantCard({ info, onClose, children }: { info: PlantInfo; onClos
 }
 
 /** On a touch screen: hold an arrow to walk or turn. */
-export function WalkPad({ onKey, raised }: { onKey: (key: WalkKey, down: boolean) => void; raised: boolean }) {
+export function WalkPad({ onKey, raised }: { onKey: (key: WalkKey, down: boolean) => void; raised?: boolean }) {
   const pad = (key: WalkKey, icon: ReactNode) => (
     <button
       type="button"

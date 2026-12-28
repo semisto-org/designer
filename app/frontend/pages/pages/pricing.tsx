@@ -40,7 +40,9 @@ export default function Pricing({ catalog, memberPriceCents, contactEmail }: { c
   }
   const columns = content<Record<string, string>>('site.pricing.compare.columns')
   const rows = content<Row[]>('site.pricing.compare.rows', vars)
-  const faq = content<FaqItem[]>('site.pricing.faq.items', vars)
+  // The launch offer's question leaves the FAQ once the offer is over (the server stops sending its price).
+  const launchOffer = plan('atelier').launchPriceCents != null
+  const faq = content<FaqItem[]>('site.pricing.faq.items', vars).filter((item) => item.only_during !== 'launch_offer' || launchOffer)
   const marks = content<Mark[]>('site.pricing.years.marks', vars)
 
   const action = (key: CatalogKey) =>

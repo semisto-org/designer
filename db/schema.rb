@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_12_235000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_27_143000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -284,6 +284,62 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_235000) do
     t.index ["organization_id", "phase", "position"], name: "index_board_sections_on_organization_id_and_phase_and_position"
   end
 
+  create_table "client_channels", force: :cascade do |t|
+    t.bigint "map_id", null: false
+    t.datetime "chat_digest_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["map_id"], name: "index_client_channels_on_map_id", unique: true
+  end
+
+  create_table "client_guests", force: :cascade do |t|
+    t.bigint "client_channel_id", null: false
+    t.bigint "invited_by_id"
+    t.string "name", null: false
+    t.string "email", null: false
+    t.string "locale", default: "fr", null: false
+    t.string "token", null: false
+    t.string "reply_key", null: false
+    t.boolean "emails", default: true, null: false
+    t.datetime "last_read_at"
+    t.datetime "emailed_until"
+    t.datetime "revoked_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["client_channel_id", "email"], name: "index_client_guests_on_client_channel_id_and_email", unique: true
+    t.index ["invited_by_id"], name: "index_client_guests_on_invited_by_id"
+    t.index ["reply_key"], name: "index_client_guests_on_reply_key", unique: true
+    t.index ["token"], name: "index_client_guests_on_token", unique: true
+  end
+
+  create_table "client_messages", force: :cascade do |t|
+    t.bigint "client_channel_id", null: false
+    t.bigint "author_id"
+    t.bigint "client_guest_id"
+    t.text "body", default: "", null: false
+    t.bigint "mentioned_user_ids", default: [], null: false, array: true
+    t.bigint "applauded_by_ids", default: [], null: false, array: true
+    t.geometry "location", limit: {:srid=>4326, :type=>"st_point"}
+    t.bigint "map_photo_id"
+    t.bigint "map_document_id"
+    t.string "email_message_id"
+    t.datetime "edited_at"
+    t.datetime "deleted_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "parent_id"
+    t.integer "voice_seconds"
+    t.integer "voice_peaks", default: [], null: false, array: true
+    t.index ["author_id"], name: "index_client_messages_on_author_id"
+    t.index ["client_channel_id", "created_at"], name: "index_client_messages_on_client_channel_id_and_created_at"
+    t.index ["client_channel_id", "email_message_id"], name: "index_client_messages_on_email", unique: true, where: "(email_message_id IS NOT NULL)"
+    t.index ["client_guest_id"], name: "index_client_messages_on_client_guest_id"
+    t.index ["map_document_id"], name: "index_client_messages_on_map_document_id"
+    t.index ["map_photo_id"], name: "index_client_messages_on_map_photo_id"
+    t.index ["parent_id"], name: "index_client_messages_on_parent_id", where: "(parent_id IS NOT NULL)"
+    t.check_constraint "num_nonnulls(author_id, client_guest_id) = 1", name: "client_messages_one_author"
+  end
+
   create_table "comment_reads", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.string "commentable_type", null: false
@@ -325,6 +381,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_235000) do
     t.bigint "map_document_id"
     t.bigint "agent_id"
     t.bigint "mentioned_agent_ids", default: [], null: false, array: true
+    t.bigint "parent_id"
+    t.integer "voice_seconds"
+    t.integer "voice_peaks", default: [], null: false, array: true
     t.index ["agent_id"], name: "index_comments_on_agent_id"
     t.index ["author_id"], name: "index_comments_on_author_id"
     t.index ["commentable_type", "commentable_id", "created_at"], name: "index_comments_on_thread"
@@ -332,6 +391,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_235000) do
     t.index ["map_id", "created_at"], name: "index_comments_on_map_id_and_created_at"
     t.index ["map_id"], name: "index_comments_on_map_id"
     t.index ["map_photo_id"], name: "index_comments_on_map_photo_id"
+    t.index ["parent_id"], name: "index_comments_on_parent_id", where: "(parent_id IS NOT NULL)"
   end
 
   create_table "deployments", force: :cascade do |t|
@@ -591,6 +651,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_235000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["query"], name: "index_help_search_misses_on_query", unique: true
+  end
+
+  create_table "hub_links", force: :cascade do |t|
+    t.bigint "organization_id", null: false
+    t.bigint "created_by_id"
+    t.string "token_digest", null: false
+    t.string "token_hint", null: false
+    t.datetime "last_used_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_by_id"], name: "index_hub_links_on_created_by_id"
+    t.index ["organization_id"], name: "index_hub_links_on_organization_id", unique: true
+    t.index ["token_digest"], name: "index_hub_links_on_token_digest", unique: true
   end
 
   create_table "idempotent_requests", force: :cascade do |t|
@@ -1017,6 +1090,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_235000) do
     t.index ["token"], name: "index_map_publications_on_token", unique: true
   end
 
+  create_table "map_risk_checks", force: :cascade do |t|
+    t.bigint "map_id", null: false
+    t.bigint "user_id"
+    t.string "key", null: false
+    t.string "severity", null: false
+    t.bigint "feature_ids", default: [], null: false, array: true
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["map_id", "key"], name: "index_map_risk_checks_on_map_id_and_key", unique: true
+    t.index ["user_id"], name: "index_map_risk_checks_on_user_id"
+  end
+
   create_table "map_share_links", force: :cascade do |t|
     t.bigint "map_id", null: false
     t.string "role", default: "viewer", null: false
@@ -1335,6 +1420,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_235000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.datetime "board_opened_at"
+    t.integer "weekly_minutes"
+    t.datetime "hub_seen_at"
     t.index ["organization_id", "user_id"], name: "index_organization_memberships_on_organization_id_and_user_id", unique: true
     t.index ["organization_id"], name: "index_organization_memberships_on_organization_id"
     t.index ["user_id"], name: "index_organization_memberships_on_user_id"
@@ -1806,6 +1893,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_235000) do
     t.index ["user_id"], name: "index_project_invoices_on_user_id"
   end
 
+  create_table "project_request_messages", force: :cascade do |t|
+    t.bigint "project_request_id", null: false
+    t.bigint "author_id"
+    t.text "body", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["author_id"], name: "index_project_request_messages_on_author_id"
+    t.index ["project_request_id", "created_at"], name: "index_project_request_messages_on_request_and_time"
+  end
+
   create_table "project_requests", force: :cascade do |t|
     t.bigint "request_form_id", null: false
     t.bigint "map_id"
@@ -1988,6 +2085,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_235000) do
     t.index ["slug"], name: "index_request_forms_on_slug", unique: true
   end
 
+  create_table "season_step_people", force: :cascade do |t|
+    t.bigint "task_id", null: false
+    t.bigint "user_id", null: false
+    t.integer "minutes", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["task_id", "user_id"], name: "index_season_step_people_on_task_id_and_user_id", unique: true
+    t.index ["user_id"], name: "index_season_step_people_on_user_id"
+  end
+
   create_table "service_requests", force: :cascade do |t|
     t.bigint "map_id", null: false
     t.bigint "user_id", null: false
@@ -2163,13 +2270,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_235000) do
     t.citext "invitee_email"
     t.boolean "forecast", default: false, null: false
     t.bigint "agent_id"
+    t.bigint "comment_id"
+    t.integer "invoice_cents"
+    t.bigint "project_invoice_id"
     t.index ["agent_id"], name: "index_tasks_on_agent_id"
     t.index ["assignee_id", "completed_at"], name: "index_tasks_on_assignee_id_and_completed_at"
     t.index ["assignee_id"], name: "index_tasks_on_assignee_id"
+    t.index ["comment_id"], name: "index_tasks_on_comment_id", unique: true
     t.index ["completed_by_id"], name: "index_tasks_on_completed_by_id"
     t.index ["created_by_id"], name: "index_tasks_on_created_by_id"
     t.index ["invitee_email"], name: "index_tasks_on_invitee_email", where: "(invitee_email IS NOT NULL)"
     t.index ["map_id"], name: "index_tasks_on_map_id"
+    t.index ["project_invoice_id"], name: "index_tasks_on_project_invoice_id"
     t.index ["task_list_id", "position"], name: "index_tasks_on_task_list_id_and_position"
     t.index ["task_list_id"], name: "index_tasks_on_task_list_id"
   end
@@ -2184,6 +2296,48 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_235000) do
     t.datetime "updated_at", null: false
     t.index ["created_by_id"], name: "index_team_agents_on_created_by_id"
     t.index ["organization_id"], name: "index_team_agents_on_organization_id", unique: true
+  end
+
+  create_table "team_channel_members", force: :cascade do |t|
+    t.bigint "team_channel_id", null: false
+    t.bigint "user_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["team_channel_id", "user_id"], name: "index_team_channel_members_on_team_channel_id_and_user_id", unique: true
+    t.index ["user_id"], name: "index_team_channel_members_on_user_id"
+  end
+
+  create_table "team_channels", force: :cascade do |t|
+    t.bigint "organization_id", null: false
+    t.bigint "created_by_id"
+    t.string "name", null: false
+    t.boolean "general", default: false, null: false
+    t.boolean "restricted", default: false, null: false
+    t.datetime "archived_at"
+    t.datetime "chat_digest_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_by_id"], name: "index_team_channels_on_created_by_id"
+    t.index ["organization_id"], name: "index_team_channels_on_organization_id"
+    t.index ["organization_id"], name: "index_team_channels_one_general", unique: true, where: "general"
+  end
+
+  create_table "team_messages", force: :cascade do |t|
+    t.bigint "team_channel_id", null: false
+    t.bigint "author_id", null: false
+    t.text "body", null: false
+    t.bigint "mentioned_user_ids", default: [], null: false, array: true
+    t.bigint "applauded_by_ids", default: [], null: false, array: true
+    t.datetime "edited_at"
+    t.datetime "deleted_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "parent_id"
+    t.integer "voice_seconds"
+    t.integer "voice_peaks", default: [], null: false, array: true
+    t.index ["author_id"], name: "index_team_messages_on_author_id"
+    t.index ["parent_id"], name: "index_team_messages_on_parent_id", where: "(parent_id IS NOT NULL)"
+    t.index ["team_channel_id", "created_at"], name: "index_team_messages_on_team_channel_id_and_created_at"
   end
 
   create_table "territories", force: :cascade do |t|
@@ -2248,6 +2402,46 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_235000) do
     t.index ["decided_by_id"], name: "index_territory_items_on_decided_by_id"
     t.index ["geometry"], name: "index_territory_items_on_geometry", using: :gist
     t.index ["territory_id", "kind", "status"], name: "index_territory_items_on_territory_id_and_kind_and_status"
+  end
+
+  create_table "territory_models", force: :cascade do |t|
+    t.bigint "territory_id", null: false
+    t.bigint "requested_by_id"
+    t.string "status", default: "pending", null: false
+    t.string "step"
+    t.integer "progress", default: 0, null: false
+    t.integer "attempts", default: 0, null: false
+    t.text "error"
+    t.datetime "queued_at"
+    t.datetime "started_at"
+    t.datetime "built_at"
+    t.jsonb "tile_index", default: {}, null: false
+    t.jsonb "metadata", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["requested_by_id"], name: "index_territory_models_on_requested_by_id"
+    t.index ["territory_id"], name: "index_territory_models_on_territory_id", unique: true
+  end
+
+  create_table "territory_storms", force: :cascade do |t|
+    t.bigint "territory_id", null: false
+    t.bigint "requested_by_id"
+    t.string "storm", null: false
+    t.string "scenario", default: "as_is", null: false
+    t.string "status", default: "pending", null: false
+    t.string "step"
+    t.integer "progress", default: 0, null: false
+    t.integer "attempts", default: 0, null: false
+    t.text "error"
+    t.datetime "queued_at"
+    t.datetime "started_at"
+    t.datetime "built_at"
+    t.jsonb "tile_index", default: {}, null: false
+    t.jsonb "metadata", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["requested_by_id"], name: "index_territory_storms_on_requested_by_id"
+    t.index ["territory_id", "storm", "scenario"], name: "index_territory_storms_on_territory_id_and_storm_and_scenario", unique: true
   end
 
   create_table "time_entries", force: :cascade do |t|
@@ -2370,8 +2564,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_235000) do
   add_foreign_key "bioindicator_observations", "maps"
   add_foreign_key "bioindicator_observations", "users", column: "observed_by_id", on_delete: :nullify
   add_foreign_key "board_sections", "organizations", on_delete: :cascade
+  add_foreign_key "client_channels", "maps", on_delete: :cascade
+  add_foreign_key "client_guests", "client_channels", on_delete: :cascade
+  add_foreign_key "client_guests", "users", column: "invited_by_id", on_delete: :nullify
+  add_foreign_key "client_messages", "client_channels", on_delete: :cascade
+  add_foreign_key "client_messages", "client_guests"
+  add_foreign_key "client_messages", "client_messages", column: "parent_id", on_delete: :nullify
+  add_foreign_key "client_messages", "map_documents", on_delete: :nullify
+  add_foreign_key "client_messages", "map_photos", on_delete: :nullify
+  add_foreign_key "client_messages", "users", column: "author_id"
   add_foreign_key "comment_reads", "users"
   add_foreign_key "comment_subscriptions", "users"
+  add_foreign_key "comments", "comments", column: "parent_id", on_delete: :nullify
   add_foreign_key "comments", "map_documents", on_delete: :nullify
   add_foreign_key "comments", "map_photos", on_delete: :nullify
   add_foreign_key "comments", "maps"
@@ -2403,6 +2607,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_235000) do
   add_foreign_key "frost_alerts", "maps"
   add_foreign_key "frost_alerts", "users"
   add_foreign_key "help_feedbacks", "users", on_delete: :nullify
+  add_foreign_key "hub_links", "organizations", on_delete: :cascade
+  add_foreign_key "hub_links", "users", column: "created_by_id", on_delete: :nullify
   add_foreign_key "idempotent_requests", "users", on_delete: :cascade
   add_foreign_key "implementation_phases", "maps", on_delete: :cascade
   add_foreign_key "import_records", "maps", on_delete: :cascade
@@ -2461,6 +2667,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_235000) do
   add_foreign_key "map_print_views", "users", column: "created_by_id", on_delete: :nullify
   add_foreign_key "map_publications", "maps"
   add_foreign_key "map_publications", "users", column: "published_by_id"
+  add_foreign_key "map_risk_checks", "maps", on_delete: :cascade
+  add_foreign_key "map_risk_checks", "users", on_delete: :nullify
   add_foreign_key "map_share_links", "maps"
   add_foreign_key "map_share_links", "users", column: "created_by_id"
   add_foreign_key "map_terrains", "maps"
@@ -2552,6 +2760,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_235000) do
   add_foreign_key "project_expenses", "users", on_delete: :nullify
   add_foreign_key "project_invoices", "maps", on_delete: :cascade
   add_foreign_key "project_invoices", "users", on_delete: :nullify
+  add_foreign_key "project_request_messages", "project_requests", on_delete: :cascade
+  add_foreign_key "project_request_messages", "users", column: "author_id", on_delete: :nullify
   add_foreign_key "project_requests", "maps", on_delete: :nullify
   add_foreign_key "project_requests", "regions"
   add_foreign_key "project_requests", "request_forms", on_delete: :cascade
@@ -2572,6 +2782,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_235000) do
   add_foreign_key "release_note_likes", "release_notes", on_delete: :cascade
   add_foreign_key "release_note_likes", "users", on_delete: :cascade
   add_foreign_key "release_notes", "users", column: "created_by_id", on_delete: :nullify
+  add_foreign_key "season_step_people", "tasks", on_delete: :cascade
+  add_foreign_key "season_step_people", "users", on_delete: :cascade
   add_foreign_key "service_requests", "maps"
   add_foreign_key "service_requests", "users"
   add_foreign_key "service_requests", "users", column: "handled_by_id", on_delete: :nullify
@@ -2593,7 +2805,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_235000) do
   add_foreign_key "task_features", "tasks", on_delete: :cascade
   add_foreign_key "task_lists", "maps", on_delete: :cascade
   add_foreign_key "task_lists", "users", column: "created_by_id", on_delete: :nullify
+  add_foreign_key "tasks", "comments", on_delete: :nullify
   add_foreign_key "tasks", "maps", on_delete: :cascade
+  add_foreign_key "tasks", "project_invoices", on_delete: :nullify
   add_foreign_key "tasks", "task_lists", on_delete: :cascade
   add_foreign_key "tasks", "team_agents", column: "agent_id", on_delete: :nullify
   add_foreign_key "tasks", "users", column: "assignee_id", on_delete: :nullify
@@ -2601,6 +2815,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_235000) do
   add_foreign_key "tasks", "users", column: "created_by_id", on_delete: :nullify
   add_foreign_key "team_agents", "organizations"
   add_foreign_key "team_agents", "users", column: "created_by_id", on_delete: :nullify
+  add_foreign_key "team_channel_members", "team_channels", on_delete: :cascade
+  add_foreign_key "team_channel_members", "users", on_delete: :cascade
+  add_foreign_key "team_channels", "organizations", on_delete: :cascade
+  add_foreign_key "team_channels", "users", column: "created_by_id", on_delete: :nullify
+  add_foreign_key "team_messages", "team_channels", on_delete: :cascade
+  add_foreign_key "team_messages", "team_messages", column: "parent_id", on_delete: :nullify
+  add_foreign_key "team_messages", "users", column: "author_id"
   add_foreign_key "territories", "organizations", on_delete: :cascade
   add_foreign_key "territories", "regions", on_delete: :nullify
   add_foreign_key "territories", "users", column: "created_by_id", on_delete: :nullify
@@ -2611,6 +2832,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_235000) do
   add_foreign_key "territory_items", "territories", on_delete: :cascade
   add_foreign_key "territory_items", "users", column: "created_by_id", on_delete: :nullify
   add_foreign_key "territory_items", "users", column: "decided_by_id", on_delete: :nullify
+  add_foreign_key "territory_models", "territories", on_delete: :cascade
+  add_foreign_key "territory_models", "users", column: "requested_by_id", on_delete: :nullify
+  add_foreign_key "territory_storms", "territories", on_delete: :cascade
+  add_foreign_key "territory_storms", "users", column: "requested_by_id", on_delete: :nullify
   add_foreign_key "time_entries", "maps", on_delete: :cascade
   add_foreign_key "time_entries", "users", on_delete: :cascade
   add_foreign_key "time_entries", "work_types", column: "team_work_type_id", on_delete: :nullify

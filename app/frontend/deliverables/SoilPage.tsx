@@ -11,6 +11,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
+import { Segmented } from '@/components/ui/Segmented'
 import { formatDate } from '@/collab/time'
 import { t } from '@/lib/i18n'
 import { formatValue } from '@/map/soil/format'
@@ -25,16 +26,55 @@ const ICONS: Record<string, LucideIcon> = {
 // The words of the gauge's three zones, by kind of measure.
 const ZONES: Record<string, string> = { ph_water: 'ph', ph_kcl: 'ph', c_n_ratio: 'cn', cec_meq_100g: 'cec' }
 const zoneWord = (key: string, band: SoilBand) => t(`deliverables.soil.zones.${ZONES[key] ?? 'amount'}.${band}`)
+/** The chip's word: « Tout juste » for an amount at the bottom of the right zone. */
+const readingWord = (p: SoilParameterReading) => (p.edge === 'low' ? t('deliverables.soil.zones.just_enough') : zoneWord(p.key, p.band))
 
 const ZONE_STYLE: Record<SoilBand, { zone: string; chip: string }> = {
   low: { zone: 'bg-humus-200', chip: 'bg-humus-100 text-humus-800' },
+  // (an amount « tout juste »: the ok zone's colour, the low zone's chip)
   ok: { zone: 'bg-leaf-300', chip: 'bg-leaf-100 text-leaf-800' },
   high: { zone: 'bg-prune-200', chip: 'bg-prune-100 text-prune-800' },
 }
 
 const withUnit = (value: number, unit: string | null) => `${formatValue(value)}${unit ? ` ${unit}` : ''}`
 
-/** The side menu (a row of chips on a phone) and the chosen point's page. */
+/**
+ * The samples taken at one place (a few metres apart), at one or more depths:
+ * one entry of the menu, the depths a switch inside (a soil scientist's review
+ * of the Lautenne deliverable, 2026-12-14: five samples, but three places).
+ */
+export type SoilPlace = { key: string; label: string; samples: DeliverableSoilSample[] }
+
+/** Metres between two samples, or Infinity when one is not placed. */
+function metresApart(a: DeliverableSoilSample, b: DeliverableSoilSample) {
+  if (a.lng == null || a.lat == null || b.lng == null || b.lat == null) return Infinity
+  const dy = (a.lat - b.lat) * 111_320
+  const dx = (a.lng - b.lng) * 111_320 * Math.cos((a.lat * Math.PI) / 180)
+  return Math.hypot(dx, dy)
+}
+
+const PLACE_RADIUS_M = 5
+
+/** The samples grouped by place, in the order they come; inside a place, shallowest first. */
+export function soilPlaces(samples: DeliverableSoilSample[]): SoilPlace[] {
+  const places: SoilPlace[] = []
+  for (const sample of samples) {
+    const place = places.find((p) => p.samples.some((s) => metresApart(s, sample) <= PLACE_RADIUS_M))
+    if (place) place.samples.push(sample)
+    else places.push({ key: String(sample.id), label: sample.label, samples: [sample] })
+  }
+  for (const place of places) {
+    place.samples.sort((a, b) => (a.depthFromCm ?? 0) - (b.depthFromCm ?? 0))
+    place.label = place.samples[0].label
+    place.key = place.samples.map((s) => s.id).join('-')
+  }
+  return places
+}
+
+const depthLabel = (s: DeliverableSoilSample) =>
+  s.depthFromCm != null && s.depthToCm != null ? t('deliverables.soil.depth', { from: s.depthFromCm, to: s.depthToCm }) : s.label
+
+/** The side menu (a row of chips on a phone) and the chosen place's page. */
 export function SoilPage({ samples, selectedId, onSelect, onShow, onPhoto, outdoors }: {
   samples: DeliverableSoilSample[]
   selectedId: number | null
@@ -43,34 +83,42 @@ export function SoilPage({ samples, selectedId, onSelect, onShow, onPhoto, outdo
   onPhoto: (id: number) => void
   outdoors: React.ReactNode
 }) {
-  const sample = samples.find((s) => s.id === selectedId) ?? samples[0]
-  if (!sample) return null
+  const places = soilPlaces(samples)
+  const place = places.find((p) => p.samples.some((s) => s.id === selectedId)) ?? places[0]
+  if (!place) return null
+  const sample = place.samples.find((s) => s.id === selectedId) ?? place.samples[0]
   return (
     <div className="space-y-6">
       <header className="space-y-2">
         <h2 className="font-serif text-3xl">{t('deliverables.page.soil_title')}</h2>
         <p className="max-w-2xl text-base text-loam-700">{t('deliverables.soil.intro')}</p>
+        {places.length < samples.length && (
+          <p className="max-w-2xl text-base text-loam-700">{t('deliverables.soil.places', { samples: samples.length, places: places.length })}</p>
+        )}
       </header>
       <div className="flex flex-col gap-6 md:flex-row md:items-start">
-        {samples.length > 1 && (
+        {places.length > 1 && (
           <nav aria-label={t('deliverables.soil.menu')} className="md:sticky md:top-4 md:w-56 md:shrink-0">
             <p className="mb-2 hidden text-sm font-medium uppercase tracking-wide text-loam-500 md:block">{t('deliverables.soil.menu')}</p>
             <ul className="flex gap-2 overflow-x-auto pb-1 md:flex-col md:overflow-visible">
-              {samples.map((s) => {
-                const on = s.id === sample.id
-                const bands = s.interpretation?.parameters.map((p) => p.band) ?? []
+              {places.map((p) => {
+                const on = p.key === place.key
+                const bands = p.samples[0].interpretation?.parameters.map((r) => (r.edge === 'low' ? 'low' : r.band)) ?? []
                 return (
-                  <li key={s.id} className="shrink-0">
+                  <li key={p.key} className="shrink-0">
                     <a
-                      href={`#soil/${s.id}`}
-                      onClick={(e) => { e.preventDefault(); onSelect(s.id) }}
+                      href={`#soil/${p.samples[0].id}`}
+                      onClick={(e) => { e.preventDefault(); onSelect(p.samples[0].id) }}
                       aria-current={on ? 'page' : undefined}
                       className={clsx(
                         'flex items-center justify-between gap-3 rounded-xl px-3 py-2 text-base transition-colors',
                         on ? 'bg-white font-medium text-prune-800 shadow-sm ring-1 ring-loam-900/10' : 'text-loam-700 hover:bg-white/70',
                       )}
                     >
-                      <span className="truncate">{s.label}</span>
+                      <span className="min-w-0">
+                        <span className="block truncate">{p.label}</span>
+                        {p.samples.length > 1 && <span className="block text-sm font-normal text-loam-500">{t('deliverables.soil.depths', { count: p.samples.length })}</span>}
+                      </span>
                       {bands.length > 0 && (
                         <span className="flex shrink-0 gap-0.5" aria-hidden>
                           {bands.map((band, i) => <span key={i} className={clsx('h-2 w-2 rounded-full', ZONE_STYLE[band].zone)} />)}
@@ -84,6 +132,12 @@ export function SoilPage({ samples, selectedId, onSelect, onShow, onPhoto, outdo
           </nav>
         )}
         <div className="min-w-0 flex-1 space-y-6">
+          {place.samples.length > 1 && (
+            <div className="overflow-x-auto pb-1">
+              <Segmented value={String(sample.id)} onChange={(id) => onSelect(Number(id))} label={t('deliverables.soil.depth_switch')}
+                options={place.samples.map((s) => ({ value: String(s.id), label: depthLabel(s) }))} />
+            </div>
+          )}
           <SamplePage key={sample.id} sample={sample} onShow={() => onShow(sample)} onPhoto={onPhoto} />
           {outdoors}
         </div>
@@ -142,13 +196,13 @@ function SamplePage({ sample, onShow, onPhoto }: { sample: DeliverableSoilSample
       )}
 
       {sample.otherResults.length > 0 && (
-        <section className="space-y-2 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-loam-900/10">
-          <h4 className="font-serif text-xl">{t('deliverables.soil.others')}</h4>
-          <p className="text-base text-loam-600">{t('deliverables.soil.others_hint')}</p>
-          <ul className="grid gap-x-6 gap-y-1 text-base text-loam-800 sm:grid-cols-2">
+        <details className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-loam-900/10">
+          <summary className="cursor-pointer font-serif text-xl">{t('deliverables.soil.others')}</summary>
+          <p className="mt-2 text-base text-loam-600">{t('deliverables.soil.others_hint')}</p>
+          <ul className="mt-2 grid gap-x-6 gap-y-1 text-base text-loam-800 sm:grid-cols-2">
             {sample.otherResults.map((r, i) => <li key={i}>{r.name} : <span className="font-medium">{r.value}{r.unit ? ` ${r.unit}` : ''}</span></li>)}
           </ul>
-        </section>
+        </details>
       )}
 
       {reading && <p className="text-sm text-loam-500">{t('soil.compare.caveat', { provenance: reading.provenance })}</p>}
@@ -158,8 +212,8 @@ function SamplePage({ sample, onShow, onPhoto }: { sample: DeliverableSoilSample
 
 /** « En bref »: how many measures sit in the right zone, and which to look at. */
 function InShort({ parameters }: { parameters: SoilParameterReading[] }) {
-  const good = parameters.filter((p) => p.band === 'ok')
-  const watch = parameters.filter((p) => p.band !== 'ok')
+  const good = parameters.filter((p) => p.band === 'ok' && p.edge !== 'low')
+  const watch = parameters.filter((p) => p.band !== 'ok' || p.edge === 'low')
   return (
     <section className="flex gap-4 rounded-2xl bg-leaf-50 p-5 ring-1 ring-leaf-900/10">
       <Sprout className="mt-1 h-7 w-7 shrink-0 text-leaf-700" aria-hidden />
@@ -173,7 +227,7 @@ function InShort({ parameters }: { parameters: SoilParameterReading[] }) {
         {watch.length > 0 && (
           <p className="text-base text-leaf-900">
             {t('deliverables.soil.to_watch', {
-              list: watch.map((p) => `${t(`deliverables.soil.names.${p.key}`)} (${zoneWord(p.key, p.band).toLocaleLowerCase()})`).join(', '),
+              list: watch.map((p) => `${t(`deliverables.soil.names.${p.key}`)} (${readingWord(p).toLocaleLowerCase()})`).join(', '),
             })}
           </p>
         )}
@@ -196,21 +250,17 @@ function Measure({ parameter }: { parameter: SoilParameterReading }) {
             <p className="text-base text-loam-600">{t(`soil.fields.${key}.name`)} : <span className="font-semibold text-loam-900">{withUnit(parameter.value, parameter.unit)}</span></p>
           </div>
         </div>
-        <span className={clsx('rounded-full px-3 py-1 text-base font-semibold', ZONE_STYLE[band].chip)}>{zoneWord(key, band)}</span>
+        <span className={clsx('rounded-full px-3 py-1 text-base font-semibold', ZONE_STYLE[parameter.edge === 'low' ? 'low' : band].chip)}>{readingWord(parameter)}</span>
       </header>
 
       <Gauge parameter={parameter} />
 
-      <div className="grid gap-4 md:grid-cols-2">
-        <div className="space-y-1">
-          <h5 className="text-sm font-semibold uppercase tracking-wide text-loam-500">{t('deliverables.soil.here')}</h5>
-          <p className="text-base leading-relaxed text-loam-800">{parameter.explanation}</p>
-        </div>
-        <div className="space-y-1">
-          <h5 className="text-sm font-semibold uppercase tracking-wide text-loam-500">{t('deliverables.soil.why')}</h5>
-          <p className="text-base leading-relaxed text-loam-800">{t(`deliverables.soil.why_${key}`)}</p>
-        </div>
-      </div>
+      <p className="text-base leading-relaxed text-loam-800">{parameter.explanation}</p>
+
+      <details className="text-base text-loam-700">
+        <summary className="cursor-pointer text-sm font-medium text-prune-700">{t('deliverables.soil.why')}</summary>
+        <p className="mt-2 leading-relaxed text-loam-800">{t(`deliverables.soil.why_${key}`)}</p>
+      </details>
 
       {parameter.sources.length > 0 && (
         <details className="text-sm text-loam-600">

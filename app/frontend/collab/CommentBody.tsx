@@ -1,5 +1,6 @@
-import { Fragment, useMemo } from 'react'
+import { Fragment } from 'react'
 import type { Mention } from '@/types/collab'
+import { FormattedText } from './chat/FormattedText'
 
 type Token = { kind: 'text' | 'mention' | 'link'; value: string }
 
@@ -33,18 +34,15 @@ export function tokenize(body: string, mentions: Mention[]): Token[] {
 }
 
 export function CommentBody({ body, mentions }: { body: string; mentions: Mention[] }) {
-  const tokens = useMemo(() => tokenize(body, mentions), [body, mentions])
   return (
-    <p className="whitespace-pre-wrap break-words text-sm text-loam-800">
-      {tokens.map((token, i) => (
-        <Fragment key={i}>
-          {token.kind === 'mention' && <span className="rounded bg-prune-50 px-0.5 font-medium text-prune-700">{token.value}</span>}
-          {token.kind === 'link' && (
-            <a href={token.value} target="_blank" rel="noopener noreferrer nofollow ugc" className="text-prune-600 underline underline-offset-2">{token.value}</a>
-          )}
-          {token.kind === 'text' && token.value}
-        </Fragment>
-      ))}
-    </p>
+    <FormattedText body={body} render={(text) => tokenize(text, mentions).map((token, i) => (
+      <Fragment key={i}>
+        {token.kind === 'mention' && <span className="rounded bg-prune-50 px-0.5 font-medium text-prune-700">{token.value}</span>}
+        {token.kind === 'link' && (
+          <a href={token.value} target="_blank" rel="noopener noreferrer nofollow ugc" className="text-prune-600 underline underline-offset-2">{token.value}</a>
+        )}
+        {token.kind === 'text' && token.value}
+      </Fragment>
+    ))} />
   )
 }

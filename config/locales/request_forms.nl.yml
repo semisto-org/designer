@@ -75,9 +75,21 @@ nl:
       message: Het bericht
       photos: Foto's
       status: Stand van de aanvraag
-      notes: Notities van het team
-      notes_placeholder: "Wat het gesprek en het bezoek hebben opgeleverd: toegang, bodem, wensen, budget…"
-      notes_help: Alleen zichtbaar voor je team.
+      discussion:
+        title: Gesprek van het team
+        help: Alleen zichtbaar voor je team. Het gaat verder in het gesprek van de kaart zodra de kaart is gemaakt.
+        empty: "Nog niemand heeft iets geschreven. Vertel over het telefoongesprek, het bezoek, wat je ter plaatse zag."
+        placeholder: "Wat het gesprek en het bezoek hebben opgeleverd: toegang, bodem, wensen, budget…"
+        send: Versturen
+        sending: Versturen…
+        send_hint: ⌘ Enter om te versturen
+        team_notes: Notities van het team
+        former_member: Het team
+        delete: Mijn bericht weghalen
+        delete_confirm: Dit bericht uit het gesprek weghalen?
+        moved: Het gesprek gaat verder op de kaart.
+        open_on_map: Het gesprek van de kaart openen
+        error: Het bericht is niet verstuurd. Het staat nog in het veld.
       make_map: Kaart maken
       make_map_hint: De kaart neemt de omtrek, de projectfiche en de foto's over, daarna opent de offerte, berekend op basis van de kaart.
       open_map: Kaart openen

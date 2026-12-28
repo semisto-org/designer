@@ -24,8 +24,13 @@ import type { FirstHourMissions, JourneySeason, Season } from '@/types/journey'
  * the map changes), notes which browser-only items were seen, and shows the
  * "À faire maintenant" card: the next thing to do in the step in focus.
  * The card folds to one line but never closes, so the guidance is never lost.
+ * Nothing of it on a Pro or Team map (map/editor/designSteps).
  */
 export default function JourneyOverlay() {
+  return useEditor().map.hidesDesignSteps ? null : <Journey />
+}
+
+function Journey() {
   const editor = useEditor()
   const mapId = editor.map.id
   const [seen, setSeenFlag] = useSeen(mapId)

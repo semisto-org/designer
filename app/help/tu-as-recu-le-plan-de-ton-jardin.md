@@ -56,7 +56,7 @@ En haut de la carte, touche **Exporter** :
 
 ## Ce qu'il y a à faire
 
-À côté du nom de la carte, le menu **Carte** mène aux autres vues du projet, dont **Tâches** : ce qu'il reste à faire pour que ce jardin pousse, qui s'en charge, et pour quand. Tu peux tout lire, et cocher les tâches qui te sont confiées.
+En haut à gauche, le menu **Carte** mène aux autres vues du projet, dont **Tâches** : ce qu'il reste à faire pour que ce jardin pousse, qui s'en charge, et pour quand. Tu peux tout lire, et cocher les tâches qui te sont confiées.
 
 ## Emporter le plan dehors
 

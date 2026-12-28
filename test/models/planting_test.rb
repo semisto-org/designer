@@ -70,8 +70,26 @@ class PlantingTest < ActiveSupport::TestCase
     assert_equal "coppice", plant.reload.plant_training
     plant.update!(properties: plant.properties.merge("training" => "free"))
     assert_not plant.reload.properties.key?("training"), "free is the default, kept as no key"
-    plant.properties = plant.properties.merge("training" => "espalier")
+    plant.properties = plant.properties.merge("training" => "topiary")
     assert_not plant.valid?
+  end
+
+  test "a tree kept by pruning notes its size, an espalier the direction of its wires, and a free tree neither" do
+    plant = plant!(plant_species(:alder))
+    plant.update!(properties: plant.properties.merge("training" => "espalier", "kept_height" => 2, "kept_width" => 4.5, "espalier_bearing" => 90))
+    assert_equal({ height: 2.0, width: 4.5 }, plant.reload.plant_kept)
+    assert_equal 90, plant.espalier_bearing
+
+    plant.properties = plant.properties.merge("kept_width" => 50)
+    assert_not plant.valid?, "wider than any kept tree"
+    plant.reload.update!(properties: plant.properties.merge("espalier_bearing" => 200))
+    assert_equal 20, plant.reload.espalier_bearing, "wires have no front: 200 is the same line as 20"
+
+    plant.reload.update!(properties: plant.properties.merge("training" => "pollard"))
+    assert_not plant.reload.properties.key?("espalier_bearing"), "a pollard has no wires"
+    assert plant.properties.key?("kept_width")
+    plant.update!(properties: plant.properties.merge("training" => "free"))
+    assert_empty plant.reload.properties.keys & %w[training kept_height kept_width]
   end
 
   test "a support plant: its palette role says so, its sheet can override it, and it gives way after some years" do

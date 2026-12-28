@@ -18,7 +18,7 @@ module Providers
       def as_json(*)
         {
           key:, name:, status:,
-          entries: entries.map { |e| { text: e[:text], detail: e[:detail], href: e[:href], hrefLabel: e[:href_label] } }
+          entries: entries.map { |e| { text: e[:text], detail: e[:detail], href: e[:href], hrefLabel: e[:href_label], **e.slice(:fractions) } }
         }
       end
     end

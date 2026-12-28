@@ -27,7 +27,7 @@ Valt de live-verbinding meer dan een paar seconden weg, dan verschijnt bovenaan 
 
 ## Zien wie er is
 
-Bovenaan de kaart, naast **Delen**, en bovenaan elke weergave van het project (*Plantenlijst*, *Foto's*…): een rondje per aanwezige persoon, omringd met zijn of haar kleur. Ga erover om te zien waar die persoon is; een bleker rondje betekent dat ze op een andere weergave is.
+Bovenaan de kaart, meteen na de naam van de kaart en het menu **Kaart**, en bovenaan elke weergave van het project (*Plantenlijst*, *Foto's*…): een rondje per aanwezige persoon, omringd met zijn of haar kleur. Ga erover om te zien waar die persoon is; een bleker rondje betekent dat ze op een andere weergave is.
 
 - Op de kaart is **het element dat ze geselecteerd heeft** omringd met haar kleur, met haar voornaam: zo pas je niet tegelijk dezelfde haag aan.
 - Op het palet staat haar gezicht in de marge, **ter hoogte van de soort die ze geopend heeft**.

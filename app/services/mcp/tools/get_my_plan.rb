@@ -25,7 +25,8 @@ module Mcp
             # The relief, the 3D view and the water on the slope are open on every plan, from the free one;
             # `analyses` is the future climate and the soil reading.
             relief_and_water: true,
-            analyses: entitlements.analyses?, ai_drafts: entitlements.ai_drafts?, offers: entitlements.offers?
+            analyses: entitlements.analyses?, ai_drafts: entitlements.ai_drafts?, offers: entitlements.offers?,
+            discussion: entitlements.discussion?, messages: entitlements.messages?, client_channel: entitlements.client_channel?
           },
           usage: {
             active_maps: places[:activeCount], archived_maps: places[:archivedCount],
@@ -55,7 +56,9 @@ module Mcp
           elsif (pass = user.current_yearly_pass(at:))
             { kind: "ends_unless_renewed", on: pass.expires_at.to_date.iso8601, days_left: pass.days_left(at) }
           elsif (grant = user.plan_grants.current_or_upcoming(at).order(:starts_at).find { _1.active?(at) })
-            { kind: "ends_unless_renewed", on: grant.ends_at.to_date.iso8601 }
+            # given_by_semisto: a plan Semisto offered (Billing::PlanGift),
+            # nothing to pay before it ends.
+            { kind: "ends_unless_renewed", on: (grant.ends_at - 1.second).to_date.iso8601, given_by_semisto: !grant.on_invoice? }
           end
         end
 

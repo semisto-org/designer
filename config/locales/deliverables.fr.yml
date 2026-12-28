@@ -68,6 +68,12 @@ fr:
       intro: "Une analyse de sol, c'est un bilan de santé de ta terre. Voici ce qu'elle dit, en mots simples : pour chaque mesure, où elle se situe, ce que ça veut dire ici et pourquoi ça compte."
       menu: "Les points d'analyse"
       where: "Terre prélevée entre %{from} et %{to} cm de profondeur"
+      depth: "De %{from} à %{to} cm"
+      depth_switch: "Profondeur du prélèvement"
+      depths:
+        one: "1 profondeur"
+        other: "%{count} profondeurs"
+      places: "%{samples} prélèvements, faits en %{places} endroits. Là où la terre a été prise à deux profondeurs, choisis la profondeur en haut de la page."
       in_short: "En bref"
       all_good: "Toutes les mesures sont dans la bonne zone : ta terre est en bonne santé pour un jardin-forêt."
       good_count: "%{count} mesures sur %{total} sont dans la bonne zone."
@@ -84,6 +90,7 @@ fr:
       jar_silt: "de limon : doux comme de la farine"
       jar_clay: "d'argile : colle aux doigts quand elle est mouillée"
       zones:
+        just_enough: "Tout juste"
         amount: { low: "Trop peu", ok: "Juste bien", high: "Beaucoup" }
         ph: { low: "Acide", ok: "Juste bien", high: "Calcaire" }
         cn: { low: "Rapide", ok: "Équilibré", high: "Lent" }
@@ -117,6 +124,44 @@ fr:
       why_mg_mg_100g: "Le magnésium est au cœur de la chlorophylle, ce qui rend les feuilles vertes. Quand il manque, elles pâlissent entre les nervures."
       why_ca_mg_100g: "Le calcium colle les grains de terre en petites mottes aérées et aide à garder le pH stable. Il se lit toujours avec le pH."
       why_cec_meq_100g: "La capacité d'échange (CEC) dit combien de nourriture la terre peut retenir pour les plantes, comme les étagères d'un garde-manger. L'argile et l'humus en ajoutent : en nourrissant le sol de matière organique, on agrandit le garde-manger."
+    home:
+      kicker: "Le dossier de ton projet"
+      intro: "Voici tout le travail fait sur ton terrain, rassemblé à un seul endroit. Pas besoin de tout lire d'un coup : suis le chemin ci-dessous, dans l'ordre, et reviens-y quand tu veux."
+      path_title: "Par où commencer"
+      path_note: "dans cet ordre"
+      start_with: "Commence par « %{title} »."
+      outdoors: "Ce dossier se lit aussi au jardin. Ouvre ce lien sur ton téléphone, touche le bouton de position, puis marche jusqu'aux photos et aux points d'analyse de sol pour voir sur place ce qu'ils montrent."
+      steps:
+        map: "Le plan de ton terrain, vu du ciel : ce qui existe aujourd'hui et ce qui est proposé. Touche un numéro pour lire la fiche de la plante."
+        palette: "Les plantes du plan, rangées par étage du jardin-forêt, des grands arbres aux couvre-sols."
+        harvest: "L'année du jardin, mois par mois : ce qui se récolte, ce qui fleurit, ce qui se taille."
+        documents: "Les rapports et les plans, à lire et à télécharger."
+        photos: "Ce que l'équipe a vu sur place. Chaque photo est posée sur le plan, là où elle a été prise."
+        soil: "Ce que dit ta terre, analysée au laboratoire, en mots simples."
+      facts:
+        variants: "%{count} propositions : %{names}."
+        growth: "Fais glisser les années pour voir le jardin grandir."
+        existing:
+          one: "1 plante déjà là."
+          other: "%{count} plantes déjà là."
+        species_to_come: "Les espèces du projet se choisiront au design détaillé."
+        documents:
+          zero: "Aucun document."
+          one: "1 document."
+          other: "%{count} documents."
+        photos:
+          one: "1 photo ou vidéo."
+          other: "%{count} photos et vidéos."
+        placed:
+          one: "1 posée sur le plan."
+          other: "%{count} posées sur le plan."
+        soil: "%{samples} en %{places}."
+        samples:
+          one: "1 prélèvement"
+          other: "%{count} prélèvements"
+        places:
+          one: "1 endroit"
+          other: "%{count} endroits"
     page:
       kicker: "Livrable du projet"
       updated_on: "Plan du %{date}"
@@ -124,6 +169,7 @@ fr:
       private: "Lien privé"
       private_hint: "Ce dossier n'est pas public : seules les personnes qui ont ce lien le lisent."
       nav:
+        home: "Bienvenue"
         plan: "Carte"
         palette: "Palette végétale"
         harvest: "Calendrier du jardin"
@@ -186,6 +232,9 @@ fr:
       flowering_legend: "Floraison"
       sheet_plant: "Ce plant"
       sheet_species: "L'espèce"
+      sheet_species_named: "L'espèce : %{name}"
+      sheet_own_name: "Sur le plan, l'équipe l'a appelé « %{name} ». Le catalogue ne connaît pas encore cette variété : la fiche ci-dessous est celle de son espèce, %{species}."
+      open_photo: "Ouvrir la photo"
       sheet_variety: "La variété"
       sheet_planted_on: "En terre depuis le %{date}"
       sheet_already_there: "Déjà sur le terrain"

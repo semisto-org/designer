@@ -14,7 +14,7 @@ class PlantGrowth::CurveTest < ActiveSupport::TestCase
       graft = training == "free" ? PlantGrowth::Curve.graft(form, input["graft"]&.symbolize_keys) : nil
       size = PlantGrowth::Curve.size_at(
         strata: input["strata"], height: input["heightM"], spread: input["spreadM"], maturity: input["maturityYears"],
-        age: input["age"], training:, graft:, until_years: input["until"], measured: input["measured"]&.symbolize_keys
+        age: input["age"], training:, graft:, until_years: input["until"], measured: input["measured"]&.symbolize_keys, kept: input["kept"]&.symbolize_keys
       )
       expected = example["expected"]
       if expected.nil?

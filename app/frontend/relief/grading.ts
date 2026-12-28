@@ -123,9 +123,10 @@ function positive(value: number | null | undefined, fallback: number): number {
 /**
  * The designed surface of one grading over the ground `base`, with its
  * volumes. Cells outside the grid are ignored (their volumes are not
- * counted); nodata must already be filled in `base`.
+ * counted); nodata must already be filled in `base`. With `only`, the cells
+ * it marks (the finer mesh of the 3D, see detail.ts).
  */
-export function grade(base: ArrayLike<number>, cols: number, rows: number, cellSize: number, design: GradeDesign): GradeResult {
+export function grade(base: ArrayLike<number>, cols: number, rows: number, cellSize: number, design: GradeDesign, only?: Uint8Array): GradeResult {
   const cutRatio = positive(design.cutRatio, GRADE_RATIO_DEFAULT)
   const fillRatio = positive(design.fillRatio, GRADE_RATIO_DEFAULT)
   const empty: GradeResult = { cut: 0, fill: 0, cutArea: 0, fillArea: 0, maxCut: 0, maxFill: 0, level: null, cells: [], heights: [] }
@@ -157,7 +158,7 @@ export function grade(base: ArrayLike<number>, cols: number, rows: number, cellS
       let sum = 0; let count = 0; let low = Infinity; let high = -Infinity
       for (let r = r0; r <= r1; r++) {
         for (let c = c0; c <= c1; c++) {
-          if (!inside(c * cellSize, r * cellSize, outline)) continue
+          if ((only && !only[r * cols + c]) || !inside(c * cellSize, r * cellSize, outline)) continue
           const g = base[r * cols + c]
           sum += g; count++
           low = Math.min(low, g); high = Math.max(high, g)
@@ -180,6 +181,7 @@ export function grade(base: ArrayLike<number>, cols: number, rows: number, cellS
   for (let r = r0; r <= r1; r++) {
     for (let c = c0; c <= c1; c++) {
       const i = r * cols + c
+      if (only && !only[i]) continue
       const x = c * cellSize
       const y = r * cellSize
       const g = base[i]
@@ -218,8 +220,8 @@ export function grade(base: ArrayLike<number>, cols: number, rows: number, cellS
 }
 
 /** Reshapes `out` with a grading over `base`; returns the cells touched. */
-export function applyGrade(out: Float32Array, base: ArrayLike<number>, cols: number, rows: number, cellSize: number, design: GradeDesign): number[] {
-  const graded = grade(base, cols, rows, cellSize, design)
+export function applyGrade(out: Float32Array, base: ArrayLike<number>, cols: number, rows: number, cellSize: number, design: GradeDesign, only?: Uint8Array): number[] {
+  const graded = grade(base, cols, rows, cellSize, design, only)
   graded.cells.forEach((i, k) => { out[i] = graded.heights[k] })
   return graded.cells
 }

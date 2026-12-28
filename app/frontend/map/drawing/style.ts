@@ -647,6 +647,21 @@ export function showMeasure(map: MapLibreMap, geometry: Geometry | null, label =
   source.setData({ type: 'FeatureCollection', features })
 }
 
+/** The spot of the measured line the elevation profile is read at, with its altitude. */
+export function showProfilePoint(map: MapLibreMap, at: [number, number] | null, label = '') {
+  const id = `${TRANSIENT_PREFIX}profile-point`
+  if (!at && !map.getSource(id)) return
+  const source = transientSource(map, id, [
+    { id: `${id}-dot`, type: 'circle', source: id, paint: { 'circle-radius': 7, 'circle-color': MEASURE_COLOR, 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2.5 } },
+    {
+      id: `${id}-label`, type: 'symbol', source: id,
+      layout: { 'text-field': ['get', 'label'], 'text-size': 14, 'text-font': ['Noto Sans Bold'], 'text-allow-overlap': true, 'text-offset': [0, -1.4] },
+      paint: { 'text-color': '#7a3f12', 'text-halo-color': '#ffffff', 'text-halo-width': 2 },
+    },
+  ] as LayerSpecification[])
+  source.setData({ type: 'FeatureCollection', features: at ? [{ type: 'Feature', geometry: { type: 'Point', coordinates: at }, properties: { label } }] : [] })
+}
+
 /** Outlines the area a PDF export will print. */
 export function showPrintFrame(map: MapLibreMap, frame: Polygon | null, others: { frame: Polygon; label: string }[] = []) {
   const id = `${TRANSIENT_PREFIX}print-frame`

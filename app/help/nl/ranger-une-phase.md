@@ -9,7 +9,7 @@ Een ontwerp maak je niet in één streep. Je zet een **schets** neer, je toont z
 
 ## De lopende fase opbergen
 
-Open « Projectfasen » in de stap Ontwerpen. De lopende fase heeft een naam (« Fase 1 » bij het begin; hernoem ze met een klik op het potlood). Is ze beslist:
+Open « Projectfasen » in de stap Ontwerpen. Op een Pro- of Team-kaart staat die (« Huidige fase ») ook bovenaan de kolom met de tools (onder « Meer » op de telefoon): één klik opent dit paneel. De lopende fase heeft een naam (« Fase 1 » bij het begin; hernoem ze met een klik op het potlood). Is ze beslist:
 
 1. Klik op « Deze fase opbergen ».
 2. Schrijf op wat er beslist is: waarom die keuzes, wat de klant gezegd heeft, wat nog openligt. Over zes maanden lees je het opnieuw.

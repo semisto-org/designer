@@ -199,12 +199,13 @@ fr:
         ok: "Plage qui convient à la plupart des arbres fruitiers, des arbustes et des légumes. Les plantes de terre de bruyère (myrtilliers, rhododendrons) préfèrent plus acide."
         high: "Sol basique, souvent calcaire. Le fer et certains oligo-éléments deviennent moins disponibles : les feuilles jaunissent chez les plantes sensibles (myrtilliers, par exemple). Choisis des espèces tolérantes au calcaire."
       ph_kcl:
-        low: "pH KCl bas : l'acidité de réserve est forte et le sol s'acidifiera facilement. Sous 5, l'aluminium peut devenir toxique pour les racines. Les prairies et les arbres se contentent de 5,5 à 6 ; un potager vise plutôt 6,3 à 6,9."
+        low: "pH KCl bas : la terre garde beaucoup d'acidité en réserve et s'acidifiera facilement, comme souvent sur les roches pauvres en calcaire (schiste, grès). Sous 5, l'aluminium que contient naturellement l'argile se libère peu à peu et peut gêner les racines. Les prairies et les arbres se contentent de 5,5 à 6 ; un potager vise plutôt 6,3 à 6,9."
         ok: "Acidité de réserve modérée : un sol plutôt stable. L'optimum va de 5,5 à 6 sous prairie et sous les arbres à 6,5 environ pour un potager."
         high: "pH KCl élevé : sol riche en calcaire actif ou fortement chaulé."
       organic_matter_pct:
         low: "Matière organique faible : sous 2 % de carbone organique (environ 3,4 % de matière organique), la structure du sol devient fragile et il retient mal l'eau et les nutriments. Paillage, compost et couverts végétaux la font remonter lentement."
         ok: "Matière organique correcte pour un sol de jardin ou de verger. Les paillages et les arbres l'entretiennent et la font progresser."
+        ok_low: "Matière organique tout juste suffisante : au-dessus du seuil où la terre devient fragile, mais de peu. C'est la limite entre trop peu et juste bien. Paillages, broyat et feuilles mortes la feront monter, puis les arbres l'entretiendront."
         high: "Matière organique abondante, typique des vieux jardins, des prairies permanentes et des sous-bois. Rien à ajouter. Si le sol est froid ou acide, elle se décompose lentement."
       c_n_ratio:
         low: "Rapport C/N bas : la matière organique se décompose vite et libère beaucoup d'azote, mais l'humus se renouvelle peu. Apporte de la matière carbonée (paille, broyat)."
@@ -213,14 +214,17 @@ fr:
       p_mg_100g:
         low: "Phosphore bas : il peut freiner l'enracinement et la floraison des jeunes plants. Compost, fumier mûr ou apport adapté selon le laboratoire ; les mycorhizes aident."
         ok: "Phosphore suffisant pour la plupart des cultures et des arbres."
+        ok_low: "Phosphore tout juste suffisant : rien ne manque aujourd'hui, mais sans réserve. Compost et champignons du sol (mycorhizes) l'entretiennent."
         high: "Phosphore élevé : inutile d'en ajouter. Un excès gêne la vie du sol et pollue l'eau ; certaines plantes de sol pauvre le supportent mal."
       k_mg_100g:
         low: "Potassium bas : il pèse sur la fructification et la résistance aux maladies. Cendres de bois (avec modération), compost, fumier mûr."
         ok: "Potassium suffisant."
+        ok_low: "Potassium tout juste suffisant, sans réserve : compost et cendres de bois (avec modération) l'entretiennent."
         high: "Potassium élevé : il peut gêner l'absorption du magnésium. Pas d'apport."
       mg_mg_100g:
         low: "Magnésium bas : les feuilles jaunissent entre les nervures. Un amendement magnésien peut aider, surtout si le pH est bas."
         ok: "Magnésium suffisant."
+        ok_low: "Magnésium tout juste suffisant, sans réserve."
         high: "Magnésium élevé : rien à ajouter. Vérifie le rapport potassium sur magnésium (idéal entre 1 et 2) : trop de magnésium peut gêner l'absorption du potassium."
       ca_mg_100g:
         low: "Calcium bas, souvent avec un pH bas : le sol manque de structure. Regarde le pH avant d'agir ; un chaulage peut être utile."
@@ -229,6 +233,7 @@ fr:
       cec_meq_100g:
         low: "Capacité d'échange faible : le sol retient mal les nutriments (sol sableux ou pauvre en humus). Apporte peu et souvent, et augmente la matière organique."
         ok: "Capacité d'échange moyenne : bonne rétention des nutriments."
+        ok_low: "Capacité d'échange tout juste moyenne : la terre retient les nutriments, sans grande réserve. Plus d'humus l'agrandira."
         high: "Capacité d'échange élevée : sol riche en argile ou en humus, qui retient bien les nutriments et l'eau."
     texture:
       classes:

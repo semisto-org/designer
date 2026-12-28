@@ -76,7 +76,7 @@ class Providers::BuildingsTest < ActiveSupport::TestCase
     with_memory_cache do
       stub = stub_request(:get, %r{overpass}).to_return(status: 200, body: overpass_answer)
       provider = Providers::Buildings.build({})
-      key = [ "map_data/buildings/v1", Digest::SHA1.hexdigest(Providers::Buildings::DEFAULT_URL)[0, 8], *BOX.values_at(:south, :west, :north, :east) ].join("/")
+      key = [ "map_data/buildings/v1", Digest::SHA1.hexdigest(Providers::Overpass::DEFAULT_URL)[0, 8], *BOX.values_at(:south, :west, :north, :east) ].join("/")
       Rails.cache.write("#{key}/asking", true)
       assert_raises(Providers::Buildings::Busy) { provider.within(**BOX) }
       assert_not_requested stub

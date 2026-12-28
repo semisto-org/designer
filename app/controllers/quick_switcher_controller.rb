@@ -10,6 +10,12 @@ class QuickSwitcherController < ApplicationController
     maps = Map.active.where(id: member_roles.keys).or(Map.active.where(organization_id: team_ids))
       .order(updated_at: :desc)
       .pluck(:id, :name, :address, :stage, :owner_id, :organization_id, :updated_at)
+    # Pro or Team maps show no design step (Map#hides_design_steps?), asked
+    # once per payer.
+    pro_plans = {}
+    hidden_ids = Map.where(id: maps.map(&:first)).includes(:owner, organization: :billing_user).select do |map|
+      pro_plans.fetch([ map.organization_id, map.owner_id ]) { pro_plans[[ map.organization_id, map.owner_id ]] = map.hides_design_steps? }
+    end.map(&:id).to_set
 
     render json: {
       maps: maps.map do |id, name, address, stage, owner_id, organization_id, updated_at|
@@ -17,7 +23,7 @@ class QuickSwitcherController < ApplicationController
         elsif organization_id && teams.key?(organization_id) then "editor"
         else member_roles[id]
         end
-        { id:, name:, address:, stage:, role:, teamName: teams[organization_id], updatedAt: updated_at.iso8601 }
+        { id:, name:, address:, stage:, hidesDesignSteps: hidden_ids.include?(id), role:, teamName: teams[organization_id], updatedAt: updated_at.iso8601 }
       end
     }
   end
@@ -30,7 +36,7 @@ class QuickSwitcherController < ApplicationController
     outline = sketch.outlines[map.id]
     render json: {
       map: map.as_inertia(Current.user, boundary: outline&.dig(:boundary), bbox: outline&.dig(:bbox)).merge(sketch: sketch.as_json[map.id]),
-      next: Journey.new(map).next_action
+      next: (Journey.new(map).next_action unless map.hides_design_steps?)
     }
   end
 end

@@ -1,6 +1,6 @@
 import { Link, router } from '@inertiajs/react'
 import clsx from 'clsx'
-import { Camera, Check, Mail, X } from 'lucide-react'
+import { Camera, Check, Mail, MessagesSquare, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Avatar } from '@/collab/Avatar'
 import { Button, buttonClass } from '@/components/ui/Button'
@@ -105,7 +105,9 @@ function RequestCard({ request, onStatus, onQualify, onDecline }: {
       <PlaceSketch request={request} />
       <div className="min-w-0 space-y-1.5">
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <h3 className="font-serif text-xl leading-tight text-loam-900">{request.name}</h3>
+          <h3 className="font-serif text-xl leading-tight text-loam-900">
+            <Link href={`/request_forms/${request.formId}/requests/${request.id}`} className="underline-offset-4 hover:text-prune-700 hover:underline">{request.name}</Link>
+          </h3>
           <span className={clsx('rounded-full px-2.5 py-0.5 text-sm font-semibold', late ? 'bg-clay-50 text-clay-700' : 'bg-leaf-50 text-leaf-800')}>
             {t('team_board.requests.received', { when: relativeTime(request.createdAt) })}
           </span>
@@ -116,6 +118,12 @@ function RequestCard({ request, onStatus, onQualify, onDecline }: {
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-loam-500">
           {services.length > 0 && <span>{t('team_board.requests.wants', { list: services.join(', ') })}</span>}
           {request.photos > 0 && <span className="inline-flex items-center gap-1"><Camera className="h-4 w-4" aria-hidden />{t('team_board.requests.photos', { count: request.photos })}</span>}
+          {request.messages > 0 && (
+            <Link href={`/request_forms/${request.formId}/requests/${request.id}`} className="inline-flex items-center gap-1 hover:text-prune-700"
+              title={request.lastMessageAt ? relativeTime(request.lastMessageAt) : undefined}>
+              <MessagesSquare className="h-4 w-4" aria-hidden />{t('team_board.requests.messages', { count: request.messages })}
+            </Link>
+          )}
           <Link href={`/request_forms/${request.formId}/requests/${request.id}`} className="font-semibold text-prune-700 underline-offset-2 hover:underline">{t('team_board.requests.details')}</Link>
         </p>
       </div>

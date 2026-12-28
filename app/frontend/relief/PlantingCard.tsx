@@ -63,7 +63,7 @@ export function PlantingCard({ mapId, tool, palette, loading, touch, yearLabel, 
     <div
       className={clsx(
         'absolute z-30 max-h-[60dvh] space-y-3 overflow-y-auto rounded-2xl border border-loam-200 bg-white/95 p-3 text-sm text-loam-600 shadow-lg backdrop-blur',
-        'inset-x-3 top-3 sm:inset-x-auto sm:left-1/2 sm:top-3 sm:w-[26rem] sm:-translate-x-1/2',
+        'inset-x-3 top-3 sm:inset-x-auto sm:right-(--card-right) sm:top-3 sm:w-[26rem]',
       )}
       aria-live="polite"
     >

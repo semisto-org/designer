@@ -39,9 +39,11 @@ const colorOf = (layer: PlantLayer, shape: string) => {
 
 test('the 3D paints the bark, the foliage tone and the faceting of the species', () => {
   const birch = new PlantLayer([tree({ barkColor: 'white', foliageTone: 'light_green', leafTexture: 'fine' })], Float32Array.of(0))
+  birch.setYear(20)
   assert.ok(meshes(birch).has('crownFine'), [...meshes(birch).keys()].join())
   assert.equal(colorOf(birch, 'trunk'), BARK_COLORS.white)
   const walnut = new PlantLayer([tree({ leafTexture: 'coarse' })], Float32Array.of(0))
+  walnut.setYear(20)
   assert.ok(meshes(walnut).has('crownCoarse'))
   assert.equal(colorOf(walnut, 'trunk'), DEFAULT_BARK)
 

@@ -50,7 +50,8 @@ export type TeamMap = {
   ownedByYou: boolean
   ownerInTeam: boolean
   areaM2: number | null
-  stage: MapStage
+  /** Null on a map without the design steps (a Pro or Team plan covers it). */
+  stage: MapStage | null
   updatedAt: string
 }
 

@@ -119,7 +119,10 @@ module Relief
           FROM parts WHERE GeometryType(g) = 'LINESTRING'
         SQL
         wkt = "LINESTRING(#{moved.map { |x, y| "#{x} #{y}" }.join(',')})"
-        Map.connection.select_all(sql, "parallels", [ self.wkt, wkt, distance.abs, @map.id ]).map do |row|
+        # A tiny closed loop left by the noding simplifies to NULL: skip it.
+        Map.connection.select_all(sql, "parallels", [ self.wkt, wkt, distance.abs, @map.id ]).filter_map do |row|
+          next if row["geometry"].nil? || row["samples"].nil?
+
           { geometry: JSON.parse(row["geometry"]), length_m: row["length_m"].to_f, samples: points(JSON.parse(row["samples"])) }
         end
       end

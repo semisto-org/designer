@@ -49,6 +49,16 @@ module Deliverable
 
       def variant_of(id) = features_by_id.dig(id, "properties", "variant_id")
 
+      # The name the team gave this plant on the plan (« 5 Cerisier Tardif
+      # de Schneider »), without the number it repeats: often its variety,
+      # which the plan shows and its species alone does not (Lautenne,
+      # 2026-12-14). Nil when it is only the species' name again, or hidden.
+      def own_name(id, number = features_by_id.dig(id, "properties", "number"))
+        name = features_by_id.dig(id, "properties", "name").to_s.strip
+        name = name.sub(/\A#{Regexp.escape(number.to_s)}(?:\s*[-–—·.:]\s*|\s+)/, "") if number.present?
+        name.presence
+      end
+
       def existing?(plant)
         return true if plant["existing"] || plant["plantedLongAgo"]
         planted = plant["plantedOn"].presence && (Date.iso8601(plant["plantedOn"]) rescue nil)
@@ -93,6 +103,8 @@ module Deliverable
           plant = list.first[:plant]
           numbers = list.filter_map { |e| e[:number].presence&.to_s }.uniq.sort_by { |n| [ n.to_i, n ] }
           {
+            # The plants of this line the team named otherwise (their variety, mostly).
+            ownNames: own_names(list, plant["name"]),
             key:, speciesId: plant["speciesId"], varietyId: plant["varietyId"],
             name: plant["name"], latinName: plant["latinName"], strata: plant["strata"],
             count: list.sum { |e| e[:quantity] }, numbers:,
@@ -101,6 +113,17 @@ module Deliverable
             productionStartYear: production_start(plant)
           }
         end.sort_by { |row| [ STRATA_ORDER.index(row[:strata]) || STRATA_ORDER.size, row[:name].to_s.downcase ] }
+      end
+
+      # [{ number:, name: }] for the plants of a line whose own name says
+      # more than the line's name, by number.
+      def own_names(list, row_name)
+        list.filter_map do |entry|
+          id = entry[:plant]["id"] or next
+          name = own_name(id, entry[:number])
+          next if name.nil? || PlantSpecies.normalize_name(name) == PlantSpecies.normalize_name(row_name.to_s)
+          { number: entry[:number].presence&.to_s, name: }
+        end.uniq.sort_by { |n| [ n[:number].to_i, n[:number].to_s, n[:name] ] }
       end
 
       def row_key(plant)

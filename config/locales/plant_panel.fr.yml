@@ -1,0 +1,207 @@
+fr:
+  plant_panel:
+    unknown_name: Plante à identifier
+    unknown_latin: Espèce encore inconnue
+    previous: Plante précédente
+    next: Plante suivante
+    talk:
+      zero: Discussion
+      one: Discussion, 1 message
+      other: Discussion, %{count} messages
+    more: Plus d'actions
+    move: Déplacer
+    select_several: Sélectionner plusieurs
+    taller: Agrandir la fiche
+    shorter: Réduire la fiche
+    tabs:
+      label: Rubriques de la plante
+      follow: Suivi
+      place: Sa place
+      sheet: Fiche
+    state:
+      established: Va bien
+      struggling: En difficulté
+      dead: Mort
+      in_ground: En terre
+      planned: En projet
+      draft: Proposé
+      draft_ai: Proposé par ton IA
+    seen_on: vu le %{date}
+    seen_today: vu aujourd'hui
+    never_seen: pas encore de note
+    in_variant: dans %{name}
+    draft_reason: Pourquoi ici, d'après ton IA
+    advice:
+      title: À voir ce mois-ci
+      dead: 'Noté mort. Avant de l''arracher, gratte l''écorce au pied et regarde s''il repart de la souche.'
+      struggling_woody: 'En difficulté la dernière fois : retourne le voir. Depuis le sol, cherche le bois mort, les fentes, les champignons au pied. Gratte un rameau bas : vert dessous, ce rameau vit.'
+      struggling_low: 'En difficulté la dernière fois : retourne voir. Écarte un peu la terre au collet : une pousse ferme, et la plante repart.'
+      flowering: 'C''est le mois de ses fleurs : va voir si elles s''ouvrent, et qui vient les visiter.'
+      harvest: 'C''est le mois de sa récolte : va goûter, puis note ce que tu cueilles.'
+      pruning: 'C''est le mois de sa taille : repère d''abord ce qui est mort et ce qui se croise, sans sécateur.'
+      winter: 'Tout est au repos. Regarde au pied : le paillage est-il en place, l''écorce sans morsure, le tuteur sans frottement ?'
+      spring: 'Va voir ses bourgeons et ses pousses. Le jour du réveil, noté chaque année, dit si l''endroit lui plaît.'
+      summer_young: 'Plantation encore jeune : enfonce un doigt dans la terre au pied. Sèche à deux phalanges, elle demande de l''eau.'
+      summer: 'Va voir ses feuilles à midi : pâles, trouées ou pendantes, elles disent ce qui manque.'
+      autumn: 'Va voir où tombent les feuilles et ce qui vit dessous. Laisse-les au pied : elles nourrissent le sol.'
+      next:
+        leafing: Puis reviens en %{month}, au débourrement.
+        leafing_low: Puis reviens en %{month}, quand tout repousse.
+        flowering: Puis reviens en %{month}, pour ses fleurs.
+        harvest: Puis reviens en %{month}, pour la récolte.
+        pruning: Puis reviens en %{month}, pour la taille.
+    journal:
+      title: Journal
+      all: Tout voir (%{count})
+      fewer: Voir moins
+      on_paper: Son journal commence le jour où tu le plantes.
+    year:
+      title: Son année
+      flowering: Fleurs
+      pruning: Tailler
+      harvest: Récolte
+      alt: "%{label} : %{months}"
+      span: "%{from} à %{to}"
+    trace:
+      title: Garder une trace
+      photo: Photo
+      measure: Mesure
+      harvest: Récolte
+      task: Tâche
+    note:
+      title: Qu'as-tu vu ?
+      how: Comment va-t-il ?
+      how_hint: si tu peux le dire
+      vigor: Sa vigueur
+      vigor_hint: de 1, chétif, à 5, vigoureux
+      about: De quoi parle ta note ?
+      kinds:
+        flowering: Floraison
+        disease: Maladie, ravageur
+        damage: Casse, dégât
+        pruning: Taille faite
+        intervention: Soin
+        other: Autre
+      seen_on: Vu le
+      needs_words: Dis comment il va, choisis un sujet, ou écris quelques mots.
+    measure:
+      title: Ses dimensions actuelles
+      first: Donner ses dimensions actuelles
+      again: Mesurer à nouveau
+      trunk_girth: Tour du tronc
+      trunk_girth_how: à 1,30 m du sol
+      measured_height: Hauteur
+      measured_height_how: à vue de nez, ça suffit
+      crown_width: Largeur
+      crown_width_how: au pas, d'un bord à l'autre
+      invite_tree: Une ficelle autour du tronc, puis le mètre sur la ficelle.
+      out_of_range: Entre %{min} et %{max}, sinon laisse vide.
+      save: Enregistrer les mesures
+      saved: 'Mesures enregistrées : le plan, l''ombre et la 3D partent de là.'
+    planted:
+      title: Mise en terre
+      'on': Planté le
+      year_hint: Seule l'année compte.
+      approximate: Date approximative
+      unknown: Date inconnue
+      save: Enregistrer la date
+      undo: Pas encore en terre, finalement
+    place:
+      fit:
+        good: Bonne place pour la lumière
+        good_planned: Un bon endroit pour la lumière
+        short: Un peu juste en soleil
+        too_shady: Trop d'ombre ici
+        too_sunny: Beaucoup de soleil pour cette plante
+        unknown: Est-ce la bonne place ?
+      cold_flowers: 'À surveiller : la bise sur ses fleurs au printemps.'
+      check_ground: 'À vérifier dehors : l''eau reste-t-elle au pied après une grosse pluie ?'
+      check_before: 'À vérifier dehors avant de planter : creuse à deux fers de bêche, la terre doit rester meuble et sans eau au fond.'
+      check_water: 'À vérifier dehors : jusqu''où l''eau baisse-t-elle en août ? Ses racines doivent rester mouillées.'
+      year: Année
+      at_year: An %{year}
+      size: "%{height} m de haut, %{width} m de large"
+      size_measured: D'après tes mesures du %{date}.
+      size_catalogue: Taille adulte du catalogue, en attendant tes mesures.
+      size_age: Estimé d'après son âge, en attendant tes mesures.
+      dotted: En pointillé, la taille adulte.
+      gone: 'À cette date, cette plante de soutien a laissé la place.'
+      alt: "%{height} m de haut et %{width} m de large, à côté d'une personne, avec ses racines sous le sol."
+      give_date: Donner une date de plantation
+      sun: Soleil
+      sun_loading: On suit le soleil autour de cette plante…
+      wind: Vent
+      wind_summary:
+        none: Les vents de ce lieu ne sont pas encore posés.
+        sheltered: À l'abri des vents de ce lieu.
+        exposed: En plein vent dominant.
+        exposed_cold: En plein vent, bise du printemps comprise.
+        mixed: 'Abrité d''un côté, exposé de l''autre.'
+        mixed_cold: 'Abrité d''un côté, exposé à la bise.'
+      neighbours: Ses voisins
+      touching: Sa couronne touche
+      touching_year: 'À cet âge, sa couronne touche'
+      alone: Aucune couronne ne touche la sienne.
+      alone_year: 'À cet âge, aucune couronne ne touche la sienne.'
+      and_more:
+        one: et 1 autre
+        other: et %{count} autres
+      go_to: Aller à %{name}
+      fall: S'il tombait
+      fall_size: Il couvrirait %{value} autour de lui.
+      fall_risks:
+        one: 1 point à regarder.
+        other: "%{count} points à regarder."
+      role: Son rôle
+      role_none: Aucune fonction choisie.
+      zone: Zone de permaculture
+    sheet:
+      plant: La plante
+      planting: Sa plantation
+      project: Dans le projet
+      name: Nom
+      name_hint: Un nom à toi, « le vieux de la grille ».
+      species: Espèce
+      variety: Variété
+      training: Conduite
+      succession: Succession
+      graft: Greffe
+      number: Numéro
+      date: Date
+      date_unknown: Inconnue
+      nursery: Contenant
+      nursery_hint: Comment il est arrivé de la pépinière.
+      nursery_forms:
+        bare_root: À racines nues
+        pot: En pot
+        root_ball: En motte
+      nursery_none: Pas précisé
+      visible_in: Visible dans
+      everywhere: Toutes les variantes
+      notes: Notes
+      tags: Étiquettes
+      phase: Phase
+      apart: Cas à part
+      apart_add: Chez le voisin, en pot
+      neighbour: Chez le voisin
+      potted: En pot, rentré l'hiver
+      change: Modifier
+      from_palette: Choisir dans ta palette
+      search: Chercher dans le catalogue
+      search_placeholder: Noyer, sureau, consoude…
+      searching: On cherche…
+      no_result: Rien à ce nom dans le catalogue.
+      by_photo: L'identifier par photo
+      who: Qui est-ce ?
+      who_why: Avec son espèce, Terranova te dit sa taille adulte, son soleil et ce qu'il y a à faire chaque mois.
+      i_know: Je connais l'espèce
+      winter_photo: En hiver, photographie l'écorce, les bourgeons et ce qui reste au sol.
+      photo_tip: Photographie une feuille des deux côtés, puis la plante entière.
+    foot:
+      note: Noter ce que je vois
+      note_short: Noter
+      photo: Photo
+      measure: Mesurer
+      refuse: Refuser
+      accept: Accepter
+      write: Écrire un message

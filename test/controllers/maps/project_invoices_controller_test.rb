@@ -79,4 +79,16 @@ class Maps::ProjectInvoicesControllerTest < ActionDispatch::IntegrationTest
     assert_equal %w[services expenses plants implementation], props.dig("budget", "items").map { _1["key"] }
     assert_equal [ "1" ], props["invoices"].map { _1["number"] }
   end
+
+  test "an invoice settles the season step it covers" do
+    step = SeasonSteps.create!(@map, { step_kind: "design", starts_on: Date.current, due_on: Date.current + 3, invoice_cents: 200_000 }, by: @designer)
+    sign_in_as @designer
+    get map_time_entries_path(@map), headers: inertia_headers
+    assert_equal [ step.id, 200_000 ], response.parsed_body.dig("props", "stepsToInvoice").sole.values_at("id", "amountCents")
+    body = params
+    body[:invoice][:season_step_id] = step.id
+    post map_project_invoices_path(@map), params: body, as: :json
+    assert_response :created
+    assert_equal @map.project_invoices.sole, step.reload.project_invoice
+  end
 end

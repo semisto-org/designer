@@ -79,6 +79,18 @@ class Maps::PresentationsControllerTest < ActionDispatch::IntegrationTest
     assert_equal({ "tab" => "night" }, saved[1]["view"]["relief"], "an unreadable hour is left out")
   end
 
+  test "a 3D step keeps the drone view it shows on the ground" do
+    sign_in_as users(:michael)
+    presentation = @map.presentations.create!(name: "Le terrain vu du ciel")
+    steps = [ { id: "a", title: "Drone", view: { relief: { base: "drone", droneViewId: 12 } } },
+              { id: "b", title: "Photo", view: { relief: { base: "ortho", droneViewId: 12 } } },
+              { id: "c", title: "Drone", view: { relief: { base: "drone", droneViewId: "x" } } } ]
+    patch map_presentation_path(@map, presentation), params: { presentation: { steps:, lock_version: 0 } }, as: :json
+    assert_response :success
+    assert_equal [ { "base" => "drone", "droneViewId" => 12 }, { "base" => "ortho" }, { "base" => "drone" } ],
+                 presentation.reload.steps.map { _1["view"]["relief"] }
+  end
+
   test "a 3D step can show the land as it is today rather than the project" do
     sign_in_as users(:michael)
     presentation = @map.presentations.create!(name: "Avant, après")

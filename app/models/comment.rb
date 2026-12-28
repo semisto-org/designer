@@ -1,12 +1,15 @@
-# One message of a discussion thread. Plain text; @mentions are resolved on
-# the server against the people who can open the map. Deleting is soft.
+# One message of a discussion thread. Plain text with a few signs of Markdown
+# (Collab::MessageFormat); @mentions are resolved on the server against the
+# people who can open the map. Deleting is soft.
 #
 # The comments on the map itself are its live discussion (« Discussion de la
 # carte », `chat?`): only its members read them (Map#chat_member?), they are
 # relayed live (MapChatChannel) and e-mailed as a digest (Collab::ChatDigest)
 # rather than one by one. Any message can point at the map: elements cited
 # with « # » (`feature_ids`), a pinned spot (`location`), a photo and a
-# document of any kind (kept out of the library until someone adds it).
+# document of any kind (kept out of the library until someone adds it). It
+# is also the only one with threads (`parent`, Threaded) and spoken
+# messages (`voice`, Voiced).
 #
 # Messages brought in from elsewhere (Imports::MySemisto::ChatImporter) are
 # saved inside `Comment.importing { }`: they keep their original text and
@@ -14,6 +17,8 @@
 # ring no bell or phone, wake no colleague and are not relayed live.
 class Comment < ApplicationRecord
   include PointLocation
+  include Threaded
+  include Voiced
 
   MAX_LENGTH = 5_000
   MAX_FEATURES = 20
@@ -27,15 +32,19 @@ class Comment < ApplicationRecord
   # the member who mentioned her or gave her the task.
   belongs_to :agent, class_name: "TeamAgent", optional: true
   has_many :applauses, dependent: :destroy
+  # « À voir sur place »: the task this message was turned into.
+  has_one :field_check, class_name: "Task", dependent: :nullify
 
   # Keep line breaks, drop control characters and surrounding blank space.
   normalizes :body, with: ->(b) { b.to_s.gsub(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/, "").gsub("\r\n", "\n").strip }
 
   before_validation :set_map, on: :create
-  validates :body, presence: true, length: { maximum: MAX_LENGTH }
+  validates :body, length: { maximum: MAX_LENGTH }
   validate :commentable_in_map
   validate :photo_in_map
   validate :document_in_map
+  validate :threads_in_chat_only
+  validate :voice_in_chat_only
   before_save :keep_features_of_map, if: -> { new_record? || will_save_change_to_feature_ids? }
   before_validation :mark_imported, on: :create
   before_save :resolve_mentions, if: -> { !imported? && (new_record? || will_save_change_to_body?) }
@@ -61,7 +70,6 @@ class Comment < ApplicationRecord
 
   def self.importing? = importing_messages == true
 
-  scope :visible, -> { where(deleted_at: nil) }
   scope :chronological, -> { order(:created_at, :id) }
   # What `user` did not write themselves: other people's messages, and the
   # colleague's answers to them.
@@ -73,15 +81,31 @@ class Comment < ApplicationRecord
   def human_author_id = by_agent? ? nil : author_id
   def written_by?(user) = !by_agent? && author_id == user&.id
 
-  def deleted? = deleted_at.present?
+  # Applauds it for `user` (once per person), or takes that back.
+  def applaud!(user, clap)
+    clap ? applauses.find_or_create_by!(user:) : applauses.where(user:).destroy_all
+    reload
+  end
+
   def chat? = commentable_type == "Map"
+  # The discussion a chat message belongs to (a TeamMessage's is its channel).
+  def room = map
   def edited? = edited_at.present?
+
+  # A photo or a document says enough without a text, as a voice does (Voiced).
+  def wordless? = super || map_photo.present? || map_document.present?
+
+  def excerpt(length)
+    super.presence || map_document&.title&.truncate(length) || (I18n.t("collab.chat.photo_excerpt") if map_photo) || ""
+  end
+
   def imported? = @imported == true || Comment.importing?
   # A document joined only to this message goes with it; one added to the
   # library stays there.
   def soft_delete!
     transaction do
       update!(deleted_at: Time.current)
+      erase_voice
       map_document.destroy! if map_document && !map_document.in_library?
     end
   end
@@ -118,6 +142,11 @@ class Comment < ApplicationRecord
     change ? mentioned_user_ids - change.first : []
   end
 
+  # Tells the discussion's open tabs that this message changed (MapChatChannel).
+  def relay_live
+    MapChatChannel.broadcast_to(map, live_change)
+  end
+
   private
     def mark_imported
       @imported = true if Comment.importing?
@@ -140,6 +169,15 @@ class Comment < ApplicationRecord
       errors.add(:map_document, :invalid) if map_document && map && map_document.map_id != map.id
     end
 
+    # An element's discussion is a thread already.
+    def threads_in_chat_only
+      errors.add(:parent, :invalid) if parent_id && !(chat? && parent&.chat?)
+    end
+
+    def voice_in_chat_only
+      errors.add(:voice, :invalid) if spoken? && !chat?
+    end
+
     # Cited elements: those of this map only, each once, at most MAX_FEATURES.
     def keep_features_of_map
       ids = Array(feature_ids).map(&:to_i).uniq.first(MAX_FEATURES)
@@ -160,11 +198,6 @@ class Comment < ApplicationRecord
 
     def wake_colleague
       Agents::Wake.for_comment(self)
-    end
-
-    # Tells the discussion's open tabs that this message changed (MapChatChannel).
-    def relay_live
-      MapChatChannel.broadcast_to(map, { type: destroyed? || deleted? ? "delete" : "upsert", id: })
     end
 
     def stamp_edit

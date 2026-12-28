@@ -27,6 +27,7 @@ nl:
       existing: "Al in de catalogus:"
       existing_add: Deze toevoegen
       submit: Toevoegen aan mijn plantenlijst
+      submit_and_place: Toevoegen en op de kaart plaatsen
       cancel: Annuleren
       added: "%{name} staat nu in je plantenlijst. Semisto leest de fiche na."
       joined: "%{name} was al bekend: ze staat nu in je plantenlijst."

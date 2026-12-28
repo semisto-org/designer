@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { Dialog } from '@/components/ui/Dialog'
 import { t } from '@/lib/i18n'
+import { useEditor } from '@/map/editor/EditorContext'
 import { openTour } from '@/map/tour/TourOverlay'
 import type { InvitationWelcome } from '@/types/collab'
 import { chatActions } from '../chat/chatStore'
@@ -20,6 +21,7 @@ export const READER_GUIDE = '/help/tu-as-recu-le-plan-de-ton-jardin'
 export default function WelcomeCard() {
   const { props } = usePage<{ welcome?: InvitationWelcome | null }>()
   const welcome = props.welcome
+  const { map } = useEditor()
   const [open, setOpen] = useState(welcome != null)
   if (!welcome) return null
   const close = () => setOpen(false)
@@ -33,7 +35,8 @@ export default function WelcomeCard() {
           {welcome.role === 'viewer' ? (
             // A reader is not here to design: the guide to reading the plan, beside the map.
             <Button variant="ghost" onClick={() => window.open(READER_GUIDE, '_blank', 'noopener')}>{t('collab.joining.welcome.reader_guide')}</Button>
-          ) : (
+          ) : !map.hidesDesignSteps && (
+            // The « carnet de route » tells the four steps: not on a professional's map.
             <Button variant="ghost" onClick={() => { close(); openTour() }}>{t('collab.joining.welcome.tour')}</Button>
           )}
           {welcome.chat ? (

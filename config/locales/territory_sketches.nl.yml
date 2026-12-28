@@ -1,0 +1,152 @@
+nl:
+  territories:
+    # The painted cross-sections of the works (territories/plan/sketches): the notes written on them, and what each one shows, for a screen reader.
+    sketches:
+      basin:
+        dry:
+          alt: "Doorsnede van een vallei op een gewone dag: een lage dijk vol gras ligt dwars over een weiland waar koeien grazen; de beek loopt door een opening onderaan en stroomt verder naar de huizen."
+          meadow: "begraasd weiland"
+          top: "3 m bovenaan"
+          brook: "de beek loopt door"
+        flood:
+          alt: "Dezelfde vallei op een dag met zware regen: achter de dijk staat een meer, onderaan loopt een gestage stroom naar buiten, bij de huizen stroomafwaarts komt minder water."
+          waits: "hier wacht het water"
+          trickle: "een gestage stroom"
+          homes: "minder water hier"
+      wet:
+        dry:
+          alt: "Doorsnede van een dalbodem op een gewone dag: de beek stroomt in een ondiepe bedding met dood hout erin, tussen elzen, wilgen en bloemrijke hooilanden; een reiger vist er."
+          trees: "elzen en wilgen"
+          wood: "dood hout"
+          bed: "hogere bedding"
+        flood:
+          alt: "Dezelfde vallei op een dag met zware regen: het water verlaat de bedding en spreidt zich langzaam uit, in een dunne laag, tussen de bomen en over het grasland."
+          spreads: "het water spreidt zich"
+          slows: "bomen remmen het af"
+          logs: "dood hout remt het"
+      hedge:
+        dry:
+          alt: "Doorsnede van de voet van een hellende akker op een gewone dag: een greppel van 1 m breed, dan een wal met een haag waarvan de wortels diep gaan, dan de straat en een huis."
+          field: "hellende akker"
+          trench: "greppel, 1 m"
+          bank: "haag op een wal"
+        flood:
+          alt: "Dezelfde akker op een dag met zware regen: het bruine water stopt in de greppel, de modder bezinkt er, het water trekt langs de wortels in de grond; de straat blijft schoon."
+          stops: "de modder stopt"
+          sinks: "het water trekt in"
+          clean: "schone straat"
+      row:
+        dry:
+          alt: "Doorsnede van een grote graanakker op een gewone dag: een rij hoge bomen staat op een strook gras, de wortels lopen onder het graan door, ernaast werkt een maaidorser."
+          line: "een bomenrij"
+          machine: "plaats voor de machine"
+          roots: "wortels onder het graan"
+        flood:
+          alt: "Dezelfde akker op een dag met zware regen: het bruine water vertraagt in de strook gras en trekt aan de voet van de bomen in de grond."
+          slows: "gras remt de modder"
+          drinks: "de wortels drinken"
+      alley:
+        dry:
+          alt: "Doorsnede van een akker die in rijen is beplant, op een gewone dag: een dubbele haag, dan rijen walnoten en elzen, hazelaars, bessen, kweeperen en kastanjes; ertussen grasstroken van 8 m waar een kleine tractor rijdt."
+          nurse: "de els voedt de grond"
+          lane: "8 m voor de machine"
+          storeys: "oogst op elke laag"
+          soon: "bessen over 3 jaar"
+        flood:
+          alt: "Dezelfde akker op een dag met zware regen: het gras van de stroken vertraagt het water, het trekt onder elke bomenrij in de grond, en de wadi onderaan loopt vol."
+          slows: "gras remt het water"
+          sinks: "het trekt in"
+          swale: "de wadi loopt vol"
+      pond:
+        dry:
+          alt: "Doorsnede van een poel in een droog dalletje op een gewone dag: water onderin, riet, libellen, een lage wal aan de lage kant, een koe in het weiland."
+          reeds: "riet en libellen"
+          size: "800 m³ voor 8 ha"
+          bank: "lage wal"
+        flood:
+          alt: "Dezelfde poel op een dag met zware regen: hij staat vol tot aan de wal, de modder van de akker bezinkt, het weiland eronder blijft schoon."
+          full: "de poel loopt vol"
+          settles: "de modder bezinkt"
+          clean: "schoon weiland"
+      way:
+        dry:
+          alt: "Een droog dalletje op een gewone dag: een brede strook gras ligt op de bodem, tussen twee geploegde akkers."
+          ploughed: "geploegde akker"
+          grass: "het hele jaar gras"
+        flood:
+          alt: "Hetzelfde dalletje op een dag met zware regen: een laag water stroomt over het platliggende gras zonder de grond mee te nemen."
+          glides: "het water glijdt"
+          holds: "de grond houdt stand"
+      link:
+        dry:
+          alt: "Een strook bomen en struiken verbindt twee bossen dwars door de akkers: een ree, een egel en vogels volgen haar."
+          one: "een bos"
+          path: "de weg van de dieren"
+          other: "het andere bos"
+        flood:
+          alt: "Dezelfde strook op een dag met zware regen: de dieren schuilen onder de bomen en het water trekt tussen de wortels in de grond."
+          shelter: "beschut"
+          sinks: "hier trekt het water in"
+      edge:
+        dry:
+          alt: "Een bosrand in lagen op een gewone dag: hoge bomen, dan kleinere, bessenstruiken, hoge bloeiende kruiden, en ten slotte de akker."
+          trees: "hoge bomen"
+          shrubs: "bessenstruiken"
+          herbs: "hoge kruiden"
+        flood:
+          alt: "Dezelfde rand op een dag met zware regen: de bladeren vertragen de druppels, en de grond vol wortels drinkt het water."
+          leaves: "bladeren remmen de regen"
+          drinks: "de grond drinkt"
+      orchard:
+        dry:
+          alt: "Hoge fruitbomen boven een weiland op een gewone dag: eronder grazen schapen, iemand plukt appels."
+          fruit: "appels en peren"
+          sheep: "schapen eronder"
+          years: "voor twee generaties"
+        flood:
+          alt: "Dezelfde boomgaard op een dag met zware regen: de schapen schuilen onder de bomen, het water trekt langs de wortels in de grond."
+          drinks: "de wortels drinken"
+          stays: "niets spoelt weg"
+      forest:
+        dry:
+          alt: "Een steile akker die voedselbos is geworden, op een gewone dag: kastanjes en walnoten, hazelaars, kleinfruit en vaste planten in lagen op de helling."
+          nuts: "noten en kastanjes"
+          low: "hazelnoten, bessen"
+          never: "nooit meer geploegd"
+        flood:
+          alt: "Dezelfde helling op een dag met zware regen: het water trekt onder de dode bladeren in de grond, in plaats van de akker mee te nemen."
+          mulch: "dode bladeren drinken"
+          grass: "gras remt het water"
+          stays: "de grond blijft"
+      garden:
+        dry:
+          alt: "Een groenteakker vlak bij het dorp op een gewone dag: wortelen, kolen, prei en tomaten in bedden, kleinfruit aan de rand, mensen aan het werk."
+          near: "vlak bij het dorp"
+          beds: "groentebedden"
+          berries: "kleinfruit"
+        flood:
+          alt: "Dezelfde akker op een dag met zware regen: de grond onder het stro drinkt het water bed per bed."
+          covered: "grond onder stro drinkt"
+          hedge: "de haag beschermt"
+      town:
+        dry:
+          alt: "Een dorpsstraat op een gewone dag: een regenton tegen het huis, een kuil met bloemen, een boom in zijn plantvak, een plein van stenen en gras."
+          tank: "regenton"
+          hollow: "regentuin"
+          yard: "stenen en gras"
+        flood:
+          alt: "Dezelfde straat op een dag met zware regen: de regenton loopt vol, de overloop gaat naar de beplante kuil, het water trekt in de grond onder de boom en het plein."
+          fills: "de ton loopt vol"
+          keeps: "de kuil bewaart water"
+          drinks: "het plein drinkt"
+      soils:
+        dry:
+          alt: "Twee bodems naast elkaar: links kaal, gebarsten en verdicht, met weinig wortels; rechts bedekt met planten, donker, vol wortels en wormen."
+          bare: "kaal en verdicht"
+          covered: "bedekt en levend"
+          worms: "wormen en wortels"
+        flood:
+          alt: "Dezelfde twee bodems op een dag met zware regen: links stroomt het bruine water weg over het oppervlak en blijft het eronder droog; rechts trekt het diep in."
+          runs: "het water loopt weg"
+          enters: "hier trekt het in"
+          dry_below: "droog eronder"

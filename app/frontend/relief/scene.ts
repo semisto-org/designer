@@ -26,15 +26,37 @@ import { waterColor } from './colors.ts'
 import { NIVA, type NivaState } from './niva.ts'
 import { headingOf } from './heading.ts'
 import { anyFlyKey, flyStep, noFlyKeys, type FlyKey } from './flyKeys.ts'
+import { CLOSEST, liftAbove, nearPlane, orbitDistance, targetAhead } from './orbit.ts'
 import { buildNivaModel, nivaParts, setNivaLights, type NivaLights } from './nivaModel.ts'
 import type { ColdAirField } from './coldAir.ts'
 import type { PlantStrata, ScenePlant } from './growth.ts'
+import { detailGovernor, LivingPlants, thisDevice } from './livingPlants.ts'
+import { BUDGETS } from './livingDetail.ts'
+import { hazeRange, lightQuality, QUALITY, shadowSquare, skyLight, type LightQuality, type Rgb, type SkyLight } from './atmosphere.ts'
+import { ContactShade } from './contactShade.ts'
+import { MotionSharpness } from './motionSharpness.ts'
+import { StillImage } from './stillImage.ts'
+import { fineAt, type FineGround } from './detail.ts'
+import { EarthCut } from './earthCut.ts'
+import { CarLayer } from './carModels.ts'
+import { RoadLayer } from './roadModels.ts'
+import type { Road } from './roads.ts'
+import { SHADED_LIGHTS } from './shadedLights.ts'
+import { SkyDome } from './skyDome.ts'
+import type { Look, PatchName, PatchPlace } from './droneGround.ts'
+import { DRONE_DECLARATIONS, DRONE_MIX, OVERLAY_DECLARATIONS, OVERLAY_MIX } from './terrainShader.ts'
+import { installToneCurve } from './toneCurve.ts'
 import { PlantLayer } from './plantModels.ts'
 import { FenceLayer } from './fenceModels.ts'
 import type { FenceRun } from './fences.ts'
+import { PontoonLayer, type PlacedPontoon } from './pontoonModels.ts'
+import { StillWater, type StillPond } from './stillWater.ts'
 import { FigureLayer } from './figureModels.ts'
 import type { FigureSpot } from './figures.ts'
+import { FurnishingLayer } from './furnishingModels.ts'
+import type { Furnishing } from './furnishings.ts'
 import { RenderLoop } from './renderLoop.ts'
+import type { Traffic } from './traffic.ts'
 import type { RainSimulation } from './hydro.ts'
 import type { SunPosition } from './sun.ts'
 
@@ -43,12 +65,49 @@ export const OVERLAY_SCALE = 2
 const OVERLAY_MAX_PX = 4096
 /** Methods that only read the scene (or draw it): they ask for no new image. */
 const SCENE_READS = new Set([
-  'constructor', 'frame', 'dispose', 'pick', 'pickBuilding', 'pickPlant', 'pickFigure', 'heightAt', 'groundAt',
-  'cameraView', 'heading', 'walkPosition', 'loadImageTexture', 'canvasTexture',
+  'constructor', 'frame', 'dispose', 'pick', 'pickBuilding', 'pickPlant', 'pickFigure', 'pickFurnishing', 'heightAt', 'groundAt',
+  'cameraView', 'look', 'heading', 'walkPosition', 'loadImageTexture', 'canvasTexture', 'plantsSettled', 'screenOf', 'holdCamera',
+  // The controller asks for the image itself, when a car is in view.
+  'updateCars', 'roadGround', 'meshValue', 'drawnHeight',
+  // Run while drawing an image: they must not ask for the next one.
+  'fitShadow', 'drawShadows', 'casterBox', 'setQuality', 'settleCamera', 'blockTop',
+  // Slides the point the camera turns around along the line of sight: the image stays the same.
+  'anchorOrbit',
 ])
+/**
+ * Changes that move nothing the sun could cast a shadow of: the shadows
+ * already drawn stay (a shadow map costs a second drawing of every plant).
+ */
+const KEEPS_SHADOWS = new Set([
+  'updateWater', 'clearWater', 'updateParticles', 'updateColdMist', 'setColdAir', 'setSunTint', 'setShade', 'refreshOverlay',
+  'setContourInterval', 'setBaseTexture', 'setDronePatch', 'setSketch', 'setHandles', 'setCameraView', 'topView', 'faceNorth', 'resize', 'setLift', 'setFlyKey', 'setWalkKey', 'updateWalk',
+  'showRoads', 'showCars', 'setRoads', 'revealRoads', 'placeRoads',
+])
+/** The usual light, before a day and an hour are chosen: a clear morning, from the south-east. */
+const USUAL_SUN: SunPosition = { azimuth: (125 * Math.PI) / 180, altitude: (36 * Math.PI) / 180 }
 const PARTICLES = 5000
 /** How much shows of what stands on the terrain in the X-ray view. */
 const XRAY_OPACITY = 0.3
+
+/** Whether an object and all that holds it are shown. */
+function shown(object: THREE.Object3D): boolean {
+  for (let at: THREE.Object3D | null = object; at; at = at.parent) if (!at.visible) return false
+  return true
+}
+
+/** A white disc with a soft rim, tinted by its material. */
+function disc(): THREE.Texture {
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = 64
+  const g = canvas.getContext('2d')
+  if (g) {
+    g.fillStyle = '#ffffff'
+    g.beginPath()
+    g.arc(32, 32, 30, 0, Math.PI * 2)
+    g.fill()
+  }
+  return new THREE.CanvasTexture(canvas)
+}
 
 /** A material see-through for the X-ray view, or back as it was. */
 function seeThrough(material: THREE.Material, on: boolean) {
@@ -71,7 +130,6 @@ function seeThrough(material: THREE.Material, on: boolean) {
 const PLANNED_ROOF_COLOR = '#b9a9c9'
 const WALL_COLOR = '#d8cfc0'
 const GLASS_COLOR = '#dfeee8'
-const DAY_SKY = '#e3e9e4'
 const NIGHT_SKY = '#0a1220'
 /** Cold-air mist: puffs, and fainter puffs trailing each one. */
 const MIST_PUFFS = 900
@@ -99,34 +157,6 @@ export type SceneGrid = {
   zBase: number
   zMid: number
 }
-
-// The overlays of the terrain (sun, water, contours, axes and features), read
-// at grid coordinates.
-const OVERLAY_DECLARATIONS = `uniform float uContour;
-uniform sampler2D uOverlay;
-uniform sampler2D uWater;
-uniform sampler2D uSun;
-uniform sampler2D uCold;
-varying float vElevation;
-varying vec2 vGridUv;
-float contourLine(float value, float width) {
-  float f = abs(fract(value - 0.5) - 0.5) / max(fwidth(value), 1e-5);
-  return 1.0 - min(f / width, 1.0);
-}`
-const OVERLAY_MIX = `vec4 sunTint = texture2D(uSun, vGridUv);
-diffuseColor.rgb = mix(diffuseColor.rgb, sunTint.rgb, sunTint.a);
-vec4 frost = texture2D(uCold, vGridUv);
-diffuseColor.rgb = mix(diffuseColor.rgb, frost.rgb, frost.a);
-vec4 water = texture2D(uWater, vGridUv);
-diffuseColor.rgb = mix(diffuseColor.rgb, water.rgb, water.a);
-if (uContour > 0.0) {
-  float minor = contourLine(vElevation / uContour, 0.9);
-  float major = contourLine(vElevation / (uContour * 5.0), 1.6);
-  float line = max(minor * 0.35, major * 0.7);
-  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.28, 0.2, 0.12), line);
-}
-vec4 overlay = texture2D(uOverlay, vGridUv);
-diffuseColor.rgb = mix(diffuseColor.rgb, overlay.rgb, overlay.a);`
 
 function dataTexture(data: Uint8Array, width: number, height: number): THREE.DataTexture {
   const texture = new THREE.DataTexture(data, width, height)
@@ -174,7 +204,29 @@ export class ReliefScene {
 
   private hemiLight: THREE.HemisphereLight
   private sunLight: THREE.DirectionalLight
+  /** The sky and its light (atmosphere.ts), from the sun's altitude. */
+  private light: SkyLight = skyLight(USUAL_SUN.altitude)
+  /** The sun's direction in the scene (towards it). */
+  private sunDirection = new THREE.Vector3(0, 1, 0)
+  private sky = new SkyDome()
+  private haze: THREE.Fog
+  /** What this machine draws: shadows, contact shade (atmosphere.ts). */
+  quality: LightQuality = 'high'
+  private contactShade: ContactShade | null = null
+  /** The scene without its cars, kept while only they move. */
+  private still = new StillImage()
+  private sharpness = new MotionSharpness()
+  private pixelRatio = Math.min(window.devicePixelRatio || 1, 2)
+  /** Something that casts a shadow changed since the shadow map was drawn. */
+  private shadowsStale = true
+  private plantsDrawn = -1
+  /** The sides of the terrain, down to the page it stands on. */
+  private earth!: EarthCut
+  private shadeData: Uint8Array = new Uint8Array(1)
+  private shadeTexture!: THREE.DataTexture
   private terrain!: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>
+  /** The finer mesh around the works (detail.ts), in place of the terrain's squares there. */
+  private fine: { ground: FineGround; mesh: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial> } | null = null
   private material!: THREE.MeshStandardMaterial
   private overlayTexture!: THREE.CanvasTexture
   private waterData = new Uint8Array(4)
@@ -193,14 +245,20 @@ export class ReliefScene {
   private moonlit = false
   private sunTexture!: THREE.DataTexture
   private uniforms!: Record<string, THREE.IUniform>
+  /** The drone view laid over the base (droneGround.ts): empty until one is shown. */
+  private noDrone = dataTexture(new Uint8Array(4), 1, 1)
+  private droneUniforms: Record<string, THREE.IUniform> = {
+    uDroneWhole: { value: this.noDrone }, uDroneWholePlace: { value: new THREE.Vector4(0, 0, 1, 1) },
+    uDroneNear: { value: this.noDrone }, uDroneNearPlace: { value: new THREE.Vector4(0, 0, 1, 1) },
+  }
   private particles!: THREE.Points
   private particlePositions = new Float32Array(PARTICLES * 3)
   private particleAge = new Float32Array(PARTICLES)
   private smoothed: Float32Array | null = null
   private resizeObserver: ResizeObserver
-  private sunIntensity = 1.9
+  private lift = 0
   private stars: THREE.Points | null = null
-  private orbitLimits: { near: number; minDistance: number }
+  private orbitLimits: { near: number }
   private blocks: THREE.Mesh | null = null
   private blocksInput: BlocksInput | null = null
   private builtBlocks: { tops: Float32Array; cols: number; rows: number; size: number; cell: number } | null = null
@@ -218,12 +276,34 @@ export class ReliefScene {
   /** Per vertex of the buildings' mesh: the index of its volume (for a click). */
   private buildingOwner: Int32Array | null = null
   private buildingsOn = true
+  /** The roads laid on the terrain, and the cars that pass on them. */
+  private roads: RoadLayer | null = null
+  private cars: CarLayer | null = null
+  private roadsOn = true
+  private carsOn = true
+  /** The bare ground under the mesh (real altitudes), when it shows the trees and roofs of the surface model. */
+  private bareGround: ((x: number, y: number) => number) | null = null
   private plants: PlantLayer | null = null
+  /** The plants near the eye, branch by branch: kept from one list of plants to the next. */
+  private living = new LivingPlants()
+  private plantDetail = true
+  /** The last image was part of a movement (the time between two says how fast this machine draws). */
+  private wasMoving = false
   /** The fences drawn on the map, and whether the drawn elements are shown. */
   private fences: FenceLayer | null = null
   private fencesOn = true
+  /** The ponds' water while no rain plays. */
+  private stillWater: StillWater | null = null
+  /** The pontoons drawn on the map. */
+  private pontoons: PontoonLayer | null = null
   /** The silhouettes set down for scale. */
   private figures: FigureLayer | null = null
+  /** The library's elements that stand: benches, yurts, steps… */
+  private furnishings: FurnishingLayer | null = null
+  /** The model carried by the pointer, before it is set down. */
+  private ghostFurnishing: FurnishingLayer | null = null
+  /** The paths, tracks and rivers drawn on the map. */
+  private ribbons: RoadLayer | null = null
   /** The X-ray view: trees, people, fences and buildings see-through, in their colours. */
   private xray = false
   /** The AI's drafts, as ghosts, and the index in the list given to `setPlants` of each plant of both layers. */
@@ -253,6 +333,8 @@ export class ReliefScene {
   /** Lines drawn over the terrain while tracing a work (« Tracer l'eau »), by name. */
   private sketch: THREE.Group | null = null
   private sketchMaterials: LineMaterial[] = []
+  private handles: THREE.Group | null = null
+  private discTexture: THREE.Texture | null = null
   private walkPointer: { down: (e: PointerEvent) => void; move: (e: PointerEvent) => void; up: (e: PointerEvent) => void } | null = null
 
   constructor(container: HTMLElement, grid: SceneGrid) {
@@ -261,13 +343,17 @@ export class ReliefScene {
     // No `preserveDrawingBuffer`: nothing reads this canvas back, and keeping
     // the buffer costs a full copy of the image at every frame.
     this.renderer = new THREE.WebGLRenderer({ antialias: true })
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
+    this.renderer.setPixelRatio(this.pixelRatio)
     this.renderer.outputColorSpace = THREE.SRGBColorSpace
+    installToneCurve(this.renderer)
+    this.renderer.shadowMap.type = THREE.PCFShadowMap
+    // Drawn again only when what casts them changes (`drawShadows`).
+    this.renderer.shadowMap.autoUpdate = false
     container.appendChild(this.renderer.domElement)
     this.renderer.domElement.classList.add('block', 'h-full', 'w-full', 'touch-none')
 
     this.scene = new THREE.Scene()
-    this.scene.background = new THREE.Color(DAY_SKY)
+    this.scene.background = new THREE.Color(NIGHT_SKY)
     this.world = new THREE.Group()
     this.scene.add(this.world)
 
@@ -279,16 +365,18 @@ export class ReliefScene {
     this.controls = new OrbitControls(this.camera, this.renderer.domElement)
     this.controls.enableDamping = true
     this.controls.maxPolarAngle = Math.PI * 0.47
-    this.controls.minDistance = Math.max(5, span / 40)
+    this.controls.minDistance = CLOSEST
+    // Towards what is under the cursor or between the fingers, not the middle of the screen.
+    this.controls.zoomToCursor = true
     this.controls.maxDistance = span * 3
-    this.orbitLimits = { near: this.camera.near, minDistance: this.controls.minDistance }
+    this.orbitLimits = { near: this.camera.near }
 
-    // The default light comes from the north-west, as on every hillshade:
-    // the convention the eye reads as "hollow / bump".
-    this.hemiLight = new THREE.HemisphereLight('#f4f7fb', '#5b5140', 1.1)
-    this.scene.add(this.hemiLight)
-    this.sunLight = new THREE.DirectionalLight('#fffaf0', 1.9)
-    this.scene.add(this.sunLight)
+    this.hemiLight = new THREE.HemisphereLight()
+    this.sunLight = new THREE.DirectionalLight()
+    this.scene.add(this.hemiLight, this.sunLight, this.sunLight.target, this.sky.mesh)
+    const { near, far } = hazeRange(span)
+    this.haze = new THREE.Fog('#ffffff', near, far)
+    this.setQuality(lightQuality(thisDevice()))
     this.setSun(null)
 
     this.overlayCanvas = document.createElement('canvas')
@@ -296,7 +384,8 @@ export class ReliefScene {
     this.buildParticles()
     this.resetView()
 
-    this.loop = new RenderLoop(() => this.frame())
+    this.loop = new RenderLoop((changed) => this.frame(changed))
+    this.living.onReady = () => this.loop.invalidate()
     // Every public method that changes the scene asks for a new image, so a
     // new one cannot forget to; the reads below do not.
     for (const name of Object.getOwnPropertyNames(ReliefScene.prototype)) {
@@ -305,11 +394,17 @@ export class ReliefScene {
       if (typeof method !== 'function') continue
       ;(this as unknown as Record<string, unknown>)[name] = (...args: unknown[]) => {
         const result = method.apply(this, args)
+        if (!KEEPS_SHADOWS.has(name)) this.shadowsStale = true
         this.loop.invalidate()
         return result
       }
     }
     this.controls.addEventListener('change', this.onControlsChange)
+    // On the container and in the capture phase: before OrbitControls reads the gesture.
+    container.addEventListener('wheel', this.onGestureWheel, { capture: true, passive: true })
+    container.addEventListener('pointerdown', this.onGestureDown, true)
+    window.addEventListener('pointerup', this.onGestureUp, true)
+    window.addEventListener('pointercancel', this.onGestureUp, true)
     document.addEventListener('visibilitychange', this.onVisibility)
 
     this.resizeObserver = new ResizeObserver(() => this.resize())
@@ -320,6 +415,60 @@ export class ReliefScene {
 
   private onControlsChange = () => this.loop.invalidate()
   private onVisibility = () => this.loop.resume()
+
+  // ---- Coming close to the ground (orbit.ts) ---------------------------------
+
+  /** Fingers on the screen, by pointer: a pinch aims between the two. */
+  private fingers = new Map<number, { clientX: number; clientY: number }>()
+
+  private onGestureWheel = (event: WheelEvent) => this.anchorOrbit(event)
+
+  private onGestureDown = (event: PointerEvent) => {
+    if (event.pointerType === 'touch') this.fingers.set(event.pointerId, { clientX: event.clientX, clientY: event.clientY })
+    const [a, b] = [...this.fingers.values()]
+    this.anchorOrbit(b ? { clientX: (a.clientX + b.clientX) / 2, clientY: (a.clientY + b.clientY) / 2 } : undefined)
+  }
+
+  private onGestureUp = (event: PointerEvent) => { this.fingers.delete(event.pointerId) }
+
+  /**
+   * Puts the point the camera turns around at the distance of the ground
+   * under `at` (the middle of the screen by default), so that zooming goes on
+   * until that ground and turning or sliding follows it. The Niva keeps its own.
+   */
+  private anchorOrbit(at?: { clientX: number; clientY: number }) {
+    if (this.walk || this.niva?.parent) return
+    const rect = this.renderer.domElement.getBoundingClientRect()
+    const middle = { clientX: rect.left + rect.width / 2, clientY: rect.top + rect.height / 2 }
+    // Under the sky, the ground in the middle of the screen gives the distance.
+    const ground = (at && this.groundAt(at)) ?? this.groundAt(middle)
+    if (!ground) return
+    const { cellSize } = this.grid
+    const x = ground.col * cellSize
+    const z = ground.row * cellSize
+    const { position } = this.camera
+    const point = new THREE.Vector3(x - this.size.width / 2, this.drawnHeight(x, z) * this.exaggeration, z - this.size.depth / 2)
+    const { x: tx, y: ty, z: tz } = targetAhead(position, this.controls.target, orbitDistance(position.distanceTo(point), this.controls.maxDistance))
+    this.controls.target.set(tx, ty, tz)
+  }
+
+  /** Before an image of the overview: the camera out of the ground, and nothing cut in front of it. */
+  private settleCamera() {
+    if (this.walk || this.niva?.parent) return
+    const { position } = this.camera
+    const { target } = this.controls
+    const x = position.x + this.size.width / 2
+    const z = position.z + this.size.depth / 2
+    const over = x >= 0 && z >= 0 && x <= this.size.width && z <= this.size.depth
+    const lift = liftAbove(position.y, over ? Math.max(this.drawnHeight(x, z), this.blockTop(x, z) ?? -Infinity) * this.exaggeration : null)
+    // Both rise together: the camera keeps looking the same way.
+    position.y += lift
+    target.y += lift
+    const near = nearPlane(position.distanceTo(target), this.orbitLimits.near)
+    if (near === this.camera.near) return
+    this.camera.near = near
+    this.camera.updateProjectionMatrix()
+  }
 
   /** The mesh: one vertex per cell, two triangles per square. */
   private buildTerrain() {
@@ -374,12 +523,16 @@ export class ReliefScene {
     this.sunTexture = dataTexture(this.sunData, 1, 1)
     this.coldTexture = dataTexture(this.coldData, 1, 1)
 
+    this.shadeTexture = this.makeShade(this.shadeData, 1, 1)
+
     this.uniforms = {
+      uShade: { value: this.shadeTexture },
       uContour: { value: 5 },
       uOverlay: { value: this.overlayTexture },
       uWater: { value: this.waterTexture },
       uSun: { value: this.sunTexture },
       uCold: { value: this.coldTexture },
+      ...this.droneUniforms,
     }
     const placeholder = new THREE.DataTexture(new Uint8Array([200, 200, 190, 255]), 1, 1)
     placeholder.needsUpdate = true
@@ -390,11 +543,22 @@ export class ReliefScene {
         .replace('#include <common>', '#include <common>\nattribute float elevation;\nvarying float vElevation;\nvarying vec2 vGridUv;')
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nvElevation = elevation;\nvGridUv = uv;')
       shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', `#include <common>\n${OVERLAY_DECLARATIONS}`)
-        .replace('#include <map_fragment>', `#include <map_fragment>\n${OVERLAY_MIX}`)
+        .replace('#include <common>', `#include <common>\n${OVERLAY_DECLARATIONS}\n${DRONE_DECLARATIONS}`)
+        .replace('#include <map_fragment>', `#include <map_fragment>\n${DRONE_MIX}\n${OVERLAY_MIX}`)
+        .replace('#include <lights_fragment_begin>', SHADED_LIGHTS)
     }
     this.terrain = new THREE.Mesh(geometry, this.material)
-    this.world.add(this.terrain)
+    // It catches the shadows and casts none: the relief's own comes from the
+    // grid (`setShade`), true to the real slopes, not to the exaggerated ones.
+    this.terrain.receiveShadow = true
+    this.earth = new EarthCut(cols, rows, this.size)
+    this.world.add(this.terrain, this.earth.group)
+    this.placeEarth()
+  }
+
+  private placeEarth() {
+    const { heights, zBase } = this.grid
+    this.earth.place(this.terrain.geometry.attributes.position.array, (i) => heights[i] - zBase, this.exaggeration)
   }
 
   private buildParticles() {
@@ -450,15 +614,19 @@ export class ReliefScene {
     this.blockData = this.builtBlocks
     this.blocks.visible = true
     this.terrain.visible = false
+    this.earth.group.visible = false
     if (this.buildings) this.buildings.visible = false
+    this.revealRoads()
   }
 
   hideBlocks() {
     if (!this.blocks) return
     this.blocks.visible = false
     this.terrain.visible = true
+    this.earth.group.visible = true
     this.blockData = null
     if (this.buildings) this.buildings.visible = this.buildingsOn
+    this.revealRoads()
   }
 
   /** The top of the block ground (exaggerated group frame) under a point in metres from the north-west corner, or null outside blocks. */
@@ -528,6 +696,7 @@ vec2 spread = fwidth(vBlockUv) * 16.0;
 texel = mix(texel, uTileAverage[vTile], smoothstep(0.6, 1.6, max(spread.x, spread.y)));
 diffuseColor.rgb *= texel;
 ${OVERLAY_MIX}`)
+        .replace('#include <lights_fragment_begin>', SHADED_LIGHTS)
     }
     return material
   }
@@ -543,6 +712,38 @@ ${OVERLAY_MIX}`)
     }
   }
 
+  /** A patch of the drone view on the ground and the roofs (null: none). */
+  setDronePatch(name: PatchName, canvas: HTMLCanvasElement | null, place: PatchPlace | null = null) {
+    const picture = this.droneUniforms[name === 'whole' ? 'uDroneWhole' : 'uDroneNear']
+    const at = this.droneUniforms[name === 'whole' ? 'uDroneWholePlace' : 'uDroneNearPlace']
+    if (picture.value !== this.noDrone) (picture.value as THREE.Texture).dispose()
+    picture.value = this.noDrone
+    if (!canvas || !place) return
+    const texture = new THREE.CanvasTexture(canvas)
+    texture.colorSpace = THREE.SRGBColorSpace
+    texture.anisotropy = this.renderer.capabilities.getMaxAnisotropy()
+    picture.value = texture
+    const { width, depth } = this.size
+    ;(at.value as THREE.Vector4).set(place.x / width, 1 - (place.y + place.height) / depth, place.width / width, place.height / depth)
+  }
+
+  /** Where the middle of the image falls on the ground, and how wide a piece is seen around it. */
+  look(): Look {
+    const { width, depth } = this.size
+    const direction = this.camera.getWorldDirection(new THREE.Vector3())
+    const { x, y, z } = this.camera.position
+    const ground = (px: number, pz: number) => (this.heightAt(px + width / 2, pz + depth / 2) - this.grid.zBase) * this.exaggeration
+    const above = Math.max(1, y - ground(x, z))
+    // Towards the horizon, the ground at one's feet counts more than the far end.
+    const farthest = Math.max(15, above * 6)
+    let distance = farthest
+    for (let k = 0, height = y - above; k < 3 && direction.y < -0.02; k++) {
+      distance = Math.max(1, Math.min(farthest, (height - y) / direction.y))
+      height = ground(x + direction.x * distance, z + direction.z * distance)
+    }
+    return { x: x + direction.x * distance + width / 2, y: z + direction.z * distance + depth / 2, span: Math.max(30, distance * 2.2) }
+  }
+
   loadImageTexture(url: string): Promise<THREE.Texture> {
     return new THREE.TextureLoader().loadAsync(url)
   }
@@ -554,7 +755,9 @@ ${OVERLAY_MIX}`)
   setExaggeration(value: number) {
     this.exaggeration = value
     this.world.scale.y = value
+    this.placeEarth()
     this.placeBuildings()
+    this.placeRoads()
     this.placePlants()
   }
 
@@ -579,7 +782,7 @@ ${OVERLAY_MIX}`)
     plants.forEach((plant, index) => (plant.draft ? drafts : active).push(index))
     const layer = (indices: number[], ghost: boolean) => {
       if (!indices.length) return null
-      const made = new PlantLayer(indices.map((i) => plants[i]), Float32Array.from(indices, (i) => altitudes[i]), { ghost })
+      const made = new PlantLayer(indices.map((i) => plants[i]), Float32Array.from(indices, (i) => altitudes[i]), { ghost, living: ghost ? null : this.living })
       made.group.visible = this.plantsOn
       made.setDots(this.plantDots)
       this.scene.add(made.group)
@@ -601,7 +804,11 @@ ${OVERLAY_MIX}`)
     const frame = { x0: ((g.cols - 1) * g.cellSize) / 2, z0: ((g.rows - 1) * g.cellSize) / 2, zBase: g.zBase, exaggeration: this.exaggeration }
     for (const layer of this.plantLayers()) layer.place(frame)
     this.fences?.place(frame)
+    this.stillWater?.place(frame)
+    this.pontoons?.place(frame)
     this.figures?.place(frame)
+    this.furnishings?.place(frame)
+    this.ghostFurnishing?.place(frame)
   }
 
   // ---- The fences drawn on the map ----------------------------------------------
@@ -637,10 +844,14 @@ ${OVERLAY_MIX}`)
   }
 
   private applyXray() {
+    // See-through leaves by the thousand would read as fog: simple shapes there.
+    this.living.enabled = this.plantDetail && !this.xray
     const materials: THREE.Material[] = []
     for (const layer of [this.plants, this.draftPlants]) if (layer) materials.push(...layer.materials())
     if (this.fences) materials.push(...this.fences.allMaterials())
+    if (this.pontoons) materials.push(...this.pontoons.allMaterials())
     if (this.figures) materials.push(...this.figures.allMaterials())
+    if (this.furnishings) materials.push(...this.furnishings.allMaterials())
     if (this.buildings) materials.push(...this.buildings.material)
     for (const material of materials) seeThrough(material, this.xray)
   }
@@ -648,7 +859,40 @@ ${OVERLAY_MIX}`)
   showFences(on: boolean) {
     this.fencesOn = on
     if (this.fences) this.fences.group.visible = on
+    if (this.pontoons) this.pontoons.group.visible = on
     if (this.figures) this.figures.group.visible = on
+    if (this.furnishings) this.furnishings.group.visible = on
+    this.revealRibbons()
+  }
+
+  // ---- The ponds' still water, and the pontoons ----------------------------------
+
+  /** The ponds, full, as flat sheets of water; null or none removes them. */
+  setStillWater(ponds: readonly StillPond[] | null) {
+    if (this.stillWater) {
+      this.scene.remove(this.stillWater.group)
+      this.stillWater.dispose()
+      this.stillWater = null
+    }
+    if (!ponds?.length) return
+    this.stillWater = new StillWater(ponds)
+    this.scene.add(this.stillWater.group)
+    this.placePlants()
+  }
+
+  /** The pontoons, each at its water's level, on the bed given by `groundAt`; null or none removes them. */
+  setPontoons(placed: readonly PlacedPontoon[] | null, groundAt?: (x: number, y: number) => number) {
+    if (this.pontoons) {
+      this.scene.remove(this.pontoons.group)
+      this.pontoons.dispose()
+      this.pontoons = null
+    }
+    if (!placed?.length || !groundAt) return
+    this.pontoons = new PontoonLayer(placed, groundAt)
+    this.pontoons.group.visible = this.fencesOn
+    this.scene.add(this.pontoons.group)
+    this.placePlants()
+    if (this.xray) this.applyXray()
   }
 
   // ---- The silhouettes set down for scale ------------------------------------------
@@ -676,6 +920,73 @@ ${OVERLAY_MIX}`)
     const raycaster = new THREE.Raycaster()
     raycaster.setFromCamera(this.pointer(event), this.camera)
     return this.figures.pick(raycaster)
+  }
+
+  // ---- The library's elements ------------------------------------------------------
+
+  /** The elements that stand (grid metres) on the ground given by `groundAt`; null or none removes them. */
+  setFurnishings(items: readonly Furnishing[] | null, groundAt?: (x: number, y: number) => number) {
+    if (this.furnishings) {
+      this.scene.remove(this.furnishings.group)
+      this.furnishings.dispose()
+      this.furnishings = null
+    }
+    if (!items?.length || !groundAt) return
+    const layer = new FurnishingLayer(items, groundAt)
+    if (layer.empty) return layer.dispose()
+    layer.group.visible = this.fencesOn
+    this.furnishings = layer
+    this.scene.add(layer.group)
+    this.placePlants()
+    if (this.xray) this.applyXray()
+  }
+
+  /** The model of an element not set down yet, see-through; null removes it. */
+  setGhostFurnishings(items: readonly Furnishing[] | null, groundAt?: (x: number, y: number) => number) {
+    if (this.ghostFurnishing) {
+      this.scene.remove(this.ghostFurnishing.group)
+      this.ghostFurnishing.dispose()
+      this.ghostFurnishing = null
+    }
+    if (!items?.length || !groundAt) return
+    const layer = new FurnishingLayer(items, groundAt)
+    if (layer.empty) return layer.dispose()
+    for (const material of layer.allMaterials()) {
+      material.transparent = true
+      material.opacity = 0.72
+    }
+    this.ghostFurnishing = layer
+    this.scene.add(layer.group)
+    const g = this.grid
+    layer.place({ x0: ((g.cols - 1) * g.cellSize) / 2, z0: ((g.rows - 1) * g.cellSize) / 2, zBase: g.zBase, exaggeration: this.exaggeration })
+  }
+
+  /** The paths, tracks and rivers drawn on the map, laid on the ground; null or none removes them. */
+  setRibbons(roads: readonly Road[] | null) {
+    if (this.ribbons) {
+      this.world.remove(this.ribbons.mesh)
+      this.ribbons.dispose()
+      this.ribbons = null
+    }
+    if (!roads?.length) return
+    this.ribbons = new RoadLayer(roads, this.size, this.uniforms)
+    // Over the roads around the map.
+    this.ribbons.mesh.renderOrder = -9
+    this.world.add(this.ribbons.mesh)
+    this.ribbons.place((x, y) => this.roadGround(x, y), this.exaggeration)
+    this.revealRibbons()
+  }
+
+  private revealRibbons() {
+    if (this.ribbons) this.ribbons.mesh.visible = this.fencesOn && this.terrain.visible
+  }
+
+  /** The map element (its id) standing under a pointer, or null. */
+  pickFurnishing(event: { clientX: number; clientY: number }): number | null {
+    if (!this.furnishings || !this.furnishings.group.visible) return null
+    const raycaster = new THREE.Raycaster()
+    raycaster.setFromCamera(this.pointer(event), this.camera)
+    return this.furnishings.pick(raycaster)
   }
 
   setPlantYear(year: number) {
@@ -708,6 +1019,19 @@ ${OVERLAY_MIX}`)
   setPlantMonth(month: number) {
     this.plantMonth = month
     for (const layer of this.plantLayers()) layer.setMonth(month)
+  }
+
+  /** The plants near the eye branch by branch, or all of them as simple shapes. */
+  setPlantDetail(on: boolean) {
+    // Asked for again: another chance, even on a machine that struggled with them.
+    if (on && !this.plantDetail) detailGovernor().reset()
+    this.plantDetail = on
+    this.living.enabled = on && !this.xray
+  }
+
+  /** Whether every plant in sight has its final look (read by the captures). */
+  plantsSettled(): boolean {
+    return this.living.settled
   }
 
   showPlants(on: boolean) {
@@ -903,6 +1227,7 @@ ${OVERLAY_MIX}`)
 
   /** An arrow (or Shift) pressed or released in the overview: slide, turn, come closer. */
   setFlyKey(key: FlyKey, down: boolean) {
+    if (down && !this.fly[key]) this.anchorOrbit()
     this.fly[key] = down
   }
 
@@ -1055,6 +1380,12 @@ ${OVERLAY_MIX}`)
     geometry.addGroup(roofIndices.length + wallIndices.length, plannedRoofIndices.length, 2)
     geometry.addGroup(roofIndices.length + wallIndices.length + plannedRoofIndices.length, glassIndices.length, 3)
     const roof = new THREE.MeshStandardMaterial({ map: this.material.map, roughness: 1, metalness: 0, side: THREE.DoubleSide })
+    roof.onBeforeCompile = (shader) => {
+      Object.assign(shader.uniforms, this.droneUniforms)
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', `#include <common>\n${DRONE_DECLARATIONS}`)
+        .replace('#include <map_fragment>', `#include <map_fragment>\n${DRONE_MIX}`)
+    }
     const walls = new THREE.MeshStandardMaterial({ color: WALL_COLOR, roughness: 1, metalness: 0, side: THREE.DoubleSide })
     const plannedRoof = new THREE.MeshStandardMaterial({ color: PLANNED_ROOF_COLOR, roughness: 1, metalness: 0, side: THREE.DoubleSide })
     // Glass catches a little sky; plastic and polycarbonate are milkier. One
@@ -1090,8 +1421,78 @@ ${OVERLAY_MIX}`)
     this.buildings.geometry.computeBoundingSphere()
   }
 
-  /** Replace the mesh heights (bare terrain ↔ trees and roofs) without rebuilding. */
-  setHeights(heights: ArrayLike<number>) {
+  // ---- Roads and cars --------------------------------------------------------
+
+  /** The roads (grid metres) laid on the terrain; null or none removes them, and their cars. */
+  setRoads(roads: readonly Road[] | null) {
+    if (this.roads) {
+      this.world.remove(this.roads.mesh)
+      this.roads.dispose()
+      this.roads = null
+    }
+    if (this.cars) {
+      this.scene.remove(this.cars.group)
+      this.cars.dispose()
+      this.cars = null
+    }
+    if (!roads?.length) return
+    this.roads = new RoadLayer(roads, this.size, this.uniforms)
+    this.cars = new CarLayer()
+    this.world.add(this.roads.mesh)
+    this.scene.add(this.cars.group)
+    this.placeRoads()
+    this.revealRoads()
+  }
+
+  showRoads(on: boolean) {
+    this.roadsOn = on
+    this.revealRoads()
+  }
+
+  showCars(on: boolean) {
+    this.carsOn = on
+    this.revealRoads()
+  }
+
+  /** The relief in blocks has its own paths. */
+  private revealRoads() {
+    const on = this.roadsOn && this.terrain.visible
+    if (this.roads) this.roads.mesh.visible = on
+    this.revealRibbons()
+    if (this.cars) this.cars.group.visible = on && this.carsOn
+  }
+
+  private placeRoads() {
+    this.roads?.place((x, y) => this.roadGround(x, y), this.exaggeration)
+    this.ribbons?.place((x, y) => this.roadGround(x, y), this.exaggeration)
+  }
+
+  /** The height of the ground a road lies on (above `zBase`): the drawn triangles themselves, so that it never sinks into them. */
+  private roadGround(x: number, y: number): number {
+    const g = this.grid
+    if (this.bareGround) return this.bareGround(x, y) - g.zBase
+    return this.drawnHeight(x, y)
+  }
+
+  /** The cars where they are at `now` (seconds); true when that changes the image. */
+  updateCars(traffic: Traffic, now: number): boolean {
+    if (!this.cars || !this.roads) return false
+    const { roads, exaggeration, size } = this
+    return this.roads.mesh.visible && this.cars.update(traffic.cars, now, this.camera, {
+      place: (x, y) => new THREE.Vector3(x - size.width / 2, (roads.deck(x, y) ?? this.roadGround(x, y)) * exaggeration, y - size.depth / 2),
+      sun: this.night || this.sunDirection.y < 0.02 ? null : this.sunDirection,
+      lit: this.night || this.sunDirection.y < 0.12,
+    })
+  }
+
+  /**
+   * Replace the mesh heights (bare terrain ↔ trees and roofs) without
+   * rebuilding; `bareGround` when they are not the ground's. `fine` is the
+   * ground around the works at a finer step, and `rise` what stands on it.
+   */
+  setHeights(heights: ArrayLike<number>, bareGround: ((x: number, y: number) => number) | null = null,
+    fine: FineGround | null = null, rise: ((x: number, y: number) => number) | null = null) {
+    this.bareGround = bareGround
     const { zBase } = this.grid
     const geometry = this.terrain.geometry
     const positions = geometry.attributes.position.array as Float32Array
@@ -1102,29 +1503,276 @@ ${OVERLAY_MIX}`)
     }
     geometry.attributes.position.needsUpdate = true
     geometry.attributes.elevation.needsUpdate = true
+    // The whole mesh gives the normals; the refined squares leave it after.
+    if (this.fine) this.fillSquares(this.fine.ground.squares, true)
     geometry.computeVertexNormals()
     geometry.computeBoundingSphere()
+    this.layFine(fine, rise)
+    this.placeEarth()
+    this.placeRoads()
+  }
+
+  /** Draws the terrain's squares, or leaves them to the finer mesh. */
+  private fillSquares(squares: ArrayLike<number>, drawn: boolean) {
+    const { cols } = this.grid
+    const index = this.terrain.geometry.index!
+    const array = index.array as Uint32Array
+    for (let k = 0; k < squares.length; k++) {
+      const s = squares[k]
+      const a = s + Math.floor(s / (cols - 1))
+      const at = s * 6
+      // Six times the same vertex: triangles without area, drawn as nothing.
+      if (drawn) array.set([a, a + cols, a + 1, a + 1, a + cols, a + cols + 1], at)
+      else array.fill(a, at, at + 6)
+    }
+    index.needsUpdate = true
+  }
+
+  /** The finer mesh, its heights joined to the terrain's along the seam. */
+  private layFine(ground: FineGround | null, rise: ((x: number, y: number) => number) | null) {
+    if (this.fine && this.fine.ground !== ground) {
+      this.terrain.remove(this.fine.mesh)
+      this.fine.mesh.geometry.dispose()
+      this.fine = null
+    }
+    if (!ground) return
+    const g = this.grid
+    const { x, y, weight, ids, cuts, squares } = ground
+    const count = x.length
+    if (!this.fine) {
+      const side = cuts + 1
+      const indices = new Uint32Array(squares.length * cuts * cuts * 6)
+      let at = 0
+      for (let k = 0; k < squares.length; k++) {
+        for (let j = 0; j < cuts; j++) {
+          for (let i = 0; i < cuts; i++) {
+            const slot = (k * side + j) * side + i
+            const [a, b, d, e] = [ids[slot], ids[slot + 1], ids[slot + side], ids[slot + side + 1]]
+            indices[at++] = a; indices[at++] = d; indices[at++] = b
+            indices[at++] = b; indices[at++] = d; indices[at++] = e
+          }
+        }
+      }
+      const uvs = new Float32Array(count * 2)
+      for (let i = 0; i < count; i++) {
+        uvs[i * 2] = x[i] / this.size.width
+        uvs[i * 2 + 1] = 1 - y[i] / this.size.depth
+      }
+      const geometry = new THREE.BufferGeometry()
+      geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(count * 3), 3))
+      geometry.setAttribute('uv', new THREE.BufferAttribute(uvs, 2))
+      geometry.setAttribute('elevation', new THREE.BufferAttribute(new Float32Array(count), 1))
+      geometry.setIndex(new THREE.BufferAttribute(indices, 1))
+      const mesh = new THREE.Mesh(geometry, this.material)
+      mesh.receiveShadow = true
+      this.fine = { ground, mesh }
+      // Shown and hidden with the terrain.
+      this.terrain.add(mesh)
+    }
+    const { geometry } = this.fine.mesh
+    const coarse = this.terrain.geometry.attributes
+    const position = geometry.attributes.position.array as Float32Array
+    const elevation = geometry.attributes.elevation.array as Float32Array
+    for (let i = 0; i < count; i++) {
+      const own = ground.ground[i] + (rise ? rise(x[i], y[i]) : 0) - g.zBase
+      const height = weight[i] === 1 ? own : own * weight[i] + this.meshValue(coarse.position.array, 1, x[i], y[i]) * (1 - weight[i])
+      position[i * 3] = x[i] - this.size.width / 2
+      position[i * 3 + 1] = height
+      position[i * 3 + 2] = y[i] - this.size.depth / 2
+      elevation[i] = height + g.zBase
+    }
+    geometry.attributes.position.needsUpdate = true
+    geometry.attributes.elevation.needsUpdate = true
+    geometry.computeVertexNormals()
+    // The terrain's own light along the seam.
+    const normal = geometry.attributes.normal
+    for (let i = 0; i < count; i++) {
+      if (weight[i] > 0) continue
+      const [nx, ny, nz] = [0, 1, 2].map((axis) => this.meshValue(coarse.normal.array, axis, x[i], y[i]))
+      const length = Math.hypot(nx, ny, nz) || 1
+      normal.setXYZ(i, nx / length, ny / length, nz / length)
+    }
+    normal.needsUpdate = true
+    geometry.computeBoundingSphere()
+    this.fillSquares(squares, false)
+  }
+
+  /** A component of the terrain mesh's vertices at a point (m), on its own triangles. */
+  private meshValue(values: ArrayLike<number>, component: number, x: number, y: number): number {
+    const g = this.grid
+    const fc = Math.min(g.cols - 1, Math.max(0, x / g.cellSize))
+    const fr = Math.min(g.rows - 1, Math.max(0, y / g.cellSize))
+    const c = Math.min(g.cols - 2, Math.floor(fc))
+    const r = Math.min(g.rows - 2, Math.floor(fr))
+    const u = fc - c
+    const v = fr - r
+    const at = (cc: number, rr: number) => values[(rr * g.cols + cc) * 3 + component]
+    const right = at(c + 1, r)
+    const below = at(c, r + 1)
+    if (u + v <= 1) return at(c, r) * (1 - u - v) + right * u + below * v
+    return at(c + 1, r + 1) * (u + v - 1) + below * (1 - u) + right * (1 - v)
+  }
+
+  /** The height drawn at a point (m, above `zBase`): the finer mesh where there is one. */
+  private drawnHeight(x: number, y: number): number {
+    const fine = this.fine && fineAt(this.fine.ground, this.fine.mesh.geometry.attributes.position.array, x, y, 3, 1)
+    return fine ?? this.meshValue(this.terrain.geometry.attributes.position.array, 1, x, y)
   }
 
   /**
-   * The scene's light comes from the real sun (azimuth from north); without
-   * a sun, from the north-west, the convention of relief shading.
+   * The scene's light comes from the real sun (azimuth from north), below the
+   * horizon included; without one, from the usual clear morning. `shadows`:
+   * false under a map of the analyses, whose colours a shadow would falsify.
    */
-  setSun(sun: SunPosition | null) {
-    const width = this.size?.width ?? 100
-    const depth = this.size?.depth ?? 100
-    const distance = width * 1.5
-    if (!sun || sun.altitude <= 0) {
-      this.sunLight.position.set(-width, width * 0.9, -depth)
-      this.sunIntensity = 1.9
-      this.applyLighting()
+  setSun(sun: SunPosition | null, shadows = true) {
+    const { azimuth, altitude } = sun ?? USUAL_SUN
+    this.light = skyLight(altitude)
+    // Never under the ground: once set, it gives no light anyway.
+    const up = Math.max(altitude, 0.01)
+    this.sunDirection.set(Math.sin(azimuth) * Math.cos(up), Math.sin(up), -Math.cos(azimuth) * Math.cos(up))
+    this.sunLight.position.copy(this.sunDirection).add(this.sunLight.target.position)
+    this.sunLight.shadow.intensity = shadows ? 1 : 0
+    this.applyLighting()
+  }
+
+  /** Whether the plants and buildings project their own shadows here: the grid's shade then leaves them out. */
+  get projectsShadows(): boolean {
+    return QUALITY[this.quality].shadows
+  }
+
+  /** Shadows and contact shade as this machine affords them (atmosphere.ts). */
+  setQuality(quality: LightQuality) {
+    this.quality = quality
+    const { shadows, shadowSize, contactShade } = QUALITY[quality]
+    this.renderer.shadowMap.enabled = shadows
+    this.sunLight.castShadow = shadows
+    this.sunLight.shadow.radius = 2
+    if (shadows && this.sunLight.shadow.mapSize.x !== shadowSize) {
+      this.sunLight.shadow.mapSize.set(shadowSize, shadowSize)
+      this.sunLight.shadow.map?.dispose()
+      this.sunLight.shadow.map = null
+    }
+    this.shadowsStale = true
+    if (contactShade) this.contactShade ??= new ContactShade()
+    else {
+      this.contactShade?.dispose()
+      this.contactShade = null
+    }
+  }
+
+  /** What stands on the terrain, solid enough to cast a shadow: not the AI's drafts nor a greenhouse's glass. */
+  private casterBox(): THREE.Box3 {
+    const box = new THREE.Box3()
+    const one = new THREE.Box3()
+    const matrix = new THREE.Matrix4()
+    this.scene.updateMatrixWorld()
+    this.scene.traverse((object) => {
+      const mesh = object as THREE.Mesh & { isLineSegments2?: boolean }
+      if (!mesh.isMesh) return
+      if (mesh === this.terrain || mesh === this.blocks) {
+        mesh.receiveShadow = true
+        return
+      }
+      const drawn = mesh !== this.sky.mesh && mesh.parent !== this.earth.group && !mesh.isLineSegments2 && !mesh.userData.passing
+      const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material]
+      // Seen through in the X-ray view, a crown still shades the ground.
+      const solid = materials.some((m) => !m.transparent || m.userData.xray?.transparent === false)
+      mesh.castShadow = drawn && solid
+      mesh.receiveShadow = drawn
+      if (!mesh.castShadow || !shown(mesh)) return
+      if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox()
+      const shape = mesh.geometry.boundingBox!
+      const { count, instanceMatrix } = mesh as unknown as THREE.InstancedMesh
+      if (!instanceMatrix) {
+        box.union(one.copy(shape).applyMatrix4(mesh.matrixWorld))
+        return
+      }
+      for (let i = 0; i < count; i++) {
+        // A hidden instance has a matrix of zeros (plantModels.ts).
+        if (instanceMatrix.array[i * 16 + 15]) box.union(one.copy(shape).applyMatrix4(matrix.fromArray(instanceMatrix.array, i * 16).premultiply(mesh.matrixWorld)))
+      }
+    })
+    return box
+  }
+
+  /**
+   * The sun's shadow camera wraps what casts shadows, seen from the sun, and
+   * nothing more: on a large terrain the garden's shadows stay as fine as on
+   * a small one. The ground around only receives them.
+   */
+  private fitShadow(box: THREE.Box3) {
+    const { shadow } = this.sunLight
+    const { width, depth } = this.size
+    const reach = Math.hypot(width, depth)
+    const toLight = new THREE.Matrix4().lookAt(this.sunDirection, new THREE.Vector3(), new THREE.Vector3(0, 1, 0)).invert()
+    const seen = box.clone().expandByScalar(2).applyMatrix4(toLight)
+    const { x, y, half } = shadowSquare({ minX: seen.min.x, maxX: seen.max.x, minY: seen.min.y, maxY: seen.max.y })
+    const centre = new THREE.Vector3(x, y, 0).applyMatrix4(toLight.invert())
+    this.sunLight.target.position.copy(centre)
+    this.sunLight.position.copy(this.sunDirection).multiplyScalar(reach * 2).add(centre)
+    const camera = shadow.camera
+    camera.left = camera.bottom = -half
+    camera.right = camera.top = half
+    camera.near = 1
+    camera.far = reach * 4
+    camera.updateProjectionMatrix()
+    // Offsets that keep a surface from shading itself: a texel on the ground, 10 cm along the light.
+    shadow.normalBias = ((half * 2) / shadow.mapSize.x) * 1.5
+    shadow.bias = -0.1 / camera.far
+  }
+
+  /** Has the shadows drawn again when what casts them changed. */
+  private drawShadows() {
+    if (!this.projectsShadows) return
+    // The plants near the eye take another level of detail as it moves.
+    if (this.living.choices !== this.plantsDrawn) this.shadowsStale = true
+    if (!this.shadowsStale) return
+    this.shadowsStale = false
+    this.plantsDrawn = this.living.choices
+    const box = this.casterBox()
+    if (!box.isEmpty()) this.fitShadow(box)
+    this.renderer.shadowMap.needsUpdate = true
+  }
+
+  /**
+   * The shade computed on the grid: one value per cell (rows north → south),
+   * 1 in the sun and 0 in the shade; null when all is open to the sun.
+   */
+  setShade(mask: Uint8Array | null, cols = 1, rows = 1) {
+    if (!mask) {
+      this.shadeData.fill(0)
+      this.shadeTexture.needsUpdate = true
       return
     }
-    const horizontal = Math.cos(sun.altitude) * distance
-    this.sunLight.position.set(Math.sin(sun.azimuth) * horizontal, Math.sin(sun.altitude) * distance,
-                               -Math.cos(sun.azimuth) * horizontal)
-    this.sunIntensity = 2.2
-    this.applyLighting()
+    if (this.shadeTexture.image.width !== cols || this.shadeTexture.image.height !== rows) {
+      this.shadeTexture.dispose()
+      this.shadeData = new Uint8Array(cols * rows)
+      this.shadeTexture = this.makeShade(this.shadeData, cols, rows)
+      this.uniforms.uShade.value = this.shadeTexture
+    }
+    // Softened over 3 × 3 cells, and bottom-up as a DataTexture is read.
+    for (let r = 0; r < rows; r++) {
+      const out = (rows - 1 - r) * cols
+      const r0 = Math.max(0, r - 1) * cols
+      const r1 = r * cols
+      const r2 = Math.min(rows - 1, r + 1) * cols
+      for (let c = 0; c < cols; c++) {
+        const a = c > 0 ? c - 1 : c
+        const b = c + 1 < cols ? c + 1 : c
+        const lit = mask[r0 + a] + mask[r0 + c] + mask[r0 + b] + mask[r1 + a] + mask[r1 + c] + mask[r1 + b] + mask[r2 + a] + mask[r2 + c] + mask[r2 + b]
+        this.shadeData[out + c] = 255 - Math.round((lit * 255) / 9)
+      }
+    }
+    this.shadeTexture.needsUpdate = true
+  }
+
+  private makeShade(data: Uint8Array, cols: number, rows: number): THREE.DataTexture {
+    const texture = new THREE.DataTexture(data as Uint8Array<ArrayBuffer>, cols, rows, THREE.RedFormat)
+    texture.magFilter = THREE.LinearFilter
+    texture.minFilter = THREE.LinearFilter
+    texture.unpackAlignment = 1
+    texture.needsUpdate = true
+    return texture
   }
 
   /** One RGBA tint per grid cell (rows north → south) laid on the terrain; null clears it. */
@@ -1164,17 +1812,29 @@ ${OVERLAY_MIX}`)
     this.controls.update()
   }
 
-  /** Where the camera stands and looks, in scene metres (a presentation step keeps it). */
-  cameraView(): { position: [number, number, number]; target: [number, number, number] } {
+  /** Where the camera stands and looks, in scene metres (a presentation step keeps it); `overview`: on foot, where it stood before the walk. */
+  cameraView(overview = false): { position: [number, number, number]; target: [number, number, number] } {
     const r = (v: number) => Math.round(v * 100) / 100
-    const { position } = this.camera
-    const { target } = this.controls
+    const { position, target } = (overview && this.walk?.saved) || { position: this.camera.position, target: this.controls.target }
     return { position: [r(position.x), r(position.y), r(position.z)], target: [r(target.x), r(target.y), r(target.z)] }
   }
 
   setCameraView(position: [number, number, number], target: [number, number, number]) {
     this.controls.target.set(...target)
     this.camera.position.set(...position)
+    this.controls.update()
+  }
+
+  /** Slides the view, without turning it, so that a spot of the grid shows in the upper part of the screen (a sheet covers the rest on a phone). */
+  bringAbove(x: number, y: number) {
+    const { position } = this.camera
+    const { target } = this.controls
+    const spot = new THREE.Vector3(x - this.size.width / 2, this.drawnHeight(x, y) * this.exaggeration, y - this.size.depth / 2)
+    const ahead = new THREE.Vector3(target.x - position.x, 0, target.z - position.z)
+    if (ahead.lengthSq() > 1e-6) spot.addScaledVector(ahead.normalize(), -position.distanceTo(target) * 0.28)
+    const by = spot.sub(target)
+    target.add(by)
+    position.add(by)
     this.controls.update()
   }
 
@@ -1211,7 +1871,16 @@ ${OVERLAY_MIX}`)
     this.renderer.setSize(clientWidth, clientHeight, false)
     for (const material of this.sketchMaterials) material.resolution.set(clientWidth, clientHeight)
     this.camera.aspect = clientWidth / clientHeight
-    this.camera.updateProjectionMatrix()
+    // Also updates the projection. The camera itself does not move: picking and gestures follow.
+    if (this.lift) this.camera.setViewOffset(clientWidth, clientHeight, 0, this.lift * clientHeight, clientWidth, clientHeight)
+    else this.camera.clearViewOffset()
+  }
+
+  /** Draws the scene higher, by a share of the view's height: the terrain stays in sight above a phone's sheet. */
+  setLift(share: number) {
+    if (this.lift === share) return
+    this.lift = share
+    this.resize()
   }
 
   /**
@@ -1340,8 +2009,10 @@ ${OVERLAY_MIX}`)
   setNight(on: boolean, moonlit = false) {
     this.night = on
     this.moonlit = on && moonlit
-    ;(this.scene.background as THREE.Color).set(on ? NIGHT_SKY : DAY_SKY)
-    this.scene.fog = on ? new THREE.FogExp2(NIGHT_SKY, 0.0016) : null
+    ;(this.scene.background as THREE.Color).set(NIGHT_SKY)
+    this.scene.fog = on ? new THREE.FogExp2(NIGHT_SKY, 0.0016) : this.haze
+    this.sky.mesh.visible = !on
+    this.earth.setNight(on)
     if (on && !this.stars) this.buildStars()
     if (this.stars) this.stars.visible = on
     this.applyLighting()
@@ -1349,10 +2020,24 @@ ${OVERLAY_MIX}`)
   }
 
   private applyLighting() {
-    this.hemiLight.intensity = this.night ? (this.moonlit ? 0.55 : 0.07) : 1.1
-    this.hemiLight.color.set(this.night ? '#8fa6d6' : '#f4f7fb')
-    this.sunLight.intensity = this.night ? (this.moonlit ? 0.6 : 0.14) : this.sunIntensity
-    this.sunLight.color.set(this.night ? '#9db4ff' : '#fffaf0')
+    if (this.night) {
+      this.hemiLight.intensity = this.moonlit ? 0.55 : 0.07
+      this.hemiLight.color.set('#8fa6d6')
+      this.hemiLight.groundColor.set('#5b5140')
+      this.sunLight.intensity = this.moonlit ? 0.6 : 0.14
+      this.sunLight.color.set('#9db4ff')
+      return
+    }
+    const light = this.light
+    const set = (color: THREE.Color, rgb: Rgb) => color.setRGB(...rgb, THREE.SRGBColorSpace)
+    this.hemiLight.intensity = light.skyIntensity
+    set(this.hemiLight.color, light.sky)
+    set(this.hemiLight.groundColor, light.ground)
+    this.sunLight.intensity = light.sunIntensity
+    set(this.sunLight.color, light.sun)
+    this.sky.paint(light, this.sunDirection)
+    set(this.haze.color, light.horizon)
+    this.scene.fog = this.haze
   }
 
   // ---- Cold air at night -----------------------------------------------------
@@ -1603,6 +2288,7 @@ ${OVERLAY_MIX}`)
       this.setNivaLights(this.nivaLights)
       this.camera.near = 0.3
       this.controls.minDistance = 4
+      this.controls.zoomToCursor = false
       this.setCameraMode(this.cameraMode)
       if (!this.onWheel) {
         this.onWheel = (event: WheelEvent) => {
@@ -1615,7 +2301,8 @@ ${OVERLAY_MIX}`)
     } else if (this.niva) {
       this.scene.remove(this.niva)
       this.camera.near = this.orbitLimits.near
-      this.controls.minDistance = this.orbitLimits.minDistance
+      this.controls.minDistance = CLOSEST
+      this.controls.zoomToCursor = true
       this.controls.enabled = true
     }
     this.camera.updateProjectionMatrix()
@@ -1736,6 +2423,63 @@ ${OVERLAY_MIX}`)
   }
 
   /**
+   * The points of the shape being drawn or changed: discs of a few pixels,
+   * whatever the distance, over the relief (same frame as setSketch).
+   */
+  setHandles(handles: ReadonlyArray<{ x: number; y: number; z: number; color: string; size: number }> | null) {
+    if (this.handles) {
+      this.world.remove(this.handles)
+      for (const child of this.handles.children as THREE.Points<THREE.BufferGeometry, THREE.PointsMaterial>[]) {
+        child.geometry.dispose()
+        child.material.dispose()
+      }
+      this.handles = null
+    }
+    if (!handles?.length) return
+    const g = this.grid
+    const x0 = ((g.cols - 1) * g.cellSize) / 2
+    const z0 = ((g.rows - 1) * g.cellSize) / 2
+    this.discTexture ??= disc()
+    const group = new THREE.Group()
+    const sheet = (points: typeof handles, color: string, size: number, order: number) => {
+      const geometry = new THREE.BufferGeometry()
+      geometry.setAttribute('position', new THREE.Float32BufferAttribute(points.flatMap((p) => [p.x - x0, p.y - g.zBase + 0.15, p.z - z0]), 3))
+      const dots = new THREE.Points(geometry, new THREE.PointsMaterial({
+        color, size: size * this.pixelRatio, sizeAttenuation: false, map: this.discTexture, transparent: true, alphaTest: 0.05, depthTest: false, depthWrite: false, fog: false,
+      }))
+      dots.renderOrder = order
+      group.add(dots)
+    }
+    // One white rim under each colour and size.
+    const kinds = new Map<string, Array<(typeof handles)[number]>>()
+    for (const handle of handles) {
+      const key = `${handle.color} ${handle.size}`
+      kinds.set(key, [...(kinds.get(key) ?? []), handle])
+    }
+    for (const points of kinds.values()) {
+      sheet(points, '#ffffff', points[0].size + 5, 11)
+      sheet(points, points[0].color, points[0].size, 12)
+    }
+    this.handles = group
+    this.world.add(group)
+  }
+
+  /** Where a point of the terrain (grid metres, real altitude) shows on the page (px), or null behind the camera. */
+  screenOf(x: number, y: number, altitude: number): { x: number; y: number } | null {
+    const g = this.grid
+    const at = new THREE.Vector3(x - ((g.cols - 1) * g.cellSize) / 2, (altitude - g.zBase) * this.world.scale.y, y - ((g.rows - 1) * g.cellSize) / 2)
+    at.project(this.camera)
+    if (at.z > 1) return null
+    const rect = this.renderer.domElement.getBoundingClientRect()
+    return { x: rect.left + ((at.x + 1) / 2) * rect.width, y: rect.top + ((1 - at.y) / 2) * rect.height }
+  }
+
+  /** The view holds still while a point is dragged over the terrain. */
+  holdCamera(on: boolean) {
+    if (!this.walk) this.controls.enabled = !on
+  }
+
+  /**
    * The terrain point under a pointer, as fractional { col, row } of the mesh
    * grid, or null off the terrain. A march along the ray over the mesh's
    * current heights (dug works and all), cheap enough for every move of
@@ -1745,7 +2489,6 @@ ${OVERLAY_MIX}`)
     const raycaster = new THREE.Raycaster()
     raycaster.setFromCamera(this.pointer(event), this.camera)
     const g = this.grid
-    const positions = this.terrain.geometry.attributes.position.array as Float32Array
     const x0 = ((g.cols - 1) * g.cellSize) / 2
     const z0 = ((g.rows - 1) * g.cellSize) / 2
     const scale = this.world.scale.y
@@ -1759,14 +2502,7 @@ ${OVERLAY_MIX}`)
       const fc = (x + x0) / g.cellSize
       const fr = (z + z0) / g.cellSize
       if (fc < 0 || fr < 0 || fc > g.cols - 1 || fr > g.rows - 1) return null
-      const c = Math.min(g.cols - 2, Math.floor(fc))
-      const r = Math.min(g.rows - 2, Math.floor(fr))
-      const u = fc - c
-      const v = fr - r
-      const at = (cc: number, rr: number) => positions[(rr * g.cols + cc) * 3 + 1]
-      const top = at(c, r) + (at(c + 1, r) - at(c, r)) * u
-      const bottom = at(c, r + 1) + (at(c + 1, r + 1) - at(c, r + 1)) * u
-      return top + (bottom - top) * v
+      return this.drawnHeight(x + x0, z + z0)
     }
     const step = g.cellSize * 0.75
     const maxDistance = Math.max(this.size.width, this.size.depth) * 8
@@ -1818,19 +2554,27 @@ ${OVERLAY_MIX}`)
     )
     const raycaster = new THREE.Raycaster()
     raycaster.setFromCamera(pointer, this.camera)
-    const hit = raycaster.intersectObject(this.terrain, false)[0]
+    const hit = raycaster.intersectObject(this.terrain)[0]
     if (!hit?.uv) return null
     const g = this.grid
     return { col: Math.round(hit.uv.x * (g.cols - 1)), row: Math.round((1 - hit.uv.y) * (g.rows - 1)) }
   }
 
   /** One image; true while the scene keeps moving by itself (damped camera, walk). */
-  private frame(): boolean {
+  private frame(changed: boolean): boolean {
+    if (!changed && this.cars) {
+      this.still.pass(this.renderer, this.scene, this.camera, this.cars.group, this.contactShade)
+      return false
+    }
+    this.still.forget()
     const now = performance.now()
-    const dt = Math.min(0.1, (now - this.lastFrame) / 1000)
+    const since = now - this.lastFrame
+    const dt = Math.min(0.1, since / 1000)
     this.lastFrame = now
     this.onFrame?.()
     let moving = false
+    // The camera glides to its stop in the same time on every machine, not in the same number of images.
+    this.controls.dampingFactor = 1 - 0.95 ** ((this.wasMoving ? Math.min(1000, since) : 16) * 0.06)
     if (this.walk) {
       this.updateWalk(dt)
       moving = true
@@ -1850,28 +2594,61 @@ ${OVERLAY_MIX}`)
       } else {
         moving = this.controls.update()
       }
+      this.settleCamera()
     }
-    this.renderer.render(this.scene, this.camera)
-    return moving
+    const owed = this.plantsOn && this.living.update(this.camera, this.renderer.domElement.clientHeight, now, this.wasMoving && this.sharpness.spent)
+    const ratio = this.pixelRatio * this.sharpness.frame(moving, now, this.wasMoving ? since : null)
+    if (ratio !== this.renderer.getPixelRatio()) this.renderer.setPixelRatio(ratio)
+    this.wasMoving = moving
+    // A machine found too slow for the detailed plants also drops the contact shade.
+    if (this.quality === 'high' && detailGovernor().budget < BUDGETS[1]) this.setQuality('medium')
+    this.sky.follow(this.camera)
+    this.drawShadows()
+    if (this.contactShade) this.contactShade.render(this.renderer, this.scene, this.camera)
+    else this.renderer.render(this.scene, this.camera)
+    return moving || owed || this.sharpness.owes(now)
   }
 
   dispose() {
     this.loop.stop()
     this.controls.removeEventListener('change', this.onControlsChange)
+    this.container.removeEventListener('wheel', this.onGestureWheel, true)
+    this.container.removeEventListener('pointerdown', this.onGestureDown, true)
+    window.removeEventListener('pointerup', this.onGestureUp, true)
+    window.removeEventListener('pointercancel', this.onGestureUp, true)
     document.removeEventListener('visibilitychange', this.onVisibility)
     this.resizeObserver.disconnect()
     this.controls.dispose()
     if (this.onWheel) this.renderer.domElement.removeEventListener('wheel', this.onWheel)
     this.blocks?.geometry.dispose()
     this.setBuildings(null)
+    this.setRoads(null)
     this.stopWalk()
     this.setPlants(null)
+    this.living.dispose()
     this.setFences(null)
+    this.setStillWater(null)
+    this.setPontoons(null)
     this.setFigures(null)
+    this.setFurnishings(null)
+    this.setGhostFurnishings(null)
+    this.setRibbons(null)
     this.setGhostPlant(null)
     this.setSketch(null)
+    this.setHandles(null)
+    this.discTexture?.dispose()
     this.stars?.geometry.dispose()
+    this.contactShade?.dispose()
+    this.still.dispose()
+    this.sky.dispose()
+    this.earth.dispose()
+    this.shadeTexture.dispose()
+    this.sunLight.dispose()
+    this.fine?.mesh.geometry.dispose()
     this.terrain.geometry.dispose()
+    this.setDronePatch('whole', null)
+    this.setDronePatch('near', null)
+    this.noDrone.dispose()
     this.material.map?.dispose()
     this.material.dispose()
     this.particles.geometry.dispose()

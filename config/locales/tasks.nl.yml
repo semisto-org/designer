@@ -4,6 +4,9 @@ nl:
       task: Taak
       task_list: Takenlijst
     attributes:
+      season_step_person:
+        user: "De persoon"
+        minutes: "De uren"
       task:
         title: De titel
         notes: De notities

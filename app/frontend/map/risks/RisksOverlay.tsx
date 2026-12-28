@@ -5,7 +5,7 @@ import { useDrawingState } from '@/map/drawing/store'
 import { useEditor } from '@/map/editor/EditorContext'
 import { isPlant } from '@/map/plants/properties'
 import { usePlanting } from '@/map/plants/store'
-import { plantStrata } from '@/map/plants/strata'
+import { speciesStrata } from '@/map/plants/strata'
 import { HALO, PERIMETER_COLORS, RISK_SEVERITY_COLORS } from '@/map/risks/colors'
 import type { Perimeters } from '@/map/risks/perimeters'
 import { RISK_ICONS, risksActions, useRisks } from '@/map/risks/store'
@@ -83,7 +83,8 @@ function treeHeightAt(shapes: Shapes, feature: MapFeature, editor: Pick<ReturnTy
     return Number.isFinite(height) && height >= shapes.FALL_MIN_HEIGHT_M ? height : null
   }
   if (!isPlant(feature)) return null
-  const strata = plantStrata(feature, data)
+  // How high it grows and falls: its species' strata, as on the server.
+  const strata = speciesStrata(feature, data)
   if (!strata || !shapes.FALL_STRATA.includes(strata)) return null
   const size = sizeAtMoment(feature, growingPlant(feature, data, strata), editor.moment, editor.timeline)
   return size && size.height >= shapes.FALL_MIN_HEIGHT_M ? size.height : null
@@ -95,7 +96,7 @@ function treeHeightAt(shapes: Shapes, feature: MapFeature, editor: Pick<ReturnTy
  * - the « Périmètres de sécurité » when asked (« Risques extrêmes » panel):
  *   the circle each tree would reach if it fell, at its height on the time
  *   strip's moment, and the band around each zone at fire risk;
- * - a pictogram per risk while the panel is open or asked to stay; a click
+ * - a pictogram per risk still to look at while the panel is open or asked to stay; a click
  *   opens the panel on it.
  * The risks are read again a moment after the drawing changes.
  */
@@ -151,7 +152,7 @@ export default function RisksOverlay() {
 
   const points = useMemo<Pictos>(() => featureCollection(
     wanted && risks.data
-      ? risks.data.items.filter((item) => item.point).map((item) => ({
+      ? risks.data.items.filter((item) => item.point && !item.seen).map((item) => ({
         type: 'Feature' as const, geometry: { type: 'Point' as const, coordinates: item.point! },
         properties: { key: item.key, severity: item.severity, icon: RISK_ICONS[item.kind] },
       }))
@@ -167,8 +168,11 @@ export default function RisksOverlay() {
       pictos(map, latest.current.points)
     })
     apply()
-    map.on('styledata', apply)
-    return () => { map.off('styledata', apply) }
+    // Only what a base map change dropped: sending the same data again at
+    // every `styledata` redraws the map, which can bring the next one.
+    const reinstall = () => { if (![CORRIDORS, PERIMETERS, PICTOS].every((id) => map.getSource(id))) apply() }
+    map.on('styledata', reinstall)
+    return () => { map.off('styledata', reinstall) }
   }, [map, corridors, perimeters, points])
   useEffect(() => () => remove(map), [map])
 

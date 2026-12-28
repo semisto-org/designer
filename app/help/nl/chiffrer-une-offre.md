@@ -7,7 +7,7 @@ order: 75
 
 Ontwerp je voedselbossen voor anderen? De **offertebouwer** berekent je werk op basis van wat de kaart meet, zonder spreadsheet. Hij is voorbehouden aan wie offertes maakt: het team dat eigenaar is van de kaart, of de eigenaar ervan met een Pro- of Team-formule. Iemand die op de kaart uitgenodigd is, vaak je klant, ziet hem nooit.
 
-Open hem in de editor via het menu **Kaart ▾**, naast de naam van de kaart, en dan **Offerte**. Vanuit de projectfiche of de foto's is het het tabblad **Offerte**.
+Open hem in de editor via het menu **Kaart ▾**, linksboven, en dan **Offerte**. Vanuit de projectfiche of de foto's is het het tabblad **Offerte**.
 
 ## Wat de kaart leest
 

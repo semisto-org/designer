@@ -28,6 +28,7 @@ Interface labels are quoted in French, as they appear in the app.
 | `MAIL_FROM` | Sender, e.g. `Semisto Terranova <designer@semisto.org>`. |
 | `SMTP_ADDRESS`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD` | Sending e-mails: magic-link sign-in, invitations, comments, requests. Without them, the screen says « lien envoyé » but the delivery job fails (visible in the logs and Sentry): nobody can sign in by e-mail. |
 | `MAIL_BCC_ADDRESS` | Optional. Blind copy of every e-mail sent (invitations, comments, invoices…) except sign-in links and codes, which would let the reader sign in (`MailBccInterceptor::NO_COPY_HEADER`), to this address, e.g. `hello@semisto.org` during the beta; several addresses separated by commas. Empty or missing: no copy. Read on every delivery: removing it (and redeploying) is enough to stop the copies. |
+| `INBOUND_MAIL_DOMAIN`, `INBOUND_MAIL_BUCKET`, `INBOUND_MAIL_SNS_TOPIC_ARN`, `INBOUND_MAIL_ACCESS_KEY_ID`, `INBOUND_MAIL_SECRET_ACCESS_KEY`, `INBOUND_MAIL_REGION` | Optional. Lets a project's client answer a message of the « Avec le client » channel by replying to the e-mail (see « Answers by e-mail » below). Until the first five are all set, nothing offers it: the client answers on their page. `INBOUND_MAIL_REGION` defaults to `eu-west-1`. |
 | `SOLID_QUEUE_IN_PUMA` | Optional. By default in production, background jobs (e-mails, relief import, renewal reminders) run inside the web server, on a single machine. `false` turns them off there, to hand them to a separate `bin/jobs` process. |
 
 ### Google sign-in
@@ -126,6 +127,17 @@ Every night, the backup sends the files it does not have yet and never replaces 
 | `SEMISTO_CONTACT_EMAIL` | Shown on the site; receives drone mission orders, pay-by-invoice requests and account deletion requests (default `designer@semisto.org`). |
 | `SEMISTO_REQUESTS_EMAIL` | Receives « Passer à l'action » requests: plant orders, implementation, co-management (several addresses separated by commas; default `designer@semisto.org`). |
 
+### Answers by e-mail (the « Avec le client » channel)
+
+A client's answers go to `reply+<their key>@<INBOUND_MAIL_DOMAIN>`. Amazon SES receives them, files each raw message in a private bucket and announces it on an SNS topic, which calls `POST /webhooks/inbound_emails`. Terranova checks the signature and the topic, reads the message, puts the answer in the conversation and deletes the copy from the bucket. To set it up:
+
+1. **DNS.** Choose a subdomain used for nothing else (`reply.terranova.semisto.org`): the MX record `10 inbound-smtp.eu-west-1.amazonaws.com` sends all its mail to SES. Its parent domain, the one Terranova sends from, must already be verified in SES in the same account and region.
+2. **AWS.** Run `script/aws/inbound_mail.sh` in AWS CloudShell, signed in to that account. It creates the SNS topic, the receipt rule (spam and virus scanning on, « S3 » action with the topic, so that the notification carries the object's key), the private bucket (only that rule writes in it, everything is erased after 7 days) and an IAM user who can only read and delete there. Then it prints the variables. `SENDING_DOMAIN`, `DOMAIN`, `WEBHOOK` and `INBOUND_REGION` change its defaults for another host.
+3. **Variables.** Set them and redeploy. In Coolify, untick « Available at Buildtime »: the Dockerfile refuses a secret passed as a build argument.
+4. The script waits for Terranova to know the variables, then subscribes `/webhooks/inbound_emails` to the topic; Terranova confirms by itself, for the configured topic only. If the window was closed meanwhile, run the script again: it keeps what exists.
+
+To check: invite yourself as a client on a test map, answer the e-mail, and see the answer arrive in « Messages ».
+
 ### Map and addresses
 
 | Variable | Role |
@@ -136,8 +148,11 @@ Every night, the backup sends the files it does not have yet and never replaces 
 | `GEOCODER_FALLBACK` | `photon` (default with Nominatim) or `none`: queried when Nominatim finds nothing or does not answer (Photon forgives typos, « Fonds » for « Fond »). |
 | `GEOCODER_FALLBACK_URL` | Optional: another Photon server. |
 | `BUILDINGS_PROVIDER` | `overpass` (default) or `none`: OpenStreetMap building footprints, as volumes in the 3D view. |
+| `ROADS_PROVIDER` | `overpass` (default) or `none`: OpenStreetMap roads and tracks, drawn in the 3D view (with the simulated cars) and read by the MCP. |
 | `OVERPASS_URL` | Optional: another Overpass server (default: the public instance, responses cached for a month). |
 | `MAP_RELAY_EXTRA_HOSTS` | Optional: layer servers other than `geoservices.wallonie.be`. |
+| `TERRAIN_TILES_PROVIDER` | `terrarium` (default) or `none`: coarse elevation tiles for a territory's maquette, relayed and cached by the server. |
+| `TERRAIN_TILES_URL` | Optional: another `{z}/{x}/{y}` template of terrarium tiles (add its host to `MAP_RELAY_EXTRA_HOSTS`). |
 
 ### Plant catalogue
 
@@ -229,6 +244,23 @@ Any editor of a map imports their own orthophoto from **Couches → Vues drone �
 - **Working disk**: `AERIAL_WORK_DIR` (default `tmp/aerial` in the application). The conversion writes the original, the tiles and the archive there: plan for about **3 times the size of the largest file** (30 GB for 10 GB). On Coolify, point this variable to a volume with that much room (for example under `/rails/storage`); the folder is emptied at the end of each conversion, successful or not.
 - **Duration**: a few minutes for 1 GB, one to two hours for several GB. Each conversion step is stopped after 4 hours.
 - An abandoned upload is cleaned up after 3 days (`McpUploadPurgeJob`): the view fails with « envoi expiré ».
+
+### Detailed model of a commune (« Territoire »)
+
+« Construire la maquette détaillée » (`TerritoryModelJob`, one commune at a time on the server) reads the region's LiDAR survey from its public archives, then stores one file per commune in file storage and serves it tile by tile.
+
+- **Duration**: one to two hours the first time in Wallonia, nearly all of it spent reading the archives (they cannot be read in part); minutes for « Mettre à jour », as the commune's part of the survey is kept. A deployment stops a build: it starts again on its own, from the grids already kept.
+- **Working disk**: about 4 GB for a commune of 80 km², in the drone views' working folder (`AERIAL_WORK_DIR`), emptied at the end. Without the room, the build says it failed and the log gives the figures.
+- **Tools in the image**: `gdal-bin`, already there for the drone views.
+
+### A past storm replayed on a commune (« Territoire »)
+
+« Rejouer la pluie de juillet 2021 » (`TerritoryStormJob`, `Flood::Build`) needs the detailed model above and waits in the same line: one build at a time on the server. It reads the hourly rain and river flows, the streams, the land cover and the outlines drawn after the flood from the region's services, moves the water over the commune's survey hour by hour, and stores one file per storm.
+
+- **Programs**: `native/flood/*.c`, compiled by `native/flood/build.sh` in a `Dockerfile` step (they need `libgomp1` when they run). In development they are compiled the first time they are used (a C compiler with OpenMP).
+- **Processors**: `FLOOD_THREADS` (default 2), run at low priority so that the site stays quick. About 45 minutes for a commune of 85 km² with 4 threads, twice that with 2. Each other landscape (« Haies et mares », the plan of a regeneration team, the same with the neighbours: scenarios `planted`, `regenerated`, `neighbours`) is one more computation of the same length, asked for by hand. The plan (`Flood::Plan`) also reads the farmed plots, the soil map and the hedges from the region's services; where one of them does not answer, the computation waits and tries again. A deployment stops the computation: it starts again on its own, from the beginning. The plan of the commune alone also replays each of its small valleys by itself (`Flood::Pilots`: 13 to 16 valleys, two storms, with the works and without), about 5 minutes more with 4 threads, 10 with 2. When the way the water runs changes in the code, `Flood::Build::VERSION` goes up: results of an older version stay up, said to be out of date on the page, and a landscape is no longer compared with a storm of another version; an editor starts each again (« Recalculer »), the storm first, then its landscapes.
+- **Working disk and memory**: under 1 GB each, in the drone views' working folder (`AERIAL_WORK_DIR`), emptied at the end.
+- **Licence**: the measured series of hydrometrie.wallonie.be may be used but not passed on without the SPW's written agreement. They never leave the server: not in the pages, the MCP, the repository or the logs.
 
 ### Views placed by Semisto (drone mission)
 

@@ -62,6 +62,13 @@ module Teams
                                  .order(:created_at, :id).with_attached_photos.to_a : []
       end
 
+      # How many messages the team wrote on each request, and when last.
+      def request_messages
+        @request_messages ||= ProjectRequestMessage.where(project_request_id: requests.map(&:id)).group(:project_request_id)
+                                                   .pluck(:project_request_id, Arel.sql("COUNT(*)"), Arel.sql("MAX(created_at)"))
+                                                   .to_h { |id, count, last| [ id, { count:, last: } ] }
+      end
+
       def maps
         @maps ||= @team.maps.active.includes(:owner, :region, :lead, :crew).order(:name, :id).to_a
       end
@@ -164,13 +171,20 @@ module Teams
           id: r.id, formId: r.request_form_id, name: r.name, email: r.email, phone: r.phone, address: r.address,
           areaM2: r.area_m2, message: r.message.to_s.first(400), answers: r.answers, status: r.status,
           createdAt: r.created_at.iso8601, photos: r.photos.size,
+          messages: request_messages.dig(r.id, :count) || 0, lastMessageAt: request_messages.dig(r.id, :last)&.iso8601,
           boundary: r.boundary && RGeo::GeoJSON.encode(r.boundary),
           center: r.center && [ r.center.x, r.center.y ]
         }
       end
 
+      # The hours the season steps ask of each member, month by month.
+      def workload = @workload ||= Workload.new(@team, today: @today)
+
+      # Hours come with « Temps et dépenses » (Pro and Team).
+      def hours? = defined?(@hours) ? @hours : (@hours = projects.any? { TimeEntry.enabled_for?(_1) })
+
       # Who carries what: the projects (still followed, not yet in
-      # co-management) each member manages or works on, the active ones apart
+      # co-management) each member manages, works on or has a signed step in, the active ones apart
       # from those on hold (which no longer count), and their tasks on the
       # team's maps for the coming four weeks.
       def people
@@ -178,15 +192,18 @@ module Teams
         soon = tasks.where(due_on: ..(@today + LOAD_DAYS)).group(:assignee_id).count
         overdue = tasks.where(due_on: ...@today).group(:assignee_id).count
         followed = projects.reject { |m| m.closed? || SETTLED_PHASES.include?(m.board_phase) }
+        loads = hours? ? workload.people.index_by { _1[:userId] } : {}
         memberships.map(&:user).sort_by { |u| u.display_name.downcase }.map do |user|
-          involved = followed.select { |m| m.lead_id == user.id || m.crew.any? { |c| c.id == user.id } }
+          stepping = loads[user.id].to_h.fetch(:steps, []).reject { _1[:pencilled] }.pluck(:mapId)
+          involved = followed.select { |m| m.lead_id == user.id || m.crew.any? { |c| c.id == user.id } || stepping.include?(m.id) }
           dormant, active = involved.partition(&:on_hold?)
           person(user).merge(
             you: user.id == @user.id,
             projects: active.map(&:id),
             dormant: dormant.map(&:id),
             tasksSoon: soon.fetch(user.id, 0),
-            overdue: overdue.fetch(user.id, 0)
+            overdue: overdue.fetch(user.id, 0),
+            load: loads[user.id]&.except(:userId)&.merge(canSetHours: user.id == @user.id || @team.admin?(@user))
           )
         end
       end

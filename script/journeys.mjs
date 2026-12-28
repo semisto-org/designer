@@ -176,7 +176,10 @@ const JOURNEYS = [
         await page.waitForTimeout(3000)
       }],
       ['Planté', async (page) => {
-        await page.getByRole('button', { name: t('plant_feature.mark_planted') }).first().click()
+        // The foot of the panel asks for the date, then the same words confirm.
+        const mark = page.getByRole('button', { name: t('plant_feature.mark_planted') })
+        await mark.first().click()
+        await mark.last().click()
         await page.waitForTimeout(1500)
       }],
     ],

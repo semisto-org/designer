@@ -5,7 +5,7 @@ category: Planter
 order: 60
 ---
 
-Une fois tes plants placés et tes patches composés, Terranova fait les comptes à ta place. Le panneau **Liste de plants** dit ce qu'il faut commander et planter ; le bouton vert **Passer à l'action**, en haut de l'éditeur (dans **Plus**, en bas de l'écran, sur un téléphone), te permet de le demander à Semisto.
+Une fois tes plants placés et tes patches composés, Terranova fait les comptes à ta place. Le panneau **Liste de plants** dit ce qu'il faut commander et planter ; le panneau **Passer à l'action**, à l'étape **Planter** (dans **Plus**, en bas de l'écran, sur un téléphone), te permet de le demander à Semisto.
 
 [Ouvrir le panneau Liste de plants](action:panel/plant-list)
 
@@ -42,6 +42,8 @@ Sous la liste, **Cohérence du plan** relit ton design à la lumière de ce que 
 Touche **Pourquoi ?** pour lire l'explication. Ces vérifications reposent sur les fiches du catalogue : une valeur que la fiche ne renseigne pas n'est pas vérifiée.
 
 ## Passer à l'action avec Semisto
+
+Ce panneau s'adresse à qui conçoit son propre terrain. Il n'est pas dans les outils d'une carte couverte par une formule **Pro** ou **Team** : la mise en œuvre y revient au professionnel qui la suit.
 
 Le panneau **Passer à l'action** propose trois demandes :
 

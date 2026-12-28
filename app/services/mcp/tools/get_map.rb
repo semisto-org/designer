@@ -113,7 +113,9 @@ module Mcp
             id: view.id, name: view.name, captured_on: view.captured_on.iso8601, product: view.product,
             realignable: view.alignable?,
             realigned: (done.any? ? { count: done.size, last_at: done.last["finished_at"] || done.last["at"], shift_m: done.last["shift_m"], landmarks: done.last["pairs"].size } : nil),
-            realigning: view.pending_alignment.present? || nil
+            realigning: view.pending_alignment.present? || nil,
+            # The 3D view opens on the drone view, laid on the relief.
+            view_3d_url: ("#{map_url(map)}/relief" if map.terrain&.ready?)
           }.compact
         end
       end
@@ -225,7 +227,7 @@ module Mcp
           unread = messages.not_written_by(user)
           unread = unread.where(created_at: read..) if read
           {
-            member: true, messages: messages.count, unread: unread.count,
+            member: true, open: map.chat_open?, messages: messages.count, unread: unread.count,
             pinned: messages.where.not(location: nil).count,
             last_message_at: messages.maximum(:created_at)&.iso8601
           }
@@ -259,7 +261,7 @@ module Mcp
         # Where the person prints the design: the project dossier (sector
         # page included) and the PDF plan at scale, as one plan, a book of
         # thematic sheets or a set of framed views (plan_set), with or without
-        # the list of the numbered plants after it. The PDF is drawn in the browser: the links open it ready
+        # the list of the numbered plants after it, and the plants' field labels. The PDF is drawn in the browser: the links open it ready
         # to make.
         def exports(map)
           {
@@ -277,6 +279,10 @@ module Mcp
                   center: view.center, zone_id: view.zone_feature_id, zone_name: view.zone&.name.presence }.compact
               end
             },
+            # A6 field labels, four to an A4 sheet, to laminate and tie to each plant: number, names,
+            # strata in nature and in the project, training, uses, services, calendar and a QR code
+            # to the plant's sheet. `?ids=12,14` prints only those plants (ids from list_features).
+            plant_labels_url: "#{map_url(map)}/palette/labels",
             pdf_in_plan: Entitlements.for_map(map).pdf_export?
           }
         end
@@ -294,7 +300,7 @@ module Mcp
                 { id: step["id"], title: step["title"], shown: step["shown"], view_adjusted: step["captured"], note: (step["note"] if editor?),
                   slide: step["slide"] && { text: step["slide"]["body"], format: "markdown" },
                   pending_proposal: step["proposal"]&.slice("title", "body", "new"),
-                  panel: view["panel"], sectors: view["sectors"], moment: view["moment"], mode: view["mode"], variant_id: view["variantId"], in_3d: view["relief"].present? || nil, view_3d: view["relief"]&.slice("tab", "year", "night", "existing", "xray").presence }.compact
+                  panel: view["panel"], sectors: view["sectors"], moment: view["moment"], mode: view["mode"], variant_id: view["variantId"], in_3d: view["relief"].present? || nil, view_3d: view["relief"]&.slice("tab", "base", "year", "night", "existing", "xray").presence }.compact
               end
             }
           end

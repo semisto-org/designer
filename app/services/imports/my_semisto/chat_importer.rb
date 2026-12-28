@@ -23,9 +23,20 @@ module Imports
     #   and other bots are left out.
     # - Thread replies become ordinary messages starting with a line that
     #   says what they answer.
-    # - A line without text (a file shared in the chat) becomes a note that
-    #   the file stayed in My Semisto: the API does not expose the files of
-    #   chat lines, so there is nothing to copy.
+    # - Files: the lines API gives the file posted with a line (`attachment`)
+    #   and its voice note (`voice_note`), each with a signed download_url
+    #   valid 30 minutes. The importer downloads it (Mcp::RemoteFile: HTTPS,
+    #   public address, timeouts, size limit) and keeps it the way a file
+    #   joined in the map's discussion is kept: a MapDocument out of the
+    #   library (origin « chat »), outside the client's storage allowance,
+    #   linked on the comment. An image is a document too, shown inline like
+    #   any picture document: years of chat pictures would otherwise flood the
+    #   map's photos. A message needs text, so a file-only line reads
+    #   « 📎 name ». A file that cannot be copied (too large, no URL, download
+    #   refused) leaves the note « 📎 Fichier : name (resté dans My Semisto) ».
+    # - A line imported before files were copied, whose comment still holds
+    #   that note and no file, gets its file on a re-run: the note becomes the
+    #   file, in the same comment.
     class ChatImporter
       SOURCE = "my_semisto".freeze
       EXTERNAL_TYPE = "CampfireLine".freeze
@@ -36,11 +47,18 @@ module Imports
       Author = Data.define(:key, :name, :first_name, :email, :user) do
         def matched? = user&.persisted?
       end
-      Message = Data.define(:line, :author, :body, :created_at, :reply, :attachment)
+      Message = Data.define(:line, :author, :text, :prefix, :file, :extra_files, :created_at) do
+        def reply = prefix.present?
+        def attachment = file.present?
+      end
+      # A line imported earlier whose comment still waits for its file.
+      Repair = Data.define(:line, :comment, :file, :author)
+      Fallback = Data.define(:name, :reason)
 
       class Report
         attr_accessor :map, :project_id, :recording_id, :base_url, :confirmed, :lines, :messages, :replies,
-                      :attachments, :already, :bots, :without_email, :authors, :created, :users_created, :marked_read
+                      :attachments, :already, :bots, :without_email, :authors, :created, :users_created, :marked_read,
+                      :repairs, :fallbacks, :files_copied, :bytes_copied, :repaired
 
         def initialize(**values)
           values.each { |key, value| public_send("#{key}=", value) }
@@ -50,6 +68,21 @@ module Imports
           @created = 0
           @users_created = 0
           @marked_read = 0
+          @repairs ||= []
+          @fallbacks = []
+          @files_copied = 0
+          @bytes_copied = 0
+          @repaired = 0
+        end
+
+        # The files the run will copy (new messages and repairs) and their weight.
+        def files_to_copy
+          (messages.filter_map(&:file) + repairs.map(&:file)).select { |file| ChatImporter.copyable(file).nil? }
+        end
+
+        def planned_fallbacks
+          (messages.flat_map { |m| [ m.file, *m.extra_files ].compact } + repairs.map(&:file))
+            .filter_map { |file| (reason = ChatImporter.copyable(file)) && Fallback.new(name: ChatImporter.file_name(file), reason:) }
         end
 
         def to_s
@@ -62,6 +95,15 @@ module Imports
           out << t.(:source, url: base_url, project: project_id, recording: recording_id)
           out << t.(:counts, lines:, messages: messages.size, replies: messages.count(&:reply), attachments: messages.count(&:attachment))
           out << t.(:already, count: already) if already.positive?
+          out << t.(:repairs, count: repairs.size) if repairs.any?
+          if confirmed
+            out << t.(:files_done, count: files_copied, size: ActiveSupport::NumberHelper.number_to_human_size(bytes_copied, locale: :fr))
+            fallbacks.each { |f| out << t.(:fallback, name: f.name, reason: t.("fallback_reasons.#{f.reason}")) }
+          else
+            copy = files_to_copy
+            out << t.(:files_planned, count: copy.size, size: ActiveSupport::NumberHelper.number_to_human_size(copy.sum { _1["byte_size"].to_i }, locale: :fr))
+            planned_fallbacks.each { |f| out << t.(:fallback, name: f.name, reason: t.("fallback_reasons.#{f.reason}")) }
+          end
           out << t.(:bots, count: bots)
           out << t.(:matched_title, count: matched.size)
           matched.each { |a| out << t.(:matched, name: a.name, email: a.user.email_address, id: a.user.id) }
@@ -73,11 +115,13 @@ module Imports
           end
           if confirmed
             out << t.(:done, comments: self.created, users: users_created, reads: marked_read)
+            out << t.(:repaired, count: repaired) if repaired.positive?
           elsif messages.any?
             out << t.(:preview_title, count: [ messages.size, PREVIEW ].min)
             messages.first(PREVIEW).each do |m|
               out << t.(:preview, at: I18n.l(m.created_at, format: "%d/%m/%Y %H:%M"), name: m.author.name)
-              m.body.each_line { |line| out << "      #{line.chomp}" }
+              ChatImporter.body_for(m.text, m.prefix, m.file, copied: m.file && ChatImporter.copyable(m.file).nil?, extra: m.extra_files)
+                .each_line { |line| out << "      #{line.chomp}" }
             end
             out << t.(:next_step)
           end
@@ -125,30 +169,77 @@ module Imports
         fragment.text.gsub(/ /, " ").gsub(/[ \t]+\n/, "\n").gsub(/\n{3,}/, "\n\n").strip
       end
 
+      # nil when the file can be copied, else why not (a key of
+      # my_semisto_import.report.fallback_reasons).
+      def self.copyable(file)
+        return :no_url if file["download_url"].blank?
+        return :too_large if file["byte_size"].to_i > MapDocument::MAX_BYTES
+        nil
+      end
+
+      def self.file_name(file) = file["filename"].presence || file["name"].presence
+
+      def self.placeholder(file)
+        name = file && file_name(file)
+        name ? I18n.t("my_semisto_import.attachment", name:) : I18n.t("my_semisto_import.attachment_unnamed")
+      end
+
+      # The comment's text: the reply line, the line's own text, then the
+      # file: « 📎 name » when it is copied and the line had no text (a
+      # message needs text), the « stayed in My Semisto » note when it is not.
+      def self.body_for(text, prefix, file, copied:, extra: [])
+        parts = [ prefix.presence, text.presence ]
+        if file
+          parts << (copied ? (text.blank? ? "📎 #{file_name(file) || '…'}" : nil) : placeholder(file))
+        elsif text.blank?
+          parts << placeholder(nil)
+        end
+        parts.concat(extra.map { placeholder(_1) })
+        parts.compact.join("\n").truncate(Comment::MAX_LENGTH, omission: "…")
+      end
+
       private
         def plan(lines)
-          done = ImportRecord.where(map: @map, source: SOURCE, external_type: EXTERNAL_TYPE).pluck(:external_id).to_set
+          ledger = ImportRecord.where(map: @map, source: SOURCE, external_type: EXTERNAL_TYPE).index_by(&:external_id)
           by_id = lines.index_by { |line| line["id"] }
           lines.each do |line|
             next report.bots += 1 if bot?(line)
-            next report.already += 1 if done.include?(line["id"].to_s)
+            if (entry = ledger[line["id"].to_s])
+              report.already += 1
+              plan_repair(line, entry)
+              next
+            end
             author = author_for(line)
             next report.without_email[line["author"].to_s] = report.without_email[line["author"].to_s].to_i + 1 unless author
 
-            text, attachment = text_of(line)
+            files = files_of(line)
             parent = by_id[line["thread_parent_id"]] if line["thread_parent_id"]
-            body = parent ? "#{reply_prefix(parent)}\n#{text}" : text
-            next if body.blank?
-            report.messages << Message.new(line:, author:, body: body.truncate(Comment::MAX_LENGTH, omission: "…"),
-                                           created_at: Time.zone.parse(line["created_at"].to_s) || Time.current,
-                                           reply: parent.present?, attachment:)
+            report.messages << Message.new(line:, author:, text: self.class.html_to_text(line["body"]),
+                                           prefix: (reply_prefix(parent) if parent), file: files.first, extra_files: files.drop(1),
+                                           created_at: Time.zone.parse(line["created_at"].to_s) || Time.current)
           end
+        end
+
+        # The attachment first, then the voice note.
+        def files_of(line)
+          [ line["attachment"], line["voice_note"] ].select { |file| file.is_a?(Hash) }
+        end
+
+        # A comment imported before files were copied: still the note, no file.
+        def plan_repair(line, entry)
+          file = files_of(line).first
+          return unless file && entry.record_type == "Comment"
+          comment = Comment.find_by(id: entry.record_id)
+          return unless comment && comment.map_document_id.nil? && comment.map_photo_id.nil?
+          return unless [ self.class.placeholder(file), self.class.placeholder(nil) ].any? { comment.body.include?(_1) }
+          report.repairs << Repair.new(line:, comment:, file:, author: comment.author)
         end
 
         def write
           ActiveRecord::Base.transaction do
             Comment.importing do
               report.messages.each { |message| import(message) }
+              report.repairs.each { |repair| repair!(repair) }
             end
             mark_read
           end
@@ -160,11 +251,52 @@ module Imports
             author.user.save!
             report.users_created += 1
           end
-          comment = Comment.create!(commentable: @map, author: author.user, body: message.body,
+          document = copy(message.file, author.user, message.created_at) if message.file
+          body = self.class.body_for(message.text, message.prefix, message.file, copied: document.present?, extra: message.extra_files)
+          comment = Comment.create!(commentable: @map, author: author.user, body:, map_document: document,
                                     created_at: message.created_at, updated_at: message.created_at)
           ImportRecord.create!(map: @map, source: SOURCE, external_type: EXTERNAL_TYPE, external_id: message.line["id"].to_s,
                                record: comment, imported_at: Time.current)
           report.created += 1
+        end
+
+        # The note becomes the file, in the same comment, without touching its
+        # dates or marking it edited.
+        def repair!(repair)
+          document = copy(repair.file, repair.author, repair.comment.created_at)
+          return unless document
+          copied = "📎 #{self.class.file_name(repair.file) || '…'}"
+          body = repair.comment.body.sub(self.class.placeholder(repair.file), copied).sub(self.class.placeholder(nil), copied)
+          repair.comment.update_columns(body:, map_document_id: document.id)
+          report.repaired += 1
+        end
+
+        # Downloads one file of a line into a chat document of the map; nil
+        # (and a fallback in the report) when it cannot be copied.
+        def copy(file, uploader, at)
+          if (reason = self.class.copyable(file))
+            report.fallbacks << Fallback.new(name: self.class.file_name(file), reason:)
+            return nil
+          end
+          fetched = Mcp::RemoteFile.fetch(file["download_url"], max_bytes: MapDocument::MAX_BYTES)
+          blob = ActiveStorage::Blob.create_and_upload!(io: fetched.io, filename: self.class.file_name(file) || fetched.filename,
+                                                        content_type: file["content_type"].presence || fetched.content_type)
+          document = ActiveRecord::Base.transaction(requires_new: true) do
+            @map.all_documents.create!(uploaded_by: uploader, origin: "chat", in_library: false, skip_storage_quota: true,
+                                       file: blob, created_at: at, updated_at: at)
+          end
+          report.files_copied += 1
+          report.bytes_copied += blob.byte_size
+          document
+        rescue Mcp::RemoteFile::Error => error
+          report.fallbacks << Fallback.new(name: self.class.file_name(file), reason: error.code == "too_large" ? :too_large : :download)
+          nil
+        rescue ActiveRecord::RecordInvalid
+          blob&.purge_later
+          report.fallbacks << Fallback.new(name: self.class.file_name(file), reason: :refused)
+          nil
+        ensure
+          fetched&.io&.close!
         end
 
         # The members of the discussion have « read » up to the newest imported
@@ -203,20 +335,12 @@ module Imports
           report.authors[key] = Author.new(key:, name:, first_name: person["first_name"].presence || name.split.first, email:, user:)
         end
 
-        def text_of(line)
-          text = self.class.html_to_text(line["body"])
-          return [ text, false ] if text.present?
-          names = Array(line["attachments"] || line["files"]).filter_map { |file| (file["filename"] || file["name"]).presence if file.is_a?(Hash) }
-          note = names.any? ? names.map { |name| I18n.t("my_semisto_import.attachment", name:) }.join("\n") : I18n.t("my_semisto_import.attachment_unnamed")
-          [ note, true ]
-        end
-
         def reply_prefix(parent)
           person = @people[parent["author_id"]] || {}
           first_name = person["first_name"].presence || parent["author"].to_s.split.first.presence || "?"
           excerpt = self.class.html_to_text(parent["body"]).squish
           excerpt = "#{excerpt[0, PARENT_EXCERPT].rstrip}…" if excerpt.length > PARENT_EXCERPT
-          excerpt = I18n.t("my_semisto_import.attachment_unnamed") if excerpt.blank?
+          excerpt = self.class.placeholder(files_of(parent).first) if excerpt.blank?
           I18n.t("my_semisto_import.reply_prefix", name: first_name, excerpt:)
         end
     end

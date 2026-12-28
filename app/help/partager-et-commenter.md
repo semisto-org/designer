@@ -29,17 +29,24 @@ Quand un lecteur pose la **première question** sur un élément, le propriétai
 
 ## La discussion de la carte
 
-Chaque carte a sa **discussion en direct**, pour se parler pendant qu'on travaille, au bureau comme sur le terrain. Touche **Discussion** en haut de la carte (ou la touche **D**) pour l'afficher, et encore une fois pour la masquer : elle se range sans rien perdre, et ce qui arrive pendant ce temps s'affiche en pastille sur le bouton. Sur ordinateur, elle occupe le côté droit de la carte ; quand tu ouvres la fiche d'un élément, la fiche prend sa place et la discussion revient dès que tu la fermes.
+Avec les formules **Home, Pro et Team**, chaque carte a sa **discussion en direct**, pour se parler pendant qu'on travaille, au bureau comme sur le terrain. Touche **Discussion** en haut de la carte (ou la touche **D**) pour l'afficher, et encore une fois pour la masquer : elle se range sans rien perdre, et ce qui arrive pendant ce temps s'affiche en pastille sur le bouton. Sur ordinateur, elle occupe le côté droit de la carte ; quand tu ouvres la fiche d'un élément, la fiche prend sa place et la discussion revient dès que tu la fermes.
 
 - **Qui y est** : le propriétaire, les éditeurs et l'équipe de la carte, toujours. Un lecteur (un client, un habitant du lieu) n'y entre que si le propriétaire coche **Dans la discussion** à côté de son nom, dans **Partager** ; on peut aussi le cocher en l'invitant.
+- **Gratuit pour les invités** : c'est la formule qui couvre la carte qui compte. Une personne en formule gratuite, invitée sur une carte Home, Pro ou Team, y discute comme les autres. Sur une carte gratuite, on se parle par les commentaires des éléments ; si une formule s'arrête, ce qui a été dit reste lisible.
 - **@** mentionne quelqu'un : il reçoit un e-mail tout de suite.
 - **#** cite un élément de la carte (« #Mare du bas », « #Pommier n° 12 ») : un clic dessus le montre sur la carte.
+- **Mettre en forme** : le bouton **T** sous le champ montre gras, italique, barré, listes et citation. Au clavier, ⌘B et ⌘I (Ctrl sur Windows) ; tu peux aussi taper les signes toi-même : `**gras**`, `*italique*`, `~~barré~~`, « - » ou « 1. » en début de ligne pour une liste, « > » pour citer.
+- **Répondre dans un fil** : **Répondre**, sous un message, ouvre son fil. Les réponses s'y rangent, et la discussion garde seulement leur nombre sous le message.
+- **Message vocal** : quand rien n'est écrit, le bouton d'envoi devient un **micro**. Parle, puis envoie, ou touche la corbeille pour abandonner. Cinq minutes au plus ; l'endroit ou la photo que tu avais joint part avec. On t'écoute quand on veut, à vitesse normale, 1,5× ou 2×, et un clic sur les barres avance dans le message. On ne corrige pas un message vocal : supprime-le et recommence.
 - **Épingler un endroit** : sur le terrain, le bouton de position épingle ton message là où tu te tiens ; au bureau, la mire te laisse toucher l'endroit sur la carte. Les messages épinglés apparaissent sur la carte tant que la discussion est affichée.
 - **Joindre une photo** (éditeurs) : avec l'appareil photo, ou en la glissant depuis ton ordinateur sur la discussion, ou en la collant dans le message (une capture d'écran, par exemple). Elle rejoint aussi les photos de la carte. Elle n'épingle ton message que si elle sait où elle a été prise : son GPS, ou ton téléphone sur place ; une capture d'écran n'épingle rien.
 - **Joindre un document** (éditeurs) : le trombone joint un fichier de n'importe quel type (devis, plan, PDF, tableur…) ; tu peux aussi le glisser sur la discussion ou le coller dans le message. Il reste dans la discussion ; **Ajouter aux documents**, sous le message, le range d'un clic dans les documents de la carte. Supprimer le message supprime aussi un document resté dans la discussion.
+- **À voir sur place** (éditeurs), sous un message, en fait une chose à aller regarder dehors : elle rejoint les tâches de la carte, et le message dit **Vu sur place** une fois qu'elle est cochée.
 - Survole un bouton sous le message pour voir ce qu'il fait.
 
-Dans l'**app Terranova**, la discussion s'ouvre avec le bouton **Discussion** sous l'en-tête de la carte, et se range d'un glissement vers le bas, sans rien perdre. Sur le terrain, **Ici** épingle ton message là où tu te tiens et l'appareil photo y joint ce que tu vois ; # propose d'abord les éléments autour de toi. Sans réseau, ton message attend dans tes envois et part dès qu'il revient. Les messages épinglés apparaissent sur la carte, et la feuille du terrain montre sous **Dit ici** ceux qu'on a laissés là où tu te tiens.
+Dans l'**app Terranova**, la discussion s'ouvre avec le bouton **Discussion** sous l'en-tête de la carte, et se range d'un glissement vers le bas, sans rien perdre. **Répondre**, sous un message, ouvre son fil ; quand on a répondu depuis ta dernière lecture, un bandeau au-dessus du champ te mène aux nouvelles réponses. Sur le terrain, **Ici** épingle ton message là où tu te tiens et l'appareil photo y joint ce que tu vois ; # propose d'abord les éléments autour de toi. Le micro, à droite du champ vide, enregistre un message vocal, pratique avec les mains dans la terre. Sans réseau, ton message, écrit ou parlé, attend dans tes envois et part dès qu'il revient. Les messages épinglés apparaissent sur la carte, et la feuille du terrain montre sous **Dit ici** ceux qu'on a laissés là où tu te tiens.
+
+Avec Pro ou Team, la page [Messages](/help/messages-et-canaux) réunit les discussions de tous tes projets, et le titre de la discussion te fait passer de l'une à l'autre sans quitter la carte.
 
 ### Être prévenu des messages
 
@@ -50,6 +57,8 @@ Un message dans la discussion d'une de tes cartes te prévient de trois façons,
 - **L'e-mail** : une mention t'arrive tout de suite ; les autres messages, en **un seul e-mail dix minutes plus tard**, et seulement si tu ne les as pas lus entre-temps.
 
 Où tu es prévenu se règle une fois pour toutes tes cartes, dans **Mon compte**, section **Notifications**. Combien, carte par carte, avec la cloche de la discussion : **Tous les messages**, **Seulement quand on me mentionne**, ou **Rien**. Sur une carte d'équipe, l'équipe du projet reçoit tous les messages d'office ; les autres membres de l'équipe, seulement leurs mentions, à moins de choisir **Tous les messages**.
+
+**Ton équipe est un hub Semisto ?** Pour les cartes de cette équipe, c'est My Semisto qui te prévient, une seule fois, et tu y réponds dans sa Messagerie, à l'équipe comme au client. Pour inviter quelqu'un à parler avec l'équipe, reviens ici. L'app Terranova sur ton téléphone continue de sonner si tu l'as. La cloche d'une discussion règle les deux à la fois.
 
 Ton IA peut lire la discussion (si tu en fais partie) pour te résumer ce qui s'est dit ou relier une remarque de terrain à la carte ; elle n'y écrit pas.
 

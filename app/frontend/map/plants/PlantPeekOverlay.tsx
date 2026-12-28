@@ -1,4 +1,4 @@
-import { ChevronRight, Move, Shovel, X } from 'lucide-react'
+import { ChevronRight, Copy, Move, Shovel, X } from 'lucide-react'
 import * as maplibregl from 'maplibre-gl'
 import { useEffect, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
@@ -7,6 +7,7 @@ import { t } from '@/lib/i18n'
 import { ShortcutKey } from '@/map/drawing/ShapeEditButton'
 import { startShapeEdit } from '@/map/drawing/store'
 import { useEditor } from '@/map/editor/EditorContext'
+import { duplicateFeature } from '@/map/editor/duplicateFeature'
 import { FEATURES_SOURCE } from '@/map/layers/features'
 import { useLinkedPhotos } from '@/map/photos/linked'
 import { PhotoGallery } from '@/map/photos/PhotoGallery'
@@ -79,7 +80,15 @@ export default function PlantPeekOverlay() {
     plantPeek.close()
     startShapeEdit(feature.properties.id, 'peek')
   }
-  const card = <PlantCard feature={feature} onOpen={openDetails} onMove={move} onClose={plantPeek.close} mobile={mobile} />
+  // « Dupliquer » without opening the whole sheet: each click on the map
+  // lays a copy (species, size, training, tags, notes), until Échap.
+  const duplicate = feature.properties.status === 'active'
+    ? () => {
+      plantPeek.close()
+      void duplicateFeature(editor, feature)
+    }
+    : undefined
+  const card = <PlantCard feature={feature} onOpen={openDetails} onMove={move} onDuplicate={duplicate} onClose={plantPeek.close} mobile={mobile} />
   return mobile
     ? <ZoneCard id="plant-peek" zone="sheet" priority={PRIORITY.plantPeek}>{card}</ZoneCard>
     : <DesktopPopup lngLat={lngLat} featureId={feature.properties.id}>{card}</DesktopPopup>
@@ -123,7 +132,7 @@ function DesktopPopup({ lngLat, featureId, children }: { lngLat: [number, number
   return createPortal(children, container)
 }
 
-function PlantCard({ feature, onOpen, onMove, onClose, mobile }: { feature: MapFeature; onOpen: () => void; onMove: () => void; onClose: () => void; mobile: boolean }) {
+function PlantCard({ feature, onOpen, onMove, onDuplicate, onClose, mobile }: { feature: MapFeature; onOpen: () => void; onMove: () => void; onDuplicate?: () => void; onClose: () => void; mobile: boolean }) {
   const editor = useEditor()
   const { data } = usePlanting(editor.map.id)
   const photos = useLinkedPhotos(editor.map.id, feature.properties.id, numberProperty(feature, 'cover_photo_id'))
@@ -181,13 +190,22 @@ function PlantCard({ feature, onOpen, onMove, onClose, mobile }: { feature: MapF
             <button type="button" onClick={onOpen} className="inline-flex items-center gap-0.5 text-sm font-medium text-prune-700 hover:underline">
               {t('plant_peek.details')}<ChevronRight className="h-4 w-4" />
             </button>
-            {editor.canEdit && (
+          </div>
+          {editor.canEdit && (
+            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-loam-100 pt-2">
               <button type="button" onClick={onMove} title={t('drawing.edit.move_title')}
                 className="inline-flex items-center gap-1.5 text-sm font-medium text-loam-700 hover:text-loam-900 hover:underline">
                 <Move className="h-4 w-4" aria-hidden="true" />{t('drawing.edit.move')}<ShortcutKey />
               </button>
-            )}
-          </div>
+              {onDuplicate && (
+                // design-lint-ok: a text link beside « Déplacer », same look in the plant's card
+                <button type="button" onClick={onDuplicate} title={t('selection.duplicate.hint')}
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-loam-700 hover:text-loam-900 hover:underline">
+                  <Copy className="h-4 w-4" aria-hidden="true" />{t('selection.duplicate.action')}
+                </button>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </div>

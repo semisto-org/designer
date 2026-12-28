@@ -14,11 +14,34 @@ module Collab
     # Paths and tracks keep their width: the plan draws them as a band of their true width.
     PATH_KINDS = %w[path track].freeze
     PATH_PROPERTIES = %w[width_m surface].freeze
-    # What the published 3D stands: fences by type and height, and the
-    # silhouettes set down for scale.
+    # What the published 3D stands: fences by type and height, the pontoons
+    # (the plan draws them at their size too) and the silhouettes set down for scale.
     KIND_PROPERTIES = {
-      "fence" => %w[fence_type height_m], "paddock" => %w[fence_type height_m], "scale_figure" => %w[figure]
+      "fence" => %w[fence_type height_m], "paddock" => %w[fence_type height_m], "dead_hedge" => %w[height_m width_m], "scale_figure" => %w[figure],
+      "pontoon" => %w[width_m platform_width_m platform_length_m deck_height_m wood railing]
     }.freeze
+    # The elements relief/fixtures.ts stands in 3D: only what changes how they
+    # look, never the rest of the card (what a well holds, how many hives).
+    LOOK_PROPERTIES = {
+      "water_tank" => %w[tank_type capacity_l depth_m above_ground_m rotation_deg], "storage_pit" => %w[pit_origin capacity_l depth_m],
+      "pump" => %w[pump_power], "gutter" => %w[material width_cm], "spillway" => %w[width_m spillway_lining], "soakaway" => %w[diameter_m],
+      "river" => %w[width_m permanent], "path_existing" => %w[width_m surface], "parking" => %w[spaces surface], "gate" => %w[width_m gate_type rotation_deg],
+      "land_cover" => %w[cover], "grass_strip" => %w[cover], "lagoon" => %w[lagoon_type], "fruit_store" => %w[store_type],
+      "compost" => %w[compost_type bins rotation_deg], "poultry_house" => %w[species capacity rotation_deg], "beehive" => %w[rotation_deg],
+      "gas_tank" => %w[tank_type capacity_l rotation_deg], "infiltration_test" => %w[method], "season_sign" => %w[sign]
+    }.freeze
+    # The library's other elements drawn at their size or standing in 3D
+    # (map/drawing/footprint.ts, relief/furnishings.ts) publish the fields of
+    # their card, which only say what they look like.
+    SHAPED_KINDS = %w[steps footbridge sign nest_box perch].freeze
+
+    def self.kind_properties(kind)
+      return KIND_PROPERTIES[kind] if KIND_PROPERTIES.key?(kind)
+      return LOOK_PROPERTIES[kind] if LOOK_PROPERTIES.key?(kind)
+
+      element = MapElements.find(kind)
+      element.fields.map(&:key) if element && (element.footprint || SHAPED_KINDS.include?(kind))
+    end
 
     def initialize(map, options)
       @map = map
@@ -150,7 +173,7 @@ module Collab
         }
         properties.merge!(feature.properties.to_h.slice(*EARTHWORK_PROPERTIES)) if EARTHWORK_KINDS.include?(feature.kind)
         properties.merge!(feature.properties.to_h.slice(*PATH_PROPERTIES)) if PATH_KINDS.include?(feature.kind)
-        properties.merge!(feature.properties.to_h.slice(*KIND_PROPERTIES[feature.kind])) if KIND_PROPERTIES.key?(feature.kind)
+        properties.merge!(feature.properties.to_h.slice(*self.class.kind_properties(feature.kind)))
         properties["notes"] = feature.notes if @options["show_notes"]
         if @options["show_planned"] == true
           properties.merge!(situation(feature))

@@ -1,5 +1,6 @@
 import { Check, History, PencilLine, SlidersHorizontal, Trash2, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Button } from '@/components/ui/Button'
 import { Field, Input, Textarea } from '@/components/ui/Field'
 import { api } from '@/lib/api'
@@ -22,7 +23,7 @@ export default function UpdateReviewSection({ feature }: { feature: MapFeature }
   const id = feature.properties.id
   const { updates } = useFeatureUpdates()
   const pending = updates.find((u) => u.featureId === id)
-  const history = useHistory(id, pending?.id)
+  const history = useUpdateHistory(id, pending?.id)
 
   if (!pending && history.length === 0) return null
   return (
@@ -34,7 +35,7 @@ export default function UpdateReviewSection({ feature }: { feature: MapFeature }
 }
 
 // Reloaded when the element changes or its pending change is reviewed.
-function useHistory(featureId: number, pendingId: number | undefined) {
+export function useUpdateHistory(featureId: number, pendingId: number | undefined) {
   const editor = useEditor()
   const [entries, setEntries] = useState<FeatureUpdateHistoryEntry[]>([])
   useEffect(() => {
@@ -47,7 +48,11 @@ function useHistory(featureId: number, pendingId: number | undefined) {
   return entries
 }
 
-function PendingUpdate({ update }: { update: FeatureUpdateData }) {
+/**
+ * The change waiting for review. `actionsIn`: where its buttons go, the fixed
+ * foot of a plant's panel (null while it mounts); under the change without it.
+ */
+export function PendingUpdate({ update, actionsIn }: { update: FeatureUpdateData; actionsIn?: HTMLElement | null }) {
   const editor = useEditor()
   const [busy, setBusy] = useState(false)
   const [typed, setTyped] = useState<Record<string, string> | null>(null)
@@ -65,6 +70,59 @@ function PendingUpdate({ update }: { update: FeatureUpdateData }) {
       setBusy(false)
     }
   }
+
+  const actions = !editor.canEdit ? null : (
+    typed ? (
+      <div className="flex flex-wrap gap-2">
+        <Button
+          size="sm"
+          variant="leaf"
+          className="flex-1"
+          disabled={busy}
+          onClick={() => run(() => acceptUpdate(editor, update.id, adjustedChanges(update.changes, typed)), t('feature_updates.accepted'))}
+        >
+          <Check className="h-4 w-4" />
+          {t('feature_updates.accept_adjusted')}
+        </Button>
+        <Button size="sm" variant="ghost" disabled={busy} onClick={() => setTyped(null)}>
+          {t('feature_updates.cancel_adjust')}
+        </Button>
+      </div>
+    ) : deletion ? (
+      <div className="flex flex-wrap gap-2">
+        <Button size="sm" variant="danger" className="flex-1" disabled={busy} onClick={() => run(() => acceptUpdate(editor, update.id), t('feature_updates.deleted'))}>
+          <Trash2 className="h-4 w-4" />
+          {t('feature_updates.delete')}
+        </Button>
+        <Button size="sm" variant="secondary" disabled={busy} onClick={() => run(() => rejectUpdate(editor, update.id), t('feature_updates.kept'))}>
+          <X className="h-4 w-4" />
+          {t('feature_updates.keep')}
+        </Button>
+      </div>
+    ) : (
+      <div className="flex flex-wrap gap-2">
+        <Button size="sm" variant="leaf" className="flex-1" disabled={busy} onClick={() => run(() => acceptUpdate(editor, update.id), t('feature_updates.accepted'))}>
+          <Check className="h-4 w-4" />
+          {t('feature_updates.accept')}
+        </Button>
+        {fields.length > 0 && (
+          <Button
+            size="sm"
+            variant="secondary"
+            disabled={busy}
+            onClick={() => setTyped(Object.fromEntries(fields.map((c) => [c.field, inputValue(c)])))}
+          >
+            <SlidersHorizontal className="h-4 w-4" />
+            {t('feature_updates.adjust')}
+          </Button>
+        )}
+        <Button size="sm" variant="secondary" className="text-clay-500" disabled={busy} onClick={() => run(() => rejectUpdate(editor, update.id), t('feature_updates.rejected'))}>
+          <X className="h-4 w-4" />
+          {t('feature_updates.reject')}
+        </Button>
+      </div>
+    )
+  )
 
   return (
     <div className={deletion ? 'space-y-2 rounded-lg border border-clay-200 bg-clay-50/60 p-3' : 'space-y-2 rounded-lg border border-humus-200 bg-humus-50/60 p-3'}>
@@ -99,63 +157,12 @@ function PendingUpdate({ update }: { update: FeatureUpdateData }) {
         <span className="font-medium">{t('feature_updates.rationale')} : </span>
         <span className="whitespace-pre-line">{update.rationale}</span>
       </div>
-      {editor.canEdit && (
-        typed ? (
-          <div className="flex flex-wrap gap-2">
-            <Button
-              size="sm"
-              variant="leaf"
-              className="flex-1"
-              disabled={busy}
-              onClick={() => run(() => acceptUpdate(editor, update.id, adjustedChanges(update.changes, typed)), t('feature_updates.accepted'))}
-            >
-              <Check className="h-4 w-4" />
-              {t('feature_updates.accept_adjusted')}
-            </Button>
-            <Button size="sm" variant="ghost" disabled={busy} onClick={() => setTyped(null)}>
-              {t('feature_updates.cancel_adjust')}
-            </Button>
-          </div>
-        ) : deletion ? (
-          <div className="flex flex-wrap gap-2">
-            <Button size="sm" variant="danger" className="flex-1" disabled={busy} onClick={() => run(() => acceptUpdate(editor, update.id), t('feature_updates.deleted'))}>
-              <Trash2 className="h-4 w-4" />
-              {t('feature_updates.delete')}
-            </Button>
-            <Button size="sm" variant="secondary" disabled={busy} onClick={() => run(() => rejectUpdate(editor, update.id), t('feature_updates.kept'))}>
-              <X className="h-4 w-4" />
-              {t('feature_updates.keep')}
-            </Button>
-          </div>
-        ) : (
-          <div className="flex flex-wrap gap-2">
-            <Button size="sm" variant="leaf" className="flex-1" disabled={busy} onClick={() => run(() => acceptUpdate(editor, update.id), t('feature_updates.accepted'))}>
-              <Check className="h-4 w-4" />
-              {t('feature_updates.accept')}
-            </Button>
-            {fields.length > 0 && (
-              <Button
-                size="sm"
-                variant="secondary"
-                disabled={busy}
-                onClick={() => setTyped(Object.fromEntries(fields.map((c) => [c.field, inputValue(c)])))}
-              >
-                <SlidersHorizontal className="h-4 w-4" />
-                {t('feature_updates.adjust')}
-              </Button>
-            )}
-            <Button size="sm" variant="secondary" className="text-clay-500" disabled={busy} onClick={() => run(() => rejectUpdate(editor, update.id), t('feature_updates.rejected'))}>
-              <X className="h-4 w-4" />
-              {t('feature_updates.reject')}
-            </Button>
-          </div>
-        )
-      )}
+      {actionsIn === undefined ? actions : actionsIn && createPortal(actions, actionsIn)}
     </div>
   )
 }
 
-function HistoryList({ entries }: { entries: FeatureUpdateHistoryEntry[] }) {
+export function HistoryList({ entries }: { entries: FeatureUpdateHistoryEntry[] }) {
   return (
     <details className="rounded-lg ring-1 ring-loam-100">
       <summary className="flex cursor-pointer items-center gap-1.5 px-3 py-2 text-sm font-medium text-loam-700 hover:bg-loam-50">

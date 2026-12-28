@@ -4,6 +4,9 @@ nl:
   map_info:
     title: Informatie
     intro: Het belangrijkste om deze plek terug te vinden, er naartoe te gaan en de mensen te bereiken die het project dragen.
+    name:
+      save: Opslaan
+      saved: Nieuwe naam opgeslagen.
     place:
       title: De plek
       no_address: Nog geen adres voor deze plek.

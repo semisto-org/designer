@@ -5,7 +5,7 @@ import { useState, type FormEvent } from 'react'
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/Card'
 import { Dialog } from '@/components/ui/Dialog'
-import { Field, Input, Textarea } from '@/components/ui/Field'
+import { Field, Input, Select, Textarea } from '@/components/ui/Field'
 import { HandNote } from '@/components/ui/HandNote'
 import { IconButton } from '@/components/ui/IconButton'
 import { Pill, type PillTone } from '@/components/ui/Pill'
@@ -14,8 +14,9 @@ import { toast } from '@/components/ui/toast'
 import { api, ApiError } from '@/lib/api'
 import { tf } from '@/lib/content'
 import { formatNumber, t } from '@/lib/i18n'
+import { addDays } from '@/tasks/dates'
 import { amountInput, formatDate, formatEuros, formatHours } from './format'
-import type { BudgetItem, BudgetItemKey, BudgetStatus, ProjectBudget, ProjectInvoice } from './types'
+import type { BudgetItem, BudgetItemKey, BudgetStatus, ProjectBudget, ProjectInvoice, StepToInvoice } from './types'
 
 const ITEMS: BudgetItemKey[] = ['services', 'expenses', 'plants', 'implementation']
 const statusTone: Record<BudgetStatus, PillTone> = { not_invoiced: 'neutral', partly: 'humus', invoiced: 'leaf', over: 'clay' }
@@ -32,6 +33,8 @@ type Props = {
   mapId: number
   budget: ProjectBudget
   invoices: ProjectInvoice[]
+  /** The season steps whose amount waits for its invoice. */
+  steps: StepToInvoice[]
   today: string
   canWrite: boolean
   onChanged: () => void
@@ -43,7 +46,7 @@ type Props = {
  * what was done and what the client was already invoiced, then the invoices
  * sent from the team's own tool, recorded here with their PDF.
  */
-export function BudgetSection({ mapId, budget, invoices, today, canWrite, onChanged }: Props) {
+export function BudgetSection({ mapId, budget, invoices, steps, today, canWrite, onChanged }: Props) {
   const [adding, setAdding] = useState(false)
   const [editingBudget, setEditingBudget] = useState(false)
   const { totals } = budget
@@ -92,7 +95,7 @@ export function BudgetSection({ mapId, budget, invoices, today, canWrite, onChan
       </div>
 
       <Dialog open={adding} onClose={() => setAdding(false)} title={t('time_entries.invoices.form.new_title')} dismissOnBackdrop={false}>
-        {adding && <InvoiceForm mapId={mapId} budget={budget} today={today} onDone={() => { setAdding(false); onChanged() }} onCancel={() => setAdding(false)} />}
+        {adding && <InvoiceForm mapId={mapId} budget={budget} steps={steps} today={today} onDone={() => { setAdding(false); onChanged() }} onCancel={() => setAdding(false)} />}
       </Dialog>
       <Dialog open={editingBudget} onClose={() => setEditingBudget(false)} title={t('time_entries.budget.edit_title')} dismissOnBackdrop={false}>
         {editingBudget && <BudgetForm mapId={mapId} budget={budget} onDone={() => { setEditingBudget(false); onChanged() }} onCancel={() => setEditingBudget(false)} />}
@@ -224,19 +227,23 @@ const defaultVat = (cents: Record<BudgetItemKey, number>) =>
 
 /**
  * « Enregistrer une facture »: its number and date, its amount before VAT
- * item by item (a new one starts from what is left to invoice), the VAT as
- * written on it, paid or not, and its PDF.
+ * item by item (a new one starts from the season step it settles, else from
+ * what is left to invoice), the VAT as written on it, paid or not, and its PDF.
  */
-function InvoiceForm({ mapId, budget, today, invoice, onDone, onCancel }: { mapId: number; budget: ProjectBudget; today: string; invoice?: ProjectInvoice; onDone: () => void; onCancel: () => void }) {
-  const start = (key: BudgetItemKey) => {
+function InvoiceForm({ mapId, budget, steps = [], today, invoice, onDone, onCancel }: { mapId: number; budget: ProjectBudget; steps?: StepToInvoice[]; today: string; invoice?: ProjectInvoice; onDone: () => void; onCancel: () => void }) {
+  // The step most likely invoiced now: finished, or ending about today.
+  const [step, setStep] = useState<StepToInvoice | null>(() => (invoice ? null : steps.find((s) => s.done || s.dueOn <= addDays(today, 7)) ?? null))
+  const start = (key: BudgetItemKey, settled = step) => {
+    if (settled) return settled.items[key] ? amountInput(settled.items[key]) : ''
     if (invoice) return invoice.items[key] > 0 ? amountInput(invoice.items[key]) : ''
     const left = budget.items.find((i) => i.key === key)?.leftToInvoiceCents ?? 0
     return left > 0 ? amountInput(left) : ''
   }
+  const startAll = (settled: StepToInvoice | null) => Object.fromEntries(ITEMS.map((k) => [k, start(k, settled)])) as Record<BudgetItemKey, string>
   const [number, setNumber] = useState(invoice?.number ?? '')
   const [issuedOn, setIssuedOn] = useState(invoice?.issuedOn ?? today)
   const [paidOn, setPaidOn] = useState(invoice?.paidOn ?? '')
-  const [amounts, setAmounts] = useState<Record<BudgetItemKey, string>>(() => Object.fromEntries(ITEMS.map((k) => [k, start(k)])) as Record<BudgetItemKey, string>)
+  const [amounts, setAmounts] = useState<Record<BudgetItemKey, string>>(() => startAll(step))
   const [vat, setVat] = useState(invoice ? amountInput(invoice.vatCents) : '')
   const [vatTouched, setVatTouched] = useState(invoice != null)
   const [note, setNote] = useState(invoice?.note ?? '')
@@ -266,6 +273,7 @@ function InvoiceForm({ mapId, budget, today, invoice, onDone, onCancel }: { mapI
     body.append('invoice[note]', note)
     body.append('invoice[vat]', (vatCents / 100).toFixed(2))
     ITEMS.forEach((k) => body.append(`invoice[items][${k}]`, (cents[k] / 100).toFixed(2)))
+    if (step) body.append('invoice[season_step_id]', String(step.id))
     if (file) body.append('invoice[document]', file)
     if (removeDocument && !file) body.append('invoice[remove_document]', 'true')
     try {
@@ -295,6 +303,22 @@ function InvoiceForm({ mapId, budget, today, invoice, onDone, onCancel }: { mapI
           <Input type="date" value={paidOn} onChange={(e) => setPaidOn(e.target.value)} />
         </Field>
       </div>
+
+      {steps.length > 0 && (
+        <Field label={t('time_entries.invoices.form.step')} hint={tf('time_entries.invoices.form.step_hint')}>
+          <Select
+            value={step ? String(step.id) : ''}
+            onChange={(e) => {
+              const next = steps.find((s) => String(s.id) === e.target.value) ?? null
+              setStep(next)
+              setAmounts(startAll(next))
+            }}
+          >
+            <option value="">{t('time_entries.invoices.form.step_none')}</option>
+            {steps.map((s) => <option key={s.id} value={s.id}>{t('time_entries.invoices.form.step_option', { title: s.title, date: formatDate(s.dueOn), amount: formatEuros(s.amountCents, true) })}</option>)}
+          </Select>
+        </Field>
+      )}
 
       <fieldset>
         <legend className="text-sm font-medium text-loam-800">{t('time_entries.invoices.form.items')}</legend>

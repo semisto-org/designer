@@ -26,7 +26,11 @@ module Maps
         landcoverClasses: @map.region.setting(:relief, :landcover_classes) || {},
         soilModel: soil_model,
         buildingsUrl: terrain&.ready? && Relief::BuildingsAround.available?(@map) ? buildings_map_relief_path(@map, v: terrain.version) : nil,
-        canEdit: @map.editable_by?(Current.user)
+        roadsUrl: terrain&.ready? && Relief::RoadsAround.available? ? roads_map_relief_path(@map, v: terrain.version) : nil,
+        # The plan that covers the map, for the elements' sheets opened over the 3D.
+        mapEntitlements: Entitlements.for_map(@map).as_json,
+        canEdit: @map.editable_by?(Current.user),
+        aerialViews: @map.aerial_views.ready.newest_first.map { _1.as_inertia(archive_url: archive_map_aerial_view_path(@map, _1)) }
       }
     end
 
@@ -45,6 +49,16 @@ module Maps
     # answers an empty list: the relief stays usable without them.
     def buildings
       answer = Relief::BuildingsAround.new(@map).call
+      return head :not_found unless answer
+
+      response.set_header("Cache-Control", "private, max-age=86400") if answer[:available]
+      render json: answer
+    end
+
+    # The roads over the terrain's extent, drawn on the relief with a few
+    # simulated cars (Relief::RoadsAround).
+    def roads
+      answer = Relief::RoadsAround.new(@map).call
       return head :not_found unless answer
 
       response.set_header("Cache-Control", "private, max-age=86400") if answer[:available]

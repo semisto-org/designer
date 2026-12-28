@@ -717,6 +717,33 @@ fr:
               item: *analysis_factor
             notes:
               label: "Précisions"
+            objectives:
+              label: "Objectifs pour mesurer la réussite"
+              hint: "Un à trois objectifs SMART suffisent : précis, mesurable, atteignable, utile au projet et daté. Choisis une mesure qu'on peut refaire sur place : compter, peser, creuser, photographier du même endroit."
+              add: "Ajouter un objectif"
+              remove: "Retirer cet objectif"
+              item:
+                name:
+                  label: "Ce qui aura changé"
+                outcome:
+                  label: "Où on en est"
+                  options:
+                    ongoing: "En cours"
+                    reached: "Atteint"
+                    partly: "Atteint en partie"
+                    missed: "Pas atteint"
+                measure:
+                  label: "Mesurable : comment on le vérifie, et le point de départ"
+                  placeholder: "Vers de terre dans une bêchée : 4 aujourd'hui, 10 visés"
+                means:
+                  label: "Atteignable : grâce à quoi"
+                  placeholder: "Paillage chaque automne, deux demi-journées en famille"
+                reason:
+                  label: "Utile : à quel besoin il répond"
+                  placeholder: "Un sol qui se régénère"
+                due:
+                  label: "Daté : pour quand"
+                  placeholder: "Printemps 2029"
 
     # ----- Passer à l'action (requests to Semisto) -----
     # The private link to the project sheet (editors), and the form it opens

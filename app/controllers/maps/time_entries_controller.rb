@@ -42,6 +42,7 @@ module Maps
         expenseSummary: ProjectExpense::Summary.new(@map, expenses:).as_json,
         expenseCatalog: expense_catalog,
         budget: ProjectBudget.new(@map, invoices:, expenses:, entries:).as_json,
+        stepsToInvoice: SeasonSteps::Invoicing.new(@map).steps_json,
         invoices: invoices.reverse.map { invoice_json(_1) },
         sharedWithClient: @map.time_shared_with_client,
         hasViewers: @map.memberships.where(role: "viewer").exists? || @map.invitations.where(role: "viewer", accepted_at: nil).exists?

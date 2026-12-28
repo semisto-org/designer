@@ -22,6 +22,7 @@ module Mcp
             version_note: document.version_note,
             pending_versions: document.pending_versions_count.nonzero?,
             uploaded_by: document.uploaded_by&.display_name || (document.project_sheet_link_id && t("notes.project_link_author")),
+            text_edited_by: document.content_edited_by&.display_name, text_edited_at: document.content_edited_at&.iso8601,
             created_at: document.created_at.iso8601, updated_at: document.updated_at.iso8601,
             link: document.share_path && "#{origin}#{document.share_path}",
             public_link: document.public_path && "#{origin}#{document.public_path}"
@@ -32,7 +33,7 @@ module Mcp
         # discussion (not in the library), for the discussion's members.
         def find_document!(map, id, discussion: false)
           scope = discussion && map.chat_member?(user) ? map.all_documents : map.documents
-          scope.includes(:uploaded_by, file_attachment: :blob).find_by(id:) or
+          scope.includes(:uploaded_by, :content_edited_by, file_attachment: :blob).find_by(id:) or
             raise ToolError, t("errors.document_not_found", id:)
         end
 

@@ -9,7 +9,7 @@ Ton jardin-forêt doit-il nourrir la famille, compléter un revenu, accueillir d
 
 ## Ouvrir le tableau
 
-Dans l'éditeur, ouvre le menu **Carte ▾**, à côté du nom de la carte, puis **Finances**. Depuis la fiche projet, la palette ou les photos, c'est l'onglet **Finances**. La page montre les chiffres clés du plan (**Investissement total**, **Année d'équilibre**, **Besoin de financement**, **Trésorerie après 20 ans**) et les points à compléter.
+Dans l'éditeur, ouvre le menu **Carte ▾**, en haut à gauche, puis **Finances**. Depuis la fiche projet, la palette ou les photos, c'est l'onglet **Finances**. La page montre les chiffres clés du plan (**Investissement total**, **Année d'équilibre**, **Besoin de financement**, **Trésorerie après 20 ans**) et les points à compléter.
 
 Le premier plan est **pré-rempli** avec la surface de ta carte et une ligne par plante de la carte, avec sa quantité. Il est enregistré dès ta première modification ; ensuite, tout s'enregistre au fil de l'eau.
 

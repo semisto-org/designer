@@ -38,6 +38,14 @@ class Wind::ShelterTest < ActiveSupport::TestCase
     assert_nil east[:shelter], "a hedge to the west does not stop the bise"
   end
 
+  test "a dead hedge shelters from the day it is laid, over ten times its low height" do
+    sector("wind", 225, 315)
+    hedge = hedge_west_of_tree(10)
+    hedge.update!(kind: "dead_hedge")
+    shelter = Wind::Shelter.new(@map, climate: {}).for(@tree)[:winds].sole[:shelter]
+    assert_equal [ "dead_hedge", 1.2 ], shelter.values_at(:kind, :height_m)
+  end
+
   test "beyond its reach, or with the default height, the hedge no longer counts" do
     sector("wind", 225, 315)
     hedge_west_of_tree(35) # a hedge is 3 m high by default: 30 m of shelter

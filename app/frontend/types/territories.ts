@@ -144,7 +144,160 @@ export type TerritoryShowProps = {
   relief: TerritoryReliefState
   verification: VerificationCounts
   summary: NotebookSummary
+  /** The relief of the « maquette » (Providers::TerrainTiles), null when off. */
+  modelTerrain: ModelTerrain | null
+  detailedModel: DetailedModel | null
+  storms: Storm[]
 }
+
+/** Elevation tiles relayed by the server, for MapLibre's 3D terrain. */
+export type ModelTerrain = { tiles: string; encoding: 'terrarium' | 'mapbox'; maxZoom: number; attribution: string; canopy: ModelCanopy | null }
+/** Heights of the trees as grey tiles, one level per metre. */
+export type ModelCanopy = { tiles: string; minZoom: number; maxZoom: number; attribution: string }
+
+/** The commune's own detailed model (Maquette::Status): `tiles` once built, even while it is being updated. */
+export type DetailedModel = {
+  status: 'none' | 'queued' | 'waiting' | 'running' | 'interrupted' | 'failed' | 'ready'
+  step?: 'survey' | 'photos' | 'ground' | 'buildings' | 'trees'
+  progress?: number
+  tiles?: string
+  /** The commune's middle height, metres. */
+  level?: number
+  attribution?: string
+  built_at?: string
+  buildings?: number
+  measured?: number
+  trees?: number
+}
+
+/** A past storm replayed on the commune's land (Flood::Status): `sheets` once worked out. */
+export type Storm = StormWater & {
+  storm: string
+  /** Whether the detailed model it runs on is there. */
+  ready: boolean
+  /** Who helps a commune with it there (the region's settings): its key in the texts, and its page. */
+  partners?: { key: string; url: string }[]
+  /** The same rain on other landscapes (Flood::Works), once the storm is there. */
+} & Partial<Record<Planting, StormWorks>>
+/** With hedges and ponds; the plan of a team that brings landscapes back to life; the same with the neighbours. */
+export type Planting = 'planted' | 'regenerated' | 'neighbours'
+export type StormWorks = StormWater & {
+  /** What grows there, as the maquette's tiles of trees. */
+  plants?: string
+  /** What goes where (Flood::Plan#drawing): the address of a GeoJSON file. */
+  drawing?: string
+  /** What it changes to the highest water, place by place (Flood::Change): the address of its sheet, and its figures. */
+  changes?: string
+  change?: StormChange
+  works?: { hedge_m: number; hedge_m3: number; ponds: number; pond_m3: number; farm_ha: number } & Partial<PlanFigures>
+  /** What it takes off the highest flow at each river gauge: 0.2 is a fifth. */
+  less?: { name: string; river: string | null; km2: number; less: number }[]
+  /** The same of how high the water stands in the small valleys, on average, and of the streets and houses it reaches. */
+  less_valleys?: number
+  less_built?: number
+  less_ha?: number
+  /** Where to start; a plan worked out before they were thought of has none. */
+  pilots?: { summer_mm: number; valleys: PilotValley[] }
+}
+/** A small valley where a first team could start (Flood::Pilots); they come in the order the figures suggest. */
+export type PilotValley = {
+  /** Its number on the drawing, which its address keeps. */
+  valley: number
+  /** Its middle, and where its water leaves. */
+  lng: number; lat: number; outlet: [number, number]
+  km2: number
+  /** The share of it in the commune. */
+  inside: number
+  place?: string; stream?: string
+  farm_ha: number; fields: number
+  works: Pick<PlanFigures, 'basins' | 'basin_m3' | 'bank_ha' | 'way_ha' | 'garden_ha' | 'forest_ha' | 'orchard_ha' | 'link_ha' | 'edge_ha' | 'row_m'> & { alley_ha: number; ponds: number; pond_m3: number; hedge_m: number }
+  /** The storm of the plan, and a summer one on drier ground, on this valley's own water alone. */
+  storm: PilotEffect; summer: PilotEffect
+}
+/** What its works change: the share off the highest flow where its water leaves; the houses the water comes to, without and with them. */
+export type PilotEffect = { less_peak?: number; houses?: number; houses_with?: number; houses_lower?: number; houses_higher?: number }
+/**
+ * The highest water with the works against the one without, on the commune
+ * alone: hectares, and the houses with 10 cm of water or more beside them.
+ */
+export type StormChange = {
+  before_ha: number; after_ha: number; lower_ha: number; freed_ha: number; higher_ha: number
+  /** Hectares where more water is let in on purpose. */
+  let_in_ha: number
+  /** The share of the land under water before whose water mostly fell farther than the works go. */
+  farther: number
+  houses: number; houses_with: number; houses_lower: number; houses_higher: number
+  /** Where houses stand that the water comes to less, or more; and all those it came to. */
+  places: ChangedPlace[]; higher: ChangedPlace[]; hit?: ChangedPlace[]
+}
+/** `freed`: how many of its houses the water no longer comes to; `cm`: how much higher it stands, on average (lower: under 0). */
+export type ChangedPlace = { lng: number; lat: number; houses: number; freed: number; cm: number; place?: string }
+/** The works of the plan (native/flood/plan.c), as the page and the legend name them. */
+export type PlanKind = 'basin' | 'wet' | 'way' | 'pond' | 'hedge' | 'row' | 'alley' | 'link' | 'edge' | 'orchard' | 'forest' | 'garden' | 'town' | 'soils'
+/** What the plan makes of the commune, in all (Flood::Plan#lay). */
+export type PlanFigures = {
+  basins: number; basin_m3: number
+  /** Hectares given back to the brooks, and metres of brooks with dead wood. */
+  bank_ha: number; brook_m: number
+  way_ha: number; garden_ha: number; forest_ha: number; orchard_ha: number
+  /** Fields planted in rows, trees and soft fruit; a plan laid before they were thought of has none. */
+  alley_ha?: number
+  /** Woods joined two by two, hectares of the strips between them and of the edges. */
+  links: number; link_ha: number; edge_ha: number
+  row_m: number
+  town_ha: number; town_m3: number
+  /** The share of the farmland with a tenth of homes for wild life around it, and the largest network of them: before, after. */
+  homes_share: [number, number]; network_ha: [number, number]
+  /** How many times more living soils drink, and can hold. */
+  soils: { rate: number; storage: number }
+  /** People fed by each kind of field, at what each should eat. */
+  food: Partial<Record<'garden' | 'orchard' | 'forest' | 'alley_nuts' | 'alley_fruit', { kg_ha: number; kg_person: number; people: number }>>
+  food_sources: string
+  visits: PlanPlace[]
+  /** Of what is under water at the highest, the part where it is let in on purpose. */
+  welcome_ha: number
+  /** With the neighbours: all the land it was done on. */
+  around_km2: number
+}
+/** One work, somewhere: what is known of it there. */
+export type PlanPlace = PlanSpot & { lng: number; lat: number }
+export type PlanSpot = {
+  kind: PlanKind
+  ha?: number; slope?: number; away_m?: number; drained_ha?: number
+  km2?: number; m3?: number; high_m?: number; long_m?: number; houses?: number
+  /** What people call the place, and the stream it lies by. */
+  place?: string; stream?: string
+}
+/** The water of one storm, as worked out. */
+export type StormWater = {
+  status: DetailedModel['status']
+  step?: 'land' | 'weather' | 'water' | 'valleys' | 'sheets'
+  progress?: number
+  sheets?: string
+  place?: SheetPlace
+  built_at?: string
+  /** Worked out before the water was made to run otherwise: to be worked out again. */
+  outdated?: boolean
+  /** The first hour, and how many follow. */
+  from?: string
+  hours?: number
+  /** Hectares of the commune under water, hour by hour, and at the highest. */
+  flooded_ha?: number[]
+  most?: number
+  /** The share of the commune the survey covers. */
+  surveyed_share?: number
+  check?: {
+    seen_ha: number
+    found_share: number | null
+    /** Ours against what each river gauge measured: 1 is the same. */
+    gauges: { name: string; river: string | null; km2: number; peak: number; volume: number; late: number; whole: boolean }[]
+  }
+  /** Places flooded here and drawn by nobody then. */
+  to_ask?: { lng: number; lat: number; ha: number }[]
+  attribution?: string
+}
+/** Where a storm's sheets lie in the world's square, from 0 to 1, and their size in points. */
+export type SheetPlace = { x: number; y: number; width: number; height: number; cols: number; rows: number }
 
 export type VerificationCounts = { waiting: number; toVisit: number; unassigned: number; confirmed: number; seen: number; desk: number }
 

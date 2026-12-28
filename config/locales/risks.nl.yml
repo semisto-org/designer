@@ -10,11 +10,21 @@ nl:
       chill: Te zachte winters
     panel:
       title: Extreme risico's
-      intro: "Wat vuur, vorst, wind, hevige regen, een elektriciteitslijn of een omvallende boom deze plek zouden kunnen aandoen, gelezen uit wat getekend is. Elk risico zegt waar je moet gaan kijken en wat te doen."
+      intro: "Wat vuur, vorst, wind, hevige regen, een elektriciteitslijn of een omvallende boom deze plek zouden kunnen aandoen, gelezen uit wat getekend is. Overloop ze wanneer je wilt: elk risico zegt waar je moet gaan kijken en wat te doen, en je vinkt af wat je gezien hebt."
       todo: "Wat te doen:"
       show: Toon het me
+      seen: Gezien
+      seen_by: "Gezien op %{date} door %{name}"
+      seen_on: "Gezien op %{date}"
+      unsee: Opnieuw bekijken
+      seen_error: "Dat is niet opgeslagen. Controleer je verbinding en probeer opnieuw."
+      seen_title: Al gezien
+      to_look_at:
+        zero: Je hebt alles bekeken.
+        one: "%{count} risico om te gaan bekijken"
+        other: "%{count} risico's om te gaan bekijken"
       show_on_map: Pictogrammen op de kaart
-      show_on_map_hint: "Een pictogram per risico, ook met het paneel dicht. Tik erop om het risico te lezen."
+      show_on_map_hint: "Een pictogram per risico om te bekijken, ook met het paneel dicht. Tik erop om het risico te lezen."
       perimeters: Veiligheidszones
       perimeters_hint: "De cirkel die elke boom zou bereiken als hij omvalt, op zijn hoogte op het gekozen moment van de tijdlijn, en de strook die vrij moet blijven rond zones met brandgevaar."
       networks_hidden: "Elektriciteitslijnen worden gelezen als de laag Netwerken getoond wordt."
@@ -104,16 +114,3 @@ nl:
           other: "%{name}: te koele zomers sinds %{count} jaar"
         why: "Hij heeft %{need} graaddagen (basis 10 °C) nodig om te rijpen; %{year} gaf er maar %{value}, en %{short} van de laatste %{of} jaren kwamen tekort."
         todo: "Plant hem op de warmste plek (tegen een zuidmuur) of kies een vroegere variëteit."
-    watch:
-      title:
-        one: "Een nieuw risico op « %{map} »"
-        other: "%{count} nieuwe risico’s op « %{map} »"
-  risk_mailer:
-    new_risks:
-      subject:
-        one: "Een nieuw risico op « %{map} »"
-        other: "%{count} nieuwe risico’s op « %{map} »"
-      intro: "Wat er op « %{map} » veranderde, brengt een risico aan het licht om te bekijken:"
-      todo: "Wat te doen:"
-      button: Bekijk de risico’s van de kaart
-      footer: "Je krijgt dit bericht omdat je de ontwerper van deze kaart bent. Terranova leest de risico’s elke nacht opnieuw als de tekening veranderde."

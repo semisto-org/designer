@@ -53,8 +53,8 @@ export function appliesToCatchment(feature: MapFeature): boolean {
   return CATCHMENT_KINDS.includes(feature.properties.kind) && feature.properties.status !== 'rejected'
 }
 
-/** Water elements: what they are for, when to use them, an example (map/drawing/ElementGuide). */
-export const appliesToElementGuide = (feature: MapFeature) => feature.properties.layer === 'water' && feature.properties.status !== 'rejected'
+/** What an element is for, when to use it, an example (map/drawing/ElementGuide, which shows nothing without a guide). */
+export const appliesToElementGuide = (feature: MapFeature) => elementFor(feature.properties.kind) != null && feature.properties.status !== 'rejected'
 
 /** Ponds, basins, wetlands and dry ponds drawn as an outline: where they overflow. */
 export const appliesToOverflow = (feature: MapFeature) =>
@@ -102,3 +102,6 @@ export function appliesToTracing(feature: MapFeature): boolean {
 
 // Risks (« Risques extrêmes »): any element of the drawing may be named by one; trees also show their fall circle.
 export const appliesToRisks = (feature: MapFeature) => feature.properties.status === 'active' && !['notes', 'drawings'].includes(String(feature.properties.layer))
+
+/** A saved distance: its elevation profile. */
+export const appliesToMeasureProfile = (feature: MapFeature) => feature.properties.kind === 'measure' && feature.geometry.type === 'LineString'

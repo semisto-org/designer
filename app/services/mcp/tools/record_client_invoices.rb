@@ -27,7 +27,8 @@ module Mcp
                   properties: ProjectInvoice::ITEMS.index_with { { type: "number", minimum: 0, maximum: ProjectInvoice::MAX_CENTS / 100 } }
                 },
                 vat_eur: { type: "number", minimum: 0, maximum: ProjectInvoice::MAX_CENTS / 100, description: :invoice_vat },
-                note: { type: "string", maxLength: 1_000, description: :invoice_note }
+                note: { type: "string", maxLength: 1_000, description: :invoice_note },
+                season_step_id: { type: "integer", minimum: 1, description: :invoice_season_step }
               }
             }
           }
@@ -43,8 +44,11 @@ module Mcp
           line = line.to_h.deep_transform_keys(&:to_s)
           map = find_map!(line["map_id"])
           raise ToolError, t("errors.invoice_not_allowed") unless ProjectInvoice.writable_by?(map, user)
+          step_id = line["season_step_id"]
+          raise ToolError, t("errors.step_not_to_invoice", id: step_id) if step_id && !map.tasks.to_invoice.exists?(id: step_id)
           invoice = map.project_invoices.new(attributes(line))
           if invoice.save
+            SeasonSteps::Invoicing.settle(map, step_id, invoice)
             created << invoice
           else
             rejected << { index:, error: invoice.errors.full_messages.to_sentence }

@@ -25,6 +25,7 @@ module Mcp
       def perform(map_id:, kind:, title:, why:, todo: nil, feature_ids: [], point: nil)
         map = find_map!(map_id)
         raise ToolError, t("errors.discussion_closed") unless map.chat_member?(user)
+        raise ToolError, t("errors.discussion_plan") unless map.chat_open?
         require_write!(map, role: false)
 
         body = [

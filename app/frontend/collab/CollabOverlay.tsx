@@ -104,8 +104,12 @@ export default function CollabOverlay() {
     } else if (type === 'Map' && editor.map.chat) {
       // The map's own discussion (a digest or a mention e-mail).
       chatActions.focus(Number(window.location.hash.replace('#comment-', '')) || null)
+      // Coming from « Messages »: the spot that message is pinned to.
+      const at = url.searchParams.get('at')?.split(',').map(Number)
+      if (at?.length === 2 && at.every(Number.isFinite)) instance.easeTo({ center: at as [number, number], zoom: 18, duration: 0 })
     }
     url.searchParams.delete('discussion')
+    url.searchParams.delete('at')
     window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])

@@ -7,13 +7,23 @@ order: 61
 
 Le design ne s'arrête pas à la plantation : c'est là que le jardin commence à te répondre. Terranova t'aide à boucler la boucle **planté, puis observé** : chaque plant mis en terre peut recevoir ses observations, saison après saison.
 
+## Le panneau d'une plante
+
+Touche un plant sur la carte, puis ouvre-le : son panneau prend toute la hauteur, à droite. Trois onglets, une question chacun.
+
+- **Suivi** : comment va-t-il ? Ce qu'il y a à voir dehors ce mois-ci, son journal, son année (fleurs, taille, récolte), ses récoltes, ses tâches, ses photos et la discussion.
+- **Sa place** : est-il au bon endroit ? Sa lumière, sa taille à côté d'une personne, le vent, ses voisins, ce qu'il toucherait en tombant, son rôle dans le jardin.
+- **Fiche** : que sait-on de lui ? Espèce, variété, conduite, greffe, numéro, date de plantation, notes, étiquettes. Touche une ligne pour la changer ; ce qui n'est pas encore rempli attend dans les boutons **+**.
+
+Le bouton du bas change avec la vie du plant : **Marquer comme planté** tant qu'il est en projet, **Noter ce que je vois** une fois en terre. Les flèches autour de son numéro mènent au plant suivant, sans quitter l'onglet : pratique pour passer un rang en revue. Déplacer, dupliquer et supprimer sont sous **…**. Sur téléphone, la petite flèche en haut agrandit le panneau.
+
 ## Marquer un plant comme planté
 
-1. Sur la carte, sélectionne un plant placé depuis la palette.
-2. Dans sa fiche, section **Plante**, vérifie l'espèce affichée. S'il n'en a pas, choisis-la sous **Choisir l'espèce**, parmi les espèces de la palette : un plant sans espèce ne peut pas être marqué planté.
-3. Indique la **Date de plantation**, puis touche **Marquer comme planté**.
+1. Sur la carte, ouvre un plant placé depuis la palette.
+2. S'il n'a pas encore d'espèce, l'onglet **Fiche** demande **Qui est-ce ?** : choisis-la dans ta palette, cherche-la dans le catalogue ou identifie-la par photo. Un plant sans espèce ne peut pas être marqué planté.
+3. En bas du panneau, touche **Marquer comme planté**, puis donne la date. Pour un vieil arbre, **Date approximative** ne retient que l'année et **Date inconnue** suffit.
 
-La fiche affiche alors « Planté le … ». Une erreur ? **Annuler** retire la date.
+Une erreur ? Dans **Fiche**, touche la ligne **Date**, puis **Pas encore en terre, finalement**.
 
 Un arbre planté avant ton arrivée, dont personne ne connaît l'année ? Touche plutôt **Déjà en terre, date inconnue** : il compte comme planté, et la vue 3D le montre déjà adulte. Si tu ne connais que l'année, tape-la dans la vue **Plant par plant** de la [palette végétale](/help/la-palette-vegetale-en-tableau). Dans la [liste de plants](/help/la-liste-de-plants-et-la-commande), le nombre de plants plantés se met à jour.
 
@@ -84,30 +94,43 @@ La touche ne touche jamais ce qui est déjà sur le terrain : un plant en terre 
 
 ## Une grimpante et son support
 
-Une grimpante (kiwi, vigne, houblon, clématite…) a besoin de quelque chose pour monter. Sur sa fiche, la section « Grimpe sur » propose ce qui se trouve à moins de 6 m : un support, un arbre, un bâtiment, un mur ou une clôture. Choisis celui qu'elle prendra.
+Une grimpante (kiwi, vigne, houblon, clématite…) a besoin de quelque chose pour monter. Dans l'onglet **Sa place**, « Grimpe sur » propose ce qui se trouve à moins de 6 m : un support, un arbre, un bâtiment, un mur ou une clôture. Choisis celui qu'elle prendra.
 
 Si rien ne convient, « Dessiner son support » trace un **Support de grimpante** d'un trait : grillage à béton, treillage, fils tendus. Pour une pergola, un poteau ou une arche, prends l'élément « Support de grimpante » dans les structures. Sa hauteur compte : la vue 3D fait monter la grimpante jusque-là, ou jusqu'aux deux tiers environ d'un arbre.
 
 Une grimpante qui ne grimpe sur rien est signalée dans les alertes de la palette. Avant de construire, va voir sur place ce qui peut déjà la porter : un vieux tronc, un mur exposé au sud.
 
+## Un arbre tenu par la taille : trogne, cépée ou palissé
+
+Un arbre que tu tailles ne prend jamais la place qu'il prendrait en liberté. Dans l'onglet **Fiche**, choisis sa **Conduite** : en trogne, en cépée, coupé chaque année ou **palissé**, à plat le long de fils ou d'un mur.
+
+Sous la conduite, **Tenu par la taille** reçoit la hauteur et la largeur que tu lui laisses d'une coupe à l'autre. La couronne sur le plan, l'ombre et la 3D s'arrêtent là, à toutes les années de la frise. Laisse vide pour garder la taille habituelle de cette conduite.
+
+Une trogne change aussi de strate : tenue vers 5 m sur sa tête, elle passe de la **canopée** à la **sous-canopée**. Une cépée, qui repart du pied, rejoint les **arbustes**. Sa couleur sur la carte, la légende, **Calques** et la liste du plan suivent ; sa croissance reste celle de son espèce.
+
+Un palissé est dessiné comme une bande étroite. Il prend tout seul la direction du mur, de la clôture ou du support le plus proche, à moins de 5 m. Pour en changer, écris la **Direction des fils** : 0 du nord au sud, 90 d'est en ouest.
+
+Avant de choisir un mur pour un poirier, va le voir un jour de soleil : à quelle heure s'éclaire-t-il, et jusqu'à quand ?
+
 ## Tenir le journal du plant
 
-Une fois le plant marqué, la section **Journal du plant** apparaît dans sa fiche. Chaque note s'ajoute aux précédentes sans les effacer : c'est l'histoire de ce plant, année après année.
+Une fois le plant marqué, son **Journal** s'ouvre dans l'onglet **Suivi**. Chaque note s'ajoute aux précédentes sans les effacer : c'est l'histoire de ce plant, année après année.
 
-1. Touche **Ajouter au journal**.
-2. Choisis la **Date**, entre la plantation et aujourd'hui.
-3. Choisis **Ce que tu notes** : **Reprise**, **Floraison**, **Taille**, **Casse ou dégât**, **Maladie ou ravageur**, **Intervention** (protection, tuteur, paillage, arrosage, greffe…) ou **Autre**.
-4. Pour une **Reprise**, indique **Repris**, **En difficulté** ou **Mort**. Pour les autres notes, c'est facultatif.
-5. Si tu le souhaites, note la **Vigueur**, de 1 (**Chétif**) à 5 (**Vigoureux**), une **Note** et une **Photo** (JPEG, PNG, WebP ou HEIC, 15 Mo au plus).
-6. Touche **Enregistrer**.
+1. En bas du panneau, touche **Noter ce que je vois**.
+2. Dis **comment il va**, si tu peux le dire : **Va bien**, **En difficulté** ou **Mort**, et sa vigueur, de 1 (chétif) à 5 (vigoureux).
+3. Dis de quoi parle ta note : **Floraison**, **Taille faite**, **Casse, dégât**, **Maladie, ravageur**, **Soin** (protection, tuteur, paillage, arrosage, greffe…) ou **Autre**.
+4. Écris ce que tu as vu, ajoute une **Photo** (JPEG, PNG, WebP ou HEIC, 15 Mo au plus) et change la date si c'était un autre jour.
+5. Touche **Enregistrer**.
 
-Les notes s'alignent par date, avec le nom de la personne qui les a écrites. La dernière reprise notée dit l'état du plant. La corbeille à côté d'une note la supprime. Les fruits vus et cueillis vont dans les [récoltes](/help/suivre-ses-recoltes), juste au-dessus.
+Rien n'est obligatoire : une photo seule, ou « Va bien », est déjà une note.
+
+Les notes s'alignent par date, avec le nom de la personne qui les a écrites. Le dernier état noté s'affiche en tête du panneau. La corbeille à côté d'une note la supprime. Les fruits vus et cueillis vont dans les [récoltes](/help/suivre-ses-recoltes), dans le même onglet.
 
 Ton IA peut aussi lire ce journal et y ajouter des notes, quand tu lui racontes ce qui s'est passé au jardin.
 
 ## Ce qu'il y a à faire sur ce plant
 
-Sous le journal, la section **À faire** montre les tâches qui concernent ce plant : une taille, une protection à remplacer, un tuteur à reprendre. Coche une tâche quand elle est faite. **Ajouter une tâche** en crée une nouvelle, liée à ce plant, dans la liste de ton choix.
+Toujours dans **Suivi**, **À faire** montre les tâches qui concernent ce plant : une taille, une protection à remplacer, un tuteur à reprendre. Coche une tâche quand elle est faite. Sous **Garder une trace**, **Tâche** en crée une nouvelle, liée à ce plant, dans la liste de ton choix.
 
 Ces tâches sont aussi sur la page **Tâches** de la carte. Chacune y montre les plants qu'elle concerne : touche un plant pour le retrouver sur la carte. Une même tâche peut concerner plusieurs plants, comme « Recouper les gourmands » sur tous les pommiers du verger.
 

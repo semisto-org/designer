@@ -140,8 +140,10 @@ catalogue = [
            service: "RELIEF/WALLONIE_MNP_2013_2014__PENTES", layers: "1", opacity: 0.55, position: 70,
            info_layers: "0", tolerance: 0,
            description: "L'inclinaison du terrain, du plat au très pentu, d'après le LiDAR 2013-2014."),
+  # Its "complex zones" (WMS 4: streams in pipes under a town) are an opaque
+  # grey that hides the town; a click still tells about them (REST 10).
   overlay.("ruissellement", "Ruissellement et cours d'eau", "terrain", 3,
-           service: "EAU/LIDAXES", layers: "13,11,9,8,7,6,5,4", opacity: 1.0, position: 130, min_zoom: 12, max_zoom: 18,
+           service: "EAU/LIDAXES", layers: "13,11,9,8,7,6,5", opacity: 1.0, position: 130, min_zoom: 12, max_zoom: 18,
            info_layers: "1,3,5,6,7,8,9,10",
            description: "Là où l'eau de pluie se concentre et s'écoule : axes de ruissellement, cuvettes et cours d'eau."),
   overlay.("sols", "Carte des sols", "terrain", 4,
@@ -150,8 +152,8 @@ catalogue = [
            description: "Le type de sol, son drainage et sa charge caillouteuse (Carte numérique des sols de Wallonie)."),
   overlay.("textures_sol", "Texture du sol", "terrain", 6,
            service: "SOL_SOUS_SOL/TEXT", layers: "35", opacity: 0.6, position: 102,
-           info_layers: "1",
-           description: "Limon, argile ou sable en surface : la carte régionale de référence des textures (pixels de 100 m)."),
+           info_layers: "1,2,4,6,13,14,16,18,25,26,28,30", tolerance: 0,
+           description: "Limon, argile ou sable en surface (pixels de 100 m). En un point : la part de chacun en surface, de 40 à 80 cm et de 80 à 120 cm."),
 
   # -- Risques : eau, feu, érosion, sous-sol -------------------------------
   # Flood hazard: WMS 6 (raster, below 1:25 000), 5 (1:25 000 to 1:5000)

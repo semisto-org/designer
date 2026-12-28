@@ -2,10 +2,7 @@ import type { Map as MapLibreMap } from 'maplibre-gl'
 import { PLAN_COLORS } from '@/map/plants/strataColors'
 import { DRAWN_VIEW_STATE } from '@/map/scenario'
 import { installContours, type Contours } from './contourLayer'
-import { paperBefore, paperOpacity } from './rules'
-
-/** The paper of the drawn view, laid between the photo and the plan. */
-export const DRAWN_PAPER_LAYER = 'drawn-paper'
+import { DRAWN_PAPER_LAYER, paperBefore, paperOpacity } from './rules'
 
 /**
  * Turns the « vue dessinée » on or off: the global state read by the paint

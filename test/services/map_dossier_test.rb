@@ -220,4 +220,12 @@ class MapDossierTest < ActiveSupport::TestCase
     assert_equal false, json[:climate][:current]["available"]
     assert_equal "Domaine d'Ahinvaux", json[:map][:name]
   end
+
+  test "the cover names no design step on a Pro map, whoever reads it" do
+    assert_equal @map.stage, dossier[:map][:stage], "free plan"
+    @owner.plan_subscriptions.create!(plan_key: "atelier", status: "active", stripe_subscription_id: "sub_pro")
+    @map = Map.find(@map.id)
+    assert_nil dossier[:map][:stage]
+    assert_nil dossier(user: @viewer)[:map][:stage]
+  end
 end

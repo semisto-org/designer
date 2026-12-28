@@ -235,6 +235,18 @@ class ProjectSheetTest < ActiveSupport::TestCase
     end
   end
 
+  test "SMART objectives are the team's, optional, and keep one field per letter" do
+    full = { "name" => "Un sol vivant", "measure" => "Vers dans une bêchée : 4, puis 10", "means" => "Paillage",
+             "reason" => "Un sol qui se régénère", "due" => "Printemps 2029", "outcome" => "ongoing" }
+    before = ProjectSheet.merge({}, { "analysis" => { "purpose" => "Un jardin nourricier" } })
+    sheet = ProjectSheet.merge(before.to_h, { "analysis" => { "objectives" => [ full, { "measure" => "Sans nom" } ] } })
+
+    assert_equal [ full ], sheet.section("analysis")["objectives"]
+    assert_equal before.progress[:percent], sheet.progress[:percent]
+    refute ProjectSheet.parse({ "analysis" => { "objectives" => [ { "name" => "Sol", "outcome" => "maybe" } ] } }).valid?
+    assert_equal({}, ProjectSheet.parse({ "analysis" => { "objectives" => [ full ] } }, holder: true).to_h)
+  end
+
   test "the functional analysis keeps essential needs, origins and a stable id per function" do
     sheet = ProjectSheet.merge({}, { "analysis" => {
       "purpose" => "Une belle œuvre, soutenant un jardin habité et vivant",

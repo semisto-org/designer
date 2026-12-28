@@ -41,6 +41,9 @@
   --color-prune-900: #2b2940;
   --color-prune-950: #1a1829;
 
+  /* The page of the field notebook: what floats over a scene. */
+  --color-paper: #fdfbf6;
+
   /* Neutrals: beige clair (50) to ink (900). */
   --color-loam-50: #f7f3ea;
   --color-loam-100: #efe9dc;

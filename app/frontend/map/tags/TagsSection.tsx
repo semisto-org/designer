@@ -47,7 +47,7 @@ export default function TagsSection({ feature }: { feature: MapFeature }) {
       <h3 className="mb-1 text-sm font-medium text-loam-700">{t('tags.title')}</h3>
       <div className="flex flex-wrap items-center gap-1.5">
         {tags.map((tag) => (
-          <span key={tag} className="inline-flex items-center gap-1 rounded-full bg-lichen-100 py-0.5 pl-2.5 pr-1 text-xs font-medium text-lichen-700">
+          <span key={tag} className="inline-flex items-center gap-1 rounded-full bg-lichen-100 py-0.5 pl-2.5 pr-1 text-sm font-medium text-lichen-700">
             {tag}
             {editor.canEdit && (
               <button
@@ -72,7 +72,7 @@ export default function TagsSection({ feature }: { feature: MapFeature }) {
           <datalist id={listId}>
             {suggestions.map((tag) => <option key={tag} value={tag} />)}
           </datalist>
-          {tags.length === 0 && <p className="mt-1 text-xs text-loam-400">{t('tags.hint')}</p>}
+          {tags.length === 0 && <p className="mt-1 text-sm text-loam-400">{t('tags.hint')}</p>}
         </>
       )}
     </section>

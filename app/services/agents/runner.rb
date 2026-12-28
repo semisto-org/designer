@@ -114,7 +114,7 @@ module Agents
         body = task ? I18n.t("agents.replies.task_report", title: task.title, report: text) : text
         thread = task ? @map : @run.source.commentable
         thread.comments.create!(
-          body: body.truncate(Comment::MAX_LENGTH - 10), author: @user, agent: @agent,
+          body: body.truncate(Comment::MAX_LENGTH - 10), author: @user, agent: @agent, parent: (@run.source.parent unless task),
           feature_ids: task ? task.feature_ids.first(Comment::MAX_FEATURES) : []
         )
       end

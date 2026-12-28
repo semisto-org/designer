@@ -13,8 +13,27 @@ class Feedbacks::ReleaseLinesTest < ActiveSupport::TestCase
       Feedback: 12
     TEXT
     assert_equal [ 12, 34 ], result.ids
-    assert_equal({ "fr" => "Le plan descend au 1:20.", "nl" => "Het plan gaat tot 1:20." }, result.note)
+    sentences = { "fr" => "Le plan descend au 1:20.", "nl" => "Het plan gaat tot 1:20." }
+    assert_equal({ 12 => sentences, 34 => sentences }, result.notes)
     assert result.any?
+  end
+
+  test "two feedbacks with their own sentences keep them apart" do
+    result = Feedbacks::ReleaseLines.parse(<<~TEXT)
+      Feedback: 24
+      Feedback-fr: Les étiquettes s'impriment.
+      Feedback-nl: De labels worden afgedrukt.
+
+      Feedback: 23
+      Feedback-fr: Le plan descend au 1:20.
+    TEXT
+    assert_equal({ 24 => { "fr" => "Les étiquettes s'impriment.", "nl" => "De labels worden afgedrukt." },
+                   23 => { "fr" => "Le plan descend au 1:20." } }, result.notes)
+  end
+
+  test "a sentence written before the id goes to the first feedback named" do
+    result = Feedbacks::ReleaseLines.parse("Feedback-fr: Le plan descend au 1:20.\nFeedback: 12\nFeedback-nl: Het plan gaat tot 1:20.\nFeedback: 34")
+    assert_equal({ 12 => { "fr" => "Le plan descend au 1:20.", "nl" => "Het plan gaat tot 1:20." }, 34 => {} }, result.notes)
   end
 
   test "prose after « Feedback: » is not an id" do

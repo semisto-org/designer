@@ -1,5 +1,5 @@
 import { usePage } from '@inertiajs/react'
-import { Shovel } from 'lucide-react'
+import { Timer } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { Dialog } from '@/components/ui/Dialog'
@@ -59,7 +59,7 @@ export default function InterventionButton() {
         </Button>
       ) : (
         <IconButton size="sm" label={t('interventions.start')} onClick={() => setOpen(true)}>
-          <Shovel aria-hidden />
+          <Timer aria-hidden />
         </IconButton>
       )}
       {open && index && (
@@ -123,7 +123,7 @@ function StartDialog({ participants, base, onClose, onStarted }: {
       footer={(
         <>
           <Button variant="ghost" onClick={onClose}>{t('interventions.cancel')}</Button>
-          <Button variant="leaf" disabled={busy} onClick={() => void start()}><Shovel className="h-4 w-4" aria-hidden />{t('interventions.start')}</Button>
+          <Button variant="leaf" disabled={busy} onClick={() => void start()}><Timer className="h-4 w-4" aria-hidden />{t('interventions.start')}</Button>
         </>
       )}
     >

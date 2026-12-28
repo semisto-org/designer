@@ -20,7 +20,13 @@ Het bestand mag tot **10 GB** groot zijn, genoeg om een heel groot terrein met v
 
 [Het paneel Lagen openen](action:panel/layers)
 
-Mislukt de import, dan zegt Terranova onder **Je imports** waarom. Het vaakst komt het voor dat het beeld niet gegeorefereerd is (een gewone `.jpg` of een `.tif` zonder coördinaten). Exporteer het opnieuw als GeoTIFF vanuit je dronesoftware.
+Mislukt de import, dan zegt Terranova onder **Je imports** waarom. Het vaakst gaat het om een `.tif` zonder coördinaten. Exporteer het opnieuw als gegeorefereerde GeoTIFF vanuit je dronesoftware, of importeer het beeld als JPEG.
+
+### Heb je alleen een JPEG?
+
+Een dronefoto of een samengevoegd beeld in `.jpg` of `.png` bewaart zijn exacte plaats niet, maar kan ook. Kies het op dezelfde plek, met **Een dronebeeld importeren**: Terranova legt het op de kaart (daar waar de foto genomen is, als de gps ervan dat zegt) en je lijnt het meteen met de hand uit op duidelijke herkenningspunten: een hoek van een dak, een grenspaal, een alleenstaande boom. Daarna staat het bij **Achtergrondplannen**. Zie [Een achtergrondplan uitlijnen](/help/caler-un-fond-de-plan).
+
+Eén enkele foto is vervormd naar de randen toe: neem ze recht naar beneden, hoog genoeg om het hele terrein te zien, en ga ter plaatse een of twee afstanden nameten om je uitlijning te controleren.
 
 ## De dronemissie van Semisto
 
@@ -37,6 +43,8 @@ Open je kaart: het beeld dat net is aangekomen, verschijnt meteen. Je vindt het 
 - Het dronebeeld komt **op de gekozen achtergrond** (kaart of luchtfoto): rond je terrein houd je het landschap.
 - De schuifregelaar stelt de **dekking** in: zet hem lager om de foto eronder te zien en op te merken wat er veranderd is.
 - **Zonder dronebeeld** verbergt het, zonder iets te verwijderen.
+- In **Ontwerp** ligt het papier van het plan erover. Met de achtergrondknop naast « Bestaand | Ontwerp » leg je het dronebeeld met één klik weer onder je ontwerp. Zie [Ontwerpen op papier](/help/concevoir-sur-le-papier).
+- In de **3D-weergave** ligt het op het reliëf: kies **Dronebeeld** in het tabblad **Weergave**. Zie [De 3D-weergave van het terrein](/help/la-vue-3d-du-terrain).
 
 Je keuze wordt onthouden voor deze kaart, op dit toestel.
 
@@ -68,7 +76,7 @@ Je kunt een beeld zo vaak bijstellen als je wilt. Alleen beelden die op de kaart
 
 Het hoort bij je kaart: iedereen met wie je deze kaart deelt, ziet het, of ze hem nu kunnen bewerken of alleen bekijken.
 
-Publiceer je je kaart (paneel **Publiceren**), dan verschijnt het dronebeeld niet in de openbare weergave, tenzij je **Dronebeeld** aanvinkt: het meest recente dient dan als achtergrond, voor iedereen die de link heeft. Een beeld dat na de publicatie is aangekomen, verschijnt er pas na **De gepubliceerde weergave bijwerken**. Zie [Je kaart publiceren](/help/publier-sa-carte).
+Publiceer je je kaart (paneel **Publiceren**), dan verschijnt het dronebeeld niet in de openbare weergave, tenzij je **Dronebeeld** aanvinkt: het meest recente dient dan als achtergrond, op het plan en in 3D, voor iedereen die de link heeft. Een beeld dat na de publicatie is aangekomen, verschijnt er pas na **De gepubliceerde weergave bijwerken**. Zie [Je kaart publiceren](/help/publier-sa-carte).
 
 ## Een geïmporteerd beeld verwijderen
 

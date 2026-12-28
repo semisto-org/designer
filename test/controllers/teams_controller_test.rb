@@ -179,4 +179,14 @@ class TeamsControllerTest < ActionDispatch::IntegrationTest
     assert_nil maps[own.id]["teamId"]
     assert_equal [ { "id" => @team.id, "name" => "Semisto", "canCreate" => true } ], props["teams"]
   end
+
+  test "the team's list of maps names no design step on a Pro map" do
+    sign_in_as @member
+    get team_path(@team), headers: inertia_headers
+    assert_equal @map.stage, props["maps"].sole["stage"], "free plan"
+
+    @map.owner.plan_subscriptions.create!(plan_key: "atelier", status: "active", stripe_subscription_id: "sub_pro")
+    get team_path(@team), headers: inertia_headers
+    assert_nil props["maps"].sole["stage"]
+  end
 end

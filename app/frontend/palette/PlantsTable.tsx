@@ -1,13 +1,15 @@
 import { Link } from '@inertiajs/react'
 import clsx from 'clsx'
-import { MapPin, Search } from 'lucide-react'
+import { MapPin, Search, Tags } from 'lucide-react'
 import { useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { formatDate, todayIso } from '@/components/plants/format'
+import { buttonClass } from '@/components/ui/Button'
 import { inputClass } from '@/components/ui/Field'
 import { api, ApiError } from '@/lib/api'
 import { t } from '@/lib/i18n'
 import { SelectAll, useRangeSelect } from '@/palette/BatchBar'
 import { plantedAgeLabel } from '@/palette/format'
+import { labelsHref } from '@/palette/labels'
 import { filterPlants, parsePlanted, plantedInput, type PlantFilters, type PlantLine, type PlantedPatch } from '@/palette/plants'
 import type { MapFeature } from '@/types'
 import { PresenceGutter } from '@/collab/presence/PresenceAvatars'
@@ -128,6 +130,17 @@ export function PlantsTable({ mapId, plants, tags, canEdit, onSaved, onPlantedCh
           </select>
         )}
         <span className="text-sm text-loam-500">{t('plant_palette.plants.count', { count: shown.length })}</span>
+        {/* The A6 field labels: the ticked plants, else the ones shown. A full page load: the labels page has no app chrome. */}
+        {shown.length > 0 && (
+          <a
+            href={labelsHref(mapId, { selected: [...chosen], shown: order, all: plants.length })}
+            title={t('plant_palette.plants.labels_hint')}
+            className={buttonClass('secondary', 'sm', 'sm:ml-auto')}
+          >
+            <Tags className="h-4 w-4" aria-hidden />
+            {chosen.size > 0 ? t('plant_palette.plants.labels_selected', { count: chosen.size }) : t('plant_palette.plants.labels')}
+          </a>
+        )}
       </div>
 
       {plants.length === 0 || shown.length === 0 ? (

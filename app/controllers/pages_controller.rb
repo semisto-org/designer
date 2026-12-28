@@ -116,10 +116,10 @@ class PagesController < ApplicationController
 
     # The pricing FAQ as schema.org FAQPage, straight from the page copy.
     def faq_json_ld
-      items = Array(t("site.pricing.faq.items"))
+      items = Array(t("site.pricing.faq.items")).reject { |item| item[:only_during] == "launch_offer" && !Billing::Catalog.launch_offer? }
       return if items.empty?
       vars = price_vars
-      items = items.map { |item| item.transform_values { |text| I18n.interpolate(text.to_s, vars) } }
+      items = items.map { |item| item.slice(:q, :a).transform_values { |text| I18n.interpolate(text.to_s, vars) } }
       {
         "@context" => "https://schema.org",
         "@type" => "FAQPage",

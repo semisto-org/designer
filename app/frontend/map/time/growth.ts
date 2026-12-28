@@ -3,7 +3,7 @@
 // the shadow its crown casts at noon in June or December. Pure functions,
 // tested in test/frontend/time.
 
-import { crownFormOf, graftTrunk, inLeaf, monthOfDay, plantForm, plantShape, sizeAt, type Graft, type Measured, type PlantStrata, type PlantTraining } from '../../relief/growth.ts'
+import { crownFormOf, ESPALIER_BEARING, graftTrunk, inLeaf, monthOfDay, plantForm, plantShape, sizeAt, type Graft, type KeptSize, type Measured, type PlantStrata, type PlantTraining } from '../../relief/growth.ts'
 
 /** What the server says of a species or cultivar's growth on this map (PlantingState#growth). */
 export type GrowthEntry = { heightM: number; spreadM: number; maturityYears: number; indicative: boolean; crownForm?: string | null }
@@ -15,6 +15,10 @@ export type GrowingPlant = {
   growth: GrowthEntry
   training: PlantTraining
   graft: Graft | null
+  /** The size pruning keeps it to (m), or null. */
+  kept?: KeptSize | null
+  /** An espalier: the direction of its wires (degrees from north), or null. */
+  bearing?: number | null
   /** A support plant removed this many years after its planting, or null. */
   supportUntil: number | null
   /** What someone measured on it, or null. */
@@ -39,6 +43,7 @@ export function plantSizeAt(plant: GrowingPlant, age: number | 'adult'): { heigh
     maturityYears: plant.growth.maturityYears,
     training: plant.training,
     graft: plant.training === 'free' ? plant.graft : null,
+    kept: plant.kept ?? null,
     until: age === 'adult' ? null : plant.supportUntil,
     measured: plant.measured ?? null,
   }
@@ -80,7 +85,7 @@ const M_PER_DEG_LAT = 111_320
  * low plant, a climber, or a sun under the horizon.
  */
 export function crownShadow(
-  [lng, lat]: [number, number], plant: Pick<GrowingPlant, 'strata' | 'plantType' | 'training' | 'graft'> & { growth?: Pick<GrowthEntry, 'crownForm'> },
+  [lng, lat]: [number, number], plant: Pick<GrowingPlant, 'strata' | 'plantType' | 'training' | 'graft' | 'bearing'> & { growth?: Pick<GrowthEntry, 'crownForm'> },
   size: { height: number; spread: number }, season: Season, steps = 36,
 ): [number, number][] | null {
   const form = plantForm(plant.strata, plant.plantType)
@@ -91,14 +96,23 @@ export function crownShadow(
   const k = 1 / Math.tan((elevation * Math.PI) / 180)
   // At noon the sun is due south of the place (north of it under the tropics): the shadow falls the other way.
   const away = lat >= DECLINATION[season] ? 1 : -1
-  const along = Math.hypot(shape.radius, k * shape.half)
+  // Half-width of the crown as seen from above, in the direction (east, north) of angle `a`: a disc, or the flat ellipse of an espalier.
+  const bearing = ((plant.bearing ?? ESPALIER_BEARING) * Math.PI) / 180
+  const depth = shape.depth ?? shape.radius
   const offset = k * shape.centre
   const mPerDegLng = M_PER_DEG_LAT * Math.cos((lat * Math.PI) / 180)
   const ring: [number, number][] = []
   for (let i = 0; i < steps; i++) {
     const a = (2 * Math.PI * i) / steps
-    const east = shape.radius * Math.cos(a)
-    const north = away * (offset + along * Math.sin(a))
+    // The outline of the ellipsoid's projection: its support point in direction `a`.
+    const [ux, uy] = [Math.cos(a), Math.sin(a)]
+    const [lx, ly] = [Math.sin(bearing), Math.cos(bearing)]
+    const l = (ux * lx + uy * ly) * shape.radius ** 2
+    const c = (ux * ly - uy * lx) * depth ** 2
+    const v = uy * (k * shape.half) ** 2
+    const reach = Math.sqrt((ux * lx + uy * ly) * l + (ux * ly - uy * lx) * c + uy * v) || 1
+    const east = (l * lx + c * ly) / reach
+    const north = away * offset + (l * ly - c * lx + v) / reach
     ring.push([lng + east / mPerDegLng, lat + north / M_PER_DEG_LAT])
   }
   ring.push(ring[0])

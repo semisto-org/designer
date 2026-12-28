@@ -28,6 +28,15 @@ class Task < ApplicationRecord
   belongs_to :agent, class_name: "TeamAgent", optional: true
   belongs_to :completed_by, class_name: "User", optional: true
   belongs_to :created_by, class_name: "User", optional: true
+  # « À voir sur place »: the message of the map's discussion it came from.
+  belongs_to :comment, optional: true
+  # A season step's « à facturer à la fin » (invoice_cents, before VAT) and
+  # the client invoice that settled it (SeasonSteps::Invoicing). The team's
+  # own figures: never in as_json, which the map's viewers read.
+  belongs_to :project_invoice, optional: true
+  # Who works on a season step, for how many hours (SeasonSteps::Staffing):
+  # the team's own planning, never in as_json either.
+  has_many :people, class_name: "SeasonStepPerson", dependent: :delete_all, inverse_of: :task
   has_many :task_features, dependent: :delete_all
   has_many :features, -> { order(:id) }, through: :task_features, source: :map_feature
 
@@ -39,20 +48,29 @@ class Task < ApplicationRecord
   validates :notes, length: { maximum: NOTES_MAX_LENGTH }
   validates :step_kind, inclusion: { in: STEP_KINDS }, allow_nil: true
   validates :starts_on, :due_on, presence: true, if: :step_kind
+  validates :invoice_cents, numericality: { only_integer: true, greater_than: 0, less_than_or_equal_to: ProjectInvoice::MAX_CENTS }, allow_nil: true
+  validates :invoice_cents, absence: true, unless: :step_kind
   validate :starts_before_due
   validate :list_on_the_same_map
+  validates :comment_id, uniqueness: true, allow_nil: true
   validate :features_on_the_same_map
   validate :assignee_takes_part, if: -> { assignee_id && will_save_change_to_assignee_id? }
   validate :invitee_is_invited, if: -> { invitee_email && will_save_change_to_invitee_email? }
   validate :agent_works_on_map, if: -> { agent_id && will_save_change_to_agent_id? }
 
   scope :ordered, -> { order(:position, :id) }
+  # Seen on site: the message it came from says so in the open tabs.
+  after_update_commit -> { comment.relay_live }, if: -> { comment && saved_change_to_completed_at? }
+  after_destroy_commit -> { comment.relay_live }, if: :comment
+
   scope :pending, -> { where(completed_at: nil) }
   scope :done, -> { where.not(completed_at: nil) }
   scope :overdue, ->(today = Date.current) { pending.where(due_on: ...today) }
   scope :steps, -> { where.not(step_kind: nil) }
   # Season steps pencilled in before the offer is signed (« prévisionnel »).
   scope :forecast, -> { steps.where(forecast: true) }
+  # Season steps whose amount still has to be invoiced.
+  scope :to_invoice, -> { steps.where.not(invoice_cents: nil).where(project_invoice_id: nil) }
   scope :about, ->(feature_ids) { where(id: TaskFeature.where(map_feature_id: feature_ids).select(:task_id)) }
 
   before_validation { self.map_id ||= task_list&.map_id }

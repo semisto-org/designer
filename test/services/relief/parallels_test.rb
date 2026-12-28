@@ -39,6 +39,21 @@ class Relief::ParallelsTest < ActiveSupport::TestCase
     assert_equal :flat, assert_raises(Relief::Parallels::Error) { Relief::Parallels.new(@map, feature: keyline, spacing_m: 10, above: 1, below: 1).call }.key
   end
 
+  test "a piece that collapses to nothing is left out instead of failing" do
+    # A tiny closed loop left by the noding: ST_Simplify returns NULL for it.
+    keyline = keyline_from(4.8999, 4.9011)
+    collapsed = ActiveRecord::Result.new([ "geometry", "length_m", "samples" ], [ [ nil, 0.0, nil ] ])
+    connection = Map.connection
+    connection.define_singleton_method(:select_all) do |sql, name = nil, *rest, **opts|
+      name == "parallels" ? collapsed : super(sql, name, *rest, **opts)
+    end
+
+    lines = Relief::Parallels.new(@map, feature: keyline, spacing_m: 10, above: 1, below: 1).call
+    assert_equal [], lines
+  ensure
+    connection&.singleton_class&.remove_method(:select_all)
+  end
+
   private
     def keyline_from(from, to)
       @map.features.create!(layer: "water", kind: "keyline", properties: { "role" => "keyline", "use" => "swale" },

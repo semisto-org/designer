@@ -38,6 +38,21 @@ class Relief::SectionTest < ActiveSupport::TestCase
     assert_operator heights.last, :>, heights.first * 3
     assert_equal %w[today year5 year15 year30], data[:moments].map { _1[:key] }
     assert_in_delta 0, data[:bearing], 1
+    # Each plant carries its number on the plan: the section writes it above it.
+    assert_equal [ apple.reload.plant_number, alder.reload.plant_number ], data[:plants].map { _1[:number] }
+    assert data[:plants].all? { _1[:number].is_a?(Integer) }
+  end
+
+  test "the slopes are those of the land, not of the steps the relief is published in" do
+    # 10 % to the north, each height repeated over about 3 × 5 m (the IGN's altimetry API).
+    synthetic_terrain(@map) { |dx, dy| 200 + (dx / 3).floor * 3 * 0.02 + (dy / 5).floor * 5 * 0.1 }
+    profile = Relief::Section.new(@map, line: @line).profile
+    assert_in_delta 10, profile[:meanSlopePct], 0.5
+    assert_in_delta 10, profile[:steepest][:slopePct], 2
+  end
+
+  test "no slopes without relief" do
+    assert_nil Relief::Section.new(@map, line: @line).profile
   end
 
   test "what the line crosses is placed along it, networks never" do
@@ -52,6 +67,19 @@ class Relief::SectionTest < ActiveSupport::TestCase
     crossing = data[:crossings].sole
     assert_equal [ swale.id, "Baissière" ], crossing.values_at(:id, :name)
     assert_in_delta 44.5, crossing[:from], 1
+  end
+
+  test "a patch and a permaculture zone the line crosses are named, the plants in them stay plants" do
+    x, y = @centre.x, @centre.y
+    patch = @map.features.create!(layer: "plants", kind: "patch", name: "Massif des petits fruits",
+      geometry: { "type" => "Polygon", "coordinates" => [ [ [ x - 0.0001, y - 0.0001 ], [ x + 0.0001, y - 0.0001 ], [ x + 0.0001, y + 0.0001 ], [ x - 0.0001, y + 0.0001 ], [ x - 0.0001, y - 0.0001 ] ] ] })
+    zone = @map.features.create!(layer: "notes", kind: "permaculture_zone", properties: { "zone_number" => 2 },
+      geometry: { "type" => "Polygon", "coordinates" => [ [ [ x - 0.0003, y + 0.0002 ], [ x + 0.0003, y + 0.0002 ], [ x + 0.0003, y + 0.0003 ], [ x - 0.0003, y + 0.0003 ], [ x - 0.0003, y + 0.0002 ] ] ] })
+    @map.features.create!(layer: "notes", kind: "note", geometry: { "type" => "Point", "coordinates" => [ x, y ] })
+
+    data = Relief::Section.new(@map, line: @line).as_json
+    assert_equal [ patch.id, zone.id ], data[:crossings].map { _1[:id] }
+    assert_operator data[:crossings].first[:to] - data[:crossings].first[:from], :>, 15
   end
 
   test "a hedge the line crosses grows from its planting, its band widening; a hedge bank's plants are not its bank's height" do

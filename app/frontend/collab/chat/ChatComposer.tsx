@@ -1,6 +1,6 @@
 import clsx from 'clsx'
-import { Camera, Crosshair, LocateFixed, Paperclip, Send, X } from 'lucide-react'
-import { forwardRef, useCallback, useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type ClipboardEvent, type KeyboardEvent, type ReactNode } from 'react'
+import { Bold, Camera, Crosshair, Italic, List, ListOrdered, LocateFixed, Mic, Paperclip, Quote, Send, Strikethrough, Type, X } from 'lucide-react'
+import { forwardRef, useCallback, useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState, type ChangeEvent, type ClipboardEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { Button } from '@/components/ui/Button'
 import { ChipButton } from '@/components/ui/ChipButton'
 import { inputClass } from '@/components/ui/Field'
@@ -8,7 +8,6 @@ import { IconButton } from '@/components/ui/IconButton'
 import { Tooltip } from '@/components/ui/Tooltip'
 import { t } from '@/lib/i18n'
 import { useMediaQuery } from '@/lib/useMediaQuery'
-import { useEditor } from '@/map/editor/EditorContext'
 import { LAYER_COLORS } from '@/map/layers/features'
 import { devicePosition, uploadActions, useUploads } from '@/map/photos/upload'
 import type { Mentionable } from '@/types/collab'
@@ -18,8 +17,11 @@ import { api } from '@/lib/api'
 import { useDocumentUploads } from '@/documents/upload'
 import type { MapDocumentData } from '@/types/documents'
 import { splitDrop } from './attach'
-import { chatFeatureLabel, citedIds, citeQuery, matchCitables, type Citable } from './cite'
-import { chatActions } from './chatStore'
+import { citedIds, citeQuery, matchCitables, type Citable } from './cite'
+import { continueList, toggleLines, toggleMark, type Field, type LineKind } from './format'
+import { useChatHost } from './host'
+import { VoiceBar } from './VoiceBar'
+import { MAX_SECONDS, canRecord, useVoiceRecorder } from './voice'
 
 /** A message ready to send: its text and what it points at on the map. */
 export type ChatDraft = {
@@ -28,10 +30,32 @@ export type ChatDraft = {
   location: [number, number] | null
   photoId: number | null
   documentId: number | null
+  /** Spoken: the recording, as the browser made it. */
+  voice?: Blob
 }
 
 /** A document joined to a message stays under the library's own limit. */
-const DOCUMENT_LIMITS = { maxBytes: 200 * 1024 * 1024 }
+const DOCUMENT_LIMITS = { maxBytes: 600 * 1024 * 1024 }
+
+const MAX_LENGTH = 5000
+
+/** The formatting buttons, in two groups: words, then lines. */
+const MARKS = [
+  { sign: '**', key: 'b', icon: Bold, label: 'collab.chat.format.bold' },
+  { sign: '*', key: 'i', icon: Italic, label: 'collab.chat.format.italic' },
+  { sign: '~~', key: null, icon: Strikethrough, label: 'collab.chat.format.strike' },
+] as const
+const LINES: { kind: LineKind; icon: typeof List; label: string }[] = [
+  { kind: 'bullets', icon: List, label: 'collab.chat.format.bullets' },
+  { kind: 'numbers', icon: ListOrdered, label: 'collab.chat.format.numbers' },
+  { kind: 'quote', icon: Quote, label: 'collab.chat.format.quote' },
+]
+
+/** Whether the person keeps the formatting buttons in view, on this device. */
+const FORMAT_KEY = 'chat-format-bar'
+function readFormatBar(): boolean {
+  try { return localStorage.getItem(FORMAT_KEY) === '1' } catch { return false }
+}
 
 /** What the discussion panel can ask of its message box: join a file dropped anywhere on it. */
 export type ChatComposerHandle = {
@@ -53,6 +77,10 @@ type Suggestion =
  * someone adds it from the message). A file can also be pasted into the box
  * or dropped on the panel: a picture becomes the photo, anything else the
  * document.
+ * « Aa » shows the formatting buttons (bold, lists…; ⌘B and ⌘I work without
+ * them), which write the signs of `format.ts` in the text.
+ * The microphone records a spoken message, in place of the box: it leaves with
+ * the spot and the files already joined, and the text begun waits for it.
  * Enter sends on a computer (Shift+Enter for a new line); a phone keeps
  * Enter for new lines and sends with the button.
  */
@@ -61,14 +89,18 @@ export const ChatComposer = forwardRef<ChatComposerHandle, {
   initial?: string
   initialFeatures?: { id: number; name: string }[]
   submitLabel?: string
+  /** In place of the discussion's own (a thread). */
+  placeholder?: string
   busy?: boolean
   autoFocus?: boolean
   /** Editing a sent message: its text and citations only. */
   editOnly?: boolean
   onSubmit: (draft: ChatDraft) => Promise<void> | void
   onCancel?: () => void
-}>(function ChatComposer({ members, initial = '', initialFeatures = [], submitLabel, busy, autoFocus, editOnly, onSubmit, onCancel }, ref) {
-  const editor = useEditor()
+}>(function ChatComposer({ members, initial = '', initialFeatures = [], submitLabel, placeholder, busy, autoFocus, editOnly, onSubmit, onCancel }, ref) {
+  const host = useChatHost()
+  const invitation = placeholder ?? host.placeholder
+  const { mapId, notify } = host
   const wide = useMediaQuery('(min-width: 768px)')
   const [text, setText] = useState(initial)
   const [cursor, setCursor] = useState(0)
@@ -77,6 +109,7 @@ export const ChatComposer = forwardRef<ChatComposerHandle, {
   const [location, setLocation] = useState<[number, number] | null>(null)
   const [locating, setLocating] = useState(false)
   const [upload, setUpload] = useState<string | null>(null)
+  const [formatting, setFormatting] = useState(readFormatBar)
   const cited = useRef(new Map(initialFeatures.map((f) => [f.id, f.name])))
   const field = useRef<HTMLTextAreaElement>(null)
   const file = useRef<HTMLInputElement>(null)
@@ -93,15 +126,19 @@ export const ChatComposer = forwardRef<ChatComposerHandle, {
     pendingCursor.current = null
   }, [text])
 
-  const citables = useMemo<Citable[]>(() => editor.features
-    .filter((f) => f.properties.status !== 'rejected')
-    .map((f) => ({ id: f.properties.id, layer: f.properties.layer, label: chatFeatureLabel(f.properties, t(`editor.kinds.${f.properties.kind}`)) })), [editor.features])
+  // The box grows with the text (a list takes lines), then scrolls.
+  useLayoutEffect(() => {
+    const box = field.current
+    if (!box) return
+    box.style.height = 'auto'
+    if (box.scrollHeight > box.clientHeight) box.style.height = `${box.scrollHeight + box.offsetHeight - box.clientHeight}px`
+  }, [text])
 
   const mentioning = mentionQuery(text, cursor)
-  const citing = mentioning ? null : citeQuery(text, cursor)
+  const citing = mentioning || mapId == null ? null : citeQuery(text, cursor)
   const suggestions: Suggestion[] = dismissed ? [] : mentioning
     ? matchMembers(members, mentioning.query).map((member) => ({ kind: 'member' as const, key: `m${member.id}`, member }))
-    : citing ? matchCitables(citables, citing.query).map((item) => ({ kind: 'feature' as const, key: `f${item.id}`, item })) : []
+    : citing ? matchCitables(host.citables, citing.query).map((item) => ({ kind: 'feature' as const, key: `f${item.id}`, item })) : []
 
   // The photo being sent: its id once on the server, and the spot it was taken.
   const uploads = useUploads()
@@ -109,24 +146,24 @@ export const ChatComposer = forwardRef<ChatComposerHandle, {
   const photo = sending?.status === 'done' || sending?.status === 'duplicate' ? sending.photo : null
   useEffect(() => {
     if (sending?.status === 'error') {
-      editor.notify(sending.message ?? t('collab.chat.photo_failed'), 'error')
+      notify(sending.message ?? t('collab.chat.photo_failed'), 'error')
       setUpload(null)
     }
     // The photo pins the message only where it was really taken (its GPS, or the phone on the spot).
     if (photo && !location && photo.lng != null && photo.lat != null && (photo.locationSource === 'exif' || photo.locationSource === 'device')) setLocation([photo.lng, photo.lat])
-  }, [sending?.status, sending?.message, photo, location, editor])
+  }, [sending?.status, sending?.message, photo, location, notify])
 
   // The document being sent: the library's uploader, kept out of the library (origin « chat »).
-  const documentsUrl = `/maps/${editor.map.id}/documents`
+  const documentsUrl = `/maps/${mapId}/documents`
   const onDocSaved = useCallback((saved: MapDocumentData) => setDoc(saved), [])
   const docUploads = useDocumentUploads(documentsUrl, DOCUMENT_LIMITS, onDocSaved)
   const docSending = docUploads.uploads.find((u) => u.status === 'uploading')
   const docFailed = docUploads.uploads.find((u) => u.status === 'error')
   useEffect(() => {
     if (!docFailed) return
-    editor.notify(docFailed.message ?? t('collab.chat.document_failed'), 'error')
+    notify(docFailed.message ?? t('collab.chat.document_failed'), 'error')
     docUploads.dismiss(docFailed.key)
-  }, [docFailed, editor, docUploads])
+  }, [docFailed, notify, docUploads])
 
   function removeDocument() {
     // Never sent with a message, it would only take room: it goes.
@@ -145,20 +182,76 @@ export const ChatComposer = forwardRef<ChatComposerHandle, {
     setActive(0)
   }
 
+  /** Rewrites the text as formatted, the way typing does, so ⌘Z takes it back. */
+  function applyFormat(change: (current: Field) => Field) {
+    const box = field.current
+    if (!box) return
+    const next = change({ text, start: box.selectionStart, end: box.selectionEnd })
+    if (next.text.length > MAX_LENGTH) return
+    box.focus()
+    box.setSelectionRange(0, box.value.length)
+    if (!document.execCommand(next.text ? 'insertText' : 'delete', false, next.text)) box.setRangeText(next.text, 0, box.value.length)
+    setText(next.text)
+    box.setSelectionRange(next.start, next.end)
+    setCursor(next.start)
+  }
+
+  function toggleFormatBar() {
+    const shown = !formatting
+    setFormatting(shown)
+    try { localStorage.setItem(FORMAT_KEY, shown ? '1' : '0') } catch { /* Private browsing: this visit only. */ }
+    field.current?.focus()
+  }
+
+  function onType(e: ChangeEvent<HTMLTextAreaElement>) {
+    const typed = e.target.value
+    const at = e.target.selectionStart
+    const broke = ['insertLineBreak', 'insertParagraph'].includes((e.nativeEvent as InputEvent).inputType)
+    const list = broke ? continueList(typed, at) : null
+    if (list && list.text.length <= MAX_LENGTH) pendingCursor.current = list.cursor
+    setText(list?.text ?? typed)
+    setCursor(list?.cursor ?? at)
+    setDismissed(false)
+    setActive(0)
+  }
+
+  const joining = (!!upload && !photo) || !!docSending
+
   async function submit() {
     const body = text.trim()
-    if (!body || busy || (sending && !photo) || docSending) return
+    if (!body || busy || joining) return
     try {
-      await onSubmit({ body, featureIds: citedIds(body, cited.current), location, photoId: photo?.id ?? null, documentId: doc?.id ?? null })
+      await onSubmit({ body, featureIds: citedIds(body, cited.current), ...joined() })
     } catch {
       return // The chat already said why; the text stays for another try.
     }
     setText('')
     setCursor(0)
+    cited.current.clear()
+    clearJoined()
+  }
+
+  const joined = () => ({ location, photoId: photo?.id ?? null, documentId: doc?.id ?? null })
+
+  function clearJoined() {
     setLocation(null)
     setUpload(null)
     setDoc(null)
-    cited.current.clear()
+  }
+
+  const voice = useVoiceRecorder((reason) => notify(t(`collab.chat.voice.${reason}`), 'error'))
+
+  async function sendVoice() {
+    if (busy || joining) return
+    const sound = await voice.finish()
+    if (!sound) return
+    try {
+      await onSubmit({ body: '', featureIds: [], ...joined(), voice: sound })
+    } catch {
+      return // The recording stays for another try.
+    }
+    voice.discard()
+    clearJoined()
   }
 
   function onKeyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
@@ -167,6 +260,10 @@ export const ChatComposer = forwardRef<ChatComposerHandle, {
       if (e.key === 'ArrowUp') { e.preventDefault(); setActive((i) => (i - 1 + suggestions.length) % suggestions.length); return }
       if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); insert(suggestions[active] ?? suggestions[0]); return }
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setDismissed(true); return }
+    }
+    if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey) {
+      const mark = MARKS.find((m) => m.key === e.key.toLowerCase())
+      if (mark) { e.preventDefault(); applyFormat((current) => toggleMark(current, mark.sign)); return }
     }
     if (e.key === 'Enter' && (e.metaKey || e.ctrlKey || (wide && !e.shiftKey))) { e.preventDefault(); void submit() }
     if (e.key === 'Escape' && onCancel) onCancel()
@@ -177,23 +274,18 @@ export const ChatComposer = forwardRef<ChatComposerHandle, {
     const position = await devicePosition()
     setLocating(false)
     if (position) setLocation([position.lng, position.lat])
-    else editor.notify(t('collab.chat.no_position'), 'error')
+    else notify(t('collab.chat.no_position'), 'error')
   }
 
   async function pinOnMap() {
-    chatActions.setPicking(true)
-    editor.notify(t('collab.chat.pin_picking'))
-    try {
-      const geometry = await editor.draw('point')
-      if (geometry?.type === 'Point') setLocation([geometry.coordinates[0], geometry.coordinates[1]])
-    } finally {
-      chatActions.setPicking(false)
-      field.current?.focus()
-    }
+    const spot = await host.pickSpot?.()
+    if (spot) setLocation(spot)
+    field.current?.focus()
   }
 
-  const canAttachPhoto = !editOnly && editor.canEdit && !(upload && !photo)
-  const canAttachDocument = !editOnly && editor.canEdit && !docSending
+  const joins = !editOnly && mapId != null && host.canEdit
+  const canAttachPhoto = joins && !(upload && !photo)
+  const canAttachDocument = joins && !docSending
   const canAttach = canAttachPhoto || canAttachDocument
 
   /** Joins what was chosen, pasted or dropped: a picture as the photo, anything else as the document. */
@@ -215,8 +307,8 @@ export const ChatComposer = forwardRef<ChatComposerHandle, {
   /** Joins the first picture among the files (the camera, a paste or a drop). */
   function attach(files: ArrayLike<File> | null | undefined): boolean {
     const chosen = splitDrop(files).photo
-    if (!chosen || !canAttachPhoto) return false
-    const [key] = uploadActions.add(editor.map.id, [chosen], {
+    if (!chosen || !canAttachPhoto || mapId == null) return false
+    const [key] = uploadActions.add(mapId, [chosen], {
       source: wide ? 'web' : 'phone',
       // Only a phone knows where it stands: a computer's position comes from its
       // internet line, often far from the place, and would pin a screenshot there.
@@ -237,19 +329,20 @@ export const ChatComposer = forwardRef<ChatComposerHandle, {
   const activeId = suggestions[active] ? `${listId}-${suggestions[active].key}` : undefined
   return (
     <div className="relative">
+      {voice.state !== 'idle' && <VoiceBar recorder={voice} busy={busy || joining} onSend={() => void sendVoice()} />}
       <textarea
         ref={field}
         rows={editOnly ? 3 : 2}
         value={text}
         autoFocus={autoFocus}
-        maxLength={5000}
-        placeholder={t('collab.chat.placeholder')}
-        aria-label={t('collab.chat.placeholder')}
+        maxLength={MAX_LENGTH}
+        placeholder={invitation}
+        aria-label={invitation}
         aria-autocomplete="list"
         aria-controls={suggestions.length ? listId : undefined}
         aria-activedescendant={suggestions.length ? activeId : undefined}
-        className={inputClass + ' resize-none'}
-        onChange={(e) => { setText(e.target.value); setCursor(e.target.selectionStart); setDismissed(false); setActive(0) }}
+        className={clsx(inputClass, 'max-h-48 resize-none', voice.state !== 'idle' && 'hidden')}
+        onChange={onType}
         onSelect={(e) => setCursor(e.currentTarget.selectionStart)}
         onKeyDown={onKeyDown}
         onPaste={onPaste}
@@ -301,20 +394,37 @@ export const ChatComposer = forwardRef<ChatComposerHandle, {
         </div>
       )}
 
-      <div className="mt-2 flex items-center gap-1">
-        {!editOnly && (
+      {formatting && voice.state === 'idle' && (
+        <div role="toolbar" aria-label={t('collab.chat.format.title')} className="mt-2 flex items-center gap-0.5 rounded-xl bg-loam-50 p-0.5 ring-1 ring-loam-200">
+          {MARKS.map(({ sign, icon: Mark, label, key }) => (
+            <IconButton key={sign} size="sm" label={key ? `${t(label)} (${SHORTCUT}${key.toUpperCase()})` : t(label)} onMouseDown={keepFocus} onClick={() => applyFormat((current) => toggleMark(current, sign))}><Mark /></IconButton>
+          ))}
+          <span className="mx-1 h-5 w-px bg-loam-200" aria-hidden />
+          {LINES.map(({ kind, icon: Line, label }) => (
+            <IconButton key={kind} size="sm" label={t(label)} onMouseDown={keepFocus} onClick={() => applyFormat((current) => toggleLines(current, kind))}><Line /></IconButton>
+          ))}
+        </div>
+      )}
+
+      <div className={clsx('mt-2 flex items-center gap-1', voice.state !== 'idle' && 'hidden')}>
+        <ComposerTip title={t('collab.chat.format.title')} text={t('collab.chat.format.tip')}>
+          <IconButton size="sm" label={t('collab.chat.format.title')} title={undefined} pressed={formatting} aria-expanded={formatting} onMouseDown={keepFocus} onClick={toggleFormatBar}><Type /></IconButton>
+        </ComposerTip>
+        {!editOnly && mapId != null && (
           <>
             <ComposerTip title={t('collab.chat.pin_here')} text={t('collab.chat.pin_here_tip')}>
               <IconButton size="sm" label={t('collab.chat.pin_here')} title={undefined} onClick={() => void pinHere()} disabled={locating} pressed={locating}>
                 <LocateFixed />
               </IconButton>
             </ComposerTip>
-            <ComposerTip title={t('collab.chat.pin_on_map')} text={t('collab.chat.pin_on_map_tip')}>
-              <IconButton size="sm" label={t('collab.chat.pin_on_map')} title={undefined} onClick={() => void pinOnMap()} disabled={!!editor.drawing}>
-                <Crosshair />
-              </IconButton>
-            </ComposerTip>
-            {editor.canEdit && (
+            {host.pickSpot && (
+              <ComposerTip title={t('collab.chat.pin_on_map')} text={t('collab.chat.pin_on_map_tip')}>
+                <IconButton size="sm" label={t('collab.chat.pin_on_map')} title={undefined} onClick={() => void pinOnMap()} disabled={host.drawing}>
+                  <Crosshair />
+                </IconButton>
+              </ComposerTip>
+            )}
+            {host.canEdit && (
               <>
                 <ComposerTip title={t('collab.chat.photo')} text={t(wide ? 'collab.chat.photo_tip' : 'collab.chat.photo_tip_phone')}>
                   <IconButton size="sm" label={t('collab.chat.photo')} title={undefined} onClick={() => file.current?.click()} disabled={!!upload && !photo}>
@@ -332,9 +442,14 @@ export const ChatComposer = forwardRef<ChatComposerHandle, {
             )}
           </>
         )}
-        <span className="min-w-0 flex-1 truncate text-sm text-loam-400">{locating ? t('collab.chat.locating') : wide ? t('collab.chat.hint') : ''}</span>
+        {!editOnly && canRecord() && (
+          <ComposerTip title={t('collab.chat.voice.record')} text={t('collab.chat.voice.tip', { minutes: MAX_SECONDS / 60 })}>
+            <IconButton size="sm" label={t('collab.chat.voice.record')} title={undefined} onClick={() => void voice.start()} disabled={busy}><Mic /></IconButton>
+          </ComposerTip>
+        )}
+        <span className="min-w-0 flex-1 truncate text-sm text-loam-500">{locating ? t('collab.chat.locating') : wide ? host.hint : ''}</span>
         {onCancel && <Button size="sm" variant="ghost" onClick={onCancel}>{t('common.cancel')}</Button>}
-        <Button size="sm" onClick={() => void submit()} disabled={busy || text.trim() === '' || (!!upload && !photo) || !!docSending}>
+        <Button size="sm" onClick={() => void submit()} disabled={busy || text.trim() === '' || joining}>
           <Send className="h-4 w-4" />
           {submitLabel ?? t('collab.chat.send')}
         </Button>
@@ -342,6 +457,11 @@ export const ChatComposer = forwardRef<ChatComposerHandle, {
     </div>
   )
 })
+
+/** The buttons act on the selection: the text box keeps it, and the phone its keyboard. */
+const keepFocus = (e: { preventDefault: () => void }) => e.preventDefault()
+
+const SHORTCUT = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl+'
 
 /** A composer button's tooltip: what it is, then what it does. Lined up left so it stays inside the panel. */
 function ComposerTip({ title, text, children }: { title: string; text: string; children: ReactNode }) {

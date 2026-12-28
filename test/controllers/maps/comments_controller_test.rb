@@ -329,4 +329,45 @@ class Maps::CommentsControllerTest < ActionDispatch::IntegrationTest
     assert_equal true, json["subscribed"]
     assert CommentSubscription.subscribed?(@owner, @map)
   end
+
+  test "a message is answered in a thread; deleted, it keeps its place without its words" do
+    sign_in_as @owner
+    post_comment "La mare déborde", on: @map
+    first = json["id"]
+    answer = ->(to, body) { post map_comments_path(@map), params: { comment: { commentable_type: "Map", commentable_id: @map.id, body:, parent_id: to } }, as: :json }
+    answer.call(first, "Depuis hier")
+    assert_response :created
+    assert_equal first, json["parentId"]
+    reply = json["id"]
+
+    delete map_comment_path(@map, first), as: :json
+    get map_comments_path(@map), params: { commentable_type: "Map", commentable_id: @map.id }, as: :json
+    assert json["threads"]
+    assert_equal [ first, reply ], json["comments"].map { _1["id"] }
+    gone = json["comments"].first
+    assert gone["deleted"]
+    assert_equal I18n.t("collab.chat.thread.deleted"), gone["body"]
+    assert_no_match "déborde", response.body
+    get map_comment_path(@map, first), as: :json
+    assert json["deleted"]
+    patch map_comment_path(@map, first), params: { comment: { body: "Encore" } }, as: :json
+    assert_response :not_found
+
+    delete map_comment_path(@map, reply), as: :json
+    answer.call(first, "Trop tard")
+    assert_response :unprocessable_entity
+    assert_equal I18n.t("collab.chat.errors.thread_gone"), json["message"]
+  end
+
+  test "comments on an element have no thread" do
+    sign_in_as @owner
+    get map_comments_path(@map), params: { commentable_type: "MapFeature", commentable_id: @feature.id }, as: :json
+    assert_equal false, json["threads"]
+    post_comment "Beau noyer"
+    id = json["id"]
+    assert_no_difference -> { Comment.count } do
+      post map_comments_path(@map), params: { comment: { commentable_type: "MapFeature", commentable_id: @feature.id, body: "Oui", parent_id: id } }, as: :json
+      assert_response :unprocessable_entity
+    end
+  end
 end

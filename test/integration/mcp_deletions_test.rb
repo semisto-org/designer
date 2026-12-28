@@ -5,6 +5,7 @@ require "test_helpers/mcp_test_helper"
 # a person reviews it; an accepted deletion goes to the trash.
 class McpDeletionsTest < ActionDispatch::IntegrationTest
   setup do
+    stub_flat_horizon
     @map = maps(:ahinvaux)
     @owner = personal_token(users(:michael))
     @tree = @map.features.create!(layer: "plants", kind: "plant", name: "Pommier", properties: { "species_id" => plant_species(:apple).id },

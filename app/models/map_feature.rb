@@ -58,7 +58,8 @@ class MapFeature < ApplicationRecord
   validates :layer, inclusion: { in: LAYERS }
   validates :status, inclusion: { in: STATUSES }
   validates :source, inclusion: { in: SOURCES }
-  validates :geometry, presence: true
+  validates :geometry, presence: true, unless: -> { @unbuildable_geometry }
+  validate { errors.add(:geometry, :invalid) if @unbuildable_geometry }
 
   scope :active, -> { where(status: "active") }
   # What the design counts: the common project and the retained variant's,
@@ -98,9 +99,15 @@ class MapFeature < ApplicationRecord
   # back to the photo library instead of pointing at a hidden element.
   after_update :release_photos, if: -> { saved_change_to_status?(to: "rejected") }
 
+  # A shape GEOS cannot build (a line of a single point, an unclosed ring)
+  # leaves the geometry empty and is refused as invalid, not a 500.
   def geometry=(value)
+    @unbuildable_geometry = false
     value = self.class.parse_geojson(value) unless value.nil? || value.is_a?(RGeo::Feature::Instance)
     super(value)
+  rescue RGeo::Error::InvalidGeometry
+    @unbuildable_geometry = true
+    super(nil)
   end
 
   # Whether it can be « En projet » (`planned: true`): not a note, not a

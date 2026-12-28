@@ -19,37 +19,31 @@
 //
 // Plants live outside the exaggerated group of the terrain: they keep their
 // real size and stand on the exaggerated relief, like the Niva. Only
-// scene.ts imports this module.
+// scene-level modules (scene.ts, window/windowScene.ts) import this module.
+//
+// Near the eye, livingPlants.ts draws the plants branch by branch instead;
+// these shapes stay for the others, for a modest machine, for the X-ray view
+// and for the pointer.
 
 import * as THREE from 'three'
-import { foliageOf, graftTrunk, plantShape, seasonLook, sizeAt, sizeJitter, todaysSeasonMonth, trunkRadius, type CrownLook, type PlantStrata, type ScenePlant } from './growth.ts'
-import { autumnColor, autumnStrength, barkColor, densityOf, flowerColor, foliageColor, fruitColor, type LeafTexture } from './plantLook.ts'
+import { foliageOf, graftTrunk, plantHeading, plantShape, seasonLook, sizeAt, sizeJitter, todaysSeasonMonth, trunkRadius, type CrownLook, type PlantStrata, type ScenePlant } from './growth.ts'
+import { gatherInstances } from './instances.ts'
+import { barkColor, densityOf, flowerColor, fruitColor, type LeafTexture } from './plantLook.ts'
+import { blend, leafPaint, NATURAL_GREENS, shadePaint, STRAW, TWIGS } from './plantPaint.ts'
+import type { LivingPlants } from './livingPlants.ts'
 
-/** Foliage greens per strata, as they look in summer (the 3D is not the legend). */
-export const NATURAL_GREENS: Record<PlantStrata, string> = {
-  canopy: '#4c6a2c',
-  sub_canopy: '#68863a',
-  shrub: '#7a9443',
-  herbaceous: '#93a752',
-  ground_cover: '#6f9a4f',
-  vine: '#5b7a37',
-  root: '#8ea25a',
-  aquatic: '#5b8e6a',
-}
-/** Bare twigs in winter, a perennial's dry tuft. */
-const TWIGS = '#7d6c5c'
-const STRAW = '#a8976a'
+export { NATURAL_GREENS }
 
 type Shape = 'trunk' | 'stems' | 'branches' | 'crown' | 'crownFine' | 'crownCoarse' | 'lobed' | 'lobedFine' | 'lobedCoarse'
-  | 'cone' | 'weep' | 'dome' | 'column' | 'dots'
-const SHAPES: Shape[] = ['trunk', 'stems', 'branches', 'crown', 'crownFine', 'crownCoarse', 'lobed', 'lobedFine', 'lobedCoarse', 'cone', 'weep', 'dome', 'column', 'dots']
+  | 'cone' | 'weep' | 'panel' | 'dome' | 'column' | 'dots'
+const SHAPES: Shape[] = ['trunk', 'stems', 'branches', 'crown', 'crownFine', 'crownCoarse', 'lobed', 'lobedFine', 'lobedCoarse', 'cone', 'weep', 'panel', 'dome', 'column', 'dots']
 
 /**
  * The leafy shape of a crown: its silhouette, faceted after its leaves
  * (big chunky facets for big leaves, small ones for fine leaves).
  */
 function leafShape(look: CrownLook, texture: LeafTexture | undefined): Shape {
-  if (look === 'cone' || look === 'weep') return look
+  if (look === 'cone' || look === 'weep' || look === 'panel') return look
   const base = look === 'lobed' ? 'lobed' : 'crown'
   return texture === 'fine' ? `${base}Fine` : texture === 'coarse' ? `${base}Coarse` : base
 }
@@ -102,6 +96,15 @@ function lobed(detail: number): THREE.BufferGeometry {
   ])
 }
 
+/** A unit ball pushed out towards its cube (a superellipsoid). */
+function squared(ball: THREE.BufferGeometry): THREE.BufferGeometry {
+  const position = ball.attributes.position
+  const out = (v: number) => Math.sign(v) * Math.abs(v) ** 0.45
+  for (let i = 0; i < position.count; i++) position.setXYZ(i, out(position.getX(i)), out(position.getY(i)), out(position.getZ(i)))
+  ball.computeVertexNormals()
+  return ball
+}
+
 function shapeGeometry(shape: Shape): THREE.BufferGeometry {
   switch (shape) {
     case 'trunk': return new THREE.CylinderGeometry(0.7, 1, 1, 6).translate(0, 0.5, 0)
@@ -137,6 +140,8 @@ function shapeGeometry(shape: Shape): THREE.BufferGeometry {
     case 'weep': return new THREE.LatheGeometry([
       [0.97, -1], [1, -0.55], [1, 0.1], [0.93, 0.5], [0.72, 0.82], [0.4, 0.97], [0, 1],
     ].map(([x, y]) => new THREE.Vector2(x, y)), 10)
+    // An espalier's screen of leaves: a ball pushed out towards a box, squared off where the shears pass.
+    case 'panel': return squared(new THREE.IcosahedronGeometry(1, 2))
     case 'dome': return new THREE.SphereGeometry(1, 9, 4, 0, Math.PI * 2, 0, Math.PI / 2)
     case 'column': return new THREE.CylinderGeometry(0.55, 1, 1, 7).translate(0, 0.5, 0)
   }
@@ -162,14 +167,6 @@ function shapesOf(plant: ScenePlant): Shape[] {
   return shapes
 }
 
-/** `a` blended toward `b` by `t` (0–1), in place. */
-function blend(a: THREE.Color, b: string, t: number): THREE.Color {
-  return t <= 0 ? a : a.lerp(new THREE.Color(b), Math.min(1, t))
-}
-
-/** The blue-grey a crown takes in shade, as the shaded ground's tint. */
-const SHADE_TONE = '#1c2140'
-
 const ZERO = new THREE.Matrix4().makeScale(0, 0, 0)
 /** How much of a ghost plant shows: enough to read its size, not enough to take it for planted. */
 const GHOST_OPACITY = 0.55
@@ -190,14 +187,22 @@ export class PlantLayer {
   /** Per plant, how much of its crown another's shadow covers at the sun's instant (0–1), or null. */
   private shade: Float32Array | null = null
   private frame = { x0: 0, z0: 0, zBase: 0, exaggeration: 1 }
+  private living: LivingPlants | null
+  /** Per plant: 1 when the living plants draw it; per mesh, every instance (place and colour) as if none were hidden. */
+  private hidden: Uint8Array
+  private matrices = new Map<Shape, Float32Array>()
+  private paints = new Map<Shape, Float32Array>()
 
   /**
    * `ghost`: drawn see-through, for a plant that is not on the map yet (an
-   * AI's draft, or the one being placed or moved in 3D).
+   * AI's draft, or the one being placed or moved in 3D). `living`: draws the
+   * plants near the eye branch by branch, in place of their simple shape.
    */
-  constructor(plants: ScenePlant[], altitudes: Float32Array, { ghost = false }: { ghost?: boolean } = {}) {
+  constructor(plants: ScenePlant[], altitudes: Float32Array, { ghost = false, living = null }: { ghost?: boolean; living?: LivingPlants | null } = {}) {
     this.plants = plants
     this.altitudes = altitudes
+    this.living = living
+    this.hidden = new Uint8Array(plants.length)
     const counts = Object.fromEntries(SHAPES.map((shape) => [shape, 0])) as Record<Shape, number>
     for (const plant of plants) {
       const slots: Partial<Record<Shape, number>> = {}
@@ -214,16 +219,53 @@ export class PlantLayer {
       }
       const mesh = new THREE.InstancedMesh(shapeGeometry(shape), material, counts[shape])
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
+      mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(counts[shape] * 3), 3)
       // The bounding sphere changes with every year: never culled.
       mesh.frustumCulled = false
       this.meshes.set(shape, mesh)
       this.owners.set(shape, new Int32Array(counts[shape]))
+      this.matrices.set(shape, new Float32Array(counts[shape] * 16))
+      this.paints.set(shape, new Float32Array(counts[shape] * 3))
       this.group.add(mesh)
     }
     plants.forEach((_, index) => {
       for (const [shape, slot] of Object.entries(this.slots[index]) as [Shape, number][]) this.owners.get(shape)![slot] = index
     })
+    if (living) {
+      living.attach(plants, altitudes, (hidden) => this.setHidden(hidden))
+      this.group.add(living.group)
+    }
     this.setColors(NATURAL_GREENS)
+  }
+
+  /** What the living plants need to know of the year, the month and the colours shown. */
+  private tellLiving() {
+    this.living?.setState({ year: this.year, month: this.month, colors: this.colors, natural: this.colors === NATURAL_GREENS, shade: this.shade, frame: this.frame })
+  }
+
+  /** The plants the living layer draws: their simple shapes step aside. */
+  private setHidden(hidden: Uint8Array) {
+    if (hidden.every((value, i) => value === this.hidden[i])) return
+    this.hidden.set(hidden)
+    this.showShapes()
+  }
+
+  /**
+   * The instances on the GPU: the plants at their size, side by side. Those
+   * drawn elsewhere, not planted yet or without this shape in the month shown
+   * are left out for good: an instance scaled to nothing still costs every
+   * one of its vertices, and most flowers and crowns are absent at once.
+   */
+  private showShapes() {
+    for (const [shape, mesh] of this.meshes) {
+      const count = gatherInstances(
+        this.matrices.get(shape)!, this.paints.get(shape)!, this.owners.get(shape)!, this.hidden,
+        mesh.instanceMatrix.array as Float32Array, mesh.instanceColor!.array as Float32Array,
+      )
+      mesh.count = count
+      mesh.instanceMatrix.needsUpdate = true
+      mesh.instanceColor!.needsUpdate = true
+    }
   }
 
   /**
@@ -236,7 +278,6 @@ export class PlantLayer {
     this.colors = colors
     const natural = colors === NATURAL_GREENS
     const color = new THREE.Color()
-    const hsl = { h: 0, s: 0, l: 0 }
     this.plants.forEach((plant, index) => {
       const season = seasonLook(plant, this.month)
       const look = plant.look
@@ -246,20 +287,15 @@ export class PlantLayer {
         else if (shape === 'branches') blend(color.set(TWIGS), barkColor(look), 0.45)
         else if (shape === 'dots') color.set(season.blossom ? flowerColor(look, plant.seed) : fruitColor(look, plant.form === 'tree'))
         else {
-          color.set((natural && foliageColor(look)) || colors[plant.strata] || NATURAL_GREENS.shrub).getHSL(hsl)
-          const jitter = ((plant.seed % 97) / 97 - 0.5) * 0.08
-          const warmth = ((plant.seed % 89) / 89 - 0.5) * 0.04
-          const lighter = natural ? densityOf(look).lightness : 0
-          color.setHSL(hsl.h + jitter * 0.3 + warmth, Math.min(1, Math.max(0, hsl.s + warmth)), Math.min(0.85, Math.max(0.08, hsl.l + jitter + lighter)))
-          blend(color, autumnColor(look, plant.seed), season.autumn * autumnStrength(look))
+          leafPaint(color, plant, season, colors, natural)
           if (shape === 'dome' || shape === 'column') blend(color, shape === 'dome' ? STRAW : TWIGS, 1 - season.leaf)
         }
-        const shaded = this.shade?.[index] ?? 0
-        if (shaded > 0) blend(color, SHADE_TONE, shaded * 0.35).multiplyScalar(1 - shaded * 0.4)
-        this.meshes.get(shape)!.setColorAt(slot, color)
+        shadePaint(color, this.shade?.[index] ?? 0)
+        color.toArray(this.paints.get(shape)!, slot * 3)
       }
     })
-    for (const mesh of this.meshes.values()) if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true
+    this.showShapes()
+    this.tellLiving()
   }
 
   /**
@@ -298,7 +334,7 @@ export class PlantLayer {
       const slots = this.slots[index]
       const grown = sizeAt(plant, year - plant.start)
       if (!grown) {
-        for (const [shape, slot] of Object.entries(slots) as [Shape, number][]) this.meshes.get(shape)!.setMatrixAt(slot, ZERO)
+        for (const [shape, slot] of Object.entries(slots) as [Shape, number][]) ZERO.toArray(this.matrices.get(shape)!, slot * 16)
         return
       }
       const jitter = sizeJitter(plant)
@@ -310,27 +346,28 @@ export class PlantLayer {
       const ground = (this.altitudes[index] - zBase) * exaggeration
       const x = plant.x - x0
       const z = plant.y - z0
-      turn.setFromAxisAngle(up, (plant.seed % 360) * (Math.PI / 180))
-      const set = (shape: Shape, y: number, sx: number, sy: number) => {
+      turn.setFromAxisAngle(up, plantHeading(plant))
+      const set = (shape: Shape, y: number, sx: number, sy: number, sz = sx) => {
         const slot = slots[shape]
         if (slot == null) return
-        matrix.compose(position.set(x, ground + y, z), turn, scale.set(sx, sy, sx))
-        this.meshes.get(shape)!.setMatrixAt(slot, matrix)
+        matrix.compose(position.set(x, ground + y, z), turn, scale.set(sx, sy, sz))
+        matrix.toArray(this.matrices.get(shape)!, slot * 16)
       }
       const shape = plantShape(plant.form, plant.strata, height, spread, plant.training, graftTrunk(plant), plant.crownForm ?? null, plant.climbsOnM ?? null)
       // Every shape of the plant hidden, then the ones of its silhouette set.
-      for (const [name, slot] of Object.entries(slots) as [Shape, number][]) this.meshes.get(name)!.setMatrixAt(slot, ZERO)
+      for (const [name, slot] of Object.entries(slots) as [Shape, number][]) ZERO.toArray(this.matrices.get(name)!, slot * 16)
       switch (shape.kind) {
         case 'crown': {
+          const depth = shape.depth ?? shape.radius
           if (shape.trunk > 0) set('trunk', -0.1, trunkRadius(plant, size, year - plant.start), shape.trunk + shape.half * 0.4 + 0.1)
           if (shape.stems) set('stems', -0.05, Math.max(0.3, shape.radius * 0.6), shape.centre)
-          set('branches', shape.centre, shape.radius, shape.half)
+          set('branches', shape.centre, shape.radius, shape.half, depth)
           const look = leafShape(shape.look, plant.look?.leafTexture)
           // An airy crown is a little narrower, a dense one a little fuller.
           const density = densityOf(plant.look).scale
           // The cone's unit geometry is 2 tall, centred: scaled to the crown's height.
-          if (leaves > 0) set(look, shape.centre, shape.radius * leaves * density, shape.half * leaves)
-          if (season.blossom || season.fruit) set('dots', shape.centre, shape.radius * 1.02, shape.half * 1.02)
+          if (leaves > 0) set(look, shape.centre, shape.radius * leaves * density, shape.half * leaves, depth * leaves * density)
+          if (season.blossom || season.fruit) set('dots', shape.centre, shape.radius * 1.02, shape.half * 1.02, depth * 1.02)
           break
         }
         case 'column':
@@ -344,7 +381,8 @@ export class PlantLayer {
         }
       }
     })
-    for (const mesh of this.meshes.values()) mesh.instanceMatrix.needsUpdate = true
+    this.showShapes()
+    this.tellLiving()
   }
 
   /** Moves plant `index` (grid metres, ground altitude in metres), as the pointer carries it. */
@@ -354,7 +392,8 @@ export class PlantLayer {
     plant.x = x
     plant.y = y
     this.altitudes[index] = altitude
-    this.setYear(this.year)
+    // A new frame object: every place is read again.
+    this.place({ ...this.frame })
   }
 
   /**
@@ -364,6 +403,7 @@ export class PlantLayer {
   setDots(on: boolean) {
     const dots = this.meshes.get('dots')
     if (dots) dots.visible = on
+    this.living?.setDots(on)
   }
 
   /** Every material of the layer, for the X-ray view. */
@@ -373,13 +413,27 @@ export class PlantLayer {
 
   /** The plant (index in `plants`) a ray hits first, or null. */
   pick(raycaster: THREE.Raycaster): number | null {
+    // Every plant answers by its simple shape, whichever way it is drawn.
+    const shown = new Map<THREE.InstancedMesh, { array: THREE.InstancedBufferAttribute['array']; count: number }>()
+    for (const [shape, mesh] of this.meshes) {
+      shown.set(mesh, { array: mesh.instanceMatrix.array, count: mesh.count })
+      mesh.instanceMatrix.array = this.matrices.get(shape)!
+      mesh.count = this.owners.get(shape)!.length
+      // Three.js keeps the sphere of the first ray: the plants have grown since.
+      mesh.boundingSphere = null
+    }
     const hit = raycaster.intersectObjects([...this.meshes.values()], false)[0]
+    for (const [mesh, { array, count }] of shown) {
+      mesh.instanceMatrix.array = array
+      mesh.count = count
+    }
     if (!hit || hit.instanceId == null) return null
     for (const [shape, mesh] of this.meshes) if (mesh === hit.object) return this.owners.get(shape)![hit.instanceId] ?? null
     return null
   }
 
   dispose() {
+    this.living?.detach()
     for (const mesh of this.meshes.values()) {
       mesh.geometry.dispose()
       ;(mesh.material as THREE.Material).dispose()

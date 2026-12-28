@@ -9,6 +9,8 @@ Concevoir un jardin-forêt, c'est une foule de petites tâches. Le **parcours** 
 
 [Ouvrir le panneau Parcours](action:panel/journey)
 
+Le parcours accompagne qui conçoit son propre terrain, avec la formule gratuite ou Home. Sur une carte couverte par une formule **Pro** ou **Team**, il n'apparaît pour personne : la colonne des outils montre à la place la **phase en cours** du projet (voir [Ranger une phase du projet](/help/ranger-une-phase)).
+
 ![Le panneau Parcours : les quatre étapes et la prochaine action utile](/help/captures/panneau-parcours.webp)
 
 ## Le carnet de route
@@ -19,7 +21,7 @@ Il ne s'ouvre plus tout seul : c'est ton propre lieu qui t'accueille ([Voici ton
 
 ## Les étapes dans l'éditeur
 
-Les quatre étapes sont en haut de l'écran, au centre de la barre. L'étape où tu en es a un rond plein, une étape terminée une coche. Touche une étape : la colonne des outils, à gauche, met en avant les siens, et la carte « À faire maintenant » te propose sa prochaine tâche.
+Les quatre étapes sont les titres de la colonne des outils, à gauche. L'étape où tu en es a un rond plein, une étape terminée une coche. Touche le titre d'une étape : la colonne la met en avant, et la carte « À faire maintenant » te propose sa prochaine tâche.
 
 La colonne des outils est rangée dans le même ordre : **1 Observer**, **2 Cartographier**, **3 Concevoir**, **4 Planter**, puis **Échanger** (discussions, publication, journal IA). Un point orange signale l'outil de la tâche à faire maintenant. **Réduire en icônes**, en bas de la colonne, laisse plus de place à la carte ; ton appareil retient ce choix. Sur téléphone, les mêmes outils sont dans la barre du bas.
 

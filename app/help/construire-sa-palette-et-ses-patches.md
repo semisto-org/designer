@@ -16,7 +16,7 @@ Un jardin-forêt n'est pas une liste d'espèces : c'est un ensemble de plantes q
 La **palette** réunit les espèces et les variétés choisies pour ce terrain. Dans le panneau **Palette** :
 
 - le champ « Chercher : pommier, sureau… » cherche d'abord **dans ta palette** ;
-- si la plante n'y est pas, **L'ajouter depuis le catalogue** s'ouvre de lui-même : touche **+** pour l'ajouter. Les espèces qui supportent les hivers de ton terrain viennent en premier, chacune avec sa zone de rusticité ;
+- si la plante n'y est pas, **La placer depuis le catalogue** s'ouvre de lui-même : touche **Placer** pour la poser tout de suite sur la carte (elle rejoint ta palette en chemin), ou **+** pour seulement l'ajouter à la palette. Les espèces qui supportent les hivers de ton terrain viennent en premier, chacune avec sa zone de rusticité ;
 - les **Suggestions pour ce terrain** sont dans l'onglet **Palette végétale** : voir [La palette végétale en tableau](/help/la-palette-vegetale-en-tableau).
 
 ## Ajouter une variété
@@ -28,7 +28,7 @@ Un pommier 'Belle fleur double', une poire 'Saint-Mathieu' : chaque variété a 
 
 Si l'espèce est déjà dans ta palette, touche **Ajouter un autre « pommier » depuis le catalogue** sous tes résultats pour retrouver l'espèce et sa ligne **Une variété**.
 
-Un arbre déjà sur la carte, noté « pommier » sans plus ? Touche-le, ouvre sa fiche : le champ **Variété**, juste sous l'espèce, se remplit de la même façon (une variété du catalogue ou le nom de la tienne). Elle rejoint ta palette toute seule. Vide le champ pour revenir à l'espèce seule. Le nom de la variété est souvent sur l'étiquette de la pépinière, encore accrochée à une branche : va voir.
+Un arbre déjà sur la carte, noté « pommier » sans plus ? Touche-le, ouvre l'onglet **Fiche** : **+ Variété**, juste sous l'espèce, se remplit de la même façon (une variété du catalogue ou le nom de la tienne). Elle rejoint ta palette toute seule. Vide le champ pour revenir à l'espèce seule. Le nom de la variété est souvent sur l'étiquette de la pépinière, encore accrochée à une branche : va voir.
 
 Pour chercher plus largement, le catalogue **Plantes** se filtre par strate, port, rusticité, exposition, humidité du sol, usages, plantes comestibles, fixatrices d'azote, mellifères ou indigènes, et peut écarter les invasives.
 
@@ -46,11 +46,11 @@ Sous les résultats de la recherche, **« Ta plante n'est pas dans le catalogue 
 
 Pendant que tu tapes le nom latin, Terranova le vérifie auprès de GBIF, la référence botanique mondiale : il te signale une faute de frappe, un nom ancien (*Stipa tenuissima* s'appelle aujourd'hui *Nassella tenuissima*) ou une espèce déjà présente dans le catalogue sous un autre nom. Un clic suffit pour prendre le bon nom.
 
-La plante rejoint ta palette tout de suite. L'équipe de Semisto relit ensuite chaque nouvelle espèce avant de l'ouvrir aux autres jardins : d'ici là, toi et les personnes de cette carte êtes seuls à la voir, avec la mention **à relire**. Les valeurs que tu as saisies restent marquées **à vérifier** sur sa fiche.
+La plante rejoint ta palette tout de suite. Tu sais déjà où elle ira ? Touche **Ajouter et placer sur la carte** : il ne reste qu'à cliquer sur la carte. L'équipe de Semisto relit ensuite chaque nouvelle espèce avant de l'ouvrir aux autres jardins : d'ici là, toi et les personnes de cette carte êtes seuls à la voir, avec la mention **à relire**. Les valeurs que tu as saisies restent marquées **à vérifier** sur sa fiche.
 
 ## La plante à taille adulte
 
-Sur la fiche d'une espèce, et sur la fiche d'un plant posé sur la carte, **À taille adulte** dessine la plante grandie à côté d'une personne de 1,75 m, avec ses racines sous la ligne du sol. La hauteur, la largeur et la forme de la couronne viennent du catalogue. Les racines sont un schéma de leur type (pivotantes, traçantes, superficielles…) : leur vraie profondeur dépend de ton sol. Quand le catalogue ne connaît pas encore leur type, elles sont en pointillé. Avant de planter, va sur place et imagine-la à cette taille : qu'est-ce qu'elle touchera, que couvrira son ombre ?
+Sur la fiche d'une espèce, **À taille adulte** dessine la plante grandie à côté d'une personne de 1,75 m, avec ses racines sous la ligne du sol. Pour un plant posé sur la carte, l'onglet **Sa place** la dessine à sa taille d'aujourd'hui, ou à l'an 1, 5, 15 et 30 tant qu'il est en projet, sa taille adulte en pointillé autour. La hauteur, la largeur et la forme de la couronne viennent du catalogue. Les racines sont un schéma de leur type (pivotantes, traçantes, superficielles…) : leur vraie profondeur dépend de ton sol. Quand le catalogue ne connaît pas encore leur type, elles sont en pointillé. Avant de planter, va sur place et imagine-la à cette taille : qu'est-ce qu'elle touchera, que couvrira son ombre ?
 
 ## D'où viennent les informations
 
@@ -60,11 +60,13 @@ Chaque fiche d'espèce dit **d'où vient chaque valeur** : sa source, et un stat
 
 Pour un arbre ou un arbuste seul, touche **Placer** à côté de l'espèce, puis clique sur la carte, autant de fois que de plants. Touche **Terminer** (ou Échap) quand c'est fait.
 
+Pendant que tu places un arbre ou un grand arbuste, une petite **coupe** le montre à 5, 15 et 30 ans, à côté d'une personne : un noyer n'a l'air de rien le jour de la plantation. Elle dit aussi combien de pas fait sa couronne. Va les compter sur place avant de choisir l'endroit. La croix replie la coupe, un clic sur sa ligne la rouvre.
+
 Chaque plant est dessiné à la taille de sa couronne adulte, dans la couleur de sa strate : vert foncé pour la canopée, vert clair pour l'arborée basse, framboise pour les arbustes, mangue pour les herbacées, et ainsi de suite. La **Légende**, en bas à droite de la carte (bouton « Légende » sur un téléphone), rappelle les strates présentes et combien de plants chacune compte. Un plant en pointillés n'est pas encore planté.
 
 Chaque plant porte aussi un numéro. En haut de la légende, choisis comment la carte les nomme : **Nom** (« 12 · Pommier »), **Code** (« 12 · Ma do ») ou **Numéro**. En mode Numéro, le numéro s'écrit dans la pastille du plant, comme sur un plan de plantation dessiné à la main, et la légende dit quelle espèce porte quels numéros (« 3–5 Pommier sauvage »).
 
-Pour reprendre la numérotation d'un plan existant, change le **Numéro sur le plan** dans la fiche du plant : si un autre plant le porte déjà, **Échanger les numéros** lui donne l'ancien numéro de celui-ci. Pour tout un plan, la vue **Plant par plant** de la [palette végétale](/help/la-palette-vegetale-en-tableau) va plus vite.
+Pour reprendre la numérotation d'un plan existant, change le **Numéro** dans l'onglet **Fiche** du plant : si un autre plant le porte déjà, **Échanger les numéros** lui donne l'ancien numéro de celui-ci. Pour tout un plan, la vue **Plant par plant** de la [palette végétale](/help/la-palette-vegetale-en-tableau) va plus vite.
 
 ## Les patches : où va quoi
 

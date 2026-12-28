@@ -130,3 +130,215 @@ nl:
         what: "Wat je tijdens een bui gezien hebt: waar het water liep, bleef staan of uit de grond kwam."
         when: "Tijdens of net na een flinke regen, met je telefoon in de hand: het is de beste waterkaart die er is."
         example: "Een lijn langs het pad waar het water modderig liep, en een plas die onderaan de weide blijft staan."
+    existing:
+      rock:
+        what: "Een groot blok dat de natuur of een machine daar legde: het houdt warmte vast en herbergt hagedissen en mos."
+        when: "Noteer welke je houdt. Voel eraan op het einde van de dag: de warme kant is een goede plek voor een kouwelijke plant."
+      stump:
+        what: "Wat overblijft van een gevelde boom: een voorraadkast voor paddenstoelen en insecten."
+        when: "Laat hem staan als hij niet in de weg staat. Kijk of hij uitloopt: misschien heb je al een knotboom."
+      boundary_stone:
+        what: "De paal die een hoek van de eigendom aangeeft."
+        when: "Zoek ze voor je een haag of omheining plant: de wettelijke afstanden worden vanaf hier gemeten."
+      building:
+        what: "Een gebouw: huis, schuur, garage. Het dak geeft water, de muren warmte en schaduw."
+      existing_tree:
+        what: "Een boom die er al staat, met zijn kroon op ware grootte."
+      existing_hedge:
+        what: "Een haag die er al staat: beschutting, voedsel en grens."
+      wall:
+        what: "Een muur of muurtje, dat 's nachts de warmte van de dag teruggeeft."
+      slope_break:
+        what: "De lijn waar de helling plots verandert."
+      wet_area:
+        what: "Een plek waar water blijft staan, het hele jaar of na regen."
+      path_existing:
+        what: "Een pad dat al bestaat, of een doorgang die voetstappen hebben gemaakt."
+      land_cover:
+        what: "Wat de bodem vandaag bedekt: weide, bos, moestuin, braak."
+    access:
+      steps:
+        what: "Treden om een helling op te gaan zonder uit te glijden of ze uit te slijten."
+        when: "Waar je bij het afdalen na regen vertraagt of je vasthoudt. Teken ze in één lijn, van onder naar boven."
+      footbridge:
+        what: "Een bruggetje over een greppel of beek, van oever tot oever."
+        when: "Waar de oversteek het kortst is en de oevers stevig zijn. Kijk na een flinke bui hoe hoog het water staat voor je de hoogte bepaalt."
+      bike_rack:
+        what: "Een plek om fietsen te stallen, dicht bij de ingang."
+        when: "Vóór de eerste modderige plek en zichtbaar bij aankomst: anders belanden de fietsen tegen een jonge boom."
+      sign:
+        what: "Een bord dat verwelkomt, de weg wijst of over een plant vertelt."
+        when: "Waar mensen twijfelen. Laat iemand komen die de plek niet kent en noteer waar hij stopt."
+      path:
+        what: "Een pad voor voeten en kruiwagen, op zijn ware breedte."
+      track:
+        what: "Een weg die breed en stevig genoeg is voor een auto of tractor."
+      gate:
+        what: "Een doorgang in een omheining of haag."
+      parking:
+        what: "De plek voor de auto's, dicht genoeg om uit te laden."
+    structures:
+      compost_toilet:
+        what: "Een toilet zonder water, dat na compostering organische stof aan de bodem teruggeeft."
+        when: "Op minder dan twee minuten van waar mensen verblijven, uit het zicht, ver van een put of waterloop. Kijk de regels van je gemeente na."
+      light_dwelling:
+        what: "Een woonvorm zonder fundering: joert, koepel, tipi of tent."
+        when: "Op een bodem die water doorlaat, met winterzon en beschut tegen de wind. Slaap er eerst een nacht in een tent en vraag je gemeente wat mag."
+      tiny_house:
+        what: "Een klein houten huis op een aanhanger, met alle comfort van een groot."
+        when: "Loop de weg die de aanhanger zal nemen, met bochten en lage takken. Zoek een stevige bodem met winterzon en vraag je gemeente wat mag."
+      living_wagon:
+        what: "Een houten woonwagen met een rond dak, om te slapen, te schrijven of vrienden te ontvangen."
+        when: "Bij een boom die in de zomer schaduw geeft en in de winter kaal is. Ga na een flinke bui kijken of de bodem de wielen nog draagt en vraag je gemeente wat mag."
+      caravan:
+        what: "Een caravan voor een seizoen of langer: een eerste onderdak op het terrein."
+        when: "Op een vlakke bodem die water doorlaat, dicht bij de toegangsweg. Breng er een winderige nacht door voor je hem vastzet en vraag je gemeente wat mag."
+      mobile_home:
+        what: "Een woning die in één stuk geleverd wordt, breed en laag, op blokken."
+        when: "Meet ter plaatse hoe breed de doorgang is: hij komt met een vrachtwagen. Voorzie water, elektriciteit en afvoer en vraag je gemeente wat mag."
+      solar_panels:
+        what: "Panelen op de grond, naar de zon gericht."
+        when: "Waar tussen 10 en 16 uur geen schaduw valt, ook niet in de winter. Denk aan hoe groot de bomen over 15 jaar zijn."
+      cold_frame:
+        what: "Een kleine bak met glas die het zaaien enkele weken vervroegt."
+        when: "Tegen een zonnige muur, op je dagelijkse route: je opent hem 's ochtends en sluit hem 's avonds."
+      herb_spiral:
+        what: "Een spiraal van stenen: droog en warm bovenaan, fris onderaan, een plek voor elk kruid."
+        when: "Op enkele stappen van de keuken, in de zon. Als je er laarzen voor moet aantrekken, is het te ver."
+      mushroom_logs:
+        what: "Stammen geënt met mycelium, die jarenlang paddenstoelen geven."
+        when: "De hele dag in de schaduw en uit de wind, dicht bij water: ze mogen niet uitdrogen."
+      nursery_bed:
+        what: "Een bed met goede grond waar je stekken en jonge planten een of twee jaar groeien."
+        when: "Dicht bij water en huis, in halfschaduw. Begin twee jaar voor je plant: zo vermeerder je je eigen planten."
+      mulch_area:
+        what: "Een voorraad snippers, bladeren of stro, klaar om de bodem te voeden."
+        when: "Waar een vrachtwagen kan lossen, bovenaan de helling: de volle kruiwagen gaat naar beneden, de lege naar boven."
+      wood_store:
+        what: "Gestapeld brandhout dat droogt in de wind."
+        when: "Open voor de wind, uit de regen, op weg naar het huis, maar niet tegen de muren."
+      bench:
+        what: "Een plek om te stoppen en te kijken."
+        when: "Waar je nu al blijft staan. Probeer de plek met een stoel, 's ochtends en 's avonds, voor je er een bank zet."
+      table:
+        what: "Een tafel om buiten te eten, te werken of te leren."
+        when: "In de schaduw op een zomermiddag, op vlakke grond, niet te ver van de keuken. Draag er eens een dienblad naartoe."
+      fire_pit:
+        what: "Een stenen kring om samen vuur te maken."
+        when: "Ver van kronen, droge hagen en daken. Steek op een winderige avond een kaars aan: je ziet waar de rook heen gaat."
+      oven:
+        what: "Een oven, barbecue of kachel om buiten te koken met hout uit de tuin."
+        when: "Dicht bij de tafel en de houtopslag, met de opening uit de overheersende wind."
+      gathering_circle:
+        what: "Een kring van zitplekken om te praten, te vertellen, buiten les te geven."
+        when: "In een kom beschut tegen wind en lawaai. Praat er zacht met iemand aan de overkant: hoort hij je, dan is dit de plek."
+      hammock:
+        what: "Een doek gespannen tussen twee bomen of palen."
+        when: "Tussen twee stammen van meer dan 15 cm, 3 tot 5 m uit elkaar. Teken van het ene bevestigingspunt naar het andere."
+      swing:
+        what: "Een schommel aan zijn frame."
+        when: "Met twee meter vrije ruimte voor en achter, op een zachte bodem (snippers, gras), zichtbaar vanuit het huis."
+      treehouse:
+        what: "Een platform of hut in de hoogte, op palen of in een boom."
+        when: "Bij een sterke, gezonde boom, zonder zijn wortels te beschadigen. Klim eerst omhoog om het uitzicht te zien."
+      den:
+        what: "Een levende hut van gevlochten wilg, of van takken, om je te verstoppen."
+        when: "Op vochtige grond voor wilg, geplant in de winter. Laat de kinderen de plek kiezen: ze weten al waar ze zich verstoppen."
+      sandpit:
+        what: "Een zandbak om te graven en te bouwen."
+        when: "In halfschaduw in de zomer, in het zicht van een bank, met een deksel tegen katten."
+      disc_golf:
+        what: "Een afwerpplek of korf van een discgolfparcours."
+        when: "Gooi enkele schijven voor je de hole vastlegt en houd paden buiten de vlieglijn."
+      nest_box:
+        what: "Een schuilplek voor vogels, vleermuizen of een egel, waar oude bomen nog ontbreken."
+        when: "Met de opening tussen oost en zuidoost, uit de regen, ver van katten. Kijk eerst wie er al langskomt."
+      insect_hotel:
+        what: "Holle stengels en doorboord hout waar solitaire bijen hun eitjes leggen."
+        when: "In de ochtendzon, uit de regen, op minder dan 300 m van bloemen van lente tot herfst."
+      wood_pile:
+        what: "Takken en stammen die je laat liggen: slaapplek voor de egel, tafel voor paddenstoelen."
+        when: "In een rustige hoek in halfschaduw, op de grond. Raak hem in de winter niet meer aan."
+      stone_pile:
+        what: "Een hoop stenen in de zon, waar hagedissen en hazelwormen zich opwarmen en overwinteren."
+        when: "Naar het zuiden, uit de wind, met hoog gras eromheen. Graaf hem 50 cm in voor de winter van de reptielen."
+      perch:
+        what: "Een paal waarvan buizerds en valken op woelmuizen letten, tot je bomen hoog genoeg zijn."
+        when: "In een jonge aanplant of boomgaard, in het open. Zoek de gangen van woelmuizen in de grond: zet hem daar."
+      greenhouse:
+        what: "Een kas van glas of folie die het seizoen verlengt."
+      shelter:
+        what: "Een dak met open zijden, om te schuilen of op te bergen."
+      shed:
+        what: "Een gesloten bouwsel: gereedschap, atelier, voorraad."
+      fruit_store:
+        what: "Een koele plek om appels, noten en groenten de hele winter te bewaren."
+      compost:
+        what: "Wat keuken en tuin afgeven, wordt er weer aarde."
+      raised_bed:
+        what: "Een teeltbak op goede hoogte, die vroeg in de lente opwarmt."
+      climber_support:
+        what: "Pergola, latwerk, draden of boog: om druif, kiwi en hop te laten klimmen."
+      playground:
+        what: "Een oppervlakte die voor spel bewaard blijft."
+      pontoon:
+        what: "Planken boven het water, om te zitten en te kijken zonder de oever te beschadigen."
+      mound:
+        what: "Opgehoogde aarde: om te telen, wind te breken, een zicht te verbergen of te spelen."
+      graded_terrace:
+        what: "Een vlak plateau in de helling, met zijn taluds en grondvolumes."
+      graded_profile:
+        what: "Een berm of talud langs een lijn."
+      terrace:
+        what: "Een vlakke, harde vloer om buiten te leven, dicht bij het huis."
+      fence:
+        what: "Een grens die dieren tegenhoudt, op de hoogte die je kiest."
+      hedge:
+        what: "Een aan te planten haag: vruchten, bloemen, nesten en grens in één."
+      dead_hedge:
+        what: "Takken gestapeld tussen palen: een omheining van je eigen snoeihout."
+      windbreak:
+        what: "Meerdere rijen bomen en struiken die beschutten over tien keer hun hoogte."
+    animals:
+      animal_shelter:
+        what: "Een dak voor schapen, geiten, ezels of varkens, tegen regen, wind en zon."
+        when: "Met de rug naar de overheersende wind, op grond die droog blijft. Kijk waar de dieren al liggen: ze kozen voor jou."
+      drinking_trough:
+        what: "Schoon water voor de dieren, altijd vol."
+        when: "Op verharde grond, halverwege schaduw en gras. Reken op warme dagen 5 tot 10 L per schaap en 40 L per ezel."
+      hay_rack:
+        what: "Het hooi voor de winter, droog en van de grond."
+        when: "Verplaats hem af en toe: waar hij stond, is de bodem gevoed en klaar om te beplanten."
+      paddock:
+        what: "Een omheinde weide waar dieren grazen, met omheining en aantal."
+      poultry_house:
+        what: "Het huis van de kippen, dat je elke avond sluit."
+      beehive:
+        what: "Een of meer bijenkasten, met de ingang naar de ochtendzon."
+    networks:
+      water_pipe:
+        what: "Een waterleiding onder druk."
+      electric_line:
+        what: "Een elektriciteitskabel, ondergronds of in de lucht."
+      gas_line:
+        what: "Een gasleiding, op te sporen voor je een spade in de grond zet."
+      gas_tank:
+        what: "Propaan in een tank, op poten of ingegraven onder zijn mangat."
+        when: "Ga kijken wat er op het typeplaatje staat: vaak de inhoud en het bouwjaar. Houd het mangat en de doorgang voor de tankwagen vrij, plant niets met diepe wortels boven een ingegraven tank en vraag je leverancier welke afstanden gelden."
+      ethernet_line:
+        what: "Een netwerkkabel of glasvezel."
+      valve:
+        what: "Om water of gas af te sluiten."
+      meter:
+        what: "Een water-, elektriciteits- of gasmeter."
+      socket:
+        what: "Een stopcontact of netwerkaansluiting, buiten."
+      tap:
+        what: "Een kraan in de tuin."
+    notes:
+      note_point:
+        what: "Een opmerking op een precieze plek."
+      scale_figure:
+        what: "Een persoon of dier op ware grootte, om in 3D de schaal te voelen."
+      season_sign:
+        what: "Wat het seizoen je toont: rijp die blijft liggen, een plas, de eerste bloemen."

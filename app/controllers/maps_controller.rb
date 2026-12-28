@@ -19,18 +19,22 @@ class MapsController < ApplicationController
     sketch = MapSketch.new(maps)
     sketches = sketch.as_json
     roles = listed_roles(maps)
+    # Pro or Team maps hide the design steps; maps share a few payers, so
+    # the plan is asked once per payer.
+    pro_plans = {}
+    hides_steps = maps.to_h { |m| [ m.id, pro_plans.fetch([ m.organization_id, m.owner_id ]) { pro_plans[[ m.organization_id, m.owner_id ]] = m.hides_design_steps? } ] }
     render inertia: "maps/index", props: {
       # teamId + teams: team maps are listed in a section per team (teams area).
       # sketch: what the card paints of the terrain (MapSketch), with its
       # outline simplified by PostGIS.
       maps: maps.map do |m|
         outline = sketch.outlines[m.id]
-        m.as_inertia(Current.user, role: roles[m.id], boundary: outline&.dig(:boundary), bbox: outline&.dig(:bbox))
+        m.as_inertia(Current.user, role: roles[m.id], boundary: outline&.dig(:boundary), bbox: outline&.dig(:bbox), hides_design_steps: hides_steps[m.id])
           .merge(teamId: m.organization_id, sketch: sketches[m.id])
       end,
       # The map I opened last opens large, with its next step (journey);
       # never opened any yet: the map changed last.
-      resume: resume_json(maps),
+      resume: resume_json(maps, hides_steps),
       # Room for a new map among my own maps, and in each of my teams (a team
       # someone pays for has its own room, whatever my own plan).
       canCreate: new_map_spaces.find(nil).can_create?,
@@ -77,13 +81,15 @@ class MapsController < ApplicationController
       MapVisit.record(Current.user, @map)
     end
     render inertia: "maps/show", props: {
-      map: @map.as_inertia(Current.user).merge(readOnlyByPlan: @map.read_only_by_plan?, chat: @map.chat_member?(Current.user)),
+      map: @map.as_inertia(Current.user).merge(readOnlyByPlan: @map.read_only_by_plan?, chat: @map.chat_shown_to?(Current.user)),
       sinceVisit: since_visit,
       layers: @map.region.catalogue.enabled.map(&:as_inertia),
       features: @map.features.where.not(status: "rejected").map(&:as_geojson),
       mapEntitlements: map_entitlements.as_json,
       # Project variants (« Projet 1 », « Projet 2 »): the map shows one at a time.
       variants: @map.variants.includes(:created_by).as_json,
+      # « Phase en cours » at the top of the rail, on a map without the design steps.
+      designPhaseName: @map.current_design_phase_name,
       # Dated drone views, newest first (« Couches », with the base maps),
       # and for editors the ones imported from a file, to follow them.
       aerialViews: @map.aerial_views.ready.map { _1.as_inertia(archive_url: archive_map_aerial_view_path(@map, _1)) },
@@ -137,11 +143,13 @@ class MapsController < ApplicationController
     end
 
     # One query for the whole list (see MapsController#index performance).
-    def resume_json(maps)
+    def resume_json(maps, hides_steps)
       return nil if maps.empty?
       opened = MapVisit.opened_at_by_map(Current.user, maps.map(&:id))
       map = maps.select { |m| opened[m.id] }.max_by { |m| opened[m.id] } || maps.first
-      { mapId: map.id, next: Journey.new(map).next_action, openedAt: opened[map.id]&.iso8601 }
+      # A Pro or Team map shows no next task (Map#hides_design_steps?).
+      next_action = Journey.new(map).next_action unless hides_steps[map.id]
+      { mapId: map.id, next: next_action, openedAt: opened[map.id]&.iso8601 }
     end
 
     # Map#role_for for a whole list, in two queries instead of two a map.

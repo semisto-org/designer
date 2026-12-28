@@ -47,7 +47,7 @@ Je AI kan ook naar deze foto's kijken, jaar na jaar, met de omtrek van je terrei
 - **Hellingen**: hetzelfde idee in kleuren, handig om te weten waar je kunt rijden, maaien of in rijen planten.
 - **Afstroming en waterlopen**: de lijnen waarlangs het water naar beneden loopt, de kommen waar het zich verzamelt. Dat is de basis om wadi's, poelen en hagen die het water afremmen te plaatsen.
 - **Bodemkaart**: de aard van de bodem (textuur, drainage). Lees ze voorzichtig: het is een regionale kaart, geen analyse van je tuin.
-- **Bodemtexturen**: leem, zand of klei aan het oppervlak. Controleer het zelf met de roltest: een handvol vochtige grond die je tussen je handen rolt.
+- **Bodemtexturen**: leem, zand of klei aan het oppervlak. Rechtsklik op de kaart (tikken op een telefoon) geeft het aandeel klei, leem en zand op die plek, aan het oppervlak, van 40 tot 80 cm en van 80 tot 120 cm: handig om te weten hoe diep wortels en water zullen gaan. Het is een regionale schatting, per vak van 100 m, en sommige bodems (ondiep, venig, bebouwd) staan er niet in. Controleer het zelf met de roltest: een handvol vochtige grond die je tussen je handen rolt.
 
 ## Je bomen kiezen (Fichier écologique des essences)
 

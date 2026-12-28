@@ -1,5 +1,5 @@
 import {
-  chatFeatureLabel, citedIds, continues, documentPath, fileSize, showsAsPicture, insertToken, matchCitables, matchMembers, pinnedHere, removeMessage, tokenizeChat, typedQuery,
+  chatFeatureLabel, citedIds, continues, documentPath, fileSize, showsAsPicture, insertToken, mainMessages, matchCitables, matchMembers, pinnedHere, removeMessage, threadMessages, threadOf, threadSummaries, tokenizeChat, typedQuery,
   unreadSince, upsertMessage, type ChatMessage,
 } from '../chat-core'
 
@@ -26,6 +26,35 @@ describe('the list of messages', () => {
     expect(continues(message(1), message(2))).toBe(true)
     expect(continues(message(1), message(2, { author: { id: 2, name: 'Paul', avatarUrl: null } }))).toBe(false)
     expect(continues(message(1), message(2, { createdAt: '2026-11-02T11:00:00Z' }))).toBe(false)
+  })
+})
+
+describe('threads', () => {
+  const list = [message(1), message(2), message(3, { parentId: 1 }), message(4, { parentId: 1, canEdit: true }), message(5, { parentId: 1 })]
+  const ids = (messages: ChatMessage[]) => messages.map((m) => m.id)
+
+  it('keeps the answers out of the discussion, with the message they answer', () => {
+    expect(ids(mainMessages(list))).toEqual([1, 2])
+    expect(ids(threadMessages(list, 1))).toEqual([1, 3, 4, 5])
+    expect(threadOf(list, 5)).toBe(1)
+    expect(threadOf(list, 2)).toBeNull()
+  })
+
+  it('does not lose an answer whose first message is gone', () => {
+    expect(ids(mainMessages(list.slice(1)))).toEqual([2, 3, 4, 5])
+    expect(threadOf(list.slice(1), 5)).toBeNull()
+  })
+
+  it('says how many answered and what is new, my own answers aside', () => {
+    const thread = threadSummaries(list, () => '2026-11-02T10:03:00Z').get(1)
+    expect(thread).toMatchObject({ count: 3, unread: 1, last: { id: 5 } })
+    expect(threadSummaries(list, () => null).get(1)?.unread).toBe(0)
+  })
+
+  it('drops the place of a deleted message with the last answer to it', () => {
+    const left = [message(1, { deleted: true }), message(2), message(3, { parentId: 1 })]
+    expect(ids(removeMessage(left, 2))).toEqual([1, 3])
+    expect(ids(removeMessage(left, 3))).toEqual([2])
   })
 })
 

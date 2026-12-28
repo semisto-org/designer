@@ -46,6 +46,7 @@ class McpSoilResultsTest < ActionDispatch::IntegrationTest
     sample = data["samples"].sole
     assert_equal [ "Verger", { "ph_water" => 6.0 } ], sample.values_at("label", "results")
     assert_equal %w[analyse-standard.pdf metaux-lourds.pdf], sample["reports"].map { |r| r["filename"] }
+    assert_equal [ { "key" => "ph_water", "value" => 6.0, "band" => "ok" } ], sample["reading"].map { _1.except("explanation") }, "the reading the client sees"
     assert_includes data["result_fields"], { "key" => "p_mg_100g", "name" => "Phosphore (P)", "unit" => "mg/100 g", "min" => 0, "max" => 1000 }
     assert_match(/P2O5 × 0,436/, data["units_note"])
     assert_equal "get_soil_samples", AiAction.last.tool

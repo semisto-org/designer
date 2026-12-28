@@ -21,11 +21,49 @@ class CommentMailer < ApplicationMailer
   def chat_digest(map, user, comment_ids)
     @map = map
     @user = user
-    @comments = map.comments.visible.where(id: comment_ids).chronological.includes(:author, :agent).to_a
+    @comments = map.comments.visible.where(id: comment_ids).chronological.includes(:author, :agent, parent: %i[author agent]).to_a
     return if @comments.empty?
     @url = map_url(map, discussion: map.comment_key)
     show_place(map)
     mail to: user.email_address, subject: t(".subject", count: @comments.size, map: map.name)
+  end
+
+  # The same two e-mails for a team's channel (TeamChannel).
+  def channel_mention(message, user)
+    return if message.deleted?
+    @comment = message
+    @author_name = message.author_name
+    @channel = message.team_channel
+    @url = messages_channel_url(@channel, message: message.id)
+    mail to: user.email_address, subject: t(".subject", author: @author_name, channel: @channel.name)
+  end
+
+  def channel_digest(channel, user, message_ids)
+    @channel = channel
+    @comments = channel.messages.visible.where(id: message_ids).chronological.includes(:author, parent: :author).to_a
+    return if @comments.empty?
+    @url = messages_channel_url(channel)
+    mail to: user.email_address, subject: t(".subject", count: @comments.size, channel: channel.name)
+  end
+
+  # And for a project's client channel (ClientChannel): the team's side.
+  def client_mention(message, user)
+    return if message.deleted?
+    @comment = message
+    @author_name = message.author_name
+    @map = message.client_channel.map
+    @url = messages_client_url(@map, message: message.id)
+    show_place(@map)
+    mail to: user.email_address, subject: t(".subject", author: @author_name, map: @map.name)
+  end
+
+  def client_digest(channel, user, message_ids)
+    @map = channel.map
+    @comments = channel.messages.visible.where(id: message_ids).chronological.includes(:author, :client_guest, parent: %i[author client_guest map_photo map_document]).to_a
+    return if @comments.empty?
+    @url = messages_client_url(@map)
+    show_place(@map)
+    mail to: user.email_address, subject: t(".subject", count: @comments.size, map: @map.name)
   end
 
   private

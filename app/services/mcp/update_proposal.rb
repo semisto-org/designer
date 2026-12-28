@@ -63,6 +63,12 @@ module Mcp
         end
         return err(:future_date, key:) if key == "planted_on" && Date.iso8601(value) > PlantableFeature.latest_today
         return err(:training, allowed: PlantableFeature::TRAININGS.join(", ")) if key == "training" && !PlantableFeature::TRAININGS.include?(value)
+        if PlantableFeature::KEPT_KEYS.include?(key) && !(value.is_a?(Numeric) && PlantableFeature::KEPT_RANGE.cover?(value))
+          return err(:measure, key:, min: PlantableFeature::KEPT_RANGE.min, max: PlantableFeature::KEPT_RANGE.max)
+        end
+        if key == "espalier_bearing" && !(value.is_a?(Integer) && PlantableFeature::ESPALIER_BEARINGS.cover?(value))
+          return err(:espalier_bearing)
+        end
         return err(:graft_form, allowed: PlantableFeature::GRAFT_FORMS.join(", ")) if key == "graft_form" && !PlantableFeature::GRAFT_FORMS.include?(value)
         return err(:rootstock_vigor, allowed: PlantableFeature::ROOTSTOCK_VIGORS.join(", ")) if key == "rootstock_vigor" && !PlantableFeature::ROOTSTOCK_VIGORS.include?(value)
         if key == "trunk_height" && !(value.is_a?(Numeric) && PlantableFeature::TRUNK_HEIGHTS.cover?(value))

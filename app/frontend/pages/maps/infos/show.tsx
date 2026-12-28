@@ -5,10 +5,11 @@ import { MapViewHeader } from '@/components/map_views/MapViews'
 import { Button, ButtonLink, buttonClass } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { CompanionEmpty } from '@/components/ui/Companion'
+import { Field, Input } from '@/components/ui/Field'
 import { HandNote } from '@/components/ui/HandNote'
 import { IconButton } from '@/components/ui/IconButton'
 import { toast } from '@/components/ui/toast'
-import { api } from '@/lib/api'
+import { api, ApiError } from '@/lib/api'
 import { formatArea, localeTag, t } from '@/lib/i18n'
 import { AddressSearch } from '@/map/data/AddressSearch'
 import { installLocator } from '@/map/layers/locator'
@@ -41,6 +42,7 @@ type Props = {
   map: { id: number; name: string; role: MapRole | null; teamId: number | null; offerBuilder: boolean; timeEntries: boolean }
   info: Info
   canEdit: boolean
+  canRename: boolean
 }
 
 async function copy(text: string, done: string) {
@@ -58,7 +60,7 @@ async function copy(text: string, done: string) {
  * region, and the people who carry the project, with their phones and
  * e-mails for those who work on the map.
  */
-export default function MapInfoPage({ map, info, canEdit }: Props) {
+export default function MapInfoPage({ map, info, canEdit, canRename }: Props) {
   return (
     <div>
       <Head title={`${t('map_info.title')} · ${map.name}`} />
@@ -68,6 +70,7 @@ export default function MapInfoPage({ map, info, canEdit }: Props) {
 
       <div className="mt-6 grid gap-6 lg:grid-cols-5">
         <div className="space-y-6 lg:col-span-3">
+          <NameCard mapId={map.id} name={map.name} canRename={canRename} />
           <PlaceCard mapId={map.id} info={info} canEdit={canEdit} />
           <PeopleCard mapId={map.id} info={info} canEdit={canEdit} />
         </div>
@@ -77,6 +80,61 @@ export default function MapInfoPage({ map, info, canEdit }: Props) {
         </div>
       </div>
     </div>
+  )
+}
+
+/** The map's name: its owner renames it here (no longer in the editor's header). */
+function NameCard({ mapId, name, canRename }: { mapId: number; name: string; canRename: boolean }) {
+  const [editing, setEditing] = useState(false)
+  const [value, setValue] = useState(name)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const start = () => { setValue(name); setError(null); setEditing(true) }
+
+  async function save(event: React.FormEvent) {
+    event.preventDefault()
+    const next = value.trim()
+    if (next === name) return setEditing(false)
+    if (!next) return setError(t('maps.show.rename_blank'))
+    setSaving(true)
+    try {
+      await api(`/maps/${mapId}`, { method: 'PATCH', body: { map: { name: next } } })
+      toast(t('map_info.name.saved'), { tone: 'success' })
+      setEditing(false)
+      router.reload({ only: ['map', 'info'] })
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : t('maps.show.rename_failed'))
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <Card>
+      {editing ? (
+        <form onSubmit={save} className="space-y-3">
+          <Field label={t('maps.show.rename_label')} error={error ?? undefined}>
+            <Input value={value} onChange={(e) => setValue(e.target.value)} maxLength={120} autoFocus disabled={saving}
+              onKeyDown={(e) => { if (e.key === 'Escape') setEditing(false) }} />
+          </Field>
+          <div className="flex gap-2">
+            <Button type="submit" size="sm" disabled={saving}>{t('map_info.name.save')}</Button>
+            <Button type="button" variant="ghost" size="sm" onClick={() => setEditing(false)} disabled={saving}>{t('map_info.place.cancel')}</Button>
+          </div>
+        </form>
+      ) : (
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-sm text-loam-500">{t('maps.show.rename_label')}</p>
+            <p className="mt-1 break-words font-serif text-2xl leading-snug text-loam-900" data-testid="map-info-name">{name}</p>
+          </div>
+          {canRename && (
+            <Button variant="ghost" size="sm" onClick={start}><Pencil className="h-4 w-4" aria-hidden />{t('maps.show.rename')}</Button>
+          )}
+        </div>
+      )}
+    </Card>
   )
 }
 

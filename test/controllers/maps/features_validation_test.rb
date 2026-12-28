@@ -18,6 +18,11 @@ class Maps::FeaturesValidationTest < ActionDispatch::IntegrationTest
     assert_equal "« Mare » se dessine comme une surface.", response.parsed_body["message"]
   end
 
+  test "refuses a line of a single point instead of failing" do
+    post map_features_path(maps(:ahinvaux)), params: { feature: { layer: "structures", kind: "hedge", geometry: { type: "LineString", coordinates: [ [ 4.905, 50.34 ] ] } } }, as: :json
+    assert_response :unprocessable_entity
+  end
+
   test "refuses out-of-range properties on update" do
     pond = map_features(:pond)
     patch map_feature_path(maps(:ahinvaux), pond), params: { feature: { properties: { depth_m: 40 }, lock_version: pond.lock_version } }, as: :json

@@ -38,6 +38,27 @@ Rails.application.routes.draw do
   end
   resource :notification_preference, only: %i[show update]
 
+  # « Messages »: every discussion the person takes part in, on one page,
+  # and the team's channels outside any project.
+  get "messages", to: "messages#index", as: :messages
+  get "messages/rooms", to: "messages#rooms", as: :messages_rooms, defaults: { format: :json }
+  get "messages/channels/:id", to: "messages#channel", as: :messages_channel, constraints: { id: /\d+/ }
+  get "messages/maps/:id", to: "messages#map", as: :messages_map, constraints: { id: /\d+/ }
+  get "messages/maps/:id/client", to: "messages#client", as: :messages_client, constraints: { id: /\d+/ }
+  get "messages/maps/:id/context", to: "messages#map_context", as: :messages_map_context, defaults: { format: :json }
+  scope "teams/:team_id" do
+    resources :channels, only: :create, controller: "team_channels", as: :team_channels
+  end
+  resources :channels, only: :update, controller: "team_channels" do
+    resource :archive, only: %i[create destroy], controller: "team_channels/archives"
+    resources :messages, only: %i[index show create update destroy], controller: "team_channels/messages" do
+      post :read, on: :collection
+      patch :subscribe, on: :collection
+      get :voice, on: :member
+      resource :applause, only: %i[create destroy], controller: "team_channels/applauses"
+    end
+  end
+
   resources :maps, only: [] do
     scope module: :maps do
       resource :sharing, only: :show
@@ -63,8 +84,21 @@ Rails.application.routes.draw do
           delete :subscribe, to: "comment_subscriptions#destroy"
           patch :subscribe, to: "comment_subscriptions#update"
         end
+        get :voice, on: :member
         resource :applause, only: %i[create destroy], controller: "comments/applauses"
+        # « À voir sur place »: the message becomes a task of the map.
+        resource :field_check, only: :create, controller: "comments/field_checks"
       end
+      # « Avec le client »: the project's second conversation, and its guests.
+      resources :client_messages, only: %i[index show create update destroy] do
+        collection do
+          post :read
+          patch :subscribe
+        end
+        get :voice, on: :member
+        resource :applause, only: %i[create destroy], controller: "client_messages/applauses"
+      end
+      resources :client_guests, only: %i[index create destroy]
       resource :publication, only: %i[show create update destroy] do
         post :renew
         resource :preview, only: :create, controller: "publication_previews"
@@ -76,6 +110,18 @@ Rails.application.routes.draw do
     end
   end
 
+  # The page of a project's client, without an account (ClientGuest#token).
+  scope "conversation/:token", controller: "client_conversations", constraints: { token: /[A-Za-z0-9]{40}/ } do
+    get "/", action: :show, as: :client_conversation
+    patch "/", action: :update
+    get "messages", action: :messages, as: :client_conversation_messages, defaults: { format: :json }
+    post "messages", action: :create
+    post "read", action: :read, as: :client_conversation_read
+    get "voices/:id", action: :voice, as: :client_conversation_voice
+    get "photos/:id", action: :photo, as: :client_conversation_photo
+    get "documents/:id", action: :document, as: :client_conversation_document
+  end
+
   # Public, account-free view of a published map (snapshot) and its tiles.
   constraints token: MapPublication::TOKEN_PATTERN do
     get "p/:token", to: "public_maps#show", as: :public_map
@@ -85,6 +131,7 @@ Rails.application.routes.draw do
     get "p/:token/3d", to: "public_maps/reliefs#show", as: :public_map_relief
     get "p/:token/3d/files/:kind", to: "public_maps/reliefs#file", as: :public_map_relief_file, constraints: { kind: /grid|surface|landcover|texture/ }
     get "p/:token/3d/buildings", to: "public_maps/reliefs#buildings", as: :public_map_relief_buildings
+    get "p/:token/3d/roads", to: "public_maps/reliefs#roads", as: :public_map_relief_roads
     # The client deliverable (« Livrable client ») and its files: the plan's
     # tiles, drone view and 3D are served by the routes above.
     get "livrable/:token", to: "deliverables#show", as: :deliverable
@@ -148,6 +195,12 @@ Rails.application.routes.draw do
   # Tile relay with cache (public, narrow: see RegionLayerTilesController).
   get "regions/:region_id/layers/:key/tiles/:z/:x/:y", to: "region_layer_tiles#show", as: :region_layer_tile,
     constraints: { z: /\d+/, x: /\d+/, y: /\d+/, key: /[a-z0-9_]+/ }, format: false
+  # Elevation tiles of a territory's maquette (signed-in, see TerrainTilesController).
+  get "terrain-tiles/:z/:x/:y", to: "terrain_tiles#show", as: :terrain_tile,
+    constraints: { z: /\d+/, x: /\d+/, y: /\d+/ }, format: false
+  # Heights of the trees, for the same maquette (see CanopyTilesController).
+  get "canopy-tiles/:z/:x/:y", to: "canopy_tiles#show", as: :canopy_tile,
+    constraints: { z: /\d+/, x: /\d+/, y: /\d+/ }, format: false
   get "geocode", to: "geocoding#index", as: :geocode
   get "regions/locate", to: "regions#locate", as: :locate_region
   resources :maps, only: [] do
@@ -179,6 +232,30 @@ Rails.application.routes.draw do
     end
   end
   # --- end mobile ---
+  # --- hub ---
+  # My Semisto, server to server: the discussions of its team's maps (HubLink).
+  namespace :api do
+    namespace :hub do
+      resource :team, only: :show
+      resources :rooms, only: :index
+      # Each map has two sides: its team's discussion, and « Avec le client ».
+      { "maps/:map_id" => "team", "maps/:map_id/client" => "client" }.each do |path, side|
+        scope path:, as: side, defaults: { side: } do
+          post :read, to: "messages#read"
+          put :level, to: "messages#level"
+          resources :messages, only: %i[index create update destroy] do
+            member do
+              get :voice
+              get :photo
+              get :document
+            end
+            resource :applause, only: %i[create destroy]
+          end
+        end
+      end
+    end
+  end
+  # --- end hub ---
   # --- mcp ---
   # Remote MCP server (Streamable HTTP, stateless) and its OAuth 2.1
   # authorization server, for Claude and other agents.
@@ -253,6 +330,7 @@ Rails.application.routes.draw do
       resource :relief, only: :show do
         get "files/:kind", action: :file, as: :file, constraints: { kind: /grid|surface|landcover|texture/ }
         get :buildings
+        get :roads
         get :contour
         get :catchment
         get :overflow
@@ -314,6 +392,8 @@ Rails.application.routes.draw do
   post "account/deletion_request", to: "accounts#deletion_request", as: :account_deletion_request
   post "webhooks/stripe", to: "webhooks/stripe#create"
   # Answers to a team's Tally forms (FormInbox), filed in the map's documents.
+  # E-mail answers of the projects' clients, received by Amazon SES.
+  post "webhooks/inbound_emails", to: "webhooks/inbound_emails#create"
   post "webhooks/tally/:token", to: "webhooks/tally#create", as: :tally_webhook, constraints: { token: /[A-Za-z0-9]{20,64}/ }
   # A team map's « Formulaires » view: the links to send, the answers received.
   get "maps/:map_id/forms", to: "maps/forms#index", as: :map_forms
@@ -561,6 +641,7 @@ Rails.application.routes.draw do
   resources :request_forms, only: %i[index create update] do
     resources :requests, only: %i[show update], controller: "request_forms/requests" do
       post :map, on: :member
+      resources :messages, only: %i[create destroy], controller: "request_forms/request_messages"
     end
   end
   constraints slug: /[a-z0-9][a-z0-9-]{1,62}/ do
@@ -603,8 +684,12 @@ Rails.application.routes.draw do
   # The main menu's « Équipe »: the board of the team I opened last.
   get "team", to: "teams#home", as: :team_home
   resources :teams, only: %i[index create show update destroy] do
+    # « Situation financière » of the team's projects.
+    resource :financial_overview, only: :show, path: "financial-overview"
     scope module: :teams do
-      resources :memberships, only: %i[update destroy]
+      resources :memberships, only: %i[update destroy] do
+        patch :hours, on: :member
+      end
       # « Types de travail » of the team's noted hours (admins add, rename, archive).
       resources :work_types, only: %i[create update]
       # « Forfait de l'équipe »: an admin's plan pays for every team map.
@@ -675,6 +760,16 @@ Rails.application.routes.draw do
       get :confirmations
       get :works
       get "works/sheets", action: :work_sheets, as: :work_sheets
+    end
+    # The commune's detailed model: built on demand, read tile by tile.
+    resource :model, only: %i[show create], controller: "territories/models" do
+      get ":kind/:z/:x/:y", action: :tile, on: :member, as: :tile,
+          constraints: { kind: /ground|buildings|trees/, z: /\d+/, x: /\d+/, y: /\d+/ }
+    end
+    # Past storms replayed on its land, read hour by hour.
+    resource :storm, path: "storms/:storm", only: %i[show create], controller: "territories/storms" do
+      get "sheets/:sheet", action: :sheet, on: :member, as: :sheet, constraints: { sheet: /\d+|top|seen|plan|change/ }
+      get "plants/:z/:x/:y", action: :plants, on: :member, as: :plants, constraints: { z: /\d+/, x: /\d+/, y: /\d+/ }
     end
     resources :items, only: %i[create update destroy], controller: "territories/items" do
       member do
@@ -801,7 +896,9 @@ Rails.application.routes.draw do
     post "plan-gifts/:id/revoke", to: "plan_gifts#revoke", as: :revoke_plan_gift, constraints: { id: /\d+/ }
     resources :maps, only: :index
     # « Équipes »: every team and the modules Semisto grants it (« Territoire »).
-    resources :teams, only: %i[index update]
+    resources :teams, only: %i[index update] do
+      resource :hub_link, path: "hub-link", only: %i[create destroy]
+    end
     # « Carnets ouverts »: the maps the public site's gallery shows.
     resources :gallery, only: %i[index update]
     get "tech", to: "tech#show", as: :tech
@@ -828,6 +925,8 @@ Rails.application.routes.draw do
         post "batch/undo", action: :undo_batch, as: :undo_batch
       end
       resources :plant_palette_views, path: "palette/views", only: %i[create update destroy]
+      # A6 field labels of the plants, to print and laminate (PlantLabels).
+      resource :plant_labels, path: "palette/labels", only: :show
     end
   end
   # --- end plant-palette ---
@@ -837,7 +936,10 @@ Rails.application.routes.draw do
   resources :maps, only: [] do
     resources :tasks, only: %i[index create update destroy], controller: "maps/tasks"
     # The project's season steps (design, work site, planting) on its frieze.
-    resources :season_steps, only: %i[create update destroy], controller: "maps/season_steps"
+    resources :season_steps, only: %i[create update destroy], controller: "maps/season_steps" do
+      get :invoicing, on: :collection
+      get :staffing, on: :collection
+    end
     resources :task_lists, only: %i[create update destroy], controller: "maps/task_lists" do
       post :defaults, on: :collection
     end
@@ -863,6 +965,9 @@ Rails.application.routes.draw do
   end
   resource :time_statement, only: %i[show create destroy], path: "time_entries/statement", controller: "time_entries/statements"
   resources :time_entries, only: %i[index create update destroy]
+  # « Situation financière »: every project's budget, invoices and hours on
+  # one page, for my own projects (teams have theirs under /teams/:id).
+  resource :financial_overview, only: :show, path: "financial-overview"
   # --- end time entries ---
   # --- interventions ---
   # A half-day of work on the land: closing it files its report (MapIntervention).
@@ -875,6 +980,7 @@ Rails.application.routes.draw do
   resources :maps, only: [] do
     resource :frost_alert, only: %i[show update destroy], controller: "maps/frost_alerts"
     resource :risks, only: :show, controller: "maps/risks"
+    resource :risk_check, only: %i[create destroy], controller: "maps/risk_checks"
   end
   # --- end interventions ---
   # --- site visits ---

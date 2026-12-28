@@ -4,6 +4,9 @@ fr:
   map_info:
     title: "Informations"
     intro: "L'essentiel pour retrouver ce lieu, s'y rendre et joindre les personnes qui portent le projet."
+    name:
+      save: "Enregistrer"
+      saved: "Nouveau nom enregistré."
     place:
       title: "Le lieu"
       no_address: "Pas encore d'adresse pour ce lieu."

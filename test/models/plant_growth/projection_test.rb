@@ -57,8 +57,10 @@ class PlantGrowth::ProjectionTest < ActiveSupport::TestCase
     plant("planted_on" => "2025-11-20")
     @map.features.create!(layer: "plants", kind: "plant", status: "draft", source: "ai", geometry: point(lng: 4.9003, lat: 50.3402),
                           properties: { "species_id" => plant_species(:alder).id })
-    growth = PlantingState.new(@map).as_json[:growth]
+    state = PlantingState.new(@map).as_json
+    growth = state[:growth]
     assert_equal PlantGrowth.inputs(strata: "sub_canopy", species: plant_species(:apple)), growth["#{plant_species(:apple).id}:"]
     assert growth.key?("#{plant_species(:alder).id}:")
+    assert_equal plant_species(:alder).latin_name, state[:species].dig(plant_species(:alder).id.to_s, :latinName)
   end
 end

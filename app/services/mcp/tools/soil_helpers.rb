@@ -15,6 +15,10 @@ module Mcp
             sampled_on: sample.sampled_on&.iso8601, lab: sample.lab, lab_reference: sample.lab_reference,
             location: sample.location && [ sample.lng.round(Geo::PRECISION), sample.lat.round(Geo::PRECISION) ],
             results: sample.results.presence, other_results: sample.other_results.presence,
+            # The reading the person and the client see: each measure's band
+            # (low / ok / high) and `edge: "low"` when an amount is only just
+            # enough (« tout juste »), with its plain explanation.
+            reading: (reading(sample) if sample.analysed?),
             # The notes are the designer's: a reader (often the client) never gets them.
             notes: (sample.notes if editor?),
             reports: sample.lab_reports.map { |report| { report_id: report.id, filename: report.filename.to_s, byte_size: report.byte_size } },
@@ -24,6 +28,10 @@ module Mcp
             draft_pending: sample.draft.pending? || nil,
             in_deliverable: sample.in_deliverable? || nil
           }.compact
+        end
+
+        def reading(sample)
+          SoilAnalysis::Interpretation.for(sample)[:parameters].map { |p| p.slice(:key, :value, :unit, :band, :edge, :explanation).compact }.presence
         end
 
         # The typed result fields: key, name the person reads, unit and range.

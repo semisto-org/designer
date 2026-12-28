@@ -113,10 +113,33 @@ class Providers::ArcgisIdentify::FormattersTest < ActiveSupport::TestCase
     assert_match "non cartographiée", F.entries_for("erosion_diffuse", [ { "attributes" => { "DESCRIPTION" => "non cartographié" } } ]).first[:text]
   end
 
-  test "soil texture, cadmium, DRIGM and remarkable trees" do
-    texture = F.entries_for("textures_sol", [ { "attributes" => { "Raster.Libellé de la sous-classe texturale" => "LIMON" } } ]).first
-    assert_equal "Texture du sol : Limon", texture[:text]
+  test "soil texture: class and fractions at each depth" do
+    pixel = ->(id, value) { { "layerId" => id, "attributes" => { "Classify.Pixel Value" => value } } }
+    name = ->(id, letter) { { "layerId" => id, "attributes" => { "Raster.Abréviation de la classe texturale" => letter } } }
+    nothing = ->(id) { { "layerId" => id, "attributes" => { "UniqueValue.Pixel Value" => "NoData" } } }
+    results = [
+      name.(1, "L"), pixel.(2, "0.121967"), pixel.(4, "0.496146"), pixel.(6, "0.381887"),
+      name.(13, "A"), pixel.(14, "0.196960"), pixel.(16, "0.694992"), pixel.(18, "0.108047"),
+      nothing.(25), pixel.(26, "NoData"), pixel.(28, "NoData"), pixel.(30, "NoData")
+    ]
+    surface, middle, deep = F.entries_for("textures_sol", results)
+    assert_equal "En surface : Limon sableux", surface[:text]
+    assert_equal "Argile 12 %, limon 50 %, sable 38 %", surface[:detail]
+    assert_equal({ clay: 12, silt: 50, sand: 38 }, surface[:fractions])
+    assert_equal "De 40 à 80 cm : Limon", middle[:text]
+    assert_equal "De 80 à 120 cm : non décrit", deep[:text]
+    assert_not deep.key?(:fractions)
 
+    thin = F.entries_for("textures_sol", results.first(4))
+    assert_equal [ "En surface : Limon sableux", "Sous 40 cm : non décrit" ], thin.pluck(:text)
+
+    dutch = I18n.with_locale(:nl) { F.entries_for("textures_sol", results).first }
+    assert_equal [ "Aan het oppervlak: Zandleem", "Klei 12 %, leem 50 %, zand 38 %" ], dutch.values_at(:text, :detail)
+
+    assert_empty F.entries_for("textures_sol", [ nothing.(1), pixel.(2, "NoData") ])
+  end
+
+  test "cadmium, DRIGM and remarkable trees" do
     cadmium = F.entries_for("cadmium", [ { "attributes" => { "Teneur probable" => "0,4 mg/kg", "Teneur qui a moins de 5% de chance d'être dépassée" => "0,9 mg/kg" } } ]).first
     assert_equal "Cadmium probable : 0,4 mg/kg", cadmium[:text]
     assert_match "0,9 mg/kg", cadmium[:detail]

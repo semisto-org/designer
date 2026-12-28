@@ -17,11 +17,11 @@ Chaque chose que tu dessines est un **élément**, rangé dans une couche :
 | --- | --- |
 | Existant | Bâtiments, arbres et haies existants, murs, ruptures de pente, zones humides, chemins existants, occupation du sol (prairie, bois, potager…) |
 | Eau | Mares, baissières, fossés, tuyaux de trop-plein, citernes, puits, sources, jardins de pluie |
-| Accès | Cheminements, chemins carrossables, portails, stationnement |
-| Structures | Serres, abris, cabanes, composts, bacs surélevés, terrasses, aires de jeux, clôtures, haies à planter, brise-vent |
+| Accès | Cheminements, chemins carrossables, escaliers, petits ponts, portails, panneaux, stationnement, range-vélos |
+| Structures | Serres, abris, cabanes, composts, bacs surélevés, terrasses, pontons, bancs, tables, foyers, habitats légers, toilettes sèches, jeux, nichoirs, clôtures, haies à planter, brise-vent |
 | Plantes | Les plants et les patches de ton design, posés depuis la [palette](/help/construire-sa-palette-et-ses-patches) |
-| Animaux | Parcs à animaux, poulaillers, ruches |
-| Réseaux | Conduites d'eau et de gaz, câbles électriques et réseau, vannes, compteurs, prises, robinets |
+| Animaux | Parcs à animaux, poulaillers, ruches, abris, abreuvoirs, râteliers |
+| Réseaux | Conduites d'eau et de gaz, citernes de gaz, câbles électriques et réseau, vannes, compteurs, prises, robinets |
 | Notes | Notes, croquis et mesures enregistrées |
 
 Un arbre déjà en place se dessine comme **Arbre existant**, dans la couche Existant : la couche Plantes est réservée à ce que tu vas planter.
@@ -29,7 +29,7 @@ Un arbre déjà en place se dessine comme **Arbre existant**, dans la couche Exi
 ## Dessiner un élément
 
 1. En haut de la carte, touche **Éléments**.
-2. Dans « Que veux-tu dessiner ? », vérifie en haut que tu es en **Existant** (ce qui est déjà là) ou en **Projet** (ce qui est à venir), puis choisis la couche et l'élément : dans chaque couche, ils sont rangés par famille (dans la couche Eau : stocker, infiltrer, conduire, ralentir…). Pour aller plus vite, tape son nom dans le champ de recherche (« gouttière », « mare ») : il cherche dans toutes les couches. Tes éléments **Récents** sont proposés en premier.
+2. Dans « Que veux-tu dessiner ? », vérifie en haut que tu es en **Existant** (ce qui est déjà là) ou en **Projet** (ce qui est à venir), puis tape ce que tu cherches (« banc », « mare »), ou ouvre une famille.
 3. Suis l'indication affichée, selon la forme de l'élément :
    - **un point** (arbre, puits, compteur) : touche la carte à l'endroit voulu ;
    - **une ligne** (haie, fossé, chemin) : clique point par point, puis double-clique ou touche **Terminer** ;
@@ -37,7 +37,39 @@ Un arbre déjà en place se dessine comme **Arbre existant**, dans la couche Exi
 4. Un point de trop ? **⌘Z** (Mac) ou **Ctrl+Z** (PC), ou la flèche de retour au téléphone, retire le dernier.
 5. **Annuler**, ou la touche Échap, abandonne le tracé.
 
-L'élément est ajouté à la carte et sa fiche s'ouvre.
+L'élément est ajouté à la carte et sa fiche s'ouvre. Elle montre l'essentiel ; le reste attend, replié par thème : **L'eau et la terre** (raccordements, trop-plein, bassin versant, terre excavée), **Dans le projet** (étiquettes, zone, phase, fonctions) et **À suivre** (tâches, risques). Ce que tu déplies reste déplié la fois suivante.
+
+La croix, en haut à droite, ferme la fiche ; chaque panneau a la sienne au même endroit.
+
+## Trouver le bon élément
+
+La bibliothèque range ses éléments par **famille**, selon ce que tu veux faire : **L'eau**, **Circuler**, **Se poser et jouer**, **Cultiver**, **Bâtir et abriter**, **Clôtures et haies**, **Vie sauvage**… Chaque famille commence par un conseil : ce qu'il faut aller regarder dehors avant de dessiner.
+
+- Chaque élément se montre **en image**, tel qu'il se dressera dans la vue 3D.
+- **À portée de main** réunit tes derniers choix et ce que cette carte contient déjà.
+- La **recherche** connaît d'autres mots que les noms : « pergola » trouve le support de grimpante, « barbecue » le four. La touche Entrée prend le premier résultat.
+- Rien ne correspond ? Touche **Poser « … »** : un repère à ce nom se place sur la carte, et sa fiche accueille tes notes et tes photos.
+- **Il manque un élément ?** Touche **Nous le demander**, au bas de chaque famille : un mot déjà commencé s'ouvre, tu le complètes et il nous arrive.
+
+Quand tu rouvres la bibliothèque, elle revient à la famille où tu étais.
+
+## Donner sa taille et son sens à un élément
+
+Un banc, une yourte, un foyer se posent d'un clic, puis se dessinent **à leur vraie taille** autour de leur pastille. Leur fiche règle la longueur, la largeur ou le diamètre, le modèle (un banc à dossier, un rondin, une pierre…) et **Orientation** : le côté vers lequel l'élément regarde, en degrés depuis le nord (90 pour l'est, 180 pour le sud). Dans la [vue 3D](/help/la-vue-3d-du-terrain), ils se dressent en volume.
+
+Avant de choisir la place d'un banc, porte une chaise à cet endroit et assieds-toi dix minutes, le matin puis le soir.
+
+## Poser un ponton sur une mare
+
+Dans la famille **Se poser et jouer**, choisis **Ponton**, puis sa forme dans la barre du haut :
+
+- **Passerelle** : trace une ligne qui part de la berge et avance au-dessus de l'eau ;
+- **Avec plateforme** : la même ligne, et une plateforme se pose au bout. Arrête donc ta ligne un peu avant l'endroit où tu veux t'asseoir ;
+- **Terrasse au bord** : trace le contour, un côté sur la berge, le reste sur l'eau.
+
+La carte le dessine à sa vraie taille. Sa fiche règle la largeur, la plateforme, la hauteur au-dessus de l'eau, le bois et le garde-corps, et donne la surface de planches à prévoir. Pour ajouter ou retirer la plateforme après coup, change sa largeur : plus étroite que la passerelle, elle disparaît. Dans la [vue 3D](/help/la-vue-3d-du-terrain), le ponton se lève au niveau de l'eau, sur ses pieux.
+
+Avant de choisir l'endroit, va t'asseoir au bord de la mare à l'heure où tu y viendras. Laisse tranquille la rive peu profonde et ensoleillée, souvent celle du nord : c'est là que pondent grenouilles et tritons. Enfonce un bâton dans le fond pour savoir s'il porterait des pieux ; si la mare a une bâche, ne la perce jamais.
 
 ## Existant ou projet : ce que montre la carte
 
@@ -94,7 +126,7 @@ Une plante n'est pas à sa place ? Clique dessus, puis appuie sur **M** (ou touc
 
 ## Dupliquer un élément
 
-Trente chênes déjà sur le terrain, dix nichoirs du même modèle ? Remplis la fiche du premier, puis touche **Dupliquer** au bas de sa fiche. Pour un arbre ou tout autre point, chaque clic sur la carte pose une copie, jusqu'à **Échap**. Une ligne ou une surface (une haie, un bac) se pose à côté de l'original, prête à glisser : fais-la glisser d'un bloc à sa place, puis **Enregistrer la position**. La copie garde l'espèce, les mesures, les étiquettes et les notes ; une plante prend le numéro suivant. **⌘Z** retire la dernière copie posée.
+Trente chênes déjà sur le terrain, dix nichoirs du même modèle ? Remplis la fiche du premier, puis touche **Dupliquer** au bas de sa fiche, ou directement dans la bulle qui s'ouvre quand tu cliques une plante sur la carte. Pour un arbre ou tout autre point, chaque clic sur la carte pose une copie, jusqu'à **Échap**. Une ligne ou une surface (une haie, un bac) se pose à côté de l'original, prête à glisser : fais-la glisser d'un bloc à sa place, puis **Enregistrer la position**. La copie garde l'espèce, les mesures, les étiquettes et les notes ; une plante prend le numéro suivant. **⌘Z** retire la dernière copie posée.
 
 ## Déplacer plusieurs éléments ensemble
 
@@ -140,6 +172,7 @@ L'historique dure le temps de ta visite : il repart à zéro quand tu rouvres la
 - **Les points relevés au téléphone** gardent la précision de leur GPS. Sous les arbres, elle dépasse souvent 10 m : ces points s'entourent d'un cercle pointillé et sont marqués « Position à vérifier ». Fais-les glisser à leur vraie place, par exemple sur la vue drone, ou touche **Il est bien placé**.
 - **Une mare qui déborde dans une autre ?** Dessine le **Tuyau de trop-plein** (couche Eau) en partant de la mare qui déborde et en finissant dans celle qui reçoit : des flèches montrent le sens de l'eau. Coche **Enterré** s'il ne se voit pas. Contrairement aux conduites du réseau, il reste visible pour ton IA, qui en tient compte pour l'eau du terrain.
 - **D'où vient l'eau de chaque robinet ?** Dans le panneau **Sources d'eau**, ajoute tes sources (puits, pluie, captage, réseau public…) et dis si chacune est potable. Sélectionne ensuite un robinet et choisis sa source : il en prend la potabilité.
+- **Une citerne de gaz ?** Pose la **Citerne de gaz** (couche Réseaux) et choisis « Hors sol » ou « Enterrée », sa capacité et sa date d'installation, souvent gravées sur sa plaque. Le plan et la 3D la montrent à une taille calculée d'après sa capacité, tournée comme tu veux : enterrée, tu vois où elle se cache avant de planter.
 - **Les réseaux** (eau, gaz, électricité) sont sensibles : ils restent masqués dans les vues publiques, les exports et pour l'IA, sauf si tu décides autrement.
 
 ## Et ensuite ?

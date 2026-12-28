@@ -12,7 +12,7 @@ import { t } from '@/lib/i18n'
  *
  * Without a slug the drawer opens on the list of guides, with search.
  */
-export function HelpButton({ slug, label, className, iconOnly, compact }: { slug?: string; label?: string; className?: string; iconOnly?: boolean; compact?: boolean }) {
+export function HelpButton({ slug, label, className, iconOnly, compact, labelClassName }: { slug?: string; label?: string; className?: string; iconOnly?: boolean; compact?: boolean; labelClassName?: string }) {
   const [open, setOpen] = useState(false)
   const close = useCallback(() => setOpen(false), [])
   const text = label ?? t('help.drawer.open')
@@ -31,7 +31,7 @@ export function HelpButton({ slug, label, className, iconOnly, compact }: { slug
         )}
       >
         <CircleHelp className="h-4 w-4" aria-hidden="true" />
-        {!iconOnly && <span className={compact ? 'hidden sm:inline' : undefined}>{text}</span>}
+        {!iconOnly && <span className={labelClassName ?? (compact ? 'hidden sm:inline' : undefined)}>{text}</span>}
       </button>
       <HelpDrawer open={open} slug={slug} onClose={close} />
     </>

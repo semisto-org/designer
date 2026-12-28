@@ -3,3 +3,7 @@
 
 ignore:
   - CVE-THAT-DOES-NOT-APPLY
+  # pdf-reader 2.17.0, CPU use on nested form XObjects: no patched version yet.
+  # Only the MCP reads PDF text, for signed-in people on their own maps.
+  # Michael accepted the risk on 2026-12-26; remove this line once a fix ships.
+  - CVE-2026-159134

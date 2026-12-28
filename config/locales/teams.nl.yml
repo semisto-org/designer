@@ -8,6 +8,7 @@ nl:
       organization:
         name: Naam van het team
       organization_membership:
+        weekly_minutes: "De uren per week"
         role: Rol
       organization_invitation:
         email_address: E-mailadres
@@ -22,6 +23,8 @@ nl:
         organization_membership:
           last_admin: Het team moet minstens één beheerder houden.
           attributes:
+            weekly_minutes:
+              less_than_or_equal_to: "gaan tot 60 uur"
             role:
               last_admin: "moet beheerder blijven: het team heeft er geen andere"
         organization_invitation:

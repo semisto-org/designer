@@ -4,7 +4,7 @@ import { STRATA_COLORS } from '@/map/plants/strataColors'
 import type { Strata } from '@/types/plants'
 import { SECTION_COLORS as C, SECTION_WASHES as W } from './colors'
 import {
-  distanceTicks, groundPaths, isWaterCrossing, labelRows, midSentence, noonShadow, noonSunInSection, PERSON_HEIGHT_M, personSpot, plantShape, sectionLayout, tallestAt,
+  distanceTicks, groundPaths, isWaterCrossing, labelRows, midSentence, keyLines, noonShadow, noonSunInSection, PERSON_HEIGHT_M, personSpot, plantShape, plantTag, sectionLayout, tallestAt,
   type SectionData, type SectionLayout, type SectionMoment, type SectionPlant,
 } from './section'
 
@@ -20,11 +20,8 @@ const TREES = new Set(['canopy', 'sub_canopy'])
  * the codes, the noon sun of June and December grazing the tallest tree and
  * the shadow it casts, A and A′ at the ends, and the scale.
  */
-export const SectionDrawing = forwardRef<SVGSVGElement, { data: SectionData; moment: SectionMoment; width: number; height: number }>(
-  function SectionDrawing({ data, moment, width, height }, ref) {
-    const layout = sectionLayout(data, width, height)
-    const { line, soil } = groundPaths(data, layout)
-    const { x, y, groundAt } = layout
+export const SectionDrawing = forwardRef<SVGSVGElement, { data: SectionData; moment: SectionMoment; width: number; height: number; stretch?: boolean }>(
+  function SectionDrawing({ data, moment, width, height: asked, stretch = false }, ref) {
     const corridor = Math.max(0.5, data.corridorM)
     // Far plants first, paler: the section looks through the band.
     const plants = [...data.plants].sort((a, b) => Math.abs(b.offset) - Math.abs(a.offset))
@@ -34,15 +31,30 @@ export const SectionDrawing = forwardRef<SVGSVGElement, { data: SectionData; mom
     const small = width < 560
     const labelSize = small ? 11 : 11.5
 
+    // The key of the numbers drawn, in the order along the line, on as many lines as it needs (3 at most).
+    const key = [...new Map(data.plants.filter((p) => plantTag(p) && p.sizes[moment]).sort((a, b) => a.d - b.d).map((p) => [plantTag(p) as string, midSentence(p)])).entries()]
+    const keyText = key.map(([tag, name]) => `${tag} ${name}`).join(' · ')
+    const keys = keyLines(key, (width - 44 - (stretch ? 150 : 20)) / 5.8)
+
+    // Plants above the ground, what the line crosses under it (Eric, 2026-12-11): the names of zones,
+    // patches, paths and water sit in rows in the soil. A first layout places them, the second makes room.
     const named = data.crossings.filter((c) => !isWaterCrossing(c) || c.name)
-    const labels = named.map((c) => {
+    const place = (scale: { x: (d: number) => number }) => named.map((c) => {
       const text = c.name ?? t(`editor.kinds.${c.kind}`)
       const w = text.length * labelSize * 0.56 + 8
       // Kept on the sheet: a label at an end leans inwards.
-      const at = Math.max(4 + w / 2, Math.min(width - 4 - w / 2, x((c.from + c.to) / 2)))
-      return { c, text, x: at, tick: x((c.from + c.to) / 2), width: w }
+      const at = Math.max(4 + w / 2, Math.min(width - 4 - w / 2, scale.x((c.from + c.to) / 2)))
+      return { c, text, x: at, tick: scale.x((c.from + c.to) / 2), width: w }
     })
-    const rows = labelRows(labels.map((l) => ({ x: l.x, width: l.width })), 4)
+    const options = { stretch, labelSize, keyRows: Math.max(1, keys.length) }
+    const draft = sectionLayout(data, width, asked, { ...options, labelRows: named.length ? Math.min(3, named.length) : 0 })
+    const draftRows = labelRows(place(draft).map((l) => ({ x: l.x, width: l.width })), 3)
+    const layout = sectionLayout(data, width, asked, { ...options, labelRows: named.length ? Math.max(...draftRows) + 1 : 0 })
+    const labels = place(layout)
+    const rows = labelRows(labels.map((l) => ({ x: l.x, width: l.width })), 3)
+    const height = layout.height
+    const { line, soil } = groundPaths(data, layout)
+    const { x, y, groundAt } = layout
     const lat = data.line[0]?.[1] ?? 50
     const sun = noonSunInSection(data.bearing, lat)
     const tallest = tallestAt(data, moment)
@@ -50,14 +62,11 @@ export const SectionDrawing = forwardRef<SVGSVGElement, { data: SectionData; mom
     const ticks = distanceTicks(data.lengthM, small ? 4 : 6)
     const floor = height - layout.bottom
     const barM = layout.sy * 10 > (height - layout.top - layout.bottom) * 0.6 ? 5 : 10
-    // The key of the codes drawn, in the order along the line.
-    const key = [...new Map(data.plants.filter((p) => p.code && p.sizes[moment]).sort((a, b) => a.d - b.d).map((p) => [p.code as string, midSentence(p)])).entries()]
-    const keyText = key.map(([code, name]) => `${code} ${name}`).join(' · ')
 
     return (
       <svg ref={ref} xmlns="http://www.w3.org/2000/svg" viewBox={`0 0 ${width} ${height}`} width={width} height={height} role="img" aria-label={title} style={{ display: 'block', maxWidth: '100%', height: 'auto' }}>
         <rect x={0} y={0} width={width} height={height} fill={C.paper} />
-        <text x={layout.left} y={17} fontFamily={SERIF} fontSize={small ? 14 : 16} fontWeight={600} fill={C.ink}>{title}</text>
+        <text x={44} y={17} fontFamily={SERIF} fontSize={small ? 14 : 16} fontWeight={600} fill={C.ink}>{title}</text>
 
         {/* The soil, its topsoil, and the ground line. */}
         <path d={soil} fill={C.soil} opacity={0.55} />
@@ -95,16 +104,16 @@ export const SectionDrawing = forwardRef<SVGSVGElement, { data: SectionData; mom
           return <path key={`h${c.id}`} d={`M${x0} ${foot} L${x0} ${top} ${crown} L${x1} ${foot} Z`} fill={W.hedge} fillOpacity={0.75} stroke={W.hedgeEdge} strokeWidth={0.8} />
         })}
 
-        {/* Paths, banks, zones, hedges: a tick on the ground and a label above. */}
+        {/* Paths, banks, zones, patches, hedges: a tick under the ground and the name in the soil. */}
         {labels.map((l, i) => {
           const isZone = l.c.to - l.c.from > 1 && !l.c.hedge
-          const gy = y(groundAt((l.c.from + l.c.to) / 2)) - (l.c.hedge ? (l.c.hedge[moment] ?? 0) * layout.sy : 0)
-          const ly = 34 + rows[i] * (labelSize + 2)
+          const gy = y(groundAt((l.c.from + l.c.to) / 2))
+          const ly = layout.base + 16 + labelSize + rows[i] * (labelSize + 3)
           const ink = l.c.layer === 'water' ? C.water : l.c.layer === 'access' ? C.access : l.c.hedge ? W.hedgeEdge : C.soft
           return (
             <g key={`c${l.c.id}`}>
-              {isZone && <line x1={x(l.c.from)} x2={x(l.c.to)} y1={ly + 3} y2={ly + 3} stroke={ink} strokeWidth={0.8} opacity={0.6} />}
-              <line x1={l.x} x2={l.tick} y1={ly + 4} y2={gy - 2} stroke={ink} strokeWidth={0.6} strokeDasharray="2 2" opacity={0.6} />
+              {isZone && <line x1={x(l.c.from)} x2={x(l.c.to)} y1={ly - labelSize - 1} y2={ly - labelSize - 1} stroke={ink} strokeWidth={0.8} opacity={0.6} />}
+              <line x1={l.x} x2={l.tick} y1={ly - labelSize} y2={gy + 2} stroke={ink} strokeWidth={0.6} strokeDasharray="2 2" opacity={0.6} />
               <text x={l.x} y={ly} textAnchor="middle" fontFamily={FONT} fontSize={labelSize} fill={ink} stroke={C.paper} strokeWidth={3} paintOrder="stroke">{l.text}</text>
             </g>
           )
@@ -136,8 +145,8 @@ export const SectionDrawing = forwardRef<SVGSVGElement, { data: SectionData; mom
                 <line x1={shape.cx} x2={shape.cx} y1={shape.foot} y2={shape.cy + shape.ry * 0.6} stroke={C.ground} strokeWidth={Math.max(1, Math.min(4, shape.rx * 0.12))} strokeLinecap="round" />
               )}
               <Silhouette plant={plant} shape={shape} color={color} />
-              {plant.code && depth > 0.35 && (
-                <text x={shape.cx} y={shape.top - 3} textAnchor="middle" fontFamily={FONT} fontSize={small ? 10.5 : 11} fontWeight={600} fill={C.ink} stroke={C.paper} strokeWidth={2.5} paintOrder="stroke">{plant.code}</text>
+              {plantTag(plant) && depth > 0.35 && (
+                <text x={shape.cx} y={shape.top - 3} textAnchor="middle" fontFamily={FONT} fontSize={small ? 11 : 12} fontWeight={600} fill={C.ink} stroke={C.paper} strokeWidth={2.5} paintOrder="stroke">{plantTag(plant)}</text>
               )}
             </g>
           )
@@ -189,7 +198,7 @@ export const SectionDrawing = forwardRef<SVGSVGElement, { data: SectionData; mom
         ))}
 
         {/* Distances along the line, a bar of heights, the key of the codes. */}
-        <line x1={layout.left} x2={width - layout.right} y1={floor} y2={floor} stroke={C.faint} strokeWidth={0.8} />
+        <line x1={x(0)} x2={x(data.lengthM)} y1={floor} y2={floor} stroke={C.faint} strokeWidth={0.8} />
         {ticks.map((d) => (
           <g key={d}>
             <line x1={x(d)} x2={x(d)} y1={floor} y2={floor + 4} stroke={C.faint} strokeWidth={0.8} />
@@ -202,10 +211,10 @@ export const SectionDrawing = forwardRef<SVGSVGElement, { data: SectionData; mom
           <line x1={10} x2={18} y1={floor - 14 - barM * layout.sy} y2={floor - 14 - barM * layout.sy} stroke={C.soft} strokeWidth={1.2} />
           <text x={20} y={floor - 14 - (barM * layout.sy) / 2} fontFamily={FONT} fontSize={10} fill={C.soft} dominantBaseline="middle">{t('section.axis_m', { value: barM })}</text>
         </g>
-        {keyText && (
-          <text x={layout.left} y={height - 8} fontFamily={FONT} fontSize={10.5} fill={C.soft}>
+        {keys.length > 0 && (
+          <text x={44} y={floor + 30} fontFamily={FONT} fontSize={10.5} fill={C.soft}>
             <title>{keyText}</title>
-            {clip(keyText, (width - layout.left - 150) / 5.8)}
+            {keys.map((k, i) => <tspan key={i} x={44} dy={i ? 13 : 0}>{k}</tspan>)}
           </text>
         )}
         {layout.exaggeration > 1.15 && (
@@ -217,8 +226,6 @@ export const SectionDrawing = forwardRef<SVGSVGElement, { data: SectionData; mom
     )
   },
 )
-
-const clip = (text: string, chars: number) => (text.length > chars ? `${text.slice(0, Math.max(10, Math.floor(chars) - 1))}…` : text)
 
 /** Points along the ground between two distances, for a shadow lying on it. */
 /** A person seen from the front, `h` pixels tall, standing at `x` on `foot`. */

@@ -14,6 +14,15 @@ class MapElementsTest < ActiveSupport::TestCase
     assert_equal "water", MapElements.find("swale").layer
   end
 
+  test "a dashed line repeats over at least its own width, or MapLibre draws nothing" do
+    YAML.load_file(MapElements::SOURCE)["layers"].each_value do |layer|
+      layer["elements"].each do |kind, spec|
+        dash = spec.dig("line", "dash") or next
+        assert_operator dash.sum, :>=, 1, kind
+      end
+    end
+  end
+
   test "every kind, field and option has a French label" do
     MapElements.elements.each_value do |element|
       assert I18n.exists?("editor.kinds.#{element.kind}", :fr), "missing label for #{element.kind}"
@@ -24,6 +33,43 @@ class MapElementsTest < ActiveSupport::TestCase
         end
       end
     end
+  end
+
+  test "every element one can pick is in exactly one family of the library, and says what it is for in both languages" do
+    families = MapElements.catalog["families"]
+    sources = families.flat_map { _1["from"] }
+    MapElements.elements.each_value.select(&:pickable).each do |element|
+      homes = sources.count { |source| source == element.layer || source == "#{element.layer}.#{element.group}" }
+      assert_equal 1, homes, "#{element.kind} is in #{homes} families"
+      %i[fr nl].each do |locale|
+        assert I18n.exists?("element_guides.#{element.layer}.#{element.kind}.what", locale), "#{locale}: nothing says what #{element.kind} is for"
+      end
+    end
+    families.each do |family|
+      %w[families family_hints].each { |area| %i[fr nl].each { |locale| assert I18n.exists?("drawing.#{area}.#{family["key"]}", locale), "#{locale}: #{area}.#{family["key"]}" } }
+    end
+  end
+
+  test "an element drawn at its size has the fields that give it, and the side it faces" do
+    kinds = MapElements.footprint_kinds
+    assert_includes kinds, "bench"
+    kinds.each do |kind|
+      element = MapElements.find(kind)
+      assert_equal %w[Point], element.geometries, kind
+      sizes = { "disc" => %w[diameter_m], "tank" => %w[capacity_l rotation_deg] }.fetch(element.footprint, %w[length_m width_m rotation_deg])
+      sizes.each { |key| assert element.field(key) && element.defaults[key], "#{kind} has no #{key}" }
+    end
+    bench = ->(props) { feature(layer: "structures", kind: "bench", geometry: { "type" => "Point", "coordinates" => [ 4.9, 50.34 ] }, properties: props) }
+    assert bench.({ "bench_type" => "log", "rotation_deg" => 90 }).valid?
+    assert_not bench.({ "rotation_deg" => 400 }).valid?
+    assert_not bench.({ "bench_type" => "throne" }).valid?
+  end
+
+  test "a gas tank says its capacity and the day it was installed" do
+    tank = ->(props) { feature(layer: "networks", kind: "gas_tank", geometry: { "type" => "Point", "coordinates" => [ 4.9, 50.34 ] }, properties: props) }
+    assert tank.({ "tank_type" => "buried", "capacity_l" => 2750, "installed_on" => "2019-05-14" }).valid?
+    [ "2019-02-30", "14/05/2019", "2019", 2019 ].each { |day| assert_not tank.({ "installed_on" => day }).valid?, day.to_s }
+    assert_not tank.({ "tank_type" => "ibc" }).valid?
   end
 
   test "a building's roof for the 3D view: shape, gutters, ridge and side, the old « En pente » still valid" do
@@ -47,6 +93,20 @@ class MapElementsTest < ActiveSupport::TestCase
                    properties: { "irrigation_type" => "drip", "emitter_spacing_cm" => 30 })
     assert line.valid?, line.errors.full_messages.to_sentence
     assert_not feature(kind: "pump", geometry: { "type" => "Point", "coordinates" => [ 4.9, 50.34 ] }, properties: { "pump_power" => "nuclear" }).valid?
+  end
+
+  test "a pontoon is a walkway from the bank or a deck, in each shape the toolbar offers" do
+    line = { "type" => "LineString", "coordinates" => [ [ 4.9, 50.34 ], [ 4.9001, 50.34 ] ] }
+    pontoon = ->(geometry, props) { feature(layer: "structures", kind: "pontoon", geometry:, properties: MapElements.defaults_for("pontoon").merge(props)) }
+    forms = MapElements.catalog.dig("layers", "structures", "elements", "pontoon", "forms")
+    assert_equal %w[walkway platform deck], forms.map { _1["key"] }
+    forms.each do |form|
+      drawn = pontoon.(form["geometry"] == "Polygon" ? square(size: 0.0001) : line, form["properties"].to_h)
+      assert drawn.valid?, "#{form["key"]}: #{drawn.errors.full_messages.to_sentence}"
+      %i[fr nl].each { |locale| assert I18n.exists?("drawing.forms.pontoon.#{form["key"]}", locale), "#{locale}: #{form["key"]}" }
+    end
+    assert_not pontoon.(line, { "wood" => "steel" }).valid?
+    assert_not feature(layer: "structures", kind: "pontoon", geometry: { "type" => "Point", "coordinates" => [ 4.9, 50.34 ] }).valid?
   end
 
   test "a sector is an arc of the notes layer with a known type" do

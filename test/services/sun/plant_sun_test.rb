@@ -49,6 +49,14 @@ class Sun::PlantSunTest < ActiveSupport::TestCase
     assert_operator blocker[:season_hours_per_day], :>, 1
   end
 
+  test "an espalier just south shades far less than the same tree left free" do
+    tree = plant(0, -3, :alder, planted_on: "2000-03-01")
+    free = sun.for(@apple)[:at_years].first[:season_hours_per_day]
+    tree.update!(properties: tree.properties.merge("training" => "espalier", "kept_height" => 2, "kept_width" => 4, "espalier_bearing" => 90))
+    kept = sun.for(@apple)[:at_years].first[:season_hours_per_day]
+    assert_operator kept, :>, free
+  end
+
   test "a deciduous neighbour lets the winter sun through, a building does not" do
     plant(0, -6, :alder, planted_on: "2000-03-01")
     shaded = sun.for(@apple)[:detail][:months]

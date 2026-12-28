@@ -9,7 +9,7 @@ Un design ne se fait pas d'un trait. On pose une **esquisse**, on la montre, on 
 
 ## Ranger la phase en cours
 
-Ouvre « Phases du projet » dans l'étape Concevoir. La phase en cours porte un nom (« Phase 1 » au départ, renomme-la d'un clic sur le crayon). Quand elle est décidée :
+Ouvre « Phases du projet » dans l'étape Concevoir. Sur une carte Pro ou Team, la phase en cours est aussi affichée en haut de la colonne des outils (dans « Plus » sur téléphone) : un clic ouvre ce panneau. La phase en cours porte un nom (« Phase 1 » au départ, renomme-la d'un clic sur le crayon). Quand elle est décidée :
 
 1. Clique sur « Ranger cette phase ».
 2. Écris ce qui a été décidé : pourquoi ces choix, ce que le client a dit, ce qui reste ouvert. Tu le reliras dans six mois.

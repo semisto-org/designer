@@ -19,6 +19,8 @@ class Organization < ApplicationRecord
   has_many :users, through: :memberships
   has_many :invitations, class_name: "OrganizationInvitation", dependent: :destroy
   has_many :maps, dependent: :nullify
+  # « Messages »: the team's channels outside any project (Team plan).
+  has_many :team_channels, dependent: :destroy
   # The sections of the team board's columns (BoardSection).
   has_many :board_sections, dependent: :delete_all
   # « Types de travail » of the team's noted hours, besides the shared ones.
@@ -33,6 +35,8 @@ class Organization < ApplicationRecord
   # team brings its own API key, kept encrypted and never shown again.
   has_one :team_agent, dependent: :destroy
   has_many :agent_runs, dependent: :destroy
+  # The hub (My Semisto) that shows the discussions of the team's maps.
+  has_one :hub_link, dependent: :destroy
   # « Stagiaires » (Team plan): the public page /internships/:slug, its
   # opportunities, the pool of people who would like to join as interns and
   # the invitations sent to them.
@@ -66,7 +70,13 @@ class Organization < ApplicationRecord
   # « Stagiaires » is a Team plan feature: the team's payer is on Team (or
   # billing is off, during the beta). Without it the pool stays readable,
   # nothing is deleted, but the public page is offline.
-  def internships_allowed?
+  def internships_allowed? = team_plan?
+
+  # The team's channels in « Messages » are a Team plan feature too. Without
+  # it they stay readable; nobody writes in them.
+  def channels_allowed? = team_plan?
+
+  def team_plan?
     return true unless Billing.enabled?
     billing_user.present? && billing_user.current_plan_key == "bureau"
   end

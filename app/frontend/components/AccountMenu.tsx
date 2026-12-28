@@ -1,5 +1,5 @@
 import { Link, router, usePage } from '@inertiajs/react'
-import { Check, Clock, LogOut, MessageCircleHeart, Plus, ShieldCheck, UserRound } from 'lucide-react'
+import { ChartNoAxesColumn, Check, Clock, LogOut, MessageCircleHeart, Plus, ShieldCheck, UserRound } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { t } from '@/lib/i18n'
 import type { CurrentUser, SharedProps } from '@/types'
@@ -42,7 +42,7 @@ export function AccountMenu({ user, placement = 'down' }: { user: CurrentUser; p
         className="flex items-center gap-2 rounded-full py-0.5 pl-0.5 pr-1 text-loam-600 hover:text-loam-900 sm:pr-2"
       >
         <Avatar name={user.name} url={user.avatarUrl} />
-        <span className="hidden sm:inline">{user.name}</span>
+        <span data-account-name className="hidden sm:inline">{user.name}</span>
         {otherAccounts.length > 0 && (
           <span className="grid h-6 min-w-6 place-items-center rounded-full bg-leaf-100 px-1.5 text-sm font-semibold text-leaf-700" title={t('account_switch.count', { count: otherAccounts.length + 1 })}>
             {otherAccounts.length + 1}
@@ -72,6 +72,12 @@ export function AccountMenu({ user, placement = 'down' }: { user: CurrentUser; p
             <Link href="/time_entries" className={item} onClick={() => setOpen(false)}>
               <Clock className="h-4 w-4 text-loam-400" aria-hidden="true" />
               {t('time_entries.nav')}
+            </Link>
+          )}
+          {user.financialOverview && (
+            <Link href="/financial-overview" className={item} onClick={() => setOpen(false)}>
+              <ChartNoAxesColumn className="h-4 w-4 text-loam-400" aria-hidden="true" />
+              {t('financial_overview.nav')}
             </Link>
           )}
           {user.admin && (

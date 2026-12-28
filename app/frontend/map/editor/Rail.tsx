@@ -1,17 +1,20 @@
 import clsx from 'clsx'
 import { router } from '@inertiajs/react'
-import { Box, Check, ChevronDown, ChevronUp, Ellipsis, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
+import { Box, Check, ChevronUp, Ellipsis, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Button } from '@/components/ui/Button'
 import { IconButton } from '@/components/ui/IconButton'
 import { preload } from '@/map/panels/deferred'
 import { t } from '@/lib/i18n'
 import { useEditor } from '@/map/editor/EditorContext'
+import { railPanels } from '@/map/editor/designSteps'
 import { GuidePill } from '@/map/editor/GuidePill'
 import { STAGES, useGuide } from '@/map/editor/guide'
 import { parseExpanded, PHONE_BAR_LEFT_OUT, PHONE_BAR_SIZE, phoneBarItems, railItems } from '@/map/editor/railItems'
 import { ZoneCard } from '@/map/layout/ZoneLayer'
+import { RowButton } from '@/components/ui/RowButton'
 import { useMapInstance } from '@/map/MapContext'
+import { CurrentPhase } from '@/map/phases/CurrentPhase'
 import { getSoilState } from '@/map/soil/store'
 import { PRIORITY } from '@/map/layout/zones'
 import type { EditorPanel, PanelGroup } from '@/map/panels/registry'
@@ -74,12 +77,14 @@ type RailProps = { panels: EditorPanel[] }
  * The rail's steps with the tools they list now: every tool of a step the
  * person unfolded, the essential ones elsewhere (see railItems).
  */
-function useRailGroups(panels: EditorPanel[]) {
+function useRailGroups(all: EditorPanel[]) {
   const editor = useEditor()
   const guide = useGuide()
+  const hidesSteps = editor.map.hidesDesignSteps
+  const panels = railPanels(all, hidesSteps)
   const [expanded, toggle] = useExpandedGroups()
   // « À faire maintenant » is for whoever can do it: a reader has no dot to chase.
-  const todoPanel = editor.canEdit && guide.target?.kind === 'item' ? guide.target.panel : null
+  const todoPanel = editor.canEdit && !hidesSteps && guide.target?.kind === 'item' ? guide.target.panel : null
   const groups = GROUPS.map((group) => {
     const all = panels.filter((p) => p.group === group && !p.hiddenFromRail).sort((a, b) => (a.order ?? 50) - (b.order ?? 50))
     const { shown, hidden } = railItems(all, { expanded: expanded.has(group), pinned: [editor.activePanel, todoPanel] })
@@ -108,6 +113,8 @@ function StepDot({ number, active, done }: { number: number; active: boolean; do
  * The tools of the editor, grouped by the four steps of the journey, with
  * their names (220 px), or as icons only (56 px). A desktop column beside the
  * map; on a phone, the same tools in a scrolling bar along the bottom.
+ * On a Pro or Team map the groups keep their names, without numbers, checks
+ * or a step in focus, under the design phase in progress (map/editor/designSteps).
  */
 export function EditorRail({ panels }: RailProps) {
   const editor = useEditor()
@@ -116,12 +123,14 @@ export function EditorRail({ panels }: RailProps) {
   const [tip, setTip] = useState<{ label: string; top: number; left: number } | null>(null)
   const root = useRef<HTMLElement>(null)
   const { groups, toggle, todoPanel } = useRailGroups(panels)
+  const hidesSteps = editor.map.hidesDesignSteps
   const doneSteps = new Set(guide.data?.steps.filter((s) => s.done).map((s) => s.key) ?? [])
 
   // A step picked in the header: bring its group into view.
   useEffect(() => {
+    if (hidesSteps) return
     root.current?.querySelector(`[data-group="${editor.focusStage}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
-  }, [editor.focusStage])
+  }, [editor.focusStage, hidesSteps])
 
   const showTip = (label: string, target: HTMLElement) => {
     if (!collapsed) return
@@ -139,13 +148,20 @@ export function EditorRail({ panels }: RailProps) {
       )}
     >
       {/* « À faire maintenant » leaves the map while a panel is open, and waits here. */}
-      {editor.activePanel != null && editor.activePanel !== 'journey' && <GuidePill collapsed={collapsed} />}
+      {hidesSteps && (
+        <CurrentPhase
+          collapsed={collapsed}
+          onOpen={() => editor.openPanel(editor.activePanel === 'design-phases' ? null : 'design-phases')}
+          className={clsx('shrink-0', collapsed ? 'pt-3' : 'px-2.5 pt-3.5')}
+        />
+      )}
+      {!hidesSteps && editor.activePanel != null && editor.activePanel !== 'journey' && <GuidePill collapsed={collapsed} />}
       <div className={clsx('flex min-h-0 flex-1 flex-col overflow-y-auto', collapsed ? 'items-center gap-1 py-3' : 'gap-3.5 px-2.5 py-3.5')}>
         {groups.map(({ group, items, hidden, foldable }) => {
           const index = STAGES.indexOf(group as never)
-          const numbered = index >= 0
-          const active = group === editor.focusStage
-          const label = numbered ? t(`maps.stages.${group}`) : t('editor.rail.share')
+          const numbered = index >= 0 && !hidesSteps
+          const active = numbered && group === editor.focusStage
+          const label = index >= 0 ? t(`maps.stages.${group}`) : t('editor.rail.share')
           return (
             <section key={group} data-group={group} aria-label={label} className={clsx('flex flex-col', collapsed ? 'mt-2 items-center gap-1 first:mt-0' : 'gap-0.5')}>
               {collapsed ? (
@@ -153,14 +169,21 @@ export function EditorRail({ panels }: RailProps) {
                   ? <StepDot number={index + 1} active={active} done={doneSteps.has(group as never)} />
                   : <span aria-hidden className="h-px w-6 bg-loam-900/10" />
               ) : (
-                <h3
-                  className={clsx(
-                    'mb-1 flex items-center gap-2 px-2 font-sans text-[10.5px] font-semibold uppercase tracking-[0.12em]',
-                    active ? 'text-prune-600' : 'text-loam-400',
-                  )}
-                >
-                  {numbered && <StepDot number={index + 1} active={active} done={doneSteps.has(group as never)} />}
-                  {label}
+                <h3 className="mb-1">
+                  {/* Picking a step brings its next task forward in « À faire maintenant »
+                      (the header's stepper used to do it; Michael, 2026-12-14). */}
+                  <RowButton
+                    disabled={!numbered}
+                    aria-current={active ? 'step' : undefined}
+                    onClick={() => numbered && editor.focusStep(group as MapStage)}
+                    className={clsx(
+                      'items-center gap-2 rounded-lg px-2 py-0.5 font-sans text-[10.5px] font-semibold uppercase tracking-[0.12em] disabled:hover:bg-transparent',
+                      active ? 'text-prune-600' : 'text-loam-400 hover:text-loam-700',
+                    )}
+                  >
+                    {numbered && <StepDot number={index + 1} active={active} done={doneSteps.has(group as never)} />}
+                    {label}
+                  </RowButton>
                 </h3>
               )}
               {items.map((p) => {
@@ -244,8 +267,9 @@ export function EditorBar({ panels }: RailProps) {
   const editor = useEditor()
   const guide = useGuide()
   const [all, setAll] = useState(false)
-  const todoPanel = editor.canEdit && guide.target?.kind === 'item' ? guide.target.panel : null
-  const tools = panels.filter((p) => !p.hiddenFromRail)
+  const hidesSteps = editor.map.hidesDesignSteps
+  const todoPanel = editor.canEdit && !hidesSteps && guide.target?.kind === 'item' ? guide.target.panel : null
+  const tools = railPanels(panels, hidesSteps).filter((p) => !p.hiddenFromRail)
   // Four tools, then « 3D » (the relief page) and « Plus ».
   const bar = phoneBarItems(tools.filter((p) => !PHONE_BAR_LEFT_OUT.includes(p.id)), {
     groups: GROUPS, focus: editor.focusStage, pinned: [editor.activePanel, todoPanel], size: PHONE_BAR_SIZE - 1,
@@ -282,7 +306,7 @@ export function EditorBar({ panels }: RailProps) {
         </BarButton>
       </nav>
       {/* « Passer à l'action » has no round button on a phone: it waits in « Plus », with the tools of « Planter ». */}
-      {all && <AllTools panels={panels.filter((p) => !p.hiddenFromRail || p.id === 'actions')} todoPanel={todoPanel} onOpen={open} onClose={() => setAll(false)} />}
+      {all && <AllTools panels={tools} todoPanel={todoPanel} onOpen={open} onClose={() => setAll(false)} />}
     </>
   )
 }
@@ -348,12 +372,13 @@ function AllTools({ panels, todoPanel, onOpen, onClose }: { panels: EditorPanel[
   })).filter((g) => g.items.length > 0)
   return (
     <ZoneCard id="all-tools" zone={{ desktop: 'left', phone: 'sheet' }} priority={PRIORITY.panel} className="max-h-[75%]">
-      <section aria-label={t('editor.phone.all_tools')} className="min-h-0 overflow-y-auto rounded-xl bg-white p-4 shadow-xl ring-1 ring-loam-200">
-        <div className="mb-2 flex items-center justify-between gap-2">
+      <section aria-label={t('editor.phone.all_tools')} className="flex min-h-0 flex-col rounded-xl bg-white shadow-xl ring-1 ring-loam-200">
+        <header className="flex items-center justify-between gap-2 py-2 pl-4 pr-2">
           <h2 className="text-xl">{t('editor.phone.all_tools')}</h2>
-          <IconButton size="sm" label={t('editor.phone.drawer.close')} onClick={onClose}><ChevronDown /></IconButton>
-        </div>
-        <div className="space-y-4">
+          <IconButton label={t('common.close')} onClick={onClose}><X aria-hidden /></IconButton>
+        </header>
+        <div className="min-h-0 space-y-4 overflow-y-auto px-4 pb-4">
+          {editor.map.hidesDesignSteps && <CurrentPhase onOpen={() => onOpen('design-phases')} className="pt-0.5" />}
           {groups.map(({ group, items }) => (
             <div key={group}>
               <h3 className="mb-1.5 text-sm font-semibold text-loam-600">

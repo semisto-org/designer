@@ -4,6 +4,7 @@ import {
   Bold, Code, Heading1, Heading2, Heading3, Italic, Link2, List, ListChecks, ListOrdered, Minus, Pilcrow,
   Quote, Redo2, Strikethrough, Table2, Undo2, type LucideIcon,
 } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { t } from '@/lib/i18n'
 
 type Tool = { key: string; icon: LucideIcon; run: (e: Editor) => void; active?: (e: Editor) => boolean; enabled?: (e: Editor) => boolean }
@@ -55,7 +56,12 @@ function editLink(editor: Editor) {
 }
 
 /** The writing tools, above the page, always in reach (also on a phone, where it scrolls sideways). */
-export function MarkdownToolbar({ editor, className }: { editor: Editor; className?: string }) {
+export function MarkdownToolbar({ editor, className, end }: {
+  editor: Editor
+  className?: string
+  /** Stays in sight at the end of the bar while the tools scroll. */
+  end?: ReactNode
+}) {
   // Re-render on selection changes only for what the buttons show.
   const state = useEditorState({
     editor,
@@ -68,31 +74,34 @@ export function MarkdownToolbar({ editor, className }: { editor: Editor; classNa
   let index = -1
   return (
     <div className={className ?? 'sticky top-0 z-20 -mx-5 mb-6 sm:top-[4.25rem] border-b border-loam-900/10 bg-[#fbf8f1]/95 px-2 py-1.5 backdrop-blur sm:mx-0 sm:rounded-2xl sm:border sm:px-2 print:hidden'}>
-      <div role="toolbar" aria-label={t('documents.markdown.toolbar.label')} className="flex items-center gap-0.5 overflow-x-auto">
-        {TOOLS.map((group, g) => (
-          <div key={g} className={clsx('flex shrink-0 items-center gap-0.5', g > 0 && 'ml-1 border-l border-loam-900/10 pl-1')}>
-            {group.map((tool) => {
-              index += 1
-              const label = t(`documents.markdown.toolbar.${tool.key}`)
-              const Icon = tool.icon
-              const active = state.active[index]
-              return (
-                <button
-                  key={tool.key} type="button" title={label} aria-label={label} aria-pressed={tool.active ? active : undefined}
-                  disabled={!state.enabled[index]}
-                  onMouseDown={(event) => event.preventDefault()}
-                  onClick={() => tool.run(editor)}
-                  className={clsx(
-                    'grid h-9 w-9 place-items-center rounded-lg sm:h-8 sm:w-8 transition-colors disabled:opacity-35',
-                    active ? 'bg-prune-600 text-white' : 'text-loam-700 hover:bg-prune-50 hover:text-prune-700',
-                  )}
-                >
-                  <Icon className="h-[18px] w-[18px]" aria-hidden />
-                </button>
-              )
-            })}
-          </div>
-        ))}
+      <div className="flex items-center gap-2">
+        <div role="toolbar" aria-label={t('documents.markdown.toolbar.label')} className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto">
+          {TOOLS.map((group, g) => (
+            <div key={g} className={clsx('flex shrink-0 items-center gap-0.5', g > 0 && 'ml-1 border-l border-loam-900/10 pl-1')}>
+              {group.map((tool) => {
+                index += 1
+                const label = t(`documents.markdown.toolbar.${tool.key}`)
+                const Icon = tool.icon
+                const active = state.active[index]
+                return (
+                  <button
+                    key={tool.key} type="button" title={label} aria-label={label} aria-pressed={tool.active ? active : undefined}
+                    disabled={!state.enabled[index]}
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={() => tool.run(editor)}
+                    className={clsx(
+                      'grid h-9 w-9 place-items-center rounded-lg sm:h-8 sm:w-8 transition-colors disabled:opacity-35',
+                      active ? 'bg-prune-600 text-white' : 'text-loam-700 hover:bg-prune-50 hover:text-prune-700',
+                    )}
+                  >
+                    <Icon className="h-[18px] w-[18px]" aria-hidden />
+                  </button>
+                )
+              })}
+            </div>
+          ))}
+        </div>
+        {end}
       </div>
       {state.inTable && (
         <div className="mt-1.5 flex flex-wrap gap-1 border-t border-loam-900/10 pt-1.5">

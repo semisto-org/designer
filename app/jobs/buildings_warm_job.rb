@@ -1,4 +1,4 @@
-# Asks for the buildings around a map's relief ahead of time, so that the 3D
+# Asks for the buildings and roads around a map's relief ahead of time, so that the 3D
 # view (the editor's or the published map's) finds them in the cache instead
 # of waiting on OpenStreetMap, which can take tens of seconds, or on the
 # region's 3D model (a few megabytes per square kilometre to read).
@@ -14,11 +14,12 @@ class BuildingsWarmJob < ApplicationJob
     warm_models(map, bounds)
     provider = Providers::Buildings.build
     provider.within(**bounds) if provider.available?
-  rescue Providers::Buildings::Busy
+    Relief::RoadsAround.new(map).warm
+  rescue Providers::Buildings::Busy, Providers::Roads::Busy
     # OpenStreetMap was busy, or the page was asking at the same moment:
     # try again a little later, a few times.
     retry_job(wait: 1.minute) if executions < 3
-  rescue Providers::Buildings::Unavailable
+  rescue Providers::Buildings::Unavailable, Providers::Roads::Unavailable
     # Switched off or too large: nothing to warm.
   end
 

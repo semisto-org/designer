@@ -1,6 +1,7 @@
 # « Créer la carte »: a request becomes a map of its place, owned by the
 # person who makes it (and in the team, for a team's form), with its
 # outline, the project sheet's first answers and the prospect's photos.
+# The team's discussion of the request goes on in the map's discussion.
 # From there the offer builder takes over.
 module ProjectRequests
   class MakeMap
@@ -28,6 +29,7 @@ module ProjectRequests
         )
         ProjectSheet.save!(map, ProjectSheet.parse(@request.project_patch, strict: false))
         @request.update!(map:)
+        copy_messages(map)
       end
       copy_photos(map)
       map
@@ -38,6 +40,20 @@ module ProjectRequests
       def scope
         form = @request.request_form
         Billing::Scope.for_new_map(@user, team: (form.owner if form.team?))
+      end
+
+      # The team's messages, at their dates and quietly (Comment.importing:
+      # nobody is e-mailed or rung for words already read). The notes kept
+      # before the discussion existed are signed by whoever makes the map,
+      # under their title.
+      def copy_messages(map)
+        Comment.importing do
+          @request.messages.chronological.includes(:author).each do |message|
+            body = message.author ? message.body : "#{I18n.t("request_forms.requests.discussion.team_notes")}\n\n#{message.body}"
+            map.comments.create!(map:, author: message.author || @user, body: body.first(Comment::MAX_LENGTH),
+                                 created_at: message.created_at, updated_at: message.created_at)
+          end
+        end
       end
 
       # A photo the map refuses (a twin, a file it cannot read) is skipped.

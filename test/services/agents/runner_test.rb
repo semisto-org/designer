@@ -204,4 +204,16 @@ class Agents::RunnerTest < ActiveSupport::TestCase
     assert_not task.update(agent: @agent)
     assert task.errors.of_kind?(:agent, :not_on_map)
   end
+
+  test "asked in a thread, she reads that thread and answers in it" do
+    first = Comment.create!(commentable: @map, author: @member, body: "La mare déborde")
+    Comment.create!(commentable: @map, author: @member, body: "Autre sujet")
+    question = Comment.create!(commentable: @map, author: @member, body: "@Léa pourquoi ?", parent: first)
+    run = AgentRun.find_by(source: question)
+    chat = run!(run, model_says("La pente est au nord."))
+    assert_equal first, Comment.where(agent: @agent).last.parent
+    asked = chat.calls.first.inspect
+    assert_includes asked, "La mare déborde"
+    assert_not_includes asked, "Autre sujet"
+  end
 end

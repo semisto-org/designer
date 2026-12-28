@@ -10,7 +10,7 @@ import { LOOKS, SMALL_SPRITE, SPRITE, spriteRect, type SpriteKey } from '../comp
 import { seasonAt, type SpeciesKey } from '../components/site/timelapse/model.ts'
 import {
   graftOf, insideRing, measuredOf, plantForm, scatter, sizeAt, trainingOf, yearsBetween,
-  type GrowingPatchData, type GrowingPlantData, type Graft, type Measured, type PlantStrata, type PlantTraining,
+  type GrowingPatchData, type GrowingPlantData, type Graft, type KeptSize, type Measured, type PlantStrata, type PlantTraining,
 } from '../relief/growth.ts'
 
 /** The last year the public slider reaches: a forest garden is designed over thirty years. */
@@ -35,6 +35,8 @@ export type GardenPlant = {
   maturityYears: number
   training: PlantTraining
   graft: Graft | null
+  /** The size pruning keeps it to, or null. */
+  kept?: KeptSize | null
   /** What someone measured on it, or null. */
   measured?: Measured | null
   /** Years after year 0 when it goes into the ground (negative: grown already). */
@@ -143,7 +145,7 @@ export function gardenPlants(growth: PublicGrowth): GardenPlant[] {
     const seed = p.id * 7919
     return {
       lng: p.lng, lat: p.lat, look: lookOf(p, seed), strata: p.strata, heightM: p.heightM, spreadM: p.spreadM,
-      maturityYears: p.maturityYears, training, graft: training === 'free' ? graftOf(form, p.graft) : null,
+      maturityYears: p.maturityYears, training, graft: training === 'free' ? graftOf(form, p.graft) : null, kept: training === 'free' ? null : p.kept ?? null,
       start: p.plantedLongAgo ? -p.maturityYears : startOf(p.plantedOn), seed,
       measured: measuredOf(p.measures, p.plantedOn, !!p.plantedLongAgo),
     }

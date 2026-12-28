@@ -9,7 +9,8 @@
 //
 // So the view draws only when something changed (`invalidate`) or keeps
 // moving (`draw` returns true: damped camera, walk, rain, Niva, cold mist),
-// at most 60 times a second, and never while the tab is hidden.
+// at most 60 times a second, and never while the tab is hidden. A car on a
+// road asks for less (`refresh`): the image it drives over has not changed.
 
 export type FrameClock = {
   request(callback: (now: number) => void): number
@@ -29,21 +30,33 @@ export const browserClock: FrameClock = {
 export class RenderLoop {
   /** Images drawn since the start (read by the opening probe and the tests). */
   frames = 0
-  private draw: () => boolean
+  private draw: (changed: boolean) => boolean
   private clock: FrameClock
   private request: number | null = null
   private dirty = true
+  /** Something other than the cars changed since the last image. */
+  private changed = true
   private last = -Infinity
   private stopped = false
 
-  /** `draw` draws one image and says whether the scene is still moving. */
-  constructor(draw: () => boolean, clock: FrameClock = browserClock) {
+  /**
+   * `draw` draws one image and says whether the scene is still moving. It is
+   * told whether the scene `changed` since the last one, or only what passes
+   * over it.
+   */
+  constructor(draw: (changed: boolean) => boolean, clock: FrameClock = browserClock) {
     this.draw = draw
     this.clock = clock
   }
 
   /** Something changed: draw a new image at the next display frame. */
   invalidate() {
+    this.changed = true
+    this.refresh()
+  }
+
+  /** Only what passes over the scene moved (a car): draw it over the same image. */
+  refresh() {
     this.dirty = true
     this.wake()
   }
@@ -78,10 +91,13 @@ export class RenderLoop {
     }
     this.last = now
     this.dirty = false
-    const moving = this.draw()
+    const changed = this.changed
+    this.changed = false
+    const moving = this.draw(changed)
     this.frames++
     // `draw` may itself have changed the scene (a simulation step).
     if (moving || this.dirty) {
+      if (moving) this.changed = true
       this.dirty = true
       this.wake()
     }

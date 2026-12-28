@@ -1,6 +1,10 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { clampPhoto, drawnViewOn, paperBefore, paperOpacity, parseChoice, PHOTO_DEFAULT, PHOTO_MAX } from '../../../app/frontend/map/drawn/rules.ts'
+import {
+  backdropOf, clampPhoto, CONTOUR_LABEL_LAYER, CONTOUR_LINE_LAYER, DRAWN_PAPER_LAYER, drawnViewOn, isDrawnLayer,
+  paperBefore, paperOpacity, parseChoice, PHOTO_DEFAULT, PHOTO_MAX,
+} from '../../../app/frontend/map/drawn/rules.ts'
+import { planImagesMove } from '../../../app/frontend/map/plan_images/pose.ts'
 import { contourInterval, gridContours, isMaster } from '../../../app/frontend/map/drawn/contours.ts'
 
 test('the drawn view shows while designing the project, not while presenting it', () => {
@@ -26,12 +30,51 @@ test('a viewer starts on paper, and keeps their choice', () => {
   assert.deepEqual(parseChoice('nonsense'), { enabled: true, photo: PHOTO_DEFAULT })
 })
 
-test('the paper goes under the sketches and the plan, over the photo and the overlays', () => {
-  const sources: Record<string, string> = { 'base': 'ortho', 'region-soil': 'soil', 'plan-image-3': 'plan-image-3', 'boundary-fill': 'boundary', 'features-fill': 'features' }
-  const order = ['base', 'region-soil', 'drawn-paper', 'plan-image-3', 'boundary-fill', 'features-fill']
-  assert.equal(paperBefore(order, (id) => sources[id] ?? '', 'drawn-paper'), 'plan-image-3')
-  assert.equal(paperBefore(['base', 'boundary-fill'], (id) => sources[id] ?? '', 'drawn-paper'), 'boundary-fill')
-  assert.equal(paperBefore(['base'], (id) => sources[id] ?? '', 'drawn-paper'), undefined)
+const SOURCES: Record<string, string> = { base: 'ortho', 'region-soil': 'soil', 'plan-image-3': 'plan-image-3', 'boundary-fill': 'boundary', 'features-fill': 'features' }
+const sourceOf = (id: string) => SOURCES[id] ?? ''
+
+test('the paper goes under the plan and the relief overlay, over the photo and the overlays', () => {
+  assert.equal(paperBefore(['base', 'region-soil', 'boundary-fill', 'features-fill', 'drawn-paper'], sourceOf, 'drawn-paper'), 'boundary-fill')
+  assert.equal(paperBefore(['base', 'relief-overlay-shade', 'boundary-fill'], sourceOf, 'drawn-paper'), 'relief-overlay-shade')
+  assert.equal(paperBefore(['base'], sourceOf, 'drawn-paper'), undefined)
+})
+
+/** One `styledata`: the sketches, then the paper and its contours, take their place as the overlays do. True when something moved. */
+function settle(order: string[], paperShown: boolean): boolean {
+  const start = order.join()
+  const move = (id: string, before: string | undefined) => {
+    order.splice(order.indexOf(id), 1)
+    order.splice(before ? order.indexOf(before) : order.length, 0, id)
+  }
+  const sketch = planImagesMove(order, ['plan-image-3'], (id) => id === 'base' || (paperShown && isDrawnLayer(id)))
+  if (sketch) move('plan-image-3', sketch.before)
+  const before = paperBefore(order, sourceOf, DRAWN_PAPER_LAYER)
+  if (before && order.indexOf(DRAWN_PAPER_LAYER) > order.indexOf(before)) move(DRAWN_PAPER_LAYER, before)
+  if (before && order.indexOf(CONTOUR_LABEL_LAYER) > order.indexOf(before)) {
+    move(CONTOUR_LINE_LAYER, before)
+    move(CONTOUR_LABEL_LAYER, before)
+  }
+  return order.join() !== start
+}
+
+test('a sketch lies on the paper, and the two settle instead of taking turns for ever', () => {
+  const drawn = [DRAWN_PAPER_LAYER, CONTOUR_LINE_LAYER, CONTOUR_LABEL_LAYER]
+  const starts = [
+    ['base', 'plan-image-3', 'region-soil', 'boundary-fill', 'features-fill', ...drawn],
+    ['base', ...drawn, 'plan-image-3', 'region-soil', 'boundary-fill', 'features-fill'],
+    ['base', 'region-soil', ...drawn, 'boundary-fill', 'features-fill', 'plan-image-3'],
+  ]
+  for (const start of starts) {
+    const order = [...start]
+    let turns = 0
+    while (settle(order, true)) assert.ok(++turns < 5, `still moving: ${order}`)
+    assert.ok(order.indexOf(CONTOUR_LABEL_LAYER) < order.indexOf('plan-image-3'), `${order}`)
+    assert.ok(order.indexOf('plan-image-3') < order.indexOf('boundary-fill'), `${order}`)
+    // Back to « Existant »: the paper is hidden, the sketch returns on the photo and it settles again.
+    turns = 0
+    while (settle(order, false)) assert.ok(++turns < 5, `still moving: ${order}`)
+    assert.equal(order[1], 'plan-image-3')
+  }
 })
 
 test('the contour interval follows the height of the land', () => {
@@ -101,4 +144,10 @@ test('the margin keeps what the place says, a few lines of each', async () => {
   assert.deepEqual(notes.unserved, ['Accueillir des stages'])
   assert.deepEqual(notes.missingSeasons, ['summer', 'autumn'])
   assert.equal(notes.count, 3 + 1 + 1 + 1)
+})
+
+test('under the project lies the paper, else the drone view, else the base map', () => {
+  assert.deepEqual(backdropOf(true, 4), { kind: 'paper' })
+  assert.deepEqual(backdropOf(false, 4), { kind: 'drone', viewId: 4 })
+  assert.deepEqual(backdropOf(false, null), { kind: 'base' })
 })

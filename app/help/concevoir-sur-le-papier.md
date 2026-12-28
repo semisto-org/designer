@@ -9,12 +9,14 @@ Un designer conçoit rarement sur une photo aérienne. Il travaille sur un **fon
 
 ## Ce qui change sur la carte
 
-- **Le papier** se pose sur la photo aérienne. Tu règles combien la photo transparaît avec le bouton photo, à côté de « Existant | Projet » : à 0 %, le terrain n'est plus qu'un dessin.
+- **Le papier** se pose sur la photo aérienne. Tu règles combien la photo transparaît avec le bouton du fond, à côté de « Existant | Projet » : à 0 %, le terrain n'est plus qu'un dessin.
 - **L'existant passe en retrait** : les arbres déjà là en cercles gris, les plantes déjà en terre en lavis gris, les bâtiments en hachures.
 - **Ton projet est en couleurs**, en trait plein, comme sur un plan de designer : les couronnes à leur taille adulte, les chemins à leur vraie largeur, l'eau en bleu ardoise.
 - **Les courbes de niveau** de ton terrain se dessinent à l'encre, une courbe sur cinq plus marquée avec son altitude. Elles viennent du relief de ton terrain : si tu ne l'as pas encore importé, ouvre « Eau et relief ».
 
-Le crayon à côté de « Existant | Projet » remet la photo aérienne quand tu en as besoin. Ton choix est gardé pour cette carte, sur cet appareil.
+## Revenir à la vue drone ou à la photo
+
+Le bouton du fond, à côté de « Existant | Projet », dit ce qu'il y a sous ton projet. Clique dessus pour passer du **papier dessiné** à ta **vue drone** ou à la **photo aérienne**, et revenir au papier de la même façon. Si ta carte a plusieurs vues drone, chacune y est, avec sa date. Ton choix est gardé pour cette carte, sur cet appareil.
 
 ## Ce que le lieu dit
 

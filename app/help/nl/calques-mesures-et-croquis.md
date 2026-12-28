@@ -39,7 +39,18 @@ Bovenaan de kaart biedt de werkbalk **Elementen**, **Zone**, **Meten** en **Uit 
 
 **Nieuwe meting** begint opnieuw. Een meting wordt alleen opgeslagen als je dat vraagt: de eigenaar en de bewerkers kunnen op **De meting opslaan** tikken. Ze komt dan in de laag **Notities**, en haar waarden volgen als je de vorm daarna wijzigt.
 
-Een paar ideeën: de afstand tussen de toekomstige poel en de grens met de buren, de lengte van een haag om de planten te tellen, de oppervlakte van een moestuin.
+### Het hoogteprofiel
+
+Onder een **Afstand** tekent Terranova het profiel van het terrein langs je lijn, zodra het reliëf gedownload is (paneel [Water en reliëf](action:panel/relief)). Je leest de hoogte aan het begin en het einde, het **Hoogteverschil**, de **Gemiddelde helling** en het **Steilste stuk**, in oker aangeduid op de tekening als het eruit springt.
+
+- Schuif met de muis of je vinger over het profiel: dezelfde plek verschijnt op de kaart, met haar hoogte. Op het toetsenbord doen de pijltjes hetzelfde.
+- In de modus **Ontwerp** toont een paarse lijn de grond zodra je werken uitgegraven of opgehoogd zijn: wadi's, poelen, heuvels, terrassen. In de modus **Bestaand** zie je het terrein zoals het is.
+- De hoogtes zijn uitgerekt om de helling leesbaar te maken; de factor staat onderaan de tekening (« hoogtes × 2 »).
+- Een opgeslagen afstand houdt haar profiel op haar fiche.
+
+In Frankrijk is het gepubliceerde reliëf opgebouwd uit kleine treden: Terranova vlakt ze hier af, zodat de helling klopt. Het reliëf heeft een maas van een meter of meer: een trede, een muurtje of een klein geultje kan erdoor glippen. Loop de lijn eens af, vooral op het steilste stuk, en vertrouw op wat je ziet. Wil je ook de planten en hun grootte door de jaren heen zien, open dan de [Doorsnede door de tijd](action:panel/section).
+
+Een paar ideeën: de afstand tussen de toekomstige poel en de grens met de buren, de lengte van een haag om de planten te tellen, de oppervlakte van een moestuin, de helling van een toekomstig kruiwagenpad.
 
 ## De schets
 

@@ -66,5 +66,6 @@ function articleForSelection(feature: MapFeature | null): string | undefined {
 export default function HelpAction() {
   const { activePanel, selected } = useEditor()
   const slug = (activePanel && ARTICLE_BY_PANEL[activePanel]) || articleForSelection(selected)
-  return <HelpButton compact slug={slug || undefined} />
+  // Its word only on a wide screen: on a laptop the header has no room to spare.
+  return <HelpButton compact labelClassName="hidden 2xl:inline" slug={slug || undefined} />
 }

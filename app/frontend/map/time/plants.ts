@@ -1,4 +1,4 @@
-import { graftProperty, measuresProperty, numberProperty, TRAINABLE_STRATA, trainingProperty } from '@/map/plants/properties'
+import { espalierBearing, graftProperty, keptProperty, measuresProperty, numberProperty, TRAINABLE_STRATA, trainingProperty } from '@/map/plants/properties'
 import { measuredOf } from '@/relief/growth'
 import { plantIsSupport } from '@/map/plants/strata'
 import { growthKey, plantSizeAt, type GrowingPlant } from '@/map/time/growth'
@@ -20,6 +20,8 @@ export function growingPlant(feature: MapFeature, data: PlantingState | null, st
     growth,
     training,
     graft: training === 'free' ? graftProperty(feature, strata) : null,
+    kept: training === 'free' ? null : keptProperty(feature),
+    bearing: espalierBearing(feature),
     supportUntil: support ? numberProperty(feature, 'support_until') : null,
     foliage: data.species[String(speciesId)]?.foliageType ?? null,
     measured: measuredOf(measuresProperty(feature), typeof feature.properties.planted_on === 'string' ? feature.properties.planted_on : null, plantedLongAgo(feature.properties)),

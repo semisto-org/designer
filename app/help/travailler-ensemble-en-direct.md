@@ -27,7 +27,7 @@ Si le lien en direct coupe plus de quelques secondes, une pastille **Hors connex
 
 ## Voir qui est là
 
-En haut de la carte, à côté de **Partager**, et en haut de chaque vue du projet (*Palette végétale*, *Photos*…), un rond par personne présente, entouré de sa couleur. Survole-le pour voir où elle est ; un rond plus pâle veut dire qu'elle est sur une autre vue.
+En haut de la carte, juste après le nom de la carte et le menu **Carte**, et en haut de chaque vue du projet (*Palette végétale*, *Photos*…), un rond par personne présente, entouré de sa couleur. Survole-le pour voir où elle est ; un rond plus pâle veut dire qu'elle est sur une autre vue.
 
 - Sur la carte, **l'élément qu'elle a sélectionné** est entouré de sa couleur, avec son prénom : vous ne modifiez pas la même haie en même temps.
 - Sur la palette, son visage s'affiche dans la marge, **à hauteur de l'espèce qu'elle a ouverte**.

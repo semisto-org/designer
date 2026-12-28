@@ -252,4 +252,43 @@ class MapsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_equal "design", map.reload.stage
   end
+
+  test "« Mes cartes » hides the design steps and next task of a Pro map, for everyone" do
+    map = maps(:ahinvaux)
+    sign_in_as users(:michael)
+    get maps_path, headers: inertia_headers
+    props = JSON.parse(response.body)["props"]
+    assert_not props["maps"].find { _1["id"] == map.id }["hidesDesignSteps"], "free plan: the steps guide the owner"
+
+    map.owner.plan_subscriptions.create!(plan_key: "atelier", status: "active", stripe_subscription_id: "sub_pro")
+    MapVisit.record(users(:alice), map)
+    [ users(:michael), users(:alice) ].each do |user|
+      sign_in_as user
+      get maps_path, headers: inertia_headers
+      props = JSON.parse(response.body)["props"]
+      assert props["maps"].find { _1["id"] == map.id }["hidesDesignSteps"]
+    end
+    assert_equal map.id, props.dig("resume", "mapId")
+    assert_nil props.dig("resume", "next")
+  end
+
+  test "the editor of a Pro map hides the design steps and names the phase in progress, for everyone" do
+    map = maps(:ahinvaux)
+    map.update_columns(design_phase_name: "Avant-projet")
+    map.memberships.find_or_create_by!(user: users(:bob)) { _1.role = "viewer" }
+    open_editor = lambda do |user|
+      sign_in_as user
+      get map_path(map), headers: inertia_headers
+      assert_response :success
+      JSON.parse(response.body)["props"]
+    end
+    assert_not open_editor.(users(:michael)).dig("map", "hidesDesignSteps"), "free plan: the steps guide the owner"
+
+    map.owner.plan_subscriptions.create!(plan_key: "atelier", status: "active", stripe_subscription_id: "sub_pro")
+    [ users(:michael), users(:bob) ].each do |user|
+      props = open_editor.(user)
+      assert props.dig("map", "hidesDesignSteps"), user.email_address
+      assert_equal "Avant-projet", props["designPhaseName"]
+    end
+  end
 end

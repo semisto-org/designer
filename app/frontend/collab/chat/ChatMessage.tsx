@@ -1,50 +1,32 @@
 import clsx from 'clsx'
-import { Camera, Check, Download, FolderPlus, MapPin, Pencil, Trash2 } from 'lucide-react'
-import { Fragment, useMemo, useState } from 'react'
+import { Camera, Check, CornerDownRight, Download, Eye, Footprints, FolderPlus, MapPin, Pencil, Trash2 } from 'lucide-react'
+import { Fragment, useState } from 'react'
+import { Button } from '@/components/ui/Button'
 import { ChipButton } from '@/components/ui/ChipButton'
 import { IconButton } from '@/components/ui/IconButton'
+import { Pill } from '@/components/ui/Pill'
 import { DocumentIcon } from '@/documents/DocumentIcon'
 import { api } from '@/lib/api'
 import { t } from '@/lib/i18n'
 import { formatBytes } from '@/map/photos/format'
-import { useEditor } from '@/map/editor/EditorContext'
 import { LAYER_COLORS } from '@/map/layers/features'
 import { photoUrl } from '@/map/photos/format'
-import { photoActions } from '@/map/photos/store'
 import type { ChatDocument, CommentData, Mentionable } from '@/types/collab'
 import { AgentByline, AgentWorking } from '../AgentMarks'
 import { ApplauseButton } from '../ApplauseButton'
 import { Avatar } from '../Avatar'
 import { ownActionsClass, revealOnTap } from '../ownActions'
-import { geometryCenter } from '../geometry'
 import { timeAgo } from '../time'
+import { ThreadButton } from './ThreadButton'
+import type { ThreadSummary } from './threads'
 import { ChatComposer, type ChatDraft } from './ChatComposer'
 import { tokenizeChat } from './cite'
-import { chatActions } from './chatStore'
+import { FormattedText } from './FormattedText'
+import { useChatHost } from './host'
+import { VoicePlayer } from './VoicePlayer'
 import { localeTag } from '@/lib/locale'
 
-const PHONE = '(max-width: 767px)'
-
-/** Shows an element of the map from a message; on a phone the discussion steps aside. */
-export function useShowOnMap() {
-  const editor = useEditor()
-  return {
-    feature(id: number) {
-      const feature = editor.features.find((f) => f.properties.id === id)
-      if (!feature) return editor.notify(t('collab.chat.feature_gone'))
-      editor.select(id)
-      const center = geometryCenter(feature.geometry)
-      if (center) editor.instance.easeTo({ center, zoom: Math.max(editor.instance.getZoom(), 18), duration: 600 })
-      if (window.matchMedia(PHONE).matches) chatActions.setOpen(false)
-    },
-    place(location: [number, number]) {
-      editor.instance.easeTo({ center: location, zoom: Math.max(editor.instance.getZoom(), 18), duration: 600 })
-      if (window.matchMedia(PHONE).matches) chatActions.setOpen(false)
-    },
-  }
-}
-
-export function ChatMessage({ comment, members, highlighted, editing, busy, onEdit, onCancelEdit, onSave, onRemove, onApplaud }: {
+export function ChatMessage({ comment, members, highlighted, editing, busy, onEdit, onCancelEdit, onSave, onRemove, onApplaud, onCheckOnSite, thread, onOpenThread }: {
   comment: CommentData
   members: Mentionable[]
   highlighted: boolean
@@ -55,28 +37,43 @@ export function ChatMessage({ comment, members, highlighted, editing, busy, onEd
   onSave: (draft: ChatDraft) => Promise<void>
   onRemove: () => void
   onApplaud: () => void
+  /** « À voir sur place »: absent when it cannot, or already is, one. */
+  onCheckOnSite?: () => void
+  /** Its answers, when it has some. */
+  thread?: ThreadSummary
+  /** Opens its thread, to read or to answer; absent inside a thread. */
+  onOpenThread?: () => void
 }) {
-  const editor = useEditor()
-  const show = useShowOnMap()
+  const host = useChatHost()
   const features = comment.features ?? []
-  const tokens = useMemo(
-    () => tokenizeChat(comment.body, comment.mentions.map((m) => m.handle), features),
-    [comment.body, comment.mentions, features],
-  )
-  const inline = new Set(tokens.flatMap((token) => (token.kind === 'feature' ? [token.id] : [])))
+  const handles = comment.mentions.map((m) => m.handle)
+  const inline = new Set(tokenizeChat(comment.body, handles, features).flatMap((token) => (token.kind === 'feature' ? [token.id] : [])))
   const others = features.filter((f) => !inline.has(f.id))
   const ownActions = comment.canEdit || comment.canDelete
   const [revealed, setRevealed] = useState(false)
 
+  if (comment.deleted) {
+    return (
+      <article className={clsx('flex gap-2 rounded-lg transition-colors duration-700', highlighted && 'bg-humus-50 ring-4 ring-humus-50')}>
+        <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-loam-100 text-loam-500"><Trash2 className="h-4 w-4" aria-hidden /></span>
+        <div className="min-w-0 flex-1 pt-1">
+          <p className="text-sm text-loam-500">{comment.body}</p>
+          {thread && onOpenThread && <div className="mt-1"><ThreadButton thread={thread} onOpen={onOpenThread} /></div>}
+        </div>
+      </article>
+    )
+  }
+
   return (
     <article
-      className={clsx('group flex gap-2 rounded-lg transition-colors duration-700', highlighted && 'bg-humus-50 ring-4 ring-humus-50')}
+      className={clsx('group relative flex gap-2 rounded-lg transition-colors duration-700', highlighted && 'bg-humus-50 ring-4 ring-humus-50')}
       onClick={ownActions ? (event) => revealOnTap(event, setRevealed) : undefined}
     >
       <Avatar name={comment.author.name} url={comment.author.avatarUrl} agent={!!comment.agent} />
       <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-baseline gap-x-2 text-sm text-loam-500">
           <span className="font-medium text-loam-900">{comment.author.name}</span>
+          {comment.client && <Pill tone="humus">{t('messages.client.people.client')}</Pill>}
           {comment.agent && <AgentByline agent={comment.agent} />}
           <time dateTime={comment.createdAt} title={new Date(comment.createdAt).toLocaleString(localeTag())}>{timeAgo(comment.createdAt)}</time>
           {comment.editedAt && <span>{t('collab.comments.edited')}</span>}
@@ -95,31 +92,30 @@ export function ChatMessage({ comment, members, highlighted, editing, busy, onEd
               onCancel={onCancelEdit}
             />
           </div>
-        ) : (
-          <p className="whitespace-pre-wrap break-words text-sm text-loam-800">
-            {tokens.map((token, i) => (
-              <Fragment key={i}>
-                {token.kind === 'mention' && <span className="rounded bg-prune-50 px-0.5 font-medium text-prune-700">{token.value}</span>}
-                {token.kind === 'feature' && (
-                  <ChipButton inline tone="leaf" onClick={() => show.feature(token.id)} title={t('collab.chat.show_feature', { name: token.value.slice(1) })}>
-                    {token.value}
-                  </ChipButton>
-                )}
-                {token.kind === 'link' && (
-                  <a href={token.value} target="_blank" rel="noopener noreferrer nofollow ugc" className="text-prune-600 underline underline-offset-2">{token.value}</a>
-                )}
-                {token.kind === 'text' && token.value}
-              </Fragment>
-            ))}
-          </p>
+        ) : comment.body && (
+          <FormattedText body={comment.body} render={(text) => tokenizeChat(text, handles, features).map((token, i) => (
+            <Fragment key={i}>
+              {token.kind === 'mention' && <span className="rounded bg-prune-50 px-0.5 font-medium text-prune-700">{token.value}</span>}
+              {token.kind === 'feature' && (
+                <ChipButton inline tone="leaf" onClick={() => host.showFeature(token.id)} title={t('collab.chat.show_feature', { name: token.value.slice(1) })}>
+                  {token.value}
+                </ChipButton>
+              )}
+              {token.kind === 'link' && (
+                <a href={token.value} target="_blank" rel="noopener noreferrer nofollow ugc" className="text-prune-600 underline underline-offset-2">{token.value}</a>
+              )}
+              {token.kind === 'text' && token.value}
+            </Fragment>
+          ))} />
         )}
 
+        {comment.voice && !editing && <VoicePlayer voice={comment.voice} onError={() => host.notify(t('collab.chat.voice.unplayable'), 'error')} />}
         {(others.length > 0 || comment.location || comment.photo) && !editing && (
           <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
             {others.map((feature) => (
               <ChipButton
                 key={feature.id}
-                onClick={() => show.feature(feature.id)}
+                onClick={() => host.showFeature(feature.id)}
                 title={t('collab.chat.show_feature', { name: feature.name })}
                 icon={<span className="h-2.5 w-2.5 rounded-full" style={{ background: LAYER_COLORS[feature.layer] ?? 'var(--color-loam-500)' }} />}
               >
@@ -127,7 +123,7 @@ export function ChatMessage({ comment, members, highlighted, editing, busy, onEd
               </ChipButton>
             ))}
             {comment.location && (
-              <ChipButton tone="prune" icon={<MapPin />} onClick={() => show.place(comment.location as [number, number])}>
+              <ChipButton tone="prune" icon={<MapPin />} onClick={() => host.showPlace(comment.location as [number, number], comment.id)}>
                 {t('collab.chat.show_place')}
               </ChipButton>
             )}
@@ -135,15 +131,15 @@ export function ChatMessage({ comment, members, highlighted, editing, busy, onEd
         )}
         {comment.photo && !editing && (
           <a
-            href={photoUrl(editor.map.id, comment.photo.id, 'large')}
-            onClick={(event) => { event.preventDefault(); photoActions.open(comment.photo!.id) }}
+            href={photoUrl(host.mapId ?? 0, comment.photo.id, 'large')}
+            onClick={(event) => { event.preventDefault(); host.openPhoto(comment.photo!.id) }}
             className="mt-2 block w-fit overflow-hidden rounded-lg ring-1 ring-loam-200 hover:ring-prune-300"
             aria-label={comment.photo.caption ?? t('collab.chat.photo')}
           >
             {comment.photo.video ? (
               <span className="flex h-24 w-40 items-center justify-center bg-loam-100 text-loam-500"><Camera className="h-6 w-6" /></span>
             ) : (
-              <img src={photoUrl(editor.map.id, comment.photo.id, 'thumb')} alt={comment.photo.caption ?? ''} className="h-32 w-auto max-w-full object-cover" loading="lazy" />
+              <img src={photoUrl(host.mapId ?? 0, comment.photo.id, 'thumb')} alt={comment.photo.caption ?? ''} className="h-32 w-auto max-w-full object-cover" loading="lazy" />
             )}
           </a>
         )}
@@ -152,14 +148,38 @@ export function ChatMessage({ comment, members, highlighted, editing, busy, onEd
         {!editing && <AgentWorking run={comment.agentRun} />}
 
         {!editing && (
-          <div className="mt-1 flex items-center gap-1 text-sm text-loam-500">
+          <div className="mt-1 flex flex-wrap items-center gap-1 text-sm text-loam-500">
             <ApplauseButton applause={comment.applause} onApplaud={onApplaud} />
-            {ownActions && (
-              <span className={clsx('flex items-center gap-1', ownActionsClass(revealed))}>
-                {comment.canEdit && <IconButton size="sm" label={t('common.edit')} onClick={onEdit}><Pencil /></IconButton>}
-                {comment.canDelete && <IconButton size="sm" tone="danger" label={t('common.delete')} onClick={onRemove}><Trash2 /></IconButton>}
-              </span>
+            {onOpenThread && (thread ? <ThreadButton thread={thread} onOpen={onOpenThread} /> : (
+              <ChipButton icon={<CornerDownRight aria-hidden />} onClick={onOpenThread} className="!bg-transparent !px-1.5 !py-0.5 !text-loam-400 !ring-0 hover:!text-loam-700">
+                {t('collab.chat.thread.reply')}
+              </ChipButton>
+            ))}
+            {comment.fieldCheck && host.mapId != null && (
+              <a
+                href={`/maps/${host.mapId}/tasks`}
+                className={clsx('inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-medium', comment.fieldCheck.done ? 'bg-leaf-50 text-leaf-800' : 'bg-humus-50 text-humus-800')}
+              >
+                {comment.fieldCheck.done ? <Check className="h-4 w-4" aria-hidden /> : <Footprints className="h-4 w-4" aria-hidden />}
+                {t(comment.fieldCheck.done ? 'messages.field.seen' : 'messages.field.marked')}
+              </a>
             )}
+            {/* On a computer, what only shows on hover sits in the corner: it never leaves an empty line under the message. */}
+            {(onCheckOnSite || ownActions) && <span className="flex flex-wrap items-center gap-1 md:absolute md:-top-3 md:right-0 md:rounded-full md:bg-white md:opacity-0 md:shadow-sm md:ring-1 md:ring-loam-200 md:transition-opacity md:focus-within:opacity-100 md:group-hover:opacity-100">
+              {onCheckOnSite && (
+                <Button size="sm" variant="ghost" className="h-7 gap-1 px-2 !font-medium !text-loam-600 max-md:!px-1.5" title={t('messages.field.add_title')} onClick={onCheckOnSite}>
+                  <Footprints className="h-4 w-4" aria-hidden />
+                  {t('messages.field.add')}
+                </Button>
+              )}
+              {ownActions && (
+                <span className={clsx('flex items-center gap-1', !revealed && 'max-md:hidden', ownActionsClass(revealed))}>
+                  {/* What was said cannot be rewritten. */}
+                  {comment.canEdit && !comment.voice && <IconButton size="sm" label={t('common.edit')} onClick={onEdit}><Pencil /></IconButton>}
+                  {comment.canDelete && <IconButton size="sm" tone="danger" label={t('common.delete')} onClick={onRemove}><Trash2 /></IconButton>}
+                </span>
+              )}
+            </span>}
           </div>
         )}
       </div>
@@ -173,19 +193,19 @@ export function ChatMessage({ comment, members, highlighted, editing, busy, onEd
  * says so and leads to it.
  */
 function ChatDocumentCard({ document }: { document: ChatDocument }) {
-  const editor = useEditor()
+  const host = useChatHost()
   const [inLibrary, setInLibrary] = useState(document.inLibrary)
   const [adding, setAdding] = useState(false)
-  const libraryUrl = `/maps/${editor.map.id}/documents?open=${document.id}`
+  const libraryUrl = `/maps/${host.mapId}/documents?open=${document.id}`
 
   async function addToLibrary() {
     setAdding(true)
     try {
-      await api(`/maps/${editor.map.id}/documents/${document.id}`, { method: 'PATCH', body: { document: { in_library: true } } })
+      await api(`/maps/${host.mapId}/documents/${document.id}`, { method: 'PATCH', body: { document: { in_library: true } } })
       setInLibrary(true)
-      editor.notify(t('collab.chat.document_added'))
+      host.notify(t('collab.chat.document_added'))
     } catch (error) {
-      editor.notify(error instanceof Error ? error.message : t('collab.chat.error'), 'error')
+      host.notify(error instanceof Error ? error.message : t('collab.chat.error'), 'error')
     } finally {
       setAdding(false)
     }
@@ -205,11 +225,12 @@ function ChatDocumentCard({ document }: { document: ChatDocument }) {
         </a>
         <p className="flex flex-wrap items-center gap-x-2 text-sm text-loam-500">
           {document.byteSize != null && <span>{formatBytes(document.byteSize)}</span>}
+          {host.withClient && <span className="inline-flex items-center gap-1 text-humus-800"><Eye className="h-4 w-4" aria-hidden />{t('messages.client.visible')}</span>}
           {inLibrary ? (
             <a href={libraryUrl} className="inline-flex items-center gap-1 text-leaf-700 hover:underline">
               <Check className="h-4 w-4" aria-hidden />{t('collab.chat.document_in_library')}
             </a>
-          ) : editor.canEdit && (
+          ) : host.canEdit && (
             <ChipButton tone="prune" icon={<FolderPlus />} onClick={() => void addToLibrary()} disabled={adding} className="!py-0.5">
               {t('collab.chat.document_add')}
             </ChipButton>

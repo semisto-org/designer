@@ -43,8 +43,10 @@ export default function GpsAccuracyOverlay() {
   }), [features, hidden, moment, timeline.arrival, mode])
 
   useEffect(() => {
-    const ensure = () => install(instance, data)
-    ensure()
+    install(instance, data)
+    // Only what a base map change dropped: sending the same circles again at
+    // every `styledata` redraws the map, which can bring the next one.
+    const ensure = () => { if (!instance.getLayer(LINE)) install(instance, data) }
     instance.on('styledata', ensure)
     return () => {
       instance.off('styledata', ensure)

@@ -17,8 +17,14 @@ export type CurrentUser = {
   tourSeen?: boolean
   /** Designs their own place or for clients (welcome page); null until chosen. */
   accountKind?: 'individual' | 'professional' | null
+  /** « Messages » shows in the My Bar and the discussion's switcher (Collab::Rooms). */
+  messages?: boolean
+  /** My Semisto's Messagerie, for a hub's member who follows everything there. */
+  messagesUrl?: string | null
   /** « Mes heures » shows in the avatar menu. */
   timeEntries?: boolean
+  /** « Situation financière » shows in the avatar menu. */
+  financialOverview?: boolean
 }
 
 export type OtherAccount = { sessionId: number; name: string; email: string; avatarUrl: string | null }
@@ -34,6 +40,10 @@ export type EntitlementsData = {
   offers: boolean
   /** The client deliverable (« Livrable client »), Pro and Team. */
   deliverables?: boolean
+  /** The live discussion of a map (Home, Pro, Team). */
+  discussion?: boolean
+  /** « Messages », every discussion on one page (Pro, Team). */
+  messages?: boolean
 }
 
 export type SharedProps = {
@@ -127,6 +137,8 @@ export type MapData = {
   bbox: BBox | null
   region: RegionData
   role: MapRole | null
+  /** A Pro or Team map: no design steps, next task nor « Passer à l'action » (they guide free and Home designers; map/editor/designSteps). */
+  hidesDesignSteps?: boolean
   /** The team the map belongs to, if any. */
   teamId?: number | null
   ownerName: string

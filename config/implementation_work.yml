@@ -61,9 +61,48 @@ kinds:
   raised_bed: { per: m2, hours: 0.6, season: any }
   mound: { per: m2, hours: 0.8, season: dry }
   terrace: { machine: true, season: dry }
+  # Best built when the water is at its lowest, once the amphibians have left the pond.
+  pontoon: { per: each, hours: 24, season: dry }
   playground: { per: m2, hours: 0.2, season: any }
+  steps: { per: m, hours: 3, season: dry }
+  footbridge: { per: m, hours: 6, season: dry }
+  bike_rack: { per: each, hours: 3, season: any }
+  sign: { per: each, hours: 2, season: any }
+  compost_toilet: { per: each, hours: 24, season: any }
+  light_dwelling: { per: each, hours: 24, season: any }
+  tiny_house: { per: each, hours: 8, season: any }
+  living_wagon: { per: each, hours: 8, season: any }
+  caravan: { per: each, hours: 8, season: any }
+  mobile_home: { per: each, hours: 8, season: any }
+  solar_panels: { per: each, hours: 12, season: any }
+  cold_frame: { per: each, hours: 3, season: any }
+  herb_spiral: { per: each, hours: 8, season: any }
+  mushroom_logs: { per: each, hours: 4, season: dormant }
+  nursery_bed: { per: m2, hours: 0.5, season: any }
+  mulch_area: { per: each, hours: 1, season: any }
+  wood_store: { per: each, hours: 10, season: any }
+  bench: { per: each, hours: 3, season: any }
+  table: { per: each, hours: 5, season: any }
+  fire_pit: { per: each, hours: 3, season: any }
+  oven: { per: each, hours: 30, season: any }
+  gathering_circle: { per: each, hours: 6, season: any }
+  hammock: { per: each, hours: 1, season: any }
+  swing: { per: each, hours: 6, season: any }
+  treehouse: { per: each, hours: 60, season: any }
+  den: { per: each, hours: 5, season: dormant }
+  sandpit: { per: m2, hours: 1, season: any }
+  disc_golf: { per: each, hours: 3, season: any }
+  nest_box: { per: each, hours: 1, season: dormant }
+  insect_hotel: { per: each, hours: 6, season: any }
+  wood_pile: { per: each, hours: 1, season: any }
+  stone_pile: { per: each, hours: 3, season: any }
+  perch: { per: each, hours: 1.5, season: any }
+  animal_shelter: { per: each, hours: 24, season: any }
+  drinking_trough: { per: each, hours: 2, season: any }
+  hay_rack: { per: each, hours: 5, season: any }
   fence: { per: m, hours: 0.3, season: any }
   hedge: { per: m, hours: 0.6, season: dormant }
+  dead_hedge: { per: m, hours: 0.5, season: dormant }
   windbreak: { per: m, hours: 0.6, season: dormant }
   # Animals.
   paddock: { per: m2, hours: 0.01, season: any }
@@ -73,6 +112,7 @@ kinds:
   water_pipe: { per: m, hours: 0.4, season: dry }
   electric_line: { per: m, hours: 0.4, season: dry }
   gas_line: { machine: true, season: dry }
+  gas_tank: { machine: true, season: any }
   ethernet_line: { per: m, hours: 0.4, season: dry }
   valve: { per: each, hours: 1, season: any }
   meter: { per: each, hours: 1, season: any }

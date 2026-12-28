@@ -5,7 +5,7 @@ category: Planter
 order: 60
 ---
 
-Zodra je planten geplaatst zijn en je plantvakken samengesteld, maakt Terranova de rekensom voor jou. Het paneel **Lijst van planten** zegt wat je moet bestellen en planten; met de groene knop **Aan de slag**, bovenaan de editor (onder **Meer**, onderaan het scherm, op een telefoon), kun je het aan Semisto vragen.
+Zodra je planten geplaatst zijn en je plantvakken samengesteld, maakt Terranova de rekensom voor jou. Het paneel **Lijst van planten** zegt wat je moet bestellen en planten; met het paneel **Aan de slag**, bij de stap **Planten** (onder **Meer**, onderaan het scherm, op een telefoon), kun je het aan Semisto vragen.
 
 [Het paneel Lijst van planten openen](action:panel/plant-list)
 
@@ -42,6 +42,8 @@ Onder de lijst leest **Samenhang van het plan** je ontwerp opnieuw in het licht 
 Tik op **Waarom?** om de uitleg te lezen. Die controles steunen op de fiches van de catalogus: een waarde die de fiche niet vermeldt, wordt niet gecontroleerd.
 
 ## Aan de slag met Semisto
+
+Dit paneel is bedoeld voor wie zijn eigen terrein ontwerpt. Het staat niet bij de tools van een kaart met een **Pro**- of **Team**-formule: daar is de uitvoering de taak van de professional die het project opvolgt.
 
 Het paneel **Aan de slag** stelt drie aanvragen voor:
 

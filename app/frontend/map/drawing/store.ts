@@ -37,9 +37,12 @@ export type DrawingState = {
   shownTag: string | null
   /** The design layer the element picker opens on, set by whoever opened it (a tracing sheet); null: the last one used. */
   pickerLayer: string | null
+  /** The family the element picker shows, and the element last chosen there: it opens again where one left it. */
+  pickerFamily: string | null
+  pickerKind: string | null
 }
 
-let state: DrawingState = { mapId: null, hiddenLayers: [], hiddenKinds: [], hiddenStrata: [], hiddenSoil: [], labelsHidden: false, crownsHidden: false, tool: null, shapeEditId: null, shapeEditFrom: 'inspector', shapeEditTool: 'move', shownTag: null, pickerLayer: null }
+let state: DrawingState = { mapId: null, hiddenLayers: [], hiddenKinds: [], hiddenStrata: [], hiddenSoil: [], labelsHidden: false, crownsHidden: false, tool: null, shapeEditId: null, shapeEditFrom: 'inspector', shapeEditTool: 'move', shownTag: null, pickerLayer: null, pickerFamily: null, pickerKind: null }
 const listeners = new Set<() => void>()
 
 export const drawingStore = {
@@ -118,7 +121,7 @@ export function initDrawingState(mapId: number) {
   }
   drawingStore.set({
     mapId, hiddenLayers: hidden, hiddenKinds: readList(mapId, 'kinds'), hiddenStrata: readList(mapId, 'strata'), hiddenSoil: readList(mapId, 'soil'),
-    labelsHidden: readLabelsHidden(mapId), crownsHidden: readFlag(crownsKey(mapId)), tool: null, shapeEditId: null, shownTag, pickerLayer: null,
+    labelsHidden: readLabelsHidden(mapId), crownsHidden: readFlag(crownsKey(mapId)), tool: null, shapeEditId: null, shownTag, pickerLayer: null, pickerFamily: null, pickerKind: null,
   })
 }
 

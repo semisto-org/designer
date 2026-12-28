@@ -9,7 +9,7 @@ Moet je voedselbos het gezin voeden, een inkomen aanvullen, workshops onthalen? 
 
 ## Het overzicht openen
 
-Open in de editor het menu **Kaart ▾**, naast de naam van de kaart, en daarna **Financiën**. Vanuit de projectfiche, de plantenlijst of de foto's is het het tabblad **Financiën**. De pagina toont de kerncijfers van het plan (**Totale investering**, **Break-evenjaar**, **Financieringsbehoefte**, **Kaspositie na 20 jaar**) en de punten die nog aan te vullen zijn.
+Open in de editor het menu **Kaart ▾**, linksboven, en daarna **Financiën**. Vanuit de projectfiche, de plantenlijst of de foto's is het het tabblad **Financiën**. De pagina toont de kerncijfers van het plan (**Totale investering**, **Break-evenjaar**, **Financieringsbehoefte**, **Kaspositie na 20 jaar**) en de punten die nog aan te vullen zijn.
 
 Het eerste plan is **vooraf ingevuld** met de oppervlakte van je kaart en een regel per plant van de kaart, met haar aantal. Het wordt opgeslagen vanaf je eerste wijziging; daarna wordt alles meteen opgeslagen.
 

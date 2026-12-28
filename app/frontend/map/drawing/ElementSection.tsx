@@ -2,6 +2,7 @@ import clsx from 'clsx'
 import { Check, Pipette } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Field, Input, Select } from '@/components/ui/Field'
+import { formatDate } from '@/components/plants/format'
 import { formatNumber, t } from '@/lib/i18n'
 import { useEditor } from '@/map/editor/EditorContext'
 import { COLOR_SWATCHES, elementFor, featureColor, storedProperties } from '@/map/drawing/catalog'
@@ -18,10 +19,11 @@ function display(field: ElementField, value: unknown): string {
   if (value == null || value === '') return t('drawing.element.none')
   if (field.type === 'select') return t(`drawing.options.${field.key}.${value}`)
   if (field.type === 'number' || field.type === 'integer') return `${formatNumber(Number(value))}${field.unit ? ` ${field.unit}` : ''}`
+  if (field.type === 'date') return formatDate(String(value))
   return String(value)
 }
 
-/** One property input, saved on blur (text, numbers) or on change (choices). */
+/** One property input, saved on blur (text, numbers, dates) or on change (choices). */
 function PropertyField({ field, value, disabled, onSave }: {
   field: ElementField; value: unknown; disabled: boolean; onSave: (value: unknown) => void
 }) {
@@ -74,7 +76,7 @@ function PropertyField({ field, value, disabled, onSave }: {
     <Field label={label}>
       <div className="relative">
         <Input
-          type={numeric ? 'number' : 'text'}
+          type={numeric ? 'number' : field.type === 'date' ? 'date' : 'text'}
           inputMode={numeric ? (field.type === 'integer' ? 'numeric' : 'decimal') : undefined}
           min={field.min}
           max={field.max}
@@ -208,7 +210,7 @@ export default function ElementSection({ feature }: { feature: MapFeature }) {
     ? ZONE_COLORS
     : [...new Set([spec?.color ?? color, ...COLOR_SWATCHES])]
   // A tap fed by a water source takes its potability (WaterSourceSection).
-  const fields = (spec?.fields ?? []).filter((field) => !(field.key === 'potable' && linkedSourceId(feature) != null))
+  const fields = (spec?.fields ?? []).filter((field) => !(field.key === 'potable' && linkedSourceId(feature) != null) && (!field.geometry || field.geometry === feature.geometry.type))
 
   function saveProperty(key: string, value: unknown) {
     const next = { ...stored }
@@ -287,7 +289,8 @@ export default function ElementSection({ feature }: { feature: MapFeature }) {
         </section>
       )}
 
-      {(zone || surface || line) && <RoundingControl feature={feature} disabled={!editor.canEdit} onSave={saveProperties} />}
+      {/* A pontoon's boards run straight. */}
+      {(zone || surface || line) && feature.properties.kind !== 'pontoon' && <RoundingControl feature={feature} disabled={!editor.canEdit} onSave={saveProperties} />}
 
       {zone && (
         <label className="flex items-start gap-2.5 text-sm text-loam-700">

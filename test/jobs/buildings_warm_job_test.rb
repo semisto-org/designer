@@ -18,12 +18,14 @@ class BuildingsWarmJobTest < ActiveJob::TestCase
     assert_enqueued_with(job: BuildingsWarmJob, args: [ @map ]) { MapPublication.publish!(@map, by: users(:michael)) }
   end
 
-  test "fills the cache with the footprints over the relief" do
+  test "fills the cache with the footprints and the roads over the relief" do
     original, Rails.cache = Rails.cache, ActiveSupport::Cache::MemoryStore.new
     stub = stub_request(:get, %r{overpass}).to_return(status: 200, body: { "elements" => [] }.to_json)
     BuildingsWarmJob.perform_now(@map)
     Providers::Buildings.build({}).within(**@map.terrain.bounds)
-    assert_requested stub, times: 1
+    assert_requested stub, times: 2
+    Relief::RoadsAround.new(@map).call
+    assert_requested stub, times: 2
   ensure
     Rails.cache = original
   end

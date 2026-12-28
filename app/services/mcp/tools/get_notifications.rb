@@ -15,8 +15,24 @@ module Mcp
           unread: inbox.items.map do |item|
             {
               map_id: item.map.id, map_name: item.map.name, unread: item.unread, mentions: item.mentions,
-              last_message: { author: item.last.author_name, body: item.last.body.squish.truncate(Collab::ChatInbox::EXCERPT), created_at: item.last.created_at.iso8601 },
+              last_message: { author: item.last.author_name, body: item.last.excerpt(Collab::ChatInbox::EXCERPT), created_at: item.last.created_at.iso8601 },
               url: "#{map_url(item.map)}?discussion=#{item.map.comment_key}"
+            }
+          end,
+          # The team's channels (« Messages »), read with list_discussion's channel_id.
+          team_channels_unread: inbox.channel_items.map do |item|
+            {
+              channel_id: item.channel.id, name: item.channel.name, team: item.channel.organization.name, unread: item.unread, mentions: item.mentions,
+              last_message: { author: item.last.author_name, body: item.last.excerpt(Collab::ChatInbox::EXCERPT), created_at: item.last.created_at.iso8601 },
+              url: "#{origin}#{item.channel.path}"
+            }
+          end,
+          # What the projects' clients wrote (« Avec le client »), read with list_discussion's with_client.
+          clients_unread: inbox.client_items.map do |item|
+            {
+              map_id: item.channel.map_id, map_name: item.channel.map.name, unread: item.unread, mentions: item.mentions,
+              last_message: { author: item.last.author_name, by_client: item.last.from_client?, body: item.last.excerpt(Collab::ChatInbox::EXCERPT), created_at: item.last.created_at.iso8601 },
+              url: "#{origin}#{item.channel.path}"
             }
           end,
           feedback_online: user.feedbacks.shipped_unseen.includes(:map).limit(10).map do |feedback|
@@ -35,7 +51,7 @@ module Mcp
       end
 
       private
-        def summarize_result(data) = { maps: data[:unread].size }
+        def summarize_result(data) = { maps: data[:unread].size, channels: data[:team_channels_unread].size, clients: data[:clients_unread].size }
     end
   end
 end

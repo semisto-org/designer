@@ -9,6 +9,8 @@ import { t } from '@/lib/i18n'
 import { MapContext } from '@/map/MapContext'
 import { boxSelect } from '@/map/boxSelect'
 import { MAP_CLICK_TOLERANCE } from '@/map/editor/pointerTolerance'
+import type { MapCamera } from '@/lib/reloadView'
+import { guardMoves } from '@/map/performance/guardMoves'
 import { isWebGLError } from '@/map/webgl'
 
 // MapLibre locates its worker next to its own module, which a bundler moves:
@@ -39,6 +41,8 @@ type Props = {
   center?: LngLat | null
   zoom?: number | null
   bbox?: BBox | null
+  /** The view to open on instead of the framing above (the one a reload interrupted). */
+  camera?: MapCamera | null
   style?: StyleSpecification | string
   className?: string
   children?: ReactNode
@@ -47,9 +51,11 @@ type Props = {
   scalePosition?: 'bottom-left' | 'bottom-right'
   /** A small map in a sheet: zoom buttons only, no compass nor « locate me ». */
   compact?: boolean
+  /** Smooth edges for 3D volumes, at the cost of some speed. */
+  smooth?: boolean
 }
 
-export function MapView({ center, zoom, bbox, style, className, children, onReady, scalePosition = 'bottom-left', compact = false }: Props) {
+export function MapView({ center, zoom, bbox, camera, style, className, children, onReady, scalePosition = 'bottom-left', compact = false, smooth = false }: Props) {
   const container = useRef<HTMLDivElement>(null)
   const [map, setMap] = useState<MapLibreMap | null>(null)
   const [unsupported, setUnsupported] = useState(false)
@@ -61,8 +67,10 @@ export function MapView({ center, zoom, bbox, style, className, children, onRead
       instance = new maplibregl.Map({
         container: container.current,
         style: style ?? FALLBACK_STYLE,
-        center: center ?? [4.87, 50.47],
-        zoom: zoom ?? 8,
+        center: camera?.center ?? center ?? [4.87, 50.47],
+        zoom: camera?.zoom ?? zoom ?? 8,
+        bearing: camera?.bearing ?? 0,
+        pitch: camera?.pitch ?? 0,
         // Two levels past the usual 22: a drone view (a few cm per pixel) still
         // sharpens there, and placing each plant on it needs them (Eric).
         maxZoom: 24,
@@ -73,7 +81,7 @@ export function MapView({ center, zoom, bbox, style, className, children, onRead
         },
         attributionControl: { compact: true },
         // Needed to export the canvas (scaled PDF, thumbnails).
-        canvasContextAttributes: { preserveDrawingBuffer: true },
+        canvasContextAttributes: { preserveDrawingBuffer: true, antialias: smooth },
         locale: {
           'NavigationControl.ZoomIn': t('editor.controls.zoom_in'),
           'NavigationControl.ZoomOut': t('editor.controls.zoom_out'),
@@ -95,6 +103,7 @@ export function MapView({ center, zoom, bbox, style, className, children, onRead
       setUnsupported(true)
       return
     }
+    guardMoves(instance)
     instance.addControl(new maplibregl.NavigationControl(compact ? { showCompass: false } : { visualizePitch: true }), 'top-right')
     instance.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), scalePosition)
     if (!compact) {
@@ -106,7 +115,7 @@ export function MapView({ center, zoom, bbox, style, className, children, onRead
     // 'style.load', not 'load': 'load' waits for the first tiles, so a slow
     // tile server would hold back the whole editor (and its own base maps).
     instance.once('style.load', () => {
-      if (bbox) instance.fitBounds(bbox as [number, number, number, number], { padding: 60, duration: 0, maxZoom: 19 })
+      if (bbox && !camera) instance.fitBounds(bbox as [number, number, number, number], { padding: 60, duration: 0, maxZoom: 19 })
       setMap(instance)
       onReady?.(instance)
     })

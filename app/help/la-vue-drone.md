@@ -20,7 +20,13 @@ Le fichier peut peser jusqu'à **10 Go**, de quoi couvrir un très grand terrain
 
 [Ouvrir le panneau Couches](action:panel/layers)
 
-Si l'import échoue, Terranova dit pourquoi sous **Tes imports**. Le cas le plus fréquent : l'image n'est pas géoréférencée (un simple `.jpg` ou un `.tif` sans coordonnées). Réexporte-la en GeoTIFF depuis ton logiciel de drone.
+Si l'import échoue, Terranova dit pourquoi sous **Tes imports**. Le cas le plus fréquent : un `.tif` sans coordonnées. Réexporte-le en GeoTIFF géoréférencé depuis ton logiciel de drone, ou importe l'image en JPEG.
+
+### Tu n'as qu'un JPEG ?
+
+Une photo de drone ou une image assemblée en `.jpg` ou `.png` ne garde pas sa place exacte, mais elle convient aussi. Choisis-la au même endroit, avec **Importer une vue drone** : Terranova la pose sur la carte (là où la photo a été prise, si son GPS le dit) et tu la cales aussitôt à la main sur des repères nets, un coin de toit, une borne, un arbre isolé. Elle se range ensuite dans **Fonds de plan**. Voir [Caler un fond de plan](/help/caler-un-fond-de-plan).
+
+Une seule photo est déformée vers les bords : prends-la bien à la verticale, d'assez haut pour voir tout le terrain, et repasse sur place mesurer une ou deux distances pour vérifier ton calage.
 
 ## La mission drone de Semisto
 
@@ -37,6 +43,8 @@ Ouvre ta carte : la vue qui vient d'arriver s'affiche d'emblée. Tu la retrouves
 - La vue drone se pose **sur le fond choisi** (plan ou photo aérienne) : autour de ton terrain, tu gardes le paysage.
 - Le curseur règle son **opacité** : baisse-le pour voir la photo en dessous et repérer ce qui a changé.
 - **Sans vue drone** la masque, sans rien supprimer.
+- En **Projet**, le papier du plan la recouvre. Le bouton du fond, à côté de « Existant | Projet », la remet sous ton projet en un clic. Voir [Concevoir sur le papier](/help/concevoir-sur-le-papier).
+- Dans la **vue 3D**, elle se pose sur le relief : choisis **Vue drone** dans l'onglet **Vue**. Voir [La vue 3D du terrain](/help/la-vue-3d-du-terrain).
 
 Ton choix est retenu pour cette carte, sur cet appareil.
 
@@ -68,7 +76,7 @@ Tu peux recaler une vue autant de fois que tu veux. Seules les vues importées s
 
 Elle fait partie de ta carte : toutes les personnes avec qui tu partages cette carte la voient, qu'elles puissent la modifier ou seulement la consulter.
 
-Si tu publies ta carte (panneau **Publier**), la vue drone n'apparaît pas dans la vue publique, sauf si tu coches **Vue drone** : la plus récente sert alors de fond, pour tous ceux qui ont le lien. Une vue arrivée après la publication n'y apparaît qu'après **Mettre à jour la vue publiée**. Voir [Publier sa carte](/help/publier-sa-carte).
+Si tu publies ta carte (panneau **Publier**), la vue drone n'apparaît pas dans la vue publique, sauf si tu coches **Vue drone** : la plus récente sert alors de fond, sur le plan et en 3D, pour tous ceux qui ont le lien. Une vue arrivée après la publication n'y apparaît qu'après **Mettre à jour la vue publiée**. Voir [Publier sa carte](/help/publier-sa-carte).
 
 ## Retirer une vue importée
 

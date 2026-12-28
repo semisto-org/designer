@@ -773,6 +773,33 @@ nl:
                     surroundings: Van de omgeving
             notes:
               label: Toelichting
+            objectives:
+              label: Doelen om het succes te meten
+              hint: "Een tot drie SMART-doelen volstaan: precies, meetbaar, haalbaar, nuttig voor het project en met een datum. Kies een meting die je ter plaatse kunt herhalen: tellen, wegen, graven, een foto maken vanaf dezelfde plek."
+              add: Een doel toevoegen
+              remove: Dit doel verwijderen
+              item:
+                name:
+                  label: Wat er veranderd zal zijn
+                outcome:
+                  label: Hoe ver het staat
+                  options:
+                    ongoing: Bezig
+                    reached: Bereikt
+                    partly: Deels bereikt
+                    missed: Niet bereikt
+                measure:
+                  label: "Meetbaar: hoe je het nagaat, en het beginpunt"
+                  placeholder: "Regenwormen in één spadesteek: nu 4, doel 10"
+                means:
+                  label: "Haalbaar: dankzij wat"
+                  placeholder: "Elke herfst mulchen, twee halve dagen met het gezin"
+                reason:
+                  label: "Nuttig: aan welke behoefte het beantwoordt"
+                  placeholder: Een bodem die zich herstelt
+                due:
+                  label: "Met een datum: tegen wanneer"
+                  placeholder: Lente 2029
     link:
       title: Iemand uitnodigen om de fiche in te vullen
       intro: "Een privélink opent alleen dit formulier, zonder account en zonder toegang tot de kaart: ideaal voor de projectdrager, of om iedereen zijn smaak te laten noteren in het smaakpalet. Je krijgt een e-mail als de persoon klaar is."

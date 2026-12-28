@@ -31,6 +31,9 @@ class Map < ApplicationRecord
     I18n.t(town.match?(/\A[aeiouyàâéèêëîïôûüAEIOUYÀÂÉÈÊËÎÏÔÛÜ]/) ? "trials.map_name_elided" : "trials.map_name_in", town:)
   end
 
+  # The nightly risk e-mail is gone (Risks::Checkup): to be dropped by a later migration.
+  self.ignored_columns += %w[risk_keys risks_checked_at]
+
   belongs_to :owner, class_name: "User"
   belongs_to :organization, optional: true
   belongs_to :region
@@ -62,6 +65,8 @@ class Map < ApplicationRecord
   has_one :offline_site, class_name: "MapOfflineSite", dependent: :destroy
   # Every comment of the map, whatever it hangs on (`comments` is the map's own thread).
   has_many :discussion_comments, class_name: "Comment", dependent: :destroy
+  # « Avec le client »: the conversation with the people the project is for.
+  has_one :client_channel, dependent: :destroy
   has_many :service_requests, dependent: :destroy
   has_many :drone_missions, dependent: :restrict_with_error
   has_one :financial_plan, dependent: :destroy
@@ -81,6 +86,8 @@ class Map < ApplicationRecord
   has_many :site_visits, -> { chronological }, dependent: :delete_all, inverse_of: :map
   has_many :interventions, -> { chronological }, class_name: "MapIntervention", dependent: :delete_all, inverse_of: :map
   has_many :frost_alerts, dependent: :delete_all
+  # « J'ai vu » on the risks of the map (Risks::Checkup).
+  has_many :risk_checks, class_name: "MapRiskCheck", dependent: :delete_all, inverse_of: :map
 
   # Ownership transfer proposals (« Transférer la carte »), kept as history.
   has_many :transfers, class_name: "MapTransfer", dependent: :delete_all
@@ -139,6 +146,15 @@ class Map < ApplicationRecord
     design_phase_name.presence || I18n.t("design_phases.default_name", number: (phases.maximum(:number) || 0) + 1)
   end
 
+  # The design steps (Observer → Planter) and the next task guide people
+  # designing their own place (free and Home plans). A map that a Pro or
+  # Team plan covers is a professional's project: no steps nor next task,
+  # whoever looks at it (Michael, 2026-12-14). The plan actually paid for
+  # decides, not the open beta (billing off), where everyone keeps the steps.
+  def hides_design_steps?
+    Entitlements::PLANS.fetch(Entitlements.for_map(self).plan)[:offers]
+  end
+
   def role_for(user)
     return nil unless user
     return "owner" if owner_id == user.id
@@ -162,6 +178,19 @@ class Map < ApplicationRecord
     else false
     end
   end
+
+  # Written in: the discussion comes with the paid plans (Michael,
+  # 2026-12-24). A free map has none, but whoever is invited on a paid map
+  # talks there without paying: the map's payer decides, as for the rest.
+  def chat_open? = Entitlements.for_map(self).discussion?
+
+  # Shown to `user`: open, or closed with something to read back (a plan that
+  # ended takes no message away).
+  def chat_shown_to?(user)
+    chat_member?(user) && (chat_open? || chat_messages.visible.exists?)
+  end
+
+  def chat_messages = comments
 
   # Everyone in the map's discussion (see #chat_member?).
   def chat_participants
@@ -299,7 +328,7 @@ class Map < ApplicationRecord
 
   # A list passes what it read for all its maps at once (MapSketch#outlines):
   # parsing a detailed outline here costs about 10 ms a map.
-  def as_inertia(user = nil, role: role_for(user), boundary: geometry_geojson(:boundary), bbox: self.bbox)
+  def as_inertia(user = nil, role: role_for(user), boundary: geometry_geojson(:boundary), bbox: self.bbox, hides_design_steps: hides_design_steps?)
     {
       id:, name:, description:, address:, stage:, parcels:,
       areaM2: area_m2,
@@ -308,6 +337,8 @@ class Map < ApplicationRecord
       zoom:, bbox:,
       region: region.as_inertia,
       role:,
+      # A Pro or Team map: no design steps nor next task (#hides_design_steps?).
+      hidesDesignSteps: hides_design_steps,
       # The views show « Formulaires » for a team's maps only.
       teamId: organization_id,
       ownerName: owner.display_name,

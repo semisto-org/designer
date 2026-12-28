@@ -33,7 +33,7 @@ class McpDiscussionTest < ActionDispatch::IntegrationTest
     assert_nil older["next_before_id"]
 
     map, = call_tool(@owner, "get_map", { map_id: @map.id })
-    assert_equal({ "member" => true, "messages" => 2, "unread" => 1, "pinned" => 1 }, map["discussion"].except("last_message_at"))
+    assert_equal({ "member" => true, "open" => true, "messages" => 2, "unread" => 1, "pinned" => 1 }, map["discussion"].except("last_message_at"))
   end
 
   test "a document joined to a message is listed with it and read by the discussion's members only" do
@@ -79,5 +79,54 @@ class McpDiscussionTest < ActionDispatch::IntegrationTest
     assert_equal "none", data.dig("notifications", "level")
     data, = call_tool(@owner, "get_notifications", {})
     assert_empty data["unread"]
+  end
+
+  test "list_channels gives every conversation, and list_discussion reads a team's channel" do
+    team = Organization.create_with_admin!(users(:michael), name: "Semisto")
+    team.memberships.create!(user: users(:alice), role: "member")
+    channel = team.team_channels.create!(name: "Pépinière", created_by: users(:michael), restricted: true)
+    channel.set_people!([], by: users(:michael))
+    TeamMessage.create!(team_channel: channel, author: users(:michael), body: "Il manque les cormiers")
+
+    data, error = call_tool(@owner, "list_channels", {})
+    assert_not error
+    assert_equal [ "Général", "Pépinière" ], data["teams"].first["channels"].map { _1["name"] }
+    assert_equal [ @map.id ], data["projects"].map { _1["map_id"] }
+
+    data, = call_tool(@owner, "list_discussion", { channel_id: channel.id })
+    assert_equal [ "Il manque les cormiers" ], data["messages"].map { _1["body"] }
+    _, error = call_tool(@viewer, "list_discussion", { channel_id: channel.id })
+    assert error, "a private channel does not exist for the others"
+    _, error = call_tool(@owner, "list_discussion", {})
+    assert error
+  end
+
+  test "the client's channel is read apart, by those who edit the map" do
+    guest = ClientGuest.invite!(ClientChannel.for(@map), name: "Claire", email: "claire@example.org", by: users(:michael))
+    guest.client_channel.messages.create!(client_guest: guest, body: "La mare déborde")
+    data, error = call_tool(@owner, "list_discussion", { map_id: @map.id, with_client: true })
+    assert_not error
+    assert_equal [ [ "Claire", true, true ] ], data["messages"].map { _1.values_at("author", "by_client", "unread") }
+    data, = call_tool(@owner, "list_discussion", { map_id: @map.id })
+    assert_empty data["messages"]
+    data, = call_tool(@owner, "list_channels", {})
+    assert_equal [ 1, [ "Claire" ] ], data["projects"].first["with_client"].values_at("unread", "people")
+    data, = call_tool(@owner, "get_notifications", {})
+    assert_equal [ @map.id ], data["clients_unread"].map { _1["map_id"] }
+    _, error = call_tool(@viewer, "list_discussion", { map_id: @map.id, with_client: true })
+    assert error
+  end
+
+  test "the team's AI colleague never reads the team's channels" do
+    assert_includes Agents::Toolbox::WITHHELD, :channel_id
+    assert_includes Agents::Toolbox::WITHHELD, :with_client
+    assert_not_includes Agents::Toolbox::NAMES, "list_channels"
+  end
+
+  test "an answer in a thread says what it answers" do
+    first = Comment.create!(commentable: @map, author: users(:alice), body: "La mare déborde")
+    Comment.create!(commentable: @map, author: users(:michael), body: "Depuis hier", parent: first)
+    data, = call_tool(@owner, "list_discussion", { map_id: @map.id })
+    assert_equal({ "La mare déborde" => nil, "Depuis hier" => first.id }, data["messages"].to_h { [ _1["body"], _1["in_reply_to"] ] })
   end
 end

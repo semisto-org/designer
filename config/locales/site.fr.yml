@@ -507,6 +507,7 @@ fr:
             lines:
               - "Le climat de 2050 et la lecture de ton sol"
               - "Les brouillons de ton IA et le plan à l'échelle"
+              - "La discussion en direct sur chaque carte"
               - "%{storage} Go de photos et documents, %{images} images par mois"
             member: "%{member} pour les membres de Semisto"
           atelier:
@@ -514,12 +515,14 @@ fr:
             lines:
               - "Tout ce que contient Home"
               - "Les offres et les barèmes pour tes clients"
+              - "Toutes tes discussions sur une seule page, et un canal pour chaque client"
               - "%{storage} Go, %{images} images par mois"
           bureau:
             story: "Une équipe, tout un territoire"
             lines:
               - "Tout ce que contient Pro"
               - "Toute l'équipe sur les mêmes cartes, payées par un admin"
+              - "Des canaux d'équipe pour ce qui ne concerne aucun projet"
               - "%{storage} Go, %{images} images par mois"
         unit_month: "par mois"
         unit_year: "par an"
@@ -577,6 +580,14 @@ fr:
             values: ["yes", "yes", "yes", "yes"]
           - label: "Commentaires et partage"
             values: ["yes", "yes", "yes", "yes"]
+          - label: "Discussion en direct sur la carte, gratuite pour tes invités"
+            values: ["no", "yes", "yes", "yes"]
+          - label: "« Messages » : toutes tes discussions sur une page"
+            values: ["no", "no", "yes", "yes"]
+          - label: "Un canal « Avec le client » par projet, gratuit pour lui"
+            values: ["no", "no", "yes", "yes"]
+          - label: "Canaux d'équipe"
+            values: ["no", "no", "no", "yes"]
           - label: "Ton IA en lecture seule (MCP)"
             values: ["yes", "yes", "yes", "yes"]
           - label: "Autres cartes que la première"
@@ -615,7 +626,8 @@ fr:
           - q: "Qu'est-ce qu'une carte archivée ?"
             a: "Un projet terminé que tu ranges : il reste lisible, exportable et commentable, et ne compte plus dans tes cartes actives. Tu peux le désarchiver quand ta formule a de la place. Toutes les formules payantes gardent les cartes archivées sans limite."
           - q: "Y a-t-il une offre de lancement ?"
-            a: "Oui : un abonnement Pro ou Team payé à l'année et souscrit avant le 31 décembre 2026 a un mois de plus offert sur sa première année, soit %{atelier_launch} pour Pro et %{bureau_launch} pour Team."
+            only_during: launch_offer
+            a: "Oui : un abonnement Pro ou Team payé à l'année et souscrit au plus tard le 31 décembre 2026 a un mois de plus offert sur sa première année, soit %{atelier_launch} pour Pro et %{bureau_launch} pour Team."
           - q: "Les prix sont-ils TTC ?"
             a: "Oui. Le prix affiché est celui que tu paies, TVA comprise. La TVA applicable est calculée au paiement selon ton pays, et une facture détaillée t'est envoyée automatiquement par e-mail."
           - q: "Comment se passe le paiement ?"
@@ -692,8 +704,8 @@ fr:
           licence: "Licence et mention"
         rows:
           - source: "Géoportail de Wallonie (SPW)"
-            use: "Orthophotos, cadastre, relief, sols, pentes, ruissellement, Natura 2000, plan de secteur et autres couches."
-            licence: "Données ouvertes du Service public de Wallonie, réutilisées selon la licence de chaque couche. La source est citée sur la carte."
+            use: "Orthophotos, cadastre, relief, sols, pentes, ruissellement, Natura 2000, plan de secteur et autres couches. Relevé LiDAR 2021-2022 au mètre, bâtiments et plans d'eau du PICC, pour la maquette détaillée d'une commune."
+            licence: "Données ouvertes du Service public de Wallonie, réutilisées selon la licence de chaque couche (CC BY 4.0 pour le relevé LiDAR et le PICC). La source est citée sur la carte."
           - source: "IGN – Géoplateforme (France)"
             use: "Photos aériennes, plan IGN, cadastre (DGFiP), relief RGE ALTI et LiDAR HD, pentes, cours d'eau, forêts, carte des sols (INRAE), Natura 2000 et ZNIEFF (PatriNat)."
             licence: "Licence Ouverte 2.0 (Etalab). La source est citée sur la carte."
@@ -712,6 +724,12 @@ fr:
           - source: "Copernicus, Agence européenne pour l'environnement, ISRIC"
             use: "Hors des régions équipées : relief (Copernicus DEM GLO-30), occupation du sol (Corine Land Cover), Natura 2000 et estimations du sol (SoilGrids)."
             licence: "Copernicus DEM : © DLR e.V. 2010-2014 et © Airbus Defence and Space GmbH 2014-2018, fourni sous COPERNICUS par l'Union européenne et l'ESA. EEA : réutilisation avec mention. SoilGrids : CC BY 4.0."
+          - source: "Terrain Tiles (Mapzen, Tilezen)"
+            use: "Relief de la maquette d'une commune, dans le module Territoire."
+            licence: "Données ouvertes (EU-DEM © Copernicus, SRTM © NASA et autres). La source est citée sur la carte."
+          - source: "Hauteur des arbres (Meta et World Resources Institute, CHMv2)"
+            use: "Hauteur des arbres déjà en place, sur une carte et sur la maquette d'une commune."
+            licence: "CC BY 4.0, images © Vantor. La source est citée sur la carte."
           - source: "OpenStreetMap"
             use: "Données du fond de carte."
             licence: "ODbL. © les contributrices et contributeurs d'OpenStreetMap."
@@ -731,7 +749,7 @@ fr:
         cta: "Ouvrir une discussion"
         url: "https://github.com/semisto-org/designer/issues"
     legal:
-      updated_on: "12 décembre 2026"
+      updated_on: "24 décembre 2026"
       privacy:
         title: "Politique de confidentialité"
         lead: "Ce que Semisto Terranova collecte, pourquoi, qui l'héberge, combien de temps nous le gardons, et comment exercer vos droits."
@@ -747,7 +765,7 @@ fr:
             items:
               - "Votre compte : votre adresse e-mail, votre nom, et votre photo de profil si vous vous connectez avec Google ou en choisissez une. Si vous vous connectez avec Apple, nous recevons votre nom (une seule fois) et votre adresse e-mail, ou l'adresse relais qu'Apple crée pour vous si vous choisissez de masquer la vôtre. Si vous choisissez un mot de passe, nous n'en gardons qu'une empreinte chiffrée."
               - "Votre profil : si vous concevez pour d'autres, le type de compte (particulier ou professionnel), votre numéro d'entreprise ou de TVA et votre logo, pour des factures et des documents corrects."
-              - "Vos contenus : les cartes, contours, parcelles, dessins, plantations, notes, fiches projet, tâches, journaux de récolte, commentaires, documents, photos et vidéos que vous créez ou ajoutez. Pour les formules Pro et Team, aussi le temps, les trajets et les dépenses notés sur un projet, et les factures envoyées au client que l'équipe y enregistre (numéro, date, montants, PDF). Une photo garde la position et la date où elle a été prise, qui servent à la placer sur la carte ; le fichier d'origine, avec toutes ses métadonnées, n'est montré qu'aux éditeurs de la carte, les autres personnes n'en voient que des versions sans métadonnées."
+              - "Vos contenus : les cartes, contours, parcelles, dessins, plantations, notes, fiches projet, tâches, journaux de récolte, commentaires, messages (des cartes, des canaux d'une équipe et des conversations avec un client), documents, photos et vidéos que vous créez ou ajoutez. Pour les formules Pro et Team, aussi le temps, les trajets et les dépenses notés sur un projet, les heures que chaque membre d'une équipe donne par semaine et celles prévues pour lui sur un projet (lues par son équipe seulement), et les factures envoyées au client que l'équipe y enregistre (numéro, date, montants, PDF). Une photo garde la position et la date où elle a été prise, qui servent à la placer sur la carte ; le fichier d'origine, avec toutes ses métadonnées, n'est montré qu'aux éditeurs de la carte, les autres personnes n'en voient que des versions sans métadonnées."
               - "Les personnes que vous invitez : l'adresse e-mail des personnes à qui vous partagez une carte, que vous invitez dans une équipe ou à qui vous confiez une tâche."
               - "Vos paiements : la formule achetée, le montant, la TVA, la date, le code promotionnel éventuel et l'adresse de facturation. Le paiement lui-même est traité par Stripe : nous ne voyons ni ne conservons votre numéro de carte. Si vous demandez à payer sur facture, nous recevons aussi le nom et l'adresse de l'organisation, son numéro d'entreprise, l'adresse e-mail de facturation et le numéro de bon de commande."
               - "Vos demandes : ce que vous nous écrivez (assistance, suppression de compte, commande de plants, mission drone, demande de réalisation ou de cogestion) et nos réponses."
@@ -795,7 +813,8 @@ fr:
               - "Si vous marquez votre intérêt pour un stage dans une équipe (page « Stage » d'une équipe), tous les membres de cette équipe voient votre nom, votre adresse e-mail, votre ville, vos disponibilités, votre présentation et les occasions choisies, et notent où vous en êtes avec eux. Cette fiche reste jusqu'à ce que vous la retiriez depuis la même page, que l'équipe l'efface ou que votre compte soit supprimé. Une équipe qui reprend sa liste de stagiaires d'un autre outil peut y déposer votre fiche avant que vous ayez un compte : vous en êtes alors prévenu par e-mail et pouvez la retirer en un clic."
           - title: "Les données que des professionnels recueillent avec Terranova"
             paragraphs:
-              - "Un professionnel ou une équipe peut utiliser Terranova pour son propre travail : un formulaire public de demande de projet, une fiche projet à faire remplir par ses clients, des réponses à ses propres formulaires (par exemple Tally) classées dans une carte, des offres de prix."
+              - "Un professionnel ou une équipe peut utiliser Terranova pour son propre travail : un formulaire public de demande de projet, une fiche projet à faire remplir par ses clients, des réponses à ses propres formulaires (par exemple Tally) classées dans une carte, des offres de prix, une conversation avec un client au sujet de son projet."
+              - "Si un professionnel ouvre une telle conversation avec vous, il nous donne votre nom et votre adresse e-mail. Vous recevez ses messages par e-mail et y répondez, sans compte, depuis une page dont l'adresse n'appartient qu'à vous, ou, quand l'e-mail le propose, en y répondant. Vos messages, photos, documents et les endroits que vous montrez sont lus par les personnes qui travaillent sur ce projet et par celles qui y sont invitées comme vous. La page retient aussi quand vous l'avez ouverte, ce que ces personnes voient. Vous pouvez arrêter les e-mails depuis la page ; le professionnel peut vous retirer de la conversation, et l'adresse cesse alors de l'ouvrir."
               - "Si vous remplissez un tel formulaire, c'est ce professionnel ou cette équipe qui est responsable de vos données : adressez-vous d'abord à lui pour exercer vos droits. Semisto les héberge pour son compte, selon ses instructions, sans les utiliser pour elle-même, et vous aidera s'il ne vous répond pas."
           - title: "Terranova et l'intelligence artificielle"
             items:
@@ -811,13 +830,13 @@ fr:
               - "Infomaniak (Suisse) : stockage de vos photos, vidéos et documents (Public Cloud, à Genève) et de leurs copies de sauvegarde (Swiss Backup)."
               - "Infomaniak (Suisse) : le serveur qui fait tourner le service et sa base de données, un serveur privé virtuel réservé à Semisto et administré par elle."
               - "Cloudflare : réseau qui protège le site contre les attaques et achemine les échanges entre votre navigateur et notre serveur ; il voit passer votre adresse IP et les pages demandées."
-              - "Amazon Web Services (Amazon Simple Email Service) : envoi des e-mails du service (liens de connexion, invitations, commentaires, factures, rappels)."
+              - "Amazon Web Services (Amazon Simple Email Service) : envoi des e-mails du service (liens de connexion, invitations, commentaires, factures, rappels), et réception des réponses faites par e-mail à une conversation avec un professionnel : le message y est effacé dès qu'il est rangé dans la conversation."
               - "Sentry : suivi des erreurs du serveur, du navigateur et de l'application mobile. Il reçoit la description technique d'une erreur (page, navigateur, message), configurée pour ne pas inclure votre nom ni votre adresse e-mail ; et, seulement si vous l'acceptez, l'enregistrement de vos premières séances, avec une copie des retours envoyés pendant une séance enregistrée."
               - "Stripe : paiement, facturation, calcul de la TVA et portail de gestion de l'abonnement. Pour la lutte contre la fraude et ses propres obligations légales, Stripe agit aussi comme responsable de traitement indépendant."
               - "Billit (Belgique) : uniquement pour les entreprises belges qui donnent leur numéro de TVA, émission de la facture légale et envoi par le réseau Peppol ou par e-mail (nom, adresse de facturation, numéro de TVA, e-mail, montants)."
               - "Magnific (Espagne), et Google pour le modèle d'image : uniquement si vous utilisez « Mettre en image »."
               - "Pl@ntNet (France) : uniquement si vous demandez l'identification d'une plante par photo."
-              - "Les services de cartographie et de données publiques (par exemple le Service public de Wallonie, Urbis, Digitaal Vlaanderen, le SPF Finances, l'IGN, geoportail.lu, l'Agence européenne pour l'environnement, ISRIC, Copernicus, OpenFreeMap, OpenStreetMap, l'IRM, MET Norway, GBIF, Géorisques) : pour afficher les fonds de carte et les couches, et pour lire votre terrain (relief, sol, climat, cadastre, règles), ils reçoivent la zone affichée ou les coordonnées du terrain, et l'adresse IP de votre navigateur ou de notre serveur. Ils ne reçoivent ni votre nom ni votre adresse e-mail."
+              - "Les services de cartographie et de données publiques (par exemple le Service public de Wallonie, Urbis, Digitaal Vlaanderen, le SPF Finances, l'IGN, geoportail.lu, l'Agence européenne pour l'environnement, ISRIC, Copernicus, Terrain Tiles sur Amazon Web Services, OpenFreeMap, OpenStreetMap, l'IRM, MET Norway, GBIF, Géorisques) : pour afficher les fonds de carte et les couches, et pour lire votre terrain (relief, sol, climat, cadastre, règles), ils reçoivent la zone affichée ou les coordonnées du terrain, et l'adresse IP de votre navigateur ou de notre serveur. Ils ne reçoivent ni votre nom ni votre adresse e-mail."
               - "La recherche d'adresse (Nominatim, d'OpenStreetMap, et Photon, de Komoot, en secours ; en Wallonie d'abord le registre des adresses du Service public de Wallonie, en France la Base Adresse Nationale) : elle reçoit, depuis notre serveur, le texte que vous tapez pour trouver votre terrain, ou l'adresse que votre assistant IA cherche."
             outro: "Reçoivent aussi vos données, en tant que responsables de leur propre traitement : Google ou Apple, si vous vous connectez par leur intermédiaire ; votre assistant IA, si vous le connectez ; les personnes avec qui vous partagez une carte. Au sein de Semisto, seules les personnes qui en ont besoin y ont accès : l'équipe peut se connecter à votre compte pour résoudre un problème que vous lui signalez ou un abus, pour une heure au plus ; chaque accès est journalisé avec son motif. Pendant la phase de lancement, l'équipe reçoit aussi une copie des e-mails que le service vous envoie, jamais celle des liens et codes de connexion, pour vérifier qu'ils sont justes et utiles (notre intérêt légitime) ; ces copies suivent la durée de conservation de vos échanges avec nous. Nous ne communiquons des données aux autorités que si la loi nous y oblige."
           - title: "Vos données quittent-elles l'Union européenne ?"
@@ -835,6 +854,7 @@ fr:
               - "Les liens et codes de connexion : 20 minutes, et ils ne servent qu'une fois."
               - "Un essai « Et chez toi ? » qui n'est pas devenu une carte : 48 heures, puis il est effacé lors du nettoyage de la nuit suivante."
               - "Un compte créé à votre adresse (pour garder un essai ou recevoir un lien de connexion) mais jamais ouvert : 30 jours, puis il est effacé."
+              - "Une conversation avec un professionnel au sujet de votre projet : tant que la carte de ce projet existe. Pour la faire effacer plus tôt, adressez-vous à lui, ou à nous s'il ne vous répond pas."
               - "Un fichier envoyé par votre assistant IA et jamais rattaché à une carte : 24 heures."
               - "Vos échanges avec nous (assistance, demandes) : le temps de les traiter, puis 3 ans au plus pour garder la trace de ce qui a été convenu, sauf s'ils font partie des pièces comptables."
               - "Vos retours : tant que votre compte existe."
@@ -895,7 +915,7 @@ fr:
               - "La formule gratuite comprend une carte active et 1 Go de stockage, avec les fonctions décrites sur la page des tarifs. Elle n'a pas de durée limitée."
               - "La formule Home coûte %{yearly} TTC. Elle se paie en une fois, vaut un an à partir du paiement et ne se renouvelle pas automatiquement. Un renouvellement fait avant l'échéance s'ajoute à la période en cours."
               - "Pro (%{atelier} TTC par mois, 6 cartes actives) et Team (%{bureau} TTC par mois, 30 cartes actives) sont des abonnements, mensuels ou annuels (%{atelier_yearly} et %{bureau_yearly} TTC par an), reconduits à chaque période jusqu'à résiliation. La formule Team est payée par un administrateur d'une équipe et couvre les cartes de cette équipe."
-              - "Un abonnement Pro ou Team annuel souscrit au plus tard le 31 décembre 2026 bénéficie d'un mois offert sur sa première année (%{atelier_launch} et %{bureau_launch} TTC la première année). Les années suivantes sont au prix annuel en vigueur."
+              - "Un abonnement Pro ou Team annuel souscrit au plus tard le 31 décembre 2026 bénéficie d'un mois offert sur sa première année (441 € pour Pro et 1 161 € pour Team, TTC, la première année). Les années suivantes sont au prix annuel en vigueur."
               - "La mission drone (%{drone} TTC) est une prestation unique, réalisée par Semisto après un échange avec vous (voir « La mission drone »)."
               - "Tous les prix sont en euros, toutes taxes comprises (TVA belge de 21 %). Un professionnel établi dans un autre pays de l'Union européenne qui donne un numéro de TVA valide est facturé sans TVA belge, selon le régime de l'autoliquidation. Il n'y a pas de frais de livraison ni d'autres frais."
             outro: "Les membres de Semisto dont la cotisation est en ordre paient la formule Home %{member} TTC au lieu de %{yearly}. La réduction est reconnue automatiquement à partir de l'adresse e-mail de votre compte, en la demandant au fichier des membres de Semisto ; si votre adhésion utilise une autre adresse, écrivez-nous."
@@ -957,9 +977,9 @@ fr:
               - "Une carte publiée est visible sans compte par quiconque a son adresse, telle qu'elle était au moment de la publication. Vous pouvez la dépublier ou changer son adresse à tout moment. Avant de publier, vérifiez que vous avez l'accord des autres personnes concernées par le lieu."
           - title: "Les données que vous traitez pour vos clients"
             paragraphs:
-              - "Si vous utilisez Terranova dans le cadre d'une activité professionnelle ou associative pour traiter des données personnelles de tiers (formulaire public de demande de projet, fiche projet remplie par un client, réponses à vos formulaires, offres, cartes de vos clients), vous êtes responsable de ces traitements et Semisto agit comme votre sous-traitant au sens de l'article 28 du RGPD. Cette section constitue notre contrat de sous-traitance."
+              - "Si vous utilisez Terranova dans le cadre d'une activité professionnelle ou associative pour traiter des données personnelles de tiers (formulaire public de demande de projet, fiche projet remplie par un client, réponses à vos formulaires, offres, cartes de vos clients, conversations avec eux), vous êtes responsable de ces traitements et Semisto agit comme votre sous-traitant au sens de l'article 28 du RGPD. Cette section constitue notre contrat de sous-traitance."
             items:
-              - "Objet et durée : l'hébergement et le traitement de ces données pour vous fournir Terranova, pendant la durée de votre utilisation du service. Données concernées : identité, coordonnées, adresse et parcelles du lieu, réponses et documents de vos prospects, clients et partenaires."
+              - "Objet et durée : l'hébergement et le traitement de ces données pour vous fournir Terranova, pendant la durée de votre utilisation du service. Données concernées : identité, coordonnées, adresse et parcelles du lieu, réponses, messages, photos et documents de vos prospects, clients et partenaires."
               - "Semisto ne traite ces données que selon vos instructions, qui sont ces conditions et l'usage que vous faites des fonctions de Terranova, et vous informe si une instruction lui paraît contraire à la loi. Elle ne les utilise jamais à ses propres fins."
               - "Les personnes de Semisto qui y ont accès sont tenues à la confidentialité. Semisto applique les mesures de sécurité décrites dans sa politique de confidentialité."
               - "Vous autorisez Semisto à faire appel aux sous-traitants listés dans sa politique de confidentialité. Elle vous informe par e-mail ou dans l'application de tout ajout ou remplacement ; vous pouvez vous y opposer en résiliant sans frais, avec remboursement de la part non utilisée de la période payée."

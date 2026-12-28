@@ -8,11 +8,15 @@ module Collab
     end
 
     def call(comment)
+      return MessagePlaceholder.new(comment).as_json if comment.deleted?
       applauses = comment.applauses.to_a
       names = comment.chat? ? chat_handles : handles
       {
         id: comment.id,
+        # The message it answers, in a thread of the map's discussion.
+        parentId: comment.parent_id,
         body: comment.body,
+        voice: comment.voice_json(Rails.application.routes.url_helpers.voice_map_comment_path(@map, comment)),
         author: author_json(comment),
         # The team's colleague wrote it, at the request of this member.
         agent: comment.by_agent? ? { id: comment.agent_id, name: comment.agent.name, requestedBy: comment.author.display_name } : nil,
@@ -29,7 +33,9 @@ module Collab
         features: comment.cited_features.map { |f| { id: f.id, name: feature_label(f), layer: f.layer, kind: f.kind } },
         location: comment.lnglat,
         photo: comment.map_photo && { id: comment.map_photo.id, caption: comment.map_photo.caption, video: comment.map_photo.kind == "video" },
-        document: comment.map_document && document_json(comment.map_document),
+        document: comment.map_document && self.class.document_json(@map, comment.map_document),
+        # « À voir sur place »: the task it became.
+        fieldCheck: comment.field_check && { taskId: comment.field_check.id, done: comment.field_check.done? },
         canEdit: comment.written_by?(@user),
         canDelete: comment.author_id == @user.id || @map.manageable_by?(@user)
       }
@@ -65,6 +71,18 @@ module Collab
 
     def feature_label(feature) = self.class.feature_label(feature)
 
+    # A document joined to a message, for the people who can open the map.
+    def self.document_json(map, document)
+      blob = document.file.attached? ? document.file.blob : nil
+      url = ->(size) { Rails.application.routes.url_helpers.file_map_document_path(map, document, size:) }
+      {
+        id: document.id, title: document.title, filename: blob&.filename&.to_s, kind: document.kind,
+        byteSize: blob&.byte_size, inLibrary: document.in_library?,
+        previewUrl: document.preview ? url.call(document.preview == "image" ? "large" : "original") : nil,
+        downloadUrl: url.call("download")
+      }
+    end
+
     private
       def author_json(comment)
         return { id: 0, name: comment.agent.name, avatarUrl: comment.agent.avatar_url } if comment.by_agent?
@@ -81,19 +99,6 @@ module Collab
         run = AgentRun.where(source: comment).order(:id).last
         run && { status: run.status, name: run.team_agent.name }
       end
-
-      def document_json(document)
-        blob = document.file.attached? ? document.file.blob : nil
-        url = ->(size) { routes.file_map_document_path(@map, document, size:) }
-        {
-          id: document.id, title: document.title, filename: blob&.filename&.to_s, kind: document.kind,
-          byteSize: blob&.byte_size, inLibrary: document.in_library?,
-          previewUrl: document.preview ? url.call(document.preview == "image" ? "large" : "original") : nil,
-          downloadUrl: url.call("download")
-        }
-      end
-
-      def routes = Rails.application.routes.url_helpers
 
       def participants = @participants ||= @map.participants.order(:id).to_a
       def handles = @handles ||= Collab::Mentions.handles(participants)

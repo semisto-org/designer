@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
   canopyShare, crownOverWater, distanceTicks, emptyStretch, groundDrop, groundHeight, labelRows, lineParam, midSentence,
-  noonShadow, noonSunInSection, parseLineParam, personSpot, plantShape, sectionLayout, tallestAt, winterShadow, type SectionData, type SectionPlant,
+  keyLines, noonShadow, noonSunInSection, parseLineParam, personSpot, plantShape, plantTag, sectionLayout, tallestAt, winterShadow, type SectionData, type SectionPlant,
 } from '../../../app/frontend/map/section/section.ts'
 
 const tree = (id: number, d: number, sizes: Partial<Record<'today' | 'year5' | 'year15' | 'year30', { h: number; s: number }>>): SectionPlant => ({
@@ -27,10 +27,36 @@ test('the ground between samples is read on the straight line joining them; null
   assert.equal(groundHeight(data({ ground: [{ d: 0, z: null }, { d: 100, z: null }] }), 40), null)
 })
 
-test('heights keep the scale of lengths when the trees fit, and are stretched (and say so) on a long section', () => {
+test('true scale by default: taller, then narrower and centred, never stretched', () => {
   const short = sectionLayout(data({ lengthM: 40, plants: [tree(1, 10, { year30: { h: 12, s: 8 } })] }), 640, 300)
-  assert.ok(short.exaggeration <= 1 + 1e-9)
+  assert.ok(Math.abs(short.exaggeration - 1) < 1e-9)
   const long = sectionLayout(data({ lengthM: 500, plants: [tree(1, 10, { year30: { h: 12, s: 8 } })] }), 640, 300)
+  assert.ok(Math.abs(long.exaggeration - 1) < 1e-9)
+  // A short line with a tall tree: the sheet grows, then narrows around the middle.
+  const tall = sectionLayout(data({ lengthM: 20, plants: [tree(1, 10, { year30: { h: 25, s: 8 } })] }), 640, 300)
+  assert.ok(Math.abs(tall.exaggeration - 1) < 1e-9)
+  assert.equal(tall.height, 300 * 1.6)
+  assert.ok(Math.abs(tall.x(0) - (640 - tall.x(20))) < 1, 'centred')
+})
+
+test('the names under the ground make room in the soil', () => {
+  const bare = sectionLayout(data(), 640, 300)
+  const named = sectionLayout(data(), 640, 300, { labelRows: 2 })
+  assert.ok(named.base < bare.base)
+})
+
+test('the key of the numbers wraps, three lines at most', () => {
+  const entries: [string, string][] = Array.from({ length: 30 }, (_, i) => [String(100 + i), 'pommier'])
+  const lines = keyLines(entries, 60)
+  assert.equal(lines.length, 3)
+  assert.ok(lines[2].endsWith('…'))
+  assert.deepEqual(keyLines([['1', 'tilleul'], ['2', 'noisetier']], 60), ['1 tilleul · 2 noisetier'])
+  assert.equal(plantTag({ number: 120, code: 'TilCor' }), '120')
+  assert.equal(plantTag({ code: 'TilCor' }), 'TilCor')
+})
+
+test('stretched on request: a long section still shows its trees (and says so)', () => {
+  const long = sectionLayout(data({ lengthM: 500, plants: [tree(1, 10, { year30: { h: 12, s: 8 } })] }), 640, 300, { stretch: true })
   assert.ok(long.exaggeration > 2)
   // The lowest ground sits on the base line, higher ground above it.
   assert.ok(long.y(104) < long.y(100))

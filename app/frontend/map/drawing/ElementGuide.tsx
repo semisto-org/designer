@@ -2,23 +2,34 @@ import { BookOpen } from 'lucide-react'
 import { t, translations } from '@/lib/i18n'
 import type { MapFeature } from '@/types'
 
-type Guide = { what: string; when: string; example: string }
+type Guide = { what: string; when?: string; example?: string }
+
+// Each layer's guides, by name: a module downloads the strings its literals name (lib/localeSegments.ts).
+const GUIDES: Record<string, () => object> = {
+  existing: () => translations('element_guides.existing'),
+  water: () => translations('element_guides.water'),
+  access: () => translations('element_guides.access'),
+  structures: () => translations('element_guides.structures'),
+  animals: () => translations('element_guides.animals'),
+  networks: () => translations('element_guides.networks'),
+  notes: () => translations('element_guides.notes'),
+}
 
 /**
- * What a water element is for, when to use it and a concrete example
+ * What an element is for, where to put it and a concrete example
  * (config/locales/element_guides.*.yml), or null for an element without one.
  * Never a price: prices change by region and year.
  */
 export function elementGuide(layer: string, kind: string): Guide | null {
-  if (layer !== 'water') return null
-  const guide = translations('element_guides.water')[kind] as Partial<Guide> | undefined
+  const guide = (GUIDES[layer]?.() as Record<string, Partial<Guide> | undefined> | undefined)?.[kind]
   return guide && typeof guide.what === 'string' ? (guide as Guide) : null
 }
 
-/** Inspector section « À quoi ça sert ? » of a water element: its sentence, then when and an example, folded. */
+/** Inspector section « À quoi ça sert ? » of an element: its sentence, then when and an example, folded. */
 export default function ElementGuideSection({ feature }: { feature: MapFeature }) {
   const guide = elementGuide(feature.properties.layer, feature.properties.kind)
-  if (!guide) return null
+  // A sentence alone says no more than the element's name does, once it is on the map.
+  if (!guide?.when) return null
   return (
     <section className="border-t border-loam-100 pt-3">
       <details className="group rounded-2xl bg-loam-50 p-3 text-sm text-loam-700">
@@ -34,10 +45,12 @@ export default function ElementGuideSection({ feature }: { feature: MapFeature }
             <dt className="font-medium text-loam-800">{t('element_guides.labels.when')}</dt>
             <dd>{guide.when}</dd>
           </div>
-          <div>
-            <dt className="font-medium text-loam-800">{t('element_guides.labels.example')}</dt>
-            <dd>{guide.example}</dd>
-          </div>
+          {guide.example && (
+            <div>
+              <dt className="font-medium text-loam-800">{t('element_guides.labels.example')}</dt>
+              <dd>{guide.example}</dd>
+            </div>
+          )}
         </dl>
       </details>
     </section>

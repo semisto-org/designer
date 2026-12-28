@@ -40,13 +40,17 @@ Voeg het kasticket toe als foto of pdf: het blijft bij de uitgave. Bovenaan de s
 
 Elk project heeft hetzelfde budget in **vier posten**: de **prestaties** (voorontwerp en ontwerp), de **kosten** (verplaatsingen, analyses, afdrukken), de **planten** en de **uitvoering** (de aanplant, de benodigdheden, het mee-beheer). In het tabblad **Uren en uitgaven** toont de sectie **Budget van het project** ze naast elkaar, excl. btw:
 
-- **het budget**, overgenomen uit de aanvaarde versie van de offerte. Een offerte die elders gemaakt is, een aanhangsel? **Budgetten bewerken** legt een post met de hand vast; laat hem leeg om terug te keren naar de offerte;
+- **het budget**, overgenomen uit de aanvaarde versie van de offerte. Een offerte die elders gemaakt is, een aanhangsel? **Budgetten bewerken** legt een post met de hand vast; laat hem leeg om terug te keren naar de offerte. Je verbonden AI kan het ook doen op basis van je offerte, nadat ze het je getoond heeft;
 - **wat gedaan is**: de genoteerde uren naast het urenbudget, de uitgaven (zonder de aankopen van de klant zelf), de kilometers;
 - **wat gefactureerd is** aan de klant, en wat nog te factureren is. De staat van elke post berekent zich vanzelf: nog niet gefactureerd, gedeeltelijk, gefactureerd, of boven het budget gefactureerd.
 
 Heb je een factuur naar je klant gestuurd? **Een factuur registreren**: haar nummer, haar datum, het bedrag excl. btw van elke post die ze dekt (vooraf ingevuld met wat nog te factureren is), de btw zoals ze erop staat, en haar pdf. Noteer de dag dat ze betaald wordt: bovenaan de sectie staat wat nog op een betaling wacht. Terranova maakt de factuur niet op en houdt geen boekhouding bij: de factuur maak je in je facturatietool, en ze vertrekt via Peppol in België.
 
 De post **Planten** zegt ook wat er nog te planten valt: « er blijft 1 200 € over voor de planten: genoeg om er deze winter ongeveer 80 te planten ». Van daaruit opent **De aanplant voorbereiden** de uitvoering van het project.
+
+## Alle projecten in één oogopslag
+
+Om een teamvergadering voor te bereiden of alleen de stand op te maken, zet de pagina [Financiële situatie](/help/situation-financiere) al je projecten naast elkaar: wat nog te factureren is, wat op betaling wacht, wat besproken mag worden.
 
 ## Tonen aan de klant
 
