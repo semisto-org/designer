@@ -1,12 +1,11 @@
 import { router } from '@inertiajs/react'
 import { Hand } from 'lucide-react'
 import { useEffect, useSyncExternalStore } from 'react'
-import { mapViewHref, type MapViewKey } from '@/components/map_views/MapViews'
 import { IconButton } from '@/components/ui/IconButton'
 import { toast } from '@/components/ui/toast'
 import { t } from '@/lib/i18n'
-import { VIEW_KEYS } from './followAlong'
-import { onLook, sendLook, unfold, type Look } from './presence'
+import { pageHref, pageName } from './followAlong'
+import { onLook, onTerrain, sendLook, unfold, type Look } from './presence'
 
 /**
  * « Regarde ici » : in a video call, show the others a spot of the map or a
@@ -64,11 +63,11 @@ export function LookButton({ mapId, page }: { mapId: number; page: string }) {
 
   // What the others point at.
   useEffect(() => onLook((look) => {
-    if (look.page === page) return show(look)
-    const known = VIEW_KEYS.includes(look.page as MapViewKey)
-    const view = t(`map_views.views.${known ? look.page : 'map'}`)
-    toast(t('live.look.elsewhere', { name: look.user.name.split(' ')[0], view }), known ? {
-      action: { label: t('live.look.go'), run: () => { waiting = look; router.visit(mapViewHref(mapId, look.page as MapViewKey)) } },
+    // A spot of the ground shows on the map and in 3D alike.
+    if (look.page === page || (look.point && onTerrain(page))) return show(look)
+    const href = pageHref(mapId, look.page)
+    toast(t('live.look.elsewhere', { name: look.user.name.split(' ')[0], view: pageName(look.page) }), href ? {
+      action: { label: t('live.look.go'), run: () => { waiting = look; router.visit(href) } },
     } : {})
   }), [mapId, page])
   // Arrived on the view someone pointed at.
@@ -87,7 +86,7 @@ export function LookButton({ mapId, page }: { mapId: number; page: string }) {
     const onClick = (event: MouseEvent) => {
       const target = event.target as HTMLElement
       if (target.closest('[data-look-button]')) return
-      if (page === 'map' && target.closest('.maplibregl-canvas')) return
+      if (onTerrain(page) && target.closest('canvas')) return
       event.preventDefault()
       event.stopPropagation()
       sendLook({ focus: target.closest<HTMLElement>('[data-presence]')?.dataset.presence ?? null })
@@ -110,7 +109,7 @@ export function LookButton({ mapId, page }: { mapId: number; page: string }) {
         pressed={looking}
         onClick={() => {
           setArmed(!looking)
-          if (!looking) toast(t(page === 'map' ? 'live.look.hint_map' : 'live.look.hint_view'))
+          if (!looking) toast(t(onTerrain(page) ? `live.look.hint_${page}` : 'live.look.hint_view'))
         }}
       >
         <Hand />

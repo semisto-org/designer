@@ -17,12 +17,12 @@ nl:
     sketch_name_elided: Schets van %{name}
     panel_title: Varianten
     intro: Meerdere ideeën voor dezelfde plek? Elke variant bewaart haar eigen elementen; wat gemeenschappelijk is, blijft in alle varianten. Je bekijkt er één tegelijk, in « Ontwerp ». Met meerdere ontwerpers maakt ieder zijn schets in een eigen variant; leg ze daarna op elkaar en kopieer de goede ideeën naar het gemeenschappelijke deel of naar een voorstel.
-    retained_intro: De gekozen variant is die waarmee de plantenlijst, de hoeveelheden, de offerte, de uitvoering, de 3D en de openbare kaart rekenen.
+    retained_intro: De gekozen variant is die waarmee de plantenlijst, de hoeveelheden, de offerte, de uitvoering en de openbare kaart rekenen.
     empty_title: Voorlopig één ontwerp
     empty: "Alles wat je in het ontwerp hebt getekend, vormt « Ontwerp 1 ». Probeer een ander idee: het ontstaat in « Ontwerp 2 », met het gemeenschappelijke deel al op zijn plaats."
     start: Een ander idee proberen
     new: Nieuwe variant
-    shown: Op de kaart
+    shown: Getoond
     show: Tonen
     retained: Gekozen
     retain: Kiezen

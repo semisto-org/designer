@@ -24,6 +24,8 @@ export type PanelShellProps = {
   live: Record<PanelTab, boolean>
   /** « Aujourd'hui | Le projet », on a map that has both. */
   scenario: ReactNode
+  /** Which variant of the project, once it has some. */
+  variants?: ReactNode
   /** Where the relief comes from. */
   sources: ReactNode
   touch: boolean
@@ -36,7 +38,7 @@ function Dot({ className }: { className?: string }) {
 }
 
 /** From a small tablet up. */
-export function PanelCard({ mapId, mapName, tab, onTab, open, onOpen, live, scenario, sources, touch, children, foot, hidden }: PanelShellProps & { hidden?: boolean }) {
+export function PanelCard({ mapId, mapName, tab, onTab, open, onOpen, live, scenario, variants, sources, touch, children, foot, hidden }: PanelShellProps & { hidden?: boolean }) {
   const [help, setHelp] = useState(false)
   const back = (
     <Link href={`/maps/${mapId}`} aria-label={t('relief.page.back')} title={t('relief.page.back')}
@@ -74,7 +76,7 @@ export function PanelCard({ mapId, mapName, tab, onTab, open, onOpen, live, scen
           <IconButton label={t('relief_panel.help.open')} pressed={help} aria-expanded={help} onClick={() => setHelp(!help)}><CircleHelp /></IconButton>
           <IconButton label={t('relief.page.collapse')} onClick={() => { setHelp(false); onOpen(false) }}><PanelLeftClose /></IconButton>
         </header>
-        {scenario && <div className="shrink-0 px-4 pb-1 pt-1">{scenario}</div>}
+        {scenario && <div className="shrink-0 px-4 pb-1 pt-1">{scenario}{variants && <div className="pt-2">{variants}</div>}</div>}
         <Tabs tab={tab} onTab={onTab} live={live} />
         <Body key={tab}>{children}</Body>
         {foot && <div className="shrink-0 border-t border-loam-200 px-4 py-3">{foot}</div>}
@@ -148,7 +150,7 @@ function HelpCard({ sources, touch, onClose, className }: { sources: ReactNode; 
 }
 
 /** On a phone: the place above, the four tabs and « Ajouter » below, the settings in between when asked for. */
-export function PanelPhone({ mapId, mapName, tab, onTab, open, onOpen, live, scenario, sources, touch, children, foot, onAdd, bars }: PanelShellProps & {
+export function PanelPhone({ mapId, mapName, tab, onTab, open, onOpen, live, scenario, variants, sources, touch, children, foot, onAdd, bars }: PanelShellProps & {
   /** Editors: opens « Ajouter ». */
   onAdd?: () => void
   /** The bars around the scene; without them (a presentation), only the sheet. */
@@ -176,7 +178,7 @@ export function PanelPhone({ mapId, mapName, tab, onTab, open, onOpen, live, sce
             <IconButton label={t(tall ? 'relief_panel.lower' : 'relief_panel.taller')} onClick={() => setTall(!tall)}>{tall ? <ChevronsDownUp /> : <ChevronsUpDown />}</IconButton>
             <IconButton label={t('common.close')} onClick={() => onOpen(false)}><X /></IconButton>
           </header>
-          <Body key={tab}>{children}</Body>
+          <Body key={tab}>{tab === 'view' && variants && <div className="pb-3">{variants}</div>}{children}</Body>
           {foot && <div className="shrink-0 border-t border-loam-200 px-4 py-2.5">{foot}</div>}
         </section>
       )}

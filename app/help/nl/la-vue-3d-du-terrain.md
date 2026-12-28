@@ -68,6 +68,12 @@ De **elementen uit de bibliotheek** (bank, tafel, yurt, vuurplaats, trap, brugge
 
 Ook de rest van de kaart krijgt volume: regentanks, waterputten, composthopen, bijenkasten, poorten, paden in hun breedte en materiaal, rivieren, natte zones, weiden en elektriciteitslijnen op hun palen. Ondergrondse leidingen en kabels lees je op de grond, als streepjes in de kleur van hun net. Vraag altijd de echte plannen op bij de beheerders voor je graaft.
 
+### Van de ene variant naar de andere
+
+Heeft je project meerdere [varianten](/help/comparer-des-variantes)? Kies onder **Het project** welke de 3D toont (op een telefoon bovenaan het tabblad **Weergave**). Het is dezelfde als op de kaart, en wat je in 3D tekent, komt erin. De knop ernaast opent het paneel **Varianten**: er een maken, hernoemen of kiezen. Nog geen variant? **Een ander idee proberen** begint de tweede.
+
+**Op tafel leggen** tekent de andere variant in het groen op de grond: haar poelen, haar paden, en een cirkel voor de kroon van elke plant in het getoonde jaar. Klik op een van haar elementen om er een kopie van in de jouwe te zetten. Ga ze allebei ter plekke aflopen, met een paar paaltjes, voor je kiest.
+
 ### Eender welk element plaatsen en instellen
 
 Als je de kaart mag aanpassen, opent **Toevoegen** (rechtsboven, of de ronde **+** op een telefoon) dezelfde bibliotheek als op de kaart, per familie of op naam:
@@ -135,6 +141,10 @@ Tik op een plant om ze te **Verplaatsen** (zelfde schim, zelfde cirkel) of te **
 ### Op ooghoogte
 
 **Te voet**, rechts van het beeld, zet je in je tuin, met je ogen op 1,60 m: klik (of tik) op het terrein waar je wilt staan. Sleep om rond te kijken, loop met de pijltjestoetsen (of Z Q S D), met Shift om te rennen; op een telefoon verschijnen er knoppen op het scherm. Laat tijdens de wandeling de jaren voorbijgaan om de volumes van je toekomstige voedselbos te zien vanaf de bank of het pad. Esc of **Overzicht** brengt je terug boven het terrein.
+
+### Met meerderen in 3D
+
+Wat de ander plaatst, verplaatst of weghaalt, verschijnt in jouw 3D zonder te herladen, of die nu in 3D werkt of op de kaart. De gezichten van wie er is staan bovenaan de scène; het element dat iemand geopend heeft, is omringd met zijn of haar kleur, met de voornaam. Klik op een gezicht voor **Volg zijn of haar weergave** of **Toon de cursor** op het reliëf; de hand toont de anderen een plek. Alles staat uitgelegd in [Live samenwerken](/help/travailler-ensemble-en-direct).
 
 ## Verder lezen
 

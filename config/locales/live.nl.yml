@@ -4,6 +4,8 @@ nl:
     presence:
       label: "Nu op deze kaart"
       here_on_map: "op de kaart"
+      here_in_3d: "in de 3D-weergave"
+      relief: "3D-weergave"
       here_on_phone: "via de telefoon"
       here_on_view: "op « %{view} »"
       editing: "heeft « %{name} » geselecteerd"
@@ -27,6 +29,7 @@ nl:
       button: "Kijk hier: toon de anderen een plek"
       cancel: "Niets tonen"
       hint_map: "Klik op de plek op de kaart die je de anderen wilt tonen."
+      hint_relief: "Klik op de plek op het terrein die je de anderen wilt tonen."
       hint_view: "Klik op de regel die je de anderen wilt tonen (een taak, een soort…)."
       here: "%{name} toont je iets: kijk hier."
       elsewhere: "%{name} toont je iets op « %{view} »."

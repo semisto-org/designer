@@ -20,6 +20,9 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { Line2 } from 'three/addons/lines/Line2.js'
 import { LineGeometry } from 'three/addons/lines/LineGeometry.js'
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js'
+import { LineSegments2 } from 'three/addons/lines/LineSegments2.js'
+import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js'
+import { eyeOffset, poseOf, type SharedPose } from './sharedView.ts'
 import { ATLAS_COLUMNS, ATLAS_ROWS, blockAtlas, buildBlocks, type BlocksInput } from './blocks.ts'
 import type { BuildingVolume } from './buildings.ts'
 import { waterColor } from './colors.ts'
@@ -66,7 +69,7 @@ const OVERLAY_MAX_PX = 4096
 /** Methods that only read the scene (or draw it): they ask for no new image. */
 const SCENE_READS = new Set([
   'constructor', 'frame', 'dispose', 'pick', 'pickBuilding', 'pickPlant', 'pickFigure', 'pickFurnishing', 'heightAt', 'groundAt',
-  'cameraView', 'look', 'heading', 'walkPosition', 'loadImageTexture', 'canvasTexture', 'plantsSettled', 'screenOf', 'holdCamera', 'reserveDrag', 'behindGround',
+  'cameraView', 'look', 'heading', 'pose', 'walkPosition', 'loadImageTexture', 'canvasTexture', 'plantsSettled', 'screenOf', 'holdCamera', 'reserveDrag', 'behindGround',
   // The controller asks for the image itself, when a car is in view.
   'updateCars', 'roadGround', 'meshValue', 'drawnHeight',
   // Run while drawing an image: they must not ask for the next one.
@@ -80,7 +83,7 @@ const SCENE_READS = new Set([
  */
 const KEEPS_SHADOWS = new Set([
   'updateWater', 'clearWater', 'updateParticles', 'updateColdMist', 'setColdAir', 'setSunTint', 'setShade', 'refreshOverlay',
-  'setContourInterval', 'setBaseTexture', 'setDronePatch', 'setSketch', 'setHandles', 'setCameraView', 'topView', 'faceNorth', 'resize', 'setLift', 'setFlyKey', 'setWalkKey', 'updateWalk',
+  'setContourInterval', 'setBaseTexture', 'setDronePatch', 'setSketch', 'setOutlines', 'setHandles', 'setCameraView', 'setPose', 'topView', 'faceNorth', 'resize', 'setLift', 'setFlyKey', 'setWalkKey', 'updateWalk',
   'showRoads', 'showCars', 'setRoads', 'revealRoads', 'placeRoads',
 ])
 /** The usual light, before a day and an hour are chosen: a clear morning, from the south-east. */
@@ -333,6 +336,8 @@ export class ReliefScene {
   /** Lines drawn over the terrain while tracing a work (« Tracer l'eau »), by name. */
   private sketch: THREE.Group | null = null
   private sketchMaterials: LineMaterial[] = []
+  /** Outlines that stay beside the sketch: another variant laid over, what teammates selected. */
+  private outlines = new Map<string, LineSegments2>()
   private handles: THREE.Group | null = null
   private discTexture: THREE.Texture | null = null
   private walkPointer: { down: (e: PointerEvent) => void; move: (e: PointerEvent) => void; up: (e: PointerEvent) => void } | null = null
@@ -1825,6 +1830,25 @@ ${OVERLAY_MIX}`)
     this.controls.update()
   }
 
+  /** Where the eye looks, on the grid (m), from how far and which side: a view to share. */
+  pose(): SharedPose {
+    const { position } = this.camera
+    const { target } = this.controls
+    return {
+      x: target.x + this.size.width / 2, y: target.z + this.size.depth / 2,
+      ...poseOf({ x: position.x - target.x, y: position.y - target.y, z: position.z - target.z }),
+    }
+  }
+
+  /** Looks as someone else does (`pose`), at the height of the ground here. */
+  setPose(pose: SharedPose) {
+    const offset = eyeOffset(pose)
+    const target = new THREE.Vector3(pose.x - this.size.width / 2, this.drawnHeight(pose.x, pose.y) * this.exaggeration, pose.y - this.size.depth / 2)
+    this.controls.target.copy(target)
+    this.camera.position.set(target.x + offset.x, target.y + offset.y, target.z + offset.z)
+    this.controls.update()
+  }
+
   /** Slides the view, without turning it, so that a spot of the grid shows in the upper part of the screen (a sheet covers the rest on a phone). */
   bringAbove(x: number, y: number) {
     const { position } = this.camera
@@ -1870,6 +1894,7 @@ ${OVERLAY_MIX}`)
     if (!clientWidth || !clientHeight) return
     this.renderer.setSize(clientWidth, clientHeight, false)
     for (const material of this.sketchMaterials) material.resolution.set(clientWidth, clientHeight)
+    for (const lines of this.outlines.values()) lines.material.resolution.set(clientWidth, clientHeight)
     this.camera.aspect = clientWidth / clientHeight
     // Also updates the projection. The camera itself does not move: picking and gestures follow.
     if (this.lift) this.camera.setViewOffset(clientWidth, clientHeight, 0, this.lift * clientHeight, clientWidth, clientHeight)
@@ -2423,6 +2448,43 @@ ${OVERLAY_MIX}`)
   }
 
   /**
+   * Outlines in one colour over the relief, under a name of their own
+   * (same frame as setSketch), drawn at once however many they are.
+   */
+  setOutlines(key: string, look: { lines: Array<Array<{ x: number; y: number; z: number }>>; color: string; width: number; opacity?: number; dashed?: boolean } | null) {
+    const before = this.outlines.get(key)
+    if (before) {
+      this.world.remove(before)
+      before.geometry.dispose()
+      before.material.dispose()
+      this.outlines.delete(key)
+    }
+    const g = this.grid
+    const x0 = ((g.cols - 1) * g.cellSize) / 2
+    const z0 = ((g.rows - 1) * g.cellSize) / 2
+    const positions: number[] = []
+    for (const line of look?.lines ?? []) {
+      for (let i = 1; i < line.length; i++) {
+        for (const p of [line[i - 1], line[i]]) positions.push(p.x - x0, p.y - g.zBase + 0.15, p.z - z0)
+      }
+    }
+    if (!look || !positions.length) return
+    const geometry = new LineSegmentsGeometry()
+    geometry.setPositions(positions)
+    const material = new LineMaterial({
+      color: look.color, linewidth: look.width, transparent: true, opacity: look.opacity ?? 1,
+      depthTest: false, depthWrite: false, dashed: !!look.dashed, dashSize: 0.8, gapSize: 0.5, worldUnits: false,
+    })
+    const { clientWidth, clientHeight } = this.container
+    material.resolution.set(clientWidth || 1, clientHeight || 1)
+    const mesh = new LineSegments2(geometry, material)
+    if (look.dashed) mesh.computeLineDistances()
+    mesh.renderOrder = 9
+    this.outlines.set(key, mesh)
+    this.world.add(mesh)
+  }
+
+  /**
    * The points of the shape being drawn or changed: discs of a few pixels,
    * whatever the distance, over the relief (same frame as setSketch).
    */
@@ -2652,6 +2714,7 @@ ${OVERLAY_MIX}`)
     this.setRibbons(null)
     this.setGhostPlant(null)
     this.setSketch(null)
+    for (const key of [...this.outlines.keys()]) this.setOutlines(key, null)
     this.setHandles(null)
     this.discTexture?.dispose()
     this.stars?.geometry.dispose()

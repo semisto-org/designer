@@ -9,6 +9,8 @@ module Relief
     # A patch holds at most this many plants in 3D (a dense ground cover
     # would otherwise weigh more than the rest of the garden).
     PATCH_LIMIT = 600
+    # Every kind that grows in the 3D view.
+    GROWING_KINDS = [ PlantableFeature::PLANT, "patch", PlantPalette::EXISTING_KIND, *HedgeGrowth::KINDS ].freeze
 
     # `drafts`: also the plants an AI proposed and nobody reviewed yet
     # (`draft: true`, with their rationale), shown as ghosts in the editor's
@@ -20,6 +22,20 @@ module Relief
       @drafts = drafts
       @scope = variant ? map.features.where(variant_id: [ nil, variant.id ]) : map.features.in_design
       @quantities = map.planted_quantities(variant:)
+    end
+
+    # Every variant's plants at once (`variants`, the retained one first): the
+    # 3D view goes from one variant to another without asking again. One pass
+    # per variant, because a patch counts with its variant's plants; a
+    # variant that grows nothing of its own adds nothing.
+    def self.across(map, variants, drafts: false)
+      first, *others = variants
+      own = others.any? ? map.features.where(variant_id: others.map(&:id), kind: GROWING_KINDS).distinct.pluck(:variant_id) : []
+      passes = [ first, *others.select { own.include?(_1.id) } ].map { |variant| new(map, drafts:, variant:).as_json }
+      return passes.first if passes.one?
+
+      all = ->(key) { passes.flat_map { |pass| pass[key] }.uniq { |row| row[:id] } }
+      { today: passes.first[:today], origin: passes.pluck(:origin).min, plants: all.(:plants), patches: all.(:patches), hedges: all.(:hedges) }
     end
 
     # A plant row's size at `target` (a Date), as the 3D view grows it: a

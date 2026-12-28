@@ -68,6 +68,12 @@ Les **éléments de la bibliothèque** (banc, table, yourte, foyer, escalier, pe
 
 Le reste de la carte a aussi son volume : citernes, puits, composts, ruches, barrières, chemins à leur largeur et dans leur matière, rivières, zones humides, prairies et lignes électriques sur leurs poteaux. Les conduites et les câbles enterrés se lisent au sol, en tirets de la couleur de leur réseau. Avant de creuser, demande toujours les vrais plans aux gestionnaires.
 
+### Passer d'une variante à l'autre
+
+Ton projet a plusieurs [variantes](/help/comparer-des-variantes) ? Sous **Le projet**, choisis celle que montre la 3D (sur un téléphone, en haut de l'onglet **Vue**). C'est la même que sur la carte, et ce que tu dessines en 3D la rejoint. Le bouton à côté ouvre le panneau **Variantes** : en créer une, la renommer, la retenir. Pas encore de variante ? **Essayer une autre idée** commence la deuxième.
+
+**Poser sur la table** trace l'autre variante au sol, en vert : ses mares, ses chemins, et un cercle pour la couronne de chaque plante à l'année affichée. Clique sur un de ses éléments pour en faire une copie dans la tienne. Avant de trancher, va marcher les deux sur place, avec quelques piquets.
+
 ### Poser et régler n'importe quel élément
 
 Si tu peux modifier la carte, **Ajouter** (en haut à droite, ou le rond **+** sur téléphone) ouvre la même bibliothèque que sur la carte, par famille ou par nom :
@@ -135,6 +141,10 @@ Touche une plante pour la **Déplacer** (même fantôme, même cercle) ou la **R
 ### À hauteur d'yeux
 
 **À pied**, à droite de la vue, te place dans ton jardin, les yeux à 1,60 m : clique (ou touche) le terrain là où tu veux te tenir. Fais glisser pour regarder autour de toi, marche aux flèches (ou Z Q S D), avec Maj pour courir ; sur téléphone, des boutons apparaissent à l'écran. Fais passer les années pendant la promenade pour voir les volumes de ton futur jardin-forêt depuis le banc ou le chemin. Échap ou **Vue d'ensemble** te ramène au-dessus du terrain.
+
+### À plusieurs dans la 3D
+
+Ce que l'autre pose, déplace ou retire apparaît dans ta 3D sans recharger, qu'il travaille en 3D ou sur la carte. Les visages de ceux qui sont là s'affichent en haut de la scène ; l'élément que chacun a ouvert est entouré de sa couleur, avec son prénom. Clique sur un visage pour **Suivre sa vue** ou **Voir son curseur** sur le relief ; la main montre un endroit aux autres. Tout est expliqué dans [Travailler ensemble en direct](/help/travailler-ensemble-en-direct).
 
 ## Pour aller plus loin
 

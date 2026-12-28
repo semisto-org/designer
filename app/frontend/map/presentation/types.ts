@@ -25,6 +25,8 @@ export type ReliefView = {
   night?: number
   /** The land as it is today rather than the project. */
   existing?: boolean
+  /** The project variant shown; absent: the one of the step, else the retained one. */
+  variantId?: number
   /** Trees, people and buildings see-through. */
   xray?: boolean
 }

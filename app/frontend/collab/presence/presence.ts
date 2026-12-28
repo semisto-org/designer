@@ -346,16 +346,23 @@ function forgetSilent() {
   forget(state.peers.filter((p) => now - p.seenAt > FORGET_MS).map((p) => p.client))
 }
 
+/** Pages where the ground itself is seen: people there see each other's cursor and selection. */
+export const onTerrain = (page: string) => page === 'map' || page === 'relief'
+
+/** How close someone's page is to ours: the same, the same ground (the map and its 3D), another view. */
+const nearness = (theirs: string, ours: string | null) => (theirs === ours ? 2 : ours != null && onTerrain(theirs) && onTerrain(ours) ? 1 : 0)
+
 /**
- * The people to show: one face per person other than oneself (their most
- * recent tab), the ones on the same page first.
+ * The people to show: one face per person other than oneself (their tab
+ * nearest to this page, then the most recent), the ones on the same page first.
  */
 export function peopleOf(peers: Peer[], page: string | null): Peer[] {
   const byUser = new Map<number, Peer>()
   for (const peer of peers) {
     if (peer.user.id === myUserId) continue
     const kept = byUser.get(peer.user.id)
-    if (!kept || (kept.page !== page && peer.page === page) || (kept.page === peer.page && peer.seenAt > kept.seenAt)) byUser.set(peer.user.id, peer)
+    const closer = kept ? nearness(peer.page, page) - nearness(kept.page, page) : 1
+    if (!kept || closer > 0 || (kept.page === peer.page && peer.seenAt > kept.seenAt)) byUser.set(peer.user.id, peer)
   }
   return [...byUser.values()].sort((a, b) => Number(b.page === page) - Number(a.page === page) || a.user.name.localeCompare(b.user.name))
 }

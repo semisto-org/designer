@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { inVariant, ownCounts, retainedVariant, shownVariant, variantFilter, variantOf } from '../../../app/frontend/map/variants/variants.ts'
+import { comparedOf, inVariant, ownCounts, retainedVariant, shownVariant, variantFilter, variantOf } from '../../../app/frontend/map/variants/variants.ts'
 
 const v1 = { id: 1, name: 'Projet 1', notes: null, position: 0, retained: true }
 const v2 = { id: 2, name: 'Projet 2', notes: null, position: 1, retained: false }
@@ -37,4 +37,9 @@ test('own elements are counted per variant, rejected drafts left out', () => {
     { properties: { variant_id: null, status: 'active' } },
   ])
   assert.deepEqual([...counts], [[1, 2], [2, 1]])
+})
+
+test('comparing takes only what the other variant has of its own', () => {
+  const f = (id: number, variant_id: number | null, status = 'active') => ({ id, properties: { variant_id, status } })
+  assert.deepEqual(comparedOf([f(1, null), f(2, 7), f(3, 8), f(4, 7, 'rejected'), f(5, 7, 'draft')], 7).map((x) => x.id), [2, 5])
 })

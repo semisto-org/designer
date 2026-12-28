@@ -142,6 +142,8 @@ class MapPresentation < ApplicationRecord
       "night" => Float(relief["night"], exception: false)&.then { _1.finite? ? _1.clamp(0, 1).round(3) : nil },
       # The land as it is today rather than the project.
       "existing" => (true if ActiveModel::Type::Boolean.new.cast(relief["existing"])),
+      # The project variant shown (gone since: the retained one shows).
+      "variantId" => Integer(relief["variantId"], exception: false)&.then { _1 if _1.positive? },
       # Trees, people and buildings see-through (X-ray view).
       "xray" => (true if ActiveModel::Type::Boolean.new.cast(relief["xray"]))
     }.compact.presence

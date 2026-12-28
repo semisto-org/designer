@@ -23,9 +23,11 @@ In **Ontwerp** kiest de selector linksboven op de kaart (onderaan op een telefoo
 
 Twee ideeën lopen vaak uiteen als de bomen gegroeid zijn: **Bekijken op 15 jaar** toont elke variant met haar volwassen kronen en hun schaduw.
 
+De [3D-weergave](/help/la-vue-3d-du-terrain) toont dezelfde variant als de kaart, met dezelfde keuze onder **Het project**: je gaat op het reliëf van het ene idee naar het andere, legt het ene op het andere en tekent in de variant die je bekijkt.
+
 ## Een variant kiezen
 
-Er is maar één variant **gekozen** (★). Met haar rekenen de plantenlijst, de bestellijst van planten, de offerte, de uitvoering, de 3D-weergave en de openbare kaart. De andere blijven op de kaart, om ze te bekijken, af te drukken en te presenteren. Verander van gedacht wanneer je wilt: **Kiezen** in het paneel.
+Er is maar één variant **gekozen** (★). Met haar rekenen de plantenlijst, de bestellijst van planten, de offerte, de uitvoering en de openbare kaart. De andere blijven op de kaart, om ze te bekijken, af te drukken en te presenteren. Verander van gedacht wanneer je wilt: **Kiezen** in het paneel.
 
 Ga voor je kiest ter plekke kijken: een paar paaltjes, een touw voor de omtrek van de poel, en je voelt welke overeind blijft.
 

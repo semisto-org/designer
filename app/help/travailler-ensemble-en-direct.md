@@ -10,6 +10,7 @@ En visio, sur le terrain avec un collègue resté au bureau, ou à deux sur un m
 ## Ce qui arrive en direct
 
 - **Sur la carte** : chaque zone, haie, mare ou plante dessinée, déplacée ou supprimée. Si vous modifiez le même élément au même moment (l'un le renomme, l'autre écrit ses notes), les deux changements sont gardés ; si vous avez touché exactement la même chose, ta valeur l'emporte et un message te le dit. Le champ où tu écris n'est jamais remplacé par celui de l'autre.
+- **Dans la vue 3D** : les mêmes changements, dessinés sur le relief. Pendant que tu traces ou que tu déplaces un groupe, ils attendent que tu aies posé.
 - **Photos et vidéos** : une photo prise sur le terrain avec le téléphone arrive sur la carte et dans *Photos*, avec un petit message « 1 nouvelle photo vient d'arriver ».
 - **Documents** : un document ajouté, renommé ou retiré.
 - **Palette végétale** : une espèce ajoutée, son rôle, sa strate, ou un plant placé sur la carte.
@@ -30,6 +31,7 @@ Si le lien en direct coupe plus de quelques secondes, une pastille **Hors connex
 En haut de la carte, juste après le nom de la carte et le menu **Carte**, et en haut de chaque vue du projet (*Palette végétale*, *Photos*…), un rond par personne présente, entouré de sa couleur. Survole-le pour voir où elle est ; un rond plus pâle veut dire qu'elle est sur une autre vue.
 
 - Sur la carte, **l'élément qu'elle a sélectionné** est entouré de sa couleur, avec son prénom : vous ne modifiez pas la même haie en même temps.
+- Dans la vue 3D, pareil sur le relief, même si l'autre est sur la carte.
 - Sur la palette, son visage s'affiche dans la marge, **à hauteur de l'espèce qu'elle a ouverte**.
 - Sur les tâches, son visage s'affiche dans la marge, **à hauteur de la tâche qu'elle a ouverte**.
 - Sur la fiche projet, son visage s'affiche **à côté de la section où elle est**.
@@ -44,8 +46,8 @@ Sur **l'app du téléphone**, les visages de ceux qui sont sur la carte apparais
 
 Clique sur le rond d'une personne :
 
-- **Suivre sa vue** : ta carte se déplace et zoome comme la sienne. Plus besoin de « attends, tu es où ? ». Dès que tu bouges la carte toi-même, ou que tu cliques sur **Arrêter**, tu reprends la main.
-- **Voir son curseur** : sa flèche et son prénom s'affichent sur ta carte, pratique pour montrer « ici, au bord du chemin ». Un second clic le masque.
+- **Suivre sa vue** : ta carte se déplace et zoome comme la sienne. Plus besoin de « attends, tu es où ? ». Dès que tu bouges la carte toi-même, ou que tu cliques sur **Arrêter**, tu reprends la main. Dans la vue 3D, c'est ta caméra qui suit la sienne.
+- **Voir son curseur** : sa flèche et son prénom s'affichent sur ta carte ou sur ton relief, pratique pour montrer « ici, au bord du chemin ». Un second clic le masque.
 - Si elle est sur une autre vue : **Le rejoindre** t'y emmène.
 - **Suivre ses pas**, depuis n'importe quelle vue : tu vas où elle va (palette, tâches, fiche projet…) et tu vois s'ouvrir ce qu'elle ouvre, la même tâche, la même espèce, la même section ou le même onglet. Pratique en visio, sans partage d'écran. Si sa page se recharge, tu continues de la suivre. Dès que tu vas toi-même sur une autre vue, ou que tu cliques sur **Arrêter**, tu reprends la main.
 
@@ -57,7 +59,7 @@ Quand tu reviens sur une carte où d'autres ont travaillé, une carte te dit ce 
 
 ## Regarde ici
 
-En visio, plus besoin de décrire « en haut à gauche, à côté de la mare » : clique sur la **main** à côté des visages, puis sur l'endroit de la carte ou sur la ligne (une tâche, une espèce…) à montrer. Chez les autres, l'endroit pulse quelques secondes avec ton prénom. S'ils sont sur une autre vue, un message leur propose **Y aller**. Échap annule.
+En visio, plus besoin de décrire « en haut à gauche, à côté de la mare » : clique sur la **main** à côté des visages, puis sur l'endroit de la carte, du relief en 3D ou sur la ligne (une tâche, une espèce…) à montrer. Chez les autres, l'endroit pulse quelques secondes avec ton prénom. S'ils sont sur une autre vue, un message leur propose **Y aller**. Échap annule.
 
 ## Une idée pour la prochaine visite
 

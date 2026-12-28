@@ -208,4 +208,23 @@ class Relief::GrowingPlantsTest < ActiveSupport::TestCase
     assert_nil Relief::GrowingPlants.hedge_size_at(hedges[planned.id], target: Date.current.prev_year)
     assert_equal 2.0, Relief::GrowingPlants.hedge_size_at(hedges[old.id], target: Date.current)[:height].round(2)
   end
+
+  test "every variant's plants at once, a common one only once" do
+    one, two, empty = %w[Un Deux Trois].map { @map.variants.create!(name: _1) }
+    plant = lambda do |lng, variant, planted_on = nil|
+      @map.features.create!(layer: "plants", kind: "plant", geometry: point(lng:, lat: 50.3401), variant:,
+                            properties: { "species_id" => plant_species(:apple).id, "planned" => true, "planted_on" => planted_on }.compact)
+    end
+    common, mine, theirs = plant.(4.9001, nil), plant.(4.9002, one), plant.(4.9003, two)
+
+    data = Relief::GrowingPlants.across(@map, [ one, two, empty ])
+    assert_equal [ common, mine, theirs ].map(&:id).sort, data[:plants].pluck(:id).sort
+    assert_equal Date.current.iso8601, data[:origin]
+    assert_equal [ common, mine ].map(&:id).sort, Relief::GrowingPlants.new(@map).as_json[:plants].pluck(:id).sort, "alone, the retained variant"
+  end
+
+  test "a map without variants grows its whole project" do
+    @map.features.create!(layer: "plants", kind: "plant", geometry: point(lng: 4.9001, lat: 50.3401), properties: { "species_id" => plant_species(:apple).id })
+    assert_equal 1, Relief::GrowingPlants.across(@map, [])[:plants].size
+  end
 end

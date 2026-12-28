@@ -48,6 +48,15 @@ class Maps::PresentationsControllerTest < ActionDispatch::IntegrationTest
     assert_not saved[1]["shown"]
   end
 
+  test "a step remembers the variant its 3D view shows" do
+    sign_in_as users(:michael)
+    presentation = @map.presentations.create!(name: "Visite", steps: [])
+    steps = [ { id: "a", title: "Verger", view: { relief: { variantId: "12" } } }, { id: "b", title: "Autre", view: { relief: { tab: "night", variantId: "deux" } } } ]
+    patch map_presentation_path(@map, presentation), params: { presentation: { steps:, lock_version: 0 } }, as: :json
+    assert_response :success
+    assert_equal [ { "variantId" => 12 }, { "tab" => "night" } ], presentation.reload.steps.map { _1.dig("view", "relief") }
+  end
+
   test "a step keeps a 3D relief view, cleaned" do
     sign_in_as users(:michael)
     presentation = @map.presentations.create!(name: "Lautenne")
