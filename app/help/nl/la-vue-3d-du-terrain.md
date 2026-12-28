@@ -84,6 +84,20 @@ Ga na het plaatsen naar buiten met een paar paaltjes en markeer de plek. Kijk va
 
 **Silhouetten voor de schaal.** Kies in **Toevoegen**, onder **Silhouet**, een volwassene, een kind, een klas van 20, een ezel, een paard, een schaap of een kip: elke klik op de grond zet er een op ware grootte neer, een klik op een silhouet haalt het weg, met **Klaar** stop je. Ze blijven op de kaart (laag met notities), in de stappen van **Presenteren** en in de gepubliceerde 3D: een klant ziet meteen dat een notelaar van 15 jaar boven zijn huis uitsteekt. Ook de doorsnede van het terrein toont een persoon van 1,75 m.
 
+### Meerdere elementen schikken
+
+**Meerdere kiezen**, in de balk rechts, opent de lasso: trek een lijn rond planten, een bank, een poel, en alles binnen de lus is gekozen. Met een klik voeg je een element toe of haal je het weg. Zonder de balk begin je een groep met **Shift + klik** op een element. Zet **Lasso** uit om rond het terrein te draaien zonder je selectie te verliezen.
+
+Met **Samen verplaatsen** (toets M) versleep je de groep over de helling, of klik je waar je ze wilt neerzetten; elk element houdt zijn plaats tegenover de andere. **Enter** bewaart, **Escape** zet alles terug. **Verwijderen** haalt alleen weg wat nog gepland is: wat al op je terrein groeit, verwijder je vanuit zijn eigen fiche. **Ctrl + Z** (⌘ + Z op Mac) maakt de verplaatsing of de verwijdering in één keer ongedaan.
+
+### Meten op de helling
+
+**Meten**, in de balk rechts, geeft een **Afstand** of een **Oppervlakte**. Voor een afstand lees je drie cijfers: de horizontale lengte (die van een plan), de lengte over het terrein (die van je afsluiting of je slang) en het hoogteverschil tussen beide uiteinden. Versleep een punt om te verbeteren en bewaar de meting als je ze in je notities wilt houden. Het reliëf heeft zijn grenzen: meet ter plaatse na met een rolmaat voor je koopt of graaft.
+
+### De namen op het reliëf
+
+In het tabblad **Weergave**, onder **Erbovenop**, zet **De namen** de naam van je planten en elementen boven hen. Zijn het er te veel om allemaal te lezen, dan gaan de namen die je zelf gaf en de grootste bomen voor: kom dichterbij om de andere te zien. Zet ze aan voor je naar buiten gaat, en zoek daarna elke boom op bij zijn naam.
+
 ### De blokken en de Niva
 
 De achtergrond **Blokken** toont het terrein in kubussen van ongeveer 2 m, als een bouwspel: gras, paden, water en onderbegroeiing volgens het bodemgebruik, bomen en gebouwen op hun echte hoogte. Regen, zon en je elementen komen erop zoals op het reliëf.

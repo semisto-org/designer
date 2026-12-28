@@ -6,21 +6,13 @@ import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { formatArea, formatLength, t } from '@/lib/i18n'
 import { useEditor, type Editor } from '@/map/editor/EditorContext'
-import { measure } from '@/map/editor/measure'
+import { measure, measureProperties } from '@/map/editor/measure'
 import { showMeasure } from '@/map/drawing/style'
 import { deferred } from '@/map/panels/deferred'
 
 const MeasureProfile = deferred(() => import('./MeasureProfile'), 'none')
 
 type Mode = 'distance' | 'area'
-
-const round1 = (n: number) => Math.round(n * 10) / 10
-
-/** Stored values of a saved measure (shown on the map by its label layer). */
-export function measureProperties(geometry: Geometry): Record<string, number> {
-  const m = measure(geometry)
-  return m.area != null ? { area_m2: round1(m.area), length_m: round1(m.length ?? 0) } : { length_m: round1(m.length ?? 0) }
-}
 
 function label(geometry: Geometry): string {
   const m = measure(geometry)

@@ -11,10 +11,12 @@ import clsx from 'clsx'
 import type { Geometry } from 'geojson'
 import type { Map as MapLibreMap } from 'maplibre-gl'
 import { useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref, type RefObject } from 'react'
+import { confirmAction } from '@/components/ui/confirm'
 import { toast } from '@/components/ui/toast'
 import { api, ApiError } from '@/lib/api'
 import { t } from '@/lib/i18n'
 import { drawShapeFor, elementFor, featureColor, layerColor } from '@/map/drawing/catalog'
+import { deleteTargets, isDeleteShortcut } from '@/map/drawing/deleteShortcut'
 import { headingOf } from '@/map/drawing/footprint'
 import { rememberRecent } from '@/map/drawing/recent'
 import { saveFeature } from '@/map/drawing/save'
@@ -22,30 +24,37 @@ import { featureName } from '@/map/earthworks/model'
 import { EditorContext, type Editor, type FeaturePatch, type NewFeature, type NotifyAction, type SavedFeature } from '@/map/editor/EditorContext'
 import { featureHistory, UndoRefused } from '@/map/editor/featureHistory'
 import { historyShortcut, isTextTarget, UndoHistory } from '@/map/editor/history'
+import { measureProperties } from '@/map/editor/measure'
 import { rebasePatch } from '@/map/editor/rebasePatch'
 import { canBePlanned } from '@/map/scenario'
+import { farEnough } from '@/map/selection/lasso'
+import { toggled } from '@/map/selection/move'
 import type { DesignMode } from '@/map/time/mode'
 import { timeline as timelineOf } from '@/map/time/moment'
 import type { ReliefController, ShapeState } from '@/relief/controller'
 import type { EntitlementsData, MapData, MapFeature } from '@/types'
 import type { ElementForm, ElementSpec } from '@/types/drawing'
 import type { PaletteItem } from '@/types/plants'
+import { MEASURE_COLOR, isLoop } from '../arrange.ts'
 import type { FigureKind } from '../figures.ts'
 import { AddSheet, type AddPage } from '../panel/AddSheet.tsx'
 import type { WaterToolKind } from '../waterTool.ts'
 import { ElementSheet } from './ElementSheet'
+import { GroupCard } from './GroupCard'
+import { MeasureCard, type MeasureMode } from './MeasureCard'
 import { PlantingWatch } from './PlantingWatch'
 import { TraceCard, type Trace } from './TraceCard'
 
 /**
  * What the page asks for: « Ajouter » (`page`: straight to the plants, the
- * water or the silhouettes), or an element's sheet. `now`: the
+ * water or the silhouettes), several elements to arrange together (`lasso`:
+ * dragging draws a loop), a measure, or an element's sheet. `now`: the
  * size of the plant clicked, at the year shown. `ground`: a surface was
  * clicked, and the page also knows what the ground is like there.
  */
-export type StudioRequest = { step: 'choose'; page?: AddPage } | { step: 'sheet'; id: number; now?: string; ground?: boolean } | null
+export type StudioRequest = { step: 'choose'; page?: AddPage } | { step: 'group'; ids: number[]; lasso: boolean } | { step: 'measure' } | { step: 'sheet'; id: number; now?: string; ground?: boolean } | null
 
-type Pointer = { clientX: number; clientY: number; pointerType: string }
+type Pointer = { clientX: number; clientY: number; pointerType: string; isPrimary?: boolean }
 
 /** The page's pointer, while something is drawn or reshaped; each says whether it took the event. */
 export type StudioHandle = {
@@ -81,6 +90,10 @@ type Props = {
   onDrawing: () => void
   /** Whether the pointer is held by a drawing: the page keeps its other buttons away. */
   onBusy: (busy: boolean) => void
+  /** Several changes in a row begin (true) or are over: no need to redraw the 3D at each. */
+  onSeveral: (on: boolean) => void
+  /** The element of the map under the pointer, or null. */
+  pick: (event: Pointer) => number | null
   /** Carry a plant with the planting tool (its ghost, the places that suit it); false when it cannot. */
   onMovePlant: (id: number) => boolean
   /** The card of the ground under the surface clicked. */
@@ -109,6 +122,15 @@ export default function ElementStudio(props: Props) {
   const traceRef = useRef(trace)
   traceRef.current = trace
   const [saving, setSaving] = useState(false)
+  // Several elements picked together, and the loop being drawn around more of them (px on the page).
+  const group = request?.step === 'group' ? request : null
+  const groupRef = useRef(group)
+  groupRef.current = group
+  const [moving, setMoving] = useState(false)
+  const movingRef = useRef(moving)
+  movingRef.current = moving
+  const [loop, setLoop] = useState<Array<{ x: number; y: number }>>([])
+  const loopRef = useRef<Array<{ x: number; y: number }> | null>(null)
   /** The element in hand, whose model follows the shape; `turn` faces it elsewhere. */
   const held = useRef<{ kind: string; properties: Record<string, unknown> } | null>(null)
   const settle = useRef<((drawn: Drawn | null) => void) | null>(null)
@@ -151,6 +173,14 @@ export default function ElementStudio(props: Props) {
   }
 
   function finish() {
+    const measuring = traceRef.current?.measure
+    // A measure drawn stays there, its points still to be dragged: « Enregistrer » ends it.
+    if (measuring && traceRef.current?.state?.mode === 'draw') {
+      const drawn = controller.current?.shapeGeometry()
+      const state = drawn && controller.current?.startReshaping(drawn, MEASURE_COLOR)
+      return update(state)
+    }
+    if (measuring && !latest.current.canEdit) return end(null)
     const geometry = controller.current?.shapeGeometry()
     if (geometry) end({ geometry, level: null, heading: traceRef.current?.heading })
   }
@@ -181,9 +211,10 @@ export default function ElementStudio(props: Props) {
   useImperativeHandle(ref, () => {
     let frame = 0
     return {
-      drawing: () => settle.current != null,
+      drawing: () => settle.current != null || groupRef.current != null,
       click(event) {
         const c = controller.current
+        if (groupRef.current) return groupClick(event)
         if (!c || !settle.current) return
         if (traceRef.current?.follow) {
           const answer = c.waterClick(event)
@@ -196,6 +227,7 @@ export default function ElementStudio(props: Props) {
         else update(answer?.state)
       },
       move(event) {
+        if (groupRef.current) return groupDrag(event)
         const at = { clientX: event.clientX, clientY: event.clientY, pointerType: event.pointerType }
         cancelAnimationFrame(frame)
         frame = requestAnimationFrame(() => {
@@ -209,8 +241,9 @@ export default function ElementStudio(props: Props) {
           }
         })
       },
-      down: (event) => controller.current?.shapeDown(event) ?? false,
+      down: (event) => (groupRef.current ? groupDown(event) : controller.current?.shapeDown(event) ?? false),
       up() {
+        if (groupRef.current) return groupUp()
         cancelAnimationFrame(frame)
         update(controller.current?.shapeUp())
       },
@@ -305,6 +338,156 @@ export default function ElementStudio(props: Props) {
     latest.current.onRequest({ step: 'sheet', id })
   }
 
+  // ---- Several elements arranged together --------------------------------------
+
+  // The handle below keeps the first render's functions: these read refs only.
+  const lastPointer = useRef<Pointer | null>(null)
+
+  function groupDown(event: Pointer): boolean {
+    lastPointer.current = event
+    if (movingRef.current) {
+      const over = latest.current.pick(event)
+      return controller.current?.groupDown(event, over != null && !!groupRef.current?.ids.includes(over)) ?? false
+    }
+    // A second finger: the person zooms, the loop lets go.
+    if (!groupRef.current?.lasso || event.isPrimary === false) {
+      loopRef.current = null
+      setLoop([])
+      return false
+    }
+    loopRef.current = [{ x: event.clientX, y: event.clientY }]
+    return true
+  }
+
+  function groupDrag(event: Pointer) {
+    if (movingRef.current) return controller.current?.groupMove(event)
+    const points = loopRef.current
+    const next = { x: event.clientX, y: event.clientY }
+    if (!points || event.isPrimary === false || !farEnough(points, next)) return
+    loopRef.current = [...points, next]
+    setLoop(loopRef.current)
+  }
+
+  function groupUp() {
+    if (movingRef.current) return controller.current?.groupUp()
+    const points = loopRef.current
+    const group = groupRef.current
+    loopRef.current = null
+    setLoop([])
+    if (!points || !group) return
+    if (points.length < 3 && lastPointer.current) return groupClick(lastPointer.current)
+    if (!isLoop(points)) return
+    const ids = controller.current?.enclosedBy(points) ?? []
+    if (!ids.length) return notify(t('selection.lasso.none'))
+    latest.current.onRequest({ ...group, ids: [...new Set([...group.ids, ...ids])] })
+  }
+
+  function groupClick(event: Pointer) {
+    const group = groupRef.current
+    if (!group || event.isPrimary === false) return
+    if (movingRef.current) return controller.current?.groupPut(event)
+    const id = latest.current.pick(event)
+    if (id != null) latest.current.onRequest({ ...group, ids: toggled(group.ids, id, null) })
+  }
+
+  /** One entry of the history, and the 3D drawn again once. */
+  async function together<T>(label: string, run: () => Promise<T>): Promise<T> {
+    latest.current.onSeveral(true)
+    try {
+      return await history.group(label, run)
+    } finally {
+      latest.current.onSeveral(false)
+    }
+  }
+
+  async function saveGroup() {
+    const c = controller.current
+    const ids = groupRef.current?.ids ?? []
+    if (!c || saving) return
+    const moves = latest.current.features.filter((f) => ids.includes(f.properties.id))
+      .map((f) => ({ id: f.properties.id, before: f.geometry, geometry: c.groupGeometry(f.geometry) }))
+      .filter((move) => move.geometry !== move.before)
+    if (!moves.length) {
+      setMoving(false)
+      return notify(t('selection.unmoved'))
+    }
+    setSaving(true)
+    // One after the other: each save touches the map, whose version two at once would fight over. One ⌘Z puts them all back.
+    const count = await together(t('undo.labels.move_all', { count: moves.length }), async () => {
+      let saved = 0
+      for (const { id, geometry } of moves) if (await saveFeature(editorRef.current, id, { geometry })) saved += 1
+      return saved
+    })
+    setSaving(false)
+    setMoving(false)
+    if (count) notify(t('relief.group.moved', { count }), 'info', { label: t('undo.action'), run: () => void step('undo') })
+  }
+
+  /** As ⌫ on the map: only what is still a project; what is on the ground leaves through its own sheet. */
+  async function deleteGroup() {
+    const ids = groupRef.current?.ids ?? []
+    const targets = deleteTargets({ peekedId: null, selectedId: ids[0] ?? null, selection: ids }, latest.current.features)
+    if (!targets || saving) return
+    const { planned, kept } = targets
+    const words = `selection.delete_planned.${targets.plantsOnly ? 'plants' : 'elements'}`
+    if (!planned.length) return notify(t(`${words}.only_kept`, { count: kept }))
+    const sure = await confirmAction({
+      title: t(`${words}.confirm`, { count: planned.length }), body: kept ? t(`${words}.keeps`, { count: kept }) : undefined,
+      note: t('selection.delete_planned.undo_hint'), confirmLabel: t('relief.group.delete'), tone: 'danger',
+    })
+    if (!sure) return
+    setSaving(true)
+    const count = await together(t('undo.labels.delete_all', { count: planned.length }), async () => {
+      let deleted = 0
+      for (const id of planned) {
+        const feature = latest.current.features.find((f) => f.properties.id === id)
+        try {
+          await api(`${base}/${id}`, { method: 'DELETE' })
+          latest.current.remove([id])
+          if (feature) trackedRef.current.remove(feature)
+          deleted += 1
+        } catch (error) {
+          notify((error as Error).message, 'error')
+        }
+      }
+      return deleted
+    })
+    setSaving(false)
+    if (count) notify(t(`${words}.done`, { count }), 'info', { label: t('undo.action'), run: () => void step('undo') })
+  }
+
+  // ---- « Mesurer » ---------------------------------------------------------------
+
+  async function startMeasure(first: MeasureMode) {
+    let mode = first
+    for (;;) {
+      nextMeasure.current = null
+      const drawn = await onTerrain((c) => c.startDrawing(mode === 'area' ? 'polygon' : 'linestring', MEASURE_COLOR), {
+        spec: null, name: '', planned: false, form: null, follow: null, heading: null, measure: mode,
+      })
+      const next = nextMeasure.current as MeasureMode | null
+      if (next) {
+        mode = next
+        continue
+      }
+      if (!drawn) return
+      try {
+        const feature = await editorRef.current.createFeature({ layer: 'notes', kind: 'measure', geometry: drawn.geometry, properties: measureProperties(drawn.geometry) })
+        notify(t('drawing.measure.saved'))
+        onRequest({ step: 'sheet', id: feature.properties.id })
+      } catch (error) {
+        notify((error as Error).message, 'error')
+      }
+      return
+    }
+  }
+  const nextMeasure = useRef<MeasureMode | null>(null)
+
+  function measureAgain(mode: MeasureMode) {
+    nextMeasure.current = mode
+    end(null)
+  }
+
   // ---- « Annuler » / « Rétablir », one history per open view ------------------
 
   const [history] = useState(() => new UndoHistory())
@@ -320,11 +503,14 @@ export default function ElementStudio(props: Props) {
   async function step(direction: 'undo' | 'redo') {
     if (history.running) return
     if (!(direction === 'undo' ? history.canUndo : history.canRedo)) return notify(t(`undo.nothing_to_${direction}`))
+    latest.current.onSeveral(true)
     try {
       const entry = await history[direction]()
       if (entry) notify(t(direction === 'undo' ? 'undo.undone' : 'undo.redone', { label: entry.label }))
     } catch (error) {
       notify(error instanceof UndoRefused ? error.message : t('undo.failed', { message: (error as Error).message }), 'error')
+    } finally {
+      latest.current.onSeveral(false)
     }
   }
 
@@ -437,6 +623,7 @@ export default function ElementStudio(props: Props) {
       if (settle.current) { if (direction === 'undo') stepBack() } else void step(direction)
     } else if (event.key === 'Escape') {
       if (settle.current) end(null)
+      else if (moving) setMoving(false)
       else if (request) onRequest(null)
     } else if (settle.current && event.key.toLowerCase() === 'r' && !event.metaKey && !event.ctrlKey && !event.altKey) {
       turn()
@@ -447,6 +634,14 @@ export default function ElementStudio(props: Props) {
       event.preventDefault()
       if (trace?.state?.mode === 'edit') update(controller.current?.shapeRemovePoint())
       else stepBack()
+    } else if (group && moving && event.key === 'Enter') {
+      event.preventDefault()
+      void saveGroup()
+    } else if (group?.ids.length && !moving && isDeleteShortcut(event)) {
+      event.preventDefault()
+      void deleteGroup()
+    } else if (group?.ids.length && !moving && event.key.toLowerCase() === 'm' && !event.metaKey && !event.ctrlKey && !event.altKey) {
+      setMoving(true)
     } else if (canEdit && open && !settle.current && event.key.toLowerCase() === 'm' && !event.metaKey && !event.ctrlKey && !event.altKey) {
       void reshape(open.properties.id, true)
     }
@@ -462,8 +657,34 @@ export default function ElementStudio(props: Props) {
     controller.current?.setMarked(trace ? null : openId)
   }, [controller, openId, trace, features])
 
+  // Several elements: ringed in orange, back where they stand each time the move starts, ends or is given up.
+  const picked = group ? group.ids.filter((id) => features.some((f) => f.properties.id === id)) : null
+  const pickedKey = picked?.join()
+  useEffect(() => {
+    if (saving) return
+    controller.current?.setGroup(pickedKey ? pickedKey.split(',').map(Number) : null)
+  }, [controller, pickedKey, moving, features, saving])
+  const lasso = !!group?.lasso && !moving
+  useEffect(() => {
+    if (!lasso) return
+    const c = controller.current
+    c?.setLasso(true)
+    return () => c?.setLasso(false)
+  }, [controller, lasso])
+  useEffect(() => { if (!pickedKey) setMoving(false) }, [pickedKey])
+
+  // « Mesurer » asked by the page.
+  const measureAsked = request?.step === 'measure'
+  useEffect(() => {
+    if (!measureAsked) return
+    latest.current.onRequest(null)
+    void startMeasure('distance')
+    // Asked once; it reads the rest through refs.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [measureAsked])
+
   const { onBusy } = props
-  const busy = trace != null
+  const busy = trace != null || group != null
   useEffect(() => onBusy(busy), [onBusy, busy])
 
   // The element of the sheet is gone (« Annuler », a teammate): so is its sheet.
@@ -484,7 +705,39 @@ export default function ElementStudio(props: Props) {
 
   return (
     <EditorContext.Provider value={editor}>
-      {trace && (
+      {trace?.measure && (
+        <MeasureCard
+          mode={trace.measure}
+          state={trace.state}
+          onMode={measureAgain}
+          onAgain={() => measureAgain(trace.measure ?? 'distance')}
+          onBack={stepBack}
+          onFinish={finish}
+          onSave={canEdit ? finish : null}
+          onClose={() => end(null)}
+        />
+      )}
+      {group && canEdit && (
+        <GroupCard
+          count={picked?.length ?? 0}
+          lasso={group.lasso}
+          moving={moving}
+          saving={saving}
+          touch={touch}
+          onLasso={() => onRequest({ ...group, lasso: !group.lasso })}
+          onMove={() => setMoving(true)}
+          onDelete={() => void deleteGroup()}
+          onSave={() => void saveGroup()}
+          onCancel={() => setMoving(false)}
+          onClose={() => onRequest(null)}
+        />
+      )}
+      {loop.length > 1 && (
+        <svg className="pointer-events-none fixed inset-0 z-10 h-full w-full" aria-hidden>
+          <polygon points={loop.map((p) => `${p.x},${p.y}`).join(' ')} className="fill-humus-500/15 stroke-humus-600" strokeWidth={2} strokeDasharray="6 4" strokeLinejoin="round" />
+        </svg>
+      )}
+      {trace && !trace.measure && (
         <TraceCard
           trace={trace}
           touch={touch}

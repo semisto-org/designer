@@ -1,6 +1,26 @@
 # Any element of the library, drawn and set in the 3D view (app/frontend/relief/elements).
 nl:
   relief:
+    group:
+      title: "Meerdere elementen"
+      lasso_hint: "Trek met de muis een lijn rond de elementen. Met een klik voeg je er een toe of haal je er een weg."
+      lasso_hint_touch: "Trek met je vinger een lijn rond de elementen. Tik om er een toe te voegen of weg te halen, met twee vingers beweeg je het beeld."
+      click_hint: "Klik op een element om het toe te voegen of weg te halen. Met de muis draai je het beeld."
+      click_hint_touch: "Tik op een element om het toe te voegen of weg te halen. Met één vinger draai je het beeld."
+      move_hint: "Versleep de groep, of klik waar je ze wilt neerzetten. Enter bewaart, Escape annuleert."
+      move_hint_touch: "Versleep de groep met je vinger, of tik waar je ze wilt neerzetten."
+      delete: "Verwijderen"
+      moved:
+        one: "Eén element verplaatst."
+        other: "%{count} elementen verplaatst."
+    measure:
+      flat: "Horizontaal"
+      along: "Over het terrein"
+      rise: "Hoogteverschil"
+      slope: "Gemiddelde helling van %{slope} % tussen beide uiteinden."
+      hint_distance: "Klik punt voor punt op het terrein, dubbelklik om te eindigen."
+      hint_area: "Klik de omtrek op het terrein, keer terug naar het eerste punt om te sluiten."
+      done: "Versleep een punt om te verbeteren. Meet ter plaatse na met een rolmaat voor je graaft of plant."
     elements:
       add: "Element toevoegen"
       add_intro: "Kies een element uit de bibliotheek en zet het op het terrein. Tik daarna op eender welk element om het in te stellen, te verplaatsen of weg te halen."

@@ -21,3 +21,11 @@ export function measure(geometry: Geometry): { area: number | null; length: numb
       return { area: null, length: null }
   }
 }
+
+const round1 = (n: number) => Math.round(n * 10) / 10
+
+/** Stored values of a saved measure (shown on the map by its label layer). */
+export function measureProperties(geometry: Geometry): Record<string, number> {
+  const m = measure(geometry)
+  return m.area != null ? { area_m2: round1(m.area), length_m: round1(m.length ?? 0) } : { length_m: round1(m.length ?? 0) }
+}

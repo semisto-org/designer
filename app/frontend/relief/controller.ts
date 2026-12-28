@@ -26,13 +26,14 @@ import type { BlocksInput } from './blocks.ts'
 import { createNivaState, stepNiva, type NivaMessage, type NivaState, type NivaTerrain } from './niva.ts'
 import type { NivaLights } from './nivaModel.ts'
 import { GRAFT_FORMS, GROWTH_YEARS, calendarYear, crownShade, inLeaf, managedSize, monthOfDay, plantShade, scenePlants, sizeAt, yearsBetween, type GrowingPlantsData, type PlantStrata, type PlantTraining, type ScenePlant, type GraftForm, type RootstockVigor } from './growth.ts'
+import { between, carried, enclosed, groundMeasure, linesOf, type GroundMeasure } from './arrange.ts'
 import { drawOverlay, type OverlayFeature, type OverlayOptions } from './overlay.ts'
 import { FILLED_KINDS, waterDesigns, type SoilEffect, type TankSummary } from './waterDesigns.ts'
 import { WaterNetwork, type NetworkIO } from './waterNetwork.ts'
 import { landcoverRoles } from './roles.ts'
 import { ContourField, type CellPoint } from './contourTrace.ts'
 import {
-  circle, closestOnLine, densified, distanceToLine, DrawTool, EditTool, geometryOf, GRAB_PX, inside, measured, pointsOf, shapeOf, TOUCH_GRAB_PX,
+  circle, closestOnLine, densified, distanceToLine, DrawTool, EditTool, geometryOf, GRAB_PX, inside, measured, middleOf, pointsOf, shapeOf, TOUCH_GRAB_PX,
   type ShapeKind, type ShapeMeasure, type XY,
 } from './shapeTool.ts'
 import { aspectColor, groundPreviews } from './panel/previews.ts'
@@ -258,9 +259,19 @@ const SKETCH_COLORS: Record<WaterToolKind, string> = { swale: '#0e8fd6', pond: '
 const GUIDE_COLOR = '#ffffff'
 /** Around the element whose sheet is open: the plum of the brand. */
 const MARK_COLOR = '#5b5781'
+/** The orange of a selection, as on the map (map/selection/SelectionOverlay.tsx). */
+const GROUP_COLOR = '#c97b3d'
+
+/** The id of an element one can pick with others, or null: AI drafts have their own review. */
+function arrangeable(feature: OverlayFeature): number | null {
+  const properties = feature.properties as { id?: unknown; status?: unknown } | null
+  return typeof properties?.id === 'number' && properties.status !== 'draft' ? properties.id : null
+}
 
 /** The shape being drawn or changed in the 3D view, as its card shows it. */
 export type ShapeState = ShapeMeasure & {
+  /** A line as the ground goes: its length on the slope, and the height from its first point to its last. */
+  ground: GroundMeasure | null
   mode: 'draw' | 'edit'
   shape: ShapeKind
   /** The whole of it is being carried. */
@@ -510,6 +521,8 @@ export class ReliefController {
     this.plantYear = year
     this.scene?.setPlantYear(year)
     this.replaySun()
+    // The rings of a group follow the crowns.
+    if (this.group) this.drawGroup()
   }
 
   setPlantsOn(on: boolean) {
@@ -692,6 +705,7 @@ export class ReliefController {
       this.plantAltitudes = null
     }
     this.replaySun()
+    if (this.group) this.drawGroup()
   }
 
   // ---- Placing or moving a plant in 3D ---------------------------------------------
@@ -2508,7 +2522,151 @@ export class ReliefController {
       canFinish: drawing ? tool.ready : true,
       canRemove: !drawing && !tool.whole && tool.picked != null && tool.points.length > (tool.shape === 'polygon' ? 3 : 2),
       ...measured(tool.shape, drawing ? tool.trace : tool.points),
+      ground: tool.shape === 'linestring' ? groundMeasure(drawing ? tool.trace : tool.points, Math.max(0.5, this.cell), (p) => this.heightAt(p)) : null,
     }
+  }
+
+  /** The altitude of the ground at a point in grid metres. */
+  private heightAt(p: XY): number {
+    return this.groundHeight({ c: p.x / this.cell, r: p.y / this.cell })
+  }
+
+  // ---- Several elements at once: taken in a loop, ringed, carried together (arrange.ts) ----
+
+  private group: { ids: ReadonlySet<number>; by: XY; grab: { at: XY; from: XY } | null } | null = null
+  private groupFrame = 0
+
+  /** One finger draws a loop instead of turning the view. */
+  setLasso(on: boolean) {
+    this.scene?.reserveDrag(on)
+  }
+
+  /** The elements shown that lie entirely inside a loop drawn on the page (px). AI drafts have their own review. */
+  enclosedBy(loop: readonly XY[]): number[] {
+    const scene = this.scene
+    if (!scene) return []
+    return this.options.features.flatMap((feature) => {
+      const id = arrangeable(feature)
+      if (id == null || !feature.geometry) return []
+      const points = linesOf(feature.geometry, (p) => toGrid(this.meta, p)).flat()
+      return enclosed(points.map((p) => scene.screenOf(p.x, p.y, this.heightAt(p))), loop) ? [id] : []
+    })
+  }
+
+  /** Ring these elements, back where they stand; null: none. */
+  setGroup(ids: readonly number[] | null) {
+    const had = this.group != null
+    this.scene?.holdCamera(false)
+    this.group = ids?.length ? { ids: new Set(ids), by: { x: 0, y: 0 }, grab: null } : null
+    if (this.group) this.drawGroup()
+    else if (had) this.scene?.setSketch(null)
+  }
+
+  /** The pointer takes the group, from the ground of its elements or between them, or from one it is `over` (a crown stands away from its foot). */
+  groupDown(event: ShapePointer, over = false): boolean {
+    const point = this.group && this.groundPoint(event)
+    if (!this.group || !point) return false
+    const reach = this.reachFrom(event)
+    const within = event.pointerType === 'touch' ? TOUCH_GRAB_PX : GRAB_PX
+    const lines = this.groupLines()
+    const taken = over || between(point, lines.flat()) || lines.some((line) => reach(closestOnLine(point, line)) <= within || (line.length > 3 && inside(point, line)))
+    if (!taken) return false
+    this.group.grab = { at: { x: point.x, y: point.y }, from: { ...this.group.by } }
+    this.scene?.holdCamera(true)
+    return true
+  }
+
+  groupMove(event: ShapePointer) {
+    const grab = this.group?.grab
+    const point = grab && this.groundPoint(event)
+    if (!this.group || !grab || !point) return
+    this.group.by = { x: grab.from.x + point.x - grab.at.x, y: grab.from.y + point.y - grab.at.y }
+    cancelAnimationFrame(this.groupFrame)
+    this.groupFrame = requestAnimationFrame(() => { if (!this.disposed) this.drawGroup() })
+  }
+
+  groupUp() {
+    if (this.group) this.group.grab = null
+    this.scene?.holdCamera(false)
+  }
+
+  /** A click away from the group: its middle goes there. */
+  groupPut(event: ShapePointer) {
+    const point = this.group && this.groundPoint(event)
+    if (!this.group || !point) return
+    const points = this.groupLines().flat()
+    if (!points.length) return
+    const [xs, ys] = [points.map((p) => p.x), points.map((p) => p.y)]
+    const middle = { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 }
+    this.group.by = { x: this.group.by.x + point.x - middle.x, y: this.group.by.y + point.y - middle.y }
+    this.drawGroup()
+  }
+
+  /** Where an element of the group goes; the same geometry while nothing moved. */
+  groupGeometry<G extends Geometry>(geometry: G): G {
+    return this.group?.by.x || this.group?.by.y ? carried(geometry, this.group.by, (p) => toGrid(this.meta, p), (p) => toLngLat(this.meta, p)) : geometry
+  }
+
+  /** The outlines of the group where it is held: a plant by its crown at the year shown. */
+  private groupLines(): XY[][] {
+    const group = this.group
+    if (!group) return []
+    return this.options.features.flatMap((feature) => {
+      const id = arrangeable(feature)
+      if (id == null || !group.ids.has(id) || !feature.geometry) return []
+      return linesOf(feature.geometry, (p) => toGrid(this.meta, p)).map((line) => {
+        const moved = line.map((p) => ({ x: p.x + group.by.x, y: p.y + group.by.y }))
+        return moved.length === 1 ? circle(moved[0], Math.max(0.8, this.crownOf(id) / 2), 24) : moved
+      })
+    })
+  }
+
+  /** The crown of a plant at the year shown (m), 0 for what is no plant. */
+  private crownOf(id: number): number {
+    const plant = this.plantOfFeature(id)?.plant
+    return (plant && sizeAt(plant, this.plantYear - plant.start)?.spread) ?? 0
+  }
+
+  private drawGroup() {
+    const lines = this.groupLines()
+    // A white rim under each line, unless they are so many that drawing them would lag.
+    const rims = lines.length <= 80
+    this.scene?.setSketch(lines.flatMap((line) => {
+      const points = densified(line, Math.max(1, this.cell)).map((p) => ({ x: p.x, z: p.y, y: this.heightAt(p) }))
+      const own = { points, color: GROUP_COLOR, width: 3.5 }
+      return rims ? [{ points, color: GUIDE_COLOR, width: 6.5, opacity: 0.85 }, own] : [own]
+    }))
+  }
+
+  // ---- Names over the relief ---------------------------------------------------------
+
+  /** Where the name of each element shown stands: over a crown, a roof, the middle of a line or a surface. */
+  nameAnchors(): Array<{ id: number; x: number; y: number; altitude: number; crown: number }> {
+    if (!this.scene) return []
+    return this.options.features.flatMap((feature) => {
+      const id = arrangeable(feature)
+      const line = id != null && feature.geometry ? linesOf(feature.geometry, (p) => toGrid(this.meta, p))[0] : null
+      if (id == null || !line?.length) return []
+      const closed = feature.geometry?.type.endsWith('Polygon')
+      const at = closed ? middleOf(line.slice(0, -1)) : line[Math.floor(line.length / 2)]
+      const plant = this.plantsView.on ? this.plantOfFeature(id)?.plant : null
+      const size = plant && sizeAt(plant, this.plantYear - plant.start)
+      // Not planted yet, or already gone, at the year shown.
+      if (plant && !size) return []
+      const properties = feature.properties as { kind?: string; height_m?: unknown } | null
+      if (properties?.kind === 'plant' && !plant) return []
+      const tall = size?.height ?? (Number(properties?.height_m) || 0)
+      return [{ id, x: at.x, y: at.y, altitude: this.heightAt(at) + tall + 0.4, crown: size?.spread ?? 0 }]
+    })
+  }
+
+  /** Where a name shows on the page; null behind the eye. */
+  nameOnScreen(spot: { x: number; y: number; altitude: number }): { x: number; y: number } | null {
+    return this.scene?.screenOf(spot.x, spot.y, spot.altitude) ?? null
+  }
+
+  nameHidden(spot: { x: number; y: number; altitude: number }): boolean {
+    return this.scene?.behindGround(spot.x, spot.y, spot.altitude) ?? true
   }
 
   /** How far, on screen, the pointer is from a point of the ground. */
@@ -2587,7 +2745,7 @@ export class ReliefController {
   /** The element whose sheet is open, outlined on the terrain; null for none. */
   setMarked(id: number | null) {
     const scene = this.scene
-    if (!scene || this.shape || this.waterTool) return
+    if (!scene || this.shape || this.waterTool || this.group) return
     const feature = id == null ? null : this.options.features.find((f) => (f.properties as { id?: number } | null)?.id === id)
     const shape = shapeOf(feature?.geometry)
     if (!feature?.geometry || !shape) return scene.setSketch(null)

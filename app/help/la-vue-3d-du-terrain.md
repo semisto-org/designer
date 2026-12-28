@@ -84,6 +84,20 @@ Une fois l'élément posé, va dehors avec quelques piquets et marque sa place. 
 
 **Silhouettes pour l'échelle.** Dans **Ajouter**, **Silhouette** propose un adulte, un enfant, une classe de 20, un âne, un cheval, un mouton ou une poule : chaque clic sur le sol en pose une à sa vraie taille, un clic sur une silhouette la retire, **J'ai fini** arrête. Elles restent sur la carte (calque des notes), dans les étapes de **Présenter** et dans la 3D publiée : un client voit tout de suite qu'un noyer de 15 ans dépasse sa maison. La coupe du terrain montre aussi une personne de 1,75 m.
 
+### Arranger plusieurs éléments
+
+**Choisir plusieurs**, dans la barre de droite, ouvre le lasso : entoure des plantes, un banc, une mare, et tout ce qui est dans la boucle est pris. Un clic ajoute ou retire un élément. Sans passer par la barre, **Maj + clic** sur un élément en commence un groupe. Éteins **Lasso** pour tourner autour du terrain sans perdre ta sélection.
+
+**Déplacer ensemble** (touche M) te laisse faire glisser le groupe sur la pente, ou cliquer là où le poser ; chaque élément garde sa place par rapport aux autres. **Entrée** enregistre, **Échap** remet tout où c'était. **Supprimer** ne retire que ce qui est encore en projet : ce qui pousse déjà sur ton terrain se retire depuis sa propre fiche. **Ctrl + Z** (⌘ + Z sur Mac) annule le déplacement ou la suppression en une fois.
+
+### Mesurer sur la pente
+
+**Mesurer**, dans la barre de droite, donne une **Distance** ou une **Surface**. Pour une distance, tu lis trois chiffres : la longueur à plat (celle d'un plan), la longueur sur le terrain (celle de ta clôture ou de ton tuyau) et le dénivelé entre les deux bouts. Fais glisser un point pour corriger, puis **Enregistrer la mesure** si tu veux la garder dans tes notes. Le relief a ses limites : avant d'acheter ou de creuser, vérifie sur place avec un mètre ruban.
+
+### Les noms sur le relief
+
+Dans l'onglet **Vue**, sous **Par-dessus**, **Les noms** écrit le nom de tes plantes et de tes éléments au-dessus d'eux. Quand il y en a trop pour tous les lire, les noms que tu as donnés et les plus grands arbres passent d'abord : approche-toi pour voir les autres. Ouvre-les avant de sortir, puis va retrouver chaque arbre par son nom.
+
 ### Les blocs et la Niva
 
 Le fond **Blocs** montre le terrain en cubes d'environ 2 m, comme un jeu de construction : herbe, chemins, eau et sous-bois d'après l'occupation du sol, arbres et bâtiments à leur vraie hauteur. La pluie, le soleil et tes éléments s'y posent comme sur le relief.

@@ -66,7 +66,7 @@ const OVERLAY_MAX_PX = 4096
 /** Methods that only read the scene (or draw it): they ask for no new image. */
 const SCENE_READS = new Set([
   'constructor', 'frame', 'dispose', 'pick', 'pickBuilding', 'pickPlant', 'pickFigure', 'pickFurnishing', 'heightAt', 'groundAt',
-  'cameraView', 'look', 'heading', 'walkPosition', 'loadImageTexture', 'canvasTexture', 'plantsSettled', 'screenOf', 'holdCamera',
+  'cameraView', 'look', 'heading', 'walkPosition', 'loadImageTexture', 'canvasTexture', 'plantsSettled', 'screenOf', 'holdCamera', 'reserveDrag', 'behindGround',
   // The controller asks for the image itself, when a car is in view.
   'updateCars', 'roadGround', 'meshValue', 'drawnHeight',
   // Run while drawing an image: they must not ask for the next one.
@@ -2472,6 +2472,23 @@ ${OVERLAY_MIX}`)
     if (at.z > 1) return null
     const rect = this.renderer.domElement.getBoundingClientRect()
     return { x: rect.left + ((at.x + 1) / 2) * rect.width, y: rect.top + ((1 - at.y) / 2) * rect.height }
+  }
+
+  /** Whether the relief stands between the eye and a point (grid metres, real altitude): the far side of a hill. */
+  behindGround(x: number, y: number, altitude: number): boolean {
+    const at = this.screenOf(x, y, altitude)
+    const hit = at && this.groundAt({ clientX: at.x, clientY: at.y })
+    if (!hit) return false
+    const g = this.grid
+    const far = (px: number, py: number) => Math.hypot(px - ((g.cols - 1) * g.cellSize) / 2 - this.camera.position.x, py - ((g.rows - 1) * g.cellSize) / 2 - this.camera.position.z)
+    const spot = far(x, y)
+    return far(hit.col * g.cellSize, hit.row * g.cellSize) < spot - Math.max(3, spot * 0.03)
+  }
+
+  /** One finger or the left button draws instead of turning the view; two fingers, the wheel and the right button still move it. */
+  reserveDrag(on: boolean) {
+    this.controls.mouseButtons.LEFT = on ? null : THREE.MOUSE.ROTATE
+    this.controls.touches.ONE = on ? null : THREE.TOUCH.ROTATE
   }
 
   /** The view holds still while a point is dragged over the terrain. */
