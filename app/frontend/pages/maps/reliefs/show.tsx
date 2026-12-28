@@ -1,8 +1,8 @@
-import { Head, Link, router } from '@inertiajs/react'
+import { Head, Link, router, usePage } from '@inertiajs/react'
 import clsx from 'clsx'
 import type { Point } from 'geojson'
 import { Camera, Download, FileText, Loader2, Plus, X } from 'lucide-react'
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Button } from '@/components/ui/Button'
 import { IconButton } from '@/components/ui/IconButton'
 import { Flash } from '@/components/ui/Flash'
@@ -34,7 +34,7 @@ import type { WaterSketch, WaterToolKind } from '@/relief/waterTool'
 import { PresentationTimeControl } from '@/relief/PresentationTimeControl'
 import { GROWTH_YEARS, calendarYear, plantForm, seasonOfMonth, yearsBetween, type GrowingPlantsData, type ScenePlant, type Season } from '@/relief/growth'
 import type { WalkKey } from '@/relief/scene'
-import { featuresOf, grownIn, hasProject, type SceneView } from '@/relief/scenario'
+import { featuresOf, grownIn, hasProject, ofVariant, type SceneView } from '@/relief/scenario'
 import { useFlyKeys } from '@/relief/useFlyKeys'
 import { STRATA_COLORS } from '@/map/plants/strataColors'
 import {
@@ -58,7 +58,7 @@ import { SceneChips, type SceneChip } from '@/relief/panel/SceneChips'
 import { PlayFoot, SunTab } from '@/relief/panel/SunTab'
 import { ViewTab, heightsLabel, type ViewState } from '@/relief/panel/ViewTab'
 import type { FigureKind } from '@/relief/figures'
-import type { EntitlementsData, MapData, MapFeature } from '@/types'
+import type { EntitlementsData, MapData, MapFeature, SharedProps } from '@/types'
 import type { LandcoverClassData, ReliefOverview, SoilModel, TerrainGridData } from '@/types/relief'
 import { cameraFlash } from '@/map/presentation/flash'
 import { PresentationBar } from '@/map/presentation/PresentationBar'
@@ -69,6 +69,16 @@ import { localeTag } from '@/lib/locale'
 import { modeForStage, type DesignMode } from '@/map/time/mode'
 import type { StudioHandle, StudioRequest } from '@/relief/elements/ElementStudio'
 import { surfaceToOpen } from '@/relief/elements/surfaces'
+import { isLooking, lookAtPoint } from '@/collab/presence/look'
+import { peopleOf, usePresence } from '@/collab/presence/presence'
+import { useLiveFeatures } from '@/map/drawing/liveFeatures'
+import { canBePlanned } from '@/map/scenario'
+import { compareStore, pickCompared, useCompared } from '@/map/variants/compare'
+import { initVariants, setVariants, shownVariantId, showVariant, useShownVariant, useVariants } from '@/map/variants/store'
+import type { MapVariant } from '@/map/variants/variants'
+import { LiveQueue } from '@/relief/liveQueue'
+import { ReliefPresence } from '@/relief/ReliefPresence'
+import { VariantRow } from '@/relief/VariantRow'
 import { keepViewForReload, readReloadView } from '@/lib/reloadView'
 
 // The element library and the sheets weigh as much as the editor: fetched on the first use.
@@ -78,7 +88,9 @@ type Props = {
   map: MapData
   terrain: TerrainGridData | null
   overview: ReliefOverview
+  /** The map's elements, those of every variant. */
   features: MapFeature[]
+  variants: MapVariant[]
   growingPlants: GrowingPlantsData
   timezone: string
   location: [number, number] | null
@@ -198,7 +210,7 @@ function isCompact() {
   return typeof window !== 'undefined' && window.matchMedia('(max-width: 640px)').matches
 }
 
-function ReliefViewer({ map, terrain, features, growingPlants, timezone, location, landcoverClasses, soilModel, buildingsUrl, roadsUrl, mapEntitlements, canEdit, aerialViews }: Props & { terrain: TerrainGridData }) {
+function ReliefViewer({ map, terrain, features, variants, growingPlants, timezone, location, landcoverClasses, soilModel, buildingsUrl, roadsUrl, mapEntitlements, canEdit, aerialViews }: Props & { terrain: TerrainGridData }) {
   const container = useRef<HTMLDivElement>(null)
   const controller = useRef<ReliefController | null>(null)
   const [loading, setLoading] = useState<LoadingStep | 'failed' | 'webgl'>('download')
@@ -246,7 +258,17 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
     setElements(list)
   }, [])
   // The land today or the project: the 3D shows one at a time, as the plan does.
-  const projectOn = useMemo(() => hasProject(elements as unknown as OverlayFeature[]), [elements])
+  // The project has variants (map/variants): the one looked at is the same as on the map.
+  useLayoutEffect(() => {
+    initVariants(map.id, variants)
+    setVariants(variants)
+  }, [map.id, variants])
+  const variantId = useShownVariant()?.id ?? null
+  const hasVariants = useVariants((s) => s.variants.length > 0)
+  const comparing = useCompared() != null
+  const projectOn = useMemo(() => hasVariants || hasProject(elements as unknown as OverlayFeature[]), [elements, hasVariants])
+  /** The variant standing in the 3D now. */
+  const drawnVariant = useRef<number | null>(null)
   const [sceneView, setSceneView] = useState<SceneView>(() => (
     typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('variante') === 'existant' ? 'existing' : 'project'
   ))
@@ -255,7 +277,8 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
   /** The elements the 3D shows in the view chosen (all of them while nothing is in project). */
   const shownOf = useCallback((list: readonly MapFeature[]): OverlayFeature[] => {
     const all = list as unknown as OverlayFeature[]
-    return hasProject(all) ? featuresOf(all, sceneViewRef.current) : [...all]
+    const own = ofVariant(all, shownVariantId())
+    return hasProject(all) ? featuresOf(own, sceneViewRef.current) : own
   }, [])
   // « Tracer l'eau »: the tool in hand, the sketch under the cursor, the work just traced.
   const [waterKind, setWaterKind] = useState<WaterToolKind | null>(null)
@@ -303,12 +326,13 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
   // ---- Any element of the library, drawn and set here (relief/elements).
   const [studioRequest, setStudioRequest] = useState<StudioRequest>(null)
   // Once opened it stays: « Annuler » remembers what was done in this view.
-  const [studioOn, setStudioOn] = useState(false)
+  const [studioOn, setStudioOn] = useState(() => compareStore.get().other != null)
   const [studioBusy, setStudioBusy] = useState(false)
   const studio = useRef<StudioHandle | null>(null)
   const reshaping = useRef(false)
   // What one draws while nothing is « En projet » yet: as on the map, the step of the journey says.
   const [drawMode, setDrawMode] = useState<DesignMode>(() => modeForStage(map.stage))
+  const drawnMode: DesignMode = projectOn ? (sceneView === 'existing' ? 'existing' : 'project') : drawMode
   /** Surfaces around the point touched: their sheets are one click away on its card. */
   const [around, setAround] = useState<number[]>([])
 
@@ -367,6 +391,33 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
     // A plant taken back leaves the 3D at once, without waiting for the server's list.
     if (!heldScene.current) growPlants(growingPlants)
   }
+
+  // ---- What teammates change shows here at once, or as soon as the tool in hand is put down.
+  const userId = usePage<SharedProps>().props.currentUser?.id ?? null
+  const news = useRef(new LiveQueue<MapFeature>())
+  const inHand = () => !!studio.current?.holding() || !!controller.current?.waterKind || saving.current || heldScene.current != null
+  const showNews = useRef(() => {})
+  showNews.current = () => {
+    if (!news.current.size || inHand()) return
+    const { changed, gone } = news.current.take(featureList.current)
+    if (gone.length) removeElements(gone)
+    if (!changed.length) return
+    // Someone started a variant: its name comes with its first element.
+    const known = new Set(variants.map((v) => v.id))
+    if (changed.some((f) => f.properties.variant_id != null && !known.has(f.properties.variant_id))) router.reload({ only: ['variants'] })
+    upsertElements(changed)
+  }
+  useLiveFeatures(map.id, userId, {
+    features: elements,
+    selectedId: studioRequest?.step === 'sheet' ? studioRequest.id : null,
+    upsertFeatures: (list) => { news.current.changed(list); showNews.current() },
+    removeFeatures: (ids) => { news.current.gone(ids); showNews.current() },
+    notify: (message) => toast(message),
+  })
+  useEffect(() => {
+    const timer = window.setInterval(() => showNews.current(), 500)
+    return () => window.clearInterval(timer)
+  }, [])
 
   /** Several elements saved one after the other: the 3D is redrawn once, after the last. */
   const heldScene = useRef<MapFeature[] | null>(null)
@@ -560,6 +611,7 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
     if (!container.current) return
     // The 3D opens on the drone view the plan shows (« Couches »), a new one first.
     aerialStore.init(map.id, aerialViews)
+    drawnVariant.current = shownVariantId()
     const instance = new ReliefController({
       container: container.current,
       terrain,
@@ -1001,6 +1053,12 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
       return
     }
     if (!start || Math.hypot(event.clientX - start[0], event.clientY - start[1]) > 5) return
+    // « Regarde ici »: the click shows this spot to the others.
+    if (isLooking()) {
+      const spot = controller.current?.groundPoint(event)
+      if (spot) lookAtPoint([spot.lng, spot.lat])
+      return
+    }
     if (studio.current?.drawing()) {
       studio.current.click(event)
       return
@@ -1029,6 +1087,12 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
       controller.current.placeWalker(event)
       setProbe(null)
       setPlantInfo(null)
+      return
+    }
+    // The variant laid over the one shown: what one picks on it goes to its card.
+    const theirs = comparing && !walking ? controller.current?.comparedAt(event) ?? null : null
+    if (theirs != null) {
+      pickCompared(theirs)
       return
     }
     // Shift+click picks several, as on the map.
@@ -1144,13 +1208,14 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
     if (!c) return
     setWaterSaving(true)
     const { layer, properties } = WORKS[work.kind]
+    const planned = drawnMode === 'project' && canBePlanned(layer, work.kind)
     try {
       const saved = await api<MapFeature & { rainCheck?: { taskId: number; title: string } | null }>(`/maps/${map.id}/features`, {
         method: 'POST',
         body: {
           feature: {
-            layer, kind: work.kind, geometry: work.geometry,
-            properties: { ...properties, ...(work.level != null ? { contour_level_m: Math.round(work.level * 100) / 100 } : {}), traced_in: '3d' },
+            layer, kind: work.kind, geometry: work.geometry, ...(planned && variantId != null ? { variant_id: variantId } : {}),
+            properties: { ...properties, ...(planned ? { planned: true } : {}), ...(work.level != null ? { contour_level_m: Math.round(work.level * 100) / 100 } : {}), traced_in: '3d' },
           },
         },
       })
@@ -1285,17 +1350,37 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
   const shownDrone = view?.base === 'drone' ? aerialViews.find((v) => v.id === view.droneViewId) : null
   const droneCredit = shownDrone ? shownDrone.attribution || t('drone.attribution_default') : null
 
+  /** Other elements and plants stand in the 3D: another variant, the land today. */
+  function redrawScene() {
+    const c = controller.current
+    if (!c) return
+    c.setFeatures(shownOf(featureList.current))
+    growPlants(growingPlants)
+    setDesignCount(c.designs.length + c.strips.length + c.tanks.length)
+    setPlantInfo(null)
+  }
+
+  // Another variant chosen (here, in its panel, by the sheet of an element): the 3D shows it.
+  useEffect(() => {
+    if (!ready || drawnVariant.current === variantId) return
+    drawnVariant.current = variantId
+    redrawScene()
+    const here = new Set(shownOf(featureList.current).map((f) => (f.properties as { id?: number } | null)?.id))
+    setStudioRequest((current) => {
+      if (current?.step === 'sheet' && !here.has(current.id)) return null
+      if (current?.step === 'group') return { ...current, ids: current.ids.filter((id) => here.has(id)) }
+      return current
+    })
+    // The functions read refs and the plants of this render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [variantId, ready])
+
   // The land today or the project: its elements and plants take the place of the others.
   function chooseSceneView(next: SceneView) {
     setSceneView(next)
     sceneViewRef.current = next
-    const c = controller.current
-    if (!c || !ready) return
-    const shown = shownOf(featureList.current)
-    c.setFeatures(shown)
-    c.setGrowingPlants(grownIn(growingPlants, shown))
-    setPlantCount(c.plants.length)
-    setPlantInfo(null)
+    if (!ready) return
+    redrawScene()
     // A reload keeps what is being looked at.
     const query = new URLSearchParams(window.location.search)
     if (next === 'existing') query.set('variante', 'existant')
@@ -1308,6 +1393,7 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
     const c = controller.current
     if (!c) return
     if (projectOn && (relief.existing ? 'existing' : 'project') !== sceneViewRef.current) chooseSceneView(relief.existing ? 'existing' : 'project')
+    if (hasVariants) showVariant(variants.some((v) => v.id === relief.variantId) ? relief.variantId ?? null : null)
     const patch: Partial<ViewState> = {}
     if (relief.base === 'drone') {
       // A view removed since the step was captured: the newest, else the aerial photo.
@@ -1344,7 +1430,7 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
       router.visit(`/maps/${map.id}`)
       return
     }
-    applyRelief(step.view.relief)
+    applyRelief({ ...step.view.relief, variantId: step.view.relief.variantId ?? step.view.variantId })
     markApplied()
     // The request is what counts; the setters read the latest state.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1358,6 +1444,7 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
     if (nightOn) relief.night = Math.round(coldNight * NIGHT_STEPS) / NIGHT_STEPS
     if (plantCount > 0) relief.year = Math.round(growth.target)
     if (projectOn && sceneView === 'existing') relief.existing = true
+    if (variantId != null) relief.variantId = variantId
     if (view.xray) relief.xray = true
     return relief
   }
@@ -1419,7 +1506,7 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
   const live = { view: false, rain: phase !== 'idle', sun: sun.mode !== 'off', night: nightOn }
   const seasonName = t(`relief_panel.in_season.${season.season}`)
   const plantsAt = t('relief_panel.plants.at', { year: growth.target, season: seasonName })
-  const drawn = useMemo(() => kindsDrawn(shownOf(elements), NOT_DRAWN), [elements, sceneView, shownOf]) // eslint-disable-line react-hooks/exhaustive-deps
+  const drawn = useMemo(() => kindsDrawn(shownOf(elements), NOT_DRAWN), [elements, sceneView, variantId, shownOf]) // eslint-disable-line react-hooks/exhaustive-deps
   const arc = useMemo(() => {
     const c = controller.current
     return ready && c ? sunPath(c.sunDayStart(sun.date), c.location, sunWindow) : null
@@ -1470,6 +1557,13 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
       solid className="w-full" label={t('relief.page.view.scenario')} value={sceneView === 'existing' ? 'existing' : 'project'} onChange={chooseSceneView}
       options={(['existing', 'project'] as const).map((value) => ({ value, label: t(`relief.page.view.scenario_${value}`) }))}
     />
+  ) : null
+
+  const variantRow = projectOn && sceneView !== 'existing' && !presenting && ready ? (
+    <VariantRow canEdit={canEdit} onManage={() => {
+      askStudio({ step: 'variants' })
+      if (window.matchMedia('(max-width: 1099px)').matches) setPanelOpen(false)
+    }} />
   ) : null
 
   let content: ReactNode = <p className="py-2 text-sm text-loam-600">{loadingLabel}</p>
@@ -1526,7 +1620,7 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
 
   // A new object each time what stands in the 3D changes: the names are read again.
   const namesYear = Math.round(growth.shown)
-  const namesVersion = useMemo(() => ({ elements, growingPlants, namesYear, sceneView, plantsView, heights: view?.exaggeration }), [elements, growingPlants, namesYear, sceneView, plantsView, view?.exaggeration])
+  const namesVersion = useMemo(() => ({ elements, growingPlants, namesYear, sceneView, variantId, plantsView, heights: view?.exaggeration }), [elements, growingPlants, namesYear, sceneView, variantId, plantsView, view?.exaggeration])
 
   function chooseNames(on: boolean) {
     setNamesOn(on)
@@ -1543,7 +1637,7 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
   }
 
   const shell: PanelShellProps = {
-    mapId: map.id, mapName: map.name, tab, onTab: openTab, open: panelOpen, onOpen: setPanelOpen, live, scenario, touch, foot, children: content,
+    mapId: map.id, mapName: map.name, tab, onTab: openTab, open: panelOpen, onOpen: setPanelOpen, live, scenario, variants: variantRow, touch, foot, children: content,
     sources: (
       <>
         {sourcesLabel && <p>{t('relief.page.sources', { sources: sourcesLabel })}</p>}
@@ -1553,6 +1647,7 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
     ),
   }
   const inScene = walking || niva.mode === 'driving'
+  const withOthers = peopleOf(usePresence().peers, 'relief').length > 0
   const sheetOpen = !!studioRequest && !studioBusy
   const waterOpen = !!(waterKind || waterResult)
   const barShown = plantCount > 0 && plantsView.on && niva.mode !== 'driving'
@@ -1584,6 +1679,13 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
         onPointerMove={onPointerMove}
       />
 
+      {ready && (
+        <ReliefPresence
+          mapId={map.id} controller={controller} scene={container} version={namesVersion} hidden={presenting}
+          selectedId={studioRequest?.step === 'sheet' ? studioRequest.id : null} nameOf={(id) => nameOf(id)?.text ?? null}
+          className="absolute left-2 top-26 z-20 rounded-full bg-paper px-2 py-1 shadow-md ring-1 ring-loam-200 empty:hidden sm:left-(--scene-left) sm:top-3"
+        />
+      )}
       {ready && namesOn && <NamesLayer controller={controller} nameOf={nameOf} version={namesVersion} />}
 
       {loadingLabel && (
@@ -1677,8 +1779,10 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
             upsert={upsertElements}
             remove={removeElements}
             replace={(list) => elementsChanged(list, list)}
-            mode={projectOn ? (sceneView === 'existing' ? 'existing' : 'project') : drawMode}
-            setMode={(next) => { setDrawMode(next); chooseSceneView(next) }}
+            mode={drawnMode}
+            setMode={(next) => { if (next !== drawnMode) { setDrawMode(next); chooseSceneView(next) } }}
+            growing={growingPlants}
+            onFifteenYears={() => growth.set(Math.min(GROWTH_YEARS, Math.round(plantToday) + 15))}
             request={studioRequest}
             onRequest={askStudio}
             onDrawing={putToolsDown}
@@ -1825,7 +1929,7 @@ function ReliefViewer({ map, terrain, features, growingPlants, timezone, locatio
       {ready && !presenting && (
         <SceneChips chips={chips} className={clsx(
           'left-2 right-24 sm:left-(--scene-left) sm:right-(--scene-right) sm:justify-center',
-          presentationStep ? 'top-34 sm:top-16' : 'top-26 sm:top-3',
+          presentationStep ? 'top-34 sm:top-16' : withOthers ? 'top-39 sm:top-3 sm:pl-60' : 'top-26 sm:top-3',
           studioBusy && 'sm:top-auto sm:bottom-40',
         )} />
       )}

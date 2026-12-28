@@ -10,6 +10,7 @@ In een videogesprek, op het terrein met een collega op kantoor, of met twee aan 
 ## Wat live binnenkomt
 
 - **Op de kaart**: elke zone, haag, poel of plant die getekend, verplaatst of verwijderd wordt. Passen jullie hetzelfde element op hetzelfde moment aan (de een hernoemt het, de ander schrijft notities), dan blijven beide wijzigingen staan; hebben jullie precies hetzelfde aangeraakt, dan wint jouw waarde en zegt een bericht je dat. Het veld waarin je typt, wordt nooit door dat van de ander vervangen.
+- **In de 3D-weergave**: dezelfde wijzigingen, getekend op het reliëf. Terwijl je tekent of een groep verplaatst, wachten ze tot je klaar bent.
 - **Foto's en video's**: een foto die op het terrein met de telefoon genomen wordt, verschijnt op de kaart en in *Foto's*, met een berichtje « Er is net 1 nieuwe foto binnengekomen ».
 - **Documenten**: een document dat toegevoegd, hernoemd of verwijderd wordt.
 - **Plantenlijst**: een soort die toegevoegd wordt, haar rol, haar etage, of een plant die op de kaart gezet wordt.
@@ -30,6 +31,7 @@ Valt de live-verbinding meer dan een paar seconden weg, dan verschijnt bovenaan 
 Bovenaan de kaart, meteen na de naam van de kaart en het menu **Kaart**, en bovenaan elke weergave van het project (*Plantenlijst*, *Foto's*…): een rondje per aanwezige persoon, omringd met zijn of haar kleur. Ga erover om te zien waar die persoon is; een bleker rondje betekent dat ze op een andere weergave is.
 
 - Op de kaart is **het element dat ze geselecteerd heeft** omringd met haar kleur, met haar voornaam: zo pas je niet tegelijk dezelfde haag aan.
+- In de 3D-weergave gebeurt hetzelfde op het reliëf, ook als de ander op de kaart zit.
 - Op het palet staat haar gezicht in de marge, **ter hoogte van de soort die ze geopend heeft**.
 - Op de taken staat haar gezicht in de marge, **ter hoogte van de taak die ze geopend heeft**.
 - Op de projectfiche staat haar gezicht **naast de sectie waar ze is**.
@@ -44,8 +46,8 @@ In de **telefoonapp** staan de gezichten van wie op de kaart is bovenaan, naast 
 
 Klik op iemands rondje:
 
-- **Volg zijn of haar weergave**: jouw kaart verschuift en zoomt mee. Geen « wacht, waar zit je? » meer. Zodra je de kaart zelf verschuift, of op **Stoppen** klikt, neem je het weer over.
-- **Toon de cursor**: haar pijl en voornaam verschijnen op jouw kaart, handig om te tonen « hier, langs het pad ». Een tweede klik verbergt hem.
+- **Volg zijn of haar weergave**: jouw kaart verschuift en zoomt mee. Geen « wacht, waar zit je? » meer. Zodra je de kaart zelf verschuift, of op **Stoppen** klikt, neem je het weer over. In de 3D-weergave volgt jouw camera de hare.
+- **Toon de cursor**: haar pijl en voornaam verschijnen op jouw kaart of reliëf, handig om te tonen « hier, langs het pad ». Een tweede klik verbergt hem.
 - Is ze op een andere weergave: **Ga mee** brengt je erheen.
 - **Meevolgen**, vanaf elke weergave: je gaat mee waar ze heen gaat (palet, taken, projectfiche…) en ziet openen wat zij opent, dezelfde taak, soort, sectie of hetzelfde tabblad. Handig in een videogesprek, zonder scherm te delen. Herlaadt haar pagina, dan blijf je haar volgen. Zodra je zelf naar een andere weergave gaat, of op **Stoppen** klikt, neem je het weer over.
 
@@ -57,7 +59,7 @@ Kom je terug op een kaart waaraan anderen gewerkt hebben, dan vertelt een kaartj
 
 ## Kijk hier
 
-In een videogesprek hoef je niet meer « linksboven, naast de poel » te beschrijven: klik op de **hand** naast de gezichten, en dan op de plek op de kaart of de regel (een taak, een soort…) die je wilt tonen. Bij de anderen pulseert die plek een paar seconden met je voornaam. Zitten ze op een andere weergave, dan stelt een bericht hun **Ga erheen** voor. Esc annuleert.
+In een videogesprek hoef je niet meer « linksboven, naast de poel » te beschrijven: klik op de **hand** naast de gezichten, en dan op de plek op de kaart, op het 3D-reliëf of op de regel (een taak, een soort…) die je wilt tonen. Bij de anderen pulseert die plek een paar seconden met je voornaam. Zitten ze op een andere weergave, dan stelt een bericht hun **Ga erheen** voor. Esc annuleert.
 
 ## Een idee voor het volgende terreinbezoek
 

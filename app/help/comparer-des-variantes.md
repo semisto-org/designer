@@ -23,9 +23,11 @@ En **Projet**, le sélecteur en haut à gauche de la carte (en bas sur un télé
 
 Deux idées se séparent souvent quand les arbres ont grandi : **Voir à 15 ans** montre chaque variante avec ses couronnes adultes et leur ombre.
 
+La [vue 3D](/help/la-vue-3d-du-terrain) montre la même variante que la carte, avec le même choix sous **Le projet** : tu passes d'une idée à l'autre sur le relief, tu poses l'une sur l'autre et tu dessines dans celle que tu regardes.
+
 ## Retenir une variante
 
-Une seule variante est **retenue** (★). C'est elle que comptent la palette, la liste de plants, l'offre, la mise en œuvre, la vue 3D et la carte publique. Les autres restent sur la carte, pour les regarder, les imprimer et les présenter. Change d'avis quand tu veux : **Retenir** dans le panneau.
+Une seule variante est **retenue** (★). C'est elle que comptent la palette, la liste de plants, l'offre, la mise en œuvre et la carte publique. Les autres restent sur la carte, pour les regarder, les imprimer et les présenter. Change d'avis quand tu veux : **Retenir** dans le panneau.
 
 Avant de retenir, va sur place : quelques piquets, une ficelle pour le contour de la mare, et tu sens laquelle tient debout.
 

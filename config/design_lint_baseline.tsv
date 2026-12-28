@@ -350,7 +350,7 @@ bare-button	2	app/frontend/pages/maps/project.tsx
 small-text	2	app/frontend/pages/maps/project.tsx
 bare-button	1	app/frontend/pages/maps/reliefs/show.tsx
 hex-color	1	app/frontend/pages/maps/reliefs/show.tsx
-small-text	2	app/frontend/pages/maps/reliefs/show.tsx
+small-text	1	app/frontend/pages/maps/reliefs/show.tsx
 bare-button	1	app/frontend/pages/maps/show.tsx
 bare-button	7	app/frontend/pages/maps/tasks/index.tsx
 native-confirm	2	app/frontend/pages/maps/tasks/index.tsx

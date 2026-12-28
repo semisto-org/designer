@@ -6,7 +6,7 @@ import type { FeatureCollection, Geometry } from 'geojson'
  * `variant_id`) or to exactly one; what is on the ground belongs to none.
  * The map shows one variant at a time: the common project and that
  * variant's own elements. One variant is retained: the one the palette,
- * quantities, offer, implementation plan, 3D and public map count.
+ * quantities, offer, implementation plan and public map count.
  */
 export type MapVariant = {
   id: number
@@ -57,17 +57,20 @@ export function ownCounts(features: { properties: { variant_id?: unknown; status
   return counts
 }
 
-/** The elements of `other` alone (its own, not the common project already on show), for the map layers. */
+/** The elements of `other` alone: its own, not the common project already on show. */
+export function comparedOf<F extends { properties: { variant_id?: unknown; status?: unknown } }>(features: readonly F[], other: number): F[] {
+  return features.filter((f) => variantOf(f.properties) === other && f.properties.status !== 'rejected')
+}
+
+/** The same, for the map layers. */
 export function comparedCollection(features: { geometry: Geometry; properties: { id: number; layer: string; kind?: string; variant_id?: unknown; status?: unknown } }[], other: number): FeatureCollection<Geometry> {
   return {
     type: 'FeatureCollection',
-    features: features
-      .filter((f) => variantOf(f.properties) === other && f.properties.status !== 'rejected')
-      .map((f) => ({
-        type: 'Feature',
-        id: f.properties.id,
-        geometry: f.geometry,
-        properties: { id: f.properties.id, layer: f.properties.layer, state: 'same', stroke: f.properties.kind === 'sketch' || undefined },
-      })),
+    features: comparedOf(features, other).map((f) => ({
+      type: 'Feature',
+      id: f.properties.id,
+      geometry: f.geometry,
+      properties: { id: f.properties.id, layer: f.properties.layer, state: 'same', stroke: f.properties.kind === 'sketch' || undefined },
+    })),
   }
 }

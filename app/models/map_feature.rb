@@ -64,7 +64,7 @@ class MapFeature < ApplicationRecord
   scope :active, -> { where(status: "active") }
   # What the design counts: the common project and the retained variant's,
   # with everything on the ground (MapVariant). Elements of the other
-  # variants are left out of the palette, quantities, offer, plan, 3D and
+  # variants are left out of the palette, quantities, offer, plan and
   # public map.
   scope :in_design, -> { where(variant_id: nil).or(where(variant_id: MapVariant.retained.select(:id))) }
   # The same, for raw SQL on map_features (alias given: in_design_sql("f")).

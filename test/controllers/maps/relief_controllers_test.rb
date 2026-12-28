@@ -262,6 +262,23 @@ class Maps::ReliefControllersTest < ActionDispatch::IntegrationTest
     assert_equal [ true ], plants.map { |p| p["draft"] }
   end
 
+  test "the relief page brings every variant, with what each one has of its own" do
+    one, two = %w[Un Deux].map { @map.variants.create!(name: _1) }
+    trees = [ one, two ].map.with_index do |variant, i|
+      @map.features.create!(layer: "plants", kind: "plant", geometry: point(lng: 4.9001 + i * 0.0001, lat: 50.3401), variant:,
+                            properties: { "species_id" => plant_species(:apple).id, "planned" => true })
+    end
+    @map.features.create!(layer: "structures", kind: "bench", geometry: point(lng: 4.9004, lat: 50.3401), status: "rejected", variant: two)
+    sign_in_as users(:alice)
+    get map_relief_path(@map), headers: inertia_headers
+    props = response.parsed_body["props"]
+    assert_equal [ [ "Un", true ], [ "Deux", false ] ], props["variants"].map { _1.values_at("name", "retained") }
+    assert_equal trees.to_h { [ _1.id, _1.variant_id ] },
+                 props["features"].select { _1.dig("properties", "kind") == "plant" }.to_h { [ _1.dig("properties", "id"), _1.dig("properties", "variant_id") ] }
+    assert_equal trees.map(&:id).sort, props.dig("growingPlants", "plants").pluck("id").sort
+    assert(props["features"].none? { _1.dig("properties", "status") == "rejected" })
+  end
+
   test "the relief page and its files once imported" do
     stub_spw
     terrain = @map.create_terrain!

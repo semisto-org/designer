@@ -19,6 +19,7 @@ import { CANOPY_MAX, CANOPY_RAMP, FROST_RAMP, HYPSOMETRY, SUN_RAMP, WETNESS_RAMP
 import { applyDesigns, downsampleCrest, downsampleDesigned, heightAt, pointsAlong, ringCells, spillSurface, type Design, type Footprint, type GridPoint } from './design.ts'
 import { COMPACT_DETAIL_BUDGET, DETAIL_BUDGET, fineAt, refineGround, type FineGround } from './detail.ts'
 import { polygonMask, toGrid, toLngLat, type GridMeta } from './grid.ts'
+import { arrived, distanceAt, towards, zoomAt, type SharedView } from './sharedView.ts'
 import { crownShadow, noonSun, plantFit, type PlantFit, type PlantNeeds } from './plantFit.ts'
 import { coldAirField, coldLayer, type ColdAirField } from './coldAir.ts'
 import { analyzeDrainage, decodeGrid, downsample, RainSimulation, type Drainage } from './hydro.ts'
@@ -523,6 +524,7 @@ export class ReliefController {
     this.replaySun()
     // The rings of a group follow the crowns.
     if (this.group) this.drawGroup()
+    this.redrawOutlines()
   }
 
   setPlantsOn(on: boolean) {
@@ -706,6 +708,7 @@ export class ReliefController {
     }
     this.replaySun()
     if (this.group) this.drawGroup()
+    this.redrawOutlines()
   }
 
   // ---- Placing or moving a plant in 3D ---------------------------------------------
@@ -1109,6 +1112,7 @@ export class ReliefController {
     if (this.view.surfaceOn) this.applySurfaceHeights()
     this.dayHours = null
     if (this.sun.mode !== 'off') void this.renderSun()
+    this.redrawOutlines()
   }
 
   setBuildings(on: boolean) {
@@ -1597,6 +1601,39 @@ export class ReliefController {
     if (this.walkMode !== 'off') this.stopWalk()
     this.scene?.setCameraView(position, target)
   }
+  /** The view, in the map's terms, for whoever follows it; null on foot or at the wheel. */
+  sharedView(): SharedView | null {
+    const pose = this.walkMode === 'off' && !this.niva ? this.scene?.pose() : null
+    if (!pose) return null
+    const center = toLngLat(this.meta, pose)
+    return { center, zoom: zoomAt(pose.distance, center[1]), bearing: pose.bearing, pitch: pose.pitch }
+  }
+
+  /** One frame of the way to someone else's view; true once there. */
+  followView(view: SharedView, share: number): boolean {
+    const from = this.scene?.pose()
+    if (!from) return true
+    const to = { ...toGrid(this.meta, view.center), distance: distanceAt(view.zoom, view.center[1]), bearing: view.bearing, pitch: view.pitch }
+    const there = arrived(from, to)
+    this.scene?.setPose(there ? to : towards(from, to, share))
+    return there
+  }
+
+  /** Slides the view to a place, keeping its side and its distance (closer when it was far). */
+  showSpot([lng, lat]: [number, number]) {
+    const pose = this.scene?.pose()
+    if (!pose) return
+    if (this.walkMode !== 'off') this.stopWalk()
+    this.scene?.setPose({ ...pose, ...toGrid(this.meta, [lng, lat]), distance: Math.min(pose.distance, 60) })
+  }
+
+  /** A place on the ground, as `nameOnScreen` wants it; null off the terrain. */
+  spotOf([lng, lat]: [number, number]): { x: number; y: number; altitude: number } | null {
+    const at = toGrid(this.meta, [lng, lat])
+    if (at.x < 0 || at.y < 0 || at.x > (this.meta.cols - 1) * this.cell || at.y > (this.meta.rows - 1) * this.cell) return null
+    return { ...at, altitude: this.heightAt(at) }
+  }
+
   /** Camera heading in radians clockwise from north, or null before the scene loads. */
   heading(): number | null { return this.scene ? this.scene.heading() : null }
 
@@ -2638,6 +2675,82 @@ export class ReliefController {
     }))
   }
 
+  // ---- What stays drawn on the ground beside the tool in hand --------------------------
+
+  /** Another variant laid over the one shown: its own elements, and its plants by their crowns. */
+  private compared: { features: OverlayFeature[]; crowns: Map<number, ScenePlant>; color: string } | null = null
+  /** What each teammate selected, in their colour. */
+  private selected: Array<{ client: string; id: number; color: string }> = []
+
+  setCompared(features: OverlayFeature[] | null, growing: GrowingPlantsData | null, color: string) {
+    const crowns = new Map<number, ScenePlant>()
+    if (features && growing) for (const plant of scenePlants(this.meta, growing)) if (plant.plant != null) crowns.set(growing.plants[plant.plant].id, plant)
+    this.compared = features && { features, crowns, color }
+    this.drawCompared()
+  }
+
+  private comparedLines(): Array<{ id: number; closed: boolean; line: XY[] }> {
+    return (this.compared?.features ?? []).flatMap((feature) => {
+      const id = (feature.properties as { id?: number } | null)?.id
+      if (id == null || !feature.geometry) return []
+      const plant = this.compared?.crowns.get(id)
+      const spread = plant && sizeAt(plant, this.plantYear - plant.start)?.spread
+      return linesOf(feature.geometry, (p) => toGrid(this.meta, p)).map((line) => (
+        line.length === 1 ? { id, closed: true, line: circle(line[0], Math.max(0.8, (spread ?? 0) / 2), 20) } : { id, closed: !!feature.geometry?.type.endsWith('Polygon'), line }
+      ))
+    })
+  }
+
+  private onGround(line: XY[]) {
+    return densified(line, Math.max(1, this.cell)).map((p) => ({ x: p.x, z: p.y, y: this.heightAt(p) }))
+  }
+
+  private drawCompared() {
+    this.scene?.setOutlines('compared', this.compared && { lines: this.comparedLines().map(({ line }) => this.onGround(line)), color: this.compared.color, width: 3.5 })
+  }
+
+  /** The element of the variant laid over, under the pointer: the smallest one around it, or a line close by. */
+  comparedAt(event: { clientX: number; clientY: number; pointerType?: string }): number | null {
+    const point = this.compared && this.groundPoint(event)
+    if (!point) return null
+    const reach = this.reachFrom(event)
+    const within = event.pointerType === 'touch' ? TOUCH_GRAB_PX : GRAB_PX
+    const hits = this.comparedLines().flatMap(({ id, closed, line }) => {
+      if (reach(closestOnLine(point, line)) <= within) return [{ id, area: 0 }]
+      return closed && inside(point, line) ? [{ id, area: measured('polygon', line).areaM2 ?? 0 }] : []
+    })
+    return hits.sort((a, b) => a.area - b.area)[0]?.id ?? null
+  }
+
+  setSelected(selected: Array<{ client: string; id: number; color: string }>) {
+    const gone = this.selected.filter((s) => !selected.some((n) => n.client === s.client))
+    this.selected = selected
+    for (const { client } of gone) this.scene?.setOutlines(`selected:${client}`, null)
+    this.drawSelected()
+  }
+
+  private drawSelected() {
+    for (const { client, id, color } of this.selected) {
+      const feature = this.options.features.find((f) => (f.properties as { id?: number } | null)?.id === id)
+      const lines = feature?.geometry ? linesOf(feature.geometry, (p) => toGrid(this.meta, p)) : []
+      this.scene?.setOutlines(`selected:${client}`, {
+        lines: lines.map((line) => this.onGround(line.length === 1 ? circle(line[0], Math.max(1.2, this.crownOf(id) / 2), 24) : line)), color, width: 4.5, opacity: 0.95,
+      })
+    }
+  }
+
+  /** The ground, the plants or their year changed: what is drawn on it follows. */
+  private redrawOutlines() {
+    if (this.compared) this.drawCompared()
+    if (this.selected.length) this.drawSelected()
+  }
+
+  /** Where a teammate's name stands: over what they selected, null when it is not shown here. */
+  selectedSpot(id: number): { x: number; y: number; altitude: number } | null {
+    const feature = this.options.features.find((f) => (f.properties as { id?: number } | null)?.id === id)
+    return (feature && this.anchorOf(feature)) ?? null
+  }
+
   // ---- Names over the relief ---------------------------------------------------------
 
   /** Where the name of each element shown stands: over a crown, a roof, the middle of a line or a surface. */
@@ -2645,19 +2758,24 @@ export class ReliefController {
     if (!this.scene) return []
     return this.options.features.flatMap((feature) => {
       const id = arrangeable(feature)
-      const line = id != null && feature.geometry ? linesOf(feature.geometry, (p) => toGrid(this.meta, p))[0] : null
-      if (id == null || !line?.length) return []
-      const closed = feature.geometry?.type.endsWith('Polygon')
-      const at = closed ? middleOf(line.slice(0, -1)) : line[Math.floor(line.length / 2)]
-      const plant = this.plantsView.on ? this.plantOfFeature(id)?.plant : null
-      const size = plant && sizeAt(plant, this.plantYear - plant.start)
-      // Not planted yet, or already gone, at the year shown.
-      if (plant && !size) return []
-      const properties = feature.properties as { kind?: string; height_m?: unknown } | null
-      if (properties?.kind === 'plant' && !plant) return []
-      const tall = size?.height ?? (Number(properties?.height_m) || 0)
-      return [{ id, x: at.x, y: at.y, altitude: this.heightAt(at) + tall + 0.4, crown: size?.spread ?? 0 }]
+      const anchor = id == null ? null : this.anchorOf(feature)
+      return id != null && anchor ? [{ id, ...anchor }] : []
     })
+  }
+
+  private anchorOf(feature: OverlayFeature): { x: number; y: number; altitude: number; crown: number } | null {
+    const properties = feature.properties as { id?: number; kind?: string; height_m?: unknown } | null
+    const line = feature.geometry ? linesOf(feature.geometry, (p) => toGrid(this.meta, p))[0] : null
+    if (properties?.id == null || !line?.length) return null
+    const closed = feature.geometry?.type.endsWith('Polygon')
+    const at = closed ? middleOf(line.slice(0, -1)) : line[Math.floor(line.length / 2)]
+    const plant = this.plantsView.on ? this.plantOfFeature(properties.id)?.plant : null
+    const size = plant && sizeAt(plant, this.plantYear - plant.start)
+    // Not planted yet, or already gone, at the year shown.
+    if (plant && !size) return null
+    if (properties.kind === 'plant' && !plant) return null
+    const tall = size?.height ?? (Number(properties.height_m) || 0)
+    return { x: at.x, y: at.y, altitude: this.heightAt(at) + tall + 0.4, crown: size?.spread ?? 0 }
   }
 
   /** Where a name shows on the page; null behind the eye. */

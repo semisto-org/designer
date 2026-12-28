@@ -6,6 +6,8 @@ fr:
     presence:
       label: "Sur cette carte en ce moment"
       here_on_map: "sur la carte"
+      here_in_3d: "dans la vue 3D"
+      relief: "Vue 3D"
       here_on_phone: "sur son téléphone"
       here_on_view: "sur « %{view} »"
       editing: "a sélectionné « %{name} »"
@@ -29,6 +31,7 @@ fr:
       button: "Regarde ici : montrer un endroit aux autres"
       cancel: "Ne rien montrer"
       hint_map: "Clique sur l’endroit de la carte à montrer aux autres."
+      hint_relief: "Clique sur l’endroit du terrain à montrer aux autres."
       hint_view: "Clique sur la ligne à montrer aux autres (une tâche, une espèce…)."
       here: "%{name} te montre quelque chose : regarde ici."
       elsewhere: "%{name} te montre quelque chose sur « %{view} »."

@@ -10,7 +10,7 @@ import { router } from '@inertiajs/react'
 import clsx from 'clsx'
 import type { Geometry } from 'geojson'
 import type { Map as MapLibreMap } from 'maplibre-gl'
-import { useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref, type RefObject } from 'react'
+import { lazy, Suspense, useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref, type RefObject } from 'react'
 import { confirmAction } from '@/components/ui/confirm'
 import { toast } from '@/components/ui/toast'
 import { api, ApiError } from '@/lib/api'
@@ -30,6 +30,7 @@ import { canBePlanned } from '@/map/scenario'
 import { farEnough } from '@/map/selection/lasso'
 import { toggled } from '@/map/selection/move'
 import type { DesignMode } from '@/map/time/mode'
+import { shownVariantId } from '@/map/variants/store'
 import { timeline as timelineOf } from '@/map/time/moment'
 import type { ReliefController, ShapeState } from '@/relief/controller'
 import type { EntitlementsData, MapData, MapFeature } from '@/types'
@@ -37,28 +38,36 @@ import type { ElementForm, ElementSpec } from '@/types/drawing'
 import type { PaletteItem } from '@/types/plants'
 import { MEASURE_COLOR, isLoop } from '../arrange.ts'
 import type { FigureKind } from '../figures.ts'
+import type { GrowingPlantsData } from '../growth.ts'
 import { AddSheet, type AddPage } from '../panel/AddSheet.tsx'
+import { SideSheet } from '../panel/SideSheet.tsx'
 import type { WaterToolKind } from '../waterTool.ts'
 import { ElementSheet } from './ElementSheet'
 import { GroupCard } from './GroupCard'
 import { MeasureCard, type MeasureMode } from './MeasureCard'
 import { PlantingWatch } from './PlantingWatch'
 import { TraceCard, type Trace } from './TraceCard'
+import CompareLayer from './CompareLayer'
+
+// The map's own « Variantes » panel.
+const VariantsPanel = lazy(() => import('@/map/variants/VariantsPanel'))
 
 /**
  * What the page asks for: « Ajouter » (`page`: straight to the plants, the
  * water or the silhouettes), several elements to arrange together (`lasso`:
- * dragging draws a loop), a measure, or an element's sheet. `now`: the
+ * dragging draws a loop), a measure, the project's variants, or an element's sheet. `now`: the
  * size of the plant clicked, at the year shown. `ground`: a surface was
  * clicked, and the page also knows what the ground is like there.
  */
-export type StudioRequest = { step: 'choose'; page?: AddPage } | { step: 'group'; ids: number[]; lasso: boolean } | { step: 'measure' } | { step: 'sheet'; id: number; now?: string; ground?: boolean } | null
+export type StudioRequest = { step: 'choose'; page?: AddPage } | { step: 'group'; ids: number[]; lasso: boolean } | { step: 'measure' } | { step: 'variants' } | { step: 'sheet'; id: number; now?: string; ground?: boolean } | null
 
 type Pointer = { clientX: number; clientY: number; pointerType: string; isPrimary?: boolean }
 
 /** The page's pointer, while something is drawn or reshaped; each says whether it took the event. */
 export type StudioHandle = {
   drawing: () => boolean
+  /** A shape or a group is in hand or being saved: what teammates change waits. */
+  holding: () => boolean
   click: (event: Pointer) => void
   move: (event: Pointer) => void
   /** True when a point of the shape was taken: the pointer drags it. */
@@ -106,6 +115,10 @@ type Props = {
   /** The silhouette clicks set down; null while none is. */
   figure: FigureKind | null
   onFigure: (kind: FigureKind) => void
+  /** What grows on the map, every variant's. */
+  growing: GrowingPlantsData
+  /** « Voir à 15 ans ». */
+  onFifteenYears: () => void
   /** The land today and the project are chosen elsewhere on the page. */
   modeChosen: boolean
 }
@@ -122,6 +135,8 @@ export default function ElementStudio(props: Props) {
   const traceRef = useRef(trace)
   traceRef.current = trace
   const [saving, setSaving] = useState(false)
+  const savingRef = useRef(saving)
+  savingRef.current = saving
   // Several elements picked together, and the loop being drawn around more of them (px on the page).
   const group = request?.step === 'group' ? request : null
   const groupRef = useRef(group)
@@ -212,6 +227,7 @@ export default function ElementStudio(props: Props) {
     let frame = 0
     return {
       drawing: () => settle.current != null || groupRef.current != null,
+      holding: () => settle.current != null || movingRef.current || savingRef.current,
       click(event) {
         const c = controller.current
         if (groupRef.current) return groupClick(event)
@@ -532,7 +548,9 @@ export default function ElementStudio(props: Props) {
     select: (id) => onRequest(id == null ? null : { step: 'sheet', id }),
     selection: [], setSelection: () => {}, multiSelect: false, setMultiSelect: () => {},
     async createFeature(input: NewFeature) {
-      const created = await api<MapFeature>(base, { method: 'POST', body: { feature: input } })
+      // Drawn in « Le projet » while variants exist: it belongs to the one shown, as on the map.
+      const variant = latest.current.mode === 'project' && input.variant_id === undefined ? shownVariantId() : null
+      const created = await api<MapFeature>(base, { method: 'POST', body: { feature: variant != null ? { ...input, variant_id: variant } : input } })
       const { rainCheck: _task, ...feature } = created as MapFeature & { rainCheck?: unknown }
       props.upsert([feature])
       tracked.create(feature)
@@ -599,14 +617,19 @@ export default function ElementStudio(props: Props) {
     setPointTool: () => {}, finishDraw: finish, undoDrawStep: stepBack, cancelDraw: () => end(null),
     drawing: trace != null, drawingShape: null,
     activePanel: null,
-    // The panels are the map's: « Palette » is a page of « Ajouter » here, the others open there.
-    openPanel: (id) => (id === 'palette' ? onRequest({ step: 'choose', page: 'plants' }) : id && router.visit(`/maps/${map.id}?panel=${id}`)),
+    // The panels are the map's: « Palette » is a page of « Ajouter » here, « Variantes » a sheet, the others open there.
+    openPanel(id) {
+      if (id === 'palette') onRequest({ step: 'choose', page: 'plants' })
+      else if (id === 'variants') onRequest({ step: 'variants' })
+      else if (id) router.visit(`/maps/${map.id}?panel=${id}`)
+      else if (latest.current.request?.step === 'variants') onRequest(null)
+    },
     focusStage: map.stage, focusStep: () => {},
     notify,
     highlight: (geometry) => controller.current?.setHighlight(geometry),
     moment: 'today',
     timeline: timelineOf(features.map((f) => f.properties), today, map.createdAt ?? today),
-    setMoment: () => {},
+    setMoment: (moment) => { if (moment === 'year15') props.onFifteenYears() },
     mode, setMode: props.setMode,
     shade: null, setShade: () => {},
   }
@@ -765,6 +788,12 @@ export default function ElementStudio(props: Props) {
           modeChosen={props.modeChosen}
         />
       )}
+      {!trace && request?.step === 'variants' && (
+        <SideSheet title={t('variants.panel_title')} onClose={() => onRequest(null)} bodyClass="overflow-y-auto">
+          <Suspense fallback={<p className="text-sm text-loam-600">{t('common.loading')}</p>}><VariantsPanel /></Suspense>
+        </SideSheet>
+      )}
+      <CompareLayer controller={controller} growing={props.growing} />
       {((request?.step === 'choose' && request.page === 'plants') || open?.properties.kind === 'patch') && <PlantingWatch mapId={map.id} onChange={props.onPlantingChanged} />}
       {/* Kept while one draws: a section that asked for a shape waits for it. */}
       {open && (

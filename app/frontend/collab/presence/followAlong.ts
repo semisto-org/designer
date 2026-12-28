@@ -1,9 +1,21 @@
 import { router } from '@inertiajs/react'
 import { useEffect, useRef } from 'react'
 import { mapViewHref, type MapViewKey } from '@/components/map_views/MapViews'
-import { follow, onFollowFocus, pageChanged, showFollowedFocus, usePresence } from './presence'
+import { t } from '@/lib/i18n'
+import { follow, onFollowFocus, onTerrain, pageChanged, showFollowedFocus, usePresence } from './presence'
 
 export const VIEW_KEYS: MapViewKey[] = ['map', 'project', 'palette', 'implementation', 'tasks', 'photos', 'documents', 'finances', 'offer', 'time', 'forms', 'ai_journal', 'info']
+
+/** The address of a page of the map, null when it is not one to go to. */
+export function pageHref(mapId: number, page: string): string | null {
+  if (page === 'relief') return `/maps/${mapId}/relief`
+  return VIEW_KEYS.includes(page as MapViewKey) ? mapViewHref(mapId, page as MapViewKey) : null
+}
+
+/** What a page is called: « Palette végétale », « Vue 3D »… */
+export const pageName = (page: string) => (
+  page === 'relief' ? t('live.presence.relief') : t(`map_views.views.${VIEW_KEYS.includes(page as MapViewKey) ? page : 'map'}`)
+)
 
 /**
  * « Suivre » everywhere on a map: while this tab follows someone, it goes
@@ -29,10 +41,11 @@ export function useFollowAlong(mapId: number, page: string) {
         follow(null)
         return
       }
-      if (VIEW_KEYS.includes(theirPage as MapViewKey)) router.visit(mapViewHref(mapId, theirPage as MapViewKey), { preserveState: false })
+      const href = pageHref(mapId, theirPage)
+      if (href) router.visit(href, { preserveState: false })
       return
     }
-    if (page === 'map' || shown.current === theirFocus) return
+    if (onTerrain(page) || shown.current === theirFocus) return
     shown.current = theirFocus
     showFollowedFocus(theirFocus)
   }, [mapId, page, following, theirPage, theirFocus])

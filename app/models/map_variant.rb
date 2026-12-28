@@ -2,9 +2,9 @@
 # project on the map belongs either to every variant (no variant) or to
 # exactly one; what is on the ground belongs to none. One variant is
 # retained: it is the project the palette, the quantities, the offer, the
-# implementation plan, the 3D view and the public map count
-# (`MapFeature.in_design`). The others stay on the map, to look at, print
-# and present.
+# implementation plan and the public map count (`MapFeature.in_design`).
+# The others stay on the map and in its 3D view, to look at, compare, draw
+# in, print and present.
 class MapVariant < ApplicationRecord
   MAX_PER_MAP = 10
 

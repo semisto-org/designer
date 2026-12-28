@@ -10,7 +10,7 @@ import { t } from '@/lib/i18n'
 import { useEditor } from '@/map/editor/EditorContext'
 import type { SharedProps } from '@/types'
 import {
-  colorFor, follow, getPresence, joinPresence, onPeerMove, peopleOf, sendMove, setHere, usePresence, wants, type MapView,
+  colorFor, follow, getPresence, joinPresence, onPeerMove, onTerrain, peopleOf, sendMove, setHere, usePresence, wants, type MapView,
 } from './presence'
 import { lookAtPoint, onLookPoint, useLooking } from './look'
 
@@ -37,7 +37,7 @@ export default function PresenceOverlay() {
   useEffect(() => { setHere({ selectedId }) }, [selectedId])
 
   // What the others selected, ringed in their colour.
-  const others = peopleOf(peers, 'map').filter((p) => p.page === 'map')
+  const others = peopleOf(peers, 'map').filter((p) => onTerrain(p.page))
   const selections = others.flatMap((peer) => {
     const feature = peer.selectedId == null ? null : features.find((f) => f.properties.id === peer.selectedId)
     return feature ? [{ peer, feature }] : []

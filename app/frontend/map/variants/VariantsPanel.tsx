@@ -20,8 +20,8 @@ import { ownCounts, variantOf, type MapVariant } from './variants'
  * « Variantes »: several ideas for the same place (« Projet 1 », « Projet
  * 2 »). Each keeps its own elements, the common project stays in all of
  * them; the map shows one at a time, in « Projet ». The retained one is
- * what the palette, the offer, the implementation plan, the 3D view and
- * the public map count. Opening the panel shows the project.
+ * what the palette, the offer, the implementation plan and the public
+ * map count. Opening the panel shows the project.
  */
 export default function VariantsPanel() {
   const editor = useEditor()

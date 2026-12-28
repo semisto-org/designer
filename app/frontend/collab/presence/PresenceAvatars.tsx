@@ -3,24 +3,23 @@ import clsx from 'clsx'
 import { Eye, EyeOff, LocateFixed, LocateOff, MousePointer2, ArrowRight, Smartphone } from 'lucide-react'
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { Avatar } from '@/collab/Avatar'
-import { mapViewHref, type MapViewKey } from '@/components/map_views/MapViews'
 import { IconButton } from '@/components/ui/IconButton'
 import { MenuItem } from '@/components/ui/MenuItem'
 import { t } from '@/lib/i18n'
 import type { SharedProps } from '@/types'
 import { Button } from '@/components/ui/Button'
 import { ConnectionState } from './ConnectionState'
-import { useFollowAlong, VIEW_KEYS } from './followAlong'
+import { pageHref, pageName, useFollowAlong } from './followAlong'
 import { LookButton } from './look'
-import { colorFor, follow, joinPresence, peopleOf, toggleCursor, usePresence, type Peer } from './presence'
+import { colorFor, follow, joinPresence, onTerrain, peopleOf, toggleCursor, usePresence, type Peer } from './presence'
 
 const SHOWN = 4
 
 export function whereLabel(page: string, device?: 'phone' | null) {
   if (device === 'phone') return t('live.presence.here_on_phone')
   if (page === 'map') return t('live.presence.here_on_map')
-  const key = VIEW_KEYS.includes(page as MapViewKey) ? page : 'map'
-  return t('live.presence.here_on_view', { view: t(`map_views.views.${key}`) })
+  if (page === 'relief') return t('live.presence.here_in_3d')
+  return t('live.presence.here_on_view', { view: pageName(page) })
 }
 
 /**
@@ -91,33 +90,31 @@ export function PresenceAvatars({ mapId, page, selectedName, menuAlign = 'right'
             <div className="min-w-0">
               <p className="truncate font-semibold text-loam-900">{peer.user.name}</p>
               <p className="truncate text-loam-500">
-                {(selectedName && peer.page === page && selectedName(peer)) || whereLabel(peer.page, peer.device)}
+                {(selectedName && (peer.page === page || (onTerrain(page) && onTerrain(peer.page))) && selectedName(peer)) || whereLabel(peer.page, peer.device)}
               </p>
             </div>
           </div>
-          {page === 'map' && peer.page === 'map' ? (
-            <>
-              <MenuItem onClick={() => { follow(following === peer.client ? null : peer.client); setOpen(null) }}>
-                {following === peer.client ? <LocateOff /> : <LocateFixed />}
-                {t(following === peer.client ? 'live.presence.unfollow' : 'live.presence.follow')}
-              </MenuItem>
-              {peer.device !== 'phone' && (
-                <MenuItem onClick={() => { toggleCursor(peer.client); setOpen(null) }}>
-                  {cursors.includes(peer.client) ? <EyeOff /> : <MousePointer2 />}
-                  {t(cursors.includes(peer.client) ? 'live.presence.cursor_hide' : 'live.presence.cursor_show')}
-                </MenuItem>
-              )}
-            </>
+          {onTerrain(page) && onTerrain(peer.page) && peer.device !== 'phone' && (
+            <MenuItem onClick={() => { toggleCursor(peer.client); setOpen(null) }}>
+              {cursors.includes(peer.client) ? <EyeOff /> : <MousePointer2 />}
+              {t(cursors.includes(peer.client) ? 'live.presence.cursor_hide' : 'live.presence.cursor_show')}
+            </MenuItem>
+          )}
+          {onTerrain(page) && peer.page === page ? (
+            <MenuItem onClick={() => { follow(following === peer.client ? null : peer.client); setOpen(null) }}>
+              {following === peer.client ? <LocateOff /> : <LocateFixed />}
+              {t(following === peer.client ? 'live.presence.unfollow' : 'live.presence.follow')}
+            </MenuItem>
           ) : (
             <>
               <MenuItem onClick={() => { follow(following === peer.client ? null : peer.client); setOpen(null) }}>
                 {following === peer.client ? <LocateOff /> : <LocateFixed />}
                 {t(following === peer.client ? 'live.presence.unfollow' : 'live.presence.follow_along')}
               </MenuItem>
-              {peer.page !== page && VIEW_KEYS.includes(peer.page as MapViewKey) && (
-                <MenuItem onClick={() => { setOpen(null); router.visit(mapViewHref(mapId, peer.page as MapViewKey)) }}>
+              {peer.page !== page && pageHref(mapId, peer.page) && (
+                <MenuItem onClick={() => { setOpen(null); router.visit(pageHref(mapId, peer.page) ?? '') }}>
                   <ArrowRight />
-                  {t('live.presence.join', { view: t(`map_views.views.${peer.page}`) })}
+                  {t('live.presence.join', { view: pageName(peer.page) })}
                 </MenuItem>
               )}
               {following !== peer.client && <p className="px-2.5 pb-1.5 text-loam-500">{t('live.presence.follow_hint', { name: peer.user.name.split(' ')[0] })}</p>}
@@ -126,8 +123,8 @@ export function PresenceAvatars({ mapId, page, selectedName, menuAlign = 'right'
         </div>
       )}
       {page !== 'map' && followed && (
-        // On the map, the map's own banner says it (PresenceOverlay).
-        <div className="pointer-events-none fixed inset-x-0 bottom-20 z-40 flex justify-center px-4">
+        // On the map, the map's own banner says it (PresenceOverlay). In 3D it stays above the years.
+        <div className={clsx('pointer-events-none fixed inset-x-0 z-40', page === 'relief' ? 'bottom-44' : 'bottom-20', 'flex justify-center px-4')}>
           <div className="pointer-events-auto flex items-center gap-2 rounded-full bg-white py-1 pl-3 pr-1 text-sm text-loam-800 shadow-lg ring-2" style={{ ['--tw-ring-color' as string]: colorFor(followed.user.id) }}>
             <Eye className="h-4 w-4 text-loam-500" aria-hidden />
             <span>{t('live.presence.following_along', { name: followed.user.name })}</span>

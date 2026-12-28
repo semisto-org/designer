@@ -15,12 +15,15 @@ module Maps
 
     def show
       terrain = @map.terrain
+      # Every variant comes along: the viewer goes from one to another in 3D, as on the map.
+      variants = @map.variants.includes(:created_by).to_a
       render inertia: "maps/reliefs/show", props: {
         map: @map.as_inertia(Current.user),
         terrain: terrain&.ready? ? terrain.as_grid(url_for: ->(kind) { file_map_relief_path(@map, kind, v: terrain.version) }) : nil,
         overview: Relief::Overview.new(@map).as_json,
-        features: @map.features.in_design.where.not(status: "rejected").map(&:as_geojson),
-        growingPlants: Relief::GrowingPlants.new(@map, drafts: @map.editable_by?(Current.user)).as_json,
+        features: @map.features.where.not(status: "rejected").map(&:as_geojson),
+        variants: variants.map(&:as_json),
+        growingPlants: Relief::GrowingPlants.across(@map, variants.sort_by { _1.retained ? 0 : 1 }, drafts: @map.editable_by?(Current.user)),
         timezone: @map.region.setting(:relief, :timezone) || Time.zone.tzinfo.name,
         location: location,
         landcoverClasses: @map.region.setting(:relief, :landcover_classes) || {},
