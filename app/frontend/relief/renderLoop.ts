@@ -27,6 +27,15 @@ export const browserClock: FrameClock = {
   hidden: () => typeof document !== 'undefined' && document.hidden,
 }
 
+/** Who follows the view from outside it (the compass, the names): told after each image, instead of asking at every display frame. */
+const followers = new Set<() => void>()
+
+/** Calls `listener` after each image of the 3D view; returns how to stop. */
+export function onImage(listener: () => void): () => void {
+  followers.add(listener)
+  return () => { followers.delete(listener) }
+}
+
 export class RenderLoop {
   /** Images drawn since the start (read by the opening probe and the tests). */
   frames = 0
@@ -95,6 +104,7 @@ export class RenderLoop {
     this.changed = false
     const moving = this.draw(changed)
     this.frames++
+    for (const follow of followers) follow()
     // `draw` may itself have changed the scene (a simulation step).
     if (moving || this.dirty) {
       if (moving) this.changed = true

@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { RenderLoop, type FrameClock } from '../../../app/frontend/relief/renderLoop.ts'
+import { onImage, RenderLoop, type FrameClock } from '../../../app/frontend/relief/renderLoop.ts'
 
 // A display that ticks when told, at 120 Hz (every 8.33 ms).
 function display(hz = 120) {
@@ -127,4 +127,21 @@ test('tells an image where only the cars moved from one where the scene changed'
   loop.refresh()
   screen.run(4)
   assert.deepEqual(seen, [true, false, true, false])
+})
+
+test('who follows the view is told after each image, and never in between', () => {
+  const screen = display()
+  const loop = new RenderLoop(() => false, screen.clock)
+  let told = 0
+  const leave = onImage(() => { told++ })
+  loop.invalidate()
+  screen.run(60)
+  assert.equal(told, 1)
+  loop.refresh()
+  screen.run(60)
+  assert.equal(told, 2)
+  leave()
+  loop.invalidate()
+  screen.run(60)
+  assert.equal(told, 2)
 })

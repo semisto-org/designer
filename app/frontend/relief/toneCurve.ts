@@ -5,7 +5,9 @@
 // curve would darken and saturate the photograph.
 //
 // Installed as three.js's own « custom » curve, so the materials drawn
-// straight to the screen and the contact shade's last pass share it.
+// straight to the screen and the contact shade's last pass share it. An image
+// kept in 8 bits is bent as it is drawn, and unbent where its light is wanted
+// again (`unbend`, the way back).
 
 import * as THREE from 'three'
 
@@ -21,6 +23,16 @@ const CURVE = `vec3 CustomToneMapping( vec3 color ) {
   float bent = 1.0 - room * room / (peak + room - ${SHOULDER});
   color *= bent / peak;
   return mix(vec3(bent), color, 1.0 / (0.15 * (peak - bent) + 1.0));
+}`
+
+/** The light a colour was before the curve. */
+export const UNBEND = `vec3 unbend( vec3 color ) {
+  float bent = min(max(color.r, max(color.g, color.b)), 0.998);
+  if (bent <= ${SHOULDER}) return color;
+  float room = 1.0 - ${SHOULDER};
+  float peak = room * room / (1.0 - bent) - room + ${SHOULDER};
+  float kept = 1.0 / (0.15 * (peak - bent) + 1.0);
+  return max((color - bent * (1.0 - kept)) / kept, 0.0) * peak / bent;
 }`
 
 export function installToneCurve(renderer: THREE.WebGLRenderer) {

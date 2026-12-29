@@ -2,9 +2,10 @@
 // of the map: each follows its plant or its pond as the view turns, and the
 // ones that would cover another, or stand behind the hill, wait their turn.
 
-import { useEffect, useRef, useState, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { namesThatFit } from './arrange.ts'
 import type { ReliefController } from './controller.ts'
+import { onImage } from './renderLoop.ts'
 
 type Anchor = ReturnType<ReliefController['nameAnchors']>[number]
 type Label = Anchor & { text: string; weight: number }
@@ -28,24 +29,27 @@ export function NamesLayer({ controller, nameOf, version }: {
   const names = useRef(nameOf)
   names.current = nameOf
 
+  const place = () => {
+    const c = controller.current
+    for (const label of shown.current) {
+      const span = spans.current.get(label.id)
+      const at = c?.nameOnScreen(label)
+      if (!span) continue
+      span.style.visibility = at ? 'visible' : 'hidden'
+      if (at) span.style.transform = `translate(${Math.round(at.x)}px, ${Math.round(at.y)}px) translate(-50%, -100%)`
+    }
+  }
+  // Those just chosen, before they are seen.
+  useLayoutEffect(place, [labels]) // eslint-disable-line react-hooks/exhaustive-deps
+
   useEffect(() => {
-    let frame = 0
+    let settling: ReturnType<typeof setTimeout> | undefined
     let pose = ''
     let moved = performance.now()
     let chosen = 0
     let stale = true
     let all: Label[] | null = null
 
-    const place = () => {
-      const c = controller.current
-      for (const label of shown.current) {
-        const span = spans.current.get(label.id)
-        const at = c?.nameOnScreen(label)
-        if (!span) continue
-        span.style.visibility = at ? 'visible' : 'hidden'
-        if (at) span.style.transform = `translate(${Math.round(at.x)}px, ${Math.round(at.y)}px) translate(-50%, -100%)`
-      }
-    }
     const choose = (c: ReliefController) => {
       all ??= c.nameAnchors().flatMap((anchor) => {
         const name = names.current(anchor.id)
@@ -59,8 +63,8 @@ export function NamesLayer({ controller, nameOf, version }: {
       })
       setLabels(namesThatFit(spots, 90).filter((spot) => !c.nameHidden(spot.label)).slice(0, 60).map((spot) => spot.label))
     }
-    const tick = () => {
-      frame = requestAnimationFrame(tick)
+    // With each image of the view, and once more when it has come to rest.
+    const follow = () => {
       const c = controller.current
       const view = c?.cameraView()
       if (!c || !view) return
@@ -77,9 +81,17 @@ export function NamesLayer({ controller, nameOf, version }: {
         choose(c)
       }
       place()
+      clearTimeout(settling)
+      if (stale) settling = setTimeout(follow, SETTLED + 20)
     }
-    tick()
-    return () => cancelAnimationFrame(frame)
+    follow()
+    const leave = onImage(follow)
+    window.addEventListener('resize', follow)
+    return () => {
+      leave()
+      clearTimeout(settling)
+      window.removeEventListener('resize', follow)
+    }
   }, [controller, version])
 
   return (

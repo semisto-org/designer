@@ -83,7 +83,7 @@ export function ViewTab({ view, update, onGround, aerialViews, droneStatus, terr
           key={base}
           label={t(`relief.page.view.bases.${base}`)}
           title={t(`relief.page.view.base_titles.${base}`)}
-          picture={base === 'ortho' ? photo : base === 'drone' ? dronePreview ?? photo ?? previews.altitude : previews[base]}
+          picture={base === 'ortho' ? previews.ortho ?? (previews.altitude && photo) : base === 'drone' ? dronePreview ?? photo ?? previews.altitude : previews[base]}
           pixelated={base === 'blocks'}
           pressed={view.base === base}
           onClick={() => onGround(base, base === 'drone' ? drone.id : undefined)}

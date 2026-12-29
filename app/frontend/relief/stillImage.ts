@@ -6,11 +6,17 @@
 //
 // The result is the image a full drawing gives: the cars go in at the same
 // stage as they would have, before the contact shade where there is one
-// (linear light, off screen), straight on the screen otherwise.
+// (off screen), straight on the screen otherwise.
+//
+// It weighs as much as the screen, so it lasts no longer than what passes:
+// given back a moment after the last car.
 
 import * as THREE from 'three'
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js'
-import type { ContactShade } from './contactShade.ts'
+import { developedTarget, type ContactShade } from './contactShade.ts'
+
+/** Kept this long after its last use (ms): between two cars that follow each other, not until the next one. */
+const KEPT_MS = 2000
 
 const COVER = `varying vec2 vUv;
 void main() {
@@ -32,6 +38,7 @@ export class StillImage {
   /** Without contact shade: the colours as they were on the screen. */
   private screen: THREE.FramebufferTexture | null = null
   private valid = false
+  private leaving: ReturnType<typeof setTimeout> | null = null
   private copy = new THREE.ShaderMaterial({
     uniforms: { tColor: { value: null }, tDepth: { value: null } },
     vertexShader: COVER, fragmentShader: COPY,
@@ -68,15 +75,19 @@ export class StillImage {
     scene.remove(this.backdrop)
     scene.background = background
     for (const child of aside) child.visible = true
+    if (this.leaving) clearTimeout(this.leaving)
+    this.leaving = setTimeout(() => this.release(), KEPT_MS)
   }
 
   private keep(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera, passing: THREE.Object3D, shade: ContactShade | null) {
     const { x: width, y: height } = renderer.getDrawingBufferSize(new THREE.Vector2())
     const { visible } = passing
     passing.visible = false
-    const type = shade ? THREE.HalfFloatType : THREE.UnsignedByteType
-    if (this.kept && (this.kept.width !== width || this.kept.height !== height || this.kept.texture.type !== type)) this.release()
-    this.kept ??= new THREE.WebGLRenderTarget(width, height, { type, depthTexture: new THREE.DepthTexture(width, height) })
+    if (this.kept && (this.kept.width !== width || this.kept.height !== height)) this.release()
+    if (!this.kept) {
+      this.kept = shade ? developedTarget() : new THREE.WebGLRenderTarget(1, 1, { depthTexture: new THREE.DepthTexture(1, 1) })
+      this.kept.setSize(width, height)
+    }
     if (shade) {
       const image = shade.expose(renderer, scene, camera)
       this.copy.uniforms.tColor.value = image.texture
@@ -101,11 +112,15 @@ export class StillImage {
   }
 
   private release() {
+    if (this.leaving) clearTimeout(this.leaving)
+    this.leaving = null
     this.kept?.depthTexture?.dispose()
     this.kept?.dispose()
     this.screen?.dispose()
     this.kept = null
     this.screen = null
+    this.copy.uniforms.tColor.value = null
+    this.copy.uniforms.tDepth.value = null
     this.valid = false
   }
 

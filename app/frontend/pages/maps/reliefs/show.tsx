@@ -21,7 +21,8 @@ import { credits } from '@/relief/credits'
 import { nightClock } from '@/relief/coldAir'
 import { Compass } from '@/relief/Compass'
 import { NivaPad, type NivaSettings } from '@/relief/NivaControls'
-import { GrowthBar, PlantCard, WalkPad, plantSizes, useGrowthYear, useSeason } from '@/relief/GrowthControls'
+import { GrowthBar, PlantCard, WalkPad, plantSizes } from '@/relief/GrowthControls'
+import { useGrowthYear, useSeason } from '@/relief/growthYear'
 import { RoofCard } from '@/relief/RoofCard'
 import { PlantingCard, checksText, type LastPlanted, type PlantTool } from '@/relief/PlantingCard'
 import { growthKey } from '@/map/time/growth'
@@ -448,7 +449,12 @@ function ReliefViewer({ map, terrain, features, variants, growingPlants, timezon
     setStationReady(false)
     setStudioOn(true)
     // A new plant is shown grown: fifteen years on, unless another year is chosen.
-    if (Math.round(growth.target) === Math.round(plantToday)) growth.set(Math.min(GROWTH_YEARS, Math.round(plantToday) + 15))
+    const now = Math.round(plantToday)
+    if (Math.round(growth.target) === now) {
+      const grown = Math.min(GROWTH_YEARS, now + 15)
+      yearLent.current = { from: growth.target, to: grown }
+      growth.set(grown)
+    }
     if (isCompact()) setPanelOpen(false)
     await c.startCarry(plant, needs)
     setStationReady(true)
@@ -487,6 +493,16 @@ function ReliefViewer({ map, terrain, features, variants, growingPlants, timezon
     return true
   }
 
+  // The plant is down, or left: the year it was shown grown at goes back to the
+  // one before, unless another was chosen meanwhile.
+  const yearLent = useRef<{ from: number; to: number } | null>(null)
+  useEffect(() => {
+    if (plantTool || !yearLent.current) return
+    const { from, to } = yearLent.current
+    yearLent.current = null
+    if (growth.target === to) growth.set(from)
+  }, [plantTool]) // eslint-disable-line react-hooks/exhaustive-deps
+
   function stopPlantTool() {
     controller.current?.stopCarry()
     setPlantTool(null)
@@ -506,7 +522,8 @@ function ReliefViewer({ map, terrain, features, variants, growingPlants, timezon
     const tool = plantToolRef.current
     if (!tool || event.pointerType === 'touch') return
     const info = controller.current?.hoverCarry(event) ?? null
-    if (info) setPlantTool({ ...tool, info })
+    // The page says how well the spot suits it: nothing to write again while that stays the same.
+    if (info && JSON.stringify(info.fit) !== JSON.stringify(tool.info?.fit)) setPlantTool({ ...tool, info })
   }
 
   /** A click while carrying: the plant goes there (a new one, or the moved one). */

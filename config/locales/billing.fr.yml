@@ -119,7 +119,7 @@ fr:
           view: "Configuration de la vue drone sur ta carte"
           team: "Semisto te recontacte pour organiser la prise de vue"
     yearly_option: "ou %{price} par an, deux mois offerts"
-    launch_offer: "%{price} la première année si tu t'abonnes avant le 31 décembre 2026"
+    launch_offer: "%{price} la première année si tu t'abonnes au plus tard le 31 décembre 2026"
     interval:
       label: "Payer"
       month: "Au mois"

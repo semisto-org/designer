@@ -11,8 +11,8 @@ Une administration ne peut pas toujours payer par carte. Semisto Terranova t'env
 
 Les **communes**, **écoles**, **associations** et **entreprises** qui veulent une formule pour un an :
 
-- **Pro** : **490 € pour un an** (deux mois offerts par rapport au mois), et **441 €** pour une première année commandée avant le 31 décembre 2026 ;
-- **Team** : **1 290 € pour un an**, et **1 161 €** pour une première année commandée avant le 31 décembre 2026 ;
+- **Pro** : **490 € pour un an** (deux mois offerts par rapport au mois), et **441 €** pour une première année commandée au plus tard le 31 décembre 2026 ;
+- **Team** : **1 290 € pour un an**, et **1 161 €** pour une première année commandée au plus tard le 31 décembre 2026 ;
 - **Home** : **79 € pour un an**.
 
 Les montants sont **TVA comprise**.

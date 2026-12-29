@@ -288,7 +288,7 @@ export type ScenePlant = {
 }
 
 /** The last year the slider reaches. */
-export const GROWTH_YEARS = 20
+export const GROWTH_YEARS = 30
 
 /**
  * Size when planted (m): a bare-root whip, a one-year bush, a pot of

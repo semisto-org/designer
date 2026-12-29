@@ -1,100 +1,17 @@
 // The map's plants growing on the relief page: the year bar over the scene
-// (a slider from planting to year 20, « Laisser pousser »), the card of a
+// (a slider from planting to year 30, « Laisser pousser »), the card of a
 // plant touched and the touch pad to walk.
 import clsx from 'clsx'
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ChevronsDownUp, ChevronsUpDown, Pause, Sprout, X } from 'lucide-react'
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { IconButton } from '@/components/ui/IconButton'
 import { RowButton } from '@/components/ui/RowButton'
 import { Segmented } from '@/components/ui/Segmented'
 import { t } from '@/lib/i18n'
 import type { PlantInfo } from './controller.ts'
 import { formatNumber } from './format.ts'
-import { GROWTH_YEARS, SEASONS, SEASON_MONTH, calendarYear, seasonOfMonth, type Season } from './growth.ts'
+import { GROWTH_YEARS, SEASONS, calendarYear, type Season } from './growth.ts'
 import type { WalkKey } from './scene.ts'
-
-/** How long « Laisser pousser » takes for one year (ms). */
-const YEAR_MS = 900
-
-/**
- * The year on the slider and the year shown: moving the slider lets the
- * plants grow (or shrink back) over a moment instead of jumping, and
- * « Laisser pousser » runs the years one after the other up to year 20.
- * `apply` receives the shown year, fractional while it moves.
- */
-export function useGrowthYear(initial: number, apply: (year: number) => void) {
-  const [target, setTarget] = useState(initial)
-  const [playing, setPlaying] = useState(false)
-  const [shown, setShown] = useState(initial)
-  const current = useRef(initial)
-  const applyRef = useRef(apply)
-  applyRef.current = apply
-
-  useEffect(() => {
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    let frame = 0
-    let last = performance.now()
-    const step = (now: number) => {
-      const dt = Math.min(0.1, (now - last) / 1000)
-      last = now
-      let next: number
-      if (playing) {
-        next = Math.min(GROWTH_YEARS, current.current + (dt * 1000) / YEAR_MS)
-      } else {
-        const gap = target - current.current
-        next = reduce || Math.abs(gap) < 0.01 ? target : current.current + gap * (1 - Math.pow(0.004, dt))
-      }
-      if (next !== current.current) {
-        current.current = next
-        applyRef.current(next)
-        setShown(next)
-      }
-      if (playing && next >= GROWTH_YEARS) {
-        setPlaying(false)
-        setTarget(GROWTH_YEARS)
-        return
-      }
-      if (playing || next !== target) frame = requestAnimationFrame(step)
-    }
-    frame = requestAnimationFrame(step)
-    return () => cancelAnimationFrame(frame)
-  }, [target, playing])
-
-  const set = useCallback((year: number) => {
-    setPlaying(false)
-    setTarget(year)
-  }, [])
-
-  const toggle = useCallback(() => {
-    if (playing) {
-      setPlaying(false)
-      setTarget(Math.round(current.current))
-      return
-    }
-    if (current.current >= GROWTH_YEARS - 0.01) {
-      current.current = 0
-      applyRef.current(0)
-      setShown(0)
-    }
-    setPlaying(true)
-  }, [playing])
-
-  return { target: playing ? Math.floor(shown) : target, shown, playing, set, toggle }
-}
-
-/**
- * The season the plants are dressed for: today's at first, then the one
- * chosen. While « Laisser pousser » runs, every year goes through its
- * twelve months, from winter to winter.
- */
-export function useSeason(growth: { shown: number; playing: boolean }, apply: (month: number) => void) {
-  const [season, setSeason] = useState<Season>(() => seasonOfMonth(new Date().getMonth() + 1))
-  const applyRef = useRef(apply)
-  applyRef.current = apply
-  const month = growth.playing ? 1 + (growth.shown % 1) * 12 : SEASON_MONTH[season]
-  useEffect(() => { applyRef.current(month) }, [month])
-  return { season: growth.playing ? seasonOfMonth(month) : season, setSeason }
-}
 
 /** The years bar over the scene. */
 export function GrowthBar({ year, shown, playing, today, origin, onYear, onToggle, season, onSeason, compact, className }: {
@@ -162,7 +79,7 @@ export function GrowthBar({ year, shown, playing, today, origin, onYear, onToggl
           className="h-2 w-full cursor-pointer accent-leaf-600"
         />
         <div className="relative mx-2 mt-0.5 h-5 text-sm text-loam-400" aria-hidden="true">
-          {[0, 5, 10, 15, 20].map((tick) => (
+          {[0, 5, 10, 15, 20, 25, 30].map((tick) => (
             <span key={tick} className="absolute -translate-x-1/2 tabular-nums" style={{ left: `${(tick / GROWTH_YEARS) * 100}%` }}>{tick}</span>
           ))}
         </div>

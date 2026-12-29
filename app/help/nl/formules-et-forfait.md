@@ -37,7 +37,7 @@ In beide gevallen zijn gearchiveerde kaarten onbeperkt: een professional loopt m
 
 Pro en Team betaal je per maand of per jaar. Per jaar betaal je **10 maanden voor 12**: **490 €** voor Pro, **1 290 €** voor Team.
 
-**Lanceringsaanbod**: een jaarabonnement dat je **vóór 31 december 2026** neemt, geeft **een extra maand** op het eerste jaar, dus **441 €** voor Pro en **1 161 €** voor Team. Het wordt vanzelf bij de betaling toegepast.
+**Lanceringsaanbod**: een jaarabonnement dat je **uiterlijk op 31 december 2026** neemt, geeft **een extra maand** op het eerste jaar, dus **441 €** voor Pro en **1 161 €** voor Team. Het wordt vanzelf bij de betaling toegepast.
 
 Het zijn abonnementen die je op elk moment opzegt via het facturatieportaal.
 
