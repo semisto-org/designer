@@ -21,7 +21,10 @@ const OPEN_GROUND = new Set(['land_cover', 'paddock', 'wet_area', 'parking', 'pe
 
 const numbered = (value: unknown) => (value == null || value === '' ? null : Number(value))
 
-export function kinOf(held: readonly MapFeature[], features: readonly MapFeature[], linesOf: (feature: MapFeature) => Spot[][]): Kin[] {
+/** `lives`: a plant at home in water; any other that a pond covered stays where it is, and is told so. */
+export function kinOf(
+  held: readonly MapFeature[], features: readonly MapFeature[], linesOf: (feature: MapFeature) => Spot[][], lives: (feature: MapFeature) => boolean = () => true,
+): Kin[] {
   const own = new Set(held.map((feature) => feature.properties.id))
   const taken = new Set(own)
   const kin: Kin[] = []
@@ -39,7 +42,7 @@ export function kinOf(held: readonly MapFeature[], features: readonly MapFeature
       if (OWN_GROUND.has(kind)) continue
       const [at] = linesOf(feature)[0] ?? []
       const under = at && surfaces.find(({ ring, pond }) => inside(at, ring) || (kind === 'spillway' && pond && far(at, ring) <= SPILLWAY_M))
-      if (under) add({ feature, how: 'rides', on: under.id })
+      if (under && (!under.pond || lives(feature))) add({ feature, how: 'rides', on: under.id })
     } else if (kind === 'pontoon') {
       const spots = linesOf(feature).flat()
       const under = surfaces.find(({ ring, pond }) => pond && spots.some((p) => inside(p, ring)))

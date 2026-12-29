@@ -60,3 +60,77 @@ fr:
       plain: "Ton geste, %{label}, est refusé. Il reste ici en attendant."
       again: "Réessayer"
       drop: "Y renoncer"
+    did:
+      moved: "le déplacement de « %{name} »"
+      moved_many: { one: "le déplacement d'un élément", other: "le déplacement de %{count} éléments" }
+      turned: "la rotation de « %{name} »"
+      turned_many: { one: "la rotation d'un élément", other: "la rotation de %{count} éléments" }
+      spread: "l'écartement de « %{name} »"
+      spread_many: { one: "l'écartement d'un élément", other: "l'écartement de %{count} éléments" }
+      pulled: "la nouvelle forme de « %{name} »"
+      pulled_many: { one: "la nouvelle forme d'un élément", other: "la nouvelle forme de %{count} éléments" }
+      copied: "la copie de « %{name} »"
+      copied_many: { one: "la copie d'un élément", other: "la copie de %{count} éléments" }
+      swapped: "le changement de « %{name} » en « %{other} »"
+      swapped_many: { one: "le changement d'une plante en « %{other} »", other: "le changement de %{count} plantes en « %{other} »" }
+      became: "le changement de « %{name} » en « %{other} »"
+    gone: "Enlevé : %{name}. « Annuler » le remet."
+    gone_many: { one: "Un élément enlevé. « Annuler » le remet.", other: "%{count} éléments enlevés. « Annuler » les remet." }
+    move:
+      still: "À sa place"
+      up: "%{distance} vers le haut de la pente"
+      down: "%{distance} vers le bas de la pente"
+      across: "%{distance} en travers de la pente"
+      flat: "%{distance} %{where}"
+      level: "à la même hauteur"
+      higher: "%{height} plus haut"
+      lower: "%{height} plus bas"
+    turn:
+      faces: "Tourné %{where}"
+      by: "Tourné de %{angle}°"
+    spread:
+      apart: "À %{distance} les uns des autres"
+    held:
+      many: { one: "Un élément", other: "%{count} éléments" }
+      let_go: "Lâcher"
+      beneath: "Dessous : %{name}"
+    ring:
+      label: "Ce que tu peux en faire"
+      sheet: "Fiche"
+      swap: "Changer"
+      copy: "Copier"
+      remove: "Enlever"
+    swap:
+      title: "À la place de « %{name} »"
+      title_many: { one: "À la place de cette plante", other: "À la place de ces %{count} plantes" }
+      close: "Garder comme c'est"
+      none: "Ta palette n'a pas d'autre plante. Ajoutes-en une, puis reviens ici."
+    hint:
+      mouse: "Fais glisser pour déplacer. Sur l'anneau, le rond fléché fait tourner."
+      touch: "Fais glisser du doigt pour déplacer. Ailleurs, ton doigt bouge le terrain."
+      line: "Fais glisser pour déplacer, ou tire un point du contour pour redessiner."
+      ends: "Fais glisser : la baissière se remet de niveau toute seule. Tire un bout pour l'allonger."
+      many: "Ils bougent ensemble. Sur l'anneau, un rond les tourne, l'autre les écarte."
+    circle:
+      button: "Entourer plusieurs éléments"
+      touch: "Entoure du doigt ce que tu veux prendre ensemble."
+      mouse: "Entoure ce que tu veux prendre ensemble."
+      count: { one: "Un élément dans la boucle", other: "%{count} éléments dans la boucle" }
+      stays: "Ce qui était là avant toi reste en place."
+      none: "Rien dans la boucle. Fais-la passer autour des pieds."
+      close: "Ne plus entourer"
+    near:
+      far: "%{name} : à %{distance}"
+      leaves: "%{name}, à %{distance}. Dans quinze ans, les feuilles de l'arbre tomberont dans l'eau et l'envaseront."
+      crown: "%{name}, à %{distance}. Dans quinze ans, les branches toucheront le mur."
+      tight: "%{name}, à %{distance}. Dans quinze ans, les deux couronnes se gêneront."
+      damp: "%{name}, à %{distance}. Garde 3 m entre l'eau et un mur, pour ses fondations."
+      cable: "%{name}, à %{distance} en sous-sol. Garde au moins 1 m : sa place exacte n'est jamais sûre."
+      crosses_pond: "Passe dans l'eau : %{name}."
+      crosses_works: "Coupe %{name} : prévois un passage pour l'eau, une buse ou un gué."
+      crosses_building: "Traverse %{name}."
+      crosses_path: "Coupe %{name} : prévois un passage."
+      overlaps: "Empiète sur %{name}."
+      in_pond: "%{name} : la plante aurait les pieds dans l'eau."
+      in_building: "%{name} : la plante serait dans le bâtiment."
+      on_path: "%{name} : la plante serait sur le passage."

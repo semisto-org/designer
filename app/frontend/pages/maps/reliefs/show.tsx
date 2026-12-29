@@ -1783,7 +1783,7 @@ function ReliefViewer({ map, terrain, features, variants, growingPlants, timezon
               if (ink && drawnMode !== 'project') { setDrawMode('project'); chooseSceneView('project') }
             }}
             onMore={openAdd} onSheet={(id) => askStudio({ step: 'sheet', id })} onPlanted={reloadPlants}
-            land={land!} pick={elementUnder} onHeld={() => { setPlantInfo(null); setProbe(null); setRoofPick(null) }}
+            land={land!} onHeld={() => { setPlantInfo(null); setProbe(null); setRoofPick(null) }}
           />
         </Suspense>
       )}

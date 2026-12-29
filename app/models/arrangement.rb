@@ -6,7 +6,9 @@
 #   save     { id, lock_version, feature: { geometry, properties, … }, keep_links }
 #   create   { key, feature, copy_of, items }  `key` names the new element in the
 #            answer; `copy_of` brings the composition of the patch copied,
-#            `items` one of its own ([{ species_id, variety_id, density }])
+#            `items` one of its own ([{ species_id, variety_id, density }]). One
+#            that names another (the pond a ditch leaves) may name an element
+#            created before it in the same gesture, by its key
 #   trash    { id, lock_version }
 #   restore  { id }
 # A lock_version left out saves whatever the element became meanwhile.
@@ -19,6 +21,8 @@
 # (IdempotentRequest, kept a week).
 class Arrangement
   LIMIT = 400
+  # The properties by which an element names another.
+  NAMING = %w[from_id to_id topsoil_to subsoil_to climbs_on].freeze
   OPS = %w[save create trash restore].freeze
   # What a change may set: the same as an element saved alone (Maps::FeaturesController).
   COLUMNS = %w[layer kind name notes status variant_id properties style tags geometry].freeze
@@ -75,7 +79,7 @@ class Arrangement
         feature = there[change["id"].to_i]
         case change["op"]
         when "save" then saved << save(feature, change)
-        when "create" then saved << (keys[change["key"].to_s] = create(change))
+        when "create" then saved << (keys[change["key"].to_s] = create(change, keys))
         when "restore" then saved << feature.tap { _1.restore!(by: user) }
         when "trash"
           feature.trash!(by: user)
@@ -114,12 +118,20 @@ class Arrangement
       feature
     end
 
-    def create(change)
-      feature = map.features.new(columns(change).merge(created_by: user, updated_by: user, keep_links: change["keep_links"] == true))
+    def create(change, keys)
+      feature = map.features.new(named(columns(change), keys).merge(created_by: user, updated_by: user, keep_links: change["keep_links"] == true))
       feature.save!
       compose(feature, change) if feature.patch?
       Earthworks::RainCheck.add!(feature, by: user)
       feature
+    end
+
+    # The copy of a ditch leaves the copy of its pond: known by its key until now.
+    def named(columns, keys)
+      properties = columns["properties"]
+      return columns unless properties.is_a?(Hash) && keys.any?
+
+      columns.merge("properties" => properties.to_h { |key, value| [ key, NAMING.include?(key) && keys[value.to_s] ? keys[value.to_s].id : value ] })
     end
 
     # What grows in a patch: the composition of the one copied, or its own.

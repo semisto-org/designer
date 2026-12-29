@@ -154,7 +154,7 @@ function verdict(a: Thing, b: Thing, { metres, crosses }: Meeting): Verdict {
   const other = plant === a ? b : a
   if (plant) {
     const reach = Math.max(1, plant.crown)
-    if (other.sort === 'pond') return crosses ? { rule: 'in_pond', tone: 'bad' } : plant.sort === 'tree' && metres < reach + 0.5 ? { rule: 'leaves', tone: metres < reach * 0.6 ? 'bad' : 'warn' } : null
+    if (other.sort === 'pond') return plant.strata === 'aquatic' ? null : crosses ? { rule: 'in_pond', tone: 'bad' } : plant.sort === 'tree' && metres < reach + 0.5 ? { rule: 'leaves', tone: metres < reach * 0.6 ? 'bad' : 'warn' } : null
     if (other.sort === 'building') return crosses ? (other.kind === 'greenhouse' ? null : { rule: 'in_building', tone: 'bad' }) : plant.sort === 'tree' && metres < reach + 0.3 ? { rule: 'crown', tone: metres < reach * 0.5 ? 'bad' : 'warn' } : null
     if (other.sort === 'path') return crosses || metres <= 0.1 ? { rule: 'on_path', tone: 'warn' } : null
     if (other.sort === 'cable') return plant.sort === 'tree' && metres < CABLE_M ? { rule: 'cable', tone: 'warn' } : null

@@ -1,10 +1,7 @@
 import clsx from 'clsx'
 import { useEffect, useRef, type ReactNode } from 'react'
 import type { Sides, StrokeHand } from './hand.ts'
-import { lengthOf } from './room.ts'
-
-/** The ink in hand and its buttons: what hangs from the land keeps clear of them. */
-export const GODET_ID = 'stroke-godet'
+import { GODET_ID, lengthOf } from './room.ts'
 
 /** Something of the page that hangs from a spot of the land, on the side with room. */
 export function Pinned({ hand, at, gap = 22, className, alert, onRest, children }: {

@@ -6,6 +6,7 @@ import type { ContourField } from '../contourTrace.ts'
 import type { GridMeta } from '../grid.ts'
 import type { ScenePlant } from '../growth.ts'
 import type { PlantFit, PlantNeeds } from '../plantFit.ts'
+import type { MapFeature } from '@/types'
 
 /** A point of the ground: grid metres, position on the globe, altitude. */
 export type GroundSpot = { x: number; y: number; lng: number; lat: number; altitude: number }
@@ -42,6 +43,8 @@ export type StrokeLand = {
   year: () => number
 
   // ---- For the empty hand (relief/repair) ----
+  /** The elements the 3D shows, as the map has them now. */
+  features: () => readonly MapFeature[]
   /** The elements under a pointer, the one it points at first. */
   under: (event: { clientX: number; clientY: number; pointerType?: string }) => number[]
   /** These elements are in hand; null sets them down, `back` where they stood (else where the map is about to say). */
@@ -50,6 +53,8 @@ export type StrokeLand = {
   carry: (place: (id: number, p: { x: number; y: number }) => { x: number; y: number }, turn: (id: number) => number, shadows: boolean) => void
   /** The plant of an element, and what it asks for. */
   standing: (id: number) => { plant: ScenePlant; needs: PlantNeeds } | null
+  /** How wide each plant element is in a given year, and its storey. */
+  grown: (year: number) => Map<number, { spread: number; height: number; tall: boolean; strata: string }>
   /** How spots suit a plant in a given year, some elements apart; null until the terrain has been read. */
   suits: (year: number, apart: ReadonlySet<number>) => ((p: { x: number; y: number }, needs: PlantNeeds) => PlantFit) | null
 }

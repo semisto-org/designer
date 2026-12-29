@@ -2,6 +2,7 @@
 // (relief/repair, fetched on its own). StrokeHand gives it the pointers, the
 // sheet to draw on and the images; it says what it does with each. Types only.
 
+import type { Frame } from './clear.ts'
 import type { DrainField } from './drain.ts'
 import type { Drawings, Words } from './drawings.ts'
 import type { Role } from './handRules.ts'
@@ -49,4 +50,10 @@ export type FreeHost = {
   seize: (event: PointerEvent) => void
   /** Where each drop goes: null while it is still being read. */
   drain: () => DrainField | null
+  /** The eye of the view as it is now. */
+  sight: () => Sight | null
+  /** The picture between the panels of the page (px). */
+  room: () => Frame
+  /** A tap of the Pencil on the bare ground is the page's: it says what is there. */
+  tap: (event: PointerEvent) => void
 }

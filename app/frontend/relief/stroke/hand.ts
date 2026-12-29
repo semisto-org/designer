@@ -8,6 +8,7 @@ import { sizeAt, type ScenePlant } from '../growth.ts'
 import { onImage } from '../renderLoop.ts'
 import type { FitLevel, PlantFit } from '../plantFit.ts'
 import type { LaidWork } from './element.ts'
+import type { Frame } from './clear.ts'
 import { DrainField, type Catchment, type Spot } from './drain.ts'
 import { Drawings, type Words } from './drawings.ts'
 import { roundly } from './figures.ts'
@@ -18,7 +19,7 @@ import { Paper } from './paper.ts'
 import { PathStroke, PATHS, type PathInk, type PathShape } from './pathStroke.ts'
 import { PlantStroke, type PlantInk, type PlantShape } from './plantStroke.ts'
 import { PAUSE_MS, travelOf, type Px } from './recognise.ts'
-import { lengthOf } from './room.ts'
+import { GODET_ID, lengthOf } from './room.ts'
 import type { FreeHand, FreeHost } from './free.ts'
 import { ShelterStroke, tapped, type ShelterInk, type ShelterShape } from './shelterStroke.ts'
 import { cornersOf } from './shelter.ts'
@@ -237,6 +238,9 @@ export class StrokeHand {
     this.free = make?.({
       land: this.land, surface: this.host.surface, calm: this.host.calm, words: this.host.words,
       ask: () => this.ask(), seize: this.seize, drain: () => { this.readDrain(); return this.drain },
+      sight: () => { const eye = this.land.eye(); return eye && new Sight(eye) },
+      room: () => this.room(),
+      tap: (event) => { this.relay(event); this.relay(event, 'pointerup') },
     }) ?? null
     this.ask()
     return this.free
@@ -507,6 +511,7 @@ export class StrokeHand {
   }
 
   private onUp = (event: PointerEvent) => {
+    if (this.relaying) return
     const now = performance.now()
     if (event.pointerType === 'pen') this.rules.pen(now, false)
     const { drawing } = this
@@ -551,12 +556,12 @@ export class StrokeHand {
     if (!this.movers.size) this.cursor()
   }
 
-  private relay(first: PointerEvent) {
+  private relay(first: PointerEvent, type: 'pointerdown' | 'pointerup' = 'pointerdown') {
     const canvas = this.host.surface.querySelector('canvas')
     this.relaying = true
-    canvas?.dispatchEvent(new PointerEvent('pointerdown', {
+    canvas?.dispatchEvent(new PointerEvent(type, {
       bubbles: true, cancelable: true, pointerId: first.pointerId, pointerType: first.pointerType, isPrimary: first.isPrimary,
-      clientX: first.clientX, clientY: first.clientY, screenX: first.screenX, screenY: first.screenY, button: 0, buttons: 1,
+      clientX: first.clientX, clientY: first.clientY, screenX: first.screenX, screenY: first.screenY, button: 0, buttons: type === 'pointerup' ? 0 : 1,
     }))
     this.relaying = false
   }
@@ -781,6 +786,24 @@ export class StrokeHand {
     const fit = this.land.fit(at, ink.needs)
     this.hoverFit = { at, fit, key: ink.key }
     return fit
+  }
+
+  /** The picture, between the panels of the page and above its cards (px). */
+  room(): Frame {
+    const { clientWidth, clientHeight } = this.host.surface
+    const styles = getComputedStyle(this.host.paper)
+    const bottom = lengthOf(styles.getPropertyValue('--card-bottom'))
+    return { left: lengthOf(styles.getPropertyValue('--scene-left')), top: 12, right: clientWidth - lengthOf(styles.getPropertyValue('--scene-right')), bottom: clientHeight - bottom }
+  }
+
+  get calm(): boolean { return this.host.calm }
+
+  /** The picture, above the godet too where it stands over the years (an upright tablet). */
+  clearRoom(): Frame {
+    const room = this.room()
+    const godet = document.getElementById(GODET_ID)?.getBoundingClientRect()
+    const top = this.host.surface.getBoundingClientRect().top
+    return godet?.height ? { ...room, bottom: Math.min(room.bottom, godet.top - top - 10) } : room
   }
 
   // ---- Reading the relief ------------------------------------------------------------------

@@ -95,6 +95,16 @@ class Maps::ArrangementsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 1, MapFeature.find(response.parsed_body.dig("keys", "b")).patch_items.count
   end
 
+  test "a pond copied with its ditch: the copy of the ditch leaves the copy of the pond" do
+    arrange [
+      { op: "create", key: "-1", feature: { layer: "water", kind: "pond", geometry: ring(4.9150, 50.4400), properties: { depth_m: 1.2 } } },
+      { op: "create", key: "-2", keep_links: true, feature: { layer: "water", kind: "ditch", geometry: line([ 4.9150, 50.4400 ], [ 4.9160, 50.4400 ]), properties: { from_id: -1 } } }
+    ]
+    assert_response :success
+    keys = response.parsed_body["keys"]
+    assert_equal keys["-1"], @map.features.find(keys["-2"]).properties["from_id"]
+  end
+
   test "sent again after a lost answer, it is done once" do
     copy = [ { op: "create", key: "a", feature: { layer: "structures", kind: "bench", geometry: point(4.906, 50.44) } }, { op: "trash", id: @tree.id } ]
     arrange copy

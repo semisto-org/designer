@@ -59,3 +59,77 @@ nl:
       plain: "Je gebaar, %{label}, is geweigerd. Het blijft hier voorlopig staan."
       again: "Opnieuw proberen"
       drop: "Ervan afzien"
+    did:
+      moved: "het verplaatsen van « %{name} »"
+      moved_many: { one: "het verplaatsen van een element", other: "het verplaatsen van %{count} elementen" }
+      turned: "het draaien van « %{name} »"
+      turned_many: { one: "het draaien van een element", other: "het draaien van %{count} elementen" }
+      spread: "het uit elkaar zetten van « %{name} »"
+      spread_many: { one: "het uit elkaar zetten van een element", other: "het uit elkaar zetten van %{count} elementen" }
+      pulled: "de nieuwe vorm van « %{name} »"
+      pulled_many: { one: "de nieuwe vorm van een element", other: "de nieuwe vorm van %{count} elementen" }
+      copied: "het kopiëren van « %{name} »"
+      copied_many: { one: "het kopiëren van een element", other: "het kopiëren van %{count} elementen" }
+      swapped: "« %{name} » vervangen door « %{other} »"
+      swapped_many: { one: "een plant vervangen door « %{other} »", other: "%{count} planten vervangen door « %{other} »" }
+      became: "« %{name} » vervangen door « %{other} »"
+    gone: "Weggehaald: %{name}. « Ongedaan maken » zet het terug."
+    gone_many: { one: "Eén element weggehaald. « Ongedaan maken » zet het terug.", other: "%{count} elementen weggehaald. « Ongedaan maken » zet ze terug." }
+    move:
+      still: "Op zijn plaats"
+      up: "%{distance} hellingopwaarts"
+      down: "%{distance} hellingafwaarts"
+      across: "%{distance} dwars op de helling"
+      flat: "%{distance} %{where}"
+      level: "even hoog"
+      higher: "%{height} hoger"
+      lower: "%{height} lager"
+    turn:
+      faces: "Gedraaid %{where}"
+      by: "%{angle}° gedraaid"
+    spread:
+      apart: "%{distance} van elkaar"
+    held:
+      many: { one: "Eén element", other: "%{count} elementen" }
+      let_go: "Loslaten"
+      beneath: "Eronder: %{name}"
+    ring:
+      label: "Wat je ermee kunt doen"
+      sheet: "Fiche"
+      swap: "Wisselen"
+      copy: "Kopiëren"
+      remove: "Weghalen"
+    swap:
+      title: "In plaats van « %{name} »"
+      title_many: { one: "In plaats van deze plant", other: "In plaats van deze %{count} planten" }
+      close: "Laten zoals het is"
+      none: "Je palet heeft geen andere plant. Voeg er een toe en kom dan hier terug."
+    hint:
+      mouse: "Sleep om te verplaatsen. Met het bolletje met de pijl op de ring draai je."
+      touch: "Sleep met je vinger om te verplaatsen. Elders beweegt je vinger het terrein."
+      line: "Sleep om te verplaatsen, of trek aan een punt van de omtrek om te hertekenen."
+      ends: "Sleep: de wadi legt zich vanzelf weer waterpas. Trek aan een uiteinde om te verlengen."
+      many: "Ze bewegen samen. Op de ring draait het ene bolletje ze, het andere zet ze uit elkaar."
+    circle:
+      button: "Meerdere elementen omcirkelen"
+      touch: "Omcirkel met je vinger wat je samen wilt nemen."
+      mouse: "Omcirkel wat je samen wilt nemen."
+      count: { one: "Eén element in de lus", other: "%{count} elementen in de lus" }
+      stays: "Wat er al voor jou stond, blijft staan."
+      none: "Niets in de lus. Trek ze rond de voet van wat je wilt nemen."
+      close: "Niet meer omcirkelen"
+    near:
+      far: "%{name}: op %{distance}"
+      leaves: "%{name}, op %{distance}. Over vijftien jaar vallen de bladeren van de boom in het water en wordt het slib."
+      crown: "%{name}, op %{distance}. Over vijftien jaar raken de takken de muur."
+      tight: "%{name}, op %{distance}. Over vijftien jaar zitten de twee kruinen elkaar in de weg."
+      damp: "%{name}, op %{distance}. Houd 3 m tussen water en een muur, voor de fundering."
+      cable: "%{name}, op %{distance} onder de grond. Houd minstens 1 m afstand: de juiste plaats is nooit zeker."
+      crosses_pond: "Loopt door het water: %{name}."
+      crosses_works: "Kruist %{name}: voorzie een doorgang voor het water, een buis of een voorde."
+      crosses_building: "Loopt door %{name}."
+      crosses_path: "Kruist %{name}: voorzie een doorgang."
+      overlaps: "Ligt deels op %{name}."
+      in_pond: "%{name}: de plant zou met haar voeten in het water staan."
+      in_building: "%{name}: de plant zou in het gebouw staan."
+      on_path: "%{name}: de plant zou op de doorgang staan."

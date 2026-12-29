@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-import { Clover, Footprints, Hand, House, LayoutGrid, Leaf, Shrub, Sprout, TreeDeciduous, Trees, Waves, X, type LucideIcon } from 'lucide-react'
+import { Clover, Footprints, Hand, House, LassoSelect, LayoutGrid, Leaf, Shrub, Sprout, TreeDeciduous, Trees, Waves, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { IconButton } from '@/components/ui/IconButton'
 import { RowButton } from '@/components/ui/RowButton'
@@ -11,7 +11,7 @@ import { Steps } from '@/relief/keep/Steps'
 import { WATER_INK, type Ink } from './hand.ts'
 import type { PathKind } from './climb.ts'
 import { PATH_INK, type PathInk } from './pathStroke.ts'
-import { GODET_ID } from './Pinned.tsx'
+import { GODET_ID } from './room.ts'
 import type { PlantInk } from './plantStroke.ts'
 import { SHELTER_INK } from './shelterStroke.ts'
 
@@ -68,7 +68,7 @@ const bow = (rank: number, count: number): CSSProperties => ({
  * and « Rétablir » beside it. It opens on the works of the land (water, path,
  * shelter), the plants of the palette and the whole library.
  */
-export function Godet({ ink, inks, pathInk, onTake, onMore, kept, onStep, onGo, onOpen, said, lesson, touch, quiet }: {
+export function Godet({ ink, inks, pathInk, onTake, onMore, kept, onStep, onGo, onOpen, said, lesson, circles, onCircle, touch, quiet }: {
   ink: Ink | null
   /** The plants within reach, those used last first. */
   inks: PlantInk[]
@@ -86,6 +86,9 @@ export function Godet({ ink, inks, pathInk, onTake, onMore, kept, onStep, onGo, 
   said: string | null
   /** What the ink just taken can do, until it is used once. */
   lesson: string | null
+  /** The next stroke of the empty hand goes round several things. */
+  circles: boolean
+  onCircle: (on: boolean) => void
   touch: boolean
   /** A stroke is being drawn: nothing here asks for the eye. */
   quiet: boolean
@@ -174,6 +177,12 @@ export function Godet({ ink, inks, pathInk, onTake, onMore, kept, onStep, onGo, 
         >
           {open ? <span className="flex size-6 text-loam-800"><X /></span> : <InkDab ink={ink} />}
         </IconButton>
+        {!ink && !open && (
+          <IconButton
+            label={t('relief_repair.circle.button')} pressed={circles} onClick={() => onCircle(!circles)}
+            className={clsx('size-12! bg-paper! text-loam-800! shadow-[0_3px_10px_rgb(26_26_26/0.18)] ring-1 ring-loam-200', circles && 'ring-2! ring-prune-600!', quiet && 'opacity-40!')}
+          ><LassoSelect /></IconButton>
+        )}
         <Steps state={kept} onStep={onStep} onGo={onGo} onOpen={() => { setOpen(false); onOpen() }} quiet={quiet} />
       </div>
     </div>

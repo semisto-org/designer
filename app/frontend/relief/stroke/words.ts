@@ -6,7 +6,7 @@ import type { Note } from './notes.ts'
 
 /** Two figures after the comma never help on the land: 3,4 m, then 18 m. */
 export const metres = (m: number) => `${formatNumber(m, m < 10 && m % 1 ? 1 : 0)} m`
-const surface = (m2: number) => (m2 < 10 && m2 % 1 ? `${formatNumber(m2, 1)} m²` : formatSurface(m2))
+export const surface = (m2: number) => (m2 < 10 && m2 % 1 ? `${formatNumber(m2, 1)} m²` : formatSurface(m2))
 
 /** Water held, to the litre under a cubic metre, to the tenth above: the sheet's own rounding. */
 export function water(m3: number): string {
@@ -51,7 +51,7 @@ const row = (note: Extract<Note, { kind: 'row' }>, spacing: number) => (note.ful
   : t('relief_stroke.note.every', { distance: metres(spacing), length: metres(note.lengthM) }))
 
 /** Why a plant, a row or a patch is not at its best where it goes. */
-function fit({ about, partly = false }: { about: string | null; partly?: boolean }): string[] {
+export function fit({ about, partly = false }: { about: string | null; partly?: boolean }): string[] {
   if (!about) return []
   const why = t(`relief.planting.fit.${about}`)
   return [partly ? t('relief_stroke.note.partly', { why: why[0].toLowerCase() + why.slice(1) }) : why]

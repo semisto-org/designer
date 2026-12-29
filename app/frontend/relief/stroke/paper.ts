@@ -2,7 +2,7 @@
 // canvas above the 3D picture. A stroke that grows costs a few paths, never
 // another picture of the garden. It holds no memory while nothing is drawn.
 
-import { PAPER } from './colours.ts'
+import { PAPER, PENCIL } from './colours.ts'
 import type { Px } from './recognise.ts'
 import { lengthOf } from './room.ts'
 import type { Sight, Spot3 } from './sight.ts'
@@ -281,6 +281,112 @@ export class Paper {
     g.fillStyle = color
     g.fill()
     g.globalAlpha = 1
+  }
+
+  // ---- Handles, drawn flat on the screen ------------------------------------------
+
+  /** The pencil ring around what one holds. */
+  circle(at: Px, radius: number, style: LineStyle) {
+    const g = this.g
+    g.beginPath()
+    g.arc(at.x, at.y, radius, 0, 2 * Math.PI)
+    if (style.edge) {
+      g.globalAlpha = 0.5
+      g.strokeStyle = PAPER
+      g.lineWidth = style.width + style.edge
+      g.stroke()
+    }
+    g.globalAlpha = style.alpha ?? 1
+    g.setLineDash(style.dash ?? [])
+    g.strokeStyle = style.color
+    g.lineWidth = style.width
+    g.stroke()
+    g.setLineDash([])
+    g.globalAlpha = 1
+  }
+
+  /** A handle one takes: a paper disc rimmed in pencil, with what it does. */
+  knob(at: Px, radius: number, fill: string, does: 'turn' | 'spread' | 'carry' | null) {
+    const g = this.g
+    g.beginPath()
+    g.arc(at.x, at.y, radius, 0, 2 * Math.PI)
+    g.shadowColor = 'rgb(26 26 26 / 0.3)'
+    g.shadowBlur = 5
+    g.shadowOffsetY = 1.5
+    g.fillStyle = fill
+    g.fill()
+    g.shadowColor = 'transparent'
+    g.shadowBlur = g.shadowOffsetY = 0
+    g.lineWidth = does ? 1.6 : 2
+    g.strokeStyle = fill === PAPER ? PENCIL : PAPER
+    g.stroke()
+    if (!does) return
+    const { x, y } = at
+    const r = radius * 0.5
+    const head = (px: number, py: number, dx: number, dy: number) => {
+      g.moveTo(px - dx * 3.6 - dy * 3.6, py - dy * 3.6 + dx * 3.6)
+      g.lineTo(px, py)
+      g.lineTo(px - dx * 3.6 + dy * 3.6, py - dy * 3.6 - dx * 3.6)
+    }
+    g.beginPath()
+    if (does === 'turn') {
+      g.arc(x, y, r, -2.6, 1.4)
+      const [ex, ey] = [x + Math.cos(1.4) * r, y + Math.sin(1.4) * r]
+      head(ex - 1.5, ey, -1, 0.17)
+    } else {
+      const ways = does === 'carry' ? [[1, 0], [-1, 0], [0, 1], [0, -1]] : [[0.7, 0.7], [-0.7, -0.7]]
+      const long = radius * 0.62
+      for (const [dx, dy] of ways) {
+        g.moveTo(x + dx * 1.5, y + dy * 1.5)
+        g.lineTo(x + dx * long, y + dy * long)
+        head(x + dx * long, y + dy * long, dx, dy)
+      }
+    }
+    g.lineWidth = 1.9
+    g.strokeStyle = PENCIL
+    g.stroke()
+  }
+
+  /** The side something faces. */
+  arrow(from: Spot3, to: Spot3, style: LineStyle) {
+    const [a, b] = [this.sight?.at(from), this.sight?.at(to)]
+    if (!a || !b) return
+    const long = Math.hypot(b.x - a.x, b.y - a.y)
+    if (long < 6) return
+    const [ux, uy] = [(b.x - a.x) / long, (b.y - a.y) / long]
+    const h = Math.min(9, long * 0.45)
+    this.stroke([[a, b], [{ x: b.x - ux * h - uy * h * 0.7, y: b.y - uy * h + ux * h * 0.7 }, b, { x: b.x - ux * h + uy * h * 0.7, y: b.y - uy * h - ux * h * 0.7 }]], { ...style, square: true }, 0)
+  }
+
+  /** What a loop on the screen takes in. */
+  fillTrail(points: readonly Px[], color: string, alpha: number) {
+    if (points.length < 3) return
+    const g = this.g
+    g.beginPath()
+    trace(g, points)
+    g.closePath()
+    g.globalAlpha = alpha
+    g.fillStyle = color
+    g.fill()
+    g.globalAlpha = 1
+  }
+
+  /** Caught: a tick in pencil at its foot. */
+  mark(at: Px) {
+    const g = this.g
+    g.beginPath()
+    g.arc(at.x, at.y, 9, 0, 2 * Math.PI)
+    g.fillStyle = PAPER
+    g.fill()
+    g.lineWidth = 1.6
+    g.strokeStyle = PENCIL
+    g.stroke()
+    g.beginPath()
+    g.moveTo(at.x - 4, at.y)
+    g.lineTo(at.x - 1, at.y + 3.5)
+    g.lineTo(at.x + 4.5, at.y - 3.5)
+    g.lineWidth = 2.2
+    g.stroke()
   }
 
   /** A few words by hand on the land. */

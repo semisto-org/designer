@@ -53,7 +53,7 @@ export function pathNote({ kind, lengthM, profile: { steepest } }: PathShape, cr
 /** Less earth than this to move (m³), the ground is level enough. */
 const LEVEL_M3 = 0.15
 
-export function shelterNote({ rectangle, platform, shadowM }: ShelterShape): Extract<Note, { kind: 'shelter' }> {
+export function shelterNote({ rectangle, platform, shadowM }: Pick<ShelterShape, 'platform' | 'shadowM'> & { rectangle: { length: number; width: number } }): Extract<Note, { kind: 'shelter' }> {
   const earth = (m3: number | undefined) => (m3 == null ? null : m3 < LEVEL_M3 ? 0 : roundly(m3))
   return { kind: 'shelter', length: rectangle.length, width: rectangle.width, cutM3: earth(platform?.cutM3), fillM3: earth(platform?.fillM3), shadowM: Math.round(shadowM) }
 }

@@ -856,11 +856,17 @@ export class ReliefController {
       moveGhost: (index, p) => this.scene?.moveGhostPlant(p.x, p.y, this.heightAt(p), index),
       hold: (on) => this.scene?.holdCamera(on),
       year: () => this.plantYear,
+      features: () => this.options.features as unknown as ReturnType<StrokeLand['features']>,
       under: (event) => this.underHand(event),
       lift: (ids, back) => this.lift(ids, back),
       carry: (place, turn, shadows) => this.carryLifted(place, turn, shadows),
       standing: (id) => this.plantOfFeature(id),
       suits: (year, apart) => this.suitsWithout(year, apart),
+      grown: (year) => new Map(this.plants.flatMap((plant) => {
+        const id = plant.plant != null ? this.ownerOf(plant) : null
+        const size = id != null ? sizeAt(plant, Math.max(0, year - plant.start)) : null
+        return size ? [[id!, { ...size, tall: plant.form === 'tree' || size.height >= 3, strata: plant.strata }] as const] : []
+      })),
     }
   }
 

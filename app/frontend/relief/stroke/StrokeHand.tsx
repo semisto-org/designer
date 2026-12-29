@@ -70,8 +70,6 @@ type Props = {
   selectedId: number | null
   /** What the page and the keeper of its land give each other (relief/keep). */
   land: LandPage
-  /** The element of the map under a pointer. */
-  pick: (event: { clientX: number; clientY: number; pointerType?: string }) => number | null
   /** An ink is taken: the page closes what is open, and shows the project to plant in. */
   onTake: (ink: Ink) => void
   onMore: (page: 'root' | 'plants') => void
@@ -150,7 +148,7 @@ function send(work: Work, about: Pick<Made, 'note' | 'ink'>, keeper: Keeper, pro
   return step.changes.map((change) => change.id)
 }
 
-function HandParts({ ref, hand, keeper, root, mapId, controller, surface, touch, active, project, elements, growing, growth, today, selectedId, land, pick, onTake, onMore, onSheet, onHeld }: Props & { hand: StrokeHand; keeper: Keeper; root: HTMLElement | null }) {
+function HandParts({ ref, hand, keeper, root, mapId, controller, surface, touch, active, elements, growing, growth, today, selectedId, land, onTake, onMore, onSheet, onHeld }: Props & { hand: StrokeHand; keeper: Keeper; root: HTMLElement | null }) {
   const state = useSyncExternalStore(hand.subscribe, hand.get)
   const kept = useSyncExternalStore(keeper.subscribe, keeper.get)
   const { ink, drawing, note, made, budding } = state
@@ -201,6 +199,8 @@ function HandParts({ ref, hand, keeper, root, mapId, controller, surface, touch,
     const timer = window.setTimeout(() => setSaid(null), SAID_MS)
     return () => window.clearTimeout(timer)
   }, [said])
+  const [moving, setMoving] = useState(false)
+  const [circles, setCircles] = useState(false)
   const letGo = () => { hand.letGo(); hand.show(null); repair.current?.letGo() }
   const refused = (error: unknown) => setSaid(error instanceof UndoRefused ? error.message
     : t('undo.failed', { message: error instanceof ApiError && typeof error.data.message === 'string' ? error.data.message : t('relief_repair.lost') }))
@@ -320,10 +320,10 @@ function HandParts({ ref, hand, keeper, root, mapId, controller, surface, touch,
 
   useEffect(() => {
     if (!root) return
-    if (drawing) root.dataset.strokeDrawing = ''
+    if (drawing || moving) root.dataset.strokeDrawing = ''
     else delete root.dataset.strokeDrawing
     return () => { delete root.dataset.strokeDrawing }
-  }, [root, drawing])
+  }, [root, drawing, moving])
 
   // ---- What each ink can do, said until it was used once.
   const [known, setKnown] = useState(() => ({ water: learnt('water'), path: learnt('path'), shelter: learnt('shelter'), plant: learnt('plant'), hand: learnt('hand'), walk: learnt('walk'), corners: learnt('corners'), bud: learnt('bud'), level: learnt('level'), stake: learnt('stake') }))
@@ -369,15 +369,15 @@ function HandParts({ ref, hand, keeper, root, mapId, controller, surface, touch,
       <Settle hand={hand} keeper={keeper} state={kept} elements={elements} nameOf={nameOf} />
       <Suspense fallback={null}>
         <Repair
-          ref={repair} hand={hand} keeper={keeper} state={kept} mapId={mapId} controller={controller} elements={elements} growing={stands} project={project} growth={growth} today={today}
-          touch={touch} active={active && !ink} taught={known.hand} pick={pick} nameOf={nameOf}
-          onHeld={() => { teach('hand'); hand.letGo(); onHeld() }} onSheet={onSheet}
+          ref={repair} mapId={mapId} hand={hand} keeper={keeper} today={today} touch={touch} active={active && !ink} nameOf={nameOf}
+          onHeld={() => { teach('hand'); hand.letGo(); hand.show(null); onHeld() }} onSheet={onSheet} onPlants={() => onMore('plants')} onSaid={setSaid}
+          onState={(now) => { setMoving(now.moving); setCircles(now.circles) }}
         />
       </Suspense>
       {active && (
         <Godet
-          ink={ink} inks={inks} pathInk={pathInk} onTake={(next) => { if (!next) repair.current?.letGo(); take(next) }} onMore={(page) => { hand.letGo(); onMore(page) }} touch={touch} quiet={drawing}
-          kept={kept} onStep={(direction) => step.current(direction)} onGo={go} onOpen={letGo} said={said} lesson={lesson}
+          ink={ink} inks={inks} pathInk={pathInk} onTake={(next) => { if (!next) repair.current?.letGo(); take(next) }} onMore={(page) => { hand.letGo(); onMore(page) }} touch={touch} quiet={drawing || moving}
+          kept={kept} onStep={(direction) => step.current(direction)} onGo={go} onOpen={letGo} said={said} lesson={lesson} circles={circles} onCircle={(on) => repair.current?.circle(on)}
         />
       )}
     </>
