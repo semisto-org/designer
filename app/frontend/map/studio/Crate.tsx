@@ -1,6 +1,6 @@
 import clsx from 'clsx'
 import { Search } from 'lucide-react'
-import { useRef, useState, type PointerEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { PlainButton } from '@/components/ui/PlainButton'
 import { t } from '@/lib/i18n'
@@ -39,11 +39,10 @@ const toggleTray = (tray: 'water' | 'corner') => openOnly({ compartment: studioS
  */
 export function Crate({ layout, width, dimmed }: { layout: HandsLayout; width: number; dimmed: boolean }) {
   const finder = useStudio((s) => s.finderOpen)
-  const slot = layout === 'tight' ? 54 : Math.min(104, Math.max(80, Math.floor((Math.min(width, 1440) - (layout === 'row' ? 470 : 90)) / 7.4)))
+  const slot = layout === 'tight' ? 54 : Math.min(window.innerHeight < 800 ? 88 : 104, Math.max(76, Math.floor((Math.min(width, 1440) - (layout === 'row' ? 470 : 90)) / 7.4)))
   const small = layout === 'tight'
   return (
     <div className={clsx('relative transition-opacity', dimmed && 'pointer-events-none opacity-45')}>
-      <Tray />
       <div role="toolbar" aria-label={t('studio.crate.title')} className="studio-crate pointer-events-auto" data-small={small || undefined} style={{ '--slot': `${slot}px` } as React.CSSProperties}>
         {SLOTS().map((s) => <SlotButton key={s.key} slot={s} size={slot} small={small} />)}
         <PlainButton
@@ -54,18 +53,17 @@ export function Crate({ layout, width, dimmed }: { layout: HandsLayout; width: n
           <span className={small ? 'sr-only' : 'name'}>{t('studio.crate.more')}</span>
         </PlainButton>
       </div>
+      <Tray />
     </div>
   )
 }
 
-export function MiniCrate() {
+export function MiniCrate({ size = 48 }: { size?: number }) {
   return (
-    <>
-      <div className="relative flex gap-1.5">
-        <Tray />
-        {SLOTS().map((s) => <SlotButton key={s.key} slot={s} size={48} small />)}
-      </div>
-    </>
+    <div className="relative flex gap-1.5">
+      {SLOTS().map((s) => <SlotButton key={s.key} slot={s} size={size} small />)}
+      <Tray />
+    </div>
   )
 }
 
@@ -144,9 +142,18 @@ function useCarry(plant: PlantInHand['size'] | undefined) {
 function Tray() {
   const editor = useEditor()
   const open = useStudio((s) => s.compartment)
+  const box = useRef<HTMLDivElement>(null)
+  // The tray is the next thing one looks at: the focus goes there, then back to its slot.
+  useEffect(() => {
+    if (!open) return
+    const from = document.activeElement as HTMLElement | null
+    const tray = box.current
+    tray?.querySelector('button')?.focus({ preventScroll: true })
+    return () => { if (!document.activeElement || document.activeElement === document.body) from?.focus({ preventScroll: true }) }
+  }, [open])
   if (!open) return null
   return (
-    <div role="group" aria-label={open === 'water' ? t('studio.crate.water') : t('studio.crate.corner')} className="studio-card studio-tray pointer-events-auto" data-tray={open}>
+    <div ref={box} role="group" aria-label={open === 'water' ? t('studio.crate.water') : t('studio.crate.corner')} className="studio-card studio-tray pointer-events-auto" data-tray={open}>
       {(open === 'water' ? WATER : CORNER).map((kind) => (
         <PlainButton key={kind} className="studio-pick" onClick={() => takeElement(editor, kind)}>
           <img src={elementPicture(kind)} alt="" width={64} height={64} className="h-16 w-20 rounded-lg object-cover" />

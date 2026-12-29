@@ -51,9 +51,16 @@ function ToolButton({ icon: Icon, label, hint, active, onClick }: { icon: Lucide
   )
 }
 
+/** « 42 m² » or « 12 m », nothing while there is no shape yet. */
+function sizeOf(geometry: Geometry | null): string | null {
+  if (!geometry) return null
+  const { area, length } = measure(geometry)
+  return area ? formatArea(area) : length ? formatLength(length) : null
+}
+
 function HintBar({ text, children }: { text: string; children?: React.ReactNode }) {
   return (
-    <div className="pointer-events-auto flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl bg-loam-900/90 px-3 py-2 text-sm text-white shadow-lg" role="status">
+    <div className="editor-hint pointer-events-auto flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl bg-loam-900/90 px-3 py-2 text-sm text-white shadow-lg" role="status">
       <span className="min-w-[14rem] flex-1">{text}</span>
       {/* Its own line when the text leaves no room, and wrapping on a phone. */}
       <div className="flex max-w-full flex-wrap gap-2">{children}</div>
@@ -125,6 +132,8 @@ export default function DrawingToolbar() {
   const studio = useStudioLevel()
   const [drawingSpec, setDrawingSpec] = useState<ElementSpec | null>(null)
   // Chosen in the picker: the element is drawn « En projet » (`planned: true`).
+  // How large the shape is so far (the simple studio says it).
+  const [drawnSize, setDrawnSize] = useState<string | null>(null)
   const [drawingPlanned, setDrawingPlanned] = useState(false)
   // « Suivre la courbe »: the line follows the contour through a clicked point.
   const [contourAvailable, setContourAvailable] = useState(false)
@@ -167,7 +176,8 @@ export default function DrawingToolbar() {
     let contourLine: ContourLineProperty | undefined
     for (;;) {
       setContourMode(follow)
-      const drawn = await latest.current.draw(follow ? 'point' : drawShapeFor(chosenForm.current?.geometry ?? spec.geometries[0]))
+      const drawn = await latest.current.draw(follow ? 'point' : drawShapeFor(chosenForm.current?.geometry ?? spec.geometries[0]), { onChange: (g) => setDrawnSize(sizeOf(g)) })
+      setDrawnSize(null)
       // Another shape was chosen, drawn another way: start again with it.
       const restart = formChanged.current
       formChanged.current = false
@@ -458,6 +468,7 @@ export default function DrawingToolbar() {
               text={
                 tracing ? t('relief.contour.tracing')
                 : contourMode ? t('relief.contour.hint', { kind: kindLabel })
+                : studio === 'simple' && !form ? [t(geometry === 'Point' ? 'studio.draw.point' : geometry === 'Polygon' ? 'studio.draw.polygon' : 'studio.draw.line'), drawnSize].filter(Boolean).join(' ')
                 : [drawingPlanned ? t('scenario.picker.drawing') : null, t(geometry === 'Point' ? 'drawing.toolbar.hint_point' : geometry === 'Polygon' ? 'drawing.toolbar.hint_polygon' : 'drawing.toolbar.hint_line', { kind: kindLabel }), form ? t(`drawing.forms.${drawingSpec.kind}.${form.key}_hint`) : translations('drawing.toolbar.kind_hints')[drawingSpec.kind]].filter(Boolean).join(' ')
               }
             >

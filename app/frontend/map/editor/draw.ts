@@ -1,3 +1,4 @@
+import { studioStore } from '@/map/studio/store'
 import type { Feature, Geometry, LineString, Polygon, Position } from 'geojson'
 import type { GeoJSONSource, Map as MapLibreMap, MapMouseEvent } from 'maplibre-gl'
 import {
@@ -44,6 +45,8 @@ export type DrawOptions = {
 }
 
 const COLOR = '#5b5781'
+/** On the simple studio's photo the plum ink is lost in the grass: one draws in paper white. */
+const ink = () => (studioStore.get().on && studioStore.get().level === 'simple' ? '#fdfbf6' : COLOR) as `#${string}`
 const EDIT_COLOR = '#c97b3d'
 const REMOVE_COLOR = '#b4472f'
 const SELECT_MODE = 'select'
@@ -95,8 +98,8 @@ export class Drawer {
 
   constructor(private map: MapLibreMap) {
     const styles = {
-      fillColor: COLOR as `#${string}`,
-      outlineColor: COLOR as `#${string}`,
+      fillColor: ink,
+      outlineColor: ink,
       fillOpacity: 0.25,
       outlineWidth: 2,
     }
@@ -115,13 +118,13 @@ export class Drawer {
         new TerraDrawPolygonMode({ styles }),
         new TerraDrawRectangleMode({ styles }),
         new TerraDrawFreehandMode({ styles }),
-        new TerraDrawLineStringMode({ styles: { lineStringColor: COLOR, lineStringWidth: 3 } }),
+        new TerraDrawLineStringMode({ styles: { lineStringColor: ink, lineStringWidth: 3 } }),
         new TerraDrawFreehandLineStringMode({
           minDistance: 6,
           drawInteraction: 'click-move-or-drag',
-          styles: { lineStringColor: COLOR, lineStringWidth: 3 },
+          styles: { lineStringColor: ink, lineStringWidth: 3 },
         }),
-        new TerraDrawPointMode({ styles: { pointColor: COLOR, pointWidth: 7, pointOutlineColor: '#ffffff', pointOutlineWidth: 2 } }),
+        new TerraDrawPointMode({ styles: { pointColor: ink, pointWidth: 7, pointOutlineColor: '#ffffff', pointOutlineWidth: 2 } }),
         new TerraDrawSelectMode({
           allowManualDeselection: false,
           // The keyboard is ours (Escape, Delete, + and -) and so are clicks
@@ -189,7 +192,7 @@ export class Drawer {
     this.finish(null)
     if (!this.terra.enabled) this.terra.start()
     if (shape === 'linestring' || shape === 'freehand-linestring') {
-      const lineStringColor = (options.color ?? COLOR) as `#${string}`
+      const lineStringColor = (options.color ?? ink()) as `#${string}`
       this.terra.updateModeOptions<typeof TerraDrawLineStringMode>(shape, { styles: { lineStringColor, lineStringWidth: 3 } })
     }
     if (shape === 'freehand') {

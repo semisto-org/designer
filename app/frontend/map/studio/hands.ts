@@ -1,6 +1,7 @@
 import { api } from '@/lib/api'
 import { t } from '@/lib/i18n'
-import { elementFor } from '@/map/drawing/catalog'
+import { elementFor, storedProperties } from '@/map/drawing/catalog'
+import { saveFeature } from '@/map/drawing/save'
 import { drawingStore, requestElement, revealForDrawing } from '@/map/drawing/store'
 import type { Editor } from '@/map/editor/EditorContext'
 import { plantPeek } from '@/map/plants/peek'
@@ -47,13 +48,13 @@ export async function takePlant(editor: Editor, size: PlantInHand['size'], speci
 }
 
 /** Puts the plant in hand on the map, with its species or without one yet. */
-export async function plantIt(editor: Editor, { size, at }: PlantInHand, species: Named | null): Promise<MapFeature | null> {
+export async function plantIt(editor: Editor, { size, at, featureId }: PlantInHand, species: Named | null): Promise<MapFeature | null> {
   if (!at) return null
+  if (featureId != null) return nameIt(editor, featureId, species)
   revealForDrawing('plants')
   try {
     const feature = await editor.createFeature({
       layer: 'plants', kind: 'plant', geometry: { type: 'Point', coordinates: at },
-      ...(species ? {} : { name: size === 'tree' ? t('studio.crate.tree') : t('studio.crate.shrub') }),
       properties: species ? { species_id: species.id, ...(species.varietyId ? { variety_id: species.varietyId } : {}) } : { [SIZE_HINT]: size },
     })
     studioStore.set({ plant: null })
@@ -64,6 +65,17 @@ export async function plantIt(editor: Editor, { size, at }: PlantInHand, species
     editor.notify((error as Error).message, 'error')
     return null
   }
+}
+
+/** Another species for a plant already down (or its first one): the place, the notes and the photos stay. */
+async function nameIt(editor: Editor, id: number, species: Named | null): Promise<MapFeature | null> {
+  const feature = editor.features.find((f) => f.properties.id === id)
+  studioStore.set({ plant: null })
+  if (!feature || !species) return null
+  const { [SIZE_HINT]: _hint, variety_id: _variety, ...rest } = storedProperties(feature)
+  const saved = await saveFeature(editor, id, { properties: { ...rest, species_id: species.id, ...(species.varietyId ? { variety_id: species.varietyId } : {}) } })
+  if (saved) editor.select(id)
+  return saved
 }
 
 /** « Aller voir l'endroit »: a task about this element, which « Dehors » keeps for the next walk. */

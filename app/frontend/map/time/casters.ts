@@ -1,5 +1,6 @@
 import { strataKey } from '@/map/drawing/hidden'
 import type { Editor } from '@/map/editor/EditorContext'
+import { isPlannedPlant } from '@/map/scenario'
 import { isPlant } from '@/map/plants/properties'
 import { plantStrata, speciesStrata } from '@/map/plants/strata'
 import { hedgeGrowth } from '@/relief/hedges'
@@ -55,6 +56,8 @@ export function shadowCasters(
     const strata = plantStrata(feature, data)
     if (!strata || hiddenStrata.includes(strataKey(strata))) continue
     const plant = growingPlant(feature, data, speciesStrata(feature, data))
+    // An idea throws no shadow today.
+    if (moment === 'today' && isPlannedPlant(p)) continue
     const size = sizeAtMoment(feature, plant, moment, timeline)
     if (!plant || !size) continue
     casters.push({

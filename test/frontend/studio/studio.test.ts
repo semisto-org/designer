@@ -28,10 +28,12 @@ test('the crate stands on one line on a laptop, above the rest on an upright tab
   assert.equal(handsLayout(1024, 640), 'tight')
 })
 
-test('framing always leaves the parcel more than half of the page', () => {
-  for (const [w, h] of [[1440, 900], [1280, 640], [820, 1180], [768, 600]]) {
-    const pad = framing(w, h)
-    assert.ok(pad.left + pad.right < w * 0.5 && pad.top + pad.bottom <= h * 0.52, `${w}x${h}`)
+test('framing always leaves the parcel a third of the page, whatever is open', () => {
+  for (const [width, height] of [[1440, 900], [1280, 640], [820, 1180], [768, 600]]) {
+    for (const left of [0, 340]) for (const foot of [90, 170, 380]) {
+      const pad = framing({ width, height, left, right: 0, foot, skyBelow: width < 900 })
+      assert.ok(pad.left + pad.right <= width * 0.67 && pad.top + pad.bottom <= height * 0.63, `${width}x${height}, sheet ${left}, foot ${foot}`)
+    }
   }
 })
 

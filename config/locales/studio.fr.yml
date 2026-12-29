@@ -67,11 +67,14 @@ fr:
       seen: "C'est vu : %{title}"
       show: "Montrer l'endroit sur la carte"
     see:
-      go: "Aller voir l'endroit"
+      go: "À voir sur place"
       task: "Aller voir l'endroit : %{name}"
       noted: "C'est noté dans « Dehors »."
       no_list: "Il manque une liste de tâches pour noter cette sortie."
     tag:
+      which_plant: "Choisir la plante"
+      other_plant: "Choisir une autre plante"
+      planted: "Plantée"
       name: "Son nom"
       name_hint: "Donne-lui un nom à toi"
       words: "Ton mot"
@@ -91,7 +94,7 @@ fr:
       light_shade: "À l'ombre : %{hours} h de soleil par jour en juin."
       light_december: "En décembre, %{hours} h."
       room: "Il reste %{room} jusqu'à la couronne voisine, une fois adulte."
-      no_room: "Une couronne voisine couvrira cet endroit."
+      no_room: "Une couronne voisine couvrira cet endroit : prends un petit arbre, ou un peu plus loin."
       search: "Chercher par son nom"
       size: "%{height} de haut, %{spread} de large"
       spread: "%{spread} de large"
@@ -107,7 +110,12 @@ fr:
       start: "Commencer le tour"
       other: "J'ai un plan ou un numéro de parcelle"
       done: "Voilà ton terrain."
+    draw:
+      point: "Touche l'endroit."
+      polygon: "Touche chaque coin, puis reviens au premier."
+      line: "Touche le début, chaque virage, puis deux fois la fin."
     finder:
+      drawn: "Sur ta carte"
       title: "Chercher autre chose"
       placeholder: "Dis-le avec tes mots : une cabane, un pommier, les documents…"
       elements: "À poser"
@@ -129,6 +137,7 @@ fr:
       pin: "Garder cette feuille ouverte"
       unpin: "Ne plus garder cette feuille ouverte"
     bench:
+      recent: "Les dernières feuilles ouvertes"
       tools: "Les outils de l'atelier"
       draw: "Éléments"
       measure: "Mesurer"

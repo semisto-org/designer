@@ -6,6 +6,7 @@ import { viewsFor } from '@/components/map_views/MapViews'
 import { PlainButton } from '@/components/ui/PlainButton'
 import { formatArea, t } from '@/lib/i18n'
 import { localeTag } from '@/lib/locale'
+import { useDrawingState } from '@/map/drawing/store'
 import { useEditor } from '@/map/editor/EditorContext'
 import { useGuide } from '@/map/editor/guide'
 import { actionFor } from '@/map/panels/JourneyOverlay'
@@ -72,8 +73,9 @@ function NextStep() {
   const editor = useEditor()
   const guide = useGuide()
   const setStage = useStageSetter()
+  const tool = useDrawingState((s) => s.tool != null)
   const { target } = guide
-  if (!editor.canEdit || !editor.map.boundary || !target || editor.activePanel != null) return null
+  if (!editor.canEdit || !editor.map.boundary || !target || editor.activePanel != null || editor.drawing || tool) return null
   const action = actionFor(target, guide.focus, editor.map.stage, editor.canEdit)
   if (!action) return null
   const run = () => {

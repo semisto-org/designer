@@ -66,11 +66,14 @@ nl:
       seen: "Bekeken: %{title}"
       show: "De plek op de kaart tonen"
     see:
-      go: "Ga de plek bekijken"
+      go: "Ter plaatse bekijken"
       task: "Ga de plek bekijken: %{name}"
       noted: "Genoteerd bij « Buiten »."
       no_list: "Er is geen takenlijst om dit bezoek te noteren."
     tag:
+      which_plant: "Kies de plant"
+      other_plant: "Kies een andere plant"
+      planted: "Geplant"
       name: "Naam"
       name_hint: "Geef het een eigen naam"
       words: "Je briefje"
@@ -90,7 +93,7 @@ nl:
       light_shade: "In de schaduw: %{hours} uur zon per dag in juni."
       light_december: "In december %{hours} uur."
       room: "Er blijft %{room} over tot de volgroeide kruin ernaast."
-      no_room: "Een kruin ernaast zal deze plek bedekken."
+      no_room: "Een naburige kroon zal deze plek bedekken: neem een kleine boom, of ga wat verder."
       search: "Zoeken op naam"
       size: "%{height} hoog, %{spread} breed"
       spread: "%{spread} breed"
@@ -106,7 +109,12 @@ nl:
       start: "Begin de ronde"
       other: "Ik heb een plan of een perceelnummer"
       done: "Dit is je terrein."
+    draw:
+      point: "Tik op de plek."
+      polygon: "Tik op elke hoek en keer terug naar de eerste."
+      line: "Tik op het begin, op elke bocht en twee keer op het einde."
     finder:
+      drawn: "Op je kaart"
       title: "Iets anders zoeken"
       placeholder: "Zeg het in je eigen woorden: een hut, een appelboom, de documenten…"
       elements: "Om te plaatsen"
@@ -128,6 +136,7 @@ nl:
       pin: "Dit blad open houden"
       unpin: "Dit blad niet meer open houden"
     bench:
+      recent: "Laatst geopende bladen"
       tools: "Het gereedschap van het atelier"
       draw: "Elementen"
       measure: "Meten"

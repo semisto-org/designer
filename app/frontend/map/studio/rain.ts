@@ -7,6 +7,20 @@ import type { ReliefOverview } from '@/types/relief'
 export type Rain = 'dry' | 'preparing' | 'raining' | 'no_outline' | 'unavailable'
 const POLL_MS = 3000
 
+/** Takes the water off the map; leaving the page does it too when the rain was made here. */
+export function stopRain(instance: Parameters<typeof chooseReliefOverlay>[0], mapId: number) {
+  const grid = made && reliefOverlayGrid(mapId)
+  made = false
+  if (!grid) return
+  try {
+    void chooseReliefOverlay(instance, mapId, grid, 'none')
+  } catch {
+    // The map is already gone.
+  }
+}
+/** The rain on the map was made with the cloud, not chosen in « Eau et relief ». */
+let made = false
+
 /**
  * « Faire pleuvoir »: the paths the water takes on the relief of the place,
  * laid on the map. The first time, the relief is fetched on the way (an
@@ -49,6 +63,7 @@ export function useRain(): { rain: Rain; toggle: () => void } {
   }, [waiting, pour])
 
   const toggle = () => {
+    made = !raining
     setRefused(null)
     if (raining || waiting) {
       setWaiting(false)

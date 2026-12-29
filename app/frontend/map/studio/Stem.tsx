@@ -20,7 +20,7 @@ const LEAVES = [0.16, 0.36, 0.5, 0.82]
  * one, the garden takes its size on the land, and the rest of the stem stays
  * dotted.
  */
-export function Stem() {
+export function Stem({ compact = false }: { compact?: boolean }) {
   const { timeline, moment, setMoment } = useEditor()
   const simple = useStudio((s) => s.level === 'simple')
   const box = useRef<HTMLDivElement>(null)
@@ -55,7 +55,7 @@ export function Stem() {
     return points.map((up, i) => `${i ? 'L' : 'M'}${(40 + X(up)).toFixed(1)} ${y(up).toFixed(1)}`).join('')
   }
   return (
-    <div ref={box} role="radiogroup" aria-label={t('studio.stem.label')} onKeyDown={onKey} className="studio-stem">
+    <div ref={box} role="radiogroup" aria-label={t('studio.stem.label')} onKeyDown={onKey} className="studio-stem" data-compact={compact || undefined}>
       {height > 200 && (
         <>
           <svg aria-hidden width="80" height={height} className="absolute right-0 top-0 overflow-visible">
@@ -72,7 +72,7 @@ export function Stem() {
             const chosen = m === moment
             return (
               <PlainButton
-                key={m} role="radio" aria-checked={chosen} tabIndex={chosen ? 0 : -1} data-moment={m} onClick={() => setMoment(m)}
+                key={m} role="radio" aria-checked={chosen} title={compact ? label(m) : undefined} tabIndex={chosen ? 0 : -1} data-moment={m} onClick={() => setMoment(m)}
                 className="studio-year pointer-events-auto" style={{ top: m === 'arrival' ? ground + 38 : y(HEIGHT[m]) }}
               >
                 <span className="name">{label(m)}</span>

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { SaveIndicator } from '@/map/editor/SaveIndicator'
 import { Inspector } from '@/map/editor/Inspector'
-import { useEditor } from '@/map/editor/EditorContext'
+import { useEditor, type Editor } from '@/map/editor/EditorContext'
+import { useDrawingState } from '@/map/drawing/store'
 import { isPlant } from '@/map/plants/properties'
 import type { EditorPanel } from '@/map/panels/registry'
 import { usePresentation } from '@/map/presentation/store'
@@ -14,6 +15,7 @@ import { ElementTag } from './ElementTag'
 import { Finder } from './Finder'
 import { Foot } from './Foot'
 import { Garden } from './Garden'
+import { useFraming } from './frame'
 import { handsLayout, type HandsLayout } from './interface'
 import { Notebook } from './Notebook'
 import { Outline } from './Outline'
@@ -22,13 +24,14 @@ import { PlantFirst } from './PlantFirst'
 import { Sheets } from './Sheets'
 import { Sky } from './Sky'
 import { Stem } from './Stem'
-import { openOnly, studioStore, useStudio } from './store'
+import { stopRain } from './rain'
+import { opened, openOnly, studioStore, useStudio } from './store'
 import './studio.css'
 
 /** What the parts of the page share: every sheet this person may open, and the way back to the classic interface. */
-export type StudioProps = { panels: EditorPanel[]; offerBuilder: boolean; timeEntries: boolean; onClassic: () => void }
+export type StudioProps = { panels: EditorPanel[]; offerBuilder: boolean; timeEntries: boolean; onClassic: () => void; keepCamera?: boolean }
 
-/** With less than this between two sheets, the stem of years steps aside. */
+/** With less than this between two sheets, the stem of years keeps only its marks. */
 const STEM_WIDTH = 1140
 /** The sky needs this much between the name of the place and the actions, else it takes a line of its own. */
 const SKY_WIDTH = 400
@@ -47,23 +50,34 @@ export default function Studio(props: StudioProps) {
   const presenting = usePresentation((s) => s.presenting)
   const [free, freeWidth] = useWidth()
   const [middle, middleWidth] = useWidth()
-  const besideSheet = useBesideSheet(editor, simple)
+  useOneAtATime(editor, simple)
   const [page, pageWidth] = useWidth()
   const layout: HandsLayout = handsLayout(pageWidth || 1140, window.innerHeight)
-  const busy = editor.drawing
+  const tool = useDrawingState((s) => s.tool != null)
+  const left = usePx(free, freeWidth)
+  useFraming({ left, width: pageWidth || freeWidth, level: simple ? 'simple' : 'workshop', keep: props.keepCamera === true })
+  useKeyboard()
+  useStopRain()
+  // The tools lay their cards at the top of the page: the sky leaves them the place.
+  const busy = editor.drawing || tool || editor.selection.length > 0
   const latest = useRef(editor)
   latest.current = editor
 
   useEffect(() => {
     if (!simple) return
     setMode('project')
+    // A sheet that fills the page does not come back by itself over the land.
+    const { activePanel, openPanel } = latest.current
+    if (props.panels.find((p) => p.id === activePanel)?.modal && !new URLSearchParams(window.location.search).has('panel')) openPanel(null)
     // The garden is shown grown first: that is what one designs for.
     const { features, moment, timeline } = latest.current
     if (moment === 'today' && features.some(isPlant) && availableMoments(timeline).includes('year15')) setMoment('year15')
-  }, [simple])
+  }, [simple]) // eslint-disable-line react-hooks/exhaustive-deps
   useEscape()
 
   if (presenting) return <Garden />
+  // A sheet, a card or the discussion takes part of the page.
+  const covered = freeWidth < window.innerWidth - 24
   const ownLine = middleWidth > 0 && middleWidth < SKY_WIDTH
   return (
     <>
@@ -88,10 +102,10 @@ export default function Studio(props: StudioProps) {
 
       <div className="studio pointer-events-none absolute inset-0 z-10">
         <div ref={free} className="absolute inset-y-0" style={{ left: 'var(--zone-left, 0px)', right: 'var(--zone-right, 0px)' }}>
-          {!busy && ownLine && !besideSheet && (
+          {!busy && ownLine && !covered && (
             <div className="absolute inset-x-0 top-[6.25rem] flex justify-center"><Sky width={Math.min(560, freeWidth - 170)} /></div>
           )}
-          {(!besideSheet || freeWidth >= STEM_WIDTH) && <Stem />}
+          {<Stem compact={freeWidth > 0 && covered && freeWidth < STEM_WIDTH} />}
         </div>
         {/* The hands stay where they are whatever opens: only the workshop's bench changes them. */}
         {simple && <div ref={page} className="absolute inset-0"><Foot layout={layout} width={pageWidth} /></div>}
@@ -99,7 +113,7 @@ export default function Studio(props: StudioProps) {
       </div>
 
       <Sheets panels={props.panels} simple={simple} />
-      {editor.selected && (simple && !isPlant(editor.selected) && editor.selected.properties.status !== 'draft'
+      {editor.selected && (simple && editor.selected.properties.status !== 'draft'
         ? <Selected />
         : <Inspector feature={editor.selected} />)}
       <PlantFirst />
@@ -116,20 +130,65 @@ function Selected() {
   return detailId === selected.properties.id ? <Inspector feature={selected} /> : <ElementTag key={selected.properties.id} feature={selected} />
 }
 
-/** One thing beside the land at a time in Simple: opening a sheet puts the element down, and the other way round. */
-function useBesideSheet(editor: ReturnType<typeof useEditor>, simple: boolean): boolean {
+/**
+ * One thing beside the land at a time in Simple: opening a sheet puts the
+ * element down, and the other way round. In the workshop, only a third one
+ * (a sheet kept open on the left, another one on the right) does so.
+ */
+function useOneAtATime(editor: Editor, simple: boolean) {
   const { activePanel, selectedId, select, openPanel } = editor
+  const pinned = useStudio((s) => s.pinned)
   const last = useRef({ activePanel, selectedId })
   useEffect(() => {
     const before = last.current
     last.current = { activePanel, selectedId }
     if (before.selectedId !== selectedId) studioStore.set({ detailId: null })
-    if (!simple) return
+    if (activePanel && activePanel !== before.activePanel) opened(activePanel)
+    if (!simple && (!pinned || activePanel === pinned)) return
     if (activePanel && activePanel !== before.activePanel && selectedId != null) select(null)
     else if (selectedId != null && selectedId !== before.selectedId && activePanel) openPanel(null)
-  }, [activePanel, selectedId, select, openPanel, simple])
-  const naming = useStudio((s) => s.plant?.at != null)
-  return activePanel != null || selectedId != null || naming
+  }, [activePanel, selectedId, select, openPanel, simple, pinned])
+}
+
+/** Where the free part of the page starts: the width of what is open on the left. */
+function usePx(ref: unknown, width: number): number {
+  const { instance } = useEditor()
+  const [left, setLeft] = useState(0)
+  useEffect(() => { setLeft(parseFloat(getComputedStyle(instance.getContainer()).getPropertyValue('--zone-left')) || 0) }, [instance, width, ref])
+  return left
+}
+
+/** The keyboard of a tablet is up: the hands step aside for what one types (studio.css reads `data-typing`). */
+function useKeyboard() {
+  useEffect(() => {
+    const root = document.documentElement
+    const view = window.visualViewport
+    const read = () => {
+      const typing = document.activeElement?.matches('input:not([type=range], [type=checkbox], [type=radio]), textarea, select') ?? false
+      const keyboard = view ? Math.max(0, window.innerHeight - view.height - view.offsetTop) : 0
+      root.toggleAttribute('data-typing', typing && (keyboard > 150 || window.innerHeight < 560))
+      root.style.setProperty('--keyboard', `${Math.round(keyboard)}px`)
+    }
+    const later = () => window.setTimeout(read, 0)
+    view?.addEventListener('resize', read)
+    window.addEventListener('resize', read)
+    document.addEventListener('focusin', read)
+    document.addEventListener('focusout', later)
+    return () => {
+      view?.removeEventListener('resize', read)
+      window.removeEventListener('resize', read)
+      document.removeEventListener('focusin', read)
+      document.removeEventListener('focusout', later)
+      root.removeAttribute('data-typing')
+      root.style.removeProperty('--keyboard')
+    }
+  }, [])
+}
+
+/** The rain falls only while the studio is on: the classic interface has its own « Eau et relief ». */
+function useStopRain() {
+  const { instance, map } = useEditor()
+  useEffect(() => () => stopRain(instance, map.id), [instance, map.id])
 }
 
 /** Escape folds whatever is unfolded, unless something else already took the key. */

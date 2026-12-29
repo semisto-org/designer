@@ -54,8 +54,9 @@ import type { MapVariant } from '@/map/variants/variants'
 import { alignStore } from '@/drone/align'
 import { Button } from '@/components/ui/Button'
 import { deferred } from '@/map/panels/deferred'
-import { framing, STUDIO_QUERY, type EditorInterface } from '@/map/studio/interface'
-import { enterStudio, initInterface, leaveStudio, rememberInterface, studioStore, useStudioLevel } from '@/map/studio/store'
+import { STUDIO_QUERY, type EditorInterface } from '@/map/studio/interface'
+import { frameParcel } from '@/map/studio/frame'
+import { enterStudio, initInterface, knowsStudio, leaveStudio, rememberInterface, studioStore, useStudioLevel } from '@/map/studio/store'
 import type { StudioProps } from '@/map/studio/Studio'
 import { usePage } from '@inertiajs/react'
 import type { SharedProps } from '@/types'
@@ -117,8 +118,8 @@ export default function MapShow(props: Props) {
         <div className="flex-1" />
         <div id="editor-header-mode" className="hidden shrink-0 md:block" />
         <div className="hidden flex-1 md:block" />
-        {/* While the new interface is tried out, only Semisto's admins are offered it. */}
-        {admin && wide && <Button size="sm" variant="ghost" className="shrink-0" onClick={() => choose('studio')}>{t('studio.try')}</Button>}
+        {/* While the new interface is tried out, only Semisto's admins are offered it, and whoever already wore it. */}
+        {(admin || knowsStudio()) && wide && <Button size="sm" variant="ghost" className="shrink-0" onClick={() => choose('studio')}>{t('studio.try')}</Button>}
         <div id="editor-header-actions" className="flex shrink-0 items-center gap-0.5 sm:gap-2" />
       </header>}
       <div className="flex min-h-0 flex-1">
@@ -238,9 +239,8 @@ function EditorShell({ map, setMap, layers, features: initial, mapEntitlements, 
   useEffect(() => {
     if (!bbox) return
     const control = new RecenterControl(t('editor.controls.recenter'), () => {
-      const { clientWidth, clientHeight } = instance.getContainer()
-      const padding = studioStore.get().on ? framing(clientWidth, clientHeight) : 60
-      instance.fitBounds(bbox as [number, number, number, number], { padding, maxZoom: 19, duration: 600 })
+      if (studioStore.get().on) return frameParcel(instance, bbox as [number, number, number, number], 600)
+      instance.fitBounds(bbox as [number, number, number, number], { padding: 60, maxZoom: 19, duration: 600 })
     })
     instance.addControl(control, 'top-right')
     const element = instance.getContainer().querySelector('.editor-recenter-fit')
@@ -248,13 +248,6 @@ function EditorShell({ map, setMap, layers, features: initial, mapEntitlements, 
     if (element && locate) element.parentElement?.insertBefore(element, locate)
     return () => void instance.removeControl(control)
   }, [instance, bbox])
-
-  // The studio frames the parcel between its sky and its crate, unless one comes back to a framing of one's own.
-  useEffect(() => {
-    if (!studio || !bbox || kept?.camera || arrival) return
-    const { clientWidth, clientHeight } = instance.getContainer()
-    instance.fitBounds(bbox as [number, number, number, number], { padding: framing(clientWidth, clientHeight), maxZoom: 19, duration: 0 })
-  }, [instance, studio]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // The attribution folds to a « Sources de la carte » button (CSS shows data-label).
   useEffect(() => {
@@ -599,7 +592,7 @@ function EditorShell({ map, setMap, layers, features: initial, mapEntitlements, 
     <EditorContext.Provider value={editor}>
       <ZoneLayer>
       {/* The rail beside the map from md up; a bar along the bottom on a phone. */}
-      {studio ? <Studio panels={visiblePanels} offerBuilder={offerBuilder} timeEntries={timeEntries} onClassic={onClassic} />
+      {studio ? <Studio panels={visiblePanels} offerBuilder={offerBuilder} timeEntries={timeEntries} onClassic={onClassic} keepCamera={kept?.camera != null || arrival != null} />
         : wideRail ? <RailPortal panels={visiblePanels} /> : <EditorBar panels={visiblePanels} />}
       {studio ? null : panel && panel.modal && wideScreen ? (
         <Dialog open size="wide" title={t(panel.label)} onClose={() => setActivePanel(null)}>
@@ -624,7 +617,7 @@ function EditorShell({ map, setMap, layers, features: initial, mapEntitlements, 
       {/* On the body and above every overlay: a message sent from the photo viewer (z-[60]) or one of its dialogs must show over it. */}
       {/* Above the foot of the map (time strip, legend), centred on the part no side card covers (ZoneLayer). */}
       {toast && createPortal(
-        <div role="status" className={'fixed left-[var(--editor-toast-center,50%)] z-[90] flex max-w-[calc(100vw-1rem)] items-center gap-3 -translate-x-1/2 rounded-lg px-4 py-2 text-sm text-white shadow-lg ' + (studio ? 'bottom-[calc(var(--studio-foot,11rem)+0.75rem)] ' : 'bottom-[var(--editor-toast-bottom,4rem)] ') + (toast.tone === 'error' ? 'bg-clay-500' : 'bg-loam-900')}>
+        <div role="status" className={'fixed left-[var(--editor-toast-center,50%)] z-[90] flex max-w-[calc(100vw-1rem)] items-center gap-3 -translate-x-1/2 rounded-lg px-4 py-2 text-sm text-white shadow-lg ' + (studio ? 'studio-toast bottom-[calc(var(--studio-foot,11rem)+0.75rem)] ' : 'bottom-[var(--editor-toast-bottom,4rem)] ') + (toast.tone === 'error' ? 'bg-clay-500' : 'bg-loam-900')}>
           <span>{toast.message}</span>
           {toast.action && (
             <button

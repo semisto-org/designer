@@ -41,9 +41,19 @@ export function handsLayout(width: number, height: number): HandsLayout {
   return height < 700 ? 'tight' : 'stacked'
 }
 
-/** Room kept around the parcel when it is framed: the sky above, the hands below, the stem on the right. */
-export function framing(width: number, height: number) {
-  const upright = width < 1140
-  const share = (px: number, of: number, most: number) => Math.round(Math.min(px, of * most))
-  return { top: share(upright ? 250 : 165, height, 0.25), bottom: share(upright ? 270 : 185, height, 0.26), left: share(80, width, 0.08), right: share(170, width, 0.17) }
+type Page = { width: number; height: number; left: number; right: number; foot: number; skyBelow: boolean }
+
+/**
+ * Room kept around the parcel when it is framed: the sky above, the hands
+ * below, an open sheet on the left, the stem (or a sheet) on the right.
+ * Whatever is open, about a third of the page stays for the parcel.
+ */
+export function framing({ width, height, left, right, foot, skyBelow }: Page) {
+  const shared = (a: number, b: number, size: number, most: number) => {
+    const k = Math.min(1, (size * most) / (a + b))
+    return [Math.round(a * k), Math.round(b * k)]
+  }
+  const [top, bottom] = shared(skyBelow ? 250 : 165, foot + 24, height, 0.62)
+  const [west, east] = shared(left > 0 ? left + 76 : 84, right > 0 ? right + 84 : Math.min(170, width * 0.17), width, 0.66)
+  return { top, bottom, left: west, right: east }
 }

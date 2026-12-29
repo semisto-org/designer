@@ -1,4 +1,4 @@
-import { Pin, X } from 'lucide-react'
+import { Pin, PinOff, X } from 'lucide-react'
 import { useEffect } from 'react'
 import { Dialog } from '@/components/ui/Dialog'
 import { IconButton } from '@/components/ui/IconButton'
@@ -8,7 +8,7 @@ import { useEditor } from '@/map/editor/EditorContext'
 import { ZoneCard } from '@/map/layout/ZoneLayer'
 import { PRIORITY } from '@/map/layout/zones'
 import { MODAL_PANEL_QUERY, type EditorPanel } from '@/map/panels/registry'
-import { studioStore, useStudio } from './store'
+import { pin, studioStore, useStudio } from './store'
 
 /**
  * The open sheet, on the left of the land. In the workshop it can be pinned:
@@ -21,7 +21,7 @@ export function Sheets({ panels, simple }: { panels: EditorPanel[]; simple: bool
   const active = panels.find((p) => p.id === activePanel)
   const pinned = panels.find((p) => p.id === pinnedId)
   useEffect(() => { if (activePanel) studioStore.set({ drawerOpen: false, finderOpen: false, outsideOpen: false, compartment: null }) }, [activePanel])
-  const unpin = () => studioStore.set({ pinned: null })
+  const unpin = () => pin(null)
 
   return (
     <>
@@ -33,7 +33,7 @@ export function Sheets({ panels, simple }: { panels: EditorPanel[]; simple: bool
       ) : (
         <Sheet
           key={active.id} panel={active} side={pinned ? 'right' : 'left'} onClose={() => openPanel(null)}
-          onPin={simple || pinned ? undefined : () => { studioStore.set({ pinned: active.id }); openPanel(null) }}
+          onPin={simple || pinned ? undefined : () => { pin(active.id); openPanel(null) }}
         />
       ))}
     </>
@@ -43,11 +43,11 @@ export function Sheets({ panels, simple }: { panels: EditorPanel[]; simple: bool
 function Sheet({ panel, side, pinned, onPin, onClose }: { panel: EditorPanel; side: 'left' | 'right'; pinned?: boolean; onPin?: () => void; onClose: () => void }) {
   return (
     <ZoneCard id={pinned ? 'panel-pinned' : 'panel'} zone={side} priority={PRIORITY.panel} className="max-h-full">
-      <section data-editor-panel={panel.id} className="studio-card flex min-h-0 w-80 flex-col !p-0">
+      <section data-editor-panel={panel.id} className="studio-card flex min-h-0 w-80 flex-col min-[1700px]:w-96 !p-0">
         <header className="flex items-center justify-between gap-1 py-2.5 pl-5 pr-2.5">
           <h2 className="min-w-0 font-serif text-2xl text-prune-800">{t(panel.label)}</h2>
           <span className="flex">
-            {onPin && <IconButton label={pinned ? t('studio.sheet.unpin') : t('studio.sheet.pin')} pressed={pinned} onClick={onPin}><Pin aria-hidden /></IconButton>}
+            {onPin && <IconButton label={pinned ? t('studio.sheet.unpin') : t('studio.sheet.pin')} pressed={pinned} onClick={onPin}>{pinned ? <PinOff aria-hidden /> : <Pin aria-hidden />}</IconButton>}
             <IconButton label={t('common.close')} onClick={onClose}><X aria-hidden /></IconButton>
           </span>
         </header>

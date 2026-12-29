@@ -8,6 +8,9 @@
   --sun: #ef9b0d; --sun-soft: #f4b44c;
 }
 
+/* The studio reads at 16 px (the rest of the app at 15): no text under 14 px, 44 px buttons really 44. */
+html:has([data-studio]) { font-size: 16px; }
+
 /* ----- The page ----- */
 .studio-veil { background:
   linear-gradient(to bottom, #fdfbf6f2 0, #fdfbf6cc 84px, #fdfbf600 190px),
@@ -30,9 +33,10 @@
 .studio-notebook:hover { background: var(--color-prune-700); }
 .studio-save { transform: scale(0.94); transform-origin: left; }
 .studio-next {
-  display: inline-flex; align-items: center; gap: 0.375rem; max-width: 100%; min-height: 2.25rem; margin-left: -0.25rem; padding: 0 0.25rem;
+  display: inline-flex; align-items: center; gap: 0.375rem; max-width: 100%; min-height: 2.75rem; margin-left: -0.25rem; padding: 0 0.25rem;
   font-family: var(--font-hand); font-size: 1.375rem; line-height: 1.1; color: var(--color-prune-700); text-align: left;
 }
+.studio-next span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .studio-next svg { width: 18px; height: 18px; flex-shrink: 0; transition: transform 0.2s; }
 .studio-next:hover svg { transform: translateX(3px); }
 .studio-menu { padding: 0.5rem; max-height: calc(100dvh - 7rem); overflow-y: auto; }
@@ -89,6 +93,9 @@
 .studio-year .mark i { width: 18px; height: 18px; border-radius: 50%; border: 3px solid var(--color-leaf-600); background: var(--color-paper); }
 .studio-year .mark i[data-soil] { opacity: 0; }
 
+/* Between two sheets: the marks alone, the moment shown written on its own. */
+.studio-stem[data-compact] .studio-year:not([aria-checked='true'], :hover, :focus-visible) .name { position: absolute; width: 1px; overflow: hidden; clip-path: inset(50%); }
+
 /* ----- The foot: round buttons, the crate, the switch ----- */
 .studio-round { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; }
 .studio-round .disc { position: relative; display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: var(--color-paper); color: var(--color-prune-800); box-shadow: 0 4px 12px rgb(61 36 0 / 0.2), 0 0 0 1px rgb(61 36 0 / 0.07); }
@@ -126,6 +133,10 @@
 
 .studio-hint { display: flex; align-items: center; justify-content: center; gap: 0.75rem; width: max-content; max-width: 100%; margin: 0 auto 0.75rem; padding: 0.375rem 0.5rem 0.375rem 1.25rem; border-radius: 999px; background: var(--color-paper); box-shadow: 0 4px 12px rgb(61 36 0 / 0.2); font-size: 0.9375rem; font-weight: 600; color: var(--color-loam-900); }
 .studio-bench .studio-switch { height: 48px; }
+.studio-bench[data-tight] > div { column-gap: 0.5rem; padding-inline: 1rem; }
+.studio-bench[data-tight] .studio-tool { min-width: 40px; padding: 0 0.5rem; }
+.studio-bench[data-tight] .studio-tool svg { width: 20px; height: 20px; }
+.studio-bench[data-tight] .studio-switch button { padding-inline: 0.875rem; }
 .studio-switch { display: flex; flex-shrink: 0; height: 52px; padding: 4px; border-radius: 999px; background: #efe8da; box-shadow: 0 3px 10px rgb(61 36 0 / 0.16), 0 0 0 1px rgb(61 36 0 / 0.08); }
 .studio-switch button { min-width: 82px; flex-shrink: 0; padding: 0 1rem; border-radius: 999px; font-size: 0.9375rem; font-weight: 600; color: var(--color-loam-800); }
 .studio-switch button[aria-checked='true'] { background: var(--color-prune-700); color: white; }
@@ -153,7 +164,7 @@
 
 /* ----- What unfolds over the land ----- */
 .studio-finder { position: absolute; left: 50%; bottom: calc(var(--studio-foot, 11rem) + 12px); display: flex; flex-direction: column; width: min(640px, calc(100% - 2rem)); max-height: min(520px, calc(100dvh - var(--studio-foot, 11rem) - 7.5rem)); transform: translateX(-50%); padding: 1rem; }
-.studio-outside { position: absolute; left: 1.25rem; bottom: calc(var(--studio-foot, 11rem) + 12px); display: flex; flex-direction: column; width: 23rem; max-width: calc(100% - 2rem); max-height: min(560px, calc(100dvh - var(--studio-foot, 11rem) - 7.5rem)); }
+.studio-outside { position: absolute; left: 4.75rem; bottom: calc(var(--studio-foot, 11rem) + 12px); display: flex; flex-direction: column; width: 23rem; max-width: calc(100% - 2rem); max-height: min(560px, calc(100dvh - var(--studio-foot, 11rem) - 7.5rem)); }
 .studio-plant { display: flex; align-items: center; gap: 0.75rem; width: 100%; min-height: 68px; padding: 0.375rem 0.5rem; border-radius: 12px; text-align: left; }
 .studio-plant:hover { background: var(--color-prune-50); }
 
@@ -161,18 +172,43 @@
 [data-studio] [data-zone='left'] { padding: 0 0 0.75rem 1.25rem; margin-top: 7.25rem; }
 [data-studio] [data-zone='right'] { padding: 0 1.25rem 0.75rem 0; margin-top: 5rem; }
 [data-studio] :is([data-zone='left'], [data-zone='right']) { margin-bottom: var(--studio-foot, 5rem); }
-[data-studio] [data-zone='bottom'] { padding-bottom: calc(var(--studio-foot, 11rem) + 0.5rem); }
+/* Above the scale, the weather and the sources of the map, which always stay readable. */
+[data-studio] [data-zone='bottom'] { padding-bottom: calc(var(--studio-foot, 11rem) + 2.5rem); }
 [data-studio] [data-zone='toolbar'] { padding-top: 0; }
 [data-studio] [data-zone='top'] { padding-top: 5rem; }
 [data-studio='simple'] :is([data-zone-card='variant'], .editor-weather-now) { display: none; }
-[data-studio]:has(.studio-drawer) [data-zone='bottom'] { display: none; }
+[data-studio]:is(:has(.studio-drawer), :has([data-zone-card='drawing-tool'])) [data-zone='bottom'] { display: none; }
 [data-studio='simple']:not(:has([data-editor-panel])) [data-zone-card='legend'] { display: none; }
 [data-studio] .maplibregl-ctrl-top-right { right: auto; left: calc(var(--zone-left, 0px) + 1.25rem); top: 7.25rem; }
 [data-studio] .maplibregl-ctrl-top-right .maplibregl-ctrl { float: left; clear: both; margin: 0 0 8px; }
 [data-studio='simple'] .maplibregl-ctrl-top-right .maplibregl-ctrl:not(:has(.maplibregl-ctrl-zoom-in, .editor-recenter-fit), .editor-recenter-fit) { display: none; }
 [data-studio] :is(.maplibregl-ctrl-bottom-right, .maplibregl-ctrl-bottom-left) { bottom: var(--studio-foot, 11rem); }
 
-.editor-map[data-studio] .maplibregl-ctrl-attrib.maplibregl-compact:not(.maplibregl-compact-show) .maplibregl-ctrl-attrib-button, [data-studio] .editor-map .maplibregl-ctrl-attrib.maplibregl-compact:not(.maplibregl-compact-show) .maplibregl-ctrl-attrib-button { color: var(--color-loam-700); text-shadow: 0 0 5px #fdfbf6, 0 0 2px #fdfbf6; }
+[data-studio] .editor-map .maplibregl-ctrl-attrib.maplibregl-compact:not(.maplibregl-compact-show) .maplibregl-ctrl-attrib-button { font-size: 14px; font-weight: 500; color: var(--color-loam-900); text-shadow: 0 0 6px #fdfbf6, 0 0 3px #fdfbf6, 0 0 1px #fdfbf6; }
+[data-studio] .editor-map .maplibregl-ctrl-scale { font-size: 14px; }
+/* The tools speak on paper too. */
+[data-studio] .editor-hint { background: var(--color-paper); color: var(--color-loam-900); font-size: 1rem; }
+[data-studio] .editor-hint .text-white { color: var(--color-prune-700); }
+[data-studio] .editor-hint .text-white:hover { background: var(--color-prune-50); }
+.studio-toast { font-size: 0.9375rem; }
+body:has(.studio-tray, .studio-finder) .studio-toast { bottom: auto; top: 10rem; }
+.studio-bench .studio-tight button > span:not(:has(svg)) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* Under a finger, everything one presses is 44 px. */
+@media (pointer: coarse) {
+  :is(.studio, .studio-card, .editor-hint, .studio-toast, [data-zone-card]) :is(button, a, [role='tab'], input:not([type='range'], [type='checkbox'], [type='radio'])):not([role='switch'], [role='checkbox'], [role='slider'], p a, li p *) { min-height: 44px; }
+  .studio-corner :is(button, a) { min-width: 44px; }
+  .studio-corner { gap: 0; }
+  .studio-card header button { min-width: 44px; }
+  [data-studio] .maplibregl-ctrl-top-right button { width: 44px; height: 44px; }
+}
+
+/* The keyboard is up: what one types in, and nothing else in the way. */
+html[data-typing] { --studio-foot: calc(var(--keyboard, 0px) + 8px) !important; }
+html[data-typing] :is(.studio-crate, .studio-round, .studio-switch, .studio-stem, .studio-sky, .studio-bench, .studio-corner, .studio-notebook, .studio-next) { visibility: hidden; }
+html[data-typing] [data-studio] :is([data-zone='left'], [data-zone='right']) { margin-top: 0.5rem; }
+html[data-typing] .studio-finder { max-height: calc(100dvh - var(--studio-foot) - 1.5rem); }
+html[data-typing] .studio-card { padding: 0.75rem 1rem; }
 
 @media (prefers-reduced-motion: reduce) {
   .studio-cloud[data-raining] .drops { animation: none; }

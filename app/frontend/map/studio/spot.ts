@@ -33,7 +33,8 @@ export function rankPlants<T>(choices: T[], spot: Spot, of: (choice: T) => Grown
   const light = exposureOf(spot.june)
   const score = (choice: T) => {
     const plant = of(choice)
-    return (fits(plant, spot) ? 4 : 0) + (plant.exposures.length === 0 ? 1 : plant.exposures.includes(light) ? 2 : 0) + (mine(choice) ? 1.5 : 0) + (plant.edibleRating ?? 0) / 10
+    // Where nothing fits, the smallest come first.
+    return (fits(plant, spot) ? 4 : -plant.crownM / 10) + (plant.exposures.length === 0 ? 1 : plant.exposures.includes(light) ? 2 : 0) + (mine(choice) ? 1.5 : 0) + (plant.edibleRating ?? 0) / 10
   }
   return choices.map((choice, index) => ({ choice, index, score: score(choice) })).sort((a, b) => b.score - a.score || a.index - b.index).map((c) => c.choice)
 }

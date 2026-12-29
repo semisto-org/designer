@@ -1,5 +1,8 @@
-import { Apple, Camera, Droplets, FileText, Footprints, Globe, Handshake, ListChecks, Mountain, Scale, Search, Sun, X, type LucideIcon } from 'lucide-react'
+import { Apple, Camera, Droplets, FileText, Footprints, Globe, Handshake, ListChecks, MapPin, Mountain, Scale, Search, Sun, X, type LucideIcon } from 'lucide-react'
+import { Link } from '@inertiajs/react'
+import { bbox } from '@turf/turf'
 import { useEffect, useMemo, useState } from 'react'
+import { viewsFor } from '@/components/map_views/MapViews'
 import { Input } from '@/components/ui/Field'
 import { IconButton } from '@/components/ui/IconButton'
 import { PlainButton } from '@/components/ui/PlainButton'
@@ -12,12 +15,16 @@ import { iconComponent } from '@/map/drawing/icons'
 import { elementPicture } from '@/map/drawing/pictures'
 import { useEditor } from '@/map/editor/EditorContext'
 import type { EditorPanel } from '@/map/panels/registry'
+import { isPlant } from '@/map/plants/properties'
+import { isPlannedPlant } from '@/map/scenario'
 import { usePlanting } from '@/map/plants/store'
 import { lookOf, SEASONS, spriteOf } from '@/public_maps/garden'
 import { fold } from '@/quick_switcher/match'
+import type { MapFeature } from '@/types'
 import type { PlantSearchResult, SpeciesSummary } from '@/types/plants'
 import { Sprite } from './art'
 import { takeElement, takePlant } from './hands'
+import { useRain } from './rain'
 import { openOnly, studioStore, useStudio } from './store'
 
 /** « Autre chose… »: say it in one's own words, and the thing, the plant or the sheet comes to hand. */
@@ -25,11 +32,15 @@ export function Finder({ panels }: { panels: EditorPanel[] }) {
   return useStudio((s) => s.finderOpen) ? <Card panels={panels} /> : null
 }
 
+/** Every word typed is somewhere in the text, accents and capitals aside. */
+const matches = (text: string, q: string) => fold(q).split(/\s+/).every((word) => fold(text).includes(word))
+
 type Question = { icon: LucideIcon; label: string; panel?: string; run?: () => void }
 
 function Card({ panels }: { panels: EditorPanel[] }) {
   const editor = useEditor()
   const [query, setQuery] = useState('')
+  const { rain, toggle } = useRain()
   const q = query.trim()
   const { elements, sheets } = useLibrary(panels, q)
   const plants = usePlantSearch(editor.map.id, q)
@@ -37,9 +48,10 @@ function Card({ panels }: { panels: EditorPanel[] }) {
 
   const questions = useMemo<Question[]>(() => ([
     { icon: Sun, label: t('studio.ask.shade'), run: () => { openOnly({}); editor.openPanel(null); studioStore.set({ sun: { season: 'june', minutes: 14 * 60 } }) } },
-    { icon: Droplets, label: t('studio.ask.water'), panel: 'relief' },
+    { icon: Droplets, label: t('studio.ask.water'), run: () => { openOnly({}); editor.openPanel(null); if (rain === 'dry') toggle() } },
     { icon: Mountain, label: t('studio.ask.soil'), panel: 'soil' },
-    { icon: Apple, label: t('studio.ask.harvest'), panel: 'harvests' },
+    // Its answer speaks of what is in the ground.
+    ...(editor.features.some((f) => isPlant(f) && !isPlannedPlant(f.properties)) ? [{ icon: Apple, label: t('studio.ask.harvest'), panel: 'harvests' }] : []),
     { icon: ListChecks, label: t('studio.ask.plants'), panel: 'plant-list' },
     { icon: Camera, label: t('studio.ask.photo'), panel: 'photos' },
     { icon: FileText, label: t('studio.ask.document'), panel: 'documents' },
@@ -48,7 +60,17 @@ function Card({ panels }: { panels: EditorPanel[] }) {
     { icon: Globe, label: t('studio.ask.publish'), panel: 'publish' },
   ].filter((question) => !question.panel || panels.some((p) => p.id === question.panel))), [panels]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const nothing = q && !elements.length && !sheets.length && !plants.length
+  const asked = questions.filter((question) => !q || matches(question.label, q))
+  const pages = useMemo(() => viewsFor({ teamId: editor.map.teamId, offerBuilder: false, timeEntries: false, role: editor.map.role })
+    .filter((v) => v.key !== 'map' && q && matches(t(`map_views.views.${v.key}`), q)), [editor.map, q])
+  const drawn = useMemo(() => (q.length < 2 ? [] : editor.features.filter((f) => f.properties.name && matches(f.properties.name, q)).slice(0, 5)), [editor.features, q])
+  const show = (feature: MapFeature) => {
+    openOnly({})
+    const [w, s, e, n] = bbox(feature.geometry)
+    editor.instance.fitBounds([w, s, e, n], { maxZoom: Math.max(19, editor.instance.getZoom()), padding: 200, duration: 600 })
+    editor.select(feature.properties.id)
+  }
+  const nothing = q && !asked.length && !pages.length && !drawn.length && !elements.length && !sheets.length && !plants.length
   return (
     <section role="dialog" aria-label={t('studio.finder.title')} className="studio-card studio-finder pointer-events-auto">
       <div className="flex items-center gap-2">
@@ -60,9 +82,9 @@ function Card({ panels }: { panels: EditorPanel[] }) {
         <IconButton label={t('common.close')} onClick={() => openOnly({})}><X aria-hidden /></IconButton>
       </div>
       <div className="mt-3 min-h-0 flex-1 overflow-y-auto">
-        {!q && (
+        {asked.length > 0 && (
           <ul className="grid grid-cols-1 gap-x-2 sm:grid-cols-2">
-            {questions.map(({ icon: Icon, label, panel, run }) => (
+            {asked.map(({ icon: Icon, label, panel, run }) => (
               <li key={label}><PlainButton className="studio-row" onClick={run ?? (() => open(panel!))}><Icon aria-hidden /><span>{label}</span></PlainButton></li>
             ))}
           </ul>
@@ -94,10 +116,17 @@ function Card({ panels }: { panels: EditorPanel[] }) {
             })}
           </Group>
         )}
-        {sheets.length > 0 && (
+        {drawn.length > 0 && (
+          <section className="mt-3">
+            <h3 className="px-2 text-sm font-semibold text-loam-700">{t('studio.finder.drawn')}</h3>
+            {drawn.map((f) => <PlainButton key={f.properties.id} className="studio-row" onClick={() => show(f)}><MapPin aria-hidden /><span>{f.properties.name}</span></PlainButton>)}
+          </section>
+        )}
+        {(sheets.length > 0 || pages.length > 0) && (
           <section className="mt-3">
             <h3 className="px-2 text-sm font-semibold text-loam-700">{t('studio.finder.sheets')}</h3>
             {sheets.map((p) => <PlainButton key={p.id} className="studio-row" onClick={() => open(p.id)}><p.icon aria-hidden /><span>{t(p.label)}</span></PlainButton>)}
+            {pages.map((v) => <Link key={v.key} href={`/maps/${editor.map.id}${v.path}`} className="studio-row"><v.icon aria-hidden /><span>{t(`map_views.views.${v.key}`)}</span></Link>)}
           </section>
         )}
         {nothing && <p className="flex items-center gap-2 px-2 py-4 text-base text-loam-800"><Footprints className="h-5 w-5 text-leaf-600" aria-hidden />{t('studio.finder.nothing', { query: q })}</p>}

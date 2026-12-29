@@ -13,6 +13,8 @@ const W = 508
 const H = 142
 const GROUND = 132
 const ARC: Record<SunSeason, { rx: number; ry: number }> = { june: { rx: 230, ry: 92 }, equinox: { rx: 189, ry: 64 }, december: { rx: 143, ry: 34 } }
+/** The hour is written where the sun of that season does not pass. */
+const HOUR: Record<SunSeason, number> = { june: 84, equinox: 100, december: 44 }
 /** Where the sun rests until one takes it: a June afternoon. */
 const REST = { season: 'june' as SunSeason, minutes: 14 * 60 }
 
@@ -96,7 +98,7 @@ function SunArc({ width }: { width: number }) {
           <path className="ground" d={`M2 ${GROUND + 1}H${W - 2}`} />
         </g>
       </svg>
-      <p className="studio-hour" style={{ left: '50%', top: `${(held ? 72 : 78) * k}px` }}>
+      <p className="studio-hour" style={{ left: '50%', top: `${(held ? HOUR[season] : 78) * k}px` }}>
         {held ? t('studio.sky.at', { hour: clock(minutes), season: seasonName(season) }) : t('studio.sky.invite')}
       </p>
       <PlainButton

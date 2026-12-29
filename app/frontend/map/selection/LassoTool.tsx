@@ -89,7 +89,7 @@ export function LassoTool({ onClose }: { onClose: () => void }) {
 
   return (
     <>
-      <div className="pointer-events-auto flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl bg-loam-900/90 px-3 py-2 text-sm text-white shadow-lg" role="status">
+      <div className="editor-hint pointer-events-auto flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl bg-loam-900/90 px-3 py-2 text-sm text-white shadow-lg" role="status">
         <span className="min-w-[14rem] flex-1">{t('selection.lasso.hint')}</span>
         <Button size="sm" variant="secondary" onClick={onClose}>{t('selection.lasso.done')}</Button>
       </div>

@@ -11,6 +11,7 @@ import { duplicateFeature } from '@/map/editor/duplicateFeature'
 import { FEATURES_SOURCE } from '@/map/layers/features'
 import { useLinkedPhotos } from '@/map/photos/linked'
 import { PhotoGallery } from '@/map/photos/PhotoGallery'
+import { useStudioLevel } from '@/map/studio/store'
 import { plantPeek, usePlantPeek } from '@/map/plants/peek'
 import { numberProperty } from '@/map/plants/properties'
 import { usePlanting } from '@/map/plants/store'
@@ -55,6 +56,11 @@ export default function PlantPeekOverlay() {
     if (drawing || selectedId != null) plantPeek.close()
   }, [drawing, selectedId])
   useEffect(() => () => plantPeek.close(), [])
+  // In the simple studio every element, plants included, has the same label (map/studio/ElementTag).
+  const simple = useStudioLevel() === 'simple'
+  useEffect(() => {
+    if (simple && peekedId != null) select(peekedId)
+  }, [simple, peekedId, select])
 
   useEffect(() => {
     if (peekedId == null) return
@@ -68,7 +74,7 @@ export default function PlantPeekOverlay() {
     }
   }, [instance, peekedId])
 
-  if (!feature) return null
+  if (!feature || simple) return null
   const lngLat = plantLngLat(feature)
   if (!lngLat) return null
   const openDetails = () => {

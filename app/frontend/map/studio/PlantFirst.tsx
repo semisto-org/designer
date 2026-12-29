@@ -1,6 +1,6 @@
 import { booleanPointInPolygon, distance, polygon } from '@turf/turf'
 import { Search, X } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Field'
 import { IconButton } from '@/components/ui/IconButton'
@@ -37,7 +37,7 @@ export function PlantFirst() {
 function Choose({ plant, at }: { plant: PlantInHand; at: [number, number] }) {
   const editor = useEditor()
   const { data } = usePlanting(editor.map.id)
-  const spot = useSpot(at, data)
+  const spot = useSpot(at, data, plant.featureId)
   const [query, setQuery] = useState('')
   const [busy, setBusy] = useState(false)
   const found = useCatalogue(plant.size, query, data)
@@ -51,19 +51,30 @@ function Choose({ plant, at }: { plant: PlantInHand; at: [number, number] }) {
     return rankPlants([...mine, ...others], spot, (c) => c.species, (c) => c.mine).slice(0, q ? 8 : OFFERED)
   }, [data, found, plant.size, q, spot])
 
-  const cancel = () => studioStore.set({ plant: null })
+  const cancel = () => {
+    studioStore.set({ plant: null })
+    if (plant.featureId != null) editor.select(plant.featureId)
+  }
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') cancel() }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }) // the latest `cancel`, always
   const pick = async (choice: Choice | null) => {
     if (busy) return
     setBusy(true)
     await plantIt(editor, plant, choice && { id: choice.species.id, varietyId: choice.varietyId, name: choice.name })
     setBusy(false)
   }
+  // Whoever works at the keyboard is taken to the question; on a touch screen this opens nothing.
+  const title = useRef<HTMLHeadingElement>(null)
+  useEffect(() => title.current?.focus({ preventScroll: true }), [])
   const light = exposureOf(spot.june)
   return (
     <ZoneCard id="studio-plant" zone="right" priority={PRIORITY.identify} className="max-h-full">
       <section aria-label={plant.size === 'tree' ? t('studio.plant.which_tree') : t('studio.plant.which_shrub')} className="studio-card flex max-h-full w-80 flex-col gap-3">
         <header className="flex items-start justify-between gap-2">
-          <h2 className="font-serif text-2xl leading-tight text-prune-800">{plant.size === 'tree' ? t('studio.plant.which_tree') : t('studio.plant.which_shrub')}</h2>
+          <h2 ref={title} tabIndex={-1} className="font-serif text-2xl leading-tight text-prune-800">{plant.size === 'tree' ? t('studio.plant.which_tree') : t('studio.plant.which_shrub')}</h2>
           <IconButton label={t('common.cancel')} onClick={cancel} className="-mr-2 -mt-1"><X aria-hidden /></IconButton>
         </header>
         <div className="text-sm leading-relaxed text-loam-800">
@@ -92,7 +103,7 @@ function Choose({ plant, at }: { plant: PlantInHand; at: [number, number] }) {
           ))}
           {q && choices.length === 0 && <li className="px-2 py-3 text-sm text-loam-700">{t('studio.plant.none')}</li>}
         </ul>
-        <Button variant="ghost" disabled={busy} className="min-h-11 self-center" onClick={() => void pick(null)}>{t('studio.plant.later')}</Button>
+        {plant.featureId == null && <Button variant="ghost" disabled={busy} className="min-h-11 self-center" onClick={() => void pick(null)}>{t('studio.plant.later')}</Button>}
       </section>
     </ZoneCard>
   )
@@ -108,10 +119,11 @@ function reason(species: SpeciesSummary, spot: Spot, mine: boolean): string {
 }
 
 /** What the place says of itself: the sun it gets once the trees around stand as shown, and the room left between them, adult. */
-function useSpot(at: [number, number], data: PlantingState | null): Spot {
+function useSpot(at: [number, number], data: PlantingState | null, itself?: number): Spot {
   const { features, moment, timeline, mode } = useEditor()
   return useMemo(() => {
     const near = features.filter((f) => {
+      if (f.properties.id === itself) return false
       const first = firstPoint(f)
       return first != null && distance(first, at, { units: 'meters' }) < NEAR
     })
@@ -128,7 +140,7 @@ function useSpot(at: [number, number], data: PlantingState | null): Spot {
       room = room == null ? left : Math.min(room, left)
     }
     return { june: hoursOfSun('june', year, at, shaded), december: hoursOfSun('december', year, at, shaded), room }
-  }, [at, data, features, moment, timeline, mode])
+  }, [at, data, features, moment, timeline, mode, itself])
 }
 
 function firstPoint(f: MapFeature): [number, number] | null {
