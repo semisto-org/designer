@@ -38,6 +38,7 @@ import {
   type ShapeKind, type ShapeMeasure, type XY,
 } from './shapeTool.ts'
 import { aspectColor, groundPreviews } from './panel/previews.ts'
+import type { StrokeLand } from './stroke/land.ts'
 import { WaterTool, type WaterSketch, type WaterToolKind, type WaterTrace } from './waterTool.ts'
 import type { CameraMode, ReliefScene, WalkKey } from './scene.ts'
 import type { FlyKey } from './flyKeys.ts'
@@ -753,7 +754,7 @@ export class ReliefController {
     return { lng: point.lng, lat: point.lat, fit }
   }
 
-  private fitAt(point: GroundPoint, needs: PlantNeeds): PlantFit {
+  private fitAt(point: { col: number; row: number }, needs: PlantNeeds): PlantFit {
     const { cols } = this.meta
     const i = Math.round(point.row) * cols + Math.round(point.col)
     const station = this.station
@@ -805,6 +806,28 @@ export class ReliefController {
       shadow = crownShadow(point.x, point.y, radius, bottom, height, sun).map((p) => ({ ...p, z: terrain.height(p.x, p.y) }))
     }
     this.scene.setGhostMarks({ ring, ringColor: FIT_COLORS[fit.level], shadow })
+  }
+
+  // ---- The hand that draws on the land (relief/stroke) ------------------------------
+
+  /** What that hand needs of the view, once the relief is there. */
+  get strokeLand(): StrokeLand | null {
+    const { full, scene } = this
+    if (!full || !scene) return null
+    return {
+      meta: this.meta, heights: full.heights, location: this.location,
+      contours: () => (this.contourField ??= new ContourField(full.heights, full.cols, full.rows, this.cell)),
+      groundPoint: (event) => this.groundPoint(event),
+      altitude: (p) => this.heightAt(p),
+      eye: () => this.scene?.eye() ?? null,
+      fit: (p, needs) => (this.station ? this.fitAt({ col: p.x / this.cell, row: p.y / this.cell }, needs) : null),
+      read: async () => { await this.ensureStation() },
+      plants: () => (this.plantsView.on ? this.plants : []),
+      ghosts: (plants) => this.scene?.setGhostPlants(plants, plants.map((p) => this.heightAt(p)), true),
+      moveGhost: (index, p) => this.scene?.moveGhostPlant(p.x, p.y, this.heightAt(p), index),
+      hold: (on) => this.scene?.holdCamera(on),
+      year: () => this.plantYear,
+    }
   }
 
   // ---- On foot, at eye level -----------------------------------------------------

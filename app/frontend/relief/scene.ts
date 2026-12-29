@@ -32,7 +32,7 @@ import { anyFlyKey, flyStep, noFlyKeys, type FlyKey } from './flyKeys.ts'
 import { CLOSEST, liftAbove, nearPlane, orbitDistance, targetAhead } from './orbit.ts'
 import { buildNivaModel, nivaParts, setNivaLights, type NivaLights } from './nivaModel.ts'
 import type { ColdAirField } from './coldAir.ts'
-import type { PlantStrata, ScenePlant } from './growth.ts'
+import { todaysSeasonMonth, type PlantStrata, type ScenePlant } from './growth.ts'
 import { detailGovernor, LivingPlants, thisDevice } from './livingPlants.ts'
 import { BUDGETS } from './livingDetail.ts'
 import { hazeRange, lightQuality, QUALITY, shadowSquare, skyLight, type LightQuality, type Rgb, type SkyLight } from './atmosphere.ts'
@@ -51,7 +51,7 @@ import { boundTiles, cutTiles, heightsOf, seenRuns, squareIndices, tileIndices, 
 import type { Look, PatchName, PatchPlace } from './droneGround.ts'
 import { DRONE_DECLARATIONS, DRONE_MIX, OVERLAY_DECLARATIONS, OVERLAY_MIX } from './terrainShader.ts'
 import { installToneCurve } from './toneCurve.ts'
-import { PlantLayer } from './plantModels.ts'
+import { NATURAL_GREENS, PlantLayer } from './plantModels.ts'
 import { FenceLayer } from './fenceModels.ts'
 import type { FenceRun } from './fences.ts'
 import { PontoonLayer, type PlacedPontoon } from './pontoonModels.ts'
@@ -73,7 +73,7 @@ const OVERLAY_MAX_PX = 4096
 /** Methods that only read the scene (or draw it): they ask for no new image. */
 const SCENE_READS = new Set([
   'constructor', 'frame', 'dispose', 'pick', 'pickBuilding', 'pickPlant', 'pickFigure', 'pickFurnishing', 'heightAt', 'groundAt',
-  'cameraView', 'look', 'heading', 'pose', 'walkPosition', 'loadImageTexture', 'photoStamp', 'canvasTexture', 'plantsSettled', 'screenOf', 'holdCamera', 'reserveDrag', 'behindGround',
+  'cameraView', 'look', 'heading', 'pose', 'walkPosition', 'loadImageTexture', 'photoStamp', 'canvasTexture', 'plantsSettled', 'screenOf', 'eye', 'holdCamera', 'reserveDrag', 'behindGround',
   // The controller asks for the image itself, when a car is in view.
   'updateCars', 'roadGround', 'meshValue', 'drawnHeight',
   // Run while drawing an image: they must not ask for the next one.
@@ -93,7 +93,7 @@ const KEEPS_SHADOWS = new Set([
   'bringAbove', 'resetFlyKeys', 'resetWalkKeys', 'setCameraMode', 'setPlantShade',
   'showRoads', 'showCars', 'setRoads', 'revealRoads', 'revealRibbons', 'placeRoads', 'disposeCold',
   // What the pointer carries is see-through, and its marks lie on the ground.
-  'setGhostPlant', 'moveGhostPlant', 'setGhostMarks', 'setGhostFurnishings',
+  'setGhostPlant', 'setGhostPlants', 'moveGhostPlant', 'setGhostMarks', 'setGhostFurnishings',
 ])
 /** The usual light, before a day and an hour are chosen: a clear morning, from the south-east. */
 const USUAL_SUN: SunPosition = { azimuth: (125 * Math.PI) / 180, altitude: (36 * Math.PI) / 180 }
@@ -1093,25 +1093,44 @@ ${OVERLAY_MIX}`)
    * the year shown; null takes it away with its marks.
    */
   setGhostPlant(plant: ScenePlant | null, altitude = 0) {
+    this.setGhostPlants(plant ? [plant] : [], [altitude])
+  }
+
+  /**
+   * Several of them at once: a row or a patch under the hand that draws
+   * (relief/stroke). `vivid`: it must show among the trees of a grown garden
+   * and over a bare winter one: brighter, less see-through, always in leaf.
+   */
+  setGhostPlants(plants: readonly ScenePlant[], altitudes: readonly number[], vivid = false) {
     if (this.ghost) {
       this.scene.remove(this.ghost.group)
       this.ghost.dispose()
       this.ghost = null
     }
     this.setGhostMarks(null)
-    if (!plant) return
-    this.ghost = new PlantLayer([{ ...plant }], Float32Array.of(altitude), { ghost: true })
+    if (!plants.length) return
+    this.ghost = new PlantLayer(plants.map((plant) => ({ ...plant })), Float32Array.from(altitudes), { ghost: true })
     if (this.plantColors) this.ghost.setColors(this.plantColors)
-    if (this.plantMonth != null) this.ghost.setMonth(this.plantMonth)
+    const month = this.plantMonth ?? todaysSeasonMonth()
+    if (vivid && (month < 5 || month > 11)) this.ghost.setMonth(7)
+    else if (this.plantMonth != null) this.ghost.setMonth(month)
     this.ghost.setDots(this.plantDots)
     this.scene.add(this.ghost.group)
-    this.ghost.group.traverse((object) => { object.receiveShadow = true })
+    this.ghost.group.traverse((object) => {
+      object.receiveShadow = !vivid
+      const material = vivid && object instanceof THREE.Mesh ? object.material : null
+      if (material instanceof THREE.MeshStandardMaterial) {
+        material.opacity = 0.86
+        material.emissive.set(NATURAL_GREENS.shrub)
+        material.emissiveIntensity = 0.45
+      }
+    })
     this.ghost.place(this.plantFrame())
     this.ghost.setYear(this.plantYear)
   }
 
-  moveGhostPlant(x: number, y: number, altitude: number) {
-    this.ghost?.moveTo(0, x, y, altitude)
+  moveGhostPlant(x: number, y: number, altitude: number, index = 0) {
+    this.ghost?.moveTo(index, x, y, altitude)
   }
 
   /**
@@ -2613,6 +2632,21 @@ ${OVERLAY_MIX}`)
     if (at.z > 1) return null
     const rect = this.renderer.domElement.getBoundingClientRect()
     return { x: rect.left + ((at.x + 1) / 2) * rect.width, y: rect.top + ((1 - at.y) / 2) * rect.height }
+  }
+
+  /** The eye of the view: from (x, y in grid metres, real altitude, 1) to clip space, the size of the picture (px), how much heights are stretched. */
+  eye(): { matrix: number[]; width: number; height: number; rise: number } {
+    const g = this.grid
+    const scale = this.world.scale.y
+    this.camera.updateMatrixWorld()
+    const matrix = new THREE.Matrix4().set(
+      1, 0, 0, -((g.cols - 1) * g.cellSize) / 2,
+      0, 0, scale, -g.zBase * scale,
+      0, 1, 0, -((g.rows - 1) * g.cellSize) / 2,
+      0, 0, 0, 1,
+    ).premultiply(this.camera.matrixWorldInverse).premultiply(this.camera.projectionMatrix)
+    const { clientWidth: width, clientHeight: height } = this.renderer.domElement
+    return { matrix: matrix.elements, width, height, rise: scale }
   }
 
   /** Whether the relief stands between the eye and a point (grid metres, real altitude): the far side of a hill. */

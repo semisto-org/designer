@@ -1,0 +1,68 @@
+# The hand that draws on the land in the 3D view (relief/stroke), tried by admins.
+fr:
+  relief_stroke:
+    godet:
+      label: "Ton encre"
+      open: "Choisir ton encre"
+      close: "Refermer les encres"
+      water: "Eau"
+      hand: "Main libre"
+      choose: "Choisir une plante…"
+      all: "Tout…"
+      undo: "Annuler"
+      redo: "Rétablir"
+    lesson:
+      water: "Une ligne : une baissière, sur sa courbe. Une boucle : une mare."
+      plant: "Un toucher : un plant. Une ligne : une rangée. Une boucle : un massif."
+      turn_mouse: "Espace ou clic droit : tu déplaces la vue."
+      turn_touch: "Deux doigts : tu déplaces la vue."
+    note:
+      gathers: "reçoit l'eau de ≈ %{area}"
+      gathers_beyond: "reçoit l'eau d'au moins %{area}"
+      holds: "retient ≈ %{volume}"
+      here: "l'eau de ≈ %{area} passe ici"
+      here_beyond: "l'eau d'au moins %{area} passe ici"
+      pond: "Mare de %{area}"
+      count: "%{count} × %{name}"
+      every: "un tous les %{distance}, sur %{length}"
+      full: "la rangée s'arrête à %{count} plants"
+      over: "sur %{area}"
+    hint:
+      tap: "Trace une ligne pour une baissière, une boucle pour une mare."
+      flat: "C'est plat ici : aucune courbe à suivre. Une boucle fera une mare."
+      short: "Trace un peu plus long, ou approche-toi du terrain."
+      small: "Fais une boucle un peu plus grande."
+      large: "C'est un lac ! Fais une boucle plus petite."
+    made:
+      swale: "Baissière, %{length}"
+      pond: "Mare, %{area}"
+      patch: "%{name}, en massif"
+      plants: "%{count} plants sur %{area}"
+      saving: "J'enregistre…"
+      sheet: "Fiche"
+      undo: "Annuler"
+      level_first: "Sur place : vérifie ce trait au niveau à eau avant de creuser."
+      stake: "Plante un piquet ici et reviens voir l'ombre en décembre."
+      close: "Fermer"
+    bud:
+      label: "Tirer les années de %{name}"
+      reading: "an %{year}"
+      tall: "%{height} de haut"
+      hint: "Tire le bourgeon vers le haut"
+    halo:
+      december: "Ombre de décembre"
+      june: "Ombre de juin"
+    failed:
+      title: "Pas encore enregistré"
+      lost: "Le réseau n'a pas suivi. Ton trait reste ici."
+      refused: "L'enregistrement est refusé : %{message}"
+      refused_plain: "L'enregistrement est refusé. Ton trait reste ici."
+      again: "Réessayer"
+      drop: "Effacer ce trait"
+    leaving:
+      title: "Quitter sans enregistrer ?"
+      body: "Ce que tu viens de dessiner n'est pas encore enregistré : en quittant la page, tu le perds."
+      confirm: "Quitter quand même"
+      stay: "Rester ici"
+    undo:
+      row: "la rangée « %{name} »"

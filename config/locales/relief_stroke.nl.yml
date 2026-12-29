@@ -1,0 +1,68 @@
+# The hand that draws on the land in the 3D view (relief/stroke), tried by admins.
+nl:
+  relief_stroke:
+    godet:
+      label: "Je inkt"
+      open: "Kies je inkt"
+      close: "Inkten sluiten"
+      water: "Water"
+      hand: "Vrije hand"
+      choose: "Kies een plant…"
+      all: "Alles…"
+      undo: "Ongedaan maken"
+      redo: "Opnieuw"
+    lesson:
+      water: "Een lijn: een wadi, op haar hoogtelijn. Een lus: een poel."
+      plant: "Eén tik: één plant. Een lijn: een rij. Een lus: een plantvak."
+      turn_mouse: "Spatie of rechtermuisknop: je beweegt het beeld."
+      turn_touch: "Twee vingers: je beweegt het beeld."
+    note:
+      gathers: "vangt het water van ≈ %{area}"
+      gathers_beyond: "vangt het water van minstens %{area}"
+      holds: "houdt ≈ %{volume} vast"
+      here: "het water van ≈ %{area} komt hier langs"
+      here_beyond: "het water van minstens %{area} komt hier langs"
+      pond: "Poel van %{area}"
+      count: "%{count} × %{name}"
+      every: "om de %{distance}, over %{length}"
+      full: "de rij stopt bij %{count} planten"
+      over: "op %{area}"
+    hint:
+      tap: "Trek een lijn voor een wadi, een lus voor een poel."
+      flat: "Het is hier vlak: geen hoogtelijn om te volgen. Een lus wordt een poel."
+      short: "Maak je lijn iets langer, of kom dichter bij het terrein."
+      small: "Maak je lus iets groter."
+      large: "Dat is een meer! Maak je lus kleiner."
+    made:
+      swale: "Wadi, %{length}"
+      pond: "Poel, %{area}"
+      patch: "%{name}, als plantvak"
+      plants: "%{count} planten op %{area}"
+      saving: "Ik bewaar…"
+      sheet: "Fiche"
+      undo: "Ongedaan maken"
+      level_first: "Ter plaatse: controleer deze lijn met een slangwaterpas voor je graaft."
+      stake: "Zet hier een paaltje en kom in december naar de schaduw kijken."
+      close: "Sluiten"
+    bud:
+      label: "Trek aan de jaren van %{name}"
+      reading: "jaar %{year}"
+      tall: "%{height} hoog"
+      hint: "Trek de knop omhoog"
+    halo:
+      december: "Schaduw in december"
+      june: "Schaduw in juni"
+    failed:
+      title: "Nog niet bewaard"
+      lost: "Het netwerk kon niet volgen. Je lijn blijft hier staan."
+      refused: "Bewaren is geweigerd: %{message}"
+      refused_plain: "Bewaren is geweigerd. Je lijn blijft hier staan."
+      again: "Opnieuw proberen"
+      drop: "Deze lijn wissen"
+    leaving:
+      title: "Weggaan zonder te bewaren?"
+      body: "Wat je net tekende is nog niet bewaard: als je de pagina verlaat, ben je het kwijt."
+      confirm: "Toch weggaan"
+      stay: "Hier blijven"
+    undo:
+      row: "de rij « %{name} »"

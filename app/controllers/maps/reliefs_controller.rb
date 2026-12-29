@@ -33,6 +33,8 @@ module Maps
         # The plan that covers the map, for the elements' sheets opened over the 3D.
         mapEntitlements: Entitlements.for_map(@map).as_json,
         canEdit: @map.editable_by?(Current.user),
+        # The new way of drawing in 3D (relief/stroke), tried by admins who ask for it (`?hand=stroke`).
+        strokeHand: Current.user&.admin? || false,
         aerialViews: @map.aerial_views.ready.newest_first.map { _1.as_inertia(archive_url: archive_map_aerial_view_path(@map, _1)) }
       }
     end

@@ -25,18 +25,20 @@ import { GrowthBar, PlantCard, WalkPad, plantSizes } from '@/relief/GrowthContro
 import { useGrowthYear, useSeason } from '@/relief/growthYear'
 import { RoofCard } from '@/relief/RoofCard'
 import { PlantingCard, checksText, type LastPlanted, type PlantTool } from '@/relief/PlantingCard'
-import { growthKey } from '@/map/time/growth'
-import { currentPlanting, scheduleReload } from '@/map/plants/store'
+import { scheduleReload } from '@/map/plants/store'
 import { confirmAction } from '@/components/ui/confirm'
 import { ApiError } from '@/lib/api'
 import type { PaletteItem } from '@/types/plants'
 import { WaterToolCard, type CatchmentInfo, type TracedResult } from '@/relief/WaterToolCard'
 import type { WaterSketch, WaterToolKind } from '@/relief/waterTool'
 import { PresentationTimeControl } from '@/relief/PresentationTimeControl'
-import { GROWTH_YEARS, calendarYear, plantForm, seasonOfMonth, yearsBetween, type GrowingPlantsData, type ScenePlant, type Season } from '@/relief/growth'
+import { GROWTH_YEARS, calendarYear, seasonOfMonth, yearsBetween, type GrowingPlantsData, type ScenePlant, type Season } from '@/relief/growth'
 import type { WalkKey } from '@/relief/scene'
 import { featuresOf, grownIn, hasProject, ofVariant, type SceneView } from '@/relief/scenario'
 import { useFlyKeys } from '@/relief/useFlyKeys'
+import { paletteNeeds, palettePlant } from '@/relief/paletteItem'
+import { browserMemory, strokeHandAsked } from '@/relief/stroke/choice'
+import type { StrokeHandHandle } from '@/relief/stroke/StrokeHand'
 import { STRATA_COLORS } from '@/map/plants/strataColors'
 import {
   formatClock, formatDepth, formatHours, formatMinutes, formatNumber, formatSurface,
@@ -84,6 +86,8 @@ import { keepViewForReload, readReloadView } from '@/lib/reloadView'
 
 // The element library and the sheets weigh as much as the editor: fetched on the first use.
 const ElementStudio = lazy(() => import('@/relief/elements/ElementStudio'))
+// The new way of drawing in 3D, tried by those who ask for it (`?hand=stroke`): nobody else fetches it.
+const StrokeHand = lazy(() => import('@/relief/stroke/StrokeHand'))
 
 type Props = {
   map: MapData
@@ -101,6 +105,8 @@ type Props = {
   roadsUrl: string | null
   mapEntitlements: EntitlementsData
   canEdit: boolean
+  /** Whether this person may try the hand that draws on the land. */
+  strokeHand: boolean
   /** The map's drone views, newest first. */
   aerialViews: AerialView[]
 }
@@ -211,7 +217,7 @@ function isCompact() {
   return typeof window !== 'undefined' && window.matchMedia('(max-width: 640px)').matches
 }
 
-function ReliefViewer({ map, terrain, features, variants, growingPlants, timezone, location, landcoverClasses, soilModel, buildingsUrl, roadsUrl, mapEntitlements, canEdit, aerialViews }: Props & { terrain: TerrainGridData }) {
+function ReliefViewer({ map, terrain, features, variants, growingPlants, timezone, location, landcoverClasses, soilModel, buildingsUrl, roadsUrl, mapEntitlements, canEdit, strokeHand, aerialViews }: Props & { terrain: TerrainGridData }) {
   const container = useRef<HTMLDivElement>(null)
   const controller = useRef<ReliefController | null>(null)
   const [loading, setLoading] = useState<LoadingStep | 'failed' | 'webgl'>('download')
@@ -326,8 +332,11 @@ function ReliefViewer({ map, terrain, features, variants, growingPlants, timezon
 
   // ---- Any element of the library, drawn and set here (relief/elements).
   const [studioRequest, setStudioRequest] = useState<StudioRequest>(null)
+  // The hand that draws on the land (relief/stroke), for those who may and asked for it in this browser.
+  const [handAsked] = useState(() => strokeHand && canEdit && typeof window !== 'undefined' && strokeHandAsked(window.location.search, browserMemory()))
+  const hand = useRef<StrokeHandHandle | null>(null)
   // Once opened it stays: « Annuler » remembers what was done in this view.
-  const [studioOn, setStudioOn] = useState(() => compareStore.get().other != null)
+  const [studioOn, setStudioOn] = useState(() => handAsked || compareStore.get().other != null)
   const [studioBusy, setStudioBusy] = useState(false)
   const studio = useRef<StudioHandle | null>(null)
   const reshaping = useRef(false)
@@ -396,7 +405,7 @@ function ReliefViewer({ map, terrain, features, variants, growingPlants, timezon
   // ---- What teammates change shows here at once, or as soon as the tool in hand is put down.
   const userId = usePage<SharedProps>().props.currentUser?.id ?? null
   const news = useRef(new LiveQueue<MapFeature>())
-  const inHand = () => !!studio.current?.holding() || !!controller.current?.waterKind || saving.current || heldScene.current != null
+  const inHand = () => !!studio.current?.holding() || !!hand.current?.holding() || !!controller.current?.waterKind || saving.current || heldScene.current != null
   const showNews = useRef(() => {})
   showNews.current = () => {
     if (!news.current.size || inHand()) return
@@ -461,24 +470,13 @@ function ReliefViewer({ map, terrain, features, variants, growingPlants, timezon
   }
 
   function choosePlant(item: PaletteItem) {
-    const species = item.species
-    const size = currentPlanting(map.id)?.growth?.[growthKey(item.speciesId, item.varietyId)]
-    const strata = item.effectiveStrata
-    const form = plantForm(strata, species.plantType)
-    const plant: ScenePlant = {
-      x: 0, y: 0, form, strata,
-      heightM: size?.heightM ?? species.heightMaxM ?? 3,
-      spreadM: size?.spreadM ?? species.crownM ?? 2,
-      maturityYears: size?.maturityYears ?? 10,
-      training: 'free', start: Math.round(plantToday), plant: null, patch: null, seed: item.id * 7919,
-      foliage: species.foliageType, flowering: [], fruiting: species.harvestMonths ?? [],
-    }
+    if (hand.current && !phone) return hand.current.take(item)
     setStudioRequest(null)
     setLastPlanted(null)
     // What one plants is a project: « Aujourd'hui » would hide it.
     if (projectOn && sceneViewRef.current === 'existing') chooseSceneView('project')
     setPlantTool({ mode: 'place', name: item.name, item, featureId: null, info: null })
-    void carry(plant, { exposures: species.exposures ?? [], soilMoisture: species.soilMoisture ?? [] })
+    void carry(palettePlant(map.id, item, Math.round(plantToday)), paletteNeeds(item))
   }
 
   /** A plant of the map carried to another place; false when the 3D does not show it. */
@@ -1671,10 +1669,18 @@ function ReliefViewer({ map, terrain, features, variants, growingPlants, timezon
   const sheetOpen = !!studioRequest && !studioBusy
   const waterOpen = !!(waterKind || waterResult)
   const barShown = plantCount > 0 && plantsView.on && niva.mode !== 'driving'
+  // The hand that draws has its place at the bottom left of the scene, on a tablet and up.
+  const handOn = handAsked && ready && !phone && !presenting
+  const handFree = !exploring && !studioBusy && !waterOpen && !plantTool && !figurePlacing && !comparing && studioRequest?.step !== 'group'
   // The scene between the panel and what stands on the right: chips, years and tools keep to it.
   const room = {
     '--scene-left': presenting ? (presentSettings ? '25rem' : '0.75rem') : inScene ? '26rem' : panelOpen ? '25rem' : '5.75rem',
     '--scene-right': presenting ? '0.75rem' : sheetOpen ? '30.75rem' : waterOpen ? '31.75rem' : plantTool ? '33.75rem' : '7rem',
+    // The ink stands left of the years where both have room, above them where they do not.
+    ...(handOn && handFree ? {
+      '--bar-left': 'calc(var(--scene-left) + clamp(0rem, (100vw - var(--scene-left) - var(--scene-right) - 41rem) * 999, 13rem))',
+      '--ink-up': barShown ? 'clamp(0rem, (41rem - 100vw + var(--scene-left) + var(--scene-right)) * 999, 8.5rem)' : '0rem',
+    } : {}),
     '--credits-top': '4.25rem',
     '--credits-right': sheetOpen ? '24.5rem' : '0.5rem',
     '--dock-right': sheetOpen ? '24.5rem' : '0.75rem',
@@ -1698,6 +1704,25 @@ function ReliefViewer({ map, terrain, features, variants, growingPlants, timezon
         }}
         onPointerMove={onPointerMove}
       />
+      {handAsked && ready && (
+        <Suspense fallback={null}>
+          <StrokeHand
+            key={terrain.version} ref={hand} mapId={map.id} controller={controller} surface={container} studio={studio} touch={touch}
+            active={handOn && handFree} project={drawnMode === 'project'} elements={elements} growing={growingPlants} growth={growth} today={Math.round(plantToday)}
+            selectedId={studioRequest?.step === 'sheet' ? studioRequest.id : null}
+            onTake={(ink) => {
+              askStudio(null)
+              putToolsDown()
+              setProbe(null)
+              setPlantInfo(null)
+              setRoofPick(null)
+              // What one plants is a project: « Aujourd'hui » would hide it.
+              if (ink.kind === 'plant' && projectOn && sceneViewRef.current === 'existing') chooseSceneView('project')
+            }}
+            onMore={openAdd} onSheet={(id) => askStudio({ step: 'sheet', id })} onPlanted={reloadPlants}
+          />
+        </Suspense>
+      )}
 
       {ready && (
         <ReliefPresence
@@ -1919,7 +1944,7 @@ function ReliefViewer({ map, terrain, features, variants, growingPlants, timezon
           // On a phone the settings and the sheets take the room.
           !presenting && ((panelOpen && !exploring) || sheetOpen || studioBusy || inScene) && 'max-sm:hidden',
         )}>
-          {canEdit && !presenting && !phone && !sheetOpen && (
+          {canEdit && !handOn && !presenting && !phone && !sheetOpen && (
             <Button
               size="lg" className={clsx('shadow-lg', (studioBusy || plantTool || waterOpen || exploring) && 'invisible')}
               onPointerEnter={() => void import('@/relief/elements/ElementStudio')}
@@ -1975,7 +2000,7 @@ function ReliefViewer({ map, terrain, features, variants, growingPlants, timezon
           onSeason={chooseSeason}
           compact={phone && !presenting}
           className={clsx(
-            'absolute sm:bottom-8 sm:left-(--scene-left) sm:right-(--scene-right) sm:mx-auto sm:max-w-[34rem]',
+            'absolute sm:bottom-8 sm:left-(--bar-left,var(--scene-left)) sm:right-(--scene-right) sm:mx-auto sm:max-w-[34rem]', handOn && 'stroke-keeps',
             presenting ? clsx('inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))]', presentSettings && 'max-sm:hidden')
               : inScene ? 'inset-x-2 bottom-[calc(0.5rem+env(safe-area-inset-bottom))]'
                 : sheetOpen || waterOpen || plantTool ? 'max-sm:hidden'

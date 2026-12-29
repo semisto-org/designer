@@ -78,6 +78,11 @@ export type StudioHandle = {
   update: (id: number, patch: FeaturePatch) => Promise<MapFeature>
   created: (feature: MapFeature) => void
   removed: (feature: MapFeature) => void
+  /** « Annuler » and « Rétablir » on the page (relief/stroke), and what they would find. */
+  step: (direction: 'undo' | 'redo') => Promise<void>
+  steps: () => { undo: boolean; redo: boolean }
+  /** Several changes that « Annuler » takes back as one. */
+  together: <T>(label: string, run: () => Promise<T>) => Promise<T>
 }
 
 type Props = {
@@ -267,6 +272,9 @@ export default function ElementStudio(props: Props) {
       update: (id, patch) => editorRef.current.updateFeature(id, patch),
       created: (feature) => trackedRef.current.create(feature),
       removed: (feature) => trackedRef.current.remove(feature),
+      step: (direction) => stepRef.current(direction),
+      steps: () => ({ undo: history.canUndo, redo: history.canRedo }),
+      together,
     }
     // The handle reads everything through refs.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -529,6 +537,9 @@ export default function ElementStudio(props: Props) {
       latest.current.onSeveral(false)
     }
   }
+
+  const stepRef = useRef(step)
+  stepRef.current = step
 
   // ---- The editor's actions, without the 2D map ---------------------------------
 

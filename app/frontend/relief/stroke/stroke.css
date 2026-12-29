@@ -1,0 +1,13 @@
+/* The hand that draws on the land (relief/stroke): fetched with it only. */
+:root { --stroke-water: #3b82b4; }
+
+/* While a stroke is drawn, the page steps back: the land, the ink and the years stay. */
+[data-stroke-drawing] > :not(:first-child):not(.stroke-keeps) { opacity: 0.3 !important; pointer-events: none !important; }
+[data-stroke-hand] > :not(:first-child):not(.stroke-keeps) { transition: opacity 200ms ease-out; }
+
+@keyframes stroke-ink { from { opacity: 0; transform: translateY(10px) scale(0.94); } }
+@keyframes stroke-sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+@media (prefers-reduced-motion: no-preference) {
+  .stroke-ink { animation: stroke-ink 190ms cubic-bezier(0.2, 0.8, 0.3, 1) backwards; }
+  .stroke-sway { animation: stroke-sway 2.6s ease-in-out 3; transform-origin: 50% 100%; }
+}
