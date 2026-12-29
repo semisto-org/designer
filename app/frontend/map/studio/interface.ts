@@ -53,7 +53,7 @@ export function framing({ width, height, left, right, foot, skyBelow }: Page) {
     const k = Math.min(1, (size * most) / (a + b))
     return [Math.round(a * k), Math.round(b * k)]
   }
-  const [top, bottom] = shared(skyBelow ? 250 : 165, foot + 24, height, 0.62)
+  const [top, bottom] = shared(skyBelow ? 262 : 165, foot + 24, height, 0.62)
   const [west, east] = shared(left > 0 ? left + 76 : 84, right > 0 ? right + 84 : Math.min(170, width * 0.17), width, 0.66)
   return { top, bottom, left: west, right: east }
 }

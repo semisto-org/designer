@@ -33,7 +33,7 @@ html:has([data-studio]) { font-size: 16px; }
 .studio-notebook:hover { background: var(--color-prune-700); }
 .studio-save { transform: scale(0.94); transform-origin: left; }
 .studio-next {
-  display: inline-flex; align-items: center; gap: 0.375rem; max-width: 100%; min-height: 2.75rem; margin-left: -0.25rem; padding: 0 0.25rem;
+  display: inline-flex; align-items: center; gap: 0.375rem; width: max-content; max-width: 21rem; min-height: 2.75rem; margin-left: -0.25rem; padding: 0 0.25rem;
   font-family: var(--font-hand); font-size: 1.375rem; line-height: 1.1; color: var(--color-prune-700); text-align: left;
 }
 .studio-next span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -148,10 +148,11 @@ html:has([data-studio]) { font-size: 16px; }
 .studio-tool:hover { background: #ffffff59; }
 .studio-tool:is([aria-pressed='true'], [aria-expanded='true']) { background: var(--color-prune-700); color: white; }
 .studio-drawer { display: flex; gap: 8px; max-height: min(46dvh, 340px); padding: 0 1.25rem 1.25rem; overflow: auto; }
-.studio-drawer section { flex: 1 1 0; min-width: 0; padding: 0.625rem 0.5rem; border-radius: 8px; background: var(--color-paper); box-shadow: inset 0 4px 9px #6b4a1e33, 0 0 0 1px #a5814f80; }
+.studio-drawer section { flex: 1 1 60px; min-width: 0; padding: 0.625rem 0.5rem; border-radius: 8px; background: var(--color-paper); box-shadow: inset 0 4px 9px #6b4a1e33, 0 0 0 1px #a5814f80; }
 .studio-drawer h2 { padding: 0 0.5rem 0.125rem; font-family: var(--font-serif); font-size: 1.3125rem; color: var(--color-prune-800); }
 .studio-drawer ul { display: grid; grid-auto-flow: column; grid-template-rows: repeat(5, 44px); grid-auto-columns: minmax(0, 1fr); }
-.studio-drawer li button { display: flex; align-items: center; gap: 0.5rem; width: 100%; height: 44px; padding: 0 0.5rem; border-radius: 9px; font-size: 0.875rem; line-height: 1.15; text-align: left; color: var(--color-loam-900); }
+.studio-drawer li button { overflow-wrap: anywhere; hyphens: auto; display: flex; align-items: center; gap: 0.5rem; width: 100%; height: 44px; padding: 0 0.5rem; border-radius: 9px; font-size: 0.875rem; line-height: 1.15; text-align: left; color: var(--color-loam-900); }
+.studio-drawer li span { min-width: 0; }
 .studio-drawer li svg { width: 18px; height: 18px; flex-shrink: 0; color: var(--color-prune-600); }
 .studio-drawer li button:hover { background: var(--color-loam-100); }
 .studio-drawer li button[aria-pressed='true'] { background: var(--color-prune-100); font-weight: 600; }

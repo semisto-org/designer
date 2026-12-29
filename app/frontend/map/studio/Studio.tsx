@@ -79,6 +79,7 @@ export default function Studio(props: StudioProps) {
   // A sheet, a card or the discussion takes part of the page.
   const covered = freeWidth < window.innerWidth - 24
   const ownLine = middleWidth > 0 && middleWidth < SKY_WIDTH
+  const drawer = useStudio((s) => s.drawerOpen) && !simple
   return (
     <>
       <Garden />
@@ -102,8 +103,8 @@ export default function Studio(props: StudioProps) {
 
       <div className="studio pointer-events-none absolute inset-0 z-10">
         <div ref={free} className="absolute inset-y-0" style={{ left: 'var(--zone-left, 0px)', right: 'var(--zone-right, 0px)' }}>
-          {!busy && ownLine && !covered && (
-            <div className="absolute inset-x-0 top-[6.25rem] flex justify-center"><Sky width={Math.min(560, freeWidth - 170)} /></div>
+          {!busy && ownLine && !covered && !drawer && (
+            <div className="absolute inset-x-0 top-28 flex justify-center"><Sky width={Math.min(560, freeWidth - 170)} /></div>
           )}
           {<Stem compact={freeWidth > 0 && covered && freeWidth < STEM_WIDTH} />}
         </div>
