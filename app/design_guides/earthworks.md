@@ -65,6 +65,18 @@ A terrace's own cut fills its own fill first. A surplus is subsoil to send (`sub
 
 To propose one: draw it as a draft with a rationale, read its volumes with `get_feature`, and adjust the level (or the hinge) until the balance suits the place, then say in the rationale why that level (door sill, access, view, the water's path). Never send fill across a natural water path, and give every terrace a way for the water to leave (a slight crossfall, a swale at the foot of the cut).
 
+## Staking it out before digging
+
+A line on a screen becomes a work the day somebody walks it with stakes and a tape. `get_staking_plan` gives that day's sheet for one work of the map (a swale, a ditch, a path, a hedge, the edge of a pond, the corners of a shelter) or for the plants of a row: numbered stakes, each at two tape lengths from two fixed points.
+
+- **Two fixed things that already stand there** (`fixed_points`): a corner of the house, a trunk, a boundary marker. Never something that is only planned. Terranova picks the two whose tapes cross at a clear angle, as near and as free of walls as it can; the person can prefer two others (`others`, their `key` goes in `fixed_points`). Have them measure the distance between the two first (`between_m`): when it is right, all the rest can be trusted; when it is not, a corner is misplaced on the map, and that is worth knowing before digging.
+- **Where the two tapes meet, there is the stake.** Two people hold the ends, the third walks. Lengths are flat, as PostGIS measures them on the ellipsoid; on a slope hold the tape level, or read `from_a_down_the_slope_m` with the tape lying on the slope. A stake marked `tapes_almost_in_line` is uncertain by nature: check it from the one before (`from_previous_m`).
+- **Levels come from the relief, water does not read it.** `level_m` is against stake 1 and carries the tolerance `relief_tolerance_m`. A swale whose stakes read 2 cm apart on a relief good to 10 cm is not known to be level: it has to be checked with an A-frame or a water hose, stake by stake, before the first spadeful. Say which stake to move up or down the slope, never "it is level".
+- **`to_check`** turns each doubt into something to go and look at, with its best moment (after a downpour, at noon in June, the morning of a frost). Offer to add those as tasks linked to the work.
+- **What was seen outside weighs more** (`seen_outside`, and the notes on the map): when the person comes back with a level or a moved stake, propose the corrected line with `propose_feature_updates` and say what it changes. `redrawn_since` means the sheet they carry is no longer right: tell them before they go.
+
+If fewer than two fixed things stand near enough, say so and offer the two ways out: draw the tree or the building that is already there on the map, or drive two tall stakes that stay, measure them once from anything known, and add them as boundary markers.
+
 ## When to dig
 
 Late summer or early autumn, on a soil that has drained: a wet soil is smeared and compacted by machines and wheelbarrows. Plant or sow the new berms and mounds straight away, before the winter rain washes them.

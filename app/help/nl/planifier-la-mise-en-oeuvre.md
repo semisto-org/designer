@@ -35,3 +35,14 @@ Het menu **Verplaatsen naar…** zet een groep in een andere fase. Op de kaart h
 ## Met je AI
 
 Je AI leest het plan (get_implementation_plan) en kan nieuwe fasen voorstellen: die wachten bovenaan de pagina, met hun motivering, en je aanvaardt of weigert ze. Een fase aanvaarden geeft haar de voorgestelde elementen.
+
+Vraag haar ook **waarmee je deze zaterdag begint**: ze antwoordt op basis van je plan en het seizoen, eerst het water. En voor je een wadi graaft of een haag plant, vraag haar **de piketten**: voor elk de afstand met het meetlint vanaf twee dingen die echt bij je staan (een hoek van het huis, een oude appelboom), de hoogte en de lengte over de grond.
+
+## Een piket zetten met twee meetlinten
+
+1. Meet eerst de afstand tussen je twee vaste punten. Klopt die, dan kun je op de rest vertrouwen.
+2. Maak aan elk een meetlint vast en trek de twee lengtes van het piket uit: waar ze elkaar kruisen, sla je het in de grond.
+3. Staan alle piketten recht, neem dan afstand en bekijk de lijn. Nu is het moment om ze te verbeteren, niet na de schop.
+4. Meet bij een wadi de hoogtes na met de A-waterpas of de waterslang. Het reliëf op de kaart zit er enkele centimeters naast, en water vergeeft je geen 5 cm.
+
+Noteer bij thuiskomst wat je gezien hebt: je terrein heeft altijd gelijk tegenover de kaart.
