@@ -30,7 +30,7 @@ export type Change = {
   /** The new line, its first point again at the end of a closed one; null when nothing moves. */
   line: LngLat[] | null
   length: { before: number; after: number } | null
-  /** Highest to lowest stake (m), as known before, and with what was measured. */
+  /** Highest to lowest stake (m): as the relief believed and as measured; or, when the line goes back to the level, as measured and once moved. */
   drop: { before: number; after: number } | null
 }
 
@@ -64,8 +64,9 @@ function dropOf(staking: Staking, seen: SeenThere, to: ReadonlyArray<LngLat | nu
   const first = staking.stakes[0]
   const origin = level(to[0] ?? [first.lng, first.lat])
   const spread = (values: Array<number | null | undefined>) => { const known = values.filter((v): v is number => v != null); return known.length > 1 ? Math.max(...known) - Math.min(...known) : null }
-  const before = spread(staking.stakes.map((s) => s.level))
   const levelled = staking.levelLine && seen.follow
+  // Brought back to the level, the line is compared with what the hose said, not with what the relief believed.
+  const before = spread(staking.stakes.map((s, i) => (levelled ? seen.levels[i] : null) ?? s.level))
   const after = spread(staking.stakes.map((s, i) => {
     const at = to[i]
     // Where the ground was measured, the model no longer has a say; moved to the level, it stands on it.

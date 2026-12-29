@@ -14,7 +14,7 @@ module Maps
     def show
       respond_to do |format|
         format.html do
-          render inertia: "maps/stakings/show", props: { map: { id: @map.id, name: @map.name }, page: page_json, mapUrl: map_relief_path(@map) }
+          render inertia: "maps/stakings/show", props: { map: { id: @map.id, name: @map.name }, page: page_json, mapUrl: map_relief_path(@map, stakes: params[:features].presence) }
         end
         format.json { render json: page_json }
       end

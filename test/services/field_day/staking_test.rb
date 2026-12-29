@@ -101,6 +101,18 @@ class FieldDay::StakingTest < ActiveSupport::TestCase
     assert_operator json[:length], :<, 37.3, "along the rounded rim, shorter than its corners"
   end
 
+  test "a pond drawn with straight sides starts at its lowest corner, and says what its slope does to the water" do
+    pond = @map.features.create!(layer: "water", kind: "pond", geometry: outline_of([ -4, -6 ], [ 4, -6 ], [ 4, -14 ], [ -4, -14 ]), properties: { "planned" => true })
+    plan = staking(pond)
+    json = plan.as_json
+    assert_equal %w[lowest corner corner corner], json[:stakes].pluck(:role)
+    assert(json[:stakes].all? { _1[:level] >= -0.01 })
+    assert_equal 0, json[:stakes].first[:along]
+    assert_in_delta 32, json[:length], 0.02
+    assert_equal 1, plan.lowest
+    assert_match(/80\u00a0cm.*le 1/, FieldDay::Doubts.new(plan).find("level").body)
+  end
+
   test "a row of plants: one stake each, in order, with its name" do
     plants = [ 12, 0, 6 ].map { |x| @map.features.create!(layer: "plants", kind: "plant", geometry: dot(x, -5), properties: { "species_id" => plant_species(:apple).id }) }
     json = staking(*plants).as_json

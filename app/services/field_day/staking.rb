@@ -110,6 +110,9 @@ module FieldDay
     # Highest minus lowest stake (m), nil without a relief.
     def drop = known_levels.size > 1 ? (known_levels.max - known_levels.min).round(2) : nil
 
+    # The number of the stake that stands lowest, nil without a relief.
+    def lowest = levels.each_index.select { levels[_1] }.min_by { levels[_1] }&.succ
+
     # First to last along a line: how far the water, or the walker, goes down.
     def fall = levels.first && levels.last && shape == "line" ? (levels.last - levels.first).round(2) : nil
 
@@ -186,7 +189,7 @@ module FieldDay
       def placed
         case shape
         when "points" then one_each
-        when "corners" then outline.chainage[0..-2].map { |along| stake(along, "corner") }
+        when "corners" then corner_marks.map { |along| stake(along, "corner") }.tap { _1.first.role = "lowest" if feature.layer == "water" && heights }
         when "outline"
           count = (outline.length / spacing).ceil.clamp(4, MOST)
           start = lowest_along
@@ -231,6 +234,13 @@ module FieldDay
           before = at
           Stake.new(position: at, along:, role: "plant", feature_id: f.id, label: names[f.id])
         end
+      end
+
+      # In the order they were drawn; a straight-sided pond from its lowest one.
+      def corner_marks
+        marks = outline.chainage[0..-2]
+        return marks unless feature.layer == "water" && heights
+        marks.rotate(marks.each_index.min_by { |i| heights.between(*outline.at(marks[i])) || Float::INFINITY })
       end
 
       # Where the rim is lowest, water leaves first: stake 1 of a pond.

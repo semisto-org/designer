@@ -136,6 +136,7 @@ export function BackForm({ mapId, staking, doubts, at, seen, setSeen, change, fe
       <Ticks mapId={mapId} doubts={doubts} onTasks={onTasks} />
 
       <div className="field-foot sticky -bottom-5 -mx-5 mt-4 border-t border-loam-200 bg-paper px-5 py-3">
+        {!nothing && <p className="mb-2 text-sm leading-snug text-loam-900">{brief(staking, moves, change.levelled.length ? 0 : levels.length, remarks.length)}</p>}
         <Button size="lg" className="w-full" disabled={busy || nothing} onClick={() => void apply()}>
           {busy ? <Loader2 className="size-5 animate-spin" aria-hidden /> : <Check className="size-5" aria-hidden />}{t(moves.length ? 'field_day.back.apply' : 'field_day.back.note')}
         </Button>
@@ -143,6 +144,15 @@ export function BackForm({ mapId, staking, doubts, at, seen, setSeen, change, fe
       </div>
     </div>
   )
+}
+
+/** What the button is about to do, in a breath: the details stand just above, perhaps out of sight. */
+function brief(staking: Staking, moves: ReadonlyArray<{ i: number; to: LngLat }>, levels: number, remarks: number): string {
+  return [
+    moves.length === 1 ? t('field_day.back.moved', { n: moves[0].i + 1, metres: metres(movedBy(staking, moves[0].i, moves[0].to)) }) : moves.length ? t('field_day.back.moved_many', { list: moves.map(({ i }) => i + 1).join(', ') }) : '',
+    levels ? t('field_day.back.levels', { count: levels }) : '',
+    remarks ? t('field_day.back.remarks', { count: remarks }) : '',
+  ].filter(Boolean).join(' ')
 }
 
 function BeforeAfter({ label, before, after }: { label: string; before: string; after: string }) {

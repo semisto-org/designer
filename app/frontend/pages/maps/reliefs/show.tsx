@@ -39,6 +39,7 @@ import { useFlyKeys } from '@/relief/useFlyKeys'
 import { paletteNeeds, palettePlant } from '@/relief/paletteItem'
 import { browserMemory, strokeHandAsked } from '@/relief/stroke/choice'
 import type { StrokeHandHandle } from '@/relief/stroke/StrokeHand'
+import { stakesAsked } from '@/relief/fieldDay/asked'
 import type { FieldDayHandle } from '@/relief/fieldDay/FieldDay'
 import { STRATA_COLORS } from '@/map/plants/strataColors'
 import {
@@ -339,7 +340,8 @@ function ReliefViewer({ map, terrain, features, variants, growingPlants, timezon
   const hand = useRef<StrokeHandHandle | null>(null)
   // « Ce samedi »: the field notebook, laid where the panel stands (relief/fieldDay).
   const fieldDay = useRef<FieldDayHandle | null>(null)
-  const [bookOpen, setBookOpen] = useState(false)
+  const [stakes, setStakes] = useState(() => (handAsked ? stakesAsked(window.location.search) : null))
+  const [bookOpen, setBookOpen] = useState(!!stakes)
   // Once opened it stays: « Annuler » remembers what was done in this view.
   const [studioOn, setStudioOn] = useState(() => handAsked || compareStore.get().other != null)
   const [studioBusy, setStudioBusy] = useState(false)
@@ -1738,8 +1740,9 @@ function ReliefViewer({ map, terrain, features, variants, growingPlants, timezon
         <Suspense fallback={null}>
           <FieldDay
             key={`day-${terrain.version}`} ref={fieldDay} map={{ id: map.id, name: map.name }} controller={controller} studio={studio} elements={elements} touch={touch} canEdit={canEdit}
-            open={bookOpen} free={handFree && !inScene && !sheetOpen}
+            open={bookOpen} free={handFree && !inScene && !sheetOpen} first={stakes}
             onOpen={(open) => {
+              setStakes(null)
               if (open) { askStudio(null); putToolsDown(); setProbe(null); setPlantInfo(null); setRoofPick(null) }
               setBookOpen(open)
             }}

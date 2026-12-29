@@ -11,10 +11,10 @@ export function metres(m: number): string {
   return `${new Intl.NumberFormat(localeTag(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(m)} m`
 }
 
-/** Against the first stake: « +12 cm », « −2 cm », « 0 cm ». */
+/** Against the first stake: « +12 cm », « −2 cm », « 0 cm », and past a metre « −7,11 m ». */
 export function levelText(m: number): string {
   const cm = Math.round(m * 100)
-  return `${cm > 0 ? '+' : cm < 0 ? '−' : ''}${Math.abs(cm)} cm`
+  return `${cm > 0 ? '+' : cm < 0 ? '−' : ''}${Math.abs(cm) < 100 ? `${Math.abs(cm)} cm` : metres(Math.abs(m))}`
 }
 
 const upper = (text: string) => text.charAt(0).toLocaleUpperCase(localeTag()) + text.slice(1)
@@ -27,11 +27,12 @@ export const monthText = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDa
 /** « 9 piquets, tous les 4,57 m · 36,55 m de long ». */
 export function countText(staking: Staking): string {
   const count = staking.stakes.length
-  if (staking.shape === 'corners') return t('field_day.book.count_corners', { count })
+  const drop = staking.drop == null ? '' : ` ${t('field_day.book.count_drop', { drop: levelText(staking.drop).replace('+', '') })}`
+  if (staking.shape === 'corners') return `${t('field_day.book.count_corners', { count })}.${drop}`
   if (staking.shape === 'points') return t('field_day.book.count_plants', { count })
   const apart = staking.stakes[1]?.fromPrevious
   const line = t('field_day.book.count_line', { count, spacing: apart ? metres(apart) : '', length: metres(staking.ground ?? staking.length ?? 0) })
-  return staking.drop == null ? line : `${line} ${t('field_day.book.count_drop', { drop: levelText(staking.drop).replace('+', '') })}`
+  return `${line}${drop}`
 }
 
 /** The words of the sheet, in the reader's language. */

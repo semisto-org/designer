@@ -32,8 +32,8 @@ test('a stake measured 10 cm too high goes 2 m down the slope, only when one ask
   assert.ok(Math.abs(dx) < 0.01 && Math.abs(dy - 2) < 0.01)
   assert.equal(change.to[3], null)
   assert.ok(change.length!.after > change.length!.before)
-  // Before, the model saw it level; measured, the line is level again but for the last centimetre.
-  assert.equal(change.drop!.before, 0)
+  // Measured, it was 10 cm off; moved, the line is level again but for the last centimetre.
+  assert.ok(Math.abs(change.drop!.before - 0.1) < 1e-9)
   assert.ok(Math.abs(change.drop!.after - 0.01) < 1e-9)
 })
 

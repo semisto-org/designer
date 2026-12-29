@@ -35,6 +35,8 @@ type Props = {
   /** Whether the ribbon can be pulled now: no other tool holds the page. */
   free: boolean
   onOpen: (open: boolean) => void
+  /** The work whose stakes it opens on, when one comes back from its printed page. */
+  first: number[] | null
   /** The land as it is, or the project on it. */
   onToday: (today: boolean) => void
   onFeatures: (features: MapFeature[]) => void
@@ -75,14 +77,14 @@ function Ribbon({ onPull }: { onPull: () => void }) {
   )
 }
 
-function Book({ ref, map, controller, studio, elements, touch, canEdit, onOpen, onToday, onFeatures }: Props) {
+function Book({ ref, map, controller, studio, elements, touch, canEdit, first, onOpen, onToday, onFeatures }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const pins = useRef<HTMLDivElement>(null)
   const scroll = useRef<HTMLDivElement>(null)
   const [land, setLand] = useState<Land | null>(null)
   const [board, setBoard] = useState<FieldBoard | null>(null)
   const [picked, setPicked] = useState<Picked>(null)
-  const [staked, setStaked] = useState<number[] | null>(null)
+  const [staked, setStaked] = useState<number[] | null>(first)
   const today = useRef(onToday)
   today.current = onToday
 
@@ -113,7 +115,7 @@ function Book({ ref, map, controller, studio, elements, touch, canEdit, onOpen, 
         if (!spots.length || !eye) return
         const styles = getComputedStyle(root)
         const heading = ((view.heading() ?? 0) * 180) / Math.PI
-        const room = { width: eye.width, height: eye.height, left: lengthOf(styles.getPropertyValue('--scene-left')) + 56, right: lengthOf(styles.getPropertyValue('--scene-right')) + 24, top: 90, bottom: 96 }
+        const room = { width: eye.width, height: eye.height, left: lengthOf(styles.getPropertyValue('--scene-left')) + 56, right: lengthOf(styles.getPropertyValue('--scene-right')) + 24, top: 90, bottom: 116 }
         flight.to(ground.meta, poseFor(spots, room, { bearing: line ? facing(line, heading) : heading, pitch }))
       },
       left: () => lengthOf(getComputedStyle(root).getPropertyValue('--scene-left')),

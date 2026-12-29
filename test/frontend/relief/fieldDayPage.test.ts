@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { stakesAsked } from '../../../app/frontend/relief/fieldDay/asked.ts'
 import { backPages, clipped, frontPage, SHEET, wrap, type Measure, type Op, type PageInput } from '../../../app/frontend/relief/fieldDay/page.ts'
 import type { FieldWork } from '../../../app/frontend/relief/fieldDay/types.ts'
 import { byLayer, gathered } from '../../../app/frontend/relief/fieldDay/works.ts'
@@ -88,4 +89,11 @@ test('many kinds of plants make one line for what they wait for, few stay one by
   const lines = gathered([work('w', 'water', 'swale'), ...dormant(8)], (count, species) => `${count} · ${species}`)
   assert.deepEqual(lines.map((l) => l.label), ['w', '8 · 4', '8 · 4'])
   assert.equal(lines[2].waits?.count, 4)
+})
+
+test('the address on the page opens the notebook on its stakes', () => {
+  assert.deepEqual(stakesAsked('?hand=stroke&stakes=1327'), [1327])
+  assert.deepEqual(stakesAsked('?stakes=4,5,6'), [4, 5, 6])
+  assert.equal(stakesAsked('?stakes=abc,-2'), null)
+  assert.equal(stakesAsked(''), null)
 })

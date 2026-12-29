@@ -123,7 +123,7 @@ export function StakesPage({ map, ids, elements, land, studio, touch, canEdit, o
         <TakeAway map={map} page={page} canEdit={canEdit} touch={touch} onTaken={(next) => { setPage({ staking: next.staking, doubts: next.doubts, sketch: next.sketch, day: next.day }); if (next.feature) onFeatures([next.feature]); onTasks() }} onClose={() => setMode('plan')} />
       ) : (
         <>
-          <StakeCard stake={stake} at={at} count={count} staking={staking} seen={mode === 'back' ? seen : null} onStep={step} />
+          <StakeCard stake={stake} at={at} count={count} staking={staking} seen={mode === 'back' ? seen : null} to={change?.to[at] ?? null} level={change?.levelled.some(({ n }) => n === stake.n) ? 0 : undefined} onStep={step} />
           {mode === 'back' && change ? (
             <BackForm
               key={staking.features[0].id} mapId={map.id} staking={staking} doubts={page.doubts} at={at} seen={seen} setSeen={setSeen} change={change} feature={features[0]} features={features} studio={studio} touch={touch} movable={!!path || staking.shape === 'points'}
@@ -188,13 +188,17 @@ function Back({ onLeave, label }: { onLeave: () => void; label?: string }) {
 }
 
 /** One stake and its figures, as one holds them outside: two tapes, one level, and the next one. */
-function StakeCard({ stake, at, count, staking, seen, onStep }: { stake: Stake; at: number; count: number; staking: Data['staking']; seen: SeenThere | null; onStep: (by: number) => void }) {
+function StakeCard({ stake, at, count, staking, seen, to: spot, level, onStep }: {
+  stake: Stake; at: number; count: number; staking: Data['staking']; seen: SeenThere | null
+  /** Where it goes with what was seen, and the level it then stands at. */
+  to: LngLat | null; level?: number
+  onStep: (by: number) => void
+}) {
   const { a, b } = staking.fixed
-  const spot = seen?.moved[at]
   const live = (point: FixedPoint | undefined, tape: Tape | undefined): Tape | undefined => (spot && point ? { ...tape, taut: undefined, m: distance(spot, [point.lng, point.lat]) } : tape)
   const [toA, toB] = [live(a, stake.a), live(b, stake.b)]
   // What was read outside weighs more than the relief.
-  const read = seen?.levels[at] ?? staking.seen?.levels?.[stake.n]
+  const read = level == null ? seen?.levels[at] ?? staking.seen?.levels?.[stake.n] : null
   const role = stake.label ?? (stake.role ? t(`field_day.stakes.role.${stake.role}`) : null)
   return (
     <section className="mt-3 rounded-2xl bg-white/85 p-3 shadow-sm ring-1 ring-loam-200" aria-live="polite">
@@ -209,7 +213,7 @@ function StakeCard({ stake, at, count, staking, seen, onStep }: { stake: Stake; 
       <dl className="mt-1 grid grid-cols-3 gap-2 text-center">
         {toA && a && <Figure mark="a" label={t('field_day.stakes.from', { mark: 'A' })} value={metres(toA.m)} />}
         {toB && b && <Figure mark="b" label={t('field_day.stakes.from', { mark: 'B' })} value={metres(toB.m)} />}
-        {stake.level != null && <Figure label={t(!at ? 'field_day.stakes.level_first' : read != null ? 'field_day.stakes.level_measured' : 'field_day.stakes.level')} value={at ? levelText(read ?? stake.level) : '0 cm'} />}
+        {stake.level != null && <Figure label={t(!at ? 'field_day.stakes.level_first' : read != null ? 'field_day.stakes.level_measured' : 'field_day.stakes.level')} value={at ? levelText(level ?? read ?? stake.level) : '0 cm'} />}
       </dl>
       <ul className="mt-2 space-y-1 text-sm leading-snug text-loam-700 empty:hidden">
         {!!at && stake.fromPrevious != null && !spot && <li>{t('field_day.stakes.from_previous', { metres: metres(stake.fromPrevious), n: at })}</li>}

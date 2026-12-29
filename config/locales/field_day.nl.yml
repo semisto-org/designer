@@ -53,6 +53,7 @@ nl:
         body:
           level_line: "Het reliëf klopt tot op %{cm} cm. Op deze lijn ziet het %{drop} cm tussen het hoogste en het laagste piket. Water vertrekt al bij 2 cm. Ga met de A-waterpas of de waterslang van piket naar piket."
           ditch: "Het reliëf klopt tot op %{cm} cm. Een greppel daalt overal, zonder kuil of bult: controleer van piket tot piket met de A-waterpas of de waterslang."
+          rim_slopes: "Water gaat vlak liggen, je terrein niet: tussen het hoogste en het laagste piket van de rand, nummer %{lowest}, zit %{drop} cm. Daar loopt het water eruit, tenzij je er een oever ophoogt. Het reliëf klopt tot op %{cm} cm: ga rond met de waterslang voor je beslist."
           rim: "Het reliëf klopt tot op %{cm} cm. De rand ligt overal even hoog, behalve waar het water eruit gaat: ga rond met de waterslang, het laagste piket wordt de uitgang."
         moment: "Een dag zonder wind, met zijn tweeën."
       soil:
@@ -226,6 +227,7 @@ nl:
       follow: "De lijn weer waterpas leggen"
       follow_why: "Elk piket schuift op de helling tot het even hoog staat als het eerste."
       moved: "Piket %{n} schuift %{metres} op."
+      moved_many: "De piketten %{list} schuiven op."
       put_back: "Piket %{n} terugzetten"
       goes_down: "Piket %{n} zakt %{metres} op de helling."
       goes_up: "Piket %{n} klimt %{metres} op de helling."

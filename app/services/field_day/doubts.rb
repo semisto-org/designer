@@ -69,10 +69,14 @@ module FieldDay
 
       def body_of(key)
         case key
-        when "level" then staking.level_line? ? :level_line : (HOLDS_WATER.include?(kind) ? :rim : :ditch)
+        when "level" then staking.level_line? ? :level_line : (HOLDS_WATER.include?(kind) ? rim : :ditch)
         when "soil" then HOLDS_WATER.include?(kind) ? :holds : :drinks
         end
       end
+
+      # Water lies flat: a rim that differs by more than the relief's own doubt
+      # leaves by its lowest stake, and that is known before going out.
+      def rim = staking.shape != "line" && staking.drop.to_f > staking.tolerance.metres * 2 ? :rim_slopes : :rim
 
       # When it is worth going: this week, or the month that will tell.
       def moment(key)
@@ -95,7 +99,7 @@ module FieldDay
           a, b = staking.fixed
           {
             a: a&.label, b: b&.label, between: (staking.metres(Geodesy.distance(a.position, b.position)) if a && b),
-            cm: staking.tolerance&.centimetres, drop: ((staking.drop.to_f * 100).round), source: staking.tolerance&.source.to_s
+            cm: staking.tolerance&.centimetres, drop: (staking.drop.to_f * 100).round, lowest: staking.lowest, source: staking.tolerance&.source.to_s
           }
         end
       end

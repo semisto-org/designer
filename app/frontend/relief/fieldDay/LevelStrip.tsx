@@ -3,7 +3,7 @@ import { t } from '@/lib/i18n'
 import type { Staking } from './types.ts'
 import { levelText } from './words.ts'
 
-const [W, H, LEFT, RIGHT, TOP, BOTTOM] = [344, 104, 14, 14, 20, 22]
+const [W, H, LEFT, RIGHT, TOP, BOTTOM] = [344, 114, 14, 14, 20, 34]
 
 /**
  * The stakes seen from the side: the ground as the relief sees it, in a wash
@@ -24,6 +24,10 @@ export function LevelStrip({ staking, chosen, measured }: { staking: Staking; ch
   const line = known.map((s) => `${x(s.along).toFixed(1)} ${y(s.level!).toFixed(1)}`).join(' L')
   const wide = Math.max(3, y(0) - y(doubt * 2))
   const now = stakes[chosen]
+  // Where the ground clearly rises or falls, its highest and lowest stakes say by how much.
+  const ends = known.length > 2 && Math.max(...known.map((s) => s.level!)) - Math.min(...known.map((s) => s.level!)) > doubt * 2
+    ? [known.reduce((m, s) => (s.level! > m.level! ? s : m)), known.reduce((m, s) => (s.level! < m.level! ? s : m))].filter((s) => s !== now && (!now || Math.abs(x(s.along) - x(now.along)) > 46))
+    : []
   return (
     <figure>
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={t('field_day.stakes.strip', { cm: Math.round(doubt * 100) })}>
@@ -43,6 +47,7 @@ export function LevelStrip({ staking, chosen, measured }: { staking: Staking; ch
             </g>
           )
         })}
+        {ends.map((s) => <text key={s.n} x={Math.min(W - 26, Math.max(26, x(s.along)))} y={s.level! > (known[0].level ?? 0) ? Math.max(13, y(s.level!) - 15) : y(s.level!) + 17} textAnchor="middle" className="fill-humus-800 stroke-paper font-hand font-bold" strokeWidth="4" paintOrder="stroke" fontSize="16">{levelText(s.level!)}</text>)}
         {now?.level != null && <text x={Math.min(W - 34, Math.max(30, x(now.along)))} y={Math.max(15, y(now.level) - 16)} textAnchor="middle" className="fill-loam-950 stroke-paper font-hand font-bold" strokeWidth="4" paintOrder="stroke" fontSize="19">{levelText(measured?.[chosen] ?? now.level)}</text>}
       </svg>
       <figcaption className="text-sm leading-snug text-loam-700">{t(staking.tolerance.stated ? 'field_day.stakes.doubt_band' : 'field_day.stakes.doubt_guess', { cm: Math.round(doubt * 100) })}</figcaption>
