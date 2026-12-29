@@ -4,6 +4,7 @@
 import qrcode from 'qrcode-generator'
 import { backPages, frontPage, SHEET, type PageInput } from './page.ts'
 import { drawPage, measureText, readyFonts } from './pagePen.ts'
+import { deflated, pdfOf, rowsOf, type Picture } from './pdf.ts'
 import { pageWords } from './words.ts'
 import type { StakingPage } from './types.ts'
 
@@ -34,15 +35,22 @@ export async function drawSheets(map: { id: number; name: string }, page: Stakin
 
 const slug = (text: string) => text.normalize('NFD').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '').toLowerCase().slice(0, 60)
 
+/** Exact where the browser can pack it, a photograph's way on an older one. */
+async function pictureOf(sheet: HTMLCanvasElement): Promise<Picture> {
+  const { width, height } = sheet
+  if (typeof CompressionStream !== 'undefined') {
+    const { data } = sheet.getContext('2d')!.getImageData(0, 0, width, height)
+    return { width, height, filter: 'FlateDecode', bytes: await deflated(rowsOf(data, width, height)) }
+  }
+  const photo = await new Promise<Blob | null>((done) => sheet.toBlob(done, 'image/jpeg', 0.92))
+  if (!photo) throw new Error('This browser gave no picture of the page')
+  return { width, height, filter: 'DCTDecode', bytes: new Uint8Array(await photo.arrayBuffer()) }
+}
+
 export async function sheetsPdf(sheets: readonly HTMLCanvasElement[], title: string): Promise<File> {
-  const { jsPDF } = await import('jspdf')
-  const doc = new jsPDF({ unit: 'mm', format: 'a4', compress: true })
-  doc.setProperties({ title })
-  sheets.forEach((sheet, i) => {
-    if (i) doc.addPage()
-    doc.addImage(sheet, 'PNG', 0, 0, SHEET.width, SHEET.height, undefined, 'FAST')
-  })
-  return new File([doc.output('blob')], `${slug(title) || 'page'}.pdf`, { type: 'application/pdf' })
+  const pictures: Picture[] = []
+  for (const sheet of sheets) pictures.push(await pictureOf(sheet))
+  return new File([pdfOf(pictures, { ...SHEET, title })], `${slug(title) || 'page'}.pdf`, { type: 'application/pdf' })
 }
 
 /** On a tablet or a phone, through the system's own sheet (Files, Books, a message); elsewhere, a download. False when put away. */

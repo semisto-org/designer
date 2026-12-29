@@ -86,8 +86,7 @@ fr:
         title: "La place de chacun, en vrai"
         body: "Tiens-toi à un piquet et regarde le suivant : imagine les branches qui se rejoignent. Lève la tête : y a-t-il déjà une couronne au-dessus ?"
         moment: "Les piquets en place, avant de faire les trous."
-    book:
-      title: "Ce samedi"
+    ribbon:
       this_saturday: "Ce samedi"
       open: "Ouvrir « Ce samedi » : par quoi commencer sur ton terrain"
       close: "Fermer le carnet"
@@ -102,6 +101,11 @@ fr:
         one: "Ses piquets sur le terrain"
         other: "Les piquets des %{count} plants"
       to_tasks: "Mettre sur ma liste"
+      lost: "Pas de réponse : le carnet n'a pas pu s'ouvrir. Ta vue reste là. Vérifie ta connexion et touche encore le ruban."
+      old: "Terranova a changé depuis que tu as ouvert cette page. Recharge-la pour ouvrir le carnet."
+      reload: "Recharger"
+    book:
+      title: "Ce samedi"
       tasks: "Ta liste"
       tick: "C'est fait : %{task}"
       untick: "Pas encore fait : %{task}"
@@ -202,7 +206,10 @@ fr:
       stake_task: "Planter les %{count} piquets (%{day})"
       go: "Emporter la page"
       print: "Imprimer"
-      failed: "La page n'a pas pu se dessiner. Recommence dans un instant."
+      failed: "La page n'a pas pu se dessiner ici. Les piquets restent sur le terrain et leurs mesures sur les fiches : tu peux déjà les mettre dans tes tâches, ou recommencer."
+      again: "Recommencer"
+      tasks_only: "Mettre dans mes tâches"
+      tasks_lost: "La page est à toi. Les tâches, elles, attendent la connexion : recommence dans un instant."
       away: "Bonne sortie !"
       away_pdf: "La page est à toi : garde le PDF dans ton téléphone, il s'ouvre sans réseau."
       away_tasks:

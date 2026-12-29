@@ -85,12 +85,14 @@ import { LiveQueue } from '@/relief/liveQueue'
 import { ReliefPresence } from '@/relief/ReliefPresence'
 import { VariantRow } from '@/relief/VariantRow'
 import { keepViewForReload, readReloadView } from '@/lib/reloadView'
+import { importInPlace } from '@/lib/staleChunks'
 
 // The element library and the sheets weigh as much as the editor: fetched on the first use.
 const ElementStudio = lazy(() => import('@/relief/elements/ElementStudio'))
 // The new way of drawing in 3D, tried by those who ask for it (`?hand=stroke`): nobody else fetches it.
 const StrokeHand = lazy(() => import('@/relief/stroke/StrokeHand'))
-const FieldDay = lazy(() => import('@/relief/fieldDay/FieldDay'))
+// A ribbon that cannot come never takes the view away with it.
+const FieldDay = lazy(() => importInPlace(() => import('@/relief/fieldDay/FieldDay')).catch(() => ({ default: () => null })))
 
 type Props = {
   map: MapData

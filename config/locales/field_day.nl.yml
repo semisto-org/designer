@@ -86,8 +86,7 @@ nl:
         title: "Ieders plaats, in het echt"
         body: "Ga bij een piket staan en kijk naar het volgende: stel je de takken voor die elkaar raken. Kijk omhoog: hangt er al een kruin boven je?"
         moment: "Als de piketten staan, voor je de gaten maakt."
-    book:
-      title: "Deze zaterdag"
+    ribbon:
       this_saturday: "Zaterdag"
       open: "‘Deze zaterdag’ openen: waarmee begin je op je terrein"
       close: "Het schrift sluiten"
@@ -102,6 +101,11 @@ nl:
         one: "De piketten op het terrein"
         other: "De piketten van de %{count} planten"
       to_tasks: "Op mijn lijst zetten"
+      lost: "Geen antwoord: het schrift kon niet opengaan. Je beeld blijft staan. Controleer je verbinding en raak het lint opnieuw aan."
+      old: "Terranova is veranderd sinds je deze pagina opende. Laad ze opnieuw om het schrift te openen."
+      reload: "Opnieuw laden"
+    book:
+      title: "Deze zaterdag"
       tasks: "Je lijst"
       tick: "Gedaan: %{task}"
       untick: "Nog niet gedaan: %{task}"
@@ -202,7 +206,10 @@ nl:
       stake_task: "De %{count} piketten zetten (%{day})"
       go: "Bladzijde meenemen"
       print: "Afdrukken"
-      failed: "De bladzijde kon niet getekend worden. Probeer het zo meteen opnieuw."
+      failed: "De bladzijde kon hier niet getekend worden. De piketten blijven op het terrein staan en hun maten op de kaartjes: je kan ze al bij je taken zetten, of opnieuw proberen."
+      again: "Opnieuw proberen"
+      tasks_only: "Bij mijn taken zetten"
+      tasks_lost: "De bladzijde is van jou. De taken wachten nog op de verbinding: probeer het zo meteen opnieuw."
       away: "Veel plezier buiten!"
       away_pdf: "De bladzijde is van jou: bewaar de pdf op je telefoon, hij opent zonder netwerk."
       away_tasks:

@@ -1,5 +1,5 @@
-import { Check, Loader2, Printer, Share, Smartphone } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Check, Loader2, Printer, RotateCcw, Share, Smartphone } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import { Button, buttonClass } from '@/components/ui/Button'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { toast } from '@/components/ui/toast'
@@ -24,6 +24,8 @@ export function TakeAway({ map, page, canEdit, touch, onTaken, onClose }: {
 }) {
   const { staking, doubts, day } = page
   const [images, setImages] = useState<string[] | null>(null)
+  const [failed, setFailed] = useState(false)
+  const [tries, setTries] = useState(0)
   const file = useRef<File | null>(null)
   const open = useMemo(() => doubts.filter((doubt) => !doubt.taskId), [doubts])
   const [wanted, setWanted] = useState<Set<string>>(() => new Set(open.filter((doubt) => doubt.on != null && doubt.on <= day).map((doubt) => doubt.key)))
@@ -33,18 +35,29 @@ export function TakeAway({ map, page, canEdit, touch, onTaken, onClose }: {
   // Drawn before one asks: a tablet only opens its share sheet straight from the finger.
   useEffect(() => {
     let gone = false
+    setFailed(false)
     void drawSheets(map, page).then(async (sheets) => {
       if (gone) return
-      setImages(sheets.map((sheet) => sheet.toDataURL('image/png')))
       file.current = await sheetsPdf(sheets, t('field_day.page.title', { work: staking.label }))
-    }).catch(() => { if (!gone) toast(t('field_day.take.failed'), { tone: 'error' }) })
+      if (!gone) setImages(sheets.map((sheet) => sheet.toDataURL('image/png')))
+    }).catch(() => { if (!gone) setFailed(true) })
     return () => { gone = true }
     // The same page, whatever its tasks have become since.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [map.id, staking.label, staking.stakes])
+  }, [map.id, staking.label, staking.stakes, tries])
+
+  /** The page at its own address needs the server; the one in hand does not. */
+  const look = (event: MouseEvent) => {
+    if (navigator.onLine || !file.current) return
+    event.preventDefault()
+    const url = URL.createObjectURL(file.current)
+    window.open(url, '_blank')
+    window.setTimeout(() => URL.revokeObjectURL(url), 60_000)
+  }
 
   async function take() {
     setBusy(true)
+    let kept = false
     try {
       const writing = canEdit ? api<Taken>(`/maps/${map.id}/staking`, {
         method: 'POST',
@@ -52,17 +65,22 @@ export function TakeAway({ map, page, canEdit, touch, onTaken, onClose }: {
       }) : null
       // The two go together: the paper in the hand, the tasks on the map.
       writing?.catch(() => {})
-      const kept = file.current ? await handOver(file.current, touch) : false
+      kept = file.current ? await handOver(file.current, touch) : false
       const taken = await writing
       if (taken) onTaken(taken)
       if (kept || taken) setAway({ tasks: taken?.tasks.length ?? 0 })
     } catch (error) {
-      toast(error instanceof ApiError && typeof error.data.message === 'string' ? error.data.message : t('field_day.book.lost'), { tone: 'error' })
+      toast(error instanceof ApiError && typeof error.data.message === 'string' ? error.data.message : t(kept ? 'field_day.take.tasks_lost' : 'field_day.book.lost'), { tone: 'error' })
     } finally { setBusy(false) }
   }
 
-  const sheet = (
-    <a href={pageUrl(map.id, page)} target="_blank" rel="noopener" className="group mt-3 block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-prune-600" aria-label={t('field_day.take.look_closer')}>
+  const sheet = failed ? (
+    <div className="mt-3 rounded-2xl bg-white/80 p-3.5 ring-1 ring-loam-200" role="alert">
+      <p className="text-sm leading-snug text-loam-900">{t('field_day.take.failed')}</p>
+      <Button variant="secondary" className="mt-2.5 min-h-[44px]" onClick={() => setTries((n) => n + 1)}><RotateCcw className="size-4" aria-hidden />{t('field_day.take.again')}</Button>
+    </div>
+  ) : (
+    <a href={pageUrl(map.id, page)} onClick={look} target="_blank" rel="noopener" className="group mt-3 block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-prune-600" aria-label={t('field_day.take.look_closer')}>
       <span className="relative mx-auto block w-[15.5rem]">
         {images ? (
           <>
@@ -79,7 +97,7 @@ export function TakeAway({ map, page, canEdit, touch, onTaken, onClose }: {
         {sheet}
         <p className="mt-6 font-hand text-3xl font-bold leading-none text-leaf-800">{t('field_day.take.away')}</p>
         <ul className="mt-2 space-y-1.5 text-sm leading-snug text-loam-800">
-          <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-leaf-700" aria-hidden />{t('field_day.take.away_pdf')}</li>
+          {images && <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-leaf-700" aria-hidden />{t('field_day.take.away_pdf')}</li>}
           {away.tasks > 0 && <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-leaf-700" aria-hidden />{t('field_day.take.away_tasks', { count: away.tasks })}</li>}
           <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-leaf-700" aria-hidden />{t('field_day.take.away_back')}</li>
         </ul>
@@ -108,8 +126,8 @@ export function TakeAway({ map, page, canEdit, touch, onTaken, onClose }: {
         </fieldset>
       )}
       <div className="field-foot sticky -bottom-5 -mx-5 mt-4 flex gap-2 border-t border-loam-200 bg-paper px-5 py-3">
-        <Button size="lg" className="flex-1 whitespace-nowrap px-4!" disabled={busy || !images} onClick={() => void take()}>{busy ? <Loader2 className="size-5 animate-spin" aria-hidden /> : <Share className="size-5" aria-hidden />}{t('field_day.take.go')}</Button>
-        <a href={`${pageUrl(map.id, page)}&print=1`} target="_blank" rel="noopener" className={buttonClass('ghost', 'lg', 'whitespace-nowrap px-4!')}><Printer className="size-5" aria-hidden />{t('field_day.take.print')}</a>
+        <Button size="lg" className="flex-1 whitespace-nowrap px-4!" disabled={busy || (failed ? !canEdit : !images)} onClick={() => void take()}>{busy ? <Loader2 className="size-5 animate-spin" aria-hidden /> : <Share className="size-5" aria-hidden />}{t(failed ? 'field_day.take.tasks_only' : 'field_day.take.go')}</Button>
+        <a href={`${pageUrl(map.id, page)}&print=1`} onClick={look} target="_blank" rel="noopener" className={buttonClass('ghost', 'lg', 'whitespace-nowrap px-4!')}><Printer className="size-5" aria-hidden />{t('field_day.take.print')}</a>
       </div>
     </div>
   )

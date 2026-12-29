@@ -17,9 +17,9 @@ const DOTS_PER_MM = 220 / 25.4
 
 const face = (font: Font, size: number, bold: boolean) => `${bold ? 650 : 450} ${size}px ${FAMILY[font]}`
 
-/** The notebook's three hands, fetched before the first word. */
+/** The notebook's three hands, fetched before the first word. One that cannot come (no connection) leaves its place to the tablet's own. */
 export async function readyFonts(): Promise<void> {
-  await Promise.all((Object.keys(FAMILY) as Font[]).flatMap((font) => [true, false].map((bold) => document.fonts.load(face(font, 20, bold), 'Aé1'))))
+  await Promise.allSettled((Object.keys(FAMILY) as Font[]).flatMap((font) => [true, false].map((bold) => document.fonts.load(face(font, 20, bold), 'Aé1'))))
 }
 
 let ruler: CanvasRenderingContext2D | null = null
