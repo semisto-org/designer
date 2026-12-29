@@ -103,6 +103,9 @@ type Props = {
   mode: DesignMode
   setMode: (mode: DesignMode) => void
   request: StudioRequest
+  /** The page's own history, when it keeps one for all that is done in 3D (relief/keep), and what takes its steps. */
+  history?: UndoHistory
+  onStep?: (direction: 'undo' | 'redo') => void
   onRequest: (request: StudioRequest) => void
   /** Something starts to be drawn: the other tools of the view are put down. */
   onDrawing: () => void
@@ -524,7 +527,7 @@ export default function ElementStudio(props: Props) {
 
   // ---- « Annuler » / « Rétablir », one history per open view ------------------
 
-  const [history] = useState(() => new UndoHistory())
+  const [history] = useState(() => props.history ?? new UndoHistory())
   const tracked = useMemo(() => featureHistory({
     base, history,
     current: (id) => latest.current.features.find((f) => f.properties.id === id),
@@ -535,6 +538,7 @@ export default function ElementStudio(props: Props) {
   trackedRef.current = tracked
 
   async function step(direction: 'undo' | 'redo') {
+    if (props.onStep) return props.onStep(direction)
     if (history.running) return
     if (!(direction === 'undo' ? history.canUndo : history.canRedo)) return notify(t(`undo.nothing_to_${direction}`))
     latest.current.onSeveral(true)

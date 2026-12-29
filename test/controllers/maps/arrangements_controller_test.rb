@@ -141,6 +141,19 @@ class Maps::ArrangementsControllerTest < ActionDispatch::IntegrationTest
     assert_in_delta 4.9052, @tree.reload.geometry.x, 1e-9
   end
 
+  test "what someone deleted is brought back and put where one had it, in one gesture" do
+    delete map_feature_path(@map, @tree), as: :json
+    arrange [ { op: "restore", id: @tree.id }, { op: "save", id: @tree.id, feature: { geometry: point(4.906, 50.351), name: "Le revenant" } } ]
+    assert_response :success
+    back = MapFeature.find(@tree.id)
+    assert_equal [ "Le revenant", 4.906 ], [ back.name, back.geometry.x ]
+    # Without bringing it back, it is gone: the person is asked.
+    delete map_feature_path(@map, @tree), as: :json
+    arrange [ { op: "save", id: @tree.id, feature: { name: "Fantôme" } } ], token: "again"
+    assert_response :conflict
+    assert_equal "gone", response.parsed_body["conflicts"][0]["reason"]
+  end
+
   test "nothing to do, too much, or no known gesture is refused" do
     arrange []
     assert_response :bad_request

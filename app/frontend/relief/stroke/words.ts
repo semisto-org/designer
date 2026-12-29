@@ -64,7 +64,7 @@ const joinedLines = ({ title, more }: Lines): Lines => ({ title: joined(title), 
 /** What rides beside the tip. */
 export const noteLines = (note: Note, name: string, spacing: number): Lines => joinedLines(noted(note, name, spacing))
 /** What its tag says once it is drawn. */
-export const madeLines = (made: Made): Lines => joinedLines(tagged(made))
+export const madeLines = (made: Pick<Made, 'note' | 'ink'>): Lines => joinedLines(tagged(made))
 
 function noted(note: Note, name: string, spacing: number): Lines {
   switch (note.kind) {
@@ -81,7 +81,7 @@ function noted(note: Note, name: string, spacing: number): Lines {
   }
 }
 
-function tagged({ note, ink }: Made): Lines {
+function tagged({ note, ink }: Pick<Made, 'note' | 'ink'>): Lines {
   const name = ink.kind === 'plant' ? ink.name : ''
   const spacing = ink.kind === 'plant' ? ink.spacing : 0
   if (note.kind === 'swale') return { title: t('relief_stroke.made.swale', { length: metres(note.lengthM) }), more: waterLines(note) }

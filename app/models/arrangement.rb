@@ -65,7 +65,9 @@ class Arrangement
 
     def arrange(changes)
       there = hold(changes)
-      conflicts = changes.filter_map { |change| conflict_of(change, there) }
+      # An element brought back by this very gesture may be changed by it too.
+      back = changes.filter_map { |change| change["id"].to_i if change["op"] == "restore" }
+      conflicts = changes.filter_map { |change| conflict_of(change, there, back) }
       raise Conflict.new(conflicts) if conflicts.any?
 
       saved, removed, keys = [], [], {}
@@ -92,11 +94,11 @@ class Arrangement
       map.features.unscope(where: :deleted_at).where(id: ids).order(:id).lock.index_by(&:id)
     end
 
-    def conflict_of(change, there)
+    def conflict_of(change, there, back)
       return if change["op"] == "create"
 
       feature = there[change["id"].to_i]
-      gone = feature.nil? || (change["op"] == "restore" ? false : feature.trashed? || feature.status == "rejected")
+      gone = feature.nil? || (back.exclude?(feature.id) && (feature.trashed? || feature.status == "rejected"))
       # What one deletes is already deleted, what one brings back is there: nothing to settle.
       return if gone && change["op"] == "trash" && feature
       stale = change["lock_version"].present? && feature && feature.lock_version != change["lock_version"].to_i

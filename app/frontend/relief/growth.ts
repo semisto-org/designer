@@ -80,6 +80,8 @@ export function measuredOf(measures: PlantMeasures | null | undefined, plantedOn
 
 export type GrowingPlantData = GrowthInputs & {
   id: number
+  /** The number it was first drawn with here, before the server gave it its own: it keeps the look it was given then. */
+  drawnAs?: number
   /** How the gardener keeps it: left free, pollarded, coppiced or chopped and dropped. */
   training: PlantTraining | null
   /** A support plant (nitrogen fixer, pioneer, biomass) that builds the soil, then gives way. */
@@ -112,6 +114,7 @@ export type GrowingPlantData = GrowthInputs & {
 
 export type GrowingPatchData = {
   id: number
+  drawnAs?: number
   name: string | null
   ring: Position[]
   lines: (GrowthInputs & { quantity: number; shown: number })[]
@@ -795,7 +798,7 @@ export function scenePlants(meta: GridMeta, data: GrowingPlantsData): ScenePlant
     const training = trainingOf(form, p.training)
     plants.push({
       x, y, form, strata: p.strata, heightM: p.heightM, spreadM: p.spreadM,
-      maturityYears: p.maturityYears, training, graft: training === 'free' ? graftOf(form, p.graft) : null, kept: training === 'free' ? null : p.kept ?? null, bearing: p.bearing ?? null, start: p.plantedLongAgo ? -p.maturityYears : startOf(p.plantedOn), plant: index, patch: null, seed: p.id * 7919,
+      maturityYears: p.maturityYears, training, graft: training === 'free' ? graftOf(form, p.graft) : null, kept: training === 'free' ? null : p.kept ?? null, bearing: p.bearing ?? null, start: p.plantedLongAgo ? -p.maturityYears : startOf(p.plantedOn), plant: index, patch: null, seed: (p.drawnAs ?? p.id) * 7919,
       crownForm: crownFormOf(p.crownForm), genus: p.genus ?? genusOf(p.latinName), measured: measuredOf(p.measures, p.plantedOn, !!p.plantedLongAgo),
       foliage: p.foliage, flowering: p.flowering ?? [], fruiting: p.fruiting ?? [], look: lookOf(p.look),
       support: !!p.support, until: p.support && !p.plantedLongAgo ? p.supportUntil ?? null : null,
@@ -810,7 +813,7 @@ export function scenePlants(meta: GridMeta, data: GrowingPlantsData): ScenePlant
       const already = placed.filter(({ x, y, p }) => p.speciesId != null && p.speciesId === line.speciesId
         && p.varietyId === line.varietyId && insideRing(ring, x, y)).length
       const count = Math.max(0, line.shown - already)
-      for (const point of scatter(ring, count, patch.id * 131 + lineIndex * 17)) {
+      for (const point of scatter(ring, count, (patch.drawnAs ?? patch.id) * 131 + lineIndex * 17)) {
         plants.push({
           ...point, form: plantForm(line.strata, line.plantType), strata: line.strata, heightM: line.heightM,
           spreadM: line.spreadM, maturityYears: line.maturityYears, training: 'free', start: patchStart, plant: null, crownForm: crownFormOf(line.crownForm), genus: genusOf(line.latinName),

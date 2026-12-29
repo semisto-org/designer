@@ -11,8 +11,6 @@ fr:
       hand: "Main libre"
       choose: "Choisir une plante…"
       all: "Tout…"
-      undo: "Annuler"
-      redo: "Rétablir"
     way:
       label: "Qui passe sur ce chemin ?"
       path: "À pied"
@@ -99,13 +97,6 @@ fr:
       december: "Ombre de décembre"
       june: "Ombre de juin"
       noon: "Ombre du 21 décembre, à midi"
-    failed:
-      title: "Pas encore enregistré"
-      lost: "Le réseau n'a pas suivi. Ton trait reste ici."
-      refused: "L'enregistrement est refusé : %{message}"
-      refused_plain: "L'enregistrement est refusé. Ton trait reste ici."
-      again: "Réessayer"
-      drop: "Effacer ce trait"
     leaving:
       title: "Quitter sans enregistrer ?"
       body: "Ce que tu viens de dessiner n'est pas encore enregistré : en quittant la page, tu le perds."

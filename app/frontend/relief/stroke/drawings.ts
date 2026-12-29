@@ -142,6 +142,14 @@ export class Drawings {
     paper.line(this.up(corners), { color: PAPER, width: 1.8, dash: [7, 7], alpha: 0.9, edge: 1.6, edgeColor: PENCIL, square: true }, true)
   }
 
+  /** Where something was, or could be: its line in dashes, a ring for a single point. */
+  trace(paper: Paper, line: readonly Spot[], alpha = 1) {
+    if (!line.length || alpha <= 0) return
+    const style = { color: PAPER, width: 2, dash: [7, 7], alpha: 0.95 * alpha, edge: 1.8, edgeColor: PENCIL }
+    if (line.length > 1) paper.line(this.up(line), style)
+    else paper.line(this.up(ringAround(line[0], 0.8)), style, true)
+  }
+
   /** A building in pencil, its ground, and what it shades on a winter noon; its sides are said while it is drawn (`words`). Gives all its corners. */
   shelter(paper: Paper, shape: ShelterShape, words: Words | null, alpha = 1): Spot3[] {
     let lifted = this.lifted.get(shape)

@@ -390,7 +390,7 @@ export class ReliefController {
   private highlight: Geometry | null = null
   /** The ground around the works at a finer step, as drawn (detail.ts). */
   private fine: FineGround | null = null
-  private designKey = ''
+  private designKey: [shape: string, ids: string] = ['', '']
   private walkExaggeration: number | null = null
 
   constructor(options: ControllerOptions) {
@@ -1204,10 +1204,13 @@ export class ReliefController {
     this.connectNetwork()
   }
 
-  /** What of the features shapes the dug relief: a new swale or pond changes it. */
-  private waterDesignKey(): string {
+  /** What of the features shapes the dug relief: a new swale or pond changes it. Then which elements these are. */
+  private waterDesignKey(): [shape: string, ids: string] {
     const { designs, tanks, strips } = waterDesigns(this.meta, this.options.features)
-    return JSON.stringify([designs, tanks.map((tank) => [tank.id, tank.capacity, tank.roofArea]), strips.map((strip) => strip.id)])
+    return [
+      JSON.stringify([designs.map((design) => ({ ...design, id: null })), tanks.map((tank) => [tank.capacity, tank.roofArea]), strips.length]),
+      JSON.stringify([...designs, ...tanks, ...strips].map(({ id }) => id)),
+    ]
   }
 
   /**
@@ -1216,7 +1219,14 @@ export class ReliefController {
    * design did not change (a roof, a plant).
    */
   private redigIfChanged() {
-    if (!this.full || this.waterDesignKey() === this.designKey) {
+    const [shape, ids] = this.waterDesignKey()
+    if (!this.full || shape === this.designKey[0]) {
+      // The same works, one of which the server has just numbered: nothing to dig again.
+      if (ids !== this.designKey[1]) {
+        this.designs = this.designsFromFeatures()
+        this.footprints = this.footprints.map((footprint, i) => ({ ...footprint, id: this.designs[i]?.id ?? footprint.id }))
+        this.works = null
+      }
       this.refreshNetwork()
       this.emitDesigns()
       this.drawOverlay()

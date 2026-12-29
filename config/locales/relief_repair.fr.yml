@@ -1,3 +1,62 @@
+# Repairing on the land in the 3D view (relief/keep, relief/repair), tried by
+# admins with the hand that draws; `arrangements` is the server's word on it.
 fr:
   arrangements:
     too_many: "Un geste sur le terrain touche %{count} éléments au plus."
+  relief_repair:
+    something: "cet élément"
+    lost: "le réseau ne répond pas"
+    steps:
+      title: "Ce que tu as fait"
+      hint: "Touche une ligne pour revenir à ce moment-là."
+      open: "Voir tout ce que tu as fait"
+      undo: "Annuler : %{label}"
+      redo: "Rétablir : %{label}"
+      now: "Tu es ici"
+      start: "Avant tout ça"
+      back:
+        one: "Un pas en arrière."
+        other: "%{count} pas en arrière."
+      forward:
+        one: "Un pas en avant."
+        other: "%{count} pas en avant."
+    waiting:
+      mark: "En attente du réseau"
+      short: "En attente du réseau"
+      chip:
+        one: "Un geste attend le réseau"
+        other: "%{count} gestes attendent le réseau"
+      here:
+        one: "Un geste attend le réseau. Il est gardé sur cet appareil."
+        other: "%{count} gestes attendent le réseau. Ils sont gardés sur cet appareil."
+    leaving:
+      title: "Des gestes attendent encore"
+      body:
+        one: "Un geste n'est pas encore enregistré. Il reste sur cet appareil et partira quand tu rouvriras ce lieu en 3D."
+        other: "%{count} gestes ne sont pas encore enregistrés. Ils restent sur cet appareil et partiront quand tu rouvriras ce lieu en 3D."
+    clash:
+      someone: "Quelqu'un"
+      you: "Toi, ailleurs,"
+      changed: "« %{name} » a changé entre-temps"
+      gone: "« %{name} » n'est plus là"
+      gone_by: "%{who} l'a retiré de la carte."
+      about:
+        place: "%{who} a changé sa place ou sa forme."
+        name: "%{who} a changé son nom."
+        species: "%{who} a choisi une autre espèce."
+        sheet: "%{who} a changé sa fiche."
+      doing: "Ton geste, %{label}, attend ta réponse. Ta version est au crayon sur le terrain."
+      undoing: "Tu voulais annuler %{label}."
+      keep_theirs: "Garder la sienne"
+      keep_now: "Laisser comme c'est"
+      keep_mine: "Remettre la mienne"
+      keep_both: "Garder les deux"
+      undo_anyway: "Annuler quand même"
+      let_go: "Le laisser partir"
+      bring_back: "Le remettre"
+    refused:
+      title: "Pas encore enregistré"
+      why: "Ton geste, %{label}, est refusé : %{message}"
+      plain: "Ton geste, %{label}, est refusé. Il reste ici en attendant."
+      again: "Réessayer"
+      drop: "Y renoncer"

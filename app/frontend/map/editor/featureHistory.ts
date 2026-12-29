@@ -3,6 +3,7 @@ import { t } from '@/lib/i18n'
 import { featureName } from '@/map/earthworks/model'
 import type { FeaturePatch, SavedFeature } from '@/map/editor/EditorContext'
 import type { UndoEntry, UndoHistory } from '@/map/editor/history'
+import { edited, stateOf } from '@/map/editor/steps'
 import { SameState } from '@/map/editor/versions'
 import { ownProperties } from '@/map/plants/properties'
 import type { MapFeature } from '@/types'
@@ -89,6 +90,7 @@ export function featureHistory({ base, history, current, upsert, remove }: Deps)
       const version = feature.properties.lockVersion
       record({
         label: t('undo.labels.create', { name }),
+        changes: [{ is: 'made', id, state: stateOf(feature) }],
         undo: () => guarded(async () => {
           unchanged(id, version, name)
           await trash(id)
@@ -105,6 +107,7 @@ export function featureHistory({ base, history, current, upsert, remove }: Deps)
       const versions = plants.map((plant) => plant.properties.lockVersion)
       record({
         label,
+        changes: plants.map((plant) => ({ is: 'made', id: plant.properties.id, state: stateOf(plant) })),
         undo: () => guarded(async () => {
           plants.forEach((plant, i) => unchanged(ids[i], versions[i], featureName(plant)))
           await api(rowUrl, { method: 'DELETE', body: { ids } })
@@ -124,8 +127,11 @@ export function featureHistory({ base, history, current, upsert, remove }: Deps)
       const inverse = inversePatch(before, patch)
       const reshaped = Object.keys(patch).every((key) => key === 'geometry')
       const [older, newer] = [before.properties.lockVersion, after.properties.lockVersion]
+      const change = edited(id, stateOf(before), stateOf(after))
       record({
         label: t(reshaped ? 'undo.labels.reshape' : 'undo.labels.update', { name }),
+        // Two plants that swapped their numbers go back together: its own undo knows how.
+        ...(patch.swap_number ? {} : { changes: change ? [change] : [] }),
         undo: () => guarded(async () => {
           const now = unchanged(id, newer, name).properties.lockVersion
           same.back(id, (await patchFeature(id, inverse, now)).properties.lockVersion, older)
@@ -143,6 +149,7 @@ export function featureHistory({ base, history, current, upsert, remove }: Deps)
       const version = feature.properties.lockVersion
       record({
         label: t('undo.labels.delete', { name }),
+        changes: [{ is: 'taken', id, state: stateOf(feature) }],
         undo: () => guarded(async () => {
           same.back(id, (await restore(id)).properties.lockVersion, version)
         }, name),

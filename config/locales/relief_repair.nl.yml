@@ -1,3 +1,61 @@
+# See relief_repair.fr.yml.
 nl:
   arrangements:
     too_many: "Eén gebaar op het terrein raakt hoogstens %{count} elementen."
+  relief_repair:
+    something: "dit element"
+    lost: "het netwerk antwoordt niet"
+    steps:
+      title: "Wat je gedaan hebt"
+      hint: "Tik op een regel om naar dat moment terug te gaan."
+      open: "Alles bekijken wat je gedaan hebt"
+      undo: "Ongedaan maken: %{label}"
+      redo: "Opnieuw doen: %{label}"
+      now: "Hier ben je"
+      start: "Voor dit alles"
+      back:
+        one: "Eén stap terug."
+        other: "%{count} stappen terug."
+      forward:
+        one: "Eén stap vooruit."
+        other: "%{count} stappen vooruit."
+    waiting:
+      mark: "Wacht op het netwerk"
+      short: "Wacht op het netwerk"
+      chip:
+        one: "Eén gebaar wacht op het netwerk"
+        other: "%{count} gebaren wachten op het netwerk"
+      here:
+        one: "Eén gebaar wacht op het netwerk. Het wordt op dit toestel bewaard."
+        other: "%{count} gebaren wachten op het netwerk. Ze worden op dit toestel bewaard."
+    leaving:
+      title: "Er wachten nog gebaren"
+      body:
+        one: "Eén gebaar is nog niet opgeslagen. Het blijft op dit toestel en vertrekt als je deze plek weer in 3D opent."
+        other: "%{count} gebaren zijn nog niet opgeslagen. Ze blijven op dit toestel en vertrekken als je deze plek weer in 3D opent."
+    clash:
+      someone: "Iemand"
+      you: "Jijzelf, ergens anders,"
+      changed: "« %{name} » is intussen veranderd"
+      gone: "« %{name} » is er niet meer"
+      gone_by: "%{who} heeft het van de kaart gehaald."
+      about:
+        place: "%{who} heeft de plaats of de vorm veranderd."
+        name: "%{who} heeft de naam veranderd."
+        species: "%{who} heeft een andere soort gekozen."
+        sheet: "%{who} heeft de fiche veranderd."
+      doing: "Je gebaar, %{label}, wacht op je antwoord. Jouw versie staat in potlood op het terrein."
+      undoing: "Je wilde dit ongedaan maken: %{label}."
+      keep_theirs: "Die van de ander houden"
+      keep_now: "Laten zoals het is"
+      keep_mine: "De mijne terugzetten"
+      keep_both: "Allebei houden"
+      undo_anyway: "Toch ongedaan maken"
+      let_go: "Laten gaan"
+      bring_back: "Terugzetten"
+    refused:
+      title: "Nog niet opgeslagen"
+      why: "Je gebaar, %{label}, is geweigerd: %{message}"
+      plain: "Je gebaar, %{label}, is geweigerd. Het blijft hier voorlopig staan."
+      again: "Opnieuw proberen"
+      drop: "Ervan afzien"
