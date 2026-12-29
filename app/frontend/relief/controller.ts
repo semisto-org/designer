@@ -41,7 +41,7 @@ import {
 import { aspectColor, groundPreviews } from './panel/previews.ts'
 import type { StrokeLand } from './stroke/land.ts'
 import { WaterTool, type WaterSketch, type WaterToolKind, type WaterTrace } from './waterTool.ts'
-import type { CameraMode, ReliefScene, WalkKey } from './scene.ts'
+import type { CameraMode, ReliefScene, SceneGuest, WalkKey } from './scene.ts'
 import type { FlyKey } from './flyKeys.ts'
 import { buildSoilMaps, calibrateRates, SOIL_STATES, UNKNOWN_CLASS, type SoilState } from './soil.ts'
 import {
@@ -835,6 +835,9 @@ export class ReliefController {
       year: () => this.plantYear,
     }
   }
+
+  /** What a part of the page fetched on its own stands on the land (relief/fieldDay); null takes it away. */
+  setGuest(guest: SceneGuest | null) { this.scene?.setGuest(guest) }
 
   // ---- On foot, at eye level -----------------------------------------------------
 

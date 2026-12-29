@@ -67,6 +67,9 @@ import type { Traffic } from './traffic.ts'
 import type { RainSimulation } from './hydro.ts'
 import type { SunPosition } from './sun.ts'
 
+/** Something lent to the scene (`setGuest`): in grid metres and altitudes, turned into the scene's by its frame. */
+export type SceneGuest = { group: THREE.Group; place: (frame: { x0: number; z0: number; zBase: number; exaggeration: number }) => void }
+
 /** Overlay canvas resolution, in pixels per grid cell. */
 export const OVERLAY_SCALE = 2
 const OVERLAY_MAX_PX = 4096
@@ -324,6 +327,7 @@ export class ReliefScene {
   private furnishings: FurnishingLayer | null = null
   /** The model carried by the pointer, before it is set down. */
   private ghostFurnishing: FurnishingLayer | null = null
+  private guest: SceneGuest | null = null
   /** The paths, tracks and rivers drawn on the map. */
   private ribbons: RoadLayer | null = null
   /** The X-ray view: trees, people, fences and buildings see-through, in their colours. */
@@ -858,6 +862,21 @@ ${OVERLAY_MIX}`)
     this.figures?.place(frame)
     this.furnishings?.place(frame)
     this.ghostFurnishing?.place(frame)
+    this.guest?.place(frame)
+  }
+
+  /**
+   * What a part of the page fetched on its own stands on the land (the stakes
+   * of relief/fieldDay): it places itself, given how the relief is drawn. The
+   * same one given again is only placed again; null takes it away.
+   */
+  setGuest(guest: SceneGuest | null) {
+    if (this.guest !== guest) {
+      if (this.guest) this.scene.remove(this.guest.group)
+      this.guest = guest
+      if (guest) this.scene.add(guest.group)
+    }
+    guest?.place(this.plantFrame())
   }
 
   // ---- The fences drawn on the map ----------------------------------------------
