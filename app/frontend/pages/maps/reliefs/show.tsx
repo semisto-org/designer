@@ -1716,8 +1716,8 @@ function ReliefViewer({ map, terrain, features, variants, growingPlants, timezon
               setProbe(null)
               setPlantInfo(null)
               setRoofPick(null)
-              // What one plants is a project: « Aujourd'hui » would hide it.
-              if (ink.kind === 'plant' && projectOn && sceneViewRef.current === 'existing') chooseSceneView('project')
+              // What one draws is a project, not on the ground yet: « Aujourd'hui » would hide it.
+              if (ink && drawnMode !== 'project') { setDrawMode('project'); chooseSceneView('project') }
             }}
             onMore={openAdd} onSheet={(id) => askStudio({ step: 'sheet', id })} onPlanted={reloadPlants}
           />

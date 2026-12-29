@@ -78,6 +78,10 @@ export type StudioHandle = {
   update: (id: number, patch: FeaturePatch) => Promise<MapFeature>
   created: (feature: MapFeature) => void
   removed: (feature: MapFeature) => void
+  /** Plants saved in one request (relief/stroke): on the map, and one step of « Annuler ». */
+  row: (plants: MapFeature[], label: string) => void
+  /** « Modifier la forme ». */
+  reshape: (id: number) => Promise<void>
   /** « Annuler » and « Rétablir » on the page (relief/stroke), and what they would find. */
   step: (direction: 'undo' | 'redo') => Promise<void>
   steps: () => { undo: boolean; redo: boolean }
@@ -272,6 +276,12 @@ export default function ElementStudio(props: Props) {
       update: (id, patch) => editorRef.current.updateFeature(id, patch),
       created: (feature) => trackedRef.current.create(feature),
       removed: (feature) => trackedRef.current.remove(feature),
+      row(plants, label) {
+        latest.current.upsert(plants)
+        if (plants.length === 1) trackedRef.current.create(plants[0])
+        else trackedRef.current.row(plants, label)
+      },
+      reshape: (id) => reshape(id, false),
       step: (direction) => stepRef.current(direction),
       steps: () => ({ undo: history.canUndo, redo: history.canRedo }),
       together,

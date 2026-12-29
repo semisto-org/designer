@@ -841,6 +841,7 @@ fr:
     number: "Numéro sur le plan"
     number_hint: "Donné tout seul au numéro libre suivant. Change-le si ton plan était déjà numéroté."
     number_taken: "Le numéro %{number} est déjà porté par un autre plant de cette carte."
+    row_too_long: "Une rangée tracée d'un trait compte %{count} plants au plus."
     number_swap: "Échanger les numéros"
     number_swapped: "Numéros échangés : l'autre plant prend le n° %{number}."
     species: "Espèce"

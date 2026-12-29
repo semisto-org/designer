@@ -31,6 +31,11 @@ fr:
         soil_drier: "Un sol plus sec que ce qu'elle aime"
         frost_pocket: "Un creux où l'air froid s'accumule les nuits claires"
         frost_flowers: "Un creux à gelées tardives : ses fleurs précoces risquent d'y geler"
+        in_pond: "Dans la mare : trop d'eau pour elle"
+        in_basin: "Dans le bassin : trop d'eau pour elle"
+        in_water: "Dans l'eau, où elle est chez elle"
+        on_building: "Sur un bâtiment"
+        on_path: "Sur un chemin"
         model: "Lu sur le modèle du relief : à confirmer sur place."
       check:
         title: "À vérifier sur place"

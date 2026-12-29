@@ -3,6 +3,7 @@
 // figure is worked out once and drawn again at every image of the view.
 
 import type { FitLevel } from '../plantFit.ts'
+import { localeTag } from '../../lib/locale.ts'
 import { GROWTH_YEARS, sizeAt, type ScenePlant } from '../growth.ts'
 import { sunPosition, type SunPosition } from '../sun.ts'
 import { EARTH, FITS, LEAF, LEAF_LIGHT, PAPER, PENCIL, SHADE, SHADE_LIGHT, WASH, WATER, WATER_LIGHT } from './colours.ts'
@@ -13,13 +14,22 @@ import type { Paper, Standing } from './paper.ts'
 import type { Px } from './recognise.ts'
 import type { Spot3 } from './sight.ts'
 import { bankOf, WORKS, type WaterShape } from './waterStroke.ts'
+import { FLAT_PCT, type Climb } from './climb.ts'
+import { PATHS, type PathShape } from './pathStroke.ts'
+import { SHELTER, type ShelterShape } from './shelterStroke.ts'
 
 /** A hair above the ground, so that a line drawn on a slope reads as lying on it. */
 const LIFT = 0.05
 /** Lower than this (m), a plant hides nothing of the paint. */
 const HIDES_M = 1.2
 
-export type Words = { december: string; june: string }
+/** The slope a barrow meets, in the colours of the places that suit a plant. */
+const SLOPES: Record<Climb, string> = { easy: FITS.good, hard: FITS.fair, steep: FITS.poor }
+const number = (value: number, digits: number) => new Intl.NumberFormat(localeTag(), { maximumFractionDigits: digits }).format(value)
+const slope = (pct: number) => `≈ ${number(pct, 0)} %`
+const side = (metres: number) => `${number(metres, 1)} m`
+
+export type Words = { december: string; june: string; noon: string }
 
 /** What one plant will take: its crown at the year shown and at thirty, the ground it shades. */
 type Halo = { crown: Spot3[]; grown: Spot3[] | null; december: Spot3[]; june: Spot3[] }
@@ -91,6 +101,11 @@ export class Drawings {
       return
     }
     if (shape.points.length < 2) return
+    if (shape.kind === 'ditch') {
+      paper.line(shape.points, { color: WATER, width: 4, metres: WORKS.ditch.width_m, alpha, edge: 2.5 })
+      paper.flow(shape.points, { color: WATER_LIGHT, width: 1.8, alpha })
+      return
+    }
     paper.line(bankOf(shape.points, (p) => this.z(p)), { color: EARTH, width: 3.5, metres: 0.8, alpha: 0.95 * alpha })
     paper.line(shape.points, { color: WATER, width: 5, metres: WORKS.swale.width_m, alpha, edge: 2.5 })
     paper.line(shape.points, { color: WATER_LIGHT, width: 1.4, alpha: 0.8 * alpha })
@@ -104,6 +119,60 @@ export class Drawings {
   /** From the hand to where its swale really is. */
   leash(paper: Paper, from: Px, to: Px) {
     if (Math.hypot(to.x - from.x, to.y - from.y) > 16) paper.trail([from, to], { color: PAPER, width: 1.4, alpha: 0.75, dash: [2, 5] })
+  }
+
+  // ---- Paths and shelters ------------------------------------------------------
+
+  /** A path, in the colour of its slope, the steepest place said on the land. */
+  path(paper: Paper, shape: PathShape, alpha = 1) {
+    let stretches = this.lifted.get(shape)
+    if (!stretches) this.lifted.set(shape, (stretches = shape.profile.stretches.map((s) => this.up(s.points))))
+    const metres = PATHS[shape.kind].width_m
+    paper.line(shape.points, { color: PAPER, width: 7.5, metres: metres * 1.35, alpha: 0.85 * alpha })
+    stretches.forEach((points, i) => paper.line(points, { color: SLOPES[shape.profile.stretches[i].climb], width: 4.5, metres, alpha }))
+    const { steepest } = shape.profile
+    if (steepest && steepest.pct > FLAT_PCT) {
+      const [at, next] = this.up([steepest.at, steepest.next])
+      paper.aside(slope(steepest.pct), at, next, PENCIL, alpha)
+    }
+  }
+
+  /** What a tap would build. */
+  outline(paper: Paper, corners: readonly Spot[]) {
+    paper.line(this.up(corners), { color: PAPER, width: 1.8, dash: [7, 7], alpha: 0.9, edge: 1.6, edgeColor: PENCIL, square: true }, true)
+  }
+
+  /** A building in pencil, its ground, and what it shades on a winter noon; its sides are said while it is drawn (`words`). Gives all its corners. */
+  shelter(paper: Paper, shape: ShelterShape, words: Words | null, alpha = 1): Spot3[] {
+    let lifted = this.lifted.get(shape)
+    if (!lifted) this.lifted.set(shape, (lifted = [this.up(shape.shadow)]))
+    const [shadow] = lifted
+    if (shadow.length > 2) {
+      paper.area([shadow], { color: SHADE, alpha: 0.34 * alpha, edge: { color: SHADE_LIGHT, width: 1.5, dash: [8, 6], alpha: 0.95 * alpha }, square: true })
+      paper.behind(this.standing())
+    }
+    const rise = this.land.eye()?.rise ?? 1
+    const floor = shape.points.map((p) => ({ ...p, z: shape.floor + LIFT }))
+    const roof = floor.map((p) => ({ ...p, z: p.z + SHELTER.height_m / rise }))
+    const pencil = { color: PENCIL, width: 2, alpha }
+    paper.area([floor], { color: EARTH, alpha: 0.7 * alpha, edge: { ...pencil, edge: 2 }, square: true })
+    floor.forEach((p, i) => {
+      const next = (i + 1) % 4
+      paper.area([[p, floor[next], roof[next], roof[i]]], { color: PAPER, alpha: 0.3 * alpha, square: true })
+      paper.line([p, roof[i]], pencil)
+    })
+    paper.area([roof], { color: PAPER, alpha: 0.5 * alpha, edge: { ...pencil, width: 2.4, edge: 2 }, square: true })
+    const corners = [...shadow, ...floor, ...roof]
+    if (!words) return corners
+    const middle = { ...shape.rectangle.middle, z: shape.floor }
+    // The two sides nearest the eye.
+    for (const pair of [[0, 2], [1, 3]]) {
+      const [a, b] = pair.map((i) => ({ from: floor[i], to: floor[(i + 1) % 4], metres: i % 2 ? shape.rectangle.width : shape.rectangle.length }))
+      const near = paper.lower(a.from, a.to) >= paper.lower(b.from, b.to) ? a : b
+      paper.beside(side(near.metres), { x: (near.from.x + near.to.x) / 2, y: (near.from.y + near.to.y) / 2, z: near.from.z }, middle, PENCIL)
+    }
+    if (shadow.length > 2) paper.tag(words.noon, middle, shadow, SHADE)
+    return corners
   }
 
   // ---- Plants -----------------------------------------------------------------

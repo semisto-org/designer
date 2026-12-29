@@ -7,12 +7,15 @@
 // Pure functions, no three.js: tested in test/frontend/relief.
 
 import type { FrostClass, WetnessClass } from './station.ts'
+import type { Underfoot } from './underfoot.ts'
 
 /** What the catalogue says the plant needs (PlantSpecies exposures, soil_moisture, flowering months). */
 export type PlantNeeds = {
   exposures: string[]
   soilMoisture: string[]
   flowering?: number[]
+  /** Its stratum: an aquatic plant is at home in a pond. */
+  strata?: string
 }
 
 /** What the relief says of a spot. `sunJune`: in the sun at solar noon on 21 June, null when unknown. */
@@ -20,6 +23,8 @@ export type SpotReading = {
   sunJune: boolean | null
   wetness: WetnessClass | null
   frost: FrostClass | null
+  /** What already stands there. */
+  underfoot?: Underfoot | null
 }
 
 export type FitTone = 'good' | 'warn' | 'bad'
@@ -41,6 +46,12 @@ export function plantFit(needs: PlantNeeds, spot: SpotReading): PlantFit {
   const notes: FitNote[] = []
   const checks = new Set<FitCheck>()
 
+  // A pond, a building or a path is there: its sun and its soil say nothing any more.
+  const inWater = spot.underfoot === 'pond' || spot.underfoot === 'basin'
+  const atHome = inWater && needs.strata === 'aquatic'
+  if (spot.underfoot && !atHome) return { level: 'poor', notes: [{ key: `${inWater ? 'in' : 'on'}_${spot.underfoot}`, tone: 'bad' }], checks: [] }
+  if (atHome) notes.push({ key: 'in_water', tone: 'good' })
+
   // Sun: a sun lover in the shade at midsummer noon will not fruit there.
   const exposures = new Set(needs.exposures)
   if (spot.sunJune != null && exposures.size) {
@@ -59,7 +70,7 @@ export function plantFit(needs: PlantNeeds, spot: SpotReading): PlantFit {
 
   // Water: how far the spot's wetness lies from what the plant likes.
   const likes = needs.soilMoisture.map((m) => PLANT_WET[m]).filter((v): v is number => v != null)
-  if (spot.wetness && likes.length) {
+  if (spot.wetness && likes.length && !atHome) {
     const site = SITE_WET[spot.wetness]
     const distance = Math.min(...likes.map((v) => Math.abs(v - site)))
     const wetter = likes.every((v) => v < site)

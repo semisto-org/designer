@@ -19,6 +19,6 @@ export function palettePlant(mapId: number, item: PaletteItem, start: number): S
 }
 
 /** What it asks of its place. */
-export function paletteNeeds({ species }: PaletteItem): PlantNeeds {
-  return { exposures: species.exposures ?? [], soilMoisture: species.soilMoisture ?? [] }
+export function paletteNeeds({ species, effectiveStrata }: PaletteItem): PlantNeeds {
+  return { exposures: species.exposures ?? [], soilMoisture: species.soilMoisture ?? [], strata: effectiveStrata }
 }
