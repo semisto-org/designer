@@ -40,9 +40,11 @@ export type DrawingState = {
   /** The family the element picker shows, and the element last chosen there: it opens again where one left it. */
   pickerFamily: string | null
   pickerKind: string | null
+  /** An element to draw at once, asked from outside the toolbar (the studio's crate): the toolbar takes it and clears it. */
+  request: { kind: string; planned: boolean } | null
 }
 
-let state: DrawingState = { mapId: null, hiddenLayers: [], hiddenKinds: [], hiddenStrata: [], hiddenSoil: [], labelsHidden: false, crownsHidden: false, tool: null, shapeEditId: null, shapeEditFrom: 'inspector', shapeEditTool: 'move', shownTag: null, pickerLayer: null, pickerFamily: null, pickerKind: null }
+let state: DrawingState = { mapId: null, hiddenLayers: [], hiddenKinds: [], hiddenStrata: [], hiddenSoil: [], labelsHidden: false, crownsHidden: false, tool: null, shapeEditId: null, shapeEditFrom: 'inspector', shapeEditTool: 'move', shownTag: null, pickerLayer: null, pickerFamily: null, pickerKind: null, request: null }
 const listeners = new Set<() => void>()
 
 export const drawingStore = {
@@ -195,6 +197,9 @@ export function showEverything() {
   setHiddenSoil([])
   setShownTag(null)
 }
+
+/** Asks the drawing toolbar to draw one element of the library, without opening the library. */
+export const requestElement = (kind: string, planned: boolean) => drawingStore.set({ request: { kind, planned } })
 
 /** Asks the drawing toolbar to let the user reshape a feature. */
 export function startShapeEdit(featureId: number, from: 'peek' | 'inspector' = 'inspector', pointTool: PointTool = 'move') {

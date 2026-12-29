@@ -85,17 +85,26 @@ const M_PER_DEG_LAT = 111_320
  * low plant, a climber, or a sun under the horizon.
  */
 export function crownShadow(
-  [lng, lat]: [number, number], plant: Pick<GrowingPlant, 'strata' | 'plantType' | 'training' | 'graft' | 'bearing'> & { growth?: Pick<GrowthEntry, 'crownForm'> },
-  size: { height: number; spread: number }, season: Season, steps = 36,
+  at: [number, number], plant: ShadingPlant, size: { height: number; spread: number }, season: Season, steps = 36,
+): [number, number][] | null {
+  const lat = at[1]
+  // At noon the sun is due south of the place (north of it under the tropics): the shadow falls the other way.
+  return crownShadowUnder(at, plant, size, { azimuth: lat >= DECLINATION[season] ? Math.PI : 0, altitude: (noonElevation(lat, season) * Math.PI) / 180 }, steps)
+}
+
+type ShadingPlant = Pick<GrowingPlant, 'strata' | 'plantType' | 'training' | 'graft' | 'bearing'> & { growth?: Pick<GrowthEntry, 'crownForm'> }
+
+/** The same shadow under a sun standing anywhere (radians: azimuth from north clockwise, altitude above the horizon). */
+export function crownShadowUnder(
+  [lng, lat]: [number, number], plant: ShadingPlant, size: { height: number; spread: number }, sun: { azimuth: number; altitude: number }, steps = 36,
 ): [number, number][] | null {
   const form = plantForm(plant.strata, plant.plantType)
   const shape = plantShape(form, plant.strata, size.height, size.spread, plant.training, graftTrunk({ training: plant.training, graft: plant.graft }), crownFormOf(plant.growth?.crownForm))
   if (shape.kind !== 'crown' || shape.centre + shape.half < SHADING_CROWN || shape.radius <= 0) return null
-  const elevation = noonElevation(lat, season)
-  if (elevation <= 1) return null
-  const k = 1 / Math.tan((elevation * Math.PI) / 180)
-  // At noon the sun is due south of the place (north of it under the tropics): the shadow falls the other way.
-  const away = lat >= DECLINATION[season] ? 1 : -1
+  if (sun.altitude <= Math.PI / 180) return null
+  const k = 1 / Math.tan(sun.altitude)
+  // The way the shadow falls: away from the sun.
+  const [dx, dy] = [-Math.sin(sun.azimuth), -Math.cos(sun.azimuth)]
   // Half-width of the crown as seen from above, in the direction (east, north) of angle `a`: a disc, or the flat ellipse of an espalier.
   const bearing = ((plant.bearing ?? ESPALIER_BEARING) * Math.PI) / 180
   const depth = shape.depth ?? shape.radius
@@ -109,10 +118,10 @@ export function crownShadow(
     const [lx, ly] = [Math.sin(bearing), Math.cos(bearing)]
     const l = (ux * lx + uy * ly) * shape.radius ** 2
     const c = (ux * ly - uy * lx) * depth ** 2
-    const v = uy * (k * shape.half) ** 2
-    const reach = Math.sqrt((ux * lx + uy * ly) * l + (ux * ly - uy * lx) * c + uy * v) || 1
-    const east = (l * lx + c * ly) / reach
-    const north = away * offset + (l * ly - c * lx + v) / reach
+    const v = (ux * dx + uy * dy) * (k * shape.half) ** 2
+    const reach = Math.sqrt((ux * lx + uy * ly) * l + (ux * ly - uy * lx) * c + (ux * dx + uy * dy) * v) || 1
+    const east = dx * offset + (l * lx + c * ly + dx * v) / reach
+    const north = dy * offset + (l * ly - c * lx + dy * v) / reach
     ring.push([lng + east / mPerDegLng, lat + north / M_PER_DEG_LAT])
   }
   ring.push(ring[0])

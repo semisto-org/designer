@@ -1,6 +1,7 @@
 import clsx from 'clsx'
 import { ChevronDown, Eye, EyeOff, ListTree } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { useStudioLevel } from '@/map/studio/store'
 import { hasLegend, LayerLegend } from '@/components/legend/LayerLegend'
 import { strataLabel } from '@/components/plants/format'
 import { t } from '@/lib/i18n'
@@ -97,6 +98,8 @@ export default function LegendOverlay() {
   const { regionLayers, activePanel } = useEditor()
   const state = useLayerState()
   const wide = useMediaQuery('(min-width: 768px)')
+  // On the studio's page the land comes first: the legend waits folded.
+  const studio = useStudioLevel() != null
   const [choice, setChoice] = useState<boolean | null>(storedOpen)
   // A panel and an element's sheet both open: the foot of the map is narrow,
   // the card folds to its button (unfolded on demand, without changing the stored choice).
@@ -105,7 +108,7 @@ export default function LegendOverlay() {
   const crowded = wide && left && right
   const [unfolded, setUnfolded] = useState(false)
   useEffect(() => setUnfolded(false), [crowded])
-  const open = crowded ? unfolded : choice ?? wide
+  const open = crowded ? unfolded : choice ?? (wide && !studio)
 
   const plants = usePlantStrata()
   const render = usePresentRender()

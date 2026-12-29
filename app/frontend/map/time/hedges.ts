@@ -70,13 +70,16 @@ export function hedgeBand(line: [number, number][], width: number): Ring[] {
  * throws, as rings of [lng, lat]. None for a low hedge or a sun under the horizon.
  */
 export function hedgeShadow(line: [number, number][], size: { height: number; width: number }, season: Season): Ring[] {
-  if (line.length < 2 || size.height < SHADING_HEIGHT) return []
+  if (line.length < 2) return []
   const lat = line[0][1]
-  const elevation = noonElevation(lat, season)
-  if (elevation <= 1) return []
-  const k = 1 / Math.tan((elevation * Math.PI) / 180)
   // At noon the sun is due south (north under the tropics): the shadow falls the other way.
-  const away = lat >= DECLINATION[season] ? 1 : -1
+  return hedgeShadowUnder(line, size, { azimuth: lat >= DECLINATION[season] ? Math.PI : 0, altitude: (noonElevation(lat, season) * Math.PI) / 180 })
+}
+
+/** The same shadow under a sun standing anywhere (radians: azimuth from north clockwise, altitude above the horizon). */
+export function hedgeShadowUnder(line: [number, number][], size: { height: number; width: number }, sun: { azimuth: number; altitude: number }): Ring[] {
+  if (line.length < 2 || size.height < SHADING_HEIGHT || sun.altitude <= Math.PI / 180) return []
+  const k = 1 / Math.tan(sun.altitude)
   const { points, back } = local(line)
-  return bandHulls(points, size.width, { dx: 0, dy: away, from: 0, to: k * size.height }).filter((h) => h.length >= 3).map(back)
+  return bandHulls(points, size.width, { dx: -Math.sin(sun.azimuth), dy: -Math.cos(sun.azimuth), from: 0, to: k * size.height }).filter((h) => h.length >= 3).map(back)
 }

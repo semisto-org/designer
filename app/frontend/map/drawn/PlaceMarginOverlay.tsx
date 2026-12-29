@@ -7,6 +7,7 @@ import { useEditor } from '@/map/editor/EditorContext'
 import { useElementFunctions } from '@/map/functions/store'
 import { DrawerSummary, ZoneCard } from '@/map/layout/ZoneLayer'
 import { sectorView, useSectorView } from '@/map/sectors/store'
+import { useStudioLevel } from '@/map/studio/store'
 import { useDrawnView } from './DrawnViewOverlay'
 import { marginNotes, type MarginNotes } from './margin'
 
@@ -30,14 +31,17 @@ function readOpen(): boolean {
  * margin of the base plan, so they stay under the pencil while one designs.
  */
 export default function PlaceMarginOverlay() {
-  return useDrawnView() ? <PlaceMargin /> : null
+  const simple = useStudioLevel() === 'simple'
+  return useDrawnView() && !simple ? <PlaceMargin /> : null
 }
 
 function PlaceMargin() {
   const editor = useEditor()
   const { data } = useElementFunctions()
   const sectors = useSectorView()
-  const [open, setOpen] = useState(readOpen)
+  // On the workbench the margin waits folded: the land comes first.
+  const studio = useStudioLevel() != null
+  const [open, setOpen] = useState(() => !studio && readOpen())
 
   const notes: MarginNotes = useMemo(() => marginNotes({
     placeChallenges: data?.placeChallenges ?? [],

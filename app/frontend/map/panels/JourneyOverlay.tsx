@@ -13,6 +13,7 @@ import { useEditor } from '@/map/editor/EditorContext'
 import { STAGES, useGuide, type GuideTarget } from '@/map/editor/guide'
 import { SEASONS, seasonToObserve } from '@/map/editor/guideTarget'
 import { useStageSetter } from '@/map/panels/JourneyPanel'
+import { useStudioLevel } from '@/map/studio/store'
 import { ZoneCard } from '@/map/layout/ZoneLayer'
 import { PRIORITY } from '@/map/layout/zones'
 import { openFirstHour } from '@/map/first_hour/FirstHourOverlay'
@@ -33,6 +34,7 @@ export default function JourneyOverlay() {
 function Journey() {
   const editor = useEditor()
   const mapId = editor.map.id
+  const studio = useStudioLevel()
   const [seen, setSeenFlag] = useSeen(mapId)
   const [tick, setTick] = useState(0)
 
@@ -64,7 +66,8 @@ function Journey() {
     return () => window.clearTimeout(timer)
   }, [mapId, editor.map.stage, Boolean(editor.map.boundary), signature, seenKey, tick])
 
-  if (!editor.canEdit || editor.activePanel === 'journey') return null
+  // In the studio, the next step is a line under the name of the place (map/studio/Notebook).
+  if (!editor.canEdit || editor.activePanel === 'journey' || studio) return null
   return <GuideCard />
 }
 

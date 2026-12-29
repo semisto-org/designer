@@ -10,7 +10,8 @@ import type { PointTool } from '@/map/editor/draw'
 import { useEditor, type Editor } from '@/map/editor/EditorContext'
 import { isTextTarget } from '@/map/editor/history'
 import { measure, measureProperties } from '@/map/editor/measure'
-import { drawShapeFor, storedProperties } from '@/map/drawing/catalog'
+import { useStudioLevel } from '@/map/studio/store'
+import { drawShapeFor, elementFor, storedProperties } from '@/map/drawing/catalog'
 import { contourLineProperty, reliefReady, traceContour, type ContourLineProperty } from '@/map/drawing/contour'
 import { ElementPicker } from '@/map/drawing/ElementPicker'
 import { rememberRecent } from '@/map/drawing/recent'
@@ -120,6 +121,8 @@ export default function DrawingToolbar() {
   const tool = useDrawingState((s) => s.tool)
   const sheet = useSheet()
   const shapeEditId = useDrawingState((s) => s.shapeEditId)
+  const request = useDrawingState((s) => s.request)
+  const studio = useStudioLevel()
   const [drawingSpec, setDrawingSpec] = useState<ElementSpec | null>(null)
   // Chosen in the picker: the element is drawn « En projet » (`planned: true`).
   const [drawingPlanned, setDrawingPlanned] = useState(false)
@@ -145,6 +148,7 @@ export default function DrawingToolbar() {
   const close = useCallback(() => setTool(null), [setTool])
 
   const reopen = useRef(false)
+  const fromLibrary = useRef(true)
 
   async function drawElement(spec: ElementSpec, planned: boolean) {
     const editor = latest.current
@@ -214,9 +218,22 @@ export default function DrawingToolbar() {
     }
   }
 
+  // The studio's crate hands over one element to draw (map/studio): no library in between.
+  useEffect(() => {
+    if (!request) return
+    drawingStore.set({ request: null })
+    const spec = elementFor(request.kind)
+    if (!spec || !latest.current.canEdit) return
+    latest.current.cancelDraw()
+    fromLibrary.current = false
+    drawingStore.set({ tool: 'draw' })
+    // The drawing given up just above settles first.
+    window.setTimeout(() => void drawElement(spec, request.planned), 0)
+  }, [request]) // eslint-disable-line react-hooks/exhaustive-deps
+
   /** « Annuler » while an element is being set down: back to the library, on the family one chose from. */
   function backToLibrary() {
-    reopen.current = true
+    reopen.current = fromLibrary.current
     latest.current.cancelDraw()
   }
 
@@ -224,6 +241,7 @@ export default function DrawingToolbar() {
   function endDrawing() {
     if (drawingStore.get().tool === 'draw' && !reopen.current) drawingStore.set({ tool: null })
     reopen.current = false
+    fromLibrary.current = true
   }
 
   /** What the library does not have: a plain marker with the name typed, on the land or in the project. */
@@ -392,7 +410,7 @@ export default function DrawingToolbar() {
 
   return (
     <>
-      <ZoneCard id="drawing-toolbar" zone="toolbar" passThrough>
+      {!studio && <ZoneCard id="drawing-toolbar" zone="toolbar" passThrough>
         <div role="toolbar" aria-label={t('drawing.toolbar.label')} className="pointer-events-auto flex items-center gap-0.5 rounded-xl bg-white p-1 shadow-[0_6px_16px_rgb(26_26_26/0.14)]">
           {editor.canEdit && (
             <ToolButton icon={Shapes} label={t('drawing.toolbar.draw')} hint={t('drawing.toolbar.draw_hint')} active={tool === 'draw'} onClick={() => setTool(tool === 'draw' ? null : 'draw')} />
@@ -411,7 +429,7 @@ export default function DrawingToolbar() {
             <ToolButton icon={Pencil} label={t('drawing.toolbar.sketch')} hint={t('drawing.toolbar.sketch_hint')} active={tool === 'sketch'} onClick={() => setTool(tool === 'sketch' ? null : 'sketch')} />
           )}
         </div>
-      </ZoneCard>
+      </ZoneCard>}
 
       {/* A shape started from a panel (outline, patch, zone…): the same way to finish it. */}
       {!tool && (editor.drawingShape === 'polygon' || editor.drawingShape === 'linestring') && (
@@ -427,7 +445,7 @@ export default function DrawingToolbar() {
       {tool && (
         // The picker keeps its width even when the side cards leave a narrow middle: it opens over them, on demand.
         <ZoneCard id="drawing-tool" zone="top" priority={PRIORITY.activeTool} passThrough className={clsx('w-full md:max-w-none', tool === 'draw' && !drawingSpec && freeName == null ? 'md:w-[46rem]' : 'md:w-[30rem]')}>
-          {tool === 'draw' && !drawingSpec && freeName == null && (
+          {tool === 'draw' && !drawingSpec && freeName == null && fromLibrary.current && (
             <ElementPicker onPick={(spec, planned) => void drawElement(spec, planned)} onPickFree={(name, planned) => void drawFree(name, planned)} onClose={close} />
           )}
           {tool === 'draw' && freeName != null && (

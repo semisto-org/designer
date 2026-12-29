@@ -22,6 +22,8 @@ export const FEATURE_STACK = [
   // each sorted by strata within its layer (see PlantsOverlay).
   'drawing-crown',
   'plant-crowns-shadow', 'plant-crowns-fill', 'plant-crowns-reach', 'plant-crowns-support', 'plant-crowns-reach-line', 'plant-crowns-casing', 'plant-crowns-line', 'plant-trunks',
+  // The same plants as watercolours, in the studio (map/studio/Garden).
+  'studio-garden-crowns',
   // Points and their glyphs, over the crowns they mark.
   'features-point', 'drawing-point', 'drawing-icon',
   // The pen's ink (map/ink): a sketch is drawn over the plan, like on tracing paper.
