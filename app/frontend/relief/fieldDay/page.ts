@@ -265,7 +265,8 @@ function drawSketch(sketch: SketchData, staking: Staking, frame: { x: number; y:
     ops.push({ op: 'line', points: [from, stakes[shown]], ink, width: 0.35, dash: ink === 'a' ? undefined : [2.2, 1.2] })
     ops.push(...onLine(words.metres(tape.m), from, stakes[shown], stakes, ink))
   })
-  if (staking.shape !== 'points') ops.push({ op: 'line', points: line, ink: 'ink', width: 0.7, soft: staking.shape !== 'corners' })
+  // From point to point: a rounded line arrives as its curve, and softening any other would leave its stakes beside it.
+  if (staking.shape !== 'points') ops.push({ op: 'line', points: line, ink: 'ink', width: 0.7 })
   // A mark that would lie on a stake steps aside, tied to its place by a line.
   const flags = ([['A', a, 'a'], ['B', b, 'b']] as const).flatMap(([mark, spot, ink]) => (spot ? [{ mark, ink, spot, at: clearOf(spot, stakes, box) }] : []))
   for (const { text, at: [x, y] } of placed(named, stakes, flags.map((one) => one.at), (one) => measure(one, 'hand', 4.6, false), box)) ops.push({ op: 'text', x, y, text, font: 'hand', size: 4.6, ink: 'soft', align: 'center', halo: true })

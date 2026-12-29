@@ -98,14 +98,14 @@ export function StakesPage({ map, ids, part, elements, land, studio, touch, canE
 
   useStakesOnLand({ land, staking, at, change, path, height })
 
-  // Where one looks: the stakes and their two points; the nearest that could serve while choosing another; the stakes alone, from near, to move one.
+  // Where one looks: the stakes and their two points; all that could serve while choosing another; the stakes alone, from near, to move one.
   const placed = staking && `${staking.features.map((f) => f.id).join()}|${staking.part?.n}|${staking.fixed.a?.key}|${staking.fixed.b?.key}`
   useEffect(() => {
     if (!staking || mode === 'take') return
     const line = staking.stakes.map((s) => land.at([s.lng, s.lat]))
     const points = (list: Array<FixedPoint | undefined>) => list.flatMap((p) => (p ? [land.at([p.lng, p.lat])] : []))
     const along = staking.shape === 'line' || staking.shape === 'points' ? line : undefined
-    if (choosing) land.look([...points(staking.candidates.slice(0, 12)), ...line], { pitch: 56 })
+    if (choosing) land.look([...points(staking.candidates), ...line], { pitch: 56 })
     else if (mode === 'back') land.look(line, { line: along, pitch: 50 })
     else land.look([...line, ...points([staking.fixed.a, staking.fixed.b])], { line: along, pitch: 48 })
     // Once each time: the person turns the view as they like afterwards.
@@ -283,7 +283,6 @@ function useStakesOnLand({ land, staking, at, change, path, height }: { land: La
     if (!staking) return
     const layer = staking.features[0].layer
     const closed = staking.shape === 'outline' || staking.shape === 'corners'
-    const square = staking.shape === 'corners'
     const grid = (line: readonly LngLat[]) => (closed ? line.slice(0, -1) : line).map((p) => land.at(p))
     const own = path ? grid(path) : staking.shape === 'points' ? [] : staking.stakes.map((s) => land.at([s.lng, s.lat]))
     const next = change?.line ? grid(change.line) : null
@@ -295,8 +294,8 @@ function useStakesOnLand({ land, staking, at, change, path, height }: { land: La
     const tapes = (['a', 'b'] as const).flatMap((mark) => { const hook = hooks[mark]; return hook ? [{ mark, from: land.at(hook.at), m: tapeTo(hook, spot, height).m }] : [] })
     land.sheet.show((paper, sight) => {
       const on = (p: { x: number; y: number }) => land.sheet.spot(p)
-      if (own.length) drawLine(paper, own.map(on), closed, next ? 'was' : 'ink', layer, square)
-      if (next) drawLine(paper, next.map(on), closed, 'new', layer, square)
+      if (own.length) drawLine(paper, own.map(on), closed, next ? 'was' : 'ink', layer)
+      if (next) drawLine(paper, next.map(on), closed, 'new', layer)
       for (const [was, is] of moves) drawMove(paper, sight, on(was), on(is))
       const to = on(here)
       if (tapes.length > 1) for (const { mark, from } of tapes) drawArc(paper, on(from), to, mark)

@@ -14,12 +14,12 @@ export const workInk = (layer: string): string => (layer === 'water' ? WATER : l
 
 export type Shown = { points: Spot3[]; closed: boolean; layer: string }
 
-/** A work: in full ink, or in pencil while it waits. */
+/** A work: in full ink, or in pencil while it waits. From point to point (`square`): a softened corner would not be where the stakes stand. */
 export function drawWork(paper: Paper, { points, closed, layer }: Shown, how: 'ink' | 'pencil') {
   const colour = workInk(layer)
   if (points.length === 1) return paper.ring(circle(points[0], 1.1), how === 'ink' ? { color: colour, width: 3, edge: 3 } : { color: PENCIL, width: 1.6, alpha: 0.8, dash: [5, 5], edge: 2 })
-  if (closed && how === 'ink') paper.area([points], { color: colour, alpha: 0.22 })
-  paper.line(points, how === 'ink' ? { color: colour, width: 4.5, edge: 4 } : { color: PENCIL, width: 1.8, alpha: 0.85, dash: [7, 6], edge: 2.5 }, closed)
+  if (closed && how === 'ink') paper.area([points], { color: colour, alpha: 0.22, square: true })
+  paper.line(points, { ...(how === 'ink' ? { color: colour, width: 4.5, edge: 4 } : { color: PENCIL, width: 1.8, alpha: 0.85, dash: [7, 6], edge: 2.5 }), square: true }, closed)
 }
 
 export function circle({ x, y, z }: Spot3, radius: number): Spot3[] {
@@ -61,10 +61,10 @@ export function drawArc(paper: Paper, from: Spot3, stake: Spot3, which: 'a' | 'b
 }
 
 /** The line one stakes, once and for all in ink; as it was drawn, in pencil, once something moved. */
-export function drawLine(paper: Paper, points: readonly Spot3[], closed: boolean, how: 'ink' | 'was' | 'new', layer: string, square: boolean) {
+export function drawLine(paper: Paper, points: readonly Spot3[], closed: boolean, how: 'ink' | 'was' | 'new', layer: string) {
   if (points.length < 2) return
-  if (how === 'was') return paper.line(points, { color: PENCIL, width: 2, dash: [7, 6], edge: 2.5, alpha: 0.9, square }, closed)
-  paper.line(points, { color: workInk(layer), width: how === 'new' ? 5 : 3.5, edge: 4, square }, closed)
+  if (how === 'was') return paper.line(points, { color: PENCIL, width: 2, dash: [7, 6], edge: 2.5, alpha: 0.9, square: true }, closed)
+  paper.line(points, { color: workInk(layer), width: how === 'new' ? 5 : 3.5, edge: 4, square: true }, closed)
 }
 
 /** From where a stake was to where it really stands. */

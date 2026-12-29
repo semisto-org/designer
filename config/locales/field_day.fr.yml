@@ -233,8 +233,8 @@ fr:
       level_set: "remis à zéro"
       previous_page: "La page d'avant"
       next_page: "La page suivante"
-      part_why: "Une page tient 24 piquets, avec ses deux points fixes à elle. Tu peux en faire une par sortie."
-      part_plants: "Une page tient 24 plants, avec ses deux points fixes à elle. Tu peux en faire une par sortie."
+      part_why: "Une page tient au plus 24 piquets, avec ses deux points fixes à elle. Tu peux en faire une par sortie."
+      part_plants: "Une page tient au plus 24 plants, avec ses deux points fixes à elle. Tu peux en faire une par sortie."
       spacing_why: "Tous les %{list} m, il faudrait plus de 240 piquets."
       no_level: "Le relief ne va pas jusqu'ici : les niveaux restent à mesurer dehors."
       serves:

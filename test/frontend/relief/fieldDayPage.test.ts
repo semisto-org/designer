@@ -98,6 +98,13 @@ test('a page of a long line keeps the numbers of its stakes, and says which page
   assert.ok(!texts.includes('1'))
 })
 
+test('the line on paper passes through its stakes, corners included', () => {
+  for (const shape of ['line', 'corners'] as const) {
+    const ink = frontPage(input(6, { shape }), measure).find((op) => op.op === 'line' && op.ink === 'ink' && op.width === 0.7)
+    assert.ok(ink && ink.op === 'line' && !ink.soft)
+  }
+})
+
 test('a mark that would hide a stake steps aside', () => {
   const page = input(9)
   page.sketch.b = page.sketch.stakes[8]

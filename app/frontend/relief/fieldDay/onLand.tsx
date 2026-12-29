@@ -43,8 +43,8 @@ export function useBoardOnLand(board: FieldBoard | null, elements: MapFeature[],
   useEffect(() => {
     if (opened.current || !board) return
     opened.current = true
-    const all = shown.first.flat().flatMap((one) => one.points)
-    if (all.length > 1) land.look([...all, ...shown.waiting.flatMap((one) => one.points)])
+    const all = [...shown.first.flat(), ...shown.waiting].flatMap((one) => one.points)
+    if (all.length > 1) land.look(all)
   }, [board, shown, land])
 
   useEffect(() => {

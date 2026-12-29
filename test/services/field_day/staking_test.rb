@@ -244,6 +244,19 @@ class FieldDay::StakingTest < ActiveSupport::TestCase
     refute_match(/La carte connait/, FieldDay::Doubts.new(staking(@map.features.create!(layer: "water", kind: "ditch", geometry: line_of([ 0, -20 ], [ 10, -20 ]), properties: { "planned" => true }))).find("cables").body)
   end
 
+  test "a pipe beside the holes to dig, or under a pond, is told by the nearest stake" do
+    plants = [ 0, 6, 12 ].map { |x| @map.features.create!(layer: "plants", kind: "plant", geometry: dot(x, -5), properties: { "species_id" => plant_species(:apple).id }) }
+    @map.features.create!(layer: "networks", kind: "water_pipe", geometry: line_of([ 7, -20 ], [ 7, 20 ]))
+    networks = staking(*plants).networks
+    assert_equal [ [ [ 2 ] ], 1.0 ], networks.as_json.sole.values_at(:spots, :metres)
+
+    pond = @map.features.create!(layer: "water", kind: "pond", geometry: outline_of([ 0, -30 ], [ 10, -30 ], [ 10, -40 ], [ 0, -40 ]), properties: { "planned" => true })
+    @map.features.create!(layer: "networks", kind: "electric_line", geometry: line_of([ 1, -35 ], [ 3, -35 ]))
+    under = staking(pond).networks.as_json.sole
+    assert_equal [ "electric_line", true ], under.values_at(:kind, :crosses)
+    assert_equal 1, under[:spots].size
+  end
+
   test "a shelter is set out by its corners, with its two diagonals" do
     shelter = @map.features.create!(layer: "structures", kind: "shelter", geometry: outline_of([ 0, -10 ], [ 4, -10 ], [ 4, -13 ], [ 0, -13 ]), properties: { "planned" => true })
     json = staking(shelter).as_json

@@ -55,7 +55,7 @@ module FieldDay
       # Where a network runs along the work, its two ends say it.
       def flat(geometry)
         case geometry["type"]
-        when "Point" then [ geometry["coordinates"] ]
+        when "Point" then [ geometry["coordinates"].presence ].compact # an empty one has no coordinates
         when "MultiPoint" then geometry["coordinates"]
         when "LineString" then geometry["coordinates"].values_at(0, -1).compact
         when "MultiLineString" then geometry["coordinates"].flat_map { _1.values_at(0, -1) }

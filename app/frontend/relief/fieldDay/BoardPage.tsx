@@ -176,7 +176,7 @@ function Tasks({ mapId, board, canEdit, busy, write, addTask, onPick, picked }: 
               <RowButton disabled={!task.features.length} aria-pressed={on} onClick={() => onPick(on ? null : { key: `task-${task.id}`, ids: task.features.map((f) => f.id) })} className="min-h-[44px] flex-1 items-center! py-2 pr-2 disabled:hover:bg-transparent">
                 <span className="min-w-0 flex-1">
                   <span className={clsx('block text-sm leading-snug', done ? 'text-loam-500 line-through decoration-loam-400' : 'text-loam-900')}>{task.title}</span>
-                  {!done && (task.dueOn || task.assignee) && <span className="block text-sm text-loam-600">{[task.dueOn && dayText(task.dueOn), task.assignee?.name].filter(Boolean).join(' · ')}</span>}
+                  {!done && (task.dueOn || task.assignee) && <span className="block text-sm text-loam-600">{[task.dueOn && dayText(task.dueOn, { year: task.dueOn.slice(0, 4) !== board.saturday.slice(0, 4) }), task.assignee?.name].filter(Boolean).join(' · ')}</span>}
                 </span>
                 {task.features.length > 0 && <ChevronRight className="size-4 shrink-0 text-loam-400" aria-hidden />}
               </RowButton>
