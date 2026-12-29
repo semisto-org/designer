@@ -75,7 +75,8 @@ export async function openBench({ map, device = 'mac', dpr, keepUp = true, base 
      * is false. False when the map has no relief to show yet (`bare`).
      */
     async open() {
-      await page.goto(`${base}/maps/${id}/relief`, { waitUntil: 'commit' })
+      // In French, whatever language the bench's account was last left in: `words` are.
+      await page.goto(`${base}/maps/${id}/relief?lang=fr`, { waitUntil: 'commit' })
       const scene = await page.waitForFunction((keepUp) => {
         const view = window.__relief?.bench
         if (keepUp ? view?.keepUp() : view?.counts()) return 'scene'

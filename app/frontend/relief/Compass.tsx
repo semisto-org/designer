@@ -7,6 +7,7 @@ import { useEffect, useRef } from 'react'
 import { t } from '@/lib/i18n'
 import { WIND_CLASS_COLORS } from '@/components/wind/colors'
 import { eighthOf, letterPosition } from './heading.ts'
+import { onImage } from './renderLoop.ts'
 
 const CARDINALS = [
   { key: 'n', bearing: 0 },
@@ -30,10 +31,9 @@ export function Compass({ heading, onFaceNorth, className, wind }: {
   const button = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
-    let frame = 0
     let last: number | null = null
-    const tick = () => {
-      frame = requestAnimationFrame(tick)
+    // The view only turns with an image of it: nothing to ask for in between.
+    const turn = () => {
       const radians = heading()
       if (radians === null) return
       const degrees = (radians * 180) / Math.PI
@@ -48,8 +48,8 @@ export function Compass({ heading, onFaceNorth, className, wind }: {
       const facing = t(`relief.page.rose.facing.${eighthOf(degrees)}`)
       button.current?.setAttribute('aria-label', t('relief.page.rose.label', { facing }))
     }
-    tick()
-    return () => cancelAnimationFrame(frame)
+    turn()
+    return onImage(turn)
   }, [heading])
 
   return (

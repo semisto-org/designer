@@ -120,8 +120,9 @@
     read() {
       // Each canvas: its samples in colour and depth, the image they give and the one on the screen.
       const canvases = [...contexts].filter((gl) => !gl.isContextLost()).reduce((sum, gl) => {
-        const samples = Math.max(1, gl.getContextAttributes()?.antialias ? 4 : 1)
-        return sum + gl.canvas.width * gl.canvas.height * (samples * 8 + (samples > 1 ? 4 : 0) + 4)
+        const { antialias, depth } = gl.getContextAttributes() ?? {}
+        const samples = antialias ? 4 : 1
+        return sum + gl.canvas.width * gl.canvas.height * (samples * (depth ? 8 : 4) + (samples > 1 ? 4 : 0) + 4)
       }, 0)
       return { images: images.slice(), memory: { buffers: total(sizes.buffers), textures: total(sizes.textures), targets: total(sizes.targets), canvases }, largest: largest() }
     },
