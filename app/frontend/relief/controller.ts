@@ -52,6 +52,7 @@ import { withoutSteps } from './steps.ts'
 import { fenceRuns } from './fences.ts'
 import { figureSpots } from './figures.ts'
 import { fixtures, ribbons } from './fixtures.ts'
+import { underfoot, type Underfoot } from './underfoot.ts'
 import { onPontoon, pontoons, type Pontoon } from './pontoons.ts'
 import { daylightWindow, shadowMask, sunHours, sunPosition, zonedTime, type SunPosition } from './sun.ts'
 import type { LandcoverClassData, SoilModel, TerrainGridData } from '@/types/relief'
@@ -685,7 +686,7 @@ export class ReliefController {
     const plant = index >= 0 ? this.plants.find((p) => p.plant === index) : null
     if (!plant) return null
     const p = data.plants[index]
-    return { plant, needs: { exposures: p.exposures ?? [], soilMoisture: p.soilMoisture ?? [], flowering: p.flowering ?? [] } }
+    return { plant, needs: { exposures: p.exposures ?? [], soilMoisture: p.soilMoisture ?? [], flowering: p.flowering ?? [], strata: plant.strata } }
   }
 
   /** The map's plants changed (one placed, moved, removed, a draft reviewed): the 3D follows. */
@@ -755,7 +756,19 @@ export class ReliefController {
       sunJune: this.juneSun()?.[i] != null ? this.juneSun()![i] === 1 : null,
       wetness: station ? wetnessClass(station.wetness[i], wetnessThresholdsFor(this.cell)) : null,
       frost: station ? frostClass(station.frost[i]) : null,
+      underfoot: this.underfoot({ x: point.col * this.cell, y: point.row * this.cell }),
     })
+  }
+
+  private standing: { features: OverlayFeature[]; buildings: BuildingData[] | null; at: ReturnType<typeof underfoot> } | null = null
+  /** The pond, building or path of a spot; the map is read again only once it has changed. */
+  private underfoot(p: { x: number; y: number }): Underfoot | null {
+    const { features } = this.options
+    const buildings = this.buildingsData
+    if (this.standing?.features !== features || this.standing.buildings !== buildings) {
+      this.standing = { features, buildings, at: underfoot(this.meta, features as never, buildings ?? []) }
+    }
+    return this.standing.at(p)
   }
 
   /** The June noon shade over the whole grid (about 30 ms), kept until the plants or their year change. */

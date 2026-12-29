@@ -838,6 +838,7 @@ nl:
     number: Nummer op het plan
     number_hint: Krijgt vanzelf het volgende vrije nummer. Wijzig het als je plan al genummerd was.
     number_taken: Het nummer %{number} is al in gebruik door een andere plant op deze kaart.
+    row_too_long: Een rij die je in één streek tekent, telt hoogstens %{count} planten.
     number_swap: Nummers wisselen
     number_swapped: "Nummers gewisseld: de andere plant krijgt nr. %{number}."
     species: Soort

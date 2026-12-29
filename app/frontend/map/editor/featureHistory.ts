@@ -51,6 +51,8 @@ export function featureHistory({ base, history, current, upsert, remove }: Deps)
     await api(`${base}/${id}`, { method: 'DELETE' })
     remove([id])
   }
+  // The plants of a row leave and come back in one request, all or none (Maps::PlantRowsController).
+  const rowUrl = base.replace(/\/features$/, '/plant_row')
   const restore = async (id: number) => {
     const feature = await api<MapFeature>(`${base}/${id}/restore`, { method: 'POST' })
     upsert([feature])
@@ -92,6 +94,25 @@ export function featureHistory({ base, history, current, upsert, remove }: Deps)
         redo: () => guarded(async () => {
           version = (await restore(id)).properties.lockVersion
         }, name),
+      })
+    },
+
+    /** Several plants set in one request (a row drawn in the 3D view): one step, one request each way. */
+    row(plants: MapFeature[], label: string) {
+      const ids = plants.map((plant) => plant.properties.id)
+      let versions = plants.map((plant) => plant.properties.lockVersion)
+      record({
+        label,
+        undo: () => guarded(async () => {
+          plants.forEach((plant, i) => unchanged(ids[i], versions[i], featureName(plant)))
+          await api(rowUrl, { method: 'DELETE', body: { ids } })
+          remove(ids)
+        }, label),
+        redo: () => guarded(async () => {
+          const { features } = await api<{ features: MapFeature[] }>(`${rowUrl}/restore`, { method: 'POST', body: { ids } })
+          upsert(features)
+          versions = ids.map((id) => features.find((plant) => plant.properties.id === id)!.properties.lockVersion)
+        }, label),
       })
     },
 

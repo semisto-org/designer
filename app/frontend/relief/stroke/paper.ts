@@ -19,10 +19,12 @@ export type LineStyle = {
   /** An edge that keeps the line readable on any ground (px): pale, unless `edgeColor` says else. */
   edge?: number
   edgeColor?: string
+  /** Its corners stay corners: what is built, not what grows. */
+  square?: boolean
 }
 /** What stands on the land and hides the paint behind it (m). */
 export type Standing = { foot: Spot3; height: number; radius: number; /** Bare trunk under the crown, as a share of the height. */ trunk: number }
-export type AreaStyle = { color: string; alpha: number; /** Paint gathers along the rim, as watercolour does. */ rim?: number; edge?: LineStyle }
+export type AreaStyle = { color: string; alpha: number; /** Paint gathers along the rim, as watercolour does. */ rim?: number; edge?: LineStyle; square?: boolean }
 
 export class Paper {
   private readonly canvas: HTMLCanvasElement
@@ -86,7 +88,7 @@ export class Paper {
     const g = this.g
     const width = Math.max(style.width, wide)
     g.beginPath()
-    for (const piece of pieces) trace(g, piece)
+    for (const piece of pieces) trace(g, piece, style.square)
     if (style.edge) {
       g.globalAlpha = 0.5 * (style.alpha ?? 1)
       g.strokeStyle = style.edgeColor ?? PAPER
@@ -114,7 +116,7 @@ export class Paper {
       const shape = sight.area(ring)
       if (shape.length < 3) continue
       any = true
-      trace(g, shape)
+      trace(g, shape, style.square)
       g.closePath()
     }
     if (!any) return
@@ -131,7 +133,7 @@ export class Paper {
       g.restore()
     }
     g.globalAlpha = 1
-    if (style.edge) for (const ring of rings) this.line(ring, style.edge, true)
+    if (style.edge) for (const ring of rings) this.line(ring, { ...style.edge, square: style.square }, true)
   }
 
   /** The paint lies on the ground: it is wiped off what stands before it, crown by crown. */
@@ -207,6 +209,57 @@ export class Paper {
     this.words(text, { x: Math.max(left, Math.min(right - wide, x)), y: far.y + (flat ? 6 : far.y > from.y ? 22 : -10) }, color)
   }
 
+  /** How low a side shows in the picture (px): the lower, the nearer the eye. */
+  lower(a: Spot3, b: Spot3): number {
+    const [p, q] = [this.sight?.at(a), this.sight?.at(b)]
+    return p && q ? (p.y + q.y) / 2 : -Infinity
+  }
+
+  /** A few words beside a spot, away from `from`. */
+  beside(text: string, at: Spot3, from: Spot3, color: string) {
+    const [p, middle] = [this.sight?.at(at), this.sight?.at(from)]
+    if (!p || !middle) return
+    this.g.font = HAND
+    const wide = this.g.measureText(text).width
+    const away = Math.hypot(p.x - middle.x, p.y - middle.y) || 1
+    const [ux, uy] = [(p.x - middle.x) / away, (p.y - middle.y) / away]
+    this.words(text, { x: p.x + ux * (wide / 2 + 10) - wide / 2, y: p.y + uy * 20 + 7 }, color)
+  }
+
+  /** A few words on the side of a line, up or to the left of it; `next` says which way the line goes there. */
+  aside(text: string, at: Spot3, next: Spot3, color: string, alpha = 1) {
+    const [p, q] = [this.sight?.at(at), this.sight?.at(next)]
+    if (!p || !q) return
+    const long = Math.hypot(q.x - p.x, q.y - p.y) || 1
+    let [ux, uy] = [(q.y - p.y) / long, (p.x - q.x) / long]
+    if (Math.abs(ux) > 0.7 ? ux > 0 : uy > 0) [ux, uy] = [-ux, -uy]
+    const g = this.g
+    g.font = HAND
+    const wide = g.measureText(text).width
+    g.globalAlpha = alpha
+    this.words(text, { x: p.x + ux * (wide / 2 + 14) - wide / 2, y: p.y + uy * 22 + 7 }, color)
+    g.globalAlpha = 1
+  }
+
+  /** Small arrows along a line, the way the water goes. */
+  flow(points: readonly Spot3[], style: LineStyle) {
+    const line = this.sight?.path(points)[0]
+    if (!line || line.length < 2) return
+    const heads: Px[][] = []
+    let next = 26
+    for (let i = 1; i < line.length; i++) {
+      const [a, b] = [line[i - 1], line[i]]
+      const side = Math.hypot(b.x - a.x, b.y - a.y)
+      const [ux, uy] = [(b.x - a.x) / (side || 1), (b.y - a.y) / (side || 1)]
+      for (; next <= side; next += 46) {
+        const [x, y] = [a.x + ux * next, a.y + uy * next]
+        heads.push([{ x: x - ux * 7 - uy * 5, y: y - uy * 7 + ux * 5 }, { x, y }, { x: x - ux * 7 + uy * 5, y: y - uy * 7 - ux * 5 }])
+      }
+      next -= side
+    }
+    for (const [a, b, c] of heads) this.stroke([[a, b], [b, c]], { ...style, edge: 0 }, 0)
+  }
+
   /** Between the panels of the page (px). */
   private free(): { left: number; right: number } {
     const styles = getComputedStyle(this.canvas)
@@ -260,11 +313,11 @@ function blot(): HTMLCanvasElement {
 }
 
 /** A path through the middles of its sides: no corner where the hand made none. */
-function trace(g: CanvasRenderingContext2D, points: readonly Px[]) {
+function trace(g: CanvasRenderingContext2D, points: readonly Px[], square = false) {
   const n = points.length
   if (!n) return
   g.moveTo(points[0].x, points[0].y)
-  if (n < 3) {
+  if (n < 3 || square) {
     for (let i = 1; i < n; i++) g.lineTo(points[i].x, points[i].y)
     return
   }

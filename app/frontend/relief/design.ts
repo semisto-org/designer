@@ -30,7 +30,7 @@ export function heightAt(heights: ArrayLike<number>, cols: number, rows: number,
   return top * (1 - ty) + bottom * ty
 }
 
-function segmentDistance(px: number, py: number, a: GridPoint, b: GridPoint) {
+export function segmentDistance(px: number, py: number, a: GridPoint, b: GridPoint) {
   const dx = b.x - a.x
   const dy = b.y - a.y
   const length2 = dx * dx + dy * dy

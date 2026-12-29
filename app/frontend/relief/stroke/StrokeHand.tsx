@@ -1,6 +1,6 @@
 import clsx from 'clsx'
 import { router } from '@inertiajs/react'
-import { FileText, Loader2, RotateCcw, Trash2, Undo2, X } from 'lucide-react'
+import { FileText, Loader2, RotateCcw, Spline, Trash2, Undo2, X } from 'lucide-react'
 import { useEffect, useImperativeHandle, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type Ref, type RefObject } from 'react'
 import { Button } from '@/components/ui/Button'
 import { confirmAction } from '@/components/ui/confirm'
@@ -10,6 +10,7 @@ import { t } from '@/lib/i18n'
 import { listenFingerTaps } from '@/map/editor/fingerTaps'
 import { setPlanting, usePlanting } from '@/map/plants/store'
 import { canBePlanned } from '@/map/scenario'
+import { shownVariantId } from '@/map/variants/store'
 import type { ReliefController } from '@/relief/controller'
 import { GROWTH_YEARS, scatter, type GrowingPlantsData } from '@/relief/growth'
 import { toGrid } from '@/relief/grid'
@@ -18,14 +19,15 @@ import type { StudioHandle } from '@/relief/elements/ElementStudio'
 import type { PaletteItem, PlantingState } from '@/types/plants'
 import type { MapFeature } from '@/types'
 import { Bud } from './Bud.tsx'
-import { Godet } from './Godet.tsx'
-import { StrokeHand, WATER_INK, type Focus, type HandState, type Ink, type Made, type Work } from './hand.ts'
+import { elementOf } from './element.ts'
+import { Godet, GODET_ID } from './Godet.tsx'
+import { StrokeHand, type Focus, type HandState, type Ink, type Made, type Work } from './hand.ts'
+import { PATH_INK, type PathInk } from './pathStroke.ts'
 import type { PlantInk } from './plantStroke.ts'
 import { densityAt, PATCH_SHOWN, spacingOf } from './planting.ts'
 import { lengthOf } from './room.ts'
 import type { Send } from './saves.ts'
-import { WORKS } from './waterStroke.ts'
-import { madeLines, noteLines, type Lines } from './words.ts'
+import { joined, madeLines, noteLines, type Lines } from './words.ts'
 import './stroke.css'
 
 export type StrokeHandHandle = {
@@ -91,7 +93,7 @@ export default function StrokeHandLayer(props: Props) {
     if (!land || !surface.current || !paper.current) return
     const made: StrokeHand = new StrokeHand({
       land, surface: surface.current, paper: paper.current, calm: reducedMotion(),
-      words: { december: t('relief_stroke.halo.december'), june: t('relief_stroke.halo.june') },
+      words: { december: t('relief_stroke.halo.december'), june: t('relief_stroke.halo.june'), noon: t('relief_stroke.halo.noon') },
       send: (work, saved) => sending(work, saved, latest, (id, spots, seeds) => made.layPatch(id, spots, seeds)),
       failure: (error) => (error instanceof ApiError && error.status < 500 && error.status !== 401
         ? { refused: true, message: typeof error.data.message === 'string' ? error.data.message : '' } : { refused: false, message: '' }),
@@ -124,6 +126,8 @@ function HandParts({ ref, hand, root, mapId, controller, surface, studio, touch,
   const { ink, drawing, note, made, failed, budding } = state
   const { data } = usePlanting(mapId)
   const [recent, setRecent] = useState<string[]>([])
+  // On foot or for a car: the path keeps the last one chosen.
+  const [pathInk, setPathInk] = useState<PathInk>(PATH_INK)
   const [, refresh] = useState(0)
   const growthRef = useRef(growth)
   growthRef.current = growth
@@ -152,6 +156,7 @@ function HandParts({ ref, hand, root, mapId, controller, surface, studio, touch,
 
   function take(next: Ink | null) {
     if (next) onTake(next)
+    if (next?.kind === 'path') setPathInk(next)
     if (next?.kind === 'plant') setRecent((list) => [next.key, ...list.filter((key) => key !== next.key)].slice(0, SWATCHES))
     hand.take(next)
   }
@@ -269,20 +274,21 @@ function HandParts({ ref, hand, root, mapId, controller, surface, studio, touch,
   }, [root, drawing])
 
   // ---- What each ink can do, said until it was used once.
-  const [known, setKnown] = useState(() => ({ water: learnt('water'), plant: learnt('plant'), bud: learnt('bud'), level: learnt('level'), stake: learnt('stake') }))
+  const [known, setKnown] = useState(() => ({ water: learnt('water'), path: learnt('path'), shelter: learnt('shelter'), plant: learnt('plant'), walk: learnt('walk'), corners: learnt('corners'), bud: learnt('bud'), level: learnt('level'), stake: learnt('stake') }))
   const teach = (key: keyof typeof known) => {
     learn(key)
     setKnown((current) => (current[key] ? current : { ...current, [key]: true }))
   }
   useEffect(() => { if (made && !known[made.ink.kind]) teach(made.ink.kind) }, [made]) // eslint-disable-line react-hooks/exhaustive-deps
-  const lesson = ink && !known[ink.kind] ? `${t(`relief_stroke.lesson.${ink.kind}`)} ${t(touch ? 'relief_stroke.lesson.turn_touch' : 'relief_stroke.lesson.turn_mouse')}` : null
-  // One piece of advice for the land itself, once each, on the tag of the first swale and the first tree pulled.
+  const lesson = ink && !known[ink.kind] ? `${joined(t(`relief_stroke.lesson.${ink.kind}`))} ${t(touch ? 'relief_stroke.lesson.turn_touch' : 'relief_stroke.lesson.turn_mouse')}` : null
+  // One piece of advice for the land itself, once each, on the tag of the first swale, path, shelter and the first tree pulled.
   const [advised, setAdvised] = useState<number | null>(null)
+  const advice = made && ADVICE[made.note.kind]
   useEffect(() => {
-    if (made?.note.kind !== 'swale' || !made.ids || known.level) return
+    if (!made?.ids || !advice || known[advice]) return
     setAdvised(made.id)
-    learn('level')
-  }, [made, known.level])
+    learn(advice)
+  }, [made, advice, known])
   const [pulledOnce, setPulledOnce] = useState(false)
 
   const shown = active || failed.length > 0
@@ -302,9 +308,10 @@ function HandParts({ ref, hand, root, mapId, controller, surface, studio, touch,
       {made && !drawing && (
         <MadeTag
           hand={hand} made={made} left={budding != null}
-          advice={advised === made.id ? t('relief_stroke.made.level_first') : pulledOnce && !known.stake && made.note.kind === 'plant' ? t('relief_stroke.made.stake') : null}
+          advice={warningOf(made) ?? (advised === made.id && advice ? t(`relief_stroke.advice.${advice}`) : null) ?? (pulledOnce && !known.stake && made.note.kind === 'plant' ? t('relief_stroke.advice.stake') : null)}
           onRest={setResting} onClose={() => { if (pulledOnce) teach('stake'); hand.letGo() }}
           onSheet={made.ids ? () => { const id = made.ids![0]; take(null); onSheet(id) } : undefined}
+          onAdjust={made.ids && RESHAPED.has(made.note.kind) ? () => { const id = made.ids![0]; take(null); void studio.current?.reshape(id) } : undefined}
           onUndo={() => step.current('undo')}
         />
       )}
@@ -320,13 +327,25 @@ function HandParts({ ref, hand, root, mapId, controller, surface, studio, touch,
       ))}
       {shown && (
         <Godet
-          ink={ink} inks={inks} waterInk={WATER_INK} onTake={take} onMore={onMore} touch={touch} quiet={drawing}
+          ink={ink} inks={inks} pathInk={pathInk} onTake={take} onMore={(page) => { hand.letGo(); onMore(page) }} touch={touch} quiet={drawing}
           steps={{ undo: !!studio.current?.steps().undo || state.unsaved > 0, redo: !!studio.current?.steps().redo && !state.unsaved }}
           onStep={(direction) => step.current(direction)} lesson={lesson}
         />
       )}
     </>
   )
+}
+
+/** What to go and see on the land, said once with the first of each. */
+const ADVICE: Partial<Record<Made['note']['kind'], 'level' | 'walk' | 'corners'>> = { swale: 'level', path: 'walk', shelter: 'corners' }
+/** Drawn with few points: « Ajuster » takes them one by one. */
+const RESHAPED: ReadonlySet<Made['note']['kind']> = new Set(['path', 'ditch', 'shelter'] as const)
+
+/** What to change in what was just drawn, each time it asks for it. */
+function warningOf({ note }: Made): string | null {
+  if (note.kind === 'ditch') return t('relief_stroke.advice.ditch')
+  if (note.kind === 'path' && note.steepest?.climb === 'steep') return t(note.way === 'path' ? 'relief_stroke.advice.steep_path' : 'relief_stroke.advice.steep_track')
+  return null
 }
 
 /** The ink of a plant of the palette. */
@@ -343,27 +362,23 @@ function sending(
   work: Work, saved: (ids: number[]) => void, latest: RefObject<Props>,
   lay: (id: number, spots: Array<{ x: number; y: number }>, seeds: number[]) => void,
 ): Send {
-  const ids: number[] = []
   if (work.kind === 'plants') {
     const { ink, positions } = work
-    const one = async (editor: StudioHandle, i: number) => {
-      const feature = await editor.create({
-        layer: 'plants', kind: 'plant', geometry: { type: 'Point', coordinates: positions[i] },
-        properties: { species_id: ink.speciesId, ...(ink.varietyId ? { variety_id: ink.varietyId } : {}) },
-      })
-      ids.push(feature.properties.id)
-    }
+    // The stroke's own: sent twice, the row is planted once.
+    const token = crypto.randomUUID()
     return async () => {
       const editor = await ready(latest)
-      if (positions.length === 1) await one(editor, 0)
-      else {
-        await editor.together(t('relief_stroke.undo.row', { name: ink.name }), async () => {
-          for (let i = ids.length; i < positions.length; i++) await one(editor, i)
-        })
-      }
-      saved([...ids])
+      const { mapId, project } = latest.current
+      const variant = project ? shownVariantId() : null
+      const { features } = await api<{ features: MapFeature[] }>(`/maps/${mapId}/plant_row`, {
+        method: 'POST',
+        body: { row: { token, positions, properties: { species_id: ink.speciesId, ...(ink.varietyId ? { variety_id: ink.varietyId } : {}) }, ...(variant != null ? { variant_id: variant } : {}) } },
+      })
+      editor.row(features, t('relief_stroke.undo.row', { name: ink.name }))
+      saved(features.map((plant) => plant.properties.id))
     }
   }
+  const ids: number[] = []
   if (work.kind === 'patch') {
     const { ink, geometry } = work
     return async () => {
@@ -390,17 +405,12 @@ function sending(
       latest.current.onPlanted()
     }
   }
-  const { kind, geometry, level } = work
+  const element = elementOf(work)
   return async () => {
     const { project } = latest.current
     const editor = await ready(latest)
-    const feature = await editor.create({
-      layer: 'water', kind, geometry,
-      properties: {
-        ...WORKS[kind], ...(project && canBePlanned('water', kind) ? { planned: true } : {}),
-        ...(level != null ? { contour_level_m: Math.round(level * 100) / 100 } : {}), traced_in: '3d',
-      },
-    })
+    const planned = project && canBePlanned(element.layer, element.kind)
+    const feature = await editor.create({ ...element, properties: { ...element.properties, ...(planned ? { planned: true } : {}) } })
     saved([feature.properties.id])
   }
 }
@@ -429,7 +439,7 @@ function TipNote({ hand, hint, children }: { hand: StrokeHand; hint: boolean; ch
   return (
     <p
       ref={hand.tipRef} role={hint ? 'status' : undefined} aria-hidden={hint ? undefined : true}
-      className="stroke-keeps pointer-events-none absolute left-0 top-0 z-20 max-w-80 rounded-2xl bg-paper/90 px-3.5 py-2 font-hand text-loam-900 shadow-[0_3px_12px_rgb(26_26_26/0.18)]"
+      className="stroke-keeps pointer-events-none absolute left-0 top-0 z-20 max-w-80 text-balance rounded-2xl bg-paper/90 px-3.5 py-2 font-hand text-loam-900 shadow-[0_3px_12px_rgb(26_26_26/0.18)]"
     >
       {children}
     </p>
@@ -463,7 +473,11 @@ function Pinned({ hand, at, gap = 22, className, alert, onRest, children }: {
       node.style.visibility = px ? 'visible' : 'hidden'
       if (!px) return
       const x = Math.min(right - w, Math.max(left, side === 'right' ? px.x + gap : px.x - gap - w))
-      const y = Math.min(sight.height - h - 150, Math.max(12, px.y + 14))
+      // Above the years, and above the godet where the two would meet (an upright tablet).
+      const godet = document.getElementById(GODET_ID)
+      const wells = godet?.offsetParent as HTMLElement | null
+      const under = godet && wells && x < wells.offsetLeft + godet.offsetWidth ? sight.height - wells.offsetTop - godet.offsetTop + 44 : 0
+      const y = Math.max(12, Math.min(sight.height - h - Math.max(150, under), px.y + 14))
       node.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`
     })
   }, [hand, at, gap])
@@ -478,7 +492,7 @@ function Pinned({ hand, at, gap = 22, className, alert, onRest, children }: {
 }
 
 /** What was just drawn, with its exact figures, for a moment. */
-function MadeTag({ hand, made, left, advice, onRest, onClose, onSheet, onUndo }: {
+function MadeTag({ hand, made, left, advice, onRest, onClose, onSheet, onAdjust, onUndo }: {
   hand: StrokeHand
   made: Made
   /** The bud of the plant stands there: the tag keeps clear of it. */
@@ -487,23 +501,26 @@ function MadeTag({ hand, made, left, advice, onRest, onClose, onSheet, onUndo }:
   onRest: (on: boolean) => void
   onClose: () => void
   onSheet?: () => void
+  /** Its points to drag, one by one. */
+  onAdjust?: () => void
   onUndo: () => void
 }) {
   const { title, more } = madeLines(made)
   return (
-    <Pinned hand={hand} at={made.at} gap={left ? 46 : 22} onRest={onRest} className="pointer-events-none w-64 [&_button]:pointer-events-auto rounded-2xl bg-paper p-3.5 pb-2 shadow-[0_8px_24px_rgb(26_26_26/0.22)] ring-1 ring-loam-200">
+    <Pinned hand={hand} at={made.at} gap={left ? 46 : 22} onRest={onRest} className={clsx('pointer-events-none [&_button]:pointer-events-auto rounded-2xl bg-paper p-3.5 pb-2 shadow-[0_8px_24px_rgb(26_26_26/0.22)] ring-1 ring-loam-200', onAdjust ? 'w-76' : 'w-64')}>
       <div className="flex items-start gap-1">
         <p className="min-w-0 flex-1 font-serif text-xl font-semibold leading-tight text-loam-900">{title}</p>
         <IconButton label={t('relief_stroke.made.close')} onClick={onClose} className="-mr-2 -mt-2 size-11!"><X /></IconButton>
       </div>
       {more.map((line) => <p key={line} className="text-sm leading-snug text-loam-800">{line}</p>)}
       {advice && <p className="mt-2 border-l-2 border-leaf-500 pl-2 text-sm leading-snug text-leaf-800">{advice}</p>}
-      <div className="-ml-2 mt-1 flex items-center">
+      <div className="-mx-2 mt-1 flex flex-wrap items-center">
         {onSheet ? (
           <Button size="sm" variant="ghost" className="min-h-11" onClick={onSheet}><FileText className="size-4" aria-hidden />{t('relief_stroke.made.sheet')}</Button>
         ) : (
           <span className="flex min-h-11 items-center gap-1.5 px-3 text-sm text-loam-600"><Loader2 className="size-4 animate-spin" aria-hidden />{t('relief_stroke.made.saving')}</span>
         )}
+        {onAdjust && <Button size="sm" variant="ghost" className="min-h-11" onClick={onAdjust}><Spline className="size-4" aria-hidden />{t('relief_stroke.made.adjust')}</Button>}
         <Button size="sm" variant="ghost" className="min-h-11" onClick={onUndo}><Undo2 className="size-4" aria-hidden />{t('relief_stroke.made.undo')}</Button>
       </div>
     </Pinned>

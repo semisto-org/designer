@@ -24,6 +24,10 @@ Rails.application.routes.draw do
       resources :features, only: %i[index create update destroy] do
         post :restore, on: :member
       end
+      # A row of plants drawn in the 3D view: every plant or none.
+      resource :plant_row, only: %i[create destroy] do
+        post :restore
+      end
     end
   end
 

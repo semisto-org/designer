@@ -31,6 +31,11 @@ nl:
         soil_drier: Een bodem die droger is dan ze graag heeft
         frost_pocket: Een laagte waar koude lucht zich ophoopt in heldere nachten
         frost_flowers: "Een laagte met late vorst: haar vroege bloemen kunnen er bevriezen"
+        in_pond: "In de poel: te veel water voor haar"
+        in_basin: "In de vijver: te veel water voor haar"
+        in_water: In het water, waar ze thuishoort
+        on_building: Op een gebouw
+        on_path: Op een pad
         model: "Gelezen op het reliëfmodel: ter plaatse te bevestigen."
       check:
         title: Ter plaatse te controleren
