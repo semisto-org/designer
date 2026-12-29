@@ -38,6 +38,7 @@ import {
   circle, closestOnLine, densified, distanceToLine, DrawTool, EditTool, geometryOf, GRAB_PX, inside, measured, middleOf, pointsOf, shapeOf, TOUCH_GRAB_PX,
   type ShapeKind, type ShapeMeasure, type XY,
 } from './shapeTool.ts'
+import { isRounded, roundedGeometry, roundingLevel } from '../map/zones/zones.ts'
 import { aspectColor, groundPreviews } from './panel/previews.ts'
 import type { StrokeLand } from './stroke/land.ts'
 import { WaterTool, type WaterSketch, type WaterToolKind, type WaterTrace } from './waterTool.ts'
@@ -295,6 +296,8 @@ type ShapeSession = {
   holes: XY[][]
   /** The first point as it was: what the holes follow when the whole is carried. */
   start: XY | null
+  /** How softly the map rounds the bends of the element being changed (`rounded`), null when it does not. */
+  rounding?: number | null
 }
 
 const AXIS_FRAME_BUDGET_MS = 11
@@ -2405,8 +2408,23 @@ export class ReliefController {
       tool: new EditTool(shape, points, whole), color,
       holes: geometry.type === 'Polygon' ? geometry.coordinates.slice(1).map((ring) => ring.slice(0, -1).map(grid)) : [],
       start: points[0] ?? null,
+      rounding: this.roundingOf(geometry),
     }
     return this.drawShape()
+  }
+
+  /** The studio hands over a geometry alone: the element it belongs to says whether its bends are rounded. */
+  private roundingOf(geometry: Geometry): number | null {
+    const own = this.options.features.find((f) => f.geometry === geometry) ?? this.options.features.find((f) => JSON.stringify(f.geometry) === JSON.stringify(geometry))
+    return own && isRounded(own.properties) ? roundingLevel(own.properties) : null
+  }
+
+  /** The shape in hand as the map draws it: its points are its handles, its line goes softly from one to the next. */
+  private drawnPoints({ tool, rounding }: ShapeSession): XY[] {
+    const points = tool instanceof DrawTool ? tool.trace : tool.points
+    if (rounding == null || points.length < 3) return points
+    const soft = roundedGeometry(geometryOf(tool.shape, points, (p) => toLngLat(this.meta, p)), rounding)
+    return pointsOf(soft, (p) => toGrid(this.meta, p))
   }
 
   stopShaping() {
@@ -2492,16 +2510,18 @@ export class ReliefController {
   }
 
   private shapeState(): ShapeState {
-    const { tool } = this.shape as ShapeSession
+    const session = this.shape as ShapeSession
+    const { tool } = session
     const drawing = tool instanceof DrawTool
+    const drawn = this.drawnPoints(session)
     return {
       mode: drawing ? 'draw' : 'edit', shape: tool.shape, whole: !drawing && tool.whole,
       points: tool.points.length,
       canUndo: drawing ? tool.points.length > 0 : tool.canUndo,
       canFinish: drawing ? tool.ready : true,
       canRemove: !drawing && !tool.whole && tool.picked != null && tool.points.length > (tool.shape === 'polygon' ? 3 : 2),
-      ...measured(tool.shape, drawing ? tool.trace : tool.points),
-      ground: tool.shape === 'linestring' ? groundMeasure(drawing ? tool.trace : tool.points, Math.max(0.5, this.cell), (p) => this.heightAt(p)) : null,
+      ...measured(tool.shape, drawn),
+      ground: tool.shape === 'linestring' ? groundMeasure(drawn, Math.max(0.5, this.cell), (p) => this.heightAt(p)) : null,
     }
   }
 
@@ -2742,15 +2762,16 @@ export class ReliefController {
     const scene = this.scene
     const drawing = tool instanceof DrawTool
     const points = drawing ? tool.trace : tool.points
+    const drawn = this.drawnPoints(this.shape as ShapeSession)
     const lift = (p: XY) => ({ x: p.x, z: p.y, y: this.groundHeight({ c: p.x / this.cell, r: p.y / this.cell }) })
     if (scene) {
       const step = Math.max(0.5, this.cell)
       const lines: NonNullable<Parameters<ReliefScene['setSketch']>[0]> = []
       if (points.length > 1) {
-        const line = densified(points, step).map(lift)
+        const line = densified(drawn, step).map(lift)
         lines.push({ points: line, color: GUIDE_COLOR, width: 7, opacity: 0.85 }, { points: line, color, width: 4 })
         if (tool.shape === 'polygon' && points.length > 2) {
-          const closing = densified([points[points.length - 1], points[0]], step).map(lift)
+          const closing = densified([drawn[drawn.length - 1], drawn[0]], step).map(lift)
           // Still open while drawing: the side to come is a hint.
           lines.push({ points: closing, color: drawing ? GUIDE_COLOR : color, width: drawing ? 2.5 : 4, opacity: 0.9, dashed: drawing })
         }
