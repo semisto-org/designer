@@ -4,7 +4,7 @@ import type { MapFeature } from '@/types'
 // Keys MapFeature#as_geojson merges into properties: not part of the
 // feature's own `properties` hash, never sent back on update.
 const RESERVED = new Set([
-  'id', 'layer', 'kind', 'name', 'notes', 'status', 'source', 'rationale', 'style', 'lockVersion', 'updatedAt',
+  'id', 'layer', 'kind', 'name', 'notes', 'status', 'source', 'rationale', 'style', 'tags', 'variant_id', 'lockVersion', 'updatedAt',
 ])
 
 /** The feature's own properties (the server replaces the whole hash on update). */
