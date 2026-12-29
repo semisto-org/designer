@@ -217,6 +217,8 @@ const GROWING_KINDS = new Set(['plant', 'patch', 'existing_tree', 'existing_hedg
 
 /** Drawn elsewhere in the panel, or no element of the design. */
 const NOT_DRAWN = new Set([...GROWING_KINDS, 'boundary'])
+/** How often what teammates changed is drawn, when it comes in a crowd (ms). */
+const NEWS_BEAT_MS = 500
 
 function isCompact() {
   return typeof window !== 'undefined' && window.matchMedia('(max-width: 640px)').matches
@@ -416,6 +418,9 @@ function ReliefViewer({ map, terrain, features, variants, growingPlants, timezon
   const news = useRef(new LiveQueue<MapFeature>())
   const inHand = () => !!studio.current?.holding() || !!hand.current?.holding() || !!controller.current?.waterKind || saving.current || heldScene.current != null
   const showNews = useRef(() => {})
+  // One change shows at once; those that come in a crowd (phases kept, a palette laid out) are drawn together at the next beat.
+  const shownAt = useRef(-Infinity)
+  const newsCame = () => { if (performance.now() - shownAt.current > NEWS_BEAT_MS) showNews.current() }
   showNews.current = () => {
     if (!news.current.size || inHand()) return
     const { changed, gone } = news.current.take(featureList.current)
@@ -425,16 +430,17 @@ function ReliefViewer({ map, terrain, features, variants, growingPlants, timezon
     const known = new Set(variants.map((v) => v.id))
     if (changed.some((f) => f.properties.variant_id != null && !known.has(f.properties.variant_id))) router.reload({ only: ['variants'] })
     upsertElements(changed)
+    shownAt.current = performance.now()
   }
   useLiveFeatures(map.id, userId, {
     features: elements,
     selectedId: studioRequest?.step === 'sheet' ? studioRequest.id : null,
-    upsertFeatures: (list) => { news.current.changed(list); showNews.current() },
-    removeFeatures: (ids) => { news.current.gone(ids); showNews.current() },
+    upsertFeatures: (list) => { news.current.changed(list); newsCame() },
+    removeFeatures: (ids) => { news.current.gone(ids); newsCame() },
     notify: (message) => toast(message),
   })
   useEffect(() => {
-    const timer = window.setInterval(() => showNews.current(), 500)
+    const timer = window.setInterval(() => showNews.current(), NEWS_BEAT_MS)
     return () => window.clearInterval(timer)
   }, [])
 
