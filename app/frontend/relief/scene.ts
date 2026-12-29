@@ -24,7 +24,7 @@ import { LineSegments2 } from 'three/addons/lines/LineSegments2.js'
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js'
 import { eyeOffset, poseOf, type SharedPose } from './sharedView.ts'
 import { ATLAS_COLUMNS, ATLAS_ROWS, blockAtlas, buildBlocks, type BlocksInput } from './blocks.ts'
-import type { BuildingVolume } from './buildings.ts'
+import { postsOf, type BuildingVolume } from './buildings.ts'
 import { waterColor } from './colors.ts'
 import { NIVA, type NivaState } from './niva.ts'
 import { headingOf } from './heading.ts'
@@ -157,6 +157,10 @@ function seeThrough(material: THREE.Material, on: boolean) {
 // The roof of a building « En projet »: the plum of the brand, lightened.
 const PLANNED_ROOF_COLOR = '#b9a9c9'
 const WALL_COLOR = '#d8cfc0'
+/** An open shelter: how thick its posts and beam are, and how far its floor stands out of the ground (m). */
+const POST_M = 0.16
+const BEAM_M = 0.2
+const FLOOR_M = 0.06
 const GLASS_COLOR = '#dfeee8'
 const NIGHT_SKY = '#0a1220'
 /** Cold-air mist: puffs, and fainter puffs trailing each one. */
@@ -1434,7 +1438,7 @@ ${OVERLAY_MIX}`)
       current = index
       // A building still in project: the ortho shows the ground there, so its roof is plain.
       // A greenhouse: glass or plastic, roof and walls see-through.
-      const roofs = volume.glazing ? glassIndices : volume.planned ? plannedRoofIndices : roofIndices
+      const roofs = volume.glazing ? glassIndices : volume.planned || volume.unseen ? plannedRoofIndices : roofIndices
       const walls = volume.glazing ? glassIndices : wallIndices
       for (const shell of volume.shells) {
         if (shell.ring.length < 3) continue
@@ -1481,6 +1485,10 @@ ${OVERLAY_MIX}`)
         // Walls up to the roof at each corner (gable ends included), one
         // winding for all rings so that they face outwards.
         const points = signedArea(shell.ring) > 0 ? shell.ring : [...shell.ring].reverse()
+        if (volume.open) {
+          this.standOnPosts(points, volume, vertex, wallIndices)
+          continue
+        }
         for (let k = 0; k < points.length; k++) {
           const a = points[k]
           const b = points[(k + 1) % points.length]
@@ -1523,6 +1531,31 @@ ${OVERLAY_MIX}`)
     this.world.add(this.buildings)
     this.placeBuildings()
     if (this.xray) this.applyXray()
+  }
+
+  /** An open shelter: its posts, the beam its roof rests on, and the level floor under it. */
+  private standOnPosts(
+    ring: ReadonlyArray<{ x: number; y: number; top: number }>, { base, foot = 0, unseen }: BuildingVolume,
+    vertex: (x: number, y: number, base: number, up: number) => number, walls: number[],
+  ) {
+    const wall = (a: { x: number; y: number }, b: { x: number; y: number }, from: [number, number], to: [number, number]) => {
+      const [a0, b0, a1, b1] = [vertex(a.x, a.y, base, from[0]), vertex(b.x, b.y, base, from[1]), vertex(a.x, a.y, base, to[0]), vertex(b.x, b.y, base, to[1])]
+      walls.push(a0, a1, b0, b0, a1, b1)
+    }
+    ring.forEach((a, k) => {
+      const b = ring[(k + 1) % ring.length]
+      wall(a, b, [Math.max(0, a.top - BEAM_M), Math.max(0, b.top - BEAM_M)], [a.top, b.top])
+      if (unseen) wall(a, b, [-FLOOR_M, -FLOOR_M], [FLOOR_M, FLOOR_M])
+    })
+    const half = POST_M / 2
+    for (const { x, y, top } of postsOf(ring)) {
+      const feet = [{ x: x - half, y: y - half }, { x: x + half, y: y - half }, { x: x + half, y: y + half }, { x: x - half, y: y + half }]
+      feet.forEach((a, k) => wall(a, feet[(k + 1) % 4], [foot, foot], [top, top]))
+    }
+    // Drawn on the 3D view, the ground under it is levelled: its floor shows.
+    if (!unseen) return
+    const first = ring.map((p) => vertex(p.x, p.y, base, FLOOR_M))[0]
+    for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(ring.map((p) => new THREE.Vector2(p.x, p.y)), [])) walls.push(first + a, first + c, first + b)
   }
 
   showBuildings(on: boolean) {

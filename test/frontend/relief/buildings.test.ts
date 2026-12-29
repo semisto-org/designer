@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { buildingLayer, drawnBuildings, mergeBuildings, taggedHeight, type BuildingData } from '../../../app/frontend/relief/buildings.ts'
+import { buildingLayer, drawnBuildings, mergeBuildings, postsOf, taggedHeight, type BuildingData } from '../../../app/frontend/relief/buildings.ts'
 import { fromMercator, type GridMeta } from '../../../app/frontend/relief/grid.ts'
 
 // A 20 × 20 grid of 1 m cells (at the equator a Mercator metre is a metre).
@@ -130,4 +130,18 @@ test('a greenhouse keeps its covering, to be drawn see-through', () => {
   assert.equal(plain.glazing, 'polycarbonate', 'its default covering')
   const [shed] = drawnBuildings([{ geometry: { type: 'Polygon', coordinates: [ring] }, properties: { id: 11, kind: 'shed' } }])
   assert.equal(shed.glazing, undefined)
+})
+
+test('a shelter is a roof on posts, on the ground levelled for it', () => {
+  const closed = [lngLat(4, 4), lngLat(12, 4), lngLat(12, 9), lngLat(4, 9), lngLat(4, 4)]
+  const [data] = drawnBuildings([{ geometry: { type: 'Polygon', coordinates: [closed] }, properties: { id: 9, kind: 'shelter', traced_in: '3d' } }])
+  assert.equal(data.height, 2.5)
+  assert.deepEqual([data.roof?.shape, data.open, data.unseen], ['gable', true, true])
+  assert.equal(data.roof?.eaves, 2)
+  // The roof of its card wins, and a shed keeps its walls.
+  assert.equal(drawnBuildings([{ geometry: { type: 'Polygon', coordinates: [closed] }, properties: { id: 9, kind: 'shelter', roof: 'flat' } }])[0].roof?.shape, 'flat')
+  assert.equal(drawnBuildings([{ geometry: { type: 'Polygon', coordinates: [closed] }, properties: { id: 9, kind: 'shed' } }])[0].open, undefined)
+  const posts = postsOf([{ x: 0, y: 0, top: 2 }, { x: 8, y: 0, top: 2 }, { x: 8, y: 3, top: 3 }, { x: 0, y: 3, top: 3 }])
+  assert.equal(posts.length, 6, 'one at each corner, one in the middle of each long side')
+  assert.ok(posts.some((p) => p.x === 4 && p.y === 0))
 })
