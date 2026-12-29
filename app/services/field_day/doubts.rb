@@ -45,7 +45,7 @@ module FieldDay
       def level? = staking.tolerance.present? && (staking.level_line? || kind == "ditch" || HOLDS_WATER.include?(kind)) && staking.stakes.size > 1
       def soil? = DUG.include?(kind)
       def water_path? = Earthworks::RainCheck.applies_to?(staking.feature)
-      def cables? = DUG.include?(kind) || staking.shape == "corners"
+      def cables? = DUG.include?(kind) || staking.shape == "corners" || staking.networks.known?
       def sun? = %w[shelter greenhouse shed raised_bed bench light_dwelling tiny_house].include?(kind)
       def walk? = staking.feature.layer == "access" && staking.shape == "line"
       def crown? = staking.feature.layer == "plants" || %w[hedge windbreak].include?(kind)
@@ -71,6 +71,8 @@ module FieldDay
         case key
         when "level" then staking.level_line? ? :level_line : (HOLDS_WATER.include?(kind) ? rim : :ditch)
         when "soil" then HOLDS_WATER.include?(kind) ? :holds : :drinks
+        # That there is one, never which nor where: these words go into the tasks and on paper.
+        when "cables" then staking.networks.known? ? :known : :unknown
         end
       end
 
@@ -98,7 +100,7 @@ module FieldDay
         @figures ||= begin
           a, b = staking.fixed
           {
-            a: a&.label, b: b&.label, between: (staking.metres(Geodesy.distance(a.position, b.position)) if a && b),
+            a: a&.label, b: b&.label, between: staking.between,
             cm: staking.tolerance&.centimetres, drop: (staking.drop.to_f * 100).round, lowest: staking.lowest, source: staking.tolerance&.source.to_s
           }
         end

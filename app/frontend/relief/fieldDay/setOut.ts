@@ -2,6 +2,7 @@
 // line it stands on. Pure, tested in test/frontend/relief.
 
 import { distance, offset, travel, type LngLat } from './geodesy.ts'
+import type { FixedPoint, Staking, Tape } from './types.ts'
 
 export type Tapes = { at: LngLat } | { /** Metres missing for the two tapes to meet. */ short: number } | { /** One tape ends inside the reach of the other by so much. */ over: number }
 
@@ -20,6 +21,69 @@ export function setOut(a: LngLat, b: LngLat, fromA: number, fromB: number, near:
   const [ux, uy] = [bx / between, by / between]
   const both = [1, -1].map((side) => travel(a, ux * along - uy * aside * side, uy * along + ux * aside * side))
   return { at: distance(both[0], near) <= distance(both[1], near) ? both[0] : both[1] }
+}
+
+/** Where a tape is hooked; `radius`: on the bark of a trunk so thick, not at its middle. */
+export type Hook = { at: LngLat; radius?: number }
+export type Height = (at: LngLat) => number | null
+
+/** Under this, a tape pulled down the slope reads the same as one held level (FieldDay::Staking::TAUT_M). */
+export const TAUT_M = 0.03
+/** The longest tape people own (FieldDay::FixedPoints::LONGEST_TAPE_M). */
+export const LONGEST_TAPE_M = 50
+
+/** Where the two tapes of a stake are hooked: at A and B, or at stakes already driven in, where they stand now (`to`). */
+export function hooksOf({ stakes, fixed }: Pick<Staking, 'stakes' | 'fixed'>, i: number, to: ReadonlyArray<LngLat | null> = []): { a?: Hook; b?: Hook } {
+  const hook = (tape: Tape | undefined, point: FixedPoint | undefined): Hook | undefined => {
+    if (tape?.from == null) return tape && point && { at: [point.lng, point.lat], radius: point.radius }
+    const k = stakes.findIndex(({ n }) => n === tape.from)
+    return k < 0 ? undefined : { at: to[k] ?? [stakes[k].lng, stakes[k].lat] }
+  }
+  return { a: hook(stakes[i].a, fixed.a), b: hook(stakes[i].b, fixed.b) }
+}
+
+/** What a tape reads from there to a spot: held level, and pulled tight down the slope. */
+export function tapeTo(hook: Hook, spot: LngLat, height: Height): { m: number; taut: number } {
+  const m = Math.max(0, distance(hook.at, spot) - (hook.radius ?? 0))
+  const [from, to] = [height(hook.at), height(spot)]
+  return { m, taut: from == null || to == null ? m : Math.hypot(m, to - from) }
+}
+
+/**
+ * The same as setOut, from two figures read on a tape. Pulled tight down the
+ * slope (`taut`), how much lower the stake stands is only known once one
+ * knows where it stands: found step by step, to the millimetre.
+ */
+export function readTapes(a: Hook, b: Hook, fromA: number, fromB: number, near: LngLat, { taut, height }: { taut: boolean; height: Height }): Tapes {
+  let spot = near
+  let found: Tapes = { at: near }
+  for (let i = 0; i < 20; i++) {
+    const flat = (hook: Hook, read: number) => {
+      const [from, to] = taut ? [height(hook.at), height(spot)] : [null, null]
+      const climb = from == null || to == null ? 0 : to - from
+      return Math.sqrt(Math.max(0, read * read - climb * climb)) + (hook.radius ?? 0)
+    }
+    found = setOut(a.at, b.at, flat(a, fromA), flat(b, fromB), near)
+    if (!('at' in found) || !taut || distance(found.at, spot) < 0.001) return found
+    spot = found.at
+  }
+  return found
+}
+
+/** A stake sighted along two others: so much tape from the nearer one, straight on. */
+export function readSight(far: LngLat, near: LngLat, read: number, { taut, height }: { taut: boolean; height: Height }): LngLat {
+  const [dx, dy] = offset(far, near)
+  const long = Math.hypot(dx, dy) || 1
+  const from = height(near)
+  let flat = read
+  for (let i = 0; taut && from != null && i < 20; i++) {
+    const to = height(travel(near, (dx / long) * flat, (dy / long) * flat))
+    if (to == null) break
+    const next = Math.sqrt(Math.max(0, read * read - (to - from) ** 2))
+    if (Math.abs(next - flat) < 0.001) break
+    flat = next
+  }
+  return travel(near, (dx / long) * flat, (dy / long) * flat)
 }
 
 /**

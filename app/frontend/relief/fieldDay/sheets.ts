@@ -5,14 +5,16 @@ import qrcode from 'qrcode-generator'
 import { backPages, frontPage, SHEET, type PageInput } from './page.ts'
 import { drawPage, measureText, readyFonts } from './pagePen.ts'
 import { deflated, pdfOf, rowsOf, type Picture } from './pdf.ts'
+import { idsText } from './runs.ts'
 import { pageWords } from './words.ts'
 import type { StakingPage } from './types.ts'
 
 /** The address of the page itself: scanned on paper, it opens the stakes again. */
 export function pageUrl(mapId: number, { staking, day }: Pick<StakingPage, 'staking' | 'day'>): string {
   const { a, b } = staking.fixed
-  const query = new URLSearchParams({ features: staking.features.map((f) => f.id).join(','), spacing: String(staking.spacing), on: day, ...(a && b ? { a: a.key, b: b.key } : {}) })
-  return `/maps/${mapId}/staking?${query}`
+  const query = new URLSearchParams({ features: idsText(staking.features.map((f) => f.id)), spacing: String(staking.spacing), on: day, ...(staking.part ? { part: String(staking.part.n) } : {}), ...(a && b ? { a: a.key, b: b.key } : {}) })
+  // A comma is as good as « %2C » there, and three times shorter on the printed code.
+  return `/maps/${mapId}/staking?${query.toString().replaceAll('%2C', ',').replaceAll('%3A', ':')}`
 }
 
 function codeOf(text: string): boolean[][] {
@@ -27,7 +29,7 @@ export async function drawSheets(map: { id: number; name: string }, page: Stakin
   await readyFonts()
   const input: PageInput = {
     staking: page.staking, sketch: page.sketch, // The first step of the work is already to check the two fixed points.
-    doubts: page.doubts.filter((doubt) => doubt.key !== 'fixed'), words: pageWords(page.staking, page.sketch, page.day, map.name),
+    doubts: page.doubts.filter((doubt) => doubt.key !== 'fixed'), words: pageWords(page, map.name),
     code: codeOf(`${window.location.origin}${pageUrl(map.id, page)}`),
   }
   return [frontPage(input, measureText), ...backPages(input, measureText)].map((side) => drawPage(side))

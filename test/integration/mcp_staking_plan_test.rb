@@ -56,6 +56,30 @@ class McpStakingPlanTest < ActionDispatch::IntegrationTest
     assert error
   end
 
+  test "a pipe in the way: named to an editor's AI, only said to be there for a viewer's" do
+    pipe = @map.features.create!(layer: "networks", kind: "water_pipe", name: "Conduite secrète", geometry: line_of([ 2, -10 ], [ 2, 10 ]))
+    data, = call_tool(@token, "get_staking_plan", { map_id: @map.id, feature_ids: [ @swale.id ] })
+    assert_equal [ [ "water_pipe", "Conduite secrète", true, [ [ 5, 6 ] ] ] ], data["networks"].map { _1.values_at("kind", "name", "crosses", "between_stakes") }
+
+    @map.memberships.create!(user: users(:alice), role: "viewer")
+    data, error = call_tool(personal_token(users(:alice)), "get_staking_plan", { map_id: @map.id, feature_ids: [ @swale.id ] })
+    refute error
+    assert data["known_network_near"]
+    refute data.key?("networks")
+    refute_match(/secrète|water_pipe|\b#{pipe.id}\b/, data.to_json)
+  end
+
+  test "a long line comes page by page, its far stakes measured from stakes already in" do
+    long = @map.features.create!(layer: "access", kind: "path", geometry: line_of([ -20, -12 ], [ 180, -12 ]), properties: { "planned" => true })
+    data, = call_tool(@token, "get_staking_plan", { map_id: @map.id, feature_ids: [ long.id ], spacing_m: 5, part: 2 })
+    assert_equal({ "n" => 2, "of" => 2, "from" => 21, "to" => 41, "total" => 41 }, data["part"])
+    assert_equal (21..41).to_a, data["stakes"].pluck("n")
+    first, = call_tool(@token, "get_staking_plan", { map_id: @map.id, feature_ids: [ long.id ], spacing_m: 5 })
+    relayed = first["stakes"].select { _1["from_stakes"] }
+    assert_equal first["reach"].values_at("from_stakes_already_in", "sighted_along_two_stakes").flatten.sort, relayed.pluck("n")
+    assert relayed.any?
+  end
+
   test "nothing to measure from: no tapes, and the levels all the same" do
     @map.features.where(layer: "existing").delete_all
     data, error = call_tool(@token, "get_staking_plan", { map_id: @map.id, feature_ids: [ @swale.id ] })

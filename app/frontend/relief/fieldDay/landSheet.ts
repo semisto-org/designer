@@ -5,10 +5,15 @@
 import { onImage } from '../renderLoop.ts'
 import type { StrokeLand } from '../stroke/land.ts'
 import { Paper } from '../stroke/paper.ts'
+import type { Px } from '../stroke/recognise.ts'
 import { Sight, type Spot3 } from '../stroke/sight.ts'
+import { spread } from './crowd.ts'
 
 export type Draw = (paper: Paper, sight: Sight) => void
-type Pin = { at: { x: number; y: number }; up: number }
+type Pin = { at: { x: number; y: number }; up: number; /** Set aside from its neighbours, tied to its spot by a thin line. */ apart?: boolean }
+
+/** As wide as a finger needs (px). */
+const FINGER = 46
 
 export class LandSheet {
   readonly land: StrokeLand
@@ -36,8 +41,8 @@ export class LandSheet {
   }
 
   /** An element of the page kept on a spot of the land, `up` metres above it. */
-  pin(node: HTMLElement, at: Pin['at'], up: number): () => void {
-    this.pins.set(node, { at, up })
+  pin(node: HTMLElement, at: Pin['at'], up: number, apart = false): () => void {
+    this.pins.set(node, { at, up, apart })
     this.redraw()
     return () => { this.pins.delete(node) }
   }
@@ -57,14 +62,22 @@ export class LandSheet {
       this.paper.begin(sight)
       this.draw(this.paper, sight)
     } else this.paper.put()
-    for (const [node, { at, up }] of this.pins) {
+    const crowd: Array<{ node: HTMLElement; spot: Px; at: Px }> = []
+    for (const [node, { at, up, apart }] of this.pins) {
       const px = sight.above(this.spot(at), up)
       const seen = px && px.x > -40 && px.y > -40 && px.x < sight.width + 40 && px.y < sight.height + 40
       node.style.visibility = seen ? 'visible' : 'hidden'
       if (!seen) continue
-      node.style.transform = `translate3d(${Math.round(px.x)}px, ${Math.round(px.y)}px, 0)`
-      // The nearer one shows in front.
-      node.style.zIndex = String(Math.round(px.y))
+      if (apart) crowd.push({ node, spot: { x: px.x, y: px.y }, at: { x: px.x, y: px.y } })
+      else set(node, px)
+    }
+    if (!crowd.length) return
+    spread(crowd.map((one) => one.at), FINGER)
+    for (const { node, spot, at } of crowd) {
+      set(node, at)
+      const [dx, dy] = [spot.x - at.x, spot.y - at.y]
+      node.style.setProperty('--lead', `${Math.round(Math.hypot(dx, dy))}px`)
+      node.style.setProperty('--lead-turn', `${Math.atan2(dy, dx).toFixed(3)}rad`)
     }
   }
 
@@ -73,4 +86,10 @@ export class LandSheet {
     this.pins.clear()
     this.paper.put()
   }
+}
+
+function set(node: HTMLElement, { x, y }: Px) {
+  node.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`
+  // The nearer one shows in front.
+  node.style.zIndex = String(Math.round(y))
 }

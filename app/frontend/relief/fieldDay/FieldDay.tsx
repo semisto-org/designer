@@ -6,6 +6,8 @@ import { importInPlace } from '@/lib/staleChunks'
 import type { ReliefController } from '@/relief/controller'
 import type { StudioHandle } from '@/relief/elements/ElementStudio'
 import type { MapFeature } from '@/types'
+import type { Return } from './returns.ts'
+import type { Phased } from './types.ts'
 import './fieldDay.css'
 
 export type FieldDayHandle = {
@@ -30,16 +32,22 @@ export type FieldDayProps = {
   onToday: (today: boolean) => void
   onFeatures: (features: MapFeature[]) => void
 }
+/**
+ * `onReturn`: one came back and changed the plan; `again` goes up when
+ * « Annuler » or « Rétablir » touched the tasks too. `phased`: the phases
+ * just kept, which can still be taken back once the notebook was closed.
+ */
+export type BookProps = FieldDayProps & { onReturn: (made: Return) => void; again: number; phased: Phased | null; onPhased: (made: Phased | null) => void }
 
-let notebook: ComponentType<FieldDayProps> | null = null
+let notebook: ComponentType<BookProps> | null = null
 /** The whole notebook at once, its words and its page maker with it: once open, it needs no connection to make the page one takes away. */
 const fetchNotebook = async () => (notebook ??= (await importInPlace(() => import('./Book.tsx'))).default)
 const serverAnswers = () => fetch('/up', { cache: 'no-store' }).then((response) => response.ok).catch(() => false)
 
 /** « Ce samedi »: from the 3D view, a ribbon to pull, and the notebook opens on what to do first on this land. Nothing of it is fetched before. */
 export default function FieldDay(props: FieldDayProps) {
-  const { map, open, free, onOpen } = props
-  const [Book, setBook] = useState<ComponentType<FieldDayProps> | null>(() => notebook)
+  const { map, elements, open, free, onOpen } = props
+  const [Book, setBook] = useState<ComponentType<BookProps> | null>(() => notebook)
   const [pulling, setPulling] = useState(false)
   const here = useRef(true)
   useEffect(() => { here.current = true; return () => { here.current = false } }, [])
@@ -66,7 +74,15 @@ export default function FieldDay(props: FieldDayProps) {
   // The address asked for the stakes of a work: nobody has to pull the ribbon.
   useEffect(() => { if (open && !Book) void pull() }, [open, Book]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (open && Book) return <Book key={map.id} {...props} />
+  // « Annuler » works with the notebook closed too: what a return ticked follows from here.
+  const returns = useRef<Return[]>([])
+  const [again, setAgain] = useState(0)
+  const [phased, setPhased] = useState<Phased | null>(null)
+  useEffect(() => {
+    if (returns.current.length) void Promise.all(returns.current.map((made) => made.follow(elements).catch(() => false))).then((told) => { if (here.current && told.some(Boolean)) setAgain((n) => n + 1) })
+  }, [elements])
+
+  if (open && Book) return <Book key={map.id} {...props} again={again} phased={phased} onPhased={setPhased} onReturn={(made) => { returns.current.push(made) }} />
   return free || open ? <Ribbon pulling={pulling} onPull={() => void pull()} /> : null
 }
 

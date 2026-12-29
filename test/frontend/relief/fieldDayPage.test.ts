@@ -1,16 +1,20 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { stakesAsked } from '../../../app/frontend/relief/fieldDay/asked.ts'
+import { partAsked, stakesAsked } from '../../../app/frontend/relief/fieldDay/asked.ts'
+import { spread } from '../../../app/frontend/relief/fieldDay/crowd.ts'
 import { backPages, clipped, frontPage, SHEET, wrap, type Measure, type Op, type PageInput } from '../../../app/frontend/relief/fieldDay/page.ts'
+import { idsText, runsOf } from '../../../app/frontend/relief/fieldDay/runs.ts'
 import type { FieldWork } from '../../../app/frontend/relief/fieldDay/types.ts'
-import { byLayer, gathered } from '../../../app/frontend/relief/fieldDay/works.ts'
+import { byLayer, gathered, stakings } from '../../../app/frontend/relief/fieldDay/works.ts'
 
 // About as wide as Inter.
 const measure: Measure = (text, _font, size) => text.length * size * 0.52
 
 const words: PageInput['words'] = {
-  title: 'Piqueter la baissière basse', when: 'Samedi 2 janvier 2027 · Le jardin', count: '', fixed: { none: 'Aucun point fixe.', between: 'De A à B : 50,95 m.', measured: 'Mesuré :' },
-  head: { stake: 'Piquet', a: 'Depuis A', b: 'Depuis B', level: 'Niveau', along: 'Le long', plant: 'Plante', measured: 'Mesuré', seen: 'Ce que je vois' },
+  title: 'Piqueter la baissière basse', when: 'Samedi 2 janvier 2027 · Le jardin', count: '36,55 m à plat', part: null, alert: null,
+  fixed: { none: 'Aucun point fixe.', between: 'De A à B : 50,95 m.', measured: 'Mesuré :', hook: (point) => (point.trunk ? 'à l’écorce' : null) },
+  head: { n: 'Piquet', a: 'Depuis A', b: 'Depuis B', level: 'Niveau', along: 'Au sol', plant: 'Plante', measured: 'Mesuré', seen: 'Ce que je vois' },
+  unit: { a: 'm à plat (tendu)', b: 'm à plat (tendu)', along: 'm' }, sight: ([a, b]) => `vise ${a} et ${b}`,
   metres: (m) => m.toFixed(2).replace('.', ','), level: (m) => `${Math.round(m * 100)} cm`, foot: ['Rubans tenus à plat.', 'Niveaux sûrs à 10 cm près.'], downhill: 'descend de 4 %', contours: 'une courbe tous les 25 cm', north: 'N',
   order: { title: "Dans l'ordre", steps: Array.from({ length: 7 }, (_, i) => `Étape ${i + 1} : ${'marche le long de la ligne et regarde '.repeat(3)}`) },
   doubts: { title: 'Ce que la carte ne sait pas' }, notes: { title: 'Ce que je vois', back: 'De retour, scanne ce carré.' }, brand: 'Semisto Terranova',
@@ -64,6 +68,53 @@ test('no fixed point: the page says it, and has no column of tapes', () => {
   assert.ok(!texts.includes('Depuis A'))
 })
 
+const textsOf = (ops: Op[]) => ops.flatMap((op) => (op.op === 'text' ? [op] : []))
+
+test('a tape says what it reads held level and pulled tight, and the stake it starts from when that is not A or B', () => {
+  const page = input(4)
+  page.staking.stakes[0].a = { m: 83.24, taut: 84.02 }
+  page.staking.stakes[2] = { ...page.staking.stakes[2], a: { m: 9.1, from: 2 }, b: { m: 12.4, taut: 12.6, from: 1 } }
+  page.staking.stakes[3] = { ...page.staking.stakes[3], a: { m: 4, from: 3 }, b: undefined, sight: [2, 3], ground: 12.75 }
+  const ops = frontPage(page, measure)
+  onSheet(ops)
+  const texts = textsOf(ops)
+  const taut = texts.find((op) => op.text === '(84,02)')!
+  const flat = texts.find((op) => op.text === '83,24' && op.y === taut.y)!
+  assert.ok(flat.size > taut.size && flat.bold)
+  // In its own column, clear of the figure held level.
+  assert.ok(taut.x - measure(taut.text, 'sans', taut.size, false) > flat.x)
+  assert.ok(texts.some((op) => op.text === 'vise 2 et 3'))
+  assert.ok(texts.some((op) => op.text === '12,75'), 'the ground, not the flat distance along the line')
+  const row = texts.find((op) => op.text === '9,10')!.y
+  assert.ok(texts.some((op) => op.text === '2' && op.y === row && op.font === 'hand'))
+})
+
+test('a page of a long line keeps the numbers of its stakes, and says which page it is', () => {
+  const page = input(6)
+  page.staking.stakes.forEach((stake, i) => { stake.n = 22 + i })
+  page.words = { ...words, part: 'page 2 sur 4', alert: 'Attention : une conduite est tout près.' }
+  const texts = textsOf(frontPage(page, measure)).map((op) => op.text.replaceAll('\u00a0', ' '))
+  for (const text of ['22', '27', 'page 2 sur 4', 'Attention : une conduite est tout près.']) assert.ok(texts.includes(text), text)
+  assert.ok(!texts.includes('1'))
+})
+
+test('a mark that would hide a stake steps aside', () => {
+  const page = input(9)
+  page.sketch.b = page.sketch.stakes[8]
+  const texts = textsOf(frontPage(page, measure))
+  const last = texts.find((op) => op.text === '9' && op.halo)!
+  const mark = texts.find((op) => op.text === 'B' && op.ink === 'paper' && op.y < last.y + 40 && op.y > last.y - 40)!
+  assert.ok(Math.hypot(mark.x - last.x, mark.y - last.y) > 4)
+})
+
+test('a trunk says where to hold the tape; a long name is written smaller, not cut', () => {
+  const page = input(4)
+  page.staking.fixed.b = { ...page.staking.fixed.b!, trunk: true, label: 'Vieux pommier en espalier, côté ouest' }
+  const texts = textsOf(frontPage(page, measure)).map((op) => op.text)
+  assert.ok(texts.includes('à l’écorce'))
+  assert.ok(texts.includes('Vieux pommier en espalier, côté ouest'))
+})
+
 test('a line of the sketch stops at its frame', () => {
   const box = { x0: 0, y0: 0, x1: 10, y1: 10 }
   assert.deepEqual(clipped([[-5, 5], [15, 5]], box), [[[0, 5], [10, 5]]])
@@ -91,9 +142,48 @@ test('many kinds of plants make one line for what they wait for, few stay one by
   assert.equal(lines[2].waits?.count, 4)
 })
 
+test('a line of the list says how many of each, and stands where its first plant stood', () => {
+  const plant = (key: string, ids: number[], extra: object = {}) => ({ key, phaseId: null, kind: 'plant', layer: 'plants', label: `${key} × ${ids.length}`, species: key, count: ids.length, done: 0, featureIds: ids, todoIds: ids, stakeIds: ids, state: 'now', ...extra }) as FieldWork
+  const swale = { key: 'swale', phaseId: null, kind: 'swale', layer: 'water', label: 'Baissière', count: 1, done: 0, featureIds: [99], todoIds: [99], stakeIds: [99], state: 'wait' } as FieldWork
+  const later = plant('Consoude', [20], { state: 'wait', waits: { reason: 'season', month: 'mars' } })
+  const lines = gathered([plant('Pommier', [1]), plant('Aulne', [2, 3, 4]), plant('Cassis', [5]), plant('Sureau', [6, 7], { todoIds: [7] }), swale, later], (count, species) => `${count} · ${species}`)
+  assert.deepEqual(lines.map((l) => l.label), ['7 · 4', 'Baissière', 'Consoude × 1'])
+  assert.deepEqual(lines[0].each, [{ name: 'Aulne', count: 3 }, { name: 'Cassis', count: 1 }, { name: 'Pommier', count: 1 }, { name: 'Sureau', count: 1 }])
+})
+
+test('every line and every plant of the list can be staked, none is left out', () => {
+  const work = (extra: object) => ({ key: 'x', phaseId: null, kind: 'swale', layer: 'water', label: 'Baissière × 2', count: 2, done: 0, featureIds: [], todoIds: [], stakeIds: [], state: 'now', ...extra }) as FieldWork
+  assert.deepEqual(stakings(work({})), [])
+  assert.deepEqual(stakings(work({ stakeIds: [4] })), [{ ids: [4] }])
+  assert.deepEqual(stakings(work({ stakeIds: [4, 5], lines: [{ id: 4, label: 'La haute' }, { id: 5, label: 'La basse' }] })), [{ ids: [4], line: 'La haute' }, { ids: [5], line: 'La basse' }])
+  const many = Array.from({ length: 500 }, (_, i) => i + 1)
+  const goes = stakings(work({ kind: 'plant', layer: 'plants', stakeIds: many }))
+  assert.deepEqual(goes.map(({ ids, rank }) => [ids.length, rank]), [[240, 'first'], [240, 'next'], [20, 'next']])
+  assert.deepEqual(goes.flatMap(({ ids }) => ids), many)
+  assert.deepEqual(stakings(work({ kind: 'plant', layer: 'plants', stakeIds: many.slice(0, 47), nowIds: [1, 2] })), [{ ids: [1, 2] }])
+})
+
 test('the address on the page opens the notebook on its stakes', () => {
   assert.deepEqual(stakesAsked('?hand=stroke&stakes=1327'), [1327])
   assert.deepEqual(stakesAsked('?stakes=4,5,6'), [4, 5, 6])
+  assert.deepEqual(stakesAsked('?stakes=1201-1204,1230'), [1201, 1202, 1203, 1204, 1230])
+  assert.equal(stakesAsked('?stakes=1-999999')!.length, 240)
+  assert.equal(partAsked('?stakes=4&part=2'), 2)
+  assert.equal(partAsked('?stakes=4&part=x'), null)
   assert.equal(stakesAsked('?stakes=abc,-2'), null)
   assert.equal(stakesAsked(''), null)
+})
+
+test('numbers one after the other are said by their ends, whichever way one walks', () => {
+  assert.deepEqual(runsOf([9, 10, 11, 8, 7, 6, 3]), [[9, 10, 11], [8, 7, 6], [3]])
+  const ids = [1201, 1202, 1203, 1230, 1228, 1227]
+  assert.equal(idsText(ids), '1201-1203,1230,1228,1227')
+  assert.deepEqual(stakesAsked(`?stakes=${idsText(ids)}`), ids)
+})
+
+test('the corners of one house step apart until a finger can choose one', () => {
+  const spots = [{ x: 400, y: 300 }, { x: 408, y: 303 }, { x: 400, y: 300 }, { x: 420, y: 296 }, { x: 900, y: 80 }]
+  spread(spots, 46)
+  for (let i = 0; i < spots.length; i++) for (let k = i + 1; k < spots.length; k++) assert.ok(Math.hypot(spots[i].x - spots[k].x, spots[i].y - spots[k].y) >= 44, `${i} and ${k}`)
+  assert.deepEqual(spots[4], { x: 900, y: 80 }, 'one alone stays on its spot')
 })

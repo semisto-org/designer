@@ -5,7 +5,7 @@
 // come in the reader's language, and any pen can draw it (pagePen.ts, for
 // the screen, the printer and the PDF). Tested in test/frontend/relief.
 
-import type { Doubt, SketchData, SketchThing, Staking } from './types.ts'
+import type { Doubt, FixedPoint, SketchData, SketchThing, Stake, Staking, Tape } from './types.ts'
 
 export const SHEET = { width: 210, height: 297, margin: 13 } as const
 
@@ -18,6 +18,7 @@ export type Op =
   | { op: 'line'; points: XY[]; ink: Ink; width: number; dash?: number[]; closed?: boolean; fill?: Ink; alpha?: number; soft?: boolean }
   | { op: 'disc'; x: number; y: number; r: number; fill?: Ink; ink?: Ink; width?: number; alpha?: number }
 
+type ColumnKey = 'n' | 'plant' | 'a' | 'b' | 'along' | 'level' | 'measured' | 'seen'
 export type Measure = (text: string, font: Font, size: number, bold: boolean) => number
 
 export type PageWords = {
@@ -25,10 +26,18 @@ export type PageWords = {
   /** « Samedi 2 janvier 2027 · Le jardin ». */
   when: string
   count: string
-  fixed: { none: string; between: string | null; measured: string }
-  head: { stake: string; a: string; b: string; level: string; along: string; plant: string; measured: string; seen: string }
+  /** « page 2 sur 4 », of a work with more stakes than a page holds. */
+  part: string | null
+  /** A known pipe or cable is near: said before anything else, never which nor where. */
+  alert: string | null
+  fixed: { none: string; between: string | null; measured: string; /** Where to hold the tape on it. */ hook: (point: FixedPoint) => string | null }
+  /** The heading of each column, and under it what its figures are. */
+  head: Record<ColumnKey, string>
+  unit: Partial<Record<ColumnKey, string>>
   metres: (m: number) => string
   level: (m: number) => string
+  /** In line with two stakes. */
+  sight: (stakes: [number, number]) => string
   foot: string[]
   downhill: string | null
   contours: string | null
@@ -55,35 +64,50 @@ export function wrap(text: string, width: number, measure: (text: string) => num
   return line ? [...lines, line] : lines
 }
 
+/** The heading of the table: two lines, what it is and in what. */
+const HEAD = 9.6
+const FOOT = 3.2
+
 export function frontPage({ staking, sketch, words }: PageInput, measure: Measure): Op[] {
   const ops: Op[] = []
   const rows = staking.stakes.length
-  const rowHeight = rows <= 13 ? 7.4 : rows <= 18 ? 6 : 4.9
   const title = wrap(words.title, INNER - 34, (text) => measure(text, 'serif', 8.6, true)).slice(0, 2)
   title.forEach((line, i) => ops.push({ op: 'text', x: M, y: M + 7 + i * 9, text: line, font: 'serif', size: 8.6, ink: 'ink', bold: true }))
   let y = M + 7 + title.length * 9 - 2
   ops.push({ op: 'text', x: M, y, text: words.when, font: 'hand', size: 6.4, ink: 'soft' })
   ops.push({ op: 'text', x: W - M, y: M + 4, text: words.brand, font: 'serif', size: 4, ink: 'faint', align: 'right' })
+  if (words.part) ops.push({ op: 'text', x: W - M, y, text: words.part, font: 'hand', size: 6.4, ink: 'stake', bold: true, align: 'right' })
   y += 5.6
-  ops.push({ op: 'text', x: M, y, text: words.count, font: 'sans', size: 3.7, ink: 'ink' })
-  y += 3.4
+  const say = (text: string, ink: Ink, bold: boolean) => wrap(text, INNER, (one) => measure(one, 'sans', 3.7, bold)).slice(0, 2).forEach((line) => {
+    ops.push({ op: 'text', x: M, y, text: line, font: 'sans', size: 3.7, ink, bold })
+    y += 4.7
+  })
+  say(words.count, 'ink', false)
+  if (words.alert) say(words.alert, 'stake', true)
+  y -= 1.3
 
   // The table, its heading, the two fixed points and the foot keep their room; the sketch takes the rest.
-  const table = 8 + rows * rowHeight
-  const below = 21 + table + 5 + words.foot.length * 4.4
-  const frame = { x: M, y, w: INNER, h: Math.max(62, H - M - y - below) }
+  const { a, b } = staking.fixed
+  const foot = words.foot.flatMap((text) => wrap(text, INNER, (one) => measure(one, 'sans', FOOT, false)))
+  const points = a && b ? 14.5 : 12.5
+  const under = (row: number) => 7 + points + HEAD + rows * row + 5 + (foot.length - 1) * 4.2 + 1
+  let rowHeight = rows <= 13 ? 7.4 : rows <= 18 ? 6 : 4.9
+  while (rowHeight > 4.5 && H - M - y - under(rowHeight) < 62) rowHeight -= 0.1
+  const frame = { x: M, y, w: INNER, h: Math.max(48, H - M - y - under(rowHeight)) }
   ops.push(...drawSketch(sketch, staking, frame, words, measure))
   y += frame.h + 7
 
-  const { a, b } = staking.fixed
   if (a && b) {
     const half = INNER / 2 - 3
     ;[{ mark: 'A', point: a, ink: 'a' as const, x: M }, { mark: 'B', point: b, ink: 'b' as const, x: M + half + 6 }].forEach(({ mark, point, ink, x }) => {
-      ops.push(...flag(mark, x + 3.4, y - 1.4, ink))
-      const [first, second] = wrap(point.label, half - 10, (text) => measure(text, 'serif', 4.8, true))
-      ops.push({ op: 'text', x: x + 9, y, text: second ? `${first}…` : first, font: 'serif', size: 4.8, ink: 'ink', bold: true })
+      ops.push(...flag(mark, x + 3.4, y - 0.4, ink))
+      // The end of a name says which of three apple trees it is: written smaller rather than cut.
+      const size = [4.8, 4.3, 3.8, 3.4].find((one) => measure(point.label, 'serif', one, true) <= half - 10) ?? 3.4
+      const hook = words.fixed.hook(point)
+      ops.push({ op: 'text', x: x + 9, y: hook ? y - 0.6 : y + 1.2, text: fitted(point.label, half - 9, (text) => measure(text, 'serif', size, true)), font: 'serif', size, ink: 'ink', bold: true })
+      if (hook) ops.push({ op: 'text', x: x + 9, y: y + 3.5, text: fitted(hook, half - 9, (text) => measure(text, 'sans', FOOT, false)), font: 'sans', size: FOOT, ink: 'soft' })
     })
-    y += 7.5
+    y += 9.5
     ops.push({ op: 'text', x: M, y, text: words.fixed.between ?? '', font: 'sans', size: 3.7, ink: 'ink' })
     const right = M + measure(words.fixed.between ?? '', 'sans', 3.7, false) + 6
     ops.push({ op: 'text', x: right, y, text: words.fixed.measured, font: 'sans', size: 3.7, ink: 'ink' })
@@ -96,53 +120,63 @@ export function frontPage({ staking, sketch, words }: PageInput, measure: Measur
   y += 5
 
   ops.push(...drawTable(staking, words, y, rowHeight, measure))
-  y += table + 5
-  words.foot.forEach((line, i) => ops.push({ op: 'text', x: M, y: y + i * 4.4, text: line, font: 'sans', size: 3.2, ink: 'soft' }))
+  y += HEAD + rows * rowHeight + 5
+  foot.forEach((line, i) => ops.push({ op: 'text', x: M, y: y + i * 4.2, text: line, font: 'sans', size: FOOT, ink: 'soft' }))
   return ops
 }
 
-type Column = { key: string; label: string; width: number; align: 'left' | 'right' | 'center' }
+type Column = { key: ColumnKey; width: number; align: 'left' | 'right' | 'center' }
 
 function drawTable(staking: Staking, words: PageWords, top: number, rowHeight: number, measure: Measure): Op[] {
   const ops: Op[] = []
+  const { stakes } = staking
   const plants = staking.shape === 'points'
   const taped = !!staking.fixed.a && !!staking.fixed.b
-  const levels = staking.stakes.some((s) => s.level != null)
+  const levels = stakes.some((s) => s.level != null)
+  // Room for the second figure and for the number of a stake one starts from, when there is any.
+  const wide = stakes.some((s) => s.sight || [s.a, s.b].some((tape) => tape?.taut != null || tape?.from != null))
+  const tapeWidth = wide ? 33 : 23
   const columns: Column[] = [
-    { key: 'n', label: words.head.stake, width: 14, align: 'center' },
-    ...(plants ? [{ key: 'plant', label: words.head.plant, width: 40, align: 'left' as const }] : []),
-    ...(taped ? [{ key: 'a', label: words.head.a, width: 23, align: 'right' as const }, { key: 'b', label: words.head.b, width: 23, align: 'right' as const }] : []),
-    ...(plants ? [] : [{ key: 'along', label: words.head.along, width: 23, align: 'right' as const }]),
-    ...(levels ? [{ key: 'level', label: words.head.level, width: 22, align: 'right' as const }, { key: 'measured', label: words.head.measured, width: 27, align: 'center' as const }] : []),
+    { key: 'n', width: 14, align: 'center' },
+    ...(plants ? [{ key: 'plant' as const, width: wide ? 32 : 40, align: 'left' as const }] : []),
+    ...(taped ? [{ key: 'a' as const, width: tapeWidth, align: 'right' as const }, { key: 'b' as const, width: tapeWidth, align: 'right' as const }] : []),
+    ...(plants ? [] : [{ key: 'along' as const, width: 21, align: 'right' as const }]),
+    ...(levels ? [{ key: 'level' as const, width: 20, align: 'right' as const }, { key: 'measured' as const, width: 24, align: 'center' as const }] : []),
   ]
   const used = columns.reduce((sum, c) => sum + c.width, 0)
-  columns.push({ key: 'seen', label: words.head.seen, width: INNER - used, align: 'left' })
+  columns.push({ key: 'seen', width: INNER - used, align: 'left' })
   const size = Math.min(4.4, rowHeight * 0.68)
-  const bottom = top + 8 + staking.stakes.length * rowHeight
+  // The figures held level end under one another, clear of the longest one in brackets.
+  const aside = Math.max(0, ...stakes.flatMap((s) => [s.a, s.b]).map((tape) => (tape?.taut == null ? 0 : measure(tight(tape.taut, words), 'sans', size * TIGHT, false) + 1.4)))
+  const bottom = top + HEAD + stakes.length * rowHeight
+  const place = (x: number, { width, align }: Column) => (align === 'right' ? x + width - 2 : align === 'center' ? x + width / 2 : x + 2)
 
   let x = M
   for (const column of columns) {
-    const at = column.align === 'right' ? x + column.width - 2 : column.align === 'center' ? x + column.width / 2 : x + 2
-    const ink = column.key === 'a' ? 'a' : column.key === 'b' ? 'b' : 'soft'
-    ops.push({ op: 'text', x: at, y: top + 5.2, text: fitted(column.label, column.width - 3, (text) => measure(text, 'sans', 3.3, true)), font: 'sans', size: 3.3, ink, bold: true, align: column.align })
+    const { key, width, align } = column
+    const ink = key === 'a' ? 'a' : key === 'b' ? 'b' : 'soft'
+    const unit = words.unit[key]
+    ops.push({ op: 'text', x: place(x, column), y: top + (unit ? 4 : 5.8), text: fitted(words.head[key], width - 3, (text) => measure(text, 'sans', 3.4, true)), font: 'sans', size: 3.4, ink, bold: true, align })
+    if (unit) ops.push({ op: 'text', x: place(x, column), y: top + 7.8, text: fitted(unit, width - 2.5, (text) => measure(text, 'sans', 2.9, false)), font: 'sans', size: 2.9, ink: 'soft', align })
     // Where one writes outside: a paler wash, and its own edge.
-    if (column.key === 'measured' || column.key === 'seen') ops.push({ op: 'line', points: [[x, top + 8], [x + column.width, top + 8], [x + column.width, bottom], [x, bottom]], ink: 'rule', width: 0.2, closed: true, fill: 'wash', alpha: 0.6 })
-    x += column.width
+    if (key === 'measured' || key === 'seen') ops.push({ op: 'line', points: [[x, top + HEAD], [x + width, top + HEAD], [x + width, bottom], [x, bottom]], ink: 'rule', width: 0.2, closed: true, fill: 'wash', alpha: 0.6 })
+    x += width
   }
-  ops.push({ op: 'line', points: [[M, top + 8], [W - M, top + 8]], ink: 'ink', width: 0.4 })
-  staking.stakes.forEach((stake, i) => {
-    const base = top + 8 + (i + 1) * rowHeight
+  ops.push({ op: 'line', points: [[M, top + HEAD], [W - M, top + HEAD]], ink: 'ink', width: 0.4 })
+  stakes.forEach((stake, i) => {
+    const base = top + HEAD + (i + 1) * rowHeight
     const y = base - (rowHeight - size) / 2 - size * 0.12
     let x = M
-    for (const { key, width, align } of columns) {
-      const at = align === 'right' ? x + width - 2 : align === 'center' ? x + width / 2 : x + 2
-      const value = key === 'n' ? String(stake.n)
-        : key === 'a' ? tape(stake.a, words)
-          : key === 'b' ? tape(stake.b, words)
-            : key === 'along' ? words.metres(stake.along)
-              : key === 'level' && stake.level != null ? words.level(stake.level)
-                : key === 'plant' ? fitted(stake.label ?? '', width - 3, (text) => measure(text, 'sans', size * 0.9, false)) : ''
-      if (value) ops.push({ op: 'text', x: at, y, text: value, font: key === 'n' ? 'hand' : 'sans', size: key === 'n' ? size * 1.5 : key === 'plant' ? size * 0.9 : size, ink: key === 'n' ? 'stake' : 'ink', bold: key === 'n' || key === 'a' || key === 'b', align })
+    for (const column of columns) {
+      const { key, width, align } = column
+      if (key === 'a' || key === 'b') ops.push(...tapeCell(stake, key, x, y, width, size, aside, words))
+      else {
+        const value = key === 'n' ? String(stake.n)
+          : key === 'along' ? words.metres(levels ? stake.ground : stake.along)
+            : key === 'level' && stake.level != null ? words.level(stake.level)
+              : key === 'plant' ? fitted(stake.label ?? '', width - 3, (text) => measure(text, 'sans', size * 0.9, false)) : ''
+        if (value) ops.push({ op: 'text', x: place(x, column), y, text: value, font: key === 'n' ? 'hand' : 'sans', size: key === 'n' ? size * 1.5 : key === 'plant' ? size * 0.9 : size, ink: key === 'n' ? 'stake' : 'ink', bold: key === 'n', align })
+      }
       x += width
     }
     ops.push({ op: 'line', points: [[M, base], [W - M, base]], ink: 'rule', width: 0.2 })
@@ -150,8 +184,24 @@ function drawTable(staking: Staking, words: PageWords, top: number, rowHeight: n
   return ops
 }
 
-/** Pulled tight down the slope a tape reads more: that figure is the one to pull. */
-const tape = (tape: { m: number; taut?: number; hidden?: true } | undefined, words: PageWords) => (tape ? `${tape.hidden ? '* ' : ''}${words.metres(tape.m)}` : '')
+const TIGHT = 0.76
+const tight = (taut: number, words: PageWords) => `(${words.metres(taut)})`
+
+/**
+ * One tape: the figure held level, larger, and in brackets the one pulled
+ * tight; before them the number of the stake it starts from, when that is
+ * neither A nor B. A stake one sights along two others has a word instead of
+ * its second tape.
+ */
+function tapeCell(stake: Stake, key: 'a' | 'b', x: number, y: number, width: number, size: number, aside: number, words: PageWords): Op[] {
+  const tape: Tape | undefined = stake[key]
+  if (!tape) return key === 'b' && stake.sight ? [{ op: 'text', x: x + width - 2, y, text: words.sight(stake.sight), font: 'sans', size: size * 0.82, ink: 'stake', align: 'right' }] : []
+  return [
+    ...(tape.from != null ? [{ op: 'text' as const, x: x + 1.5, y, text: String(tape.from), font: 'hand' as const, size: size * 1.2, ink: 'stake' as const, bold: true }] : []),
+    { op: 'text', x: x + width - 2 - aside, y, text: `${tape.hidden ? '* ' : ''}${words.metres(tape.m)}`, font: 'sans', size, ink: tape.far ? 'soft' : 'ink', bold: !tape.far, align: 'right' },
+    ...(tape.taut != null ? [{ op: 'text' as const, x: x + width - 2, y, text: tight(tape.taut, words), font: 'sans' as const, size: size * TIGHT, ink: 'soft' as const, align: 'right' as const }] : []),
+  ]
+}
 
 function fitted(text: string, width: number, measure: (text: string) => number): string {
   if (measure(text) <= width) return text
@@ -207,23 +257,30 @@ function drawSketch(sketch: SketchData, staking: Staking, frame: { x: number; y:
   const line = sketch.line.map(at)
   const stakes = sketch.stakes.map(at)
   if (sketch.closed) ops.push({ op: 'line', points: line, ink: 'water', width: 0, closed: true, fill: staking.features[0].layer === 'water' ? 'water' : 'roof', alpha: 0.1 })
-  // The first stake's two tapes: the gesture, once, and the rest follows.
+  // The two tapes of one stake that A and B both reach: the gesture, once, and the rest follows.
   const [a, b] = [sketch.a && at(sketch.a), sketch.b && at(sketch.b)]
-  ;([[a, staking.stakes[0]?.a, 'a'], [b, staking.stakes[0]?.b, 'b']] as const).forEach(([from, first, ink]) => {
-    if (!from || !first) return
-    ops.push({ op: 'line', points: [from, stakes[0]], ink, width: 0.35, dash: ink === 'a' ? undefined : [2.2, 1.2] })
-    ops.push(...onLine(words.metres(first.m), from, stakes[0], ink))
+  const shown = Math.max(0, staking.stakes.findIndex(({ a, b }) => a && b && !a.from && !b.from && !a.far && !b.far))
+  ;([[a, staking.stakes[shown]?.a, 'a'], [b, staking.stakes[shown]?.b, 'b']] as const).forEach(([from, tape, ink]) => {
+    if (!from || !tape || tape.from) return
+    ops.push({ op: 'line', points: [from, stakes[shown]], ink, width: 0.35, dash: ink === 'a' ? undefined : [2.2, 1.2] })
+    ops.push(...onLine(words.metres(tape.m), from, stakes[shown], stakes, ink))
   })
   if (staking.shape !== 'points') ops.push({ op: 'line', points: line, ink: 'ink', width: 0.7, soft: staking.shape !== 'corners' })
-  for (const { text, at: [x, y] } of placed(named, stakes, (one) => measure(one, 'hand', 4.6, false), box)) ops.push({ op: 'text', x, y, text, font: 'hand', size: 4.6, ink: 'soft', align: 'center', halo: true })
+  // A mark that would lie on a stake steps aside, tied to its place by a line.
+  const flags = ([['A', a, 'a'], ['B', b, 'b']] as const).flatMap(([mark, spot, ink]) => (spot ? [{ mark, ink, spot, at: clearOf(spot, stakes, box) }] : []))
+  for (const { text, at: [x, y] } of placed(named, stakes, flags.map((one) => one.at), (one) => measure(one, 'hand', 4.6, false), box)) ops.push({ op: 'text', x, y, text, font: 'hand', size: 4.6, ink: 'soft', align: 'center', halo: true })
   stakes.forEach(([x, y], i) => {
     ops.push({ op: 'disc', x, y, r: 0.9, fill: 'stake', ink: 'paper', width: 0.25 })
-    const away = beside(stakes, i)
+    const side = beside(stakes, i)
+    const free = (way: XY) => Math.min(Infinity, ...flags.map((one) => Math.hypot(one.at[0] - x - way[0] * 4, one.at[1] - y - way[1] * 4)))
+    const away: XY = free(side) < 6.5 && free([-side[0], -side[1]]) > free(side) ? [-side[0], -side[1]] : side
     const crowded = i > 0 && i < stakes.length - 1 && Math.hypot(x - stakes[i - 1][0], y - stakes[i - 1][1]) < 5 && i % 2 === 1
-    if (!crowded) ops.push({ op: 'text', x: x + away[0] * 4, y: y + away[1] * 4 + 1.7, text: String(i + 1), font: 'hand', size: 5.6, ink: 'stake', bold: true, align: 'center', halo: true })
+    if (!crowded) ops.push({ op: 'text', x: x + away[0] * 4, y: y + away[1] * 4 + 1.7, text: String(staking.stakes[i].n), font: 'hand', size: 5.6, ink: 'stake', bold: true, align: 'center', halo: true })
   })
-  if (a) ops.push(...flag('A', a[0], a[1], 'a'))
-  if (b) ops.push(...flag('B', b[0], b[1], 'b'))
+  for (const { mark, ink, spot, at: [x, y] } of flags) {
+    if (Math.hypot(x - spot[0], y - spot[1]) > 0.1) ops.push({ op: 'line', points: [spot, [x, y]], ink, width: 0.35 }, { op: 'disc', x: spot[0], y: spot[1], r: 0.8, fill: ink })
+    ops.push(...flag(mark, x, y, ink))
+  }
 
   // North, the scale, and which way the ground goes down.
   const [nx, ny] = [box.x1 - 8, box.y0 + 13]
@@ -257,8 +314,8 @@ function arrow(from: XY, to: XY, ink: Ink): Op[] {
 }
 
 /** Names that would lie on a stake or on one another step aside, or stay out. */
-function placed(names: Array<{ text: string; at: XY }>, stakes: XY[], width: (text: string) => number, box: { x0: number; y0: number; x1: number; y1: number }) {
-  const taken = stakes.map(([x, y]) => ({ x0: x - 3, x1: x + 3, y0: y - 5, y1: y + 3 }))
+function placed(names: Array<{ text: string; at: XY }>, stakes: XY[], flags: XY[], width: (text: string) => number, box: { x0: number; y0: number; x1: number; y1: number }) {
+  const taken = [...stakes.map(([x, y]) => ({ x0: x - 3, x1: x + 3, y0: y - 5, y1: y + 3 })), ...flags.map(([x, y]) => ({ x0: x - 3.6, x1: x + 3.6, y0: y - 3.6, y1: y + 3.6 }))]
   return names.flatMap(({ text, at: [x, y] }) => {
     const half = width(text) / 2
     for (const down of [0, 6, -5, 11]) {
@@ -272,6 +329,15 @@ function placed(names: Array<{ text: string; at: XY }>, stakes: XY[], width: (te
   })
 }
 
+/** The nearest place around a spot where a mark covers no stake, inside the frame. */
+function clearOf(spot: XY, stakes: XY[], box: { x0: number; y0: number; x1: number; y1: number }): XY {
+  const gap = ([x, y]: XY) => Math.min(Infinity, ...stakes.map(([p, q]) => Math.hypot(p - x, q - y)))
+  if (gap(spot) >= 5.5) return spot
+  const around = [8, 11].flatMap((r) => Array.from({ length: 12 }, (_, i): XY => [spot[0] + Math.cos((i * Math.PI) / 6) * r, spot[1] + Math.sin((i * Math.PI) / 6) * r]))
+    .filter(([x, y]) => x > box.x0 + 4 && x < box.x1 - 4 && y > box.y0 + 4 && y < box.y1 - 4)
+  return around.find((one) => gap(one) >= 7) ?? around.reduce((best, one) => (gap(one) > gap(best) ? one : best), spot)
+}
+
 /** Which way a stake's number stands: off the line. */
 function beside(points: XY[], i: number): XY {
   const [before, after] = [points[Math.max(0, i - 1)], points[Math.min(points.length - 1, i + 1)]]
@@ -281,9 +347,11 @@ function beside(points: XY[], i: number): XY {
   return y > 0.3 ? [-x, -y] : [x, y]
 }
 
-/** A length written along its tape, readable from below. */
-function onLine(text: string, from: XY, to: XY, ink: Ink): Op[] {
-  const [x, y] = [from[0] + (to[0] - from[0]) * 0.45, from[1] + (to[1] - from[1]) * 0.45]
+/** A length written along its tape where no stake stands, readable from below. */
+function onLine(text: string, from: XY, to: XY, stakes: XY[], ink: Ink): Op[] {
+  const spot = (t: number): XY => [from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t]
+  const room = ([x, y]: XY) => Math.min(...stakes.map(([p, q]) => Math.hypot(p - x, q - y)))
+  const [x, y] = [0.45, 0.6, 0.3, 0.72, 0.2].map(spot).reduce((best, one) => (room(best) < 9 && room(one) > room(best) ? one : best))
   let turn = Math.atan2(to[1] - from[1], to[0] - from[0])
   if (turn > Math.PI / 2) turn -= Math.PI
   if (turn < -Math.PI / 2) turn += Math.PI

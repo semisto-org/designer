@@ -25,7 +25,7 @@ module FieldDay
     def as_json(*)
       a, b = @staking.fixed
       {
-        box: box.map { _1.round(1) }, line: line.map { place(_1) }, closed: @staking.shape == "corners" || @staking.shape == "outline",
+        box: box.map { _1.round(1) }, line: line.map { place(_1) }, closed: !@staking.parts? && %w[corners outline].include?(@staking.shape),
         stakes: stakes.map { place(_1) }, a: a && place(a.position), b: b && place(b.position),
         things:, contours: contours[:lines], contourStep: contours[:step], downhill: downhill
       }.compact
@@ -36,7 +36,16 @@ module FieldDay
 
       def stakes = @stakes ||= @staking.stakes.map(&:position)
 
-      def line = @line ||= @staking.shape == "points" ? stakes : Outline.of(@staking.feature).path
+      # Of a long line, the stretch of this page only: its stakes could not be told apart otherwise.
+      def line
+        @line ||= if @staking.shape == "points" then stakes
+        elsif @staking.parts? && @staking.shape == "line" then outline.between(*@staking.stakes.values_at(0, -1).map(&:along))
+        elsif @staking.parts? then stakes
+        else outline.path
+        end
+      end
+
+      def outline = @outline ||= Outline.of(@staking.feature)
 
       def place(position) = Geodesy.offset(stakes.first, position).map { _1.round(2) }
 
@@ -136,7 +145,7 @@ module FieldDay
       # Which way the ground falls at the middle of the work: { bearing:, pct: }.
       def downhill
         return nil if ground.empty?
-        middle = @staking.shape == "points" ? stakes[stakes.size / 2] : Outline.of(@staking.feature).at(Outline.of(@staking.feature).length / 2)
+        middle = @staking.shape == "points" || @staking.parts? ? stakes[stakes.size / 2] : outline.at(outline.length / 2)
         east, west, north, south = [ [ 3, 0 ], [ -3, 0 ], [ 0, 3 ], [ 0, -3 ] ].map { |dx, dy| heights.between(*Geodesy.travel(middle, dx, dy)) }
         return nil unless east && west && north && south
         dx, dy = (east - west) / 6, (north - south) / 6

@@ -13,9 +13,11 @@ module FieldDay
     MOST_TASKS = 60
     MOST_FIRST = 3
 
-    def initialize(map, today: Date.current)
+    # plan: an Implementation::Plan already read, a supposed one for instance (Phasing).
+    def initialize(map, today: Date.current, plan: nil)
       @map = map
       @today = today
+      @plan = plan&.as_json
       @saturday = FieldDay.saturday(today)
     end
 
@@ -58,9 +60,26 @@ module FieldDay
           {
             key: "#{phase&.fetch(:id) || 0}-#{group[:key]}", phaseId: phase&.fetch(:id), kind: group[:kind], layer: group[:layer],
             label: title(group), count: group[:count], done: group[:count] - todo.size, featureIds: group[:featureIds], todoIds: todo,
-            hours: group[:hours], machine: group[:machine] || nil, stakeIds: todo & stakeable_ids, **state(group, phase, todo)
+            hours: group[:hours], machine: group[:machine] || nil, stakeIds: todo & stakeable_ids, lines: lines_of(group, todo & stakeable_ids),
+            species: (group[:label] if group[:kind] == "plant"), **state(group, phase, todo)
           }.compact
+        end.sort_by.with_index { |work, i| [ day_of(work), i ] }
+      end
+
+      # What can be done now, then month by month, what follows a trench after it; what is done last.
+      def day_of(work)
+        case work[:state]
+        when "done" then Date.new(9999)
+        when "wait" then work[:waits][:on] ? Date.iso8601(work[:waits][:on]) : opening(Implementation::WorkEstimate.months("dry"), @saturday)
+        else @saturday
         end
+      end
+
+      # Several swales on one line of the list are staked one by one, each under its name.
+      def lines_of(group, ids)
+        return nil if ids.size < 2 || group[:kind] == "plant"
+        names = FieldDay.names(@map.features.where(id: ids).to_a)
+        ids.map { { id: _1, label: names[_1] } }
       end
 
       def title(group)
@@ -79,6 +98,8 @@ module FieldDay
         blocked = %w[water access].include?(group[:layer]) ? [] : todo & beside_digging.keys
         if opens > @saturday
           reason = starts && starts > @saturday && months.include?(@saturday.month) ? "phase" : "season"
+          ends = phase && Date.iso8601(phase[:endsOn])
+          reason = "outside" if ends && ends >= @saturday && opens > ends # its month never comes within this phase
           return { state: "wait", waits: { reason:, season: group[:season], month: I18n.l(opens, format: "%B").downcase, on: opens.iso8601 } }
         end
         return { state: "now", season: group[:season] } if blocked.empty?
@@ -136,11 +157,11 @@ module FieldDay
         ].compact.first(MOST_FIRST)
       end
 
-      # A line is staked one at a time; the plants of a row together.
+      # A line is staked one at a time; the plants of a row together, on several pages when they are many.
       def step(act, work)
         plants = work[:layer] == "plants" && work[:kind] == "plant"
-        ids = (work[:nowIds] || work[:todoIds]).first(plants ? Staking::MOST : 1)
-        name = plants || work[:count] == 1 ? work[:label] : MapFeature.labels_for(@map.features.where(id: ids).to_a)[ids.first]
+        ids = (work[:nowIds] || work[:todoIds]).first(plants ? Staking::MOST_IN_ALL : 1)
+        name = plants || work[:count] == 1 ? work[:label] : FieldDay.names(@map.features.where(id: ids).to_a)[ids.first]
         until_month = act == "plant" && I18n.l(closing(work[:season]), format: "%B").downcase
         { act:, key: work[:key], featureIds: ids, label: name, stakeable: (ids - stakeable_ids).empty?,
           why: I18n.t("field_day.first.#{act}", month: until_month || work.dig(:waits, :month) || I18n.t("field_day.first.its_day")) }

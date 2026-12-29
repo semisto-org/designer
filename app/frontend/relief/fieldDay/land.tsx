@@ -47,10 +47,10 @@ export function middleOf(points: readonly Spot[], closed: boolean): Spot {
 }
 
 /** Something of the page that hangs from a spot of the land. */
-export function LandPin({ land, at, up = 0, className, children }: { land: Land; at: Spot; up?: number; className?: string; children: ReactNode }) {
+export function LandPin({ land, at, up = 0, apart = false, className, children }: { land: Land; at: Spot; up?: number; /** Never on top of another one like it. */ apart?: boolean; className?: string; children: ReactNode }) {
   const el = useRef<HTMLDivElement>(null)
-  useEffect(() => (el.current ? land.sheet.pin(el.current, { x: at.x, y: at.y }, up) : undefined), [land, at.x, at.y, up])
-  return createPortal(<div ref={el} className="pointer-events-none absolute left-0 top-0 size-0"><div className={clsx('absolute', className)}>{children}</div></div>, land.pins)
+  useEffect(() => (el.current ? land.sheet.pin(el.current, { x: at.x, y: at.y }, up, apart) : undefined), [land, at.x, at.y, up, apart])
+  return createPortal(<div ref={el} className="pointer-events-none absolute left-0 top-0 size-0">{apart && <span className="field-lead absolute left-0 top-0 h-0.5 rounded-full bg-prune-600" aria-hidden />}<div className={clsx('absolute', className)}>{children}</div></div>, land.pins)
 }
 
 /** A mark one can press on the land: 44 px for the finger, smaller for the eye. */
@@ -66,7 +66,7 @@ export function PinButton({ label, onPress, onPointerDown, tone, children, class
   return (
     <Button
       variant="ghost" aria-label={label} title={label} aria-pressed={pressed} onClick={onPress} onPointerDown={onPointerDown}
-      className={clsx('pointer-events-auto size-11 touch-none p-0! hover:bg-transparent!', className)}
+      className={clsx('pointer-events-auto size-[44px]! touch-none p-0! hover:bg-transparent!', className)}
     >
       <span className={clsx('field-pop grid place-items-center font-hand font-bold leading-none shadow-[0_2px_6px_rgb(26_26_26/0.35)]', TONES[tone])}>{children}</span>
     </Button>

@@ -34,7 +34,9 @@ module FieldDay
       def list = @list ||= TaskList.field!(staking.map, by: @by)
 
       def staking_task
-        put(Staking::KEY, title: I18n.t("field_day.task.stake", work: staking.label, count: staking.stakes.size), notes: staking.to_text, on: @on)
+        title = staking.parts? ? I18n.t("field_day.task.stake_part", work: staking.label, from: staking.numbers.first, to: staking.numbers.last) : I18n.t("field_day.task.stake", work: staking.label, count: staking.stakes.size)
+        # One task per page of a long line: the second does not write over the first.
+        put(staking.part > 1 ? "#{Staking::KEY}_#{staking.part}" : Staking::KEY, title:, notes: staking.to_text, on: @on)
       end
 
       def doubt_tasks

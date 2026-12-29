@@ -60,6 +60,11 @@ module FieldDay
       [ a[0] + (b[0] - a[0]) * share, a[1] + (b[1] - a[1]) * share ]
     end
 
+    # The stretch of the path between two distances along it.
+    def between(from, to)
+      [ at(from), *path.each_index.select { chainage[_1] > from && chainage[_1] < to }.map { path[_1] }, at(to) ]
+    end
+
     # [metres from the line, metres along it] of a position beside it.
     def foot(position)
       path.each_cons(2).each_with_index.map do |(a, b), i|

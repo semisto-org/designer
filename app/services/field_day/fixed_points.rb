@@ -5,28 +5,44 @@ module FieldDay
   # nobody said was built: a stake measured from it would be measured from
   # nothing.
   #
-  # Two tapes cross well when they come from two different sides: the pair
-  # chosen is the one that keeps every stake far from the line that joins
-  # the two points, within the length of a tape, and in sight of both.
+  # The pair chosen is first the one a tape reaches: 50 m from both to as many
+  # stakes as there can be, 30 m if possible, with the two tapes crossing well
+  # enough. An elegant angle at 80 m helps nobody. What is still too far is
+  # measured from stakes already driven in (Tapes).
   class FixedPoints
     # `key`: « 430 » or « 430:2 », the element and the corner of its outline.
-    Point = Data.define(:key, :feature_id, :kind, :label, :lng, :lat) do
+    # `radius`: of a trunk whose girth is known (m), the tape is hooked on its
+    # bark; `trunk`: it is one. `stake`: the number of a stake one measures from.
+    Point = Data.define(:key, :feature_id, :kind, :label, :lng, :lat, :radius, :stake) do
+      def self.of_stake(number, (lng, lat))
+        new(key: "stake-#{number}", feature_id: nil, kind: "stake", label: I18n.t("field_day.fixed.stake", n: number), lng:, lat:, stake: number)
+      end
+
+      def initialize(radius: nil, stake: nil, **) = super
       def position = [ lng, lat ]
-      def as_json(*) = { key:, featureId: feature_id, kind:, label:, lng:, lat: }
+      def trunk? = kind == "existing_tree"
+      # What a tape hooked on it reads, held level, when its middle is so far.
+      def from_bark(metres) = [ metres - radius.to_f, 0 ].max
+      def as_json(*) = { key:, featureId: feature_id, kind:, label:, lng:, lat:, radius: radius&.round(3), trunk: (true if trunk?) }.compact
     end
 
     # A roll of tape people own, and the longest one can still pull straight.
     TAPE_M = 30
     LONGEST_TAPE_M = 50
+    # Two things one step apart say nothing of where a stake goes.
+    SHORTEST_TAPE_M = 0.5
     # Beyond, nobody walks there with a tape.
     REACH_M = 120
     # Two tapes that meet at a sharper angle than this place a stake badly.
     WEAK_DEG = 25
+    # And at a sharper one than this, not at all.
+    LEAST_DEG = 12
     CONSIDERED = 26
     SIDES = %w[north north_east east south_east south south_west west north_west].freeze
 
-    def initialize(map)
+    def initialize(map, heights: nil)
       @map = map
+      @heights = heights
     end
 
     # Every fixed thing within reach of the stakes, the nearest first.
@@ -43,7 +59,7 @@ module FieldDay
       return candidates.first(2).then { |a, b| [ a, b ] } if candidates.size < 2
 
       views = candidates.to_h { |point| [ point, stakes.map { |stake| view(stake, point) } ] }
-      a, b = candidates.combination(2).min_by { |pair| cost(*pair, views, stakes) }
+      a, b = candidates.combination(2).min_by { |pair| [ *served(*pair, views, stakes), cost(*pair, views, stakes) ] }
       # First the one nearest to the first stake: where the day starts.
       Geodesy.distance(stakes.first, a.position) <= Geodesy.distance(stakes.first, b.position) ? [ a, b ] : [ b, a ]
     end
@@ -56,6 +72,20 @@ module FieldDay
 
     # A wall of a building stands between the stake and the point.
     def hidden?(stake, point) = view(stake, point)[:hidden]
+
+    # { metres: of tape pulled tight, bearing:, hidden: } from a stake to a point.
+    def view(stake, point)
+      @views ||= {}
+      @views[[ stake, point.key ]] ||= begin
+        flat = point.from_bark(Geodesy.distance(stake, point.position))
+        { metres: Math.hypot(flat, climb(stake, point.position)), bearing: Geodesy.bearing(stake, point.position), hidden: walls.any? { |wall| crosses?(stake, point, wall) } }
+      end
+    end
+
+    # What a tape misreads (m): more when it is long and sags.
+    def misread(metres)
+      0.02 + 0.002 * metres + 0.004 * [ metres - TAPE_M, 0 ].max + 0.01 * [ metres - LONGEST_TAPE_M, 0 ].max
+    end
 
     private
       def all
@@ -76,18 +106,18 @@ module FieldDay
 
       def standing
         existing = @map.features.active.on_the_ground.where(layer: "existing", kind: %w[building existing_tree wall boundary_stone])
-        built = @map.features.active.on_the_ground.where(layer: "structures", kind: MapFeature::BUILDING_KINDS).where("map_features.properties ? 'built_on'")
+        built = @map.features.active.on_the_ground.where(layer: "structures", kind: [ *MapFeature::BUILDING_KINDS, "fence" ]).where("map_features.properties ? 'built_on'")
         existing.or(built).order(:id).reject { |f| f.geometry.nil? || f.to_remove? || f.properties["keep"] == false }
       end
 
       def points_of(feature)
         case feature.geometry.geometry_type.type_name
         when "Point"
-          [ point(feature, feature.id.to_s, [ feature.geometry.x, feature.geometry.y ], name_of(feature)) ]
+          [ point(feature, feature.id.to_s, [ feature.geometry.x, feature.geometry.y ], name_of(feature)).with(radius: radius_of(feature)) ]
         when "LineString"
-          ends = [ 0, feature.geometry.points.size - 1 ]
-          ends.map { |i| p = feature.geometry.points[i]; point(feature, "#{feature.id}:#{i}", [ p.x, p.y ], nil) }
-            .then { |pair| name_sides(feature, pair, "wall_end") }
+          line = feature.geometry.points.map { |p| [ p.x, p.y ] }
+          ends = [ 0, line.size - 1 ].map { |i| point(feature, "#{feature.id}:#{i}", line[i], nil) }
+          name_sides(feature, ends, "wall_end") + name_sides(feature, bends(feature, line), "corner")
         when "Polygon", "MultiPolygon"
           name_sides(feature, corners(feature), "corner")
         else []
@@ -108,6 +138,20 @@ module FieldDay
         end
       end
 
+      # The corner posts of a fence, the angles of a wall.
+      def bends(feature, line)
+        (1...(line.size - 1)).filter_map do |i|
+          turn = (Geodesy.bearing(line[i], line[i + 1]) - Geodesy.bearing(line[i - 1], line[i]) + 540) % 360 - 180
+          point(feature, "#{feature.id}:#{i}", line[i], nil) if turn.abs > 30
+        end
+      end
+
+      # Half as wide as it is round, when somebody measured it.
+      def radius_of(feature)
+        round = feature.properties["trunk_circumference_cm"]
+        round.to_f / 100 / (2 * Math::PI) if feature.kind == "existing_tree" && round.is_a?(Numeric) && round.positive?
+      end
+
       # « Coin sud-est »: each corner by the side it is on. Of two corners on
       # the same side, only the farther out keeps the name.
       def name_sides(feature, points, word)
@@ -126,10 +170,12 @@ module FieldDay
         name || species || I18n.t("editor.kinds.#{feature.kind}", default: feature.kind.humanize)
       end
 
-      def view(stake, point)
-        @views ||= {}
-        @views[[ stake, point.key ]] ||= { metres: Geodesy.distance(stake, point.position), hidden: walls.any? { |wall| crosses?(stake, point, wall) } }
+      def climb(a, b)
+        from, to = [ a, b ].map { height(_1) }
+        from && to ? to - from : 0
       end
+
+      def height(position) = (@height ||= {}).fetch(position) { @height[position] = @heights&.between(*position) }
 
       # The walls of every building standing: [feature id, corner index, from, to].
       def walls
@@ -150,9 +196,20 @@ module FieldDay
         (side.(stake, at, a) * side.(stake, at, b)).negative? && (side.(a, b, stake) * side.(a, b, at)).negative?
       end
 
+      # How many stakes a pair serves, the better the lower: with a 50 m tape
+      # and a good angle, then with a 30 m one, then at any angle at all.
+      def served(a, b, views, stakes)
+        ranks = stakes.each_index.reject { |i| views[a][i][:hidden] || views[b][i][:hidden] }
+        within = ->(i, metres) { [ a, b ].all? { views[_1][i][:metres] <= metres } }
+        near = ranks.select { within.(_1, LONGEST_TAPE_M) }
+        angles = near.to_h { |i| [ i, self.class.crossing(stakes[i], a.position, b.position) ] }
+        good = near.select { angles[_1] >= WEAK_DEG }
+        [ -good.size, -good.count { within.(_1, TAPE_M) }, -near.count { angles[_1] >= LEAST_DEG } ]
+      end
+
       # How far off a pair would set the stakes (m): what a tape misreads,
-      # more when it is long and sags, spread wider as the two tapes close on
-      # each other; and a tape does not go through a house.
+      # spread wider as the two tapes close on each other; and a tape does not
+      # go through a house.
       def cost(a, b, views, stakes)
         off = stakes.each_index.map do |i|
           angle = self.class.crossing(stakes[i], a.position, b.position)
@@ -164,10 +221,6 @@ module FieldDay
         both = sides.any?(&:positive?) && sides.any?(&:negative?) ? 0.15 : 0
         # A corner is a sharper mark than a trunk; two different things check each other better than two corners of one.
         off.sum / off.size + off.max / 2 + both + 0.01 * [ a, b ].count { _1.kind == "existing_tree" } + (a.feature_id == b.feature_id ? 0.04 : 0)
-      end
-
-      def misread(metres)
-        0.02 + 0.002 * metres + 0.004 * [ metres - TAPE_M, 0 ].max + 0.01 * [ metres - LONGEST_TAPE_M, 0 ].max
       end
   end
 end

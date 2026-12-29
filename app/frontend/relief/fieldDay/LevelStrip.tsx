@@ -1,5 +1,6 @@
 import { useId } from 'react'
 import { t } from '@/lib/i18n'
+import type { Stands } from './seen.ts'
 import type { Staking } from './types.ts'
 import { levelText } from './words.ts'
 
@@ -10,13 +11,13 @@ const [W, H, LEFT, RIGHT, TOP, BOTTOM] = [344, 114, 14, 14, 20, 34]
  * as wide as what it does not know, and the level of the first stake as a
  * taut string. Where the string runs inside the wash, only the hose can say.
  */
-export function LevelStrip({ staking, chosen, measured }: { staking: Staking; chosen: number; /** Levels read outside (m), by rank. */ measured?: Record<number, number> }) {
+export function LevelStrip({ staking, chosen, measured }: { staking: Staking; chosen: number; /** What was read outside, by rank. */ measured: ReadonlyArray<Stands | null> }) {
   const soft = useId()
   const stakes = staking.stakes
   const known = stakes.filter((s) => s.level != null)
   if (known.length < 2 || !staking.tolerance) return null
   const doubt = staking.tolerance.m
-  const levels = [...known.map((s) => s.level!), ...Object.values(measured ?? {}), 0]
+  const levels = [...known.map((s) => s.level!), ...measured.flatMap((one) => (one ? [one.m] : [])), 0]
   const [low, high] = [Math.min(...levels) - doubt * 1.35, Math.max(...levels) + doubt * 1.35]
   const long = stakes[stakes.length - 1].along || 1
   const x = (along: number) => LEFT + (along / long) * (W - LEFT - RIGHT)
@@ -38,7 +39,7 @@ export function LevelStrip({ staking, chosen, measured }: { staking: Staking; ch
         {stakes.map((s, i) => {
           if (s.level == null) return null
           const on = i === chosen
-          const seen = measured?.[i]
+          const seen = measured[i]?.m
           return (
             <g key={s.n}>
               <path d={`M${x(s.along)} ${y(s.level) + 5} V${y(s.level) - 11}`} className={on ? 'stroke-loam-950' : 'stroke-loam-500'} strokeWidth={on ? 3 : 1.6} strokeLinecap="round" />
@@ -48,7 +49,7 @@ export function LevelStrip({ staking, chosen, measured }: { staking: Staking; ch
           )
         })}
         {ends.map((s) => <text key={s.n} x={Math.min(W - 26, Math.max(26, x(s.along)))} y={s.level! > (known[0].level ?? 0) ? Math.max(13, y(s.level!) - 15) : y(s.level!) + 17} textAnchor="middle" className="fill-humus-800 stroke-paper font-hand font-bold" strokeWidth="4" paintOrder="stroke" fontSize="16">{levelText(s.level!)}</text>)}
-        {now?.level != null && <text x={Math.min(W - 34, Math.max(30, x(now.along)))} y={Math.max(15, y(now.level) - 16)} textAnchor="middle" className="fill-loam-950 stroke-paper font-hand font-bold" strokeWidth="4" paintOrder="stroke" fontSize="19">{levelText(measured?.[chosen] ?? now.level)}</text>}
+        {now?.level != null && <text x={Math.min(W - 34, Math.max(30, x(now.along)))} y={Math.max(15, y(now.level) - 16)} textAnchor="middle" className="fill-loam-950 stroke-paper font-hand font-bold" strokeWidth="4" paintOrder="stroke" fontSize="19">{levelText(measured[chosen]?.m ?? now.level)}</text>}
       </svg>
       <figcaption className="text-sm leading-snug text-loam-700">{t(staking.tolerance.stated ? 'field_day.stakes.doubt_band' : 'field_day.stakes.doubt_guess', { cm: Math.round(doubt * 100) })}</figcaption>
     </figure>

@@ -1,4 +1,4 @@
-import { Check, Loader2, Printer, RotateCcw, Share, Smartphone } from 'lucide-react'
+import { Check, ChevronRight, Loader2, Printer, RotateCcw, Share, Smartphone } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import { Button, buttonClass } from '@/components/ui/Button'
 import { Skeleton } from '@/components/ui/Skeleton'
@@ -14,12 +14,14 @@ import { dayText } from './words.ts'
  * « Je l'emporte »: the page torn from the notebook, seen as it will be on
  * paper, and what goes into the tasks, where the phone finds it again.
  */
-export function TakeAway({ map, page, canEdit, touch, onTaken, onClose }: {
+export function TakeAway({ map, page, canEdit, touch, onTaken, onNext, onClose }: {
   map: { id: number; name: string }
   page: Data
   canEdit: boolean
   touch: boolean
   onTaken: (taken: Taken) => void
+  /** The next page of a long line, when there is one. */
+  onNext?: () => void
   onClose: () => void
 }) {
   const { staking, doubts, day } = page
@@ -61,7 +63,7 @@ export function TakeAway({ map, page, canEdit, touch, onTaken, onClose }: {
     try {
       const writing = canEdit ? api<Taken>(`/maps/${map.id}/staking`, {
         method: 'POST',
-        body: { features: staking.features.map((f) => f.id), a: staking.fixed.a?.key, b: staking.fixed.b?.key, spacing: staking.spacing, on: day, doubts: [...wanted] },
+        body: { features: staking.features.map((f) => f.id), a: staking.fixed.a?.key, b: staking.fixed.b?.key, spacing: staking.spacing, part: staking.part?.n, on: day, doubts: [...wanted] },
       }) : null
       // The two go together: the paper in the hand, the tasks on the map.
       writing?.catch(() => {})
@@ -74,6 +76,7 @@ export function TakeAway({ map, page, canEdit, touch, onTaken, onClose }: {
     } finally { setBusy(false) }
   }
 
+  const on = dayText(day).toLocaleLowerCase(localeTag())
   const sheet = failed ? (
     <div className="mt-3 rounded-2xl bg-white/80 p-3.5 ring-1 ring-loam-200" role="alert">
       <p className="text-sm leading-snug text-loam-900">{t('field_day.take.failed')}</p>
@@ -101,7 +104,8 @@ export function TakeAway({ map, page, canEdit, touch, onTaken, onClose }: {
           {away.tasks > 0 && <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-leaf-700" aria-hidden />{t('field_day.take.away_tasks', { count: away.tasks })}</li>}
           <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-leaf-700" aria-hidden />{t('field_day.take.away_back')}</li>
         </ul>
-        <Button variant="secondary" size="lg" className="mt-4 w-full" onClick={onClose}>{t('field_day.stakes.to_stakes')}</Button>
+        {onNext && <Button size="lg" className="mt-4 w-full" onClick={onNext}>{t('field_day.stakes.next_page')}<ChevronRight className="size-5" aria-hidden /></Button>}
+        <Button variant="secondary" size="lg" className="mt-2 w-full" onClick={onClose}>{t('field_day.stakes.to_stakes')}</Button>
       </div>
     )
   }
@@ -113,11 +117,11 @@ export function TakeAway({ map, page, canEdit, touch, onTaken, onClose }: {
         <fieldset className="mt-7">
           <legend className="flex items-center gap-1.5 font-serif text-lg font-semibold text-loam-900"><Smartphone className="size-4" aria-hidden />{t('field_day.take.tasks')}</legend>
           <p className="mt-0.5 text-sm leading-snug text-loam-700">{t('field_day.take.tasks_why')}</p>
-          <p className="mt-1 flex min-h-11 items-center gap-3 text-sm text-loam-900"><Check className="size-5 shrink-0 text-leaf-700" aria-hidden /><span>{t('field_day.take.stake_task', { count: staking.stakes.length, day: dayText(day).toLocaleLowerCase(localeTag()) })}</span></p>
+          <p className="mt-1 flex min-h-[44px] items-center gap-3 text-sm text-loam-900"><Check className="size-5 shrink-0 text-leaf-700" aria-hidden /><span>{staking.part ? t('field_day.take.stake_task_part', { from: staking.part.from, to: staking.part.to, day: on }) : t('field_day.take.stake_task', { count: staking.stakes.length, day: on })}</span></p>
           {open.map((doubt) => (
-            <label key={doubt.key} className="flex min-h-11 cursor-pointer items-center gap-3 text-sm text-loam-900">
+            <label key={doubt.key} className="flex min-h-[44px] cursor-pointer items-center gap-3 text-sm text-loam-900">
               <input
-                type="checkbox" className="size-5 shrink-0 rounded border-loam-300 text-leaf-600 focus:ring-prune-600" checked={wanted.has(doubt.key)}
+                type="checkbox" className="size-6 shrink-0 rounded border-loam-300 text-leaf-600 focus:ring-prune-600" checked={wanted.has(doubt.key)}
                 onChange={(event) => setWanted((now) => { const next = new Set(now); if (event.target.checked) next.add(doubt.key); else next.delete(doubt.key); return next })}
               />
               <span>{doubt.title}</span>

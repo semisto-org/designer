@@ -78,7 +78,170 @@ class FieldDay::StakingTest < ActiveSupport::TestCase
     north = json[:candidates].find { _1[:label].include?("nord-ouest") }
     forced = staking(swale(@map), fixed: [ north[:key], @walnut.id.to_s ]).as_json
     assert_equal north[:key], forced[:fixed][:a][:key], "the person chooses"
-    assert forced[:stakes].last[:a][:hidden]
+    assert_includes forced[:reach][:relayed], 9, "the wall is in the way: from stakes that stand already"
+    assert(forced[:stakes].none? { |stake| stake.values_at(:a, :b).any? { _1[:hidden] } })
+  end
+
+  # ---- A tape is 50 m long -----------------------------------------------------
+
+  # Nothing within a tape of the far end: a hundred metres of path, and what stands is at its beginning.
+  def long_path(metres = 100, **properties)
+    @map.features.create!(layer: "access", kind: "path", name: "Le chemin", geometry: line_of([ -20, 0 ], [ metres - 20, 0 ]), properties: { "planned" => true }.merge(properties.stringify_keys))
+  end
+
+  test "a pair two tapes reach comes before one that crosses better, farther away" do
+    far = [ [ -120, 60 ], [ 40, 110 ] ].map { |at| @map.features.create!(layer: "existing", kind: "existing_tree", name: "Loin", geometry: dot(*at)) }
+    json = staking(swale(@map)).as_json
+    refute_includes far.map(&:id), json[:fixed][:a][:featureId]
+    refute_includes far.map(&:id), json[:fixed][:b][:featureId]
+    assert_equal (1..9).to_a, json[:reach][:direct]
+    assert(json[:stakes].all? { |stake| stake.values_at(:a, :b).all? { (_1[:taut] || _1[:m]) <= 50 } })
+  end
+
+  # Each stake in the order given starts from what already stands, never from more than 50 m.
+  def assert_can_be_driven_in(json)
+    standing = []
+    stakes = json[:stakes].index_by { _1[:n] }
+    json[:reach][:order].each do |n|
+      stakes[n].values_at(:a, :b).compact.each do |tape|
+        assert_operator tape[:taut] || tape[:m], :<=, 50
+        next unless tape[:from]
+        assert_includes standing, tape[:from], "stake #{n} from one not driven in yet"
+        from, at = stakes[tape[:from]], stakes[n]
+        assert_in_delta postgis([ at[:lng], at[:lat] ], [ from[:lng], from[:lat] ]), tape[:m], 0.0051
+      end
+      Array(stakes[n][:sight]).each { assert_includes standing, _1 }
+      standing << n
+    end
+    assert_equal stakes.keys - json[:reach][:out], standing.sort
+  end
+
+  test "past the end of the tapes, each stake is measured from stakes that already stand" do
+    bends = (0..10).map { |i| [ -20 + i * 10, 4 * Math.sin(i * 0.9) ] }
+    winding = @map.features.create!(layer: "access", kind: "path", geometry: line_of(*bends), properties: { "planned" => true })
+    json = staking(winding).as_json
+    assert_empty json[:reach][:out]
+    assert_operator json[:reach][:direct].size, :>=, 5
+    assert_operator json[:reach][:relayed].size, :>=, 3
+    assert_can_be_driven_in json
+  end
+
+  test "on a straight stretch no two stakes give an angle: one sights along them" do
+    json = staking(long_path).as_json
+    assert_empty json[:reach][:out]
+    assert_operator json[:reach][:sighted].size, :>=, 2
+    last = json[:stakes].last
+    assert_equal [ [ last[:n] - 2, last[:n] - 1 ], last[:n] - 1 ], [ last[:sight], last[:a][:from] ]
+    assert_nil last[:b]
+    assert_can_be_driven_in json
+  end
+
+  test "a tape that starts at A stays in the column of A, one from B in that of B" do
+    json = staking(long_path).as_json
+    ends = json[:fixed].slice(:a, :b)
+    json[:stakes].each do |stake|
+      %i[a b].each do |side|
+        next if stake[side].nil? || stake[side][:from]
+        assert_in_delta postgis([ stake[:lng], stake[:lat] ], ends[side].values_at(:lng, :lat)), stake[side][:m], 0.0051
+      end
+    end
+  end
+
+  test "what no tape reaches is said to be out of reach" do
+    @map.features.where(id: [ @house.id, @walnut.id ]).destroy_all
+    [ [ -100, 40 ], [ -90, 60 ] ].each { |at| @map.features.create!(layer: "existing", kind: "existing_tree", name: "Loin", geometry: dot(*at)) }
+    json = staking(swale(@map)).as_json
+    assert_equal (1..9).to_a, json[:reach][:out]
+    assert(json[:stakes].all? { _1[:a][:far] })
+  end
+
+  test "a trunk whose girth is known is measured from its bark, and two trees of one name are told apart" do
+    @walnut.update!(properties: @walnut.properties.merge("trunk_circumference_cm" => 251))
+    json = staking(swale(@map)).as_json
+    side = json[:fixed][:a][:featureId] == @walnut.id ? :a : :b
+    assert_in_delta 0.4, json[:fixed][side][:radius], 0.002
+    assert json[:fixed][side][:trunk]
+    stake = json[:stakes].last
+    assert_in_delta postgis([ stake[:lng], stake[:lat] ], json[:fixed][side].values_at(:lng, :lat)) - json[:fixed][side][:radius], stake[side][:m], 0.006
+
+    @map.features.create!(layer: "existing", kind: "existing_tree", name: "Le grand noyer", geometry: dot(-30, 10))
+    labels = staking(swale(@map)).as_json[:candidates].map { _1[:label] }
+    assert_equal labels.uniq, labels
+    assert_equal 2, labels.grep(/Le grand noyer, /).size
+  end
+
+  # ---- Long lines, many plants -------------------------------------------------
+
+  test "a line of more than 24 stakes goes on several pages, and none is left out" do
+    line = @map.features.create!(layer: "access", kind: "path", geometry: line_of([ -30, -20 ], [ 30, -20 ], [ 30, 0 ], [ -30, 0 ]), properties: { "planned" => true })
+    first = staking(line, spacing: 2).as_json
+    part = first[:part]
+    assert_equal [ 1, 4, 1, 71 ], part.values_at(:n, :of, :from, :total)
+    pages = (1..part[:of]).map { staking(line, spacing: 2, part: _1).as_json }
+    assert(pages.all? { _1[:stakes].size <= 24 })
+    assert_equal (1..71).to_a, pages.flat_map { |page| page[:stakes].map { _1[:n] } }.uniq
+    assert_equal pages[0][:part][:to], pages[1][:part][:from], "a page begins with the last stake of the one before"
+    assert(pages.all? { |page| page[:stakes].first[:level].zero? && page[:stakes].first[:along].zero? })
+    assert_equal 140, pages.last[:length].round
+    assert_equal 140, pages.sum { _1[:part][:length] }.round
+    sketch = FieldDay::Sketch.new(@map, staking(line, spacing: 2, part: 2)).as_json
+    drawn = sketch[:line].each_cons(2).sum { |a, b| Math.hypot(b[0] - a[0], b[1] - a[1]) }
+    assert_in_delta pages[1][:part][:length], drawn, 0.05, "the sketch draws the stretch of its page"
+  end
+
+  test "a spacing that would ask for more stakes than anyone drives in is not offered" do
+    json = staking(long_path(829)).as_json
+    assert_equal [ 5, 10 ], json[:spacings]
+    refute staking(swale(@map)).as_json[:spacings].nil?
+    shelter = @map.features.create!(layer: "structures", kind: "shelter", geometry: outline_of([ 0, -10 ], [ 4, -10 ], [ 4, -13 ], [ 0, -13 ]), properties: { "planned" => true })
+    assert_nil staking(shelter).as_json[:spacings], "its corners are its stakes"
+  end
+
+  test "the plants of a row are named one by one, or from the first to the last" do
+    ids = Array.new(4) { |i| @map.features.create!(layer: "plants", kind: "plant", geometry: dot(i * 2, 0), properties: { "species_id" => plant_species(:apple).id }).id }
+    assert_equal ids, FieldDay::Staking.for(@map, ids: "#{ids[0]}-#{ids[2]},#{ids[3]}").features.map(&:id)
+    assert_equal ids, FieldDay::Staking.for(@map, ids:).features.map(&:id)
+    assert_raises(FieldDay::Error) { FieldDay::Staking.for(@map, ids: "9-3") }
+  end
+
+  test "thirty plants are thirty stakes, on two pages" do
+    plants = (0...30).map { |x| @map.features.create!(layer: "plants", kind: "plant", geometry: dot(-20 + x * 2, -5), properties: { "species_id" => plant_species(:apple).id }) }
+    pages = [ 1, 2 ].map { staking(*plants, part: _1).as_json }
+    assert_equal plants.map(&:id).sort, pages.flat_map { |page| page[:stakes].map { _1[:featureId] } }.sort
+    assert_equal [ 1, 15, 16, 30 ], pages.flat_map { _1[:part].values_at(:from, :to) }
+  end
+
+  test "each page of a long line taken outside remembers its own day and fixed points" do
+    line = long_path(300)
+    [ [ 1, Date.new(2027, 1, 2) ], [ 2, Date.new(2027, 1, 9) ] ].each do |part, day|
+      line.update!(properties: line.properties.merge("staking" => staking(line.reload, spacing: 5, part:).to_property(on: day)))
+    end
+    assert_equal %w[1 2], line.reload.properties.dig("staking", "parts").keys
+    again = (1..3).map { staking(line, part: _1).as_json }
+    assert_equal [ "2027-01-02", "2027-01-09", nil ], again.pluck(:takenOn)
+    assert again.all? { _1[:kept] }
+    assert_equal line.properties.dig("staking", "parts", "2", "fixed"), again[1][:fixed].values_at(:a, :b).pluck(:key)
+  end
+
+  # ---- Pipes and cables --------------------------------------------------------
+
+  test "a known pipe across the work is named between its two stakes, and only there" do
+    pipe = @map.features.create!(layer: "networks", kind: "water_pipe", name: "Conduite secrète", geometry: line_of([ 2, -10 ], [ 2, 10 ]))
+    along = @map.features.create!(layer: "networks", kind: "electric_line", geometry: line_of([ -20, 1.5 ], [ -5, 1.5 ]))
+    @map.features.create!(layer: "networks", kind: "gas_pipe", name: "Trop loin", geometry: line_of([ -20, 6 ], [ 20, 6 ]))
+    plan = staking(swale(@map))
+    assert plan.networks.known?
+    named = plan.networks.as_json.index_by { _1[:kind] }
+    assert_equal %w[electric_line water_pipe], named.keys.sort
+    assert_equal [ [ [ 5, 6 ] ], true ], named["water_pipe"].values_at(:spots, :crosses)
+    assert_in_delta 1.5, named["electric_line"][:metres], 0.06
+
+    leaves = [ plan.as_json, plan.to_text, FieldDay::Doubts.new(plan).as_json, FieldDay::Sketch.new(@map, plan).as_json, plan.to_property ].map(&:to_json).join
+    refute_match(/secrète|water_pipe|electric_line|networks"/, leaves)
+    [ pipe, along ].each { |network| refute_match(/\b#{network.id}\b/, leaves) }
+    assert_match(/conduite ou un câble/, plan.to_text)
+    assert_match(/La carte connait/, FieldDay::Doubts.new(plan).find("cables").body)
+    refute_match(/La carte connait/, FieldDay::Doubts.new(staking(@map.features.create!(layer: "water", kind: "ditch", geometry: line_of([ 0, -20 ], [ 10, -20 ]), properties: { "planned" => true }))).find("cables").body)
   end
 
   test "a shelter is set out by its corners, with its two diagonals" do

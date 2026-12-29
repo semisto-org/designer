@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { distance, offset, travel, type LngLat } from '../../../app/frontend/relief/fieldDay/geodesy.ts'
-import { chainage, downTo, foot, setOut, through } from '../../../app/frontend/relief/fieldDay/setOut.ts'
+import { chainage, downTo, foot, hooksOf, readSight, readTapes, setOut, tapeTo, through } from '../../../app/frontend/relief/fieldDay/setOut.ts'
 
 const near = (a: number, b: number, by: number, what = '') => assert.ok(Math.abs(a - b) <= by, `${what} ${a} ≠ ${b} (± ${by})`)
 const O: LngLat = [4.85, 50.46]
@@ -36,6 +36,38 @@ test('two tapes that cannot meet say by how much', () => {
   const over = setOut(at(0, 0), at(20, 0), 40, 9, at(10, 5))
   assert.ok('over' in over)
   near(over.over, 11, 0.001)
+})
+
+test('a tape pulled tight down the slope, from the bark of a trunk, puts the stake where it stands', () => {
+  // 18 % down to the north, as on the path of the valley.
+  const height = (p: LngLat) => 200 - offset(O, p)[1] * 0.18
+  const [a, b] = [{ at: at(0, 0), radius: 0.49 }, { at: at(30, 6) }]
+  for (const spot of [at(12, 40), at(25, -30), at(-8, 22)]) {
+    const [one, two] = [tapeTo(a, spot, height), tapeTo(b, spot, height)]
+    assert.ok(one.taut > one.m + 0.1)
+    near(one.m, distance(a.at, spot) - 0.49, 1e-9)
+    for (const taut of [true, false]) {
+      const read = readTapes(a, b, taut ? one.taut : one.m, taut ? two.taut : two.m, travel(spot, 0.8, -1.2), { taut, height })
+      assert.ok('at' in read)
+      near(distance(read.at, spot), 0, 0.01, taut ? 'tight' : 'level')
+    }
+  }
+})
+
+test('a stake sighted along two others stands so much tape further on', () => {
+  const height = (p: LngLat) => 200 - offset(O, p)[1] * 0.18
+  const spot = at(0, 15)
+  near(distance(readSight(at(0, 0), at(0, 10), Math.hypot(5, 0.9), { taut: true, height }), spot), 0, 0.01)
+  near(distance(readSight(at(0, 0), at(0, 10), 5, { taut: false, height }), spot), 0, 0.01)
+})
+
+test('a tape starts at the bark of A, or at a stake where it stands now', () => {
+  const [p, q] = [at(0, 0), at(5, 0)]
+  const stakes = [{ n: 22, lng: p[0], lat: p[1], along: 0, ground: 0, a: { m: 1 } }, { n: 23, lng: q[0], lat: q[1], along: 5, ground: 5, a: { m: 5, from: 22 } }]
+  const fixed = { a: { key: '1', featureId: 1, kind: 'existing_tree', label: 'Chêne', lng: O[0], lat: O[1], radius: 0.5 } }
+  assert.deepEqual(hooksOf({ stakes, fixed }, 0), { a: { at: O, radius: 0.5 }, b: undefined })
+  assert.deepEqual(hooksOf({ stakes, fixed }, 1).a, { at: p })
+  assert.deepEqual(hooksOf({ stakes, fixed }, 1, [at(1, 1), null]).a, { at: at(1, 1) })
 })
 
 test('a stake 12 cm too high on a 6 % slope goes 2 m down', () => {

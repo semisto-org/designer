@@ -15,13 +15,13 @@ module Maps
     end
 
     def create
-      asked = params.require(:task).permit(:title, :due_on, :doubt, feature_ids: [])
+      asked = params.require(:task).permit(:title, :due_on, :doubt, :act, feature_ids: [])
       features = @map.features.active.where(id: Array(asked[:feature_ids]).map(&:to_i).first(Task::MAX_FEATURES)).to_a
       task =
         if asked[:doubt].present?
           FieldDay::Take.new(FieldDay::Staking.for(@map, ids: features.map(&:id)), by: Current.user).ask!(asked[:doubt])
         else
-          TaskList.field!(@map, by: Current.user).tasks.create!(map: @map, created_by: Current.user, features:, title: asked[:title], due_on: asked[:due_on])
+          TaskList.field!(@map, by: Current.user).tasks.create!(map: @map, created_by: Current.user, features:, title: asked[:title], due_on: asked[:due_on], key: FieldDay::Phasing.task_key(asked[:act]))
         end
       render json: { task: task.as_json, board: FieldDay::Board.new(@map) }, status: :created
     rescue FieldDay::Error => error
