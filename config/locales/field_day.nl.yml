@@ -198,7 +198,7 @@ nl:
       why: "Twee bladzijden voor in je zak: de schets, de maten, de volgorde van het werk en plaats om te schrijven."
       look_closer: "De bladzijde groot bekijken"
       tasks: "Op je lijst en je telefoon"
-      tasks_why: "Ze komen bij de taken van de kaart en, op je telefoon, onder ‘Deze week bij jou’."
+      tasks_why: "Deze taken komen bij die van de kaart en, op je telefoon, onder ‘Deze week bij jou’."
       stake_task: "De %{count} piketten zetten (%{day})"
       go: "Bladzijde meenemen"
       print: "Afdrukken"

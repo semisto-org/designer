@@ -5,6 +5,7 @@ import { Skeleton } from '@/components/ui/Skeleton'
 import { toast } from '@/components/ui/toast'
 import { api, ApiError } from '@/lib/api'
 import { t } from '@/lib/i18n'
+import { localeTag } from '@/lib/locale'
 import type { StakingPage as Data, Taken } from './types.ts'
 import { drawSheets, handOver, pageUrl, sheetsPdf } from './sheets.ts'
 import { dayText } from './words.ts'
@@ -94,7 +95,7 @@ export function TakeAway({ map, page, canEdit, touch, onTaken, onClose }: {
         <fieldset className="mt-7">
           <legend className="flex items-center gap-1.5 font-serif text-lg font-semibold text-loam-900"><Smartphone className="size-4" aria-hidden />{t('field_day.take.tasks')}</legend>
           <p className="mt-0.5 text-sm leading-snug text-loam-700">{t('field_day.take.tasks_why')}</p>
-          <p className="mt-1 flex min-h-11 items-center gap-3 text-sm text-loam-900"><Check className="size-5 shrink-0 text-leaf-700" aria-hidden /><span>{t('field_day.take.stake_task', { count: staking.stakes.length, day: dayText(day) })}</span></p>
+          <p className="mt-1 flex min-h-11 items-center gap-3 text-sm text-loam-900"><Check className="size-5 shrink-0 text-leaf-700" aria-hidden /><span>{t('field_day.take.stake_task', { count: staking.stakes.length, day: dayText(day).toLocaleLowerCase(localeTag()) })}</span></p>
           {open.map((doubt) => (
             <label key={doubt.key} className="flex min-h-11 cursor-pointer items-center gap-3 text-sm text-loam-900">
               <input

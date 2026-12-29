@@ -198,7 +198,7 @@ fr:
       why: "Deux pages à glisser dans ta poche : le croquis, les mesures, l'ordre du travail et de la place pour écrire."
       look_closer: "Voir la page en grand"
       tasks: "Sur ta liste et ton téléphone"
-      tasks_why: "Elles rejoignent les tâches de la carte et, sur ton téléphone, « Cette semaine chez toi »."
+      tasks_why: "Ces tâches rejoignent celles de la carte et, sur ton téléphone, « Cette semaine chez toi »."
       stake_task: "Planter les %{count} piquets (%{day})"
       go: "Emporter la page"
       print: "Imprimer"
@@ -267,7 +267,7 @@ fr:
       foot_level: "Les niveaux partent du piquet 1. Le relief les connait à %{cm} cm près : c'est ta mesure qui compte."
       foot_hidden: "* Un bâtiment coupe la vue : contourne-le avec un piquet de relais."
       downhill: "pente %{pct} %"
-      contours: "Une courbe tous les %{step}"
+      contours: "Courbes de niveau : %{step}"
       order:
         title: "Dans l'ordre"
         check: "Mesure de A à B. Tu dois lire %{metres}, à 20 cm près. Sinon, un des deux points est mal placé sur la carte."
