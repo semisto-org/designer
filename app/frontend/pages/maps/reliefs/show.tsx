@@ -39,6 +39,7 @@ import { useFlyKeys } from '@/relief/useFlyKeys'
 import { paletteNeeds, palettePlant } from '@/relief/paletteItem'
 import { browserMemory, strokeHandAsked } from '@/relief/stroke/choice'
 import type { StrokeHandHandle } from '@/relief/stroke/StrokeHand'
+import type { FieldDayHandle } from '@/relief/fieldDay/FieldDay'
 import { STRATA_COLORS } from '@/map/plants/strataColors'
 import {
   formatClock, formatDepth, formatHours, formatMinutes, formatNumber, formatSurface,
@@ -88,6 +89,7 @@ import { keepViewForReload, readReloadView } from '@/lib/reloadView'
 const ElementStudio = lazy(() => import('@/relief/elements/ElementStudio'))
 // The new way of drawing in 3D, tried by those who ask for it (`?hand=stroke`): nobody else fetches it.
 const StrokeHand = lazy(() => import('@/relief/stroke/StrokeHand'))
+const FieldDay = lazy(() => import('@/relief/fieldDay/FieldDay'))
 
 type Props = {
   map: MapData
@@ -335,6 +337,9 @@ function ReliefViewer({ map, terrain, features, variants, growingPlants, timezon
   // The hand that draws on the land (relief/stroke), for those who may and asked for it in this browser.
   const [handAsked] = useState(() => strokeHand && canEdit && typeof window !== 'undefined' && strokeHandAsked(window.location.search, browserMemory()))
   const hand = useRef<StrokeHandHandle | null>(null)
+  // « Ce samedi »: the field notebook, laid where the panel stands (relief/fieldDay).
+  const fieldDay = useRef<FieldDayHandle | null>(null)
+  const [bookOpen, setBookOpen] = useState(false)
   // Once opened it stays: « Annuler » remembers what was done in this view.
   const [studioOn, setStudioOn] = useState(() => handAsked || compareStore.get().other != null)
   const [studioBusy, setStudioBusy] = useState(false)
@@ -1081,6 +1086,11 @@ function ReliefViewer({ map, terrain, features, variants, growingPlants, timezon
       studio.current.click(event)
       return
     }
+    // The notebook is open: what one touches is a work to find on its page.
+    if (bookOpen) {
+      fieldDay.current?.touched(elementUnder(event))
+      return
+    }
     // Tracing a work: the click is the tool's, before plants and buildings.
     if (controller.current?.waterKind && !waterSaving) {
       const answer = controller.current.waterClick(event)
@@ -1671,13 +1681,14 @@ function ReliefViewer({ map, terrain, features, variants, growingPlants, timezon
   const barShown = plantCount > 0 && plantsView.on && niva.mode !== 'driving'
   // The hand that draws has its place at the bottom left of the scene, on a tablet and up.
   const handOn = handAsked && ready && !phone && !presenting
+  const bookShown = bookOpen && handOn
   const handFree = !exploring && !studioBusy && !waterOpen && !plantTool && !figurePlacing && !comparing && studioRequest?.step !== 'group'
   // The scene between the panel and what stands on the right: chips, years and tools keep to it.
   const room = {
-    '--scene-left': presenting ? (presentSettings ? '25rem' : '0.75rem') : inScene ? '26rem' : panelOpen ? '25rem' : '5.75rem',
+    '--scene-left': presenting ? (presentSettings ? '25rem' : '0.75rem') : bookShown ? '26.75rem' : inScene ? '26rem' : panelOpen ? '25rem' : '5.75rem',
     '--scene-right': presenting ? '0.75rem' : sheetOpen ? '30.75rem' : waterOpen ? '31.75rem' : plantTool ? '33.75rem' : '7rem',
     // The ink stands left of the years where both have room, above them where they do not.
-    ...(handOn && handFree ? {
+    ...(handOn && handFree && !bookShown ? {
       '--bar-left': 'calc(var(--scene-left) + clamp(0rem, (100vw - var(--scene-left) - var(--scene-right) - 41rem) * 999, 13rem))',
       '--ink-up': barShown ? 'clamp(0rem, (41rem - 100vw + var(--scene-left) + var(--scene-right)) * 999, 8.5rem)' : '0rem',
     } : {}),
@@ -1708,7 +1719,7 @@ function ReliefViewer({ map, terrain, features, variants, growingPlants, timezon
         <Suspense fallback={null}>
           <StrokeHand
             key={terrain.version} ref={hand} mapId={map.id} controller={controller} surface={container} studio={studio} touch={touch}
-            active={handOn && handFree} project={drawnMode === 'project'} elements={elements} growing={growingPlants} growth={growth} today={Math.round(plantToday)}
+            active={handOn && handFree && !bookShown} project={drawnMode === 'project'} elements={elements} growing={growingPlants} growth={growth} today={Math.round(plantToday)}
             selectedId={studioRequest?.step === 'sheet' ? studioRequest.id : null}
             onTake={(ink) => {
               askStudio(null)
@@ -1720,6 +1731,20 @@ function ReliefViewer({ map, terrain, features, variants, growingPlants, timezon
               if (ink && drawnMode !== 'project') { setDrawMode('project'); chooseSceneView('project') }
             }}
             onMore={openAdd} onSheet={(id) => askStudio({ step: 'sheet', id })} onPlanted={reloadPlants}
+          />
+        </Suspense>
+      )}
+      {handOn && (
+        <Suspense fallback={null}>
+          <FieldDay
+            key={`day-${terrain.version}`} ref={fieldDay} map={{ id: map.id, name: map.name }} controller={controller} studio={studio} elements={elements} touch={touch} canEdit={canEdit}
+            open={bookOpen} free={handFree && !inScene && !sheetOpen}
+            onOpen={(open) => {
+              if (open) { askStudio(null); putToolsDown(); setProbe(null); setPlantInfo(null); setRoofPick(null) }
+              setBookOpen(open)
+            }}
+            onToday={(today) => { if ((sceneViewRef.current === 'existing') !== today) chooseSceneView(today ? 'existing' : 'project') }}
+            onFeatures={upsertElements}
           />
         </Suspense>
       )}
@@ -1809,7 +1834,7 @@ function ReliefViewer({ map, terrain, features, variants, growingPlants, timezon
       )}
       {phone
         ? (!presenting || presentSettings) && !inScene && <PanelPhone {...shell} bars={!presenting} open={panelOpen && !sheetOpen} onAdd={canEdit && ready ? () => openAdd() : undefined} />
-        : <PanelCard {...shell} hidden={presenting && !presentSettings} />}
+        : <PanelCard {...shell} hidden={(presenting && !presentSettings) || bookShown} />}
 
       {studioOn && (
         <Suspense fallback={null}>
@@ -1987,7 +2012,7 @@ function ReliefViewer({ map, terrain, features, variants, growingPlants, timezon
         />
       )}
       {niva.mode === 'driving' && touch && <NivaPad onKey={(key, down) => controller.current?.setNivaKey(key, down)} />}
-      {ready && barShown && (
+      {ready && barShown && !bookShown && (
         <GrowthBar
           year={growth.target}
           shown={growth.shown}
