@@ -19,45 +19,65 @@ module Relief
 
     def at(lng, lat)
       load_grid
-      c, r = cell(lng, lat)
-      return nil if c.negative? || r.negative? || c >= @cols || r >= @rows
+      mean_at(*cell(lng, lat))
+    end
 
-      values = ((r - @radius)..(r + @radius)).flat_map do |rr|
-        ((c - @radius)..(c + @radius)).filter_map do |cc|
-          next if rr.negative? || cc.negative? || rr >= @rows || cc >= @cols
-          v = @raw[rr * @cols + cc]
-          v unless v.nil? || v == @nodata
-        end
-      end
-      values.empty? ? nil : @z_min + values.sum.to_f / values.size * @z_unit
+    # The same, gliding from node to node instead of jumping to the nearest:
+    # on a slope the nearest node of a metre grid is up to half a metre away,
+    # several centimetres too high or too low, and two stakes are compared to
+    # the centimetre (FieldDay::Staking).
+    def between(lng, lat)
+      load_grid
+      x, y = Mercator.forward(lng.to_f, lat.to_f)
+      col, row = (x - @terrain.west) / @terrain.step, (@terrain.north - y) / @terrain.step
+      c, r = col.floor, row.floor
+      nodes = [ [ c, r ], [ c + 1, r ], [ c, r + 1 ], [ c + 1, r + 1 ] ].map { |at| plateau_radii ? level_of(*at) : mean_at(*at) }
+      return level_at(lng, lat) if nodes.any?(&:nil?)
+
+      u, v = col - c, row - r
+      (nodes[0] * (1 - u) + nodes[1] * u) * (1 - v) + (nodes[2] * (1 - u) + nodes[3] * u) * v
     end
 
     # The same, with the steps of the relief turned back into slopes: a mean
     # as wide as its plateaus, twice (one triangular mean).
     def level_at(lng, lat)
       load_grid
-      radii = plateau_radii
-      return at(lng, lat) unless radii
-
-      c, r = cell(lng, lat)
-      return nil if c.negative? || r.negative? || c >= @cols || r >= @rows
-
-      reach_c, reach_r = radii.map { _1 * 2 }
-      total = weights = 0.0
-      ([ r - reach_r, 0 ].max..[ r + reach_r, @rows - 1 ].min).each do |rr|
-        ([ c - reach_c, 0 ].max..[ c + reach_c, @cols - 1 ].min).each do |cc|
-          v = @raw[rr * @cols + cc]
-          next if v.nil? || v == @nodata
-
-          weight = (reach_c + 1 - (cc - c).abs) * (reach_r + 1 - (rr - r).abs)
-          total += v * weight
-          weights += weight
-        end
-      end
-      weights.zero? ? nil : @z_min + total / weights * @z_unit
+      plateau_radii ? level_of(*cell(lng, lat)) : at(lng, lat)
     end
 
     private
+      # The mean of the known nodes around a node, nil outside the grid.
+      def mean_at(c, r)
+        return nil if c.negative? || r.negative? || c >= @cols || r >= @rows
+
+        values = ((r - @radius)..(r + @radius)).flat_map do |rr|
+          ((c - @radius)..(c + @radius)).filter_map do |cc|
+            next if rr.negative? || cc.negative? || rr >= @rows || cc >= @cols
+            v = @raw[rr * @cols + cc]
+            v unless v.nil? || v == @nodata
+          end
+        end
+        values.empty? ? nil : @z_min + values.sum.to_f / values.size * @z_unit
+      end
+
+      def level_of(c, r)
+        return nil if c.negative? || r.negative? || c >= @cols || r >= @rows
+
+        reach_c, reach_r = plateau_radii.map { _1 * 2 }
+        total = weights = 0.0
+        ([ r - reach_r, 0 ].max..[ r + reach_r, @rows - 1 ].min).each do |rr|
+          ([ c - reach_c, 0 ].max..[ c + reach_c, @cols - 1 ].min).each do |cc|
+            v = @raw[rr * @cols + cc]
+            next if v.nil? || v == @nodata
+
+            weight = (reach_c + 1 - (cc - c).abs) * (reach_r + 1 - (rr - r).abs)
+            total += v * weight
+            weights += weight
+          end
+        end
+        weights.zero? ? nil : @z_min + total / weights * @z_unit
+      end
+
       # [columns, rows] of the mean that undoes the steps, nil when there are none.
       # Both ways: a plain slope facing east is level from north to south, yet has no steps.
       def plateau_radii

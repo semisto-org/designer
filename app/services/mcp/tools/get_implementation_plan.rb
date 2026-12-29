@@ -4,15 +4,19 @@ module Mcp
     # order, what each one builds and plants (grouped by kind or species,
     # with the elements' ids), the workload and cost against the time and
     # budget of the project sheet, the guide's advice, what is in no phase
-    # yet, and the phases an AI proposed that wait for a human.
+    # yet, and the phases an AI proposed that wait for a human. Asked for,
+    # what to begin with this Saturday (FieldDay::Board).
     class GetImplementationPlan < Base
       arguments(
-        properties: { map_id: { type: "integer", minimum: 1, description: :map_id } },
+        properties: {
+          map_id: { type: "integer", minimum: 1, description: :map_id },
+          this_saturday: { type: "boolean", description: :this_saturday }
+        },
         required: %w[map_id]
       )
       hints
 
-      def perform(map_id:)
+      def perform(map_id:, this_saturday: false)
         map = find_map!(map_id)
         plan = Implementation::Plan.new(map, networks: sees_networks?).as_json
         {
@@ -24,11 +28,19 @@ module Mcp
           project_sheet: plan[:sheet].transform_keys(&:underscore),
           totals: { hours: plan[:totals][:hours], cost_cents: plan[:totals][:costCents], done: plan[:totals][:done], count: plan[:totals][:count] },
           advice: plan[:advice].map { advice_json(_1) },
+          this_saturday: (saturday_json(map) if this_saturday),
           note: t("notes.implementation")
-        }
+        }.compact
       end
 
       private
+        # The same first steps as the page « Ce samedi » of the 3D view.
+        def saturday_json(map)
+          board = FieldDay::Board.new(map)
+          first = board.as_json[:first].map { { do: _1[:act], name: _1[:label], feature_ids: _1[:featureIds], why: _1[:why], can_be_staked: _1[:stakeable] } }
+          { date: FieldDay.saturday.iso8601, season: I18n.t("field_day.season.#{board.season}"), first: }
+        end
+
         def phase_json(phase)
           {
             id: phase[:id], name: phase[:name], starts_on: phase[:startsOn], ends_on: phase[:endsOn], notes: phase[:notes],

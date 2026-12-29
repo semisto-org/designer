@@ -19,7 +19,10 @@ if (wallonia = Region.find_by(key: "wallonia"))
       "chunk" => 20_000,
       "threads" => 3,
       "datasets" => {
-        "terrain" => { "url" => "#{spw}/RELIEF/WALLONIE_MNT_2021_2022/MapServer", "label" => "SPW, MNT LiDAR 2021-2022 (50 cm, terrain nu)" },
+        # Heights within 10 cm on flat open ground (4 cm of standard deviation over
+        # 1,404 surveyed points): what Relief::Tolerance says to the person.
+        "terrain" => { "url" => "#{spw}/RELIEF/WALLONIE_MNT_2021_2022/MapServer", "label" => "SPW, MNT LiDAR 2021-2022 (50 cm, terrain nu)",
+                       "tolerance_m" => 0.10, "tolerance_source" => "SPW, rapport technique LIDAR 2021-2022 (FIC-065E-14724, V2), section 3" },
         "surface" => { "url" => "#{spw}/RELIEF/WALLONIE_MNS_2021_2022/MapServer", "label" => "SPW, MNS LiDAR 2021-2022 (arbres et toits)" },
         "landcover" => { "url" => "#{spw}/SOL_SOUS_SOL/WAL_OCS_IA__2023/MapServer", "label" => "SPW, occupation du sol WalOUS 2023 (IA)" },
         "texture" => { "url" => "#{spw}/IMAGERIE/ORTHO_2026_PRINTEMPS/MapServer", "label" => "SPW, orthophoto printemps 2026" }
@@ -249,7 +252,8 @@ if (europe = Region.find_by(key: Region::EUROPE_KEY))
       "margin_m" => 150,
       "datasets" => {
         "terrain" => { "url" => "https://copernicus-dem-30m.s3.amazonaws.com",
-                       "label" => "Copernicus DEM GLO-30 (30 m, modèle de surface : arbres et toits compris)" }
+                       "label" => "Copernicus DEM GLO-30 (30 m, modèle de surface : arbres et toits compris)",
+                       "tolerance_m" => 4.0, "tolerance_source" => "Copernicus DEM Product Handbook: absolute vertical accuracy under 4 m (LE90)" }
       }
     },
     "hydrology" => {
@@ -284,7 +288,10 @@ if (france = Region.find_by(key: "france"))
       "threads" => 3,
       "datasets" => {
         "terrain" => { "url" => "https://data.geopf.fr/altimetrie/1.0/calcul/alti/rest/elevation.json",
-                       "resource" => "ign_rge_alti_wld", "label" => "IGN, RGE ALTI (1 m, terrain nu)" },
+                       "resource" => "ign_rge_alti_wld", "label" => "IGN, RGE ALTI (1 m, terrain nu)",
+                       # 0.2 to 0.5 m where flown by LiDAR, 0.5 to 0.7 m where read from photos: the API
+                       # does not say which it was here, so the wider of the two.
+                       "tolerance_m" => 0.70, "tolerance_source" => "IGN, RGE ALTI 2.0, descriptif de contenu" },
         "texture" => { "url" => "https://data.geopf.fr/wms-r", "layers" => "HR.ORTHOIMAGERY.ORTHOPHOTOS",
                        "label" => "IGN, BD ORTHO (photo aérienne)" }
       }

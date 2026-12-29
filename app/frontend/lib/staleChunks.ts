@@ -17,6 +17,29 @@ export function reloadingForFreshBuild(): boolean {
   return reloading
 }
 
+// How many imports are being made in place. On the window: the page's own
+// script (layouts/application.html.erb) reloads on a failed chunk too.
+const page = globalThis as { terranovaInPlace?: number }
+
+/**
+ * Fetches code in the middle of a work, perhaps at the end of a garden with
+ * one bar of signal: when it cannot come, the page stays as it is and the
+ * caller says so, instead of a reload that would leave an error page.
+ */
+export async function importInPlace<T>(load: () => Promise<T>, lingerMs = 4000): Promise<T> {
+  page.terranovaInPlace = (page.terranovaInPlace ?? 0) + 1
+  const over = () => { page.terranovaInPlace = (page.terranovaInPlace ?? 1) - 1 }
+  try {
+    const found = await load()
+    over()
+    return found
+  } catch (error) {
+    // The links fetched ahead of the code fail a little after it.
+    setTimeout(over, lingerMs)
+    throw error
+  }
+}
+
 type Env = {
   storage: Pick<Storage, 'getItem' | 'setItem'>
   reload: () => void
@@ -26,6 +49,7 @@ type Env = {
 
 /** Returns true when the page is being reloaded for a fresh build. */
 export function handleStaleChunk(event: { preventDefault: () => void }, env: Env): boolean {
+  if (page.terranovaInPlace) return false
   // Never throw away a change that is still on its way to the server.
   if (env.pendingWrites() > 0) return false
   let last = 0

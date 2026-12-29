@@ -5,7 +5,7 @@ import { createRoot } from 'react-dom/client'
 import { Button } from './Button'
 
 export type ToastTone = 'info' | 'success' | 'error'
-export type ToastAction = { label: string; run: () => void }
+export type ToastAction = { label: string; run: () => void; /** 44 px high, where one works with a finger. */ roomy?: boolean }
 type Item = { id: number; message: string; tone: ToastTone; action?: ToastAction }
 
 const ICONS = { info: Info, success: Check, error: CircleAlert }
@@ -70,7 +70,7 @@ function Slip({ item, onDismiss }: { item: Item; onDismiss: () => void }) {
       <Icon className={clsx('h-4 w-4 shrink-0', ICON_TONE[item.tone])} aria-hidden />
       <span className="py-1">{item.message}</span>
       {item.action ? (
-        <Button variant="ghost" size="sm" onClick={() => { onDismiss(); item.action?.run() }}>{item.action.label}</Button>
+        <Button variant="ghost" size="sm" className={item.action.roomy ? 'min-h-[44px] min-w-[44px] px-4!' : undefined} onClick={() => { onDismiss(); item.action?.run() }}>{item.action.label}</Button>
       ) : item.tone === 'error' && (
         <Button variant="ghost" size="sm" onClick={onDismiss}>OK</Button>
       )}

@@ -58,4 +58,24 @@ class Implementation::ProposalTest < ActiveSupport::TestCase
     @map.implementation_phases.reload.sole.destroy!
     assert_nil apple.reload.properties["phase_id"]
   end
+
+  test "a patch of ground covers has the season of its plants, and a line of its own beside a woody one" do
+    outline = { type: "Polygon", coordinates: [ [ [ 4.905, 50.34 ], [ 4.9051, 50.34 ], [ 4.9051, 50.3401 ], [ 4.905, 50.34 ] ] ] }
+    low, woody = [ plant_species(:comfrey), plant_species(:apple) ].map do |species|
+      @map.features.create!(layer: "plants", kind: "patch", geometry: outline, properties: { "planned" => true }).tap { _1.patch_items.create!(species:, count: 4) }
+    end
+    groups = Implementation::Plan.new(@map).as_json[:unassigned][:groups]
+    assert_equal [ [ [ low.id ], "spring" ], [ [ woody.id ], "dormant" ] ], groups.map { _1.values_at(:featureIds, :season) }.sort
+    steps = Implementation::Proposal.new(@map).steps
+    assert_equal({ "understory" => [ low.id ], "fruit" => [ woody.id ] }, steps.to_h { [ _1.key, _1.items.map(&:id) ] })
+  end
+
+  test "the steps say what would be written, a bench goes with what no season asks for" do
+    bench = @map.features.create!(layer: "structures", kind: "bench", geometry: { type: "Point", coordinates: [ 4.905, 50.34 ] }, properties: { "planned" => true })
+    proposal = Implementation::Proposal.new(@map, today: Date.new(2026, 9, 20))
+    assert_no_difference(-> { ImplementationPhase.count }) { assert_equal [ "earth", [ bench.id ] ], [ proposal.steps.sole.key, proposal.steps.sole.items.map(&:id) ] }
+    made = proposal.write!
+    assert_equal made[:phases], @map.implementation_phases.reload.map(&:id)
+    assert_empty made[:taken]
+  end
 end

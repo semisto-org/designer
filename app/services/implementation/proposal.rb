@@ -11,6 +11,10 @@
 # (same key) are reused, so it can run again after new elements are drawn.
 #
 #   Implementation::Proposal.new(map, today: Date.current).run! # => { created: 3, assigned: 42 }
+#
+# `steps` says what it would write without writing it, and `write!` which
+# phases it made and what each earlier one took, so it can be taken back
+# (FieldDay::Phasing).
 module Implementation
   class Proposal
     # key => [first month, last month] of its working window.
@@ -24,9 +28,11 @@ module Implementation
     # A season that ends sooner than this after today waits for next year.
     MIN_DAYS = 28
 
-    EARTH_STRUCTURES = %w[mound terrace raised_bed compost shed greenhouse shelter fruit_store playground pontoon
+    # What is built when the soil carries, and what no season asks for: a bench
+    # or a fire pit is no work of the planting winter.
+    EARTH_STRUCTURES = %w[mound terrace graded_terrace graded_profile raised_bed compost shed greenhouse cold_frame shelter fruit_store playground pontoon
                           herb_spiral sandpit compost_toilet light_dwelling tiny_house living_wagon caravan mobile_home solar_panels wood_store oven gathering_circle treehouse
-                          animal_shelter].freeze
+                          animal_shelter mulch_area bench table fire_pit hammock swing disc_golf insect_hotel wood_pile stone_pile perch].freeze
     STRUCTURE_KINDS = %w[hedge windbreak fence gate hedge_bank dead_hedge].freeze
 
     attr_reader :map
@@ -37,32 +43,47 @@ module Implementation
       @by = by
     end
 
-    def run!
-      plan = Plan.new(map)
-      known = plan.phases.map(&:id).to_set
-      todo = plan.items.reject { _1.done || known.include?(_1.phase_id) }
-      buckets = todo.group_by { bucket(_1, plan.sheet[:phasing]) }
-      created = assigned = 0
-      ImplementationPhase.transaction do
+    # One phase of the proposal: `phase` when an earlier one takes these items.
+    Step = Data.define(:key, :phase, :starts_on, :ends_on, :items) do
+      def name = phase&.name || I18n.t("implementation.proposal.phases.#{key}")
+      def notes = I18n.t("implementation.proposal.notes.#{key}")
+    end
+
+    # What it would write, in order.
+    def steps
+      @steps ||= begin
+        plan = Plan.new(map)
+        known = plan.phases.map(&:id).to_set
+        buckets = plan.items.reject { _1.done || known.include?(_1.phase_id) }.group_by { bucket(_1, plan.sheet[:phasing]) }
         cursor = start_date(plan.sheet[:start_year])
-        ORDER.each do |key|
+        ORDER.filter_map do |key|
           phase = plan.phases.find { _1.key == key }
-          items = buckets[key]
-          if phase.nil? && items.present?
-            starts_on, ends_on = window(key, cursor)
-            phase = map.implementation_phases.create!(key:, name: I18n.t("implementation.proposal.phases.#{key}"),
-                                                      notes: I18n.t("implementation.proposal.notes.#{key}"), starts_on:, ends_on:)
-            created += 1
-          end
-          cursor = phase.ends_on + 1 if phase
-          Array(items).each do |item|
+          items = Array(buckets[key])
+          next if phase.nil? && items.empty?
+          starts_on, ends_on = phase ? [ phase.starts_on, phase.ends_on ] : window(key, cursor)
+          cursor = ends_on + 1
+          Step.new(key:, phase:, starts_on:, ends_on:, items:) if items.any?
+        end
+      end
+    end
+
+    def run! = write!.slice(:created, :assigned)
+
+    # { created:, assigned:, phases: ids made, taken: { id of an earlier phase => element ids } }
+    def write!
+      phases = []
+      taken = {}
+      ImplementationPhase.transaction do
+        steps.each do |step|
+          phase = step.phase || map.implementation_phases.create!(key: step.key, name: step.name, notes: step.notes, starts_on: step.starts_on, ends_on: step.ends_on)
+          step.phase ? taken[phase.id] = step.items.map(&:id) : phases << phase.id
+          step.items.each do |item|
             feature = map.features.find(item.id)
             feature.update!(properties: feature.properties.merge("phase_id" => phase.id), updated_by: @by)
-            assigned += 1
           end
         end
       end
-      { created:, assigned: }
+      { created: phases.size, assigned: steps.sum { _1.items.size }, phases:, taken: }
     end
 
     private

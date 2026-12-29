@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { handleStaleChunk } from '../../../app/frontend/lib/staleChunks.ts'
+import { handleStaleChunk, importInPlace } from '../../../app/frontend/lib/staleChunks.ts'
 
 function memoryStorage(): Storage {
   const data = new Map<string, string>()
@@ -60,4 +60,16 @@ test('works when session storage is unavailable', () => {
   const broken = { ...env, storage: { getItem: () => { throw new Error('denied') }, setItem: () => { throw new Error('denied') } } as unknown as Storage }
   assert.equal(handleStaleChunk(event, broken), true)
   assert.equal(counts().reloads, 1)
+})
+
+test('code asked for in the middle of a work never reloads the page', async () => {
+  const { event, env, counts } = setup()
+  await assert.rejects(importInPlace(async () => {
+    assert.equal(handleStaleChunk(event, env), false)
+    throw new Error('Failed to fetch dynamically imported module')
+  }, 0))
+  assert.deepEqual(counts(), { reloads: 0, prevented: 0 })
+  await new Promise((done) => setTimeout(done, 5))
+  // Once over, a panel gone after a deploy reloads as before.
+  assert.equal(handleStaleChunk(event, env), true)
 })

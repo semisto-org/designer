@@ -29,6 +29,7 @@
       (function () {
         var KEY = "designer:stale-build-reload"
         function reload() {
+          if (window.terranovaInPlace) return false
           try {
             var last = Number(sessionStorage.getItem(KEY) || 0)
             if (Date.now() - last < 30000) return false

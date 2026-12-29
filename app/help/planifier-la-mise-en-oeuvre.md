@@ -35,3 +35,14 @@ Le menu **Déplacer vers…** change un groupe de phase. Sur la carte, la fiche 
 ## Avec ton IA
 
 Ton IA lit le plan (get_implementation_plan) et peut proposer de nouvelles phases : elles attendent en haut de la page, avec leur justification, et tu les acceptes ou les refuses. Accepter une phase lui donne les éléments proposés.
+
+Demande-lui aussi **par quoi commencer ce samedi** : elle répond d'après ton plan et la saison, l'eau d'abord. Et avant de creuser une baissière ou de planter une haie, demande-lui **les piquets** : pour chacun, sa distance au ruban depuis deux choses qui existent vraiment chez toi (un coin de la maison, un vieux pommier), son niveau et la longueur au sol.
+
+## Planter un piquet avec deux rubans
+
+1. Mesure d'abord la distance entre tes deux points fixes. Si elle est juste, tu peux te fier au reste.
+2. Accroche un ruban à chacun, tire les deux longueurs du piquet : là où elles se croisent, tu le plantes.
+3. Quand tous les piquets sont debout, prends du recul et regarde la ligne. C'est le moment de la corriger, pas après la pelle.
+4. Pour une baissière, vérifie les niveaux au niveau en A ou au tuyau à eau. Le relief de la carte se trompe de quelques centimètres, et l'eau, elle, ne pardonne pas 5 cm.
+
+Note en rentrant ce que tu as vu : ton terrain a toujours raison sur la carte.
