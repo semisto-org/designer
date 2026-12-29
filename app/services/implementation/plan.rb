@@ -50,6 +50,14 @@ module Implementation
 
     def phases = @phases ||= map.implementation_phases.active.to_a
 
+    # Reads the plan as if these phases existed and held these elements: a
+    # proposal looked at before it is written. held: { element id => phase id }
+    def suppose(phases, held)
+      @phases = phases
+      items.each { |item| item.phase_id = held[item.id] if held.key?(item.id) }
+      self
+    end
+
     def drafts = @drafts ||= map.implementation_phases.drafts.to_a
 
     def items = @items ||= element_items + plant_items
@@ -109,11 +117,14 @@ module Implementation
           next unless row["planned"] || row["phase_id"]
           patch = patches[row["id"]]
           estimate, price, priced = patch ? patch_work(patch) : [ WorkEstimate.for_kind(row["kind"], length_m: row["length_m"], area_m2: row["area_m2"]), 0, true ]
+          # A woody patch and one of ground covers have not the same season: two lines.
           Item.new(id: row["id"], kind: row["kind"], layer: row["layer"], name: row["name"], phase_id: row["phase_id"],
-                   done: !row["planned"], group_key: "kind:#{row['kind']}", label: nil, estimate:, price_cents: price, priced:,
-                   strata: patch && (patch.lines.any? { WOODY_STRATA.include?(_1.strata) } ? "shrub" : "herbaceous"), nitrogen: false)
+                   done: !row["planned"], group_key: [ "kind", row["kind"], patch && estimate.season ].compact.join(":"), label: nil, estimate:, price_cents: price, priced:,
+                   strata: patch && (woody?(patch) ? "shrub" : "herbaceous"), nitrogen: false)
         end
       end
+
+      def woody?(patch) = patch.lines.any? { WOODY_STRATA.include?(_1.strata) }
 
       # A patch's planting: each line of its composition, by strata.
       def patch_work(patch)
@@ -127,7 +138,7 @@ module Implementation
           unit = unit_price_cents(line.item.key)
           unit.nil? ? priced = false : price += unit * line.quantity
         end
-        [ WorkEstimate::Estimate.new(hours: hours.round(1), machine: false, season: "dormant", per: "each", quantity: count), price, priced ]
+        [ WorkEstimate::Estimate.new(hours: hours.round(1), machine: false, season: woody?(patch) ? "dormant" : "spring", per: "each", quantity: count), price, priced ]
       end
 
       def plant_items
