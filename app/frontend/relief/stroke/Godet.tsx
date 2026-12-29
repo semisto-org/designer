@@ -1,0 +1,153 @@
+import clsx from 'clsx'
+import { Clover, Hand, LayoutGrid, Leaf, Redo2, Shrub, Sprout, TreeDeciduous, Trees, Undo2, Waves, X, type LucideIcon } from 'lucide-react'
+import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { IconButton } from '@/components/ui/IconButton'
+import { RowButton } from '@/components/ui/RowButton'
+import { t } from '@/lib/i18n'
+import type { PlantStrata } from '@/relief/growth'
+import type { Ink } from './hand.ts'
+import type { PlantInk } from './plantStroke.ts'
+
+const GLYPHS: Partial<Record<PlantStrata, LucideIcon>> = { canopy: Trees, sub_canopy: TreeDeciduous, shrub: Shrub, herbaceous: Leaf, ground_cover: Clover }
+const glyphOf = (strata: PlantStrata) => GLYPHS[strata] ?? Sprout
+
+// Three dabs of paint, none quite round.
+const DABS = [
+  'M52 13c15 1 30 10 34 25 4 14-1 31-13 41-13 10-33 11-46 1C14 71 9 53 14 38 18 23 36 12 52 13Z',
+  'M47 12c16-3 33 5 39 20 6 14 3 33-9 43-13 11-34 13-47 3C16 68 11 50 15 36c4-13 17-22 32-24Z',
+  'M55 14c14 2 27 12 31 26 4 15-3 32-16 40-14 9-34 8-45-3C13 65 11 47 18 33c7-13 23-21 37-19Z',
+]
+
+/** An ink in its well: a dab of paint, and what it draws. */
+function Dab({ tone, shape = 0, children }: { tone: 'water' | 'leaf' | 'none'; shape?: number; children: ReactNode }) {
+  return (
+    <span className="relative flex size-full items-center justify-center" aria-hidden>
+      {tone !== 'none' && (
+        <svg viewBox="0 0 100 100" className={clsx('absolute inset-0 size-full!', tone === 'water' ? 'text-(--stroke-water)' : 'text-leaf-600')}>
+          <path d={DABS[shape % 3]} fill="currentColor" />
+          <path d={DABS[shape % 3]} fill="none" stroke="currentColor" strokeWidth="4" className="opacity-50 mix-blend-multiply" />
+        </svg>
+      )}
+      <span className={clsx('relative flex size-[46%] [&_svg]:size-full!', tone === 'none' ? 'text-loam-800' : 'text-white')}>{children}</span>
+    </span>
+  )
+}
+
+function InkDab({ ink }: { ink: Ink | null }) {
+  if (!ink) return <Dab tone="none"><Hand strokeWidth={1.7} /></Dab>
+  if (ink.kind === 'water') return <Dab tone="water"><Waves strokeWidth={2} /></Dab>
+  const Glyph = glyphOf(ink.plant.strata)
+  return <Dab tone="leaf" shape={ink.speciesId}><Glyph strokeWidth={1.9} /></Dab>
+}
+
+export function inkName(ink: Ink | null): string {
+  return !ink ? t('relief_stroke.godet.hand') : ink.kind === 'water' ? t('relief_stroke.godet.water') : ink.name
+}
+
+/** A slight bow, as the fingers of a hand resting on the corner of the sheet. */
+const bow = (rank: number, count: number): CSSProperties => ({
+  marginLeft: `${Math.round(34 - 34 * Math.sin(((rank + 0.6) / (count + 0.2)) * Math.PI * 0.62 + 0.55))}px`,
+  animationDelay: `${(count - rank) * 18}ms`,
+})
+
+/**
+ * The godet: the ink in hand, at the bottom of the sheet, with « Annuler »
+ * and « Rétablir » beside it. It opens on the water, the plants of the
+ * palette and the whole library.
+ */
+export function Godet({ ink, inks, waterInk, onTake, onMore, steps, onStep, lesson, touch, quiet }: {
+  ink: Ink | null
+  /** The plants within reach, those used last first. */
+  inks: PlantInk[]
+  waterInk: Ink
+  onTake: (ink: Ink | null) => void
+  onMore: (page: 'root' | 'plants') => void
+  steps: { undo: boolean; redo: boolean }
+  onStep: (direction: 'undo' | 'redo') => void
+  /** What the ink just taken can do, until it is used once. */
+  lesson: string | null
+  touch: boolean
+  /** A stroke is being drawn: nothing here asks for the eye. */
+  quiet: boolean
+}) {
+  const [open, setOpen] = useState(false)
+  const id = useId()
+  const root = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!open) return
+    const onDown = (event: PointerEvent) => {
+      if (root.current?.contains(event.target as Node)) return
+      setOpen(false)
+      // This press only closes the inks: it draws nothing on the land.
+      if (event.target instanceof HTMLCanvasElement) event.stopImmediatePropagation()
+    }
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      event.stopImmediatePropagation()
+      setOpen(false)
+    }
+    window.addEventListener('pointerdown', onDown, true)
+    window.addEventListener('keydown', onKey, true)
+    return () => {
+      window.removeEventListener('pointerdown', onDown, true)
+      window.removeEventListener('keydown', onKey, true)
+    }
+  }, [open])
+
+  function take(next: Ink | null) {
+    setOpen(false)
+    onTake(next)
+  }
+
+  const rows: Array<{ key: string; name: string; dab: ReactNode; on: boolean; pick: () => void }> = [
+    { key: 'more', name: t(inks.length ? 'relief_stroke.godet.all' : 'relief_stroke.godet.choose'), dab: <Dab tone="none"><LayoutGrid strokeWidth={1.7} /></Dab>, on: false, pick: () => { setOpen(false); onMore(inks.length ? 'root' : 'plants') } },
+    ...inks.map((one) => ({ key: one.key, name: one.name, dab: <InkDab ink={one} />, on: ink?.key === one.key, pick: () => take(one) })),
+    { key: 'water', name: t('relief_stroke.godet.water'), dab: <InkDab ink={waterInk} />, on: ink?.kind === 'water', pick: () => take(waterInk) },
+    { key: 'hand', name: t('relief_stroke.godet.hand'), dab: <InkDab ink={null} />, on: ink == null, pick: () => take(null) },
+  ]
+
+  return (
+    <div ref={root} className={clsx('stroke-keeps pointer-events-none absolute bottom-[calc(1.25rem+var(--ink-up,0rem))] left-(--scene-left) z-20 flex flex-col items-start transition-[left,bottom] duration-200', !quiet && '[&_button]:pointer-events-auto')}>
+      {open && (
+        <div id={id} role="group" aria-label={t('relief_stroke.godet.label')} className="mb-3 flex flex-col items-start gap-1.5">
+          {rows.map((row, rank) => (
+            <RowButton
+              key={row.key} onClick={row.pick} aria-pressed={row.on} style={bow(rank, rows.length)}
+              className={clsx(
+                'stroke-ink flex! h-12 w-auto! max-w-64 items-center! gap-2 rounded-full! bg-paper py-1! pl-1! pr-4! text-left shadow-[0_3px_10px_rgb(26_26_26/0.16)] ring-1',
+                row.on ? 'ring-2 ring-prune-600' : 'ring-loam-200 hover:ring-prune-600',
+              )}
+            >
+              <span className="size-10 shrink-0">{row.dab}</span>
+              <span className="min-w-0 truncate text-base font-medium text-loam-900">{row.name}</span>
+            </RowButton>
+          ))}
+        </div>
+      )}
+      {!open && lesson && !quiet && (
+        <p className="stroke-ink mb-2 max-w-72 rounded-2xl rounded-bl-sm bg-paper/95 px-3.5 py-2 text-sm leading-snug text-loam-800 shadow-[0_3px_10px_rgb(26_26_26/0.14)]">{lesson}</p>
+      )}
+      {!open && (
+        <p className="mb-1 max-w-56 -rotate-2 truncate rounded-full bg-paper/90 px-2.5 font-hand text-[1.375rem] font-semibold leading-7 text-loam-900" aria-hidden>{inkName(ink)}</p>
+      )}
+      <div className="flex items-center gap-2">
+        <IconButton
+          label={open ? t('relief_stroke.godet.close') : `${t('relief_stroke.godet.open')} (${inkName(ink)})`}
+          aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setOpen((was) => !was)}
+          className={clsx('bg-paper! p-1.5 shadow-[0_4px_14px_rgb(26_26_26/0.22)] ring-1 ring-loam-200 [&_svg]:size-full', touch ? 'size-18!' : 'size-16!')}
+        >
+          {open ? <span className="flex size-6 text-loam-800"><X /></span> : <InkDab ink={ink} />}
+        </IconButton>
+        {(['undo', 'redo'] as const).map((direction) => (
+          <IconButton
+            key={direction} label={t(`relief_stroke.godet.${direction}`)} disabled={!steps[direction]} onClick={() => onStep(direction)}
+            className={clsx('size-11! bg-paper! text-loam-800! shadow-[0_3px_10px_rgb(26_26_26/0.18)] ring-1 ring-loam-200 disabled:opacity-100! disabled:[&_svg]:opacity-35', quiet && 'opacity-40!')}
+          >
+            {direction === 'undo' ? <Undo2 /> : <Redo2 />}
+          </IconButton>
+        ))}
+      </div>
+    </div>
+  )
+}

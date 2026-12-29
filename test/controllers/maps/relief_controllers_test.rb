@@ -228,6 +228,18 @@ class Maps::ReliefControllersTest < ActionDispatch::IntegrationTest
     assert_equal [], page.dig("props", "growingPlants", "plants")
   end
 
+  test "the hand that draws on the land is offered to admins alone" do
+    offered = lambda do
+      get map_relief_path(@map), headers: inertia_headers
+      response.parsed_body.dig("props", "strokeHand")
+    end
+    sign_in_as users(:michael)
+    assert_equal false, offered.call
+
+    users(:michael).update!(admin: true)
+    assert_equal true, offered.call
+  end
+
   test "the relief page brings the map's ready drone views, newest first, to viewers too" do
     older = aerial_view(@map, captured_on: Date.new(2026, 9, 3), kind: "xyz", url: XYZ_URL)
     newer = aerial_view(@map, captured_on: Date.new(2027, 5, 12))

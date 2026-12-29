@@ -1,0 +1,982 @@
+// The hand that draws on the land. It listens to the pointers over the 3D
+// view, turns a stroke into water or plants while it is drawn, and hands what
+// it made to be saved. React only hears of whole figures (`subscribe`): what
+// moves with the pointer is drawn on the sheet over the view (paper.ts).
+
+import type { Geometry, Position } from 'geojson'
+import { sizeAt, type ScenePlant } from '../growth.ts'
+import { onImage } from '../renderLoop.ts'
+import type { FitLevel, PlantFit } from '../plantFit.ts'
+import { DrainField, type Catchment, type Spot } from './drain.ts'
+import { Drawings, type Words } from './drawings.ts'
+import { roundly } from './figures.ts'
+import { HandRules, pointerKind } from './handRules.ts'
+import type { GroundSpot, StrokeLand } from './land.ts'
+import { Paper } from './paper.ts'
+import { PlantStroke, type PlantInk, type PlantShape } from './plantStroke.ts'
+import { PAUSE_MS, travelOf, type Px } from './recognise.ts'
+import { lengthOf } from './room.ts'
+import { SaveQueue, type Failure, type Send } from './saves.ts'
+import { Sight, type Spot3 } from './sight.ts'
+import { SwaleStroke } from './swale.ts'
+import { WaterStroke, WORKS, type WaterKind, type WaterShape } from './waterStroke.ts'
+
+export type WaterInk = { kind: 'water'; key: 'water' }
+export type Ink = WaterInk | PlantInk
+export const WATER_INK: WaterInk = { kind: 'water', key: 'water' }
+
+/** What rides beside the tip while the hand moves: whole figures, as the sheet will say them. */
+export type Note =
+  | { kind: 'swale'; lengthM: number; gathersM2: number | null; beyond: boolean; holdsM3: number | null }
+  | { kind: 'pond'; areaM2: number; gathersM2: number | null; beyond: boolean; holdsM3: number | null }
+  | { kind: 'gathers'; gathersM2: number; beyond: boolean }
+  | { kind: 'plant'; level: FitLevel; about: string | null }
+  | { kind: 'row'; count: number; lengthM: number; full: boolean; level: FitLevel; about: string | null }
+  | { kind: 'patch'; count: number; areaM2: number; level: FitLevel; about: string | null }
+  | { kind: 'hint'; hint: 'tap' | 'flat' | 'short' | 'small' | 'large' }
+
+/** What a stroke becomes in the map. */
+export type Work =
+  | { kind: WaterKind; geometry: Geometry; level: number | null }
+  | { kind: 'plants'; ink: PlantInk; positions: Position[] }
+  | { kind: 'patch'; ink: PlantInk; geometry: Geometry }
+
+/** Where something of the page hangs from a drawing: its two sides on the screen when the hand lifted. */
+export type Sides = { left: Spot3; right: Spot3 }
+
+/** The last thing drawn: its tag hangs from it for a moment. */
+export type Made = {
+  id: number
+  at: Sides
+  note: Exclude<Note, { kind: 'hint' | 'gathers' }>
+  ink: Ink
+  /** Its elements of the map, once saved. */
+  ids: number[] | null
+}
+
+export type HandState = {
+  ink: Ink | null
+  drawing: boolean
+  note: Note | null
+  made: Made | null
+  failed: ReadonlyArray<{ id: number; failure: Failure; at: Sides }>
+  unsaved: number
+  /** The plant whose years can be pulled. */
+  budding: Focus | null
+}
+
+type Water = { shape: WaterShape; gathers: Catchment | null }
+/** Drawn, not yet seen on the map: it stays wet on the land until then. */
+type Wet = {
+  id: number
+  at: Sides
+  water: Water | null
+  plants: { ink: PlantInk; spots: Spot[]; levels: FitLevel[] } | null
+  patch: { ink: PlantInk; ring: Spot[]; spots: Spot[] } | null
+  ids: number[] | null
+  /** The 3D has shown the map with it. */
+  seen: boolean
+  /** Since when it has been leaving. */
+  fading: number | null
+}
+
+type Drawing = { pointerId: number; pointerType: string; at: number; water: WaterStroke | null; plant: PlantStroke | null; last: PointerEvent }
+
+/** A plant that shows its halo and its bud: just set, or chosen with the empty hand. */
+export type Focus = { plant: ScenePlant; spot: Spot; level: FitLevel }
+
+export type HandHost = {
+  land: StrokeLand
+  /** The element that holds the 3D picture. */
+  surface: HTMLElement
+  paper: HTMLCanvasElement
+  calm: boolean
+  words: Words
+  /** How a work reaches the map; `saved` is told the ids it has there. */
+  send: (work: Work, saved: (ids: number[]) => void) => Send
+  failure: (error: unknown) => Failure
+}
+
+/** A stroke, saved, dries this long (ms). */
+const DRY_MS = 420
+const HINT_MS = 3200
+/** Narrower than this on the screen (px), a dug swale is hard to find. */
+const THIN_PX = 8
+/** The hand over the land reads the water passing under the pointer, this wide (px), never wider than this (m). */
+const UNDER_PX = 10
+const UNDER_MAX_M = 4
+/** While a finger draws, the note stays clear of the hand above it (px). */
+const OVER_FINGER = 68
+/** The note glides to its place in about this long (ms). */
+const NOTE_LAG_MS = 45
+
+export class StrokeHand {
+  private readonly host: HandHost
+  private readonly land: StrokeLand
+  private readonly paper: Paper
+  private readonly drawings: Drawings
+  private readonly rules = new HandRules()
+  private readonly queue: SaveQueue
+  private drain: DrainField | null = null
+  private drainAsked = false
+
+  private ink: Ink | null = null
+  private active = true
+  private drawing: Drawing | null = null
+  private hover: { px: Px; ground: GroundSpot | null } | null = null
+  private wets: Wet[] = []
+  private focus: Focus | null = null
+  private wash: { catchment: Catchment; until: number | null } | null = null
+  /** The pencil of a stroke that made nothing, fading. */
+  private spent: { points: Spot[]; since: number } | null = null
+
+  /** Fingers and buttons that move the view, palms, Pencils that only point. */
+  private readonly movers = new Set<number>()
+  private readonly palms = new Set<number>()
+  private readonly pens = new Set<number>()
+  private quiet = new Set<number>()
+  private relaying = false
+  private space = false
+  private shift = false
+
+  private frame = 0
+  private restTimer = 0
+  private hintTimer = 0
+  private count = 0
+  private ghostKey = ''
+  private ghostSpots: Spot[] = []
+  private noteKey = 'null'
+  private tip: HTMLElement | null = null
+  private readonly pins = new Map<HTMLElement, (sight: Sight) => void>()
+  private readonly listeners = new Set<() => void>()
+  private state: HandState = { ink: null, drawing: false, note: null, made: null, failed: [], unsaved: 0, budding: null }
+  private readonly leave: () => void
+  /** The year of the last image: while it moves, how a spot suits is not read again (its June shade would be, each time). */
+  private lastYear = NaN
+  private yearMoves = false
+  private hoverFit: { at: Spot; fit: PlantFit | null; key: string } | null = null
+  private hoverWater: { at: Spot; guide: Spot[]; catchment: Catchment | null } | null = null
+
+  constructor(host: HandHost) {
+    this.host = host
+    this.land = host.land
+    this.paper = new Paper(host.paper)
+    this.drawings = new Drawings(host.land)
+    this.queue = new SaveQueue(() => this.saves(), host.failure)
+    const { surface } = host
+    surface.addEventListener('pointerdown', this.onDown, true)
+    surface.addEventListener('pointerdown', this.onBubble)
+    surface.addEventListener('pointerleave', this.onLeave)
+    surface.addEventListener('wheel', this.onWheel, { capture: true, passive: false })
+    surface.addEventListener('touchstart', this.onTouch, { passive: false })
+    window.addEventListener('pointermove', this.onMove, true)
+    window.addEventListener('pointerup', this.onUp, true)
+    window.addEventListener('pointercancel', this.onCancel, true)
+    window.addEventListener('keydown', this.onKey, true)
+    window.addEventListener('keyup', this.onKeyUp, true)
+    window.addEventListener('blur', this.onBlur)
+    window.addEventListener('online', this.onOnline)
+    const quiet = onImage(this.onImage)
+    this.leave = () => {
+      quiet()
+      surface.removeEventListener('pointerdown', this.onDown, true)
+      surface.removeEventListener('pointerdown', this.onBubble)
+      surface.removeEventListener('pointerleave', this.onLeave)
+      surface.removeEventListener('wheel', this.onWheel, true)
+      surface.removeEventListener('touchstart', this.onTouch)
+      window.removeEventListener('pointermove', this.onMove, true)
+      window.removeEventListener('pointerup', this.onUp, true)
+      window.removeEventListener('pointercancel', this.onCancel, true)
+      window.removeEventListener('keydown', this.onKey, true)
+      window.removeEventListener('keyup', this.onKeyUp, true)
+      window.removeEventListener('blur', this.onBlur)
+      window.removeEventListener('online', this.onOnline)
+    }
+  }
+
+  dispose() {
+    this.leave()
+    cancelAnimationFrame(this.frame)
+    window.clearTimeout(this.restTimer)
+    window.clearTimeout(this.hintTimer)
+    this.drawing = null
+    this.hover = null
+    this.wets = []
+    this.ghosts()
+    this.paper.put()
+    for (const id of this.pens) this.pens.delete(id)
+    this.land.hold(false)
+    this.cursor(null)
+  }
+
+  // ---- What React sees ------------------------------------------------------------
+
+  subscribe = (listener: () => void) => {
+    this.listeners.add(listener)
+    return () => { this.listeners.delete(listener) }
+  }
+
+  get = () => this.state
+
+  private emit(patch: Partial<HandState>) {
+    this.state = { ...this.state, ...patch }
+    for (const listener of this.listeners) listener()
+  }
+
+  /** A drawing in hand, or on its way: what others change waits, or it would move the ground under the hand. */
+  get busy(): boolean { return this.drawing != null || this.queue.busy }
+  get unsaved(): number { return this.queue.unsaved }
+
+  /** Take an ink, or none: « Main libre ». */
+  take(ink: Ink | null) {
+    this.cancel()
+    this.ink = ink
+    this.hover = null
+    this.forgetHover()
+    this.letGo()
+    this.show(null)
+    if (ink?.kind === 'water') this.readDrain()
+    if (ink?.kind === 'plant') void this.land.read().then(() => { this.hoverFit = null; this.ask() })
+    this.say(null)
+    this.cursor()
+    this.emit({ ink })
+    this.ask()
+  }
+
+  /** Another tool holds the pointer, or the view is walked: this hand waits. */
+  setActive(active: boolean) {
+    if (this.active === active) return
+    this.active = active
+    if (!active) {
+      this.cancel()
+      this.hover = null
+      this.say(null)
+    }
+    this.cursor()
+    this.ask()
+  }
+
+  /** The plant whose halo shows, with its bud; null takes them away. */
+  show(focus: Focus | null) {
+    this.focus = focus
+    this.emit({ budding: focus })
+    this.ask()
+  }
+
+  /** The tag of the last thing drawn goes, and the water it gathers with it. */
+  letGo() {
+    if (this.wash && this.wash.until == null) this.wash.until = performance.now() + DRY_MS
+    if (this.state.made) this.emit({ made: null })
+    this.ask()
+  }
+
+  /** The note beside the tip. */
+  tipRef = (el: HTMLElement | null) => { this.tip = el; this.ask() }
+
+  /** Keeps an element of the page on a spot of the land, at every image. */
+  pin(el: HTMLElement, place: (sight: Sight) => void): () => void {
+    this.pins.set(el, place)
+    this.ask()
+    return () => { this.pins.delete(el) }
+  }
+
+  /** For what is pinned on the land: how high its ground is, and the year shown. */
+  altitude(p: Spot): number { return this.land.altitude(p) }
+  year(): number { return this.land.year() }
+
+  /** The plants now standing in the 3D: those drawn are no longer needed see-through. */
+  grown(has: (id: number) => boolean) {
+    let changed = false
+    for (const wet of this.wets) {
+      if (!wet.ids || wet.water || wet.fading != null || !wet.ids.every(has)) continue
+      wet.fading = performance.now()
+      changed = true
+    }
+    if (changed) this.ask()
+  }
+
+  again() { this.queue.again() }
+
+  /** A stroke that could not be saved, wiped out on purpose. */
+  drop(id: number) {
+    this.wets = this.wets.filter((wet) => wet.id !== id)
+    this.queue.drop(id)
+    this.ask()
+  }
+
+  /** « Annuler » reaches first what the map does not know yet: the stroke in hand, then one that failed. True when it did. */
+  takeBack(): boolean {
+    if (this.drawing) { this.cancel(); return true }
+    const failed = this.queue.failed
+    if (!failed.length) return false
+    this.drop(failed[failed.length - 1].id)
+    return true
+  }
+
+  settled(): Promise<void> { return this.queue.settled() }
+
+  // ---- The pointers ------------------------------------------------------------------
+
+  private here(event: { clientX: number; clientY: number }): Px {
+    const rect = this.host.surface.getBoundingClientRect()
+    return { x: event.clientX - rect.left, y: event.clientY - rect.top }
+  }
+
+  private onDown = (event: PointerEvent) => {
+    if (this.relaying) return
+    const now = performance.now()
+    if (event.pointerType === 'pen') this.rules.pen(now, true)
+    const holding = this.active && this.ink != null
+    const role = this.rules.roleOf(event, now, { holding, space: this.space })
+    if (role === 'point') {
+      // The Pencil chooses; it never turns the land.
+      this.pens.add(event.pointerId)
+      this.land.hold(true)
+      return
+    }
+    if (!this.active) return
+    if (role === 'ignore') {
+      this.palms.add(event.pointerId)
+      return swallow(event)
+    }
+    const drawing = this.drawing
+    if (role === 'move' || (event.pointerType === 'touch' && this.movers.size > 0)) {
+      this.movers.add(event.pointerId)
+      this.hover = null
+      if (!holding) return
+      this.quiet.add(event.pointerId)
+      this.say(null)
+      this.cursor('grabbing')
+      this.ask()
+      return
+    }
+    if (drawing) {
+      const began = { ms: now - drawing.at, px: travelOf(this.strokeOf(drawing).points) }
+      if (event.pointerType === 'touch' && drawing.pointerType === 'touch' && HandRules.pinches(began)) {
+        // Two fingers: the land moves. The first one is given back to the view, then the second goes there by itself.
+        this.cancel()
+        this.movers.add(drawing.pointerId).add(event.pointerId)
+        this.quiet.add(drawing.pointerId).add(event.pointerId)
+        this.relay(drawing.last)
+        return
+      }
+      this.palms.add(event.pointerId)
+      return swallow(event)
+    }
+    swallow(event)
+    this.begin(event, now)
+  }
+
+  /** The click that ends a drag of the view opens no sheet while an ink is held. */
+  private onBubble = (event: PointerEvent) => { if (this.quiet.has(event.pointerId)) event.stopPropagation() }
+
+  /** The magnifier of iPadOS, and its text selection, have nothing to do under a drawing finger. */
+  private onTouch = (event: TouchEvent) => { if (this.active && this.ink && event.cancelable) event.preventDefault() }
+
+  private onWheel = (event: WheelEvent) => { if (this.drawing) { event.preventDefault(); event.stopImmediatePropagation() } }
+
+  private onLeave = () => {
+    if (!this.hover) return
+    this.hover = null
+    if (!this.drawing) this.say(null)
+    this.ask()
+  }
+
+  private onMove = (event: PointerEvent) => {
+    const now = performance.now()
+    if (event.pointerType === 'pen') this.rules.pen(now, event.buttons > 0)
+    const { drawing } = this
+    if (drawing && event.pointerId === drawing.pointerId) {
+      event.stopPropagation()
+      this.shift = event.shiftKey
+      const all = event.getCoalescedEvents?.() ?? []
+      for (const one of all.length ? all : [event]) this.trace(drawing, one, now)
+      drawing.last = event
+      this.ask()
+      return
+    }
+    if (this.palms.has(event.pointerId)) return void event.stopPropagation()
+    if (!this.active || !this.ink || drawing || event.buttons || event.pointerType === 'touch' || this.space) return
+    if (!this.host.surface.contains(event.target as Node)) return this.onLeave()
+    this.hover = { px: this.here(event), ground: this.land.groundPoint(event) }
+    this.ask()
+  }
+
+  private onUp = (event: PointerEvent) => {
+    const now = performance.now()
+    if (event.pointerType === 'pen') this.rules.pen(now, false)
+    const { drawing } = this
+    if (drawing && event.pointerId === drawing.pointerId) {
+      event.stopPropagation()
+      this.shift = event.shiftKey
+      this.trace(drawing, event, now)
+      drawing.last = event
+      this.finish(now)
+    } else if (this.palms.has(event.pointerId)) {
+      event.stopPropagation()
+    }
+    this.gone(event.pointerId)
+  }
+
+  private onCancel = (event: PointerEvent) => {
+    const { drawing } = this
+    if (drawing && event.pointerId === drawing.pointerId) {
+      // The system took the pointer away: a stroke already drawn is kept, « Annuler » is one tap away.
+      if (travelOf(this.strokeOf(drawing).points) > 60) this.finish(performance.now())
+      else this.cancel()
+    }
+    if (event.pointerType === 'pen') this.rules.pen(performance.now(), false)
+    this.gone(event.pointerId)
+  }
+
+  private gone(id: number) {
+    this.palms.delete(id)
+    this.movers.delete(id)
+    if (this.quiet.has(id)) window.setTimeout(() => this.quiet.delete(id), 0)
+    if (this.pens.delete(id) && !this.pens.size) this.land.hold(false)
+    if (!this.movers.size) this.cursor()
+  }
+
+  private relay(first: PointerEvent) {
+    const canvas = this.host.surface.querySelector('canvas')
+    this.relaying = true
+    canvas?.dispatchEvent(new PointerEvent('pointerdown', {
+      bubbles: true, cancelable: true, pointerId: first.pointerId, pointerType: first.pointerType, isPrimary: first.isPrimary,
+      clientX: first.clientX, clientY: first.clientY, screenX: first.screenX, screenY: first.screenY, button: 0, buttons: 1,
+    }))
+    this.relaying = false
+  }
+
+  // ---- The keys -----------------------------------------------------------------------
+
+  private onKey = (event: KeyboardEvent) => {
+    const target = event.target as HTMLElement | null
+    if (target?.closest?.('input, textarea, select, [contenteditable], dialog, [role="dialog"]')) return
+    if (event.key === 'Shift' && this.drawing) { this.shift = true; this.ask() }
+    if (!this.active || !this.ink) return
+    if (event.code === 'Space' && !target?.closest?.('button, a, [role="slider"]')) {
+      event.preventDefault()
+      if (this.space || this.drawing) return
+      this.space = true
+      this.hover = null
+      this.say(null)
+      this.cursor()
+      this.ask()
+    } else if (event.key === 'Escape') {
+      event.preventDefault()
+      event.stopImmediatePropagation()
+      if (this.drawing) this.cancel()
+      else this.take(null)
+    }
+  }
+
+  private onKeyUp = (event: KeyboardEvent) => {
+    if (event.key === 'Shift') { this.shift = false; if (this.drawing) this.ask() }
+    if (event.code === 'Space' && this.space) { this.space = false; this.cursor() }
+  }
+
+  private onBlur = () => {
+    this.space = this.shift = false
+    this.cursor()
+  }
+
+  /** What the network lost goes by itself when it comes back. */
+  private onOnline = () => this.queue.again(true)
+
+  private cursor(now?: 'grabbing' | null) {
+    const { surface } = this.host
+    surface.style.cursor = now === 'grabbing' ? 'grabbing' : now === null || !this.active || !this.ink ? '' : this.space ? 'grab' : 'crosshair'
+    const held = now !== null && this.active && this.ink != null
+    surface.style.setProperty('user-select', held ? 'none' : '')
+    surface.style.setProperty('-webkit-user-select', held ? 'none' : '')
+    surface.style.setProperty('-webkit-touch-callout', held ? 'none' : '')
+  }
+
+  // ---- A stroke ------------------------------------------------------------------------
+
+  private strokeOf(drawing: Drawing) { return (drawing.water ?? drawing.plant)!.stroke }
+
+  private begin(event: PointerEvent, now: number) {
+    const ground = this.land.groundPoint(event)
+    const { ink } = this
+    if (!ground || !ink) return
+    // The land takes the focus back from the button of the ink: Space moves the view again.
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+    try { this.host.surface.setPointerCapture(event.pointerId) } catch { /* already gone */ }
+    this.letGo()
+    this.show(null)
+    this.spent = null
+    this.hover = null
+    this.shift = event.shiftKey
+    const kind = pointerKind(event.pointerType)
+    const px = this.here(event)
+    this.drawing = {
+      pointerId: event.pointerId, pointerType: event.pointerType, at: now, last: event,
+      water: ink.kind === 'water' ? new WaterStroke(this.land, () => this.drain, kind, px, ground, now) : null,
+      plant: ink.kind === 'plant' ? new PlantStroke(this.land, ink, kind, px, ground, now) : null,
+    }
+    this.say(null)
+    this.emit({ drawing: true })
+    this.ask()
+  }
+
+  private trace(drawing: Drawing, event: PointerEvent, now: number) {
+    const stroke = drawing.water ?? drawing.plant
+    stroke?.add(this.here(event), this.land.groundPoint(event), now)
+  }
+
+  /** The stroke in hand is given up: nothing of it stays. */
+  private cancel() {
+    if (!this.drawing) return
+    this.drawing = null
+    window.clearTimeout(this.restTimer)
+    this.say(null)
+    this.emit({ drawing: false })
+    this.ask()
+  }
+
+  private finish(now: number) {
+    const { drawing } = this
+    if (!drawing) return
+    window.clearTimeout(this.restTimer)
+    this.drawing = null
+    if (drawing.water) this.keepWater(drawing.water, now)
+    else if (drawing.plant) this.keepPlants(drawing.plant, now)
+    this.emit({ drawing: false })
+    this.ask()
+  }
+
+  private keepWater(stroke: WaterStroke, now: number) {
+    const why = stroke.refusal()
+    const shape = why ? null : stroke.shape(true)
+    if (!shape) {
+      this.spent = { points: stroke.pencil(now, false), since: now }
+      return this.hint(why ?? 'short')
+    }
+    const gathers = stroke.gathers()
+    this.wash = gathers ? { catchment: gathers, until: null } : null
+    this.keep({ water: { shape, gathers }, plants: null, patch: null, at: this.sides(shape.points) }, {
+      kind: shape.kind, geometry: shape.geometry, level: shape.level,
+    }, waterNote(shape, gathers))
+  }
+
+  private keepPlants(stroke: PlantStroke, now: number) {
+    stroke.settle(now, this.shift)
+    const { ink } = stroke
+    const shape = stroke.shape()
+    if (shape.kind === 'patch') {
+      const at = this.sides(this.drawings.up(shape.ring))
+      this.keep({ water: null, plants: null, patch: { ink, ring: shape.ring, spots: shape.spots }, at }, { kind: 'patch', ink, geometry: shape.geometry }, this.plantNote(ink, shape))
+      return
+    }
+    const levels = this.fits(ink, shape).map(levelOf)
+    const at = this.sides(this.drawings.up(shape.spots))
+    const note = this.plantNote(ink, shape)
+    this.keep({ water: null, patch: null, plants: { ink, spots: shape.spots, levels }, at }, { kind: 'plants', ink, positions: shape.positions }, note)
+    if (shape.spots.length === 1) this.show({ plant: { ...ink.plant, ...shape.spots[0] }, spot: shape.spots[0], level: levels[0] })
+  }
+
+  /** The ends of a drawing, left and right as it shows now: what hangs from them leaves it clear. */
+  private sides(points: readonly Spot3[]): Sides {
+    const eye = this.land.eye()
+    const sight = eye && new Sight(eye)
+    const across = points.map((p) => sight?.at(p)?.x ?? 0)
+    return { left: points[across.indexOf(Math.min(...across))], right: points[across.indexOf(Math.max(...across))] }
+  }
+
+  private keep(drawn: Pick<Wet, 'water' | 'plants' | 'patch' | 'at'>, work: Work, note: Made['note']) {
+    const id = ++this.count
+    const wet: Wet = { ...drawn, id, ids: null, seen: false, fading: null }
+    this.wets.push(wet)
+    this.say(null)
+    this.emit({ made: { id, at: drawn.at, note, ink: this.ink ?? WATER_INK, ids: null } })
+    this.queue.add(id, this.host.send(work, (ids) => this.saved(wet, ids)))
+  }
+
+  private saved(wet: Wet, ids: number[]) {
+    wet.ids = ids
+    if (this.state.made?.id === wet.id) this.emit({ made: { ...this.state.made, ids } })
+    this.ask()
+  }
+
+  /** The very places the plants of a patch take, known with its number. */
+  layPatch(id: number, spots: Spot[], seeds: number[]) {
+    const wet = this.wets.find((w) => w.id === id || w.ids?.includes(id))
+    if (!wet?.patch) return
+    wet.plants = { ink: wet.patch.ink, spots, levels: [] }
+    this.seeds.set(wet.id, seeds)
+    this.ask()
+  }
+  private readonly seeds = new Map<number, number[]>()
+
+  private saves() {
+    const failed = this.queue.failed.flatMap(({ id, failure }) => {
+      const wet = this.wets.find((w) => w.id === id)
+      return wet ? [{ id, failure, at: wet.at }] : []
+    })
+    this.emit({ failed, unsaved: this.queue.unsaved })
+    this.ask()
+  }
+
+  // ---- What it says ------------------------------------------------------------------------
+
+  private say(note: Note | null) {
+    const key = JSON.stringify(note)
+    if (key === this.noteKey) return
+    this.noteKey = key
+    window.clearTimeout(this.hintTimer)
+    this.emit({ note })
+  }
+
+  private hint(hint: Extract<Note, { kind: 'hint' }>['hint']) {
+    this.say({ kind: 'hint', hint })
+    this.hintTimer = window.setTimeout(() => { if (this.state.note?.kind === 'hint') this.say(null) }, HINT_MS)
+  }
+
+  /** How each plant of a row suits its place; of a patch, a few here and there. Read once per shape. */
+  private fits(ink: PlantInk, shape: PlantShape): (PlantFit | null)[] {
+    const kept = this.read.get(shape)
+    if (kept) return kept
+    const fits = (shape.kind === 'patch' ? sample(shape.spots, 12) : shape.spots).map((spot) => this.land.fit(spot, ink.needs))
+    if (!this.yearMoves && fits.every(Boolean)) this.read.set(shape, fits)
+    return fits
+  }
+  private readonly read = new WeakMap<PlantShape, (PlantFit | null)[]>()
+
+  private plantNote(ink: PlantInk, shape: PlantShape): Exclude<Note, { kind: 'hint' | 'gathers' | 'swale' | 'pond' }> {
+    if (shape.kind === 'patch') return { kind: 'patch', count: shape.count, areaM2: roundly(shape.areaM2), ...worst(this.fits(ink, shape)) }
+    if (shape.spots.length > 1) {
+      const lengthM = Math.round((shape.spots.length - 1) * ink.spacing * 10) / 10
+      return { kind: 'row', count: shape.spots.length, lengthM, full: shape.full, ...worst(this.fits(ink, shape)) }
+    }
+    const fit = this.fitAt(ink, shape.spots[0])
+    return { kind: 'plant', level: fit?.level ?? 'unknown', about: aboutOf(fit) ?? fit?.notes[0]?.key ?? null }
+  }
+
+  /** Read again only when the hand moved: the June shade takes a moment when the year changes. */
+  private fitAt(ink: PlantInk, at: Spot): PlantFit | null {
+    const kept = this.hoverFit
+    if (kept?.fit && kept.key === ink.key && (this.yearMoves || Math.hypot(kept.at.x - at.x, kept.at.y - at.y) < 0.4)) return kept.fit
+    const fit = this.land.fit(at, ink.needs)
+    this.hoverFit = { at, fit, key: ink.key }
+    return fit
+  }
+
+  // ---- Reading the relief ------------------------------------------------------------------
+
+  /** Where each drop goes, read by small pieces between two images. */
+  private readDrain() {
+    if (this.drainAsked) return
+    this.drainAsked = true
+    const { cols, rows, cellSizeM } = this.land.meta
+    const work = DrainField.build(this.land.heights, cols, rows, cellSizeM)
+    const piece = () => {
+      const until = performance.now() + 7
+      while (performance.now() < until) {
+        const step = work.next()
+        if (!step.done) continue
+        this.drain = step.value
+        this.hoverWater = null
+        this.ask()
+        return
+      }
+      window.setTimeout(piece, 4)
+    }
+    piece()
+  }
+
+  private forgetHover() { this.hoverFit = null; this.hoverWater = null }
+
+  private waterUnder(at: GroundSpot) {
+    const kept = this.hoverWater
+    if (kept && Math.hypot(kept.at.x - at.x, kept.at.y - at.y) < this.land.meta.cellSizeM * 0.4) return kept
+    const cell = this.land.meta.cellSizeM
+    const swale = SwaleStroke.from(this.land.contours(), { c: at.x / cell, r: at.y / cell }, cell)
+    const guide = swale?.guide(45).map((p) => ({ x: p.c * cell, y: p.r * cell })) ?? []
+    const eye = this.land.eye()
+    const wide = eye ? Math.min(UNDER_MAX_M, UNDER_PX / Math.max(1e-6, new Sight(eye).metre({ ...at, z: at.altitude }))) : 0
+    const catchment = this.drain ? this.drain.upstream(this.drain.under([at], false, wide * 2)) : null
+    return (this.hoverWater = { at, guide, catchment })
+  }
+
+  // ---- Drawing it ---------------------------------------------------------------------------
+
+  private ask() { if (!this.frame) this.frame = requestAnimationFrame(this.turn) }
+
+  private turn = () => {
+    this.frame = 0
+    const now = performance.now()
+    const more = this.step(now)
+    this.paint(now)
+    if (more) this.ask()
+  }
+
+  private onImage = () => {
+    // What is on the map now shows in the 3D: the wet water may dry.
+    for (const wet of this.wets) if (wet.water && wet.ids && !wet.seen) { wet.seen = true; this.ask() }
+    if (this.showing || this.pins.size) this.paint(performance.now())
+  }
+
+  private get showing(): boolean {
+    return this.drawing != null || this.wets.length > 0 || this.focus != null || this.wash != null || this.spent != null || (this.hover != null && this.ink != null)
+  }
+
+  /** One image: what still slides, dries or fades. True while there is more to come. */
+  private step(now: number): boolean {
+    let more = false
+    const { drawing } = this
+    if (drawing?.water) {
+      more = drawing.water.step(now, this.host.calm)
+    } else if (drawing?.plant) {
+      const plant = drawing.plant
+      plant.settle(now, this.shift)
+      window.clearTimeout(this.restTimer)
+      if (plant.stroke.reading === 'line' && !plant.straight) this.restTimer = window.setTimeout(() => this.ask(), Math.max(20, PAUSE_MS + 10 - plant.stroke.rested(now)))
+    }
+    for (const wet of this.wets) {
+      if (wet.water && wet.seen && wet.fading == null && !this.thin(wet)) wet.fading = now
+      if (wet.fading != null) more = true
+    }
+    this.wets = this.wets.filter((wet) => {
+      const over = wet.fading != null && now - wet.fading > (wet.water ? DRY_MS : 60)
+      if (over) this.seeds.delete(wet.id)
+      return !over
+    })
+    if (this.wash?.until != null) {
+      more = true
+      if (now > this.wash.until) this.wash = null
+    }
+    if (this.spent) {
+      more = true
+      if (now - this.spent.since > DRY_MS) this.spent = null
+    }
+    return more
+  }
+
+  /** A swale seen from afar is a hair in the 3D: its ink stays as long as its tag, so that the eye finds it. */
+  private thin(wet: Wet): boolean {
+    const eye = this.land.eye()
+    if (wet.water?.shape.kind !== 'swale' || this.state.made?.id !== wet.id || !eye) return false
+    return new Sight(eye).metre(wet.at.right) * WORKS.swale.width_m < THIN_PX
+  }
+
+  private paint(now: number) {
+    const eye = this.land.eye()
+    if (!eye) return
+    const sight = new Sight(eye)
+    const year = this.land.year()
+    this.yearMoves = year !== this.lastYear
+    this.lastYear = year
+    if (this.showing) {
+      this.paper.begin(sight)
+      this.water(now)
+      this.plants(now)
+    } else {
+      this.paper.put()
+    }
+    this.ghosts()
+    this.placeTip(now)
+    for (const place of this.pins.values()) place(sight)
+  }
+
+  private water(now: number) {
+    const { paper, drawings, drawing, hover } = this
+    const stroke = drawing?.water
+    if (this.wash && !stroke) drawings.wash(paper, this.wash.catchment, this.wash.until == null ? 1 : Math.max(0, (this.wash.until - now) / DRY_MS))
+    for (const wet of this.wets) if (wet.water) drawings.work(paper, wet.water.shape, wet.fading == null ? 1 : Math.max(0, 1 - (now - wet.fading) / DRY_MS))
+    if (this.spent) drawings.pencil(paper, this.spent.points, Math.max(0, 1 - (now - this.spent.since) / DRY_MS))
+    if (stroke) {
+      const shape = stroke.shape()
+      const gathers = stroke.gathers()
+      const reading = stroke.stroke.reading
+      if (gathers && !stroke.curling) drawings.wash(paper, gathers)
+      if (!stroke.curling) drawings.guide(paper, stroke.guide())
+      if (shape && reading !== 'tap' && !stroke.curling) drawings.work(paper, shape)
+      drawings.pencil(paper, stroke.pencil(now, this.host.calm))
+      const end = stroke.leash()
+      const sight = this.land.eye()
+      if (end && sight) {
+        const at = new Sight(sight).at(drawings.up([end])[0])
+        if (at) drawings.leash(paper, stroke.stroke.tip, at)
+      }
+      this.say(reading === 'tap' || stroke.curling || !shape ? (stroke.flat && reading === 'line' ? { kind: 'hint', hint: 'flat' } : null) : waterNote(shape, gathers))
+    } else if (!drawing && this.ink?.kind === 'water' && hover?.ground) {
+      const under = this.waterUnder(hover.ground)
+      if (!this.wash && under.catchment) drawings.wash(paper, under.catchment, 0.7)
+      drawings.guide(paper, under.guide)
+      paper.dot(drawings.up([hover.ground])[0], 3.5, 'white')
+      if (this.state.note?.kind !== 'hint') this.say(under.catchment ? { kind: 'gathers', gathersM2: roundly(under.catchment.areaM2), beyond: under.catchment.beyond } : null)
+    }
+  }
+
+  private plants(now: number) {
+    const { paper, drawings, drawing, hover, focus } = this
+    const year = this.land.year()
+    const stroke = drawing?.plant
+    for (const wet of this.wets) {
+      const alpha = wet.fading == null ? 1 : Math.max(0, 1 - (now - wet.fading) / 60)
+      if (wet.patch) drawings.patch(paper, wet.patch.ink.plant, wet.patch.ring, wet.plants ? [] : wet.patch.spots, year, alpha)
+      else if (wet.plants && wet.plants.spots.length > 1) drawings.halo(paper, wet.plants.ink.plant, wet.plants.spots, year, { level: (i) => wet.plants!.levels[i], alpha })
+    }
+    // Its halo gives way to the one under the hand; its bud stays.
+    if (focus && !stroke && !(hover?.ground && this.ink?.kind === 'plant' && !this.nearBud(hover.px))) {
+      drawings.halo(paper, focus.plant, [focus.spot], year, { level: () => focus.level, words: this.host.words })
+    }
+    if (stroke) {
+      const { ink } = stroke
+      const shape = stroke.shape()
+      if (shape.kind === 'patch') {
+        drawings.patch(paper, ink.plant, shape.ring, shape.spots, year)
+      } else {
+        const levels = this.fits(ink, shape).map(levelOf)
+        if (shape.spots.length > 1) drawings.row(paper, stroke.trace())
+        drawings.halo(paper, ink.plant, shape.spots, year, { level: (i) => levels[i], words: this.host.words })
+      }
+      this.say(this.plantNote(ink, shape))
+    } else if (!drawing && this.ink?.kind === 'plant' && hover?.ground && !this.nearBud(hover.px)) {
+      const { ink } = this
+      const fit = this.fitAt(ink, hover.ground)
+      drawings.halo(paper, ink.plant, [hover.ground], year, { level: () => fit?.level ?? 'unknown', words: this.host.words })
+      if (fit) this.say(this.plantNote(ink, { kind: 'plants', spots: [hover.ground], positions: [], full: false }))
+    } else if (!drawing && this.ink?.kind === 'plant') {
+      this.say(null)
+    }
+  }
+
+  /** Beside the bud of the plant just set, the hand goes for the bud. */
+  private nearBud(px: Px): boolean {
+    const eye = this.focus && this.land.eye()
+    if (!this.focus || !eye) return false
+    const sight = new Sight(eye)
+    const foot = this.drawings.up([this.focus.spot])[0]
+    const size = sizeAt(this.focus.plant, Math.max(0, this.land.year() - this.focus.plant.start))
+    const at = sight.at(foot)
+    const top = sight.above(foot, size?.height ?? 1)
+    return !!at && !!top && Math.abs(px.x - at.x) < 44 && px.y > top.y - 90 && px.y < at.y + 26
+  }
+
+  /** The plants see-through: those just drawn until the map has them, the one or the row in hand. */
+  private ghosts() {
+    const plants: ScenePlant[] = []
+    for (const wet of this.wets) {
+      if (!wet.plants) continue
+      const { ink, spots } = wet.plants
+      const seeds = this.seeds.get(wet.id)
+      spots.forEach((spot, i) => plants.push({ ...ink.plant, x: spot.x, y: spot.y, seed: seeds?.[i] ?? (wet.ids?.[i] ? wet.ids[i] * 7919 : ink.plant.seed + i * 7919) }))
+    }
+    const { ink } = this
+    const shape = this.drawing?.plant?.shape()
+    const spots = shape?.kind === 'plants' ? shape.spots
+      : !this.drawing && ink?.kind === 'plant' && this.hover?.ground && !this.nearBud(this.hover.px) ? [this.hover.ground] : []
+    if (ink?.kind === 'plant') spots.forEach((spot, i) => plants.push({ ...ink.plant, x: spot.x, y: spot.y, seed: ink.plant.seed + i * 7919 }))
+    const key = plants.map((p) => `${p.seed}:${p.heightM}`).join(' ')
+    if (key !== this.ghostKey) {
+      this.ghostKey = key
+      this.ghostSpots = plants.map(({ x, y }) => ({ x, y }))
+      this.land.ghosts(plants)
+      return
+    }
+    plants.forEach((p, i) => {
+      const was = this.ghostSpots[i]
+      if (Math.abs(was.x - p.x) < 1e-3 && Math.abs(was.y - p.y) < 1e-3) return
+      this.ghostSpots[i] = { x: p.x, y: p.y }
+      this.land.moveGhost(i, p)
+    })
+  }
+
+  /** The note rides beside the tip, on the side the hand leaves free; beside the loop while the hand draws round. */
+  private placeTip(now: number) {
+    const { tip, drawing, hover } = this
+    if (!tip || !this.state.note) { this.tipAt = null; return }
+    const at = drawing ? this.strokeOf(drawing).tip : hover?.px ?? this.lastTip
+    if (!at) return
+    this.lastTip = at
+    const pointer = drawing?.pointerType ?? (this.rules.penSeen ? 'pen' : 'mouse')
+    const { offsetWidth: w, offsetHeight: h } = tip
+    const { clientWidth, clientHeight } = this.host.surface
+    const styles = getComputedStyle(tip)
+    // Never under the hand, never out of the picture, nor over the panels.
+    const left = lengthOf(styles.getPropertyValue('--scene-left'))
+    // While it draws, the page steps back: the whole width is free.
+    const right = clientWidth - (drawing ? 12 : lengthOf(styles.getPropertyValue('--scene-right')))
+    let { x, y } = beside(at, pointer, w, h)
+    if (x < left) x = pointer === 'touch' ? left : at.x + 28
+    if (x + w > right) {
+      // No room beside the tip: lower, clear of the line the hand just drew.
+      x = right - w
+      if (pointer !== 'touch' && at.x + 12 > x) y = Math.max(y, at.y + 48)
+    }
+    if (y < 12) y = at.y + (pointer === 'touch' ? 46 : 24)
+    if (y + h > clientHeight - 12) y = at.y - h - 24
+    const round = drawing && (drawing.water?.curling || this.strokeOf(drawing).reading === 'loop') ? boxOf(this.strokeOf(drawing).points) : null
+    if (round) {
+      const middle = Math.max(12, Math.min(clientHeight - 12 - h, (round.top + round.bottom - h) / 2))
+      if (pointer !== 'mouse' && round.top - 24 - h > 12) {
+        x = Math.max(left, Math.min(right - w, (round.left + round.right - w) / 2))
+        y = round.top - 24 - h
+      } else if (round.right + 24 + w < right) { x = round.right + 24; y = middle } else if (round.left - 24 - w > left) { x = round.left - 24 - w; y = middle }
+    }
+    // It glides to its new side instead of jumping there.
+    const was = this.tipAt
+    if (was && !this.host.calm) {
+      const share = 1 - Math.exp(-Math.min(80, now - was.at) / NOTE_LAG_MS)
+      const [dx, dy] = [x - was.x, y - was.y]
+      if (Math.abs(dx) + Math.abs(dy) > 0.6) {
+        x = was.x + dx * share
+        y = was.y + dy * share
+        this.ask()
+      }
+    }
+    this.tipAt = { x, y, at: now }
+    tip.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`
+  }
+  private tipAt: { x: number; y: number; at: number } | null = null
+  private lastTip: Px | null = null
+}
+
+/** Where the note stands for a tip: clear of the hand that holds it. */
+function beside(at: Px, pointer: string, w: number, h: number): Px {
+  if (pointer === 'touch') return { x: at.x - w / 2, y: at.y - OVER_FINGER - h }
+  if (pointer === 'pen') return { x: at.x - w - 26, y: at.y - h - 24 }
+  return { x: at.x + 26, y: at.y + 22 }
+}
+
+function boxOf(points: readonly Px[]) {
+  const box = { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity }
+  for (const p of points) {
+    box.left = Math.min(box.left, p.x)
+    box.top = Math.min(box.top, p.y)
+    box.right = Math.max(box.right, p.x)
+    box.bottom = Math.max(box.bottom, p.y)
+  }
+  return box
+}
+
+function swallow(event: PointerEvent) {
+  event.stopImmediatePropagation()
+  if (event.cancelable) event.preventDefault()
+}
+
+function waterNote(shape: WaterShape, gathers: Catchment | null): Extract<Note, { kind: WaterKind }> {
+  const { lengthM, areaM2, holdsM3 } = shape.figures
+  const common = { gathersM2: gathers ? roundly(gathers.areaM2) : null, beyond: gathers?.beyond ?? false, holdsM3: holdsM3 == null ? null : held(holdsM3) }
+  return shape.kind === 'swale'
+    ? { kind: 'swale', lengthM: whole(lengthM ?? 0), ...common }
+    : { kind: 'pond', areaM2: whole(areaM2 ?? 0), ...common }
+}
+
+/** As the sheet writes it: litres under one cubic metre, else a tenth of a cubic metre. */
+const held = (m3: number) => (m3 < 1 ? Math.round(m3 * 1000) / 1000 : Math.round(m3 * 10) / 10)
+const whole = (value: number) => (value < 10 ? Math.round(value * 10) / 10 : Math.round(value))
+
+const RANK: FitLevel[] = ['good', 'unknown', 'fair', 'poor']
+const levelOf = (fit: PlantFit | null): FitLevel => fit?.level ?? 'unknown'
+/** What stands in the way, the worst first; null when nothing does. */
+const aboutOf = (fit: PlantFit | null) => (fit?.notes.find((n) => n.tone === 'bad') ?? fit?.notes.find((n) => n.tone === 'warn'))?.key ?? null
+
+/** Several plants suit their place as well as the worst off, and why. */
+function worst(fits: readonly (PlantFit | null)[]): { level: FitLevel; about: string | null } {
+  const most = fits.reduce<PlantFit | null>((most, fit) => (RANK.indexOf(levelOf(fit)) > RANK.indexOf(levelOf(most)) ? fit : most), fits[0] ?? null)
+  return { level: levelOf(most), about: aboutOf(most) }
+}
+const sample = <T>(list: readonly T[], count: number): T[] => (list.length <= count ? [...list] : Array.from({ length: count }, (_, i) => list[Math.floor((i * list.length) / count)]))
