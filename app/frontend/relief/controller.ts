@@ -1725,7 +1725,8 @@ export class ReliefController {
     const canvas = document.createElement('canvas')
     const context = canvas.getContext('2d')
     if (!context) return {}
-    return Object.fromEntries(Object.entries(pictures).map(([base, picture]) => {
+    const photo = this.scene?.photoStamp()
+    return Object.fromEntries([...(photo ? [['ortho', photo]] : []), ...Object.entries(pictures).map(([base, picture]) => {
       canvas.width = picture.cols
       canvas.height = picture.rows
       const image = context.createImageData(picture.cols, picture.rows)
@@ -1735,7 +1736,7 @@ export class ReliefController {
       }
       context.putImageData(image, 0, 0)
       return [base, canvas.toDataURL()]
-    }))
+    })])
   }
 
   /** The drone view on the relief, stamp-size; null until one has been laid. */

@@ -3,13 +3,19 @@
 // expects. Read from the depth of the image itself, so a leaf's cut-out
 // shades as a leaf, not as the square card it is drawn on.
 //
-// The image is drawn off screen (anti-aliased, linear), its occlusion is
+// The image is drawn off screen, and smoothed there and only there: the canvas
+// it goes to has neither samples nor depth of its own. Its occlusion is
 // computed at half the resolution and smoothed without crossing an edge, and
-// both are put on screen in one pass, through the renderer's tone curve.
+// both are put on screen in one pass.
+//
+// It is kept in the 8 bits of a screen, half the weight of the light itself:
+// the tone curve bends each colour as it is drawn, so that nothing burns, and
+// the last pass unbends it to lay the shade on the light (toneCurve.ts).
 
 import * as THREE from 'three'
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js'
 import { generateMagicSquareNoise, GTAOShader } from 'three/addons/shaders/GTAOShader.js'
+import { UNBEND } from './toneCurve.ts'
 
 /** Metres around each point: a shrub's foot, not a whole valley. */
 const RADIUS_M = 2.5
@@ -48,13 +54,26 @@ const DEVELOP = `uniform sampler2D tImage;
 uniform sampler2D tShade;
 uniform float uStrength;
 varying vec2 vUv;
+${UNBEND}
 void main() {
   vec3 color = texture2D(tImage, vUv).rgb;
-  float shade = mix(1.0, texture2D(tShade, vUv).r, uStrength);
-  gl_FragColor = vec4(color * shade, 1.0);
+  float shade = uStrength > 0.0 ? mix(1.0, texture2D(tShade, vUv).r, uStrength) : 1.0;
+  gl_FragColor = vec4(unbend(color) * shade, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`
+
+/**
+ * An image off screen that holds what a screen would, in linear light to the
+ * shaders that write or read it: 8 bits spread as the eye sees (sRGB), and the
+ * tone curve already in it. Three.js bends the colours only on the screen or
+ * in a headset's image: this one says it is the latter.
+ */
+export function developedTarget(options: THREE.RenderTargetOptions = {}): THREE.WebGLRenderTarget {
+  const target = new THREE.WebGLRenderTarget(1, 1, { ...options, colorSpace: THREE.LinearSRGBColorSpace, depthTexture: new THREE.DepthTexture(1, 1) })
+  target.texture.internalFormat = 'SRGB8_ALPHA8'
+  return Object.assign(target, { isXRRenderTarget: true })
+}
 
 export class ContactShade {
   private image: THREE.WebGLRenderTarget
@@ -67,9 +86,9 @@ export class ContactShade {
   private quad = new FullScreenQuad()
 
   constructor() {
-    this.image = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4, depthTexture: new THREE.DepthTexture(1, 1) })
-    this.raw = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false })
-    this.soft = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false })
+    this.image = developedTarget({ samples: 4 })
+    this.raw = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false, format: THREE.RedFormat })
+    this.soft = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false, format: THREE.RedFormat })
     const plain = { depthTest: false, depthWrite: false, toneMapped: false, blending: THREE.NoBlending }
     this.occlusion = new THREE.ShaderMaterial({
       ...plain,
@@ -103,6 +122,17 @@ export class ContactShade {
     })
   }
 
+  /** Without the shade, a slower machine still gets its image smoothed here: the canvas cannot. */
+  set shaded(on: boolean) {
+    this.develop.uniforms.uStrength.value = on ? STRENGTH : 0
+    if (!on) for (const target of [this.raw, this.soft]) target.dispose()
+  }
+
+  get shaded(): boolean { return this.develop.uniforms.uStrength.value > 0 }
+
+  /** Where the scene is drawn: shaders made for it in advance are the ones it will use. */
+  get target(): THREE.WebGLRenderTarget { return this.image }
+
   render(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera) {
     this.expose(renderer, scene, camera)
     this.finish(renderer, camera)
@@ -118,6 +148,11 @@ export class ContactShade {
 
   /** The shade of the image exposed, then both on screen. */
   private finish(renderer: THREE.WebGLRenderer, camera: THREE.PerspectiveCamera) {
+    if (this.shaded) this.shadeOf(renderer, camera)
+    this.pass(renderer, this.develop, null)
+  }
+
+  private shadeOf(renderer: THREE.WebGLRenderer, camera: THREE.PerspectiveCamera) {
     const u = this.occlusion.uniforms
     u.cameraNear.value = camera.near
     u.cameraFar.value = camera.far
@@ -133,7 +168,6 @@ export class ContactShade {
     this.pass(renderer, this.occlusion, this.raw)
     this.pass(renderer, this.smooth, this.soft)
     renderer.setClearColor(clear, alpha)
-    this.pass(renderer, this.develop, null)
   }
 
   private pass(renderer: THREE.WebGLRenderer, material: THREE.ShaderMaterial, target: THREE.WebGLRenderTarget | null) {

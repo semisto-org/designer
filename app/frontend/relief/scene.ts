@@ -37,6 +37,7 @@ import { detailGovernor, LivingPlants, thisDevice } from './livingPlants.ts'
 import { BUDGETS } from './livingDetail.ts'
 import { hazeRange, lightQuality, QUALITY, shadowSquare, skyLight, type LightQuality, type Rgb, type SkyLight } from './atmosphere.ts'
 import { ContactShade } from './contactShade.ts'
+import { shadowDepth, shadowTarget, shadowTexels } from './shadowMap.ts'
 import { MotionSharpness } from './motionSharpness.ts'
 import { StillImage } from './stillImage.ts'
 import { fineAt, type FineGround } from './detail.ts'
@@ -46,6 +47,7 @@ import { RoadLayer } from './roadModels.ts'
 import type { Road } from './roads.ts'
 import { SHADED_LIGHTS } from './shadedLights.ts'
 import { SkyDome } from './skyDome.ts'
+import { boundTiles, cutTiles, heightsOf, seenRuns, squareIndices, tileIndices, type TerrainTiles } from './terrainTiles.ts'
 import type { Look, PatchName, PatchPlace } from './droneGround.ts'
 import { DRONE_DECLARATIONS, DRONE_MIX, OVERLAY_DECLARATIONS, OVERLAY_MIX } from './terrainShader.ts'
 import { installToneCurve } from './toneCurve.ts'
@@ -57,6 +59,8 @@ import { StillWater, type StillPond } from './stillWater.ts'
 import { FigureLayer } from './figureModels.ts'
 import type { FigureSpot } from './figures.ts'
 import { FurnishingLayer } from './furnishingModels.ts'
+import { groundStamp, loadGroundPicture, readAgain } from './groundPicture.ts'
+import { HandKit } from './handKit.ts'
 import type { Furnishing } from './furnishings.ts'
 import { RenderLoop } from './renderLoop.ts'
 import type { Traffic } from './traffic.ts'
@@ -69,13 +73,15 @@ const OVERLAY_MAX_PX = 4096
 /** Methods that only read the scene (or draw it): they ask for no new image. */
 const SCENE_READS = new Set([
   'constructor', 'frame', 'dispose', 'pick', 'pickBuilding', 'pickPlant', 'pickFigure', 'pickFurnishing', 'heightAt', 'groundAt',
-  'cameraView', 'look', 'heading', 'pose', 'walkPosition', 'loadImageTexture', 'canvasTexture', 'plantsSettled', 'screenOf', 'holdCamera', 'reserveDrag', 'behindGround',
+  'cameraView', 'look', 'heading', 'pose', 'walkPosition', 'loadImageTexture', 'photoStamp', 'canvasTexture', 'plantsSettled', 'screenOf', 'holdCamera', 'reserveDrag', 'behindGround',
   // The controller asks for the image itself, when a car is in view.
   'updateCars', 'roadGround', 'meshValue', 'drawnHeight',
   // Run while drawing an image: they must not ask for the next one.
-  'fitShadow', 'drawShadows', 'casterBox', 'setQuality', 'settleCamera', 'blockTop',
+  'fitShadow', 'sizeShadow', 'drawShadows', 'casterBox', 'setQuality', 'settleCamera', 'blockTop', 'showTiles', 'plantFrame', 'warmUp', 'updateWalk',
   // Slides the point the camera turns around along the line of sight: the image stays the same.
   'anchorOrbit',
+  // Help the methods above, or those below: who changes the scene says so itself.
+  'pointer', 'plantLayers', 'makeShade', 'smoothedDepth', 'spawnPuff',
 ])
 /**
  * Changes that move nothing the sun could cast a shadow of: the shadows
@@ -83,12 +89,17 @@ const SCENE_READS = new Set([
  */
 const KEEPS_SHADOWS = new Set([
   'updateWater', 'clearWater', 'updateParticles', 'updateColdMist', 'setColdAir', 'setSunTint', 'setShade', 'refreshOverlay',
-  'setContourInterval', 'setBaseTexture', 'setDronePatch', 'setSketch', 'setOutlines', 'setHandles', 'setCameraView', 'setPose', 'topView', 'faceNorth', 'resize', 'setLift', 'setFlyKey', 'setWalkKey', 'updateWalk',
-  'showRoads', 'showCars', 'setRoads', 'revealRoads', 'placeRoads',
+  'setContourInterval', 'setBaseTexture', 'setDronePatch', 'setSketch', 'setOutlines', 'setHandles', 'setCameraView', 'setPose', 'topView', 'faceNorth', 'resize', 'setLift', 'setFlyKey', 'setWalkKey',
+  'bringAbove', 'resetFlyKeys', 'resetWalkKeys', 'setCameraMode', 'setPlantShade',
+  'showRoads', 'showCars', 'setRoads', 'revealRoads', 'revealRibbons', 'placeRoads', 'disposeCold',
+  // What the pointer carries is see-through, and its marks lie on the ground.
+  'setGhostPlant', 'moveGhostPlant', 'setGhostMarks', 'setGhostFurnishings',
 ])
 /** The usual light, before a day and an hour are chosen: a clear morning, from the south-east. */
 const USUAL_SUN: SunPosition = { azimuth: (125 * Math.PI) / 180, altitude: (36 * Math.PI) / 180 }
 const PARTICLES = 5000
+/** Still for this long (ms), the view has time to prepare the gestures to come. */
+const WARM_UP_AFTER_MS = 700
 /** How much shows of what stands on the terrain in the X-ray view. */
 const XRAY_OPACITY = 0.3
 
@@ -216,18 +227,26 @@ export class ReliefScene {
   /** What this machine draws: shadows, contact shade (atmosphere.ts). */
   quality: LightQuality = 'high'
   private contactShade: ContactShade | null = null
+  /** The scene is drawn off screen, smoothed there, then put on a bare canvas. */
+  private offScreen: boolean
   /** The scene without its cars, kept while only they move. */
   private still = new StillImage()
   private sharpness = new MotionSharpness()
   private pixelRatio = Math.min(window.devicePixelRatio || 1, 2)
   /** Something that casts a shadow changed since the shadow map was drawn. */
   private shadowsStale = true
+  /** What casts the shadows drawn. */
+  private casters = new THREE.Box3()
   private plantsDrawn = -1
   /** The sides of the terrain, down to the page it stands on. */
   private earth!: EarthCut
   private shadeData: Uint8Array = new Uint8Array(1)
   private shadeTexture!: THREE.DataTexture
-  private terrain!: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>
+  private terrain!: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial[]>
+  /** The photographs read for it. */
+  private pictures: THREE.Texture[] = []
+  /** The ground's triangles, tile after tile. */
+  private tiles!: TerrainTiles
   /** The finer mesh around the works (detail.ts), in place of the terrain's squares there. */
   private fine: { ground: FineGround; mesh: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial> } | null = null
   private material!: THREE.MeshStandardMaterial
@@ -340,14 +359,21 @@ export class ReliefScene {
   private outlines = new Map<string, LineSegments2>()
   private handles: THREE.Group | null = null
   private discTexture: THREE.Texture | null = null
+  /** The shaders of what a hand brings, made ahead (`warmUp`), and the wait for a quiet moment. */
+  private handKit: HandKit | null = null
+  private warming: ReturnType<typeof setTimeout> | undefined
   private walkPointer: { down: (e: PointerEvent) => void; move: (e: PointerEvent) => void; up: (e: PointerEvent) => void } | null = null
 
   constructor(container: HTMLElement, grid: SceneGrid) {
     this.container = container
     this.grid = grid
+    const quality = lightQuality(thisDevice())
+    // Where the image is smoothed off screen (contactShade.ts), the canvas has
+    // no samples nor depth of its own: they weighed more than all the plants.
+    this.offScreen = QUALITY[quality].contactShade
     // No `preserveDrawingBuffer`: nothing reads this canvas back, and keeping
     // the buffer costs a full copy of the image at every frame.
-    this.renderer = new THREE.WebGLRenderer({ antialias: true })
+    this.renderer = new THREE.WebGLRenderer({ antialias: !this.offScreen, depth: !this.offScreen })
     this.renderer.setPixelRatio(this.pixelRatio)
     this.renderer.outputColorSpace = THREE.SRGBColorSpace
     installToneCurve(this.renderer)
@@ -381,7 +407,7 @@ export class ReliefScene {
     this.scene.add(this.hemiLight, this.sunLight, this.sunLight.target, this.sky.mesh)
     const { near, far } = hazeRange(span)
     this.haze = new THREE.Fog('#ffffff', near, far)
-    this.setQuality(lightQuality(thisDevice()))
+    this.setQuality(quality)
     this.setSun(null)
 
     this.overlayCanvas = document.createElement('canvas')
@@ -411,6 +437,8 @@ export class ReliefScene {
     window.addEventListener('pointerup', this.onGestureUp, true)
     window.addEventListener('pointercancel', this.onGestureUp, true)
     document.addEventListener('visibilitychange', this.onVisibility)
+    // After three.js's own, set when the renderer was made.
+    this.renderer.domElement.addEventListener('webglcontextrestored', this.onContextRestored)
 
     this.resizeObserver = new ResizeObserver(() => this.resize())
     this.resizeObserver.observe(container)
@@ -420,6 +448,18 @@ export class ReliefScene {
 
   private onControlsChange = () => this.loop.invalidate()
   private onVisibility = () => this.loop.resume()
+
+  /**
+   * The browser took the graphics card back (a tablet does, for a tab left
+   * behind) and gives it again: three.js sends everything once more, but the
+   * shadows have to be drawn and the photographs read.
+   */
+  private onContextRestored = () => {
+    this.shadowsStale = true
+    this.still.forget()
+    for (const picture of this.pictures) readAgain(picture).then(() => this.loop.invalidate(), () => {})
+    this.loop.invalidate()
+  }
 
   // ---- Coming close to the ground (orbit.ts) ---------------------------------
 
@@ -495,23 +535,13 @@ export class ReliefScene {
         elevation[i] = heights[i]
       }
     }
-    const indices = new Uint32Array((cols - 1) * (rows - 1) * 6)
-    let k = 0
-    for (let r = 0; r < rows - 1; r++) {
-      for (let c = 0; c < cols - 1; c++) {
-        const a = r * cols + c
-        const b = a + 1
-        const d = a + cols
-        const e = d + 1
-        indices[k++] = a; indices[k++] = d; indices[k++] = b
-        indices[k++] = b; indices[k++] = d; indices[k++] = e
-      }
-    }
+    this.tiles = cutTiles(cols, rows)
+    boundTiles(this.tiles, positions)
     const geometry = new THREE.BufferGeometry()
     geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3))
     geometry.setAttribute('uv', new THREE.BufferAttribute(uvs, 2))
     geometry.setAttribute('elevation', new THREE.BufferAttribute(elevation, 1))
-    geometry.setIndex(new THREE.BufferAttribute(indices, 1))
+    geometry.setIndex(new THREE.BufferAttribute(tileIndices(this.tiles), 1))
     geometry.computeVertexNormals()
     geometry.computeBoundingSphere()
 
@@ -552,7 +582,9 @@ export class ReliefScene {
         .replace('#include <map_fragment>', `#include <map_fragment>\n${DRONE_MIX}\n${OVERLAY_MIX}`)
         .replace('#include <lights_fragment_begin>', SHADED_LIGHTS)
     }
-    this.terrain = new THREE.Mesh(geometry, this.material)
+    // A list of one: three.js then draws the groups of the geometry, here the tiles in sight (`showTiles`).
+    this.terrain = new THREE.Mesh(geometry, [this.material])
+    this.terrain.frustumCulled = false
     // It catches the shadows and casts none: the relief's own comes from the
     // grid (`setShade`), true to the real slopes, not to the exaggerated ones.
     this.terrain.receiveShadow = true
@@ -749,8 +781,15 @@ ${OVERLAY_MIX}`)
     return { x: x + direction.x * distance + width / 2, y: z + direction.z * distance + depth / 2, span: Math.max(30, distance * 2.2) }
   }
 
-  loadImageTexture(url: string): Promise<THREE.Texture> {
-    return new THREE.TextureLoader().loadAsync(url)
+  async loadImageTexture(url: string): Promise<THREE.Texture> {
+    const texture = await loadGroundPicture(url)
+    this.pictures.push(texture)
+    return texture
+  }
+
+  /** The aerial photo laid on the ground, stamp-size; null until then. */
+  photoStamp(): string | null {
+    return groundStamp(this.pictures[0])
   }
 
   canvasTexture(canvas: HTMLCanvasElement): THREE.Texture {
@@ -804,9 +843,14 @@ ${OVERLAY_MIX}`)
     return [this.plants, this.draftPlants, this.ghost].filter((layer): layer is PlantLayer => !!layer)
   }
 
-  private placePlants() {
+  /** From the grid's metres to the scene's. */
+  private plantFrame() {
     const g = this.grid
-    const frame = { x0: ((g.cols - 1) * g.cellSize) / 2, z0: ((g.rows - 1) * g.cellSize) / 2, zBase: g.zBase, exaggeration: this.exaggeration }
+    return { x0: ((g.cols - 1) * g.cellSize) / 2, z0: ((g.rows - 1) * g.cellSize) / 2, zBase: g.zBase, exaggeration: this.exaggeration }
+  }
+
+  private placePlants() {
+    const frame = this.plantFrame()
     for (const layer of this.plantLayers()) layer.place(frame)
     this.fences?.place(frame)
     this.stillWater?.place(frame)
@@ -962,8 +1006,8 @@ ${OVERLAY_MIX}`)
     }
     this.ghostFurnishing = layer
     this.scene.add(layer.group)
-    const g = this.grid
-    layer.place({ x0: ((g.cols - 1) * g.cellSize) / 2, z0: ((g.rows - 1) * g.cellSize) / 2, zBase: g.zBase, exaggeration: this.exaggeration })
+    layer.group.traverse((object) => { object.receiveShadow = true })
+    layer.place(this.plantFrame())
   }
 
   /** The paths, tracks and rivers drawn on the map, laid on the ground; null or none removes them. */
@@ -1061,7 +1105,8 @@ ${OVERLAY_MIX}`)
     if (this.plantMonth != null) this.ghost.setMonth(this.plantMonth)
     this.ghost.setDots(this.plantDots)
     this.scene.add(this.ghost.group)
-    this.placePlants()
+    this.ghost.group.traverse((object) => { object.receiveShadow = true })
+    this.ghost.place(this.plantFrame())
     this.ghost.setYear(this.plantYear)
   }
 
@@ -1183,7 +1228,11 @@ ${OVERLAY_MIX}`)
     const canvas = this.renderer.domElement
     const walk = () => this.walk
     this.walkPointer = {
-      down: (e) => { const w = walk(); if (w) w.drag = { id: e.pointerId, x: e.clientX, y: e.clientY } },
+      down: (e) => {
+        const w = walk()
+        if (w) w.drag = { id: e.pointerId, x: e.clientX, y: e.clientY }
+        this.loop.invalidate()
+      },
       move: (e) => {
         const w = walk()
         if (!w?.drag || w.drag.id !== e.pointerId) return
@@ -1512,6 +1561,7 @@ ${OVERLAY_MIX}`)
     if (this.fine) this.fillSquares(this.fine.ground.squares, true)
     geometry.computeVertexNormals()
     geometry.computeBoundingSphere()
+    boundTiles(this.tiles, positions)
     this.layFine(fine, rise)
     this.placeEarth()
     this.placeRoads()
@@ -1523,14 +1573,26 @@ ${OVERLAY_MIX}`)
     const index = this.terrain.geometry.index!
     const array = index.array as Uint32Array
     for (let k = 0; k < squares.length; k++) {
-      const s = squares[k]
-      const a = s + Math.floor(s / (cols - 1))
-      const at = s * 6
+      const vertices = squareIndices(cols, squares[k])
+      const at = this.tiles.ranks[squares[k]] * 6
       // Six times the same vertex: triangles without area, drawn as nothing.
-      if (drawn) array.set([a, a + cols, a + 1, a + 1, a + cols, a + cols + 1], at)
-      else array.fill(a, at, at + 6)
+      if (drawn) array.set(vertices, at)
+      else array.fill(vertices[0], at, at + 6)
     }
     index.needsUpdate = true
+  }
+
+  /** Has the ground drawn where `seen` says so, and nowhere else (terrainTiles.ts). */
+  private showTiles(seen: (box: THREE.Box3) => boolean) {
+    const scale = this.world.scale.y
+    const box = new THREE.Box3()
+    const { geometry } = this.terrain
+    geometry.clearGroups()
+    for (const { start, count } of seenRuns(this.tiles, (at, boxes) => {
+      box.min.set(boxes[at], boxes[at + 1] * scale, boxes[at + 2])
+      box.max.set(boxes[at + 3], boxes[at + 4] * scale, boxes[at + 5])
+      return seen(box)
+    })) geometry.addGroup(start, count, 0)
   }
 
   /** The finer mesh, its heights joined to the terrain's along the seam. */
@@ -1648,21 +1710,12 @@ ${OVERLAY_MIX}`)
   /** Shadows and contact shade as this machine affords them (atmosphere.ts). */
   setQuality(quality: LightQuality) {
     this.quality = quality
-    const { shadows, shadowSize, contactShade } = QUALITY[quality]
+    const { shadows, contactShade } = QUALITY[quality]
     this.renderer.shadowMap.enabled = shadows
     this.sunLight.castShadow = shadows
-    this.sunLight.shadow.radius = 2
-    if (shadows && this.sunLight.shadow.mapSize.x !== shadowSize) {
-      this.sunLight.shadow.mapSize.set(shadowSize, shadowSize)
-      this.sunLight.shadow.map?.dispose()
-      this.sunLight.shadow.map = null
-    }
     this.shadowsStale = true
-    if (contactShade) this.contactShade ??= new ContactShade()
-    else {
-      this.contactShade?.dispose()
-      this.contactShade = null
-    }
+    // Without the contact shade the image still goes through it: nothing else smooths it on this canvas.
+    if (this.offScreen) (this.contactShade ??= new ContactShade()).shaded = contactShade
   }
 
   /** What stands on the terrain, solid enough to cast a shadow: not the AI's drafts nor a greenhouse's glass. */
@@ -1703,40 +1756,66 @@ ${OVERLAY_MIX}`)
   /**
    * The sun's shadow camera wraps what casts shadows, seen from the sun, and
    * nothing more: on a large terrain the garden's shadows stay as fine as on
-   * a small one. The ground around only receives them.
+   * a small one. The ground around only receives them; the camera looks as
+   * deep as its lowest point, no further: its depth is counted in few steps.
    */
   private fitShadow(box: THREE.Box3) {
     const { shadow } = this.sunLight
-    const { width, depth } = this.size
-    const reach = Math.hypot(width, depth)
     const toLight = new THREE.Matrix4().lookAt(this.sunDirection, new THREE.Vector3(), new THREE.Vector3(0, 1, 0)).invert()
     const seen = box.clone().expandByScalar(2).applyMatrix4(toLight)
+    const { width, depth } = this.size
+    const { low, high } = heightsOf(this.tiles)
+    const scale = this.world.scale.y
+    const ground = new THREE.Box3(new THREE.Vector3(-width / 2, low * scale - 2, -depth / 2), new THREE.Vector3(width / 2, high * scale, depth / 2)).applyMatrix4(toLight)
     const { x, y, half } = shadowSquare({ minX: seen.min.x, maxX: seen.max.x, minY: seen.min.y, maxY: seen.max.y })
-    const centre = new THREE.Vector3(x, y, 0).applyMatrix4(toLight.invert())
-    this.sunLight.target.position.copy(centre)
-    this.sunLight.position.copy(this.sunDirection).multiplyScalar(reach * 2).add(centre)
+    const top = seen.max.z
+    const range = top - Math.min(seen.min.z, ground.min.z)
+    this.sunLight.target.position.set(x, y, top - 1).applyMatrix4(toLight.invert())
+    this.sunLight.position.copy(this.sunDirection).multiplyScalar(2).add(this.sunLight.target.position)
     const camera = shadow.camera
     camera.left = camera.bottom = -half
     camera.right = camera.top = half
     camera.near = 1
-    camera.far = reach * 4
+    camera.far = 1 + range
     camera.updateProjectionMatrix()
-    // Offsets that keep a surface from shading itself: a texel on the ground, 10 cm along the light.
-    shadow.normalBias = ((half * 2) / shadow.mapSize.x) * 1.5
-    shadow.bias = -0.1 / camera.far
+    // 10 cm along the light: what keeps a surface from shading itself, with a texel on the ground (`sizeShadow`).
+    shadow.bias = -0.1 / range
   }
 
-  /** Has the shadows drawn again when what casts them changed. */
+  /** The shadow map as fine as this machine affords and as this distance shows; true when it is another one. */
+  private sizeShadow(): boolean {
+    const { shadow } = this.sunLight
+    const { shadowSize } = QUALITY[this.quality]
+    const { top: half, far } = shadow.camera
+    const nearest = Math.max(1, this.casters.distanceToPoint(this.camera.position))
+    const pixel = (2 * nearest * Math.tan((this.camera.fov * Math.PI) / 360)) / this.renderer.getDrawingBufferSize(new THREE.Vector2()).y
+    const before = shadow.map?.width ?? 0
+    const size = shadowTexels(shadowSize, half * 2, pixel, before)
+    shadow.normalBias = ((half * 2) / size) * 1.5
+    // As soft on the ground whatever the map: two texels of the finest.
+    shadow.radius = (2 * size) / shadowSize
+    const depth = shadowDepth(far)
+    if (before === size && shadow.map!.depthTexture!.type === depth) return false
+    shadow.map?.depthTexture?.dispose()
+    shadow.map?.dispose()
+    shadow.mapSize.set(size, size)
+    shadow.map = shadowTarget(size, depth)
+    return true
+  }
+
+  /** Has the shadows drawn again when what casts them changed, or when they are looked at from another distance. */
   private drawShadows() {
     if (!this.projectsShadows) return
     // The plants near the eye take another level of detail as it moves.
     if (this.living.choices !== this.plantsDrawn) this.shadowsStale = true
-    if (!this.shadowsStale) return
-    this.shadowsStale = false
-    this.plantsDrawn = this.living.choices
-    const box = this.casterBox()
-    if (!box.isEmpty()) this.fitShadow(box)
-    this.renderer.shadowMap.needsUpdate = true
+    const stale = this.shadowsStale
+    if (stale) {
+      this.shadowsStale = false
+      this.plantsDrawn = this.living.choices
+      this.casters = this.casterBox()
+      if (!this.casters.isEmpty()) this.fitShadow(this.casters)
+    }
+    if (this.sizeShadow() || stale) this.renderer.shadowMap.needsUpdate = true
   }
 
   /**
@@ -2633,7 +2712,12 @@ ${OVERLAY_MIX}`)
     )
     const raycaster = new THREE.Raycaster()
     raycaster.setFromCamera(pointer, this.camera)
+    // Only the tiles the ray goes through, then those the next image needs again.
+    const { geometry } = this.terrain
+    const { groups } = geometry
+    this.showTiles((box) => raycaster.ray.intersectsBox(box))
     const hit = raycaster.intersectObject(this.terrain)[0]
+    geometry.groups = groups
     if (!hit?.uv) return null
     const g = this.grid
     return { col: Math.round(hit.uv.x * (g.cols - 1)), row: Math.round((1 - hit.uv.y) * (g.rows - 1)) }
@@ -2656,7 +2740,9 @@ ${OVERLAY_MIX}`)
     this.controls.dampingFactor = 1 - 0.95 ** ((this.wasMoving ? Math.min(1000, since) : 16) * 0.06)
     if (this.walk) {
       this.updateWalk(dt)
-      moving = true
+      // Standing still, nothing is drawn: a key or a finger wakes the view.
+      const { keys, drag } = this.walk
+      moving = !!drag || keys.up || keys.down || keys.left || keys.right
     } else {
       if (anyFlyKey(this.fly) && this.controls.enabled) {
         const { width, depth } = this.size
@@ -2683,12 +2769,36 @@ ${OVERLAY_MIX}`)
     if (this.quality === 'high' && detailGovernor().budget < BUDGETS[1]) this.setQuality('medium')
     this.sky.follow(this.camera)
     this.drawShadows()
+    this.camera.updateMatrixWorld()
+    const sight = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(this.camera.projectionMatrix, this.camera.matrixWorldInverse))
+    this.showTiles((box) => sight.intersectsBox(box))
     if (this.contactShade) this.contactShade.render(this.renderer, this.scene, this.camera)
     else this.renderer.render(this.scene, this.camera)
+    this.handKit?.group.removeFromParent()
+    if (!this.handKit) {
+      clearTimeout(this.warming)
+      this.warming = setTimeout(() => this.warmUp(), WARM_UP_AFTER_MS)
+    }
     return moving || owed || this.sharpness.owes(now)
   }
 
+  /** Has the shaders of the gestures to come made (handKit.ts), once the scene has been still for a moment. */
+  private warmUp() {
+    this.discTexture ??= disc()
+    this.handKit = new HandKit(this.discTexture)
+    this.renderer.setRenderTarget(this.contactShade?.target ?? null)
+    this.renderer.compile(this.handKit.group, this.camera, this.scene)
+    this.renderer.setRenderTarget(null)
+    // The driver works on its own meanwhile; then one image with them.
+    this.warming = setTimeout(() => {
+      this.scene.add(this.handKit!.group)
+      this.loop.invalidate()
+    }, WARM_UP_AFTER_MS)
+  }
+
   dispose() {
+    clearTimeout(this.warming)
+    this.handKit?.dispose()
     this.loop.stop()
     this.controls.removeEventListener('change', this.onControlsChange)
     this.container.removeEventListener('wheel', this.onGestureWheel, true)
@@ -2696,6 +2806,7 @@ ${OVERLAY_MIX}`)
     window.removeEventListener('pointerup', this.onGestureUp, true)
     window.removeEventListener('pointercancel', this.onGestureUp, true)
     document.removeEventListener('visibilitychange', this.onVisibility)
+    this.renderer.domElement.removeEventListener('webglcontextrestored', this.onContextRestored)
     this.resizeObserver.disconnect()
     this.controls.dispose()
     if (this.onWheel) this.renderer.domElement.removeEventListener('wheel', this.onWheel)
@@ -2723,6 +2834,7 @@ ${OVERLAY_MIX}`)
     this.sky.dispose()
     this.earth.dispose()
     this.shadeTexture.dispose()
+    this.sunLight.shadow.map?.depthTexture?.dispose()
     this.sunLight.dispose()
     this.fine?.mesh.geometry.dispose()
     this.terrain.geometry.dispose()
@@ -2730,6 +2842,7 @@ ${OVERLAY_MIX}`)
     this.setDronePatch('near', null)
     this.noDrone.dispose()
     this.material.map?.dispose()
+    for (const picture of this.pictures) picture.dispose()
     this.material.dispose()
     this.particles.geometry.dispose()
     this.overlayTexture.dispose()
