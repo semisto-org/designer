@@ -12,6 +12,8 @@
 //   flows to the four neighbours pushed by the difference of water level,
 //   slowed by friction. Water leaves the grid at its borders; the balance
 //   (rain − infiltration − outflow = water present) holds at every step.
+//   What a dug work holds is kept beside the grid (`WaterStore`): its cells
+//   are coarser than a trench, whose real volume they cannot hold.
 //   A porous structure across the flow (a check dam, a fascine) is a weir:
 //   above its crest water passes freely, below it only seeps through.
 
@@ -227,6 +229,29 @@ export function analyzeDrainage(heights: ArrayLike<number>, cols: number, rows: 
   return { accumulation, depression, receiver, order, filled }
 }
 
+/**
+ * What a dug work (a pond, a swale) holds, beside the grid: the water that
+ * reaches its cells goes in until it is full, then runs over them like over
+ * any ground. A trench 1.2 m wide keeps its real volume that way, whatever
+ * the size of the cells it crosses.
+ */
+export type WaterStore = {
+  id: number | string
+  cells: number[]
+  /** m³ held before it spills. */
+  capacity: number
+  /** m³ when the rain starts: a pond is full between storms. */
+  start: number
+  /** m³ held now. */
+  volume: number
+  /** Share of its cells' area its bed covers (0..1), through which the soil drinks; 0 for a bed that holds its water all year. */
+  bed: number
+  /** A pipe leaves from it: it takes all that comes, the network takes what exceeds its capacity (relief/waterNetwork.ts). */
+  piped?: boolean
+  /** Its cells are one level sheet (a pond): what runs over it spreads at once, where the flows between them would seesaw at a usable time step. */
+  sheet?: boolean
+}
+
 export type RainOptions = {
   /** mm/h of a constant storm. */
   intensity: number
@@ -252,12 +277,14 @@ export type RainOptions = {
   crestMap: Float32Array | null
   /** Below its crest, the share of an open cell's flow that seeps through the structure (0..1). */
   seepMap: Float32Array | null
+  /** Share of the rain that reaches the ground of each cell: the rest goes into a gutter (0..1), null for all of it. */
+  rainMap: Float32Array | null
 }
 
 export const DEFAULT_RAIN: RainOptions = {
   intensity: 30, infiltration: 5, duration: 60, friction: 0.5, infiltrationMap: null,
   storageMap: null, initialFill: 0.5, percolation: 0.5, series: null,
-  speedMap: null, crestMap: null, seepMap: null,
+  speedMap: null, crestMap: null, seepMap: null, rainMap: null,
 }
 
 /**
@@ -293,12 +320,16 @@ export class RainSimulation {
   /** Water already held by the soil of each cell (m). */
   soil: Float32Array
   options: RainOptions
+  /** What the dug works hold, beside the grid. */
+  stores: WaterStore[]
   time = 0
+  /** m³ fallen on the whole grid, `collected` (gone into gutters, see `rainMap`) included. */
   rained = 0
+  collected = 0
   infiltrated = 0
   outflow = 0
 
-  constructor(heights: ArrayLike<number>, cols: number, rows: number, cellSize: number, options: Partial<RainOptions> = {}) {
+  constructor(heights: ArrayLike<number>, cols: number, rows: number, cellSize: number, options: Partial<RainOptions> = {}, stores: WaterStore[] = []) {
     this.ground = Float32Array.from(heights)
     this.cols = cols
     this.rows = rows
@@ -312,6 +343,7 @@ export class RainSimulation {
     this.velX = new Float32Array(n)
     this.velY = new Float32Array(n)
     this.soil = new Float32Array(n)
+    this.stores = stores
     this.options = { ...DEFAULT_RAIN }
     this.setOptions(options)
     this.reset()
@@ -330,8 +362,10 @@ export class RainSimulation {
     this.velX.fill(0)
     this.velY.fill(0)
     this.fillSoil()
+    for (const store of this.stores) store.volume = store.start
     this.time = 0
     this.rained = 0
+    this.collected = 0
     this.infiltrated = 0
     this.outflow = 0
   }
@@ -357,11 +391,50 @@ export class RainSimulation {
     return series ? series[Math.floor(this.time / 3600)] || 0 : this.options.intensity
   }
 
-  /** Water present on the grid (m³). */
+  /** Water present on the grid and in the works (m³). */
   stored(): number {
     let sum = 0
     for (let i = 0; i < this.depth.length; i++) sum += this.depth[i]
-    return sum * this.cellSize * this.cellSize
+    return sum * this.cellSize * this.cellSize + this.stores.reduce((held, store) => held + store.volume, 0)
+  }
+
+  /** The soil under the works drinks what the rain of this step leaves it thirsty for. */
+  private soakStores(rain: number, dt: number) {
+    const { infiltrationMap, storageMap, infiltration, percolation } = this.options
+    const { depth, soil } = this
+    const area = this.cellSize * this.cellSize
+    const toDepth = dt / 1000 / 3600
+    for (const store of this.stores) {
+      if (!(store.bed > 0) || store.volume <= 0) continue
+      const thirst = (i: number) => {
+        let rate = (infiltrationMap ? infiltrationMap[i] : infiltration) * toDepth
+        if (storageMap) rate = Math.min(rate, Math.max(0, storageMap[i] / 1000 - soil[i]) + (percolation ?? 0.5) * toDepth)
+        return Math.max(0, rate - depth[i] - rain) * store.bed
+      }
+      const wanted = store.cells.reduce((sum, i) => sum + thirst(i), 0) * area
+      if (wanted <= 0) continue
+      const share = Math.min(1, store.volume / wanted)
+      for (const i of store.cells) soil[i] += thirst(i) * share
+      store.volume = Math.max(0, store.volume - wanted * share)
+      this.infiltrated += wanted * share
+    }
+  }
+
+  /** The water on a work's cells goes into it, as long as it has room. */
+  private fillStores() {
+    const { depth } = this
+    const area = this.cellSize * this.cellSize
+    for (const store of this.stores) {
+      const room = store.piped ? Infinity : Math.max(0, store.capacity - store.volume)
+      if (room <= 0 && !store.sheet) continue
+      let there = 0
+      for (const i of store.cells) there += depth[i]
+      if (there <= 0) continue
+      const volume = there * area
+      const share = Math.min(1, room / volume)
+      for (const i of store.cells) depth[i] = (store.sheet ? there / store.cells.length : depth[i]) * (1 - share)
+      store.volume += volume * share
+    }
   }
 
   /**
@@ -386,6 +459,7 @@ export class RainSimulation {
     const speedMap = this.options.speedMap
     const crestMap = this.options.crestMap
     const seepMap = this.options.seepMap
+    const rainMap = this.options.rainMap
     // The flow to neighbour `j` (−1 off the grid) for the levels `a` → `b`,
     // `previous` being its value at the last step.
     const flow = (i: number, j: number, a: number, b: number, previous: number) => {
@@ -406,9 +480,13 @@ export class RainSimulation {
     // 1. The rain falls, the soil drinks a part of it.
     let rainedStep = 0
     let infiltratedStep = 0
+    let collectedStep = 0
+    if (this.stores.length) this.soakStores(rain, dt)
     for (let i = 0; i < n; i++) {
-      let d = depth[i] + rain
+      const fallen = rainMap ? rain * rainMap[i] : rain
+      let d = depth[i] + fallen
       rainedStep += rain
+      collectedStep += rain - fallen
       let infiltration = map ? map[i] * toDepth : infiltrationUniform
       if (storage) {
         // Full reserve: only percolation passes. It also drains the soil.
@@ -425,6 +503,7 @@ export class RainSimulation {
       infiltratedStep += soaked
       depth[i] = d
     }
+    if (this.stores.length) this.fillStores()
 
     // 2. Flows to the neighbours follow the water level difference. At the
     //    border, the missing neighbour is dry ground: the water leaves.
@@ -492,6 +571,7 @@ export class RainSimulation {
 
     this.time += dt
     this.rained += rainedStep * area
+    this.collected += collectedStep * area
     this.infiltrated += infiltratedStep * area
     this.outflow += outflowStep
   }

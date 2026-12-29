@@ -65,6 +65,7 @@ export function RainTab({ rain, playing, stats, update, designs, designCount, to
             <span className="min-w-0 truncate">{design.name || t(`relief.page.rain.kinds.${design.kind}`)}</span>
             <span className="shrink-0 tabular-nums">{phase === 'idle' ? formatVolume(design.capacity) : t('relief_panel.rain.filled', { water: formatVolume(design.water), capacity: formatVolume(design.capacity) })}</span>
           </span>
+          {design.full && <span className="block text-loam-600">{t('relief.page.rain.full_before')}</span>}
           {design.kind === 'water_tank' && (
             <span className="block text-loam-500">{design.roofArea ? t('relief.page.rain.tank_roofs', { area: formatNumber(Math.round(design.roofArea)) }) : t('relief.page.rain.tank_no_roof')}</span>
           )}
@@ -201,12 +202,14 @@ function WhereItWent({ stats }: { stats: RainStats }) {
 
 function Measures({ stats }: { stats: RainStats }) {
   const signed = (volume: number) => (Math.abs(volume) < 0.05 ? formatVolume(0) : `${volume < 0 ? '−' : '+'}${formatVolume(Math.abs(volume))}`)
+  // No percentage when next to nothing was left without the works: it would say « +900 % » of a puddle.
+  const percent = (share: number | null) => (share == null ? '' : ` (${share < 0 ? '−' : share > 0 ? '+' : ''}${Math.abs(share)} %)`)
   const lines: Array<[string, ReactNode] | null> = [
     [t('relief.page.rain.stats.rained'), formatVolume(stats.rained)],
     [t('relief.page.rain.stats.deepest'), formatDepth(stats.deepest)],
     stats.saturated != null ? [t('relief.page.rain.stats.saturated'), `${formatNumber(stats.saturated * 100)} %`] : null,
     stats.comparison ? [t('relief.page.rain.comparison.held'), formatVolume(stats.comparison.held)] : null,
-    stats.comparison ? [t('relief.page.rain.comparison.kept'), `${signed(stats.comparison.gain)} (${stats.comparison.gainPercent > 0 ? '+' : ''}${stats.comparison.gainPercent} %)`] : null,
+    stats.comparison ? [t('relief.page.rain.comparison.kept'), `${signed(stats.comparison.gain)}${percent(stats.comparison.gainPercent)}`] : null,
     stats.comparison ? [t('relief.page.rain.comparison.soaked'), signed(stats.comparison.soakedMore)] : null,
   ]
   return (

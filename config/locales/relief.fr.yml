@@ -327,9 +327,10 @@ fr:
           rained: "Pluie tombée"
           deepest: "Lame d'eau la plus profonde"
           saturated: "Sol plein sur le terrain"
+        full_before: "L'eau y était déjà avant la pluie : elle ne compte pas dans ce que tes ouvrages gardent."
         comparison:
-          held: "Eau retenue dans les ouvrages"
-          kept: "Eau gardée sur le terrain"
+          held: "De cette pluie, dans tes ouvrages"
+          kept: "Eau en plus sur le terrain, grâce à eux"
           soaked: "Bue par le sol en plus"
           hint: "L'eau retenue continue de s'infiltrer après l'averse : laisse tourner pour voir l'effet sur le sol."
         grid: "Simulation sur une grille de %{cell} m."

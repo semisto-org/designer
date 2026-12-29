@@ -326,9 +326,10 @@ nl:
           rained: Gevallen regen
           deepest: Diepste waterlaag
           saturated: Verzadigde bodem op het terrein
+        full_before: "Al vol voor de regen: dit water telt niet mee in wat je waterwerken vasthouden."
         comparison:
-          held: Water vastgehouden in de werken
-          kept: Water bewaard op het terrein
+          held: "Van deze regen, in je waterwerken"
+          kept: "Extra water op het terrein dankzij die werken"
           soaked: Extra opgenomen door de bodem
           hint: "Het vastgehouden water blijft na de bui infiltreren: laat de simulatie lopen om het effect op de bodem te zien."
         grid: Simulatie op een raster van %{cell} m.

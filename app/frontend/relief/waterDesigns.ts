@@ -16,6 +16,7 @@ const POND_DEPTHS: Record<string, number> = { pond: 1, basin: 1.5, wetland: 0.3,
 /** Kinds that hold water all year: full to their spillway when the 3D view opens. */
 export const FILLED_KINDS = new Set(['pond', 'basin', 'wetland'])
 /** Tanks and pits: out of the relief, filled through their links. */
+import { waterCapacity } from '../map/water/capacity.ts'
 import { TANK_KINDS, tankCapacity } from '../map/water/collection.ts'
 export { TANK_KINDS }
 const SWALE_KINDS = new Set(['swale', 'keyline', 'ditch'])
@@ -64,6 +65,11 @@ function talusRatio(props: Record<string, unknown>, key: 'cut_slope_pct' | 'fill
   return numberProp(props.slope_ratio, GRADE_RATIO_DEFAULT)
 }
 
+/** The capacity its card gives, the sizes it is dug with standing for those it lacks. */
+function capacityOf(feature: WaterFeature, kind: string, sizes: Record<string, number>): number | undefined {
+  return waterCapacity(kind, { ...feature.properties, ...sizes }, feature.geometry) ?? undefined
+}
+
 function levelProp(value: unknown): number | null {
   const n = typeof value === 'string' ? Number(value) : value
   return typeof n === 'number' && Number.isFinite(n) ? n : null
@@ -104,9 +110,10 @@ export function waterDesigns(meta: GridMeta, features: readonly WaterFeature[]):
     if (POND_KINDS.has(kind) && geometry?.type === 'Polygon') {
       const ring = geometry.coordinates[0].map((p) => toGrid(meta, p))
       const spillway = spillways.find((s) => ringDistance(ring, s.point) <= SPILLWAY_SNAP_M)
+      const depth = numberProp(props.depth_m ?? props.depth, POND_DEPTHS[kind] ?? 1)
       designs.push({
-        id, type: 'pond', ring,
-        depth: numberProp(props.depth_m ?? props.depth, POND_DEPTHS[kind] ?? 1), berm: numberProp(props.berm, kind === 'wetland' ? 0 : 0.3),
+        id, type: 'pond', ring, depth, berm: numberProp(props.berm, kind === 'wetland' ? 0 : 0.3),
+        capacity: capacityOf(feature, kind, { depth_m: depth }), filled: FILLED_KINDS.has(kind),
         ...(spillway ? { spillway: spillway.point, spillwayWidth: spillway.width } : {}),
       })
       if (SOIL_EFFECTS[kind]) effects.set(id, SOIL_EFFECTS[kind])
@@ -114,10 +121,12 @@ export function waterDesigns(meta: GridMeta, features: readonly WaterFeature[]):
       // A keyline planted with trees or subsoiled is not dug.
       if (kind === 'keyline' && props.use && props.use !== 'swale') continue
       const defaults = SWALE_DEFAULTS[kind]
+      const width = numberProp(props.width_m ?? props.width, defaults.width)
+      const depth = numberProp(props.depth_m ?? props.depth, defaults.depth)
       designs.push({
-        id, type: 'swale', points: geometry.coordinates.map((p) => toGrid(meta, p)),
-        width: numberProp(props.width_m ?? props.width, defaults.width), depth: numberProp(props.depth_m ?? props.depth, defaults.depth),
+        id, type: 'swale', points: geometry.coordinates.map((p) => toGrid(meta, p)), width, depth,
         berm: props.berm === 0 ? 0 : numberProp(props.berm, defaults.berm),
+        capacity: capacityOf(feature, kind, { width_m: width, depth_m: depth }),
       })
     } else if (BARRIER_DEFAULTS[kind] && geometry?.type === 'LineString') {
       const defaults = BARRIER_DEFAULTS[kind]
@@ -132,8 +141,11 @@ export function waterDesigns(meta: GridMeta, features: readonly WaterFeature[]):
       const centres = geometry.type === 'Point'
         ? [toGrid(meta, geometry.coordinates)]
         : pointsAlong(geometry.coordinates.map((p) => toGrid(meta, p)), numberProp(props.spacing_m, 5))
+      const diameter = numberProp(props.diameter_m, 3)
+      const depth = numberProp(props.depth_m, 0.2)
       designs.push({
-        id, type: 'half_moon', centres, radius: numberProp(props.diameter_m, 3) / 2, depth: numberProp(props.depth_m, 0.2),
+        id, type: 'half_moon', centres, radius: diameter / 2, depth,
+        capacity: capacityOf(feature, kind, { diameter_m: diameter, depth_m: depth, spacing_m: numberProp(props.spacing_m, 5) }),
       })
     } else if (kind === 'grass_strip' && geometry?.type === 'Polygon') {
       const effect = SOIL_EFFECTS[props.cover === 'lawn' ? 'grass_strip:lawn' : 'grass_strip']
