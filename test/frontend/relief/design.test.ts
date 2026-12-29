@@ -97,3 +97,12 @@ test('a raised bed is filled to the brim', () => {
   assert.ok(Math.abs(heights[5 * 20 + 5] - 5.4) < 1e-6)
   assert.ok(Math.abs(heights[6 * 20 + 9] - 5.4) < 1e-6)
 })
+
+test('a work holds the capacity its card gives, not the volume of the dug mesh', () => {
+  const ring = [{ x: 8, y: 8 }, { x: 24, y: 8 }, { x: 24, y: 24 }, { x: 8, y: 24 }]
+  const { footprints } = applyDesigns(new Float32Array(1024).fill(10), 32, 32, 1, [
+    { id: 1, type: 'pond', ring, depth: 1.2, berm: 0.3, capacity: 74.2 },
+    { id: 2, type: 'swale', points: [{ x: 2, y: 28 }, { x: 30, y: 28 }], width: 1.2, depth: 0.4, capacity: 6.72 },
+  ])
+  assert.deepEqual(footprints.map((footprint) => footprint.capacity), [74.2, 6.72])
+})

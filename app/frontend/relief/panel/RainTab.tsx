@@ -201,12 +201,14 @@ function WhereItWent({ stats }: { stats: RainStats }) {
 
 function Measures({ stats }: { stats: RainStats }) {
   const signed = (volume: number) => (Math.abs(volume) < 0.05 ? formatVolume(0) : `${volume < 0 ? '−' : '+'}${formatVolume(Math.abs(volume))}`)
+  // No percentage when next to nothing was left without the works: it would say « +900 % » of a puddle.
+  const percent = (share: number | null) => (share == null ? '' : ` (${share < 0 ? '−' : share > 0 ? '+' : ''}${Math.abs(share)} %)`)
   const lines: Array<[string, ReactNode] | null> = [
     [t('relief.page.rain.stats.rained'), formatVolume(stats.rained)],
     [t('relief.page.rain.stats.deepest'), formatDepth(stats.deepest)],
     stats.saturated != null ? [t('relief.page.rain.stats.saturated'), `${formatNumber(stats.saturated * 100)} %`] : null,
     stats.comparison ? [t('relief.page.rain.comparison.held'), formatVolume(stats.comparison.held)] : null,
-    stats.comparison ? [t('relief.page.rain.comparison.kept'), `${signed(stats.comparison.gain)} (${stats.comparison.gainPercent > 0 ? '+' : ''}${stats.comparison.gainPercent} %)`] : null,
+    stats.comparison ? [t('relief.page.rain.comparison.kept'), `${signed(stats.comparison.gain)}${percent(stats.comparison.gainPercent)}`] : null,
     stats.comparison ? [t('relief.page.rain.comparison.soaked'), signed(stats.comparison.soakedMore)] : null,
   ]
   return (

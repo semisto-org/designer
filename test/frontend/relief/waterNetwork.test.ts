@@ -67,3 +67,27 @@ test('a soakaway drains into the soil', () => {
   network.reset()
   assert.equal(network.stores.get(10)!.volume, 0)
 })
+
+test('what a roof gathers is taken from the rain on the relief, once', () => {
+  const network = new WaterNetwork([roof, point(10, 'water_tank', { capacity_l: 1000 }), pipe(20, 1, 10)])
+  const { area, share } = network.collectors.get(1)!
+  const shares = network.rainShares(50, 4, () => [3, 4, 5, 6])!
+  const taken = shares.reduce((sum, value) => sum + (1 - value) * 4, 0)
+  assert.ok(taken <= area * share + 1e-3, `${taken} m² of ${area * share}`)
+  const wide = network.rainShares(50, 4, () => Array.from({ length: 40 }, (_, k) => k))!
+  assert.ok(Math.abs(wide.reduce((sum, value) => sum + (1 - value) * 4, 0) - area * share) < 1e-3)
+  network.step(0.005, 60, io())
+  assert.ok(Math.abs(network.collected - 0.005 * area * share) < 1e-9)
+  assert.ok(Math.abs(network.collected - network.held) < 1e-9)
+  // A roof that leads nowhere sheds its rain on the ground around it.
+  assert.equal(new WaterNetwork([roof]).rainShares(50, 4, () => [3]), null)
+})
+
+test('a pipe says which work it pours into', () => {
+  const network = new WaterNetwork([roof, pipe(20, 1, 30)])
+  const to: unknown[] = []
+  network.step(0.01, 60, { ...io(), inject(_at: Position, _volume: number, id?: unknown) { to.push(id) } })
+  assert.deepEqual(to, [30])
+  assert.equal(network.drains(1), true)
+  assert.equal(network.drains(30), false)
+})

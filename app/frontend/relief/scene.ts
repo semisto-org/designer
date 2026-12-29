@@ -918,6 +918,7 @@ ${OVERLAY_MIX}`)
 
   /** The ponds, full, as flat sheets of water; null or none removes them. */
   setStillWater(ponds: readonly StillPond[] | null) {
+    if (ponds?.length && this.stillWater?.follow(ponds)) return
     if (this.stillWater) {
       this.scene.remove(this.stillWater.group)
       this.stillWater.dispose()

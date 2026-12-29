@@ -9,13 +9,11 @@
 // same on the server for the MCP.
 import { area as turfArea, featureCollection, pointOnFeature, intersect, length as turfLength, point, pointToLineDistance, polygon as turfPolygon, polygonToLine, voronoi, booleanPointInPolygon, bbox as turfBbox } from '@turf/turf'
 import type { Feature, Geometry, Polygon, Position } from 'geojson'
+import { waterCapacity } from './capacity.ts'
 import RUNOFF_TABLE from '../../../../config/water_runoff.json' with { type: 'json' }
 
 type RunoffTable = { roof: Record<string, number>; surface: Record<string, number>; default: number; roof_kinds: string[] }
 const RUNOFF = RUNOFF_TABLE as RunoffTable
-
-/** Share of a soakaway's volume left between the stones of its filling. */
-export const SOAKAWAY_VOID = 0.35
 
 export type WaterFeature = Pick<Feature<Geometry, Record<string, unknown> | null>, 'geometry' | 'properties'>
 
@@ -58,11 +56,8 @@ const TANK_DEFAULT_L: Record<string, number> = { water_tank: 5000, storage_pit: 
  */
 export function tankCapacity(feature: WaterFeature): number {
   const p = props(feature)
-  const geometry = feature.geometry
-  const depth = Number(p.depth_m)
-  if (geometry && (geometry.type === 'Polygon' || geometry.type === 'MultiPolygon') && depth > 0) return turfArea(geometry) * depth
-  const liters = Number(p.capacity_l)
-  return (liters > 0 ? liters : TANK_DEFAULT_L[String(p.kind)] ?? 5000) / 1000
+  const kind = String(p.kind)
+  return waterCapacity(kind, { ...p, capacity_l: Number(p.capacity_l) }, feature.geometry) ?? (TANK_DEFAULT_L[kind] ?? 5000) / 1000
 }
 
 /** Where a tank stands: its point, or a point inside its outline. */

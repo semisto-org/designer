@@ -16,21 +16,22 @@ import { layRoads, type Road, type RoadsResponse } from './roads.ts'
 import { Traffic } from './traffic.ts'
 import { buildingLayer, drawnBuildings, mergeBuildings, modelBuildings, sharesPlace, type BuildingData, type BuildingLayer, type BuildingsResponse, type BuildingVolume } from './buildings.ts'
 import { CANOPY_MAX, CANOPY_RAMP, FROST_RAMP, HYPSOMETRY, SUN_RAMP, WETNESS_RAMP, hexToRgb, ramp, type RGB } from './colors.ts'
-import { applyDesigns, downsampleCrest, downsampleDesigned, heightAt, pointsAlong, ringCells, spillSurface, type Design, type Footprint, type GridPoint } from './design.ts'
+import { applyDesigns, heightAt, pointsAlong, ringCells, type Design, type Footprint, type GridPoint } from './design.ts'
 import { COMPACT_DETAIL_BUDGET, DETAIL_BUDGET, fineAt, refineGround, type FineGround } from './detail.ts'
 import { polygonMask, toGrid, toLngLat, type GridMeta } from './grid.ts'
 import { arrived, distanceAt, towards, zoomAt, type SharedView } from './sharedView.ts'
 import { crownShadow, noonSun, plantFit, type PlantFit, type PlantNeeds } from './plantFit.ts'
 import { coldAirField, coldLayer, type ColdAirField } from './coldAir.ts'
 import { analyzeDrainage, decodeGrid, downsample, RainSimulation, type Drainage } from './hydro.ts'
+import { compareRain, deepestWater, networkIO, rainFates, rainKept, rainWorks, soilUnder, waterSheets, workWater, type RainComparison, type RainWorks } from './rainWorks.ts'
 import type { BlocksInput } from './blocks.ts'
 import { createNivaState, stepNiva, type NivaMessage, type NivaState, type NivaTerrain } from './niva.ts'
 import type { NivaLights } from './nivaModel.ts'
 import { GRAFT_FORMS, GROWTH_YEARS, calendarYear, crownShade, inLeaf, managedSize, monthOfDay, plantShade, scenePlants, sizeAt, yearsBetween, type GrowingPlantsData, type PlantStrata, type PlantTraining, type ScenePlant, type GraftForm, type RootstockVigor } from './growth.ts'
 import { between, carried, enclosed, groundMeasure, linesOf, type GroundMeasure } from './arrange.ts'
 import { drawOverlay, type OverlayFeature, type OverlayOptions } from './overlay.ts'
-import { FILLED_KINDS, waterDesigns, type SoilEffect, type TankSummary } from './waterDesigns.ts'
-import { WaterNetwork, type NetworkIO } from './waterNetwork.ts'
+import { waterDesigns, type SoilEffect, type TankSummary } from './waterDesigns.ts'
+import { WaterNetwork } from './waterNetwork.ts'
 import { landcoverRoles } from './roles.ts'
 import { ContourField, type CellPoint } from './contourTrace.ts'
 import {
@@ -92,9 +93,9 @@ export type RainStats = {
   deepest: number
   /** Share of the terrain (inside the boundary) whose soil is full, or null without a reserve. */
   saturated: number | null
-  /** Water on the terrain inside the boundary (m³). */
+  /** Water of this rain on the terrain inside the boundary and in its tanks (m³). */
   kept: number
-  comparison: { held: number; gain: number; gainPercent: number; soakedMore: number } | null
+  comparison: RainComparison | null
 }
 
 export type SunInfo =
@@ -324,17 +325,10 @@ export class ReliefController {
   tanks: TankSummary[] = []
   /** Roofs, tanks, pipes and soakaways: the water carried beside the relief (relief/waterNetwork.ts). */
   private network: WaterNetwork | null = null
-  /** Simulation cells of the ground collectors (a terrace, a path), by id. */
-  private collectorCells = new Map<number | string, number[]>()
-  /** m³ the ponds hold when the rain starts (full to their spillway): not water the design caught. */
-  private prefilled = 0
   /** The simulation's rain total at the last network step (m³). */
   private lastRained = 0
-  /** Mounds and raised beds: raised on the relief, but they hold no water. */
-  private heaped = new Set<number | string>()
-  /** The dug relief the water runs on (without the porous structures), and those structures. */
-  private flowGround: Float32Array | null = null
-  private crestFull: { crest: Float32Array; seep: Float32Array } | null = null
+  /** The works as the rain sees them: what each holds, beside the grid (relief/rainWorks.ts). Null until asked for again. */
+  private works: RainWorks | null = null
   meshFactor = 1
   zRange: [number, number] = [0, 0]
   disposed = false
@@ -352,8 +346,7 @@ export class ReliefController {
   simulation: RainSimulation | null = null
   baseline: RainSimulation | null = null
   playing = false
-  private domainCells: number[] | null = null
-  private simCells = new Map<number | string, number[]>()
+  private domainMask: ReturnType<typeof polygonMask> | null = null
   private lastStats = 0
   /** The drone view on the ground, and which one it is. */
   private drone: { id: number; ground: DroneGround } | null = null
@@ -1175,7 +1168,6 @@ export class ReliefController {
     this.designEffects = effects
     this.tanks = tanks
     this.refreshNetwork()
-    this.heaped = new Set(designs.filter((design) => design.type === 'mound' || design.type === 'grade').map((design) => design.id))
     return designs
   }
 
@@ -1183,9 +1175,13 @@ export class ReliefController {
   private refreshNetwork() {
     const network = new WaterNetwork(this.options.features as never)
     // Keep what the tanks hold through an edit made during the rain.
-    if (this.network) for (const [id, store] of network.stores) store.volume = Math.min(store.capacity, this.network.stores.get(id)?.volume ?? 0)
+    if (this.network) {
+      for (const [id, store] of network.stores) store.volume = Math.min(store.capacity, this.network.stores.get(id)?.volume ?? 0)
+      network.collected = this.network.collected
+      network.soaked = this.network.soaked
+    }
     this.network = network
-    this.collectorCells.clear()
+    this.connectNetwork()
   }
 
   /** What of the features shapes the dug relief: a new swale or pond changes it. */
@@ -1221,18 +1217,15 @@ export class ReliefController {
     if (this.rain.dig && this.designs.length) {
       const result = applyDesigns(heights, cols, rows, this.cell, this.designs)
       this.ground = result.heights
-      this.flowGround = result.flow
-      this.crestFull = result.flow === result.heights ? null : { crest: result.crest, seep: result.seep }
       this.footprints = result.footprints
       this.fine = refineGround({ base: heights, dug: result.heights, cols, rows, cell: this.cell, factor: this.meshFactor },
         this.designs, result.footprints, this.options.compact ? COMPACT_DETAIL_BUDGET : DETAIL_BUDGET)
     } else {
       this.fine = null
       this.ground = heights
-      this.flowGround = null
-      this.crestFull = null
       this.footprints = []
     }
+    this.works = null
     if (this.buildingsData) this.layoutBuildings()
     this.layoutPlants()
     this.layoutFences()
@@ -1243,51 +1236,25 @@ export class ReliefController {
     for (const key of ['aspect', 'wetness', 'frost'] as BaseLayer[]) delete this.textures[key]
     this.coldField = null
     if (this.cold.on) this.showCold()
-    if (this.simulation || this.fillable().length) {
+    if (this.simulation || this.worksInRain().stores.some((store) => store.start > 0)) {
       this.buildSimulations()
       this.showStill()
     }
     this.emitDesigns()
   }
 
-  /** The dug works that hold water all year (ponds, basins, wetlands). */
-  private fillable(): Footprint[] {
-    if (!this.rain.dig) return []
-    const kinds = new Map(this.options.features.map((f) => {
-      const p = (f.properties ?? {}) as Record<string, unknown>
-      return [p.id, String(p.kind ?? '')] as const
-    }))
-    return this.holding().filter((footprint) => FILLED_KINDS.has(kinds.get(footprint.id) ?? ''))
-  }
-
-  /**
-   * Ponds, basins and wetlands full to their spillway, as they are between
-   * storms: a dug bowl is not an empty hole. Their water is counted apart,
-   * so the comparison only shows what the rain adds.
-   */
-  private fillPonds() {
-    const sim = this.simulation
-    this.prefilled = 0
-    if (!sim) return
-    for (const footprint of this.fillable()) {
-      const cells = this.simCells.get(footprint.id)
-      if (!cells?.length) continue
-      const { surface, flooded } = spillSurface(sim.ground, sim.cols, sim.rows, cells)
-      for (const i of flooded) {
-        const depth = surface - sim.ground[i]
-        if (depth <= 0) continue
-        sim.depth[i] = depth
-        this.prefilled += depth * sim.cellSize * sim.cellSize
-      }
-    }
+  /** The works in the rain, from the relief and the designs as they are now. */
+  private worksInRain(): RainWorks {
+    const { heights, cols, rows } = this.full!
+    this.works ??= rainWorks({ heights, cols, rows, cell: this.cell, factor: this.simFactor }, this.rain.dig ? this.designs : [], this.footprints)
+    return this.works
   }
 
   /** The water on the relief while no rain plays: the full ponds, or nothing. */
   private showStill() {
     if (!this.scene) return
     this.scene.clearWater()
-    const full = new Set(this.fillable().map((footprint) => footprint.id))
-    this.scene.setStillWater(this.designs.flatMap((design) => (design.type === 'pond' && full.has(design.id) ? [{ ring: design.ring, level: this.pondLevel(design.ring) }] : [])))
+    this.scene.setStillWater(waterSheets(this.worksInRain()))
   }
 
   async setDig(dig: boolean) {
@@ -1304,9 +1271,10 @@ export class ReliefController {
   private emitDesigns() {
     const byId = new Map(this.options.features.map((f) => [f.properties && (f.properties as Record<string, unknown>).id, f]))
     const props = (id: number | string) => (byId.get(id)?.properties ?? {}) as Record<string, unknown>
-    const works = this.holding().map((footprint): DesignSummary => ({
-      id: footprint.id, kind: String(props(footprint.id).kind ?? ''), name: (props(footprint.id).name as string | null) ?? null,
-      capacity: footprint.capacity, water: this.designWater(footprint.id),
+    const dug = this.full ? this.worksInRain() : null
+    const works = (dug?.works ?? []).map(({ id, capacity }): DesignSummary => ({
+      id, kind: String(props(id).kind ?? ''), name: (props(id).name as string | null) ?? null,
+      capacity, water: dug && this.simulation ? workWater(dug, this.simulation, id) : 0,
     }))
     const network = this.network
     const tanks = this.rain.dig && network ? [...network.stores.values()].map((store): DesignSummary => ({
@@ -1314,11 +1282,6 @@ export class ReliefController {
       capacity: store.capacity, water: this.simulation ? store.volume : 0, roofArea: network.feedingArea(store.id),
     })) : []
     this.options.onDesigns?.([...works, ...tanks])
-  }
-
-  /** The footprints that hold water: the works dug, without the mounds. */
-  private holding(): Footprint[] {
-    return this.footprints.filter((footprint) => !this.heaped.has(footprint.id))
   }
 
   /**
@@ -1332,64 +1295,37 @@ export class ReliefController {
     const area = sim.depth.length * sim.cellSize * sim.cellSize
     const rain = (sim.rained - this.lastRained) / area
     this.lastRained = sim.rained
-    const cellArea = sim.cellSize * sim.cellSize
-    const io: NetworkIO = {
-      inject: (position, volume) => {
-        const i = this.simCellAt(position)
-        if (i != null) sim.depth[i] += volume / cellArea
-      },
-      dug: (id) => {
-        const cells = this.simCells.get(id)
-        const footprint = this.footprints.find((f) => f.id === id)
-        if (!cells?.length || !footprint) return null
-        const water = this.designWater(id)
-        return {
-          water, capacity: footprint.capacity,
-          take: (volume) => {
-            const keep = water > 0 ? Math.max(0, 1 - volume / water) : 0
-            for (const i of cells) sim.depth[i] *= keep
-          },
-        }
-      },
-      collect: (id, depth) => {
-        for (const i of this.groundCollectorCells(id)) sim.depth[i] = Math.max(0, sim.depth[i] - depth)
-      },
-      infiltration: (this.options.soil.uniformRate * this.options.soil.rateFactor) / 1000 / 3600,
-    }
-    network.step(rain, elapsed, io)
+    const infiltration = (this.options.soil.uniformRate * this.options.soil.rateFactor) / 1000 / 3600
+    network.step(rain, elapsed, networkIO(this.worksInRain(), sim, (position) => this.simCellAt(position), infiltration))
   }
 
   /** The simulation cell under a point, or null off the grid. */
   private simCellAt(position: number[]): number | null {
     const { x, y } = toGrid(this.meta, position)
-    const size = this.cell * this.simFactor
-    const simCols = Math.floor(this.meta.cols / this.simFactor)
-    const simRows = Math.floor(this.meta.rows / this.simFactor)
-    const c = Math.floor(x / size)
-    const r = Math.floor(y / size)
-    return c >= 0 && r >= 0 && c < simCols && r < simRows ? r * simCols + c : null
+    const [col, row] = [Math.round(x / this.cell), Math.round(y / this.cell)]
+    if (col < 0 || row < 0 || col >= this.meta.cols || row >= this.meta.rows) return null
+    return this.toSimCells([row * this.meta.cols + col])[0] ?? null
   }
 
-  /** Simulation cells under a terrace, a yard or a path that collects. */
-  private groundCollectorCells(id: number | string): number[] {
-    const known = this.collectorCells.get(id)
-    if (known) return known
-    const feature = this.options.features.find((f) => (f.properties as Record<string, unknown> | null)?.id === id)
-    let cells: number[] = []
-    const geometry = feature?.geometry
-    if (geometry?.type === 'Polygon') {
-      cells = this.toSimCells(ringCells(this.meta.cols, this.meta.rows, this.cell, geometry.coordinates[0].map((p) => toGrid(this.meta, p))))
-    } else if (geometry?.type === 'LineString') {
-      const size = this.cell * this.simFactor
-      const set = new Set<number>()
-      for (const p of pointsAlong(geometry.coordinates.map((q) => toGrid(this.meta, q)), size / 2)) {
-        const i = this.simCellAt(toLngLat(this.meta, p))
-        if (i != null) set.add(i)
-      }
-      cells = [...set]
+  /** What the network takes from the rain on the relief: the share of the roofs and terraces, and what a pipe draws from a work. */
+  private connectNetwork() {
+    const { simulation: sim, network } = this
+    if (!sim) return
+    const on = this.rain.dig && network?.active ? network : null
+    for (const store of sim.stores) store.piped = on?.drains(store.id) ?? false
+    sim.setOptions({ rainMap: on?.rainShares(sim.depth.length, sim.cellSize * sim.cellSize, (surface) => this.surfaceCells(surface)) ?? null })
+  }
+
+  /** The simulation cells under a roof, a terrace or a path. */
+  private surfaceCells(surface: Geometry): number[] {
+    if (surface.type === 'Polygon') {
+      const ring = surface.coordinates[0].map((p) => toGrid(this.meta, p))
+      const cells = this.toSimCells(ringCells(this.meta.cols, this.meta.rows, this.cell, ring))
+      if (cells.length) return cells
     }
-    this.collectorCells.set(id, cells)
-    return cells
+    const line = surface.type === 'Polygon' ? surface.coordinates[0] : surface.type === 'LineString' ? surface.coordinates : []
+    const points = pointsAlong(line.map((p) => toGrid(this.meta, p)), (this.cell * this.simFactor) / 2)
+    return [...new Set(points.flatMap((p) => this.simCellAt(toLngLat(this.meta, p)) ?? []))]
   }
 
   // ---- The view ---------------------------------------------------------------
@@ -1827,28 +1763,20 @@ export class ReliefController {
   /** The dug terrain, and the current terrain beside it to compare (when there are designs). */
   buildSimulations() {
     if (!this.full || !this.ground) return
-    const { heights, cols, rows } = this.full
-    const factor = this.simFactor
-    const size = this.cell * factor
-    const base = downsample(heights, cols, rows, factor)
-    const built = this.footprints.length > 0
-    const dug = built || (this.rain.dig && this.strips.length > 0)
-    const designed = built ? downsampleDesigned(heights, this.flowGround ?? this.ground, cols, rows, factor) : base.heights
-    const crest = this.crestFull ? downsampleCrest(this.crestFull.crest, this.crestFull.seep, cols, rows, factor) : null
-    this.simCells.clear()
-    for (const footprint of this.footprints) this.simCells.set(footprint.id, this.toSimCells(footprint.cells))
+    const works = this.worksInRain()
+    const dug = this.footprints.length > 0 || (this.rain.dig && this.strips.length > 0)
     const maps = this.soilMaps()
-    const soil = dug ? this.designedSoil(maps.rate, base.cols * base.rows) : null
-    this.simulation = new RainSimulation(designed, base.cols, base.rows, size, {
-      ...this.simOptions(soil ? { rate: soil.rate, storage: maps.storage } : maps),
-      speedMap: soil?.speed ?? null, crestMap: crest?.crest ?? null, seepMap: crest?.seep ?? null,
-    })
-    this.baseline = dug ? new RainSimulation(base.heights, base.cols, base.rows, size, this.simOptions(maps)) : null
-    this.domainCells = null
+    const soil = dug ? this.designedSoil(maps.rate, works.land.length) : null
+    this.simulation = new RainSimulation(works.ground, works.cols, works.rows, works.cellSize, {
+      ...this.simOptions({ rate: soilUnder(works, soil?.rate ?? maps.rate), storage: maps.storage }),
+      speedMap: soil?.speed ?? null, crestMap: works.crest?.crest ?? null, seepMap: works.crest?.seep ?? null,
+    }, works.stores)
+    this.baseline = dug ? new RainSimulation(works.land, works.cols, works.rows, works.cellSize, this.simOptions(maps)) : null
+    this.domainMask = null
     this.playing = false
     this.network?.reset()
+    this.connectNetwork()
     this.lastRained = 0
-    this.fillPonds()
     this.emitStats()
   }
 
@@ -1860,7 +1788,7 @@ export class ReliefController {
   private designedSoil(rate: Float32Array, n: number): { rate: Float32Array; speed: Float32Array | null } | null {
     const effects: Array<{ cells: number[]; effect: SoilEffect }> = []
     for (const [id, effect] of this.designEffects) {
-      const cells = this.simCells.get(id)
+      const cells = this.worksInRain().cells.get(id)
       if (cells) effects.push({ cells, effect })
     }
     for (const strip of this.strips) effects.push({ cells: this.toSimCells(ringCells(this.meta.cols, this.meta.rows, this.cell, strip.ring)), effect: strip.effect })
@@ -1914,7 +1842,6 @@ export class ReliefController {
     this.baseline?.reset()
     this.network?.reset()
     this.lastRained = 0
-    this.fillPonds()
     this.showStill()
     this.emitStats()
     this.emitDesigns()
@@ -1937,7 +1864,7 @@ export class ReliefController {
       if (performance.now() - start > AXIS_FRAME_BUDGET_MS) break
     }
     this.stepNetwork(sim, elapsed)
-    this.scene.setStillWater(null)
+    this.scene.setStillWater(waterSheets(this.worksInRain()))
     this.scene.updateWater(sim)
     this.scene.updateParticles(sim)
     const now = performance.now()
@@ -1962,63 +1889,37 @@ export class ReliefController {
     return [...set]
   }
 
-  /** Water in a design's footprint (m³). */
-  private designWater(id: number | string): number {
-    const sim = this.simulation
-    const cells = this.simCells.get(id)
-    if (!sim || !cells) return 0
-    let volume = 0
-    for (const i of cells) volume += sim.depth[i]
-    return volume * sim.cellSize * sim.cellSize
-  }
-
   /** Simulation cells inside the map's boundary (the margin excluded). */
-  private domain(sim: RainSimulation): number[] {
-    if (!this.domainCells) {
-      const mask = polygonMask(this.meta, this.options.boundary, this.simFactor)
-      const cells: number[] = []
-      for (let i = 0; i < mask.length && i < sim.depth.length; i++) if (mask[i]) cells.push(i)
-      this.domainCells = cells
-    }
-    return this.domainCells
-  }
-
-  private domainWater(sim: RainSimulation): number {
-    let volume = 0
-    for (const i of this.domain(sim)) volume += sim.depth[i]
-    return volume * sim.cellSize * sim.cellSize
+  private domain() {
+    this.domainMask ??= polygonMask(this.meta, this.options.boundary, this.simFactor)
+    return this.domainMask
   }
 
   private saturatedShare(sim: RainSimulation): number | null {
     const storage = sim.options.storageMap
     if (!storage) return null
-    const cells = this.domain(sim)
+    const mask = this.domain()
+    let cells = 0
     let full = 0
-    for (const i of cells) if (storage[i] > 0 && sim.soil[i] * 1000 >= storage[i] * 0.98) full++
-    return cells.length ? full / cells.length : 0
+    for (let i = 0; i < sim.soil.length; i++) {
+      if (!mask[i]) continue
+      cells++
+      if (storage[i] > 0 && sim.soil[i] * 1000 >= storage[i] * 0.98) full++
+    }
+    return cells ? full / cells : 0
   }
 
   stats(): RainStats | null {
     const sim = this.simulation
     if (!sim) return null
-    let deepest = 0
-    for (const d of sim.depth) if (d > deepest) deepest = d
-    let comparison: RainStats['comparison'] = null
+    const works = this.worksInRain()
     const base = this.baseline
-    if (base && this.footprints.length) {
-      const held = Math.max(0, this.holding().reduce((sum, f) => sum + this.designWater(f.id), 0) - this.prefilled)
-      const kept = this.domainWater(sim) - this.prefilled
-      const keptBefore = this.domainWater(base)
-      const gain = kept - keptBefore
-      comparison = {
-        held, gain, gainPercent: keptBefore > 1 ? Math.round((gain / keptBefore) * 100) : 0,
-        soakedMore: sim.infiltrated - base.infiltrated,
-      }
-    }
+    const network = this.rain.dig ? this.network : null
+    const comparison = base && this.footprints.length ? compareRain(works, sim, base, this.domain(), network) : null
     return {
       time: sim.time, raining: sim.raining, intensity: sim.intensity,
-      rained: sim.rained, infiltrated: sim.infiltrated, outflow: sim.outflow, stored: sim.stored(),
-      deepest, saturated: this.saturatedShare(sim), kept: this.domainWater(sim), comparison,
+      ...rainFates(sim, network),
+      deepest: deepestWater(works, sim), saturated: this.saturatedShare(sim), kept: rainKept(sim, this.domain()) + (network?.held ?? 0), comparison,
     }
   }
 
@@ -2983,7 +2884,9 @@ export class ReliefController {
       const k = sr * sim.cols + sc
       // A film under half a millimetre is not water one sees, and the speed
       // of an almost dry cell (flux / depth) means nothing.
-      const depth = sim.depth[k]
+      const point = { x: col * this.cell, y: row * this.cell }
+      const work = this.worksInRain().stores.find((store) => store.volume > 0 && inside(point, store.ring))
+      const depth = Math.max(sim.depth[k], work ? work.levelAt(work.volume) - this.ground[i] : 0)
       if (depth >= 0.0005) water = { depth, speed: depth >= 0.002 ? Math.hypot(sim.velX[k], sim.velY[k]) : 0 }
     }
     return {

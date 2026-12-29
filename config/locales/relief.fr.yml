@@ -328,7 +328,7 @@ fr:
           deepest: "Lame d'eau la plus profonde"
           saturated: "Sol plein sur le terrain"
         comparison:
-          held: "Eau retenue dans les ouvrages"
+          held: "Pluie retenue dans les ouvrages"
           kept: "Eau gardée sur le terrain"
           soaked: "Bue par le sol en plus"
           hint: "L'eau retenue continue de s'infiltrer après l'averse : laisse tourner pour voir l'effet sur le sol."

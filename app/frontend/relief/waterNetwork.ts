@@ -7,8 +7,9 @@
 // carries it through the links, and pours it back onto the relief where a
 // link ends on a pond, a swale or bare ground, or where a full tank with no
 // pipe spills over.
-import type { Position } from 'geojson'
-import { collectors, SOAKAWAY_VOID, TANK_KINDS, tankCapacity, tankPosition, type Collector, type WaterFeature } from '../map/water/collection.ts'
+import type { Geometry, Position } from 'geojson'
+import { SOAKAWAY_VOID } from '../map/water/capacity.ts'
+import { collectors, downspoutZones, TANK_KINDS, tankCapacity, tankPosition, type Collector, type WaterFeature } from '../map/water/collection.ts'
 
 type Id = number | string
 
@@ -28,12 +29,10 @@ export type NetworkStore = {
 
 /** What the network asks of the relief it runs beside. */
 export type NetworkIO = {
-  /** Pour `volume` m³ onto the relief at a point. */
-  inject(position: Position, volume: number): void
+  /** Pour `volume` m³ onto the relief at a point, or into the dug work `to` the link leads to. */
+  inject(position: Position, volume: number, to?: Id | null): void
   /** A dug work's water (m³), its capacity, and a way to take water out of it; null when not dug. */
   dug(id: Id): { water: number; capacity: number; take(volume: number): void } | null
-  /** Take `depth` m of the rain that fell on a ground collector (a terrace, a path) off the relief. */
-  collect?(id: Id, depth: number): void
   /** How fast the soil drinks (m/s), for the soakaways. */
   infiltration: number
 }
@@ -54,6 +53,10 @@ export class WaterNetwork {
   links: NetworkLink[] = []
   private outgoing = new Map<Id, NetworkLink[]>()
   private positions = new Map<Id, Position>()
+  /** Where each collector's rain falls (its part of the roof, for a downspout). */
+  private surfaces = new Map<Id, Geometry>()
+  /** m³ of rain that went into the gutters. */
+  collected = 0
   /** m³ that left the network into the soil (soakaways). */
   soaked = 0
 
@@ -88,7 +91,12 @@ export class WaterNetwork {
         if (link.from != null) this.outgoing.set(link.from, [...(this.outgoing.get(link.from) ?? []), link])
       }
     }
-    this.collectors = collectors(features)
+    const zones = downspoutZones(features)
+    this.collectors = collectors(features, zones)
+    for (const feature of features) {
+      const id = props(feature).id as Id | undefined
+      if (id != null && feature.geometry && this.collectors.has(id)) this.surfaces.set(id, zones.get(id)?.zone ?? feature.geometry)
+    }
   }
 
   /** True when the network has anything to carry. */
@@ -98,7 +106,43 @@ export class WaterNetwork {
 
   reset() {
     for (const store of this.stores.values()) store.volume = 0
+    this.collected = 0
     this.soaked = 0
+  }
+
+  /** m³ the tanks, pits and soakaways hold. */
+  get held(): number {
+    let sum = 0
+    for (const store of this.stores.values()) sum += store.volume
+    return sum
+  }
+
+  /** True when a pipe leaves from this element. */
+  drains(id: Id): boolean {
+    return (this.outgoing.get(id)?.length ?? 0) > 0
+  }
+
+  /** True when what this collector gathers goes anywhere (a link, or the foot of a downspout). */
+  private gathers(collector: Collector): boolean {
+    return this.drains(collector.id) || collector.kind === 'downspout'
+  }
+
+  /**
+   * The share of the rain that reaches the ground of each of the relief's
+   * `n` cells: what a gutter takes never falls on the grid, or the same
+   * rain would count twice. Null when nothing collects.
+   */
+  rainShares(n: number, cellArea: number, cellsOf: (surface: Geometry, id: Id) => readonly number[]): Float32Array | null {
+    let shares: Float32Array | null = null
+    for (const collector of this.collectors.values()) {
+      const surface = this.surfaces.get(collector.id)
+      const cells = surface && this.gathers(collector) ? cellsOf(surface, collector.id) : []
+      if (!cells.length) continue
+      shares ??= new Float32Array(n).fill(1)
+      const taken = (collector.area * collector.share) / (cells.length * cellArea)
+      for (const i of cells) shares[i] = Math.max(0, shares[i] - taken)
+    }
+    return shares
   }
 
   /** The surface (m²) of the collectors whose links end at this element. */
@@ -118,10 +162,9 @@ export class WaterNetwork {
   step(rain: number, dt: number, io: NetworkIO) {
     if (rain > 0) {
       for (const collector of this.collectors.values()) {
-        const depth = rain * collector.share
-        const volume = depth * collector.area
-        if (volume <= 0) continue
-        if (collector.ground) io.collect?.(collector.id, depth)
+        const volume = rain * collector.share * collector.area
+        if (volume <= 0 || !this.gathers(collector)) continue
+        this.collected += volume
         // A downspout with no pipe pours at its foot.
         if (!this.route(collector.id, volume, io, 0) && collector.kind === 'downspout') this.pourAt(collector.id, volume, io)
       }
@@ -171,7 +214,7 @@ export class WaterNetwork {
       if (this.collectors.has(to) && this.route(to, volume, io, hops)) return
     }
     // A pond, a swale, a bed or nothing: the water reaches the relief where the line ends.
-    io.inject(link.end, volume)
+    io.inject(link.end, volume, to)
   }
 
   private pourAt(id: Id, volume: number, io: NetworkIO) {

@@ -327,7 +327,7 @@ nl:
           deepest: Diepste waterlaag
           saturated: Verzadigde bodem op het terrein
         comparison:
-          held: Water vastgehouden in de werken
+          held: Regen vastgehouden in de werken
           kept: Water bewaard op het terrein
           soaked: Extra opgenomen door de bodem
           hint: "Het vastgehouden water blijft na de bui infiltreren: laat de simulatie lopen om het effect op de bodem te zien."

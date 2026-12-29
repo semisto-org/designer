@@ -92,3 +92,31 @@ test('a measured series drives the intensity hour by hour', () => {
   sim.time = 3600 * 3
   assert.equal(sim.raining, false)
 })
+
+test('a store takes the water of its cells up to its capacity, and none is lost', () => {
+  const ground = grid(6, 6, (_c, r) => 10 - r * 0.1)
+  const store = { id: 1, cells: [14, 15], capacity: 0.5, start: 0.1, volume: 0, bed: 1 }
+  const sim = new RainSimulation(ground, 6, 6, 2, { intensity: 60, infiltration: 6, duration: 30 }, [store])
+  assert.equal(store.volume, 0.1, 'what it holds before the rain')
+  let most = 0
+  while (sim.time < 1800) { sim.step(0.5); most = Math.max(most, store.volume) }
+  assert.ok(most > 0.499 && most <= 0.5, `full, never more: ${most}`)
+  assert.ok(Math.abs(sim.rained + 0.1 - sim.infiltrated - sim.outflow - sim.stored()) < 1e-3)
+  const [full, soaked] = [store.volume, sim.infiltrated]
+  while (sim.time < 3600) sim.step(0.5)
+  // 6 mm/h under 8 m² for half an hour.
+  assert.ok(Math.abs(full - store.volume - 0.024) < 0.002, `the bed drank ${full - store.volume}`)
+  assert.ok(sim.infiltrated > soaked)
+  sim.reset()
+  assert.equal(store.volume, 0.1)
+})
+
+test('the rain a gutter takes never reaches the ground', () => {
+  const rainMap = new Float32Array(16).fill(1)
+  rainMap[5] = 0.25
+  const sim = new RainSimulation(grid(4, 4, () => 1), 4, 4, 2, { intensity: 36, infiltration: 0, duration: 0, rainMap })
+  for (let k = 0; k < 100; k++) sim.step(0.5)
+  assert.ok(Math.abs(sim.rained - 0.036 / 3600 * 50 * 64) < 1e-6, 'all the rain is counted')
+  assert.ok(Math.abs(sim.collected - 0.036 / 3600 * 50 * 4 * 0.75) < 1e-6)
+  assert.ok(Math.abs(sim.rained - sim.collected - sim.outflow - sim.stored()) < 1e-5)
+})

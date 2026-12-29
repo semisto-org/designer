@@ -75,3 +75,18 @@ test('a spillway within 2 m of a pond becomes its outlet; one farther away does 
   const far = waterDesigns(meta, [pond, feature({ id: 2, kind: 'spillway', status: 'active' }, { type: 'Point', coordinates: at(14, 5) })])
   assert.equal((far.designs[0] as { spillway?: unknown }).spillway, undefined)
 })
+
+test('a design carries the capacity of its card; what holds water all year starts full', () => {
+  const ring = [[at(2, 2), at(8, 2), at(8, 8), at(2, 8), at(2, 2)]]
+  const line = [at(1, 12), at(18, 12)]
+  const { designs } = waterDesigns(meta, [
+    ...['pond', 'basin', 'wetland', 'dry_pond'].map((kind, k) => feature({ id: k + 1, kind, depth_m: 1 }, { type: 'Polygon', coordinates: ring })),
+    feature({ id: 5, kind: 'swale', width_m: 1, depth_m: 0.4 }, { type: 'LineString', coordinates: line }),
+    feature({ id: 6, kind: 'half_moon', diameter_m: 3, depth_m: 0.2 }, { type: 'Point', coordinates: at(10, 16) }),
+  ])
+  const given = designs.map((d) => d as { filled?: boolean; capacity?: number })
+  assert.deepEqual(given.slice(0, 4).map((d) => d.filled), [true, true, true, false])
+  const wanted = [18, 28.8, 18, 18, 3.4, (Math.PI * 2.25) / 2 * 0.1]
+  // The ellipsoid's metres, near the equator: within 1 %.
+  wanted.forEach((volume, k) => assert.ok(Math.abs(given[k].capacity! - volume) < volume * 0.01, `${k + 1}: ${given[k].capacity} for ${volume}`))
+})

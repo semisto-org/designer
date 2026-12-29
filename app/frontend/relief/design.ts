@@ -49,6 +49,8 @@ export type SwaleDesign = {
   width?: number
   depth?: number
   berm?: number
+  /** m³ it holds, the figure of its card (map/water/capacity.ts); none for a ditch, which only leads the water on. */
+  capacity?: number
 }
 
 export type PondDesign = {
@@ -62,6 +64,10 @@ export type PondDesign = {
   /** A spillway set on the edge (grid metres) and its width (m): the berm is cut there down to the water level. */
   spillway?: GridPoint
   spillwayWidth?: number
+  /** m³ it holds, the figure of its card (map/water/capacity.ts). */
+  capacity?: number
+  /** It holds water all year: full before the rain, on a bed that drinks nothing. */
+  filled?: boolean
 }
 
 export type BarrierDesign = {
@@ -88,6 +94,8 @@ export type HalfMoonDesign = {
   radius?: number
   depth?: number
   berm?: number
+  /** m³ they hold together, the figure of their card (map/water/capacity.ts). */
+  capacity?: number
 }
 
 export type MoundDesign = {
@@ -335,6 +343,11 @@ export function insideRing(x: number, y: number, ring: GridPoint[]): boolean {
   return inside
 }
 
+/** A full pond's water level: the lowest ground under its outline. */
+export function pondLevel(base: ArrayLike<number>, cols: number, rows: number, cellSize: number, ring: readonly GridPoint[]): number {
+  return ring.reduce((lowest, p) => Math.min(lowest, heightAt(base, cols, rows, cellSize, p.x, p.y)), Infinity)
+}
+
 /**
  * Digs a pond inside its outline: a parabolic bowl `depth` m deep at the
  * point farthest from the shore, below the LOWEST ground of the outline (the
@@ -365,9 +378,7 @@ function digPond(out: Float32Array, base: ArrayLike<number>, cols: number, rows:
     }
     return best
   }
-  // The water level: the lowest ground under the outline.
-  let level = Infinity
-  for (const p of ring) level = Math.min(level, heightAt(base, cols, rows, cellSize, p.x, p.y))
+  const level = pondLevel(base, cols, rows, cellSize, ring)
   const channel = design.spillway ? spillwayChannel(ring, design.spillway, outer + cellSize, Math.max((design.spillwayWidth ?? 1) / 2, cellSize * 0.75)) : null
   const inside: Array<{ i: number; d: number }> = []
   let deepest = 0
@@ -405,6 +416,14 @@ function digPond(out: Float32Array, base: ArrayLike<number>, cols: number, rows:
  * `half` m wide each side. Tells whether a grid point falls in it.
  */
 function spillwayChannel(ring: GridPoint[], spillway: GridPoint, length: number, half: number): (x: number, y: number) => boolean {
+  const { edge, dx, dy } = outletOf(ring, spillway)
+  const start = { x: edge.x - dx * half, y: edge.y - dy * half }
+  const end = { x: edge.x + dx * length, y: edge.y + dy * length }
+  return (x, y) => segmentDistance(x, y, start, end).distance <= half
+}
+
+/** Where a pond's outline is nearest to its spillway, and the way out from there. */
+export function outletOf(ring: GridPoint[], spillway: GridPoint): { edge: GridPoint; dx: number; dy: number } {
   let best = { distance: Infinity, x: spillway.x, y: spillway.y }
   for (let k = 0; k < ring.length; k++) {
     const a = ring[k]
@@ -415,11 +434,7 @@ function spillwayChannel(ring: GridPoint[], spillway: GridPoint, length: number,
   const cx = ring.reduce((sum, p) => sum + p.x, 0) / ring.length
   const cy = ring.reduce((sum, p) => sum + p.y, 0) / ring.length
   const norm = Math.hypot(best.x - cx, best.y - cy) || 1
-  const dx = (best.x - cx) / norm
-  const dy = (best.y - cy) / norm
-  const start = { x: best.x - dx * half, y: best.y - dy * half }
-  const end = { x: best.x + dx * length, y: best.y + dy * length }
-  return (x, y) => segmentDistance(x, y, start, end).distance <= half
+  return { edge: { x: best.x, y: best.y }, dx: (best.x - cx) / norm, dy: (best.y - cy) / norm }
 }
 
 /**
@@ -461,7 +476,8 @@ function raiseMound(out: Float32Array, base: ArrayLike<number>, cols: number, ro
 
 /**
  * The relief with the designs dug, and for each its cells and capacity (m³
- * of water it holds before spilling). `heights` has everything (the mesh,
+ * of water it holds before spilling): the one its card gives, else the one
+ * read on the dug relief. `heights` has everything (the mesh,
  * the flow axes, the capacities); `flow` is the ground the water runs on,
  * without the porous structures, which are in `crest` (their crest level,
  * NaN elsewhere) and `seep`. The stored relief is never modified.
@@ -469,7 +485,8 @@ function raiseMound(out: Float32Array, base: ArrayLike<number>, cols: number, ro
 export function applyDesigns(base: ArrayLike<number>, cols: number, rows: number, cellSize: number, designs: Design[]) {
   const { heights, flow, crest, seep, cells } = digDesigns(base, cols, rows, cellSize, designs)
   const footprints: Footprint[] = designs.map((design, index) => ({
-    id: design.id, cells: cells[index], capacity: capacity(heights, cols, rows, cellSize, cells[index]),
+    id: design.id, cells: cells[index],
+    capacity: (design as { capacity?: number }).capacity ?? capacity(heights, cols, rows, cellSize, cells[index]),
   }))
   return { heights, flow, crest, seep, footprints }
 }
