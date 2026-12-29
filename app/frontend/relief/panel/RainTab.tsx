@@ -65,6 +65,7 @@ export function RainTab({ rain, playing, stats, update, designs, designCount, to
             <span className="min-w-0 truncate">{design.name || t(`relief.page.rain.kinds.${design.kind}`)}</span>
             <span className="shrink-0 tabular-nums">{phase === 'idle' ? formatVolume(design.capacity) : t('relief_panel.rain.filled', { water: formatVolume(design.water), capacity: formatVolume(design.capacity) })}</span>
           </span>
+          {design.full && <span className="block text-loam-600">{t('relief.page.rain.full_before')}</span>}
           {design.kind === 'water_tank' && (
             <span className="block text-loam-500">{design.roofArea ? t('relief.page.rain.tank_roofs', { area: formatNumber(Math.round(design.roofArea)) }) : t('relief.page.rain.tank_no_roof')}</span>
           )}

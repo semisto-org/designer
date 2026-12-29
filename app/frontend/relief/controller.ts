@@ -174,7 +174,7 @@ export type CarryInfo = { lng: number; lat: number; fit: PlantFit }
 const FIT_COLORS: Record<PlantFit['level'], string> = { good: '#6d7a00', fair: '#c97f05', poor: '#b01a19', unknown: '#726b9f' }
 
 /** A work of the water design in the rain list; `roofArea` (m²) for a tank or a soakaway, the surfaces that fill it. */
-export type DesignSummary = { id: number | string; kind: string; name: string | null; capacity: number; water: number; roofArea?: number }
+export type DesignSummary = { id: number | string; kind: string; name: string | null; capacity: number; water: number; roofArea?: number; /** Full before the rain: a pond, a basin. */ full?: boolean }
 
 type Station = { slope: Float32Array; aspect: Float32Array; wetness: Float32Array; frost: Float32Array; spread: Float32Array }
 
@@ -1275,6 +1275,7 @@ export class ReliefController {
     const works = (dug?.works ?? []).map(({ id, capacity }): DesignSummary => ({
       id, kind: String(props(id).kind ?? ''), name: (props(id).name as string | null) ?? null,
       capacity, water: dug && this.simulation ? workWater(dug, this.simulation, id) : 0,
+      full: dug?.stores.some((store) => store.id === id && store.start > 0),
     }))
     const network = this.network
     const tanks = this.rain.dig && network ? [...network.stores.values()].map((store): DesignSummary => ({
