@@ -649,8 +649,11 @@ function ReliefViewer({ map, terrain, features, variants, growingPlants, timezon
       },
     })
     controller.current = instance
-    // script/element_pictures.mjs photographs the elements through it.
-    if (import.meta.env.MODE === 'development') Object.assign(window, { __relief: instance })
+    // script/element_pictures.mjs photographs the elements through it, script/relief_bench.mjs measures the view (`bench`).
+    if (import.meta.env.MODE === 'development') {
+      Object.assign(window, { __relief: instance })
+      void import('@/relief/bench').then(({ benchOf }) => Object.assign(instance, { bench: benchOf(instance) }))
+    }
     instance.plantsView.dots = plantsView.dots
     instance.plantsView.detail = plantsView.detail
     instance.load().then(() => {
