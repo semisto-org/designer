@@ -11,8 +11,8 @@ Een overheid kan niet altijd met een kaart betalen. Semisto Terranova stuurt je 
 
 **Gemeenten**, **scholen**, **verenigingen** en **bedrijven** die een formule voor een jaar willen:
 
-- **Pro**: **490 € voor een jaar** (twee maanden cadeau ten opzichte van per maand), en **441 €** voor een eerste jaar dat vóór 31 december 2026 besteld wordt;
-- **Team**: **1 290 € voor een jaar**, en **1 161 €** voor een eerste jaar dat vóór 31 december 2026 besteld wordt;
+- **Pro**: **490 € voor een jaar** (twee maanden cadeau ten opzichte van per maand), en **441 €** voor een eerste jaar dat uiterlijk op 31 december 2026 besteld wordt;
+- **Team**: **1 290 € voor een jaar**, en **1 161 €** voor een eerste jaar dat uiterlijk op 31 december 2026 besteld wordt;
 - **Home**: **79 € voor een jaar**.
 
 De bedragen zijn **inclusief btw**.

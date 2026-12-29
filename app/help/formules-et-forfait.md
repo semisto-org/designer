@@ -37,7 +37,7 @@ Dans les deux cas, les cartes archivées sont sans limite : un pro mène quelque
 
 Pro et Team se paient au mois ou à l'année. À l'année, tu paies **10 mois pour 12** : **490 €** pour Pro, **1 290 €** pour Team.
 
-**Offre de lancement** : un abonnement annuel pris **avant le 31 décembre 2026** offre **un mois de plus** sur sa première année, soit **441 €** pour Pro et **1 161 €** pour Team. Elle s'applique toute seule au paiement.
+**Offre de lancement** : un abonnement annuel pris **au plus tard le 31 décembre 2026** offre **un mois de plus** sur sa première année, soit **441 €** pour Pro et **1 161 €** pour Team. Elle s'applique toute seule au paiement.
 
 Ce sont des abonnements résiliables à tout moment depuis le portail de facturation.
 

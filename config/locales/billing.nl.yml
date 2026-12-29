@@ -125,7 +125,7 @@ nl:
           view: Instellen van het dronebeeld op je kaart
           team: Semisto neemt opnieuw contact met je op om de opname te regelen
     yearly_option: of %{price} per jaar, twee maanden gratis
-    launch_offer: "%{price} het eerste jaar als je je abonneert voor 31 december 2026"
+    launch_offer: "%{price} het eerste jaar als je je uiterlijk op 31 december 2026 abonneert"
     member:
       title: Lid van Semisto?
       body: "Als je e-mailadres dat van je lidmaatschap bij Semisto is en je bijdrage in orde is, herkent Terranova dat vanzelf: Home kost je %{price} in plaats van %{full}, zonder code in te voeren."
