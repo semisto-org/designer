@@ -38,7 +38,7 @@ nl:
       crossed: "het water van ≈ %{area} stroomt eroverheen"
       crossed_beyond: "het water van minstens %{area} stroomt eroverheen"
       sides: "%{length} × %{width} m"
-      earth: "vlak maken: ≈ %{cut} afgraven, ≈ %{fill} ophogen"
+      earth: "vlak maken, taluds inbegrepen: ≈ %{cut} afgraven, ≈ %{fill} ophogen"
       no_earth: "de grond is hier bijna vlak"
       shades: "≈ %{length} schaduw op 21 december, op het middaguur"
       count: "%{count} × %{name}"
@@ -85,7 +85,7 @@ nl:
     advice:
       level: "Ter plaatse: controleer deze lijn met een slangwaterpas voor je graaft."
       stake: "Zet hier een paaltje en kom in december naar de schaduw kijken."
-      walk: "Loop deze lijn met je kruiwagen voor je het pad aanlegt: je benen voelen de helling."
+      walk: "Loop deze lijn af voor je het pad aanlegt: je benen voelen de helling."
       corners: "Zet een paaltje op elke hoek en ga erin staan: wat zie je, waar komt de wind vandaan?"
       ditch: "Ze voert het water weg. Moet het hier intrekken? Teken dan dwars op de helling."
       steep_path: "Laat het schuin over de helling klimmen, of voorzie treden waar het het steilst is."

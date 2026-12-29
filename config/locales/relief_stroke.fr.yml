@@ -38,7 +38,7 @@ fr:
       crossed: "l'eau de ≈ %{area} le traverse"
       crossed_beyond: "l'eau d'au moins %{area} le traverse"
       sides: "%{length} × %{width} m"
-      earth: "à niveler : ≈ %{cut} à creuser, ≈ %{fill} à remblayer"
+      earth: "à niveler, talus compris : ≈ %{cut} à creuser, ≈ %{fill} à remblayer"
       no_earth: "le sol est presque plat ici"
       shades: "≈ %{length} d'ombre le 21 décembre à midi"
       count: "%{count} × %{name}"
@@ -85,7 +85,7 @@ fr:
     advice:
       level: "Sur place : vérifie ce trait au niveau à eau avant de creuser."
       stake: "Plante un piquet ici et reviens voir l'ombre en décembre."
-      walk: "Va marcher ce tracé avec ta brouette avant de l'ouvrir : tes jambes sentiront la pente."
+      walk: "Va marcher ce tracé avant de l'ouvrir : tes jambes sentiront la pente."
       corners: "Plante un piquet à chaque coin et tiens-toi dedans : que vois-tu, d'où vient le vent ?"
       ditch: "Il emmène l'eau. Pour qu'elle s'infiltre ici, trace plutôt en travers de la pente."
       steep_path: "Fais-le monter en biais dans la pente, ou prévois des marches au plus raide."

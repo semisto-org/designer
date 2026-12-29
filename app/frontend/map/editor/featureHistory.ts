@@ -3,6 +3,7 @@ import { t } from '@/lib/i18n'
 import { featureName } from '@/map/earthworks/model'
 import type { FeaturePatch, SavedFeature } from '@/map/editor/EditorContext'
 import type { UndoEntry, UndoHistory } from '@/map/editor/history'
+import { SameState } from '@/map/editor/versions'
 import { ownProperties } from '@/map/plants/properties'
 import type { MapFeature } from '@/types'
 
@@ -58,11 +59,12 @@ export function featureHistory({ base, history, current, upsert, remove }: Deps)
     upsert([feature])
     return feature
   }
-  // Still the version this person's last step left?
+  const same = new SameState()
+  // Still as this person's step left it?
   const unchanged = (id: number, lockVersion: number, name: string) => {
     const feature = current(id)
     if (!feature) throw new UndoRefused(t('undo.gone', { name }))
-    if (feature.properties.lockVersion !== lockVersion) throw new UndoRefused(t('undo.changed_meanwhile', { name }))
+    if (same.of(id, feature.properties.lockVersion) !== same.of(id, lockVersion)) throw new UndoRefused(t('undo.changed_meanwhile', { name }))
     return feature
   }
   const guarded = async <T>(run: () => Promise<T>, name: string) => {
@@ -84,7 +86,7 @@ export function featureHistory({ base, history, current, upsert, remove }: Deps)
     create(feature: MapFeature) {
       const id = feature.properties.id
       const name = featureName(feature)
-      let version = feature.properties.lockVersion
+      const version = feature.properties.lockVersion
       record({
         label: t('undo.labels.create', { name }),
         undo: () => guarded(async () => {
@@ -92,7 +94,7 @@ export function featureHistory({ base, history, current, upsert, remove }: Deps)
           await trash(id)
         }, name),
         redo: () => guarded(async () => {
-          version = (await restore(id)).properties.lockVersion
+          same.back(id, (await restore(id)).properties.lockVersion, version)
         }, name),
       })
     },
@@ -100,7 +102,7 @@ export function featureHistory({ base, history, current, upsert, remove }: Deps)
     /** Several plants set in one request (a row drawn in the 3D view): one step, one request each way. */
     row(plants: MapFeature[], label: string) {
       const ids = plants.map((plant) => plant.properties.id)
-      let versions = plants.map((plant) => plant.properties.lockVersion)
+      const versions = plants.map((plant) => plant.properties.lockVersion)
       record({
         label,
         undo: () => guarded(async () => {
@@ -111,7 +113,7 @@ export function featureHistory({ base, history, current, upsert, remove }: Deps)
         redo: () => guarded(async () => {
           const { features } = await api<{ features: MapFeature[] }>(`${rowUrl}/restore`, { method: 'POST', body: { ids } })
           upsert(features)
-          versions = ids.map((id) => features.find((plant) => plant.properties.id === id)!.properties.lockVersion)
+          for (const plant of features) same.back(plant.properties.id, plant.properties.lockVersion, versions[ids.indexOf(plant.properties.id)])
         }, label),
       })
     },
@@ -121,16 +123,16 @@ export function featureHistory({ base, history, current, upsert, remove }: Deps)
       const name = featureName(after)
       const inverse = inversePatch(before, patch)
       const reshaped = Object.keys(patch).every((key) => key === 'geometry')
-      let version = after.properties.lockVersion
+      const [older, newer] = [before.properties.lockVersion, after.properties.lockVersion]
       record({
         label: t(reshaped ? 'undo.labels.reshape' : 'undo.labels.update', { name }),
         undo: () => guarded(async () => {
-          unchanged(id, version, name)
-          version = (await patchFeature(id, inverse, version)).properties.lockVersion
+          const now = unchanged(id, newer, name).properties.lockVersion
+          same.back(id, (await patchFeature(id, inverse, now)).properties.lockVersion, older)
         }, name),
         redo: () => guarded(async () => {
-          unchanged(id, version, name)
-          version = (await patchFeature(id, patch, version)).properties.lockVersion
+          const now = unchanged(id, older, name).properties.lockVersion
+          same.back(id, (await patchFeature(id, patch, now)).properties.lockVersion, newer)
         }, name),
       })
     },
@@ -138,11 +140,11 @@ export function featureHistory({ base, history, current, upsert, remove }: Deps)
     remove(feature: MapFeature) {
       const id = feature.properties.id
       const name = featureName(feature)
-      let version = feature.properties.lockVersion
+      const version = feature.properties.lockVersion
       record({
         label: t('undo.labels.delete', { name }),
         undo: () => guarded(async () => {
-          version = (await restore(id)).properties.lockVersion
+          same.back(id, (await restore(id)).properties.lockVersion, version)
         }, name),
         redo: () => guarded(async () => {
           unchanged(id, version, name)
@@ -161,8 +163,8 @@ export function featureHistory({ base, history, current, upsert, remove }: Deps)
         label: t(verdict === 'accept' ? 'undo.labels.accept' : 'undo.labels.reject', { name }),
         undo: () => guarded(async () => {
           // A rejected draft is no longer on the map: nothing to compare.
-          if (version != null) unchanged(id, version, name)
-          await patchFeature(id, { status: 'draft' }, version)
+          const now = version != null ? unchanged(id, version, name).properties.lockVersion : undefined
+          await patchFeature(id, { status: 'draft' }, now)
           version = undefined
         }, name),
         redo: () => guarded(async () => {
