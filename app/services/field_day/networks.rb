@@ -9,6 +9,15 @@ module FieldDay
   class Networks
     NEAR_M = 2
     MOST = 12
+    # Where the two meet, else the place of the work the network comes nearest to.
+    NEAR_SQL = <<~SQL.squish.freeze
+      WITH dug AS (SELECT ST_GeomFromText(:work, 4326) AS work, ST_GeomFromText(:line, 4326) AS line)
+      SELECT near.id, ST_Distance(near.geometry::geography, dug.work::geography),
+        ST_AsGeoJSON(ST_Intersection(near.geometry, dug.line), 9), ST_AsGeoJSON(ST_ClosestPoint(dug.line, near.geometry), 9)
+      FROM map_features near CROSS JOIN dug
+      WHERE near.id IN (:ids) AND ST_DWithin(near.geometry::geography, dug.work::geography, :near)
+      ORDER BY near.id LIMIT :most
+    SQL
 
     # Owner and editors: a viewer's page never tells a kind or a place.
     def self.shown_to?(role) = %w[owner editor].include?(role.to_s)
@@ -37,16 +46,12 @@ module FieldDay
       # [[feature, metres from the work, positions on the work it crosses or comes nearest to]]
       def found
         @found ||= begin
-          scope = staking.map.features.active.on_the_ground.where(layer: "networks")
-          rows = scope.where("ST_DWithin(map_features.geometry::geography, #{work}::geography, ?)", NEAR_M).order(:id).limit(MOST)
-            .pluck(:id, Arel.sql("ST_Distance(map_features.geometry::geography, #{work}::geography)"), *met.map { Arel.sql("ST_AsGeoJSON(#{_1}, 9)") })
+          ids = staking.map.features.active.on_the_ground.where(layer: "networks").ids
+          rows = ids.empty? ? [] : MapFeature.connection.select_rows(MapFeature.sanitize_sql([ NEAR_SQL, { ids:, work:, line:, near: NEAR_M, most: MOST } ]))
           features = staking.map.features.where(id: rows.map(&:first)).index_by(&:id)
           rows.map { |id, metres, *spots| [ features[id], metres.to_f, positions(spots) ] }
         end
       end
-
-      # Where the two meet, else the place of the work the network comes nearest to.
-      def met = [ "ST_Intersection(map_features.geometry, #{line})", "ST_ClosestPoint(#{line}, map_features.geometry)" ]
 
       def positions(spots)
         spots.map { |geojson| geojson ? flat(JSON.parse(geojson)) : [] }.find(&:any?).to_a.map { |lng, lat| [ lng, lat ] }
@@ -81,12 +86,15 @@ module FieldDay
 
       def outline = @outline ||= Outline.of(staking.feature)
 
-      # What one digs: the ground a pond or a shelter covers, or the line.
-      def work = @work ||= points? ? "ST_GeomFromText('#{text(staking.whole.map(&:position), 'MULTIPOINT')}', 4326)" : outline.closed ? "ST_MakePolygon(#{line})" : line
+      # What one digs (WKT): the ground a pond or a shelter covers, or the line.
+      def work
+        return "MULTIPOINT(#{text(staking.whole.map(&:position))})" if points?
+        outline.closed ? "POLYGON((#{text(outline.path)}))" : line
+      end
 
       # Its line or rim, as the map draws it (rounded bends included).
-      def line = @line ||= points? ? work : "ST_GeomFromText('#{text(outline.path, 'LINESTRING')}', 4326)"
+      def line = points? ? work : "LINESTRING(#{text(outline.path)})"
 
-      def text(positions, type) = "#{type}(#{positions.map { |lng, lat| "#{Float(lng)} #{Float(lat)}" }.join(', ')})"
+      def text(positions) = positions.map { |lng, lat| "#{Float(lng)} #{Float(lat)}" }.join(", ")
   end
 end
