@@ -21,7 +21,8 @@ module Maps
         if asked[:doubt].present?
           FieldDay::Take.new(FieldDay::Staking.for(@map, ids: features.map(&:id)), by: Current.user).ask!(asked[:doubt])
         else
-          TaskList.field!(@map, by: Current.user).tasks.create!(map: @map, created_by: Current.user, features:, title: asked[:title], due_on: asked[:due_on], key: FieldDay::Phasing.task_key(asked[:act]))
+          key = FieldDay::Phasing.task_key(asked[:act])
+          waiting(key, features) || TaskList.field!(@map, by: Current.user).tasks.create!(map: @map, created_by: Current.user, features:, title: asked[:title], due_on: asked[:due_on], key:)
         end
       render json: { task: task.as_json, board: FieldDay::Board.new(@map) }, status: :created
     rescue FieldDay::Error => error
@@ -29,5 +30,12 @@ module Maps
     rescue ActiveRecord::RecordInvalid => error
       render_errors error.record
     end
+
+    private
+      # The same work asked again, in another language even, is one line of the list.
+      def waiting(key, features)
+        return if key.nil? || features.empty?
+        @map.tasks.where(key:, completed_at: nil).detect { _1.features.map(&:id).sort == features.map(&:id).sort }
+      end
   end
 end

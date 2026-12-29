@@ -32,6 +32,19 @@ class Maps::FieldDaysControllerTest < ActionDispatch::IntegrationTest
     assert_nil @swale.reload.properties["staking"]
   end
 
+  test "the same work put on the list twice is one line, whatever the language" do
+    sign_in_as @map.owner
+    [ "Creuser : Baissière", "Graven: Baissière" ].each do |title|
+      post map_field_day_path(@map), params: { task: { title:, act: "dig", feature_ids: [ @swale.id ] } }, as: :json
+      assert_response :created
+    end
+    assert_equal [ "Creuser : Baissière" ], @map.tasks.where(key: "field_dig").pluck(:title)
+    @map.tasks.find_by(key: "field_dig").update!(completed_at: Time.current)
+    assert_difference(-> { @map.tasks.count }) do
+      post map_field_day_path(@map), params: { task: { title: "Creuser : Baissière", act: "dig", feature_ids: [ @swale.id ] } }, as: :json
+    end
+  end
+
   test "someone who is not on the map finds nothing there" do
     sign_in_as users(:alice)
     @map.memberships.destroy_all
