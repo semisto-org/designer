@@ -43,7 +43,8 @@ import { aspectColor, groundPreviews } from './panel/previews.ts'
 import type { StrokeLand } from './stroke/land.ts'
 import { distance as tapeBetween } from './fieldDay/geodesy.ts'
 import { WaterTool, type WaterSketch, type WaterToolKind, type WaterTrace } from './waterTool.ts'
-import type { CameraMode, ReliefScene, SceneGuest, WalkKey } from './scene.ts'
+import type { CameraMode, CarriedAlong, ReliefScene, SceneGuest, WalkKey } from './scene.ts'
+import { isBackground } from './elements/surfaces.ts'
 import type { FlyKey } from './flyKeys.ts'
 import { buildSoilMaps, calibrateRates, SOIL_STATES, UNKNOWN_CLASS, type SoilState } from './soil.ts'
 import {
@@ -274,6 +275,11 @@ function arrangeable(feature: OverlayFeature): number | null {
   return typeof properties?.id === 'number' && properties.status !== 'draft' ? properties.id : null
 }
 
+/** The element of the map a volume is drawn from (one just made has a number of its own, below zero). */
+function elementOfBuilding({ id, drawnId }: { id: string; drawnId?: number | null }): number | null {
+  return Number(/^drawn-(-?\d+)/.exec(id)?.[1]) || (drawnId ?? null)
+}
+
 /** The shape being drawn or changed in the 3D view, as its card shows it. */
 export type ShapeState = ShapeMeasure & {
   /** A line as the ground goes: its length on the slope, and the height from its first point to its last. */
@@ -288,6 +294,9 @@ export type ShapeState = ShapeMeasure & {
   /** A point is picked, and the shape can do without it. */
   canRemove: boolean
 }
+
+/** Nearer than this (px), a point or a line is what one touches, before the surface it lies on. */
+const TOUCHED_PX = 12
 
 type ShapePointer = { clientX: number; clientY: number; pointerType?: string }
 type ShapeSession = {
@@ -700,6 +709,7 @@ export class ReliefController {
     this.plants = scenePlants(this.meta, data)
     this.plantShadeCache = null
     this.junePlants = null
+    this.handShade = null
     if (this.plants.length) this.layoutPlants()
     else {
       this.scene.setPlants(null)
@@ -708,6 +718,15 @@ export class ReliefController {
     this.replaySun()
     if (this.group) this.drawGroup()
     this.redrawOutlines()
+    this.liftAgain()
+  }
+
+  /** The map changed under what is in hand: it stays in hand. */
+  private liftAgain() {
+    const { lifted } = this
+    if (!lifted) return
+    this.lifted = { ...lifted, plants: this.plants.flatMap((plant, index) => { const id = this.ownerOf(plant); return id != null && lifted.ids.has(id) ? [{ index, id, x: plant.x, y: plant.y }] : [] }) }
+    this.carryLifted(lifted.place, lifted.turn, true)
   }
 
   // ---- Placing or moving a plant in 3D ---------------------------------------------
@@ -752,12 +771,12 @@ export class ReliefController {
     return { lng: point.lng, lat: point.lat, fit }
   }
 
-  private fitAt(point: { col: number; row: number }, needs: PlantNeeds): PlantFit {
+  private fitAt(point: { col: number; row: number }, needs: PlantNeeds, june = this.juneSun()): PlantFit {
     const { cols } = this.meta
     const i = Math.round(point.row) * cols + Math.round(point.col)
     const station = this.station
     return plantFit(needs, {
-      sunJune: this.juneSun()?.[i] != null ? this.juneSun()![i] === 1 : null,
+      sunJune: june?.[i] != null ? june[i] === 1 : null,
       wetness: station ? wetnessClass(station.wetness[i], wetnessThresholdsFor(this.cell)) : null,
       frost: station ? frostClass(station.frost[i]) : null,
       underfoot: this.underfoot({ x: point.col * this.cell, y: point.row * this.cell }),
@@ -837,7 +856,105 @@ export class ReliefController {
       moveGhost: (index, p) => this.scene?.moveGhostPlant(p.x, p.y, this.heightAt(p), index),
       hold: (on) => this.scene?.holdCamera(on),
       year: () => this.plantYear,
+      under: (event) => this.underHand(event),
+      lift: (ids, back) => this.lift(ids, back),
+      carry: (place, turn, shadows) => this.carryLifted(place, turn, shadows),
+      standing: (id) => this.plantOfFeature(id),
+      suits: (year, apart) => this.suitsWithout(year, apart),
     }
+  }
+
+  // ---- What the empty hand carries (relief/repair) ----------------------------------
+
+  private lifted: { ids: ReadonlySet<number>; plants: Array<{ index: number; id: number; x: number; y: number }>; place: CarriedAlong['place']; turn: CarriedAlong['turn'] } | null = null
+
+  /** The element of the map a plant of the scene belongs to: itself, its patch, its hedge. */
+  private ownerOf(plant: ScenePlant): number | null {
+    const data = this.options.growingPlants
+    if (plant.plant != null) return data?.plants[plant.plant]?.id ?? null
+    if (plant.patch) return data?.patches[plant.patch[0]]?.id ?? null
+    return plant.hedge ? data?.hedges?.[plant.hedge[0]]?.id ?? null : null
+  }
+
+  /**
+   * These elements are in hand: their plants, benches and figures follow it
+   * (`carryLifted`); a path, a fence, a building or an outline on the ground
+   * is put away, the hand draws it on its sheet. null: all is set down, `back`
+   * where it stood, else where the map is about to say.
+   */
+  private lift(ids: ReadonlySet<number> | null, back = true) {
+    const was = this.lifted
+    if (!ids) {
+      if (!was) return
+      if (back) this.carryLifted((_, p) => p, () => 0, true)
+      this.lifted = null
+      if (back) this.layoutLifted(was.ids)
+      return
+    }
+    this.lifted = {
+      ids, place: (_, p) => p, turn: () => 0,
+      plants: this.plants.flatMap((plant, index) => { const id = this.ownerOf(plant); return id != null && ids.has(id) ? [{ index, id, x: plant.x, y: plant.y }] : [] }),
+    }
+    this.layoutLifted(ids)
+  }
+
+  /** Only what these elements are made of is laid again. */
+  private layoutLifted(ids: ReadonlySet<number>) {
+    const touched = this.options.features.filter((feature) => { const id = arrangeable(feature); return id != null && ids.has(id) && feature.geometry?.type !== 'Point' })
+    if (!touched.length) return
+    this.layoutFences()
+    if (this.buildingsData?.some((building) => ids.has(elementOfBuilding(building) ?? NaN))) this.layoutBuildings()
+    this.drawOverlay()
+  }
+
+  private carryLifted(place: CarriedAlong['place'], turn: CarriedAlong['turn'], shadows: boolean) {
+    const { lifted, scene } = this
+    if (!lifted || !scene) return
+    lifted.place = place
+    lifted.turn = turn
+    const groundAt = (x: number, y: number) => this.heightAt({ x, y })
+    scene.carryAlong({
+      ids: lifted.ids, place, turn, groundAt, shadows,
+      plants: lifted.plants.map(({ index, id, x, y }) => { const to = place(id, { x, y }); return { index, ...to, altitude: groundAt(to.x, to.y) } }),
+    })
+  }
+
+  /** The features on the ground, without what is in hand. */
+  private get laidFeatures(): OverlayFeature[] {
+    const { lifted } = this
+    if (!lifted) return this.options.features
+    return this.options.features.filter((feature) => { const id = arrangeable(feature); return id == null || !lifted.ids.has(id) })
+  }
+
+  /** The elements under the hand, the one it points at first: what stands there, a line it touches, the surface around it, then what is near. */
+  private underHand(event: ShapePointer): number[] {
+    const building = this.buildingAt(event)
+    const direct = [this.plantAt(event)?.sheetId, this.figureAt(event), this.furnishingAt(event), building?.featureId ?? building?.drawnId]
+    const { near, around } = this.reached(event)
+    const byId = new Map(this.options.features.flatMap((feature) => { const id = arrangeable(feature); return id == null ? [] : [[id, feature] as const] }))
+    const surfaces = around.filter((id) => { const feature = byId.get(id); return feature && !isBackground(feature as never) })
+    const [touched, beside] = [near.filter((n) => n.far <= TOUCHED_PX || n.within), near.filter((n) => n.far > TOUCHED_PX && !n.within)]
+    return [...new Set([...direct, ...touched.map((n) => n.id), ...surfaces, ...beside.map((n) => n.id)])].filter((id): id is number => id != null && byId.has(id))
+  }
+
+  private handShade: { key: string; mask: Uint8Array } | null = null
+
+  /** How spots suit a plant in a given year, some elements apart: the one in hand does not shade itself. Null until the terrain is read. */
+  private suitsWithout(year: number, apart: ReadonlySet<number>): ((p: XY, needs: PlantNeeds) => PlantFit) | null {
+    const { full, station, plantAltitudes: altitudes } = this
+    if (!full || !station || !this.options.location) return null
+    const key = `${year.toFixed(1)} ${[...apart].join(' ')} ${this.plants.length}`
+    if (this.handShade?.key !== key) {
+      const { cols, rows } = this.meta
+      const [lng, lat] = this.location
+      const sun = noonSun({ year: new Date().getUTCFullYear(), month: 6, day: 21 }, lat, lng, sunPosition)
+      const base = this.sunBase(full.heights)
+      const kept = altitudes ? this.plants.flatMap((plant, i) => (plant.draft || apart.has(this.ownerOf(plant) ?? NaN) ? [] : [i])) : []
+      const shade = kept.length ? plantShade(base, cols, rows, this.cell, kept.map((i) => this.plants[i]), Float32Array.from(kept, (i) => altitudes![i]), year, monthOfDay(6, 21)) : null
+      this.handShade = { key, mask: shadowMask(shade?.heights ?? base, cols, rows, this.cell, sun, undefined, undefined, shade?.cover) }
+    }
+    const { mask } = this.handShade
+    return (p, needs) => this.fitAt({ col: p.x / this.cell, row: p.y / this.cell }, needs, mask)
   }
 
   /** What a part of the page fetched on its own stands on the land (relief/fieldDay); null takes it away. */
@@ -986,7 +1103,8 @@ export class ReliefController {
   /** Volumes on the shown relief (redone when ponds and swales are dug). */
   private layoutBuildings() {
     if (!this.buildingsData || !this.full) return
-    this.buildings = buildingLayer(this.meta, this.buildingsData, {
+    const { lifted } = this
+    this.buildings = buildingLayer(this.meta, lifted ? this.buildingsData.filter((building) => !lifted.ids.has(elementOfBuilding(building) ?? NaN)) : this.buildingsData, {
       original: this.full.heights, ground: this.ground ?? this.full.heights, surface: this.surface,
     })
     this.scene?.setBuildings(this.buildings.volumes)
@@ -1124,7 +1242,7 @@ export class ReliefController {
     if (!volume) return null
     const data = this.buildingsData?.find((b) => b.id === volume.id)
     if (!data) return null
-    const featureId = volume.drawn ? Number(/^drawn-(\d+)/.exec(volume.id)?.[1]) || null : null
+    const featureId = volume.drawn ? elementOfBuilding(volume) : null
     const roof = volume.model ?? (volume.roof.type === 'gable' ? 'pitched' : volume.roof.type)
     const overridesModel = volume.drawn && this.modelled.some((m) => m.rings[0]?.length && data.rings[0] && sharesPlace(m.rings[0], data.rings[0]))
     return {
@@ -1494,10 +1612,11 @@ export class ReliefController {
   private layoutFences() {
     if (!this.scene || !this.full) return
     const features = this.options.features as never
+    const laid = this.laidFeatures as never
     const terrain = this.nivaTerrain()
     const groundAt = (x: number, y: number) => terrain.height(x, y)
-    this.scene.setFences(fenceRuns(this.meta, features), groundAt)
-    const placed = pontoons(this.meta, features).map((pontoon) => ({ pontoon, level: this.pontoonLevel(pontoon, groundAt) }))
+    this.scene.setFences(fenceRuns(this.meta, laid), groundAt)
+    const placed = pontoons(this.meta, laid).map((pontoon) => ({ pontoon, level: this.pontoonLevel(pontoon, groundAt) }))
     this.scene.setPontoons(placed, groundAt)
     // What is set down on a pontoon, someone or a bench, stands on its boards.
     const standingAt = (x: number, y: number) => {
@@ -1507,8 +1626,9 @@ export class ReliefController {
     }
     this.scene.setFigures(figureSpots(this.meta, features), standingAt)
     this.scene.setFurnishings(fixtures(this.meta, features), standingAt)
-    this.scene.setRibbons(ribbons(this.meta, features))
+    this.scene.setRibbons(ribbons(this.meta, laid))
     this.scene.showFences(this.view.features)
+    if (this.lifted) this.carryLifted(this.lifted.place, this.lifted.turn, true)
   }
 
   /** A full pond's water level, as `digPond` sets it: the lowest ground under its outline. */
@@ -1632,7 +1752,7 @@ export class ReliefController {
     drawOverlay(this.scene.overlayCanvas, this.meta, {
       drainage: this.drainage,
       options: this.view,
-      features: this.options.features,
+      features: this.laidFeatures,
       boundary: this.options.boundary,
       colors: this.options.layerColors,
       highlight: this.highlight,
@@ -2863,11 +2983,19 @@ export class ReliefController {
    * smallest first. Plants and buildings are picked by their own volume.
    */
   elementsAt(event: ShapePointer): { near: number[]; around: number[] } {
+    const { near, around } = this.reached(event)
+    // What stands under the pointer comes first: a mast is touched at its top, far from its foot.
+    const first = [this.furnishingAt(event), this.hedgeNear(event, event.pointerType === 'touch' ? TOUCH_GRAB_PX : GRAB_PX)].filter((id) => id != null)
+    return { near: [...new Set([...first, ...near.map((n) => n.id)])], around }
+  }
+
+  /** Points and lines within reach of the pointer, the nearest first (`within`: inside the width of a line); surfaces around it, the smallest first. */
+  private reached(event: ShapePointer): { near: Array<{ id: number; far: number; within: boolean }>; around: number[] } {
     const point = this.groundPoint(event)
     if (!point) return { near: [], around: [] }
     const reach = this.reachFrom(event)
     const within = event.pointerType === 'touch' ? TOUCH_GRAB_PX : GRAB_PX
-    const near: Array<{ id: number; far: number }> = []
+    const near: Array<{ id: number; far: number; within: boolean }> = []
     const around: Array<{ id: number; area: number }> = []
     for (const feature of this.options.features) {
       const id = (feature.properties as { id?: number } | null)?.id
@@ -2881,15 +3009,10 @@ export class ReliefController {
       // The nearest point of the line on the ground, then how far it shows from the pointer.
       const far = shape === 'point' ? reach(points[0]) : reach(closestOnLine(point, points))
       const width = Number((feature.properties as { width_m?: unknown } | null)?.width_m)
-      if (far <= within || (shape === 'linestring' && width > 0 && distanceToLine(point, points) <= width / 2)) near.push({ id, far })
+      const wide = shape === 'linestring' && width > 0 && distanceToLine(point, points) <= width / 2
+      if (far <= within || wide) near.push({ id, far, within: wide })
     }
-    // What stands under the pointer comes first: a mast is touched at its top, far from its foot.
-    const first = [this.furnishingAt(event), this.hedgeNear(event, within)].filter((id) => id != null)
-    const nearest = near.sort((a, b) => a.far - b.far).map((n) => n.id)
-    return {
-      near: [...new Set([...first, ...nearest])],
-      around: around.sort((a, b) => a.area - b.area).map((s) => s.id),
-    }
+    return { near: near.sort((a, b) => a.far - b.far), around: around.sort((a, b) => a.area - b.area).map((s) => s.id) }
   }
 
   /**

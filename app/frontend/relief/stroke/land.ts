@@ -40,4 +40,16 @@ export type StrokeLand = {
   hold: (on: boolean) => void
   /** The year shown, in years of the plan. */
   year: () => number
+
+  // ---- For the empty hand (relief/repair) ----
+  /** The elements under a pointer, the one it points at first. */
+  under: (event: { clientX: number; clientY: number; pointerType?: string }) => number[]
+  /** These elements are in hand; null sets them down, `back` where they stood (else where the map is about to say). */
+  lift: (ids: ReadonlySet<number> | null, back?: boolean) => void
+  /** What stands of them in 3D follows the hand: where each spot goes, by how much each turns (degrees, clockwise). */
+  carry: (place: (id: number, p: { x: number; y: number }) => { x: number; y: number }, turn: (id: number) => number, shadows: boolean) => void
+  /** The plant of an element, and what it asks for. */
+  standing: (id: number) => { plant: ScenePlant; needs: PlantNeeds } | null
+  /** How spots suit a plant in a given year, some elements apart; null until the terrain has been read. */
+  suits: (year: number, apart: ReadonlySet<number>) => ((p: { x: number; y: number }, needs: PlantNeeds) => PlantFit) | null
 }

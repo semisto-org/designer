@@ -51,7 +51,7 @@ import { boundTiles, cutTiles, heightsOf, seenRuns, squareIndices, tileIndices, 
 import type { Look, PatchName, PatchPlace } from './droneGround.ts'
 import { DRONE_DECLARATIONS, DRONE_MIX, OVERLAY_DECLARATIONS, OVERLAY_MIX } from './terrainShader.ts'
 import { installToneCurve } from './toneCurve.ts'
-import { NATURAL_GREENS, PlantLayer } from './plantModels.ts'
+import { NATURAL_GREENS, PlantLayer, type PlantMove } from './plantModels.ts'
 import { FenceLayer } from './fenceModels.ts'
 import type { FenceRun } from './fences.ts'
 import { PontoonLayer, type PlacedPontoon } from './pontoonModels.ts'
@@ -69,6 +69,17 @@ import type { SunPosition } from './sun.ts'
 
 /** Something lent to the scene (`setGuest`): in grid metres and altitudes, turned into the scene's by its frame. */
 export type SceneGuest = { group: THREE.Group; place: (frame: { x0: number; z0: number; zBase: number; exaggeration: number }) => void }
+
+/** What moves with the hand, in grid metres. */
+export type CarriedAlong = {
+  plants: PlantMove[]
+  ids: ReadonlySet<number>
+  place: (id: number, p: { x: number; y: number }) => { x: number; y: number }
+  /** Degrees, clockwise. */
+  turn: (id: number) => number
+  groundAt: (x: number, y: number) => number
+  shadows: boolean
+}
 
 /** Overlay canvas resolution, in pixels per grid cell. */
 export const OVERLAY_SCALE = 2
@@ -96,7 +107,7 @@ const KEEPS_SHADOWS = new Set([
   'bringAbove', 'resetFlyKeys', 'resetWalkKeys', 'setCameraMode', 'setPlantShade',
   'showRoads', 'showCars', 'setRoads', 'revealRoads', 'revealRibbons', 'placeRoads', 'disposeCold',
   // What the pointer carries is see-through, and its marks lie on the ground.
-  'setGhostPlant', 'setGhostPlants', 'moveGhostPlant', 'setGhostMarks', 'setGhostFurnishings',
+  'setGhostPlant', 'setGhostPlants', 'moveGhostPlant', 'setGhostMarks', 'setGhostFurnishings', 'carryAlong',
 ])
 /** The usual light, before a day and an hour are chosen: a clear morning, from the south-east. */
 const USUAL_SUN: SunPosition = { azimuth: (125 * Math.PI) / 180, altitude: (36 * Math.PI) / 180 }
@@ -1147,6 +1158,23 @@ ${OVERLAY_MIX}`)
     })
     this.ghost.place(this.plantFrame())
     this.ghost.setYear(this.plantYear)
+  }
+
+  /**
+   * What the empty hand carries (relief/repair) follows it: plants by their
+   * rank in those given to `setPlants`, benches and figures by their element.
+   * The shadows are drawn again when `shadows` asks: it costs a second
+   * drawing of every plant.
+   */
+  carryAlong({ plants, ids, place, turn, groundAt, shadows }: CarriedAlong) {
+    for (const [layer, ranks] of [[this.plants, this.plantIndex.active], [this.draftPlants, this.plantIndex.drafts]] as const) {
+      if (!layer || !plants.length) continue
+      const own = plants.flatMap((move) => { const index = ranks.indexOf(move.index); return index < 0 ? [] : [{ ...move, index }] })
+      if (own.length) layer.moveMany(own)
+    }
+    this.furnishings?.carry(ids, place, turn, groundAt)
+    this.figures?.carry(ids, place, groundAt)
+    if (shadows) this.shadowsStale = true
   }
 
   moveGhostPlant(x: number, y: number, altitude: number, index = 0) {

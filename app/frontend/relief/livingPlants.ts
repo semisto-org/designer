@@ -177,6 +177,29 @@ export class LivingPlants {
     })
   }
 
+  /** The hand carries some plants: each keeps its model, only its place changes. */
+  moved(indices: readonly number[]) {
+    if (!this.state) return
+    const { x0, z0, zBase, exaggeration } = this.state.frame
+    const matrix = new THREE.Matrix4()
+    const touched = new Set(indices)
+    for (const i of indices) {
+      const at = i * 6
+      this.places[at] = this.plants[i].x - x0
+      this.places[at + 1] = (this.altitudes[i] - zBase) * exaggeration
+      this.places[at + 2] = this.plants[i].y - z0
+    }
+    for (const { mesh, crowd } of this.drawn.values()) {
+      if (!mesh.visible || !crowd) continue
+      crowd.forEach((i, slot) => {
+        if (!touched.has(i)) return
+        mesh.getMatrixAt(slot, matrix)
+        mesh.setMatrixAt(slot, matrix.setPosition(this.places[i * 6], this.places[i * 6 + 1], this.places[i * 6 + 2]))
+        mesh.instanceMatrix.needsUpdate = true
+      })
+    }
+  }
+
   private sizeOf(plant: ScenePlant): { height: number; spread: number } | null {
     const size = sizeAt(plant, this.state!.year - plant.start)
     if (!size) return null

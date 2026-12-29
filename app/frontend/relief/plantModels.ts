@@ -171,6 +171,9 @@ const ZERO = new THREE.Matrix4().makeScale(0, 0, 0)
 /** How much of a ghost plant shows: enough to read its size, not enough to take it for planted. */
 const GHOST_OPACITY = 0.55
 
+/** A plant that moves: its rank, where it goes (grid metres) and the ground there (real altitude). */
+export type PlantMove = { index: number; x: number; y: number; altitude: number }
+
 export class PlantLayer {
   group = new THREE.Group()
   plants: ScenePlant[]
@@ -324,18 +327,27 @@ export class PlantLayer {
   /** Every plant at its size `year` years after year 0 (fractions grow smoothly). */
   setYear(year: number) {
     this.year = year
+    this.lay(this.plants.keys())
+    this.showShapes()
+    this.tellLiving()
+  }
+
+  /** Some plants, at their size and in their place. */
+  private lay(indices: Iterable<number>) {
+    const { year } = this
     const { x0, z0, zBase, exaggeration } = this.frame
     const matrix = new THREE.Matrix4()
     const position = new THREE.Vector3()
     const scale = new THREE.Vector3()
     const turn = new THREE.Quaternion()
     const up = new THREE.Vector3(0, 1, 0)
-    this.plants.forEach((plant, index) => {
+    for (const index of indices) {
+      const plant = this.plants[index]
       const slots = this.slots[index]
       const grown = sizeAt(plant, year - plant.start)
       if (!grown) {
         for (const [shape, slot] of Object.entries(slots) as [Shape, number][]) ZERO.toArray(this.matrices.get(shape)!, slot * 16)
-        return
+        continue
       }
       const jitter = sizeJitter(plant)
       const size = { height: grown.height * jitter, spread: grown.spread * jitter }
@@ -380,20 +392,23 @@ export class PlantLayer {
           if ((season.blossom || season.fruit) && season.leaf > 0.3) set('dots', 0, shape.radius * 1.02, shape.height * tuft * 1.05)
         }
       }
-    })
-    this.showShapes()
-    this.tellLiving()
+    }
   }
 
   /** Moves plant `index` (grid metres, ground altitude in metres), as the pointer carries it. */
-  moveTo(index: number, x: number, y: number, altitude: number) {
-    const plant = this.plants[index]
-    if (!plant) return
-    plant.x = x
-    plant.y = y
-    this.altitudes[index] = altitude
-    // A new frame object: every place is read again.
-    this.place({ ...this.frame })
+  moveTo(index: number, x: number, y: number, altitude: number) { this.moveMany([{ index, x, y, altitude }]) }
+
+  /** Several at once: only those are laid again. */
+  moveMany(moves: readonly PlantMove[]) {
+    const there = moves.filter(({ index }) => this.plants[index])
+    for (const { index, x, y, altitude } of there) {
+      this.plants[index].x = x
+      this.plants[index].y = y
+      this.altitudes[index] = altitude
+    }
+    this.lay(there.map((move) => move.index))
+    this.showShapes()
+    this.living?.moved(there.map((move) => move.index))
   }
 
   /**
