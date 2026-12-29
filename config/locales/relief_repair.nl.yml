@@ -103,7 +103,7 @@ nl:
       title: "In plaats van « %{name} »"
       title_many: { one: "In plaats van deze plant", other: "In plaats van deze %{count} planten" }
       close: "Laten zoals het is"
-      none: "Je palet heeft geen andere plant. Voeg er een toe en kom dan hier terug."
+      none: "Deze plek heeft nog geen andere plant. Voeg er een toe en kom dan hier terug."
     hint:
       mouse: "Sleep om te verplaatsen. Met het bolletje met de pijl op de ring draai je."
       touch: "Sleep met je vinger om te verplaatsen. Elders beweegt je vinger het terrein."

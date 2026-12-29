@@ -2046,7 +2046,7 @@ function ReliefViewer({ map, terrain, features, variants, growingPlants, timezon
               onReset={() => { parkNiva(); controller.current?.resetView() }} onTop={() => { parkNiva(); controller.current?.topView() }}
               onWalk={() => { putToolsDown(); dropGroup(); if (walk === 'off') { parkNiva(); controller.current?.toggleWalk() } }}
               onDrive={() => { putToolsDown(); dropGroup(); if (nivaActive) leaveNiva(); else controller.current?.toggleNiva() }}
-              onGroup={canEdit ? () => { parkNiva(); askStudio({ step: 'group', ids: [], lasso: true }) } : undefined}
+              onGroup={canEdit && !handAsked ? () => { parkNiva(); askStudio({ step: 'group', ids: [], lasso: true }) } : undefined}
               onMeasure={() => { parkNiva(); askStudio({ step: 'measure' }) }}
             />
           )}

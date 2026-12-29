@@ -2,16 +2,24 @@
 import { t } from '@/lib/i18n'
 import { formatNumber, formatSurface } from '@/relief/format'
 import type { Made } from './hand.ts'
+import type { Close } from './near.ts'
 import type { Note } from './notes.ts'
 
 /** Two figures after the comma never help on the land: 3,4 m, then 18 m. */
 export const metres = (m: number) => `${formatNumber(m, m < 10 && m % 1 ? 1 : 0)} m`
+/** To the centimetre under a metre, the decimetre under ten: a round distance reads as one. */
+export const fine = (m: number) => (m < 0.995 ? `${formatNumber(Math.round(m * 100), 0)} cm` : metres(Math.round(m * 10) / 10))
 export const surface = (m2: number) => (m2 < 10 && m2 % 1 ? `${formatNumber(m2, 1)} m²` : formatSurface(m2))
 
 /** Water held, to the litre under a cubic metre, to the tenth above: the sheet's own rounding. */
 export function water(m3: number): string {
   if (m3 < 1) return t('drawing.computed.liters', { value: formatNumber(Math.round(m3 * 1000)) })
   return t('drawing.computed.cubic_meters', { value: formatNumber(m3, m3 % 1 ? 1 : 0) })
+}
+
+/** What stands too close, how far, and why it matters. */
+export function closeLine({ rule, metres: far, other }: Pick<Close, 'rule' | 'metres'> & { other: { name: string } }): string {
+  return joined(t(`relief_repair.near.${rule}`, { name: other.name, distance: fine(far) }))
 }
 
 export type Lines = { title: string; more: string[] }

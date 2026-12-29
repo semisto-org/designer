@@ -13,7 +13,7 @@ import { isBackground } from '@/relief/elements/surfaces'
 import type { FitLevel, PlantFit, PlantNeeds } from '@/relief/plantFit'
 import { inside } from '@/relief/shapeTool'
 import { dotted } from '@/relief/stroke/clear'
-import { EARTH, FITS, LEAF_LIGHT, PAPER, PENCIL, WATER } from '@/relief/stroke/colours'
+import { EARTH, LEAF_LIGHT, PAPER, PENCIL, WATER } from '@/relief/stroke/colours'
 import type { Catchment, Spot } from '@/relief/stroke/drain'
 import type { Drawings } from '@/relief/stroke/drawings'
 import type { Made } from '@/relief/stroke/hand'
@@ -22,6 +22,7 @@ import { ringAround } from '@/relief/stroke/halo'
 import { pointerKind, type Role } from '@/relief/stroke/handRules'
 import type { StrokeLand } from '@/relief/stroke/land'
 import { near, thingsOf, type Close, type Sort, type Thing } from '@/relief/stroke/near'
+import { paintCloses } from '@/relief/stroke/neighbours'
 import { levelOf, pathNote, shelterNote, waterNote, worst } from '@/relief/stroke/notes'
 import type { Paper } from '@/relief/stroke/paper'
 import { between, thinned, type PointerKind, type Px } from '@/relief/stroke/recognise'
@@ -228,6 +229,14 @@ export class RepairHand implements FreeHand {
     if (this.holding.own.some((item) => item.standing)) void this.land.read().then(() => { this.told = false; this.host.ask() })
     this.told = false
     this.tell()
+    this.host.ask()
+  }
+
+  /** The page knows more now (the names of what was just planted). */
+  refresh() {
+    if (!this.holding) return
+    this.around = null
+    this.told = false
     this.host.ask()
   }
 
@@ -894,7 +903,7 @@ export class RepairHand implements FreeHand {
     } else if (!this.settling) {
       this.paintHeld(paper, drawings, sight, holding)
     }
-    this.paintCloses(paper, sight)
+    paintCloses(paper, sight, this.closes, (p) => this.laid(p), metres)
   }
 
   /** In full, as it will lie. */
@@ -1035,18 +1044,6 @@ export class RepairHand implements FreeHand {
       if (px && (grip.is === 'corner' && line.length <= 6 || kept.every((one) => between(one.px, px) >= GRIPS_PX))) kept.push({ px, grip })
     }
     return kept
-  }
-
-  /** Two things too close: the way between them, its length, in the colour of the trouble. */
-  private paintCloses(paper: Paper, sight: Sight) {
-    for (const { tone, metres: far, from, to, rule } of this.closes) {
-      const color = tone === 'bad' ? FITS.poor : tone === 'warn' ? FITS.fair : PENCIL
-      const [a, b] = [this.laid(from), this.laid(to)]
-      if (far < 0.05 || rule.startsWith('crosses') || rule === 'overlaps') { paper.dot(a, 6.5, color); continue }
-      paper.line([a, b], { color, width: 2.6, dash: [5, 5], edge: 2.4 })
-      paper.dot(b, 3.5, color)
-      if (sight.metre(a) * far > 26) paper.aside(metres(far), { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, z: (a.z + b.z) / 2 }, b, color)
-    }
   }
 
   private paintCircle(paper: Paper, { trail, spots, caught }: Extract<Doing, { is: 'circle' }>) {

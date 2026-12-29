@@ -168,7 +168,7 @@ export function Godet({ ink, inks, pathInk, onTake, onMore, kept, onStep, onGo, 
       {!open && !said && (
         <p className="mb-1 max-w-56 -rotate-2 truncate rounded-full bg-paper/90 px-2.5 font-hand text-[1.375rem] font-semibold leading-7 text-loam-900" aria-hidden>{inkName(ink)}</p>
       )}
-      <p role="status" className={clsx(!open && said ? 'stroke-ink mb-1.5 max-w-80 text-balance rounded-2xl rounded-bl-sm bg-paper/95 px-3.5 py-1.5 font-hand text-[1.375rem] font-semibold leading-6 text-loam-900 shadow-[0_3px_10px_rgb(26_26_26/0.14)]' : 'sr-only')}>{open ? null : said}</p>
+      <p role="status" className={clsx(!open && said ? 'stroke-ink mb-1.5 max-w-72 text-balance rounded-2xl rounded-bl-sm bg-paper/95 px-3.5 py-1.5 font-hand text-[1.375rem] font-semibold leading-6 text-loam-900 shadow-[0_3px_10px_rgb(26_26_26/0.14)]' : 'sr-only')}>{open ? null : said}</p>
       <div id={GODET_ID} className="flex items-center gap-2">
         <IconButton
           label={open ? t('relief_stroke.godet.close') : `${t('relief_stroke.godet.open')} (${inkName(ink)})`}

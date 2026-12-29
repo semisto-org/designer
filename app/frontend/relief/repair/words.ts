@@ -7,18 +7,15 @@ import { eighthOf } from '@/relief/heading'
 import type { PlantFit } from '@/relief/plantFit'
 import type { Spot } from '@/relief/stroke/drain'
 import type { StrokeLand } from '@/relief/stroke/land'
-import type { Close } from '@/relief/stroke/near'
 import { aboutOf } from '@/relief/stroke/notes'
 import { heightOf } from '@/relief/stroke/shelterStroke'
-import { fit as fitReasons, joined, metres as whole, surface, type Lines } from '@/relief/stroke/words'
+import { fit as fitReasons, joined, fine as metres, surface, type Lines } from '@/relief/stroke/words'
 import type { Pose } from './pose'
 
-export { madeLines, noteLines, type Lines } from '@/relief/stroke/words'
+export { closeLine, fine as metres, madeLines, noteLines, type Lines } from '@/relief/stroke/words'
 export { surface }
 export const count = (value: number) => formatNumber(value)
 
-/** To the centimetre under a metre, the decimetre under ten: a round distance reads as one. */
-export const metres = (m: number) => (m < 0.995 ? `${formatNumber(Math.round(m * 100), 0)} cm` : whole(Math.round(m * 10) / 10))
 
 /** Under this (%), one walks on the flat: the compass says which way, not the slope. */
 const FLAT = 0.02
@@ -62,9 +59,4 @@ export function fitLines(fit: PlantFit | { level: PlantFit['level']; about: stri
     title: t(`relief.planting.fit.${fit.level}`),
     more: [...fitReasons({ about, partly: 'partly' in fit && fit.partly }), ...(light && light.key !== about ? [t(`relief.planting.fit.${light.key}`)] : [])],
   }
-}
-
-/** What stands too close, how far, and why it matters. */
-export function closeLine({ rule, metres: far, other }: Close): string {
-  return joined(t(`relief_repair.near.${rule}`, { name: other.name, distance: metres(far) }))
 }

@@ -4,6 +4,7 @@
 // moves with the pointer is drawn on the sheet over the view (paper.ts).
 
 import type { Geometry, Position } from 'geojson'
+import type { MapFeature } from '@/types'
 import { sizeAt, type ScenePlant } from '../growth.ts'
 import { onImage } from '../renderLoop.ts'
 import type { FitLevel, PlantFit } from '../plantFit.ts'
@@ -14,6 +15,8 @@ import { Drawings, type Words } from './drawings.ts'
 import { roundly } from './figures.ts'
 import { HandRules, PINCH_MS, pointerKind, type Role } from './handRules.ts'
 import type { GroundSpot, StrokeLand } from './land.ts'
+import type { Close, Thing } from './near.ts'
+import { drawnThing, Neighbours, paintCloses, plantThings } from './neighbours.ts'
 import { aboutOf, levelOf, pathNote, shelterNote, waterNote, worst, type Hint, type Note } from './notes.ts'
 import { Paper } from './paper.ts'
 import { PathStroke, PATHS, type PathInk, type PathShape } from './pathStroke.ts'
@@ -45,6 +48,10 @@ export type Sides = { left: Spot3; right: Spot3 }
 export type Made = {
   id: number
   at: Sides
+  /** All along it: its tag leaves it clear. */
+  along: Spot3[]
+  /** What it stands too close to, or cuts. */
+  closes: Close[]
   note: Exclude<Note, { kind: 'hint' | 'gathers' }>
   ink: Ink
   /** Its elements of the map: numbers of their own until the server gives them theirs (relief/keep). */
@@ -55,6 +62,8 @@ export type HandState = {
   ink: Ink | null
   drawing: boolean
   note: Note | null
+  /** What the stroke in hand comes too close to. */
+  closes: Close[]
   made: Made | null
   /** The plant whose years can be pulled. */
   budding: Focus | null
@@ -97,6 +106,12 @@ export type HandHost = {
   paper: HTMLCanvasElement
   calm: boolean
   words: Words
+  /** The name of an element, for those too close to what one draws. */
+  nameOf: (feature: MapFeature) => string
+  /** « 1,4 m ». */
+  metres: (m: number) => string
+  /** The year of the plan one is in: a tree is judged fifteen years on. */
+  today: () => number
   /** A work goes to the map: the numbers of what it made there. */
   send: (work: Work, about: Pick<Made, 'note' | 'ink'>) => number[]
 }
@@ -122,6 +137,7 @@ export class StrokeHand {
   private readonly paper: Paper
   private readonly drawings: Drawings
   private readonly rules = new HandRules()
+  private readonly neighbours: Neighbours
   private drain: DrainField | null = null
   private drainAsked = false
 
@@ -150,13 +166,13 @@ export class StrokeHand {
   private count = 0
   private ghostKey = ''
   private ghostSpots: Spot[] = []
-  private noteKey = 'null'
+  private noteKey = '[null,[]]'
   private tip: HTMLElement | null = null
   /** The corners of the building under the hand (px): its note keeps clear of them. */
   private built: Px[] | null = null
   private readonly pins = new Map<HTMLElement, (sight: Sight) => void>()
   private readonly listeners = new Set<() => void>()
-  private state: HandState = { ink: null, drawing: false, note: null, made: null, budding: null }
+  private state: HandState = { ink: null, drawing: false, note: null, closes: [], made: null, budding: null }
   private readonly leave: () => void
   /** The year of the last image: while it moves, how a spot suits is not read again (its June shade would be, each time). */
   private lastYear = NaN
@@ -170,6 +186,7 @@ export class StrokeHand {
     this.land = host.land
     this.paper = new Paper(host.paper)
     this.drawings = new Drawings(host.land)
+    this.neighbours = new Neighbours(host.land, host.nameOf)
     const { surface } = host
     surface.addEventListener('pointerdown', this.onDown, true)
     surface.addEventListener('pointerdown', this.onBubble)
@@ -688,21 +705,21 @@ export class StrokeHand {
     this.wash = gathers ? { catchment: gathers, until: null } : null
     this.keep({ laid: shape, plants: null, patch: null, at: this.sides(shape.points) }, {
       kind: shape.kind, geometry: shape.geometry, level: shape.level,
-    }, waterNote(shape, gathers))
+    }, waterNote(shape, gathers), waterThing(shape), shape.points)
   }
 
   private keepPath(stroke: PathStroke, now: number) {
     const why = stroke.refusal()
     const shape = stroke.shape()
     if (why || !shape) return this.spend(shape?.points ?? [], why ?? 'short', now)
-    this.keep({ laid: shape, plants: null, patch: null, at: this.sides(shape.points) }, { kind: shape.kind, geometry: shape.geometry }, pathNote(shape, stroke.crossing()))
+    this.keep({ laid: shape, plants: null, patch: null, at: this.sides(shape.points) }, { kind: shape.kind, geometry: shape.geometry }, pathNote(shape, stroke.crossing()), pathThing(shape), shape.points)
   }
 
   private keepShelter(stroke: ShelterStroke, now: number) {
     const why = stroke.refusal()
     const shape = stroke.shape()
     if (why || !shape) return this.spend(stroke.pencil, why ?? 'loop_shelter', now)
-    this.keep({ laid: shape, plants: null, patch: null, at: this.sides(shape.points) }, { kind: 'shelter', geometry: shape.geometry }, shelterNote(shape))
+    this.keep({ laid: shape, plants: null, patch: null, at: this.sides(shape.points) }, { kind: 'shelter', geometry: shape.geometry }, shelterNote(shape), [drawnThing('building', 'shelter', shape.points, true)], shape.points)
   }
 
   /** A stroke that makes nothing fades, and says why. */
@@ -717,13 +734,13 @@ export class StrokeHand {
     const shape = stroke.shape()
     if (shape.kind === 'patch') {
       const at = this.sides(this.drawings.up(shape.ring))
-      this.keep({ laid: null, plants: null, patch: { ink, ring: shape.ring, spots: shape.spots }, at }, { kind: 'patch', ink, geometry: shape.geometry }, this.plantNote(ink, shape))
+      this.keep({ laid: null, plants: null, patch: { ink, ring: shape.ring, spots: shape.spots }, at }, { kind: 'patch', ink, geometry: shape.geometry }, this.plantNote(ink, shape), plantThings(ink.plant, shape.spots, this.judged()), this.drawings.up(shape.ring))
       return
     }
     const levels = this.fits(ink, shape).map(levelOf)
     const at = this.sides(this.drawings.up(shape.spots))
     const note = this.plantNote(ink, shape)
-    this.keep({ laid: null, patch: null, plants: { ink, spots: shape.spots, levels }, at }, { kind: 'plants', ink, positions: shape.positions }, note)
+    this.keep({ laid: null, patch: null, plants: { ink, spots: shape.spots, levels }, at }, { kind: 'plants', ink, positions: shape.positions }, note, plantThings(ink.plant, shape.spots, this.judged()), this.drawings.up(shape.spots))
     if (shape.spots.length === 1) this.show({ plant: { ...ink.plant, ...shape.spots[0] }, spot: shape.spots[0], level: levels[0] })
   }
 
@@ -735,24 +752,32 @@ export class StrokeHand {
     return { left: points[across.indexOf(Math.min(...across))], right: points[across.indexOf(Math.max(...across))] }
   }
 
-  private keep(drawn: Pick<Wet, 'laid' | 'plants' | 'patch' | 'at'>, work: Work, note: Made['note']) {
+  private keep(drawn: Pick<Wet, 'laid' | 'plants' | 'patch' | 'at'>, work: Work, note: Made['note'], things: Thing[], along: readonly Spot3[]) {
     const id = ++this.count
     const ink = this.ink ?? WATER_INK
+    const closes = this.neighbours.closes(things, this.judged())
     const ids = this.host.send(work, { note, ink })
     this.wets.push({ ...drawn, id, ids, seen: false, fading: null })
     this.say(null)
-    this.emit({ made: { id, at: drawn.at, note, ink, ids } })
+    this.emit({ made: { id, at: drawn.at, along: sample(along, 60), closes, note, ink, ids } })
   }
 
   // ---- What it says ------------------------------------------------------------------------
 
-  private say(note: Note | null) {
-    const key = JSON.stringify(note)
+  /** The year a neighbour is judged at: fifteen years on, or the one shown when it is later. */
+  private judged(): number { return Math.max(this.land.year(), this.host.today() + 15) }
+
+  private say(note: Note | null, things: Thing[] = []) {
+    this.closes = note && things.length ? this.neighbours.closes(things, this.judged()) : []
+    const near = this.closes.map(({ rule, other, metres }) => [rule, other.id, Math.round(metres * 10)])
+    const key = JSON.stringify([note, near])
     if (key === this.noteKey) return
     this.noteKey = key
     window.clearTimeout(this.hintTimer)
-    this.emit({ note })
+    this.emit({ note, closes: this.closes })
   }
+
+  private closes: Close[] = []
 
   private hint(hint: Hint) {
     this.say({ kind: 'hint', hint })
@@ -795,6 +820,9 @@ export class StrokeHand {
     const bottom = lengthOf(styles.getPropertyValue('--card-bottom'))
     return { left: lengthOf(styles.getPropertyValue('--scene-left')), top: 12, right: clientWidth - lengthOf(styles.getPropertyValue('--scene-right')), bottom: clientHeight - bottom }
   }
+
+  /** What hangs from the land changed size: it is placed again. */
+  redraw() { this.ask() }
 
   get calm(): boolean { return this.host.calm }
 
@@ -862,7 +890,7 @@ export class StrokeHand {
   }
 
   private get showing(): boolean {
-    return this.drawing != null || this.wets.length > 0 || this.focus != null || this.wash != null || this.spent != null || (this.hover != null && this.ink != null) || !!this.free?.showing || this.sketched.length > 0 || this.trailed != null
+    return this.drawing != null || this.wets.length > 0 || this.focus != null || this.wash != null || this.spent != null || (this.hover != null && this.ink != null) || !!this.free?.showing || this.sketched.length > 0 || this.trailed != null || !!this.state.made?.closes.length
   }
 
   /** One image: what still slides, dries or fades. True while there is more to come. */
@@ -918,6 +946,8 @@ export class StrokeHand {
       this.path()
       this.shelter(sight)
       this.plants(now)
+      const closes = this.state.note ? this.closes : this.state.made?.closes
+      if (closes?.length) paintCloses(this.paper, sight, closes, (p) => this.drawings.up([p])[0], this.host.metres)
       if (this.free?.showing) this.free.paint(this.paper, this.drawings, sight, now)
     } else {
       this.paper.put()
@@ -948,7 +978,7 @@ export class StrokeHand {
     if (drawing?.path) {
       const shape = drawing.path.shape()
       if (shape) drawings.path(paper, shape)
-      this.say(shape ? pathNote(shape, null) : null)
+      this.say(shape ? pathNote(shape, null) : null, shape ? pathThing(shape) : [])
     } else if (!drawing && this.ink?.kind === 'path' && hover?.ground) {
       paper.dot(drawings.up([hover.ground])[0], 3.5, 'white')
       this.quietly()
@@ -962,7 +992,7 @@ export class StrokeHand {
       const shape = stroke.shape()
       if (!shape || stroke.round) drawings.pencil(paper, stroke.pencil, shape ? 0.55 : 1)
       this.built = shape && drawings.shelter(paper, shape, this.host.words).flatMap((p) => sight.at(p) ?? [])
-      this.say(shape ? shelterNote(shape) : null)
+      this.say(shape ? shelterNote(shape) : null, shape ? [drawnThing('building', 'shelter', shape.points, true)] : [])
     } else if (!drawing && this.ink?.kind === 'shelter' && hover?.ground) {
       const at = hover.ground
       const kept = this.hoverShelter
@@ -993,7 +1023,7 @@ export class StrokeHand {
         const at = new Sight(sight).at(drawings.up([end])[0])
         if (at) drawings.leash(paper, stroke.stroke.tip, at)
       }
-      this.say(reading === 'tap' || stroke.curling || !shape ? (stroke.flat && !stroke.down && reading === 'line' ? { kind: 'hint', hint: 'flat' } : null) : waterNote(shape, gathers))
+      this.say(reading === 'tap' || stroke.curling || !shape ? (stroke.flat && !stroke.down && reading === 'line' ? { kind: 'hint', hint: 'flat' } : null) : waterNote(shape, gathers), shape && !stroke.curling && reading !== 'tap' ? waterThing(shape) : [])
     } else if (!drawing && this.ink?.kind === 'water' && hover?.ground) {
       const under = this.waterUnder(hover.ground)
       if (!this.wash && under.catchment) drawings.wash(paper, under.catchment, 0.7)
@@ -1026,12 +1056,12 @@ export class StrokeHand {
         if (shape.spots.length > 1) drawings.row(paper, stroke.trace())
         drawings.halo(paper, ink.plant, shape.spots, year, { level: (i) => levels[i], words: this.host.words })
       }
-      this.say(this.plantNote(ink, shape))
+      this.say(this.plantNote(ink, shape), plantThings(ink.plant, shape.spots, this.judged()))
     } else if (!drawing && this.ink?.kind === 'plant' && hover?.ground && !this.nearBud(hover.px)) {
       const { ink } = this
       const fit = this.fitAt(ink, hover.ground)
       drawings.halo(paper, ink.plant, [hover.ground], year, { level: () => fit?.level ?? 'unknown', words: this.host.words })
-      if (fit) this.say(this.plantNote(ink, { kind: 'plants', spots: [hover.ground], positions: [], full: false }))
+      if (fit) this.say(this.plantNote(ink, { kind: 'plants', spots: [hover.ground], positions: [], full: false }), plantThings(ink.plant, [hover.ground], this.judged()))
     } else if (!drawing && this.ink?.kind === 'plant') {
       this.say(null)
     }
@@ -1152,6 +1182,9 @@ function swallow(event: PointerEvent) {
   event.stopImmediatePropagation()
   if (event.cancelable) event.preventDefault()
 }
+
+const waterThing = (shape: WaterShape): Thing[] => [shape.kind === 'pond' ? drawnThing('pond', 'pond', shape.points, true) : drawnThing('works', shape.kind, shape.points, false, WORKS[shape.kind].width_m)]
+const pathThing = (shape: PathShape): Thing[] => [drawnThing('path', shape.kind, shape.points, false, PATHS[shape.kind].width_m)]
 
 const isPath = (laid: Wet['laid']): laid is PathShape => laid?.kind === 'path' || laid?.kind === 'track'
 

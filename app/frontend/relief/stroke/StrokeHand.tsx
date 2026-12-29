@@ -36,7 +36,9 @@ import type { PlantInk } from './plantStroke.ts'
 import { spacingOf } from './planting.ts'
 import type { RepairHandle } from '@/relief/repair/Repair'
 import { stepOf } from './stepOf.ts'
-import { joined, madeLines, noteLines, type Lines } from './words.ts'
+import { closeLine, fine, joined, madeLines, noteLines, type Lines } from './words.ts'
+import { Warned } from './Warned.tsx'
+import type { Close } from './near.ts'
 import './stroke.css'
 
 export type StrokeHandHandle = {
@@ -114,6 +116,7 @@ export default function StrokeHandLayer(props: Props) {
     const hand = made.hand = new StrokeHand({
       land: ground, surface: surface.current, paper: paper.current, calm: reducedMotion(),
       words: { december: t('relief_stroke.halo.december'), june: t('relief_stroke.halo.june'), noon: t('relief_stroke.halo.noon') },
+      nameOf: (feature) => elementName(mapId, feature), metres: fine, today: () => latest.current.today,
       send: (work, about) => send(work, about, keeper, latest.current.project),
     })
     if (import.meta.env.MODE === 'development') Object.assign(window, { __hand: hand, __keeper: keeper })
@@ -151,7 +154,7 @@ function send(work: Work, about: Pick<Made, 'note' | 'ink'>, keeper: Keeper, pro
 function HandParts({ ref, hand, keeper, root, mapId, controller, surface, touch, active, elements, growing, growth, today, selectedId, land, onTake, onMore, onSheet, onHeld }: Props & { hand: StrokeHand; keeper: Keeper; root: HTMLElement | null }) {
   const state = useSyncExternalStore(hand.subscribe, hand.get)
   const kept = useSyncExternalStore(keeper.subscribe, keeper.get)
-  const { ink, drawing, note, made, budding } = state
+  const { ink, drawing, note, closes, made, budding } = state
   const { data } = usePlanting(mapId)
   const [recent, setRecent] = useState<string[]>([])
   // On foot or for a car: the path keeps the last one chosen.
@@ -348,6 +351,7 @@ function HandParts({ ref, hand, keeper, root, mapId, controller, surface, touch,
       {note && (
         <TipNote hand={hand} hint={note.kind === 'hint'}>
           <NoteLines lines={noteLines(note, ink?.kind === 'plant' ? ink.name : '', ink?.kind === 'plant' ? ink.spacing : 0)} />
+          <Closes closes={closes} className="text-[1.375rem] font-semibold leading-[1.45rem]" />
         </TipNote>
       )}
       {budding && buddingName && !drawing && (
@@ -421,6 +425,10 @@ function NoteLines({ lines: { title, more } }: { lines: Lines }) {
   )
 }
 
+function Closes({ closes, className }: { closes: Close[]; className: string }) {
+  return closes.flatMap((close) => (close.tone === 'far' ? [] : [<Warned key={`${close.rule} ${close.other.id}`} tone={close.tone} className={className}>{closeLine(close)}</Warned>]))
+}
+
 /** What the land answers, in handwriting beside the tip. */
 function TipNote({ hand, hint, children }: { hand: StrokeHand; hint: boolean; children: ReactNode }) {
   return (
@@ -452,12 +460,13 @@ function MadeTag({ hand, made, left, saved, offline, advice, onRest, onClose, on
 }) {
   const { title, more } = madeLines(made)
   return (
-    <Pinned hand={hand} at={made.at} gap={left ? 46 : 22} onRest={onRest} className="pointer-events-none w-76 rounded-2xl bg-paper p-3.5 pb-2 shadow-[0_8px_24px_rgb(26_26_26/0.22)] ring-1 ring-loam-200 [&_button]:pointer-events-auto">
+    <Pinned hand={hand} at={made.at} along={made.along} gap={left ? 46 : 22} onRest={onRest} className="pointer-events-none w-76 rounded-2xl bg-paper p-3.5 pb-2 shadow-[0_8px_24px_rgb(26_26_26/0.22)] ring-1 ring-loam-200 [&_button]:pointer-events-auto">
       <div className="flex items-start gap-1">
         <p className="min-w-0 flex-1 font-serif text-xl font-semibold leading-tight text-loam-900">{title}</p>
         <IconButton label={t('relief_stroke.made.close')} onClick={onClose} className="-mr-2 -mt-2 size-12!"><X /></IconButton>
       </div>
       {more.map((line) => <p key={line} className="text-sm leading-snug text-loam-800">{line}</p>)}
+      <Closes closes={made.closes} className="text-sm leading-snug" />
       {advice && <p className="mt-2 border-l-2 border-leaf-500 pl-2 text-sm leading-snug text-leaf-800">{advice}</p>}
       <div className="-mx-2 mt-1 flex flex-wrap items-center">
         {saved ? (

@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-import { ArrowLeftRight, CopyPlus, FileText, Hourglass, Layers2, Trash2, TriangleAlert, X } from 'lucide-react'
+import { ArrowLeftRight, CopyPlus, FileText, Hourglass, Layers2, Trash2, X } from 'lucide-react'
 import { useEffect, useImperativeHandle, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type Ref } from 'react'
 import { Button } from '@/components/ui/Button'
 import { IconButton } from '@/components/ui/IconButton'
@@ -9,6 +9,7 @@ import { capital } from '@/relief/keep/names'
 import { clearOf } from '@/relief/stroke/clear'
 import type { StrokeHand } from '@/relief/stroke/hand'
 import type { Px } from '@/relief/stroke/recognise'
+import { Warned } from '@/relief/stroke/Warned'
 import type { MapFeature } from '@/types'
 import { Choices } from './Choices'
 import { kindsLike } from './edits'
@@ -88,6 +89,8 @@ function Held({ mapId, hand, repair, keeper, touch, nameOf, onSheet, onPlants, o
   useEffect(() => { onState({ moving, circles }) }, [moving, circles]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => onState({ moving: false, circles: false }), []) // eslint-disable-line react-hooks/exhaustive-deps
 
+  useEffect(() => { repair.refresh() }, [repair, nameOf])
+
   const features = useMemo(() => (key ? hand.land.features().filter((one) => ids.includes(one.properties.id)) : []), [hand, key, state]) // eslint-disable-line react-hooks/exhaustive-deps
   const plants = features.length > 0 && features.every((one) => one.properties.species_id != null)
   const kinds = useMemo(() => (alone && !plants ? kindsLike(alone) : []), [alone, plants])
@@ -164,7 +167,9 @@ function Beside({ hand, repair, follows, className, children }: { hand: StrokeHa
     const node = el.current
     if (!node) return
     let was: Px | null = null
-    return hand.pin(node, (sight) => {
+    const resized = new ResizeObserver(() => hand.redraw())
+    resized.observe(node)
+    const unpin = hand.pin(node, (sight) => {
       const near = repair.near(sight)
       node.style.visibility = near ? 'visible' : 'hidden'
       if (!near) return
@@ -176,9 +181,10 @@ function Beside({ hand, repair, follows, className, children }: { hand: StrokeHa
       was = at
       node.style.transform = `translate3d(${Math.round(at.x)}px, ${Math.round(at.y)}px, 0)`
     })
+    return () => { resized.disconnect(); unpin() }
   }, [hand, repair, follows])
   return (
-    <div ref={el} className={clsx('stroke-keeps absolute left-0 top-0 z-20 rounded-2xl bg-paper/95 shadow-[0_6px_20px_rgb(26_26_26/0.2)] ring-1 ring-loam-200', follows ? 'pointer-events-none' : 'pointer-events-none [&_button]:pointer-events-auto', className)}>
+    <div ref={el} className={clsx('stroke-keeps absolute left-0 top-0 z-20 rounded-2xl shadow-[0_6px_20px_rgb(26_26_26/0.2)] ring-1 ring-loam-200', follows ? 'bg-paper/95' : 'bg-paper', follows ? 'pointer-events-none' : 'pointer-events-none [&_button]:pointer-events-auto', className)}>
       {children}
     </div>
   )
@@ -192,7 +198,7 @@ function Said({ state: { lines, warnings, beneath, moving, pulls, ids }, touch, 
       <div className="px-3.5 py-2 font-hand text-loam-900">
         <p className="text-[1.75rem] font-bold leading-7">{lines.title}</p>
         {lines.more.map((line) => <p key={line} className="text-[1.375rem] font-semibold leading-[1.45rem]">{line}</p>)}
-        {warnings.map((one) => <Warned key={one.text} tone={one.tone}><span className="text-[1.375rem] font-semibold leading-[1.45rem]">{one.text}</span></Warned>)}
+        {warnings.map((one) => <Warned key={one.text} tone={one.tone} className="text-[1.375rem] font-semibold leading-[1.45rem]">{one.text}</Warned>)}
       </div>
     )
   }
@@ -203,7 +209,7 @@ function Said({ state: { lines, warnings, beneath, moving, pulls, ids }, touch, 
         <IconButton label={t('relief_repair.held.let_go')} onClick={onClose} className="-mr-2.5 -mt-2 size-12!"><X /></IconButton>
       </div>
       {lines.more.map((line) => <p key={line} className="text-sm leading-snug text-loam-800">{capital(line)}</p>)}
-      {warnings.map((one) => <Warned key={one.text} tone={one.tone}><span className="text-sm leading-snug">{one.text}</span></Warned>)}
+      {warnings.map((one) => <Warned key={one.text} tone={one.tone} className="text-sm leading-snug">{one.text}</Warned>)}
       <Hint pulls={pulls} many={ids.length > 1} touch={touch} />
       {beneath && (
         <Button size="sm" variant="ghost" className="-mx-2.5 mt-1 min-h-12 max-w-full" onClick={onBeneath}>
@@ -211,14 +217,6 @@ function Said({ state: { lines, warnings, beneath, moving, pulls, ids }, touch, 
         </Button>
       )}
     </div>
-  )
-}
-
-function Warned({ tone, children }: { tone: 'bad' | 'warn'; children: ReactNode }) {
-  return (
-    <p className={clsx('mt-1.5 flex items-start gap-1.5', tone === 'bad' ? 'text-clay-700' : 'text-humus-800')}>
-      <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />{children}
-    </p>
   )
 }
 

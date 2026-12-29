@@ -5,10 +5,11 @@ import { Button } from '@/components/ui/Button'
 import { IconButton } from '@/components/ui/IconButton'
 import { RowButton } from '@/components/ui/RowButton'
 import { t } from '@/lib/i18n'
+import { localeTag } from '@/lib/locale'
 import { iconComponent } from '@/map/drawing/icons'
 import { usePlanting } from '@/map/plants/store'
 import { paletteNeeds } from '@/relief/paletteItem'
-import type { FitLevel } from '@/relief/plantFit'
+import type { FitLevel, PlantNeeds } from '@/relief/plantFit'
 import type { StrokeHand } from '@/relief/stroke/hand'
 import type { MapFeature } from '@/types'
 import type { ElementSpec } from '@/types/drawing'
@@ -34,7 +35,7 @@ export function Choices({ mapId, hand, features, kinds, repair, nameOf, onPlants
     <div className="p-2 pt-2.5">
       <div className="flex items-start gap-1 pl-1.5">
         <p className="min-w-0 flex-1 pt-0.5 font-serif text-xl font-semibold leading-tight text-loam-900">
-          {features.length === 1 ? t('relief_repair.swap.title', { name: nameOf(features[0]) }) : t('relief_repair.swap.title_many', { count: features.length })}
+          {features.length === 1 ? t('relief_repair.swap.title', { name: nameOf(features[0]) }).replace(/« | »/g, (mark) => mark.replace(' ', '\u00a0')) : t('relief_repair.swap.title_many', { count: features.length })}
         </p>
         <IconButton label={t('relief_repair.swap.close')} onClick={onClose} className="-mr-1 -mt-2 size-12!"><X /></IconButton>
       </div>
@@ -45,6 +46,9 @@ export function Choices({ mapId, hand, features, kinds, repair, nameOf, onPlants
   )
 }
 
+type Row = { key: string; species: number; variety: number | null; name: string; needs: PlantNeeds }
+const keyOf = (species: number, variety: number | null) => `${species}:${variety ?? ''}`
+
 const LIST = 'pointer-events-auto max-h-64 touch-pan-y overflow-y-auto overscroll-contain'
 
 function Plants({ mapId, hand, features, repair, nameOf, onPlants }: { mapId: number; hand: StrokeHand; features: MapFeature[]; repair: RepairHand; nameOf: (feature: MapFeature | undefined) => string; onPlants: () => void }) {
@@ -52,11 +56,16 @@ function Plants({ mapId, hand, features, repair, nameOf, onPlants }: { mapId: nu
   // Read once when it opens: the order must not change under the finger.
   const [strata] = useState(() => hand.land.standing(features[0].properties.id)?.plant.strata ?? null)
   const rows = useMemo(() => {
-    const now = new Set(features.map((one) => `${one.properties.species_id}:${one.properties.variety_id ?? ''}`))
-    return (data?.palette ?? [])
-      .filter((item) => (item.status ?? 'active') === 'active' && !item.newVariety && !(now.size === 1 && now.has(`${item.speciesId}:${item.varietyId ?? ''}`)))
-      .map((item) => ({ item, level: repair.wouldSuit(paletteNeeds(item)) }))
-      .sort((a, b) => Number(b.item.effectiveStrata === strata) - Number(a.item.effectiveStrata === strata) || RANK[a.level] - RANK[b.level])
+    const now = new Set(features.map((one) => keyOf(Number(one.properties.species_id), one.properties.variety_id == null ? null : Number(one.properties.variety_id))))
+    const palette: Row[] = (data?.palette ?? []).filter((item) => (item.status ?? 'active') === 'active' && !item.newVariety)
+      .map((item) => ({ key: keyOf(item.speciesId, item.varietyId), species: item.speciesId, variety: item.varietyId, name: item.name, needs: paletteNeeds(item) }))
+    // What already grows on the place, even when it was never put in the palette.
+    const known = new Set(palette.map((row) => row.species))
+    const placed: Row[] = Object.values(data?.species ?? {}).filter(({ id }) => !known.has(id))
+      .map((one) => ({ key: keyOf(one.id, null), species: one.id, variety: null, name: one.commonName ?? one.latinName, needs: { exposures: one.exposures ?? [], soilMoisture: one.soilMoisture ?? [], strata: one.strata } }))
+    return [...palette, ...placed].filter(({ key }) => !(now.size === 1 && now.has(key)))
+      .map((row) => ({ ...row, level: repair.wouldSuit(row.needs) }))
+      .sort((a, b) => Number(b.needs.strata === strata) - Number(a.needs.strata === strata) || RANK[a.level] - RANK[b.level] || a.name.localeCompare(b.name, localeTag()))
   }, [data, features, repair, strata])
   if (!rows.length) {
     return (
@@ -68,18 +77,18 @@ function Plants({ mapId, hand, features, repair, nameOf, onPlants }: { mapId: nu
   }
   return (
     <ul className={LIST}>
-      {rows.map(({ item, level }) => (
-        <li key={item.id}>
+      {rows.map(({ key, name, species, variety, level }) => (
+        <li key={key}>
           <RowButton
             className="min-h-12 items-center! px-2 py-1.5"
             onClick={() => repair.change(
-              features.length === 1 ? t('relief_repair.did.swapped', { name: nameOf(features[0]), other: item.name }) : t('relief_repair.did.swapped_many', { count: features.length, other: item.name }),
-              swapped(features, item.speciesId, item.varietyId),
+              features.length === 1 ? t('relief_repair.did.swapped', { name: nameOf(features[0]), other: name }) : t('relief_repair.did.swapped_many', { count: features.length, other: name }),
+              swapped(features, species, variety),
             )}
           >
             <span className={clsx('size-3 shrink-0 rounded-full', DOTS[level])} aria-hidden />
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-base font-medium text-loam-900">{item.name}</span>
+              <span className="block truncate text-base font-medium text-loam-900">{name}</span>
               <span className="block truncate text-sm text-loam-700">{t(`relief.planting.fit.${level}`)}</span>
             </span>
           </RowButton>
