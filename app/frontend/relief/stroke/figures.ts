@@ -1,8 +1,8 @@
 // What the stroke says of itself while it is drawn: the very figures its
 // sheet will give afterwards. Measured on the geometry about to be saved
 // (map/editor/measure.ts), with the formulas of map/drawing/computed.ts and
-// MapFeature::WaterCapacity. The sheet measures on turf's sphere, as here; the
-// server on the ellipsoid, a fifth of a percent apart.
+// MapFeature::WaterCapacity. Lengths are the server's, on the ellipsoid;
+// surfaces are turf's, on its sphere, a fifth of a percent apart.
 // Tested in test/frontend/relief.
 
 import type { Geometry } from 'geojson'

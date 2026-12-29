@@ -41,6 +41,7 @@ import {
 import { isRounded, roundedGeometry, roundingLevel } from '../map/zones/zones.ts'
 import { aspectColor, groundPreviews } from './panel/previews.ts'
 import type { StrokeLand } from './stroke/land.ts'
+import { distance as tapeBetween } from './fieldDay/geodesy.ts'
 import { WaterTool, type WaterSketch, type WaterToolKind, type WaterTrace } from './waterTool.ts'
 import type { CameraMode, ReliefScene, SceneGuest, WalkKey } from './scene.ts'
 import type { FlyKey } from './flyKeys.ts'
@@ -2520,9 +2521,19 @@ export class ReliefController {
       canUndo: drawing ? tool.points.length > 0 : tool.canUndo,
       canFinish: drawing ? tool.ready : true,
       canRemove: !drawing && !tool.whole && tool.picked != null && tool.points.length > (tool.shape === 'polygon' ? 3 : 2),
-      ...measured(tool.shape, drawn),
-      ground: tool.shape === 'linestring' ? groundMeasure(drawn, Math.max(0.5, this.cell), (p) => this.heightAt(p)) : null,
+      ...this.measuredLine(tool.shape, drawn),
     }
+  }
+
+  /** A line's length is a tape's, on the ellipsoid as PostGIS and the stakes have it: the grid's metres are a hair off. */
+  private measuredLine(shape: ShapeKind, drawn: XY[]): ShapeMeasure & Pick<ShapeState, 'ground'> {
+    const measure = measured(shape, drawn)
+    if (shape !== 'linestring') return { ...measure, ground: null }
+    const ground = groundMeasure(drawn, Math.max(0.5, this.cell), (p) => this.heightAt(p))
+    if (!measure.lengthM) return { ...measure, ground }
+    const positions = drawn.map((p) => toLngLat(this.meta, p))
+    const lengthM = positions.slice(1).reduce((sum, p, i) => sum + tapeBetween(positions[i], p), 0)
+    return { ...measure, lengthM, ground: ground && { ...ground, alongM: (ground.alongM * lengthM) / measure.lengthM } }
   }
 
   /** The altitude of the ground at a point in grid metres. */
