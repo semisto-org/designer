@@ -1,0 +1,3 @@
+fr:
+  arrangements:
+    too_many: "Un geste sur le terrain touche %{count} éléments au plus."

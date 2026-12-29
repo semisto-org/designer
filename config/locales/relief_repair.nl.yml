@@ -1,0 +1,3 @@
+nl:
+  arrangements:
+    too_many: "Eén gebaar op het terrein raakt hoogstens %{count} elementen."

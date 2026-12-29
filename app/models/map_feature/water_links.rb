@@ -5,8 +5,12 @@
 # a pond, a roof, a paddock… snaps to it, and the inspector lets them change
 # it. A swale or a ditch takes water anywhere along it (`receives: true` in
 # the library): a pipe can end on it, or a ditch start from it, but a tank or
-# a pond drawn as close wins the snap. Reshaping the line reads its ends again, unless the same save names
-# them; a blank value says « connected to nothing ».
+# a pond drawn as close wins the snap. Reshaping the line reads its ends again,
+# unless the same save names them; an end that did not move keeps its element,
+# and so does a whole line carried along with it (`keep_links`, Arrangement).
+# A line never leaves and reaches the same element: a gutter drawn from a roof
+# to the tank against its wall ends at the tank, or at nothing yet, not at the
+# roof it came from. A blank value says « connected to nothing ».
 #
 # WaterLinks::Report turns a link into the drop between its ends (a tank's
 # height above ground plus the slope), hence the pressure at the outlet.
@@ -23,6 +27,9 @@ module MapFeature::WaterLinks
   LINE_GEOMETRIES = %w[ST_LineString ST_MultiLineString].freeze
 
   included do
+    # Not stored: the save says itself what the ends are tied to.
+    attribute :keep_links, :boolean, default: false
+
     before_validation :snap_water_link_ends
     validate :water_link_ends_on_map
   end
@@ -79,11 +86,21 @@ module MapFeature::WaterLinks
         named = new_record? ? properties.key?(key) : before[key] != properties[key]
         if named
           properties.delete(key) if properties[key].blank?
-        elsif reshaped
-          found = self.class.water_link_endpoints(map, near: water_link_point(key), within: SNAP_M, except: id).pick(:id)
+        elsif reshaped && !keep_links && !(properties[key].present? && end_unmoved?(key))
+          found = self.class.water_link_endpoints(map, near: water_link_point(key), within: SNAP_M, except: [ id, other_end_id(key) ].compact).pick(:id)
           found ? properties[key] = found : properties.delete(key)
         end
       end
+    end
+
+    # What the line leaves, for where it goes; for where it leaves, what it was said to reach.
+    def other_end_id(key) = water_link_end((ENDS.keys - [ key ]).first)
+
+    def end_unmoved?(key)
+      was = geometry_in_database
+      return false unless was.respond_to?(:start_point)
+      was = was.public_send(ENDS.fetch(key))
+      [ was.x, was.y ] == water_link_point(key)
     end
 
     # Only an end named or changed by this save is checked: one whose

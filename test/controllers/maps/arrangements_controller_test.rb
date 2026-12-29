@@ -1,0 +1,173 @@
+require "test_helper"
+require_relative "../../test_helpers/billing_test_helper"
+
+# A gesture on the land of the 3D view: several elements in one request, all of it or none.
+class Maps::ArrangementsControllerTest < ActionDispatch::IntegrationTest
+  include ActionCable::TestHelper
+  include BillingTestHelper
+
+  setup do
+    sign_in_as users(:michael)
+    @map = maps(:ahinvaux)
+    @apple = plant_species(:apple)
+    @pond = @map.features.create!(layer: "water", kind: "pond", geometry: ring(4.9050, 50.4400), properties: { "depth_m" => 1.2 })
+    @ditch = @map.features.create!(layer: "water", kind: "ditch", geometry: line([ 4.9050, 50.4400 ], [ 4.9060, 50.4400 ]))
+    @tree = @map.features.create!(layer: "plants", kind: "plant", geometry: point(4.9052, 50.4402), properties: { "species_id" => @apple.id })
+  end
+
+  test "moves several elements at once, a followed line keeping what it is tied to" do
+    assert_equal @pond.id, @ditch.reload.properties["from_id"]
+    assert_broadcasts(MapFeaturesChannel.broadcasting_for(@map), 2) do
+      arrange [
+        save(@pond, geometry: ring(4.9040, 50.4400)),
+        # Its end is carried with the pond, a little outside of it: still its overflow.
+        save(@ditch, geometry: line([ 4.9041, 50.4405 ], [ 4.9060, 50.4400 ])).merge(keep_links: true)
+      ]
+    end
+    assert_response :success
+    assert_equal [ @pond.id, @ditch.id ], response.parsed_body["features"].pluck("id")
+    assert_equal @pond.id, @ditch.reload.properties["from_id"]
+    assert_equal users(:michael), @pond.reload.updated_by
+    assert_in_delta 4.9040, @pond.geometry.exterior_ring.points.first.x, 1e-3
+  end
+
+  test "taken back, geometry and properties are exactly what they were" do
+    before = [ @pond, @ditch, @tree ].map { fingerprint(_1) }
+    states = [ @pond, @ditch, @tree ].map { |f| { geometry: f.geometry_geojson, properties: f.reload.properties, tags: f.tags } }
+    arrange [ save(@pond, geometry: ring(4.9042, 50.4401)), save(@ditch, geometry: line([ 4.90, 50.43 ], [ 4.901, 50.43 ])), save(@tree, geometry: point(4.9, 50.43), properties: { species_id: @apple.id, note: "x" }) ]
+    assert_response :success
+    assert_not_equal before, [ @pond, @ditch, @tree ].map { fingerprint(_1) }
+
+    arrange([ @pond, @ditch, @tree ].zip(states).map { |f, state| save(f.reload, **state).merge(keep_links: true) }, token: "back")
+    assert_response :success
+    assert_equal before, [ @pond, @ditch, @tree ].map { fingerprint(_1) }
+  end
+
+  test "an element someone changed since stops the whole gesture, and says who" do
+    version = @pond.lock_version
+    @pond.update!(name: "La mare d'Alice", updated_by: users(:alice))
+    arrange [ save(@tree, geometry: point(4.9, 50.43)), { op: "save", id: @pond.id, lock_version: version, feature: { geometry: ring(4.9, 50.43) } } ]
+    assert_response :conflict
+    conflict = response.parsed_body["conflicts"].sole
+    assert_equal [ @pond.id, "changed", users(:alice).name, false ], conflict.values_at("id", "reason", "by", "own")
+    assert_equal "La mare d'Alice", conflict.dig("feature", "properties", "name")
+    assert_in_delta 4.9052, @tree.reload.geometry.x, 1e-9
+    assert_not IdempotentRequest.exists?(user: users(:michael))
+
+    # Without a version, the person has decided: theirs goes through.
+    arrange [ { op: "save", id: @pond.id, feature: { geometry: ring(4.9, 50.43) } } ], token: "sure"
+    assert_response :success
+    assert_equal "La mare d'Alice", @pond.reload.name
+  end
+
+  test "an element gone meanwhile is said gone; one already deleted needs no deleting" do
+    @pond.trash!(by: users(:alice))
+    arrange [ save(@pond, geometry: ring(4.9, 50.43)) ]
+    assert_response :conflict
+    assert_equal [ "gone", nil, users(:alice).name ], response.parsed_body["conflicts"].sole.values_at("reason", "feature", "by")
+
+    arrange [ { op: "trash", id: @pond.id }, { op: "trash", id: @tree.id, lock_version: @tree.lock_version } ], token: "delete"
+    assert_response :success
+    assert_equal [ @pond.id, @tree.id ], response.parsed_body["removed"]
+    assert_predicate @tree.reload, :trashed? if MapFeature.trashed.exists?(@tree.id)
+  end
+
+  test "deleted together and brought back together, with their numbers" do
+    ids = [ @pond.id, @ditch.id, @tree.id ]
+    before = MapFeature.find(ids).map { fingerprint(_1) }
+    arrange ids.map { |id| { op: "trash", id: } }
+    assert_equal 0, MapFeature.where(id: ids).count
+    arrange ids.map { |id| { op: "restore", id: } }, token: "back"
+    assert_response :success
+    assert_equal before, MapFeature.find(ids).map { fingerprint(_1) }
+  end
+
+  test "a copy brings the composition of its patch, and is named in the answer" do
+    patch = @map.features.create!(layer: "plants", kind: "patch", geometry: ring(4.9055, 50.4405))
+    patch.patch_items.create!(species: @apple, density: 0.5)
+    arrange [ { op: "create", key: "a", copy_of: patch.id, feature: { layer: "plants", kind: "patch", geometry: ring(4.9065, 50.4405) } } ]
+    assert_response :success
+    copy = MapFeature.find(response.parsed_body.dig("keys", "a"))
+    assert_equal [ [ @apple.id, 0.5 ] ], copy.patch_items.map { [ _1.species_id, _1.density.to_f ] }
+    assert_equal users(:michael), copy.created_by
+
+    arrange [ { op: "create", key: "b", items: [ { species_id: @apple.id, density: 1 } ], feature: { layer: "plants", kind: "patch", geometry: ring(4.9075, 50.4405) } } ], token: "own"
+    assert_equal 1, MapFeature.find(response.parsed_body.dig("keys", "b")).patch_items.count
+  end
+
+  test "sent again after a lost answer, it is done once" do
+    copy = [ { op: "create", key: "a", feature: { layer: "structures", kind: "bench", geometry: point(4.906, 50.44) } }, { op: "trash", id: @tree.id } ]
+    arrange copy
+    first = response.parsed_body
+    assert_no_difference(-> { MapFeature.unscoped.count }) { arrange copy }
+    assert_response :success
+    assert_equal first["keys"], response.parsed_body["keys"]
+    assert_equal [ @tree.id ], response.parsed_body["removed"]
+  end
+
+  test "one element refused, nothing is saved" do
+    arrange [ save(@pond, geometry: ring(4.9, 50.43)), save(@tree, geometry: point(4.9, 50.43), properties: { species_id: 0 }) ]
+    assert_response :unprocessable_entity
+    assert_predicate response.parsed_body["message"], :present?
+    assert_in_delta 4.9050, @pond.reload.geometry.exterior_ring.points.first.x, 1e-3
+  end
+
+  test "an element of another map is not there, whoever asks" do
+    other = Map.create!(name: "Ailleurs", owner: users(:michael), region: regions(:wallonia))
+    pond = other.features.create!(layer: "water", kind: "pond", geometry: ring(4.9, 50.43), name: "Secret")
+    [ save(pond, geometry: ring(4.91, 50.43)), { op: "trash", id: pond.id }, { op: "restore", id: pond.id } ].each_with_index do |change, i|
+      arrange [ change ], token: "t#{i}"
+      assert_response :conflict
+      assert_not_includes response.body, "Secret"
+    end
+    assert_in_delta 4.9, pond.reload.geometry.exterior_ring.points.first.x, 1e-3
+  end
+
+  test "a viewer, a stranger, an archived map or a plan over its limit arranges nothing" do
+    move = [ save(@tree, geometry: point(4.9, 50.43)) ]
+    @map.archive!
+    arrange move
+    assert_response :forbidden
+    @map.update!(archived_at: nil)
+    Map.create!(name: "Plus ancienne", owner: users(:michael), region: regions(:wallonia), created_at: 1.year.ago)
+    with_billing { arrange move }
+    assert_response :forbidden
+    sign_in_as map_memberships(:ahinvaux_viewer).user
+    arrange move
+    assert_response :forbidden
+    sign_in_as User.create!(name: "Passant", email_address: "passant@example.org")
+    arrange move
+    assert_response :not_found
+    assert_in_delta 4.9052, @tree.reload.geometry.x, 1e-9
+  end
+
+  test "nothing to do, too much, or no known gesture is refused" do
+    arrange []
+    assert_response :bad_request
+    arrange [ { op: "erase", id: @tree.id } ]
+    assert_response :bad_request
+    arrange Array.new(Arrangement::LIMIT + 1) { { op: "trash", id: @tree.id } }
+    assert_response :unprocessable_entity
+    assert_includes response.parsed_body["message"], Arrangement::LIMIT.to_s
+  end
+
+  private
+    def arrange(changes, token: "gesture")
+      post map_arrangement_path(@map), params: { arrangement: { token:, changes: } }, as: :json
+    end
+
+    def save(feature, **columns) = { op: "save", id: feature.id, lock_version: feature.reload.lock_version, feature: columns }
+
+    # What the database holds, to the last bit.
+    def fingerprint(feature)
+      MapFeature.unscoped.where(id: feature.id).pick(Arel.sql("md5(ST_AsEWKB(geometry)::text || properties::text || coalesce(name, '') || tags::text || kind || layer || status)"))
+    end
+
+    def point(lng, lat) = { type: "Point", coordinates: [ lng, lat ] }
+    def line(*points) = { type: "LineString", coordinates: points }
+
+    def ring(lng, lat)
+      d = 0.0001
+      { type: "Polygon", coordinates: [ [ [ lng - d, lat - d ], [ lng + d, lat - d ], [ lng + d, lat + d ], [ lng - d, lat + d ], [ lng - d, lat - d ] ] ] }
+    end
+end

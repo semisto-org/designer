@@ -28,6 +28,8 @@ Rails.application.routes.draw do
       resource :plant_row, only: %i[create destroy] do
         post :restore
       end
+      # Several elements arranged by one gesture in the 3D view: all of it or none.
+      resource :arrangement, only: :create
     end
   end
 
