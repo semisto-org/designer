@@ -1,0 +1,87 @@
+# « Deze zaterdag »: from the plan to the ground (FieldDay, relief/fieldDay).
+nl:
+  field_day:
+    fixed:
+      corner: "%{side}hoek van ‘%{name}’"
+      wall_end: "%{side}einde van ‘%{name}’"
+      among: "%{name}, %{side}kant"
+      sides:
+        north: "noord"
+        north_east: "noordoost"
+        east: "oost"
+        south_east: "zuidoost"
+        south: "zuid"
+        south_west: "zuidwest"
+        west: "west"
+        north_west: "noordwest"
+    staking:
+      several: "%{name} en de volgende (%{count})"
+    errors:
+      not_found: "Dit element staat niet meer op de kaart."
+      not_stakeable: "Voor dit element zet je geen piketten: het staat al op het terrein, of het plan ervan blijft in de kaart."
+      one_at_a_time: "Eén lijn tegelijk: kies de wadi, het pad of de schuilplaats die je gaat uitzetten."
+      no_doubt: "Deze vraag wordt hier niet meer gesteld."
+    season:
+      winter: "De grond is te nat om te graven en de bomen slapen. Dit is het moment om piketten te zetten, naar het water te kijken en planten met blote wortel te planten als het niet vriest."
+      early_spring: "De sappen stijgen weer: de laatste dagen voor blote wortels. De grond plakt nog, de schop kan wachten."
+      late_spring: "Alles groeit. We zaaien, mulchen, geven de jonge planten water en laten de nesten in de hagen met rust."
+      summer: "De grond droogt op en begint te dragen. We bereiden het graafwerk van de nazomer voor; nu planten geeft dorst."
+      autumn: "De grond is droog en houdt goed onder de schop: dit is het seizoen om te graven, voor de grote regens."
+      late_autumn: "De bladeren vallen en de sappen dalen: het seizoen van de blote wortels begint."
+    first:
+      its_day: "het juiste seizoen"
+      stake: "Graven doe je niet voor %{month}. De piketten kun je nu al zetten: je ziet de lijn in het echt, en de regen zegt je of ze klopt."
+      dig: "De grond is droog en houdt goed: dit is het moment. Eerst de piketten, dan de schop."
+      build: "Niets houdt je tegen. Teken de plaats af op de grond, leef er een week mee en bouw dan."
+      plant: "Dit is het seizoen, tot in %{month}, en vlak ernaast wordt niets gegraven. Een gat, de plant, mulch, een emmer water."
+    text:
+      intro: "%{count} piketten, ongeveer om de %{spacing} m."
+      fixed: "A: %{a}. B: %{b}. Van A naar B: %{metres}."
+      level: "hoogte %{level}"
+      tolerance: "Hoogtes gelezen op het reliëf, juist tot op %{cm} cm: na te meten met de A-waterpas of de waterslang."
+    task:
+      stake: "De %{count} piketten zetten: %{work}"
+      doubt: "%{title} (%{work})"
+      see: "Gaan kijken: %{work}"
+    doubts:
+      fixed:
+        title: "Je twee vaste punten"
+        body: "Meet van A (%{a}) naar B (%{b}): de kaart zegt %{between}. Wijkt je meetlint meer dan 20 cm af, dan staat een van de twee verkeerd op de kaart. Zet dat eerst recht."
+        moment: "Bij aankomst, voor het eerste piket."
+      level:
+        title: "De hoogte, op de centimeter"
+        body:
+          level_line: "Het reliëf klopt tot op %{cm} cm. Op deze lijn ziet het %{drop} cm tussen het hoogste en het laagste piket. Water vertrekt al bij 2 cm. Ga met de A-waterpas of de waterslang van piket naar piket."
+          ditch: "Het reliëf klopt tot op %{cm} cm. Een greppel daalt overal, zonder kuil of bult: controleer van piket tot piket met de A-waterpas of de waterslang."
+          rim: "Het reliëf klopt tot op %{cm} cm. De rand ligt overal even hoog, behalve waar het water eruit gaat: ga rond met de waterslang, het laagste piket wordt de uitgang."
+        moment: "Een dag zonder wind, met zijn tweeën."
+      soil:
+        title: "Wat je bodem drinkt"
+        body:
+          drinks: "Geen kaart weet dat voor dit hoekje. Maak midden op de lijn een gat van een spade diep, vul het met water, laat het drinken, vul opnieuw en tel hoeveel centimeter er in een uur verdwijnt."
+          holds: "Geen kaart weet dat voor dit hoekje. Maak op het laagste punt een gat van 60 cm en rol wat grond tot een worstje: blijft het heel, dan zit er klei in. Kom de volgende dag kijken of het water vanzelf gestegen is."
+        moment:
+          now: "Deze zaterdag: de grond is op zijn natst en liegt niet."
+          later: "Van december tot maart, als de grond op zijn natst is."
+      water_path:
+        title: "Waar het water echt loopt"
+        body: "Het reliëf volgt de helling. Het ziet geen drains, geen karrensporen en geen mollengangen. Ga hier in de regen staan: kijk waar het water vandaan komt en waar het weer vertrekt."
+        moment: "Bij de volgende stortbui, tien minuten onder de paraplu."
+      cables:
+        title: "Wat er onder de grond ligt"
+        body: "Water, gas, elektriciteit, oude drains: de kaart kent ze niet allemaal. Vraag de plannen van de leidingen op voor je graaft, en zoek rondom je naar een meter, een plaatje of een putdeksel."
+        moment: "Drie weken voor de schop."
+      sun:
+        title: "De zon van december"
+        body: "Ga om twaalf uur in het midden staan en zoek de zon: zit ze achter een boom of een dak? Zet tien stappen opzij en vergelijk."
+        moment:
+          now: "Deze zaterdag om twaalf uur, als het helder is: de zon staat bijna op haar laagst."
+          later: "Rond 21 december, om twaalf uur, op een heldere dag."
+      walk:
+        title: "Het pad dat je voeten kiezen"
+        body: "Stap van piket naar piket met een geladen kruiwagen, in beide richtingen. Waar je de bocht afsnijdt, wil het pad ergens anders lopen."
+        moment: "Zodra de piketten staan."
+      crown:
+        title: "Ieders plaats, in het echt"
+        body: "Ga bij een piket staan en kijk naar het volgende: stel je de takken voor die elkaar raken. Kijk omhoog: hangt er al een kruin boven je?"
+        moment: "Als de piketten staan, voor je de gaten maakt."

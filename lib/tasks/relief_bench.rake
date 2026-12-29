@@ -53,6 +53,8 @@ namespace :relief do
         terrain = map.create_terrain!
         Relief::TerrainImport.new(terrain, provider: land).call
         abort "The terrain of « #{name} » is not ready: #{terrain.reload.error}" unless terrain.reload.ready?
+        # As a LiDAR survey would state it (Relief::Tolerance).
+        terrain.update!(metadata: terrain.metadata.merge("tolerance" => { "tolerance_m" => 0.10 }))
         map
       end
       garden.memberships.create!(user: editor, role: "editor")

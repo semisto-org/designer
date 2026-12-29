@@ -1,0 +1,87 @@
+# « Ce samedi »: from the plan to the ground (FieldDay, relief/fieldDay).
+fr:
+  field_day:
+    fixed:
+      corner: "coin %{side} de « %{name} »"
+      wall_end: "bout %{side} de « %{name} »"
+      among: "%{name}, côté %{side}"
+      sides:
+        north: "nord"
+        north_east: "nord-est"
+        east: "est"
+        south_east: "sud-est"
+        south: "sud"
+        south_west: "sud-ouest"
+        west: "ouest"
+        north_west: "nord-ouest"
+    staking:
+      several: "%{name} et les suivants (%{count})"
+    errors:
+      not_found: "Cet élément n'est plus sur la carte."
+      not_stakeable: "On ne plante pas de piquets pour cet élément : il est déjà sur le terrain, ou son plan reste dans la carte."
+      one_at_a_time: "Une ligne à la fois : choisis la baissière, le chemin ou l'abri que tu vas piqueter."
+      no_doubt: "Cette question n'est plus posée ici."
+    season:
+      winter: "La terre est trop mouillée pour creuser, et les arbres dorment. C'est le moment de planter des piquets, de regarder l'eau, et de mettre en terre les racines nues quand il ne gèle pas."
+      early_spring: "La sève remonte : ce sont les derniers jours pour les racines nues. La terre colle encore, la pelle attendra."
+      late_spring: "Tout pousse. On sème, on paille, on arrose les jeunes plants, et on laisse les nids tranquilles dans les haies."
+      summer: "La terre sèche et commence à porter. On prépare le chantier de la fin de l'été ; planter maintenant donnerait soif."
+      autumn: "La terre est sèche et tient sous la pelle : c'est la saison pour creuser, avant les grandes pluies."
+      late_autumn: "Les feuilles tombent et la sève descend : la saison des racines nues commence."
+    first:
+      its_day: "la bonne saison"
+      stake: "On ne creuse pas avant %{month}. Ses piquets, tu peux les planter maintenant : tu verras la ligne en vrai, et la pluie te dira si elle est juste."
+      dig: "La terre est sèche et tient bien : c'est son moment. Les piquets d'abord, la pelle ensuite."
+      build: "Rien ne l'empêche. Marque sa place au sol, vis une semaine avec, puis construis."
+      plant: "C'est la saison, jusqu'en %{month}, et rien ne sera creusé à côté. Un trou, le plant, du paillage, un seau d'eau."
+    text:
+      intro: "%{count} piquets, tous les %{spacing} m environ."
+      fixed: "A : %{a}. B : %{b}. De A à B : %{metres}."
+      level: "niveau %{level}"
+      tolerance: "Niveaux lus sur le relief, sûrs à %{cm} cm près : à vérifier au niveau en A ou au tuyau à eau."
+    task:
+      stake: "Planter les %{count} piquets : %{work}"
+      doubt: "%{title} (%{work})"
+      see: "Aller voir : %{work}"
+    doubts:
+      fixed:
+        title: "Tes deux points fixes"
+        body: "Mesure de A (%{a}) à B (%{b}) : la carte dit %{between}. Si ton ruban s'en écarte de plus de 20 cm, l'un des deux est mal posé sur la carte. Corrige-le avant de compter dessus."
+        moment: "En arrivant, avant le premier piquet."
+      level:
+        title: "Le niveau, au centimètre"
+        body:
+          level_line: "Le relief est sûr à %{cm} cm près. Sur cette ligne, il voit %{drop} cm entre le piquet le plus haut et le plus bas. L'eau, elle, part dès 2 cm. Passe le niveau en A ou le tuyau à eau d'un piquet au suivant."
+          ditch: "Le relief est sûr à %{cm} cm près. Un fossé descend tout du long, sans creux ni bosse : vérifie d'un piquet au suivant, au niveau en A ou au tuyau à eau."
+          rim: "Le relief est sûr à %{cm} cm près. Le bord est de niveau partout, sauf là où l'eau sortira : fais le tour au tuyau à eau, le piquet le plus bas sera la sortie."
+        moment: "Un jour sans vent, à deux."
+      soil:
+        title: "Ce que ton sol boit"
+        body:
+          drinks: "Aucune carte ne le sait pour ce coin-ci. Au milieu de la ligne, fais un trou d'une bêche, remplis-le d'eau, laisse boire, remplis encore, et compte les centimètres perdus en une heure."
+          holds: "Aucune carte ne le sait pour ce coin-ci. Fais un trou de 60 cm au plus bas et roule un peu de terre en boudin : s'il tient, il y a de l'argile. Reviens le lendemain voir si l'eau est montée toute seule."
+        moment:
+          now: "Ce samedi : la terre est au plus mouillé, elle ne ment pas."
+          later: "De décembre à mars, quand la terre est au plus mouillé."
+      water_path:
+        title: "Par où l'eau passe vraiment"
+        body: "Le relief suit la pente. Il ne voit ni les drains, ni les ornières, ni les galeries de taupes. Va te tenir ici sous la pluie : regarde d'où l'eau arrive et par où elle repart."
+        moment: "À la prochaine grosse averse, dix minutes sous le parapluie."
+      cables:
+        title: "Ce qui passe sous la terre"
+        body: "Eau, gaz, électricité, vieux drains : la carte ne les connait pas tous. Demande les plans des conduites avant de creuser, et cherche autour de toi un compteur, une plaque, un regard."
+        moment: "Trois semaines avant la pelle."
+      sun:
+        title: "Le soleil de décembre"
+        body: "Tiens-toi au milieu à midi et cherche le soleil : un arbre ou un toit le cache-t-il ? Fais dix pas de côté et compare."
+        moment:
+          now: "Ce samedi à midi, s'il fait clair : le soleil est presque au plus bas de l'année."
+          later: "Autour du 21 décembre, à midi, un jour clair."
+      walk:
+        title: "Le chemin que tes pieds choisissent"
+        body: "Marche d'un piquet à l'autre avec une brouette chargée, dans les deux sens. Là où tu coupes le virage, le chemin veut passer ailleurs."
+        moment: "Dès que les piquets sont en place."
+      crown:
+        title: "La place de chacun, en vrai"
+        body: "Tiens-toi à un piquet et regarde le suivant : imagine les branches qui se rejoignent. Lève la tête : y a-t-il déjà une couronne au-dessus ?"
+        moment: "Les piquets en place, avant de faire les trous."

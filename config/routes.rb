@@ -1022,6 +1022,12 @@ Rails.application.routes.draw do
       end
     end
   end
+  # From the plan to the ground (« Ce samedi »): what to do first, and the
+  # stakes of a work with their notebook page.
+  resources :maps, only: [] do
+    resource :field_day, only: %i[show create], controller: "maps/field_days", defaults: { format: :json }
+    resource :staking, only: %i[show create], controller: "maps/stakings"
+  end
   # --- end implementation ---
 
   # --- presentations ---
