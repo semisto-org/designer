@@ -50,7 +50,7 @@ export function Thanks({ species: s, contributors: c, correction }: { species: S
           {s.photo && photographer && (
             <Someone
               picture={<img src={s.photo.cardUrl} alt="" className="h-20 w-20 rounded-full object-cover sm:h-24 sm:w-24" />}
-              name={photographer} did={[t('plant_page.thanks.photographed')]}
+              name={photographer} did={[t(s.photo.source === 'inaturalist' ? 'plant_page.thanks.photographed_inaturalist' : 'plant_page.thanks.photographed')]}
             />
           )}
         </ul>

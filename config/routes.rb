@@ -406,15 +406,24 @@ Rails.application.routes.draw do
   get "maps/:map_id/ai_journal", to: "maps/ai_journals#show", as: :map_ai_journal
   # --- end billing-site ---
   # --- plants ---
-  # Before /plants/:id. The species people propose, for catalogue reviewers.
+  # Before /plants/:id. The plants waiting to join the shared catalogue, for
+  # its reviewers: the stock, one's lot, and a sheet next to its sources.
+  get "plants/review/stock", to: "catalogue_reviews/stocks#show", as: :catalogue_reviews_stock
+  post "plants/review/stock/check", to: "catalogue_reviews/stocks#check", as: :check_catalogue_reviews_stock
+  post "plants/review/stock/accept_ready", to: "catalogue_reviews/stocks#accept_ready", as: :accept_ready_catalogue_reviews_stock
+  resource :catalogue_reviews_lot, path: "plants/review/lot", only: %i[create destroy], controller: "catalogue_reviews/lots"
   resources :catalogue_reviews, path: "plants/review", only: %i[index update] do
-    post :check, on: :collection
-    post :accept_ready, on: :collection
     member do
-      post :merge
+      post :publish
       post :reject
-      post :gbif
-      post :check
+      post :reopen
+      post :ask
+      post :answer
+      post :gbif, to: "catalogue_reviews/sources#gbif"
+      post :check, to: "catalogue_reviews/sources#check"
+      get :page, to: "catalogue_reviews/sources#page"
+      get :photos, to: "catalogue_reviews/sources#photos"
+      get :compare, to: "catalogue_reviews/sources#compare"
     end
   end
   # Corrections suggested for a species of the catalogue (« Suggérer une

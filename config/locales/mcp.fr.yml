@@ -266,6 +266,11 @@ fr:
           correction_value: "La bonne valeur (absente pour other)."
           correction_note: "Pourquoi, en une ou deux phrases."
           correction_url: "La page qui le dit (https://…), facultative quand la personne l'a vu elle-même."
+      get_plant_reviews:
+        title: "Suivre la relecture du catalogue"
+        description: "Pour les relecteurs du catalogue de plantes : combien de fiches proposées attendent (free), celles que la personne a en main avec les valeurs qui restent à trancher (in_hand, to_decide), les questions de ses collègues (questions) et les corrections suggérées. Avec plant_id, une fiche proposée valeur par valeur : ce que dit la fiche (value), où elle en est (state : ok, une page confirme ; partly, en partie ; cross, recoupée avec PFAF ; decide, à trancher ; open, aucune page n'en parle) et ce que dit chaque page (evidence, avec le passage de Wikipédia en excerpt ; citable: false pour PFAF, qui recoupe seulement et ne devient jamais la source). naming dit ce que GBIF pense du nom et, dans existing, l'espèce du catalogue dont la fiche est peut-être un doublon. Aide la personne à comparer : explique pourquoi deux sources diffèrent (sous-espèce, climat, cultivar), dis ce qui se vérifie dehors en ce moment, et donne-lui le lien url. Tu ne tranches ni ne publies rien : la personne le fait sur l'écran de relecture."
+        params:
+          plant_id: "Une fiche proposée (id donné par la liste)."
       get_design_guide:
         title: "Guide de méthode de Semisto"
         description: "La méthode de conception de Semisto, chapitre par chapitre : l'ordre de conception et la posture (method), l'eau (water), la terre creusée et où la mettre (earthworks), la structure (structure), le sol à construire avant de planter et les plantes de soutien (soil), la palette et les guildes (palette), le jour de la plantation et la reprise des premiers printemps (planting), le climat qui vient (climate). Chapitres rédigés en anglais. Sans topic : la liste des chapitres. À lire avant de proposer un design ou de conseiller sur l'eau, la structure ou les plantes."
@@ -947,6 +952,8 @@ fr:
       discussion_date: "date « %{value} » illisible : AAAA-MM-JJ attendu."
       invalid_date: "date « %{value} » illisible : AAAA-MM-JJ attendu."
       feedback_not_found: "Retour %{id} introuvable, ou il n'est pas à toi. list_feedback sans feedback_id donne la liste."
+      not_a_reviewer: "La relecture du catalogue est réservée aux relecteurs désignés par Semisto."
+      plant_review_not_found: "Aucune fiche à relire ne porte le numéro %{id}. get_plant_reviews sans plant_id donne celles en main."
       search_plants_needs_query: "Donne query (un nom de plante), map_id (les suggestions pour ce terrain), ou les deux."
       feature_not_found: "Élément %{id} introuvable sur cette carte."
       palette_item_not_found: "Ligne de palette %{id} introuvable sur cette carte (ou encore en brouillon)."
@@ -1239,6 +1246,7 @@ fr:
       search_plants: "a cherché dans le catalogue des plantes"
       get_plant: "a lu une fiche plante"
       suggest_plant_corrections: "a suggéré une correction du catalogue"
+      get_plant_reviews: "a lu la relecture du catalogue"
       get_design_guide: "a lu le guide de méthode de Semisto"
       get_help: "a lu l'aide de Terranova"
       get_my_plan: "a lu la formule et ses compteurs"

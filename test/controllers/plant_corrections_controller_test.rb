@@ -27,7 +27,7 @@ class PlantCorrectionsControllerTest < ActionDispatch::IntegrationTest
     users(:michael).update!(catalogue_reviewer: true)
     sign_in_as users(:michael)
     post accept_plant_correction_path(correction)
-    assert_redirected_to catalogue_reviews_path(anchor: "corrections")
+    assert_redirected_to catalogue_reviews_stock_path(anchor: "corrections")
     assert_equal "sub_canopy", @alder.reload.strata
 
     other = @alder.corrections.create!(user: users(:alice), field: "other", note: "Fleurit en mars")

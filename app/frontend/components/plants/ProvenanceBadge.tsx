@@ -45,6 +45,7 @@ export function ProvenanceBadge({ provenance, large }: { provenance: Provenance 
           </span>
           <span className="mt-1 block">{t(`plants.provenance.statuses.${status}`)}</span>
           {provenance.crossCheckedWith && <span className="mt-1 block">{t('plants.provenance.cross_checked', { source: sourceLabel(provenance.crossCheckedWith) })}</span>}
+          {provenance.excerpt && <span className="mt-1 block text-loam-700">« {provenance.excerpt} »</span>}
           {provenance.license && <span className="mt-1 block">{t('plants.provenance.license', { license: provenance.license })}</span>}
           {provenance.updatedAt && <span className="mt-1 block text-loam-400">{t('plants.provenance.updated', { date: formatDate(provenance.updatedAt) })}</span>}
           {provenance.url && (

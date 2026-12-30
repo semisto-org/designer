@@ -52,6 +52,7 @@ module Providers
       "ron" => "ro", "bul" => "bg", "ell" => "el", "gle" => "ga", "cym" => "cy", "isl" => "is", "mlt" => "mt",
       "ukr" => "uk", "rus" => "ru", "bre" => "br", "oci" => "oc", "cos" => "co", "wln" => "wa", "fry" => "fy"
     }.freeze
+    VERNACULAR_CACHE = "gbif-vernacular-2".freeze
     SPECIES_RANKS = %w[SPECIES SUBSPECIES VARIETY FORM].freeze
     OPEN_TIMEOUT = 3
     TIMEOUT = 8
@@ -77,6 +78,11 @@ module Providers
       Rails.cache.fetch([ "gbif-match", query.downcase ], expires_in: 30.days) { lookup(query) }
     end
 
+    # What a former call already learnt, without asking GBIF again: nil when it
+    # was never asked (or too long ago). For a list of species.
+    def known_match(latin_name) = Rails.cache.read([ "gbif-match", latin_name.to_s.squish.downcase ])
+    def known_common_names(key) = key.presence && Rails.cache.read([ VERNACULAR_CACHE, key.to_i ])
+
     # The vernacular names GBIF holds for a species (its accepted key), in
     # the languages of Europe, most cited first. The same name from several
     # datasets comes once, with all of them as sources.
@@ -84,7 +90,7 @@ module Providers
       raise Unavailable, "not configured" unless available?
       return [] if key.blank?
 
-      Rails.cache.fetch([ "gbif-vernacular", key.to_i ], expires_in: 30.days) { lookup_common_names(key.to_i) }
+      Rails.cache.fetch([ VERNACULAR_CACHE, key.to_i ], expires_in: 30.days) { lookup_common_names(key.to_i) }
     end
 
     # The name as a gardener writes it: GBIF's canonical name drops the hybrid
@@ -116,10 +122,11 @@ module Providers
 
       def lookup_common_names(key)
         rows = get_json(format(VERNACULAR_URL, key), limit: 1000).fetch("results", [])
-        rows.filter_map do |row|
-          language = LANGUAGES[row["language"].to_s.downcase]
-          name = row["vernacularName"].to_s.squish
-          [ language, name, row["source"].to_s.squish.presence ] if language && name.present?
+        rows.flat_map do |row|
+          language = LANGUAGES[row["language"].to_s.downcase] or next []
+          # Some datasets put all their names in one cell (« Ail fistuleux, Ciboule »).
+          row["vernacularName"].to_s.split(/[,;]/).map(&:squish).compact_blank
+            .map { |name| [ language, name, row["source"].to_s.squish.presence ] }
         end.group_by { |language, name, _| [ language, name.downcase ] }.map do |(language, _), group|
           CommonName.new(name: group.first[1], language:, sources: group.filter_map(&:third).uniq)
         end.sort_by.with_index { |n, i| [ -n.sources.size, i ] }

@@ -19,10 +19,14 @@ module Catalog
   # page confirms and none contradicts is « confirmed », a value a page
   # states otherwise is « contradicted » (with that page's value, which the
   # reviewer may take). Below MIN_CONFIDENCE, Jev's answer counts as silence.
-  # Nothing is written to the species: the verdicts land in PlantValueCheck.
+  # Nothing is written to the species: the verdicts land in PlantValueCheck,
+  # with what each page says (`findings`), so a reviewer compares the pages.
+  # A field the sheet leaves empty but a page answers is « suggested ».
   class ValueCheck
     MIN_CONFIDENCE = 0.8
     LIST_MIN = 0.7
+    # A value the sheet's list lacks needs a clearer statement to be offered.
+    LIST_ADD_MIN = 0.85
     NOT_STATED = "not_stated".freeze
     MAX_LINES = 240
 
@@ -121,14 +125,30 @@ module Catalog
     # Fields with a value this check can judge.
     def self.checkable_fields(species) = FIELDS.select { |f| species.field_value_present?(f) }
 
+    # Whether two values say the same thing: sizes within a third, a shrub and a
+    # small shrub…
+    def self.same?(field, ours, theirs)
+      case field
+      when "height_max_m", "spread_max_m"
+        ours.to_f.positive? && theirs.to_f.positive? && (ours.to_f - theirs.to_f).abs <= 0.3 * [ ours.to_f, theirs.to_f ].max
+      when "hardiness_zone" then ours.to_i == theirs.to_i
+      when "flowering_months", "harvest_months" then Array(ours).map(&:to_i).sort == Array(theirs).map(&:to_i).sort
+      when "plant_type" then ours == theirs || SAME_HABIT.any? { |group| group.include?(ours) && group.include?(theirs) }
+      else ours.to_s == theirs.to_s
+      end
+    end
+
     def run
       raise Providers::Jev::Unavailable, "not configured" unless @jev.available?
 
-      fields = self.class.checkable_fields(@species)
-      judged = fields.empty? ? [] : @pages.for(@species.latin_name).map { |page| [ page, judge(page, fields) ] }
+      known = self.class.checkable_fields(@species)
+      judged = @pages.for(@species.latin_name).map { |page| [ page, judge(page, FIELDS) ] }
       PlantValueCheck.transaction do
         @species.value_checks.delete_all
-        fields.each { |field| verdict(field, judged)&.then { |attrs| @species.value_checks.create!(field:, **attrs) } }
+        FIELDS.each do |field|
+          attrs = known.include?(field) ? verdict(field, judged) : suggestion(field, judged)
+          @species.value_checks.create!(field:, findings: findings_json(field, judged), **attrs) if attrs
+        end
         @species.update!(values_checked_at: Time.current, values_check_error: nil)
       end
       @species.value_checks.reset
@@ -155,8 +175,7 @@ module Catalog
                        criteria: options.merge(NOT_STATED => "`lines` do not give enough information to decide.") }
         end
         (LISTS.keys & fields).each do |field|
-          Array(@species.public_send(field)).each do |key|
-            meaning = LISTS.dig(field, key) or next
+          LISTS.fetch(field).each do |key, meaning|
             q["#{field}.#{key}"] = { type: "noul", instructions: "According to `lines`, #{PLANT} #{meaning}.",
                                      criteria: { true: "`lines` state it or clearly imply it.",
                                                  false: "`lines` say otherwise, or do not say it." } }
@@ -200,7 +219,10 @@ module Catalog
         end
 
         (LISTS.keys & fields).each do |field|
-          confirmed = Array(@species.public_send(field)).select { |key| answers.dig("#{field}.#{key}", "noul").to_f >= LIST_MIN }
+          ours = Array(@species.public_send(field))
+          confirmed = LISTS.fetch(field).keys.select do |key|
+            answers.dig("#{field}.#{key}", "noul").to_f >= (ours.include?(key) ? LIST_MIN : LIST_ADD_MIN)
+          end
           next if confirmed.empty?
 
           found[field] = Finding.new(value: confirmed, confidence: confirmed.map { answers.dig("#{field}.#{_1}", "noul").to_f }.min,
@@ -231,7 +253,12 @@ module Catalog
 
       def verdict(field, judged)
         ours = @species.public_send(field)
-        findings = judged.filter_map { |page, found| (f = found[field]) && f.confidence >= confidence_min(field) ? [ page, f ] : nil }
+        findings = heard(field, judged)
+        # A list is judged on the values the sheet has: what a page adds to it
+        # is in `findings`, for the reviewer to take.
+        if LISTS.key?(field)
+          findings = findings.filter_map { |page, f| (known = f.value & Array(ours)).any? ? [ page, f.with(value: known) ] : nil }
+        end
         return { verdict: "unknown" } if findings.empty?
 
         if LISTS.key?(field)
@@ -245,13 +272,28 @@ module Catalog
           return attributes(verdict, page, best, value: confirmed)
         end
 
-        agree, disagree = findings.partition { |_, f| same?(field, ours, f.value) }
+        agree, disagree = findings.partition { |_, f| self.class.same?(field, ours, f.value) }
         if disagree.empty?
           page, best = agree.max_by { |page, f| [ citable(page), f.confidence ] }
           return attributes("confirmed", page, best)
         end
         page, best = disagree.max_by { |_, f| f.confidence }
         attributes(partial?(field, ours, best.value) && agree.empty? ? "partial" : "contradicted", page, best)
+      end
+
+      # What the pages say of a field the sheet leaves empty.
+      def suggestion(field, judged)
+        page, best = heard(field, judged).max_by { |page, f| [ citable(page), f.confidence ] }
+        page && attributes("suggested", page, best)
+      end
+
+      # The findings confident enough to count, page by page.
+      def heard(field, judged)
+        judged.filter_map { |page, found| (f = found[field]) && f.confidence >= confidence_min(field) ? [ page, f ] : nil }
+      end
+
+      def findings_json(field, judged)
+        heard(field, judged).map { |page, f| attributes(nil, page, f).except(:verdict).merge(page: page.key, value: f.value).except(:source_value) }
       end
 
       def confidence_min(field) = LISTS.key?(field) ? LIST_MIN : MIN_CONFIDENCE
@@ -263,17 +305,6 @@ module Catalog
       def attributes(verdict, page, finding, value: finding.value)
         { verdict:, source_value: value, confidence: finding.confidence.round(3), source: page.source, url: page.url,
           excerpt: page.quotable ? finding.excerpt.to_s.truncate(400).presence : nil }
-      end
-
-      def same?(field, ours, theirs)
-        case field
-        when "height_max_m", "spread_max_m"
-          ours.to_f.positive? && theirs.to_f.positive? && (ours.to_f - theirs.to_f).abs <= 0.3 * [ ours.to_f, theirs.to_f ].max
-        when "hardiness_zone" then ours.to_i == theirs.to_i
-        when "flowering_months", "harvest_months" then Array(ours).map(&:to_i).sort == Array(theirs).map(&:to_i).sort
-        when "plant_type" then ours == theirs || SAME_HABIT.any? { |group| group.include?(ours) && group.include?(theirs) }
-        else ours.to_s == theirs.to_s
-        end
       end
 
       # Months that overlap without matching: the page and the species agree in part.

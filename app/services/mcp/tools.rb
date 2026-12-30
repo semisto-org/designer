@@ -5,7 +5,7 @@ module Mcp
       [
         ListMaps, GetMap, ListFeatures, GetFeature, GetRegionLayers, GetAerialPhoto, IdentifyAtPoint, GetSiteData, TraceContour, GetCatchment, GetViewFromPoint, GetFlowAxes, FindKeypoints, TraceParallels, GetStormObservations, GetRainHarvest, GetRisks, GetSeasonSigns, GetElementFunctions, GetDesignPhases, GetMasterPlan, GetSection, GetStakingPlan,
         ListTerritories, GetTerritory, GetHydrography, Geocode,
-        SearchPlants, GetPlant, SuggestPlantCorrections, GetDesignGuide, GetHelp, GetMyPlan, ListTeams, ListInterns, GetProjectSheet, GetImplementationPlan, GetBioindicatorPhoto, GetSoilSamples, GetSoilReport, GetOffer, GetDocumentTheme,
+        SearchPlants, GetPlant, SuggestPlantCorrections, GetPlantReviews, GetDesignGuide, GetHelp, GetMyPlan, ListTeams, ListInterns, GetProjectSheet, GetImplementationPlan, GetBioindicatorPhoto, GetSoilSamples, GetSoilReport, GetOffer, GetDocumentTheme,
         ListTasks, ListTimeEntries, GetProjectBudget, GetFinancialOverview, GetTeamWorkload, ListDiscussion, ListChannels, GetNotifications, ListFeedback, ListHarvests, ListPlantObservations, ListStorageReadings, ListDocuments, GetDocument, ListDocumentNotes, ListSiteVisits, ListInterventions, ListPhotos, GetPhoto, ListDronePilots, ListDroneMissions, ListPropagationRequests,
         ProposeFeatures, ProposeSectors, ProposeZones, ProposeBubbles, ProposeFeatureUpdates, ProposeDeletions, ProposePalette, ProposeProjectSheet, ProposePhases, ProposePresentationSlides, ProposeBioindicators, ProposeSoilResults, ProposeOfferLetter, ProposeDocumentTheme, WithdrawDraft, FlagRisk,
         ProposeTerritoryItems, ProposeTerritoryUpdates, ProposeTerritoryDeletions, WithdrawTerritoryDrafts,

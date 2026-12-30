@@ -161,6 +161,7 @@ nl:
       reviewed: "heeft haar fiche op %{date} nagelezen."
       corrected: "heeft verbeterd: %{fields}."
       photographed: "heeft de foto gemaakt en gedeeld op Wikimedia Commons."
+      photographed_inaturalist: "heeft de foto gemaakt en gedeeld op iNaturalist."
       totals_added:
         one: "%{count} plant toegevoegd"
         other: "%{count} planten toegevoegd"
