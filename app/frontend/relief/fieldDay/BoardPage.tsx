@@ -17,7 +17,7 @@ import { PhasingKept } from './Phases.tsx'
 import type { FieldBoard, FieldTask, FieldWork, Phased, Phasing } from './types.ts'
 import { dayText, sinceText } from './words.ts'
 import { PhaseFold, WorkList } from './WorkList.tsx'
-import { byLayer } from './works.ts'
+import { aboutOf, byLayer } from './works.ts'
 
 /** « Ce samedi »: what to begin with, the works in their order, and what one goes to see. */
 export function BoardPage({ mapId, board, setBoard, elements, land, canEdit, picked, kept, onPick, onStakes, onPhasing, onTakenBack }: {
@@ -168,17 +168,18 @@ function Tasks({ mapId, board, canEdit, busy, write, addTask, onPick, picked }: 
         {board.tasks.map((task) => {
           const done = !!task.completedAt
           const on = picked?.key === `task-${task.id}`
+          const about = aboutOf(task)
           return (
             <li key={task.id} className={clsx('flex items-start', on && 'rounded-xl bg-white/80')}>
               <IconButton label={t(done ? 'field_day.book.untick' : 'field_day.book.tick', { task: task.title })} pressed={done} disabled={!canEdit || busy != null} onClick={() => void tick(task)} className="size-[44px]!">
                 {busy === `task-${task.id}` ? <Loader2 className="animate-spin" /> : <span className={clsx('grid size-6! place-items-center rounded-full ring-2 ring-inset', done ? 'bg-leaf-600 text-white ring-leaf-600' : 'ring-loam-400')}>{done && <Check className="size-4!" strokeWidth={3} />}</span>}
               </IconButton>
-              <RowButton disabled={!task.features.length} aria-pressed={on} onClick={() => onPick(on ? null : { key: `task-${task.id}`, ids: task.features.map((f) => f.id) })} className="min-h-[44px] flex-1 items-center! py-2 pr-2 disabled:hover:bg-transparent">
+              <RowButton disabled={!about.length} aria-pressed={on} onClick={() => onPick(on ? null : { key: `task-${task.id}`, ids: about })} className="min-h-[44px] flex-1 items-center! py-2 pr-2 disabled:hover:bg-transparent">
                 <span className="min-w-0 flex-1">
                   <span className={clsx('block text-sm leading-snug', done ? 'text-loam-500 line-through decoration-loam-400' : 'text-loam-900')}>{task.title}</span>
                   {!done && (task.dueOn || task.assignee) && <span className="block text-sm text-loam-600">{[task.dueOn && dayText(task.dueOn, { year: task.dueOn.slice(0, 4) !== board.saturday.slice(0, 4) }), task.assignee?.name].filter(Boolean).join(' · ')}</span>}
                 </span>
-                {task.features.length > 0 && <ChevronRight className="size-4 shrink-0 text-loam-400" aria-hidden />}
+                {about.length > 0 && <ChevronRight className="size-4 shrink-0 text-loam-400" aria-hidden />}
               </RowButton>
             </li>
           )

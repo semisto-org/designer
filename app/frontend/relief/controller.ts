@@ -29,6 +29,7 @@ import { compareRain, deepestWater, networkIO, rainFates, rainKept, rainWorks, s
 import type { BlocksInput } from './blocks.ts'
 import { createNivaState, stepNiva, type NivaMessage, type NivaState, type NivaTerrain } from './niva.ts'
 import type { NivaLights } from './nivaModel.ts'
+import { alreadyThere, givingWay, sameCells } from './standInPlace.ts'
 import { GRAFT_FORMS, GROWTH_YEARS, calendarYear, crownShade, inLeaf, managedSize, monthOfDay, plantShade, scenePlants, sizeAt, yearsBetween, type GrowingPlantsData, type PlantStrata, type PlantTraining, type ScenePlant, type GraftForm, type RootstockVigor } from './growth.ts'
 import { between, carried, enclosed, groundMeasure, linesOf, type GroundMeasure } from './arrange.ts'
 import { drawOverlay, type OverlayFeature, type OverlayOptions } from './overlay.ts'
@@ -215,6 +216,8 @@ export type ControllerOptions = {
   growingPlants?: GrowingPlantsData | null
   /** Strata colours of the map's legend, for « Couleurs des strates ». */
   strataColors?: Record<PlantStrata, string>
+  /** The trees and hedges drawn as already there stand in place of their image in the surface model (standInPlace.ts). */
+  standInPlace?: boolean
   onWalk?: (mode: WalkMode) => void
 }
 
@@ -500,6 +503,20 @@ export class ReliefController {
     if (!this.plants.length) return
     this.plantYear = Math.round(this.plantToday)
     this.layoutPlants()
+    this.giveWay()
+  }
+
+  /** The cells whose mound gives way to a tree drawn there (options.standInPlace). */
+  private givenWay: Uint8Array | null = null
+
+  private giveWay() {
+    if (!this.options.standInPlace || !this.surface || !this.full) return
+    const { cols, rows } = this.full
+    const there = this.plantsView.on ? alreadyThere(this.options.growingPlants, this.plants) : []
+    const cells = givingWay({ cols, rows, cell: this.cell }, there)
+    if (sameCells(cells, this.givenWay)) return
+    this.givenWay = cells
+    if (this.view.surfaceOn) this.applySurfaceHeights()
   }
 
   /** The plants on the shown relief (redone when ponds and swales are dug). */
@@ -540,6 +557,7 @@ export class ReliefController {
   setPlantsOn(on: boolean) {
     this.plantsView.on = on
     this.scene?.showPlants(on)
+    this.giveWay()
     this.replaySun()
   }
 
@@ -719,6 +737,7 @@ export class ReliefController {
       this.scene.setPlants(null)
       this.plantAltitudes = null
     }
+    this.giveWay()
     this.replaySun()
     if (this.group) this.drawGroup()
     this.redrawOutlines()
@@ -1060,6 +1079,8 @@ export class ReliefController {
   /** OpenStreetMap busy or the network down: worth asking again, after these pauses. */
   private static BUILDINGS_RETRIES_S = [4, 10, 20, 30, 45]
   private buildingsRetry: ReturnType<typeof setTimeout> | null = null
+  /** `late`: who knows them did not answer yet, or never will. */
+  buildingsAre: 'coming' | 'late' | 'known' = 'coming'
 
   /**
    * The buildings arrive after the relief (the footprints come from
@@ -1072,6 +1093,7 @@ export class ReliefController {
     // A busy OpenStreetMap used to leave the view without buildings until
     // the page was reloaded: ask again on our own, a few times.
     const retries = ReliefController.BUILDINGS_RETRIES_S
+    this.buildingsAre = this.options.buildingsUrl && (!response || (!response.available && response.retry)) ? 'late' : 'known'
     if ((!response || (!response.available && response.retry)) && attempt < retries.length) {
       this.buildingsRetry = setTimeout(() => {
         this.buildingsRetry = null
@@ -1735,9 +1757,10 @@ export class ReliefController {
       // Where a building stands as a volume, the mesh stays on the ground:
       // only trees rise from the surface model.
       const covered = this.view.buildingsOn ? this.buildings?.covered : null
+      const given = this.givenWay
       heights = new Float32Array(ground.length)
       for (let i = 0; i < ground.length; i++) {
-        heights[i] = covered?.[i] ? ground[i] : ground[i] + Math.max(0, this.surface[i] - original[i]) / ex
+        heights[i] = covered?.[i] || given?.[i] ? ground[i] : ground[i] + Math.max(0, this.surface[i] - original[i]) / ex
       }
     }
     const { cols, rows } = this.full
@@ -1789,6 +1812,41 @@ export class ReliefController {
     const at = toGrid(this.meta, [lng, lat])
     if (at.x < 0 || at.y < 0 || at.x > (this.meta.cols - 1) * this.cell || at.y > (this.meta.rows - 1) * this.cell) return null
     return { ...at, altitude: this.heightAt(at) }
+  }
+
+  /** The outline of the land changed (relief/start): what is shown and counted inside it follows. */
+  setBoundary(boundary: Geometry | null) {
+    if (this.options.boundary === boundary) return
+    this.options.boundary = boundary
+    this.domainMask = null
+    this.drawOverlay()
+    if (this.simulation) this.emitStats()
+  }
+
+  /** Bare ground and, where the region measures it, the top of what stands on it. */
+  get standingLand(): { meta: GridMeta; ground: Float32Array; surface: Float32Array | null } | null {
+    return this.full ? { meta: this.meta, ground: this.full.heights, surface: this.surface } : null
+  }
+
+  /** The outlines of the buildings the relief knows around here. */
+  get knownBuildings(): readonly BuildingData[] { return this.buildingsData ?? [] }
+
+  /**
+   * A finer relief of the same land takes the place of `before` (relief/start):
+   * the same eye, the same light and the same year, whatever was chosen there.
+   */
+  async standFor(before: ReliefController) {
+    const { view } = before
+    this.setOverlay({ features: view.features })
+    if (view.contour !== this.view.contour) this.setContour(view.contour)
+    if (view.exaggeration !== this.view.exaggeration) this.setExaggeration(view.exaggeration)
+    Object.assign(this.plantsView, before.plantsView)
+    this.scene?.showPlants(this.plantsView.on)
+    this.setPlantYear(before.plantYear)
+    if (before.plantMonth != null) this.setPlantMonth(before.plantMonth)
+    if (before.sun.mode !== 'off') await this.setSun({ ...before.sun })
+    const eye = before.sharedView()
+    if (eye) this.followView(eye, 1)
   }
 
   /** Camera heading in radians clockwise from north, or null before the scene loads. */

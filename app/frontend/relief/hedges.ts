@@ -25,6 +25,9 @@ const DEFAULTS: Record<HedgeKind, { rows: number; spacingM: number; heightM: num
   existing_hedge: { rows: 2, spacingM: 1, heightM: 2, maturityYears: 6, strata: 'shrub' },
 }
 
+/** The height a hedge is given as long as no one said it. */
+export const usualHeight = (kind: HedgeKind): number => DEFAULTS[kind].heightM
+
 /** A hedge's growth: the height it is kept at, its band's width, its rows and the years it takes. */
 export type HedgeGrowth = {
   kind: HedgeKind

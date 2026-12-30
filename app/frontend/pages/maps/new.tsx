@@ -14,6 +14,7 @@ import { useMapInstance } from '@/map/MapContext'
 import { AddressSearch } from '@/map/data/AddressSearch'
 import { syncRegionLayers } from '@/map/layers/region'
 import { elides, townOf } from '@/lib/placeName'
+import { browserMemory, strokeHandAsked } from '@/relief/stroke/choice'
 import type { LngLat, RegionData, RegionLayerData } from '@/types'
 import type { GeocodeResult } from '@/types/map_data'
 
@@ -24,7 +25,8 @@ type Focus = { center: LngLat; zoom: number; key: number }
 
 type FormData = {
   map: { name: string; address: string; description: string; center: LngLat | null; zoom: number | null; team_id: number | null }
-  next: NextStep
+  /** `relief`: start on the land itself, in 3D (for those who try it, see `startInRelief`). */
+  next: NextStep | 'relief'
 }
 
 /** Where the new map can go: my own maps (teamId null) or one of my teams, with their room. */
@@ -50,7 +52,13 @@ function proposedName(address: string): string {
  * (« Le terrain de Purnode »), and what to do next — pick the cadastral
  * parcels, draw the outline or import a file.
  */
-export default function MapsNew({ region: baseRegion, layers: baseLayers = [], spaces = [] }: { region: RegionData; layers?: RegionLayerData[]; spaces?: Space[] }) {
+export default function MapsNew({ region: baseRegion, layers: baseLayers = [], spaces = [], startInRelief = false }: {
+  region: RegionData
+  layers?: RegionLayerData[]
+  spaces?: Space[]
+  /** The server's word: this person may try the start in 3D. They still have to ask for it (`?hand=stroke`). */
+  startInRelief?: boolean
+}) {
   const form = useForm<FormData>({
     // ?name=: the quick switcher's « Créer la carte « … » » writes it in.
     map: {
@@ -63,6 +71,7 @@ export default function MapsNew({ region: baseRegion, layers: baseLayers = [], s
   // Every space is full: say so before the person types anything, rather
   // than refusing the map once the form is filled in.
   const full = spaces.length > 0 && !spaces.some((space) => space.canCreate)
+  const [reliefAsked] = useState(() => startInRelief && strokeHandAsked(window.location.search, browserMemory()))
   const setMap = (patch: Partial<FormData['map']>) => form.setData('map', { ...form.data.map, ...patch })
   const [focus, setFocus] = useState<Focus | null>(null)
   // The region of the chosen place (its base maps: the aerial photo where
@@ -88,6 +97,11 @@ export default function MapsNew({ region: baseRegion, layers: baseLayers = [], s
     setFocus({ center, zoom: result.zoom, key: Date.now() })
   }
 
+  function create(next: FormData['next']) {
+    form.transform((data) => ({ ...data, next: next === 'later' ? '' : next }))
+    form.post('/maps')
+  }
+
   return (
     <div className="mx-auto max-w-2xl">
       <Head title={t('maps.new.title')} />
@@ -104,8 +118,7 @@ export default function MapsNew({ region: baseRegion, layers: baseLayers = [], s
           className="space-y-5"
           onSubmit={(e) => {
             e.preventDefault()
-            form.transform((data) => ({ ...data, next: data.next === 'later' ? '' : data.next }))
-            form.post('/maps')
+            create(form.data.next)
           }}
         >
           <div className="space-y-2">
@@ -130,6 +143,14 @@ export default function MapsNew({ region: baseRegion, layers: baseLayers = [], s
                 <PreviewMap layers={layers} region={region} pin={map.center} focus={focus} onMove={(center) => setMap({ center })} />
               </MapView>
             </div>
+            {reliefAsked && map.center && (
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl bg-paper p-4 ring-1 ring-inset ring-loam-200">
+                <p className="min-w-0 flex-1 basis-56 font-hand text-xl leading-snug text-loam-800">{t('relief_start.new_map.relief_hint')}</p>
+                <Button type="button" size="lg" disabled={form.processing || full} onClick={() => create('relief')}>
+                  {t('relief_start.new_map.relief')}
+                </Button>
+              </div>
+            )}
           </div>
 
           <Field

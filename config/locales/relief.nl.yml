@@ -101,6 +101,9 @@ nl:
         blocks: Blokken worden opgebouwd…
         failed: Het reliëf kon niet worden geladen. Herlaad de pagina om het opnieuw te proberen.
         webgl: Deze browser toont geen 3D (WebGL niet beschikbaar).
+      part_stopped: Dit deel van de pagina is gestopt. Je terrein en je plan zijn er nog altijd.
+      part_closed: Het notitieboek is vanzelf dichtgegaan. Je terrein en je plan zijn er nog altijd.
+      part_reload: Pagina herladen
       tabs:
         view: Weergave
         rain: Regen
@@ -362,7 +365,7 @@ nl:
         flat: vlak
         slope: helling %{value} % gericht %{direction}
         station: "Standplaats: %{facing} · bodem %{wetness} · vorst %{frost}"
-        indices: (indices)
+        indices: (aanwijzingen)
         landcover: "Bodemgebruik: %{label} — neemt ~%{rate} mm/u op, reserve ~%{storage} mm"
         above: "Boom, haag of dak: %{value} m boven de grond"
         sun_hours: "Directe zon: %{hours} van %{daylight} daglicht"

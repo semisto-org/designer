@@ -4,12 +4,19 @@
 #
 # A territory (« Territoire ») has one too, coarser and terrain only, read by
 # the MCP's get_catchment: exactly one of map and territory is set.
+#
+# `detail_key`: nil for the relief everything reads. A territory adds windows
+# (Relief::DetailWindow); a map without an outline, its first relief (FIRST,
+# Relief::FirstImport), which only the 3D view of who draws it ever shows.
 class MapTerrain < ApplicationRecord
   STATUSES = %w[pending running ready failed].freeze
   FILES = %w[grid surface landcover texture].freeze
   # An import that has said nothing for this long is considered dead (worker
   # restarted mid-job) and can be relaunched.
   STALE_AFTER = 45.minutes
+  FIRST = "first".freeze
+  # The first relief is one request: silent for this long, it is lost.
+  FIRST_STALE_AFTER = 4.minutes
 
   belongs_to :map, optional: true
   belongs_to :territory, optional: true
@@ -27,10 +34,11 @@ class MapTerrain < ApplicationRecord
 
   def ready? = status == "ready"
   def failed? = status == "failed"
+  def first? = detail_key == FIRST
 
   # Pending or running, and still alive.
   def in_progress?
-    %w[pending running].include?(status) && updated_at > STALE_AFTER.ago
+    %w[pending running].include?(status) && updated_at > (first? ? FIRST_STALE_AFTER : STALE_AFTER).ago
   end
 
   # A provider failure (worth another try), not a place too large.

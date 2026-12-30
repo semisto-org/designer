@@ -5,7 +5,7 @@ import { spread } from '../../../app/frontend/relief/fieldDay/crowd.ts'
 import { backPages, clipped, frontPage, SHEET, wrap, type Measure, type Op, type PageInput } from '../../../app/frontend/relief/fieldDay/page.ts'
 import { idsText, runsOf } from '../../../app/frontend/relief/fieldDay/runs.ts'
 import type { FieldWork } from '../../../app/frontend/relief/fieldDay/types.ts'
-import { byLayer, gathered, stakings } from '../../../app/frontend/relief/fieldDay/works.ts'
+import { aboutOf, byLayer, gathered, stakings } from '../../../app/frontend/relief/fieldDay/works.ts'
 
 // About as wide as Inter.
 const measure: Measure = (text, _font, size) => text.length * size * 0.52
@@ -193,4 +193,10 @@ test('the corners of one house step apart until a finger can choose one', () => 
   spread(spots, 46)
   for (let i = 0; i < spots.length; i++) for (let k = i + 1; k < spots.length; k++) assert.ok(Math.hypot(spots[i].x - spots[k].x, spots[i].y - spots[k].y) >= 44, `${i} and ${k}`)
   assert.deepEqual(spots[4], { x: 900, y: 80 }, 'one alone stays on its spot')
+})
+
+test('a line of one\'s own is about no element, and the list still reads it', () => {
+  assert.deepEqual(aboutOf({ features: [{ id: 4, kind: 'swale', label: 'Baissière' }] }), [4])
+  assert.deepEqual(aboutOf({ features: [] }), [])
+  assert.deepEqual(aboutOf({}), [], 'an older server leaves an empty list out')
 })

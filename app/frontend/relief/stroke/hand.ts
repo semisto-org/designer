@@ -366,8 +366,9 @@ export class StrokeHand {
   /** « Annuler » reaches first what is still in the hand: the stroke being drawn, the thing being carried. True when it did. */
   takeBack(): boolean {
     if (this.drawing) { this.cancel(); return true }
-    if (!this.held) return false
-    this.release()
+    if (this.held) { this.release(); return true }
+    if (!this.free?.takeBack?.()) return false
+    this.ask()
     return true
   }
 

@@ -22,6 +22,26 @@ class MapTerrainTest < ActiveSupport::TestCase
     end
   end
 
+  test "a first relief stands beside the relief everything reads, never in its place" do
+    map = maps(:ahinvaux)
+    first = map.create_first_terrain!(status: "ready", cell_size_m: 4)
+    assert first.first?
+    assert_nil map.reload.terrain, "nothing that reads the relief sees the first one"
+
+    fine = map.create_terrain!(status: "ready", cell_size_m: 1)
+    assert_not fine.first?
+    assert_equal [ fine, first ], [ map.reload.terrain, map.first_terrain ]
+    assert_difference -> { MapTerrain.count }, -2 do
+      map.destroy
+    end
+  end
+
+  test "a first relief is one request: silent for a few minutes, it is lost" do
+    first = maps(:ahinvaux).create_first_terrain!(status: "running")
+    first.update_columns(updated_at: 5.minutes.ago)
+    assert_not first.reload.in_progress?
+  end
+
   test "summary exposes state and camelized stats" do
     terrain = maps(:ahinvaux).create_terrain!(status: "ready", cell_size_m: 1, metadata: { "stats" => { "slope_mean_pct" => 7.2 } })
     summary = terrain.as_summary

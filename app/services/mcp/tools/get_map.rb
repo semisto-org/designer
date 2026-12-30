@@ -69,6 +69,8 @@ module Mcp
           publication: publication(map),
           deliverable: deliverable(map),
           implementation: implementation(map),
+          # Only a quick first relief exists: said to the admins who may ask for one, so that an AI does not take it for the real one.
+          **first_relief(map),
           season: season(map),
           team_season: team_season(map),
           team_project: team_project(map),
@@ -118,6 +120,13 @@ module Mcp
             view_3d_url: ("#{map_url(map)}/relief" if map.terrain&.ready?)
           }.compact
         end
+      end
+
+      def first_relief(map)
+        first = map.first_terrain if user.admin? && !map.terrain&.ready?
+        return {} unless first&.ready?
+
+        { first_relief: { cell_size_m: first.cell_size_m, note: t("notes.first_relief") } }
       end
 
       # The walks made with the phone; list_site_visits gives each one.

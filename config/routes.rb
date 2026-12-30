@@ -345,6 +345,17 @@ Rails.application.routes.draw do
         get :storm
       end
       resource :terrain, only: %i[show create]
+      # The quick relief around the address, before the outline is drawn.
+      resource :first_relief, only: %i[show create] do
+        get "files/:kind", action: :file, as: :file, constraints: { kind: /grid|texture/ }
+        get :buildings
+      end
+      # The outline drawn on the relief itself: a stroke, corners, a parcel touched.
+      resource :outline, only: %i[show update] do
+        post :parcel
+      end
+      # The one thing to go and see that closes the first hour in 3D.
+      resource :first_visit, only: %i[show create]
       # « Fenêtre sur l'an 15 »: the design's plants grown into the camera's view.
       resource :window, only: :show
       resource :water_settings, only: :update

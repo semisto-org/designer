@@ -72,6 +72,15 @@ class FieldDay::StakingTest < ActiveSupport::TestCase
     assert_operator chosen.as_json[:stakes].map { _1[:crossing][:deg] }.min, :>=, FieldDay::FixedPoints::WEAK_DEG
   end
 
+  test "a corner is named by the side of the whole fence or barn it is on" do
+    built = { "built_on" => "2024-05-01" }
+    fence = @map.features.create!(layer: "structures", kind: "fence", name: "Clôture à chevreuils", geometry: line_of([ -30, -20 ], [ 25, -22 ], [ 27, 30 ]), properties: built)
+    barn = @map.features.create!(layer: "existing", kind: "building", name: "La grange", geometry: outline_of([ -45, 30 ], [ -5, 30 ], [ -5, 38 ], [ -45, 38 ]))
+    named = staking(swale(@map)).as_json[:candidates].group_by { _1[:featureId] }.transform_values { |points| points.map { _1[:label].split(" de ").first } }
+    assert_equal [ "coin sud-est" ], named[fence.id].grep(/coin/), "its only bend is not north of itself"
+    assert_equal [ "coin nord-est", "coin nord-ouest", "coin sud-est", "coin sud-ouest" ], named[barn.id].sort
+  end
+
   test "a corner behind the house is not in sight of the stakes" do
     json = staking(swale(@map)).as_json
     refute_match(/nord/, json[:fixed][:a][:label] + json[:fixed][:b][:label])

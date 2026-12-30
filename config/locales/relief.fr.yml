@@ -102,6 +102,9 @@ fr:
         blocks: "Construction des blocs…"
         failed: "Le relief n'a pas pu être chargé. Recharge la page pour réessayer."
         webgl: "Ce navigateur n'affiche pas la 3D (WebGL indisponible)."
+      part_stopped: "Cette partie de la page s'est arrêtée. Ton terrain et ton plan, eux, sont toujours là."
+      part_closed: "Le carnet s'est refermé tout seul. Ton terrain et ton plan sont toujours là."
+      part_reload: "Recharger la page"
       tabs:
         view: "Vue"
         rain: "Pluie"

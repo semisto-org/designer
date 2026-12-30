@@ -3,7 +3,12 @@
 // the editor wires the entries to the server (pages/maps/show.tsx), this
 // file only keeps the order. Only types are imported, so node:test can load it.
 
+import type { Geometry } from 'geojson'
 import type { Change } from './steps.ts'
+
+/** The outline of the land as it stands, and the numbers of the parcels it is made of. */
+export type LandOutline = { boundary: Geometry | null; parcels: readonly string[] }
+export type OutlineChange = { from: LandOutline; to: LandOutline }
 
 export type UndoEntry = {
   /** What was done, as the toast says it: « la suppression de « Noyer » ». */
@@ -12,6 +17,8 @@ export type UndoEntry = {
   redo: () => Promise<void>
   /** What it changed, element by element (steps.ts): a history that `replay`s works from it, and can be kept. */
   changes?: Change[]
+  /** What it changed of the outline of the land, which is no element (relief/start). */
+  outline?: OutlineChange
   /** When it was done (ms). */
   at?: number
   /** Its own name among the steps, given when it is recorded. */
@@ -20,7 +27,7 @@ export type UndoEntry = {
 
 export type Direction = 'undo' | 'redo'
 /** A step as it is kept in the browser. */
-export type KeptStep = { label: string; at: number; token: string; changes: Change[] }
+export type KeptStep = { label: string; at: number; token: string; changes?: Change[]; outline?: OutlineChange }
 export type KeptHistory = { done: KeptStep[]; undone: KeptStep[] }
 
 export type HistoryOptions = {
@@ -67,6 +74,8 @@ export class UndoHistory {
   replay: HistoryOptions['replay']
   replayAll: HistoryOptions['replayAll']
   onChange: HistoryOptions['onChange']
+  /** Puts the outline of the land as a step says: given by the hand that draws it (relief/start). */
+  redraw?: (to: LandOutline, from: LandOutline) => Promise<void>
 
   constructor(options: number | HistoryOptions = {}) {
     const { limit = 100, replay, replayAll, onChange } = typeof options === 'number' ? { limit: options } : options
@@ -185,8 +194,8 @@ export class UndoHistory {
   kept(): KeptHistory {
     const keep = (steps: UndoEntry[]) => {
       let first = steps.length
-      while (first > 0 && steps[first - 1].changes) first--
-      return steps.slice(first).map(({ label, at = 0, token = '', changes }) => ({ label, at, token, changes: changes! }))
+      while (first > 0 && (steps[first - 1].changes || steps[first - 1].outline)) first--
+      return steps.slice(first).map(({ label, at = 0, token = '', changes, outline }) => ({ label, at, token, ...(outline ? { outline } : { changes }) }))
     }
     return { done: keep(this.done), undone: keep(this.undone) }
   }
@@ -212,6 +221,15 @@ export class UndoHistory {
     return true
   }
 
+  /** A step that did not happen after all leaves the list. */
+  drop(token: string) {
+    for (const steps of [this.done, this.undone]) {
+      const i = steps.findIndex((step) => step.token === token)
+      if (i >= 0) steps.splice(i, 1)
+    }
+    this.onChange?.()
+  }
+
   /** Each step's changes rewritten (an element got its number, or its last values): null leaves the step out. */
   rewrite(change: (changes: Change[], entry: UndoEntry) => Change[] | null) {
     for (const steps of [this.done, this.undone]) {
@@ -226,13 +244,20 @@ export class UndoHistory {
     this.onChange?.()
   }
 
+  /** The outline of the land goes back as it was; not reached (no network), the step waits where it is. */
+  private async trace({ from, to }: OutlineChange, direction: Direction) {
+    if (!this.redraw) return unknown()
+    return direction === 'undo' ? this.redraw(from, to) : this.redraw(to, from)
+  }
+
   private async step(from: UndoEntry[], to: UndoEntry[], direction: Direction) {
     if (this.running_) return null
     const entry = from.pop()
     if (!entry) return null
     this.running_ = true
     try {
-      if (entry.changes && this.replay) await this.replay(entry, direction)
+      if (entry.outline) await this.trace(entry.outline, direction).catch((error) => { from.push(entry); throw error })
+      else if (entry.changes && this.replay) await this.replay(entry, direction)
       else await entry[direction]()
       to.push(entry)
       return entry

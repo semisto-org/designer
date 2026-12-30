@@ -2,7 +2,7 @@
 // history and goes to the map through the outbox. It shows at once, « Annuler »
 // takes it back whether the server has it or not, and both survive a reload.
 
-import { folded, met, renamed as renamedIn, straysOf, undone, type Change, type ElementState, type Strays } from '../../map/editor/steps.ts'
+import { folded, met, renamed as renamedIn, stateOf, straysOf, undone, type Change, type ElementState, type Strays } from '../../map/editor/steps.ts'
 import type { Direction, UndoEntry, UndoHistory } from '../../map/editor/history.ts'
 import type { MapFeature } from '@/types'
 import { Outbox, ownCopy, stepsOf, type Answer, type Came, type Clash, type Op, type Parcel } from './outbox.ts'
@@ -148,6 +148,30 @@ export class Keeper {
     this.history.record({ label, changes, token, undo: nothing, redo: nothing })
     this.outbox.add({ token, of: token, done: 'do', label, changes, readsEnds })
     return token
+  }
+
+  /**
+   * What the land says by itself of elements already on the map (their height,
+   * read on the relief that has just come). It goes to the map like a gesture
+   * and is no step: nobody did anything, so « Rétablir » keeps what it has,
+   * and every step that speaks of them starts and ends at what they now are.
+   * For elements that nothing else is on its way for (`held`).
+   */
+  remark(label: string, changes: Change[]) {
+    if (!changes.length) return
+    for (const change of changes) {
+      if (change.is !== 'edited') continue
+      const strays: Strays = new Map(Object.entries(change.to).map(([key, came]) => [key, { asked: change.from[key] ?? [], came }]))
+      this.history.rewrite((was) => was.map((one) => (one.id === change.id ? met(met(one, 'from', strays), 'to', strays) : one)))
+    }
+    const token = crypto.randomUUID()
+    this.outbox.add({ token, of: token, done: 'do', label, changes })
+  }
+
+  /** An element the server made by itself for a gesture of this page: a step like any other, on the map already. */
+  made(label: string, feature: MapFeature) {
+    this.page.learnt([feature], [])
+    this.history.record({ label, changes: [{ is: 'made', id: feature.properties.id, state: stateOf(feature) }], token: crypto.randomUUID(), undo: nothing, redo: nothing })
   }
 
   step(direction: Direction): Promise<UndoEntry | null> {

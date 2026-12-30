@@ -31,7 +31,11 @@ module HasTerrain
   WATER_KEYS = (WATER_RANGES.keys + %w[soil]).freeze
 
   included do
-    has_one :terrain, class_name: "MapTerrain", dependent: :destroy
+    # The relief around the outline: what every tool, page and export reads.
+    has_one :terrain, -> { where(detail_key: nil) }, class_name: "MapTerrain", dependent: :destroy
+    # The quick one around the address, before the outline is drawn: read by
+    # the 3D view of the person who draws it, and by nothing else.
+    has_one :first_terrain, -> { where(detail_key: MapTerrain::FIRST) }, class_name: "MapTerrain", dependent: :destroy
     validate :water_settings_are_valid
   end
 

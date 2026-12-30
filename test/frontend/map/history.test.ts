@@ -68,3 +68,38 @@ test('the history keeps a limited number of steps', async () => {
   assert.equal((await history.undo())?.label, 'b')
   assert.equal(await history.undo(), null)
 })
+
+const outline = (x: number) => ({ boundary: { type: 'Point' as const, coordinates: [x, 0] }, parcels: [`P${x}`] })
+const drawn = (from: number, to: number) => ({ label: `outline ${to}`, outline: { from: outline(from), to: outline(to) }, undo: async () => assert.fail('not its own undo'), redo: async () => assert.fail('not its own redo') })
+
+test('the outline of the land goes back and forth by the hand that draws it, and is kept with the other steps', async () => {
+  const history = new UndoHistory()
+  const put: number[] = []
+  history.redraw = async (to) => { put.push((to.boundary as { coordinates: number[] }).coordinates[0]) }
+  history.record(drawn(0, 1))
+  history.record({ label: 'tree', changes: [], undo: async () => {}, redo: async () => {} })
+  history.record(drawn(1, 2))
+  assert.equal(await history.go(-3), 3)
+  assert.equal(await history.go(1), 1)
+  assert.deepEqual(put, [1, 0, 1])
+  const kept = JSON.parse(JSON.stringify(history.kept()))
+  assert.deepEqual(kept.done.map((step: { outline?: unknown; changes?: unknown }) => [!!step.outline, !!step.changes]), [[true, false]])
+  assert.equal(kept.undone.length, 2)
+  const later = new UndoHistory()
+  later.restore(kept)
+  later.redraw = async (to) => { put.push((to.boundary as { coordinates: number[] }).coordinates[0]) }
+  assert.equal((await later.undo())?.label, 'outline 1')
+  assert.equal(put.at(-1), 0)
+})
+
+test('an outline that could not be put back stays a step to undo', async () => {
+  const history = new UndoHistory()
+  history.record(drawn(0, 1))
+  await assert.rejects(history.undo())
+  history.redraw = async () => { throw new Error('no network') }
+  await assert.rejects(history.undo(), /no network/)
+  assert.equal(history.canUndo, true)
+  assert.equal(history.canRedo, false)
+  history.redraw = async () => {}
+  assert.equal((await history.undo())?.label, 'outline 1')
+})

@@ -1,8 +1,8 @@
 import { Head, Link, router, usePage } from '@inertiajs/react'
 import clsx from 'clsx'
 import type { Point } from 'geojson'
-import { Camera, Download, FileText, Loader2, Plus, X } from 'lucide-react'
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { Camera, Download, FileText, Loader2, LocateFixed, Plane, Plus, X } from 'lucide-react'
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react'
 import { Button } from '@/components/ui/Button'
 import { IconButton } from '@/components/ui/IconButton'
 import { Flash } from '@/components/ui/Flash'
@@ -17,6 +17,7 @@ import {
   type RainSettings, type RainStats, type SunDate, type SunInfo, type SunMode,
   type BuildingPick, type BuildingsInfo, type PlantInfo, type RoadsInfo, type TracedWork, type WalkMode,
 } from '@/relief/controller'
+import { Contained } from '@/relief/Contained'
 import { credits } from '@/relief/credits'
 import { nightClock } from '@/relief/coldAir'
 import { Compass } from '@/relief/Compass'
@@ -39,7 +40,12 @@ import { useFlyKeys } from '@/relief/useFlyKeys'
 import { paletteNeeds, palettePlant } from '@/relief/paletteItem'
 import { browserMemory, strokeHandAsked } from '@/relief/stroke/choice'
 import type { StrokeHandHandle } from '@/relief/stroke/StrokeHand'
+import { addTask as addTaskTo, type NewTask } from '@/relief/addTask'
 import { stakesAsked } from '@/relief/fieldDay/asked'
+import type { StartKit } from '@/relief/start/kit'
+import type { StartActs } from '@/relief/start/StartBook'
+import type { Ground } from '@/relief/start/StartPage'
+import type { StartProps } from '@/relief/start/types'
 import type { FieldDayHandle } from '@/relief/fieldDay/FieldDay'
 import { STRATA_COLORS } from '@/map/plants/strataColors'
 import {
@@ -95,6 +101,10 @@ const ElementStudio = lazy(() => import('@/relief/elements/ElementStudio'))
 const StrokeHand = lazy(() => import('@/relief/stroke/StrokeHand'))
 // A ribbon that cannot come never takes the view away with it.
 const FieldDay = lazy(() => importInPlace(() => import('@/relief/fieldDay/FieldDay')).catch(() => ({ default: () => null })))
+// From the address to the land in relief, tried with the same hand (relief/start).
+const StartPage = lazy(() => import('@/relief/start/StartPage'))
+const StartBook = lazy(() => import('@/relief/start/StartBook'))
+const StartGuest = lazy(() => import('@/relief/start/StartGuest'))
 
 type Props = {
   map: MapData
@@ -116,15 +126,27 @@ type Props = {
   strokeHand: boolean
   /** The map's drone views, newest first. */
   aerialViews: AerialView[]
+  /** What it takes to start in 3D, only given to those who may. */
+  start?: StartProps
 }
+
+/** The new hand of the 3D, asked for in this browser by someone who may try it. */
+const handChosen = ({ strokeHand, canEdit }: Pick<Props, 'strokeHand' | 'canEdit'>) => strokeHand && canEdit && typeof window !== 'undefined' && strokeHandAsked(window.location.search, browserMemory())
 
 /** The map's terrain in 3D: relief, rain and runoff, sun and shade. */
 export default function ReliefShow(props: Props) {
+  const { terrain, start } = props
+  // Opened on a land without its relief: the visit begins there, and goes on once it came.
+  const [starting] = useState(() => !terrain && !!start && handChosen(props))
   return (
     <>
       <Head title={`${t('relief.page.title')} · ${props.map.name}`} />
       <Flash />
-      {props.terrain ? <ReliefViewer {...props} terrain={props.terrain} /> : <ReliefEmpty {...props} />}
+      {starting && start ? (
+        <Suspense fallback={<div className="h-dvh bg-paper" />}>
+          <StartPage map={props.map} start={start} terrain={terrain} viewer={(ground) => <ReliefViewer {...props} terrain={ground.terrain} ground={ground} />} />
+        </Suspense>
+      ) : terrain ? <ReliefViewer {...props} terrain={terrain} /> : <ReliefEmpty {...props} />}
     </>
   )
 }
@@ -222,11 +244,35 @@ const NOT_DRAWN = new Set([...GROWING_KINDS, 'boundary'])
 /** How often what teammates changed is drawn, when it comes in a crowd (ms). */
 const NEWS_BEAT_MS = 500
 
+const noNews = () => () => {}
+
+/** How long a finer relief takes to show over the one before it (ms). */
+const UNCOVER_MS = 700
+
+/** A sheet over the 3D picture, unseen until the relief drawn on it is ready. */
+function layOver(container: HTMLElement): HTMLDivElement {
+  const sheet = document.createElement('div')
+  sheet.className = 'absolute inset-0'
+  sheet.dataset.reliefSheet = ''
+  Object.assign(sheet.style, { opacity: '0', pointerEvents: 'none', transition: `opacity ${UNCOVER_MS}ms ease` })
+  container.append(sheet)
+  return sheet
+}
+
+/** It shows, and takes the hand at once; what was under it can go. */
+async function uncover(sheet: HTMLDivElement) {
+  Object.assign(sheet.style, { opacity: '1', pointerEvents: '' })
+  await new Promise((resolve) => { window.setTimeout(resolve, UNCOVER_MS + 60) })
+  sheet.parentElement?.querySelectorAll<HTMLElement>(':scope > [data-relief-sheet]').forEach((other) => { if (other !== sheet) other.remove() })
+}
+
 function isCompact() {
   return typeof window !== 'undefined' && window.matchMedia('(max-width: 640px)').matches
 }
 
-function ReliefViewer({ map, terrain, features, variants, growingPlants, timezone, location, landcoverClasses, soilModel, buildingsUrl, roadsUrl, mapEntitlements, canEdit, strokeHand, aerialViews }: Props & { terrain: TerrainGridData }) {
+/** `ground`: the land one started on (relief/start), its first relief until the fine one comes. */
+function ReliefViewer({ map, terrain, overview, features, variants, growingPlants, timezone, location, landcoverClasses, soilModel, buildingsUrl, roadsUrl, mapEntitlements, canEdit, strokeHand, aerialViews, start, ground }: Props & { terrain: TerrainGridData; ground?: Ground }) {
+  const provisional = ground?.provisional ?? null
   const container = useRef<HTMLDivElement>(null)
   const controller = useRef<ReliefController | null>(null)
   const [loading, setLoading] = useState<LoadingStep | 'failed' | 'webgl'>('download')
@@ -355,7 +401,7 @@ function ReliefViewer({ map, terrain, features, variants, growingPlants, timezon
   // ---- Any element of the library, drawn and set here (relief/elements).
   const [studioRequest, setStudioRequest] = useState<StudioRequest>(null)
   // The hand that draws on the land (relief/stroke), for those who may and asked for it in this browser.
-  const [handAsked] = useState(() => strokeHand && canEdit && typeof window !== 'undefined' && strokeHandAsked(window.location.search, browserMemory()))
+  const [handAsked] = useState(() => handChosen({ strokeHand, canEdit }))
   const hand = useRef<StrokeHandHandle | null>(null)
   // With that hand, one history for all that is done in 3D: as long as the work, kept in this browser.
   const [journal] = useState(() => (handAsked ? new UndoHistory({ limit: Infinity }) : undefined))
@@ -363,6 +409,11 @@ function ReliefViewer({ map, terrain, features, variants, growingPlants, timezon
   const fieldDay = useRef<FieldDayHandle | null>(null)
   const [stakes, setStakes] = useState(() => (handAsked ? stakesAsked(window.location.search) : null))
   const [bookOpen, setBookOpen] = useState(!!stakes)
+  // The first hour on a land (relief/start): its notebook lies where that one does, and its hand takes the place of the inks.
+  const [startKit, setStartKit] = useState<StartKit | null>(null)
+  const startMode = useSyncExternalStore(startKit?.session.subscribe ?? noNews, () => startKit?.session.get().mode ?? null)
+  const startFolded = useSyncExternalStore(startKit?.session.subscribe ?? noNews, () => startKit?.session.get().folded ?? false)
+  const starting = handAsked && (startMode != null || provisional != null)
   // Once opened it stays: « Annuler » remembers what was done in this view.
   const [studioOn, setStudioOn] = useState(() => handAsked || compareStore.get().other != null)
   const [studioBusy, setStudioBusy] = useState(false)
@@ -637,11 +688,9 @@ function ReliefViewer({ map, terrain, features, variants, growingPlants, timezon
     if (added) setLastPlanted(null)
   }
 
-  /** Something to go and look at outside, at the foot of the project's last list. */
-  async function addTask(task: { title: string; notes?: string; feature_ids?: number[] }): Promise<boolean> {
+  async function addTask(task: NewTask): Promise<boolean> {
     try {
-      const { lists } = await api<{ lists: Array<{ id: number }> }>(`/maps/${map.id}/tasks.json`)
-      await api(`/maps/${map.id}/tasks`, { method: 'POST', body: { task: { task_list_id: lists[lists.length - 1]?.id, ...task } } })
+      await addTaskTo(map.id, task)
       toast(t('relief.planting.check.added'), { tone: 'success' })
       return true
     } catch {
@@ -679,58 +728,102 @@ function ReliefViewer({ map, terrain, features, variants, growingPlants, timezon
     }
   }
 
+  /** The relief standing in the view; with the hand that draws, a finer one takes its place without a page to turn. */
+  const [landed, setLanded] = useState(terrain.version)
+  const [landTrouble, setLandTrouble] = useState(false)
+  const boundaryNow = useRef(map.boundary)
+  boundaryNow.current = map.boundary
+  const leaving = useRef(false)
+  useEffect(() => { leaving.current = false; return () => { leaving.current = true } }, [])
+
   useEffect(() => {
     if (!container.current) return
     // The 3D opens on the drone view the plan shows (« Couches »), a new one first.
     aerialStore.init(map.id, aerialViews)
     drawnVariant.current = shownVariantId()
-    const instance = new ReliefController({
-      container: container.current,
+    // The land one works on stays until the finer one is ready, laid over it.
+    const before = controller.current
+    const sheet = before ? layOver(container.current) : null
+    // Until then what the new one says waits: the page speaks of the land it shows.
+    let shown = !before
+    const later: Array<() => void> = []
+    const say = <T,>(tell: (value: T) => void) => (value: T) => { if (shown) tell(value); else later.push(() => tell(value)) }
+    const instance: ReliefController = new ReliefController({
+      container: sheet ?? container.current,
       terrain,
-      features: shownOf(features),
+      features: shownOf(before ? featureList.current : features),
       boundary: map.boundary,
       landcoverClasses,
       soil: soilModel,
       location,
       timezone,
       layerColors: LAYER_COLORS,
-      buildingsUrl,
-      roadsUrl,
+      buildingsUrl: provisional ? provisional.buildingsUrl : buildingsUrl,
+      roadsUrl: provisional ? null : roadsUrl,
       droneViews: aerialViews,
       droneViewId: aerialStore.get().viewId,
-      onDrone: setDroneStatus,
-      growingPlants: grownIn(growingPlants, shownOf(features)),
+      onDrone: say(setDroneStatus),
+      growingPlants: grownIn(growingPlants, shownOf(before ? featureList.current : features)),
       strataColors: STRATA_COLORS,
+      standInPlace: handAsked,
       compact: isCompact(),
-      onWalk: (mode) => {
+      onWalk: say((mode: WalkMode) => {
         setWalk(mode)
         // At eye level the relief is shown unexaggerated (and back after).
         setView((current) => (current ? { ...current, exaggeration: instance.view.exaggeration } : current))
         if (mode !== 'off') setProbe(null)
-      },
-      onBuildings: setBuildings,
-      onRoads: setRoads,
-      onLoading: (step) => setLoading(step),
-      onStats: setStats,
-      onSun: setSunInfo,
-      onDesigns: setDesigns,
-      onNiva: (info) => {
+      }),
+      onBuildings: say(setBuildings),
+      onRoads: say(setRoads),
+      onLoading: (step) => { if (!before) setLoading(step) },
+      onStats: say(setStats),
+      onSun: say(setSunInfo),
+      onDesigns: say(setDesigns),
+      onNiva: say((info: NivaInfo) => {
         setNiva(info)
         // The headlights switch on by themselves at night.
         setNivaSettings((current) => ({ ...current, lights: { ...instance.nivaLights } }))
-      },
+      }),
     })
-    controller.current = instance
-    // script/element_pictures.mjs photographs the elements through it, script/relief_bench.mjs measures the view (`bench`).
-    if (import.meta.env.MODE === 'development') {
-      Object.assign(window, { __relief: instance })
-      void import('@/relief/bench').then(({ benchOf }) => Object.assign(instance, { bench: benchOf(instance) }))
+    const take = () => {
+      controller.current = instance
+      shown = true
+      // script/element_pictures.mjs photographs the elements through it, script/relief_bench.mjs measures the view (`bench`).
+      if (import.meta.env.MODE === 'development') {
+        Object.assign(window, { __relief: instance })
+        void import('@/relief/bench').then(({ benchOf }) => Object.assign(instance, { bench: benchOf(instance) }))
+      }
     }
+    if (!before) take()
     instance.plantsView.dots = plantsView.dots
     instance.plantsView.detail = plantsView.detail
-    instance.load().then(() => {
+    setLandTrouble(false)
+
+    /** The finer relief goes under what one is doing: same eye, same light, and what was drawn meanwhile. */
+    const takeOver = async (old: ReliefController) => {
+      while (inHand() && !instance.disposed) await new Promise((resolve) => { window.setTimeout(resolve, 200) })
       if (instance.disposed) return
-      setView({ ...instance.view })
+      instance.setFeatures(shownOf(featureList.current))
+      instance.setGrowingPlants(grownIn(landKeeper.current?.grown(growing.current, featureList.current) ?? growing.current, shownOf(featureList.current)))
+      instance.setBoundary(boundaryNow.current)
+      await instance.standFor(old)
+      if (instance.disposed) return
+      take()
+      setPlaying(false)
+      setProbe(null)
+      later.splice(0).forEach((tell) => tell())
+      setStats(null)
+      setLanded(terrain.version)
+      if (sheet) await uncover(sheet)
+      old.dispose()
+    }
+
+    instance.load().then(async () => {
+      if (instance.disposed) return
+      if (before) await takeOver(before)
+      if (instance.disposed) return
+      // The lines of water one chose to see or not are one's own, whatever the relief.
+      setView((current) => ({ ...instance.view, ...(before && current ? { axes: current.axes, hollows: current.hollows } : {}) }))
       setZRange(instance.zRange)
       setDesignCount(instance.designs.length + instance.strips.length + instance.tanks.length)
       setPlantCount(instance.plants.length)
@@ -738,22 +831,41 @@ function ReliefViewer({ map, terrain, features, variants, growingPlants, timezon
     }).catch((error: unknown) => {
       if (instance.disposed) return
       console.error(error)
+      if (before && controller.current === before) {
+        // The land one has stays; the notebook says that the other one could not be laid.
+        instance.dispose()
+        sheet?.remove()
+        setLandTrouble(true)
+        return
+      }
       setLoading(/webgl/i.test(String(error)) ? 'webgl' : 'failed')
     })
     return () => {
+      // Another relief comes: this one stays in place until it can be replaced, unless it never stood.
+      if (handAsked && !leaving.current && controller.current === instance && instance.scene) return
       instance.dispose()
+      if (sheet && !leaving.current) sheet.remove()
       if (controller.current === instance) controller.current = null
+      else if (leaving.current) controller.current?.dispose()
     }
     // The page mounts once per terrain version.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [terrain.version])
+
+  const { onStanding } = ground ?? {}
+  const stands = loading === 'failed' || loading === 'webgl' ? loading : ready ? 'ready' : null
+  useEffect(() => {
+    if (stands) onStanding?.(stands === 'ready' ? null : t(`relief.page.loading.${stands}`))
+    // Said once, whatever function the page gives.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stands])
 
   // The grounds' pictures, once the terrain is there and the machine has a moment.
   useEffect(() => {
     if (!ready) return
     const timer = setTimeout(() => setPreviews(controller.current?.previews() ?? {}), 300)
     return () => clearTimeout(timer)
-  }, [ready])
+  }, [ready, landed])
   useEffect(() => {
     if (droneStatus === 'ready') setDronePreview(controller.current?.dronePreview() ?? null)
   }, [droneStatus, view?.droneViewId])
@@ -819,6 +931,26 @@ function ReliefViewer({ map, terrain, features, variants, growingPlants, timezon
     controller.current?.resetRain()
     setPlaying(false)
     setStats(controller.current?.stats() ?? null)
+  }
+
+  /** What the notebook of the first hour (relief/start) asks of the page. */
+  const startActs: StartActs = {
+    noon: (on) => {
+      const c = controller.current
+      if (!c || !on) return updateSun({ mode: 'off' })
+      const { min, max } = c.sunWindow('winter')
+      updateSun({ mode: 'instant', date: 'winter', minutes: Math.round((min + max) / 2) })
+    },
+    storm: (on) => {
+      resetRain()
+      if (!on) return
+      updateRain({ intensity: 30, duration: 60, soilState: 'normal' })
+      controller.current?.play()
+      setPlaying(!!controller.current?.playing)
+    },
+    togglePlay,
+    saturday: () => { startKit?.session.close(); setBookOpen(true) },
+    clear: () => { setProbe(null); setPlantInfo(null); setRoofPick(null) },
   }
 
   /** The same shower, with or without the works: from its first drop. */
@@ -1074,7 +1206,14 @@ function ReliefViewer({ map, terrain, features, variants, growingPlants, timezon
   const exploring = walk !== 'off' || nivaActive
   // On a phone the open sheet covers the lower half: the terrain moves up above it.
   const lift = phone && panelOpen && !exploring ? 0.2 : 0
-  useEffect(() => { controller.current?.setLift(lift) }, [lift, ready])
+  useEffect(() => { controller.current?.setLift(lift) }, [lift, ready, landed])
+  // One draws on a bare land: where water runs is for later, and a first relief does not know it.
+  const { axes = true, hollows = true } = view ?? {}
+  useEffect(() => {
+    const c = controller.current
+    const water = { axes: axes && !starting, hollows: hollows && !starting }
+    if (handAsked && ready && c && (c.view.axes !== water.axes || c.view.hollows !== water.hollows)) c.setOverlay(water)
+  }, [handAsked, starting, axes, hollows, ready, landed])
   const panelBefore = useRef(false)
   useEffect(() => {
     if (exploring) {
@@ -1136,6 +1275,11 @@ function ReliefViewer({ map, terrain, features, variants, growingPlants, timezon
     }
     if (studio.current?.drawing()) {
       studio.current.click(event)
+      return
+    }
+    // The first hour: the ground one touches says what it is, and nothing else opens.
+    if (starting) {
+      setProbe(await controller.current?.probe(event) ?? null)
       return
     }
     // The notebook is open: what one touches is a work to find on its page.
@@ -1538,10 +1682,12 @@ function ReliefViewer({ map, terrain, features, variants, growingPlants, timezon
     if (!c || !view || !ready) return keptRelief.current
     return reliefView(view, c.overviewCamera())
   }
+  // The first relief has a view of its own: its ground is not the same.
+  const reloadKey = provisional ? `relief-first:${map.id}` : `relief:${map.id}`
   useEffect(() => {
-    keptRelief.current = readReloadView<ReliefView>(`relief:${map.id}`)
-    return keepViewForReload(`relief:${map.id}`, () => looking.current())
-  }, [map.id])
+    keptRelief.current = readReloadView<ReliefView>(reloadKey)
+    return keepViewForReload(reloadKey, () => looking.current())
+  }, [reloadKey])
   useEffect(() => {
     if (!ready || !keptRelief.current) return
     const relief = keptRelief.current
@@ -1700,7 +1846,7 @@ function ReliefViewer({ map, terrain, features, variants, growingPlants, timezon
 
   // A new object each time what stands in the 3D changes: the names are read again.
   const namesYear = Math.round(growth.shown)
-  const namesVersion = useMemo(() => ({ elements, growingPlants, namesYear, sceneView, variantId, plantsView, heights: view?.exaggeration }), [elements, growingPlants, namesYear, sceneView, variantId, plantsView, view?.exaggeration])
+  const namesVersion = useMemo(() => ({ elements, growingPlants, namesYear, sceneView, variantId, plantsView, heights: view?.exaggeration, landed }), [elements, growingPlants, namesYear, sceneView, variantId, plantsView, view?.exaggeration, landed])
 
   function chooseNames(on: boolean) {
     setNamesOn(on)
@@ -1730,17 +1876,18 @@ function ReliefViewer({ map, terrain, features, variants, growingPlants, timezon
   const withOthers = peopleOf(usePresence().peers, 'relief').length > 0
   const sheetOpen = !!studioRequest && !studioBusy
   const waterOpen = !!(waterKind || waterResult)
-  const barShown = plantCount > 0 && plantsView.on && niva.mode !== 'driving'
+  const barShown = plantCount > 0 && plantsView.on && niva.mode !== 'driving' && !starting
   // The hand that draws has its place at the bottom left of the scene, on a tablet and up.
-  const handOn = handAsked && ready && !phone && !presenting
+  const handOn = handAsked && ready && (!phone || starting) && !presenting
   const bookShown = bookOpen && handOn
+  const startShown = startMode != null && !bookShown && !presenting
   const handFree = !exploring && !studioBusy && !waterOpen && !plantTool && !figurePlacing && !comparing && studioRequest?.step !== 'group'
   // The scene between the panel and what stands on the right: chips, years and tools keep to it.
   const room = {
-    '--scene-left': presenting ? (presentSettings ? '25rem' : '0.75rem') : bookShown ? '26.75rem' : inScene ? '26rem' : panelOpen ? '25rem' : '5.75rem',
+    '--scene-left': presenting ? (presentSettings ? '25rem' : '0.75rem') : bookShown || starting ? (startFolded && startShown ? '0.75rem' : '26.75rem') : inScene ? '26rem' : panelOpen ? '25rem' : '5.75rem',
     '--scene-right': presenting ? '0.75rem' : sheetOpen ? '30.75rem' : waterOpen ? '31.75rem' : plantTool ? '33.75rem' : '7rem',
     // The ink stands left of the years where both have room, above them where they do not.
-    ...(handOn && handFree && !bookShown ? {
+    ...(handOn && handFree && !bookShown && !starting ? {
       '--bar-left': 'calc(var(--scene-left) + clamp(0rem, (100vw - var(--scene-left) - var(--scene-right) - 41rem) * 999, 13rem))',
       '--ink-up': barShown ? 'clamp(0rem, (41rem - 100vw + var(--scene-left) + var(--scene-right)) * 999, 8.5rem)' : '0rem',
     } : {}),
@@ -1750,7 +1897,7 @@ function ReliefViewer({ map, terrain, features, variants, growingPlants, timezon
     '--card-right': presenting ? '0.75rem' : sheetOpen ? '30.75rem' : '7rem',
     // Above the years, themselves above the sources of the pictures.
     '--card-bottom': barShown ? '10rem' : '3rem',
-    '--card-top': phone && !presenting ? '4.25rem' : '0.75rem',
+    '--card-top': phone && !presenting && !starting ? '4.25rem' : '0.75rem',
   } as CSSProperties
 
   return (
@@ -1768,9 +1915,9 @@ function ReliefViewer({ map, terrain, features, variants, growingPlants, timezon
         onPointerMove={onPointerMove}
       />
       {handAsked && ready && (
-        <Suspense fallback={null}>
+        <Contained part="stroke_hand" card="bottom-3 left-(--scene-left)"><Suspense fallback={null}>
           <StrokeHand
-            key={terrain.version} ref={hand} mapId={map.id} controller={controller} surface={container} touch={touch}
+            key={landed} ref={hand} mapId={map.id} controller={controller} surface={container} touch={touch}
             active={handOn && handFree && !bookShown} project={drawnMode === 'project'} elements={elements} growing={growingPlants} growth={growth} today={Math.round(plantToday)}
             selectedId={studioRequest?.step === 'sheet' ? studioRequest.id : null}
             onTake={(ink) => {
@@ -1784,13 +1931,23 @@ function ReliefViewer({ map, terrain, features, variants, growingPlants, timezon
             }}
             onMore={openAdd} onSheet={(id) => askStudio({ step: 'sheet', id })} onPlanted={reloadPlants}
             land={land!} onHeld={() => { setPlantInfo(null); setProbe(null); setRoofPick(null) }}
+            guest={startKit && startMode ? (lent) => <Suspense fallback={null}><StartGuest kit={startKit} lent={lent} controller={controller} /></Suspense> : undefined}
           />
-        </Suspense>
+        </Suspense></Contained>
       )}
-      {handOn && (
-        <Suspense fallback={null}>
+      {handAsked && ready && start && (
+        <Contained part="first_hour" card="left-3 top-3"><Suspense fallback={null}>
+          <StartBook
+            map={map} start={start} history={journal!} begins={!!ground} first={ground?.first ?? null} onPlace={ground?.onPlace} onFirst={provisional != null} overview={overview}
+            landed={landed} troubled={landTrouble} controller={controller} elements={elements} touch={touch} phone={phone}
+            free={handFree && !inScene && !sheetOpen && !bookOpen && !presenting} sun={sunInfo} stats={stats} playing={playing} rain={rain} acts={startActs} onKit={setStartKit}
+          />
+        </Suspense></Contained>
+      )}
+      {handOn && !starting && (
+        <Contained part="field_day" onFault={() => { setStakes(null); setBookOpen(false); toast(t('relief.page.part_closed'), { tone: 'error' }) }}><Suspense fallback={null}>
           <FieldDay
-            key={`day-${terrain.version}`} ref={fieldDay} map={{ id: map.id, name: map.name }} controller={controller} studio={studio} elements={elements} touch={touch} canEdit={canEdit}
+            key={`day-${landed}`} ref={fieldDay} map={{ id: map.id, name: map.name }} controller={controller} studio={studio} elements={elements} touch={touch} canEdit={canEdit}
             open={bookOpen} free={handFree && !inScene && !sheetOpen} first={stakes}
             onOpen={(open) => {
               setStakes(null)
@@ -1800,7 +1957,7 @@ function ReliefViewer({ map, terrain, features, variants, growingPlants, timezon
             onToday={(today) => { if ((sceneViewRef.current === 'existing') !== today) chooseSceneView(today ? 'existing' : 'project') }}
             onFeatures={upsertElements}
           />
-        </Suspense>
+        </Suspense></Contained>
       )}
 
       {ready && (
@@ -1812,7 +1969,7 @@ function ReliefViewer({ map, terrain, features, variants, growingPlants, timezon
       )}
       {ready && namesOn && <NamesLayer controller={controller} nameOf={nameOf} version={namesVersion} />}
 
-      {loadingLabel && (
+      {loadingLabel && !provisional && (
         <div className="pointer-events-none absolute inset-x-0 top-1/2 z-10 flex -translate-y-1/2 justify-center px-6">
           <p className={clsx(
             'flex items-center gap-2 rounded-full bg-white/85 px-4 py-2 text-sm shadow-sm backdrop-blur',
@@ -1886,7 +2043,7 @@ function ReliefViewer({ map, terrain, features, variants, growingPlants, timezon
           {captureNote && <p className="rounded-full bg-leaf-700 px-3 py-1 text-sm text-white shadow">{captureNote}</p>}
         </div>
       )}
-      {phone
+      {starting ? null : phone
         ? (!presenting || presentSettings) && !inScene && <PanelPhone {...shell} bars={!presenting} open={panelOpen && !sheetOpen} onAdd={canEdit && ready ? () => openAdd() : undefined} />
         : <PanelCard {...shell} hidden={(presenting && !presentSettings) || bookShown} />}
 
@@ -2009,6 +2166,8 @@ function ReliefViewer({ map, terrain, features, variants, growingPlants, timezon
           })}
           onSheet={(id) => askStudio({ step: 'sheet', id })}
           onClose={() => setProbe(null)}
+          note={provisional?.note}
+          drains={!handAsked || !(provisional || start?.sourceM)}
         />
       )}
 
@@ -2040,7 +2199,13 @@ function ReliefViewer({ map, terrain, features, variants, growingPlants, timezon
             onFaceNorth={() => controller.current?.faceNorth()}
             className="h-16 w-16 rounded-full focus-visible:outline-2 focus-visible:outline-prune-600 sm:mr-2 sm:h-17 sm:w-17"
           />
-          {!presenting && (
+          {starting && (
+            <div role="toolbar" aria-label={t('relief_panel.dock.label')} className="flex flex-col rounded-2xl bg-paper p-1 shadow-lg ring-1 ring-loam-200 sm:mr-2">
+              <IconButton label={t('relief_panel.dock.reset')} className="size-[48px]!" onClick={() => controller.current?.resetView()}><LocateFixed /></IconButton>
+              <IconButton label={t('relief_panel.dock.top')} className="size-[48px]!" onClick={() => controller.current?.topView()}><Plane className="-rotate-45" /></IconButton>
+            </div>
+          )}
+          {!presenting && !starting && (
             <Dock
               walking={walk !== 'off'} driving={nivaActive}
               onReset={() => { parkNiva(); controller.current?.resetView() }} onTop={() => { parkNiva(); controller.current?.topView() }}
@@ -2052,7 +2217,8 @@ function ReliefViewer({ map, terrain, features, variants, growingPlants, timezon
           )}
         </div>
       )}
-      {ready && !presenting && (
+      {/* In the first hour, the page of the notebook lights the sun and lets the rain fall, and puts them out. */}
+      {ready && !presenting && !starting && (
         <SceneChips chips={chips} className={clsx(
           'left-2 right-24 sm:left-(--scene-left) sm:right-(--scene-right) sm:justify-center',
           presentationStep ? 'top-34 sm:top-16' : withOthers ? 'top-39 sm:top-3 sm:pl-60' : 'top-26 sm:top-3',
@@ -2105,8 +2271,12 @@ function ReliefViewer({ map, terrain, features, variants, growingPlants, timezon
 
 // ---- Probe ----------------------------------------------------------------------
 
-function ProbeCard({ probe, sunTime, coldTime, surfaces, onSheet, onClose }: {
+function ProbeCard({ probe, sunTime, coldTime, surfaces, onSheet, onClose, note, drains = true }: {
   probe: ProbeInfo
+  /** What is to be said of these measures: they come from the first relief. */
+  note?: string
+  /** The relief is fine enough to say how much ground drains here. */
+  drains?: boolean
   /** The surfaces drawn around the point touched: a pond, a bed, a zone. */
   surfaces: Array<{ id: number; name: string }>
   onSheet: (id: number) => void
@@ -2143,7 +2313,7 @@ function ProbeCard({ probe, sunTime, coldTime, surfaces, onSheet, onClose }: {
   } else if (probe.cold?.flowing) {
     lines.push(<p key="cold">{t('relief.page.probe.cold_flowing', { time: coldTime })}</p>)
   }
-  lines.push(<p key="drained">{t('relief.page.probe.drained', { area: formatSurface(probe.drained) })}</p>)
+  if (drains) lines.push(<p key="drained">{t('relief.page.probe.drained', { area: formatSurface(probe.drained) })}</p>)
   if (probe.hollow > 0.05) lines.push(<p key="hollow">{t('relief.page.probe.hollow', { depth: formatDepth(probe.hollow) })}</p>)
   if (probe.water) {
     lines.push(<p key="water">{probe.water.speed > 0.01
@@ -2168,6 +2338,7 @@ function ProbeCard({ probe, sunTime, coldTime, surfaces, onSheet, onClose }: {
       </button>
       <p className="font-semibold text-loam-900">{t('relief.page.probe.altitude', { value: formatNumber(probe.altitude, 1) })}</p>
       {lines}
+      {note && <p className="font-semibold text-loam-800">{note}</p>}
       {surfaces.length > 0 && (
         <div className="flex flex-wrap gap-1.5 pt-1.5">
           {surfaces.map(({ id, name }) => (

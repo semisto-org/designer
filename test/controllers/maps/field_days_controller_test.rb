@@ -45,6 +45,21 @@ class Maps::FieldDaysControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  # A line of one's own is about no element: the page reads its list all the same.
+  test "every task of the day says all the page reads, a line of one's own too" do
+    sign_in_as @map.owner
+    post map_field_day_path(@map), params: { task: { title: "Regarder la clôture du fond" } }, as: :json
+    assert_response :created
+    body = response.parsed_body
+    get map_field_day_path(@map), as: :json
+    [ body["task"], *body["board"]["tasks"], *response.parsed_body["board"]["tasks"] ].each do |task|
+      assert_equal [], task["features"], "an empty list, never nothing"
+      assert_empty %w[id title notes key dueOn completedAt completedBy assignee] - task.keys
+    end
+    post map_staking_path(@map), params: { features: [ @swale.id ] }, as: :json
+    assert_equal [ [ @swale.id ] ], response.parsed_body["tasks"].map { |task| task["features"].map { _1["id"] } }
+  end
+
   test "someone who is not on the map finds nothing there" do
     sign_in_as users(:alice)
     @map.memberships.destroy_all

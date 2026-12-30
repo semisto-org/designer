@@ -1146,7 +1146,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_160000) do
     t.datetime "queued_at"
     t.datetime "retry_at"
     t.string "detail_key"
-    t.index ["map_id"], name: "index_map_terrains_on_map_id", unique: true
+    t.index ["map_id", "detail_key"], name: "index_map_terrains_on_map_id_and_detail_key", unique: true, where: "(map_id IS NOT NULL)", nulls_not_distinct: true
     t.index ["territory_id", "detail_key"], name: "index_map_terrains_on_territory_id_and_detail_key", unique: true, where: "(territory_id IS NOT NULL)", nulls_not_distinct: true
     t.check_constraint "num_nonnulls(map_id, territory_id) = 1", name: "map_terrains_one_owner"
   end

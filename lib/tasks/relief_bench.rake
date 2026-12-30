@@ -1,6 +1,7 @@
-# The three maps the 3D view is measured and judged on
+# The maps the 3D view is measured and judged on
 # (script/relief_bench.mjs), always the same, on accounts of their own:
 #
+#   nowhere a name and nothing else: no address, no outline, no terrain
 #   bare    an address and a centre: no outline, no terrain
 #   valley  1.6 ha on the side of a Belgian valley, with its relief, its
 #           surface, its land cover and its ortho; a house, trees and a hedge,
@@ -15,11 +16,13 @@
 #
 # Writes the ids to tmp/relief_bench/ids.json, or OUT (and prints them), with
 # buildings.json and roads.json beside it: the neighbourhood OpenStreetMap
-# would have given, that the script serves to the page.
+# would have given, that the script serves to the page. A server started with
+# RELIEF_BENCH=1 answers in the same way for the address search, the
+# elevation service and the cadastre (lib/tasks/relief_bench/world.rb).
 # Development and test only.
 
 namespace :relief do
-  desc "Development only: make the three maps of the 3D bench again (bare, valley, garden)"
+  desc "Development only: make the maps of the 3D bench again (nowhere, bare, valley, garden)"
   task bench: :environment do
     abort "Development or test only" unless Rails.env.local?
     abort "No plant species: run bin/rails db:seed first" unless PlantSpecies.exists?
@@ -37,6 +40,8 @@ namespace :relief do
           user.assign_attributes(name:, account_kind: "professional", tour_seen_at: Time.current)
         end
       end
+      # The admins try the new hand of the 3D view; the editor sees what everyone sees.
+      designer.update!(admin: true)
       Map.where(owner: [ designer, editor ]).destroy_all
 
       factory = GeoJsonGeometry::FACTORY
@@ -45,6 +50,7 @@ namespace :relief do
       place = { owner: designer, zoom: 18, center: factory.point(*ReliefBench::Land::CENTER), address: ReliefBench::Land::ADDRESS, first_hour_started_at: Time.current }
       boundary = factory.multi_polygon([ factory.polygon(factory.linear_ring([ *outline, outline.first ])) ])
 
+      nowhere = Map.create!(owner: designer, name: "Banc 3D : sans adresse", first_hour_started_at: Time.current)
       bare = Map.create!(**place, name: "Banc 3D : terrain nu")
       valley, garden = [ "Banc 3D : la vallée", "Banc 3D : le jardin" ].map do |name|
         map = Map.create!(**place, name:, boundary:)
@@ -60,7 +66,7 @@ namespace :relief do
       garden.memberships.create!(user: editor, role: "editor")
       variants = ReliefBench::Design.new(garden, land, by: designer).garden(second_editor: editor)
 
-      ids = { bare: bare.id, valley: valley.id, garden: garden.id, garden_variants: variants.map(&:id),
+      ids = { nowhere: nowhere.id, bare: bare.id, valley: valley.id, garden: garden.id, garden_variants: variants.map(&:id),
               accounts: { owner: designer.email_address, editor: editor.email_address } }
       path = Pathname(ENV.fetch("OUT") { Rails.root.join("tmp/relief_bench/ids.json") })
       FileUtils.mkdir_p(path.dirname)

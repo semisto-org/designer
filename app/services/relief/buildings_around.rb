@@ -11,13 +11,15 @@
 # Either may fail on its own: the relief stays usable without them.
 module Relief
   class BuildingsAround
-    def initialize(map)
+    # terrain: whose extent is asked, the map's own unless said.
+    def initialize(map, terrain: map.terrain)
       @map = map
+      @terrain = terrain
     end
 
     # The JSON answer; nil before the terrain is imported.
     def call
-      bounds = @map.terrain&.ready? && @map.terrain.bounds
+      bounds = @terrain&.ready? && @terrain.bounds
       return nil unless bounds
 
       footprints(bounds).merge(models: models(bounds))

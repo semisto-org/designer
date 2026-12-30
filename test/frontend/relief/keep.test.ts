@@ -243,6 +243,67 @@ test('what the server adds by itself goes back too, even when its echo comes bef
   }
 })
 
+test('what the land says by itself is no step: « Rétablir » stays, and every step goes both ways over it', async () => {
+  const server = new Server()
+  const box = browser()
+  let page = new Page(server, box)
+  const tree = (own: Record<string, unknown>) => state(4, { kind: 'existing_tree', properties: own })
+  const [house, oak] = [page.keeper.fresh(), page.keeper.fresh()]
+  page.keeper.do('maison', [{ is: 'made', id: house, state: state(1) }])
+  page.keeper.do('arbre', [{ is: 'made', id: oak, state: tree({ height_awaited: true }) }])
+  await page.quiet()
+  const id = page.keeper.idOf(oak)
+  page.edit(id, { geometry: { type: 'Point', coordinates: [4.5, 50] } }, 'déplacement')
+  page.edit(id, { properties: { height_awaited: true, height_m: 8 } }, 'hauteur')
+  page.keeper.do('haie', [{ is: 'made', id: page.keeper.fresh(), state: state(6, { kind: 'existing_hedge' }) }])
+  await page.quiet()
+  await page.keeper.go(-2)
+  await page.quiet()
+
+  // The finer relief comes, on a page loaded again: 13 m.
+  page.keeper.dispose()
+  page = new Page(server, box)
+  const [was, steps] = [page.state(id), page.history.list.done.length]
+  page.keeper.remark('les hauteurs mesurées', [edited(id, was, { ...was, properties: { height_m: 13 } })!])
+  await page.quiet()
+  assert.deepEqual(page.state(id).properties, { height_m: 13 })
+  assert.deepEqual([page.history.list.done.length, page.history.list.undone.length], [steps, 2], 'nobody did anything: what can be done again still can')
+  const measured = server.content
+
+  // Loaded again, all the way back, then forward: nobody is asked anything.
+  page.keeper.dispose()
+  page = new Page(server, box)
+  assert.equal(await page.keeper.go(-10), 3)
+  await page.quiet()
+  assert.deepEqual([page.shown, page.keeper.get().asked], [[], []])
+  await page.keeper.go(3)
+  await page.quiet()
+  assert.equal(server.content, measured)
+  await page.keeper.go(1)
+  await page.quiet()
+  assert.equal(page.state(id).properties.height_m, 8, 'the height someone wrote is written again over the measured one')
+  await page.keeper.go(-1)
+  await page.quiet()
+  assert.equal(server.content, measured)
+  assert.deepEqual(page.keeper.get().asked, [])
+})
+
+test('what the server made by itself is a step like any other: taken back, brought back, the same number', async () => {
+  const server = new Server()
+  const page = new Page(server, browser())
+  const id = server.put(state(4, { name: 'Le creux' }))
+  page.keeper.made('l’ajout de « Le creux »', server.feature(id))
+  assert.deepEqual([page.state(id).name, page.keeper.get().waiting, page.history.list.done.length], ['Le creux', 0, 1])
+  const before = server.content
+  await page.keeper.step('undo')
+  await page.quiet()
+  assert.deepEqual([server.list.length, page.shown.length], [0, 0])
+  await page.keeper.step('redo')
+  await page.quiet()
+  assert.equal(server.content, before)
+  page.keeper.dispose()
+})
+
 test('a step taken back before it left is never sent', async () => {
   const server = new Server()
   const id = server.put(state(1))

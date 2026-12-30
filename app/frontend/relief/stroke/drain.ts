@@ -35,17 +35,20 @@ export class DrainField {
   /** Donors of each cell, one after the other: `from[first[i]] … from[first[i + 1] - 1]`. */
   private readonly first: Int32Array
   private readonly from: Int32Array
+  /** Where each cell drains, without a loop (Relief::FlowGrid#receivers). */
+  private readonly to: Int32Array
   private readonly seen: Int32Array
   private readonly queue: Int32Array
   private turn = 0
 
-  private constructor(grid: { cols: number; rows: number; cell: number; offset: number }, first: Int32Array, from: Int32Array) {
+  private constructor(grid: { cols: number; rows: number; cell: number; offset: number }, first: Int32Array, from: Int32Array, to: Int32Array) {
     this.cols = grid.cols
     this.rows = grid.rows
     this.cell = grid.cell
     this.offset = grid.offset
     this.first = first
     this.from = from
+    this.to = to
     this.seen = new Int32Array(grid.cols * grid.rows)
     this.queue = new Int32Array(grid.cols * grid.rows)
   }
@@ -147,7 +150,41 @@ export class DrainField {
       if (to[i] >= 0) from[at[to[i]]++] = i
       if (own[i] >= 0 && own[i] !== to[i]) from[at[own[i]]++] = i
     }
-    return new DrainField(grid, first, from)
+    return new DrainField(grid, first, from, to)
+  }
+
+  /** The same, worked out by small pieces: the page keeps answering meanwhile. */
+  static async read(heights: ArrayLike<number>, cols: number, rows: number, cellM: number): Promise<DrainField> {
+    const work = DrainField.build(heights, cols, rows, cellM)
+    for (;;) {
+      const until = performance.now() + 7
+      while (performance.now() < until) {
+        const step = work.next()
+        if (step.done) return step.value
+      }
+      await new Promise((resolve) => setTimeout(resolve, 4))
+    }
+  }
+
+  /** Of the places `within` keeps, the one the most water passes through (Relief::FlowGrid#accumulation). */
+  busiest(within: (at: Spot) => boolean): Spot | null {
+    const { cols, rows, cell, offset, to } = this
+    const n = cols * rows
+    const waits = new Int32Array(n)
+    for (let i = 0; i < n; i++) if (to[i] >= 0) waits[to[i]]++
+    const passing = new Int32Array(n).fill(1)
+    const queue: number[] = []
+    for (let i = 0; i < n; i++) if (!waits[i]) queue.push(i)
+    let best: { at: Spot; passing: number } | null = null
+    while (queue.length) {
+      const i = queue.pop()!
+      const at = { x: (i % cols) * cell + offset, y: Math.floor(i / cols) * cell + offset }
+      if (passing[i] > (best?.passing ?? 0) && within(at)) best = { at, passing: passing[i] }
+      if (to[i] < 0) continue
+      passing[to[i]] += passing[i]
+      if (!--waits[to[i]]) queue.push(to[i])
+    }
+    return best?.at ?? null
   }
 
   /** The cells under a line `widthM` wide, or under a closed outline. */

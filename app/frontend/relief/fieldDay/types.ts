@@ -37,8 +37,11 @@ export type FieldTask = {
   key: string | null
   dueOn: string | null
   completedAt: string | null
-  assignee: { id: number; name: string } | null
-  features: Array<{ id: number; name: string }>
+  completedBy: string | null
+  /** Someone of the map, an address still invited, or the team's colleague. */
+  assignee: { id?: number; name: string } | null
+  /** Empty for a line of one's own, about no element; a page older than its server may not have it (works.ts, `aboutOf`). */
+  features?: Array<{ id: number; kind: string; label: string | null }>
 }
 export type FieldBoard = {
   saturday: string
