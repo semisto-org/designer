@@ -19,7 +19,8 @@ import {
   digDesigns, downsampleCrest, downsampleDesigned, heightAt, outletOf, pondLevel, ringCells, spillSurface,
   type BarrierDesign, type Design, type Footprint, type GridPoint, type HalfMoonDesign, type PondDesign, type SwaleDesign,
 } from './design.ts'
-import { downsample, MinHeap, type RainSimulation, type WaterStore } from './hydro.ts'
+import { MinHeap } from './flow.ts'
+import { downsample, type RainSimulation, type WaterStore } from './hydro.ts'
 import type { NetworkIO } from './waterNetwork.ts'
 
 type Id = number | string

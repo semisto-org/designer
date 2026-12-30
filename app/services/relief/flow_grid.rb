@@ -6,9 +6,13 @@ module Relief
   #
   # Each cell drains to its steepest lower neighbour (D8). A cell with no
   # lower neighbour (a pit, a flat) drains where a priority-flood (Barnes,
-  # Lehman & Mulla 2014, as the « Écoulement » layer of the editor,
-  # app/frontend/relief/hydro.ts) says its water spills. Borders and cells
-  # next to missing data are outlets (-1): water leaves the known relief there.
+  # Lehman & Mulla 2014) says its water spills. On the borders and next to
+  # missing data, a cell without a lower neighbour is an outlet (-1): water
+  # leaves the known relief there.
+  #
+  # The browser reads its relief the same way (app/frontend/relief/flow.ts: the
+  # « Écoulement » layer, the frost, the land draining to a stroke). One ground
+  # is read by the tests of both sides: test/fixtures/files/flow_ground.json.
   class FlowGrid
     # Cells the flood works on: a 1 m grid of a large map is averaged by
     # blocks down to this budget (a catchment at 2 m is still precise).
