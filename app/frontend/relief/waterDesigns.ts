@@ -165,6 +165,9 @@ export function waterDesigns(meta: GridMeta, features: readonly WaterFeature[]):
         hinge: props.hinge === 'upper' || props.hinge === 'lower' ? props.hinge : 'middle',
         cutRatio: talusRatio(props, 'cut_slope_pct'), fillRatio: talusRatio(props, 'fill_slope_pct'),
       })
+    } else if (kind === 'shelter' && props.traced_in === '3d' && geometry?.type === 'Polygon') {
+      // Drawn on the 3D view, it said how much earth levelling its floor takes: that floor is there.
+      designs.push({ id, type: 'grade', shape: 'plateau', ring: geometry.coordinates[0].map((p) => toGrid(meta, p)), hinge: 'middle' })
     } else if (kind === 'graded_profile' && geometry?.type === 'LineString') {
       const mode = String(props.level_mode ?? 'follow')
       designs.push({

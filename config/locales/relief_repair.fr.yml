@@ -1,0 +1,190 @@
+# Repairing on the land in the 3D view (relief/keep, relief/repair), tried by
+# admins with the hand that draws; `arrangements` is the server's word on it.
+fr:
+  arrangements:
+    too_many: "Un geste sur le terrain touche %{count} éléments au plus."
+  relief_repair:
+    something: "cet élément"
+    lost: "le réseau ne répond pas"
+    steps:
+      title: "Ce que tu as fait"
+      hint: "Touche une ligne pour revenir à ce moment-là."
+      open: "Voir tout ce que tu as fait"
+      undo: "Annuler : %{label}"
+      redo: "Rétablir : %{label}"
+      now: "Tu es ici"
+      start: "Avant tout ça"
+      nothing_here_undo: "Rien à annuler ici"
+      nothing_here_redo: "Rien à rétablir ici"
+      nothing_to_undo: "Rien à annuler ici : on n'annule que les gestes faits sur cet appareil."
+      nothing_to_redo: "Rien à rétablir ici."
+      undoing: "J'annule : %{label}…"
+      redoing: "Je rétablis : %{label}…"
+      undone_here: "Annulé ici : %{label}. Ce sera enregistré dès que le réseau revient."
+      redone_here: "Rétabli ici : %{label}. Ce sera enregistré dès que le réseau revient."
+      called_off: "Rien n'a changé sur la carte."
+      several: { one: "un geste", other: "%{count} gestes" }
+      except: "%{label}, sauf « %{name} »"
+      going: { one: "Un geste est en route, un instant…", other: "%{count} gestes sont en route, un instant…" }
+      back:
+        one: "Un pas en arrière."
+        other: "%{count} pas en arrière."
+      forward:
+        one: "Un pas en avant."
+        other: "%{count} pas en avant."
+      back_here:
+        one: "Un pas en arrière, ici. Ce sera enregistré dès que le réseau revient."
+        other: "%{count} pas en arrière, ici. Ce sera enregistré dès que le réseau revient."
+      forward_here:
+        one: "Un pas en avant, ici. Ce sera enregistré dès que le réseau revient."
+        other: "%{count} pas en avant, ici. Ce sera enregistré dès que le réseau revient."
+      going_back: { one: "Un pas en arrière, en route…", other: "%{count} pas en arrière, en route…" }
+      going_forward: { one: "Un pas en avant, en route…", other: "%{count} pas en avant, en route…" }
+    waiting:
+      mark: "En attente du réseau"
+      short: "En attente du réseau"
+      chip:
+        one: "Un geste attend le réseau"
+        other: "%{count} gestes attendent le réseau"
+      here:
+        one: "Un geste attend le réseau. Il est gardé sur cet appareil."
+        other: "%{count} gestes attendent le réseau. Ils sont gardés sur cet appareil."
+    leaving:
+      title: "Des gestes attendent encore"
+      body:
+        one: "Un geste n'est pas encore enregistré. Il reste sur cet appareil et partira quand tu rouvriras ce lieu en 3D."
+        other: "%{count} gestes ne sont pas encore enregistrés. Ils restent sur cet appareil et partiront quand tu rouvriras ce lieu en 3D."
+    clash:
+      someone: "Quelqu'un"
+      changed: "« %{name} » a changé entre-temps"
+      gone: "« %{name} » n'est plus là"
+      by:
+        gone: "%{who} l'a enlevé."
+        place: "%{who} a changé sa place ou sa forme."
+        name: "%{who} a changé son nom."
+        species: "%{who} a choisi une autre espèce."
+        sheet: "%{who} a changé sa fiche."
+      by_you:
+        gone: "Tu l'as enlevé ailleurs."
+        place: "Tu as changé sa place ou sa forme ailleurs."
+        name: "Tu as changé son nom ailleurs."
+        species: "Tu as choisi une autre espèce ailleurs."
+        sheet: "Tu as changé sa fiche ailleurs."
+      doing: "Ton geste, %{label}, attend ta réponse."
+      doing_many: { one: "Ton geste attend ta réponse.", other: "Tes %{count} gestes attendent ta réponse." }
+      undoing: "Tu voulais annuler %{label}."
+      undoing_many: { one: "Tu voulais annuler un geste.", other: "Tu voulais annuler %{count} gestes." }
+      pencil: "Ta version est au crayon sur le terrain."
+      pencil_before: "Au crayon : comme c'était avant."
+      more: { one: "Encore une question après celle-ci.", other: "Encore %{count} questions après celle-ci." }
+      keep_theirs: "Garder la sienne"
+      keep_now: "Laisser comme c'est"
+      keep_mine: "Remettre la mienne"
+      keep_both: "Garder les deux"
+      undo_anyway: "Annuler quand même"
+      let_go: "Laisser"
+      bring_back: "Le remettre"
+    copy:
+      of: "%{name} (version de %{who}%{again})"
+      other: "%{name} (autre version%{again})"
+    settled:
+      theirs: "On garde la version de %{who}."
+      other: "On garde l'autre version."
+      now: "On laisse comme c'est."
+      gone: "« %{name} » reste hors de la carte."
+      back: "« %{name} » est de retour."
+      mine: "C'est ta version qui est sur la carte."
+      both: "J'ai gardé les deux : la tienne s'appelle « %{name} »."
+    refused:
+      title: "Pas encore enregistré"
+      why: "Ton geste, %{label}, est refusé : %{message}"
+      plain: "Ton geste, %{label}, est refusé. Il reste ici en attendant."
+      again: "Réessayer"
+      drop: "Y renoncer"
+    did:
+      moved: "le déplacement de « %{name} »"
+      moved_many: { one: "le déplacement d'un élément", other: "le déplacement de %{count} éléments" }
+      turned: "la rotation de « %{name} »"
+      turned_many: { one: "la rotation d'un élément", other: "la rotation de %{count} éléments" }
+      spread: "l'écartement de « %{name} »"
+      spread_many: { one: "l'écartement d'un élément", other: "l'écartement de %{count} éléments" }
+      pulled: "la nouvelle forme de « %{name} »"
+      pulled_many: { one: "la nouvelle forme d'un élément", other: "la nouvelle forme de %{count} éléments" }
+      copied: "la copie de « %{name} »"
+      copied_many: { one: "la copie d'un élément", other: "la copie de %{count} éléments" }
+      swapped: "le changement de « %{name} » en « %{other} »"
+      swapped_many: { one: "le changement d'une plante en « %{other} »", other: "le changement de %{count} plantes en « %{other} »" }
+      became: "le changement de « %{name} » en « %{other} »"
+      kept_beside: "la version gardée à côté, « %{name} »"
+    gone: "Enlevé : %{name}. « Annuler » le remet."
+    gone_many: { one: "Un élément enlevé. « Annuler » le remet.", other: "%{count} éléments enlevés. « Annuler » les remet." }
+    loose:
+      to: "« %{name} » n'arrive plus nulle part."
+      from: "« %{name} » ne part plus de rien."
+      many: { one: "%{count} tracé d'eau a perdu un de ses bouts.", other: "%{count} tracés d'eau ont perdu un de leurs bouts." }
+      here_to: "Son eau n'arrive plus nulle part : tire son bout jusqu'à une cuve ou une mare."
+      here_from: "Son eau ne part plus de rien : tire son début jusqu'à un toit, une cuve ou une mare."
+    move:
+      still: "À sa place"
+      up: "%{distance} vers le haut de la pente"
+      down: "%{distance} vers le bas de la pente"
+      across: "%{distance} en travers de la pente"
+      flat: "%{distance} %{where}"
+      level: "à la même hauteur"
+      higher: "%{height} plus haut"
+      lower: "%{height} plus bas"
+    turn:
+      faces: "Tourné %{where}"
+      by: "Tourné de %{angle}°"
+    spread:
+      apart: "À %{distance} les uns des autres"
+    held:
+      many: { one: "Un élément", other: "%{count} éléments" }
+      who: "%{name} : %{why}"
+      who_and_others: "%{name} et d'autres : %{why}"
+      let_go: "Lâcher"
+      beneath: "Dessous : %{name}"
+    ring:
+      label: "Ce que tu peux en faire"
+      sheet: "Fiche"
+      swap: "Changer"
+      copy: "Copier"
+      remove: "Enlever"
+    swap:
+      title: "À la place de « %{name} »"
+      title_many: { one: "À la place de cette plante", other: "À la place de ces %{count} plantes" }
+      close: "Garder comme c'est"
+      search: "Chercher une plante"
+      no_match: "Aucune plante de ce nom ici."
+      none: "Ce lieu n'a pas encore d'autre plante. Ajoutes-en une, puis reviens ici."
+    hint:
+      mouse: "Fais glisser pour déplacer. Sur l'anneau, le rond fléché fait tourner."
+      touch: "Fais glisser du doigt pour déplacer. Ailleurs, ton doigt bouge le terrain."
+      line: "Fais glisser pour déplacer, ou tire un point du contour pour redessiner."
+      ends: "Fais glisser : la baissière se remet de niveau toute seule. Tire un bout pour l'allonger."
+      many: "Ils bougent ensemble. Sur l'anneau, un rond les tourne, l'autre les écarte."
+    circle:
+      button: "Entourer plusieurs éléments"
+      touch: "Entoure du doigt ce que tu veux prendre ensemble."
+      mouse: "Entoure ce que tu veux prendre ensemble."
+      count: { one: "Un élément dans la boucle", other: "%{count} éléments dans la boucle" }
+      stays: "Ce qui était là avant toi reste en place."
+      none: "Rien dans la boucle. Fais-la passer autour des pieds."
+      close: "Ne plus entourer"
+    near:
+      far: "%{name} : à %{distance}"
+      leaves: "%{name}, à %{distance}. Dans quinze ans, les feuilles de l'arbre tomberont dans l'eau et l'envaseront."
+      crown: "%{name}, à %{distance}. Dans quinze ans, les branches toucheront le mur."
+      tight: "%{name}, à %{distance}. Dans quinze ans, les deux couronnes se gêneront."
+      damp: "%{name}, à %{distance}. Garde 3 m entre l'eau et un mur, pour ses fondations."
+      cable: "%{name}, à %{distance} en sous-sol. Garde au moins 1 m : sa place exacte n'est jamais sûre."
+      crosses_pond: "Passe dans l'eau : %{name}."
+      crosses_works: "Coupe %{name} : prévois un passage pour l'eau, une buse ou un gué."
+      crosses_building: "Traverse %{name}."
+      crosses_path: "Coupe %{name} : prévois un passage."
+      overlaps: "Empiète sur %{name}."
+      in_pond: "%{name} : la plante aurait les pieds dans l'eau."
+      stands_in_pond: "Posé dans l'eau : %{name}."
+      covers: "L'eau recouvre %{name}."
+      in_building: "%{name} : la plante serait dans le bâtiment."
+      on_path: "%{name} : la plante serait sur le passage."

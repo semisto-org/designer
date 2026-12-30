@@ -51,6 +51,8 @@ type Piece = XY & {
   hung?: { from: number; to: number; length: number }
   /** The lowest ground under a level base, which reaches down to it. */
   down?: number
+  /** Where it stood before the hand took it, and the ground there. */
+  rest?: Omit<Piece, 'rest'> & { ground: number }
 }
 
 export class FurnishingLayer {
@@ -118,7 +120,9 @@ export class FurnishingLayer {
   }
 
   /** Where the scene's frame is: centre of the grid, base altitude and exaggeration. */
-  place({ x0, z0, zBase, exaggeration }: Frame) {
+  place(frame: Frame) {
+    this.frame = frame
+    const { x0, z0, zBase, exaggeration } = frame
     const drawn = (altitude: number) => (altitude - zBase) * exaggeration
     const matrix = new THREE.Matrix4()
     const turn = new THREE.Quaternion()
@@ -151,6 +155,32 @@ export class FurnishingLayer {
       mesh.computeBoundingSphere()
     }
   }
+
+  /**
+   * Some elements follow the hand (relief/repair): `place` says where each of
+   * their spots goes, `turn` by how much they turn (degrees, clockwise). Each
+   * solid keeps its height above the ground; set down, they are built again.
+   */
+  carry(ids: ReadonlySet<number>, place: (id: number, p: XY) => XY, turn: (id: number) => number, groundAt: (x: number, y: number) => number) {
+    let any = false
+    for (const pieces of this.pieces.values()) {
+      for (const piece of pieces) {
+        if (piece.featureId == null || !ids.has(piece.featureId)) continue
+        const rest = (piece.rest ??= { ...piece, ground: groundAt(piece.x, piece.y) })
+        const to = place(piece.featureId, rest)
+        const rise = groundAt(to.x, to.y) - rest.ground
+        piece.x = to.x
+        piece.y = to.y
+        piece.heading = rest.heading + turn(piece.featureId)
+        piece.level = rest.level + rise
+        if (rest.down != null) piece.down = rest.down + rise
+        if (rest.hung) piece.hung = { ...rest.hung, from: rest.hung.from + rise, to: rest.hung.to + rise }
+        any = true
+      }
+    }
+    if (any && this.frame) this.place(this.frame)
+  }
+  private frame: Frame | null = null
 
   /** The map element (its id) under a ray and how far it is, or null. */
   hit(raycaster: THREE.Raycaster): { featureId: number; distance: number } | null {

@@ -35,6 +35,10 @@ export type BuildingData = {
   drawnId?: number
   /** A greenhouse's covering: drawn see-through, as glass or plastic lets the light in. */
   glazing?: Glazing
+  /** « Un toit ouvert sur les côtés »: it stands on posts, without walls. */
+  open?: boolean
+  /** Drawn on the 3D view: no aerial photo has seen its roof. */
+  unseen?: boolean
 }
 
 export type Glazing = 'glass' | 'polycarbonate' | 'plastic'
@@ -74,6 +78,12 @@ export type BuildingVolume = {
   model?: RoofKind
   /** A greenhouse's covering: drawn see-through. */
   glazing?: Glazing
+  /** On posts, open on its sides. */
+  open?: boolean
+  /** How far its posts go down below the base, to the lowest ground (m, zero or less). */
+  foot?: number
+  /** Made on the 3D view: its roof is plain, whatever the photo shows there. */
+  unseen?: boolean
 }
 
 export type BuildingLayer = {
@@ -92,6 +102,8 @@ const ROOF = 1.5
 const MIN_HEIGHT = 2.2
 // A drawn shed or hen house may be lower than a guessed building.
 const DRAWN_MIN_HEIGHT = 0.3
+// « Abri » of the library (config/map_elements.yml).
+const SHELTER_HEIGHT = 2.5
 const MAX_HEIGHT = 150
 const LOW_KINDS = new Set(['shed', 'fruit_store', 'poultry_house', 'garage', 'garages', 'carport', 'hut', 'cabin', 'greenhouse', 'roof', 'kiosk', 'container', 'shelter', 'toilets'])
 const TALL_KINDS = new Set(['church', 'cathedral', 'chapel', 'industrial', 'warehouse', 'hangar', 'barn', 'farm_auxiliary', 'riding_hall', 'sports_hall'])
@@ -114,6 +126,12 @@ function positiveNumber(value: unknown): number | null {
 
 /** The `roof` choices of a building's card, as roof shapes (`green` is flat). */
 const ROOF_SHAPES: Record<string, RoofSpec['shape']> = { pitched: 'gable', hip: 'hip', shed: 'shed', flat: 'flat', green: 'flat' }
+
+/** A shelter whose card says nothing of its roof: two gentle slopes one can stand under, gutters included. */
+function shelterRoof(props: Record<string, unknown>): Omit<RoofSpec, 'height'> {
+  const height = positiveNumber(props.height_m) ?? SHELTER_HEIGHT
+  return { shape: 'gable', eaves: positiveNumber(props.eaves_m) ?? height * 0.8, ridge: props.ridge === 'short' ? 'short' : 'long', flip: false }
+}
 
 /** The roof a drawn building's card describes, or undefined when it says nothing of it. */
 export function roofFromProperties(props: Record<string, unknown>): Omit<RoofSpec, 'height'> | undefined {
@@ -147,8 +165,9 @@ export function drawnBuildings(features: readonly DrawnFeature[]): BuildingData[
     polygons.forEach((rings, k) => {
       out.push({
         id: `drawn-${props.id ?? out.length}${k ? `-${k}` : ''}`, kind, rings: rings as Array<Array<[number, number]>>,
-        height: positiveNumber(props.height_m), minHeight: null, levels: positiveNumber(props.floors),
-        drawn: true, planned: props.planned === true, roof: roofFromProperties(props),
+        height: positiveNumber(props.height_m) ?? (kind === 'shelter' ? SHELTER_HEIGHT : null), minHeight: null, levels: positiveNumber(props.floors),
+        drawn: true, planned: props.planned === true, roof: roofFromProperties(props) ?? (kind === 'shelter' ? shelterRoof(props) : undefined),
+        ...(kind === 'shelter' ? { open: true } : {}), ...(props.traced_in === '3d' ? { unseen: true } : {}),
         ...(GLAZINGS.has(covering) ? { glazing: covering as Glazing } : {}),
       })
     })
@@ -193,6 +212,18 @@ function wallBlocks(props: Record<string, unknown>, geometry: DrawnFeature['geom
     }
   }
   return out
+}
+
+/** Where the posts of an open shelter stand: every corner, and along a side too long for one beam. */
+export function postsOf(ring: ReadonlyArray<{ x: number; y: number; top: number }>, span = 4): Array<{ x: number; y: number; top: number }> {
+  return ring.flatMap((a, k) => {
+    const b = ring[(k + 1) % ring.length]
+    const bays = Math.max(1, Math.round(Math.hypot(b.x - a.x, b.y - a.y) / span))
+    return Array.from({ length: bays }, (_, i) => {
+      const t = i / bays
+      return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, top: a.top + (b.top - a.top) * t }
+    })
+  })
 }
 
 function insideRing(ring: Array<[number, number]>, [x, y]: [number, number]): boolean {
@@ -351,6 +382,10 @@ export function buildingLayer(
     for (const i of cells) if (ground[i] < base) base = ground[i]
     for (const i of vertexCells) if (ground[i] < base) base = ground[i]
 
+    // An open shelter hangs on the middle of its ground, its posts reaching down to the lowest.
+    const lowest = base
+    if (building.open && cells.length) base = median(cells.map((i) => ground[i]))
+
     if (building.model) {
       const modelled = modelShell(building.model.roofs, rings[0], (p) => toGrid(meta, p))
       const corners = (modelled.polygons ?? []).flatMap((polygon) => polygon.outer.map((p) => p.h))
@@ -396,7 +431,7 @@ export function buildingLayer(
     const eave = Math.min(...shells.flatMap((s) => s.ring.map((p) => p.top)))
     volumes.push({
       id: building.id, rings, base, height, roof, shells, bottom, source, planned: building.planned === true, drawn: building.drawn === true, eaves: eave,
-      ...(building.glazing ? { glazing: building.glazing } : {}),
+      ...(building.glazing ? { glazing: building.glazing } : {}), ...(building.open ? { open: true, foot: lowest - base } : {}), ...(building.unseen ? { unseen: true } : {}),
     })
     for (const i of cells) {
       inside[i] = 1

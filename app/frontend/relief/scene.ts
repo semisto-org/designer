@@ -24,7 +24,7 @@ import { LineSegments2 } from 'three/addons/lines/LineSegments2.js'
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js'
 import { eyeOffset, poseOf, type SharedPose } from './sharedView.ts'
 import { ATLAS_COLUMNS, ATLAS_ROWS, blockAtlas, buildBlocks, type BlocksInput } from './blocks.ts'
-import type { BuildingVolume } from './buildings.ts'
+import { postsOf, type BuildingVolume } from './buildings.ts'
 import { waterColor } from './colors.ts'
 import { NIVA, type NivaState } from './niva.ts'
 import { headingOf } from './heading.ts'
@@ -51,7 +51,7 @@ import { boundTiles, cutTiles, heightsOf, seenRuns, squareIndices, tileIndices, 
 import type { Look, PatchName, PatchPlace } from './droneGround.ts'
 import { DRONE_DECLARATIONS, DRONE_MIX, OVERLAY_DECLARATIONS, OVERLAY_MIX } from './terrainShader.ts'
 import { installToneCurve } from './toneCurve.ts'
-import { NATURAL_GREENS, PlantLayer } from './plantModels.ts'
+import { NATURAL_GREENS, PlantLayer, type PlantMove } from './plantModels.ts'
 import { FenceLayer } from './fenceModels.ts'
 import type { FenceRun } from './fences.ts'
 import { PontoonLayer, type PlacedPontoon } from './pontoonModels.ts'
@@ -70,11 +70,24 @@ import type { SunPosition } from './sun.ts'
 /** Something lent to the scene (`setGuest`): in grid metres and altitudes, turned into the scene's by its frame. */
 export type SceneGuest = { group: THREE.Group; place: (frame: { x0: number; z0: number; zBase: number; exaggeration: number }) => void }
 
+/** What moves with the hand, in grid metres. */
+export type CarriedAlong = {
+  plants: PlantMove[]
+  ids: ReadonlySet<number>
+  place: (id: number, p: { x: number; y: number }) => { x: number; y: number }
+  /** Degrees, clockwise. */
+  turn: (id: number) => number
+  groundAt: (x: number, y: number) => number
+  shadows: boolean
+}
+
 /** Overlay canvas resolution, in pixels per grid cell. */
 export const OVERLAY_SCALE = 2
 const OVERLAY_MAX_PX = 4096
 /** Methods that only read the scene (or draw it): they ask for no new image. */
 const SCENE_READS = new Set([
+  // What was replaced is thrown away once the image is drawn: nothing to see.
+  'discard', 'retire',
   'constructor', 'frame', 'dispose', 'pick', 'pickBuilding', 'pickPlant', 'pickFigure', 'pickFurnishing', 'heightAt', 'groundAt',
   'cameraView', 'look', 'heading', 'pose', 'walkPosition', 'loadImageTexture', 'photoStamp', 'canvasTexture', 'plantsSettled', 'screenOf', 'eye', 'holdCamera', 'reserveDrag', 'behindGround',
   // The controller asks for the image itself, when a car is in view.
@@ -96,7 +109,7 @@ const KEEPS_SHADOWS = new Set([
   'bringAbove', 'resetFlyKeys', 'resetWalkKeys', 'setCameraMode', 'setPlantShade',
   'showRoads', 'showCars', 'setRoads', 'revealRoads', 'revealRibbons', 'placeRoads', 'disposeCold',
   // What the pointer carries is see-through, and its marks lie on the ground.
-  'setGhostPlant', 'setGhostPlants', 'moveGhostPlant', 'setGhostMarks', 'setGhostFurnishings',
+  'setGhostPlant', 'setGhostPlants', 'moveGhostPlant', 'setGhostMarks', 'setGhostFurnishings', 'carryAlong',
 ])
 /** The usual light, before a day and an hour are chosen: a clear morning, from the south-east. */
 const USUAL_SUN: SunPosition = { azimuth: (125 * Math.PI) / 180, altitude: (36 * Math.PI) / 180 }
@@ -146,6 +159,10 @@ function seeThrough(material: THREE.Material, on: boolean) {
 // The roof of a building « En projet »: the plum of the brand, lightened.
 const PLANNED_ROOF_COLOR = '#b9a9c9'
 const WALL_COLOR = '#d8cfc0'
+/** An open shelter: how thick its posts and beam are, and how far its floor stands out of the ground (m). */
+const POST_M = 0.16
+const BEAM_M = 0.2
+const FLOOR_M = 0.06
 const GLASS_COLOR = '#dfeee8'
 const NIGHT_SKY = '#0a1220'
 /** Cold-air mist: puffs, and fainter puffs trailing each one. */
@@ -819,7 +836,8 @@ ${OVERLAY_MIX}`)
     for (const layer of [this.plants, this.draftPlants]) {
       if (!layer) continue
       this.scene.remove(layer.group)
-      layer.dispose()
+      layer.leave()
+      this.retire(layer)
     }
     this.plants = null
     this.draftPlants = null
@@ -839,7 +857,7 @@ ${OVERLAY_MIX}`)
     this.plants = layer(active, false)
     this.draftPlants = layer(drafts, true)
     this.plantIndex = { active, drafts }
-    this.placePlants()
+    for (const one of this.plantLayers()) one.place(this.plantFrame())
     if (this.xray) this.applyXray()
   }
 
@@ -888,7 +906,7 @@ ${OVERLAY_MIX}`)
   setFences(runs: readonly FenceRun[] | null, groundAt?: (x: number, y: number) => number) {
     if (this.fences) {
       this.scene.remove(this.fences.group)
-      this.fences.dispose()
+      this.retire(this.fences)
       this.fences = null
     }
     if (!runs?.length || !groundAt) return
@@ -897,7 +915,7 @@ ${OVERLAY_MIX}`)
     layer.group.visible = this.fencesOn
     this.fences = layer
     this.scene.add(layer.group)
-    this.placePlants()
+    layer.place(this.plantFrame())
     if (this.xray) this.applyXray()
   }
 
@@ -940,27 +958,27 @@ ${OVERLAY_MIX}`)
     if (ponds?.length && this.stillWater?.follow(ponds)) return
     if (this.stillWater) {
       this.scene.remove(this.stillWater.group)
-      this.stillWater.dispose()
+      this.retire(this.stillWater)
       this.stillWater = null
     }
     if (!ponds?.length) return
     this.stillWater = new StillWater(ponds)
     this.scene.add(this.stillWater.group)
-    this.placePlants()
+    this.stillWater.place(this.plantFrame())
   }
 
   /** The pontoons, each at its water's level, on the bed given by `groundAt`; null or none removes them. */
   setPontoons(placed: readonly PlacedPontoon[] | null, groundAt?: (x: number, y: number) => number) {
     if (this.pontoons) {
       this.scene.remove(this.pontoons.group)
-      this.pontoons.dispose()
+      this.retire(this.pontoons)
       this.pontoons = null
     }
     if (!placed?.length || !groundAt) return
     this.pontoons = new PontoonLayer(placed, groundAt)
     this.pontoons.group.visible = this.fencesOn
     this.scene.add(this.pontoons.group)
-    this.placePlants()
+    this.pontoons.place(this.plantFrame())
     if (this.xray) this.applyXray()
   }
 
@@ -970,7 +988,7 @@ ${OVERLAY_MIX}`)
   setFigures(spots: readonly FigureSpot[] | null, groundAt?: (x: number, y: number) => number) {
     if (this.figures) {
       this.scene.remove(this.figures.group)
-      this.figures.dispose()
+      this.retire(this.figures)
       this.figures = null
     }
     if (!spots?.length || !groundAt) return
@@ -979,7 +997,7 @@ ${OVERLAY_MIX}`)
     layer.group.visible = this.fencesOn
     this.figures = layer
     this.scene.add(layer.group)
-    this.placePlants()
+    layer.place(this.plantFrame())
     if (this.xray) this.applyXray()
   }
 
@@ -997,7 +1015,7 @@ ${OVERLAY_MIX}`)
   setFurnishings(items: readonly Furnishing[] | null, groundAt?: (x: number, y: number) => number) {
     if (this.furnishings) {
       this.scene.remove(this.furnishings.group)
-      this.furnishings.dispose()
+      this.retire(this.furnishings)
       this.furnishings = null
     }
     if (!items?.length || !groundAt) return
@@ -1006,7 +1024,7 @@ ${OVERLAY_MIX}`)
     layer.group.visible = this.fencesOn
     this.furnishings = layer
     this.scene.add(layer.group)
-    this.placePlants()
+    layer.place(this.plantFrame())
     if (this.xray) this.applyXray()
   }
 
@@ -1034,7 +1052,7 @@ ${OVERLAY_MIX}`)
   setRibbons(roads: readonly Road[] | null) {
     if (this.ribbons) {
       this.world.remove(this.ribbons.mesh)
-      this.ribbons.dispose()
+      this.retire(this.ribbons)
       this.ribbons = null
     }
     if (!roads?.length) return
@@ -1147,6 +1165,23 @@ ${OVERLAY_MIX}`)
     })
     this.ghost.place(this.plantFrame())
     this.ghost.setYear(this.plantYear)
+  }
+
+  /**
+   * What the empty hand carries (relief/repair) follows it: plants by their
+   * rank in those given to `setPlants`, benches and figures by their element.
+   * The shadows are drawn again when `shadows` asks: it costs a second
+   * drawing of every plant.
+   */
+  carryAlong({ plants, ids, place, turn, groundAt, shadows }: CarriedAlong) {
+    for (const [layer, ranks] of [[this.plants, this.plantIndex.active], [this.draftPlants, this.plantIndex.drafts]] as const) {
+      if (!layer || !plants.length) continue
+      const own = plants.flatMap((move) => { const index = ranks.indexOf(move.index); return index < 0 ? [] : [{ ...move, index }] })
+      if (own.length) layer.moveMany(own)
+    }
+    this.furnishings?.carry(ids, place, turn, groundAt)
+    this.figures?.carry(ids, place, groundAt)
+    if (shadows) this.shadowsStale = true
   }
 
   moveGhostPlant(x: number, y: number, altitude: number, index = 0) {
@@ -1367,8 +1402,8 @@ ${OVERLAY_MIX}`)
   setBuildings(volumes: BuildingVolume[] | null) {
     if (this.buildings) {
       this.world.remove(this.buildings)
-      this.buildings.geometry.dispose()
-      for (const material of this.buildings.material) material.dispose()
+      const { geometry, material } = this.buildings
+      this.retire(geometry, ...material)
       this.buildings = null
     }
     if (!volumes?.length) return
@@ -1406,7 +1441,7 @@ ${OVERLAY_MIX}`)
       current = index
       // A building still in project: the ortho shows the ground there, so its roof is plain.
       // A greenhouse: glass or plastic, roof and walls see-through.
-      const roofs = volume.glazing ? glassIndices : volume.planned ? plannedRoofIndices : roofIndices
+      const roofs = volume.glazing ? glassIndices : volume.planned || volume.unseen ? plannedRoofIndices : roofIndices
       const walls = volume.glazing ? glassIndices : wallIndices
       for (const shell of volume.shells) {
         if (shell.ring.length < 3) continue
@@ -1453,6 +1488,10 @@ ${OVERLAY_MIX}`)
         // Walls up to the roof at each corner (gable ends included), one
         // winding for all rings so that they face outwards.
         const points = signedArea(shell.ring) > 0 ? shell.ring : [...shell.ring].reverse()
+        if (volume.open) {
+          this.standOnPosts(points, volume, vertex, wallIndices)
+          continue
+        }
         for (let k = 0; k < points.length; k++) {
           const a = points[k]
           const b = points[(k + 1) % points.length]
@@ -1495,6 +1534,31 @@ ${OVERLAY_MIX}`)
     this.world.add(this.buildings)
     this.placeBuildings()
     if (this.xray) this.applyXray()
+  }
+
+  /** An open shelter: its posts, the beam its roof rests on, and the level floor under it. */
+  private standOnPosts(
+    ring: ReadonlyArray<{ x: number; y: number; top: number }>, { base, foot = 0, unseen }: BuildingVolume,
+    vertex: (x: number, y: number, base: number, up: number) => number, walls: number[],
+  ) {
+    const wall = (a: { x: number; y: number }, b: { x: number; y: number }, from: [number, number], to: [number, number]) => {
+      const [a0, b0, a1, b1] = [vertex(a.x, a.y, base, from[0]), vertex(b.x, b.y, base, from[1]), vertex(a.x, a.y, base, to[0]), vertex(b.x, b.y, base, to[1])]
+      walls.push(a0, a1, b0, b0, a1, b1)
+    }
+    ring.forEach((a, k) => {
+      const b = ring[(k + 1) % ring.length]
+      wall(a, b, [Math.max(0, a.top - BEAM_M), Math.max(0, b.top - BEAM_M)], [a.top, b.top])
+      if (unseen) wall(a, b, [-FLOOR_M, -FLOOR_M], [FLOOR_M, FLOOR_M])
+    })
+    const half = POST_M / 2
+    for (const { x, y, top } of postsOf(ring)) {
+      const feet = [{ x: x - half, y: y - half }, { x: x + half, y: y - half }, { x: x + half, y: y + half }, { x: x - half, y: y + half }]
+      feet.forEach((a, k) => wall(a, feet[(k + 1) % 4], [foot, foot], [top, top]))
+    }
+    // Drawn on the 3D view, the ground under it is levelled: its floor shows.
+    if (!unseen) return
+    const first = ring.map((p) => vertex(p.x, p.y, base, FLOOR_M))[0]
+    for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(ring.map((p) => new THREE.Vector2(p.x, p.y)), [])) walls.push(first + a, first + c, first + b)
   }
 
   showBuildings(on: boolean) {
@@ -2828,6 +2892,7 @@ ${OVERLAY_MIX}`)
     this.showTiles((box) => sight.intersectsBox(box))
     if (this.contactShade) this.contactShade.render(this.renderer, this.scene, this.camera)
     else this.renderer.render(this.scene, this.camera)
+    this.discard()
     this.handKit?.group.removeFromParent()
     if (!this.handKit) {
       clearTimeout(this.warming)
@@ -2848,6 +2913,22 @@ ${OVERLAY_MIX}`)
       this.scene.add(this.handKit!.group)
       this.loop.invalidate()
     }, WARM_UP_AFTER_MS)
+  }
+
+  /** Layers laid again since the last image: what they were made of. */
+  private retired: { dispose(): void }[] = []
+
+  /**
+   * Thrown away once the next image is drawn, with what takes its place: a
+   * shader nobody holds any more is forgotten, and made again it holds the
+   * hand up for a tenth of a second.
+   */
+  private retire(...old: { dispose(): void }[]) {
+    this.retired.push(...old)
+  }
+
+  private discard() {
+    for (const one of this.retired.splice(0)) one.dispose()
   }
 
   dispose() {
@@ -2881,6 +2962,7 @@ ${OVERLAY_MIX}`)
     this.setSketch(null)
     for (const key of [...this.outlines.keys()]) this.setOutlines(key, null)
     this.setHandles(null)
+    this.discard()
     this.discTexture?.dispose()
     this.stars?.geometry.dispose()
     this.contactShade?.dispose()

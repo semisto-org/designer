@@ -50,6 +50,33 @@ class WaterLinksTest < ActiveSupport::TestCase
     assert_equal @bed.id, link.reload.properties["to_id"], "reshaped, its ends are read again"
   end
 
+  test "the end that did not move keeps the element chosen for it" do
+    link = pipe
+    pond = @map.features.create!(layer: "water", kind: "pond", geometry: square(4.97, 50.32))
+    link.update!(properties: link.properties.merge("from_id" => pond.id))
+    link.update!(geometry: line([ 4.950012, 50.3 ], [ 4.96, 50.31 ]))
+    assert_equal pond.id, link.reload.properties["from_id"]
+    refute link.properties.key?("to_id"), "the other end, moved away from the bed, is read again"
+  end
+
+  test "carried with what it is tied to, a line keeps both its ends" do
+    link = pipe
+    link.update!(geometry: line([ 4.96, 50.31 ], [ 4.961, 50.31 ]), keep_links: true)
+    assert_equal [ @tank.id, @bed.id ], link.reload.properties.values_at("from_id", "to_id")
+  end
+
+  test "a gutter never leaves a roof to reach the same roof" do
+    house = @map.features.create!(layer: "existing", kind: "building", geometry: square(4.9510, 50.3000))
+    # The tank stands against the wall, 2.6 m from where the hand stopped: closer to the wall than to it.
+    tank = @map.features.create!(layer: "water", kind: "water_tank", geometry: { "type" => "Point", "coordinates" => [ 4.951160, 50.30005 ] })
+    gutter = @map.features.create!(layer: "water", kind: "gutter", geometry: line([ 4.95105, 50.30005 ], [ 4.951123, 50.30005 ]))
+    assert_equal house.id, gutter.properties["from_id"]
+    refute gutter.properties.key?("to_id")
+
+    gutter.update!(geometry: line([ 4.95105, 50.30005 ], [ 4.951140, 50.30005 ]))
+    assert_equal [ house.id, tank.id ], gutter.reload.properties.values_at("from_id", "to_id")
+  end
+
   test "a blank end means connected to nothing" do
     link = pipe
     link.update!(properties: link.properties.merge("from_id" => nil))
