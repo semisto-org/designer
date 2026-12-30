@@ -10,7 +10,7 @@
 <table class="<%= [ "data", kind ].compact.join(" ") %>">
   <% if local_assigns[:caption] %><caption class="sr"><%= caption %></caption><% end %>
   <% if columns.positive? %>
-    <thead><tr><% head.each do |cell| %><th scope="col"><%= site_text cell %></th><% end %></tr></thead>
+    <thead><tr><% head.each do |cell| %><% if cell.blank? %><td></td><% else %><th scope="col"><%= site_text cell %></th><% end %><% end %></tr></thead>
   <% end %>
   <tbody>
     <% rows.each do |first, *cells| %>

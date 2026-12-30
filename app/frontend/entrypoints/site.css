@@ -299,7 +299,7 @@ p + .points, h2 + .points, .split + .points { margin-top: 2rem; }
 .data { width: 100%; margin-top: 2rem; border-collapse: collapse; }
 .split > .data, .split > div > .data { margin-top: 0; }
 .data th, .data td { padding: .85rem 1.5rem .85rem 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: baseline; font-weight: 400; }
-.data thead th { color: var(--mute); font-size: .875rem; border-color: var(--ink); }
+.data thead :is(th, td) { color: var(--mute); font-size: .875rem; border-color: var(--ink); }
 .data tbody th { color: var(--ink); font-weight: 560; }
 @media (max-width: 40rem) {
   .data.short { display: table; font-size: .97rem; } .data.short tbody { display: table-row-group; } .data.short tr { display: table-row; }
@@ -349,7 +349,7 @@ p + .points, h2 + .points, .split + .points { margin-top: 2rem; }
 .text > h3 { margin-top: 2rem; }
 .lines { width: 100%; margin-top: 2rem; border-collapse: collapse; font-size: .97rem; }
 .lines th, .lines td { padding: .8rem .8rem .8rem 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: baseline; font-weight: 400; }
-.lines thead th { position: sticky; top: 4.3rem; background: var(--paper); font-weight: 620; border-color: var(--ink); }
+.lines thead :is(th, td) { position: sticky; top: 4.3rem; background: var(--paper); font-weight: 620; border-color: var(--ink); }
 .lines tbody th { width: 46%; color: var(--ink); }
 .lines .yes { color: var(--leaf-dark); font-weight: 620; }
 .lines .no { color: #77716a; }
@@ -567,7 +567,7 @@ picture { display: contents; } source { display: none; }
 .garden .names text { font-size: 13px; paint-order: stroke; stroke: #dfe2b0; stroke-width: 3px; stroke-linejoin: round; }
 @media (max-width: 40rem) { .section.garden svg { aspect-ratio: auto; } .garden .names text { font-size: 21px; } .section.garden label { flex-basis: 33.3%; } }
 .offer-lines { max-width: 46rem; margin-top: 2.4rem; }
-.ref { padding-inline: .1em; text-decoration: none; }
+.ref { padding-inline: .1em; text-underline-offset: .15em; }
 @media (max-width: 45.99rem) { .foot .wrap { grid-template-columns: 1fr 1fr; gap: 2rem 1.2rem; } .foot-about, .foot-legal { grid-column: 1 / -1; } }
 
 /* A phone screen beside text: shown near its real size. */
