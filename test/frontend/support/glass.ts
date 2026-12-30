@@ -149,7 +149,7 @@ export class Glass {
       nameOf: String, metres: String, today: () => 0, send: () => [],
     })
     this.hand = this.stroke.lend((host) => new RepairHand(host, () => ({
-      nameOf: (one) => `Banc ${one.properties.id}`, do: (label, changes) => { this.did.push({ label, ids: changes.map((one) => one.id), changes }) }, idOf: (id) => id, fresh: () => -1, today: 0, held: () => {}, said: (text) => { this.said.push(text) },
+      nameOf: (one) => `Banc ${one.properties.id}`, do: (label, changes, { says }) => { this.did.push({ label, ids: changes.map((one) => one.id), changes }); if (says) this.said.push(says) }, idOf: (id) => id, fresh: () => -1, today: 0, held: () => {}, said: (text) => { this.said.push(text) },
     }))) as InstanceType<typeof RepairHand>
   }
 

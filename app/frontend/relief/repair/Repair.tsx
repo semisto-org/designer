@@ -50,7 +50,11 @@ export default function Repair({ ref, hand, ...props }: Props) {
   const { keeper, nameOf, today, onHeld, onSaid } = props
   page.current = {
     nameOf, today, held: onHeld, said: onSaid,
-    do: (label, changes, options) => keeper.do(label, changes, options), idOf: (id) => keeper.idOf(id), fresh: () => keeper.fresh(),
+    do: (label, changes, { says, ...options }) => {
+      const token = keeper.do(label, changes, options)
+      if (says && token) void keeper.outbox.came(token).then((came) => { if (came === 'done' || came === 'waits') onSaid(says) })
+    },
+    idOf: (id) => keeper.idOf(id), fresh: () => keeper.fresh(),
   }
   const [repair, setRepair] = useState<RepairHand | null>(null)
   const { active } = props

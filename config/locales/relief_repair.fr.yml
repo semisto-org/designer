@@ -118,6 +118,12 @@ fr:
       kept_beside: "la version gardée à côté, « %{name} »"
     gone: "Enlevé : %{name}. « Annuler » le remet."
     gone_many: { one: "Un élément enlevé. « Annuler » le remet.", other: "%{count} éléments enlevés. « Annuler » les remet." }
+    loose:
+      to: "« %{name} » n'arrive plus nulle part."
+      from: "« %{name} » ne part plus de rien."
+      many: { one: "%{count} tracé d'eau a perdu un de ses bouts.", other: "%{count} tracés d'eau ont perdu un de leurs bouts." }
+      here_to: "Son eau n'arrive plus nulle part : tire son bout jusqu'à une cuve ou une mare."
+      here_from: "Son eau ne part plus de rien : tire son début jusqu'à un toit, une cuve ou une mare."
     move:
       still: "À sa place"
       up: "%{distance} vers le haut de la pente"

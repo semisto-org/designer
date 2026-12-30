@@ -38,6 +38,7 @@ import { copied, deleted } from './edits'
 import { heldMetres, heldSpread, heldTurn } from './holds'
 import { Holding, type Act, type Item } from './hold'
 import { STILL, type Pose } from './pose'
+import { looseOn, loosened } from './loose'
 import { gripNear, gripsOf, pulled, type Grip, type Outline } from './reshape'
 import { firstOf, Rest } from './rest'
 import { gridOf, lookOf, pointsOf, type Look } from './shapes'
@@ -45,7 +46,8 @@ import { closeLine, count, fitLines, metres, movedLines, madeLines, noteLines, s
 
 export type RepairPage = {
   nameOf: (feature: MapFeature) => string
-  do: (label: string, changes: Change[], options: { readsEnds: boolean }) => void
+  /** `says`: once the map has done it, or keeps it for later; nothing when it could not. */
+  do: (label: string, changes: Change[], options: { readsEnds: boolean; says?: string }) => void
   idOf: (id: number) => number
   fresh: () => number
   today: number
@@ -644,9 +646,18 @@ export class RepairHand implements FreeHand {
     if (!holding) return
     const { own, parts } = holding
     const name = this.page().nameOf(own[0].feature)
-    this.page().do(own.length === 1 ? t('undo.labels.delete', { name }) : t('undo.labels.delete_all', { count: own.length }), deleted([...own, ...parts].map(({ feature }) => feature)), { readsEnds: false })
+    const all = [...own, ...parts]
+    const left = loosened(this.features, new Set(all.map(({ id }) => id)))
+    const says = [
+      own.length === 1 ? t('relief_repair.gone', { name }) : t('relief_repair.gone_many', { count: own.length }),
+      ...(left.length === 1 ? [t(`relief_repair.loose.${left[0].end}`, { name: this.page().nameOf(left[0].feature) })] : left.length ? [t('relief_repair.loose.many', { count: left.length })] : []),
+    ].join(' ')
+    const changes = deleted(all.map(({ feature }) => feature)).map((change, i) => {
+      const leader = holding.leaderOf(all[i])
+      return leader == null ? change : { ...change, with: leader }
+    })
+    this.page().do(own.length === 1 ? t('undo.labels.delete', { name }) : t('undo.labels.delete_all', { count: own.length }), changes, { readsEnds: false, says })
     this.letGo()
-    this.page().said(own.length === 1 ? t('relief_repair.gone', { name }) : t('relief_repair.gone_many', { count: own.length }))
   }
 
   /** A copy stands beside, to the right as one looks, and comes into the hand. */
@@ -851,11 +862,15 @@ export class RepairHand implements FreeHand {
       lines.more = [...(figures.title ? [figures.title] : []), ...figures.more]
     }
     const outline = holding.outline
+    const hangs = alone && !doing ? looseOn(alone.feature, this.features) : null
     const other = !doing && this.under.length > 1 && alone ? this.features.find((one) => one.properties.id === this.under[(this.under.indexOf(alone.id) + 1) % this.under.length]) : null
     lines.more.push(...this.closes.filter((close) => close.tone === 'far').map(closeLine))
     this.emit({
       ids: own.map(({ id }) => id), alone: alone?.feature ?? null, moving: doing != null || this.settling, lines,
-      warnings: this.closes.flatMap((close) => (close.tone === 'far' ? [] : [{ tone: close.tone, text: closeLine(close) }])),
+      warnings: [
+        ...this.closes.flatMap((close) => (close.tone === 'far' ? [] : [{ tone: close.tone, text: closeLine(close) }])),
+        ...(hangs ? [{ tone: 'warn' as const, text: t(`relief_repair.loose.here_${hangs}`) }] : []),
+      ],
       beneath: other ? this.page().nameOf(other) : null, pulls: outline ? (outline.level ? 'ends' : 'line') : null, circling: null, circles: false,
     })
   }

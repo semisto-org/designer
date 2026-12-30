@@ -86,8 +86,9 @@ type Props = {
 const SWATCHES = 6
 /** The tag of what was just drawn stays this long (ms), as « Annuler » does. */
 const TAG_MS = 7000
-/** What a step did is said this long (ms). */
+/** What a step did is said this long (ms), and longer when there is more to read. */
 const SAID_MS = 3600
+const READ_MS = 60
 /** Leaving the page waits at most this long (ms) for what is on its way. */
 const LEAVE_MS = 4000
 
@@ -200,7 +201,7 @@ function HandParts({ ref, hand, keeper, root, mapId, controller, surface, touch,
   const [said, setSaid] = useState<string | null>(null)
   useEffect(() => {
     if (!said) return
-    const timer = window.setTimeout(() => setSaid(null), SAID_MS)
+    const timer = window.setTimeout(() => setSaid(null), Math.max(SAID_MS, said.length * READ_MS))
     return () => window.clearTimeout(timer)
   }, [said])
   const [moving, setMoving] = useState(false)

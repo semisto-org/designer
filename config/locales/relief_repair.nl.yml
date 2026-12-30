@@ -117,6 +117,12 @@ nl:
       kept_beside: "de versie die ernaast bewaard is, « %{name} »"
     gone: "Weggehaald: %{name}. « Ongedaan maken » zet het terug."
     gone_many: { one: "Eén element weggehaald. « Ongedaan maken » zet het terug.", other: "%{count} elementen weggehaald. « Ongedaan maken » zet ze terug." }
+    loose:
+      to: "« %{name} » komt nergens meer uit."
+      from: "« %{name} » vertrekt nergens meer."
+      many: { one: "%{count} waterlijn is een van haar uiteinden kwijt.", other: "%{count} waterlijnen zijn een van hun uiteinden kwijt." }
+      here_to: "Het water komt nergens meer uit: trek het uiteinde tot bij een tank of een vijver."
+      here_from: "Het water vertrekt nergens meer: trek het begin tot bij een dak, een tank of een vijver."
     move:
       still: "Op zijn plaats"
       up: "%{distance} hellingopwaarts"
