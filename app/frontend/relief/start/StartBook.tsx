@@ -107,6 +107,18 @@ export default function StartBook(props: StartBookProps) {
     look.at(land.length ? land : [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => ({ x: middle.x + x * AROUND_HOME_M, y: middle.y + y * AROUND_HOME_M })), { bearing: 0, pitch: 36, unfold: onFirst })
   }, [look, mode, controller, kit, onFirst])
 
+  // One asked to see wider: the eye steps back once that land is there.
+  const span = useRef(0)
+  useEffect(() => {
+    const meta = controller.current?.strokeLand?.meta
+    if (!meta) return
+    const [wide, deep] = [(meta.cols - 1) * meta.cellSizeM, (meta.rows - 1) * meta.cellSizeM]
+    const before = span.current
+    span.current = wide
+    if (!look || !onFirst || !before || wide < before * 1.5) return
+    look.at([[0.22, 0.22], [0.78, 0.22], [0.78, 0.78], [0.22, 0.78]].map(([x, y]) => ({ x: wide * x, y: deep * y })), { bearing: 0, pitch: 36 })
+  }, [landed]) // eslint-disable-line react-hooks/exhaustive-deps
+
   const scroll = useRef<HTMLDivElement>(null)
   useEffect(() => { scroll.current?.scrollTo({ top: 0 }) }, [page, mode])
   const { clear } = acts
