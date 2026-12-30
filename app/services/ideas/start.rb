@@ -16,7 +16,7 @@ module Ideas
     def call(from: nil)
       map.with_lock do
         # The plan as it stands becomes an idea of its own, and stays the retained one.
-        first = map.variants.first || map.variants.create!(name: I18n.t("variants.default_name", number: 1), created_by: by)
+        first = map.variants.first || map.variants.create!(name: I18n.t("relief_ideas.plan_name"), created_by: by)
         source = map.variants.find_by(id: from) || first
         idea = map.variants.create!(name: next_name, created_by: by)
         copy(source, idea)

@@ -5,7 +5,7 @@
 
 import type { MapFeature } from '@/types'
 import { edited, NAMING, renamedValue, stateOf, type Change } from '../../map/editor/steps.ts'
-import { namedBy } from './apart.ts'
+import { copyable, namedBy } from './apart.ts'
 import { twinOf, type Differences } from './pair.ts'
 
 export type Carried = {
@@ -28,13 +28,15 @@ export function carried(features: readonly MapFeature[], into: number, differ: D
     const { id } = feature.properties
     const state = stateOf(feature)
     // What it names is there under another number: its own twin, or the shared one.
-    const properties: Record<string, unknown> = Object.fromEntries(Object.entries(state.properties).map(([key, value]) => [key, (NAMING as readonly string[]).includes(key) ? renamedValue(key, value, here(value)) : value]))
+    const properties: Record<string, unknown> = Object.fromEntries(Object.entries(copyable(state.properties)).filter(([key]) => key !== 'phase_id').map(([key, value]) => [key, (NAMING as readonly string[]).includes(key) ? renamedValue(key, value, here(value)) : value]))
     for (const key of NAMING) {
       const gone = namedBy({ [key]: state.properties[key] }).some(lost)
       if (gone && (key === 'from_id' || key === 'to_id' || key === 'climbs_on')) delete properties[key]
     }
     const after = { ...state, variant_id: into, properties }
     const twin = twins.get(id)
+    // The one already there keeps its number and its phase; a new one joins a phase when someone says so (MapVariant.copy_feature!).
+    if (twin) Object.assign(properties, Object.fromEntries(Object.entries(stateOf(twin.twin).properties).filter(([key]) => key === 'number' || key === 'swapped' || key === 'phase_id')))
     if (!twin) { changes.push({ is: 'made', id: ids.get(id)!, state: after, making: { copyOf: id } }); continue }
     const change = edited(twin.twin.properties.id, stateOf(twin.twin), after)
     if (change) changes.push(change)

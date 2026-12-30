@@ -35,6 +35,9 @@ export function namedBy(properties: Record<string, unknown>): number[] {
   })
 }
 
+/** What a copy leaves to the one it was made from: a plant's number is its own on the whole map, the server gives the next one. */
+export const copyable = (properties: Record<string, unknown>) => Object.fromEntries(Object.entries(properties).filter(([key]) => key !== 'number' && key !== 'swapped'))
+
 const renamed = (properties: Record<string, unknown>, ids: ReadonlyMap<number, number>) => Object.fromEntries(Object.entries(properties).map(([key, value]) => [key, renamedValue(key, value, ids)]))
 
 /** The gesture as it is done with two ideas side by side; `parted`: how many elements stopped being shared. */
@@ -76,7 +79,7 @@ export function apart(changes: readonly Change[], { idea, others, elements, fres
     const names = (feature: MapFeature) => (namedBy(feature.properties as never).some((id) => ids.has(id)) ? 1 : 0)
     for (const feature of [...kept].sort((a, b) => names(a) - names(b))) {
       const state = stateOf(feature)
-      out.push({ is: 'made', id: ids.get(feature.properties.id)!, state: { ...state, variant_id: other, properties: renamed(state.properties, ids) }, making: { copyOf: feature.properties.id } })
+      out.push({ is: 'made', id: ids.get(feature.properties.id)!, state: { ...state, variant_id: other, properties: renamed(copyable(state.properties), ids) }, making: { copyOf: feature.properties.id } })
     }
     // What that idea had of its own and named the shared one names its copy.
     for (const feature of naming) {

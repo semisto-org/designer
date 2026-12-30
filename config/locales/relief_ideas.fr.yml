@@ -1,6 +1,7 @@
 # Two ideas for one land, side by side in the 3D view (relief/ideas), tried by admins.
 fr:
   relief_ideas:
+    plan_name: "Mon plan"
     new_name: "Une autre idée"
     tab:
       new: "Une autre idée"

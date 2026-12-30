@@ -1,5 +1,5 @@
 import { X } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { IconButton } from '@/components/ui/IconButton'
 import { confirmAction } from '@/components/ui/confirm'
@@ -40,11 +40,11 @@ const FIRST_YEAR: Year = 15
 /** Ideas a place can have (MapVariant::MAX_PER_MAP). */
 const MOST = 10
 
-type Props = IdeasProps & { half: Half; other: number | null; onOther: (id: number | null) => void; onStart: () => void; starting: boolean }
+type Props = IdeasProps & { half: Half; other: number | null; onOther: (id: number | null) => void; onStart: () => void; starting: boolean; onStanding: () => void }
 type Answer = { variants: MapVariant[]; trashed?: number[] }
 
 export default function TwoIdeas(props: Props) {
-  const { map, controller, land, landOf, elements, growth, sun, walking, half, onHalf, other, onOther, onStart, starting, growing, acts } = props
+  const { map, controller, land, landOf, elements, growth, sun, walking, half, onHalf, other, onOther, onStart, starting, onStanding, growing, acts } = props
   const pane = useRef<HTMLDivElement>(null)
   /** The half one works in: the page's own picture. */
   const hold = useRef<HTMLElement | null>(null)
@@ -56,6 +56,7 @@ export default function TwoIdeas(props: Props) {
   const there = useIdea(() => landOf.current(beyond?.id ?? worked?.id ?? null))
   const { beside, standing } = useBeside(controller, pane, beyond ? there : null)
   if (import.meta.env.MODE === 'development') Object.assign(window, { __beside: beside })
+  useEffect(() => { if (standing) onStanding() }, [standing, onStanding])
 
   // ---- One eye, one year, one light.
   const [eye, setEye] = useState<IdeasEye | null>(null)
@@ -77,6 +78,7 @@ export default function TwoIdeas(props: Props) {
     }
     return () => { cancelAnimationFrame(frame); own.dispose(); setEye(null) }
   }, [controller]) // eslint-disable-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => controller.current?.halvesMoved(), [controller, half])
   const stand = useMemo(() => standOf(here.features), [here])
   const day: Day | null = sun.mode === 'instant' && (sun.date === 'summer' || sun.date === 'winter') ? sun.date : null
   const looking: From = walking ? 'stand' : from === 'stand' ? 'aslant' : from
@@ -93,8 +95,10 @@ export default function TwoIdeas(props: Props) {
     if (walking) controller.current?.stopWalk()
     sky.current?.()
     sky.current = null
+    // One looked at the plan, and still does if someone keeps another one.
+    if (worked?.retained) showVariant(null)
     onHalf(null)
-  }, [walking, controller, onHalf])
+  }, [walking, controller, onHalf, worked?.retained])
   // The other idea is gone (thrown away, here or by someone else): one is left, and has the whole picture.
   const alone = !beyond && !starting
   useEffect(() => { if (alone) close() }, [alone, close])
@@ -111,8 +115,8 @@ export default function TwoIdeas(props: Props) {
   }, [here, there, half, controller])
   const outlines = (side: Half) => pairs.flatMap((pair) => { const place = pair[side]; return place ? [{ key: pair.key, geometry: place.geometry }] : [] })
   const year = YEARS.find((one) => one === growth.target) ?? FIRST_YEAR
-  const own = useFigures(controller.current, standing, here, outlines(half), year)
-  const others = useFigures(beside, standing, beyond ? there : null, outlines(across(half)), year)
+  const own = useFigures(worked?.id ?? null, controller.current, standing, here, outlines(half), year)
+  const others = useFigures(beyond?.id ?? null, beside, standing, beyond ? there : null, outlines(across(half)), year)
   const [needs, setNeeds] = useState<Record<number, Needs>>({})
   useEffect(() => {
     let over = false
@@ -201,10 +205,10 @@ export default function TwoIdeas(props: Props) {
   const figures = inOrder(own, others)
   const needed = inOrder(need(worked), need(beyond))
   const ponds = inOrder(here, there).map(({ features }) => features.filter((feature) => feature.properties?.kind === 'pond')) as [OverlayFeature[], OverlayFeature[]]
-  /** How high something lies: the ground around it, not the bottom of what is dug there. */
+  /** How high the land lies where something stands, before anything was dug in it. */
   const heightOf = (feature: OverlayFeature) => {
-    const rim = main?.outlinesOf(feature).flat() ?? []
-    return rim.length && main ? rim.reduce((sum, p) => sum + main.heightAt(p), 0) / rim.length : null
+    const rim = (main?.outlinesOf(feature).flat() ?? []).flatMap((p) => main?.landAt(p) ?? [])
+    return rim.length ? rim.reduce((sum, altitude) => sum + altitude, 0) / rim.length : null
   }
   const highest = (all: OverlayFeature[]) => all.reduce<{ pond: OverlayFeature; altitude: number } | null>((top, pond) => {
     const altitude = heightOf(pond)

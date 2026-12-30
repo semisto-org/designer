@@ -7,7 +7,7 @@
 .idea-half { position: absolute; top: 0; width: 50%; height: calc(100% - var(--ledger, 0px)); }
 .idea-half[data-half="first"] { left: 0; }
 .idea-half[data-half="second"] { left: 50%; }
-.idea-worked { --scene-left: 0.75rem; --scene-right: 0.75rem; --card-bottom: 5.5rem; --card-top: 4.25rem; --ink-up: 0rem; }
+.idea-worked { --scene-left: 0.75rem; --scene-right: 0.75rem; --card-bottom: 7.75rem; --card-top: 4.25rem; --ink-up: 0rem; }
 
 /* Paper until the other idea stands on the land. */
 .idea-veil { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; padding: 2rem; text-align: center; background: var(--color-paper); transition: opacity 420ms ease; }
@@ -54,6 +54,11 @@
 .idea-more { display: flex; align-items: center; gap: 0.25rem; white-space: nowrap; font-size: var(--text-sm); }
 .idea-more svg { width: 1rem; height: 1rem; color: var(--color-prune-700); }
 .idea-table .idea-names { display: none; }
+
+/* Drawing in the right half, the hand lies where the label would. */
+@media (orientation: landscape) {
+  [data-ideas]:has(.idea-worked[data-half="second"]) .idea-differ { translate: calc(-100% + 0.5rem) 0; }
+}
 
 @media (orientation: portrait) {
   .idea-half { width: 100%; height: calc((100% - var(--ledger, 0px)) / 2); }

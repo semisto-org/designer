@@ -523,6 +523,12 @@ export class ReliefScene {
     this.resize()
   }
 
+  /** The halves changed places without changing size: the canvas lies over both again. */
+  halvesMoved() {
+    this.resize()
+    this.loop.invalidate()
+  }
+
   private sides(): ReliefScene[] {
     return this.beside ? [this, this.beside] : [this]
   }

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ReliefController } from '@/relief/controller'
 import type { Ask, Day, Told, Year } from './figures.ts'
 import type { IdeaLand } from './types.ts'
+import { sameLand } from './useIdea.ts'
 
 export type Counted = {
   hours: Partial<Record<Year, Partial<Record<Day, Record<string, number>>>>>
@@ -15,16 +16,25 @@ const NOTHING: Counted = { hours: {}, heldM3: null, beforeM3: null, state: 'coun
 /** The hand rests before one counts: a tree dragged is not counted at every metre. */
 const SETTLED_MS = 700
 
-/** One idea's figures, counted by a worker of its own; what changes in it stops the count and starts another. */
-export function useFigures(controller: ReliefController | null, ready: boolean, idea: IdeaLand | null, places: Ask['places'], year: Year): Counted & { again: () => void } {
-  const [counted, setCounted] = useState<Counted>(NOTHING)
+/** What was counted for each idea, and the land it was counted on: a figure never passes from one idea to another, whichever half it stands in. */
+const known = new Map<number, { counted: Counted; land?: IdeaLand; places?: string }>()
+
+/** The figures of the idea `id`, counted by a worker of its own; what changes in it stops the count and starts another. */
+export function useFigures(id: number | null, controller: ReliefController | null, ready: boolean, idea: IdeaLand | null, places: Ask['places'], year: Year): Counted & { again: () => void } {
+  const [, setTold] = useState(0)
   const [asked, setAsked] = useState(0)
   const first = useRef(year)
   first.current = year
   const outlines = JSON.stringify(places)
 
   useEffect(() => {
-    if (!controller || !ready || !idea) return
+    if (id == null || !controller || !ready || !idea) return
+    const done = known.get(id)
+    if (done?.counted.state === 'done' && done.places === outlines && done.land && sameLand(done.land, idea)) return
+    const setCounted = (next: (was: Counted) => Counted) => {
+      known.set(id, { counted: next(known.get(id)?.counted ?? NOTHING) })
+      setTold((n) => n + 1)
+    }
     let worker: Worker | null = null
     let over = false
     const failed = () => { if (!over) setCounted((was) => ({ ...was, state: 'failed' })) }
@@ -41,9 +51,13 @@ export function useFigures(controller: ReliefController | null, ready: boolean, 
         if (over) return
         if (data.is === 'sun') next.hours = { ...next.hours, [data.year]: { ...next.hours[data.year], [data.day]: data.hours } }
         else if (data.is === 'water') { next.heldM3 = data.heldM3; next.beforeM3 = data.beforeM3 }
-        else { next.state = 'done'; worker?.terminate() }
+        else {
+          worker?.terminate()
+          known.set(id, { counted: { ...next, state: 'done' }, land: idea, places: outlines })
+          return setTold((n) => n + 1)
+        }
         // A figure already there stays, marked as being counted again, until its new one comes.
-        setCounted((was) => (next.state === 'done' ? { ...next } : {
+        setCounted((was) => ({
           state: was.state,
           heldM3: next.heldM3 ?? was.heldM3,
           beforeM3: next.beforeM3 ?? was.beforeM3,
@@ -58,8 +72,8 @@ export function useFigures(controller: ReliefController | null, ready: boolean, 
       window.clearTimeout(timer)
       worker?.terminate()
     }
-  }, [controller, ready, idea, outlines, asked])
+  }, [id, controller, ready, idea, outlines, asked])
 
   const again = useCallback(() => setAsked((n) => n + 1), [])
-  return { ...counted, again }
+  return { ...(id == null ? NOTHING : known.get(id)?.counted ?? NOTHING), again }
 }

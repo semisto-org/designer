@@ -138,3 +138,16 @@ test('the twin of a thing is known from either side', () => {
   assert.equal(twinOf(found, a.properties.id)?.twin.properties.id, b.properties.id)
   assert.equal(twinOf(found, b.properties.id)?.twin.properties.id, a.properties.id)
 })
+
+test('a plant keeps its number, and the server numbers its copy', () => {
+  const [here, there, shared] = [plant(0, 0, 1, 1, { number: 211 }), plant(2, 0, 1, 2, { number: 212, phase_id: 3 }), plant(30, 0, 1, null, { number: 5, planned: true })]
+  const alone = plant(20, 20, 7, 1, { number: 213, phase_id: 4 })
+  const { changes } = carried([here, alone], 2, differences([here, alone], [there]), counter())
+  const made = changes.find((change) => change.is === 'made')
+  assert.ok(made?.is === 'made' && !('number' in made.state.properties) && !('phase_id' in made.state.properties))
+  const moved = changes.find((change) => change.is === 'edited')
+  assert.ok(moved?.is === 'edited' && moved.id === there.properties.id && !Object.keys(moved.to).some((key) => /number|phase/.test(key)))
+  const parted = apart([{ is: 'edited', id: shared.properties.id, from: { geometry: [shared.geometry] }, to: { geometry: [alone.geometry] } } as unknown as Change], { idea: 1, others: [2], elements: [shared], fresh: counter() })
+  const kept = parted.changes.find((change) => change.is === 'made')
+  assert.ok(kept?.is === 'made' && !('number' in kept.state.properties))
+})

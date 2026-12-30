@@ -54,7 +54,7 @@ export function HalfName({ half, idea, away, worked, full, onWork, onKeep, onRen
           variant="ghost" onClick={() => setOpen(!open)} aria-expanded={open} aria-label={t('relief_ideas.half.choose', { name: idea.name })}
           className="idea-tape min-h-[44px] max-w-full rounded-none! px-4! py-1! hover:bg-humus-100!"
         >
-          <span className="truncate font-hand text-2xl font-bold leading-none text-prune-900">{idea.name}</span>
+          <span className="truncate py-1 pr-1.5 font-hand text-2xl font-bold leading-none text-prune-900">{idea.name}</span>
           <ChevronDown className="size-4 shrink-0 text-loam-600" aria-hidden />
         </Button>
         {idea.retained
@@ -72,7 +72,7 @@ export function HalfName({ half, idea, away, worked, full, onWork, onKeep, onRen
           </form>
           {away.length > 0 && <p className="px-2.5 pt-1.5 text-loam-600">{t('relief_ideas.half.others')}</p>}
           <div role="menu">
-            {away.map((one) => <MenuItem key={one.id} onClick={choose(() => onTake(one.id))} className="min-h-[44px]"><span className="truncate font-hand text-xl">{one.name}</span></MenuItem>)}
+            {away.map((one) => <MenuItem key={one.id} onClick={choose(() => onTake(one.id))} className="min-h-[44px]"><span className="truncate pr-1.5 font-hand text-xl">{one.name}</span></MenuItem>)}
             <MenuItem disabled={full} onClick={choose(onAnother)} className="min-h-[44px] disabled:opacity-50"><Plus />{t(full ? 'relief_ideas.half.too_many' : 'relief_ideas.half.another')}</MenuItem>
             {!idea.retained && <MenuItem danger onClick={choose(onThrow)} className="min-h-[44px]"><Trash2 />{t('relief_ideas.half.throw')}</MenuItem>}
           </div>

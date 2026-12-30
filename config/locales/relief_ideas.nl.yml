@@ -1,6 +1,7 @@
 # Two ideas for one land, side by side in the 3D view (relief/ideas), tried by admins.
 nl:
   relief_ideas:
+    plan_name: "Mijn plan"
     new_name: "Een ander idee"
     tab:
       new: "Een ander idee"

@@ -16,7 +16,7 @@ class Ideas::StartTest < ActiveSupport::TestCase
     pond = draw("water", "pond", SHAPE)
     idea = start
     plan = @map.variants.ordered.first
-    assert_equal [ I18n.t("variants.default_name", number: 1), I18n.t("relief_ideas.new_name") ], [ plan.name, idea.name ]
+    assert_equal [ I18n.t("relief_ideas.plan_name"), I18n.t("relief_ideas.new_name") ], [ plan.name, idea.name ]
     assert plan.retained?
     assert_not idea.retained?
     # What was common stays common: nothing is copied before one idea changes it.

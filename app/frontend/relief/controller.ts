@@ -1393,6 +1393,9 @@ export class ReliefController {
     return !!(fenceRuns(meta, some).length || pontoons(meta, some).length || ribbons(meta, some).length || figureSpots(meta, some).length || fixtures(meta, some).length)
   }
 
+  /** The two halves of the picture changed places (relief/ideas). */
+  halvesMoved() { this.scene?.halvesMoved() }
+
   setBuildings(on: boolean) {
     this.view.buildingsOn = on
     this.scene?.showBuildings(on)
@@ -2773,10 +2776,14 @@ export class ReliefController {
     return { ...measure, lengthM, ground: ground && { ...ground, alongM: (ground.alongM * lengthM) / measure.lengthM } }
   }
 
-  /** The altitude of the ground at a point in grid metres. */
   /** The altitude of the ground (m) at a place of the grid, in metres. */
   heightAt(p: XY): number {
     return this.groundHeight({ c: p.x / this.cell, r: p.y / this.cell })
+  }
+
+  /** The altitude (m) of the land there before anything was dug: the same whichever plan one looks at. */
+  landAt(p: XY): number | null {
+    return this.full && heightAt(this.full.heights, this.meta.cols, this.meta.rows, this.cell, p.x, p.y)
   }
 
   // ---- Several elements at once: taken in a loop, ringed, carried together (arrange.ts) ----

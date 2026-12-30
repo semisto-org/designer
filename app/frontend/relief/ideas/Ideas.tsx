@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useCallback, useRef, useState, type ReactNode } from 'react'
 import { router } from '@inertiajs/react'
 import { Button } from '@/components/ui/Button'
 import { toast } from '@/components/ui/toast'
@@ -25,6 +25,9 @@ export default function Ideas(props: IdeasProps): ReactNode {
   const [other, setOther] = useState<number | null>(null)
   const [starting, setStarting] = useState(false)
   const several = variants.length > 1
+  /** What there is to say once the new idea stands beside the plan. */
+  const told = useRef<(() => void) | null>(null)
+  const onStanding = useCallback(() => { told.current?.(); told.current = null }, [])
 
   /** Another idea, from the one looked at: that one stays beside it, untouched. */
   async function start() {
@@ -44,7 +47,9 @@ export default function Ideas(props: IdeasProps): ReactNode {
       setOther(plan)
       showVariant(id)
       onHalf('second')
-      toast(t('relief_ideas.started'), { action: { label: t('relief_ideas.undo'), roomy: true, run: () => void takeBack(id, from == null ? plan : null) } })
+      const tell = () => toast(t('relief_ideas.started'), { action: { label: t('relief_ideas.undo'), roomy: true, run: () => void takeBack(id, from == null ? plan : null) } })
+      if (half) tell()
+      else told.current = tell
     } catch (error) {
       toast((error as Error).message || t('relief_ideas.failed'), { tone: 'error' })
     } finally {
@@ -74,10 +79,12 @@ export default function Ideas(props: IdeasProps): ReactNode {
     // The plan kept has the first half, whichever of the two one looks at.
     const kept = variants.find((idea) => idea.retained)?.id
     setOther(kept !== shown && kept != null ? kept : variants.find((idea) => idea.id !== shown)?.id ?? null)
+    // Each stays in its half, whichever of the two one keeps.
+    if (shown != null) showVariant(shown)
     onHalf(kept === shown ? 'first' : 'second')
   }
 
-  if (half) return <Suspense fallback={null}><TwoIdeas {...props} half={half} other={other} onOther={setOther} onStart={start} starting={starting} /></Suspense>
+  if (half) return <Suspense fallback={null}><TwoIdeas {...props} half={half} other={other} onOther={setOther} onStart={start} starting={starting} onStanding={onStanding} /></Suspense>
   if (!free && !starting) return null
   return (
     <Button
