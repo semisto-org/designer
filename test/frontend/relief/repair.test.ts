@@ -4,6 +4,7 @@ import { heldMetres, heldSpread, heldTurn } from '../../../app/frontend/relief/r
 import { alongWith, facing, isStill, placed, posed, STILL, tied } from '../../../app/frontend/relief/repair/pose.ts'
 import { kinOf } from '../../../app/frontend/relief/repair/follow.ts'
 import { CORNERS_MOST, gripNear, gripsOf, isSquare, pulled } from '../../../app/frontend/relief/repair/reshape.ts'
+import { clearOf, dotted } from '../../../app/frontend/relief/stroke/clear.ts'
 import { near, thingsOf, type Thing } from '../../../app/frontend/relief/stroke/near.ts'
 
 const close = (a: number, b: number, within = 1e-6) => assert.ok(Math.abs(a - b) <= within, `${a} is not ${b}`)
@@ -72,6 +73,8 @@ test('what goes with a pond: its spillway, its reeds, its ditch; never the swale
   assert.deepEqual(kin.map((k) => [(k.feature as { id: number }).id, k.how]), [[2, 'rides'], [3, 'rides'], [8, 'rides'], [5, 'tied']])
   const tie = kin.find((k) => k.how === 'tied')
   assert.ok(tie && tie.how === 'tied' && tie.first === 1 && tie.last === null)
+  // A plant that is not at home in water stays where it is, and is told so.
+  assert.deepEqual(kinOf([pond], all, linesOf as never, (f) => (f as { id: number }).id !== 3).map((k) => (k.feature as { id: number }).id), [2, 8, 5])
   // The vine goes with its tree.
   assert.deepEqual(kinOf([all[3]], all, linesOf as never).map((k) => (k.feature as { id: number }).id), [8])
 })
@@ -154,4 +157,14 @@ test('digging beside a buried cable is told; an overhead line leaves the ground 
   assert.deepEqual(rules(things(pondAt(0.5)), cable({ buried: true })), [['cable', 'bad', 0.5]])
   assert.equal(cable({ buried: false }).length, 0)
   assert.equal(cable({ height_m: 8 }).length, 0)
+})
+
+test('a card leaves the drawing and the hand in the clear, and stays where it was while that is good enough', () => {
+  const frame = { left: 380, top: 20, right: 1270, bottom: 880 }
+  const line = dotted([{ x: 500, y: 600 }, { x: 900, y: 560 }])
+  const box = { w: 300, h: 150 }
+  const at = clearOf(box, frame, { x: 900, y: 560 }, line)
+  assert.ok(!line.some((p) => p.x > at.x && p.x < at.x + box.w && p.y > at.y && p.y < at.y + box.h), 'off the line')
+  assert.ok(at.x >= frame.left && at.x + box.w <= frame.right && at.y >= frame.top && at.y + box.h <= frame.bottom)
+  assert.deepEqual(clearOf(box, frame, { x: 904, y: 558 }, line, at), at)
 })
