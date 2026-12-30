@@ -581,11 +581,25 @@ module Mcp
           note = t(map.variants.any? ? "notes.variants" : "notes.no_variants")
           note = "#{note} #{t("notes.variant_tag_homonyms", tags: homonyms.map { "« #{_1[:tag]} »" }.to_sentence(locale: I18n.locale))}" if homonyms.any?
           {
-            list: map.variants.includes(:created_by).map { |v| v.as_json.merge(own_elements: own[v.id].to_i) },
+            list: map.variants.includes(:created_by).map { |v| v.as_json.merge(own_elements: own[v.id].to_i, **to_buy(map, v)) },
             tag_homonyms: homonyms.presence,
             note:,
-            panel_url: "#{map_url(map)}?panel=variants"
+            panel_url: "#{map_url(map)}?panel=variants",
+            **side_by_side(map)
           }.compact
+        end
+
+        # « Deux idées » (relief/ideas), for the admins who try the new hand
+        # (TriesStrokeHand): what each idea asks to buy, as the 3D page says
+        # it, and where the person sees both at once.
+        def to_buy(map, variant)
+          user.admin? ? { to_buy: Ideas::Needs.new(map, variant).as_json } : {}
+        end
+
+        def side_by_side(map)
+          return {} unless user.admin? && map.variants.many? && map.terrain&.ready?
+
+          { side_by_side: { url: "#{map_url(map)}/relief?hand=stroke", note: t("notes.side_by_side") } }
         end
 
         # « Phases du projet »: the phase in progress and the ones put away
