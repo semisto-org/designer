@@ -44,13 +44,19 @@ module Maps
 
     # To the trash: « Annuler » brings it back (restore) for MapFeature::Trash::KEEP_FOR.
     def destroy
-      @feature.trash!(by: Current.user)
+      MapFeature.transaction do
+        Earthworks::RainCheck.withdraw!(@feature, by: Current.user)
+        @feature.trash!(by: Current.user)
+      end
       head :no_content
     end
 
     def restore
       feature = @map.features.trashed.find(params[:id])
-      feature.restore!(by: Current.user)
+      MapFeature.transaction do
+        feature.restore!(by: Current.user)
+        Earthworks::RainCheck.bring_back!(feature)
+      end
       render json: feature.as_geojson
     end
 
