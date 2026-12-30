@@ -140,7 +140,13 @@ class Arrangement
       properties = columns["properties"]
       return columns unless properties.is_a?(Hash) && keys.any?
 
-      columns.merge("properties" => properties.to_h { |key, value| [ key, NAMING.include?(key) && keys[value.to_s] ? keys[value.to_s].id : value ] })
+      columns.merge("properties" => properties.to_h { |key, value| [ key, NAMING.include?(key) ? named_value(value, keys) : value ] })
+    end
+
+    # A pond's soil may go to several places: [{ "to" => -3 }, { "to" => 14, "m3" => 5 }].
+    def named_value(value, keys)
+      return value.map { |one| one.is_a?(Hash) && one.key?("to") ? one.merge("to" => named_value(one["to"], keys)) : one } if value.is_a?(Array)
+      keys[value.to_s]&.id || value
     end
 
     # What grows in a patch: the composition of the one copied, or its own.

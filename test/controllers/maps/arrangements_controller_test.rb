@@ -155,6 +155,16 @@ class Maps::ArrangementsControllerTest < ActionDispatch::IntegrationTest
     assert_equal keys["-1"], @map.features.find(keys["-2"]).properties["from_id"]
   end
 
+  test "a pond copied with the mounds its soil goes to: the copy's soil goes to theirs" do
+    mound = @map.features.create!(layer: "structures", kind: "mound", geometry: ring(4.9070, 50.4400))
+    copy = ->(key, of, **properties) { { op: "create", key:, copy_of: of.id, feature: { layer: of.layer, kind: of.kind, geometry: of.geometry_geojson, properties: } } }
+    arrange [ copy.("-1", mound), copy.("-2", @pond, depth_m: 1.2, topsoil_to: [ { to: "-1", m3: 4 }, { to: mound.id } ], subsoil_to: "-1") ]
+    assert_response :success
+    made = response.parsed_body["keys"]
+    pond = MapFeature.find(made["-2"])
+    assert_equal [ [ made["-1"], mound.id ], made["-1"] ], [ pond.properties["topsoil_to"].pluck("to"), pond.properties["subsoil_to"] ]
+  end
+
   test "sent again after a lost answer, it is done once" do
     copy = [ { op: "create", key: "a", feature: { layer: "structures", kind: "bench", geometry: point(4.906, 50.44) } }, { op: "trash", id: @tree.id } ]
     arrange copy

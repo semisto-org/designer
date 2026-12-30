@@ -86,12 +86,14 @@ class MapVariant < ApplicationRecord
 
   # A copy of one element in another variant, or in the common project
   # (`into` nil): an idea taken from a teammate's sketch into the shared
-  # one, while their sketch keeps it.
+  # one, while their sketch keeps it. An end of a ditch that was tied to
+  # nothing stays so: read again, it would find the very ditch it copies.
   def self.copy_feature!(feature, into:, by: nil)
+    ends = feature.water_link? ? { "from_id" => nil, "to_id" => nil } : {}
     feature.map.features.create!(
       layer: feature.layer, kind: feature.kind, name: feature.name, notes: feature.notes,
       geometry: feature.geometry, style: feature.style, tags: feature.tags, source: "human",
-      properties: feature.properties.except("number", "phase_id"), variant: into,
+      properties: ends.merge(feature.properties.except("number", "phase_id")), variant: into,
       created_by: by, updated_by: by
     )
   end
