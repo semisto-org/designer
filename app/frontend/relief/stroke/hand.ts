@@ -13,7 +13,7 @@ import type { Frame } from './clear.ts'
 import { DrainField, type Catchment, type Spot } from './drain.ts'
 import { Drawings, type Words } from './drawings.ts'
 import { roundly } from './figures.ts'
-import { HandRules, PINCH_MS, pointerKind, type Role } from './handRules.ts'
+import { HandRules, pointerKind, type Role } from './handRules.ts'
 import type { GroundSpot, StrokeLand } from './land.ts'
 import type { Close, Thing } from './near.ts'
 import { drawnThing, Neighbours, paintCloses, plantThings } from './neighbours.ts'
@@ -153,6 +153,8 @@ export class StrokeHand {
 
   /** Fingers and buttons that move the view, palms, Pencils that only point. */
   private readonly movers = new Set<number>()
+  /** The fingers on the glass, as each was last seen. */
+  private readonly fingers = new Map<number, PointerEvent>()
   private readonly palms = new Set<number>()
   private readonly pens = new Set<number>()
   private quiet = new Set<number>()
@@ -254,7 +256,7 @@ export class StrokeHand {
     this.free?.cancel()
     this.free = make?.({
       land: this.land, surface: this.host.surface, calm: this.host.calm, words: this.host.words,
-      ask: () => this.ask(), seize: this.seize, drain: () => { this.readDrain(); return this.drain },
+      ask: () => this.ask(), seize: this.seize, giveBack: (event) => this.toTheView(event), pencil: () => this.rules.pencilAbout(performance.now()), drain: () => { this.readDrain(); return this.drain },
       sight: () => { const eye = this.land.eye(); return eye && new Sight(eye) },
       room: () => this.room(),
       tap: (event) => { this.relay(event); this.relay(event, 'pointerup') },
@@ -263,7 +265,7 @@ export class StrokeHand {
     return this.free
   }
   private free: FreeHand | null = null
-  /** The pointer the empty hand holds, and those whose tap is its own. */
+  /** The pointer the empty hand holds, as it was last seen, and those whose tap is its own. */
   private held: PointerEvent | null = null
   private readonly watched = new Set<number>()
 
@@ -379,7 +381,11 @@ export class StrokeHand {
   private onDown = (event: PointerEvent) => {
     if (this.relaying) return
     const now = performance.now()
-    if (event.pointerType === 'pen') this.rules.pen(now, true)
+    if (event.pointerType === 'pen') {
+      this.rules.pen(now, true)
+      this.palmDown()
+    }
+    if (event.pointerType === 'touch') this.fingers.set(event.pointerId, event)
     const holding = this.active && this.ink != null
     const role = this.rules.roleOf(event, now, { holding, space: this.space })
     if (!holding && this.active && this.free && this.offered(event, role, now)) return
@@ -422,18 +428,18 @@ export class StrokeHand {
     this.begin(event, now)
   }
 
-  /** The empty hand is asked first: true when the pointer is its own. */
+  /** The empty hand is asked first: true when the pointer needs no one else here. */
   private offered(event: PointerEvent, role: Role, now: number): boolean {
+    const finger = event.pointerType === 'touch' && role !== 'ignore'
+    const first = this.held ?? [...this.watched].flatMap((id) => this.fingers.get(id) ?? [])[0]
+    if (finger && first?.pointerType === 'touch') {
+      // Two fingers are the view's, always: what the first one had begun goes back, and it follows them both.
+      this.toTheView(first)
+      this.movers.add(event.pointerId)
+      this.quiet.add(event.pointerId)
+      return true
+    }
     if (this.held) {
-      const first = this.held
-      // A second finger just after the first: the two move the land, and what was taken stays where it was.
-      if (event.pointerType === 'touch' && first.pointerType === 'touch' && now - this.heldAt < PINCH_MS) {
-        this.release()
-        this.movers.add(first.pointerId).add(event.pointerId)
-        this.quiet.add(first.pointerId).add(event.pointerId)
-        this.relay(first)
-        return true
-      }
       this.palms.add(event.pointerId)
       swallow(event)
       return true
@@ -448,37 +454,54 @@ export class StrokeHand {
     }
     swallow(event)
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
-    try { this.host.surface.setPointerCapture(event.pointerId) } catch { /* already gone */ }
-    this.held = event
-    this.heldAt = now
-    this.ask()
+    this.hold(event)
     return true
   }
-  private heldAt = 0
 
-  /** A finger that rested on something takes it: the view lets go of the pointer. */
-  private seize = (event: PointerEvent) => {
-    if (!this.watched.delete(event.pointerId)) return
+  private hold(event: PointerEvent) {
+    try { this.host.surface.setPointerCapture(event.pointerId) } catch { /* already gone */ }
     this.held = event
-    this.heldAt = -Infinity
-    this.seized = true
-    this.land.hold(true)
     this.ask()
   }
-  private seized = false
+
+  /** A finger that rested on something takes it: the view forgets that pointer. */
+  private seize = (event: PointerEvent) => {
+    if (!this.watched.delete(event.pointerId)) return
+    this.relay(event, 'pointercancel')
+    this.hold(event)
+  }
+
+  /** A finger of the empty hand is the view's from here on, and what it had begun goes back. */
+  private toTheView(finger: PointerEvent) {
+    // One that is only watched, the view follows already.
+    const taken = this.held?.pointerId === finger.pointerId
+    this.release()
+    this.watched.delete(finger.pointerId)
+    this.movers.add(finger.pointerId)
+    this.quiet.add(finger.pointerId)
+    if (taken) this.relay(finger)
+  }
+
+  /** The Pencil comes down: what already lies on the glass is the hand that holds it. It takes nothing, and moves nothing. */
+  private palmDown() {
+    if (this.drawing?.pointerType === 'touch') this.cancel()
+    if (this.watched.size || this.held?.pointerType === 'touch') this.release()
+    for (const finger of [...this.fingers.values()]) this.isPalm(finger)
+  }
+
+  private isPalm(finger: PointerEvent) {
+    const id = finger.pointerId
+    const followed = this.movers.delete(id)
+    const viewed = this.watched.delete(id) || followed
+    this.palms.add(id)
+    if (viewed) this.relay(finger, 'pointercancel')
+  }
 
   /** What the empty hand was doing goes back as it was. */
   private release() {
-    this.letDown()
+    this.held = null
     this.free?.cancel()
     this.ask()
-  }
-
-  private letDown() {
-    this.held = null
-    if (!this.seized) return
-    this.seized = false
-    if (!this.pens.size) this.land.hold(false)
   }
 
   /** The click that ends a drag of the view opens no sheet while an ink is held, nor one the empty hand answers. */
@@ -499,6 +522,7 @@ export class StrokeHand {
   private onMove = (event: PointerEvent) => {
     const now = performance.now()
     if (event.pointerType === 'pen') this.rules.pen(now, event.buttons > 0)
+    if (this.fingers.has(event.pointerId)) this.fingers.set(event.pointerId, event)
     const { drawing } = this
     if (drawing && event.pointerId === drawing.pointerId) {
       event.stopPropagation()
@@ -510,13 +534,23 @@ export class StrokeHand {
       return
     }
     if (this.held?.pointerId === event.pointerId) {
-      if (!this.seized) event.stopPropagation()
+      event.stopPropagation()
+      this.held = event
       this.free?.move(event, this.here(event), now)
       this.ask()
       return
     }
     if (this.palms.has(event.pointerId)) return void event.stopPropagation()
-    if (this.watched.has(event.pointerId)) this.free?.move(event, this.here(event), now)
+    if (this.watched.has(event.pointerId)) {
+      if (event.pointerType === 'touch' && HandRules.wide(event)) {
+        // It came down on its edge, now it lies flat: the side of a hand.
+        event.stopPropagation()
+        this.free?.cancel()
+        this.isPalm(event)
+        return
+      }
+      this.free?.move(event, this.here(event), now)
+    }
     else if (this.active && !this.ink && this.free?.showing && !event.buttons && event.pointerType === 'mouse' && this.host.surface.contains(event.target as Node)) {
       const cursor = this.free.cursor(this.here(event))
       if (this.host.surface.style.cursor !== cursor) this.host.surface.style.cursor = cursor
@@ -539,8 +573,8 @@ export class StrokeHand {
       drawing.last = event
       this.finish(now)
     } else if (this.held?.pointerId === event.pointerId) {
-      if (!this.seized) event.stopPropagation()
-      this.letDown()
+      event.stopPropagation()
+      this.held = null
       this.free?.up(event, this.here(event), now)
       this.ask()
     } else if (this.watched.has(event.pointerId)) {
@@ -553,18 +587,21 @@ export class StrokeHand {
   }
 
   private onCancel = (event: PointerEvent) => {
+    if (this.relaying) return
     const { drawing } = this
     if (drawing && event.pointerId === drawing.pointerId) {
       // The system took the pointer away: a stroke already drawn is kept, « Annuler » is one tap away.
       if (travelOf(this.strokeOf(drawing).points) > 60) this.finish(performance.now())
       else this.cancel()
     }
-    if (this.held?.pointerId === event.pointerId) this.release()
+    // Nor does one it was about to take anything with stay in wait.
+    if (this.held?.pointerId === event.pointerId || this.watched.has(event.pointerId)) this.release()
     if (event.pointerType === 'pen') this.rules.pen(performance.now(), false)
     this.gone(event.pointerId)
   }
 
   private gone(id: number) {
+    this.fingers.delete(id)
     this.watched.delete(id)
     this.palms.delete(id)
     this.movers.delete(id)
@@ -573,12 +610,12 @@ export class StrokeHand {
     if (!this.movers.size) this.cursor()
   }
 
-  private relay(first: PointerEvent, type: 'pointerdown' | 'pointerup' = 'pointerdown') {
+  private relay(first: PointerEvent, type: 'pointerdown' | 'pointerup' | 'pointercancel' = 'pointerdown') {
     const canvas = this.host.surface.querySelector('canvas')
     this.relaying = true
     canvas?.dispatchEvent(new PointerEvent(type, {
       bubbles: true, cancelable: true, pointerId: first.pointerId, pointerType: first.pointerType, isPrimary: first.isPrimary,
-      clientX: first.clientX, clientY: first.clientY, screenX: first.screenX, screenY: first.screenY, button: 0, buttons: type === 'pointerup' ? 0 : 1,
+      clientX: first.clientX, clientY: first.clientY, screenX: first.screenX, screenY: first.screenY, button: 0, buttons: type === 'pointerdown' ? 1 : 0,
     }))
     this.relaying = false
   }

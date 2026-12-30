@@ -38,6 +38,7 @@ import { heldMetres, heldSpread, heldTurn } from './holds'
 import { Holding, type Act, type Item } from './hold'
 import { STILL, type Pose } from './pose'
 import { gripNear, gripsOf, pulled, type Grip, type Outline } from './reshape'
+import { firstOf, Rest } from './rest'
 import { gridOf, lookOf, pointsOf, type Look } from './shapes'
 import { closeLine, count, fitLines, metres, movedLines, madeLines, noteLines, surface, type Lines } from './words'
 
@@ -84,10 +85,9 @@ type Doing =
   | { is: 'turn'; from: number; last: number; total: number; base: number }
   | { is: 'spread'; from: number }
   | { is: 'pull'; outline: Outline; grip: Grip; off: Px; swale: SwaleStroke | null }
-  | { is: 'circle'; trail: Px[]; spots: { id: number; px: Px[]; existing: boolean }[]; caught: number[]; stays: boolean }
+  /** `armed`: by the button of the lasso, not by the Pencil or a key. */
+  | { is: 'circle'; armed: boolean; trail: Px[]; spots: { id: number; px: Px[]; existing: boolean }[]; caught: number[]; stays: boolean }
 
-/** A finger rested this long (ms) on something takes it and carries it. */
-const REST_MS = 380
 const SLOP: Record<PointerKind, number> = { mouse: 4, pen: 5, touch: 9 }
 /** How far from a handle (px) one still takes it. */
 const REACH: Record<PointerKind, number> = { mouse: 13, pen: 18, touch: 26 }
@@ -126,7 +126,11 @@ export class RepairHand implements FreeHand {
   private touch: Spot | null = null
   private under: number[] = []
   private press: Press | null = null
-  private resting = 0
+  private readonly rest = new Rest()
+  /** What the finger rested on is carried, but the page may still hear that it had not rested. */
+  private taken: Press | null = null
+  /** What was in hand before the gesture took something else: given up, the gesture gives it back. */
+  private before: { ids: readonly number[]; touch: Spot | null; under: readonly number[] } | null = null
   private keys = 0
   private doing: Doing | null = null
   /** Set down, the map not drawn again yet; then what was drawn fades. */
@@ -276,7 +280,9 @@ export class RepairHand implements FreeHand {
     const circles = this.state.circles
     const grip: Hold = role === 'point' || mine || adds || circles ? 'hold' : under.length || this.holding ? 'watch' : 'leave'
     this.press = grip === 'leave' ? null : { event, px, pointer, under, mine, adds, circles, grip }
-    if (grip === 'watch' && pointer === 'touch' && under.length) this.resting = window.setTimeout(() => this.rested(), REST_MS)
+    this.taken = this.before = null
+    // Not with the Pencil in the hand: what rests there may be the palm that holds it.
+    if (grip === 'watch' && pointer === 'touch' && under.length && !this.host.pencil()) this.rest.start(event.timeStamp, () => this.rested())
     return grip
   }
 
@@ -285,24 +291,45 @@ export class RepairHand implements FreeHand {
     const { press } = this
     if (!press || this.doing) return
     this.press = null
+    this.taken = press
     this.host.seize(press.event)
-    this.take([press.under[0]], this.spotAt(press.event), press.under)
+    this.takes([press.under[0]], press)
     this.carry(press.event, press.px)
     this.host.ask()
   }
 
+  /** Into the hand, as the beginning of a gesture. */
+  private takes(ids: readonly number[], { event, under }: Press) {
+    this.before = { ids: this.state.ids, touch: this.touch, under: this.under }
+    this.take(ids, this.spotAt(event), under)
+  }
+
+  /** It was no rest: the finger already moved, the page hears of it only now. */
+  private hurried(event: PointerEvent, px: Px): boolean {
+    const { taken } = this
+    if (!taken || taken.event.pointerId !== event.pointerId) return false
+    if (!this.rest.early(firstOf(event))) { this.taken = null; return false }
+    return between(px, taken.px) >= SLOP.touch
+  }
+
   move(event: PointerEvent, px: Px) {
+    if (this.hurried(event, px)) return this.host.giveBack(event)
     const { press } = this
     if (press && !this.doing) {
       if (between(px, press.px) < SLOP[press.pointer]) return
-      window.clearTimeout(this.resting)
+      const rested = this.rest.late(event)
+      this.rest.stop()
+      if (rested) {
+        this.rested()
+        return this.follow(event, px)
+      }
       this.press = null
       if (press.grip === 'watch') return
       const [first] = press.under
       if (press.adds || press.circles || (!press.mine && (first == null || this.wide(first)))) {
-        this.startCircle(press.px, press.adds)
+        this.startCircle(press.px, press)
       } else {
-        if (!press.mine) this.take([first], this.spotAt(press.event), press.under)
+        if (!press.mine) this.takes([first], press)
         this.carry(press.event, press.px)
       }
     }
@@ -310,9 +337,16 @@ export class RepairHand implements FreeHand {
   }
 
   up(event: PointerEvent, px: Px) {
-    window.clearTimeout(this.resting)
-    const { press, doing } = this
+    this.rest.stop()
+    const { press, doing, taken } = this
     this.press = null
+    if (taken && this.rest.early(event.timeStamp)) {
+      // A tap, heard late.
+      this.cancel()
+      if (between(px, taken.px) < SLOP.touch) this.tap(taken)
+      return
+    }
+    this.taken = this.before = null
     if (doing) {
       this.follow(event, px)
       this.finish()
@@ -322,16 +356,21 @@ export class RepairHand implements FreeHand {
   }
 
   cancel() {
-    window.clearTimeout(this.resting)
+    this.rest.stop()
     window.clearTimeout(this.keys)
-    this.press = null
-    const { doing } = this
+    const { doing, before } = this
+    this.press = this.taken = this.before = null
     this.doing = null
     if (!doing) return
     if (doing.is !== 'circle') {
       this.holding?.set({ is: 'moved', pose: STILL, grab: { x: 0, y: 0 } })
       this.land.lift(null)
+    } else if (doing.armed) {
+      // The lasso put away unfinished is still in hand.
+      return this.emit({ ...EMPTY, circles: true })
     }
+    // What the gesture had just taken leaves the hand with it.
+    if (before) return before.ids.length ? this.take(before.ids, before.touch, before.under) : this.letGo()
     this.told = false
     this.tell()
   }
@@ -681,7 +720,7 @@ export class RepairHand implements FreeHand {
 
   // ---- Circling several ---------------------------------------------------------------------------
 
-  private startCircle(px: Px, adds: boolean) {
+  private startCircle(px: Px, { adds, circles }: Pick<Press, 'adds' | 'circles'>) {
     const { sight } = this
     if (!sight) return
     this.adding = this.state.ids.length > 0 && adds
@@ -701,7 +740,7 @@ export class RepairHand implements FreeHand {
       const px = shown.filter((p): p is Px => p != null)
       return px.length ? [{ id, px, existing: layer === 'existing' }] : []
     })
-    this.doing = { is: 'circle', trail: [px], spots, caught: [], stays: false }
+    this.doing = { is: 'circle', armed: circles, trail: [px], spots, caught: [], stays: false }
   }
 
   /** All of a shape inside the loop, or the best part of a tree: what is caught shows at once. */

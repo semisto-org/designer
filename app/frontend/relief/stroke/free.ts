@@ -48,6 +48,10 @@ export type FreeHost = {
   ask: () => void
   /** A pointer it watched is now its own: the view stops following it. */
   seize: (event: PointerEvent) => void
+  /** It took a pointer it should not have: the view follows it again, from where it is. */
+  giveBack: (event: PointerEvent) => void
+  /** The Pencil is in the hand: what rests on the glass may be the palm that holds it. */
+  pencil: () => boolean
   /** Where each drop goes: null while it is still being read. */
   drain: () => DrainField | null
   /** The eye of the view as it is now. */
