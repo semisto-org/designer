@@ -9,6 +9,7 @@ fr:
       clash: "Quelqu'un d'autre vient de changer ce contour : voici le sien."
       outline: "Ce contour ne se referme pas. Refais le tour de ton terrain."
       unreachable: "Pas de réponse. Vérifie ta connexion et réessaie."
+      no_parcel: "Pas de parcelle ici : un chemin n'en a souvent pas. Touche juste à côté, ou prends « Suivre le bord »."
     book:
       title: "Premiers pas"
       page: "Page %{page} sur %{count}"
@@ -28,6 +29,7 @@ fr:
       placeholder: "Rue, numéro, village"
       submit: "Aller voir"
       failed: "L'adresse n'a pas été gardée. Réessaie."
+      wrong: "Ce n'est pas ici ? Changer l'adresse"
     waiting:
       title: "On déplie ton terrain"
       photo_coming: "La photo prise d'avion arrive"
@@ -35,6 +37,7 @@ fr:
       photo_none: "Pas de photo d'avion ici, le relief suffira"
       ground: "Les hauteurs, demandées à : %{provider}"
       laying: "Le relief est là, on le pose sur la photo"
+      laying_bare: "Le relief est là, on le déplie"
       since: "%{seconds} s"
       slow: "Le service prend son temps aujourd'hui. Tu peux rester ici ou revenir plus tard, ça continue sans toi."
       look: "En attendant, cherche sur la photo"
@@ -76,6 +79,12 @@ fr:
       saving: "On enregistre…"
       waits: "Sans réseau, ton contour attend ici."
       wide: "Voir plus large"
+      close_up: "Revenir plus près"
+      tiny: "C'est petit pour un terrain. Si c'est bien ton jardin, continue. Sinon, recommence plus large."
+      large: "%{area}, c'est grand : le relief fin mettra plusieurs minutes à venir. Tu peux aussi ne garder que la partie à planter, il viendra plus vite."
+      large_cell: "À cette taille, il n'aura qu'un point tous les %{cell} m : les petits talus et les fossés n'y seront pas."
+      large_go: "Prendre tout"
+      cut_later: "Le relief fin ira plus loin : tu corrigeras ce côté à ce moment-là."
       precision: "Premier relevé, un point tous les %{cell} m : assez pour reconnaître ton terrain, pas pour creuser."
       precision_coarse: "Relief de toute l'Europe, un point tous les %{cell} m : les grandes pentes se lisent, pas les talus ni les fossés."
       beyond: "Ton terrain dépasse le relief de %{metres} m. Là-bas, on ne sait rien de la pente."
@@ -85,6 +94,9 @@ fr:
         crossed: "Le contour se croise. Reprends ce coin."
         edge: "Le relief s'arrête ici."
         small: "C'est tout petit. Fais le tour plus largement."
+        cut: "Ton trait sort du relief : de ce côté, le contour s'arrête à son bord."
+        eight: "Ton trait passe par-dessus lui-même : ça ferait deux terrains. Refais le tour sans le croiser."
+        knot: "Le tour se croise. Annule ton dernier trait, puis reprends sans passer par-dessus."
         from_outline: "Pars du contour et reviens-y, ou refais tout le tour."
         three_left: "Il faut au moins trois coins."
       steps:
@@ -106,6 +118,7 @@ fr:
       there_metre: "Le relief fin est là : un point par mètre."
       failed: "Le relief fin n'est pas venu."
       retry: "Redemander"
+      on_first: "Sur le premier relief : un point tous les %{cell} m, et pas d'arbres. C'est une idée, pas une mesure."
     marks:
       title: "Tes repères"
       intro: "Trois choses que tu retrouverais les yeux fermés."
@@ -115,6 +128,7 @@ fr:
       house_known: "Elle est déjà sur ta carte."
       no_house: "Le relief ne connaît pas de bâtiment ici."
       houses_coming: "Les bâtiments arrivent. Réessaie dans un instant."
+      houses_failed: "Les bâtiments connus ne sont pas venus. Dessine ses murs, ou réessaie plus tard."
       walls: "Dessiner ses murs"
       walls_how: "Fais le tour des murs."
       tree: "Un grand arbre"
@@ -139,6 +153,7 @@ fr:
       ground_how: "Touche le pré : altitude, pente, eau."
       next: "Voir midi en décembre"
       next_waits: "Midi en décembre, dès que le relief fin est là"
+      next_first: "Continuer sur le premier relief"
       steps:
         tree_named: "le nom de l'arbre"
         measured: "les hauteurs mesurées"
@@ -152,9 +167,10 @@ fr:
     storm:
       title: "Une averse d'une heure"
       falls: "%{rain} mm, c'est %{volume} d'eau sur ton terrain. Regarde par où elle passe."
-      after: "La pluie s'est arrêtée. Ce qui brille encore, ce sont tes creux."
+      after: "La pluie s'est arrêtée. Ce qui brille encore, c'est l'eau restée dans les creux, chez toi ou à côté."
       again: "Revoir l'averse"
       pause: "Arrêter la pluie"
+      freeze: "Figer l'eau"
       play: "Reprendre"
       next: "Qu'est-ce que je vais voir sur place ?"
     visit:

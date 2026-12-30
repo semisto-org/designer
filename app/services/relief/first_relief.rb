@@ -41,9 +41,16 @@ module Relief
       @map = map
     end
 
+    # The first relief of the place the map has now, whatever became of it. The
+    # one of an address since put right is not it.
+    def terrain
+      first = @map.first_terrain
+      first if first && (first.west.nil? || here?(first))
+    end
+
     # The ground one has is the one asked for: nothing to fetch again.
     def covers?(wide:)
-      terrain = @map.first_terrain
+      terrain = self.terrain
       provider = Providers::Elevation.for(@map.region)
       return false unless terrain&.ready? && provider
 
@@ -53,7 +60,7 @@ module Relief
 
     # file_url: gives the address of each raster, from its kind and version.
     def as_json(file_url: nil)
-      terrain = @map.first_terrain
+      terrain = self.terrain
       provider = Providers::Elevation.for(@map.region)
       {
         available: provider.present?, providerLabel: provider&.label,
@@ -71,6 +78,14 @@ module Relief
     end
 
     private
+      # The middle of the map stands on it: its address, or its outline once drawn.
+      def here?(first)
+        return true unless @map.center
+
+        x, y = Mercator.forward(@map.center.x, @map.center.y)
+        x.between?(first.west, first.west + (first.cols - 1) * first.step) && y.between?(first.north - (first.rows - 1) * first.step, first.north)
+      end
+
       # An import that died with its worker is a failure one can start again.
       def status_of(terrain)
         return terrain.status if terrain.ready? || terrain.failed? || terrain.in_progress?

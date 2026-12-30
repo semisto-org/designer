@@ -64,6 +64,16 @@ class Maps::OutlinesControllerTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
   end
 
+  test "a spot of the public domain has no parcel: said, with the other way to go" do
+    admin!(:michael)
+    sign_in_as users(:michael)
+    stub_identify("PLAN_REGLEMENT/CADMAP_PARCELLES", "identify_empty.json")
+    post parcel_map_outline_path(@map), params: { lng: 4.9055, lat: 50.3405, was: "none" }, as: :json
+    assert_response :unprocessable_entity
+    assert_equal I18n.t("relief_start.errors.no_parcel"), response.parsed_body["message"]
+    assert_includes response.parsed_body["message"], I18n.t("relief_start.outline.around")
+  end
+
   test "a parcel touched comes with the outline it makes" do
     admin!(:michael)
     sign_in_as users(:michael)

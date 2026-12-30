@@ -12,8 +12,10 @@ module Maps
     before_action :require_stroke_hand!
     before_action :set_map
     before_action :require_editor!
-    rate_limit to: 12, within: 1.hour, by: -> { Current.user&.id }, only: :create,
-      with: -> { render json: { message: t("relief_start.errors.too_often") }, status: :too_many_requests }
+    # What one asks for counts; asking again for what the service did not give does not, or hardly.
+    too_often = -> { render json: { message: t("relief_start.errors.too_often") }, status: :too_many_requests }
+    rate_limit to: 12, within: 1.hour, by: -> { Current.user&.id }, only: :create, unless: :came_to_nothing?, with: too_often
+    rate_limit to: 60, within: 1.hour, by: -> { Current.user&.id }, only: :create, if: :came_to_nothing?, name: "again", with: too_often
 
     def show
       render json: state
@@ -26,7 +28,9 @@ module Maps
       return refuse(:has_relief, :conflict) if @map.terrain&.ready?
       return refuse(:unavailable, scope: "relief.errors") unless Providers::Elevation.available?(@map.region)
 
-      terrain = @map.first_terrain || @map.build_first_terrain
+      # The one of an address since put right goes, even on its way (FirstImport sees it).
+      @map.first_terrain&.destroy unless Relief::FirstRelief.new(@map).terrain
+      terrain = @map.reload_first_terrain || @map.build_first_terrain
       return render(json: state, status: :accepted) if terrain.persisted? && terrain.in_progress?
       return render(json: state) if Relief::FirstRelief.new(@map).covers?(wide: params[:wide].present?)
 
@@ -61,6 +65,8 @@ module Maps
     end
 
     private
+      def came_to_nothing? = @map.first_terrain&.failed? || false
+
       def state
         Relief::FirstRelief.new(@map).as_json(file_url: ->(kind, terrain) { file_map_first_relief_path(@map, kind, v: terrain.version) })
       end

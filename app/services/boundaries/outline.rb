@@ -32,7 +32,7 @@ module Boundaries
     # The parcel under a point joins the outline, or leaves it.
     def touch(lng, lat, was:)
       raise Error, I18n.t("map_data.parcels.errors.unavailable") unless @cadastre
-      parcel = @cadastre.parcel_at(lng, lat) || raise(Error, I18n.t("map_data.parcels.nothing_here"))
+      parcel = @cadastre.parcel_at(lng, lat) || raise(Error, I18n.t("relief_start.errors.no_parcel"))
       added = nil
       write(was) do
         added = @map.parcels.exclude?(parcel.capakey)

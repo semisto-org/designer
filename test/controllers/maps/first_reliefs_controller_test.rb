@@ -16,6 +16,16 @@ class Maps::FirstReliefsControllerTest < ActionDispatch::IntegrationTest
 
   def admin!(user = :michael) = users(user).update!(admin: true)
 
+  # The tests' cache forgets everything: here it counts, as the real one does.
+  def counting
+    counts = Hash.new(0)
+    store = Maps::FirstReliefsController.cache_store
+    store.define_singleton_method(:increment) { |key, amount = 1, **| counts[key] += amount }
+    yield
+  ensure
+    store.singleton_class.remove_method(:increment)
+  end
+
   test "for anyone but an admin it does not exist, on the server either" do
     sign_in_as users(:michael)
     assert_no_enqueued_jobs { post map_first_relief_path(@map), as: :json }
@@ -81,6 +91,46 @@ class Maps::FirstReliefsControllerTest < ActionDispatch::IntegrationTest
     first.update!(status: "failed")
     post map_first_relief_path(@map), params: { wide: true }, as: :json
     assert_nil first.reload.metadata["photo"]
+  end
+
+  test "asking again for what the service did not give does not eat the hour's allowance" do
+    admin!
+    sign_in_as users(:michael)
+    counting do
+      first = @map.create_first_terrain!(status: "failed", error: "Rien", metadata: { "wide" => false })
+      15.times do
+        first.reload.update!(status: "failed")
+        post map_first_relief_path(@map), as: :json
+        assert_response :accepted
+      end
+      # What one asks for oneself still counts.
+      first.update!(status: "ready")
+      codes = 13.times.map do
+        @map.first_terrain&.destroy
+        @map.reload
+        post map_first_relief_path(@map), as: :json
+        response.status
+      end
+      assert_equal [ 202 ] * 12 + [ 429 ], codes
+    end
+  end
+
+  test "an address put right: the relief of the old one is not shown, and the new one is fetched in its place" do
+    admin!
+    sign_in_as users(:michael)
+    stub_spw(surface: false, landcover: false)
+    post map_first_relief_path(@map), as: :json
+    perform_enqueued_jobs
+    get map_first_relief_path(@map), as: :json
+    assert_equal "ready", response.parsed_body.dig("relief", "status")
+    old = @map.reload.first_terrain
+
+    @map.update!(center: RGeo::Geographic.spherical_factory(srid: 4326).point(4.95, 50.30))
+    get map_first_relief_path(@map), as: :json
+    assert_nil response.parsed_body["relief"], "the ground of somewhere else is not this land"
+    assert_enqueued_with(job: FirstReliefJob) { post map_first_relief_path(@map), as: :json }
+    assert_response :accepted
+    assert_not old.class.exists?(old.id)
   end
 
   test "refused without an address, without a provider, and once the fine relief is there" do

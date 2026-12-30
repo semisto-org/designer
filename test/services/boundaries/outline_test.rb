@@ -72,7 +72,7 @@ class Boundaries::OutlineTest < ActiveSupport::TestCase
     flat = { "type" => "Polygon", "coordinates" => [ [ [ 4.9, 50.34 ], [ 4.91, 50.34 ], [ 4.9, 50.34 ] ] ] }
     junk = { "type" => "Polygon", "coordinates" => [ [ "a", nil, {}, [], 1, 2, 3, 4, 5 ] ] }
     [ line, flat, junk ].each { |bad| assert_raises(Boundaries::Outline::Error, bad.to_json) { outline.draw(bad, was: outline.seal) } }
-    assert_equal I18n.t("map_data.parcels.nothing_here"), assert_raises(Boundaries::Outline::Error) { touch(4.99) }.message
+    assert_equal I18n.t("relief_start.errors.no_parcel"), assert_raises(Boundaries::Outline::Error) { touch(4.99) }.message
     down = assert_raises(Boundaries::Outline::Error) { outline(down: true).touch(4.9005, 50.3405, was: outline.seal) }
     assert_equal I18n.t("map_data.parcels.errors.unreachable"), down.message
     assert_nil @map.reload.boundary
