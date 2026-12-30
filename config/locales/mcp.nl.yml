@@ -281,6 +281,11 @@ nl:
           correction_value: De juiste waarde (afwezig voor other).
           correction_note: "Waarom, in een of twee zinnen."
           correction_url: "De pagina die het zegt (https://…), optioneel als de persoon het zelf gezien heeft."
+      get_plant_reviews:
+        title: "Het nalezen van de catalogus volgen"
+        description: "Voor de nalezers van de plantencatalogus: hoeveel voorgestelde fiches wachten (free), welke de persoon in handen heeft met de waarden die nog te beslissen zijn (in_hand, to_decide), de vragen van collega's (questions) en de voorgestelde verbeteringen. Met plant_id, een voorgestelde fiche waarde per waarde: wat de fiche zegt (value), hoe het ermee staat (state: ok, een pagina bevestigt; partly, gedeeltelijk; cross, vergeleken met PFAF; decide, te beslissen; open, geen pagina heeft het erover) en wat elke pagina zegt (evidence, met de passage van Wikipedia in excerpt; citable: false voor PFAF, dat alleen vergelijkt en nooit de bron wordt). naming zegt wat GBIF van de naam vindt en, in existing, van welke soort uit de catalogus de fiche misschien een dubbel is. Help de persoon vergelijken: leg uit waarom twee bronnen verschillen (ondersoort, klimaat, cultivar), zeg wat je nu buiten kunt nagaan, en geef de link url. Je beslist en publiceert niets: dat doet de persoon op het nalezingsscherm."
+        params:
+          plant_id: "Een voorgestelde fiche (id gegeven door de lijst)."
       get_design_guide:
         title: Methodegids van Semisto
         description: "De ontwerpmethode van Semisto, hoofdstuk per hoofdstuk: de ontwerpvolgorde en de houding (method), het water (water), de uitgegraven grond en waar je die laat (earthworks), de structuur (structure), de bodem die je opbouwt voor je plant en de ondersteunende planten (soil), de plantenlijst en de gilden (palette), de plantdag en het aanslaan in de eerste lentes (planting), het komende klimaat (climate). Hoofdstukken in het Engels geschreven. Zonder topic: de lijst van de hoofdstukken. Te lezen voor je een ontwerp voorstelt of advies geeft over water, structuur of planten."
@@ -963,6 +968,8 @@ nl:
       discussion_date: "datum « %{value} » onleesbaar: JJJJ-MM-DD verwacht."
       invalid_date: "datum « %{value} » onleesbaar: JJJJ-MM-DD verwacht."
       feedback_not_found: "Feedback %{id} niet gevonden, of ze is niet van jou. list_feedback zonder feedback_id geeft de lijst."
+      not_a_reviewer: "Het nalezen van de catalogus is voorbehouden aan de nalezers die Semisto aanwijst."
+      plant_review_not_found: "Geen na te lezen fiche met nummer %{id}. get_plant_reviews zonder plant_id geeft de fiches in handen."
       search_plants_needs_query: "Geef query (een plantennaam), map_id (de suggesties voor dit terrein), of beide."
       feature_not_found: "Element %{id} niet gevonden op deze kaart."
       palette_item_not_found: "Regel %{id} van de plantenlijst niet gevonden op deze kaart (of nog een voorstel)."
@@ -1255,6 +1262,7 @@ nl:
       search_plants: heeft in de plantencatalogus gezocht
       get_plant: heeft een plantenfiche gelezen
       suggest_plant_corrections: heeft een correctie van de catalogus voorgesteld
+      get_plant_reviews: "heeft het nalezen van de catalogus gelezen"
       get_design_guide: heeft de methodegids van Semisto gelezen
       get_help: heeft de hulp van Terranova gelezen
       get_my_plan: heeft de formule en de tellers gelezen

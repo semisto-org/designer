@@ -96,6 +96,12 @@ fr:
           use: "Deux ou trois choix qui s’excluent, le choisi soulevé comme un papier : facturable ou pas."
           "yes": "Facturable"
           "no": "Pas facturable"
+        months:
+          title: "Mois et touches"
+          use: "Une année en douze cases : la floraison en prune, la récolte en mangue, l’ancienne valeur en contour. Les touches ne se montrent que là où il y a un clavier."
+          flower: "Floraison"
+          harvest: "Récolte"
+          choose: "Choisir les mois"
         switch:
           title: "Interrupteur et pli"
           use: "Montrer ou cacher une chose, tout de suite. Le pli garde ce dont la plupart n'ont pas besoin d'abord."

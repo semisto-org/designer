@@ -46,6 +46,12 @@ class Providers::GbifTest < ActiveSupport::TestCase
     assert_raises(Providers::Gbif::Unavailable) { Providers::Gbif.new(available: false).match("Salvia nemorosa") }
   end
 
+  test "splits the names a dataset gives in one cell" do
+    stub_gbif_common_names(2856504, [ [ "Ail fistuleux, Ciboule", "fra", "TAXREF" ], [ "Ciboule", "fra", "Info Flora" ] ])
+    names = Providers::Gbif.new.common_names(2856504)
+    assert_equal [ [ "Ciboule", [ "TAXREF", "Info Flora" ] ], [ "Ail fistuleux", [ "TAXREF" ] ] ], names.map { [ _1.name, _1.sources ] }
+  end
+
   test "common names in the languages of Europe, the most cited first" do
     stub_gbif_common_names(8344835, [
       [ "Basilic camphré", "fra", "Catalogue of Life" ], [ "Kampferbasilikum", "deu", "Wikidata" ],

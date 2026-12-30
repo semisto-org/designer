@@ -47,6 +47,7 @@ fr:
       credit: "Photo : %{author} · %{license}"
       credit_no_author: "Photo : %{license}"
       on_commons: "voir sur Wikimedia Commons"
+      on_inaturalist: "voir sur iNaturalist"
       none: "Pas encore de photo"
     card:
       zone: "Zone %{zone}"

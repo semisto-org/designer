@@ -161,6 +161,7 @@ fr:
       reviewed: "a relu sa fiche le %{date}."
       corrected: "a corrigé : %{fields}."
       photographed: "a pris la photo, partagée sur Wikimedia Commons."
+      photographed_inaturalist: "a pris la photo, partagée sur iNaturalist."
       totals_added:
         one: "%{count} plante ajoutée"
         other: "%{count} plantes ajoutées"

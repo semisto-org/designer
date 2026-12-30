@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_30_160000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_30_200000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -1657,6 +1657,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_160000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "cross_checked_with"
+    t.text "excerpt"
     t.index ["record_type", "record_id", "field"], name: "index_plant_field_sources_uniqueness", unique: true
     t.index ["source"], name: "index_plant_field_sources_on_source"
   end
@@ -1740,8 +1741,36 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_160000) do
     t.integer "height"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "part"
+    t.boolean "hidden", default: false, null: false
     t.index ["species_id", "file_title"], name: "index_plant_photos_on_species_id_and_file_title", unique: true
     t.index ["species_id"], name: "index_plant_photos_on_species_id"
+  end
+
+  create_table "plant_reviews", force: :cascade do |t|
+    t.bigint "species_id"
+    t.bigint "user_id"
+    t.string "latin_name", null: false
+    t.datetime "lot_at"
+    t.datetime "touched_at"
+    t.jsonb "decisions", default: {}, null: false
+    t.text "question"
+    t.bigint "asked_by_id"
+    t.datetime "asked_at"
+    t.text "answer"
+    t.bigint "answered_by_id"
+    t.datetime "answered_at"
+    t.string "outcome"
+    t.datetime "finished_at"
+    t.jsonb "before"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["answered_by_id"], name: "index_plant_reviews_on_answered_by_id"
+    t.index ["asked_by_id"], name: "index_plant_reviews_on_asked_by_id"
+    t.index ["species_id"], name: "index_plant_reviews_on_species_id"
+    t.index ["species_id"], name: "index_plant_reviews_open_per_species", unique: true, where: "(finished_at IS NULL)"
+    t.index ["user_id", "lot_at"], name: "index_plant_reviews_on_user_id_and_lot_at"
+    t.index ["user_id"], name: "index_plant_reviews_on_user_id"
   end
 
   create_table "plant_species", force: :cascade do |t|
@@ -1828,6 +1857,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_160000) do
     t.text "excerpt"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.jsonb "findings", default: [], null: false
     t.index ["species_id", "field"], name: "index_plant_value_checks_on_species_id_and_field", unique: true
   end
 
@@ -2753,6 +2783,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_160000) do
   add_foreign_key "plant_palette_views", "maps", on_delete: :cascade
   add_foreign_key "plant_palette_views", "users", column: "created_by_id", on_delete: :nullify
   add_foreign_key "plant_photos", "plant_species", column: "species_id", on_delete: :cascade
+  add_foreign_key "plant_reviews", "plant_species", column: "species_id", on_delete: :nullify
+  add_foreign_key "plant_reviews", "users", column: "answered_by_id", on_delete: :nullify
+  add_foreign_key "plant_reviews", "users", column: "asked_by_id", on_delete: :nullify
+  add_foreign_key "plant_reviews", "users", on_delete: :nullify
   add_foreign_key "plant_species", "maps", column: "proposed_map_id", on_delete: :nullify
   add_foreign_key "plant_species", "plant_genera", column: "genus_id"
   add_foreign_key "plant_species", "users", column: "proposed_by_id", on_delete: :nullify

@@ -75,7 +75,7 @@ export default function PlantsIndex({ search, vocabulary, region, catalogueSize,
         {toReview != null && toReview > 0 && (
           <Link href="/plants/review" className="inline-flex items-center gap-1.5 rounded-full bg-humus-100 px-3 py-1.5 text-sm font-medium text-humus-800 hover:bg-humus-200">
             <ClipboardCheck className="h-4 w-4" aria-hidden />
-            {t('plants.review.link', { count: toReview })}
+            {t('plant_review.link', { count: toReview })}
           </Link>
         )}
       </div>

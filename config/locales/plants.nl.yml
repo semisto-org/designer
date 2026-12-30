@@ -44,6 +44,7 @@ nl:
       credit: "Foto: %{author} · %{license}"
       credit_no_author: "Foto: %{license}"
       on_commons: bekijken op Wikimedia Commons
+      on_inaturalist: bekijken op iNaturalist
       none: Nog geen foto
     card:
       zone: Zone %{zone}

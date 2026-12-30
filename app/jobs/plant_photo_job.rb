@@ -30,6 +30,8 @@ class PlantPhotoJob < ApplicationJob
     return species.update_columns(photo_looked_up_at: Time.current) if species.photos.exists?
 
     image = provider.main_image(species.latin_name)
+    # A reviewer may have taken this very photo off the sheet.
+    image = nil if image && species.all_photos.exists?(file_title: image.file_title)
     PlantPhoto.from_commons(species, image, provider.download(image)) if image
     species.update_columns(photo_looked_up_at: Time.current)
   end

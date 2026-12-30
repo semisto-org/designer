@@ -1,6 +1,6 @@
 import { Head } from '@inertiajs/react'
 import { useEffect, useRef, useState } from 'react'
-import { photoCredit } from '@/components/plants/SpeciesPhoto'
+import { photoCredit, photoLink } from '@/components/plants/SpeciesPhoto'
 import type { CorrectionOptions } from '@/components/plants/SuggestCorrection'
 import { AddToMap } from '@/components/plants/sheet/AddToMap'
 import { Facts } from '@/components/plants/sheet/Facts'
@@ -90,7 +90,7 @@ export default function PlantShow({ species: s, contributors, growth, maps, fit,
                 ? <a href={s.photo.licenseUrl} target="_blank" rel="noopener license" className="hover:underline">{photoCredit(s.photo)}</a>
                 : photoCredit(s.photo)}
               {' · '}
-              <a href={s.photo.pageUrl} target="_blank" rel="noopener" className="underline underline-offset-2">{t('plants.photo.on_commons')}</a>
+              <a href={s.photo.pageUrl} target="_blank" rel="noopener" className="underline underline-offset-2">{photoLink(s.photo)}</a>
             </p>
           }
         >
