@@ -54,7 +54,16 @@ Les études ne donnent pas un chiffre unique, et nous n'en inventerons pas. L'as
 
 ## Ce que coûte la plantation
 
-En 2023, Agrobio Bretagne chiffrait les plants entre 2,42 € et 3,60 € hors TVA pour des arbres forestiers, et à 23,48 € pour un fruitier. À 30 arbres par hectare, il comptait environ 430 € par hectare sans bétail et 1 000 € avec, protections comprises et pose non comprise [2].
+Le barème français du Pacte haie donne en 2024 un coût moyen par arbre, hors TVA, tout compris : sol préparé, plant, paillage, protection et pose [6].
+
+| | Par arbre | À 50 arbres par hectare |
+| --- | --- | --- |
+| Dans une culture | 23,45 € | 1 170 € |
+| Dans une pâture | 38,78 € | 1 940 € |
+
+La différence vient de la protection contre le bétail, 19 € à l'achat et 5 € à poser. Si vous plantez, les fournitures seules reviennent à 12 ou 13 € par arbre : 2,42 à 3,60 € le plant forestier, 2,65 € de paillage, 4,80 € de protection contre le gibier et 1,98 € pour les perchoirs. Un fruitier greffé vaut 23,48 €.
+
+Il reste l'entretien : la bande enherbée à broyer, la taille des troncs, les plants à remplacer. Demandez des devis, le barème ne les compte pas.
 
 ## Les aides en Wallonie
 
@@ -62,7 +71,7 @@ La subvention à la plantation donne 6 € par arbre d'alignement acheté en pé
 
 L'éco-régime « maillage écologique » de la PAC ajoute 1,35 € par arbre et par an, compté par groupes de vingt [5]. C'est peu. Les 210 arbres du champ dessiné plus haut comptent pour dix groupes : ils rapporteraient environ 270 € par an.
 
-Pour la plantation, tout dépend des factures. Avec les plants seuls, 210 × 2,42 € font 508 €, et l'aide s'arrête à 80 %, soit 407 €. Avec les protections, la dépense monte à 3 096 € et les 6 € par arbre jouent en plein : 1 260 €.
+Pour la plantation, tout dépend des factures. Si vous plantez, les fournitures des 210 arbres coûtent 2 490 à 2 740 € et l'aide couvre 1 260 €. Si une entreprise spécialisée plante, comptez 4 930 € et 1 890 € d'aide.
 
 Vous êtes en France ? Les règles et les montants sont dans [le guide des aides françaises](page:guides/french-hedge-aid).
 
@@ -84,5 +93,6 @@ Demandez l'avis préalable du SPW avant de commander. Il est facultatif et il vo
 3. Association française d'agroforesterie, [Guide de la plantation agroforestière](https://www.agroforesterie.fr/wp-content/uploads/2024/10/guide-de-la-plantation-agroforestiere.pdf), 2024.
 4. SPW, [Vade-mecum Plantations](https://yesweplant.wallonie.be/files/Documents/A4-Vademecum-Plantations-FR-112024-v2.pdf), novembre 2024.
 5. SPW Agriculture, [Éco-régime maillage écologique](https://agriculture.wallonie.be/home/aides/pac-2023-2027-description-des-interventions/eco-regimes-nouveaute-2025/eco-regime-maillage-ecologique-nouveaute-2025.html).
+6. DRAAF Nouvelle-Aquitaine, [Pacte haie, barème de coûts](https://draaf.nouvelle-aquitaine.agriculture.gouv.fr/IMG/pdf/pactehaie_noticetechnique_bareme_na_2024.pdf), 2024.
 
 Pages consultées le 30 décembre 2026. Les montants changent : vérifiez avant de vous engager.

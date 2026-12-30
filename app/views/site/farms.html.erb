@@ -19,6 +19,7 @@
         <% site_list("farms.lines.facts").each do |fact| %><div><dt><%= typo fact[:figure] %></dt><dd><%= typo fact[:label] %></dd></div><% end %>
       </dl>
       <p><%= site_copy("farms.lines.body_2") %></p>
+      <p><%= site_copy("farms.lines.body_3") %></p>
     </div>
   </div>
   <figure class="screen rows-shot">
@@ -41,6 +42,7 @@
     <h2 id="meadow-title"><%= site_title("farms.meadow.title") %></h2>
     <p><%= site_copy("farms.meadow.body") %></p>
     <p><%= site_copy("farms.meadow.body_2") %></p>
+    <p><%= site_copy("farms.meadow.fence") %></p>
   </div>
 </section>
 
@@ -122,7 +124,7 @@
   </table>
 </section>
 
-<section class="wrap band split" aria-labelledby="faq-title">
+<section class="wrap band faqs" aria-labelledby="faq-title">
   <h2 id="faq-title"><%= site_title("farms.faq.title") %></h2>
   <%= render "site/faq", items: site_list("farms.faq.items") %>
 </section>

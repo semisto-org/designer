@@ -6,7 +6,7 @@ test('a slope: where it leans, where the water runs, the sun, then the room', ()
   const lines = readingLines({ slope_pct: 9.6, downhill: 'sw', drop_m: 8.2, low_side: 's', area_m2: 1200 }, 1200)
   assert.deepEqual(lines.map((l) => l.key), ['slope', 'water_side', 'sun', 'area'])
   assert.deepEqual(lines[2], { key: 'sun', facing: 'south' })
-  assert.deepEqual(lines[3], { key: 'area', area: 1200, count: 24 })
+  assert.deepEqual(lines[3], { key: 'area', area: 1200, from: 6, to: 12 })
 })
 
 test('a gentle slope says less, and water goes to the marked low point', () => {

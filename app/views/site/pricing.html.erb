@@ -15,7 +15,7 @@
         <p class="places"><%= typo copy[:places] %></p>
         <ul><% copy[:lines].each do |line| %><li><%= typo line %></li><% end %></ul>
         <p class="plan-act">
-          <a class="btn<%= " quiet" unless key == :free %>" href="<%= key == :free ? "#{site_path(:home)}#door" : "/billing?plan=#{key}#{"&interval=month" if copy[:cta_year]}" %>"><%= copy[:cta] %></a>
+          <a class="btn<%= " quiet" unless key == :free %>" href="<%= key == :free ? "#door-end" : "/billing?plan=#{key}#{"&interval=month" if copy[:cta_year]}" %>"><%= copy[:cta] %></a>
           <% if copy[:account] %><a href="/session/new"><%= typo copy[:account] %></a><% end %>
           <% if copy[:cta_year] %><a href="/billing?plan=<%= key %>&amp;interval=year"><%= typo copy[:cta_year] %><span class="sr"> (<%= copy[:name] %>)</span></a><% end %>
         </p>
@@ -59,7 +59,7 @@
   </table>
 </section>
 
-<section class="wrap band split" aria-labelledby="faq-title">
+<section class="wrap band faqs" aria-labelledby="faq-title">
   <h2 id="faq-title"><%= site_title("pricing.faq.title") %></h2>
   <%= render "site/faq", items: faq %>
 </section>

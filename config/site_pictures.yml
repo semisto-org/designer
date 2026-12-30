@@ -2,6 +2,8 @@
 bioul-level: { 480: 409, 860: 733 }
 bioul-pond: { 480: 386, 860: 691 }
 bioul-swales: { 480: 321, 860: 576 }
+court-tree: { 560: 420, 1100: 825 }
+domaine-flags: { 560: 420, 1100: 825 }
 field-year-1: { 720: 356, 1600: 790 }
 field-year-15: { 720: 356, 1600: 790 }
 field-year-30: { 720: 356, 1600: 790 }
@@ -9,6 +11,7 @@ field-year-5: { 720: 356, 1600: 790 }
 four-sources: { 640: 360, 960: 540, 1600: 900 }
 hulplanche: { 560: 420, 1000: 750 }
 hulplanche-sheet: { 560: 681, 900: 1094 }
+naninne-planting: { 560: 420, 1100: 825 }
 offer-price: { 560: 612, 900: 983 }
 plan-a3: { 760: 537, 1440: 1018 }
 plan-a3-phone: { 570: 670 }
@@ -25,13 +28,11 @@ tourinnes-year-15: { 680: 380, 1200: 671 }
 tourinnes-year-30: { 680: 380, 1200: 671 }
 tourinnes-year-5: { 680: 380, 1200: 671 }
 ui-address: { 760: 454, 1440: 860 }
-ui-address-phone: { 560: 985, 900: 1584 }
+ui-address-phone: { 560: 1109, 900: 1783 }
 ui-catchment: { 640: 446, 1200: 836 }
 ui-catchment-phone: { 780: 614 }
 ui-contours: { 640: 600, 1200: 1125 }
 ui-contours-phone: { 780: 824 }
-ui-draw-1: { 560: 420, 1000: 750 }
-ui-draw-2: { 560: 420, 1000: 750 }
 ui-draw-3: { 560: 420, 1000: 750 }
 ui-editor: { 900: 605, 1600: 1075 }
 ui-editor-phone: { 800: 1030 }
@@ -43,14 +44,15 @@ ui-offer-phone: { 780: 637 }
 ui-phone-3d: { 420: 775, 680: 1255 }
 ui-public: { 760: 475, 1440: 900 }
 ui-public-phone: { 700: 1192 }
+ui-relief: { 700: 425, 1300: 789, 1900: 1153 }
 ui-rows: { 760: 475, 1440: 900 }
 ui-rows-phone: { 780: 759 }
 ui-shade: { 760: 475, 1440: 900 }
 ui-shade-phone: { 780: 666 }
 ui-sun: { 420: 522, 600: 745 }
-ui-walk: { 760: 361, 1600: 759 }
-ui-walk-phone: { 780: 616 }
 ui-wind: { 420: 524, 542: 676 }
 ui-year-15: { 760: 420, 1440: 796 }
 ui-year-15-phone: { 780: 675 }
+waterloo-2040: { 760: 467, 1328: 816 }
 waterloo-planting: { 480: 360, 860: 645 }
+waterloo-young: { 760: 467, 1328: 816 }

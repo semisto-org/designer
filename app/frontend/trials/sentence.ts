@@ -17,7 +17,7 @@ export function readingSentence(line: ReadingLine): string {
     case 'sun':
       return t(`trials.reading.sun.${line.facing}`)
     case 'area':
-      return t('trials.reading.area', { area: formatArea(line.area), count: line.count })
+      return t('trials.reading.area', { area: formatArea(line.area), from: line.from, to: line.to })
     case 'small':
       return t('trials.reading.small', { area: formatArea(line.area) })
     default:

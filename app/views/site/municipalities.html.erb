@@ -51,6 +51,7 @@
       <p class="text"><%= site_copy("municipalities.file.intro") %></p>
     </div>
     <%= render "site/facts", items: site_list("municipalities.file.items"), two: true %>
+    <p class="act no-print"><button class="btn quiet" type="button" data-print hidden><%= t("marketing.municipalities.file.print") %></button></p>
   </div>
 </section>
 
@@ -69,7 +70,7 @@
   </div>
 </section>
 
-<section class="wrap band split" aria-labelledby="faq-title">
+<section class="wrap band faqs" aria-labelledby="faq-title">
   <h2 id="faq-title"><%= site_title("municipalities.faq.title") %></h2>
   <%= render "site/faq", items: site_list("municipalities.faq.items") %>
 </section>

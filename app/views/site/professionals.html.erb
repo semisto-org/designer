@@ -3,6 +3,7 @@
   <div>
     <p class="lead"><%= site_copy("professionals.head.lead") %></p>
     <%= render "site/door", client: true %>
+    <p class="call"><%= site_copy("professionals.head.limit") %></p>
     <p class="call"><%= site_copy("professionals.head.team") %></p>
   </div>
 </div>
@@ -16,7 +17,7 @@
   <%= render "site/facts", items: site_list("professionals.day.rows"), two: true %>
 </section>
 
-<section class="band sand" aria-labelledby="examples-title">
+<section class="band sand" id="examples" aria-labelledby="examples-title">
   <div class="wrap split">
     <div>
       <h2 id="examples-title"><%= site_title("professionals.examples.title") %></h2>
@@ -53,8 +54,8 @@
     <h2 id="eyes-title"><%= site_title("professionals.eyes.title") %></h2>
     <p class="text"><%= site_copy("professionals.eyes.body") %></p>
   </div>
-  <figure class="wrap screen">
-    <%= site_picture "ui-walk", alt: t("marketing.professionals.eyes.alt"), sizes: "(min-width: 1240px) 1200px, 100vw" %>
+  <figure class="wrap">
+    <%= render "site/compare", before: "waterloo-young", after: "waterloo-2040", scope: "professionals.eyes" %>
     <figcaption><%= site_copy("professionals.eyes.caption") %></figcaption>
   </figure>
 </section>
@@ -85,7 +86,7 @@
   </div>
 </section>
 
-<section class="wrap band split" aria-labelledby="faq-title">
+<section class="wrap band faqs" aria-labelledby="faq-title">
   <h2 id="faq-title"><%= site_title("professionals.faq.title") %></h2>
   <%= render "site/faq", items: site_list("professionals.faq.items") %>
 </section>

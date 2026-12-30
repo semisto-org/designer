@@ -119,3 +119,13 @@ const top = document.querySelector('.top')
 addEventListener('scroll', () => top?.classList.toggle('stuck', scrollY > 8), { passive: true })
 // The menu closes when one looks elsewhere.
 document.addEventListener('click', (event) => all<HTMLDetailsElement>('.menu[open]').forEach((menu) => { if (!menu.contains(event.target as Node)) menu.open = false }))
+
+// « Pour votre dossier » alone on paper, or in a PDF.
+for (const button of document.querySelectorAll<HTMLButtonElement>('[data-print]')) {
+  button.hidden = false
+  button.addEventListener('click', () => {
+    document.documentElement.classList.add('print-file')
+    print()
+    document.documentElement.classList.remove('print-file')
+  })
+}

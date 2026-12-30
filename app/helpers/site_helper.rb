@@ -103,14 +103,6 @@ module SiteHelper
     render "site/table", head: cells.first, rows: cells.drop(1)
   end
 
-  # Harvest months as a gardener says them: « juin à août », « févr., nov. ».
-  def site_months(months)
-    names = t("marketing.month_short")
-    runs = months.sort.slice_when { |a, b| b != a + 1 }.to_a
-    runs = [ runs.pop + runs.shift, *runs ] if runs.many? && runs.first.first == 1 && runs.last.last == 12
-    runs.map { |run| run.one? ? names[run.first - 1] : t("marketing.month_run", from: names[run.first - 1], to: names[run.last - 1]) }.join(", ")
-  end
-
   # The page in the other language: « Nederlands » on a French page.
   def site_language_links
     I18n.available_locales.map { |locale| [ locale, SitePaths.translated(request.path, locale) || "?lang=#{locale}" ] }
