@@ -41,6 +41,18 @@ test('the water of the shared ground goes where the server sends it', () => {
   assert.deepEqual([...analyzeDrainage(heights, shared.cols, shared.rows, 2).accumulation], shared.accumulation.map((cells) => cells * 4))
 })
 
+test('at 2 300 m too, over cliffs, long flats, pits and equal rims', () => {
+  // Heights in single precision, a tenth of a millimetre off: a corner and a
+  // side whose slopes nearly tie (99 cm across, 70 cm straight) used to swap.
+  const shared = JSON.parse(readFileSync(new URL('../../fixtures/files/flow_ground_high.json', import.meta.url), 'utf8')) as { cols: number; rows: number; z_min: number; heights: number[]; receivers: number[]; accumulation: number[] }
+  const heights = Float32Array.from(shared.heights, (cm) => shared.z_min + cm * 0.01)
+  const flow = flowOf(heights, shared.cols, shared.rows)
+  const elsewhere = [...flow.receiver].filter((to, i) => to !== shared.receivers[i]).length
+  assert.equal(elsewhere, 0, `${elsewhere} cells drain elsewhere than on the server`)
+  assert.deepEqual([...gathered(flow)], shared.accumulation)
+  checkOrder(flow.receiver, flow.order)
+})
+
 test('on a plain slope every cell gathers the strip above it, whatever way the slope looks', () => {
   for (const degrees of [0, 5, 15, 22]) {
     const [east, south] = [Math.sin((degrees * Math.PI) / 180), Math.cos((degrees * Math.PI) / 180)]

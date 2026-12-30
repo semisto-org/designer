@@ -10,7 +10,14 @@
 // out of that hollow, up to the cell it spills over. The flood alone is not
 // enough: it hands a cell to the first neighbour reached, the lowest and not
 // the steepest, and sends a plain slope off at 45 degrees.
-// Pure, no import, tested in test/frontend/relief/hydro.test.ts.
+//
+// Both sides give the same receiver to every cell of the same ground: the two
+// shared grounds below, and the 191 976 cells of the test bench. What can
+// differ is the ground itself. The 3D reads it as the drawn works dig it (a
+// pond, a swale, « creuser »), the server as it was measured; and where the
+// relief has no data, the 3D closes the hole with its neighbours' mean while
+// the server lets the water out.
+// Pure, no import, tested in test/frontend/relief/flow.test.ts and hydro.test.ts.
 
 /**
  * A minimal binary heap of cell indices keyed by Float64: the priority-flood
@@ -84,9 +91,19 @@ const SLICE = 8000
 const DC = [-1, -1, -1, 0, 0, 1, 1, 1]
 const DR = [-1, 0, 1, -1, 1, -1, 0, 1]
 
+/**
+ * A height as it was measured. The relief comes in whole centimetres and is
+ * kept in single precision, which moves it by a tenth of a millimetre at
+ * 2 000 m: enough to turn a corner whose slope is nearly that of a side, or
+ * the far end of a long flat, and to disagree with the server's double
+ * precision. To the millimetre, both hold the very same number.
+ */
+export const measured = (height: number) => Math.round(height * 1000) / 1000
+
 /** Works a relief out a slice at a time: call `next()` until done, the page can answer in between. */
-export function *flowSteps(heights: ArrayLike<number>, cols: number, rows: number): Generator<void, Flow> {
+export function *flowSteps(relief: ArrayLike<number>, cols: number, rows: number): Generator<void, Flow> {
   const n = cols * rows
+  const heights = relief instanceof Float32Array ? Float64Array.from(relief, measured) : relief
   const step = Int32Array.from(DC, (dc, k) => DR[k] * cols + dc)
   const perMetre = Float64Array.from(DC, (dc, k) => (dc && DR[k] ? Math.SQRT1_2 : 1))
   const onEdge = (i: number, c: number) => c === 0 || c === cols - 1 || i < cols || i >= n - cols

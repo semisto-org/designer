@@ -5,7 +5,7 @@
 // a walk upstream from the cells under the stroke.
 // Pure, no three.js, tested in test/frontend/relief.
 
-import { flowSteps, gathered, type Flow } from '../flow.ts'
+import { flowSteps, gathered, measured, type Flow } from '../flow.ts'
 
 /** Grid metres: x east, y south. */
 export type Spot = { x: number; y: number }
@@ -59,8 +59,9 @@ export class DrainField {
     for (let r = 0; r < h; r++) {
       for (let c = 0; c < w; c++) {
         let sum = 0
-        for (let dr = 0; dr < factor; dr++) for (let dc = 0; dc < factor; dc++) sum += heights[(r * factor + dr) * cols + c * factor + dc]
-        z[r * w + c] = sum / (factor * factor)
+        for (let dr = 0; dr < factor; dr++) for (let dc = 0; dc < factor; dc++) sum += measured(heights[(r * factor + dr) * cols + c * factor + dc])
+        // As fine as Relief::FlowGrid::PRECISION: a mean is the same number on both sides.
+        z[r * w + c] = Math.round((sum / (factor * factor)) * 1e8) / 1e8
       }
       if (r % 16 === 15) yield
     }
