@@ -6,6 +6,7 @@
 import type { LineString, Position } from 'geojson'
 import type { MapFeature } from '@/types'
 import { edited, stateOf, type Change, type ElementState } from '../../map/editor/steps.ts'
+import { heightAt as groundAt } from '../design.ts'
 import { toGrid, toLngLat, type GridMeta } from '../grid.ts'
 import type { Spot } from '../stroke/drain.ts'
 import type { BuildingData } from '../buildings.ts'
@@ -109,5 +110,24 @@ export function shadedShare(lit: ArrayLike<number>, inside: ArrayLike<number>): 
   return all ? dark / all : null
 }
 
-/** How far the top of something throws its shadow on level ground (m); `altitude` of the sun in radians. */
-export const shadowLength = (heightM: number, altitude: number): number => heightM / Math.tan(Math.max(0.02, altitude))
+/**
+ * How far the top of something at `at` throws its shadow (m), on the land as it
+ * is: shorter where the ground rises behind it, longer where it falls. Null
+ * when it ends past the relief, or when the sun is down.
+ */
+export function shadowReach({ meta, ground }: { meta: GridMeta; ground: ArrayLike<number> }, at: Spot, heightM: number, sun: { azimuth: number; altitude: number }): number | null {
+  if (sun.altitude <= 0) return null
+  const { cols, rows, cellSizeM: cell } = meta
+  const level = (x: number, y: number) => groundAt(ground, cols, rows, cell, x, y)
+  // Azimuths turn from the north by the east; y goes south.
+  const [dx, dy] = [-Math.sin(sun.azimuth), Math.cos(sun.azimuth)]
+  const [top, fall, step] = [level(at.x, at.y) + heightM, Math.tan(sun.altitude), cell / 2]
+  let above = heightM
+  for (let d = step; ; d += step) {
+    const [x, y] = [at.x + dx * d, at.y + dy * d]
+    if (x < 0 || y < 0 || x > (cols - 1) * cell || y > (rows - 1) * cell) return null
+    const next = top - fall * d - level(x, y)
+    if (next <= 0) return d - step * (next / (next - above))
+    above = next
+  }
+}

@@ -152,7 +152,7 @@ module Maps
         first = @map.first_terrain
         parcels = Providers::Cadastre.for(@map.region)
         { start: {
-          parcels: parcels.present?, seal: Boundaries::Outline.new(@map).seal,
+          parcels: parcels.present?, seal: Boundaries::Outline.new(@map).seal, sourceM: Relief::FirstRelief.source_m(@map),
           first: (first_relief_state unless @map.terrain&.ready?),
           buildingsUrl: (buildings_map_first_relief_path(@map, v: first.version) if first&.ready? && Relief::BuildingsAround.available?(@map))
         } }

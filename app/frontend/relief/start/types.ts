@@ -28,4 +28,6 @@ export type StartProps = {
   /** Null once the map has its fine relief. */
   first: FirstReliefState | null
   buildingsUrl: string | null
+  /** How far apart the heights are where the region only has a coarse relief (Europe): no precise figure of water there. */
+  sourceM: number | null
 }

@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import type { GridMeta } from '../../../app/frontend/relief/grid.ts'
 import { analyzeDrainage } from '../../../app/frontend/relief/hydro.ts'
 import type { Shape } from '../../../app/frontend/relief/start/outline.ts'
+import { DrainField } from '../../../app/frontend/relief/stroke/drain.ts'
 import { heightAt, hedgeHeight, readsTrees, treeAt } from '../../../app/frontend/relief/start/treeAt.ts'
 import { saturdayOf, seasonOf, sightOf, walkTo } from '../../../app/frontend/relief/start/visit.ts'
 import { frostRisk, slopeAspect } from '../../../app/frontend/relief/station.ts'
@@ -50,10 +51,14 @@ test('a hedge takes the height most of it has', () => {
   assert.equal(hedgeHeight(land, [{ x: 70, y: 22 }, { x: 70, y: 88 }]), null)
 })
 
+function drainOf(ground: ArrayLike<number>): DrainField {
+  const work = DrainField.build(ground, SIDE, SIDE, 1)
+  for (;;) { const step = work.next(); if (step.done) return step.value }
+}
 const read = (height: (x: number, y: number) => number) => {
   const ground = grid(height)
   const drainage = analyzeDrainage(ground, SIDE, SIDE, 1)
-  return { meta, ground, accumulation: drainage.accumulation, depression: drainage.depression, slope: slopeAspect(ground, SIDE, SIDE, 1).slope, frost: frostRisk(ground, drainage) }
+  return { meta, ground, drain: drainOf(ground), depression: drainage.depression, slope: slopeAspect(ground, SIDE, SIDE, 1).slope, frost: frostRisk(ground, drainage) }
 }
 const land: Shape = [[[{ x: 20, y: 20 }, { x: 100, y: 20 }, { x: 100, y: 100 }, { x: 20, y: 100 }]]]
 const tilted = (x: number, y: number) => 100 - y * 0.06 + Math.abs(x - 60) * 0.001
@@ -76,6 +81,23 @@ test('then the place where the rain of the slope above comes through', () => {
   const sight = sightOf(read((x, y) => 100 - y * 0.06 + Math.abs(x - 45) * 0.05), land)!
   assert.equal(sight.is, 'runoff')
   assert.ok(Math.abs(sight.at.x - 45) <= 1.5 && sight.drainedM2! > 1500, JSON.stringify(sight))
+})
+
+test('the rain that comes through is what the sheet of a pond there would say, and nothing precise on a coarse relief', () => {
+  // Two smooth slopes meet in a wide fold: the flood alone would send the whole of it through one cell.
+  const fold = (x: number, y: number) => 100 - y * 0.05 + ((x - 45) ** 2) * 0.0009
+  const reading = read(fold)
+  const sight = sightOf(reading, land)!
+  const { areaM2, beyond } = reading.drain.upstream(reading.drain.under([sight.at], false))
+  assert.deepEqual([sight.is, sight.drainedM2, sight.beyond], ['runoff', areaM2, beyond])
+  // Nowhere else on the land does more pass.
+  for (let x = 21; x < 100; x++) assert.ok(reading.drain.upstream(reading.drain.under([{ x, y: 99 }], false)).areaM2 <= areaM2)
+  assert.ok(Math.max(...analyzeDrainage(reading.ground, SIDE, SIDE, 1).accumulation) > areaM2 * 1.5)
+
+  const vague = sightOf({ ...reading, coarse: true }, land)!
+  assert.deepEqual([vague.is, vague.drainedM2, vague.beyond], ['runoff', undefined, undefined])
+  const hole = read((x, y) => tilted(x, y) - Math.max(0, 1.2 - Math.hypot(x - 70, y - 64) * 0.12))
+  assert.notEqual(sightOf({ ...hole, coarse: true }, land)!.is, 'hollow', 'a hollow of a few metres is not in heights thirty metres apart')
 })
 
 test('then a bank, the cold bottom, or at least the lowest corner', () => {

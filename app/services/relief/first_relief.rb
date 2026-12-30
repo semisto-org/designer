@@ -20,6 +20,11 @@ module Relief
     # ones than the cells asked for (it draws smoothly between them).
     SOURCE_M = { "copernicus_dem" => 30.0 }.freeze
 
+    # The same of the relief a map has, or will have: nil where the heights are as fine as the cells.
+    def self.source_m(map)
+      SOURCE_M[map.terrain&.ready? ? map.terrain.provider : Providers::Elevation.for(map.region)&.key]
+    end
+
     # A square around `center`: the finest cells one request can fill.
     def self.extent(center, provider:, wide: false)
       span = wide || SOURCE_M.key?(provider.key) ? WIDE_SPAN_M : SPAN_M

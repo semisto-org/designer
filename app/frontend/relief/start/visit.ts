@@ -5,7 +5,7 @@
 
 import type { GridMeta } from '../grid.ts'
 import { compassPoint, type Compass } from '../station.ts'
-import type { Spot } from '../stroke/drain.ts'
+import type { DrainField, Spot } from '../stroke/drain.ts'
 import { contains, type Shape } from './outline.ts'
 
 export type Sight = {
@@ -16,18 +16,23 @@ export type Sight = {
   depthM?: number
   /** Ground the hollow or the bank covers (m²). */
   areaM2?: number
-  /** Ground whose rain comes through (m²). */
+  /** Ground whose rain comes through (m²), read as the sheet of a pond reads it; left out where the relief is too coarse to say. */
   drainedM2?: number
+  /** That ground goes on past the relief: it is at least this much. */
+  beyond?: boolean
   slopePct?: number
 }
 
 export type Reading = {
   meta: GridMeta
   ground: ArrayLike<number>
-  accumulation: ArrayLike<number>
+  /** Where the water goes, one definition with the server's Relief::Catchment. */
+  drain: DrainField
   depression: ArrayLike<number>
   slope: ArrayLike<number>
   frost: ArrayLike<number>
+  /** Heights known every few dozen metres only (Europe's relief): where water gathers shows, not how much, nor a hollow or a bank. */
+  coarse?: boolean
 }
 
 /** Under these, the relief says nothing one could see with boots on. */
@@ -73,7 +78,7 @@ function strongest(inside: Uint8Array, value: ArrayLike<number>, least: number, 
 }
 
 /** What to go and see inside `outline`, away from what is built (`avoid`); null when the outline is off the relief. */
-export function sightOf({ meta, ground, accumulation, depression, slope, frost }: Reading, outline: Shape, avoid: Shape = []): Sight | null {
+export function sightOf({ meta, ground, drain, depression, slope, frost, coarse = false }: Reading, outline: Shape, avoid: Shape = []): Sight | null {
   const { cols, rows, cellSizeM: cell } = meta
   const inside = new Uint8Array(cols * rows)
   let count = 0
@@ -92,19 +97,20 @@ export function sightOf({ meta, ground, accumulation, depression, slope, frost }
   if (!count) return null
   const at = (i: number): Spot => ({ x: (i % cols) * cell, y: Math.floor(i / cols) * cell })
 
-  const hollow = strongest(inside, depression, HOLLOW_M, HOLLOW_M2, cols, cell)
+  const hollow = coarse ? null : strongest(inside, depression, HOLLOW_M, HOLLOW_M2, cols, cell)
   if (hollow) return { is: 'hollow', at: at(hollow.i), depthM: depression[hollow.i], areaM2: hollow.areaM2 }
 
-  let [most, low, cold] = [-1, -1, -1]
+  let [low, cold] = [-1, -1]
   for (let i = 0; i < inside.length; i++) {
     if (!inside[i]) continue
-    if (most < 0 || accumulation[i] > accumulation[most]) most = i
     if (low < 0 || ground[i] < ground[low]) low = i
     if (frost[i] >= FROST && (cold < 0 || frost[i] > frost[cold] || (frost[i] === frost[cold] && ground[i] < ground[cold]))) cold = i
   }
-  if (accumulation[most] >= RUNOFF_M2) return { is: 'runoff', at: at(most), drainedM2: accumulation[most] }
+  const pass = drain.busiest((spot) => contains(outline, spot) && !contains(avoid, spot))
+  const caught = pass && drain.upstream(drain.under([pass], false))
+  if (pass && caught && caught.areaM2 >= RUNOFF_M2) return { is: 'runoff', at: pass, ...(coarse ? {} : { drainedM2: caught.areaM2, beyond: caught.beyond }) }
 
-  const bank = strongest(inside, slope, BANK, BANK_M2, cols, cell)
+  const bank = coarse ? null : strongest(inside, slope, BANK, BANK_M2, cols, cell)
   if (bank) return { is: 'bank', at: at(bank.i), areaM2: bank.areaM2, slopePct: Math.round(Math.tan(slope[bank.i]) * 100) }
   if (cold >= 0) return { is: 'frost', at: at(cold) }
   return { is: 'low', at: at(low) }

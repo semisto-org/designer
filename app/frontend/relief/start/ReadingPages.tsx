@@ -10,8 +10,8 @@ import { formatDepth, formatNumber, formatSurface, formatVolume } from '../forma
 import { polygonMask, toGrid, toLngLat } from '../grid.ts'
 import { noonSun } from '../plantFit.ts'
 import { sunPosition } from '../sun.ts'
-import type { Spot } from '../stroke/drain.ts'
-import { marksOf, shadedShare, shadowLength } from './marks.ts'
+import { DrainField, type Spot } from '../stroke/drain.ts'
+import { marksOf, shadedShare, shadowReach } from './marks.ts'
 import { middleOf, shapeOf } from './outline.ts'
 import { FineStrip, Title, type PageProps } from './StartBook.tsx'
 import { saturdayOf, seasonOf, sightOf, walkTo, type Sight } from './visit.ts'
@@ -49,11 +49,16 @@ export function DecemberPage(props: PageProps) {
   const { tree } = marksOf(elements)
   const height = Number(tree?.properties.height_m) || null
   const reach = useMemo(() => {
-    const at = controller.current?.location
-    if (!at || !height) return null
-    const noon = (month: number) => noonSun({ year: new Date().getUTCFullYear(), month, day: 21 }, at[1], at[0], sunPosition).altitude
-    return { december: shadowLength(height, noon(12)), june: shadowLength(height, noon(6)) }
-  }, [controller, height])
+    const view = controller.current
+    const land = view?.standingLand
+    const at = view?.location
+    if (!land || !at || !height || tree?.geometry.type !== 'Point') return null
+    const trunk = toGrid(land.meta, tree.geometry.coordinates)
+    const [lng, lat] = at
+    const noon = (month: number) => shadowReach(land, trunk, height, noonSun({ year: new Date().getUTCFullYear(), month, day: 21 }, lat, lng, sunPosition))
+    const [december, june] = [noon(12), noon(6)]
+    return december == null || june == null ? null : { december, june }
+  }, [controller, height, tree, landed])
 
   return (
     <>
@@ -99,7 +104,7 @@ type Found = { sight: Sight; from: 'house' | 'tree' | 'middle'; paces: number; m
 
 /** One thing the relief cannot know, to go and see with one's boots on. */
 export function VisitPage(props: PageProps) {
-  const { map, kit, controller, elements, look, landed, fine, onFirst, acts } = props
+  const { map, start, kit, controller, elements, look, landed, fine, onFirst, acts } = props
   const [found, setFound] = useState<Found | null>(null)
   const [busy, setBusy] = useState(false)
   const today = useMemo(() => new Date(), [])
@@ -110,14 +115,14 @@ export function VisitPage(props: PageProps) {
     const land = view?.standingLand
     if (!view || !land || onFirst) return
     let gone = false
-    void view.ensureStation().then((station) => {
+    const { meta, ground } = land
+    void Promise.all([view.ensureStation(), DrainField.read(ground, meta.cols, meta.rows, meta.cellSizeM)]).then(([station, drain]) => {
       const { drainage } = view
       if (gone || !station || !drainage) return
-      const { meta, ground } = land
       const outline = shapeOf(meta, kit.outline.get().shown.boundary)
       const marks = marksOf(elements)
       const roofs = view.knownBuildings.flatMap(({ rings }) => shapeOf(meta, { type: 'Polygon', coordinates: rings }))
-      const sight = sightOf({ meta, ground, accumulation: drainage.accumulation, depression: drainage.depression, slope: station.slope, frost: station.frost }, outline, roofs)
+      const sight = sightOf({ meta, ground, drain, depression: drainage.depression, slope: station.slope, frost: station.frost, coarse: start.sourceM != null }, outline, roofs)
       if (!sight) return
       const house = marks.house && middleOf(shapeOf(meta, marks.house.geometry))
       const tree = marks.tree?.geometry.type === 'Point' ? toGrid(meta, marks.tree.geometry.coordinates) : null
@@ -192,7 +197,9 @@ export function VisitPage(props: PageProps) {
   )
 }
 
-function why({ is, depthM, areaM2, drainedM2, slopePct }: Sight): string {
+function why({ is, depthM, areaM2, drainedM2, beyond, slopePct }: Sight): string {
+  if (is === 'runoff' && drainedM2 == null) return t('relief_start.visit.why.runoff_coarse')
+  if (is === 'runoff' && beyond) return t('relief_start.visit.why.runoff_beyond', { area: formatSurface(drainedM2!) })
   return t(`relief_start.visit.why.${is}`, { depth: formatDepth(depthM ?? 0), area: formatSurface(is === 'runoff' ? drainedM2 ?? 0 : areaM2 ?? 0), slope: formatNumber(slopePct ?? 0) })
 }
 const walk = ({ paces, from, towards, metres }: Found): string => (metres < 4

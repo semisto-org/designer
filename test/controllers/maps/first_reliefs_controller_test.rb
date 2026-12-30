@@ -125,6 +125,10 @@ class Maps::FirstReliefsControllerTest < ActionDispatch::IntegrationTest
     admin!
     told = start.call(:michael)
     assert_equal({ "available" => true, "providerLabel" => "SPW de test", "hasPlace" => true, "relief" => nil }, told["first"])
+    assert_nil told["sourceM"]
+    # A relief read on Europe's thirty metres says so, for no figure to be drawn from it.
+    @map.create_terrain!(status: "ready", provider: "copernicus_dem")
+    assert_equal 30, start.call(:michael)["sourceM"]
     admin!(:alice)
     assert_nil start.call(:alice), "a viewer starts nothing"
   end

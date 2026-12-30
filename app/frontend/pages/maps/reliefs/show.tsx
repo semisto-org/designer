@@ -2167,6 +2167,7 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
           onSheet={(id) => askStudio({ step: 'sheet', id })}
           onClose={() => setProbe(null)}
           note={provisional?.note}
+          drains={!handAsked || !(provisional || start?.sourceM)}
         />
       )}
 
@@ -2270,10 +2271,12 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
 
 // ---- Probe ----------------------------------------------------------------------
 
-function ProbeCard({ probe, sunTime, coldTime, surfaces, onSheet, onClose, note }: {
+function ProbeCard({ probe, sunTime, coldTime, surfaces, onSheet, onClose, note, drains = true }: {
   probe: ProbeInfo
   /** What is to be said of these measures: they come from the first relief. */
   note?: string
+  /** The relief is fine enough to say how much ground drains here. */
+  drains?: boolean
   /** The surfaces drawn around the point touched: a pond, a bed, a zone. */
   surfaces: Array<{ id: number; name: string }>
   onSheet: (id: number) => void
@@ -2310,7 +2313,7 @@ function ProbeCard({ probe, sunTime, coldTime, surfaces, onSheet, onClose, note 
   } else if (probe.cold?.flowing) {
     lines.push(<p key="cold">{t('relief.page.probe.cold_flowing', { time: coldTime })}</p>)
   }
-  lines.push(<p key="drained">{t('relief.page.probe.drained', { area: formatSurface(probe.drained) })}</p>)
+  if (drains) lines.push(<p key="drained">{t('relief.page.probe.drained', { area: formatSurface(probe.drained) })}</p>)
   if (probe.hollow > 0.05) lines.push(<p key="hollow">{t('relief.page.probe.hollow', { depth: formatDepth(probe.hollow) })}</p>)
   if (probe.water) {
     lines.push(<p key="water">{probe.water.speed > 0.01

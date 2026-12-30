@@ -168,6 +168,8 @@ nl:
       why:
         hollow: "Het reliëf ziet er een kuil van %{depth} diep en %{area} groot. De bui blijft er staan."
         runoff: "De regen van %{area} komt hier langs voor hij je terrein verlaat."
+        runoff_beyond: "De regen van minstens %{area} komt hier langs voor hij je terrein verlaat."
+        runoff_coarse: "Het water dat hogerop valt, komt hier langs voor het je terrein verlaat. Hoeveel, dat zegt alleen de bui."
         bank: "Het daalt er %{slope} m per 100 m."
         frost: "Op heldere nachten zakt de koude lucht tot hier en raakt ze niet meer weg."
         low: "Alles daalt hierheen, zonder kuil of beek die het reliëf kan zien."

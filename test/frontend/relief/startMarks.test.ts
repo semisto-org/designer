@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { toLngLat, type GridMeta } from '../../../app/frontend/relief/grid.ts'
-import { awaiting, buildingNear, hedgeLine, hedgeState, houseState, lengthM, marksOf, measuredOn, shadedShare, shadowLength, treeState, wallsState } from '../../../app/frontend/relief/start/marks.ts'
+import { awaiting, buildingNear, hedgeLine, hedgeState, houseState, lengthM, marksOf, measuredOn, shadedShare, shadowReach, treeState, wallsState } from '../../../app/frontend/relief/start/marks.ts'
 import type { MapFeature } from '../../../app/frontend/types/index.ts'
 
 const COLS = 60
@@ -89,7 +89,22 @@ test('the building a finger means may be a little beside it', () => {
 test('the shade is counted on the land alone, and grows as the sun goes down', () => {
   assert.equal(shadedShare([1, 0, 0, 0], [1, 1, 0, 0]), 0.5)
   assert.equal(shadedShare([1], [0]), null)
-  assert.equal(Math.round(shadowLength(13, (16.2 * Math.PI) / 180)), 45)
-  // Under the horizon it does not run away.
-  assert.ok(Number.isFinite(shadowLength(13, -0.1)))
+})
+
+test('a tall tree throws its shadow on the land as it is, not on a level floor', () => {
+  const noon = { azimuth: Math.PI, altitude: (16.2 * Math.PI) / 180 }
+  const at = { x: 30, y: 55 }
+  const land = (north: number) => ({ meta, ground: Float32Array.from({ length: COLS * ROWS }, (_, i) => 200 + (55 - Math.floor(i / COLS)) * north) })
+  const reach = (north: number, height = 13) => Math.round(shadowReach(land(north), at, height, noon)!)
+  assert.equal(reach(0), 45)
+  // The land rises 5 cm a metre behind it; then it falls as much.
+  assert.equal(reach(0.05), 38)
+  assert.equal(reach(-0.05, 9), 37)
+  // In the evening sun it goes east.
+  const evening = { azimuth: (3 * Math.PI) / 2, altitude: Math.PI / 4 }
+  const step = { meta, ground: Float32Array.from({ length: COLS * ROWS }, (_, i) => (i % COLS >= 36 ? 203 : 200)) }
+  assert.ok(Math.abs(shadowReach(step, at, 10, evening)! - 7) < 0.1)
+  // Past the relief, or under the horizon, there is nothing to say.
+  assert.equal(shadowReach(land(-0.29), at, 13, noon), null)
+  assert.equal(shadowReach(land(0), at, 13, { ...noon, altitude: -0.1 }), null)
 })
