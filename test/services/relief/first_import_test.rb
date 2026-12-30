@@ -49,11 +49,26 @@ class Relief::FirstImportTest < ActiveSupport::TestCase
     import
     assert_equal "failed", @first.status
     assert_equal I18n.t("relief_start.errors.provider"), @first.error
+    assert_equal "there", @first.metadata["photo"], "the place stays on the page that says it"
 
+    WebMock.reset_executed_requests!
+    photo = stub_request(:get, %r{#{Regexp.escape(ReliefTestHelper::ORTHO)}/export}).to_return(status: 500)
+    stub_identify(ReliefTestHelper::MNT, ->(_x, _y) { 200.0 })
+    import
+    assert_equal "ready", @first.status, @first.error
+    assert_nil @first.error
+    assert_not_requested photo
+    assert_equal ReliefTestHelper::JPEG, @first.texture.download
+  end
+
+  test "asked again somewhere else, the photo is taken again" do
     stub_spw(surface: false, landcover: false)
     import
-    assert_equal "ready", @first.status
-    assert_nil @first.error
+    @map.update!(center: RGeo::Geographic.spherical_factory(srid: 4326).point(4.91, 50.34))
+    stub_request(:get, %r{#{Regexp.escape(ReliefTestHelper::ORTHO)}/export}).to_return(status: 404)
+    import
+    assert_equal "none", @first.metadata["photo"]
+    assert_not @first.texture.attached?
   end
 
   test "a place without heights says so" do

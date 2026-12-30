@@ -40,22 +40,30 @@ module Relief
     end
 
     private
+      # Asked again after a failure: the photo of the same place is still good.
       def start!
+        @photographed = @terrain.texture.attached? && same_place?
         @terrain.grid.purge
-        @terrain.texture.purge
+        @terrain.texture.purge unless @photographed
         @terrain.update!(
           status: "running", progress: 0, error: nil, started_at: Time.current, fetched_at: nil, provider: @provider.key,
           west: @extent.west, north: @extent.north, step: @extent.step, cols: @extent.cols, rows: @extent.rows,
           cell_size_m: @extent.cell_size_m, lat0: @extent.lat0, margin_m: @extent.margin_m,
           z_unit: Raster::Z_UNIT, nodata: Raster::NODATA, extent: @extent.polygon_wgs84,
-          metadata: @terrain.metadata.slice("wide").merge("photo" => @provider.dataset?(:texture) ? "coming" : "none")
+          metadata: @photographed ? @terrain.metadata.slice("wide", "photo", "texture")
+            : @terrain.metadata.slice("wide").merge("photo" => @provider.dataset?(:texture) ? "coming" : "none")
         )
+      end
+
+      def same_place?
+        @terrain.provider == @provider.key && @terrain.cols == @extent.cols && @terrain.rows == @extent.rows &&
+          [ [ @terrain.west, @extent.west ], [ @terrain.north, @extent.north ] ].all? { |was, is| was && (was - is).abs < 0.5 }
       end
 
       # The photo is stored as soon as it comes. Threads only do HTTP, this one writes.
       def gather
         came = Queue.new
-        photo = @provider.dataset?(:texture)
+        photo = @provider.dataset?(:texture) && !@photographed
         ask(came, :ground) { heights }
         ask(came, :photo) { @provider.texture(@extent, max_px: PHOTO_MAX_PX) } if photo
 
@@ -64,8 +72,6 @@ module Relief
           what, answer = came.pop(timeout: ground && PHOTO_PATIENCE)
           case what
           when :ground
-            raise answer if answer.is_a?(Exception)
-
             ground = answer
           else
             # Here, refused, or slower than one waits for.
@@ -73,6 +79,9 @@ module Relief
             keep_photo(answer)
           end
         end
+        # Said once the photo is there: the page that tells it still shows the place.
+        raise ground if ground.is_a?(Exception)
+
         ground
       end
 

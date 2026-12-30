@@ -30,7 +30,10 @@ module Maps
       return render(json: state, status: :accepted) if terrain.persisted? && terrain.in_progress?
       return render(json: state) if Relief::FirstRelief.new(@map).covers?(wide: params[:wide].present?)
 
-      terrain.update!(status: "pending", progress: 0, error: nil, metadata: { "wide" => params[:wide].present? })
+      wide = params[:wide].present?
+      # Started again after a failure: the photo that did come stays on the page (Relief::FirstImport checks its place).
+      photo = terrain.failed? && terrain.metadata["wide"] == wide ? terrain.metadata.slice("photo", "texture") : {}
+      terrain.update!(status: "pending", progress: 0, error: nil, metadata: photo.merge("wide" => wide))
       FirstReliefJob.perform_later(terrain)
       render json: state, status: :accepted
     rescue ActiveRecord::RecordNotUnique

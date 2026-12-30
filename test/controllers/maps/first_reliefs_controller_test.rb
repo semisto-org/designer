@@ -70,6 +70,19 @@ class Maps::FirstReliefsControllerTest < ActionDispatch::IntegrationTest
     assert_enqueued_with(job: FirstReliefJob) { post map_first_relief_path(@map), params: { wide: true }, as: :json }
   end
 
+  test "started again after a failure, the photo that did come is still said to be there" do
+    admin!
+    sign_in_as users(:michael)
+    first = @map.create_first_terrain!(status: "failed", error: "Rien", metadata: { "wide" => false, "photo" => "there" })
+    post map_first_relief_path(@map), as: :json
+    assert_response :accepted
+    assert_equal "there", first.reload.metadata["photo"]
+
+    first.update!(status: "failed")
+    post map_first_relief_path(@map), params: { wide: true }, as: :json
+    assert_nil first.reload.metadata["photo"]
+  end
+
   test "refused without an address, without a provider, and once the fine relief is there" do
     admin!
     sign_in_as users(:michael)
