@@ -1,3 +1,5 @@
+<%# The page's own address field, else the home page's. %>
+<% door = @site_page.in?(%i[home farms professionals municipalities]) ? "#door" : (@site_page == :guides ? "#{site_path(:home)}#door" : "#door-end") %>
 <% links = %i[features farms professionals municipalities guides pricing] %>
 <header class="top">
   <div class="wrap">
@@ -12,7 +14,7 @@
         <a class="btn small" href="/maps"><%= t("marketing.nav.my_maps") %></a>
       <% else %>
         <a class="signin" href="/session/new"><%= t("marketing.nav.sign_in") %></a>
-        <a class="btn small" href="<%= request.path == site_path(:home) ? "#door" : "#{site_path(:home)}#door" %>"><span class="long"><%= t("marketing.nav.start") %></span><span class="short"><%= t("marketing.nav.start_short") %></span></a>
+        <a class="btn small" href="<%= door %>"><span class="long"><%= t("marketing.nav.start") %></span><span class="short"><%= t("marketing.nav.start_short") %></span></a>
       <% end %>
       <details class="menu">
         <summary><%= t("marketing.nav.menu") %></summary>

@@ -6,7 +6,7 @@ lead: "Pour un jardin-forêt, des haies ou une petite ferme en Belgique ou en Fr
 updated: 2026-12-30
 published: 2026-12-30
 order: 40
-picture: "ui-storm"
+picture: "ui-editor"
 formal: false
 ---
 
@@ -40,7 +40,7 @@ Nous éditons Terranova : lis cette page en le sachant. Nous l'avons écrite d'a
 - Le code ouvert, sous licence AGPL-3.0, et une association sans but lucratif derrière.
 - La liste de plants, l'offre au client et le livrable, calculés sur le même plan.
 
-![Carte en relief avec des filets d'eau bleus qui descendent vers un point bas](site:ui-storm "Une averse rejouée sur un terrain dans Terranova.")
+![Carte avec une mare et, en bleu, les 2,83 hectares qui ruissellent vers elle](site:ui-catchment "Le bassin versant d'une mare, calculé sur le relief d'une prairie de Côte-d'Or.")
 
 ## Comment choisir en vingt minutes
 

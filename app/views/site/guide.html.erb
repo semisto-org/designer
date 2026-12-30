@@ -2,7 +2,7 @@
   <header>
     <h1><%= site_text guide.title %></h1>
     <p class="lead"><%= site_text guide.lead %></p>
-    <p class="credit"><%= site_copy("guides.byline", date: l(guide.updated, format: :long)) %></p>
+    <p class="credit"><% day = typo(l(guide.updated, format: :long)) %><%= site_copy(guide.formal? ? "guides.byline_formal" : "guides.byline", date: day).sub(day, tag.time(day, datetime: guide.updated.iso8601)).html_safe %></p>
   </header>
   <nav class="contents" aria-labelledby="contents-title">
     <h2 id="contents-title"><%= t("marketing.guides.contents") %></h2>

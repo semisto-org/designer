@@ -7,7 +7,7 @@ updated: 2026-12-30
 published: 2026-12-30
 order: 12
 formal: false
-picture: "plan-a3"
+picture: "plan-master"
 ---
 
 ## Choisir l'échelle

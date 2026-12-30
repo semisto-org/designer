@@ -18,13 +18,26 @@
     <%= site_picture "ui-address", alt: t("marketing.home.after.address_alt"), sizes: "(min-width: 1000px) 60vw, 92vw" %>
     <figcaption><%= site_copy("home.after.address") %></figcaption>
   </figure>
-  <figure class="after-garden">
-    <%= site_picture "ui-year-15", alt: t("marketing.home.after.garden_alt"), sizes: "(min-width: 1000px) 66vw, 92vw" %>
-    <figcaption><%= site_copy("home.after.garden") %></figcaption>
+  <figure class="after-draw">
+    <div>
+      <% (1..3).each do |step| %><%= site_picture "ui-draw-#{step}", alt: t("marketing.home.after.draw_#{step}_alt"), sizes: "(min-width: 1000px) 24vw, 92vw" %><% end %>
+    </div>
+    <figcaption><%= site_copy("home.after.draw") %></figcaption>
   </figure>
   <figure class="after-phone">
     <%= site_picture "ui-phone-3d", alt: t("marketing.home.after.phone_alt"), sizes: "(min-width: 1000px) 22vw, 60vw" %>
     <figcaption><%= site_copy("home.after.phone") %></figcaption>
+  </figure>
+</section>
+
+<section class="band growing" aria-labelledby="section-title">
+  <div class="wrap split">
+    <h2 id="section-title"><%= site_title("home.section.title") %></h2>
+    <p class="text"><%= site_copy("home.section.body") %></p>
+  </div>
+  <figure class="wrap">
+    <%= render "site/section" %>
+    <figcaption><%= site_copy("home.section.caption") %></figcaption>
   </figure>
 </section>
 

@@ -381,7 +381,7 @@ p + .points, h2 + .points, .split + .points { margin-top: 2rem; }
   .after { grid-template-columns: repeat(12, 1fr); align-items: end; row-gap: 3rem; }
   .after h2 { grid-area: 1 / 1 / 2 / 5; align-self: start; }
   .after-address { grid-area: 1 / 5 / 2 / 13; }
-  .after-garden { grid-area: 2 / 1 / 3 / 10; }
+  .after-draw { grid-area: 2 / 1 / 3 / 10; }
   .after-phone { grid-area: 2 / 10 / 3 / 13; }
 }
 .call { margin-top: 1rem; font-size: .94rem; }
@@ -461,7 +461,8 @@ p + .points, h2 + .points, .split + .points { margin-top: 2rem; }
 .guide-list { max-width: 82rem; }
 .guide-list section { display: grid; gap: .5rem 4rem; padding-block: 1.6rem; border-top: 1px solid var(--line); }
 .guide-list h2 { font-size: clamp(1.6rem, 1.3rem + 1vw, 2.1rem); }
-@media (min-width: 60rem) { .guide-list section { grid-template-columns: 6fr 5fr; } .guide-list h2 { grid-row: span 2; } }
+@media (min-width: 60rem) { .guide-list section { grid-template-columns: 22rem 1fr; } .guide-list picture + h2, .guide-list h2 { align-self: end; } .guide-list source + img, .guide-list img { grid-row: 1 / 4; } }
+.guide-list img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: 50% 30%; border-radius: .3rem; }
 
 /* A field at four ages: the picture runs the whole width of the page */
 .years { position: relative; display: flex; flex-wrap: wrap; justify-content: center; }
@@ -484,3 +485,44 @@ p + .points, h2 + .points, .split + .points { margin-top: 2rem; }
 picture { display: contents; }
 /* The 3D views without their sky: the page's paper is behind the land */
 .years img, .field-shot img { object-position: 50% 100%; }
+
+/* A section through a garden that grows (_section): every plant stands at
+   --x, --y and takes the scale of the year chosen, --a to --d */
+.section { position: relative; display: flex; flex-wrap: wrap; justify-content: center; }
+.section input { position: absolute; opacity: 0; }
+.section label { order: 2; min-width: 5.2rem; padding: .7rem 1rem .6rem; border-top: 3px solid var(--line); color: var(--mute); font: 500 1.25rem/1.2 var(--serif); text-align: center; cursor: pointer; }
+.section input:checked + label { border-color: var(--leaf); color: var(--prune-dark); }
+.section input:focus-visible + label { outline: 3px solid var(--orange); outline-offset: 2px; }
+.section svg { order: 1; flex: none; width: 100%; height: auto; }
+.section .p { transform: translate(var(--x), var(--y)) scale(var(--c)); transition: transform 1.1s cubic-bezier(.3, .1, .2, 1); fill: none; stroke: #54473a; stroke-linecap: round; }
+#section-1:checked ~ svg .p { transform: translate(var(--x), var(--y)) scale(var(--a)); }
+#section-5:checked ~ svg .p { transform: translate(var(--x), var(--y)) scale(var(--b)); }
+#section-30:checked ~ svg .p { transform: translate(var(--x), var(--y)) scale(var(--d)); }
+.l1 { fill: #a9b350; fill-opacity: .42; stroke: none; }
+.l2 { fill: #7c8a2a; fill-opacity: .34; stroke: none; }
+.l3 { fill: #6d7a00; fill-opacity: .75; stroke: none; }
+.pear .l1, .peach .l1 { fill: #c3b957; } .fig .l1, .fig .l2 { fill: #6f8a4a; } .cornel .l1 { fill: #cdb98c; } .cornel .l2 { fill: #a39a55; } .bush .l1, .bush2 .l1 { fill: #b9a86a; }
+.stem { stroke: #6d7a00; stroke-width: .7; } .flower { fill: #b3678a; stroke: none; }
+.house { fill: #efe8d9; stroke: #6b6358; stroke-width: .8; stroke-linejoin: round; } .wall { fill: #ddd2be; stroke: #6b6358; stroke-width: .7; }
+.soil { fill: #e4d8c0; } .ground { fill: none; stroke: #54473a; stroke-width: 1.3; } .hatch { fill: none; stroke: #b9a68a; stroke-width: .6; }
+.pond { fill: #a9c6cf; stroke: #4f7f8c; stroke-width: .8; }
+.man circle { fill: #2b2940; } .man path { fill: none; stroke: #2b2940; stroke-width: 1.2; stroke-linecap: round; }
+.rule path { stroke: var(--line); stroke-width: .6; stroke-dasharray: 1 4; } .rule text { fill: var(--mute); font: 400 7px var(--sans); text-anchor: end; }
+.names path { stroke: #8d7f6c; stroke-width: .5; } .names text { fill: var(--ink); font: 500 7.6px var(--sans); text-anchor: middle; }
+@media (max-width: 40rem) { .section svg { width: calc(100% + 2 * var(--gutter)); margin-inline: calc(var(--gutter) * -1); height: auto; aspect-ratio: 1 / .98; } .section label { flex: 0 0 25%; min-width: 0; padding-inline: .2rem; } .names text, .rule text { font-size: 11px; } }
+
+.on-phone { display: none; }
+@media (max-width: 40rem) { .on-phone { display: inline; } }
+.after-draw > div { display: grid; gap: .5rem; }
+@media (min-width: 47rem) { .after-draw > div { grid-template-columns: repeat(3, 1fr); } }
+/* The wind rose comes on a white tile: the paper shows through it */
+.clue img[src*="ui-wind"] { mix-blend-mode: multiply; }
+.rows-money { margin-top: 2.6rem; }
+.data tbody th a { white-space: nowrap; }
+@media (max-width: 40rem) {
+  .data.tight { display: table; font-size: .9rem; } .data.tight tbody { display: table-row-group; } .data.tight tr { display: table-row; }
+  .data.tight thead { position: static; clip-path: none; }
+  .data.tight th, .data.tight td { display: table-cell; padding: .6rem .5rem .6rem 0; border-bottom: 1px solid var(--line); text-align: left; line-height: 1.35; } .data.tight thead th { vertical-align: bottom; line-height: 1.25; }
+  .data.tight td[data-label]::before { content: none; }
+  .data.five th:nth-child(2), .data.five td:nth-child(2) { display: none; }
+}

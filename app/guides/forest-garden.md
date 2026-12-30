@@ -25,9 +25,9 @@ Les plantes se rangent par hauteur, et la lumière qui reste sous un arbre déci
 | Noisetier | Arbustes | 3 à 6 m | 3 à 5 m | vers 4 ans |
 | Groseillier à grappes | Arbustes | 1 à 1,5 m | 1 à 1,5 m | vers 2 ans |
 | Kiwaï | Lianes | 6 à 10 m | 3 à 5 m | vers 3 ans |
-| Fraisier des bois | Couvre-sol | 10 à 20 cm | 20 à 30 cm | la première année |
-| Ail des ours | Couvre-sol | 20 à 40 cm | 20 à 30 cm | au printemps, une fois installé |
-| Topinambour | Racines | 1,5 à 3 m | 0,5 à 1 m | la première année |
+| Fraisier des bois | Couvre-sol | 10 à 20 cm | 20 à 30 cm | 1re année |
+| Ail des ours | Couvre-sol | 20 à 40 cm | 20 à 30 cm | au printemps |
+| Topinambour | Racines | 1,5 à 3 m | 0,5 à 1 m | 1re année |
 
 Un jardin n'a pas besoin de tous les étages. Sur 850 m², deux châtaigniers adultes couvrent à eux seuls plus du quart du terrain.
 

@@ -20,7 +20,7 @@ Pour connaître ta pente, tends une ficelle à l'horizontale sur 10 m dans le se
 
 ## Les dimensions, et ce qu'elles retiennent
 
-Un mètre de large et 30 cm de profondeur suffisent pour un jardin. Avec des bords en pente douce, une baissière pareille retient environ 200 litres par mètre de longueur.
+Un mètre de large et 30 cm de profondeur suffisent pour un jardin ; Triple Performance donne 80 à 120 cm de large pour 30 à 40 cm de profondeur, même en ferme [3]. Avec des bords en pente douce, une baissière pareille retient environ 200 litres par mètre de longueur.
 
 | Longueur | Eau retenue | Pluie de 30 mm sur une prairie : surface qu'elle absorbe |
 | --- | --- | --- |
@@ -73,3 +73,4 @@ C'est la même idée, à l'échelle d'une ferme. L'Australien P. A. Yeomans l'a 
 
 1. Semisto, [chapitres « eau » et « terrassement » de la méthode de conception](https://github.com/semisto-org/designer/tree/main/app/design_guides), publiés avec le code de Terranova. Les pentes, les écarts et les seuils d'infiltration en viennent.
 2. Les volumes et les surfaces sont calculés par nous : section utile de 0,2 m² par mètre, 20 % de ruissellement sur une prairie. Ce sont des ordres de grandeur, à revoir avec ton essai d'infiltration.
+3. Triple Performance, [Swale](https://en.tripleperformance.ag/wiki/Swale), qui cite Alain Malard, *Vigne, vin et permaculture*, 2021. Page consultée le 30 décembre 2026.

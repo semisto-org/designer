@@ -1,0 +1,20 @@
+<%# A section through the garden of Tourinnes that grows: the same drawing at
+    four ages, each plant scaled to its size that year. Radio buttons and CSS
+    only, so it works without JavaScript. The names sit under the ground, like
+    on a landscape architect's sheet. %>
+<fieldset class="section">
+  <legend class="sr"><%= t("marketing.home.section.legend") %></legend>
+  <% [ 1, 5, 15, 30 ].each do |year| %>
+    <input type="radio" name="section" id="section-<%= year %>"<% if year == 15 %> checked<% end %>>
+    <label for="section-<%= year %>"><%= typo t("marketing.farms.head.year", count: year) %></label>
+  <% end %>
+  <svg viewBox="0 -268 646 340" preserveAspectRatio="xMaxYMax slice" role="img" aria-label="<%= typo t("marketing.home.section.alt") %>">
+    <g class="rule"><% [ 5, 10, 15, 20, 25 ].each do |m| %><path d="M0 -<%= m * 10 %>H646"/><text x="642" y="-<%= m * 10 + 3 %>"><%= typo "#{m} m" %></text><% end %></g>
+    <%= render "site/section_drawing" %>
+    <g class="names">
+      <% t("marketing.home.section.names").each do |name| %>
+        <path d="M<%= name[:x] %> <%= name[:from] || 4 %>V<%= name[:y] - 9 %>"/><text x="<%= name[:x] %>" y="<%= name[:y] %>"><%= typo name[:text] %></text>
+      <% end %>
+    </g>
+  </svg>
+</fieldset>

@@ -2,8 +2,6 @@
 bioul-level: { 480: 409, 860: 733 }
 bioul-pond: { 480: 386, 860: 691 }
 bioul-swales: { 480: 321, 860: 576 }
-bioul-trench: { 480: 318, 860: 569 }
-bioul-worm: { 480: 407, 800: 679 }
 field-year-1: { 720: 356, 1600: 790 }
 field-year-15: { 720: 356, 1600: 790 }
 field-year-30: { 720: 356, 1600: 790 }
@@ -14,7 +12,8 @@ hulplanche-sheet: { 560: 681, 900: 1094 }
 offer-price: { 560: 612, 900: 983 }
 plan-a3: { 760: 537, 1440: 1018 }
 plan-a3-phone: { 570: 670 }
-plan-list: { 700: 242, 1200: 415 }
+plan-master: { 900: 637, 1600: 1132 }
+plan-master-phone: { 800: 563 }
 territory-steenkerque: { 760: 459, 1440: 870 }
 tourinnes-after: { 640: 480, 1200: 900 }
 tourinnes-before: { 640: 480, 1200: 900 }
@@ -26,33 +25,31 @@ tourinnes-year-15: { 680: 380, 1200: 671 }
 tourinnes-year-30: { 680: 380, 1200: 671 }
 tourinnes-year-5: { 680: 380, 1200: 671 }
 ui-address: { 760: 454, 1440: 860 }
-ui-address-phone: { 390: 664, 780: 1328 }
+ui-address-phone: { 560: 985, 900: 1584 }
 ui-catchment: { 640: 446, 1200: 836 }
 ui-catchment-phone: { 780: 614 }
-ui-climate: { 420: 700, 600: 1000 }
 ui-contours: { 640: 600, 1200: 1125 }
 ui-contours-phone: { 780: 824 }
-ui-harvest: { 420: 700, 600: 1000 }
-ui-layers: { 420: 700, 600: 1000 }
+ui-draw-1: { 560: 420, 1000: 750 }
+ui-draw-2: { 560: 420, 1000: 750 }
+ui-draw-3: { 560: 420, 1000: 750 }
+ui-editor: { 900: 605, 1600: 1075 }
+ui-editor-phone: { 800: 1030 }
+ui-harvest: { 420: 522, 600: 745 }
 ui-meadow: { 760: 475, 1440: 900 }
 ui-meadow-phone: { 780: 682 }
 ui-offer: { 700: 468, 1200: 803 }
 ui-offer-phone: { 780: 637 }
-ui-offer-total: { 464: 606 }
-ui-parallels: { 560: 521, 912: 848 }
 ui-phone-3d: { 420: 775, 680: 1255 }
 ui-public: { 760: 475, 1440: 900 }
 ui-public-phone: { 700: 1192 }
-ui-rain: { 760: 475, 1440: 900 }
 ui-rows: { 760: 475, 1440: 900 }
 ui-rows-phone: { 780: 759 }
-ui-shade: { 700: 438, 1200: 750 }
-ui-storm: { 760: 475, 1440: 900 }
-ui-storm-phone: { 700: 750 }
-ui-sun: { 420: 700, 600: 1000 }
-ui-tourinnes-3d: { 760: 475, 1440: 900 }
-ui-walk: { 760: 304, 1600: 640 }
-ui-walk-phone: { 780: 624 }
+ui-shade: { 760: 475, 1440: 900 }
+ui-shade-phone: { 780: 666 }
+ui-sun: { 420: 522, 600: 745 }
+ui-walk: { 760: 361, 1600: 759 }
+ui-walk-phone: { 780: 616 }
 ui-wind: { 420: 524, 542: 676 }
 ui-year-15: { 760: 420, 1440: 796 }
 ui-year-15-phone: { 780: 675 }

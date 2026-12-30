@@ -86,6 +86,13 @@
   <%= render "site/table", head: site_list("farms.money.head"), rows: site_list("farms.money.rows") %>
   <p class="after-table"><%= site_copy("farms.money.example") %></p>
   <p class="credit"><%= site_copy("farms.money.notes") %></p>
+  <div class="split rows-money">
+    <h3><%= site_copy("farms.money.rows_title") %></h3>
+    <div>
+      <%= render "site/table", head: site_list("farms.money.rows_head"), rows: site_list("farms.money.rows_table") %>
+      <p class="credit"><%= site_copy("farms.money.rows_note") %></p>
+    </div>
+  </div>
   <div class="aside">
     <h3><%= site_copy("farms.money.table_title") %></h3>
     <p><%= site_copy("farms.money.table_body") %></p>

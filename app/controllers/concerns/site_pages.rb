@@ -23,6 +23,7 @@ module SitePages
     # (marketing.<page>.seo) and structured data.
     def render_site(page, json_ld: [], seo: nil, **locals)
       return inertia_location(request.original_url) if request.inertia?
+      @site_page = page
       seo ||= t("marketing.#{page}.seo", deep_interpolation: true, **SitePrices.vars)
       @site_title = helpers.typo(seo[:title].include?("Terranova") ? seo[:title] : "#{seo[:title]} · Terranova")
       @site_description = helpers.typo(seo[:description])

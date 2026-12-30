@@ -5,6 +5,7 @@
 <div class="wrap guide-list">
   <% guides.each do |guide| %>
     <section>
+      <%= site_picture guide.picture, alt: "", sizes: "(min-width: 60rem) 22rem, 92vw" %>
       <h2><a href="<%= guide.path %>"><%= typo guide.title %></a></h2>
       <p><%= typo guide.meta[:description] %></p>
       <p class="credit"><%= l guide.updated, format: :long %></p>

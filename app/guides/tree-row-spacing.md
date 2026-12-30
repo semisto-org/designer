@@ -20,9 +20,11 @@ Calcul de Semisto pour une bande de 2 m et un arbre tous les 8 m sur la ligne, s
 | 24 m | 26 m | 48 | 7,7 % |
 | 27 m | 29 m | 43 | 6,9 % |
 | 36 m | 38 m | 33 | 5,3 % |
-| 48 m, deux passages de 24 | 50 m | 25 | 4 % |
+| 48 m (2 × 24) | 50 m | 25 | 4 % |
 
 La centrale suisse de vulgarisation AGRIDEA donne le même ordre de grandeur : 24 à 26 m entre les lignes, 8 à 10 m sur la ligne en grandes cultures, environ 50 arbres par hectare. Dans les exemples qu'elle cite, l'écart va de 12 à 30 m [1].
+
+Le champ dessiné ci-dessous a un arbre tous les 10 m et de vraies tournières : il en compte 29 par hectare, au lieu des 38 que donnerait la surface seule.
 
 [[field]]
 
@@ -58,7 +60,11 @@ En 2023, Agrobio Bretagne chiffrait les plants entre 2,42 € et 3,60 € hors T
 
 La subvention à la plantation donne 6 € par arbre d'alignement acheté en pépinière, la moitié en plus si une entreprise spécialisée plante, sans dépasser 80 % des factures. Il faut au moins 20 arbres, par tronçons d'au moins 10, avec 8 à 15 m entre deux arbres. Les lignes parallèles doivent être distantes d'au moins 6 m [4].
 
-L'éco-régime « maillage écologique » de la PAC ajoute 1,35 € par arbre et par an, compté par groupes de vingt [5]. C'est peu. Les 210 arbres du champ dessiné plus haut comptent pour dix groupes : ils rapporteraient environ 270 € par an, et la plantation 1 260 € au plus si vous plantez vous-même.
+L'éco-régime « maillage écologique » de la PAC ajoute 1,35 € par arbre et par an, compté par groupes de vingt [5]. C'est peu. Les 210 arbres du champ dessiné plus haut comptent pour dix groupes : ils rapporteraient environ 270 € par an.
+
+Pour la plantation, tout dépend des factures. Avec les plants seuls, 210 × 2,42 € font 508 €, et l'aide s'arrête à 80 %, soit 407 €. Avec les protections, la dépense monte à 3 096 € et les 6 € par arbre jouent en plein : 1 260 €.
+
+Vous êtes en France ? Les règles et les montants sont dans [le guide des aides françaises](page:guides/french-hedge-aid).
 
 Demandez l'avis préalable du SPW avant de commander. Il est facultatif et il vous évite de planter une ligne qui ne serait pas admise.
 
