@@ -116,6 +116,12 @@ export function sightOf({ meta, ground, drain, depression, slope, frost, coarse 
   return { is: 'low', at: at(low) }
 }
 
+/** A drained area as one may say it: the relief does not know it to the square metre. `least`: « at least », never more than was counted. */
+export function roughly(m2: number, least = false): number {
+  const step = 10 ** Math.max(0, Math.floor(Math.log10(Math.max(1, m2))) - 1)
+  return (least ? Math.floor : Math.round)(m2 / step) * step
+}
+
 /** A step of someone walking across a meadow (m). */
 const PACE_M = 0.75
 

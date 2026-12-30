@@ -5,7 +5,7 @@ import { analyzeDrainage } from '../../../app/frontend/relief/hydro.ts'
 import type { Shape } from '../../../app/frontend/relief/start/outline.ts'
 import { DrainField } from '../../../app/frontend/relief/stroke/drain.ts'
 import { heightAt, hedgeHeight, readsTrees, treeAt } from '../../../app/frontend/relief/start/treeAt.ts'
-import { saturdayOf, seasonOf, sightOf, walkTo } from '../../../app/frontend/relief/start/visit.ts'
+import { roughly, saturdayOf, seasonOf, sightOf, walkTo } from '../../../app/frontend/relief/start/visit.ts'
 import { frostRisk, slopeAspect } from '../../../app/frontend/relief/station.ts'
 
 const SIDE = 121
@@ -116,4 +116,9 @@ test('one gets there on foot, on Saturday', () => {
   assert.equal(saturdayOf(new Date(2026, 11, 30)), '2027-01-02')
   assert.equal(saturdayOf(new Date(2027, 0, 2)), '2027-01-02')
   assert.deepEqual([seasonOf(12), seasonOf(7)], ['wet', 'dry'])
+})
+
+test('a drained area is said as roughly as it is known', () => {
+  assert.deepEqual([2606, 96, 14_730, 7].map((m2) => roughly(m2)), [2600, 96, 15_000, 7])
+  assert.equal(roughly(2690, true), 2600, 'at least: never more than what was counted')
 })

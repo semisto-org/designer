@@ -183,7 +183,7 @@ nl:
         low: "Het laagste punt"
       why:
         hollow: "Het reliëf ziet er een kuil van %{depth} diep en %{area} groot. De bui blijft er staan."
-        runoff: "De regen van %{area} komt hier langs voor hij je terrein verlaat."
+        runoff: "De regen van ongeveer %{area} komt hier langs voor hij je terrein verlaat."
         runoff_beyond: "De regen van minstens %{area} komt hier langs voor hij je terrein verlaat."
         runoff_coarse: "Het water dat hogerop valt, komt hier langs voor het je terrein verlaat. Hoeveel, dat zegt alleen de bui."
         bank: "Het daalt er %{slope} m per 100 m."

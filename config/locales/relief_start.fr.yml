@@ -183,7 +183,7 @@ fr:
         low: "Le point le plus bas"
       why:
         hollow: "Le relief y voit un creux de %{depth}, large de %{area}. L'averse s'y arrête."
-        runoff: "La pluie tombée sur %{area} passe par ici avant de quitter ton terrain."
+        runoff: "La pluie tombée sur environ %{area} passe par ici avant de quitter ton terrain."
         runoff_beyond: "La pluie tombée sur au moins %{area} passe par ici avant de quitter ton terrain."
         runoff_coarse: "L'eau qui tombe plus haut passe par ici avant de quitter ton terrain. Combien, seule l'averse le dira."
         bank: "Ça descend de %{slope} m tous les 100 m."

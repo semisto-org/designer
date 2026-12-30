@@ -14,7 +14,7 @@ import { DrainField, type Spot } from '../stroke/drain.ts'
 import { marksOf, shadedShare, shadowReach } from './marks.ts'
 import { middleOf, shapeOf } from './outline.ts'
 import { OnFirst, Title, type PageProps } from './StartBook.tsx'
-import { saturdayOf, seasonOf, sightOf, walkTo, type Sight } from './visit.ts'
+import { roughly, saturdayOf, seasonOf, sightOf, walkTo, type Sight } from './visit.ts'
 
 const Reads = ({ children }: { children: ReactNode }) => <p className="mt-3 text-lg leading-snug text-loam-900">{children}</p>
 const Lesson = ({ children }: { children: ReactNode }) => <p className="mt-4 border-l-4 border-humus-300 pl-3 text-base leading-snug text-loam-800">{children}</p>
@@ -203,8 +203,8 @@ export function VisitPage(props: PageProps) {
 
 function why({ is, depthM, areaM2, drainedM2, beyond, slopePct }: Sight): string {
   if (is === 'runoff' && drainedM2 == null) return t('relief_start.visit.why.runoff_coarse')
-  if (is === 'runoff' && beyond) return t('relief_start.visit.why.runoff_beyond', { area: formatSurface(drainedM2!) })
-  return t(`relief_start.visit.why.${is}`, { depth: formatDepth(depthM ?? 0), area: formatSurface(is === 'runoff' ? drainedM2 ?? 0 : areaM2 ?? 0), slope: formatNumber(slopePct ?? 0) })
+  if (is === 'runoff' && beyond) return t('relief_start.visit.why.runoff_beyond', { area: formatSurface(roughly(drainedM2!, true)) })
+  return t(`relief_start.visit.why.${is}`, { depth: formatDepth(depthM ?? 0), area: formatSurface(is === 'runoff' ? roughly(drainedM2 ?? 0) : areaM2 ?? 0), slope: formatNumber(slopePct ?? 0) })
 }
 const walk = ({ paces, from, towards, metres }: Found): string => (metres < 4
   ? `${t(`relief_start.visit.from_${from}`)}: ${t('relief_start.visit.here')}`
