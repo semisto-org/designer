@@ -37,7 +37,8 @@ import { detailGovernor, LivingPlants, thisDevice } from './livingPlants.ts'
 import { BUDGETS } from './livingDetail.ts'
 import { hazeRange, lightQuality, QUALITY, shadowSquare, skyLight, type LightQuality, type Rgb, type SkyLight } from './atmosphere.ts'
 import { ContactShade } from './contactShade.ts'
-import { shadowDepth, shadowTarget, shadowTexels } from './shadowMap.ts'
+import { nearestTurning, shadowDepth, shadowTarget, shadowTexels } from './shadowMap.ts'
+import { SunShelf } from './sunCasters.ts'
 import { MotionSharpness } from './motionSharpness.ts'
 import { StillImage } from './stillImage.ts'
 import { fineAt, type FineGround } from './detail.ts'
@@ -47,7 +48,8 @@ import { RoadLayer } from './roadModels.ts'
 import type { Road } from './roads.ts'
 import { SHADED_LIGHTS } from './shadedLights.ts'
 import { SkyDome } from './skyDome.ts'
-import { boundTiles, cutTiles, heightsOf, seenRuns, squareIndices, tileIndices, type TerrainTiles } from './terrainTiles.ts'
+import { gridNormals } from './gridNormals.ts'
+import { boundTiles, cutTiles, heightsOf, MOST_RUNS, MOST_RUNS_BESIDE, seenRuns, squareIndices, tileIndices, type TerrainTiles } from './terrainTiles.ts'
 import type { Look, PatchName, PatchPlace } from './droneGround.ts'
 import { DRONE_DECLARATIONS, DRONE_MIX, OVERLAY_DECLARATIONS, OVERLAY_MIX } from './terrainShader.ts'
 import { installToneCurve } from './toneCurve.ts'
@@ -93,7 +95,7 @@ const SCENE_READS = new Set([
   // The controller asks for the image itself, when a car is in view.
   'updateCars', 'roadGround', 'meshValue', 'drawnHeight',
   // Run while drawing an image: they must not ask for the next one.
-  'fitShadow', 'sizeShadow', 'drawShadows', 'casterBox', 'setQuality', 'settleCamera', 'blockTop', 'showTiles', 'plantFrame', 'warmUp', 'updateWalk',
+  'fitShadow', 'shadowSize', 'sizeShadow', 'owesShadows', 'drawShadows', 'casterBox', 'setQuality', 'settleCamera', 'blockTop', 'showTiles', 'plantFrame', 'warmUp', 'updateWalk',
   // Slides the point the camera turns around along the line of sight: the image stays the same.
   'anchorOrbit',
   // Help the methods above, or those below: who changes the scene says so itself.
@@ -259,7 +261,10 @@ export class ReliefScene {
   private shadowsStale = true
   /** What casts the shadows drawn. */
   private casters = new THREE.Box3()
-  private plantsDrawn = -1
+  /** The models the sun last cast the plants from (livingPlants.ts). */
+  private plantsCast = -1
+  /** The land whose shadows were drawn last, of two side by side: each has its turn. */
+  private lastShaded: ReliefScene | null = null
   /** The sides of the terrain, down to the page it stands on. */
   private earth!: EarthCut
   private shadeData: Uint8Array = new Uint8Array(1)
@@ -329,7 +334,9 @@ export class ReliefScene {
   private bareGround: ((x: number, y: number) => number) | null = null
   private plants: PlantLayer | null = null
   /** The plants near the eye, branch by branch: kept from one list of plants to the next. */
-  private living = new LivingPlants()
+  private living: LivingPlants
+  /** The models the sun casts the plants from (sunCasters.ts), shared by two lands side by side. */
+  private shelf: SunShelf | null = null
   private plantDetail = true
   /** The last image was part of a movement (the time between two says how fast this machine draws). */
   private wasMoving = false
@@ -408,8 +415,10 @@ export class ReliefScene {
       this.renderer = host.renderer
       this.contactShade = host.contactShade
       this.droneUniforms = host.droneUniforms
-      this.living.share = 0.5
+      this.living = new LivingPlants(host.living)
+      this.living.shareWith(0.5)
     } else {
+      this.living = new LivingPlants()
       // No `preserveDrawingBuffer`: nothing reads this canvas back, and keeping
       // the buffer costs a full copy of the image at every frame.
       this.renderer = new THREE.WebGLRenderer({ antialias: !this.offScreen, depth: !this.offScreen })
@@ -447,6 +456,14 @@ export class ReliefScene {
     this.hemiLight = new THREE.HemisphereLight()
     this.sunLight = new THREE.DirectionalLight()
     this.scene.add(this.hemiLight, this.sunLight, this.sunLight.target, this.sky.mesh)
+    // The plants as the sun sees them stand there for the time of the shadow map: the image then finds them gone.
+    const { shadow } = this.sunLight
+    const { updateMatrices } = shadow
+    shadow.updateMatrices = (...seen) => {
+      updateMatrices.apply(shadow, seen)
+      this.living.showCasters(true)
+    }
+    this.scene.onAfterRender = () => this.living.showCasters(false)
     const { near, far } = hazeRange(span)
     this.haze = new THREE.Fog('#ffffff', near, far)
     this.setQuality(quality)
@@ -513,7 +530,7 @@ export class ReliefScene {
   /** `other` has the other half of the picture; null: this one has it all again. */
   private setBeside(other: ReliefScene | null) {
     this.beside = other
-    this.living.share = other ? 0.5 : 1
+    this.living.shareWith(other ? 0.5 : 1)
     // The hands work in the half one sees, not on a canvas that goes on under the other.
     this.controls.connect(other ? this.container : this.renderer.domElement)
     if (!other) {
@@ -521,6 +538,13 @@ export class ReliefScene {
       Object.assign(this.renderer.domElement.style, { position: '', left: '', top: '', width: '', height: '', maxWidth: '' })
     }
     this.resize()
+  }
+
+  private veiled = false
+
+  /** A half still being laid is not drawn: a veil covers it (relief/ideas), and the machine works for the other one. */
+  veil(on: boolean) {
+    this.veiled = on
   }
 
   /** The halves changed places without changing size: the canvas lies over both again. */
@@ -636,8 +660,8 @@ export class ReliefScene {
     geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3))
     geometry.setAttribute('uv', this.host?.terrain.geometry.attributes.uv ?? new THREE.BufferAttribute(uvs, 2))
     geometry.setAttribute('elevation', new THREE.BufferAttribute(elevation, 1))
+    geometry.setAttribute('normal', new THREE.BufferAttribute(gridNormals(positions, cols, rows, new Float32Array(count * 3)), 3))
     geometry.setIndex(new THREE.BufferAttribute(tileIndices(this.tiles), 1))
-    geometry.computeVertexNormals()
     geometry.computeBoundingSphere()
 
     // Overlays (axes, depressions, features): a canvas at 2× the grid.
@@ -1736,7 +1760,8 @@ ${OVERLAY_MIX}`)
     geometry.attributes.elevation.needsUpdate = true
     // The whole mesh gives the normals; the refined squares leave it after.
     if (this.fine) this.fillSquares(this.fine.ground.squares, true)
-    geometry.computeVertexNormals()
+    gridNormals(positions, this.grid.cols, this.grid.rows, geometry.attributes.normal.array as Float32Array)
+    geometry.attributes.normal.needsUpdate = true
     geometry.computeBoundingSphere()
     boundTiles(this.tiles, positions)
     this.layFine(fine, rise)
@@ -1769,7 +1794,7 @@ ${OVERLAY_MIX}`)
       box.min.set(boxes[at], boxes[at + 1] * scale, boxes[at + 2])
       box.max.set(boxes[at + 3], boxes[at + 4] * scale, boxes[at + 5])
       return seen(box)
-    })) geometry.addGroup(start, count, 0)
+    }, this.beside || this.host ? MOST_RUNS_BESIDE : MOST_RUNS)) geometry.addGroup(start, count, 0)
   }
 
   /** The finer mesh, its heights joined to the terrain's along the seam. */
@@ -1891,6 +1916,8 @@ ${OVERLAY_MIX}`)
     this.renderer.shadowMap.enabled = shadows
     this.sunLight.castShadow = shadows
     this.shadowsStale = true
+    if (shadows) this.shelf ??= this.host?.shelf ?? new SunShelf()
+    this.living.castFrom(shadows ? this.shelf : null)
     // Without the contact shade the image still goes through it: nothing else smooths it on this canvas.
     if (this.offScreen) (this.contactShade ??= new ContactShade()).shaded = contactShade
     this.beside?.setQuality(quality)
@@ -1901,10 +1928,12 @@ ${OVERLAY_MIX}`)
     const box = new THREE.Box3()
     const one = new THREE.Box3()
     const matrix = new THREE.Matrix4()
+    const plants = this.plantsOn ? this.living.castShadows() : null
+    if (plants) box.copy(plants.box)
     this.scene.updateMatrixWorld()
     this.scene.traverse((object) => {
       const mesh = object as THREE.Mesh & { isLineSegments2?: boolean }
-      if (!mesh.isMesh) return
+      if (!mesh.isMesh || mesh.userData.sun) return
       if (mesh === this.terrain || mesh === this.blocks) {
         mesh.receiveShadow = true
         return
@@ -1913,7 +1942,7 @@ ${OVERLAY_MIX}`)
       const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material]
       // Seen through in the X-ray view, a crown still shades the ground.
       const solid = materials.some((m) => !m.transparent || m.userData.xray?.transparent === false)
-      mesh.castShadow = drawn && solid
+      mesh.castShadow = drawn && solid && !(plants && mesh.userData.plant)
       mesh.receiveShadow = drawn
       if (!mesh.castShadow || !shown(mesh)) return
       if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox()
@@ -1960,42 +1989,53 @@ ${OVERLAY_MIX}`)
     shadow.bias = -0.1 / range
   }
 
-  /** The shadow map as fine as this machine affords and as this distance shows; true when it is another one. */
-  private sizeShadow(): boolean {
-    const { shadow } = this.sunLight
-    const { shadowSize } = QUALITY[this.quality]
+  /** How fine a shadow map this machine affords and this distance shows (texels per side). */
+  private shadowSize(): number {
     // Two lands share what one was allowed: each half of the picture, half the width.
-    const most = this.beside || this.host ? shadowSize / 2 : shadowSize
+    const most = QUALITY[this.quality].shadowSize / (this.beside || this.host ? 2 : 1)
+    const { camera, controls: { target } } = this
+    // On foot, the eye turns where it stands; else around its target: turning never asks for another map.
+    const nearest = Math.max(1, this.onFoot ? this.casters.distanceToPoint(camera.position) : nearestTurning(this.casters, target, camera.position.distanceTo(target)))
+    const pixel = (2 * nearest * Math.tan((camera.fov * Math.PI) / 360)) / (this.container.clientHeight * this.renderer.getPixelRatio())
+    const { map, camera: { top: half } } = this.sunLight.shadow
+    return shadowTexels(most, half * 2, pixel, map?.width ?? 0)
+  }
+
+  private get onFoot(): boolean {
+    return !!(this.host ?? this).walk
+  }
+
+  /** The shadow map at its size, made anew when that is another one. */
+  private sizeShadow() {
+    const { shadow } = this.sunLight
     const { top: half, far } = shadow.camera
-    const nearest = Math.max(1, this.casters.distanceToPoint(this.camera.position))
-    const pixel = (2 * nearest * Math.tan((this.camera.fov * Math.PI) / 360)) / (this.container.clientHeight * this.renderer.getPixelRatio())
-    const before = shadow.map?.width ?? 0
-    const size = shadowTexels(most, half * 2, pixel, before)
+    const size = this.shadowSize()
     shadow.normalBias = ((half * 2) / size) * 1.5
     // As soft on the ground whatever the map: two texels of the finest.
-    shadow.radius = (2 * size) / shadowSize
+    shadow.radius = (2 * size) / QUALITY[this.quality].shadowSize
     const depth = shadowDepth(far)
-    if (before === size && shadow.map!.depthTexture!.type === depth) return false
+    if (shadow.map?.width === size && shadow.map.depthTexture!.type === depth) return
     shadow.map?.depthTexture?.dispose()
     shadow.map?.dispose()
     shadow.mapSize.set(size, size)
     shadow.map = shadowTarget(size, depth)
-    return true
   }
 
-  /** Has the shadows drawn again when what casts them changed, or when they are looked at from another distance. */
+  /** What casts the shadows changed, or they are looked at from another distance. */
+  private owesShadows(): boolean {
+    if (!this.projectsShadows) return false
+    return this.shadowsStale || this.living.castings !== this.plantsCast || this.shadowSize() !== this.sunLight.shadow.map?.width
+  }
+
   private drawShadows() {
-    if (!this.projectsShadows) return
-    // The plants near the eye take another level of detail as it moves.
-    if (this.living.choices !== this.plantsDrawn) this.shadowsStale = true
-    const stale = this.shadowsStale
-    if (stale) {
+    if (this.shadowsStale || this.living.castings !== this.plantsCast) {
       this.shadowsStale = false
-      this.plantsDrawn = this.living.choices
+      this.plantsCast = this.living.castings
       this.casters = this.casterBox()
       if (!this.casters.isEmpty()) this.fitShadow(this.casters)
     }
-    if (this.sizeShadow() || stale) this.renderer.shadowMap.needsUpdate = true
+    this.sizeShadow()
+    this.renderer.shadowMap.needsUpdate = true
   }
 
   /**
@@ -2968,20 +3008,25 @@ ${OVERLAY_MIX}`)
     this.wasMoving = moving
     // A machine found too slow for the detailed plants also drops the contact shade.
     if (this.quality === 'high' && detailGovernor().budget < BUDGETS[1]) this.setQuality('medium')
-    for (const side of sides) side.draw()
+    // One shadow map per image: of two lands that owe theirs, each has its turn.
+    const due = sides.filter((side) => !side.veiled && side.owesShadows())
+    const shaded = due.find((side) => side !== this.lastShaded) ?? due[0]
+    if (shaded) this.lastShaded = shaded
+    for (const side of sides) if (!side.veiled) side.draw(side === shaded)
     this.handKit?.group.removeFromParent()
     if (!this.handKit && !this.beside) {
       clearTimeout(this.warming)
       this.warming = setTimeout(() => this.warmUp(), WARM_UP_AFTER_MS)
     }
-    return moving || owed || this.sharpness.owes(now)
+    return moving || owed || due.length > 1 || this.sharpness.owes(now)
   }
 
   /** This land as the eye sees it, on the canvas or on its half of it. */
-  private draw() {
+  private draw(shaded: boolean) {
     const { renderer, camera } = this
     this.sky.follow(camera)
-    this.drawShadows()
+    if (shaded) this.drawShadows()
+    this.particles.visible = this.particles.geometry.drawRange.count > 0
     camera.updateMatrixWorld()
     const sight = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse))
     this.showTiles((box) => sight.intersectsBox(box))
@@ -3058,6 +3103,7 @@ ${OVERLAY_MIX}`)
     this.stopWalk()
     this.setPlants(null)
     this.living.dispose()
+    if (!host) this.shelf?.dispose()
     this.setFences(null)
     this.setStillWater(null)
     this.setPontoons(null)

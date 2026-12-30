@@ -23,6 +23,18 @@ export function shadowTexels(most: number, span: number, pixel: number, before =
   return size
 }
 
+/**
+ * How near something of `box` can come to an eye that turns around `about`,
+ * `reach` metres from it: the same from every side, so that a shadow map
+ * sized for it does not change while the view turns.
+ */
+export function nearestTurning(box: THREE.Box3, about: THREE.Vector3, reach: number): number {
+  if (box.isEmpty()) return reach
+  const nearest = box.distanceToPoint(about)
+  const far = (axis: 'x' | 'y' | 'z') => Math.max(Math.abs(box.min[axis] - about[axis]), Math.abs(box.max[axis] - about[axis]))
+  return Math.max(0, nearest - reach, reach - Math.hypot(far('x'), far('y'), far('z')))
+}
+
 /** Metres the light may look through before two bytes of depth count in steps the bias (10 cm) no longer hides. */
 const TWO_BYTES_REACH = 1500
 

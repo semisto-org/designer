@@ -522,6 +522,7 @@ export class ReliefController {
       heights: mesh.heights, cols: mesh.cols, rows: mesh.rows, cellSize: this.cell * this.meshFactor,
       zBase: Math.floor(zMin) - 1, zMid: (zMin + zMax) / 2,
     }, scene)
+    this.scene.veil(true)
     this.scene.setContourInterval(this.view.contour)
     this.scene.onFrame = () => this.tick()
     main.standBeside(this)
@@ -531,9 +532,15 @@ export class ReliefController {
     this.plants = growing ? scenePlants(this.meta, growing) : []
     this.buildingsData = mergeBuildings(this.mappedBuildings, drawnBuildings(this.options.features as never), this.modelled)
     this.designs = this.designsFromFeatures()
-    this.reshape({ keepMesh: !this.designs.length || !this.rain.dig, like: main })
-    this.giveWay()
-    if (this.view.surfaceOn) this.applySurfaceHeights()
+    // A few short tasks rather than a long one: the hand goes on in the other half meanwhile.
+    const twin = this.shapeGround(main)
+    await nextPaint()
+    if (this.disposed) return
+    this.givenWay = this.standingCells()
+    if (this.view.surfaceOn || (this.designs.length && this.rain.dig)) this.applySurfaceHeights()
+    await nextPaint()
+    if (this.disposed) return
+    this.drain(twin)
     await nextPaint()
     if (this.disposed) return
     await this.applyBase()
@@ -545,6 +552,7 @@ export class ReliefController {
     if (this.view.xray) this.scene?.setXray(true)
     if (main.sun.mode !== 'off') await this.setSun({ ...main.sun })
     if (this.cold.on) this.setColdAir(true)
+    this.scene?.veil(false)
   }
 
   /** The rain starts again on both, and no car passes while two lands are looked at. */
@@ -575,11 +583,16 @@ export class ReliefController {
   /** The cells whose mound gives way to a tree drawn there (options.standInPlace). */
   private givenWay: Uint8Array | null = null
 
-  private giveWay() {
-    if (!this.options.standInPlace || !this.surface || !this.full) return
+  private standingCells(): Uint8Array | null {
+    if (!this.options.standInPlace || !this.surface || !this.full) return null
     const { cols, rows } = this.full
     const there = this.plantsView.on ? alreadyThere(this.options.growingPlants, this.plants) : []
-    const cells = givingWay({ cols, rows, cell: this.cell }, there)
+    return givingWay({ cols, rows, cell: this.cell }, there)
+  }
+
+  private giveWay() {
+    if (!this.options.standInPlace || !this.surface || !this.full) return
+    const cells = this.standingCells()
     if (sameCells(cells, this.givenWay)) return
     this.givenWay = cells
     if (this.view.surfaceOn) this.applySurfaceHeights()
@@ -1489,9 +1502,16 @@ export class ReliefController {
   get hasDesigns() { return this.designs.length > 0 || this.strips.length > 0 || this.tanks.length > 0 }
 
   /** The dug relief and all that depends on it: mesh, axes, station, simulations. */
-  reshape({ keepMesh = false, like = null }: { keepMesh?: boolean; like?: ReliefController | null } = {}) {
+  reshape({ keepMesh = false }: { keepMesh?: boolean } = {}) {
     if (!this.full) return
-    const { heights, cols, rows } = this.full
+    this.shapeGround()
+    if (!keepMesh) this.applySurfaceHeights()
+    this.drain()
+  }
+
+  /** The ground as it is dug, and what stands on it; `like`: the land beside, returned when its works are the same. */
+  private shapeGround(like: ReliefController | null = null): ReliefController | null {
+    const { heights, cols, rows } = this.full!
     // The same works as beside: the ground they leave, and the water on it, are the same.
     const twin = like?.ground && like.designKey[0] === this.designKey[0] ? like : null
     if (twin) {
@@ -1513,7 +1533,12 @@ export class ReliefController {
     if (this.buildingsData) this.layoutBuildings()
     this.layoutPlants()
     this.layoutFences()
-    if (!keepMesh) this.applySurfaceHeights()
+    return twin
+  }
+
+  /** Where the water goes on it, and what follows from that. */
+  private drain(twin: ReliefController | null = null) {
+    const { cols, rows } = this.full!
     if (this.view.base === 'blocks') void this.renderBlocks()
     this.drainage = twin?.drainage ?? analyzeDrainage(this.ground!, cols, rows, this.cell)
     this.station = null

@@ -117,6 +117,20 @@ export function shareDetail(pixels: ArrayLike<number>, before: ArrayLike<number>
   return levels
 }
 
+/** A metre of a plant counts for this many pixels in the eye of the sun: a tree of three metres takes the second level. */
+const SUN_PIXELS = 30
+/** Part of the triangles of the living plants that goes to their shadows. */
+const SUN_SHARE = 0.3
+
+/**
+ * Each plant's level as the sun sees it, from its size alone (`sizes` in
+ * metres, 0: not there): the same wherever the eye is, and never the finest,
+ * whose leaves are smaller than what a shadow map keeps.
+ */
+export function sunDetail(sizes: ArrayLike<number>, before: ArrayLike<number>, budget: number): Int8Array {
+  return shareDetail(Float32Array.from(sizes, (size) => Math.min(size * SUN_PIXELS, LEVELS[0].pixels * HOLD - 1)), before, budget * SUN_SHARE)
+}
+
 /** Triangles this machine may spend on living plants, from the most to none. */
 export const BUDGETS = [900_000, 400_000, 160_000, 0] as const
 /** A view that moves slower than this (ms per image) asks too much of the machine. */
