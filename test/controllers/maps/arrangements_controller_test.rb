@@ -43,6 +43,53 @@ class Maps::ArrangementsControllerTest < ActionDispatch::IntegrationTest
     assert_equal before, [ @pond, @ditch, @tree ].map { fingerprint(_1) }
   end
 
+  # « Annuler » of a pond: « aller voir l'eau après l'averse » is about nothing any more.
+  test "the check after the downpour goes with its work and comes back with it, the same" do
+    before = checks
+    arrange [ { op: "create", key: "new", feature: { layer: "water", kind: "pond", geometry: ring(4.9040, 50.4400) } } ], token: "draw"
+    pond = response.parsed_body["keys"]["new"]
+    drawn = checks
+    assert_equal [ 1, 1 ], drawn.map(&:size)
+
+    3.times do |i|
+      arrange [ { op: "trash", id: pond } ], token: "undo-#{i}"
+      assert_equal before, checks, "neither the task nor the list made for it"
+      arrange [ { op: "restore", id: pond } ], token: "redo-#{i}"
+      assert_equal drawn, checks, "the same task: its number, its words, its place"
+    end
+    # The same gesture sent twice changes nothing more.
+    arrange [ { op: "restore", id: pond } ], token: "redo-2"
+    assert_equal drawn, checks
+  end
+
+  test "a check that someone made theirs stays when its work goes" do
+    {
+      ticked: { completed: true }, renamed: { title: "Voir la mare" }, dated: { due_on: "2027-02-06" }, given: { assignee_id: users(:michael).id },
+      noted: { notes: "Prendre les bottes" }, tagged: { tags: [ "eau" ] }, shared: { feature_ids: [ @pond.id ] }
+    }.each do |word, change|
+      arrange [ { op: "create", key: "new", feature: { layer: "water", kind: "swale", geometry: line([ 4.9040, 50.4400 ], [ 4.9050, 50.4400 ]) } } ], token: "draw-#{word}"
+      swale = response.parsed_body["keys"]["new"]
+      task = Earthworks::RainCheck.for_feature(MapFeature.find(swale))
+      change = change.merge(feature_ids: [ swale, @pond.id ]) if word == :shared
+      patch map_task_path(@map, task), params: { task: change }, as: :json
+      assert_response :success, word
+      arrange [ { op: "trash", id: swale } ], token: "undo-#{word}"
+      assert Task.exists?(task.id), "#{word}: it is theirs"
+      arrange [ { op: "restore", id: swale } ], token: "redo-#{word}"
+      assert_equal 1, Task.where(key: "rain_check").about([ swale ]).count, "#{word}: never a second one"
+      task.destroy!
+    end
+  end
+
+  test "a check that someone deleted does not come back with the work" do
+    arrange [ { op: "create", key: "new", feature: { layer: "water", kind: "pond", geometry: ring(4.9040, 50.4400) } } ], token: "draw"
+    pond = response.parsed_body["keys"]["new"]
+    Task.where(key: "rain_check").sole.destroy!
+    arrange [ { op: "trash", id: pond } ], token: "undo"
+    arrange [ { op: "restore", id: pond } ], token: "redo"
+    assert_empty Task.where(key: "rain_check")
+  end
+
   test "an element someone changed since stops the whole gesture, and says who" do
     version = @pond.lock_version
     @pond.update!(name: "La mare d'Alice", updated_by: users(:alice))
@@ -195,6 +242,9 @@ class Maps::ArrangementsControllerTest < ActionDispatch::IntegrationTest
     def arrange(changes, token: "gesture")
       post map_arrangement_path(@map), params: { arrangement: { token:, changes: } }, as: :json
     end
+
+    # The tasks « après l'averse » and their list, every column.
+    def checks = [ TaskList.where(key: "rain_checks"), Task.where(key: "rain_check") ].map { |rows| rows.order(:id).map(&:attributes) }
 
     def save(feature, **columns) = { op: "save", id: feature.id, lock_version: feature.reload.lock_version, feature: columns }
 

@@ -82,8 +82,9 @@ class Arrangement
         case change["op"]
         when "save" then saved << save(feature, change, keys)
         when "create" then saved << (keys[change["key"].to_s] = create(change, keys))
-        when "restore" then saved << feature.tap { _1.restore!(by: user) }
+        when "restore" then saved << restore(feature)
         when "trash"
+          Earthworks::RainCheck.withdraw!(feature, by: user)
           feature.trash!(by: user)
           removed << feature.id
         end
@@ -125,6 +126,12 @@ class Arrangement
       feature.save!
       compose(feature, change) if feature.patch?
       Earthworks::RainCheck.add!(feature, by: user)
+      feature
+    end
+
+    def restore(feature)
+      feature.restore!(by: user)
+      Earthworks::RainCheck.bring_back!(feature)
       feature
     end
 
