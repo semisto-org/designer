@@ -2844,7 +2844,7 @@ ${OVERLAY_MIX}`)
   /** One image; true while the scene keeps moving by itself (damped camera, walk). */
   private frame(changed: boolean): boolean {
     if (!changed && this.cars) {
-      this.still.pass(this.renderer, this.scene, this.camera, this.cars.group, this.contactShade)
+      this.still.pass(this.renderer, this.scene, this.camera, this.cars.group, this.contactShade, this.cars.around)
       return false
     }
     this.still.forget()
