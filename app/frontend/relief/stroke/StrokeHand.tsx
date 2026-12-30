@@ -372,7 +372,7 @@ function HandParts({ ref, hand, keeper, root, mapId, controller, surface, touch,
       {guest ? guest({ hand, keeper, kept, active, onStep: (direction) => step.current(direction), said: said && quoted(said), say: setSaid }) : (
         <Suspense fallback={null}>
           <Repair
-            ref={repair} mapId={mapId} hand={hand} keeper={keeper} today={today} touch={touch} active={active && !ink} nameOf={nameOf}
+            ref={repair} mapId={mapId} hand={hand} keeper={keeper} across={land.across} today={today} touch={touch} active={active && !ink} nameOf={nameOf}
             onHeld={() => { teach('hand'); hand.letGo(); hand.show(null); onHeld() }} onSheet={onSheet} onPlants={() => onMore('plants')} onSaid={setSaid}
             onState={(now) => { setMoving(now.moving); setCircles(now.circles) }}
           />

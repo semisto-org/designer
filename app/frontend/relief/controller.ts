@@ -305,6 +305,8 @@ export type ShapeState = ShapeMeasure & {
 /** Nearer than this (px), a point or a line is what one touches, before the surface it lies on. */
 const TOUCHED_PX = 12
 
+/** Lines lying on the ground: read again each time what they follow changed (`setLines`). */
+export type GroundLines = { of: () => XY[][]; color: string; width: number; opacity?: number; dashed?: boolean }
 type ShapePointer = { clientX: number; clientY: number; pointerType?: string }
 type ShapeSession = {
   tool: DrawTool | EditTool
@@ -1028,7 +1030,7 @@ export class ReliefController {
   }
 
   /** The elements under the hand, the one it points at first: what stands there, a line it touches, the surface around it, then what is near. */
-  private underHand(event: ShapePointer): number[] {
+  underHand(event: ShapePointer): number[] {
     const building = this.buildingAt(event)
     const direct = [this.plantAt(event)?.sheetId, this.figureAt(event), this.furnishingAt(event), building?.featureId ?? building?.drawnId]
     const { near, around } = this.reached(event)
@@ -2772,7 +2774,8 @@ export class ReliefController {
   }
 
   /** The altitude of the ground at a point in grid metres. */
-  private heightAt(p: XY): number {
+  /** The altitude of the ground (m) at a place of the grid, in metres. */
+  heightAt(p: XY): number {
     return this.groundHeight({ c: p.x / this.cell, r: p.y / this.cell })
   }
 
@@ -2947,8 +2950,30 @@ export class ReliefController {
     }
   }
 
+  /** What another part of the page has on the ground (relief/ideas), under its own name. */
+  private readonly laid = new Map<string, GroundLines>()
+
+  setLines(key: string, lines: GroundLines | null) {
+    if (lines) this.laid.set(key, lines)
+    else this.laid.delete(key)
+    this.drawLaid(key)
+  }
+
+  private drawLaid(key: string) {
+    const lines = this.laid.get(key)
+    this.scene?.setOutlines(`laid:${key}`, lines ? { ...lines, lines: lines.of().map((line) => this.onGround(line)) } : null)
+  }
+
+  /** The outline of an element of this land where it stands: a plant by its crown at the year shown. */
+  outlinesOf(feature: OverlayFeature): XY[][] {
+    const id = (feature.properties as { id?: number } | null)?.id
+    if (!feature.geometry || id == null) return []
+    return linesOf(feature.geometry, (p) => toGrid(this.meta, p)).map((line) => (line.length === 1 ? circle(line[0], Math.max(0.8, this.crownOf(id) / 2), 20) : line))
+  }
+
   /** The ground, the plants or their year changed: what is drawn on it follows. */
   private redrawOutlines() {
+    for (const key of this.laid.keys()) this.drawLaid(key)
     if (this.compared) this.drawCompared()
     if (this.selected.length) this.drawSelected()
   }

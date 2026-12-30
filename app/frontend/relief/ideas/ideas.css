@@ -1,5 +1,6 @@
 /* Two ideas for one land, side by side (relief/ideas): fetched with it only. */
 [data-relief-page] { --spine: 14px; }
+:root:has([data-ideas]) .fixed[aria-live="polite"] { bottom: calc(var(--ledger, 0px) + 4.5rem); }
 [data-ideas] [data-credits] { bottom: calc(var(--ledger, 0px) + 0.25rem); }
 
 /* The two halves of the picture. The hand works in one, on the same page as before. */
@@ -24,6 +25,12 @@
 .idea-tape { background: color-mix(in srgb, var(--color-humus-100) 92%, transparent); rotate: -1deg; box-shadow: 0 2px 5px rgb(26 26 26 / 0.16); clip-path: polygon(0 0, 100% 0, calc(100% - 4px) 17%, 100% 34%, calc(100% - 4px) 51%, 100% 68%, calc(100% - 4px) 84%, 100% 100%, 0 100%, 4px 84%, 0 68%, 4px 51%, 0 34%, 4px 17%); }
 .idea-stamp { rotate: -7deg; padding: 0.35rem 0.7rem 0.4rem; border: 2.5px double currentColor; border-radius: 999px; background: color-mix(in srgb, var(--color-paper) 78%, transparent); }
 .idea-says { width: fit-content; margin: 0.4rem 0 0 0.35rem; padding: 0.2rem 0.55rem 0.3rem; border-radius: 999px; background: color-mix(in srgb, var(--color-paper) 82%, transparent); rotate: -1deg; }
+
+/* What differs: a label sewn across the spine, and in each half a slip that says it in words. */
+.idea-differ { position: absolute; z-index: 20; left: 50%; bottom: calc(var(--ledger, 0px) + 0.85rem); translate: -50% 0; gap: 0.6rem; background: var(--color-paper); box-shadow: 0 2px 8px rgb(26 26 26 / 0.22); rotate: -0.6deg; clip-path: polygon(0 0, 100% 0, calc(100% - 4px) 20%, 100% 40%, calc(100% - 4px) 60%, 100% 80%, calc(100% - 4px) 100%, 0 100%, 4px 80%, 0 60%, 4px 40%, 0 20%); }
+.idea-slip { border-left: 3px solid var(--color-humus-400); box-shadow: 0 2px 6px rgb(26 26 26 / 0.14); rotate: -0.4deg; }
+.idea-strip { box-shadow: 0 1px 4px rgb(26 26 26 / 0.24); }
+.idea-touched { position: fixed; z-index: 25; width: 17.5rem; }
 
 /* A sheet of tracing paper that hangs, the plan showing through it. */
 .idea-sheet { position: absolute; inset: 0; background: color-mix(in srgb, var(--color-paper) 88%, transparent); box-shadow: 0 5px 12px rgb(26 26 26 / 0.2); border-radius: 0 0 3px 14px; transition: translate 200ms ease; }
@@ -54,6 +61,7 @@
   .idea-spine { left: 0; top: calc((100% - var(--ledger, 0px)) / 2 - var(--spine) / 2); width: 100%; height: var(--spine); background: linear-gradient(180deg, rgb(60 57 86 / 0.18), transparent 22% 78%, rgb(60 57 86 / 0.18)), var(--color-paper); }
   .idea-spine::before { inset: calc(50% - 1px) 0 auto 0; border-left: 0; border-top: 2px dashed rgb(60 57 86 / 0.34); }
   .idea-close { top: calc((100% - var(--ledger, 0px)) / 2 - 22px); left: auto; right: 1rem; }
+  .idea-differ { bottom: auto; top: calc((100% - var(--ledger, 0px)) / 2 - 22px); }
   .idea-name { max-width: calc(100% - 6rem); }
   .idea-name[data-half="second"] { left: 1rem; top: calc((100% - var(--ledger, 0px)) / 2 + 1rem); }
   .idea-ledger { grid-template: "light from" auto "table table" auto "lesson outside" auto / 1fr 1fr; }

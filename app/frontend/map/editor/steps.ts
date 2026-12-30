@@ -193,7 +193,7 @@ export function renamed(change: Change, ids: ReadonlyMap<number, number>): Chang
 /** The properties by which an element names another: a pipe's two ends, where a pond's soil goes, what a climber climbs on. */
 export const NAMING = ['from_id', 'to_id', 'topsoil_to', 'subsoil_to', 'climbs_on'] as const
 
-function renamedValue(key: string, value: unknown, ids: ReadonlyMap<number, number>): unknown {
+export function renamedValue(key: string, value: unknown, ids: ReadonlyMap<number, number>): unknown {
   if (!(NAMING as readonly string[]).includes(key) || value == null) return value
   // A pond's soil shared between several places: [{ to: 12 }, { to: 14, m3: 5 }].
   if (Array.isArray(value)) return value.map((one) => (one && typeof one === 'object' && 'to' in one ? { ...one, to: renamedValue(key, one.to, ids) } : one))

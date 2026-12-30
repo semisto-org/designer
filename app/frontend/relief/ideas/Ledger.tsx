@@ -9,7 +9,7 @@ import { formatPrice } from '@/lib/money'
 import { formatNumber } from '@/relief/format'
 import type { PlacePair } from './places.ts'
 import { YEARS, type Day, type Year } from './figures.ts'
-import { litres, sunSaid } from './say.ts'
+import { litres, placeSaid, sunSaid } from './say.ts'
 import type { Counted } from './useFigures.ts'
 
 export type Needs = { plants: number; hedge_plants: number; cost_cents: number; without_price: number }
@@ -44,8 +44,9 @@ export function Ledger(props: Props) {
   // The pictures take the room the paper leaves, whatever its words need.
   useLayoutEffect(() => {
     const own = sheet.current
-    const page = own?.closest<HTMLElement>('[data-relief-page]')
-    if (!own || !page) return
+    if (!own) return
+    // On the page itself: what is told in passing (toast) lies above it too.
+    const page = document.documentElement
     const tell = () => page.style.setProperty('--ledger', `${Math.round(own.offsetHeight)}px`)
     tell()
     const watch = new ResizeObserver(tell)
@@ -83,6 +84,8 @@ export function Ledger(props: Props) {
   const ponds = (i: 0 | 1) => { const had = litres(figures[i].beforeM3 ?? 0); return had ? t('relief_ideas.ledger.before', { count: formatNumber(had) }) : null }
   const plants = needs.map((one) => one && one.plants + one.hedge_plants) as unknown as Two<number | null>
   const costs = needs.map((one) => one && (one.cost_cents > 0 || one.without_price === 0 ? one.cost_cents : null)) as unknown as Two<number | null>
+  /** Two sums that leave plants out are not compared. */
+  const unpriced = needs.some((one) => one != null && one.without_price > 0)
   const gap = (two: Two<number | null>, say: (amount: number) => string) => (two[0] == null || two[1] == null ? null : { side: two[0] - two[1], amount: say(Math.abs(two[0] - two[1])) })
 
   return (
@@ -139,7 +142,7 @@ export function Ledger(props: Props) {
                     note={own && costs[i] != null && own.without_price > 0 ? t('relief_ideas.ledger.without_price', { count: own.without_price }) : null} waits={waits(i)}
                   />
                 )
-                return i ? [<Label key="label" title={t('relief_ideas.ledger.cost')} note={t('relief_ideas.ledger.cost_note')} more={gap(costs, (amount) => formatPrice(Math.round(amount / 100) * 100))} />, cell] : cell
+                return i ? [<Label key="label" title={t('relief_ideas.ledger.cost')} note={t('relief_ideas.ledger.cost_note')} more={unpriced ? null : gap(costs, (amount) => formatPrice(Math.round(amount / 100) * 100))} />, cell] : cell
               })}
             </tr>
           </tbody>
@@ -150,8 +153,6 @@ export function Ledger(props: Props) {
     </section>
   )
 }
-
-const placeSaid = (pair: PlacePair) => (pair.key === 'land' ? t('relief_ideas.ledger.whole_land') : pair.name ?? t(`editor.kinds.${pair.kind}`).toLowerCase())
 
 function YearHead({ year, on, onYear }: { year: Year; on: boolean; onYear: (year: Year) => void }) {
   return (

@@ -1,0 +1,140 @@
+// Two ideas side by side: what differs, what a gesture parts, what is carried
+// across. What the person must be able to count on: the other idea never
+// moves under them, and nothing stands twice.
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { apart } from '../../../app/frontend/relief/ideas/apart.ts'
+import { carried } from '../../../app/frontend/relief/ideas/carry.ts'
+import { differences, twinOf } from '../../../app/frontend/relief/ideas/pair.ts'
+import { edited, stateOf, undone, type Change } from '../../../app/frontend/map/editor/steps.ts'
+import type { MapFeature } from '../../../app/frontend/types/index.ts'
+
+const [LNG, LAT] = [4.96, 50.32]
+/** Metres east and north of a corner of the land. */
+const spot = (x: number, y: number): [number, number] => [LNG + x / (111_320 * Math.cos((LAT * Math.PI) / 180)), LAT + y / 111_320]
+let last = 100
+const element = (kind: string, layer: string, geometry: MapFeature['geometry'], properties: Record<string, unknown> = {}, variant: number | null = null, id = ++last) => ({
+  type: 'Feature', id, geometry,
+  properties: { id, layer, kind, name: null, notes: null, status: 'active', source: 'human', rationale: null, style: {}, tags: [], lockVersion: 0, updatedAt: '', variant_id: variant, ...properties },
+}) as unknown as MapFeature
+const plant = (x: number, y: number, species: number, variant: number | null = null, more = {}) => element('plant', 'plants', { type: 'Point', coordinates: spot(x, y) }, { species_id: species, ...more }, variant)
+const line = (kind: string, layer: string, points: number[][], more = {}, variant: number | null = null) => element(kind, layer, { type: 'LineString', coordinates: points.map(([x, y]) => spot(x, y)) }, more, variant)
+const pond = (x: number, y: number, more = {}, variant: number | null = null) => element('pond', 'water', { type: 'Polygon', coordinates: [[[x, y], [x + 8, y], [x + 8, y + 6], [x, y + 6], [x, y]].map(([a, b]) => spot(a, b))] }, { planned: true, ...more }, variant)
+const ids = (features: MapFeature[]) => features.map((feature) => feature.properties.id)
+const counter = () => { let n = 0; return () => --n }
+
+test('an idea just copied differs in nothing', () => {
+  const plan = [plant(0, 0, 1, 1), plant(4, 0, 1, 1), pond(30, 30, {}, 1)]
+  const copy = plan.map((feature) => ({ ...feature, id: feature.properties.id + 900, properties: { ...feature.properties, id: feature.properties.id + 900, variant_id: 2 } })) as MapFeature[]
+  const found = differences(plan, copy)
+  assert.deepEqual([found.first, found.second, found.moves, found.changed], [[], [], [], []])
+  assert.equal(found.same.length, 3)
+})
+
+test('an orchard carried uphill is one move, whatever its species, and what stays apart is only in one idea', () => {
+  const orchard = [[0, 0, 1], [6, 0, 1], [12, 0, 2], [0, 6, 2], [6, 6, 3]]
+  const first = [...orchard.map(([x, y, species]) => plant(x, y, species, 1)), plant(80, 80, 9, 1)]
+  const second = [...orchard.map(([x, y, species]) => plant(x + 22, y + 31, species, 2)), pond(60, 10, { name: 'La mare' }, 2)]
+  const found = differences(first, second)
+  assert.equal(found.moves.length, 1)
+  assert.equal(found.moves[0].pairs.length, 5)
+  assert.ok(Math.abs(found.moves[0].metres - Math.hypot(22, 31)) < 0.1)
+  assert.deepEqual(ids(found.first), ids([first[5]]))
+  assert.deepEqual(ids(found.second), ids([second[5]]))
+})
+
+test('a tree of the same species at the other end of the land is another tree', () => {
+  const found = differences([plant(0, 0, 1, 1)], [plant(60, 0, 1, 2)])
+  assert.equal(found.moves.length, 0)
+  assert.equal(found.first.length + found.second.length, 2)
+  assert.equal(differences([plant(0, 0, 1, 1)], [plant(5, 0, 1, 2)]).moves.length, 1)
+})
+
+test('the one pond of that name is the same pond wherever it lies, and a deeper one has changed', () => {
+  const found = differences([pond(0, 0, { name: 'La mare' }, 1)], [pond(70, 40, { name: 'La mare' }, 2)])
+  assert.equal(found.moves.length, 1)
+  const deeper = differences([pond(0, 0, { depth_m: 1 }, 1)], [pond(0, 0, { depth_m: 1.6 }, 2)])
+  assert.deepEqual([deeper.changed.length, deeper.same.length, deeper.moves.length], [1, 0, 0])
+})
+
+test('moving what both share moves it here only, and one step back shares it again', () => {
+  const shared = pond(0, 0)
+  const after = { ...stateOf(shared), geometry: pond(20, 0).geometry }
+  const { changes, parted } = apart([edited(shared.properties.id, stateOf(shared), after)!], { idea: 2, others: [1, 3], elements: [shared], fresh: counter() })
+  assert.equal(parted, 1)
+  assert.deepEqual(changes.map((change) => change.is), ['edited', 'made', 'made'])
+  const [here, ...kept] = changes
+  assert.ok(here.is === 'edited')
+  assert.deepEqual([here.from.variant_id, here.to.variant_id], [[null], [2]])
+  assert.deepEqual(kept.map((change) => change.is === 'made' && [change.state.variant_id, change.state.geometry === shared.geometry, change.making?.copyOf]), [[1, true, shared.properties.id], [3, true, shared.properties.id]])
+  assert.deepEqual([...changes].reverse().map(undone).map((change) => change.is), ['taken', 'taken', 'edited'])
+})
+
+test('what both share, taken away here, stays in the other idea: the very same element', () => {
+  const shared = plant(0, 0, 1)
+  const { changes } = apart([{ is: 'taken', id: shared.properties.id, state: stateOf(shared) }], { idea: 2, others: [1], elements: [shared], fresh: counter() })
+  assert.deepEqual(changes, [{ is: 'edited', id: shared.properties.id, from: { variant_id: [null] }, to: { variant_id: [1] } }])
+})
+
+test('a ditch parts with the pond it leaves, and leaves its own idea\'s pond', () => {
+  const water = pond(0, 0)
+  const ditch = line('ditch', 'water', [[8, 3], [30, 3]], { planned: true, from_id: water.properties.id })
+  const drain = line('ditch', 'water', [[8, 3], [30, 20]], { planned: true, from_id: water.properties.id }, 1)
+  const move = edited(water.properties.id, stateOf(water), { ...stateOf(water), geometry: pond(5, 5).geometry })!
+  const { changes, parted } = apart([move], { idea: 2, others: [1], elements: [water, ditch, drain], fresh: counter() })
+  assert.equal(parted, 2)
+  const made = changes.filter((change) => change.is === 'made')
+  assert.deepEqual(made.map((change) => change.is === 'made' && change.state.kind), ['pond', 'ditch'])
+  assert.equal(made[1].is === 'made' && made[1].state.properties.from_id, made[0].id)
+  // The other idea's own drain leaves its copy of the pond.
+  const drained = changes.find((change) => change.id === drain.properties.id)
+  assert.deepEqual(drained?.is === 'edited' && drained.to, { 'properties.from_id': [made[0].id] })
+})
+
+test('what is on the ground, and what an idea has of its own, is left as it is', () => {
+  const [planted, own] = [plant(0, 0, 1, null, { planted_on: '2024-11-20' }), plant(9, 0, 1, 2)]
+  const changes: Change[] = [planted, own].map((feature) => edited(feature.properties.id, stateOf(feature), { ...stateOf(feature), notes: 'à tailler' })!)
+  assert.deepEqual(apart(changes, { idea: 2, others: [1], elements: [planted, own], fresh: counter() }), { changes, parted: 0 })
+})
+
+test('a new project belongs to the idea one draws in', () => {
+  const [tree, built] = [stateOf(plant(0, 0, 1)), stateOf(element('bench', 'structures', { type: 'Point', coordinates: spot(3, 3) }))]
+  const { changes } = apart([{ is: 'made', id: -1, state: tree }, { is: 'made', id: -2, state: built }], { idea: 2, others: [1], elements: [], fresh: counter() })
+  assert.deepEqual(changes.map((change) => change.is === 'made' && change.state.variant_id), [2, null])
+})
+
+test('a hedge carried across is made there once; carried again, it is there already', () => {
+  const hedge = line('hedge', 'structures', [[0, 0], [30, 0]], { planned: true, name: 'La bonne haie' }, 1)
+  const found = differences([hedge], [])
+  const { changes, count } = carried([hedge], 2, found, counter())
+  assert.equal(count, 1)
+  assert.ok(changes[0].is === 'made' && changes[0].state.variant_id === 2 && changes[0].making?.copyOf === hedge.properties.id)
+  const twin = { ...hedge, properties: { ...hedge.properties, id: 999, variant_id: 2 } } as MapFeature
+  assert.deepEqual(carried([hedge], 2, differences([hedge], [twin]), counter()), { changes: [], count: 0, already: 1 })
+})
+
+test('what the other idea had moved comes to this place instead of standing twice', () => {
+  const [here, there] = [pond(0, 0, { name: 'La mare', depth_m: 1.2 }, 1), pond(40, 0, { name: 'La mare', depth_m: 0.8 }, 2)]
+  const { changes } = carried([here], 2, differences([here], [there]), counter())
+  assert.equal(changes.length, 1)
+  assert.ok(changes[0].is === 'edited' && changes[0].id === there.properties.id)
+  assert.deepEqual(changes[0].is === 'edited' && [changes[0].to.geometry, changes[0].to['properties.depth_m'], 'variant_id' in changes[0].to], [[here.geometry], [1.2], false])
+})
+
+test('a pipe carried across starts from that idea\'s pond, and from nothing when it has none', () => {
+  const [here, there] = [pond(0, 0, { name: 'La mare' }, 1), pond(3, 0, { name: 'La mare' }, 2)]
+  const pipe = line('pipe', 'water', [[8, 3], [30, 3]], { planned: true, from_id: here.properties.id }, 1)
+  const with_ = carried([pipe], 2, differences([here, pipe], [there]), counter()).changes[0]
+  assert.equal(with_.is === 'made' && with_.state.properties.from_id, there.properties.id)
+  const without = carried([pipe], 2, differences([here, pipe], []), counter()).changes[0]
+  assert.equal(without.is === 'made' && 'from_id' in without.state.properties, false)
+  const both = carried([pipe, here], 2, differences([here, pipe], []), counter()).changes
+  assert.equal(both[1].is === 'made' && both[1].state.properties.from_id, both[0].id)
+})
+
+test('the twin of a thing is known from either side', () => {
+  const [a, b] = [plant(0, 0, 1, 1), plant(4, 0, 1, 2)]
+  const found = differences([a], [b])
+  assert.equal(twinOf(found, a.properties.id)?.twin.properties.id, b.properties.id)
+  assert.equal(twinOf(found, b.properties.id)?.twin.properties.id, a.properties.id)
+})

@@ -33,4 +33,6 @@ export type LandPage = {
   show: () => void
   /** While two ideas are seen side by side (relief/ideas): what a gesture changes of what they share, it changes in this idea only. */
   apart: { current: ((changes: Change[], fresh: () => number) => Change[]) | null }
+  /** While two ideas are seen side by side: what one holds goes into the other idea too, called `name`. */
+  across: { current: { name: string; trace: (ids: readonly number[]) => void } | null }
 }

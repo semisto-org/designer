@@ -514,7 +514,7 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
   const land = useMemo<LandPage | null>(() => (journal ? {
     userId, history: journal, keeper: landKeeper,
     known: (id) => known.current.find((f) => f.properties.id === id),
-    learnt: (came, removed) => learnt.current(came, removed), show: () => showKept.current(), apart: { current: null },
+    learnt: (came, removed) => learnt.current(came, removed), show: () => showKept.current(), apart: { current: null }, across: { current: null },
   } : null), [journal, userId])
   const news = useRef(new LiveQueue<MapFeature>())
   const inHand = () => !!studio.current?.holding() || !!hand.current?.holding() || !!controller.current?.waterKind || saving.current || heldScene.current != null

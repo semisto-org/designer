@@ -1,10 +1,11 @@
 import clsx from 'clsx'
-import { ArrowLeftRight, CopyPlus, FileText, Hourglass, Layers2, Trash2, X } from 'lucide-react'
+import { ArrowLeftRight, CopyPlus, FileText, Hourglass, Layers2, Stamp, Trash2, X } from 'lucide-react'
 import { useEffect, useImperativeHandle, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type Ref } from 'react'
 import { Button } from '@/components/ui/Button'
 import { IconButton } from '@/components/ui/IconButton'
 import { t } from '@/lib/i18n'
 import type { Keeper } from '@/relief/keep/keeper'
+import type { LandPage } from '@/relief/keep/land'
 import { capital } from '@/relief/keep/names'
 import { clearOf } from '@/relief/stroke/clear'
 import { askedAt } from '@/relief/stroke/Pinned'
@@ -29,6 +30,8 @@ type Props = {
   mapId: number
   hand: StrokeHand
   keeper: Keeper
+  /** The other idea, when two are seen side by side (relief/ideas). */
+  across: LandPage['across']
   today: number
   touch: boolean
   /** No ink in hand, no other tool: what one touches one takes. */
@@ -86,7 +89,7 @@ export default function Repair({ ref, hand, ...props }: Props) {
   return repair && <Held {...props} hand={hand} repair={repair} />
 }
 
-function Held({ mapId, hand, repair, keeper, touch, nameOf, onSheet, onPlants, onState }: Omit<Props, 'ref'> & { repair: RepairHand }) {
+function Held({ mapId, hand, repair, keeper, across, touch, nameOf, onSheet, onPlants, onState }: Omit<Props, 'ref'> & { repair: RepairHand }) {
   const state = useSyncExternalStore(repair.subscribe, repair.get)
   const { ids, alone, moving, circles, circling } = state
   const [choosing, setChoosing] = useState(false)
@@ -111,6 +114,7 @@ function Held({ mapId, hand, repair, keeper, touch, nameOf, onSheet, onPlants, o
         {alone && <RingButton icon={saved > 0 ? <FileText /> : <Hourglass />} label={t('relief_repair.ring.sheet')} title={saved > 0 ? undefined : t('relief_stroke.made.saving')} disabled={saved <= 0} onClick={() => { repair.letGo(); onSheet(saved) }} />}
         {swaps && <RingButton icon={<ArrowLeftRight />} label={t('relief_repair.ring.swap')} pressed={choosing} onClick={() => setChoosing((was) => !was)} />}
         <RingButton icon={<CopyPlus />} label={t('relief_repair.ring.copy')} onClick={() => repair.duplicate()} />
+        {across.current && <RingButton icon={<Stamp />} label={t('relief_ideas.across.ring')} title={t('relief_ideas.across.ring_title', { name: across.current.name })} onClick={() => across.current?.trace(ids.map((id) => keeper.idOf(id)))} />}
         <RingButton icon={<Trash2 />} label={t('relief_repair.ring.remove')} danger onClick={() => repair.remove()} />
       </Ring>
       <Beside key={key} hand={hand} repair={repair} follows={moving} className={choosing ? 'w-84' : 'w-max max-w-80'}>

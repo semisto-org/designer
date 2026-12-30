@@ -1,5 +1,6 @@
 import { X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Button } from '@/components/ui/Button'
 import { IconButton } from '@/components/ui/IconButton'
 import { confirmAction } from '@/components/ui/confirm'
 import { toast } from '@/components/ui/toast'
@@ -7,15 +8,29 @@ import { api } from '@/lib/api'
 import { t } from '@/lib/i18n'
 import { setVariants, showVariant, useShownVariant, useVariants } from '@/map/variants/store'
 import type { MapVariant } from '@/map/variants/variants'
+import type { OverlayFeature } from '@/relief/overlay'
 import { useBeside } from './beside.ts'
+import { carried } from './carry.ts'
+import { LessonNote, OutsideNote } from './Companion.tsx'
 import type { Day, Year } from './figures.ts'
 import { YEARS } from './figures.ts'
 import { HalfName } from './HalfName.tsx'
+import { Labels } from './Labels.tsx'
 import { Ledger, type From, type Needs } from './Ledger.tsx'
-import { pairPlaces, placesOf, type PlacePair } from './places.ts'
+import { lessons } from './lesson.ts'
+import type { Side } from './marks.ts'
+import { twinOf } from './pair.ts'
+import { isVegetables, pairPlaces, placesOf, type PlacePair } from './places.ts'
+import { namesOn, said } from './said.ts'
+import { Slip } from './Slip.tsx'
+import { TouchedCard } from './TouchedCard.tsx'
 import { across, type Half, type IdeasProps } from './types.ts'
+import { useApart } from './useApart.ts'
+import { useDiffer } from './useDiffer.ts'
 import { useFigures } from './useFigures.ts'
 import { useIdea } from './useIdea.ts'
+import { useMarks } from './useMarks.ts'
+import { useTouched } from './useTouched.ts'
 import { IdeasEye, standOf } from './view.ts'
 import './ideas.css'
 
@@ -28,8 +43,10 @@ type Props = IdeasProps & { half: Half; other: number | null; onOther: (id: numb
 type Answer = { variants: MapVariant[]; trashed?: number[] }
 
 export default function TwoIdeas(props: Props) {
-  const { map, controller, land, landOf, elements, growth, sun, walking, half, onHalf, other, onOther, onStart, starting, acts } = props
+  const { map, controller, land, landOf, elements, growth, sun, walking, half, onHalf, other, onOther, onStart, starting, growing, acts } = props
   const pane = useRef<HTMLDivElement>(null)
+  /** The half one works in: the page's own picture. */
+  const hold = useRef<HTMLElement | null>(null)
   const page = useRef<HTMLDivElement>(null)
   const variants = useVariants((s) => s.variants)
   const worked = useShownVariant()
@@ -47,6 +64,7 @@ export default function TwoIdeas(props: Props) {
   useEffect(() => {
     const root = page.current?.closest<HTMLElement>('[data-relief-page]')
     if (!root) return
+    hold.current = root.querySelector<HTMLElement>('.idea-worked')
     const own = new IdeasEye(() => controller.current, root)
     setEye(own)
     // Once the picture has its two halves.
@@ -105,6 +123,36 @@ export default function TwoIdeas(props: Props) {
     return () => { over = true; window.clearTimeout(timer) }
   }, [map.id, land, elements, variants])
 
+  // ---- What differs, drawn on the land and said in words.
+  const [clear, setClear] = useState(false)
+  const main = controller.current
+  const nameOf = useMemo(() => namesOn(map.id, growing), [map.id, growing])
+  const { differ, sides, count } = useDiffer(elements, half === 'first' ? [worked, beyond] : [beyond, worked])
+  const [mine, its] = [sides[half], sides[across(half)]]
+  useMarks(main, beside, standing, mine, clear)
+  useMarks(beside, main, standing, its, clear)
+
+  // ---- From one idea into the other.
+  const byId = useMemo(() => new Map(elements.map((feature) => [feature.properties.id, feature])), [elements])
+  function trace(ids: readonly number[], into: MapVariant | null) {
+    const keeper = land.keeper.current
+    const features = ids.flatMap((id) => byId.get(id) ?? [])
+    if (!keeper || !into || !features.length) return
+    const { changes } = carried(features, into.id, differ, () => keeper.fresh())
+    if (!changes.length) return void toast(t('relief_ideas.across.already', { name: into.name }))
+    const what = said(features.filter(({ properties: p }) => p.variant_id != null), nameOf)
+    keeper.do(t('relief_ideas.across.step', { what, name: into.name }), changes)
+    toast(t('relief_ideas.across.done', { what, name: into.name }), { tone: 'success' })
+  }
+  const [touched, setTouched] = useTouched(beside, pane, (id) => byId.get(id)?.properties.variant_id === beyond?.id)
+  const under = touched && byId.get(touched.id)
+  const twin = under && twinOf(differ, under.properties.id)
+
+  useApart(land, worked, variants, elements)
+  // Read by the ring around what one holds, as it is drawn.
+  land.across.current = worked && beyond ? { name: beyond.name, trace: (ids) => trace(ids, beyond) } : null
+  useEffect(() => () => { land.across.current = null }, [land])
+
   // ---- Which idea one draws in, which one is the plan.
   function drawThere() {
     if (!beyond || !worked) return
@@ -137,15 +185,34 @@ export default function TwoIdeas(props: Props) {
   }
 
   const away = variants.filter((idea) => idea.id !== worked?.id && idea.id !== beyond?.id)
-  const name = (idea: MapVariant | null, side: Half) => idea && (
+  const name = (idea: MapVariant | null, side: Half, words: Side) => idea && (
     <HalfName
       half={side} idea={idea} away={away} worked={idea.id === worked?.id} full={variants.length >= MOST}
       onWork={drawThere} onKeep={() => void keep(idea)} onRename={(value) => void change(String(idea.id), 'PATCH', { variant: { name: value } })}
       onTake={(id) => (idea.id === worked?.id ? showVariant(id) : onOther(id))} onAnother={onStart} onThrow={() => void throwAway(idea)}
-    />
+    >{clear && count > 0 && <Slip side={words} nameOf={nameOf} />}</HalfName>
   )
   const inOrder = <T,>(mine: T, its: T) => (half === 'first' ? [mine, its] : [its, mine]) as readonly [T, T]
   const need = (idea: MapVariant | null) => (idea ? needs[idea.id] ?? null : null)
+
+  // ---- What it means on this land, and what to go and see there.
+  const names = inOrder(worked?.name ?? '', beyond?.name ?? '')
+  const figures = inOrder(own, others)
+  const needed = inOrder(need(worked), need(beyond))
+  const ponds = inOrder(here, there).map(({ features }) => features.filter((feature) => feature.properties?.kind === 'pond')) as [OverlayFeature[], OverlayFeature[]]
+  /** How high something lies: the ground around it, not the bottom of what is dug there. */
+  const heightOf = (feature: OverlayFeature) => {
+    const rim = main?.outlinesOf(feature).flat() ?? []
+    return rim.length && main ? rim.reduce((sum, p) => sum + main.heightAt(p), 0) / rim.length : null
+  }
+  const highest = (all: OverlayFeature[]) => { const heights = all.map(heightOf).filter((one) => one != null); return heights.length ? Math.max(...heights) : null }
+  const garden = pairs.find((pair) => isVegetables(pair.name))?.[half]
+  const gardenLies = garden ? heightOf({ type: 'Feature', geometry: garden.geometry, properties: { id: garden.id } } as OverlayFeature) : null
+  const learnt = standing ? lessons({
+    same: count === 0, places: pairs, hours: [figures[0].hours, figures[1].hours], held: [figures[0].heldM3, figures[1].heldM3], before: [figures[0].beforeM3, figures[1].beforeM3],
+    ponds: [highest(ponds[0]), highest(ponds[1])], garden: garden?.name && gardenLies != null ? { name: garden.name, altitude: gardenLies } : null,
+    plants: [needed[0] && needed[0].plants + needed[0].hedge_plants, needed[1] && needed[1].plants + needed[1].hedge_plants],
+  }) : []
 
   return (
     <div ref={page} className="contents">
@@ -153,13 +220,30 @@ export default function TwoIdeas(props: Props) {
         <span className="idea-veil" role="status">{!standing && <span className="font-hand text-2xl text-prune-800">{t('relief_ideas.half.waiting')}</span>}</span>
       </div>
       <div className="idea-spine" aria-hidden />
-      {name(worked, half)}
-      {name(beyond, across(half))}
+      {clear && standing && <Labels controller={main} pane={hold} side={mine} nameOf={nameOf} />}
+      {clear && standing && <Labels controller={beside} pane={pane} side={its} nameOf={nameOf} />}
+      {name(worked, half, mine)}
+      {name(beyond, across(half), its)}
+      {standing && beyond && (count > 0
+        ? (
+          <Button variant="ghost" aria-pressed={clear} onClick={() => setClear(!clear)} className="idea-differ min-h-[44px] rounded-none! px-4! font-hand text-xl! font-bold! text-prune-900! hover:bg-paper!">
+            <span className={clear ? 'field-underline' : ''}>{t('relief_ideas.differ.button')}</span><span className="tabular-nums text-loam-600">{count}</span>
+          </Button>
+        )
+        : <p className="idea-differ flex min-h-[44px] items-center px-4 font-hand text-xl font-bold text-loam-700">{t('relief_ideas.differ.none')}</p>)}
+      {touched && under && worked && beyond && (
+        <TouchedCard
+          at={touched} name={nameOf(under)} beyond={beyond.name} worked={worked.name} onClose={() => setTouched(null)}
+          is={under.properties.variant_id == null || twin?.same ? 'shared' : twin ? 'otherwise' : 'only'} onTrace={() => { setTouched(null); trace([under.properties.id], worked) }}
+        />
+      )}
       <IconButton label={t('relief_ideas.close')} onClick={close} className="idea-close size-[44px]! bg-paper! shadow-lg ring-1 ring-loam-200"><X /></IconButton>
       <Ledger
-        names={inOrder(worked?.name ?? '', beyond?.name ?? '')} figures={inOrder(own, others)} needs={inOrder(need(worked), need(beyond))} places={pairs}
+        names={names} figures={figures} needs={needed} places={pairs}
         year={growth.target} onYear={growth.set} day={day} onDay={acts.noon} from={looking} onFrom={look} stand={stand?.from ?? null}
-        open={open} onOpen={setOpen} lesson={null} outside={null}
+        open={open} onOpen={setOpen}
+        lesson={<LessonNote lessons={learnt} names={names} />}
+        outside={<OutsideNote mapId={map.id} lesson={learnt[0] ?? null} names={names} about={{ pond: ponds.flat().map((pond) => Number((pond.properties as { id?: number } | null)?.id)) }} />}
       />
     </div>
   )

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { ChevronDown, PencilLine, Plus, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Field'
@@ -21,10 +21,12 @@ type Props = {
   onTake: (id: number) => void
   onAnother: () => void
   onThrow: () => void
+  /** What is only in this idea, when one asks. */
+  children?: ReactNode
 }
 
 /** The name of an idea on its half of the picture, on a strip of tape: which one the hand draws in, which one is the plan. */
-export function HalfName({ half, idea, away, worked, full, onWork, onKeep, onRename, onTake, onAnother, onThrow }: Props) {
+export function HalfName({ half, idea, away, worked, full, onWork, onKeep, onRename, onTake, onAnother, onThrow, children }: Props) {
   const [open, setOpen] = useState(false)
   const root = useRef<HTMLDivElement>(null)
   const [name, setName] = useState(idea.name)
@@ -62,6 +64,7 @@ export function HalfName({ half, idea, away, worked, full, onWork, onKeep, onRen
       {worked
         ? <p className="idea-says flex items-center gap-1 font-hand text-xl font-semibold leading-none text-prune-800"><PencilLine className="size-4" aria-hidden />{t('relief_ideas.half.here')}</p>
         : <Button onClick={onWork} className="mt-1.5 min-h-[44px] shadow-md"><PencilLine className="size-4" aria-hidden />{t('relief_ideas.half.draw_here')}</Button>}
+      {children}
       {open && (
         <div className="field-pop absolute left-0 top-13 z-30 w-72 rounded-2xl bg-paper p-2 text-sm shadow-xl ring-1 ring-loam-200">
           <form onSubmit={rename} className="flex gap-1.5 p-1.5">
