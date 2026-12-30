@@ -1,4 +1,4 @@
-import { t } from '@/lib/i18n'
+import { tf as t } from '@/lib/content'
 import { elementName } from '@/relief/keep/names'
 import type { GrowingPlantsData } from '@/relief/growth'
 import type { MapFeature } from '@/types'

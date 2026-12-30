@@ -109,7 +109,8 @@ nl:
       vegetables: "Groenten vragen zes uur zon per dag: het andere idee haalt dat niet meer."
       grows: "In jaar 5 is er bijna geen verschil: de schaduw komt met de bomen."
       falls: "De poel van « %{name} » ligt %{metres} m hoger dan « %{place} »: het water loopt er vanzelf naartoe. In « %{other} » moet je het omhoog brengen."
-      higher: "De poel van « %{name} » ligt %{metres} m hoger. Hoger geeft hij water zonder pomp; lager krijgt hij water van meer terrein."
+      higher: "De poel van « %{name} » ligt %{metres} m hoger: hij geeft zonder pomp water aan alles wat lager ligt."
+      reach: "Er loopt water van %{its} terrein naartoe. Naar de andere van %{other}."
       held: "« %{name} » houdt %{count} l meer vast van dezelfde bui: dat stroomt niet naar de buren."
       full: "Je poelen zijn al vol voor de bui: ze houden niets extra vast. De wadi's en de tanks houden de regen tegen."
       fewer:

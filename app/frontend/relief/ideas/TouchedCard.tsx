@@ -1,7 +1,7 @@
 import { Stamp, X } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { IconButton } from '@/components/ui/IconButton'
-import { t } from '@/lib/i18n'
+import { tf as t } from '@/lib/content'
 
 type Props = {
   at: { x: number; y: number }

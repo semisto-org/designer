@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { toast } from '@/components/ui/toast'
-import { t } from '@/lib/i18n'
+import { tf as t } from '@/lib/content'
 import type { MapVariant } from '@/map/variants/variants'
 import type { LandPage } from '@/relief/keep/land'
 import type { MapFeature } from '@/types'

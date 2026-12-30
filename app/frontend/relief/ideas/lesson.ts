@@ -20,17 +20,22 @@ export type Facts = {
   before: Two<number | null>
   /** Altitudes (m): the highest pond of each, and the vegetable garden. */
   ponds: Two<number | null>
+  /** The land (m²) whose water comes down to that pond. */
+  reach: Two<number | null>
   garden: { name: string; altitude: number } | null
   plants: Two<number | null>
 }
+
+/** The land (m²) that feeds the higher pond, and the other. */
+export type Reach = { its: number; other: number }
 
 export type Lesson =
   | { is: 'same' }
   /** `more`: the idea with more sun there. `grows`: nearly nothing of it shows at year 5. `short`: under six hours in the other. */
   | { is: 'sun'; more: Which; place: PlacePair; year: Year; day: Day; hours: number; grows: boolean; short: boolean }
   /** The water of one comes down to the garden by itself, the other's has to be carried up. */
-  | { is: 'falls'; idea: Which; metres: number; garden: string }
-  | { is: 'higher'; idea: Which; metres: number }
+  | { is: 'falls'; idea: Which; metres: number; garden: string; reach: Reach | null }
+  | { is: 'higher'; idea: Which; metres: number; reach: Reach | null }
   | { is: 'held'; more: Which; m3: number }
   /** Both keep as much, and their ponds were full before the storm. */
   | { is: 'full' }
@@ -71,11 +76,13 @@ function sun({ places, hours }: Facts): Lesson | null {
   return best
 }
 
-function height({ ponds: [a, b], garden }: Facts): Lesson | null {
+function height({ ponds: [a, b], garden, reach: fed }: Facts): Lesson | null {
   if (a == null || b == null || Math.abs(a - b) < RISE_M) return null
   const [idea, top, low] = a > b ? [0 as const, a, b] : [1 as const, b, a]
-  if (garden && top - garden.altitude >= RISE_M && low <= garden.altitude) return { is: 'falls', idea, metres: top - garden.altitude, garden: garden.name }
-  return { is: 'higher', idea, metres: top - low }
+  const [its, other] = [fed[idea], fed[1 - idea]]
+  const reach = its && other ? { its, other } : null
+  if (garden && top - garden.altitude >= RISE_M && low <= garden.altitude) return { is: 'falls', idea, metres: top - garden.altitude, garden: garden.name, reach }
+  return { is: 'higher', idea, metres: top - low, reach }
 }
 
 function water({ held: [a, b], before }: Facts): Lesson | null {

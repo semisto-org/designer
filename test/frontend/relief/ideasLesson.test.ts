@@ -13,7 +13,7 @@ const place = (name: string, only = false): PlacePair => {
 const day = (bed: number, terrace = 12) => ({ summer: { Potager: bed, 'La terrasse': terrace }, winter: { Potager: 5, 'La terrasse': 5 } })
 const facts = (more: Partial<Facts> = {}): Facts => ({
   same: false, places: [place('Potager'), place('La terrasse')], hours: [{ 5: day(10), 15: day(9), 30: day(8) }, { 5: day(10), 15: day(9), 30: day(8) }],
-  held: [20, 20], before: [0, 0], ponds: [null, null], garden: null, plants: [100, 100], ...more,
+  held: [20, 20], before: [0, 0], ponds: [null, null], reach: [null, null], garden: null, plants: [100, 100], ...more,
 })
 
 test('nothing said that was not counted, nor what makes no difference', () => {
@@ -36,8 +36,11 @@ test('the sun: the widest gap, at the year it shows, and what it means for veget
 
 test('the water: down to the garden by itself, or only higher; what is kept; ponds already full', () => {
   const garden = { name: 'Potager', altitude: 100 }
-  assert.deepEqual(lessons(facts({ ponds: [103, 98], garden })), [{ is: 'falls', idea: 0, metres: 3, garden: 'Potager' }])
-  assert.deepEqual(lessons(facts({ ponds: [96, 98.5], garden })), [{ is: 'higher', idea: 1, metres: 2.5 }])
+  assert.deepEqual(lessons(facts({ ponds: [103, 98], garden })), [{ is: 'falls', idea: 0, metres: 3, garden: 'Potager', reach: null }])
+  assert.deepEqual(lessons(facts({ ponds: [96, 98.5], garden })), [{ is: 'higher', idea: 1, metres: 2.5, reach: null }])
+  // The land that feeds each is said when both are known, the higher one first.
+  assert.deepEqual(lessons(facts({ ponds: [96, 98.5], reach: [4300, 1700], garden })), [{ is: 'higher', idea: 1, metres: 2.5, reach: { its: 1700, other: 4300 } }])
+  assert.deepEqual(lessons(facts({ ponds: [96, 98.5], reach: [4300, null], garden })), [{ is: 'higher', idea: 1, metres: 2.5, reach: null }])
   assert.deepEqual(lessons(facts({ ponds: [100, 100.4], garden })), [])
   assert.deepEqual(lessons(facts({ held: [20, 26] })), [{ is: 'held', more: 1, m3: 6 }])
   assert.deepEqual(lessons(facts({ before: [70, 40] })), [{ is: 'full' }])

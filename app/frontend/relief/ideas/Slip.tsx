@@ -1,4 +1,4 @@
-import { t } from '@/lib/i18n'
+import { tf as t } from '@/lib/content'
 import type { Side } from './marks.ts'
 import { said, type NameOf } from './said.ts'
 

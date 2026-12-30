@@ -109,7 +109,8 @@ fr:
       vegetables: "Des légumes demandent six heures de soleil par jour : l'autre idée n'y est plus."
       grows: "À l'an 5, presque rien ne les sépare : l'ombre vient avec les arbres."
       falls: "La mare de « %{name} » est %{metres} m plus haut que « %{place} » : son eau y descend toute seule. Dans « %{other} », il faudrait la monter."
-      higher: "La mare de « %{name} » est %{metres} m plus haut. Plus haut, elle arrose sans pompe ; plus bas, elle reçoit l'eau de plus de terrain."
+      higher: "La mare de « %{name} » est %{metres} m plus haut : elle arrose sans pompe tout ce qui est plus bas."
+      reach: "Il y descend l'eau de %{its} de terrain. Dans l'autre, celle de %{other}."
       held: "« %{name} » garde %{count} L de plus de la même averse : autant qui ne part pas chez le voisin."
       full: "Tes mares sont pleines avant l'averse : elles ne gardent rien de plus. Ce sont les baissières et les cuves qui retiennent la pluie."
       fewer:

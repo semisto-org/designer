@@ -2,25 +2,26 @@ import { useState } from 'react'
 import { Check, Footprints } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { toast } from '@/components/ui/toast'
-import { t } from '@/lib/i18n'
+import { tf as t } from '@/lib/content'
 import { addTask } from '@/relief/addTask'
 import { formatNumber } from '@/relief/format'
 import type { Lesson } from './lesson.ts'
-import { litres, placeSaid, sunSaid } from './say.ts'
+import { landSaid, litres, placeSaid, sunSaid } from './say.ts'
 
 type Names = readonly [string, string]
 
 /** One lesson, as the companion says it. */
 function lessonSaid(lesson: Lesson, names: Names): string {
   const metres = 'metres' in lesson ? formatNumber(Math.round(lesson.metres)) : ''
+  const fed = 'reach' in lesson && lesson.reach ? ` ${t('relief_ideas.lesson.reach', { its: landSaid(lesson.reach.its), other: landSaid(lesson.reach.other) })}` : ''
   switch (lesson.is) {
     case 'same': return t('relief_ideas.lesson.same')
     case 'sun': return [
       t(lesson.day === 'summer' ? 'relief_ideas.lesson.sun_june' : 'relief_ideas.lesson.sun_december', { name: names[lesson.more], place: placeSaid(lesson.place), year: lesson.year, hours: sunSaid(lesson.hours) }),
       lesson.short ? t('relief_ideas.lesson.vegetables') : lesson.grows ? t('relief_ideas.lesson.grows') : '',
     ].filter(Boolean).join(' ')
-    case 'falls': return t('relief_ideas.lesson.falls', { name: names[lesson.idea], other: names[1 - lesson.idea], metres, place: lesson.garden })
-    case 'higher': return t('relief_ideas.lesson.higher', { name: names[lesson.idea], metres })
+    case 'falls': return t('relief_ideas.lesson.falls', { name: names[lesson.idea], other: names[1 - lesson.idea], metres, place: lesson.garden }) + fed
+    case 'higher': return t('relief_ideas.lesson.higher', { name: names[lesson.idea], metres }) + fed
     case 'held': return t('relief_ideas.lesson.held', { name: names[lesson.more], count: formatNumber(litres(lesson.m3)) })
     case 'full': return t('relief_ideas.lesson.full')
     case 'fewer': return t('relief_ideas.lesson.fewer', { name: names[lesson.idea], count: lesson.plants })

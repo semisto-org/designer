@@ -5,7 +5,7 @@ import { IconButton } from '@/components/ui/IconButton'
 import { confirmAction } from '@/components/ui/confirm'
 import { toast } from '@/components/ui/toast'
 import { api } from '@/lib/api'
-import { t } from '@/lib/i18n'
+import { tf as t } from '@/lib/content'
 import { setVariants, showVariant, useShownVariant, useVariants } from '@/map/variants/store'
 import type { MapVariant } from '@/map/variants/variants'
 import type { OverlayFeature } from '@/relief/overlay'
@@ -30,6 +30,7 @@ import { useDiffer } from './useDiffer.ts'
 import { useFigures } from './useFigures.ts'
 import { useIdea } from './useIdea.ts'
 import { useMarks } from './useMarks.ts'
+import { useReach } from './useReach.ts'
 import { useTouched } from './useTouched.ts'
 import { IdeasEye, standOf } from './view.ts'
 import './ideas.css'
@@ -205,12 +206,17 @@ export default function TwoIdeas(props: Props) {
     const rim = main?.outlinesOf(feature).flat() ?? []
     return rim.length && main ? rim.reduce((sum, p) => sum + main.heightAt(p), 0) / rim.length : null
   }
-  const highest = (all: OverlayFeature[]) => { const heights = all.map(heightOf).filter((one) => one != null); return heights.length ? Math.max(...heights) : null }
+  const highest = (all: OverlayFeature[]) => all.reduce<{ pond: OverlayFeature; altitude: number } | null>((top, pond) => {
+    const altitude = heightOf(pond)
+    return altitude != null && (!top || altitude > top.altitude) ? { pond, altitude } : top
+  }, null)
+  const tops = [highest(ponds[0]), highest(ponds[1])] as const
+  const reach = [useReach(map.id, land, tops[0]?.pond as never ?? null), useReach(map.id, land, tops[1]?.pond as never ?? null)] as const
   const garden = pairs.find((pair) => isVegetables(pair.name))?.[half]
   const gardenLies = garden ? heightOf({ type: 'Feature', geometry: garden.geometry, properties: { id: garden.id } } as OverlayFeature) : null
   const learnt = standing ? lessons({
     same: count === 0, places: pairs, hours: [figures[0].hours, figures[1].hours], held: [figures[0].heldM3, figures[1].heldM3], before: [figures[0].beforeM3, figures[1].beforeM3],
-    ponds: [highest(ponds[0]), highest(ponds[1])], garden: garden?.name && gardenLies != null ? { name: garden.name, altitude: gardenLies } : null,
+    ponds: [tops[0]?.altitude ?? null, tops[1]?.altitude ?? null], reach, garden: garden?.name && gardenLies != null ? { name: garden.name, altitude: gardenLies } : null,
     plants: [needed[0] && needed[0].plants + needed[0].hedge_plants, needed[1] && needed[1].plants + needed[1].hedge_plants],
   }) : []
 

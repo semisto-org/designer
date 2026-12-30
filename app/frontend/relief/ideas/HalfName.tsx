@@ -3,7 +3,7 @@ import { ChevronDown, PencilLine, Plus, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Field'
 import { MenuItem } from '@/components/ui/MenuItem'
-import { t } from '@/lib/i18n'
+import { tf as t } from '@/lib/content'
 import type { MapVariant } from '@/map/variants/variants'
 import type { Half } from './types.ts'
 
