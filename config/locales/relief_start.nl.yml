@@ -199,6 +199,8 @@ nl:
       here: "ga hier kijken"
       keep: "Ik noteer het voor zaterdag"
       kept: "Genoteerd voor %{day}."
+      kept_undated: "Genoteerd."
+      done: "Gezien."
       open_day: "« Deze zaterdag » openen"
       task: "Gaan kijken: %{sight}, op %{paces} passen %{from}"
       not_kept: "De taak is niet genoteerd. Probeer opnieuw."

@@ -199,6 +199,8 @@ fr:
       here: "va voir ici"
       keep: "Je le note pour samedi"
       kept: "Noté pour %{day}."
+      kept_undated: "Noté."
+      done: "C'est vu."
       open_day: "Ouvrir « Ce samedi »"
       task: "Aller voir : %{sight}, à %{paces} pas %{from}"
       not_kept: "La tâche n'a pas été notée. Réessaie."

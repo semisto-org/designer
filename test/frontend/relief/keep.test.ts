@@ -288,6 +288,22 @@ test('what the land says by itself is no step: « Rétablir » stays, and every 
   assert.deepEqual(page.keeper.get().asked, [])
 })
 
+test('what the server made by itself is a step like any other: taken back, brought back, the same number', async () => {
+  const server = new Server()
+  const page = new Page(server, browser())
+  const id = server.put(state(4, { name: 'Le creux' }))
+  page.keeper.made('l’ajout de « Le creux »', server.feature(id))
+  assert.deepEqual([page.state(id).name, page.keeper.get().waiting, page.history.list.done.length], ['Le creux', 0, 1])
+  const before = server.content
+  await page.keeper.step('undo')
+  await page.quiet()
+  assert.deepEqual([server.list.length, page.shown.length], [0, 0])
+  await page.keeper.step('redo')
+  await page.quiet()
+  assert.equal(server.content, before)
+  page.keeper.dispose()
+})
+
 test('a step taken back before it left is never sent', async () => {
   const server = new Server()
   const id = server.put(state(1))

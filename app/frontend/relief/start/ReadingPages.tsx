@@ -1,11 +1,11 @@
 import { CalendarCheck, Loader2, Pause, Play, RotateCcw } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Button } from '@/components/ui/Button'
 import { toast } from '@/components/ui/toast'
 import { api } from '@/lib/api'
 import { t } from '@/lib/i18n'
 import { localeTag } from '@/lib/locale'
-import { addTask } from '../addTask.ts'
+import type { MapFeature } from '@/types'
 import { formatDepth, formatNumber, formatSurface, formatVolume } from '../format.ts'
 import { polygonMask, toGrid, toLngLat } from '../grid.ts'
 import { noonSun } from '../plantFit.ts'
@@ -93,6 +93,8 @@ export function StormPage(props: PageProps) {
   )
 }
 
+/** The visit as the map has it (FieldDay::FirstVisit). */
+type Visit = { taskId: number; noteId: number | null; dueOn: string | null; done: boolean }
 type Found = { sight: Sight; from: 'house' | 'tree' | 'middle'; paces: number; metres: number; towards: string }
 
 /** One thing the relief cannot know, to go and see with one's boots on. */
@@ -100,7 +102,6 @@ export function VisitPage(props: PageProps) {
   const { map, kit, controller, elements, look, landed, fine, onFirst, acts } = props
   const [found, setFound] = useState<Found | null>(null)
   const [busy, setBusy] = useState(false)
-  const [kept, setKept] = useState(false)
   const today = useMemo(() => new Date(), [])
   const saturday = saturdayOf(today)
 
@@ -132,15 +133,15 @@ export function VisitPage(props: PageProps) {
     // Read once a page and a relief: what one sets down meanwhile does not move the visit.
   }, [controller, kit, look, landed, onFirst]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const name = found ? t(`relief_start.visit.sights.${found.sight.is}`) : ''
-  // Its pin may be there from an earlier visit; noted is when a task waits for one.
-  const pinned = elements.find(({ properties: p }) => p.kind === 'note_point' && p.name === name)?.properties.id
-  const pin = useRef<number | null>(null)
+  // Noted once per map, whatever the tab or the language: the server says so.
+  const [visit, setVisit] = useState<Visit | null | undefined>(undefined)
   useEffect(() => {
-    if (kept || !pinned || pinned < 0) return
-    pin.current = pinned
-    void api<{ tasks: unknown[] }>(`/maps/${map.id}/tasks.json?feature_id=${pinned}`).then(({ tasks }) => { if (tasks.length) setKept(true) }).catch(() => {})
-  }, [map.id, pinned, kept])
+    let gone = false
+    void api<{ visit: Visit | null }>(`/maps/${map.id}/first_visit`).then((said) => said.visit, () => null).then((said) => { if (!gone) setVisit((now) => now ?? said) })
+    return () => { gone = true }
+  }, [map.id])
+  // Its pin taken back (« Annuler »), its task went with it; one whose pin is gone alone was done, or taken over.
+  const noted = visit && (visit.noteId == null || elements.some(({ properties: p }) => p.id === visit.noteId)) ? visit : null
 
   /** A pin on the land and a task for Saturday, tied to it: the phone leads there. */
   async function keep() {
@@ -148,23 +149,18 @@ export function VisitPage(props: PageProps) {
     const meta = controller.current?.strokeLand?.meta
     if (!found || !lent || !meta) return
     setBusy(true)
-    const { keeper } = lent
-    const { is } = found.sight
-    const notes = [why(found.sight), t(`relief_start.visit.${seasonOf(today.getMonth() + 1)}.${is}`), walk(found)].join('\n')
-    if (pin.current == null) {
-      pin.current = keeper.fresh()
-      keeper.do(t('undo.labels.create', { name }), [{ is: 'made', id: pin.current, state: {
-        geometry: { type: 'Point', coordinates: toLngLat(meta, found.sight.at) }, layer: 'notes', kind: 'note_point', name, notes, status: 'active', variant_id: null, style: {}, tags: [], properties: {},
-      } }])
-    }
+    const { is, at } = found.sight
+    const name = t(`relief_start.visit.sights.${is}`)
+    const [lng, lat] = toLngLat(meta, at)
     try {
-      await keeper.outbox.settled()
-      const at = keeper.idOf(pin.current)
-      await addTask(map.id, {
+      await lent.keeper.outbox.settled()
+      const said = await api<{ visit: Visit; feature: MapFeature | null }>(`/maps/${map.id}/first_visit`, { method: 'POST', body: { visit: {
+        lng, lat, name, due_on: saturday,
         title: t('relief_start.visit.task', { sight: name.toLowerCase(), paces: formatNumber(found.paces), from: t(`relief_start.visit.from_${found.from}`) }),
-        notes, due_on: saturday, ...(at > 0 ? { feature_ids: [at] } : {}),
-      })
-      setKept(true)
+        notes: [why(found.sight), t(`relief_start.visit.${seasonOf(today.getMonth() + 1)}.${is}`), walk(found)].join('\n'),
+      } } })
+      if (said.feature) lent.keeper.made(t('undo.labels.create', { name }), said.feature)
+      setVisit(said.visit)
     } catch {
       toast(t('relief_start.visit.not_kept'), { tone: 'error' })
     } finally {
@@ -178,17 +174,17 @@ export function VisitPage(props: PageProps) {
       <FineStrip fine={onFirst ? fine : { ...fine, is: 'none' }} cellM={null} className="mt-3" />
       {!found ? <Loader2 className="mt-5 size-6 animate-spin text-prune-700" aria-hidden /> : (
         <>
-          <Figure>{name}</Figure>
+          <Figure>{t(`relief_start.visit.sights.${found.sight.is}`)}</Figure>
           <Reads>{why(found.sight)}</Reads>
           <p className="mt-2 text-base font-semibold leading-snug text-loam-800">{walk(found)}</p>
           <Lesson>{t(`relief_start.visit.${seasonOf(today.getMonth() + 1)}.${found.sight.is}`)}</Lesson>
-          {kept ? (
+          {noted ? (
             <>
-              <p className="start-write mt-5 flex items-center gap-2 text-lg font-semibold text-leaf-800"><CalendarCheck className="size-5" aria-hidden />{t('relief_start.visit.kept', { day: new Date(`${saturday}T12:00`).toLocaleDateString(localeTag(), { weekday: 'long', day: 'numeric', month: 'long' }) })}</p>
+              <p className="start-write mt-5 flex items-center gap-2 text-lg font-semibold text-leaf-800"><CalendarCheck className="size-5" aria-hidden />{noted.done || !noted.dueOn ? t(noted.done ? 'relief_start.visit.done' : 'relief_start.visit.kept_undated') : t('relief_start.visit.kept', { day: new Date(`${noted.dueOn}T12:00`).toLocaleDateString(localeTag(), { weekday: 'long', day: 'numeric', month: 'long' }) })}</p>
               <Button size="lg" className="mt-3 w-full" onClick={acts.saturday}>{t('relief_start.visit.open_day')}</Button>
             </>
           ) : (
-            <Button size="lg" className="mt-5 w-full" disabled={busy} onClick={() => void keep()}>{busy ? <Loader2 className="size-5 animate-spin" aria-hidden /> : <CalendarCheck className="size-5" aria-hidden />}{t('relief_start.visit.keep')}</Button>
+            <Button size="lg" className="mt-5 w-full" disabled={busy || visit === undefined} onClick={() => void keep()}>{busy ? <Loader2 className="size-5 animate-spin" aria-hidden /> : <CalendarCheck className="size-5" aria-hidden />}{t('relief_start.visit.keep')}</Button>
           )}
         </>
       )}

@@ -2,7 +2,7 @@
 // history and goes to the map through the outbox. It shows at once, « Annuler »
 // takes it back whether the server has it or not, and both survive a reload.
 
-import { folded, met, renamed as renamedIn, straysOf, undone, type Change, type ElementState, type Strays } from '../../map/editor/steps.ts'
+import { folded, met, renamed as renamedIn, stateOf, straysOf, undone, type Change, type ElementState, type Strays } from '../../map/editor/steps.ts'
 import type { Direction, UndoEntry, UndoHistory } from '../../map/editor/history.ts'
 import type { MapFeature } from '@/types'
 import { Outbox, ownCopy, stepsOf, type Answer, type Came, type Clash, type Op, type Parcel } from './outbox.ts'
@@ -166,6 +166,12 @@ export class Keeper {
     }
     const token = crypto.randomUUID()
     this.outbox.add({ token, of: token, done: 'do', label, changes })
+  }
+
+  /** An element the server made by itself for a gesture of this page: a step like any other, on the map already. */
+  made(label: string, feature: MapFeature) {
+    this.page.learnt([feature], [])
+    this.history.record({ label, changes: [{ is: 'made', id: feature.properties.id, state: stateOf(feature) }], token: crypto.randomUUID(), undo: nothing, redo: nothing })
   }
 
   step(direction: Direction): Promise<UndoEntry | null> {

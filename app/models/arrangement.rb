@@ -84,7 +84,7 @@ class Arrangement
         when "create" then saved << (keys[change["key"].to_s] = create(change, keys))
         when "restore" then saved << restore(feature)
         when "trash"
-          Earthworks::RainCheck.withdraw!(feature, by: user)
+          TiedTasks.withdraw!(feature, by: user)
           feature.trash!(by: user)
           removed << feature.id
         end
@@ -131,7 +131,7 @@ class Arrangement
 
     def restore(feature)
       feature.restore!(by: user)
-      Earthworks::RainCheck.bring_back!(feature)
+      TiedTasks.bring_back!(feature)
       feature
     end
 
