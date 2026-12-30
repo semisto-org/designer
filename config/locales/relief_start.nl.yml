@@ -1,0 +1,8 @@
+# From the address to the land in relief, without the 2D map (relief/start), tried by admins.
+nl:
+  relief_start:
+    errors:
+      no_place: "Zeg eerst waar je terrein ligt: het eerste reliëf wordt rond het adres opgehaald."
+      has_relief: "Het fijne reliëf van je terrein is er al."
+      too_often: "Je hebt dit reliëf heel vaak gevraagd. Probeer het over een uur opnieuw."
+      provider: "De reliëfdienst heeft niet geantwoord. Dat ligt niet aan je terrein: probeer het zo dadelijk opnieuw."

@@ -1,0 +1,8 @@
+# From the address to the land in relief, without the 2D map (relief/start), tried by admins.
+fr:
+  relief_start:
+    errors:
+      no_place: "Dis d'abord où est ton terrain : le premier relief se relève autour de l'adresse."
+      has_relief: "Le relief fin de ton terrain est déjà là."
+      too_often: "Tu as demandé ce relief beaucoup de fois. Réessaie dans une heure."
+      provider: "Le service du relief n'a pas répondu. Ton terrain n'y est pour rien : réessaie dans un instant."

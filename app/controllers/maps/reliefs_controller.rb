@@ -35,7 +35,8 @@ module Maps
         canEdit: @map.editable_by?(Current.user),
         # The new way of drawing in 3D (relief/stroke), tried by admins who ask for it (`?hand=stroke`).
         strokeHand: Current.user&.admin? || false,
-        aerialViews: @map.aerial_views.ready.newest_first.map { _1.as_inertia(archive_url: archive_map_aerial_view_path(@map, _1)) }
+        aerialViews: @map.aerial_views.ready.newest_first.map { _1.as_inertia(archive_url: archive_map_aerial_view_path(@map, _1)) },
+        **start_props
       }
     end
 
@@ -142,6 +143,25 @@ module Maps
     end
 
     private
+      # From the address to the land in relief without leaving the 3D view
+      # (relief/start): given to those who may draw there with the new hand,
+      # and to no one else, not even an empty key.
+      def start_props
+        return {} unless Current.user&.admin? && @map.editable_by?(Current.user)
+
+        first = @map.first_terrain
+        parcels = Providers::Cadastre.for(@map.region)
+        { start: {
+          parcels: parcels.present?,
+          first: (first_relief_state unless @map.terrain&.ready?),
+          buildingsUrl: (buildings_map_first_relief_path(@map, v: first.version) if first&.ready? && Relief::BuildingsAround.available?(@map))
+        } }
+      end
+
+      def first_relief_state
+        Relief::FirstRelief.new(@map).as_json(file_url: ->(kind, terrain) { file_map_first_relief_path(@map, kind, v: terrain.version) })
+      end
+
       def soil_model
         settings = @map.effective_water_settings
         { soil: settings["soil"], uniformRate: settings["uniform_rate_mm_h"].to_f, storage: settings["storage_mm"].to_f,

@@ -87,6 +87,8 @@ module Relief
       )
       BuildingsWarmJob.perform_later(@owner) unless @territory
       MapFeature.regrade_map(@owner) unless @territory
+      # The quick relief the outline was drawn on has served.
+      @owner.first_terrain&.destroy unless @territory
       @terrain
     rescue Incomplete => e
       fail!(e.message, retriable: true)
