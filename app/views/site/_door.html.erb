@@ -1,0 +1,17 @@
+<%# The address field: it opens the visitor's own land without an account
+    (TrialsController). Without JavaScript the form goes to /essai, which
+    asks the same question. `formal`: the page says « vous » / « u ». %>
+<% tone = local_assigns[:formal] ? "_formal" : "" %>
+<% id = local_assigns.fetch(:id, "door") %>
+<form class="door" id="<%= id %>" action="/essai" method="get" data-door
+  data-searching="<%= typo t("marketing.door.searching") %>" data-starting="<%= typo t("marketing.door.starting") %>"
+  data-choose="<%= typo t("marketing.door.choose") %>" data-none="<%= typo t("marketing.door.none#{tone}") %>" data-error="<%= typo t("marketing.door.error#{tone}") %>">
+  <label for="<%= id %>-q"><%= typo t("marketing.door.label#{tone}") %></label>
+  <div class="door-row">
+    <input id="<%= id %>-q" name="q" type="search" autocomplete="street-address" enterkeyhint="search" required minlength="3" placeholder="<%= typo t("marketing.door.placeholder") %>">
+    <button class="btn" type="submit"><%= t("marketing.door.submit#{tone}") %></button>
+  </div>
+  <button class="locate" type="button" data-locate hidden data-locating="<%= typo t("marketing.door.locating") %>" data-located="<%= t("marketing.door.located") %>" data-denied="<%= typo t("marketing.door.denied#{tone}") %>"><%= t("marketing.door.locate") %></button>
+  <div class="door-out" role="status" aria-live="polite"></div>
+  <p class="door-note"><%= typo t("marketing.door.note#{tone}") %></p>
+</form>

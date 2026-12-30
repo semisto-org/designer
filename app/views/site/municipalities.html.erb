@@ -1,0 +1,77 @@
+<div class="wrap town-head">
+  <h1><%= site_title("municipalities.head.title") %></h1>
+  <div>
+    <p class="lead"><%= site_copy("municipalities.head.lead") %></p>
+    <%= render "site/door", formal: true %>
+    <p class="call"><%= site_copy("municipalities.head.call") %></p>
+  </div>
+  <figure>
+    <%= site_picture "tourinnes-site", alt: t("marketing.municipalities.head.alt"), sizes: "(min-width: 1240px) 1200px, 100vw", eager: true %>
+    <figcaption><%= site_copy("municipalities.head.caption") %></figcaption>
+  </figure>
+</div>
+
+<section class="wrap band pair" aria-labelledby="case-title">
+  <div>
+    <h2 id="case-title"><%= site_title("municipalities.case.title") %></h2>
+    <p><%= site_copy("municipalities.case.body") %></p>
+    <p><%= site_copy("municipalities.case.body_2") %></p>
+    <dl class="facts">
+      <% site_list("municipalities.case.facts").each do |fact| %><div><dt><%= fact[:figure] %></dt><dd><%= typo fact[:label] %></dd></div><% end %>
+    </dl>
+    <p class="more"><%= site_copy("municipalities.case.link") %></p>
+    <p><%= site_copy("municipalities.case.others") %></p>
+  </div>
+  <figure>
+    <%= site_picture "tourinnes-planting", alt: t("marketing.municipalities.case.photo_alt"), sizes: "(min-width: 1000px) 45vw, 100vw" %>
+    <figcaption><%= site_copy("municipalities.case.photo") %></figcaption>
+  </figure>
+</section>
+
+<section class="band sand" aria-labelledby="public-title">
+  <div class="wrap split">
+    <h2 id="public-title"><%= site_title("municipalities.public.title") %></h2>
+    <p class="text"><%= site_copy("municipalities.public.body") %></p>
+  </div>
+  <figure class="wrap screen">
+    <%= site_picture "ui-year-15", alt: t("marketing.home.after.garden_alt"), sizes: "(min-width: 1240px) 1200px, 100vw" %>
+    <figcaption><%= site_copy("municipalities.public.caption") %></figcaption>
+  </figure>
+</section>
+
+<section class="wrap band split" aria-labelledby="steps-title">
+  <h2 id="steps-title"><%= site_title("municipalities.steps.title") %></h2>
+  <%= render "site/facts", items: site_list("municipalities.steps.rows") %>
+</section>
+
+<section class="band sand" id="dossier" aria-labelledby="file-title">
+  <div class="wrap">
+    <div class="split">
+      <h2 id="file-title"><%= site_title("municipalities.file.title") %></h2>
+      <p class="text"><%= site_copy("municipalities.file.intro") %></p>
+    </div>
+    <%= render "site/facts", items: site_list("municipalities.file.items"), two: true %>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="territory-title">
+  <figure class="bleed">
+    <%= site_picture "territory-steenkerque", alt: t("marketing.municipalities.territory.alt"), sizes: "100vw" %>
+    <figcaption class="wrap"><%= site_copy("municipalities.territory.caption") %></figcaption>
+  </figure>
+  <div class="wrap split">
+    <h2 id="territory-title"><%= site_title("municipalities.territory.title") %></h2>
+    <div class="text">
+      <p><%= site_copy("municipalities.territory.body") %></p>
+      <p><%= site_copy("municipalities.territory.body_2") %></p>
+      <p class="more"><%= site_copy("municipalities.territory.body_3") %></p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap band split" aria-labelledby="faq-title">
+  <h2 id="faq-title"><%= site_title("municipalities.faq.title") %></h2>
+  <%= render "site/faq", items: site_list("municipalities.faq.items") %>
+</section>
+
+<%= render "site/final", scope: "municipalities.final", formal: true %>

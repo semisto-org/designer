@@ -1,0 +1,67 @@
+<div class="wrap head">
+  <h1><%= site_title("pricing.head.title") %></h1>
+  <p class="lead"><%= site_copy("pricing.head.lead") %></p>
+</div>
+
+<div class="wrap">
+  <div class="plans">
+    <% { free: typo("0 €"), yearly: site_vars[:yearly], atelier: site_vars[:atelier], bureau: site_vars[:bureau] }.each do |key, price| %>
+      <% copy = t("marketing.pricing.plans.#{key}", deep_interpolation: true, **site_vars) %>
+      <section class="plan-<%= key %>" aria-labelledby="plan-<%= key %>">
+        <h2 id="plan-<%= key %>"><%= copy[:name] %></h2>
+        <p class="for"><%= typo copy[:for] %></p>
+        <p class="amount"><b><%= typo price %></b> <span><%= typo copy[:unit] %></span></p>
+        <p class="extra"><%= typo copy[:extra] %></p>
+        <p class="places"><%= typo copy[:places] %></p>
+        <ul><% copy[:lines].each do |line| %><li><%= typo line %></li><% end %></ul>
+        <p class="plan-act">
+          <a class="btn<%= " quiet" unless key == :free %>" href="<%= key == :free ? "#{site_path(:home)}#door" : "/billing?plan=#{key}#{"&interval=month" if copy[:cta_year]}" %>"><%= copy[:cta] %></a>
+          <% if copy[:account] %><a href="/session/new"><%= typo copy[:account] %></a><% end %>
+          <% if copy[:cta_year] %><a href="/billing?plan=<%= key %>&amp;interval=year"><%= typo copy[:cta_year] %><span class="sr"> (<%= copy[:name] %>)</span></a><% end %>
+        </p>
+      </section>
+    <% end %>
+  </div>
+  <% if launch_offer %><p class="launch"><%= site_copy("pricing.launch") %></p><% end %>
+</div>
+
+<section class="wrap band split" aria-labelledby="which-title">
+  <h2 id="which-title"><%= site_title("pricing.which.title") %></h2>
+  <%= render "site/facts", items: site_list("pricing.which.items") %>
+</section>
+
+<section class="band sand" id="facture" aria-labelledby="invoice-title">
+  <div class="wrap split">
+    <h2 id="invoice-title"><%= site_title("pricing.invoice.title") %></h2>
+    <div class="text">
+      <p><%= site_copy("pricing.invoice.body") %></p>
+      <p class="more"><%= site_copy("pricing.invoice.link") %></p>
+      <h3><%= site_copy("pricing.drone.title") %></h3>
+      <p><%= site_copy("pricing.drone.body") %></p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap band" aria-labelledby="table-title">
+  <h2 id="table-title"><%= site_title("pricing.compare.title") %></h2>
+  <% columns = t("site.pricing.compare.columns") %>
+  <% words = { "yes" => t("marketing.pricing.compare.yes"), "no" => t("marketing.pricing.compare.no") } %>
+  <table class="lines">
+    <thead><tr><td></td><% columns.slice(:free, :yearly, :atelier, :bureau).each_value do |name| %><th scope="col"><%= name %></th><% end %></tr></thead>
+    <tbody>
+      <% Array(t("site.pricing.compare.rows", deep_interpolation: true, **site_vars)).each do |row| %>
+        <tr>
+          <th scope="row"><%= typo row[:label] %></th>
+          <% row[:values].each do |value| %><td class="<%= value if words.key?(value) %>"><%= words.fetch(value) { typo(value) } %></td><% end %>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</section>
+
+<section class="wrap band split" aria-labelledby="faq-title">
+  <h2 id="faq-title"><%= site_title("pricing.faq.title") %></h2>
+  <%= render "site/faq", items: faq %>
+</section>
+
+<%= render "site/final", scope: "pricing.final" %>

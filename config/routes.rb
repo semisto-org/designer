@@ -364,6 +364,10 @@ Rails.application.routes.draw do
     end
   end
   get "fonctionnalites", to: "pages#features", as: :features_page
+  get "farms", to: "pages#farms", as: :farms_page
+  get "professionals", to: "pages#professionals", as: :professionals_page
+  get "municipalities", to: "pages#municipalities", as: :municipalities_page
+  get "about", to: "pages#about", as: :about_page
   get "tarifs", to: "pages#pricing", as: :pricing
   get "carnets-ouverts", to: "pages#gallery", as: :gallery_page
   get "mission-drone", to: "pages#drone", as: :drone_mission_page

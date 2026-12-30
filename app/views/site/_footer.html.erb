@@ -1,0 +1,29 @@
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-about">
+      <a class="home" href="<%= site_path(:home) %>" aria-label="Semisto Terranova"><%= render "site/wordmark" %></a>
+      <p><%= site_copy("footer.about") %></p>
+      <p class="lang">
+        <% site_language_links.each do |locale, href| %>
+          <% if locale == I18n.locale %><span aria-current="true"><%= t("languages.names.#{locale}") %></span>
+          <% else %><a href="<%= href %>" hreflang="<%= locale %>-BE" lang="<%= locale %>"><%= t("languages.names.#{locale}") %></a><% end %>
+        <% end %>
+      </p>
+    </div>
+    <% {
+      design: [ [ :features, "nav.features" ], [ :farms, "footer.farms" ], [ :professionals, "footer.professionals" ], [ :municipalities, "footer.municipalities" ], [ :pricing, "nav.pricing" ], [ :drone, "footer.drone" ] ],
+      know: [ [ "/help", "nav.help" ], [ :plants, "footer.plants" ], [ :gallery, "footer.gallery" ], [ :open_source, "footer.open_source" ], [ :ecoconception, "footer.ecoconception" ] ],
+      semisto: [ [ :about, "footer.about_link" ], [ "https://www.semisto.org", "semisto.org" ], [ :privacy, "footer.privacy" ], [ :terms, "footer.terms" ] ]
+    }.each do |group, links| %>
+      <nav aria-label="<%= t("marketing.footer.#{group}") %>">
+        <h2><%= t("marketing.footer.#{group}") %></h2>
+        <ul>
+          <% links.each do |target, label| %>
+            <li><a href="<%= target.is_a?(Symbol) ? site_path(target) : target %>"><%= label.include?(".org") ? label : t("marketing.#{label}") %></a></li>
+          <% end %>
+        </ul>
+      </nav>
+    <% end %>
+    <p class="foot-legal"><%= typo(t("marketing.footer.address")) %>. <a href="mailto:<%= Billing.contact_email %>"><%= Billing.contact_email %></a><br><%= typo(t("marketing.footer.photos")) %></p>
+  </div>
+</footer>

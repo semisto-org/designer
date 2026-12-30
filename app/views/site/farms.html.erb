@@ -1,0 +1,107 @@
+<div class="wrap split head">
+  <h1><%= site_title("farms.head.title") %></h1>
+  <div>
+    <p class="lead"><%= site_copy("farms.head.lead") %></p>
+    <%= render "site/door", formal: true %>
+  </div>
+</div>
+<figure class="wrap">
+  <%= render "site/field" %>
+  <figcaption><%= site_copy("farms.head.caption") %></figcaption>
+</figure>
+
+<section class="wrap band" aria-labelledby="lines-title">
+  <div class="split">
+    <h2 id="lines-title"><%= site_title("farms.lines.title") %></h2>
+    <div>
+      <p><%= site_copy("farms.lines.body") %></p>
+      <dl class="facts">
+        <% site_list("farms.lines.facts").each do |fact| %><div><dt><%= typo fact[:figure] %></dt><dd><%= typo fact[:label] %></dd></div><% end %>
+      </dl>
+      <p><%= site_copy("farms.lines.body_2") %></p>
+    </div>
+  </div>
+  <figure class="alleys">
+    <%= render "site/alleys" %>
+    <figcaption><%= site_copy("farms.lines.caption") %></figcaption>
+  </figure>
+  <p class="aside"><%= site_copy("farms.lines.limit") %></p>
+</section>
+
+<section class="band sand" aria-labelledby="why-title">
+  <div class="wrap">
+    <h2 id="why-title"><%= site_title("farms.why.title") %></h2>
+    <% site_list("farms.why.items").each do |item| %>
+      <div class="clue">
+        <figure><%= site_picture item[:picture], alt: item[:alt], sizes: "(min-width: 1000px) 50vw, 92vw" %></figure>
+        <div><h3><%= typo item[:title] %></h3><p><%= typo item[:body] %></p></div>
+      </div>
+    <% end %>
+    <p class="aside"><%= site_copy("farms.why.frost") %></p>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="case-title">
+  <div class="wrap case">
+    <div class="case-text">
+      <h2 id="case-title"><%= site_title("farms.case.title") %></h2>
+      <p><%= site_copy("farms.case.body") %></p>
+      <p><%= site_copy("farms.case.body_2") %></p>
+      <h3><%= site_copy("farms.case.delivered") %></h3>
+      <ul><% site_list("farms.case.items").each do |item| %><li><%= typo item %></li><% end %></ul>
+      <p class="more"><%= site_copy("farms.case.link") %></p>
+    </div>
+    <figure class="case-photo">
+      <%= site_picture "hulplanche", alt: t("marketing.farms.case.photo_alt"), sizes: "(min-width: 1000px) 40vw, 100vw" %>
+      <figcaption><%= site_copy("farms.case.photo") %></figcaption>
+    </figure>
+    <figure class="case-sheet">
+      <%= site_picture "hulplanche-sheet", alt: t("marketing.farms.case.sheet_alt"), sizes: "(min-width: 1000px) 34vw, 100vw" %>
+      <figcaption><%= site_copy("farms.case.sheet") %></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="wrap band" aria-labelledby="money-title">
+  <div class="split">
+    <h2 id="money-title"><%= site_title("farms.money.title") %></h2>
+    <p class="text"><%= site_copy("farms.money.body") %></p>
+  </div>
+  <%= render "site/table", head: site_list("farms.money.head"), rows: site_list("farms.money.rows") %>
+  <p class="after-table"><%= site_copy("farms.money.example") %></p>
+  <p class="credit"><%= site_copy("farms.money.notes") %></p>
+  <div class="aside">
+    <h3><%= site_copy("farms.money.table_title") %></h3>
+    <p><%= site_copy("farms.money.table_body") %></p>
+  </div>
+</section>
+
+<section class="wrap band split" aria-labelledby="size-title">
+  <div>
+    <h2 id="size-title"><%= site_title("farms.size.title") %></h2>
+    <p><%= site_copy("farms.size.body") %></p>
+    <%= render "site/scale" %>
+  </div>
+  <%= render "site/facts", items: site_list("farms.size.items") %>
+</section>
+
+<section class="wrap band split" aria-labelledby="start-title">
+  <div>
+    <h2 id="start-title"><%= site_title("farms.start.title") %></h2>
+    <p class="more"><%= site_copy("farms.start.link") %></p>
+  </div>
+  <table class="price-list wide">
+    <tbody>
+      <% site_list("farms.start.rows").each do |row| %>
+        <tr><th scope="row"><%= typo row[:title] %></th><td><%= typo row[:body] %></td><td class="price"><b><%= typo row[:price] %></b></td></tr>
+      <% end %>
+    </tbody>
+  </table>
+</section>
+
+<section class="wrap band split" aria-labelledby="faq-title">
+  <h2 id="faq-title"><%= site_title("farms.faq.title") %></h2>
+  <%= render "site/faq", items: site_list("farms.faq.items") %>
+</section>
+
+<%= render "site/final", scope: "farms.final", formal: true %>

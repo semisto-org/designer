@@ -1,0 +1,43 @@
+# Sizes of app/frontend/images/site, written by script/site_pictures.mjs.
+bioul-level: { 480: 409, 860: 733 }
+bioul-pond: { 480: 386, 860: 691 }
+bioul-swales: { 480: 321, 860: 576 }
+bioul-trench: { 480: 318, 860: 569 }
+bioul-worm: { 480: 407, 800: 679 }
+farm-bare: { 640: 360, 1200: 675 }
+farm-contours: { 640: 360, 1200: 675 }
+farm-year-15: { 640: 360, 1200: 675 }
+four-sources: { 640: 360, 960: 540, 1600: 900 }
+hulplanche: { 560: 420, 1000: 750 }
+hulplanche-sheet: { 560: 681, 900: 1094 }
+offer-price: { 560: 612, 900: 983 }
+plan-a3: { 760: 537, 1440: 1018 }
+plan-list: { 700: 242, 1200: 415 }
+territory-steenkerque: { 760: 459, 1440: 870 }
+tourinnes-after: { 640: 480, 1200: 900 }
+tourinnes-before: { 640: 480, 1200: 900 }
+tourinnes-planting: { 480: 363, 900: 681 }
+tourinnes-site: { 420: 339, 680: 549, 1200: 969 }
+tourinnes-team: { 480: 424, 900: 795 }
+tourinnes-year-1: { 680: 380, 1200: 671 }
+tourinnes-year-15: { 680: 380, 1200: 671 }
+tourinnes-year-30: { 680: 380, 1200: 671 }
+tourinnes-year-5: { 680: 380, 1200: 671 }
+ui-address: { 760: 495, 1200: 781 }
+ui-address-panel: { 390: 815 }
+ui-catchment: { 560: 540, 880: 848 }
+ui-climate: { 420: 700, 600: 1000 }
+ui-harvest: { 420: 700, 600: 1000 }
+ui-layers: { 420: 700, 600: 1000 }
+ui-offer: { 700: 468, 1200: 803 }
+ui-offer-total: { 464: 606 }
+ui-parallels: { 560: 521, 912: 848 }
+ui-phone-3d: { 420: 775, 680: 1255 }
+ui-rain: { 760: 475, 1440: 900 }
+ui-shade: { 700: 438, 1200: 750 }
+ui-storm: { 760: 475, 1440: 900 }
+ui-sun: { 420: 700, 600: 1000 }
+ui-tourinnes-3d: { 760: 475, 1440: 900 }
+ui-wind: { 420: 891, 542: 1150 }
+ui-year-15: { 760: 420, 1440: 796 }
+waterloo-planting: { 480: 360, 860: 645 }

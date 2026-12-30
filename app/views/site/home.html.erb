@@ -1,0 +1,129 @@
+<section class="hero wrap">
+  <div class="hero-text">
+    <h1><%= site_title("home.hero.title") %></h1>
+    <p class="lead"><%= site_copy("home.hero.lead") %></p>
+    <%= render "site/door" %>
+  </div>
+  <figure class="hero-block">
+    <div class="block" data-loop="<%= vite_asset_path("images/site/four-sources-clouds.webm") %> <%= vite_asset_path("images/site/four-sources-clouds.mp4") %>">
+      <%= site_picture "four-sources", alt: t("marketing.home.hero.alt"), sizes: "(min-width: 1000px) 62vw, 100vw", eager: true %>
+    </div>
+    <figcaption><%= site_copy("home.hero.caption") %></figcaption>
+  </figure>
+</section>
+
+<section class="wrap band after" aria-labelledby="after-title">
+  <h2 id="after-title"><%= site_title("home.after.title") %></h2>
+  <figure class="after-address">
+    <%= site_picture "ui-address", alt: t("marketing.home.after.address_alt"), sizes: "(min-width: 1000px) 60vw, 92vw", class: "wide" %>
+    <%= site_picture "ui-address-panel", alt: t("marketing.home.after.address_alt"), sizes: "92vw", class: "phone" %>
+    <figcaption><%= site_copy("home.after.address") %></figcaption>
+  </figure>
+  <figure class="after-garden">
+    <%= site_picture "ui-year-15", alt: t("marketing.home.after.garden_alt"), sizes: "(min-width: 1000px) 66vw, 92vw" %>
+    <figcaption><%= site_copy("home.after.garden") %></figcaption>
+  </figure>
+  <figure class="after-phone">
+    <%= site_picture "ui-phone-3d", alt: t("marketing.home.after.phone_alt"), sizes: "(min-width: 1000px) 22vw, 60vw" %>
+    <figcaption><%= site_copy("home.after.phone") %></figcaption>
+  </figure>
+</section>
+
+<section class="band sand" aria-labelledby="compare-title">
+  <div class="wrap split">
+    <h2 id="compare-title"><%= site_title("home.compare.title") %></h2>
+    <div class="text">
+      <p><%= site_copy("home.compare.body") %></p>
+      <p><%= site_copy("home.compare.body_2") %></p>
+    </div>
+  </div>
+  <figure class="wrap">
+    <%= render "site/compare" %>
+    <figcaption><%= site_copy("home.compare.credit") %></figcaption>
+  </figure>
+</section>
+
+<section class="wrap band" aria-labelledby="calendar-title">
+  <%= render "site/calendar" %>
+</section>
+
+<section class="band sand" aria-labelledby="water-title">
+  <div class="wrap water">
+    <div class="water-text">
+      <h2 id="water-title"><%= site_title("home.water.title") %></h2>
+      <p><%= site_copy("home.water.body") %></p>
+      <p><%= site_copy("home.water.body_2") %></p>
+      <p class="credit"><%= site_copy("home.water.credit") %></p>
+    </div>
+    <% { level: "bioul-level", swales: "bioul-swales", pond: "bioul-pond" }.each do |key, picture| %>
+      <figure class="water-<%= key %>">
+        <%= site_picture picture, alt: t("marketing.home.water.#{key}_alt"), sizes: "(min-width: 1000px) 40vw, 100vw" %>
+        <figcaption><%= site_copy("home.water.#{key}") %></figcaption>
+      </figure>
+    <% end %>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="farm-title">
+  <div class="wrap split">
+    <h2 id="farm-title"><%= site_title("home.farm.title") %></h2>
+    <div class="text"><p><%= site_copy("home.farm.body") %></p></div>
+  </div>
+  <div class="wrap"><%= render "site/pasture" %></div>
+  <p class="wrap more under"><%= site_copy("home.farm.link") %></p>
+</section>
+
+<section class="band who" aria-labelledby="who-title">
+  <div class="wrap">
+    <figure>
+      <%= site_picture "waterloo-planting", alt: t("marketing.home.who.alt"), sizes: "(min-width: 1000px) 45vw, 100vw" %>
+      <figcaption><%= site_copy("home.who.photo") %></figcaption>
+    </figure>
+    <div>
+      <h2 id="who-title"><%= site_title("home.who.title") %></h2>
+      <p><%= site_copy("home.who.body") %></p>
+      <p><%= site_copy("home.who.body_2") %></p>
+      <dl class="facts">
+        <% site_list("home.who.facts").each do |fact| %>
+          <div><dt><%= fact[:figure] %></dt><dd><%= typo fact[:label] %></dd></div>
+        <% end %>
+      </dl>
+      <p class="credit"><%= site_copy("home.who.source") %></p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap band split" aria-labelledby="limits-title">
+  <h2 id="limits-title"><%= site_title("home.limits.title") %></h2>
+  <dl class="limits">
+    <% site_list("home.limits.items").each do |item| %>
+      <div><dt><%= typo item[:title] %></dt><dd><%= site_text item[:body] %></dd></div>
+    <% end %>
+  </dl>
+</section>
+
+<section class="wrap band split" aria-labelledby="prices-title">
+  <div>
+    <h2 id="prices-title"><%= site_title("home.prices.title") %></h2>
+    <p><%= site_copy("home.prices.body") %></p>
+    <p class="more"><%= site_copy("home.prices.link") %></p>
+  </div>
+  <table class="price-list">
+    <tbody>
+      <% [ [ :free, typo("0 €"), nil ], [ :yearly, site_vars[:yearly], "yearly_unit" ], [ :atelier, site_vars[:atelier], "monthly" ], [ :bureau, site_vars[:bureau], "monthly" ] ].each do |plan, price, unit| %>
+        <tr>
+          <th scope="row"><%= t("marketing.home.prices.#{plan}") %></th>
+          <td><%= site_copy("home.prices.#{plan}_what") %></td>
+          <td class="price"><b><%= typo price %></b><% if unit %> <%= t("marketing.home.prices.#{unit}") %><% end %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</section>
+
+<section class="wrap band split" aria-labelledby="faq-title">
+  <h2 id="faq-title"><%= site_title("home.faq.title") %></h2>
+  <%= render "site/faq", items: site_list("home.faq.items") %>
+</section>
+
+<%= render "site/final", scope: "home.final" %>

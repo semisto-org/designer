@@ -1,0 +1,9 @@
+<section class="final" aria-labelledby="final-title">
+  <div class="wrap">
+    <div>
+      <h2 id="final-title"><%= site_title("#{scope}.title") %></h2>
+      <p><%= site_copy("#{scope}.body") %></p>
+      <%= render "site/door", id: "door-end", formal: local_assigns[:formal] %>
+    </div>
+  </div>
+</section>

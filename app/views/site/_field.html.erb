@@ -1,0 +1,17 @@
+<%# Ten hectares with rows of trees, drawn to scale (one unit per metre): a
+    24 m sprayer, 2 m tree strips, so a row every 26 m, a tree every 8 m,
+    walnuts at fifteen years (8.3 m crown, GrowthModel). %>
+<% rows = (0...17).map { 25 + _1 * 26 } %>
+<svg class="field" viewBox="-20 -30 500 274" role="img" aria-label="<%= typo t("marketing.farms.head.alt") %>">
+  <path class="crop" d="M0 0h466v214H0z"/>
+  <% 18.times do |i| %><path class="tram" d="M<%= 12 + i * 26 - 1 %> 0v214m2 0V0"/><% end %>
+  <% rows.each do |x| %><path class="strip" d="M<%= x - 1 %> 24h2v166h-2z"/><path class="trees" d="M<%= x %> 27v160.1"/><% end %>
+  <path class="edge" d="M0 0h466v214H0z"/>
+  <g class="dims">
+    <path d="M0 -8h466M0 -12v8M466 -12v8"/><text x="233" y="-13" text-anchor="middle"><%= typo t("marketing.farms.head.field") %></text>
+    <path d="M-8 0v214M-12 0h8M-12 214h8"/><text transform="translate(-13 107) rotate(-90)" text-anchor="middle"><%= typo t("marketing.farms.head.depth") %></text>
+    <g class="fine"><path d="M26 222h24M26 218v8M50 218v8"/><text x="26" y="238"><%= typo t("marketing.farms.head.crop") %></text>
+    <path d="M154 222h2M154 218v8M156 218v8"/><text x="155" y="238" text-anchor="middle"><%= typo t("marketing.farms.head.strip") %></text>
+    <path d="M440 190v24M436 190h8M436 214h8"/><text x="466" y="238" text-anchor="end"><%= typo t("marketing.farms.head.headland") %></text></g>
+  </g>
+</svg>

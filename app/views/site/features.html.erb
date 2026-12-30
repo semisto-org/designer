@@ -1,0 +1,92 @@
+<div class="wrap split head">
+  <h1><%= site_title("features.head.title") %></h1>
+  <p class="lead"><%= site_copy("features.head.lead") %></p>
+</div>
+<figure class="wrap screen">
+  <%= site_picture "ui-storm", alt: t("marketing.features.head.alt"), sizes: "(min-width: 1240px) 1200px, 100vw", eager: true %>
+  <figcaption><%= site_copy("features.head.caption") %></figcaption>
+</figure>
+
+<section class="band" aria-labelledby="read-title">
+  <div class="wrap split">
+    <h2 id="read-title"><%= site_title("features.read.title") %></h2>
+    <p class="text"><%= site_copy("features.read.body") %></p>
+  </div>
+  <div class="wrap shots">
+    <% site_list("features.read.shots").each do |shot| %>
+      <figure>
+        <%= site_picture shot[:picture], alt: shot[:alt], sizes: "(min-width: 760px) 30vw, 88vw" %>
+        <figcaption><h3><%= typo shot[:title] %></h3><p><%= typo shot[:body] %></p></figcaption>
+      </figure>
+    <% end %>
+  </div>
+</section>
+
+<section class="band sand" aria-labelledby="water-title">
+  <div class="wrap split">
+    <div>
+      <h2 id="water-title"><%= site_title("features.water.title") %></h2>
+      <p><%= site_copy("features.water.body") %></p>
+      <%= render "site/facts", items: site_list("features.water.points") %>
+      <p class="more"><%= site_copy("features.water.link") %></p>
+    </div>
+    <figure class="tall">
+      <%= site_picture "ui-parallels", alt: t("marketing.features.water.alt"), sizes: "(min-width: 1000px) 50vw, 100vw" %>
+      <figcaption><%= site_copy("features.water.caption") %></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="grow-title">
+  <div class="wrap split">
+    <h2 id="grow-title"><%= site_title("features.grow.title") %></h2>
+    <p class="text"><%= site_copy("features.grow.body") %></p>
+  </div>
+  <%= render "site/scrub" %>
+</section>
+
+<section class="wrap band plan" aria-labelledby="plant-title">
+  <figure>
+    <img src="<%= vite_asset_path("images/site/tourinnes-plan.svg") %>" width="1414" height="891" loading="lazy" decoding="async" alt="<%= t("marketing.home.calendar.plan_alt") %>">
+    <figcaption><%= site_copy("features.plant.caption") %></figcaption>
+  </figure>
+  <div>
+    <h2 id="plant-title"><%= site_title("features.plant.title") %></h2>
+    <p><%= site_copy("features.plant.body") %></p>
+    <%= render "site/facts", items: site_list("features.plant.points") %>
+  </div>
+</section>
+
+<section class="wrap band pair" aria-labelledby="follow-title">
+  <div>
+    <h2 id="follow-title"><%= site_title("features.follow.title") %></h2>
+    <p><%= site_copy("features.follow.body") %></p>
+    <h2 class="second"><%= site_title("features.ai.title") %></h2>
+    <p><%= site_copy("features.ai.body") %></p>
+    <p><%= site_copy("features.ai.body_2") %></p>
+  </div>
+  <figure>
+    <%= site_picture "ui-harvest", alt: t("marketing.features.follow.alt"), sizes: "(min-width: 1000px) 400px, 88vw" %>
+    <figcaption><%= site_copy("features.follow.caption") %></figcaption>
+  </figure>
+</section>
+
+<section class="wrap band" aria-labelledby="regions-title">
+  <div class="split">
+    <h2 id="regions-title"><%= site_title("features.regions.title") %></h2>
+    <p class="text"><%= site_copy("features.regions.body") %></p>
+  </div>
+  <%= render "site/table", head: site_list("features.regions.head"), rows: site_list("features.regions.rows") %>
+</section>
+
+<section class="wrap band split" aria-labelledby="formats-title">
+  <h2 id="formats-title"><%= site_title("features.formats.title") %></h2>
+  <%= render "site/facts", items: site_list("features.formats.items") %>
+</section>
+
+<section class="wrap band split" aria-labelledby="faq-title">
+  <h2 id="faq-title"><%= site_title("features.faq.title") %></h2>
+  <%= render "site/faq", items: site_list("features.faq.items") %>
+</section>
+
+<%= render "site/final", scope: "features.final" %>

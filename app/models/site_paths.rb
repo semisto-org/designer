@@ -2,7 +2,8 @@
 # `/tarifs` in French is `/nl/prijzen` in Dutch.
 module SitePaths
   FILE = Rails.root.join("config/site_paths.yml")
-  ACTIONS = { home: :home, features: :features, pricing: :pricing, gallery: :gallery, drone: :drone,
+  ACTIONS = { home: :home, features: :features, farms: :farms, professionals: :professionals,
+              municipalities: :municipalities, about: :about, pricing: :pricing, gallery: :gallery, drone: :drone,
               open_source: :open_source, ecoconception: :ecoconception, plants: :plants,
               privacy: :privacy, terms: :terms }.freeze
 

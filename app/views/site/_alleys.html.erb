@@ -1,0 +1,18 @@
+<%# The same crop alley at three ages, in section, to scale (ten units per
+    metre): walnuts of the catalogue (17.5 m high, 11.5 m wide, grown at 25)
+    on the growth curve the application uses. %>
+<% [ 5, 15, 25 ].each do |year| %>
+  <% share = GrowthModel.maturity_fraction(year, 25) %>
+  <% height = 17.5 * share %><% spread = 11.5 * share %>
+  <div>
+    <svg viewBox="0 0 390 212" role="img" aria-label="<%= typo t("marketing.farms.lines.section_alt", count: year) %>">
+      <% if year == 5 %><defs><%= render "site/walnut" %></defs><% end %>
+      <% [ 65, 325 ].each_with_index do |x, i| %><use href="#walnut" transform="translate(<%= x %> 190) scale(<%= (i.zero? ? share : -share).round(3) %> <%= share.round(3) %>)"/><% end %>
+      <path class="wheat" d="M75 185.5h240"/><path class="wheat" d="M0 185.5h55M335 185.5h55"/>
+      <path class="soil" d="M0 190h390"/>
+      <path class="boom" d="M75 181h240M195 181v9"/>
+      <text x="195" y="172" text-anchor="middle"><%= typo "24 m" %></text>
+    </svg>
+    <p><b><%= typo t("marketing.farms.lines.year", count: year) %></b> <%= typo t("marketing.farms.lines.size", height: number_with_precision(height, precision: 0), spread: number_with_precision(spread, precision: 0)) %></p>
+  </div>
+<% end %>
