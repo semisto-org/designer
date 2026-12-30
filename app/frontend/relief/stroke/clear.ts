@@ -11,6 +11,9 @@ const AIR = 14
 const COVERED = 60
 /** It changes place only for one better by this much (px): it would hop otherwise. */
 const STAYS = 70
+/** Covering more points than this, it looks for a place all over the picture, in so many steps each way. */
+const CROWDED = 6
+const SEARCH = 12
 
 /**
  * The corner (left, top) of a card of `w` × `h`. `clear`: what it must not
@@ -40,9 +43,14 @@ export function clearOf({ w, h }: { w: number; h: number }, frame: Frame, near: 
   }
   let best = places[0]
   let least = Infinity
-  for (const place of places) {
+  const weigh = (place: Px) => {
     const c = cost(place)
     if (c < least - 0.5) { least = c; best = place }
+  }
+  places.forEach(weigh)
+  // Beside it nothing is free: then anywhere in the picture.
+  if (least > CROWDED * COVERED) {
+    for (let i = 0; i <= SEARCH; i++) for (let k = 0; k <= SEARCH; k++) weigh({ x: frame.left + ((maxX - frame.left) * i) / SEARCH, y: frame.top + ((maxY - frame.top) * k) / SEARCH })
   }
   if (!was) return best
   const kept = inside(was.x, was.y)

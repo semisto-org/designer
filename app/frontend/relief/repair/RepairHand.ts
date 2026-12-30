@@ -33,6 +33,7 @@ import { WORKS } from '@/relief/stroke/waterStroke'
 import { linesOf } from '@/relief/arrange'
 import type { SunPosition } from '@/relief/sun'
 import type { MapFeature } from '@/types'
+import { dottedSeats } from './arc'
 import { copied, deleted } from './edits'
 import { heldMetres, heldSpread, heldTurn } from './holds'
 import { Holding, type Act, type Item } from './hold'
@@ -74,8 +75,8 @@ export type HeldState = {
 }
 const EMPTY: HeldState = { ids: [], alone: null, moving: false, lines: null, warnings: [], beneath: null, pulls: null, circling: null, circles: false }
 
-/** Where the ring stands on the screen: its middle, its radius, whether the buttons stand under it. */
-export type RingAt = { at: Px; radius: number; below: boolean; knobs: { turn: Px | null; spread: Px | null }; grips: { px: Px; grip: Grip }[] }
+/** Where the ring stands on the screen: its middle, its radius, what one takes on it. */
+export type RingAt = { at: Px; radius: number; knobs: { turn: Px | null; spread: Px | null }; grips: { px: Px; grip: Grip }[] }
 
 type Press = { event: PointerEvent; px: Px; pointer: PointerKind; under: number[]; mine: boolean; adds: boolean; circles: boolean; grip: Hold }
 type Doing =
@@ -98,8 +99,10 @@ const RING_MAX = 150
 /** Too large for a ring around it, an element is held by a smaller one where it was touched. */
 const RING_THERE = 54
 const KNOB_PX = 15
-/** The buttons of the ring stand this far outside it (px), with their names. */
-export const BUTTONS_PX = 50
+/** So many points of a line, for a card that looks for its place. */
+const HANDLE_WEIGHS = 8
+/** What the buttons and their names take outside the ring (px). */
+const AROUND_PX = 90
 /** Shade is drawn again this often while something moves (ms). */
 const SHADE_MS = 140
 /** The keys are at rest: what they moved is set down (ms). */
@@ -175,6 +178,9 @@ export class RepairHand implements FreeHand {
   /** For what hangs from the ring, at each image. */
   get at(): RingAt | null { return this.state.moving ? null : this.ring }
 
+  /** Where the buttons of the ring stand now (px). */
+  seats: readonly Px[] = []
+
   /** Near what the card stays (px). */
   near(sight: Sight): Px | null {
     if (this.doing && this.hand) return this.hand.px
@@ -201,10 +207,11 @@ export class RepairHand implements FreeHand {
       for (let x = hand.pointer === 'touch' ? -60 : -20; x <= wide; x += 24) for (let y = -44; y <= tall; y += 24) points.push({ x: hand.px.x + x, y: hand.px.y + y })
     }
     if (this.ring && !this.state.moving) {
-      const { at, radius, below } = this.ring
-      const far = radius + BUTTONS_PX + 34
+      const { at, radius, grips, knobs } = this.ring
+      // A handle weighs more than the line it is on: covered, it is out of reach.
+      for (const p of [...grips.map((one) => one.px), knobs.turn, knobs.spread]) if (p) points.push(...Array<Px>(HANDLE_WEIGHS).fill(p))
       for (let k = 0; k < 16; k++) points.push({ x: at.x + Math.cos((k / 16) * 2 * Math.PI) * radius, y: at.y + Math.sin((k / 16) * 2 * Math.PI) * radius })
-      for (let k = -4; k <= 4; k++) for (const r of [far - 34, far]) points.push({ x: at.x + Math.sin(k * 0.32) * r, y: at.y + (below ? 1 : -1) * Math.cos(k * 0.32) * r })
+      points.push(...dottedSeats(this.seats))
     }
     return points
   }
@@ -439,13 +446,15 @@ export class RepairHand implements FreeHand {
     const outline = holding.outline
     if (!outline) return false
     let best: { px: Px; grip: Grip } | null = null
-    for (const one of ring.grips) if (between(one.px, px) <= reach && (!best || between(one.px, px) < between(best.px, px))) best = one
+    // Seen from afar its handles touch one another: its middle is there to carry it.
+    const middle = between(ring.at, px)
+    for (const one of ring.grips) if (between(one.px, px) <= reach && between(one.px, px) < middle && (!best || between(one.px, px) < between(best.px, px))) best = one
     const { sight } = this
     if (!best && EDGE[pointer] && outline.closed && sight) {
       const ground = this.spotAt(event)
       const on = ground && gripNear(outline, ground)
       const at = on && sight.at(this.laid(on.grip.at))
-      if (on && at && between(at, px) <= EDGE[pointer]) best = { px: at, grip: on.grip }
+      if (on && at && between(at, px) <= Math.min(EDGE[pointer], middle)) best = { px: at, grip: on.grip }
     }
     if (!best) return false
     let { grip } = best
@@ -1060,15 +1069,15 @@ export class RepairHand implements FreeHand {
     }
     radius = Math.max(RING_MIN, radius)
     const room = this.host.room()
-    const reach = radius + BUTTONS_PX + 40
     // Never out of the picture: the ring of something half hidden comes back to the edge.
     if (at.x < -60 || at.x > sight.width + 60 || at.y < -60 || at.y > sight.height + 60) return null
-    const below = at.y - reach < room.top && at.y + reach < room.bottom
-    const side = below ? -1 : 1
+    // Its knobs under it, off the buttons; above when a panel of the page would be over them.
+    const low = at.y + Math.sin(Math.PI / 4) * radius + KNOB_PX + 4
+    const side = low > room.bottom || (at.y - radius - AROUND_PX < room.top && at.y + radius + AROUND_PX < room.bottom) ? -1 : 1
     const knob = (angle: number): Px => ({ x: at.x + Math.cos(angle) * (radius + 2), y: at.y + side * Math.sin(angle) * (radius + 2) })
     const outline = holding.outline
     return {
-      at, radius, below, there, grips: outline ? this.gripsOf(outline, sight) : [],
+      at, radius, there, grips: outline ? this.gripsOf(outline, sight) : [],
       knobs: { turn: holding.turns ? knob(Math.PI / 4) : null, spread: holding.own.length > 1 ? knob((3 * Math.PI) / 4) : null },
     }
   }

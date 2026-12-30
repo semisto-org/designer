@@ -12,9 +12,10 @@ import type { StrokeHand } from '@/relief/stroke/hand'
 import type { Px } from '@/relief/stroke/recognise'
 import { Warned } from '@/relief/stroke/Warned'
 import type { MapFeature } from '@/types'
+import { BUTTON, seatsOf, type Seats } from './arc'
 import { Choices } from './Choices'
 import { kindsLike } from './edits'
-import { BUTTONS_PX, RepairHand, type HeldState, type RepairPage } from './RepairHand'
+import { RepairHand, type HeldState, type RepairPage } from './RepairHand'
 
 export type RepairHandle = {
   take: (ids: readonly number[]) => void
@@ -117,37 +118,27 @@ function Held({ mapId, hand, repair, keeper, touch, nameOf, onSheet, onPlants, o
   )
 }
 
-/** Its buttons, on an arc outside the ring: under the thumb, off the thing itself. */
+/** Its buttons, on an arc outside the ring: under the thumb, off the thing itself and its handles. */
 function Ring({ hand, repair, hidden, children }: { hand: StrokeHand; repair: RepairHand; hidden: boolean; children: ReactNode }) {
   const el = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const node = el.current
     if (!node || hidden) return
+    let seats: Seats | null = null
     return hand.pin(node, () => {
       const ring = repair.at
       node.style.visibility = ring ? 'visible' : 'hidden'
       if (!ring) return
       const buttons = [...node.children] as HTMLElement[]
-      const { at, radius, below } = ring
-      const out = radius + BUTTONS_PX
-      // So many pixels apart along the arc, whatever its size.
-      const step = Math.min(0.8, APART_PX / out)
-      const spots: Px[] = buttons.map((_, i) => {
-        const angle = (i - (buttons.length - 1) / 2) * step
-        return { x: at.x + Math.sin(angle) * out, y: at.y + (below ? 1 : -1) * Math.cos(angle) * out }
-      })
-      const room = hand.room()
-      const [xs, ys] = [spots.map((p) => p.x), spots.map((p) => p.y)]
-      const slid = (low: number, high: number, from: number, to: number) => (low < from ? from - low : high > to ? to - high : 0)
-      const dx = slid(Math.min(...xs) - HALF_PX, Math.max(...xs) + HALF_PX, room.left, room.right)
-      const dy = slid(Math.min(...ys) - 28, Math.max(...ys) + 46, room.top, room.bottom)
-      buttons.forEach((button, i) => { button.style.transform = `translate3d(${Math.round(spots[i].x + dx)}px, ${Math.round(spots[i].y + dy)}px, 0) translate(-50%, -24px)` })
+      const { knobs, grips } = ring
+      const keep = [...grips.map((one) => one.px), knobs.turn, knobs.spread, ...askedAt(node)].filter((p) => p != null)
+      seats = seatsOf(ring, buttons.length, hand.room(), keep, seats?.side)
+      repair.seats = seats.spots
+      buttons.forEach((button, i) => { button.style.transform = `translate3d(${Math.round(seats!.spots[i].x)}px, ${Math.round(seats!.spots[i].y)}px, 0) translate(-50%, -${BUTTON.up}px)` })
     })
   }, [hand, repair, hidden])
   return <div ref={el} role="group" aria-label={t('relief_repair.ring.label')} className={clsx('stroke-keeps repair-ring absolute left-0 top-0 z-20', hidden && 'invisible')}>{children}</div>
 }
-const APART_PX = 74
-const HALF_PX = 38
 
 function RingButton({ icon, label, title, danger, pressed, disabled, onClick }: { icon: ReactNode; label: string; title?: string; danger?: boolean; pressed?: boolean; disabled?: boolean; onClick: () => void }) {
   return (
