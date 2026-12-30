@@ -22,7 +22,7 @@ import { Settle } from '@/relief/keep/Settle'
 import { keepLand } from '@/relief/keep/keepLand'
 import type { Keeper } from '@/relief/keep/keeper'
 import type { LandPage } from '@/relief/keep/land'
-import { elementName } from '@/relief/keep/names'
+import { elementName, quoted } from '@/relief/keep/names'
 import { tellSteps } from '@/relief/keep/tellSteps'
 import { paletteNeeds, palettePlant } from '@/relief/paletteItem'
 import type { PaletteItem } from '@/types/plants'
@@ -372,7 +372,7 @@ function HandParts({ ref, hand, keeper, root, mapId, controller, surface, touch,
       {active && (
         <Godet
           ink={ink} inks={inks} pathInk={pathInk} onTake={(next) => { if (!next) repair.current?.letGo(); take(next) }} onMore={(page) => { hand.letGo(); onMore(page) }} touch={touch} quiet={drawing || moving}
-          kept={kept} onStep={(direction) => step.current(direction)} onGo={go} onOpen={letGo} said={said} lesson={lesson} circles={circles} onCircle={(on) => repair.current?.circle(on)}
+          kept={kept} onStep={(direction) => step.current(direction)} onGo={go} onOpen={letGo} said={said && quoted(said)} lesson={lesson} circles={circles} onCircle={(on) => repair.current?.circle(on)}
         />
       )}
     </>
