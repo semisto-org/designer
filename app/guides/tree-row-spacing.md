@@ -11,7 +11,7 @@ formal: true
 
 ## Le tableau, selon votre rampe
 
-Calcul de Semisto pour une bande de 2 m et un arbre tous les 8 m sur la ligne, sans compter les tournières. Avec elles, sur un champ de 10 ha, les deux chiffres baissent d'un quart environ.
+Calcul de Semisto pour une bande de 2 m et un arbre tous les 8 m sur la ligne, sans compter les tournières. Les 48 m correspondent à deux passages de 24. Avec elles, sur un champ de 10 ha, les deux chiffres baissent d'un quart environ.
 
 | Largeur cultivée | Une ligne tous les | Arbres par hectare | Surface sous les arbres |
 | --- | --- | --- | --- |
@@ -20,7 +20,7 @@ Calcul de Semisto pour une bande de 2 m et un arbre tous les 8 m sur la ligne, s
 | 24 m | 26 m | 48 | 7,7 % |
 | 27 m | 29 m | 43 | 6,9 % |
 | 36 m | 38 m | 33 | 5,3 % |
-| 48 m (2 × 24) | 50 m | 25 | 4 % |
+| 48 m | 50 m | 25 | 4 % |
 
 La centrale suisse de vulgarisation AGRIDEA donne le même ordre de grandeur : 24 à 26 m entre les lignes, 8 à 10 m sur la ligne en grandes cultures, environ 50 arbres par hectare. Dans les exemples qu'elle cite, l'écart va de 12 à 30 m [1].
 

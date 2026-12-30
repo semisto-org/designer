@@ -6,7 +6,7 @@ lead: "La PAC paie 20 € par hectare et par an si vos haies couvrent 6 % de la 
 updated: 2026-12-30
 published: 2026-12-30
 order: 32
-picture: "ui-contours"
+picture: "ui-rows"
 formal: true
 ---
 

@@ -7,7 +7,7 @@ updated: 2026-12-30
 published: 2026-12-30
 order: 15
 formal: false
-picture: "ui-contours"
+picture: "bioul-swales"
 ---
 
 On lit aussi *swale*, le mot anglais. La terre retirée forme un bourrelet du côté aval, et c'est là qu'on plante : les racines y trouvent un sol ameubli, avec l'eau juste au-dessus.

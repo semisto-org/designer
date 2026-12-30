@@ -23,7 +23,7 @@
       <p><%= site_copy("professionals.examples.body") %></p>
     </div>
     <dl class="points">
-      <% site_list("professionals.examples.rows").each do |row| %><div><dt><%= site_text row[:title] %></dt><dd><%= typo row[:body] %></dd></div><% end %>
+      <% site_list("professionals.examples.rows").each do |row| %><div><dt><%= site_text row[:title] %></dt><dd><%= site_text row[:body] %></dd></div><% end %>
     </dl>
   </div>
 </section>

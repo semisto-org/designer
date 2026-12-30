@@ -482,7 +482,7 @@ p + .points, h2 + .points, .split + .points { margin-top: 2rem; }
 .sun img { width: 100%; border: 1px solid var(--line); border-radius: .3rem; }
 @media (min-width: 60rem) { .sun { grid-template-columns: 5fr 6fr; align-items: center; } }
 .after-compare { margin-top: 1.4rem; }
-picture { display: contents; }
+picture { display: contents; } source { display: none; }
 /* The 3D views without their sky: the page's paper is behind the land */
 .years img, .field-shot img { object-position: 50% 100%; }
 
@@ -526,3 +526,5 @@ picture { display: contents; }
   .data.tight td[data-label]::before { content: none; }
   .data.five th:nth-child(2), .data.five td:nth-child(2) { display: none; }
 }
+@media (min-width: 60rem) { .after-draw img { aspect-ratio: 5 / 6; object-fit: cover; object-position: 50% 50%; } }
+.field .in { paint-order: stroke; stroke: #ece0b4; stroke-width: 4px; stroke-linejoin: round; }
