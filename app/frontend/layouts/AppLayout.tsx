@@ -13,6 +13,9 @@ import type { TeamAwareUser } from '@/types/teams'
 /** Pages that fill the window and scroll inside (their own columns): they dock the My Bar themselves. */
 const FILLS_WINDOW = ['messages/index']
 
+/** Pages whose bands run from edge to edge: they set their own column (components/plants/sheet/Band). */
+const EDGE_TO_EDGE = ['plants/show']
+
 export default function AppLayout({ children }: { children: ReactNode }) {
   const { currentUser, releaseNotes, impersonation } = usePage().props as unknown as SharedProps
   const { component, props } = usePage<{ available?: boolean; selected?: string | null }>()
@@ -84,7 +87,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
         </div>
       </header>
       {/* Room at the bottom so the My Bar (and the « connecté en tant que » pill above it) never hides the end of a page. */}
-      {fills ? <div className="min-h-0 flex-1">{children}</div> : <main className={'mx-auto max-w-6xl px-4 py-8' + (currentUser ? (impersonation ? ' pb-48' : ' pb-28') : '')}>{children}</main>}
+      {fills ? <div className="min-h-0 flex-1">{children}</div> : <main className={(EDGE_TO_EDGE.includes(component) ? 'overflow-x-clip' : 'mx-auto max-w-6xl px-4 py-8') + (currentUser ? (impersonation ? ' pb-48' : ' pb-28') : '')}>{children}</main>}
       {currentUser && !fills && <MyBar user={currentUser} />}
       {currentUser && !fills && <FeedbackButton floating />}
     </div>

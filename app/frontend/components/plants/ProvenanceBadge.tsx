@@ -21,7 +21,7 @@ export function sourceLabel(source: string): string {
  * PFAF only ever cite PFAF: no text of theirs is shown. A value PFAF merely
  * confirms keeps its own source, « recoupée avec PFAF ».
  */
-export function ProvenanceBadge({ provenance }: { provenance: Provenance | undefined }) {
+export function ProvenanceBadge({ provenance, large }: { provenance: Provenance | undefined; /** On a page read at leisure (the plant's own). */ large?: boolean }) {
   const [open, setOpen] = useState(false)
   if (!provenance) return null
   const status = provenance.status
@@ -32,13 +32,13 @@ export function ProvenanceBadge({ provenance }: { provenance: Provenance | undef
         onClick={() => setOpen(!open)}
         aria-expanded={open}
         title={t('plants.provenance.details')}
-        className={clsx('inline-flex items-center gap-1 rounded-full px-1.5 py-px text-[11px] leading-4 ring-1 ring-inset', TONES[status])}
+        className={clsx('inline-flex items-center gap-1 rounded-full ring-1 ring-inset', large ? 'px-2.5 py-0.5 text-sm' : 'px-1.5 py-px text-[11px] leading-4', TONES[status])}
       >
         <span>{sourceLabel(provenance.source)}</span>
         {status !== 'sourced' && <span className="opacity-90">· {t(`plants.provenance.statuses.${status}`)}</span>}
       </button>
       {open && (
-        <span className="absolute left-0 top-full z-20 mt-1 w-64 rounded-lg bg-white p-3 text-left text-xs text-loam-600 shadow-lg ring-1 ring-loam-200">
+        <span className={clsx('absolute left-0 top-full z-20 mt-1 w-64 rounded-lg bg-white p-3 text-left text-loam-600 shadow-lg ring-1 ring-loam-200', large ? 'text-sm' : 'text-xs')}>
           <span className="block font-medium text-loam-800">
             {t('plants.provenance.source', { source: sourceLabel(provenance.source) })}
             {provenance.upstreamSource && <> ({t('plants.provenance.via', { source: sourceLabel(provenance.upstreamSource) })})</>}
