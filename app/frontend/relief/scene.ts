@@ -251,8 +251,8 @@ export class ReliefScene {
   private offScreen: boolean
   /** The scene without its cars, kept while only they move. */
   private still = new StillImage()
-  private sharpness = new MotionSharpness()
   private pixelRatio = Math.min(window.devicePixelRatio || 1, 2)
+  private sharpness = new MotionSharpness(this.pixelRatio)
   /** Something that casts a shadow changed since the shadow map was drawn. */
   private shadowsStale = true
   /** What casts the shadows drawn. */

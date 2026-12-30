@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { MotionSharpness, REST_MS, SHARPNESS } from '../../../app/frontend/relief/motionSharpness.ts'
+import { MotionSharpness, MOVING_RATIO, REST_MS, SHARPNESS } from '../../../app/frontend/relief/motionSharpness.ts'
 
 /** Moves for `count` images of `ms` each from `from`; returns the last share and the time. */
 function move(sharpness: MotionSharpness, count: number, ms: number, from = 0) {
@@ -45,4 +45,17 @@ test('a pause of the page now and then is not a slow machine', () => {
     const ms = i % 4 === 0 ? 900 : 17
     assert.equal(sharpness.frame(true, (now += ms), ms), 1)
   }
+})
+
+test('on a Retina screen a moving view is a little less fine, and sharp again at rest', () => {
+  const sharpness = new MotionSharpness(2)
+  const { share, now } = move(sharpness, 60, 17)
+  assert.equal(share * 2, MOVING_RATIO)
+  assert.equal(sharpness.owes(now + 20), true)
+  assert.equal(sharpness.frame(false, now + REST_MS + 1, 17), 1)
+  assert.equal(sharpness.owes(now + REST_MS + 1), false)
+})
+
+test('slow on a Retina screen, it goes on down from there', () => {
+  assert.equal(move(new MotionSharpness(2), 10, 120).share, SHARPNESS.at(-1))
 })
