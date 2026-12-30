@@ -51,6 +51,20 @@ class Catalog::SeedLoaderTest < ActiveSupport::TestCase
     assert_equal "terranova", hazel.provenance_for(:height_max_m).source
   end
 
+  test "a listed species leaves the review queue, unless a reviewer kept it off" do
+    apple = PlantSpecies.create!(latin_name: "Malus sieversii", review_status: "proposed", height_max_m: 15)
+    apple.record_provenance!(%w[height_max_m], source: "terranova", status: "to_verify")
+    forsythia = PlantSpecies.create!(latin_name: "Forsythia intermedia", review_status: "rejected")
+    Catalog::SeedLoader.new.call
+
+    assert_equal "reviewed", apple.reload.review_status
+    assert apple.reviewed_at
+    assert_equal 15, apple.height_max_m
+    assert_equal 4, apple.hardiness_zone
+    assert_equal "rejected", forsythia.reload.review_status
+    assert_includes PlantSpecies.matching("Spiraea × arguta"), PlantSpecies.find_by_latin_name("Spiraea arguta")
+  end
+
   test "every seed entry uses canonical vocabulary" do
     entries = Catalog::SeedLoader.new.entries
     assert_equal entries.size, entries.map { |e| e["latin_name"].downcase }.uniq.size, "no duplicate latin names"
