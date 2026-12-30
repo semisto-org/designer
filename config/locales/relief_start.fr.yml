@@ -6,3 +6,5 @@ fr:
       has_relief: "Le relief fin de ton terrain est déjà là."
       too_often: "Tu as demandé ce relief beaucoup de fois. Réessaie dans une heure."
       provider: "Le service du relief n'a pas répondu. Ton terrain n'y est pour rien : réessaie dans un instant."
+      clash: "Quelqu'un d'autre vient de changer ce contour : voici le sien."
+      outline: "Ce contour ne se referme pas. Refais le tour de ton terrain."

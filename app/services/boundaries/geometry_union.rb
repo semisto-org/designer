@@ -40,5 +40,24 @@ module Boundaries
     rescue ActiveRecord::StatementInvalid => error
       raise Empty, error.message
     end
+
+    # `geometry` with `part` taken out of it (both GeoJSON hashes in 4326):
+    # a parcel one does not own after all. What is left thinner than ~10 cm
+    # along the shared edges goes with it. nil when nothing is left.
+    def without(geometry, part)
+      connection = ActiveRecord::Base.connection
+      whole, gone = [ geometry, part ].map { |g| "ST_MakeValid(ST_SetSRID(ST_GeomFromGeoJSON(#{connection.quote(g.to_json)}), 4326))" }
+      sql = <<~SQL.squish
+        WITH rest AS (SELECT ST_CollectionExtract(ST_MakeValid(ST_Difference(#{whole}, #{gone})), 3) AS g),
+        clean AS (
+          SELECT ST_CollectionExtract(ST_MakeValid(
+            ST_Buffer(ST_Buffer(g, -#{SLIVER}, 'join=mitre mitre_limit=5'), #{SLIVER}, 'join=mitre mitre_limit=5')
+          ), 3) AS g FROM rest
+        )
+        SELECT ST_AsGeoJSON(ST_Multi(g), 8) FROM clean WHERE NOT ST_IsEmpty(g)
+      SQL
+      json = connection.select_value(sql, "Boundaries::GeometryUnion.without")
+      json && JSON.parse(json)
+    end
   end
 end

@@ -6,3 +6,5 @@ nl:
       has_relief: "Het fijne reliëf van je terrein is er al."
       too_often: "Je hebt dit reliëf heel vaak gevraagd. Probeer het over een uur opnieuw."
       provider: "De reliëfdienst heeft niet geantwoord. Dat ligt niet aan je terrein: probeer het zo dadelijk opnieuw."
+      clash: "Iemand anders heeft deze omtrek net gewijzigd: dit is de nieuwe."
+      outline: "Deze omtrek sluit niet. Teken opnieuw rond je terrein."

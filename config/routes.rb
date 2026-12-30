@@ -350,6 +350,10 @@ Rails.application.routes.draw do
         get "files/:kind", action: :file, as: :file, constraints: { kind: /grid|texture/ }
         get :buildings
       end
+      # The outline drawn on the relief itself: a stroke, corners, a parcel touched.
+      resource :outline, only: %i[show update] do
+        post :parcel
+      end
       # « Fenêtre sur l'an 15 »: the design's plants grown into the camera's view.
       resource :window, only: :show
       resource :water_settings, only: :update

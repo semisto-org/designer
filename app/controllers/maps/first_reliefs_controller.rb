@@ -7,6 +7,7 @@
 module Maps
   class FirstReliefsController < ApplicationController
     include MapScoped
+    include TriesStrokeHand
 
     before_action :require_stroke_hand!
     before_action :set_map
@@ -57,10 +58,6 @@ module Maps
     end
 
     private
-      def require_stroke_hand!
-        head :not_found unless Current.user&.admin?
-      end
-
       def state
         Relief::FirstRelief.new(@map).as_json(file_url: ->(kind, terrain) { file_map_first_relief_path(@map, kind, v: terrain.version) })
       end
