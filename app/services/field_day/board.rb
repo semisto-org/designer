@@ -12,6 +12,15 @@ module FieldDay
     DONE_TASKS_FOR = 14.days
     MOST_TASKS = 60
     MOST_FIRST = 3
+    TASK_KEYS = %i[id title notes key dueOn completedAt completedBy assignee].freeze
+
+    # One line of « Ta liste ». Every key is there, and `features` is always a
+    # list: a line of one's own is about no element (Task#as_json leaves out
+    # what is empty).
+    def self.task_json(task)
+      json = task.as_json
+      TASK_KEYS.to_h { [ _1, json[_1] ] }.merge(features: json[:features] || [])
+    end
 
     # plan: an Implementation::Plan already read, a supposed one for instance (Phasing).
     def initialize(map, today: Date.current, plan: nil)
@@ -26,7 +35,7 @@ module FieldDay
         saturday: @saturday.iso8601, season: season, seasonText: I18n.t("field_day.season.#{season}"),
         first: first, phases: phases, unphased: works_of(plan[:unassigned][:groups], nil),
         proposal: plan[:phases].empty? && plan[:unassigned][:groups].any?, drawnAsExisting: plan[:drawnAsExisting].size,
-        tasks: tasks.map { _1.as_json.slice(:id, :title, :notes, :key, :dueOn, :completedAt, :completedBy, :assignee, :features) }
+        tasks: tasks.map { self.class.task_json(_1) }
       }
     end
 

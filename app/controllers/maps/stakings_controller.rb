@@ -31,7 +31,7 @@ module Maps
     def create
       result = FieldDay::Take.new(staking, by: Current.user, on: day, doubts: params[:doubts]).run!
       @staking = nil # read again: the element remembers its stakes now
-      render json: { tasks: result.tasks.map(&:as_json), feature: result.feature&.as_geojson, **page_json, **networks_json }, status: :created
+      render json: { tasks: result.tasks.map { FieldDay::Board.task_json(_1) }, feature: result.feature&.as_geojson, **page_json, **networks_json }, status: :created
     rescue FieldDay::Error => error
       render_error error
     rescue ActiveRecord::RecordInvalid => error

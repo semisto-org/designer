@@ -101,6 +101,9 @@ nl:
         blocks: Blokken worden opgebouwd…
         failed: Het reliëf kon niet worden geladen. Herlaad de pagina om het opnieuw te proberen.
         webgl: Deze browser toont geen 3D (WebGL niet beschikbaar).
+      part_stopped: Dit deel van de pagina is gestopt. Je terrein en je plan zijn er nog altijd.
+      part_closed: Het notitieboek is vanzelf dichtgegaan. Je terrein en je plan zijn er nog altijd.
+      part_reload: Pagina herladen
       tabs:
         view: Weergave
         rain: Regen

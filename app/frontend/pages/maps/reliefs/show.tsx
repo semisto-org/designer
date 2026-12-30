@@ -17,6 +17,7 @@ import {
   type RainSettings, type RainStats, type SunDate, type SunInfo, type SunMode,
   type BuildingPick, type BuildingsInfo, type PlantInfo, type RoadsInfo, type TracedWork, type WalkMode,
 } from '@/relief/controller'
+import { Contained } from '@/relief/Contained'
 import { credits } from '@/relief/credits'
 import { nightClock } from '@/relief/coldAir'
 import { Compass } from '@/relief/Compass'
@@ -1914,7 +1915,7 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
         onPointerMove={onPointerMove}
       />
       {handAsked && ready && (
-        <Suspense fallback={null}>
+        <Contained part="stroke_hand" card="bottom-3 left-(--scene-left)"><Suspense fallback={null}>
           <StrokeHand
             key={landed} ref={hand} mapId={map.id} controller={controller} surface={container} touch={touch}
             active={handOn && handFree && !bookShown} project={drawnMode === 'project'} elements={elements} growing={growingPlants} growth={growth} today={Math.round(plantToday)}
@@ -1932,19 +1933,19 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
             land={land!} onHeld={() => { setPlantInfo(null); setProbe(null); setRoofPick(null) }}
             guest={startKit && startMode ? (lent) => <Suspense fallback={null}><StartGuest kit={startKit} lent={lent} controller={controller} elements={elements} buildingsThere={buildings != null} /></Suspense> : undefined}
           />
-        </Suspense>
+        </Suspense></Contained>
       )}
       {handAsked && ready && start && (
-        <Suspense fallback={null}>
+        <Contained part="first_hour" card="left-3 top-3"><Suspense fallback={null}>
           <StartBook
             map={map} start={start} history={journal!} begins={!!ground} first={ground?.first ?? null} onFirst={provisional != null} overview={overview}
             landed={landed} troubled={landTrouble} controller={controller} elements={elements} touch={touch} phone={phone}
             free={handFree && !inScene && !sheetOpen && !bookOpen && !presenting} sun={sunInfo} stats={stats} playing={playing} rain={rain} acts={startActs} onKit={setStartKit}
           />
-        </Suspense>
+        </Suspense></Contained>
       )}
       {handOn && !starting && (
-        <Suspense fallback={null}>
+        <Contained part="field_day" onFault={() => { setStakes(null); setBookOpen(false); toast(t('relief.page.part_closed'), { tone: 'error' }) }}><Suspense fallback={null}>
           <FieldDay
             key={`day-${landed}`} ref={fieldDay} map={{ id: map.id, name: map.name }} controller={controller} studio={studio} elements={elements} touch={touch} canEdit={canEdit}
             open={bookOpen} free={handFree && !inScene && !sheetOpen} first={stakes}
@@ -1956,7 +1957,7 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
             onToday={(today) => { if ((sceneViewRef.current === 'existing') !== today) chooseSceneView(today ? 'existing' : 'project') }}
             onFeatures={upsertElements}
           />
-        </Suspense>
+        </Suspense></Contained>
       )}
 
       {ready && (

@@ -1,7 +1,7 @@
 // The works of a Saturday as the page lists them. Pure, tested in
 // test/frontend/relief.
 
-import type { FieldWork } from './types.ts'
+import type { FieldTask, FieldWork } from './types.ts'
 
 export const STEPS = ['water', 'access', 'structures', 'plants'] as const
 export type Step = (typeof STEPS)[number]
@@ -12,6 +12,9 @@ const stepOf = (layer: string): Step => (layer === 'water' || layer === 'access'
 export function byLayer(works: readonly FieldWork[]): Array<{ step: Step; works: FieldWork[] }> {
   return STEPS.map((step) => ({ step, works: works.filter((work) => stepOf(work.layer) === step) })).filter(({ works }) => works.length > 0)
 }
+
+/** The elements a task is about: none for a line of one's own. */
+export const aboutOf = (task: Pick<FieldTask, 'features'>): number[] => (task.features ?? []).map((feature) => feature.id)
 
 /** So many lines of plants are read one by one; beyond, by what they wait for. */
 const FEW = 4
