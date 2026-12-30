@@ -1,0 +1,21 @@
+<article class="wrap guide">
+  <header>
+    <h1><%= site_text guide.title %></h1>
+    <p class="lead"><%= site_text guide.lead %></p>
+    <p class="credit"><%= site_copy("guides.byline", date: l(guide.updated, format: :long)) %></p>
+  </header>
+  <nav class="contents" aria-labelledby="contents-title">
+    <h2 id="contents-title"><%= t("marketing.guides.contents") %></h2>
+    <ul><% guide.headings.each do |id, text| %><li><a href="#<%= id %>"><%= typo(text).html_safe %></a></li><% end %></ul>
+  </nav>
+  <div class="guide-body"><%= site_guide(guide) %></div>
+</article>
+<section class="wrap guide-next" aria-labelledby="next-title">
+  <h2 id="next-title"><%= site_copy("guides.next") %></h2>
+  <ul>
+    <% SiteGuide.all.reject { _1.slug == guide.slug }.each do |other| %>
+      <li><a href="<%= other.path %>"><%= typo other.title %></a></li>
+    <% end %>
+  </ul>
+</section>
+<%= render "site/final", scope: guide.formal? ? "farms.final" : "home.final", formal: guide.formal? %>

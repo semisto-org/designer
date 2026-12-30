@@ -431,3 +431,39 @@ p + .points, h2 + .points, .split + .points { margin-top: 2rem; }
   .calendar-text .plan-figure img, .plan img[src*=".svg"] { height: auto; object-fit: contain; }
 }
 .band .facts + p { margin-top: 1.4rem; }
+
+/* Guides: a reading column, its contents beside it on a wide screen */
+.guide { padding-block: clamp(2.2rem, 4vw, 3.5rem) 2rem; }
+.guide h1 { max-width: 60rem; font-size: clamp(2.3rem, 1.6rem + 2.6vw, 3.7rem); }
+.guide .lead { margin-top: 1.4rem; max-width: 46rem; }
+.guide header .credit { margin-top: 1rem; }
+.contents { margin-top: 2rem; }
+.contents h2 { color: var(--ink); font: 620 1rem/1.4 var(--sans); letter-spacing: 0; }
+.contents ul { margin-top: .5rem; padding: 0; list-style: none; }
+.contents a { display: block; padding: .3rem 0; font-size: .97rem; line-height: 1.35; }
+.guide-body > * { max-width: 42rem; }
+.guide-body > figure, .guide-body > table { max-width: 54rem; }
+.guide-body h2 { margin-top: 3rem; font-size: clamp(1.7rem, 1.4rem + 1vw, 2.2rem); scroll-margin-top: 5.5rem; }
+.guide-body p, .guide-body > ul, .guide-body > ol { margin-top: 1rem; font-size: 1.06rem; line-height: 1.65; }
+.guide-body > figure { margin-top: 2rem; }
+.guide-body figure img { width: 100%; border-radius: .3rem; }
+.guide-body .alleys p { font-size: 1rem; }
+.guide-body > ul, .guide-body > ol { padding-left: 1.3rem; }
+.guide-body li { padding-block: .2rem; }
+.guide-body a { overflow-wrap: anywhere; }
+.guide-body .data { margin-top: 1.6rem; }
+@media (min-width: 66rem) {
+  .guide { display: grid; grid-template-columns: minmax(0, 54rem) 1fr; column-gap: 4rem; }
+  .guide header { grid-column: 1 / -1; }
+  .guide-body { grid-area: 2 / 1; margin-top: 1.5rem; }
+  .contents { grid-area: 2 / 2; position: sticky; top: 6rem; align-self: start; margin-top: 2.6rem; padding-left: 1.5rem; border-left: 1px solid var(--line); }
+}
+.guide-next { padding-block: 1rem 4rem; }
+.guide-next h2 { font-size: 1.5rem; }
+.guide-next ul { margin-top: .8rem; padding: 0; max-width: 42rem; list-style: none; border-top: 1px solid var(--line); }
+.guide-next li { border-bottom: 1px solid var(--line); }
+.guide-next a { display: block; padding: .8rem 0; }
+.guide-list { max-width: 82rem; }
+.guide-list section { display: grid; gap: .5rem 4rem; padding-block: 1.6rem; border-top: 1px solid var(--line); }
+.guide-list h2 { font-size: clamp(1.6rem, 1.3rem + 1vw, 2.1rem); }
+@media (min-width: 60rem) { .guide-list section { grid-template-columns: 6fr 5fr; } .guide-list h2 { grid-row: span 2; } }

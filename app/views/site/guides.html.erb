@@ -1,0 +1,14 @@
+<div class="wrap split head">
+  <h1><%= site_title("guides.title") %></h1>
+  <p class="lead"><%= site_copy("guides.lead") %></p>
+</div>
+<div class="wrap guide-list">
+  <% guides.each do |guide| %>
+    <section>
+      <h2><a href="<%= guide.path %>"><%= typo guide.title %></a></h2>
+      <p><%= typo guide.meta[:description] %></p>
+      <p class="credit"><%= l guide.updated, format: :long %></p>
+    </section>
+  <% end %>
+</div>
+<div class="wrap band"><p class="text"><%= site_copy("guides.help") %></p></div>

@@ -13,6 +13,7 @@ module SiteHelper
       .gsub(/(?<=\s|\()'([^'\n]+)'(?=[\s,.)]|\z)/, "‘\\1’").tr("'", "’")
       .gsub(/ (?=[:;?!»%])/, NBSP)
       .gsub("« ", "«#{NBSP}")
+      .gsub(/\b0\d{2,3}(?: \d{2}){3}\b/) { _1.tr(" ", NBSP) }
       .gsub(/(\d) (?=\d{3}\b)/, "\\1#{NBSP}")
       .gsub(/(\d) (?=(?:€|m²|m\b|cm\b|ha\b|km\b|Go\b|GB\b|ares?\b|ans?\b|jaar\b|jours?\b|dagen\b|heures\b|uur\b|cartes?\b|kaart|mois\b))/, "\\1#{NBSP}")
   end
@@ -30,6 +31,7 @@ module SiteHelper
   end
 
   def site_text(text)
+    return text if text.html_safe?
     html = +""
     rest = typo(text)
     while (match = LINK.match(rest))
@@ -50,7 +52,8 @@ module SiteHelper
   def site_href(target)
     return target unless target.start_with?("page:")
     page, anchor = target.delete_prefix("page:").split("#")
-    [ SitePaths.path(page), anchor ].compact.join("#")
+    page, slug = page.split("/")
+    [ [ SitePaths.path(page), slug ].compact.join("/"), anchor ].compact.join("#")
   end
 
   def site_path(page) = SitePaths.path(page)
@@ -76,6 +79,23 @@ module SiteHelper
     }
   end
 
+  # A guide's body: pictures, drawings, page links and typography.
+  def site_guide(guide)
+    html = typo(guide.html)
+      .gsub(/href="(page:[^"]+)"/) { %(href="#{site_href($1)}") }
+      .gsub(%r{<table>.*?</table>}m) { guide_table(_1) }
+      .gsub(SiteGuide::PICTURE) { tag.figure(site_picture($1, alt: CGI.unescapeHTML($2), sizes: "(min-width: 60rem) 56rem, 92vw") + (tag.figcaption(CGI.unescapeHTML($3)) if $3)) }
+      .gsub(SiteGuide::DRAWING) { render("site/guide_#{$1}") }
+    html.html_safe
+  end
+
+  # A Markdown table as the site's tables: the first cell of a row is its
+  # header, and each value says its column on a phone (_table).
+  def guide_table(html)
+    cells = Nokogiri::HTML5.fragment(html).css("tr").map { |row| row.css("th, td").map { _1.inner_html.html_safe } }
+    render "site/table", head: cells.first, rows: cells.drop(1)
+  end
+
   # Harvest months as a gardener says them: « juin à août », « févr., nov. ».
   def site_months(months)
     names = t("marketing.month_short")
@@ -86,7 +106,6 @@ module SiteHelper
 
   # The page in the other language: « Nederlands » on a French page.
   def site_language_links
-    page, = SitePaths.find(request.path)
-    I18n.available_locales.map { |locale| [ locale, page ? SitePaths.path(page, locale) : "?lang=#{locale}" ] }
+    I18n.available_locales.map { |locale| [ locale, SitePaths.translated(request.path, locale) || "?lang=#{locale}" ] }
   end
 end

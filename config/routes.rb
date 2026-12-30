@@ -368,6 +368,8 @@ Rails.application.routes.draw do
   get "professionals", to: "pages#professionals", as: :professionals_page
   get "municipalities", to: "pages#municipalities", as: :municipalities_page
   get "about", to: "pages#about", as: :about_page
+  get "guides", to: "pages#guides", as: :guides_page
+  SitePaths.all.fetch(:guides).each { |locale, path| get "#{path}/:slug", to: "pages#guide", defaults: { lang: locale.to_s }, as: :"#{locale}_guide" }
   get "tarifs", to: "pages#pricing", as: :pricing
   get "carnets-ouverts", to: "pages#gallery", as: :gallery_page
   get "mission-drone", to: "pages#drone", as: :drone_mission_page

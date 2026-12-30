@@ -17,6 +17,15 @@ class PagesController < ApplicationController
   def municipalities = render_audience(:municipalities)
   def about = render_site(:about)
 
+  # Long reads, dated and sourced (app/guides/*.md).
+  def guides = render_site(:guides, guides: SiteGuide.all)
+
+  def guide
+    guide = SiteGuide.find(params[:slug]) or raise ActionController::RoutingError, "Unknown guide"
+    @site_updated_on = guide.updated.iso8601
+    render_site :guide, guide:, seo: { title: guide.meta[:seo_title] || guide.title, description: guide.meta[:description] }, json_ld: [ article_json_ld(guide) ]
+  end
+
   def features = render_audience(:features)
 
   def gallery = render_public("pages/gallery", page: :gallery, props: { gallery: gallery_cards })

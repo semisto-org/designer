@@ -9,6 +9,7 @@ farms: { fr: "/farms", nl: "/nl/farms" }
 professionals: { fr: "/professionals", nl: "/nl/professionals" }
 municipalities: { fr: "/municipalities", nl: "/nl/municipalities" }
 about: { fr: "/about", nl: "/nl/about" }
+guides: { fr: "/guides", nl: "/nl/guides" }
 pricing: { fr: "/tarifs", nl: "/nl/prijzen" }
 gallery: { fr: "/carnets-ouverts", nl: "/nl/open-notitieboeken" }
 drone: { fr: "/mission-drone", nl: "/nl/dronevlucht" }

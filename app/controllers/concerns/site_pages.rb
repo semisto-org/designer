@@ -21,13 +21,13 @@ module SitePages
   private
     # Renders app/views/site/<page> with its title and description
     # (marketing.<page>.seo) and structured data.
-    def render_site(page, json_ld: [], **locals)
+    def render_site(page, json_ld: [], seo: nil, **locals)
       return inertia_location(request.original_url) if request.inertia?
-      seo = t("marketing.#{page}.seo", deep_interpolation: true, **SitePrices.vars)
+      seo ||= t("marketing.#{page}.seo", deep_interpolation: true, **SitePrices.vars)
       @site_title = helpers.typo(seo[:title].include?("Terranova") ? seo[:title] : "#{seo[:title]} · Terranova")
       @site_description = helpers.typo(seo[:description])
       @site_image = SITE_IMAGES[page] && helpers.vite_asset_path("images/site/og-#{SITE_IMAGES[page]}.jpg")
-      @site_json_ld = { "@context" => "https://schema.org", "@graph" => [ ORGANIZATION, software_json_ld, web_page_json_ld, breadcrumb_json_ld(page), *json_ld ].compact }
+      @site_json_ld = { "@context" => "https://schema.org", "@graph" => [ ORGANIZATION, software_json_ld, web_page_json_ld, breadcrumb_json_ld(page, seo[:title]), *json_ld ].compact }
       render "site/#{page}", layout: "site", formats: :html, locals:
     end
 
@@ -52,15 +52,20 @@ module SitePages
 
     def web_page_json_ld
       { "@type" => "WebPage", "@id" => "#{canonical_url}#page", "url" => canonical_url, "name" => @site_title, "description" => @site_description, "inLanguage" => I18n.locale.to_s,
-        "dateModified" => SITE_UPDATED_ON, "about" => { "@id" => "#{root_url}#software" }, "publisher" => { "@id" => ORGANIZATION["@id"] } }
+        "dateModified" => @site_updated_on || SITE_UPDATED_ON, "about" => { "@id" => "#{root_url}#software" }, "publisher" => { "@id" => ORGANIZATION["@id"] } }
     end
 
-    def breadcrumb_json_ld(page)
+    def breadcrumb_json_ld(page, title)
       return if page == :home
-      { "@type" => "BreadcrumbList", "itemListElement" => [
-        { "@type" => "ListItem", "position" => 1, "name" => PublicMeta::SITE_NAME, "item" => "#{request.base_url}#{SitePaths.path(:home)}" },
-        { "@type" => "ListItem", "position" => 2, "name" => t("marketing.#{page}.seo.title", **SitePrices.vars), "item" => canonical_url }
-      ] }
+      steps = [ [ PublicMeta::SITE_NAME, SitePaths.path(:home) ] ]
+      steps << [ t("marketing.guides.seo.title"), SitePaths.path(:guides) ] if page == :guide
+      items = [ *steps.map { |name, path| [ name, "#{request.base_url}#{path}" ] }, [ title, canonical_url ] ]
+      { "@type" => "BreadcrumbList", "itemListElement" => items.map.with_index(1) { |(name, item), position| { "@type" => "ListItem", position:, name:, item: } } }
+    end
+
+    def article_json_ld(guide)
+      { "@type" => "Article", "headline" => guide.title, "description" => guide.meta[:description], "inLanguage" => I18n.locale.to_s, "dateModified" => guide.updated.iso8601,
+        "mainEntityOfPage" => canonical_url, "wordCount" => guide.words, "author" => { "@id" => ORGANIZATION["@id"] }, "publisher" => { "@id" => ORGANIZATION["@id"] } }
     end
 
     # Questions and answers of a page, as schema.org FAQPage.

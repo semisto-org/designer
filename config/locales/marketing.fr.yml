@@ -27,6 +27,7 @@ fr:
       start: "Voir mon terrain"
       start_short: "Essayer"
     footer:
+      guides: "Guides"
       about: "Terranova est conçu et développé par Semisto, une ASBL belge qui dessine et plante des jardins-forêts depuis 2021. Le code est libre (AGPL-3.0) et les données sont hébergées en Suisse."
       address: "Semisto ASBL, Fonds d'Ahinvaux 1, 5530 Yvoir, Belgique. BE 0790.631.657"
       design: "Concevoir"
@@ -162,7 +163,7 @@ fr:
         team_photo: "Une partie de l'équipe sur le chantier de Tourinnes, en décembre 2025."
         facts:
           - figure: "8"
-            label: "projets publiés sur semisto.org, dont 7 terminés"
+            label: "projets accompagnés, dont 7 terminés"
           - figure: "195"
             label: "espèces comestibles plantées dans ces jardins"
           - figure: "108"
@@ -197,7 +198,7 @@ fr:
         title: "Questions qu'on nous pose"
         items:
           - q: "Qu'est-ce qu'un jardin-forêt ?"
-            a: "Un jardin comestible planté comme une lisière de bois : de grands arbres, des fruitiers, des arbustes, des lianes et des plantes basses qui se partagent la lumière. Il demande beaucoup de réflexion au départ, parce que les arbres restent des décennies. C'est pour cette étape que Terranova existe."
+            a: "Un jardin comestible planté comme une lisière de bois : de grands arbres, des fruitiers, des arbustes, des lianes et des plantes basses qui se partagent la lumière. Il demande beaucoup de réflexion au départ, parce que les arbres restent des décennies. C'est pour cette étape que Terranova existe. [Étages, distances et méthode](page:guides/forest-garden)"
           - q: "Faut-il s'y connaître en plantes ?"
             a: "Non. Terranova propose des espèces qui supportent les hivers de ton terrain et te signale les erreurs courantes : plantation trop serrée, arbre sans pollinisateur, plante invasive. Chaque panneau a son guide."
           - q: "Mon terrain est petit. Est-ce que ça vaut la peine ?"
@@ -316,6 +317,8 @@ fr:
             a: "Non. Terranova s'ouvre dans le navigateur de ton ordinateur, de ta tablette ou de ton téléphone."
           - q: "Peut-on travailler à plusieurs ?"
             a: "Oui, en direct sur la même carte. Les éditeurs invités sont gratuits et sans limite, dans toutes les formules."
+          - q: "Quelle différence avec RegenWorks, Permapeople ou QGIS ?"
+            a: "RegenWorks vise les lignes d'arbres en grandes cultures, Permapeople les associations de plantes, QGIS la cartographie en général. Terranova part du relief et de l'eau, et suit le jardin jusqu'à 30 ans. [Le comparatif, avec les cas où un autre convient mieux](page:guides/agroforestry-software)"
           - q: "Et pour un potager ou des cultures annuelles ?"
             a: "Tu peux dessiner tes planches de culture, mais Terranova ne gère ni les semis ni les rotations. Il s'occupe de ce qui dure : l'eau, les arbres, les haies et les vivaces."
       final:
@@ -350,7 +353,7 @@ fr:
         year: "À %{count} ans"
         size: "%{height} m de haut, couronne de %{spread} m"
         section_alt: "Coupe à l'échelle : deux noyers à %{count} ans de part et d'autre de 24 m de blé"
-        caption: "Noyer commun, tailles indicatives du catalogue de Semisto, avec la courbe de croissance utilisée dans Terranova. Vers 15 ans, les couronnes se touchent sur la ligne : on garde souvent un arbre sur deux."
+        caption: "Noyer commun, tailles indicatives du catalogue de Semisto, avec la courbe de croissance utilisée dans Terranova. Vers 15 ans, les couronnes se touchent sur la ligne : on garde souvent un arbre sur deux. [Calculer l'écart pour votre rampe](page:guides/tree-row-spacing)"
         limit: "Terranova montre l'ombre à chaque date. Il ne prédit pas le rendement du blé à côté des arbres, et nous n'avons pas encore de référence en grandes cultures à vous montrer. Nos projets agricoles portent sur des haies et du maraîchage."
       why:
         title: "Le vent, l'eau et l'ombre avant le premier plant"
@@ -391,7 +394,7 @@ fr:
           - ["1 rang", "4 190 €", "1 500 €", "2 250 €"]
           - ["2 rangs", "5 570 €", "2 100 €", "3 150 €"]
           - ["3 rangs et plus", "à chiffrer", "2 700 €", "4 050 €"]
-        example: "Deux rangs plantés par une entreprise laisseraient donc environ 2 420 € à votre charge. En échange, la haie reste en place 30 ans."
+        example: "Deux rangs plantés par une entreprise laisseraient donc environ 2 420 € à votre charge. En échange, la haie reste en place 30 ans. [Prix au mètre, conditions et délais](page:guides/hedge-cost-and-subsidies)"
         notes: "Subvention : 5, 7 ou 9 € par mètre, 100 m au minimum, en tronçons d'au moins 20 m ; un alignement d'arbres reçoit 6 € par arbre. Source : [vade-mecum Plantations du SPW, novembre 2024](https://yesweplant.wallonie.be/files/Documents/A4-Vademecum-Plantations-FR-112024-v2.pdf). Coût : [barème français du Pacte haie, 2024](https://draaf.nouvelle-aquitaine.agriculture.gouv.fr/IMG/pdf/pactehaie_noticetechnique_bareme_na_2024.pdf), faute de barème wallon publié ; un devis local fera foi. Consultés le 30 décembre 2026. [Introduire la demande au SPW](https://www.wallonie.be/fr/demarches/demander-une-subvention-pour-la-plantation-dune-haie-vive-dun-taillis-lineaire-dun-verger-et)"
         table_title: "Votre budget, avec vos chiffres"
         table_body: "Le tableau financier suit 20 ans d'investissements, de charges, de récoltes et d'aides. Il donne l'année d'équilibre et le creux de trésorerie, et s'exporte en Excel pour la banque. Il est compris dans toutes les formules, y compris la gratuite. Terranova n'invente ni rendement ni prix : il vous demande vos chiffres et leur source."
@@ -483,7 +486,7 @@ fr:
       offer:
         title: "L'offre se calcule sur ce que tu as dessiné"
         body: "1 200 m² de jardin-forêt et 88 m de haie : Terranova en tire 520 plants, les heures de conception, celles de chantier et le prix des végétaux. Tu peux corriger toutes les valeurs, de la densité au taux horaire."
-        body_2: "À gauche, ton écran, avec le calcul de chaque ligne. À droite, la page de prix que reçoit le client. Tes calculs restent chez toi."
+        body_2: "Toi, tu vois le calcul de chaque ligne. Le client reçoit seulement la page de prix. Tes calculs restent chez toi."
         client_caption: "La page de prix du même projet, côté client."
         client_alt: "Page de prix en trois phases, plantes et consommables à part, total de 18 107 euros TVA comprise"
         caption: "L'écran de l'offre, avec un projet d'exemple et le barème de départ de Semisto. Montants TVA comprise."
@@ -669,6 +672,16 @@ fr:
       final:
         title: "Le plus simple est d'essayer"
         body: "Tape ton adresse. Si quelque chose te résiste, écris-nous : c'est comme ça que l'outil avance."
+    guides:
+      seo:
+        title: "Guides d'agroforesterie et de jardin-forêt"
+        description: "Quatre guides datés et sourcés : le jardin-forêt et ses étages, l'écart entre les lignes d'arbres, le prix d'une haie et les primes, les logiciels."
+      title: "Guides avec les chiffres et leurs sources"
+      lead: "Des réponses aux questions qu'on nous pose avant de planter. Chaque page donne ses calculs, ses sources et la date où nous les avons vérifiées."
+      byline: "Semisto. Mis à jour le %{date}. Une erreur, un chiffre dépassé ? [Écris-nous](mailto:hello@semisto.org)"
+      next: "Les autres guides"
+      contents: "Sur cette page"
+      help: "Pour savoir où cliquer dans Terranova, va plutôt au [centre d'aide](/help)."
     pricing:
       seo:
         title: "Tarifs : un terrain gratuit, %{yearly} pour un an"
