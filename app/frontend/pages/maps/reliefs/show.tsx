@@ -764,6 +764,7 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
       onDrone: say(setDroneStatus),
       growingPlants: grownIn(growingPlants, shownOf(before ? featureList.current : features)),
       strataColors: STRATA_COLORS,
+      standInPlace: handAsked,
       compact: isCompact(),
       onWalk: say((mode: WalkMode) => {
         setWalk(mode)

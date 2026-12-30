@@ -29,6 +29,7 @@ import { compareRain, deepestWater, networkIO, rainFates, rainKept, rainWorks, s
 import type { BlocksInput } from './blocks.ts'
 import { createNivaState, stepNiva, type NivaMessage, type NivaState, type NivaTerrain } from './niva.ts'
 import type { NivaLights } from './nivaModel.ts'
+import { alreadyThere, givingWay, sameCells } from './standInPlace.ts'
 import { GRAFT_FORMS, GROWTH_YEARS, calendarYear, crownShade, inLeaf, managedSize, monthOfDay, plantShade, scenePlants, sizeAt, yearsBetween, type GrowingPlantsData, type PlantStrata, type PlantTraining, type ScenePlant, type GraftForm, type RootstockVigor } from './growth.ts'
 import { between, carried, enclosed, groundMeasure, linesOf, type GroundMeasure } from './arrange.ts'
 import { drawOverlay, type OverlayFeature, type OverlayOptions } from './overlay.ts'
@@ -215,6 +216,8 @@ export type ControllerOptions = {
   growingPlants?: GrowingPlantsData | null
   /** Strata colours of the map's legend, for « Couleurs des strates ». */
   strataColors?: Record<PlantStrata, string>
+  /** The trees and hedges drawn as already there stand in place of their image in the surface model (standInPlace.ts). */
+  standInPlace?: boolean
   onWalk?: (mode: WalkMode) => void
 }
 
@@ -500,6 +503,20 @@ export class ReliefController {
     if (!this.plants.length) return
     this.plantYear = Math.round(this.plantToday)
     this.layoutPlants()
+    this.giveWay()
+  }
+
+  /** The cells whose mound gives way to a tree drawn there (options.standInPlace). */
+  private givenWay: Uint8Array | null = null
+
+  private giveWay() {
+    if (!this.options.standInPlace || !this.surface || !this.full) return
+    const { cols, rows } = this.full
+    const there = this.plantsView.on ? alreadyThere(this.options.growingPlants, this.plants) : []
+    const cells = givingWay({ cols, rows, cell: this.cell }, there)
+    if (sameCells(cells, this.givenWay)) return
+    this.givenWay = cells
+    if (this.view.surfaceOn) this.applySurfaceHeights()
   }
 
   /** The plants on the shown relief (redone when ponds and swales are dug). */
@@ -540,6 +557,7 @@ export class ReliefController {
   setPlantsOn(on: boolean) {
     this.plantsView.on = on
     this.scene?.showPlants(on)
+    this.giveWay()
     this.replaySun()
   }
 
@@ -719,6 +737,7 @@ export class ReliefController {
       this.scene.setPlants(null)
       this.plantAltitudes = null
     }
+    this.giveWay()
     this.replaySun()
     if (this.group) this.drawGroup()
     this.redrawOutlines()
@@ -1735,9 +1754,10 @@ export class ReliefController {
       // Where a building stands as a volume, the mesh stays on the ground:
       // only trees rise from the surface model.
       const covered = this.view.buildingsOn ? this.buildings?.covered : null
+      const given = this.givenWay
       heights = new Float32Array(ground.length)
       for (let i = 0; i < ground.length; i++) {
-        heights[i] = covered?.[i] ? ground[i] : ground[i] + Math.max(0, this.surface[i] - original[i]) / ex
+        heights[i] = covered?.[i] || given?.[i] ? ground[i] : ground[i] + Math.max(0, this.surface[i] - original[i]) / ex
       }
     }
     const { cols, rows } = this.full
