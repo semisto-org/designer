@@ -150,6 +150,24 @@ export class Keeper {
     return token
   }
 
+  /**
+   * What the land says by itself of elements already on the map (their height,
+   * read on the relief that has just come). It goes to the map like a gesture
+   * and is no step: nobody did anything, so « Rétablir » keeps what it has,
+   * and every step that speaks of them starts and ends at what they now are.
+   * For elements that nothing else is on its way for (`held`).
+   */
+  remark(label: string, changes: Change[]) {
+    if (!changes.length) return
+    for (const change of changes) {
+      if (change.is !== 'edited') continue
+      const strays: Strays = new Map(Object.entries(change.to).map(([key, came]) => [key, { asked: change.from[key] ?? [], came }]))
+      this.history.rewrite((was) => was.map((one) => (one.id === change.id ? met(met(one, 'from', strays), 'to', strays) : one)))
+    }
+    const token = crypto.randomUUID()
+    this.outbox.add({ token, of: token, done: 'do', label, changes })
+  }
+
   step(direction: Direction): Promise<UndoEntry | null> {
     this.sent = []
     return this.history[direction]()

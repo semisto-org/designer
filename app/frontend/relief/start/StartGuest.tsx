@@ -2,13 +2,12 @@ import { useEffect, useRef, type RefObject } from 'react'
 import { t } from '@/lib/i18n'
 import type { ReliefController } from '@/relief/controller'
 import type { GuestHand } from '@/relief/stroke/StrokeHand'
-import type { MapFeature } from '@/types'
 import type { Shape } from './outline.ts'
 import { geometryOf, shapeOf } from './outline.ts'
 import type { Spot } from '../stroke/drain.ts'
 import type { GroundSpot } from '../stroke/land.ts'
 import type { StartKit } from './kit.ts'
-import { buildingNear, hedgeState, houseState, measuredOn, treeState, wallsState } from './marks.ts'
+import { buildingNear, hedgeState, houseState, treeState, wallsState } from './marks.ts'
 import { StartHand, type StartWork } from './StartHand.ts'
 import { hedgeHeight, readsTrees, treeAt, type Standing } from './treeAt.ts'
 import type { ElementState } from '@/map/editor/steps'
@@ -23,14 +22,13 @@ type Props = {
   kit: StartKit
   lent: GuestHand
   controller: RefObject<ReliefController | null>
-  elements: MapFeature[]
   /** The buildings around are known, or there are none to know. */
   buildingsThere: boolean
 }
 
 /** The hand of the first hour, lent to the land for as long as its notebook is open: what it means goes to the outline or to the map. */
 export default function StartGuest(props: Props) {
-  const { kit, lent, controller, elements } = props
+  const { kit, lent } = props
   const { hand, keeper, kept, active, said } = lent
   const latest = useRef(props)
   latest.current = props
@@ -46,11 +44,7 @@ export default function StartGuest(props: Props) {
       if (known?.boundary !== boundary) known = { boundary, shape: shapeOf(meta, boundary) }
       return known!.shape
     }
-    const put = (state: ElementState, name: string): number => {
-      const id = keeper.fresh()
-      keeper.do(t('undo.labels.create', { name }), [{ is: 'made', id, state }])
-      return id
-    }
+    const put = (state: ElementState, name: string) => { keeper.do(t('undo.labels.create', { name }), [{ is: 'made', id: keeper.fresh(), state }]) }
     const next = (tool: Tool, answer: string | null = null) => { session.take(tool); if (answer) session.set({ answer }) }
 
     async function parcel(spot: GroundSpot) {
@@ -74,8 +68,8 @@ export default function StartGuest(props: Props) {
     }
 
     function tree(at: Spot, standing: Standing | null) {
-      const id = put(treeState(meta, at, standing), t('editor.kinds.existing_tree'))
-      if (!standing) kit.unmeasured.add(id)
+      const land = latest.current.controller.current?.standingLand
+      put(treeState(meta, at, standing, !land || !readsTrees(land)), t('editor.kinds.existing_tree'))
       next('hedge')
     }
 
@@ -108,8 +102,7 @@ export default function StartGuest(props: Props) {
       hedge(line) {
         const land = latest.current.controller.current?.standingLand
         const top = land && readsTrees(land) ? hedgeHeight(land, line) : null
-        const id = put(hedgeState(meta, line, top), t('editor.kinds.existing_hedge'))
-        if (!land || !readsTrees(land)) kit.unmeasured.add(id)
+        put(hedgeState(meta, line, top, !land || !readsTrees(land)), t('editor.kinds.existing_hedge'))
         next(null)
       },
       asking: () => session.get().asking,
@@ -137,32 +130,11 @@ export default function StartGuest(props: Props) {
     return () => {
       quiet.forEach((stop) => stop())
       hand.lend(null)
-      // The next hand on this land knows them by the numbers the server gave meanwhile.
-      const waiting = [...kit.unmeasured].map((id) => keeper.idOf(id))
-      kit.unmeasured.clear()
-      waiting.forEach((id) => kit.unmeasured.add(id))
       if (kit.hand === made) { kit.hand = null; kit.plant = null }
       session.set({ asking: null })
       if (!view?.disposed) view?.setBoundary(outline.get().shown.boundary)
     }
   }, [hand, keeper, kit])
-
-  // A finer relief just came under what was set down before it: it says how tall that is.
-  const measuring = useRef(false)
-  useEffect(() => {
-    const land = controller.current?.standingLand
-    if (measuring.current || !kit.unmeasured.size || !land || !readsTrees(land)) return
-    const ids = new Set([...kit.unmeasured].map((id) => keeper.idOf(id)))
-    if (!elements.some((f) => ids.has(f.properties.id))) return
-    measuring.current = true
-    const changes = measuredOn(land, elements, ids)
-    kit.unmeasured.clear()
-    keeper.do(t('relief_start.marks.steps.measured'), changes)
-    if (elements.some(({ properties: p }) => ids.has(p.id) && p.kind === 'existing_tree' && p.height_m == null && !changes.some((change) => change.id === p.id))) {
-      kit.session.set({ answer: t('relief_start.marks.no_tree') })
-    }
-    measuring.current = false
-  }, [controller, elements, keeper, kit])
 
   // The notebook, which stands outside, knows the hand by this.
   useEffect(() => { kit.lend({ keeper, kept, active, said, onStep: lent.onStep, say: lent.say }) }, [kit, keeper, kept, active, said]) // eslint-disable-line react-hooks/exhaustive-deps

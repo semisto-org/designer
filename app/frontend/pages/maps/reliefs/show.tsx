@@ -1931,7 +1931,7 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
             }}
             onMore={openAdd} onSheet={(id) => askStudio({ step: 'sheet', id })} onPlanted={reloadPlants}
             land={land!} onHeld={() => { setPlantInfo(null); setProbe(null); setRoofPick(null) }}
-            guest={startKit && startMode ? (lent) => <Suspense fallback={null}><StartGuest kit={startKit} lent={lent} controller={controller} elements={elements} buildingsThere={buildings != null} /></Suspense> : undefined}
+            guest={startKit && startMode ? (lent) => <Suspense fallback={null}><StartGuest kit={startKit} lent={lent} controller={controller} buildingsThere={buildings != null} /></Suspense> : undefined}
           />
         </Suspense></Contained>
       )}

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { toLngLat, type GridMeta } from '../../../app/frontend/relief/grid.ts'
-import { buildingNear, hedgeLine, hedgeState, houseState, lengthM, marksOf, measuredOn, shadedShare, shadowLength, treeState, wallsState } from '../../../app/frontend/relief/start/marks.ts'
+import { awaiting, buildingNear, hedgeLine, hedgeState, houseState, lengthM, marksOf, measuredOn, shadedShare, shadowLength, treeState, wallsState } from '../../../app/frontend/relief/start/marks.ts'
 import type { MapFeature } from '../../../app/frontend/types/index.ts'
 
 const COLS = 60
@@ -50,19 +50,31 @@ test('the house is the one lived in, its height left to the relief', () => {
   assert.equal(Math.round(lengthM(hedgeLine(meta, hedge))), 5)
 })
 
-test('set down before the finer relief, a tree and a hedge get the height it measures', () => {
-  const tree = feature(treeState(meta, at(21, 24), null))
+test('set down before the finer relief, a tree and a hedge say that they wait, and get the height it measures', () => {
+  const tree = feature(treeState(meta, at(21, 24), null, true))
   // What the server answers for a hedge without a height: the usual one, no one's.
-  const hedge = feature(hedgeState(meta, [at(45, 10), at(45, 35)], null), { height_m: 2 })
-  const told = feature(hedgeState(meta, [at(45, 10), at(45, 35)], 1.5))
-  const other = feature(treeState(meta, at(21, 24), null))
-  const changes = measuredOn(canopy(), [tree, hedge, told, other], new Set([tree, hedge, told].map((f) => f.properties.id)))
-  const heights = new Map(changes.map((change) => [change.id, change.is === 'edited' ? change.to['properties.height_m']?.[0] : null]))
-  assert.deepEqual([...heights.keys()], [tree.properties.id, hedge.properties.id])
-  assert.ok(Math.abs(Number(heights.get(tree.properties.id)) - 13) <= 0.5)
-  assert.equal(heights.get(hedge.properties.id), 3)
-  // On bare ground there is nothing to say.
-  assert.deepEqual(measuredOn(canopy(), [feature(treeState(meta, at(5, 55), null))], new Set([id])), [])
+  const hedge = feature(hedgeState(meta, [at(45, 10), at(45, 35)], null, true), { height_m: 2 })
+  const typed = feature(treeState(meta, at(21, 24), null, true), { height_m: 9 })
+  const wide = feature(treeState(meta, at(21, 24), null, true), { crown_diameter_m: 9 })
+  const bare = feature(treeState(meta, at(5, 55), null, true))
+  // Set down on a relief that shows trees: whatever it said, nothing waits.
+  const told = feature(hedgeState(meta, [at(45, 10), at(45, 35)], 1.5, false))
+  const seen = feature(treeState(meta, at(20, 25), { at: at(20, 25), heightM: 13, crownM: 12 }, true))
+  const all = [tree, hedge, typed, wide, bare, told, seen]
+  assert.deepEqual(awaiting(all, () => false), [tree, hedge, typed, wide, bare])
+  assert.deepEqual(awaiting(all, (one) => one === tree.properties.id), [hedge, typed, wide, bare], 'what is on its way to the map goes first')
+  assert.deepEqual(awaiting([feature(treeState(meta, at(1, 1), null, true), {})].map((f) => ({ ...f, properties: { ...f.properties, id: -4 } })), () => false), [], 'the map does not know it yet')
+
+  const after = new Map(measuredOn(canopy(), awaiting(all, () => false)).map((change) => [change.id, change.to]))
+  const said = (f: MapFeature, key: string) => after.get(f.properties.id)?.[`properties.${key}`]
+  for (const f of [tree, hedge, typed, wide, bare]) assert.deepEqual(said(f, 'height_awaited'), [], 'it waits no more, whatever was seen')
+  assert.ok(Math.abs(Number(said(tree, 'height_m')?.[0]) - 13) <= 0.5)
+  assert.ok(Math.abs(Number(said(tree, 'crown_diameter_m')?.[0]) - 12) <= 1)
+  assert.deepEqual(said(hedge, 'height_m'), [3])
+  assert.equal(said(typed, 'height_m'), undefined, 'a height someone wrote stays')
+  assert.equal(said(wide, 'crown_diameter_m'), undefined, 'the width of a crown too')
+  assert.ok(Number(said(wide, 'height_m')?.[0]) > 12)
+  assert.equal(said(bare, 'height_m'), undefined, 'on bare ground there is nothing to say')
 })
 
 test('the building a finger means may be a little beside it', () => {

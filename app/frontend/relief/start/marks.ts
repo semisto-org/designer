@@ -36,39 +36,53 @@ export function wallsState(meta: GridMeta, corners: readonly Spot[], name: strin
   return houseState([[...ring, ring[0]]], name)
 }
 
+/**
+ * On a tree or a hedge set down before the relief could tell its height: the
+ * element itself says that it waits, so a page closed, loaded again or opened
+ * on another machine still knows it (useMeasured). Gone once the relief was read.
+ */
+export const AWAITED = 'height_awaited'
+
 const sizes = ({ heightM, crownM }: Pick<Standing, 'heightM' | 'crownM'>) => ({ height_m: heightM, crown_diameter_m: crownM })
 
-export const treeState = (meta: GridMeta, at: Spot, standing: Standing | null): ElementState =>
-  existing('existing_tree', { type: 'Point', coordinates: toLngLat(meta, standing?.at ?? at) }, { health: 'good', keep: true, ...(standing ? sizes(standing) : {}) })
+/** `awaited`: the relief under the hand is too coarse to show a tree; a finer one will say. */
+export const treeState = (meta: GridMeta, at: Spot, standing: Standing | null, awaited = false): ElementState =>
+  existing('existing_tree', { type: 'Point', coordinates: toLngLat(meta, standing?.at ?? at) }, { health: 'good', keep: true, ...(standing ? sizes(standing) : awaited ? { [AWAITED]: true } : {}) })
 
-export const hedgeState = (meta: GridMeta, line: readonly Spot[], heightM: number | null): ElementState =>
-  existing('existing_hedge', { type: 'LineString', coordinates: line.map((p) => toLngLat(meta, p)) }, heightM != null ? { height_m: heightM } : {})
+export const hedgeState = (meta: GridMeta, line: readonly Spot[], heightM: number | null, awaited = false): ElementState =>
+  existing('existing_hedge', { type: 'LineString', coordinates: line.map((p) => toLngLat(meta, p)) }, heightM != null ? { height_m: heightM } : awaited ? { [AWAITED]: true } : {})
 
 export const lengthM = (line: readonly Spot[]): number => line.reduce((sum, p, i) => (i ? sum + Math.hypot(p.x - line[i - 1].x, p.y - line[i - 1].y) : 0), 0)
 export const hedgeLine = (meta: GridMeta, feature: MapFeature): Spot[] => (feature.geometry.type === 'LineString' ? (feature.geometry as LineString).coordinates.map((p) => toGrid(meta, p)) : [])
 
+/** The trees and hedges that wait for the relief to tell their height; `held`: something of them is still on its way to the map. */
+export const awaiting = (elements: readonly MapFeature[], held: (id: number) => boolean): MapFeature[] =>
+  elements.filter(({ properties: p }) => p[AWAITED] === true && p.id > 0 && !held(p.id))
+
 /**
- * The heights the first relief could not give, read on the finer one: `ids`
- * are the elements set down before it came. They stay where the hand put
- * them, and what someone wrote meanwhile stays too.
+ * The heights the first relief could not give, read on the finer one. The
+ * elements stay where the hand put them, and what someone wrote meanwhile (a
+ * height, the width of a crown) stays too. None of them waits any more,
+ * whether the relief saw something there or not.
  */
-export function measuredOn(land: Canopy, elements: readonly MapFeature[], ids: ReadonlySet<number>): Change[] {
-  return elements.flatMap((feature) => {
-    const { id, kind, height_m: height } = feature.properties
-    // A hedge comes back from the server with the usual height: that one was no one's.
-    if (!ids.has(id) || (height != null && !(kind === 'existing_hedge' && height === usualHeight(kind)))) return []
+export function measuredOn(land: Canopy, waiting: readonly MapFeature[]): Array<Extract<Change, { is: 'edited' }>> {
+  return waiting.flatMap((feature) => {
+    const { id, kind, height_m: height, crown_diameter_m: crown } = feature.properties
     const before = stateOf(feature)
-    let found: Record<string, number> | null = null
-    if (kind === 'existing_tree' && feature.geometry.type === 'Point') {
-      const at = toGrid(land.meta, feature.geometry.coordinates)
-      const standing = treeAt(land, at)
-      if (standing) found = { ...sizes(standing), height_m: heightAt(land, at, standing.crownM) ?? standing.heightM }
-    } else if (kind === 'existing_hedge') {
-      const top = hedgeHeight(land, hedgeLine(land.meta, feature))
-      if (top != null) found = { height_m: top }
+    const { [AWAITED]: _, ...properties } = before.properties
+    // A hedge comes back from the server with the usual height: that one was no one's.
+    if (height == null || (kind === 'existing_hedge' && height === usualHeight(kind))) {
+      if (kind === 'existing_tree' && feature.geometry.type === 'Point') {
+        const at = toGrid(land.meta, feature.geometry.coordinates)
+        const standing = treeAt(land, at)
+        const crownM = Number(crown) || standing?.crownM
+        if (standing) Object.assign(properties, { crown_diameter_m: crownM, height_m: heightAt(land, at, crownM) ?? standing.heightM })
+      } else if (kind === 'existing_hedge') {
+        const top = hedgeHeight(land, hedgeLine(land.meta, feature))
+        if (top != null) properties.height_m = top
+      }
     }
-    const change = found && edited(id, before, { ...before, properties: { ...before.properties, ...found } })
-    return change ? [change] : []
+    return edited(id, before, { ...before, properties }) ?? []
   })
 }
 

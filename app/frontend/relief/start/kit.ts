@@ -49,8 +49,6 @@ export class StartKit {
   hand: StartHand | null = null
   /** Sets a tree down where the relief sees none. */
   plant: ((at: Spot) => void) | null = null
-  /** Trees and hedges set down before the relief could tell their height. */
-  readonly unmeasured = new Set<number>()
   private readonly listeners = new Set<() => void>()
   private lent: Lent | null = null
   /** What the notebook speaks of, circled on the land. */

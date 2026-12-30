@@ -36,6 +36,7 @@ import { Pinned } from './Pinned.tsx'
 import type { PlantInk } from './plantStroke.ts'
 import { spacingOf } from './planting.ts'
 import type { RepairHandle } from '@/relief/repair/Repair'
+import { useMeasured } from '@/relief/start/useMeasured'
 import { stepOf } from './stepOf.ts'
 import { closeLine, fine, joined, madeLines, noteLines, type Lines } from './words.ts'
 import { Warned } from './Warned.tsx'
@@ -209,6 +210,7 @@ function HandParts({ ref, hand, keeper, root, mapId, controller, surface, touch,
     const timer = window.setTimeout(() => setSaid(null), Math.max(SAID_MS, said.length * READ_MS))
     return () => window.clearTimeout(timer)
   }, [said])
+  useMeasured({ controller, elements, keeper, kept, say: setSaid })
   const [moving, setMoving] = useState(false)
   const [circles, setCircles] = useState(false)
   const letGo = () => { hand.letGo(); hand.show(null); repair.current?.letGo() }
