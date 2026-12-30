@@ -33,6 +33,14 @@ export function geometryOf(meta: GridMeta, shape: Shape): MultiPolygon | null {
 
 /** What is nearest the hand: a corner within `reach` metres first, then a side. */
 export function gripAt(shape: Shape, p: Spot, reach: number): Grip | null {
+  const { corner, side } = nearest(shape, p, reach)
+  return corner ?? side
+}
+
+/** The nearest side within `reach` metres, however near a corner is. */
+export const sideAt = (shape: Shape, p: Spot, reach: number): Grip | null => nearest(shape, p, reach).side
+
+function nearest(shape: Shape, p: Spot, reach: number): { corner: Grip | null; side: Grip | null } {
   let corner: Grip | null = null
   let side: Grip | null = null
   shape.forEach((rings, polygon) => rings.forEach((ring, r) => ring.forEach((a, index) => {
@@ -46,7 +54,7 @@ export function gripAt(shape: Shape, p: Spot, reach: number): Grip | null {
     const away = far(at, p)
     if (away <= reach && away < (side?.metres ?? Infinity)) side = { is: 'side', place, at, metres: away }
   })))
-  return corner ?? side
+  return { corner, side }
 }
 
 const changed = (shape: Shape, { polygon, ring }: Place, next: (corners: Corner[]) => Corner[]): Shape =>

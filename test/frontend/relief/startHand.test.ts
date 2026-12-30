@@ -60,8 +60,11 @@ test('with the parcels in hand, a side touched is a corner more, never the neigh
   assert.deepEqual(said.drawn.map(({ how }) => how), ['added'])
   assert.equal(said.drawn[0].shape[0][0].length, 5)
   assert.ok(Math.abs(flatArea(said.drawn[0].shape[0][0]) - 10_000) < 1, 'the land is the same')
+  // As near to a corner as to be seen with it, but not on it: still the side.
+  tap(202, 120)
+  assert.deepEqual([said.pointed, said.drawn.length], [0, 2])
   // Well inside, or well outside, a parcel is meant.
-  tap(150, 150)
+  tap(150, 140)
   tap(240, 150)
   assert.equal(said.pointed, 2)
 })

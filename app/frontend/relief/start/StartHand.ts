@@ -13,7 +13,7 @@ import type { GroundSpot } from '../stroke/land.ts'
 import type { Paper } from '../stroke/paper.ts'
 import { between, closeWithin, Stroke, tapWithin, travelOf, type PointerKind, type Px } from '../stroke/recognise.ts'
 import type { Sight, Spot3 } from '../stroke/sight.ts'
-import { cornersOf, crossesAt, crossesItself, draped, flatArea, gripAt, pulled, redrawn, thinned, without, type Corner, type Grip, type Place, type Shape } from './outline.ts'
+import { cornersOf, crossesAt, crossesItself, draped, flatArea, pulled, redrawn, sideAt, thinned, without, type Corner, type Grip, type Place, type Shape } from './outline.ts'
 import type { Tool } from './session.ts'
 
 /** A corner is caught from this far (px): a finger hides what it touches. */
@@ -355,9 +355,9 @@ export class StartHand implements FreeHand {
     if (near) return { is: 'corner', metres: 0, ...(near as { place: Place; at: Spot }) }
     const box = this.host.surface.getBoundingClientRect()
     const ground = this.host.land.groundPoint({ clientX: px.x + box.left, clientY: px.y + box.top })
-    const side = ground && gripAt(shape, ground, 60 * this.metresOfPx(ground))
+    const side = ground && sideAt(shape, ground, 60 * this.metresOfPx(ground))
     const on = side && sight.at(this.raised(side.at))
-    return side?.is === 'side' && on && between(on, px) <= SIDE_PX[pointer] ? side : null
+    return side && on && between(on, px) <= SIDE_PX[pointer] ? side : null
   }
 
   // ---- On the paper ----------------------------------------------------------------------------
