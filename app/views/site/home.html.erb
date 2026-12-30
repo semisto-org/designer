@@ -67,6 +67,7 @@
       <p><%= site_copy("home.water.body") %></p>
       <p><%= site_copy("home.water.body_2") %></p>
       <p class="credit"><%= site_copy("home.water.credit") %></p>
+      <%= render "site/door", id: "door-water", label: t("marketing.home.water.ask") %>
     </div>
     <% { level: "bioul-level", swales: "bioul-swales", pond: "bioul-pond" }.each do |key, picture| %>
       <figure class="water-<%= key %>">

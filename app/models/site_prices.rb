@@ -13,6 +13,7 @@ module SitePrices
       plan = Billing::Catalog.fetch(key)
       vars[:"#{key}_net"] = euros((plan.price_cents / (1 + BELGIAN_VAT)).round)
       vars[:"#{key}_yearly"] = euros(plan.yearly_price_cents)
+      vars[:"#{key}_yearly_net"] = euros((plan.yearly_price_cents / (1 + BELGIAN_VAT)).round)
       vars[:"#{key}_launch"] = euros(Billing::Catalog.launch_offer? ? plan.launch_price_cents : plan.yearly_price_cents)
     end
     PLANS.each do |key|
@@ -21,6 +22,7 @@ module SitePrices
       vars[:"#{key}_storage"] = limits[:storage_gb]
       vars[:"#{key}_images"] = limits[:renderings_per_month]
     end
+    vars[:yearly_net] = euros((Billing::Catalog.fetch("yearly").price_cents / (1 + BELGIAN_VAT)).round)
     vars.merge(member: euros(Billing::Catalog.member_price_cents), email: Billing.contact_email)
   end
 

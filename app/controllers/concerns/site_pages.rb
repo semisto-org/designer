@@ -15,6 +15,7 @@ module SitePages
   }.freeze
 
   # Day the copy was last reviewed, and the picture a shared link shows.
+  TITLE_ROOM = 62
   SITE_UPDATED_ON = "2026-12-30".freeze
   SITE_IMAGES = { home: "home", features: "features", farms: "farms", professionals: "professionals", municipalities: "municipalities", about: "about" }.freeze
 
@@ -25,12 +26,18 @@ module SitePages
       return inertia_location(request.original_url) if request.inertia?
       @site_page = page
       seo ||= t("marketing.#{page}.seo", deep_interpolation: true, **SitePrices.vars)
-      @site_title = helpers.typo(seo[:title].include?("Terranova") ? seo[:title] : "#{seo[:title]} · Terranova")
+      @site_title = helpers.typo(site_page_title(seo[:title]))
       @site_description = helpers.typo(seo[:description])
-      image = locals[:guide] ? (locals[:guide].formal? ? "farms" : "features") : SITE_IMAGES[page]
+      image = locals[:guide] ? "guide-#{locals[:guide].slug}" : SITE_IMAGES[page]
       @site_image = image && helpers.vite_asset_path("images/site/og-#{image}.jpg")
       @site_json_ld = { "@context" => "https://schema.org", "@graph" => [ ORGANIZATION, software_json_ld, web_page_json_ld, breadcrumb_json_ld(page, seo[:title]), *json_ld ].compact }
       render "site/#{page}", layout: "site", formats: :html, locals:
+    end
+
+    # The product's name closes a title when search results have room for it.
+    def site_page_title(title)
+      signed = "#{title} · Terranova"
+      title.include?("Terranova") || signed.length > TITLE_ROOM ? title : signed
     end
 
     def software_json_ld
@@ -66,6 +73,11 @@ module SitePages
     end
 
     def site_guide_image(guide) = helpers.vite_asset_path("images/site/#{SiteHelper.pictures.fetch(guide.picture).last[:file]}")
+
+    def guide_list_json_ld(guides)
+      { "@type" => "ItemList", "itemListElement" => guides.map.with_index(1) { |guide, position|
+        { "@type" => "ListItem", position:, name: guide.title, url: "#{request.base_url}#{guide.path}" } } }
+    end
 
     def article_json_ld(guide)
       { "@type" => "Article", "headline" => guide.title, "description" => guide.meta[:description], "inLanguage" => I18n.locale.to_s, "datePublished" => guide.published.iso8601, "dateModified" => guide.updated.iso8601,

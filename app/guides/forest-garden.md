@@ -68,7 +68,7 @@ Beaucoup de projets commencent par une liste de plantes. Chez Semisto, elle arri
 
 ## Un exemple chiffré
 
-À Tourinnes-la-Grosse, Semisto a planté en décembre 2025 et mai 2026 un jardin-forêt public de 1 720 m². Il compte environ 90 arbres et arbustes, 300 plantes basses et une quinzaine d'aquatiques, de plus de cent espèces et variétés. Le chantier s'est fait avec des bénévoles. [Son plan est ouvert](/p/jardin-foret-de-la-mmc-beauvecha-bxv1q3dl06p2bt) : tu peux y toucher chaque plante.
+À Tourinnes-la-Grosse, Semisto a planté en décembre 2025 et mai 2026 un jardin-forêt public de 1 720 m². Il compte environ 90 arbres et arbustes, 300 plantes basses et une quinzaine d'aquatiques, soit 93 espèces sur la carte. Le chantier s'est fait avec des bénévoles. [Son plan est ouvert](/p/jardin-foret-de-la-mmc-beauvecha-bxv1q3dl06p2bt) : tu peux y toucher chaque plante.
 
 ## Ce qu'un jardin-forêt ne fait pas
 

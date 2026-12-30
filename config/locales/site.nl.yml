@@ -586,6 +586,8 @@ nl:
             values: [ "yes", "yes", "yes", "yes" ]
           - label: "Analyses: toekomstig klimaat en het lezen van de bodem"
             values: [ "no", "yes", "yes", "yes" ]
+          - label: "Financiële tabel over 20 jaar, te exporteren naar Excel"
+            values: ["yes", "yes", "yes", "yes"]
           - label: "Ontwerpen van je AI op de kaart (14 dagen gratis op proef)"
             values: [ "no", "yes", "yes", "yes" ]
           - label: "Offertes en tarieven voor je klanten"

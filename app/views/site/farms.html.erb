@@ -3,6 +3,10 @@
   <div>
     <p class="lead"><%= site_copy("farms.head.lead") %></p>
     <%= render "site/door", formal: true %>
+    <p class="call"><%= site_copy("farms.head.limit") %></p>
+    <nav class="jump" aria-label="<%= t("marketing.farms.head.jump.label") %>">
+      <% %i[lines meadow money].each do |id| %><a href="#<%= id %>"><%= typo t("marketing.farms.head.jump.#{id}") %></a><% end %>
+    </nav>
   </div>
 </div>
 <figure class="years-figure">
@@ -10,7 +14,7 @@
   <figcaption class="wrap"><%= site_copy("farms.head.caption") %></figcaption>
 </figure>
 
-<section class="wrap band" aria-labelledby="lines-title">
+<section class="wrap band" id="lines" aria-labelledby="lines-title">
   <div class="split">
     <h2 id="lines-title"><%= site_title("farms.lines.title") %></h2>
     <div>
@@ -19,7 +23,6 @@
         <% site_list("farms.lines.facts").each do |fact| %><div><dt><%= typo fact[:figure] %></dt><dd><%= typo fact[:label] %></dd></div><% end %>
       </dl>
       <p><%= site_copy("farms.lines.body_2") %></p>
-      <p><%= site_copy("farms.lines.body_3") %></p>
     </div>
   </div>
   <figure class="screen rows-shot">
@@ -31,9 +34,16 @@
     <figcaption><%= site_copy("farms.lines.caption") %> <%= site_copy("farms.lines.guide") %></figcaption>
   </figure>
   <p class="aside"><%= site_copy("farms.lines.limit") %></p>
+  <div class="split ledger">
+    <h3><%= site_copy("farms.lines.real.title") %></h3>
+    <div>
+      <p><%= site_copy("farms.lines.real.body") %></p>
+      <p><%= site_copy("farms.lines.real.body_2") %></p>
+    </div>
+  </div>
 </section>
 
-<section class="band sand meadow" aria-labelledby="meadow-title">
+<section class="band sand meadow" id="meadow" aria-labelledby="meadow-title">
   <figure>
     <%= site_picture "ui-meadow", alt: t("marketing.farms.meadow.alt"), sizes: "(min-width: 1000px) 62vw, 100vw" %>
     <figcaption><%= site_copy("farms.meadow.caption") %></figcaption>
@@ -76,7 +86,7 @@
   </div>
 </section>
 
-<section class="wrap band" aria-labelledby="money-title">
+<section class="wrap band" id="money" aria-labelledby="money-title">
   <div class="split">
     <h2 id="money-title"><%= site_title("farms.money.title") %></h2>
     <p class="text"><%= site_copy("farms.money.body") %></p>

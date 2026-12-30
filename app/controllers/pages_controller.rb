@@ -18,7 +18,10 @@ class PagesController < ApplicationController
   def about = render_site(:about)
 
   # Long reads, dated and sourced (app/guides/*.md).
-  def guides = render_site(:guides, guides: SiteGuide.all)
+  def guides
+    guides = SiteGuide.all
+    render_site :guides, guides:, json_ld: [ guide_list_json_ld(guides) ]
+  end
 
   def guide
     guide = SiteGuide.find(params[:slug]) or raise ActionController::RoutingError, "Unknown guide"

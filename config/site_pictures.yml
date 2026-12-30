@@ -45,7 +45,7 @@ ui-editor: { 900: 605, 1600: 1075 }
 ui-editor-phone: { 800: 1030 }
 ui-finance: { 760: 471, 1440: 893 }
 ui-finance-phone: { 585: 510 }
-ui-harvest: { 420: 522, 600: 745 }
+ui-harvest: { 594: 1214 }
 ui-meadow: { 760: 475, 1440: 900 }
 ui-meadow-phone: { 780: 682 }
 ui-offer: { 700: 468, 1200: 803 }
@@ -54,8 +54,8 @@ ui-phone-3d: { 420: 775, 680: 1255 }
 ui-public: { 760: 475, 1440: 900 }
 ui-public-phone: { 700: 1192 }
 ui-relief: { 700: 425, 1300: 789, 1900: 1153 }
-ui-rows: { 760: 475, 1440: 900 }
-ui-rows-phone: { 780: 759 }
+ui-rows: { 760: 284, 1440: 538 }
+ui-rows-phone: { 780: 511 }
 ui-shade: { 760: 488, 1440: 924 }
 ui-shade-phone: { 780: 515 }
 ui-sun: { 420: 522, 600: 745 }

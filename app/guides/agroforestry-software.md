@@ -17,6 +17,8 @@ next:
 
 Nous éditons Terranova : lis cette page en le sachant. Nous l'avons écrite d'après ce que chaque éditeur publie sur son propre site au 30 décembre 2026, sans tester à fond les produits des autres. Une case « non indiqué » veut dire que nous n'avons pas trouvé l'information.
 
+## Six logiciels comparés, fin 2026
+
 | Logiciel | Fait surtout pour | Relief du terrain | Croissance des arbres | Langue du site | Prix publié |
 | --- | --- | --- | --- | --- | --- |
 | [Terranova](page:home) | jardins-forêts, haies, petites fermes | oui, 1 m en Wallonie et en France, 30 m ailleurs en Europe | jusqu'à 30 ans, avec l'ombre | français, néerlandais | gratuit, puis %{yearly} pour un an ou %{atelier} par mois |

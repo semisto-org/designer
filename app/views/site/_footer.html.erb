@@ -12,7 +12,7 @@
     </div>
     <% {
       design: [ [ :features, "nav.features" ], [ :farms, "footer.farms" ], [ :professionals, "footer.professionals" ], [ :municipalities, "footer.municipalities" ], [ :pricing, "nav.pricing" ], [ :drone, "footer.drone" ] ],
-      know: [ [ :guides, "footer.guides" ], [ "/help", "nav.help" ], [ :plants, "footer.plants" ], [ :gallery, "footer.gallery" ], [ :open_source, "footer.open_source" ], [ :ecoconception, "footer.ecoconception" ] ],
+      know: [ [ "/help", "nav.help" ], [ :plants, "footer.plants" ], [ :gallery, "footer.gallery" ], [ :open_source, "footer.open_source" ], [ :ecoconception, "footer.ecoconception" ] ],
       semisto: [ [ :about, "footer.about_link" ], [ "https://www.semisto.org", "semisto.org" ], [ :privacy, "footer.privacy" ], [ :terms, "footer.terms" ] ]
     }.each do |group, links| %>
       <nav aria-label="<%= t("marketing.footer.#{group}") %>">
@@ -24,6 +24,13 @@
         </ul>
       </nav>
     <% end %>
+    <nav aria-label="<%= t("marketing.footer.guides_title") %>">
+      <p class="foot-title"><%= t("marketing.footer.guides_title") %></p>
+      <ul>
+        <% t("marketing.footer.guides_links").each do |slug, label| %><li><a href="<%= site_href("page:guides/#{slug}") %>"><%= typo label %></a></li><% end %>
+        <li><a href="<%= site_path(:guides) %>"><%= t("marketing.footer.guides") %></a></li>
+      </ul>
+    </nav>
     <p class="foot-legal"><%= typo(t("marketing.footer.address")) %>. <a href="mailto:<%= Billing.contact_email %>"><%= Billing.contact_email %></a><br><%= typo(t("marketing.footer.photos")) %></p>
   </div>
 </footer>

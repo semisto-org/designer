@@ -1,3 +1,5 @@
+<%# The last block of a page: the address field again, beside a photograph
+    (`final.picture` in the page's copy). %>
 <section class="final" aria-labelledby="final-title">
   <div class="wrap">
     <div>
@@ -5,5 +7,9 @@
       <p><%= site_copy("#{scope}.body") %></p>
       <%= render "site/door", id: "door-end", formal: local_assigns[:formal], client: local_assigns[:client] %>
     </div>
+    <figure>
+      <%= site_picture t("marketing.#{scope}.picture"), alt: t("marketing.#{scope}.photo_alt"), sizes: "(min-width: 62rem) 40vw, 92vw" %>
+      <figcaption><%= site_copy("#{scope}.photo") %></figcaption>
+    </figure>
   </div>
 </section>

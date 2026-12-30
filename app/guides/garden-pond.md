@@ -1,7 +1,7 @@
 ---
 title: "Creuser une mare : taille, profondeur, bâche et règles"
 seo_title: "Creuser une mare de jardin : taille, bâche, permis"
-description: "Quelle taille et quelle profondeur pour une mare de jardin, combien de bâche et de terre, comment la remplir avec le toit, et quand il faut un permis en Wallonie."
+description: "Quelle taille et quelle profondeur pour une mare de jardin, combien de bâche et de terre, comment la remplir avec le toit, et les règles en Wallonie et en France."
 lead: "Une mare vivante fait 3 à 25 m², avec une berge en pente douce et un point profond de 80 cm à 1,20 m. En Wallonie, une seule mare de moins de 100 m² par jardin, à 3 m des voisins, ne demande pas de permis tant que la terre retirée ne change pas le relief."
 updated: 2026-12-30
 published: 2026-12-30
@@ -21,7 +21,7 @@ Au point le plus bas, là où l'eau va déjà. Regarde ton terrain pendant une g
 
 Évite l'axe où l'eau dévale après l'orage. Dans un talweg, une mare se remplit de boue en quelques hivers, et le SPW demande un permis à moins de 20 m d'un axe de ruissellement [2].
 
-![Vue du ciel d'une prairie : la surface qui s'écoule vers une petite mare est coloriée](site:ui-catchment "Dans Terranova, la surface qui se vide vers une mare. Celle-ci reçoit 2,83 ha : bien trop pour 150 m², il lui faut un trop-plein ou une place plus haute.")
+![Vue du ciel d'une prairie : la surface qui s'écoule vers une petite mare est coloriée](site:ui-catchment "Dans Terranova, la surface qui se vide vers une mare. Celle-ci reçoit 2,83 ha : bien trop pour 150 m³, il lui faut un trop-plein ou une place plus haute.")
 
 ## La forme et la profondeur
 
@@ -87,7 +87,13 @@ Une mare se creuse sans permis d'urbanisme si toutes ces conditions sont remplie
 
 Ce dernier point surprend. Un remblai de plus de 50 cm de haut et de plus de 5 m³ change le relief au sens de la loi, tout comme un volume de plus de 40 m³, ou un remblai à moins de 2 m du voisin. En zone inondable ou en site protégé, le seuil est plus bas encore [5]. Étale la terre en couche mince, ou fais-la partir. Dans le doute, un appel au service urbanisme de la commune prend dix minutes.
 
-Hors de Wallonie, les seuils diffèrent. Pose la question à ta commune.
+## Les règles en France
+
+- **Le permis :** une déclaration préalable est demandée si le trou dépasse 2 m de profondeur et fait au moins 100 m². Une mare de jardin reste loin de ces deux chiffres [6].
+- **La loi sur l'eau :** elle commence à 1 000 m² de plan d'eau [7].
+- **Les distances :** le règlement sanitaire du département en fixe. Souvent 35 m d'une source ou d'un puits, et 50 m de la maison d'un tiers ; l'Oise dit 35 m, l'Aube 70 m [7][8].
+
+Le plan local d'urbanisme peut ajouter ses propres limites. Un appel à la mairie suffit avant de creuser. À Bruxelles, en Flandre et au Luxembourg, demande à ta commune.
 
 ## Les enfants
 
@@ -104,5 +110,8 @@ Dans [Terranova](page:home), tu dessines la mare sur le relief de ton terrain. T
 3. SPW, [Créer une mare](https://environnement.wallonie.be/files/Documents%20pdf/Loisirs/creer_mare.pdf).
 4. SPW Territoire, [Les petits permis du CoDT](https://territoire.wallonie.be/storage/territoire/documents/content/page/mon-projet/codt-petits-permis-.pdf), rubrique I.
 5. SPW Territoire, [Dispenses de permis](https://territoire.wallonie.be/storage/territoire/documents/content/page/mon-projet/dispenses-de-permis.pdf).
+6. Eurojuris France, [Exhaussements et affouillements soumis à déclaration préalable](https://www.eurojuris.fr/articles/exhaussements-affouillements-soumis-declaration-prealable-9903.htm) (article R421-23 du code de l'urbanisme).
+7. DREAL Grand Est, [Guide des plans d'eau](https://www.grand-est.developpement-durable.gouv.fr/IMG/pdf/2021_guide_plandeau_dreal_vlight.pdf), 2021.
+8. Préfecture de l'Oise, [Les mares et la réglementation](https://www.oise.gouv.fr/contenu/telechargement/62965/384267/file/Plaquette_les_mares_et_la_reglementation-final.pdf).
 
 Pages consultées le 30 décembre 2026. Les volumes sont calculés par nous, avec une profondeur moyenne de 45 % du point profond et 10 cm de plus pour le sable.

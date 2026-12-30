@@ -598,6 +598,8 @@ fr:
             values: ["yes", "yes", "yes", "yes"]
           - label: "Analyses : climat futur et lecture du sol"
             values: ["no", "yes", "yes", "yes"]
+          - label: "Tableau financier sur 20 ans, exporté en Excel"
+            values: ["yes", "yes", "yes", "yes"]
           - label: "Brouillons de ton IA sur la carte (14 jours d'essai offerts)"
             values: ["no", "yes", "yes", "yes"]
           - label: "Offres et barèmes pour tes clients"

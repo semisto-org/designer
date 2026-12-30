@@ -10,7 +10,7 @@
   data-choose="<%= typo t("marketing.door.choose") %>" data-none="<%= typo t("marketing.door.none#{tone}") %>" data-error="<%= typo t("marketing.door.error#{tone}") %>">
   <label for="<%= id %>-q"><%= typo local_assigns[:label] || t("marketing.door.label#{ask}") %></label>
   <div class="door-row">
-    <input id="<%= id %>-q" name="q" type="search" autocomplete="street-address" enterkeyhint="search" required minlength="3" placeholder="<%= typo t("marketing.door.placeholder") %>">
+    <input id="<%= id %>-q" name="q" type="search" autocomplete="street-address" enterkeyhint="search" required minlength="3" placeholder="<%= typo t("marketing.door.placeholder#{"_short" unless id == "door"}") %>">
     <button class="btn" type="submit"><%= t("marketing.door.submit#{ask}") %></button>
   </div>
   <button class="locate" type="button" data-locate hidden data-locating="<%= typo t("marketing.door.locating") %>" data-located="<%= t("marketing.door.located") %>" data-denied="<%= typo t("marketing.door.denied#{tone}") %>"><%= t("marketing.door.locate") %></button>
