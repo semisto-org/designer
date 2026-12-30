@@ -26,6 +26,8 @@ const KNOBS_APART = 26
 const DRAPE_M = 4
 /** How much a hand trembles (px): what it draws is that much simpler. */
 const TREMOR_PX = 5
+/** A long stroke that stops this near its start has come round (px). */
+const SHORT_OF_IT_PX = 48
 /** The walls of a shed (m²). */
 const LEAST_WALLS_M2 = 6
 
@@ -195,7 +197,7 @@ export class StartHand implements FreeHand {
       return this.tell()
     }
     this.way.push(line)
-    if (reading === 'loop' && this.way.length === 1 || this.closes(points[points.length - 1], pointer)) this.close(tremor)
+    if (reading === 'loop' && this.way.length === 1 || this.closes(points[points.length - 1], pointer, true)) this.close(tremor)
     this.tell()
   }
 
@@ -208,11 +210,14 @@ export class StartHand implements FreeHand {
     this.tell()
   }
 
-  /** Back where the way began. */
-  private closes(px: Px, pointer: PointerKind): boolean {
+  /** Back where the way began; a long stroke may stop a little short of it, as on paper. */
+  private closes(px: Px, pointer: PointerKind, drawn = false): boolean {
     const way = this.way.flat()
     const start = way[0] && this.pxOf(way[0])
-    return !!start && way.length > 2 && between(start, px) <= closeWithin(pointer) && travelOf(way.flatMap((p) => this.pxOf(p) ?? [])) > 60
+    if (!start || way.length < 3) return false
+    const travel = travelOf(way.flatMap((p) => this.pxOf(p) ?? []))
+    const within = Math.max(closeWithin(pointer), drawn ? Math.min(SHORT_OF_IT_PX, travel * 0.06) : 0)
+    return travel > 60 && between(start, px) <= within
   }
 
   /** The way round, closed; `tremor` 0 keeps every corner that was tapped. */
