@@ -91,6 +91,7 @@ import type { MapVariant } from '@/map/variants/variants'
 import { UndoHistory } from '@/map/editor/history'
 import type { LandKeeper, LandPage } from '@/relief/keep/land'
 import { LiveQueue } from '@/relief/liveQueue'
+import { Told } from '@/relief/told'
 import { ReliefPresence } from '@/relief/ReliefPresence'
 import { VariantRow } from '@/relief/VariantRow'
 import { keepViewForReload, readReloadView } from '@/lib/reloadView'
@@ -321,11 +322,23 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
   /** The elements as the server last gave them; with the hand that draws, what is on its way to it is laid over them (relief/keep). */
   const known = useRef<MapFeature[]>(features)
   const landKeeper = useRef<LandKeeper | null>(null)
-  const keepElements = useCallback((list: MapFeature[]) => {
+  /** What the page was told since it asked for a list, and what teammates change meanwhile. */
+  const [told] = useState(() => new Told<MapFeature>())
+  const [news] = useState(() => new LiveQueue<MapFeature>())
+  const layElements = useCallback((list: MapFeature[]) => {
     known.current = list
     featureList.current = landKeeper.current?.overlay(list) ?? list
     setElements(featureList.current)
   }, [])
+  const keepElements = useCallback((list: MapFeature[]) => {
+    news.back(told.heard(known.current, list).came)
+    layElements(list)
+  }, [told, news, layElements])
+  /** The elements and their plants as the server has them now. */
+  const reloadLand = useCallback((also: string[] = [], onFinish?: () => void) => {
+    const came = told.ask()
+    router.reload({ only: ['growingPlants', 'features', ...also], onBeforeUpdate: (page) => came(page.props.features as MapFeature[] | undefined), onFinish })
+  }, [told])
   // The land today or the project: the 3D shows one at a time, as the plan does.
   // The project has variants (map/variants): the one looked at is the same as on the map.
   useLayoutEffect(() => {
@@ -394,12 +407,8 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
   }, [growingPlants, growPlants])
   useEffect(() => {
     // Asked for before the last save, a list may come back after it: what one just did does not jump back.
-    const now = new Map(known.current.map((f) => [f.properties.id, f]))
-    keepElements(features.map((f) => {
-      const here = now.get(f.properties.id)
-      return here && here.properties.lockVersion > f.properties.lockVersion ? here : f
-    }))
-  }, [features, keepElements])
+    layElements(told.over(features, known.current))
+  }, [features, told, layElements])
 
   // ---- Any element of the library, drawn and set here (relief/elements).
   const [studioRequest, setStudioRequest] = useState<StudioRequest>(null)
@@ -516,15 +525,14 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
     known: (id) => known.current.find((f) => f.properties.id === id),
     learnt: (came, removed) => learnt.current(came, removed), show: () => showKept.current(), apart: { current: null }, across: { current: null },
   } : null), [journal, userId])
-  const news = useRef(new LiveQueue<MapFeature>())
   const inHand = () => !!studio.current?.holding() || !!hand.current?.holding() || !!controller.current?.waterKind || saving.current || heldScene.current != null
   const showNews = useRef(() => {})
   // One change shows at once; those that come in a crowd (phases kept, a palette laid out) are drawn together at the next beat.
   const shownAt = useRef(-Infinity)
   const newsCame = () => { if (performance.now() - shownAt.current > NEWS_BEAT_MS) showNews.current() }
   showNews.current = () => {
-    if (!news.current.size || inHand()) return
-    const { changed, gone } = news.current.take(known.current)
+    if (!news.size || inHand()) return
+    const { changed, gone } = news.take(known.current)
     if (gone.length) removeElements(gone)
     if (!changed.length) return
     // Someone started a variant: its name comes with its first element.
@@ -536,8 +544,8 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
   useLiveFeatures(map.id, userId, {
     features: elements,
     selectedId: studioRequest?.step === 'sheet' ? studioRequest.id : null,
-    upsertFeatures: (list) => { news.current.changed(list); newsCame() },
-    removeFeatures: (ids) => { news.current.gone(ids); newsCame() },
+    upsertFeatures: (list) => { news.changed(list); newsCame() },
+    removeFeatures: (ids) => { news.gone(ids); newsCame() },
     notify: (message) => toast(message),
   })
   useEffect(() => {
@@ -562,7 +570,7 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
     window.clearTimeout(plantsReload.current)
     plantsReload.current = window.setTimeout(() => {
       // Without network, what is done waits: the first save that goes through asks again.
-      if (navigator.onLine) router.reload({ only: ['growingPlants', 'features'] })
+      if (navigator.onLine) reloadLand()
     }, 200)
     scheduleReload(map.id)
   }
@@ -966,6 +974,7 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
 
   /** What two ideas side by side (relief/ideas) ask of the page. */
   const ideaActs: IdeaActs = {
+    reload: () => new Promise((resolve) => reloadLand(['variants'], resolve)),
     noon: (date) => {
       const c = controller.current
       if (!c || !date) return updateSun({ mode: 'off' })
@@ -2123,7 +2132,7 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
             onMovePlant={movePlant}
             onGround={() => { setStudioRequest(null); setProbe(groundUnder.current) }}
             onPlant={choosePlant}
-            onPlantingChanged={() => router.reload({ only: ['growingPlants', 'features'] })}
+            onPlantingChanged={() => reloadLand()}
             onWater={(kind) => { setFigurePlacing(false); startWater(kind) }}
             figure={figurePlacing ? figure : null}
             onFigure={chooseFigure}

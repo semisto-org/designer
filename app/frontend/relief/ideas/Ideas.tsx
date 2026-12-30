@@ -1,5 +1,4 @@
 import { lazy, Suspense, useCallback, useRef, useState, type ReactNode } from 'react'
-import { router } from '@inertiajs/react'
 import { Button } from '@/components/ui/Button'
 import { toast } from '@/components/ui/toast'
 import { api } from '@/lib/api'
@@ -42,7 +41,7 @@ export default function Ideas(props: IdeasProps): ReactNode {
       setVariants(ideas)
       onFeatures(features)
       // Its plants grow before it stands: the page brings them.
-      await new Promise<void>((resolve) => router.reload({ only: ['growingPlants', 'features', 'variants'], onFinish: () => resolve() }))
+      await acts.reload()
       const plan = from ?? ideas.find((idea) => idea.id !== id)?.id ?? null
       setOther(plan)
       showVariant(id)

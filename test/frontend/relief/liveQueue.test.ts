@@ -19,3 +19,11 @@ test('an element saved here meanwhile is not taken back', () => {
   queue.changed([f(1, 2)])
   assert.deepEqual(queue.take([f(1, 3)]), { changed: [], gone: [] })
 })
+
+test('an element brought back since does not leave again on old news', () => {
+  const queue = new LiveQueue<ReturnType<typeof f>>()
+  queue.gone([1, 2])
+  queue.changed([f(3, 1)])
+  queue.back([1, 3])
+  assert.deepEqual(queue.take([f(1, 2), f(2), f(3)]), { changed: [f(3, 1)], gone: [2] })
+})

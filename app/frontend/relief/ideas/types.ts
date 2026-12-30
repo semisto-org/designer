@@ -14,6 +14,8 @@ export const across = (half: Half): Half => (half === 'first' ? 'second' : 'firs
 export type IdeaLand = { features: OverlayFeature[]; growing: GrowingPlantsData }
 
 export type IdeaActs = {
+  /** The elements, their plants and the ideas, as the server has them now. */
+  reload: () => Promise<void>
   /** The sun at its highest on the longest or the shortest day; null: put out. */
   noon: (date: Extract<SunDate, 'summer' | 'winter'> | null) => void
   /** Cards closed, tools down, the project on the land. */
