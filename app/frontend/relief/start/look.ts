@@ -12,9 +12,11 @@ export class Look {
   private readonly flight: Flight
   private readonly calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-  constructor(controller: () => ReliefController | null, root: HTMLElement) {
+  /** `free`: the part of the picture left free, where it is not the notebook's page that takes some. */
+  constructor(controller: () => ReliefController | null, root: HTMLElement, free?: (eye: { width: number; height: number }) => Room) {
     this.controller = controller
     this.root = root
+    if (free) this.room = free
     this.flight = new Flight(controller, this.calm)
     // The hand on the land always wins.
     root.addEventListener('pointerdown', this.stop, true)
@@ -44,7 +46,7 @@ export class Look {
     this.flight.to(ground.meta, pose())
   }
 
-  private room({ width, height }: { width: number; height: number }): Room {
+  private room = ({ width, height }: { width: number; height: number }): Room => {
     const styles = getComputedStyle(this.root)
     const phone = width < 640
     const book = phone ? this.root.querySelector('[data-start-book]')?.getBoundingClientRect().height ?? 0 : 0

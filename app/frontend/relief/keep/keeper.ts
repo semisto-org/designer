@@ -16,6 +16,8 @@ export type KeeperPage = {
   send: (token: string, ops: Op[]) => Promise<Answer>
   /** How a jump over so many steps is called: « 13 gestes ». */
   several?: (count: number) => string
+  /** What a gesture changes, as the page wants it done (two ideas side by side: relief/ideas/apart.ts). */
+  meant?: (changes: Change[]) => Change[]
 }
 
 export type Asked = { parcel: Parcel; clash: Clash }
@@ -141,7 +143,8 @@ export class Keeper {
   }
 
   /** One gesture: one step, one request, all or none. */
-  do(label: string, changes: Change[], { readsEnds = false }: { readsEnds?: boolean } = {}): string | null {
+  do(label: string, asked: Change[], { readsEnds = false }: { readsEnds?: boolean } = {}): string | null {
+    const changes = this.page.meant?.(asked) ?? asked
     if (!changes.length) return null
     const token = crypto.randomUUID()
     this.noteOrigins(changes)

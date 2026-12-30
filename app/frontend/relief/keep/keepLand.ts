@@ -45,6 +45,7 @@ export function keepLand(land: LandPage, mapId: number, meta: GridMeta, drawn: (
     show: () => { land.show(); drawn() },
     send: (token, ops) => send(mapId, token, ops),
     several: (count) => t('relief_repair.steps.several', { count }),
+    meant: (changes) => land.apart.current?.(changes, () => keeper.fresh()) ?? changes,
   }, land.history, new Shelf(browserBox(), land.userId, mapId))
   const kin: Kin = {
     of: (id) => keeper.originOf(id), drawnAs: (id) => keeper.drawnAs(id),
@@ -60,7 +61,10 @@ export function keepLand(land: LandPage, mapId: number, meta: GridMeta, drawn: (
       })
     },
   }
-  land.keeper.current = { overlay: (known) => keeper.outbox.overlay(known), grown: (plants, shown) => grownAs(plants, shown, kin) }
+  land.keeper.current = {
+    overlay: (known) => keeper.outbox.overlay(known), grown: (plants, shown) => grownAs(plants, shown, kin),
+    do: (label, changes) => keeper.do(label, changes), fresh: () => keeper.fresh(), came: (token) => keeper.outbox.came(token), settled: () => keeper.outbox.settled(),
+  }
   // What waited from an earlier visit shows from the start.
   if (keeper.outbox.size) { land.show(); drawn() }
   return keeper

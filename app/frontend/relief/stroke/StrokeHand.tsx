@@ -137,7 +137,7 @@ export default function StrokeHandLayer(props: Props) {
     }
   }, [controller, surface, land, mapId])
 
-  const root = surface.current?.parentElement ?? null
+  const root = surface.current?.closest<HTMLElement>('[data-relief-page]') ?? null
   useEffect(() => {
     if (!root) return
     root.dataset.strokeHand = ''

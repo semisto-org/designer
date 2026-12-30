@@ -1,0 +1,61 @@
+/* Two ideas for one land, side by side (relief/ideas): fetched with it only. */
+[data-relief-page] { --spine: 14px; }
+[data-ideas] [data-credits] { bottom: calc(var(--ledger, 0px) + 0.25rem); }
+
+/* The two halves of the picture. The hand works in one, on the same page as before. */
+.idea-half { position: absolute; top: 0; width: 50%; height: calc(100% - var(--ledger, 0px)); }
+.idea-half[data-half="first"] { left: 0; }
+.idea-half[data-half="second"] { left: 50%; }
+.idea-worked { --scene-left: 0.75rem; --scene-right: 0.75rem; --card-bottom: 5.5rem; --card-top: 4.25rem; --ink-up: 0rem; }
+
+/* Paper until the other idea stands on the land. */
+.idea-veil { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; padding: 2rem; text-align: center; background: var(--color-paper); transition: opacity 420ms ease; }
+[data-standing] > .idea-veil { opacity: 0; pointer-events: none; }
+
+/* The spine of the notebook, where the two pages are sewn. */
+.idea-spine { position: absolute; z-index: 6; top: 0; left: calc(50% - var(--spine) / 2); width: var(--spine); height: calc(100% - var(--ledger, 0px)); pointer-events: none; background: linear-gradient(90deg, rgb(60 57 86 / 0.18), transparent 22% 78%, rgb(60 57 86 / 0.18)), var(--color-paper); }
+.idea-spine::before { content: ""; position: absolute; inset: 0 auto 0 calc(50% - 1px); border-left: 2px dashed rgb(60 57 86 / 0.34); }
+.idea-close { position: absolute; z-index: 21; top: 0.75rem; left: calc(50% - 22px); }
+
+/* A name on a strip of tape, at the top of its half. */
+.idea-name { position: absolute; z-index: 20; top: 0.75rem; max-width: calc(50% - 4rem); }
+.idea-name[data-half="first"] { left: 1rem; }
+.idea-name[data-half="second"] { left: calc(50% + 2.75rem); }
+.idea-tape { background: color-mix(in srgb, var(--color-humus-100) 92%, transparent); rotate: -1deg; box-shadow: 0 2px 5px rgb(26 26 26 / 0.16); clip-path: polygon(0 0, 100% 0, calc(100% - 4px) 17%, 100% 34%, calc(100% - 4px) 51%, 100% 68%, calc(100% - 4px) 84%, 100% 100%, 0 100%, 4px 84%, 0 68%, 4px 51%, 0 34%, 4px 17%); }
+.idea-stamp { rotate: -7deg; padding: 0.35rem 0.7rem 0.4rem; border: 2.5px double currentColor; border-radius: 999px; background: color-mix(in srgb, var(--color-paper) 78%, transparent); }
+.idea-says { width: fit-content; margin: 0.4rem 0 0 0.35rem; padding: 0.2rem 0.55rem 0.3rem; border-radius: 999px; background: color-mix(in srgb, var(--color-paper) 82%, transparent); rotate: -1deg; }
+
+/* A sheet of tracing paper that hangs, the plan showing through it. */
+.idea-sheet { position: absolute; inset: 0; background: color-mix(in srgb, var(--color-paper) 88%, transparent); box-shadow: 0 5px 12px rgb(26 26 26 / 0.2); border-radius: 0 0 3px 14px; transition: translate 200ms ease; }
+.idea-sheet::after { content: ""; position: absolute; left: 0; bottom: 0; width: 16px; height: 16px; border-radius: 0 6px 0 14px; background: linear-gradient(45deg, transparent 48%, rgb(60 57 86 / 0.2) 50%, rgb(60 57 86 / 0.06) 80%); }
+.idea-sheet-under { rotate: 3deg; translate: 7px -3px; background: color-mix(in srgb, var(--color-humus-100) 80%, transparent); }
+.idea-tab:hover .idea-sheet:not(.idea-sheet-under) { translate: 0 5px; }
+
+/* The strip of paper under both, where each idea says what it gives. */
+.idea-ledger { position: absolute; z-index: 15; inset: auto 0 0; display: grid; align-items: start; gap: 0 1.25rem; padding: 0.35rem 1.25rem max(0.6rem, env(safe-area-inset-bottom)); border-top: 1px solid rgb(60 57 86 / 0.16); box-shadow: 0 -6px 18px rgb(26 26 26 / 0.12); grid-template: "light table from" auto "lesson table outside" 1fr / minmax(17rem, 1fr) minmax(38rem, 50rem) minmax(17rem, 1fr); }
+.idea-ledger::before { display: none; }
+.idea-light { grid-area: light; }
+.idea-from { grid-area: from; display: flex; align-items: center; justify-content: flex-end; gap: 0.25rem; }
+.idea-lesson { grid-area: lesson; padding-top: 0.5rem; }
+.idea-outside { grid-area: outside; padding-top: 0.5rem; }
+.idea-table { grid-area: table; width: 100%; table-layout: fixed; border-collapse: collapse; }
+.idea-table tbody tr { border-top: 1px dashed rgb(60 57 86 / 0.2); }
+.idea-table tbody :is(td, th) { height: 2rem; }
+.idea-table thead td { width: 42%; }
+/* What is counted in the middle, and how much more on the side of the idea that has more. */
+.idea-label { display: grid; align-items: center; gap: 0.4rem; grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr); }
+.idea-more { display: flex; align-items: center; gap: 0.25rem; white-space: nowrap; font-size: var(--text-sm); }
+.idea-more svg { width: 1rem; height: 1rem; color: var(--color-prune-700); }
+.idea-table .idea-names { display: none; }
+
+@media (orientation: portrait) {
+  .idea-half { width: 100%; height: calc((100% - var(--ledger, 0px)) / 2); }
+  .idea-half[data-half="second"] { left: 0; top: calc((100% - var(--ledger, 0px)) / 2); }
+  .idea-spine { left: 0; top: calc((100% - var(--ledger, 0px)) / 2 - var(--spine) / 2); width: 100%; height: var(--spine); background: linear-gradient(180deg, rgb(60 57 86 / 0.18), transparent 22% 78%, rgb(60 57 86 / 0.18)), var(--color-paper); }
+  .idea-spine::before { inset: calc(50% - 1px) 0 auto 0; border-left: 0; border-top: 2px dashed rgb(60 57 86 / 0.34); }
+  .idea-close { top: calc((100% - var(--ledger, 0px)) / 2 - 22px); left: auto; right: 1rem; }
+  .idea-name { max-width: calc(100% - 6rem); }
+  .idea-name[data-half="second"] { left: 1rem; top: calc((100% - var(--ledger, 0px)) / 2 + 1rem); }
+  .idea-ledger { grid-template: "light from" auto "table table" auto "lesson outside" auto / 1fr 1fr; }
+  .idea-table .idea-names { display: table-row; }
+}
