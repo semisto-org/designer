@@ -45,18 +45,21 @@ module Boundaries
     # a parcel one does not own after all. What is left thinner than ~10 cm
     # along the shared edges goes with it. nil when nothing is left.
     def without(geometry, part)
-      connection = ActiveRecord::Base.connection
-      whole, gone = [ geometry, part ].map { |g| "ST_MakeValid(ST_SetSRID(ST_GeomFromGeoJSON(#{connection.quote(g.to_json)}), 4326))" }
       sql = <<~SQL.squish
-        WITH rest AS (SELECT ST_CollectionExtract(ST_MakeValid(ST_Difference(#{whole}, #{gone})), 3) AS g),
-        clean AS (
+        WITH rest AS (
+          SELECT ST_CollectionExtract(ST_MakeValid(ST_Difference(
+            ST_MakeValid(ST_SetSRID(ST_GeomFromGeoJSON(:whole), 4326)), ST_MakeValid(ST_SetSRID(ST_GeomFromGeoJSON(:part), 4326))
+          )), 3) AS g
+        ), clean AS (
           SELECT ST_CollectionExtract(ST_MakeValid(
-            ST_Buffer(ST_Buffer(g, -#{SLIVER}, 'join=mitre mitre_limit=5'), #{SLIVER}, 'join=mitre mitre_limit=5')
+            ST_Buffer(ST_Buffer(g, -:sliver, 'join=mitre mitre_limit=5'), :sliver, 'join=mitre mitre_limit=5')
           ), 3) AS g FROM rest
         )
         SELECT ST_AsGeoJSON(ST_Multi(g), 8) FROM clean WHERE NOT ST_IsEmpty(g)
       SQL
-      json = connection.select_value(sql, "Boundaries::GeometryUnion.without")
+      json = ActiveRecord::Base.connection.select_value(
+        ActiveRecord::Base.sanitize_sql_array([ sql, { whole: geometry.to_json, part: part.to_json, sliver: SLIVER } ]), "Boundaries::GeometryUnion.without"
+      )
       json && JSON.parse(json)
     end
   end
