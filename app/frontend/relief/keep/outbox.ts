@@ -32,6 +32,8 @@ export type Parcel = {
   changes: Change[]
   /** The whole element as the gesture left it, for those that may have to be brought back. */
   whole: Record<number, ElementState>
+  /** The elements as they were when it was sent: the server works some values out by itself, and they go back with it. */
+  left?: Record<number, { state: ElementState; lock: number }>
   /** The ends of a line are read again where it now lies, instead of staying tied to what it names. */
   readsEnds: boolean
   state: 'waiting' | 'sending' | 'asked' | 'refused'
@@ -190,7 +192,12 @@ export class Outbox {
       const { ops, clashes } = this.plan(parcel)
       const told = clashes.every((clash) => parcel.who[clash.id])
       if (clashes.length && told) { this.ask(parcel, clashes); continue }
-      if (!ops.length) { this.arrive(parcel, [], [], {}); continue }
+      // Done already, and only its answer was lost: the land says what came of it.
+      if (!ops.length) { this.arrive(parcel, idsOf(parcel).flatMap((id) => (this.echoed(parcel, id) ? this.host.known(id)! : [])), [], {}); continue }
+      for (const id of idsOf(parcel)) {
+        const now = this.host.known(id)
+        if (now && !this.echoed(parcel, id)) (parcel.left ??= {})[id] = { state: stateOf(now), lock: now.properties.lockVersion }
+      }
       parcel.state = 'sending'
       parcel.tries++
       this.host.keep(parcel)
@@ -222,6 +229,16 @@ export class Outbox {
     this.running = false
     this.host.shown([])
     for (const resolve of this.idle.splice(0)) resolve()
+  }
+
+  /** The element is one save further than when the gesture left: the server's echo can come before its answer. */
+  private echoed(parcel: Parcel, id: number): boolean {
+    const left = parcel.left?.[id]
+    return !!left && this.host.known(id)?.properties.lockVersion === left.lock + 1 && parcel.changes.every((change) => {
+      if (change.id !== id) return true
+      const { moved, clashes } = change.is === 'edited' ? laid(stateOf(this.host.known(id)!), change) : { moved: true, clashes: [] }
+      return !moved && !clashes.length
+    })
   }
 
   /** What the bin no longer has either cannot be brought back: it is made anew, as it was. */
@@ -311,8 +328,8 @@ export class Outbox {
       const after = given.get(change.id)
       if (!after) return change
       if (change.is === 'made') return { ...change, state: stateOf(after) }
-      const before = this.host.known(change.id)
-      return (change.is === 'edited' && before && edited(change.id, stateOf(before), stateOf(after))) || change
+      const before = parcel.left?.[change.id]
+      return (change.is === 'edited' && before && edited(change.id, before.state, stateOf(after))) || change
     })
     this.parcels = this.parcels.filter((other) => other !== parcel)
     this.host.forget(parcel.token)

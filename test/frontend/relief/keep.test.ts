@@ -56,6 +56,10 @@ class Server {
   /** Answers lost on their way back: done, but the page never knows. */
   dropAnswers = 0
   requests = 0
+  /** Told of each save before its answer, as the live channel of the map does. */
+  echo: ((features: MapFeature[]) => void) | null = null
+  /** What the server works out by itself, as a water line finds where it leaves from. */
+  derive: ((state: ElementState) => void) | null = null
 
   put(state: ElementState): number { this.rows.set(++this.next, { state, lock: 0, binned: false, by: 'Ana' }); return this.next }
   feature(id: number): MapFeature {
@@ -93,12 +97,13 @@ class Server {
         row.by = 'Moi'
         if (op.op === 'trash') { row.binned = true; row.lock++; removed.push(op.id); continue }
         if (op.op === 'restore') { row.binned = false; row.lock++ }
-        if (op.op === 'save') { row.state = { ...row.state, ...structuredClone(op.feature) }; row.lock++ }
+        if (op.op === 'save') { row.state = { ...row.state, ...structuredClone(op.feature) }; if (!op.keep_links) this.derive?.(row.state); row.lock++ }
         touched.push(op.id)
       }
     }
     const answer: Answer = { is: 'done', features: [...new Set(touched)].map((id) => this.feature(id)), removed, keys }
     this.answers.set(token, answer)
+    this.echo?.(answer.is === 'done' ? answer.features : [])
     if (this.dropAnswers > 0) { this.dropAnswers--; return { is: 'lost' } }
     return answer
   }
@@ -206,6 +211,27 @@ test('ten steps back then forward leave exactly the same data, through a reload 
   assert.equal(server.content, end)
   assert.equal(page.history.list.undone.length, 0)
   page.keeper.dispose()
+})
+
+test('what the server adds by itself goes back too, even when its echo comes before its answer, or alone', async () => {
+  for (const lost of [0, 1]) {
+    const server = new Server()
+    const id = server.put(state(1, { kind: 'swale' }))
+    const start = server.content
+    const page = new Page(server, browser())
+    server.derive = (own) => { own.properties = { ...own.properties, from_id: 33 } }
+    server.echo = (features) => { page.known = page.known.map((f) => features.find((g) => g.properties.id === f.properties.id) ?? f) }
+    server.dropAnswers = lost
+    const was = page.state(id)
+    page.keeper.do('déplacement', [edited(id, was, { ...was, geometry: { type: 'Point', coordinates: [2, 50] } })!], { readsEnds: true })
+    await page.quiet()
+    await page.quiet()
+    assert.equal(page.state(id).properties.from_id, 33)
+    await page.keeper.go(-1)
+    await page.quiet()
+    assert.equal(server.content, start)
+    page.keeper.dispose()
+  }
 })
 
 test('a step taken back before it left is never sent', async () => {
