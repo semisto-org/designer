@@ -90,17 +90,18 @@ module SiteHelper
   def site_guide(guide)
     html = typo(guide.html)
       .gsub(/href="(page:[^"]+)"/) { %(href="#{site_href($1)}") }
-      .gsub(%r{<table>.*?</table>}m) { guide_table(_1) }
+      .gsub(%r{<table>.*?</table>}m) { guide_table(_1, caption: $~.pre_match.scan(%r{<h2[^>]*>(.*?)</h2>}m).last&.first) }
       .gsub(SiteGuide::PICTURE) { tag.figure(site_picture($1, alt: CGI.unescapeHTML($2), sizes: "(min-width: 60rem) 56rem, 92vw") + (tag.figcaption(CGI.unescapeHTML($3)) if $3)) }
       .gsub(SiteGuide::DRAWING) { render("site/guide_#{$1}") }
     html.html_safe
   end
 
   # A Markdown table as the site's tables: the first cell of a row is its
-  # header, and each value says its column on a phone (_table).
-  def guide_table(html)
+  # header, and each value says its column on a phone (_table). Its caption,
+  # for screen readers and search engines, is the title it stands under.
+  def guide_table(html, caption: nil)
     cells = Nokogiri::HTML5.fragment(html).css("tr").map { |row| row.css("th, td").map { _1.inner_html.html_safe } }
-    render "site/table", head: cells.first, rows: cells.drop(1)
+    render "site/table", head: cells.first, rows: cells.drop(1), caption: (strip_tags(caption) if caption)
   end
 
   # The page in the other language: « Nederlands » on a French page.

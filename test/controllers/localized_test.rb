@@ -87,7 +87,7 @@ class LocalizedTest < ActionDispatch::IntegrationTest
 
   test "public pages point search engines to each language" do
     get "/tarifs"
-    assert_includes response.body, %(hreflang="nl-BE" href="http://www.example.com/nl/prijzen")
+    assert_includes response.body, %(hreflang="nl" href="http://www.example.com/nl/prijzen")
     assert_includes response.body, %(hreflang="x-default" href="http://www.example.com/tarifs")
     get "/nl/prijzen"
     assert_includes response.body, %(<meta property="og:locale" content="nl_BE")

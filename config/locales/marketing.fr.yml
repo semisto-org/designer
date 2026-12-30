@@ -725,7 +725,7 @@ fr:
     guides:
       seo:
         title: "Guides d'agroforesterie et de jardin-forêt"
-        description: "Sept guides datés et sourcés : jardin-forêt, plan de permaculture, baissières, écart entre les lignes d'arbres, prix d'une haie et primes, logiciels."
+        description: "Dix guides datés et sourcés : jardin-forêt, son prix, distance entre fruitiers, mare, baissière, lignes d'arbres, prix d'une haie et primes, logiciels."
       title: "Guides avec les chiffres et leurs sources"
       lead: "Des réponses aux questions qu'on nous pose avant de planter. Chaque page donne ses calculs, ses sources et la date où nous les avons vérifiées."
       byline: "Semisto. Mis à jour le %{date}. Une erreur, un chiffre dépassé ? [Écris-nous](mailto:hello@semisto.org)"

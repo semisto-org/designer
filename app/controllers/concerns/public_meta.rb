@@ -41,7 +41,7 @@ module PublicMeta
     def language_alternates
       paths = I18n.available_locales.to_h { |locale| [ locale, SitePaths.translated(request.path, locale) ] }.compact
       return [] if paths.empty?
-      alternates = paths.map { |locale, path| { tag_name: "link", head_key: "alternate-#{locale}", rel: "alternate", hreflang: "#{locale}-BE", href: "#{request.base_url}#{path}" } }
+      alternates = paths.map { |locale, path| { tag_name: "link", head_key: "alternate-#{locale}", rel: "alternate", hreflang: locale.to_s, href: "#{request.base_url}#{path}" } }
       alternates << { tag_name: "link", head_key: "alternate-default", rel: "alternate", hreflang: "x-default", href: "#{request.base_url}#{paths.fetch(:fr)}" }
     end
 

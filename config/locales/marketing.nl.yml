@@ -396,7 +396,7 @@ nl:
       meadow:
         title: "Sur une pâture, la haie suit la courbe"
         body: "Cette prairie de 8,8 ha, en Côte-d'Or, perd 38 m de haut en bas. Touchez un point de la pente : Terranova trace la courbe de niveau qui y passe, puis des parallèles à l'écart que vous choisissez. Entre deux haies, le troupeau garde 50 m d'herbe, avec de l'ombre et moins de vent."
-        fence: "Comptez la clôture. Le barème français met 1,50 € par mètre pour poser un fil électrique et 4,50 € pour du barbelé, d'un seul côté. Trois cents mètres de haie clôturés des deux côtés ajoutent donc 900 à 2 700 €, plus les passages."
+        fence: "Comptez la clôture. Le barème français met 1,50 € par mètre pour poser un fil électrique et 4,50 € pour du barbelé, d'un seul côté. Pour 300 m clôturés des deux côtés, prévoyez 900 à 2 700 € de pose, plus le matériel et les passages."
         body_2: "Chaque haie a sa fiche : longueur, rangs, écart entre plants, hauteur visée. Le nombre de plants suit quand vous changez l'un d'eux."
         caption: "Haie de 436 m, deux rangs, un plant tous les 70 cm : 1 248 plants. À l'écran, elle a 15 ans. Exemple dessiné par nous. Relief et photo : IGN."
         alt: "Vue 3D d'une prairie en pente traversée par trois haies qui suivent les courbes de niveau, avec la fiche d'une haie : longueur 436 m, 2 rangs, 1 248 plants"
@@ -725,7 +725,7 @@ nl:
     guides:
       seo:
         title: "Guides d'agroforesterie et de jardin-forêt"
-        description: "Sept guides datés et sourcés : jardin-forêt, plan de permaculture, baissières, écart entre les lignes d'arbres, prix d'une haie et primes, logiciels."
+        description: "Dix guides datés et sourcés : jardin-forêt, son prix, distance entre fruitiers, mare, baissière, lignes d'arbres, prix d'une haie et primes, logiciels."
       title: "Guides avec les chiffres et leurs sources"
       lead: "Des réponses aux questions qu'on nous pose avant de planter. Chaque page donne ses calculs, ses sources et la date où nous les avons vérifiées."
       byline: "Semisto. Mis à jour le %{date}. Une erreur, un chiffre dépassé ? [Écris-nous](mailto:hello@semisto.org)"

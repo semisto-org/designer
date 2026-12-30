@@ -1,6 +1,9 @@
 <div class="wrap split head">
   <h1><%= site_title("features.head.title") %></h1>
-  <p class="lead"><%= site_copy("features.head.lead") %></p>
+  <div>
+    <p class="lead"><%= site_copy("features.head.lead") %></p>
+    <%= render "site/door" %>
+  </div>
 </div>
 <figure class="wrap screen">
   <%= site_picture "ui-editor", alt: t("marketing.features.head.alt"), sizes: "(min-width: 1240px) 1200px, 100vw", eager: true %>

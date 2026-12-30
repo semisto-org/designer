@@ -8,6 +8,7 @@
 <% brief = rows.all? { |row| row.drop(1).all? { plain.(_1).size < 18 } } %>
 <% kind = columns == 3 && brief ? "short" : (columns.in?(4..5) && brief ? "tight#{" five" if columns == 5}" : nil) %>
 <table class="<%= [ "data", kind ].compact.join(" ") %>">
+  <% if local_assigns[:caption] %><caption class="sr"><%= caption %></caption><% end %>
   <% if columns.positive? %>
     <thead><tr><% head.each do |cell| %><th scope="col"><%= site_text cell %></th><% end %></tr></thead>
   <% end %>
