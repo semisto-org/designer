@@ -518,7 +518,7 @@ picture { display: contents; } source { display: none; }
 .stem { stroke: #6d7a00; stroke-width: .7; } .flower { fill: #b3678a; stroke: none; }
 .house { fill: #efe8d9; stroke: #6b6358; stroke-width: .8; stroke-linejoin: round; } .wall { fill: #ddd2be; stroke: #6b6358; stroke-width: .7; }
 .soil { fill: #e4d8c0; } .ground { fill: none; stroke: #54473a; stroke-width: 1.3; } .hatch { fill: none; stroke: #b9a68a; stroke-width: .6; }
-.pond-cut { fill: #a9c6cf; stroke: #4f7f8c; stroke-width: .8; }
+.pond { fill: #a9c6cf; stroke: #4f7f8c; stroke-width: .8; }
 .man circle { fill: #2b2940; } .man path { fill: none; stroke: #2b2940; stroke-width: 1.2; stroke-linecap: round; }
 .rule path { stroke: var(--line); stroke-width: .6; stroke-dasharray: 1 4; } .rule text { fill: var(--mute); font: 400 7px var(--sans); text-anchor: end; }
 .names path { stroke: #8d7f6c; stroke-width: .5; } .names text { fill: var(--ink); font: 500 7.6px var(--sans); text-anchor: middle; }
