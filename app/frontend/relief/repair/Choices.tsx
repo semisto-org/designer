@@ -7,6 +7,7 @@ import { RowButton } from '@/components/ui/RowButton'
 import { t } from '@/lib/i18n'
 import { localeTag } from '@/lib/locale'
 import { iconComponent } from '@/map/drawing/icons'
+import { quoted } from '@/relief/keep/names.ts'
 import { usePlanting } from '@/map/plants/store'
 import { paletteNeeds } from '@/relief/paletteItem'
 import type { FitLevel, PlantNeeds } from '@/relief/plantFit'
@@ -35,7 +36,7 @@ export function Choices({ mapId, hand, features, kinds, repair, nameOf, onPlants
     <div className="p-2 pt-2.5">
       <div className="flex items-start gap-1 pl-1.5">
         <p className="min-w-0 flex-1 pt-0.5 font-serif text-xl font-semibold leading-tight text-loam-900">
-          {features.length === 1 ? t('relief_repair.swap.title', { name: nameOf(features[0]) }).replace(/« | »/g, (mark) => mark.replace(' ', '\u00a0')) : t('relief_repair.swap.title_many', { count: features.length })}
+          {features.length === 1 ? quoted(t('relief_repair.swap.title', { name: nameOf(features[0]) })) : t('relief_repair.swap.title_many', { count: features.length })}
         </p>
         <IconButton label={t('relief_repair.swap.close')} onClick={onClose} className="-mr-1 -mt-2 size-12!"><X /></IconButton>
       </div>

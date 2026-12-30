@@ -13,3 +13,6 @@ export function elementName(mapId: number, feature: MapFeature | undefined, grow
 
 /** « l'ajout de… »: a line of the list starts with a capital. */
 export const capital = (text: string) => text.charAt(0).toLocaleUpperCase() + text.slice(1)
+
+/** « A name » never leaves one of its marks alone on a line. */
+export const quoted = (text: string) => text.replace(/« /g, '«\u00a0').replace(/ »/g, '\u00a0»')

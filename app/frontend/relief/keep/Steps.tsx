@@ -7,7 +7,7 @@ import { t } from '@/lib/i18n'
 import { localeTag } from '@/lib/locale'
 import type { UndoEntry } from '@/map/editor/history'
 import type { KeeperState } from './keeper.ts'
-import { capital } from './names.ts'
+import { capital, quoted } from './names.ts'
 
 /** Steps shown at first; the older ones come as one scrolls down. */
 const SHOWN = 60
@@ -75,7 +75,7 @@ export function Steps({ state, onStep, onGo, quiet, onOpen }: {
         </p>
       )}
       {open && (
-        <div id={id} role="group" aria-label={t('relief_repair.steps.title')} className="stroke-ink absolute bottom-full left-0 mb-3 w-88 max-w-[calc(100vw-var(--scene-left)-0.75rem)] rounded-2xl bg-paper shadow-[0_10px_30px_rgb(26_26_26/0.24)] ring-1 ring-loam-200">
+        <div id={id} data-thread role="group" aria-label={t('relief_repair.steps.title')} className="stroke-ink absolute bottom-full left-0 mb-3 w-88 max-w-[calc(100vw-var(--scene-left)-0.75rem)] rounded-2xl bg-paper shadow-[0_10px_30px_rgb(26_26_26/0.24)] ring-1 ring-loam-200">
           <p className="px-4 pt-3 font-serif text-xl font-semibold leading-tight text-loam-900">{t('relief_repair.steps.title')}</p>
           <p className="px-4 pb-1.5 text-sm text-loam-700">{offline && waiting ? t('relief_repair.waiting.here', { count: waiting }) : t('relief_repair.steps.hint')}</p>
           <Thread done={done} undone={undone} held={held} offline={offline} onGo={onGo} />
@@ -118,7 +118,7 @@ function Line({ step, after, now, waits, onClick }: { step: UndoEntry; after?: b
   return (
     <RowButton className="min-h-12 items-center! px-2 py-1" onClick={onClick} aria-current={now ? 'true' : undefined}>
       <span className={clsx('ml-px size-2 shrink-0 rounded-full', after ? 'ring-1 ring-loam-400' : 'bg-loam-400')} aria-hidden />
-      <span className={clsx('min-w-0 flex-1 text-sm leading-snug', after ? 'text-loam-600' : 'text-loam-900')}>{capital(step.label)}</span>
+      <span className={clsx('min-w-0 flex-1 text-sm leading-snug', after ? 'text-loam-600' : 'text-loam-900')}>{quoted(capital(step.label))}</span>
       {waits && <Hourglass className="size-4 shrink-0 text-humus-700" aria-label={t('relief_repair.waiting.mark')} />}
       {step.at ? <time className="shrink-0 text-sm tabular-nums text-loam-600">{when(step.at)}</time> : null}
     </RowButton>

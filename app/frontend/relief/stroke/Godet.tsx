@@ -135,7 +135,7 @@ export function Godet({ ink, inks, pathInk, onTake, onMore, kept, onStep, onGo, 
   ]
 
   return (
-    <div ref={root} className={clsx('stroke-keeps pointer-events-none absolute bottom-[calc(1.25rem+var(--ink-up,0rem))] left-(--scene-left) z-20 flex flex-col items-start transition-[left,bottom] duration-200', !quiet && '[&_button]:pointer-events-auto')}>
+    <div ref={root} className={clsx('stroke-keeps pointer-events-none absolute bottom-[calc(1.25rem+var(--ink-up,0rem))] left-(--scene-left) z-20 has-data-thread:z-30 flex flex-col items-start transition-[left,bottom] duration-200', !quiet && '[&_button]:pointer-events-auto')}>
       {open && (
         <div id={id} role="group" aria-label={t('relief_stroke.godet.label')} className="mb-3 flex flex-col items-start gap-1.5">
           {rows.map((row, rank) => (
