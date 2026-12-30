@@ -365,7 +365,7 @@ nl:
         flat: vlak
         slope: helling %{value} % gericht %{direction}
         station: "Standplaats: %{facing} · bodem %{wetness} · vorst %{frost}"
-        indices: (indices)
+        indices: (aanwijzingen)
         landcover: "Bodemgebruik: %{label} — neemt ~%{rate} mm/u op, reserve ~%{storage} mm"
         above: "Boom, haag of dak: %{value} m boven de grond"
         sun_hours: "Directe zon: %{hours} van %{daylight} daglicht"
