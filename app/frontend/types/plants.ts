@@ -339,6 +339,43 @@ export type FitExclusion = 'hardiness' | 'invasive' | 'toxic'
 
 export type SiteSignalOrigin = 'climate' | 'patches' | 'sheet' | 'soil_samples' | 'bioindicators'
 
+/** Someone who helped a species into the catalogue (PlantContributors): first name and picture, nothing more. */
+export type PlantContributor = {
+  /** The same number for the same person, within this sheet. */
+  person: number
+  firstName: string
+  avatarUrl: string | null
+  on: string | null
+  /** Reviewed species they added and reviewed, all in all. */
+  added: number
+  reviewed: number
+}
+
+export type PlantContributors = {
+  /** Nobody proposed it: it comes from Semisto's own lists. */
+  fromSemisto: boolean
+  addedBy: PlantContributor | null
+  reviewedBy: PlantContributor | null
+  correctedBy: (PlantContributor & { fields: string[] })[]
+}
+
+/** PlantGrowth::SpeciesYears: [height, spread] in metres at 1 year, 2 years… */
+export type SpeciesGrowth = {
+  heightM: number; spreadM: number; maturityYears: number; indicative: boolean
+  fruitsFrom: number | null
+  sizes: [number, number][]
+}
+
+/** SpeciesOnMyMaps: a map the person can change, and whether the species is in its palette. */
+export type MapForSpecies = { id: number; name: string; inPalette: boolean }
+
+/** SpeciesOnMyMaps: the species against one of the person's maps. */
+export type SpeciesOnMyMap = PlantFit & {
+  map: { id: number; name: string }
+  maps: { id: number; name: string }[]
+  excludedBy: FitExclusion | null
+}
+
 /** What the wild plants noted in « Sol » say about the soil (PlantFit::Site#soil_hints). */
 export type SoilHint = { key: 'compaction' | 'nitrogen_poor' | 'waterlogging' | 'dry' | 'acidic' | 'calcareous'; plants: string[]; unverified: boolean }
 

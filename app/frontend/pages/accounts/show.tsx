@@ -7,6 +7,7 @@ import { LanguageSwitch } from '@/components/LanguageSwitch'
 import { Button, ButtonLink } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Field, Input } from '@/components/ui/Field'
+import { Switch } from '@/components/ui/Switch'
 import { toast } from '@/components/ui/toast'
 import { api } from '@/lib/api'
 import { t } from '@/lib/i18n'
@@ -59,6 +60,14 @@ export default function AccountShow({ account }: { account: AccountData }) {
         <div className="mt-6 border-t border-loam-100 pt-4">
           <h3 className="font-sans text-sm font-semibold text-loam-900">{t('languages.label')}</h3>
           <LanguageSwitch className="mt-2" />
+        </div>
+        <div id="catalogue" className="mt-6 scroll-mt-20 border-t border-loam-100 pt-4">
+          <Switch
+            checked={account.creditedInCatalogue}
+            onChange={(shown) => router.patch('/account', { user: { credited_in_catalogue: shown } }, { preserveScroll: true })}
+            label={t('plant_page.credit.label')}
+            hint={t('plant_page.credit.hint')}
+          />
         </div>
       </Card>
 

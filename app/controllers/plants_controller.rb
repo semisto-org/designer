@@ -17,13 +17,20 @@ class PlantsController < ApplicationController
 
   def show
     species = PlantSpecies.visible_to(Current.user).with_photos
-                          .includes(:genus, :common_names, :field_sources, varieties: %i[common_names field_sources])
+                          .includes(:genus, :common_names, :field_sources, :proposed_by, :reviewed_by, varieties: %i[common_names field_sources])
                           .find(params[:id].to_i)
     sheet = species.sheet_json
     return render json: { species: sheet } if json_request?
 
+    # ?map= picks the place it is compared with (« Chez toi »).
+    mine = SpeciesOnMyMaps.new(species, Current.user, map_id: params[:map])
     render inertia: "plants/show", props: {
       species: sheet,
+      # Who added it, reviewed it, corrected it (first names and pictures).
+      contributors: PlantContributors.new(species).as_json,
+      growth: PlantGrowth::SpeciesYears.new(species).as_json,
+      maps: -> { mine.maps_json },
+      fit: -> { mine.fit_json },
       observations: PlantObservation.stats_for(species),
       # Where it grows on the maps this person can open (never another's).
       plantings: SpeciesPlantings.new(species, Current.user).as_json,
