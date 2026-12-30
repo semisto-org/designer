@@ -488,6 +488,68 @@ export class ReliefController {
     void buildings.then(() => this.loadRoads())
   }
 
+  // ---- Another idea of the design, in the other half of the picture (relief/ideas) ---
+
+  /** The controller of the land this one stands beside: its measures and its rain clock. */
+  private host: ReliefController | null = null
+  private guest: ReliefController | null = null
+
+  /**
+   * Stands beside `main`, in the other half of its picture. What was measured
+   * of the land is shared, never read again; what this idea draws on it is
+   * its own.
+   */
+  async loadBeside(main: ReliefController): Promise<void> {
+    const { ReliefScene } = await import('./scene.ts')
+    const { scene, full } = main
+    if (this.disposed || main.disposed || !scene || !full) return
+    this.host = main
+    this.full = full
+    for (const key of ['surface', 'landcover', 'roles', 'zRange', 'meshFactor', 'mappedBuildings', 'modelled', 'roads', 'roadsCredit', 'plantYear', 'plantMonth', 'walkExaggeration'] as const) (this as Record<string, unknown>)[key] = main[key]
+    this.view = { ...main.view, carsOn: false }
+    this.rain = { ...main.rain }
+    this.cold = { ...main.cold }
+    this.plantsView = { ...main.plantsView }
+    const { ortho, landcover, canopy, altitude } = main.textures
+    this.textures = { ortho, landcover, canopy, altitude }
+    const mesh = downsample(full.heights, full.cols, full.rows, this.meshFactor)
+    const [zMin, zMax] = this.zRange
+    this.scene = new ReliefScene(this.options.container, {
+      heights: mesh.heights, cols: mesh.cols, rows: mesh.rows, cellSize: this.cell * this.meshFactor,
+      zBase: Math.floor(zMin) - 1, zMid: (zMin + zMax) / 2,
+    }, scene)
+    this.scene.setContourInterval(this.view.contour)
+    this.scene.onFrame = () => this.tick()
+    main.standBeside(this)
+    await nextPaint()
+    if (this.disposed) return
+    const growing = this.options.growingPlants
+    this.plants = growing ? scenePlants(this.meta, growing) : []
+    this.buildingsData = mergeBuildings(this.mappedBuildings, drawnBuildings(this.options.features as never), this.modelled)
+    this.designs = this.designsFromFeatures()
+    this.reshape({ keepMesh: !this.designs.length || !this.rain.dig, like: main })
+    this.giveWay()
+    if (this.view.surfaceOn) this.applySurfaceHeights()
+    await nextPaint()
+    if (this.disposed) return
+    await this.applyBase()
+    this.drawOverlay()
+    if (this.roads.length) {
+      this.scene?.setRoads(this.roads)
+      this.revealRoads()
+    }
+    if (this.view.xray) this.scene?.setXray(true)
+    if (main.sun.mode !== 'off') await this.setSun({ ...main.sun })
+    if (this.cold.on) this.setColdAir(true)
+  }
+
+  /** The rain starts again on both, and no car passes while two lands are looked at. */
+  private standBeside(guest: ReliefController | null) {
+    this.guest = guest
+    if (this.simulation) this.resetRain()
+    this.revealRoads()
+  }
+
   // ---- The map's plants, year after year -------------------------------------
 
   /** Today, in years after year 0 (the slider's starting point). */
@@ -1014,21 +1076,24 @@ export class ReliefController {
     const hit = scene.pick(event)
     if (!hit) return false
     const cell = this.cell * this.meshFactor
-    const x = hit.col * cell
-    const z = hit.row * cell
+    const towards = this.plants.length ? { x: this.plants.reduce((sum, p) => sum + p.x, 0) / this.plants.length, y: this.plants.reduce((sum, p) => sum + p.y, 0) / this.plants.length } : null
+    this.standAt({ x: hit.col * cell, y: hit.row * cell }, towards)
+    return true
+  }
+
+  /** On foot at a point of the ground, facing another (or north). */
+  standAt({ x, y: z }: XY, towards: XY | null) {
+    const scene = this.scene
+    if (!scene) return
+    if (this.niva || this.nivaPlacing) this.parkNiva()
     let heading = 0
-    if (this.plants.length) {
-      const cx = this.plants.reduce((sum, p) => sum + p.x, 0) / this.plants.length
-      const cz = this.plants.reduce((sum, p) => sum + p.y, 0) / this.plants.length
-      if (Math.hypot(cx - x, cz - z) > 3) heading = Math.atan2(cx - x, -(cz - z))
-    }
+    if (towards && Math.hypot(towards.x - x, towards.y - z) > 3) heading = Math.atan2(towards.x - x, -(towards.y - z))
     // At eye level the relief is shown as it is.
     if (this.walkExaggeration == null) this.walkExaggeration = this.view.exaggeration
     if (this.view.exaggeration !== 1) this.setExaggeration(1)
     const terrain = this.nivaTerrain()
     scene.startWalk(x, z, -heading, (px, pz) => terrain.height(px, pz))
     this.setWalkMode('walking')
-    return true
   }
 
   stopWalk() {
@@ -1212,7 +1277,7 @@ export class ReliefController {
     if (!this.scene || !this.roads.length) return
     const shown = this.view.roadsOn && this.onPhoto
     this.scene.showRoads(shown)
-    this.scene.showCars(this.view.carsOn)
+    this.scene.showCars(this.view.carsOn && !this.guest)
     this.options.onRoads?.({
       count: this.roads.length, attribution: shown ? this.roadsCredit : null,
       traffic: !!this.traffic?.possible, cars: this.view.carsOn,
@@ -1220,7 +1285,7 @@ export class ReliefController {
     if (this.trafficTimer) clearTimeout(this.trafficTimer)
     this.trafficTimer = null
     this.trafficLast = null
-    if (shown && this.view.carsOn && this.traffic?.possible) this.driveTraffic()
+    if (shown && this.view.carsOn && !this.guest && this.traffic?.possible) this.driveTraffic()
   }
 
   /**
@@ -1348,8 +1413,10 @@ export class ReliefController {
     if (this.roadsRetry) clearTimeout(this.roadsRetry)
     if (this.trafficTimer) clearTimeout(this.trafficTimer)
     this.drone?.ground.stop()
+    this.guest?.dispose()
     this.scene?.dispose()
     this.scene = null
+    if (this.host && !this.host.disposed) this.host.standBeside(null)
   }
 
   // ---- The map's water design, dug into the relief -------------------------
@@ -1415,10 +1482,16 @@ export class ReliefController {
   get hasDesigns() { return this.designs.length > 0 || this.strips.length > 0 || this.tanks.length > 0 }
 
   /** The dug relief and all that depends on it: mesh, axes, station, simulations. */
-  reshape({ keepMesh = false }: { keepMesh?: boolean } = {}) {
+  reshape({ keepMesh = false, like = null }: { keepMesh?: boolean; like?: ReliefController | null } = {}) {
     if (!this.full) return
     const { heights, cols, rows } = this.full
-    if (this.rain.dig && this.designs.length) {
+    // The same works as beside: the ground they leave, and the water on it, are the same.
+    const twin = like?.ground && like.designKey[0] === this.designKey[0] ? like : null
+    if (twin) {
+      this.ground = twin.ground
+      this.fine = twin.fine
+      this.footprints = twin.footprints.map((footprint, i) => ({ ...footprint, id: this.designs[i]?.id ?? footprint.id }))
+    } else if (this.rain.dig && this.designs.length) {
       const result = applyDesigns(heights, cols, rows, this.cell, this.designs)
       this.ground = result.heights
       this.footprints = result.footprints
@@ -1435,7 +1508,7 @@ export class ReliefController {
     this.layoutFences()
     if (!keepMesh) this.applySurfaceHeights()
     if (this.view.base === 'blocks') void this.renderBlocks()
-    this.drainage = analyzeDrainage(this.ground, cols, rows, this.cell)
+    this.drainage = twin?.drainage ?? analyzeDrainage(this.ground!, cols, rows, this.cell)
     this.station = null
     for (const key of ['aspect', 'wetness', 'frost'] as BaseLayer[]) delete this.textures[key]
     this.coldField = null
@@ -1550,7 +1623,8 @@ export class ReliefController {
   /** Lays the chosen drone view, or takes it off. It comes when it comes: the photo shows meanwhile. */
   private applyDrone() {
     const scene = this.scene
-    if (!scene) return
+    // Beside another land, its picture is laid on both.
+    if (!scene || this.host) return
     const id = this.view.base === 'drone' ? this.view.droneViewId : null
     if ((this.drone?.id ?? null) === id) return
     this.drone?.ground.stop()
@@ -2027,7 +2101,7 @@ export class ReliefController {
       ...this.simOptions({ rate: soilUnder(works, soil?.rate ?? maps.rate), storage: maps.storage }),
       speedMap: soil?.speed ?? null, crestMap: works.crest?.crest ?? null, seepMap: works.crest?.seep ?? null,
     }, works.stores)
-    this.baseline = dug ? new RainSimulation(works.land, works.cols, works.rows, works.cellSize, this.simOptions(maps)) : null
+    this.baseline = dug && !this.host ? new RainSimulation(works.land, works.cols, works.rows, works.cellSize, this.simOptions(maps)) : null
     this.domainMask = null
     this.playing = false
     this.network?.reset()
@@ -2111,7 +2185,10 @@ export class ReliefController {
     const sim = this.simulation
     if (!sim || !this.playing || !this.scene) return
     const start = performance.now()
-    const steps = this.rain.speed * 2
+    // Beside another land, the same minute of the same rain as there.
+    const until = this.host?.simulation?.time
+    const late = this.guest?.simulation && this.guest.playing ? sim.time - this.guest.simulation.time : 0
+    const steps = until != null ? Math.round((until - sim.time) / this.simDt) : late > 10 * this.simDt ? 0 : this.rain.speed * 2
     let elapsed = 0
     for (let s = 0; s < steps; s++) {
       sim.step(this.simDt)

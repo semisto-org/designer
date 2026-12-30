@@ -77,6 +77,8 @@ export type LivingState = {
 
 export class LivingPlants {
   group = new THREE.Group()
+  /** Its part of what this machine can draw: half of it when two lands are seen at once. */
+  share = 1
   /** Something new to draw (a model is ready): the scene asks for an image. */
   onReady: (() => void) | null = null
   /** Drawn at all: off for the X-ray view, or when the person prefers simple shapes. */
@@ -217,7 +219,7 @@ export class LivingPlants {
     if (!this.state || !this.plants.length) return false
     if (moving && this.on && this.group.parent?.visible !== false) detailGovernor().frame(now - this.lastFrame)
     this.lastFrame = now
-    const budget = this.on ? detailGovernor().budget : 0
+    const budget = this.on ? detailGovernor().budget * this.share : 0
     if (budget !== this.budget) this.dirty = true
     camera.updateMatrixWorld()
     this.view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)

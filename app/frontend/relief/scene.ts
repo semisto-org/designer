@@ -98,6 +98,8 @@ const SCENE_READS = new Set([
   'anchorOrbit',
   // Help the methods above, or those below: who changes the scene says so itself.
   'pointer', 'plantLayers', 'makeShade', 'smoothedDepth', 'spawnPuff',
+  // One of the two halves of a picture, drawn within an image.
+  'draw', 'half', 'canvasPlace', 'sides',
 ])
 /**
  * Changes that move nothing the sun could cast a shadow of: the shadows
@@ -107,7 +109,7 @@ const KEEPS_SHADOWS = new Set([
   'updateWater', 'clearWater', 'updateParticles', 'updateColdMist', 'setColdAir', 'setSunTint', 'setShade', 'refreshOverlay',
   'setContourInterval', 'setBaseTexture', 'setDronePatch', 'setSketch', 'setOutlines', 'setHandles', 'setCameraView', 'setPose', 'topView', 'faceNorth', 'resize', 'setLift', 'setFlyKey', 'setWalkKey',
   'bringAbove', 'resetFlyKeys', 'resetWalkKeys', 'setCameraMode', 'setPlantShade',
-  'showRoads', 'showCars', 'setRoads', 'revealRoads', 'revealRibbons', 'placeRoads', 'disposeCold',
+  'setBeside', 'showRoads', 'showCars', 'setRoads', 'revealRoads', 'revealRibbons', 'placeRoads', 'disposeCold',
   // What the pointer carries is see-through, and its marks lie on the ground.
   'setGhostPlant', 'setGhostPlants', 'moveGhostPlant', 'setGhostMarks', 'setGhostFurnishings', 'carryAlong',
 ])
@@ -385,24 +387,41 @@ export class ReliefScene {
   private warming: ReturnType<typeof setTimeout> | undefined
   private walkPointer: { down: (e: PointerEvent) => void; move: (e: PointerEvent) => void; up: (e: PointerEvent) => void } | null = null
 
-  constructor(container: HTMLElement, grid: SceneGrid) {
+  /** The land drawn in the other half of the picture, or the one whose picture this shares (relief/ideas). */
+  private beside: ReliefScene | null = null
+  private readonly host: ReliefScene | null
+
+  /**
+   * `host`: this land takes the other half of that one's picture. One
+   * renderer, one eye and one loop for both: moving in one half moves the
+   * other, and an image of the two costs about what a whole one does.
+   */
+  constructor(container: HTMLElement, grid: SceneGrid, host: ReliefScene | null = null) {
     this.container = container
     this.grid = grid
-    const quality = lightQuality(thisDevice())
+    this.host = host
+    const quality = host?.quality ?? lightQuality(thisDevice())
     // Where the image is smoothed off screen (contactShade.ts), the canvas has
     // no samples nor depth of its own: they weighed more than all the plants.
-    this.offScreen = QUALITY[quality].contactShade
-    // No `preserveDrawingBuffer`: nothing reads this canvas back, and keeping
-    // the buffer costs a full copy of the image at every frame.
-    this.renderer = new THREE.WebGLRenderer({ antialias: !this.offScreen, depth: !this.offScreen })
-    this.renderer.setPixelRatio(this.pixelRatio)
-    this.renderer.outputColorSpace = THREE.SRGBColorSpace
-    installToneCurve(this.renderer)
-    this.renderer.shadowMap.type = THREE.PCFShadowMap
-    // Drawn again only when what casts them changes (`drawShadows`).
-    this.renderer.shadowMap.autoUpdate = false
-    container.appendChild(this.renderer.domElement)
-    this.renderer.domElement.classList.add('block', 'h-full', 'w-full', 'touch-none')
+    this.offScreen = host?.offScreen ?? QUALITY[quality].contactShade
+    if (host) {
+      this.renderer = host.renderer
+      this.contactShade = host.contactShade
+      this.droneUniforms = host.droneUniforms
+      this.living.share = 0.5
+    } else {
+      // No `preserveDrawingBuffer`: nothing reads this canvas back, and keeping
+      // the buffer costs a full copy of the image at every frame.
+      this.renderer = new THREE.WebGLRenderer({ antialias: !this.offScreen, depth: !this.offScreen })
+      this.renderer.setPixelRatio(this.pixelRatio)
+      this.renderer.outputColorSpace = THREE.SRGBColorSpace
+      installToneCurve(this.renderer)
+      this.renderer.shadowMap.type = THREE.PCFShadowMap
+      // Drawn again only when what casts them changes (`drawShadows`).
+      this.renderer.shadowMap.autoUpdate = false
+      container.appendChild(this.renderer.domElement)
+      this.renderer.domElement.classList.add('block', 'h-full', 'w-full', 'touch-none')
+    }
 
     this.scene = new THREE.Scene()
     this.scene.background = new THREE.Color(NIGHT_SKY)
@@ -413,15 +432,17 @@ export class ReliefScene {
     const depth = (grid.rows - 1) * grid.cellSize
     this.size = { width, depth }
     const span = Math.max(width, depth)
-    this.camera = new THREE.PerspectiveCamera(40, 1, Math.max(0.5, span / 400), span * 8)
-    this.controls = new OrbitControls(this.camera, this.renderer.domElement)
+    this.camera = host?.camera ?? new THREE.PerspectiveCamera(40, 1, Math.max(0.5, span / 400), span * 8)
+    this.controls = new OrbitControls(this.camera, host ? container : this.renderer.domElement)
+    // Two hands on one camera: both turn around the same point.
+    if (host) this.controls.target = host.controls.target
     this.controls.enableDamping = true
     this.controls.maxPolarAngle = Math.PI * 0.47
     this.controls.minDistance = CLOSEST
     // Towards what is under the cursor or between the fingers, not the middle of the screen.
     this.controls.zoomToCursor = true
     this.controls.maxDistance = span * 3
-    this.orbitLimits = { near: this.camera.near }
+    this.orbitLimits = host?.orbitLimits ?? { near: this.camera.near }
 
     this.hemiLight = new THREE.HemisphereLight()
     this.sunLight = new THREE.DirectionalLight()
@@ -434,9 +455,10 @@ export class ReliefScene {
     this.overlayCanvas = document.createElement('canvas')
     this.buildTerrain()
     this.buildParticles()
-    this.resetView()
+    if (host) this.setExaggeration(host.exaggeration)
+    else this.resetView()
 
-    this.loop = new RenderLoop((changed) => this.frame(changed))
+    this.loop = host?.loop ?? new RenderLoop((changed) => this.frame(changed))
     this.living.onReady = () => this.loop.invalidate()
     // Every public method that changes the scene asks for a new image, so a
     // new one cannot forget to; the reads below do not.
@@ -457,13 +479,17 @@ export class ReliefScene {
     container.addEventListener('pointerdown', this.onGestureDown, true)
     window.addEventListener('pointerup', this.onGestureUp, true)
     window.addEventListener('pointercancel', this.onGestureUp, true)
-    document.addEventListener('visibilitychange', this.onVisibility)
-    // After three.js's own, set when the renderer was made.
-    this.renderer.domElement.addEventListener('webglcontextrestored', this.onContextRestored)
+    if (host) container.addEventListener('pointerdown', this.onWalkBeside)
+    else {
+      document.addEventListener('visibilitychange', this.onVisibility)
+      // After three.js's own, set when the renderer was made.
+      this.renderer.domElement.addEventListener('webglcontextrestored', this.onContextRestored)
+    }
 
     this.resizeObserver = new ResizeObserver(() => this.resize())
     this.resizeObserver.observe(container)
-    this.resize()
+    if (host) host.setBeside(this)
+    else this.resize()
     this.loop.invalidate()
   }
 
@@ -476,10 +502,50 @@ export class ReliefScene {
    * shadows have to be drawn and the photographs read.
    */
   private onContextRestored = () => {
-    this.shadowsStale = true
+    for (const side of this.sides()) side.shadowsStale = true
     this.still.forget()
     for (const picture of this.pictures) readAgain(picture).then(() => this.loop.invalidate(), () => {})
     this.loop.invalidate()
+  }
+
+  // ---- Two lands in one picture (relief/ideas) -------------------------------
+
+  /** `other` has the other half of the picture; null: this one has it all again. */
+  private setBeside(other: ReliefScene | null) {
+    this.beside = other
+    this.living.share = other ? 0.5 : 1
+    // The hands work in the half one sees, not on a canvas that goes on under the other.
+    this.controls.connect(other ? this.container : this.renderer.domElement)
+    if (!other) {
+      this.renderer.setScissorTest(false)
+      Object.assign(this.renderer.domElement.style, { position: '', left: '', top: '', width: '', height: '', maxWidth: '' })
+    }
+    this.resize()
+  }
+
+  private sides(): ReliefScene[] { return this.beside ? [this, this.beside] : [this] }
+
+  /** Someone on foot looks around from either half. */
+  private onWalkBeside = (event: PointerEvent) => this.host?.walkPointer?.down(event)
+
+  /** Where the canvas lies, from the corner of this half (px): over the two of them. */
+  private canvasPlace() {
+    const own = this.container.getBoundingClientRect()
+    const all = this.sides().map((side) => side.container.getBoundingClientRect())
+    const left = Math.min(...all.map((rect) => rect.left))
+    const top = Math.min(...all.map((rect) => rect.top))
+    return {
+      left: left - own.left, top: top - own.top,
+      width: Math.round(Math.max(...all.map((rect) => rect.right)) - left), height: Math.round(Math.max(...all.map((rect) => rect.bottom)) - top),
+    }
+  }
+
+  /** The part of the canvas this land is drawn on (CSS px, from its bottom left corner), null when it has it all. */
+  private half(): { x: number; y: number; width: number; height: number } | null {
+    if (!this.beside && !this.host) return null
+    const canvas = this.renderer.domElement.getBoundingClientRect()
+    const own = this.container.getBoundingClientRect()
+    return { x: Math.round(own.left - canvas.left), y: Math.round(canvas.bottom - own.bottom), width: Math.round(own.width), height: Math.round(own.height) }
   }
 
   // ---- Coming close to the ground (orbit.ts) ---------------------------------
@@ -503,8 +569,8 @@ export class ReliefScene {
    * until that ground and turning or sliding follows it. The Niva keeps its own.
    */
   private anchorOrbit(at?: { clientX: number; clientY: number }) {
-    if (this.walk || this.niva?.parent) return
-    const rect = this.renderer.domElement.getBoundingClientRect()
+    if ((this.host ?? this).walk || this.niva?.parent) return
+    const rect = this.container.getBoundingClientRect()
     const middle = { clientX: rect.left + rect.width / 2, clientY: rect.top + rect.height / 2 }
     // Under the sky, the ground in the middle of the screen gives the distance.
     const ground = (at && this.groundAt(at)) ?? this.groundAt(middle)
@@ -560,7 +626,7 @@ export class ReliefScene {
     boundTiles(this.tiles, positions)
     const geometry = new THREE.BufferGeometry()
     geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3))
-    geometry.setAttribute('uv', new THREE.BufferAttribute(uvs, 2))
+    geometry.setAttribute('uv', this.host?.terrain.geometry.attributes.uv ?? new THREE.BufferAttribute(uvs, 2))
     geometry.setAttribute('elevation', new THREE.BufferAttribute(elevation, 1))
     geometry.setIndex(new THREE.BufferAttribute(tileIndices(this.tiles), 1))
     geometry.computeVertexNormals()
@@ -1274,7 +1340,7 @@ ${OVERLAY_MIX}`)
   }
 
   private pointer(event: { clientX: number; clientY: number }): THREE.Vector2 {
-    const rect = this.renderer.domElement.getBoundingClientRect()
+    const rect = this.container.getBoundingClientRect()
     return new THREE.Vector2(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1)
   }
 
@@ -1299,7 +1365,7 @@ ${OVERLAY_MIX}`)
     this.camera.near = 0.1
     this.camera.fov = 60
     this.camera.updateProjectionMatrix()
-    const canvas = this.renderer.domElement
+    const canvas = this.container
     const walk = () => this.walk
     this.walkPointer = {
       down: (e) => {
@@ -1330,7 +1396,7 @@ ${OVERLAY_MIX}`)
     if (!walk) return
     this.walk = null
     if (this.walkPointer) {
-      this.renderer.domElement.removeEventListener('pointerdown', this.walkPointer.down)
+      this.container.removeEventListener('pointerdown', this.walkPointer.down)
       window.removeEventListener('pointermove', this.walkPointer.move)
       window.removeEventListener('pointerup', this.walkPointer.up)
       window.removeEventListener('pointercancel', this.walkPointer.up)
@@ -1819,6 +1885,7 @@ ${OVERLAY_MIX}`)
     this.shadowsStale = true
     // Without the contact shade the image still goes through it: nothing else smooths it on this canvas.
     if (this.offScreen) (this.contactShade ??= new ContactShade()).shaded = contactShade
+    this.beside?.setQuality(quality)
   }
 
   /** What stands on the terrain, solid enough to cast a shadow: not the AI's drafts nor a greenhouse's glass. */
@@ -1889,11 +1956,13 @@ ${OVERLAY_MIX}`)
   private sizeShadow(): boolean {
     const { shadow } = this.sunLight
     const { shadowSize } = QUALITY[this.quality]
+    // Two lands share what one was allowed: each half of the picture, half the width.
+    const most = this.beside || this.host ? shadowSize / 2 : shadowSize
     const { top: half, far } = shadow.camera
     const nearest = Math.max(1, this.casters.distanceToPoint(this.camera.position))
-    const pixel = (2 * nearest * Math.tan((this.camera.fov * Math.PI) / 360)) / this.renderer.getDrawingBufferSize(new THREE.Vector2()).y
+    const pixel = (2 * nearest * Math.tan((this.camera.fov * Math.PI) / 360)) / (this.container.clientHeight * this.renderer.getPixelRatio())
     const before = shadow.map?.width ?? 0
-    const size = shadowTexels(shadowSize, half * 2, pixel, before)
+    const size = shadowTexels(most, half * 2, pixel, before)
     shadow.normalBias = ((half * 2) / size) * 1.5
     // As soft on the ground whatever the map: two texels of the finest.
     shadow.radius = (2 * size) / shadowSize
@@ -2071,12 +2140,17 @@ ${OVERLAY_MIX}`)
     this.controls.update()
   }
 
-  private resize() {
+  private resize(): void {
+    if (this.host) return this.host.resize()
     const { clientWidth, clientHeight } = this.container
     if (!clientWidth || !clientHeight) return
-    this.renderer.setSize(clientWidth, clientHeight, false)
-    for (const material of this.sketchMaterials) material.resolution.set(clientWidth, clientHeight)
-    for (const lines of this.outlines.values()) lines.material.resolution.set(clientWidth, clientHeight)
+    const { left, top, width, height } = this.canvasPlace()
+    this.renderer.setSize(this.beside ? width : clientWidth, this.beside ? height : clientHeight, false)
+    if (this.beside) Object.assign(this.renderer.domElement.style, { position: 'absolute', left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px`, maxWidth: 'none' })
+    for (const side of this.sides()) {
+      for (const material of side.sketchMaterials) material.resolution.set(clientWidth, clientHeight)
+      for (const lines of side.outlines.values()) lines.material.resolution.set(clientWidth, clientHeight)
+    }
     this.camera.aspect = clientWidth / clientHeight
     // Also updates the projection. The camera itself does not move: picking and gestures follow.
     if (this.lift) this.camera.setViewOffset(clientWidth, clientHeight, 0, this.lift * clientHeight, clientWidth, clientHeight)
@@ -2714,7 +2788,7 @@ ${OVERLAY_MIX}`)
     const at = new THREE.Vector3(x - ((g.cols - 1) * g.cellSize) / 2, (altitude - g.zBase) * this.world.scale.y, y - ((g.rows - 1) * g.cellSize) / 2)
     at.project(this.camera)
     if (at.z > 1) return null
-    const rect = this.renderer.domElement.getBoundingClientRect()
+    const rect = this.container.getBoundingClientRect()
     return { x: rect.left + ((at.x + 1) / 2) * rect.width, y: rect.top + ((1 - at.y) / 2) * rect.height }
   }
 
@@ -2729,7 +2803,7 @@ ${OVERLAY_MIX}`)
       0, 1, 0, -((g.rows - 1) * g.cellSize) / 2,
       0, 0, 0, 1,
     ).premultiply(this.camera.matrixWorldInverse).premultiply(this.camera.projectionMatrix)
-    const { clientWidth: width, clientHeight: height } = this.renderer.domElement
+    const { clientWidth: width, clientHeight: height } = this.container
     return { matrix: matrix.elements, width, height, rise: scale }
   }
 
@@ -2823,7 +2897,7 @@ ${OVERLAY_MIX}`)
 
   /** The terrain point under a pointer event: { col, row } of the mesh grid, or null. */
   pick(event: { clientX: number; clientY: number }): { col: number; row: number } | null {
-    const rect = this.renderer.domElement.getBoundingClientRect()
+    const rect = this.container.getBoundingClientRect()
     const pointer = new THREE.Vector2(
       ((event.clientX - rect.left) / rect.width) * 2 - 1,
       -((event.clientY - rect.top) / rect.height) * 2 + 1,
@@ -2852,10 +2926,11 @@ ${OVERLAY_MIX}`)
     const since = now - this.lastFrame
     const dt = Math.min(0.1, since / 1000)
     this.lastFrame = now
-    this.onFrame?.()
+    const sides = this.sides()
+    for (const side of sides) side.onFrame?.()
     let moving = false
     // The camera glides to its stop in the same time on every machine, not in the same number of images.
-    this.controls.dampingFactor = 1 - 0.95 ** ((this.wasMoving ? Math.min(1000, since) : 16) * 0.06)
+    for (const side of sides) side.controls.dampingFactor = 1 - 0.95 ** ((this.wasMoving ? Math.min(1000, since) : 16) * 0.06)
     if (this.walk) {
       this.updateWalk(dt)
       // Standing still, nothing is drawn: a key or a finger wakes the view.
@@ -2875,30 +2950,43 @@ ${OVERLAY_MIX}`)
         this.controls.update()
         moving = true
       } else {
-        moving = this.controls.update()
+        for (const side of sides) moving = side.controls.update() || moving
       }
       this.settleCamera()
     }
-    const owed = this.plantsOn && this.living.update(this.camera, this.renderer.domElement.clientHeight, now, this.wasMoving && this.sharpness.spent)
+    const owed = sides.map((side) => side.plantsOn && side.living.update(this.camera, side.container.clientHeight, now, side === this && this.wasMoving && this.sharpness.spent)).some(Boolean)
     const ratio = this.pixelRatio * this.sharpness.frame(moving, now, this.wasMoving ? since : null)
     if (ratio !== this.renderer.getPixelRatio()) this.renderer.setPixelRatio(ratio)
     this.wasMoving = moving
     // A machine found too slow for the detailed plants also drops the contact shade.
     if (this.quality === 'high' && detailGovernor().budget < BUDGETS[1]) this.setQuality('medium')
-    this.sky.follow(this.camera)
-    this.drawShadows()
-    this.camera.updateMatrixWorld()
-    const sight = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(this.camera.projectionMatrix, this.camera.matrixWorldInverse))
-    this.showTiles((box) => sight.intersectsBox(box))
-    if (this.contactShade) this.contactShade.render(this.renderer, this.scene, this.camera)
-    else this.renderer.render(this.scene, this.camera)
-    this.discard()
+    for (const side of sides) side.draw()
     this.handKit?.group.removeFromParent()
-    if (!this.handKit) {
+    if (!this.handKit && !this.beside) {
       clearTimeout(this.warming)
       this.warming = setTimeout(() => this.warmUp(), WARM_UP_AFTER_MS)
     }
     return moving || owed || this.sharpness.owes(now)
+  }
+
+  /** This land as the eye sees it, on the canvas or on its half of it. */
+  private draw() {
+    const { renderer, camera } = this
+    this.sky.follow(camera)
+    this.drawShadows()
+    camera.updateMatrixWorld()
+    const sight = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse))
+    this.showTiles((box) => sight.intersectsBox(box))
+    const half = this.half()
+    if (half) {
+      const { x, y, width, height } = half
+      renderer.setViewport(x, y, width, height)
+      renderer.setScissor(x, y, width, height)
+      renderer.setScissorTest(true)
+    }
+    if (this.contactShade) this.contactShade.render(renderer, this.scene, camera, half)
+    else renderer.render(this.scene, camera)
+    this.discard()
   }
 
   /** Has the shaders of the gestures to come made (handKit.ts), once the scene has been still for a moment. */
@@ -2932,9 +3020,20 @@ ${OVERLAY_MIX}`)
   }
 
   dispose() {
+    const { host } = this
     clearTimeout(this.warming)
     this.handKit?.dispose()
-    this.loop.stop()
+    if (host) {
+      this.container.removeEventListener('pointerdown', this.onWalkBeside)
+      host.setBeside(null)
+      // Its shapes are thrown away, not what the two lands had in common.
+      this.contactShade = null
+      this.droneUniforms = {}
+      this.terrain.geometry.deleteAttribute('uv')
+    } else {
+      this.beside?.dispose()
+      this.loop.stop()
+    }
     this.controls.removeEventListener('change', this.onControlsChange)
     this.container.removeEventListener('wheel', this.onGestureWheel, true)
     this.container.removeEventListener('pointerdown', this.onGestureDown, true)
@@ -2974,10 +3073,12 @@ ${OVERLAY_MIX}`)
     this.sunLight.dispose()
     this.fine?.mesh.geometry.dispose()
     this.terrain.geometry.dispose()
-    this.setDronePatch('whole', null)
-    this.setDronePatch('near', null)
+    if (!host) {
+      this.setDronePatch('whole', null)
+      this.setDronePatch('near', null)
+      this.material.map?.dispose()
+    }
     this.noDrone.dispose()
-    this.material.map?.dispose()
     for (const picture of this.pictures) picture.dispose()
     this.material.dispose()
     this.particles.geometry.dispose()
@@ -2986,6 +3087,7 @@ ${OVERLAY_MIX}`)
     this.sunTexture.dispose()
     this.disposeCold()
     this.coldTexture.dispose()
+    if (host) return
     this.renderer.dispose()
     // Hand the GPU context back to Chrome now, not at the next garbage collection.
     this.renderer.forceContextLoss()
