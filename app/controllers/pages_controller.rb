@@ -25,7 +25,7 @@ class PagesController < ApplicationController
 
   def guide
     guide = SiteGuide.find(params[:slug]) or raise ActionController::RoutingError, "Unknown guide"
-    @site_updated_on = guide.updated.iso8601
+    @site_updated_on, @site_og_type = guide.updated.iso8601, "article"
     render_site :guide, guide:, seo: { title: guide.meta[:seo_title] || guide.title, description: guide.meta[:description] }, json_ld: [ article_json_ld(guide) ]
   end
 

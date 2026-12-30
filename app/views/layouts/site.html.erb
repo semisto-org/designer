@@ -9,7 +9,7 @@
     <% language_alternates.each do |link| %>
       <link rel="alternate" hreflang="<%= link[:hreflang] %>" href="<%= link[:href] %>">
     <% end %>
-    <meta property="og:type" content="website">
+    <meta property="og:type" content="<%= @site_og_type || "website" %>">
     <meta property="og:site_name" content="<%= PublicMeta::SITE_NAME %>">
     <meta property="og:locale" content="<%= I18n.locale %>_BE">
     <meta property="og:title" content="<%= @site_title %>">

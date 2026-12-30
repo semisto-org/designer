@@ -64,7 +64,7 @@ Beaucoup de projets commencent par une liste de plantes. Chez Semisto, elle arri
 
 **Les plantes,** enfin, étage par étage.
 
-![Vue 3D d'un village : au centre, un petit jardin clos rempli d'arbres adultes](site:ui-year-15 "Le jardin-forêt de Tourinnes-la-Grosse, 1 720 m², tel que Terranova le calcule à l'année 15.")
+![Vue 3D d'un jardin clos entre des bâtiments de village, avec ses arbres à quinze ans](site:tourinnes-year-15 "Le jardin-forêt de Tourinnes-la-Grosse, 1 720 m², tel que Terranova le calcule à l'année 15.")
 
 ## Un exemple chiffré
 

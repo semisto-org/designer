@@ -14,6 +14,8 @@ next:
   swale-on-contour: "Quand la pente passe avant la largeur de la rampe."
 ---
 
+Ce guide parle des lignes d'arbres dans une culture, l'une des [formes de l'agroforesterie](page:guides/agroforestry).
+
 ## Le tableau, selon votre rampe
 
 Calcul de Semisto pour une bande de 2 m et un arbre tous les 8 m sur la ligne, sans compter les tournières. Les 48 m correspondent à deux passages de 24. Avec elles, sur un champ de 10 ha, les deux chiffres baissent d'un quart environ.

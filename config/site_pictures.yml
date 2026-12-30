@@ -9,7 +9,6 @@ field-year-1: { 720: 356, 1600: 790 }
 field-year-15: { 720: 356, 1600: 790 }
 field-year-30: { 720: 356, 1600: 790 }
 field-year-5: { 720: 356, 1600: 790 }
-four-sources: { 640: 360, 960: 540, 1600: 900 }
 garden-sign: { 480: 430, 960: 860 }
 hulplanche-sheet: { 560: 681, 900: 1094 }
 level-check: { 480: 358, 960: 716 }
@@ -29,10 +28,7 @@ tourinnes-before: { 640: 480, 1200: 900 }
 tourinnes-planting: { 480: 363, 900: 681 }
 tourinnes-site: { 420: 339, 680: 549, 1200: 969 }
 tourinnes-team: { 480: 424, 900: 795 }
-tourinnes-year-1: { 680: 380, 1200: 671 }
 tourinnes-year-15: { 680: 380, 1200: 671 }
-tourinnes-year-30: { 680: 380, 1200: 671 }
-tourinnes-year-5: { 680: 380, 1200: 671 }
 tractor-prep: { 640: 430, 1200: 806 }
 ui-address: { 760: 454, 1440: 860 }
 ui-address-phone: { 560: 1109, 900: 1783 }
@@ -47,13 +43,12 @@ ui-editor: { 900: 605, 1600: 1075 }
 ui-editor-phone: { 800: 1030 }
 ui-finance: { 760: 471, 1440: 893 }
 ui-finance-phone: { 585: 510 }
-ui-harvest: { 594: 1214 }
+ui-harvest: { 594: 800 }
 ui-meadow: { 760: 475, 1440: 900 }
 ui-meadow-phone: { 780: 338 }
 ui-offer: { 700: 468, 1200: 803 }
 ui-offer-lines: { 640: 269, 1200: 504 }
 ui-offer-phone: { 780: 637 }
-ui-phone-3d: { 420: 775, 680: 1255 }
 ui-public: { 760: 475, 1440: 900 }
 ui-public-phone: { 700: 1192 }
 ui-relief: { 700: 425, 1300: 789, 1900: 1153 }

@@ -15,6 +15,8 @@ next:
   swale-on-contour: "Poser la haie sur la courbe quand la parcelle est en pente."
 ---
 
+Ces aides vont surtout aux haies. Pour les autres façons de mettre des arbres dans une ferme, lisez [l'agroforesterie, ses formes et ses chiffres](page:guides/agroforestry).
+
 ## Le bonus haie de la PAC
 
 Il vaut 20 € par hectare admissible et par an, sur toute la ferme. Deux conditions : des haies sur au moins 6 % de la surface, et autant sur les terres arables si vous en avez ; une gestion certifiée par le Label Haie [1] [2].

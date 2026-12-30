@@ -59,7 +59,7 @@ class SiteGuide
   def html = rendered.sub(SOURCES) { "#{$1}#{number_sources($2)}#{$3}" }.gsub(REFERENCE, '<a class="ref" href="#source-\1">[\1]</a>')
 
   # The pages the guide cites, for search engines: [[name, address]].
-  def citations = rendered[SOURCES].to_s.scan(%r{<a href="(https?://[^"]+)">(.*?)</a>}m).map { |url, name| [ ActionController::Base.helpers.strip_tags(name), CGI.unescapeHTML(url) ] }
+  def citations = rendered[SOURCES].to_s.scan(%r{<a href="(https?://[^"]+)">(.*?)</a>}m).map { |url, name| [ CGI.unescapeHTML(ActionController::Base.helpers.strip_tags(name)), CGI.unescapeHTML(url) ] }
 
   # The titles of the body, for « on this page »: [[id, text]].
   def headings = rendered.scan(%r{<h2 id="([^"]+)">(.*?)</h2>}m)

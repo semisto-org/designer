@@ -2,7 +2,7 @@
 title: "Combien coûte un jardin-forêt ?"
 seo_title: "Prix d'un jardin-forêt au m² : budget de 1 000 m²"
 description: "Le budget d'un jardin-forêt de 1 000 m², poste par poste : arbres, petits fruits, vivaces, paillage, terrassement. Planté soi-même ou par des pros."
-lead: "Compte environ 1,50 € par mètre carré, hors clôture, eau et outils, si tu plantes toi-même des jeunes plants à racines nues, et autour de 15 € si des professionnels conçoivent, fournissent et plantent. Entre les deux, tout se joue sur la taille des plants et sur la terre à déplacer."
+lead: "Compte environ 1,50 € par mètre carré, hors clôture, eau et outils, si tu plantes toi-même des jeunes plants à racines nues, et 15 € dans notre exemple de 1 200 m² conçu, fourni et planté par des professionnels. Entre les deux, tout se joue sur la taille des plants et sur la terre à déplacer."
 updated: 2026-12-30
 published: 2026-12-30
 order: 14

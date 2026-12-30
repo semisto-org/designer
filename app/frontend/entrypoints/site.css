@@ -377,14 +377,15 @@ p + .points, h2 + .points, .split + .points { margin-top: 2rem; }
 /* What follows the address */
 .after { display: grid; gap: 1.8rem 2rem; }
 .after img { width: 100%; border: 1px solid var(--line); border-radius: .3rem; }
-.after-phone { max-width: 26rem; }
+.after-phone, .after-now { max-width: 34rem; margin: 0; }
 @media (min-width: 60rem) {
   .after { grid-template-columns: repeat(12, 1fr); row-gap: 3rem; }
-  .after h2 { grid-area: 1 / 1 / 2 / 5; }
-  .after-phone { grid-area: 1 / 1 / 2 / 5; align-self: end; margin: 0 1rem 2rem 0 !important; }
-  .after-address { grid-area: 1 / 5 / 2 / 13; }
-  .after-draw { grid-area: 2 / 1 / 3 / 6; }
-  .after-relief { grid-area: 2 / 6 / 3 / 13; }
+  .after h2 { grid-area: 1 / 1 / 2 / 6; }
+  .after-now { grid-area: 1 / 7 / 2 / 13; }
+  .after-phone { grid-area: 2 / 1 / 3 / 5; align-self: end; margin: 0 1rem 2rem 0 !important; }
+  .after-address { grid-area: 2 / 5 / 3 / 13; }
+  .after-draw { grid-area: 3 / 1 / 4 / 6; }
+  .after-relief { grid-area: 3 / 6 / 4 / 13; }
 }
 .ledger { margin-top: 3.5rem; }
 .ledger h3 { margin: 0; font-size: 1.35rem; }
@@ -575,3 +576,8 @@ picture { display: contents; } source { display: none; }
 .offer-lines { max-width: 46rem; margin-top: 2.4rem; }
 .ref { padding-inline: .1em; text-decoration: none; }
 @media (max-width: 45.99rem) { .foot .wrap { grid-template-columns: 1fr 1fr; gap: 2rem 1.2rem; } .foot-about, .foot-legal { grid-column: 1 / -1; } }
+
+/* A phone screen beside text: shown near its real size. */
+.harvest { max-width: 22rem; }
+.harvest img { border: 1px solid var(--line); border-radius: .3rem; }
+#dossier .data { margin: 0 0 2.4rem; }
