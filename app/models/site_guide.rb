@@ -19,6 +19,10 @@ class SiteGuide
   PICTURE = %r{<p><img src="site:([a-z0-9-]+)" alt="([^"]*)"(?: title="([^"]*)")? /></p>}
   DRAWING = %r{<p>\[\[(#{DRAWINGS.join('|')})\]\]</p>}
 
+  # The numbered list that closes a guide, and a reference to one of its lines.
+  SOURCES = %r{(<h2 id="(?:sources|bronnen)">.*?<ol>)(.*?)(</ol>)}m
+  REFERENCE = /\[(\d)\](?!\()/
+
   attr_reader :slug, :meta, :markdown
 
   class << self
@@ -51,10 +55,20 @@ class SiteGuide
 
   # The body in HTML, prices filled in; the view turns pictures, drawings and
   # page links into markup.
-  def html = Commonmarker.to_html(format(markdown.gsub(/%(?!\{)/, "%%"), **SitePrices.vars), options: OPTIONS, plugins: { syntax_highlighter: nil }).gsub(ANCHOR, "")
+  # `[3]` leads to the third source.
+  def html = rendered.sub(SOURCES) { "#{$1}#{number_sources($2)}#{$3}" }.gsub(REFERENCE, '<a class="ref" href="#source-\1">[\1]</a>')
+
+  # The pages the guide cites, for search engines: [[name, address]].
+  def citations = rendered[SOURCES].to_s.scan(%r{<a href="(https?://[^"]+)">(.*?)</a>}m).map { |url, name| [ ActionController::Base.helpers.strip_tags(name), CGI.unescapeHTML(url) ] }
 
   # The titles of the body, for « on this page »: [[id, text]].
-  def headings = html.scan(%r{<h2 id="([^"]+)">(.*?)</h2>}m)
+  def headings = rendered.scan(%r{<h2 id="([^"]+)">(.*?)</h2>}m)
 
   def words = markdown.split.size
+
+  private
+
+  def rendered = @rendered ||= Commonmarker.to_html(format(markdown.gsub(/%(?!\{)/, "%%"), **SitePrices.vars), options: OPTIONS, plugins: { syntax_highlighter: nil }).gsub(ANCHOR, "")
+
+  def number_sources(list) = list.gsub("<li>").with_index(1) { |_, index| %(<li id="source-#{index}">) }
 end

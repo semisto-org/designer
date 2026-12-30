@@ -5,7 +5,7 @@ lead: "L'agroforesterie, c'est cultiver des arbres sur la même parcelle que des
 updated: 2026-12-30
 published: 2026-12-30
 order: 8
-picture: "field-year-15"
+picture: "ui-meadow"
 formal: true
 ask: "Quelle parcelle avez-vous en tête ?"
 next:
@@ -51,7 +51,7 @@ Cette ferme du Brabant wallon cultive 307 ha, dont 105 de blé, 64 d'orge et 45 
 - **Écart :** 29 m entre les lignes pour une rampe de 27 m, 8 m entre deux arbres.
 - **Bande non cultivée :** environ 80 cm de chaque côté du tronc.
 - **Coût :** 22 € par arbre dans le premier champ, plant, pose, tuteur et protection compris ; 42 € dans le troisième.
-- **Pertes :** 62 noyers à remplacer, 55 % du total, sans doute à cause du gel de février 2012.
+- **Pertes :** 62 noyers à remplacer, 55 % des noyers, sans doute à cause du gel de février 2012.
 
 Le projet est décrit dans un rapport du SPW de 2014. Semisto n'y a pas participé.
 

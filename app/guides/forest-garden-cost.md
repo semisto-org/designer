@@ -53,7 +53,7 @@ Prenons un projet que Terranova chiffre avec le barème de Semisto : 1 200 m² d
 
 D'autres chiffres publiés tombent près de là. À Toulouse, un collectif a détaillé une micro-forêt de 400 m² plantée avec des bénévoles : 7 838 €, soit 20 € par mètre carré, mini-pelle prêtée et amendements offerts [5]. Une micro-forêt est plantée bien plus dense qu'un jardin-forêt.
 
-Entre tout faire et tout déléguer, il existe un milieu : faire dessiner le plan, puis planter soi-même avec des amis. C'est souvent là que l'argent sert le mieux, car une erreur de plan se paie pendant trente ans.
+Entre tout faire et tout déléguer, il existe un milieu : faire dessiner le plan, puis planter soi-même avec des amis. Un arbre mal placé se remarque au bout de dix ans, quand il est trop grand pour être déplacé.
 
 ## Les années suivantes
 
@@ -64,6 +64,8 @@ Ensuite, les dépenses deviennent faibles. Il reste la taille, la fauche et la r
 ## Les aides
 
 En Wallonie, deux primes peuvent toucher un jardin privé : 25 € par fruitier à partir de quinze arbres en verger, et 5 à 9 € par mètre de haie, dès 20 m en zone d'habitat. Elles ne dépassent jamais 80 % des factures. [Conditions et délais](page:guides/hedge-cost-and-subsidies)
+
+En France, les aides à la plantation visent surtout les fermes. [Ce qui existe, région par région](page:guides/french-hedge-aid). Pour un jardin privé, commence par ta commune ou ton département, qui offrent parfois des plants de haie.
 
 ## Étaler sur trois hivers
 

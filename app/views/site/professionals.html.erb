@@ -15,6 +15,10 @@
 <section class="wrap band" aria-labelledby="day-title">
   <h2 id="day-title" class="narrow"><%= site_title("professionals.day.title") %></h2>
   <%= render "site/facts", items: site_list("professionals.day.rows"), two: true %>
+  <figure class="screen">
+    <%= site_picture "ui-year-15", alt: t("marketing.professionals.editor.alt"), sizes: "(min-width: 1240px) 1200px, 92vw" %>
+    <figcaption><%= site_copy("professionals.editor.caption") %></figcaption>
+  </figure>
   <figure class="inset">
     <%= site_picture "client-table", alt: t("marketing.professionals.plan.table_photo_alt"), sizes: "(min-width: 1000px) 56vw, 92vw" %>
     <figcaption><%= site_copy("professionals.plan.table_photo") %></figcaption>
@@ -51,6 +55,21 @@
       <figcaption><%= site_copy("professionals.offer.client_caption") %></figcaption>
     </figure>
   </div>
+  <figure class="screen offer-lines">
+    <%= site_picture "ui-offer-lines", alt: t("marketing.professionals.offer.lines_alt"), sizes: "(min-width: 1000px) 44rem, 92vw" %>
+    <figcaption><%= site_copy("professionals.offer.lines_caption") %></figcaption>
+  </figure>
+</section>
+
+<section class="wrap band pair pair-wide" aria-labelledby="deliverable-title">
+  <div>
+    <h2 id="deliverable-title"><%= site_title("professionals.deliverable.title") %></h2>
+    <p><%= site_copy("professionals.deliverable.body") %></p>
+  </div>
+  <figure class="screen">
+    <%= site_picture "ui-deliverable", alt: t("marketing.professionals.deliverable.alt"), sizes: "(min-width: 1000px) 55vw, 92vw" %>
+    <figcaption><%= site_copy("professionals.deliverable.caption") %></figcaption>
+  </figure>
 </section>
 
 <section class="band sand" aria-labelledby="eyes-title">

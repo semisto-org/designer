@@ -63,9 +63,11 @@ Un relief public à 1 m, comme il en existe pour la Wallonie et la France, te do
 
 Tôt ou tard, un orage la remplira. Choisis toi-même l'endroit où elle débordera : un passage large d'un mètre ou deux, un peu plus bas que le bourrelet, garni de pierres ou d'herbe dense. L'eau doit y sortir sur un sol stable, vers une mare ou la baissière suivante.
 
-## Le permis, en Wallonie
+## Le permis, en Wallonie et en France
 
 Pour le SPW, creuser un fossé modifie le relief du sol, et cela demande un permis d'urbanisme [4]. Une petite baissière de jardin peut en être dispensée selon le lieu et le volume de terre : appelle le service urbanisme de ta commune avant de louer la pelleteuse.
+
+En France, un terrassement demande une déclaration préalable quand il dépasse à la fois 2 m de profondeur ou de haut et 100 m² [5]. Une baissière de jardin reste loin de ces 2 m. Près d'un monument historique ou dans un site classé, il faut une autorisation quelle que soit la taille, et le plan local d'urbanisme peut ajouter ses règles.
 
 ## Quand il ne faut pas en creuser
 
@@ -86,3 +88,4 @@ C'est la même idée, à l'échelle d'une ferme. L'Australien P. A. Yeomans l'a 
 2. Les volumes et les surfaces sont calculés par nous : section utile de 0,2 m² par mètre, 20 % de ruissellement sur une prairie. Ce sont des ordres de grandeur, à revoir avec ton essai d'infiltration.
 3. Triple Performance, [Swale](https://en.tripleperformance.ag/wiki/Swale), qui cite Alain Malard, *Vigne, vin et permaculture*, 2021. Page consultée le 30 décembre 2026.
 4. SPW, cellule GISER, [Fossés et noues](https://inondations.wallonie.be/files/documents_a_telecharger/GISER/Fiches%20info%26tech/GISER%20Tech1.01%20Foss%c3%a9s%26Noues_2024-04.pdf), avril 2024.
+5. Sénat, [réponse du ministère sur les exhaussements du sol](https://www.senat.fr/questions/base/2019/qSEQ190611143.html), 26 décembre 2019, d'après les articles R. 421-19 à R. 421-23 du Code de l'urbanisme.

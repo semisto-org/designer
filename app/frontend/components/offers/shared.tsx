@@ -8,6 +8,9 @@ import { localeTag } from '@/lib/locale'
 const money = new Intl.NumberFormat(localeTag(), { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 })
 const moneyCents = new Intl.NumberFormat(localeTag(), { style: 'currency', currency: 'EUR', minimumFractionDigits: 2, maximumFractionDigits: 2 })
 
+// Hours per plant are hundredths: one decimal would show them as zero.
+const perUnit = new Intl.NumberFormat(localeTag(), { maximumFractionDigits: 3 })
+
 /** Whole euros, the way an offer shows them. */
 export const euros = (value: number | null | undefined) => (value == null ? '—' : money.format(Math.round(value)).replace('-', '−'))
 /** Euros and cents, for unit prices and rates. */
@@ -34,7 +37,7 @@ export function formulaText(line: BudgetLine): string | null {
   if (formula.pct != null) return t('offers.budget.formula_share', { pct: formatNumber(formula.pct), hours: formatNumber(formula.of_hours ?? 0) })
   if (!formula.driver || !formula.per) return t('offers.budget.formula_fixed')
   const driver = t(`offers.drivers.${formula.driver}`, { value: formatNumber(formula.value ?? 0) })
-  return t('offers.budget.formula', { base: formatNumber(formula.base ?? 0), per: formatNumber(formula.per), driver })
+  return t('offers.budget.formula', { base: formatNumber(formula.base ?? 0), per: perUnit.format(formula.per), driver })
 }
 
 export const phaseLabel = (phase: Phase) => t(`offers.phases.${phase}`)

@@ -46,7 +46,7 @@ Une parcelle garde ses aides de base tant qu'elle ne dépasse pas 100 arbres par
 
 Attention à l'autre bord. En 2024, l'appel à projets du Pacte en faveur de la haie ne finançait les alignements qu'entre 30 et 100 arbres par hectare [4]. Le champ d'exemple de notre [page des fermes](page:farms), avec un arbre tous les 10 m, en compte 29 : il aurait été refusé. En plantant tous les 9 m, il passait.
 
-![Un champ vu du ciel avec sept lignes d'arbres et la liste des plants](site:ui-rows "Un champ de 7,2 ha dans l'Oise, avec 210 arbres : 29 par hectare, bien sous la limite de 100. Exemple dessiné par nous.")
+![Un champ vu du ciel avec sept lignes d'arbres et la liste des plants](site:ui-rows "Un champ de 7,2 ha dans l'Oise, avec 210 arbres : 29 par hectare, sous la limite de 100 de la PAC, mais juste sous le minimum de 30 du Pacte haie. Exemple dessiné par nous.")
 
 ## L'aide à la plantation
 

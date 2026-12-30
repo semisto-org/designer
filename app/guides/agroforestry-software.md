@@ -19,14 +19,14 @@ Nous éditons Terranova : lis cette page en le sachant. Nous l'avons écrite d'a
 
 ## Six logiciels comparés, fin 2026
 
-| Logiciel | Fait surtout pour | Relief du terrain | Croissance des arbres | Langue du site | Prix publié |
-| --- | --- | --- | --- | --- | --- |
-| [Terranova](page:home) | jardins-forêts, haies, petites fermes | oui, 1 m en Wallonie et en France, 30 m ailleurs en Europe | jusqu'à 30 ans, avec l'ombre | français, néerlandais | gratuit, puis %{yearly} pour un an ou %{atelier} par mois |
-| [RegenWorks](https://regenfarmer.com/agroforestry-planning-software/) | lignes d'arbres et cultures, conseil agricole | non indiqué | rendu 3D | anglais, danois | après création d'un compte |
-| [Overyield](https://www.overyield.com/pricing) | projets agroforestiers et budget de la ferme, aux États-Unis | non indiqué | modèles de cultures | anglais | 70 à 85 dollars par mois et par éditeur |
-| [AgroForest Designer](https://www.agroforestdesigner.com/en/) | forêts comestibles et permaculture | courbes et profils en coupe | 1 à 20 ans | anglais | gratuit, puis 14,99 à 49,99 € par mois |
-| [Permapeople](https://permapeople.org/permaculture-garden-planner) | associations de plantes et plates-bandes | non indiqué | non indiqué | anglais | gratuit |
-| [QGIS](https://qgis.org) | cartographie générale | oui, avec tes données | non | français et autres | gratuit et libre |
+| Logiciel | Fait surtout pour | Relief du terrain | Croissance des arbres | Langue du site | Import et export | Prix publié |
+| --- | --- | --- | --- | --- | --- | --- |
+| [Terranova](page:home) | jardins-forêts, haies, petites fermes | oui, 1 m en Wallonie et en France, 30 m ailleurs en Europe | jusqu'à 30 ans, avec l'ombre | français, néerlandais | GeoJSON et KML en entrée ; PDF, GeoJSON et CSV en sortie ; pas de DXF | gratuit, puis %{yearly} pour un an ou %{atelier} par mois |
+| [RegenWorks](https://regenfarmer.com/agroforestry-planning-software/) | lignes d'arbres et cultures, conseil agricole | non indiqué | rendu 3D | anglais, danois | parcelles de la PAC ou plan existant en entrée ; fichier SIG des arbres et plan JPG en sortie | après création d'un compte |
+| [Overyield](https://www.overyield.com/pricing) | projets agroforestiers et budget de la ferme, aux États-Unis | non indiqué | modèles de cultures | anglais | non indiqué | 70 à 85 dollars par mois et par éditeur |
+| [AgroForest Designer](https://www.agroforestdesigner.com/en/) | forêts comestibles et permaculture | courbes et profils en coupe | 1 à 20 ans | anglais | orthophoto en entrée ; « GIS » annoncé en formule pro, formats non précisés | gratuit, puis 14,99 à 49,99 € par mois |
+| [Permapeople](https://permapeople.org/permaculture-garden-planner) | associations de plantes et plates-bandes | non indiqué | non indiqué | anglais | non indiqué | gratuit |
+| [QGIS](https://qgis.org) | cartographie générale | oui, avec tes données | non | français et autres | presque tous les formats, DXF compris | gratuit et libre |
 
 [[door]]
 

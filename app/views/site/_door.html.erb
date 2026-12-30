@@ -16,7 +16,7 @@
   <button class="locate" type="button" data-locate hidden data-locating="<%= typo t("marketing.door.locating") %>" data-located="<%= t("marketing.door.located") %>" data-denied="<%= typo t("marketing.door.denied#{tone}") %>"><%= t("marketing.door.locate") %></button>
   <div class="door-out" role="status" aria-live="polite"></div>
   <% if id == "door" %>
-    <p class="door-note"><%= typo t("marketing.door.note#{tone}") %><% unless local_assigns[:client] %> <span class="on-phone"><%= typo t("marketing.door.note_phone#{tone}") %></span><% end %></p>
+    <p class="door-note"><%= typo t("marketing.door.note#{tone}") %> <%= typo t("marketing.door.#{local_assigns[:client] ? "note_client" : "note_relief"}") %></p>
   <% else %>
     <p class="door-note"><%= typo t("marketing.door.note_short") %></p>
   <% end %>

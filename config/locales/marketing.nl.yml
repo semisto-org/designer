@@ -58,6 +58,7 @@ nl:
       label: "Où est ton terrain ?"
       label_formal: "Où est votre terrain ?"
       label_client: "Adresse d'un projet en cours"
+      note_client: "Le contour vient du cadastre. Tu pourras le remplacer par ton GeoJSON ou ton KML, et caler un plan PDF dessous."
       submit_client: "Ouvrir ce terrain"
       placeholder: "Rue et commune, village ou lieu-dit"
       placeholder_short: "Adresse ou lieu-dit"
@@ -65,8 +66,7 @@ nl:
       submit_formal: "Voir mon terrain"
       note: "Sans compte, et rien n'est public. L'essai s'efface après 48 heures, sauf si tu l'enregistres avec ton e-mail, gratuitement."
       note_short: "Gratuit et sans compte."
-      note_phone: "Regarde ce soir, dessine demain sur un ordinateur."
-      note_phone_formal: "Regardez ici, dessinez ensuite sur un ordinateur."
+      note_relief: "Relief au mètre en Wallonie et en France, à 30 m ailleurs."
       locate: "Utiliser ma position"
       locating: "Recherche de ta position…"
       located: "Ma position"
@@ -84,23 +84,29 @@ nl:
     month_names: ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
     home:
       seo:
-        title: "Logiciel pour dessiner son jardin-forêt sur son terrain"
+        title: "Logiciel gratuit pour dessiner son jardin-forêt"
         description: "Terranova, le logiciel d'agroforesterie de Semisto : ta parcelle, sa pente, l'eau, les haies et les arbres jusqu'à 30 ans. Première carte gratuite."
       hero:
         title: "Dessine ton jardin-forêt sur le relief de ton terrain"
-        lead: "Tape une adresse : ta parcelle s'affiche, avec sa pente et son point bas. Dessine l'eau, les haies et les arbres sur ce relief, et regarde leur ombre s'étendre jusqu'à 30 ans. Terranova est le logiciel d'agroforesterie de Semisto. La première carte est gratuite."
-        caption: "Les 4 Sources, à Yvoir : 14,3 ha dans Terranova, d'après le LiDAR de Wallonie et une vue drone de Semisto. [Tourner autour en 3D](/p/les-4-sources-jcmqywj24rjlga/3d)"
+        lead: "Tape une adresse : ta parcelle s'affiche, avec sa pente et son point bas. Dessine l'eau, les haies et les arbres, et regarde leur ombre avancer au fil des années. Terranova est le logiciel d'agroforesterie de Semisto. La première carte est gratuite."
+        caption: "Un jardin de village de 995 m², sur son relief relevé par l'IGN, avec une maison, une mare et 25 plantes. Les couronnes ont la taille prévue par notre catalogue à chaque âge. Exemple dessiné par nous, dans Terranova."
+        names:
+          - { x: 110, y: -86, text: "Pommier" }
+          - { x: 26, y: -24, text: "Prunier" }
+          - { x: 112, y: 106, text: "Cognassier" }
+          - { x: 214, y: -48, text: "Noisetier" }
+          - { x: 243, y: 62, text: "Mare" }
         others: "Une ferme, des clients, un terrain communal ? Les pages pour [les fermes](page:farms), [les pros](page:professionals), [les communes et les écoles](page:municipalities)."
-        alt: "Bloc de terrain en relief : une ferme, ses prairies et ses étangs entourés de bois, avec le contour de la propriété en blanc"
+        alt: "Dessin d'un morceau de village découpé comme une part de gâteau : une maison, son jardin en pente entouré d'un pointillé, une mare et des arbres fruitiers qui grandissent"
       after:
         title: "Ce qui s'affiche quand tu tapes une adresse"
         address: "Un essai sur l'adresse d'une mairie de village, à Bonnœil, dans le Calvados : 995 m², une pente de 3,3 % vers le nord, la place pour 5 à 10 fruitiers. Une parcelle voisine s'ajoute d'un clic."
         address_alt: "Écran d'essai de Terranova : la photo aérienne d'une maison avec son jardin, le contour de la parcelle, un repère « Point bas » et un volet qui donne la surface, la pente et l'orientation"
         relief: "Le même terrain, une fois enregistré : son relief et celui des voisins, d'après les relevés de l'IGN."
         relief_alt: "Vue 3D d'un hameau : la parcelle de 995 m² entourée d'un trait blanc, au bord d'une route, avec les prairies et les bois autour"
-        draw_alt: "Le même jardin avec une mare, quatre arbres, des petits fruits et des plantes basses, chacun avec son nom"
+        draw_alt: "Le même jardin vu du ciel : une mare, les couronnes de quatre arbres avec leur ombre, et des ronds de couleur pour les petits fruits et les plantes basses"
         draw: "Et avec un premier dessin : une mare au point bas, quatre arbres à 15 ans et leur ombre de midi, des petits fruits, des vivaces. Exemple dessiné par nous. [Le plan complet, en PDF](/site/terranova-exemple-plan-directeur-a3.pdf)"
-        phone: "Commence sur ton téléphone si tu veux. Avec ton e-mail, tu gardes ce terrain : tu reçois un lien, et tu le retrouves en te connectant sur l'ordinateur ou la tablette où tu dessineras. Compte une soirée pour poser l'existant et tes premières idées."
+        phone: "Sur un téléphone, tu peux regarder ton terrain, sa pente et la pluie qui coule. Pour dessiner, un ordinateur ou une tablette est plus confortable : enregistre le terrain avec ton e-mail, tu le retrouveras là-bas. Compte une soirée pour poser l'existant et tes premières idées."
       section:
         title: "Un jardin de Tourinnes, de l'année 1 à l'année 30"
         legend: "Âge du jardin"
@@ -385,7 +391,7 @@ nl:
         body: "Rampe de 24 m, bande enherbée de 2 m au pied des arbres : une ligne revient tous les 26 m. Sur ce champ de 206 m de large, il en tient sept, dans le sens du travail, avec 24 m libres aussi le long des bords."
         facts:
           - figure: "210"
-            label: "arbres, un tous les 10 m, soit 29 par hectare. L'aide wallonne admet de 8 à 15 m"
+            label: "arbres, un tous les 10 m, soit 29 par hectare. L'aide wallonne admet de 8 à 15 m. L'aide française de 2024 en voulait 30 : un arbre tous les 9 m y arrive"
           - figure: "5,8 %"
             label: "de la surface sort de la culture : 42 ares sur 7,2 ha"
           - figure: "24 m"
@@ -394,16 +400,16 @@ nl:
         real:
           title: "À Ittre, une ferme de 307 ha l'a fait"
           body: "Sa rampe mesure 27 m, ses lignes reviennent tous les 29 m. L'hiver 2011-2012, elle a planté 302 arbres dans trois champs en culture : noyers hybrides, noyers communs et alisiers, un tous les 8 m."
-          body_2: "Tout n'a pas pris. Il a fallu remplacer 62 noyers, plus de la moitié, sans doute à cause du gel de février 2012. Gardez donc un budget de remplacement. Nous n'avons pas participé à ce projet ; il est décrit dans un [rapport du SPW de 2014](https://agriculture.wallonie.be/files/20182/21906/Agroforesterie.pdf)."
+          body_2: "Tout n'a pas pris. Il a fallu remplacer 62 noyers, soit 55 % des noyers, sans doute à cause du gel de février 2012. Gardez donc un budget de remplacement. Nous n'avons pas participé à ce projet ; il est décrit dans un [rapport du SPW de 2014](https://agriculture.wallonie.be/files/20182/21906/Agroforesterie.pdf)."
         screen_caption: "Le même champ dans l'éditeur, avec la liste des plants : 90 noyers, 60 merisiers, 60 cormiers. Elle s'exporte en CSV."
         screen_alt: "Écran de Terranova : photo aérienne d'un champ, sept lignes d'arbres, et le volet Liste de plants qui compte 210 plants de 3 espèces"
         section: "La même bande, au fil des ans"
         year: "À %{count} ans"
         size: "%{height} m de haut, couronne de %{spread} m"
         section_alt: "Coupe à l'échelle : deux noyers à %{count} ans de part et d'autre de 24 m de blé"
-        caption: "Hauteurs calées sur les mesures du [CNPF](https://hautsdefrance-normandie.cnpf.fr/sites/socle/files/cnpf-old/433458_brochure_noyers_1_1.pdf) pour des noyers hybrides en terre agricole : 6 m à 12 ans, 12 m à 20 ans, 22 m à 40 ans. La largeur est notre estimation. Un noyer commun va souvent moins vite, un sol sec aussi. Avec un arbre tous les 10 m, les couronnes se touchent vers 25 ans : on garde souvent un arbre sur deux."
+        caption: "Hauteurs calées sur les mesures du [CNPF](https://hautsdefrance-normandie.cnpf.fr/sites/socle/files/cnpf-old/433458_brochure_noyers_1_1.pdf) pour des noyers hybrides en terre agricole : 6 m à 12 ans, 12 m à 20 ans, 22 m à 40 ans. La largeur est notre estimation. Ce rythme vaut pour les noyers hybrides : un noyer commun, un cormier ou un sol sec vont moins vite. Avec un arbre tous les 10 m, les couronnes se touchent vers 25 ans : on garde souvent un arbre sur deux."
         guide: "[Calculer l'écart pour votre rampe](page:guides/tree-row-spacing)"
-        limit: "Et le blé ? D'après l'Association française d'agroforesterie, il perd du rendement jusqu'à une fois la hauteur de l'arbre, puis en gagne un peu, jusqu'à quatre fois cette hauteur. La gêne devient sensible vers 25 ans : on éclaircit, ou on passe la bande la plus sombre en herbe. Terranova montre l'ombre à chaque date ; il ne prédit aucun rendement."
+        limit: "Et le blé ? D'après l'Association française d'agroforesterie, il perd du rendement jusqu'à une fois la hauteur de l'arbre, puis en gagne un peu, jusqu'à quatre fois cette hauteur. La gêne devient sensible vers 25 ans : on éclaircit, ou on passe la bande la plus sombre en herbe. Terranova montre l'ombre à chaque date. Le rendement reste à mesurer chez vous."
       why:
         title: "Le vent, l'eau et l'ombre avant le premier plant"
         items:
@@ -457,10 +463,10 @@ nl:
           - ["Vous plantez : plants, paillage, protections, perchoirs", "2 490 à 2 740 €", "1 260 €"]
           - ["Une entreprise plante, sol préparé et pose comprise", "4 930 €", "1 890 €"]
           - ["La même chose avec du bétail", "8 140 €", "1 890 €"]
-        rows_note: "Coûts : même barème français de 2024, soit 23,45 € par arbre dans une culture et 38,78 € dans une pâture. Un fruitier greffé coûte environ 20 € de plus. Aide : 6 € par arbre, 9 € si une entreprise spécialisée plante, sans dépasser 80 % des factures. [Le détail et les sources](page:guides/tree-row-spacing). Vous êtes en France ? [Bonus haie et aides à la plantation](page:guides/french-hedge-aid)."
+        rows_note: "Coûts : même barème français de 2024, soit 23,45 € par arbre dans une culture et 38,78 € dans une pâture. Un fruitier greffé coûte environ 20 € de plus. Aide : 6 € par arbre, 9 € si une entreprise spécialisée plante, sans dépasser 80 % des factures. [Le détail et les sources](page:guides/tree-row-spacing). Vous êtes en France ? À 29 arbres par hectare, ce champ aurait été refusé en 2024 par le Pacte en faveur de la haie, qui en demandait au moins 30. [Bonus haie et aides à la plantation](page:guides/french-hedge-aid)."
         table_title: "Ce champ sur vingt ans, avant la première noix vendue"
         table_body: "Le champ est dans l'Oise, mais ce calcul prend les aides wallonnes : 4 930 € de plantation, 1 890 € d'aide, puis 270 € par an d'éco-régime pour 200 arbres. En face, 400 € par an de fauche et de taille (dix heures à 40 €), et 252 € de marge perdue sur les 42 ares sortis de la culture. Ces deux derniers montants sont des hypothèses, à remplacer par les vôtres."
-        table_body_2: "Après vingt ans, il manque 10 680 €, soit 51 € par arbre, à trouver dans les noix, le bois ou l'abri. Il faut encore y ajouter ce que ce compte laisse de côté : le blé qui rend moins au bord des lignes, les plants à remplacer, l'éclaircie. Terranova n'invente ni rendement ni prix : il vous demande vos chiffres et leur source."
+        table_body_2: "Après vingt ans, il manque 10 680 €, soit 51 € par arbre, environ 2,50 € par arbre et par an, à trouver dans les noix, le bois ou l'abri. Il faut encore y ajouter ce que ce compte laisse de côté : le blé qui rend moins au bord des lignes, les plants à remplacer, l'éclaircie. Les prix et les rendements, c'est vous qui les entrez, avec leur source."
         table_caption: "Le tableau financier du champ, sans aucune récolte comptée. Il s'exporte en Excel pour la banque et il est compris dans toutes les formules, y compris la gratuite."
         table_alt: "Écran Tableau financier : investissement de 4 930 euros, trésorerie de moins 10 680 euros après 20 ans, et la courbe de 2027 à 2046"
       size:
@@ -492,7 +498,7 @@ nl:
           - q: "Mes données de parcelles sont-elles visibles ?"
             a: "Non. Une carte est privée tant que vous ne la partagez pas. Elle est hébergée en Suisse, chez Infomaniak, et vous pouvez l'exporter ou la supprimer à tout moment."
           - q: "Est-ce valable pour de grandes cultures ?"
-            a: "Pour décider où vont les haies, les alignements, les bandes et les mares, oui. Pour simuler la concurrence entre les arbres et le blé, non : aucun rendement n'est prédit."
+            a: "Pour décider où vont les haies, les alignements, les bandes et les mares, oui. Pour simuler la concurrence entre les arbres et le blé, non."
           - q: "Combien de plants faut-il prévoir ?"
             a: "Chaque haie a sa longueur, ses lignes et son écart entre plants. La quantité par espèce se calcule et sort en CSV pour la pépinière."
           - q: "Puis-je le remettre à mon conseiller ou à ma conseillère ?"
@@ -568,12 +574,22 @@ nl:
         table_photo: "Atelier avec les propriétaires du jardin de Bioul, avant Terranova. Le plan imprimé reste sur la table ; ce qu'on y décide retourne sur la carte."
       offer:
         title: "L'offre se calcule sur ce que tu as dessiné"
-        body: "1 200 m² de jardin-forêt et 88 m de haie : Terranova en tire 520 plants, les heures de conception, celles de chantier et le prix des végétaux. Une surface ou une haie dessinée sur la carte s'ajoute au périmètre avec sa mesure ; tu peux aussi l'écrire à la main. Toutes les valeurs se corrigent, de la densité au taux horaire."
+        body: "Dans cet exemple, 1 200 m² de jardin-forêt et 88 m de haie donnent 520 plants, les heures de conception, celles de chantier et le prix des végétaux. Une surface ou une haie dessinée sur la carte s'ajoute au périmètre avec sa mesure ; tu peux aussi l'écrire à la main. Toutes les valeurs se corrigent, de la densité au taux horaire."
         body_2: "Toi, tu vois le calcul de chaque ligne. Le client reçoit seulement la page de prix. Tes calculs restent chez toi."
         client_caption: "La page de prix du même projet, côté client."
         client_alt: "Page de prix en trois phases, plantes et consommables à part, total de 18 107 euros TVA comprise"
         caption: "L'écran de l'offre, avec un projet d'exemple et le barème de départ de Semisto. Montants TVA comprise, lignes arrondies à l'euro."
         alt: "Écran d'offre : deux surfaces converties en 306 et 214 plants, le total par phase et le prix des plantes, 18 107 euros"
+        lines_caption: "Une phase, ligne par ligne. Le plan de plantation compte 2 h, plus 0,02 h pour chacun des 520 plants."
+        lines_alt: "Tableau de la phase Projet détaillé : palette végétale 3 h, plan de plantation 2 h + 0,02 h × 520 plants, soit 12,5 h et 750 euros"
+      deliverable:
+        title: "Le dossier que ton client garde"
+        body: "Un lien privé, sans mot de passe ni compte. Ton client y trouve la carte, la palette et le calendrier de son jardin, avec les documents que tu as cochés. Il peut envoyer les récoltes et l'entretien dans son agenda."
+        caption: "Le dossier d'un jardin d'exemple, tel que le client l'ouvre."
+        alt: "Page web d'un dossier client avec quatre onglets : Bienvenue, Carte, Palette végétale et Calendrier du jardin"
+      editor:
+        caption: "L'écran où tu dessines, réglé sur l'année 15 : couronnes à leur taille, ombre du 21 juin à midi, strates en légende. Photo : IGN."
+        alt: "Éditeur de Terranova : la photo aérienne d'un jardin de village, son contour, une mare, des couronnes d'arbres et la frise des années réglée sur 15 ans"
       eyes:
         title: "Montrer au client ce qu'il achète"
         body: "Il hésite devant un cercle sur un plan. Photographie son terrain, pose ton dessin dessus : Terranova en fait une image du même endroit, quinze ans plus tard. Pendant le rendez-vous, la vue 3D répond au reste : la saison, la pluie, l'ombre sur la terrasse."
@@ -588,7 +604,7 @@ nl:
         body_2: "Plus de vingt-cinq lieux dessinés et suivis par Semisto s'y trouvent aujourd'hui. [Qui nous sommes](page:about)"
       prices:
         title: "Pro quand tu travailles seul·e, Team à partir de deux"
-        body: "Un projet terminé s'archive et ne compte plus. Ton client et tes sous-traitants sont invités gratuitement, carte par carte. Team sert quand vous êtes plusieurs à mener les projets : tout le monde voit toutes les cartes, avec un tableau commun, la charge de chacun et les finances de l'équipe."
+        body: "Un projet terminé s'archive et ne compte plus. Ton client et tes sous-traitants sont invités gratuitement, carte par carte. Dans Team, le prix ne dépend pas du nombre de collègues. Team sert quand vous êtes plusieurs à mener les projets : tout le monde voit toutes les cartes, avec un tableau commun, la charge de chacun et les finances de l'équipe."
         head: ["", "Pro", "Team"]
         rows:
           - ["Par mois, TVA comprise", "%{atelier}", "%{bureau}"]
@@ -679,13 +695,15 @@ nl:
           - title: "Paiement"
             body: "Facture au nom de l'administration, avec votre numéro de bon de commande, par virement à 30 jours. Un an, sans reconduction automatique. [Demander une facture](/billing/invoice), ou un devis à [%{email}](mailto:%{email}?subject=Devis%20Terranova)."
           - title: "Prix"
-            body: "Un lieu, une école par exemple : gratuit. Jusqu'à %{yearly_maps} lieux avec le plan à l'échelle : %{yearly} pour un an (Home). Jusqu'à %{atelier_maps} projets en cours : %{atelier_yearly} par an (Pro). Plusieurs agents et %{bureau_maps} lieux : %{bureau_yearly} par an (Team). TVA comprise, soit %{yearly_net}, %{atelier_yearly_net} et %{bureau_yearly_net} hors TVA."
+            body: "Un lieu, une école par exemple : gratuit. Jusqu'à %{yearly_maps} lieux avec le plan à l'échelle, formule Home : %{yearly} pour un an, soit %{yearly_net} hors TVA. Jusqu'à %{atelier_maps} projets en cours, formule Pro : %{atelier_yearly} par an, soit %{atelier_yearly_net} hors TVA. Un service entier et %{bureau_maps} lieux, formule Team : %{bureau_yearly} par an, soit %{bureau_yearly_net} hors TVA, quel que soit le nombre d'agents."
           - title: "Le jardin lui-même"
             body: "Étude, terrassement, plants et entretien se budgètent à part, avec Semisto ou avec un autre bureau. [Ordres de grandeur au m², sources comprises](page:guides/forest-garden-cost)."
           - title: "Aide"
-            body: "Guides en français et en néerlandais, réponse par e-mail de l'équipe qui développe l'outil."
+            body: "Guides en français et en néerlandais. Une question reçoit une réponse de l'équipe qui développe l'outil, par e-mail ou au 0490 46 11 46. Il n'y a pas de contrat de support avec délai garanti."
           - title: "Maturité"
             body: "Terranova est en bêta publique : ouvert, utilisé chaque jour par Semisto, encore modifié chaque semaine. Aucune commune ne l'utilise encore seule ; les premières seront accompagnées de près."
+          - title: "Accessibilité"
+            body: "Ces pages se lisent au clavier, au lecteur d'écran et sans JavaScript. L'éditeur de cartes, lui, demande une souris ou un écran tactile, et aucun audit externe n'a encore été fait. Le plan et la liste des plantes sortent en PDF et en CSV pour les personnes qui ne peuvent pas s'en servir."
       territory:
         title: "À l'échelle de toute la commune"
         body: "Le module Territoire lit une commune par sous-bassins : où l'eau s'est accumulée en juillet 2021, où une haie, une mare ou une prairie la ralentirait, et ce qu'il reste à vérifier sur place. Il produit un carnet pour le collège et des fiches à confirmer avec vos services."
@@ -724,7 +742,7 @@ nl:
       story:
         title: "Pourquoi une association écrit un logiciel"
         paragraphs:
-          - "Un jardin-forêt se dessine en quelques mois et se vit pendant trente ans. Pour le concevoir, on jongle d'habitude entre une photo aérienne, un logiciel de dessin, un tableur pour les plantes et un autre pour le budget. Chaque arbre déplacé oblige à tout reprendre."
+          - "Un jardin-forêt se dessine en quelques mois et se vit pendant trente ans. Pour le concevoir, on jongle entre une photo aérienne, un logiciel de dessin, un tableur pour les plantes et un autre pour le budget. Chaque arbre déplacé oblige à tout reprendre."
           - "Il nous manquait un outil qui montre ensemble le relief, l'eau et le temps. Les logiciels de paysage dessinent un jardin fini. Les SIG lisent un terrain sans savoir ce qu'est un noisetier."
           - "Michael Hulet développait des logiciels depuis 2004 quand il a fondé Semisto. En 2026, il a commencé Terranova pour nos propres chantiers, puis nous l'avons ouvert à tout le monde."
       people:
@@ -779,9 +797,9 @@ nl:
         body: "Tape ton adresse. Si quelque chose te résiste, écris-nous : c'est comme ça que l'outil avance."
     guides:
       seo:
-        title: "Guides d'agroforesterie et de jardin-forêt"
+        title: "Guides d'agroforesterie et de jardin-forêt, avec sources"
         description: "Onze guides datés et sourcés : agroforesterie, jardin-forêt et son prix, distance entre fruitiers, mare, baissière, prix d'une haie et primes, logiciels."
-      title: "Guides avec les chiffres et leurs sources"
+      title: "Guides d'agroforesterie et de jardin-forêt, avec leurs chiffres et leurs sources"
       lead: "Des réponses aux questions qu'on nous pose avant de planter. Chaque page donne ses calculs, ses sources et la date où nous les avons vérifiées."
       byline: "Semisto. Mis à jour le %{date}. Une erreur, un chiffre dépassé ? [Écris-nous](mailto:hello@semisto.org)"
       byline_formal: "Semisto. Mis à jour le %{date}. Une erreur, un chiffre dépassé ? [Écrivez-nous](mailto:hello@semisto.org)"
@@ -832,7 +850,7 @@ nl:
           cta_year: "Payer à l'année"
         bureau:
           name: "Team"
-          for: "Pour une équipe ou une commune"
+          for: "Pour une équipe, sans limite de personnes"
           unit: "par mois"
           places: "%{bureau_maps} terrains à la fois"
           extra: "ou %{bureau_yearly} par an"
@@ -855,7 +873,7 @@ nl:
             body: "Inviter quelqu'un sur une carte est gratuit partout. Team sert quand toute l'équipe mène tous les projets ensemble : les mêmes cartes, un tableau commun, la charge et les finances de chacun."
       invoice:
         title: "Commune, école, entreprise : payer sur facture"
-        body: "Semisto envoie une facture au nom de l'organisation, avec son numéro de bon de commande, à payer par virement sous 30 jours. La formule dure un an et démarre dès l'envoi de la facture. Une commune ou une école choisit d'habitude Home jusqu'à %{yearly_maps} lieux, Pro jusqu'à %{atelier_maps} projets en cours, Team quand plusieurs agents les mènent ensemble. [Tout pour le dossier d'une commune ou d'une école](page:municipalities#dossier)"
+        body: "Semisto envoie une facture au nom de l'organisation, avec son numéro de bon de commande, à payer par virement sous 30 jours. La formule dure un an et démarre dès l'envoi de la facture. Pour une commune ou une école, nous conseillons Home jusqu'à %{yearly_maps} lieux (%{yearly_net} hors TVA), Pro jusqu'à %{atelier_maps} projets en cours (%{atelier_yearly_net} par an), Team quand tout un service les mène ensemble (%{bureau_yearly_net} par an, sans limite de personnes). [Tout pour le dossier d'une commune ou d'une école](page:municipalities#dossier)"
         link: "[Demander une facture](/billing/invoice)"
       drone:
         title: "En option : une photo drone récente"

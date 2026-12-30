@@ -1,0 +1,18 @@
+<%# The first picture of the home page: a block of land cut out of a village
+    garden, whose plants grow with the year chosen. Radio buttons and CSS only;
+    site.ts plays the years once. The symbols come from _section_drawing. %>
+<fieldset class="section garden" data-years>
+  <legend class="sr"><%= t("marketing.home.section.legend") %></legend>
+  <% [ 1, 5, 15 ].each do |year| %>
+    <input type="radio" name="garden" id="garden-<%= year %>"<% if year == 15 %> checked<% end %>>
+    <label for="garden-<%= year %>"><%= typo t("marketing.farms.head.year", count: year) %></label>
+  <% end %>
+  <svg viewBox="-346 -222 696 452" role="img" aria-label="<%= typo t("marketing.home.hero.alt") %>">
+    <%= render "site/garden_drawing" %>
+    <g class="names">
+      <% t("marketing.home.hero.names").each do |name| %>
+        <text x="<%= name[:x] %>" y="<%= name[:y] %>"><%= typo name[:text] %></text>
+      <% end %>
+    </g>
+  </svg>
+</fieldset>

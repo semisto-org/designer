@@ -56,6 +56,34 @@
   </div>
 </section>
 
+<section class="wrap band" id="money" aria-labelledby="money-title">
+  <div class="split">
+    <h2 id="money-title"><%= site_title("farms.money.title") %></h2>
+    <p class="text"><%= site_copy("farms.money.body") %></p>
+  </div>
+  <%= render "site/table", head: site_list("farms.money.head"), rows: site_list("farms.money.rows") %>
+  <p class="after-table"><%= site_copy("farms.money.example") %></p>
+  <p class="credit"><%= site_copy("farms.money.notes") %></p>
+  <div class="split rows-money">
+    <h3><%= site_copy("farms.money.rows_title") %></h3>
+    <div>
+      <%= render "site/table", head: site_list("farms.money.rows_head"), rows: site_list("farms.money.rows_table") %>
+      <p class="credit"><%= site_copy("farms.money.rows_note") %></p>
+    </div>
+  </div>
+  <div class="split ledger">
+    <h3><%= site_copy("farms.money.table_title") %></h3>
+    <div>
+      <p><%= site_copy("farms.money.table_body") %></p>
+      <p><%= site_copy("farms.money.table_body_2") %></p>
+    </div>
+  </div>
+  <figure class="screen">
+    <%= site_picture "ui-finance", alt: t("marketing.farms.money.table_alt"), sizes: "(min-width: 1240px) 1200px, 92vw" %>
+    <figcaption><%= site_copy("farms.money.table_caption") %></figcaption>
+  </figure>
+</section>
+
 <section class="band" aria-labelledby="why-title">
   <div class="wrap">
     <h2 id="why-title"><%= site_title("farms.why.title") %></h2>
@@ -84,34 +112,6 @@
       <figcaption><%= site_copy("farms.case.sheet") %></figcaption>
     </figure>
   </div>
-</section>
-
-<section class="wrap band" id="money" aria-labelledby="money-title">
-  <div class="split">
-    <h2 id="money-title"><%= site_title("farms.money.title") %></h2>
-    <p class="text"><%= site_copy("farms.money.body") %></p>
-  </div>
-  <%= render "site/table", head: site_list("farms.money.head"), rows: site_list("farms.money.rows") %>
-  <p class="after-table"><%= site_copy("farms.money.example") %></p>
-  <p class="credit"><%= site_copy("farms.money.notes") %></p>
-  <div class="split rows-money">
-    <h3><%= site_copy("farms.money.rows_title") %></h3>
-    <div>
-      <%= render "site/table", head: site_list("farms.money.rows_head"), rows: site_list("farms.money.rows_table") %>
-      <p class="credit"><%= site_copy("farms.money.rows_note") %></p>
-    </div>
-  </div>
-  <div class="split ledger">
-    <h3><%= site_copy("farms.money.table_title") %></h3>
-    <div>
-      <p><%= site_copy("farms.money.table_body") %></p>
-      <p><%= site_copy("farms.money.table_body_2") %></p>
-    </div>
-  </div>
-  <figure class="screen">
-    <%= site_picture "ui-finance", alt: t("marketing.farms.money.table_alt"), sizes: "(min-width: 1240px) 1200px, 92vw" %>
-    <figcaption><%= site_copy("farms.money.table_caption") %></figcaption>
-  </figure>
 </section>
 
 <section class="wrap band split" aria-labelledby="size-title">

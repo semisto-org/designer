@@ -109,13 +109,10 @@ figcaption { margin-top: .7rem; max-width: 44rem; }
 .hero-text { position: relative; z-index: 1; }
 .hero .lead { margin-top: 1.4rem; max-width: 31rem; }
 .hero-block { margin-top: 1rem; }
-.block { position: relative; margin-inline: calc(var(--gutter) * -1); }
-.block video { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.2s; }
-.block video.on { opacity: 1; }
 @media (min-width: 60rem) {
   .hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: 2rem; align-items: center; min-height: min(44rem, calc(100svh - 5rem)); }
   .hero-block { margin: 0; }
-  .block { margin: 0 -5.5vw 0 0; }
+  .hero .garden { margin-right: -4vw; }
   .hero-block figcaption { padding-left: 4%; max-width: 30rem; }
 }
 
@@ -193,7 +190,6 @@ thead .year i { height: auto; border: 0; text-align: center; }
 @media (max-width: 40rem) { .scale-figure text { font-size: 30px; } .scale-figure .unit { font-size: 27px; } }
 
 /* Who */
-.who { padding-top: 0; }
 .who .wrap { display: grid; gap: 2rem 4rem; }
 .who h2 + p { margin-top: 1.3rem; }
 .who p { max-width: 36rem; }
@@ -288,6 +284,7 @@ p + .points, h2 + .points, .split + .points { margin-top: 2rem; }
 @media (min-width: 60rem) {
   .plan { grid-template-columns: 7fr 5fr; align-items: center; }
   .pair { grid-template-columns: 6fr 5fr; align-items: start; }
+  .pair.pair-wide { grid-template-columns: 5fr 9fr; }
   .pair.flip { grid-template-columns: 5fr 6fr; }
   .pro-head { grid-template-columns: 7fr 5fr; align-items: center; }
   .town-head { grid-template-columns: 6fr 5fr; align-items: end; }
@@ -526,8 +523,6 @@ picture { display: contents; } source { display: none; }
 .names path { stroke: #8d7f6c; stroke-width: .5; } .names text { fill: var(--ink); font: 500 7.6px var(--sans); text-anchor: middle; }
 @media (max-width: 40rem) { .section svg { width: calc(100% + 2 * var(--gutter)); margin-inline: calc(var(--gutter) * -1); height: auto; aspect-ratio: 1 / .98; } .section label { flex: 0 0 25%; min-width: 0; padding-inline: .2rem; } .names text, .rule text { font-size: 11px; } }
 
-.on-phone { display: none; }
-@media (max-width: 40rem) { .on-phone { display: inline; } }
 .after-draw > div { display: grid; gap: .5rem; }
 @media (min-width: 47rem) { .after-draw > div { grid-template-columns: repeat(3, 1fr); } }
 /* The wind rose comes on a white tile: the paper shows through it */
@@ -561,3 +556,22 @@ picture { display: contents; } source { display: none; }
 .jump { display: flex; flex-wrap: wrap; gap: .3rem 1.4rem; margin-top: 1rem; font-size: .95rem; }
 .jump a { padding-block: .3rem; }
 [id] { scroll-margin-top: 5rem; }
+
+/* The garden cut out of its village, first picture of the home page. */
+.garden .soil { fill: #d9c6a3; stroke: #54473a; stroke-width: 1; }
+.garden .land { fill: #dfe0b6; stroke: #54473a; stroke-width: 1; stroke-linejoin: round; }
+.level { fill: none; stroke: #a89a6c; stroke-width: .6; opacity: .7; }
+.limit { fill: #cdd48c; fill-opacity: .55; stroke: #54473a; stroke-width: 1.1; stroke-dasharray: 5 3.5; }
+.bank { fill: #c4b183; } .ripple { fill: none; stroke: #fff; stroke-opacity: .8; stroke-width: 1; stroke-linecap: round; }
+.wallside { fill: #efe8d9; stroke: #54473a; stroke-width: .9; stroke-linejoin: round; } .roof { fill: #8b8791; stroke: #54473a; stroke-width: .9; stroke-linejoin: round; }
+.garden .shade { fill: #54603a; fill-opacity: .28; stroke: none; }
+.garden .l1 { fill-opacity: .78; } .garden .l2 { fill-opacity: .55; }
+#garden-1:checked ~ svg .p { transform: translate(var(--x), var(--y)) scale(var(--a)); }
+#garden-5:checked ~ svg .p { transform: translate(var(--x), var(--y)) scale(var(--b)); }
+.tuft { fill: none; stroke: #8a9440; stroke-opacity: .5; stroke-width: .7; stroke-linecap: round; }
+.garden .lit { fill: #e6d6b5; }
+.garden .names text { font-size: 13px; paint-order: stroke; stroke: #dfe2b0; stroke-width: 3px; stroke-linejoin: round; }
+@media (max-width: 40rem) { .section.garden svg { aspect-ratio: auto; } .garden .names text { font-size: 21px; } .section.garden label { flex-basis: 33.3%; } }
+.offer-lines { max-width: 46rem; margin-top: 2.4rem; }
+.ref { padding-inline: .1em; text-decoration: none; }
+@media (max-width: 45.99rem) { .foot .wrap { grid-template-columns: 1fr 1fr; gap: 2rem 1.2rem; } .foot-about, .foot-legal { grid-column: 1 / -1; } }

@@ -17,7 +17,7 @@ module SitePages
   # Day the copy was last reviewed, and the picture a shared link shows.
   TITLE_ROOM = 62
   SITE_UPDATED_ON = "2026-12-30".freeze
-  SITE_IMAGES = { home: "home", features: "features", farms: "farms", professionals: "professionals", municipalities: "municipalities", about: "about" }.freeze
+  SITE_IMAGES = { home: "home", features: "features", farms: "farms", professionals: "professionals", municipalities: "municipalities", about: "about", pricing: "pricing", guides: "guides" }.freeze
 
   private
     # Renders app/views/site/<page> with its title and description
@@ -82,7 +82,7 @@ module SitePages
     def article_json_ld(guide)
       { "@type" => "Article", "headline" => guide.title, "description" => guide.meta[:description], "inLanguage" => I18n.locale.to_s, "datePublished" => guide.published.iso8601, "dateModified" => guide.updated.iso8601,
         "image" => "#{request.base_url}#{site_guide_image(guide)}",
-        "mainEntityOfPage" => canonical_url, "wordCount" => guide.words, "author" => { "@id" => ORGANIZATION["@id"] }, "publisher" => { "@id" => ORGANIZATION["@id"] } }
+        "mainEntityOfPage" => canonical_url, "wordCount" => guide.words, "citation" => guide.citations.map { |name, url| { "@type" => "CreativeWork", "name" => name, "url" => url } }, "author" => { "@id" => ORGANIZATION["@id"] }, "publisher" => { "@id" => ORGANIZATION["@id"] } }
     end
 
     # Questions and answers of a page, as schema.org FAQPage.

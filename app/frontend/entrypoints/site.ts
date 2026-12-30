@@ -1,6 +1,6 @@
 // The public website's only script (layouts/site). Every page reads and
 // works without it; it adds the address search, the before/after line and
-// the moving clouds of the first picture.
+// the years of the first garden.
 import { track } from '@/lib/analytics'
 
 type Place = { lng: number; lat: number; label: string; detail?: string | null }
@@ -101,18 +101,20 @@ all<HTMLElement>('[data-scrub]').forEach((figure) => {
   range.addEventListener('input', () => { load(); year.textContent = range.value; seek() })
 })
 
-// The clouds pass over the terrain on a computer only, once the page is
-// ready, and never for someone who asked for less motion or less data.
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator as { connection?: { saveData?: boolean } }).connection?.saveData
-if (!calm && matchMedia('(min-width: 60rem)').matches) {
-  addEventListener('load', () => setTimeout(() => all<HTMLElement>('[data-loop]').forEach((block) => {
-    const video = Object.assign(document.createElement('video'), { muted: true, loop: true, playsInline: true })
-    video.setAttribute('aria-hidden', 'true')
-    for (const src of block.dataset.loop!.split(' ')) video.append(Object.assign(document.createElement('source'), { src, type: `video/${src.split('.').pop()}` }))
-    video.addEventListener('playing', () => video.classList.add('on'), { once: true })
-    block.append(video)
-    new IntersectionObserver(([entry]) => { if (entry.isIntersecting) void video.play().catch(() => {}); else video.pause() }).observe(block)
-  }), 800))
+// The first garden grows once from its first winter to fifteen years. Any gesture on it, or a wish for less motion, stops it.
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  all<HTMLElement>('[data-years]').forEach((garden) => {
+    const years = [...garden.querySelectorAll('input')]
+    const steps = [0, 1, 2]
+    const next = () => {
+      const step = steps.shift()
+      if (step === undefined) return
+      years[step].checked = true
+      timer = window.setTimeout(next, step === 0 ? 1600 : 2200)
+    }
+    let timer = window.setTimeout(next, 1200)
+    for (const event of ['pointerdown', 'focusin']) garden.addEventListener(event, () => clearTimeout(timer))
+  })
 }
 
 const top = document.querySelector('.top')

@@ -56,11 +56,13 @@ Un pommier demi-tige de 6 m à côté d'un prunier de 5 m : 5,50 m d'un tronc à
 
 Tu tailles chaque hiver ? Tu peux serrer un peu. Si tu sais déjà que tu ne le feras pas, garde la distance pleine.
 
-![Plan d'un jardin clos vu du ciel : quatre fruitiers avec leur couronne adulte, une mare, des petits fruits](site:ui-draw-3 "Quatre fruitiers sur 995 m², à 15 ans, avec leur ombre de midi. Le vide entre eux sert au soleil, et aux petits fruits.")
+![Plan d'un jardin clos vu du ciel : quatre fruitiers avec leur couronne adulte, une mare, des petits fruits](site:ui-draw-4 "Quatre fruitiers sur 995 m², à 15 ans, avec leur ombre de midi. Le vide entre eux sert au soleil, et aux petits fruits.")
 
 ## Par rapport au voisin et aux murs
 
 En Belgique, depuis la réforme du droit des biens de 2021, un arbre d'au moins 2 m de haut se plante à 2 m de la limite de propriété, un arbuste ou une haie à 50 cm, sauf accord du voisin [3]. On mesure depuis le milieu du tronc. Les branches, elles, iront plus loin : à 2 m de la clôture, un pommier de 6 m de large déborde d'un mètre. Mieux vaut le poser à 3 ou 4 m et cueillir de tous les côtés.
+
+En France, l'article 671 du Code civil demande les mêmes distances, 2 m au-dessus de 2 m de haut et 50 cm en dessous. Le règlement de ta commune ou un usage local passe avant, et un arbre palissé contre un mur mitoyen n'a pas de distance à respecter s'il ne dépasse pas le mur [5].
 
 Garde 4 à 5 m entre un fruitier vigoureux et une façade, davantage pour un noyer. Contre un mur au sud, pense plutôt à un palissé : il occupe 50 cm d'épaisseur.
 
@@ -88,5 +90,6 @@ Dans [Terranova](page:home), tu choisis la forme et la vigueur du porte-greffe d
 2. ProSpecieRara, [Distances de plantation des arbres](https://cms.prospecierara.ch/assets/website/prospecierara.ch/Pflanzen/Obst/Distances_plantations_arbres.pdf).
 3. Code civil belge, article 3.133, expliqué par l'Union des villes et communes de Wallonie : [Distances de plantation](https://uvcw.be/ruralite/actus/art-6725).
 4. SPW, [Réussir sa plantation d'arbres fruitiers hautes-tiges](https://yesweplant.wallonie.be/files/Documents/Documentation/Fiche%20-%20r%c3%a9ussir%20sa%20plantation%20d'arbres%20fruitiers%20hautes-tiges.pdf).
+5. [Article 671 du Code civil, expliqué par un avocat](https://pierre-avocat-immobilier.fr/avocat-immobilier-paris/code-civil-droit-immobilier/article-671-code-civil/). Consulté le 30 décembre 2026.
 
 Pages consultées le 30 décembre 2026. La formule des largeurs et le nombre d'arbres par terrain sont nos propres règles de travail.

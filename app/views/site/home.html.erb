@@ -6,9 +6,7 @@
     <p class="door-others"><%= site_copy("home.hero.others") %></p>
   </div>
   <figure class="hero-block">
-    <div class="block" data-loop="<%= vite_asset_path("images/site/four-sources-clouds.webm") %> <%= vite_asset_path("images/site/four-sources-clouds.mp4") %>">
-      <%= site_picture "four-sources", alt: t("marketing.home.hero.alt"), sizes: "(min-width: 1000px) 62vw, 100vw", eager: true %>
-    </div>
+    <%= render "site/garden" %>
     <figcaption><%= site_copy("home.hero.caption") %></figcaption>
   </figure>
 </section>
@@ -24,7 +22,7 @@
     <figcaption><%= site_copy("home.after.relief") %></figcaption>
   </figure>
   <figure class="after-draw">
-    <%= site_picture "ui-draw-3", alt: t("marketing.home.after.draw_alt"), sizes: "(min-width: 1000px) 34vw, 92vw" %>
+    <%= site_picture "ui-draw-4", alt: t("marketing.home.after.draw_alt"), sizes: "(min-width: 1000px) 34vw, 92vw" %>
     <figcaption><%= site_copy("home.after.draw") %></figcaption>
   </figure>
   <p class="after-phone"><%= site_copy("home.after.phone") %></p>
@@ -78,18 +76,6 @@
   </div>
 </section>
 
-<section class="band" aria-labelledby="farm-title">
-  <div class="wrap split">
-    <h2 id="farm-title"><%= site_title("home.farm.title") %></h2>
-    <div class="text"><p><%= site_copy("home.farm.body") %></p></div>
-  </div>
-  <figure class="field-shot">
-    <%= site_picture "field-year-15", alt: t("marketing.home.farm.alt"), sizes: "100vw" %>
-    <figcaption class="wrap"><%= site_copy("home.farm.caption") %></figcaption>
-  </figure>
-  <p class="wrap more under"><%= site_copy("home.farm.link") %></p>
-</section>
-
 <section class="band who" aria-labelledby="who-title">
   <div class="wrap">
     <figure>
@@ -108,6 +94,18 @@
       <p class="credit"><%= site_copy("home.who.source") %></p>
     </div>
   </div>
+</section>
+
+<section class="band" aria-labelledby="farm-title">
+  <div class="wrap split">
+    <h2 id="farm-title"><%= site_title("home.farm.title") %></h2>
+    <div class="text"><p><%= site_copy("home.farm.body") %></p></div>
+  </div>
+  <figure class="field-shot">
+    <%= site_picture "field-year-15", alt: t("marketing.home.farm.alt"), sizes: "100vw" %>
+    <figcaption class="wrap"><%= site_copy("home.farm.caption") %></figcaption>
+  </figure>
+  <p class="wrap more under"><%= site_copy("home.farm.link") %></p>
 </section>
 
 <section class="wrap band split" aria-labelledby="limits-title">
