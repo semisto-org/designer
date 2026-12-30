@@ -21,6 +21,7 @@ import { COMPACT_DETAIL_BUDGET, DETAIL_BUDGET, fineAt, refineGround, type FineGr
 import { polygonMask, toGrid, toLngLat, type GridMeta } from './grid.ts'
 import { arrived, distanceAt, towards, zoomAt, type SharedView } from './sharedView.ts'
 import { crownShadow, noonSun, plantFit, type PlantFit, type PlantNeeds } from './plantFit.ts'
+import { changedFeatures, sameGrowing } from './unchanged'
 import { trulySuits } from './stroke/suits'
 import { coldAirField, coldLayer, type ColdAirField } from './coldAir.ts'
 import { analyzeDrainage, decodeGrid, downsample, RainSimulation, type Drainage } from './hydro.ts'
@@ -705,8 +706,10 @@ export class ReliefController {
 
   /** The map's plants changed (one placed, moved, removed, a draft reviewed): the 3D follows. */
   setGrowingPlants(data: GrowingPlantsData) {
+    const same = this.scene != null && !this.owed.plants && sameGrowing(this.options.growingPlants, data)
     this.options.growingPlants = data
-    if (!this.scene) return
+    if (!this.scene || same) return
+    this.owed.plants = false
     this.plants = scenePlants(this.meta, data)
     this.plantShadeCache = null
     this.junePlants = null
@@ -876,6 +879,9 @@ export class ReliefController {
 
   private lifted: { ids: ReadonlySet<number>; plants: Array<{ index: number; id: number; x: number; y: number }>; place: CarriedAlong['place']; turn: CarriedAlong['turn'] } | null = null
 
+  /** What was in hand was set down elsewhere: the map given next is laid, even one that says nothing new. */
+  private owed: { features: ReadonlySet<number>; plants: boolean } = { features: new Set(), plants: false }
+
   /** The element of the map a plant of the scene belongs to: itself, its patch, its hedge. */
   private ownerOf(plant: ScenePlant): number | null {
     const data = this.options.growingPlants
@@ -897,6 +903,7 @@ export class ReliefController {
       if (back) this.carryLifted((_, p) => p, () => 0, true)
       this.lifted = null
       if (back) this.layoutLifted(was.ids)
+      else this.owed = { features: new Set([...this.owed.features, ...was.ids]), plants: this.owed.plants || was.plants.length > 0 }
       return
     }
     this.lifted = {
@@ -906,11 +913,14 @@ export class ReliefController {
     this.layoutLifted(ids)
   }
 
-  /** Only what these elements are made of is laid again. */
+  /**
+   * Only what these elements are made of is laid again: a path taken in hand
+   * leaves the fences, the benches and the houses where they are.
+   */
   private layoutLifted(ids: ReadonlySet<number>) {
     const touched = this.options.features.filter((feature) => { const id = arrangeable(feature); return id != null && ids.has(id) && feature.geometry?.type !== 'Point' })
     if (!touched.length) return
-    this.layoutFences()
+    this.layoutLines(touched)
     if (this.buildingsData?.some((building) => ids.has(elementOfBuilding(building) ?? NaN))) this.layoutBuildings()
     this.drawOverlay()
   }
@@ -1265,16 +1275,31 @@ export class ReliefController {
    * over from OpenStreetMap): the drawn buildings and their shadows follow.
    */
   setFeatures(features: OverlayFeature[]) {
+    const { owed, scene } = this
+    const touched = [...changedFeatures(this.options.features, features), ...(owed.features.size ? features.filter((feature) => owed.features.has(arrangeable(feature) ?? NaN)) : [])]
     this.options.features = features
-    this.redigIfChanged()
-    this.layoutFences()
-    const drawn = drawnBuildings(features as never)
-    this.buildingsData = mergeBuildings(this.mappedBuildings, drawn, this.modelled)
-    this.layoutBuildings()
+    if (scene && !touched.length) return
+    owed.features = new Set()
+    // A house that moved changes the sun of the plants around it.
+    this.junePlants = null
+    this.handShade = null
+    const dug = this.redigIfChanged()
+    // A tree that moved leaves the fences, the benches and the houses as they stand.
+    if (dug || this.standsApart(touched)) this.layoutFences()
+    if (dug || drawnBuildings(touched as never).length) {
+      this.buildingsData = mergeBuildings(this.mappedBuildings, drawnBuildings(features as never), this.modelled)
+      this.layoutBuildings()
+    }
     if (this.view.surfaceOn) this.applySurfaceHeights()
     this.dayHours = null
     if (this.sun.mode !== 'off') void this.renderSun()
     this.redrawOutlines()
+  }
+
+  /** Whether some of these stand or lie in 3D by themselves: a fence, a jetty, a path, a silhouette, an element of the library. */
+  private standsApart(features: readonly OverlayFeature[]): boolean {
+    const [meta, some] = [this.meta, features as never]
+    return !!(fenceRuns(meta, some).length || pontoons(meta, some).length || ribbons(meta, some).length || figureSpots(meta, some).length || fixtures(meta, some).length)
   }
 
   setBuildings(on: boolean) {
@@ -1344,7 +1369,7 @@ export class ReliefController {
    * with the axes and the rain that run on it. Nothing to do when the water
    * design did not change (a roof, a plant).
    */
-  private redigIfChanged() {
+  private redigIfChanged(): boolean {
     const [shape, ids] = this.waterDesignKey()
     if (!this.full || shape === this.designKey[0]) {
       // The same works, one of which the server has just numbered: nothing to dig again.
@@ -1356,12 +1381,13 @@ export class ReliefController {
       this.refreshNetwork()
       this.emitDesigns()
       this.drawOverlay()
-      return
+      return false
     }
     this.designs = this.designsFromFeatures()
     this.reshape()
     void this.applyBase()
     this.drawOverlay()
+    return true
   }
 
   get hasDesigns() { return this.designs.length > 0 || this.strips.length > 0 || this.tanks.length > 0 }
@@ -1637,6 +1663,19 @@ export class ReliefController {
     this.scene.setRibbons(ribbons(this.meta, laid))
     this.scene.showFences(this.view.features)
     if (this.lifted) this.carryLifted(this.lifted.place, this.lifted.turn, true)
+  }
+
+  /** The fences, pontoons and paths alone, those whose kind is among `touched`; what stands does not depend on them. */
+  private layoutLines(touched: readonly OverlayFeature[]) {
+    const { scene, meta } = this
+    if (!scene || !this.full) return
+    const [laid, some] = [this.laidFeatures as never, touched as never]
+    const terrain = this.nivaTerrain()
+    const groundAt = (x: number, y: number) => terrain.height(x, y)
+    if (fenceRuns(meta, some).length) scene.setFences(fenceRuns(meta, laid), groundAt)
+    if (pontoons(meta, some).length) scene.setPontoons(pontoons(meta, laid).map((pontoon) => ({ pontoon, level: this.pontoonLevel(pontoon, groundAt) })), groundAt)
+    if (ribbons(meta, some).length) scene.setRibbons(ribbons(meta, laid))
+    scene.showFences(this.view.features)
   }
 
   /** A full pond's water level, as `digPond` sets it: the lowest ground under its outline. */

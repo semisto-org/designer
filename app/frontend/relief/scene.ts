@@ -86,6 +86,8 @@ export const OVERLAY_SCALE = 2
 const OVERLAY_MAX_PX = 4096
 /** Methods that only read the scene (or draw it): they ask for no new image. */
 const SCENE_READS = new Set([
+  // What was replaced is thrown away once the image is drawn: nothing to see.
+  'discard', 'retire',
   'constructor', 'frame', 'dispose', 'pick', 'pickBuilding', 'pickPlant', 'pickFigure', 'pickFurnishing', 'heightAt', 'groundAt',
   'cameraView', 'look', 'heading', 'pose', 'walkPosition', 'loadImageTexture', 'photoStamp', 'canvasTexture', 'plantsSettled', 'screenOf', 'eye', 'holdCamera', 'reserveDrag', 'behindGround',
   // The controller asks for the image itself, when a car is in view.
@@ -834,7 +836,8 @@ ${OVERLAY_MIX}`)
     for (const layer of [this.plants, this.draftPlants]) {
       if (!layer) continue
       this.scene.remove(layer.group)
-      layer.dispose()
+      layer.leave()
+      this.retire(layer)
     }
     this.plants = null
     this.draftPlants = null
@@ -854,7 +857,7 @@ ${OVERLAY_MIX}`)
     this.plants = layer(active, false)
     this.draftPlants = layer(drafts, true)
     this.plantIndex = { active, drafts }
-    this.placePlants()
+    for (const one of this.plantLayers()) one.place(this.plantFrame())
     if (this.xray) this.applyXray()
   }
 
@@ -903,7 +906,7 @@ ${OVERLAY_MIX}`)
   setFences(runs: readonly FenceRun[] | null, groundAt?: (x: number, y: number) => number) {
     if (this.fences) {
       this.scene.remove(this.fences.group)
-      this.fences.dispose()
+      this.retire(this.fences)
       this.fences = null
     }
     if (!runs?.length || !groundAt) return
@@ -912,7 +915,7 @@ ${OVERLAY_MIX}`)
     layer.group.visible = this.fencesOn
     this.fences = layer
     this.scene.add(layer.group)
-    this.placePlants()
+    layer.place(this.plantFrame())
     if (this.xray) this.applyXray()
   }
 
@@ -955,27 +958,27 @@ ${OVERLAY_MIX}`)
     if (ponds?.length && this.stillWater?.follow(ponds)) return
     if (this.stillWater) {
       this.scene.remove(this.stillWater.group)
-      this.stillWater.dispose()
+      this.retire(this.stillWater)
       this.stillWater = null
     }
     if (!ponds?.length) return
     this.stillWater = new StillWater(ponds)
     this.scene.add(this.stillWater.group)
-    this.placePlants()
+    this.stillWater.place(this.plantFrame())
   }
 
   /** The pontoons, each at its water's level, on the bed given by `groundAt`; null or none removes them. */
   setPontoons(placed: readonly PlacedPontoon[] | null, groundAt?: (x: number, y: number) => number) {
     if (this.pontoons) {
       this.scene.remove(this.pontoons.group)
-      this.pontoons.dispose()
+      this.retire(this.pontoons)
       this.pontoons = null
     }
     if (!placed?.length || !groundAt) return
     this.pontoons = new PontoonLayer(placed, groundAt)
     this.pontoons.group.visible = this.fencesOn
     this.scene.add(this.pontoons.group)
-    this.placePlants()
+    this.pontoons.place(this.plantFrame())
     if (this.xray) this.applyXray()
   }
 
@@ -985,7 +988,7 @@ ${OVERLAY_MIX}`)
   setFigures(spots: readonly FigureSpot[] | null, groundAt?: (x: number, y: number) => number) {
     if (this.figures) {
       this.scene.remove(this.figures.group)
-      this.figures.dispose()
+      this.retire(this.figures)
       this.figures = null
     }
     if (!spots?.length || !groundAt) return
@@ -994,7 +997,7 @@ ${OVERLAY_MIX}`)
     layer.group.visible = this.fencesOn
     this.figures = layer
     this.scene.add(layer.group)
-    this.placePlants()
+    layer.place(this.plantFrame())
     if (this.xray) this.applyXray()
   }
 
@@ -1012,7 +1015,7 @@ ${OVERLAY_MIX}`)
   setFurnishings(items: readonly Furnishing[] | null, groundAt?: (x: number, y: number) => number) {
     if (this.furnishings) {
       this.scene.remove(this.furnishings.group)
-      this.furnishings.dispose()
+      this.retire(this.furnishings)
       this.furnishings = null
     }
     if (!items?.length || !groundAt) return
@@ -1021,7 +1024,7 @@ ${OVERLAY_MIX}`)
     layer.group.visible = this.fencesOn
     this.furnishings = layer
     this.scene.add(layer.group)
-    this.placePlants()
+    layer.place(this.plantFrame())
     if (this.xray) this.applyXray()
   }
 
@@ -1049,7 +1052,7 @@ ${OVERLAY_MIX}`)
   setRibbons(roads: readonly Road[] | null) {
     if (this.ribbons) {
       this.world.remove(this.ribbons.mesh)
-      this.ribbons.dispose()
+      this.retire(this.ribbons)
       this.ribbons = null
     }
     if (!roads?.length) return
@@ -1399,8 +1402,8 @@ ${OVERLAY_MIX}`)
   setBuildings(volumes: BuildingVolume[] | null) {
     if (this.buildings) {
       this.world.remove(this.buildings)
-      this.buildings.geometry.dispose()
-      for (const material of this.buildings.material) material.dispose()
+      const { geometry, material } = this.buildings
+      this.retire(geometry, ...material)
       this.buildings = null
     }
     if (!volumes?.length) return
@@ -2889,6 +2892,7 @@ ${OVERLAY_MIX}`)
     this.showTiles((box) => sight.intersectsBox(box))
     if (this.contactShade) this.contactShade.render(this.renderer, this.scene, this.camera)
     else this.renderer.render(this.scene, this.camera)
+    this.discard()
     this.handKit?.group.removeFromParent()
     if (!this.handKit) {
       clearTimeout(this.warming)
@@ -2909,6 +2913,22 @@ ${OVERLAY_MIX}`)
       this.scene.add(this.handKit!.group)
       this.loop.invalidate()
     }, WARM_UP_AFTER_MS)
+  }
+
+  /** Layers laid again since the last image: what they were made of. */
+  private retired: { dispose(): void }[] = []
+
+  /**
+   * Thrown away once the next image is drawn, with what takes its place: a
+   * shader nobody holds any more is forgotten, and made again it holds the
+   * hand up for a tenth of a second.
+   */
+  private retire(...old: { dispose(): void }[]) {
+    this.retired.push(...old)
+  }
+
+  private discard() {
+    for (const one of this.retired.splice(0)) one.dispose()
   }
 
   dispose() {
@@ -2942,6 +2962,7 @@ ${OVERLAY_MIX}`)
     this.setSketch(null)
     for (const key of [...this.outlines.keys()]) this.setOutlines(key, null)
     this.setHandles(null)
+    this.discard()
     this.discTexture?.dispose()
     this.stars?.geometry.dispose()
     this.contactShade?.dispose()

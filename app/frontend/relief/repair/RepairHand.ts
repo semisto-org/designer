@@ -609,6 +609,7 @@ export class RepairHand implements FreeHand {
 
   /** The page has drawn the map again: what is in hand is read again there. */
   landed() {
+    const down = this.settling
     if (this.settling) {
       this.settling = false
       if (this.wet) this.wet.since = performance.now()
@@ -637,7 +638,8 @@ export class RepairHand implements FreeHand {
       this.stirred = true
     }
     this.told = false
-    this.tell()
+    // Just set down: the map was laid again a moment ago, what the land answers there comes with the next image.
+    if (!down) this.tell()
     this.host.ask()
   }
 

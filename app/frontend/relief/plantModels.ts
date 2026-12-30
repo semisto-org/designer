@@ -447,8 +447,14 @@ export class PlantLayer {
     return null
   }
 
-  dispose() {
+  /** Its place near the eye is for the layer that comes after it. */
+  leave() {
     this.living?.detach()
+    this.living = null
+  }
+
+  dispose() {
+    this.leave()
     for (const mesh of this.meshes.values()) {
       mesh.geometry.dispose()
       ;(mesh.material as THREE.Material).dispose()
