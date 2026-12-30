@@ -20,6 +20,8 @@ export type Ground = {
   /** Still the first relief: its volumes, and what to say of its measures. */
   provisional: { buildingsUrl: string | null; note: string } | null
   onStanding: (trouble: string | null) => void
+  /** The address was put right: the page waits for the other place. */
+  onPlace: () => Promise<void>
 }
 
 /**
@@ -32,7 +34,9 @@ export default function StartPage({ map, start, terrain, viewer }: { map: MapDat
   // While a wider one comes, the one under one's feet stays.
   const last = useRef<TerrainGridData | null>(null)
   const relief = first.state?.relief ?? null
-  if (relief?.grid) last.current = relief.grid
+  // The one of an address since put right, as long as the page still has it.
+  const left = useRef<string | null>(null)
+  if (relief?.grid && relief.grid.version !== left.current) last.current = relief.grid
   const ground = terrain ?? last.current
 
   const [standing, setStanding] = useState(false)
@@ -43,6 +47,17 @@ export default function StartPage({ map, start, terrain, viewer }: { map: MapDat
     const timer = window.setTimeout(() => setGone(true), LEAVE_MS)
     return () => window.clearTimeout(timer)
   }, [standing])
+
+  /** Another address: nothing of the place before stays under one's feet. */
+  async function onPlace() {
+    left.current = last.current?.version ?? null
+    last.current = null
+    setStanding(false)
+    setTrouble(null)
+    setGone(false)
+    await new Promise<void>((resolve) => { router.reload({ only: PLACED, onFinish: () => resolve() }) })
+    await first.ask()
+  }
 
   const cellM = last.current?.cellSizeM ?? 0
   const version = last.current?.version ?? ''
@@ -55,13 +70,12 @@ export default function StartPage({ map, start, terrain, viewer }: { map: MapDat
           note: t('relief_start.probe.first', { cell: formatNumber(relief?.sourceM ?? cellM) }),
         },
         onStanding: (why) => { if (why) setTrouble(why); else setStanding(true) },
+        onPlace,
       })}
       {!gone && (
         <Waiting
           map={map} first={first} laying={!!ground} trouble={trouble} leaving={standing}
-          onPlace={() => new Promise<void>((resolve) => {
-            router.reload({ only: PLACED, onFinish: () => { void first.ask().then(resolve) } })
-          })}
+          onPlace={onPlace}
         />
       )}
     </div>

@@ -6,7 +6,7 @@
 import type { Geometry, MultiPolygon, Position } from 'geojson'
 import { toGrid, toLngLat, type GridMeta } from '../grid.ts'
 import type { Spot } from '../stroke/drain.ts'
-import { closedLoop } from '../stroke/loop.ts'
+import { closedLoop, loopOf } from '../stroke/loop.ts'
 
 /** `at`: the coordinates it came with, as long as it stays where it was. */
 export type Corner = Spot & { at?: Position }
@@ -101,6 +101,15 @@ export function thinned(line: readonly Spot[], tolerance: number): Spot[] {
 
 /** Under this, a loop is a slip of the hand (m²). */
 export const LEAST_M2 = 20
+
+/** A loop left out this large, against the one kept, was meant: the way crosses itself, it did not only tremble. */
+const LOOP_SHARE = 0.1
+
+/** Whether a way round goes over itself and makes two lands of one, like an eight. */
+export function crossesItself(way: readonly Spot[]): boolean {
+  const { ring, leftM2 } = loopOf(way)
+  return leftM2 >= LEAST_M2 / 4 && leftM2 > flatArea(ring) * LOOP_SHARE
+}
 
 /** The corners of a land one's hand went round: `tolerance`, in metres, is how much it trembles. Null under `least` m². */
 export function cornersOf(way: readonly Spot[], tolerance: number, least = LEAST_M2): Corner[] | null {

@@ -1079,6 +1079,8 @@ export class ReliefController {
   /** OpenStreetMap busy or the network down: worth asking again, after these pauses. */
   private static BUILDINGS_RETRIES_S = [4, 10, 20, 30, 45]
   private buildingsRetry: ReturnType<typeof setTimeout> | null = null
+  /** `late`: who knows them did not answer yet, or never will. */
+  buildingsAre: 'coming' | 'late' | 'known' = 'coming'
 
   /**
    * The buildings arrive after the relief (the footprints come from
@@ -1091,6 +1093,7 @@ export class ReliefController {
     // A busy OpenStreetMap used to leave the view without buildings until
     // the page was reloaded: ask again on our own, a few times.
     const retries = ReliefController.BUILDINGS_RETRIES_S
+    this.buildingsAre = this.options.buildingsUrl && (!response || (!response.available && response.retry)) ? 'late' : 'known'
     if ((!response || (!response.available && response.retry)) && attempt < retries.length) {
       this.buildingsRetry = setTimeout(() => {
         this.buildingsRetry = null

@@ -1931,14 +1931,14 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
             }}
             onMore={openAdd} onSheet={(id) => askStudio({ step: 'sheet', id })} onPlanted={reloadPlants}
             land={land!} onHeld={() => { setPlantInfo(null); setProbe(null); setRoofPick(null) }}
-            guest={startKit && startMode ? (lent) => <Suspense fallback={null}><StartGuest kit={startKit} lent={lent} controller={controller} buildingsThere={buildings != null} /></Suspense> : undefined}
+            guest={startKit && startMode ? (lent) => <Suspense fallback={null}><StartGuest kit={startKit} lent={lent} controller={controller} /></Suspense> : undefined}
           />
         </Suspense></Contained>
       )}
       {handAsked && ready && start && (
         <Contained part="first_hour" card="left-3 top-3"><Suspense fallback={null}>
           <StartBook
-            map={map} start={start} history={journal!} begins={!!ground} first={ground?.first ?? null} onFirst={provisional != null} overview={overview}
+            map={map} start={start} history={journal!} begins={!!ground} first={ground?.first ?? null} onPlace={ground?.onPlace} onFirst={provisional != null} overview={overview}
             landed={landed} troubled={landTrouble} controller={controller} elements={elements} touch={touch} phone={phone}
             free={handFree && !inScene && !sheetOpen && !bookOpen && !presenting} sun={sunInfo} stats={stats} playing={playing} rain={rain} acts={startActs} onKit={setStartKit}
           />

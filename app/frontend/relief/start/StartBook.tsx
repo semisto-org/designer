@@ -46,6 +46,8 @@ export type StartBookProps = {
   begins: boolean
   /** The hook of the first relief, as long as the page started on it. */
   first: First | null
+  /** The address was put right: the page goes there. */
+  onPlace?: () => Promise<void>
   /** What is under one's feet now is that first relief. */
   onFirst: boolean
   overview: ReliefOverview
@@ -252,6 +254,18 @@ export function FineStrip({ fine, cellM, className }: { fine: PageProps['fine'];
       </span>
       {fine.is !== 'laying' && <p className="mt-1.5 text-sm text-loam-600">{t('relief_start.fine.stays')}</p>}
     </div>
+  )
+}
+
+/** The fine relief did not come: what the pages that read the land say then is said of the first one, and called so. */
+export function OnFirst({ onFirst, start, controller, fine }: PageProps) {
+  if (!onFirst) return null
+  const cell = start.sourceM ?? controller.current?.strokeLand?.meta.cellSizeM ?? null
+  return (
+    <>
+      <FineStrip fine={fine} cellM={null} className="mt-3" />
+      {cell != null && <p className="mt-3 rounded-xl bg-humus-50 px-3 py-2 text-base leading-snug text-loam-900">{t('relief_start.fine.on_first', { cell: formatNumber(cell) })}</p>}
+    </>
   )
 }
 

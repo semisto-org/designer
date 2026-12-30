@@ -13,7 +13,7 @@ import { sunPosition } from '../sun.ts'
 import { DrainField, type Spot } from '../stroke/drain.ts'
 import { marksOf, shadedShare, shadowReach } from './marks.ts'
 import { middleOf, shapeOf } from './outline.ts'
-import { FineStrip, Title, type PageProps } from './StartBook.tsx'
+import { OnFirst, Title, type PageProps } from './StartBook.tsx'
 import { saturdayOf, seasonOf, sightOf, walkTo, type Sight } from './visit.ts'
 
 const Reads = ({ children }: { children: ReactNode }) => <p className="mt-3 text-lg leading-snug text-loam-900">{children}</p>
@@ -63,6 +63,7 @@ export function DecemberPage(props: PageProps) {
   return (
     <>
       <Title>{t('relief_start.december.title')}</Title>
+      <OnFirst {...props} />
       {share != null && sun.mode === 'instant' && (
         <>
           <Figure>{formatNumber(share * 100)} %</Figure>
@@ -86,11 +87,12 @@ export function StormPage(props: PageProps) {
   return (
     <>
       <Title>{t('relief_start.storm.title')}</Title>
+      <OnFirst {...props} />
       <Figure>{stats && !stopped ? `${formatNumber(Math.min(rain.duration, stats.time / 60))} min` : `${formatNumber(mm)} mm`}</Figure>
       <Reads>{t('relief_start.storm.falls', { rain: formatNumber(mm), volume: formatVolume((mm / 1000) * kit.outline.areaM2) })}</Reads>
       {stopped && <Lesson>{t('relief_start.storm.after')}</Lesson>}
       <div className="mt-4 flex flex-wrap gap-2">
-        <Button variant="secondary" className="min-h-[44px]" onClick={acts.togglePlay}>{playing ? <Pause className="size-4" aria-hidden /> : <Play className="size-4" aria-hidden />}{t(playing ? 'relief_start.storm.pause' : 'relief_start.storm.play')}</Button>
+        <Button variant="secondary" className="min-h-[44px]" onClick={acts.togglePlay}>{playing ? <Pause className="size-4" aria-hidden /> : <Play className="size-4" aria-hidden />}{t(!playing ? 'relief_start.storm.play' : stopped ? 'relief_start.storm.freeze' : 'relief_start.storm.pause')}</Button>
         <Button variant="ghost" className="min-h-[44px]" onClick={() => acts.storm(true)}><RotateCcw className="size-4" aria-hidden />{t('relief_start.storm.again')}</Button>
       </div>
       <Button size="lg" className="mt-5 w-full" onClick={() => go('visit')}>{t('relief_start.storm.next')}</Button>
@@ -109,11 +111,13 @@ export function VisitPage(props: PageProps) {
   const [busy, setBusy] = useState(false)
   const today = useMemo(() => new Date(), [])
   const saturday = saturdayOf(today)
+  const failed = fine.is === 'failed'
 
   useEffect(() => {
     const view = controller.current
     const land = view?.standingLand
-    if (!view || !land || onFirst) return
+    // The first relief is read only when there will be no other, and for what it can say.
+    if (!view || !land || (onFirst && !failed)) return
     let gone = false
     const { meta, ground } = land
     void Promise.all([view.ensureStation(), DrainField.read(ground, meta.cols, meta.rows, meta.cellSizeM)]).then(([station, drain]) => {
@@ -122,7 +126,7 @@ export function VisitPage(props: PageProps) {
       const outline = shapeOf(meta, kit.outline.get().shown.boundary)
       const marks = marksOf(elements)
       const roofs = view.knownBuildings.flatMap(({ rings }) => shapeOf(meta, { type: 'Polygon', coordinates: rings }))
-      const sight = sightOf({ meta, ground, drain, depression: drainage.depression, slope: station.slope, frost: station.frost, coarse: start.sourceM != null }, outline, roofs)
+      const sight = sightOf({ meta, ground, drain, depression: drainage.depression, slope: station.slope, frost: station.frost, coarse: onFirst || start.sourceM != null }, outline, roofs)
       if (!sight) return
       const house = marks.house && middleOf(shapeOf(meta, marks.house.geometry))
       const tree = marks.tree?.geometry.type === 'Point' ? toGrid(meta, marks.tree.geometry.coordinates) : null
@@ -136,7 +140,7 @@ export function VisitPage(props: PageProps) {
     })
     return () => { gone = true; kit.pin(null) }
     // Read once a page and a relief: what one sets down meanwhile does not move the visit.
-  }, [controller, kit, look, landed, onFirst]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [controller, kit, look, landed, onFirst, failed]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Noted once per map, whatever the tab or the language: the server says so.
   const [visit, setVisit] = useState<Visit | null | undefined>(undefined)
@@ -176,7 +180,7 @@ export function VisitPage(props: PageProps) {
   return (
     <>
       <Title>{t('relief_start.visit.title')}</Title>
-      <FineStrip fine={onFirst ? fine : { ...fine, is: 'none' }} cellM={null} className="mt-3" />
+      <OnFirst {...props} />
       {!found ? <Loader2 className="mt-5 size-6 animate-spin text-prune-700" aria-hidden /> : (
         <>
           <Figure>{t(`relief_start.visit.sights.${found.sight.is}`)}</Figure>

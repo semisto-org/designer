@@ -4,7 +4,6 @@
 // for as long as the notebook of the start is open. It says what was meant;
 // StartGuest does it.
 
-import { formatNumber } from '../format.ts'
 import type { FreeHand, FreeHost } from '../stroke/free.ts'
 import { LEAF, LEAF_LIGHT, PAPER, PENCIL } from '../stroke/colours.ts'
 import type { Spot } from '../stroke/drain.ts'
@@ -14,7 +13,7 @@ import type { GroundSpot } from '../stroke/land.ts'
 import type { Paper } from '../stroke/paper.ts'
 import { between, closeWithin, Stroke, tapWithin, travelOf, type PointerKind, type Px } from '../stroke/recognise.ts'
 import type { Sight, Spot3 } from '../stroke/sight.ts'
-import { cornersOf, crossesAt, draped, flatArea, gripAt, pulled, redrawn, thinned, without, type Corner, type Grip, type Place, type Shape } from './outline.ts'
+import { cornersOf, crossesAt, crossesItself, draped, flatArea, gripAt, pulled, redrawn, thinned, without, type Corner, type Grip, type Place, type Shape } from './outline.ts'
 import type { Tool } from './session.ts'
 
 /** A corner is caught from this far (px): a finger hides what it touches. */
@@ -31,7 +30,11 @@ const SHORT_OF_IT_PX = 48
 /** The walls of a shed (m²). */
 const LEAST_WALLS_M2 = 6
 
-export type Hint = 'crossed' | 'edge' | 'small' | 'from_outline' | 'three_left'
+/**
+ * `edge`: there is no relief there; `cut`: the outline went past it and stops at its edge.
+ * `eight`: the way round goes over itself, drawn at once; `knot`: in several goes, the last one can be taken back.
+ */
+export type Hint = 'crossed' | 'edge' | 'cut' | 'small' | 'eight' | 'knot' | 'from_outline' | 'three_left'
 /** What the hand is in the middle of: said beside the outline, at each image. */
 export type Doing = { shape: Shape | null; open: number; corner: Place | null }
 
@@ -53,10 +56,13 @@ export type StartWork = {
   doing: (doing: Doing) => void
   /** What the notebook speaks of, circled on the land. */
   circled: () => { at: Spot; metres: number; words: string } | null
+  /** A length, as the page writes it. */
+  metres: (m: number) => string
 }
 
 type Pull = { grip: Grip; from: Shape; now: Shape; off: Px; start: Px; pointer: PointerKind; moved: boolean }
-type Drawing = { stroke: Stroke; line: Spot[] }
+/** `past`: some of it was drawn past the edge of the relief, where no point can be kept. */
+type Drawing = { stroke: Stroke; line: Spot[]; past: boolean }
 
 export class StartHand implements FreeHand {
   private readonly host: FreeHost
@@ -66,6 +72,8 @@ export class StartHand implements FreeHand {
   private tap: { start: Px; pointer: PointerKind; gone: boolean } | null = null
   /** The way round, stroke by stroke, as long as it is open. */
   private way: Spot[][] = []
+  /** Some of the way went past the relief. */
+  private past = false
   private corner: Place | null = null
   private laid = new WeakMap<Corner[], Spot3[]>()
 
@@ -97,7 +105,7 @@ export class StartHand implements FreeHand {
     }
     if (tool === 'around' || tool === 'walls' || tool === 'hedge' || (tool === 'parcels' && role === 'point')) {
       const at = this.host.land.groundPoint(event)
-      this.drawing = { stroke: new Stroke(pointer, px, event.timeStamp), line: at ? [spotOf(at)] : [] }
+      this.drawing = { stroke: new Stroke(pointer, px, event.timeStamp), line: at ? [spotOf(at)] : [], past: false }
       this.work.hint(null)
       return 'hold' as const
     }
@@ -114,12 +122,15 @@ export class StartHand implements FreeHand {
     this.tell()
   }
 
-  private draw({ stroke, line }: Drawing, event: PointerEvent) {
+  private draw(drawing: Drawing, event: PointerEvent) {
+    const { stroke, line } = drawing
     // Coalesced points are given on the page; the stroke is read where the sheet is.
     const box = this.host.surface.getBoundingClientRect()
     if (!stroke.add({ x: event.clientX - box.left, y: event.clientY - box.top }, event.timeStamp)) return
     const at = this.host.land.groundPoint(event)
-    if (at) line.push(spotOf(at))
+    if (at) return void line.push(spotOf(at))
+    if (!drawing.past) this.work.hint('edge')
+    drawing.past = true
   }
 
   private pullTo(event: PointerEvent, px: Px, pull: Pull) {
@@ -137,16 +148,15 @@ export class StartHand implements FreeHand {
   up(event: PointerEvent, px: Px) {
     const { pull, drawing, tap } = this
     this.pull = this.drawing = this.tap = null
-    if (pull) return this.setDown(event, pull)
+    if (pull) return this.setDown(pull)
     if (drawing) return this.lift(event, px, drawing)
     if (tap && !tap.gone) this.point(event)
     this.tell()
   }
 
-  private setDown(event: PointerEvent, { grip, now, moved, from }: Pull) {
+  private setDown({ grip, now, moved, from }: Pull) {
     if (!moved) {
-      // A side touched is a corner more; with the parcels in hand, it is the parcel beside it that is meant.
-      if (grip.is === 'side' && this.work.tool() === 'parcels') return this.point(event)
+      // A side touched is a corner more, with the parcels in hand too: which of the two beside it was meant, nobody can say.
       if (grip.is === 'side') {
         this.corner = { ...grip.place, index: grip.place.index + 1 }
         this.work.drawn(pulled(from, grip, grip.at), 'added')
@@ -172,7 +182,7 @@ export class StartHand implements FreeHand {
     else this.work.hint('edge')
   }
 
-  private lift(event: PointerEvent, px: Px, { stroke, line }: Drawing) {
+  private lift(event: PointerEvent, px: Px, { stroke, line, past }: Drawing) {
     const tool = this.work.tool()
     const { reading, points, pointer } = stroke
     const metre = this.metresOfPx(line[line.length - 1])
@@ -187,16 +197,20 @@ export class StartHand implements FreeHand {
       if (tool === 'parcels') return this.point(event)
       return this.addCorner(px, line, pointer)
     }
+    // Drawn past the relief from end to end: said already, nothing to keep.
+    if (!line.length) return this.tell()
     const walls = tool === 'walls'
     const shape = walls ? null : this.work.outline()
     if (shape?.length && !this.way.length && reading !== 'loop') {
       const again = redrawn(shape, line, closeWithin(pointer) * metre, tremor)
       this.choose(null)
       if (again) this.work.drawn(again, 'side')
-      else this.work.hint('from_outline')
+      if (past) this.work.hint(again ? 'cut' : 'edge')
+      else if (!again) this.work.hint('from_outline')
       return this.tell()
     }
     this.way.push(line)
+    this.past ||= past
     if (reading === 'loop' && this.way.length === 1 || this.closes(points[points.length - 1], pointer, true)) this.close(tremor)
     this.tell()
   }
@@ -224,12 +238,17 @@ export class StartHand implements FreeHand {
   close(tremor = Math.max(0.3, TREMOR_PX * this.metresOfPx(this.way[0]?.[0]))) {
     const walls = this.work.tool() === 'walls'
     const taps = this.way.every((stroke) => stroke.length === 1)
-    const corners = cornersOf(this.way.flat(), taps ? 0.05 : tremor || Math.max(0.3, TREMOR_PX * this.metresOfPx(this.way[0]?.[0])), walls ? LEAST_WALLS_M2 : undefined)
-    this.way = []
+    const way = this.way.flat()
+    const corners = cornersOf(way, taps ? 0.05 : tremor || Math.max(0.3, TREMOR_PX * this.metresOfPx(this.way[0]?.[0])), walls ? LEAST_WALLS_M2 : undefined)
+    const [crossed, several, past] = [crossesItself(way), this.way.length > 1, this.past]
+    // Drawn in several goes, only the last one is to be taken back.
+    if (!crossed || !several) { this.way = []; this.past = false }
     this.choose(null)
-    if (!corners) this.work.hint('small')
+    if (crossed) this.work.hint(several ? 'knot' : 'eight')
+    else if (!corners) this.work.hint('small')
     else if (walls) this.work.walls(corners)
     else this.work.drawn([[corners]], 'around')
+    if (past && corners && !crossed && !walls) this.work.hint('cut')
     this.tell()
   }
 
@@ -242,6 +261,8 @@ export class StartHand implements FreeHand {
   takeBack(): boolean {
     if (!this.way.length) return false
     this.way.pop()
+    if (!this.way.length) this.past = false
+    this.work.hint(null)
     this.tell()
     return true
   }
@@ -249,6 +270,7 @@ export class StartHand implements FreeHand {
   /** Another tool, another page: what was begun is left. */
   forget() {
     this.way = []
+    this.past = false
     this.pull = this.drawing = null
     this.choose(null)
     this.tell()
@@ -388,7 +410,7 @@ export class StartHand implements FreeHand {
     for (const end of [before, after]) {
       paper.line(drawings.up(draped([at, end], DRAPE_M, false)), { color: PENCIL, width: 3, edge: 3, dash: [9, 6], square: true })
       const [middle, next] = drawings.up([{ x: (at.x + end.x) / 2, y: (at.y + end.y) / 2 }, end])
-      paper.aside(`${formatNumber(Math.hypot(at.x - end.x, at.y - end.y))} m`, middle, next, PENCIL)
+      paper.aside(this.work.metres(Math.hypot(at.x - end.x, at.y - end.y)), middle, next, PENCIL)
     }
   }
 

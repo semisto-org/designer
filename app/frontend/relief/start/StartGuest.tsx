@@ -1,5 +1,6 @@
 import { useEffect, useRef, type RefObject } from 'react'
 import { t } from '@/lib/i18n'
+import { formatNumber } from '../format.ts'
 import type { ReliefController } from '@/relief/controller'
 import type { GuestHand } from '@/relief/stroke/StrokeHand'
 import type { Shape } from './outline.ts'
@@ -18,12 +19,13 @@ const CARRIES_M = 2
 /** A finger that means a roof comes down beside it, this far at most (m). */
 const BESIDE_M = 4
 
+/** No roof under the finger: there is none, or nobody said yet. */
+const HOUSES = { known: 'relief_start.marks.no_house', coming: 'relief_start.marks.houses_coming', late: 'relief_start.marks.houses_failed' } as const
+
 type Props = {
   kit: StartKit
   lent: GuestHand
   controller: RefObject<ReliefController | null>
-  /** The buildings around are known, or there are none to know. */
-  buildingsThere: boolean
 }
 
 /** The hand of the first hour, lent to the land for as long as its notebook is open: what it means goes to the outline or to the map. */
@@ -60,7 +62,7 @@ export default function StartGuest(props: Props) {
       const mine = pick ? pick.featureId ?? pick.drawnId : beside && (beside.drawnId ?? (beside.drawn ? 0 : null))
       if (mine != null) return next('tree', t('relief_start.marks.house_known'))
       const rings = pick?.rings ?? beside?.rings
-      if (!rings) return session.set({ answer: t(latest.current.buildingsThere ? 'relief_start.marks.no_house' : 'relief_start.marks.houses_coming') })
+      if (!rings) return session.set({ answer: t(HOUSES[view?.buildingsAre ?? 'coming']) })
       const model = pick ? pick.source === 'model' : !!beside?.model
       const name = t('relief_start.marks.house_name')
       put(houseState(model ? rings.slice(0, 1) : rings, name), name)
@@ -109,6 +111,7 @@ export default function StartGuest(props: Props) {
       hint: (hint) => session.set({ hint }),
       doing: session.doing,
       circled: () => kit.pinned,
+      metres: (m) => `${formatNumber(m)} m`,
     }
     hand.take(null)
     let again = () => {}

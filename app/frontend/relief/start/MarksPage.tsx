@@ -87,7 +87,7 @@ export function MarksPage({ kit, elements, controller, fine, onFirst, go, landed
       </div>
       {((answer && tool !== 'house' && tool !== 'tree') || hint) && <p role="status" className="mt-3 rounded-xl bg-humus-50 px-3 py-2 text-base text-loam-900">{hint ? t(`relief_start.outline.hints.${hint}`) : answer}</p>}
 
-      <Button size="lg" className="mt-4 w-full" disabled={onFirst} onClick={() => go('december')}>{t(onFirst ? 'relief_start.marks.next_waits' : 'relief_start.marks.next')}</Button>
+      <Button size="lg" className="mt-4 w-full" disabled={onFirst && fine.is !== 'failed'} onClick={() => go('december')}>{t(!onFirst ? 'relief_start.marks.next' : fine.is === 'failed' ? 'relief_start.marks.next_first' : 'relief_start.marks.next_waits')}</Button>
     </>
   )
 }

@@ -2,12 +2,10 @@ import { Check, Circle, Loader2 } from 'lucide-react'
 import clsx from 'clsx'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Button, ButtonLink } from '@/components/ui/Button'
-import { toast } from '@/components/ui/toast'
-import { api } from '@/lib/api'
 import { t } from '@/lib/i18n'
-import { AddressSearch } from '@/map/data/AddressSearch'
 import type { MapData } from '@/types'
 import { formatNumber } from '../format.ts'
+import { AddressForm } from './AddressForm.tsx'
 import type { First } from './useFirstRelief.ts'
 import '../fieldDay/fieldDay.css'
 import './start.css'
@@ -75,21 +73,10 @@ function Page({ title, children }: { title: string; children: ReactNode }) {
 const Home = () => <ButtonLink href="/maps" variant="ghost" size="lg">{t('relief_start.book.maps')}</ButtonLink>
 
 function Address({ map, onPlace }: { map: MapData; onPlace: () => Promise<void> }) {
-  const [going, setGoing] = useState(false)
   return (
     <Page title={t('relief_start.address.title')}>
       <p className="mb-5 text-lg text-loam-700">{t('relief_start.address.intro')}</p>
-      <AddressSearch
-        size="lg" regionId={map.region.id} label={t('relief_start.address.label')} placeholder={t('relief_start.address.placeholder')} submitLabel={t('relief_start.address.submit')}
-        onSelect={({ lng, lat, label, zoom }) => {
-          setGoing(true)
-          api(`/maps/${map.id}`, { method: 'PATCH', body: { map: { address: label, center: [lng, lat], zoom } } })
-            .then(onPlace)
-            .catch(() => toast(t('relief_start.address.failed'), { tone: 'error' }))
-            .finally(() => setGoing(false))
-        }}
-      />
-      {going && <Loader2 className="mt-4 size-6 animate-spin text-prune-700" aria-hidden />}
+      <AddressForm map={map} size="lg" onPlace={onPlace} />
     </Page>
   )
 }
@@ -113,7 +100,7 @@ function Steps({ first, laying, since }: { first: First; laying: boolean; since:
           {t('relief_start.waiting.ground', { provider: providerLabel ?? '' })}
           {!laying && seconds > 1 && <span className="ml-2 font-hand text-2xl leading-none tabular-nums text-prune-700">{t('relief_start.waiting.since', { seconds })}</span>}
         </Step>
-        {laying && <Step>{t('relief_start.waiting.laying')}</Step>}
+        {laying && <Step>{t(photo === 'none' ? 'relief_start.waiting.laying_bare' : 'relief_start.waiting.laying')}</Step>}
       </ul>
       {!laying && seconds >= SLOW_S && <p className="start-write mt-3 rounded-xl bg-humus-50 px-3 py-2 text-base text-loam-800">{t('relief_start.waiting.slow')}</p>}
     </>
