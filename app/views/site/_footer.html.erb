@@ -2,7 +2,7 @@
   <div class="wrap">
     <div class="foot-about">
       <a class="home" href="<%= site_path(:home) %>" aria-label="Semisto Terranova"><%= render "site/wordmark" %></a>
-      <p><%= site_copy("footer.about") %></p>
+      <p><%= typo t("site_frame.footer.about") %></p>
       <p class="lang">
         <% site_language_links.each do |locale, href| %>
           <% if locale == I18n.locale %><span aria-current="true"><%= t("languages.names.#{locale}") %></span>
@@ -15,22 +15,22 @@
       know: [ [ "/help", "nav.help" ], [ :plants, "footer.plants" ], [ :gallery, "footer.gallery" ], [ :open_source, "footer.open_source" ], [ :ecoconception, "footer.ecoconception" ] ],
       semisto: [ [ :about, "footer.about_link" ], [ "https://www.semisto.org", "semisto.org" ], [ :privacy, "footer.privacy" ], [ :terms, "footer.terms" ] ]
     }.each do |group, links| %>
-      <nav aria-label="<%= t("marketing.footer.#{group}") %>">
-        <p class="foot-title"><%= t("marketing.footer.#{group}") %></p>
+      <nav aria-label="<%= t("site_frame.footer.#{group}") %>">
+        <p class="foot-title"><%= t("site_frame.footer.#{group}") %></p>
         <ul>
           <% links.each do |target, label| %>
-            <li><a href="<%= target.is_a?(Symbol) ? site_path(target) : target %>"><%= label.include?(".org") ? label : t("marketing.#{label}") %></a></li>
+            <li><a href="<%= target.is_a?(Symbol) ? site_path(target) : target %>"><%= label.include?(".org") ? label : t("site_frame.#{label}") %></a></li>
           <% end %>
         </ul>
       </nav>
     <% end %>
-    <nav aria-label="<%= t("marketing.footer.guides_title") %>">
-      <p class="foot-title"><%= t("marketing.footer.guides_title") %></p>
+    <nav aria-label="<%= t("site_frame.footer.guides_title") %>">
+      <p class="foot-title"><%= t("site_frame.footer.guides_title") %></p>
       <ul>
-        <% t("marketing.footer.guides_links").each do |slug, label| %><li><a href="<%= site_href("page:guides/#{slug}") %>"><%= typo label %></a></li><% end %>
-        <li><a href="<%= site_path(:guides) %>"><%= t("marketing.footer.guides") %></a></li>
+        <% t("site_frame.footer.guides_links").each do |slug, label| %><li><a href="<%= site_href("page:guides/#{slug}") %>"><%= typo label %></a></li><% end %>
+        <li><a href="<%= site_path(:guides) %>"><%= t("site_frame.footer.guides") %></a></li>
       </ul>
     </nav>
-    <p class="foot-legal"><%= typo(t("marketing.footer.address")) %>. <a href="mailto:<%= Billing.contact_email %>"><%= Billing.contact_email %></a><br><%= typo(t("marketing.footer.photos")) %></p>
+    <p class="foot-legal"><%= typo(t("site_frame.footer.address")) %>. <a href="mailto:<%= Billing.contact_email %>"><%= Billing.contact_email %></a><br><%= typo(t("site_frame.footer.photos")) %></p>
   </div>
 </footer>

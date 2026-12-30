@@ -7,11 +7,11 @@ import { EmptyState } from '@/components/ui/Card'
 import { formatArea, t } from '@/lib/i18n'
 import { formatDate } from '@/lib/money'
 
-type Row = Omit<GalleryCard, 'boundary'> & { id: number; mapName: string; ownerEmail: string | null; chosen: boolean; tour: boolean; publishedAt: string }
+type Row = Omit<GalleryCard, 'boundary'> & { id: number; mapName: string; ownerEmail: string | null; chosen: boolean; publishedAt: string }
 
 /** « Carnets ouverts »: the published maps offered by their owners, and the ones the public site shows. */
 export default function AdminGallery({ publications }: { publications: Row[] }) {
-  const choose = (row: Row, choice: 'show' | 'hide' | 'tour' | 'up' | 'down') =>
+  const choose = (row: Row, choice: 'show' | 'hide' | 'up' | 'down') =>
     router.patch(`/admin/gallery/${row.id}`, { choice }, { preserveScroll: true })
   const chosen = publications.filter((row) => row.chosen)
 
@@ -40,7 +40,6 @@ export default function AdminGallery({ publications }: { publications: Row[] }) 
                       <ExternalLink className="h-3.5 w-3.5" aria-hidden />
                     </a>
                     {row.chosen && <span className="rounded-full bg-leaf-100 px-2.5 py-0.5 text-sm font-medium text-leaf-800">{t('admin.gallery.shown')}</span>}
-                    {row.tour && <span className="rounded-full bg-prune-100 px-2.5 py-0.5 text-sm font-medium text-prune-800">{t('admin.gallery.tour')}</span>}
                   </p>
                   <p className="mt-1 text-sm text-loam-500">
                     {[row.mapName, row.ownerEmail, row.areaM2 ? formatArea(row.areaM2) : null, row.regionName, t('admin.gallery.published', { date: formatDate(row.publishedAt) })].filter(Boolean).join(' · ')}
@@ -51,7 +50,6 @@ export default function AdminGallery({ publications }: { publications: Row[] }) 
                     <>
                       <Button size="sm" variant="ghost" disabled={position <= 0} onClick={() => choose(row, 'up')} aria-label={t('admin.gallery.up')}><ArrowUp className="h-4 w-4" /></Button>
                       <Button size="sm" variant="ghost" disabled={position === chosen.length - 1} onClick={() => choose(row, 'down')} aria-label={t('admin.gallery.down')}><ArrowDown className="h-4 w-4" /></Button>
-                      {!row.tour && <Button size="sm" variant="secondary" onClick={() => choose(row, 'tour')}>{t('admin.gallery.choose_tour')}</Button>}
                       <Button size="sm" variant="secondary" onClick={() => choose(row, 'hide')}>{t('admin.gallery.hide')}</Button>
                     </>
                   ) : (

@@ -71,16 +71,29 @@ class PagesController < ApplicationController
   def privacy = render_legal(:privacy)
   def terms = render_legal(:terms)
 
-  # The public pages and every help article, for search engines.
+  # The public pages, the guides and every help article, for search engines:
+  # [address, day of the last change, { language => address }].
   def sitemap
-    priorities = { home: 1.0, features: 0.9, pricing: 0.9, gallery: 0.6, drone: 0.6, open_source: 0.5, ecoconception: 0.4, plants: 0.7, privacy: 0.2, terms: 0.2 }
-    @urls = priorities.flat_map { |page, priority| SitePaths.all.fetch(page).values.map { [ _1, priority ] } }
-    @urls << [ "/help", 0.7 ]
-    @urls += HelpArticle.all.map { |article| [ "/help/#{article.slug}", 0.6 ] }
+    @urls = SitePaths.all.flat_map { |page, paths| sitemap_entries(paths, (SITE_UPDATED_ON if marketing_page?(page))) }
+    @urls += SiteGuide.all.flat_map { |guide| sitemap_entries(SitePaths.all.fetch(:guides).transform_values { "#{_1}/#{guide.slug}" }, guide.updated.iso8601) }
+    @urls += sitemap_entries({ fr: "/help" }, nil)
+    @urls += HelpArticle.all.flat_map { |article| sitemap_entries({ fr: "/help/#{article.slug}" }, nil) }
     render formats: :xml
   end
 
+  # The site in one Markdown file for AI assistants (llmstxt.org), in each language.
+  def llms
+    render plain: I18n.available_locales.map { |locale| I18n.with_locale(locale) { render_to_string("site/llms", formats: :text, layout: false) } }.join("\n"), content_type: "text/markdown; charset=utf-8"
+  end
+
   private
+    def marketing_page?(page) = I18n.exists?("marketing.#{page}.seo", :fr)
+
+    def sitemap_entries(paths, updated_on)
+      alternates = paths.many? ? paths : {}
+      paths.values.map { |path| [ path, updated_on, alternates ] }
+    end
+
     # The address says the language: /tarifs is French, /nl/prijzen Dutch.
     def page_locale = valid_locale(params[:lang]) || I18n.default_locale.to_s
 

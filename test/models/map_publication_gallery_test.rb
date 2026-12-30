@@ -43,25 +43,6 @@ class MapPublicationGalleryTest < ActiveSupport::TestCase
     assert_empty MapPublication.in_gallery
   end
 
-  test "the visit is the publication chosen for it, else the first of the gallery" do
-    assert_nil MapPublication.site_tour
-    first = publish
-    first.choose_for_gallery!
-    assert_equal first, MapPublication.site_tour
-
-    other = Map.create!(name: "Jardin de Bob", owner: users(:bob), region: regions(:wallonia), boundary: @map.boundary)
-    second = publish(other)
-    second.choose_for_tour!
-    assert second.reload.gallery_position, "the visit is also in the gallery"
-    assert_equal second, MapPublication.site_tour
-
-    first.choose_for_tour!
-    assert_not second.reload.site_tour, "only one visit at a time"
-    first.remove_from_gallery!
-    assert_not first.reload.site_tour
-    assert_equal second, MapPublication.site_tour
-  end
-
   test "a gallery card says where, how big and how old, from the snapshot only" do
     card = publish.as_gallery_card
     assert_equal "/p/#{@map.publication.token}", card[:path]

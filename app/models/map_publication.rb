@@ -145,12 +145,6 @@ class MapPublication < ApplicationRecord
   # …and that Semisto chose to show, in its order.
   scope :in_gallery, -> { offered_to_gallery.where.not(gallery_position: nil).order(:gallery_position, :id) }
 
-  # The map the features page visits: the one Semisto chose, else the first
-  # of the gallery. Nil until a publication is in the gallery.
-  def self.site_tour
-    in_gallery.where(site_tour: true).first || in_gallery.first
-  end
-
   def offered_to_gallery? = !deliverable? && options["in_gallery"] == true
 
   # Semisto's choice: shown at the end of the gallery, or taken out of it.
@@ -159,14 +153,7 @@ class MapPublication < ApplicationRecord
   end
 
   def remove_from_gallery!
-    update!(gallery_position: nil, site_tour: false)
-  end
-
-  def choose_for_tour!
-    transaction do
-      self.class.where(site_tour: true).where.not(id:).update_all(site_tour: false)
-      update!(site_tour: true, gallery_position: gallery_position || (self.class.maximum(:gallery_position) || 0) + 1)
-    end
+    update!(gallery_position: nil)
   end
 
   # A card of the gallery: the painted preview, the place in a few words and

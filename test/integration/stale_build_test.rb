@@ -15,7 +15,7 @@ class StaleBuildTest < ActionDispatch::IntegrationTest
   end
 
   test "the layout reloads once when a chunk of the build fails to load" do
-    get "/"
+    get "/open-source"
     assert_includes response.body, "vite:preloadError"
     assert_includes response.body, "designer:stale-build-reload"
   end

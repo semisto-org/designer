@@ -31,7 +31,7 @@
     <% end %>
   </head>
   <body>
-    <a class="skip" href="#main"><%= t("marketing.nav.skip") %></a>
+    <a class="skip" href="#main"><%= t("site_frame.nav.skip") %></a>
     <%= render "site/header" %>
     <% [ flash[:notice], flash[:alert] ].compact.each do |message| %>
       <p class="flash" role="status"><%= message %></p>

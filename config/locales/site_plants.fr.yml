@@ -10,7 +10,6 @@ fr:
       plants: "Base de plantes"
     plants:
       hero:
-        eyebrow: "Base de plantes"
         title: "La base de plantes de Semisto a pris racine dans Terranova"
         lead: "Ce qui vivait sur plantes.semisto.org, dans Notion, pousse maintenant ici : des espèces et des variétés choisies pour les jardins-forêts, de la canopée au couvre-sol. Chaque fiche dit d'où vient chaque valeur, et chaque plante rejoint ton terrain d'un geste."
         open: "Ouvrir la base de plantes"
@@ -43,7 +42,6 @@ fr:
           one: "%{count} espèce"
           other: "%{count} espèces"
       month:
-        eyebrow: "Ce mois-ci au jardin"
         title: "En %{month}, dans la base"
         harvest: "À récolter"
         flowering: "En fleurs"
@@ -95,7 +93,6 @@ fr:
           - title: "Partage et multiplie"
             body: "Greffons, boutures, graines : demande-les aux jardiniers qui ont la plante en terre près de chez toi, sans que leur adresse soit montrée."
       ai:
-        eyebrow: "Ton IA"
         title: "Ton IA connaît la base, et ton terrain"
         body: "Branche ton IA à Terranova, qu'elle s'appelle Claude, ChatGPT, Le Chat ou autrement : elle cherche dans la base, lit chaque fiche avec ses sources et propose une palette pour ta carte, en brouillon. C'est toi qui acceptes, plante par plante."
         example: "« Quels arbustes fixateurs d'azote supportent la mi-ombre de mon noyer, et que pourrai-je y récolter en septembre ? »"

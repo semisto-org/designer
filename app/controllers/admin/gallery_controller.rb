@@ -1,6 +1,6 @@
 # Super admin « Carnets ouverts »: the published maps whose owner offered them
 # to the public site's gallery. Staff choose which ones it shows, in which
-# order, and the one the features page visits.
+# order.
 module Admin
   class GalleryController < BaseController
     def index
@@ -10,19 +10,18 @@ module Admin
         publications: publications.map do |publication|
           publication.as_gallery_card.except(:boundary).merge(
             id: publication.id, mapName: publication.map.name, ownerEmail: publication.map.owner&.email_address,
-            chosen: publication.gallery_position.present?, tour: publication.site_tour, publishedAt: publication.published_at.iso8601
+            chosen: publication.gallery_position.present?, publishedAt: publication.published_at.iso8601
           )
         end
       }
     end
 
-    # choice: "show" | "hide" | "tour" | "up" | "down"
+    # choice: "show" | "hide" | "up" | "down"
     def update
       publication = MapPublication.offered_to_gallery.find(params[:id])
       case params[:choice]
       when "show" then publication.choose_for_gallery!
       when "hide" then publication.remove_from_gallery!
-      when "tour" then publication.choose_for_tour!
       when "up", "down" then move(publication, params[:choice] == "up" ? -1 : 1)
       else return head :unprocessable_entity
       end

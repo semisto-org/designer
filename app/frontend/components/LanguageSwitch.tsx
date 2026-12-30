@@ -19,7 +19,7 @@ export function hrefFor(locale: string, location: Pick<Location, 'pathname' | 's
 
 // `hrefs`: a page whose address says its language gives its own address in
 // each one (the request form: /request/semisto, /nl/request/semisto).
-export function LanguageSwitch({ className, hrefs }: { className?: string; hrefs?: Record<string, string> }) {
+export function LanguageSwitch({ className, hrefs, onDark = false }: { className?: string; hrefs?: Record<string, string>; onDark?: boolean }) {
   return (
     <nav aria-label={t('languages.label')} className={clsx('flex items-center gap-2 text-sm', className)}>
       <Languages className="h-4 w-4 text-loam-400" aria-hidden="true" />
@@ -27,9 +27,9 @@ export function LanguageSwitch({ className, hrefs }: { className?: string; hrefs
         <span key={locale} className="flex items-center gap-2">
           {i > 0 && <span aria-hidden="true" className="text-loam-300">·</span>}
           {locale === currentLocale() ? (
-            <span aria-current="true" className="font-medium text-loam-900">{t(`languages.names.${locale}`)}</span>
+            <span aria-current="true" className={onDark ? 'text-prune-200' : 'font-medium text-loam-900'}>{t(`languages.names.${locale}`)}</span>
           ) : (
-            <a href={hrefs?.[locale] ?? hrefFor(locale)} hrefLang={`${locale}-BE`} lang={locale} className="text-loam-500 underline-offset-4 hover:text-prune-700 hover:underline">
+            <a href={hrefs?.[locale] ?? hrefFor(locale)} hrefLang={`${locale}-BE`} lang={locale} className={onDark ? 'text-white underline underline-offset-4' : 'text-loam-500 underline-offset-4 hover:text-prune-700 hover:underline'}>
               {t(`languages.names.${locale}`)}
             </a>
           )}

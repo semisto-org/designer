@@ -16,16 +16,14 @@ nl:
       catalogue: Catalogus
     gallery:
       title: Open notitieboeken
-      intro: De gepubliceerde kaarten die hun eigenaar aanbiedt voor de galerij van de site (vakje « Open notitieboeken » bij het publiceren). Kies welke de site toont, in welke volgorde, en welke de pagina « Functies » bezoekt.
+      intro: De gepubliceerde kaarten die hun eigenaar aanbiedt voor de galerij van de site (vakje « Open notitieboeken » bij het publiceren). Kies welke de site toont, en in welke volgorde.
       empty_title: Geen notitieboek aangeboden
       empty: Als een eigenaar bij het publiceren van zijn kaart « Dit notitieboek aanbieden voor de galerij » aanvinkt, verschijnt ze hier.
       no_preview: nog geen voorbeeld
       shown: in de galerij
-      tour: bezocht door « Functies »
       published: gepubliceerd op %{date}
       show: Tonen in de galerij
       hide: Weghalen
-      choose_tour: Kiezen voor de rondleiding
       up: Omhoog
       down: Omlaag
       saved: Galerij bijgewerkt.

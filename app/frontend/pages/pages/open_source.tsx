@@ -1,4 +1,4 @@
-import { Code2, ExternalLink, Heart } from 'lucide-react'
+import { ExternalLink } from 'lucide-react'
 import { PageHero, Section, SectionHeading } from '@/components/site/Section'
 import { content, tf } from '@/lib/content'
 
@@ -13,13 +13,12 @@ export default function OpenSource() {
   const contribute = content<{ cta: string; url: string }>('site.open_source.contribute')
   return (
     <>
-      <PageHero eyebrow={tf('site.open_source.hero.eyebrow')} title={tf('site.open_source.hero.title')} lead={tf('site.open_source.hero.lead')} />
+      <PageHero title={tf('site.open_source.hero.title')} lead={tf('site.open_source.hero.lead')} />
 
       <Section>
         <div className="grid gap-10 lg:grid-cols-[1fr_1fr]">
           <div>
-            <span className="grid h-12 w-12 place-items-center rounded-2xl bg-prune-100 text-prune-700"><Code2 className="h-6 w-6" aria-hidden="true" /></span>
-            <h2 className="mt-4 text-2xl">{tf('site.open_source.licence.title')}</h2>
+            <h2 className="text-3xl font-medium">{tf('site.open_source.licence.title')}</h2>
             <div className="mt-3 space-y-3 text-pretty leading-relaxed text-loam-600">
               {licence.body.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
             </div>
@@ -64,12 +63,9 @@ export default function OpenSource() {
 
       <Section>
         <div className="flex flex-col items-start gap-5 rounded-2xl bg-leaf-50 p-6 ring-1 ring-leaf-100 sm:flex-row sm:items-center sm:justify-between sm:p-8">
-          <div className="flex gap-4">
-            <Heart className="mt-1 h-6 w-6 shrink-0 text-leaf-600" aria-hidden="true" />
-            <div className="max-w-2xl">
-              <h2 className="text-xl">{tf('site.open_source.contribute.title')}</h2>
-              <p className="mt-2 text-pretty text-loam-600">{tf('site.open_source.contribute.body')}</p>
-            </div>
+          <div className="max-w-2xl">
+            <h2 className="text-2xl">{tf('site.open_source.contribute.title')}</h2>
+            <p className="mt-2 text-pretty text-loam-700">{tf('site.open_source.contribute.body')}</p>
           </div>
           <a href={contribute.url} className={`${linkClass} shrink-0 bg-white text-loam-800 ring-1 ring-inset ring-loam-200 hover:bg-loam-100`}>
             {contribute.cta}

@@ -24,7 +24,7 @@ export default function Ecoconception({ measurements }: Props) {
   const lastMeasured = measurements.map((row) => row.measuredAt).sort().pop()
   return (
     <>
-      <PageHero eyebrow={tf('site.ecoconception.hero.eyebrow')} title={tf('site.ecoconception.hero.title')} lead={tf('site.ecoconception.hero.lead')} />
+      <PageHero title={tf('site.ecoconception.hero.title')} lead={tf('site.ecoconception.hero.lead')} />
 
       <Section>
         <SectionHeading title={tf('site.ecoconception.measures.title')} intro={tf('site.ecoconception.measures.intro')} />

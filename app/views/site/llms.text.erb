@@ -1,0 +1,26 @@
+# <%= PublicMeta::SITE_NAME %> (<%= t("languages.names.#{I18n.locale}") %>)
+
+> <%= t("marketing.home.seo.description") %>
+
+## <%= t("marketing.llms.facts_title") %>
+
+<% site_list("llms.facts").each do |fact| -%>
+- <%= raw fact %>
+<% end -%>
+
+## <%= t("marketing.llms.pages") %>
+
+<% %i[home features farms professionals municipalities pricing about].each do |page| -%>
+<% seo = t("marketing.#{page}.seo", deep_interpolation: true, **site_vars) -%>
+- [<%= raw seo[:title] %>](<%= request.base_url %><%= site_path(page) %>): <%= raw seo[:description] %>
+<% end -%>
+
+## <%= t("marketing.llms.guides") %>
+
+<% SiteGuide.all.each do |guide| -%>
+- [<%= raw guide.title %>](<%= request.base_url %><%= guide.path %>): <%= raw guide.meta[:description] %> (<%= guide.updated.iso8601 %>)
+<% end -%>
+
+## <%= t("marketing.llms.help") %>
+
+- [<%= t("marketing.llms.help_body") %>](<%= request.base_url %>/help)

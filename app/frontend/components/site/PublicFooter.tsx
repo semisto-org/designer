@@ -1,48 +1,49 @@
-import { Link } from '@inertiajs/react'
-import { LanguageSwitch } from '@/components/LanguageSwitch'
 import { Wordmark } from '@/components/Logo'
-import { tf } from '@/lib/content'
-import { t } from '@/lib/i18n'
-import { sitePath } from '@/lib/sitePaths'
+import { LanguageSwitch } from '@/components/LanguageSwitch'
+import { content, tf } from '@/lib/content'
+import { sitePath, type SitePage } from '@/lib/sitePaths'
 
-/** The public site's footer, shared by PublicLayout and the home page. */
+type Entry = [href: string, label: string]
+
+const page = (name: SitePage, label: string): Entry => [sitePath(name), label]
+
+/** The public site's footer: the twin of app/views/site/_footer.html.erb, same strings and links. */
 export function PublicFooter() {
+  const groups: [string, Entry[]][] = [
+    [tf('site_frame.footer.design'), [
+      page('features', tf('site_frame.nav.features')), page('farms', tf('site_frame.footer.farms')), page('professionals', tf('site_frame.footer.professionals')),
+      page('municipalities', tf('site_frame.footer.municipalities')), page('pricing', tf('site_frame.nav.pricing')), page('drone', tf('site_frame.footer.drone')),
+    ]],
+    [tf('site_frame.footer.know'), [
+      ['/help', tf('site_frame.nav.help')], page('plants', tf('site_frame.footer.plants')), page('gallery', tf('site_frame.footer.gallery')),
+      page('open_source', tf('site_frame.footer.open_source')), page('ecoconception', tf('site_frame.footer.ecoconception')),
+    ]],
+    ['Semisto', [
+      page('about', tf('site_frame.footer.about_link')), ['https://www.semisto.org', 'semisto.org'],
+      page('privacy', tf('site_frame.footer.privacy')), page('terms', tf('site_frame.footer.terms')),
+    ]],
+    [tf('site_frame.footer.guides_title'), [
+      ...Object.entries(content<Record<string, string>>('site_frame.footer.guides_links')).map(([slug, label]): Entry => [`${sitePath('guides')}/${slug}`, label]),
+      page('guides', tf('site_frame.footer.guides')),
+    ]],
+  ]
   return (
-    <footer className="relative z-10 border-t border-loam-200 bg-white">
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-[1.4fr_1fr_1fr]">
-        <div>
-          <Link href={sitePath('home')} className="flex items-center" aria-label="Semisto Terranova">
-            <Wordmark beta={false} />
-          </Link>
-          <p className="mt-3 max-w-xs text-sm text-loam-500">{tf('site.footer.tagline')}</p>
+    <footer className="bg-prune-900 text-prune-100 print:hidden">
+      <div className="mx-auto grid max-w-[82rem] grid-cols-2 gap-x-6 gap-y-9 px-5 pb-10 pt-14 sm:grid-cols-4 sm:px-8 lg:grid-cols-[1.7fr_1fr_1.15fr_1fr_1fr]">
+        <div className="col-span-full lg:col-span-1">
+          <a href={sitePath('home')} aria-label="Semisto Terranova" className="inline-flex"><Wordmark beta={false} onDark /></a>
+          <p className="mt-4 max-w-md text-base leading-relaxed">{tf('site_frame.footer.about')}</p>
+          <LanguageSwitch className="mt-4" onDark />
         </div>
-        <nav aria-label={t('site.footer.product')}>
-          <h2 className="font-sans text-sm font-semibold text-loam-900">{t('site.footer.product')}</h2>
-          <ul className="mt-3 space-y-2 text-sm text-loam-500">
-            <li><Link href={sitePath('features')} className="hover:text-loam-900">{t('public.nav.features')}</Link></li>
-            <li><Link href={sitePath('pricing')} className="hover:text-loam-900">{t('public.nav.pricing')}</Link></li>
-            <li><Link href={sitePath('gallery')} className="hover:text-loam-900">{t('site.footer.gallery')}</Link></li>
-            <li><Link href={sitePath('drone')} className="hover:text-loam-900">{t('site.footer.drone')}</Link></li>
-            <li><Link href={sitePath('plants')} className="hover:text-loam-900">{t('site.footer.plants')}</Link></li>
-            <li><Link href="/help" className="hover:text-loam-900">{t('public.nav.help')}</Link></li>
-          </ul>
-        </nav>
-        <nav aria-label={t('site.footer.about')}>
-          <h2 className="font-sans text-sm font-semibold text-loam-900">{t('site.footer.about')}</h2>
-          <ul className="mt-3 space-y-2 text-sm text-loam-500">
-            <li><Link href={sitePath('open_source')} className="hover:text-loam-900">{t('public.footer.license')}</Link></li>
-            <li><Link href={sitePath('ecoconception')} className="hover:text-loam-900">{t('site.footer.ecoconception')}</Link></li>
-            <li><Link href={sitePath('privacy')} className="hover:text-loam-900">{t('public.footer.privacy')}</Link></li>
-            <li><Link href={sitePath('terms')} className="hover:text-loam-900">{t('public.footer.terms')}</Link></li>
-            <li><a href="https://www.semisto.org" className="hover:text-loam-900">semisto.org</a></li>
-          </ul>
-        </nav>
-      </div>
-      <div className="border-t border-loam-100">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4">
-          <p className="text-xs text-loam-400">{t('site.footer.rights')}</p>
-          <LanguageSwitch />
-        </div>
+        {groups.map(([title, links]) => (
+          <nav key={title} aria-label={title}>
+            <p className="text-base font-semibold text-white">{title}</p>
+            <ul className="mt-2">
+              {links.map(([href, label]) => <li key={href}><a href={href} className="inline-block py-1 text-base text-white hover:underline">{label}</a></li>)}
+            </ul>
+          </nav>
+        ))}
+        <p className="col-span-full text-sm leading-relaxed text-prune-200">{tf('site_frame.footer.address')}.<br />{tf('site_frame.footer.photos')}</p>
       </div>
     </footer>
   )

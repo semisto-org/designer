@@ -2,7 +2,7 @@ import { Link, usePage } from '@inertiajs/react'
 import { ArrowRight, BookOpen, CalendarDays, Flower2, Leaf, Ruler, ShieldCheck, Sparkles, Sprout, Sun } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { StrataPlate } from '@/components/plants/StrataPlate'
-import { CtaBand, Eyebrow, Section, SectionHeading } from '@/components/site/Section'
+import { CtaBand, Section, SectionHeading } from '@/components/site/Section'
 import { ButtonLink } from '@/components/ui/Button'
 import { HandNote } from '@/components/ui/HandNote'
 import { content, tf } from '@/lib/content'
@@ -61,7 +61,6 @@ export default function Plants({ speciesCount, varietyCount, strata, month, arri
       <header className="border-b border-loam-200/70 bg-gradient-to-b from-leaf-50 to-loam-50">
         <div className="mx-auto grid max-w-6xl gap-10 px-4 pb-12 pt-14 sm:pb-16 sm:pt-20 lg:grid-cols-[1.35fr_1fr] lg:items-center">
           <div>
-            <Eyebrow>{tf('site.plants.hero.eyebrow')}</Eyebrow>
             <h1 className="mt-2 text-balance text-3xl leading-tight tracking-tight sm:text-5xl">{tf('site.plants.hero.title')}</h1>
             <p className="mt-4 text-pretty text-lg leading-relaxed text-loam-600">{tf('site.plants.hero.lead')}</p>
             {arrival && <Arrival arrival={arrival} />}
@@ -103,7 +102,7 @@ export default function Plants({ speciesCount, varietyCount, strata, month, arri
       <Section tone="leaf">
         <div className="grid gap-10 lg:grid-cols-[1fr_1.4fr]">
           <div>
-            <SectionHeading eyebrow={tf('site.plants.month.eyebrow')} title={tf('site.plants.month.title', { month: monthName })} />
+            <SectionHeading title={tf('site.plants.month.title', { month: monthName })} />
             <p className="mt-4 max-w-md text-pretty leading-relaxed text-loam-700">{tf('site.plants.month.outside')}</p>
             <HandNote arrow="right" tone="leaf" className="mt-5">{tf('site.plants.month.hand')}</HandNote>
           </div>
@@ -163,7 +162,6 @@ export default function Plants({ speciesCount, varietyCount, strata, month, arri
       <Section>
         <div className="grid gap-8 rounded-2xl bg-prune-50 p-6 ring-1 ring-prune-100 sm:p-10 lg:grid-cols-[1fr_1fr] lg:items-center">
           <div>
-            <Eyebrow>{tf('site.plants.ai.eyebrow')}</Eyebrow>
             <h2 className="mt-2 text-balance text-2xl leading-tight sm:text-3xl">{tf('site.plants.ai.title')}</h2>
             <p className="mt-3 text-pretty leading-relaxed text-loam-700">{tf('site.plants.ai.body')}</p>
             <ButtonLink href="/help/connecter-son-ia" variant="secondary" className="mt-6">

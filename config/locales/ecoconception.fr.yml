@@ -33,7 +33,6 @@ fr:
         description: "Ce que pèse une page de Semisto Terranova, mesuré avec EcoIndex après chaque mise en ligne, et ce que nous faisons pour l'alléger."
     ecoconception:
       hero:
-        eyebrow: "Écoconception"
         title: "Un outil sobre pour faire pousser des forêts comestibles"
         lead: "Concevoir un jardin-forêt ne devrait pas peser lourd sur la planète. Voici ce que coûte une page de Terranova, mesuré après chaque mise en ligne, et ce que nous faisons pour l'alléger."
       measures:

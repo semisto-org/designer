@@ -381,6 +381,7 @@ Rails.application.routes.draw do
   post "eco_measurements", to: "eco_measurements#create"
   get "confidentialite", to: "pages#privacy", as: :privacy
   get "conditions", to: "pages#terms", as: :terms
+  get "llms.txt", to: "pages#llms", format: false
   get "sitemap", to: "pages#sitemap", defaults: { format: "xml" }, as: :sitemap
   # Help center (Markdown articles in app/help); /help/:slug.json feeds the help drawer.
   get "help", to: "help#index", as: :help_center

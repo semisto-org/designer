@@ -254,11 +254,6 @@ p + .points, h2 + .points, .split + .points { margin-top: 2rem; }
 .sand .points div { border-color: #d3c8b2; }
 @media (min-width: 52rem) { .points.two { display: grid; grid-template-columns: 1fr 1fr; column-gap: 4rem; } }
 
-.shots { display: grid; gap: 2.5rem; }
-.shots img { width: 100%; aspect-ratio: 1; object-fit: cover; object-position: top; border: 1px solid var(--line); border-radius: .3rem; }
-.shots figcaption { color: var(--text); font-size: 1rem; }
-.shots figcaption p { margin-top: .25rem; }
-@media (min-width: 47rem) { .shots { grid-template-columns: repeat(3, 1fr); gap: 2rem; } }
 .tall img { width: 100%; height: auto; }
 @media (min-width: 60rem) { .tall { position: sticky; top: 6rem; align-self: start; } }
 
@@ -285,7 +280,6 @@ p + .points, h2 + .points, .split + .points { margin-top: 2rem; }
   .plan { grid-template-columns: 7fr 5fr; align-items: center; }
   .pair { grid-template-columns: 6fr 5fr; align-items: start; }
   .pair.pair-wide { grid-template-columns: 5fr 9fr; }
-  .pair.flip { grid-template-columns: 5fr 6fr; }
   .pro-head { grid-template-columns: 7fr 5fr; align-items: center; }
   .town-head { grid-template-columns: 6fr 5fr; align-items: end; }
   .town-head .lead { margin-top: 0; }
@@ -372,7 +366,6 @@ p + .points, h2 + .points, .split + .points { margin-top: 2rem; }
 .wrap.band:not(.sand) + .wrap.band:not(.sand) { padding-top: 0; }
 .wrap.head h1 + .lead { margin-top: 1.4rem; }
 .sheet { width: 100%; box-shadow: 0 1px 2px rgb(43 41 64 / .2), 0 18px 40px -24px rgb(43 41 64 / .5); }
-.offer-shot { max-width: 64rem; margin-top: clamp(1.8rem, 3.5vw, 3rem); }
 
 /* What follows the address */
 .after { display: grid; gap: 1.8rem 2rem; }
@@ -422,7 +415,7 @@ p + .points, h2 + .points, .split + .points { margin-top: 2rem; }
 .alleys .boom { fill: none; stroke: var(--clay); stroke-width: 2; }
 .alleys text { fill: var(--clay); font: 560 15px var(--sans); }
 @media (min-width: 60rem) { .alleys { grid-template-columns: repeat(3, 1fr); } .alleys figcaption { grid-column: 1 / -1; } }
-@media (max-width: 40rem) { .field { width: calc(100% + 1rem); } .field text { font-size: 15px; } .field .fine { display: none; } }
+@media (max-width: 40rem) { .field { width: calc(100% + 1rem); } .field text { font-size: 15px; } }
 .clue { display: grid; gap: 1rem 4rem; padding-top: clamp(1.8rem, 3.5vw, 3rem); }
 .clue img { width: 100%; border-radius: .3rem; }
 .clue p { margin-top: .4rem; max-width: 30rem; }

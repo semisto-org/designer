@@ -60,14 +60,15 @@ const JOURNEYS = [
     title: 'Découvrir le site',
     steps: [
       ['Accueil', (page) => page.goto(`${base}/`)],
-      // Since #451 the home page is no longer the painted time-lapse: the time
-      // of the garden is told by « ta première année avec Terranova ».
+      // The time of the garden: a section of a planted garden at years 1, 5, 15 and 30.
       ['Le temps passe', async (page) => {
-        await page.getByText(t('site.home.year.kicker')).first().evaluate((el) => el.scrollIntoView({ block: 'start' }))
+        await page.getByText(t('marketing.home.section.title')).first().evaluate((el) => el.scrollIntoView({ block: 'start' }))
         await page.waitForTimeout(600)
       }],
       ['Fin du défilement', (page) => scrollThrough(page, 30)],
       ['Fonctionnalités', (page) => page.goto(`${base}/fonctionnalites`)],
+      ['Fermes', (page) => page.goto(`${base}/farms`)],
+      ['Un guide', (page) => page.goto(`${base}/guides/forest-garden`)],
       ['Tarifs', (page) => page.goto(`${base}/tarifs`)],
       ['Centre d’aide', (page) => page.goto(`${base}/help`)],
       ['Se connecter', (page) => page.goto(`${base}/session/new`)],
