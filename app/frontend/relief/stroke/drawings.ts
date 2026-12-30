@@ -87,7 +87,7 @@ export class Drawings {
     let rings = this.lifted.get(catchment)
     if (!rings) this.lifted.set(catchment, (rings = catchment.rings.map((ring) => this.up(ring))))
     paper.area(rings, { color: WASH, alpha: 0.3 * alpha, rim: 14, edge: { color: WATER_LIGHT, width: 1.4, alpha: 0.85 * alpha } }, true)
-    paper.behind(this.standing())
+    paper.behind(this.standing(), rings)
   }
 
   /** The level line the swale can follow, in dashed pencil. */
@@ -157,7 +157,7 @@ export class Drawings {
     const [shadow] = lifted
     if (shadow.length > 2) {
       paper.area([shadow], { color: SHADE, alpha: 0.34 * alpha, edge: { color: SHADE_LIGHT, width: 1.5, dash: [8, 6], alpha: 0.95 * alpha }, square: true })
-      paper.behind(this.standing())
+      paper.behind(this.standing(), [shadow])
     }
     const rise = this.land.eye()?.rise ?? 1
     const floor = shape.points.map((p) => ({ ...p, z: shape.floor + LIFT }))
@@ -221,7 +221,7 @@ export class Drawings {
     paper.area(halos.map((h) => h.december), { color: SHADE, alpha: (one ? 0.34 : 0.26) * alpha, ...(one ? { edge: { color: SHADE_LIGHT, width: 1.5, dash: [8, 6], alpha: 0.95 * alpha } } : {}) })
     paper.area(halos.map((h) => h.june), { color: LEAF, alpha: 0.4 * alpha, ...(one ? { edge: { color: LEAF_LIGHT, width: 1.5, alpha: 0.95 * alpha } } : {}) })
     const feet = this.up(spots)
-    paper.behind([...this.standing(), ...feet.flatMap((foot) => standingOf(plant, foot, year))])
+    paper.behind([...this.standing(), ...feet.flatMap((foot) => standingOf(plant, foot, year))], halos.flatMap((h) => [h.december, h.june]))
     for (const h of halos) if (h.grown) paper.line(h.grown, { color: PAPER, width: 1.6, dash: [6, 6], alpha: 0.9 * alpha }, true)
     halos.forEach((h, i) => paper.ring(h.crown, { color: FITS[level(i)], width: 2.6, alpha, edge: 2 }))
     if (!one || !words) return

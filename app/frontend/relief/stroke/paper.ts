@@ -22,6 +22,9 @@ export type LineStyle = {
   /** Its corners stay corners: what is built, not what grows. */
   square?: boolean
 }
+/** A wash runs over its outline by this much (px), its edge included. */
+const RIM_PX = 12
+
 /** What stands on the land and hides the paint behind it (m). */
 export type Standing = { foot: Spot3; height: number; radius: number; /** Bare trunk under the crown, as a share of the height. */ trunk: number }
 export type AreaStyle = { color: string; alpha: number; /** Paint gathers along the rim, as watercolour does. */ rim?: number; edge?: LineStyle; square?: boolean }
@@ -136,10 +139,20 @@ export class Paper {
     if (style.edge) for (const ring of rings) this.line(ring, { ...style.edge, square: style.square }, true)
   }
 
-  /** The paint lies on the ground: it is wiped off what stands before it, crown by crown. */
-  behind(standing: readonly Standing[]) {
+  /** The paint lies on the ground: it is wiped off what stands before it, crown by crown, where `painted` lies. */
+  behind(standing: readonly Standing[], painted: ReadonlyArray<readonly Spot3[]>) {
     const sight = this.sight
     if (!sight || !standing.length) return
+    let [x0, x1, y0, y1] = [Infinity, -Infinity, Infinity, -Infinity]
+    for (const ring of painted) {
+      for (const { x, y } of sight.area(ring)) {
+        if (x < x0) x0 = x
+        if (x > x1) x1 = x
+        if (y < y0) y0 = y
+        if (y > y1) y1 = y
+      }
+    }
+    if (x0 > x1) return
     const g = this.g
     g.globalCompositeOperation = 'destination-out'
     for (const { foot, height, radius, trunk } of standing) {
@@ -152,6 +165,7 @@ export class Paper {
       const wide = radius * metre
       const half = (tall * (1 - trunk)) / 2 + wide * steep * 0.6
       const middle = { x: top.x + (low.x - top.x) * (1 - trunk) / 2, y: top.y + (low.y - top.y) * (1 - trunk) / 2 }
+      if (middle.x + wide < x0 - RIM_PX || middle.x - wide > x1 + RIM_PX || middle.y + half < y0 - RIM_PX || middle.y - half > y1 + RIM_PX) continue
       g.drawImage(blot(), middle.x - wide, middle.y - half, wide * 2, half * 2)
     }
     g.globalCompositeOperation = 'source-over'
