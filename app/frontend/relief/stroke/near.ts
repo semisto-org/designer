@@ -9,7 +9,7 @@ import { inside } from '../shapeTool.ts'
 import type { Spot } from './drain.ts'
 
 /** What an element is to its neighbours; what has no say is left out. */
-export type Sort = 'tree' | 'shrub' | 'pond' | 'works' | 'building' | 'path' | 'cable' | 'bed'
+export type Sort = 'tree' | 'shrub' | 'pond' | 'works' | 'building' | 'path' | 'cable' | 'bed' | 'dry'
 
 type Box = [west: number, north: number, east: number, south: number]
 export type Thing = {
@@ -28,7 +28,7 @@ export type Thing = {
   box: Box
 }
 
-export type Rule = 'leaves' | 'crown' | 'tight' | 'damp' | 'cable' | 'crosses_pond' | 'crosses_works' | 'crosses_building' | 'crosses_path' | 'overlaps' | 'in_pond' | 'in_building' | 'on_path'
+export type Rule = 'leaves' | 'crown' | 'tight' | 'damp' | 'cable' | 'crosses_pond' | 'crosses_works' | 'crosses_building' | 'crosses_path' | 'overlaps' | 'in_pond' | 'in_building' | 'on_path' | 'stands_in_pond' | 'covers'
 /** `metres`: between the two (0 where they meet); `far`: nothing wrong, only how far it is. */
 export type Close = { rule: Rule | 'far'; tone: 'bad' | 'warn' | 'far'; metres: number; from: Spot; to: Spot; other: Thing; own: Thing }
 
@@ -36,6 +36,11 @@ const PONDS = new Set(['pond', 'basin', 'lagoon'])
 const DUG = new Set(['swale', 'ditch', 'keyline', 'diversion', 'river', 'dry_pond', 'rain_garden', 'soakaway', 'storage_pit'])
 const BUILT = new Set(['building', 'greenhouse', 'shelter', 'shed', 'fruit_store', 'light_dwelling', 'tiny_house', 'living_wagon', 'caravan', 'mobile_home', 'compost_toilet'])
 const WAYS = new Set(['path', 'track', 'path_existing'])
+/** What one sits on, keeps dry or lives in: nothing to do in a pond. */
+const DRY = new Set([
+  'bench', 'table', 'fire_pit', 'oven', 'gathering_circle', 'hammock', 'swing', 'playground', 'sandpit', 'den', 'treehouse', 'disc_golf', 'compost', 'cold_frame', 'herb_spiral',
+  'mushroom_logs', 'mulch_area', 'wood_store', 'insect_hotel', 'poultry_house', 'beehive', 'animal_shelter', 'hay_rack', 'water_tank', 'gate', 'bike_rack', 'sign',
+])
 const BEDS = new Set(['patch', 'raised_bed', 'nursery_bed'])
 
 export function sortOf(layer: string, kind: string): Sort | null {
@@ -44,6 +49,7 @@ export function sortOf(layer: string, kind: string): Sort | null {
   if (BUILT.has(kind)) return 'building'
   if (WAYS.has(kind)) return 'path'
   if (BEDS.has(kind)) return 'bed'
+  if (DRY.has(kind)) return 'dry'
   return layer === 'networks' ? 'cable' : null
 }
 
@@ -161,6 +167,7 @@ function verdict(a: Thing, b: Thing, { metres, crosses }: Meeting): Verdict {
     if (other.sort === 'tree' || other.sort === 'shrub') return a.strata === b.strata && a.crown && b.crown && metres < (a.crown + b.crown) * 0.7 ? { rule: 'tight', tone: metres < (a.crown + b.crown) * 0.4 ? 'bad' : 'warn' } : null
     return null
   }
+  if (a.sort === 'dry' || b.sort === 'dry') return crosses && pair('dry', 'pond') ? { rule: a.sort === 'dry' ? 'stands_in_pond' : 'covers', tone: 'bad' } : null
   if (pair('cable', 'path') || pair('cable', 'bed') || pair('cable', 'cable')) return null
   if (a.sort === 'cable' || b.sort === 'cable') return metres < CABLE_M ? { rule: 'cable', tone: 'bad' } : null
   const damp = pair('pond', 'building') ?? pair('works', 'building')

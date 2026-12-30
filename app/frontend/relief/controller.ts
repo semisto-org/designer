@@ -21,6 +21,7 @@ import { COMPACT_DETAIL_BUDGET, DETAIL_BUDGET, fineAt, refineGround, type FineGr
 import { polygonMask, toGrid, toLngLat, type GridMeta } from './grid.ts'
 import { arrived, distanceAt, towards, zoomAt, type SharedView } from './sharedView.ts'
 import { crownShadow, noonSun, plantFit, type PlantFit, type PlantNeeds } from './plantFit.ts'
+import { trulySuits } from './stroke/suits'
 import { coldAirField, coldLayer, type ColdAirField } from './coldAir.ts'
 import { analyzeDrainage, decodeGrid, downsample, RainSimulation, type Drainage } from './hydro.ts'
 import { compareRain, deepestWater, networkIO, rainFates, rainKept, rainWorks, soilUnder, waterSheets, workWater, type RainComparison, type RainWorks } from './rainWorks.ts'
@@ -849,7 +850,7 @@ export class ReliefController {
       groundPoint: (event) => this.groundPoint(event),
       altitude: (p) => this.heightAt(p),
       eye: () => this.scene?.eye() ?? null,
-      fit: (p, needs) => (this.station ? this.fitAt({ col: p.x / this.cell, row: p.y / this.cell }, needs) : null),
+      fit: (p, needs) => (this.station ? trulySuits(needs, this.fitAt({ col: p.x / this.cell, row: p.y / this.cell }, needs)) : null),
       read: async () => { await this.ensureStation() },
       plants: () => (this.plantsView.on ? this.plants : []),
       ghosts: (plants) => this.scene?.setGhostPlants(plants, plants.map((p) => this.heightAt(p)), true),
@@ -861,6 +862,7 @@ export class ReliefController {
       lift: (ids, back) => this.lift(ids, back),
       carry: (place, turn, shadows) => this.carryLifted(place, turn, shadows),
       standing: (id) => this.plantOfFeature(id),
+      planted: (id) => this.options.growingPlants?.patches.find((patch) => patch.id === id)?.lines.reduce((sum, line) => sum + line.quantity, 0) || null,
       suits: (year, apart) => this.suitsWithout(year, apart),
       grown: (year) => new Map(this.plants.flatMap((plant) => {
         const id = plant.plant != null ? this.ownerOf(plant) : null
@@ -960,7 +962,7 @@ export class ReliefController {
       this.handShade = { key, mask: shadowMask(shade?.heights ?? base, cols, rows, this.cell, sun, undefined, undefined, shade?.cover) }
     }
     const { mask } = this.handShade
-    return (p, needs) => this.fitAt({ col: p.x / this.cell, row: p.y / this.cell }, needs, mask)
+    return (p, needs) => trulySuits(needs, this.fitAt({ col: p.x / this.cell, row: p.y / this.cell }, needs, mask))
   }
 
   /** What a part of the page fetched on its own stands on the land (relief/fieldDay); null takes it away. */

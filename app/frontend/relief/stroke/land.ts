@@ -53,6 +53,8 @@ export type StrokeLand = {
   carry: (place: (id: number, p: { x: number; y: number }) => { x: number; y: number }, turn: (id: number) => number, shadows: boolean) => void
   /** The plant of an element, and what it asks for. */
   standing: (id: number) => { plant: ScenePlant; needs: PlantNeeds } | null
+  /** How many plants a patch counts; null when it does not say. */
+  planted: (id: number) => number | null
   /** How wide each plant element is in a given year, and its storey. */
   grown: (year: number) => Map<number, { spread: number; height: number; tall: boolean; strata: string }>
   /** How spots suit a plant in a given year, some elements apart; null until the terrain has been read. */

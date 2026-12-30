@@ -56,7 +56,8 @@ export function fitLines(fit: PlantFit | { level: PlantFit['level']; about: stri
   const about = 'notes' in fit ? aboutOf(fit) : fit.about
   const light = 'notes' in fit ? fit.notes.find((note) => note.key === 'sun' || note.key === 'shade_ok') : null
   return {
-    title: t(`relief.planting.fit.${fit.level}`),
+    // Nothing is promised of a spot or a plant one knows too little about.
+    title: fit.level === 'unknown' ? '' : t(`relief.planting.fit.${fit.level}`),
     more: [...fitReasons({ about, partly: 'partly' in fit && fit.partly }), ...(light && light.key !== about ? [t(`relief.planting.fit.${light.key}`)] : [])],
   }
 }

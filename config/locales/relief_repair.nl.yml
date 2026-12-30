@@ -139,6 +139,8 @@ nl:
       apart: "%{distance} van elkaar"
     held:
       many: { one: "Eén element", other: "%{count} elementen" }
+      who: "%{name}: %{why}"
+      who_and_others: "%{name} en andere: %{why}"
       let_go: "Loslaten"
       beneath: "Eronder: %{name}"
     ring:
@@ -151,6 +153,8 @@ nl:
       title: "In plaats van « %{name} »"
       title_many: { one: "In plaats van deze plant", other: "In plaats van deze %{count} planten" }
       close: "Laten zoals het is"
+      search: "Zoek een plant"
+      no_match: "Hier is geen plant met die naam."
       none: "Deze plek heeft nog geen andere plant. Voeg er een toe en kom dan hier terug."
     hint:
       mouse: "Sleep om te verplaatsen. Met het bolletje met de pijl op de ring draai je."
@@ -179,5 +183,7 @@ nl:
       crosses_path: "Kruist %{name}: voorzie een doorgang."
       overlaps: "Ligt deels op %{name}."
       in_pond: "%{name}: de plant zou met haar voeten in het water staan."
+      stands_in_pond: "Staat in het water: %{name}."
+      covers: "Het water bedekt %{name}."
       in_building: "%{name}: de plant zou in het gebouw staan."
       on_path: "%{name}: de plant zou op de doorgang staan."

@@ -3,6 +3,7 @@ import { X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { IconButton } from '@/components/ui/IconButton'
+import { Input } from '@/components/ui/Field'
 import { RowButton } from '@/components/ui/RowButton'
 import { t } from '@/lib/i18n'
 import { localeTag } from '@/lib/locale'
@@ -50,10 +51,15 @@ export function Choices({ mapId, hand, features, kinds, repair, nameOf, onPlants
 type Row = { key: string; species: number; variety: number | null; name: string; needs: PlantNeeds }
 const keyOf = (species: number, variety: number | null) => `${species}:${variety ?? ''}`
 
+/** More plants than this, and one searches by name; accents do not matter. */
+const SEARCHED = 6
+const fold = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+
 const LIST = 'pointer-events-auto max-h-64 touch-pan-y overflow-y-auto overscroll-contain'
 
 function Plants({ mapId, hand, features, repair, nameOf, onPlants }: { mapId: number; hand: StrokeHand; features: MapFeature[]; repair: RepairHand; nameOf: (feature: MapFeature | undefined) => string; onPlants: () => void }) {
   const { data } = usePlanting(mapId)
+  const [search, setSearch] = useState('')
   // Read once when it opens: the order must not change under the finger.
   const [strata] = useState(() => hand.land.standing(features[0].properties.id)?.plant.strata ?? null)
   const rows = useMemo(() => {
@@ -76,9 +82,19 @@ function Plants({ mapId, hand, features, repair, nameOf, onPlants }: { mapId: nu
       </div>
     )
   }
+  const asked = fold(search.trim())
+  const found = asked ? rows.filter(({ name }) => fold(name).includes(asked)) : rows
   return (
+    <>
+    {rows.length > SEARCHED && (
+      <Input
+        type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t('relief_repair.swap.search')} aria-label={t('relief_repair.swap.search')}
+        autoComplete="off" className="pointer-events-auto mb-1.5 min-h-12"
+      />
+    )}
+    {!found.length && <p role="status" className="px-1.5 py-2 text-sm leading-snug text-loam-800">{t('relief_repair.swap.no_match')}</p>}
     <ul className={LIST}>
-      {rows.map(({ key, name, species, variety, level }) => (
+      {found.map(({ key, name, species, variety, level }) => (
         <li key={key}>
           <RowButton
             className="min-h-12 items-center! px-2 py-1.5"
@@ -90,12 +106,13 @@ function Plants({ mapId, hand, features, repair, nameOf, onPlants }: { mapId: nu
             <span className={clsx('size-3 shrink-0 rounded-full', DOTS[level])} aria-hidden />
             <span className="min-w-0 flex-1">
               <span className="block truncate text-base font-medium text-loam-900">{name}</span>
-              <span className="block truncate text-sm text-loam-700">{t(`relief.planting.fit.${level}`)}</span>
+              {level !== 'unknown' && <span className="block truncate text-sm text-loam-700">{t(`relief.planting.fit.${level}`)}</span>}
             </span>
           </RowButton>
         </li>
       ))}
     </ul>
+    </>
   )
 }
 

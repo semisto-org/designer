@@ -23,13 +23,14 @@ import { pointerKind, type Role } from '@/relief/stroke/handRules'
 import type { StrokeLand } from '@/relief/stroke/land'
 import { near, thingsOf, type Close, type Sort, type Thing } from '@/relief/stroke/near'
 import { paintCloses } from '@/relief/stroke/neighbours'
-import { levelOf, pathNote, shelterNote, waterNote, worst } from '@/relief/stroke/notes'
+import { aboutOf, levelOf, pathNote, shelterNote, waterNote, worst } from '@/relief/stroke/notes'
 import type { Paper } from '@/relief/stroke/paper'
 import { between, thinned, type PointerKind, type Px } from '@/relief/stroke/recognise'
 import { winterNoon } from '@/relief/stroke/shelterStroke'
 import type { Sight, Spot3 } from '@/relief/stroke/sight'
 import { heldLevel, SwaleStroke } from '@/relief/stroke/swale'
 import { WORKS } from '@/relief/stroke/waterStroke'
+import { fit as fitReasons } from '@/relief/stroke/words'
 import { linesOf } from '@/relief/arrange'
 import type { SunPosition } from '@/relief/sun'
 import type { MapFeature } from '@/types'
@@ -185,8 +186,10 @@ export class RepairHand implements FreeHand {
 
   /** Near what the card stays (px). */
   near(sight: Sight): Px | null {
-    if (this.doing && this.hand) return this.hand.px
+    if (this.doing && this.doing.is !== 'nudge' && this.hand) return this.hand.px
     const { holding } = this
+    // Under the keys nothing is in the way but the thing itself.
+    if (this.doing?.is === 'nudge' && holding) return sight.at(this.laid({ x: holding.pivot.x + this.doing.pose.dx, y: holding.pivot.y + this.doing.pose.dy }))
     return this.ring?.at ?? (holding && sight.at(this.laid(holding.pivot)))
   }
 
@@ -198,12 +201,12 @@ export class RepairHand implements FreeHand {
       return line.length > 1 ? dotted(line, 18, closed) : line
     })
     const { hand, doing, holding } = this
-    if (doing?.is === 'carry' && holding?.act.is === 'moved') {
+    if ((doing?.is === 'carry' || doing?.is === 'nudge') && holding?.act.is === 'moved') {
       // The way it came.
       const { act: { grab, pose } } = holding
       points.push(...dotted([grab, { x: grab.x + pose.dx, y: grab.y + pose.dy }].flatMap((p) => sight.at(this.laid(p)) ?? []), 12))
     }
-    if (hand && doing) {
+    if (hand && doing && doing.is !== 'nudge') {
       // The hand itself lies below and to the right of its tip.
       const [wide, tall] = hand.pointer === 'mouse' ? [24, 24] : hand.pointer === 'pen' ? [190, 220] : [120, 200]
       for (let x = hand.pointer === 'touch' ? -60 : -20; x <= wide; x += 24) for (let y = -44; y <= tall; y += 24) points.push({ x: hand.px.x + x, y: hand.px.y + y })
@@ -788,10 +791,12 @@ export class RepairHand implements FreeHand {
     const year = this.year
     if (this.around?.features !== features || this.around.year !== year) {
       const { toGrid } = gridOf(this.land)
-      const held = this.holding?.ids
-      this.around = { features, year, things: thingsOf(features.filter((one) => !held?.has(one.properties.id)), (one) => linesOf(one.geometry, toGrid), this.land.grown(year), this.page().nameOf) }
+      this.around = { features, year, things: thingsOf(features, (one) => linesOf(one.geometry, toGrid), this.land.grown(year), this.page().nameOf) }
     }
-    return this.around.things
+    // What goes along is no neighbour. Set down, a pond still says which bench it covers, though it would take it along.
+    const { own, ids } = this.holding!
+    const mine = new Set(own.map((item) => item.id))
+    return this.around.things.filter(({ id, sort }) => !ids.has(id) || (!this.doing && sort === 'dry' && !mine.has(id)))
   }
 
   /** What is in hand, as its neighbours meet it. */
@@ -816,13 +821,13 @@ export class RepairHand implements FreeHand {
     this.closes = near(this.moving(), this.things(), { measure }).filter((close) => close.tone !== 'far' || close.metres >= 0.3)
   }
 
-  private fits(items: readonly Item[]): PlantFit[] {
+  private fits(items: readonly Item[]): { item: Item; fit: PlantFit }[] {
     const holding = this.holding!
     const suits = this.land.suits(this.year, holding.ids)
     if (!suits) return []
     const plants = items.filter((item) => item.standing)
     const some = plants.length > 12 ? plants.filter((_, i) => i % Math.ceil(plants.length / 12) === 0) : plants
-    return some.map((item) => suits(holding.place(item.id, item.middle), item.standing!.needs))
+    return some.map((item) => ({ item, fit: suits(holding.place(item.id, item.middle), item.standing!.needs) }))
   }
 
   /** How another plant would do where what is in hand stands: the worst of its spots. */
@@ -877,8 +882,8 @@ export class RepairHand implements FreeHand {
 
   private figures(item: Item, look: Look): Lines {
     if (look.is === 'plant') {
-      const [fit] = this.fits([item])
-      return fit ? fitLines(fit) : { title: '', more: [] }
+      const [one] = this.fits([item])
+      return one ? fitLines(one.fit) : { title: '', more: [] }
     }
     if (look.is === 'water') return named(waterNote(look.shape, this.catchment(look)))
     if (look.is === 'path') return named(pathNote(look.shape, null))
@@ -887,16 +892,22 @@ export class RepairHand implements FreeHand {
       const { title, more } = noteLines(shelterNote({ ...shape, rectangle: { ...(sides ?? { length: 0, width: 0 }) } }), '', 0)
       return { title: sides ? title : '', more }
     }
-    if (look.is === 'area') return { title: surface(look.areaM2), more: [] }
+    if (look.is === 'area') {
+      const plants = look.leaf ? this.land.planted(item.id) : null
+      return { title: plants ? t('relief_stroke.made.plants', { count: count(plants), area: surface(look.areaM2) }) : surface(look.areaM2), more: [] }
+    }
     if (look.is === 'line') return { title: metres(look.lengthM), more: [] }
     return { title: '', more: [] }
   }
 
-  /** A group: how the worst off of its plants does there. */
+  /** A group: how the worst off of its plants does there, by its name. */
   private together(): Lines {
     const fits = this.fits(this.holding!.own)
-    const most = worst(fits)
-    return { title: '', more: fits.length ? fitLines({ level: most.level, about: most.about, partly: most.partly }).more : [] }
+    const { about } = worst(fits.map(({ fit }) => fit))
+    if (!about) return { title: '', more: [] }
+    const names = [...new Set(fits.filter(({ fit }) => aboutOf(fit) === about).map(({ item }) => this.page().nameOf(item.feature)))]
+    const [why] = fitReasons({ about })
+    return { title: '', more: [t(names.length > 1 ? 'relief_repair.held.who_and_others' : 'relief_repair.held.who', { name: names[0], why: why[0].toLowerCase() + why.slice(1) })] }
   }
 
   private turnedTo(alone: Item | null, turn: number): string {
@@ -1026,8 +1037,8 @@ export class RepairHand implements FreeHand {
   private halo(paper: Paper, drawings: Drawings, item: Item, look: Extract<Look, { is: 'plant' }>, whole: boolean) {
     const year = this.year
     if (whole) {
-      const [fit] = this.fits([item])
-      return drawings.halo(paper, look.plant, [look.at], year, { level: () => levelOf(fit ?? null), words: this.host.words })
+      const [one] = this.fits([item])
+      return drawings.halo(paper, look.plant, [look.at], year, { level: () => levelOf(one?.fit ?? null), words: this.host.words })
     }
     const wide = sizeAt(look.plant, Math.max(0, year - look.plant.start))?.spread ?? 1
     paper.ring(drawings.up(ringAround(look.at, Math.max(0.2, wide / 2), 24)), { color: item.own ? LEAF_LIGHT : PAPER, width: 2.4, edge: 2 })

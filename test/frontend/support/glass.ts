@@ -130,7 +130,7 @@ export class Glass {
     this.controls = new OrbitControls(this.camera, canvas as unknown as HTMLElement)
     const land = {
       meta, heights, contours: () => contours, location: [4.9, 50.3], altitude: () => 0, eye: () => eye, hold: (on: boolean) => { this.controls.enabled = !on }, year: () => 0,
-      features: () => features, lift: (ids: ReadonlySet<number> | null) => { this.lifted = ids && [...ids] }, carry() {}, standing: () => null, grown: () => new Map(), suits: () => null, plants: () => [], ghosts() {}, read: async () => {},
+      features: () => features, lift: (ids: ReadonlySet<number> | null) => { this.lifted = ids && [...ids] }, carry() {}, standing: () => null, planted: () => null, grown: () => new Map(), suits: () => null, plants: () => [], ghosts() {}, read: async () => {},
       groundPoint: ({ clientX, clientY }: { clientX: number; clientY: number }) => {
         const at = { x: 50 + (clientX - 400) / 4, y: 50 + (clientY - 300) / 3 }
         const [lng, lat] = lngLat(at)
