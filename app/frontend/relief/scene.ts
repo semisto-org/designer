@@ -523,7 +523,9 @@ export class ReliefScene {
     this.resize()
   }
 
-  private sides(): ReliefScene[] { return this.beside ? [this, this.beside] : [this] }
+  private sides(): ReliefScene[] {
+    return this.beside ? [this, this.beside] : [this]
+  }
 
   /** Someone on foot looks around from either half. */
   private onWalkBeside = (event: PointerEvent) => this.host?.walkPointer?.down(event)

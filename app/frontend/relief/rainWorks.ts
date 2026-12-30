@@ -435,13 +435,18 @@ export type RainComparison = {
   soakedMore: number
 }
 
+/** m³ of this rain in the works: ponds, swales, banks, tanks. */
+export function worksHeld(works: RainWorks, sim: RainSimulation, network: NetworkTotals | null = null): number {
+  const held = works.works.reduce((sum, { id }) => sum + workWater(works, sim, id), 0) - works.stores.reduce((sum, store) => sum + older(store), 0)
+  return Math.max(0, held) + (network?.held ?? 0)
+}
+
 /** The same rain with and without the works, inside `domain`. */
 export function compareRain(works: RainWorks, sim: RainSimulation, base: RainSimulation, domain: ArrayLike<number> | null = null, network: NetworkTotals | null = null): RainComparison {
   const { held: tanks, soaked } = network ?? NO_NETWORK
   const before = rainKept(base, domain)
   const gain = rainKept(sim, domain) + tanks - before
-  const held = works.works.reduce((sum, { id }) => sum + workWater(works, sim, id), 0) - works.stores.reduce((sum, store) => sum + older(store), 0)
-  return { held: Math.max(0, held) + tanks, gain, gainPercent: shareOfBase(gain, before), soakedMore: sim.infiltrated + soaked - base.infiltrated }
+  return { held: worksHeld(works, sim, network), gain, gainPercent: shareOfBase(gain, before), soakedMore: sim.infiltrated + soaked - base.infiltrated }
 }
 
 /** A gain in whole percents of what there was, or null when that was next to nothing: +900 % of a puddle says nothing. */
