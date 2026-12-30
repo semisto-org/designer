@@ -176,9 +176,21 @@ export class Holding {
       const change = edited(item.id, before, { ...before, geometry: this.geometryOf(item), properties })
       // A pipe or a ditch carried by itself joins what it touches there.
       if (change?.to.geometry && item.own && item.feature.geometry.type === 'LineString' && item.kin?.how !== 'tied') readsEnds = true
-      return change ? [change] : []
+      const leader = this.leaderOf(item)
+      return change ? [leader == null ? change : { ...change, with: leader }] : []
     })
     return { changes, readsEnds }
+  }
+
+  /** What is in hand and took this one along: the pond of its reeds, of the ditch tied to it. */
+  leaderOf(item: Item): number | null {
+    let on: number | null = null
+    // The ditch tied to a spillway that rides on the pond follows the pond.
+    for (let one: Item | undefined = item; one && !one.own && one.kin; one = this.items.find(({ id }) => id === on)) {
+      const { kin }: Item = one
+      on = kin!.how === 'rides' ? kin!.on : kin!.first ?? kin!.last
+    }
+    return on
   }
 
   /** Taken away with it: the spillway of a pond, its jetty. */

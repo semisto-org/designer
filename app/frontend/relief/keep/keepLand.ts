@@ -2,6 +2,7 @@
 // server (POST /maps/:id/arrangement), and what the page draws from it.
 
 import { api, ApiError } from '@/lib/api'
+import { t } from '@/lib/i18n'
 import type { MapFeature } from '@/types'
 import { areaOf, PATCH_SHOWN } from '@/relief/stroke/planting.ts'
 import { toGrid, type GridMeta } from '@/relief/grid'
@@ -43,6 +44,7 @@ export function keepLand(land: LandPage, mapId: number, meta: GridMeta, drawn: (
     learnt: (features, removed) => { land.learnt(features, removed); drawn() },
     show: () => { land.show(); drawn() },
     send: (token, ops) => send(mapId, token, ops),
+    several: (count) => t('relief_repair.steps.several', { count }),
   }, land.history, new Shelf(browserBox(), land.userId, mapId))
   const kin: Kin = {
     of: (id) => keeper.originOf(id), drawnAs: (id) => keeper.drawnAs(id),

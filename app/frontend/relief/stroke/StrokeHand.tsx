@@ -23,6 +23,7 @@ import { keepLand } from '@/relief/keep/keepLand'
 import type { Keeper } from '@/relief/keep/keeper'
 import type { LandPage } from '@/relief/keep/land'
 import { elementName } from '@/relief/keep/names'
+import { tellSteps } from '@/relief/keep/tellSteps'
 import { paletteNeeds, palettePlant } from '@/relief/paletteItem'
 import type { PaletteItem } from '@/types/plants'
 import type { MapFeature } from '@/types'
@@ -205,25 +206,14 @@ function HandParts({ ref, hand, keeper, root, mapId, controller, surface, touch,
   const [moving, setMoving] = useState(false)
   const [circles, setCircles] = useState(false)
   const letGo = () => { hand.letGo(); hand.show(null); repair.current?.letGo() }
-  const refused = (error: unknown) => setSaid(error instanceof UndoRefused ? error.message
-    : t('undo.failed', { message: error instanceof ApiError && typeof error.data.message === 'string' ? error.data.message : t('relief_repair.lost') }))
+  const steps = useMemo(() => tellSteps({ keeper, say: setSaid, seen: ({ changes }) => hand.trail((changes ?? []).flatMap((change) => outlinesOf(change, hand))), failed }), [keeper, hand])
   const step = useRef<(direction: 'undo' | 'redo') => void>(() => {})
   step.current = (direction) => {
     if (direction === 'undo' && hand.takeBack()) return
     letGo()
-    const { done, undone } = keeper.get()
-    const next = direction === 'undo' ? done[done.length - 1] : undone[0]
-    if (!next) return setSaid(t(`undo.nothing_to_${direction}`))
-    void keeper.step(direction).then(() => {
-      setSaid(t(direction === 'undo' ? 'undo.undone' : 'undo.redone', { label: next.label }))
-      hand.trail((next.changes ?? []).flatMap((change) => outlinesOf(change, hand)))
-    }, refused)
+    steps.step(direction)
   }
-  /** Straight to a moment of the thread. */
-  const go = (count: number) => {
-    letGo()
-    void keeper.go(count).then((steps) => { if (steps) setSaid(t(count < 0 ? 'relief_repair.steps.back' : 'relief_repair.steps.forward', { count: steps })) }, refused)
-  }
+  const go = (count: number) => { letGo(); steps.go(count) }
   useEffect(() => {
     if (!root || !surface.current) return
     return listenFingerTaps(root, surface.current, (direction) => step.current(direction))
@@ -370,7 +360,7 @@ function HandParts({ ref, hand, keeper, root, mapId, controller, surface, touch,
           onUndo={() => step.current('undo')}
         />
       )}
-      <Settle hand={hand} keeper={keeper} state={kept} elements={elements} nameOf={nameOf} />
+      <Settle hand={hand} keeper={keeper} state={kept} elements={elements} nameOf={nameOf} onSettled={steps.settled} />
       <Suspense fallback={null}>
         <Repair
           ref={repair} mapId={mapId} hand={hand} keeper={keeper} today={today} touch={touch} active={active && !ink} nameOf={nameOf}
@@ -389,6 +379,9 @@ function HandParts({ ref, hand, keeper, root, mapId, controller, surface, touch,
 }
 
 const Repair = lazy(() => import('@/relief/repair/Repair'))
+
+const failed = (error: unknown) => (error instanceof UndoRefused ? error.message
+  : t('undo.failed', { message: error instanceof ApiError && typeof error.data.message === 'string' ? error.data.message : t('relief_repair.lost') }))
 
 /** Where a step had something, and where it has it now: a line in pencil, for a moment. */
 function outlinesOf(change: Change, hand: StrokeHand): Spot[][] {

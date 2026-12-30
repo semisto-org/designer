@@ -8,6 +8,7 @@ import { ContourField } from '../../../app/frontend/relief/contourTrace.ts'
 import { toGrid, toLngLat, type GridMeta } from '../../../app/frontend/relief/grid.ts'
 import type { Spot } from '../../../app/frontend/relief/stroke/drain.ts'
 import type { StrokeLand } from '../../../app/frontend/relief/stroke/land.ts'
+import type { Change } from '../../../app/frontend/map/editor/steps.ts'
 import type { MapFeature } from '../../../app/frontend/types/index.ts'
 
 type Listener = { run: (event: Pointer) => void; capture: boolean }
@@ -115,7 +116,7 @@ export const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve,
 
 export class Glass {
   /** Each gesture saved: its name, and the elements it changed. */
-  readonly did: { label: string; ids: number[] }[] = []
+  readonly did: { label: string; ids: number[]; changes: Change[] }[] = []
   readonly said: string[] = []
   readonly stroke: InstanceType<typeof StrokeHand>
   readonly hand: InstanceType<typeof RepairHand>
@@ -148,7 +149,7 @@ export class Glass {
       nameOf: String, metres: String, today: () => 0, send: () => [],
     })
     this.hand = this.stroke.lend((host) => new RepairHand(host, () => ({
-      nameOf: (one) => `Banc ${one.properties.id}`, do: (label, changes) => { this.did.push({ label, ids: changes.map((one) => one.id) }) }, idOf: (id) => id, fresh: () => -1, today: 0, held: () => {}, said: (text) => { this.said.push(text) },
+      nameOf: (one) => `Banc ${one.properties.id}`, do: (label, changes) => { this.did.push({ label, ids: changes.map((one) => one.id), changes }) }, idOf: (id) => id, fresh: () => -1, today: 0, held: () => {}, said: (text) => { this.said.push(text) },
     }))) as InstanceType<typeof RepairHand>
   }
 

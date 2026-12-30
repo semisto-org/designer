@@ -7,6 +7,7 @@ import { t } from '@/lib/i18n'
 import type { Keeper } from '@/relief/keep/keeper'
 import { capital } from '@/relief/keep/names'
 import { clearOf } from '@/relief/stroke/clear'
+import { askedAt } from '@/relief/stroke/Pinned'
 import type { StrokeHand } from '@/relief/stroke/hand'
 import type { Px } from '@/relief/stroke/recognise'
 import { Warned } from '@/relief/stroke/Warned'
@@ -175,7 +176,7 @@ function Beside({ hand, repair, follows, className, children }: { hand: StrokeHa
       if (!near) return
       const { offsetWidth: w, offsetHeight: h } = node
       const free = hand.clearRoom()
-      const at = clearOf({ w, h }, free, near, repair.clear(sight), follows ? null : was)
+      const at = clearOf({ w, h }, free, near, [...repair.clear(sight), ...askedAt(node)], follows ? null : was)
       // Under way it glides after the hand; its first place is taken at once.
       node.style.transition = was && !hand.calm ? 'transform 170ms cubic-bezier(0.2, 0.8, 0.3, 1)' : ''
       was = at

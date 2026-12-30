@@ -30,7 +30,9 @@ class Arrangement
   class TooMany < StandardError; end
   class Unreadable < StandardError; end
 
-  # `elements`: [{ id:, reason: "changed" | "gone", feature:, by:, own: }]
+  # `elements`: [{ id:, reason: "changed" | "gone", feature:, was:, by:, own: }];
+  # `was` is an element taken away, as the bin still has it: the page no longer
+  # knows it, and the person must see what they would bring back.
   class Conflict < StandardError
     attr_reader :elements
 
@@ -78,7 +80,7 @@ class Arrangement
       changes.each do |change|
         feature = there[change["id"].to_i]
         case change["op"]
-        when "save" then saved << save(feature, change)
+        when "save" then saved << save(feature, change, keys)
         when "create" then saved << (keys[change["key"].to_s] = create(change, keys))
         when "restore" then saved << feature.tap { _1.restore!(by: user) }
         when "trash"
@@ -108,12 +110,12 @@ class Arrangement
       stale = change["lock_version"].present? && feature && feature.lock_version != change["lock_version"].to_i
       return unless gone || stale
 
-      { id: change["id"].to_i, reason: gone ? "gone" : "changed", feature: gone ? nil : feature.as_geojson,
+      { id: change["id"].to_i, reason: gone ? "gone" : "changed", feature: gone ? nil : feature.as_geojson, was: gone ? feature&.as_geojson : nil,
         by: feature&.updated_by&.name, own: feature&.updated_by_id == user.id }
     end
 
-    def save(feature, change)
-      feature.assign_attributes(columns(change).merge(updated_by: user, keep_links: change["keep_links"] == true))
+    def save(feature, change, keys)
+      feature.assign_attributes(named(columns(change), keys).merge(updated_by: user, keep_links: change["keep_links"] == true))
       feature.save!
       feature
     end

@@ -28,7 +28,7 @@ export function Steps({ state, onStep, onGo, quiet, onOpen }: {
   const [open, setOpen] = useState(false)
   const root = useRef<HTMLDivElement>(null)
   const id = useId()
-  const { done, undone, waiting, offline, held } = state
+  const { done, undone, waiting, offline, held, going } = state
 
   useEffect(() => {
     if (!open) return
@@ -56,11 +56,11 @@ export function Steps({ state, onStep, onGo, quiet, onOpen }: {
   return (
     <div ref={root} className="relative flex items-center gap-2">
       <IconButton
-        label={last ? t('relief_repair.steps.undo', { label: last.label }) : t('undo.nothing_to_undo')} disabled={!last} onClick={() => onStep('undo')}
+        label={last ? t('relief_repair.steps.undo', { label: last.label }) : t('relief_repair.steps.nothing_here_undo')} disabled={!last} onClick={() => onStep('undo')}
         className={clsx('size-12!', PAPER, 'disabled:opacity-100! disabled:[&_svg]:opacity-35', quiet && 'opacity-40!')}
       ><Undo2 /></IconButton>
       <IconButton
-        label={next ? t('relief_repair.steps.redo', { label: next.label }) : t('undo.nothing_to_redo')} disabled={!next} onClick={() => onStep('redo')}
+        label={next ? t('relief_repair.steps.redo', { label: next.label }) : t('relief_repair.steps.nothing_here_redo')} disabled={!next} onClick={() => onStep('redo')}
         className={clsx('size-12!', PAPER, 'disabled:opacity-100! disabled:[&_svg]:opacity-35', quiet && 'opacity-40!')}
       ><Redo2 /></IconButton>
       {(last || next) && (
@@ -77,15 +77,15 @@ export function Steps({ state, onStep, onGo, quiet, onOpen }: {
       {open && (
         <div id={id} data-thread role="group" aria-label={t('relief_repair.steps.title')} className="stroke-ink absolute bottom-full left-0 mb-3 w-88 max-w-[calc(100vw-var(--scene-left)-0.75rem)] rounded-2xl bg-paper shadow-[0_10px_30px_rgb(26_26_26/0.24)] ring-1 ring-loam-200">
           <p className="px-4 pt-3 font-serif text-xl font-semibold leading-tight text-loam-900">{t('relief_repair.steps.title')}</p>
-          <p className="px-4 pb-1.5 text-sm text-loam-700">{offline && waiting ? t('relief_repair.waiting.here', { count: waiting }) : t('relief_repair.steps.hint')}</p>
-          <Thread done={done} undone={undone} held={held} offline={offline} onGo={onGo} />
+          <p role="status" className="px-4 pb-1.5 text-sm text-loam-700">{going ? t('relief_repair.steps.going', { count: going }) : offline && waiting ? t('relief_repair.waiting.here', { count: waiting }) : t('relief_repair.steps.hint')}</p>
+          <Thread done={done} undone={undone} held={held} offline={offline} busy={going > 0} onGo={onGo} />
         </div>
       )}
     </div>
   )
 }
 
-function Thread({ done, undone, held, offline, onGo }: Pick<KeeperState, 'done' | 'undone' | 'held' | 'offline'> & { onGo: (count: number) => void }) {
+function Thread({ done, undone, held, offline, busy, onGo }: Pick<KeeperState, 'done' | 'undone' | 'held' | 'offline'> & { /** A jump is on its way: the next one waits. */ busy: boolean; onGo: (count: number) => void }) {
   const [most, setMost] = useState(SHOWN)
   const here = useRef<HTMLLIElement>(null)
   useEffect(() => { here.current?.scrollIntoView({ block: 'nearest' }) }, [done.length])
@@ -97,16 +97,16 @@ function Thread({ done, undone, held, offline, onGo }: Pick<KeeperState, 'done' 
       onScroll={(event) => { const el = event.currentTarget; if (el.scrollTop + el.clientHeight > el.scrollHeight - 80) setMost((m) => (m < done.length ? m + SHOWN : m)) }}
     >
       {later.map((step, i) => ({ step, count: i + 1 })).reverse().map(({ step, count }) => (
-        <li key={step.token}><Line step={step} after waits={false} onClick={() => onGo(count)} /></li>
+        <li key={step.token}><Line step={step} after waits={false} busy={busy} onClick={() => onGo(count)} /></li>
       ))}
       <li ref={here} className="flex items-center gap-2 px-2 py-1 font-hand text-xl font-semibold leading-7 text-prune-700" aria-current="step">
         <span className="size-2.5 rounded-full bg-prune-600" aria-hidden />{t('relief_repair.steps.now')}
       </li>
       {done.slice(-most).map((step, i, list) => ({ step, count: list.length - 1 - i })).reverse().map(({ step, count }) => (
-        <li key={step.token}><Line step={step} waits={waits(step)} now={count === 0} onClick={() => onGo(-count)} /></li>
+        <li key={step.token}><Line step={step} waits={waits(step)} busy={busy} now={count === 0} onClick={() => onGo(-count)} /></li>
       ))}
       {done.length <= most && (
-        <li><RowButton className="min-h-12 items-center! px-2 text-sm text-loam-700" onClick={() => onGo(-done.length)}>
+        <li><RowButton className="min-h-12 items-center! px-2 text-sm text-loam-700" disabled={busy} onClick={() => onGo(-done.length)}>
           <span className="ml-px size-2 rounded-full ring-1 ring-loam-400" aria-hidden />{t('relief_repair.steps.start')}
         </RowButton></li>
       )}
@@ -114,9 +114,9 @@ function Thread({ done, undone, held, offline, onGo }: Pick<KeeperState, 'done' 
   )
 }
 
-function Line({ step, after, now, waits, onClick }: { step: UndoEntry; after?: boolean; now?: boolean; waits: boolean; onClick: () => void }) {
+function Line({ step, after, now, waits, busy, onClick }: { step: UndoEntry; after?: boolean; now?: boolean; waits: boolean; busy: boolean; onClick: () => void }) {
   return (
-    <RowButton className="min-h-12 items-center! px-2 py-1" onClick={onClick} aria-current={now ? 'true' : undefined}>
+    <RowButton className="min-h-12 items-center! px-2 py-1" disabled={busy} onClick={onClick} aria-current={now ? 'true' : undefined}>
       <span className={clsx('ml-px size-2 shrink-0 rounded-full', after ? 'ring-1 ring-loam-400' : 'bg-loam-400')} aria-hidden />
       <span className={clsx('min-w-0 flex-1 text-sm leading-snug', after ? 'text-loam-600' : 'text-loam-900')}>{quoted(capital(step.label))}</span>
       {waits && <Hourglass className="size-4 shrink-0 text-humus-700" aria-label={t('relief_repair.waiting.mark')} />}

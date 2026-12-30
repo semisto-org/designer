@@ -7,7 +7,7 @@
 // goes on. Pure, tested in test/frontend/relief.
 
 import type { MapFeature } from '@/types'
-import { edited, featureOf, laid, patchOf, renamed, same, stateOf, type Change, type ElementState } from '../../map/editor/steps.ts'
+import { edited, featureOf, laid, met, patchOf, renamed, same, stateOf, type Change, type ElementState, type Strays } from '../../map/editor/steps.ts'
 
 export type Done = 'do' | 'undo' | 'redo'
 
@@ -22,10 +22,15 @@ export type Clash = {
   own: boolean
 }
 
+/** What came of a gesture: on the map, kept until the network is back, waiting for the person's answer, refused, or never sent. */
+export type Came = 'done' | 'waits' | 'asked' | 'refused' | 'dropped'
+
 export type Parcel = {
   token: string
   /** The step of the history it does, takes back or does again. */
   of: string
+  /** Several of them at once, a jump through the history: the first to be done, first. */
+  through?: string[]
   done: Done
   label: string
   at: number
@@ -55,7 +60,8 @@ export type Op =
 
 export type Answer =
   | { is: 'done'; features: MapFeature[]; removed: number[]; keys: Record<string, number> }
-  | { is: 'conflict'; conflicts: Array<{ id: number; reason: 'changed' | 'gone'; feature: MapFeature | null; by: string | null; own: boolean }> }
+  /** `was`: what someone took away, as it was then. */
+  | { is: 'conflict'; conflicts: Array<{ id: number; reason: 'changed' | 'gone'; feature: MapFeature | null; was?: MapFeature | null; by: string | null; own: boolean }> }
   | { is: 'refused'; message: string }
   /** No network, a server that restarts, a session to open again: it will go later. */
   | { is: 'lost' }
@@ -73,10 +79,10 @@ export type OutboxHost = {
   forget: (token: string) => void
   /** What shows changed: these elements. */
   shown: (ids: number[]) => void
-  /** The server has it: what it really changed, and the numbers its new elements were given. */
-  settled: (parcel: Parcel, changes: Change[], ids: ReadonlyMap<number, number>) => void
-  /** The person kept someone else's work, or gave up a gesture the server refuses. */
-  given: (parcel: Parcel, ids: number[] | null) => void
+  /** The server has it: what it really changed, the numbers its new elements were given, and what each element is now. */
+  settled: (parcel: Parcel, changes: Change[], ids: ReadonlyMap<number, number>, now: ReadonlyMap<number, ElementState>) => void
+  /** The person kept someone else's work (`dropped`: what the gesture leaves alone), or gave up a gesture the server refuses (null). */
+  given: (parcel: Parcel, dropped: Change[] | null) => void
 }
 
 const RETRY_MS = [2000, 4000, 8000, 15_000, 30_000]
@@ -84,6 +90,10 @@ const RETRY_MS = [2000, 4000, 8000, 15_000, 30_000]
 const REBASES = 6
 
 const idsOf = (parcel: Parcel) => parcel.changes.map((change) => change.id)
+/** The steps of the history a parcel speaks of. */
+export const stepsOf = ({ of, through }: Pick<Parcel, 'of' | 'through'>): readonly string[] => through ?? [of]
+/** An element and what only followed it in this gesture. */
+const withFollowers = (parcel: Parcel, id: number) => new Set([id, ...parcel.changes.flatMap((change) => (change.with === id ? [change.id] : []))])
 
 export class Outbox {
   parcels: Parcel[] = []
@@ -95,6 +105,7 @@ export class Outbox {
   private closed = false
   /** Each element as this person's last gesture left it on the server. */
   private readonly left = new Map<number, ElementState>()
+  private readonly awaited = new Map<string, Array<(came: Came) => void>>()
 
   constructor(host: OutboxHost, kept: Parcel[] = []) {
     this.host = host
@@ -118,13 +129,35 @@ export class Outbox {
     void this.pump()
   }
 
-  /** A step taken back before it was ever sent: nothing to send at all. True when it was so. */
-  withdraw(of: string, done: Done[]): boolean {
-    const parcel = this.parcels.filter((one) => one.of === of).pop()
-    if (!parcel || !done.includes(parcel.done) || parcel.state !== 'waiting' || parcel.tries > 0) return false
+  /**
+   * Steps taken back before the map had them: never sent, or waiting for an
+   * answer (a gesture is done whole or not at all). Says what the last parcel
+   * that did just that was waiting for; null when there is none.
+   */
+  withdraw(steps: readonly string[], done: Done[]): 'waiting' | 'asked' | 'refused' | null {
+    const parcel = this.parcels.filter((one) => stepsOf(one).some((step) => steps.includes(step))).pop()
+    if (!parcel || !done.includes(parcel.done) || parcel.state === 'sending' || (parcel.state === 'waiting' && parcel.tries > 0)) return null
+    const own = stepsOf(parcel)
+    if (own.length !== steps.length || !own.every((step) => steps.includes(step))) return null
+    const { state } = parcel
     this.out(parcel)
     this.host.shown(idsOf(parcel))
-    return true
+    void this.pump()
+    return state
+  }
+
+  /** What becomes of a gesture, as soon as it is known. */
+  came(token: string): Promise<Came> {
+    const parcel = this.parcels.find((one) => one.token === token)
+    if (!parcel) return Promise.resolve('done')
+    if (parcel.state === 'asked' || parcel.state === 'refused') return Promise.resolve(parcel.state)
+    if (!this.running) return Promise.resolve(this.stalled ? 'waits' : 'asked')
+    return new Promise((resolve) => this.awaited.set(token, [...(this.awaited.get(token) ?? []), resolve]))
+  }
+
+  private tell(token: string, came: Came) {
+    this.awaited.get(token)?.forEach((resolve) => resolve(came))
+    this.awaited.delete(token)
   }
 
   // ---- What shows ------------------------------------------------------------------
@@ -134,7 +167,7 @@ export class Outbox {
     if (!this.parcels.length) return list as MapFeature[]
     const byId = new Map(list.map((feature) => [feature.properties.id, feature]))
     for (const parcel of this.parcels) {
-      const asked = new Set(parcel.clashes.map((clash) => clash.id))
+      const asked = new Set(parcel.clashes.flatMap((clash) => [...withFollowers(parcel, clash.id)]))
       for (const change of parcel.changes) {
         // Theirs shows until the person has chosen.
         if (asked.has(change.id)) continue
@@ -151,11 +184,12 @@ export class Outbox {
   holds(id: number): boolean { return this.parcels.some((parcel) => idsOf(parcel).includes(id)) }
 
   private wholeOf(changes: readonly Change[]): Record<number, ElementState> {
-    const shown = new Map(this.overlayOf(changes.map((change) => change.id)).map((feature) => [feature.properties.id, feature]))
+    const shown = new Map(this.overlayOf(changes.map((change) => change.id)).map((feature) => [feature.properties.id, stateOf(feature)]))
     const whole: Record<number, ElementState> = {}
     for (const change of changes) {
+      if (change.is === 'made') shown.set(change.id, change.state)
       const now = shown.get(change.id)
-      if (change.is === 'edited' && now) whole[change.id] = laid(stateOf(now), change, true).state
+      if (change.is === 'edited' && now) whole[change.id] = laid(now, change, true).state
     }
     return whole
   }
@@ -210,7 +244,10 @@ export class Outbox {
         this.stalls = 0
         this.arrive(parcel, answer.features, answer.removed, answer.keys)
       } else if (answer.is === 'conflict') {
-        for (const { id, by, own } of answer.conflicts) parcel.who[id] = { by, own }
+        for (const { id, by, own, reason, was } of answer.conflicts) {
+          parcel.who[id] = { by, own }
+          if (reason === 'gone') this.recall(parcel, id, was ? stateOf(was) : this.left.get(id))
+        }
         this.forGood(parcel, answer.conflicts.flatMap((c) => (c.reason === 'gone' ? [c.id] : [])))
         this.host.learnt(answer.conflicts.flatMap((c) => c.feature ?? []), answer.conflicts.filter((c) => !c.feature).map((c) => c.id))
         // Something else changed on it: the gesture is laid on what is there now, and goes.
@@ -227,6 +264,8 @@ export class Outbox {
       }
     }
     this.running = false
+    // What could not go: the network is away, or a question about the same elements comes first.
+    for (const { token, state } of this.parcels) this.tell(token, state === 'asked' || state === 'refused' ? state : this.stalled ? 'waits' : 'asked')
     this.host.shown([])
     for (const resolve of this.idle.splice(0)) resolve()
   }
@@ -241,11 +280,23 @@ export class Outbox {
     })
   }
 
+  /** The page no longer shows an element someone took away: what the gesture would make of it is read from what it was then. */
+  private recall(parcel: Parcel, id: number, was: ElementState | undefined) {
+    if (!was || parcel.changes.some((change) => change.id === id && change.is !== 'edited')) return
+    for (const change of parcel.changes) if (change.id === id && change.is === 'edited') parcel.whole[id] = laid(was, change, true).state
+  }
+
   /** What the bin no longer has either cannot be brought back: it is made anew, as it was. */
   private forGood(parcel: Parcel, gone: readonly number[]) {
-    parcel.changes = parcel.changes.map((change) => {
-      if (!gone.includes(change.id) || change.is === 'taken' || (change.is === 'edited' && !parcel.mine.includes(change.id))) return change
-      return { is: 'made', id: this.host.fresh(), state: ownCopy(change.is === 'made' ? change.state : parcel.whole[change.id]) }
+    const anew = new Set<number>()
+    parcel.changes = parcel.changes.flatMap((change): Change[] => {
+      const { id } = change
+      if (!gone.includes(id) || change.is === 'taken' || (change.is === 'edited' && !parcel.mine.includes(id) && !anew.has(id))) return [change]
+      if (anew.has(id)) return []
+      const state = parcel.whole[id] ?? (change.is === 'made' ? change.state : null)
+      if (!state) return [change]
+      anew.add(id)
+      return [{ is: 'made', id: this.host.fresh(), state: ownCopy(state) }]
     })
   }
 
@@ -270,13 +321,15 @@ export class Outbox {
     const ops: Op[] = []
     const clashes: Clash[] = []
     const keep_links = !parcel.readsEnds
+    /** Brought back from the bin by this very gesture. */
+    const back = new Map<number, ElementState>()
     for (const change of parcel.changes) {
       const { id } = change
       const mine = parcel.mine.includes(id)
       const now = this.host.known(id)
       const clash = (reason: Clash['reason'], keys: string[] = []) => clashes.push({ id, reason, keys, ...(parcel.who[id] ?? { by: null, own: false }) })
       if (change.is === 'made') {
-        if (id > 0) { if (!now) ops.push({ op: 'restore', id }) } else {
+        if (id > 0) { if (!now) { ops.push({ op: 'restore', id }); back.set(id, change.state) } } else {
           ops.push({
             op: 'create', key: String(id), feature: change.state, keep_links,
             ...(change.making?.copyOf != null ? { copy_of: change.making.copyOf } : {}), ...(change.making?.items ? { items: change.making.items } : {}),
@@ -287,7 +340,12 @@ export class Outbox {
       if (!now) {
         // Already taken away: nothing left to do.
         if (change.is === 'taken') continue
-        if (mine) {
+        const restored = back.get(id)
+        if (restored) {
+          ops.push({ op: 'save', id, feature: patchOf(restored, laid(restored, change, true).state), keep_links })
+          continue
+        }
+        if (mine && parcel.whole[id]) {
           ops.push({ op: 'restore', id }, { op: 'save', id, feature: parcel.whole[id], keep_links: true })
           continue
         }
@@ -315,7 +373,10 @@ export class Outbox {
         ops.push({ op: 'save', id, lock_version: lockVersion, feature: patchOf(state, laying.state), keep_links })
       }
     }
-    return { ops, clashes }
+    // What only followed another goes with the answer given for that one.
+    const asked = new Set(clashes.map((clash) => clash.id))
+    const led = new Set(parcel.changes.flatMap((change) => (change.with != null && asked.has(change.with) ? [change.id] : [])))
+    return { ops, clashes: clashes.filter((clash) => !led.has(clash.id)) }
   }
 
   private arrive(parcel: Parcel, features: MapFeature[], removed: number[], keys: Record<string, number>) {
@@ -329,13 +390,15 @@ export class Outbox {
       if (!after) return change
       if (change.is === 'made') return { ...change, state: stateOf(after) }
       const before = parcel.left?.[change.id]
-      return (change.is === 'edited' && before && edited(change.id, before.state, stateOf(after))) || change
+      const own = change.is === 'edited' && before ? edited(change.id, before.state, stateOf(after)) : null
+      return own ? { ...change, ...own } : change
     })
     this.parcels = this.parcels.filter((other) => other !== parcel)
     this.host.forget(parcel.token)
     if (ids.size) this.rename(ids)
-    this.host.settled(parcel, changes, ids)
+    this.host.settled(parcel, changes, ids, new Map([...given].map(([id, feature]) => [id, stateOf(feature)])))
     this.host.learnt(features, removed)
+    this.tell(parcel.token, 'done')
   }
 
   private rename(ids: ReadonlyMap<number, number>) {
@@ -358,24 +421,38 @@ export class Outbox {
 
   /**
    * `mine`: the gesture goes over what someone else did. `theirs`: their work
-   * stays, the gesture leaves this element alone. `both`: theirs stays, and
-   * the person's own version stands beside it as an element of its own (`as`).
+   * stays, the gesture leaves this element alone. What only followed it in the
+   * gesture goes the same way: a bench does not go back to a pond that stays.
    */
-  settle(token: string, id: number, choice: 'mine' | 'theirs' | 'both', as?: number) {
+  settle(token: string, id: number, choice: 'mine' | 'theirs') {
     const parcel = this.parcels.find((p) => p.token === token)
     if (!parcel) return
-    if (choice === 'mine') parcel.mine.push(id)
+    const all = withFollowers(parcel, id)
+    if (choice === 'mine') parcel.mine.push(...all)
     else {
-      const state = parcel.whole[id]
-      parcel.changes = parcel.changes.flatMap((change): Change[] => (change.id !== id ? [change] : choice === 'both' && state && as != null ? [{ is: 'made', id: as, state: ownCopy(state) }] : []))
-      if (choice === 'theirs') this.host.given(parcel, [id])
+      const dropped = parcel.changes.filter((change) => all.has(change.id))
+      parcel.changes = parcel.changes.filter((change) => !all.has(change.id))
+      this.host.given(parcel, dropped)
+      this.bridge(parcel, dropped)
     }
-    parcel.clashes = parcel.clashes.filter((clash) => clash.id !== id)
+    parcel.clashes = parcel.clashes.filter((clash) => !all.has(clash.id))
     parcel.state = parcel.clashes.length ? 'asked' : 'waiting'
     if (!parcel.changes.length) this.out(parcel)
     else this.host.keep(parcel)
-    this.host.shown([id, ...(as != null ? [as] : [])])
+    this.host.shown([...all])
     void this.pump()
+  }
+
+  /** The gestures made after one that is given up started from what it had done: they start from what stood before it. */
+  private bridge(after: Parcel, dropped: readonly Change[]) {
+    for (const change of dropped) {
+      if (change.is !== 'edited') continue
+      const strays: Strays = new Map(Object.entries(change.to).map(([key, asked]) => [key, { asked, came: change.from[key] ?? [] }]))
+      const later = this.parcels.slice(this.parcels.indexOf(after) + 1).find((parcel) => idsOf(parcel).includes(change.id))
+      if (!later) continue
+      later.changes = later.changes.map((one) => (one.id === change.id ? met(one, 'from', strays) : one))
+      this.host.keep(later)
+    }
   }
 
   /** What the server refused: tried again as it is, or given up with all that was made on top of it. */
@@ -399,8 +476,9 @@ export class Outbox {
       const kept = other.changes.filter((change) => !lost.has(change.id))
       if (kept.length === other.changes.length) continue
       idsOf(other).forEach((id) => touched.add(id))
+      const dropped = other.changes.filter((change) => lost.has(change.id))
       other.changes = kept
-      this.host.given(other, [...lost])
+      this.host.given(other, dropped)
       if (kept.length) this.host.keep(other)
       else this.out(other)
     }
@@ -411,11 +489,12 @@ export class Outbox {
   private out(parcel: Parcel) {
     this.parcels = this.parcels.filter((other) => other !== parcel)
     this.host.forget(parcel.token)
+    this.tell(parcel.token, 'dropped')
   }
 }
 
 /** The person's version beside someone else's: another element, its number is given by the server. */
-function ownCopy(state: ElementState): ElementState {
+export function ownCopy(state: ElementState): ElementState {
   const { number: _number, ...properties } = state.properties
   return { ...state, properties }
 }

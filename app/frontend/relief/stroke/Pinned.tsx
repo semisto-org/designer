@@ -5,15 +5,30 @@ import type { Px } from './recognise.ts'
 import type { Sides, StrokeHand } from './hand.ts'
 import { GODET_ID, lengthOf } from './room.ts'
 
+const ASKS = 'data-asks'
+
+/** What a card leaves to the one that waits for an answer: points all over it, in the frame of `node`. */
+export function askedAt(node: HTMLElement): Px[] {
+  const root = node.offsetParent
+  const card = root?.querySelector(`[${ASKS}]`)?.getBoundingClientRect()
+  if (!root || !card) return []
+  const { left, top } = root.getBoundingClientRect()
+  const points: Px[] = []
+  for (let x = card.left; x <= card.right; x += 24) for (let y = card.top; y <= card.bottom; y += 24) points.push({ x: x - left, y: y - top })
+  return points
+}
+
 /** Something of the page that hangs from a spot of the land, on the side with room. */
 export function Pinned({ hand, at, along, gap = 22, className, alert, onRest, children }: {
   hand: StrokeHand
-  at: Sides
+  /** Null: nowhere on the land, only an `alert` still shows. */
+  at: Sides | null
   /** All along what it speaks of: it stands beside it, never on it. */
   along?: Sides['left'][]
   /** How far it hangs from the spot (px). */
   gap?: number
   className?: string
+  /** It waits for an answer: always in sight, clear of what it speaks of, and what else hangs from the land makes room for it. */
   alert?: boolean
   onRest?: (on: boolean) => void
   children: ReactNode
@@ -26,6 +41,17 @@ export function Pinned({ hand, at, along, gap = 22, className, alert, onRest, ch
     let was: Px | null = null
     return hand.pin(node, (sight) => {
       const { offsetWidth: w, offsetHeight: h } = node
+      if (alert) {
+        const room = hand.clearRoom()
+        const near = (at && (sight.at(at.right) ?? sight.at(at.left))) ?? { x: (room.left + room.right) / 2, y: room.top + 60 }
+        const now = clearOf({ w, h }, room, near, along?.flatMap((p) => sight.at(p) ?? []) ?? [], was)
+        const moved = !was || was.x !== now.x || was.y !== now.y
+        was = now
+        node.style.transform = `translate3d(${Math.round(now.x)}px, ${Math.round(now.y)}px, 0)`
+        if (moved) hand.redraw()
+        return
+      }
+      if (!at) return
       if (along && along.length > 1) {
         const line = dotted(along.flatMap((p) => sight.at(p) ?? []), 16)
         const near = sight.at(at.right) ?? sight.at(at.left)
@@ -51,10 +77,10 @@ export function Pinned({ hand, at, along, gap = 22, className, alert, onRest, ch
       const y = Math.max(12, Math.min(sight.height - h - Math.max(150, under), px.y + 14))
       node.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`
     })
-  }, [hand, at, along, gap])
+  }, [hand, at, along, gap, alert])
   return (
     <div
-      ref={el} role={alert ? 'alert' : undefined} className={clsx('stroke-keeps absolute left-0 top-0 z-20', className)}
+      ref={el} role={alert ? 'alert' : undefined} {...(alert ? { [ASKS]: '' } : {})} className={clsx('stroke-keeps absolute left-0 top-0 z-20', className)}
       onPointerEnter={() => onRest?.(true)} onPointerLeave={() => onRest?.(false)} onFocus={() => onRest?.(true)} onBlur={() => onRest?.(false)}
     >
       {children}

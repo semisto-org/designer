@@ -31,10 +31,12 @@ export type PatchPlant = { species_id: number; variety_id: number | null; densit
 /** How a new element is made, besides what it is: the composition of the patch copied, or its own. */
 export type Making = { copyOf?: number; items?: PatchPlant[] }
 
+/** `with`: it only followed that one (the reeds of a pond, the end of its ditch): what becomes of the one becomes of the other. */
+type Led = { id: number; with?: number }
 export type Change =
-  | { is: 'edited'; id: number; from: Values; to: Values }
-  | { is: 'made'; id: number; state: ElementState; making?: Making }
-  | { is: 'taken'; id: number; state: ElementState }
+  | Led & { is: 'edited'; from: Values; to: Values }
+  | Led & { is: 'made'; state: ElementState; making?: Making }
+  | Led & { is: 'taken'; state: ElementState }
 
 const COLUMNS = ['layer', 'kind', 'name', 'notes', 'status', 'variant_id'] as const
 /** What the server merges into the properties it gives (MapFeature#as_geojson). */
@@ -123,33 +125,65 @@ export function patchOf(before: ElementState, after: ElementState): Partial<Elem
   return Object.fromEntries(Object.entries(after).filter(([key, value]) => !same(value, before[key as keyof ElementState])))
 }
 
-/** One change per element: a group that touched one twice says where it started and where it ended. */
+/**
+ * Several gestures as one: where each element started and where it ended. What
+ * comes back to where it was is left out. An element brought back from the bin
+ * and then changed keeps its two changes: the server does one, then the other.
+ */
 export function folded(changes: readonly Change[]): Change[] {
-  const byId = new Map<number, Change>()
-  const out: Change[] = []
+  const byId = new Map<number, Change[]>()
   for (const change of changes) {
-    const before = byId.get(change.id)
-    if (before?.is === 'edited' && change.is === 'edited') {
-      for (const [key, to] of Object.entries(change.to)) {
-        before.from[key] ??= change.from[key]
-        before.to[key] = to
-      }
-      continue
-    }
-    if (before?.is === 'made' && change.is === 'edited') {
-      before.state = laid(before.state, change, true).state
-      continue
-    }
-    const own = change.is === 'edited' ? { ...change, from: { ...change.from }, to: { ...change.to } } : { ...change }
-    byId.set(change.id, own)
-    out.push(own)
+    const was = byId.get(change.id) ?? []
+    const last = was.pop()
+    byId.set(change.id, last ? [...was, ...joined(last, change)] : [change])
+    // Brought back, changed, taken away again: it never left the bin.
+    const [first, second] = byId.get(change.id)!
+    if (first?.is === 'made' && second?.is === 'taken') byId.set(change.id, [])
   }
-  return out
+  return [...byId.values()].flat()
+}
+
+function joined(a: Change, b: Change): Change[] {
+  // Followed the same one all along, or no one.
+  const led = a.with === b.with && a.with != null ? { with: a.with } : {}
+  if (a.is === 'edited' && b.is === 'edited') {
+    const [from, to]: [Values, Values] = [{ ...b.from, ...a.from }, { ...a.to, ...b.to }]
+    for (const key of Object.keys(to)) if (alike(from[key], to[key])) { delete from[key]; delete to[key] }
+    return Object.keys(to).length ? [{ is: 'edited', id: a.id, from, to, ...led }] : []
+  }
+  if (a.is === 'made' && b.is === 'edited') return a.id < 0 ? [{ ...a, state: laid(a.state, b, true).state }] : [a, b]
+  if (a.is === 'made' && b.is === 'taken') return []
+  if (a.is === 'edited' && b.is === 'taken') return [{ ...b, state: laid(b.state, { from: a.to, to: a.from }, true).state }]
+  if (a.is === 'taken' && b.is === 'made') { const change = edited(a.id, a.state, b.state); return change ? [{ ...change, ...led }] : [] }
+  return [a, b]
+}
+
+/** What was asked of an element, and what the map made of it, where the two differ: value by value. */
+export type Strays = Map<string, { asked: [] | [unknown]; came: [] | [unknown] }>
+export function straysOf(asked: readonly Change[], came: ElementState): Strays {
+  const wanted: Values = {}
+  for (const change of asked) Object.assign(wanted, change.is === 'edited' ? change.to : change.is === 'made' ? Object.fromEntries([...flat(change.state)].map(([key, value]) => [key, [value]])) : {})
+  const is = flat(came)
+  return new Map(Object.entries(wanted).flatMap(([key, value]) => (alike(value, valueOf(is, key)) ? [] : [[key, { asked: value, came: valueOf(is, key) }] as const])))
+}
+
+/** A change that starts (`from`) or ends (`to`) at what was asked does so at what came of it. */
+export function met(change: Change, side: 'from' | 'to', strays: Strays): Change {
+  if (change.is === 'edited') {
+    const values = { ...change[side] }
+    for (const [key, { asked, came }] of strays) if (key in values && alike(values[key], asked)) values[key] = came
+    return { ...change, [side]: values }
+  }
+  if ((change.is === 'made') !== (side === 'to')) return change
+  const own = flat(change.state)
+  const to = Object.fromEntries([...strays].flatMap(([key, { asked, came }]) => (alike(valueOf(own, key), asked) ? [[key, came]] : [])))
+  return { ...change, state: laid(change.state, { from: {}, to }, true).state }
 }
 
 /** An element that had a number of its own until the server gave it one: the steps kept follow. */
 export function renamed(change: Change, ids: ReadonlyMap<number, number>): Change {
   const id = ids.get(change.id) ?? change.id
+  if (change.with != null && ids.has(change.with)) change = { ...change, with: ids.get(change.with) }
   if (change.is === 'edited') return { ...change, id, from: renamedValues(change.from, ids), to: renamedValues(change.to, ids) }
   const state = { ...change.state, properties: Object.fromEntries(Object.entries(change.state.properties).map(([key, value]) => [key, renamedValue(key, value, ids)])) }
   if (change.is === 'made' && change.making?.copyOf != null) return { ...change, id, state, making: { ...change.making, copyOf: ids.get(change.making.copyOf) ?? change.making.copyOf } }

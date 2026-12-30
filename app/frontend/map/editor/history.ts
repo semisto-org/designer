@@ -28,6 +28,8 @@ export type HistoryOptions = {
   limit?: number
   /** Does the steps that say what they changed, instead of their own `undo` and `redo` (relief/keep). */
   replay?: (entry: UndoEntry, direction: Direction) => Promise<void>
+  /** Does several of them at once, in the order given: a jump through the history is one gesture. */
+  replayAll?: (entries: UndoEntry[], direction: Direction) => Promise<void>
   /** The list changed. */
   onChange?: () => void
 }
@@ -63,12 +65,14 @@ export class UndoHistory {
 
   private readonly limit: number
   replay: HistoryOptions['replay']
+  replayAll: HistoryOptions['replayAll']
   onChange: HistoryOptions['onChange']
 
   constructor(options: number | HistoryOptions = {}) {
-    const { limit = 100, replay, onChange } = typeof options === 'number' ? { limit: options } : options
+    const { limit = 100, replay, replayAll, onChange } = typeof options === 'number' ? { limit: options } : options
     this.limit = limit
     this.replay = replay
+    this.replayAll = replayAll
     this.onChange = onChange
   }
 
@@ -140,8 +144,35 @@ export class UndoHistory {
   /** Several steps at once, back (a negative count) or forward: as far as they go. Says how many were done. */
   async go(count: number): Promise<number> {
     let steps = 0
-    while (steps < Math.abs(count) && (await (count < 0 ? this.undo() : this.redo()))) steps++
+    while (steps < Math.abs(count)) {
+      const [from, to, direction] = count < 0 ? [this.done, this.undone, 'undo' as const] : [this.undone, this.done, 'redo' as const]
+      const together = this.replayAll ? this.telling(from, Math.abs(count) - steps) : 0
+      const done = together > 1 ? await this.several(from, to, direction, together) : Number(!!(await this.step(from, to, direction)))
+      if (!done) break
+      steps += done
+    }
     return steps
+  }
+
+  /** How many of the next steps, up to `most`, say what they changed. */
+  private telling(from: UndoEntry[], most: number): number {
+    let n = 0
+    while (n < most && from[from.length - 1 - n]?.changes) n++
+    return n
+  }
+
+  private async several(from: UndoEntry[], to: UndoEntry[], direction: Direction, count: number): Promise<number> {
+    if (this.running_) return 0
+    const entries = from.splice(-count).reverse()
+    this.running_ = true
+    try {
+      to.push(...entries)
+      await this.replayAll!(entries, direction)
+      return entries.length
+    } finally {
+      this.running_ = false
+      this.onChange?.()
+    }
   }
 
   clear() {
@@ -166,6 +197,19 @@ export class UndoHistory {
     this.done = [...done.map(entry), ...this.done]
     if (this.done.length === done.length) this.undone = undone.map(entry)
     this.onChange?.()
+  }
+
+  /**
+   * Undoing or doing these again did not happen after all: they go back where
+   * they were, unless something was done since. Says whether they did.
+   */
+  returned(tokens: readonly string[], direction: Direction): boolean {
+    const [from, to] = direction === 'undo' ? [this.undone, this.done] : [this.done, this.undone]
+    const last = from.slice(-tokens.length)
+    if (last.length !== tokens.length || !last.every(({ token }) => tokens.includes(token!))) return false
+    to.push(...from.splice(-tokens.length).reverse())
+    this.onChange?.()
+    return true
   }
 
   /** Each step's changes rewritten (an element got its number, or its last values): null leaves the step out. */

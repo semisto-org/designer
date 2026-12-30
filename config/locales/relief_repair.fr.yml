@@ -14,12 +14,32 @@ fr:
       redo: "Rétablir : %{label}"
       now: "Tu es ici"
       start: "Avant tout ça"
+      nothing_here_undo: "Rien à annuler ici"
+      nothing_here_redo: "Rien à rétablir ici"
+      nothing_to_undo: "Rien à annuler ici : on n'annule que les gestes faits sur cet appareil."
+      nothing_to_redo: "Rien à rétablir ici."
+      undoing: "J'annule : %{label}…"
+      redoing: "Je rétablis : %{label}…"
+      undone_here: "Annulé ici : %{label}. Ce sera enregistré dès que le réseau revient."
+      redone_here: "Rétabli ici : %{label}. Ce sera enregistré dès que le réseau revient."
+      called_off: "Rien n'a changé sur la carte."
+      several: { one: "un geste", other: "%{count} gestes" }
+      except: "%{label}, sauf « %{name} »"
+      going: { one: "Un geste est en route, un instant…", other: "%{count} gestes sont en route, un instant…" }
       back:
         one: "Un pas en arrière."
         other: "%{count} pas en arrière."
       forward:
         one: "Un pas en avant."
         other: "%{count} pas en avant."
+      back_here:
+        one: "Un pas en arrière, ici. Ce sera enregistré dès que le réseau revient."
+        other: "%{count} pas en arrière, ici. Ce sera enregistré dès que le réseau revient."
+      forward_here:
+        one: "Un pas en avant, ici. Ce sera enregistré dès que le réseau revient."
+        other: "%{count} pas en avant, ici. Ce sera enregistré dès que le réseau revient."
+      going_back: { one: "Un pas en arrière, en route…", other: "%{count} pas en arrière, en route…" }
+      going_forward: { one: "Un pas en avant, en route…", other: "%{count} pas en avant, en route…" }
     waiting:
       mark: "En attente du réseau"
       short: "En attente du réseau"
@@ -36,24 +56,45 @@ fr:
         other: "%{count} gestes ne sont pas encore enregistrés. Ils restent sur cet appareil et partiront quand tu rouvriras ce lieu en 3D."
     clash:
       someone: "Quelqu'un"
-      you: "Toi, ailleurs,"
       changed: "« %{name} » a changé entre-temps"
       gone: "« %{name} » n'est plus là"
-      gone_by: "%{who} l'a retiré de la carte."
-      about:
+      by:
+        gone: "%{who} l'a enlevé."
         place: "%{who} a changé sa place ou sa forme."
         name: "%{who} a changé son nom."
         species: "%{who} a choisi une autre espèce."
         sheet: "%{who} a changé sa fiche."
-      doing: "Ton geste, %{label}, attend ta réponse. Ta version est au crayon sur le terrain."
+      by_you:
+        gone: "Tu l'as enlevé ailleurs."
+        place: "Tu as changé sa place ou sa forme ailleurs."
+        name: "Tu as changé son nom ailleurs."
+        species: "Tu as choisi une autre espèce ailleurs."
+        sheet: "Tu as changé sa fiche ailleurs."
+      doing: "Ton geste, %{label}, attend ta réponse."
+      doing_many: { one: "Ton geste attend ta réponse.", other: "Tes %{count} gestes attendent ta réponse." }
       undoing: "Tu voulais annuler %{label}."
+      undoing_many: { one: "Tu voulais annuler un geste.", other: "Tu voulais annuler %{count} gestes." }
+      pencil: "Ta version est au crayon sur le terrain."
+      pencil_before: "Au crayon : comme c'était avant."
+      more: { one: "Encore une question après celle-ci.", other: "Encore %{count} questions après celle-ci." }
       keep_theirs: "Garder la sienne"
       keep_now: "Laisser comme c'est"
       keep_mine: "Remettre la mienne"
       keep_both: "Garder les deux"
       undo_anyway: "Annuler quand même"
-      let_go: "Le laisser partir"
+      let_go: "Laisser"
       bring_back: "Le remettre"
+    copy:
+      of: "%{name} (version de %{who}%{again})"
+      other: "%{name} (autre version%{again})"
+    settled:
+      theirs: "On garde la version de %{who}."
+      other: "On garde l'autre version."
+      now: "On laisse comme c'est."
+      gone: "« %{name} » reste hors de la carte."
+      back: "« %{name} » est de retour."
+      mine: "C'est ta version qui est sur la carte."
+      both: "J'ai gardé les deux : la tienne s'appelle « %{name} »."
     refused:
       title: "Pas encore enregistré"
       why: "Ton geste, %{label}, est refusé : %{message}"
@@ -74,6 +115,7 @@ fr:
       swapped: "le changement de « %{name} » en « %{other} »"
       swapped_many: { one: "le changement d'une plante en « %{other} »", other: "le changement de %{count} plantes en « %{other} »" }
       became: "le changement de « %{name} » en « %{other} »"
+      kept_beside: "la version gardée à côté, « %{name} »"
     gone: "Enlevé : %{name}. « Annuler » le remet."
     gone_many: { one: "Un élément enlevé. « Annuler » le remet.", other: "%{count} éléments enlevés. « Annuler » les remet." }
     move:

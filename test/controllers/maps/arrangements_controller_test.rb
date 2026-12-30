@@ -64,7 +64,10 @@ class Maps::ArrangementsControllerTest < ActionDispatch::IntegrationTest
     @pond.trash!(by: users(:alice))
     arrange [ save(@pond, geometry: ring(4.9, 50.43)) ]
     assert_response :conflict
-    assert_equal [ "gone", nil, users(:alice).name ], response.parsed_body["conflicts"].sole.values_at("reason", "feature", "by")
+    conflict = response.parsed_body["conflicts"].sole
+    assert_equal [ "gone", nil, users(:alice).name ], conflict.values_at("reason", "feature", "by")
+    # As the bin has it: the page no longer knows the element it asks about.
+    assert_equal [ @pond.id, "pond", @pond.name, "Polygon" ], [ *conflict["was"]["properties"].values_at("id", "kind", "name"), conflict["was"]["geometry"]["type"] ]
 
     arrange [ { op: "trash", id: @pond.id }, { op: "trash", id: @tree.id, lock_version: @tree.lock_version } ], token: "delete"
     assert_response :success
@@ -162,6 +165,20 @@ class Maps::ArrangementsControllerTest < ActionDispatch::IntegrationTest
     arrange [ { op: "save", id: @tree.id, feature: { name: "Fantôme" } } ], token: "again"
     assert_response :conflict
     assert_equal "gone", response.parsed_body["conflicts"][0]["reason"]
+  end
+
+  test "a long way back in one gesture: brought back and changed, tied to what is made with it, taken away" do
+    @ditch.trash!(by: users(:michael))
+    arrange [
+      { op: "create", key: "-1", feature: { layer: "water", kind: "pond", geometry: ring(4.9150, 50.4400) } },
+      { op: "restore", id: @ditch.id },
+      { op: "save", id: @ditch.id, keep_links: true, feature: { name: "Le fossé", properties: @ditch.properties.merge("from_id" => "-1") } },
+      { op: "trash", id: @pond.id }
+    ]
+    assert_response :success
+    ditch = MapFeature.find(@ditch.id)
+    assert_equal [ "Le fossé", response.parsed_body.dig("keys", "-1") ], [ ditch.name, ditch.properties["from_id"].to_i ]
+    assert_equal [ @pond.id ], response.parsed_body["removed"]
   end
 
   test "nothing to do, too much, or no known gesture is refused" do

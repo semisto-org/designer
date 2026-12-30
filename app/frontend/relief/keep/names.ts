@@ -11,6 +11,18 @@ export function elementName(mapId: number, feature: MapFeature | undefined, grow
   return name?.trim() || grown?.name || (species ? inputsOf(mapId, Number(species), variety ? Number(variety) : null)?.name : null) || t(`editor.kinds.${kind}`)
 }
 
+/**
+ * One's own version kept beside someone else's: « La mare (version de Camille) »,
+ * whoever reads the map. `taken`: the names already there.
+ */
+export function copyName(name: string, who: string | null, taken: ReadonlySet<string>): string {
+  const called = (count: number | null) => t(who ? 'relief_repair.copy.of' : 'relief_repair.copy.other', { name, who: who ?? '', again: count ? ` ${count}` : '' })
+  let count = 1
+  let own = called(null)
+  while (taken.has(own)) own = called(++count)
+  return own
+}
+
 /** « l'ajout de… »: a line of the list starts with a capital. */
 export const capital = (text: string) => text.charAt(0).toLocaleUpperCase() + text.slice(1)
 
