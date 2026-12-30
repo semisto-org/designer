@@ -38,6 +38,8 @@ export type FreeHand = {
   cursor: (px: Px) => string
   /** What must stay in reach of what it holds. */
   handles: () => Px[]
+  /** « Annuler » asks first what is begun and not on the map yet: true when it took something of it back. */
+  takeBack?: () => boolean
 }
 
 /** What StrokeHand lends it. */

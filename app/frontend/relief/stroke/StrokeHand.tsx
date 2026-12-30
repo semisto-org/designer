@@ -20,7 +20,7 @@ import { toGrid } from '@/relief/grid'
 import { GROWTH_YEARS, type GrowingPlantsData } from '@/relief/growth'
 import { Settle } from '@/relief/keep/Settle'
 import { keepLand } from '@/relief/keep/keepLand'
-import type { Keeper } from '@/relief/keep/keeper'
+import type { Keeper, KeeperState } from '@/relief/keep/keeper'
 import type { LandPage } from '@/relief/keep/land'
 import { elementName, quoted } from '@/relief/keep/names'
 import { tellSteps } from '@/relief/keep/tellSteps'
@@ -81,7 +81,12 @@ type Props = {
   onPlanted: () => void
   /** Something is taken in hand: the page's own cards close. */
   onHeld: () => void
+  /** Another empty hand works on the land for now (relief/start: the outline, the first marks), with its own page: the inks are put away. */
+  guest?: (lent: GuestHand) => ReactNode
 }
+
+/** What a guest hand works with: the paper and the pointers, the keeper of the land, « Annuler », and what it last did. */
+export type GuestHand = { hand: StrokeHand; keeper: Keeper; kept: KeeperState; active: boolean; onStep: (direction: 'undo' | 'redo') => void; said: string | null; say: (text: string | null) => void }
 
 const SWATCHES = 6
 /** The tag of what was just drawn stays this long (ms), as « Annuler » does. */
@@ -153,7 +158,7 @@ function send(work: Work, about: Pick<Made, 'note' | 'ink'>, keeper: Keeper, pro
   return step.changes.map((change) => change.id)
 }
 
-function HandParts({ ref, hand, keeper, root, mapId, controller, surface, touch, active, elements, growing, growth, today, selectedId, land, onTake, onMore, onSheet, onHeld }: Props & { hand: StrokeHand; keeper: Keeper; root: HTMLElement | null }) {
+function HandParts({ ref, hand, keeper, root, mapId, controller, surface, touch, active, elements, growing, growth, today, selectedId, land, onTake, onMore, onSheet, onHeld, guest }: Props & { hand: StrokeHand; keeper: Keeper; root: HTMLElement | null }) {
   const state = useSyncExternalStore(hand.subscribe, hand.get)
   const kept = useSyncExternalStore(keeper.subscribe, keeper.get)
   const { ink, drawing, note, closes, made, budding } = state
@@ -207,7 +212,7 @@ function HandParts({ ref, hand, keeper, root, mapId, controller, surface, touch,
   const [moving, setMoving] = useState(false)
   const [circles, setCircles] = useState(false)
   const letGo = () => { hand.letGo(); hand.show(null); repair.current?.letGo() }
-  const steps = useMemo(() => tellSteps({ keeper, say: setSaid, seen: ({ changes }) => hand.trail((changes ?? []).flatMap((change) => outlinesOf(change, hand))), failed }), [keeper, hand])
+  const steps = useMemo(() => tellSteps({ keeper, say: setSaid, seen: ({ changes, outline }) => hand.trail([...(changes ?? []).flatMap((change) => outlinesOf(change, hand)), ...(outline ? [outline.from, outline.to].flatMap(({ boundary }) => (boundary ? linesOf(boundary, (p) => toGrid(hand.land.meta, p)) : [])) : [])]), failed }), [keeper, hand])
   const step = useRef<(direction: 'undo' | 'redo') => void>(() => {})
   step.current = (direction) => {
     if (direction === 'undo' && hand.takeBack()) return
@@ -362,14 +367,16 @@ function HandParts({ ref, hand, keeper, root, mapId, controller, surface, touch,
         />
       )}
       <Settle hand={hand} keeper={keeper} state={kept} elements={elements} nameOf={nameOf} onSettled={steps.settled} />
-      <Suspense fallback={null}>
-        <Repair
-          ref={repair} mapId={mapId} hand={hand} keeper={keeper} today={today} touch={touch} active={active && !ink} nameOf={nameOf}
-          onHeld={() => { teach('hand'); hand.letGo(); hand.show(null); onHeld() }} onSheet={onSheet} onPlants={() => onMore('plants')} onSaid={setSaid}
-          onState={(now) => { setMoving(now.moving); setCircles(now.circles) }}
-        />
-      </Suspense>
-      {active && (
+      {guest ? guest({ hand, keeper, kept, active, onStep: (direction) => step.current(direction), said: said && quoted(said), say: setSaid }) : (
+        <Suspense fallback={null}>
+          <Repair
+            ref={repair} mapId={mapId} hand={hand} keeper={keeper} today={today} touch={touch} active={active && !ink} nameOf={nameOf}
+            onHeld={() => { teach('hand'); hand.letGo(); hand.show(null); onHeld() }} onSheet={onSheet} onPlants={() => onMore('plants')} onSaid={setSaid}
+            onState={(now) => { setMoving(now.moving); setCircles(now.circles) }}
+          />
+        </Suspense>
+      )}
+      {active && !guest && (
         <Godet
           ink={ink} inks={inks} pathInk={pathInk} onTake={(next) => { if (!next) repair.current?.letGo(); take(next) }} onMore={(page) => { hand.letGo(); onMore(page) }} touch={touch} quiet={drawing || moving}
           kept={kept} onStep={(direction) => step.current(direction)} onGo={go} onOpen={letGo} said={said && quoted(said)} lesson={lesson} circles={circles} onCircle={(on) => repair.current?.circle(on)}

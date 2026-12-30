@@ -1791,6 +1791,41 @@ export class ReliefController {
     return { ...at, altitude: this.heightAt(at) }
   }
 
+  /** The outline of the land changed (relief/start): what is shown and counted inside it follows. */
+  setBoundary(boundary: Geometry | null) {
+    if (this.options.boundary === boundary) return
+    this.options.boundary = boundary
+    this.domainMask = null
+    this.drawOverlay()
+    if (this.simulation) this.emitStats()
+  }
+
+  /** Bare ground and, where the region measures it, the top of what stands on it. */
+  get standingLand(): { meta: GridMeta; ground: Float32Array; surface: Float32Array | null } | null {
+    return this.full ? { meta: this.meta, ground: this.full.heights, surface: this.surface } : null
+  }
+
+  /** The outlines of the buildings the relief knows around here. */
+  get knownBuildings(): readonly BuildingData[] { return this.buildingsData ?? [] }
+
+  /**
+   * A finer relief of the same land takes the place of `before` (relief/start):
+   * the same eye, the same light and the same year, whatever was chosen there.
+   */
+  async standFor(before: ReliefController) {
+    const { view } = before
+    this.setOverlay({ features: view.features })
+    if (view.contour !== this.view.contour) this.setContour(view.contour)
+    if (view.exaggeration !== this.view.exaggeration) this.setExaggeration(view.exaggeration)
+    Object.assign(this.plantsView, before.plantsView)
+    this.scene?.showPlants(this.plantsView.on)
+    this.setPlantYear(before.plantYear)
+    if (before.plantMonth != null) this.setPlantMonth(before.plantMonth)
+    if (before.sun.mode !== 'off') await this.setSun({ ...before.sun })
+    const eye = before.sharedView()
+    if (eye) this.followView(eye, 1)
+  }
+
   /** Camera heading in radians clockwise from north, or null before the scene loads. */
   heading(): number | null { return this.scene ? this.scene.heading() : null }
 
