@@ -8,6 +8,9 @@ module Catalog
   # and fills blanks, never duplicates, and never overwrites a value another
   # source (an import, a person) wrote since.
   #
+  # A species someone proposed (or an import brought) joins the shared
+  # catalogue once Semisto lists it here. One a reviewer kept off stays off.
+  #
   # YAML keys are column names, plus:
   #   common_names: [..]        French names, the first one is the usual one;
   #   synonyms: [..]            older or other latin names (names in language
@@ -39,6 +42,7 @@ module Catalog
         species = PlantSpecies.find_by_latin_name(entry.fetch("latin_name")) || PlantSpecies.new(latin_name: entry["latin_name"])
         counts[species.new_record? ? :created : :updated] += 1
         PlantSpecies.transaction do
+          species.assign_attributes(review_status: "reviewed", reviewed_at: Time.current) if species.proposed?
           species.genus ||= PlantGenus.for_latin_name(species.latin_name)
           @writer.write(species, attributes(entry), common_names: entry["common_names"])
           write_synonyms(species, entry["synonyms"])
