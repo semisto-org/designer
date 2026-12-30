@@ -145,6 +145,22 @@ class Maps::ArrangementsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 1, MapFeature.find(response.parsed_body.dig("keys", "b")).patch_items.count
   end
 
+  test "the same thing in another idea knows what it was first made from, and only the comparison is told" do
+    first, second = %w[A B].map { @map.variants.create!(name: _1) }
+    feature = ->(idea) { { layer: "structures", kind: "bench", geometry: point(4.9052, 50.4402), variant_id: idea.id, properties: { planned: true } } }
+    bench = @map.features.create!(**feature.(first))
+    arrange [
+      { op: "create", key: "twin", feature: feature.(second), copy_of: bench.id, twin: true },
+      { op: "create", key: "its_twin", feature: feature.(first), copy_of: "twin", twin: true },
+      { op: "create", key: "beside", feature: feature.(first), copy_of: bench.id }
+    ]
+    assert_response :success
+    assert_no_match(/origin/, response.body)
+    assert_equal [ bench.id, bench.id, nil ], response.parsed_body["keys"].values_at("twin", "its_twin", "beside").map { MapFeature.find(_1).origin_id }
+    snapshot = Collab::PublicSnapshot.new(@map, { "layers" => %w[structures], "variant_ids" => [ first.id, second.id ], "planned" => true }).build
+    assert_no_match(/origin_id/, snapshot.to_json)
+  end
+
   test "a pond copied with its ditch: the copy of the ditch leaves the copy of the pond" do
     arrange [
       { op: "create", key: "-1", feature: { layer: "water", kind: "pond", geometry: ring(4.9150, 50.4400), properties: { depth_m: 1.2 } } },

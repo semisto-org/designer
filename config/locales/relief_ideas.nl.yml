@@ -1,5 +1,12 @@
 # Two ideas for one land, side by side in the 3D view (relief/ideas), tried by admins.
 nl:
+  activerecord:
+    errors:
+      models:
+        map_feature:
+          attributes:
+            base:
+              idea_gone: "Het idee waar het in stond, ligt niet meer op het plan. Haal het eerst terug: het wacht 30 dagen in het menu van de ideeën."
   relief_ideas:
     plan_name: "Mijn plan"
     new_name: "Een ander idee"
@@ -127,3 +134,9 @@ nl:
       stakes_task: "Paaltjes zetten op de plek van de grote bomen"
       keep: "Bij mijn taken zetten"
       kept: "Staat bij je taken"
+    refused:
+      gone: "Dit idee is er niet meer: het is meer dan 30 dagen geleden weggegooid, of gewist vanaf het plan."
+      too_many: "Tien ideeën per plek is het maximum: gooi er een weg om dit terug te halen."
+      kept_since: "Iemand heeft intussen een ander idee gekozen: die keuze blijft."
+      named_since: "Iemand heeft dit idee intussen een andere naam gegeven: die naam blijft."
+      others_drew: "Iemand heeft in dit idee getekend, of het gekozen: het blijft staan. Je kunt het weggooien via het menu."

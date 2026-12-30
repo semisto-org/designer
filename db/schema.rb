@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_30_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_30_230000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -899,6 +899,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_200000) do
     t.string "tags", default: [], null: false, array: true
     t.datetime "deleted_at"
     t.bigint "variant_id"
+    t.bigint "origin_id"
     t.index ["created_by_id"], name: "index_map_features_on_created_by_id"
     t.index ["deleted_at"], name: "index_map_features_on_deleted_at", where: "(deleted_at IS NOT NULL)"
     t.index ["geometry"], name: "index_map_features_on_geometry", using: :gist
@@ -1199,6 +1200,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_200000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "created_by_id"
+    t.datetime "deleted_at"
     t.index ["created_by_id"], name: "index_map_variants_on_created_by_id"
     t.index ["map_id"], name: "index_map_variants_on_map_id"
     t.index ["map_id"], name: "index_map_variants_one_retained", unique: true, where: "retained"

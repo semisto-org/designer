@@ -24,21 +24,24 @@ module MapFeature::Trash
 
   # Deleting does not depend on what the element holds, so an edit someone
   # saved since it was loaded (another editor, the phone) does not stop it:
-  # reload once and trash the current version.
-  def trash!(by: nil)
+  # reload once and trash the current version. `at`: the moment of an idea
+  # thrown away whole (MapVariant::Thrown).
+  def trash!(by: nil, at: Time.current)
     self.updated_by = by if by
-    update!(deleted_at: Time.current)
+    update!(deleted_at: at)
   rescue ActiveRecord::StaleObjectError
     reload
     self.updated_by = by if by
-    update!(deleted_at: Time.current)
+    update!(deleted_at: at)
   end
 
   # A plant whose number was given to another plant meanwhile takes the
-  # next free one.
+  # next free one. Taken alone out of an idea thrown away, an element is
+  # common to all, as when its variant was deleted.
   def restore!(by: nil)
     self.updated_by = by if by
     self.deleted_at = nil
+    self.variant_id = nil if variant_gone?
     if plant? && plant_number_holder
       self.properties = properties.merge("number" => send(:next_plant_number))
     end

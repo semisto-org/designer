@@ -1,6 +1,9 @@
 # Two ideas for one land, side by side in the 3D view (relief/ideas): GET
-# says what each idea asks to buy, POST starts another from the one looked
-# at. The ideas themselves are the map's variants (MapVariant).
+# says what each idea asks to buy, and which elements are the same thing in
+# several of them (`origins`: a copy, and the first it was made from: the only
+# place where that is told); POST does one step to an idea itself (Ideas::Step).
+# `thrown`: those that can still be taken back. The ideas themselves are the
+# map's variants (MapVariant).
 #
 # Part of the new way of drawing in 3D: for the admins who may try it. The
 # 2D map keeps its own way (Maps::VariantsController).
@@ -14,14 +17,29 @@ module Maps
     before_action :require_editor!
 
     rescue_from(ActiveRecord::RecordInvalid) { |error| render json: { message: error.record.errors.full_messages.to_sentence }, status: :unprocessable_entity }
+    rescue_from(Ideas::Step::Refused) { |error| render json: { message: error.message }, status: :unprocessable_entity }
+    rescue_from(Ideas::Step::Unreadable) { head :bad_request }
 
     def show
-      render json: { needs: @map.variants.to_h { |idea| [ idea.id, Ideas::Needs.new(@map, idea).as_json ] } }
+      render json: { needs: @map.variants.to_h { |idea| [ idea.id, Ideas::Needs.new(@map, idea).as_json ] }, origins: }
+    end
+
+    def thrown
+      ideas = @map.variants.thrown.where(deleted_at: MapVariant::KEEP_FOR.ago..).reorder(deleted_at: :desc)
+      render json: { thrown: ideas.map { |idea| { id: idea.id, name: idea.name, thrownAt: idea.deleted_at.iso8601, until: (idea.deleted_at + MapVariant::KEEP_FOR).iso8601 } } }
     end
 
     def create
-      idea = Ideas::Start.new(map: @map, by: Current.user).call(from: params[:from])
-      render json: { variants: @map.variants.reload.includes(:created_by).as_json, id: idea.id, features: idea.features.order(:id).map(&:as_geojson) }, status: :created
+      step = params.require(:step)
+      act = step.permit(:do, :id, :plan, :from, :name, :own, :retained, :was).to_h
+      result = Ideas::Step.new(map: @map, user: Current.user).call(token: step[:token].to_s.first(80), act:)
+      render json: {
+        features: result.features.map(&:as_geojson), removed: result.removed, idea: { id: result.idea, plan: result.plan, retained: result.retained },
+        variants: @map.variants.reload.includes(:created_by).as_json
+      }, status: :created
     end
+
+    private
+      def origins = @map.features.active.where.not(variant_id: nil).where.not(origin_id: nil).pluck(:id, :origin_id).to_h
   end
 end
