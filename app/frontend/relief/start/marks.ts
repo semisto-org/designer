@@ -12,7 +12,7 @@ import type { Spot } from '../stroke/drain.ts'
 import type { BuildingData } from '../buildings.ts'
 import { usualHeight } from '../hedges.ts'
 import { contains, gripAt, shapeOf } from './outline.ts'
-import { heightAt, hedgeHeight, treeAt, type Canopy, type Standing } from './treeAt.ts'
+import { DEFAULT_CROWN_M, heightAt, hedgeHeight, treeAt, type Canopy, type Standing } from './treeAt.ts'
 
 export type Marks = { house: MapFeature | null; tree: MapFeature | null; hedge: MapFeature | null }
 
@@ -71,12 +71,12 @@ export function measuredOn(land: Canopy, waiting: readonly MapFeature[]): Array<
     const { id, kind, height_m: height, crown_diameter_m: crown } = feature.properties
     const before = stateOf(feature)
     const { [AWAITED]: _, ...properties } = before.properties
-    // A hedge comes back from the server with the usual height: that one was no one's.
+    // They come back from the server with the usual height, the usual crown: those were no one's.
     if (height == null || (kind === 'existing_hedge' && height === usualHeight(kind))) {
       if (kind === 'existing_tree' && feature.geometry.type === 'Point') {
         const at = toGrid(land.meta, feature.geometry.coordinates)
         const standing = treeAt(land, at)
-        const crownM = Number(crown) || standing?.crownM
+        const crownM = Number(crown) && Number(crown) !== DEFAULT_CROWN_M ? Number(crown) : standing?.crownM
         if (standing) Object.assign(properties, { crown_diameter_m: crownM, height_m: heightAt(land, at, crownM) ?? standing.heightM })
       } else if (kind === 'existing_hedge') {
         const top = hedgeHeight(land, hedgeLine(land.meta, feature))

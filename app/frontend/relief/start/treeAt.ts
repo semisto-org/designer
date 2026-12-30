@@ -12,7 +12,8 @@ import type { Spot } from '../stroke/drain.ts'
 export const MAX_CELL_M = 2
 const LEAST_M = 1.5
 const CROWN_SHARE = 0.6
-const DEFAULT_CROWN_M = 6
+/** What the server writes when nobody said (config/map_elements.yml). */
+export const DEFAULT_CROWN_M = 6
 /** The hand that points at a crown may be this far from its top (m). */
 const CLIMB_M = 6
 const CROWN_MOST_M = 12

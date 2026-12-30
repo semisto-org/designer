@@ -51,8 +51,8 @@ test('the house is the one lived in, its height left to the relief', () => {
 })
 
 test('set down before the finer relief, a tree and a hedge say that they wait, and get the height it measures', () => {
-  const tree = feature(treeState(meta, at(21, 24), null, true))
-  // What the server answers for a hedge without a height: the usual one, no one's.
+  // What the server answers for a tree without a crown, a hedge without a height: the usual ones, no one's.
+  const tree = feature(treeState(meta, at(21, 24), null, true), { crown_diameter_m: 6 })
   const hedge = feature(hedgeState(meta, [at(45, 10), at(45, 35)], null, true), { height_m: 2 })
   const typed = feature(treeState(meta, at(21, 24), null, true), { height_m: 9 })
   const wide = feature(treeState(meta, at(21, 24), null, true), { crown_diameter_m: 9 })
