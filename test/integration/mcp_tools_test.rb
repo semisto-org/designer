@@ -801,6 +801,7 @@ class McpToolsTest < ActionDispatch::IntegrationTest
     refute error
     assert_equal "Juglans regia", data["latinName"]
     assert_equal "pfaf", data.dig("provenance", "heightMaxM", "source")
+    assert_equal "Semisto", data.dig("contributors", "added_by")
 
     _text, error = call_tool(@owner, "get_plant", { plant_id: walnut.id + 1000 })
     assert error

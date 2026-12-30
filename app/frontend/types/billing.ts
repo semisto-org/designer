@@ -150,6 +150,8 @@ export type AccountData = {
   accountKind: AccountKind | null
   /** VAT (BCE) number printed on invoices, as BE0123456789. */
   vatNumber: string | null
+  /** First name and picture on the plants they helped into the catalogue. */
+  creditedInCatalogue: boolean
   /** The logo printed at the top of my maps' documents (pro accounts). */
   logoUrl: string | null
   plan: PlanKey

@@ -134,7 +134,7 @@ nl:
       survival_rate: Aanslagpercentage
       average_vigor: Gemiddelde groeikracht
       observations_empty: "Nog geen enkele Terranova-tuin heeft deze soort in de grond gezet. Markeer je planten als « geplant » op de kaart en noteer dan hoe ze aanslaan: zo verrijken ze deze fiche."
-      plantings_intro: "De planten van deze soort op je kaarten, op de kaarten die met je gedeeld zijn en op die van je teams. De tuinen van anderen blijven privé: ze tellen alleen mee in de anonieme cijfers, verderop."
+      plantings_intro: "De planten van deze soort op je kaarten, op de kaarten die met je gedeeld zijn en op die van je teams. De tuinen van anderen blijven privé: ze tellen alleen mee in de anonieme cijfers."
       plantings_in_ground:
         one: "%{count} in de grond"
         other: "%{count} in de grond"

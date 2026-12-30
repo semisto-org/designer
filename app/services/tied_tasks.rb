@@ -58,7 +58,9 @@ class TiedTasks
       # Any change of a task or of a list leaves its date on it.
       def untouched?(record) = record.updated_at == record.created_at
 
-      def memory(feature) = "tied_tasks:#{feature.id}"
+      # Led by a space: a key sent by a client is stripped (IdempotentRequests),
+      # so none can take this one's place.
+      def memory(feature) = " tied_tasks:#{feature.id}"
 
       # To the microsecond, which JSON does not keep by itself.
       def row(record) = record.attributes.transform_values { _1.acts_like?(:time) ? _1.iso8601(6) : _1 }

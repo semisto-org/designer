@@ -1,4 +1,5 @@
 require "test_helper"
+require_relative "../test_helpers/propagation_test_helper"
 
 class PlantsControllerTest < ActionDispatch::IntegrationTest
   setup { sign_in_as users(:bob) }
@@ -56,6 +57,18 @@ class PlantsControllerTest < ActionDispatch::IntegrationTest
     get plants_path(q: "pommier reinette-grise"), as: :json
     apple = response.parsed_body["results"].sole
     assert_equal [ "Reinette grise" ], apple["namedVarieties"].map { |v| v["name"] }, "the cultivars the query names come along"
+  end
+
+  test "the sheet comes with who helped it, its years and the person's own maps" do
+    alder = plant_species(:alder)
+    alder.update!(proposed_by: users(:alice), review_status: "reviewed")
+    mine = gardener_with_map.openable_maps.first
+    get plant_path(alder, map: mine.id), headers: inertia_headers
+    props = response.parsed_body["props"]
+    assert_equal "Alice", props.dig("contributors", "addedBy", "firstName")
+    assert_equal 30, props.dig("growth", "sizes").size
+    assert_includes props["maps"].map { _1["id"] }, mine.id
+    assert_equal mine.id, props.dig("fit", "map", "id")
   end
 
   test "show renders a sheet with provenance and observation stats" do

@@ -14,6 +14,8 @@ class AccountsController < ApplicationController
         hasPassword: user.password?,
         accountKind: user.account_kind,
         vatNumber: user.vat_number,
+        # First name and picture on the plants they helped into the catalogue (PlantContributors).
+        creditedInCatalogue: user.credited_in_catalogue,
         plan:,
         planEndsAt: plan_ends_at(user, plan)&.iso8601,
         ownedMaps: user.billed_maps.count,
@@ -31,7 +33,7 @@ class AccountsController < ApplicationController
   end
 
   def update
-    if Current.user.update(params.require(:user).permit(:name, :account_kind, :vat_number))
+    if Current.user.update(params.require(:user).permit(:name, :account_kind, :vat_number, :credited_in_catalogue))
       redirect_to account_path, notice: saved_notice
     else
       redirect_to account_path, inertia: { errors: Current.user.errors }
@@ -52,6 +54,7 @@ class AccountsController < ApplicationController
     def saved_notice
       return t("account.kind.saved") if params[:user].key?(:account_kind)
       return t("billing.vat_number.saved") if params[:user].key?(:vat_number)
+      return t("plant_page.credit.#{Current.user.credited_in_catalogue? ? "shown" : "hidden"}") if params[:user].key?(:credited_in_catalogue)
       t("account.saved")
     end
 
