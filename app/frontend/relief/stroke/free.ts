@@ -36,6 +36,8 @@ export type FreeHand = {
   /** Escape, the arrows, Delete… true when it took the key. */
   key: (event: KeyboardEvent) => boolean
   cursor: (px: Px) => string
+  /** What must stay in reach of what it holds. */
+  handles: () => Px[]
 }
 
 /** What StrokeHand lends it. */

@@ -212,13 +212,20 @@ export class RepairHand implements FreeHand {
       for (let x = hand.pointer === 'touch' ? -60 : -20; x <= wide; x += 24) for (let y = -44; y <= tall; y += 24) points.push({ x: hand.px.x + x, y: hand.px.y + y })
     }
     if (this.ring && !this.state.moving) {
-      const { at, radius, grips, knobs } = this.ring
-      // A handle weighs more than the line it is on: covered, it is out of reach.
-      for (const p of [...grips.map((one) => one.px), knobs.turn, knobs.spread]) if (p) points.push(...Array<Px>(HANDLE_WEIGHS).fill(p))
-      for (let k = 0; k < 16; k++) points.push({ x: at.x + Math.cos((k / 16) * 2 * Math.PI) * radius, y: at.y + Math.sin((k / 16) * 2 * Math.PI) * radius })
+      points.push(...this.handles())
       points.push(...dottedSeats(this.seats))
     }
     return points
+  }
+
+  /** The ring and its handles, in points: a card over one puts it out of reach, so a handle weighs more than the line it is on. */
+  handles(): Px[] {
+    if (!this.ring) return []
+    const { at, radius, grips, knobs } = this.ring
+    return [
+      ...[...grips.map((one) => one.px), knobs.turn, knobs.spread].flatMap((p) => (p ? Array<Px>(HANDLE_WEIGHS).fill(p) : [])),
+      ...Array.from({ length: 16 }, (_, k) => ({ x: at.x + Math.cos((k / 16) * 2 * Math.PI) * radius, y: at.y + Math.sin((k / 16) * 2 * Math.PI) * radius })),
+    ]
   }
 
   // ---- Taking and letting go ------------------------------------------------------------

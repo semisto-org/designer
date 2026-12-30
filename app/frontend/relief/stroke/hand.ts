@@ -871,6 +871,9 @@ export class StrokeHand {
     return godet?.height ? { ...room, bottom: Math.min(room.bottom, godet.top - top - 10) } : room
   }
 
+  /** The handles of what is in hand: a card that asks something leaves them free. */
+  handles(): Px[] { return this.free?.handles() ?? [] }
+
   // ---- Reading the relief ------------------------------------------------------------------
 
   /** Where each drop goes, read by small pieces between two images. */

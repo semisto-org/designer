@@ -44,7 +44,7 @@ export function Pinned({ hand, at, along, gap = 22, className, alert, onRest, ch
       if (alert) {
         const room = hand.clearRoom()
         const near = (at && (sight.at(at.right) ?? sight.at(at.left))) ?? { x: (room.left + room.right) / 2, y: room.top + 60 }
-        const now = clearOf({ w, h }, room, near, along?.flatMap((p) => sight.at(p) ?? []) ?? [], was)
+        const now = clearOf({ w, h }, room, near, [...(along?.flatMap((p) => sight.at(p) ?? []) ?? []), ...hand.handles()], was)
         const moved = !was || was.x !== now.x || was.y !== now.y
         was = now
         node.style.transform = `translate3d(${Math.round(now.x)}px, ${Math.round(now.y)}px, 0)`

@@ -72,3 +72,18 @@ test('a card finds the one free place of a crowded picture, off the handles', ()
   const at = clearOf(card, frame, { x: 200, y: 200 }, handles)
   assert.ok(handles.every((p) => p.x < at.x || p.x > at.x + card.w || p.y < at.y || p.y > at.y + card.h), JSON.stringify(at))
 })
+
+test('a question about another element leaves the handles of what is in hand free', async () => {
+  const glass = new Glass([feature(1, { type: 'Polygon', coordinates: [ring(50, 50, 8)] }, 'pond', 'water')], { under: () => [1] })
+  assert.deepEqual(glass.hand.handles(), [])
+  glass.hand.take([1])
+  await wait(40)
+  glass.hand.step(performance.now())
+  const handles = glass.hand.handles()
+  const { turn } = glass.hand.at!.knobs
+  assert.ok(turn && handles.filter((p) => p.x === turn.x && p.y === turn.y).length > 1, 'a knob weighs more than a point of the ring')
+  const card = { w: 200, h: 90 }
+  const at = clearOf(card, { left: 0, top: 0, right: 1400, bottom: 900 }, turn, handles)
+  assert.ok(handles.every((p) => p.x < at.x || p.x > at.x + card.w || p.y < at.y || p.y > at.y + card.h), JSON.stringify(at))
+  glass.dispose()
+})
