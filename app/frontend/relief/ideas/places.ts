@@ -14,11 +14,13 @@ export type PlacePair = { key: string; kind: string; name: string | null; first:
 export const PLACES = 3
 
 const VEGETABLES = /potager|l[ée]gume|mara[iî]ch|moestuin|groente|vegetable|kitchen garden/i
+/** A place where one grows vegetables, as the person called it. */
+export const isVegetables = (name: string | null) => name != null && VEGETABLES.test(name)
 const plain = (name: unknown) => (typeof name === 'string' && name.trim() ? name.trim() : null)
 
 /** How much the sun there matters to someone: the lower the sooner; null, not at all. */
 function rank(kind: string, layer: string, name: string | null, surface: boolean): number | null {
-  if (surface && name && VEGETABLES.test(name)) return 0
+  if (surface && isVegetables(name)) return 0
   if (kind === 'terrace') return 1
   if (kind === 'nursery_bed' || kind === 'greenhouse') return 2
   if (kind === 'raised_bed') return 3
