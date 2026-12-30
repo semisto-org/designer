@@ -21,6 +21,12 @@ module PlantSource
     "wikipedia" => { license: "CC BY-SA 4.0" },
     "designer" => { license: nil },
     "user" => { license: nil },
+    # Vernacular names GBIF gathers from its datasets.
+    "gbif" => { license: nil },
+    # A page a catalogue reviewer read the value on (its address is kept).
+    "web" => { license: nil },
+    # What a catalogue reviewer saw on the plant itself, outdoors.
+    "observed" => { license: nil },
     # A value an AI read on a page (its upstream source, with the page's
     # address) at a catalogue reviewer's request: always « to verify ».
     "ai" => { license: nil }

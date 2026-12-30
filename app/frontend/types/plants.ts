@@ -19,6 +19,8 @@ export type Provenance = {
   status: ProvenanceStatus
   /** A source that says the same without being cited (« recoupée avec PFAF »). */
   crossCheckedWith?: string | null
+  /** The passage of the page the value was read in, when its licence allows to quote it. */
+  excerpt?: string | null
   updatedAt: string | null
 }
 
@@ -64,7 +66,9 @@ export type SpeciesPhoto = {
   license: string
   licenseUrl: string | null
   pageUrl: string
-  source: 'wikimedia_commons'
+  source: 'wikimedia_commons' | 'inaturalist'
+  /** What it shows, when it is not the whole plant. */
+  part?: 'flower' | 'fruit' | null
   width: number | null
   height: number | null
 }

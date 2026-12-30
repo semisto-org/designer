@@ -1,4 +1,4 @@
-import { t } from '@/lib/i18n'
+import { t, translations } from '@/lib/i18n'
 import { localeTag } from '@/lib/locale'
 
 const decimal = new Intl.NumberFormat(localeTag(), { maximumFractionDigits: 2 })
@@ -37,6 +37,14 @@ export const strataLabel = (strata: string) => t(`plants.strata.${strata}`)
 
 export const metres = (value: number | null | undefined) => (value == null ? '—' : t('plants.units.metres', { value: formatDecimal(value) }))
 
-export function countryNames(codes: string[]): string {
-  return codes.map((c) => { const label = t(`plants.countries.${c}`); return label.startsWith('⟨') ? c : label }).join(', ')
+// The catalogue names the countries it speaks of most; any other one comes
+// from the browser, in the same language.
+const regionNames = typeof Intl.DisplayNames === 'function' ? new Intl.DisplayNames([localeTag()], { type: 'region' }) : null
+
+export function countryName(code: string): string {
+  const own = translations('plants.countries')[code]
+  if (typeof own === 'string') return own
+  try { return regionNames?.of(code) ?? code } catch { return code }
 }
+
+export const countryNames = (codes: string[]): string => codes.map(countryName).join(', ')

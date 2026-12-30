@@ -40,7 +40,7 @@ function mount() {
 function Toaster() {
   const [items, setItems] = useState<Item[]>([])
   useEffect(() => {
-    push = (item) => setItems((list) => [...list.slice(-2), item])
+    push = (item) => setItems((list) => [...list.filter((i) => i.action || i.message !== item.message).slice(-2), item])
     waiting.splice(0).forEach(push)
     return () => { push = null }
   }, [])

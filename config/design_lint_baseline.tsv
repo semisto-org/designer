@@ -321,8 +321,6 @@ small-text	1	app/frontend/pages/admin/release_notes/index.tsx
 bare-button	1	app/frontend/pages/admin/requests/index.tsx
 small-text	6	app/frontend/pages/admin/requests/index.tsx
 small-text	4	app/frontend/pages/billing/show.tsx
-bare-button	5	app/frontend/pages/catalogue_reviews/index.tsx
-native-confirm	2	app/frontend/pages/catalogue_reviews/index.tsx
 bare-button	1	app/frontend/pages/help/index.tsx
 hex-color	3	app/frontend/pages/help/index.tsx
 small-text	2	app/frontend/pages/invoice_requests/show.tsx

@@ -23,6 +23,8 @@ module Catalog
         PropagationRequest.where(variety_id: varieties.keys).find_each { |r| r.update_columns(variety_id: varieties[r.variety_id]) }
         BioindicatorObservation.where(plant_species_id: @source.id).update_all(plant_species_id: @target.id)
         keep_name_as_synonym
+        # Its photos, when the species kept has none.
+        @source.all_photos.update_all(species_id: @target.id) if @target.all_photos.none?
         @source.reload.destroy!
       end
       @target

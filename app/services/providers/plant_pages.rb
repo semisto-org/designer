@@ -11,6 +11,7 @@
 #
 #   pages = Providers::PlantPages.build
 #   pages.for("Ocimum kilimandscharicum")  # => [Page(key: "pfaf", …), Page(key: "wikipedia_en", …)]
+#   pages.article("Malus sieversii", "en") # => Article(title:, url:, lang:, sections: [[nil, "…"], ["Description", "…"]])
 #
 # A source that fails never stops the others; a page that does not exist is
 # simply left out.
@@ -23,6 +24,8 @@ module Providers
 
     # `quotable`: whether an excerpt of the page may be stored and shown.
     Page = Data.define(:key, :source, :url, :text, :quotable)
+
+    Article = Data.define(:title, :url, :lang, :sections)
 
     USER_AGENT = Gbif::USER_AGENT
     MAX_CHARS = 12_000
@@ -79,19 +82,29 @@ module Providers
     # botanical sections: Jev judges less well when the state grows with text
     # unrelated to the question.
     def wikipedia(title, lang)
+      article = article(title, lang) or return nil
+
+      text = article.sections.map { |heading, body| heading ? "#{heading}.\n#{body}" : body }.join("\n")
+      Page.new(key: "wikipedia_#{lang}", source: "wikipedia", url: article.url, text: clean(text), quotable: true)
+    end
+
+    # The same article section by section ([[nil, introduction], [heading,
+    # text], …]), for a person to read next to the sheet they review.
+    def article(title, lang)
       data = JSON.parse(get("https://#{lang}.wikipedia.org/w/api.php", action: "query", prop: "extracts", explaintext: 1,
                                                                         redirects: 1, format: "json", titles: title.to_s.squish))
       page = data.dig("query", "pages")&.values&.first
       return nil if page.nil? || page.key?("missing") || page["extract"].to_s.length < 200
 
       parts = page["extract"].split(/^(==+ .+ ==+)$/)
-      kept = [ parts.shift.to_s ]
+      kept = [ [ nil, clean(parts.shift) ] ]
       parts.each_slice(2) do |heading, body|
         heading = heading.to_s
-        kept << "#{heading.delete('=').strip}.\n#{body}" if heading.match?(KEEP_SECTIONS) && !heading.match?(SKIP_SECTIONS)
+        next unless heading.match?(KEEP_SECTIONS) && !heading.match?(SKIP_SECTIONS)
+        kept << [ heading.delete("=").strip, clean(body) ]
       end
       url = "https://#{lang}.wikipedia.org/wiki/#{ERB::Util.url_encode(page['title'].tr(' ', '_'))}"
-      Page.new(key: "wikipedia_#{lang}", source: "wikipedia", url:, text: clean(kept.join("\n")), quotable: true)
+      Article.new(title: page["title"], url:, lang:, sections: kept.reject { |_, body| body.blank? })
     rescue JSON::ParserError
       raise Unavailable, "garbled answer"
     end

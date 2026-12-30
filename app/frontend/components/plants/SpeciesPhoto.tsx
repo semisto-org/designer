@@ -11,6 +11,9 @@ export function photoCredit(photo: SpeciesPhoto) {
     : t('plants.photo.credit_no_author', { license: photo.license })
 }
 
+/** « voir sur Wikimedia Commons », or on iNaturalist. */
+export const photoLink = (photo: SpeciesPhoto) => t(photo.source === 'inaturalist' ? 'plants.photo.on_inaturalist' : 'plants.photo.on_commons')
+
 /** Top of a catalogue card: the photo, or a quiet wash of the strata colour. */
 export function SpeciesCardPhoto({ photo, name, strata }: { photo?: SpeciesPhoto | null; name: string; strata: Strata }) {
   if (!photo) {
@@ -67,7 +70,7 @@ export function SpeciesSheetPhoto({ photo, name, strata, className }: { photo?: 
           ) : photoCredit(photo)}
           {' · '}
           <a href={photo.pageUrl} target="_blank" rel="noopener" className="underline decoration-loam-300 underline-offset-2 hover:text-loam-900">
-            {t('plants.photo.on_commons')}
+            {photoLink(photo)}
           </a>
         </figcaption>
       )}
