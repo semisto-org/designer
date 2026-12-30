@@ -152,7 +152,7 @@ export function OutlinePage({ map, kit, controller, first, onFirst, start, touch
       {onFirst && relief && cellM != null && (
         <div className="mt-4 border-t border-dashed border-loam-300 pt-3 text-sm leading-snug text-loam-600">
           <p>{relief.sourceM ? t('relief_start.outline.precision_coarse', { cell: formatNumber(relief.sourceM) }) : t('relief_start.outline.precision', { cell: formatNumber(cellM) })}</p>
-          {first && (widens || relief.wide && !relief.sourceM && !drawn) && (
+          {first && (widens && !(trouble && atEdge) || relief.wide && !relief.sourceM && !drawn) && (
             <Button variant="ghost" className="-ml-3 mt-1 min-h-[44px]" disabled={first.asking || first.coming} onClick={() => void first.ask(widens)}>{widens ? <Maximize2 className="size-4" aria-hidden /> : <Minimize2 className="size-4" aria-hidden />}{t(widens ? 'relief_start.outline.wide' : 'relief_start.outline.close_up')}</Button>
           )}
           {onPlace && !drawn && !moving && (

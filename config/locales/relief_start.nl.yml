@@ -160,6 +160,7 @@ nl:
     december:
       title: "Middag, 21 december"
       sun: "De zon komt maar tot %{height}°. Op dit uur ligt %{share} % van je terrein in de schaduw."
+      sun_first: "De zon komt maar tot %{height}°. Hier zie je de schaduw van de bodem en de huizen. Die van de bomen komt met het fijne reliëf."
       tree: "De schaduw van je grote boom reikt %{december} m ver. In juni, op de middag, nog %{june}."
       lesson_open: "Weinig schaduw, zelfs op de donkerste dag. Je bomen gaan er maken: laat het noorden aan wat hoog wordt."
       lesson_shade: "Plekken die dan zon krijgen, zijn zeldzaam. Bewaar ze voor wat van warmte houdt."

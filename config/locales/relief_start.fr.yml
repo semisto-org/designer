@@ -160,6 +160,7 @@ fr:
     december:
       title: "Midi, le 21 décembre"
       sun: "Le soleil ne monte qu'à %{height}°. À cette heure, %{share} % de ton terrain est à l'ombre."
+      sun_first: "Le soleil ne monte qu'à %{height}°. Ici, tu vois l'ombre du sol et des maisons. Celle des arbres viendra avec le relief fin."
       tree: "L'ombre de ton grand arbre s'étire sur %{december} m. En juin, à midi, elle en fera %{june}."
       lesson_open: "Peu d'ombre, même au plus bas de l'année. Tes arbres vont en faire : laisse le nord à ceux qui montent."
       lesson_shade: "Les places au soleil ce jour-là sont rares. Garde-les pour ce qui aime la chaleur."

@@ -34,7 +34,7 @@ const OPEN_SHARE = 0.35
 
 /** December noon: what lies in the shade, and how far the tall tree reaches. */
 export function DecemberPage(props: PageProps) {
-  const { map, controller, sun, elements, acts, go, landed } = props
+  const { map, controller, sun, elements, acts, go, landed, onFirst } = props
   useWholeLand(props, 48)
   useEffect(() => { acts.noon(true); return () => acts.noon(false) }, [landed]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -64,14 +64,21 @@ export function DecemberPage(props: PageProps) {
     <>
       <Title>{t('relief_start.december.title')}</Title>
       <OnFirst {...props} />
-      {share != null && sun.mode === 'instant' && (
+      {/* The first relief sees no tree: a share of shade read on it would be false. */}
+      {onFirst && sun.mode === 'instant' && (
+        <>
+          <Figure>{formatNumber(sun.altitude)}°</Figure>
+          <Reads>{t('relief_start.december.sun_first', { height: formatNumber(sun.altitude) })}</Reads>
+        </>
+      )}
+      {!onFirst && share != null && sun.mode === 'instant' && (
         <>
           <Figure>{formatNumber(share * 100)} %</Figure>
           <Reads>{t('relief_start.december.sun', { height: formatNumber(sun.altitude), share: formatNumber(share * 100) })}</Reads>
         </>
       )}
       {reach && <Reads>{t('relief_start.december.tree', { december: formatNumber(reach.december), june: formatNumber(reach.june) })}</Reads>}
-      {share != null && <Lesson>{t(share < OPEN_SHARE ? 'relief_start.december.lesson_open' : 'relief_start.december.lesson_shade')}</Lesson>}
+      {!onFirst && share != null && <Lesson>{t(share < OPEN_SHARE ? 'relief_start.december.lesson_open' : 'relief_start.december.lesson_shade')}</Lesson>}
       <Button size="lg" className="mt-5 w-full" onClick={() => go('storm')}>{t('relief_start.december.next')}</Button>
     </>
   )
