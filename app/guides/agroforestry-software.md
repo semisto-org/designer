@@ -4,9 +4,10 @@ seo_title: "Logiciels d'agroforesterie et de jardin-forêt comparés"
 description: "Terranova, RegenWorks, Overyield, AgroForest Designer, Permapeople et QGIS comparés : relief, langue, prix, pour qui. Avec les cas où un autre convient mieux."
 lead: "Pour un jardin-forêt, des haies ou une petite ferme en Belgique ou en France, Terranova est fait pour cela, en français et en néerlandais. Pour de l'agroforesterie en grandes cultures seule, regarde RegenWorks. Pour un carré de plantes compagnes sans carte, Permapeople est gratuit et suffit."
 updated: 2026-12-30
+published: 2026-12-30
 order: 40
+picture: "ui-storm"
 formal: false
-related: ["features", "pricing"]
 ---
 
 Nous éditons Terranova : lis cette page en le sachant. Nous l'avons écrite d'après ce que chaque éditeur publie sur son propre site au 30 décembre 2026, sans tester à fond les produits des autres. Une case « non indiqué » veut dire que nous n'avons pas trouvé l'information, et rien de plus.

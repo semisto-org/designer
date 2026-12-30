@@ -3,9 +3,10 @@ title: "Agroforesterie : quelle distance entre les lignes d'arbres ?"
 description: "Calculer l'écart entre les lignes d'arbres selon votre pulvérisateur : arbres par hectare, surface perdue, tournières, orientation et aides wallonnes."
 lead: "L'écart entre deux lignes d'arbres se calcule ainsi : la largeur de votre outil le plus large, ou un multiple, plus la bande enherbée au pied des arbres. Avec une rampe de 24 m et une bande de 2 m, une ligne tous les 26 m, soit une cinquantaine d'arbres par hectare."
 updated: 2026-12-30
+published: 2026-12-30
 order: 20
+picture: "field-year-15"
 formal: true
-related: ["farms"]
 ---
 
 ## Le tableau, selon votre rampe
@@ -24,6 +25,8 @@ Calcul de Semisto pour une bande de 2 m et un arbre tous les 8 m sur la ligne, s
 La centrale suisse de vulgarisation AGRIDEA donne le même ordre de grandeur : 24 à 26 m entre les lignes, 8 à 10 m sur la ligne en grandes cultures, environ 50 arbres par hectare. Dans les exemples qu'elle cite, l'écart va de 12 à 30 m [1].
 
 [[field]]
+
+![Vue 3D d'un champ entre deux routes, avec sept lignes d'arbres d'une quinzaine d'années](site:field-year-15 "Le même champ à l'année 15, dans la vue 3D de Terranova. Exemple dessiné par nous, relief et photo de l'IGN.")
 
 ## Partir de l'outil le plus large
 
@@ -55,7 +58,7 @@ En 2023, Agrobio Bretagne chiffrait les plants entre 2,42 € et 3,60 € hors T
 
 La subvention à la plantation donne 6 € par arbre d'alignement acheté en pépinière, la moitié en plus si une entreprise spécialisée plante, sans dépasser 80 % des factures. Il faut au moins 20 arbres, par tronçons d'au moins 10, avec 8 à 15 m entre deux arbres. Les lignes parallèles doivent être distantes d'au moins 6 m [4].
 
-L'éco-régime « maillage écologique » de la PAC ajoute 1,35 € par arbre et par an, compté par groupes de vingt [5]. C'est peu : 357 arbres sur 10 ha donnent environ 460 € par an.
+L'éco-régime « maillage écologique » de la PAC ajoute 1,35 € par arbre et par an, compté par groupes de vingt [5]. C'est peu. Les 210 arbres du champ dessiné plus haut comptent pour dix groupes : ils rapporteraient environ 270 € par an, et la plantation 1 260 € au plus si vous plantez vous-même.
 
 Demandez l'avis préalable du SPW avant de commander. Il est facultatif et il vous évite de planter une ligne qui ne serait pas admise.
 

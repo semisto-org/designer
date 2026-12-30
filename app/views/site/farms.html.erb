@@ -5,9 +5,9 @@
     <%= render "site/door", formal: true %>
   </div>
 </div>
-<figure class="wrap">
-  <%= render "site/field" %>
-  <figcaption><%= site_copy("farms.head.caption") %></figcaption>
+<figure class="years-figure">
+  <%= render "site/years" %>
+  <figcaption class="wrap"><%= site_copy("farms.head.caption") %></figcaption>
 </figure>
 
 <section class="wrap band" aria-labelledby="lines-title">
@@ -21,14 +21,30 @@
       <p><%= site_copy("farms.lines.body_2") %></p>
     </div>
   </div>
+  <figure class="screen rows-shot">
+    <%= site_picture "ui-rows", alt: t("marketing.farms.lines.screen_alt"), sizes: "(min-width: 1240px) 1200px, 100vw" %>
+    <figcaption><%= site_copy("farms.lines.screen_caption") %></figcaption>
+  </figure>
   <figure class="alleys">
     <%= render "site/alleys" %>
-    <figcaption><%= site_copy("farms.lines.caption") %></figcaption>
+    <figcaption><%= site_copy("farms.lines.caption") %> <%= site_copy("farms.lines.guide") %></figcaption>
   </figure>
   <p class="aside"><%= site_copy("farms.lines.limit") %></p>
 </section>
 
-<section class="band sand" aria-labelledby="why-title">
+<section class="band sand meadow" aria-labelledby="meadow-title">
+  <figure>
+    <%= site_picture "ui-meadow", alt: t("marketing.farms.meadow.alt"), sizes: "(min-width: 1000px) 62vw, 100vw" %>
+    <figcaption><%= site_copy("farms.meadow.caption") %></figcaption>
+  </figure>
+  <div>
+    <h2 id="meadow-title"><%= site_title("farms.meadow.title") %></h2>
+    <p><%= site_copy("farms.meadow.body") %></p>
+    <p><%= site_copy("farms.meadow.body_2") %></p>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="why-title">
   <div class="wrap">
     <h2 id="why-title"><%= site_title("farms.why.title") %></h2>
     <% site_list("farms.why.items").each do |item| %>

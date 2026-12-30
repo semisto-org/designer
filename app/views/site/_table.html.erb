@@ -1,14 +1,16 @@
 <%# A small table: the first cell of each row is its header. On a phone each
-    row becomes a block and each value says its column. %>
-<table class="data">
+    row becomes a block and each value says its column, unless the table has
+    two short columns of values (« Pro », « Team »), which stay side by side. %>
+<% short = local_assigns[:head]&.size == 3 && rows.all? { |row| row.drop(1).all? { _1.to_s.size < 16 } } %>
+<table class="data<%= " short" if short %>">
   <% if local_assigns[:head] %>
-    <thead><tr><% head.each do |cell| %><th scope="col"><%= typo cell %></th><% end %></tr></thead>
+    <thead><tr><% head.each do |cell| %><th scope="col"><%= site_text cell %></th><% end %></tr></thead>
   <% end %>
   <tbody>
     <% rows.each do |first, *cells| %>
       <tr>
         <th scope="row"><%= site_text first %></th>
-        <% cells.each_with_index do |cell, i| %><td<% if local_assigns[:head] %> data-label="<%= typo head[i + 1] %>"<% end %>><%= site_text cell %></td><% end %>
+        <% cells.each_with_index do |cell, i| %><td<% if local_assigns[:head] %> data-label="<%= CGI.unescapeHTML(typo(head[i + 1])) %>"<% end %>><%= site_text cell %></td><% end %>
       </tr>
     <% end %>
   </tbody>

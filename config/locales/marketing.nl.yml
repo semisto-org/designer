@@ -17,6 +17,7 @@ nl:
       menu: "Menu"
       skip: "Aller au contenu"
       features: "Fonctionnalités"
+      guides: "Guides"
       farms: "Fermes"
       professionals: "Pros"
       municipalities: "Communes"
@@ -48,15 +49,17 @@ nl:
     door:
       label: "Où est ton terrain ?"
       label_formal: "Où est votre terrain ?"
+      label_client: "Adresse d'un projet en cours"
+      submit_client: "Ouvrir ce terrain"
       placeholder: "Rue et commune, village ou lieu-dit"
       submit: "Voir mon terrain"
       submit_formal: "Voir mon terrain"
-      note: "Ton terrain s'affiche en moins d'une minute, gratuitement et sans compte. Pour le garder, tu laisses ton adresse e-mail ; sinon, l'essai s'efface après 48 heures."
+      note: "Sans compte. L'adresse sert à centrer la carte, rien n'est public. Pour garder ton terrain, un compte gratuit suffit ; sinon l'essai s'efface après 48 heures."
       locate: "Utiliser ma position"
       locating: "Recherche de ta position…"
       located: "Ma position"
       denied: "Position indisponible. Tape plutôt une adresse."
-      note_formal: "Votre terrain s'affiche en moins d'une minute, gratuitement et sans compte. Pour le garder, vous laissez votre adresse e-mail ; sinon, l'essai s'efface après 48 heures."
+      note_formal: "Sans compte. L'adresse sert à centrer la carte, rien n'est public. Pour garder votre terrain, un compte gratuit suffit ; sinon l'essai s'efface après 48 heures."
       denied_formal: "Position indisponible. Tapez plutôt une adresse."
       searching: "Recherche de l'adresse…"
       starting: "Ouverture du terrain…"
@@ -75,23 +78,24 @@ nl:
         description: "Terranova, le logiciel d'agroforesterie de Semisto : ta parcelle en relief, l'eau, les haies et les arbres jusqu'à 30 ans. Première carte gratuite."
       hero:
         title: "Dessine ton jardin-forêt sur le relief de ton terrain"
-        lead: "Terranova est un logiciel d'agroforesterie en ligne. On y conçoit un jardin-forêt de quelques ares, un verger, des haies ou une ferme entière, à partir du relief réel de la parcelle. Tu places l'eau, puis les arbres, et tu vois leur ombre et leur taille jusqu'à 30 ans."
+        lead: "Terranova est le logiciel d'agroforesterie de Semisto. Tape une adresse : ta parcelle s'affiche en relief, avec sa pente et son point bas. Tu places l'eau, puis les haies et les arbres, et tu vois leur taille et leur ombre jusqu'à 30 ans."
         caption: "Les 4 Sources, à Yvoir : 14,3 ha dans Terranova, d'après le LiDAR de Wallonie et une vue drone de Semisto. [Tourner autour en 3D](/p/les-4-sources-jcmqywj24rjlga/3d)"
         alt: "Bloc de terrain en relief : une ferme, ses prairies et ses étangs entourés de bois, avec le contour de la propriété en blanc"
       after:
         title: "Ce qui s'affiche quand tu tapes une adresse"
-        address: "Ici, la nôtre, à Yvoir : la photo aérienne, la parcelle du cadastre, la pente et le point bas. Terranova a pris la parcelle du bâtiment ; on touche les voisines pour ajouter le jardin."
-        address_alt: "Écran d'essai de Terranova : photo aérienne avec le contour rouge d'une parcelle, un repère « Point bas » et un volet qui décrit la pente, l'eau et l'orientation du terrain"
-        garden: "Et là où ça mène : le jardin de Tourinnes, dessiné dans Terranova, vu à l'année 15 en été. Le curseur du haut fait pousser les arbres."
+        address: "Un essai sur l'adresse d'une mairie de village, à Bonnœil, dans le Calvados : 995 m², une pente de 3,3 % vers le nord, la place pour une vingtaine de fruitiers. Une parcelle voisine s'ajoute d'un clic."
+        address_alt: "Écran d'essai de Terranova : la photo aérienne d'une maison avec son jardin, le contour de la parcelle, un repère « Point bas » et un volet qui donne la surface, la pente et l'orientation"
+        garden: "Le jardin public de Tourinnes, en Brabant wallon : 1 720 m² plantés en 2025, repris dans Terranova plante par plante. Le voici à l'année 15, en été. Le curseur des années fait pousser les arbres."
         garden_alt: "Vue 3D d'un village : au centre, un petit jardin clos rempli d'arbres adultes, avec le curseur des années sur 15"
-        phone: "Le même jardin, sur un téléphone."
+        phone: "Sur téléphone, on regarde, on note et on photographie. Pour dessiner, l'ordinateur ou la tablette est plus confortable."
         phone_alt: "La vue 3D du jardin sur un écran de téléphone, avec les boutons Pluie, Nuit, Ombre et Parcours"
       compare:
         title: "Tourinnes-la-Grosse, le jour des plantations et vers 2040"
-        body: "En décembre 2025, des habitants ont planté ici les premiers arbres d'un jardin-forêt public de 1 720 m². L'image de droite est générée par IA à partir de cette photo et de la liste des plants mis en terre. C'est une illustration, pas une prévision."
+        body: "En décembre 2025, des habitants ont planté ici les premiers arbres d'un jardin-forêt public. L'image de droite est générée par IA à partir de cette photo et de la liste des plants mis en terre. C'est une illustration."
         body_2: "Tu peux faire la même chose avec tes photos, dans les formules payantes. Pour mesurer une ombre ou une distance, sers-toi plutôt du plan et de la vue 3D, qui sont calculés."
-        before: "Décembre 2025, photo drone"
-        after: "Vers 2040, illustration par IA"
+        before: "2025, photo"
+        after: "2040, image IA"
+        button: "Voir mon terrain"
         slider: "Faire glisser entre la photo de 2025 et l'illustration"
         before_alt: "Vue du ciel d'un jardin clos en chantier : terre retournée, piquets de couleur, une mare creusée et des bénévoles qui plantent"
         after_alt: "Le même jardin simulé vers ses 15 ans : un tilleul au centre de la pelouse, une mare plantée, des fruitiers et des arbustes le long des murs"
@@ -108,7 +112,7 @@ nl:
         harvest: "se récolte en %{months}"
         phone_adult: "adulte en %{years}"
         phone_harvest: "Récolte : %{months}"
-        caption: "Douze des plantes de Tourinnes, avec leur numéro sur le plan. Valeurs indicatives du catalogue de Semisto."
+        caption: "Quelques plantes de Tourinnes, avec leur numéro sur le plan. Valeurs indicatives du catalogue de Semisto."
         plan_caption: "Le plan de Tourinnes, couronnes à taille adulte. 203 points numérotés, certains pour plusieurs plants : environ 400 plantes en terre, de 93 espèces."
         plan_alt: "Plan du jardin vu du dessus : bâtiments, deux mares reliées par un fossé, et les couronnes numérotées des arbres et arbustes"
         plants:
@@ -136,23 +140,15 @@ nl:
         pond_alt: "Une mare pleine bordée de plantes, dans un jardin en automne"
         credit: "Jardin privé de 850 m², Bioul. Conception et chantier : Semisto."
       farm:
-        title: "Le même outil pour une prairie de plusieurs hectares"
-        body: "Trois haies sur les courbes de niveau, essayées dans une vraie prairie des 4 Sources, à Yvoir. Choisis une étape."
-        steps: "Étapes du projet"
-        bare: "Aujourd'hui"
-        contours: "Les courbes"
-        grown: "À 15 ans"
-        bare_note: "La prairie ouest, en vue drone sur son relief."
-        contours_note: "Trois courbes de niveau calculées par Terranova, à 127, 130 et 134 m d'altitude."
-        grown_note: "Trois haies multistrates à 15 ans sur ces courbes. Image générée par IA sur la photo réelle : elles ne sont pas plantées."
-        alt_bare: "Prairie en pente vue du ciel, entourée de bois, avec des bâtiments et des étangs"
-        alt_contours: "La même prairie avec trois lignes orange qui suivent les courbes de niveau"
-        alt_grown: "La même prairie avec trois haies adultes le long de ces courbes"
+        title: "Du fond du jardin aux grandes cultures"
+        body: "Le même logiciel, sur un champ de 7,2 ha dans l'Oise. Sept lignes de noyers, de cormiers et de merisiers, 24 m de culture entre elles : la place d'un pulvérisateur."
+        caption: "Le champ à l'année 15, en été, dans la vue 3D de Terranova. Exemple dessiné par nous sur un champ réel, sans lien avec la ferme. Relief et photo : IGN."
+        alt: "Vue 3D d'un champ labouré entre deux routes : sept lignes d'arbres d'une quinzaine d'années, bien espacées, avec leur ombre au sol"
         scale_title: "À la même échelle"
         scale_body: "Le jardin de Tourinnes tient dans un coin de la prairie. Un contour importé peut couvrir jusqu'à 10 000 ha."
         scale_garden: "Tourinnes, 0,17 ha"
         scale_farm: "Les 4 Sources, 14,3 ha"
-        link: "[Haies, primes et aides : la page pour les fermes](page:farms)"
+        link: "[Lignes d'arbres, haies et aides : la page pour les fermes](page:farms)"
       who:
         title: "Un logiciel écrit par ceux qui plantent"
         body: "Semisto dessine et plante des jardins-forêts en Belgique depuis 2021. Terranova est né de ces chantiers en 2026. Nos designers y tiennent aujourd'hui plus de vingt-cinq lieux, études comprises, et ce qui les gêne devient une correction dans le logiciel."
@@ -175,7 +171,7 @@ nl:
           - title: "Il ne remplace pas une visite."
             body: "Le relief est un modèle. Avant de creuser, pose un niveau ; avant de planter, fais un trou et regarde ta terre."
           - title: "Le relief n'est pas aussi fin partout."
-            body: "Un point tous les mètres en Wallonie et en France. Ailleurs en Europe, un point tous les 30 m : assez pour lire un versant, trop peu pour placer une baissière. C'est la finesse des données publiques de chaque pays."
+            body: "Un point tous les mètres en Wallonie et en France. Ailleurs en Europe, un point tous les 30 m : assez pour lire un versant, trop peu pour placer une baissière. La Flandre, Bruxelles et le Luxembourg publient un relief plus fin ; nous ne l'avons pas encore intégré."
           - title: "Il n'invente pas de rendement."
             body: "Le tableau financier calcule sur 20 ans avec tes chiffres, et te demande d'où ils viennent."
           - title: "Il ne lit pas encore les plans AutoCAD."
@@ -226,19 +222,17 @@ nl:
       read:
         title: "Lire le terrain avant de dessiner"
         body: "Tape une adresse : le contour vient du cadastre, ou d'un fichier KML ou GeoJSON, les formats des logiciels de cartographie. Terranova rassemble ce que ta région publie sur cet endroit, et calcule le reste."
-        shots:
-          - picture: "ui-sun"
-            title: "Le soleil, heure par heure"
+        sun_caption: "La course du soleil au-dessus des collines, aux solstices et à l'équinoxe. Ici, à Yvoir."
+        sun_alt: "Panneau Soleil : la course du soleil aux solstices et à l'équinoxe, au-dessus de la ligne des collines"
+        items:
+          - title: "Le soleil, heure par heure"
             body: "En décembre, une colline peut te prendre trois heures de soleil par jour. Mieux vaut le savoir avant d'installer une serre."
-            alt: "Panneau Soleil : la course du soleil aux solstices et à l'équinoxe, au-dessus de la ligne des collines"
-          - picture: "ui-climate"
-            title: "Le climat d'ici, et celui de 2050"
-            body: "Zone de rusticité, gelées, pluie, et ce que les modèles annoncent. Le climat futur fait partie des formules payantes."
-            alt: "Panneau Climat : zone de rusticité 8a, 75 jours de gel, dernières gelées vers le 25 avril, projection pour 2050"
-          - picture: "ui-layers"
-            title: "Les cartes de ta région"
-            body: "Photos aériennes depuis 1971 en Wallonie, pentes, sols, ruissellement, zones protégées. Un clic lit la donnée à cet endroit."
-            alt: "Panneau Couches : photos aériennes de 2026, 1994 et 1971, courbes de niveau, pentes, ruissellement, carte des sols"
+          - title: "Le climat d'ici, et celui de 2050"
+            body: "Zone de rusticité, dernières gelées, pluie, et ce que les modèles annoncent. Le climat futur fait partie des formules payantes."
+          - title: "Les cartes de ta région"
+            body: "Pentes, sols, ruissellement, zones protégées. Un clic lit la donnée à cet endroit."
+          - title: "Le même terrain autrefois"
+            body: "En Wallonie, les photos aériennes remontent à 1971. On y retrouve des haies, des vergers et des mares disparus, à aller chercher sur place."
       water:
         title: "Placer l'eau, les baissières et les haies"
         body: "Le relief est téléchargé pour ton terrain et ses abords. Tu vois les axes d'écoulement, les cuvettes et le bassin versant de chaque mare."
@@ -251,9 +245,9 @@ nl:
             body: "Compare le même orage avant et après tes mares et baissières : ce qui ruisselle, ce qui reste, où ça déborde."
           - title: "Vent, froid et ombre"
             body: "Roses des vents par saison, air froid qui descend la nuit, ombre des arbres à la date de ton choix."
-        caption: "Lignes parallèles à une keyline, tous les 12 m. À droite, le bassin versant de la mare : 3,31 ha."
-        alt: "Écran de Terranova : photo aérienne, une mare au creux d'un vallon et des lignes parallèles autour, avec les panneaux Lignes parallèles et Bassin versant"
-        link: "[Le guide : tracer sur la courbe et le keyline](/help/tracer-sur-la-courbe-et-le-keyline)"
+        caption: "Une prairie de 8,8 ha en Côte-d'Or : la courbe de niveau à 416 m, en pointillés blancs, et ses quatre parallèles, 26 m plus loin à chaque fois. 1,71 km de lignes à poser d'un clic. Exemple dessiné par nous, relief et photo de l'IGN."
+        alt: "Écran de Terranova : photo aérienne d'une prairie, cinq lignes parallèles qui suivent la pente, et le volet Lignes parallèles avec l'écart et le nombre de lignes"
+        link: "[Baissière : où la creuser, quelle taille](page:guides/swale-on-contour)"
       grow:
         title: "Voir le jardin pousser pendant trente ans"
         body: "Déplace le curseur : ce sont les plantes du jardin de Tourinnes, chacune à la taille que le catalogue lui prévoit cette année-là."
@@ -285,7 +279,7 @@ nl:
         body_2: "La lecture est gratuite ; les brouillons sont compris dans les formules payantes, après 14 jours d'essai. Tes contenus ne servent pas à entraîner une IA. [Brancher ton assistant](/help/connecter-son-ia)"
       regions:
         title: "Ce que Terranova sait de ta région"
-        body: "La finesse du relief décide de ce que tu peux faire à l'écran, et de ce qu'il faut mesurer dehors."
+        body: "La finesse du relief décide de ce que tu peux faire à l'écran, et de ce qu'il faut mesurer dehors. Là où Terranova utilise encore le modèle européen à 30 m, un relief plus fin existe parfois : la Flandre, Bruxelles et le Luxembourg publient le leur, et il reste à l'intégrer."
         head: ["Région", "Relief", "Parcelles", "Pour placer une baissière"]
         rows:
           - ["Wallonie", "1 m, mesuré par laser (LiDAR) en 2021-2022", "Cadastre", "Oui, puis niveau sur place"]
@@ -330,30 +324,40 @@ nl:
         description: "Tracez vos lignes d'arbres et vos haies sur le relief de la ferme : écart entre lignes, surface perdue, plants, vent, budget sur 20 ans et aides wallonnes."
       head:
         title: "Des arbres dans la ferme, sans gêner vos passages"
-        lead: "Terranova est un logiciel d'agroforesterie en ligne : vous y tracez lignes d'arbres, haies et mares sur le relief de vos parcelles. Vous choisissez l'écart entre les lignes, puis vous lisez les mètres, les plants et la surface qui sort de la culture."
-        caption: "Exemple dessiné à l'échelle : une parcelle de 10 ha, une rampe de 24 m, des bandes d'arbres de 2 m. Le cercle est la couronne d'un noyer à 15 ans."
-        alt: "Plan d'une parcelle rectangulaire de 466 m sur 214 m : dix-sept lignes d'arbres parallèles, 24 m de culture entre elles et une tournière de 24 m à chaque bout"
-        field: "466 m"
-        depth: "214 m"
+        lead: "Pour des lignes d'arbres, des haies, une pâture à abriter ou une mare. Vous tracez sur le relief et la photo de votre parcelle ; Terranova compte les mètres et les plants, et montre l'ombre et la taille des arbres à 5, 15 et 30 ans."
+        caption: "Un champ de 7,2 ha dans l'Oise : 210 arbres sur sept lignes, 24 m de culture entre elles. Exemple dessiné par nous dans Terranova, sans lien avec la ferme. Relief et photo : IGN."
+        alt: "Vue 3D d'un champ entre deux routes, avec sept lignes d'arbres et leur ombre, %{count} ans après la plantation"
+        years: "Âge des arbres"
+        year:
+          one: "%{count} an"
+          other: "%{count} ans"
+      field:
+        alt: "Plan à l'échelle d'un champ de 7,2 hectares : sept lignes d'arbres parallèles aux longs côtés, 24 m de culture entre elles et une tournière de 24 m à chaque bout"
+        caption: "Le champ de l'Oise, à l'échelle : une rampe de 24 m, des bandes d'arbres de 2 m, un arbre tous les 10 m. Les cercles sont les couronnes d'un noyer à 15 ans."
+        length: "346 m"
+        width: "206 m"
         crop: "24 m de culture"
         strip: "2 m d'arbres"
         headland: "tournière de 24 m"
       lines:
-        title: "Des lignes d'arbres dans la culture"
-        body: "On part de la largeur de vos machines. Avec une rampe de 24 m et une bande de 2 m au pied des arbres, une ligne revient tous les 26 m. Sur cette parcelle, cela donne :"
+        title: "On part de la largeur de votre rampe"
+        body: "Rampe de 24 m, bande enherbée de 2 m au pied des arbres : une ligne revient tous les 26 m. Sur ce champ de 206 m de large, il en tient sept, dans le sens du travail, avec 24 m libres aussi le long des bords."
         facts:
-          - figure: "357"
-            label: "arbres sur 17 lignes, un tous les 8 m, soit 36 par hectare"
-          - figure: "5,7 %"
-            label: "de la surface sort de la culture : 56 ares sur 10 ha"
+          - figure: "210"
+            label: "arbres, un tous les 10 m, soit 29 par hectare"
+          - figure: "5,8 %"
+            label: "de la surface sort de la culture : 42 ares sur 7,2 ha"
           - figure: "24 m"
-            label: "de tournière libre à chaque bout, pour tourner sans relever les branches"
-        body_2: "Dans Terranova, vous indiquez l'écart et le nombre de lignes, il trace les parallèles et compte les mètres. Il ne connaît ni votre semoir ni votre rampe : c'est à vous de donner la largeur."
+            label: "de tournière libre à chaque bout, pour tourner sans relever la rampe"
+        body_2: "Vous donnez l'écart, Terranova trace les lignes, place les arbres et sort la liste pour la pépinière. Il ne connaît pas votre matériel : la largeur vient de vous. La part de surface perdue se calcule encore à la main, longueur des lignes × largeur de la bande."
+        screen_caption: "Le même champ dans l'éditeur, avec la liste des plants : 90 noyers, 60 merisiers, 60 cormiers. Elle s'exporte en CSV."
+        screen_alt: "Écran de Terranova : photo aérienne d'un champ, sept lignes d'arbres, et le volet Liste de plants qui compte 210 plants de 3 espèces"
         section: "La même bande, au fil des ans"
         year: "À %{count} ans"
         size: "%{height} m de haut, couronne de %{spread} m"
         section_alt: "Coupe à l'échelle : deux noyers à %{count} ans de part et d'autre de 24 m de blé"
-        caption: "Noyer commun, tailles indicatives du catalogue de Semisto, avec la courbe de croissance utilisée dans Terranova. Vers 15 ans, les couronnes se touchent sur la ligne : on garde souvent un arbre sur deux. [Calculer l'écart pour votre rampe](page:guides/tree-row-spacing)"
+        caption: "Noyer commun, tailles indicatives du catalogue de Semisto, avec la courbe de croissance utilisée dans Terranova. Avec un arbre tous les 10 m, les couronnes se rejoignent vers 20 ans : on garde souvent un arbre sur deux."
+        guide: "[Calculer l'écart pour votre rampe](page:guides/tree-row-spacing)"
         limit: "Terranova montre l'ombre à chaque date. Il ne prédit pas le rendement du blé à côté des arbres, et nous n'avons pas encore de référence en grandes cultures à vous montrer. Nos projets agricoles portent sur des haies et du maraîchage."
       why:
         title: "Le vent, l'eau et l'ombre avant le premier plant"
@@ -364,13 +368,19 @@ nl:
             alt: "Rose des vents : sur l'année, le vent vient surtout de l'ouest-sud-ouest, à 16 km/h en moyenne"
           - picture: "ui-catchment"
             title: "D'où vient l'eau"
-            body: "Pour chaque mare ou baissière, la surface qui s'y vide et le volume qui y arrive. Ici, 1,48 ha pour une mare de 43 m³, qui déborde donc à chaque grosse averse."
-            alt: "Carte avec une mare et, en bleu, la surface de 1,48 hectare qui ruisselle vers elle"
+            body: "Pour chaque mare ou baissière, la surface qui s'y vide et l'endroit où elle débordera. Ici, 2,83 ha arrivent dans une mare de 150 m³ : 5 mm de pluie qui ruissellent la remplissent en hiver. Il lui faut un trop-plein, ou une place plus haut."
+            alt: "Carte avec une mare et, en bleu, les 2,83 hectares qui ruissellent vers elle, avec le volet Bassin versant"
           - picture: "ui-shade"
             title: "Où tombe l'ombre"
             body: "Heure par heure, aux solstices et à l'équinoxe, avec les arbres à 5, 15 ou 30 ans. Une ligne nord-sud ne prend pas la même lumière qu'une ligne est-ouest."
             alt: "Vue 3D avec le panneau Ombre : solstice d'été, 9 heures, 37 % du terrain est à l'ombre"
         frost: "La vue de nuit montre aussi où l'air froid descend et s'accumule, pour laisser une sortie dans la haie au bon endroit."
+      meadow:
+        title: "Sur une pâture, la haie suit la courbe"
+        body: "Cette prairie de 8,8 ha, en Côte-d'Or, perd 38 m de haut en bas. Touchez un point de la pente : Terranova trace la courbe de niveau qui y passe, puis des parallèles à l'écart que vous choisissez. Entre deux haies, le troupeau garde 50 m d'herbe, avec de l'ombre et moins de vent."
+        body_2: "Chaque haie a sa fiche : longueur, rangs, écart entre plants, hauteur visée. Le nombre de plants suit quand vous changez l'un d'eux."
+        caption: "Haie de 436 m, deux rangs, un plant tous les 70 cm : 1 248 plants. À l'écran, elle a 15 ans. Exemple dessiné par nous sur une prairie réelle, sans lien avec la ferme. Relief et photo : IGN."
+        alt: "Vue 3D d'une prairie en pente traversée par trois haies qui suivent les courbes de niveau, avec la fiche d'une haie : longueur 436 m, 2 rangs, 1 248 plants"
       case:
         title: "La ferme d'Hulplanche, à La Bruyère"
         body: "Cette ferme maraîchère voulait des haies utiles au maraîchage, faciles à entretenir. Christophe Wautier, architecte paysagiste, et Michael Hulet ont livré l'étude en 2026."
@@ -388,22 +398,22 @@ nl:
         link: "[Lire le projet sur semisto.org](https://www.semisto.org/fr/realisations/ferme-hulplanche)"
       money:
         title: "Ce que coûtent et rapportent en aides 300 m de haie"
-        body: "En Wallonie, la subvention à la plantation dépend du nombre de rangs. Elle augmente de moitié quand une entreprise spécialisée plante, et ne dépasse pas 80 % des factures."
-        head: ["Haie vive de 300 m", "Coût de référence, hors TVA", "Subvention, plantée par vous", "Subvention, plantée par une entreprise"]
+        body: "En Wallonie, la subvention à la plantation dépend du nombre de rangs. Elle augmente de moitié quand une entreprise spécialisée plante. Elle ne dépasse jamais 80 % des factures, ce qui change tout si vous plantez vous-même."
+        head: ["Haie vive de 300 m", "Coût de référence, hors TVA", "Aide si vous plantez", "Aide si une entreprise plante"]
         rows:
-          - ["1 rang", "4 190 €", "1 500 €", "2 250 €"]
-          - ["2 rangs", "5 570 €", "2 100 €", "3 150 €"]
-          - ["3 rangs et plus", "à chiffrer", "2 700 €", "4 050 €"]
-        example: "Deux rangs plantés par une entreprise laisseraient donc environ 2 420 € à votre charge. En échange, la haie reste en place 30 ans. [Prix au mètre, conditions et délais](page:guides/hedge-cost-and-subsidies)"
+          - ["1 rang", "4 190 €", "jusqu'à 1 500 €", "jusqu'à 2 250 €"]
+          - ["2 rangs", "5 570 €", "jusqu'à 2 100 €", "jusqu'à 3 150 €"]
+          - ["3 rangs et plus", "à chiffrer", "jusqu'à 2 700 €", "jusqu'à 4 050 €"]
+        example: "Deux rangs plantés par une entreprise laissent environ 2 420 € à votre charge. Si vous plantez, seules les factures de plants et de fournitures comptent : 860 plants à 2,42 € font 2 080 €, et l'aide s'arrête à 1 660 €. Dans les deux cas, la haie reste en place 30 ans. L'éco-régime « maillage écologique » ajoute 0,45 € par an et par 10 m de haie. [Prix au mètre, conditions et délais](page:guides/hedge-cost-and-subsidies)"
         notes: "Subvention : 5, 7 ou 9 € par mètre, 100 m au minimum, en tronçons d'au moins 20 m ; un alignement d'arbres reçoit 6 € par arbre. Source : [vade-mecum Plantations du SPW, novembre 2024](https://yesweplant.wallonie.be/files/Documents/A4-Vademecum-Plantations-FR-112024-v2.pdf). Coût : [barème français du Pacte haie, 2024](https://draaf.nouvelle-aquitaine.agriculture.gouv.fr/IMG/pdf/pactehaie_noticetechnique_bareme_na_2024.pdf), faute de barème wallon publié ; un devis local fera foi. Consultés le 30 décembre 2026. [Introduire la demande au SPW](https://www.wallonie.be/fr/demarches/demander-une-subvention-pour-la-plantation-dune-haie-vive-dun-taillis-lineaire-dun-verger-et)"
         table_title: "Votre budget, avec vos chiffres"
         table_body: "Le tableau financier suit 20 ans d'investissements, de charges, de récoltes et d'aides. Il donne l'année d'équilibre et le creux de trésorerie, et s'exporte en Excel pour la banque. Il est compris dans toutes les formules, y compris la gratuite. Terranova n'invente ni rendement ni prix : il vous demande vos chiffres et leur source."
       size:
         title: "Toute la ferme sur une carte"
-        body: "Importez vos parcelles en KML ou GeoJSON, ou choisissez-les sur le cadastre. En Wallonie, les parcelles déclarées à la PAC s'affichent en couche. Une carte accepte jusqu'à 10 000 ha."
+        body: "Importez vos parcelles en KML ou GeoJSON, ou choisissez-les sur le cadastre. En Wallonie et en France, les parcelles déclarées à la PAC s'affichent en couche. Une carte accepte jusqu'à 10 000 ha."
         items:
           - title: "Relief"
-            body: "Un point par mètre en Wallonie et en France. Ailleurs en Europe, un point tous les 30 m : bon pour comprendre un versant, insuffisant pour une baissière."
+            body: "Un point par mètre en Wallonie et en France. Ailleurs, un point tous les 30 m pour l'instant : bon pour comprendre un versant, insuffisant pour une baissière."
           - title: "Vers votre SIG"
             body: "Le projet sort en GeoJSON, le format d'échange des logiciels de cartographie, lisible dans QGIS. Le DXF n'est pas encore pris en charge."
           - title: "Bétail"
@@ -414,7 +424,7 @@ nl:
           - title: "Seul·e, gratuitement"
             body: "Une carte, le relief, la pluie, le vent et l'ombre. De quoi tester deux ou trois tracés avant d'en parler."
             price: "0 €"
-          - title: "Avec une formule d'un an"
+          - title: "Home, pour un an"
             body: "Le plan PDF à l'échelle, le climat futur, la lecture du sol et %{yearly_maps} cartes. Sans reconduction, sur facture si vous préférez."
             price: "%{yearly}"
           - title: "Avec Semisto"
@@ -443,7 +453,7 @@ nl:
         description: "De la visite de terrain au dossier client : relevé, relief, plan à l'échelle, palette, offre chiffrée depuis la carte et livrable en ligne. Dès %{atelier} par mois."
       head:
         title: "De la première visite au dossier remis, sur une seule carte"
-        lead: "Terranova est un logiciel d'agroforesterie pour celles et ceux qui conçoivent des jardins-forêts, des haies ou des paysages comestibles pour d'autres. Il relie le relevé, le plan, la liste de plants, l'offre et le dossier du client. Tu déplaces un arbre : le plan, les quantités et le budget se mettent à jour."
+        lead: "Tu dessines une fois. Le plan à l'échelle, les quantités, l'offre et le dossier du client en découlent, et suivent quand tu déplaces un arbre. Pour jardins-forêts, haies, vergers et paysages comestibles."
         caption: "Le jardin de Tourinnes-la-Grosse, tel que Terranova l'exporte : A3 paysage, 1:200. [Ouvrir le PDF, 8 pages](/site/terranova-plan-tourinnes-a3.pdf)"
         alt: "Plan A3 d'un jardin avec bâtiments, deux mares, points numérotés pour chaque plante, cartouche, légende et échelle 1:200"
         team: "Vous êtes plusieurs, ou vous voulez en parler ? [Demander une démonstration](mailto:%{email}) ou 0490 46 11 46."
@@ -482,7 +492,9 @@ nl:
           - ["KML", "contour du terrain", "non", "depuis Google Earth, par exemple"]
           - ["CSV", "palette", "liste des plants", "pour la pépinière ou le tableur"]
           - ["DXF, DWG", "rangé avec les documents", "pas encore", "depuis QGIS, un GeoJSON s'enregistre en DXF"]
-        limit: "Le tracé sur courbe suit le modèle de relief à 5 cm près. Le modèle, lui, a un point par mètre en Wallonie et en France : sur place, un niveau reste indispensable."
+          - ["Shapefile, GeoPackage, Lambert", "à convertir en GeoJSON WGS84", "non", "dans QGIS : Exporter › Sauvegarder les entités sous"]
+          - ["Points GPS, relevé de géomètre, MNT", "pas encore", "non", "le relief vient des données publiques de la région"]
+        limit: "Le tracé sur courbe suit le modèle de relief à 5 cm près. Le modèle, lui, a un point par mètre en Wallonie et en France : sur place, un niveau reste indispensable. [Quelle échelle pour quel format](page:guides/permaculture-plan) · [Les autres logiciels, comparés](page:guides/agroforestry-software)"
       offer:
         title: "L'offre se calcule sur ce que tu as dessiné"
         body: "1 200 m² de jardin-forêt et 88 m de haie : Terranova en tire 520 plants, les heures de conception, celles de chantier et le prix des végétaux. Tu peux corriger toutes les valeurs, de la densité au taux horaire."
@@ -494,15 +506,15 @@ nl:
       eyes:
         title: "Montrer au client ce qu'il achète"
         body: "Il hésite devant un cercle sur un plan. Il comprend tout de suite un arbre à quinze ans qui fait de l'ombre à sa terrasse. Fais avancer les années, change la saison, lance la pluie, pendant le rendez-vous."
-        caption: "Tourinnes à l'année 15, en été, dans la vue 3D de Terranova. [Tourner autour](/p/jardin-foret-de-la-mmc-beauvecha-bxv1q3dl06p2bt/3d)"
-        alt: "Vue 3D d'un village en relief avec, au centre, un jardin clos rempli d'arbres adultes"
+        caption: "Entre une ligne de cormiers et des noyers, les yeux à 1,60 m du sol, à l'année 25. C'est le champ d'exemple de la [page des fermes](page:farms)."
+        alt: "Vue 3D à hauteur d'yeux dans un champ : une allée bordée de grands arbres, avec le panneau « À pied dans ton jardin »"
       team:
         title: "Pourquoi nous l'avons fait"
         body: "Semisto conçoit des jardins-forêts pour des particuliers, des communes et des fermes depuis 2021. En 2026, nous avons écrit l'outil qui nous manquait, et nous l'utilisons depuis pour nos propres clients. Le barème de départ est le nôtre, avec ses heures et ses densités."
         body_2: "Plus de vingt-cinq lieux dessinés et suivis par Semisto s'y trouvent aujourd'hui. [Qui nous sommes](page:about)"
       prices:
         title: "Pro quand tu travailles seul·e, Team à partir de deux"
-        body: "Un projet terminé s'archive et ne compte plus. Ton client et tes sous-traitants sont invités gratuitement."
+        body: "Un projet terminé s'archive et ne compte plus. Ton client et tes sous-traitants sont invités gratuitement, carte par carte. Team sert quand vous êtes plusieurs à mener les projets : tout le monde voit toutes les cartes, avec un tableau commun, la charge de chacun et les finances de l'équipe."
         head: ["", "Pro", "Team"]
         rows:
           - ["Par mois, TVA comprise", "%{atelier}", "%{bureau}"]
@@ -514,7 +526,7 @@ nl:
           - ["Images réalistes par mois", "%{atelier_images}", "%{bureau_images}"]
           - ["Offres, livrable et canal client", "oui", "oui"]
           - ["Toute l'équipe sur les mêmes cartes", "non", "oui"]
-        note: "TVA belge de 21 %. Résiliable à tout moment, facture avec bon de commande possible. [Tous les détails](page:pricing)"
+        note: "TVA belge de 21 %. Résiliable à tout moment, facture avec bon de commande possible. Terranova est en bêta publique : il change chaque semaine. [Tous les détails](page:pricing)"
       faq:
         title: "Questions de concepteurs et de conceptrices"
         items:
@@ -537,10 +549,10 @@ nl:
         description: "Pour les communes et les écoles : concevoir un jardin-forêt public, le montrer aux habitants, planter et suivre. Données, hébergement, facture et bon de commande."
       head:
         title: "Un jardin-forêt public, du premier plan aux plantations citoyennes"
-        lead: "Terranova est un logiciel en ligne pour concevoir un jardin-forêt sur une parcelle communale, dans une cour d'école ou un quartier. Il réunit le relevé, le plan, la liste des plantes et la carte que les habitants consultent. Vos services et votre bureau d'études travaillent sur le même document."
+        lead: "Vos services, votre bureau d'études et les habitants regardent la même carte : le relevé, le plan, la liste des plantes, puis ce qui a vraiment été planté. Pour une parcelle communale, une cour d'école ou un quartier."
         caption: "Tourinnes-la-Grosse, décembre 2025 : les habitants plantent le jardin-forêt de la Maison de la Mémoire et de la Citoyenneté."
         alt: "Vue du ciel d'une journée de plantation : des habitants autour d'une mare creusée et de massifs de terre, dans un jardin clos"
-        call: "Pour une présentation à votre service : 0490 46 11 46 ou [%{email}](mailto:%{email})."
+        call: "Vous préférez qu'on vous montre ? [Demander une présentation](mailto:%{email}?subject=Pr%C3%A9sentation%20Terranova) ou 0490 46 11 46."
       case:
         title: "Beauvechain, 1 720 m² plantés en deux journées"
         body: "Le jardin de Tourinnes-la-Grosse a été porté avec la commune, la Commission locale de développement rural et la Fondation rurale de Wallonie."
@@ -559,7 +571,8 @@ nl:
       public:
         title: "La page que vos habitants ouvrent, sans compte"
         body: "Elle montre le plan, les plantes et le jardin dans trente ans. Vous choisissez ce qui s'y trouve ; l'adresse et les réseaux restent masqués par défaut."
-        caption: "La page publique du jardin de Tourinnes, à l'année 15. [L'ouvrir](/p/jardin-foret-de-la-mmc-beauvecha-bxv1q3dl06p2bt/3d)"
+        alt: "Page web publique d'un jardin : le plan avec les couronnes des arbres, le nom du jardin et la frise des années"
+        caption: "La page publique du jardin de Tourinnes, telle qu'elle s'ouvre. [L'ouvrir](/p/jardin-foret-de-la-mmc-beauvecha-bxv1q3dl06p2bt)"
       steps:
         title: "Ce que vous pouvez montrer à chaque étape"
         rows:
@@ -584,7 +597,7 @@ nl:
           - title: "Code et réversibilité"
             body: "Logiciel libre sous licence AGPL-3.0, [publié sur GitHub](https://github.com/semisto-org/designer). Plans en PDF, GeoJSON et CSV ; projet complet en dossier consultable sans connexion."
           - title: "Paiement"
-            body: "Facture au nom de l'administration, avec votre numéro de bon de commande, par virement à 30 jours. Un an, sans reconduction automatique."
+            body: "Facture au nom de l'administration, avec votre numéro de bon de commande, par virement à 30 jours. Un an, sans reconduction automatique. [Demander une facture](/billing/invoice)"
           - title: "Prix"
             body: "Un seul lieu, une école par exemple : gratuit, ou %{yearly} pour un an avec le plan à l'échelle (Home). Un service qui suit jusqu'à %{atelier_maps} projets : %{atelier_yearly} par an (Pro). Plusieurs agents et jusqu'à %{bureau_maps} lieux : %{bureau_yearly} par an (Team). TVA comprise."
           - title: "Aide"
@@ -596,7 +609,7 @@ nl:
         body: "Le module Territoire lit une commune par sous-bassins : où l'eau s'est accumulée en juillet 2021, où une haie, une mare ou une prairie la ralentirait, et ce qu'il reste à vérifier sur place. Il produit un carnet pour le collège et des fiches à confirmer avec vos services."
         body_2: "C'est une aide à la décision, avec des ordres de grandeur. Le dimensionnement d'un ouvrage reste le travail d'un bureau d'études."
         body_3: "Ce module s'ouvre commune par commune, avec un forfait annuel. [Demander une présentation sur votre territoire](mailto:%{email})"
-        caption: "Steenkerque, détail de la maquette d'une commune entière : 21 632 bâtiments, 157 890 arbres et, en orange, les axes de ruissellement. Données : SPW, OpenStreetMap, Meta et WRI (CC BY 4.0)."
+        caption: "Steenkerque, détail de la maquette d'une commune entière : 21 632 bâtiments, 157 890 arbres. Les lignes de couleur suivent l'eau de pluie ; leur teinte change avec la surface qu'elles drainent. Données : SPW, OpenStreetMap, Meta et WRI (CC BY 4.0)."
         alt: "Maquette en relief d'un village : maisons, arbres un par un, champs, et des lignes orange et rouges là où l'eau ruisselle"
       faq:
         title: "Questions de communes et d'écoles"
@@ -604,7 +617,7 @@ nl:
           - q: "Faut-il passer par Semisto pour concevoir le projet ?"
             a: "Non. Vos services, un paysagiste ou un collectif d'habitants peuvent dessiner eux-mêmes. Si vous préférez déléguer, les designers de Semisto font aussi des études."
           - q: "Combien d'agents et d'habitants peuvent participer ?"
-            a: "Autant que vous voulez. Les personnes invitées à modifier ou à commenter une carte ne paient pas."
+            a: "Autant que vous voulez. Les personnes invitées à modifier ou à commenter une carte ne paient pas. La formule Team ajoute autre chose : plusieurs agents mènent tous les projets ensemble, sans s'inviter carte par carte."
           - q: "Qui entretient le jardin ensuite ?"
             a: "C'est la question à régler avant de planter. Un jardin-forêt demande du paillage et des arrosages les trois premières années, puis surtout de la taille et des récoltes. Terranova garde la liste des interventions, mais il faut des mains : prévoyez un groupe d'habitants ou une équipe."
           - q: "Avons-nous besoin d'un marché public ?"
@@ -675,7 +688,7 @@ nl:
     guides:
       seo:
         title: "Guides d'agroforesterie et de jardin-forêt"
-        description: "Quatre guides datés et sourcés : le jardin-forêt et ses étages, l'écart entre les lignes d'arbres, le prix d'une haie et les primes, les logiciels."
+        description: "Six guides datés et sourcés : jardin-forêt, plan de permaculture, baissières, écart entre les lignes d'arbres, prix d'une haie et primes, logiciels."
       title: "Guides avec les chiffres et leurs sources"
       lead: "Des réponses aux questions qu'on nous pose avant de planter. Chaque page donne ses calculs, ses sources et la date où nous les avons vérifiées."
       byline: "Semisto. Mis à jour le %{date}. Une erreur, un chiffre dépassé ? [Écris-nous](mailto:hello@semisto.org)"
@@ -688,7 +701,7 @@ nl:
         description: "Un terrain gratuit sans limite de durée. Home à %{yearly} pour un an, sans reconduction. Pro à %{atelier} et Team à %{bureau} par mois. TVA comprise, rien n'est supprimé."
       head:
         title: "Un terrain gratuit. Ensuite, tu paies au nombre de lieux."
-        lead: "Quand une formule s'arrête, rien n'est supprimé : tes cartes restent lisibles et exportables, et la plus ancienne reste modifiable. Prix TVA comprise."
+        lead: "Quand une formule s'arrête, rien n'est supprimé : tes cartes restent lisibles et exportables, et la plus ancienne reste modifiable. Terranova est en bêta publique, il change encore chaque semaine. Si tu paies pour toi et que ça ne te convient pas, tu as 14 jours pour être remboursé·e en entier. Prix TVA comprise."
       plans:
         free:
           name: "Gratuit"
@@ -734,11 +747,13 @@ nl:
             body: "Prends Home l'année où tu conçois et où tu imprimes. L'année d'après, tu peux t'en passer : ta carte reste là."
           - title: "Tu travailles pour des clients."
             body: "Pro, dès que tu fais plus d'une offre par an. Un projet terminé s'archive et libère une place."
+          - title: "Tu as une ferme."
+            body: "Le gratuit suffit pour essayer deux ou trois tracés, et le tableau financier sur 20 ans y est compris. Home ajoute le plan à l'échelle, pour la personne qui plante et pour le dossier de primes."
           - title: "Vous êtes plusieurs à concevoir."
-            body: "Team, quand toute l'équipe doit voir et modifier les mêmes projets."
+            body: "Inviter quelqu'un sur une carte est gratuit partout. Team sert quand toute l'équipe mène tous les projets ensemble : les mêmes cartes, un tableau commun, la charge et les finances de chacun."
       invoice:
         title: "Commune, école, entreprise : payer sur facture"
-        body: "Semisto envoie une facture au nom de ton organisation, avec ton numéro de bon de commande, à payer par virement sous 30 jours. Home, Pro ou Team, pour un an. La formule démarre dès l'envoi de la facture."
+        body: "Semisto envoie une facture au nom de l'organisation, avec son numéro de bon de commande, à payer par virement sous 30 jours. Home, Pro ou Team, pour un an. La formule démarre dès l'envoi de la facture."
         link: "[Demander une facture](/billing/invoice)"
       drone:
         title: "En option : une photo drone récente"
@@ -750,6 +765,8 @@ nl:
       faq:
         title: "Avant de payer"
         items:
+          - q: "Et si ça ne me convient pas ?"
+            a: "Si tu achètes à titre privé, écris-nous dans les 14 jours : on te rembourse tout, même si tu as déjà utilisé la formule. Un abonnement Pro ou Team s'arrête quand tu veux, pour la fin de la période payée. [Les conditions](page:terms)"
           - q: "Que se passe-t-il à la fin de Home ?"
             a: "Rien n'est prélevé. Tes cartes restent lisibles, exportables et ouvertes aux commentaires, et la plus ancienne reste modifiable, comme en gratuit. Terranova t'écrit quelques semaines avant ; si tu renouvelles avant la date, aucun jour n'est perdu."
           - q: "Qu'est-ce qu'un terrain, ou un projet en cours ?"

@@ -2,7 +2,7 @@
   <h1><%= site_title("professionals.head.title") %></h1>
   <div>
     <p class="lead"><%= site_copy("professionals.head.lead") %></p>
-    <%= render "site/door" %>
+    <%= render "site/door", client: true %>
     <p class="call"><%= site_copy("professionals.head.team") %></p>
   </div>
 </div>
@@ -54,7 +54,7 @@
     <p class="text"><%= site_copy("professionals.eyes.body") %></p>
   </div>
   <figure class="wrap screen">
-    <%= site_picture "ui-year-15", alt: t("marketing.professionals.eyes.alt"), sizes: "(min-width: 1240px) 1200px, 100vw" %>
+    <%= site_picture "ui-walk", alt: t("marketing.professionals.eyes.alt"), sizes: "(min-width: 1240px) 1200px, 100vw" %>
     <figcaption><%= site_copy("professionals.eyes.caption") %></figcaption>
   </figure>
 </section>
@@ -90,4 +90,4 @@
   <%= render "site/faq", items: site_list("professionals.faq.items") %>
 </section>
 
-<%= render "site/final", scope: "professionals.final" %>
+<%= render "site/final", scope: "professionals.final", client: true %>

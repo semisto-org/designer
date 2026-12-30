@@ -3,9 +3,10 @@ title: "Jardin-forêt : définition, étages et méthode"
 description: "Qu'est-ce qu'un jardin-forêt, quelles plantes à quel étage, à quelle distance, et dans quel ordre le concevoir. Avec les tailles et les années de récolte."
 lead: "Un jardin-forêt est un jardin comestible planté comme une lisière de bois : de grands arbres, des fruitiers, des arbustes, des lianes et des plantes basses vivaces, qui se partagent la lumière. La plupart des plantes y restent des années, et une partie des arbres te survivra."
 updated: 2026-12-30
+published: 2026-12-30
 order: 10
+picture: "ui-year-15"
 formal: false
-related: ["pricing", "features"]
 ---
 
 Tu trouveras aussi les noms forêt-jardin, forêt comestible ou forêt gourmande. En anglais, on dit *forest garden* ou *food forest*. En Europe tempérée, l'idée vient surtout de l'horticulteur Robert Hart, qui a planté le sien dans les années 1970 à Wenlock Edge, dans le Shropshire. Martin Crawford l'a poursuivie à Dartington, dans le Devon, sur deux acres, soit environ 80 ares [1].
@@ -42,9 +43,9 @@ Pendant dix ans, le terrain te paraîtra vide. C'est la place des groseilliers, 
 
 Beaucoup de projets commencent par une liste de plantes. Chez Semisto, elle arrive en dernier, parce que chaque décision contraint les suivantes.
 
-**Lire le lieu.** Une année d'observation vaut mieux qu'une étude. Où la neige fond-elle d'abord ? Où l'eau reste-t-elle deux jours après l'orage ? D'où vient le vent quand il fait 3 °C en avril ? Note aussi les arbres déjà présents.
+**Lire le lieu.** Une année d'observation t'apprendra plus qu'une étude. Où la neige fond-elle d'abord ? Où l'eau reste-t-elle deux jours après l'orage ? D'où vient le vent quand il fait 3 °C en avril ? Note aussi les arbres déjà présents.
 
-**L'eau.** Elle se décide avant les arbres, car une mare ou un fossé de niveau ne se déplacent plus une fois les racines en place.
+**L'eau.** Elle se décide avant les arbres, car une mare ou un fossé de niveau ne se déplacent plus une fois les racines en place. [Où creuser une baissière](page:guides/swale-on-contour)
 
 **Les passages.** On cueille le long des chemins. Prévois 1,20 m pour une brouette, 3 m si une remorque doit passer.
 

@@ -1,4 +1,4 @@
-<% links = %i[features farms professionals municipalities pricing] %>
+<% links = %i[features farms professionals municipalities guides pricing] %>
 <header class="top">
   <div class="wrap">
     <a class="home" href="<%= site_path(:home) %>" aria-label="Semisto Terranova"><%= render "site/wordmark" %></a>
@@ -6,7 +6,6 @@
       <% links.each do |page| %>
         <a href="<%= site_path(page) %>"<% if request.path == site_path(page) %> aria-current="page"<% end %>><%= t("marketing.nav.#{page}") %></a>
       <% end %>
-      <a href="/help"><%= t("marketing.nav.help") %></a>
     </nav>
     <div class="top-act">
       <% if authenticated? %>

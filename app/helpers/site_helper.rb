@@ -46,8 +46,9 @@ module SiteHelper
     site_copy(key, **vars).gsub(/[[:alpha:]]+-[[:alpha:]]+(?:-[[:alpha:]]+)*/) { |word| tag.span(word, class: "nb") }.html_safe
   end
 
-  # The same copy for an attribute or structured data: no markup.
-  def site_plain(text) = typo(text).gsub(LINK, '\1')
+  # The same copy for an attribute or structured data: no markup, and no
+  # closing link (« [All the plans](…) »), which says nothing without its page.
+  def site_plain(text) = typo(text).sub(/(?<=[.?!])\s+#{LINK.source}\z/, "").gsub(LINK, '\1')
 
   def site_href(target)
     return target unless target.start_with?("page:")
@@ -62,14 +63,20 @@ module SiteHelper
 
   # A picture in the widths made for it (name-1200.webp, name-640.webp…).
   # `sizes` says how wide it shows; the first screen's picture is `eager`.
+  # A picture that would be too small to read on a phone has a crop of its
+  # own there, `<name>-phone`.
   def site_picture(name, alt:, sizes: "100vw", eager: false, **options)
     files = SiteHelper.pictures.fetch(name)
     widest = files.last
-    image_tag vite_asset_path("images/site/#{widest[:file]}"),
+    image = image_tag vite_asset_path("images/site/#{widest[:file]}"),
       alt: site_plain(alt), width: widest[:width], height: widest[:height], sizes:,
-      srcset: files.map { |f| "#{vite_asset_path("images/site/#{f[:file]}")} #{f[:width]}w" }.join(", "),
-      loading: (eager ? nil : "lazy"), decoding: "async", fetchpriority: (eager ? "high" : nil), **options
+      srcset: site_srcset(files), loading: (eager ? nil : "lazy"), decoding: "async", fetchpriority: (eager ? "high" : nil), **options
+    return image unless (crop = SiteHelper.pictures["#{name}-phone"])
+
+    tag.picture(tag.source(media: "(max-width: 40rem)", srcset: site_srcset(crop), sizes: "92vw", width: crop.last[:width], height: crop.last[:height]) + image)
   end
+
+  def site_srcset(files) = files.map { |f| "#{vite_asset_path("images/site/#{f[:file]}")} #{f[:width]}w" }.join(", ")
 
   # name → its files, narrowest first, with their real size (config/site_pictures.yml,
   # so no page has to open a picture to know it).

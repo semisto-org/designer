@@ -2,7 +2,8 @@
 # Dutch twin in app/guides/nl/), with a front matter:
 #
 #   title, seo_title (optional, for search results), description, lead,
-#   updated (date), order, formal (« vous »), related (site pages)
+#   published, updated (dates), order, formal (« vous »), picture (shown to
+#   search engines and on shared links)
 #
 # On top of Markdown: `![alt](site:<picture> "caption")` shows a picture of
 # app/frontend/images/site, `[[field]]` a drawing of app/views/site, and
@@ -40,6 +41,8 @@ class SiteGuide
   def title = meta[:title]
   def lead = meta[:lead]
   def updated = meta[:updated]
+  def published = meta[:published]
+  def picture = meta[:picture]
   def formal? = meta[:formal]
   def path = "#{SitePaths.path(:guides)}/#{slug}"
 

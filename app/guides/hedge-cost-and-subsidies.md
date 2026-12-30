@@ -3,9 +3,10 @@ title: "Prix d'une haie au mètre et primes en Wallonie"
 description: "Combien coûte une haie champêtre au mètre, combien de plants il faut, et ce que rembourse la Wallonie : 5, 7 ou 9 € par mètre. Conditions et délais."
 lead: "Une haie champêtre plantée coûte autour de 14 € le mètre sur un rang et 19 € sur deux rangs, hors TVA, d'après le barème français de 2024. En Wallonie, la prime est de 5, 7 ou 9 € par mètre selon le nombre de rangs, et de la moitié en plus si une entreprise spécialisée plante."
 updated: 2026-12-30
+published: 2026-12-30
 order: 30
+picture: "ui-meadow"
 formal: true
-related: ["farms"]
 ---
 
 La Wallonie ne publie pas de barème de coût. Nous citons donc celui du Pacte haie français, qui sert à calculer des aides : 13,97 € le mètre pour un rang et 18,58 € pour deux [1]. Un devis près de chez vous peut s'en écarter, surtout si la parcelle est pâturée et qu'il faut une clôture.
@@ -55,9 +56,11 @@ Contre le vent, elle abrite environ dix fois sa hauteur, à condition de le lais
 
 Regardez aussi l'air froid. Une haie dense en bas de pente le bloque, et le gel de printemps reste sur les fruitiers. Une ouverture au point bas le laisse sortir.
 
+![Vue 3D d'une prairie en pente avec trois haies qui suivent la courbe, et la fiche de l'une d'elles](site:ui-meadow "Trois haies sur une prairie de 8,8 ha, à quinze ans. La fiche compte 1 248 plants pour 436 m sur deux rangs.")
+
 ![Rose des vents : sur l'année, le vent vient surtout de l'ouest-sud-ouest](site:ui-wind "La rose des vents d'une parcelle dans Terranova : ce que la haie devra arrêter.")
 
-Dans [Terranova](page:farms), vous tracez la haie, vous donnez ses rangs et ses écarts, et la liste de plants par espèce sort en CSV pour la pépinière.
+Dans [Terranova](page:farms), vous tracez la haie, vous donnez ses rangs et ses écarts, et la liste de plants par espèce sort en CSV pour la pépinière. Une haie de jardin s'y dessine de la même façon, et le premier terrain est gratuit.
 
 ## Sources
 

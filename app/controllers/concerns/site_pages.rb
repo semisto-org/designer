@@ -26,7 +26,8 @@ module SitePages
       seo ||= t("marketing.#{page}.seo", deep_interpolation: true, **SitePrices.vars)
       @site_title = helpers.typo(seo[:title].include?("Terranova") ? seo[:title] : "#{seo[:title]} · Terranova")
       @site_description = helpers.typo(seo[:description])
-      @site_image = SITE_IMAGES[page] && helpers.vite_asset_path("images/site/og-#{SITE_IMAGES[page]}.jpg")
+      image = locals[:guide] ? (locals[:guide].formal? ? "farms" : "features") : SITE_IMAGES[page]
+      @site_image = image && helpers.vite_asset_path("images/site/og-#{image}.jpg")
       @site_json_ld = { "@context" => "https://schema.org", "@graph" => [ ORGANIZATION, software_json_ld, web_page_json_ld, breadcrumb_json_ld(page, seo[:title]), *json_ld ].compact }
       render "site/#{page}", layout: "site", formats: :html, locals:
     end
@@ -63,8 +64,11 @@ module SitePages
       { "@type" => "BreadcrumbList", "itemListElement" => items.map.with_index(1) { |(name, item), position| { "@type" => "ListItem", position:, name:, item: } } }
     end
 
+    def site_guide_image(guide) = helpers.vite_asset_path("images/site/#{SiteHelper.pictures.fetch(guide.picture).last[:file]}")
+
     def article_json_ld(guide)
-      { "@type" => "Article", "headline" => guide.title, "description" => guide.meta[:description], "inLanguage" => I18n.locale.to_s, "dateModified" => guide.updated.iso8601,
+      { "@type" => "Article", "headline" => guide.title, "description" => guide.meta[:description], "inLanguage" => I18n.locale.to_s, "datePublished" => guide.published.iso8601, "dateModified" => guide.updated.iso8601,
+        "image" => "#{request.base_url}#{site_guide_image(guide)}",
         "mainEntityOfPage" => canonical_url, "wordCount" => guide.words, "author" => { "@id" => ORGANIZATION["@id"] }, "publisher" => { "@id" => ORGANIZATION["@id"] } }
     end
 

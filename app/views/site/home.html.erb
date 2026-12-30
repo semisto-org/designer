@@ -15,8 +15,7 @@
 <section class="wrap band after" aria-labelledby="after-title">
   <h2 id="after-title"><%= site_title("home.after.title") %></h2>
   <figure class="after-address">
-    <%= site_picture "ui-address", alt: t("marketing.home.after.address_alt"), sizes: "(min-width: 1000px) 60vw, 92vw", class: "wide" %>
-    <%= site_picture "ui-address-panel", alt: t("marketing.home.after.address_alt"), sizes: "92vw", class: "phone" %>
+    <%= site_picture "ui-address", alt: t("marketing.home.after.address_alt"), sizes: "(min-width: 1000px) 60vw, 92vw" %>
     <figcaption><%= site_copy("home.after.address") %></figcaption>
   </figure>
   <figure class="after-garden">
@@ -40,6 +39,7 @@
   <figure class="wrap">
     <%= render "site/compare" %>
     <figcaption><%= site_copy("home.compare.credit") %></figcaption>
+    <a class="btn after-compare" href="#door"><%= t("marketing.home.compare.button") %></a>
   </figure>
 </section>
 
@@ -69,7 +69,10 @@
     <h2 id="farm-title"><%= site_title("home.farm.title") %></h2>
     <div class="text"><p><%= site_copy("home.farm.body") %></p></div>
   </div>
-  <div class="wrap"><%= render "site/pasture" %></div>
+  <figure class="field-shot">
+    <%= site_picture "field-year-15", alt: t("marketing.home.farm.alt"), sizes: "100vw" %>
+    <figcaption class="wrap"><%= site_copy("home.farm.caption") %></figcaption>
+  </figure>
   <p class="wrap more under"><%= site_copy("home.farm.link") %></p>
 </section>
 

@@ -113,10 +113,10 @@ figcaption { margin-top: .7rem; max-width: 44rem; }
 .block video { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.2s; }
 .block video.on { opacity: 1; }
 @media (min-width: 60rem) {
-  .hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: center; min-height: min(44rem, calc(100svh - 5rem)); }
+  .hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: 2rem; align-items: center; min-height: min(44rem, calc(100svh - 5rem)); }
   .hero-block { margin: 0; }
-  .block { margin: 0 -5.5vw 0 -5vw; -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%); mask-image: linear-gradient(90deg, transparent, #000 9%); }
-  .hero-block figcaption { padding-left: 8%; max-width: 30rem; }
+  .block { margin: 0 -5.5vw 0 0; }
+  .hero-block figcaption { padding-left: 4%; max-width: 30rem; }
 }
 
 .split { display: grid; gap: 1.5rem 4rem; }
@@ -178,15 +178,6 @@ thead .year i { height: auto; border: 0; text-align: center; }
   .water-pond img { aspect-ratio: 8 / 4.4; object-fit: cover; object-position: 50% 70%; }
 }
 
-/* The pasture in three states */
-.pasture { position: relative; display: flex; flex-wrap: wrap; gap: .4rem; }
-.pasture input { position: absolute; opacity: 0; }
-.pasture label { padding: .5rem 1.1rem; border: 1.5px solid var(--prune); border-radius: 99px; color: var(--prune); font-weight: 560; cursor: pointer; }
-.pasture input:checked + label { background: var(--prune); color: #fff; }
-.pasture input:focus-visible + label { outline: 3px solid var(--orange); outline-offset: 2px; }
-.pasture figure { display: none; order: 1; width: 100%; margin-top: .5rem; }
-.pasture input:checked + label + figure { display: block; }
-.pasture img { width: 100%; border-radius: .3rem; }
 .scale { display: grid; gap: 1.5rem 4rem; padding-top: clamp(2.5rem, 5vw, 4rem); }
 .scale p { margin-top: .5rem; max-width: 27rem; }
 .scale-figure { width: 100%; overflow: visible; }
@@ -267,7 +258,7 @@ p + .points, h2 + .points, .split + .points { margin-top: 2rem; }
 .shots figcaption p { margin-top: .25rem; }
 @media (min-width: 47rem) { .shots { grid-template-columns: repeat(3, 1fr); gap: 2rem; } }
 .tall img { width: 100%; height: auto; }
-@media (min-width: 60rem) { .tall img { aspect-ratio: 1; object-fit: cover; } .tall { position: sticky; top: 6rem; align-self: start; } }
+@media (min-width: 60rem) { .tall { position: sticky; top: 6rem; align-self: start; } }
 
 .scrub-view { position: relative; overflow: hidden; border-radius: .3rem; background: #ece8dc; }
 .scrub-view img { width: 100%; }
@@ -315,6 +306,13 @@ p + .points, h2 + .points, .split + .points { margin-top: 2rem; }
 .data th, .data td { padding: .85rem 1.5rem .85rem 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: baseline; font-weight: 400; }
 .data thead th { color: var(--mute); font-size: .875rem; border-color: var(--ink); }
 .data tbody th { color: var(--ink); font-weight: 560; }
+@media (max-width: 40rem) {
+  .data.short { display: table; font-size: .97rem; } .data.short tbody { display: table-row-group; } .data.short tr { display: table-row; }
+  .data.short thead { position: static; clip-path: none; }
+  .data.short th, .data.short td { display: table-cell; padding: .7rem .8rem .7rem 0; border-bottom: 1px solid var(--line); text-align: left; }
+  .data.short td { white-space: nowrap; } .data.short td[data-label] { text-align: left; } .data.short td[data-label]::before { content: none; }
+  .data.short th[scope="row"] { width: 46%; }
+}
 .data + .credit { margin-top: 1rem; max-width: 46rem; }
 @media (max-width: 40rem) {
   .data thead { position: absolute; clip-path: inset(50%); }
@@ -378,7 +376,6 @@ p + .points, h2 + .points, .split + .points { margin-top: 2rem; }
 /* What follows the address */
 .after { display: grid; gap: 1.8rem 2rem; }
 .after img { width: 100%; border: 1px solid var(--line); border-radius: .3rem; }
-.after .phone { display: none; }
 .after-phone img { max-width: 17rem; }
 @media (min-width: 60rem) {
   .after { grid-template-columns: repeat(12, 1fr); align-items: end; row-gap: 3rem; }
@@ -387,7 +384,6 @@ p + .points, h2 + .points, .split + .points { margin-top: 2rem; }
   .after-garden { grid-area: 2 / 1 / 3 / 10; }
   .after-phone { grid-area: 2 / 10 / 3 / 13; }
 }
-@media (max-width: 40rem) { .after .wide { display: none; } .after .phone { display: block; } }
 .call { margin-top: 1rem; font-size: .94rem; }
 .under { margin-top: 1.4rem; }
 .bleed img { width: 100%; }
@@ -400,7 +396,7 @@ p + .points, h2 + .points, .split + .points { margin-top: 2rem; }
 .field .crop { fill: #ece0b4; }
 .field .tram { fill: none; stroke: #d5c58d; stroke-width: .7; }
 .field .strip { fill: #a9b35c; }
-.field .trees { fill: none; stroke: var(--leaf); stroke-width: 8.3; stroke-linecap: round; stroke-dasharray: 0 8; }
+.field .trees { fill: none; stroke: var(--leaf); stroke-width: 8.3; stroke-linecap: round; stroke-dasharray: 0 10; }
 .field .edge { fill: none; stroke: var(--ink); stroke-width: 1; }
 .dims path { fill: none; stroke: var(--ink); stroke-width: .8; }
 .field text { fill: var(--ink); font: 500 7px var(--sans); }
@@ -426,8 +422,7 @@ p + .points, h2 + .points, .split + .points { margin-top: 2rem; }
 .locate { min-height: 2.75rem; margin-top: .4rem; padding: 0 .3rem; border: 0; background: none; color: var(--prune); font: 560 1rem/1.3 var(--sans); text-decoration: underline; text-underline-offset: .22em; cursor: pointer; }
 .calendar-table .phone { display: none; }
 @media (max-width: 40rem) {
-  .calendar-table .phone { display: inline; } .calendar-table .wide, .calendar-table .year > span[aria-hidden]:not(.phone) { display: none; }
-  .calendar-table .year { margin-top: .1rem; color: var(--mute); }
+  .calendar-table .phone { display: inline; } .calendar-table .wide, .calendar-table .wide-row { display: none; }
   .calendar-text .plan-figure img, .plan img[src*=".svg"] { height: auto; object-fit: contain; }
 }
 .band .facts + p { margin-top: 1.4rem; }
@@ -467,3 +462,25 @@ p + .points, h2 + .points, .split + .points { margin-top: 2rem; }
 .guide-list section { display: grid; gap: .5rem 4rem; padding-block: 1.6rem; border-top: 1px solid var(--line); }
 .guide-list h2 { font-size: clamp(1.6rem, 1.3rem + 1vw, 2.1rem); }
 @media (min-width: 60rem) { .guide-list section { grid-template-columns: 6fr 5fr; } .guide-list h2 { grid-row: span 2; } }
+
+/* A field at four ages: the picture runs the whole width of the page */
+.years { position: relative; display: flex; flex-wrap: wrap; justify-content: center; }
+.years input { position: absolute; opacity: 0; }
+.years label { position: relative; z-index: 1; order: 2; min-width: 5.2rem; padding: .7rem 1rem .6rem; border-top: 3px solid var(--line); color: var(--mute); font: 500 1.25rem/1.2 var(--serif); text-align: center; cursor: pointer; }
+.years input:checked + label { border-color: var(--leaf); color: var(--prune-dark); }
+.years input:focus-visible + label { outline: 3px solid var(--orange); outline-offset: 2px; }
+.years div { display: none; order: 1; width: 100%; }
+.years input:checked + label + div { display: block; }
+.years img, .field-shot img { width: 100%; aspect-ratio: 16 / 8.6; max-height: 46rem; object-fit: cover; object-position: 50% 70%; }
+@media (max-width: 40rem) { .years img, .field-shot img { aspect-ratio: 1 / .92; } .years label { flex: 1; min-width: 0; padding-inline: .2rem; } }
+.rows-shot { margin-top: clamp(1.8rem, 3.5vw, 3rem); }
+.meadow { display: grid; gap: 2rem 3.5rem; padding-inline: var(--gutter); }
+.meadow img { width: 100%; border-radius: .3rem; }
+@media (min-width: 60rem) { .meadow { grid-template-columns: 1.75fr 1fr; align-items: center; padding-left: 0; padding-right: max(var(--gutter), calc((100vw - 82rem) / 2 + var(--gutter))); } .meadow img { border-radius: 0 .3rem .3rem 0; } .meadow figcaption { padding-left: var(--gutter); } }
+.sun { display: grid; gap: 2rem 4rem; margin-top: clamp(1.8rem, 3.5vw, 3rem); }
+.sun img { width: 100%; border: 1px solid var(--line); border-radius: .3rem; }
+@media (min-width: 60rem) { .sun { grid-template-columns: 5fr 6fr; align-items: center; } }
+.after-compare { margin-top: 1.4rem; }
+picture { display: contents; }
+/* The 3D views without their sky: the page's paper is behind the land */
+.years img, .field-shot img { object-position: 50% 100%; }
