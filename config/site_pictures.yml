@@ -2,6 +2,7 @@
 bioul-level: { 480: 409, 860: 733 }
 bioul-pond: { 480: 386, 860: 691 }
 bioul-swales: { 480: 321, 860: 576 }
+client-table: { 640: 478, 1200: 896 }
 court-tree: { 560: 420, 1100: 825 }
 domaine-flags: { 560: 420, 1100: 825 }
 field-year-1: { 720: 356, 1600: 790 }
@@ -9,14 +10,19 @@ field-year-15: { 720: 356, 1600: 790 }
 field-year-30: { 720: 356, 1600: 790 }
 field-year-5: { 720: 356, 1600: 790 }
 four-sources: { 640: 360, 960: 540, 1600: 900 }
-hulplanche: { 560: 420, 1000: 750 }
+garden-sign: { 480: 430, 960: 860 }
 hulplanche-sheet: { 560: 681, 900: 1094 }
+level-check: { 480: 358, 960: 716 }
 naninne-planting: { 560: 420, 1100: 825 }
 offer-price: { 560: 612, 900: 983 }
+perennial-crate: { 640: 440, 1200: 825 }
 plan-a3: { 760: 537, 1440: 1018 }
 plan-a3-phone: { 570: 670 }
 plan-master: { 900: 637, 1600: 1132 }
 plan-master-phone: { 800: 563 }
+pond-liner: { 640: 376, 1200: 705 }
+shrub-line: { 640: 440, 1200: 825 }
+strawberry-layer: { 640: 376, 1200: 705 }
 territory-steenkerque: { 760: 459, 1440: 870 }
 tourinnes-after: { 640: 480, 1200: 900 }
 tourinnes-before: { 640: 480, 1200: 900 }
@@ -27,6 +33,7 @@ tourinnes-year-1: { 680: 380, 1200: 671 }
 tourinnes-year-15: { 680: 380, 1200: 671 }
 tourinnes-year-30: { 680: 380, 1200: 671 }
 tourinnes-year-5: { 680: 380, 1200: 671 }
+tractor-prep: { 640: 430, 1200: 806 }
 ui-address: { 760: 454, 1440: 860 }
 ui-address-phone: { 560: 1109, 900: 1783 }
 ui-catchment: { 640: 446, 1200: 836 }
@@ -36,6 +43,8 @@ ui-contours-phone: { 780: 824 }
 ui-draw-3: { 560: 420, 1000: 750 }
 ui-editor: { 900: 605, 1600: 1075 }
 ui-editor-phone: { 800: 1030 }
+ui-finance: { 760: 471, 1440: 893 }
+ui-finance-phone: { 585: 510 }
 ui-harvest: { 420: 522, 600: 745 }
 ui-meadow: { 760: 475, 1440: 900 }
 ui-meadow-phone: { 780: 682 }
@@ -47,8 +56,8 @@ ui-public-phone: { 700: 1192 }
 ui-relief: { 700: 425, 1300: 789, 1900: 1153 }
 ui-rows: { 760: 475, 1440: 900 }
 ui-rows-phone: { 780: 759 }
-ui-shade: { 760: 475, 1440: 900 }
-ui-shade-phone: { 780: 666 }
+ui-shade: { 760: 488, 1440: 924 }
+ui-shade-phone: { 780: 515 }
 ui-sun: { 420: 522, 600: 745 }
 ui-wind: { 420: 524, 542: 676 }
 ui-year-15: { 760: 420, 1440: 796 }
@@ -56,3 +65,4 @@ ui-year-15-phone: { 780: 675 }
 waterloo-2040: { 760: 467, 1328: 816 }
 waterloo-planting: { 480: 360, 860: 645 }
 waterloo-young: { 760: 467, 1328: 816 }
+young-tree: { 640: 376, 1200: 705 }

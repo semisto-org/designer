@@ -7,7 +7,12 @@ updated: 2026-12-30
 published: 2026-12-30
 order: 16
 formal: false
-picture: "bioul-pond"
+picture: "pond-liner"
+ask: "Où est le point le plus bas de ton terrain ?"
+next:
+  swale-on-contour: "Où envoyer l'eau quand la mare déborde."
+  permaculture-plan: "Placer la mare avant les arbres."
+  forest-garden-cost: "Ce que coûte le reste du jardin."
 ---
 
 ## Où la mettre
@@ -26,7 +31,9 @@ Trois niveaux suffisent [1] :
 - **50 cm,** pour les plantes à demi immergées ;
 - **80 cm à 1,20 m,** où l'eau ne gèle pas et ne sèche pas en été.
 
-Fais la berge douce, 10 % au plus, au moins d'un côté. Les grenouilles et les hérissons sortent par là, les enfants aussi. Le SPW la conseille au nord : c'est la rive qui reçoit le plus de soleil [3].
+D'un côté au moins, commence par une plage : le premier mètre ne descend que de 10 cm. Les grenouilles et les hérissons sortent par là, les enfants aussi. Le SPW la conseille au nord : c'est la rive qui reçoit le plus de soleil [3]. Une berge à 10 % jusqu'au fond demanderait 8 m de long pour 80 cm d'eau ; dans un jardin, on la garde pour le bord et on passe ensuite par des paliers.
+
+[[pond]]
 
 ## Combien de bâche, combien de terre
 
@@ -39,6 +46,8 @@ La bâche couvre le fond, les deux berges et un rebord. Compte la longueur plus 
 | 8 × 5 m | 31 m² | 10,40 × 7,40 m | 11 m³ | environ 20 m³ |
 
 La terre gonfle de 30 à 50 % quand on la sort [2]. Pour la mare de 5 × 3 m, cela fait plus de cent brouettes. Décide où elle ira avant le premier coup de bêche : un petit talus au nord de la mare fait un bon endroit chaud pour des framboisiers.
+
+[[door]]
 
 ## Bâche ou argile
 
@@ -55,6 +64,8 @@ L'eau de pluie vaut mieux que celle du robinet, trop riche en minéraux, qui ver
 En été, le niveau baisse, et une mare qui perd 20 cm en août se porte bien. Garde simplement le point profond en eau.
 
 Prévois aussi le débordement. Un passage de 50 cm de large, 3 cm plus bas que le reste du bord, garni de galets, mène l'eau vers une [baissière](page:guides/swale-on-contour) ou une plate-bande qui aime l'humidité.
+
+![Une mare en terrassement couverte d'une bâche noire, avec un palier peu profond et un tuyau qui la remplit](site:pond-liner "Bioul, pendant le chantier : le palier et le fond se voient bien avant que l'eau monte.")
 
 ![Une mare ronde bordée de pierres et de jeunes plantes, au milieu d'allées de copeaux](site:bioul-pond "Bioul, octobre 2025. L'eau est en place depuis huit mois et les berges sont plantées.")
 

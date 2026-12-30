@@ -3,6 +3,7 @@
     <h1><%= site_title("home.hero.title") %></h1>
     <p class="lead"><%= site_copy("home.hero.lead") %></p>
     <%= render "site/door" %>
+    <p class="door-others"><%= site_copy("home.hero.others") %></p>
   </div>
   <figure class="hero-block">
     <div class="block" data-loop="<%= vite_asset_path("images/site/four-sources-clouds.webm") %> <%= vite_asset_path("images/site/four-sources-clouds.mp4") %>">
@@ -112,7 +113,7 @@
   <div>
     <h2 id="limits-title"><%= site_title("home.limits.title") %></h2>
     <figure class="beside">
-      <%= site_picture "naninne-planting", alt: t("marketing.home.limits.photo_alt"), sizes: "(min-width: 1000px) 36vw, 92vw" %>
+      <%= site_picture "level-check", alt: t("marketing.home.limits.photo_alt"), sizes: "(min-width: 1000px) 36vw, 92vw" %>
       <figcaption><%= site_copy("home.limits.photo") %></figcaption>
     </figure>
   </div>

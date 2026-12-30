@@ -5,8 +5,13 @@ lead: "Une haie champêtre plantée coûte autour de 14 € le mètre sur un ran
 updated: 2026-12-30
 published: 2026-12-30
 order: 30
-picture: "ui-meadow"
+picture: "shrub-line"
 formal: true
+ask: "Où passerait la haie ?"
+next:
+  tree-row-spacing: "Des arbres en lignes dans la même parcelle."
+  swale-on-contour: "Sur une pente, la haie et le fossé suivent la même courbe."
+  french-hedge-aid: "Les règles et les montants de l'autre côté de la frontière."
 ---
 
 La Wallonie ne publie pas de barème de coût. Nous citons donc celui du Pacte haie français, qui sert à calculer des aides : 13,97 € le mètre pour un rang et 18,58 € pour deux [1]. Un devis près de chez vous peut s'en écarter, surtout si la parcelle est pâturée et qu'il faut une clôture.
@@ -22,6 +27,8 @@ La Wallonie ne publie pas de barème de coût. Nous citons donc celui du Pacte h
 La prime ne dépasse jamais 80 % des factures [2]. Pour une haie que vous plantez seul·e avec des plants bon marché, c'est souvent ce plafond qui compte.
 
 Les autres plantations aidées sont le taillis linéaire (1,50 à 4 € par mètre), l'alignement (6 € par arbre, 2 € par bouture de saule) et le verger (25 € par arbre, à partir de 15 arbres).
+
+[[door]]
 
 ## Qui peut la demander
 
@@ -55,6 +62,8 @@ Avant le nombre de rangs, décidez ce que la haie doit faire.
 Contre le vent, elle abrite environ dix fois sa hauteur, à condition de le laisser passer à moitié : un mur le renvoie plus loin, plus fort. En travers de la pente, elle retient la terre. Le long d'un potager, elle nourrit les insectes et les gens, avec du noisetier, du sureau, du cornouiller mâle ou de l'aubépine.
 
 Regardez aussi l'air froid. Une haie dense en bas de pente le bloque, et le gel de printemps reste sur les fruitiers. Une ouverture au point bas le laisse sortir.
+
+![Des arbustes en pot alignés au bord d'une tranchée de terre, avec des fanions orange](site:shrub-line "Le Domaine, à Bruxelles, 2026. Les plants sont posés à leur place avant qu'on creuse.")
 
 ![Vue 3D d'une prairie en pente avec trois haies qui suivent la courbe, et la fiche de l'une d'elles](site:ui-meadow "Trois haies sur une prairie de 8,8 ha, à quinze ans. La fiche compte 1 248 plants pour 436 m sur deux rangs.")
 

@@ -7,7 +7,12 @@ updated: 2026-12-30
 published: 2026-12-30
 order: 12
 formal: false
-picture: "plan-master"
+picture: "client-table"
+ask: "Quel terrain vas-tu dessiner ?"
+next:
+  fruit-tree-spacing: "La largeur à donner à chaque cercle."
+  swale-on-contour: "Lire la pente et tracer la courbe."
+  agroforestry-software: "Dessiner à l'écran : six logiciels comparés."
 ---
 
 ## Choisir l'échelle
@@ -23,6 +28,8 @@ Au 1:200, un mètre dehors fait un demi-centimètre sur la feuille. Voici ce qui
 | 1:1 000 | 297 × 210 m | 420 × 297 m | l'ensemble d'une ferme |
 
 Garde deux échelles : une pour l'ensemble, une pour le coin que tu plantes cette année.
+
+[[door]]
 
 ## Préparer le fond
 
@@ -54,6 +61,8 @@ Une saison entière est l'idéal. Si tu veux planter avant, commence par le coin
 **Les arbustes, puis les plantes basses.** Remplis la lumière qui reste. Les groseilliers et les vivaces occupent les dix premières années, avant que les couronnes se rejoignent.
 
 ![Plan A3 d'un jardin-forêt : bâtiments en gris, mares reliées par un fossé, chaque plante numérotée](site:plan-a3 "Le jardin-forêt de Tourinnes-la-Grosse, 1 720 m², au 1:200 sur un A3. Les numéros renvoient à la liste des plantes.")
+
+![Un plan de jardin dessiné et colorié sur une table, avec des figurines posées autour](site:client-table "Bioul : on dessine à plusieurs sur le fond imprimé, avant de passer au propre.")
 
 ## Vérifier avant de commander
 

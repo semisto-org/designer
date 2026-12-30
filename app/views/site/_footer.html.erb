@@ -16,7 +16,7 @@
       semisto: [ [ :about, "footer.about_link" ], [ "https://www.semisto.org", "semisto.org" ], [ :privacy, "footer.privacy" ], [ :terms, "footer.terms" ] ]
     }.each do |group, links| %>
       <nav aria-label="<%= t("marketing.footer.#{group}") %>">
-        <h2><%= t("marketing.footer.#{group}") %></h2>
+        <p class="foot-title"><%= t("marketing.footer.#{group}") %></p>
         <ul>
           <% links.each do |target, label| %>
             <li><a href="<%= target.is_a?(Symbol) ? site_path(target) : target %>"><%= label.include?(".org") ? label : t("marketing.#{label}") %></a></li>

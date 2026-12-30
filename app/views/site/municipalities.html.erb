@@ -40,7 +40,13 @@
 </section>
 
 <section class="wrap band split" aria-labelledby="steps-title">
-  <h2 id="steps-title"><%= site_title("municipalities.steps.title") %></h2>
+  <div>
+    <h2 id="steps-title"><%= site_title("municipalities.steps.title") %></h2>
+    <figure class="beside">
+      <%= site_picture "garden-sign", alt: t("marketing.municipalities.steps.photo_alt"), sizes: "(min-width: 1000px) 36vw, 92vw" %>
+      <figcaption><%= site_copy("municipalities.steps.photo") %></figcaption>
+    </figure>
+  </div>
   <%= render "site/facts", items: site_list("municipalities.steps.rows") %>
 </section>
 

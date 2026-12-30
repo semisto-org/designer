@@ -1,6 +1,6 @@
 ---
-title: "Quel logiciel pour concevoir un jardin-forêt ou une parcelle agroforestière ?"
-seo_title: "Logiciels d'agroforesterie et de jardin-forêt comparés"
+title: "Logiciels de permaculture, de jardin-forêt et d'agroforesterie comparés"
+seo_title: "Logiciels de permaculture et d'agroforesterie comparés"
 description: "Terranova, RegenWorks, Overyield, AgroForest Designer, Permapeople et QGIS comparés : relief, langue, prix, pour qui. Avec les cas où un autre convient mieux."
 lead: "Pour un jardin-forêt, des haies ou une petite ferme en Belgique ou en France, Terranova est fait pour cela, en français et en néerlandais. Pour de l'agroforesterie en grandes cultures seule, regarde RegenWorks. Pour un carré de plantes compagnes sans carte, Permapeople est gratuit et suffit."
 updated: 2026-12-30
@@ -8,9 +8,14 @@ published: 2026-12-30
 order: 40
 picture: "ui-editor"
 formal: false
+ask: "Quel terrain connais-tu par cœur ?"
+next:
+  permaculture-plan: "Pour dessiner d'abord sur papier, ou savoir quoi mettre sur le plan."
+  forest-garden: "Pour savoir ce que le logiciel devra dessiner."
+  tree-row-spacing: "Pour calculer l'écart que tu lui donneras."
 ---
 
-Nous éditons Terranova : lis cette page en le sachant. Nous l'avons écrite d'après ce que chaque éditeur publie sur son propre site au 30 décembre 2026, sans tester à fond les produits des autres. Une case « non indiqué » veut dire que nous n'avons pas trouvé l'information, et rien de plus.
+Nous éditons Terranova : lis cette page en le sachant. Nous l'avons écrite d'après ce que chaque éditeur publie sur son propre site au 30 décembre 2026, sans tester à fond les produits des autres. Une case « non indiqué » veut dire que nous n'avons pas trouvé l'information.
 
 | Logiciel | Fait surtout pour | Relief du terrain | Croissance des arbres | Langue du site | Prix publié |
 | --- | --- | --- | --- | --- | --- |
@@ -20,6 +25,8 @@ Nous éditons Terranova : lis cette page en le sachant. Nous l'avons écrite d'a
 | [AgroForest Designer](https://www.agroforestdesigner.com/en/) | forêts comestibles et permaculture | courbes et profils en coupe | 1 à 20 ans | anglais | gratuit, puis 14,99 à 49,99 € par mois |
 | [Permapeople](https://permapeople.org/permaculture-garden-planner) | associations de plantes et plates-bandes | non indiqué | non indiqué | anglais | gratuit |
 | [QGIS](https://qgis.org) | cartographie générale | oui, avec tes données | non | français et autres | gratuit et libre |
+
+[[door]]
 
 ## Quand un autre outil te conviendra mieux
 
@@ -53,3 +60,14 @@ Avec Terranova, la réponse à la troisième question est oui, et le premier ter
 ## Une erreur ?
 
 Si tu édites l'un de ces logiciels et qu'une information est fausse ou dépassée, écris à [hello@semisto.org](mailto:hello@semisto.org). Nous corrigerons et nous changerons la date en haut de la page.
+
+## Sources
+
+1. RegenFarmer, [RegenWorks, agroforestry planning software](https://regenfarmer.com/agroforestry-planning-software/).
+2. Overyield, [Pricing](https://www.overyield.com/pricing).
+3. AgroForest Designer, [page d'accueil et tarifs](https://www.agroforestdesigner.com/en/).
+4. Permapeople, [Permaculture garden planner](https://permapeople.org/permaculture-garden-planner).
+5. QGIS, [site du projet](https://qgis.org).
+6. Terranova : [nos tarifs](page:pricing) et [notre code](https://github.com/semisto-org/designer).
+
+Pages consultées le 30 décembre 2026.

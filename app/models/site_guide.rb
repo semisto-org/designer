@@ -3,14 +3,15 @@
 #
 #   title, seo_title (optional, for search results), description, lead,
 #   published, updated (dates), order, formal (« vous »), picture (shown to
-#   search engines and on shared links)
+#   search engines and on shared links), next (three guides to read after it,
+#   { slug: why }), ask (the question of its address field, `[[door]]`)
 #
 # On top of Markdown: `![alt](site:<picture> "caption")` shows a picture of
 # app/frontend/images/site, `[[field]]` a drawing of app/views/site, and
 # `[label](page:farms)` leads to a public page in the visitor's language.
 class SiteGuide
   DIR = Rails.root.join("app/guides")
-  DRAWINGS = %w[field alleys].freeze
+  DRAWINGS = %w[field alleys pond door].freeze
   FRONT_MATTER = /\A---\s*\n(.*?)\n---\s*\n/m
   OPTIONS = { extension: { table: true, autolink: true, header_ids: "" }, render: { unsafe: false } }.freeze
   ANCHOR = %r{<a [^>]*class="anchor"[^>]*></a>}
@@ -44,6 +45,8 @@ class SiteGuide
   def published = meta[:published]
   def picture = meta[:picture]
   def formal? = meta[:formal]
+  # The guides to read after this one, each with its reason.
+  def next_guides = meta.fetch(:next, {}).map { |slug, reason| [ self.class.find(slug.to_s), reason ] }
   def path = "#{SitePaths.path(:guides)}/#{slug}"
 
   # The body in HTML, prices filled in; the view turns pictures, drawings and

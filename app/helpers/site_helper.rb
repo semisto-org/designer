@@ -13,9 +13,10 @@ module SiteHelper
       .gsub(/(?<=\s|\()'([^'\n]+)'(?=[\s,.)]|\z)/, "‘\\1’").tr("'", "’")
       .gsub(/ (?=[:;?!»%])/, NBSP)
       .gsub("« ", "«#{NBSP}")
+      .gsub(/\be-mail/, "e\u2011mail")
       .gsub(/\b0\d{2,3}(?: \d{2}){3}\b/) { _1.tr(" ", NBSP) }
       .gsub(/(\d) (?=\d{3}\b)/, "\\1#{NBSP}")
-      .gsub(/(\d) (?=(?:€|m²|m\b|cm\b|ha\b|km\b|Go\b|GB\b|ares?\b|ans?\b|jaar\b|jours?\b|dagen\b|heures\b|uur\b|cartes?\b|kaart|mois\b))/, "\\1#{NBSP}")
+      .gsub(/(\d) (?=(?:€|m²|m³|m\b|cm\b|ha\b|km\b|Go\b|GB\b|ares?\b|ans?\b|jaar\b|jours?\b|dagen\b|heures\b|uur\b|cartes?\b|kaart|mois\b))/, "\\1#{NBSP}")
   end
 
   # A string of config/locales/marketing.*.yml, relative to the page
@@ -92,7 +93,7 @@ module SiteHelper
       .gsub(/href="(page:[^"]+)"/) { %(href="#{site_href($1)}") }
       .gsub(%r{<table>.*?</table>}m) { guide_table(_1, caption: $~.pre_match.scan(%r{<h2[^>]*>(.*?)</h2>}m).last&.first) }
       .gsub(SiteGuide::PICTURE) { tag.figure(site_picture($1, alt: CGI.unescapeHTML($2), sizes: "(min-width: 60rem) 56rem, 92vw") + (tag.figcaption(CGI.unescapeHTML($3)) if $3)) }
-      .gsub(SiteGuide::DRAWING) { render("site/guide_#{$1}") }
+      .gsub(SiteGuide::DRAWING) { render("site/guide_#{$1}", guide:) }
     html.html_safe
   end
 

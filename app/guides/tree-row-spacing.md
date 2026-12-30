@@ -7,6 +7,11 @@ published: 2026-12-30
 order: 20
 picture: "field-year-15"
 formal: true
+ask: "Sur quelle parcelle iraient ces lignes ?"
+next:
+  hedge-cost-and-subsidies: "Abriter le bord du champ, et se faire aider pour le payer."
+  french-hedge-aid: "La limite des 100 arbres par hectare, en France."
+  swale-on-contour: "Quand la pente passe avant la largeur de la rampe."
 ---
 
 ## Le tableau, selon votre rampe
@@ -29,6 +34,8 @@ Le champ dessiné ci-dessous a un arbre tous les 10 m et de vraies tournières :
 [[field]]
 
 ![Vue 3D d'un champ entre deux routes, avec sept lignes d'arbres d'une quinzaine d'années](site:field-year-15 "Le même champ à l'année 15, dans la vue 3D de Terranova. Exemple dessiné par nous, relief et photo de l'IGN.")
+
+[[door]]
 
 ## Partir de l'outil le plus large
 

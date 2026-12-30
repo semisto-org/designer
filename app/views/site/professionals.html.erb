@@ -8,13 +8,17 @@
   </div>
 </div>
 <figure class="wrap">
-  <%= site_picture "plan-master", alt: t("marketing.professionals.head.alt"), sizes: "(min-width: 1240px) 1200px, 92vw", class: "sheet", eager: true %>
+  <%= site_picture "plan-a3", alt: t("marketing.professionals.head.alt"), sizes: "(min-width: 1240px) 1200px, 92vw", class: "sheet", eager: true %>
   <figcaption><%= site_copy("professionals.head.caption") %></figcaption>
 </figure>
 
 <section class="wrap band" aria-labelledby="day-title">
   <h2 id="day-title" class="narrow"><%= site_title("professionals.day.title") %></h2>
   <%= render "site/facts", items: site_list("professionals.day.rows"), two: true %>
+  <figure class="inset">
+    <%= site_picture "client-table", alt: t("marketing.professionals.plan.table_photo_alt"), sizes: "(min-width: 1000px) 56vw, 92vw" %>
+    <figcaption><%= site_copy("professionals.plan.table_photo") %></figcaption>
+  </figure>
 </section>
 
 <section class="band sand" id="examples" aria-labelledby="examples-title">
@@ -67,6 +71,10 @@
   </div>
   <%= render "site/table", head: site_list("professionals.plan.head"), rows: site_list("professionals.plan.rows") %>
   <p class="credit"><%= site_copy("professionals.plan.limit") %></p>
+  <div class="split ledger">
+    <h3><%= site_copy("professionals.plan.cad_title") %></h3>
+    <%= render "site/facts", items: site_list("professionals.plan.cad") %>
+  </div>
 </section>
 
 <section class="wrap band split" aria-labelledby="prices-title">

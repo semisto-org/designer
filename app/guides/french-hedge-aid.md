@@ -8,6 +8,11 @@ published: 2026-12-30
 order: 32
 picture: "ui-rows"
 formal: true
+ask: "Où se trouve la parcelle ?"
+next:
+  tree-row-spacing: "Rester sous les 100 arbres par hectare en gardant la place de la rampe."
+  hedge-cost-and-subsidies: "Le coût d'une haie au mètre, selon le nombre de rangs."
+  swale-on-contour: "Poser la haie sur la courbe quand la parcelle est en pente."
 ---
 
 ## Le bonus haie de la PAC
@@ -27,6 +32,8 @@ La certification coûte 567,50 € d'audit tous les deux ans et 100 € de redev
 
 En 2026, il fallait s'engager avant le 15 mai, signer le contrat de certification avant le 15 juin et avoir passé l'audit avant le 31 août [2]. Attendez-vous à un calendrier proche l'an prochain, et vérifiez-le auprès de votre DDT.
 
+[[door]]
+
 ## L'autre voie : les éléments favorables à la biodiversité
 
 L'écorégime paie aussi la part de haies, d'arbres et de surfaces non productives. L'Association française d'agroforesterie indique environ 60 € par hectare à partir de 7 % de la surface, et 80 € à partir de 10 % [3]. Cette voie ne se cumule pas avec le bonus haie.
@@ -38,6 +45,8 @@ Chaque élément a sa valeur : 30 m² par arbre isolé, 10 m² par mètre d'arbr
 Une parcelle garde ses aides de base tant qu'elle ne dépasse pas 100 arbres par hectare. Les fruitiers et les prairies permanentes suivent d'autres règles [3]. Une ligne tous les 26 m avec un arbre tous les 8 m en donne 48 : vous êtes loin de la limite. [Le calcul selon votre rampe](page:guides/tree-row-spacing)
 
 Attention à l'autre bord. En 2024, l'appel à projets du Pacte en faveur de la haie ne finançait les alignements qu'entre 30 et 100 arbres par hectare [4]. Le champ d'exemple de notre [page des fermes](page:farms), avec un arbre tous les 10 m, en compte 29 : il aurait été refusé. En plantant tous les 9 m, il passait.
+
+![Un champ vu du ciel avec sept lignes d'arbres et la liste des plants](site:ui-rows "Un champ de 7,2 ha dans l'Oise, avec 210 arbres : 29 par hectare, bien sous la limite de 100. Exemple dessiné par nous.")
 
 ## L'aide à la plantation
 

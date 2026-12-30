@@ -8,6 +8,11 @@ published: 2026-12-30
 order: 15
 formal: false
 picture: "bioul-swales"
+ask: "Quelle pente veux-tu regarder ?"
+next:
+  garden-pond: "Garder l'eau au lieu de l'infiltrer."
+  forest-garden: "Quoi planter sur le bourrelet."
+  permaculture-plan: "Reporter la courbe sur un plan à l'échelle."
 ---
 
 On lit aussi *swale*, le mot anglais. La terre retirée forme un bourrelet du côté aval, et c'est là qu'on plante : les racines y trouvent un sol ameubli, avec l'eau juste au-dessus.
@@ -30,6 +35,8 @@ Un mètre de large et 30 cm de profondeur suffisent pour un jardin ; Triple Perf
 | 100 m | 20 m³ | 3 330 m² |
 
 Le calcul compte 20 % de ruissellement sur l'herbe, soit 6 litres par mètre carré pour 30 mm de pluie. Une terre nue en laisse partir la moitié en plus, une toiture ou une terrasse plus de quatre fois plus. Compte donc à part tout ce qui arrive d'un toit ou d'un chemin.
+
+[[door]]
 
 Laisse 15 à 30 m entre deux baissières. Cette bande reste un pré, une culture ou un verger.
 
@@ -56,6 +63,10 @@ Un relief public à 1 m, comme il en existe pour la Wallonie et la France, te do
 
 Tôt ou tard, un orage la remplira. Choisis toi-même l'endroit où elle débordera : un passage large d'un mètre ou deux, un peu plus bas que le bourrelet, garni de pierres ou d'herbe dense. L'eau doit y sortir sur un sol stable, vers une mare ou la baissière suivante.
 
+## Le permis, en Wallonie
+
+Pour le SPW, creuser un fossé modifie le relief du sol, et cela demande un permis d'urbanisme [4]. Une petite baissière de jardin peut en être dispensée selon le lieu et le volume de terre : appelle le service urbanisme de ta commune avant de louer la pelleteuse.
+
 ## Quand il ne faut pas en creuser
 
 - Au-dessus d'une maison, d'une cave, d'une fosse septique ou d'un talus instable.
@@ -74,3 +85,4 @@ C'est la même idée, à l'échelle d'une ferme. L'Australien P. A. Yeomans l'a 
 1. Semisto, [chapitres « eau » et « terrassement » de la méthode de conception](https://github.com/semisto-org/designer/tree/main/app/design_guides), publiés avec le code de Terranova. Les pentes, les écarts et les seuils d'infiltration en viennent.
 2. Les volumes et les surfaces sont calculés par nous : section utile de 0,2 m² par mètre, 20 % de ruissellement sur une prairie. Ce sont des ordres de grandeur, à revoir avec ton essai d'infiltration.
 3. Triple Performance, [Swale](https://en.tripleperformance.ag/wiki/Swale), qui cite Alain Malard, *Vigne, vin et permaculture*, 2021. Page consultée le 30 décembre 2026.
+4. SPW, cellule GISER, [Fossés et noues](https://inondations.wallonie.be/files/documents_a_telecharger/GISER/Fiches%20info%26tech/GISER%20Tech1.01%20Foss%c3%a9s%26Noues_2024-04.pdf), avril 2024.

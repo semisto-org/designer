@@ -2,12 +2,17 @@
 title: "Combien coûte un jardin-forêt ?"
 seo_title: "Prix d'un jardin-forêt au m² : budget de 1 000 m²"
 description: "Le budget d'un jardin-forêt de 1 000 m², poste par poste : arbres, petits fruits, vivaces, paillage, terrassement. Planté soi-même ou par des pros."
-lead: "Compte environ 1,50 € par mètre carré si tu plantes toi-même des jeunes plants à racines nues, et autour de 15 € si des professionnels conçoivent, fournissent et plantent. Entre les deux, tout se joue sur la taille des plants et sur la terre à déplacer."
+lead: "Compte environ 1,50 € par mètre carré, hors clôture, eau et outils, si tu plantes toi-même des jeunes plants à racines nues, et autour de 15 € si des professionnels conçoivent, fournissent et plantent. Entre les deux, tout se joue sur la taille des plants et sur la terre à déplacer."
 updated: 2026-12-30
 published: 2026-12-30
 order: 14
 formal: false
-picture: "naninne-planting"
+picture: "perennial-crate"
+ask: "Où serait ce jardin ?"
+next:
+  fruit-tree-spacing: "Le nombre d'arbres décide d'une bonne part du prix."
+  garden-pond: "La terre à sortir est le poste le plus difficile à deviner."
+  hedge-cost-and-subsidies: "Ce que la Wallonie rembourse pour une haie ou un verger."
 ---
 
 ## Un budget de 1 000 m², planté soi-même
@@ -26,19 +31,21 @@ Voici un jardin simple : huit fruitiers, quatre-vingts arbustes, des vivaces au 
 
 Le prix des arbustes et des protections vient d'un guide breton de 2024 et d'un barème français de la même année, hors taxes, que nous avons arrondis vers le haut [3][4]. Le compte ne prévoit ni outils, ni clôture, ni eau, ni ton temps.
 
+[[door]]
+
 ## Ce qui fait monter la note
 
 **La taille des plants.** Un groseillier coûte 5 € en racines nues et 15 € en pot dans le même catalogue. Pour quarante arbustes, l'écart fait 400 €. Le petit plant rattrape souvent le grand en trois ou quatre ans, parce qu'il a moins souffert du déménagement.
 
 **Les vivaces.** C'est le premier poste du tableau. Beaucoup se divisent : douze pieds de consoude ou de menthe en donnent cent en deux ans. Plante une petite zone la première année, puis multiplie.
 
-**Les animaux.** Protéger un arbre du bétail coûte 24 € au lieu de 7 € contre le gibier, hors taxes [4]. Là où passent les chevreuils, une clôture autour du jardin revient vite moins cher.
+**Les animaux.** Protéger un arbre du bétail coûte environ 29 € au lieu de 8 € contre le gibier [4]. Là où passent les chevreuils, une clôture autour du jardin revient vite moins cher.
 
 **La terre.** Une mare et deux baissières demandent une pelleteuse pour une journée ou deux. Demande un devis avant de les dessiner en détail, et prévois où ira la terre. [Dimensionner une mare](page:guides/garden-pond)
 
 **La hâte.** Un sol préparé une saison à l'avance, sous du carton et du broyat souvent gratuits, demande moins de plants de remplacement.
 
-![Des bénévoles plantent des arbustes à travers une bâche, au milieu de caisses de jeunes plants](site:naninne-planting "Naninne, avril 2023. Des plants jeunes, un sol déjà couvert, et des mains.")
+![Une caisse de fraisiers en godets posée dans l'herbe, à côté d'une personne qui plante](site:perennial-crate "Le Domaine, à Bruxelles, 2026. Une caisse de fraisiers en godets, prêts à couvrir le sol.")
 
 ## Avec des professionnels
 
@@ -52,7 +59,7 @@ Entre tout faire et tout déléguer, il existe un milieu : faire dessiner le pla
 
 L'arrosage des trois premiers étés compte plus que tout le reste. Prévois une cuve et un tuyau, ou un seau de 10 à 20 litres par jeune arbre et par semaine sèche. Ajoute du broyat chaque automne et de quoi remplacer les pertes, 5 à 10 % des plants la première année.
 
-Ensuite, les dépenses deviennent faibles. Le temps, lui, ne disparaît pas : taille, fauche, récolte.
+Ensuite, les dépenses deviennent faibles. Il reste la taille, la fauche et la récolte.
 
 ## Les aides
 

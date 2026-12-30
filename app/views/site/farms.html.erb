@@ -69,10 +69,6 @@
       <ul><% site_list("farms.case.items").each do |item| %><li><%= typo item %></li><% end %></ul>
       <p class="more"><%= site_copy("farms.case.link") %></p>
     </div>
-    <figure class="case-photo">
-      <%= site_picture "hulplanche", alt: t("marketing.farms.case.photo_alt"), sizes: "(min-width: 1000px) 40vw, 100vw" %>
-      <figcaption><%= site_copy("farms.case.photo") %></figcaption>
-    </figure>
     <figure class="case-sheet">
       <%= site_picture "hulplanche-sheet", alt: t("marketing.farms.case.sheet_alt"), sizes: "(min-width: 1000px) 34vw, 100vw" %>
       <figcaption><%= site_copy("farms.case.sheet") %></figcaption>
@@ -95,10 +91,17 @@
       <p class="credit"><%= site_copy("farms.money.rows_note") %></p>
     </div>
   </div>
-  <div class="aside">
+  <div class="split ledger">
     <h3><%= site_copy("farms.money.table_title") %></h3>
-    <p><%= site_copy("farms.money.table_body") %></p>
+    <div>
+      <p><%= site_copy("farms.money.table_body") %></p>
+      <p><%= site_copy("farms.money.table_body_2") %></p>
+    </div>
   </div>
+  <figure class="screen">
+    <%= site_picture "ui-finance", alt: t("marketing.farms.money.table_alt"), sizes: "(min-width: 1240px) 1200px, 92vw" %>
+    <figcaption><%= site_copy("farms.money.table_caption") %></figcaption>
+  </figure>
 </section>
 
 <section class="wrap band split" aria-labelledby="size-title">

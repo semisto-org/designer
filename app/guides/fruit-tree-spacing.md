@@ -7,7 +7,12 @@ updated: 2026-12-30
 published: 2026-12-30
 order: 12
 formal: false
-picture: "ui-draw-3"
+picture: "young-tree"
+ask: "Sur quel terrain veux-tu les planter ?"
+next:
+  forest-garden: "Ce qu'on met entre les fruitiers en attendant qu'ils grandissent."
+  permaculture-plan: "Reporter les couronnes adultes sur un plan."
+  forest-garden-cost: "Le prix des arbres, des arbustes et du reste."
 ---
 
 L'étiquette de la jardinerie donne la variété : 'Reinette', 'Conférence', 'Mirabelle'. La variété décide du fruit. La taille de l'arbre vient surtout du porte-greffe, c'est-à-dire des racines d'un autre arbre sur lesquelles on l'a greffé.
@@ -30,6 +35,8 @@ Ces écarts viennent du Centre wallon de recherches agronomiques, à Gembloux [1
 La fondation suisse ProSpecieRara, qui conserve les anciennes variétés, plante un peu plus serré en haute-tige : 10 m pour un pommier ou un poirier, 12 m pour un cerisier, 8 m pour un prunier, un cognassier ou un pêcher. Elle donne 16 m au noyer et 14 m au châtaignier [2].
 
 L'écart entre ces deux sources est normal. Dans une terre profonde, avec de l'eau, prends la valeur haute.
+
+[[door]]
 
 ## Basse-tige, demi-tige, haute-tige
 
@@ -64,6 +71,8 @@ Divise ce qui reste après la maison, la cour, les passages et une clairière. S
 Pour deux pommiers, vérifie qu'ils fleurissent en même temps : la plupart ont besoin du pollen d'une autre variété. Le pommier du voisin peut faire l'affaire.
 
 ## Planter au bon moment
+
+![Un jeune fruitier à racines nues juste planté, avec son piquet orange, devant un talus de terre](site:young-tree "Bioul, en fin d'hiver. Le piquet marque l'endroit mesuré sur le plan.")
 
 En racines nues, on plante de la mi-novembre à la fin mars, hors gel [4]. Le bourrelet de greffe reste 5 à 10 cm au-dessus du sol. Enterré, il fait ses propres racines, et l'arbre nain que tu avais payé devient grand.
 

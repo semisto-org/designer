@@ -1,0 +1,15 @@
+<%# A 5 m pond in section, sixty units per metre, both ways the same scale. %>
+<figure class="pond-cut">
+  <svg viewBox="0 0 390 142" role="img" aria-label="<%= typo t("marketing.guides.pond.alt") %>">
+    <path class="ground" d="M0 48H45L105 54 121 66H152L163 78H192L212 96H285L318 66 345 48H390V142H0z"/>
+    <path class="pool" d="M45 48L105 54 121 66H152L163 78H192L212 96H285L318 66 345 48z"/>
+    <path class="liner" d="M27 48H45L105 54 121 66H152L163 78H192L212 96H285L318 66 345 48H363"/>
+    <g class="dims">
+      <path d="M45 26H345M45 22v8M345 22v8"/><text x="195" y="19" text-anchor="middle"><%= typo t("marketing.guides.pond.width") %></text>
+      <path d="M45 40H105M45 37v6M105 37v6"/><text x="112" y="43"><%= typo t("marketing.guides.pond.beach") %></text>
+      <text x="136" y="83" text-anchor="middle">30 cm</text><text x="178" y="95" text-anchor="middle">50 cm</text><text x="248" y="113" text-anchor="middle">80 cm</text>
+      <text x="4" y="43"><%= t("marketing.guides.pond.north") %></text><text x="386" y="43" text-anchor="end"><%= t("marketing.guides.pond.south") %></text>
+    </g>
+  </svg>
+  <figcaption><%= site_copy("guides.pond.caption") %></figcaption>
+</figure>

@@ -1,13 +1,14 @@
 <%# The address field: it opens the visitor's own land without an account
     (TrialsController). Without JavaScript the form goes to /essai, which
-    asks the same question. `formal`: the page says « vous » / « u »; `client`: the land is a client's. %>
+    asks the same question. `formal`: the page says « vous » / « u »; `client`: the land is a client's;
+    `label`: another question, asked in the middle of a guide. %>
 <% tone = local_assigns[:formal] ? "_formal" : "" %>
 <% ask = local_assigns[:client] ? "_client" : tone %>
 <% id = local_assigns.fetch(:id, "door") %>
 <form class="door" id="<%= id %>" action="/essai" method="get" data-door
   data-searching="<%= typo t("marketing.door.searching") %>" data-starting="<%= typo t("marketing.door.starting") %>"
   data-choose="<%= typo t("marketing.door.choose") %>" data-none="<%= typo t("marketing.door.none#{tone}") %>" data-error="<%= typo t("marketing.door.error#{tone}") %>">
-  <label for="<%= id %>-q"><%= typo t("marketing.door.label#{ask}") %></label>
+  <label for="<%= id %>-q"><%= typo local_assigns[:label] || t("marketing.door.label#{ask}") %></label>
   <div class="door-row">
     <input id="<%= id %>-q" name="q" type="search" autocomplete="street-address" enterkeyhint="search" required minlength="3" placeholder="<%= typo t("marketing.door.placeholder") %>">
     <button class="btn" type="submit"><%= t("marketing.door.submit#{ask}") %></button>
@@ -15,7 +16,7 @@
   <button class="locate" type="button" data-locate hidden data-locating="<%= typo t("marketing.door.locating") %>" data-located="<%= t("marketing.door.located") %>" data-denied="<%= typo t("marketing.door.denied#{tone}") %>"><%= t("marketing.door.locate") %></button>
   <div class="door-out" role="status" aria-live="polite"></div>
   <% if id == "door" %>
-    <p class="door-note"><%= typo t("marketing.door.note#{tone}") %> <span class="on-phone"><%= typo t("marketing.door.note_phone#{tone}") %></span></p>
+    <p class="door-note"><%= typo t("marketing.door.note#{tone}") %><% unless local_assigns[:client] %> <span class="on-phone"><%= typo t("marketing.door.note_phone#{tone}") %></span><% end %></p>
   <% else %>
     <p class="door-note"><%= typo t("marketing.door.note_short") %></p>
   <% end %>
