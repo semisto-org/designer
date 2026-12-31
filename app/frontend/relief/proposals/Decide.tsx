@@ -7,11 +7,13 @@ import { capital } from '@/relief/keep/names'
 import { Warned } from '@/relief/stroke/Warned'
 import type { HeldState } from '@/relief/repair/RepairHand'
 import { SKETCH_YEARS } from './proposals.ts'
+import type { Whose } from './whose.ts'
 
 /** Beside a proposal one holds: why the AI put it there, what the land says of it, and the person's word on it. */
-export function Decide({ state: { lines, warnings, beneath }, reason, grown, touch, onDecide, onBeneath, onClose }: {
+export function Decide({ state: { lines, warnings, beneath }, reason, whose, grown, touch, onDecide, onBeneath, onClose }: {
   state: HeldState
   reason: string | null
+  whose: Whose
   /** How tall it will stand, as the pencil draws it on the land (m). */
   grown: number | null
   touch: boolean
@@ -24,12 +26,12 @@ export function Decide({ state: { lines, warnings, beneath }, reason, grown, tou
     <div className="p-3.5 pt-2.5">
       <div className="flex items-start gap-1">
         <div className="min-w-0 flex-1">
-          <p className="flex items-center gap-1.5 font-hand text-xl leading-tight text-prune-700"><Pencil className="size-4 shrink-0" aria-hidden />{t('relief_proposals.card.mark')}</p>
+          <p className="flex items-center gap-1.5 font-hand text-xl leading-tight text-prune-700"><Pencil className="size-4 shrink-0" aria-hidden />{t(`relief_proposals.card.mark.${whose.is}`, whose.is === 'theirs' ? { name: whose.name } : {})}</p>
           <p className="font-serif text-xl font-semibold leading-tight text-loam-900">{capital(lines.title)}</p>
         </div>
         <IconButton label={t('relief_proposals.card.close')} onClick={onClose} className="-mr-2.5 -mt-2 size-12!"><X /></IconButton>
       </div>
-      <p className="proposal-reason my-2 max-h-44 overflow-y-auto pl-2.5 font-hand text-[1.4rem] leading-[1.2] text-prune-950">{reason || t('relief_proposals.card.no_reason')}</p>
+      <p className="proposal-reason my-2 max-h-44 overflow-y-auto pl-2.5 font-hand text-[1.4rem] leading-[1.2] text-prune-950">{reason || t(`relief_proposals.card.no_reason.${whose.is === 'mine' ? 'mine' : 'any'}`)}</p>
       {grown != null && <p className="text-sm leading-snug text-loam-800">{t('relief_proposals.card.grown', { years: SKETCH_YEARS, height: formatNumber(grown) })}</p>}
       {lines.more.map((line) => <p key={line} className="text-sm leading-snug text-loam-800">{capital(line)}</p>)}
       {warnings.map((one) => <Warned key={one.text} tone={one.tone} className="text-sm leading-snug">{one.text}</Warned>)}

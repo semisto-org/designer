@@ -15,6 +15,8 @@ import { OpenElement, putBack, valueAt } from './clash.ts'
 export type Question = { is: 'writing' | 'over'; id: number; key: string; who: string; theirs: MapFeature; mine: string; at: number }
 
 type Page = {
+  /** First names of the people on the map, by id: someone may write from another page. */
+  people: Readonly<Record<number, string>>
   now: (id: number) => MapFeature | undefined
   save: (id: number, patch: FeaturePatch) => Promise<unknown>
   /** Lays on the land what was waiting. */
@@ -26,6 +28,8 @@ type Page = {
 type Field = { el: HTMLInputElement | HTMLTextAreaElement; label: string; first: string }
 
 const WORDS_MAX = 40
+/** One's own value is on its way: theirs is not shown in its place meanwhile (ms). */
+const KEPT_MS = 4_000
 const written = (type: string) => !['checkbox', 'radio', 'range', 'color', 'file', 'button', 'submit'].includes(type)
 
 /** What the sheet calls a field; null when it has no name of its own there. */
@@ -58,6 +62,8 @@ export class ClashDesk {
   private names = new Map<number, string>()
   private field: Field | null = null
   private question: Question | null = null
+  /** One kept one's own over that copy: it is not laid before one's save is back. */
+  private kept: { id: number; lock: number; until: number } | null = null
   private page: Page
 
   constructor(page: Page) { this.page = page }
@@ -107,6 +113,8 @@ export class ClashDesk {
 
   /** A copy that came while one writes in a field it changes: it waits. */
   waits(feature: MapFeature): boolean {
+    const kept = this.kept
+    if (kept?.id === feature.properties.id && feature.properties.lockVersion <= kept.lock && Date.now() < kept.until) return true
     const here = this.page.now(feature.properties.id)
     if (!here || !this.writing || this.element.id !== feature.properties.id) return false
     return this.element.differs(here, feature).some((key) => this.inHand(key, feature))
@@ -114,6 +122,7 @@ export class ClashDesk {
 
   /** The page's copy of the element whose sheet is, or was, open. */
   holds(feature: MapFeature) {
+    if (this.kept?.id === feature.properties.id && feature.properties.lockVersion > this.kept.lock) this.kept = null
     if (this.question && this.question.id !== feature.properties.id) this.ask(null)
     const over = this.element.holds(feature, Date.now())
     if (over) this.askOver(over.theirs, over.who, over.key, feature)
@@ -165,7 +174,10 @@ export class ClashDesk {
     if (!question) return
     this.element.settled(question.key)
     this.ask(null)
-    if (question.is === 'writing') this.field?.el.blur()
+    if (question.is !== 'writing') return
+    this.kept = { id: question.id, lock: question.theirs.properties.lockVersion, until: Date.now() + KEPT_MS }
+    window.setTimeout(() => { this.kept = null; this.page.show() }, KEPT_MS)
+    this.field?.el.blur()
   }
 
   /** « Dominique vient de changer « Capacité » : 9 000 L. » */
@@ -190,7 +202,7 @@ export class ClashDesk {
 
   private nameOf(id: number | null): string {
     for (const peer of getPresence().peers) this.names.set(peer.user.id, firstName(peer.user.name))
-    return (id != null && this.names.get(id)) || t('drawing.live.someone')
+    return (id != null && (this.names.get(id) ?? this.page.people[id])) || t('drawing.live.someone')
   }
 
   private ask(question: Question | null) {

@@ -36,6 +36,7 @@ import { Pinned } from './Pinned.tsx'
 import type { PlantInk } from './plantStroke.ts'
 import { spacingOf } from './planting.ts'
 import type { ProposalsHandle } from '@/relief/proposals/Proposals'
+import type { WhoseAi } from '@/relief/proposals/whose.ts'
 import { isProposal } from '@/relief/proposals/proposals.ts'
 import type { RepairHandle } from '@/relief/repair/Repair'
 import { useMeasured } from '@/relief/start/useMeasured'
@@ -68,6 +69,8 @@ type Props = {
   /** Drawn in « Le projet », as the page's other tools do. */
   project: boolean
   elements: MapFeature[]
+  /** Who asked an AI for what it proposes. */
+  whose: WhoseAi
   growing: GrowingPlantsData
   growth: Growth
   /** The year of the plan one is in. */
@@ -163,7 +166,7 @@ function send(work: Work, about: Pick<Made, 'note' | 'ink'>, keeper: Keeper, pro
   return step.changes.map((change) => change.id)
 }
 
-function HandParts({ ref, hand, keeper, root, mapId, controller, surface, touch, active, elements, growing, growth, today, selectedId, land, onTake, onMore, onSheet, onHeld, onHolds, guest }: Props & { hand: StrokeHand; keeper: Keeper; root: HTMLElement | null }) {
+function HandParts({ ref, hand, keeper, root, mapId, controller, surface, touch, active, elements, whose, growing, growth, today, selectedId, land, onTake, onMore, onSheet, onHeld, onHolds, guest }: Props & { hand: StrokeHand; keeper: Keeper; root: HTMLElement | null }) {
   const state = useSyncExternalStore(hand.subscribe, hand.get)
   const kept = useSyncExternalStore(keeper.subscribe, keeper.get)
   const { ink, drawing, note, closes, made, budding } = state
@@ -384,14 +387,14 @@ function HandParts({ ref, hand, keeper, root, mapId, controller, surface, touch,
       {guest ? guest({ hand, keeper, kept, active, onStep: (direction) => step.current(direction), said: said && quoted(said), say: setSaid }) : (
         <Suspense fallback={null}>
           <Repair
-            ref={repair} mapId={mapId} hand={hand} keeper={keeper} across={land.across} today={today} touch={touch} active={active && !ink} nameOf={nameOf}
+            ref={repair} mapId={mapId} hand={hand} keeper={keeper} across={land.across} today={today} touch={touch} active={active && !ink} nameOf={nameOf} whose={whose}
             onHeld={() => { teach('hand'); hand.letGo(); hand.show(null); onHeld() }} onSheet={onSheet} onPlants={() => onMore('plants')} onSaid={setSaid}
             onDecide={(proposal, accept) => proposing.current?.decide(proposal, accept)}
             onState={(now) => { setMoving(now.moving); setCircles(now.circles); setHeld(now.ids) }}
           />
           {proposals.length > 0 && active && (
             <Proposals
-              ref={proposing} hand={hand} keeper={keeper} controller={controller} proposals={proposals} nameOf={nameOf} held={held}
+              ref={proposing} hand={hand} keeper={keeper} controller={controller} proposals={proposals} nameOf={nameOf} whose={whose} held={held}
               quiet={drawing || moving || !!ink || circles} room={made == null}
               take={(id) => { if (id == null) return repair.current?.letGo(); take(null); repair.current?.take([id]) }} say={setSaid}
             />

@@ -14,6 +14,7 @@ import { flagsInSight, liftsOf, type Flag } from '@/relief/walk/near.ts'
 import { Glide } from '@/relief/walk/page/glide.ts'
 import type { MapFeature } from '@/types'
 import { accepted, circleAt, grownIn, middleOf, nextAfter, refused, treeSketch } from './proposals.ts'
+import type { Whose, WhoseAi } from './whose.ts'
 import './proposals.css'
 
 export type ProposalsHandle = { decide: (feature: MapFeature, accept: boolean) => void }
@@ -26,6 +27,7 @@ type Props = {
   /** Those of the idea shown. */
   proposals: readonly MapFeature[]
   nameOf: (feature: MapFeature) => string
+  whose: WhoseAi
   /** What is in hand: its own ring is around it. */
   held: readonly number[]
   /** Drawing or carrying: the marks step back. */
@@ -49,8 +51,10 @@ const FAR_METRE = 5
 /** `grown`: the tree as it will stand, drawn in pencil over the stick that is planted. */
 type Mark = { id: number; foot: Spot3; tall: number; line: Spot3[]; grown: { height: number; spread: number; trunk: number } | null }
 
+const called = (whose: Whose) => (whose.is === 'theirs' ? whose.name : '')
+
 /** What the AI proposes, on the land: how wide each will stand, in pencil, and its name on a slip. */
-export default function Proposals({ ref, hand, keeper, controller, proposals, nameOf, held, quiet, room, take, say }: Props) {
+export default function Proposals({ ref, hand, keeper, controller, proposals, nameOf, whose, held, quiet, room, take, say }: Props) {
   const glide = useMemo(() => new Glide(() => controller.current, hand.calm), [controller, hand])
   useEffect(() => {
     const off = (event: Event) => { if (event.target instanceof HTMLCanvasElement) glide.stop() }
@@ -159,6 +163,7 @@ export default function Proposals({ ref, hand, keeper, controller, proposals, na
   }, [hand, read, named, far, held, quiet])
 
   if (!proposals.length) return null
+  const all = whose.ofAll(proposals.map((one) => one.properties.id))
   return (
     <>
       <svg ref={svg} className={clsx('stroke-keeps proposal-marks z-[5]', quiet && 'opacity-40')} aria-hidden><path className="proposal-paper" /><path className="proposal-pencil" /><path data-sketch="" className="proposal-paper" /><path data-sketch="" className="proposal-lead" /></svg>
@@ -169,7 +174,7 @@ export default function Proposals({ ref, hand, keeper, controller, proposals, na
           return (
             <div key={id} ref={(item) => { if (item) tags.current.set(id, item); else tags.current.delete(id) }} style={{ visibility: 'hidden' }} className="absolute left-0 top-0" data-proposal={id}>
               <span className="proposal-string" aria-hidden />
-              <Button variant="ghost" onClick={() => look(feature)} aria-label={t('relief_proposals.open', { name })} title={named && !far ? undefined : name} className={clsx('proposal-tag pointer-events-auto', (!named || far) && 'proposal-tag-small')}>
+              <Button variant="ghost" onClick={() => look(feature)} aria-label={t(`relief_proposals.open.${whose.of(id).is}`, { name, who: called(whose.of(id)) })} title={named && !far ? undefined : name} className={clsx('proposal-tag pointer-events-auto', (!named || far) && 'proposal-tag-small')}>
                 <Pencil className="size-4 shrink-0 text-prune-600" aria-hidden />{named && !far && <span className="truncate">{t('relief_proposals.tag', { name })}</span>}
               </Button>
             </div>
@@ -177,8 +182,8 @@ export default function Proposals({ ref, hand, keeper, controller, proposals, na
         })}
       </div>
       {room && !quiet && !held.length && (
-        <Button variant="ghost" onClick={() => look(proposals[0])} className="stroke-keeps proposal-slip absolute! left-(--scene-left) top-(--slip-top) z-[17]">
-          <Pencil className="size-5 shrink-0 text-prune-600" aria-hidden />{t('relief_proposals.slip', { count: proposals.length })}
+        <Button variant="ghost" onClick={() => look(proposals[0])} className="stroke-keeps proposal-slip absolute! left-(--slip-left,var(--scene-left)) right-(--slip-right,auto) top-(--slip-top) z-[17]">
+          <Pencil className="size-5 shrink-0 text-prune-600" aria-hidden />{t(`relief_proposals.slip.${all.is}`, { count: proposals.length, name: called(all) })}
         </Button>
       )}
     </>

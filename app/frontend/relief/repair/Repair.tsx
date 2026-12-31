@@ -6,6 +6,7 @@ import { IconButton } from '@/components/ui/IconButton'
 import { t } from '@/lib/i18n'
 import { Decide } from '@/relief/proposals/Decide'
 import { grownIn, isProposal } from '@/relief/proposals/proposals.ts'
+import type { WhoseAi } from '@/relief/proposals/whose.ts'
 import type { Keeper } from '@/relief/keep/keeper'
 import type { LandPage } from '@/relief/keep/land'
 import { capital } from '@/relief/keep/names'
@@ -39,6 +40,7 @@ type Props = {
   /** No ink in hand, no other tool: what one touches one takes. */
   active: boolean
   nameOf: (feature: MapFeature | undefined) => string
+  whose: WhoseAi
   /** Something is in hand: the page's own cards close. */
   onHeld: () => void
   onSheet: (id: number) => void
@@ -93,7 +95,7 @@ export default function Repair({ ref, hand, ...props }: Props) {
   return repair && <Held {...props} hand={hand} repair={repair} />
 }
 
-function Held({ mapId, hand, repair, keeper, across, touch, nameOf, onSheet, onPlants, onDecide, onState }: Omit<Props, 'ref'> & { repair: RepairHand }) {
+function Held({ mapId, hand, repair, keeper, across, touch, nameOf, whose, onSheet, onPlants, onDecide, onState }: Omit<Props, 'ref'> & { repair: RepairHand }) {
   const state = useSyncExternalStore(repair.subscribe, repair.get)
   const { ids, alone, moving, circles, circling } = state
   const [choosing, setChoosing] = useState(false)
@@ -118,7 +120,7 @@ function Held({ mapId, hand, repair, keeper, across, touch, nameOf, onSheet, onP
     return (
       <Beside key={key} hand={hand} repair={repair} follows={moving} className={clsx('proposal-card', moving ? 'w-max max-w-80' : 'w-84')}>
         {moving ? <Said state={state} touch={touch} onBeneath={() => {}} onClose={() => {}} /> : (
-          <Decide state={state} reason={alone.properties.rationale ?? null} grown={(plant && grownIn(plant)?.height) ?? null} touch={touch} onDecide={(accept) => onDecide(alone, accept)} onBeneath={() => repair.beneath()} onClose={() => repair.letGo()} />
+          <Decide state={state} reason={alone.properties.rationale ?? null} whose={whose.of(alone.properties.id)} grown={(plant && grownIn(plant)?.height) ?? null} touch={touch} onDecide={(accept) => onDecide(alone, accept)} onBeneath={() => repair.beneath()} onClose={() => repair.letGo()} />
         )}
       </Beside>
     )
@@ -243,7 +245,7 @@ function Hint({ pulls, many, touch }: { pulls: HeldState['pulls']; many: boolean
     return seen
   })
   if (times >= HINTS) return null
-  return <p className="mt-1.5 border-l-2 border-leaf-500 pl-2 text-sm leading-snug text-leaf-800">{t(many ? 'relief_repair.hint.many' : pulls === 'ends' ? 'relief_repair.hint.ends' : pulls ? 'relief_repair.hint.line' : touch ? 'relief_repair.hint.touch' : 'relief_repair.hint.mouse')}</p>
+  return <p className="mt-1.5 border-l-2 border-leaf-500 pl-2 text-sm leading-snug text-leaf-800">{t(many ? 'relief_repair.hint.many' : pulls === 'ends' ? 'relief_repair.hint.ends' : pulls === 'litres' ? 'relief_repair.hint.litres' : pulls ? 'relief_repair.hint.line' : touch ? 'relief_repair.hint.touch' : 'relief_repair.hint.mouse')}</p>
 }
 const HINTS = 4
 function stored(key: string): string | null { try { return window.localStorage.getItem(key) } catch { return null } }

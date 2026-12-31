@@ -97,6 +97,7 @@ import { ReliefPresence } from '@/relief/ReliefPresence'
 import { VariantRow } from '@/relief/VariantRow'
 import { Clash } from '@/relief/clash/Clash'
 import { ClashDesk } from '@/relief/clash/desk'
+import { WhoseAi } from '@/relief/proposals/whose'
 import { IdeasNews } from '@/relief/ideas/IdeasNews'
 import { KnownIdeas } from '@/relief/ideas/known'
 import { keepViewForReload, readReloadView } from '@/lib/reloadView'
@@ -133,6 +134,9 @@ type Props = {
   roadsUrl: string | null
   mapEntitlements: EntitlementsData
   canEdit: boolean
+  /** The first names of the people on the map, and who asked an AI for each draft (ids): for those who draw. */
+  people?: Record<number, string>
+  draftedBy?: Record<number, number>
   /** Whether this person may try the hand that draws on the land. */
   strokeHand: boolean
   /** The map's drone views, newest first. */
@@ -287,7 +291,7 @@ function isCompact() {
 }
 
 /** `ground`: the land one started on (relief/start), its first relief until the fine one comes. */
-function ReliefViewer({ map, terrain, overview, features, variants, growingPlants, timezone, location, landcoverClasses, soilModel, buildingsUrl, roadsUrl, mapEntitlements, canEdit, strokeHand, aerialViews, start, ground }: Props & { terrain: TerrainGridData; ground?: Ground }) {
+function ReliefViewer({ map, terrain, overview, features, variants, growingPlants, timezone, location, landcoverClasses, soilModel, buildingsUrl, roadsUrl, mapEntitlements, canEdit, people = {}, draftedBy = {}, strokeHand, aerialViews, start, ground }: Props & { terrain: TerrainGridData; ground?: Ground }) {
   const provisional = ground?.provisional ?? null
   const container = useRef<HTMLDivElement>(null)
   const controller = useRef<ReliefController | null>(null)
@@ -568,11 +572,19 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
     crowd.current = window.setTimeout(() => showNews.current(), NEWS_CROWD_MS)
   }
   // Someone changes the very field one is writing in: theirs waits, and the person chooses (relief/clash).
+  const [whose] = useState(() => new WhoseAi({ me: userId, people, drafted: draftedBy }))
   const [clash] = useState(() => new ClashDesk({
+    people,
     now: (id) => known.current.find((f) => f.properties.id === id),
     save: (id, patch) => studio.current?.update(id, patch) ?? Promise.resolve(),
     show: () => showNews.current(), tell: (message) => toast(message),
   }))
+  // The sheet saves again over a colleague's change: their copy is not shown in the place of the value one has just kept.
+  const upsertFromSheet = (incoming: MapFeature[]) => {
+    const waiting = incoming.filter((f) => clash.waits(f))
+    if (waiting.length) news.changed(waiting)
+    if (waiting.length < incoming.length) upsertElements(incoming.filter((f) => !waiting.includes(f)))
+  }
   showNews.current = () => {
     if (!news.size || inHand()) return
     const { changed: came, gone } = news.take(known.current)
@@ -596,6 +608,7 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
     removeFeatures: (ids) => { news.gone(ids); newsCame() },
     notify: (message) => toast(message),
     heard: (message, current) => clash.heard(message, current),
+    came: (feature, actorId) => { if (feature.properties.status === 'draft') whose.learn(feature.properties.id, actorId) },
   })
   useEffect(() => {
     const timer = window.setInterval(() => showNews.current(), NEWS_BEAT_MS)
@@ -2039,7 +2052,7 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
           <Contained part="stroke_hand" card="bottom-3 left-(--scene-left)"><Suspense fallback={null}>
             <StrokeHand
               key={landed} ref={hand} mapId={map.id} controller={controller} surface={container} touch={touch}
-              active={handOn && handFree && !bookShown && !pointing} project={drawnMode === 'project'} elements={elements} growing={growingPlants} growth={growth} today={Math.round(plantToday)}
+              active={handOn && handFree && !bookShown && !pointing} project={drawnMode === 'project'} elements={elements} whose={whose} growing={growingPlants} growth={growth} today={Math.round(plantToday)}
               selectedId={studioRequest?.step === 'sheet' ? studioRequest.id : null}
               onTake={(ink) => {
                 askStudio(null)
@@ -2202,7 +2215,7 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
             canEdit={canEdit}
             touch={touch}
             features={elements}
-            upsert={upsertElements}
+            upsert={upsertFromSheet}
             remove={removeElements}
             replace={(list) => elementsChanged(list, list)}
             mode={drawnMode}
