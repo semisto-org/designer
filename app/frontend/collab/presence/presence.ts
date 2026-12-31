@@ -13,6 +13,9 @@ export interface PresenceUser { id: number; name: string; avatarUrl?: string | n
 
 export interface MapView { center: [number, number]; zoom: number; bearing: number; pitch: number }
 
+/** When the 3D shows the garden: the year of the plan, the season. */
+export interface Moment { year: number; season: 'winter' | 'spring' | 'summer' | 'autumn' }
+
 export interface Peer {
   client: string
   user: PresenceUser
@@ -23,6 +26,7 @@ export interface Peer {
   device: 'phone' | null
   seenAt: number
   view: MapView | null
+  moment: Moment | null
   cursor: [number, number] | null
   cursorAt: number
 }
@@ -232,11 +236,11 @@ function askFor(client: string) {
 }
 
 /** Sends this tab's view and cursor, only what someone asked for. */
-export function sendMove(move: { view?: MapView; cursor?: [number, number] }) {
+export function sendMove(move: { view?: MapView; moment?: Moment; cursor?: [number, number] }) {
   const wanted = Object.values(state.watchers)
-  const view = wanted.some((w) => w.view) ? move.view : undefined
+  const [view, moment] = wanted.some((w) => w.view) ? [move.view, move.moment] : []
   const cursor = wanted.some((w) => w.cursor) ? move.cursor : undefined
-  if (view || cursor) perform('move', { view, cursor })
+  if (view || moment || cursor) perform('move', { view, moment, cursor })
 }
 
 export function wants(what: 'view' | 'cursor'): boolean {
@@ -269,6 +273,7 @@ interface Message {
   focus?: string | null
   device?: 'phone' | null
   view?: MapView | null
+  moment?: Moment | null
   cursor?: [number, number] | null
   target?: string
 }
@@ -282,7 +287,7 @@ function received(message: Message) {
       const peer: Peer = {
         client: message.client, user: message.user, page: message.page ?? 'map',
         selectedId: message.selectedId ?? null, focus: message.focus ?? null, device: message.device === 'phone' ? 'phone' : null, seenAt: now,
-        view: known?.view ?? null, cursor: known?.cursor ?? null, cursorAt: known?.cursorAt ?? 0,
+        view: known?.view ?? null, moment: known?.moment ?? null, cursor: known?.cursor ?? null, cursorAt: known?.cursorAt ?? 0,
       }
       set({ peers: [...state.peers.filter((p) => p.client !== message.client), peer] })
       if (!known && lost && lost.userId === peer.user.id && now < lost.until) {
@@ -304,6 +309,7 @@ function received(message: Message) {
       const peer = {
         ...known, seenAt: now,
         view: message.view ?? known.view,
+        moment: message.moment ?? known.moment,
         cursor: message.cursor ?? known.cursor,
         cursorAt: message.cursor ? now : known.cursorAt,
       }

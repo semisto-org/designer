@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_30_230000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_31_090000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -306,10 +306,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_230000) do
     t.datetime "revoked_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "walk_token"
     t.index ["client_channel_id", "email"], name: "index_client_guests_on_client_channel_id_and_email", unique: true
     t.index ["invited_by_id"], name: "index_client_guests_on_invited_by_id"
     t.index ["reply_key"], name: "index_client_guests_on_reply_key", unique: true
     t.index ["token"], name: "index_client_guests_on_token", unique: true
+    t.index ["walk_token"], name: "index_client_guests_on_walk_token", unique: true
   end
 
   create_table "client_messages", force: :cascade do |t|
@@ -338,6 +340,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_230000) do
     t.index ["map_photo_id"], name: "index_client_messages_on_map_photo_id"
     t.index ["parent_id"], name: "index_client_messages_on_parent_id", where: "(parent_id IS NOT NULL)"
     t.check_constraint "num_nonnulls(author_id, client_guest_id) = 1", name: "client_messages_one_author"
+  end
+
+  create_table "client_walk_editions", force: :cascade do |t|
+    t.bigint "client_walk_id", null: false
+    t.jsonb "snapshot", default: {}, null: false
+    t.datetime "shared_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["client_walk_id"], name: "index_client_walk_editions_on_client_walk_id"
+  end
+
+  create_table "client_walks", force: :cascade do |t|
+    t.bigint "map_id", null: false
+    t.jsonb "stops", default: [], null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["map_id"], name: "index_client_walks_on_map_id", unique: true
   end
 
   create_table "comment_reads", force: :cascade do |t|
@@ -2609,6 +2628,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_230000) do
   add_foreign_key "client_messages", "map_documents", on_delete: :nullify
   add_foreign_key "client_messages", "map_photos", on_delete: :nullify
   add_foreign_key "client_messages", "users", column: "author_id"
+  add_foreign_key "client_walk_editions", "client_walks", on_delete: :cascade
+  add_foreign_key "client_walks", "maps", on_delete: :cascade
   add_foreign_key "comment_reads", "users"
   add_foreign_key "comment_subscriptions", "users"
   add_foreign_key "comments", "comments", column: "parent_id", on_delete: :nullify

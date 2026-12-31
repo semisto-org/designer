@@ -33,6 +33,7 @@ module Maps
         # The plan that covers the map, for the elements' sheets opened over the 3D.
         mapEntitlements: Entitlements.for_map(@map).as_json,
         canEdit: @map.editable_by?(Current.user),
+        **who_props,
         # The new way of drawing in 3D (relief/stroke), tried by admins who ask for it (`?hand=stroke`).
         strokeHand: Current.user&.admin? || false,
         aerialViews: @map.aerial_views.ready.newest_first.map { _1.as_inertia(archive_url: archive_map_aerial_view_path(@map, _1)) },
@@ -167,6 +168,16 @@ module Maps
         { soil: settings["soil"], uniformRate: settings["uniform_rate_mm_h"].to_f, storage: settings["storage_mm"].to_f,
           rateFactor: settings["rate_factor"].to_f, storageFactor: settings["storage_factor"].to_f,
           percolation: settings["percolation_mm_h"].to_f, measurements: @map.infiltration_measurements }
+      end
+
+      # For those who draw: the first names of the people on the map, to say
+      # who changed what one is on, and who asked an AI for each draft.
+      def who_props
+        return {} unless @map.editable_by?(Current.user)
+        {
+          people: @map.participants.or(User.where(id: @map.owner_id)).to_h { |user| [ user.id, user.display_name.split.first ] },
+          draftedBy: @map.features.where(status: "draft").where.not(created_by_id: nil).pluck(:id, :created_by_id).to_h
+        }
       end
 
       # Where the sun is computed: the boundary's centroid, else the map's

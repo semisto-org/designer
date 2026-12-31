@@ -16,7 +16,7 @@ installStaleChunkReload(pendingWrites)
 // editor (maps/show) and public map views draw their own full-screen chrome,
 // everything else uses AppLayout. A page can still set `Page.layout`.
 // ImpersonationFrame wraps them all: the « connecté en tant que » banner.
-const FULL_SCREEN = ['catalogue_reviews/index', 'maps/show', 'public_maps/show', 'deliverables/show', 'public_maps/relief', 'maps/reliefs/show', 'maps/windows/show', 'maps/documents/show', 'trials/show', 'territories/show', 'territories/works', 'territories/work_sheets', 'client_conversations/show', 'client_conversations/gone']
+const FULL_SCREEN = ['catalogue_reviews/index', 'maps/show', 'public_maps/show', 'deliverables/show', 'public_maps/relief', 'maps/reliefs/show', 'maps/windows/show', 'maps/documents/show', 'trials/show', 'territories/show', 'territories/works', 'territories/work_sheets', 'client_conversations/show', 'client_conversations/gone', 'client_walks/show', 'client_walks/gone']
 
 // Events the server measured on the way here (ApplicationController#track_event).
 router.on('navigate', (event) => {

@@ -35,6 +35,9 @@ import { PATH_INK, type PathInk } from './pathStroke.ts'
 import { Pinned } from './Pinned.tsx'
 import type { PlantInk } from './plantStroke.ts'
 import { spacingOf } from './planting.ts'
+import type { ProposalsHandle } from '@/relief/proposals/Proposals'
+import type { WhoseAi } from '@/relief/proposals/whose.ts'
+import { isProposal } from '@/relief/proposals/proposals.ts'
 import type { RepairHandle } from '@/relief/repair/Repair'
 import { useMeasured } from '@/relief/start/useMeasured'
 import { stepOf } from './stepOf.ts'
@@ -66,6 +69,8 @@ type Props = {
   /** Drawn in « Le projet », as the page's other tools do. */
   project: boolean
   elements: MapFeature[]
+  /** Who asked an AI for what it proposes. */
+  whose: WhoseAi
   growing: GrowingPlantsData
   growth: Growth
   /** The year of the plan one is in. */
@@ -82,6 +87,8 @@ type Props = {
   onPlanted: () => void
   /** Something is taken in hand: the page's own cards close. */
   onHeld: () => void
+  /** The element in hand, alone and known to the map; null: none. */
+  onHolds?: (id: number | null) => void
   /** Another empty hand works on the land for now (relief/start: the outline, the first marks), with its own page: the inks are put away. */
   guest?: (lent: GuestHand) => ReactNode
 }
@@ -159,7 +166,7 @@ function send(work: Work, about: Pick<Made, 'note' | 'ink'>, keeper: Keeper, pro
   return step.changes.map((change) => change.id)
 }
 
-function HandParts({ ref, hand, keeper, root, mapId, controller, surface, touch, active, elements, growing, growth, today, selectedId, land, onTake, onMore, onSheet, onHeld, guest }: Props & { hand: StrokeHand; keeper: Keeper; root: HTMLElement | null }) {
+function HandParts({ ref, hand, keeper, root, mapId, controller, surface, touch, active, elements, whose, growing, growth, today, selectedId, land, onTake, onMore, onSheet, onHeld, onHolds, guest }: Props & { hand: StrokeHand; keeper: Keeper; root: HTMLElement | null }) {
   const state = useSyncExternalStore(hand.subscribe, hand.get)
   const kept = useSyncExternalStore(keeper.subscribe, keeper.get)
   const { ink, drawing, note, closes, made, budding } = state
@@ -170,6 +177,7 @@ function HandParts({ ref, hand, keeper, root, mapId, controller, surface, touch,
   const growthRef = useRef(growth)
   growthRef.current = growth
   const repair = useRef<RepairHandle | null>(null)
+  const proposing = useRef<ProposalsHandle | null>(null)
 
   const inks = useMemo(() => {
     const all = (data?.palette ?? []).map((item) => inkOf(mapId, item, today))
@@ -213,6 +221,10 @@ function HandParts({ ref, hand, keeper, root, mapId, controller, surface, touch,
   useMeasured({ controller, elements, keeper, kept, say: setSaid })
   const [moving, setMoving] = useState(false)
   const [circles, setCircles] = useState(false)
+  const [held, setHeld] = useState<readonly number[]>([])
+  const heldId = held.length === 1 ? keeper.idOf(held[0]) : null
+  useEffect(() => { onHolds?.(heldId != null && heldId > 0 ? heldId : null) }, [heldId]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => onHolds?.(null), []) // eslint-disable-line react-hooks/exhaustive-deps
   const letGo = () => { hand.letGo(); hand.show(null); repair.current?.letGo() }
   const steps = useMemo(() => tellSteps({ keeper, say: setSaid, seen: ({ changes, outline }) => hand.trail([...(changes ?? []).flatMap((change) => outlinesOf(change, hand)), ...(outline ? [outline.from, outline.to].flatMap(({ boundary }) => (boundary ? linesOf(boundary, (p) => toGrid(hand.land.meta, p)) : [])) : [])]), failed }), [keeper, hand])
   const step = useRef<(direction: 'undo' | 'redo') => void>(() => {})
@@ -257,6 +269,9 @@ function HandParts({ ref, hand, keeper, root, mapId, controller, surface, touch,
   useEffect(() => { hand.grown((id) => standing.has(id) || standing.has(keeper.idOf(id))) }, [hand, keeper, standing, made?.ids])
   const plantNamed = useCallback((id: number) => stands.plants.find((p) => p.id === id) ?? null, [stands])
   const nameOf = useCallback((feature: MapFeature | undefined) => elementName(mapId, feature, feature && plantNamed(feature.properties.id)), [mapId, plantNamed])
+
+  // ---- What an AI proposes on the land shown.
+  const proposals = useMemo(() => hand.land.features().filter(isProposal), [hand, elements, growing]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // ---- The plant whose sheet is open has its halo and its bud.
   const chosen = useRef(false)
@@ -372,10 +387,18 @@ function HandParts({ ref, hand, keeper, root, mapId, controller, surface, touch,
       {guest ? guest({ hand, keeper, kept, active, onStep: (direction) => step.current(direction), said: said && quoted(said), say: setSaid }) : (
         <Suspense fallback={null}>
           <Repair
-            ref={repair} mapId={mapId} hand={hand} keeper={keeper} across={land.across} today={today} touch={touch} active={active && !ink} nameOf={nameOf}
+            ref={repair} mapId={mapId} hand={hand} keeper={keeper} across={land.across} today={today} touch={touch} active={active && !ink} nameOf={nameOf} whose={whose}
             onHeld={() => { teach('hand'); hand.letGo(); hand.show(null); onHeld() }} onSheet={onSheet} onPlants={() => onMore('plants')} onSaid={setSaid}
-            onState={(now) => { setMoving(now.moving); setCircles(now.circles) }}
+            onDecide={(proposal, accept) => proposing.current?.decide(proposal, accept)}
+            onState={(now) => { setMoving(now.moving); setCircles(now.circles); setHeld(now.ids) }}
           />
+          {proposals.length > 0 && active && (
+            <Proposals
+              ref={proposing} hand={hand} keeper={keeper} controller={controller} proposals={proposals} nameOf={nameOf} whose={whose} held={held}
+              quiet={drawing || moving || !!ink || circles} room={made == null}
+              take={(id) => { if (id == null) return repair.current?.letGo(); take(null); repair.current?.take([id]) }} say={setSaid}
+            />
+          )}
         </Suspense>
       )}
       {active && !guest && (
@@ -389,6 +412,7 @@ function HandParts({ ref, hand, keeper, root, mapId, controller, surface, touch,
 }
 
 const Repair = lazy(() => import('@/relief/repair/Repair'))
+const Proposals = lazy(() => import('@/relief/proposals/Proposals'))
 
 const failed = (error: unknown) => (error instanceof UndoRefused || error instanceof StepRefused ? error.message
   : t('undo.failed', { message: error instanceof ApiError && typeof error.data.message === 'string' ? error.data.message : t('relief_repair.lost') }))

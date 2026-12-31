@@ -26,7 +26,7 @@ export function grownAs(data: GrowingPlantsData, elements: readonly MapFeature[]
   const byId = new Map(elements.map((feature) => [feature.properties.id, feature]))
   const plants = data.plants.map((plant) => {
     const feature = byId.get(plant.id)
-    return feature ? placed(plant, feature, inputsFor(plant, feature)) : plant
+    return feature ? decided(placed(plant, feature, inputsFor(plant, feature)), feature) : plant
   })
   const patches = data.patches.map((patch) => {
     const ring = ringOf(byId.get(patch.id))
@@ -34,7 +34,8 @@ export function grownAs(data: GrowingPlantsData, elements: readonly MapFeature[]
   })
   const hedges = data.hedges?.map((hedge) => {
     const line = lineOf(byId.get(hedge.id))
-    return line && !same(line, hedge.line) ? { ...hedge, line } : hedge
+    const now = line && !same(line, hedge.line) ? { ...hedge, line } : hedge
+    return line ? decided(now, byId.get(hedge.id)!) : now
   })
   const there = new Set([...plants, ...patches, ...(hedges ?? [])].map((one) => one.id))
   for (const feature of elements) {
@@ -54,7 +55,7 @@ export function grownAs(data: GrowingPlantsData, elements: readonly MapFeature[]
       const like = data.plants.find((plant) => plant.id === source)
         ?? data.plants.find((plant) => plant.speciesId === idOf(species) && plant.varietyId === idOf(variety) && !plant.draft && !plant.existing)
       const inputs = like ?? (idOf(species) != null ? kin.inputs(idOf(species)!, idOf(variety)) : null)
-      if (inputs) plants.push(placed({ training: null, graft: null, number: null, ownName: null, plantedOn: null, lng: 0, lat: 0, ...inputs, ...(like && !source ? FRESH : {}), id }, feature, null))
+      if (inputs) plants.push(decided(placed({ training: null, graft: null, number: null, ownName: null, plantedOn: null, lng: 0, lat: 0, ...inputs, ...(like && !source ? FRESH : {}), id }, feature, null), feature))
     }
   }
   return { ...data, plants: plants.map(asDrawn), patches: patches.map(asDrawn), ...(hedges ? { hedges } : {}) }
@@ -80,6 +81,14 @@ function placed(plant: GrowingPlantData, feature: MapFeature, inputs: GrowthInpu
   const [lng, lat] = feature.geometry.coordinates
   if (!inputs && plant.lng === lng && plant.lat === lat) return plant
   return { ...plant, ...(inputs ? growthOf(inputs) : {}), lng, lat }
+}
+
+/** An AI's proposal until a person accepts it, and again when they take that back: a ghost, with its reason. */
+function decided<T extends { draft?: boolean; rationale?: string | null }>(one: T, feature: MapFeature): T {
+  const { status, rationale } = feature.properties
+  if ((status === 'draft') === !!one.draft) return one
+  const { draft: _was, rationale: _why, ...plain } = one
+  return (status === 'draft' ? { ...plain, draft: true, rationale: rationale ?? null } : plain) as T
 }
 
 /** Only how it grows: another plant's own place, number and age stay with it. */

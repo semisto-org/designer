@@ -5,6 +5,7 @@
 // lies on it, a path or a river as a ribbon (roadModels.ts). Pure functions,
 // no three.js.
 
+import { tankAcross, tankDepth } from './tank.ts'
 import type { Geometry, Position } from 'geojson'
 import { gasTankSize, headingOf } from '../map/drawing/footprint.ts'
 import { displayGeometry } from '../map/zones/zones.ts'
@@ -96,18 +97,16 @@ function pump(p: Props): Part[] {
 
 /** A tank by its capacity: a cube in its cage, a drum above ground, a lid over a buried one. */
 function tank(p: Props): Part[] {
-  const litres = num(p, 'capacity_l', 5000, 50, 1_000_000)
   const type = String(p.tank_type ?? 'buried')
   if (type === 'ibc') {
-    const count = Math.min(12, Math.max(1, Math.round(litres / 1000)))
+    const count = Math.round(tankAcross(p) / 1.3)
     return row(count, 1.3).flatMap((r) => [
       box(r, 0, 0, 1.2, 1, 0.14, WOOD.mid), box(r, 0, 0.14, 1.12, 0.92, 0.95, '#dfe4e2'), post(r, 0, 1.09, 0.2, 0.06, DARK), box(r, 0.5, 0.18, 0.1, 0.08, 0.1, DARK),
       ...[0.3, 0.62, 0.94].flatMap((h) => [-1, 1].map((s) => box(r, s * 0.48, h, 1.18, 0.03, 0.03, METAL))),
       ...row(4, 0.38).flatMap((x) => [-1, 1].map((s) => box(r + x, s * 0.49, 0.14, 0.03, 0.03, 0.98, METAL))),
     ])
   }
-  const depth = num(p, 'depth_m', type === 'buried' ? 2 : 1.6, 0.3, 6)
-  const d = Math.min(14, Math.max(0.6, Math.sqrt((4 * litres) / 1000 / depth / Math.PI)))
+  const [depth, d] = [tankDepth(p), tankAcross(p)]
   if (type === 'buried') {
     const rise = num(p, 'above_ground_m', 0.12, 0.05, 4)
     return [post(0, 0, -0.15, d, rise + 0.1, '#8d8574'), post(0, 0, rise - 0.06, Math.min(0.75, d * 0.6), 0.12, CONCRETE), box(0, 0, rise + 0.06, 0.18, 0.04, 0.03, DARK), post(d * 0.36, 0, 0, 0.09, rise + 0.55, METAL), post(d * 0.36, 0, rise + 0.52, 0.16, 0.05, DARK)]

@@ -13,6 +13,7 @@ import type { StrokeLand } from '@/relief/stroke/land'
 import { lengthOf } from '@/relief/stroke/planting'
 import { heightOf } from '@/relief/stroke/shelterStroke'
 import { heldLevel, SwaleStroke } from '@/relief/stroke/swale'
+import { litresOf } from '@/relief/tank'
 import type { MapFeature } from '@/types'
 import { kinOf, type Kin } from './follow'
 import { alongWith, facing, isStill, middleOfAll, placed, posed, STILL, tied, type Pose } from './pose'
@@ -20,7 +21,7 @@ import { isSquare, type Outline } from './reshape'
 import { gridOf, turns } from './shapes'
 
 /** What the hand is doing to it: carrying, turning, spreading it, or pulling its line. */
-export type Act = { is: 'moved'; pose: Pose; /** Where on it the hand took it. */ grab: Spot } | { is: 'shaped'; before: Spot[]; line: Spot[] }
+export type Act = { is: 'moved'; pose: Pose; /** Where on it the hand took it. */ grab: Spot } | { is: 'shaped'; before: Spot[]; line: Spot[] } | { is: 'sized'; litres: number }
 type Rule = (p: Spot) => Spot
 
 export type Item = {
@@ -81,7 +82,13 @@ export class Holding {
     this.pivot = this.own.length === 1 ? this.own[0].middle : middleOfAll(this.own.map((one) => one.middle))
   }
 
-  get still(): boolean { return this.act.is === 'moved' ? isStill(this.act.pose) : this.act.line === this.act.before }
+  get still(): boolean {
+    const { act } = this
+    return act.is === 'moved' ? isStill(act.pose) : act.is === 'sized' ? act.litres === this.litres : act.line === act.before
+  }
+
+  /** What a tank held alone holds, as the map has it; null: nothing to fill. */
+  get litres(): number | null { return this.own.length === 1 ? litresOf(this.own[0].feature) : null }
 
   /** The one shape whose line can be pulled; null for a group, a point, several shapes in one. */
   get outline(): (Outline & { level: boolean }) | null {
@@ -115,7 +122,7 @@ export class Holding {
         this.lines.set(id, laid.line)
         this.levels.set(id, laid.level)
       }
-    } else {
+    } else if (act.is === 'shaped') {
       const [{ id, feature }] = own
       const closed = feature.geometry.type === 'Polygon'
       const [before, after] = closed ? [[...act.before, act.before[0]], [...act.line, act.line[0]]] : [act.before, act.line]
@@ -171,6 +178,7 @@ export class Holding {
       const properties = { ...before.properties }
       const turn = item.feature.geometry.type === 'Point' && turns(item.feature) ? this.turn(item.id) : 0
       if (turn) properties.rotation_deg = facing(headingOf(properties), (turn * Math.PI) / 180)
+      if (this.act.is === 'sized' && item.own) properties.capacity_l = this.act.litres
       const level = this.levels.get(item.id)
       if (level != null) properties.contour_level_m = Math.round(level * 100) / 100
       const change = edited(item.id, before, { ...before, geometry: this.geometryOf(item), properties })

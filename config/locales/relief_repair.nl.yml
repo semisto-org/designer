@@ -109,6 +109,7 @@ nl:
       spread_many: { one: "het uit elkaar zetten van een element", other: "het uit elkaar zetten van %{count} elementen" }
       pulled: "de nieuwe vorm van « %{name} »"
       pulled_many: { one: "de nieuwe vorm van een element", other: "de nieuwe vorm van %{count} elementen" }
+      sized: "« %{name} » van %{litres} L"
       copied: "het kopiëren van « %{name} »"
       copied_many: { one: "het kopiëren van een element", other: "het kopiëren van %{count} elementen" }
       swapped: "« %{name} » vervangen door « %{other} »"
@@ -137,6 +138,11 @@ nl:
       by: "%{angle}° gedraaid"
     spread:
       apart: "%{distance} van elkaar"
+    # A tank pulled wider or narrower on the land.
+    size:
+      litres: "%{litres} L"
+      round: "%{across} breed, %{depth} diep"
+      row: "%{across} lang, in kubussen"
     held:
       many: { one: "Eén element", other: "%{count} elementen" }
       who: "%{name}: %{why}"
@@ -161,6 +167,7 @@ nl:
       touch: "Sleep met je vinger om te verplaatsen. Elders beweegt je vinger het terrein."
       line: "Sleep om te verplaatsen, of trek aan een punt van de omtrek om te hertekenen."
       ends: "Sleep: de wadi legt zich vanzelf weer waterpas. Trek aan een uiteinde om te verlengen."
+      litres: "Sleep om te verplaatsen. Op de ring draait het ene bolletje de tank, het andere maakt hem groter."
       many: "Ze bewegen samen. Op de ring draait het ene bolletje ze, het andere zet ze uit elkaar."
     circle:
       button: "Meerdere elementen omcirkelen"

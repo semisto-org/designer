@@ -110,6 +110,7 @@ fr:
       spread_many: { one: "l'écartement d'un élément", other: "l'écartement de %{count} éléments" }
       pulled: "la nouvelle forme de « %{name} »"
       pulled_many: { one: "la nouvelle forme d'un élément", other: "la nouvelle forme de %{count} éléments" }
+      sized: "« %{name} » à %{litres} L"
       copied: "la copie de « %{name} »"
       copied_many: { one: "la copie d'un élément", other: "la copie de %{count} éléments" }
       swapped: "le changement de « %{name} » en « %{other} »"
@@ -138,6 +139,11 @@ fr:
       by: "Tourné de %{angle}°"
     spread:
       apart: "À %{distance} les uns des autres"
+    # A tank pulled wider or narrower on the land.
+    size:
+      litres: "%{litres} L"
+      round: "%{across} de large, %{depth} de profondeur"
+      row: "%{across} de long, en cubes"
     held:
       many: { one: "Un élément", other: "%{count} éléments" }
       who: "%{name} : %{why}"
@@ -162,6 +168,7 @@ fr:
       touch: "Fais glisser du doigt pour déplacer. Ailleurs, ton doigt bouge le terrain."
       line: "Fais glisser pour déplacer, ou tire un point du contour pour redessiner."
       ends: "Fais glisser : la baissière se remet de niveau toute seule. Tire un bout pour l'allonger."
+      litres: "Fais glisser pour déplacer. Sur l'anneau, un rond tourne la cuve, l'autre l'agrandit."
       many: "Ils bougent ensemble. Sur l'anneau, un rond les tourne, l'autre les écarte."
     circle:
       button: "Entourer plusieurs éléments"

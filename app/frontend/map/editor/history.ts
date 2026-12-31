@@ -6,6 +6,7 @@
 import type { Geometry } from 'geojson'
 import type { Change } from './steps.ts'
 import type { IdeaStep } from './ideaSteps.ts'
+import type { WalkStep } from './walkSteps.ts'
 
 /** The outline of the land as it stands, and the numbers of the parcels it is made of. */
 export type LandOutline = { boundary: Geometry | null; parcels: readonly string[] }
@@ -22,6 +23,8 @@ export type UndoEntry = {
   outline?: OutlineChange
   /** What it did to an idea itself, begun, kept, named, thrown away (relief/ideas). */
   idea?: IdeaStep
+  /** What it did to the walk given to a client (relief/walk). */
+  walk?: WalkStep
   /** When it was done (ms). */
   at?: number
   /** Its own name among the steps, given when it is recorded. */
@@ -30,7 +33,7 @@ export type UndoEntry = {
 
 export type Direction = 'undo' | 'redo'
 /** A step as it is kept in the browser. */
-export type KeptStep = { label: string; at: number; token: string; changes?: Change[]; outline?: OutlineChange; idea?: IdeaStep }
+export type KeptStep = { label: string; at: number; token: string; changes?: Change[]; outline?: OutlineChange; idea?: IdeaStep; walk?: WalkStep }
 
 /** A step that cannot be done any more, whatever the network: it leaves the list, and `message` says why. */
 export class StepRefused extends Error {}
@@ -84,6 +87,8 @@ export class UndoHistory {
   redraw?: (to: LandOutline, from: LandOutline) => Promise<void>
   /** Does a step to an idea itself, either way: given by the keeper of the land (relief/keep). */
   remake?: (idea: IdeaStep, direction: Direction) => Promise<void>
+  /** Does a step to the client's walk, either way: given by its strip (relief/walk). */
+  rewalk?: (walk: WalkStep, direction: Direction) => Promise<void>
 
   constructor(options: number | HistoryOptions = {}) {
     const { limit = 100, replay, replayAll, onChange } = typeof options === 'number' ? { limit: options } : options
@@ -202,8 +207,8 @@ export class UndoHistory {
   kept(): KeptHistory {
     const keep = (steps: UndoEntry[]) => {
       let first = steps.length
-      while (first > 0 && (steps[first - 1].changes || steps[first - 1].outline || steps[first - 1].idea)) first--
-      return steps.slice(first).map(({ label, at = 0, token = '', changes, outline, idea }) => ({ label, at, token, ...(outline ? { outline } : idea ? { idea } : { changes }) }))
+      while (first > 0 && (steps[first - 1].changes || steps[first - 1].outline || steps[first - 1].idea || steps[first - 1].walk)) first--
+      return steps.slice(first).map(({ label, at = 0, token = '', changes, outline, idea, walk }) => ({ label, at, token, ...(outline ? { outline } : idea ? { idea } : walk ? { walk } : { changes }) }))
     }
     return { done: keep(this.done), undone: keep(this.undone) }
   }
@@ -268,6 +273,7 @@ export class UndoHistory {
       const stays = (error: unknown) => { if (!(error instanceof StepRefused)) from.push(entry); throw error }
       if (entry.outline) await this.trace(entry.outline, direction).catch(stays)
       else if (entry.idea) await (this.remake?.(entry.idea, direction) ?? unknown()).catch(stays)
+      else if (entry.walk) await (this.rewalk?.(entry.walk, direction) ?? unknown()).catch(stays)
       else if (entry.changes && this.replay) await this.replay(entry, direction)
       else await entry[direction]()
       to.push(entry)

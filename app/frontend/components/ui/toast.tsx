@@ -46,7 +46,8 @@ function Toaster() {
   }, [])
   const dismiss = (id: number) => setItems((list) => list.filter((i) => i.id !== id))
   return (
-    <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-24 z-[90] flex flex-col items-center gap-2 px-4">
+    // A page whose controls stand at the bottom of the screen says how high the slips lie (--toast-bottom on the root).
+    <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-[var(--toast-bottom,6rem)] z-[90] flex flex-col items-center gap-2 px-4">
       {items.map((item) => <Slip key={item.id} item={item} onDismiss={() => dismiss(item.id)} />)}
     </div>
   )

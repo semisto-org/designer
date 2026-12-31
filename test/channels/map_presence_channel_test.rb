@@ -72,6 +72,21 @@ class MapPresenceChannelTest < ActionCable::Channel::TestCase
     assert_nil message["cursor"]
   end
 
+  test "the year and the season go with the view, only sane ones" do
+    stub_connection current_user: users(:michael)
+    subscribe map_id: @map.id, client: "tab-a"
+    stream = MapPresenceChannel.broadcasting_for(@map)
+    perform :move, "moment" => { "year" => 15, "season" => "summer", "notes" => "<script>" }
+    message = JSON.parse(broadcasts(stream).last)
+    assert_equal({ "year" => 15.0, "season" => "summer" }, message["moment"])
+    assert_not message.key?("view")
+
+    perform :move, "moment" => { "year" => 9999, "season" => "winter" }
+    assert_equal 60.0, JSON.parse(broadcasts(stream).last).dig("moment", "year")
+    perform :move, "moment" => { "year" => 15, "season" => "monsoon" }, "cursor" => [ 4.9, 50.3 ]
+    assert_not JSON.parse(broadcasts(stream).last).key?("moment")
+  end
+
   test "look points the others to a spot or a row, keeping only sane values" do
     stub_connection current_user: users(:michael)
     subscribe map_id: @map.id, client: "tab-a"

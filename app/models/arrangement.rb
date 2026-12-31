@@ -14,6 +14,11 @@
 #   restore  { id }
 # A lock_version left out saves whatever the element became meanwhile.
 #
+# What an AI proposed (a draft) goes the same way: accepted, its status is
+# saved « active »; taken off the land, it is refused rather than thrown in
+# the bin, and the AI can read that it was; brought back, it is a proposal
+# again.
+#
 # When someone changed one of these elements since, nothing is saved and
 # Conflict says which, how, and who: the person settles it on the land.
 #
@@ -85,8 +90,7 @@ class Arrangement
         when "create" then saved << (keys[change["key"].to_s] = create(change, keys))
         when "restore" then saved << restore(feature)
         when "trash"
-          TiedTasks.withdraw!(feature, by: user)
-          feature.trash!(by: user)
+          take_away(feature)
           removed << feature.id
         end
       end
@@ -118,8 +122,23 @@ class Arrangement
 
     def save(feature, change, keys)
       feature.assign_attributes(named(columns(change), keys).merge(updated_by: user, keep_links: change["keep_links"] == true))
+      was, is = feature.status_change
       feature.save!
+      decided(feature) if was == "draft" && is == "active"
+      TiedTasks.withdraw!(feature, by: user) if was == "active" && is == "draft"
       feature
+    end
+
+    # A proposal accepted: the land has its word to say on a work that moves water, as when one accepts it on the map.
+    def decided(feature)
+      TiedTasks.bring_back!(feature)
+      Earthworks::RainCheck.add!(feature, by: user)
+    end
+
+    def take_away(feature)
+      return feature.update!(status: "rejected", updated_by: user) if feature.status == "draft"
+      TiedTasks.withdraw!(feature, by: user)
+      feature.trash!(by: user)
     end
 
     def create(change, keys)
@@ -144,8 +163,12 @@ class Arrangement
         feature.errors.add(:base, :idea_gone)
         raise ActiveRecord::RecordInvalid, feature
       end
-      feature.restore!(by: user)
-      TiedTasks.bring_back!(feature)
+      if feature.status == "rejected"
+        feature.update!(status: "draft", updated_by: user)
+      else
+        feature.restore!(by: user)
+        TiedTasks.bring_back!(feature)
+      end
       feature
     end
 

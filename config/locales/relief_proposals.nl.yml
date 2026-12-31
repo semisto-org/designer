@@ -1,0 +1,39 @@
+nl:
+  # What an AI proposes on the 3D relief, decided there one by one.
+  relief_proposals:
+    # Whose AI: one's own, a colleague's, or nobody can tell.
+    slip:
+      mine:
+        one: "%{count} voorstel van je AI"
+        other: "%{count} voorstellen van je AI"
+      theirs:
+        one: "%{count} voorstel van de AI van %{name}"
+        other: "%{count} voorstellen van de AI van %{name}"
+      any:
+        one: "%{count} voorstel van een AI"
+        other: "%{count} voorstellen van een AI"
+    tag: "%{name}?"
+    open:
+      mine: "Voorstel van je AI: %{name}. Bekijken."
+      theirs: "Voorstel van de AI van %{who}: %{name}. Bekijken."
+      any: "Voorstel van een AI: %{name}. Bekijken."
+    card:
+      mark:
+        mine: "Je AI stelt voor"
+        theirs: "De AI van %{name} stelt voor"
+        any: "Een AI stelt voor"
+      close: "Voor later laten"
+      no_reason:
+        mine: "Je AI heeft niet gezegd waarom."
+        any: "Zonder te zeggen waarom."
+      grown: "In potlood, zijn maat over %{years} jaar: %{height} m hoog."
+      adjust_mouse: "Niet helemaal daar? Pak het en sleep, en aanvaard dan."
+      adjust_touch: "Niet helemaal daar? Versleep het, en aanvaard dan."
+      accept: "Aanvaarden"
+      refuse: "Weigeren"
+    steps:
+      accepted: "het voorstel “%{name}” aanvaard"
+      refused: "het voorstel “%{name}” geweigerd"
+    said:
+      accepted: "“%{name}” komt in je plan. Ga kijken of de plek past."
+      refused: "“%{name}” komt niet in je plan."

@@ -240,6 +240,28 @@ class Maps::ReliefControllersTest < ActionDispatch::IntegrationTest
     assert_equal true, offered.call
   end
 
+  test "the relief page names who asked an AI for each draft, by their first name, to those who edit" do
+    users(:alice).update!(name: "Alice Lambert")
+    attrs = { layer: "structures", kind: "bench", geometry: point(lng: 4.9001, lat: 50.3401), source: "ai" }
+    draft = @map.features.create!(**attrs, status: "draft", created_by: users(:alice))
+    unknown = @map.features.create!(**attrs, status: "draft")
+    settled = @map.features.create!(**attrs, status: "active", created_by: users(:alice))
+    add = ->(user, role) { @map.memberships.find_or_initialize_by(user:).update!(role:) }
+    add.(users(:alice), "editor")
+    sign_in_as users(:alice)
+    get map_relief_path(@map), headers: inertia_headers
+    props = response.parsed_body["props"]
+    assert_equal({ draft.id.to_s => users(:alice).id }, props["draftedBy"])
+    assert_not props["draftedBy"].key?(unknown.id.to_s) || props["draftedBy"].key?(settled.id.to_s)
+    assert_equal "Alice", props.dig("people", users(:alice).id.to_s)
+    assert props["people"].key?(@map.owner_id.to_s)
+    assert_not_includes props["people"].to_json, "Lambert"
+
+    add.(users(:alice), "viewer")
+    get map_relief_path(@map), headers: inertia_headers
+    assert_empty response.parsed_body["props"].slice("people", "draftedBy")
+  end
+
   test "the relief page brings the map's ready drone views, newest first, to viewers too" do
     older = aerial_view(@map, captured_on: Date.new(2026, 9, 3), kind: "xyz", url: XYZ_URL)
     newer = aerial_view(@map, captured_on: Date.new(2027, 5, 12))

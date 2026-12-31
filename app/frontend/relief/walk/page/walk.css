@@ -1,0 +1,110 @@
+/* A client's walk through their garden (relief/walk/page): fetched with it only.
+   A leaf of the field notebook laid on the picture of the land; on a phone,
+   the picture is stuck at the top of the leaf. */
+.walk-page { --leaf: 26rem; --foot: 2.75rem; }
+.walk-picture { inset: 0; }
+.walk-paper {
+  background-color: var(--color-paper);
+  background-image: radial-gradient(circle, rgb(60 57 86 / 0.13) 0.75px, transparent 1.1px);
+  background-size: 20px 20px;
+}
+
+.walk-leaf { position: absolute; z-index: 10; left: max(1.25rem, env(safe-area-inset-left)); bottom: calc(var(--foot) + 0.75rem); width: var(--leaf); max-width: calc(100vw - 2.5rem); }
+.walk-leaf-inner {
+  position: relative;
+  max-height: calc(100dvh - 11rem);
+  overflow-y: auto;
+  padding: 1.35rem 1.5rem 1.1rem 2.1rem;
+  background: var(--color-paper) radial-gradient(circle, rgb(60 57 86 / 0.12) 0.75px, transparent 1.1px) 4px 6px / 20px 20px;
+  border-radius: 3px 14px 6px 3px;
+  box-shadow: 0 14px 34px rgb(26 26 26 / 0.26), 0 2px 5px rgb(26 26 26 / 0.14);
+}
+/* The thread that holds the leaf, and the tape that keeps it on the picture. */
+.walk-leaf-inner::before { content: ""; position: absolute; inset-block: 14px; left: 12px; border-left: 2px dashed rgb(60 57 86 / 0.24); }
+.walk-leaf::before { content: ""; position: absolute; z-index: 2; top: -0.7rem; left: 41%; width: 5.6rem; height: 1.45rem; rotate: -2.4deg; background: color-mix(in srgb, var(--color-humus-200) 72%, transparent); box-shadow: 0 1px 3px rgb(26 26 26 / 0.16); clip-path: polygon(0 0, 100% 0, calc(100% - 4px) 17%, 100% 34%, calc(100% - 4px) 51%, 100% 68%, calc(100% - 4px) 84%, 100% 100%, 0 100%, 4px 84%, 0 68%, 4px 51%, 0 34%, 4px 17%); }
+
+/* The years, on their own strip of paper beside the leaf. */
+.walk-years-in { position: fixed; z-index: 9; right: max(1.25rem, env(safe-area-inset-right)); bottom: calc(var(--foot) + 0.75rem); width: min(34rem, calc(100vw - var(--leaf) - 4.5rem)); padding: 0.6rem 0.9rem 0.5rem; background: var(--color-paper); border-radius: 12px 3px 3px 12px; box-shadow: 0 10px 26px rgb(26 26 26 / 0.22); }
+.walk-years { rotate: 0.25deg; }
+.walk-thread { position: absolute; left: 0.9rem; right: 0.9rem; top: calc(0.6rem + 2.12rem); height: 0; border-top: 1.5px solid rgb(60 57 86 / 0.2); border-image: linear-gradient(90deg, transparent 6%, rgb(60 57 86 / 0.3) 12% 88%, transparent 94%) 1; }
+.walk-drop { position: absolute; top: -5px; width: 9px; height: 9px; margin-left: -4px; border-radius: 60% 40% 55% 45%; background: var(--color-humus-400); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-humus-200) 60%, transparent); }
+.walk-wash { background: no-repeat left 100% / 100% 0.42em linear-gradient(transparent 15%, rgb(239 155 13 / 0.36) 15% 88%, transparent 88%); }
+/* Lines ruled for the hand. */
+.walk-lines { line-height: 2.15rem; background: repeating-linear-gradient(transparent 0 calc(2.15rem - 1px), rgb(60 57 86 / 0.2) calc(2.15rem - 1px) 2.15rem) local; }
+
+.walk-foot { position: absolute; z-index: 9; inset: auto 0 0; display: flex; align-items: center; gap: 0.25rem 1rem; min-height: var(--foot); padding: 0 max(1.25rem, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(1.25rem, env(safe-area-inset-left)); background: linear-gradient(transparent, color-mix(in srgb, var(--color-paper) 90%, transparent) 38%); }
+.walk-credit { margin-left: auto; text-align: right; }
+.walk-coming { position: absolute; z-index: 8; left: 50%; top: max(1.1rem, env(safe-area-inset-top)); translate: -50% 0; width: max-content; max-width: calc(100vw - 2rem); padding: 0.2rem 1rem 0.35rem; text-align: center; background: color-mix(in srgb, var(--color-paper) 90%, transparent); border-radius: 999px; }
+
+/* On the land: the pencil line from stop to stop, their numbers, one's words. */
+.walk-route { transition: opacity 500ms ease; }
+.walk-route path { fill: none; stroke: var(--color-paper); stroke-width: 3; stroke-dasharray: 1 9; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 1px rgb(26 26 26 / 0.7)); }
+.walk-stone { border-radius: 58% 42% 52% 48% / 48% 55% 45% 52%; background: color-mix(in srgb, var(--color-paper) 92%, transparent); color: var(--color-prune-800); box-shadow: 0 2px 7px rgb(26 26 26 / 0.32), inset 0 0 0 1.5px var(--color-prune-600); }
+/* Moved aside for another number: a thread to its own place. */
+:is(.walk-stop, [data-folded])::before { content: ""; position: absolute; z-index: -1; left: 0; top: -1px; width: var(--thread, 0px); height: 2px; transform-origin: 0 50%; rotate: var(--turn, 0rad); background: var(--color-prune-700); }
+:is(.walk-stop, [data-folded])::after { content: ""; position: absolute; z-index: -1; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 999px; background: var(--color-prune-700); transform: rotate(var(--turn, 0rad)) translateX(var(--thread, 0px)); }
+.walk-stone:hover { background: var(--color-humus-100); }
+.walk-stone-on { background: var(--color-humus-200); box-shadow: 0 2px 9px rgb(26 26 26 / 0.36), inset 0 0 0 2.5px var(--color-prune-800); }
+.walk-stone { transition: opacity 400ms ease; }
+.walk-stone-aside { opacity: 0; pointer-events: none; }
+.walk-flag { position: absolute; left: 0; bottom: 0; display: block; width: max-content; max-width: min(13rem, 48vw); min-height: 44px; margin-bottom: 1.4rem; padding: 0.35rem 0.7rem 0.4rem; border-radius: 0; text-align: left; pointer-events: auto; font-weight: 400; font-family: var(--font-hand); font-size: 1.25rem; line-height: 1.1; color: var(--color-prune-900); background: var(--color-humus-100); rotate: -1.5deg; box-shadow: 0 3px 8px rgb(26 26 26 / 0.25); border-left: 2px solid var(--color-prune-700); }
+.walk-flag:hover { background: var(--color-humus-200); }
+.walk-flag-words { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.walk-flag-back { display: block; font-family: var(--font-sans); font-size: 0.875rem; font-weight: 600; line-height: 1.3; color: var(--color-leaf-800); }
+[data-side="left"] > .walk-flag { left: auto; right: 0; rotate: 1.5deg; border-left: 0; border-right: 2px solid var(--color-prune-700); }
+/* Where the words would hide a number: the paper folded, at a finger's size. */
+.walk-flag-sign { display: none; width: 1.4rem; height: 1.4rem; }
+[data-folded] > .walk-flag { left: -22px; right: auto; bottom: -22px; display: grid; place-items: center; width: 44px; height: 44px; margin: 0; padding: 0; rotate: -4deg; border: 0; }
+[data-folded] .walk-flag-sign { display: block; }
+[data-folded] :is(.walk-flag-words, .walk-flag-back) { display: none; }
+.walk-pin { position: absolute; left: -1.125rem; top: -2.2rem; color: var(--color-prune-900); filter: drop-shadow(0 2px 3px rgb(26 26 26 / 0.45)); }
+.walk-pin svg { fill: var(--color-humus-200); }
+.walk-me { position: absolute; left: -1.25rem; top: -1.25rem; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 999px; color: var(--color-paper); background: var(--color-leaf-600); box-shadow: 0 0 0 5px color-mix(in srgb, var(--color-leaf-200) 65%, transparent); }
+
+/* The land drawn from above. */
+.walk-plan { touch-action: manipulation; }
+/* Near a stop the wash runs out before the edge of the paper. */
+.walk-plan-near { mask: radial-gradient(closest-side, black 78%, transparent) center / 118% 112% no-repeat; }
+.walk-plan path { stroke-linejoin: round; stroke-linecap: round; stroke: var(--color-prune-800); }
+.walk-plan .walk-plan-land { fill: color-mix(in srgb, var(--color-leaf-50) 80%, transparent); stroke: var(--color-prune-600); }
+.walk-plan [data-look="water"] { fill: color-mix(in srgb, var(--color-myrtille) 34%, transparent); }
+.walk-plan [data-look="stream"] { stroke: var(--color-myrtille); }
+.walk-plan [data-look="path"], .walk-plan [data-look="way"] { fill: var(--color-humus-100); stroke: var(--color-humus-600); }
+.walk-plan [data-look="way"] { fill: none; stroke: var(--color-humus-300); }
+.walk-plan [data-look="house"] { fill: var(--color-prune-200); }
+.walk-plan [data-look="bed"], .walk-plan [data-look="ground"] { fill: color-mix(in srgb, var(--color-loam-200) 55%, transparent); stroke: var(--color-loam-400); }
+.walk-plan [data-look="hedge"] { stroke: var(--color-leaf-500); }
+.walk-plan-crowns circle { fill-opacity: 0.34; stroke-opacity: 0.8; }
+.walk-plan-stone { cursor: pointer; outline: none; }
+.walk-plan-stone circle:not(:first-child) { fill: var(--color-paper); stroke: var(--color-prune-700); }
+.walk-plan-stone text { font-family: var(--font-hand); fill: var(--color-prune-900); }
+.walk-plan-stone:focus-visible circle:not(:first-child), .walk-plan-stone-on circle:not(:first-child) { fill: var(--color-humus-200); }
+.walk-plan-mark { fill: var(--color-humus-400); stroke: var(--color-paper); }
+@media (min-width: 900px) and (orientation: landscape) {
+  .walk-page[data-walk="coming"] .walk-paper, .walk-page[data-flat] .walk-paper { padding-left: calc(var(--leaf) + 3rem); padding-bottom: 9rem; }
+}
+
+/* A phone, or a tablet held upright: the picture above, the leaf under it. */
+@media (max-width: 899px), (orientation: portrait) {
+  .walk-page { --leaf: 100%; --page: clamp(21.5rem, 47dvh, 27rem); }
+  .walk-picture { bottom: calc(var(--page) - 0.8rem); }
+  .walk-leaf { left: 0; right: 0; bottom: 0; width: 100%; max-width: none; height: var(--page); display: flex; flex-direction: column; background: var(--color-paper) radial-gradient(circle, rgb(60 57 86 / 0.12) 0.75px, transparent 1.1px) 4px 6px / 20px 20px; box-shadow: 0 -8px 22px rgb(26 26 26 / 0.2); border-radius: 3px 16px 0 0; }
+  .walk-leaf-inner { flex: 1; min-height: 0; max-height: none; background: none; box-shadow: none; padding: 1.1rem 1.1rem 0.25rem 1.9rem; }
+  .walk-years-in { position: relative; right: auto; bottom: auto; width: auto; max-width: 34rem; margin: 0 0.5rem 0 1.4rem; padding: 0.2rem 0 0; background: none; box-shadow: none; }
+  .walk-years-wait { display: none; }
+  .walk-thread { top: 2.32rem; left: 0; right: 0; }
+  .walk-foot { position: relative; z-index: 11; position: absolute; justify-content: space-between; padding-left: 1.9rem; padding-right: 0.75rem; background: none; gap: 0 0.5rem; flex-wrap: wrap; }
+  .walk-leaf { padding-bottom: calc(var(--foot) + env(safe-area-inset-bottom)); }
+  .walk-foot > span:first-child { display: none; }
+  .walk-credit { position: fixed; right: 0.5rem; bottom: calc(var(--page) + 0.1rem); max-width: 60vw; padding: 0 0.35rem; background: color-mix(in srgb, var(--color-paper) 70%, transparent); border-radius: 4px; line-height: 1.2; }
+}
+@media (min-width: 640px) and (orientation: portrait) {
+  .walk-leaf-inner { padding: 1.6rem 3rem 0.5rem 3.4rem; }
+  .walk-leaf-inner > * { max-width: 38rem; }
+  .walk-years-in { margin-left: 3rem; }
+}
+
+@keyframes walk-write { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: no-preference) {
+  .walk-write { animation: walk-write 380ms ease-out backwards; }
+}

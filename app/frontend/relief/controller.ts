@@ -220,6 +220,8 @@ export type ControllerOptions = {
   strataColors?: Record<PlantStrata, string>
   /** The trees and hedges drawn as already there stand in place of their image in the surface model (standInPlace.ts). */
   standInPlace?: boolean
+  /** What an AI proposes is drawn in pencil (relief/proposals). */
+  draftsInPencil?: boolean
   onWalk?: (mode: WalkMode) => void
 }
 
@@ -280,6 +282,12 @@ const GROUP_COLOR = '#c97b3d'
 function arrangeable(feature: OverlayFeature): number | null {
   const properties = feature.properties as { id?: unknown; status?: unknown } | null
   return typeof properties?.id === 'number' && properties.status !== 'draft' ? properties.id : null
+}
+
+/** The same for the hand that draws: it takes a proposal like anything else, to move it before deciding (relief/proposals). */
+const numbered = (feature: OverlayFeature): number | null => {
+  const { id } = (feature.properties ?? {}) as { id?: unknown }
+  return typeof id === 'number' ? id : null
 }
 
 /** The element of the map a volume is drawn from (one just made has a number of its own, below zero). */
@@ -474,6 +482,7 @@ export class ReliefController {
     })
     this.scene.setExaggeration(this.view.exaggeration)
     this.scene.setContourInterval(this.view.contour)
+    this.scene.draftsInPencil = !!this.options.draftsInPencil
     this.scene.onFrame = () => this.tick()
 
     this.options.onLoading?.('drainage')
@@ -524,6 +533,7 @@ export class ReliefController {
     }, scene)
     this.scene.veil(true)
     this.scene.setContourInterval(this.view.contour)
+    this.scene.draftsInPencil = !!this.options.draftsInPencil
     this.scene.onFrame = () => this.tick()
     main.standBeside(this)
     await nextPaint()
@@ -1016,7 +1026,7 @@ export class ReliefController {
    * leaves the fences, the benches and the houses where they are.
    */
   private layoutLifted(ids: ReadonlySet<number>) {
-    const touched = this.options.features.filter((feature) => { const id = arrangeable(feature); return id != null && ids.has(id) && feature.geometry?.type !== 'Point' })
+    const touched = this.options.features.filter((feature) => { const id = numbered(feature); return id != null && ids.has(id) && feature.geometry?.type !== 'Point' })
     if (!touched.length) return
     this.layoutLines(touched)
     if (this.buildingsData?.some((building) => ids.has(elementOfBuilding(building) ?? NaN))) this.layoutBuildings()
@@ -1039,7 +1049,7 @@ export class ReliefController {
   private get laidFeatures(): OverlayFeature[] {
     const { lifted } = this
     if (!lifted) return this.options.features
-    return this.options.features.filter((feature) => { const id = arrangeable(feature); return id == null || !lifted.ids.has(id) })
+    return this.options.features.filter((feature) => { const id = numbered(feature); return id == null || !lifted.ids.has(id) })
   }
 
   /** The elements under the hand, the one it points at first: what stands there, a line it touches, the surface around it, then what is near. */
@@ -1047,7 +1057,7 @@ export class ReliefController {
     const building = this.buildingAt(event)
     const direct = [this.plantAt(event)?.sheetId, this.figureAt(event), this.furnishingAt(event), building?.featureId ?? building?.drawnId]
     const { near, around } = this.reached(event)
-    const byId = new Map(this.options.features.flatMap((feature) => { const id = arrangeable(feature); return id == null ? [] : [[id, feature] as const] }))
+    const byId = new Map(this.options.features.flatMap((feature) => { const id = numbered(feature); return id == null ? [] : [[id, feature] as const] }))
     const surfaces = around.filter((id) => { const feature = byId.get(id); return feature && !isBackground(feature as never) })
     const [touched, beside] = [near.filter((n) => n.far <= TOUCHED_PX || n.within), near.filter((n) => n.far > TOUCHED_PX && !n.within)]
     return [...new Set([...direct, ...touched.map((n) => n.id), ...surfaces, ...beside.map((n) => n.id)])].filter((id): id is number => id != null && byId.has(id))
@@ -1380,7 +1390,7 @@ export class ReliefController {
    */
   setFeatures(features: OverlayFeature[]) {
     const { owed, scene } = this
-    const touched = [...changedFeatures(this.options.features, features), ...(owed.features.size ? features.filter((feature) => owed.features.has(arrangeable(feature) ?? NaN)) : [])]
+    const touched = [...changedFeatures(this.options.features, features), ...(owed.features.size ? features.filter((feature) => owed.features.has(numbered(feature) ?? NaN)) : [])]
     this.options.features = features
     if (scene && !touched.length) return
     owed.features = new Set()
