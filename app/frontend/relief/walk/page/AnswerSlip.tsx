@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/Button'
 import { IconButton } from '@/components/ui/IconButton'
 import { api, ApiError } from '@/lib/api'
 import { tf as t } from '@/lib/content'
+import { saidBy } from '../said.ts'
 
 export type Said = { id: number; body: string; at: [number, number] }
 
@@ -13,8 +14,7 @@ const LONGEST = 2000
 /** The server's own sentence, or one of ours: a link taken back answers nothing at all, and nobody reads « HTTP 410 ». */
 function whyNot(failure: unknown): string {
   if (!(failure instanceof ApiError)) return t('relief_walk.page.errors.network')
-  if (typeof failure.data.message === 'string' && failure.data.message) return failure.data.message
-  return failure.status === 410 ? `${t('relief_walk.page.gone.title')}. ${t('relief_walk.page.gone.body')}` : t('relief_walk.page.errors.refused')
+  return saidBy(failure, failure.status === 410 ? `${t('relief_walk.page.gone.title')}. ${t('relief_walk.page.gone.body')}` : t('relief_walk.page.errors.refused'))
 }
 
 /** What one says of a place one touched. Written once: not sent, it stays there to send again. */

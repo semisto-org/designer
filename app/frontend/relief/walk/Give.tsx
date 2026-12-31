@@ -1,5 +1,5 @@
 import { router } from '@inertiajs/react'
-import { ArrowLeft, Check, Gift, X } from 'lucide-react'
+import { ArrowLeft, Check, Gift, RotateCw, X } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Button } from '@/components/ui/Button'
 import { ChipButton } from '@/components/ui/ChipButton'
@@ -9,6 +9,7 @@ import { toast } from '@/components/ui/toast'
 import { api, ApiError } from '@/lib/api'
 import { tf as t, values } from '@/lib/content'
 import { LinkLines } from './desk/LinkLines.tsx'
+import { saidBy } from './said.ts'
 import type { WalkDesk, WalkLink } from './types.ts'
 import './desk/strip.css'
 import './give.css'
@@ -21,14 +22,17 @@ const first = (name: string) => name.trim().split(' ')[0]
  * what goes with it and what does not, and the address to hand on. What is
  * given is the very copy one looks at.
  */
-export default function Give({ mapId, editionId, shared, desk: given }: { mapId: number; editionId: number; shared: boolean; desk: Desk }) {
+export default function Give({ mapId, editionId, shared, desk: given, heights }: { mapId: number; editionId: number; shared: boolean; desk: Desk; heights: number | null }) {
   const [desk, setDesk] = useState(given)
   const [current, setCurrent] = useState(shared)
   const [open, setOpen] = useState(false)
-  const learn = (next: WalkDesk) => { setDesk(next); if (!next.links.length) setCurrent(false) }
+  // The copy goes with the last link: what is still in sight can no longer be given.
+  const [erased, setErased] = useState(false)
+  const learn = (next: WalkDesk) => { setDesk(next); if (!next.links.length) { setCurrent(false); setErased(true) } }
 
   async function give(to: { guest_id: number } | { guest: { name: string; email: string } }): Promise<WalkLink> {
     const { link, walk } = await api<{ link: WalkLink; walk: WalkDesk }>(`/maps/${mapId}/client_walk/links`, { method: 'POST', body: { edition_id: editionId, ...to } })
+      .catch((error: unknown) => { if (error instanceof ApiError && error.status === 404) setErased(true); throw error })
     setDesk(walk)
     setCurrent(true)
     return link
@@ -56,11 +60,11 @@ export default function Give({ mapId, editionId, shared, desk: given }: { mapId:
 
           {desk.links.length > 0 && (
             <div className="space-y-2 border-b border-dashed border-prune-200 py-3">
-              {!current && <Older onUpdate={() => give({ guest_id: desk.links[0].guestId })} />}
+              {!current && !erased && <Older onUpdate={() => give({ guest_id: desk.links[0].guestId })} />}
               <LinkLines mapId={mapId} links={desk.links} onDesk={learn} />
             </div>
           )}
-          <Whom desk={desk} onGive={give} />
+          {erased ? <Again mapId={mapId} heights={heights} /> : <Whom desk={desk} onGive={give} />}
         </div>
       )}
     </aside>
@@ -83,7 +87,32 @@ function Side({ title, items, seen }: { title: string; items: string[]; seen?: b
   )
 }
 
-const failed = (error: unknown) => toast(error instanceof ApiError ? error.message : t('relief_walk.give.failed'), { tone: 'error' })
+const failed = (error: unknown) => {
+  // The copy is gone: the sheet says so, and offers another.
+  if (!(error instanceof ApiError && error.status === 404)) toast(saidBy(error, t('relief_walk.give.failed')), { tone: 'error' })
+}
+
+/** One looks at a copy before giving it: a new one is made, and opened. */
+function Again({ mapId, heights }: { mapId: number; heights: number | null }) {
+  const [busy, setBusy] = useState(false)
+  async function make() {
+    setBusy(true)
+    try {
+      const { path } = await api<{ path: string }>(`/maps/${mapId}/client_walk/editions`, { method: 'POST', body: { exaggeration: heights } })
+      // A whole load: the same page with another copy would keep the drawing of the first.
+      window.location.assign(path)
+    } catch (error) {
+      failed(error)
+      setBusy(false)
+    }
+  }
+  return (
+    <div className="space-y-3 pt-3">
+      <p className="text-base leading-snug text-loam-800">{t('relief_walk.give.erased')}</p>
+      <Button onClick={() => void make()} disabled={busy} size="lg"><RotateCw className="h-5 w-5" aria-hidden />{t(busy ? 'relief_walk.strip.making' : 'relief_walk.give.again')}</Button>
+    </div>
+  )
+}
 
 /** Those who have a link still open the copy before this one. */
 function Older({ onUpdate }: { onUpdate: () => Promise<unknown> }) {

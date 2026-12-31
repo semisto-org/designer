@@ -10,6 +10,7 @@ import { cameraFlash } from '@/map/presentation/flash'
 import { WalkBook } from '../book.ts'
 import { lookedAt } from '../near.ts'
 import { Glide } from '../page/glide.ts'
+import { saidBy } from '../said.ts'
 import type { WalkDesk, WalkStop } from '../types.ts'
 import { Answers } from './Answers.tsx'
 import { pictureOf } from './picture.ts'
@@ -69,7 +70,7 @@ export default function Walk({ map, controller, land, elements, nameOf, project,
     } catch (error) {
       history.drop(token)
       await book.load().catch(() => {})
-      toast(error instanceof ApiError ? error.message : t('relief_walk.failed'), { tone: 'error' })
+      toast(saidBy(error, t('relief_walk.failed')), { tone: 'error' })
     }
   }, [book, history])
   useEffect(() => {
@@ -78,7 +79,7 @@ export default function Walk({ map, controller, land, elements, nameOf, project,
         await book.act(walkActOf(step, direction))
       } catch (error) {
         await book.load().catch(() => {})
-        if (error instanceof ApiError && error.status >= 400 && error.status < 500) throw new StepRefused(error.message)
+        if (error instanceof ApiError && error.status >= 400 && error.status < 500) throw new StepRefused(saidBy(error, t('relief_walk.failed')))
         throw new Error(t('relief_walk.failed'))
       }
       setShown((id) => (book.get()?.stops.some((stop) => stop.id === id) ? id : null))
@@ -152,7 +153,7 @@ export default function Walk({ map, controller, land, elements, nameOf, project,
       router.visit(path, { onFinish: () => setMaking(false) })
     } catch (error) {
       setMaking(false)
-      toast(error instanceof ApiError ? error.message : t('relief_walk.failed'), { tone: 'error' })
+      toast(saidBy(error, t('relief_walk.failed')), { tone: 'error' })
     }
   }, [map.id])
 

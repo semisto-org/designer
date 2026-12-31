@@ -5,12 +5,13 @@ import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 import { Button } from '@/components/ui/Button'
 import { IconButton } from '@/components/ui/IconButton'
 import { toast } from '@/components/ui/toast'
-import { api, ApiError } from '@/lib/api'
+import { api } from '@/lib/api'
 import { tf as t } from '@/lib/content'
 import { relativeTime } from '@/lib/relativeTime'
 import type { ReliefController } from '@/relief/controller'
 import { onImage } from '@/relief/renderLoop'
 import { liftsOf, type Flag } from '../near.ts'
+import { saidBy } from '../said.ts'
 import type { WalkAnswer, WalkDesk } from '../types.ts'
 
 const first = (name: string) => name.split(' ')[0]
@@ -115,7 +116,7 @@ function Reading({ innerRef, map, answer, onLaid, onDesk, reload, onClose }: { i
 
   async function run(work: () => Promise<unknown>) {
     setBusy(true)
-    try { await work() } catch (error) { toast(error instanceof ApiError ? error.message : t('relief_walk.answers.failed'), { tone: 'error' }) } finally { setBusy(false) }
+    try { await work() } catch (error) { toast(saidBy(error, t('relief_walk.answers.failed')), { tone: 'error' }) } finally { setBusy(false) }
   }
   const reply = () => run(async () => {
     await api(`/maps/${map.id}/client_messages`, { method: 'POST', body: { comment: { body: words.trim(), parent_id: answer.id } } })

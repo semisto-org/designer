@@ -27,7 +27,7 @@ export default function ClientWalk({ preview, ...page }: Props) {
         <meta name="robots" content="noindex, nofollow" />
       </Head>
       <WalkPage {...page} answersUrl={preview ? null : `${window.location.pathname.replace(/\/$/, '')}/answers`}>
-        {preview && <Suspense fallback={null}><Give {...preview} /></Suspense>}
+        {preview && <Suspense fallback={null}><Give {...preview} heights={page.walk.exaggeration} /></Suspense>}
       </WalkPage>
     </>
   )

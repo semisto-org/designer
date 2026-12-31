@@ -98,6 +98,8 @@ fr:
       take_back_title: "Reprendre le lien de %{name} ?"
       take_back_body: "Il s'arrête tout de suite. Quand il n'en reste aucun, la copie et ses fichiers sont effacés."
       taken: "Le lien de %{name} ne s'ouvre plus."
+      erased: "Cette copie est effacée. Refais-en une, regarde-la, puis donne-la."
+      again: "Refaire la copie"
       failed: "Ça n'a pas marché. Vérifie ta connexion et réessaie."
     # What a client wrote, at its place on the land.
     answers:

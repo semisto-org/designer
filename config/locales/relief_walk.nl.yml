@@ -98,6 +98,8 @@ nl:
       take_back_title: "De link van %{name} terugnemen?"
       take_back_body: "Hij stopt meteen. Als er geen enkele overblijft, worden de kopie en haar bestanden gewist."
       taken: "De link van %{name} werkt niet meer."
+      erased: "Deze kopie is gewist. Maak een nieuwe, bekijk ze en geef ze dan door."
+      again: "Een nieuwe kopie maken"
       failed: "Dat lukte niet. Controleer je verbinding en probeer opnieuw."
     # What a client wrote, at its place on the land.
     answers:
