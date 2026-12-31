@@ -35,6 +35,17 @@ The deliverable is read by the client and by anyone the client forwards it to. N
 
 Keep out what belongs to the team: offers and invoices, internal meeting notes, discussion files, drafts the team has not reviewed, photos that show people, and the networks (water, gas, electricity, cable), which the panel hides by default.
 
+## A walk before the file
+
+For a Semisto administrator, the 3D view can also give a client **a walk** (« La balade »): a few stops on their own land, each with a view, a year, a season and a sentence, at a private link without an account. It comes before the deliverable: it is how a client first understands the design, and says what is not theirs in it. `get_map` returns `client_walk` once there is one.
+
+- **Tell a journey through time, not a tour of the features.** Open on the land as it is today, from where the client usually stands. Then years 1, 5, 15 and 30: what is just a stick, what gives its first fruit, where the shade has settled. Three to six stops are enough.
+- **One sentence per stop, about this place**: what they will do there, hear there, pick there. No species list, no figures they cannot check, never a price.
+- **Ask for one thing at one stop**: a question the client can answer by touching the land (« where do you have your coffee in June? »). An answer comes back at its place (`client_walk.answers`, with the nearest stop).
+- **What the client opens is a frozen copy** of what the person looked at: the outline, the ground, the plants and works of the retained idea, the buildings around, the stops. Not the networks, the notes, the tasks, the proposals waiting, the prices, the other ideas or the address. When `changed_since_given` is true, say so: the client still sees the earlier one.
+- **Send the client outside.** On a phone, the walk follows them on their land. Suggest they open it standing at the first stop. And before the team answers a remark about a place, someone goes and looks: « À voir sur place » makes it a task (`to_see_on_the_land`).
+- You never see the link. The person gives it, one per client, and can take it back at any time: the page and its files are then gone.
+
 ## Send the client outside
 
 The deliverable is made to be opened on a phone, on the land. Its plan shows where the client is (the position button) and where each marked photo was taken and each soil sample dug. When you help a team prepare one, suggest marking at least a few placed photos of the existing state and the soil points: they turn the file into a walk around the garden. Tell the client, in the deliverable's note, what to go and look at first.

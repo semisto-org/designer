@@ -56,6 +56,7 @@ module Mcp
           photos: map.photos.count,
           drone_views: drone_views(map),
           discussion: discussion(map),
+          **client_walk(map),
           observation_year: MapFeature::SeasonSign.observation_year(map),
           first_hour: first_hour(map),
           # « Ce mois-ci sur ton terrain »: what the placed plants do this month
@@ -600,6 +601,14 @@ module Mcp
           return {} unless user.admin? && map.variants.many? && map.terrain&.ready?
 
           { side_by_side: { url: "#{map_url(map)}/relief?hand=stroke", note: t("notes.side_by_side") } }
+        end
+
+        # « La balade » (relief/walk), for the admins who compose one with the new hand.
+        def client_walk(map)
+          return {} unless user.admin? && ClientChannel.shown_to?(user, map)
+
+          told = Walks::Told.new(map, user).as_json
+          told ? { client_walk: told.merge(url: "#{map_url(map)}/relief?hand=stroke&balade", note: t("notes.client_walk")) } : {}
         end
 
         # « Phases du projet »: the phase in progress and the ones put away
