@@ -16,7 +16,7 @@ class Maps::GuildOffersControllerTest < ActionDispatch::IntegrationTest
     assert_equal GuildOffers::ROLES, roles.keys
     alder = roles["nitrogen"].sole
     assert_equal plant_species(:alder).id, alder.dig("item", "speciesId")
-    assert_equal %w[item growth role why source avoid chosen].sort, alder.keys.sort
+    assert_equal %w[item growth role why helps home source avoid chosen].sort, alder.keys.sort
     assert_no_match(/price/i, response.body)
   end
 

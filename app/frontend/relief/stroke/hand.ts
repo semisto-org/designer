@@ -5,7 +5,7 @@
 
 import type { Geometry, Position } from 'geojson'
 import type { MapFeature } from '@/types'
-import { sizeAt, type ScenePlant } from '../growth.ts'
+import { insideRing, sizeAt, type ScenePlant } from '../growth.ts'
 import { onImage } from '../renderLoop.ts'
 import type { FitLevel, PlantFit, PlantNeeds } from '../plantFit.ts'
 import type { LaidWork } from './element.ts'
@@ -20,7 +20,7 @@ import { drawnThing, Neighbours, paintCloses, plantThings } from './neighbours.t
 import { aboutOf, levelOf, pathNote, shelterNote, waterNote, worst, type Hint, type Note } from './notes.ts'
 import { Paper } from './paper.ts'
 import { PathStroke, PATHS, type PathInk, type PathShape } from './pathStroke.ts'
-import { PlantStroke, type PlantInk, type PlantShape } from './plantStroke.ts'
+import { patchShape, PlantStroke, type PlantInk, type PlantShape } from './plantStroke.ts'
 import { PAUSE_MS, travelOf, type Px } from './recognise.ts'
 import { GODET_ID, lengthOf } from './room.ts'
 import type { FreeHand, FreeHost } from './free.ts'
@@ -95,6 +95,9 @@ type Drawing = {
   shelter: ShelterStroke | null
   plant: PlantStroke | null
 }
+
+/** A place offered for the ink `key`: its grown crown, or the carpet it would make. */
+export type Offered = Spot & { key: string; radius: number; ring: Spot[] | null }
 
 /** A plant that shows its halo and its bud: just set, or chosen with the empty hand. */
 export type Focus = { plant: ScenePlant; needs: PlantNeeds; spot: Spot }
@@ -195,6 +198,7 @@ export class StrokeHand {
     window.addEventListener('keydown', this.onKey, true)
     window.addEventListener('keyup', this.onKeyUp, true)
     window.addEventListener('blur', this.onBlur)
+    window.addEventListener('pagehide', this.onHide)
     const quiet = onImage(this.onImage)
     this.leave = () => {
       quiet()
@@ -209,10 +213,12 @@ export class StrokeHand {
       window.removeEventListener('keydown', this.onKey, true)
       window.removeEventListener('keyup', this.onKeyUp, true)
       window.removeEventListener('blur', this.onBlur)
+      window.removeEventListener('pagehide', this.onHide)
     }
   }
 
   dispose() {
+    this.lay()
     this.leave()
     this.lend(null)
     cancelAnimationFrame(this.frame)
@@ -265,6 +271,7 @@ export class StrokeHand {
 
   /** Take an ink, or none: « Main libre ». */
   take(ink: Ink | null) {
+    this.lay()
     this.cancel()
     if (this.held || ink) this.release()
     this.ink = ink
@@ -326,6 +333,23 @@ export class StrokeHand {
   }
   private sketched: readonly Spot[][] = []
 
+  /** Where a plant would do well, in pencil on the land (relief/guild): one plants there, or anywhere else. */
+  offer(place: Offered | null) {
+    if (!place && !this.place) return
+    this.place = place
+    this.ask()
+  }
+  private place: Offered | null = null
+
+  /** A touch in the carpet the place offers fills it: null, one plants where one touched. */
+  private carpetAt(ink: PlantInk, p: Spot): Extract<PlantShape, { kind: 'patch' }> | null {
+    const { place } = this
+    if (!place?.ring || place.key !== ink.key || !insideRing(place.ring, p.x, p.y)) return null
+    if (this.carpet?.of !== place) this.carpet = { of: place, shape: patchShape(this.land, ink, place.ring) }
+    return this.carpet.shape.kind === 'patch' ? this.carpet.shape : null
+  }
+  private carpet: { of: Offered; shape: PlantShape } | null = null
+
   /** What « Annuler » just changed, in pencil, fading: the eye finds it. */
   trail(lines: readonly Spot[][]) {
     this.trailed = lines.length ? { lines: lines.slice(0, 80), since: performance.now() } : null
@@ -350,7 +374,7 @@ export class StrokeHand {
   grown(has: (id: number) => boolean) {
     let changed = false
     for (const wet of this.wets) {
-      if (wet.laid || wet.fading != null || !wet.ids.every(has)) continue
+      if (wet.laid || wet.fading != null || !wet.ids.length || !wet.ids.every(has)) continue
       wet.fading = performance.now()
       changed = true
     }
@@ -359,6 +383,7 @@ export class StrokeHand {
 
   /** « Annuler » reaches first what is still in the hand: the stroke being drawn, the thing being carried. True when it did. */
   takeBack(): boolean {
+    this.lay()
     if (this.drawing) { this.cancel(); return true }
     if (this.held) { this.release(); return true }
     if (!this.free?.takeBack?.()) return false
@@ -651,6 +676,8 @@ export class StrokeHand {
     if (event.code === 'Space' && this.space) { this.space = false; this.cursor() }
   }
 
+  private onHide = () => this.lay()
+
   private onBlur = () => {
     this.space = this.shift = false
     this.cursor()
@@ -673,6 +700,7 @@ export class StrokeHand {
     const ground = this.land.groundPoint(event)
     const { ink } = this
     if (!ground || !ink) return
+    this.lay()
     // The land takes the focus back from the button of the ink: Space moves the view again.
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
     try { this.host.surface.setPointerCapture(event.pointerId) } catch { /* already gone */ }
@@ -763,7 +791,8 @@ export class StrokeHand {
   private keepPlants(stroke: PlantStroke, now: number) {
     stroke.settle(now, this.shift)
     const { ink } = stroke
-    const shape = stroke.shape()
+    const drawn = stroke.shape()
+    const shape = (drawn.kind === 'plants' && drawn.spots.length === 1 && this.carpetAt(ink, drawn.spots[0])) || drawn
     if (shape.kind === 'patch') {
       const at = this.sides(this.drawings.up(shape.ring))
       this.keep({ laid: null, plants: null, patch: { ink, ring: shape.ring, spots: shape.spots }, at }, { kind: 'patch', ink, geometry: shape.geometry }, this.plantNote(ink, shape), plantThings(ink.plant, shape.spots, this.judged()), this.drawings.up(shape.ring))
@@ -788,13 +817,31 @@ export class StrokeHand {
     const id = ++this.count
     const ink = this.ink ?? WATER_INK
     const closes = this.neighbours.closes(things, this.judged(), this.host.today())
-    const ids = this.host.send(work, { note, ink })
-    this.wets.push({ ...drawn, id, ids, seen: false, fading: null })
+    const wet: Wet = { ...drawn, id, ids: [], seen: false, fading: null }
+    const made: Made = { id, at: drawn.at, along: sample(along, 60), closes, note, ink, ids: [] }
+    this.wets.push(wet)
     this.say(null)
-    this.emit({ made: { id, at: drawn.at, along: sample(along, 60), closes, note, ink, ids } })
+    this.emit({ made })
+    // What is known is said at once; the 3D stands hundreds of plants right after, and would keep it waiting.
+    this.laying = () => {
+      wet.ids = this.host.send(work, { note, ink })
+      if (this.state.made?.id === id) this.emit({ made: { ...made, ids: wet.ids } })
+    }
+    afterPaint(() => this.lay())
   }
 
+  /** What was just drawn goes to the map now: before the next gesture, « Annuler », or leaving. */
+  lay() {
+    const { laying } = this
+    this.laying = null
+    laying?.()
+  }
+  private laying: (() => void) | null = null
+
   // ---- What it says ------------------------------------------------------------------------
+
+  /** What the page calls an element. */
+  named(feature: MapFeature): string { return this.host.nameOf(feature) }
 
   /** The year a neighbour is judged at: fifteen years on, or the one shown when it is later. */
   private judged(): number { return Math.max(this.land.year(), this.host.today() + 15) }
@@ -868,6 +915,9 @@ export class StrokeHand {
 
   get calm(): boolean { return this.host.calm }
 
+  /** The picture of the land, on the page. */
+  get box(): DOMRect { return this.host.surface.getBoundingClientRect() }
+
   /** The picture, above the godet too where it stands over the years (an upright tablet). */
   clearRoom(): Frame {
     const room = this.room()
@@ -933,7 +983,7 @@ export class StrokeHand {
   }
 
   private get showing(): boolean {
-    return this.drawing != null || this.wets.length > 0 || this.focus != null || this.wash != null || this.spent != null || (this.hover != null && this.ink != null) || !!this.free?.showing || this.sketched.length > 0 || this.trailed != null || !!this.state.made?.closes.length
+    return this.drawing != null || this.wets.length > 0 || this.focus != null || this.wash != null || this.spent != null || (this.hover != null && this.ink != null) || !!this.free?.showing || this.sketched.length > 0 || this.place != null || this.trailed != null || !!this.state.made?.closes.length
   }
 
   /** One image: what still slides, dries or fades. True while there is more to come. */
@@ -1009,6 +1059,7 @@ export class StrokeHand {
       else drawings.work(paper, laid, alpha)
     }
     for (const line of this.sketched) drawings.trace(paper, line)
+    if (this.place && !this.drawing) drawings.offered(paper, this.place)
     if (this.trailed) for (const line of this.trailed.lines) drawings.trace(paper, line, Math.min(1, 2.4 * (1 - (now - this.trailed.since) / TRAIL_MS)))
     if (this.spent) drawings.pencil(paper, this.spent.points, Math.max(0, 1 - (now - this.spent.since) / DRY_MS))
   }
@@ -1099,6 +1150,12 @@ export class StrokeHand {
       this.say(this.plantNote(ink, shape), plantThings(ink.plant, shape.spots, this.judged()))
     } else if (!drawing && this.ink?.kind === 'plant' && hover?.ground && !this.nearBud(hover.px)) {
       const { ink } = this
+      const carpet = this.carpetAt(ink, hover.ground)
+      if (carpet) {
+        drawings.patch(paper, ink.plant, carpet.ring, carpet.spots, year)
+        this.say(this.plantNote(ink, carpet), plantThings(ink.plant, carpet.spots, this.judged()))
+        return
+      }
       const fit = this.fitAt(ink, hover.ground)
       drawings.halo(paper, ink.plant, [hover.ground], year, { level: () => fit?.fit.level ?? 'unknown', words: this.host.words })
       if (fit) this.say(this.plantNote(ink, { kind: 'plants', spots: [hover.ground], positions: [], full: false }), plantThings(ink.plant, [hover.ground], this.judged()))
@@ -1216,6 +1273,14 @@ function boxOf(points: readonly Px[], around = 0) {
     box.bottom = Math.max(box.bottom, p.y + around)
   }
   return box
+}
+
+/** Once the page has drawn what it was just told; soon all the same when it is not shown. */
+function afterPaint(then: () => void) {
+  let done = false
+  const once = () => { if (!done) { done = true; then() } }
+  requestAnimationFrame(() => window.setTimeout(once, 0))
+  window.setTimeout(once, 150)
 }
 
 function swallow(event: PointerEvent) {

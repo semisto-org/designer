@@ -53,26 +53,26 @@ class GuildOffers
     end
 
     # One line: what it does there, and what makes it at home here.
-    def why = [ helps, at_home ].compact.join(" · ").upcase_first
+    def why = [ helps, home ].compact.join(" · ").upcase_first
 
     def as_json(*)
       { item: item.as_json(prices: false), growth: PlantGrowth.inputs(strata: item.effective_strata, species:, variety: item.variety),
-        role:, why:, source:, avoid: avoid && I18n.t("relief_guild.avoid.#{avoid}"), chosen: }
+        role:, why:, helps:, home:, source:, avoid: avoid && I18n.t("relief_guild.avoid.#{avoid}"), chosen: }
+    end
+
+    def helps
+      key = GuildOffers.helps_of(species, role)
+      key && I18n.t("relief_guild.helps.#{key}")
+    end
+
+    # The first thing the site says and the sheet agrees with; else that it grows wild here.
+    def home
+      good = fit&.criteria&.find { _1.status == "fits" && _1.key != "hardiness" && _1.key != "exposure" }
+      return I18n.t("relief_guild.home.#{good.key}.#{(Array(good.site) & known(good.field)).first || Array(good.site).first}", default: nil) if good
+      I18n.t("relief_guild.home.native") if species.native_countries.include?(item.map&.country_code)
     end
 
     private
-      def helps
-        key = GuildOffers.helps_of(species, role)
-        key && I18n.t("relief_guild.helps.#{key}")
-      end
-
-      # The first thing the site says and the sheet agrees with; else that it grows wild here.
-      def at_home
-        good = fit&.criteria&.find { _1.status == "fits" && _1.key != "hardiness" && _1.key != "exposure" }
-        return I18n.t("relief_guild.home.#{good.key}.#{(Array(good.site) & known(good.field)).first || Array(good.site).first}", default: nil) if good
-        I18n.t("relief_guild.home.native") if species.native_countries.include?(item.map&.country_code)
-      end
-
       def known(field) = Array(species.public_send(field))
   end
 

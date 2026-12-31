@@ -150,6 +150,12 @@ export class Drawings {
     else paper.line(this.up(ringAround(line[0], 0.8)), style, true)
   }
 
+  /** Where a plant would do well: its grown crown, or the carpet it would make, and its foot. */
+  offered(paper: Paper, { x, y, radius, ring }: Spot & { radius: number; ring: readonly Spot[] | null }) {
+    paper.line(this.up(ring ?? ringAround({ x, y }, radius)), { color: PAPER, width: 2.4, dash: [3, 7], alpha: 0.95, edge: 2, edgeColor: LEAF }, true)
+    if (!ring) paper.dot(this.up([{ x, y }])[0], 4, LEAF)
+  }
+
   /** A building in pencil, its ground, and what it shades on a winter noon; its sides are said while it is drawn (`words`). Gives all its corners. */
   shelter(paper: Paper, shape: BuildingShape, words: Words | null, alpha = 1): Spot3[] {
     let lifted = this.lifted.get(shape)

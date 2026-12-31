@@ -8,6 +8,7 @@ import { confirmAction } from '@/components/ui/confirm'
 import { IconButton } from '@/components/ui/IconButton'
 import { ApiError } from '@/lib/api'
 import { t } from '@/lib/i18n'
+import { useMediaQuery } from '@/lib/useMediaQuery'
 import { listenFingerTaps } from '@/map/editor/fingerTaps'
 import { UndoRefused } from '@/map/editor/featureHistory'
 import { historyShortcut, StepRefused } from '@/map/editor/history'
@@ -26,7 +27,12 @@ import type { LandPage } from '@/relief/keep/land'
 import { elementName, quoted } from '@/relief/keep/names'
 import { tellSteps } from '@/relief/keep/tellSteps'
 import { paletteNeeds, palettePlant } from '@/relief/paletteItem'
-import type { PaletteItem } from '@/types/plants'
+import { GuildCard } from '@/relief/guild/GuildCard'
+import { metOf, type MetItem } from '@/relief/guild/met'
+import { offersOf } from '@/relief/guild/offers'
+import { useGuild } from '@/relief/guild/useGuild'
+import { useSee } from '@/relief/guild/useSee'
+import type { PaletteItem, PlantingState } from '@/types/plants'
 import type { MapFeature } from '@/types'
 import { Bud } from './Bud.tsx'
 import type { Spot } from './drain.ts'
@@ -172,6 +178,7 @@ function HandParts({ ref, hand, keeper, root, mapId, controller, surface, touch,
   const kept = useSyncExternalStore(keeper.subscribe, keeper.get)
   const { ink, drawing, note, closes, made, budding } = state
   const { data } = usePlanting(mapId)
+  const phone = useMediaQuery('(max-width: 639px)')
   const [recent, setRecent] = useState<string[]>([])
   // On foot or for a car: the path keeps the last one chosen.
   const [pathInk, setPathInk] = useState<PathInk>(PATH_INK)
@@ -181,7 +188,7 @@ function HandParts({ ref, hand, keeper, root, mapId, controller, surface, touch,
   const proposing = useRef<ProposalsHandle | null>(null)
 
   const inks = useMemo(() => {
-    const all = (data?.palette ?? []).map((item) => inkOf(mapId, item, today))
+    const all = withinReach(mapId, data, recent).map((item) => inkOf(mapId, item, today))
     const rank = (one: PlantInk) => { const i = recent.indexOf(one.key); return i < 0 ? recent.length : i }
     return all.map((one, i) => ({ one, i })).sort((a, b) => rank(a.one) - rank(b.one) || a.i - b.i).slice(0, SWATCHES).map(({ one }) => one)
     // `data` brings the growth of each species with the palette.
@@ -211,6 +218,8 @@ function HandParts({ ref, hand, keeper, root, mapId, controller, surface, touch,
   // Put down with Escape, or by another tool: the year comes back all the same.
   const planting = ink?.kind === 'plant'
   useEffect(() => { lend(planting) }, [planting]) // eslint-disable-line react-hooks/exhaustive-deps
+  // What could stand beside it is asked for while it is being planted: the page of the layers opens with its answer.
+  useEffect(() => { if (planting) offersOf(mapId).catch(() => { /* asked again by the page itself */ }) }, [planting, mapId])
 
   // ---- « Annuler » and « Rétablir » : the buttons, the thread of steps, two and three fingers, ⌘Z.
   const [said, setSaid] = useState<string | null>(null)
@@ -293,8 +302,19 @@ function HandParts({ ref, hand, keeper, root, mapId, controller, surface, touch,
   }, [hand, controller, selectedId, growing])
   const buddingName = budding && (selectedId != null ? plantNamed(selectedId)?.name : made?.ink.kind === 'plant' ? made.ink.name : ink?.kind === 'plant' ? ink.name : null)
 
+  // ---- The guild around what one last planted, or the plant one holds.
+  const [around, setAround] = useState<Spot | null>(null)
+  useEffect(() => { if (made?.ink.kind === 'plant') setAround(middleOf(made.along)) }, [made?.id]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const planted = hand.land.features().filter(({ properties: { id, layer, kind } }) => held.includes(id) && layer === 'plants' && !kind.startsWith('existing'))
+    if (planted.length) setAround(middleOf(planted.flatMap(({ geometry }) => linesOf(geometry, (p) => toGrid(hand.land.meta, p))[0] ?? [])))
+  }, [hand, held])
+  const guild = useGuild(mapId, hand, stands, around, today, drawing || moving)
+  const [asked, setAsked] = useState<{ words: string } | null>(null)
+  const see = useSee(controller, hand)
+
   // ---- Its tag goes after a moment, or with what it speaks of.
-  const madeId = made ? keeper.idOf(made.ids[0]) : null
+  const madeId = made ? (made.ids.length ? keeper.idOf(made.ids[0]) : 0) : null
   const there = made?.ids.some((id) => elements.some((f) => f.properties.id === id || f.properties.id === keeper.idOf(id))) ?? false
   const appeared = useRef<number | null>(null)
   if (made && there) appeared.current = made.id
@@ -310,11 +330,12 @@ function HandParts({ ref, hand, keeper, root, mapId, controller, surface, touch,
 
   // ---- Leaving: what is on its way gets there first; what waits for the network stays in this browser.
   useEffect(() => {
-    const onUnload = (event: BeforeUnloadEvent) => { if (keeper.fragile) event.preventDefault() }
+    const onUnload = (event: BeforeUnloadEvent) => { hand.lay(); if (keeper.fragile) event.preventDefault() }
     window.addEventListener('beforeunload', onUnload)
     let sure = false
     const stop = router.on('before', (event) => {
       const { visit } = event.detail
+      hand.lay()
       const { waiting, offline, asked, refused: no } = keeper.get()
       if (sure || !waiting || visit.only.length || visit.method !== 'get') return
       event.preventDefault()
@@ -331,7 +352,7 @@ function HandParts({ ref, hand, keeper, root, mapId, controller, surface, touch,
       window.removeEventListener('beforeunload', onUnload)
       stop()
     }
-  }, [keeper])
+  }, [hand, keeper])
 
   useEffect(() => {
     if (!root) return
@@ -402,6 +423,14 @@ function HandParts({ ref, hand, keeper, root, mapId, controller, surface, touch,
       )}
       {active && !guest && (
         <Godet
+          mapId={mapId} onPlant={(item) => { repair.current?.letGo(); take(inkOf(mapId, item, today)) }} asked={asked} types={!held.length && selectedId == null}
+          above={guild && (!ink || ink.kind === 'plant') && (
+            <GuildCard
+              mapId={mapId} hand={hand} guild={guild} ink={ink} year={growth.target} today={today} quiet={drawing || moving} small={phone} holding={held.length > 0} nameOf={nameOf}
+              onTake={(item) => { repair.current?.letGo(); take(inkOf(mapId, item, today)) }} onSearch={(words) => setAsked({ words })}
+              onMoveAll={() => { take(null); repair.current?.take(guild.ids) }} onSee={see}
+            />
+          )}
           ink={ink} inks={inks} pathInk={pathInk} onTake={(next) => { if (!next) repair.current?.letGo(); take(next) }} onMore={(page) => { hand.letGo(); onMore(page) }} touch={touch} quiet={drawing || moving}
           kept={kept} onStep={(direction) => step.current(direction)} onGo={go} onOpen={letGo} said={said && quoted(said)} lesson={lesson} circles={circles} onCircle={(on) => repair.current?.circle(on)}
         />
@@ -433,8 +462,26 @@ function warningOf({ note }: Made): string | null {
   return null
 }
 
-/** The ink of a plant of the palette. */
-function inkOf(mapId: number, item: PaletteItem, today: number): PlantInk {
+function middleOf(line: readonly Spot[]): Spot | null {
+  return line.length ? { x: line.reduce((sum, p) => sum + p.x, 0) / line.length, y: line.reduce((sum, p) => sum + p.y, 0) / line.length } : null
+}
+
+/** The palette, then what was planted or used here without being filed in it. */
+function withinReach(mapId: number, data: PlantingState | null, recent: readonly string[]): MetItem[] {
+  const palette: MetItem[] = data?.palette ?? []
+  const known = new Set(palette.map(({ speciesId, varietyId }) => `${speciesId}:${varietyId ?? ''}`))
+  const others = [
+    ...recent.flatMap((key) => { const [species, variety] = key.split(':'); return metOf(mapId, Number(species), variety ? Number(variety) : null)?.item ?? [] }),
+    ...(data?.onMap ?? []).flatMap(({ speciesId, varietyId, name, latinName, strata }): MetItem[] => {
+      const species = data?.species[speciesId]
+      return species ? [{ id: null, speciesId, varietyId, strata: null, effectiveStrata: strata, role: null, notes: null, targetCount: null, position: 0, name, latinName, species, variety: varietyId != null ? data?.varieties[varietyId] ?? null : null, planned: 0, placed: 0, planted: 0 }] : []
+    }),
+  ]
+  return [...palette, ...others.filter(({ speciesId, varietyId }) => { const key = `${speciesId}:${varietyId ?? ''}`; return !known.has(key) && !!known.add(key) })]
+}
+
+/** The ink of a plant, of the palette or of the catalogue. */
+function inkOf(mapId: number, item: MetItem, today: number): PlantInk {
   const plant = palettePlant(mapId, item, today)
   return {
     kind: 'plant', key: `${item.speciesId}:${item.varietyId ?? ''}`, speciesId: item.speciesId, varietyId: item.varietyId,
