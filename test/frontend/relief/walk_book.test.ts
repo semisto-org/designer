@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import { UndoHistory } from '../../../app/frontend/map/editor/history.ts'
 import { editOf, walkActOf, walked, type WalkStep } from '../../../app/frontend/map/editor/walkSteps.ts'
 import { WalkBook, requestOf, type Asked } from '../../../app/frontend/relief/walk/book.ts'
-import { farFrom, liftsOf, lookedAt } from '../../../app/frontend/relief/walk/near.ts'
+import { boxOf, farFrom, liftsOf, lookedAt } from '../../../app/frontend/relief/walk/near.ts'
 import type { WalkDesk, WalkStop } from '../../../app/frontend/relief/walk/types.ts'
 
 const stop = (id: string, over: Partial<WalkStop> = {}): WalkStop => ({
@@ -113,4 +113,13 @@ test('flags planted close to each other can each be read', () => {
   assert.equal(lifts.get(4), 0, 'alone, it stays down')
   const spans = flags.slice(0, 3).map(({ id, y, height }) => [y - lifts.get(id)! - height, y - lifts.get(id)!])
   for (const [i, one] of spans.entries()) for (const other of spans.slice(i + 1)) assert.ok(one[1] <= other[0] || other[1] <= one[0], 'no two cover each other')
+})
+
+test('a pencil slip stands clear of what a client wrote there', () => {
+  const flag = boxOf({ id: 9, x: 100, y: 300, width: 60, height: 50 }, 10)
+  assert.deepEqual(flag, { left: 100, right: 160, top: 240, bottom: 290 })
+  const slips = [{ id: 1, x: 90, y: 300, width: 44, height: 44 }, { id: 2, x: 400, y: 300, width: 44, height: 44 }]
+  const lifts = liftsOf(slips, 140, [flag])
+  assert.ok(300 - lifts.get(1)! <= flag.top, 'above the flag')
+  assert.equal(lifts.get(2), 0, 'alone, it stays down')
 })

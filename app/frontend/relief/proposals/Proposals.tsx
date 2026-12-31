@@ -10,7 +10,7 @@ import { managedSize, sizeAt } from '@/relief/growth'
 import type { Keeper } from '@/relief/keep/keeper'
 import type { StrokeHand } from '@/relief/stroke/hand'
 import type { Sight, Spot3 } from '@/relief/stroke/sight'
-import { liftsOf, type Flag } from '@/relief/walk/near.ts'
+import { flagsInSight, liftsOf, type Flag } from '@/relief/walk/near.ts'
 import { Glide } from '@/relief/walk/page/glide.ts'
 import type { MapFeature } from '@/types'
 import { accepted, circleAt, grownIn, middleOf, nextAfter, refused, treeSketch } from './proposals.ts'
@@ -121,9 +121,13 @@ export default function Proposals({ ref, hand, keeper, controller, proposals, na
     if (!node) return
     marks.current = null
     const sizes = new Map([...tags.current].map(([id, item]) => { const tag = item.querySelector('button'); return [id, [tag?.offsetWidth ?? 0, tag?.offsetHeight ?? 0]] as const }))
-    return hand.pin(node as unknown as HTMLElement, (sight: Sight) => {
+    let stood: Flag[] = []
+    // Clear of each other, and of what a client wrote there.
+    const lift = () => { for (const [id, up] of liftsOf(stood, 140, flagsInSight.boxes)) tags.current.get(id)?.style.setProperty('--lift', `${Math.round(up)}px`) }
+    flagsInSight.moved = lift
+    const unpin = hand.pin(node as unknown as HTMLElement, (sight: Sight) => {
       let [d, sketch, close] = ['', '', 0]
-      const stood: Flag[] = []
+      stood = []
       const free = hand.room()
       for (const { id, foot, tall, line, grown } of read()) {
         const metre = sight.metre(foot)
@@ -147,17 +151,18 @@ export default function Proposals({ ref, hand, keeper, controller, proposals, na
         const points = line.map((p) => sight.at(p))
         if (points.every((p) => p)) d += points.map((p, i) => `${i ? 'L' : 'M'}${p!.x.toFixed(1)} ${p!.y.toFixed(1)}`).join('')
       }
-      for (const [id, lift] of liftsOf(stood, 140)) tags.current.get(id)?.style.setProperty('--lift', `${Math.round(lift)}px`)
+      lift()
       for (const path of node.querySelectorAll<SVGPathElement>('path')) path.setAttribute('d', ('sketch' in path.dataset ? sketch : d) || 'M0 0')
       setFar(close < FAR_METRE)
     })
+    return () => { unpin(); if (flagsInSight.moved === lift) flagsInSight.moved = null }
   }, [hand, read, named, far, held, quiet])
 
   if (!proposals.length) return null
   return (
     <>
       <svg ref={svg} className={clsx('stroke-keeps proposal-marks z-[5]', quiet && 'opacity-40')} aria-hidden><path className="proposal-paper" /><path className="proposal-pencil" /><path data-sketch="" className="proposal-paper" /><path data-sketch="" className="proposal-lead" /></svg>
-      <div className={clsx('stroke-keeps pointer-events-none absolute inset-0 z-[16] overflow-hidden', aside && 'opacity-0 [&_button]:pointer-events-none!')}>
+      <div className={clsx('stroke-keeps pointer-events-none absolute inset-0 z-[8] overflow-hidden', aside && 'opacity-0 [&_button]:pointer-events-none!')}>
         {shown.map((feature) => {
           const { id } = feature.properties
           const name = nameOf(feature)

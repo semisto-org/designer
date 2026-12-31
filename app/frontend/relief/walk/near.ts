@@ -51,11 +51,17 @@ export function lookedAt(things: Iterable<Thing>, center: [number, number]): num
 }
 
 export type Flag = { id: number; x: number; y: number; width: number; height: number }
+export type Box = { left: number; right: number; top: number; bottom: number }
 
-/** Flags planted close to each other: the ones behind get a longer stake, so that each can be read (px added to it). */
-export function liftsOf(flags: readonly Flag[], highest = 260): Map<number, number> {
+/** Where the clients' flags stand in the image in sight, for what else hangs from the land (relief/proposals): it keeps clear of them. */
+export const flagsInSight: { boxes: readonly Box[]; moved: (() => void) | null } = { boxes: [], moved: null }
+
+export const boxOf = (flag: Flag, lift = 0): Box => ({ left: flag.x, right: flag.x + flag.width, top: flag.y - lift - flag.height, bottom: flag.y - lift })
+
+/** Flags planted close to each other: the ones behind get a longer stake, so that each can be read (px added to it). `around`: what stands there already. */
+export function liftsOf(flags: readonly Flag[], highest = 260, around: readonly Box[] = []): Map<number, number> {
   const lifts = new Map<number, number>()
-  const stood: { left: number; right: number; top: number; bottom: number }[] = []
+  const stood: Box[] = [...around]
   for (const flag of [...flags].sort((a, b) => b.y - a.y || a.id - b.id)) {
     const [left, right] = [flag.x, flag.x + flag.width]
     let bottom = flag.y
@@ -64,7 +70,7 @@ export function liftsOf(flags: readonly Flag[], highest = 260): Map<number, numb
       for (const one of stood) if (left < one.right && right > one.left && bottom > one.top && bottom - flag.height < one.bottom) { bottom = one.top - 4; again = true }
     }
     const lift = Math.min(highest, flag.y - bottom)
-    stood.push({ left, right, top: flag.y - lift - flag.height, bottom: flag.y - lift })
+    stood.push(boxOf(flag, lift))
     lifts.set(flag.id, lift)
   }
   return lifts

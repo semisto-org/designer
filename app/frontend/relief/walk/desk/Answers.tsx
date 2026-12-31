@@ -10,7 +10,7 @@ import { tf as t } from '@/lib/content'
 import { relativeTime } from '@/lib/relativeTime'
 import type { ReliefController } from '@/relief/controller'
 import { onImage } from '@/relief/renderLoop'
-import { liftsOf, type Flag } from '../near.ts'
+import { boxOf, flagsInSight, liftsOf, type Flag } from '../near.ts'
 import { saidBy } from '../said.ts'
 import type { WalkAnswer, WalkDesk } from '../types.ts'
 
@@ -74,13 +74,18 @@ export function Answers({ map, controller, answers, open, came, onSeen, onDesk, 
         card.current.style.transform = `translate3d(${Math.round(Math.max(12, x))}px, ${Math.round(Math.max(12, Math.min(high - h - 160, px.y - 90)))}px, 0)`
       }
     }
-    for (const [id, lift] of liftsOf(stood)) items.current.get(id)?.style.setProperty('--lift', `${Math.round(lift)}px`)
+    const lifts = liftsOf(stood)
+    for (const [id, lift] of lifts) items.current.get(id)?.style.setProperty('--lift', `${Math.round(lift)}px`)
+    flagsInSight.boxes = stood.map((flag) => boxOf(flag, lifts.get(flag.id)))
+    flagsInSight.moved?.()
   }, [controller, read])
   useEffect(() => {
     for (const [id, item] of items.current) { const flag = item.querySelector('button'); if (flag) sizes.current.set(id, [flag.offsetWidth, flag.offsetHeight]) }
     lay()
     return onImage(lay)
   }, [lay, answers, shown.length, open])
+
+  useEffect(() => () => { flagsInSight.boxes = []; flagsInSight.moved?.() }, [])
 
   const reading = shown.find((answer) => answer.id === read) ?? null
   return (

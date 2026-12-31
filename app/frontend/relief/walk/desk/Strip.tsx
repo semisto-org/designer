@@ -118,7 +118,7 @@ export function Strip({ mapId, desk, shown, onShown, canCompare, aside, making, 
                 <span className="walk-peg" aria-hidden />
                 {stop.picture ? <img src={stop.picture} alt="" draggable={false} /> : <span className="walk-print-land" aria-hidden />}
                 <span className="flex h-7 w-full items-center justify-center gap-1 overflow-hidden px-1 font-hand text-lg font-semibold leading-none text-prune-900">
-                  <span className="shrink-0 text-prune-500">{i + 1}</span>{!small && <span className="truncate">{stop.name}</span>}
+                  <span className="shrink-0 text-prune-500">{i + 1}</span>{!small && <span className="truncate pr-1">{stop.name}</span>}
                 </span>
               </Button>
             </li>
@@ -152,7 +152,7 @@ export function Strip({ mapId, desk, shown, onShown, canCompare, aside, making, 
         </div>
         {links.length > 0 && (
           <Button variant="ghost" onClick={() => { onShown(null); setLinks(!links_) }} aria-expanded={links_} className="walk-tag min-h-[44px] max-w-64 flex-col! items-start! gap-0! self-start rounded-none! px-0! py-1.5! pl-8! pr-4! text-left">
-            <span className="max-w-full truncate font-hand text-xl font-semibold leading-tight text-prune-900">{t('relief_walk.strip.given', { names: listNames(links.map((link) => link.name.split(' ')[0])) })}</span>
+            <span className="max-w-full truncate pr-1 font-hand text-xl font-semibold leading-tight text-prune-900">{t('relief_walk.strip.given', { names: listNames(links.map((link) => link.name.split(' ')[0])) })}</span>
             {shared?.changed && <span className="text-sm font-normal leading-tight text-humus-800">{t('relief_walk.strip.changed')}</span>}
           </Button>
         )}
