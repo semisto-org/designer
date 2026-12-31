@@ -40,7 +40,7 @@ export default function Give({ mapId, editionId, shared, desk: given, heights }:
   const some = desk.links.length === 1 ? first(desk.links[0].name) : desk.guests.length === 1 ? first(desk.guests[0].name) : null
 
   return (
-    <aside className="give-band" aria-label={t('relief_walk.give.open')}>
+    <aside className="give-band" data-private aria-label={t('relief_walk.give.open')}>
       <div className="give-tape">
         <Button variant="ghost" onClick={() => router.visit(`/maps/${mapId}/relief?balade`)} className="min-h-[44px] whitespace-nowrap"><ArrowLeft className="h-4 w-4" aria-hidden />{t('relief_walk.give.back')}</Button>
         <p className="min-w-0 flex-1 text-center font-hand text-xl font-semibold leading-tight text-prune-900 max-sm:hidden">{some ? t('relief_walk.give.preview_name', { name: some }) : t('relief_walk.give.preview')}</p>

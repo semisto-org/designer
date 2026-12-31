@@ -53,9 +53,9 @@ export function scenesOf(stop: PublicStop, today: number): Array<{ today: boolea
   return [...(stop.compare ? [{ today: true, year: today }] : []), { today: false, year: stop.year }]
 }
 
-/** The mark of the years' line that says where one is: « Aujourd'hui », or the nearest year of the plan. */
-export function nearestYear(year: number): (typeof YEARS)[number] {
-  return YEARS.reduce((best, y) => (Math.abs(Math.sqrt(y) - Math.sqrt(year)) < Math.abs(Math.sqrt(best) - Math.sqrt(year)) ? y : best))
+/** The mark of the years' line one stands on, null between two: at year 3, « an 5 » is still to come. */
+export function yearMark(year: number): (typeof YEARS)[number] | null {
+  return YEARS.find((y) => Math.abs(y - year) < 0.5) ?? null
 }
 
 /** Where a year stands on that line (%), whose five marks are as far from one another: the first years take more room, that is when most happens. */

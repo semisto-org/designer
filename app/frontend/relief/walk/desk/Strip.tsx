@@ -139,7 +139,8 @@ export function Strip({ mapId, desk, shown, onShown, canCompare, aside, making, 
         )}
       </ol>
 
-      <div className="relative flex shrink-0 flex-col items-stretch gap-1.5 pt-3">
+      {/* data-private: the clients' names and links stay masked in session replays (lib/replay.ts). */}
+      <div data-private className="relative flex shrink-0 flex-col items-stretch gap-1.5 pt-3">
         <div className="flex items-center gap-1">
           {stops.length > 0 && open && (
             <Button onClick={onSee} disabled={making} className="min-h-12 flex-1 whitespace-nowrap shadow-[0_3px_10px_rgb(26_26_26/0.22)]">

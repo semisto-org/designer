@@ -2,7 +2,7 @@ import clsx from 'clsx'
 import { useEffect, useRef } from 'react'
 import { Button } from '@/components/ui/Button'
 import { t } from '@/lib/i18n'
-import { alongYears, nearestYear, YEARS } from '../journey.ts'
+import { alongYears, yearMark, YEARS } from '../journey.ts'
 import type { Time } from './time.ts'
 
 /** The same tree at five moments, as one draws it in a margin: a tuft of grass, a whip on its stake, then the crown. */
@@ -40,7 +40,7 @@ export function Years({ time, today, year, onToday, onYear, calendar, className 
     place(time.year)
     return time.follow(place)
   }, [time, today])
-  const on = today ? null : nearestYear(year)
+  const on = today ? null : yearMark(year)
   const mark = 'relative flex min-h-[44px] flex-1 flex-col! items-center gap-0! rounded-2xl! px-0! pb-1! pt-0! font-hand! text-xl! leading-none!'
   return (
     <div role="group" aria-label={t('relief_walk.page.years')} className={clsx('walk-years relative', className)}>

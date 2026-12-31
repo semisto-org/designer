@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { afterEach, beforeEach, test } from 'node:test'
-import { alongYears, between, boundsOf, glideMs, headingTo, metresBetween, nearestYear, overview, readingMs, roseOf, scenesOf } from '../../../app/frontend/relief/walk/journey.ts'
+import { alongYears, between, boundsOf, glideMs, headingTo, metresBetween, overview, readingMs, roseOf, scenesOf, yearMark } from '../../../app/frontend/relief/walk/journey.ts'
 import { thaw } from '../../../app/frontend/relief/walk/edition.ts'
 import type { PublicStop, WalkEdition } from '../../../app/frontend/relief/walk/types.ts'
 import { crownAt, drawn, frameOf, outline } from '../../../app/frontend/relief/walk/page/drawing.ts'
@@ -41,7 +41,7 @@ test('a few steps are quick, a whole garden takes longer, never too long', () =>
 test('every year of the plan finds its place on the line', () => {
   assert.deepEqual([0, 1, 5, 15, 30, 44].map(alongYears), [19, 30, 50, 70, 90, 90])
   assert.ok(alongYears(3) > 30 && alongYears(3) < 50)
-  assert.deepEqual([0, 2, 6, 11, 24].map(nearestYear), [1, 1, 5, 15, 30])
+  assert.deepEqual([0, 1, 1.3, 3, 5, 14.7, 24, 30].map(yearMark), [null, 1, 1, null, 5, 15, null, 30])
 })
 
 test('someone on the land is told how far and which way', () => {

@@ -86,7 +86,7 @@ export function Answers({ map, controller, answers, open, came, onSeen, onDesk, 
   return (
     <>
       {/* The flags pass behind the tools at the side, the one read stands before them. */}
-      <div className="pointer-events-none absolute inset-0 z-[9] overflow-hidden max-sm:hidden">
+      <div data-private className="pointer-events-none absolute inset-0 z-[9] overflow-hidden max-sm:hidden">
         {shown.map((answer) => (
           <div key={answer.id} ref={(item) => { if (item) items.current.set(answer.id, item); else items.current.delete(answer.id) }} style={{ visibility: 'hidden' }} className="absolute left-0 top-0" data-answer={answer.id}>
             <span className="walk-stake" aria-hidden />
@@ -101,7 +101,7 @@ export function Answers({ map, controller, answers, open, came, onSeen, onDesk, 
           </div>
         ))}
       </div>
-      <div className="pointer-events-none absolute inset-0 z-[18] overflow-hidden max-sm:hidden">
+      <div data-private className="pointer-events-none absolute inset-0 z-[18] overflow-hidden max-sm:hidden">
         {reading && <Reading key={reading.id} innerRef={card} map={map} answer={reading} onLaid={lay} onDesk={onDesk} reload={reload} onClose={() => setRead(null)} />}
       </div>
     </>
