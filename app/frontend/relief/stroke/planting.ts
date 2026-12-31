@@ -115,12 +115,15 @@ export function areaOf(ring: readonly Spot[]): number {
   return Math.abs(twice) / 2
 }
 
-/** Plants per m² at a spacing, as the server keeps it (three decimals, never zero). */
-export function densityAt(spacing: number): number {
-  return Math.max(0.001, Math.round(1000 / (spacing * spacing)) / 1000)
-}
+/**
+ * Plants per m² of a patch, by layer: the server's own reference
+ * (StrataDensity.default_for), so that a species has one same density in a
+ * loop drawn here, on its sheet and on the flat map. A Rails test reads this
+ * table against it.
+ */
+export const DENSITY: Record<PlantStrata, number> = { canopy: 0.03, sub_canopy: 0.17, shrub: 0.63, herbaceous: 0.95, ground_cover: 6, vine: 0.06, root: 3.16, aquatic: 1 }
 
 /** How many plants a patch counts: the server's own rounding (quantity = density × area). */
-export function patchCount(areaM2: number, spacing: number): number {
-  return Math.round(densityAt(spacing) * areaM2)
+export function patchCount(areaM2: number, density: number): number {
+  return Math.round(density * areaM2)
 }

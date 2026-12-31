@@ -6,7 +6,7 @@ import { t } from '@/lib/i18n'
 import type { Change, ElementState } from '@/map/editor/steps'
 import { elementOf } from './element.ts'
 import type { Made, Work } from './hand.ts'
-import { densityAt } from './planting.ts'
+import { DENSITY } from './planting.ts'
 import { madeLines } from './words.ts'
 
 export type Setting = {
@@ -39,7 +39,7 @@ export function stepOf(work: Work, made: Pick<Made, 'note' | 'ink'>, { variant, 
       label: t('undo.labels.create', { name: t('relief_stroke.made.patch', { name: ink.name }) }), readsEnds: false,
       changes: [{
         is: 'made', id: fresh(), state: state('plants', 'patch', geometry, {}),
-        making: { items: [{ species_id: ink.speciesId, variety_id: ink.varietyId, density: densityAt(ink.spacing) }] },
+        making: { items: [{ species_id: ink.speciesId, variety_id: ink.varietyId, density: DENSITY[ink.plant.strata] }] },
       }],
     }
   }
