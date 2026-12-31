@@ -105,6 +105,18 @@ Rails.application.routes.draw do
         resource :applause, only: %i[create destroy], controller: "client_messages/applauses"
       end
       resources :client_guests, only: %i[index create destroy]
+      # « La balade »: the stops kept in 3D for the clients, what they will see, and who has the link.
+      resource :client_walk, only: :show, defaults: { format: :json } do
+        resources :stops, only: %i[create update destroy], controller: "client_walks/stops"
+        resources :links, only: %i[create destroy], controller: "client_walks/links"
+        resources :looks, only: :create, controller: "client_walks/looks"
+      end
+      resources :client_walk_editions, path: "client_walk/editions", only: %i[create show], controller: "client_walks/editions" do
+        member do
+          get "terrain/:kind", action: :file, as: :file, constraints: { kind: /grid|surface|landcover|texture/ }
+          get "around/:kind", action: :around, as: :around, constraints: { kind: /buildings|roads/ }, defaults: { format: :json }
+        end
+      end
       resource :publication, only: %i[show create update destroy] do
         post :renew
         resource :preview, only: :create, controller: "publication_previews"
@@ -116,6 +128,14 @@ Rails.application.routes.draw do
     end
   end
 
+  # « La balade »: what a client was given to walk through in 3D, without an
+  # account (ClientGuest#walk_token). Everything it reads was frozen for it.
+  scope "balade/:token", controller: "client_walks", constraints: { token: /[A-Za-z0-9]{40}/ } do
+    get "/", action: :show, as: :client_walk
+    get "terrain/:kind", action: :file, as: :client_walk_file, constraints: { kind: /grid|surface|landcover|texture/ }
+    get "around/:kind", action: :around, as: :client_walk_around, constraints: { kind: /buildings|roads/ }, defaults: { format: :json }
+    post "answers", action: :answer, as: :client_walk_answers, defaults: { format: :json }
+  end
   # The page of a project's client, without an account (ClientGuest#token).
   scope "conversation/:token", controller: "client_conversations", constraints: { token: /[A-Za-z0-9]{40}/ } do
     get "/", action: :show, as: :client_conversation

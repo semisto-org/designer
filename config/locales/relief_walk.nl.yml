@@ -1,0 +1,19 @@
+# « La balade » (relief/walk): the walk composed in 3D for a client, its page
+# (/balade/:token) and what a client answers on the land.
+nl:
+  relief_walk:
+    errors:
+      too_many: "Een wandeling telt hoogstens %{count} haltes. Haal er een weg om een andere te bewaren."
+      unreadable: "Deze halte kon niet gelezen worden. Probeer opnieuw."
+      gone: "Iemand heeft deze halte net weggehaald."
+      empty: "Bewaar eerst een halte."
+      no_relief: "Het reliëf van dit terrein is er nog niet."
+    look:
+      notes: "%{name} schreef het op de wandeling, op deze plek: %{url}"
+    page:
+      errors:
+        rate_limited: "Rustig aan! Wacht een minuut voor je volgende antwoord."
+        closed: "Dit gesprek is gesloten: hier antwoorden kan niet meer."
+        empty: "Schrijf eerst een paar woorden."
+        too_long: "Dat is te lang voor deze pagina: hoogstens %{count} tekens."
+        refused: "Je antwoord kon niet verstuurd worden. Probeer het zo meteen opnieuw."

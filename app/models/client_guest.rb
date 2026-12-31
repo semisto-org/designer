@@ -39,7 +39,25 @@ class ClientGuest < ApplicationRecord
   end
 
   def active? = revoked_at.nil?
-  def revoke! = update!(revoked_at: Time.current)
+
+  # Out of the conversation, and of the walk they were given.
+  def revoke!
+    update!(revoked_at: Time.current)
+    close_walk!
+  end
+
+  # « La balade » (ClientWalk): an address of its own, given and taken back
+  # apart from the conversation's.
+  def open_walk! = (update!(walk_token: self.class.generate_unique_secure_token(length: 40)) unless walk_token)
+
+  # Nobody has it any more: what it opened is erased too.
+  def close_walk!
+    update!(walk_token: nil) if walk_token
+    walk = client_channel.map.client_walk
+    walk.withdraw! if walk && walk.guests.none?
+  end
+
+  def walk_path = (Rails.application.routes.url_helpers.client_walk_path(walk_token) if walk_token)
   def path = Rails.application.routes.url_helpers.client_conversation_path(token)
 
   # The team's view of them.
