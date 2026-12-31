@@ -10,8 +10,9 @@ import { RowButton } from '@/components/ui/RowButton'
 import { t } from '@/lib/i18n'
 import { keyOf } from '@/relief/guild/compose.ts'
 import type { Role } from '@/relief/guild/guild'
+import { Source } from '@/relief/guild/GuildCard'
 import { InkSearch } from '@/relief/guild/InkSearch'
-import type { MetItem } from '@/relief/guild/met'
+import type { MetItem, Offer } from '@/relief/guild/met'
 import { useOffers } from '@/relief/guild/useGuild'
 import { capital } from '@/relief/keep/names'
 import { paletteNeeds } from '@/relief/paletteItem'
@@ -43,7 +44,7 @@ export function Suited({ mapId, repair, roles, there, own = [], onTake }: {
   const rows = useMemo(() => {
     const met = new Set(grown.split(','))
     const fresh = (one: Species) => !met.has(nameKey(one)) && !!met.add(nameKey(one))
-    const mine = own.map((one) => ({ species: one as Species, same: one.same, level: repair.wouldSuit(one.needs), about: null as string | null }))
+    const mine = own.map((one) => ({ species: one as Species, same: one.same, level: repair.wouldSuit(one.needs), about: null as string | null, offer: null as Offer | null }))
     const first = mine.filter(({ same, level, species }) => same && level !== 'poor' && fresh(species))
     if (!offers && !lost) return first
     const wanted = asked.split(',').filter(Boolean) as Role[]
@@ -51,7 +52,7 @@ export function Suited({ mapId, repair, roles, there, own = [], onTake }: {
       const level = offer.avoid ? 'poor' : repair.wouldSuit(paletteNeeds(offer.item))
       const { helps, home, item } = offer
       if (level === 'poor' || !fresh(item)) return []
-      return [{ species: item as Species, same: true, level, about: capital([level === 'fair' && t('relief.planting.fit.fair').toLowerCase(), helps, home].filter(Boolean).join(' · ') || item.latinName) }]
+      return [{ species: item as Species, same: true, level, offer: offer as Offer | null, about: capital([level === 'fair' && t('relief.planting.fit.fair').toLowerCase(), helps, home].filter(Boolean).join(' · ') || item.latinName) }]
     }).sort((a, b) => Number(a.level === 'fair') - Number(b.level === 'fair')).slice(0, Math.ceil(SHOWN / wanted.length)))
     return [...first, ...offered, ...mine.filter(({ species }) => fresh(species))]
   }, [offers, lost, own, asked, grown, repair])
@@ -61,7 +62,7 @@ export function Suited({ mapId, repair, roles, there, own = [], onTake }: {
       <InkSearch mapId={mapId} words={words} focus={false} plain glyph={dot} onWords={setWords} onTake={onTake} />
       {!words.trim() && (
         <>
-          <ul className={clsx('mt-1', rows.length > SHOWN && 'pointer-events-auto max-h-72 touch-pan-y overflow-y-auto overscroll-contain')}>
+          <ul className={clsx('mt-1', rows.length > SHOWN && 'pointer-events-auto max-h-60 touch-pan-y overflow-y-auto overscroll-contain')}>
             {rows.map(({ species, level, about }) => (
               <li key={nameKey(species)}>
                 <RowButton className="min-h-12 items-start! px-1.5 py-1" onClick={() => onTake(species)}>
@@ -75,7 +76,8 @@ export function Suited({ mapId, repair, roles, there, own = [], onTake }: {
             ))}
           </ul>
           {lost ? <Button size="sm" variant="ghost" className="min-h-12" onClick={again}>{t('relief_guild.card.lost')} {t('relief_guild.card.retry')}</Button>
-            : !offers && <p role="status" className="px-1.5 py-2 text-sm text-loam-700">{t('relief_guild.card.reading')}</p>}
+            : offers ? <Source offers={rows.flatMap(({ offer }) => (offer ? [offer] : []))} />
+              : <p role="status" className="px-1.5 py-2 text-sm text-loam-700">{t('relief_guild.card.reading')}</p>}
         </>
       )}
     </>
