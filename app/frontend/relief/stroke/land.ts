@@ -29,8 +29,10 @@ export type StrokeLand = {
   /** Altitude of the ground shown, works dug, at a point in grid metres. */
   altitude: (p: { x: number; y: number }) => number
   eye: () => Eye | null
-  /** How well a spot suits a plant; null until the terrain has been read (`read`). */
-  fit: (p: { x: number; y: number }, needs: PlantNeeds) => PlantFit | null
+  /** How well a spot suits a plant the year shown; null until the terrain has been read (`read`). `own`: the plant already stands there, and does not shade itself. */
+  fit: (p: { x: number; y: number }, needs: PlantNeeds, own?: boolean) => PlantFit | null
+  /** The crown that takes from a plant the light it needs there: from the year shown (`from` null), or from a later one. Null: none does. */
+  shaded: (p: { x: number; y: number }, needs: PlantNeeds, own?: boolean) => { name: string | null; from: number | null } | null
   read: () => Promise<void>
   /** What already grows and shows: the washes pass behind it. */
   plants: () => readonly ScenePlant[]
@@ -56,7 +58,7 @@ export type StrokeLand = {
   /** How many plants a patch counts; null when it does not say. */
   planted: (id: number) => number | null
   /** How wide each plant element is in a given year, and its storey. */
-  grown: (year: number) => Map<number, { spread: number; height: number; tall: boolean; strata: string }>
+  grown: (year: number) => Map<number, { spread: number; height: number; tall: boolean; strata: string; spreadIn: (year: number) => number }>
   /** How spots suit a plant in a given year, some elements apart; null until the terrain has been read. */
   suits: (year: number, apart: ReadonlySet<number>) => ((p: { x: number; y: number }, needs: PlantNeeds) => PlantFit) | null
 }

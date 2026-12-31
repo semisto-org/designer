@@ -25,12 +25,15 @@ export type Thing = {
   /** Half its crown fifteen years on (m), and its storey. */
   crown: number
   strata: string | null
+  /** Half its crown in any year of the plan (m): when two will meet. */
+  crownIn?: (year: number) => number
   box: Box
 }
 
-export type Rule = 'leaves' | 'crown' | 'tight' | 'damp' | 'cable' | 'crosses_pond' | 'crosses_works' | 'crosses_building' | 'crosses_path' | 'overlaps' | 'in_pond' | 'in_building' | 'on_path' | 'stands_in_pond' | 'covers'
-/** `metres`: between the two (0 where they meet); `far`: nothing wrong, only how far it is. */
-export type Close = { rule: Rule | 'far'; tone: 'bad' | 'warn' | 'far'; metres: number; from: Spot; to: Spot; other: Thing; own: Thing }
+/** `touch`: two storeys whose branches meet, no harm in it. `climbs`: a climber beside what holds it. */
+export type Rule = 'leaves' | 'crown' | 'tight' | 'touch' | 'climbs' | 'damp' | 'cable' | 'crosses_pond' | 'crosses_works' | 'crosses_building' | 'crosses_path' | 'overlaps' | 'in_pond' | 'in_building' | 'on_path' | 'stands_in_pond' | 'covers'
+/** `metres`: between the two (0 where they meet); tone `far`: nothing wrong, only how far it is. `year`: when their crowns come to it. */
+export type Close = { rule: Rule | 'far'; tone: 'bad' | 'warn' | 'far'; metres: number; from: Spot; to: Spot; other: Thing; own: Thing; year?: number }
 
 const PONDS = new Set(['pond', 'basin', 'lagoon'])
 const DUG = new Set(['swale', 'ditch', 'keyline', 'diversion', 'river', 'dry_pond', 'rain_garden', 'soakaway', 'storage_pit'])
@@ -76,7 +79,7 @@ const number = (value: unknown) => { const n = Number(value); return Number.isFi
 /** The elements that matter to their neighbours. `crowns`: what each plant will be fifteen years on. */
 export function thingsOf(
   features: readonly MapFeature[], linesOf: (feature: MapFeature) => Spot[][],
-  crowns: ReadonlyMap<number, { spread: number; tall: boolean; strata: string }>, nameOf: (feature: MapFeature) => string,
+  crowns: ReadonlyMap<number, { spread: number; tall: boolean; strata: string; spreadIn?: (year: number) => number }>, nameOf: (feature: MapFeature) => string,
 ): Thing[] {
   return features.flatMap((feature): Thing[] => {
     const { id, layer, kind, status, removed_on: removed } = feature.properties as MapFeature['properties'] & { removed_on?: unknown }
@@ -92,7 +95,7 @@ export function thingsOf(
     return linesOf(feature).slice(0, feature.geometry.type === 'Polygon' ? 1 : 8).map((line) => ({
       id, sort, kind, name: nameOf(feature), closed, line: closed ? opened(line) : line, box: boxOf(line),
       half: closed ? 0 : line.length > 1 ? width / 2 : crown ? 0 : Math.max(width, number(props.length_m), number(props.diameter_m)) / 2,
-      crown: crown ? crown.spread / 2 : 0, strata: crown?.strata ?? null,
+      crown: crown ? crown.spread / 2 : 0, strata: crown?.strata ?? null, ...(crown?.spreadIn ? { crownIn: (year: number) => crown.spreadIn!(year) / 2 } : {}),
     }))
   })
 }
@@ -152,6 +155,32 @@ function arrives(line: Thing, other: Thing): boolean {
 
 type Verdict = { rule: Rule; tone: 'bad' | 'warn' } | null
 const PLANTS = new Set<Sort>(['tree', 'shrub'])
+/** The storeys that leave wood behind: two of these in one place crowd each other whatever their height. */
+const WOODY = new Set(['canopy', 'sub_canopy', 'shrub'])
+/** Two feet nearer than this (m) share one hole. */
+const ONE_HOLE_M = 0.3
+/** A climber this near (m) to a wall has found its support. */
+const HELD_M = 1
+
+/**
+ * How near (m) two plants crowd each other: of one storey, when a third of
+ * their crowns would overlap; of two storeys, when one stands in the other's
+ * branches. A currant under an apple tree is a layer, not a fault.
+ */
+function crowding(a: Thing, b: Thing, ra: number, rb: number): number {
+  if (a.strata === b.strata) return (ra + rb) * 0.7
+  // It climbs there, or will be led up it.
+  if (a.strata === 'vine' || b.strata === 'vine') return 0
+  return WOODY.has(a.strata ?? '') && WOODY.has(b.strata ?? '') ? Math.max(ONE_HOLE_M, Math.min(ra, rb) * 0.9) : ONE_HOLE_M
+}
+
+/** The first year two crowns come to it, null when nothing says how they grow. */
+function yearWhen(a: Thing, b: Thing, from: number, until: number, meets: (ra: number, rb: number) => boolean): number | undefined {
+  if (!a.crownIn && !b.crownIn) return undefined
+  const [ra, rb] = [a.crownIn ?? (() => a.crown), b.crownIn ?? (() => b.crown)]
+  for (let year = Math.floor(from); year <= until; year++) if (meets(ra(year), rb(year))) return year
+  return undefined
+}
 
 /** What two neighbours are to each other, whichever of them moves. */
 function verdict(a: Thing, b: Thing, { metres, crosses }: Meeting): Verdict {
@@ -161,10 +190,13 @@ function verdict(a: Thing, b: Thing, { metres, crosses }: Meeting): Verdict {
   if (plant) {
     const reach = Math.max(1, plant.crown)
     if (other.sort === 'pond') return plant.strata === 'aquatic' ? null : crosses ? { rule: 'in_pond', tone: 'bad' } : plant.sort === 'tree' && metres < reach + 0.5 ? { rule: 'leaves', tone: metres < reach * 0.6 ? 'bad' : 'warn' } : null
-    if (other.sort === 'building') return crosses ? (other.kind === 'greenhouse' ? null : { rule: 'in_building', tone: 'bad' }) : plant.sort === 'tree' && metres < reach + 0.3 ? { rule: 'crown', tone: metres < reach * 0.5 ? 'bad' : 'warn' } : null
+    if (other.sort === 'building') return crosses ? (other.kind === 'greenhouse' ? null : { rule: 'in_building', tone: 'bad' }) : plant.strata !== 'vine' && plant.sort === 'tree' && metres < reach + 0.3 ? { rule: 'crown', tone: metres < reach * 0.5 ? 'bad' : 'warn' } : null
     if (other.sort === 'path') return crosses || metres <= 0.1 ? { rule: 'on_path', tone: 'warn' } : null
     if (other.sort === 'cable') return plant.sort === 'tree' && metres < CABLE_M ? { rule: 'cable', tone: 'warn' } : null
-    if (other.sort === 'tree' || other.sort === 'shrub') return a.strata === b.strata && a.crown && b.crown && metres < (a.crown + b.crown) * 0.7 ? { rule: 'tight', tone: metres < (a.crown + b.crown) * 0.4 ? 'bad' : 'warn' } : null
+    if (other.sort === 'tree' || other.sort === 'shrub') {
+      const least = a.crown && b.crown ? crowding(a, b, a.crown, b.crown) : 0
+      return metres < least ? { rule: 'tight', tone: metres < least * 0.57 ? 'bad' : 'warn' } : null
+    }
     return null
   }
   if (a.sort === 'dry' || b.sort === 'dry') return crosses && pair('dry', 'pond') ? { rule: a.sort === 'dry' ? 'stands_in_pond' : 'covers', tone: 'bad' } : null
@@ -185,26 +217,43 @@ function verdict(a: Thing, b: Thing, { metres, crosses }: Meeting): Verdict {
 
 const TONES = { bad: 0, warn: 1, far: 2 } as const
 
+/** What there is to know of the nearest of these when nothing is wrong: a climber at its wall, two storeys that will meet. */
+function neighbourly(own: Thing, other: Thing, { metres, crosses }: Meeting): 'touch' | 'climbs' | null {
+  if (crosses) return null
+  if (own.strata === 'vine') return other.sort === 'building' && metres <= HELD_M ? 'climbs' : null
+  return PLANTS.has(own.sort) && PLANTS.has(other.sort) && other.strata !== 'vine' && metres < own.crown + other.crown ? 'touch' : null
+}
+
 /**
  * What stands too close to what moves, the worst first. `measure`: also how
- * far the nearest of these is, when nothing is wrong with it.
+ * far the nearest of these is, when nothing is wrong with it. `kindly`: also
+ * the nearest plant whose branches will meet its own, the wall it can climb.
+ * `from`, `until`: the years of the plan a crown is followed over.
  */
-export function near(moving: readonly Thing[], around: readonly Thing[], { most = 3, measure = [] }: { most?: number; measure?: readonly Sort[] } = {}): Close[] {
+export function near(moving: readonly Thing[], around: readonly Thing[], { most = 3, measure = [], kindly = false, from = 0, until = 30 }: { most?: number; measure?: readonly Sort[]; kindly?: boolean; from?: number; until?: number } = {}): Close[] {
   const found: Close[] = []
   const far = new Map<Sort, Close>()
+  let kind = null as Close | null
   for (const own of moving) {
     const box = boxOf(own.line)
     for (const other of around) {
       if (other.box[0] > box[2] + REACH_M || other.box[2] < box[0] - REACH_M || other.box[1] > box[3] + REACH_M || other.box[3] < box[1] - REACH_M) continue
       const met = meeting(own, other)
       const said = verdict(own, other, met)
-      if (said) found.push({ ...said, ...met, other, own })
-      else if (measure.includes(other.sort) && met.metres <= REACH_M && met.metres < (far.get(other.sort)?.metres ?? Infinity)) far.set(other.sort, { rule: 'far', tone: 'far', ...met, other, own })
+      const friendly: ReturnType<typeof neighbourly> = !said && kindly && met.metres < (kind?.metres ?? Infinity) ? neighbourly(own, other, met) : null
+      if (said) {
+        const year = said.rule === 'tight' ? yearWhen(own, other, from, until, (ra, rb) => met.metres < crowding(own, other, ra, rb))
+          : said.rule === 'crown' ? yearWhen(own, other, from, until, (ra, rb) => met.metres < Math.max(ra, rb)) : undefined
+        found.push({ ...said, ...met, other, own, ...(year == null ? {} : { year }) })
+      } else if (friendly) {
+        const year: number | undefined = friendly === 'touch' ? yearWhen(own, other, from, until, (ra, rb) => met.metres < ra + rb) : undefined
+        kind = { rule: friendly, tone: 'far', ...met, other, own, ...(year == null ? {} : { year }) }
+      } else if (measure.includes(other.sort) && met.metres <= REACH_M && met.metres < (far.get(other.sort)?.metres ?? Infinity)) far.set(other.sort, { rule: 'far', tone: 'far', ...met, other, own })
     }
   }
   found.sort((a, b) => TONES[a.tone] - TONES[b.tone] || a.metres - b.metres)
   // One word per reason: a row that crosses a pond says it once.
   const once = found.filter((one, i) => found.findIndex((other) => other.rule === one.rule && other.other.id === one.other.id) === i)
   const kept = once.slice(0, most)
-  return [...kept, ...[...far.values()].filter(({ other }) => !kept.some((one) => one.other.sort === other.sort))]
+  return [...kept, ...(kind ? [kind] : []), ...[...far.values()].filter(({ other }) => !kept.some((one) => one.other.sort === other.sort))]
 }

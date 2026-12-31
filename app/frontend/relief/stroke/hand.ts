@@ -7,7 +7,7 @@ import type { Geometry, Position } from 'geojson'
 import type { MapFeature } from '@/types'
 import { sizeAt, type ScenePlant } from '../growth.ts'
 import { onImage } from '../renderLoop.ts'
-import type { FitLevel, PlantFit } from '../plantFit.ts'
+import type { FitLevel, PlantFit, PlantNeeds } from '../plantFit.ts'
 import type { LaidWork } from './element.ts'
 import type { Frame } from './clear.ts'
 import { DrainField, type Catchment, type Spot } from './drain.ts'
@@ -97,7 +97,7 @@ type Drawing = {
 }
 
 /** A plant that shows its halo and its bud: just set, or chosen with the empty hand. */
-export type Focus = { plant: ScenePlant; spot: Spot; level: FitLevel }
+export type Focus = { plant: ScenePlant; needs: PlantNeeds; spot: Spot }
 
 export type HandHost = {
   land: StrokeLand
@@ -173,10 +173,7 @@ export class StrokeHand {
   private readonly listeners = new Set<() => void>()
   private state: HandState = { ink: null, drawing: false, note: null, closes: [], made: null, budding: null }
   private readonly leave: () => void
-  /** The year of the last image: while it moves, how a spot suits is not read again (its June shade would be, each time). */
-  private lastYear = NaN
-  private yearMoves = false
-  private hoverFit: { at: Spot; fit: PlantFit | null; key: string } | null = null
+  private hoverFit: { at: Spot; fit: PlantFit; shade: ReturnType<StrokeLand['shaded']>; key: string } | null = null
   private hoverWater: { at: Spot; guide: Spot[]; catchment: Catchment | null } | null = null
   private hoverShelter: { at: Spot; corners: Spot[] } | null = null
 
@@ -776,7 +773,7 @@ export class StrokeHand {
     const at = this.sides(this.drawings.up(shape.spots))
     const note = this.plantNote(ink, shape)
     this.keep({ laid: null, patch: null, plants: { ink, spots: shape.spots, levels }, at }, { kind: 'plants', ink, positions: shape.positions }, note, plantThings(ink.plant, shape.spots, this.judged()), this.drawings.up(shape.spots))
-    if (shape.spots.length === 1) this.show({ plant: { ...ink.plant, ...shape.spots[0] }, spot: shape.spots[0], level: levels[0] })
+    if (shape.spots.length === 1) this.show({ plant: { ...ink.plant, ...shape.spots[0] }, needs: ink.needs, spot: shape.spots[0] })
   }
 
   /** The ends of a drawing, left and right as it shows now: what hangs from them leaves it clear. */
@@ -790,7 +787,7 @@ export class StrokeHand {
   private keep(drawn: Pick<Wet, 'laid' | 'plants' | 'patch' | 'at'>, work: Work, note: Made['note'], things: Thing[], along: readonly Spot3[]) {
     const id = ++this.count
     const ink = this.ink ?? WATER_INK
-    const closes = this.neighbours.closes(things, this.judged())
+    const closes = this.neighbours.closes(things, this.judged(), this.host.today())
     const ids = this.host.send(work, { note, ink })
     this.wets.push({ ...drawn, id, ids, seen: false, fading: null })
     this.say(null)
@@ -803,8 +800,8 @@ export class StrokeHand {
   private judged(): number { return Math.max(this.land.year(), this.host.today() + 15) }
 
   private say(note: Note | null, things: Thing[] = []) {
-    this.closes = note && things.length ? this.neighbours.closes(things, this.judged()) : []
-    const near = this.closes.map(({ rule, other, metres }) => [rule, other.id, Math.round(metres * 10)])
+    this.closes = note && things.length ? this.neighbours.closes(things, this.judged(), this.host.today()) : []
+    const near = this.closes.map(({ rule, other, metres, year }) => [rule, other.id, Math.round(metres * 10), year])
     const key = JSON.stringify([note, near])
     if (key === this.noteKey) return
     this.noteKey = key
@@ -819,15 +816,24 @@ export class StrokeHand {
     this.hintTimer = window.setTimeout(() => { if (this.state.note?.kind === 'hint') this.say(null) }, HINT_MS)
   }
 
-  /** How each plant of a row suits its place; of a patch, a few here and there. Read once per shape. */
+  /** How each plant of a row suits its place; of a patch, a few here and there. Read once per shape and year. */
   private fits(ink: PlantInk, shape: PlantShape): (PlantFit | null)[] {
     const kept = this.read.get(shape)
-    if (kept) return kept
+    const when = this.when()
+    if (kept?.when === when) return kept.fits
     const fits = (shape.kind === 'patch' ? sample(shape.spots, 12) : shape.spots).map((spot) => this.land.fit(spot, ink.needs))
-    if (!this.yearMoves && fits.every(Boolean)) this.read.set(shape, fits)
+    if (fits.every(Boolean)) this.read.set(shape, { when, fits })
     return fits
   }
-  private readonly read = new WeakMap<PlantShape, (PlantFit | null)[]>()
+  private readonly read = new WeakMap<PlantShape, { when: string; fits: (PlantFit | null)[] }>()
+
+  /** What a verdict was read with: the year shown, and the plants of that moment. Another one, and it is read again. */
+  private when(): string {
+    const plants = this.land.plants()
+    if (this.stood.plants !== plants) this.stood = { plants, count: this.stood.count + 1 }
+    return `${this.land.year().toFixed(1)} ${this.stood.count}`
+  }
+  private stood: { plants: readonly ScenePlant[]; count: number } = { plants: [], count: 0 }
 
   private plantNote(ink: PlantInk, shape: PlantShape): Extract<Note, { kind: 'plant' | 'row' | 'patch' }> {
     if (shape.kind === 'patch') return { kind: 'patch', count: shape.count, areaM2: roundly(shape.areaM2), ...worst(this.fits(ink, shape)) }
@@ -835,17 +841,18 @@ export class StrokeHand {
       const lengthM = Math.round((shape.spots.length - 1) * ink.spacing * 10) / 10
       return { kind: 'row', count: shape.spots.length, lengthM, full: shape.full, ...worst(this.fits(ink, shape)) }
     }
-    const fit = this.fitAt(ink, shape.spots[0])
-    return { kind: 'plant', level: fit?.level ?? 'unknown', about: aboutOf(fit) ?? fit?.notes[0]?.key ?? null }
+    const read = this.fitAt(ink, shape.spots[0])
+    return { kind: 'plant', level: read?.fit.level ?? 'unknown', about: read ? aboutOf(read.fit) ?? read.fit.notes[0]?.key ?? null : null, shade: read?.shade ?? null }
   }
 
-  /** Read again only when the hand moved: the June shade takes a moment when the year changes. */
-  private fitAt(ink: PlantInk, at: Spot): PlantFit | null {
+  /** Read again when the hand moved, and when the year or what grows there changed: a verdict never outlives the picture it was given on. */
+  private fitAt(ink: PlantInk, at: Spot): { fit: PlantFit; shade: ReturnType<StrokeLand['shaded']> } | null {
     const kept = this.hoverFit
-    if (kept?.fit && kept.key === ink.key && (this.yearMoves || Math.hypot(kept.at.x - at.x, kept.at.y - at.y) < 0.4)) return kept.fit
+    const key = `${ink.key} ${this.when()}`
+    if (kept?.key === key && Math.hypot(kept.at.x - at.x, kept.at.y - at.y) < 0.4) return kept
     const fit = this.land.fit(at, ink.needs)
-    this.hoverFit = { at, fit, key: ink.key }
-    return fit
+    this.hoverFit = fit && { at: { x: at.x, y: at.y }, fit, shade: this.land.shaded(at, ink.needs), key }
+    return this.hoverFit
   }
 
   /** The picture, between the panels of the page and above its cards (px). */
@@ -972,9 +979,6 @@ export class StrokeHand {
     const eye = this.land.eye()
     if (!eye) return
     const sight = new Sight(eye)
-    const year = this.land.year()
-    this.yearMoves = year !== this.lastYear
-    this.lastYear = year
     if (this.showing) {
       this.paper.begin(sight)
       this.dry(now)
@@ -1080,7 +1084,7 @@ export class StrokeHand {
     }
     // Its halo gives way to the one under the hand; its bud stays.
     if (focus && !stroke && !(hover?.ground && this.ink?.kind === 'plant' && !this.nearBud(hover.px))) {
-      drawings.halo(paper, focus.plant, [focus.spot], year, { level: () => focus.level, words: this.host.words })
+      drawings.halo(paper, focus.plant, [focus.spot], year, { level: () => levelOf(this.land.fit(focus.spot, focus.needs, true)), words: this.host.words })
     }
     if (stroke) {
       const { ink } = stroke
@@ -1096,7 +1100,7 @@ export class StrokeHand {
     } else if (!drawing && this.ink?.kind === 'plant' && hover?.ground && !this.nearBud(hover.px)) {
       const { ink } = this
       const fit = this.fitAt(ink, hover.ground)
-      drawings.halo(paper, ink.plant, [hover.ground], year, { level: () => fit?.level ?? 'unknown', words: this.host.words })
+      drawings.halo(paper, ink.plant, [hover.ground], year, { level: () => fit?.fit.level ?? 'unknown', words: this.host.words })
       if (fit) this.say(this.plantNote(ink, { kind: 'plants', spots: [hover.ground], positions: [], full: false }), plantThings(ink.plant, [hover.ground], this.judged()))
     } else if (!drawing && this.ink?.kind === 'plant') {
       this.say(null)

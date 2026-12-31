@@ -19,8 +19,13 @@ export function water(m3: number): string {
 }
 
 /** What stands too close, how far, and why it matters. */
-export function closeLine({ rule, metres: far, other }: Pick<Close, 'rule' | 'metres'> & { other: { name: string } }): string {
-  return joined(t(`relief_repair.near.${rule}`, { name: other.name, distance: fine(far) }))
+export function closeLine({ rule, metres: far, other, year }: Pick<Close, 'rule' | 'metres' | 'year'> & { other: { name: string } }): string {
+  const words = { name: other.name, distance: fine(far) }
+  // Two plants whose growth is known: the year they come to it, not a round fifteen.
+  if (year != null && (rule === 'tight' || rule === 'crown' || rule === 'touch')) {
+    return joined(year < 1 ? t(`relief_repair.near.now.${rule}`, words) : t(`relief_repair.near.year.${rule}`, { ...words, year }))
+  }
+  return joined(t(`relief_repair.near.${rule}`, words))
 }
 
 export type Lines = { title: string; more: string[] }
@@ -66,6 +71,12 @@ export function fit({ about, partly = false }: { about: string | null; partly?: 
   return [partly ? t('relief_stroke.note.partly', { why: why[0].toLowerCase() + why.slice(1) }) : why]
 }
 
+/** The crown that takes its light, and since when: « Noyer commun lui prend le soleil dès l'an 8 ». */
+function shaded({ shade }: Extract<Note, { kind: 'plant' }>): string[] {
+  if (!shade?.name) return []
+  return [shade.from == null ? t('relief_stroke.note.shade_of', { name: shade.name }) : t('relief_stroke.note.shade_from', { name: shade.name, year: shade.from })]
+}
+
 /** A figure is never parted from its unit at the end of a line. */
 export const joined = (text: string) => text.replace(/([≈×]) /g, '$1\u00a0').replace(/ (?=(?:m[²³]?|%|×|:)(?:[ ,.;)\u00a0]|$))/g, '\u00a0')
 const joinedLines = ({ title, more }: Lines): Lines => ({ title: joined(title), more: more.map(joined) })
@@ -83,7 +94,7 @@ function noted(note: Note, name: string, spacing: number): Lines {
     case 'shelter': return { title: sides(note), more: shelterLines(note) }
     case 'pond': return { title: t('relief_stroke.note.pond', { area: surface(note.areaM2) }), more: waterLines(note) }
     case 'gathers': return { title: '', more: [t(note.beyond ? 'relief_stroke.note.here_beyond' : 'relief_stroke.note.here', { area: surface(note.gathersM2), width: metres(POINT_GATE_M * 2) })] }
-    case 'plant': return { title: t(`relief.planting.fit.${note.level}`), more: fit(note) }
+    case 'plant': return { title: t(`relief.planting.fit.${note.level}`), more: [...fit(note), ...shaded(note)] }
     case 'row': return { title: t('relief_stroke.note.count', { count: note.count, name }), more: [row(note, spacing), ...fit(note)] }
     case 'patch': return { title: t('relief_stroke.note.count', { count: formatNumber(note.count), name }), more: [t('relief_stroke.note.over', { area: surface(note.areaM2) }), ...fit(note)] }
     case 'hint': return { title: '', more: [t(`relief_stroke.hint.${note.hint}`)] }

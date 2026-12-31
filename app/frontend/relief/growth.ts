@@ -607,6 +607,27 @@ export function crownDistance(shape: { radius: number; depth?: number }, bearing
 /** Crowns lower than this leave the ground under them in the light (a perennial is its own sunny top). */
 const SHADING_CROWN = 0.8
 
+export type PlantVolume = ReturnType<typeof plantShape>
+
+/** The volume a plant of this size stands in the sun with, on a grid of `cell` metres; null when it is smaller than a cell. */
+export function volumeOf(plant: ScenePlant, size: { height: number; spread: number }, cell: number): PlantVolume | null {
+  const shape = plantShape(plant.form, plant.strata, size.height, size.spread, plant.training, graftTrunk(plant), plant.crownForm ?? null, plant.climbsOnM ?? null)
+  // Smaller than a cell: its shadow is lost in the grid.
+  if (shape.radius < cell / 2) return null
+  // An espalier is thinner than a cell: the cells its wires cross stand for it.
+  return shape.kind === 'crown' && shape.depth != null ? { ...shape, depth: Math.max(shape.depth, cell * 0.6) } : shape
+}
+
+/** The top of a volume above its foot, `d` of the way from its middle (0) to its edge (1). */
+export function volumeTop(volume: PlantVolume, d: number): number {
+  if (volume.kind === 'column') return volume.height
+  const rise = Math.sqrt(Math.max(0, 1 - d * d))
+  return volume.kind === 'crown' ? volume.centre + volume.half * rise : volume.height * rise
+}
+
+/** Whether the ground under it is in its shade whatever the sun does. */
+export const shadingCrown = (volume: PlantVolume): boolean => volume.kind === 'crown' && volume.centre + volume.half >= SHADING_CROWN
+
 /**
  * The plants of year `year` raised onto a height grid, for the sun: each
  * cell under a plant takes the top of its volume (a crown seen from the
@@ -633,11 +654,10 @@ export function plantShade(
   plants.forEach((plant, index) => {
     const size = sizeAt(plant, year - plant.start)
     if (!size) return
-    const shape = plantShape(plant.form, plant.strata, size.height, size.spread, plant.training, graftTrunk(plant), plant.crownForm ?? null, plant.climbsOnM ?? null)
-    if (month != null && shape.kind !== 'column' && !inLeaf(plant, month)) return
-    const r = shape.radius
-    // Smaller than a cell: its shadow is lost in the grid.
-    if (r < cell / 2) return
+    const volume = volumeOf(plant, size, cell)
+    if (!volume || (month != null && volume.kind !== 'column' && !inLeaf(plant, month))) return
+    const r = volume.radius
+    const covers = shadingCrown(volume)
     const ground = altitudes[index]
     const c0 = Math.max(0, Math.ceil((plant.x - r) / cell))
     const c1 = Math.min(cols - 1, Math.floor((plant.x + r) / cell))
@@ -646,16 +666,12 @@ export function plantShade(
     let touched = false
     for (let row = r0; row <= r1; row++) {
       for (let col = c0; col <= c1; col++) {
-        // An espalier is thinner than a cell: the cells its wires cross stand for it.
-        const d = crownDistance(shape.kind === 'crown' && shape.depth != null ? { ...shape, depth: Math.max(shape.depth, cell * 0.6) } : shape, plant.bearing, col * cell - plant.x, row * cell - plant.y)
+        const d = crownDistance(volume, plant.bearing, col * cell - plant.x, row * cell - plant.y)
         if (d > 1) continue
-        const rise = Math.sqrt(1 - d * d)
-        const top = shape.kind === 'crown' ? shape.centre + shape.half * rise
-          : shape.kind === 'dome' ? shape.height * rise
-          : shape.height
+        const top = volumeTop(volume, d)
         const i = row * cols + col
         if (ground + top > heights[i]) heights[i] = ground + top
-        if (shape.kind === 'crown' && shape.centre + shape.half >= SHADING_CROWN) cover[i] = 1
+        if (covers) cover[i] = 1
         touched = true
       }
     }

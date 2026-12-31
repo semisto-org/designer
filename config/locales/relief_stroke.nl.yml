@@ -43,6 +43,8 @@ nl:
       every: "om de %{distance}, over %{length}"
       full: "de rij stopt bij %{count} planten"
       over: "op %{area}"
+      shade_of: "dat is de schaduw van: %{name}"
+      shade_from: "%{name} neemt de zon weg vanaf jaar %{year}"
       partly: "op sommige plekken: %{why}"
     climb:
       path:

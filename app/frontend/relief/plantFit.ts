@@ -42,6 +42,9 @@ const SITE_WET: Record<WetnessClass, number> = { dry: 0, fresh: 1, moist: 2, wet
 /** Flowers this early meet the late frosts of a cold pocket. */
 const EARLY_FLOWERS = [2, 3, 4, 5]
 
+/** A sun lover: in the shade at noon in June, it will not fruit. */
+export const needsSun = ({ exposures }: Pick<PlantNeeds, 'exposures'>): boolean => exposures.includes('sun') && !exposures.includes('partial-shade') && !exposures.includes('shade')
+
 export function plantFit(needs: PlantNeeds, spot: SpotReading): PlantFit {
   const notes: FitNote[] = []
   const checks = new Set<FitCheck>()
@@ -55,7 +58,7 @@ export function plantFit(needs: PlantNeeds, spot: SpotReading): PlantFit {
   // Sun: a sun lover in the shade at midsummer noon will not fruit there.
   const exposures = new Set(needs.exposures)
   if (spot.sunJune != null && exposures.size) {
-    const sunOnly = exposures.has('sun') && !exposures.has('partial-shade') && !exposures.has('shade')
+    const sunOnly = needsSun(needs)
     const shadeOnly = exposures.has('shade') && !exposures.has('sun') && !exposures.has('partial-shade')
     if (spot.sunJune) {
       if (shadeOnly) { notes.push({ key: 'sun_for_shade', tone: 'warn' }); checks.add('june_noon') }

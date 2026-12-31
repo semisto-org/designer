@@ -43,6 +43,8 @@ fr:
       every: "un tous les %{distance}, sur %{length}"
       full: "la rangée s'arrête à %{count} plants"
       over: "sur %{area}"
+      shade_of: "c'est l'ombre de : %{name}"
+      shade_from: "%{name} lui prendra le soleil dès l'an %{year}"
       partly: "par endroits : %{why}"
     climb:
       path:

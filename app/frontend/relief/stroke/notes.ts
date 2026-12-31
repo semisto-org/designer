@@ -24,7 +24,8 @@ export type Note =
   | { kind: 'path'; way: PathKind; lengthM: number; steepest: { pct: number; overM: number; climb: Climb | 'flat' } | null } & Gathers
   /** Its two sides, what is dug and filled for it to stand level, how far it shades on 21 December at noon. */
   | { kind: 'shelter'; length: number; width: number; cutM3: number | null; fillM3: number | null; shadowM: number }
-  | { kind: 'plant'; level: FitLevel; about: string | null }
+  /** `shade`: the crown that takes its light, from the year shown (`from` null) or from a later one. */
+  | { kind: 'plant'; level: FitLevel; about: string | null; shade?: { name: string | null; from: number | null } | null }
   | { kind: 'row'; count: number; lengthM: number; full: boolean } & Suits
   | { kind: 'patch'; count: number; areaM2: number } & Suits
   | { kind: 'hint'; hint: Hint }

@@ -1,4 +1,5 @@
 import { router } from '@inertiajs/react'
+import clsx from 'clsx'
 import type { Geometry } from 'geojson'
 import { FileText, Hourglass, Loader2, Move, Undo2, X } from 'lucide-react'
 import { lazy, Suspense, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type Ref, type RefObject } from 'react'
@@ -285,12 +286,10 @@ function HandParts({ ref, hand, keeper, root, mapId, controller, surface, touch,
     }
     chosen.current = true
     const { plant, needs } = found
-    const focus: Focus = { plant, spot: { x: plant.x, y: plant.y }, level: 'unknown' }
+    const focus: Focus = { plant, needs, spot: { x: plant.x, y: plant.y } }
     hand.show(focus)
-    const ground = c?.strokeLand
-    void ground?.read().then(() => {
-      if (chosen.current && hand.get().budding === focus) hand.show({ ...focus, level: ground.fit(focus.spot, needs)?.level ?? 'unknown' })
-    })
+    // How it does there is known once the terrain is read.
+    void c?.strokeLand?.read().then(() => hand.redraw())
   }, [hand, controller, selectedId, growing])
   const buddingName = budding && (selectedId != null ? plantNamed(selectedId)?.name : made?.ink.kind === 'plant' ? made.ink.name : ink?.kind === 'plant' ? ink.name : null)
 
@@ -453,7 +452,9 @@ function NoteLines({ lines: { title, more } }: { lines: Lines }) {
 }
 
 function Closes({ closes, className }: { closes: Close[]; className: string }) {
-  return closes.flatMap((close) => (close.tone === 'far' ? [] : [<Warned key={`${close.rule} ${close.other.id}`} tone={close.tone} className={className}>{closeLine(close)}</Warned>]))
+  return closes.map((close) => (close.tone === 'far'
+    ? <span key={`${close.rule} ${close.other.id}`} className={clsx('mt-1 block', className)}>{closeLine(close)}</span>
+    : <Warned key={`${close.rule} ${close.other.id}`} tone={close.tone} className={className}>{closeLine(close)}</Warned>))
 }
 
 /** What the land answers, in handwriting beside the tip. */
