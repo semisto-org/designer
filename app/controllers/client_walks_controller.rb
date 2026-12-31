@@ -2,16 +2,16 @@
 # indexed. The token is the permission, checked at every request against the
 # guest who was given it: taken back, the page, its relief and its files stop
 # together. Everything comes from the frozen edition (ClientWalkEdition); what
-# the client answers goes to their conversation with the team (Clients::Post).
+# the client answers goes to their conversation with the team (Clients::Post),
+# and shows again to the browser that wrote it, with the team's reply (Walks::Said).
 class ClientWalksController < ApplicationController
   include ServesClientWalk
 
   allow_unauthenticated_access
   before_action :require_walk
   # Per link: whoever holds it writes a few answers, not a flood.
-  TOO_FAST = -> { render json: { message: t("relief_walk.page.errors.rate_limited") }, status: :too_many_requests }
-  rate_limit to: 10, within: 1.minute, only: :answer, by: -> { params[:token] }, with: TOO_FAST, name: "minute"
-  rate_limit to: 60, within: 1.day, only: :answer, by: -> { params[:token] }, with: TOO_FAST, name: "day"
+  rate_limit to: 10, within: 1.minute, only: :answer, by: -> { params[:token] }, with: -> { wait(1.minute, "rate_limited") }, name: "minute"
+  rate_limit to: 60, within: 1.day, only: :answer, by: -> { params[:token] }, with: -> { wait(1.day, "enough_today") }, name: "day"
 
   ANSWER_LENGTH = 2000
 
@@ -20,7 +20,7 @@ class ClientWalksController < ApplicationController
     @private_page = true
     response.set_header("Cache-Control", "private, no-store")
     render inertia: "client_walks/show", props: walk_props(
-      edition, guest:, host: channel.host_for(guest).display_name, open: channel.chat_open?,
+      edition, guest:, host: Walks::Said.called(channel.host_for(guest)), open: channel.chat_open?, said: said.as_json,
       file: ->(kind) { client_walk_file_path(guest.walk_token, kind) }, around: ->(kind) { client_walk_around_path(guest.walk_token, kind) }
     )
   end
@@ -38,6 +38,7 @@ class ClientWalksController < ApplicationController
     place = [ asked[:lng], asked[:lat] ].map { Float(_1, exception: false) }
     message = Clients::Post.new(guest, body:, location: (place if place.all?)).call
     guest.update_column(:last_read_at, Time.current)
+    said.remember!(message)
     # Their own words and nothing of the conversation: a link lent to a neighbour does not open it.
     render json: { id: message.id, body: message.body, location: message.lnglat }, status: :created
   rescue ActiveRecord::RecordInvalid
@@ -51,6 +52,14 @@ class ClientWalksController < ApplicationController
     end
 
     def channel = guest.client_channel
+    def said = @said ||= Walks::Said.new(guest, cookies)
+
+    # As long as the count can last: whoever waits that long is heard.
+    def wait(within, words)
+      response.set_header("Retry-After", within.to_i.to_s)
+      render json: { message: t("relief_walk.page.errors.#{words}") }, status: :too_many_requests
+    end
+
     def edition = @edition ||= guest && channel.map.client_walk&.shared
 
     def require_walk

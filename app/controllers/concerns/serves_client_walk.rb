@@ -11,10 +11,10 @@ module ServesClientWalk
   end
 
   private
-    # guest: who it is for; host: who speaks for the team.
-    def walk_props(edition, guest:, host:, open:, file:, around:)
+    # guest: who it is for; host: who speaks for the team; said: what was written from this browser (Walks::Said).
+    def walk_props(edition, guest:, host:, open:, file:, around:, said: [])
       {
-        walk: edition.as_page, me: guest&.name, host:, open:,
+        walk: edition.as_page, me: guest&.name, host:, open:, said:,
         files: ClientWalkEdition::FILES.index_with { |kind| file.(kind) if edition.file(kind) },
         buildingsUrl: (around.(:buildings) if edition.around("buildings")), roadsUrl: (around.(:roads) if edition.around("roads"))
       }

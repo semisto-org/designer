@@ -46,6 +46,9 @@ export type WalkEdition = {
 export type Bare = Record<string, unknown>
 export type WalkFiles = Record<'grid' | 'surface' | 'landcover' | 'texture', string | null>
 
+/** What a client wrote from this browser, and what the team answered to it (Walks::Said). No place: it was too far from the land. */
+export type Said = { id: number; body: string; at: [number, number] | null; on: string; replies: { id: number; by: string; body: string; on: string; more: boolean }[] }
+
 /** What a client answered at a place, as the team reads it on the land (Walks::Desk). */
 export type WalkAnswer = {
   id: number

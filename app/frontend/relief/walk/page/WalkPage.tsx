@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-import { ChevronLeft, ChevronRight, Footprints, MapPin, Pause, PencilLine, Play, RotateCcw, SunMedium, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Footprints, MapPin, MessageCircle, Pause, PencilLine, Play, RotateCcw, SunMedium, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { LanguageSwitch } from '@/components/LanguageSwitch'
 import { Button } from '@/components/ui/Button'
@@ -13,8 +13,8 @@ import type { SharedView } from '@/relief/sharedView'
 import { useFlyKeys } from '@/relief/useFlyKeys'
 import { thaw } from '../edition.ts'
 import { BEFORE_MS, boundsOf, headingTo, metresBetween, overview, readingMs, roseOf, scenesOf } from '../journey.ts'
-import type { WalkEdition, WalkFiles } from '../types.ts'
-import { AnswerSlip, type Said } from './AnswerSlip.tsx'
+import type { Said, WalkEdition, WalkFiles } from '../types.ts'
+import { AnswerSlip } from './AnswerSlip.tsx'
 import { metaOf } from './drawing.ts'
 import { Glide } from './glide.ts'
 import { Plan } from './Plan.tsx'
@@ -22,15 +22,19 @@ import { Route, type Mark } from './Route.tsx'
 import { Time } from './time.ts'
 import { useLand } from './useLand.ts'
 import { useOnSite } from './useOnSite.ts'
+import { Words } from './Words.tsx'
 import { Years } from './Years.tsx'
 import './walk.css'
 
 export type WalkPageProps = {
   walk: WalkEdition
   me: string | null
+  /** Who speaks for the team, by their first name. */
   host: string
   /** Answers are still received. */
   open: boolean
+  /** What one wrote here before, from this browser. */
+  said: Said[]
   files: WalkFiles
   buildingsUrl: string | null
   roadsUrl: string | null
@@ -56,7 +60,7 @@ const first = (name: string) => name.split(' ')[0]
  * that pass before their eyes, and a word left where they touch the land.
  * Everything it knows is the frozen copy it was given.
  */
-export default function WalkPage({ walk, me, host, open, files, buildingsUrl, roadsUrl, answersUrl, children }: WalkPageProps) {
+export default function WalkPage({ walk, me, host, open, said: before, files, buildingsUrl, roadsUrl, answersUrl, children }: WalkPageProps) {
   const garden = useMemo(() => thaw(walk, files), [walk, files])
   const { stops } = garden
   const canvas = useRef<HTMLDivElement>(null)
@@ -80,7 +84,11 @@ export default function WalkPage({ walk, me, host, open, files, buildingsUrl, ro
   // The hand turned the land since the last stop: nothing moves by itself any more.
   const [loose, setLoose] = useState(false)
   const [place, setPlace] = useState<{ at: [number, number]; thing: string | null } | null>(null)
-  const [said, setSaid] = useState<Said[]>([])
+  const [said, setSaid] = useState<Said[]>(before)
+  // Not sent yet: touched the wrong place, or left it, one finds them again at the next.
+  const unsent = useRef('')
+  /** Reading one's own words again: those of one place, or all of them. */
+  const [reading, setReading] = useState<number | 'all' | null>(null)
   const [thanks, setThanks] = useState(false)
   const { here, start: startOnSite, leave: leaveSite, possible } = useOnSite()
 
@@ -136,6 +144,7 @@ export default function WalkPage({ walk, me, host, open, files, buildingsUrl, ro
     setLoose(false)
     setEnded(false)
     setPlace(null)
+    setReading(null)
     setThanks(false)
     const [opening, after] = scenesOf(next, present)
     if (opening.today) { paint(true); time.jump(opening.year) }
@@ -194,19 +203,34 @@ export default function WalkPage({ walk, me, host, open, files, buildingsUrl, ro
   function speak(where: [number, number], thing: string | null) {
     pause()
     setThanks(false)
+    setReading(null)
     setPlace({ at: where, thing })
+  }
+  function read(which: number | 'all') {
+    pause()
+    setPlace(null)
+    setReading(which)
+  }
+  /** The eye goes over a place, as high as it was. */
+  function lookAt(where: [number, number]) {
+    const view = land.current?.sharedView()
+    if (!view) return
+    halt()
+    setLoose(true)
+    void glide.current?.to({ ...view, center: where })
   }
   useFlyKeys(land, there && !place)
   useEffect(() => {
     const keys = (event: KeyboardEvent) => {
+      // The slip opens with the caret in it: one leaves it from there too.
+      if (event.key === 'Escape' && (place || reading != null)) { setPlace(null); setReading(null); return }
       if ((event.target as HTMLElement | null)?.closest('input, textarea')) return
-      if (event.key === 'Escape' && place) setPlace(null)
-      else if (event.key === 'PageDown' || event.key === 'n') void go(at == null ? 0 : Math.min(stops.length - 1, at + 1), false)
+      if (event.key === 'PageDown' || event.key === 'n') void go(at == null ? 0 : Math.min(stops.length - 1, at + 1), false)
       else if (event.key === 'PageUp' || event.key === 'p') void go(Math.max(0, (at ?? 0) - 1), false)
     }
     window.addEventListener('keydown', keys)
     return () => window.removeEventListener('keydown', keys)
-  }, [go, at, place, stops.length])
+  }, [go, at, place, reading, stops.length])
 
   // ---- On the land itself: how far the stop is, and the page turns when one gets there.
   const standing = here.state === 'there' ? here : null
@@ -229,20 +253,32 @@ export default function WalkPage({ walk, me, host, open, files, buildingsUrl, ro
   }, [standing, away, stops, go])
 
   const marks = useMemo<Mark[]>(() => [
-    ...said.map((one) => ({ key: `said:${one.id}`, at: one.at, children: <span className="walk-flag">{one.body}</span> })),
+    ...said.flatMap((one) => (one.at ? [{ key: `said:${one.id}`, at: one.at, children: (
+      <Button variant="ghost" onClick={() => read(one.id)} aria-label={t('relief_walk.page.words.open', { words: one.body })} className="walk-flag">
+        <span>{one.body}</span>{one.replies.length > 0 && <span className="walk-flag-back">{t('relief_walk.page.words.answered', { name: one.replies[one.replies.length - 1].by })}</span>}
+      </Button>
+    ) }] : [])),
     ...(place ? [{ key: 'place', at: place.at, children: <span className="walk-pin"><MapPin className="h-9 w-9" strokeWidth={1.6} aria-hidden /></span> }] : []),
     ...(standing && !away ? [{ key: 'me', at: standing.at, children: <span className="walk-me"><Footprints className="h-5 w-5" aria-hidden /></span> }] : []),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   ], [said, place, standing, away])
 
   const calendar = useCallback((y: number) => calendarYear(garden.growing.origin, y), [garden])
   const last = stops.length - 1
-  const before = stop && !stop.today && !today && changes
+  const shows = stop && !stop.today && !today && changes
+  const back = [...said].reverse().find((one) => one.replies.length)
 
-  const leaf = place ? (
+  const leaf = reading != null ? (
+    <Words
+      key="words" said={reading === 'all' ? [...said].reverse() : said.filter((one) => one.id === reading)} host={host}
+      onGo={there ? lookAt : null} onMore={open ? (where) => speak(where, null) : null} onClose={() => setReading(null)}
+    />
+  ) : place ? (
     open ? (
       <AnswerSlip
-        key={place.at.join()} at={place.at} thing={place.thing} host={first(host)} url={answersUrl}
-        onSent={(one) => { setSaid((now) => [...now, one]); setPlace(null); setThanks(true) }} onClose={() => setPlace(null)}
+        key={place.at.join()} at={place.at} thing={place.thing} host={host} url={answersUrl}
+        unsent={unsent}
+        onSent={(one) => { unsent.current = ''; setSaid((now) => [...now, one]); setPlace(null); setThanks(true) }} onClose={() => setPlace(null)}
       />
     ) : (
       <div className="flex items-start gap-2"><p className="py-2 text-base text-loam-700">{t('relief_walk.page.errors.closed')}</p><IconButton label={t('relief_walk.page.answer.close')} onClick={() => setPlace(null)} className="size-[44px]!"><X /></IconButton></div>
@@ -251,7 +287,7 @@ export default function WalkPage({ walk, me, host, open, files, buildingsUrl, ro
     <div className="walk-write flex flex-col gap-3" key="cover">
       {me && <p className="font-hand text-3xl leading-none text-prune-700">{t('relief_walk.page.cover.dear', { name: first(me) })}</p>}
       <h1 className="font-serif text-[2.1rem] font-semibold leading-[1.05] text-prune-950">{t('relief_walk.page.cover.title')}</h1>
-      {here.state === 'off' && <p className="text-base leading-relaxed text-loam-700">{t('relief_walk.page.cover.body', { host: first(host), count: stops.length })}</p>}
+      {here.state === 'off' && <p className="text-base leading-relaxed text-loam-700">{t('relief_walk.page.cover.body', { host: host, count: stops.length })}</p>}
       <div className="flex flex-wrap items-center gap-2 pt-1">
         <Button size="lg" onClick={begin}><Play className="h-5 w-5" aria-hidden />{t('relief_walk.page.cover.start')}</Button>
         {possible && here.state === 'off' && <Button size="lg" variant="ghost" onClick={startOnSite}><Footprints className="h-5 w-5" aria-hidden />{t('relief_walk.page.site.start')}</Button>}
@@ -264,14 +300,14 @@ export default function WalkPage({ walk, me, host, open, files, buildingsUrl, ro
         {!ended && <span className="text-prune-600">{today ? t('relief_walk.page.as_it_is') : t(`relief_walk.page.seasons.${stop.season}`, { year: calendar(year) })}</span>}
       </p>
       <h1 className="font-serif text-[1.9rem] font-semibold leading-[1.08] text-prune-950">{ended ? t('relief_walk.page.end.title') : stop.name}</h1>
-      {(ended || stop.sentence) && <p className={clsx(ended ? 'text-base leading-relaxed text-loam-700' : 'font-hand text-[1.7rem] leading-[1.12] text-prune-800')}>{ended ? t('relief_walk.page.end.body', { host: first(host) }) : stop.sentence}</p>}
-      {thanks && <p role="status" className="font-hand text-2xl leading-tight text-leaf-700">{t(answersUrl ? 'relief_walk.page.answer.sent' : 'relief_walk.page.answer.pretend', { host: first(host) })}</p>}
+      {(ended || stop.sentence) && <p className={clsx(ended ? 'text-base leading-relaxed text-loam-700' : 'font-hand text-[1.7rem] leading-[1.12] text-prune-800')}>{ended ? t('relief_walk.page.end.body', { host: host }) : stop.sentence}</p>}
+      {thanks && <p role="status" className="font-hand text-2xl leading-tight text-leaf-700">{t(answersUrl ? 'relief_walk.page.answer.sent' : 'relief_walk.page.answer.pretend', { host: host })}</p>}
       <div className="flex flex-wrap items-center gap-x-1 gap-y-2 pt-1">
         <IconButton label={t('relief_walk.page.previous')} disabled={at === 0} onClick={() => void go(at! - 1, false)} className="size-12!"><ChevronLeft /></IconButton>
         <IconButton label={t(playing ? 'relief_walk.page.pause' : 'relief_walk.page.play')} tone="solid" onClick={() => (playing ? pause() : void go(ended ? 0 : at!, true))} className="size-12!">{playing ? <Pause /> : ended ? <RotateCcw /> : <Play />}</IconButton>
         <IconButton label={t('relief_walk.page.next')} disabled={at === last} onClick={() => void go(at! + 1, false)} className="size-12!"><ChevronRight /></IconButton>
         {loose && there && <Button variant="ghost" onClick={() => void go(at!, false)} className="min-h-12">{t('relief_walk.page.back')}</Button>}
-        {before && !loose && <Button variant="ghost" onClick={goToToday} className="min-h-12">{t('relief_walk.page.before')}</Button>}
+        {shows && !loose && <Button variant="ghost" onClick={goToToday} className="min-h-12">{t('relief_walk.page.before')}</Button>}
         {today && !stop.today && <Button variant="ghost" onClick={() => goToYear(stop.year)} className="min-h-12">{t('relief_walk.page.after')}</Button>}
       </div>
     </div>
@@ -301,6 +337,11 @@ export default function WalkPage({ walk, me, host, open, files, buildingsUrl, ro
       <section className="walk-leaf" aria-label={t('relief_walk.page.title')}>
         <div className="walk-leaf-inner">
           {leaf}
+          {!place && reading == null && said.length > 0 && (
+            <Button variant="ghost" onClick={() => read('all')} className="mt-1 min-h-[44px] self-start px-0! font-hand! text-2xl! font-normal! leading-tight!" data-words-open>
+              <MessageCircle className="h-5 w-5 shrink-0" aria-hidden /><span className={clsx(back && 'walk-wash')}>{back ? t('relief_walk.page.words.back', { name: back.replies[back.replies.length - 1].by }) : t('relief_walk.page.words.yours')}</span>
+            </Button>
+          )}
           {here.state !== 'off' && !place && (
             <div className="mt-3 flex items-center gap-2 border-t border-dashed border-prune-200 pt-2 text-base text-loam-700" role="status">
               <Footprints className="h-5 w-5 shrink-0 text-leaf-700" aria-hidden />
@@ -314,8 +355,8 @@ export default function WalkPage({ walk, me, host, open, files, buildingsUrl, ro
             </div>
           )}
           {!place && !stop && here.state !== 'off' && <p className="pt-1 text-sm text-loam-500">{t('relief_walk.page.site.private')}</p>}
-          {!place && (there || flat) && open && said.length === 0 && stop && (
-            <p className="walk-hint pt-1 font-hand text-xl leading-tight text-loam-500"><PencilLine className="mr-1 inline h-5 w-5 -translate-y-0.5" aria-hidden />{t('relief_walk.page.touch', { host: first(host) })}</p>
+          {!place && reading == null && (there || flat) && open && said.length === 0 && stop && (
+            <p className="walk-hint pt-1 font-hand text-xl leading-tight text-loam-500"><PencilLine className="mr-1 inline h-5 w-5 -translate-y-0.5" aria-hidden />{t('relief_walk.page.touch', { host: host })}</p>
           )}
         </div>
         {!place && changes && <Years time={time} today={today} year={year} onToday={goToToday} onYear={goToYear} calendar={calendar} className={clsx('walk-years-in', !stop && 'walk-years-wait')} />}

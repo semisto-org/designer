@@ -63,7 +63,7 @@ export function Plan({ garden, today, year, stop, stops, at, marks, onStop, onTo
             key={s.id} data-stone role="button" tabIndex={0} aria-label={t('relief_walk.page.go', { number: i + 1, name: s.name })} transform={`translate(${p.x} ${p.y})`}
             onPointerUp={() => onStop(i)} onKeyDown={(event) => { if (event.key === 'Enter') onStop(i) }} className={clsx('walk-plan-stone', at === i && 'walk-plan-stone-on')}
           >
-            <circle r={unit * 5} className="opacity-0" />
+            <circle r={unit * 6.5} className="opacity-0" />
             <circle r={unit * 2.8} strokeWidth={unit * 0.35} />
             <text textAnchor="middle" dominantBaseline="central" fontSize={unit * 4}>{i + 1}</text>
           </g>

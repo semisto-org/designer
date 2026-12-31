@@ -13,11 +13,11 @@ class ClientWalksControllerTest < ActionDispatch::IntegrationTest
     @path = "/walk/#{@guest.walk_token}"
   end
 
-  # The tests' cache forgets everything: here it counts, as the real one does.
-  def counting
+  # The tests' cache forgets everything: here it counts, as the real one does (`only`: one of the two limits).
+  def counting(only = nil)
     counts = Hash.new(0)
     store = ClientWalksController.cache_store
-    store.define_singleton_method(:increment) { |key, amount = 1, **| counts[key] += amount }
+    store.define_singleton_method(:increment) { |key, amount = 1, **| only && key.exclude?(":#{only}:") ? 1 : counts[key] += amount }
     yield
   ensure
     store.singleton_class.remove_method(:increment)
@@ -33,7 +33,7 @@ class ClientWalksControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_equal "client_walks/show", json["component"]
     assert_equal "nl", json["props"]["locale"]
-    assert_equal [ "Claire Dumont", @map.owner.display_name, true ], json["props"].values_at("me", "host", "open")
+    assert_equal [ "Claire Dumont", @map.owner.name.split.first, true, [] ], json["props"].values_at("me", "host", "open", "said")
     assert_equal [ "La mare" ], json.dig("props", "walk", "stops").map { _1["name"] }
     get "#{@path}?lang=fr", headers: inertia_headers
     assert_equal "fr", json["props"]["locale"]
@@ -86,10 +86,49 @@ class ClientWalksControllerTest < ActionDispatch::IntegrationTest
       answer
       assert_response :too_many_requests
       assert_equal I18n.t("relief_walk.page.errors.rate_limited"), json["message"]
+      assert_equal "60", response.headers["Retry-After"]
       other = invite_client(@map, name: "Paul", email: "paul@example.org").tap(&:open_walk!)
       answer(path: "/walk/#{other.walk_token}")
       assert_response :created, "each link counts for itself"
     end
+  end
+
+  test "too many in a day waits for tomorrow, and says so" do
+    counting("day") do
+      60.times { answer }
+      assert_response :created
+      answer
+      assert_response :too_many_requests
+      assert_equal I18n.t("relief_walk.page.errors.enough_today"), json["message"]
+      assert_equal "86400", response.headers["Retry-After"]
+    end
+  end
+
+  test "coming back, the client finds their words and the reply to them" do
+    answer
+    first = @channel.messages.last
+    answer("Loin d'ici", lng: 0.1, lat: 45)
+    @channel.messages.create!(author: @map.owner, parent: first, body: "On y met une mare")
+    get @path, headers: inertia_headers
+    near, far = json["props"]["said"]
+    assert_equal [ first.id, "Ici, l'eau reste" ], near.values_at("id", "body")
+    assert_in_delta 4.9001, near["at"].first, 1e-7
+    assert_equal [ [ @map.owner.name.split.first, "On y met une mare", false ] ], near["replies"].map { _1.values_at("by", "body", "more") }
+    assert_nil far["at"], "too far from the land: words without a place"
+    assert_empty far["replies"]
+    # Taken out of the conversation by the team, it is no longer shown.
+    first.soft_delete!
+    get @path, headers: inertia_headers
+    assert_equal [ "Loin d'ici" ], json["props"]["said"].pluck("body")
+  end
+
+  test "what names their words is for this address alone, and out of the page's reach" do
+    answer
+    set = Array(response.headers["Set-Cookie"]).flat_map { _1.split("\n") }.find { _1.start_with?("walk_said=") }
+    assert_match(/; path=#{Regexp.escape(@path)};/i, set)
+    assert_match(/; httponly/i, set)
+    assert_match(/; samesite=lax/i, set)
+    assert_match(/; expires=/i, set)
   end
 
   test "taken back, everything stops at once" do

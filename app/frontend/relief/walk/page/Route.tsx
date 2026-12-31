@@ -5,6 +5,7 @@ import { t } from '@/lib/i18n'
 import type { ReliefController } from '@/relief/controller'
 import { onImage } from '@/relief/renderLoop'
 import type { PublicStop } from '../types.ts'
+import { apart } from './apart.ts'
 
 type Position = [number, number]
 export type Mark = { key: string; at: Position; children: ReactNode }
@@ -28,6 +29,8 @@ export function Route({ land, stops, at, onStop, marks, ready, free }: {
   const path = useRef<SVGPathElement>(null)
   const places = useRef<Array<{ key: string; at: Position }>>([])
   places.current = [...stops.map((stop) => ({ key: `stop:${stop.id}`, at: stop.view.center })), ...marks.map(({ key, at }) => ({ key, at }))]
+  // The number of the stop one is at steps aside: the others need not make room for it.
+  const gone = at != null && !free ? stops[at]?.id : null
   const known = useRef(new Map<string, ReturnType<ReliefController['spotOf']>>())
 
   useEffect(() => {
@@ -37,6 +40,9 @@ export function Route({ land, stops, at, onStop, marks, ready, free }: {
       const c = land.current
       if (!c) return
       let d = ''
+      const picture = path.current?.ownerSVGElement
+      const size = { width: picture?.clientWidth ?? 0, height: picture?.clientHeight ?? 0 }
+      const stones: Array<{ item: HTMLElement; x: number; y: number }> = []
       for (const { key, at: place } of places.current) {
         const name = `${key}:${place.join()}`
         let spot = known.current.get(name)
@@ -48,16 +54,25 @@ export function Route({ land, stops, at, onStop, marks, ready, free }: {
           if (px) {
             item.style.transform = `translate3d(${Math.round(px.x)}px, ${Math.round(px.y)}px, 0)`
             // What is written there never leaves the picture.
-            item.dataset.side = px.x > (path.current?.ownerSVGElement?.clientWidth ?? 0) * 0.45 ? 'left' : 'right'
+            item.dataset.side = px.x > size.width * 0.45 ? 'left' : 'right'
+            if (key.startsWith('stop:') && key !== `stop:${gone}`) stones.push({ item, x: px.x, y: px.y })
           }
         }
         if (px && key.startsWith('stop:')) d += `${d ? 'L' : 'M'}${Math.round(px.x)} ${Math.round(px.y)}`
       }
       path.current?.setAttribute('d', d || 'M0 0')
+      // Two places close to one another keep two numbers a finger can tell apart, each on its thread.
+      apart(stones, size).forEach(({ x, y }, i) => {
+        const { item, x: ownX, y: ownY } = stones[i]
+        item.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`
+        const [dx, dy] = [ownX - x, ownY - y]
+        item.style.setProperty('--thread', `${Math.hypot(dx, dy) > 4 ? Math.round(Math.hypot(dx, dy)) : 0}px`)
+        item.style.setProperty('--turn', `${Math.atan2(dy, dx).toFixed(3)}rad`)
+      })
     }
     lay()
     return onImage(lay)
-  }, [land, ready, stops, marks])
+  }, [land, ready, stops, marks, gone])
 
   const keep = (key: string) => (item: HTMLElement | null) => { if (item) items.current.set(key, item); else items.current.delete(key) }
   if (!ready) return null
@@ -65,10 +80,10 @@ export function Route({ land, stops, at, onStop, marks, ready, free }: {
     <div className="pointer-events-none absolute inset-0 z-[6] overflow-hidden">
       <svg className={clsx('walk-route absolute inset-0 h-full w-full', !free && 'opacity-0')} aria-hidden><path ref={path} d="M0 0" /></svg>
       {stops.map((stop, i) => (
-        <div key={stop.id} ref={keep(`stop:${stop.id}`)} style={{ visibility: 'hidden' }} className="absolute left-0 top-0">
+        <div key={stop.id} ref={keep(`stop:${stop.id}`)} style={{ visibility: 'hidden' }} className="walk-stop absolute left-0 top-0">
           <Button
             variant="ghost" onClick={() => onStop(i)} aria-label={t('relief_walk.page.go', { number: i + 1, name: stop.name })} aria-current={at === i || undefined}
-            className={clsx('walk-stone pointer-events-auto absolute! -left-[18px] -top-[18px] size-9 p-0! font-hand! text-2xl!', at === i && 'walk-stone-on', at === i && !free && 'walk-stone-aside')}
+            className={clsx('walk-stone pointer-events-auto absolute! -left-[22px] -top-[22px] size-[44px] p-0! font-hand! text-2xl!', at === i && 'walk-stone-on', at === i && !free && 'walk-stone-aside')}
           >{i + 1}</Button>
         </div>
       ))}

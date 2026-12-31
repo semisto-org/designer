@@ -20,7 +20,7 @@ module Maps
         guest = @channel.guests.active.find_by(id: params[:guest]) || walk.guests.first || @channel.guests.active.order(:id).first
         response.set_header("Cache-Control", "private, no-store")
         render inertia: "client_walks/show", props: walk_props(
-          @edition, guest:, host: (guest ? @channel.host_for(guest) : Current.user).display_name, open: true,
+          @edition, guest:, host: Walks::Said.called(guest ? @channel.host_for(guest) : Current.user), open: true,
           file: ->(kind) { file_map_client_walk_edition_path(@map, @edition, kind) }, around: ->(kind) { around_map_client_walk_edition_path(@map, @edition, kind) }
         ).merge(preview: { mapId: @map.id, editionId: @edition.id, shared: @edition.shared?, desk: walk_json.except(:stops, :answers) })
       end

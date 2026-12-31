@@ -103,6 +103,12 @@ class ClientWalksLeakTest < ActionDispatch::IntegrationTest
     post "#{base}/answers", params: { answer: { body: "Ici, l'eau reste", **@here } }, as: :json
     assert_response :created
     keep.("answer")
+    # Their words come back to them, with the reply; not what was said elsewhere.
+    mine = @guest.client_channel.messages.last
+    @guest.client_channel.messages.create!(author: @colleague, parent: mine, body: "On regarde avec @#{@colleague.display_name}")
+    get base, headers: inertia_headers
+    keep.("props once answered")
+    assert_equal [ [ "Anouk", "On regarde avec Anouk" ] ], response.parsed_body.dig("props", "said", 0, "replies").map { _1.values_at("by", "body") }
     # What it refuses.
     %w[/terrain/first_terrain /terrain/map /around/networks /around/parcels].each do |path|
       get "#{base}#{path}"
@@ -153,7 +159,7 @@ class ClientWalksLeakTest < ActionDispatch::IntegrationTest
   test "the props hold what draws the page and not one key more" do
     everything
     own = @props.except("currentUser", "locale", "locales", "entitlements", "impersonation", "otherAccounts", "releaseNotes", "sessionReplay", "env", "errors")
-    assert_equal %w[buildingsUrl files host me open roadsUrl walk], own.keys.sort
+    assert_equal %w[buildingsUrl files host me open roadsUrl said walk], own.keys.sort
     assert_nil @props["currentUser"]
     assert_nil @props["entitlements"]
     walk = @props["walk"]
@@ -169,6 +175,100 @@ class ClientWalksLeakTest < ActionDispatch::IntegrationTest
     pond = walk["features"].find { _1.dig("properties", "id") == @pond.id }["properties"]
     assert_equal({ "id" => @pond.id, "layer" => "water", "kind" => "pond", "depth_m" => 1.4, "from_id" => 1, "purpose" => "wildlife" }, pond)
     assert_equal %w[id kind layer], walk["features"].first["properties"].keys.sort, "a value that is not a size nor a word of the library stays"
+  end
+
+  # ---- The client's own words, shown again to the browser that wrote them.
+
+  def said(path = "/walk/#{@guest.walk_token}")
+    get path, headers: inertia_headers
+    response.parsed_body.dig("props", "said")
+  end
+
+  def write(guest, body, in_session: self)
+    in_session.post "/walk/#{guest.walk_token}/answers", params: { answer: { body:, **@here } }, as: :json
+    guest.client_channel.messages.order(:id).last
+  end
+
+  # What a walk's cookie holds, signed as the app signs it.
+  def signed(value, name: "walk_said")
+    jar = ActionDispatch::Request.new(Rails.application.env_config.merge("HTTP_HOST" => "www.example.com")).cookie_jar
+    jar.signed[name] = { value: }
+    jar[name]
+  end
+
+  # As another browser would send it: the very value of the cookie, whatever its path was.
+  def said_with(cookie, guest = @guest)
+    browser = open_session
+    browser.get "/walk/#{guest.walk_token}", headers: inertia_headers.merge("Cookie" => "walk_said=#{Rack::Utils.escape(cookie)}")
+    browser.response.parsed_body.dig("props", "said")
+  end
+
+  test "a link lent opens none of the words written with it" do
+    mine = write(@guest, "Je n'aime pas ce coin")
+    assert_equal [ mine.id ], said.pluck("id")
+    neighbour = open_session
+    neighbour.get "/walk/#{@guest.walk_token}"
+    neighbour.assert_response :success
+    assert_not_includes CGI.unescapeHTML(neighbour.response.body), "Je n'aime pas ce coin"
+    neighbour.get "/walk/#{@guest.walk_token}", headers: inertia_headers
+    assert_equal [], neighbour.response.parsed_body.dig("props", "said")
+    # The neighbour writes too: each finds their own.
+    theirs = write(@guest, "Moi si", in_session: neighbour)
+    neighbour.get "/walk/#{@guest.walk_token}", headers: inertia_headers
+    assert_equal [ theirs.id ], neighbour.response.parsed_body.dig("props", "said").pluck("id")
+    assert_equal [ mine.id ], said.pluck("id")
+  end
+
+  test "a cookie forged, borrowed, or that names other messages opens nothing of them" do
+    channel = @guest.client_channel
+    mine = write(@guest, "Ici")
+    others = channel.messages.where.not(id: mine.id).pluck(:id)
+    assert_operator others.size, :>=, 2
+    key = ->(guest) { Digest::SHA256.hexdigest("walk said #{guest.walk_token}") }
+    right = { "walk" => key.(@guest), "guest" => @guest.id, "said" => [ mine.id ] }
+    assert_equal [ mine.id ], said_with(signed(right)).pluck("id"), "the test signs as the app does"
+    # Unsigned, or signed for something else.
+    assert_equal [], said_with(right.to_json)
+    assert_equal [], said_with(Base64.strict_encode64(right.to_json) + "--" + "0" * 40)
+    assert_equal [], said_with(signed(right, name: "session_id"))
+    # Even signed: only this guest's own messages, for this guest and this link.
+    assert_equal [ mine.id ], said_with(signed(right.merge("said" => others + [ mine.id ]))).pluck("id")
+    assert_equal [], said_with(signed(right.merge("guest" => @other_guest.id)))
+    assert_equal [], said_with(signed(right.merge("walk" => key.(@other_guest))))
+    assert_equal [], said_with(signed(right), @other_guest)
+    assert_equal [], said_with(signed([ mine.id ]))
+    assert_equal [], said_with(signed(right.except("walk")))
+  end
+
+  test "the reply to them and no other word of the conversation" do
+    channel = @guest.client_channel
+    mine = write(@guest, "Ici")
+    channel.messages.create!(author: @owner, parent: mine, body: "On y met une mare, @#{@colleague.display_name} et @#{@owner.display_name.upcase}")
+    channel.messages.create!(client_guest: @other_guest, parent: mine, body: secret("autreclientrepond"))
+    channel.messages.create!(author: @owner, parent: mine, body: secret("retiree")).soft_delete!
+    channel.messages.create!(author: @owner, body: secret("ailleurs"))
+    shown = said
+    assert_equal [ %w[at body id on replies] ], shown.map { _1.keys.sort }
+    reply = shown.sole["replies"].sole
+    assert_equal %w[body by id more on], reply.keys.sort
+    assert_equal [ "Karim", "On y met une mare, Anouk et Karim" ], reply.values_at("by", "body")
+    whole = readable(response)
+    ([ MARK, "Hôte", "@example.org" ] + @secrets).each { assert_not_includes whole, _1 }
+  end
+
+  test "taken back, the words go with the link, and a new link does not find them again" do
+    write(@guest, "Ici")
+    old = cookies["walk_said"]
+    assert_predicate old, :present?
+    before = @guest.walk_token
+    @guest.close_walk!
+    get "/walk/#{before}"
+    assert_response :gone
+    assert_not_includes CGI.unescapeHTML(response.body), "Ici"
+    ClientWalkEdition.freeze!(ClientWalk.for(@map)).share!
+    @guest.open_walk!
+    assert_not_equal before, @guest.walk_token
+    assert_equal [], said_with(CGI.unescape(old))
   end
 
   test "the page is titled after nothing, not indexed, not told to other sites, not measured" do

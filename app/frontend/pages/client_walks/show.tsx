@@ -1,7 +1,7 @@
 import { Head } from '@inertiajs/react'
 import { lazy, Suspense } from 'react'
 import { t } from '@/lib/i18n'
-import type { WalkDesk, WalkEdition, WalkFiles } from '@/relief/walk/types'
+import type { Said, WalkDesk, WalkEdition, WalkFiles } from '@/relief/walk/types'
 import WalkPage from '@/relief/walk/page/WalkPage'
 
 type Props = {
@@ -9,6 +9,7 @@ type Props = {
   me: string | null
   host: string
   open: boolean
+  said: Said[]
   files: WalkFiles
   buildingsUrl: string | null
   roadsUrl: string | null
