@@ -83,7 +83,7 @@ class ClientWalksLeakTest < ActionDispatch::IntegrationTest
 
   # Everything the address answers, one after the other: { what => whole answer }.
   def everything
-    base = "/balade/#{@guest.walk_token}"
+    base = "/walk/#{@guest.walk_token}"
     answers = {}
     keep = ->(what) { answers[what] = "#{response.status}\n#{response.headers.to_h.map { |pair| pair.join(": ") }.join("\n")}\n\n#{readable(response)}" }
     get base
@@ -123,7 +123,7 @@ class ClientWalksLeakTest < ActionDispatch::IntegrationTest
     get "#{base}/terrain/grid"
     assert_response :gone
     keep.("gone file")
-    get "/balade/#{"a" * 40}"
+    get "/walk/#{"a" * 40}"
     keep.("unknown")
     answers
   end
@@ -174,13 +174,13 @@ class ClientWalksLeakTest < ActionDispatch::IntegrationTest
   test "the page is titled after nothing, not indexed, not told to other sites, not measured" do
     before = ENV["PLAUSIBLE_DOMAIN"]
     ENV["PLAUSIBLE_DOMAIN"] = "example.org"
-    get "/balade/#{@guest.walk_token}"
+    get "/walk/#{@guest.walk_token}"
     assert_equal "noindex, nofollow", response.headers["X-Robots-Tag"]
     assert_equal "no-referrer", response.headers["Referrer-Policy"]
     assert_match(/no-store/, response.headers["Cache-Control"])
     assert_select "title", "Semisto Terranova"
     assert_no_match(/plausible|stats\.semisto/, response.body)
-    get "/balade/#{@guest.walk_token}/terrain/texture"
+    get "/walk/#{@guest.walk_token}/terrain/texture"
     assert_equal "noindex, nofollow", response.headers["X-Robots-Tag"]
     assert_equal "max-age=0, private, must-revalidate", response.headers["Cache-Control"]
     # The camera wrote where it stood; the copy says nothing.

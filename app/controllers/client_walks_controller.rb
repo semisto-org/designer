@@ -1,4 +1,4 @@
-# « La balade » as the client opens it: GET /balade/:token, no account, never
+# « La balade » as the client opens it: GET /walk/:token, no account, never
 # indexed. The token is the permission, checked at every request against the
 # guest who was given it: taken back, the page, its relief and its files stop
 # together. Everything comes from the frozen edition (ClientWalkEdition); what

@@ -97,7 +97,7 @@ class Maps::ClientWalksControllerTest < ActionDispatch::IntegrationTest
 
     post "#{@base}/links", params: { edition_id: edition["id"], guest: { name: "Claire Dumont", email: "claire@example.org" } }, as: :json
     assert_response :created
-    assert_match %r{\A/balade/[A-Za-z0-9]{40}\z}, json.dig("link", "path")
+    assert_match %r{\A/walk/[A-Za-z0-9]{40}\z}, json.dig("link", "path")
     link = json.dig("link", "path")
     guest_id = json.dig("link", "guestId")
     assert_not json.dig("walk", "shared", "changed")

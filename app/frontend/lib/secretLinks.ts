@@ -2,7 +2,7 @@
 // client's walk, their conversation, their file): an error report leaves
 // without them. The server does the same (lib/secret_links.rb). Pure, tested.
 
-const PATHS = /(\/(?:balade|conversation|livrable)\/)[^/?#\s"'\\]+/g
+const PATHS = /(\/(?:walk|conversation|livrable)\/)[^/?#\s"'\\]+/g
 
 export function withoutSecretLinks<T>(event: T): T {
   const said = JSON.stringify(event)

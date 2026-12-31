@@ -19,7 +19,7 @@ type Props = {
 /** Fetched by the person who composes, never by a client. */
 const Give = lazy(() => import('@/relief/walk/Give'))
 
-/** « La balade » (/balade/:token): a client's page, without an account. Its title says nothing of the place. */
+/** « La balade » (/walk/:token): a client's page, without an account. Its title says nothing of the place. */
 export default function ClientWalk({ preview, ...page }: Props) {
   return (
     <>

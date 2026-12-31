@@ -1,5 +1,5 @@
 # « La balade » (relief/walk): the walk composed in 3D for a client, its page
-# (/balade/:token) and what a client answers on the land.
+# (/walk/:token) and what a client answers on the land.
 nl:
   relief_walk:
     errors:

@@ -2,7 +2,7 @@
 # client's walk, their conversation, their file. They stay out of what error
 # reports carry to Sentry. The browser does the same (lib/secretLinks.ts).
 module SecretLinks
-  PATHS = %r{(/(?:balade|conversation|livrable)/)[^/?\#\s"']+}
+  PATHS = %r{(/(?:walk|conversation|livrable)/)[^/?\#\s"']+}
 
   module_function
 

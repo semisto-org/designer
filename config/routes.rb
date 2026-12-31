@@ -130,7 +130,7 @@ Rails.application.routes.draw do
 
   # « La balade »: what a client was given to walk through in 3D, without an
   # account (ClientGuest#walk_token). Everything it reads was frozen for it.
-  scope "balade/:token", controller: "client_walks", constraints: { token: /[A-Za-z0-9]{40}/ } do
+  scope "walk/:token", controller: "client_walks", constraints: { token: /[A-Za-z0-9]{40}/ } do
     get "/", action: :show, as: :client_walk
     get "terrain/:kind", action: :file, as: :client_walk_file, constraints: { kind: /grid|surface|landcover|texture/ }
     get "around/:kind", action: :around, as: :client_walk_around, constraints: { kind: /buildings|roads/ }, defaults: { format: :json }

@@ -37,7 +37,7 @@ class McpClientWalkTest < ActionDispatch::IntegrationTest
   test "the secret link, the e-mail and the small pictures stay out of it" do
     data, = call_tool(@owner, "get_map", { map_id: @map.id })
     told = data["client_walk"].to_json
-    [ "secret-walk-token", "balade/", "claire@example.org", "base64" ].each { |secret| assert_not_includes told, secret }
+    [ "secret-walk-token", "walk/", "claire@example.org", "base64" ].each { |secret| assert_not_includes told, secret }
   end
 
   test "nobody else is told of it, and a map without a walk says nothing" do

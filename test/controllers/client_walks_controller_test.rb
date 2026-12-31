@@ -10,7 +10,7 @@ class ClientWalksControllerTest < ActionDispatch::IntegrationTest
     @map = walking_map
     @guest, @edition = given_walk(@map)
     @channel = @guest.client_channel
-    @path = "/balade/#{@guest.walk_token}"
+    @path = "/walk/#{@guest.walk_token}"
   end
 
   # The tests' cache forgets everything: here it counts, as the real one does.
@@ -87,7 +87,7 @@ class ClientWalksControllerTest < ActionDispatch::IntegrationTest
       assert_response :too_many_requests
       assert_equal I18n.t("relief_walk.page.errors.rate_limited"), json["message"]
       other = invite_client(@map, name: "Paul", email: "paul@example.org").tap(&:open_walk!)
-      answer(path: "/balade/#{other.walk_token}")
+      answer(path: "/walk/#{other.walk_token}")
       assert_response :created, "each link counts for itself"
     end
   end
@@ -111,14 +111,14 @@ class ClientWalksControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a conversation's address opens no walk, a walk's no conversation, a public map's neither" do
-    get "/balade/#{@guest.token}"
+    get "/walk/#{@guest.token}"
     assert_response :gone
     get "/conversation/#{@guest.walk_token}"
     assert_includes [ 404, 410 ], response.status
     publication = MapPublication.publish!(@map, by: @map.owner)
     get "/p/#{@guest.walk_token}"
     assert_response :not_found
-    get "/balade/#{publication.token}"
+    get "/walk/#{publication.token}"
     assert_response :not_found
   end
 
