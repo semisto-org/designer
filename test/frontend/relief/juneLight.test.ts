@@ -95,13 +95,16 @@ test('one spot reads as the sweep of the whole grid does', () => {
     const mask = shadowMask(heights, cols, rows, cell, light.sun, undefined, undefined, cover)
     let [shade, apart] = [0, 0]
     for (let i = 0; i < mask.length; i++) {
-      const here = light.at({ x: i % cols, y: Math.floor(i / cols) }, year)!
+      const [x, y] = [i % cols, Math.floor(i / cols)]
+      // The sweep reads a height field: it shades all that lies under a crown, where the low sun comes in from the south.
+      if (kept.some((p) => Math.hypot(p.x - x, p.y - y) <= p.spreadM / 2 + 1)) continue
+      const here = light.at({ x, y }, year)!
       if (!mask[i]) shade++
       if (here.sun !== (mask[i] === 1)) apart++
     }
-    assert.ok(shade > 150, `${shade}`)
+    assert.ok(shade > 60, `${shade}`)
     // The edge of a shadow falls a cell further one way or the other.
-    assert.ok(apart < shade * 0.12, `year ${year}: ${apart} cells apart for ${shade} in the shade`)
+    assert.ok(apart < shade * 0.2, `year ${year}: ${apart} cells apart for ${shade} in the shade`)
   }
   assert.equal(light.at({ x: -3, y: 4 }, 0), null)
 })
@@ -113,4 +116,19 @@ test('a verdict at three years takes far less than an image, among two thousand 
   const from = performance.now()
   for (let k = 0; k < 20; k++) for (const year of [0, 15, 30]) light.at({ x: k * 2.5, y: 30 }, year)
   assert.ok((performance.now() - from) / 20 < 8)
+})
+
+test('the sun of a June noon comes in under the south side of a crown', () => {
+  // A walnut 13 m high, 12 m across: sun at 63°, leaves from 2.5 m up.
+  const tree = plant(30, 30, { heightM: 13, start: -60 })
+  const light = new JuneLight({ base: flat, cols, rows, cell, lat, lng, plants: [tree], altitudes: new Float32Array([200]) })
+  const sunny = (x: number, y: number) => light.at({ x, y }, 0)!.sun
+  const first = (at: (d: number) => [number, number], sun: boolean) => { for (let d = 0; d < 20; d += 0.1) if (sunny(...at(d)) === sun) return d; return Infinity }
+  assert.equal(sunny(30, 30), false, 'at the trunk')
+  const south = first((d) => [30, 30 + d], true)
+  assert.ok(south > 1.5 && south < 3, `sun from ${south} m south`)
+  const north = first((d) => [30, 30 - d], true)
+  assert.ok(north > 9.5 && north < 11.2, `sun from ${north} m north`)
+  const east = first((d) => [30 + d, 27], true)
+  assert.ok(east > 5.2 && east < 6.5, `sun from ${east} m east`)
 })

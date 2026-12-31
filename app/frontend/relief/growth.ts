@@ -38,6 +38,8 @@ export type GrowthInputs = {
   /** Its sheet's exposures (sun, partial-shade, shade) and soil moisture (dry, moist, wet, waterlogged). */
   exposures?: string[]
   soilMoisture?: string[]
+  /** The coldest USDA zone it stands. */
+  hardinessZone?: number | null
   /** How it looks (PlantLook): foliage tone, leaf texture, crown density, flower, fruit, bark and autumn colours. */
   look?: PlantLookTraits
 }

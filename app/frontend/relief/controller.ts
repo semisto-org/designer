@@ -60,7 +60,7 @@ import { withoutSteps } from './steps.ts'
 import { fenceRuns } from './fences.ts'
 import { figureSpots } from './figures.ts'
 import { fixtures, ribbons } from './fixtures.ts'
-import { underfoot, type Underfoot } from './underfoot.ts'
+import { climbable, HOLDS_M, underfoot, type Underfoot } from './underfoot.ts'
 import { onPontoon, pontoons, type Pontoon } from './pontoons.ts'
 import type { SunLand } from './ideas/figures.ts'
 import { daylightWindow, shadowMask, sunHours, sunPosition, zonedTime, type SunPosition } from './sun.ts'
@@ -198,6 +198,8 @@ export type ControllerOptions = {
   soil: SoilModel
   location: [number, number] | null
   timezone: string
+  /** The USDA hardiness zone of the place, when it is known. */
+  hardinessZone?: number | null
   layerColors: Record<string, string>
   /** The building footprints (GET /maps/:id/relief/buildings), or null without a provider. */
   buildingsUrl: string | null
@@ -314,6 +316,8 @@ export type ShapeState = ShapeMeasure & {
 
 /** Nearer than this (px), a point or a line is what one touches, before the surface it lies on. */
 const TOUCHED_PX = 12
+/** A tree this high (m) can carry a climber; a younger one would be smothered. */
+const CARRIES_M = 5
 
 /** Lines lying on the ground: read again each time what they follow changed (`setLines`). */
 export type GroundLines = { of: () => XY[][]; color: string; width: number; opacity?: number; dashed?: boolean }
@@ -813,7 +817,7 @@ export class ReliefController {
     const plant = index >= 0 ? this.plants.find((p) => p.plant === index) : null
     if (!plant) return null
     const p = data.plants[index]
-    return { plant, needs: { exposures: p.exposures ?? [], soilMoisture: p.soilMoisture ?? [], flowering: p.flowering ?? [], strata: plant.strata } }
+    return { plant, needs: { exposures: p.exposures ?? [], soilMoisture: p.soilMoisture ?? [], flowering: p.flowering ?? [], strata: plant.strata, hardinessZone: p.hardinessZone ?? null } }
   }
 
   /** The map's plants changed (one placed, moved, removed, a draft reviewed): the 3D follows. */
@@ -896,18 +900,27 @@ export class ReliefController {
       wetness: station ? wetnessClass(station.wetness[i], wetnessThresholdsFor(this.cell)) : null,
       frost: station ? frostClass(station.frost[i]) : null,
       underfoot: this.underfoot(p),
+      support: needs.strata === 'vine' ? this.climbable(p) || this.byATree(p, year, apart) : null,
+      zone: this.options.hardinessZone ?? null,
     })
   }
 
-  private standing: { features: OverlayFeature[]; buildings: BuildingData[] | null; at: ReturnType<typeof underfoot> } | null = null
+  private standing: { features: OverlayFeature[]; buildings: BuildingData[] | null; at: ReturnType<typeof underfoot>; holds: ReturnType<typeof climbable> } | null = null
   /** The pond, building or path of a spot; the map is read again only once it has changed. */
-  private underfoot(p: { x: number; y: number }): Underfoot | null {
+  private underfoot(p: { x: number; y: number }): Underfoot | null { return this.stood().at(p) }
+  private climbable(p: XY): boolean { return this.stood().holds(p) }
+  /** A trunk high enough for a climber, within its reach. */
+  private byATree(p: XY, year: number, apart?: (index: number) => boolean): boolean {
+    return this.plants.some((plant, index) => plant.form === 'tree' && Math.hypot(plant.x - p.x, plant.y - p.y) <= HOLDS_M && !apart?.(index) && (sizeAt(plant, year - plant.start)?.height ?? 0) >= CARRIES_M)
+  }
+
+  private stood() {
     const { features } = this.options
     const buildings = this.buildingsData
     if (this.standing?.features !== features || this.standing.buildings !== buildings) {
-      this.standing = { features, buildings, at: underfoot(this.meta, features as never, buildings ?? []) }
+      this.standing = { features, buildings, at: underfoot(this.meta, features as never, buildings ?? []), holds: climbable(this.meta, features as never, buildings ?? []) }
     }
-    return this.standing.at(p)
+    return this.standing
   }
 
   /** Read again once the relief, a building or the plants changed; never for a year or a season of the picture. */

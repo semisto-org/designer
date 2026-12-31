@@ -10,7 +10,8 @@ import { keyOf } from '@/relief/guild/compose.ts'
 import { rolesOf } from '@/relief/guild/guild'
 import { feeds } from '@/relief/guild/useGuild'
 import { quoted } from '@/relief/keep/names.ts'
-import { paletteNeeds } from '@/relief/paletteItem'
+import { inputsOf } from '@/relief/keep/inputs'
+import { needsOf, paletteNeeds } from '@/relief/paletteItem'
 import type { StrokeHand } from '@/relief/stroke/hand'
 import type { MapFeature } from '@/types'
 import type { ElementSpec } from '@/types/drawing'
@@ -49,7 +50,9 @@ const LIST = 'pointer-events-auto max-h-64 touch-pan-y overflow-y-auto overscrol
 function Plants({ mapId, hand, features, repair, nameOf }: { mapId: number; hand: StrokeHand; features: MapFeature[]; repair: RepairHand; nameOf: (feature: MapFeature | undefined) => string }) {
   const { data } = usePlanting(mapId)
   // Read once when it opens: the order must not change under the finger.
-  const [strata] = useState(() => hand.land.standing(features[0].properties.id)?.plant.strata ?? null)
+  const [now] = useState(() => hand.land.standing(features[0].properties.id)?.plant ?? null)
+  const strata = now?.strata ?? null
+  const tallest = !now || now.strata === 'canopy' || now.strata === 'sub_canopy' ? Infinity : Math.max(now.heightM * 1.6, now.heightM + 2)
   const roles = useMemo(() => (strata ? rolesOf(strata, feeds(mapId)(Number(features[0].properties.species_id))) : []), [mapId, strata, features])
   const there = useMemo(() => {
     const now = new Set(features.map(({ properties: { species_id: species, variety_id: variety } }) => keyOf({ species_id: Number(species), variety_id: variety == null ? null : Number(variety) })))
@@ -61,13 +64,13 @@ function Plants({ mapId, hand, features, repair, nameOf }: { mapId: number; hand
     // What already grows on the place, even when it was never put in the palette.
     const known = new Set(palette.map((one) => one.speciesId))
     const placed: Own[] = Object.values(data?.species ?? {}).filter(({ id }) => !known.has(id))
-      .map((one) => ({ speciesId: one.id, varietyId: null, name: one.commonName ?? one.latinName, needs: { exposures: one.exposures ?? [], soilMoisture: one.soilMoisture ?? [], strata: one.strata }, same: false }))
-    return [...palette, ...placed].map((one) => ({ ...one, same: one.needs.strata === strata }))
+      .map((one) => ({ speciesId: one.id, varietyId: null, name: one.commonName ?? one.latinName, needs: needsOf(one, one.strata), same: false }))
+    return [...palette, ...placed].filter(({ speciesId, varietyId }) => (inputsOf(mapId, speciesId, varietyId)?.heightM ?? 0) <= tallest).map((one) => ({ ...one, same: one.needs.strata === strata }))
       .sort((a, b) => Number(b.same) - Number(a.same) || a.name.localeCompare(b.name, localeTag()))
-  }, [data, strata])
+  }, [data, strata, mapId, tallest])
   return (
     <Suited
-      mapId={mapId} repair={repair} roles={roles} there={there} own={own}
+      mapId={mapId} repair={repair} roles={roles} there={there} own={own} tallest={tallest}
       onTake={({ speciesId, varietyId, name }) => repair.change(
         features.length === 1 ? t('relief_repair.did.swapped', { name: nameOf(features[0]), other: name }) : t('relief_repair.did.swapped_many', { count: features.length, other: name }),
         swapped(features, speciesId, varietyId),

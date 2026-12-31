@@ -117,7 +117,7 @@ function growthOf(i: GrowthInputs): GrowthInputs {
   return {
     speciesId: i.speciesId, varietyId: i.varietyId, strata: i.strata, name: i.name, latinName: i.latinName, genus: i.genus, foliage: i.foliage, plantType: i.plantType,
     heightM: i.heightM, spreadM: i.spreadM, maturityYears: i.maturityYears, indicative: i.indicative, crownForm: i.crownForm, flowering: i.flowering, fruiting: i.fruiting,
-    exposures: i.exposures, soilMoisture: i.soilMoisture, look: i.look,
+    exposures: i.exposures, soilMoisture: i.soilMoisture, hardinessZone: i.hardinessZone, look: i.look,
   }
 }
 

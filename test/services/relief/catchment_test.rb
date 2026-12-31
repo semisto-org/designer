@@ -133,6 +133,18 @@ class Relief::CatchmentTest < ActiveSupport::TestCase
     assert_operator areas.max, :<, areas.min * 2, "a metre to the side does not change the answer tenfold: #{areas}"
   end
 
+  test "anywhere in a cell of the relief, a point drains the same land" do
+    synthetic_terrain(@map) { |dx, dy| 200 + dy * 0.1 + Math.sin(dx * 2.1) * 0.03 + Math.sin(dy * 1.3) * 0.04 }
+    at = Relief::Catchment.new(@map, lng: @centre.x, lat: @centre.y)
+    at.call
+    grid = at.send(:gate_cells)
+    lng, lat = at.instance_variable_get(:@grid).lng_lat(grid[4])
+    east = 0.4 / (111_320 * Math.cos(lat * Math::PI / 180))
+    areas = [ [ 0, 0 ], [ east, 0 ], [ -east, 0.4 / 111_320 ], [ east, -0.4 / 111_320 ] ].map { |x, y| Relief::Catchment.new(@map, lng: lng + x, lat: lat + y).call.area_m2 }
+    assert_equal 9, grid.size
+    assert_equal 1, areas.uniq.size, "half a metre of pointing changed the land: #{areas}"
+  end
+
   test "a drawn work gathers over its own shape, whatever the gate of a point" do
     synthetic_terrain(@map) { |_dx, dy| 200 + dy * 0.1 }
     swale = @map.features.create!(layer: "water", kind: "swale", geometry: line_string([ [ 4.9001, @centre.y ], [ 4.9009, @centre.y ] ]), properties: { "width_m" => 1, "depth_m" => 0.4 })

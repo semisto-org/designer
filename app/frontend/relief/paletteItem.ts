@@ -1,5 +1,6 @@
 import { plantForm, type ScenePlant } from '@/relief/growth'
 import type { PlantNeeds } from '@/relief/plantFit'
+import type { SpeciesSummary } from '@/types/plants'
 import { currentPlanting } from '@/map/plants/store'
 import { growthKey } from '@/map/time/growth'
 import { metOf, type MetItem } from '@/relief/guild/met'
@@ -18,7 +19,12 @@ export function palettePlant(mapId: number, item: MetItem, start: number): Scene
   }
 }
 
+/** What a species asks of its place, from its sheet: what the sheet does not say stays unsaid. */
+export function needsOf(species: Pick<SpeciesSummary, 'exposures' | 'soilMoisture' | 'floweringMonths' | 'hardinessZone'>, strata: PlantNeeds['strata']): PlantNeeds {
+  return { exposures: species.exposures ?? [], soilMoisture: species.soilMoisture ?? [], flowering: species.floweringMonths ?? [], hardinessZone: species.hardinessZone ?? null, strata }
+}
+
 /** What it asks of its place. */
 export function paletteNeeds({ species, effectiveStrata }: MetItem): PlantNeeds {
-  return { exposures: species.exposures ?? [], soilMoisture: species.soilMoisture ?? [], strata: effectiveStrata }
+  return needsOf(species, effectiveStrata)
 }

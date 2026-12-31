@@ -78,7 +78,7 @@ module Relief
         target = @feature ? [ @feature.id, @feature.lock_version ] : [ @lng.round(6), @lat.round(6), @snap_m ]
         settings = @map.effective_water_settings.slice("annual_rainfall_mm")
         tests = Digest::SHA1.hexdigest(@map.infiltration_measurements.to_json)[0, 12]
-        [ "relief/catchment/v4", @terrain.id, @terrain.version, @map.boundary && Digest::SHA1.hexdigest(@map.boundary.as_text)[0, 12], settings, tests, *target ]
+        [ "relief/catchment/v5", @terrain.id, @terrain.version, @map.boundary && Digest::SHA1.hexdigest(@map.boundary.as_text)[0, 12], settings, tests, *target ]
       end
 
       def compute
@@ -166,7 +166,25 @@ module Relief
       # Grid cells under the element: its surface, its line widened to its
       # width, or a disc around a point; never less than about one cell.
       def target_cells(radius = nil)
+        return gate_cells unless @feature || radius
+
         Mask.for_geometry(target_area(radius), @extent).each_byte.with_index.filter_map { |byte, i| i if byte == 1 && @heights[i] }
+      end
+
+      # The cells whose middle lies within the gate, from the middle of the
+      # point's own cell: the same ones for the hand in 3D (DrainField#gate),
+      # and the same answer anywhere in that cell.
+      def gate_cells
+        middle = @grid.index_at(@lng, @lat) or return []
+        reach = point_gate / @cell_m - 1e-6
+        around = (-reach.ceil..reach.ceil).to_a
+        around.product(around).filter_map do |dr, dc|
+          c, r = middle % @cols + dc, middle / @cols + dr
+          next if Math.hypot(dc, dr) >= reach || !c.between?(0, @cols - 1) || !r.between?(0, @rows - 1)
+
+          i = r * @cols + c
+          i if @heights[i]
+        end
       end
 
       def target_area(snap = nil)

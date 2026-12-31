@@ -17,7 +17,7 @@ import { HandRules, pointerKind, type Role } from './handRules.ts'
 import type { GroundSpot, StrokeLand } from './land.ts'
 import type { Close, Thing } from './near.ts'
 import { drawnThing, Neighbours, paintCloses, plantThings } from './neighbours.ts'
-import { aboutOf, levelOf, pathNote, shelterNote, waterNote, worst, type Hint, type Note } from './notes.ts'
+import { aboutOf, alsoOf, among, levelOf, pathNote, shelterNote, waterNote, worst, type Hint, type Note } from './notes.ts'
 import { Paper } from './paper.ts'
 import { PathStroke, PATHS, type PathInk, type PathShape } from './pathStroke.ts'
 import { patchShape, PlantStroke, type PlantInk, type PlantShape } from './plantStroke.ts'
@@ -122,10 +122,18 @@ export type HandHost = {
 /** A stroke, saved, dries this long (ms). */
 const DRY_MS = 420
 const HINT_MS = 3200
+/** A row of this many goes to the map in the gesture itself. */
+const FEW = 12
 /** What a step of the history changed is marked this long (ms). */
 const TRAIL_MS = 1600
 /** Narrower than this on the screen (px), a dug swale is hard to find. */
 const THIN_PX = 8
+/** An image of the 3D that keeps the page longer than this (ms) makes the plant see-through wait for the hand to rest, this long. */
+const SLOW_IMAGE_MS = 60
+const REST_MS = 130
+/** A finger that came down and went this fast, this near (ms, px): a tap. */
+const TAP_MS = 350
+const TAP_PX = 10
 /** While a finger draws, the note stays clear of the hand above it (px). */
 const OVER_FINGER = 68
 /** The note glides to its place in about this long (ms). */
@@ -156,6 +164,8 @@ export class StrokeHand {
   /** The fingers on the glass, as each was last seen. */
   private readonly fingers = new Map<number, PointerEvent>()
   private readonly palms = new Set<number>()
+  /** A finger alone that moves the land while an ink is in hand, the Pencil being the one that draws: a mere tap is told so. */
+  private lone: { id: number; at: number; px: Px } | null = null
   private readonly pens = new Set<number>()
   private quiet = new Set<number>()
   private relaying = false
@@ -165,6 +175,10 @@ export class StrokeHand {
   private frame = 0
   private restTimer = 0
   private hintTimer = 0
+  private ghostTimer = 0
+  /** What an image of the 3D keeps from the page (ms), of late. */
+  private imageMs = 0
+  private movedAt = -Infinity
   private count = 0
   private ghostKey = ''
   private ghostSpots: Spot[] = []
@@ -224,10 +238,11 @@ export class StrokeHand {
     cancelAnimationFrame(this.frame)
     window.clearTimeout(this.restTimer)
     window.clearTimeout(this.hintTimer)
+    window.clearTimeout(this.ghostTimer)
     this.drawing = null
     this.hover = null
     this.wets = []
-    this.ghosts()
+    this.standGhosts()
     this.paper.put()
     for (const id of this.pens) this.pens.delete(id)
     this.land.hold(false)
@@ -426,6 +441,7 @@ export class StrokeHand {
       this.hover = null
       if (!holding) return
       this.quiet.add(event.pointerId)
+      this.lone = event.pointerType === 'touch' && this.rules.penSeen && this.movers.size === 1 ? { id: event.pointerId, at: now, px: this.here(event) } : null
       this.say(null)
       this.cursor('grabbing')
       this.ask()
@@ -550,6 +566,7 @@ export class StrokeHand {
       const all = event.getCoalescedEvents?.() ?? []
       for (const one of all.length ? all : [event]) this.trace(drawing, one, now)
       drawing.last = event
+      this.movedAt = now
       this.ask()
       return
     }
@@ -578,6 +595,7 @@ export class StrokeHand {
     if (!this.active || !this.ink || drawing || event.buttons || event.pointerType === 'touch' || this.space) return
     if (!this.host.surface.contains(event.target as Node)) return this.onLeave()
     this.hover = { px: this.here(event), ground: this.land.groundPoint(event) }
+    this.movedAt = now
     this.ask()
   }
 
@@ -602,6 +620,8 @@ export class StrokeHand {
       this.ask()
     } else if (this.palms.has(event.pointerId)) {
       event.stopPropagation()
+    } else if (this.lone) {
+      this.tapped(event, now)
     }
     this.gone(event.pointerId)
   }
@@ -618,6 +638,16 @@ export class StrokeHand {
     if (this.held?.pointerId === event.pointerId || this.watched.has(event.pointerId)) this.release()
     if (event.pointerType === 'pen') this.rules.pen(performance.now(), false)
     this.gone(event.pointerId)
+  }
+
+  /** The Pencil draws, a finger moves the land: said when a finger only taps, and gets nothing for it. */
+  private tapped(event: PointerEvent, now: number) {
+    const { lone } = this
+    this.lone = null
+    const px = this.here(event)
+    if (!lone || lone.id !== event.pointerId || !this.ink || now - lone.at > TAP_MS || Math.hypot(px.x - lone.px.x, px.y - lone.px.y) > TAP_PX) return
+    this.lastTip = px
+    this.hint('finger')
   }
 
   private gone(id: number) {
@@ -818,7 +848,7 @@ export class StrokeHand {
     const ink = this.ink ?? WATER_INK
     const closes = this.neighbours.closes(things, this.judged(), this.host.today())
     const wet: Wet = { ...drawn, id, ids: [], seen: false, fading: null }
-    const made: Made = { id, at: drawn.at, along: sample(along, 60), closes, note, ink, ids: [] }
+    const made: Made = { id, at: drawn.at, along: sample(along, 60), closes, note: among(note, closes), ink, ids: [] }
     this.wets.push(wet)
     this.say(null)
     this.emit({ made })
@@ -827,7 +857,9 @@ export class StrokeHand {
       wet.ids = this.host.send(work, { note, ink })
       if (this.state.made?.id === id) this.emit({ made: { ...made, ids: wet.ids } })
     }
-    afterPaint(() => this.lay())
+    // A plant or a short row is a small thing to stand: it goes to the map at once.
+    if (drawn.plants && drawn.plants.spots.length <= FEW) this.lay()
+    else afterPaint(() => this.lay())
   }
 
   /** What was just drawn goes to the map now: before the next gesture, « Annuler », or leaving. */
@@ -846,8 +878,9 @@ export class StrokeHand {
   /** The year a neighbour is judged at: fifteen years on, or the one shown when it is later. */
   private judged(): number { return Math.max(this.land.year(), this.host.today() + 15) }
 
-  private say(note: Note | null, things: Thing[] = []) {
-    this.closes = note && things.length ? this.neighbours.closes(things, this.judged(), this.host.today()) : []
+  private say(said: Note | null, things: Thing[] = []) {
+    this.closes = said && things.length ? this.neighbours.closes(things, this.judged(), this.host.today()) : []
+    const note = said && among(said, this.closes)
     const near = this.closes.map(({ rule, other, metres, year }) => [rule, other.id, Math.round(metres * 10), year])
     const key = JSON.stringify([note, near])
     if (key === this.noteKey) return
@@ -889,14 +922,14 @@ export class StrokeHand {
       return { kind: 'row', count: shape.spots.length, lengthM, full: shape.full, ...worst(this.fits(ink, shape)) }
     }
     const read = this.fitAt(ink, shape.spots[0])
-    return { kind: 'plant', level: read?.fit.level ?? 'unknown', about: read ? aboutOf(read.fit) ?? read.fit.notes[0]?.key ?? null : null, shade: read?.shade ?? null }
+    return { kind: 'plant', level: read?.fit.level ?? 'unknown', about: read ? aboutOf(read.fit) ?? read.fit.notes[0]?.key ?? null : null, also: alsoOf(read?.fit ?? null), shade: read?.shade ?? null }
   }
 
   /** Read again when the hand moved, and when the year or what grows there changed: a verdict never outlives the picture it was given on. */
   private fitAt(ink: PlantInk, at: Spot): { fit: PlantFit; shade: ReturnType<StrokeLand['shaded']> } | null {
     const kept = this.hoverFit
     const key = `${ink.key} ${this.when()}`
-    if (kept?.key === key && Math.hypot(kept.at.x - at.x, kept.at.y - at.y) < 0.4) return kept
+    if (kept?.key === key && Math.hypot(kept.at.x - at.x, kept.at.y - at.y) < 0.12) return kept
     const fit = this.land.fit(at, ink.needs)
     this.hoverFit = fit && { at: { x: at.x, y: at.y }, fit, shade: this.land.shaded(at, ink.needs), key }
     return this.hoverFit
@@ -956,7 +989,7 @@ export class StrokeHand {
 
   private waterUnder(at: GroundSpot) {
     const kept = this.hoverWater
-    if (kept && Math.hypot(kept.at.x - at.x, kept.at.y - at.y) < this.land.meta.cellSizeM * 0.4) return kept
+    if (kept && Math.hypot(kept.at.x - at.x, kept.at.y - at.y) < 0.02) return kept
     const cell = this.land.meta.cellSizeM
     const swale = SwaleStroke.from(this.land.contours(), { c: at.x / cell, r: at.y / cell }, cell)
     const guide = swale?.guide(45).map((p) => ({ x: p.c * cell, y: p.r * cell })) ?? []
@@ -980,6 +1013,9 @@ export class StrokeHand {
     // What was drawn now shows in the 3D: the wet ink may dry.
     for (const wet of this.wets) if (wet.laid && !wet.seen && wet.id <= this.shown) { wet.seen = true; this.ask() }
     if (this.showing || this.pins.size) this.paint(performance.now())
+    // How long this image keeps the page: what was asked meanwhile waits behind it.
+    const from = performance.now()
+    window.setTimeout(() => { this.imageMs += (Math.min(1000, performance.now() - from) - this.imageMs) * 0.5 }, 0)
   }
 
   private get showing(): boolean {
@@ -1178,6 +1214,14 @@ export class StrokeHand {
 
   /** The plants see-through: those just drawn until the map has them, the one or the row in hand. */
   private ghosts() {
+    // Where each image is slow, the verdict and the halo go first: the plant itself comes under the hand once it rests.
+    const wait = this.imageMs > SLOW_IMAGE_MS ? this.movedAt + REST_MS - performance.now() : 0
+    window.clearTimeout(this.ghostTimer)
+    if (wait > 0) this.ghostTimer = window.setTimeout(() => this.standGhosts(), wait)
+    else this.standGhosts()
+  }
+
+  private standGhosts() {
     const plants: ScenePlant[] = []
     for (const wet of this.wets) {
       if (!wet.plants) continue

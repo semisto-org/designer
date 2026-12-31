@@ -1,5 +1,6 @@
 // The hand's figures in words, as the sheets of the elements write them.
 import { t } from '@/lib/i18n'
+import { fitWords } from '@/relief/fitWords'
 import { formatNumber, formatSurface } from '@/relief/format'
 import { POINT_GATE_M } from './drain.ts'
 import type { Made } from './hand.ts'
@@ -67,7 +68,7 @@ const row = (note: Extract<Note, { kind: 'row' }>, spacing: number) => (note.ful
 /** Why a plant, a row or a patch is not at its best where it goes. */
 export function fit({ about, partly = false }: { about: string | null; partly?: boolean }): string[] {
   if (!about) return []
-  const why = t(`relief.planting.fit.${about}`)
+  const why = fitWords(about)
   return [partly ? t('relief_stroke.note.partly', { why: why[0].toLowerCase() + why.slice(1) }) : why]
 }
 
@@ -94,7 +95,7 @@ function noted(note: Note, name: string, spacing: number): Lines {
     case 'shelter': return { title: sides(note), more: shelterLines(note) }
     case 'pond': return { title: t('relief_stroke.note.pond', { area: surface(note.areaM2) }), more: waterLines(note) }
     case 'gathers': return { title: '', more: [t(note.beyond ? 'relief_stroke.note.here_beyond' : 'relief_stroke.note.here', { area: surface(note.gathersM2), width: metres(POINT_GATE_M * 2) })] }
-    case 'plant': return { title: t(`relief.planting.fit.${note.level}`), more: [...fit(note), ...shaded(note)] }
+    case 'plant': return { title: t(`relief.planting.fit.${note.level}`), more: [...fit(note), ...(note.also ?? []).flatMap((about) => fit({ about })), ...shaded(note)] }
     case 'row': return { title: t('relief_stroke.note.count', { count: note.count, name }), more: [row(note, spacing), ...fit(note)] }
     case 'patch': return { title: t('relief_stroke.note.count', { count: formatNumber(note.count), name }), more: [t('relief_stroke.note.over', { area: surface(note.areaM2) }), ...fit(note)] }
     case 'hint': return { title: '', more: [t(`relief_stroke.hint.${note.hint}`)] }

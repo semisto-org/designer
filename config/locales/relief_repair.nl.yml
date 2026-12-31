@@ -180,18 +180,19 @@ nl:
       far: "%{name}: op %{distance}"
       leaves: "%{name}, op %{distance}. Over vijftien jaar vallen de bladeren van de boom in het water en wordt het slib."
       crown: "%{name}, op %{distance}. Over vijftien jaar raken de takken de muur."
-      tight: "%{name}, op %{distance}. Over vijftien jaar zitten de twee kruinen elkaar in de weg."
+      tight: "%{name}, op %{distance}, dat is krap: hun takken raken elkaar over vijftien jaar."
       touch: "%{name}, op %{distance}: hun takken raken elkaar over vijftien jaar."
       climbs: "%{name}, op %{distance}: iets om in te klimmen."
       # Two plants whose growth is known: the year of the plan they come to it.
       year:
-        tight: "%{name}, op %{distance}: ze zitten elkaar in de weg rond jaar %{year}."
+        tight: "%{name}, op %{distance}, dat is krap: hun takken raken elkaar rond jaar %{year}."
         crown: "%{name}, op %{distance}: de takken raken de muur rond jaar %{year}."
         touch: "%{name}, op %{distance}: hun takken raken elkaar rond jaar %{year}."
       now:
-        tight: "%{name}, op %{distance}: ze zitten elkaar nu al in de weg."
+        tight: "%{name}, op %{distance}, dat is krap: hun takken raken elkaar nu al."
         crown: "%{name}, op %{distance}: de takken raken de muur nu al."
-        touch: "%{name}, op %{distance}: onder dezelfde takken."
+        touch: "%{name}, op %{distance}: hun takken raken elkaar nu al."
+      roots: "%{name}, op %{distance}: haar wortels gaan op zoek naar de put. Houd 2 m afstand."
       damp: "%{name}, op %{distance}. Houd 3 m tussen water en een muur, voor de fundering."
       cable: "%{name}, op %{distance} onder de grond. Houd minstens 1 m afstand: de juiste plaats is nooit zeker."
       crosses_pond: "Loopt door het water: %{name}."

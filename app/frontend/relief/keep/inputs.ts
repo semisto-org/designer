@@ -19,6 +19,6 @@ export function inputsOf(mapId: number, speciesId: number, varietyId: number | n
     foliage: species.foliageType, plantType: species.plantType,
     heightM: size?.heightM ?? species.heightMaxM ?? 3, spreadM: size?.spreadM ?? species.crownM ?? 2, maturityYears: size?.maturityYears ?? 10,
     indicative: size?.indicative ?? true, crownForm: crownFormOf(size && 'crownForm' in size ? size.crownForm : null),
-    flowering: [], fruiting: species.harvestMonths ?? [], exposures: species.exposures ?? [], soilMoisture: species.soilMoisture ?? [],
+    flowering: species.floweringMonths ?? [], fruiting: species.harvestMonths ?? [], exposures: species.exposures ?? [], soilMoisture: species.soilMoisture ?? [], hardinessZone: species.hardinessZone ?? null,
   }
 }

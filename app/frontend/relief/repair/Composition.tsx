@@ -19,7 +19,7 @@ import { inputsOf } from '@/relief/keep/inputs'
 import type { Keeper } from '@/relief/keep/keeper'
 import { capital, quoted } from '@/relief/keep/names'
 import type { StrokeHand } from '@/relief/stroke/hand'
-import { areaOf } from '@/relief/stroke/planting'
+import { groundArea } from '@/relief/stroke/planting'
 import { fine } from '@/relief/stroke/words'
 import type { MapFeature } from '@/types'
 import type { RepairHand } from './RepairHand'
@@ -59,7 +59,7 @@ export function Composition(props: Props) {
     )
   }
 
-  const area = patch && feature.geometry.type === 'Polygon' ? areaOf(feature.geometry.coordinates[0].slice(0, -1).map((p) => toGrid(hand.land.meta, p))) : 0
+  const area = patch && feature.geometry.type === 'Polygon' ? groundArea(feature.geometry.coordinates[0].slice(0, -1)) : 0
   const hedge = patch ? null : hedgeOf(hand, feature)
   const counts = hedge ? lines.map((_, i) => Math.max(0, Math.ceil((hedge.plants - i) / lines.length))) : lines.map((line) => standing(line, area, strataOf))
   const total = hedge ? hedge.plants : counts.reduce((sum, count) => sum + count, 0)
@@ -75,7 +75,7 @@ export function Composition(props: Props) {
           return (
             <li key={key} className="flex items-center">
               <RowButton className="min-h-12 min-w-0 flex-1 items-start! px-1.5 py-1" title={t('relief_guild.compose.change', { name: plant })} onClick={() => setAsking(key)}>
-                <span className={clsx('mt-1.5 size-3 shrink-0 rounded-full', DOTS[needs ? repair.wouldSuit({ exposures: needs.exposures ?? [], soilMoisture: needs.soilMoisture ?? [], strata: needs.strata }) : 'unknown'])} aria-hidden />
+                <span className={clsx('mt-1.5 size-3 shrink-0 rounded-full', DOTS[needs ? repair.wouldSuit({ exposures: needs.exposures ?? [], soilMoisture: needs.soilMoisture ?? [], flowering: needs.flowering, hardinessZone: needs.hardinessZone, strata: needs.strata }) : 'unknown'])} aria-hidden />
                 <span className="min-w-0 flex-1">
                   <span className="block text-base font-medium leading-5 text-loam-900">{plant}</span>
                   <span className="block text-sm leading-snug text-loam-700">{hedge ? plants(counts[i]) : t('relief_guild.compose.count', { plants: plants(counts[i]), distance: distance(apart(line, area, strataOf)) })}</span>
@@ -83,16 +83,16 @@ export function Composition(props: Props) {
               </RowButton>
               {!hedge && (
                 <>
-                  <IconButton label={t('relief_guild.compose.fewer', { name: plant })} className="size-11!" disabled={!wider} onClick={() => change(t('relief_guild.compose.did.wider', { name: plant }), wider)}><Minus /></IconButton>
-                  <IconButton label={t('relief_guild.compose.more', { name: plant })} className="size-11!" disabled={!closer} onClick={() => change(t('relief_guild.compose.did.closer', { name: plant }), closer)}><Plus /></IconButton>
+                  <IconButton label={t('relief_guild.compose.fewer', { name: plant })} className="size-[44px]!" disabled={!wider} onClick={() => change(t('relief_guild.compose.did.wider', { name: plant }), wider)}><Minus /></IconButton>
+                  <IconButton label={t('relief_guild.compose.more', { name: plant })} className="size-[44px]!" disabled={!closer} onClick={() => change(t('relief_guild.compose.did.closer', { name: plant }), closer)}><Plus /></IconButton>
                 </>
               )}
-              {(hedge || lines.length > 1) && <IconButton label={t('relief_guild.compose.remove', { name: plant })} className="size-11!" onClick={() => change(t('relief_guild.compose.did.removed', { name: plant }), hedge ? lines.filter((one) => one !== line) : without(lines, key, strataOf))}><X /></IconButton>}
+              {(hedge || lines.length > 1) && <IconButton label={t('relief_guild.compose.remove', { name: plant })} className="size-[44px]!" onClick={() => change(t('relief_guild.compose.did.removed', { name: plant }), hedge ? lines.filter((one) => one !== line) : without(lines, key, strataOf))}><X /></IconButton>}
             </li>
           )
         })}
       </ul>
-      <Button variant="ghost" className="min-h-11 w-full justify-start! px-1!" onClick={() => setAsking('new')}><Plus className="size-5" aria-hidden />{t('relief_guild.compose.add')}</Button>
+      <Button variant="ghost" className="min-h-[44px] w-full justify-start! px-1!" onClick={() => setAsking('new')}><Plus className="size-5" aria-hidden />{t('relief_guild.compose.add')}</Button>
       {hedge && <Line feature={feature} hedge={hedge} repair={repair} name={name} />}
     </Page>
   )
@@ -128,12 +128,12 @@ function Line({ feature, hedge, repair, name }: { feature: MapFeature; hedge: He
   return (
     <div className="mt-1 border-t border-loam-200 pt-1">
       <Setting said={t('relief_guild.compose.rows', { count: hedge.rows })}>
-        <IconButton label={t('relief_guild.compose.fewer_rows')} className="size-11!" disabled={hedge.rows <= rows.min} onClick={() => set(t('relief_guild.compose.did.rows', { name }), { rows: hedge.rows - 1 })}><Minus /></IconButton>
-        <IconButton label={t('relief_guild.compose.more_rows')} className="size-11!" disabled={hedge.rows >= rows.max} onClick={() => set(t('relief_guild.compose.did.rows', { name }), { rows: hedge.rows + 1 })}><Plus /></IconButton>
+        <IconButton label={t('relief_guild.compose.fewer_rows')} className="size-[44px]!" disabled={hedge.rows <= rows.min} onClick={() => set(t('relief_guild.compose.did.rows', { name }), { rows: hedge.rows - 1 })}><Minus /></IconButton>
+        <IconButton label={t('relief_guild.compose.more_rows')} className="size-[44px]!" disabled={hedge.rows >= rows.max} onClick={() => set(t('relief_guild.compose.did.rows', { name }), { rows: hedge.rows + 1 })}><Plus /></IconButton>
       </Setting>
       <Setting said={t('relief_guild.compose.every', { distance: distance(hedge.spacing) })}>
-        <IconButton label={t('relief_guild.compose.closer')} className="size-11!" disabled={closer == null} onClick={() => set(t('relief_guild.compose.did.closer', { name }), { spacing_m: closer })}><Minus /></IconButton>
-        <IconButton label={t('relief_guild.compose.wider')} className="size-11!" disabled={wider == null} onClick={() => set(t('relief_guild.compose.did.wider', { name }), { spacing_m: wider })}><Plus /></IconButton>
+        <IconButton label={t('relief_guild.compose.closer')} className="size-[44px]!" disabled={closer == null} onClick={() => set(t('relief_guild.compose.did.closer', { name }), { spacing_m: closer })}><Minus /></IconButton>
+        <IconButton label={t('relief_guild.compose.wider')} className="size-[44px]!" disabled={wider == null} onClick={() => set(t('relief_guild.compose.did.wider', { name }), { spacing_m: wider })}><Plus /></IconButton>
       </Setting>
     </div>
   )

@@ -57,6 +57,7 @@ class PlantsControllerTest < ActionDispatch::IntegrationTest
     get plants_path(q: "pommier reinette-grise"), as: :json
     apple = response.parsed_body["results"].sole
     assert_equal [ "Reinette grise" ], apple["namedVarieties"].map { |v| v["name"] }, "the cultivars the query names come along"
+    assert_equal plant_species(:apple).flowering_months, apple["floweringMonths"], "a late frost is judged against its flowers"
   end
 
   test "the sheet comes with who helped it, its years and the person's own maps" do

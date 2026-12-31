@@ -28,9 +28,11 @@ export function rolesOf(strata: PlantStrata, fixes: boolean): Role[] {
   return own && own !== 'shrub' ? ['nitrogen', own] : ['nitrogen']
 }
 
-/** Two grown crowns this near (m) belong together; a climber stands where its support is, as far as one is offered. */
+/** Two grown crowns this near (m) belong together; a climber stands where its support is, as far as one is offered (a minute's walk is no garden corner). */
 const LINK_M = 1.5
-export const SUPPORT_M = 15
+export const SUPPORT_M = 30
+/** Past this (m), how far the support stands is said with its name. */
+export const BESIDE_M = 5
 /** A guild reaches at most this far from the spot one looks at (m), and holds this many of its plants. */
 export const REACH_M = 22
 const MOST = 200
@@ -86,7 +88,7 @@ export function guildAround(at: Spot, meta: GridMeta, data: GrowingPlantsData, s
   for (const plant of scene) {
     const row = plant.plant != null ? data.plants[plant.plant] : null
     // What was there before one came is not the guild one plants; it still casts its shade on it.
-    if (!row || row.existing || row.draft || Math.hypot(plant.x - at.x, plant.y - at.y) > REACH_M) continue
+    if (!row || row.existing || row.draft || Math.hypot(plant.x - at.x, plant.y - at.y) > (plant.strata === 'vine' ? SUPPORT_M : REACH_M)) continue
     members.push({
       id: row.id, strata: plant.strata, roles: rolesOf(plant.strata, row.speciesId != null && fixes(row.speciesId)), name: row.ownName || row.name || row.latinName || '',
       speciesId: row.speciesId, x: plant.x, y: plant.y, plant, radius: widest(plant),

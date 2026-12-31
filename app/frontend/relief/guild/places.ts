@@ -5,7 +5,8 @@
 
 import type { FitLevel, PlantFit, PlantNeeds } from '../plantFit.ts'
 import type { Guild, Member, Role } from './guild.ts'
-import { fromRing, SUPPORT_M } from './guild.ts'
+import { HOLDS_M } from '../underfoot.ts'
+import { BESIDE_M, fromRing, SUPPORT_M } from './guild.ts'
 
 type Spot = { x: number; y: number }
 export const SIDES = ['n', 'ne', 'e', 'se', 's', 'sw', 'w', 'nw'] as const
@@ -23,6 +24,10 @@ export type Place = Spot & {
   /** On which side of `of` (the plant it stands by, or the wall it climbs). */
   side: Side | null
   of: string | null
+  /** How far the wall it climbs stands from the plant one builds around (m), when it is not beside it. */
+  away?: number
+  /** The wall itself, so that the eye finds it. */
+  wall?: readonly Spot[]
   /** The carpet it fills, for what covers the soil. */
   ring: Spot[] | null
 }
@@ -54,8 +59,13 @@ export function canClimb(guild: Guild, supports: readonly Support[]): boolean {
   return !!main && supports.some(({ line }) => fromRing(main, line) <= SUPPORT_M)
 }
 
-/** Planted this near (m) to a wall, a fence or a pergola, a climber goes up it. */
-const HOLDS_M = 1
+/** The nearest thing that could carry a climber, out of reach: named, with how far it is. */
+export function supportFar(guild: Guild, supports: readonly Support[]): { name: string; far: number } | null {
+  const main = mainOf(guild)
+  if (!main) return null
+  return supports.map(({ name, line }) => ({ name, far: fromRing(main, line) })).sort((a, b) => a.far - b.far)[0] ?? null
+}
+
 export function heldBy(p: Spot, supports: readonly Support[]): number | null {
   const near = supports.map(({ id, line }) => ({ id, far: fromRing(p, line) })).sort((a, b) => a.far - b.far)[0]
   return near && near.far <= HOLDS_M ? near.id : null
@@ -155,7 +165,7 @@ function upASupport(from: Spot, radius: number, needs: PlantNeeds, guild: Guild,
           if (level === 'poor') continue
           const cost = RANK[level] * 10 + far
           if (best && cost >= best.cost) continue
-          best = { cost, place: { ...p, radius: Math.min(radius, 1), level, light: lightOf(fit), side: sideOf({ x: 0, y: 0 }, { x: out.x * way, y: out.y * way }), of: name, ring: null } }
+          best = { cost, place: { ...p, radius: Math.min(radius, 1), level, light: lightOf(fit), side: sideOf({ x: 0, y: 0 }, { x: out.x * way, y: out.y * way }), of: name, ring: null, wall: [a, b], ...(far > BESIDE_M ? { away: far } : {}) } }
         }
       }
     }

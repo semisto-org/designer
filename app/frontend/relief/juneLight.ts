@@ -6,7 +6,7 @@
 // millisecond, where the shade of the whole grid takes thirty. Pure, no
 // three.js: tested in test/frontend/relief.
 
-import { crownDistance, GROWTH_YEARS, inLeaf, monthOfDay, shadingCrown, sizeAt, volumeOf, volumeTop, type PlantVolume, type ScenePlant } from './growth.ts'
+import { crownDistance, ESPALIER_BEARING, GROWTH_YEARS, inLeaf, monthOfDay, shadingCrown, sizeAt, volumeOf, volumeTop, type PlantVolume, type ScenePlant } from './growth.ts'
 import { noonSun } from './plantFit.ts'
 import { shadowMask, sunPosition, type SunPosition } from './sun.ts'
 
@@ -73,8 +73,8 @@ export class JuneLight {
     for (const one of near) {
       const d = crownDistance(one.volume, one.bearing, p.x - one.x, p.y - one.y)
       if (d > 1) continue
-      if (one.covers) return { sun: false, by: one.index }
-      z = Math.max(z, one.ground + volumeTop(one.volume, d))
+      // Under the branches of a tree or a bush, the ray says whether they are in the way: south of the trunk, the high sun comes in below them.
+      if (!one.covers) z = Math.max(z, one.ground + volumeTop(one.volume, d))
     }
     // Under several crowns at once, the highest is the one that counts.
     let by: Caster | null = null
@@ -93,24 +93,35 @@ export class JuneLight {
     return null
   }
 
-  /** Does the ray that leaves `p` at height `z` towards the sun meet this crown? */
+  /**
+   * Does the ray that leaves `p` at height `z` towards the sun meet this
+   * crown? A crown is the ellipsoid the 3D draws, its underside included, a
+   * perennial the upper half of one, a climber the post it goes up.
+   */
   private shades({ x, y, ground, volume, bearing }: Caster, p: XY, z: number): boolean {
-    const r = Math.max(volume.radius, volume.kind === 'crown' ? volume.depth ?? 0 : 0)
-    // Where the ray passes over the disc of the crown: entered at `from`, left at `to`.
-    const along = (x - p.x) * this.u.x + (y - p.y) * this.u.y
-    const beside = Math.hypot(x - p.x - this.u.x * along, y - p.y - this.u.y * along)
-    if (beside >= r) return false
-    const half = Math.sqrt(r * r - beside * beside)
-    const from = Math.max(0, along - half)
-    const to = along + half
-    if (to <= from) return false
-    const STEPS = 12
-    for (let k = 0; k <= STEPS; k++) {
-      const t = from + ((to - from) * k) / STEPS
-      const d = crownDistance(volume, bearing, p.x + this.u.x * t - x, p.y + this.u.y * t - y)
-      if (d <= 1 && ground + volumeTop(volume, d) > z + t * this.rise + EPSILON) return true
+    const { u, rise } = this
+    const [dx, dy] = [p.x - x, p.y - y]
+    if (volume.kind === 'column') {
+      const along = -(dx * u.x + dy * u.y)
+      const beside = Math.hypot(dx + u.x * along, dy + u.y * along)
+      if (beside >= volume.radius) return false
+      const half = Math.sqrt(volume.radius ** 2 - beside ** 2)
+      return along + half > 0 && ground + volume.height > z + Math.max(0, along - half) * rise + EPSILON
     }
-    return false
+    const [centre, half] = volume.kind === 'crown' ? [ground + volume.centre, volume.half] : [ground, volume.height]
+    // In its own measures, where it is a ball of one: along the wires of an espalier, across them, up.
+    const depth = volume.kind === 'crown' ? volume.depth ?? volume.radius : volume.radius
+    const turn = volume.kind === 'crown' && volume.depth != null ? ((bearing ?? ESPALIER_BEARING) * Math.PI) / 180 : 0
+    const [sin, cos] = [Math.sin(turn), Math.cos(turn)]
+    const own = (ex: number, ey: number, ez: number) => [(ex * sin - ey * cos) / volume.radius, (ex * cos + ey * sin) / depth, ez / half]
+    const from = own(dx, dy, z + EPSILON - centre)
+    const way = own(u.x, u.y, rise)
+    const a = way[0] ** 2 + way[1] ** 2 + way[2] ** 2
+    const b = from[0] * way[0] + from[1] * way[1] + from[2] * way[2]
+    const c = from[0] ** 2 + from[1] ** 2 + from[2] ** 2 - 1
+    const in2 = b * b - a * c
+    // It leaves the crown ahead of the spot: it goes through it.
+    return in2 > 0 && (-b + Math.sqrt(in2)) / a > EPSILON
   }
 
   private casters(year: number): Caster[] {

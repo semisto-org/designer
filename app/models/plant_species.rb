@@ -190,7 +190,7 @@ class PlantSpecies < ApplicationRecord
       hardinessZone: hardiness_zone, minTemperatureC: min_temperature_c&.to_f,
       exposures:, soilMoisture: soil_moisture, edibleParts: edible_parts, ecoServices: eco_services,
       edibleRating: edible_rating, nativeCountries: native_countries, invasiveCountries: invasive_countries,
-      harvestMonths: harvest_months, reviewStatus: review_status
+      harvestMonths: harvest_months, floweringMonths: flowering_months, reviewStatus: review_status
     }
   end
 
@@ -205,7 +205,7 @@ class PlantSpecies < ApplicationRecord
       heightMinM: height_min_m&.to_f, spreadMinM: spread_min_m&.to_f,
       soilTypes: soil_types, soilPh: soil_ph, soilRichness: soil_richness,
       wateringNeed: watering_need, medicinalRating: medicinal_rating,
-      floweringMonths: flowering_months, fruitingMonths: fruiting_months, pruningMonths: pruning_months,
+      fruitingMonths: fruiting_months, pruningMonths: pruning_months,
       toxicFor: toxic_for, maturityYears: maturity_years, productionStartYear: production_start_year,
       chillHours: chill_hours, growingDegreeDays: growing_degree_days,
       provenance: provenance_json,

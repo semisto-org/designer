@@ -7,8 +7,7 @@ import { StepRefused } from '@/map/editor/history'
 import type { IdeaAct } from '@/map/editor/ideaSteps'
 import type { PatchPlant } from '@/map/editor/steps'
 import type { MapFeature } from '@/types'
-import { areaOf, DENSITY, PATCH_SHOWN } from '@/relief/stroke/planting.ts'
-import { toGrid, type GridMeta } from '@/relief/grid'
+import { DENSITY, groundArea, PATCH_SHOWN } from '@/relief/stroke/planting.ts'
 import type { PlantStrata } from '@/relief/growth'
 import { compositionsOf, isComposed } from './compositions.ts'
 import { currentPlanting } from '@/map/plants/store'
@@ -57,7 +56,7 @@ async function sendIdea(mapId: number, token: string, act: IdeaAct): Promise<Ide
   }
 }
 
-export function keepLand(land: LandPage, mapId: number, meta: GridMeta, drawn: () => void): Keeper {
+export function keepLand(land: LandPage, mapId: number, drawn: () => void): Keeper {
   const grows = compositionsOf(mapId)
   const keeper: Keeper = new Keeper({
     known: (id) => grows.with(land.known(id)),
@@ -89,7 +88,7 @@ export function keepLand(land: LandPage, mapId: number, meta: GridMeta, drawn: (
     lines: (feature) => {
       const items = plantsOf(feature)
       if (!items || feature.geometry.type !== 'Polygon') return null
-      const area = areaOf(feature.geometry.coordinates[0].slice(0, -1).map((p) => toGrid(meta, p)))
+      const area = groundArea(feature.geometry.coordinates[0].slice(0, -1))
       return items.flatMap(({ species_id, variety_id, density, count, strata }) => {
         const inputs = inputsOf(mapId, species_id, variety_id)
         if (!inputs) return []

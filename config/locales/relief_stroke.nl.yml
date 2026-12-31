@@ -68,6 +68,7 @@ nl:
       loop_shelter: "Maak een lus rond de schuilplaats, of tik op de grond voor een kleine van 4 × 3 m."
       narrow: "Te smal om te schuilen: maak je lus breder."
       large_shelter: "Dat is een loods! Maak je lus kleiner."
+      finger: "Je potlood tekent, je vinger verschuift het beeld."
     made:
       swale: "Wadi, %{length}"
       ditch: "Sloot, %{length}"

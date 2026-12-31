@@ -6,6 +6,7 @@ import type { FitLevel, PlantFit } from '../plantFit.ts'
 import { FLAT_PCT, climbOf, type Climb, type PathKind } from './climb.ts'
 import type { Catchment } from './drain.ts'
 import { roundly } from './figures.ts'
+import type { Close } from './near.ts'
 import type { PathShape } from './pathStroke.ts'
 import type { ShelterShape } from './shelterStroke.ts'
 import type { WaterKind, WaterShape } from './waterStroke.ts'
@@ -25,13 +26,13 @@ export type Note =
   /** Its two sides, what is dug and filled for it to stand level, how far it shades on 21 December at noon. */
   | { kind: 'shelter'; length: number; width: number; cutM3: number | null; fillM3: number | null; shadowM: number }
   /** `shade`: the crown that takes its light, from the year shown (`from` null) or from a later one. */
-  | { kind: 'plant'; level: FitLevel; about: string | null; shade?: { name: string | null; from: number | null } | null }
+  | { kind: 'plant'; level: FitLevel; about: string | null; /** The other reasons, when there are several. */ also?: string[]; shade?: { name: string | null; from: number | null } | null }
   | { kind: 'row'; count: number; lengthM: number; full: boolean } & Suits
   | { kind: 'patch'; count: number; areaM2: number } & Suits
   | { kind: 'hint'; hint: Hint }
 
 /** Why nothing came of a stroke. */
-export type Hint = 'tap' | 'flat' | 'short' | 'small' | 'large' | 'tap_path' | 'long' | 'loop_shelter' | 'narrow' | 'large_shelter'
+export type Hint = 'tap' | 'flat' | 'short' | 'small' | 'large' | 'tap_path' | 'long' | 'loop_shelter' | 'narrow' | 'large_shelter' | 'finger'
 
 export function waterNote(shape: WaterShape, catchment: Catchment | null): Extract<Note, { kind: WaterKind }> {
   const { lengthM, areaM2, holdsM3 } = shape.figures
@@ -67,7 +68,17 @@ const whole = (value: number) => (value < 10 ? Math.round(value * 10) / 10 : Mat
 const RANK: FitLevel[] = ['good', 'unknown', 'fair', 'poor']
 export const levelOf = (fit: PlantFit | null): FitLevel => fit?.level ?? 'unknown'
 /** What stands in the way, the worst first; null when nothing does. */
-export const aboutOf = (fit: PlantFit | null) => (fit?.notes.find((n) => n.tone === 'bad') ?? fit?.notes.find((n) => n.tone === 'warn'))?.key ?? null
+export const aboutOf = (fit: PlantFit | null) => wrongs(fit)[0] ?? null
+/** What stands in the way too: a wet soil does not hide the frost that settles on it. */
+export const alsoOf = (fit: PlantFit | null) => wrongs(fit).slice(1, 3)
+const wrongs = (fit: PlantFit | null): string[] => (['bad', 'warn'] as const).flatMap((tone) => fit?.notes.filter((n) => n.tone === tone).map((n) => n.key) ?? [])
+
+/** A spot is no better than what stands around it: too near a wall, a pond or another trunk, it is not « Bon endroit ». */
+export function among<T extends Note>(note: T, closes: readonly Pick<Close, 'tone'>[]): T {
+  if (note.kind !== 'plant') return note
+  const tone = closes.some((one) => one.tone === 'bad') ? 'poor' : closes.some((one) => one.tone === 'warn') ? 'fair' : null
+  return tone && RANK.indexOf(tone) > RANK.indexOf(note.level) ? { ...note, level: tone } : note
+}
 
 export function worst(fits: readonly (PlantFit | null)[]): Suits {
   const most = fits.reduce<PlantFit | null>((most, fit) => (RANK.indexOf(levelOf(fit)) > RANK.indexOf(levelOf(most)) ? fit : most), fits[0] ?? null)

@@ -6,6 +6,7 @@
 
 import type { MapFeature } from '@/types'
 import { inside } from '../shapeTool.ts'
+import { tankAcross } from '../tank.ts'
 import type { Spot } from './drain.ts'
 
 /** What an element is to its neighbours; what has no say is left out. */
@@ -31,7 +32,7 @@ export type Thing = {
 }
 
 /** `touch`: two storeys whose branches meet, no harm in it. `climbs`: a climber beside what holds it. */
-export type Rule = 'leaves' | 'crown' | 'tight' | 'touch' | 'climbs' | 'damp' | 'cable' | 'crosses_pond' | 'crosses_works' | 'crosses_building' | 'crosses_path' | 'overlaps' | 'in_pond' | 'in_building' | 'on_path' | 'stands_in_pond' | 'covers'
+export type Rule = 'leaves' | 'crown' | 'tight' | 'touch' | 'climbs' | 'damp' | 'roots' | 'cable' | 'crosses_pond' | 'crosses_works' | 'crosses_building' | 'crosses_path' | 'overlaps' | 'in_pond' | 'in_building' | 'on_path' | 'stands_in_pond' | 'covers'
 /** `metres`: between the two (0 where they meet); tone `far`: nothing wrong, only how far it is. `year`: when their crowns come to it. */
 export type Close = { rule: Rule | 'far'; tone: 'bad' | 'warn' | 'far'; metres: number; from: Spot; to: Spot; other: Thing; own: Thing; year?: number }
 
@@ -60,6 +61,9 @@ export function sortOf(layer: string, kind: string): Sort | null {
 const DAMP_M = 3
 /** A trench keeps this far (m) from a pipe or a cable, whose place on the map is never exact. */
 const CABLE_M = 1
+/** The roots of a tree this near (m) to a buried tank go to its wall. */
+const ROOTS_M = 2
+export const BURIED = 'buried_tank'
 /** A line that ends within this (m) of another arrives there: it does not cut it. */
 const ARRIVES_M = 1.2
 /** Past this (m), nothing is worth a word. */
@@ -93,8 +97,8 @@ export function thingsOf(
     const closed = feature.geometry.type.endsWith('Polygon')
     const width = number(props.width_m)
     return linesOf(feature).slice(0, feature.geometry.type === 'Polygon' ? 1 : 8).map((line) => ({
-      id, sort, kind, name: nameOf(feature), closed, line: closed ? opened(line) : line, box: boxOf(line),
-      half: closed ? 0 : line.length > 1 ? width / 2 : crown ? 0 : Math.max(width, number(props.length_m), number(props.diameter_m)) / 2,
+      id, sort, kind: kind === 'water_tank' && (props.tank_type ?? 'buried') === 'buried' ? BURIED : kind, name: nameOf(feature), closed, line: closed ? opened(line) : line, box: boxOf(line),
+      half: closed ? 0 : line.length > 1 ? width / 2 : crown ? 0 : kind === 'water_tank' ? tankAcross(props) / 2 : Math.max(width, number(props.length_m), number(props.diameter_m)) / 2,
       crown: crown ? crown.spread / 2 : 0, strata: crown?.strata ?? null, ...(crown?.spreadIn ? { crownIn: (year: number) => crown.spreadIn!(year) / 2 } : {}),
     }))
   })
@@ -192,6 +196,7 @@ function verdict(a: Thing, b: Thing, { metres, crosses }: Meeting): Verdict {
     if (other.sort === 'pond') return plant.strata === 'aquatic' ? null : crosses ? { rule: 'in_pond', tone: 'bad' } : plant.sort === 'tree' && metres < reach + 0.5 ? { rule: 'leaves', tone: metres < reach * 0.6 ? 'bad' : 'warn' } : null
     if (other.sort === 'building') return crosses ? (other.kind === 'greenhouse' ? null : { rule: 'in_building', tone: 'bad' }) : plant.strata !== 'vine' && plant.sort === 'tree' && metres < reach + 0.3 ? { rule: 'crown', tone: metres < reach * 0.5 ? 'bad' : 'warn' } : null
     if (other.sort === 'path') return crosses || metres <= 0.1 ? { rule: 'on_path', tone: 'warn' } : null
+    if (other.kind === BURIED) return plant.sort === 'tree' && metres < ROOTS_M && metres > 0 ? { rule: 'roots', tone: 'warn' } : null
     if (other.sort === 'cable') return plant.sort === 'tree' && metres < CABLE_M ? { rule: 'cable', tone: 'warn' } : null
     if (other.sort === 'tree' || other.sort === 'shrub') {
       const least = a.crown && b.crown ? crowding(a, b, a.crown, b.crown) : 0
@@ -242,7 +247,7 @@ export function near(moving: readonly Thing[], around: readonly Thing[], { most 
       const said = verdict(own, other, met)
       const friendly: ReturnType<typeof neighbourly> = !said && kindly && met.metres < (kind?.metres ?? Infinity) ? neighbourly(own, other, met) : null
       if (said) {
-        const year = said.rule === 'tight' ? yearWhen(own, other, from, until, (ra, rb) => met.metres < crowding(own, other, ra, rb))
+        const year = said.rule === 'tight' ? yearWhen(own, other, from, until, (ra, rb) => met.metres < ra + rb)
           : said.rule === 'crown' ? yearWhen(own, other, from, until, (ra, rb) => met.metres < Math.max(ra, rb)) : undefined
         found.push({ ...said, ...met, other, own, ...(year == null ? {} : { year }) })
       } else if (friendly) {

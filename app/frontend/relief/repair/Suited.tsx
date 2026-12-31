@@ -28,7 +28,7 @@ export type Species = { speciesId: number; varietyId: number | null; name: strin
 export type Own = Species & { needs: PlantNeeds; same: boolean }
 const nameKey = (one: Species) => keyOf({ species_id: one.speciesId, variety_id: one.varietyId })
 
-export function Suited({ mapId, repair, roles, there, own = [], onTake }: {
+export function Suited({ mapId, repair, roles, there, own = [], tallest = Infinity, onTake }: {
   mapId: number
   repair: RepairHand
   /** The layers asked for, the first ones first. */
@@ -36,6 +36,8 @@ export function Suited({ mapId, repair, roles, there, own = [], onTake }: {
   /** What already grows there. */
   there: readonly string[]
   own?: readonly Own[]
+  /** Nothing taller once grown (m) is offered: a tree has no room where a currant stood. By its name, it is still found. */
+  tallest?: number
   onTake: (species: Species) => void
 }) {
   const { offers, lost, again } = useOffers(mapId, true)
@@ -51,11 +53,11 @@ export function Suited({ mapId, repair, roles, there, own = [], onTake }: {
     const offered = wanted.flatMap((role) => (offers?.roles[role] ?? []).flatMap((offer) => {
       const level = offer.avoid ? 'poor' : repair.wouldSuit(paletteNeeds(offer.item))
       const { helps, home, item } = offer
-      if (level === 'poor' || !fresh(item)) return []
-      return [{ species: item as Species, same: true, level, offer: offer as Offer | null, about: capital([level === 'fair' && t('relief.planting.fit.fair').toLowerCase(), helps, home].filter(Boolean).join(' · ') || item.latinName) }]
+      if (level === 'poor' || offer.growth.heightM > tallest || !fresh(item)) return []
+      return [{ species: item as Species, same: true, level, offer: offer as Offer | null, about: capital([level !== 'unknown' && t(`relief.planting.fit.${level}`).toLowerCase(), helps, home].filter(Boolean).join(' · ') || item.latinName) }]
     }).sort((a, b) => Number(a.level === 'fair') - Number(b.level === 'fair')).slice(0, Math.ceil(SHOWN / wanted.length)))
     return [...first, ...offered, ...mine.filter(({ species }) => fresh(species))]
-  }, [offers, lost, own, asked, grown, repair])
+  }, [offers, lost, own, asked, grown, tallest, repair])
   const dot = (item: MetItem) => <span className="flex size-10 items-center justify-center"><span className={clsx('size-3 rounded-full', DOTS[repair.wouldSuit(paletteNeeds(item))])} aria-hidden /></span>
   return (
     <>

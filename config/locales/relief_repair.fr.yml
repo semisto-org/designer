@@ -181,18 +181,19 @@ fr:
       far: "%{name} : à %{distance}"
       leaves: "%{name}, à %{distance}. Dans quinze ans, les feuilles de l'arbre tomberont dans l'eau et l'envaseront."
       crown: "%{name}, à %{distance}. Dans quinze ans, les branches toucheront le mur."
-      tight: "%{name}, à %{distance}. Dans quinze ans, les deux couronnes se gêneront."
+      tight: "%{name}, à %{distance}, c'est serré : leurs branches se toucheront dans quinze ans."
       touch: "%{name}, à %{distance} : leurs branches se toucheront dans quinze ans."
       climbs: "%{name}, à %{distance} : de quoi grimper."
       # Two plants whose growth is known: the year of the plan they come to it.
       year:
-        tight: "%{name}, à %{distance} : ils se gêneront vers l'an %{year}."
+        tight: "%{name}, à %{distance}, c'est serré : leurs branches se toucheront vers l'an %{year}."
         crown: "%{name}, à %{distance} : les branches toucheront le mur vers l'an %{year}."
         touch: "%{name}, à %{distance} : leurs branches se toucheront vers l'an %{year}."
       now:
-        tight: "%{name}, à %{distance} : ils se gênent déjà."
+        tight: "%{name}, à %{distance}, c'est serré : leurs branches se touchent déjà."
         crown: "%{name}, à %{distance} : les branches touchent déjà le mur."
-        touch: "%{name}, à %{distance} : sous les mêmes branches."
+        touch: "%{name}, à %{distance} : leurs branches se touchent déjà."
+      roots: "%{name}, à %{distance} : ses racines iront chercher la cuve. Garde 2 m."
       damp: "%{name}, à %{distance}. Garde 3 m entre l'eau et un mur, pour ses fondations."
       cable: "%{name}, à %{distance} en sous-sol. Garde au moins 1 m : sa place exacte n'est jamais sûre."
       crosses_pond: "Passe dans l'eau : %{name}."

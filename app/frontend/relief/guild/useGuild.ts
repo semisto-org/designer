@@ -12,8 +12,9 @@ import { paletteNeeds } from '@/relief/paletteItem'
 import type { StrokeHand } from '@/relief/stroke/hand'
 import type { StrokeLand } from '@/relief/stroke/land'
 import type { PlantInk } from '@/relief/stroke/plantStroke'
+import { SUPPORTS } from '@/relief/underfoot'
 import type { MapFeature } from '@/types'
-import { fromRing, guildAround, REACH_M, rolesOf, type Guild, type Role } from './guild.ts'
+import { fromRing, guildAround, REACH_M, rolesOf, SUPPORT_M, type Guild, type Role } from './guild.ts'
 import { metOf, type Offer } from './met.ts'
 import { placeFor, type Place, type Support } from './places.ts'
 import { offersOf, type Offers } from './offers.ts'
@@ -21,8 +22,6 @@ import { offersOf, type Offers } from './offers.ts'
 type Spot = { x: number; y: number }
 export type Suggestion = { offer: Offer; place: Place }
 
-/** What a climber goes up (ClimbingSupport::KINDS), trees apart: a young one would be smothered. */
-const HOLDS = new Set(['climber_support', 'building', 'shed', 'shelter', 'greenhouse', 'wall', 'fence'])
 /** So many species of a layer are tried around it, so many are offered. */
 const TRIED = 7
 const SHOWN = 3
@@ -34,10 +33,10 @@ export const feeds = (mapId: number) => (speciesId: number): boolean => (current
 
 export function readGuild(mapId: number, land: Pick<StrokeLand, 'meta'>, data: GrowingPlantsData, at: Spot, today: number): Guild | null {
   const { meta } = land
-  const close = (p: Spot) => Math.hypot(p.x - at.x, p.y - at.y) <= REACH_M
+  const close = (p: Spot, strata: string) => Math.hypot(p.x - at.x, p.y - at.y) <= (strata === 'vine' ? SUPPORT_M : REACH_M)
   // Only what is around: the rest of a large garden has no say here.
   const around: GrowingPlantsData = {
-    ...data, hedges: [], plants: data.plants.filter((one) => close(toGrid(meta, [one.lng, one.lat]))),
+    ...data, hedges: [], plants: data.plants.filter((one) => close(toGrid(meta, [one.lng, one.lat]), one.strata)),
     patches: data.patches.filter((one) => fromRing(at, one.ring.map((p) => toGrid(meta, p))) <= REACH_M).map((patch) => ({ ...patch, lines: patch.lines.map((line) => ({ ...line, shown: 0 })) })),
   }
   return guildAround(at, meta, around, scenePlants(meta, around), feeds(mapId), today)
@@ -111,7 +110,7 @@ export function usePlaceOf(mapId: number, hand: StrokeHand, guild: Guild | null,
 
 export function supportsOf(hand: Pick<StrokeHand, 'land'>, nameOf: (feature: MapFeature) => string): Support[] {
   const { meta } = hand.land
-  return hand.land.features().filter(({ properties: { kind, status } }) => HOLDS.has(kind) && status === 'active').flatMap((feature) => {
+  return hand.land.features().filter(({ properties: { kind, status } }) => SUPPORTS.has(kind) && status === 'active').flatMap((feature) => {
     const closed = feature.geometry.type.endsWith('Polygon')
     return linesOf(feature.geometry, (p) => toGrid(meta, p)).slice(0, closed ? 1 : 8).flatMap((line) => (line.length < 2 ? [] : [{ id: feature.properties.id, name: nameOf(feature), closed, line: closed ? line.slice(0, -1) : line }]))
   })

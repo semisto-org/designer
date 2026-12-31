@@ -6,7 +6,7 @@
 import type { FitNote, PlantFit, PlantNeeds } from '../plantFit.ts'
 
 const LIGHT = new Set(['sun', 'shade_ok', 'sun_for_shade', 'shade_for_sun'])
-const SOIL = new Set(['soil_match', 'soil_wetter', 'soil_drier'])
+const SOIL = new Set(['soil_match', 'soil_wetter', 'soil_drier', 'ditch_ok'])
 
 export function trulySuits(needs: PlantNeeds, fit: PlantFit): PlantFit {
   if (fit.level !== 'good') return fit

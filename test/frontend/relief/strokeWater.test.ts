@@ -160,3 +160,13 @@ test('the water at a point is what passes within two metres, whatever the zoom a
   assert.ok(Math.max(...lane) > Math.min(...lane) * 5, `one lane at a time, it was the luck of the metre: ${lane}`)
   assert.equal(POINT_GATE_M, 2)
 })
+
+test('anywhere in a cell, a point drains the same land: nine cells on a metre grid, as get_catchment takes', () => {
+  const [cols, rows] = [80, 80]
+  const heights = Float32Array.from({ length: cols * rows }, (_, i) => 200 + (rows - Math.floor(i / cols)) * 0.1 + Math.sin((i % cols) * 2.1) * 0.03 + Math.sin(Math.floor(i / cols) * 1.3) * 0.04)
+  const field = built(heights, cols, rows)
+  const areas = [[0, 0], [0.45, 0], [-0.45, 0.4], [0.3, -0.45], [-0.1, 0.2]].map(([x, y]) => field.passing({ x: 40 + x, y: 50 + y }).areaM2)
+  assert.equal(new Set(areas).size, 1, `${areas}`)
+  const flat = built(new Float32Array(cols * rows).fill(200), cols, rows)
+  assert.equal(flat.passing({ x: 40, y: 40 }).areaM2 >= 9, true)
+})

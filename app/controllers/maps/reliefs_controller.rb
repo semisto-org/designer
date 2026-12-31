@@ -25,6 +25,7 @@ module Maps
         variants: variants.map(&:as_json),
         growingPlants: Relief::GrowingPlants.across(@map, variants.sort_by { _1.retained ? 0 : 1 }, drafts: @map.editable_by?(Current.user)),
         timezone: @map.region.setting(:relief, :timezone) || Time.zone.tzinfo.name,
+        hardinessZone: @map.hardiness_zone,
         location: location,
         landcoverClasses: @map.region.setting(:relief, :landcover_classes) || {},
         soilModel: soil_model,

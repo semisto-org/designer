@@ -53,6 +53,9 @@ import { STRATA_COLORS } from '@/map/plants/strataColors'
 import {
   formatClock, formatDepth, formatHours, formatMinutes, formatNumber, formatSurface,
 } from '@/relief/format'
+import { fitWords, tellNoon } from '@/relief/fitWords'
+import { juneNoonClock } from '@/relief/plantFit'
+import { sunPosition } from '@/relief/sun'
 import type { OverlayFeature, OverlayOptions } from '@/relief/overlay'
 import { aerialStore } from '@/drone/store'
 import type { DroneStatus } from '@/relief/droneGround'
@@ -127,6 +130,8 @@ type Props = {
   variants: MapVariant[]
   growingPlants: GrowingPlantsData
   timezone: string
+  /** The USDA hardiness zone of the place. */
+  hardinessZone?: number | null
   location: [number, number] | null
   landcoverClasses: Record<string, LandcoverClassData>
   soilModel: SoilModel
@@ -291,13 +296,13 @@ function isCompact() {
 }
 
 /** `ground`: the land one started on (relief/start), its first relief until the fine one comes. */
-function ReliefViewer({ map, terrain, overview, features, variants, growingPlants, timezone, location, landcoverClasses, soilModel, buildingsUrl, roadsUrl, mapEntitlements, canEdit, people = {}, draftedBy = {}, strokeHand, aerialViews, start, ground }: Props & { terrain: TerrainGridData; ground?: Ground }) {
+function ReliefViewer({ map, terrain, overview, features, variants, growingPlants, timezone, hardinessZone, location, landcoverClasses, soilModel, buildingsUrl, roadsUrl, mapEntitlements, canEdit, people = {}, draftedBy = {}, strokeHand, aerialViews, start, ground }: Props & { terrain: TerrainGridData; ground?: Ground }) {
   const provisional = ground?.provisional ?? null
   const container = useRef<HTMLDivElement>(null)
   const controller = useRef<ReliefController | null>(null)
   const [loading, setLoading] = useState<LoadingStep | 'failed' | 'webgl'>('download')
   const [ready, setReady] = useState(false)
-  const [panelOpen, setPanelOpen] = useState(() => !isCompact())
+  const [panelOpen, setPanelOpen] = useState(() => !isCompact() && !handChosen({ strokeHand, canEdit }))
   const [tab, setTab] = useState<PanelTab>('view')
   const [view, setView] = useState<ViewState | null>(null)
   const [rain, setRainState] = useState<RainSettings>({ intensity: 30, duration: 60, soilState: 'normal', speed: 4, dig: true })
@@ -760,7 +765,7 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
 
   /** « À vérifier sur place »: a task of the project, tied to the plant, says what to look at and when. */
   async function addCheck(last: LastPlanted) {
-    const notes = last.fit.notes.filter((n) => n.tone !== 'good').map((n) => t(`relief.planting.fit.${n.key}`).toLowerCase()).join(', ')
+    const notes = last.fit.notes.filter((n) => n.tone !== 'good').map((n) => fitWords(n.key).toLowerCase()).join(', ')
     const added = await addTask({
       title: t('relief.planting.check.task_title', { name: last.name }),
       notes: t('relief.planting.check.task_notes', { notes, checks: checksText(last.fit.checks) }),
@@ -829,6 +834,7 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
     let shown = !before
     const later: Array<() => void> = []
     const say = <T,>(tell: (value: T) => void) => (value: T) => { if (shown) tell(value); else later.push(() => tell(value)) }
+    if (location) tellNoon(juneNoonClock(location[1], location[0], timezone, sunPosition))
     const instance: ReliefController = new ReliefController({
       container: sheet ?? container.current,
       terrain,
@@ -837,7 +843,7 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
       landcoverClasses,
       soil: soilModel,
       location,
-      timezone,
+      timezone, hardinessZone,
       layerColors: LAYER_COLORS,
       buildingsUrl: provisional ? provisional.buildingsUrl : buildingsUrl,
       roadsUrl: provisional ? null : roadsUrl,

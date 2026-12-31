@@ -13,14 +13,15 @@ import { RowButton } from '@/components/ui/RowButton'
 import { t } from '@/lib/i18n'
 import { localeTag } from '@/lib/locale'
 import { useMediaQuery } from '@/lib/useMediaQuery'
+import { noonHour } from '@/relief/fitWords'
 import { formatNumber } from '@/relief/format'
 import type { StrokeHand } from '@/relief/stroke/hand'
 import type { PlantInk } from '@/relief/stroke/plantStroke'
 import { fine } from '@/relief/stroke/words'
 import type { MapFeature } from '@/types'
-import { ROLES, type Guild, type Named, type Role } from './guild.ts'
+import { ROLES, SUPPORT_M, type Guild, type Named, type Role } from './guild.ts'
 import type { MetItem, Offer } from './met.ts'
-import { canClimb, mainOf, type Place } from './places.ts'
+import { canClimb, mainOf, supportFar, type Place } from './places.ts'
 import { Section, SoilStrip } from './Section'
 import { supportsOf, useOffers, usePlaceOf, useSuggestions, type Suggestion } from './useGuild'
 
@@ -30,6 +31,8 @@ const keyOf = ({ speciesId, varietyId }: Pick<MetItem, 'speciesId' | 'varietyId'
 const FOLDED = 'relief.guild.folded'
 /** More of the soil than this without leaves over it fifteen years on: it asks for more of a carpet. */
 const MOSTLY_BARE = 0.5
+/** A pointer that stays this long (ms) on a proposal looks at it. */
+const DWELL_MS = 350
 
 export function GuildCard({ mapId, hand, guild, ink, year, today, quiet, small, holding, nameOf, onTake, onSearch, onMoveAll: carry, onSee }: {
   mapId: number
@@ -50,7 +53,7 @@ export function GuildCard({ mapId, hand, guild, ink, year, today, quiet, small, 
   onSearch: (words: string) => void
   onMoveAll: () => void
   /** A place to look at: the eye goes there when something hides it, or would once this card is back. */
-  onSee: (place: Place, behind: DOMRect | null) => void
+  onSee: (place: Place, behind: DOMRect | null, gently?: boolean) => void
 }) {
   const [kept, setFolded] = useState(() => small || stored(FOLDED) === 'yes')
   // Something is in hand: its own ring and card come first, this one waits to be asked.
@@ -65,7 +68,10 @@ export function GuildCard({ mapId, hand, guild, ink, year, today, quiet, small, 
   const shown = Math.min(30, Math.max(0, Math.round(year)))
   // A tree is judged fifteen years on, as under the hand: its place does not move when the ink lends that year.
   const judged = Math.max(shown, Math.min(30, today + 15))
-  const climbable = useMemo(() => canClimb(guild, supportsOf(hand, nameOf)), [guild, hand, nameOf])
+  const [climbable, support] = useMemo(() => {
+    const supports = supportsOf(hand, nameOf)
+    return [canClimb(guild, supports), supportFar(guild, supports)] as const
+  }, [guild, hand, nameOf])
   // First what is missing and can be planted now, then the soil that would stay bare.
   const next = guild.missing.find((one) => one !== 'climber' || climbable) ?? (guild.soil.bare[judged] > MOSTLY_BARE ? 'ground' : null) ?? guild.missing[0] ?? null
   const role = picked ?? next
@@ -84,8 +90,18 @@ export function GuildCard({ mapId, hand, guild, ink, year, today, quiet, small, 
   useEffect(() => () => hand.offer(null), [hand])
   // The plant just taken: its place comes into sight, once.
   const box = useRef<DOMRect | null>(null)
+  // Where this card is when it is whole: it comes back there once planted.
+  useEffect(() => { if (card.current) box.current = card.current.getBoundingClientRect() })
   const taken = inHand && own && !folded ? ink.key : null
   useEffect(() => { if (taken && own) onSee(own, box.current) }, [taken]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // One looks at a proposal: its place comes from under this card, if it lies there.
+  const looked = over?.place
+  useEffect(() => {
+    if (!looked) return
+    const timer = window.setTimeout(() => onSee(looked, box.current, true), DWELL_MS)
+    return () => window.clearTimeout(timer)
+  }, [looked]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const soil = useMemo(() => {
     const now = t('relief_guild.card.soil', { share: percent(guild.soil.bare[shown]) })
@@ -93,6 +109,10 @@ export function GuildCard({ mapId, hand, guild, ink, year, today, quiet, small, 
     const then = closes == null ? t('relief_guild.card.stays') : closes <= shown ? t('relief_guild.card.closed') : t('relief_guild.card.closes', { year: closes })
     return { now, then, label: t('relief_guild.card.strip', { from: today, year: shown, soil: now, closes: then }) }
   }, [guild, shown, today])
+
+  // The trees grow and the share stays: why, in one line.
+  const later = guild.soil.bare.slice(Math.min(shown, 5))
+  const still = guild.soil.closes == null && !!guild.layers.tree && Math.max(...later) - Math.min(...later) < 0.05
 
   // In hand, the guild needs the land under it: its page folds.
   const onMoveAll = () => { setOpened(false); carry() }
@@ -121,21 +141,22 @@ export function GuildCard({ mapId, hand, guild, ink, year, today, quiet, small, 
       ref={card} aria-label={t('relief_guild.card.label')} data-keeps-clear=""
       className={clsx('field-page before:hidden! stroke-ink relative mb-2 w-80 max-w-[calc(100vw-var(--scene-left)-1.5rem)] rounded-2xl p-2 shadow-[0_6px_20px_rgb(26_26_26/0.2)] ring-1 ring-loam-200 transition-opacity', quiet ? 'pointer-events-none opacity-30' : 'pointer-events-auto')}
     >
-      <IconButton label={t('relief_guild.card.fold')} onClick={() => fold(true)} className="absolute! left-0 top-0 z-1 size-11!"><Minus /></IconButton>
+      <IconButton label={t('relief_guild.card.fold')} onClick={() => fold(true)} className="absolute! left-0 top-0 z-1 size-[44px]!"><Minus /></IconButton>
       <Section guild={guild} year={shown} active={role} onPick={setPicked} describe={describe} />
       <div className="px-1.5 pt-0.5">
         <SoilStrip bare={guild.soil.bare} from={Math.min(29, today)} year={shown} label={soil.label} />
         <p className="truncate text-sm leading-5 text-loam-800" aria-hidden><span className="font-semibold text-loam-900">{soil.now}</span> · {soil.then}</p>
+        {still && <p className="text-sm leading-snug text-loam-700">{t('relief_guild.card.only_low')}</p>}
       </div>
       {role ? (
         <>
           <div className="mt-1 flex items-center border-t border-loam-200 pl-1.5">
             <p className="min-w-0 flex-1 py-1 font-serif text-lg font-semibold leading-tight text-loam-900">{t(layer ? `relief_guild.more_of.${role}` : `relief_guild.missing.${role}`)}</p>
-            {guild.ids.length > 1 && <IconButton label={t('relief_guild.card.move_all')} onClick={onMoveAll} className="size-11!"><Move /></IconButton>}
-            <IconButton label={t('relief_guild.card.other')} onClick={() => onSearch(t(`relief_guild.roles.${role}`))} className="size-11!"><Search /></IconButton>
+            {guild.ids.length > 1 && <IconButton label={t('relief_guild.card.move_all')} onClick={onMoveAll} className="size-[44px]!"><Move /></IconButton>}
+            <IconButton label={t('relief_guild.card.other')} onClick={() => onSearch(t(`relief_guild.roles.${role}`))} className="size-[44px]!"><Search /></IconButton>
           </div>
           {layer && <p className="px-1.5 pb-1 text-sm leading-snug text-loam-800">{describe(role)} {t(role === 'climber' ? 'relief_guild.card.full_height' : 'relief_guild.card.full', { year: layer.full })}</p>}
-          <Offered role={role} suggestions={suggestions} known={offers?.roles[role] ?? null} lost={lost} onAgain={again} onTake={(item) => { box.current = card.current?.getBoundingClientRect() ?? null; onTake(item) }} onPoint={setPointed} />
+          <Offered role={role} suggestions={suggestions} known={offers?.roles[role] ?? null} far={role === 'climber' ? support : null} lost={lost} onAgain={again} onTake={onTake} onPoint={setPointed} />
         </>
       ) : <Whole hand={hand} guild={guild} onMoveAll={onMoveAll} />}
     </section>
@@ -143,8 +164,10 @@ export function GuildCard({ mapId, hand, guild, ink, year, today, quiet, small, 
 }
 
 /** Two or three species for the layer, each with its reason and its place. */
-function Offered({ role, suggestions, known, lost, onAgain, onTake, onPoint }: {
+function Offered({ role, suggestions, known, far, lost, onAgain, onTake, onPoint }: {
   role: Role; suggestions: Suggestion[] | null; known: readonly Offer[] | null; lost: boolean
+  /** The nearest support, for a climber. */
+  far: { name: string; far: number } | null
   onAgain: () => void; onTake: (item: MetItem) => void; onPoint: (key: string | null) => void
 }) {
   const tall = useMediaQuery('(min-height: 1000px)')
@@ -156,7 +179,7 @@ function Offered({ role, suggestions, known, lost, onAgain, onTake, onPoint }: {
     )
   }
   if (!suggestions || !known) return <p role="status" className="px-1.5 py-2 text-sm text-loam-700">{t('relief_guild.card.reading')}</p>
-  if (!suggestions.length) return <p className="px-1.5 py-1.5 text-sm leading-snug text-loam-800">{t(!known.length ? 'relief_guild.card.none' : role === 'climber' ? 'relief_guild.card.no_support' : 'relief_guild.card.no_spot')}</p>
+  if (!suggestions.length) return <p className="px-1.5 py-1.5 text-sm leading-snug text-loam-800">{t(!known.length ? 'relief_guild.card.none' : role === 'climber' && !far ? 'relief_guild.card.no_support' : role === 'climber' && far!.far > SUPPORT_M ? 'relief_guild.card.far_support' : 'relief_guild.card.no_spot', far ? { name: far.name, distance: fine(far.far) } : {})}</p>
   // What they all do is said once, over them.
   const helps = new Set(suggestions.map(({ offer }) => offer.helps))
   const shared = helps.size === 1 ? suggestions[0].offer.helps : null
@@ -167,7 +190,7 @@ function Offered({ role, suggestions, known, lost, onAgain, onTake, onPoint }: {
         {(tall ? suggestions : suggestions.slice(0, 2)).map(({ offer, place }) => (
           <li key={keyOf(offer.item)}>
             <RowButton
-              className="min-h-11 items-start! px-1.5 py-1" onClick={() => onTake(offer.item)}
+              className="min-h-[44px] items-start! px-1.5 py-1" onClick={() => onTake(offer.item)}
               onPointerEnter={() => onPoint(keyOf(offer.item))} onFocus={() => onPoint(keyOf(offer.item))} onBlur={() => onPoint(null)}
             >
               <span className={clsx('mt-1.5 size-3 shrink-0 rounded-full', DOTS[place.level])} aria-hidden />
@@ -187,7 +210,7 @@ function Offered({ role, suggestions, known, lost, onAgain, onTake, onPoint }: {
 /** « Au soleil, côté sud · indigène, chez elle dans le pays ». */
 function reasonOf({ offer, place }: Suggestion, helps: boolean): string {
   const side = place.side && t(`relief_guild.side.${place.side}`)
-  const where = offer.role === 'climber' && place.of && side ? t('relief_guild.against', { name: place.of, side }) : [place.light && t(`relief_guild.light.${place.light}`), side].filter(Boolean).join(', ')
+  const where = offer.role === 'climber' && place.of && side ? t(place.away ? 'relief_guild.against_far' : 'relief_guild.against', { name: place.of, side, ...(place.away ? { distance: fine(place.away) } : {}) }) : [place.light && t(`relief_guild.light.${place.light}`), side].filter(Boolean).join(', ')
   return [helps && offer.helps, where, offer.home].filter(Boolean).join(' · ')
 }
 
@@ -215,8 +238,8 @@ function Whole({ hand, guild, onMoveAll }: { hand: StrokeHand; guild: Guild; onM
   return (
     <div className="mt-1.5 border-t border-loam-200 px-1.5 pb-1 pt-1.5">
       <p className="font-serif text-lg font-semibold leading-tight text-loam-900">{t('relief_guild.card.whole')}</p>
-      <p className="mt-1.5 border-l-2 border-leaf-500 pl-2 text-sm leading-snug text-leaf-800">{near ? t('relief_guild.card.go_see', { name: near }) : t('relief_guild.card.go_dig')}</p>
-      <Button size="sm" variant="ghost" className="-mx-2 mt-1 min-h-11" onClick={onMoveAll}><Move className="size-4" aria-hidden />{t('relief_guild.card.move_all')}</Button>
+      <p className="mt-1.5 border-l-2 border-leaf-500 pl-2 text-sm leading-snug text-leaf-800">{near ? t('relief_guild.card.go_see', { name: near, time: noonHour() }) : t('relief_guild.card.go_dig')}</p>
+      <Button size="sm" variant="ghost" className="-mx-2 mt-1 min-h-[44px]" onClick={onMoveAll}><Move className="size-4" aria-hidden />{t('relief_guild.card.move_all')}</Button>
     </div>
   )
 }

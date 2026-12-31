@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import type { Guild, Member } from '../../../app/frontend/relief/guild/guild.ts'
-import { canClimb, heldBy, movedAsOne, placeFor, sideOf, type Ground } from '../../../app/frontend/relief/guild/places.ts'
+import { canClimb, supportFar, heldBy, movedAsOne, placeFor, sideOf, type Ground } from '../../../app/frontend/relief/guild/places.ts'
 import type { PlantFit, PlantNeeds } from '../../../app/frontend/relief/plantFit.ts'
 
 const SUN: PlantNeeds = { exposures: ['sun'], soilMoisture: [], strata: 'shrub' }
@@ -61,7 +61,15 @@ test('a climber is offered against a wall, on its outside, never without one', (
   assert.equal(round.side, 's')
   // The card asks for a climber only where one could hold on.
   assert.ok(canClimb(guildOf([apple]), [shed]))
-  assert.ok(!canClimb(guildOf([apple]), [{ ...shed, line: shed.line.map(({ x, y }) => ({ x: x + 12, y })) }]))
+  // A shed 19.5 m away is named with its distance, and offered; one at 45 m only named.
+  const moved = (by: number) => ({ ...shed, line: shed.line.map(({ x, y }) => ({ x: x + by, y })) })
+  const farther = placeFor('climber', 3, needs, guildOf([apple]), { fit: () => good, supports: [moved(13.5)] })!
+  assert.deepEqual([farther.of, Math.round(farther.away!)], ['Abri', 19])
+  assert.equal(farther.wall!.length, 2)
+  assert.ok(!canClimb(guildOf([apple]), [moved(39)]))
+  assert.equal(placeFor('climber', 3, needs, guildOf([apple]), { fit: () => good, supports: [moved(39)] }), null)
+  const named = supportFar(guildOf([apple]), [moved(39), moved(50)])!
+  assert.deepEqual([named.name, Math.round(named.far)], ['Abri', 45])
   // One already climbs there: not a second one in the same hole.
   const kiwi = member(['climber'], 'vine', place.x, place.y, 1.5, 'Kiwaï')
   assert.ok(apart(placeFor('climber', 3, needs, guildOf([apple, kiwi]), { fit: () => good, supports: [shed] })!, kiwi) >= 1.5)

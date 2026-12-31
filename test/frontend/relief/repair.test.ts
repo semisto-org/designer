@@ -146,7 +146,8 @@ test('the nearest neighbour is named with the year their crowns come to it, what
   const at = (id: number, x: number) => thingsOf([feature(id, 'plants', 'plant', { type: 'Point', coordinates: [x, 0] })], linesOf as never, guild, (f) => `#${f.properties.id}`)
   const said = (moving: Thing[], around: Thing[]) => near(moving, around, { kindly: true, until: 30 }).map((c) => [c.rule, c.other.id, c.year])
   // A shrub 60 cm from a tree stands in its branches: said, though they are of two storeys.
-  assert.deepEqual(said(at(11, 0.6), at(10, 0)), [['tight', 10, 3]])
+  // The year is that of the first touch, as for any two crowns.
+  assert.deepEqual(said(at(11, 0.6), at(10, 0)), [['tight', 10, 2]])
   // A little further, they are two layers: when they meet, and no warning.
   const [layer] = near(at(11, 2.4), at(10, 0), { kindly: true })
   assert.deepEqual([layer.rule, layer.tone, layer.year], ['touch', 'far', 5])
@@ -154,6 +155,15 @@ test('the nearest neighbour is named with the year their crowns come to it, what
   assert.deepEqual(said(at(12, 9), at(10, 0)), [])
   // A row is not told one by one.
   assert.deepEqual(near([...at(12, 0.6)], at(11, 0)), [])
+})
+
+test('a tree near a buried tank is told of its roots; a herb, or a tank that stands on the ground, is not', () => {
+  const tank = (props = {}) => thingsOf([feature(30, 'water', 'water_tank', { type: 'Point', coordinates: [0, 0] }, { capacity_l: 5000, ...props })], linesOf as never, crowns, () => 'Citerne')
+  const at = (id: number, x: number) => things(feature(id, 'plants', 'plant', { type: 'Point', coordinates: [x, 0] }))
+  assert.deepEqual(rules(at(10, 2.5), tank()), [['roots', 'warn', 1.6]])
+  assert.deepEqual(rules(at(12, 2.5), tank()), [])
+  assert.deepEqual(rules(at(10, 2.5), tank({ tank_type: 'above_ground' })), [])
+  assert.deepEqual(rules(at(10, 4), tank()), [])
 })
 
 test('a climber beside its wall has what it needs; a tree there is told of its branches', () => {

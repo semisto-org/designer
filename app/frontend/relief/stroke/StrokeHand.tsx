@@ -135,7 +135,7 @@ export default function StrokeHandLayer(props: Props) {
     const ground = controller.current?.strokeLand
     if (!ground || !surface.current || !paper.current) return
     const made: { hand?: StrokeHand } = {}
-    const keeper = keepLand(land, mapId, ground.meta, () => made.hand?.landed())
+    const keeper = keepLand(land, mapId, () => made.hand?.landed())
     const hand = made.hand = new StrokeHand({
       land: ground, surface: surface.current, paper: paper.current, calm: reducedMotion(),
       words: { december: t('relief_stroke.halo.december'), june: t('relief_stroke.halo.june'), noon: t('relief_stroke.halo.noon') },
@@ -291,7 +291,9 @@ function HandParts({ ref, hand, keeper, root, mapId, controller, surface, touch,
   const chosen = useRef(false)
   useEffect(() => {
     const c = controller.current
-    const found = selectedId != null ? c?.plantOfFeature(selectedId) : null
+    // The one plant the empty hand holds has them too, whenever it was planted.
+    const id = selectedId ?? (held.length === 1 && !ink && !moving ? held[0] : null)
+    const found = id != null ? c?.plantOfFeature(id) : null
     if (!found) {
       if (chosen.current) hand.show(null)
       chosen.current = false
@@ -303,12 +305,13 @@ function HandParts({ ref, hand, keeper, root, mapId, controller, surface, touch,
     hand.show(focus)
     // How it does there is known once the terrain is read.
     void c?.strokeLand?.read().then(() => hand.redraw())
-  }, [hand, controller, selectedId, growing])
-  const buddingName = budding && (selectedId != null ? plantNamed(selectedId)?.name : made?.ink.kind === 'plant' ? made.ink.name : ink?.kind === 'plant' ? ink.name : null)
+  }, [hand, controller, selectedId, growing, held, ink, moving])
+  const buddingName = budding && (selectedId != null ? plantNamed(selectedId)?.name : held.length === 1 && !ink ? plantNamed(held[0])?.name : made?.ink.kind === 'plant' ? made.ink.name : ink?.kind === 'plant' ? ink.name : null)
 
   // ---- The guild around what one last planted, or the plant one holds.
   const [around, setAround] = useState<Spot | null>(null)
-  useEffect(() => { if (made?.ink.kind === 'plant') setAround(middleOf(made.along)) }, [made?.id]) // eslint-disable-line react-hooks/exhaustive-deps
+  // A climber goes to its wall, maybe out of sight of the tree one was dressing: that one stays the guild one speaks of.
+  useEffect(() => { if (made?.ink.kind === 'plant') setAround((was) => (was && made.ink.kind === 'plant' && made.ink.plant.strata === 'vine' ? was : middleOf(made.along))) }, [made?.id]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const planted = hand.land.features().filter(({ properties: { id, layer, kind } }) => held.includes(id) && layer === 'plants' && !kind.startsWith('existing'))
     if (planted.length) setAround(middleOf(planted.flatMap(({ geometry }) => linesOf(geometry, (p) => toGrid(hand.land.meta, p))[0] ?? [])))

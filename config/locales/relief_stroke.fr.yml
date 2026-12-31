@@ -68,6 +68,7 @@ fr:
       loop_shelter: "Fais une boucle autour de l'abri, ou touche le sol pour un petit abri de 4 × 3 m."
       narrow: "Trop étroit pour s'y abriter : fais une boucle plus large."
       large_shelter: "C'est un hangar ! Fais une boucle plus petite."
+      finger: "Ton crayon dessine, ton doigt déplace la vue."
     made:
       swale: "Baissière, %{length}"
       ditch: "Fossé, %{length}"

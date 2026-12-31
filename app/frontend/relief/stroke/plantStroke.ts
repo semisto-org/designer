@@ -7,10 +7,9 @@ import { scatter } from '../growth.ts'
 import { toLngLat } from '../grid.ts'
 import type { PlantNeeds } from '../plantFit.ts'
 import type { Spot } from './drain.ts'
-import { waterFigures } from './figures.ts'
 import type { GroundSpot, StrokeLand } from './land.ts'
 import { closedLoop } from './loop.ts'
-import { DENSITY, lengthOf, PATCH_SHOWN, patchCount, ROW_LIMIT, rowSpots, softenedRing, SteadyLine } from './planting.ts'
+import { DENSITY, groundArea, lengthOf, PATCH_SHOWN, patchCount, ROW_LIMIT, rowSpots, softenedRing, SteadyLine } from './planting.ts'
 import { PAUSE_MS, Stroke, type PointerKind, type Px } from './recognise.ts'
 
 /** The species in hand: as it stands in the 3D once planted, what it needs, how far apart it is set. */
@@ -103,7 +102,7 @@ export class PlantStroke {
 export function patchShape(land: Pick<StrokeLand, 'meta'>, ink: { plant: Pick<ScenePlant, 'strata'> }, ring: Spot[]): PlantShape {
   const coordinates = ring.map((p) => toLngLat(land.meta, p))
   const geometry: Geometry = { type: 'Polygon', coordinates: [[...coordinates, coordinates[0]]] }
-  const areaM2 = waterFigures(geometry, {}).areaM2 ?? 0
+  const areaM2 = groundArea(coordinates)
   const count = patchCount(areaM2, DENSITY[ink.plant.strata])
   // Room for one: it goes in the middle.
   if (count < 2) {

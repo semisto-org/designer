@@ -4,10 +4,11 @@
 import { t } from '@/lib/i18n'
 import { formatNumber } from '@/relief/format'
 import { eighthOf } from '@/relief/heading'
+import { fitWords } from '@/relief/fitWords'
 import type { PlantFit } from '@/relief/plantFit'
 import type { Spot } from '@/relief/stroke/drain'
 import type { StrokeLand } from '@/relief/stroke/land'
-import { aboutOf } from '@/relief/stroke/notes'
+import { aboutOf, alsoOf } from '@/relief/stroke/notes'
 import { heightOf } from '@/relief/stroke/shelterStroke'
 import { fit as fitReasons, joined, fine as metres, surface, type Lines } from '@/relief/stroke/words'
 import type { Pose } from './pose'
@@ -54,10 +55,11 @@ export function movedLines(land: StrokeLand, from: Spot, { dx, dy }: Pose): Line
 /** How a plant does there in fifteen years: well or not, why, and its light. */
 export function fitLines(fit: PlantFit | { level: PlantFit['level']; about: string | null; partly: boolean }): Lines {
   const about = 'notes' in fit ? aboutOf(fit) : fit.about
+  const also = 'notes' in fit ? alsoOf(fit) : []
   const light = 'notes' in fit ? fit.notes.find((note) => note.key === 'sun' || note.key === 'shade_ok') : null
   return {
     // Nothing is promised of a spot or a plant one knows too little about.
     title: fit.level === 'unknown' ? '' : t(`relief.planting.fit.${fit.level}`),
-    more: [...fitReasons({ about, partly: 'partly' in fit && fit.partly }), ...(light && light.key !== about ? [t(`relief.planting.fit.${light.key}`)] : [])],
+    more: [...fitReasons({ about, partly: 'partly' in fit && fit.partly }), ...also.flatMap((one) => fitReasons({ about: one })), ...(light && light.key !== about ? [fitWords(light.key)] : [])],
   }
 }

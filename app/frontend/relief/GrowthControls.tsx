@@ -38,7 +38,7 @@ export function GrowthBar({ year, shown, playing, today, origin, onYear, onToggl
       <div className={clsx('pointer-events-none z-20 flex justify-center', className)}>
         <div className="pointer-events-auto flex items-center rounded-full bg-paper p-1 shadow-lg ring-1 ring-loam-200">
           <IconButton tone="solid" className="bg-leaf-600! hover:bg-leaf-700!" label={playing ? t('relief.page.growth.pause') : t('relief.page.growth.play')} onClick={onToggle}>{playing ? <Pause /> : <Sprout />}</IconButton>
-          <RowButton onClick={() => setUnfolded(true)} aria-expanded={false} aria-label={t('relief_panel.years.open')} className="min-h-11 items-center! gap-2! whitespace-nowrap pl-3! font-semibold tabular-nums text-loam-900">
+          <RowButton onClick={() => setUnfolded(true)} aria-expanded={false} aria-label={t('relief_panel.years.open')} className="min-h-[44px] items-center! gap-2! whitespace-nowrap pl-3! font-semibold tabular-nums text-loam-900">
             {t('relief_panel.plants.at', { year: label, season: t(`relief_panel.in_season.${season ?? 'summer'}`) })}
             <ChevronsUpDown className="h-4 w-4 text-loam-500" aria-hidden />
           </RowButton>
@@ -52,7 +52,7 @@ export function GrowthBar({ year, shown, playing, today, origin, onYear, onToggl
       <button
         type="button"
         onClick={onToggle}
-        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-leaf-600 text-white shadow-sm hover:bg-leaf-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-prune-600"
+        className="flex h-10 w-10 shrink-0 pointer-coarse:size-[44px] items-center justify-center rounded-full bg-leaf-600 text-white shadow-sm hover:bg-leaf-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-prune-600"
         aria-label={playing ? t('relief.page.growth.pause') : t('relief.page.growth.play')}
         title={playing ? t('relief.page.growth.pause') : t('relief.page.growth.play')}
       >
@@ -76,7 +76,7 @@ export function GrowthBar({ year, shown, playing, today, origin, onYear, onToggl
           onChange={(event) => onYear(Number(event.target.value))}
           aria-label={t('relief.page.growth.slider')}
           aria-valuetext={t('relief.page.growth.year', { year })}
-          className="h-2 w-full cursor-pointer accent-leaf-600"
+          className="h-2 w-full cursor-pointer accent-leaf-600 pointer-coarse:-my-[18px] pointer-coarse:h-[44px]"
         />
         <div className="relative mx-2 mt-0.5 h-5 text-sm text-loam-400" aria-hidden="true">
           {[0, 5, 10, 15, 20, 25, 30].map((tick) => (
@@ -98,7 +98,7 @@ export function GrowthBar({ year, shown, playing, today, origin, onYear, onToggl
         value={season}
         onChange={onSeason}
         label={t('relief.page.growth.season.label')}
-        className="w-full"
+        className="w-full pointer-coarse:[&_button]:min-h-[44px]"
         options={SEASONS.map((value) => ({ value, label: t(`relief.page.growth.season.${value}`) }))}
       />
     )}
