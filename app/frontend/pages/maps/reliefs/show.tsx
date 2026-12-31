@@ -95,6 +95,8 @@ import { LiveQueue } from '@/relief/liveQueue'
 import { Told } from '@/relief/told'
 import { ReliefPresence } from '@/relief/ReliefPresence'
 import { VariantRow } from '@/relief/VariantRow'
+import { Clash } from '@/relief/clash/Clash'
+import { ClashDesk } from '@/relief/clash/desk'
 import { IdeasNews } from '@/relief/ideas/IdeasNews'
 import { KnownIdeas } from '@/relief/ideas/known'
 import { keepViewForReload, readReloadView } from '@/lib/reloadView'
@@ -565,9 +567,18 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
     window.clearTimeout(crowd.current)
     crowd.current = window.setTimeout(() => showNews.current(), NEWS_CROWD_MS)
   }
+  // Someone changes the very field one is writing in: theirs waits, and the person chooses (relief/clash).
+  const [clash] = useState(() => new ClashDesk({
+    now: (id) => known.current.find((f) => f.properties.id === id),
+    save: (id, patch) => studio.current?.update(id, patch) ?? Promise.resolve(),
+    show: () => showNews.current(), tell: (message) => toast(message),
+  }))
   showNews.current = () => {
     if (!news.size || inHand()) return
-    const { changed, gone } = news.take(known.current)
+    const { changed: came, gone } = news.take(known.current)
+    const waiting = came.filter((f) => clash.waits(f))
+    if (waiting.length) news.changed(waiting)
+    const changed = came.filter((f) => !waiting.includes(f))
     if (gone.length) removeElements(gone)
     if (!changed.length) return
     // Someone started a variant: its name comes with its first element.
@@ -584,6 +595,7 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
     upsertFeatures: (list) => { news.changed(list); newsCame() },
     removeFeatures: (ids) => { news.gone(ids); newsCame() },
     notify: (message) => toast(message),
+    heard: (message, current) => clash.heard(message, current),
   })
   useEffect(() => {
     const timer = window.setInterval(() => showNews.current(), NEWS_BEAT_MS)
@@ -2178,7 +2190,9 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
         ? (!presenting || presentSettings) && !inScene && <PanelPhone {...shell} bars={!presenting} open={panelOpen && !sheetOpen} onAdd={canEdit && ready ? () => openAdd() : undefined} />
         : <PanelCard {...shell} hidden={(presenting && !presentSettings) || bookShown || twoIdeas} />}
 
+      {canEdit && <Clash desk={clash} openId={studioRequest?.step === 'sheet' ? studioRequest.id : null} elements={elements} />}
       {studioOn && (
+        <div className="contents" onFocusCapture={(event) => clash.enters(event.target)} onBlurCapture={() => clash.leaves()}>
         <Suspense fallback={null}>
           <ElementStudio
             ref={studio}
@@ -2213,6 +2227,7 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
             onStep={journal ? (direction) => hand.current?.step(direction) : undefined}
           />
         </Suspense>
+        </div>
       )}
       {(waterKind || waterResult) && (
         <WaterToolCard
