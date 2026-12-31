@@ -55,7 +55,7 @@ test('a group names the plant that suffers there', async () => {
     suits: () => (p, needs) => plantFit(needs, { sunJune: p.x < 50, wetness: null, frost: null }),
   })
   glass.hand.take([2, 3])
-  assert.deepEqual(glass.hand.get().lines?.more, ["Banc 3 : à l'ombre à midi solaire en juin (vers 13 h 40), alors qu'elle veut le soleil"])
+  assert.deepEqual(glass.hand.get().lines?.more, ["Banc 3 : à l'ombre à midi solaire en juin (vers 13\u00a0h\u00a040), alors qu'elle veut le soleil"])
   glass.dispose()
 })
 

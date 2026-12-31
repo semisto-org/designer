@@ -76,7 +76,7 @@ export function GrowthBar({ year, shown, playing, today, origin, onYear, onToggl
           onChange={(event) => onYear(Number(event.target.value))}
           aria-label={t('relief.page.growth.slider')}
           aria-valuetext={t('relief.page.growth.year', { year })}
-          className="h-2 w-full cursor-pointer accent-leaf-600 pointer-coarse:-my-[18px] pointer-coarse:h-[44px]"
+          className="h-2 w-full cursor-pointer accent-leaf-600 pointer-coarse:-my-[18px] pointer-coarse:block pointer-coarse:h-[44px]"
         />
         <div className="relative mx-2 mt-0.5 h-5 text-sm text-loam-400" aria-hidden="true">
           {[0, 5, 10, 15, 20, 25, 30].map((tick) => (

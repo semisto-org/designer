@@ -8,7 +8,7 @@ let noon: number | null = null
 /** The hour of the June noon on the land one looks at (minutes since midnight). */
 export function tellNoon(minutes: number) { noon = minutes }
 
-const time = () => ({ time: formatClock(noon ?? 13 * 60 + 40) })
+const time = () => ({ time: formatClock(noon ?? 13 * 60 + 40).replaceAll(' ', '\u00a0') })
 export const fitWords = (key: string): string => t(`relief.planting.fit.${key}`, time())
 export const checkWords = (key: string): string => t(`relief.planting.check.${key}`, time())
 /** The same hour, for what sends the person outside at noon. */

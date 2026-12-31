@@ -53,7 +53,8 @@ function Plants({ mapId, hand, features, repair, nameOf }: { mapId: number; hand
   const [now] = useState(() => hand.land.standing(features[0].properties.id)?.plant ?? null)
   const strata = now?.strata ?? null
   const tallest = !now || now.strata === 'canopy' || now.strata === 'sub_canopy' ? Infinity : Math.max(now.heightM * 1.6, now.heightM + 2)
-  const roles = useMemo(() => (strata ? rolesOf(strata, feeds(mapId)(Number(features[0].properties.species_id))) : []), [mapId, strata, features])
+  // A goumi feeds the soil; another shrub has room there too.
+  const roles = useMemo(() => (strata ? [...new Set([...rolesOf(strata, feeds(mapId)(Number(features[0].properties.species_id))), ...rolesOf(strata, false)])] : []), [mapId, strata, features])
   const there = useMemo(() => {
     const now = new Set(features.map(({ properties: { species_id: species, variety_id: variety } }) => keyOf({ species_id: Number(species), variety_id: variety == null ? null : Number(variety) })))
     return now.size === 1 ? [...now] : []

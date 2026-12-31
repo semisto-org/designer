@@ -122,8 +122,6 @@ export type HandHost = {
 /** A stroke, saved, dries this long (ms). */
 const DRY_MS = 420
 const HINT_MS = 3200
-/** A row of this many goes to the map in the gesture itself. */
-const FEW = 12
 /** What a step of the history changed is marked this long (ms). */
 const TRAIL_MS = 1600
 /** Narrower than this on the screen (px), a dug swale is hard to find. */
@@ -847,9 +845,14 @@ export class StrokeHand {
     const id = ++this.count
     const ink = this.ink ?? WATER_INK
     const closes = this.neighbours.closes(things, this.judged(), this.host.today())
-    const wet: Wet = { ...drawn, id, ids: [], seen: false, fading: null }
-    const made: Made = { id, at: drawn.at, along: sample(along, 60), closes, note: among(note, closes), ink, ids: [] }
+    // What hangs from it leaves the wall it climbs clear too.
+    const walls = closes.flatMap(({ rule, other }) => (rule === 'climbs' ? this.drawings.up(other.line) : []))
+    const at = walls.length ? this.sides([...along, ...walls]) : drawn.at
+    const wet: Wet = { ...drawn, at, id, ids: [], seen: false, fading: null }
+    const made: Made = { id, at, along: sample(along, 60), closes, note: among(note, closes), ink, ids: [] }
     this.wets.push(wet)
+    // Its tag first, then the map; where images are slow, the plant see-through after both.
+    this.movedAt = performance.now()
     this.say(null)
     this.emit({ made })
     // What is known is said at once; the 3D stands hundreds of plants right after, and would keep it waiting.
@@ -857,9 +860,7 @@ export class StrokeHand {
       wet.ids = this.host.send(work, { note, ink })
       if (this.state.made?.id === id) this.emit({ made: { ...made, ids: wet.ids } })
     }
-    // A plant or a short row is a small thing to stand: it goes to the map at once.
-    if (drawn.plants && drawn.plants.spots.length <= FEW) this.lay()
-    else afterPaint(() => this.lay())
+    afterPaint(() => this.lay())
   }
 
   /** What was just drawn goes to the map now: before the next gesture, « Annuler », or leaving. */
@@ -1015,7 +1016,10 @@ export class StrokeHand {
     if (this.showing || this.pins.size) this.paint(performance.now())
     // How long this image keeps the page: what was asked meanwhile waits behind it.
     const from = performance.now()
-    window.setTimeout(() => { this.imageMs += (Math.min(1000, performance.now() - from) - this.imageMs) * 0.5 }, 0)
+    window.setTimeout(() => {
+      const took = Math.min(1000, performance.now() - from)
+      this.imageMs += (took - this.imageMs) * (took > this.imageMs ? 0.6 : 0.08)
+    }, 0)
   }
 
   private get showing(): boolean {
@@ -1196,7 +1200,7 @@ export class StrokeHand {
       drawings.halo(paper, ink.plant, [hover.ground], year, { level: () => fit?.fit.level ?? 'unknown', words: this.host.words })
       if (fit) this.say(this.plantNote(ink, { kind: 'plants', spots: [hover.ground], positions: [], full: false }), plantThings(ink.plant, [hover.ground], this.judged()))
     } else if (!drawing && this.ink?.kind === 'plant') {
-      this.say(null)
+      this.quietly()
     }
   }
 
