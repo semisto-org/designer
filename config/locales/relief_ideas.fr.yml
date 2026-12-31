@@ -158,6 +158,7 @@ fr:
       stakes_task: "Planter des piquets à la place des grands arbres"
       keep: "Noter dans mes tâches"
       kept: "Noté dans tes tâches"
+      seen: "Déjà vu, et coché dans tes tâches"
     refused:
       gone: "Cette idée n'est plus là : elle a été jetée il y a plus de 30 jours, ou effacée depuis le plan."
       too_many: "Dix idées par lieu, c'est le maximum : jettes-en une pour reprendre celle-ci."

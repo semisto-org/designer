@@ -2,11 +2,11 @@ import { useState } from 'react'
 import { Check, Footprints } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { toast } from '@/components/ui/toast'
+import { api } from '@/lib/api'
 import { tf as t } from '@/lib/content'
-import { addTask } from '@/relief/addTask'
 import { formatNumber } from '@/relief/format'
 import type { Lesson } from './lesson.ts'
-import { landSaid, litres, placeSaid, sunSaid } from './say.ts'
+import { failedSaid, landSaid, litres, placeSaid, sunSaid } from './say.ts'
 
 type Names = readonly [string, string]
 
@@ -42,24 +42,28 @@ export function LessonNote({ lessons, names }: { lessons: readonly Lesson[]; nam
 
 /** What one goes and looks at on the land before choosing. */
 const OUTSIDE = { sun: 'shade', falls: 'water', higher: 'water', held: 'water', full: 'water', fewer: 'stakes' } as const
+/** What is already noted, by its question (Ideas::Outside): the server says so, whatever the tab or the language. */
+export type NotedOutside = Record<string, { taskId: number; done: boolean }>
 
 /** One thing to go and see outside before choosing, kept with the project's tasks. */
-export function OutsideNote({ mapId, lesson, names, about }: { mapId: number; lesson: Lesson | null; names: Names; about: { pond: number[] } }) {
-  const [kept, setKept] = useState<string | null>(null)
+export function OutsideNote({ mapId, lesson, names, about, noted, onNoted }: { mapId: number; lesson: Lesson | null; names: Names; about: { pond: number[] }; noted: NotedOutside | null; onNoted: (question: string, task: NotedOutside[string]) => void }) {
   const [busy, setBusy] = useState(false)
   if (!lesson || lesson.is === 'same') return null
   const what = OUTSIDE[lesson.is]
   const place = lesson.is === 'sun' ? placeSaid(lesson.place) : ''
   const says = t(`relief_ideas.outside.${what}`, { place })
-  const key = `${what} ${place} ${names.join(' ')}`
+  const question = lesson.is === 'sun' ? `shade:${lesson.place.key}` : what
+  const task = noted?.[question]
   async function keep(told: Exclude<Lesson, { is: 'same' }>) {
     setBusy(true)
     try {
       const ids = told.is === 'sun' ? [told.place.first?.id, told.place.second?.id] : what === 'water' ? about.pond : []
-      await addTask(mapId, { title: t(`relief_ideas.outside.${what}_task`, { place }), notes: `${says}\n\n${lessonSaid(told, names)}`, feature_ids: [...new Set(ids)].filter((id) => id != null && id > 0) as number[] })
-      setKept(key)
+      const said = await api<{ noted: NotedOutside[string] }>(`/maps/${mapId}/ideas/outside`, { method: 'POST', body: { outside: {
+        question, title: t(`relief_ideas.outside.${what}_task`, { place }), notes: `${says}\n\n${lessonSaid(told, names)}`, feature_ids: [...new Set(ids)].filter((id) => id != null && id > 0),
+      } } })
+      onNoted(question, said.noted)
     } catch (error) {
-      toast((error as Error).message || t('relief_ideas.failed'), { tone: 'error' })
+      toast(failedSaid(error), { tone: 'error' })
     } finally {
       setBusy(false)
     }
@@ -68,9 +72,9 @@ export function OutsideNote({ mapId, lesson, names, about }: { mapId: number; le
     <div>
       <p className="flex items-center gap-1.5 font-hand text-xl font-bold leading-6 text-leaf-700"><Footprints className="size-4.5 shrink-0" aria-hidden />{t('relief_ideas.outside.title')}</p>
       <p className="font-hand text-xl font-medium leading-6 text-loam-950">{says}</p>
-      {kept === key
-        ? <p role="status" className="mt-1.5 flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-leaf-700"><Check className="size-4" aria-hidden />{t('relief_ideas.outside.kept')}</p>
-        : <Button variant="secondary" className="mt-1.5 min-h-[44px]" disabled={busy} onClick={() => void keep(lesson)}>{t('relief_ideas.outside.keep')}</Button>}
+      {task
+        ? <p role="status" className="mt-1.5 flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-leaf-700"><Check className="size-4" aria-hidden />{t(task.done ? 'relief_ideas.outside.seen' : 'relief_ideas.outside.kept')}</p>
+        : <Button variant="secondary" className="mt-1.5 min-h-[44px]" disabled={busy || !noted} onClick={() => void keep(lesson)}>{t('relief_ideas.outside.keep')}</Button>}
     </div>
   )
 }

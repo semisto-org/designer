@@ -12,6 +12,8 @@ class Maps::IdeasControllerTest < ActionDispatch::IntegrationTest
 
   def admin!(user) = users(user).update!(admin: true)
 
+  def go_and_see(question, **more) = post(outside_map_ideas_path(@map), params: { outside: { question:, notes: "Après une grosse pluie.", **more } }, as: :json)
+
   def step(token: SecureRandom.uuid, **act) = post(map_ideas_path(@map), params: { step: { token:, **act } }, as: :json)
 
   test "for anyone but an admin it does not exist" do
@@ -39,6 +41,46 @@ class Maps::IdeasControllerTest < ActionDispatch::IntegrationTest
     admin!(:bob)
     sign_in_as users(:bob)
     step(do: "begin")
+    assert_response :not_found
+  end
+
+  test "something to go and see is noted once per question: another tab, a reload, the other language; by an editor only" do
+    admin!(:michael)
+    sign_in_as users(:michael)
+    get map_ideas_path(@map), as: :json
+    assert_empty response.parsed_body["outside"]
+
+    go_and_see("water", title: "Voir où passe l'eau", feature_ids: [ @tree.id, 0 ])
+    assert_response :created
+    task = @map.tasks.find(response.parsed_body.dig("noted", "taskId"))
+    assert_equal [ "Voir où passe l'eau", "field", [ @tree.id ] ], [ task.title, task.task_list.key, task.features.map(&:id) ]
+
+    go_and_see("water", title: "Kijken waar het water loopt")
+    assert_response :ok
+    assert_equal task.id, response.parsed_body.dig("noted", "taskId")
+    go_and_see("shade:zone:potager", title: "Regarder l'ombre à midi")
+    assert_response :created
+    assert_equal 2, @map.tasks.where("key LIKE 'ideas:%'").count
+
+    task.update!(completed_at: Time.current)
+    get map_ideas_path(@map), as: :json
+    assert_equal({ "water" => true, "shade:zone:potager" => false }, response.parsed_body["outside"].transform_values { _1["done"] })
+
+    # Deleted by a person, it can be noted again.
+    task.destroy!
+    go_and_see("water", title: "Voir où passe l'eau")
+    assert_response :created
+    go_and_see("the moon", title: "?")
+    assert_response :bad_request
+
+    @map.memberships.where(user: users(:alice)).destroy_all
+    @map.memberships.create!(user: users(:alice), role: "viewer")
+    admin!(:alice)
+    sign_in_as users(:alice)
+    assert_no_difference(-> { Task.count }) { go_and_see("stakes", title: "Planter des piquets") }
+    assert_response :forbidden
+    users(:alice).update!(admin: false)
+    go_and_see("stakes", title: "Planter des piquets")
     assert_response :not_found
   end
 

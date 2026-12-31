@@ -1,3 +1,4 @@
+import { usePage } from '@inertiajs/react'
 import { X } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Button } from '@/components/ui/Button'
@@ -6,14 +7,16 @@ import { confirmAction } from '@/components/ui/confirm'
 import { toast, type ToastAction } from '@/components/ui/toast'
 import { api } from '@/lib/api'
 import { tf as t } from '@/lib/content'
+import { useMapActivity } from '@/lib/mapActivity'
 import { showVariant, useShownVariant, useVariants } from '@/map/variants/store'
 import type { MapVariant } from '@/map/variants/variants'
 import type { IdeaStep } from '@/map/editor/ideaSteps'
 import type { OverlayFeature } from '@/relief/overlay'
 import { onImage } from '@/relief/renderLoop'
+import type { SharedProps } from '@/types'
 import { useBeside } from './beside.ts'
 import { carried } from './carry.ts'
-import { LessonNote, OutsideNote } from './Companion.tsx'
+import { LessonNote, OutsideNote, type NotedOutside } from './Companion.tsx'
 import type { Day, Year } from './figures.ts'
 import { YEARS } from './figures.ts'
 import { HalfName } from './HalfName.tsx'
@@ -60,8 +63,8 @@ type Props = IdeasProps & {
   /** « Annuler », on what is said of a step. */
   undo: (token: string) => ToastAction
 }
-/** What each idea asks to buy, and the first element each copy was made from. */
-type Known = { needs: Record<number, Needs>; origins: Record<number, number> }
+/** What each idea asks to buy, the first element each copy was made from, and what is noted to go and see. */
+type Known = { needs: Record<number, Needs>; origins: Record<number, number>; outside: NotedOutside }
 /** Without an answer, asked again after so long (ms). */
 const AGAIN_MS = 5000
 
@@ -165,6 +168,9 @@ export default function TwoIdeas(props: Props) {
   const others = useFigures(beyond?.id ?? null, beside, standing, beyond ? there : null, outlines(across(half)), year)
   const [known, setKnown] = useState<Known | null>(null)
   const needs = known?.needs ?? {}
+  // A task noted, ticked or deleted elsewhere: on another tab, by someone else, on the phone.
+  const [tasksMoved, setTasksMoved] = useState(0)
+  useMapActivity(map.id, 'tasks', usePage<SharedProps>().props.currentUser?.id, () => setTasksMoved((times) => times + 1))
   useEffect(() => {
     let timer = 0
     let over = false
@@ -177,7 +183,7 @@ export default function TwoIdeas(props: Props) {
     }
     timer = window.setTimeout(() => void ask(), known ? 400 : 0)
     return () => { over = true; window.clearTimeout(timer) }
-  }, [map.id, land, elements, variants]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [map.id, land, elements, variants, tasksMoved]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // ---- What differs, drawn on the land and said in words.
   const [clear, setClear] = useState(false)
@@ -314,7 +320,12 @@ export default function TwoIdeas(props: Props) {
         year={growth.target} onYear={growth.set} day={day} onDay={acts.noon} from={looking} onFrom={look} stand={stand?.from ?? null}
         open={open} onOpen={setOpen}
         lesson={<LessonNote lessons={learnt} names={names} />}
-        outside={<OutsideNote mapId={map.id} lesson={learnt[0] ?? null} names={names} about={{ pond: ponds.flat().map((pond) => Number((pond.properties as { id?: number } | null)?.id)) }} />}
+        outside={
+          <OutsideNote
+            mapId={map.id} lesson={learnt[0] ?? null} names={names} about={{ pond: ponds.flat().map((pond) => Number((pond.properties as { id?: number } | null)?.id)) }}
+            noted={known?.outside ?? null} onNoted={(question, task) => setKnown((now) => now && { ...now, outside: { ...now.outside, [question]: task } })}
+          />
+        }
       />
     </div>
   )

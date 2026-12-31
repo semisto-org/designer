@@ -1,9 +1,10 @@
 # Two ideas for one land, side by side in the 3D view (relief/ideas): GET
-# says what each idea asks to buy, and which elements are the same thing in
+# says what each idea asks to buy, which elements are the same thing in
 # several of them (`origins`: a copy, and the first it was made from: told
-# nowhere else); POST does one step to an idea itself (Ideas::Step).
-# `thrown`: those that can still be taken back. The ideas themselves are the
-# map's variants (MapVariant).
+# nowhere else) and what is already noted to go and see; POST does one step
+# to an idea itself (Ideas::Step). `thrown`: those that can still be taken
+# back; `outside`: one more thing to go and see (Ideas::Outside). The ideas
+# themselves are the map's variants (MapVariant).
 #
 # Part of the new way of drawing in 3D: for the admins who may try it. The
 # 2D map keeps its own way (Maps::VariantsController).
@@ -18,10 +19,10 @@ module Maps
 
     rescue_from(ActiveRecord::RecordInvalid) { |error| render json: { message: error.record.errors.full_messages.to_sentence }, status: :unprocessable_entity }
     rescue_from(Ideas::Step::Refused) { |error| render json: { message: error.message }, status: :unprocessable_entity }
-    rescue_from(Ideas::Step::Unreadable) { head :bad_request }
+    rescue_from(Ideas::Step::Unreadable, Ideas::Outside::Unreadable) { head :bad_request }
 
     def show
-      render json: { needs: @map.variants.to_h { |idea| [ idea.id, Ideas::Needs.new(@map, idea).as_json ] }, origins: }
+      render json: { needs: @map.variants.to_h { |idea| [ idea.id, Ideas::Needs.new(@map, idea).as_json ] }, origins:, outside: Ideas::Outside.of(@map) }
     end
 
     def thrown
@@ -36,6 +37,13 @@ module Maps
         features: result.features.map(&:as_geojson), removed: result.removed, idea: { id: result.idea, plan: result.plan, retained: result.retained },
         variants: @map.variants.reload.includes(:created_by).as_json, origins: origins(result.features.map(&:id))
       }, status: :created
+    end
+
+    # { outside: { question, title, notes, feature_ids } }
+    def outside
+      asked = params.require(:outside).permit(:question, :title, :notes, feature_ids: [])
+      noted = Ideas::Outside.note!(@map, by: Current.user, question: asked[:question].to_s, title: asked[:title], notes: asked[:notes], feature_ids: asked[:feature_ids] || [])
+      render json: { noted: }, status: noted.created ? :created : :ok
     end
 
     private

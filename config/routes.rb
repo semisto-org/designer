@@ -1080,6 +1080,7 @@ Rails.application.routes.draw do
     # Two of them side by side in the 3D view (relief/ideas).
     resource :ideas, only: %i[show create], controller: "maps/ideas", defaults: { format: :json } do
       get :thrown
+      post :outside
     end
   end
   # --- end variants ---

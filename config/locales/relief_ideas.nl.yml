@@ -158,6 +158,7 @@ nl:
       stakes_task: "Paaltjes zetten op de plek van de grote bomen"
       keep: "Bij mijn taken zetten"
       kept: "Staat bij je taken"
+      seen: "Al gezien, en afgevinkt bij je taken"
     refused:
       gone: "Dit idee is er niet meer: het is meer dan 30 dagen geleden weggegooid, of gewist vanaf het plan."
       too_many: "Tien ideeën per plek is het maximum: gooi er een weg om dit terug te halen."
