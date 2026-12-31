@@ -1,0 +1,35 @@
+nl:
+  relief_guild:
+    helps:
+      nitrogen: "voedt de grond met stikstof"
+      ground: "bedekt de grond en houdt hem fris"
+      ground_fruit: "bedekt de grond en geeft vruchten"
+      climber: "klimt zonder grond in te nemen"
+      climber_fruit: "vruchten zonder grond in te nemen"
+      shrub: "vult de laag op schouderhoogte"
+      shrub_fruit: "vruchten op plukhoogte"
+      tree: "vormt het dak van de tuin"
+      tree_fruit: "vruchten, en het dak van de tuin"
+      mulch: "ter plaatse gemaaid voedt ze de grond"
+      minerals: "haalt mineralen uit de diepte"
+      mellifere: "lokt bijen"
+      herb: "vult de lage laag"
+    home:
+      native: "inheems, thuis in dit land"
+      moisture:
+        wet: "thuis in je natte grond"
+        dry: "verdraagt je droge grond"
+      soil_type:
+        clay: "thuis in je kleigrond"
+        sandy: "thuis in je zandgrond"
+        loam: "thuis in je leemgrond"
+        stony: "thuis in je stenige grond"
+        chalky: "thuis in je kalkgrond"
+      ph:
+        acidic: "houdt van je zure grond"
+        neutral: "houdt van je neutrale grond"
+        alkaline: "verdraagt je kalkrijke grond"
+    avoid:
+      invasive: "woekert hier: niet planten"
+      hardiness: "overleeft je winters niet"
+      toxic: "giftig voor wie je wil beschermen"

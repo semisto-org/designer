@@ -1,0 +1,35 @@
+fr:
+  relief_guild:
+    helps:
+      nitrogen: "nourrit la terre en azote"
+      ground: "couvre la terre et la garde fraîche"
+      ground_fruit: "couvre la terre et donne des fruits"
+      climber: "grimpe sans prendre de sol"
+      climber_fruit: "des fruits sans prendre de sol"
+      shrub: "remplit l'étage à hauteur d'épaule"
+      shrub_fruit: "des fruits à hauteur de main"
+      tree: "fait le toit du jardin"
+      tree_fruit: "des fruits, et le toit du jardin"
+      mulch: "fauchée sur place, elle nourrit la terre"
+      minerals: "remonte les minéraux du fond"
+      mellifere: "fait venir les abeilles"
+      herb: "tient l'étage bas"
+    home:
+      native: "indigène, chez elle dans le pays"
+      moisture:
+        wet: "à l'aise dans ta terre mouillée"
+        dry: "supporte ta terre sèche"
+      soil_type:
+        clay: "à l'aise dans ta terre argileuse"
+        sandy: "à l'aise dans ta terre sableuse"
+        loam: "à l'aise dans ta terre limoneuse"
+        stony: "à l'aise dans ta terre caillouteuse"
+        chalky: "à l'aise dans ta terre calcaire"
+      ph:
+        acidic: "aime ta terre acide"
+        neutral: "aime ta terre neutre"
+        alkaline: "supporte ta terre calcaire"
+    avoid:
+      invasive: "envahissante ici : à ne pas planter"
+      hardiness: "ne passe pas tes hivers"
+      toxic: "toxique pour ceux que tu veux protéger"
