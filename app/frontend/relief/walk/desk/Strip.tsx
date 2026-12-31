@@ -105,10 +105,14 @@ export function Strip({ mapId, desk, shown, onShown, canCompare, aside, making, 
                 }}
                 onPointerUp={(event) => {
                   const held = start.current
-                  if (held?.by) move(stop, held.from, landingOf(held.from, event.clientX - held.x))
+                  setCarried(null)
+                  if (!held?.by) return
+                  move(stop, held.from, landingOf(held.from, event.clientX - held.x))
+                  // A mouse still clicks where it lets go, a finger that slid does not: the click is waited for, not counted on.
+                  window.setTimeout(() => { if (start.current === held) start.current = null }, 60)
                 }}
                 onPointerCancel={() => { start.current = null; setCarried(null) }}
-                onClick={() => { const drawn = start.current?.by; start.current = null; setCarried(null); if (drawn) return; setLinks(false); onGo(stop) }}
+                onClick={() => { const drawn = start.current?.by; start.current = null; if (drawn) return; setLinks(false); onGo(stop) }}
                 onKeyDown={(event) => { if (event.altKey && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) { event.preventDefault(); move(stop, i, i + (event.key === 'ArrowLeft' ? -1 : 1)) } }}
               >
                 <span className="walk-peg" aria-hidden />

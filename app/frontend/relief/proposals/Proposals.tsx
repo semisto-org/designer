@@ -156,7 +156,7 @@ export default function Proposals({ ref, hand, keeper, controller, proposals, na
   if (!proposals.length) return null
   return (
     <>
-      <svg ref={svg} className={clsx('stroke-keeps proposal-marks z-[14]', quiet && 'opacity-40')} aria-hidden><path className="proposal-paper" /><path className="proposal-pencil" /><path data-sketch="" className="proposal-paper" /><path data-sketch="" className="proposal-lead" /></svg>
+      <svg ref={svg} className={clsx('stroke-keeps proposal-marks z-[5]', quiet && 'opacity-40')} aria-hidden><path className="proposal-paper" /><path className="proposal-pencil" /><path data-sketch="" className="proposal-paper" /><path data-sketch="" className="proposal-lead" /></svg>
       <div className={clsx('stroke-keeps pointer-events-none absolute inset-0 z-[16] overflow-hidden', aside && 'opacity-0 [&_button]:pointer-events-none!')}>
         {shown.map((feature) => {
           const { id } = feature.properties

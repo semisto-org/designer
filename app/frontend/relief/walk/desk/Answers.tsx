@@ -83,22 +83,27 @@ export function Answers({ map, controller, answers, open, came, onSeen, onDesk, 
 
   const reading = shown.find((answer) => answer.id === read) ?? null
   return (
-    <div className="pointer-events-none absolute inset-0 z-[18] overflow-hidden max-sm:hidden">
-      {shown.map((answer) => (
-        <div key={answer.id} ref={(item) => { if (item) items.current.set(answer.id, item); else items.current.delete(answer.id) }} style={{ visibility: 'hidden' }} className="absolute left-0 top-0" data-answer={answer.id}>
-          <span className="walk-stake" aria-hidden />
-          <Button
-            variant="ghost" onClick={() => setRead(read === answer.id ? null : answer.id)} aria-expanded={read === answer.id} aria-label={t('relief_walk.answers.open', { name: first(answer.author), words: answer.body })}
-            className={clsx('walk-answer pointer-events-auto', settled(answer) && 'walk-answer-done', read === answer.id && 'walk-answer-on')}
-          >
-            {settled(answer) ? <Check className="h-4 w-4" aria-hidden /> : (
-              <span className="block text-left"><span className="block text-prune-600">{first(answer.author)}</span><span className="walk-answer-words">{answer.body}</span></span>
-            )}
-          </Button>
-        </div>
-      ))}
-      {reading && <Reading key={reading.id} innerRef={card} map={map} answer={reading} onLaid={lay} onDesk={onDesk} reload={reload} onClose={() => setRead(null)} />}
-    </div>
+    <>
+      {/* The flags pass behind the tools at the side, the one read stands before them. */}
+      <div className="pointer-events-none absolute inset-0 z-[9] overflow-hidden max-sm:hidden">
+        {shown.map((answer) => (
+          <div key={answer.id} ref={(item) => { if (item) items.current.set(answer.id, item); else items.current.delete(answer.id) }} style={{ visibility: 'hidden' }} className="absolute left-0 top-0" data-answer={answer.id}>
+            <span className="walk-stake" aria-hidden />
+            <Button
+              variant="ghost" onClick={() => setRead(read === answer.id ? null : answer.id)} aria-expanded={read === answer.id} aria-label={t('relief_walk.answers.open', { name: first(answer.author), words: answer.body })}
+              className={clsx('walk-answer pointer-events-auto', settled(answer) && 'walk-answer-done', read === answer.id && 'walk-answer-on')}
+            >
+              {settled(answer) ? <Check className="h-4 w-4" aria-hidden /> : (
+                <span className="block text-left"><span className="block text-prune-600">{first(answer.author)}</span><span className="walk-answer-words">{answer.body}</span></span>
+              )}
+            </Button>
+          </div>
+        ))}
+      </div>
+      <div className="pointer-events-none absolute inset-0 z-[18] overflow-hidden max-sm:hidden">
+        {reading && <Reading key={reading.id} innerRef={card} map={map} answer={reading} onLaid={lay} onDesk={onDesk} reload={reload} onClose={() => setRead(null)} />}
+      </div>
+    </>
   )
 }
 
