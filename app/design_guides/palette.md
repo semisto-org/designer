@@ -21,6 +21,8 @@ A guild is a small group of species around a central tree that help one another:
 - a **ground cover** so the soil is never bare (`ground-cover`);
 - repellent or aromatic plants at the foot.
 
+Read a guild before adding to it: `get_guild`, around a plant, a patch or a point, gives the plants whose grown crowns nearly touch, the layers they hold according to their sheets, the layers nobody holds yet (`missing`, each with up to three species that suit the climate and the soil here, a one-line reason and the source of their role) and the share of the soil no low leaves cover today and at years 5, 15 and 30 (`bare_soil`). Never give a species a role its sheet does not have, and when `source.verified` is false, say that it is still to be checked. A missing layer is an idea, not a duty: a climber needs something to climb, and an open, sunny patch of grass has its place too. `get_guild` does not judge the light: check the spot (next section) and send the person to see where the shade stops at noon before they dig.
+
 ## Choosing species
 
 Search Semisto's catalogue (`search_plants`, `get_plant`) and check for each species:
@@ -44,6 +46,8 @@ Each catalogue value has a source: cite it when it grounds a choice. If a value 
 - A good share of **native** or well-adapted species, especially in hedges.
 
 ## Quantities
+
+Each layer has one planting density, the same on the map, in 3D and on the sheet (plants per m²: canopy 0.03, low trees 0.17, shrubs 0.63, herbaceous 0.95, ground cover 6, climbers 0.06, roots 3.16). It is a starting point: give a patch line its own `density` or `count` only with a reason. When several species share a patch they share its room, half the density each for two of them. A hedge can say its species as well: they follow one another along its line, and the palette then counts them.
 
 Space trees by their mature crown, but plant denser at first with pioneers and shrubs to be thinned later. Propose quantities realistic for the person's budget and time, and remember that the youngest plants often establish best. Planting day and the take check of the first springs are in chapter `planting`.
 

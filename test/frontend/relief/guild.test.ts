@@ -1,5 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { performance } from 'node:perf_hooks'
 import { guildAround, rolesOf, ROLES } from '../../../app/frontend/relief/guild/guild.ts'
 import { scenePlants, type GrowingPatchData, type GrowingPlantData, type GrowingPlantsData, type GrowthInputs } from '../../../app/frontend/relief/growth.ts'
@@ -109,4 +110,11 @@ test('a large edge is read well within an image', () => {
   // The best of nine: the others wait for whatever else this machine is doing.
   assert.ok(Math.min(...times) < 16, `${Math.min(...times).toFixed(1)} ms`)
   assert.equal(ROLES.length, 6)
+})
+
+// The same guilds are read by Ruby for the MCP (Guild, test/models/guild_test.rb).
+test('the cases shared with the server still read the same', async () => {
+  const { readCase } = await import('../../../script/guild_cases.ts')
+  const cases = JSON.parse(readFileSync(new URL('../../fixtures/files/guild_cases.json', import.meta.url), 'utf8'))
+  for (const one of cases) assert.deepEqual(readCase(one), one.expected, `${one.name}: run node --experimental-strip-types script/guild_cases.ts, then change Guild too`)
 })

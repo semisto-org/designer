@@ -1,0 +1,504 @@
+[
+ {
+  "name": "an apple alone",
+  "spot": [
+   50,
+   50
+  ],
+  "point": [
+   4.9594055,
+   50.3087667
+  ],
+  "feeds": [
+   2
+  ],
+  "growing": {
+   "today": "2026-12-31",
+   "origin": "2026-12-31",
+   "plants": [
+    {
+     "speciesId": 1,
+     "name": "Pommier",
+     "strata": "sub_canopy",
+     "heightM": 5,
+     "spreadM": 5,
+     "maturityYears": 12,
+     "id": 1,
+     "varietyId": null,
+     "plantType": null,
+     "training": null,
+     "graft": null,
+     "lng": 4.9594055,
+     "lat": 50.3087667,
+     "plantedOn": null
+    }
+   ],
+   "patches": []
+  },
+  "expected": {
+   "ids": [
+    1
+   ],
+   "missing": [
+    "nitrogen",
+    "shrub",
+    "herb",
+    "ground",
+    "climber"
+   ],
+   "bare": {
+    "0": 1,
+    "5": 1,
+    "15": 1,
+    "30": 1
+   }
+  }
+ },
+ {
+  "name": "a whole guild",
+  "spot": [
+   50,
+   50
+  ],
+  "point": [
+   4.9594055,
+   50.3087667
+  ],
+  "feeds": [
+   2
+  ],
+  "growing": {
+   "today": "2026-12-31",
+   "origin": "2026-12-31",
+   "plants": [
+    {
+     "speciesId": 1,
+     "name": "Pommier",
+     "strata": "sub_canopy",
+     "heightM": 5,
+     "spreadM": 5,
+     "maturityYears": 12,
+     "id": 2,
+     "varietyId": null,
+     "plantType": null,
+     "training": null,
+     "graft": null,
+     "lng": 4.9594055,
+     "lat": 50.3087667,
+     "plantedOn": null
+    },
+    {
+     "speciesId": 2,
+     "name": "Goumi",
+     "strata": "shrub",
+     "heightM": 2.5,
+     "spreadM": 2.5,
+     "maturityYears": 6,
+     "id": 3,
+     "varietyId": null,
+     "plantType": null,
+     "training": null,
+     "graft": null,
+     "lng": 4.9594549,
+     "lat": 50.3087667,
+     "plantedOn": null
+    },
+    {
+     "speciesId": 3,
+     "name": "Cassissier",
+     "strata": "shrub",
+     "heightM": 1.5,
+     "spreadM": 1.5,
+     "maturityYears": 4,
+     "id": 4,
+     "varietyId": null,
+     "plantType": null,
+     "training": null,
+     "graft": null,
+     "lng": 4.9594055,
+     "lat": 50.3087433,
+     "plantedOn": null
+    },
+    {
+     "speciesId": 4,
+     "name": "Consoude",
+     "strata": "herbaceous",
+     "heightM": 1,
+     "spreadM": 0.8,
+     "maturityYears": 2,
+     "id": 5,
+     "varietyId": null,
+     "plantType": null,
+     "training": null,
+     "graft": null,
+     "lng": 4.959383,
+     "lat": 50.3087613,
+     "plantedOn": null
+    },
+    {
+     "speciesId": 6,
+     "name": "Kiwaï",
+     "strata": "vine",
+     "heightM": 5,
+     "spreadM": 3,
+     "maturityYears": 6,
+     "id": 6,
+     "varietyId": null,
+     "plantType": null,
+     "training": null,
+     "graft": null,
+     "lng": 4.9595043,
+     "lat": 50.3087937,
+     "plantedOn": null
+    }
+   ],
+   "patches": [
+    {
+     "id": 7,
+     "name": null,
+     "ring": [
+      [
+       4.9593632,
+       50.3087937
+      ],
+      [
+       4.959462,
+       50.3087937
+      ],
+      [
+       4.959462,
+       50.3087306
+      ],
+      [
+       4.9593632,
+       50.3087306
+      ],
+      [
+       4.9593632,
+       50.3087937
+      ]
+     ],
+     "lines": [
+      {
+       "speciesId": 5,
+       "name": "Fraisier",
+       "strata": "ground_cover",
+       "heightM": 0.2,
+       "spreadM": 0.3,
+       "maturityYears": 2,
+       "varietyId": null,
+       "plantType": null,
+       "quantity": 294,
+       "shown": 294
+      }
+     ]
+    }
+   ]
+  },
+  "expected": {
+   "ids": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "missing": [],
+   "bare": {
+    "0": 0.754,
+    "5": 0.004,
+    "15": 0.001,
+    "30": 0.001
+   }
+  }
+ },
+ {
+  "name": "too far, not there yet, or there before",
+  "spot": [
+   50,
+   50
+  ],
+  "point": [
+   4.9594055,
+   50.3087667
+  ],
+  "feeds": [
+   2
+  ],
+  "growing": {
+   "today": "2026-12-31",
+   "origin": "2026-12-31",
+   "plants": [
+    {
+     "speciesId": 1,
+     "name": "Pommier",
+     "strata": "sub_canopy",
+     "heightM": 5,
+     "spreadM": 5,
+     "maturityYears": 12,
+     "id": 8,
+     "varietyId": null,
+     "plantType": null,
+     "training": null,
+     "graft": null,
+     "lng": 4.9594055,
+     "lat": 50.3087667,
+     "plantedOn": null
+    },
+    {
+     "speciesId": 1,
+     "name": "Pommier",
+     "strata": "sub_canopy",
+     "heightM": 5,
+     "spreadM": 5,
+     "maturityYears": 12,
+     "id": 9,
+     "varietyId": null,
+     "plantType": null,
+     "training": null,
+     "graft": null,
+     "lng": 4.9595748,
+     "lat": 50.3087667,
+     "plantedOn": null
+    },
+    {
+     "speciesId": 2,
+     "name": "Goumi",
+     "strata": "shrub",
+     "heightM": 2.5,
+     "spreadM": 2.5,
+     "maturityYears": 6,
+     "id": 10,
+     "varietyId": null,
+     "plantType": null,
+     "training": null,
+     "graft": null,
+     "lng": 4.9593632,
+     "lat": 50.3087667,
+     "plantedOn": null,
+     "draft": true
+    },
+    {
+     "speciesId": 1,
+     "name": "Pommier",
+     "strata": "sub_canopy",
+     "heightM": 5,
+     "spreadM": 5,
+     "maturityYears": 12,
+     "id": 11,
+     "varietyId": null,
+     "plantType": null,
+     "training": null,
+     "graft": null,
+     "lng": 4.9594479,
+     "lat": 50.3087667,
+     "plantedOn": null,
+     "existing": true
+    }
+   ],
+   "patches": []
+  },
+  "expected": {
+   "ids": [
+    8
+   ],
+   "missing": [
+    "nitrogen",
+    "shrub",
+    "herb",
+    "ground",
+    "climber"
+   ],
+   "bare": {
+    "0": 1,
+    "5": 1,
+    "15": 1,
+    "30": 1
+   }
+  }
+ },
+ {
+  "name": "from the pergola",
+  "spot": [
+   63,
+   50
+  ],
+  "point": [
+   4.9595889,
+   50.3087667
+  ],
+  "feeds": [
+   2
+  ],
+  "growing": {
+   "today": "2026-12-31",
+   "origin": "2026-12-31",
+   "plants": [
+    {
+     "speciesId": 1,
+     "name": "Pommier",
+     "strata": "sub_canopy",
+     "heightM": 5,
+     "spreadM": 5,
+     "maturityYears": 12,
+     "id": 12,
+     "varietyId": null,
+     "plantType": null,
+     "training": null,
+     "graft": null,
+     "lng": 4.9594055,
+     "lat": 50.3087667,
+     "plantedOn": null
+    },
+    {
+     "speciesId": 6,
+     "name": "Kiwaï",
+     "strata": "vine",
+     "heightM": 5,
+     "spreadM": 3,
+     "maturityYears": 6,
+     "id": 13,
+     "varietyId": null,
+     "plantType": null,
+     "training": null,
+     "graft": null,
+     "lng": 4.9595889,
+     "lat": 50.3087667,
+     "plantedOn": null
+    },
+    {
+     "speciesId": 1,
+     "name": "Pommier",
+     "strata": "sub_canopy",
+     "heightM": 5,
+     "spreadM": 5,
+     "maturityYears": 12,
+     "id": 14,
+     "varietyId": null,
+     "plantType": null,
+     "training": null,
+     "graft": null,
+     "lng": 4.9597158,
+     "lat": 50.3087667,
+     "plantedOn": null
+    }
+   ],
+   "patches": []
+  },
+  "expected": {
+   "ids": [
+    13,
+    14
+   ],
+   "missing": [
+    "nitrogen",
+    "shrub",
+    "herb",
+    "ground"
+   ],
+   "bare": {
+    "0": 1,
+    "5": 1,
+    "15": 1,
+    "30": 1
+   }
+  }
+ },
+ {
+  "name": "half a carpet, and a shrub in it",
+  "spot": [
+   50,
+   50
+  ],
+  "point": [
+   4.9594055,
+   50.3087667
+  ],
+  "feeds": [
+   2
+  ],
+  "growing": {
+   "today": "2026-12-31",
+   "origin": "2026-12-31",
+   "plants": [
+    {
+     "speciesId": 3,
+     "name": "Cassissier",
+     "strata": "shrub",
+     "heightM": 1.5,
+     "spreadM": 1.5,
+     "maturityYears": 4,
+     "id": 15,
+     "varietyId": null,
+     "plantType": null,
+     "training": null,
+     "graft": null,
+     "lng": 4.9594055,
+     "lat": 50.3087667,
+     "plantedOn": null
+    }
+   ],
+   "patches": [
+    {
+     "id": 16,
+     "name": null,
+     "ring": [
+      [
+       4.9593632,
+       50.3087937
+      ],
+      [
+       4.9594479,
+       50.3087937
+      ],
+      [
+       4.9594479,
+       50.3087396
+      ],
+      [
+       4.9593632,
+       50.3087396
+      ],
+      [
+       4.9593632,
+       50.3087937
+      ]
+     ],
+     "lines": [
+      {
+       "speciesId": 5,
+       "name": "Fraisier",
+       "strata": "ground_cover",
+       "heightM": 0.2,
+       "spreadM": 0.3,
+       "maturityYears": 2,
+       "varietyId": null,
+       "plantType": null,
+       "quantity": 108,
+       "shown": 108
+      }
+     ]
+    }
+   ]
+  },
+  "expected": {
+   "ids": [
+    15,
+    16
+   ],
+   "missing": [
+    "tree",
+    "nitrogen",
+    "herb",
+    "climber"
+   ],
+   "bare": {
+    "0": 0.869,
+    "5": 0.473,
+    "15": 0.473,
+    "30": 0.473
+   }
+  }
+ }
+]
