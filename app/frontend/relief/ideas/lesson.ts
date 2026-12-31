@@ -20,8 +20,8 @@ export type Facts = {
   before: Two<number | null>
   /** Altitudes (m): the highest pond of each, and the vegetable garden. */
   ponds: Two<number | null>
-  /** The land (m²) whose water comes down to that pond. */
-  reach: Two<number | null>
+  /** The land (m²) whose water comes down to that pond, once it is known. */
+  reach: Two<number | null | undefined>
   garden: { name: string; altitude: number } | null
   plants: Two<number | null>
 }
@@ -37,8 +37,8 @@ export type Lesson =
   | { is: 'falls'; idea: Which; metres: number; garden: string; reach: Reach | null }
   | { is: 'higher'; idea: Which; metres: number; reach: Reach | null }
   | { is: 'held'; more: Which; m3: number }
-  /** Both keep as much, and their ponds were full before the storm. */
-  | { is: 'full' }
+  /** Both keep as much, and their ponds were full before the storm: what differs is the land that feeds each, unless it was just said. */
+  | { is: 'full'; fed: Two<number> | null }
   | { is: 'fewer'; idea: Which; plants: number }
 
 /** Below that, the model does not know which has more. */
@@ -50,7 +50,8 @@ export const VEGETABLES_H = 6
 
 export function lessons(facts: Facts): Lesson[] {
   if (facts.same) return [{ is: 'same' }]
-  return [sun(facts), height(facts), water(facts), buying(facts)].filter((one) => one != null)
+  const higher = height(facts)
+  return [sun(facts), higher, water(facts, higher), buying(facts)].filter((one) => one != null)
 }
 
 function sun({ places, hours }: Facts): Lesson | null {
@@ -76,7 +77,7 @@ function sun({ places, hours }: Facts): Lesson | null {
   return best
 }
 
-function height({ ponds: [a, b], garden, reach: fed }: Facts): Lesson | null {
+function height({ ponds: [a, b], garden, reach: fed }: Facts): Extract<Lesson, { is: 'falls' | 'higher' }> | null {
   if (a == null || b == null || Math.abs(a - b) < RISE_M) return null
   const [idea, top, low] = a > b ? [0 as const, a, b] : [1 as const, b, a]
   const [its, other] = [fed[idea], fed[1 - idea]]
@@ -85,10 +86,10 @@ function height({ ponds: [a, b], garden, reach: fed }: Facts): Lesson | null {
   return { is: 'higher', idea, metres: top - low, reach }
 }
 
-function water({ held: [a, b], before }: Facts): Lesson | null {
+function water({ held: [a, b], before, reach: [one, other] }: Facts, higher: ReturnType<typeof height>): Lesson | null {
   if (a == null || b == null) return null
   if (Math.abs(a - b) >= HELD_M3) return { is: 'held', more: a > b ? 0 : 1, m3: Math.abs(a - b) }
-  return (before[0] ?? 0) > 0 && (before[1] ?? 0) > 0 && before[0] !== before[1] ? { is: 'full' } : null
+  return (before[0] ?? 0) > 0 && (before[1] ?? 0) > 0 && before[0] !== before[1] ? { is: 'full', fed: one && other && !higher?.reach ? [one, other] : null } : null
 }
 
 function buying({ plants: [a, b] }: Facts): Lesson | null {

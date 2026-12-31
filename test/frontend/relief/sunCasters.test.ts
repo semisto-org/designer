@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as THREE from 'three'
+import { letSunThrough } from '../../../app/frontend/relief/clearGlass.ts'
 import { drawsOf, shelve, SunCasters, SunShelf } from '../../../app/frontend/relief/sunCasters.ts'
 import { BUDGETS, LEVELS, sunDetail } from '../../../app/frontend/relief/livingDetail.ts'
 import { LivingPlants } from '../../../app/frontend/relief/livingPlants.ts'
@@ -166,4 +167,19 @@ test('two lands side by side share the painted sheet and the shelf', async () =>
   guest.dispose()
   assert.ok(host.castShadows())
   host.dispose()
+})
+
+test('the glass of a greenhouse casts no shadow, and what is cast after it does', () => {
+  const mesh = new THREE.Mesh()
+  letSunThrough(mesh, 3)
+  const depth = new THREE.MeshDepthMaterial()
+  const cast = (part: number | null) => {
+    mesh.onBeforeShadow(...([null, mesh, null, null, mesh.geometry, depth, part == null ? null : { materialIndex: part }] as unknown as Parameters<THREE.Mesh['onBeforeShadow']>))
+    const wrote = depth.depthWrite && depth.colorWrite
+    mesh.onAfterShadow(...([null, mesh, null, null, mesh.geometry, depth, null] as unknown as Parameters<THREE.Mesh['onAfterShadow']>))
+    return [wrote, depth.depthWrite && depth.colorWrite]
+  }
+  assert.deepEqual(cast(3), [false, true])
+  assert.deepEqual(cast(1), [true, true])
+  assert.deepEqual(cast(null), [true, true])
 })

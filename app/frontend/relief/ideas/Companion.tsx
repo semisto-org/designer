@@ -23,7 +23,7 @@ function lessonSaid(lesson: Lesson, names: Names): string {
     case 'falls': return t('relief_ideas.lesson.falls', { name: names[lesson.idea], other: names[1 - lesson.idea], metres, place: lesson.garden }) + fed
     case 'higher': return t('relief_ideas.lesson.higher', { name: names[lesson.idea], metres }) + fed
     case 'held': return t('relief_ideas.lesson.held', { name: names[lesson.more], count: formatNumber(litres(lesson.m3)) })
-    case 'full': return t('relief_ideas.lesson.full')
+    case 'full': return [t('relief_ideas.lesson.full'), lesson.fed ? t('relief_ideas.lesson.fed', { one: landSaid(lesson.fed[0]), other: landSaid(lesson.fed[1]), first: names[0], second: names[1] }) : ''].filter(Boolean).join(' ')
     case 'fewer': return t('relief_ideas.lesson.fewer', { name: names[lesson.idea], count: lesson.plants })
   }
 }

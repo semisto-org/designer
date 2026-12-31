@@ -95,6 +95,10 @@ export type BuildingLayer = {
   /** Per cell under a building: height of its roof, and of its eaves, above that cell's ground (0 elsewhere). */
   tops: Float32Array
   eaves: Float32Array
+  /** `roofs` for the sun: a greenhouse lets it through, as it is drawn (scene.ts). The same array without a greenhouse. */
+  light: Float32Array
+  /** Per cell in a greenhouse or beside its walls: the altitude of its glass. */
+  glass: ReadonlyMap<number, number>
 }
 
 const STOREY = 3
@@ -371,6 +375,8 @@ export function buildingLayer(
   const roofs = Float32Array.from(ground)
   const tops = new Float32Array(cols * rows)
   const eaves = new Float32Array(cols * rows)
+  const light = buildings.some((building) => building.glazing) ? Float32Array.from(ground) : roofs
+  const glass = new Map<number, number>()
   const volumes: BuildingVolume[] = []
   for (const building of buildings) {
     const rings = building.rings.map((ring) => ring.map((p) => toGrid(meta, p)))
@@ -405,6 +411,7 @@ export function buildingLayer(
         inside[i] = 1
         const roofTop = Math.min(MAX_HEIGHT, Math.max(0, h))
         roofs[i] = Math.max(roofs[i], base + roofTop)
+        light[i] = Math.max(light[i], base + roofTop)
         tops[i] = Math.max(tops[i], base + roofTop - ground[i])
         eaves[i] = Math.max(eaves[i], base + eave - ground[i])
       }
@@ -439,6 +446,8 @@ export function buildingLayer(
       const p = { x: (i % cols) * meta.cellSizeM, y: Math.floor(i / cols) * meta.cellSizeM }
       const top = Math.min(MAX_HEIGHT, Math.max(min, roofHeight(roof, p)))
       roofs[i] = Math.max(roofs[i], base + top)
+      if (building.glazing) for (const j of around(meta, i)) glass.set(j, Math.max(glass.get(j) ?? -Infinity, base + top))
+      else light[i] = Math.max(light[i], base + top)
       tops[i] = Math.max(tops[i], base + top - ground[i])
       eaves[i] = Math.max(eaves[i], base + eave - ground[i])
     }
@@ -447,18 +456,30 @@ export function buildingLayer(
   // One cell around the footprints: the surface model's walls are blurred
   // over a cell or two, and would show as a skirt around the volume.
   const covered = new Uint8Array(cols * rows)
-  for (let r = 0; r < rows; r++) {
-    for (let c = 0; c < cols; c++) {
-      const i = r * cols + c
-      if (!inside[i]) continue
-      for (let dr = -1; dr <= 1; dr++) {
-        for (let dc = -1; dc <= 1; dc++) {
-          const rr = r + dr
-          const cc = c + dc
-          if (rr >= 0 && cc >= 0 && rr < rows && cc < cols) covered[rr * cols + cc] = 1
-        }
-      }
-    }
-  }
-  return { volumes, covered, roofs, tops, eaves }
+  inside.forEach((one, i) => { if (one) for (const j of around(meta, i)) covered[j] = 1 })
+  return { volumes, covered, roofs, tops, eaves, light, glass }
+}
+
+/** A cell and those that touch it. */
+function around({ cols, rows }: GridMeta, i: number): number[] {
+  const [c, r] = [i % cols, Math.floor(i / cols)]
+  const cells: number[] = []
+  for (let rr = Math.max(0, r - 1); rr <= Math.min(rows - 1, r + 1); rr++) for (let cc = Math.max(0, c - 1); cc <= Math.min(cols - 1, c + 1); cc++) cells.push(rr * cols + cc)
+  return cells
+}
+
+/** Glass this much above the ground (m) is glass: less is grass, or the noise of the model. */
+const PANE_M = 0.5
+
+/**
+ * The heights the sun reads before the plants, where a surface model says how
+ * the trees and the roofs stand: the buildings drawn on the map are raised on
+ * it, and the glass of a greenhouse that it already shows is taken off, since
+ * the sun goes through it down to the ground (`relief`).
+ */
+export function sunlitSurface(surface: Float32Array, relief: ArrayLike<number>, { light, glass }: Pick<BuildingLayer, 'light' | 'glass'>): Float32Array {
+  const out = Float32Array.from(surface)
+  for (const [i, top] of glass) if (surface[i] > relief[i] + PANE_M && surface[i] <= top + PANE_M) out[i] = relief[i]
+  for (let i = 0; i < out.length; i++) if (light[i] > out[i]) out[i] = light[i]
+  return out
 }

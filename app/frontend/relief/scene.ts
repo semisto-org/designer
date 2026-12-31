@@ -38,6 +38,7 @@ import { BUDGETS } from './livingDetail.ts'
 import { hazeRange, lightQuality, QUALITY, shadowSquare, skyLight, type LightQuality, type Rgb, type SkyLight } from './atmosphere.ts'
 import { ContactShade } from './contactShade.ts'
 import { nearestTurning, shadowDepth, shadowTarget, shadowTexels } from './shadowMap.ts'
+import { letSunThrough } from './clearGlass.ts'
 import { SunShelf } from './sunCasters.ts'
 import { MotionSharpness } from './motionSharpness.ts'
 import { StillImage } from './stillImage.ts'
@@ -1625,6 +1626,7 @@ ${OVERLAY_MIX}`)
       transparent: true, opacity: 0.32, depthWrite: false,
     })
     this.buildings = new THREE.Mesh(geometry, [roof, walls, plannedRoof, glass])
+    if (glassIndices.length) letSunThrough(this.buildings, 3)
     this.buildingFoot = new Float32Array(foot)
     this.buildingRise = new Float32Array(rise)
     this.buildingOwner = Int32Array.from(owner)

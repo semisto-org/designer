@@ -7,12 +7,13 @@ import { Segmented } from '@/components/ui/Segmented'
 import { tf as t } from '@/lib/content'
 import { formatPrice } from '@/lib/money'
 import { formatNumber } from '@/relief/format'
+import { comparable, costOf, type Needs } from './costs.ts'
 import type { PlacePair } from './places.ts'
 import { YEARS, type Day, type Year } from './figures.ts'
-import { litres, placeSaid, sunSaid } from './say.ts'
+import { landSaid, litres, placeSaid, sunSaid } from './say.ts'
 import type { Counted } from './useFigures.ts'
 
-export type Needs = { plants: number; hedge_plants: number; cost_cents: number; without_price: number }
+export type { Needs }
 /** The two ideas in the order they lie on the page: left and right, or above and below. */
 type Two<T> = readonly [T, T]
 export type From = 'aslant' | 'above' | 'stand'
@@ -22,6 +23,8 @@ type Props = {
   figures: Two<Counted & { again: () => void }>
   needs: Two<Needs | null>
   places: readonly PlacePair[]
+  /** How many ponds each has, and the land (m²) whose water comes down to the highest: undefined while it is asked, null when the relief cannot say. */
+  ponds: Two<{ count: number; reach: number | null | undefined }>
   /** The year both ideas are shown at; not always one of those counted. */
   year: number
   onYear: (year: Year) => void
@@ -39,7 +42,7 @@ type Props = {
 
 /** What each idea gives on this land, at three ages, on the strip of paper under the two pictures. */
 export function Ledger(props: Props) {
-  const { names, figures, needs, places, year, onYear, day, onDay, from, onFrom, stand, open, onOpen, lesson, outside } = props
+  const { names, figures, needs, places, ponds, year, onYear, day, onDay, from, onFrom, stand, open, onOpen, lesson, outside } = props
   const sheet = useRef<HTMLElement>(null)
   // The pictures take the room the paper leaves, whatever its words need.
   useLayoutEffect(() => {
@@ -80,13 +83,24 @@ export function Ledger(props: Props) {
   }
 
   const water = figures.map(({ heldM3 }) => (heldM3 == null ? null : litres(heldM3))) as unknown as Two<number | null>
-  /** What the ponds had before the storm: full, they keep nothing more. */
-  const ponds = (i: 0 | 1) => { const had = litres(figures[i].beforeM3 ?? 0); return had ? t('relief_ideas.ledger.before', { count: formatNumber(had) }) : null }
+  /** Full before the storm, the ponds keep nothing of it: what tells them apart is the land that feeds each. */
+  const pond = (i: 0 | 1) => {
+    const { count, reach } = ponds[i]
+    if (!count) return <td key={i} colSpan={3} className="text-center font-hand text-lg text-loam-500">{t('relief_ideas.ledger.no_pond')}</td>
+    const had = litres(figures[i].beforeM3 ?? 0)
+    return (
+      <Whole
+        key={i} value={reach === undefined ? null : reach === null ? t('relief_ideas.ledger.failed') : t('relief_ideas.ledger.land', { land: landSaid(reach) })}
+        note={had ? t('relief_ideas.ledger.full', { count, litres: formatNumber(had) }) : null}
+        waits={<span className="font-hand text-lg text-loam-500">{t('relief_ideas.ledger.counting')}</span>}
+      />
+    )
+  }
+  const fed = ponds.map(({ count, reach }) => (count ? reach ?? null : null)) as unknown as Two<number | null>
   const plants = needs.map((one) => one && one.plants + one.hedge_plants) as unknown as Two<number | null>
-  const costs = needs.map((one) => one && (one.cost_cents > 0 || one.without_price === 0 ? one.cost_cents : null)) as unknown as Two<number | null>
-  /** Two sums that leave plants out are not compared. */
-  const unpriced = needs.some((one) => one != null && one.without_price > 0)
-  const gap = (two: Two<number | null>, say: (amount: number) => string) => (two[0] == null || two[1] == null ? null : { side: two[0] - two[1], amount: say(Math.abs(two[0] - two[1])) })
+  const costs = needs.map((one) => one && costOf(one)) as unknown as Two<ReturnType<typeof costOf> | null>
+  const weighed = costs[0] && costs[1] ? comparable(costs[0], costs[1]) : null
+  const gap = (two: Two<number | null>, say: (amount: number) => string): More | null => (two[0] == null || two[1] == null ? null : { side: two[0] - two[1], amount: say(Math.abs(two[0] - two[1])) })
 
   return (
     <section ref={sheet} data-ideas-ledger="" aria-label={t('relief_ideas.ledger.title')} className="idea-ledger field-page" data-open={open || undefined}>
@@ -122,11 +136,22 @@ export function Ledger(props: Props) {
         {open && (
           <tbody>
             {places.map(sun)}
+            {season === 'winter' && places.length > 0 && <tr><td colSpan={7} className="px-1 py-0.5 text-center text-sm leading-snug text-loam-600">{t('relief_ideas.ledger.bare')}</td></tr>}
             <tr>
-              <Whole value={water[0] == null ? null : t('relief_ideas.ledger.litres', { count: formatNumber(water[0]) })} note={ponds(0)} stale={stale[0]} waits={waits(0)} />
+              <Whole value={water[0] == null ? null : t('relief_ideas.ledger.litres', { count: formatNumber(water[0]) })} stale={stale[0]} waits={waits(0)} />
               <Label title={t('relief_ideas.ledger.water')} note={t('relief_ideas.ledger.water_note')} more={gap(water, (amount) => t('relief_ideas.ledger.litres', { count: formatNumber(amount) }))} />
-              <Whole value={water[1] == null ? null : t('relief_ideas.ledger.litres', { count: formatNumber(water[1]) })} note={ponds(1)} stale={stale[1]} waits={waits(1)} />
+              <Whole value={water[1] == null ? null : t('relief_ideas.ledger.litres', { count: formatNumber(water[1]) })} stale={stale[1]} waits={waits(1)} />
             </tr>
+            {(ponds[0].count > 0 || ponds[1].count > 0) && (
+              <tr>
+                {pond(0)}
+                <Label
+                  title={t(ponds[0].count > 1 || ponds[1].count > 1 ? 'relief_ideas.ledger.reach_top' : 'relief_ideas.ledger.reach')} note={t('relief_ideas.ledger.reach_note')}
+                  more={gap(fed, (amount) => landSaid(amount))}
+                />
+                {pond(1)}
+              </tr>
+            )}
             <tr>
               {([0, 1] as const).map((i) => {
                 const cell = <Whole key={i} value={plants[i] == null ? null : formatNumber(plants[i])} note={needs[i]?.hedge_plants ? t('relief_ideas.ledger.hedge', { count: needs[i].hedge_plants }) : null} waits={waits(i)} />
@@ -135,14 +160,14 @@ export function Ledger(props: Props) {
             </tr>
             <tr>
               {([0, 1] as const).map((i) => {
-                const own = needs[i]
+                const cost = costs[i]
                 const cell = (
                   <Whole
-                    key={i} value={!own ? null : costs[i] == null ? t('relief_ideas.ledger.no_price') : formatPrice(Math.round(own.cost_cents / 100) * 100)}
-                    note={own && costs[i] != null && own.without_price > 0 ? t('relief_ideas.ledger.without_price', { count: own.without_price }) : null} waits={waits(i)}
+                    key={i} value={!cost ? null : cost.cents == null ? t('relief_ideas.ledger.no_price') : formatPrice(Math.round(cost.cents / 100) * 100)}
+                    note={cost?.cents != null && cost.priced < cost.all ? t('relief_ideas.ledger.priced', { count: cost.priced, all: formatNumber(cost.all) }) : null} waits={waits(i)}
                   />
                 )
-                return i ? [<Label key="label" title={t('relief_ideas.ledger.cost')} note={t('relief_ideas.ledger.cost_note')} more={unpriced ? null : gap(costs, (amount) => formatPrice(Math.round(amount / 100) * 100))} />, cell] : cell
+                return i ? [<Label key="label" title={t('relief_ideas.ledger.cost')} note={t('relief_ideas.ledger.cost_note')} more={weighed === false ? 'apart' : gap([costs[0]?.cents ?? null, costs[1]?.cents ?? null], (amount) => formatPrice(Math.round(amount / 100) * 100))} />, cell] : cell
               })}
             </tr>
           </tbody>
@@ -188,15 +213,18 @@ function Whole({ value, note, stale, waits }: { value: string | null; note?: str
   )
 }
 
-/** What a line counts; on the side of the idea that has more of it, how much more. */
-function Label({ title, note, more }: { title: string; note: string; more: { side: number; amount: string } | null }) {
+type More = { side: number; amount: string }
+
+/** What a line counts; on the side of the idea that has more of it, how much more. `apart`: the two figures do not speak of the same thing. */
+function Label({ title, note, more: told }: { title: string; note: string; more: More | 'apart' | null }) {
+  const more = told === 'apart' ? null : told
   const amount = more && more.side !== 0 && <span className="font-medium text-prune-700" aria-label={t('relief_ideas.ledger.more', { amount: more.amount })}>+ {more.amount}</span>
   return (
     <th scope="row" className="px-1.5 font-normal" title={`${title}, ${note}`}>
       <span className="idea-label">
         <span className="idea-more">{more && more.side > 0 && <><ArrowLeft aria-hidden />{amount}</>}</span>
         <span className="truncate px-1 text-center font-hand text-xl font-semibold leading-none text-loam-950">{title}</span>
-        <span className="idea-more justify-end">{more && more.side < 0 && <>{amount}<ArrowRight aria-hidden /></>}{more?.side === 0 && <span className="text-loam-600">{t('relief_ideas.ledger.same')}</span>}</span>
+        <span className="idea-more justify-end">{more && more.side < 0 && <>{amount}<ArrowRight aria-hidden /></>}{(more?.side === 0 || told === 'apart') && <span className="text-loam-600">{t(more ? 'relief_ideas.ledger.same' : 'relief_ideas.ledger.apart')}</span>}</span>
       </span>
     </th>
   )

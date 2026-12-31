@@ -1,4 +1,5 @@
 import { localeTag } from '@/lib/locale'
+import { clockIn, hoursIn, hoursOf } from './clock.ts'
 // Ported from Claudy (MIT, © 2022-2023 Fondation Les 4 Sources) — the small
 // number formatters of `map_relief_controller.js` (French conventions).
 
@@ -25,27 +26,20 @@ export function formatSurface(m2: number): string {
 /** Simulated time: "12 min 05", then "1 h 05". */
 export function formatDuration(seconds: number): string {
   const total = Math.floor(seconds)
-  const h = Math.floor(total / 3600)
-  const m = Math.floor((total % 3600) / 60)
-  const s = total % 60
-  return h > 0 ? `${h} h ${String(m).padStart(2, '0')}` : `${m} min ${String(s).padStart(2, '0')}`
+  const m = Math.floor(total / 60)
+  return m >= 60 ? hoursIn(localeTag(), m, true) : `${m} min ${String(total % 60).padStart(2, '0')}`
 }
 
 export function formatMinutes(minutes: number): string {
-  return minutes >= 60 ? `${formatNumber(minutes / 60, minutes % 60 ? 1 : 0)} h` : `${minutes} min`
+  return minutes >= 60 ? hoursOf(localeTag(), formatNumber(minutes / 60, minutes % 60 ? 1 : 0)) : `${minutes} min`
 }
 
 /** Hours of sun, to the quarter: "6 h 15". */
 export function formatHours(hours: number): string {
-  const total = Math.round(hours * 4) * 15
-  const h = Math.floor(total / 60)
-  const m = total % 60
-  return m ? `${h} h ${String(m).padStart(2, '0')}` : `${h} h`
+  return hoursIn(localeTag(), Math.round(hours * 4) * 15)
 }
 
 /** Minutes after local midnight as a clock time: "14 h 05". */
 export function formatClock(minutes: number): string {
-  const h = Math.floor(minutes / 60)
-  const m = Math.round(minutes % 60)
-  return `${h} h ${String(m).padStart(2, '0')}`
+  return clockIn(localeTag(), minutes)
 }

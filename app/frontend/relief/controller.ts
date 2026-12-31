@@ -14,7 +14,7 @@
 import type { Geometry } from 'geojson'
 import { layRoads, type Road, type RoadsResponse } from './roads.ts'
 import { Traffic } from './traffic.ts'
-import { buildingLayer, drawnBuildings, mergeBuildings, modelBuildings, sharesPlace, type BuildingData, type BuildingLayer, type BuildingsResponse, type BuildingVolume } from './buildings.ts'
+import { buildingLayer, drawnBuildings, mergeBuildings, modelBuildings, sharesPlace, sunlitSurface, type BuildingData, type BuildingLayer, type BuildingsResponse, type BuildingVolume } from './buildings.ts'
 import { CANOPY_MAX, CANOPY_RAMP, FROST_RAMP, HYPSOMETRY, SUN_RAMP, WETNESS_RAMP, hexToRgb, ramp, type RGB } from './colors.ts'
 import { applyDesigns, heightAt, type Design, type Footprint, type GridPoint } from './design.ts'
 import { COMPACT_DETAIL_BUDGET, DETAIL_BUDGET, fineAt, refineGround, type FineGround } from './detail.ts'
@@ -397,7 +397,7 @@ export class ReliefController {
   plantsView = { on: true, strataColors: false, dots: true, detail: true }
   private plantAltitudes: Float32Array | null = null
   /** The plants raised onto the sun's heights, for the year (to a tenth) they were raised at. */
-  private sunBaseCache: { surface: Float32Array; roofs: Float32Array; heights: Float32Array } | null = null
+  private sunBaseCache: { surface: Float32Array; light: Float32Array; heights: Float32Array } | null = null
   private plantShadeCache: { base: ArrayLike<number>; altitudes: Float32Array; year: number; month: number; heights: Float32Array; cover: Uint8Array } | null = null
   private sunReplay: { frame: number; timer: ReturnType<typeof setTimeout> | null } = { frame: 0, timer: null }
   walkMode: WalkMode = 'off'
@@ -687,18 +687,18 @@ export class ReliefController {
    * The heights the sun reads before the plants: the surface model (trees
    * and roofs as they are), else the relief with the buildings' volumes. A
    * building drawn on the map, « En projet » above all, is not in the
-   * surface model: its volume is raised on it, so its shadow counts.
+   * surface model: its volume is raised on it, so its shadow counts. A
+   * greenhouse lets the sun in, as in the picture (scene.ts).
    */
   private sunBase(heights: Float32Array): Float32Array {
     const buildings = this.buildings
-    if (!this.surface) return buildings?.roofs ?? heights
+    if (!this.surface) return buildings?.light ?? heights
     const drawn = buildings?.volumes.some((v) => v.id.startsWith('drawn-')) ? buildings : null
     if (!drawn) return this.surface
     const cached = this.sunBaseCache
-    if (cached?.surface === this.surface && cached.roofs === drawn.roofs) return cached.heights
-    const out = Float32Array.from(this.surface)
-    for (let i = 0; i < out.length; i++) if (drawn.roofs[i] > out[i]) out[i] = drawn.roofs[i]
-    this.sunBaseCache = { surface: this.surface, roofs: drawn.roofs, heights: out }
+    if (cached?.surface === this.surface && cached.light === drawn.light) return cached.heights
+    const out = sunlitSurface(this.surface, heights, drawn)
+    this.sunBaseCache = { surface: this.surface, light: drawn.light, heights: out }
     return out
   }
 

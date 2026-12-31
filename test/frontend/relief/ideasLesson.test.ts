@@ -43,7 +43,11 @@ test('the water: down to the garden by itself, or only higher; what is kept; pon
   assert.deepEqual(lessons(facts({ ponds: [96, 98.5], reach: [4300, null], garden })), [{ is: 'higher', idea: 1, metres: 2.5, reach: null }])
   assert.deepEqual(lessons(facts({ ponds: [100, 100.4], garden })), [])
   assert.deepEqual(lessons(facts({ held: [20, 26] })), [{ is: 'held', more: 1, m3: 6 }])
-  assert.deepEqual(lessons(facts({ before: [70, 40] })), [{ is: 'full' }])
+  assert.deepEqual(lessons(facts({ before: [70, 40] })), [{ is: 'full', fed: null }])
+  // Full, they keep as little one as the other: what tells them apart is the land that feeds each.
+  assert.deepEqual(lessons(facts({ before: [70, 40], reach: [1700, 4300] })), [{ is: 'full', fed: [1700, 4300] }])
+  // Not said twice.
+  assert.deepEqual(lessons(facts({ ponds: [96, 98.5], before: [70, 40], reach: [1700, 4300] })), [{ is: 'higher', idea: 1, metres: 2.5, reach: { its: 4300, other: 1700 } }, { is: 'full', fed: null }])
   assert.deepEqual(lessons(facts({ plants: [100, 37] })), [{ is: 'fewer', idea: 1, plants: 63 }])
 })
 

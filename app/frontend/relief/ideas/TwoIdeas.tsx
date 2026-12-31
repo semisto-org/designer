@@ -310,7 +310,7 @@ export default function TwoIdeas(props: Props) {
       )}
       <IconButton label={t('relief_ideas.close')} onClick={close} className="idea-close size-[44px]! bg-paper! shadow-lg ring-1 ring-loam-200"><X /></IconButton>
       <Ledger
-        names={names} figures={figures} needs={needed} places={pairs}
+        names={names} figures={figures} needs={needed} places={pairs} ponds={[{ count: ponds[0].length, reach: reach[0] }, { count: ponds[1].length, reach: reach[1] }]}
         year={growth.target} onYear={growth.set} day={day} onDay={acts.noon} from={looking} onFrom={look} stand={stand?.from ?? null}
         open={open} onOpen={setOpen}
         lesson={<LessonNote lessons={learnt} names={names} />}
