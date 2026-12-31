@@ -48,7 +48,7 @@ export function Route({ land, stops, at, onStop, marks, ready, free }: {
           if (px) {
             item.style.transform = `translate3d(${Math.round(px.x)}px, ${Math.round(px.y)}px, 0)`
             // What is written there never leaves the picture.
-            item.dataset.side = px.x > (path.current?.ownerSVGElement?.clientWidth ?? 0) / 2 ? 'left' : 'right'
+            item.dataset.side = px.x > (path.current?.ownerSVGElement?.clientWidth ?? 0) * 0.45 ? 'left' : 'right'
           }
         }
         if (px && key.startsWith('stop:')) d += `${d ? 'L' : 'M'}${Math.round(px.x)} ${Math.round(px.y)}`

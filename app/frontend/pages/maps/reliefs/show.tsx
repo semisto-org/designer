@@ -48,6 +48,7 @@ import type { StartActs } from '@/relief/start/StartBook'
 import type { Ground } from '@/relief/start/StartPage'
 import type { StartProps } from '@/relief/start/types'
 import type { FieldDayHandle } from '@/relief/fieldDay/FieldDay'
+import type { WalkActs } from '@/relief/walk/desk/types'
 import { STRATA_COLORS } from '@/map/plants/strataColors'
 import {
   formatClock, formatDepth, formatHours, formatMinutes, formatNumber, formatSurface,
@@ -107,6 +108,8 @@ const StrokeHand = lazy(() => import('@/relief/stroke/StrokeHand'))
 const FieldDay = lazy(() => importInPlace(() => import('@/relief/fieldDay/FieldDay')).catch(() => ({ default: () => null })))
 // Another idea for the same land, seen beside the first (relief/ideas).
 const Ideas = lazy(() => importInPlace(() => import('@/relief/ideas/Ideas')).catch(() => ({ default: () => null })))
+// A few stops kept on the land, for the person it is for, and what they wrote there (relief/walk).
+const Walk = lazy(() => importInPlace(() => import('@/relief/walk/desk/Walk')).catch(() => ({ default: () => null })))
 // From the address to the land in relief, tried with the same hand (relief/start).
 const StartPage = lazy(() => import('@/relief/start/StartPage'))
 const StartBook = lazy(() => import('@/relief/start/StartBook'))
@@ -254,6 +257,9 @@ const NEWS_CROWD_MS = 50
 
 const noNews = () => () => {}
 
+/** The light of today, said by the season it is in: a walk is opened on another day. */
+const SUN_DAY_OF = { winter: 'winter', spring: 'equinox', summer: 'summer', autumn: 'equinox' } as const
+
 /** How long a finer relief takes to show over the one before it (ms). */
 const UNCOVER_MS = 700
 
@@ -353,7 +359,8 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
     variantsGiven.current = map.id
     setVariants(variants)
   }, [map.id, variants]) // eslint-disable-line react-hooks/exhaustive-deps
-  const variantId = useShownVariant()?.id ?? null
+  const variant = useShownVariant()
+  const variantId = variant?.id ?? null
   const hasVariants = useVariants((s) => s.variants.length > 0)
   const comparing = useCompared() != null
   const projectOn = useMemo(() => hasVariants || hasProject(elements as unknown as OverlayFeature[]), [elements, hasVariants])
@@ -429,6 +436,8 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
   const fieldDay = useRef<FieldDayHandle | null>(null)
   const [stakes, setStakes] = useState(() => (handAsked ? stakesAsked(window.location.search) : null))
   const [bookOpen, setBookOpen] = useState(!!stakes)
+  // « La balade » (relief/walk): the thread of its stops across the top of the land; the preview of the client's page comes back to it.
+  const [walkOpen, setWalkOpen] = useState(() => handAsked && new URLSearchParams(window.location.search).has('balade'))
   // Two ideas side by side (relief/ideas): the half of the picture the one worked on has, null when it has it all.
   const [half, setHalf] = useState<Half | null>(null)
   /** An idea as it stands on the land, whichever is worked on. */
@@ -991,6 +1000,25 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
   }
 
   /** What two ideas side by side (relief/ideas) ask of the page. */
+  const walkActs: WalkActs = {
+    sight: () => {
+      const eye = controller.current?.sharedView()
+      return eye ? {
+        view: eye, year: Math.round(growth.target), season: season.season, today: projectOn && sceneViewRef.current === 'existing',
+        sun: sun.mode === 'instant' ? { date: sun.date === 'today' ? SUN_DAY_OF[season.season] : sun.date, minutes: Math.round(sun.minutes) } : null,
+      } : null
+    },
+    dress: (stop) => {
+      if (projectOn && (stop.today ? 'existing' : 'project') !== sceneViewRef.current) chooseSceneView(stop.today ? 'existing' : 'project')
+      if (!stop.today) growth.set(stop.year)
+      if (stop.sun) updateSun({ mode: 'instant', ...stop.sun }, false)
+      else if (sun.mode !== 'off') updateSun({ mode: 'off' })
+      season.setSeason(stop.season)
+    },
+    show: (today) => chooseSceneView(today ? 'existing' : 'project'),
+    heights: () => controller.current?.view.exaggeration ?? 1,
+  }
+
   const ideaActs: IdeaActs = {
     reload: () => new Promise((resolve) => reloadLand([], resolve)),
     noon: (date) => {
@@ -1945,6 +1973,7 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
   const handOn = handAsked && ready && (!phone || starting) && !presenting
   const twoIdeas = half != null && handOn
   const bookShown = bookOpen && handOn
+  const walkShown = walkOpen && handOn && !starting && !twoIdeas && !bookShown && !inScene
   const startShown = startMode != null && !bookShown && !presenting
   const handFree = !exploring && !studioBusy && !waterOpen && !plantTool && !figurePlacing && !comparing && studioRequest?.step !== 'group'
   // The scene between the panel and what stands on the right: chips, years and tools keep to it.
@@ -1962,7 +1991,8 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
     '--card-right': presenting ? '0.75rem' : sheetOpen ? '30.75rem' : '7rem',
     // Above the years, themselves above the sources of the pictures.
     '--card-bottom': barShown ? '10rem' : '3rem',
-    '--card-top': phone && !presenting && !starting ? '4.25rem' : '0.75rem',
+    '--card-top': walkShown ? '10rem' : phone && !presenting && !starting ? '4.25rem' : '0.75rem',
+    '--people-top': walkShown ? '10rem' : '0.75rem',
   } as CSSProperties
 
   return (
@@ -2009,7 +2039,7 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
           <Ideas
             key={`ideas-${landed}`} map={{ id: map.id, name: map.name }} controller={controller} hand={hand} land={land!} landOf={ideaLand} elements={elements} growing={growingPlants} growth={growth}
             today={Math.round(plantToday)} origin={growingPlants.origin} sun={sun} walking={walk === 'walking'} touch={touch}
-            free={handFree && !inScene && !sheetOpen} half={half} onHalf={setHalf} acts={ideaActs} onFeatures={upsertElements}
+            free={handFree && !inScene && !sheetOpen && !walkShown} half={half} onHalf={setHalf} acts={ideaActs} onFeatures={upsertElements}
           />
         </Suspense></Contained>
       )}
@@ -2018,7 +2048,7 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
           <StartBook
             map={map} start={start} history={journal!} begins={!!ground} first={ground?.first ?? null} onPlace={ground?.onPlace} onFirst={provisional != null} overview={overview}
             landed={landed} troubled={landTrouble} controller={controller} elements={elements} touch={touch} phone={phone}
-            free={handFree && !inScene && !sheetOpen && !bookOpen && !presenting && !twoIdeas} sun={sunInfo} stats={stats} playing={playing} rain={rain} acts={startActs} onKit={setStartKit}
+            free={handFree && !inScene && !sheetOpen && !bookOpen && !presenting && !twoIdeas && !walkShown} sun={sunInfo} stats={stats} playing={playing} rain={rain} acts={startActs} onKit={setStartKit}
           />
         </Suspense></Contained>
       )}
@@ -2026,7 +2056,7 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
         <Contained part="field_day" onFault={() => { setStakes(null); setBookOpen(false); toast(t('relief.page.part_closed'), { tone: 'error' }) }}><Suspense fallback={null}>
           <FieldDay
             key={`day-${landed}`} ref={fieldDay} map={{ id: map.id, name: map.name }} controller={controller} studio={studio} elements={elements} touch={touch} canEdit={canEdit}
-            open={bookOpen} free={handFree && !inScene && !sheetOpen} first={stakes}
+            open={bookOpen} free={handFree && !inScene && !sheetOpen && !walkShown} first={stakes}
             onOpen={(open) => {
               setStakes(null)
               if (open) { askStudio(null); putToolsDown(); setProbe(null); setPlantInfo(null); setRoofPick(null) }
@@ -2038,11 +2068,21 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
         </Suspense></Contained>
       )}
 
+      {handOn && !starting && !twoIdeas && !bookShown && (
+        <Contained part="client_walk" onFault={() => { setWalkOpen(false); toast(t('relief.page.part_closed'), { tone: 'error' }) }}><Suspense fallback={null}>
+          <Walk
+            map={{ id: map.id, name: map.name }} controller={controller} land={land!} elements={elements} nameOf={nameOf} project={projectOn} aside={variant != null && !variant.retained} acts={walkActs}
+            open={walkShown} free={handFree && !inScene && !sheetOpen}
+            onOpen={(open) => { if (open && window.matchMedia('(max-width: 1299px)').matches) setPanelOpen(false); setWalkOpen(open) }}
+          />
+        </Suspense></Contained>
+      )}
+
       {ready && !twoIdeas && (
         <ReliefPresence
           mapId={map.id} controller={controller} scene={container} version={namesVersion} hidden={presenting}
           selectedId={studioRequest?.step === 'sheet' ? studioRequest.id : null} nameOf={(id) => nameOf(id)?.text ?? null}
-          className="absolute left-2 top-26 z-20 rounded-full bg-paper px-2 py-1 shadow-md ring-1 ring-loam-200 empty:hidden sm:left-(--scene-left) sm:top-3"
+          className="absolute left-2 top-26 z-20 rounded-full bg-paper px-2 py-1 shadow-md ring-1 ring-loam-200 empty:hidden sm:left-(--scene-left) sm:top-(--people-top)"
         />
       )}
       {ready && namesOn && !twoIdeas && <NamesLayer controller={controller} nameOf={nameOf} version={namesVersion} />}

@@ -45,7 +45,7 @@
 .walk-stone-on { background: var(--color-humus-200); box-shadow: 0 2px 9px rgb(26 26 26 / 0.36), inset 0 0 0 2.5px var(--color-prune-800); }
 .walk-stone { transition: opacity 400ms ease; }
 .walk-stone-aside { opacity: 0; pointer-events: none; }
-.walk-flag { position: absolute; left: 0; bottom: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; width: max-content; max-width: 13rem; margin-bottom: 1.4rem; padding: 0.15rem 0.7rem 0.3rem; font-family: var(--font-hand); font-size: 1.25rem; line-height: 1.1; color: var(--color-prune-900); background: var(--color-humus-100); rotate: -1.5deg; box-shadow: 0 3px 8px rgb(26 26 26 / 0.25); border-left: 2px solid var(--color-prune-700); }
+.walk-flag { position: absolute; left: 0; bottom: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; width: max-content; max-width: min(13rem, 48vw); margin-bottom: 1.4rem; padding: 0.15rem 0.7rem 0.3rem; font-family: var(--font-hand); font-size: 1.25rem; line-height: 1.1; color: var(--color-prune-900); background: var(--color-humus-100); rotate: -1.5deg; box-shadow: 0 3px 8px rgb(26 26 26 / 0.25); border-left: 2px solid var(--color-prune-700); }
 [data-side="left"] > .walk-flag { left: auto; right: 0; rotate: 1.5deg; border-left: 0; border-right: 2px solid var(--color-prune-700); }
 .walk-pin { position: absolute; left: -1.125rem; top: -2.2rem; color: var(--color-prune-900); filter: drop-shadow(0 2px 3px rgb(26 26 26 / 0.45)); }
 .walk-pin svg { fill: var(--color-humus-200); }

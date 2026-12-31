@@ -1,0 +1,8 @@
+/* What the person who composes has over the client's page: a strip of tape at the top, and the sheet it unfolds. */
+.give-band { position: absolute; z-index: 30; inset: max(0.6rem, env(safe-area-inset-top)) 0.75rem auto; display: flex; flex-direction: column; align-items: center; pointer-events: none; }
+.give-band > * { pointer-events: auto; }
+.give-tape { display: flex; align-items: center; gap: 0.75rem; width: min(46rem, 100%); padding: 0.3rem 0.4rem; background: color-mix(in srgb, var(--color-humus-100) 95%, transparent); box-shadow: 0 5px 16px rgb(26 26 26 / 0.24); clip-path: polygon(0 0, 100% 0, calc(100% - 5px) 14%, 100% 28%, calc(100% - 5px) 42%, 100% 56%, calc(100% - 5px) 70%, 100% 84%, calc(100% - 5px) 100%, 0 100%, 5px 84%, 0 70%, 5px 56%, 0 42%, 5px 28%, 0 14%); }
+.give-sheet { position: relative; width: min(39rem, 100%); max-height: calc(100dvh - 7rem); margin-top: 0.6rem; padding: 0.8rem 1.3rem 1.2rem 2rem; overflow-y: auto; }
+@media (max-width: 639px) { .give-tape { justify-content: space-between; } }
+/* The page under it keeps its own words clear of the tape. */
+.walk-page:has(.give-band) .walk-coming { top: 5rem; }
