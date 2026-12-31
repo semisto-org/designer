@@ -269,7 +269,8 @@ const everyYear = (plant: Grown & { until?: number | null; climbsOnM?: number | 
     const age = year - plant.start
     // Planted in the course of a year, it is there that year.
     const there = age > -1 ? Math.max(0, age) : age
-    return { spread: sizeAt(plant, there)?.spread ?? 0, height: standsAt(plant, there)?.height ?? 0 }
+    const size = sizeAt(plant, there) ?? { spread: 0, height: 0 }
+    return plant.strata === 'vine' ? { ...size, height: standsAt(plant, there)?.height ?? 0 } : size
   })
   return { spread: sizes.map(({ spread }) => spread), height: sizes.map(({ height }) => height) }
 }

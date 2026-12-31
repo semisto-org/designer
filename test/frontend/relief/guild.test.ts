@@ -106,8 +106,8 @@ test('a large edge is read well within an image', () => {
   const data: GrowingPlantsData = { today: '2026-12-31', origin: '2026-12-31', plants, patches }
   const scene = scenePlants(meta, data)
   assert.ok(scene.length > 1500)
-  const times = Array.from({ length: 9 }, () => { const from = performance.now(); guildAround({ x: 50, y: 50 }, meta, data, scene, fixes, 0); return performance.now() - from })
-  // The best of nine: the others wait for whatever else this machine is doing.
+  const times = Array.from({ length: 40 }, () => { const from = performance.now(); guildAround({ x: 50, y: 50 }, meta, data, scene, fixes, 0); return performance.now() - from })
+  // The best of many: the first ones compile, the others wait for whatever else this machine is doing.
   assert.ok(Math.min(...times) < 16, `${Math.min(...times).toFixed(1)} ms`)
   assert.equal(ROLES.length, 6)
 })

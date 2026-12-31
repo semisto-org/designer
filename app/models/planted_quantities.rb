@@ -50,7 +50,7 @@ class PlantedQuantities
   SQL
   PATCH_AREAS_SQL = "SELECT id, ST_Area(geometry::geography) AS area #{MEASURED} AND kind = 'patch'".freeze
   HEDGE_LENGTHS_SQL = <<~SQL.squish.freeze
-    SELECT id, ST_Length(geometry::geography) AS length #{MEASURED} AND kind IN (#{HedgePlants::KINDS.map { "'#{_1}'" }.join(', ')})
+    SELECT id, ST_Length(geometry::geography) AS length #{MEASURED} AND kind = ANY(string_to_array($4, ' '))
       AND EXISTS (SELECT 1 FROM patch_items i WHERE i.map_feature_id = map_features.id)
   SQL
 
@@ -71,7 +71,7 @@ class PlantedQuantities
                      planted_on: row["planted_on"].presence, in_patch: row["in_patch"])
     end
     areas = connection.select_rows(PATCH_AREAS_SQL, "patch areas", [ map.id, tag, variant&.id ]).to_h { |id, area| [ id, area.to_f.round(1) ] }
-    lengths = connection.select_rows(HEDGE_LENGTHS_SQL, "hedge lengths", [ map.id, tag, variant&.id ]).to_h { |id, length| [ id, length.to_f ] }
+    lengths = connection.select_rows(HEDGE_LENGTHS_SQL, "hedge lengths", [ map.id, tag, variant&.id, HedgePlants::KINDS.join(" ") ]).to_h { |id, length| [ id, length.to_f ] }
     patches, hedges = map.features.where(id: areas.keys + lengths.keys).order(:id).partition(&:patch?)
     items = PatchItem.where(map_feature_id: areas.keys + lengths.keys).includes(species: :common_names, variety: :common_names)
                      .order(:position, :id).group_by(&:map_feature_id)
