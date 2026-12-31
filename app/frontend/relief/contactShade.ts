@@ -136,14 +136,15 @@ export class ContactShade {
   /** Where the scene is drawn: shaders made for it in advance are the ones it will use. */
   get target(): THREE.WebGLRenderTarget { return this.image }
 
-  render(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera) {
-    this.expose(renderer, scene, camera)
+  /** `half`: the part of the canvas it goes to (CSS px), when two lands share it. */
+  render(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera, half: { width: number; height: number } | null = null) {
+    this.expose(renderer, scene, camera, half)
     this.finish(renderer, camera)
   }
 
   /** Draws the scene off screen: its light and its depth, before any shade. */
-  expose(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera): THREE.WebGLRenderTarget {
-    this.fit(renderer.getDrawingBufferSize(new THREE.Vector2()))
+  expose(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera, half: { width: number; height: number } | null = null): THREE.WebGLRenderTarget {
+    this.fit(half ? new THREE.Vector2(half.width, half.height).multiplyScalar(renderer.getPixelRatio()).round() : renderer.getDrawingBufferSize(new THREE.Vector2()))
     renderer.setRenderTarget(this.image)
     renderer.render(scene, camera)
     return this.image

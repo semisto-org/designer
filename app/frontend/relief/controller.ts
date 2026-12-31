@@ -14,9 +14,9 @@
 import type { Geometry } from 'geojson'
 import { layRoads, type Road, type RoadsResponse } from './roads.ts'
 import { Traffic } from './traffic.ts'
-import { buildingLayer, drawnBuildings, mergeBuildings, modelBuildings, sharesPlace, type BuildingData, type BuildingLayer, type BuildingsResponse, type BuildingVolume } from './buildings.ts'
+import { buildingLayer, drawnBuildings, mergeBuildings, modelBuildings, sharesPlace, sunlitSurface, type BuildingData, type BuildingLayer, type BuildingsResponse, type BuildingVolume } from './buildings.ts'
 import { CANOPY_MAX, CANOPY_RAMP, FROST_RAMP, HYPSOMETRY, SUN_RAMP, WETNESS_RAMP, hexToRgb, ramp, type RGB } from './colors.ts'
-import { applyDesigns, heightAt, pointsAlong, ringCells, type Design, type Footprint, type GridPoint } from './design.ts'
+import { applyDesigns, heightAt, type Design, type Footprint, type GridPoint } from './design.ts'
 import { COMPACT_DETAIL_BUDGET, DETAIL_BUDGET, fineAt, refineGround, type FineGround } from './detail.ts'
 import { polygonMask, toGrid, toLngLat, type GridMeta } from './grid.ts'
 import { arrived, distanceAt, towards, zoomAt, type SharedView } from './sharedView.ts'
@@ -25,7 +25,8 @@ import { changedFeatures, sameGrowing } from './unchanged'
 import { trulySuits } from './stroke/suits'
 import { coldAirField, coldLayer, type ColdAirField } from './coldAir.ts'
 import { analyzeDrainage, decodeGrid, downsample, RainSimulation, type Drainage } from './hydro.ts'
-import { compareRain, deepestWater, networkIO, rainFates, rainKept, rainWorks, soilUnder, waterSheets, workWater, type RainComparison, type RainWorks } from './rainWorks.ts'
+import { designedSoil, joinNetwork, rainOnWorks, rainOptions, rainSoil, rainStep, stepNetwork, type RainGrid, type RainLand } from './rainRun.ts'
+import { compareRain, deepestWater, rainFates, rainKept, rainWorks, waterSheets, workWater, type RainComparison, type RainWorks } from './rainWorks.ts'
 import type { BlocksInput } from './blocks.ts'
 import { createNivaState, stepNiva, type NivaMessage, type NivaState, type NivaTerrain } from './niva.ts'
 import type { NivaLights } from './nivaModel.ts'
@@ -49,7 +50,7 @@ import { WaterTool, type WaterSketch, type WaterToolKind, type WaterTrace } from
 import type { CameraMode, CarriedAlong, ReliefScene, SceneGuest, WalkKey } from './scene.ts'
 import { isBackground } from './elements/surfaces.ts'
 import type { FlyKey } from './flyKeys.ts'
-import { buildSoilMaps, calibrateRates, SOIL_STATES, UNKNOWN_CLASS, type SoilState } from './soil.ts'
+import { UNKNOWN_CLASS, type SoilState } from './soil.ts'
 import {
   boxBlur, compassPoint, frostClass, frostRisk, slopeAspect, spreadAccumulation, wetnessClass, wetnessIndex,
   wetnessThresholdsFor, type Compass, type FrostClass, type WetnessClass,
@@ -60,6 +61,7 @@ import { figureSpots } from './figures.ts'
 import { fixtures, ribbons } from './fixtures.ts'
 import { underfoot, type Underfoot } from './underfoot.ts'
 import { onPontoon, pontoons, type Pontoon } from './pontoons.ts'
+import type { SunLand } from './ideas/figures.ts'
 import { daylightWindow, shadowMask, sunHours, sunPosition, zonedTime, type SunPosition } from './sun.ts'
 import type { LandcoverClassData, SoilModel, TerrainGridData } from '@/types/relief'
 import type { AerialView } from '@/types/drone'
@@ -303,6 +305,8 @@ export type ShapeState = ShapeMeasure & {
 /** Nearer than this (px), a point or a line is what one touches, before the surface it lies on. */
 const TOUCHED_PX = 12
 
+/** Lines lying on the ground: read again each time what they follow changed (`setLines`). */
+export type GroundLines = { of: () => XY[][]; color: string; width: number; opacity?: number; dashed?: boolean }
 type ShapePointer = { clientX: number; clientY: number; pointerType?: string }
 type ShapeSession = {
   tool: DrawTool | EditTool
@@ -393,7 +397,7 @@ export class ReliefController {
   plantsView = { on: true, strataColors: false, dots: true, detail: true }
   private plantAltitudes: Float32Array | null = null
   /** The plants raised onto the sun's heights, for the year (to a tenth) they were raised at. */
-  private sunBaseCache: { surface: Float32Array; roofs: Float32Array; heights: Float32Array } | null = null
+  private sunBaseCache: { surface: Float32Array; light: Float32Array; heights: Float32Array } | null = null
   private plantShadeCache: { base: ArrayLike<number>; altitudes: Float32Array; year: number; month: number; heights: Float32Array; cover: Uint8Array } | null = null
   private sunReplay: { frame: number; timer: ReturnType<typeof setTimeout> | null } = { frame: 0, timer: null }
   walkMode: WalkMode = 'off'
@@ -488,6 +492,76 @@ export class ReliefController {
     void buildings.then(() => this.loadRoads())
   }
 
+  // ---- Another idea of the design, in the other half of the picture (relief/ideas) ---
+
+  /** The controller of the land this one stands beside: its measures and its rain clock. */
+  private host: ReliefController | null = null
+  private guest: ReliefController | null = null
+
+  /**
+   * Stands beside `main`, in the other half of its picture. What was measured
+   * of the land is shared, never read again; what this idea draws on it is
+   * its own.
+   */
+  async loadBeside(main: ReliefController): Promise<void> {
+    const { ReliefScene } = await import('./scene.ts')
+    const { scene, full } = main
+    if (this.disposed || main.disposed || !scene || !full) return
+    this.host = main
+    this.full = full
+    for (const key of ['surface', 'landcover', 'roles', 'zRange', 'meshFactor', 'mappedBuildings', 'modelled', 'roads', 'roadsCredit', 'plantYear', 'plantMonth', 'walkExaggeration'] as const) (this as Record<string, unknown>)[key] = main[key]
+    this.view = { ...main.view, carsOn: false }
+    this.rain = { ...main.rain }
+    this.cold = { ...main.cold }
+    this.plantsView = { ...main.plantsView }
+    const { ortho, landcover, canopy, altitude } = main.textures
+    this.textures = { ortho, landcover, canopy, altitude }
+    const mesh = downsample(full.heights, full.cols, full.rows, this.meshFactor)
+    const [zMin, zMax] = this.zRange
+    this.scene = new ReliefScene(this.options.container, {
+      heights: mesh.heights, cols: mesh.cols, rows: mesh.rows, cellSize: this.cell * this.meshFactor,
+      zBase: Math.floor(zMin) - 1, zMid: (zMin + zMax) / 2,
+    }, scene)
+    this.scene.veil(true)
+    this.scene.setContourInterval(this.view.contour)
+    this.scene.onFrame = () => this.tick()
+    main.standBeside(this)
+    await nextPaint()
+    if (this.disposed) return
+    const growing = this.options.growingPlants
+    this.plants = growing ? scenePlants(this.meta, growing) : []
+    this.buildingsData = mergeBuildings(this.mappedBuildings, drawnBuildings(this.options.features as never), this.modelled)
+    this.designs = this.designsFromFeatures()
+    // A few short tasks rather than a long one: the hand goes on in the other half meanwhile.
+    const twin = this.shapeGround(main)
+    await nextPaint()
+    if (this.disposed) return
+    this.givenWay = this.standingCells()
+    if (this.view.surfaceOn || (this.designs.length && this.rain.dig)) this.applySurfaceHeights()
+    await nextPaint()
+    if (this.disposed) return
+    this.drain(twin)
+    await nextPaint()
+    if (this.disposed) return
+    await this.applyBase()
+    this.drawOverlay()
+    if (this.roads.length) {
+      this.scene?.setRoads(this.roads)
+      this.revealRoads()
+    }
+    if (this.view.xray) this.scene?.setXray(true)
+    if (main.sun.mode !== 'off') await this.setSun({ ...main.sun })
+    if (this.cold.on) this.setColdAir(true)
+    this.scene?.veil(false)
+  }
+
+  /** The rain starts again on both, and no car passes while two lands are looked at. */
+  private standBeside(guest: ReliefController | null) {
+    this.guest = guest
+    if (this.simulation) this.resetRain()
+    this.revealRoads()
+  }
+
   // ---- The map's plants, year after year -------------------------------------
 
   /** Today, in years after year 0 (the slider's starting point). */
@@ -509,11 +583,16 @@ export class ReliefController {
   /** The cells whose mound gives way to a tree drawn there (options.standInPlace). */
   private givenWay: Uint8Array | null = null
 
-  private giveWay() {
-    if (!this.options.standInPlace || !this.surface || !this.full) return
+  private standingCells(): Uint8Array | null {
+    if (!this.options.standInPlace || !this.surface || !this.full) return null
     const { cols, rows } = this.full
     const there = this.plantsView.on ? alreadyThere(this.options.growingPlants, this.plants) : []
-    const cells = givingWay({ cols, rows, cell: this.cell }, there)
+    return givingWay({ cols, rows, cell: this.cell }, there)
+  }
+
+  private giveWay() {
+    if (!this.options.standInPlace || !this.surface || !this.full) return
+    const cells = this.standingCells()
     if (sameCells(cells, this.givenWay)) return
     this.givenWay = cells
     if (this.view.surfaceOn) this.applySurfaceHeights()
@@ -608,18 +687,18 @@ export class ReliefController {
    * The heights the sun reads before the plants: the surface model (trees
    * and roofs as they are), else the relief with the buildings' volumes. A
    * building drawn on the map, « En projet » above all, is not in the
-   * surface model: its volume is raised on it, so its shadow counts.
+   * surface model: its volume is raised on it, so its shadow counts. A
+   * greenhouse lets the sun in, as in the picture (scene.ts).
    */
   private sunBase(heights: Float32Array): Float32Array {
     const buildings = this.buildings
-    if (!this.surface) return buildings?.roofs ?? heights
+    if (!this.surface) return buildings?.light ?? heights
     const drawn = buildings?.volumes.some((v) => v.id.startsWith('drawn-')) ? buildings : null
     if (!drawn) return this.surface
     const cached = this.sunBaseCache
-    if (cached?.surface === this.surface && cached.roofs === drawn.roofs) return cached.heights
-    const out = Float32Array.from(this.surface)
-    for (let i = 0; i < out.length; i++) if (drawn.roofs[i] > out[i]) out[i] = drawn.roofs[i]
-    this.sunBaseCache = { surface: this.surface, roofs: drawn.roofs, heights: out }
+    if (cached?.surface === this.surface && cached.light === drawn.light) return cached.heights
+    const out = sunlitSurface(this.surface, heights, drawn)
+    this.sunBaseCache = { surface: this.surface, light: drawn.light, heights: out }
     return out
   }
 
@@ -964,7 +1043,7 @@ export class ReliefController {
   }
 
   /** The elements under the hand, the one it points at first: what stands there, a line it touches, the surface around it, then what is near. */
-  private underHand(event: ShapePointer): number[] {
+  underHand(event: ShapePointer): number[] {
     const building = this.buildingAt(event)
     const direct = [this.plantAt(event)?.sheetId, this.figureAt(event), this.furnishingAt(event), building?.featureId ?? building?.drawnId]
     const { near, around } = this.reached(event)
@@ -1014,21 +1093,24 @@ export class ReliefController {
     const hit = scene.pick(event)
     if (!hit) return false
     const cell = this.cell * this.meshFactor
-    const x = hit.col * cell
-    const z = hit.row * cell
+    const towards = this.plants.length ? { x: this.plants.reduce((sum, p) => sum + p.x, 0) / this.plants.length, y: this.plants.reduce((sum, p) => sum + p.y, 0) / this.plants.length } : null
+    this.standAt({ x: hit.col * cell, y: hit.row * cell }, towards)
+    return true
+  }
+
+  /** On foot at a point of the ground, facing another (or north). */
+  standAt({ x, y: z }: XY, towards: XY | null) {
+    const scene = this.scene
+    if (!scene) return
+    if (this.niva || this.nivaPlacing) this.parkNiva()
     let heading = 0
-    if (this.plants.length) {
-      const cx = this.plants.reduce((sum, p) => sum + p.x, 0) / this.plants.length
-      const cz = this.plants.reduce((sum, p) => sum + p.y, 0) / this.plants.length
-      if (Math.hypot(cx - x, cz - z) > 3) heading = Math.atan2(cx - x, -(cz - z))
-    }
+    if (towards && Math.hypot(towards.x - x, towards.y - z) > 3) heading = Math.atan2(towards.x - x, -(towards.y - z))
     // At eye level the relief is shown as it is.
     if (this.walkExaggeration == null) this.walkExaggeration = this.view.exaggeration
     if (this.view.exaggeration !== 1) this.setExaggeration(1)
     const terrain = this.nivaTerrain()
     scene.startWalk(x, z, -heading, (px, pz) => terrain.height(px, pz))
     this.setWalkMode('walking')
-    return true
   }
 
   stopWalk() {
@@ -1212,7 +1294,7 @@ export class ReliefController {
     if (!this.scene || !this.roads.length) return
     const shown = this.view.roadsOn && this.onPhoto
     this.scene.showRoads(shown)
-    this.scene.showCars(this.view.carsOn)
+    this.scene.showCars(this.view.carsOn && !this.guest)
     this.options.onRoads?.({
       count: this.roads.length, attribution: shown ? this.roadsCredit : null,
       traffic: !!this.traffic?.possible, cars: this.view.carsOn,
@@ -1220,7 +1302,7 @@ export class ReliefController {
     if (this.trafficTimer) clearTimeout(this.trafficTimer)
     this.trafficTimer = null
     this.trafficLast = null
-    if (shown && this.view.carsOn && this.traffic?.possible) this.driveTraffic()
+    if (shown && this.view.carsOn && !this.guest && this.traffic?.possible) this.driveTraffic()
   }
 
   /**
@@ -1324,6 +1406,9 @@ export class ReliefController {
     return !!(fenceRuns(meta, some).length || pontoons(meta, some).length || ribbons(meta, some).length || figureSpots(meta, some).length || fixtures(meta, some).length)
   }
 
+  /** The two halves of the picture changed places (relief/ideas). */
+  halvesMoved() { this.scene?.halvesMoved() }
+
   setBuildings(on: boolean) {
     this.view.buildingsOn = on
     this.scene?.showBuildings(on)
@@ -1348,8 +1433,10 @@ export class ReliefController {
     if (this.roadsRetry) clearTimeout(this.roadsRetry)
     if (this.trafficTimer) clearTimeout(this.trafficTimer)
     this.drone?.ground.stop()
+    this.guest?.dispose()
     this.scene?.dispose()
     this.scene = null
+    if (this.host && !this.host.disposed) this.host.standBeside(null)
   }
 
   // ---- The map's water design, dug into the relief -------------------------
@@ -1417,8 +1504,21 @@ export class ReliefController {
   /** The dug relief and all that depends on it: mesh, axes, station, simulations. */
   reshape({ keepMesh = false }: { keepMesh?: boolean } = {}) {
     if (!this.full) return
-    const { heights, cols, rows } = this.full
-    if (this.rain.dig && this.designs.length) {
+    this.shapeGround()
+    if (!keepMesh) this.applySurfaceHeights()
+    this.drain()
+  }
+
+  /** The ground as it is dug, and what stands on it; `like`: the land beside, returned when its works are the same. */
+  private shapeGround(like: ReliefController | null = null): ReliefController | null {
+    const { heights, cols, rows } = this.full!
+    // The same works as beside: the ground they leave, and the water on it, are the same.
+    const twin = like?.ground && like.designKey[0] === this.designKey[0] ? like : null
+    if (twin) {
+      this.ground = twin.ground
+      this.fine = twin.fine
+      this.footprints = twin.footprints.map((footprint, i) => ({ ...footprint, id: this.designs[i]?.id ?? footprint.id }))
+    } else if (this.rain.dig && this.designs.length) {
       const result = applyDesigns(heights, cols, rows, this.cell, this.designs)
       this.ground = result.heights
       this.footprints = result.footprints
@@ -1433,9 +1533,14 @@ export class ReliefController {
     if (this.buildingsData) this.layoutBuildings()
     this.layoutPlants()
     this.layoutFences()
-    if (!keepMesh) this.applySurfaceHeights()
+    return twin
+  }
+
+  /** Where the water goes on it, and what follows from that. */
+  private drain(twin: ReliefController | null = null) {
+    const { cols, rows } = this.full!
     if (this.view.base === 'blocks') void this.renderBlocks()
-    this.drainage = analyzeDrainage(this.ground, cols, rows, this.cell)
+    this.drainage = twin?.drainage ?? analyzeDrainage(this.ground!, cols, rows, this.cell)
     this.station = null
     for (const key of ['aspect', 'wetness', 'frost'] as BaseLayer[]) delete this.textures[key]
     this.coldField = null
@@ -1489,48 +1594,17 @@ export class ReliefController {
     this.options.onDesigns?.([...works, ...tanks])
   }
 
-  /**
-   * The rain of the last steps through the network: the roofs and terraces
-   * fill the tanks, a full tank or pond passes its overflow on, and what
-   * reaches a pond, a swale or the ground is poured onto the relief.
-   */
+  /** The rain of the last steps through the network (relief/rainRun.ts). */
   private stepNetwork(sim: RainSimulation, elapsed: number) {
     const network = this.network
     if (!network?.active || !this.rain.dig || elapsed <= 0) return
-    const area = sim.depth.length * sim.cellSize * sim.cellSize
-    const rain = (sim.rained - this.lastRained) / area
+    stepNetwork(this.rainGrid, this.worksInRain(), sim, network, this.options.soil, this.lastRained, elapsed)
     this.lastRained = sim.rained
-    const infiltration = (this.options.soil.uniformRate * this.options.soil.rateFactor) / 1000 / 3600
-    network.step(rain, elapsed, networkIO(this.worksInRain(), sim, (position) => this.simCellAt(position), infiltration))
   }
 
-  /** The simulation cell under a point, or null off the grid. */
-  private simCellAt(position: number[]): number | null {
-    const { x, y } = toGrid(this.meta, position)
-    const [col, row] = [Math.round(x / this.cell), Math.round(y / this.cell)]
-    if (col < 0 || row < 0 || col >= this.meta.cols || row >= this.meta.rows) return null
-    return this.toSimCells([row * this.meta.cols + col])[0] ?? null
-  }
-
-  /** What the network takes from the rain on the relief: the share of the roofs and terraces, and what a pipe draws from a work. */
   private connectNetwork() {
-    const { simulation: sim, network } = this
-    if (!sim) return
-    const on = this.rain.dig && network?.active ? network : null
-    for (const store of sim.stores) store.piped = on?.drains(store.id) ?? false
-    sim.setOptions({ rainMap: on?.rainShares(sim.depth.length, sim.cellSize * sim.cellSize, (surface) => this.surfaceCells(surface)) ?? null })
-  }
-
-  /** The simulation cells under a roof, a terrace or a path. */
-  private surfaceCells(surface: Geometry): number[] {
-    if (surface.type === 'Polygon') {
-      const ring = surface.coordinates[0].map((p) => toGrid(this.meta, p))
-      const cells = this.toSimCells(ringCells(this.meta.cols, this.meta.rows, this.cell, ring))
-      if (cells.length) return cells
-    }
-    const line = surface.type === 'Polygon' ? surface.coordinates[0] : surface.type === 'LineString' ? surface.coordinates : []
-    const points = pointsAlong(line.map((p) => toGrid(this.meta, p)), (this.cell * this.simFactor) / 2)
-    return [...new Set(points.flatMap((p) => this.simCellAt(toLngLat(this.meta, p)) ?? []))]
+    const { simulation, network } = this
+    if (simulation) joinNetwork(this.rainGrid, simulation, this.rain.dig && network?.active ? network : null)
   }
 
   // ---- The view ---------------------------------------------------------------
@@ -1550,7 +1624,8 @@ export class ReliefController {
   /** Lays the chosen drone view, or takes it off. It comes when it comes: the photo shows meanwhile. */
   private applyDrone() {
     const scene = this.scene
-    if (!scene) return
+    // Beside another land, its picture is laid on both.
+    if (!scene || this.host) return
     const id = this.view.base === 'drone' ? this.view.droneViewId : null
     if ((this.drone?.id ?? null) === id) return
     this.drone?.ground.stop()
@@ -1985,34 +2060,17 @@ export class ReliefController {
     return Math.max(Math.ceil(2 / this.cell - 1e-9), Math.ceil(Math.sqrt((cols * rows) / 250_000)), 1)
   }
 
-  /** Time step: stable up to ~1 s on a 2 m cell, 0.5 s is safe. */
-  get simDt(): number {
-    return Math.min(1, 0.25 * this.cell * this.simFactor)
-  }
+  private get rainGrid(): RainGrid { return { meta: this.meta, factor: this.simFactor } }
 
-  private soilMaps() {
-    const { soil, landcoverClasses } = this.options
-    const maps = buildSoilMaps(this.meta.cols, this.meta.rows, this.simFactor, this.landcover, landcoverClasses, {
-      uniformRate: soil.uniformRate, storage: soil.storage, rateFactor: soil.rateFactor, storageFactor: soil.storageFactor,
-    })
-    // The person's infiltration tests: measured beats modelled.
-    const measured = (soil.measurements ?? []).map((m) => ({ ...toGrid(this.meta, [m.lng, m.lat]), rate: m.rateMmH }))
-    if (measured.length > 0) {
-      const factor = this.simFactor
-      calibrateRates(maps.rate, Math.floor(this.meta.cols / factor), Math.floor(this.meta.rows / factor), this.cell * factor, measured)
-    }
-    return maps
-  }
+  get simDt(): number { return rainStep(this.rainGrid) }
 
-  private simOptions(maps: { rate: Float32Array; storage: Float32Array }) {
+  /** The land with what is designed on it, for its storm to be counted away from the page (relief/ideas). */
+  rainLand(): RainLand | null {
+    if (!this.full) return null
+    const { landcoverClasses, soil, features } = this.options
     return {
-      intensity: this.rain.intensity,
-      duration: this.rain.duration,
-      infiltration: this.options.soil.uniformRate * this.options.soil.rateFactor,
-      infiltrationMap: maps.rate,
-      storageMap: maps.storage,
-      initialFill: SOIL_STATES[this.rain.soilState] ?? 0.5,
-      percolation: this.options.soil.percolation,
+      ...this.rainGrid, heights: this.full.heights, landcover: this.landcover, landcoverClasses, soil,
+      designs: this.designs, footprints: this.footprints, strips: this.strips, effects: this.designEffects, features: features as never,
     }
   }
 
@@ -2021,49 +2079,17 @@ export class ReliefController {
     if (!this.full || !this.ground) return
     const works = this.worksInRain()
     const dug = this.footprints.length > 0 || (this.rain.dig && this.strips.length > 0)
-    const maps = this.soilMaps()
-    const soil = dug ? this.designedSoil(maps.rate, works.land.length) : null
-    this.simulation = new RainSimulation(works.ground, works.cols, works.rows, works.cellSize, {
-      ...this.simOptions({ rate: soilUnder(works, soil?.rate ?? maps.rate), storage: maps.storage }),
-      speedMap: soil?.speed ?? null, crestMap: works.crest?.crest ?? null, seepMap: works.crest?.seep ?? null,
-    }, works.stores)
-    this.baseline = dug ? new RainSimulation(works.land, works.cols, works.rows, works.cellSize, this.simOptions(maps)) : null
+    const { landcoverClasses, soil } = this.options
+    const maps = rainSoil(this.rainGrid, this.landcover, landcoverClasses, soil)
+    const options = rainOptions(this.rain, soil, maps)
+    this.simulation = rainOnWorks(works, options, maps, dug ? designedSoil(this.rainGrid, works, { strips: this.strips, effects: this.designEffects }, maps.rate) : null)
+    this.baseline = dug && !this.host ? new RainSimulation(works.land, works.cols, works.rows, works.cellSize, options) : null
     this.domainMask = null
     this.playing = false
     this.network?.reset()
     this.connectNetwork()
     this.lastRained = 0
     this.emitStats()
-  }
-
-  /**
-   * The soil of the designed land: where a hedge bank or a grass strip
-   * stands, it drinks more, and grass slows the water. Null when no work
-   * changes it.
-   */
-  private designedSoil(rate: Float32Array, n: number): { rate: Float32Array; speed: Float32Array | null } | null {
-    const effects: Array<{ cells: number[]; effect: SoilEffect }> = []
-    for (const [id, effect] of this.designEffects) {
-      const cells = this.worksInRain().cells.get(id)
-      if (cells) effects.push({ cells, effect })
-    }
-    for (const strip of this.strips) effects.push({ cells: this.toSimCells(ringCells(this.meta.cols, this.meta.rows, this.cell, strip.ring)), effect: strip.effect })
-    if (!effects.length) return null
-    const out = Float32Array.from(rate)
-    let speed: Float32Array | null = null
-    const factors = new Float32Array(n).fill(1)
-    for (const { cells, effect } of effects) {
-      for (const i of cells) {
-        if (i >= n) continue
-        factors[i] = Math.max(factors[i], effect.rateFactor)
-        if (effect.speed) {
-          speed ??= new Float32Array(n)
-          speed[i] = speed[i] > 0 ? Math.min(speed[i], effect.speed) : effect.speed
-        }
-      }
-    }
-    for (let i = 0; i < n; i++) out[i] *= factors[i]
-    return { rate: out, speed }
   }
 
   setRain(settings: Partial<RainSettings>) {
@@ -2111,7 +2137,10 @@ export class ReliefController {
     const sim = this.simulation
     if (!sim || !this.playing || !this.scene) return
     const start = performance.now()
-    const steps = this.rain.speed * 2
+    // Beside another land, the same minute of the same rain as there.
+    const until = this.host?.simulation?.time
+    const late = this.guest?.simulation && this.guest.playing ? sim.time - this.guest.simulation.time : 0
+    const steps = until != null ? Math.round((until - sim.time) / this.simDt) : late > 10 * this.simDt ? 0 : this.rain.speed * 2
     let elapsed = 0
     for (let s = 0; s < steps; s++) {
       sim.step(this.simDt)
@@ -2129,20 +2158,6 @@ export class ReliefController {
       this.emitStats()
       if (this.footprints.length || this.network?.stores.size) this.emitDesigns()
     }
-  }
-
-  private toSimCells(cells: number[]): number[] {
-    const { cols } = this.meta
-    const factor = this.simFactor
-    const simCols = Math.floor(cols / factor)
-    const simRows = Math.floor(this.meta.rows / factor)
-    const set = new Set<number>()
-    for (const i of cells) {
-      const c = Math.floor((i % cols) / factor)
-      const r = Math.floor(Math.floor(i / cols) / factor)
-      if (c < simCols && r < simRows) set.add(r * simCols + c)
-    }
-    return [...set]
   }
 
   /** Simulation cells inside the map's boundary (the margin excluded). */
@@ -2232,6 +2247,21 @@ export class ReliefController {
     const window = daylightWindow(lat, lng, this.sunDayStart(date))
     if (!window) return { min: 0, max: 24 * 60 - 5 }
     return { min: Math.floor(window.rise / 5) * 5, max: Math.min(24 * 60 - 5, Math.ceil(window.set / 5) * 5) }
+  }
+
+  /** What the sun reads of this land and its plants, for its hours to be counted away from the page (relief/ideas). */
+  sunLand(): SunLand | null {
+    if (!this.full) return null
+    const [lng, lat] = this.location
+    const altitudes = this.plantAltitudes
+    // An AI's draft is not on the map yet: it casts no shade.
+    const kept = altitudes ? this.plants.flatMap((plant, i) => (plant.draft ? [] : [i])) : []
+    const day = (date: 'summer' | 'winter') => ({ start: this.sunDayStart(date).valueOf(), month: this.sunLeafMonth(date) })
+    return {
+      meta: this.meta, base: this.sunBase(this.full.heights), lat, lng,
+      plants: kept.map((i) => this.plants[i]), altitudes: Float32Array.from(kept, (i) => altitudes![i]),
+      days: { summer: day('summer'), winter: day('winter') },
+    }
   }
 
   sunInstant(): Date {
@@ -2771,9 +2801,14 @@ export class ReliefController {
     return { ...measure, lengthM, ground: ground && { ...ground, alongM: (ground.alongM * lengthM) / measure.lengthM } }
   }
 
-  /** The altitude of the ground at a point in grid metres. */
-  private heightAt(p: XY): number {
+  /** The altitude of the ground (m) at a place of the grid, in metres. */
+  heightAt(p: XY): number {
     return this.groundHeight({ c: p.x / this.cell, r: p.y / this.cell })
+  }
+
+  /** The altitude (m) of the land there before anything was dug: the same whichever plan one looks at. */
+  landAt(p: XY): number | null {
+    return this.full && heightAt(this.full.heights, this.meta.cols, this.meta.rows, this.cell, p.x, p.y)
   }
 
   // ---- Several elements at once: taken in a loop, ringed, carried together (arrange.ts) ----
@@ -2947,8 +2982,30 @@ export class ReliefController {
     }
   }
 
+  /** What another part of the page has on the ground (relief/ideas), under its own name. */
+  private readonly laid = new Map<string, GroundLines>()
+
+  setLines(key: string, lines: GroundLines | null) {
+    if (lines) this.laid.set(key, lines)
+    else this.laid.delete(key)
+    this.drawLaid(key)
+  }
+
+  private drawLaid(key: string) {
+    const lines = this.laid.get(key)
+    this.scene?.setOutlines(`laid:${key}`, lines ? { ...lines, lines: lines.of().map((line) => this.onGround(line)) } : null)
+  }
+
+  /** The outline of an element of this land where it stands: a plant by its crown at the year shown. */
+  outlinesOf(feature: OverlayFeature): XY[][] {
+    const id = (feature.properties as { id?: number } | null)?.id
+    if (!feature.geometry || id == null) return []
+    return linesOf(feature.geometry, (p) => toGrid(this.meta, p)).map((line) => (line.length === 1 ? circle(line[0], Math.max(0.8, this.crownOf(id) / 2), 20) : line))
+  }
+
   /** The ground, the plants or their year changed: what is drawn on it follows. */
   private redrawOutlines() {
+    for (const key of this.laid.keys()) this.drawLaid(key)
     if (this.compared) this.drawCompared()
     if (this.selected.length) this.drawSelected()
   }

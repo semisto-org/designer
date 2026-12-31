@@ -54,6 +54,7 @@ class MapFeature < ApplicationRecord
   before_validation :move_free_drawings
   before_validation :leave_variant_once_on_the_ground
   validate :variant_of_the_same_map
+  validate :variant_still_there, if: :will_save_change_to_variant_id?
   validates :kind, presence: true
   validates :layer, inclusion: { in: LAYERS }
   validates :status, inclusion: { in: STATUSES }
@@ -120,6 +121,14 @@ class MapFeature < ApplicationRecord
     return PLANNABLE_EXISTING_KINDS.include?(kind) if layer == "existing"
     LAYERS.include?(layer)
   end
+
+  # Its variant was thrown away or deleted.
+  def variant_gone? = variant_id.present? && variant.nil?
+
+  # What it was first copied from, or itself: the same for all its copies, in
+  # whichever idea. For the comparison of two ideas only (Maps::IdeasController):
+  # never given with the element (as_geojson, exports, public views).
+  def first_origin_id = origin_id || id
 
   # Still a project: a plant not planted yet, another element marked « En projet ».
   def planned? = plant? ? !planted? : properties.to_h["planned"] == true && self.class.plannable?(layer, kind)
@@ -189,5 +198,10 @@ class MapFeature < ApplicationRecord
 
     def variant_of_the_same_map
       errors.add(:variant, :invalid) if variant && variant.map_id != map_id
+    end
+
+    # Drawn in an idea that someone threw away meanwhile, it would be nowhere to be seen.
+    def variant_still_there
+      errors.add(:base, :idea_gone) if variant_gone?
     end
 end

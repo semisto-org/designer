@@ -6,14 +6,23 @@ module Relief
   #
   # Each cell drains to its steepest lower neighbour (D8). A cell with no
   # lower neighbour (a pit, a flat) drains where a priority-flood (Barnes,
-  # Lehman & Mulla 2014, as the « Écoulement » layer of the editor,
-  # app/frontend/relief/hydro.ts) says its water spills. Borders and cells
-  # next to missing data are outlets (-1): water leaves the known relief there.
+  # Lehman & Mulla 2014) says its water spills. On the borders and next to
+  # missing data, a cell without a lower neighbour is an outlet (-1): water
+  # leaves the known relief there.
+  #
+  # The browser reads its relief the same way (app/frontend/relief/flow.ts: the
+  # « Écoulement » layer, the frost, the land draining to a stroke), cell for
+  # cell on the same ground. Two grounds are read by the tests of both sides:
+  # test/fixtures/files/flow_ground.json and flow_ground_high.json. The 3D page
+  # digs the drawn works in its ground first; here, it is the measured one.
   class FlowGrid
     # Cells the flood works on: a 1 m grid of a large map is averaged by
     # blocks down to this budget (a catchment at 2 m is still precise).
     MAX_CELLS = 300_000
     EPSILON = 1e-5
+    # Decimals of a height (m): under them, only the rounding of additions,
+    # which would settle a near tie one way here and another in the browser.
+    PRECISION = 8
     NEIGHBOURS = [ -1, 0, 1 ].product([ -1, 0, 1 ]).reject { |d| d == [ 0, 0 ] }.map { |dc, dr| [ dc, dr, Math.hypot(dc, dr) ] }.freeze
 
     attr_reader :heights, :cols, :rows, :n, :cell_m, :extent
@@ -120,7 +129,7 @@ module Relief
                 count += 1
               end
             end
-            @heights[r * @cols + c] = count.zero? ? nil : z_min + sum.to_f / count * z_unit
+            @heights[r * @cols + c] = count.zero? ? nil : (z_min + sum.to_f / count * z_unit).round(PRECISION)
           end
         end
       end

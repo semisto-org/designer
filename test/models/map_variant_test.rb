@@ -71,6 +71,12 @@ class MapVariantTest < ActiveSupport::TestCase
     assert_nil copy.features.first.properties["number"]
   end
 
+  test "the copy of a ditch that ends nowhere does not end in the ditch it copies" do
+    ditch = @map.features.create!(layer: "water", kind: "ditch", variant: @one, properties: { "planned" => true }, geometry: { "type" => "LineString", "coordinates" => [ [ 4.9080, 50.341 ], [ 4.9086, 50.341 ] ] })
+    copy = MapVariant.copy_feature!(ditch, into: @two)
+    assert_empty copy.reload.properties.slice("from_id", "to_id")
+  end
+
   test "deleting a variant trashes its own elements and retains another" do
     own = pond(variant: @one)
     common = pond

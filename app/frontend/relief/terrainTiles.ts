@@ -13,6 +13,10 @@
 export const TILE = 32
 /** Tiles out of sight between two runs that are drawn all the same: one call less. */
 const GAP = 1
+/** Runs the ground is drawn in at the most: a call costs more than a few tiles out of sight. */
+export const MOST_RUNS = 6
+/** On each half of a picture of two lands. */
+export const MOST_RUNS_BESIDE = 3
 
 export type TerrainTiles = {
   /** Vertices of the mesh across and down. */
@@ -108,8 +112,12 @@ export function heightsOf({ boxes }: TerrainTiles): { low: number; high: number 
   return { low, high }
 }
 
-/** The runs of the index buffer that hold every tile `seen` (told where its box starts in `boxes`). */
-export function seenRuns({ starts, boxes }: TerrainTiles, seen: (box: number, boxes: Float32Array) => boolean): Run[] {
+/**
+ * The runs of the index buffer that hold every tile `seen` (told where its box
+ * starts in `boxes`), `most` at the most: past that, the smallest gaps between
+ * two runs are drawn too.
+ */
+export function seenRuns({ starts, boxes }: TerrainTiles, seen: (box: number, boxes: Float32Array) => boolean, most = Infinity): Run[] {
   const runs: Run[] = []
   let last = -Infinity
   for (let k = 0; k < starts.length - 1; k++) {
@@ -120,5 +128,13 @@ export function seenRuns({ starts, boxes }: TerrainTiles, seen: (box: number, bo
     else runs.push({ start: starts[k] * 6, count: end - starts[k] * 6 })
     last = k
   }
-  return runs
+  if (runs.length <= most) return runs
+  const gaps = runs.slice(1).map((run, k) => ({ k: k + 1, wide: run.start - runs[k].start - runs[k].count }))
+  const kept = new Set(gaps.sort((a, b) => b.wide - a.wide).slice(0, most - 1).map(({ k }) => k))
+  const joined: Run[] = []
+  runs.forEach((run, k) => {
+    if (!k || kept.has(k)) joined.push(run)
+    else joined[joined.length - 1].count = run.start + run.count - joined[joined.length - 1].start
+  })
+  return joined
 }

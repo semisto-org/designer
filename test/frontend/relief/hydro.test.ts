@@ -2,7 +2,7 @@
 // (Node's own test runner and type stripping: no extra dependency).
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { analyzeDrainage, decodeGrid, downsample, MinHeap, RainSimulation } from '../../../app/frontend/relief/hydro.ts'
+import { analyzeDrainage, decodeGrid, downsample, RainSimulation } from '../../../app/frontend/relief/hydro.ts'
 
 function grid(cols: number, rows: number, f: (c: number, r: number) => number): Float32Array {
   const out = new Float32Array(cols * rows)
@@ -26,14 +26,6 @@ test('downsample averages blocks', () => {
   assert.equal(out.rows, 1)
 })
 
-test('MinHeap pops in key order', () => {
-  const heap = new MinHeap(10)
-  ;[5, 1, 4, 2, 3].forEach((key, i) => heap.push(i, key))
-  const keys: number[] = []
-  while (heap.size) keys.push([5, 1, 4, 2, 3][heap.pop()])
-  assert.deepEqual(keys, [1, 2, 3, 4, 5])
-})
-
 test('drainage of a tilted plane flows downhill and conserves area', () => {
   const cols = 20
   const rows = 30
@@ -55,7 +47,10 @@ test('drainage finds a closed bowl and its depth', () => {
   const { depression, receiver } = analyzeDrainage(heights, cols, rows, 1)
   const centre = 10 * cols + 10
   assert.ok(Math.abs(depression[centre] - 3) < 0.05, `bowl depth ~3 m, got ${depression[centre]}`)
-  assert.equal(receiver[0], -1)
+  // The corner is the highest ground: its water runs in, and all of it leaves by the lowest edge.
+  assert.equal(receiver[0], cols + 1)
+  const out = [...receiver.keys()].filter((i) => receiver[i] < 0)
+  assert.ok(out.length > 0 && out.every((i) => (i % cols) % (cols - 1) === 0 || i < cols || i >= cols * (rows - 1)))
 })
 
 test('rain keeps its mass balance: rained = infiltrated + outflow + stored', () => {

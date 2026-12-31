@@ -3,14 +3,17 @@
 
 import { api, ApiError } from '@/lib/api'
 import { t } from '@/lib/i18n'
+import { StepRefused } from '@/map/editor/history'
+import type { IdeaAct } from '@/map/editor/ideaSteps'
 import type { MapFeature } from '@/types'
 import { areaOf, PATCH_SHOWN } from '@/relief/stroke/planting.ts'
 import { toGrid, type GridMeta } from '@/relief/grid'
 import { grownAs, type Kin } from './grown.ts'
 import { inputsOf } from './inputs.ts'
-import { Keeper } from './keeper.ts'
+import { Keeper, NotReached, type IdeaAnswer } from './keeper.ts'
 import type { LandPage } from './land.ts'
 import type { Answer, Op } from './outbox.ts'
+import { ideaStepSaid } from './names.ts'
 import { Shelf, type Box } from './shelf.ts'
 
 /** A gesture that gets no answer in this long (ms) is sent again later. */
@@ -22,6 +25,9 @@ function browserBox(): Box | null {
 
 /** A session to open again, a server that restarts, too many requests: it will pass, the gesture waits. */
 const PASSING = new Set([401, 408, 419, 425, 429])
+const passes = (error: unknown): boolean => !(error instanceof ApiError) || error.status >= 500 || PASSING.has(error.status)
+  // The page's own key has expired (a tablet left open): the server says so without a word of ours.
+  || (error.status === 422 && typeof error.data.message !== 'string')
 
 async function send(mapId: number, token: string, changes: Op[]): Promise<Answer> {
   try {
@@ -30,11 +36,20 @@ async function send(mapId: number, token: string, changes: Op[]): Promise<Answer
     })
     return { is: 'done', ...done }
   } catch (error) {
-    if (!(error instanceof ApiError) || error.status >= 500 || PASSING.has(error.status)) return { is: 'lost' }
-    if (error.status === 409 && Array.isArray(error.data.conflicts)) return { is: 'conflict', conflicts: error.data.conflicts as Extract<Answer, { is: 'conflict' }>['conflicts'] }
-    // The page's own key has expired (a tablet left open): the server says so without a word of ours.
-    if (error.status === 422 && typeof error.data.message !== 'string') return { is: 'lost' }
-    return { is: 'refused', message: typeof error.data.message === 'string' ? error.data.message : '' }
+    if (passes(error)) return { is: 'lost' }
+    const { status, data } = error as ApiError
+    if (status === 409 && Array.isArray(data.conflicts)) return { is: 'conflict', conflicts: data.conflicts as Extract<Answer, { is: 'conflict' }>['conflicts'] }
+    return { is: 'refused', message: typeof data.message === 'string' ? data.message : '' }
+  }
+}
+
+async function sendIdea(mapId: number, token: string, act: IdeaAct): Promise<IdeaAnswer> {
+  try {
+    return await api(`/maps/${mapId}/ideas`, { method: 'POST', body: { step: { token, ...act } }, signal: AbortSignal.timeout(PATIENCE_MS) })
+  } catch (error) {
+    if (passes(error)) throw new NotReached()
+    const { message } = (error as ApiError).data
+    throw new StepRefused(typeof message === 'string' ? message : t('relief_ideas.failed'))
   }
 }
 
@@ -45,6 +60,15 @@ export function keepLand(land: LandPage, mapId: number, meta: GridMeta, drawn: (
     show: () => { land.show(); drawn() },
     send: (token, ops) => send(mapId, token, ops),
     several: (count) => t('relief_repair.steps.several', { count }),
+    meant: (changes) => land.apart.current?.(changes, () => keeper.fresh()) ?? changes,
+    idea: (token, act) => sendIdea(mapId, token, act),
+    called: (step) => ideaStepSaid(step, land.ideas.nameOf),
+    acted: (done, { variants, features, removed }) => {
+      land.ideas.learnt(variants)
+      land.learnt(features, removed)
+      land.acted.current?.(done)
+      drawn()
+    },
   }, land.history, new Shelf(browserBox(), land.userId, mapId))
   const kin: Kin = {
     of: (id) => keeper.originOf(id), drawnAs: (id) => keeper.drawnAs(id),
@@ -60,7 +84,11 @@ export function keepLand(land: LandPage, mapId: number, meta: GridMeta, drawn: (
       })
     },
   }
-  land.keeper.current = { overlay: (known) => keeper.outbox.overlay(known), grown: (plants, shown) => grownAs(plants, shown, kin) }
+  land.keeper.current = {
+    overlay: (known) => keeper.outbox.overlay(known), grown: (plants, shown) => grownAs(plants, shown, kin),
+    do: (label, changes) => keeper.do(label, changes), fresh: () => keeper.fresh(), came: (token) => keeper.outbox.came(token), settled: () => keeper.outbox.settled(),
+    begin: (from) => keeper.begin(from), act: (step) => keeper.act(step), takeBack: (token) => keeper.takeBack(token), twinOf: (id) => keeper.twinOf(id), busy: () => keeper.busy,
+  }
   // What waited from an earlier visit shows from the start.
   if (keeper.outbox.size) { land.show(); drawn() }
   return keeper

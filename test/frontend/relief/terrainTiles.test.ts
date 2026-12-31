@@ -85,3 +85,20 @@ test('what is seen is drawn in few runs, and nothing seen is left out', () => {
   assert.ok(runs.length <= 6, `${runs.length} runs`)
   assert.ok(count < seen * 1.5 && count < (cols - 1) * (rows - 1) / 4, `${count} squares drawn for ${seen} seen`)
 })
+
+test('the ground in sight takes at most so many calls, and none of it is missing', () => {
+  const [cols, rows] = [321, 257]
+  const tiles = cutTiles(cols, rows)
+  boundTiles(tiles, mesh(cols, rows, () => 0))
+  // A slanting strip: a run for nearly every tile of it.
+  const seen = (at: number, boxes: Float32Array) => Math.abs(boxes[at] - boxes[at + 2]) < 30
+  const free = seenRuns(tiles, seen)
+  assert.ok(free.length > 4)
+  for (const most of [1, 3, 4]) {
+    const runs = seenRuns(tiles, seen, most)
+    assert.ok(runs.length <= most)
+    for (const { start, count } of free) assert.ok(runs.some((run) => run.start <= start && run.start + run.count >= start + count))
+    for (let k = 1; k < runs.length; k++) assert.ok(runs[k].start > runs[k - 1].start + runs[k - 1].count)
+  }
+  assert.deepEqual(seenRuns(tiles, seen, free.length), free)
+})

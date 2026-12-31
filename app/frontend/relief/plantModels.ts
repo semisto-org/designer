@@ -31,6 +31,7 @@ import { gatherInstances } from './instances.ts'
 import { barkColor, densityOf, flowerColor, fruitColor, type LeafTexture } from './plantLook.ts'
 import { blend, leafPaint, NATURAL_GREENS, shadePaint, STRAW, TWIGS } from './plantPaint.ts'
 import type { LivingPlants } from './livingPlants.ts'
+import type { SunCasters } from './sunCasters.ts'
 
 export { NATURAL_GREENS }
 
@@ -167,6 +168,25 @@ function shapesOf(plant: ScenePlant): Shape[] {
   return shapes
 }
 
+const WHOLE = [1, 1, 1]
+const WOODY = new Set<Shape>(['trunk', 'stems', 'branches'])
+
+/**
+ * The sun casts a plant leaf by leaf (sunCasters.ts) even where the eye sees
+ * a simple crown: the shade it receives is read half a crown towards the sun,
+ * clear of its own leaves, which would speckle the side in full light.
+ */
+function clearOfItsLeaves(material: THREE.MeshStandardMaterial) {
+  material.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader.replace('#include <shadowmap_vertex>', `#include <shadowmap_vertex>
+      #if defined( USE_SHADOWMAP ) && defined( USE_INSTANCING ) && NUM_DIR_LIGHT_SHADOWS > 0
+        vec3 alongLight = vec3(directionalShadowMatrix[0][0][2], directionalShadowMatrix[0][1][2], directionalShadowMatrix[0][2][2]);
+        vDirectionalShadowCoord[0].z -= 0.5 * max(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz)) * length(alongLight);
+      #endif`)
+  }
+  material.customProgramCacheKey = () => 'simple-crown'
+}
+
 const ZERO = new THREE.Matrix4().makeScale(0, 0, 0)
 /** How much of a ghost plant shows: enough to read its size, not enough to take it for planted. */
 const GHOST_OPACITY = 0.55
@@ -220,7 +240,9 @@ export class PlantLayer {
         material.opacity = GHOST_OPACITY
         material.depthWrite = false
       }
+      if (living && !WOODY.has(shape)) clearOfItsLeaves(material)
       const mesh = new THREE.InstancedMesh(shapeGeometry(shape), material, counts[shape])
+      if (living) mesh.userData.plant = true
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
       mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(counts[shape] * 3), 3)
       // The bounding sphere changes with every year: never culled.
@@ -235,7 +257,7 @@ export class PlantLayer {
       for (const [shape, slot] of Object.entries(this.slots[index]) as [Shape, number][]) this.owners.get(shape)![slot] = index
     })
     if (living) {
-      living.attach(plants, altitudes, (hidden) => this.setHidden(hidden))
+      living.attach(plants, altitudes, (hidden) => this.setHidden(hidden), (casters, skipped) => this.castSimple(casters, skipped))
       this.group.add(living.group)
     }
     this.setColors(NATURAL_GREENS)
@@ -251,6 +273,23 @@ export class PlantLayer {
     if (hidden.every((value, i) => value === this.hidden[i])) return
     this.hidden.set(hidden)
     this.showShapes()
+  }
+
+  /** The simple shapes of the plants the sun has no model for (all but those `skipped`), whole or hidden to the eye. */
+  private castSimple(casters: SunCasters, skipped: Uint8Array) {
+    const matrix = new THREE.Matrix4()
+    for (const [shape, mesh] of this.meshes) {
+      // Flowers and fruits lie on the crown that already casts.
+      if (shape === 'dots') continue
+      const matrices = this.matrices.get(shape)!
+      const key = `shape ${shape}`
+      this.owners.get(shape)!.forEach((owner, slot) => {
+        if (skipped[owner] || !(matrices[slot * 16] || matrices[slot * 16 + 2])) return
+        const { index, attributes } = mesh.geometry
+        casters.shelf.put(key, { position: attributes.position.array, index: index?.array ?? null, open: shape === 'weep' })
+        casters.add(key, matrix.fromArray(matrices, slot * 16), WHOLE)
+      })
+    }
   }
 
   /**

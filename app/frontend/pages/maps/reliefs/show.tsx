@@ -42,6 +42,7 @@ import { browserMemory, strokeHandAsked } from '@/relief/stroke/choice'
 import type { StrokeHandHandle } from '@/relief/stroke/StrokeHand'
 import { addTask as addTaskTo, type NewTask } from '@/relief/addTask'
 import { stakesAsked } from '@/relief/fieldDay/asked'
+import type { Half, IdeaActs, IdeaLand } from '@/relief/ideas/types'
 import type { StartKit } from '@/relief/start/kit'
 import type { StartActs } from '@/relief/start/StartBook'
 import type { Ground } from '@/relief/start/StartPage'
@@ -85,13 +86,16 @@ import { peopleOf, usePresence } from '@/collab/presence/presence'
 import { useLiveFeatures } from '@/map/drawing/liveFeatures'
 import { canBePlanned } from '@/map/scenario'
 import { compareStore, pickCompared, useCompared } from '@/map/variants/compare'
-import { initVariants, setVariants, shownVariantId, showVariant, useShownVariant, useVariants } from '@/map/variants/store'
+import { initVariants, setVariants, shownVariantId, showVariant, useShownVariant, useVariants, variantStore } from '@/map/variants/store'
 import type { MapVariant } from '@/map/variants/variants'
 import { UndoHistory } from '@/map/editor/history'
 import type { LandKeeper, LandPage } from '@/relief/keep/land'
 import { LiveQueue } from '@/relief/liveQueue'
+import { Told } from '@/relief/told'
 import { ReliefPresence } from '@/relief/ReliefPresence'
 import { VariantRow } from '@/relief/VariantRow'
+import { IdeasNews } from '@/relief/ideas/IdeasNews'
+import { KnownIdeas } from '@/relief/ideas/known'
 import { keepViewForReload, readReloadView } from '@/lib/reloadView'
 import { importInPlace } from '@/lib/staleChunks'
 
@@ -101,6 +105,8 @@ const ElementStudio = lazy(() => import('@/relief/elements/ElementStudio'))
 const StrokeHand = lazy(() => import('@/relief/stroke/StrokeHand'))
 // A ribbon that cannot come never takes the view away with it.
 const FieldDay = lazy(() => importInPlace(() => import('@/relief/fieldDay/FieldDay')).catch(() => ({ default: () => null })))
+// Another idea for the same land, seen beside the first (relief/ideas).
+const Ideas = lazy(() => importInPlace(() => import('@/relief/ideas/Ideas')).catch(() => ({ default: () => null })))
 // From the address to the land in relief, tried with the same hand (relief/start).
 const StartPage = lazy(() => import('@/relief/start/StartPage'))
 const StartBook = lazy(() => import('@/relief/start/StartBook'))
@@ -243,6 +249,8 @@ const GROWING_KINDS = new Set(['plant', 'patch', 'existing_tree', 'existing_hedg
 const NOT_DRAWN = new Set([...GROWING_KINDS, 'boundary'])
 /** How often what teammates changed is drawn, when it comes in a crowd (ms). */
 const NEWS_BEAT_MS = 500
+/** So long (ms) without another change: that was the last of them. */
+const NEWS_CROWD_MS = 50
 
 const noNews = () => () => {}
 
@@ -318,17 +326,33 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
   /** The elements as the server last gave them; with the hand that draws, what is on its way to it is laid over them (relief/keep). */
   const known = useRef<MapFeature[]>(features)
   const landKeeper = useRef<LandKeeper | null>(null)
-  const keepElements = useCallback((list: MapFeature[]) => {
+  /** What the page was told since it asked for a list, and what teammates change meanwhile. */
+  const [told] = useState(() => new Told<MapFeature>())
+  const [news] = useState(() => new LiveQueue<MapFeature>())
+  const layElements = useCallback((list: MapFeature[]) => {
     known.current = list
     featureList.current = landKeeper.current?.overlay(list) ?? list
     setElements(featureList.current)
   }, [])
+  const keepElements = useCallback((list: MapFeature[]) => {
+    news.back(told.heard(known.current, list).came)
+    layElements(list)
+  }, [told, news, layElements])
+  /** The elements and their plants as the server has them now. */
+  const reloadLand = useCallback((also: string[] = [], onFinish?: () => void) => {
+    const came = told.ask()
+    router.reload({ only: ['growingPlants', 'features', ...also], onBeforeUpdate: (page) => came(page.props.features as MapFeature[] | undefined), onFinish })
+  }, [told])
   // The land today or the project: the 3D shows one at a time, as the plan does.
   // The project has variants (map/variants): the one looked at is the same as on the map.
+  const variantsGiven = useRef<number | null>(null)
   useLayoutEffect(() => {
     initVariants(map.id, variants)
+    // With the hand, they follow what one does (relief/ideas/known): the page's own list may be older than that.
+    if (handAsked && variantsGiven.current === map.id) return void ideas.refresh()
+    variantsGiven.current = map.id
     setVariants(variants)
-  }, [map.id, variants])
+  }, [map.id, variants]) // eslint-disable-line react-hooks/exhaustive-deps
   const variantId = useShownVariant()?.id ?? null
   const hasVariants = useVariants((s) => s.variants.length > 0)
   const comparing = useCompared() != null
@@ -391,12 +415,8 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
   }, [growingPlants, growPlants])
   useEffect(() => {
     // Asked for before the last save, a list may come back after it: what one just did does not jump back.
-    const now = new Map(known.current.map((f) => [f.properties.id, f]))
-    keepElements(features.map((f) => {
-      const here = now.get(f.properties.id)
-      return here && here.properties.lockVersion > f.properties.lockVersion ? here : f
-    }))
-  }, [features, keepElements])
+    layElements(told.over(features, known.current))
+  }, [features, told, layElements])
 
   // ---- Any element of the library, drawn and set here (relief/elements).
   const [studioRequest, setStudioRequest] = useState<StudioRequest>(null)
@@ -409,6 +429,14 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
   const fieldDay = useRef<FieldDayHandle | null>(null)
   const [stakes, setStakes] = useState(() => (handAsked ? stakesAsked(window.location.search) : null))
   const [bookOpen, setBookOpen] = useState(!!stakes)
+  // Two ideas side by side (relief/ideas): the half of the picture the one worked on has, null when it has it all.
+  const [half, setHalf] = useState<Half | null>(null)
+  /** An idea as it stands on the land, whichever is worked on. */
+  const ideaLand = useRef<(id: number | null) => IdeaLand>(null!)
+  ideaLand.current = (id) => {
+    const own = featuresOf(ofVariant(featureList.current as unknown as OverlayFeature[], id), 'project')
+    return { features: own, growing: grownIn(landKeeper.current?.grown(growing.current, featureList.current) ?? growing.current, own) }
+  }
   // The first hour on a land (relief/start): its notebook lies where that one does, and its hand takes the place of the inks.
   const [startKit, setStartKit] = useState<StartKit | null>(null)
   const startMode = useSyncExternalStore(startKit?.session.subscribe ?? noNews, () => startKit?.session.get().mode ?? null)
@@ -500,38 +528,47 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
 
   // ---- What teammates change shows here at once, or as soon as the tool in hand is put down.
   const userId = usePage<SharedProps>().props.currentUser?.id ?? null
+  const [ideas] = useState(() => new KnownIdeas({
+    get: () => variantStore.get().variants, set: setVariants, busy: () => inHand(),
+    ask: () => api<{ variants: MapVariant[] }>(`/maps/${map.id}/variants`).then((answer) => answer.variants),
+  }))
   const land = useMemo<LandPage | null>(() => (journal ? {
     userId, history: journal, keeper: landKeeper,
     known: (id) => known.current.find((f) => f.properties.id === id),
-    learnt: (came, removed) => learnt.current(came, removed), show: () => showKept.current(),
-  } : null), [journal, userId])
-  const news = useRef(new LiveQueue<MapFeature>())
-  const inHand = () => !!studio.current?.holding() || !!hand.current?.holding() || !!controller.current?.waterKind || saving.current || heldScene.current != null
+    learnt: (came, removed) => learnt.current(came, removed), show: () => showKept.current(), apart: { current: null }, across: { current: null },
+    ideas, acted: { current: null },
+  } : null), [journal, userId, ideas])
+  const inHand = () => !!landKeeper.current?.busy() || !!studio.current?.holding() || !!hand.current?.holding() || !!controller.current?.waterKind || saving.current || heldScene.current != null
   const showNews = useRef(() => {})
-  // One change shows at once; those that come in a crowd (phases kept, a palette laid out) are drawn together at the next beat.
-  const shownAt = useRef(-Infinity)
-  const newsCame = () => { if (performance.now() - shownAt.current > NEWS_BEAT_MS) showNews.current() }
+  // One change shows at once; those that come in a crowd (phases kept, a palette laid out, an idea thrown away) are drawn together, once the last is there or at the next beat.
+  const crowd = useRef(0)
+  const newsCame = () => {
+    window.clearTimeout(crowd.current)
+    crowd.current = window.setTimeout(() => showNews.current(), NEWS_CROWD_MS)
+  }
   showNews.current = () => {
-    if (!news.current.size || inHand()) return
-    const { changed, gone } = news.current.take(known.current)
+    if (!news.size || inHand()) return
+    const { changed, gone } = news.take(known.current)
     if (gone.length) removeElements(gone)
     if (!changed.length) return
     // Someone started a variant: its name comes with its first element.
-    const named = new Set(variants.map((v) => v.id))
-    if (changed.some((f) => f.properties.variant_id != null && !named.has(f.properties.variant_id))) router.reload({ only: ['variants'] })
+    const named = new Set((handAsked ? variantStore.get().variants : variants).map((v) => v.id))
+    if (changed.some((f) => f.properties.variant_id != null && !named.has(f.properties.variant_id))) {
+      if (handAsked) void ideas.refresh()
+      else router.reload({ only: ['variants'] })
+    }
     upsertElements(changed)
-    shownAt.current = performance.now()
   }
   useLiveFeatures(map.id, userId, {
     features: elements,
     selectedId: studioRequest?.step === 'sheet' ? studioRequest.id : null,
-    upsertFeatures: (list) => { news.current.changed(list); newsCame() },
-    removeFeatures: (ids) => { news.current.gone(ids); newsCame() },
+    upsertFeatures: (list) => { news.changed(list); newsCame() },
+    removeFeatures: (ids) => { news.gone(ids); newsCame() },
     notify: (message) => toast(message),
   })
   useEffect(() => {
     const timer = window.setInterval(() => showNews.current(), NEWS_BEAT_MS)
-    return () => window.clearInterval(timer)
+    return () => { window.clearInterval(timer); window.clearTimeout(crowd.current) }
   }, [])
 
   /** Several elements saved one after the other: the 3D is redrawn once, after the last. */
@@ -551,7 +588,7 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
     window.clearTimeout(plantsReload.current)
     plantsReload.current = window.setTimeout(() => {
       // Without network, what is done waits: the first save that goes through asks again.
-      if (navigator.onLine) router.reload({ only: ['growingPlants', 'features'] })
+      if (navigator.onLine) reloadLand()
     }, 200)
     scheduleReload(map.id)
   }
@@ -951,6 +988,33 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
     togglePlay,
     saturday: () => { startKit?.session.close(); setBookOpen(true) },
     clear: () => { setProbe(null); setPlantInfo(null); setRoofPick(null) },
+  }
+
+  /** What two ideas side by side (relief/ideas) ask of the page. */
+  const ideaActs: IdeaActs = {
+    reload: () => new Promise((resolve) => reloadLand([], resolve)),
+    noon: (date) => {
+      const c = controller.current
+      if (!c || !date) return updateSun({ mode: 'off' })
+      const { min, max } = c.sunWindow(date)
+      updateSun({ mode: 'instant', date, minutes: Math.round((min + max) / 2) })
+    },
+    keepSky: () => {
+      const [light, leaves, year] = [sun, season.season, growth.target]
+      return () => { updateSun(light, false); season.setSeason(leaves); growth.set(year) }
+    },
+    clear: () => {
+      askStudio(null)
+      putToolsDown()
+      if (nightOn) setNightOn(false)
+      setDayRunning(false)
+      resetRain()
+      setProbe(null)
+      setPlantInfo(null)
+      setRoofPick(null)
+      if (sceneViewRef.current === 'existing') chooseSceneView('project')
+      if (view && (!view.features || view.base === 'blocks')) updateView({ features: true, ...(view.base === 'blocks' ? { base: 'ortho' as const } : {}) })
+    },
   }
 
   /** The same shower, with or without the works: from its first drop. */
@@ -1879,6 +1943,7 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
   const barShown = plantCount > 0 && plantsView.on && niva.mode !== 'driving' && !starting
   // The hand that draws has its place at the bottom left of the scene, on a tablet and up.
   const handOn = handAsked && ready && (!phone || starting) && !presenting
+  const twoIdeas = half != null && handOn
   const bookShown = bookOpen && handOn
   const startShown = startMode != null && !bookShown && !presenting
   const handFree = !exploring && !studioBusy && !waterOpen && !plantTool && !figurePlacing && !comparing && studioRequest?.step !== 'group'
@@ -1901,37 +1966,50 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
   } as CSSProperties
 
   return (
-    <div className="relative h-dvh w-full overflow-hidden bg-[#dfe9ee]" style={room}>
-      <div
-        ref={container}
-        className={clsx('absolute inset-0', (niva.mode === 'placing' || walk === 'placing' || waterKind || figurePlacing || plantTool) && 'cursor-crosshair', walking && 'cursor-grab active:cursor-grabbing')}
-        onPointerDown={onPointerDown}
-        onPointerUp={onPointerUp}
-        onPointerCancel={() => {
-          pointer.current = null
-          if (reshaping.current) studio.current?.up()
-          reshaping.current = false
-        }}
-        onPointerMove={onPointerMove}
-      />
-      {handAsked && ready && (
-        <Contained part="stroke_hand" card="bottom-3 left-(--scene-left)"><Suspense fallback={null}>
-          <StrokeHand
-            key={landed} ref={hand} mapId={map.id} controller={controller} surface={container} touch={touch}
-            active={handOn && handFree && !bookShown} project={drawnMode === 'project'} elements={elements} growing={growingPlants} growth={growth} today={Math.round(plantToday)}
-            selectedId={studioRequest?.step === 'sheet' ? studioRequest.id : null}
-            onTake={(ink) => {
-              askStudio(null)
-              putToolsDown()
-              setProbe(null)
-              setPlantInfo(null)
-              setRoofPick(null)
-              // What one draws is a project, not on the ground yet: « Aujourd'hui » would hide it.
-              if (ink && drawnMode !== 'project') { setDrawMode('project'); chooseSceneView('project') }
-            }}
-            onMore={openAdd} onSheet={(id) => askStudio({ step: 'sheet', id })} onPlanted={reloadPlants}
-            land={land!} onHeld={() => { setPlantInfo(null); setProbe(null); setRoofPick(null) }}
-            guest={startKit && startMode ? (lent) => <Suspense fallback={null}><StartGuest kit={startKit} lent={lent} controller={controller} /></Suspense> : undefined}
+    <div data-relief-page="" data-ideas={twoIdeas ? '' : undefined} className="relative h-dvh w-full overflow-hidden bg-[#dfe9ee]" style={room}>
+      {/* The land one works on, with the hand that draws on it: the whole page, or one half of it. */}
+      <div className={twoIdeas ? 'idea-half idea-worked' : 'absolute inset-0'} data-half={twoIdeas ? half : undefined}>
+        <div
+          ref={container}
+          className={clsx('absolute inset-0', (niva.mode === 'placing' || walk === 'placing' || waterKind || figurePlacing || plantTool) && 'cursor-crosshair', walking && 'cursor-grab active:cursor-grabbing')}
+          onPointerDown={onPointerDown}
+          onPointerUp={onPointerUp}
+          onPointerCancel={() => {
+            pointer.current = null
+            if (reshaping.current) studio.current?.up()
+            reshaping.current = false
+          }}
+          onPointerMove={onPointerMove}
+        />
+        {handAsked && ready && (
+          <Contained part="stroke_hand" card="bottom-3 left-(--scene-left)"><Suspense fallback={null}>
+            <StrokeHand
+              key={landed} ref={hand} mapId={map.id} controller={controller} surface={container} touch={touch}
+              active={handOn && handFree && !bookShown} project={drawnMode === 'project'} elements={elements} growing={growingPlants} growth={growth} today={Math.round(plantToday)}
+              selectedId={studioRequest?.step === 'sheet' ? studioRequest.id : null}
+              onTake={(ink) => {
+                askStudio(null)
+                putToolsDown()
+                setProbe(null)
+                setPlantInfo(null)
+                setRoofPick(null)
+                // What one draws is a project, not on the ground yet: « Aujourd'hui » would hide it.
+                if (ink && drawnMode !== 'project') { setDrawMode('project'); chooseSceneView('project') }
+              }}
+              onMore={openAdd} onSheet={(id) => askStudio({ step: 'sheet', id })} onPlanted={reloadPlants}
+              land={land!} onHeld={() => { setPlantInfo(null); setProbe(null); setRoofPick(null) }}
+              guest={startKit && startMode ? (lent) => <Suspense fallback={null}><StartGuest kit={startKit} lent={lent} controller={controller} /></Suspense> : undefined}
+            />
+          </Suspense></Contained>
+        )}
+      </div>
+      {handAsked && <IdeasNews mapId={map.id} userId={userId} ideas={ideas} />}
+      {handOn && !starting && !bookShown && (
+        <Contained part="two_ideas" onFault={() => { setHalf(null); toast(t('relief.page.part_closed'), { tone: 'error' }) }}><Suspense fallback={null}>
+          <Ideas
+            key={`ideas-${landed}`} map={{ id: map.id, name: map.name }} controller={controller} hand={hand} land={land!} landOf={ideaLand} elements={elements} growing={growingPlants} growth={growth}
+            today={Math.round(plantToday)} origin={growingPlants.origin} sun={sun} walking={walk === 'walking'} touch={touch}
+            free={handFree && !inScene && !sheetOpen} half={half} onHalf={setHalf} acts={ideaActs} onFeatures={upsertElements}
           />
         </Suspense></Contained>
       )}
@@ -1940,11 +2018,11 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
           <StartBook
             map={map} start={start} history={journal!} begins={!!ground} first={ground?.first ?? null} onPlace={ground?.onPlace} onFirst={provisional != null} overview={overview}
             landed={landed} troubled={landTrouble} controller={controller} elements={elements} touch={touch} phone={phone}
-            free={handFree && !inScene && !sheetOpen && !bookOpen && !presenting} sun={sunInfo} stats={stats} playing={playing} rain={rain} acts={startActs} onKit={setStartKit}
+            free={handFree && !inScene && !sheetOpen && !bookOpen && !presenting && !twoIdeas} sun={sunInfo} stats={stats} playing={playing} rain={rain} acts={startActs} onKit={setStartKit}
           />
         </Suspense></Contained>
       )}
-      {handOn && !starting && (
+      {handOn && !starting && !twoIdeas && (
         <Contained part="field_day" onFault={() => { setStakes(null); setBookOpen(false); toast(t('relief.page.part_closed'), { tone: 'error' }) }}><Suspense fallback={null}>
           <FieldDay
             key={`day-${landed}`} ref={fieldDay} map={{ id: map.id, name: map.name }} controller={controller} studio={studio} elements={elements} touch={touch} canEdit={canEdit}
@@ -1960,14 +2038,14 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
         </Suspense></Contained>
       )}
 
-      {ready && (
+      {ready && !twoIdeas && (
         <ReliefPresence
           mapId={map.id} controller={controller} scene={container} version={namesVersion} hidden={presenting}
           selectedId={studioRequest?.step === 'sheet' ? studioRequest.id : null} nameOf={(id) => nameOf(id)?.text ?? null}
           className="absolute left-2 top-26 z-20 rounded-full bg-paper px-2 py-1 shadow-md ring-1 ring-loam-200 empty:hidden sm:left-(--scene-left) sm:top-3"
         />
       )}
-      {ready && namesOn && <NamesLayer controller={controller} nameOf={nameOf} version={namesVersion} />}
+      {ready && namesOn && !twoIdeas && <NamesLayer controller={controller} nameOf={nameOf} version={namesVersion} />}
 
       {loadingLabel && !provisional && (
         <div className="pointer-events-none absolute inset-x-0 top-1/2 z-10 flex -translate-y-1/2 justify-center px-6">
@@ -2045,7 +2123,7 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
       )}
       {starting ? null : phone
         ? (!presenting || presentSettings) && !inScene && <PanelPhone {...shell} bars={!presenting} open={panelOpen && !sheetOpen} onAdd={canEdit && ready ? () => openAdd() : undefined} />
-        : <PanelCard {...shell} hidden={(presenting && !presentSettings) || bookShown} />}
+        : <PanelCard {...shell} hidden={(presenting && !presentSettings) || bookShown || twoIdeas} />}
 
       {studioOn && (
         <Suspense fallback={null}>
@@ -2073,7 +2151,7 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
             onMovePlant={movePlant}
             onGround={() => { setStudioRequest(null); setProbe(groundUnder.current) }}
             onPlant={choosePlant}
-            onPlantingChanged={() => router.reload({ only: ['growingPlants', 'features'] })}
+            onPlantingChanged={() => reloadLand()}
             onWater={(kind) => { setFigurePlacing(false); startWater(kind) }}
             figure={figurePlacing ? figure : null}
             onFigure={chooseFigure}
@@ -2172,11 +2250,11 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
       )}
 
       {(terrain.attribution || buildings?.attribution || roads?.attribution || droneCredit) && (
-        <p className="pointer-events-none absolute right-2 top-(--credits-top) z-10 rounded max-sm:left-2 bg-white/70 px-1.5 py-0.5 text-[0.65rem] text-loam-600 sm:top-auto sm:bottom-1 sm:right-(--credits-right)">
+        <p data-credits="" className="pointer-events-none absolute right-2 top-(--credits-top) z-10 rounded max-sm:left-2 bg-white/70 px-1.5 py-0.5 text-[0.65rem] text-loam-600 sm:top-auto sm:bottom-1 sm:right-(--credits-right)">
           {credits(terrain.attribution, view?.buildingsOn !== false ? buildings?.attribution : null, roads?.attribution, droneCredit)}
         </p>
       )}
-      {ready && (
+      {ready && !twoIdeas && (
         <div className={clsx(
           'absolute right-3 z-10 flex flex-col items-end gap-2.5 sm:right-(--dock-right)',
           'top-26 sm:top-3',
@@ -2218,14 +2296,14 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
         </div>
       )}
       {/* In the first hour, the page of the notebook lights the sun and lets the rain fall, and puts them out. */}
-      {ready && !presenting && !starting && (
+      {ready && !presenting && !starting && !twoIdeas && (
         <SceneChips chips={chips} className={clsx(
           'left-2 right-24 sm:left-(--scene-left) sm:right-(--scene-right) sm:justify-center',
           presentationStep ? 'top-34 sm:top-16' : withOthers ? 'top-39 sm:top-3 sm:pl-60' : 'top-26 sm:top-3',
           studioBusy && 'sm:top-auto sm:bottom-40',
         )} />
       )}
-      {inScene && !presenting && (
+      {inScene && !presenting && !twoIdeas && (
         <ExploreCard
           niva={niva.mode === 'driving' ? niva : null} settings={nivaSettings} onSettings={updateNiva} touch={touch}
           onLeave={() => (niva.mode === 'driving' ? leaveNiva() : controller.current?.stopWalk())}
@@ -2234,7 +2312,7 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
         />
       )}
       {niva.mode === 'driving' && touch && <NivaPad onKey={(key, down) => controller.current?.setNivaKey(key, down)} />}
-      {ready && barShown && !bookShown && (
+      {ready && barShown && !bookShown && !twoIdeas && (
         <GrowthBar
           year={growth.target}
           shown={growth.shown}

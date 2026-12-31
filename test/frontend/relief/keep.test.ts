@@ -1,9 +1,10 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import type { Point } from 'geojson'
-import { UndoHistory } from '../../../app/frontend/map/editor/history.ts'
+import { StepRefused, UndoHistory } from '../../../app/frontend/map/editor/history.ts'
+import type { IdeaAct } from '../../../app/frontend/map/editor/ideaSteps.ts'
 import { edited, featureOf, folded, laid, renamed, same, stateOf, undone, type Change, type ElementState } from '../../../app/frontend/map/editor/steps.ts'
-import { Keeper } from '../../../app/frontend/relief/keep/keeper.ts'
+import { Keeper, NotReached, type IdeaAnswer, type KeeperPage } from '../../../app/frontend/relief/keep/keeper.ts'
 import type { Answer, Op } from '../../../app/frontend/relief/keep/outbox.ts'
 import { Shelf, type Box } from '../../../app/frontend/relief/keep/shelf.ts'
 import type { MapFeature } from '../../../app/frontend/types/index.ts'
@@ -727,4 +728,183 @@ test('without room in the browser the history gives way first, and what waits is
 test('the values are the same whatever the order of their keys', () => {
   assert.ok(same({ a: 1, b: [1, { c: 2, d: 3 }] }, { b: [1, { d: 3, c: 2 }], a: 1 }))
   assert.ok(!same({ a: 1 }, { a: 1, b: undefined }))
+})
+
+// ---- What is done to an idea itself (relief/ideas) -----------------------------------
+
+/** A map with its ideas: Ideas::Step, as far as the page can tell. */
+class IdeasServer extends Server {
+  ideas = new Map<number, { name: string; kept: boolean; thrown: Set<number> | null }>([[1, { name: 'Mon plan', kept: true, thrown: null }]])
+  private steps = new Map<string, IdeaAnswer>()
+  lostSteps = 0
+  acts: IdeaAct[] = []
+
+  get whole() { return JSON.stringify([this.content, [...this.ideas].filter(([, idea]) => !idea.thrown).map(([id, { name, kept }]) => [id, name, kept])]) }
+
+  async step(token: string, act: IdeaAct): Promise<IdeaAnswer> {
+    if (!this.online) throw new NotReached()
+    const known = this.steps.get(token)
+    if (known) return known
+    this.acts.push(act)
+    const there = (id: number) => { const idea = this.ideas.get(id); if (!idea || idea.thrown) throw new StepRefused('partie'); return idea }
+    const own = (id: number) => [...this.rows].filter(([, row]) => !row.binned && row.state.variant_id === id).map(([key]) => key)
+    let [features, removed, origins, id]: [number[], number[], Record<string, number>, number] = [[], [], {}, 'id' in act ? act.id : 0]
+    if (act.do === 'begin') {
+      id = Math.max(...this.ideas.keys()) + 1
+      this.ideas.set(id, { name: `Idée ${id}`, kept: false, thrown: null })
+      for (const from of act.from == null ? [] : own(act.from)) {
+        const copy = this.put({ ...structuredClone(this.rows.get(from)!.state), variant_id: id })
+        features.push(copy)
+        origins[copy] = from
+      }
+    } else if (act.do === 'throw') {
+      there(id).thrown = new Set(removed = own(id))
+      removed.forEach((key) => this.remove(key))
+    } else if (act.do === 'back') {
+      const idea = this.ideas.get(id)!
+      features = [...idea.thrown ?? []]
+      features.forEach((key) => { const row = this.rows.get(key)!; row.binned = false; row.lock++ })
+      idea.thrown = null
+    } else if (act.do === 'keep') {
+      if (act.was && !this.ideas.get(act.was)!.kept) throw new StepRefused('une autre est gardée')
+      this.ideas.forEach((idea, key) => { idea.kept = key === id })
+    } else there(id).name = act.name
+    const answer = { features: features.map((key) => this.feature(key)), removed, origins, idea: { id, plan: null, retained: false }, variants: [] }
+    this.steps.set(token, answer)
+    if (this.lostSteps > 0) { this.lostSteps--; throw new NotReached() }
+    return answer
+  }
+}
+
+class IdeasPage extends Page {
+  constructor(server: IdeasServer, box: Box) {
+    super(server, box)
+    const page = (this.keeper as unknown as { page: KeeperPage }).page
+    Object.assign(page, {
+      idea: (token: string, act: IdeaAct) => server.step(token, act), called: (step: { is: string }) => step.is,
+      acted: (_done: unknown, { features, removed }: IdeaAnswer) => page.learnt(features, removed),
+    } satisfies Partial<KeeperPage>)
+  }
+}
+
+test('strokes and ideas are one history: ten steps back and forward leave the same land and the same ideas, through a reload', async () => {
+  const server = new IdeasServer()
+  const box = browser()
+  const pond = server.put(state(1, { kind: 'pond', variant_id: 1 }))
+  let page = new IdeasPage(server, box)
+  const start = server.whole
+  page.edit(pond, { notes: 'à curer' })
+  await page.keeper.begin(1)
+  const copy = server.list.find((one) => one.properties.variant_id === 2)!.properties.id
+  assert.equal(page.keeper.twinOf(copy), pond, 'the copy knows what it was made from')
+  assert.equal((page.state(copy).notes), 'à curer', 'what was on its way went first')
+  page.edit(copy, { geometry: { type: 'Point', coordinates: [5, 50] } })
+  const [bench, across] = [page.keeper.fresh(), page.keeper.fresh()]
+  page.keeper.do('banc', [{ is: 'made', id: bench, state: state(6, { variant_id: 2 }) }])
+  page.keeper.do('le calque', [{ is: 'made', id: across, state: state(6, { variant_id: 1 }), making: { copyOf: bench, twin: true } }])
+  await page.quiet()
+  assert.equal(page.keeper.twinOf(page.keeper.idOf(across)), page.keeper.idOf(bench))
+  await page.keeper.act({ is: 'kept', id: 2, was: 1 })
+  await page.keeper.act({ is: 'named', id: 2, name: 'En haut', was: 'Idée 2' })
+  page.edit(copy, { name: 'La mare haute' })
+  await page.keeper.act({ is: 'kept', id: 1, was: 2 })
+  await page.keeper.act({ is: 'thrown', id: 2 })
+  await page.quiet()
+  const end = server.whole
+  assert.equal(page.history.list.done.length, 10)
+
+  assert.equal(await page.keeper.go(-10), 10)
+  await page.quiet()
+  assert.equal(server.whole, start)
+  // Loaded again: the steps to come are still there.
+  page.keeper.dispose()
+  page = new IdeasPage(server, box)
+  assert.equal(await page.keeper.go(10), 10)
+  await page.quiet()
+  assert.equal(server.whole, end)
+  assert.equal(server.acts.filter((act) => act.do === 'begin').length, 1, 'the same idea came back: never another copy')
+  page.keeper.dispose()
+})
+
+test('« Annuler » on what was said of an idea takes it back, alone, whatever was done since', async () => {
+  const server = new IdeasServer()
+  const page = new IdeasPage(server, browser())
+  const token = await page.keeper.begin(1)
+  await page.keeper.takeBack(token)
+  assert.deepEqual([server.ideas.get(2)!.thrown != null, page.history.list.done.length, page.history.list.undone.length], [true, 0, 1])
+
+  await page.keeper.step('redo')
+  const thrown = await page.keeper.act({ is: 'thrown', id: 2 })
+  const bench = page.keeper.fresh()
+  page.keeper.do('banc', [{ is: 'made', id: bench, state: state(6, { variant_id: 1 }) }])
+  await page.quiet()
+  await page.keeper.takeBack(thrown)
+  assert.equal(server.ideas.get(2)!.thrown, null)
+  assert.equal(server.list.length, 1, 'the bench drawn since stays')
+  assert.deepEqual(page.history.list.done.map(({ label }) => label), ['begun', 'thrown', 'banc', 'back'])
+  page.keeper.dispose()
+})
+
+test('without network nothing is half done, and an answer that was lost is asked again as the same step', async () => {
+  const server = new IdeasServer()
+  const page = new IdeasPage(server, browser())
+  server.online = false
+  await assert.rejects(page.keeper.begin(1), NotReached)
+  assert.deepEqual([server.ideas.size, page.history.list.done.length], [1, 0])
+  server.online = true
+  server.lostSteps = 1
+  await assert.rejects(page.keeper.begin(1), NotReached)
+  await page.keeper.begin(1)
+  assert.deepEqual([server.ideas.size, page.history.list.done.length], [2, 1], 'one idea, not two')
+  server.online = false
+  await assert.rejects(page.keeper.step('undo'), NotReached)
+  assert.deepEqual([page.history.canUndo, page.history.canRedo], [true, false], 'the step waits where it is')
+  page.keeper.dispose()
+})
+
+test('someone kept another idea since: theirs stays, and the step that cannot be undone leaves the list', async () => {
+  const server = new IdeasServer()
+  const page = new IdeasPage(server, browser())
+  await page.keeper.begin(1)
+  await page.keeper.act({ is: 'kept', id: 2, was: 1 })
+  server.ideas.forEach((idea, id) => { idea.kept = id === 1 })
+  await assert.rejects(page.keeper.step('undo'), /une autre est gardée/)
+  assert.deepEqual(page.history.list.done.map(({ label }) => label), ['begun'])
+  page.keeper.dispose()
+})
+
+test('while something of this page is on its way, the live channel has nothing new to say', async () => {
+  const server = new IdeasServer()
+  const page = new IdeasPage(server, browser())
+  assert.equal(page.keeper.busy, false)
+  let answer = () => {}
+  server.held = new Promise((resolve) => { answer = resolve })
+  page.keeper.do('banc', [{ is: 'made', id: page.keeper.fresh(), state: state(6) }])
+  assert.equal(page.keeper.busy, true)
+  answer()
+  await page.quiet()
+  assert.equal(page.keeper.busy, false)
+  const begun = page.keeper.begin(1)
+  assert.equal(page.keeper.busy, true)
+  await begun
+  await page.quiet()
+  assert.equal(page.keeper.busy, false)
+  page.keeper.dispose()
+})
+
+test('« Annuler » pressed again while an idea is on its way waits for it: no press is lost', async () => {
+  const server = new IdeasServer()
+  const pond = server.put(state(1, { kind: 'pond', variant_id: 1 }))
+  const page = new IdeasPage(server, browser())
+  const start = server.whole
+  page.edit(pond, { notes: 'à curer' })
+  await page.keeper.begin(1)
+  await page.keeper.act({ is: 'kept', id: 2, was: 1 })
+  const end = server.whole
+  await Promise.all([1, 2, 3].map(() => page.keeper.step('undo')))
+  await page.quiet()
+  assert.equal(server.whole, start)
+  await Promise.all([1, 2, 3].map(() => page.keeper.step('redo')))
+  await page.quiet()
+  assert.equal(server.whole, end)
 })

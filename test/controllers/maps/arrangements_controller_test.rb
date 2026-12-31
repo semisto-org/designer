@@ -145,6 +145,22 @@ class Maps::ArrangementsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 1, MapFeature.find(response.parsed_body.dig("keys", "b")).patch_items.count
   end
 
+  test "the same thing in another idea knows what it was first made from, and only the comparison is told" do
+    first, second = %w[A B].map { @map.variants.create!(name: _1) }
+    feature = ->(idea) { { layer: "structures", kind: "bench", geometry: point(4.9052, 50.4402), variant_id: idea.id, properties: { planned: true } } }
+    bench = @map.features.create!(**feature.(first))
+    arrange [
+      { op: "create", key: "twin", feature: feature.(second), copy_of: bench.id, twin: true },
+      { op: "create", key: "its_twin", feature: feature.(first), copy_of: "twin", twin: true },
+      { op: "create", key: "beside", feature: feature.(first), copy_of: bench.id }
+    ]
+    assert_response :success
+    assert_no_match(/origin/, response.body)
+    assert_equal [ bench.id, bench.id, nil ], response.parsed_body["keys"].values_at("twin", "its_twin", "beside").map { MapFeature.find(_1).origin_id }
+    snapshot = Collab::PublicSnapshot.new(@map, { "layers" => %w[structures], "variant_ids" => [ first.id, second.id ], "planned" => true }).build
+    assert_no_match(/origin_id/, snapshot.to_json)
+  end
+
   test "a pond copied with its ditch: the copy of the ditch leaves the copy of the pond" do
     arrange [
       { op: "create", key: "-1", feature: { layer: "water", kind: "pond", geometry: ring(4.9150, 50.4400), properties: { depth_m: 1.2 } } },
@@ -153,6 +169,16 @@ class Maps::ArrangementsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     keys = response.parsed_body["keys"]
     assert_equal keys["-1"], @map.features.find(keys["-2"]).properties["from_id"]
+  end
+
+  test "a pond copied with the mounds its soil goes to: the copy's soil goes to theirs" do
+    mound = @map.features.create!(layer: "structures", kind: "mound", geometry: ring(4.9070, 50.4400))
+    copy = ->(key, of, **properties) { { op: "create", key:, copy_of: of.id, feature: { layer: of.layer, kind: of.kind, geometry: of.geometry_geojson, properties: } } }
+    arrange [ copy.("-1", mound), copy.("-2", @pond, depth_m: 1.2, topsoil_to: [ { to: "-1", m3: 4 }, { to: mound.id } ], subsoil_to: "-1") ]
+    assert_response :success
+    made = response.parsed_body["keys"]
+    pond = MapFeature.find(made["-2"])
+    assert_equal [ [ made["-1"], mound.id ], made["-1"] ], [ pond.properties["topsoil_to"].pluck("to"), pond.properties["subsoil_to"] ]
   end
 
   test "sent again after a lost answer, it is done once" do

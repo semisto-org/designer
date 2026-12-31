@@ -4,9 +4,10 @@
 #
 # Each change says what it does:
 #   save     { id, lock_version, feature: { geometry, properties, … }, keep_links }
-#   create   { key, feature, copy_of, items }  `key` names the new element in the
-#            answer; `copy_of` brings the composition of the patch copied,
-#            `items` one of its own ([{ species_id, variety_id, density }]). One
+#   create   { key, feature, copy_of, twin, items }  `key` names the new element
+#            in the answer; `copy_of` brings the composition of the patch copied,
+#            and with `twin` the copy is the same thing in another idea
+#            (MapFeature#first_origin_id); `items` one of its own ([{ species_id, variety_id, density }]). One
 #            that names another (the pond a ditch leaves) may name an element
 #            created before it in the same gesture, by its key
 #   trash    { id, lock_version }
@@ -122,14 +123,27 @@ class Arrangement
     end
 
     def create(change, keys)
+      source = copied(change, keys)
       feature = map.features.new(named(columns(change), keys).merge(created_by: user, updated_by: user, keep_links: change["keep_links"] == true))
+      feature.origin_id = source&.first_origin_id if change["twin"] == true
       feature.save!
-      compose(feature, change) if feature.patch?
+      compose(feature, change, source) if feature.patch?
       Earthworks::RainCheck.add!(feature, by: user)
       feature
     end
 
+    # What the new element is a copy of: there, in the bin, or made by this very gesture.
+    def copied(change, keys)
+      return if change["copy_of"].blank?
+      keys[change["copy_of"].to_s] || map.features.unscope(where: :deleted_at).find_by(id: change["copy_of"])
+    end
+
     def restore(feature)
+      # Its idea was thrown away since: brought back alone, it would show in every other one.
+      if feature.variant_gone?
+        feature.errors.add(:base, :idea_gone)
+        raise ActiveRecord::RecordInvalid, feature
+      end
       feature.restore!(by: user)
       TiedTasks.bring_back!(feature)
       feature
@@ -140,15 +154,18 @@ class Arrangement
       properties = columns["properties"]
       return columns unless properties.is_a?(Hash) && keys.any?
 
-      columns.merge("properties" => properties.to_h { |key, value| [ key, NAMING.include?(key) && keys[value.to_s] ? keys[value.to_s].id : value ] })
+      columns.merge("properties" => properties.to_h { |key, value| [ key, NAMING.include?(key) ? named_value(value, keys) : value ] })
+    end
+
+    # A pond's soil may go to several places: [{ "to" => -3 }, { "to" => 14, "m3" => 5 }].
+    def named_value(value, keys)
+      return value.map { |one| one.is_a?(Hash) && one.key?("to") ? one.merge("to" => named_value(one["to"], keys)) : one } if value.is_a?(Array)
+      keys[value.to_s]&.id || value
     end
 
     # What grows in a patch: the composition of the one copied, or its own.
-    def compose(patch, change)
-      if change["copy_of"].present?
-        source = map.features.unscope(where: :deleted_at).find_by(id: change["copy_of"], kind: PlantableFeature::PATCH)
-        source&.patch_items&.each { |item| patch.patch_items.create!(item.slice(:species_id, :variety_id, :strata, :density, :count, :position)) }
-      end
+    def compose(patch, change, source)
+      source.patch_items.each { |item| patch.patch_items.create!(item.slice(:species_id, :variety_id, :strata, :density, :count, :position)) } if source&.patch?
       Array(change["items"]).first(60).each do |item|
         patch.patch_items.create!(item.to_h.slice("species_id", "variety_id", "strata", "density", "count"))
       end

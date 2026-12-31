@@ -37,6 +37,17 @@ class TiedTasks
       end
     end
 
+    # Many elements at once, an idea thrown away: only those a task speaks of.
+    def withdraw_all!(features, by:)
+      told = Task.where(key: KEYS).about(features.map(&:id)).joins(:task_features).distinct.pluck("task_features.map_feature_id")
+      features.each { |feature| withdraw!(feature, by:) if told.include?(feature.id) }
+    end
+
+    def bring_all_back!(features)
+      kept = IdempotentRequest.where(key: features.map { memory(_1) }).pluck(:key)
+      features.each { |feature| bring_back!(feature) if kept.include?(memory(feature)) }
+    end
+
     private
       def of(feature) = Task.where(map_id: feature.map_id, key: KEYS).about([ feature.id ]).order(:id).to_a
 

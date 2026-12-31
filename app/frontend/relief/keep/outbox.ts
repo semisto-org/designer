@@ -54,7 +54,7 @@ export type Parcel = {
 /** One line of the request (Arrangement). */
 export type Op =
   | { op: 'save'; id: number; lock_version?: number; feature: Partial<ElementState>; keep_links: boolean }
-  | { op: 'create'; key: string; feature: ElementState; keep_links: boolean; copy_of?: number; items?: unknown[] }
+  | { op: 'create'; key: string; feature: ElementState; keep_links: boolean; copy_of?: number; twin?: true; items?: unknown[] }
   | { op: 'trash'; id: number; lock_version?: number }
   | { op: 'restore'; id: number }
 
@@ -296,7 +296,7 @@ export class Outbox {
       const state = parcel.whole[id] ?? (change.is === 'made' ? change.state : null)
       if (!state) return [change]
       anew.add(id)
-      return [{ is: 'made', id: this.host.fresh(), state: ownCopy(state) }]
+      return [{ is: 'made', id: this.host.fresh(), state: ownCopy(state), ...(change.is === 'made' && change.making ? { making: change.making } : {}) }]
     })
   }
 
@@ -332,7 +332,7 @@ export class Outbox {
         if (id > 0) { if (!now) { ops.push({ op: 'restore', id }); back.set(id, change.state) } } else {
           ops.push({
             op: 'create', key: String(id), feature: change.state, keep_links,
-            ...(change.making?.copyOf != null ? { copy_of: change.making.copyOf } : {}), ...(change.making?.items ? { items: change.making.items } : {}),
+            ...(change.making?.copyOf != null ? { copy_of: change.making.copyOf } : {}), ...(change.making?.twin ? { twin: true as const } : {}), ...(change.making?.items ? { items: change.making.items } : {}),
           })
         }
         continue

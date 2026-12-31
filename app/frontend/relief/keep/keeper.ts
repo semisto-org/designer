@@ -4,9 +4,19 @@
 
 import { folded, met, renamed as renamedIn, stateOf, straysOf, undone, type Change, type ElementState, type Strays } from '../../map/editor/steps.ts'
 import type { Direction, UndoEntry, UndoHistory } from '../../map/editor/history.ts'
+import { actOf, against, firstAct, type IdeaAct, type IdeaStep } from '../../map/editor/ideaSteps.ts'
+import type { MapVariant } from '@/map/variants/variants'
 import type { MapFeature } from '@/types'
 import { Outbox, ownCopy, stepsOf, type Answer, type Came, type Clash, type Op, type Parcel } from './outbox.ts'
 import type { Shelf } from './shelf.ts'
+
+/** What came of something done to an idea itself: the elements that came with it and the first each was copied from, those that went, the ideas as they are now. */
+export type IdeaAnswer = { features: MapFeature[]; removed: number[]; origins: Record<string, number>; idea: { id: number; plan: number | null; retained: boolean }; variants: MapVariant[] }
+/** A step to an idea, as it has just been done, taken back or done again. */
+export type IdeaDone = { step: IdeaStep; direction: Direction | 'do' }
+
+/** The map could not be asked: what one wanted is not done, and can be tried again. */
+export class NotReached extends Error {}
 
 export type KeeperPage = {
   known: (id: number) => MapFeature | undefined
@@ -16,6 +26,17 @@ export type KeeperPage = {
   send: (token: string, ops: Op[]) => Promise<Answer>
   /** How a jump over so many steps is called: « 13 gestes ». */
   several?: (count: number) => string
+  /** What a gesture changes, as the page wants it done (two ideas side by side: relief/ideas/apart.ts). */
+  meant?: (changes: Change[]) => Change[]
+  /**
+   * Something done to an idea itself (Ideas::Step). It rejects with
+   * `NotReached` without network, with a `StepRefused` when it cannot be done.
+   */
+  idea?: (token: string, act: IdeaAct) => Promise<IdeaAnswer>
+  /** What such a step is called: « l'idée « Le verger en haut » ». */
+  called?: (step: IdeaStep) => string
+  /** The ideas and the elements are as the answer says, and the page shows it, all at once. */
+  acted?: (done: IdeaDone, answer: IdeaAnswer) => void
 }
 
 export type Asked = { parcel: Parcel; clash: Clash }
@@ -37,6 +58,8 @@ export type Words = { except?: (label: string) => string; copy?: { label: string
 
 /** Elements changed at once in a jump: past that it goes in several times (Arrangement::LIMIT, an element may take two lines). */
 const AT_ONCE = 180
+/** A step to an idea whose answer was lost, asked again within this long (ms), is the same one: done once. */
+const SAME_STEP_MS = 120_000
 /** The worst first: what is said of a gesture sent in several times. */
 const WORST: Came[] = ['refused', 'asked', 'waits', 'dropped', 'done']
 
@@ -60,10 +83,19 @@ export class Keeper {
   private readonly first = new Map<number, number>()
   /** What each copy was made from. */
   private readonly origins = new Map<number, number>()
+  /** Of those, the copies that are the same thing in another idea. */
+  private readonly twins = new Set<number>()
   private readonly page: KeeperPage
   /** What becomes of the last undo, redo or jump. */
   private sent: Promise<Came>[] = []
   private words: Words = {}
+  /** Steps to an idea, one at a time; and the last one that got no answer. */
+  private asking: Promise<unknown> = Promise.resolve()
+  private asked = 0
+  /** The undo or redo on its way, and how many wait behind it. */
+  private walking: Promise<unknown> = Promise.resolve()
+  private queued = 0
+  private lost: { act: string; token: string; at: number } | null = null
 
   constructor(page: KeeperPage, history: UndoHistory, shelf: Shelf) {
     this.page = page
@@ -87,6 +119,7 @@ export class Keeper {
     }
     history.replay = (entry, direction) => this.replay([entry], direction)
     history.replayAll = (entries, direction) => this.replay(entries, direction)
+    history.remake = (step, direction) => this.remake(step, direction)
     history.onChange = () => { shelf.keepSteps(history.kept()); this.emit() }
     this.state = this.read()
     window.addEventListener('online', this.back)
@@ -103,6 +136,7 @@ export class Keeper {
     carried.set(this.history, this.outbox.parcels.filter((parcel) => this.shelf.homeless.has(parcel.token)))
     this.history.replay = undefined
     this.history.replayAll = undefined
+    this.history.remake = undefined
     this.history.onChange = undefined
   }
 
@@ -137,11 +171,84 @@ export class Keeper {
   }
 
   private noteOrigins(changes: readonly Change[]) {
-    for (const change of changes) if (change.is === 'made' && change.making?.copyOf != null) this.origins.set(change.id, change.making.copyOf)
+    for (const change of changes) {
+      if (change.is !== 'made' || change.making?.copyOf == null) continue
+      this.origins.set(change.id, change.making.copyOf)
+      if (change.making.twin) this.twins.add(change.id)
+    }
+  }
+
+  /** The element this one is in another idea: it was copied from it here, and the map may not have said so yet. */
+  twinOf(id: number): number | undefined {
+    return this.twins.has(id) || this.twins.has(this.first.get(id) ?? id) ? this.originOf(id) : undefined
+  }
+
+  // ---- What is done to an idea itself ----------------------------------------------------
+
+  /** Something of this page is on its way: what the live channel says of it meanwhile is not news. */
+  get busy(): boolean { return this.asked > 0 || this.outbox.sending }
+
+  /** Another idea begun from one: a step of the history, once the map has it. */
+  async begin(from: number | null): Promise<string> {
+    const answer = await this.ask({ do: 'begin', from })
+    return this.stepped({ is: 'begun', id: answer.idea.id, from, plan: answer.idea.plan }, answer)
+  }
+
+  /** One kept, named, thrown away or taken back. */
+  async act(step: Exclude<IdeaStep, { is: 'begun' }>): Promise<string> { return this.stepped(step, await this.ask(firstAct(step))) }
+
+  /** « Annuler » on what was said of a step: taken back if nothing was done since, or its opposite done. */
+  async takeBack(token: string) {
+    const { done } = this.history.list
+    const entry = done.find((one) => one.token === token)
+    if (!entry?.idea) return
+    if (entry === done[done.length - 1]) return void await this.step('undo')
+    const step = against(entry.idea)
+    if (step && step.is !== 'begun') await this.act(step)
+  }
+
+  private stepped(step: IdeaStep, answer: IdeaAnswer): string {
+    const token = crypto.randomUUID()
+    this.follow({ step, direction: 'do' }, answer)
+    this.history.record({ label: this.page.called?.(step) ?? '', idea: step, token, undo: nothing, redo: nothing })
+    return token
+  }
+
+  private async remake(step: IdeaStep, direction: Direction) {
+    const act = actOf(step, direction)
+    if (act) this.follow({ step, direction }, await this.ask(act))
+  }
+
+  private follow(done: IdeaDone, answer: IdeaAnswer) {
+    for (const [copy, first] of Object.entries(answer.origins)) {
+      this.origins.set(Number(copy), first)
+      this.twins.add(Number(copy))
+    }
+    this.page.acted?.(done, answer)
+  }
+
+  /** After the strokes on their way: an idea is copied, or put aside, with all that was drawn in it. */
+  private ask(act: IdeaAct): Promise<IdeaAnswer> {
+    const asked = this.asking.then(async () => {
+      if (this.outbox.size) this.outbox.again()
+      await this.outbox.settled()
+      if (this.outbox.size && this.outbox.stalled) throw new NotReached()
+      const key = JSON.stringify(act)
+      const token = this.lost?.act === key && Date.now() - this.lost.at < SAME_STEP_MS ? this.lost.token : crypto.randomUUID()
+      this.lost = { act: key, token, at: Date.now() }
+      const answer = await this.page.idea!(token, act)
+      this.lost = null
+      return answer
+    })
+    this.asked++
+    this.emit()
+    this.asking = asked.catch(() => {}).then(() => { this.asked--; this.emit() })
+    return asked
   }
 
   /** One gesture: one step, one request, all or none. */
-  do(label: string, changes: Change[], { readsEnds = false }: { readsEnds?: boolean } = {}): string | null {
+  do(label: string, asked: Change[], { readsEnds = false }: { readsEnds?: boolean } = {}): string | null {
+    const changes = this.page.meant?.(asked) ?? asked
     if (!changes.length) return null
     const token = crypto.randomUUID()
     this.noteOrigins(changes)
@@ -174,14 +281,17 @@ export class Keeper {
     this.history.record({ label, changes: [{ is: 'made', id: feature.properties.id, state: stateOf(feature) }], token: crypto.randomUUID(), undo: nothing, redo: nothing })
   }
 
-  step(direction: Direction): Promise<UndoEntry | null> {
-    this.sent = []
-    return this.history[direction]()
-  }
+  step(direction: Direction): Promise<UndoEntry | null> { return this.inTurn(() => this.history[direction]()) }
 
-  go(count: number): Promise<number> {
-    this.sent = []
-    return this.history.go(count)
+  go(count: number): Promise<number> { return this.inTurn(() => this.history.go(count)) }
+
+  /** An idea that comes or goes takes the time of an answer: « Annuler » pressed again meanwhile waits for it and is not lost. */
+  private inTurn<T>(run: () => Promise<T>): Promise<T> {
+    const now = () => { this.sent = []; return run() }
+    const step = this.history.running || this.queued ? this.walking.then(now) : now()
+    this.queued++
+    this.walking = step.then(() => {}, () => {}).then(() => { this.queued-- })
+    return step
   }
 
   /** What became of the last undo, redo or jump: known once the map answered, or could not. */

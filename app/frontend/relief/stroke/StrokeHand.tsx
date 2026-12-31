@@ -9,7 +9,7 @@ import { ApiError } from '@/lib/api'
 import { t } from '@/lib/i18n'
 import { listenFingerTaps } from '@/map/editor/fingerTaps'
 import { UndoRefused } from '@/map/editor/featureHistory'
-import { historyShortcut } from '@/map/editor/history'
+import { historyShortcut, StepRefused } from '@/map/editor/history'
 import type { Change } from '@/map/editor/steps'
 import { usePlanting } from '@/map/plants/store'
 import { canBePlanned } from '@/map/scenario'
@@ -137,7 +137,7 @@ export default function StrokeHandLayer(props: Props) {
     }
   }, [controller, surface, land, mapId])
 
-  const root = surface.current?.parentElement ?? null
+  const root = surface.current?.closest<HTMLElement>('[data-relief-page]') ?? null
   useEffect(() => {
     if (!root) return
     root.dataset.strokeHand = ''
@@ -372,7 +372,7 @@ function HandParts({ ref, hand, keeper, root, mapId, controller, surface, touch,
       {guest ? guest({ hand, keeper, kept, active, onStep: (direction) => step.current(direction), said: said && quoted(said), say: setSaid }) : (
         <Suspense fallback={null}>
           <Repair
-            ref={repair} mapId={mapId} hand={hand} keeper={keeper} today={today} touch={touch} active={active && !ink} nameOf={nameOf}
+            ref={repair} mapId={mapId} hand={hand} keeper={keeper} across={land.across} today={today} touch={touch} active={active && !ink} nameOf={nameOf}
             onHeld={() => { teach('hand'); hand.letGo(); hand.show(null); onHeld() }} onSheet={onSheet} onPlants={() => onMore('plants')} onSaid={setSaid}
             onState={(now) => { setMoving(now.moving); setCircles(now.circles) }}
           />
@@ -390,7 +390,7 @@ function HandParts({ ref, hand, keeper, root, mapId, controller, surface, touch,
 
 const Repair = lazy(() => import('@/relief/repair/Repair'))
 
-const failed = (error: unknown) => (error instanceof UndoRefused ? error.message
+const failed = (error: unknown) => (error instanceof UndoRefused || error instanceof StepRefused ? error.message
   : t('undo.failed', { message: error instanceof ApiError && typeof error.data.message === 'string' ? error.data.message : t('relief_repair.lost') }))
 
 /** Where a step had something, and where it has it now: a line in pencil, for a moment. */

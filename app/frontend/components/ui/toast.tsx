@@ -70,7 +70,7 @@ function Slip({ item, onDismiss }: { item: Item; onDismiss: () => void }) {
       <Icon className={clsx('h-4 w-4 shrink-0', ICON_TONE[item.tone])} aria-hidden />
       <span className="py-1">{item.message}</span>
       {item.action ? (
-        <Button variant="ghost" size="sm" className={item.action.roomy ? 'min-h-[44px] min-w-[44px] px-4!' : undefined} onClick={() => { onDismiss(); item.action?.run() }}>{item.action.label}</Button>
+        <Button variant="ghost" size="sm" className={item.action.roomy ? 'min-h-[44px] min-w-[44px] shrink-0 whitespace-nowrap px-4!' : undefined} onClick={() => { onDismiss(); item.action?.run() }}>{item.action.label}</Button>
       ) : item.tone === 'error' && (
         <Button variant="ghost" size="sm" onClick={onDismiss}>OK</Button>
       )}
