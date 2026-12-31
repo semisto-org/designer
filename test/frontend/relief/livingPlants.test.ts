@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import * as THREE from 'three'
 import { genusOf, leafKindOf } from '../../../app/frontend/relief/leafKinds.ts'
 import { growModel, PART, type Builder, type ModelSpec } from '../../../app/frontend/relief/livingModels.ts'
-import { BUDGETS, DetailGovernor, drawnSize, LEVELS, levelFor, modelRequest, shareDetail } from '../../../app/frontend/relief/livingDetail.ts'
+import { BUDGETS, DetailGovernor, drawnSize, KEPT_IDLE, LEVELS, levelFor, modelRequest, outworn, shareDetail } from '../../../app/frontend/relief/livingDetail.ts'
 import { CROWN_FORMS, plantHeading, sizeAt, type ScenePlant } from '../../../app/frontend/relief/growth.ts'
 import { PlantLayer } from '../../../app/frontend/relief/plantModels.ts'
 import type { LivingPlants, LivingState } from '../../../app/frontend/relief/livingPlants.ts'
@@ -136,4 +136,19 @@ test('an espalier up close is flat across its wires and turned along them; a fre
   assert.equal(plantHeading(pear), Math.PI / 2, 'its width, drawn from east to west, turned north to south')
   const free = drawnSize(plant(), { height: 8, spread: 6 })
   assert.equal(free.depth, free.radius)
+})
+
+test('walking round the garden again and again keeps no more models than what is drawn and the last few', () => {
+  const drawn = new Map<string, { used: number }>()
+  let most = 0
+  for (let turn = 1; turn <= 300; turn++) {
+    // Ten plants in sight, others at every step; the same garden seen three times over.
+    for (let i = 0; i < 10; i++) drawn.set(`m${((turn % 100) * 3 + i)}`, { used: turn })
+    for (const key of outworn(drawn, turn)) drawn.delete(key)
+    for (let i = 0; i < 10; i++) assert.ok(drawn.has(`m${((turn % 100) * 3 + i)}`), 'what is drawn stays')
+    most = Math.max(most, drawn.size)
+  }
+  assert.equal(most, 10 + KEPT_IDLE)
+  // The oldest goes first.
+  assert.deepEqual(outworn(new Map([['a', { used: 3 }], ['b', { used: 1 }], ['c', { used: 9 }], ['d', { used: 2 }]]), 9, 1), ['d', 'b'])
 })
