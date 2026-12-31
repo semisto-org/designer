@@ -5,11 +5,11 @@ export function VoiceBars({ peaks, played, className }: { peaks: number[]; playe
   return (
     <span aria-hidden className={clsx('flex h-8', className)}>
       {peaks.map((peak, i) => (
-        // The gap is a share of the bar's place, so a narrow bubble holds them all.
+        // Bars of a fixed width, so all look alike; a narrow bubble only tightens them.
         <span key={i} className="flex min-w-0 flex-1 items-center justify-center">
           <span
-            className={clsx('w-3/5 min-w-px rounded-full', (i + 0.5) / peaks.length <= played ? 'bg-prune-600' : 'bg-prune-200')}
-            style={{ height: `${Math.max(10, peak)}%` }}
+            className={clsx('w-0.5 rounded-full sm:w-[3px] transition-colors duration-200', (i + 0.5) / peaks.length <= played ? 'bg-loam-900' : 'bg-loam-900/30')}
+            style={{ height: `${Math.max(12, peak)}%` }}
           />
         </span>
       ))}

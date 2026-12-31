@@ -165,6 +165,8 @@ export type CarFrame = {
 }
 
 const SHADOW_POINTS = 16
+/** The contact shade reads this far around (m), and a little more. */
+const SHADE_REACH = 3.5
 
 export class CarLayer {
   group = new THREE.Group()
@@ -182,6 +184,8 @@ export class CarLayer {
   ])
   private beamMap: THREE.CanvasTexture | null = null
   private seen = false
+  /** What each car may change of the image: itself, its shadow on the ground, its headlights, the shade at its foot. */
+  around: THREE.Sphere[] = []
 
   /** Every car where it is; true when one is in the image, or has just left it. */
   update(list: Traffic['cars'], now: number, camera: THREE.Camera, frame: CarFrame): boolean {
@@ -210,6 +214,11 @@ export class CarLayer {
       car.beam.visible = frame.lit
       this.castShadow(car, frame.sun)
     }
+    const { sun, lit } = frame
+    // As far as `shadowOutline` throws it, from the tallest car.
+    const cast = sun ? (SHAPES.van.height * Math.hypot(sun.x, sun.z)) / Math.max(0.12, sun.y) : 0
+    const reach = Math.max(lit ? 18 : 0, 3 + cast) + SHADE_REACH
+    this.around = [...this.cars.values()].map((car) => new THREE.Sphere(car.group.position.clone(), reach))
     const view = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse))
     const seen = [...this.cars.values()].some((car) => view.intersectsSphere(new THREE.Sphere(car.group.position, frame.lit ? 18 : 5)))
     const changed = seen || this.seen

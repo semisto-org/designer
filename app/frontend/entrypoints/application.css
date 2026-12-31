@@ -167,6 +167,16 @@ html.presence-looking, html.presence-looking * { cursor: crosshair !important; }
 .presence-look-point::after { animation-delay: 0.8s; }
 .presence-look-point span { position: absolute; left: 50%; top: 100%; margin-top: 6px; transform: translateX(-50%); white-space: nowrap; border-radius: 9999px; padding: 1px 8px; font: 600 0.875rem/1.4 var(--font-sans); color: white; background: var(--look-color); }
 
+/* A spoken message (collab/chat/VoiceLights.tsx): two washes of light follow
+   the inside edge of its pill. No blur filter: soft gradients cost nothing on
+   a modest machine. The component sets them turning and slows them down. */
+@keyframes voice-lights-turn { to { offset-distance: 100%; } }
+.voice-lights { position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity 900ms ease-out; }
+.voice-lights-on { opacity: 1; }
+.voice-lights > span { position: absolute; width: 15rem; height: 7rem; background: radial-gradient(closest-side, color-mix(in srgb, var(--color-humus-400) 75%, transparent), transparent); offset-path: inset(0 round 9999px); offset-rotate: 0deg; animation: voice-lights-turn 7s linear infinite paused; }
+.voice-lights > span + span { width: 11rem; background: radial-gradient(closest-side, color-mix(in srgb, var(--color-prune-400) 55%, transparent), transparent); animation-delay: -3.5s; }
+@media (prefers-reduced-motion: reduce) { .voice-lights > span { animation: none; } .voice-lights > span + span { offset-distance: 50%; } }
+
 /* Home page time-lapse: text set straight on the watercolour keeps a paper halo. */
 .timelapse-halo { text-shadow: 0 0 22px var(--color-loam-50), 0 0 8px var(--color-loam-50), 0 0 3px var(--color-loam-50); }
 

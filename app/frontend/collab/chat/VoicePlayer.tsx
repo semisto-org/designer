@@ -1,18 +1,28 @@
-import { Pause, Play } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import clsx from 'clsx'
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { ChipButton } from '@/components/ui/ChipButton'
 import { IconButton } from '@/components/ui/IconButton'
 import { t } from '@/lib/i18n'
 import { localeTag } from '@/lib/locale'
 import type { CommentData } from '@/types/collab'
 import { VoiceBars } from './VoiceBars'
+import { VoiceLights } from './VoiceLights'
 import { clock } from './voice'
 
 const SPEEDS = [1, 1.5, 2]
+/** What an arrow key moves by, in seconds. */
+const STEP = 5
 /** One message speaks at a time. */
 let speaking: HTMLAudioElement | null = null
 
-/** A spoken message: play it, move in it, listen faster. Its sound loads on the first play. */
+/**
+ * A spoken message: play it, move in it, listen faster (press the time). Its
+ * sound loads on the first play.
+ *
+ * Its look follows Rare UI's « Voice note » (https://www.rareui.com/components/voicenote).
+ * Written from scratch: that component's licence (MIT with the Commons
+ * Clause) does not allow its code in an AGPL repository, so never paste it here.
+ */
 export function VoicePlayer({ voice, onError }: { voice: NonNullable<CommentData['voice']>; onError: () => void }) {
   const audio = useRef<HTMLAudioElement>(null)
   const [playing, setPlaying] = useState(false)
@@ -52,6 +62,14 @@ export function VoicePlayer({ voice, onError }: { voice: NonNullable<CommentData
     setPosition(seconds)
   }
 
+  // The slider moves by tenths of a second under the pointer: too little for a key.
+  function stepWithKeys(event: KeyboardEvent) {
+    const step = { ArrowLeft: -STEP, ArrowDown: -STEP, ArrowRight: STEP, ArrowUp: STEP }[event.key]
+    if (!step) return
+    event.preventDefault()
+    move(Math.min(voice.seconds, Math.max(0, position + step)))
+  }
+
   function changeSpeed() {
     const next = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]
     if (audio.current) audio.current.playbackRate = next
@@ -59,8 +77,11 @@ export function VoicePlayer({ voice, onError }: { voice: NonNullable<CommentData
   }
 
   const label = playing ? t('collab.chat.voice.pause') : t('collab.chat.voice.play', { time: clock(voice.seconds) })
+  const pace = `${speed.toLocaleString(localeTag())}×`
+  const speedLabel = `${t('collab.chat.voice.speed')} (${pace})`
   return (
-    <div className="mt-1.5 flex w-96 max-w-full items-center gap-3 rounded-xl bg-loam-50 p-2 ring-1 ring-loam-200">
+    <div className="relative isolate mt-1.5 flex w-96 max-w-full items-center gap-3 overflow-hidden rounded-full bg-loam-100 p-1.5 pr-2">
+      <VoiceLights on={playing} />
       <audio
         ref={audio}
         src={voice.url}
@@ -69,8 +90,8 @@ export function VoicePlayer({ voice, onError }: { voice: NonNullable<CommentData
         onPause={() => setPlaying(false)}
         onEnded={() => { setPlaying(false); move(0) }}
       />
-      <IconButton tone="solid" label={label} onClick={toggle}>
-        {playing ? <Pause aria-hidden /> : <Play className="translate-x-px" aria-hidden />}
+      <IconButton label={label} onClick={toggle} className="bg-white !text-loam-900 shadow-sm hover:bg-white">
+        <PlayPause playing={playing} />
       </IconButton>
       <span className="relative min-w-0 flex-1 rounded-sm focus-within:ring-2 focus-within:ring-prune-400">
         <VoiceBars peaks={voice.peaks} played={position / voice.seconds} />
@@ -81,15 +102,28 @@ export function VoicePlayer({ voice, onError }: { voice: NonNullable<CommentData
           step={0.1}
           value={Math.min(position, voice.seconds)}
           onChange={(event) => move(Number(event.target.value))}
+          onKeyDown={stepWithKeys}
           aria-label={t('collab.chat.voice.position')}
           aria-valuetext={`${clock(position)} / ${clock(voice.seconds)}`}
           className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
         />
       </span>
-      <span className="w-8 shrink-0 text-right text-sm tabular-nums text-loam-600">{clock(position > 0 ? position : voice.seconds)}</span>
-      <ChipButton onClick={changeSpeed} title={t('collab.chat.voice.speed')} className="w-12 shrink-0 justify-center tabular-nums">
-        {`${speed.toLocaleString(localeTag())}×`}
+      <ChipButton onClick={changeSpeed} aria-label={speedLabel} title={speedLabel} className="h-10 shrink-0 !gap-1 !bg-transparent !px-1.5 font-medium tabular-nums !ring-0 hover:!bg-white/60">
+        <span className="min-w-8 text-right">{clock(Math.ceil(voice.seconds - position))}</span>
+        <span className={clsx('min-w-8 text-left', speed === 1 ? 'text-loam-600' : 'text-prune-700')}>{pace}</span>
       </ChipButton>
     </div>
+  )
+}
+
+/** The play triangle, whose two halves part into the pause bars. */
+function PlayPause({ playing }: { playing: boolean }) {
+  const half = 'h-full bg-current transition-[clip-path] duration-300 ease-out motion-reduce:transition-none'
+  return (
+    <span aria-hidden className={clsx('flex h-4 w-3.5 transition-transform duration-300 motion-reduce:transition-none', !playing && 'translate-x-0.5')}>
+      <span className={clsx(half, 'w-1/2')} style={{ clipPath: playing ? 'polygon(8% 4%, 78% 4%, 78% 96%, 8% 96%)' : 'polygon(0 0, 100% 25%, 100% 75%, 0 100%)' }} />
+      {/* A pixel under the other half, or a seam shows across the triangle. */}
+      <span className={clsx(half, '-ml-px w-[calc(50%+1px)]')} style={{ clipPath: playing ? 'polygon(22% 4%, 92% 4%, 92% 96%, 22% 96%)' : 'polygon(0 25%, 100% 50%, 100% 50%, 0 75%)' }} />
+    </span>
   )
 }
