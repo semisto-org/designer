@@ -5,7 +5,7 @@
 
 import type { Geometry, Position } from 'geojson'
 import type { MapFeature } from '@/types'
-import { insideRing, sizeAt, type ScenePlant } from '../growth.ts'
+import { insideRing, standsAt, type ScenePlant } from '../growth.ts'
 import { onImage } from '../renderLoop.ts'
 import type { FitLevel, PlantFit, PlantNeeds } from '../plantFit.ts'
 import type { LaidWork } from './element.ts'
@@ -1170,7 +1170,7 @@ export class StrokeHand {
     if (!this.focus || !eye) return false
     const sight = new Sight(eye)
     const foot = this.drawings.up([this.focus.spot])[0]
-    const size = sizeAt(this.focus.plant, Math.max(0, this.land.year() - this.focus.plant.start))
+    const size = standsAt(this.focus.plant, Math.max(0, this.land.year() - this.focus.plant.start))
     const at = sight.at(foot)
     const top = sight.above(foot, size?.height ?? 1)
     return !!at && !!top && Math.abs(px.x - at.x) < 44 && px.y > top.y - 90 && px.y < at.y + 26

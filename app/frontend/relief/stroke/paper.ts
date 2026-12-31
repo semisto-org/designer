@@ -207,10 +207,12 @@ export class Paper {
     const from = sight?.at(foot)
     if (!sight || !from) return
     const { left, right } = this.free()
+    // The ink pot and the years stand along the foot of the picture: no word goes under them.
+    const lowest = sight.height - (sight.width > 700 ? 150 : 12)
     let far: Px | null = null
     let reach = 46
     for (const p of sight.area(shape)) {
-      if (p.x < left || p.x > right || p.y < 28 || p.y > sight.height - 12) continue
+      if (p.x < left || p.x > right || p.y < 28 || p.y > lowest) continue
       const away = Math.hypot(p.x - from.x, (p.y - from.y) * 1.6)
       if (away > reach) { reach = away; far = p }
     }

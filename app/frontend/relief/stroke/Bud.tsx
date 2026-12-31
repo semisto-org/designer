@@ -2,7 +2,7 @@ import clsx from 'clsx'
 import { useEffect, useRef, useState } from 'react'
 import { IconButton } from '@/components/ui/IconButton'
 import { t } from '@/lib/i18n'
-import { GROWTH_YEARS, sizeAt } from '@/relief/growth'
+import { GROWTH_YEARS, standsAt } from '@/relief/growth'
 import { notches, pulled, PULL_PX } from './budYears.ts'
 import type { Focus, StrokeHand } from './hand.ts'
 import type { Px } from './recognise.ts'
@@ -53,7 +53,7 @@ export function Bud({ hand, focus, name, growth, today, touch, hint }: {
     const at = { ...spot, z: hand.altitude(spot) }
     return hand.pin(el, (sight) => {
       if (held.current && kept) return
-      const size = sizeAt(plant, Math.max(0, hand.year() - plant.start)) ?? sizeAt(plant, 0)
+      const size = standsAt(plant, Math.max(0, hand.year() - plant.start)) ?? standsAt(plant, 0)
       const top = sight.above(at, size?.height ?? 1)
       el.style.visibility = top ? 'visible' : 'hidden'
       if (!top) return
@@ -78,7 +78,7 @@ export function Bud({ hand, focus, name, growth, today, touch, hint }: {
 
   const from = pull?.from ?? Math.round(growth.target)
   const year = pull?.year ?? from
-  const size = sizeAt(focus.plant, Math.max(0, year - focus.plant.start))
+  const size = standsAt(focus.plant, Math.max(0, year - focus.plant.start))
   const px = pull?.px ?? 0
   const height = size ? metres(Math.round(size.height * 10) / 10) : null
 

@@ -491,6 +491,14 @@ export function plantForm(strata: PlantStrata, plantType: string | null): PlantF
 /** Height of the support a climber is drawn on (m). */
 export const CLIMBER_SUPPORT = 2.5
 
+/** Its size where it stands: a climber goes no higher than what holds it, whatever its sheet says it reaches in a tall tree. */
+export function standsAt(plant: Parameters<typeof sizeAt>[0] & { form?: PlantForm; climbsOnM?: number | null }, age: number): { height: number; spread: number } | null {
+  const size = sizeAt(plant, age)
+  if (!size || (plant.form ? plant.form !== 'climber' : plant.strata !== 'vine')) return size
+  const { height, radius } = plantShape('climber', plant.strata, size.height, size.spread, 'free', null, null, plant.climbsOnM) as { height: number; radius: number }
+  return { height, spread: radius * 2 }
+}
+
 /**
  * How a crown is drawn in 3D: a ball, a cluster of lobes (a spreading tree),
  * a cone, a weeping skirt open underneath, a flat panel of leaves (an

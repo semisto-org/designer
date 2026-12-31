@@ -9,7 +9,7 @@
 import type { Position } from 'geojson'
 import { toGrid, type GridMeta } from '../grid.ts'
 import { DENSITY } from '../stroke/planting.ts'
-import { GROWTH_YEARS, insideRing, sizeAt, type GrowingPlantsData, type PlantStrata, type ScenePlant } from '../growth.ts'
+import { GROWTH_YEARS, insideRing, sizeAt, standsAt, type GrowingPlantsData, type PlantStrata, type ScenePlant } from '../growth.ts'
 
 export type Role = 'tree' | 'nitrogen' | 'shrub' | 'herb' | 'ground' | 'climber'
 /** In the order one fills them: what stays longest first (GuildOffers::ROLES). */
@@ -264,11 +264,12 @@ function read(members: readonly Member[], carpets: readonly Carpet[], today: num
   return { layers, missing: ROLES.filter((role) => !layers[role]), soil: { areaM2: squares * cell * cell, bare: soil, closes: closes < 0 ? null : closes } }
 }
 
-const everyYear = (plant: Grown & { until?: number | null }) => {
+const everyYear = (plant: Grown & { until?: number | null; climbsOnM?: number | null }) => {
   const sizes = Array.from({ length: YEARS }, (_, year) => {
     const age = year - plant.start
     // Planted in the course of a year, it is there that year.
-    return sizeAt(plant, age > -1 ? Math.max(0, age) : age) ?? { spread: 0, height: 0 }
+    const there = age > -1 ? Math.max(0, age) : age
+    return { spread: sizeAt(plant, there)?.spread ?? 0, height: standsAt(plant, there)?.height ?? 0 }
   })
   return { spread: sizes.map(({ spread }) => spread), height: sizes.map(({ height }) => height) }
 }

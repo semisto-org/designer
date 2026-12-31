@@ -4,7 +4,7 @@
 
 import type { FitLevel } from '../plantFit.ts'
 import { localeTag } from '../../lib/locale.ts'
-import { GROWTH_YEARS, sizeAt, type ScenePlant } from '../growth.ts'
+import { GROWTH_YEARS, sizeAt, standsAt, type ScenePlant } from '../growth.ts'
 import { sunPosition, type SunPosition } from '../sun.ts'
 import { EARTH, FITS, LEAF, LEAF_LIGHT, PAPER, PENCIL, SHADE, SHADE_LIGHT, WASH, WATER, WATER_LIGHT } from './colours.ts'
 import type { Catchment, Spot } from './drain.ts'
@@ -195,7 +195,7 @@ export class Drawings {
 
   private haloOf(plant: ScenePlant, spot: Spot, year: number, hours: 'day' | 'midday'): Halo {
     const age = Math.max(0, year - plant.start)
-    const key = `${spot.x.toFixed(2)} ${spot.y.toFixed(2)} ${age.toFixed(2)} ${plant.heightM} ${plant.spreadM} ${plant.strata} ${hours}`
+    const key = `${spot.x.toFixed(2)} ${spot.y.toFixed(2)} ${age.toFixed(2)} ${plant.heightM} ${plant.spreadM} ${plant.strata} ${plant.climbsOnM ?? ''} ${hours}`
     let halo = this.halos.get(key)
     if (halo) return halo
     const now = sizeAt(plant, age) ?? sizeAt(plant, 0)
@@ -203,7 +203,8 @@ export class Drawings {
     const radius = Math.max(0.15, (now?.spread ?? 1) / 2)
     const foot = this.land.altitude(spot)
     const falls = (p: Spot) => { const z = this.land.altitude(p); return Number.isFinite(z) ? foot - z : 0 }
-    const shade = (suns: SunPosition[]) => this.up(dayShade(spot, radius, now?.height ?? 1, suns, falls))
+    const tall = standsAt(plant, age) ?? standsAt(plant, 0)
+    const shade = (suns: SunPosition[]) => this.up(dayShade(spot, plant.form === 'climber' ? (tall?.spread ?? 1) / 2 : radius, tall?.height ?? 1, suns, falls))
     halo = {
       crown: this.up(ringAround(spot, radius)),
       grown: last && last.spread / 2 > radius * 1.05 ? this.up(ringAround(spot, last.spread / 2)) : null,
@@ -250,7 +251,7 @@ export class Drawings {
 }
 
 function standingOf(plant: ScenePlant, foot: Spot3, year: number): Standing[] {
-  const size = sizeAt(plant, Math.max(0, year - plant.start))
+  const size = standsAt(plant, Math.max(0, year - plant.start))
   if (!size || size.height < HIDES_M || year < plant.start) return []
   return [{ foot, height: size.height, radius: size.spread / 2, trunk: plant.form === 'tree' ? 0.2 : 0 }]
 }
