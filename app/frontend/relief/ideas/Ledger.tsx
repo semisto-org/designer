@@ -106,7 +106,7 @@ export function Ledger(props: Props) {
     <section ref={sheet} data-ideas-ledger="" aria-label={t('relief_ideas.ledger.title')} className="idea-ledger field-page" data-open={open || undefined}>
       <div className="idea-light">
         <Segmented
-          solid label={t('relief_ideas.bar.light')} value={day ?? ''} onChange={(value) => onDay(value as Day)} className="[&_button]:min-h-[44px]! [&_button]:px-3!"
+          solid label={t('relief_ideas.bar.light')} value={day ?? ''} onChange={(value) => onDay(value as Day)} className="[&_button]:min-h-[44px]! [&_button]:px-1.5!"
           options={[{ value: 'summer', label: t('relief_ideas.bar.june') }, { value: 'winter', label: t('relief_ideas.bar.december') }]}
         />
       </div>
