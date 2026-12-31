@@ -10,6 +10,13 @@ export type Said = { id: number; body: string; at: [number, number] }
 /** As long as the server takes (ClientWalksController::ANSWER_LENGTH). */
 const LONGEST = 2000
 
+/** The server's own sentence, or one of ours: a link taken back answers nothing at all, and nobody reads « HTTP 410 ». */
+function whyNot(failure: unknown): string {
+  if (!(failure instanceof ApiError)) return t('relief_walk.page.errors.network')
+  if (typeof failure.data.message === 'string' && failure.data.message) return failure.data.message
+  return failure.status === 410 ? `${t('relief_walk.page.gone.title')}. ${t('relief_walk.page.gone.body')}` : t('relief_walk.page.errors.refused')
+}
+
 /** What one says of a place one touched. Written once: not sent, it stays there to send again. */
 export function AnswerSlip({ at, thing, host, url, onSent, onClose }: {
   at: [number, number]
@@ -37,8 +44,7 @@ export function AnswerSlip({ at, thing, host, url, onSent, onClose }: {
       const { id, body: kept } = await api<{ id: number; body: string }>(url, { method: 'POST', body: { answer: { body, lng: at[0], lat: at[1] } } })
       onSent({ id, body: kept, at })
     } catch (failure) {
-      const said = failure instanceof ApiError ? failure.message : null
-      setError(said || t('relief_walk.page.errors.network'))
+      setError(whyNot(failure))
       setBusy(false)
     }
   }
