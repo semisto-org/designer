@@ -34,6 +34,7 @@ import { fit as fitReasons } from '@/relief/stroke/words'
 import { linesOf } from '@/relief/arrange'
 import { isProposal } from '@/relief/proposals/proposals.ts'
 import type { SunPosition } from '@/relief/sun'
+import { litresOf, pulledLitres, steppedLitres, tankAcross, tankDepth } from '@/relief/tank'
 import type { MapFeature } from '@/types'
 import { dottedSeats } from './arc'
 import { copied, deleted } from './edits'
@@ -72,8 +73,8 @@ export type HeldState = {
   warnings: Warning[]
   /** What else is there, under the same touch. */
   beneath: string | null
-  /** The outline has handles; a swale only at its ends. */
-  pulls: 'line' | 'ends' | null
+  /** The outline has handles; a swale only at its ends; a tank by what it holds. */
+  pulls: 'line' | 'ends' | 'litres' | null
   /** Circling: how many are caught. */
   circling: { count: number; stays: boolean } | null
   /** The next stroke of a finger circles, instead of moving the land. */
@@ -91,6 +92,8 @@ type Doing =
   | { is: 'nudge'; pose: Pose }
   | { is: 'turn'; from: number; last: number; total: number; base: number }
   | { is: 'spread'; from: number }
+  /** A tank filled more or less: `from` where the hand took its knob (px), null with the keys. */
+  | { is: 'size'; from: number | null; litres: number }
   | { is: 'pull'; outline: Outline; grip: Grip; off: Px; swale: SwaleStroke | null }
   /** `armed`: by the button of the lasso, not by the Pencil or a key. */
   | { is: 'circle'; armed: boolean; trail: Px[]; spots: { id: number; px: Px[]; existing: boolean }[]; caught: number[]; stays: boolean }
@@ -457,7 +460,10 @@ export class RepairHand implements FreeHand {
     const reach = REACH[pointer]
     const { turn, spread } = ring.knobs
     if (turn && between(px, turn) <= reach + 4) return this.begin({ is: 'turn', from: angleOf(px, ring.at), last: angleOf(px, ring.at), total: 0, base: this.heading() })
-    if (spread && between(px, spread) <= reach + 4) return this.begin({ is: 'spread', from: Math.max(20, between(px, ring.at)) })
+    if (spread && between(px, spread) <= reach + 4) {
+      const [from, { litres }] = [Math.max(20, between(px, ring.at)), holding]
+      return this.begin(litres == null ? { is: 'spread', from } : { is: 'size', from, litres })
+    }
     const outline = holding.outline
     if (!outline) return false
     let best: { px: Px; grip: Grip } | null = null
@@ -534,6 +540,8 @@ export class RepairHand implements FreeHand {
       act = { is: 'moved', pose: { ...STILL, turn }, grab: holding.pivot }
     } else if (doing.is === 'spread' && ring) {
       act = { is: 'moved', pose: { ...STILL, spread: heldSpread(between(px, ring.at) / doing.from).value }, grab: holding.pivot }
+    } else if (doing.is === 'size' && ring && doing.from) {
+      act = { is: 'sized', litres: pulledLitres(holding.own[0].feature.properties, doing.litres, between(px, ring.at) / doing.from, event.altKey) }
     } else if (doing.is === 'pull') {
       const ground = this.groundUnder(event, doing.off)
       if (!ground) return
@@ -590,12 +598,13 @@ export class RepairHand implements FreeHand {
   /** What was under way with the keys is set down now. */
   private flush() {
     window.clearTimeout(this.keys)
-    if (this.doing?.is === 'nudge') this.finish()
+    if (this.doing?.is === 'nudge' || (this.doing?.is === 'size' && this.doing.from == null)) this.finish()
   }
 
   private labelOf(doing: Doing): string {
     const { own } = this.holding!
     const name = own.length === 1 ? this.page().nameOf(own[0].feature) : ''
+    if (doing.is === 'size') return t('relief_repair.did.sized', { name, litres: count(this.holding!.act.is === 'sized' ? this.holding!.act.litres : doing.litres) })
     const what = doing.is === 'pull' ? 'pulled' : doing.is === 'spread' ? 'spread' : doing.is === 'turn' ? 'turned' : 'moved'
     return own.length === 1 ? t(`relief_repair.did.${what}`, { name }) : t(`relief_repair.did.${what}_many`, { count: own.length })
   }
@@ -724,7 +733,7 @@ export class RepairHand implements FreeHand {
     return { x: x / long, y: y / long }
   }
 
-  /** The arrows move it by ten centimetres, by a metre with Shift; [ and ] turn it. */
+  /** The arrows move it by ten centimetres, by a metre with Shift; [ and ] turn it; + and - fill a tank more or less. */
   key(event: KeyboardEvent): boolean {
     const { holding, sight } = this
     if (event.key === 'Escape') {
@@ -733,25 +742,38 @@ export class RepairHand implements FreeHand {
       else this.letGo()
       return true
     }
-    if (!holding || !sight || (this.doing && this.doing.is !== 'nudge')) return false
+    if (!holding || !sight || (this.doing && this.doing.is !== 'nudge' && !(this.doing.is === 'size' && this.doing.from == null))) return false
     if (event.key === 'Delete' || event.key === 'Backspace') { this.remove(); return true }
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'd') { this.duplicate(); return true }
     if (event.metaKey || event.ctrlKey || event.altKey) return false
+    const fill = event.key === '+' || event.key === '=' ? 1 : event.key === '-' ? -1 : 0
+    if (fill && holding.litres != null) {
+      if (this.doing?.is !== 'size') { this.flush(); this.begin({ is: 'size', from: null, litres: holding.litres }) }
+      const { act } = this.holding!
+      this.holding!.set({ is: 'sized', litres: steppedLitres(holding.own[0].feature.properties, act.is === 'sized' ? act.litres : holding.litres, fill) })
+      this.byKeys()
+      return true
+    }
     const step = event.shiftKey ? 1 : 0.1
     const right = this.across(sight, holding.pivot)
     const away = { x: right.y, y: -right.x }
     const way = { ArrowRight: [right, 1], ArrowLeft: [right, -1], ArrowUp: [away, 1], ArrowDown: [away, -1] }[event.key] as [Spot, number] | undefined
     const turn = event.key === ']' ? 1 : event.key === '[' ? -1 : 0
     if (!way && !(turn && holding.turns)) return false
-    if (this.doing?.is !== 'nudge') this.begin({ is: 'nudge', pose: STILL })
+    if (this.doing?.is !== 'nudge') { this.flush(); this.begin({ is: 'nudge', pose: STILL }) }
     const nudge = this.doing as Extract<Doing, { is: 'nudge' }>
     const [to, sign] = way ?? [{ x: 0, y: 0 }, 0]
     nudge.pose = { ...nudge.pose, dx: nudge.pose.dx + to.x * step * sign, dy: nudge.pose.dy + to.y * step * sign, turn: nudge.pose.turn + (turn * (event.shiftKey ? 15 : 5)) / DEG }
     holding.set({ is: 'moved', pose: nudge.pose, grab: holding.pivot })
+    this.byKeys()
+    return true
+  }
+
+  /** Set down once the keys are at rest. */
+  private byKeys() {
     this.stirred = true
     window.clearTimeout(this.keys)
     this.keys = window.setTimeout(() => this.flush(), KEYS_MS)
-    return true
   }
 
   // ---- Circling several ---------------------------------------------------------------------------
@@ -889,7 +911,7 @@ export class RepairHand implements FreeHand {
         ...this.closes.flatMap((close) => (close.tone === 'far' ? [] : [{ tone: close.tone, text: closeLine(close) }])),
         ...(hangs ? [{ tone: 'warn' as const, text: t(`relief_repair.loose.here_${hangs}`) }] : []),
       ],
-      beneath: other ? this.page().nameOf(other) : null, pulls: outline ? (outline.level ? 'ends' : 'line') : null, circling: null, circles: false,
+      beneath: other ? this.page().nameOf(other) : null, pulls: outline ? (outline.level ? 'ends' : 'line') : holding.litres != null ? 'litres' : null, circling: null, circles: false,
     })
   }
 
@@ -910,6 +932,9 @@ export class RepairHand implements FreeHand {
       return { title: plants ? t('relief_stroke.made.plants', { count: count(plants), area: surface(look.areaM2) }) : surface(look.areaM2), more: [] }
     }
     if (look.is === 'line') return { title: metres(look.lengthM), more: [] }
+    const [{ act }, { properties }] = [this.holding!, item.feature]
+    const litres = act.is === 'sized' ? act.litres : litresOf(item.feature)
+    if (litres != null) return { title: t('relief_repair.size.litres', { litres: count(litres) }), more: [t(properties.tank_type === 'ibc' ? 'relief_repair.size.row' : 'relief_repair.size.round', { across: metres(tankAcross(properties, litres)), depth: metres(tankDepth(properties)) })] }
     return { title: '', more: [] }
   }
 
@@ -1027,7 +1052,12 @@ export class RepairHand implements FreeHand {
       const outline = { line: act.line, closed: doing.outline.closed, square: doing.outline.square }
       for (const p of outline.square || outline.line.length <= 14 ? outline.line : []) paper.dot(this.laid(p), 4, PENCIL)
     }
-    if (this.ring && (doing.is === 'turn' || doing.is === 'spread')) {
+    if (act.is === 'sized') {
+      const [{ middle, feature }] = holding.own
+      // As wide as it will stand, over the tank that waits as it was.
+      paper.ring(drawings.up(ringAround(middle, tankAcross(feature.properties, act.litres) / 2, 40)), { color: WATER, width: 3, edge: 2.6 })
+    }
+    if (this.ring && (doing.is === 'turn' || doing.is === 'spread' || doing.is === 'size')) {
       const { at, radius } = this.ring
       paper.circle(at, radius, { color: PENCIL, width: 1.8, dash: [3, 6], edge: 2 })
     }
@@ -1070,7 +1100,7 @@ export class RepairHand implements FreeHand {
       const pencil = { color: PENCIL, width: 2.2, edge: 2.6 }
       if (look.is === 'plant') this.halo(paper, drawings, item, look, alone)
       else if (look.is === 'path' && alone) drawings.path(paper, look.shape)
-      else if (look.is === 'spot') { if (look.ring) paper.line(drawings.up(look.ring), { ...pencil, square: true }, true); else paper.ring(drawings.up(ringAround(look.at, 0.7, 20)), pencil); this.front(paper, look) }
+      else if (look.is === 'spot') { if (look.ring) paper.line(drawings.up(look.ring), { ...pencil, square: true }, true); else paper.ring(drawings.up(ringAround(look.at, holding.litres == null ? 0.7 : tankAcross(item.feature.properties) / 2 + 0.12, 24)), pencil); this.front(paper, look) }
       else paper.line(drawings.up(pointsOf(look)), { ...pencil, square: look.is === 'building' }, look.is === 'building' || look.is === 'area' || (look.is === 'water' && look.shape.kind === 'pond'))
     }
     const ring = this.ring = this.ringOf(sight, holding)
@@ -1117,7 +1147,7 @@ export class RepairHand implements FreeHand {
     const outline = holding.outline
     return {
       at, radius, there, grips: outline ? this.gripsOf(outline, sight) : [],
-      knobs: { turn: holding.turns ? knob(Math.PI / 4) : null, spread: holding.own.length > 1 ? knob((3 * Math.PI) / 4) : null },
+      knobs: { turn: holding.turns ? knob(Math.PI / 4) : null, spread: holding.own.length > 1 || holding.litres != null ? knob((3 * Math.PI) / 4) : null },
     }
   }
 
