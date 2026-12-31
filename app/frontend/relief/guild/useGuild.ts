@@ -29,7 +29,8 @@ const SHOWN = 3
 /** Read this long after the last change (ms): the plants are standing by then. */
 const SETTLE_MS = 90
 
-const feeds = (mapId: number) => (speciesId: number): boolean => (currentPlanting(mapId)?.species[speciesId]?.ecoServices ?? metOf(mapId, speciesId, null)?.item.species.ecoServices ?? []).includes('nitrogen')
+/** Whether its sheet says that it feeds the soil with nitrogen. */
+export const feeds = (mapId: number) => (speciesId: number): boolean => (currentPlanting(mapId)?.species[speciesId]?.ecoServices ?? metOf(mapId, speciesId, null)?.item.species.ecoServices ?? []).includes('nitrogen')
 
 export function readGuild(mapId: number, land: Pick<StrokeLand, 'meta'>, data: GrowingPlantsData, at: Spot, today: number): Guild | null {
   const { meta } = land

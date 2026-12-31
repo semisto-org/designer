@@ -47,7 +47,6 @@ type Props = {
   onHeld: () => void
   onSheet: (id: number) => void
   /** The palette, to choose a plant that is not in it yet. */
-  onPlants: () => void
   onSaid: (text: string) => void
   /** What an AI proposes is accepted or refused (relief/proposals). */
   onDecide: (proposal: MapFeature, accept: boolean) => void
@@ -97,7 +96,7 @@ export default function Repair({ ref, hand, ...props }: Props) {
   return repair && <Held {...props} hand={hand} repair={repair} />
 }
 
-function Held({ mapId, hand, repair, keeper, across, touch, nameOf, whose, onSheet, onPlants, onDecide, onState }: Omit<Props, 'ref'> & { repair: RepairHand }) {
+function Held({ mapId, hand, repair, keeper, across, touch, nameOf, whose, onSheet, onDecide, onState }: Omit<Props, 'ref'> & { repair: RepairHand }) {
   const state = useSyncExternalStore(repair.subscribe, repair.get)
   const { ids, alone, moving, circles, circling } = state
   const [choosing, setChoosing] = useState<'swap' | 'plants' | null>(null)
@@ -142,7 +141,7 @@ function Held({ mapId, hand, repair, keeper, across, touch, nameOf, whose, onShe
       </Ring>
       <Beside key={key} hand={hand} repair={repair} follows={moving} className={choosing === 'plants' ? 'w-94 max-w-[calc(100vw-1.5rem)]' : choosing ? 'w-84' : 'w-max max-w-80'}>
         {choosing === 'plants' && alone && !moving ? <Composition mapId={mapId} hand={hand} keeper={keeper} feature={alone} repair={repair} name={nameOf(alone)} onClose={() => setChoosing(null)} />
-          : choosing && !moving ? <Choices mapId={mapId} hand={hand} features={features} kinds={kinds} repair={repair} nameOf={nameOf} onPlants={onPlants} onClose={() => setChoosing(null)} />
+          : choosing && !moving ? <Choices mapId={mapId} hand={hand} features={features} kinds={kinds} repair={repair} nameOf={nameOf} onClose={() => setChoosing(null)} />
           : <Said state={state} touch={touch} onBeneath={() => repair.beneath()} onClose={() => repair.letGo()} />}
       </Beside>
     </>

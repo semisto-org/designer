@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import type { Guild, Member } from '../../../app/frontend/relief/guild/guild.ts'
-import { canClimb, heldBy, placeFor, sideOf, type Ground } from '../../../app/frontend/relief/guild/places.ts'
+import { canClimb, heldBy, movedAsOne, placeFor, sideOf, type Ground } from '../../../app/frontend/relief/guild/places.ts'
 import type { PlantFit, PlantNeeds } from '../../../app/frontend/relief/plantFit.ts'
 
 const SUN: PlantNeeds = { exposures: ['sun'], soilMoisture: [], strata: 'shrub' }
@@ -68,4 +68,14 @@ test('a climber is offered against a wall, on its outside, never without one', (
   // Planted there, it goes up that wall; further off it holds on to nothing.
   assert.equal(heldBy(place, [{ ...shed, id: 4, line: shed.line.map(({ x, y }) => ({ x: x + 3, y })) }, shed]), 9)
   assert.equal(heldBy({ x: 54, y: 49 }, [shed]), null)
+})
+
+test('the guild moves as one, its climber stays on a wall that does not move', () => {
+  const shed = { id: 9, name: 'Abri', closed: true, line: [{ x: 56, y: 48 }, { x: 60, y: 48 }, { x: 60, y: 51 }, { x: 56, y: 51 }] }
+  const kiwi = { ...member(['climber'], 'vine', 55.6, 49, 1.5, 'Kiwaï'), id: 77 }
+  const own = { ids: [apple.id, 77], members: [apple, kiwi] }
+  assert.deepEqual(movedAsOne(own, [shed]), { ids: [apple.id], stay: [kiwi] })
+  // Nothing holds it there, or its pergola goes along: it goes with the others.
+  assert.deepEqual(movedAsOne(own, []).ids, [apple.id, 77])
+  assert.deepEqual(movedAsOne({ ...own, ids: [apple.id, 77, 9] }, [shed]).ids, [apple.id, 77, 9])
 })

@@ -94,6 +94,9 @@ fr:
       source_check: "Rôles d'après %{name}, à vérifier"
       other: "Autre plante…"
       move_all: "Déplacer l'ensemble"
+      stays_put:
+        one: "%{names} reste sur son appui."
+        other: "%{names} restent sur leur appui."
       whole: "Tous les étages sont là."
       go_see: "Avant de creuser, va voir à midi où s'arrête l'ombre de « %{name} »."
       go_dig: "Avant de creuser, va sentir la terre à cet endroit : une poignée, et ton nez."

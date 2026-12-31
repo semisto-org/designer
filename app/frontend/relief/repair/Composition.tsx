@@ -4,7 +4,7 @@
 
 import clsx from 'clsx'
 import { ArrowLeft, Minus, Plus, X } from 'lucide-react'
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Button } from '@/components/ui/Button'
 import { IconButton } from '@/components/ui/IconButton'
 import { RowButton } from '@/components/ui/RowButton'
@@ -14,24 +14,16 @@ import { edited, stateOf, type PatchPlant } from '@/map/editor/steps'
 import { formatNumber } from '@/relief/format'
 import { toGrid } from '@/relief/grid'
 import { added, apart, hedgeCount, keyOf, lineOf, nextSpacing, replaced, spaced, standing, without, type StrataOf } from '@/relief/guild/compose.ts'
-import { InkSearch } from '@/relief/guild/InkSearch'
-import type { MetItem, Offer } from '@/relief/guild/met'
-import { useOffers } from '@/relief/guild/useGuild'
 import { hedgeGrowth } from '@/relief/hedges'
 import { inputsOf } from '@/relief/keep/inputs'
 import type { Keeper } from '@/relief/keep/keeper'
 import { capital, quoted } from '@/relief/keep/names'
-import { paletteNeeds } from '@/relief/paletteItem'
-import type { FitLevel } from '@/relief/plantFit'
 import type { StrokeHand } from '@/relief/stroke/hand'
 import { areaOf } from '@/relief/stroke/planting'
 import { fine } from '@/relief/stroke/words'
 import type { MapFeature } from '@/types'
 import type { RepairHand } from './RepairHand'
-
-const DOTS: Record<FitLevel, string> = { good: 'bg-leaf-600', fair: 'bg-humus-500', poor: 'bg-clay-500', unknown: 'bg-loam-400' }
-/** So many species are offered; the others by name. */
-const SHOWN = 4
+import { DOTS, Suited } from './Suited'
 
 type Props = { mapId: number; hand: StrokeHand; keeper: Keeper; feature: MapFeature; repair: RepairHand; name: string; onClose: () => void }
 
@@ -54,8 +46,8 @@ export function Composition(props: Props) {
   if (asking) {
     return (
       <Page title={other ? t('relief_guild.compose.instead', { name: nameOf(other) }) : t('relief_guild.compose.with', { name })} onBack={() => setAsking(null)} onClose={onClose}>
-        <Pick
-          mapId={mapId} repair={repair} hedge={!patch} there={lines}
+        <Suited
+          mapId={mapId} repair={repair} roles={patch ? ['ground', 'herb'] : ['shrub', 'nitrogen']} there={lines.map(keyOf)}
           onTake={(item) => {
             const species = { species_id: item.speciesId, variety_id: item.varietyId }
             setAsking(null)
@@ -150,46 +142,6 @@ function Line({ feature, hedge, repair, name }: { feature: MapFeature; hedge: He
 function Setting({ said, children }: { said: string; children: ReactNode }) {
   return <div className="flex items-center"><p className="min-w-0 flex-1 px-1.5 text-base leading-5 text-loam-900">{said}</p>{children}</div>
 }
-
-/** The species that suit this very place, each with its reason; any other by its name or its role. */
-function Pick({ mapId, repair, hedge, there, onTake }: { mapId: number; repair: RepairHand; hedge: boolean; there: readonly PatchPlant[]; onTake: (item: MetItem) => void }) {
-  const { offers, lost, again } = useOffers(mapId, true)
-  const [words, setWords] = useState('')
-  const offered = useMemo(() => {
-    const [grown, met] = [new Set(there.map(keyOf)), new Set<string>()]
-    return (offers ? (hedge ? [offers.roles.shrub, offers.roles.nitrogen] : [offers.roles.ground, offers.roles.herb]) : []).map((role) => role.filter((offer) => {
-      const key = keyOf({ species_id: offer.item.speciesId, variety_id: offer.item.varietyId })
-      if (offer.avoid || grown.has(key) || met.has(key) || repair.wouldSuit(paletteNeeds(offer.item)) === 'poor') return false
-      met.add(key)
-      return true
-    }).slice(0, SHOWN / 2)).flat()
-  }, [offers, there, hedge, repair])
-  const dot = (item: MetItem) => <span className="flex size-10 items-center justify-center"><span className={clsx('size-3 rounded-full', DOTS[repair.wouldSuit(paletteNeeds(item))])} aria-hidden /></span>
-  return (
-    <>
-      <InkSearch mapId={mapId} words={words} focus={false} plain glyph={dot} onWords={setWords} onTake={onTake} />
-      {!words.trim() && (lost
-        ? <Button size="sm" variant="ghost" className="min-h-12" onClick={again}>{t('relief_guild.card.lost')} {t('relief_guild.card.retry')}</Button>
-        : !offers ? <p role="status" className="px-1.5 py-2 text-sm text-loam-700">{t('relief_guild.card.reading')}</p>
-          : (
-            <ul className="mt-1">
-              {offered.map((offer) => (
-                <li key={`${offer.item.speciesId}:${offer.item.varietyId ?? ''}`}>
-                  <RowButton className="min-h-12 items-start! px-1.5 py-1" onClick={() => onTake(offer.item)}>
-                    <span className={clsx('mt-1.5 size-3 shrink-0 rounded-full', DOTS[repair.wouldSuit(paletteNeeds(offer.item))])} aria-hidden />
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-base font-medium leading-5 text-loam-900">{offer.item.name}</span>
-                      <span className="block text-sm leading-snug text-loam-700">{capital(reasonOf(offer))}</span>
-                    </span>
-                  </RowButton>
-                </li>
-              ))}
-            </ul>
-          ))}
-    </>
-  )
-}
-const reasonOf = ({ helps, home, item }: Offer) => [helps, home].filter(Boolean).join(' · ') || item.latinName
 
 function Page({ title, about, onBack, onClose, children }: { title: string; about?: string; onBack?: () => void; onClose: () => void; children: ReactNode }) {
   useEffect(() => {

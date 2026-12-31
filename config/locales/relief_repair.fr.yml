@@ -162,9 +162,6 @@ fr:
       title: "À la place de « %{name} »"
       title_many: { one: "À la place de cette plante", other: "À la place de ces %{count} plantes" }
       close: "Garder comme c'est"
-      search: "Chercher une plante"
-      no_match: "Aucune plante de ce nom ici."
-      none: "Ce lieu n'a pas encore d'autre plante. Ajoutes-en une, puis reviens ici."
     hint:
       mouse: "Fais glisser pour déplacer. Sur l'anneau, le rond fléché fait tourner."
       touch: "Fais glisser du doigt pour déplacer. Ailleurs, ton doigt bouge le terrain."

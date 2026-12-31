@@ -94,6 +94,9 @@ nl:
       source_check: "Rollen volgens %{name}, na te kijken"
       other: "Andere plant…"
       move_all: "Alles verplaatsen"
+      stays_put:
+        one: "%{names} blijft bij de steun staan."
+        other: "%{names} blijven bij hun steun staan."
       whole: "Alle lagen zijn er."
       go_see: "Ga voor je graaft 's middags kijken waar de schaduw van '%{name}' stopt."
       go_dig: "Ga voor je graaft de grond hier voelen: een handvol, en je neus."

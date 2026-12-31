@@ -30,7 +30,7 @@ import { paletteNeeds, palettePlant } from '@/relief/paletteItem'
 import { GuildCard } from '@/relief/guild/GuildCard'
 import { metOf, type MetItem } from '@/relief/guild/met'
 import { offersOf } from '@/relief/guild/offers'
-import { heldBy } from '@/relief/guild/places'
+import { heldBy, movedAsOne } from '@/relief/guild/places'
 import { supportsOf, useGuild } from '@/relief/guild/useGuild'
 import { useSee } from '@/relief/guild/useSee'
 import type { PaletteItem, PlantingState } from '@/types/plants'
@@ -412,7 +412,7 @@ function HandParts({ ref, hand, keeper, root, mapId, controller, surface, touch,
         <Suspense fallback={null}>
           <Repair
             ref={repair} mapId={mapId} hand={hand} keeper={keeper} across={land.across} today={today} touch={touch} active={active && !ink} nameOf={nameOf} whose={whose}
-            onHeld={() => { teach('hand'); hand.letGo(); hand.show(null); onHeld() }} onSheet={onSheet} onPlants={() => onMore('plants')} onSaid={setSaid}
+            onHeld={() => { teach('hand'); hand.letGo(); hand.show(null); onHeld() }} onSheet={onSheet} onSaid={setSaid}
             onDecide={(proposal, accept) => proposing.current?.decide(proposal, accept)}
             onState={(now) => { setMoving(now.moving); setCircles(now.circles); setHeld(now.ids) }}
           />
@@ -432,7 +432,12 @@ function HandParts({ ref, hand, keeper, root, mapId, controller, surface, touch,
             <GuildCard
               mapId={mapId} hand={hand} guild={guild} ink={ink} year={growth.target} today={today} quiet={drawing || moving} small={phone} holding={held.length > 0} nameOf={nameOf}
               onTake={(item) => { repair.current?.letGo(); take(inkOf(mapId, item, today)) }} onSearch={(words) => setAsked({ words })}
-              onMoveAll={() => { take(null); repair.current?.take(guild.ids) }} onSee={see}
+              onMoveAll={() => {
+                const { ids, stay } = movedAsOne(guild, supportsOf(hand, () => ''))
+                take(null)
+                repair.current?.take(ids)
+                if (stay.length) setSaid(t('relief_guild.card.stays_put', { names: [...new Set(stay.map(({ name }) => name))].join(', '), count: stay.length }))
+              }} onSee={see}
             />
           )}
           ink={ink} inks={inks} pathInk={pathInk} onTake={(next) => { if (!next) repair.current?.letGo(); take(next) }} onMore={(page) => { hand.letGo(); onMore(page) }} touch={touch} quiet={drawing || moving}

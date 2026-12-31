@@ -31,7 +31,7 @@ const FOLDED = 'relief.guild.folded'
 /** More of the soil than this without leaves over it fifteen years on: it asks for more of a carpet. */
 const MOSTLY_BARE = 0.5
 
-export function GuildCard({ mapId, hand, guild, ink, year, today, quiet, small, holding, nameOf, onTake, onSearch, onMoveAll, onSee }: {
+export function GuildCard({ mapId, hand, guild, ink, year, today, quiet, small, holding, nameOf, onTake, onSearch, onMoveAll: carry, onSee }: {
   mapId: number
   hand: StrokeHand
   guild: Guild
@@ -94,6 +94,8 @@ export function GuildCard({ mapId, hand, guild, ink, year, today, quiet, small, 
     return { now, then, label: t('relief_guild.card.strip', { from: today, year: shown, soil: now, closes: then }) }
   }, [guild, shown, today])
 
+  // In hand, the guild needs the land under it: its page folds.
+  const onMoveAll = () => { setOpened(false); carry() }
   function fold(on: boolean) {
     setOpened(!on)
     setFolded(on)
@@ -101,7 +103,7 @@ export function GuildCard({ mapId, hand, guild, ink, year, today, quiet, small, 
   }
   if (folded) {
     return (
-      <Button variant="secondary" className={clsx('stroke-ink mb-2 min-h-12 bg-paper! shadow-[0_3px_10px_rgb(26_26_26/0.16)]', quiet && 'opacity-40')} onClick={() => fold(false)}>
+      <Button variant="secondary" className={clsx('stroke-ink mb-2 min-h-12 bg-paper! hover:text-prune-800! shadow-[0_3px_10px_rgb(26_26_26/0.16)]', quiet && 'opacity-40')} onClick={() => fold(false)}>
         <Layers3 className="size-5" aria-hidden />{next ? t(guild.layers[next] ? `relief_guild.more_of.${next}` : `relief_guild.missing.${next}`) : t('relief_guild.card.open')}
       </Button>
     )

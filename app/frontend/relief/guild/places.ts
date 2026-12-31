@@ -61,6 +61,17 @@ export function heldBy(p: Spot, supports: readonly Support[]): number | null {
   return near && near.far <= HOLDS_M ? near.id : null
 }
 
+/** What goes when the guild is moved as one: a climber held by something that stays put stays with it. */
+export function movedAsOne(guild: Pick<Guild, 'ids' | 'members'>, supports: readonly Support[]): { ids: number[]; stay: Member[] } {
+  const own = new Set(guild.ids)
+  const stay = guild.members.filter((one) => {
+    const support = one.strata === 'vine' ? heldBy(one, supports) : null
+    return support != null && !own.has(support)
+  })
+  const left = new Set(stay.map(({ id }) => id))
+  return { ids: guild.ids.filter((id) => !left.has(id)), stay }
+}
+
 /** The side of `from` on which `p` lies. */
 export function sideOf(from: Spot, p: Spot): Side | null {
   const [dx, dy] = [p.x - from.x, p.y - from.y]
