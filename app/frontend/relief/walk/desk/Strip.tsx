@@ -1,5 +1,6 @@
+import { Link } from '@inertiajs/react'
 import clsx from 'clsx'
-import { Camera, Eye, Loader2, X } from 'lucide-react'
+import { Camera, Eye, Loader2, MessageCircle, X } from 'lucide-react'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { IconButton } from '@/components/ui/IconButton'
@@ -9,6 +10,7 @@ import { listNames } from '@/collab/messages/useClientGuests'
 import type { WalkStep } from '@/map/editor/walkSteps'
 import type { WalkDesk, WalkStop } from '../types.ts'
 import { LinksSlip } from './LinksSlip.tsx'
+import { Newer } from './Newer.tsx'
 import { StopSlip } from './StopSlip.tsx'
 import type { Sight } from './types.ts'
 
@@ -36,6 +38,8 @@ type Props = {
   onRetake: (stop: WalkStop) => void
   onDo: (step: WalkStep) => void
   onSee: () => void
+  /** What is composed now goes to those who have the link. */
+  onGiveAgain: () => Promise<void>
   onDesk: (desk: WalkDesk) => void
   onClose: () => void
 }
@@ -44,8 +48,8 @@ type Props = {
 const sag = (along: number) => 7 + 22 * 4 * along * (1 - along) * 0.5
 
 /** The stops, pegged to a thread across the top of the land, in the order one walks them. */
-export function Strip({ mapId, desk, shown, onShown, canCompare, aside, making, here, onToday, onKeep, onGo, onEdit, onRetake, onDo, onSee, onDesk, onClose }: Props) {
-  const { stops, max, links, shared, idea, open } = desk
+export function Strip({ mapId, desk, shown, onShown, canCompare, aside, making, here, onToday, onKeep, onGo, onEdit, onRetake, onDo, onSee, onGiveAgain, onDesk, onClose }: Props) {
+  const { stops, max, links, shared, idea, open, elsewhere } = desk
   const line = useRef<HTMLOListElement>(null)
   const [width, setWidth] = useState(0)
   const [links_, setLinks] = useState(false)
@@ -57,6 +61,16 @@ export function Strip({ mapId, desk, shown, onShown, canCompare, aside, making, 
     const watch = new ResizeObserver(read)
     watch.observe(node)
     return () => watch.disconnect()
+  }, [])
+  // What the page lays under the buttons (the faces, the AI's slip) starts where they end.
+  const side = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const node = side.current
+    const page = node?.closest<HTMLElement>('[data-relief-page]')
+    if (!node || !page) return
+    const watch = new ResizeObserver(() => page.style.setProperty('--walk-bottom', `${node.offsetHeight + 12}px`))
+    watch.observe(node)
+    return () => { watch.disconnect(); page.style.removeProperty('--walk-bottom') }
   }, [])
   const full = stops.length >= max
   const places = stops.length + (open && !full ? 1 : 0)
@@ -140,7 +154,7 @@ export function Strip({ mapId, desk, shown, onShown, canCompare, aside, making, 
       </ol>
 
       {/* data-private: the clients' names and links stay masked in session replays (lib/replay.ts). */}
-      <div data-private className="relative flex shrink-0 flex-col items-stretch gap-1.5 pt-3">
+      <div ref={side} data-private className="relative flex shrink-0 flex-col items-stretch gap-1.5 pt-3">
         <div className="flex items-center gap-1">
           {stops.length > 0 && open && (
             <Button onClick={onSee} disabled={making} className="min-h-12 flex-1 whitespace-nowrap shadow-[0_3px_10px_rgb(26_26_26/0.22)]">
@@ -156,14 +170,17 @@ export function Strip({ mapId, desk, shown, onShown, canCompare, aside, making, 
             {shared?.changed && <span className="text-sm font-normal leading-tight text-humus-800">{t('relief_walk.strip.changed')}</span>}
           </Button>
         )}
+        {elsewhere && (
+          <Link href={`/messages/maps/${mapId}/client`} className="walk-first flex min-h-[44px] max-w-64 items-center gap-2 self-start px-3! text-base leading-tight font-medium text-prune-800 hover:underline"><MessageCircle className="h-4 w-4 shrink-0" aria-hidden />{t('relief_walk.strip.elsewhere', { count: elsewhere.count, name: elsewhere.name.split(' ')[0] })}</Link>
+        )}
         {idea && aside && <p className="walk-first max-w-64 self-start px-2! text-sm leading-snug text-loam-800">{t('relief_walk.strip.idea', { name: idea })}</p>}
-        {links_ && links.length > 0 && <LinksSlip mapId={mapId} links={links} onDesk={onDesk} onClose={() => setLinks(false)} className="absolute right-0 top-full mt-2 w-88" />}
+        {links_ && links.length > 0 && <LinksSlip mapId={mapId} links={links} onDesk={onDesk} onClose={() => setLinks(false)} className="absolute right-0 top-full mt-2 w-88"><Newer desk={desk} making={making} onGive={onGiveAgain} onSee={onSee} /></LinksSlip>}
       </div>
 
       {canCompare && open && !full && !slip && !links_ && (
         <div className="walk-shows absolute top-[9.25rem]" style={{ left: Math.max(0, Math.min(width - 240, (stops.length + 0.5) * each - 120)) }}>
           <Segmented
-            solid className="w-full shadow-[0_3px_10px_rgb(26_26_26/0.2)]" label={t('relief_walk.strip.shows')} value={here()?.today ? 'today' : 'garden'} onChange={(value) => onToday(value === 'today')}
+            solid className="w-full shadow-[0_3px_10px_rgb(26_26_26/0.2)] [&_button]:min-h-[44px]" label={t('relief_walk.strip.shows')} value={here()?.today ? 'today' : 'garden'} onChange={(value) => onToday(value === 'today')}
             options={[{ value: 'today', label: t('relief_walk.strip.today') }, { value: 'garden', label: t('relief_walk.strip.garden') }]}
           />
         </div>

@@ -6,6 +6,7 @@ fr:
       too_many: "Une balade tient en %{count} haltes. Retires-en une pour en garder une autre."
       unreadable: "Cette halte n'a pas pu être lue. Réessaie."
       gone: "Quelqu'un vient de retirer cette halte."
+      moved: "La balade vient encore de changer. Relis ce qui est nouveau, puis donne-la."
       empty: "Garde d'abord une halte."
       no_relief: "Le relief de ce terrain n'est pas encore là."
     look:
@@ -30,6 +31,9 @@ fr:
       close: "Ranger la balade"
       given: "Donnée à %{names}"
       changed: "Elle a changé depuis"
+      elsewhere:
+        one: "%{name} t'écrit, sans montrer d'endroit"
+        other: "%{name} : %{count} messages sans endroit"
       idea: "Ton client verra « %{name} », l'idée gardée."
       on_foot: "Reprends de la hauteur pour garder une halte."
       shows: "Ce que montre la halte"
@@ -97,10 +101,23 @@ fr:
       take_back: "Reprendre le lien"
       take_back_title: "Reprendre le lien de %{name} ?"
       take_back_body: "Il s'arrête tout de suite. Quand il n'en reste aucun, la copie et ses fichiers sont effacés."
+      take_back_conversation: "La conversation « Avec le client » a son propre lien, qui reste ouvert. Pour le fermer aussi : « Retirer du canal », dans cette conversation."
       taken: "Le lien de %{name} ne s'ouvre plus."
       erased: "Cette copie est effacée. Refais-en une, regarde-la, puis donne-la."
       again: "Refaire la copie"
       failed: "Ça n'a pas marché. Vérifie ta connexion et réessaie."
+      # Given again from the thread of stops: what is new, then one gesture.
+      newer:
+        title: "Ce qui a changé"
+        added: "En plus : %{names}"
+        removed: "En moins : %{names}"
+        edited: "Retouché : %{names}"
+        moved: "L'ordre des haltes"
+        gives:
+          one: "Au même lien : la halte du fil et le jardin, tels qu'ils sont maintenant. Jamais les réseaux, les notes, les prix ni les propositions."
+          other: "Au même lien : les %{count} haltes du fil et le jardin, tels qu'ils sont maintenant. Jamais les réseaux, les notes, les prix ni les propositions."
+        look: "La regarder d'abord"
+        giving: "Je la donne…"
     # What a client wrote, at its place on the land.
     answers:
       came: "%{name} t'écrit d'un endroit du jardin."
@@ -108,7 +125,15 @@ fr:
       open: "%{name} : %{words}"
       placeholder: "Réponds à %{name}…"
       reply: "Répondre"
+      came_elsewhere: "%{name} t'écrit, sans montrer d'endroit."
+      read: "Lire"
       sent: "%{name} lira ta réponse à cet endroit de sa balade, et dans votre conversation."
+      sent_conversation: "%{name} lira ta réponse dans votre conversation."
+      # Where the answer goes, said before it is written.
+      reach:
+        walk: "Ta réponse se lit sur sa balade et dans « Avec le client », la conversation, qui a son propre lien."
+        conversation: "Sa balade est reprise, mais le lien de votre conversation marche encore : ta réponse y arrive. Pour le fermer : « Retirer du canal », dans « Avec le client »."
+        none: "%{name} n'est plus dans « Avec le client » : ta réponse ne lui arrivera pas."
       answered: "Tu as répondu."
       look: "À voir sur place"
       looked: "C'est dans ta liste « À voir sur place »."
@@ -145,6 +170,13 @@ fr:
         spring: "printemps %{year}"
         summer: "été %{year}"
         autumn: "automne %{year}"
+      # A year of the garden that is no longer ahead.
+      seasons_of:
+        winter: "hiver de l'an %{year}"
+        spring: "printemps de l'an %{year}"
+        summer: "été de l'an %{year}"
+        autumn: "automne de l'an %{year}"
+      planting: "l'année de la plantation"
       years: "Les années"
       today: "Aujourd'hui"
       year:

@@ -68,8 +68,23 @@ class ClientWalk < ApplicationRecord
   # Whether what a client opens is no longer what was composed.
   def changed_since_shared?
     edition = shared
-    edition.present? && edition.stops != stops.map { Walks::Stop.public(_1) }
+    edition.present? && edition.stops != public_stops
   end
+
+  # In what, for the person who gives it again: the names of the stops that
+  # came, went or changed, and whether those that stay changed places.
+  def difference
+    given = shared&.stops.to_a.index_by { _1["id"] }
+    now = public_stops.index_by { _1["id"] }
+    stay = now.keys & given.keys
+    {
+      added: now.except(*given.keys).values.pluck("name"), removed: given.except(*now.keys).values.pluck("name"),
+      edited: stay.reject { now[_1] == given[_1] }.map { now[_1]["name"] }, moved: stay != given.keys & now.keys
+    }
+  end
+
+  # Says whether the stops one read are still those of the walk.
+  def version = updated_at.to_fs(:usec)
 
   # Every link stops at once, and what it opened is erased with its files.
   def withdraw!
@@ -80,6 +95,8 @@ class ClientWalk < ApplicationRecord
   end
 
   private
+    def public_stops = stops.map { Walks::Stop.public(_1) }
+
     def change
       with_lock do
         list = stops.deep_dup

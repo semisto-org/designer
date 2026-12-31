@@ -58,6 +58,8 @@ export type WalkAnswer = {
   location: [number, number]
   stopId: string | null
   answered: boolean
+  /** Where the team's answer reaches them. */
+  reach: 'walk' | 'conversation' | 'none'
   look: { taskId: number; done: boolean } | null
 }
 
@@ -66,12 +68,17 @@ export type WalkLink = { guestId: number; name: string; path: string }
 /** The walk for the person who composes it (Walks::Desk#as_json). */
 export type WalkDesk = {
   stops: WalkStop[]
+  /** Says which stops one read, when one gives them at once. */
+  version: string
   max: number
   open: boolean
-  shared: { at: string; changed: boolean } | null
+  /** What clients open now, and what tells the walk from it (names of stops). */
+  shared: { at: string; changed: boolean; difference: { added: string[]; removed: string[]; edited: string[]; moved: boolean } | null } | null
   links: WalkLink[]
   guests: { id: number; name: string; email: string }[]
   suggestions: { name: string | null; email: string }[]
   answers: WalkAnswer[]
+  /** Words no place holds, since the team last wrote: the conversation has them. */
+  elsewhere: { count: number; id: number; name: string } | null
   idea: string | null
 }

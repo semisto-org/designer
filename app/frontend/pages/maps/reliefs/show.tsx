@@ -1990,6 +1990,14 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
     return { text: (own ? null : plant?.name) ?? featureName(feature), own }
   }
 
+  /** What an element is, whatever the team calls it: for what a client will read. */
+  function whatIs(id: number): string | null {
+    const feature = elements.find((f) => f.properties.id === id)
+    if (!feature) return null
+    const plant = feature.properties.kind === 'plant' ? growingPlants.plants.find((p) => p.id === id) : null
+    return plant?.name ?? t(`editor.kinds.${feature.properties.kind}`)
+  }
+
   const shell: PanelShellProps = {
     mapId: map.id, mapName: map.name, tab, onTab: openTab, open: panelOpen, onOpen: setPanelOpen, live, scenario, variants: variantRow, touch, foot, children: content,
     sources: (
@@ -2001,7 +2009,8 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
     ),
   }
   const inScene = walking || niva.mode === 'driving'
-  const withOthers = peopleOf(usePresence().peers, 'relief').length > 0
+  const presence = usePresence()
+  const withOthers = peopleOf(presence.peers, 'relief').length > 0
   const sheetOpen = !!studioRequest && !studioBusy
   const waterOpen = !!(waterKind || waterResult)
   const barShown = plantCount > 0 && plantsView.on && niva.mode !== 'driving' && !starting
@@ -2013,9 +2022,11 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
   const startShown = startMode != null && !bookShown && !presenting
   const handFree = !exploring && !studioBusy && !waterOpen && !plantTool && !figurePlacing && !comparing && studioRequest?.step !== 'group'
   // The scene between the panel and what stands on the right: chips, years and tools keep to it.
+  const sceneLeft = presenting ? (presentSettings ? '25rem' : '0.75rem') : bookShown || starting ? (startFolded && startShown ? '0.75rem' : '26.75rem') : inScene ? '26rem' : panelOpen ? '25rem' : '5.75rem'
+  const sceneRight = presenting ? '0.75rem' : sheetOpen ? '30.75rem' : waterOpen ? '31.75rem' : plantTool ? '33.75rem' : '7rem'
   const room = {
-    '--scene-left': presenting ? (presentSettings ? '25rem' : '0.75rem') : bookShown || starting ? (startFolded && startShown ? '0.75rem' : '26.75rem') : inScene ? '26rem' : panelOpen ? '25rem' : '5.75rem',
-    '--scene-right': presenting ? '0.75rem' : sheetOpen ? '30.75rem' : waterOpen ? '31.75rem' : plantTool ? '33.75rem' : '7rem',
+    '--scene-left': sceneLeft,
+    '--scene-right': sceneRight,
     // The ink stands left of the years where both have room, above them where they do not.
     ...(handOn && handFree && !bookShown && !starting ? {
       '--bar-left': 'calc(var(--scene-left) + clamp(0rem, (100vw - var(--scene-left) - var(--scene-right) - 41rem) * 999, 13rem))',
@@ -2028,9 +2039,20 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
     // Above the years, themselves above the sources of the pictures.
     '--card-bottom': barShown ? '10rem' : '3rem',
     '--card-top': walkShown ? '10rem' : phone && !presenting && !starting ? '4.25rem' : '0.75rem',
-    '--people-top': walkShown ? '10rem' : '0.75rem',
+    // With the walk laid out, the faces and the AI's slip stand under its buttons, on the right: the thread, its slips and « Aujourd'hui » keep the left.
+    '--people-top': walkShown ? 'var(--walk-bottom, 10rem)' : '0.75rem',
+    ...(walkShown ? { '--slip-left': 'auto', '--slip-right': 'var(--scene-right)' } : {}),
     '--slip-top': `calc(var(--people-top) + ${withOthers ? '3.75rem' : '0rem'})`,
   } as CSSProperties
+  // The page's short messages lie above the years, above the ink where it stands over them, and above « Tu suis… ».
+  const toastBottom = !barShown || (phone && (sheetOpen || waterOpen || plantTool || panelOpen)) ? null : [
+    '10.25rem', ...(handOn && handFree && !bookShown ? [`clamp(0rem, (41rem - 100vw + ${sceneLeft} + ${sceneRight}) * 999, 4.5rem)`] : []), ...(presence.following ? ['3.75rem'] : []),
+  ].join(' + ')
+  useEffect(() => {
+    if (!toastBottom) return
+    document.documentElement.style.setProperty('--toast-bottom', `calc(${toastBottom})`)
+    return () => { document.documentElement.style.removeProperty('--toast-bottom') }
+  }, [toastBottom])
 
   return (
     <div data-relief-page="" data-ideas={twoIdeas ? '' : undefined} className="relative h-dvh w-full overflow-hidden bg-[#dfe9ee]" style={room}>
@@ -2108,7 +2130,7 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
       {handOn && !starting && !twoIdeas && !bookShown && (
         <Contained part="client_walk" onFault={() => { setWalkOpen(false); toast(t('relief.page.part_closed'), { tone: 'error' }) }}><Suspense fallback={null}>
           <Walk
-            map={{ id: map.id, name: map.name }} controller={controller} land={land!} elements={elements} nameOf={nameOf} project={projectOn} aside={variant != null && !variant.retained} acts={walkActs}
+            map={{ id: map.id, name: map.name }} controller={controller} land={land!} elements={elements} whatIs={whatIs} project={projectOn} aside={variant != null && !variant.retained} acts={walkActs}
             open={walkShown} free={handFree && !inScene && !sheetOpen}
             onOpen={(open) => { if (open && window.matchMedia('(max-width: 1299px)').matches) setPanelOpen(false); setWalkOpen(open) }}
           />
@@ -2119,8 +2141,9 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
         <ReliefPresence
           mapId={map.id} controller={controller} scene={container} version={namesVersion} hidden={presenting}
           selectedId={studioRequest?.step === 'sheet' ? studioRequest.id : inHandId} nameOf={(id) => nameOf(id)?.text ?? null}
+          menuAlign={walkShown ? 'right' : 'left'}
           together={handAsked ? { moment: { year: Math.round(growth.target), season: season.season }, goTo: (moment) => { growth.set(moment.year); if (moment.season !== season.season) season.setSeason(moment.season) } } : null}
-          className="absolute left-2 top-26 z-20 rounded-full bg-paper px-2 py-1 shadow-md ring-1 ring-loam-200 empty:hidden sm:left-(--scene-left) sm:top-(--people-top)"
+          className={clsx('absolute left-2 top-26 rounded-full bg-paper px-2 py-1 shadow-md ring-1 ring-loam-200 empty:hidden sm:top-(--people-top)', walkShown ? 'z-[19] sm:left-auto sm:right-(--scene-right)' : 'z-20 sm:left-(--scene-left)')}
         />
       )}
       {ready && namesOn && !twoIdeas && <NamesLayer controller={controller} nameOf={nameOf} version={namesVersion} />}

@@ -41,3 +41,12 @@ export function apart(places: readonly Spot[], { width, height }: { width: numbe
   }
   return at
 }
+
+export type Paper = { left: number; top: number; right: number; bottom: number }
+
+/** The papers that lie over a number or over one another: folded, each takes a finger's room instead. */
+export function folded(papers: readonly Paper[], stones: readonly Spot[], radius = FINGER_PX / 2): boolean[] {
+  return papers.map((paper, i) =>
+    stones.some(({ x, y }) => x + radius > paper.left && x - radius < paper.right && y + radius > paper.top && y - radius < paper.bottom)
+    || papers.some((other, j) => j !== i && other.left < paper.right && other.right > paper.left && other.top < paper.bottom && other.bottom > paper.top))
+}

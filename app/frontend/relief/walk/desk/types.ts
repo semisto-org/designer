@@ -24,8 +24,8 @@ export type WalkProps = {
   controller: RefObject<ReliefController | null>
   land: LandPage
   elements: MapFeature[]
-  /** What an element is called on the names of the 3D view. */
-  nameOf: (id: number) => { text: string; own: boolean } | null
+  /** What an element is: its species, else its kind. Never the name the team gave it, which a client was not meant to read. */
+  whatIs: (id: number) => string | null
   /** The map has a project beside the land as it is: a stop can show both. */
   project: boolean
   /** One looks at another idea than the one that is kept: the client will not see it. */

@@ -26,7 +26,7 @@ const FOLLOW_SHARE = 0.18
 const first = (name: string) => name.split(' ')[0]
 type Spot = { x: number; y: number; altitude: number }
 
-export function ReliefPresence({ mapId, controller, scene, selectedId, nameOf, version, hidden, together, className }: {
+export function ReliefPresence({ mapId, controller, scene, selectedId, nameOf, version, hidden, together, menuAlign = 'left', className }: {
   mapId: number
   controller: RefObject<ReliefController | null>
   /** The element the 3D is drawn in: its pointer is ours. */
@@ -40,6 +40,8 @@ export function ReliefPresence({ mapId, controller, scene, selectedId, nameOf, v
   hidden: boolean
   /** With the hand that draws: what one holds, the year and the season travel too, and cursors show by themselves. */
   together?: Together | null
+  /** The side the menus open from. */
+  menuAlign?: 'left' | 'right'
   className?: string
 }) {
   const { peers, following, cursors, watchers } = usePresence()
@@ -224,7 +226,7 @@ export function ReliefPresence({ mapId, controller, scene, selectedId, nameOf, v
       </div>
       <div hidden={hidden} className={className}>
         <PresenceAvatars
-          mapId={mapId} page="relief" menuAlign="left"
+          mapId={mapId} page="relief" menuAlign={menuAlign} roomy
           selectedName={(peer) => {
             const name = peer.selectedId == null ? null : nameOf(peer.selectedId)
             return name && t('live.presence.editing', { name })

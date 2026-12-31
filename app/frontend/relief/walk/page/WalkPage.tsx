@@ -6,13 +6,13 @@ import { Button } from '@/components/ui/Button'
 import { IconButton } from '@/components/ui/IconButton'
 import { tf as t } from '@/lib/content'
 import { localeTag } from '@/lib/locale'
-import { calendarYear, GROWTH_YEARS, SEASON_MONTH, yearsBetween, type Season } from '@/relief/growth'
+import { GROWTH_YEARS, SEASON_MONTH, yearsBetween, type Season } from '@/relief/growth'
 import { toGrid } from '@/relief/grid'
 import { hasProject } from '@/relief/scenario'
 import type { SharedView } from '@/relief/sharedView'
 import { useFlyKeys } from '@/relief/useFlyKeys'
 import { thaw } from '../edition.ts'
-import { BEFORE_MS, boundsOf, headingTo, metresBetween, overview, readingMs, roseOf, scenesOf } from '../journey.ts'
+import { BEFORE_MS, boundsOf, comingYear, headingTo, metresBetween, overview, readingMs, roseOf, scenesOf } from '../journey.ts'
 import type { Said, WalkEdition, WalkFiles } from '../types.ts'
 import { AnswerSlip } from './AnswerSlip.tsx'
 import { metaOf } from './drawing.ts'
@@ -253,9 +253,9 @@ export default function WalkPage({ walk, me, host, open, said: before, files, bu
   }, [standing, away, stops, go])
 
   const marks = useMemo<Mark[]>(() => [
-    ...said.flatMap((one) => (one.at ? [{ key: `said:${one.id}`, at: one.at, children: (
+    ...said.flatMap((one) => (one.at ? [{ key: `said:${one.id}`, at: one.at, paper: true, children: (
       <Button variant="ghost" onClick={() => read(one.id)} aria-label={t('relief_walk.page.words.open', { words: one.body })} className="walk-flag">
-        <span>{one.body}</span>{one.replies.length > 0 && <span className="walk-flag-back">{t('relief_walk.page.words.answered', { name: one.replies[one.replies.length - 1].by })}</span>}
+        <MessageCircle className="walk-flag-sign" aria-hidden /><span className="walk-flag-words">{one.body}</span>{one.replies.length > 0 && <span className="walk-flag-back">{t('relief_walk.page.words.answered', { name: one.replies[one.replies.length - 1].by })}</span>}
       </Button>
     ) }] : [])),
     ...(place ? [{ key: 'place', at: place.at, children: <span className="walk-pin"><MapPin className="h-9 w-9" strokeWidth={1.6} aria-hidden /></span> }] : []),
@@ -263,7 +263,13 @@ export default function WalkPage({ walk, me, host, open, said: before, files, bu
     // eslint-disable-next-line react-hooks/exhaustive-deps
   ], [said, place, standing, away])
 
-  const calendar = useCallback((y: number) => calendarYear(garden.growing.origin, y), [garden])
+  // On a land already planted the first years are behind: « été 2024 » after « aujourd'hui » would read backwards.
+  const calendar = useCallback((y: number) => comingYear(garden.growing, y), [garden])
+  const when = (season: Season, y: number) => {
+    const coming = calendar(y)
+    if (coming == null) return y < 1 ? t('relief_walk.page.planting') : t(`relief_walk.page.seasons_of.${season}`, { year: Math.floor(y) })
+    return t(`relief_walk.page.seasons.${season}`, { year: coming })
+  }
   const last = stops.length - 1
   const shows = stop && !stop.today && !today && changes
   const back = [...said].reverse().find((one) => one.replies.length)
@@ -287,7 +293,8 @@ export default function WalkPage({ walk, me, host, open, said: before, files, bu
     <div className="walk-write flex flex-col gap-3" key="cover">
       {me && <p className="font-hand text-3xl leading-none text-prune-700">{t('relief_walk.page.cover.dear', { name: first(me) })}</p>}
       <h1 className="font-serif text-[2.1rem] font-semibold leading-[1.05] text-prune-950">{t('relief_walk.page.cover.title')}</h1>
-      {here.state === 'off' && <p className="text-base leading-relaxed text-loam-700">{t('relief_walk.page.cover.body', { host: host, count: stops.length })}</p>}
+      {/* Back to read what one was answered: that comes first, the introduction has been read. */}
+      {here.state === 'off' && !back && <p className="text-base leading-relaxed text-loam-700">{t('relief_walk.page.cover.body', { host: host, count: stops.length })}</p>}
       <div className="flex flex-wrap items-center gap-2 pt-1">
         <Button size="lg" onClick={begin}><Play className="h-5 w-5" aria-hidden />{t('relief_walk.page.cover.start')}</Button>
         {possible && here.state === 'off' && <Button size="lg" variant="ghost" onClick={startOnSite}><Footprints className="h-5 w-5" aria-hidden />{t('relief_walk.page.site.start')}</Button>}
@@ -297,7 +304,7 @@ export default function WalkPage({ walk, me, host, open, said: before, files, bu
     <div className="walk-write flex flex-col gap-2" key={ended ? 'end' : stop.id} aria-live="polite">
       <p className="flex items-center gap-2 font-hand text-xl leading-none text-loam-500">
         {ended ? t('relief_walk.page.end.mark') : t('relief_walk.page.stop', { number: at! + 1, count: stops.length })}
-        {!ended && <span className="text-prune-600">{today ? t('relief_walk.page.as_it_is') : t(`relief_walk.page.seasons.${stop.season}`, { year: calendar(year) })}</span>}
+        {!ended && <span className="text-prune-600">{today ? t('relief_walk.page.as_it_is') : when(stop.season, year)}</span>}
       </p>
       <h1 className="font-serif text-[1.9rem] font-semibold leading-[1.08] text-prune-950">{ended ? t('relief_walk.page.end.title') : stop.name}</h1>
       {(ended || stop.sentence) && <p className={clsx(ended ? 'text-base leading-relaxed text-loam-700' : 'font-hand text-[1.7rem] leading-[1.12] text-prune-800')}>{ended ? t('relief_walk.page.end.body', { host: host }) : stop.sentence}</p>}
@@ -365,7 +372,7 @@ export default function WalkPage({ walk, me, host, open, said: before, files, bu
       <footer className="walk-foot text-sm text-loam-600">
         <span>{t('relief_walk.page.made', { date: new Date(walk.made_on).toLocaleDateString(localeTag(), { day: 'numeric', month: 'long', year: 'numeric' }) })}</span>
         {state !== 'failed' && <Button variant="ghost" size="sm" onClick={() => { pause(); setPlan(!plan) }} className="min-h-[44px]">{plan ? <SunMedium className="h-4 w-4" aria-hidden /> : <PencilLine className="h-4 w-4" aria-hidden />}{t(plan ? 'relief_walk.page.relief' : 'relief_walk.page.drawing')}</Button>}
-        <LanguageSwitch />
+        <LanguageSwitch className="[&_a]:inline-flex [&_a]:min-h-[44px] [&_a]:items-center" />
         <span className="walk-credit">{credit}</span>
       </footer>
       {children}

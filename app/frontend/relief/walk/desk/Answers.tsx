@@ -1,4 +1,4 @@
-import { Link } from '@inertiajs/react'
+import { Link, router } from '@inertiajs/react'
 import clsx from 'clsx'
 import { Check, Footprints, MessageCircle, Send, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
@@ -20,10 +20,11 @@ const first = (name: string) => name.split(' ')[0]
  * What a client wrote, on a flag planted where they touched the land: one
  * reads it there, answers there, or puts it among the things to go and see.
  */
-export function Answers({ map, controller, answers, open, came, onSeen, onDesk, onGo, reload }: {
+export function Answers({ map, controller, answers, elsewhere, open, came, onSeen, onDesk, onGo, reload }: {
   map: { id: number; name: string }
   controller: RefObject<ReliefController | null>
   answers: readonly WalkAnswer[]
+  elsewhere: WalkDesk['elsewhere']
   /** The walk is laid out: what was answered already shows too, small. */
   open: boolean
   /** A message that has just come. */
@@ -44,9 +45,10 @@ export function Answers({ map, controller, answers, open, came, onSeen, onDesk, 
     if (came == null) return
     const answer = answers.find(({ id }) => id === came)
     onSeen()
+    if (elsewhere?.id === came) toast(t('relief_walk.answers.came_elsewhere', { name: first(elsewhere.name) }), { action: { label: t('relief_walk.answers.read'), roomy: true, run: () => router.visit(`/messages/maps/${map.id}/client`) } })
     if (!answer || settled(answer)) return
     toast(t('relief_walk.answers.came', { name: first(answer.author) }), { action: { label: t('relief_walk.answers.go'), roomy: true, run: () => { onGo(answer.location); setRead(answer.id) } } })
-  }, [came, answers, onGo, onSeen])
+  }, [came, answers, elsewhere, map.id, onGo, onSeen])
 
   // Each flag follows the images of the view; at rest nothing is asked.
   const places = useRef(shown)
@@ -115,9 +117,10 @@ export function Answers({ map, controller, answers, open, came, onSeen, onDesk, 
 
 function Reading({ innerRef, map, answer, onLaid, onDesk, reload, onClose }: { innerRef: RefObject<HTMLDivElement | null>; map: { id: number }; answer: WalkAnswer; onLaid: () => void; onDesk: (desk: WalkDesk) => void; reload: () => Promise<void>; onClose: () => void }) {
   const [words, setWords] = useState('')
+  const [sent, setSent] = useState(false)
   const [busy, setBusy] = useState(false)
   const name = first(answer.author)
-  useEffect(onLaid, [onLaid, answer.answered, answer.look])
+  useEffect(onLaid, [onLaid, answer.answered, answer.look, sent])
 
   async function run(work: () => Promise<unknown>) {
     setBusy(true)
@@ -126,7 +129,7 @@ function Reading({ innerRef, map, answer, onLaid, onDesk, reload, onClose }: { i
   const reply = () => run(async () => {
     await api(`/maps/${map.id}/client_messages`, { method: 'POST', body: { comment: { body: words.trim(), parent_id: answer.id } } })
     setWords('')
-    toast(t('relief_walk.answers.sent', { name }), { tone: 'success' })
+    setSent(true)
     await reload()
   })
   const look = () => run(async () => onDesk((await api<{ walk: WalkDesk }>(`/maps/${map.id}/client_walk/looks`, { method: 'POST', body: { message_id: answer.id } })).walk))
@@ -138,11 +141,16 @@ function Reading({ innerRef, map, answer, onLaid, onDesk, reload, onClose }: { i
         <IconButton label={t('relief_walk.answers.close')} onClick={onClose} className="-mr-2 size-[44px]!"><X /></IconButton>
       </div>
       <p className="max-h-40 overflow-y-auto whitespace-pre-line font-hand text-[1.5rem] leading-[1.15] text-prune-950">{answer.body}</p>
-      {answer.answered && <p className="mt-1 flex items-center gap-1.5 text-sm text-leaf-700"><Check className="h-4 w-4" aria-hidden />{t('relief_walk.answers.answered')}</p>}
+      {(sent || answer.answered) && (
+        <p role="status" className="mt-1 flex items-start gap-1.5 text-sm leading-snug text-leaf-700">
+          <Check className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />{sent ? t(answer.reach === 'walk' ? 'relief_walk.answers.sent' : 'relief_walk.answers.sent_conversation', { name }) : t('relief_walk.answers.answered')}
+        </p>
+      )}
       <textarea
         value={words} rows={2} maxLength={2000} onChange={(event) => setWords(event.target.value)} placeholder={t('relief_walk.answers.placeholder', { name })} aria-label={t('relief_walk.answers.placeholder', { name })}
         className="walk-ruled border-0! p-0! focus:ring-0! mt-2 w-full resize-none bg-transparent text-base text-loam-900 outline-none placeholder:text-loam-500"
       />
+      {!(sent && !words.trim()) && <p className={clsx('mt-1 text-sm leading-snug', answer.reach === 'walk' ? 'text-loam-600' : 'text-humus-800')}>{t(`relief_walk.answers.reach.${answer.reach}`, { name })}</p>}
       <div className="mt-2 flex flex-wrap items-center gap-1">
         <Button onClick={() => void reply()} disabled={busy || !words.trim()} className="min-h-[44px]"><Send className="h-4 w-4" aria-hidden />{t('relief_walk.answers.reply')}</Button>
         {answer.look

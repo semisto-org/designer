@@ -37,13 +37,13 @@ function calledAs(step: WalkStep, stops: readonly WalkStop[]): string {
  * for. The tab at the top of the page, the thread the stops hang from, and
  * what the client wrote, at its place on the land.
  */
-export default function Walk({ map, controller, land, elements, nameOf, project, aside, acts, open, onOpen, free }: WalkProps) {
+export default function Walk({ map, controller, land, elements, whatIs, project, aside, acts, open, onOpen, free }: WalkProps) {
   const [book] = useState(() => new WalkBook(({ method, path, body }) => api<WalkDesk>(`/maps/${map.id}/client_walk${path}`, { method, body })))
   const desk = useSyncExternalStore(book.subscribe, book.get)
   const [shown, setShown] = useState<string | null>(null)
   const [making, setMaking] = useState(false)
-  const latest = useRef({ acts, elements, nameOf, project })
-  latest.current = { acts, elements, nameOf, project }
+  const latest = useRef({ acts, elements, whatIs, project })
+  latest.current = { acts, elements, whatIs, project }
   const { history } = land
 
   useEffect(() => { void book.load().catch(() => {}) }, [book])
@@ -90,7 +90,7 @@ export default function Walk({ map, controller, land, elements, nameOf, project,
   // ---- One gesture: the stop is where one is, with a name read on the land.
   const keeping = useRef(false)
   const keep = useCallback(async () => {
-    const { acts, elements, nameOf, project } = latest.current
+    const { acts, elements, whatIs, project } = latest.current
     const sight = acts.sight()
     const stops = book.get()?.stops
     if (!sight || !stops || keeping.current) return
@@ -98,7 +98,7 @@ export default function Walk({ map, controller, land, elements, nameOf, project,
     try {
       const about = lookedAt(elements.flatMap(({ geometry, properties: p }) => (p.status === 'active' && (!sight.today || !(p.properties as { planned?: boolean } | undefined)?.planned)
         ? [{ id: p.id, layer: p.layer, kind: p.kind, named: !!p.name?.trim(), geometry }] : [])), sight.view.center)
-      const name = (about != null && nameOf(about)?.text) || t('relief_walk.strip.stop', { number: stops.length + 1 })
+      const name = (about != null && whatIs(about)) || t('relief_walk.strip.stop', { number: stops.length + 1 })
       const picture = await pictureOf(controller.current)
       cameraFlash()
       const stop: WalkStop = {
@@ -157,19 +157,34 @@ export default function Walk({ map, controller, land, elements, nameOf, project,
     }
   }, [map.id])
 
-  if (!desk || !(desk.open || desk.links.length || desk.answers.length)) return null
+  /** The copy is made of the stops read in the slip and given at once: a walk that changed meanwhile is read again first. */
+  const giveAgain = useCallback(async () => {
+    const [desk, to] = [book.get(), book.get()?.links[0]]
+    if (!desk || !to) return
+    try {
+      const { id } = await api<{ id: number }>(`/maps/${map.id}/client_walk/editions`, { method: 'POST', body: { exaggeration: latest.current.acts.heights(), version: desk.version } })
+      const { walk } = await api<{ walk: WalkDesk }>(`/maps/${map.id}/client_walk/links`, { method: 'POST', body: { edition_id: id, guest_id: to.guestId } })
+      book.learn(walk)
+      toast(t('relief_walk.give.updated'), { tone: 'success' })
+    } catch (error) {
+      await book.load().catch(() => {})
+      toast(saidBy(error, t('relief_walk.give.failed')), { tone: 'error' })
+    }
+  }, [book, map.id])
+
+  if (!desk || !(desk.open || desk.links.length || desk.answers.length || desk.elsewhere)) return null
   const waiting = desk.answers.filter((answer) => !answer.answered && !answer.look)
   return (
     <>
-      {free && !open && <WalkTab stops={desk.stops} answers={waiting.length} onPull={() => onOpen(true)} />}
+      {free && !open && <WalkTab stops={desk.stops} answers={waiting.length + (desk.elsewhere?.count ?? 0)} onPull={() => onOpen(true)} />}
       {open && (
         <Strip
           mapId={map.id} desk={desk} shown={shown} onShown={setShown} canCompare={project} aside={aside} making={making} here={acts.sight} onToday={acts.show}
           onKeep={() => void keep()} onGo={go} onEdit={edit} onRetake={(stop) => void retake(stop)} onDo={(step) => void does(step)}
-          onSee={() => void see()} onDesk={(next) => book.learn(next)} onClose={() => { setShown(null); onOpen(false) }}
+          onSee={() => void see()} onGiveAgain={giveAgain} onDesk={(next) => book.learn(next)} onClose={() => { setShown(null); onOpen(false) }}
         />
       )}
-      <Answers map={map} controller={controller} answers={desk.answers} open={open} came={came} onSeen={() => setCame(null)} onDesk={(next) => book.learn(next)} onGo={goToPlace} reload={() => book.load()} />
+      <Answers map={map} controller={controller} answers={desk.answers} elsewhere={desk.elsewhere} open={open} came={came} onSeen={() => setCame(null)} onDesk={(next) => book.learn(next)} onGo={goToPlace} reload={() => book.load()} />
     </>
   )
 }

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { apart, FINGER_PX, type Spot } from '../../../app/frontend/relief/walk/page/apart.ts'
+import { apart, FINGER_PX, folded, type Spot } from '../../../app/frontend/relief/walk/page/apart.ts'
 
 const phone = { width: 390, height: 420 }
 const closest = (spots: Spot[]) => Math.min(...spots.flatMap((a, i) => spots.slice(i + 1).map((b) => Math.hypot(a.x - b.x, a.y - b.y))))
@@ -34,4 +34,12 @@ test('a handful together, and near the edge of a phone', () => {
 
 test('a place out of the picture is not pulled into it', () => {
   assert.deepEqual(apart([{ x: -80, y: 40 }], phone), [{ x: -80, y: 40 }])
+})
+
+test('words fold where they would hide a number, or one another', () => {
+  const paper = { left: 100, top: 100, right: 280, bottom: 170 }
+  assert.deepEqual(folded([paper], [{ x: 200, y: 140 }]), [true])
+  assert.deepEqual(folded([paper], [{ x: 200, y: 240 }]), [false])
+  assert.deepEqual(folded([paper, { left: 260, top: 150, right: 380, bottom: 200 }], []), [true, true])
+  assert.deepEqual(folded([], [{ x: 0, y: 0 }]), [])
 })

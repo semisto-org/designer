@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { afterEach, beforeEach, test } from 'node:test'
-import { alongYears, between, boundsOf, glideMs, headingTo, metresBetween, overview, readingMs, roseOf, scenesOf, yearMark } from '../../../app/frontend/relief/walk/journey.ts'
+import { alongYears, between, boundsOf, comingYear, glideMs, headingTo, metresBetween, overview, readingMs, roseOf, scenesOf, yearMark } from '../../../app/frontend/relief/walk/journey.ts'
 import { thaw } from '../../../app/frontend/relief/walk/edition.ts'
 import type { PublicStop, WalkEdition } from '../../../app/frontend/relief/walk/types.ts'
 import { crownAt, drawn, frameOf, outline } from '../../../app/frontend/relief/walk/page/drawing.ts'
@@ -12,6 +12,13 @@ const stop = (over: Partial<PublicStop> = {}): PublicStop => ({
 })
 
 // ---- How it plays
+
+test('a year of the calendar is said while it is ahead, never one that is behind', () => {
+  const planted = { origin: '2023-11-20', today: '2026-12-31' }
+  assert.deepEqual([1, 3, 4, 5, 30].map((y) => comingYear(planted, y)), [null, null, 2027, 2028, 2053])
+  const bare = { origin: '2026-12-31', today: '2026-12-31' }
+  assert.deepEqual([0, 1, 5].map((y) => comingYear(bare, y)), [null, 2027, 2031])
+})
 
 test('a stop kept with « avant » shows the land today first, then its year', () => {
   assert.deepEqual(scenesOf(stop({ compare: true }), 0.4), [{ today: true, year: 0.4 }, { today: false, year: 5 }])

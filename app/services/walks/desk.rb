@@ -16,11 +16,11 @@ module Walks
       edition = walk.shared
       retained = map.variants.retained.first
       {
-        stops: walk.stops, max: ClientWalk::MAX_STOPS, open: channel.chat_open?,
-        shared: edition && { at: edition.shared_at.iso8601, changed: walk.changed_since_shared? },
+        stops: walk.stops, version: walk.version, max: ClientWalk::MAX_STOPS, open: channel.chat_open?,
+        shared: edition && { at: edition.shared_at.iso8601, changed: (changed = walk.changed_since_shared?), difference: (walk.difference if changed) },
         links: walk.guests.map { |guest| { guestId: guest.id, name: guest.name, path: guest.walk_path } },
         guests: channel.guests.active.order(:id).map { |guest| { id: guest.id, name: guest.name, email: guest.email } },
-        suggestions: suggestions, answers:,
+        suggestions: suggestions, answers:, elsewhere:,
         # The idea a client sees, said when there are several: never the others.
         idea: (retained&.name if map.variants.many?)
       }
@@ -35,14 +35,31 @@ module Walks
       looks = Walks::Look.of(map, ids)
       found.map do |message|
         { id: message.id, body: message.body, author: message.author_name, at: message.created_at.iso8601, location: message.lnglat,
-          stopId: nearest(message.lnglat), answered: answered.include?(message.id), look: looks[message.id]&.then { |task| { taskId: task.id, done: task.done? } } }
+          stopId: nearest(message.lnglat), answered: answered.include?(message.id), reach: reach(message.client_guest),
+          look: looks[message.id]&.then { |task| { taskId: task.id, done: task.done? } } }
       end
+    end
+
+    # Words of a client that no place holds, since the team last wrote: they
+    # have no flag on the land, the conversation has them.
+    def elsewhere
+      messages = channel.messages.visible
+      since = [ messages.where.not(author_id: nil).maximum(:created_at), ANSWERS_FOR.ago ].compact.max
+      found = messages.where.not(client_guest_id: nil).where(location: nil, created_at: since..).includes(:client_guest).order(:created_at, :id).to_a
+      { count: found.size, id: found.last.id, name: found.last.author_name } if found.any?
     end
 
     private
       attr_reader :walk, :channel, :user
 
       def map = channel.map
+
+      # Where an answer of the team reaches them: on their walk and in the
+      # conversation, in the conversation alone (its link outlives the walk's), or nowhere.
+      def reach(guest)
+        return "none" unless guest.active?
+        guest.walk_token ? "walk" : "conversation"
+      end
 
       # The people behind the project, as its sheet names them.
       def suggestions

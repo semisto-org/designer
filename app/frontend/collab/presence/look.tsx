@@ -58,7 +58,7 @@ function show(look: Look) {
 }
 
 /** The button beside the faces, and what arrives from the others. */
-export function LookButton({ mapId, page }: { mapId: number; page: string }) {
+export function LookButton({ mapId, page, roomy }: { mapId: number; page: string; roomy?: boolean }) {
   const looking = useLooking()
 
   // What the others point at.
@@ -107,6 +107,7 @@ export function LookButton({ mapId, page }: { mapId: number; page: string }) {
         size="sm"
         label={t(looking ? 'live.look.cancel' : 'live.look.button')}
         pressed={looking}
+        className={roomy ? 'size-[44px]!' : undefined}
         onClick={() => {
           setArmed(!looking)
           if (!looking) toast(t(onTerrain(page) ? `live.look.hint_${page}` : 'live.look.hint_view'))

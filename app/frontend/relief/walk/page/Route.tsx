@@ -5,10 +5,14 @@ import { t } from '@/lib/i18n'
 import type { ReliefController } from '@/relief/controller'
 import { onImage } from '@/relief/renderLoop'
 import type { PublicStop } from '../types.ts'
-import { apart } from './apart.ts'
+import { apart, folded } from './apart.ts'
 
 type Position = [number, number]
-export type Mark = { key: string; at: Position; children: ReactNode }
+/** `paper`: words on a paper, folded where they would hide a number. */
+export type Mark = { key: string; at: Position; paper?: boolean; children: ReactNode }
+
+/** From a place to the foot of the paper that stands over it (px, `.walk-flag`). */
+const PAPER_LIFT = 22
 
 /**
  * What the walk writes on the land: a pencil line from stop to stop, their
@@ -27,8 +31,8 @@ export function Route({ land, stops, at, onStop, marks, ready, free }: {
 }) {
   const items = useRef(new Map<string, HTMLElement>())
   const path = useRef<SVGPathElement>(null)
-  const places = useRef<Array<{ key: string; at: Position }>>([])
-  places.current = [...stops.map((stop) => ({ key: `stop:${stop.id}`, at: stop.view.center })), ...marks.map(({ key, at }) => ({ key, at }))]
+  const places = useRef<Array<{ key: string; at: Position; paper?: boolean }>>([])
+  places.current = [...stops.map((stop) => ({ key: `stop:${stop.id}`, at: stop.view.center })), ...marks.map(({ key, at, paper }) => ({ key, at, paper }))]
   // The number of the stop one is at steps aside: the others need not make room for it.
   const gone = at != null && !free ? stops[at]?.id : null
   const known = useRef(new Map<string, ReturnType<ReliefController['spotOf']>>())
@@ -36,6 +40,7 @@ export function Route({ land, stops, at, onStop, marks, ready, free }: {
   useEffect(() => {
     if (!ready) return
     known.current.clear()
+    const sizes = new Map<string, { width: number; height: number }>()
     const lay = () => {
       const c = land.current
       if (!c) return
@@ -43,7 +48,8 @@ export function Route({ land, stops, at, onStop, marks, ready, free }: {
       const picture = path.current?.ownerSVGElement
       const size = { width: picture?.clientWidth ?? 0, height: picture?.clientHeight ?? 0 }
       const stones: Array<{ item: HTMLElement; x: number; y: number }> = []
-      for (const { key, at: place } of places.current) {
+      const papers: Array<{ item: HTMLElement; x: number; y: number; width: number; height: number }> = []
+      for (const { key, at: place, paper } of places.current) {
         const name = `${key}:${place.join()}`
         let spot = known.current.get(name)
         if (spot === undefined) known.current.set(name, spot = c.spotOf(place))
@@ -56,11 +62,29 @@ export function Route({ land, stops, at, onStop, marks, ready, free }: {
             // What is written there never leaves the picture.
             item.dataset.side = px.x > size.width * 0.45 ? 'left' : 'right'
             if (key.startsWith('stop:') && key !== `stop:${gone}`) stones.push({ item, x: px.x, y: px.y })
+            if (paper) {
+              let size = sizes.get(key)
+              if (!size) {
+                delete item.dataset.folded
+                const sheet = item.firstElementChild as HTMLElement | null
+                sizes.set(key, size = { width: sheet?.offsetWidth ?? 0, height: sheet?.offsetHeight ?? 0 })
+              }
+              papers.push({ item, x: px.x, y: px.y, ...size })
+            }
           }
         }
         if (px && key.startsWith('stop:')) d += `${d ? 'L' : 'M'}${Math.round(px.x)} ${Math.round(px.y)}`
       }
       path.current?.setAttribute('d', d || 'M0 0')
+      // Words that would hide a number fold, and take their place among the numbers.
+      const folds = folded(papers.map(({ item, x, y, width, height }) => {
+        const left = item.dataset.side === 'left' ? x - width : x
+        return { left, right: left + width, top: y - PAPER_LIFT - height, bottom: y - PAPER_LIFT }
+      }), stones)
+      papers.forEach(({ item, x, y }, i) => {
+        item.toggleAttribute('data-folded', folds[i])
+        if (folds[i]) stones.push({ item, x, y })
+      })
       // Two places close to one another keep two numbers a finger can tell apart, each on its thread.
       apart(stones, size).forEach(({ x, y }, i) => {
         const { item, x: ownX, y: ownY } = stones[i]

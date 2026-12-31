@@ -31,7 +31,8 @@ export function Years({ time, today, year, onToday, onYear, calendar, className 
   year: number
   onToday: () => void
   onYear: (year: number) => void
-  calendar: (year: number) => number
+  /** The year of the calendar, null when it is behind. */
+  calendar: (year: number) => number | null
   className?: string
 }) {
   const drop = useRef<HTMLSpanElement>(null)
@@ -49,7 +50,7 @@ export function Years({ time, today, year, onToday, onYear, calendar, className 
           <Tree size={0} on={today} /><span className={clsx(today && 'walk-wash')}>{t('relief_walk.page.today')}</span>
         </Button>
         {YEARS.map((y, i) => (
-          <Button key={y} variant="ghost" aria-pressed={on === y} title={String(calendar(y))} onClick={() => onYear(y)} className={clsx(mark, on === y ? 'text-prune-900!' : 'text-loam-500!')}>
+          <Button key={y} variant="ghost" aria-pressed={on === y} title={calendar(y)?.toString()} onClick={() => onYear(y)} className={clsx(mark, on === y ? 'text-prune-900!' : 'text-loam-500!')}>
             <Tree size={[1, 2, 3, 4][i]} on={on === y} />
             <span className={clsx(on === y && 'walk-wash')}>{t('relief_walk.page.year', { count: y })}</span>
           </Button>

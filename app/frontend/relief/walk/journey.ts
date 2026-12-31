@@ -1,6 +1,7 @@
 // How a walk plays: from one stop to the next the eye glides, then the years
 // pass where it stands. Pure functions (test/frontend/relief).
 
+import { calendarYear } from '../growth.ts'
 import type { SharedView } from '../sharedView.ts'
 import type { PublicStop } from './types.ts'
 
@@ -8,6 +9,12 @@ import type { PublicStop } from './types.ts'
 export const YEARS = [1, 5, 15, 30] as const
 /** The land as it is, before the garden comes (ms). */
 export const BEFORE_MS = 2200
+
+/** The calendar year of a year of the garden, null once it is no longer ahead: a land planted three years ago has its first year behind it. */
+export function comingYear({ origin, today }: { origin: string; today: string }, year: number): number | null {
+  const calendar = calendarYear(origin, year)
+  return calendar > new Date(today).getUTCFullYear() ? calendar : null
+}
 
 const METRES = 111_320
 export const metresBetween = ([aLng, aLat]: [number, number], [bLng, bLat]: [number, number]) =>

@@ -45,7 +45,7 @@ export function StopSlip({ stop, number, last, canCompare, locked, style, onEdit
       <input
         value={name} readOnly={locked} maxLength={NAME} aria-label={t('relief_walk.slip.name')} onChange={(event) => setName(event.target.value)} onBlur={() => { written.current(); if (!name.trim()) setName(stop.name) }}
         onKeyDown={(event) => { if (event.key === 'Enter') event.currentTarget.blur() }}
-        className="walk-field border-x-0! border-t-0! px-0! py-1! focus:ring-0! w-full bg-transparent font-serif text-[1.45rem] font-semibold leading-tight text-prune-950 outline-none"
+        className="walk-field min-h-[44px] border-x-0! border-t-0! px-0! py-1! focus:ring-0! w-full bg-transparent font-serif text-[1.45rem] font-semibold leading-tight text-prune-950 outline-none"
       />
       <textarea
         value={sentence} readOnly={locked} maxLength={SENTENCE} rows={3} aria-label={t('relief_walk.slip.sentence')} placeholder={t('relief_walk.slip.sentence_placeholder')}

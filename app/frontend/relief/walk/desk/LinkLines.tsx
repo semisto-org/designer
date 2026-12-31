@@ -23,7 +23,7 @@ export function LinkLines({ mapId, links, onDesk }: { mapId: number; links: read
   }
   async function takeBack(link: WalkLink) {
     const name = link.name.split(' ')[0]
-    if (!(await confirmAction({ title: t('relief_walk.give.take_back_title', { name }), body: t('relief_walk.give.take_back_body'), tone: 'danger', confirmLabel: t('relief_walk.give.take_back') }))) return
+    if (!(await confirmAction({ title: t('relief_walk.give.take_back_title', { name }), body: <><p>{t('relief_walk.give.take_back_body')}</p><p className="mt-2">{t('relief_walk.give.take_back_conversation')}</p></>, tone: 'danger', roomy: true, confirmLabel: t('relief_walk.give.take_back') }))) return
     try {
       const { walk } = await api<{ walk: WalkDesk }>(`/maps/${mapId}/client_walk/links/${link.guestId}`, { method: 'DELETE' })
       onDesk(walk)
@@ -39,7 +39,7 @@ export function LinkLines({ mapId, links, onDesk }: { mapId: number; links: read
         <li key={link.guestId}>
           <label className="block">
             <span className="font-hand text-xl leading-tight text-prune-800">{t('relief_walk.give.link', { name: link.name.split(' ')[0] })}</span>
-            <input readOnly value={addressOf(link)} onFocus={(event) => event.currentTarget.select()} className="walk-field border-x-0! border-t-0! px-0! focus:ring-0! w-full truncate bg-transparent py-1.5 text-sm text-loam-800 outline-none" />
+            <input readOnly value={addressOf(link)} onFocus={(event) => event.currentTarget.select()} className="walk-field min-h-[44px] border-x-0! border-t-0! px-0! focus:ring-0! w-full truncate bg-transparent py-1.5 text-sm text-loam-800 outline-none" />
           </label>
           <div className="flex flex-wrap items-center gap-1 pt-1">
             <Button onClick={() => void copy(link)} className="min-h-[44px]">{copied === link.guestId ? <Check className="h-4 w-4" aria-hidden /> : <Copy className="h-4 w-4" aria-hidden />}{t('relief_walk.give.copy')}</Button>

@@ -6,6 +6,7 @@ nl:
       too_many: "Een wandeling telt hoogstens %{count} haltes. Haal er een weg om een andere te bewaren."
       unreadable: "Deze halte kon niet gelezen worden. Probeer opnieuw."
       gone: "Iemand heeft deze halte net weggehaald."
+      moved: "De wandeling is net weer veranderd. Lees wat er nieuw is en geef ze dan."
       empty: "Bewaar eerst een halte."
       no_relief: "Het reliëf van dit terrein is er nog niet."
     look:
@@ -30,6 +31,9 @@ nl:
       close: "De wandeling opbergen"
       given: "Gegeven aan %{names}"
       changed: "Sindsdien veranderd"
+      elsewhere:
+        one: "%{name} schrijft je, zonder plek"
+        other: "%{name}: %{count} berichten zonder plek"
       idea: "Je klant ziet « %{name} », het gekozen idee."
       on_foot: "Ga weer omhoog om een halte te bewaren."
       shows: "Wat de halte toont"
@@ -97,10 +101,23 @@ nl:
       take_back: "De link terugnemen"
       take_back_title: "De link van %{name} terugnemen?"
       take_back_body: "Hij stopt meteen. Als er geen enkele overblijft, worden de kopie en haar bestanden gewist."
+      take_back_conversation: "Het gesprek « Met de klant » heeft een eigen link, die open blijft. Wil je die ook sluiten? Kies daar « Uit het kanaal halen »."
       taken: "De link van %{name} werkt niet meer."
       erased: "Deze kopie is gewist. Maak een nieuwe, bekijk ze en geef ze dan door."
       again: "Een nieuwe kopie maken"
       failed: "Dat lukte niet. Controleer je verbinding en probeer opnieuw."
+      # Given again from the thread of stops: what is new, then one gesture.
+      newer:
+        title: "Wat er veranderd is"
+        added: "Erbij: %{names}"
+        removed: "Eraf: %{names}"
+        edited: "Bijgewerkt: %{names}"
+        moved: "De volgorde van de haltes"
+        gives:
+          one: "Op dezelfde link: de halte van de draad en de tuin, zoals ze nu zijn. Nooit de leidingen, de notities, de prijzen of de voorstellen."
+          other: "Op dezelfde link: de %{count} haltes van de draad en de tuin, zoals ze nu zijn. Nooit de leidingen, de notities, de prijzen of de voorstellen."
+        look: "Eerst bekijken"
+        giving: "Ik geef ze…"
     # What a client wrote, at its place on the land.
     answers:
       came: "%{name} schrijft je vanaf een plek in de tuin."
@@ -108,7 +125,15 @@ nl:
       open: "%{name}: %{words}"
       placeholder: "Antwoord %{name}…"
       reply: "Antwoorden"
+      came_elsewhere: "%{name} schrijft je, zonder een plek te tonen."
+      read: "Lezen"
       sent: "%{name} leest je antwoord op die plek van de wandeling, en in jullie gesprek."
+      sent_conversation: "%{name} leest je antwoord in jullie gesprek."
+      # Where the answer goes, said before it is written.
+      reach:
+        walk: "Je antwoord staat op de wandeling en in « Met de klant », het gesprek, dat een eigen link heeft."
+        conversation: "De wandeling is teruggenomen, maar de link van jullie gesprek werkt nog: je antwoord komt daar aan. Wil je die sluiten? Kies « Uit het kanaal halen » in « Met de klant »."
+        none: "%{name} zit niet meer in « Met de klant »: je antwoord komt niet aan."
       answered: "Je hebt geantwoord."
       look: "Ter plaatse te bekijken"
       looked: "Dit staat in je lijst « Ter plaatse te bekijken »."
@@ -145,6 +170,13 @@ nl:
         spring: "lente %{year}"
         summer: "zomer %{year}"
         autumn: "herfst %{year}"
+      # A year of the garden that is no longer ahead.
+      seasons_of:
+        winter: "winter van jaar %{year}"
+        spring: "lente van jaar %{year}"
+        summer: "zomer van jaar %{year}"
+        autumn: "herfst van jaar %{year}"
+      planting: "het jaar van de aanplant"
       years: "De jaren"
       today: "Vandaag"
       year:

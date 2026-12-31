@@ -41,17 +41,22 @@
 .walk-route path { fill: none; stroke: var(--color-paper); stroke-width: 3; stroke-dasharray: 1 9; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 1px rgb(26 26 26 / 0.7)); }
 .walk-stone { border-radius: 58% 42% 52% 48% / 48% 55% 45% 52%; background: color-mix(in srgb, var(--color-paper) 92%, transparent); color: var(--color-prune-800); box-shadow: 0 2px 7px rgb(26 26 26 / 0.32), inset 0 0 0 1.5px var(--color-prune-600); }
 /* Moved aside for another number: a thread to its own place. */
-.walk-stop::before { content: ""; position: absolute; left: 0; top: -1px; width: var(--thread, 0px); height: 2px; transform-origin: 0 50%; rotate: var(--turn, 0rad); background: var(--color-prune-700); }
-.walk-stop::after { content: ""; position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 999px; background: var(--color-prune-700); transform: rotate(var(--turn, 0rad)) translateX(var(--thread, 0px)); }
+:is(.walk-stop, [data-folded])::before { content: ""; position: absolute; z-index: -1; left: 0; top: -1px; width: var(--thread, 0px); height: 2px; transform-origin: 0 50%; rotate: var(--turn, 0rad); background: var(--color-prune-700); }
+:is(.walk-stop, [data-folded])::after { content: ""; position: absolute; z-index: -1; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 999px; background: var(--color-prune-700); transform: rotate(var(--turn, 0rad)) translateX(var(--thread, 0px)); }
 .walk-stone:hover { background: var(--color-humus-100); }
 .walk-stone-on { background: var(--color-humus-200); box-shadow: 0 2px 9px rgb(26 26 26 / 0.36), inset 0 0 0 2.5px var(--color-prune-800); }
 .walk-stone { transition: opacity 400ms ease; }
 .walk-stone-aside { opacity: 0; pointer-events: none; }
 .walk-flag { position: absolute; left: 0; bottom: 0; display: block; width: max-content; max-width: min(13rem, 48vw); min-height: 44px; margin-bottom: 1.4rem; padding: 0.35rem 0.7rem 0.4rem; border-radius: 0; text-align: left; pointer-events: auto; font-weight: 400; font-family: var(--font-hand); font-size: 1.25rem; line-height: 1.1; color: var(--color-prune-900); background: var(--color-humus-100); rotate: -1.5deg; box-shadow: 0 3px 8px rgb(26 26 26 / 0.25); border-left: 2px solid var(--color-prune-700); }
 .walk-flag:hover { background: var(--color-humus-200); }
-.walk-flag > span:first-child { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.walk-flag-words { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .walk-flag-back { display: block; font-family: var(--font-sans); font-size: 0.875rem; font-weight: 600; line-height: 1.3; color: var(--color-leaf-800); }
 [data-side="left"] > .walk-flag { left: auto; right: 0; rotate: 1.5deg; border-left: 0; border-right: 2px solid var(--color-prune-700); }
+/* Where the words would hide a number: the paper folded, at a finger's size. */
+.walk-flag-sign { display: none; width: 1.4rem; height: 1.4rem; }
+[data-folded] > .walk-flag { left: -22px; right: auto; bottom: -22px; display: grid; place-items: center; width: 44px; height: 44px; margin: 0; padding: 0; rotate: -4deg; border: 0; }
+[data-folded] .walk-flag-sign { display: block; }
+[data-folded] :is(.walk-flag-words, .walk-flag-back) { display: none; }
 .walk-pin { position: absolute; left: -1.125rem; top: -2.2rem; color: var(--color-prune-900); filter: drop-shadow(0 2px 3px rgb(26 26 26 / 0.45)); }
 .walk-pin svg { fill: var(--color-humus-200); }
 .walk-me { position: absolute; left: -1.25rem; top: -1.25rem; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 999px; color: var(--color-paper); background: var(--color-leaf-600); box-shadow: 0 0 0 5px color-mix(in srgb, var(--color-leaf-200) 65%, transparent); }

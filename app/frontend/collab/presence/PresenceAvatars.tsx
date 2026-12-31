@@ -27,8 +27,9 @@ export function whereLabel(page: string, device?: 'phone' | null) {
  * colour. A click opens what one can do with them: follow their view, show
  * their cursor (from the map), or join them on the view they are on.
  * Joins the map's presence for the page (`page`: « map », « palette »…).
+ * `roomy`: 44 px for each face and button, where one works with a finger.
  */
-export function PresenceAvatars({ mapId, page, selectedName, menuAlign = 'right' }: { mapId: number; page: string; selectedName?: (peer: Peer) => string | null; menuAlign?: 'left' | 'right' }) {
+export function PresenceAvatars({ mapId, page, selectedName, menuAlign = 'right', roomy }: { mapId: number; page: string; selectedName?: (peer: Peer) => string | null; menuAlign?: 'left' | 'right'; roomy?: boolean }) {
   const userId = usePage<SharedProps>().props.currentUser?.id
   useEffect(() => (userId == null ? undefined : joinPresence(mapId, page, userId)), [mapId, page, userId])
   const { peers, following, cursors } = usePresence()
@@ -57,10 +58,10 @@ export function PresenceAvatars({ mapId, page, selectedName, menuAlign = 'right'
   const followed = following ? peers.find((p) => p.client === following) ?? null : null
 
   return (
-    <div ref={box} className="relative flex items-center gap-2 print:hidden" role="group" aria-label={t('live.presence.label')}>
+    <div ref={box} className={clsx('relative flex items-center print:hidden', roomy ? 'gap-1 [&_[role=menuitem]]:min-h-[44px]' : 'gap-2')} role="group" aria-label={t('live.presence.label')}>
       <ConnectionState />
-      <LookButton mapId={mapId} page={page} />
-      <div className="flex items-center -space-x-1.5">
+      <LookButton mapId={mapId} page={page} roomy={roomy} />
+      <div className={clsx('flex items-center', !roomy && '-space-x-1.5')}>
         {shown.map((p) => (
           <IconButton
             key={p.client}
@@ -69,13 +70,15 @@ export function PresenceAvatars({ mapId, page, selectedName, menuAlign = 'right'
             aria-haspopup="menu"
             aria-expanded={open === p.client}
             onClick={() => setOpen((c) => (c === p.client ? null : p.client))}
-            className={clsx('relative bg-white p-0.5 hover:bg-white', p.page !== page && 'opacity-70')}
+            className={clsx('p-0.5', roomy ? 'size-[44px]!' : 'relative bg-white hover:bg-white', p.page !== page && 'opacity-70')}
           >
-            <span className="block rounded-full p-0.5" style={{ backgroundColor: colorFor(p.user.id) }}>
-              <Avatar name={p.user.name} url={p.user.avatarUrl} className="h-6 w-6 ring-1 ring-white" />
+            <span className={roomy ? 'relative' : 'contents'}>
+              <span className="block rounded-full p-0.5" style={{ backgroundColor: colorFor(p.user.id) }}>
+                <Avatar name={p.user.name} url={p.user.avatarUrl} className="h-6 w-6 ring-1 ring-white" />
+              </span>
+              {p.device === 'phone' && following !== p.client && <span aria-hidden className="absolute -bottom-0.5 -right-0.5 grid h-3.5 w-3.5 place-items-center rounded-full bg-leaf-700 text-white ring-2 ring-white"><Smartphone className="!h-2.5 !w-2.5" /></span>}
+              {following === p.client && <span aria-hidden className="absolute -bottom-0.5 -right-0.5 grid h-3.5 w-3.5 place-items-center rounded-full bg-prune-600 text-white ring-2 ring-white"><Eye className="!h-2.5 !w-2.5" /></span>}
             </span>
-            {p.device === 'phone' && following !== p.client && <span aria-hidden className="absolute -bottom-0.5 -right-0.5 grid h-3.5 w-3.5 place-items-center rounded-full bg-leaf-700 text-white ring-2 ring-white"><Smartphone className="!h-2.5 !w-2.5" /></span>}
-            {following === p.client && <span aria-hidden className="absolute -bottom-0.5 -right-0.5 grid h-3.5 w-3.5 place-items-center rounded-full bg-prune-600 text-white ring-2 ring-white"><Eye className="!h-2.5 !w-2.5" /></span>}
           </IconButton>
         ))}
       </div>
@@ -128,7 +131,7 @@ export function PresenceAvatars({ mapId, page, selectedName, menuAlign = 'right'
           <div className="pointer-events-auto flex items-center gap-2 rounded-full bg-white py-1 pl-3 pr-1 text-sm text-loam-800 shadow-lg ring-2" style={{ ['--tw-ring-color' as string]: colorFor(followed.user.id) }}>
             <Eye className="h-4 w-4 text-loam-500" aria-hidden />
             <span>{t('live.presence.following_along', { name: followed.user.name })}</span>
-            <Button size="sm" variant="ghost" onClick={() => follow(null)}>{t('live.presence.stop')}</Button>
+            <Button size="sm" variant="ghost" className={roomy ? 'min-h-[44px]' : undefined} onClick={() => follow(null)}>{t('live.presence.stop')}</Button>
           </div>
         </div>
       )}
