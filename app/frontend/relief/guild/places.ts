@@ -13,7 +13,7 @@ export type Side = (typeof SIDES)[number]
 export type Light = 'sun' | 'half' | 'shade'
 
 /** What a climber can hold on to: a wall, a fence, a pergola. */
-export type Support = { name: string; line: readonly Spot[]; closed: boolean }
+export type Support = { id: number; name: string; line: readonly Spot[]; closed: boolean }
 
 export type Place = Spot & {
   /** Half its grown crown (m), or half the carpet it would make. */
@@ -52,6 +52,13 @@ export function mainOf(guild: Guild): Member | null {
 export function canClimb(guild: Guild, supports: readonly Support[]): boolean {
   const main = mainOf(guild)
   return !!main && supports.some(({ line }) => fromRing(main, line) <= SUPPORT_M)
+}
+
+/** Planted this near (m) to a wall, a fence or a pergola, a climber goes up it. */
+const HOLDS_M = 1
+export function heldBy(p: Spot, supports: readonly Support[]): number | null {
+  const near = supports.map(({ id, line }) => ({ id, far: fromRing(p, line) })).sort((a, b) => a.far - b.far)[0]
+  return near && near.far <= HOLDS_M ? near.id : null
 }
 
 /** The side of `from` on which `p` lies. */

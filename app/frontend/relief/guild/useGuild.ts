@@ -112,6 +112,6 @@ export function supportsOf(hand: Pick<StrokeHand, 'land'>, nameOf: (feature: Map
   const { meta } = hand.land
   return hand.land.features().filter(({ properties: { kind, status } }) => HOLDS.has(kind) && status === 'active').flatMap((feature) => {
     const closed = feature.geometry.type.endsWith('Polygon')
-    return linesOf(feature.geometry, (p) => toGrid(meta, p)).slice(0, closed ? 1 : 8).flatMap((line) => (line.length < 2 ? [] : [{ name: nameOf(feature), closed, line: closed ? line.slice(0, -1) : line }]))
+    return linesOf(feature.geometry, (p) => toGrid(meta, p)).slice(0, closed ? 1 : 8).flatMap((line) => (line.length < 2 ? [] : [{ id: feature.properties.id, name: nameOf(feature), closed, line: closed ? line.slice(0, -1) : line }]))
   })
 }

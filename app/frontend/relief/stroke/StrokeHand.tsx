@@ -30,7 +30,8 @@ import { paletteNeeds, palettePlant } from '@/relief/paletteItem'
 import { GuildCard } from '@/relief/guild/GuildCard'
 import { metOf, type MetItem } from '@/relief/guild/met'
 import { offersOf } from '@/relief/guild/offers'
-import { useGuild } from '@/relief/guild/useGuild'
+import { heldBy } from '@/relief/guild/places'
+import { supportsOf, useGuild } from '@/relief/guild/useGuild'
 import { useSee } from '@/relief/guild/useSee'
 import type { PaletteItem, PlantingState } from '@/types/plants'
 import type { MapFeature } from '@/types'
@@ -139,7 +140,7 @@ export default function StrokeHandLayer(props: Props) {
       land: ground, surface: surface.current, paper: paper.current, calm: reducedMotion(),
       words: { december: t('relief_stroke.halo.december'), june: t('relief_stroke.halo.june'), noon: t('relief_stroke.halo.noon') },
       nameOf: (feature) => elementName(mapId, feature), metres: fine, today: () => latest.current.today,
-      send: (work, about) => send(work, about, keeper, latest.current.project),
+      send: (work, about) => send(work, about, keeper, latest.current.project, made.hand!),
     })
     if (import.meta.env.MODE === 'development') Object.assign(window, { __hand: hand, __keeper: keeper })
     setParts({ hand, keeper })
@@ -167,8 +168,11 @@ export default function StrokeHandLayer(props: Props) {
 }
 
 /** A stroke is a step of the history like any other; its elements stand on the land at once. */
-function send(work: Work, about: Pick<Made, 'note' | 'ink'>, keeper: Keeper, project: boolean): number[] {
-  const step = stepOf(work, about, { variant: project ? shownVariantId() : null, planned: (layer, kind) => project && canBePlanned(layer, kind), fresh: () => keeper.fresh() })
+function send(work: Work, about: Pick<Made, 'note' | 'ink'>, keeper: Keeper, project: boolean, hand: StrokeHand): number[] {
+  const step = stepOf(work, about, {
+    variant: project ? shownVariantId() : null, planned: (layer, kind) => project && canBePlanned(layer, kind), fresh: () => keeper.fresh(),
+    climbs: (at) => heldBy(toGrid(hand.land.meta, at), supportsOf(hand, () => '')),
+  })
   keeper.do(step.label, step.changes, { readsEnds: step.readsEnds })
   return step.changes.map((change) => change.id)
 }

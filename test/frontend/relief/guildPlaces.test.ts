@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import type { Guild, Member } from '../../../app/frontend/relief/guild/guild.ts'
-import { canClimb, placeFor, sideOf, type Ground } from '../../../app/frontend/relief/guild/places.ts'
+import { canClimb, heldBy, placeFor, sideOf, type Ground } from '../../../app/frontend/relief/guild/places.ts'
 import type { PlantFit, PlantNeeds } from '../../../app/frontend/relief/plantFit.ts'
 
 const SUN: PlantNeeds = { exposures: ['sun'], soilMoisture: [], strata: 'shrub' }
@@ -51,7 +51,7 @@ test('what covers the soil gets a carpet under the crown, clear of the patch alr
 test('a climber is offered against a wall, on its outside, never without one', () => {
   const needs: PlantNeeds = { ...SUN, strata: 'vine' }
   assert.equal(placeFor('climber', 3, needs, guildOf([apple]), everywhere), null)
-  const shed = { name: 'Abri', closed: true, line: [{ x: 56, y: 48 }, { x: 60, y: 48 }, { x: 60, y: 51 }, { x: 56, y: 51 }] }
+  const shed = { id: 9, name: 'Abri', closed: true, line: [{ x: 56, y: 48 }, { x: 60, y: 48 }, { x: 60, y: 51 }, { x: 56, y: 51 }] }
   const place = placeFor('climber', 3, needs, guildOf([apple]), { fit: () => good, supports: [shed] })!
   assert.equal(place.of, 'Abri')
   assert.equal(place.side, 'w', 'the wall that looks at the apple is the nearest')
@@ -65,4 +65,7 @@ test('a climber is offered against a wall, on its outside, never without one', (
   // One already climbs there: not a second one in the same hole.
   const kiwi = member(['climber'], 'vine', place.x, place.y, 1.5, 'Kiwaï')
   assert.ok(apart(placeFor('climber', 3, needs, guildOf([apple, kiwi]), { fit: () => good, supports: [shed] })!, kiwi) >= 1.5)
+  // Planted there, it goes up that wall; further off it holds on to nothing.
+  assert.equal(heldBy(place, [{ ...shed, id: 4, line: shed.line.map(({ x, y }) => ({ x: x + 3, y })) }, shed]), 9)
+  assert.equal(heldBy({ x: 54, y: 49 }, [shed]), null)
 })
