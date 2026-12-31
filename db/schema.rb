@@ -1201,6 +1201,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_230000) do
     t.datetime "updated_at", null: false
     t.bigint "created_by_id"
     t.datetime "deleted_at"
+    t.boolean "taken_back", default: false, null: false
     t.index ["created_by_id"], name: "index_map_variants_on_created_by_id"
     t.index ["map_id"], name: "index_map_variants_on_map_id"
     t.index ["map_id"], name: "index_map_variants_one_retained", unique: true, where: "retained"

@@ -18,7 +18,22 @@ nl:
       starting: "Ik trek je plan over…"
     started: "Je plan blijft staan. Probeer hier: wat je verandert, verandert alleen in dit idee."
     undo: "Ongedaan maken"
-    thrown: "Het idee is weg. Je plan is zoals voorheen."
+    thrown:
+      title: "Weggegooid, 30 dagen lang terug te halen"
+      back: "« %{name} » terughalen"
+      done: "« %{name} » is weggegooid. Het wacht 30 dagen op je in het menu van de ideeën."
+      came_back: "« %{name} » is terug, precies zoals het was."
+    gone:
+      thrown: "Iemand heeft net « %{name} » weggegooid. Er is niets verloren: het wacht 30 dagen in het menu van de ideeën."
+      erased: "Iemand heeft net « %{name} » vanaf het plan gewist. De rest is niet veranderd."
+      back: "Terughalen"
+    step:
+      begun: "het idee « %{name} »"
+      thrown: "het weggooien van « %{name} »"
+      back: "het terughalen van « %{name} »"
+      kept: "de keuze van « %{name} » als plan"
+      named: "de naam « %{name} »"
+    offline: "Het netwerk antwoordt niet. Probeer het zo meteen opnieuw: er is niets verloren."
     failed: "Dat lukte niet. Er is niets veranderd: probeer het opnieuw."
     close: "De twee ideeën sluiten"
     half:
@@ -30,15 +45,14 @@ nl:
       choose: "%{name}: hernoemen, een ander idee nemen"
       rename: "De naam van dit idee"
       others: "Hier een ander idee leggen"
-      another: "Nog een idee"
+      another: "Nog een idee, uitgaand van dit"
       too_many: "Tien ideeën per plek is het maximum."
       throw: "Dit idee weggooien"
       throw_title: "« %{name} » weggooien?"
-      throw_body: "De elementen gaan 30 dagen naar de prullenbak van de plek. Het andere idee en wat ze delen, blijven staan."
+      throw_body: "Het wacht 30 dagen in het menu van de ideeën, met zijn elementen: daar kun je het terughalen. Het andere idee en wat ze delen, blijven staan."
       waiting: "Ik leg het andere idee op het terrein…"
     keep:
       done: "« %{name} » is je plan. « %{other} » blijft in het schrift: je kunt ernaar terug."
-      undone: "« %{name} » is weer je plan."
     bar:
       light: "De zon op de middag"
       june: "Middag in juni"

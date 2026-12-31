@@ -91,6 +91,25 @@ class Maps::IdeasControllerTest < ActionDispatch::IntegrationTest
     assert_empty response.parsed_body["thrown"]
   end
 
+  test "an idea whose beginning is undone is not among those one threw away; done again, it is there with what it is a copy of" do
+    admin!(:michael)
+    sign_in_as users(:michael)
+    step(do: "begin", from: @plan.id)
+    begun = response.parsed_body
+    copy = begun["features"].sole["id"]
+    assert_equal({ copy.to_s => @tree.id }, begun["origins"])
+
+    step(do: "throw", id: begun.dig("idea", "id"), own: true)
+    get thrown_map_ideas_path(@map), as: :json
+    assert_empty response.parsed_body["thrown"]
+    step(do: "back", id: begun.dig("idea", "id"))
+    assert_equal [ [ copy ], { copy.to_s => @tree.id } ], [ response.parsed_body["features"].pluck("id"), response.parsed_body["origins"] ]
+    # Thrown away on purpose later on, it is one of them.
+    step(do: "throw", id: begun.dig("idea", "id"))
+    get thrown_map_ideas_path(@map), as: :json
+    assert_equal [ begun.dig("idea", "id") ], response.parsed_body["thrown"].pluck("id")
+  end
+
   test "what cannot be done is said, what cannot be read is refused" do
     admin!(:michael)
     sign_in_as users(:michael)

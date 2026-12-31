@@ -16,6 +16,8 @@ export type ConfirmOptions = {
   tone?: 'default' | 'danger'
   /** A handwritten reassurance in the margin, such as « Tu pourras annuler ». */
   note?: string
+  /** 44 px high buttons, where one works with a finger. */
+  roomy?: boolean
 }
 
 /**
@@ -23,7 +25,7 @@ export type ConfirmOptions = {
  * browser's grey box. Enter confirms, Escape or a click outside cancels.
  * Controlled; most callers want `confirmAction()` below.
  */
-export function ConfirmDialog({ open, onAnswer, title, body, confirmLabel, cancelLabel, tone = 'default', note }: ConfirmOptions & {
+export function ConfirmDialog({ open, onAnswer, title, body, confirmLabel, cancelLabel, tone = 'default', note, roomy }: ConfirmOptions & {
   open: boolean
   onAnswer: (confirmed: boolean) => void
 }) {
@@ -53,8 +55,8 @@ export function ConfirmDialog({ open, onAnswer, title, body, confirmLabel, cance
           {body && <div className="mt-2 text-sm leading-relaxed text-loam-600">{body}</div>}
           {note && <HandNote className="mt-3">{note}</HandNote>}
           <div className="mt-6 flex flex-wrap items-center justify-end gap-2">
-            <Button variant="ghost" onClick={() => onAnswer(false)}>{cancelLabel ?? t('common.cancel')}</Button>
-            <Button type="submit" variant={tone === 'danger' ? 'danger' : 'primary'}>
+            <Button variant="ghost" className={roomy ? 'min-h-[44px]' : undefined} onClick={() => onAnswer(false)}>{cancelLabel ?? t('common.cancel')}</Button>
+            <Button type="submit" className={roomy ? 'min-h-[44px]' : undefined} variant={tone === 'danger' ? 'danger' : 'primary'}>
               {confirmLabel ?? t('ui.confirm.ok')}
             </Button>
           </div>

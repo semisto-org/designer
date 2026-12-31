@@ -1,4 +1,6 @@
+import { ApiError } from '@/lib/api'
 import { tf as t } from '@/lib/content'
+import { StepRefused } from '@/map/editor/history'
 import { formatHours, formatNumber } from '@/relief/format'
 import type { PlacePair } from './places.ts'
 
@@ -18,4 +20,11 @@ export const placeSaid = (pair: PlacePair) => (pair.key === 'land' ? t('relief_i
 export function landSaid(m2: number): string {
   const step = m2 >= 1000 ? 100 : 10
   return `${formatNumber(Math.max(step, Math.round(m2 / step) * step))} m²`
+}
+
+/** Why it did not work, in the person's words: what the server says of it, or that nobody answers. */
+export function failedSaid(error: unknown): string {
+  if (error instanceof StepRefused) return error.message
+  if (!(error instanceof ApiError)) return t('relief_ideas.offline')
+  return error.status < 500 && typeof error.data.message === 'string' ? error.data.message : t('relief_ideas.failed')
 }

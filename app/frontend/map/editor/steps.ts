@@ -28,8 +28,8 @@ export type Values = Record<string, [] | [unknown]>
 
 /** What grows in a patch made at once with it. */
 export type PatchPlant = { species_id: number; variety_id: number | null; density: number }
-/** How a new element is made, besides what it is: the composition of the patch copied, or its own. */
-export type Making = { copyOf?: number; items?: PatchPlant[] }
+/** How a new element is made, besides what it is: the composition of the patch copied, or its own. `twin`: the same thing in another idea, not one more. */
+export type Making = { copyOf?: number; twin?: true; items?: PatchPlant[] }
 
 /** `with`: it only followed that one (the reeds of a pond, the end of its ditch): what becomes of the one becomes of the other. */
 type Led = { id: number; with?: number }

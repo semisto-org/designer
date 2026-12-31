@@ -86,7 +86,7 @@ import { peopleOf, usePresence } from '@/collab/presence/presence'
 import { useLiveFeatures } from '@/map/drawing/liveFeatures'
 import { canBePlanned } from '@/map/scenario'
 import { compareStore, pickCompared, useCompared } from '@/map/variants/compare'
-import { initVariants, setVariants, shownVariantId, showVariant, useShownVariant, useVariants } from '@/map/variants/store'
+import { initVariants, setVariants, shownVariantId, showVariant, useShownVariant, useVariants, variantStore } from '@/map/variants/store'
 import type { MapVariant } from '@/map/variants/variants'
 import { UndoHistory } from '@/map/editor/history'
 import type { LandKeeper, LandPage } from '@/relief/keep/land'
@@ -94,6 +94,8 @@ import { LiveQueue } from '@/relief/liveQueue'
 import { Told } from '@/relief/told'
 import { ReliefPresence } from '@/relief/ReliefPresence'
 import { VariantRow } from '@/relief/VariantRow'
+import { IdeasNews } from '@/relief/ideas/IdeasNews'
+import { KnownIdeas } from '@/relief/ideas/known'
 import { keepViewForReload, readReloadView } from '@/lib/reloadView'
 import { importInPlace } from '@/lib/staleChunks'
 
@@ -247,6 +249,8 @@ const GROWING_KINDS = new Set(['plant', 'patch', 'existing_tree', 'existing_hedg
 const NOT_DRAWN = new Set([...GROWING_KINDS, 'boundary'])
 /** How often what teammates changed is drawn, when it comes in a crowd (ms). */
 const NEWS_BEAT_MS = 500
+/** So long (ms) without another change: that was the last of them. */
+const NEWS_CROWD_MS = 50
 
 const noNews = () => () => {}
 
@@ -341,10 +345,14 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
   }, [told])
   // The land today or the project: the 3D shows one at a time, as the plan does.
   // The project has variants (map/variants): the one looked at is the same as on the map.
+  const variantsGiven = useRef<number | null>(null)
   useLayoutEffect(() => {
     initVariants(map.id, variants)
+    // With the hand, they follow what one does (relief/ideas/known): the page's own list may be older than that.
+    if (handAsked && variantsGiven.current === map.id) return void ideas.refresh()
+    variantsGiven.current = map.id
     setVariants(variants)
-  }, [map.id, variants])
+  }, [map.id, variants]) // eslint-disable-line react-hooks/exhaustive-deps
   const variantId = useShownVariant()?.id ?? null
   const hasVariants = useVariants((s) => s.variants.length > 0)
   const comparing = useCompared() != null
@@ -520,26 +528,36 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
 
   // ---- What teammates change shows here at once, or as soon as the tool in hand is put down.
   const userId = usePage<SharedProps>().props.currentUser?.id ?? null
+  const [ideas] = useState(() => new KnownIdeas({
+    get: () => variantStore.get().variants, set: setVariants, busy: () => inHand(),
+    ask: () => api<{ variants: MapVariant[] }>(`/maps/${map.id}/variants`).then((answer) => answer.variants),
+  }))
   const land = useMemo<LandPage | null>(() => (journal ? {
     userId, history: journal, keeper: landKeeper,
     known: (id) => known.current.find((f) => f.properties.id === id),
     learnt: (came, removed) => learnt.current(came, removed), show: () => showKept.current(), apart: { current: null }, across: { current: null },
-  } : null), [journal, userId])
-  const inHand = () => !!studio.current?.holding() || !!hand.current?.holding() || !!controller.current?.waterKind || saving.current || heldScene.current != null
+    ideas, acted: { current: null },
+  } : null), [journal, userId, ideas])
+  const inHand = () => !!landKeeper.current?.busy() || !!studio.current?.holding() || !!hand.current?.holding() || !!controller.current?.waterKind || saving.current || heldScene.current != null
   const showNews = useRef(() => {})
-  // One change shows at once; those that come in a crowd (phases kept, a palette laid out) are drawn together at the next beat.
-  const shownAt = useRef(-Infinity)
-  const newsCame = () => { if (performance.now() - shownAt.current > NEWS_BEAT_MS) showNews.current() }
+  // One change shows at once; those that come in a crowd (phases kept, a palette laid out, an idea thrown away) are drawn together, once the last is there or at the next beat.
+  const crowd = useRef(0)
+  const newsCame = () => {
+    window.clearTimeout(crowd.current)
+    crowd.current = window.setTimeout(() => showNews.current(), NEWS_CROWD_MS)
+  }
   showNews.current = () => {
     if (!news.size || inHand()) return
     const { changed, gone } = news.take(known.current)
     if (gone.length) removeElements(gone)
     if (!changed.length) return
     // Someone started a variant: its name comes with its first element.
-    const named = new Set(variants.map((v) => v.id))
-    if (changed.some((f) => f.properties.variant_id != null && !named.has(f.properties.variant_id))) router.reload({ only: ['variants'] })
+    const named = new Set((handAsked ? variantStore.get().variants : variants).map((v) => v.id))
+    if (changed.some((f) => f.properties.variant_id != null && !named.has(f.properties.variant_id))) {
+      if (handAsked) void ideas.refresh()
+      else router.reload({ only: ['variants'] })
+    }
     upsertElements(changed)
-    shownAt.current = performance.now()
   }
   useLiveFeatures(map.id, userId, {
     features: elements,
@@ -550,7 +568,7 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
   })
   useEffect(() => {
     const timer = window.setInterval(() => showNews.current(), NEWS_BEAT_MS)
-    return () => window.clearInterval(timer)
+    return () => { window.clearInterval(timer); window.clearTimeout(crowd.current) }
   }, [])
 
   /** Several elements saved one after the other: the 3D is redrawn once, after the last. */
@@ -974,7 +992,7 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
 
   /** What two ideas side by side (relief/ideas) ask of the page. */
   const ideaActs: IdeaActs = {
-    reload: () => new Promise((resolve) => reloadLand(['variants'], resolve)),
+    reload: () => new Promise((resolve) => reloadLand([], resolve)),
     noon: (date) => {
       const c = controller.current
       if (!c || !date) return updateSun({ mode: 'off' })
@@ -1985,6 +2003,7 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
           </Suspense></Contained>
         )}
       </div>
+      {handAsked && <IdeasNews mapId={map.id} userId={userId} ideas={ideas} />}
       {handOn && !starting && !bookShown && (
         <Contained part="two_ideas" onFault={() => { setHalf(null); toast(t('relief.page.part_closed'), { tone: 'error' }) }}><Suspense fallback={null}>
           <Ideas

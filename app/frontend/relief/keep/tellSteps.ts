@@ -53,10 +53,8 @@ export function tellSteps({ keeper, say, seen, failed }: {
   return {
     step(direction: Direction) {
       const { done, undone } = keeper.get()
-      const next = direction === 'undo' ? done[done.length - 1] : undone[0]
-      if (!next) { turn++; return say(t(`relief_repair.steps.nothing_to_${direction}`)) }
-      const { label } = next
-      void keeper.step(direction).then((entry) => entry && tell(stepped(direction, label), () => keeper.outcome(), () => seen(entry)), refused)
+      if (!(direction === 'undo' ? done : undone).length) { turn++; return say(t(`relief_repair.steps.nothing_to_${direction}`)) }
+      void keeper.step(direction).then((entry) => entry && tell(stepped(direction, entry.label), () => keeper.outcome(), () => seen(entry)), refused)
     },
     /** Straight to a moment of the thread; the next jump waits for this one. */
     go(count: number) {

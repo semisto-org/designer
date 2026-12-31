@@ -5,6 +5,7 @@
 
 import type { Geometry } from 'geojson'
 import type { Change } from './steps.ts'
+import type { IdeaStep } from './ideaSteps.ts'
 
 /** The outline of the land as it stands, and the numbers of the parcels it is made of. */
 export type LandOutline = { boundary: Geometry | null; parcels: readonly string[] }
@@ -19,6 +20,8 @@ export type UndoEntry = {
   changes?: Change[]
   /** What it changed of the outline of the land, which is no element (relief/start). */
   outline?: OutlineChange
+  /** What it did to an idea itself, begun, kept, named, thrown away (relief/ideas). */
+  idea?: IdeaStep
   /** When it was done (ms). */
   at?: number
   /** Its own name among the steps, given when it is recorded. */
@@ -27,7 +30,10 @@ export type UndoEntry = {
 
 export type Direction = 'undo' | 'redo'
 /** A step as it is kept in the browser. */
-export type KeptStep = { label: string; at: number; token: string; changes?: Change[]; outline?: OutlineChange }
+export type KeptStep = { label: string; at: number; token: string; changes?: Change[]; outline?: OutlineChange; idea?: IdeaStep }
+
+/** A step that cannot be done any more, whatever the network: it leaves the list, and `message` says why. */
+export class StepRefused extends Error {}
 export type KeptHistory = { done: KeptStep[]; undone: KeptStep[] }
 
 export type HistoryOptions = {
@@ -76,6 +82,8 @@ export class UndoHistory {
   onChange: HistoryOptions['onChange']
   /** Puts the outline of the land as a step says: given by the hand that draws it (relief/start). */
   redraw?: (to: LandOutline, from: LandOutline) => Promise<void>
+  /** Does a step to an idea itself, either way: given by the keeper of the land (relief/keep). */
+  remake?: (idea: IdeaStep, direction: Direction) => Promise<void>
 
   constructor(options: number | HistoryOptions = {}) {
     const { limit = 100, replay, replayAll, onChange } = typeof options === 'number' ? { limit: options } : options
@@ -194,8 +202,8 @@ export class UndoHistory {
   kept(): KeptHistory {
     const keep = (steps: UndoEntry[]) => {
       let first = steps.length
-      while (first > 0 && (steps[first - 1].changes || steps[first - 1].outline)) first--
-      return steps.slice(first).map(({ label, at = 0, token = '', changes, outline }) => ({ label, at, token, ...(outline ? { outline } : { changes }) }))
+      while (first > 0 && (steps[first - 1].changes || steps[first - 1].outline || steps[first - 1].idea)) first--
+      return steps.slice(first).map(({ label, at = 0, token = '', changes, outline, idea }) => ({ label, at, token, ...(outline ? { outline } : idea ? { idea } : { changes }) }))
     }
     return { done: keep(this.done), undone: keep(this.undone) }
   }
@@ -244,7 +252,7 @@ export class UndoHistory {
     this.onChange?.()
   }
 
-  /** The outline of the land goes back as it was; not reached (no network), the step waits where it is. */
+  /** The outline of the land goes back as it was. */
   private async trace({ from, to }: OutlineChange, direction: Direction) {
     if (!this.redraw) return unknown()
     return direction === 'undo' ? this.redraw(from, to) : this.redraw(to, from)
@@ -256,7 +264,10 @@ export class UndoHistory {
     if (!entry) return null
     this.running_ = true
     try {
-      if (entry.outline) await this.trace(entry.outline, direction).catch((error) => { from.push(entry); throw error })
+      // Not reached (no network), the step waits where it is.
+      const stays = (error: unknown) => { if (!(error instanceof StepRefused)) from.push(entry); throw error }
+      if (entry.outline) await this.trace(entry.outline, direction).catch(stays)
+      else if (entry.idea) await (this.remake?.(entry.idea, direction) ?? unknown()).catch(stays)
       else if (entry.changes && this.replay) await this.replay(entry, direction)
       else await entry[direction]()
       to.push(entry)

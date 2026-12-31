@@ -1,7 +1,8 @@
 // From one idea into the other (relief/ideas): a hedge, a pond, a circled
-// guild. It stands there as it stands here; what the other idea had moved
-// comes to this place instead of standing twice. One gesture, undone like any
-// other. Pure, tested in test/frontend/relief.
+// guild. It stands there as it stands here; the very same one, that the other
+// idea had moved, comes to this place instead of standing twice (pair.ts: it
+// was copied from it, nothing else is ever moved). One gesture, undone like
+// any other. Pure, tested in test/frontend/relief.
 
 import type { MapFeature } from '@/types'
 import { edited, NAMING, renamedValue, stateOf, type Change } from '../../map/editor/steps.ts'
@@ -37,7 +38,7 @@ export function carried(features: readonly MapFeature[], into: number, differ: D
     const twin = twins.get(id)
     // The one already there keeps its number and its phase; a new one joins a phase when someone says so (MapVariant.copy_feature!).
     if (twin) Object.assign(properties, Object.fromEntries(Object.entries(stateOf(twin.twin).properties).filter(([key]) => key === 'number' || key === 'swapped' || key === 'phase_id')))
-    if (!twin) { changes.push({ is: 'made', id: ids.get(id)!, state: after, making: { copyOf: id } }); continue }
+    if (!twin) { changes.push({ is: 'made', id: ids.get(id)!, state: after, making: { copyOf: id, twin: true } }); continue }
     const change = edited(twin.twin.properties.id, stateOf(twin.twin), after)
     if (change) changes.push(change)
     else already++

@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/Field'
 import { MenuItem } from '@/components/ui/MenuItem'
 import { tf as t } from '@/lib/content'
 import type { MapVariant } from '@/map/variants/variants'
+import { ThrownIdeas } from './ThrownIdeas.tsx'
 import type { Half } from './types.ts'
 
 type Props = {
@@ -19,14 +20,18 @@ type Props = {
   onKeep: () => void
   onRename: (name: string) => void
   onTake: (id: number) => void
+  /** Another idea, copied from this one. */
   onAnother: () => void
   onThrow: () => void
+  /** The ideas thrown away that can still be taken back. */
+  thrown: ReadonlyArray<{ id: number; name: string }>
+  onBack: (idea: { id: number; name: string }) => void
   /** What is only in this idea, when one asks. */
   children?: ReactNode
 }
 
 /** The name of an idea on its half of the picture, on a strip of tape: which one the hand draws in, which one is the plan. */
-export function HalfName({ half, idea, away, worked, full, onWork, onKeep, onRename, onTake, onAnother, onThrow, children }: Props) {
+export function HalfName({ half, idea, away, worked, full, onWork, onKeep, onRename, onTake, onAnother, onThrow, thrown, onBack, children }: Props) {
   const [open, setOpen] = useState(false)
   const root = useRef<HTMLDivElement>(null)
   const [name, setName] = useState(idea.name)
@@ -75,6 +80,7 @@ export function HalfName({ half, idea, away, worked, full, onWork, onKeep, onRen
             {away.map((one) => <MenuItem key={one.id} onClick={choose(() => onTake(one.id))} className="min-h-[44px]"><span className="truncate pr-1.5 font-hand text-xl">{one.name}</span></MenuItem>)}
             <MenuItem disabled={full} onClick={choose(onAnother)} className="min-h-[44px] disabled:opacity-50"><Plus />{t(full ? 'relief_ideas.half.too_many' : 'relief_ideas.half.another')}</MenuItem>
             {!idea.retained && <MenuItem danger onClick={choose(onThrow)} className="min-h-[44px]"><Trash2 />{t('relief_ideas.half.throw')}</MenuItem>}
+            <ThrownIdeas thrown={thrown} full={full} onBack={(one) => choose(() => onBack(one))()} />
           </div>
         </div>
       )}

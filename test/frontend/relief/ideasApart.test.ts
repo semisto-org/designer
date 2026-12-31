@@ -22,6 +22,11 @@ const line = (kind: string, layer: string, points: number[][], more = {}, varian
 const pond = (x: number, y: number, more = {}, variant: number | null = null) => element('pond', 'water', { type: 'Polygon', coordinates: [[[x, y], [x + 8, y], [x + 8, y + 6], [x, y + 6], [x, y]].map(([a, b]) => spot(a, b))] }, { planned: true, ...more }, variant)
 const ids = (features: MapFeature[]) => features.map((feature) => feature.properties.id)
 const counter = () => { let n = 0; return () => --n }
+/** Each of `copies` was made from the one that has its place in `firsts`: what the map keeps of it. */
+const copiedFrom = (firsts: MapFeature[], copies: MapFeature[]) => {
+  const roots = new Map(copies.map((copy, i) => [copy.properties.id, firsts[i].properties.id]))
+  return (id: number) => roots.get(id) ?? id
+}
 
 test('an idea just copied differs in nothing', () => {
   const plan = [plant(0, 0, 1, 1), plant(4, 0, 1, 1), pond(30, 30, {}, 1)]
@@ -35,7 +40,7 @@ test('an orchard carried uphill is one move, whatever its species, and what stay
   const orchard = [[0, 0, 1], [6, 0, 1], [12, 0, 2], [0, 6, 2], [6, 6, 3]]
   const first = [...orchard.map(([x, y, species]) => plant(x, y, species, 1)), plant(80, 80, 9, 1)]
   const second = [...orchard.map(([x, y, species]) => plant(x + 22, y + 31, species, 2)), pond(60, 10, { name: 'La mare' }, 2)]
-  const found = differences(first, second)
+  const found = differences(first, second, copiedFrom(first.slice(0, 5), second.slice(0, 5)))
   assert.equal(found.moves.length, 1)
   assert.equal(found.moves[0].pairs.length, 5)
   assert.ok(Math.abs(found.moves[0].metres - Math.hypot(22, 31)) < 0.1)
@@ -43,18 +48,53 @@ test('an orchard carried uphill is one move, whatever its species, and what stay
   assert.deepEqual(ids(found.second), ids([second[5]]))
 })
 
-test('a tree of the same species at the other end of the land is another tree', () => {
-  const found = differences([plant(0, 0, 1, 1)], [plant(60, 0, 1, 2)])
-  assert.equal(found.moves.length, 0)
-  assert.equal(found.first.length + found.second.length, 2)
-  assert.equal(differences([plant(0, 0, 1, 1)], [plant(5, 0, 1, 2)]).moves.length, 1)
+test('a tree of the same species is another tree, however near: only the one copied from it is the same', () => {
+  for (const metres of [5, 60]) {
+    const found = differences([plant(0, 0, 1, 1)], [plant(metres, 0, 1, 2)])
+    assert.deepEqual([found.moves.length, found.first.length, found.second.length], [0, 1, 1])
+  }
+  const [here, there] = [plant(0, 0, 1, 1), plant(60, 0, 1, 2)]
+  assert.equal(differences([here], [there], copiedFrom([here], [there])).moves.length, 1)
 })
 
-test('the one pond of that name is the same pond wherever it lies, and a deeper one has changed', () => {
-  const found = differences([pond(0, 0, { name: 'La mare' }, 1)], [pond(70, 40, { name: 'La mare' }, 2)])
-  assert.equal(found.moves.length, 1)
-  const deeper = differences([pond(0, 0, { depth_m: 1 }, 1)], [pond(0, 0, { depth_m: 1.6 }, 2)])
-  assert.deepEqual([deeper.changed.length, deeper.same.length, deeper.moves.length], [1, 0, 0])
+test('dragged 50 m, a shared tree is still itself, and its neighbour of the same species is never moved for it', () => {
+  // Both ideas shared the two apple trees; the second idea dragged one across the land.
+  const [far, near] = [plant(0, 0, 1, 1), plant(6, 0, 1, 1)]
+  const [dragged, other] = [plant(50, 0, 1, 2), plant(6, 0, 1, 2)]
+  const root = copiedFrom([far, near], [dragged, other])
+  const found = differences([far, near], [dragged, other], root)
+  assert.deepEqual([found.moves.map((move) => ids(move.pairs.map((pair) => pair.second))), found.same.length, found.first, found.second], [[[dragged.properties.id]], 1, [], []])
+  const { changes } = carried([far], 2, found, counter())
+  assert.deepEqual(changes.map((change) => [change.is, change.id]), [['edited', dragged.properties.id]])
+  // Thrown away in the second idea, it is made there anew: the neighbour stays where it is.
+  const without = differences([far, near], [other], root)
+  const again = carried([far], 2, without, counter()).changes
+  assert.ok(again.length === 1 && again[0].is === 'made' && again[0].making?.twin && again[0].making.copyOf === far.properties.id)
+})
+
+test('an older idea, of which nobody knows what was copied from what: a copy is added, nothing is moved', () => {
+  const [mine, its] = [plant(0, 0, 1, 1), plant(3, 0, 1, 2)]
+  const { changes } = carried([mine], 2, differences([mine], [its]), counter())
+  assert.deepEqual(changes.map((change) => change.is), ['made'])
+  // At the very same place, it is there already.
+  const [a, b] = [plant(9, 0, 1, 1), plant(9, 0, 1, 2)]
+  assert.deepEqual(carried([a], 2, differences([a], [b]), counter()), { changes: [], count: 0, already: 1 })
+})
+
+test('a copy of a copy is the same thing as the first, in every idea', () => {
+  const [first, copy, again] = [pond(0, 0, {}, 1), pond(20, 0, {}, 2), pond(40, 0, {}, 3)]
+  const root = copiedFrom([first, first], [copy, again])
+  assert.equal(differences([copy], [again], root).moves.length, 1)
+  assert.equal(differences([first], [again], root).moves.length, 1)
+})
+
+test('a pond is the same pond wherever it was dragged; a deeper one, or one drawn again, has changed', () => {
+  const one = pond(0, 0, { name: 'La mare', depth_m: 1 }, 1)
+  const against = (other: MapFeature) => { const { moves, changed, same } = differences([one], [other], copiedFrom([one], [other])); return [moves.length, changed.length, same.length] }
+  assert.deepEqual(against(pond(70, 40, { name: 'La mare', depth_m: 1 }, 2)), [1, 0, 0])
+  assert.deepEqual(against(pond(0, 0, { name: 'La mare', depth_m: 1.6 }, 2)), [0, 1, 0])
+  const wider = { ...one, id: 900, properties: { ...one.properties, id: 900, variant_id: 2 }, geometry: { type: 'Polygon', coordinates: [[[0, 0], [14, 0], [14, 6], [0, 6], [0, 0]].map(([x, y]) => spot(x, y))] } } as MapFeature
+  assert.deepEqual(against(wider), [0, 1, 0])
 })
 
 test('moving what both share moves it here only, and one step back shares it again', () => {
@@ -115,7 +155,7 @@ test('a hedge carried across is made there once; carried again, it is there alre
 
 test('what the other idea had moved comes to this place instead of standing twice', () => {
   const [here, there] = [pond(0, 0, { name: 'La mare', depth_m: 1.2 }, 1), pond(40, 0, { name: 'La mare', depth_m: 0.8 }, 2)]
-  const { changes } = carried([here], 2, differences([here], [there]), counter())
+  const { changes } = carried([here], 2, differences([here], [there], copiedFrom([here], [there])), counter())
   assert.equal(changes.length, 1)
   assert.ok(changes[0].is === 'edited' && changes[0].id === there.properties.id)
   assert.deepEqual(changes[0].is === 'edited' && [changes[0].to.geometry, changes[0].to['properties.depth_m'], 'variant_id' in changes[0].to], [[here.geometry], [1.2], false])
@@ -124,7 +164,7 @@ test('what the other idea had moved comes to this place instead of standing twic
 test('a pipe carried across starts from that idea\'s pond, and from nothing when it has none', () => {
   const [here, there] = [pond(0, 0, { name: 'La mare' }, 1), pond(3, 0, { name: 'La mare' }, 2)]
   const pipe = line('pipe', 'water', [[8, 3], [30, 3]], { planned: true, from_id: here.properties.id }, 1)
-  const with_ = carried([pipe], 2, differences([here, pipe], [there]), counter()).changes[0]
+  const with_ = carried([pipe], 2, differences([here, pipe], [there], copiedFrom([here], [there])), counter()).changes[0]
   assert.equal(with_.is === 'made' && with_.state.properties.from_id, there.properties.id)
   const without = carried([pipe], 2, differences([here, pipe], []), counter()).changes[0]
   assert.equal(without.is === 'made' && 'from_id' in without.state.properties, false)
@@ -134,7 +174,7 @@ test('a pipe carried across starts from that idea\'s pond, and from nothing when
 
 test('the twin of a thing is known from either side', () => {
   const [a, b] = [plant(0, 0, 1, 1), plant(4, 0, 1, 2)]
-  const found = differences([a], [b])
+  const found = differences([a], [b], copiedFrom([a], [b]))
   assert.equal(twinOf(found, a.properties.id)?.twin.properties.id, b.properties.id)
   assert.equal(twinOf(found, b.properties.id)?.twin.properties.id, a.properties.id)
 })
@@ -142,7 +182,7 @@ test('the twin of a thing is known from either side', () => {
 test('a plant keeps its number, and the server numbers its copy', () => {
   const [here, there, shared] = [plant(0, 0, 1, 1, { number: 211 }), plant(2, 0, 1, 2, { number: 212, phase_id: 3 }), plant(30, 0, 1, null, { number: 5, planned: true })]
   const alone = plant(20, 20, 7, 1, { number: 213, phase_id: 4 })
-  const { changes } = carried([here, alone], 2, differences([here, alone], [there]), counter())
+  const { changes } = carried([here, alone], 2, differences([here, alone], [there], copiedFrom([here], [there])), counter())
   const made = changes.find((change) => change.is === 'made')
   assert.ok(made?.is === 'made' && !('number' in made.state.properties) && !('phase_id' in made.state.properties))
   const moved = changes.find((change) => change.is === 'edited')

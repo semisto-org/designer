@@ -2,6 +2,7 @@
 // else what it is.
 
 import { t } from '@/lib/i18n'
+import type { IdeaStep } from '@/map/editor/ideaSteps'
 import type { MapFeature } from '@/types'
 import { inputsOf } from './inputs.ts'
 
@@ -22,6 +23,9 @@ export function copyName(name: string, who: string | null, taken: ReadonlySet<st
   while (taken.has(own)) own = called(++count)
   return own
 }
+
+/** What was done to an idea itself: « le choix de « Le verger en haut » ». */
+export const ideaStepSaid = (step: IdeaStep, nameOf: (id: number) => string) => t(`relief_ideas.step.${step.is}`, { name: step.is === 'named' ? step.name : nameOf(step.id) })
 
 /** « l'ajout de… »: a line of the list starts with a capital. */
 export const capital = (text: string) => text.charAt(0).toLocaleUpperCase() + text.slice(1)

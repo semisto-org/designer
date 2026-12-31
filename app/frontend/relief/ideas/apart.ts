@@ -79,7 +79,7 @@ export function apart(changes: readonly Change[], { idea, others, elements, fres
     const names = (feature: MapFeature) => (namedBy(feature.properties as never).some((id) => ids.has(id)) ? 1 : 0)
     for (const feature of [...kept].sort((a, b) => names(a) - names(b))) {
       const state = stateOf(feature)
-      out.push({ is: 'made', id: ids.get(feature.properties.id)!, state: { ...state, variant_id: other, properties: renamed(copyable(state.properties), ids) }, making: { copyOf: feature.properties.id } })
+      out.push({ is: 'made', id: ids.get(feature.properties.id)!, state: { ...state, variant_id: other, properties: renamed(copyable(state.properties), ids) }, making: { copyOf: feature.properties.id, twin: true } })
     }
     // What that idea had of its own and named the shared one names its copy.
     for (const feature of naming) {

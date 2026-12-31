@@ -3,12 +3,14 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { Button } from '@/components/ui/Button'
 import { IconButton } from '@/components/ui/IconButton'
 import { confirmAction } from '@/components/ui/confirm'
-import { toast } from '@/components/ui/toast'
+import { toast, type ToastAction } from '@/components/ui/toast'
 import { api } from '@/lib/api'
 import { tf as t } from '@/lib/content'
-import { setVariants, showVariant, useShownVariant, useVariants } from '@/map/variants/store'
+import { showVariant, useShownVariant, useVariants } from '@/map/variants/store'
 import type { MapVariant } from '@/map/variants/variants'
+import type { IdeaStep } from '@/map/editor/ideaSteps'
 import type { OverlayFeature } from '@/relief/overlay'
+import { onImage } from '@/relief/renderLoop'
 import { useBeside } from './beside.ts'
 import { carried } from './carry.ts'
 import { LessonNote, OutsideNote } from './Companion.tsx'
@@ -21,7 +23,9 @@ import { lessons } from './lesson.ts'
 import type { Side } from './marks.ts'
 import { twinOf } from './pair.ts'
 import { isVegetables, pairPlaces, placesOf, type PlacePair } from './places.ts'
+import { keepOpened, type Opened } from './reopen.ts'
 import { namesOn, said } from './said.ts'
+import { failedSaid } from './say.ts'
 import { Slip } from './Slip.tsx'
 import { TouchedCard } from './TouchedCard.tsx'
 import { across, type Half, type IdeasProps } from './types.ts'
@@ -40,11 +44,29 @@ const FIRST_YEAR: Year = 15
 /** Ideas a place can have (MapVariant::MAX_PER_MAP). */
 const MOST = 10
 
-type Props = IdeasProps & { half: Half; other: number | null; onOther: (id: number | null) => void; onStart: () => void; starting: boolean; onStanding: () => void }
-type Answer = { variants: MapVariant[]; trashed?: number[] }
+type Named = { id: number; name: string }
+type Props = IdeasProps & {
+  half: Half
+  other: number | null
+  onOther: (id: number | null) => void
+  /** Another idea, copied from this one. */
+  onStart: (from: number) => void
+  starting: boolean
+  onStanding: () => void
+  /** What was open when the page was loaded again. */
+  before: Opened | null
+  thrown: readonly Named[]
+  onBack: (idea: Named) => void
+  /** « Annuler », on what is said of a step. */
+  undo: (token: string) => ToastAction
+}
+/** What each idea asks to buy, and the first element each copy was made from. */
+type Known = { needs: Record<number, Needs>; origins: Record<number, number> }
+/** Without an answer, asked again after so long (ms). */
+const AGAIN_MS = 5000
 
 export default function TwoIdeas(props: Props) {
-  const { map, controller, land, landOf, elements, growth, sun, walking, half, onHalf, other, onOther, onStart, starting, onStanding, growing, acts } = props
+  const { map, controller, land, landOf, elements, growth, sun, walking, half, onHalf, other, onOther, onStart, starting, onStanding, growing, acts, before, thrown, onBack, undo } = props
   const pane = useRef<HTMLDivElement>(null)
   /** The half one works in: the page's own picture. */
   const hold = useRef<HTMLElement | null>(null)
@@ -73,8 +95,8 @@ export default function TwoIdeas(props: Props) {
     const frame = requestAnimationFrame(() => requestAnimationFrame(() => own.land()))
     if (!sky.current) {
       sky.current = acts.keepSky()
-      growth.set(YEARS.find((year) => year === growth.target) ?? FIRST_YEAR)
-      acts.noon('summer')
+      growth.set(before?.year ?? YEARS.find((year) => year === growth.target) ?? FIRST_YEAR)
+      acts.noon(before ? before.day : 'summer')
     }
     return () => { cancelAnimationFrame(frame); own.dispose(); setEye(null) }
   }, [controller]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -83,7 +105,27 @@ export default function TwoIdeas(props: Props) {
   const day: Day | null = sun.mode === 'instant' && (sun.date === 'summer' || sun.date === 'winter') ? sun.date : null
   const looking: From = walking ? 'stand' : from === 'stand' ? 'aslant' : from
 
+  // Turned by hand, « D'en haut » is no longer from above.
+  const turned = useRef(false)
+  useEffect(() => {
+    const root = page.current?.closest<HTMLElement>('[data-relief-page]')
+    if (!eye || !root) return
+    const moves = () => { turned.current = true }
+    root.addEventListener('pointerdown', moves, true)
+    root.addEventListener('wheel', moves, { capture: true, passive: true })
+    const leave = onImage(() => {
+      const above = turned.current ? eye.isAbove() : null
+      if (above != null) setFrom(above ? 'above' : 'aslant')
+    })
+    return () => {
+      leave()
+      root.removeEventListener('pointerdown', moves, true)
+      root.removeEventListener('wheel', moves, true)
+    }
+  }, [eye])
+
   function look(way: From) {
+    turned.current = false
     if (walking && way !== 'stand') controller.current?.stopWalk()
     setFrom(way)
     if (way === 'stand' && stand) eye?.stand(stand)
@@ -97,11 +139,15 @@ export default function TwoIdeas(props: Props) {
     sky.current = null
     // One looked at the plan, and still does if someone keeps another one.
     if (worked?.retained) showVariant(null)
+    keepOpened(map.id, null)
     onHalf(null)
-  }, [walking, controller, onHalf, worked?.retained])
+  }, [walking, controller, onHalf, map.id, worked?.retained])
   // The other idea is gone (thrown away, here or by someone else): one is left, and has the whole picture.
   const alone = !beyond && !starting
   useEffect(() => { if (alone) close() }, [alone, close])
+  // Kept for a reload once both stand: what could not be shown is not tried again and again.
+  const [lying, seenAt] = [beyond?.id ?? null, YEARS.find((year) => year === growth.target) ?? null]
+  useEffect(() => { if (standing && lying != null) keepOpened(map.id, { half, other: lying, year: seenAt, day }) }, [standing, map.id, half, lying, seenAt, day])
 
   // ---- What each gives, counted on the land.
   const pairs = useMemo(() => {
@@ -117,22 +163,39 @@ export default function TwoIdeas(props: Props) {
   const year = YEARS.find((one) => one === growth.target) ?? FIRST_YEAR
   const own = useFigures(worked?.id ?? null, controller.current, standing, here, outlines(half), year)
   const others = useFigures(beyond?.id ?? null, beside, standing, beyond ? there : null, outlines(across(half)), year)
-  const [needs, setNeeds] = useState<Record<number, Needs>>({})
+  const [known, setKnown] = useState<Known | null>(null)
+  const needs = known?.needs ?? {}
   useEffect(() => {
+    let timer = 0
     let over = false
-    const timer = window.setTimeout(async () => {
+    const ask = async () => {
       await land.keeper.current?.settled()
-      const { needs: found } = await api<{ needs: Record<number, Needs> }>(`/maps/${map.id}/ideas`).catch(() => ({ needs: null }))
-      if (!over && found) setNeeds(found)
-    }, 400)
+      const found = await api<Known>(`/maps/${map.id}/ideas`).catch(() => null)
+      if (over) return
+      if (found) setKnown(found)
+      else timer = window.setTimeout(() => void ask(), AGAIN_MS)
+    }
+    timer = window.setTimeout(() => void ask(), known ? 400 : 0)
     return () => { over = true; window.clearTimeout(timer) }
-  }, [map.id, land, elements, variants])
+  }, [map.id, land, elements, variants]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // ---- What differs, drawn on the land and said in words.
   const [clear, setClear] = useState(false)
   const main = controller.current
   const nameOf = useMemo(() => namesOn(map.id, growing), [map.id, growing])
-  const { differ, sides, count } = useDiffer(elements, half === 'first' ? [worked, beyond] : [beyond, worked])
+  const origins = known?.origins
+  /** The first element this one was copied from: here a moment ago, or as the map knows it. */
+  const rootOf = useCallback((id: number) => {
+    let first = id
+    // Copies of copies: never so many, and never round in circles.
+    for (let steps = 0; steps < 20; steps++) {
+      const from = origins?.[first] ?? land.keeper.current?.twinOf(first)
+      if (from == null || from === first) break
+      first = from
+    }
+    return first
+  }, [origins, land])
+  const { differ, sides, count } = useDiffer(elements, rootOf, half === 'first' ? [worked, beyond] : [beyond, worked])
   const [mine, its] = [sides[half], sides[across(half)]]
   useMarks(main, beside, standing, mine, clear)
   useMarks(beside, main, standing, its, clear)
@@ -143,6 +206,8 @@ export default function TwoIdeas(props: Props) {
     const keeper = land.keeper.current
     const features = ids.flatMap((id) => byId.get(id) ?? [])
     if (!keeper || !into || !features.length) return
+    // Which things are the same in both is not known yet: nothing is guessed.
+    if (!origins) return void toast(t('relief_ideas.offline'), { tone: 'error' })
     const { changes } = carried(features, into.id, differ, () => keeper.fresh())
     if (!changes.length) return void toast(t('relief_ideas.across.already', { name: into.name }))
     const what = said(features.filter(({ properties: p }) => p.variant_id != null), nameOf)
@@ -165,36 +230,32 @@ export default function TwoIdeas(props: Props) {
     showVariant(beyond.id)
     onHalf(across(half))
   }
-  const change = async (path: string, method: 'PATCH' | 'DELETE', body?: object) => {
+  /** One step to an idea itself, and what to say of it. */
+  async function act(step: Exclude<IdeaStep, { is: 'begun' }>, says?: string, tone?: 'success') {
     try {
-      const answer = await api<Answer>(`/maps/${map.id}/variants/${path}`, { method, ...(body ? { body } : {}) })
-      setVariants(answer.variants)
-      return answer
+      const token = await land.keeper.current?.act(step)
+      if (token && says) toast(says, { tone, action: undo(token) })
     } catch (error) {
-      toast((error as Error).message || t('relief_ideas.failed'), { tone: 'error' })
-      return null
+      toast(failedSaid(error), { tone: 'error' })
     }
   }
-  async function keep(idea: MapVariant, back = false) {
-    const before = variants.find((one) => one.retained)
-    if (!(await change(String(idea.id), 'PATCH', { variant: { retained: true } }))) return
-    if (back || !before) return void toast(t('relief_ideas.keep.undone', { name: idea.name }))
-    toast(t('relief_ideas.keep.done', { name: idea.name, other: before.name }), { tone: 'success', action: { label: t('relief_ideas.undo'), roomy: true, run: () => void keep(before, true) } })
+  const keep = (idea: MapVariant) => {
+    const was = variants.find((one) => one.retained)
+    return act({ is: 'kept', id: idea.id, was: was?.id ?? null }, was && t('relief_ideas.keep.done', { name: idea.name, other: was.name }), 'success')
   }
+  const rename = (idea: MapVariant, name: string) => act({ is: 'named', id: idea.id, name, was: idea.name })
   async function throwAway(idea: MapVariant) {
-    const sure = await confirmAction({ title: t('relief_ideas.half.throw_title', { name: idea.name }), body: t('relief_ideas.half.throw_body'), confirmLabel: t('relief_ideas.half.throw'), tone: 'danger' })
-    if (!sure) return
-    if (idea.id === worked?.id && beyond) drawThere()
-    const answer = await change(String(idea.id), 'DELETE')
-    if (answer?.trashed?.length) land.learnt([], answer.trashed)
+    const sure = await confirmAction({ title: t('relief_ideas.half.throw_title', { name: idea.name }), body: t('relief_ideas.half.throw_body'), confirmLabel: t('relief_ideas.half.throw'), tone: 'danger', roomy: true })
+    if (sure) await act({ is: 'thrown', id: idea.id }, t('relief_ideas.thrown.done', { name: idea.name }))
   }
 
   const away = variants.filter((idea) => idea.id !== worked?.id && idea.id !== beyond?.id)
   const name = (idea: MapVariant | null, side: Half, words: Side) => idea && (
     <HalfName
       half={side} idea={idea} away={away} worked={idea.id === worked?.id} full={variants.length >= MOST}
-      onWork={drawThere} onKeep={() => void keep(idea)} onRename={(value) => void change(String(idea.id), 'PATCH', { variant: { name: value } })}
-      onTake={(id) => (idea.id === worked?.id ? showVariant(id) : onOther(id))} onAnother={onStart} onThrow={() => void throwAway(idea)}
+      onWork={drawThere} onKeep={() => void keep(idea)} onRename={(value) => void rename(idea, value)}
+      onTake={(id) => (idea.id === worked?.id ? showVariant(id) : onOther(id))} onAnother={() => onStart(idea.id)} onThrow={() => void throwAway(idea)}
+      thrown={thrown} onBack={onBack}
     >{clear && count > 0 && <Slip side={words} nameOf={nameOf} />}</HalfName>
   )
   const inOrder = <T,>(mine: T, its: T) => (half === 'first' ? [mine, its] : [its, mine]) as readonly [T, T]
@@ -234,7 +295,7 @@ export default function TwoIdeas(props: Props) {
       {clear && standing && <Labels controller={beside} pane={pane} side={its} nameOf={nameOf} />}
       {name(worked, half, mine)}
       {name(beyond, across(half), its)}
-      {standing && beyond && (count > 0
+      {standing && beyond && known && (count > 0
         ? (
           <Button variant="ghost" aria-pressed={clear} onClick={() => setClear(!clear)} className="idea-differ min-h-[44px] rounded-none! px-4! font-hand text-xl! font-bold! text-prune-900! hover:bg-paper!">
             <span className={clear ? 'field-underline' : ''}>{t('relief_ideas.differ.button')}</span><span className="tabular-nums text-loam-600">{count}</span>

@@ -19,6 +19,9 @@ export function standOf(features: readonly OverlayFeature[]): Stand | null {
 
 const middle = (spots: readonly XY[]): XY => ({ x: spots.reduce((sum, p) => sum + p.x, 0) / spots.length, y: spots.reduce((sum, p) => sum + p.y, 0) / spots.length })
 
+/** Past this slant (degrees from straight down), one no longer looks from above. */
+const ABOVE_DEG = 12
+
 export class IdeasEye {
   private readonly look: Look
   private readonly controller: () => ReliefController | null
@@ -51,6 +54,12 @@ export class IdeasEye {
     // Outside its walls, two steps into the garden.
     const step = from === 'house' ? Math.max(...ring.map((p) => ((p.x - at.x) * (garden.x - at.x) + (p.y - at.y) * (garden.y - at.y)) / away)) + 2 : 0
     view.standAt({ x: at.x + ((garden.x - at.x) / away) * step, y: at.y + ((garden.y - at.y) / away) * step }, garden)
+  }
+
+  /** Whether one looks straight down now; null on foot. */
+  isAbove(): boolean | null {
+    const view = this.controller()?.sharedView()
+    return view ? view.pitch < ABOVE_DEG : null
   }
 
   private outline(): XY[] | null {

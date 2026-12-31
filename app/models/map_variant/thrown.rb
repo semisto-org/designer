@@ -11,6 +11,8 @@ module MapVariant::Thrown
   included do
     default_scope { where(deleted_at: nil) }
     scope :thrown, -> { unscope(where: :deleted_at).where.not(deleted_at: nil) }
+    # Those that can be taken back from the menu of the ideas, the last first.
+    scope :offered, -> { thrown.where(taken_back: false, deleted_at: KEEP_FOR.ago..).reorder(deleted_at: :desc) }
   end
 
   class_methods do
@@ -20,8 +22,9 @@ module MapVariant::Thrown
 
   def thrown? = deleted_at.present?
 
-  # The ids of the elements that went with it.
-  def throw!(by: nil)
+  # The ids of the elements that went with it. `taken_back`: never wanted, its
+  # beginning was undone: it is not offered again.
+  def throw!(by: nil, taken_back: false)
     transaction do
       own = features.order(:id).to_a
       # To the microsecond, as the database keeps it: read back, it is the same moment.
@@ -29,7 +32,7 @@ module MapVariant::Thrown
       TiedTasks.withdraw_all!(own, by:)
       own.each { |feature| feature.trash!(by:, at:) }
       kept = retained?
-      update!(deleted_at: at, retained: false)
+      update!(deleted_at: at, retained: false, taken_back:)
       retain_another if kept
       own.map(&:id)
     end
@@ -40,7 +43,7 @@ module MapVariant::Thrown
   def bring_back!(by: nil, retained: false)
     transaction do
       own = MapFeature.trashed.where(variant_id: id, deleted_at:).order(:id).to_a
-      update!(deleted_at: nil)
+      update!(deleted_at: nil, taken_back: false)
       own.each { |feature| feature.restore!(by:) }
       TiedTasks.bring_all_back!(own)
       retain! if retained || map.variants.retained.none?

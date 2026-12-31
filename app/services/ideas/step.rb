@@ -55,10 +55,10 @@ module Ideas
         idea = there(act["id"])
         refuse(:others_drew) if act["own"] && (idea.retained? || touched_by_others?(idea))
         retained = idea.retained?
-        removed = idea.throw!(by: user)
+        removed = idea.throw!(by: user, taken_back: act["own"].present?)
         # What there was before the first idea has no name again, unless something is in it now.
         plan = map.variants.find_by(id: act["plan"]) if act["plan"]
-        plan.throw!(by: user) if plan && map.variants.count == 1 && plan.features.none?
+        plan.throw!(by: user, taken_back: true) if plan && map.variants.count == 1 && plan.features.none?
         done(idea, removed:, plan: plan&.id, retained:)
       end
 
