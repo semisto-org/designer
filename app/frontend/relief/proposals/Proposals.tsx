@@ -113,6 +113,8 @@ export default function Proposals({ ref, hand, keeper, controller, proposals, na
 
   const shown = useMemo(() => proposals.filter((one) => !held.includes(one.properties.id)), [proposals, held])
   const named = shown.length <= NAMED
+  // The ring of something else has its own buttons there.
+  const aside = quiet || (held.length > 0 && shown.length === proposals.length)
   const [far, setFar] = useState(false)
   useEffect(() => {
     const node = svg.current
@@ -155,7 +157,7 @@ export default function Proposals({ ref, hand, keeper, controller, proposals, na
   return (
     <>
       <svg ref={svg} className={clsx('stroke-keeps proposal-marks z-[14]', quiet && 'opacity-40')} aria-hidden><path className="proposal-paper" /><path className="proposal-pencil" /><path data-sketch="" className="proposal-paper" /><path data-sketch="" className="proposal-lead" /></svg>
-      <div className={clsx('stroke-keeps pointer-events-none absolute inset-0 z-[16] overflow-hidden', quiet && 'opacity-0 [&_button]:pointer-events-none!')}>
+      <div className={clsx('stroke-keeps pointer-events-none absolute inset-0 z-[16] overflow-hidden', aside && 'opacity-0 [&_button]:pointer-events-none!')}>
         {shown.map((feature) => {
           const { id } = feature.properties
           const name = nameOf(feature)

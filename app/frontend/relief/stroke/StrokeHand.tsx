@@ -84,6 +84,8 @@ type Props = {
   onPlanted: () => void
   /** Something is taken in hand: the page's own cards close. */
   onHeld: () => void
+  /** The element in hand, alone and known to the map; null: none. */
+  onHolds?: (id: number | null) => void
   /** Another empty hand works on the land for now (relief/start: the outline, the first marks), with its own page: the inks are put away. */
   guest?: (lent: GuestHand) => ReactNode
 }
@@ -161,7 +163,7 @@ function send(work: Work, about: Pick<Made, 'note' | 'ink'>, keeper: Keeper, pro
   return step.changes.map((change) => change.id)
 }
 
-function HandParts({ ref, hand, keeper, root, mapId, controller, surface, touch, active, elements, growing, growth, today, selectedId, land, onTake, onMore, onSheet, onHeld, guest }: Props & { hand: StrokeHand; keeper: Keeper; root: HTMLElement | null }) {
+function HandParts({ ref, hand, keeper, root, mapId, controller, surface, touch, active, elements, growing, growth, today, selectedId, land, onTake, onMore, onSheet, onHeld, onHolds, guest }: Props & { hand: StrokeHand; keeper: Keeper; root: HTMLElement | null }) {
   const state = useSyncExternalStore(hand.subscribe, hand.get)
   const kept = useSyncExternalStore(keeper.subscribe, keeper.get)
   const { ink, drawing, note, closes, made, budding } = state
@@ -217,6 +219,9 @@ function HandParts({ ref, hand, keeper, root, mapId, controller, surface, touch,
   const [moving, setMoving] = useState(false)
   const [circles, setCircles] = useState(false)
   const [held, setHeld] = useState<readonly number[]>([])
+  const heldId = held.length === 1 ? keeper.idOf(held[0]) : null
+  useEffect(() => { onHolds?.(heldId != null && heldId > 0 ? heldId : null) }, [heldId]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => onHolds?.(null), []) // eslint-disable-line react-hooks/exhaustive-deps
   const letGo = () => { hand.letGo(); hand.show(null); repair.current?.letGo() }
   const steps = useMemo(() => tellSteps({ keeper, say: setSaid, seen: ({ changes, outline }) => hand.trail([...(changes ?? []).flatMap((change) => outlinesOf(change, hand)), ...(outline ? [outline.from, outline.to].flatMap(({ boundary }) => (boundary ? linesOf(boundary, (p) => toGrid(hand.land.meta, p)) : [])) : [])]), failed }), [keeper, hand])
   const step = useRef<(direction: 'undo' | 'redo') => void>(() => {})

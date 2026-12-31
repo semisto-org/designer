@@ -82,7 +82,7 @@ import { localeTag } from '@/lib/locale'
 import { modeForStage, type DesignMode } from '@/map/time/mode'
 import type { StudioHandle, StudioRequest } from '@/relief/elements/ElementStudio'
 import { surfaceToOpen } from '@/relief/elements/surfaces'
-import { isLooking, lookAtPoint } from '@/collab/presence/look'
+import { isLooking, lookAtPoint, useLooking } from '@/collab/presence/look'
 import { peopleOf, usePresence } from '@/collab/presence/presence'
 import { useLiveFeatures } from '@/map/drawing/liveFeatures'
 import { canBePlanned } from '@/map/scenario'
@@ -436,6 +436,10 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
   // The hand that draws on the land (relief/stroke), for those who may and asked for it in this browser.
   const [handAsked] = useState(() => handChosen({ strokeHand, canEdit }))
   const hand = useRef<StrokeHandHandle | null>(null)
+  /** What it holds, when it is one element: the others see it ringed. */
+  const [inHandId, setInHandId] = useState<number | null>(null)
+  // « Regarde ici » waits for a click: the land is shown, nothing is taken.
+  const pointing = useLooking()
   // With that hand, one history for all that is done in 3D: as long as the work, kept in this browser.
   const [journal] = useState(() => (handAsked ? new UndoHistory({ limit: Infinity }) : undefined))
   // « Ce samedi »: the field notebook, laid where the panel stands (relief/fieldDay).
@@ -2023,7 +2027,7 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
           <Contained part="stroke_hand" card="bottom-3 left-(--scene-left)"><Suspense fallback={null}>
             <StrokeHand
               key={landed} ref={hand} mapId={map.id} controller={controller} surface={container} touch={touch}
-              active={handOn && handFree && !bookShown} project={drawnMode === 'project'} elements={elements} growing={growingPlants} growth={growth} today={Math.round(plantToday)}
+              active={handOn && handFree && !bookShown && !pointing} project={drawnMode === 'project'} elements={elements} growing={growingPlants} growth={growth} today={Math.round(plantToday)}
               selectedId={studioRequest?.step === 'sheet' ? studioRequest.id : null}
               onTake={(ink) => {
                 askStudio(null)
@@ -2035,7 +2039,7 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
                 if (ink && drawnMode !== 'project') { setDrawMode('project'); chooseSceneView('project') }
               }}
               onMore={openAdd} onSheet={(id) => askStudio({ step: 'sheet', id })} onPlanted={reloadPlants}
-              land={land!} onHeld={() => { setPlantInfo(null); setProbe(null); setRoofPick(null) }}
+              land={land!} onHolds={setInHandId} onHeld={() => { setPlantInfo(null); setProbe(null); setRoofPick(null) }}
               guest={startKit && startMode ? (lent) => <Suspense fallback={null}><StartGuest kit={startKit} lent={lent} controller={controller} /></Suspense> : undefined}
             />
           </Suspense></Contained>
@@ -2089,7 +2093,8 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
       {ready && !twoIdeas && (
         <ReliefPresence
           mapId={map.id} controller={controller} scene={container} version={namesVersion} hidden={presenting}
-          selectedId={studioRequest?.step === 'sheet' ? studioRequest.id : null} nameOf={(id) => nameOf(id)?.text ?? null}
+          selectedId={studioRequest?.step === 'sheet' ? studioRequest.id : inHandId} nameOf={(id) => nameOf(id)?.text ?? null}
+          together={handAsked ? { moment: { year: Math.round(growth.target), season: season.season }, goTo: (moment) => { growth.set(moment.year); if (moment.season !== season.season) season.setSeason(moment.season) } } : null}
           className="absolute left-2 top-26 z-20 rounded-full bg-paper px-2 py-1 shadow-md ring-1 ring-loam-200 empty:hidden sm:left-(--scene-left) sm:top-(--people-top)"
         />
       )}

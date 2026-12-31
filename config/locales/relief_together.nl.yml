@@ -1,0 +1,6 @@
+nl:
+  # Working together in 3D with the hand that draws.
+  relief_together:
+    follows:
+      one: "%{names} volgt je beeld"
+      other: "%{names} volgen je beeld"
