@@ -25,6 +25,8 @@ export type FieldWork = {
   lines?: Array<{ id: number; label: string }>
   state: WorkState
   season?: string
+  /** What one digs for it though its kind does not say so: a buried tank, a floor to level (m³). */
+  digs?: { how: 'buried' | 'levelled'; m3?: number }
   waits?: { reason: 'season' | 'phase' | 'outside' | 'digging'; season?: string; month?: string; on?: string; work?: string; count?: number }
   nowIds?: number[]
 }

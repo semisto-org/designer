@@ -8,6 +8,8 @@ module FieldDay
   class Board
     # Planting this near a trench still to dig is planting twice (m).
     DIGGING_REACH_M = 4
+    # A way waits for the trench it crosses, not for the one it runs beside.
+    CROSSED_M = 0.5
     DUG = Doubts::DUG
     DONE_TASKS_FOR = 14.days
     MOST_TASKS = 60
@@ -70,7 +72,7 @@ module FieldDay
             key: "#{phase&.fetch(:id) || 0}-#{group[:key]}", phaseId: phase&.fetch(:id), kind: group[:kind], layer: group[:layer],
             label: title(group), count: group[:count], done: group[:count] - todo.size, featureIds: group[:featureIds], todoIds: todo,
             hours: group[:hours], machine: group[:machine] || nil, stakeIds: todo & stakeable_ids, lines: lines_of(group, todo & stakeable_ids),
-            species: (group[:label] if group[:kind] == "plant"), **state(group, phase, todo)
+            digs: group[:digs], species: (group[:label] if group[:kind] == "plant"), **state(group, phase, todo)
           }.compact
         end.sort_by.with_index { |work, i| [ day_of(work), i ] }
       end
@@ -104,7 +106,7 @@ module FieldDay
         months = Implementation::WorkEstimate.months(group[:season])
         starts = phase && Date.iso8601(phase[:startsOn])
         opens = opening(months, [ starts, @saturday ].compact.max)
-        blocked = %w[water access].include?(group[:layer]) ? [] : todo & beside_digging.keys
+        blocked = group[:layer] == "water" || group[:digs] ? [] : todo & beside_digging.keys
         if opens > @saturday
           reason = starts && starts > @saturday && months.include?(@saturday.month) ? "phase" : "season"
           ends = phase && Date.iso8601(phase[:endsOn])
@@ -129,18 +131,21 @@ module FieldDay
           sql = <<~SQL.squish
             SELECT DISTINCT ON (near.id) near.id, dug.id AS dug_id
             FROM map_features near JOIN map_features dug ON dug.map_id = near.map_id AND dug.id <> near.id
-            WHERE near.map_id = :map AND dug.id IN (:dug) AND near.layer IN ('structures', 'plants', 'animals')
-              AND ST_DWithin(near.geometry::geography, dug.geometry::geography, :reach)
+            WHERE near.map_id = :map AND dug.id IN (:dug) AND near.layer IN ('access', 'structures', 'plants', 'animals')
+              AND ST_DWithin(near.geometry::geography, dug.geometry::geography, CASE near.layer WHEN 'access' THEN :crossed ELSE :reach END)
             ORDER BY near.id, ST_Distance(near.geometry::geography, dug.geometry::geography)
           SQL
-          dug = plan_groups.select { DUG.include?(_1[:kind]) }.flat_map { _1[:featureIds] } - done_ids
+          dug = plan_groups.select { dug?(_1) }.flat_map { _1[:featureIds] } - done_ids
           if dug.empty? then {}
           else
             names = MapFeature.labels_for(@map.features.where(id: dug).to_a)
-            MapFeature.connection.select_rows(MapFeature.sanitize_sql([ sql, { map: @map.id, dug:, reach: DIGGING_REACH_M } ])).to_h { |id, by| [ id, names[by] ] }
+            MapFeature.connection.select_rows(MapFeature.sanitize_sql([ sql, { map: @map.id, dug:, reach: DIGGING_REACH_M, crossed: CROSSED_M } ])).to_h { |id, by| [ id, names[by] ] }
           end
         end
       end
+
+      # A trench by its kind, a buried tank or a floor to level by what the plan found.
+      def dug?(work) = DUG.include?(work[:kind]) || work[:digs].present?
 
       def plan_groups = plan[:phases].flat_map { _1[:groups] } + plan[:unassigned][:groups]
 
@@ -161,7 +166,7 @@ module FieldDay
         other = open.find { ![ dig, in_season ].include?(_1) && %w[water access structures].include?(_1[:layer]) }
         [
           dig && step(dig[:state] == "now" ? "dig" : "stake", dig),
-          in_season && step(in_season[:season] == "dry" ? "build" : "plant", in_season),
+          in_season && step(in_season[:season] == "dry" ? "dig" : "plant", in_season),
           other && step("build", other)
         ].compact.first(MOST_FIRST)
       end

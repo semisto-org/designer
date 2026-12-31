@@ -36,6 +36,10 @@ module Implementation
       Estimate.new(hours: (count.to_i * entry["hours"].to_f).round(2), machine: false, season: entry["season"], per: "each", quantity: count.to_i)
     end
 
+    # The same work, for something its kind does not say is dug: a buried tank,
+    # a floor levelled into the slope. It waits for dry earth like a pond.
+    def dug(estimate) = estimate.season == "any" ? estimate.with(season: "dry") : estimate
+
     # Months (1-12) of a season; every month for « any ».
     def months(season) = config["seasons"].fetch(season.to_s) { (1..12).to_a }
   end

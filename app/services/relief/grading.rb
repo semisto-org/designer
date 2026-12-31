@@ -39,6 +39,17 @@ module Relief
       design && grade(design)
     end
 
+    # The earth a floor asks for on this ground (m³ to dig, side slopes
+    # included): any outline levelled at the middle of what it covers, as the
+    # 3D stroke says it while a shelter is drawn. nil without an outline or a relief.
+    def floor(feature)
+      return nil unless feature.geometry.respond_to?(:exterior_ring)
+
+      load_grid
+      design = design_for("graded_terrace", {}, feature.geometry)
+      design && grade(design)&.fetch("cut_m3")
+    end
+
     private
       def design_for(kind, props, geometry)
         ratio = { cut: talus_ratio(props, "cut_slope_pct"), fill: talus_ratio(props, "fill_slope_pct") }

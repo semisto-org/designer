@@ -12,6 +12,10 @@
 # to the tank against its wall ends at the tank, or at nothing yet, not at the
 # roof it came from. A blank value says « connected to nothing ».
 #
+# A spillway is a point: it leaves the pond whose edge it is set on, and that
+# pond is its `from_id`. Set on a pond still to dig, it is still to dig too,
+# unless the save says otherwise.
+#
 # WaterLinks::Report turns a link into the drop between its ends (a tank's
 # height above ground plus the slope), hence the pressure at the outlet.
 module MapFeature::WaterLinks
@@ -31,6 +35,7 @@ module MapFeature::WaterLinks
     attribute :keep_links, :boolean, default: false
 
     before_validation :snap_water_link_ends
+    before_validation :tie_spillway, if: -> { kind == "spillway" }
     validate :water_link_ends_on_map
   end
 
@@ -91,6 +96,25 @@ module MapFeature::WaterLinks
           found ? properties[key] = found : properties.delete(key)
         end
       end
+    end
+
+    def tie_spillway
+      return unless map && geometry.respond_to?(:x) && (new_record? || will_save_change_to_geometry?) && !keep_links
+      self.properties = (properties || {}).to_h.deep_stringify_keys
+      before = new_record? ? {} : (attribute_in_database(:properties) || {})
+      return if properties["from_id"].present? && before["from_id"] != properties["from_id"]
+
+      pond = pond_at(geometry)
+      pond ? properties["from_id"] = pond.id : properties.delete("from_id")
+      properties["planned"] = true if new_record? && !properties.key?("planned") && !properties.key?("built_on") && pond&.planned?
+    end
+
+    # The pond whose edge is nearest a point, within a spillway's reach.
+    def pond_at(point)
+      here = self.class.sanitize_sql_array([ "ST_SetSRID(ST_MakePoint(?, ?), 4326)::geography", point.x, point.y ])
+      map.features.where(kind: Relief::OverflowPoint::KINDS).where.not(status: "rejected")
+        .where("ST_GeometryType(map_features.geometry) = 'ST_Polygon' AND ST_DWithin(ST_Boundary(map_features.geometry)::geography, #{here}, ?)", Relief::OverflowPoint::SNAP_M)
+        .order(Arel.sql("ST_Distance(ST_Boundary(map_features.geometry)::geography, #{here})")).first
     end
 
     # What the line leaves, for where it goes; for where it leaves, what it was said to reach.
