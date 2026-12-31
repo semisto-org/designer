@@ -16,11 +16,13 @@ const PAUSE_MS = 160
 const ROLES = new Set(['tree', 'nitrogen', 'shrub', 'herb', 'ground', 'climber'])
 const nameOfRole = (role: NonNullable<Offer['role']>) => (ROLES.has(role) ? t(`relief_guild.roles.${role}`) : t(`relief_guild.search.asked.${role}`))
 
-export function InkSearch({ mapId, words, focus, glyph, onWords, onTake }: {
+export function InkSearch({ mapId, words, focus, plain, glyph, onWords, onTake }: {
   mapId: number
   words: string
   /** The keyboard goes there at once (never on a tablet: its own would cover the land). */
   focus: boolean
+  /** On a card that is there already, not a page of its own. */
+  plain?: boolean
   glyph: (item: MetItem) => ReactNode
   onWords: (words: string) => void
   onTake: (item: MetItem) => void
@@ -70,17 +72,17 @@ export function InkSearch({ mapId, words, focus, glyph, onWords, onTake }: {
     }
   }
   return (
-    <div onKeyDown={onKey} className={clsx('pointer-events-auto w-88 max-w-[calc(100vw-var(--scene-left)-0.75rem)]', asked && 'field-page relative rounded-2xl p-2 shadow-[0_6px_20px_rgb(26_26_26/0.2)] ring-1 ring-loam-200')}>
+    <div onKeyDown={onKey} className={clsx('pointer-events-auto', !plain && 'w-88 max-w-[calc(100vw-var(--scene-left)-0.75rem)]', asked && !plain && 'field-page relative rounded-2xl p-2 shadow-[0_6px_20px_rgb(26_26_26/0.2)] ring-1 ring-loam-200')}>
       <div className="relative">
         <Search className="pointer-events-none absolute left-3.5 top-1/2 size-5 -translate-y-1/2 text-loam-700" aria-hidden />
         <Input
           ref={field} type="search" value={words} onChange={(event) => { eager.current = null; onWords(event.target.value) }} placeholder={t('relief_guild.search.placeholder')} aria-label={t('relief_guild.search.label')}
           aria-controls={id} autoComplete="off" autoCorrect="off" spellCheck={false} enterKeyHint="go"
-          className="min-h-12 rounded-full! bg-paper! pl-11! text-base! shadow-[0_3px_10px_rgb(26_26_26/0.16)]"
+          className={clsx('min-h-12 rounded-full! bg-paper! pl-11! text-base!', !plain && 'shadow-[0_3px_10px_rgb(26_26_26/0.16)]')}
         />
       </div>
       {asked && (
-        <div id={id} className="mt-1.5 h-68 max-h-[45vh] overflow-y-auto overscroll-contain" aria-live="polite">
+        <div id={id} className={clsx('mt-1.5 max-h-[45vh] touch-pan-y overflow-y-auto overscroll-contain', plain ? 'h-52' : 'h-68')} aria-live="polite">
           {state.found?.role && <p className="px-1.5 font-serif text-lg font-semibold leading-tight text-loam-900">{t('relief_guild.search.role', { role: nameOfRole(state.found.role) })}</p>}
           {state.lost ? <p className="px-1.5 py-2 text-sm text-loam-800">{t('relief_guild.search.lost')}</p>
             : state.found && !offers.length ? <p className="px-1.5 py-2 text-sm text-loam-800">{t('relief_guild.search.none')}</p> : null}

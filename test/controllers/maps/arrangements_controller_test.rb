@@ -161,6 +161,56 @@ class Maps::ArrangementsControllerTest < ActionDispatch::IntegrationTest
     assert_no_match(/origin_id/, snapshot.to_json)
   end
 
+  test "what grows in a patch is changed whole, and taken back to the very same rows" do
+    patch, was = patch_of([ @apple, 0.5 ], [ plant_species(:strawberry), nil ])
+    before = [ rows(patch), fingerprint(patch) ]
+    lock = patch.reload.lock_version
+    now = [ was.first.merge(density: 0.25), { species_id: plant_species(:comfrey).id, variety_id: nil, density: 0.475 } ]
+    arrange [ save(patch).merge(items: now, items_were: was) ]
+    assert_response :success
+    assert_equal [ [ @apple.id, 0.25 ], [ plant_species(:comfrey).id, 0.475 ] ], patch.patch_items.reload.map { [ _1.species_id, _1.density.to_f ] }
+    assert_equal rows(patch).first.first, before.first.first.first, "the line that stays keeps its row"
+    told = response.parsed_body["features"].sole["properties"]
+    assert_equal lock + 1, told["lockVersion"], "whoever has the patch open is told that it changed"
+    assert_equal %w[species_id variety_id strata density count position], told["items"].first.keys
+
+    arrange [ save(patch).merge(items: was, items_were: told["items"]) ], token: "undo"
+    assert_response :success
+    assert_equal before.first.map { _1.drop(1) }, rows(patch).map { _1.drop(1) }
+    assert_equal before.last, fingerprint(patch)
+  end
+
+  test "someone changed the same patch on its sheet: nothing is saved, the person is asked" do
+    patch, was = patch_of([ @apple, 0.5 ])
+    asked = save(patch).merge(items: [ was.first.merge(density: 1) ], items_were: was)
+    patch.patch_items.first.update!(density: 0.7)
+    arrange [ asked ]
+    assert_response :conflict
+    conflict = response.parsed_body["conflicts"].sole
+    assert_equal [ "changed", 0.7 ], [ conflict["reason"], conflict.dig("feature", "properties", "items", 0, "density") ]
+    assert_equal 0.7, patch.patch_items.reload.sole.density.to_f
+
+    # Kept all the same, from what it is now.
+    arrange [ asked.merge(items_were: conflict.dig("feature", "properties", "items")) ], token: "mine"
+    assert_response :success
+    assert_equal 1, patch.patch_items.reload.sole.density.to_i
+  end
+
+  test "a line that cannot grow there refuses the whole gesture" do
+    patch, was = patch_of([ @apple, 0.5 ])
+    arrange [ save(@tree, name: "Le pommier"), save(patch).merge(items: [ { species_id: @apple.id, density: 0 } ], items_were: was) ]
+    assert_response :unprocessable_entity
+    assert_equal 0.5, patch.patch_items.reload.sole.density.to_f
+    assert_nil @tree.reload.name
+  end
+
+  test "a copy changed before it was sent has its own composition, not the first one's" do
+    patch, was = patch_of([ @apple, 0.5 ])
+    arrange [ { op: "create", key: "a", copy_of: patch.id, items: [ was.first.merge(density: 0.9) ], feature: { layer: "plants", kind: "patch", geometry: ring(4.9065, 50.4405) } } ]
+    assert_response :success
+    assert_equal [ 0.9 ], MapFeature.find(response.parsed_body.dig("keys", "a")).patch_items.map { _1.density.to_f }
+  end
+
   test "a pond copied with its ditch: the copy of the ditch leaves the copy of the pond" do
     arrange [
       { op: "create", key: "-1", feature: { layer: "water", kind: "pond", geometry: ring(4.9150, 50.4400), properties: { depth_m: 1.2 } } },
@@ -264,6 +314,23 @@ class Maps::ArrangementsControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.parsed_body["message"], Arrangement::LIMIT.to_s
   end
 
+  test "the species of a hedge are chosen, copied and given back like those of a patch" do
+    hedge = @map.features.create!(layer: "structures", kind: "hedge", geometry: line([ 4.9050, 50.4401 ], [ 4.9056, 50.4401 ]), properties: { "rows" => 2, "spacing_m" => 1 })
+    species = [ @apple, plant_species(:alder) ].map { |one| { species_id: one.id, variety_id: nil, strata: nil, density: nil, count: nil } }
+    chosen = species.each_with_index.map { |one, i| one.merge(position: i + 1) }
+    arrange [ { op: "save", id: hedge.id, lock_version: hedge.lock_version, feature: {}, items: chosen, items_were: [] } ], token: "chosen"
+    assert_response :success
+    assert_equal chosen, Arrangement.composition(hedge.reload)
+    assert_equal [ @apple.id, plant_species(:alder).id ], response.parsed_body["features"].first.dig("properties", "items").map { _1["species_id"] }
+
+    arrange [ { op: "create", key: "-5", copy_of: hedge.id, feature: { layer: "structures", kind: "hedge", geometry: line([ 4.9050, 50.4403 ], [ 4.9056, 50.4403 ]), properties: {} } } ], token: "copied"
+    assert_equal chosen, Arrangement.composition(@map.features.find(response.parsed_body["keys"]["-5"]))
+
+    arrange [ { op: "save", id: hedge.id, lock_version: hedge.reload.lock_version, feature: {}, items: [], items_were: chosen } ], token: "undone"
+    assert_response :success
+    assert_empty hedge.reload.patch_items
+  end
+
   # ---- What an AI proposed, decided on the land
 
   test "a proposal is accepted, taken back and accepted again, its check after the downpour with it" do
@@ -319,6 +386,15 @@ class Maps::ArrangementsControllerTest < ActionDispatch::IntegrationTest
   end
 
   private
+    # A patch, and its composition as the page has it.
+    def patch_of(*lines)
+      patch = @map.features.create!(layer: "plants", kind: "patch", geometry: ring(4.9055, 50.4405))
+      lines.each { |species, density| patch.patch_items.create!(species:, density:) }
+      [ patch, Arrangement.composition(patch.reload) ]
+    end
+
+    def rows(patch) = patch.patch_items.reload.zip(Arrangement.composition(patch)).map { |row, line| [ row.id, *line.values ] }
+
     def proposal(**attributes) = @map.features.create!(status: "draft", source: "ai", rationale: "It keeps the winter water.", **attributes)
 
     def arrange(changes, token: "gesture")

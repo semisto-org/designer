@@ -26,6 +26,8 @@ class PlantingState
       species: quantities.species_index.merge(draft_species).transform_keys(&:to_s).transform_values(&:summary_json),
       varieties: quantities.variety_index.merge(draft_varieties).transform_keys(&:to_s).transform_values(&:summary_json),
       patches: patches_json,
+      # The hedges that say their species.
+      hedges: quantities.hedges.to_h { |hedge| [ hedge.feature.id.to_s, { total: hedge.lines.sum(&:quantity), items: hedge.lines.map { |line| line.item.as_json.merge(quantity: line.quantity) } } ] },
       strata: strata_json,
       list: PlantList.new(quantities).as_json,
       alerts: PlantingAlerts.new(quantities).as_json,

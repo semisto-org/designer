@@ -62,12 +62,14 @@ nl:
         place: "%{who} heeft de plaats of de vorm veranderd."
         name: "%{who} heeft de naam veranderd."
         species: "%{who} heeft een andere soort gekozen."
+        plants: "%{who} heeft veranderd wat er groeit."
         sheet: "%{who} heeft de fiche veranderd."
       by_you:
         gone: "Je hebt het ergens anders weggehaald."
         place: "Je hebt ergens anders de plaats of de vorm veranderd."
         name: "Je hebt ergens anders de naam veranderd."
         species: "Je hebt ergens anders een andere soort gekozen."
+        plants: "Je hebt elders veranderd wat er groeit."
         sheet: "Je hebt ergens anders de fiche veranderd."
       doing: "Je gebaar, %{label}, wacht op je antwoord."
       doing_many: { one: "Je gebaar wacht op je antwoord.", other: "Je %{count} gebaren wachten op je antwoord." }

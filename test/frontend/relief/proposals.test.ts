@@ -14,7 +14,7 @@ function tree(id: number, [lng, lat]: [number, number] = [4.96, 50.31], extra: R
 
 const GROWTH = { speciesId: 7, varietyId: null, name: 'Aulne de Corse', strata: 'canopy', form: 'tree', heightM: 18, spreadM: 7, maturityYears: 25, foliage: 'deciduous', existing: false }
 const growing = (plant: Record<string, unknown>): GrowingPlantsData => ({ plants: [{ ...GROWTH, lng: 4.96, lat: 50.31, ...plant }], patches: [], hedges: [] }) as unknown as GrowingPlantsData
-const NO_KIN = { of: () => undefined, inputs: () => null, lines: () => null, drawnAs: () => undefined }
+const NO_KIN = { of: () => undefined, inputs: () => null, lines: () => null, drawnAs: () => undefined, looks: () => [], composed: () => false }
 
 test('a proposal waits for a person; a network never shows as one', () => {
   assert.equal(isProposal(tree(1)), true)

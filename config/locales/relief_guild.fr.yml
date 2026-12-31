@@ -106,3 +106,33 @@ fr:
       asked:
         mulch: "plante à pailler"
         mellifere: "mellifère"
+    compose:
+      ring: "Composer"
+      close: "Fermer"
+      back: "Revenir à la composition"
+      alone: "%{name}"
+      and_others: { one: "%{name} et une autre", other: "%{name} et %{count} autres" }
+      plants: { one: "un plant", other: "%{shown} plants" }
+      plants_on: "%{plants} sur %{size}"
+      count: "%{plants}, tous les %{distance}"
+      empty: "Rien n'y pousse encore. Choisis une première espèce."
+      hedge_empty: "Dis quelles espèces se suivent le long de la ligne : elles compteront dans ta palette."
+      change: "Mettre une autre espèce à la place de %{name}"
+      fewer: "Moins de plants : %{name}"
+      more: "Plus de plants : %{name}"
+      remove: "Retirer : %{name}"
+      add: "Ajouter une espèce"
+      with: "Avec « %{name} »"
+      instead: "À la place de « %{name} »"
+      rows: { one: "Un seul rang", other: "%{count} rangs" }
+      fewer_rows: "Un rang de moins"
+      more_rows: "Un rang de plus"
+      every: "Un plant tous les %{distance}"
+      closer: "Plus serré"
+      wider: "Plus espacé"
+      did:
+        added: "l'ajout de « %{name} »"
+        removed: "le retrait de « %{name} »"
+        closer: "le resserrement de « %{name} »"
+        wider: "l'écartement de « %{name} »"
+        rows: "les rangs de « %{name} »"

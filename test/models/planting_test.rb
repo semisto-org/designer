@@ -45,6 +45,35 @@ class PlantingTest < ActiveSupport::TestCase
     assert_not bad_exposure.valid?
   end
 
+  test "a hedge that says its species counts them in turn in the palette; the others keep their plain count" do
+    line = ->(lat) { { type: "LineString", coordinates: [ [ 4.9040, lat ], [ 4.9054, lat ] ] } }
+    plain = @map.features.create!(layer: "structures", kind: "hedge", geometry: line.(50.3410), properties: { "rows" => 1, "spacing_m" => 1 })
+    mixed = @map.features.create!(layer: "structures", kind: "hedge", geometry: line.(50.3412), properties: { "rows" => 1, "spacing_m" => 2 })
+    count = HedgePlants.for([ mixed ])[:plants]
+    assert_operator count, :>, 20
+    @map.palette_items.create!(species: plant_species(:alder), role: "hedge")
+    [ :apple, :alder, :comfrey ].each { |key| mixed.patch_items.create!(species: plant_species(key)) }
+
+    assert_equal [ 7, 7, 6 ], HedgePlants.in_turn(20, 3)
+    quantities = PlantedQuantities.for(@map)
+    said = [ :apple, :alder, :comfrey ].map { |key| quantities.planned_for([ plant_species(key).id, nil ]) }
+    assert_equal HedgePlants.in_turn(count, 3), said
+    assert_equal count, quantities.total
+    assert_equal [ @patch.id ], quantities.patches.map { _1.feature.id }, "the patches stay the patches"
+    assert_equal({ hedges: 1, plants: HedgePlants.for([ plain ])[:plants] }, HedgePlants.for([ plain, mixed ]), "never counted twice")
+
+    state = PlantingState.new(@map).as_json
+    assert_equal [ mixed.id.to_s ], state[:hedges].keys
+    assert_equal [ count, said ], [ state[:hedges][mixed.id.to_s][:total], state[:hedges][mixed.id.to_s][:items].map { _1[:quantity] } ]
+    assert_equal said.second, state[:palette].first[:planned]
+    looks = Relief::GrowingPlants.new(@map).as_json[:hedges].to_h { [ _1[:id], _1[:looks].map { |look| look[:speciesId] } ] }
+    assert_equal [ plant_species(:alder).id ], looks[plain.id], "the palette's hedge species"
+    assert_equal [ :apple, :alder, :comfrey ].map { plant_species(_1).id }, looks[mixed.id]
+
+    pond = @map.features.create!(layer: "water", kind: "pond", geometry: square(lng: 4.905, lat: 50.3405, size: 0.0001))
+    assert_not pond.patch_items.new(species: plant_species(:apple)).valid?
+  end
+
   test "a planting date can be known to the day, to the year, or not at all" do
     plant = plant!(plant_species(:apple), planted_on: "2015-01-01")
     plant.update!(properties: plant.properties.merge("planted_on_precision" => "year"))

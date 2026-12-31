@@ -5,7 +5,8 @@
 
 import type { Position } from 'geojson'
 import type { MapFeature } from '@/types'
-import type { GrowingPatchData, GrowingPlantData, GrowingPlantsData, GrowthInputs } from '../growth.ts'
+import type { GrowingHedgeData, GrowingPatchData, GrowingPlantData, GrowingPlantsData, GrowthInputs } from '../growth.ts'
+import { hedgeGrowth } from '../hedges.ts'
 import { same } from '../../map/editor/steps.ts'
 
 export type Kin = {
@@ -15,10 +16,19 @@ export type Kin = {
   inputs: (speciesId: number, varietyId: number | null) => GrowthInputs | null
   /** What grows in a patch just drawn, before the server counts it. */
   lines: (feature: MapFeature) => GrowingPatchData['lines'] | null
+  /** What the plants of a hedge wear in turn: its own species, else the palette's for hedges. */
+  looks: (feature: MapFeature) => GrowthInputs[]
+  /** Its composition was changed on this page: the server's list of growing plants may still have the one before. */
+  composed: (feature: MapFeature) => boolean
   /** The number an element was first drawn with here: it keeps the look it had then. */
   drawnAs: (id: number) => number | undefined
 }
 
+/** The server's list already has this composition: its own figures, measured on the exact area, are kept. */
+const told = (lines: GrowingPatchData['lines'], own: GrowingPatchData['lines']) => lines.length === own.length && lines.every((line) => own.some((one) => (
+  one.speciesId === line.speciesId && (one.varietyId ?? null) === (line.varietyId ?? null) && Math.abs(one.quantity - line.quantity) <= Math.max(1, line.quantity * 0.02))))
+
+const wearing = ({ speciesId, varietyId }: { speciesId?: number | null; varietyId?: number | null }) => `${speciesId}:${varietyId ?? ''}`
 const HEDGES = new Set(['existing_hedge', 'hedge', 'windbreak', 'hedge_bank'])
 const idOf = (value: unknown) => (value == null || value === '' ? null : Number(value))
 
@@ -29,13 +39,16 @@ export function grownAs(data: GrowingPlantsData, elements: readonly MapFeature[]
     return feature ? decided(placed(plant, feature, inputsFor(plant, feature)), feature) : plant
   })
   const patches = data.patches.map((patch) => {
-    const ring = ringOf(byId.get(patch.id))
-    return ring && !same(ring, patch.ring) ? { ...patch, ring } : patch
+    const feature = byId.get(patch.id)
+    const ring = ringOf(feature)
+    const now = ring && !same(ring, patch.ring) ? { ...patch, ring } : patch
+    const lines = feature && kin.composed(feature) ? kin.lines(feature) : null
+    return lines && !told(lines, patch.lines) ? { ...now, lines } : now
   })
   const hedges = data.hedges?.map((hedge) => {
-    const line = lineOf(byId.get(hedge.id))
-    const now = line && !same(line, hedge.line) ? { ...hedge, line } : hedge
-    return line ? decided(now, byId.get(hedge.id)!) : now
+    const feature = byId.get(hedge.id)
+    const line = lineOf(feature)
+    return feature && line ? decided(hedged(same(line, hedge.line) ? hedge : { ...hedge, line }, feature), feature) : hedge
   })
   const there = new Set([...plants, ...patches, ...(hedges ?? [])].map((one) => one.id))
   for (const feature of elements) {
@@ -44,12 +57,12 @@ export function grownAs(data: GrowingPlantsData, elements: readonly MapFeature[]
     const source = kin.of(id)
     if (kind === 'patch') {
       const ring = ringOf(feature)
-      const lines = data.patches.find((patch) => patch.id === source)?.lines ?? kin.lines(feature)
+      const lines = (kin.composed(feature) ? kin.lines(feature) : null) ?? data.patches.find((patch) => patch.id === source)?.lines ?? kin.lines(feature)
       if (ring && lines) patches.push({ id, name: feature.properties.name, ring, lines })
     } else if (HEDGES.has(kind)) {
       const line = lineOf(feature)
       const like = hedges?.find((hedge) => hedge.id === source)
-      if (line && like) hedges!.push({ ...like, id, line, name: feature.properties.name })
+      if (line && like) hedges!.push(hedged({ ...like, id, line, name: feature.properties.name }, feature))
     } else if (feature.geometry.type === 'Point') {
       const { species_id: species, variety_id: variety } = feature.properties
       const like = data.plants.find((plant) => plant.id === source)
@@ -59,6 +72,14 @@ export function grownAs(data: GrowingPlantsData, elements: readonly MapFeature[]
     }
   }
   return { ...data, plants: plants.map(asDrawn), patches: patches.map(asDrawn), ...(hedges ? { hedges } : {}) }
+
+  /** Its rows, its spacing, its height and its species as they are set here. */
+  function hedged(hedge: GrowingHedgeData, feature: MapFeature): GrowingHedgeData {
+    const growth = hedgeGrowth(feature.properties.kind, feature.properties as unknown as Record<string, unknown>)
+    const looks = kin.composed(feature) ? kin.looks(feature) : null
+    const worn = looks && looks.map(wearing).join() !== hedge.looks.map(wearing).join() ? looks : null
+    return (!growth || same(growth, hedge.growth)) && !worn ? hedge : { ...hedge, ...(growth ? { growth } : {}), ...(worn ? { looks: worn } : {}) }
+  }
 
   function asDrawn<T extends { id: number; drawnAs?: number }>(one: T): T {
     const first = kin.drawnAs(one.id)

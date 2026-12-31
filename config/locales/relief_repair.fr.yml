@@ -63,12 +63,14 @@ fr:
         place: "%{who} a changé sa place ou sa forme."
         name: "%{who} a changé son nom."
         species: "%{who} a choisi une autre espèce."
+        plants: "%{who} a changé ce qui y pousse."
         sheet: "%{who} a changé sa fiche."
       by_you:
         gone: "Tu l'as enlevé ailleurs."
         place: "Tu as changé sa place ou sa forme ailleurs."
         name: "Tu as changé son nom ailleurs."
         species: "Tu as choisi une autre espèce ailleurs."
+        plants: "Tu as changé ce qui y pousse ailleurs."
         sheet: "Tu as changé sa fiche ailleurs."
       doing: "Ton geste, %{label}, attend ta réponse."
       doing_many: { one: "Ton geste attend ta réponse.", other: "Tes %{count} gestes attendent ta réponse." }

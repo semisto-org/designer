@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-import { ArrowLeftRight, CopyPlus, FileText, Hourglass, Layers2, Stamp, Trash2, X } from 'lucide-react'
+import { ArrowLeftRight, CopyPlus, FileText, Hourglass, Layers2, Sprout, Stamp, Trash2, X } from 'lucide-react'
 import { useEffect, useImperativeHandle, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type Ref } from 'react'
 import { Button } from '@/components/ui/Button'
 import { IconButton } from '@/components/ui/IconButton'
@@ -9,6 +9,7 @@ import { grownIn, isProposal } from '@/relief/proposals/proposals.ts'
 import type { WhoseAi } from '@/relief/proposals/whose.ts'
 import type { Keeper } from '@/relief/keep/keeper'
 import type { LandPage } from '@/relief/keep/land'
+import { isComposed } from '@/relief/keep/compositions'
 import { capital } from '@/relief/keep/names'
 import { clearOf } from '@/relief/stroke/clear'
 import { askedAt } from '@/relief/stroke/Pinned'
@@ -18,6 +19,7 @@ import { Warned } from '@/relief/stroke/Warned'
 import type { MapFeature } from '@/types'
 import { BUTTON, seatsOf, type Seats } from './arc'
 import { Choices } from './Choices'
+import { Composition } from './Composition'
 import { kindsLike } from './edits'
 import { RepairHand, type HeldState, type RepairPage } from './RepairHand'
 
@@ -98,10 +100,11 @@ export default function Repair({ ref, hand, ...props }: Props) {
 function Held({ mapId, hand, repair, keeper, across, touch, nameOf, whose, onSheet, onPlants, onDecide, onState }: Omit<Props, 'ref'> & { repair: RepairHand }) {
   const state = useSyncExternalStore(repair.subscribe, repair.get)
   const { ids, alone, moving, circles, circling } = state
-  const [choosing, setChoosing] = useState(false)
-  const key = ids.join()
-  useEffect(() => { setChoosing(false) }, [key])
-  useEffect(() => { onState({ moving, circles, ids }) }, [moving, circles, key]) // eslint-disable-line react-hooks/exhaustive-deps
+  const [choosing, setChoosing] = useState<'swap' | 'plants' | null>(null)
+  // The number the server gives to what was just drawn changes nothing to what one holds.
+  const key = ids.map((id) => keeper.drawnAs(id) ?? id).join()
+  useEffect(() => { setChoosing(null) }, [key])
+  useEffect(() => { onState({ moving, circles, ids }) }, [moving, circles, ids.join()]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => onState({ moving: false, circles: false, ids: [] }), []) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { repair.refresh() }, [repair, nameOf])
@@ -114,6 +117,8 @@ function Held({ mapId, hand, repair, keeper, across, touch, nameOf, whose, onShe
   if (!ids.length) return null
   const saved = alone ? keeper.idOf(alone.properties.id) : 0
   const swaps = plants || kinds.length > 0
+  const composed = alone && isComposed(alone.properties.kind)
+  const open = (one: typeof choosing) => setChoosing((was) => (was === one ? null : one))
   // Not in the plan yet: one moves it, accepts it or refuses it; the rest comes once it is there.
   if (alone && isProposal(alone)) {
     const plant = hand.land.standing(alone.properties.id)?.plant
@@ -129,14 +134,15 @@ function Held({ mapId, hand, repair, keeper, across, touch, nameOf, whose, onShe
     <>
       <Ring hand={hand} repair={repair} hidden={moving}>
         {alone && <RingButton icon={saved > 0 ? <FileText /> : <Hourglass />} label={t('relief_repair.ring.sheet')} title={saved > 0 ? undefined : t('relief_stroke.made.saving')} disabled={saved <= 0} onClick={() => { repair.letGo(); onSheet(saved) }} />}
-        {swaps && <RingButton icon={<ArrowLeftRight />} label={t('relief_repair.ring.swap')} pressed={choosing} onClick={() => setChoosing((was) => !was)} />}
+        {composed && <RingButton icon={<Sprout />} label={t('relief_guild.compose.ring')} pressed={choosing === 'plants'} onClick={() => open('plants')} />}
+        {swaps && <RingButton icon={<ArrowLeftRight />} label={t('relief_repair.ring.swap')} pressed={choosing === 'swap'} onClick={() => open('swap')} />}
         <RingButton icon={<CopyPlus />} label={t('relief_repair.ring.copy')} onClick={() => repair.duplicate()} />
         {across.current && <RingButton icon={<Stamp />} label={t('relief_ideas.across.ring')} title={t('relief_ideas.across.ring_title', { name: across.current.name })} onClick={() => across.current?.trace(ids.map((id) => keeper.idOf(id)))} />}
         <RingButton icon={<Trash2 />} label={t('relief_repair.ring.remove')} danger onClick={() => repair.remove()} />
       </Ring>
-      <Beside key={key} hand={hand} repair={repair} follows={moving} className={choosing ? 'w-84' : 'w-max max-w-80'}>
-        {choosing && !moving
-          ? <Choices mapId={mapId} hand={hand} features={features} kinds={kinds} repair={repair} nameOf={nameOf} onPlants={onPlants} onClose={() => setChoosing(false)} />
+      <Beside key={key} hand={hand} repair={repair} follows={moving} className={choosing === 'plants' ? 'w-94 max-w-[calc(100vw-1.5rem)]' : choosing ? 'w-84' : 'w-max max-w-80'}>
+        {choosing === 'plants' && alone && !moving ? <Composition mapId={mapId} hand={hand} keeper={keeper} feature={alone} repair={repair} name={nameOf(alone)} onClose={() => setChoosing(null)} />
+          : choosing && !moving ? <Choices mapId={mapId} hand={hand} features={features} kinds={kinds} repair={repair} nameOf={nameOf} onPlants={onPlants} onClose={() => setChoosing(null)} />
           : <Said state={state} touch={touch} onBeneath={() => repair.beneath()} onClose={() => repair.letGo()} />}
       </Beside>
     </>

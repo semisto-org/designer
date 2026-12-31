@@ -21,7 +21,7 @@ module Maps
     def create
       asked = params.require(:arrangement)
       result = Arrangement.new(map: @map, user: Current.user).apply!(token: asked.require(:token).to_s.first(80), changes: changes(asked))
-      render json: { features: result.features.map(&:as_geojson), removed: result.removed, keys: result.keys }
+      render json: { features: result.features.map { Arrangement.told(_1) }, removed: result.removed, keys: result.keys }
     end
 
     private

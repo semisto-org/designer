@@ -2,7 +2,7 @@
 // history and goes to the map through the outbox. It shows at once, « Annuler »
 // takes it back whether the server has it or not, and both survive a reload.
 
-import { folded, met, renamed as renamedIn, stateOf, straysOf, undone, type Change, type ElementState, type Strays } from '../../map/editor/steps.ts'
+import { folded, met, renamed as renamedIn, stateOf, straysOf, undone, type Change, type ElementState, type PatchPlant, type Strays } from '../../map/editor/steps.ts'
 import type { Direction, UndoEntry, UndoHistory } from '../../map/editor/history.ts'
 import { actOf, against, firstAct, type IdeaAct, type IdeaStep } from '../../map/editor/ideaSteps.ts'
 import type { MapVariant } from '@/map/variants/variants'
@@ -28,6 +28,8 @@ export type KeeperPage = {
   several?: (count: number) => string
   /** What a gesture changes, as the page wants it done (two ideas side by side: relief/ideas/apart.ts). */
   meant?: (changes: Change[]) => Change[]
+  /** What grows in a patch or a hedge. */
+  grows?: (feature: MapFeature) => PatchPlant[] | undefined
   /**
    * Something done to an idea itself (Ideas::Step). It rejects with
    * `NotReached` without network, with a `StepRefused` when it cannot be done.
@@ -159,6 +161,9 @@ export class Keeper {
     const from = this.origins.get(id) ?? this.origins.get(this.first.get(id) ?? id)
     return from == null ? undefined : this.idOf(from)
   }
+
+  /** What grows in a patch or a hedge, as this page has it; undefined: nothing does, or nobody knows yet. */
+  growsIn(feature: MapFeature): PatchPlant[] | undefined { return this.page.grows?.(feature) }
 
   /** A new element of this page and not of the server yet, with how it was made. */
   makingOf(id: number) {

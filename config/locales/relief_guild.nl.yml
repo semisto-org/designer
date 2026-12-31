@@ -106,3 +106,33 @@ nl:
       asked:
         mulch: "mulchplant"
         mellifere: "drachtplant"
+    compose:
+      ring: "Samenstellen"
+      close: "Sluiten"
+      back: "Terug naar de samenstelling"
+      alone: "%{name}"
+      and_others: { one: "%{name} en nog één", other: "%{name} en %{count} andere" }
+      plants: { one: "één plant", other: "%{shown} planten" }
+      plants_on: "%{plants} op %{size}"
+      count: "%{plants}, om de %{distance}"
+      empty: "Er groeit nog niets. Kies een eerste soort."
+      hedge_empty: "Zeg welke soorten elkaar langs de lijn opvolgen: ze tellen dan mee in je palet."
+      change: "Een andere soort in de plaats van %{name}"
+      fewer: "Minder planten: %{name}"
+      more: "Meer planten: %{name}"
+      remove: "Weghalen: %{name}"
+      add: "Een soort toevoegen"
+      with: "Bij « %{name} »"
+      instead: "In de plaats van « %{name} »"
+      rows: { one: "Eén rij", other: "%{count} rijen" }
+      fewer_rows: "Een rij minder"
+      more_rows: "Een rij meer"
+      every: "Om de %{distance} een plant"
+      closer: "Dichter op elkaar"
+      wider: "Verder uit elkaar"
+      did:
+        added: "« %{name} » toevoegen"
+        removed: "« %{name} » weghalen"
+        closer: "« %{name} » dichter op elkaar"
+        wider: "« %{name} » verder uit elkaar"
+        rows: "de rijen van « %{name} »"

@@ -172,11 +172,11 @@ module Relief
       # already on the land: each a line of plants that grows (HedgeGrowth),
       # from its planting (built_on), or from today when it is still to plant;
       # one already there with no date is grown. Its plants wear the looks
-      # of the palette's hedge species, in turn, when it has some.
+      # of its own species in turn, else of the palette's hedge species.
       def hedge_rows
         statuses = @drafts ? %w[active draft] : %w[active]
         looks = hedge_looks
-        @scope.where(kind: HedgeGrowth::KINDS, status: statuses).order(:id).filter_map do |feature|
+        @scope.where(kind: HedgeGrowth::KINDS, status: statuses).includes(:patch_items).order(:id).filter_map do |feature|
           props = feature.properties.to_h
           next if feature.removed?
 
@@ -192,7 +192,7 @@ module Relief
             line:, growth:,
             plantedOn: (built unless planned), planned:,
             plantedLongAgo: !planned && built.nil?,
-            looks: (looks unless feature.kind == "existing_hedge") || []
+            looks: feature.kind == "existing_hedge" ? [] : feature.patch_items.map { hedge_look(_1.key) }.presence || looks
           }.merge(feature.status == "draft" ? { draft: true, rationale: feature.rationale.presence } : {})
         end
       end
@@ -201,10 +201,10 @@ module Relief
       # a hedge's plants: their names, leaves, flowers and fruits.
       def hedge_looks
         keys = @quantities.palette.reject(&:draft?).select { _1.role == "hedge" }.map(&:key).first(8)
-        keys.map do |key|
-          growth(key).slice(:speciesId, :varietyId, :name, :latinName, :foliage, :plantType, :flowering, :fruiting, :look, :crownForm)
-        end
+        keys.map { hedge_look(_1) }
       end
+
+      def hedge_look(key) = growth(key).slice(:speciesId, :varietyId, :name, :latinName, :foliage, :plantType, :flowering, :fruiting, :look, :crownForm)
 
       def line_of(geojson)
         coords = geojson.to_h["coordinates"]
