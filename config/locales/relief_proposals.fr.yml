@@ -1,0 +1,23 @@
+fr:
+  # What an AI proposes on the 3D relief, decided there one by one.
+  relief_proposals:
+    slip:
+      one: "%{count} proposition de ton IA"
+      other: "%{count} propositions de ton IA"
+    tag: "%{name} ?"
+    open: "Proposition de ton IA : %{name}. La regarder."
+    card:
+      mark: "Ton IA propose"
+      close: "Laisser pour plus tard"
+      no_reason: "Ton IA n'a pas dit pourquoi."
+      grown: "Au crayon, sa taille dans %{years} ans : %{height} m de haut."
+      adjust_mouse: "Pas tout à fait là ? Prends et glisse, puis accepte."
+      adjust_touch: "Pas tout à fait là ? Fais glisser, puis accepte."
+      accept: "Accepter"
+      refuse: "Refuser"
+    steps:
+      accepted: "la proposition « %{name} » acceptée"
+      refused: "la proposition « %{name} » refusée"
+    said:
+      accepted: "« %{name} » entre dans ton plan. Va voir si l'endroit lui va."
+      refused: "« %{name} » n'entre pas dans ton plan."

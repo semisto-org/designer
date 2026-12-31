@@ -947,7 +947,7 @@ ${OVERLAY_MIX}`)
     plants.forEach((plant, index) => (plant.draft ? drafts : active).push(index))
     const layer = (indices: number[], ghost: boolean) => {
       if (!indices.length) return null
-      const made = new PlantLayer(indices.map((i) => plants[i]), Float32Array.from(indices, (i) => altitudes[i]), { ghost, living: ghost ? null : this.living })
+      const made = new PlantLayer(indices.map((i) => plants[i]), Float32Array.from(indices, (i) => altitudes[i]), { ghost, pencil: ghost && this.draftsInPencil, living: ghost ? null : this.living })
       made.group.visible = this.plantsOn
       made.setDots(this.plantDots)
       this.scene.add(made.group)
@@ -1184,6 +1184,9 @@ ${OVERLAY_MIX}`)
     this.plantColors = colors
     for (const layer of this.plantLayers()) layer.setColors(colors)
   }
+
+  /** The AI's proposals are drawn in pencil: seen from afar, none passes for a plant of the plan. */
+  draftsInPencil = false
 
   /**
    * How much of each plant (index in the list given to `setPlants`) stands in

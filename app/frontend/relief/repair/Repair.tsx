@@ -4,6 +4,8 @@ import { useEffect, useImperativeHandle, useMemo, useRef, useState, useSyncExter
 import { Button } from '@/components/ui/Button'
 import { IconButton } from '@/components/ui/IconButton'
 import { t } from '@/lib/i18n'
+import { Decide } from '@/relief/proposals/Decide'
+import { grownIn, isProposal } from '@/relief/proposals/proposals.ts'
 import type { Keeper } from '@/relief/keep/keeper'
 import type { LandPage } from '@/relief/keep/land'
 import { capital } from '@/relief/keep/names'
@@ -43,8 +45,10 @@ type Props = {
   /** The palette, to choose a plant that is not in it yet. */
   onPlants: () => void
   onSaid: (text: string) => void
-  /** Under way: the page steps back. Circling: the next stroke goes round. */
-  onState: (state: Pick<HeldState, 'moving' | 'circles'>) => void
+  /** What an AI proposes is accepted or refused (relief/proposals). */
+  onDecide: (proposal: MapFeature, accept: boolean) => void
+  /** Under way: the page steps back. Circling: the next stroke goes round. `ids`: what is in hand. */
+  onState: (state: Pick<HeldState, 'moving' | 'circles' | 'ids'>) => void
 }
 
 /** What one holds, on the land: the ring around it, what it says there, and what can take its place. */
@@ -52,7 +56,7 @@ export default function Repair({ ref, hand, ...props }: Props) {
   const page = useRef<RepairPage>(null!)
   const { keeper, nameOf, today, onHeld, onSaid } = props
   page.current = {
-    nameOf, today, held: onHeld, said: onSaid,
+    nameOf, today, held: onHeld, said: onSaid, refuse: (proposal) => props.onDecide(proposal, false),
     do: (label, changes, { says, ...options }) => {
       const token = keeper.do(label, changes, options)
       if (says && token) void keeper.outbox.came(token).then((came) => { if (came === 'done' || came === 'waits') onSaid(says) })
@@ -89,14 +93,14 @@ export default function Repair({ ref, hand, ...props }: Props) {
   return repair && <Held {...props} hand={hand} repair={repair} />
 }
 
-function Held({ mapId, hand, repair, keeper, across, touch, nameOf, onSheet, onPlants, onState }: Omit<Props, 'ref'> & { repair: RepairHand }) {
+function Held({ mapId, hand, repair, keeper, across, touch, nameOf, onSheet, onPlants, onDecide, onState }: Omit<Props, 'ref'> & { repair: RepairHand }) {
   const state = useSyncExternalStore(repair.subscribe, repair.get)
   const { ids, alone, moving, circles, circling } = state
   const [choosing, setChoosing] = useState(false)
   const key = ids.join()
   useEffect(() => { setChoosing(false) }, [key])
-  useEffect(() => { onState({ moving, circles }) }, [moving, circles]) // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => () => onState({ moving: false, circles: false }), []) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { onState({ moving, circles, ids }) }, [moving, circles, key]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => onState({ moving: false, circles: false, ids: [] }), []) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { repair.refresh() }, [repair, nameOf])
 
@@ -108,6 +112,17 @@ function Held({ mapId, hand, repair, keeper, across, touch, nameOf, onSheet, onP
   if (!ids.length) return null
   const saved = alone ? keeper.idOf(alone.properties.id) : 0
   const swaps = plants || kinds.length > 0
+  // Not in the plan yet: one moves it, accepts it or refuses it; the rest comes once it is there.
+  if (alone && isProposal(alone)) {
+    const plant = hand.land.standing(alone.properties.id)?.plant
+    return (
+      <Beside key={key} hand={hand} repair={repair} follows={moving} className={clsx('proposal-card', moving ? 'w-max max-w-80' : 'w-84')}>
+        {moving ? <Said state={state} touch={touch} onBeneath={() => {}} onClose={() => {}} /> : (
+          <Decide state={state} reason={alone.properties.rationale ?? null} grown={(plant && grownIn(plant)?.height) ?? null} touch={touch} onDecide={(accept) => onDecide(alone, accept)} onBeneath={() => repair.beneath()} onClose={() => repair.letGo()} />
+        )}
+      </Beside>
+    )
+  }
   return (
     <>
       <Ring hand={hand} repair={repair} hidden={moving}>

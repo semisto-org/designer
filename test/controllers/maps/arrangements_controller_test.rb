@@ -264,7 +264,63 @@ class Maps::ArrangementsControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.parsed_body["message"], Arrangement::LIMIT.to_s
   end
 
+  # ---- What an AI proposed, decided on the land
+
+  test "a proposal is accepted, taken back and accepted again, its check after the downpour with it" do
+    before = checks
+    pond = proposal(layer: "water", kind: "pond", geometry: ring(4.9040, 50.4400))
+    was = fingerprint(pond)
+
+    arrange [ save(pond, status: "active") ], token: "yes"
+    assert_response :success
+    assert_equal [ "active", "ai", "It keeps the winter water." ], pond.reload.values_at(:status, :source, :rationale)
+    accepted = checks
+    assert_equal [ 1, 1 ], accepted.map(&:size)
+
+    arrange [ save(pond, status: "draft") ], token: "undo"
+    assert_equal was, fingerprint(pond), "a proposal again, to the last bit"
+    assert_equal before, checks
+
+    arrange [ save(pond, status: "active") ], token: "redo"
+    assert_equal accepted, checks, "the same task, not another one"
+  end
+
+  test "a proposal moved first stays a proposal until a person accepts it" do
+    tree = proposal(layer: "plants", kind: "plant", geometry: point(4.9052, 50.4402), properties: { "species_id" => @apple.id })
+    arrange [ save(tree, geometry: point(4.9053, 50.4402)) ], token: "moved"
+    assert_response :success
+    assert_equal "draft", tree.reload.status
+    assert_not_includes @map.features.active, tree
+  end
+
+  test "a proposal refused is kept for the AI to read, not thrown in the bin, and comes back a proposal" do
+    tree = proposal(layer: "plants", kind: "plant", geometry: point(4.9052, 50.4402), properties: { "species_id" => @apple.id })
+    was = fingerprint(tree)
+    2.times do |i|
+      arrange [ { op: "trash", id: tree.id, lock_version: tree.reload.lock_version } ], token: "no-#{i}"
+      assert_response :success
+      assert_equal [ tree.id ], response.parsed_body["removed"]
+      assert_equal [ "rejected", nil ], MapFeature.unscoped.find(tree.id).values_at(:status, :deleted_at)
+
+      arrange [ { op: "restore", id: tree.id } ], token: "back-#{i}"
+      assert_response :success
+      assert_equal was, fingerprint(tree)
+    end
+  end
+
+  test "a proposal a colleague refused meanwhile is not accepted over them" do
+    tree = proposal(layer: "plants", kind: "plant", geometry: point(4.9052, 50.4402), properties: { "species_id" => @apple.id })
+    asked = save(tree, status: "active")
+    tree.update!(status: "rejected", updated_by: users(:alice))
+    arrange [ asked ]
+    assert_response :conflict
+    assert_equal [ [ "gone", users(:alice).name ] ], response.parsed_body["conflicts"].map { _1.values_at("reason", "by") }
+    assert_equal "rejected", tree.reload.status
+  end
+
   private
+    def proposal(**attributes) = @map.features.create!(status: "draft", source: "ai", rationale: "It keeps the winter water.", **attributes)
+
     def arrange(changes, token: "gesture")
       post map_arrangement_path(@map), params: { arrangement: { token:, changes: } }, as: :json
     end

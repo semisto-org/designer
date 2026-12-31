@@ -32,6 +32,7 @@ import { heldLevel, SwaleStroke } from '@/relief/stroke/swale'
 import { WORKS } from '@/relief/stroke/waterStroke'
 import { fit as fitReasons } from '@/relief/stroke/words'
 import { linesOf } from '@/relief/arrange'
+import { isProposal } from '@/relief/proposals/proposals.ts'
 import type { SunPosition } from '@/relief/sun'
 import type { MapFeature } from '@/types'
 import { dottedSeats } from './arc'
@@ -55,6 +56,8 @@ export type RepairPage = {
   /** Something is in hand: the page's own cards close. */
   held: () => void
   said: (text: string) => void
+  /** What an AI proposes leaves by a refusal, not by the bin (relief/proposals). */
+  refuse: (proposal: MapFeature) => void
 }
 
 export type Warning = { tone: 'bad' | 'warn'; text: string }
@@ -171,7 +174,7 @@ export class RepairHand implements FreeHand {
   get = () => this.state
 
   private emit(next: HeldState) {
-    const key = JSON.stringify({ ...next, alone: next.alone && [next.alone.properties.id, next.alone.properties.lockVersion, next.alone.properties.kind, next.alone.properties.species_id] })
+    const key = JSON.stringify({ ...next, alone: next.alone && [next.alone.properties.id, next.alone.properties.lockVersion, next.alone.properties.kind, next.alone.properties.species_id, next.alone.properties.status] })
     if (key === this.known) return
     this.known = key
     this.state = next
@@ -657,6 +660,7 @@ export class RepairHand implements FreeHand {
     const { holding } = this
     if (!holding) return
     const { own, parts } = holding
+    if (own.length === 1 && isProposal(own[0].feature)) return this.page().refuse(own[0].feature)
     const name = this.page().nameOf(own[0].feature)
     const all = [...own, ...parts]
     const left = loosened(this.features, new Set(all.map(({ id }) => id)))
@@ -676,7 +680,7 @@ export class RepairHand implements FreeHand {
   duplicate() {
     this.flush()
     const { holding, sight } = this
-    if (!holding || !sight) return
+    if (!holding || !sight || holding.own.some(({ feature }) => isProposal(feature))) return
     const { own, parts } = holding
     const spots = own.flatMap(({ lines, standing }) => {
       const around = standing ? Math.max(0.4, (sizeAt(standing.plant, Math.max(0, this.year - standing.plant.start))?.spread ?? 1) / 2) : 0

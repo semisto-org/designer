@@ -321,7 +321,13 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
   const [droneStatus, setDroneStatus] = useState<DroneStatus>('loading')
   const [nivaSettings, setNivaSettings] = useState<NivaSettings>({ lights: { low: false, bar: false }, night: false, camera: 'chase' })
   const [walk, setWalk] = useState<WalkMode>('off')
+  /** What grows here, proposals included; of it, the plants of the plan: what an AI proposes is not one yet. */
   const [plantCount, setPlantCount] = useState(0)
+  const [planted, setPlanted] = useState(0)
+  const countPlants = useCallback(({ plants }: ReliefController) => {
+    setPlantCount(plants.length)
+    setPlanted(plants.reduce((sum, plant) => (plant.draft ? sum : sum + 1), 0))
+  }, [])
   const [plantsView, setPlantsView] = useState(() => ({ on: true, strataColors: false, dots: readChoice(PLANT_DOTS_KEY), detail: readChoice(PLANT_DETAIL_KEY) }))
   const [namesOn, setNamesOn] = useState(readNames)
   const [plantInfo, setPlantInfo] = useState<PlantInfo | null>(null)
@@ -412,8 +418,8 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
     const c = controller.current
     if (!c) return
     c.setGrowingPlants(grownIn(landKeeper.current?.grown(plants, featureList.current) ?? plants, shownOf(featureList.current)))
-    setPlantCount(c.plants.length)
-  }, [shownOf])
+    countPlants(c)
+  }, [shownOf, countPlants])
   // The plants after a write come back with the page's props: the 3D follows.
   const growing = useRef(growingPlants)
   growing.current = growingPlants
@@ -812,6 +818,7 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
       growingPlants: grownIn(growingPlants, shownOf(before ? featureList.current : features)),
       strataColors: STRATA_COLORS,
       standInPlace: handAsked,
+      draftsInPencil: handAsked,
       compact: isCompact(),
       onWalk: say((mode: WalkMode) => {
         setWalk(mode)
@@ -872,7 +879,7 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
       setView((current) => ({ ...instance.view, ...(before && current ? { axes: current.axes, hollows: current.hollows } : {}) }))
       setZRange(instance.zRange)
       setDesignCount(instance.designs.length + instance.strips.length + instance.tanks.length)
-      setPlantCount(instance.plants.length)
+      countPlants(instance)
       setReady(true)
     }).catch((error: unknown) => {
       if (instance.disposed) return
@@ -1824,7 +1831,7 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
   const live = { view: false, rain: phase !== 'idle', sun: sun.mode !== 'off', night: nightOn }
   const seasonName = t(`relief_panel.in_season.${season.season}`)
   const plantsAt = t('relief_panel.plants.at', { year: growth.target, season: seasonName })
-  const drawn = useMemo(() => kindsDrawn(shownOf(elements), NOT_DRAWN), [elements, sceneView, variantId, shownOf]) // eslint-disable-line react-hooks/exhaustive-deps
+  const drawn = useMemo(() => kindsDrawn(shownOf(elements).filter((feature) => feature.properties?.status !== 'draft'), NOT_DRAWN), [elements, sceneView, variantId, shownOf]) // eslint-disable-line react-hooks/exhaustive-deps
   const arc = useMemo(() => {
     const c = controller.current
     return ready && c ? sunPath(c.sunDayStart(sun.date), c.location, sunWindow) : null
@@ -1895,7 +1902,7 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
           previews={previews} dronePreview={dronePreview}
           buildings={buildings} roads={roads} onCars={(on) => controller.current?.setCars(on, on)}
           names={namesOn} onNames={chooseNames}
-          drawn={drawn} plants={plantsView} plantCount={plantCount} plantsAt={plantsAt} patches={growingPlants.patches.length > 0} updatePlants={updatePlantsView}
+          drawn={drawn} plants={plantsView} plantCount={planted} plantsAt={plantsAt} patches={growingPlants.patches.length > 0} updatePlants={updatePlantsView}
         />
       )
     } else if (tab === 'rain') {
@@ -1993,6 +2000,7 @@ function ReliefViewer({ map, terrain, overview, features, variants, growingPlant
     '--card-bottom': barShown ? '10rem' : '3rem',
     '--card-top': walkShown ? '10rem' : phone && !presenting && !starting ? '4.25rem' : '0.75rem',
     '--people-top': walkShown ? '10rem' : '0.75rem',
+    '--slip-top': `calc(var(--people-top) + ${withOthers ? '3.75rem' : '0rem'})`,
   } as CSSProperties
 
   return (

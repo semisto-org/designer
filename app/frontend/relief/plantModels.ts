@@ -29,7 +29,7 @@ import * as THREE from 'three'
 import { foliageOf, graftTrunk, plantHeading, plantShape, seasonLook, sizeAt, sizeJitter, todaysSeasonMonth, trunkRadius, type CrownLook, type PlantStrata, type ScenePlant } from './growth.ts'
 import { gatherInstances } from './instances.ts'
 import { barkColor, densityOf, flowerColor, fruitColor, type LeafTexture } from './plantLook.ts'
-import { blend, leafPaint, NATURAL_GREENS, shadePaint, STRAW, TWIGS } from './plantPaint.ts'
+import { blend, leafPaint, NATURAL_GREENS, PENCILLED, shadePaint, STRAW, TWIGS } from './plantPaint.ts'
 import type { LivingPlants } from './livingPlants.ts'
 import type { SunCasters } from './sunCasters.ts'
 
@@ -190,6 +190,10 @@ function clearOfItsLeaves(material: THREE.MeshStandardMaterial) {
 const ZERO = new THREE.Matrix4().makeScale(0, 0, 0)
 /** How much of a ghost plant shows: enough to read its size, not enough to take it for planted. */
 const GHOST_OPACITY = 0.55
+/** Drawn in pencil, it is told from the plants by its colour: it can be seen from farther. */
+const PENCIL_OPACITY = 0.82
+/** A drawing in pencil keeps its leaves in winter (mid-June). */
+const PENCIL_MONTH = 6.5
 
 /** A plant that moves: its rank, where it goes (grid metres) and the ground there (real altitude). */
 export type PlantMove = { index: number; x: number; y: number; altitude: number }
@@ -210,6 +214,7 @@ export class PlantLayer {
   /** Per plant, how much of its crown another's shadow covers at the sun's instant (0–1), or null. */
   private shade: Float32Array | null = null
   private frame = { x0: 0, z0: 0, zBase: 0, exaggeration: 1 }
+  private readonly pencil: boolean
   private living: LivingPlants | null
   /** Per plant: 1 when the living plants draw it; per mesh, every instance (place and colour) as if none were hidden. */
   private hidden: Uint8Array
@@ -218,11 +223,14 @@ export class PlantLayer {
 
   /**
    * `ghost`: drawn see-through, for a plant that is not on the map yet (an
-   * AI's draft, or the one being placed or moved in 3D). `living`: draws the
+   * AI's draft, or the one being placed or moved in 3D). `pencil`: in the grey
+   * of a pencil, in leaf all year (relief/proposals). `living`: draws the
    * plants near the eye branch by branch, in place of their simple shape.
    */
-  constructor(plants: ScenePlant[], altitudes: Float32Array, { ghost = false, living = null }: { ghost?: boolean; living?: LivingPlants | null } = {}) {
+  constructor(plants: ScenePlant[], altitudes: Float32Array, { ghost = false, pencil = false, living = null }: { ghost?: boolean; pencil?: boolean; living?: LivingPlants | null } = {}) {
     this.plants = plants
+    this.pencil = pencil
+    if (pencil) this.month = PENCIL_MONTH
     this.altitudes = altitudes
     this.living = living
     this.hidden = new Uint8Array(plants.length)
@@ -237,7 +245,7 @@ export class PlantLayer {
       const material = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.95, metalness: 0, flatShading: shape !== 'trunk' && shape !== 'stems' && shape !== 'branches', side: shape === 'weep' ? THREE.DoubleSide : THREE.FrontSide })
       if (ghost) {
         material.transparent = true
-        material.opacity = GHOST_OPACITY
+        material.opacity = pencil ? PENCIL_OPACITY : GHOST_OPACITY
         material.depthWrite = false
       }
       if (living && !WOODY.has(shape)) clearOfItsLeaves(material)
@@ -324,7 +332,8 @@ export class PlantLayer {
       const season = seasonLook(plant, this.month)
       const look = plant.look
       for (const [shape, slot] of Object.entries(this.slots[index]) as [Shape, number][]) {
-        if (shape === 'trunk' || shape === 'stems') color.set(barkColor(look))
+        if (this.pencil) color.set(WOODY.has(shape) ? PENCILLED.wood : PENCILLED.leaf)
+        else if (shape === 'trunk' || shape === 'stems') color.set(barkColor(look))
         // Twigs take a little of their bark (a birch stands pale in winter).
         else if (shape === 'branches') blend(color.set(TWIGS), barkColor(look), 0.45)
         else if (shape === 'dots') color.set(season.blossom ? flowerColor(look, plant.seed) : fruitColor(look, plant.form === 'tree'))
@@ -352,6 +361,7 @@ export class PlantLayer {
 
   /** Every plant as it looks in `month` (1 = 1 January … 13 = 31 December). */
   setMonth(month: number) {
+    if (this.pencil) return
     this.month = month
     this.setColors(this.colors)
     this.setYear(this.year)
