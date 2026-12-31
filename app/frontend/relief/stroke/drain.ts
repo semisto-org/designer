@@ -13,6 +13,13 @@ export type Spot = { x: number; y: number }
 // The settings of Relief::FlowGrid and Relief::Catchment.
 const MAX_CELLS = 300_000
 const REACH_CELLS = 0.75
+/**
+ * At a point, the water that passes this close to it (m), whatever the zoom: a
+ * cell gives its water to one neighbour, so a narrower gate reads the luck of
+ * a lane one metre wide. The same as Relief::Catchment::POINT_GATE_M, which
+ * `get_catchment` answers with.
+ */
+export const POINT_GATE_M = 2
 
 /** What drains to a stroke. */
 export type Catchment = {
@@ -143,6 +150,9 @@ export class DrainField {
     }
     return [...cells]
   }
+
+  /** Everything whose water passes by a point (POINT_GATE_M). */
+  passing(at: Spot): Catchment { return this.upstream(this.under([at], false, POINT_GATE_M * 2)) }
 
   private near(a: Spot, b: Spot, reach: number, add: (c: number, r: number) => void) {
     const { cell, offset } = this

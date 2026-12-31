@@ -66,7 +66,7 @@ module Mcp
           capacity_m3: result.capacity_m3, fill_rain_mm: result.fill_rain_mm,
           annual_rainfall_mm: result.annual_rainfall_mm, annual_rain_m3: result.annual_rain_m3,
           infiltration_mm_h: result.infiltration_mm_h, infiltration_distance_m: result.infiltration_distance_m, empties_in_h: result.empties_in_h,
-          cell_size_m: result.cell_size_m, outlet: result.outlet, geometry: result.geometry,
+          cell_size_m: result.cell_size_m, gate_m: result.gate_m, outlet: result.outlet, geometry: result.geometry,
           relief: (fine ? "fine" : "coarse" if territory?(place)), note:
         }.compact
       rescue Relief::Catchment::Error => e

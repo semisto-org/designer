@@ -107,14 +107,38 @@ class Relief::CatchmentTest < ActiveSupport::TestCase
     assert_in_delta 5 * one, row.water_capacity_m3, 1e-6
   end
 
-  test "a point on a summit drains only itself" do
+  test "a point on a summit drains only what stands around it" do
     synthetic_terrain(@map) { |dx, dy| 210 - Math.hypot(dx, dy) * 0.2 }
     result = Relief::Catchment.new(@map, lng: @centre.x, lat: @centre.y).call
 
     refute result.beyond_relief
-    assert_operator result.area_m2, :<, 10
+    # The disc of the gate, 2 m around: nothing comes from further.
+    assert_in_delta Math::PI * 2**2, result.area_m2, 4
     assert_nil result.capacity_m3
     assert_nil result.fill_rain_mm
+  end
+
+  test "a point reads the water that passes within two metres, not the luck of its lane" do
+    # An even slope to the south: each metre of width is a lane of its own,
+    # and every other one runs a hair lower than its neighbours, which give it
+    # their water a little further up or down.
+    synthetic_terrain(@map) { |dx, dy| 200 + dy * 0.1 + Math.sin(dx * 2.1) * 0.03 }
+    across = (0..6).map do |m|
+      Relief::Catchment.new(@map, lng: @centre.x + m / (111_320 * Math.cos(@centre.y * Math::PI / 180)), lat: @centre.y).call
+    end
+    assert_equal [ 2.0 ], across.map(&:gate_m).uniq
+    areas = across.map(&:area_m2)
+    # 65 m of slope above, about 4 m wide.
+    areas.each { |area| assert_in_delta 65 * 4, area, 65 * 2 }
+    assert_operator areas.max, :<, areas.min * 2, "a metre to the side does not change the answer tenfold: #{areas}"
+  end
+
+  test "a drawn work gathers over its own shape, whatever the gate of a point" do
+    synthetic_terrain(@map) { |_dx, dy| 200 + dy * 0.1 }
+    swale = @map.features.create!(layer: "water", kind: "swale", geometry: line_string([ [ 4.9001, @centre.y ], [ 4.9009, @centre.y ] ]), properties: { "width_m" => 1, "depth_m" => 0.4 })
+    result = Relief::Catchment.new(@map, feature: swale).call
+    assert_nil result.gate_m
+    assert_equal 3886, result.area_m2
   end
 
   test "water that fills a hollow on the way goes on down the valley" do

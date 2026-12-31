@@ -3256,7 +3256,7 @@ export class ReliefController {
       sun,
       // Spread flow says what really arrives on a slope; the single axis
       // only counts the cell itself outside the thalwegs.
-      drained: station?.spread[i] ?? this.drainage?.accumulation[i] ?? 0,
+      drained: (station?.spread[i] ?? this.drainage?.accumulation[i] ?? 0) / this.cell,
       hollow: this.drainage?.depression[i] ?? 0,
       water,
       cold: this.cold.on && this.coldField && this.coldDepth

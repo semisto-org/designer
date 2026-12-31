@@ -123,9 +123,6 @@ const HINT_MS = 3200
 const TRAIL_MS = 1600
 /** Narrower than this on the screen (px), a dug swale is hard to find. */
 const THIN_PX = 8
-/** The hand over the land reads the water passing under the pointer, this wide (px), never wider than this (m). */
-const UNDER_PX = 10
-const UNDER_MAX_M = 4
 /** While a finger draws, the note stays clear of the hand above it (px). */
 const OVER_FINGER = 68
 /** The note glides to its place in about this long (ms). */
@@ -906,9 +903,7 @@ export class StrokeHand {
     const cell = this.land.meta.cellSizeM
     const swale = SwaleStroke.from(this.land.contours(), { c: at.x / cell, r: at.y / cell }, cell)
     const guide = swale?.guide(45).map((p) => ({ x: p.c * cell, y: p.r * cell })) ?? []
-    const eye = this.land.eye()
-    const wide = eye ? Math.min(UNDER_MAX_M, UNDER_PX / Math.max(1e-6, new Sight(eye).metre({ ...at, z: at.altitude }))) : 0
-    const catchment = this.drain ? this.drain.upstream(this.drain.under([at], false, wide * 2)) : null
+    const catchment = this.drain?.passing(at) ?? null
     return (this.hoverWater = { at, guide, catchment })
   }
 
