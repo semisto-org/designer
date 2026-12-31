@@ -98,7 +98,7 @@ nl:
         one: "%{names} blijft bij de steun staan."
         other: "%{names} blijven bij hun steun staan."
       whole: "Alle lagen zijn er."
-      go_see: "Ga voor je graaft 's middags kijken waar de schaduw van '%{name}' stopt."
+      go_see: "Ga voor je graaft rond het middaguur kijken waar de schaduw van '%{name}' stopt."
       go_dig: "Ga voor je graaft de grond hier voelen: een handvol, en je neus."
     search:
       label: "Een plant of een rol zoeken"
