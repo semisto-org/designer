@@ -23,11 +23,20 @@ export type NewHarvest = {
 // Same strata as the server's HarvestLog::WOODY_STRATA (trees, shrubs, climbers).
 const WOODY = new Set(['canopy', 'sub_canopy', 'shrub', 'vine'])
 
-/** A tree, shrub or climber in the ground: the plants a harvest is noted on. */
-export function isHarvestable(feature: MapFeature, planting: Planting | undefined): boolean {
+// Same parts as the server's PlantSpecies::FRUIT_PARTS.
+const FRUIT_PARTS = ['fruit', 'seed']
+
+/** A tree, shrub or climber in the ground: harvest lines may have been noted on it. */
+export function mayHaveHarvests(feature: MapFeature, planting: Planting | undefined): boolean {
   if (feature.properties.kind !== 'plant' || !feature.properties.planted_on) return false
   const strata = planting?.species[String(feature.properties.species_id)]?.strata
   return strata ? WOODY.has(strata) : false
+}
+
+/** One whose fruit or seed is known to be edible: the plants a harvest is offered on, never an alder or a privet. */
+export function isHarvestable(feature: MapFeature, planting: Planting | undefined): boolean {
+  const parts = planting?.species[String(feature.properties.species_id)]?.edibleParts ?? []
+  return mayHaveHarvests(feature, planting) && FRUIT_PARTS.some((part) => parts.includes(part))
 }
 
 /** Amounts that make sense for a stage: a harvest is never « no fruit ». */

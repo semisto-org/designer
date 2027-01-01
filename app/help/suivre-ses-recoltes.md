@@ -9,7 +9,9 @@ Un verger se juge sur des années, pas sur une saison. Le carnet de récolte gar
 
 ## Ce que tu peux noter
 
-Pour chaque arbre, arbuste ou grimpante fruitière, deux sortes de lignes :
+La récolte se propose sur les arbres, arbustes et grimpantes dont le catalogue dit que le fruit ou la graine se mange. Un aulne ou un troène n'en a pas. S'il manque un fruitier, sa fiche est sans doute incomplète : ouvre-la dans le catalogue et touche **Suggérer une correction**.
+
+Pour chacun, deux sortes de lignes :
 
 - **Fruits sur l'arbre** : ce que tu vois en passant, avant la cueillette. **Aucun fruit**, **Quelques fruits**, **Bien chargé** ou **Très chargé**. C'est utile dès que les fruits grossissent, et c'est la seule façon de dire qu'un arbre n'a rien donné.
 - **Aucun fruit** : tu viens cueillir et l'arbre n'a rien. Un seul geste : dans l'application mobile, la ligne est notée tout de suite et tu passes à l'arbre suivant. La saison compte alors comme une saison sans fruits.

@@ -22,7 +22,10 @@ class PlantCatalogueShowcaseTest < ActiveSupport::TestCase
     september = PlantCatalogueShowcase.new(today: Date.new(2026, 9, 15)).catalogue[:month]
     assert_equal 9, september[:number]
     assert_includes september[:harvest][:names], "Pommier"
-    assert_equal PlantSpecies.reviewed.where("9 = ANY(harvest_months)").count, september[:harvest][:count]
+    edible = PlantSpecies.reviewed.where("9 = ANY(harvest_months)").select(&:edible?)
+    assert_equal edible.size, september[:harvest][:count]
+    plant_species(:alder).update!(harvest_months: [ 9 ])
+    assert_equal edible.size, PlantCatalogueShowcase.new(today: Date.new(2026, 9, 15)).catalogue[:month][:harvest][:count], "nothing to pick on an alder"
     april = PlantCatalogueShowcase.new(today: Date.new(2026, 4, 15)).catalogue[:month]
     assert_includes april[:flowering][:names], "Pommier"
   end

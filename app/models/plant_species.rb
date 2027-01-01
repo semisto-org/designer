@@ -15,6 +15,8 @@ class PlantSpecies < ApplicationRecord
   LOOK_FACETS = PlantLook::TRAITS
   SINGLE_FACETS = [ *%i[plant_type strata foliage_type life_cycle growth_rate root_system fertility soil_richness crown_form], *LOOK_FACETS ].freeze
   LIST_FACETS = %i[exposures soil_moisture soil_types soil_ph edible_parts eco_services toxic_for].freeze
+  # The edible parts a harvest is about (HarvestLog): fruit, nuts, seeds.
+  FRUIT_PARTS = %w[fruit seed].freeze
   MONTH_FIELDS = %i[flowering_months fruiting_months harvest_months pruning_months].freeze
   SIZE_FIELDS = %i[height_min_m height_max_m spread_min_m spread_max_m].freeze
   RATING_FIELDS = %i[watering_need edible_rating medicinal_rating].freeze
@@ -160,6 +162,13 @@ class PlantSpecies < ApplicationRecord
   def nitrogen_fixer? = eco_services.include?("nitrogen")
   def melliferous? = eco_services.include?("mellifere")
   def edible? = edible_rating.present? || edible_parts.any?
+  def edible_fruit? = edible_parts.intersect?(FRUIT_PARTS)
+  # Toxic to people, with no part known to be edible.
+  def poisonous? = toxic_for.include?("humans") && !edible?
+
+  # When there is something to pick. The sheet of an inedible plant may still
+  # carry harvest months (alder buckthorn): they are not an invitation.
+  def picking_months = edible? ? harvest_months : []
   def native_in?(country) = country.present? && native_countries.include?(country.to_s.upcase)
   def invasive_in?(country) = country.present? && invasive_countries.include?(country.to_s.upcase)
   def woody? = %w[tree shrub small-shrub climber].include?(plant_type)

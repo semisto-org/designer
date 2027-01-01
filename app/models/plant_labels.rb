@@ -71,7 +71,7 @@ class PlantLabels
         ecoServices: species.eco_services,
         months: {
           flowering: species.flowering_months, fruiting: species.fruiting_months,
-          harvest: species.harvest_months, pruning: species.pruning_months
+          harvest: species.picking_months, pruning: species.pruning_months
         },
         plantedOn: feature.properties["planted_on"].presence,
         plantedPrecision: feature.properties["planted_on_precision"].presence

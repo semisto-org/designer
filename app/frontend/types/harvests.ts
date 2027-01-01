@@ -34,6 +34,8 @@ export type HarvestPlantRow = {
   speciesName: string | null
   varietyId: number | null
   varietyName: string | null
+  /** Whether a new line can be noted: an edible fruit, or lines already there (never on a toxic plant). */
+  harvestable: boolean
   plantedOn: string | null
   bearingFrom: number | null
   seasons: Record<string, SeasonSummary>
@@ -100,7 +102,8 @@ export type PlantHarvestsData = {
   followedSeasons: number[]
   watchSeasons: number
   plant: HarvestPlantRow | null
-  advice: HarvestAdviceData
+  /** Null for a plant whose fruit is not known to be edible. */
+  advice: HarvestAdviceData | null
 }
 
 export type HarvestInput = {
