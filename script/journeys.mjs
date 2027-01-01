@@ -116,7 +116,12 @@ const JOURNEYS = [
         await page.goto(`${base}/maps/${ids.map}`)
         await page.waitForTimeout(3000)
       }],
-      ['Partager', (page) => page.getByRole('button', { name: t('collab.share.button') }).first().click()],
+      // The dialog's code is fetched on the click: wait for it, or the capture
+      // shows the map alone.
+      ['Partager', async (page) => {
+        await page.getByRole('button', { name: t('collab.share.button') }).first().click()
+        await page.getByLabel(t('collab.share.invite_email')).waitFor()
+      }],
       ['Invitation envoyée', async (page, ids) => {
         await page.getByLabel(t('collab.share.invite_email')).fill(ids.email('voisine'))
         await page.getByRole('button', { name: t('collab.share.invite_send') }).click()
