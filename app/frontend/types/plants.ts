@@ -48,6 +48,7 @@ export type SpeciesSummary = {
   nativeCountries: string[]
   invasiveCountries: string[]
   harvestMonths: number[]
+  floweringMonths?: number[]
   /** « proposed »: added from a palette, waiting for Semisto's review (only its author and its maps see it). */
   reviewStatus?: 'proposed' | 'reviewed' | 'rejected'
   /** Plants in the ground over every garden (catalogue search only, anonymous). */
@@ -295,6 +296,8 @@ export type PlantingState = {
   species: Record<string, SpeciesSummary>
   varieties: Record<string, VarietySummary>
   patches: Record<string, PatchState>
+  /** The hedges that say their species, in turn along the line. */
+  hedges?: Record<string, { total: number; items: Pick<PatchState['items'][number], 'speciesId' | 'varietyId' | 'strata' | 'density' | 'count' | 'position' | 'quantity'>[] }>
   strata: Record<Strata, number>
   list: PlantListData
   alerts: PlantingAlerts

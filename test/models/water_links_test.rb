@@ -147,4 +147,24 @@ class WaterLinksTest < ActiveSupport::TestCase
     @tank.properties = @tank.properties.merge("above_ground_m" => 50)
     refute @tank.valid?
   end
+
+  test "a spillway leaves the pond whose edge it is on, and is still to dig with it" do
+    edge = { "type" => "Point", "coordinates" => [ 4.9601, 50.31005 ] }
+    make = ->(**properties) { @map.features.create!(layer: "water", kind: "spillway", geometry: edge, properties: { "width_m" => 1 }.merge(properties.stringify_keys)) }
+    assert_nil make.call.properties["from_id"], "no pond here yet"
+
+    pond = @map.features.create!(layer: "water", kind: "pond", geometry: square(4.96, 50.31), properties: { "planned" => true })
+    spillway = make.call
+    assert_equal [ pond.id, true ], spillway.properties.values_at("from_id", "planned")
+    assert spillway.planned?
+    refute make.call(planned: false).planned?, "what the save says wins"
+
+    spillway.update!(geometry: { "type" => "Point", "coordinates" => [ 4.9605, 50.3105 ] })
+    refute spillway.properties.key?("from_id"), "carried away from the pond, it is nobody's"
+    assert spillway.planned?
+
+    pond.update!(properties: { "built_on" => "2026-09-01" })
+    refute make.call.planned?, "on a pond already there, nothing is guessed"
+    assert_empty WaterLinks::Report.links_of(pond, @map).pluck(:id) & @map.features.where(kind: "spillway").ids
+  end
 end

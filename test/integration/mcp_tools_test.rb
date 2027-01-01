@@ -763,6 +763,32 @@ class McpToolsTest < ActionDispatch::IntegrationTest
     assert_equal "get_element_functions", AiAction.last.tool
   end
 
+  test "get_guild gives the layers held around a plant, those missing with species of the catalogue and their source" do
+    apple = @map.features.create!(layer: "plants", kind: "plant", geometry: { type: "Point", coordinates: [ 4.9051, 50.3401 ] }, properties: { "species_id" => plant_species(:apple).id })
+    patch = @map.features.create!(layer: "plants", kind: "patch", geometry: { type: "Polygon", coordinates: [ [ [ 4.9051, 50.3401 ], [ 4.90513, 50.3401 ], [ 4.90513, 50.34012 ], [ 4.9051, 50.34012 ], [ 4.9051, 50.3401 ] ] ] })
+    patch.patch_items.create!(species: plant_species(:strawberry))
+    data, error = call_tool(@viewer, "get_guild", { map_id: @map.id, feature_id: apple.id })
+    refute error
+    assert_equal [ [ apple.id ], [ patch.id ] ], [ data["plants"], data["patches"] ].map { |list| list.map { _1["id"] } }
+    assert_equal %w[tree ground], data["filled"]
+    missing = data["missing"].index_by { _1["role"] }
+    assert_equal %w[nitrogen shrub herb climber], missing.keys
+    alder = missing["nitrogen"]["offers"].find { _1["species_id"] == plant_species(:alder).id }
+    assert_match(/azote/i, alder["why"])
+    assert alder.key?("source")
+    assert_empty missing["climber"]["offers"], "no climber in the catalogue: none is made up"
+    assert_operator data["bare_soil"]["0"], :>, data["bare_soil"]["15"]
+    assert_match(/lumière n'est pas jugée/, data["note"])
+
+    message, error = call_tool(@viewer, "get_guild", { map_id: @map.id, lng: 4.8, lat: 50.3 })
+    assert error
+    assert_match(/Aucune plante/, message)
+    _, error = call_tool(@viewer, "get_guild", { map_id: @map.id })
+    assert error
+    _, error = call_tool(@stranger, "get_guild", { map_id: @map.id, feature_id: apple.id })
+    assert error
+  end
+
   test "get_season_signs gives the season signs, their days per year and the seasons not yet observed" do
     travel_to Time.utc(2026, 10, 19, 12) do
       centre = @map.boundary.centroid

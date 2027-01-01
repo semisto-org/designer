@@ -4,6 +4,8 @@ import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode 
 import { IconButton } from '@/components/ui/IconButton'
 import { RowButton } from '@/components/ui/RowButton'
 import { Segmented } from '@/components/ui/Segmented'
+import { InkSearch } from '@/relief/guild/InkSearch'
+import type { MetItem } from '@/relief/guild/met'
 import { t } from '@/lib/i18n'
 import type { PlantStrata } from '@/relief/growth'
 import type { KeeperState } from '@/relief/keep/keeper'
@@ -68,13 +70,22 @@ const bow = (rank: number, count: number): CSSProperties => ({
  * and « Rétablir » beside it. It opens on the works of the land (water, path,
  * shelter), the plants of the palette and the whole library.
  */
-export function Godet({ ink, inks, pathInk, onTake, onMore, kept, onStep, onGo, onOpen, said, lesson, circles, onCircle, touch, quiet }: {
+export function Godet({ mapId, ink, inks, pathInk, onTake, onPlant, onMore, asked, types, above, kept, onStep, onGo, onOpen, said, lesson, circles, onCircle, touch, quiet }: {
+  mapId: number
   ink: Ink | null
   /** The plants within reach, those used last first. */
   inks: PlantInk[]
   /** The path as it was last chosen, on foot or for a car. */
   pathInk: PathInk
   onTake: (ink: Ink | null) => void
+  /** A plant found by its name or its role. */
+  onPlant: (item: MetItem) => void
+  /** Words to look for, asked from elsewhere on the page: the pot opens on them. */
+  asked: { words: string } | null
+  /** Nothing of the land is in hand: a letter typed there begins a name. */
+  types: boolean
+  /** What stands over the pot while it is closed (relief/guild). */
+  above: ReactNode
   onMore: (page: 'root' | 'plants') => void
   /** The steps of the history, and what waits for the network. */
   kept: KeeperState
@@ -94,6 +105,28 @@ export function Godet({ ink, inks, pathInk, onTake, onMore, kept, onStep, onGo, 
   quiet: boolean
 }) {
   const [open, setOpen] = useState(false)
+  const [words, setWords] = useState('')
+  // Written rather than pointed: the keyboard is wanted, on a tablet too.
+  const [written, setWritten] = useState(false)
+  useEffect(() => { if (!open) { setWords(''); setWritten(false) } }, [open])
+  useEffect(() => {
+    if (!asked) return
+    setWords(asked.words)
+    setOpen(true)
+  }, [asked])
+  useEffect(() => {
+    if (!types || quiet || open) return
+    const onLetter = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey || !/^\p{L}$/u.test(event.key)) return
+      if ((event.target as HTMLElement | null)?.closest?.('input, textarea, select, [contenteditable], dialog, [role="dialog"]')) return
+      event.preventDefault()
+      setWords(event.key)
+      setWritten(true)
+      setOpen(true)
+    }
+    window.addEventListener('keydown', onLetter)
+    return () => window.removeEventListener('keydown', onLetter)
+  }, [types, quiet, open])
   const id = useId()
   const root = useRef<HTMLDivElement>(null)
 
@@ -138,7 +171,8 @@ export function Godet({ ink, inks, pathInk, onTake, onMore, kept, onStep, onGo, 
     <div ref={root} className={clsx('stroke-keeps pointer-events-none absolute bottom-[calc(1.25rem+var(--ink-up,0rem))] left-(--scene-left) z-20 has-data-thread:z-30 flex flex-col items-start transition-[left,bottom] duration-200', !quiet && '[&_button]:pointer-events-auto')}>
       {open && (
         <div id={id} role="group" aria-label={t('relief_stroke.godet.label')} className="mb-3 flex flex-col items-start gap-1.5">
-          {rows.map((row, rank) => (
+          <InkSearch mapId={mapId} words={words} focus={!touch || written} onWords={setWords} onTake={(item) => { setOpen(false); onPlant(item) }} glyph={(item) => { const Glyph = glyphOf(item.effectiveStrata); return <Dab tone="leaf" shape={item.speciesId}><Glyph strokeWidth={1.9} /></Dab> }} />
+          {!words.trim() && rows.map((row, rank) => (
             <div key={row[0].key} style={bow(rank, rows.length)} className="stroke-ink flex max-w-[calc(100vw-var(--scene-left)-0.75rem)] flex-wrap gap-1.5">
               {row.map((one) => (
                 <RowButton
@@ -156,6 +190,7 @@ export function Godet({ ink, inks, pathInk, onTake, onMore, kept, onStep, onGo, 
           ))}
         </div>
       )}
+      {!open && above}
       {!open && lesson && !quiet && (
         <p className="stroke-ink mb-2 max-w-48 rounded-2xl rounded-bl-sm bg-paper/95 px-3.5 py-2 text-sm leading-snug text-loam-800 shadow-[0_3px_10px_rgb(26_26_26/0.14)]">{lesson}</p>
       )}

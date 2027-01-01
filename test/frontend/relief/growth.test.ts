@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  CHOP_MATURITY, CLEAR_TRUNK, CLIMBER_SUPPORT, GRAFT_CROWN, GRAFT_TRUNK, MANAGED_MATURITY, crownFormOf, foliageOf, inLeaf, monthOfDay, measuredOf, seasonLook, seasonOfMonth, sizeJitter, todaysSeasonMonth, SEASON_MONTH, trunkRadius, MANAGED_SIZE, PLANTING_SIZE, VIGOR_SIZE, calendarYear, crownShade, graftOf, growthShare, insideRing, managedSize, plantForm, plantShade, plantShape, scatter, scenePlants, sizeAt, trainingOf, yearsBetween,
+  CHOP_MATURITY, CLEAR_TRUNK, CLIMBER_SUPPORT, GRAFT_CROWN, GRAFT_TRUNK, MANAGED_MATURITY, crownFormOf, foliageOf, inLeaf, monthOfDay, measuredOf, seasonLook, seasonOfMonth, sizeJitter, todaysSeasonMonth, SEASON_MONTH, trunkRadius, MANAGED_SIZE, PLANTING_SIZE, VIGOR_SIZE, calendarYear, crownShade, graftOf, growthShare, insideRing, managedSize, plantForm, plantShade, plantShape, scatter, scenePlants, sizeAt, standsAt, trainingOf, yearsBetween,
   type GrowingPlantsData, type GrowthInputs, type ScenePlant,
 } from '../../../app/frontend/relief/growth.ts'
 import type { GridMeta } from '../../../app/frontend/relief/grid.ts'
@@ -187,6 +187,16 @@ test('a crown takes the shape its 3D model has', () => {
   assert.equal(tree.kind, 'crown')
   if (tree.kind === 'crown') assert.ok(Math.abs(tree.centre + tree.half - 10) < 1e-9 && tree.radius === 3)
   assert.equal(plantShape('climber', 'vine', 8, 2).height, 2.5)
+})
+
+test('a climber stands no higher than what holds it, and shades no wider than its column', () => {
+  const kiwi = { strata: 'vine' as const, heightM: 8, spreadM: 3, maturityYears: 6 }
+  assert.equal(sizeAt(kiwi, 20)!.height, 8, 'what its sheet says it reaches')
+  assert.deepEqual(standsAt(kiwi, 20), { height: CLIMBER_SUPPORT, spread: 1.2 })
+  assert.equal(standsAt({ ...kiwi, form: 'climber', climbsOnM: 6 }, 20)!.height, 6)
+  assert.equal(standsAt({ ...kiwi, form: 'climber', climbsOnM: 6 }, 1)!.height, sizeAt(kiwi, 1)!.height, 'young, it is not up there yet')
+  assert.equal(standsAt(kiwi, -1), null)
+  assert.deepEqual(standsAt(apple, 20), sizeAt(apple, 20))
 })
 
 test('a pollard or a coppice stays smaller than the same tree left free, at every age', () => {

@@ -30,6 +30,8 @@ Rails.application.routes.draw do
       end
       # Several elements arranged by one gesture in the 3D view: all of it or none.
       resource :arrangement, only: :create
+      # The species that could hold each place of a guild here, and those a word finds (3D ink).
+      resource :guild_offers, only: :show
     end
   end
 

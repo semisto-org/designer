@@ -13,14 +13,20 @@ module Implementation
   class Plan
     DESIGN_LAYERS = %w[water access structures plants animals networks].freeze
 
-    Item = Struct.new(:id, :kind, :layer, :name, :phase_id, :done, :group_key, :label, :estimate, :price_cents, :priced, :strata, :nitrogen, keyword_init: true)
+    Item = Struct.new(:id, :kind, :layer, :name, :phase_id, :done, :group_key, :label, :estimate, :price_cents, :priced, :strata, :nitrogen, :digs, keyword_init: true)
+
+    # What stands on a floor: on a slope, someone levels it first. Below so
+    # much earth (m³) a spade does it on the day.
+    FLOORED = %w[shelter shed greenhouse tiny_house light_dwelling building animal_shelter].freeze
+    LEVELLED_FROM_M3 = 1.0
 
     WOODY_STRATA = %w[canopy sub_canopy shrub vine].freeze
 
     ELEMENTS_SQL = <<~SQL.squish.freeze
       SELECT id, kind, layer, name,
              CASE WHEN properties->>'phase_id' ~ '^[0-9]+$' THEN (properties->>'phase_id')::bigint END AS phase_id,
-             properties->>'planned' = 'true' AS planned,
+             properties->>'planned' = 'true' AS planned, properties->>'tank_type' = 'buried' AS buried,
+             properties->'grading'->>'cut_m3' AS cut_m3,
              CASE WHEN GeometryType(geometry) IN ('LINESTRING', 'MULTILINESTRING') THEN ST_Length(geometry::geography)
                   WHEN GeometryType(geometry) IN ('POLYGON', 'MULTIPOLYGON') THEN ST_Perimeter(geometry::geography) / 2 END AS length_m,
              CASE WHEN GeometryType(geometry) IN ('POLYGON', 'MULTIPOLYGON') THEN ST_Area(geometry::geography) END AS area_m2
@@ -117,10 +123,36 @@ module Implementation
           next unless row["planned"] || row["phase_id"]
           patch = patches[row["id"]]
           estimate, price, priced = patch ? patch_work(patch) : [ WorkEstimate.for_kind(row["kind"], length_m: row["length_m"], area_m2: row["area_m2"]), 0, true ]
-          # A woody patch and one of ground covers have not the same season: two lines.
+          digs = digging(row) unless patch
+          estimate = WorkEstimate.dug(estimate) if digs
+          # A woody patch and one of ground covers have not the same season: two
+          # lines. A buried tank and one on its feet neither.
           Item.new(id: row["id"], kind: row["kind"], layer: row["layer"], name: row["name"], phase_id: row["phase_id"],
-                   done: !row["planned"], group_key: [ "kind", row["kind"], patch && estimate.season ].compact.join(":"), label: nil, estimate:, price_cents: price, priced:,
-                   strata: patch && (woody?(patch) ? "shrub" : "herbaceous"), nitrogen: false)
+                   done: !row["planned"], group_key: [ "kind", row["kind"], (patch || digs) && estimate.season ].compact.join(":"), label: nil, estimate:, price_cents: price, priced:,
+                   strata: patch && (woody?(patch) ? "shrub" : "herbaceous"), nitrogen: false, digs:)
+        end
+      end
+
+      # What one digs for it though its kind does not say so: { how:, m3: }, or nil.
+      def digging(row)
+        return { how: "buried" } if row["buried"]
+        m3 = row["cut_m3"]&.to_f || floors[row["id"]]
+        { how: "levelled", m3: m3.round } if m3 && m3 >= LEVELLED_FROM_M3
+      end
+
+      # The earth under each floor still to build (Relief::Grading#floor), kept
+      # until the element or the relief changes.
+      def floors
+        @floors ||= begin
+          terrain = map.terrain
+          ids = element_rows.select { FLOORED.include?(_1["kind"]) && _1["planned"] && _1["area_m2"] }.map { _1["id"] }
+          if ids.empty? || !terrain&.ready? || !terrain.grid.attached? then {}
+          else
+            grading = Relief::Grading.new(terrain)
+            map.features.where(id: ids).to_h do |feature|
+              [ feature.id, Rails.cache.fetch([ "floor-earth", terrain.id, terrain.updated_at.to_i, feature.id, feature.lock_version ], expires_in: 30.days) { grading.floor(feature) } ]
+            end
+          end
         end
       end
 
@@ -209,7 +241,8 @@ module Implementation
             count: group.size, done: group.count(&:done), featureIds: group.map(&:id),
             quantity: group.sum { _1.estimate.quantity.to_f }.round(1), per: first.estimate.per,
             hours: group.reject(&:done).sum { _1.estimate.hours.to_f }.round(1),
-            machine: first.estimate.machine, unknown: !first.estimate.known?, season: first.estimate.season
+            machine: first.estimate.machine, unknown: !first.estimate.known?, season: first.estimate.season,
+            **(first.digs ? { digs: { how: first.digs[:how], m3: group.sum { _1.digs[:m3].to_i }.nonzero? }.compact } : {})
           }
         end.sort_by { |g| [ DESIGN_LAYERS.index(g[:layer]) || 99, -g[:count] ] }
       end

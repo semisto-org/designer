@@ -224,6 +224,8 @@ class Maps::ReliefControllersTest < ActionDispatch::IntegrationTest
     assert_equal "maps/reliefs/show", page["component"]
     assert_nil page.dig("props", "terrain")
     assert_equal "Europe/Brussels", page.dig("props", "timezone")
+    assert page["props"].key?("hardinessZone")
+    assert_equal [ @map.hardiness_zone ], [ page.dig("props", "hardinessZone") ], "the winters of the place, for the verdict under a plant"
     assert_in_delta 4.9001, page.dig("props", "location", 0), 0.0001
     assert_equal [], page.dig("props", "growingPlants", "plants")
   end

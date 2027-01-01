@@ -44,7 +44,7 @@ fr:
       its_day: "la bonne saison"
       stake: "On ne creuse pas avant %{month}. Ses piquets, tu peux les planter maintenant : tu verras la ligne en vrai, et la pluie te dira si elle est juste."
       dig: "La terre est sèche et tient bien : c'est son moment. Les piquets d'abord, la pelle ensuite."
-      build: "Rien ne l'empêche. Marque sa place au sol, vis une semaine avec, puis construis."
+      build: "Rien à creuser, ni pour ça ni juste à côté. Marque sa place au sol, vis une semaine avec, puis construis."
       plant: "C'est la saison, jusqu'en %{month}, et rien ne sera creusé à côté. Un trou, le plant, du paillage, un seau d'eau."
     text:
       intro: "%{count} piquets, tous les %{spacing} m environ."
@@ -156,6 +156,12 @@ fr:
       after_digging: "après la pelle"
       later: "plus tard"
       why:
+        buried: "Ça s'enterre : on creuse quand la terre est sèche, en %{month}. D'ici là, va voir ce que devient l'eau dans un trou de bêche à cet endroit."
+        levelled: "Le sol est à niveler d'abord : ≈ %{m3} m³ à creuser, quand la terre est sèche, en %{month}."
+        digging_way: "On creusera en travers (%{work}). La pelle d'abord, le chemin ensuite."
+        digging_part: "Une partie attend : on creusera là ou juste à côté (%{work}). Le reste peut se faire."
+        free: "Rien à creuser, ni pour ça ni juste à côté : c'est quand tu veux."
+        in_season: "C'est sa saison."
         dry: "On creuse quand la terre est sèche : en %{month}. Avant, elle colle à la pelle et se tasse sous les pieds."
         dormant: "On plante les racines nues quand la sève dort : en %{month}."
         season: "Sa saison revient en %{month}."

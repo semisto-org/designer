@@ -11,7 +11,7 @@ import type { Keeper } from '@/relief/keep/keeper'
 import type { StrokeHand } from '@/relief/stroke/hand'
 import type { Sight, Spot3 } from '@/relief/stroke/sight'
 import { flagsInSight, liftsOf, type Flag } from '@/relief/walk/near.ts'
-import { Glide } from '@/relief/walk/page/glide.ts'
+import { useGlide } from '@/relief/walk/page/useGlide.ts'
 import type { MapFeature } from '@/types'
 import { accepted, circleAt, grownIn, middleOf, nextAfter, refused, treeSketch } from './proposals.ts'
 import type { Whose, WhoseAi } from './whose.ts'
@@ -55,13 +55,7 @@ const called = (whose: Whose) => (whose.is === 'theirs' ? whose.name : '')
 
 /** What the AI proposes, on the land: how wide each will stand, in pencil, and its name on a slip. */
 export default function Proposals({ ref, hand, keeper, controller, proposals, nameOf, whose, held, quiet, room, take, say }: Props) {
-  const glide = useMemo(() => new Glide(() => controller.current, hand.calm), [controller, hand])
-  useEffect(() => {
-    const off = (event: Event) => { if (event.target instanceof HTMLCanvasElement) glide.stop() }
-    window.addEventListener('pointerdown', off, true)
-    window.addEventListener('wheel', off, true)
-    return () => { glide.stop(); window.removeEventListener('pointerdown', off, true); window.removeEventListener('wheel', off, true) }
-  }, [glide])
+  const glide = useGlide(controller, hand.calm)
 
   /** It comes into the hand, and into sight when it is not: near enough to judge its place. */
   const look = useCallback((feature: MapFeature) => {

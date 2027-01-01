@@ -7,7 +7,7 @@ import { notches, PULL_PX, pulled } from '../../../app/frontend/relief/stroke/bu
 import { DrainField } from '../../../app/frontend/relief/stroke/drain.ts'
 import type { GroundSpot, StrokeLand } from '../../../app/frontend/relief/stroke/land.ts'
 import { closedLoop } from '../../../app/frontend/relief/stroke/loop.ts'
-import { areaOf, patchCount } from '../../../app/frontend/relief/stroke/planting.ts'
+import { areaOf, DENSITY, patchCount } from '../../../app/frontend/relief/stroke/planting.ts'
 import { PlantStroke, type PlantInk } from '../../../app/frontend/relief/stroke/plantStroke.ts'
 import { Sight } from '../../../app/frontend/relief/stroke/sight.ts'
 import { bankOf, WaterStroke } from '../../../app/frontend/relief/stroke/waterStroke.ts'
@@ -137,7 +137,7 @@ test('the bank stands on the lower side of the swale', () => {
 
 const apple: PlantInk = {
   kind: 'plant', key: '1', speciesId: 1, varietyId: null, name: 'Pommier', spacing: 4,
-  plant: { x: 0, y: 0, heightM: 5, spreadM: 4.3 } as ScenePlant, needs: { exposures: [], soilMoisture: [] } as unknown as PlantInk['needs'],
+  plant: { x: 0, y: 0, heightM: 5, spreadM: 4.3, strata: 'sub_canopy' } as ScenePlant, needs: { exposures: [], soilMoisture: [] } as unknown as PlantInk['needs'],
 }
 
 test('the plant ink: a tap sets one, a line a row, a loop a patch', () => {
@@ -169,7 +169,7 @@ test('the plant ink: a tap sets one, a line a row, a loop a patch', () => {
   }
   const patch = loop.shape()
   assert.ok(patch.kind === 'patch')
-  assert.equal(patch.count, patchCount(patch.areaM2, 4))
+  assert.equal(patch.count, patchCount(patch.areaM2, DENSITY.sub_canopy))
   assert.equal(patch.spots.length, patch.count)
 })
 

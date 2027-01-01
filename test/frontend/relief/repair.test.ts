@@ -139,6 +139,45 @@ test('two crowns of the same storey too close are said, not a shrub under a tree
   assert.deepEqual(rules([a], [b, shrub]), [['tight', 'warn', 3.5]])
 })
 
+test('the nearest neighbour is named with the year their crowns come to it, whatever its storey', () => {
+  // Half a metre more of crown every year, up to its adult width.
+  const grows = (spread: number, strata: string, tall = true) => ({ spread, tall, strata, spreadIn: (year: number) => Math.min(spread, year / 2) })
+  const guild = new Map([[10, grows(6, 'canopy')], [11, grows(4, 'shrub')], [12, grows(1, 'herbaceous', false)], [13, grows(2, 'vine')]])
+  const at = (id: number, x: number) => thingsOf([feature(id, 'plants', 'plant', { type: 'Point', coordinates: [x, 0] })], linesOf as never, guild, (f) => `#${f.properties.id}`)
+  const said = (moving: Thing[], around: Thing[]) => near(moving, around, { kindly: true, until: 30 }).map((c) => [c.rule, c.other.id, c.year])
+  // A shrub 60 cm from a tree stands in its branches: said, though they are of two storeys.
+  // The year is that of the first touch, as for any two crowns.
+  assert.deepEqual(said(at(11, 0.6), at(10, 0)), [['tight', 10, 2]])
+  // A little further, they are two layers: when they meet, and no warning.
+  const [layer] = near(at(11, 2.4), at(10, 0), { kindly: true })
+  assert.deepEqual([layer.rule, layer.tone, layer.year], ['touch', 'far', 5])
+  assert.deepEqual(said(at(12, 0.6), [...at(11, 0), ...at(10, 2.7)]), [['touch', 11, 2]])
+  assert.deepEqual(said(at(12, 9), at(10, 0)), [])
+  // A row is not told one by one.
+  assert.deepEqual(near([...at(12, 0.6)], at(11, 0)), [])
+})
+
+test('a tree near a buried tank is told of its roots; a herb, or a tank that stands on the ground, is not', () => {
+  const tank = (props = {}) => thingsOf([feature(30, 'water', 'water_tank', { type: 'Point', coordinates: [0, 0] }, { capacity_l: 5000, ...props })], linesOf as never, crowns, () => 'Citerne')
+  const at = (id: number, x: number) => things(feature(id, 'plants', 'plant', { type: 'Point', coordinates: [x, 0] }))
+  assert.deepEqual(rules(at(10, 2.5), tank()), [['roots', 'warn', 1.6]])
+  assert.deepEqual(rules(at(12, 2.5), tank()), [])
+  assert.deepEqual(rules(at(10, 2.5), tank({ tank_type: 'above_ground' })), [])
+  assert.deepEqual(rules(at(10, 4), tank()), [])
+})
+
+test('a climber beside its wall has what it needs; a tree there is told of its branches', () => {
+  const wall = things(feature(22, 'structures', 'shelter', { type: 'Polygon', coordinates: [[[0, -2], [3, -2], [3, 2], [0, 2], [0, -2]]] }))
+  const crown = { spread: 4, tall: true, spreadIn: (year: number) => Math.min(4, year / 4) }
+  const at = (strata: string, x: number) => thingsOf([feature(9, 'plants', 'plant', { type: 'Point', coordinates: [x, 0] })], linesOf as never, new Map([[9, { ...crown, strata }]]), () => 'x')
+  const said = (own: Thing[]) => near(own, wall, { kindly: true }).map((c) => [c.rule, c.tone])
+  assert.deepEqual(said(at('vine', -0.33)), [['climbs', 'far']])
+  assert.deepEqual(said(at('vine', -2)), [])
+  assert.deepEqual(said(at('sub_canopy', -0.6)), [['crown', 'bad']])
+  assert.equal(near(at('sub_canopy', -0.6), wall)[0].year, 5)
+  assert.deepEqual(said(at('vine', 1)), [['in_building', 'bad']])
+})
+
 test('a line that crosses a pond, a house or a swale is told so; one that arrives there is not', () => {
   const pond = things(pondAt(0))
   const path = (coordinates: number[][]) => things(feature(20, 'access', 'path', { type: 'LineString', coordinates }, { width_m: 1.2 }))

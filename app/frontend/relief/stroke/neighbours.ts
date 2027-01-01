@@ -25,13 +25,14 @@ export class Neighbours {
     this.nameOf = nameOf
   }
 
-  closes(own: readonly Thing[], year: number): Close[] {
+  /** `from`: the year of the plan one is in; crowns are followed from there on. */
+  closes(own: readonly Thing[], year: number, from: number): Close[] {
     if (!own.length) return []
     const features = this.land.features()
     if (this.kept?.features !== features || this.kept.year !== year) {
       this.kept = { features, year, things: thingsOf(features, (one) => linesOf(one.geometry, (p) => toGrid(this.land.meta, p)), this.land.grown(year), this.nameOf) }
     }
-    return near(own, this.kept.things)
+    return near(own, this.kept.things, { kindly: own.length === 1, from, until: year })
   }
 }
 
@@ -44,12 +45,15 @@ export function plantThings(plant: ScenePlant, spots: readonly Spot[], year: num
   const size = sizeAt(plant, Math.max(0, year - plant.start))
   const tall = plant.form === 'tree' || (size?.height ?? 0) >= 3
   const every = Math.ceil(spots.length / MOST)
-  return spots.filter((_, i) => i % every === 0).map((spot) => ({ ...drawnThing(tall ? 'tree' : 'shrub', 'plant', [spot], false), crown: (size?.spread ?? 1) / 2, strata: plant.strata }))
+  const crownIn = (at: number) => (sizeAt(plant, at - plant.start)?.spread ?? 0) / 2
+  return spots.filter((_, i) => i % every === 0).map((spot) => ({ ...drawnThing(tall ? 'tree' : 'shrub', 'plant', [spot], false), crown: (size?.spread ?? 1) / 2, crownIn, strata: plant.strata }))
 }
 
 /** Two things too close: the way between them, its length, in the colour of the trouble. */
 export function paintCloses(paper: Paper, sight: Sight, closes: readonly Close[], up: (p: Spot) => Spot3, words: (metres: number) => string) {
   for (const { tone, metres, from, to, rule } of closes) {
+    // Two storeys that meet: said in words, nothing to mark on the land.
+    if (rule === 'touch') continue
     const color = tone === 'bad' ? FITS.poor : tone === 'warn' ? FITS.fair : PENCIL
     const [a, b] = [up(from), up(to)]
     if (metres < 0.05 || rule.startsWith('crosses') || rule === 'overlaps') { paper.dot(a, 6.5, color); continue }

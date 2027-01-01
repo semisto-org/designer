@@ -44,7 +44,7 @@ nl:
       its_day: "het juiste seizoen"
       stake: "Graven doe je niet voor %{month}. De piketten kun je nu al zetten: je ziet de lijn in het echt, en de regen zegt je of ze klopt."
       dig: "De grond is droog en houdt goed: dit is het moment. Eerst de piketten, dan de schop."
-      build: "Niets houdt je tegen. Teken de plaats af op de grond, leef er een week mee en bouw dan."
+      build: "Er valt niets te graven, hier niet en vlak ernaast niet. Teken de plaats af op de grond, leef er een week mee en bouw dan."
       plant: "Dit is het seizoen, tot in %{month}, en vlak ernaast wordt niets gegraven. Een gat, de plant, mulch, een emmer water."
     text:
       intro: "%{count} piketten, ongeveer om de %{spacing} m."
@@ -156,6 +156,12 @@ nl:
       after_digging: "na het graven"
       later: "later"
       why:
+        buried: "Dit gaat de grond in: graven doe je als de grond droog is, in %{month}. Kijk intussen wat het water doet in een spadesteek op die plek."
+        levelled: "Eerst moet de vloer vlak: ≈ %{m3} m³ uit te graven, als de grond droog is, in %{month}."
+        digging_way: "Hier wordt dwars doorheen gegraven (%{work}). Eerst de schop, dan het pad."
+        digging_part: "Een deel wacht: daar of vlak ernaast wordt nog gegraven (%{work}). De rest kan al."
+        free: "Er valt niets te graven, hier niet en vlak ernaast niet: het kan wanneer je wil."
+        in_season: "Dit is het seizoen."
         dry: "Graven doe je als de grond droog is: in %{month}. Eerder plakt hij aan de schop en trap je hem vast."
         dormant: "Blote wortels plant je als de sappen slapen: in %{month}."
         season: "Het juiste seizoen komt terug in %{month}."

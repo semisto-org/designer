@@ -26,8 +26,8 @@ nl:
       gathers: "vangt het water van ≈ %{area}"
       gathers_beyond: "vangt het water van minstens %{area}"
       holds: "houdt ≈ %{volume} vast"
-      here: "het water van ≈ %{area} komt hier langs"
-      here_beyond: "het water van minstens %{area} komt hier langs"
+      here: "het water van ≈ %{area} komt hier langs, over %{width} breed"
+      here_beyond: "het water van minstens %{area} komt hier langs, over %{width} breed"
       pond: "Poel van %{area}"
       on_contour: "op de hoogtelijn gelegd"
       falls: "een sloot: ze daalt ≈ %{drop}"
@@ -43,6 +43,8 @@ nl:
       every: "om de %{distance}, over %{length}"
       full: "de rij stopt bij %{count} planten"
       over: "op %{area}"
+      shade_of: "dat is de schaduw van: %{name}"
+      shade_from: "%{name} neemt de zon weg vanaf jaar %{year}"
       partly: "op sommige plekken: %{why}"
     climb:
       path:
@@ -66,6 +68,7 @@ nl:
       loop_shelter: "Maak een lus rond de schuilplaats, of tik op de grond voor een kleine van 4 × 3 m."
       narrow: "Te smal om te schuilen: maak je lus breder."
       large_shelter: "Dat is een loods! Maak je lus kleiner."
+      finger: "Je potlood tekent, je vinger verschuift het beeld."
     made:
       swale: "Wadi, %{length}"
       ditch: "Sloot, %{length}"

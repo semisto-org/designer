@@ -372,7 +372,7 @@ fr:
         sun_hours: "Soleil direct : %{hours} sur %{daylight} de jour"
         in_sun: "À %{time} : au soleil"
         in_shade: "À %{time} : à l'ombre"
-        drained: "Surface drainée en amont : %{area}"
+        drained: "Eau qui coule ici, par mètre de large : celle de ≈ %{area}"
         hollow: "Dans une cuvette : l'eau peut y monter de %{depth}"
         water: "Eau : %{depth}"
         water_speed: "Eau : %{depth}, %{speed} m/s"

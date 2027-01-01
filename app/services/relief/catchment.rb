@@ -23,27 +23,34 @@ module Relief
     end
 
     KINDS = %w[pond basin wetland dry_pond soakaway swale keyline rain_garden half_moon check_dam fascine beaver_dam_analogue hedge_bank diversion].freeze
+    # At a point where nothing is drawn, the water that passes this close to it
+    # (m). A cell gives its water to one neighbour, so on an even slope each
+    # lane is one metre wide and a single cell reads the luck of its lane: 4 m²
+    # beside 46. The hand that draws in 3D reads the same gate
+    # (POINT_GATE_M, relief/stroke/drain.ts).
+    POINT_GATE_M = 2.0
     # An infiltration test this close speaks for the element's soil; farther,
     # the median of the map's tests stands in.
     NEARBY_TEST_M = 50
 
     Result = Data.define(:geometry, :area_m2, :inside_boundary_m2, :beyond_relief, :cell_size_m,
                          :capacity_m3, :fill_rain_mm, :annual_rain_m3, :annual_rainfall_mm,
-                         :infiltration_mm_h, :infiltration_distance_m, :empties_in_h, :outlet) do
+                         :infiltration_mm_h, :infiltration_distance_m, :empties_in_h, :outlet, :gate_m) do
       def as_json(*)
         {
           geometry:, areaM2: area_m2, insideBoundaryM2: inside_boundary_m2, beyondRelief: beyond_relief,
           cellSizeM: cell_size_m, capacityM3: capacity_m3, fillRainMm: fill_rain_mm,
           annualRainM3: annual_rain_m3, annualRainfallMm: annual_rainfall_mm,
           infiltrationMmH: infiltration_mm_h, infiltrationDistanceM: infiltration_distance_m, emptiesInH: empties_in_h,
-          outlet:
+          outlet:, gateM: gate_m
         }.compact
       end
     end
 
     def self.applies_to?(feature) = KINDS.include?(feature.kind)
 
-    # A feature, or a point (lng/lat) for a place where nothing is drawn yet.
+    # A feature, or a point (lng/lat) for a place where nothing is drawn yet:
+    # the water that passes within POINT_GATE_M of it (`gate_m`).
     # `snap_m`: a point moves to the cell within that distance where the
     # most water passes, so a point read on a river map lands on the valley
     # floor of a coarse grid instead of the slope beside it (`outlet`).
@@ -71,7 +78,7 @@ module Relief
         target = @feature ? [ @feature.id, @feature.lock_version ] : [ @lng.round(6), @lat.round(6), @snap_m ]
         settings = @map.effective_water_settings.slice("annual_rainfall_mm")
         tests = Digest::SHA1.hexdigest(@map.infiltration_measurements.to_json)[0, 12]
-        [ "relief/catchment/v3", @terrain.id, @terrain.version, @map.boundary && Digest::SHA1.hexdigest(@map.boundary.as_text)[0, 12], settings, tests, *target ]
+        [ "relief/catchment/v5", @terrain.id, @terrain.version, @map.boundary && Digest::SHA1.hexdigest(@map.boundary.as_text)[0, 12], settings, tests, *target ]
       end
 
       def compute
@@ -112,7 +119,8 @@ module Relief
           infiltration_mm_h: infiltration,
           infiltration_distance_m: distance,
           empties_in_h: empties,
-          outlet:
+          outlet:,
+          gate_m: (point_gate.round(2) unless @feature || outlet)
         )
       end
 
@@ -152,10 +160,31 @@ module Relief
         [ (sorted.size.odd? ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2).round(1), nil ]
       end
 
+      # How far (m) from a point its water is counted; never less than about one cell.
+      def point_gate = [ POINT_GATE_M, @cell_m * 0.75 ].max
+
       # Grid cells under the element: its surface, its line widened to its
       # width, or a disc around a point; never less than about one cell.
       def target_cells(radius = nil)
+        return gate_cells unless @feature || radius
+
         Mask.for_geometry(target_area(radius), @extent).each_byte.with_index.filter_map { |byte, i| i if byte == 1 && @heights[i] }
+      end
+
+      # The cells whose middle lies within the gate, from the middle of the
+      # point's own cell: the same ones for the hand in 3D (DrainField#gate),
+      # and the same answer anywhere in that cell.
+      def gate_cells
+        middle = @grid.index_at(@lng, @lat) or return []
+        reach = point_gate / @cell_m - 1e-6
+        around = (-reach.ceil..reach.ceil).to_a
+        around.product(around).filter_map do |dr, dc|
+          c, r = middle % @cols + dc, middle / @cols + dr
+          next if Math.hypot(dc, dr) >= reach || !c.between?(0, @cols - 1) || !r.between?(0, @rows - 1)
+
+          i = r * @cols + c
+          i if @heights[i]
+        end
       end
 
       def target_area(snap = nil)
@@ -167,7 +196,7 @@ module Relief
             width = @feature.properties.to_h["diameter_m"].to_f unless line
             [ @feature.geometry.as_text, [ width / 2, radius ].max ]
           else
-            [ "POINT(#{@lng} #{@lat})", radius ]
+            [ "POINT(#{@lng} #{@lat})", snap || point_gate ]
           end
         wkt = Map.connection.select_value(
           "SELECT ST_AsText(ST_Buffer(ST_GeomFromText($1, 4326)::geography, $2)::geometry)", "catchment", [ geometry, radius ]

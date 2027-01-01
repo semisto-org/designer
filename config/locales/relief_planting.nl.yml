@@ -22,15 +22,26 @@ nl:
         fair: In de gaten houden
         poor: Moeilijke plek
         unknown: Niet genoeg informatie
-        sun: In de volle zon om 12 uur in juni
-        shade_ok: In de schaduw om 12 uur in juni, wat ze verdraagt
-        shade_for_sun: In de schaduw om 12 uur in juni, terwijl ze zon wil
-        sun_for_shade: In de volle zon om 12 uur in juni, terwijl ze liever schaduw heeft
+        sun: "In de volle zon als die in juni het hoogst staat (rond %{time})"
+        shade_ok: "In de schaduw als de zon in juni het hoogst staat (rond %{time}), wat ze verdraagt"
+        shade_for_sun: "In de schaduw als de zon in juni het hoogst staat (rond %{time}), terwijl ze zon wil"
+        sun_for_shade: "In de volle zon als die in juni het hoogst staat (rond %{time}), terwijl ze liever schaduw heeft"
         soil_match: Een bodem met de vochtigheid die ze graag heeft
         soil_wetter: Een bodem die natter is dan ze graag heeft
         soil_drier: Een bodem die droger is dan ze graag heeft
         frost_pocket: Een laagte waar koude lucht zich ophoopt in heldere nachten
         frost_flowers: "Een laagte met late vorst: haar vroege bloemen kunnen er bevriezen"
+        frost_tender: "Koude lucht blijft er in de winter hangen, en ze is hier maar net winterhard"
+        frost_unsaid: "Koude lucht blijft er in heldere nachten hangen. Na te kijken: haar fiche zegt niet alles over haar vorstbestendigheid"
+        cool_flowers: "Iets kouder in heldere nachten: haar eerste bloemen kunnen er bevriezen"
+        too_cold: "De winters zijn hier te koud voor haar"
+        no_support: "Niets om in te klimmen binnen een meter: ze heeft een muur, een omheining of een pergola nodig"
+        in_ditch: "In de greppel: haar wortels zouden er na elke flinke bui verdrinken. Plant ze er net naast"
+        ditch_ok: "In de greppel, waar het water blijft staan: dat heeft ze graag"
+        on_tank: "Op de ingegraven regenput: haar wortels hebben er geen plaats en kunnen de put beschadigen"
+        over_tank: "Op de ingegraven regenput. Na te kijken: hoeveel aarde erop ligt"
+        on_cistern: "Op de regenton"
+        in_river: "In de waterloop: te veel water voor haar"
         in_pond: "In de poel: te veel water voor haar"
         in_basin: "In de vijver: te veel water voor haar"
         in_water: In het water, waar ze thuishoort
@@ -39,7 +50,7 @@ nl:
         model: "Gelezen op het reliëfmodel: ter plaatse te bevestigen."
       check:
         title: Ter plaatse te controleren
-        june_noon: op een middag in juni, of er schaduw valt
+        june_noon: "op een dag in juni rond %{time}, als de zon het hoogst staat, of er schaduw valt"
         after_rain: na een flinke regenbui, of het water er blijft staan
         spring_frost: op een ochtend met lentevorst, of de rijp er blijft liggen
         add: Toevoegen aan mijn taken

@@ -11,6 +11,13 @@ class StrataDensityAndGrowthTest < ActiveSupport::TestCase
     assert_nil StrataDensity.spacing_m(0)
   end
 
+  test "a patch drawn in 3D has the density its sheet and the flat map would give it" do
+    table = Rails.root.join("app/frontend/relief/stroke/planting.ts").read[/DENSITY: Record<PlantStrata, number> = \{(.*?)\}/, 1]
+    in_3d = table.scan(/(\w+): ([\d.]+)/).to_h { |strata, density| [ strata, density.to_f ] }
+    assert_equal PlantVocabulary::STRATA.sort, in_3d.keys.sort
+    in_3d.each { |strata, density| assert_equal StrataDensity.default_for(strata), density, strata }
+  end
+
   test "growth model golden values" do
     assert_in_delta 0.5883, GrowthModel.maturity_fraction(5, 10), 0.0001
     assert_equal 1.0, GrowthModel.maturity_fraction(10, 10)

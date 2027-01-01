@@ -7,7 +7,7 @@
 // goes on. Pure, tested in test/frontend/relief.
 
 import type { MapFeature } from '@/types'
-import { edited, featureOf, laid, met, patchOf, renamed, same, stateOf, type Change, type ElementState, type Strays } from '../../map/editor/steps.ts'
+import { edited, featureOf, laid, met, patchOf, renamed, same, stateOf, type Change, type ElementState, type PatchPlant, type Strays } from '../../map/editor/steps.ts'
 
 export type Done = 'do' | 'undo' | 'redo'
 
@@ -53,8 +53,8 @@ export type Parcel = {
 
 /** One line of the request (Arrangement). */
 export type Op =
-  | { op: 'save'; id: number; lock_version?: number; feature: Partial<ElementState>; keep_links: boolean }
-  | { op: 'create'; key: string; feature: ElementState; keep_links: boolean; copy_of?: number; twin?: true; items?: unknown[] }
+  | { op: 'save'; id: number; lock_version?: number; feature: Partial<ElementState>; keep_links: boolean; items?: PatchPlant[]; items_were?: PatchPlant[] }
+  | { op: 'create'; key: string; feature: ElementState; keep_links: boolean; copy_of?: number; twin?: true; items?: PatchPlant[] }
   | { op: 'trash'; id: number; lock_version?: number }
   | { op: 'restore'; id: number }
 
@@ -92,6 +92,11 @@ const REBASES = 6
 const idsOf = (parcel: Parcel) => parcel.changes.map((change) => change.id)
 /** The steps of the history a parcel speaks of. */
 export const stepsOf = ({ of, through }: Pick<Parcel, 'of' | 'through'>): readonly string[] => through ?? [of]
+/** The composition of a patch goes beside its columns, with the one it was changed from: the server keeps it apart. */
+function apart<T extends Partial<ElementState>>(state: T, were?: PatchPlant[]): { feature: Omit<T, 'items'>; items?: PatchPlant[]; items_were?: PatchPlant[] } {
+  const { items, ...feature } = state
+  return { feature, ...(items ? { items, ...(were ? { items_were: were } : {}) } : {}) }
+}
 /** An element and what only followed it in this gesture. */
 const withFollowers = (parcel: Parcel, id: number) => new Set([id, ...parcel.changes.flatMap((change) => (change.with === id ? [change.id] : []))])
 
@@ -330,9 +335,10 @@ export class Outbox {
       const clash = (reason: Clash['reason'], keys: string[] = []) => clashes.push({ id, reason, keys, ...(parcel.who[id] ?? { by: null, own: false }) })
       if (change.is === 'made') {
         if (id > 0) { if (!now) { ops.push({ op: 'restore', id }); back.set(id, change.state) } } else {
+          const { feature, items = change.making?.items } = apart(change.state)
           ops.push({
-            op: 'create', key: String(id), feature: change.state, keep_links,
-            ...(change.making?.copyOf != null ? { copy_of: change.making.copyOf } : {}), ...(change.making?.twin ? { twin: true as const } : {}), ...(change.making?.items ? { items: change.making.items } : {}),
+            op: 'create', key: String(id), feature, keep_links,
+            ...(change.making?.copyOf != null ? { copy_of: change.making.copyOf } : {}), ...(change.making?.twin ? { twin: true as const } : {}), ...(items ? { items } : {}),
           })
         }
         continue
@@ -342,11 +348,11 @@ export class Outbox {
         if (change.is === 'taken') continue
         const restored = back.get(id)
         if (restored) {
-          ops.push({ op: 'save', id, feature: patchOf(restored, laid(restored, change, true).state), keep_links })
+          ops.push({ op: 'save', id, ...apart(patchOf(restored, laid(restored, change, true).state)), keep_links })
           continue
         }
         if (mine && parcel.whole[id]) {
-          ops.push({ op: 'restore', id }, { op: 'save', id, feature: parcel.whole[id], keep_links: true })
+          ops.push({ op: 'restore', id }, { op: 'save', id, ...apart(parcel.whole[id]), keep_links: true })
           continue
         }
         clash('gone')
@@ -370,7 +376,7 @@ export class Outbox {
         clash('changed', laying.clashes)
         ops.push({ op: 'save', id, lock_version: lockVersion - 1, feature: { name: state.name }, keep_links })
       } else if (laying.moved) {
-        ops.push({ op: 'save', id, lock_version: lockVersion, feature: patchOf(state, laying.state), keep_links })
+        ops.push({ op: 'save', id, lock_version: lockVersion, ...apart(patchOf(state, laying.state), state.items), keep_links })
       }
     }
     // What only followed another goes with the answer given for that one.

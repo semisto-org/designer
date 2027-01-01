@@ -5,6 +5,7 @@ import { IconButton } from '@/components/ui/IconButton'
 import { t } from '@/lib/i18n'
 import type { PaletteItem } from '@/types/plants'
 import type { CarryInfo } from './controller.ts'
+import { checkWords, fitWords } from './fitWords.ts'
 import type { FitCheck, FitLevel, PlantFit } from './plantFit.ts'
 
 /** The plant in hand in the 3D view, carried to its place (chosen in « Ajouter », relief/panel/AddSheet.tsx). */
@@ -31,7 +32,7 @@ export function FitSummary({ fit }: { fit: PlantFit }) {
         {fit.notes.map((note) => (
           <li key={note.key} className="flex items-start gap-2 text-sm text-loam-700">
             <span className={clsx('mt-1.5 h-2 w-2 shrink-0 rounded-full', NOTE_DOT[note.tone])} />
-            {t(`relief.planting.fit.${note.key}`)}
+            {fitWords(note.key)}
           </li>
         ))}
       </ul>
@@ -41,7 +42,7 @@ export function FitSummary({ fit }: { fit: PlantFit }) {
 
 /** What to go and see, and when, for a spot the model is unsure of. */
 export function checksText(checks: FitCheck[]): string {
-  return checks.map((check) => t(`relief.planting.check.${check}`)).join(', ')
+  return checks.map((check) => checkWords(check)).join(', ')
 }
 
 export function PlantingCard({ tool, touch, yearLabel, stationReady, last, onAnother, onStop, onAddCheck }: {

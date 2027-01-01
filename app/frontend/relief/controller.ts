@@ -20,9 +20,10 @@ import { applyDesigns, heightAt, type Design, type Footprint, type GridPoint } f
 import { COMPACT_DETAIL_BUDGET, DETAIL_BUDGET, fineAt, refineGround, type FineGround } from './detail.ts'
 import { polygonMask, toGrid, toLngLat, type GridMeta } from './grid.ts'
 import { arrived, distanceAt, towards, zoomAt, type SharedView } from './sharedView.ts'
-import { crownShadow, noonSun, plantFit, type PlantFit, type PlantNeeds } from './plantFit.ts'
-import { changedFeatures, sameGrowing } from './unchanged'
-import { trulySuits } from './stroke/suits'
+import { JuneLight } from './juneLight.ts'
+import { crownShadow, needsSun, noonSun, plantFit, type PlantFit, type PlantNeeds } from './plantFit.ts'
+import { changedFeatures, sameGrowing } from './unchanged.ts'
+import { trulySuits } from './stroke/suits.ts'
 import { coldAirField, coldLayer, type ColdAirField } from './coldAir.ts'
 import { analyzeDrainage, decodeGrid, downsample, RainSimulation, type Drainage } from './hydro.ts'
 import { designedSoil, joinNetwork, rainOnWorks, rainOptions, rainSoil, rainStep, stepNetwork, type RainGrid, type RainLand } from './rainRun.ts'
@@ -59,7 +60,7 @@ import { withoutSteps } from './steps.ts'
 import { fenceRuns } from './fences.ts'
 import { figureSpots } from './figures.ts'
 import { fixtures, ribbons } from './fixtures.ts'
-import { underfoot, type Underfoot } from './underfoot.ts'
+import { climbable, HOLDS_M, underfoot, type Underfoot } from './underfoot.ts'
 import { onPontoon, pontoons, type Pontoon } from './pontoons.ts'
 import type { SunLand } from './ideas/figures.ts'
 import { daylightWindow, shadowMask, sunHours, sunPosition, zonedTime, type SunPosition } from './sun.ts'
@@ -121,6 +122,7 @@ export type ProbeInfo = {
   landcover: { label: string; rate: number; storage: number } | null
   above: number | null
   sun: { hours: number; daylight: number } | { inSun: boolean } | null
+  /** The land whose water runs through each metre of width here (m²), spread over the slope as it runs. */
   drained: number
   hollow: number
   water: { depth: number; speed: number } | null
@@ -196,6 +198,8 @@ export type ControllerOptions = {
   soil: SoilModel
   location: [number, number] | null
   timezone: string
+  /** The USDA hardiness zone of the place, when it is known. */
+  hardinessZone?: number | null
   layerColors: Record<string, string>
   /** The building footprints (GET /maps/:id/relief/buildings), or null without a provider. */
   buildingsUrl: string | null
@@ -312,6 +316,8 @@ export type ShapeState = ShapeMeasure & {
 
 /** Nearer than this (px), a point or a line is what one touches, before the surface it lies on. */
 const TOUCHED_PX = 12
+/** A tree this high (m) can carry a climber; a younger one would be smothered. */
+const CARRIES_M = 5
 
 /** Lines lying on the ground: read again each time what they follow changed (`setLines`). */
 export type GroundLines = { of: () => XY[][]; color: string; width: number; opacity?: number; dashed?: boolean }
@@ -329,6 +335,9 @@ type ShapeSession = {
 
 const AXIS_FRAME_BUDGET_MS = 11
 const nextPaint = () => new Promise((resolve) => setTimeout(resolve, 30))
+
+/** Hidden plants are no plants to the hand: always the same none, or it would read its verdicts again at every image. */
+const NO_PLANTS: readonly ScenePlant[] = []
 
 export class ReliefController {
   options: ControllerOptions
@@ -808,7 +817,7 @@ export class ReliefController {
     const plant = index >= 0 ? this.plants.find((p) => p.plant === index) : null
     if (!plant) return null
     const p = data.plants[index]
-    return { plant, needs: { exposures: p.exposures ?? [], soilMoisture: p.soilMoisture ?? [], flowering: p.flowering ?? [], strata: plant.strata } }
+    return { plant, needs: { exposures: p.exposures ?? [], soilMoisture: p.soilMoisture ?? [], flowering: p.flowering ?? [], strata: plant.strata, hardinessZone: p.hardinessZone ?? null } }
   }
 
   /** The map's plants changed (one placed, moved, removed, a draft reviewed): the 3D follows. */
@@ -819,8 +828,6 @@ export class ReliefController {
     this.owed.plants = false
     this.plants = scenePlants(this.meta, data)
     this.plantShadeCache = null
-    this.junePlants = null
-    this.handShade = null
     if (this.plants.length) this.layoutPlants()
     else {
       this.scene.setPlants(null)
@@ -844,8 +851,8 @@ export class ReliefController {
   // ---- Placing or moving a plant in 3D ---------------------------------------------
 
   private carry: { plant: ScenePlant; needs: PlantNeeds } | null = null
-  /** Sun (1) or shade (0) at noon on 21 June, with the plants of the year shown; redone when they change. */
-  private junePlants: { year: number; mask: Uint8Array } | null = null
+  /** The noon sun of June a plant is judged by, the plants there in leaf whatever the season shown (juneLight.ts). */
+  private june: JuneLight | null = null
 
   get carrying(): boolean { return !!this.carry }
 
@@ -883,41 +890,72 @@ export class ReliefController {
     return { lng: point.lng, lat: point.lat, fit }
   }
 
-  private fitAt(point: { col: number; row: number }, needs: PlantNeeds, june = this.juneSun()): PlantFit {
+  private fitAt(point: { col: number; row: number }, needs: PlantNeeds, year = this.plantYear, apart?: (index: number) => boolean): PlantFit {
     const { cols } = this.meta
     const i = Math.round(point.row) * cols + Math.round(point.col)
     const station = this.station
+    const p = { x: point.col * this.cell, y: point.row * this.cell }
     return plantFit(needs, {
-      sunJune: june?.[i] != null ? june[i] === 1 : null,
+      sunJune: this.juneLight()?.at(p, year, apart)?.sun ?? null,
       wetness: station ? wetnessClass(station.wetness[i], wetnessThresholdsFor(this.cell)) : null,
       frost: station ? frostClass(station.frost[i]) : null,
-      underfoot: this.underfoot({ x: point.col * this.cell, y: point.row * this.cell }),
+      underfoot: this.underfoot(p),
+      support: needs.strata === 'vine' ? this.climbable(p) || this.byATree(p, year, apart) : null,
+      zone: this.options.hardinessZone ?? null,
     })
   }
 
-  private standing: { features: OverlayFeature[]; buildings: BuildingData[] | null; at: ReturnType<typeof underfoot> } | null = null
+  private standing: { features: OverlayFeature[]; buildings: BuildingData[] | null; at: ReturnType<typeof underfoot>; holds: ReturnType<typeof climbable> } | null = null
   /** The pond, building or path of a spot; the map is read again only once it has changed. */
-  private underfoot(p: { x: number; y: number }): Underfoot | null {
+  private underfoot(p: { x: number; y: number }): Underfoot | null { return this.stood().at(p) }
+  private climbable(p: XY): boolean { return this.stood().holds(p) }
+  /** A trunk high enough for a climber, within its reach. */
+  private byATree(p: XY, year: number, apart?: (index: number) => boolean): boolean {
+    return this.plants.some((plant, index) => plant.form === 'tree' && Math.hypot(plant.x - p.x, plant.y - p.y) <= HOLDS_M && !apart?.(index) && (sizeAt(plant, year - plant.start)?.height ?? 0) >= CARRIES_M)
+  }
+
+  private stood() {
     const { features } = this.options
     const buildings = this.buildingsData
     if (this.standing?.features !== features || this.standing.buildings !== buildings) {
-      this.standing = { features, buildings, at: underfoot(this.meta, features as never, buildings ?? []) }
+      this.standing = { features, buildings, at: underfoot(this.meta, features as never, buildings ?? []), holds: climbable(this.meta, features as never, buildings ?? []) }
     }
-    return this.standing.at(p)
+    return this.standing
   }
 
-  /** The June noon shade over the whole grid (about 30 ms), kept until the plants or their year change. */
-  private juneSun(): Uint8Array | null {
-    if (!this.full || !this.options.location) return null
-    const year = Math.round(this.plantYear * 10) / 10
-    if (this.junePlants?.year === year) return this.junePlants.mask
-    const [lng, lat] = this.location
-    const sun = noonSun({ year: new Date().getUTCFullYear(), month: 6, day: 21 }, lat, lng, sunPosition)
-    const { heights, cover } = this.sunSurface()
-    const { cols, rows } = this.meta
-    const mask = shadowMask(heights, cols, rows, this.cell, sun, undefined, undefined, cover ?? undefined)
-    this.junePlants = { year, mask }
-    return mask
+  /** Read again once the relief, a building or the plants changed; never for a year or a season of the picture. */
+  private juneLight(): JuneLight | null {
+    const { full, plants, plantAltitudes: altitudes } = this
+    if (!full || !this.options.location) return null
+    const base = this.sunBase(full.heights)
+    if (!this.june?.reads({ base, plants, altitudes })) {
+      const [lng, lat] = this.location
+      this.june = new JuneLight({ base, cols: full.cols, rows: full.rows, cell: this.cell, lat, lng, plants, altitudes }, this.june)
+    }
+    return this.june
+  }
+
+  /** The plant that stands on this very spot. */
+  private standsAt(p: XY): (index: number) => boolean {
+    return (index) => Math.hypot(this.plants[index].x - p.x, this.plants[index].y - p.y) < 0.15
+  }
+
+  private shadedBy(p: XY, needs: PlantNeeds, apart?: (index: number) => boolean): { name: string | null; from: number | null } | null {
+    const light = needsSun(needs) ? this.juneLight() : null
+    const now = light?.at(p, this.plantYear, apart)
+    if (!light || !now) return null
+    if (!now.sun) return { name: this.nameOfPlant(now.by), from: null }
+    const later = light.turns(p, this.plantYear, apart)
+    return later && !later.light.sun ? { name: this.nameOfPlant(later.light.by), from: later.year } : null
+  }
+
+  private nameOfPlant(index: number | null): string | null {
+    const plant = index == null ? null : this.plants[index]
+    const data = this.options.growingPlants
+    if (!plant || !data) return null
+    if (plant.plant != null) return data.plants[plant.plant]?.name ?? null
+    if (plant.patch) return data.patches[plant.patch[0]]?.lines[plant.patch[1]]?.name ?? null
+    return plant.hedge ? data.hedges?.[plant.hedge[0]]?.looks?.[plant.hedge[1]]?.name ?? null : null
   }
 
   /** The ring of the crown at the year shown and its shadow at noon on 21 December, draped on the relief. */
@@ -961,9 +999,10 @@ export class ReliefController {
       groundPoint: (event) => this.groundPoint(event),
       altitude: (p) => this.heightAt(p),
       eye: () => this.scene?.eye() ?? null,
-      fit: (p, needs) => (this.station ? trulySuits(needs, this.fitAt({ col: p.x / this.cell, row: p.y / this.cell }, needs)) : null),
+      fit: (p, needs, own) => (this.station ? trulySuits(needs, this.fitAt({ col: p.x / this.cell, row: p.y / this.cell }, needs, this.plantYear, own ? this.standsAt(p) : undefined)) : null),
+      shaded: (p, needs, own) => this.shadedBy(p, needs, own ? this.standsAt(p) : undefined),
       read: async () => { await this.ensureStation() },
-      plants: () => (this.plantsView.on ? this.plants : []),
+      plants: () => (this.plantsView.on ? this.plants : NO_PLANTS),
       ghosts: (plants) => this.scene?.setGhostPlants(plants, plants.map((p) => this.heightAt(p)), true),
       moveGhost: (index, p) => this.scene?.moveGhostPlant(p.x, p.y, this.heightAt(p), index),
       hold: (on) => this.scene?.holdCamera(on),
@@ -978,7 +1017,7 @@ export class ReliefController {
       grown: (year) => new Map(this.plants.flatMap((plant) => {
         const id = plant.plant != null ? this.ownerOf(plant) : null
         const size = id != null ? sizeAt(plant, Math.max(0, year - plant.start)) : null
-        return size ? [[id!, { ...size, tall: plant.form === 'tree' || size.height >= 3, strata: plant.strata }] as const] : []
+        return size ? [[id!, { ...size, tall: plant.form === 'tree' || size.height >= 3, strata: plant.strata, spreadIn: (at: number) => sizeAt(plant, at - plant.start)?.spread ?? 0 }] as const] : []
       })),
     }
   }
@@ -1063,24 +1102,11 @@ export class ReliefController {
     return [...new Set([...direct, ...touched.map((n) => n.id), ...surfaces, ...beside.map((n) => n.id)])].filter((id): id is number => id != null && byId.has(id))
   }
 
-  private handShade: { key: string; mask: Uint8Array } | null = null
-
   /** How spots suit a plant in a given year, some elements apart: the one in hand does not shade itself. Null until the terrain is read. */
   private suitsWithout(year: number, apart: ReadonlySet<number>): ((p: XY, needs: PlantNeeds) => PlantFit) | null {
-    const { full, station, plantAltitudes: altitudes } = this
-    if (!full || !station || !this.options.location) return null
-    const key = `${year.toFixed(1)} ${[...apart].join(' ')} ${this.plants.length}`
-    if (this.handShade?.key !== key) {
-      const { cols, rows } = this.meta
-      const [lng, lat] = this.location
-      const sun = noonSun({ year: new Date().getUTCFullYear(), month: 6, day: 21 }, lat, lng, sunPosition)
-      const base = this.sunBase(full.heights)
-      const kept = altitudes ? this.plants.flatMap((plant, i) => (plant.draft || apart.has(this.ownerOf(plant) ?? NaN) ? [] : [i])) : []
-      const shade = kept.length ? plantShade(base, cols, rows, this.cell, kept.map((i) => this.plants[i]), Float32Array.from(kept, (i) => altitudes![i]), year, monthOfDay(6, 21)) : null
-      this.handShade = { key, mask: shadowMask(shade?.heights ?? base, cols, rows, this.cell, sun, undefined, undefined, shade?.cover) }
-    }
-    const { mask } = this.handShade
-    return (p, needs) => trulySuits(needs, this.fitAt({ col: p.x / this.cell, row: p.y / this.cell }, needs, mask))
+    if (!this.station || !this.juneLight()) return null
+    const away = new Set(this.plants.flatMap((plant, i) => (apart.has(this.ownerOf(plant) ?? NaN) ? [i] : [])))
+    return (p, needs) => trulySuits(needs, this.fitAt({ col: p.x / this.cell, row: p.y / this.cell }, needs, year, (index) => away.has(index)))
   }
 
   /** What a part of the page fetched on its own stands on the land (relief/fieldDay); null takes it away. */
@@ -1394,9 +1420,6 @@ export class ReliefController {
     this.options.features = features
     if (scene && !touched.length) return
     owed.features = new Set()
-    // A house that moved changes the sun of the plants around it.
-    this.junePlants = null
-    this.handShade = null
     const dug = this.redigIfChanged()
     // A tree that moved leaves the fences, the benches and the houses as they stand.
     if (dug || this.standsApart(touched)) this.layoutFences()
@@ -3256,7 +3279,7 @@ export class ReliefController {
       sun,
       // Spread flow says what really arrives on a slope; the single axis
       // only counts the cell itself outside the thalwegs.
-      drained: station?.spread[i] ?? this.drainage?.accumulation[i] ?? 0,
+      drained: (station?.spread[i] ?? this.drainage?.accumulation[i] ?? 0) / this.cell,
       hollow: this.drainage?.depression[i] ?? 0,
       water,
       cold: this.cold.on && this.coldField && this.coldDepth

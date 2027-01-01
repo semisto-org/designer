@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { ContourField, lineLength } from '../../../app/frontend/relief/contourTrace.ts'
 import { SwaleStroke, heldLevel } from '../../../app/frontend/relief/stroke/swale.ts'
-import { DrainField } from '../../../app/frontend/relief/stroke/drain.ts'
+import { DrainField, POINT_GATE_M } from '../../../app/frontend/relief/stroke/drain.ts'
 import { roundly, waterFigures } from '../../../app/frontend/relief/stroke/figures.ts'
 import { toLngLat } from '../../../app/frontend/relief/grid.ts'
 
@@ -144,4 +144,29 @@ test('a figure that moves says two digits', () => {
   assert.equal(roundly(343), 340)
   assert.equal(roundly(1234), 1200)
   assert.equal(roundly(48_760), 49_000)
+})
+
+test('the water at a point is what passes within two metres, whatever the zoom and the lane', () => {
+  // The slope of the server's own test (test/services/relief/catchment_test.rb): 10 % to the south, lanes a metre wide.
+  const [cols, rows] = [91, 131]
+  const z = new Float32Array(cols * rows)
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) z[r * cols + c] = 200 + (65 - r) * 0.1 + Math.sin((c - 45) * 2.1) * 0.03
+  const field = built(z, cols, rows)
+  const passing = [0, 1, 2, 3, 4, 5, 6].map((m) => field.passing({ x: 45 + m, y: 65 }).areaM2)
+  const lane = [0, 1, 2, 3, 4, 5, 6].map((m) => field.upstream(field.under([{ x: 45 + m, y: 65 }], false)).areaM2)
+  // 65 m of slope above, about 4 m wide, a neighbouring lane more or less.
+  for (const area of passing) assert.ok(area > 65 * 3 && area < 65 * 6.5, `${passing}`)
+  assert.ok(Math.max(...passing) < Math.min(...passing) * 2, `${passing}`)
+  assert.ok(Math.max(...lane) > Math.min(...lane) * 5, `one lane at a time, it was the luck of the metre: ${lane}`)
+  assert.equal(POINT_GATE_M, 2)
+})
+
+test('anywhere in a cell, a point drains the same land: nine cells on a metre grid, as get_catchment takes', () => {
+  const [cols, rows] = [80, 80]
+  const heights = Float32Array.from({ length: cols * rows }, (_, i) => 200 + (rows - Math.floor(i / cols)) * 0.1 + Math.sin((i % cols) * 2.1) * 0.03 + Math.sin(Math.floor(i / cols) * 1.3) * 0.04)
+  const field = built(heights, cols, rows)
+  const areas = [[0, 0], [0.45, 0], [-0.45, 0.4], [0.3, -0.45], [-0.1, 0.2]].map(([x, y]) => field.passing({ x: 40 + x, y: 50 + y }).areaM2)
+  assert.equal(new Set(areas).size, 1, `${areas}`)
+  const flat = built(new Float32Array(cols * rows).fill(200), cols, rows)
+  assert.equal(flat.passing({ x: 40, y: 40 }).areaM2 >= 9, true)
 })

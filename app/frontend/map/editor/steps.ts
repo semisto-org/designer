@@ -21,13 +21,15 @@ export type ElementState = {
   style: Record<string, unknown>
   tags: string[]
   properties: Record<string, unknown>
+  /** What grows in a patch, whole. Left out: not a patch, or the page does not know (its composition is kept apart from it). */
+  items?: PatchPlant[]
 }
 
 /** « geometry », « name », « properties.depth_m »: its value, or nothing when the element did not have it. */
 export type Values = Record<string, [] | [unknown]>
 
-/** What grows in a patch made at once with it. */
-export type PatchPlant = { species_id: number; variety_id: number | null; density: number }
+/** One line of what grows in a patch: plants per m², or a count of its own (PatchItem). */
+export type PatchPlant = { species_id: number; variety_id: number | null; density: number | null; strata?: string | null; count?: number | null; position?: number }
 /** How a new element is made, besides what it is: the composition of the patch copied, or its own. `twin`: the same thing in another idea, not one more. */
 export type Making = { copyOf?: number; twin?: true; items?: PatchPlant[] }
 
@@ -40,7 +42,7 @@ export type Change =
 
 const COLUMNS = ['layer', 'kind', 'name', 'notes', 'status', 'variant_id'] as const
 /** What the server merges into the properties it gives (MapFeature#as_geojson). */
-const MERGED = new Set(['id', ...COLUMNS, 'source', 'rationale', 'style', 'tags', 'lockVersion', 'updatedAt'])
+const MERGED = new Set(['id', ...COLUMNS, 'source', 'rationale', 'style', 'tags', 'lockVersion', 'updatedAt', 'items'])
 
 export function stateOf(feature: MapFeature): ElementState {
   const p = feature.properties
@@ -48,6 +50,7 @@ export function stateOf(feature: MapFeature): ElementState {
     geometry: feature.geometry, layer: p.layer, kind: p.kind, name: p.name ?? null, notes: p.notes ?? null, status: p.status,
     variant_id: p.variant_id ?? null, style: p.style ?? {}, tags: p.tags ?? [],
     properties: Object.fromEntries(Object.entries(p).filter(([key]) => !MERGED.has(key))),
+    ...(Array.isArray(p.items) ? { items: p.items as PatchPlant[] } : {}),
   }
 }
 
@@ -74,6 +77,8 @@ function flat({ properties, ...own }: ElementState): Map<string, unknown> {
 
 const valueOf = (all: Map<string, unknown>, key: string): [] | [unknown] => (all.has(key) ? [all.get(key)] : [])
 const alike = (a: [] | [unknown], b: [] | [unknown]) => a.length === b.length && same(a[0], b[0])
+/** A composition the page does not know is not one that differs: the server compares it (Arrangement). */
+const unknown = (key: string, a: [] | [unknown], b: [] | [unknown] = [null]) => key === 'items' && (!a.length || !b.length)
 
 /** What changed between two states of an element, both ways; null when nothing did. */
 export function edited(id: number, before: ElementState, after: ElementState): Extract<Change, { is: 'edited' }> | null {
@@ -82,7 +87,7 @@ export function edited(id: number, before: ElementState, after: ElementState): E
   const to: Values = {}
   for (const key of new Set([...was.keys(), ...is.keys()])) {
     const [a, b] = [valueOf(was, key), valueOf(is, key)]
-    if (alike(a, b)) continue
+    if (alike(a, b) || unknown(key, a, b)) continue
     from[key] = a
     to[key] = b
   }
@@ -107,7 +112,7 @@ export function laid(now: ElementState, change: { from: Values; to: Values }, mi
   for (const [key, to] of Object.entries(change.to)) {
     const is = valueOf(all, key)
     if (alike(is, to)) continue
-    if (!alike(is, change.from[key] ?? []) && !mine) { clashes.push(key); continue }
+    if (!alike(is, change.from[key] ?? []) && !mine && !unknown(key, is)) { clashes.push(key); continue }
     moved = true
     if (key.startsWith('properties.')) {
       const own = key.slice('properties.'.length)
@@ -164,7 +169,7 @@ export function straysOf(asked: readonly Change[], came: ElementState): Strays {
   const wanted: Values = {}
   for (const change of asked) Object.assign(wanted, change.is === 'edited' ? change.to : change.is === 'made' ? Object.fromEntries([...flat(change.state)].map(([key, value]) => [key, [value]])) : {})
   const is = flat(came)
-  return new Map(Object.entries(wanted).flatMap(([key, value]) => (alike(value, valueOf(is, key)) ? [] : [[key, { asked: value, came: valueOf(is, key) }] as const])))
+  return new Map(Object.entries(wanted).flatMap(([key, value]) => (alike(value, valueOf(is, key)) || unknown(key, valueOf(is, key)) ? [] : [[key, { asked: value, came: valueOf(is, key) }] as const])))
 }
 
 /** A change that starts (`from`) or ends (`to`) at what was asked does so at what came of it. */

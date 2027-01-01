@@ -11,7 +11,7 @@ import * as THREE from 'three'
 import { plantHeading, seasonLook, sizeAt, sizeJitter, type PlantStrata, type ScenePlant } from './growth.ts'
 import { barkColor, flowerColor, fruitColor } from './plantLook.ts'
 import { ATLAS_CELL, ATLAS_COLUMNS, ATLAS_ROWS, paintAtlas } from './livingAtlas.ts'
-import { DetailGovernor, drawnSize, LEVELS, modelRequest, shareDetail, sunDetail, type Level, type ModelRequest } from './livingDetail.ts'
+import { DetailGovernor, drawnSize, LEVELS, modelRequest, outworn, shareDetail, sunDetail, type Level, type ModelRequest } from './livingDetail.ts'
 import { growModel, type LivingModel } from './livingModels.ts'
 import { leafPaint, shadePaint, STRAW, TWIGS } from './plantPaint.ts'
 import { SunCasters, type SunShelf } from './sunCasters.ts'
@@ -22,9 +22,8 @@ const CHOOSE_MS = 90
 const SHOW_MS = 120
 /** Time taken at once to make models (ms): under one image. */
 const WORK_MS = 7
-/** Models kept in memory for the next scene, and on the GPU for this one. */
+/** Models kept in memory for the next scene; on the GPU, those drawn and the last few that were (`outworn`). */
 const KEPT_MODELS = 400
-const KEPT_MESHES = 260
 
 /** How many triangles this machine can afford: learnt once per page, whatever the scene. */
 let governor: DetailGovernor | null = null
@@ -619,10 +618,8 @@ export class LivingPlants {
 
   /** The models unused for the longest time leave the GPU. */
   private prune() {
-    if (this.drawn.size <= KEPT_MESHES) return
-    const idle = [...this.drawn].filter(([, drawn]) => drawn.used !== this.turn).sort(([, a], [, b]) => a.used - b.used)
-    for (const [key, drawn] of idle.slice(0, this.drawn.size - KEPT_MESHES)) {
-      this.drop(drawn)
+    for (const key of outworn(this.drawn, this.turn)) {
+      this.drop(this.drawn.get(key)!)
       this.drawn.delete(key)
     }
   }

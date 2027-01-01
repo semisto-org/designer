@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { areaOf, densityAt, lengthOf, patchCount, rowSpots, softened, softenedRing, spacingOf } from '../../../app/frontend/relief/stroke/planting.ts'
+import { areaOf, DENSITY, lengthOf, patchCount, rowSpots, softened, softenedRing, spacingOf } from '../../../app/frontend/relief/stroke/planting.ts'
 import { daySuns, dayShade, ringAround } from '../../../app/frontend/relief/stroke/halo.ts'
 import { sunPosition } from '../../../app/frontend/relief/sun.ts'
 
@@ -34,9 +34,10 @@ test('the tremor of the hand is softened, its ends stay where they were', () => 
 })
 
 test('a patch counts as the server does', () => {
-  assert.equal(densityAt(3.7), 0.073)
-  assert.equal(patchCount(100, 3.7), 7)
-  assert.equal(densityAt(60), 0.001)
+  // The table itself is read against StrataDensity in test/models/strata_density_and_growth_test.rb.
+  assert.equal(patchCount(100, DENSITY.shrub), 63)
+  assert.equal(patchCount(11.88, DENSITY.ground_cover), 71)
+  assert.equal(patchCount(3, DENSITY.canopy), 0)
 })
 
 test('December shades far to the north, June close by', () => {

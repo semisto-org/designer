@@ -5,9 +5,12 @@ import { api, ApiError } from '@/lib/api'
 import { t } from '@/lib/i18n'
 import { StepRefused } from '@/map/editor/history'
 import type { IdeaAct } from '@/map/editor/ideaSteps'
+import type { PatchPlant } from '@/map/editor/steps'
 import type { MapFeature } from '@/types'
-import { areaOf, PATCH_SHOWN } from '@/relief/stroke/planting.ts'
-import { toGrid, type GridMeta } from '@/relief/grid'
+import { DENSITY, groundArea, PATCH_SHOWN } from '@/relief/stroke/planting.ts'
+import type { PlantStrata } from '@/relief/growth'
+import { compositionsOf, isComposed } from './compositions.ts'
+import { currentPlanting } from '@/map/plants/store'
 import { grownAs, type Kin } from './grown.ts'
 import { inputsOf } from './inputs.ts'
 import { Keeper, NotReached, type IdeaAnswer } from './keeper.ts'
@@ -53,10 +56,12 @@ async function sendIdea(mapId: number, token: string, act: IdeaAct): Promise<Ide
   }
 }
 
-export function keepLand(land: LandPage, mapId: number, meta: GridMeta, drawn: () => void): Keeper {
+export function keepLand(land: LandPage, mapId: number, drawn: () => void): Keeper {
+  const grows = compositionsOf(mapId)
   const keeper: Keeper = new Keeper({
-    known: land.known,
-    learnt: (features, removed) => { land.learnt(features, removed); drawn() },
+    known: (id) => grows.with(land.known(id)),
+    grows: (feature) => plantsOf(feature),
+    learnt: (features, removed) => { land.learnt(grows.hear(features), removed); drawn() },
     show: () => { land.show(); drawn() },
     send: (token, ops) => send(mapId, token, ops),
     several: (count) => t('relief_repair.steps.several', { count }),
@@ -65,24 +70,38 @@ export function keepLand(land: LandPage, mapId: number, meta: GridMeta, drawn: (
     called: (step) => ideaStepSaid(step, land.ideas.nameOf),
     acted: (done, { variants, features, removed }) => {
       land.ideas.learnt(variants)
-      land.learnt(features, removed)
+      land.learnt(grows.hear(features), removed)
       land.acted.current?.(done)
       drawn()
     },
   }, land.history, new Shelf(browserBox(), land.userId, mapId))
+  /** What grows in a patch now: as this page is changing it, as the map has it, or as it was just made. */
+  const plantsOf = (feature: MapFeature): PatchPlant[] | undefined => {
+    if (!isComposed(feature.properties.kind)) return undefined
+    const { id, kind } = feature.properties
+    const source = keeper.originOf(id)
+    return grows.in(feature) ?? keeper.makingOf(id)?.items ?? (source != null ? grows.of(source) : undefined) ?? (kind === 'patch' ? undefined : [])
+  }
   const kin: Kin = {
     of: (id) => keeper.originOf(id), drawnAs: (id) => keeper.drawnAs(id),
     inputs: (species, variety) => inputsOf(mapId, species, variety),
     lines: (feature) => {
-      const items = keeper.makingOf(feature.properties.id)?.items
+      const items = plantsOf(feature)
       if (!items || feature.geometry.type !== 'Polygon') return null
-      const area = areaOf(feature.geometry.coordinates[0].slice(0, -1).map((p) => toGrid(meta, p)))
-      return items.flatMap(({ species_id, variety_id, density }) => {
+      const area = groundArea(feature.geometry.coordinates[0].slice(0, -1))
+      return items.flatMap(({ species_id, variety_id, density, count, strata }) => {
         const inputs = inputsOf(mapId, species_id, variety_id)
-        const quantity = Math.round(density * area)
-        return inputs ? [{ ...inputs, quantity, shown: Math.min(PATCH_SHOWN, quantity) }] : []
+        if (!inputs) return []
+        const quantity = count ?? Math.max(1, Math.round((density ?? DENSITY[(strata as PlantStrata) || inputs.strata]) * area))
+        return [{ ...inputs, quantity, shown: Math.min(PATCH_SHOWN, quantity) }]
       })
     },
+    looks: (feature) => {
+      const items = plantsOf(feature)
+      const worn = items?.length ? items.map(({ species_id, variety_id }) => ({ speciesId: species_id, varietyId: variety_id })) : (currentPlanting(mapId)?.palette ?? []).filter(({ role, status }) => role === 'hedge' && (status ?? 'active') === 'active').slice(0, 8)
+      return worn.flatMap(({ speciesId, varietyId }) => inputsOf(mapId, speciesId, varietyId) ?? [])
+    },
+    composed: (feature) => !!feature.properties.items || !!grows.changed(feature.properties.id),
   }
   land.keeper.current = {
     overlay: (known) => keeper.outbox.overlay(known), grown: (plants, shown) => grownAs(plants, shown, kin),

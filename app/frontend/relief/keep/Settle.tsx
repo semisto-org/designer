@@ -92,9 +92,10 @@ function Sign({ hand, feature }: { hand: StrokeHand; feature: MapFeature }) {
 }
 
 /** « geometry », « name », « properties.depth_m »: what both changed, in words. */
-function aboutOf(keys: string[]): 'place' | 'name' | 'species' | 'sheet' {
+function aboutOf(keys: string[]): 'place' | 'name' | 'species' | 'plants' | 'sheet' {
   if (keys.includes('geometry')) return 'place'
   if (keys.some((key) => key === 'properties.species_id' || key === 'properties.variety_id')) return 'species'
+  if (keys.includes('items')) return 'plants'
   return keys.length === 1 && keys[0] === 'name' ? 'name' : 'sheet'
 }
 

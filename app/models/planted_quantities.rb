@@ -4,6 +4,7 @@
 #
 #   planned  = composed + isolated
 #   composed = Σ patch lines (count, or density × patch area from PostGIS)
+#              + Σ hedges that say their species (HedgePlants, in turn)
 #   isolated = plant points that are NOT a placement of a patch line
 #
 # A plant point lying inside an active patch whose composition already holds
@@ -43,13 +44,18 @@ class PlantedQuantities
     ORDER BY f.id
   SQL
 
-  PATCH_AREAS_SQL = <<~SQL.squish.freeze
-    SELECT id, ST_Area(geometry::geography) AS area
-    FROM map_features WHERE map_id = $1 AND kind = 'patch' AND status = 'active' AND deleted_at IS NULL AND (variant_id IS NULL OR variant_id IN (SELECT id FROM map_variants WHERE CASE WHEN $3::bigint IS NULL THEN retained ELSE id = $3::bigint END))
+  MEASURED = <<~SQL.squish.freeze
+    FROM map_features WHERE map_id = $1 AND status = 'active' AND deleted_at IS NULL AND (variant_id IS NULL OR variant_id IN (SELECT id FROM map_variants WHERE CASE WHEN $3::bigint IS NULL THEN retained ELSE id = $3::bigint END))
       AND ($2::text IS NULL OR CASE WHEN $2 = '' THEN cardinality(tags) = 0 ELSE EXISTS (SELECT 1 FROM unnest(tags) t WHERE lower(t) = lower($2)) END)
   SQL
+  PATCH_AREAS_SQL = "SELECT id, ST_Area(geometry::geography) AS area #{MEASURED} AND kind = 'patch'".freeze
+  HEDGE_LENGTHS_SQL = <<~SQL.squish.freeze
+    SELECT id, ST_Length(geometry::geography) AS length #{MEASURED} AND kind = ANY(string_to_array($4, ' '))
+      AND EXISTS (SELECT 1 FROM patch_items i WHERE i.map_feature_id = map_features.id)
+  SQL
 
-  attr_reader :map, :patches, :plants, :palette
+  # `hedges`: those that say their species, with how many plants of each.
+  attr_reader :map, :patches, :hedges, :plants, :palette
 
   # `variant`: the project of that variant (a publication's chosen one)
   # instead of the retained one (MapFeature.in_design).
@@ -65,15 +71,17 @@ class PlantedQuantities
                      planted_on: row["planted_on"].presence, in_patch: row["in_patch"])
     end
     areas = connection.select_rows(PATCH_AREAS_SQL, "patch areas", [ map.id, tag, variant&.id ]).to_h { |id, area| [ id, area.to_f.round(1) ] }
-    features = map.features.where(id: areas.keys).order(:id).to_a
-    items = PatchItem.where(map_feature_id: areas.keys).includes(species: :common_names, variety: :common_names)
+    lengths = connection.select_rows(HEDGE_LENGTHS_SQL, "hedge lengths", [ map.id, tag, variant&.id, HedgePlants::KINDS.join(" ") ]).to_h { |id, length| [ id, length.to_f ] }
+    patches, hedges = map.features.where(id: areas.keys + lengths.keys).order(:id).partition(&:patch?)
+    items = PatchItem.where(map_feature_id: areas.keys + lengths.keys).includes(species: :common_names, variety: :common_names)
                      .order(:position, :id).group_by(&:map_feature_id)
     palette = map.palette_items.includes(species: :common_names, variety: [ :common_names, :species ]).to_a
-    new(map:, plants:, palette:, patches: features.map { |f| [ f, areas[f.id], items.fetch(f.id, []) ] })
+    new(map:, plants:, palette:, patches: patches.map { |f| [ f, areas[f.id], items.fetch(f.id, []) ] },
+        hedges: hedges.map { |f| [ f, HedgePlants.count(f, lengths[f.id]), items.fetch(f.id, []) ] })
   end
 
-  # `patches`: [[feature, area_m2, [PatchItem]]]; `plants`: [PlantPoint].
-  def initialize(map:, plants:, palette:, patches:)
+  # `patches`: [[feature, area_m2, [PatchItem]]]; `hedges`: [[feature, plants, [PatchItem]]]; `plants`: [PlantPoint].
+  def initialize(map:, plants:, palette:, patches:, hedges: [])
     @map = map
     @plants = plants
     @palette = palette
@@ -85,6 +93,12 @@ class PlantedQuantities
                  quantity: item.quantity(area, palette_strata_for(item.key)))
       end
       PatchData.new(feature:, area_m2: area, lines:)
+    end
+    @hedges = hedges.map do |feature, count, items|
+      lines = items.zip(HedgePlants.in_turn(count, items.size)).map do |item, quantity|
+        Line.new(item:, strata: item.effective_strata(palette_strata_for(item.key)), density: nil, quantity:)
+      end
+      PatchData.new(feature:, area_m2: nil, lines:)
     end
   end
 
@@ -109,6 +123,7 @@ class PlantedQuantities
           slot.patch_ids |= [ patch.feature.id ]
         end
       end
+      hedges.flat_map(&:lines).each { |line| slots[line.item.key].composed += line.quantity }
       plants.each do |plant|
         next unless plant.species_id
         slot = slots[[ plant.species_id, plant.variety_id ]]

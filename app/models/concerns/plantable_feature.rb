@@ -15,6 +15,8 @@
 #     support, a tree, a wall… see ClimbingSupport);
 #   - kind "patch": a Polygon whose composition lives in `patch_items`,
 #     properties { exposure } (sun | partial-shade | shade, optional).
+# A hedge, a windbreak or a hedge bank may say its species in `patch_items` too: they follow one another
+# along its line (HedgePlants), and count in the palette like the others.
 # A plant without species is allowed (drawn, never counted).
 module PlantableFeature
   extend ActiveSupport::Concern
@@ -83,6 +85,8 @@ module PlantableFeature
 
   def plant? = kind == PLANT
   def patch? = kind == PATCH
+  # Several species may grow in it: they live in `patch_items`.
+  def composed? = patch? || HedgePlants::KINDS.include?(kind)
 
   def plant_species_id = integer_property("species_id")
   def plant_variety_id = integer_property("variety_id")

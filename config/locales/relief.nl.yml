@@ -371,7 +371,7 @@ nl:
         sun_hours: "Directe zon: %{hours} van %{daylight} daglicht"
         in_sun: "Om %{time}: in de zon"
         in_shade: "Om %{time}: in de schaduw"
-        drained: "Afgewaterde oppervlakte stroomopwaarts: %{area}"
+        drained: "Water dat hier stroomt, per meter breedte: dat van ≈ %{area}"
         hollow: "In een laagte: het water kan er %{depth} hoog komen"
         water: "Water: %{depth}"
         water_speed: "Water: %{depth}, %{speed} m/s"

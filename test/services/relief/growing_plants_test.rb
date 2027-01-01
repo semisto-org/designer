@@ -60,6 +60,8 @@ class Relief::GrowingPlantsTest < ActiveSupport::TestCase
     apple = Relief::GrowingPlants.new(@map).as_json[:plants].sole
     assert_equal plant_species(:apple).exposures, apple[:exposures]
     assert_equal plant_species(:apple).soil_moisture, apple[:soilMoisture]
+    # The winters its sheet says it stands, nil when it does not say.
+    assert_equal 5, apple[:hardinessZone]
   end
 
   test "a plant in the ground since an unknown date is shown grown, and moves no year 0" do

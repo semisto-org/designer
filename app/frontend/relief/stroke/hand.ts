@@ -5,9 +5,9 @@
 
 import type { Geometry, Position } from 'geojson'
 import type { MapFeature } from '@/types'
-import { sizeAt, type ScenePlant } from '../growth.ts'
+import { insideRing, standsAt, type ScenePlant } from '../growth.ts'
 import { onImage } from '../renderLoop.ts'
-import type { FitLevel, PlantFit } from '../plantFit.ts'
+import type { FitLevel, PlantFit, PlantNeeds } from '../plantFit.ts'
 import type { LaidWork } from './element.ts'
 import type { Frame } from './clear.ts'
 import { DrainField, type Catchment, type Spot } from './drain.ts'
@@ -17,10 +17,10 @@ import { HandRules, pointerKind, type Role } from './handRules.ts'
 import type { GroundSpot, StrokeLand } from './land.ts'
 import type { Close, Thing } from './near.ts'
 import { drawnThing, Neighbours, paintCloses, plantThings } from './neighbours.ts'
-import { aboutOf, levelOf, pathNote, shelterNote, waterNote, worst, type Hint, type Note } from './notes.ts'
+import { aboutOf, alsoOf, among, levelOf, pathNote, shelterNote, waterNote, worst, type Hint, type Note } from './notes.ts'
 import { Paper } from './paper.ts'
 import { PathStroke, PATHS, type PathInk, type PathShape } from './pathStroke.ts'
-import { PlantStroke, type PlantInk, type PlantShape } from './plantStroke.ts'
+import { patchShape, PlantStroke, type PlantInk, type PlantShape } from './plantStroke.ts'
 import { PAUSE_MS, travelOf, type Px } from './recognise.ts'
 import { GODET_ID, lengthOf } from './room.ts'
 import type { FreeHand, FreeHost } from './free.ts'
@@ -96,8 +96,11 @@ type Drawing = {
   plant: PlantStroke | null
 }
 
+/** A place offered for the ink `key`: its grown crown, or the carpet it would make. */
+export type Offered = Spot & { key: string; radius: number; ring: Spot[] | null }
+
 /** A plant that shows its halo and its bud: just set, or chosen with the empty hand. */
-export type Focus = { plant: ScenePlant; spot: Spot; level: FitLevel }
+export type Focus = { plant: ScenePlant; needs: PlantNeeds; spot: Spot }
 
 export type HandHost = {
   land: StrokeLand
@@ -123,9 +126,12 @@ const HINT_MS = 3200
 const TRAIL_MS = 1600
 /** Narrower than this on the screen (px), a dug swale is hard to find. */
 const THIN_PX = 8
-/** The hand over the land reads the water passing under the pointer, this wide (px), never wider than this (m). */
-const UNDER_PX = 10
-const UNDER_MAX_M = 4
+/** An image of the 3D that keeps the page longer than this (ms) makes the plant see-through wait for the hand to rest, this long. */
+const SLOW_IMAGE_MS = 60
+const REST_MS = 130
+/** A finger that came down and went this fast, this near (ms, px): a tap. */
+const TAP_MS = 350
+const TAP_PX = 10
 /** While a finger draws, the note stays clear of the hand above it (px). */
 const OVER_FINGER = 68
 /** The note glides to its place in about this long (ms). */
@@ -156,6 +162,8 @@ export class StrokeHand {
   /** The fingers on the glass, as each was last seen. */
   private readonly fingers = new Map<number, PointerEvent>()
   private readonly palms = new Set<number>()
+  /** A finger alone that moves the land while an ink is in hand, the Pencil being the one that draws: a mere tap is told so. */
+  private lone: { id: number; at: number; px: Px } | null = null
   private readonly pens = new Set<number>()
   private quiet = new Set<number>()
   private relaying = false
@@ -165,6 +173,10 @@ export class StrokeHand {
   private frame = 0
   private restTimer = 0
   private hintTimer = 0
+  private ghostTimer = 0
+  /** What an image of the 3D keeps from the page (ms), of late. */
+  private imageMs = 0
+  private movedAt = -Infinity
   private count = 0
   private ghostKey = ''
   private ghostSpots: Spot[] = []
@@ -176,10 +188,7 @@ export class StrokeHand {
   private readonly listeners = new Set<() => void>()
   private state: HandState = { ink: null, drawing: false, note: null, closes: [], made: null, budding: null }
   private readonly leave: () => void
-  /** The year of the last image: while it moves, how a spot suits is not read again (its June shade would be, each time). */
-  private lastYear = NaN
-  private yearMoves = false
-  private hoverFit: { at: Spot; fit: PlantFit | null; key: string } | null = null
+  private hoverFit: { at: Spot; fit: PlantFit; shade: ReturnType<StrokeLand['shaded']>; key: string } | null = null
   private hoverWater: { at: Spot; guide: Spot[]; catchment: Catchment | null } | null = null
   private hoverShelter: { at: Spot; corners: Spot[] } | null = null
 
@@ -201,6 +210,7 @@ export class StrokeHand {
     window.addEventListener('keydown', this.onKey, true)
     window.addEventListener('keyup', this.onKeyUp, true)
     window.addEventListener('blur', this.onBlur)
+    window.addEventListener('pagehide', this.onHide)
     const quiet = onImage(this.onImage)
     this.leave = () => {
       quiet()
@@ -215,19 +225,22 @@ export class StrokeHand {
       window.removeEventListener('keydown', this.onKey, true)
       window.removeEventListener('keyup', this.onKeyUp, true)
       window.removeEventListener('blur', this.onBlur)
+      window.removeEventListener('pagehide', this.onHide)
     }
   }
 
   dispose() {
+    this.lay()
     this.leave()
     this.lend(null)
     cancelAnimationFrame(this.frame)
     window.clearTimeout(this.restTimer)
     window.clearTimeout(this.hintTimer)
+    window.clearTimeout(this.ghostTimer)
     this.drawing = null
     this.hover = null
     this.wets = []
-    this.ghosts()
+    this.standGhosts()
     this.paper.put()
     for (const id of this.pens) this.pens.delete(id)
     this.land.hold(false)
@@ -271,6 +284,7 @@ export class StrokeHand {
 
   /** Take an ink, or none: « Main libre ». */
   take(ink: Ink | null) {
+    this.lay()
     this.cancel()
     if (this.held || ink) this.release()
     this.ink = ink
@@ -332,6 +346,23 @@ export class StrokeHand {
   }
   private sketched: readonly Spot[][] = []
 
+  /** Where a plant would do well, in pencil on the land (relief/guild): one plants there, or anywhere else. */
+  offer(place: Offered | null) {
+    if (!place && !this.place) return
+    this.place = place
+    this.ask()
+  }
+  private place: Offered | null = null
+
+  /** A touch in the carpet the place offers fills it: null, one plants where one touched. */
+  private carpetAt(ink: PlantInk, p: Spot): Extract<PlantShape, { kind: 'patch' }> | null {
+    const { place } = this
+    if (!place?.ring || place.key !== ink.key || !insideRing(place.ring, p.x, p.y)) return null
+    if (this.carpet?.of !== place) this.carpet = { of: place, shape: patchShape(this.land, ink, place.ring) }
+    return this.carpet.shape.kind === 'patch' ? this.carpet.shape : null
+  }
+  private carpet: { of: Offered; shape: PlantShape } | null = null
+
   /** What « Annuler » just changed, in pencil, fading: the eye finds it. */
   trail(lines: readonly Spot[][]) {
     this.trailed = lines.length ? { lines: lines.slice(0, 80), since: performance.now() } : null
@@ -356,7 +387,7 @@ export class StrokeHand {
   grown(has: (id: number) => boolean) {
     let changed = false
     for (const wet of this.wets) {
-      if (wet.laid || wet.fading != null || !wet.ids.every(has)) continue
+      if (wet.laid || wet.fading != null || !wet.ids.length || !wet.ids.every(has)) continue
       wet.fading = performance.now()
       changed = true
     }
@@ -365,6 +396,7 @@ export class StrokeHand {
 
   /** « Annuler » reaches first what is still in the hand: the stroke being drawn, the thing being carried. True when it did. */
   takeBack(): boolean {
+    this.lay()
     if (this.drawing) { this.cancel(); return true }
     if (this.held) { this.release(); return true }
     if (!this.free?.takeBack?.()) return false
@@ -407,6 +439,7 @@ export class StrokeHand {
       this.hover = null
       if (!holding) return
       this.quiet.add(event.pointerId)
+      this.lone = event.pointerType === 'touch' && this.rules.penSeen && this.movers.size === 1 ? { id: event.pointerId, at: now, px: this.here(event) } : null
       this.say(null)
       this.cursor('grabbing')
       this.ask()
@@ -531,6 +564,7 @@ export class StrokeHand {
       const all = event.getCoalescedEvents?.() ?? []
       for (const one of all.length ? all : [event]) this.trace(drawing, one, now)
       drawing.last = event
+      this.movedAt = now
       this.ask()
       return
     }
@@ -559,6 +593,7 @@ export class StrokeHand {
     if (!this.active || !this.ink || drawing || event.buttons || event.pointerType === 'touch' || this.space) return
     if (!this.host.surface.contains(event.target as Node)) return this.onLeave()
     this.hover = { px: this.here(event), ground: this.land.groundPoint(event) }
+    this.movedAt = now
     this.ask()
   }
 
@@ -583,6 +618,8 @@ export class StrokeHand {
       this.ask()
     } else if (this.palms.has(event.pointerId)) {
       event.stopPropagation()
+    } else if (this.lone) {
+      this.tapped(event, now)
     }
     this.gone(event.pointerId)
   }
@@ -599,6 +636,16 @@ export class StrokeHand {
     if (this.held?.pointerId === event.pointerId || this.watched.has(event.pointerId)) this.release()
     if (event.pointerType === 'pen') this.rules.pen(performance.now(), false)
     this.gone(event.pointerId)
+  }
+
+  /** The Pencil draws, a finger moves the land: said when a finger only taps, and gets nothing for it. */
+  private tapped(event: PointerEvent, now: number) {
+    const { lone } = this
+    this.lone = null
+    const px = this.here(event)
+    if (!lone || lone.id !== event.pointerId || !this.ink || now - lone.at > TAP_MS || Math.hypot(px.x - lone.px.x, px.y - lone.px.y) > TAP_PX) return
+    this.lastTip = px
+    this.hint('finger')
   }
 
   private gone(id: number) {
@@ -657,6 +704,8 @@ export class StrokeHand {
     if (event.code === 'Space' && this.space) { this.space = false; this.cursor() }
   }
 
+  private onHide = () => this.lay()
+
   private onBlur = () => {
     this.space = this.shift = false
     this.cursor()
@@ -679,6 +728,7 @@ export class StrokeHand {
     const ground = this.land.groundPoint(event)
     const { ink } = this
     if (!ground || !ink) return
+    this.lay()
     // The land takes the focus back from the button of the ink: Space moves the view again.
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
     try { this.host.surface.setPointerCapture(event.pointerId) } catch { /* already gone */ }
@@ -769,7 +819,8 @@ export class StrokeHand {
   private keepPlants(stroke: PlantStroke, now: number) {
     stroke.settle(now, this.shift)
     const { ink } = stroke
-    const shape = stroke.shape()
+    const drawn = stroke.shape()
+    const shape = (drawn.kind === 'plants' && drawn.spots.length === 1 && this.carpetAt(ink, drawn.spots[0])) || drawn
     if (shape.kind === 'patch') {
       const at = this.sides(this.drawings.up(shape.ring))
       this.keep({ laid: null, plants: null, patch: { ink, ring: shape.ring, spots: shape.spots }, at }, { kind: 'patch', ink, geometry: shape.geometry }, this.plantNote(ink, shape), plantThings(ink.plant, shape.spots, this.judged()), this.drawings.up(shape.ring))
@@ -779,7 +830,7 @@ export class StrokeHand {
     const at = this.sides(this.drawings.up(shape.spots))
     const note = this.plantNote(ink, shape)
     this.keep({ laid: null, patch: null, plants: { ink, spots: shape.spots, levels }, at }, { kind: 'plants', ink, positions: shape.positions }, note, plantThings(ink.plant, shape.spots, this.judged()), this.drawings.up(shape.spots))
-    if (shape.spots.length === 1) this.show({ plant: { ...ink.plant, ...shape.spots[0] }, spot: shape.spots[0], level: levels[0] })
+    if (shape.spots.length === 1) this.show({ plant: { ...ink.plant, ...shape.spots[0] }, needs: ink.needs, spot: shape.spots[0] })
   }
 
   /** The ends of a drawing, left and right as it shows now: what hangs from them leaves it clear. */
@@ -793,21 +844,45 @@ export class StrokeHand {
   private keep(drawn: Pick<Wet, 'laid' | 'plants' | 'patch' | 'at'>, work: Work, note: Made['note'], things: Thing[], along: readonly Spot3[]) {
     const id = ++this.count
     const ink = this.ink ?? WATER_INK
-    const closes = this.neighbours.closes(things, this.judged())
-    const ids = this.host.send(work, { note, ink })
-    this.wets.push({ ...drawn, id, ids, seen: false, fading: null })
+    const closes = this.neighbours.closes(things, this.judged(), this.host.today())
+    // What hangs from it leaves the wall it climbs clear too.
+    const walls = closes.flatMap(({ rule, other }) => (rule === 'climbs' ? this.drawings.up(other.line) : []))
+    const at = walls.length ? this.sides([...along, ...walls]) : drawn.at
+    const wet: Wet = { ...drawn, at, id, ids: [], seen: false, fading: null }
+    const made: Made = { id, at, along: sample(along, 60), closes, note: among(note, closes), ink, ids: [] }
+    this.wets.push(wet)
+    // Its tag first, then the map; where images are slow, the plant see-through after both.
+    this.movedAt = performance.now()
     this.say(null)
-    this.emit({ made: { id, at: drawn.at, along: sample(along, 60), closes, note, ink, ids } })
+    this.emit({ made })
+    // What is known is said at once; the 3D stands hundreds of plants right after, and would keep it waiting.
+    this.laying = () => {
+      wet.ids = this.host.send(work, { note, ink })
+      if (this.state.made?.id === id) this.emit({ made: { ...made, ids: wet.ids } })
+    }
+    afterPaint(() => this.lay())
   }
 
+  /** What was just drawn goes to the map now: before the next gesture, « Annuler », or leaving. */
+  lay() {
+    const { laying } = this
+    this.laying = null
+    laying?.()
+  }
+  private laying: (() => void) | null = null
+
   // ---- What it says ------------------------------------------------------------------------
+
+  /** What the page calls an element. */
+  named(feature: MapFeature): string { return this.host.nameOf(feature) }
 
   /** The year a neighbour is judged at: fifteen years on, or the one shown when it is later. */
   private judged(): number { return Math.max(this.land.year(), this.host.today() + 15) }
 
-  private say(note: Note | null, things: Thing[] = []) {
-    this.closes = note && things.length ? this.neighbours.closes(things, this.judged()) : []
-    const near = this.closes.map(({ rule, other, metres }) => [rule, other.id, Math.round(metres * 10)])
+  private say(said: Note | null, things: Thing[] = []) {
+    this.closes = said && things.length ? this.neighbours.closes(things, this.judged(), this.host.today()) : []
+    const note = said && among(said, this.closes)
+    const near = this.closes.map(({ rule, other, metres, year }) => [rule, other.id, Math.round(metres * 10), year])
     const key = JSON.stringify([note, near])
     if (key === this.noteKey) return
     this.noteKey = key
@@ -822,15 +897,24 @@ export class StrokeHand {
     this.hintTimer = window.setTimeout(() => { if (this.state.note?.kind === 'hint') this.say(null) }, HINT_MS)
   }
 
-  /** How each plant of a row suits its place; of a patch, a few here and there. Read once per shape. */
+  /** How each plant of a row suits its place; of a patch, a few here and there. Read once per shape and year. */
   private fits(ink: PlantInk, shape: PlantShape): (PlantFit | null)[] {
     const kept = this.read.get(shape)
-    if (kept) return kept
+    const when = this.when()
+    if (kept?.when === when) return kept.fits
     const fits = (shape.kind === 'patch' ? sample(shape.spots, 12) : shape.spots).map((spot) => this.land.fit(spot, ink.needs))
-    if (!this.yearMoves && fits.every(Boolean)) this.read.set(shape, fits)
+    if (fits.every(Boolean)) this.read.set(shape, { when, fits })
     return fits
   }
-  private readonly read = new WeakMap<PlantShape, (PlantFit | null)[]>()
+  private readonly read = new WeakMap<PlantShape, { when: string; fits: (PlantFit | null)[] }>()
+
+  /** What a verdict was read with: the year shown, and the plants of that moment. Another one, and it is read again. */
+  private when(): string {
+    const plants = this.land.plants()
+    if (this.stood.plants !== plants) this.stood = { plants, count: this.stood.count + 1 }
+    return `${this.land.year().toFixed(1)} ${this.stood.count}`
+  }
+  private stood: { plants: readonly ScenePlant[]; count: number } = { plants: [], count: 0 }
 
   private plantNote(ink: PlantInk, shape: PlantShape): Extract<Note, { kind: 'plant' | 'row' | 'patch' }> {
     if (shape.kind === 'patch') return { kind: 'patch', count: shape.count, areaM2: roundly(shape.areaM2), ...worst(this.fits(ink, shape)) }
@@ -838,17 +922,18 @@ export class StrokeHand {
       const lengthM = Math.round((shape.spots.length - 1) * ink.spacing * 10) / 10
       return { kind: 'row', count: shape.spots.length, lengthM, full: shape.full, ...worst(this.fits(ink, shape)) }
     }
-    const fit = this.fitAt(ink, shape.spots[0])
-    return { kind: 'plant', level: fit?.level ?? 'unknown', about: aboutOf(fit) ?? fit?.notes[0]?.key ?? null }
+    const read = this.fitAt(ink, shape.spots[0])
+    return { kind: 'plant', level: read?.fit.level ?? 'unknown', about: read ? aboutOf(read.fit) ?? read.fit.notes[0]?.key ?? null : null, also: alsoOf(read?.fit ?? null), shade: read?.shade ?? null }
   }
 
-  /** Read again only when the hand moved: the June shade takes a moment when the year changes. */
-  private fitAt(ink: PlantInk, at: Spot): PlantFit | null {
+  /** Read again when the hand moved, and when the year or what grows there changed: a verdict never outlives the picture it was given on. */
+  private fitAt(ink: PlantInk, at: Spot): { fit: PlantFit; shade: ReturnType<StrokeLand['shaded']> } | null {
     const kept = this.hoverFit
-    if (kept?.fit && kept.key === ink.key && (this.yearMoves || Math.hypot(kept.at.x - at.x, kept.at.y - at.y) < 0.4)) return kept.fit
+    const key = `${ink.key} ${this.when()}`
+    if (kept?.key === key && Math.hypot(kept.at.x - at.x, kept.at.y - at.y) < 0.12) return kept
     const fit = this.land.fit(at, ink.needs)
-    this.hoverFit = { at, fit, key: ink.key }
-    return fit
+    this.hoverFit = fit && { at: { x: at.x, y: at.y }, fit, shade: this.land.shaded(at, ink.needs), key }
+    return this.hoverFit
   }
 
   /** The picture, between the panels of the page and above its cards (px). */
@@ -863,6 +948,9 @@ export class StrokeHand {
   redraw() { this.ask() }
 
   get calm(): boolean { return this.host.calm }
+
+  /** The picture of the land, on the page. */
+  get box(): DOMRect { return this.host.surface.getBoundingClientRect() }
 
   /** The picture, above the godet too where it stands over the years (an upright tablet). */
   clearRoom(): Frame {
@@ -902,13 +990,11 @@ export class StrokeHand {
 
   private waterUnder(at: GroundSpot) {
     const kept = this.hoverWater
-    if (kept && Math.hypot(kept.at.x - at.x, kept.at.y - at.y) < this.land.meta.cellSizeM * 0.4) return kept
+    if (kept && Math.hypot(kept.at.x - at.x, kept.at.y - at.y) < 0.02) return kept
     const cell = this.land.meta.cellSizeM
     const swale = SwaleStroke.from(this.land.contours(), { c: at.x / cell, r: at.y / cell }, cell)
     const guide = swale?.guide(45).map((p) => ({ x: p.c * cell, y: p.r * cell })) ?? []
-    const eye = this.land.eye()
-    const wide = eye ? Math.min(UNDER_MAX_M, UNDER_PX / Math.max(1e-6, new Sight(eye).metre({ ...at, z: at.altitude }))) : 0
-    const catchment = this.drain ? this.drain.upstream(this.drain.under([at], false, wide * 2)) : null
+    const catchment = this.drain?.passing(at) ?? null
     return (this.hoverWater = { at, guide, catchment })
   }
 
@@ -928,10 +1014,16 @@ export class StrokeHand {
     // What was drawn now shows in the 3D: the wet ink may dry.
     for (const wet of this.wets) if (wet.laid && !wet.seen && wet.id <= this.shown) { wet.seen = true; this.ask() }
     if (this.showing || this.pins.size) this.paint(performance.now())
+    // How long this image keeps the page: what was asked meanwhile waits behind it.
+    const from = performance.now()
+    window.setTimeout(() => {
+      const took = Math.min(1000, performance.now() - from)
+      this.imageMs += (took - this.imageMs) * (took > this.imageMs ? 0.6 : 0.08)
+    }, 0)
   }
 
   private get showing(): boolean {
-    return this.drawing != null || this.wets.length > 0 || this.focus != null || this.wash != null || this.spent != null || (this.hover != null && this.ink != null) || !!this.free?.showing || this.sketched.length > 0 || this.trailed != null || !!this.state.made?.closes.length
+    return this.drawing != null || this.wets.length > 0 || this.focus != null || this.wash != null || this.spent != null || (this.hover != null && this.ink != null) || !!this.free?.showing || this.sketched.length > 0 || this.place != null || this.trailed != null || !!this.state.made?.closes.length
   }
 
   /** One image: what still slides, dries or fades. True while there is more to come. */
@@ -977,9 +1069,6 @@ export class StrokeHand {
     const eye = this.land.eye()
     if (!eye) return
     const sight = new Sight(eye)
-    const year = this.land.year()
-    this.yearMoves = year !== this.lastYear
-    this.lastYear = year
     if (this.showing) {
       this.paper.begin(sight)
       this.dry(now)
@@ -1010,6 +1099,7 @@ export class StrokeHand {
       else drawings.work(paper, laid, alpha)
     }
     for (const line of this.sketched) drawings.trace(paper, line)
+    if (this.place && !this.drawing) drawings.offered(paper, this.place)
     if (this.trailed) for (const line of this.trailed.lines) drawings.trace(paper, line, Math.min(1, 2.4 * (1 - (now - this.trailed.since) / TRAIL_MS)))
     if (this.spent) drawings.pencil(paper, this.spent.points, Math.max(0, 1 - (now - this.spent.since) / DRY_MS))
   }
@@ -1085,7 +1175,7 @@ export class StrokeHand {
     }
     // Its halo gives way to the one under the hand; its bud stays.
     if (focus && !stroke && !(hover?.ground && this.ink?.kind === 'plant' && !this.nearBud(hover.px))) {
-      drawings.halo(paper, focus.plant, [focus.spot], year, { level: () => focus.level, words: this.host.words })
+      drawings.halo(paper, focus.plant, [focus.spot], year, { level: () => levelOf(this.land.fit(focus.spot, focus.needs, true)), words: this.host.words })
     }
     if (stroke) {
       const { ink } = stroke
@@ -1100,11 +1190,17 @@ export class StrokeHand {
       this.say(this.plantNote(ink, shape), plantThings(ink.plant, shape.spots, this.judged()))
     } else if (!drawing && this.ink?.kind === 'plant' && hover?.ground && !this.nearBud(hover.px)) {
       const { ink } = this
+      const carpet = this.carpetAt(ink, hover.ground)
+      if (carpet) {
+        drawings.patch(paper, ink.plant, carpet.ring, carpet.spots, year)
+        this.say(this.plantNote(ink, carpet), plantThings(ink.plant, carpet.spots, this.judged()))
+        return
+      }
       const fit = this.fitAt(ink, hover.ground)
-      drawings.halo(paper, ink.plant, [hover.ground], year, { level: () => fit?.level ?? 'unknown', words: this.host.words })
+      drawings.halo(paper, ink.plant, [hover.ground], year, { level: () => fit?.fit.level ?? 'unknown', words: this.host.words })
       if (fit) this.say(this.plantNote(ink, { kind: 'plants', spots: [hover.ground], positions: [], full: false }), plantThings(ink.plant, [hover.ground], this.judged()))
     } else if (!drawing && this.ink?.kind === 'plant') {
-      this.say(null)
+      this.quietly()
     }
   }
 
@@ -1114,7 +1210,7 @@ export class StrokeHand {
     if (!this.focus || !eye) return false
     const sight = new Sight(eye)
     const foot = this.drawings.up([this.focus.spot])[0]
-    const size = sizeAt(this.focus.plant, Math.max(0, this.land.year() - this.focus.plant.start))
+    const size = standsAt(this.focus.plant, Math.max(0, this.land.year() - this.focus.plant.start))
     const at = sight.at(foot)
     const top = sight.above(foot, size?.height ?? 1)
     return !!at && !!top && Math.abs(px.x - at.x) < 44 && px.y > top.y - 90 && px.y < at.y + 26
@@ -1122,6 +1218,14 @@ export class StrokeHand {
 
   /** The plants see-through: those just drawn until the map has them, the one or the row in hand. */
   private ghosts() {
+    // Where each image is slow, the verdict and the halo go first: the plant itself comes under the hand once it rests.
+    const wait = this.imageMs > SLOW_IMAGE_MS ? this.movedAt + REST_MS - performance.now() : 0
+    window.clearTimeout(this.ghostTimer)
+    if (wait > 0) this.ghostTimer = window.setTimeout(() => this.standGhosts(), wait)
+    else this.standGhosts()
+  }
+
+  private standGhosts() {
     const plants: ScenePlant[] = []
     for (const wet of this.wets) {
       if (!wet.plants) continue
@@ -1217,6 +1321,14 @@ function boxOf(points: readonly Px[], around = 0) {
     box.bottom = Math.max(box.bottom, p.y + around)
   }
   return box
+}
+
+/** Once the page has drawn what it was just told; soon all the same when it is not shown. */
+function afterPaint(then: () => void) {
+  let done = false
+  const once = () => { if (!done) { done = true; then() } }
+  requestAnimationFrame(() => window.setTimeout(once, 0))
+  window.setTimeout(once, 150)
 }
 
 function swallow(event: PointerEvent) {

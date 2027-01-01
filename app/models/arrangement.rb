@@ -3,11 +3,15 @@
 # duplicated, the same taken back. Everything is saved, or nothing.
 #
 # Each change says what it does:
-#   save     { id, lock_version, feature: { geometry, properties, … }, keep_links }
+#   save     { id, lock_version, feature: { geometry, properties, … }, keep_links,
+#            items, items_were }  `items` is the whole composition of a patch
+#            ([{ species_id, variety_id, strata, density, count, position }]);
+#            `items_were` the one it was changed from: its sheet saves each line
+#            by itself, which the lock of the patch does not see
 #   create   { key, feature, copy_of, twin, items }  `key` names the new element
 #            in the answer; `copy_of` brings the composition of the patch copied,
 #            and with `twin` the copy is the same thing in another idea
-#            (MapFeature#first_origin_id); `items` one of its own ([{ species_id, variety_id, density }]). One
+#            (MapFeature#first_origin_id); `items` one of its own, which wins over the copied one. One
 #            that names another (the pond a ditch leaves) may name an element
 #            created before it in the same gesture, by its key
 #   trash    { id, lock_version }
@@ -49,6 +53,21 @@ class Arrangement
   end
 
   Result = Data.define(:features, :removed, :keys)
+
+  # What grows in a patch goes with it: { species_id, variety_id, strata, density, count, position }.
+  LINE = %w[species_id variety_id strata density count position].freeze
+  LINES = 60
+
+  # An element as the 3D keeps it: a patch or a hedge comes with what grows in it.
+  def self.told(feature)
+    json = feature.as_geojson
+    return json unless feature.composed?
+    json.merge(properties: json[:properties].merge("items" => composition(feature)))
+  end
+
+  def self.composition(patch)
+    patch.patch_items.map { |item| { species_id: item.species_id, variety_id: item.variety_id, strata: item.strata, density: item.density&.to_f, count: item.count, position: item.position } }
+  end
 
   def initialize(map:, user:)
     @map = map
@@ -113,17 +132,27 @@ class Arrangement
       gone = feature.nil? || (back.exclude?(feature.id) && (feature.trashed? || feature.status == "rejected"))
       # What one deletes is already deleted, what one brings back is there: nothing to settle.
       return if gone && change["op"] == "trash" && feature
-      stale = change["lock_version"].present? && feature && feature.lock_version != change["lock_version"].to_i
+      stale = feature && (change["lock_version"].present? && feature.lock_version != change["lock_version"].to_i || recomposed?(feature, change))
       return unless gone || stale
 
-      { id: change["id"].to_i, reason: gone ? "gone" : "changed", feature: gone ? nil : feature.as_geojson, was: gone ? feature&.as_geojson : nil,
+      { id: change["id"].to_i, reason: gone ? "gone" : "changed", feature: gone ? nil : self.class.told(feature), was: gone && feature ? self.class.told(feature) : nil,
         by: feature&.updated_by&.name, own: feature&.updated_by_id == user.id }
+    end
+
+    # Someone changed what grows in the patch since, on its sheet.
+    def recomposed?(patch, change)
+      return false unless change.key?("items_were") && patch.composed?
+      lines = ->(items) { items.map { |item| LINE.map { |key| item[key].is_a?(Numeric) ? item[key].to_f : item[key].presence } }.sort_by(&:to_s) }
+      lines.(self.class.composition(patch).map(&:stringify_keys)) != lines.(lines_of(change["items_were"]))
     end
 
     def save(feature, change, keys)
       feature.assign_attributes(named(columns(change), keys).merge(updated_by: user, keep_links: change["keep_links"] == true))
       was, is = feature.status_change
+      # The composition is part of the patch: whoever has it open must know that it changed.
+      feature.updated_at = Time.current if change.key?("items")
       feature.save!
+      recompose(feature, lines_of(change["items"])) if change.key?("items") && feature.composed?
       decided(feature) if was == "draft" && is == "active"
       TiedTasks.withdraw!(feature, by: user) if was == "active" && is == "draft"
       feature
@@ -146,7 +175,7 @@ class Arrangement
       feature = map.features.new(named(columns(change), keys).merge(created_by: user, updated_by: user, keep_links: change["keep_links"] == true))
       feature.origin_id = source&.first_origin_id if change["twin"] == true
       feature.save!
-      compose(feature, change, source) if feature.patch?
+      compose(feature, change, source) if feature.composed?
       Earthworks::RainCheck.add!(feature, by: user)
       feature
     end
@@ -186,16 +215,36 @@ class Arrangement
       keys[value.to_s]&.id || value
     end
 
-    # What grows in a patch: the composition of the one copied, or its own.
+    # What grows in a new patch: its own composition, or the one of the patch copied.
     def compose(patch, change, source)
-      source.patch_items.each { |item| patch.patch_items.create!(item.slice(:species_id, :variety_id, :strata, :density, :count, :position)) } if source&.patch?
-      Array(change["items"]).first(60).each do |item|
-        patch.patch_items.create!(item.to_h.slice("species_id", "variety_id", "strata", "density", "count"))
+      lines = lines_of(change["items"])
+      lines = self.class.composition(source).map(&:stringify_keys) if lines.empty? && source&.composed?
+      lines.each { |line| patch.patch_items.create!(line) }
+    end
+
+    # The whole composition at once: a line that stays keeps its row, so that « Annuler » gives back the very same.
+    def recompose(patch, lines)
+      there = patch.patch_items.index_by(&:key)
+      kept = lines.map { |line| there[key_of(line)] }.compact
+      (there.values - kept).each(&:destroy!)
+      lines.each { |line| (item = there[key_of(line)]) ? item.update!(line.except("species_id", "variety_id")) : patch.patch_items.create!(line) }
+      patch.patch_items.reset
+    end
+
+    def key_of(line) = [ line["species_id"].to_i, line["variety_id"].presence&.to_i ]
+
+    def lines_of(items)
+      Array(items).first(LINES).map do |item|
+        raise Unreadable unless item.is_a?(Hash)
+        line = item.slice(*LINE)
+        # Without a rank of its own, a line goes after the others (PatchItem).
+        line["position"].present? ? line : line.except("position")
       end
     end
 
     def columns(change)
       asked = change["feature"]
+      return {} if asked.is_a?(Hash) && asked.empty? && change.key?("items")
       raise Unreadable unless asked.is_a?(Hash) && asked.present?
       asked.slice(*COLUMNS)
     end

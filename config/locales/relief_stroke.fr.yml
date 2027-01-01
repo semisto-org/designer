@@ -26,8 +26,8 @@ fr:
       gathers: "reçoit l'eau de ≈ %{area}"
       gathers_beyond: "reçoit l'eau d'au moins %{area}"
       holds: "retient ≈ %{volume}"
-      here: "l'eau de ≈ %{area} passe ici"
-      here_beyond: "l'eau d'au moins %{area} passe ici"
+      here: "l'eau de ≈ %{area} passe ici, sur %{width} de large"
+      here_beyond: "l'eau d'au moins %{area} passe ici, sur %{width} de large"
       pond: "Mare de %{area}"
       on_contour: "calée sur la courbe de niveau"
       falls: "un fossé : il descend de ≈ %{drop}"
@@ -43,6 +43,8 @@ fr:
       every: "un tous les %{distance}, sur %{length}"
       full: "la rangée s'arrête à %{count} plants"
       over: "sur %{area}"
+      shade_of: "c'est l'ombre de : %{name}"
+      shade_from: "%{name} lui prendra le soleil dès l'an %{year}"
       partly: "par endroits : %{why}"
     climb:
       path:
@@ -66,6 +68,7 @@ fr:
       loop_shelter: "Fais une boucle autour de l'abri, ou touche le sol pour un petit abri de 4 × 3 m."
       narrow: "Trop étroit pour s'y abriter : fais une boucle plus large."
       large_shelter: "C'est un hangar ! Fais une boucle plus petite."
+      finger: "Ton crayon dessine, ton doigt déplace la vue."
     made:
       swale: "Baissière, %{length}"
       ditch: "Fossé, %{length}"

@@ -177,3 +177,16 @@ export class DetailGovernor {
     this.samples = []
   }
 }
+
+/** So many models that left the picture stay on the GPU: enough for the eye that comes back the way it went. */
+export const KEPT_IDLE = 24
+
+/**
+ * The models to take off the GPU: all but those of the present choice
+ * (`turn`) and the last `kept` drawn before it. Going round the garden, or
+ * opening the notebook ten times, holds no more than the first time.
+ */
+export function outworn<K>(drawn: ReadonlyMap<K, { used: number }>, turn: number, kept = KEPT_IDLE): K[] {
+  const idle = [...drawn].filter(([, one]) => one.used !== turn)
+  return idle.length <= kept ? [] : idle.sort(([, a], [, b]) => b.used - a.used).slice(kept).map(([key]) => key)
+}

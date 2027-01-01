@@ -87,7 +87,8 @@ export default function OverflowSection({ feature }: { feature: MapFeature }) {
     if (!overflow) return
     const created = await editor.createFeature({
       layer: 'water', kind: 'spillway', geometry: { type: 'Point', coordinates: overflow.point },
-      properties: { width_m: 1, spillway_lining: 'stones' },
+      // Proposed at the low point: still to make, and this pond's (MapFeature::WaterLinks).
+      properties: { width_m: 1, spillway_lining: 'stones', from_id: p.id, planned: true },
     })
     editor.select(created.properties.id)
   }

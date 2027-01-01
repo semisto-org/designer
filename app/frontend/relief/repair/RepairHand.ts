@@ -8,7 +8,7 @@ import { t } from '@/lib/i18n'
 import { elementFor } from '@/map/drawing/catalog'
 import type { Change } from '@/map/editor/steps'
 import { eighthOf } from '@/relief/heading'
-import { GROWTH_YEARS, sizeAt } from '@/relief/growth'
+import { GROWTH_YEARS, sizeAt, standsAt } from '@/relief/growth'
 import { isBackground } from '@/relief/elements/surfaces'
 import type { FitLevel, PlantFit, PlantNeeds } from '@/relief/plantFit'
 import { inside } from '@/relief/shapeTool'
@@ -793,7 +793,7 @@ export class RepairHand implements FreeHand {
       const lines = linesOf(feature.geometry, grid.toGrid)
       if (!lines[0]?.length) return []
       const foot = this.laid(lines[0][0])
-      const tall = plant ? sizeAt(plant, Math.max(0, year - plant.start))?.height ?? 0 : 0
+      const tall = plant ? standsAt(plant, Math.max(0, year - plant.start))?.height ?? 0 : 0
       const shown = plant ? [sight.at(foot), sight.above(foot, tall / 2), sight.above(foot, tall)] : lines[0].map((p) => sight.at(this.laid(p)))
       const px = shown.filter((p): p is Px => p != null)
       return px.length ? [{ id, px, existing: layer === 'existing' }] : []
@@ -1120,7 +1120,7 @@ export class RepairHand implements FreeHand {
       const look = this.looks.get(item.id)
       if (!look) continue
       const foot = this.laid(item.middle)
-      const tall = look.is === 'plant' ? sizeAt(look.plant, Math.max(0, year - look.plant.start))?.height ?? 0.5 : look.is === 'building' ? look.shape.height : look.is === 'spot' ? 1 : 0
+      const tall = look.is === 'plant' ? standsAt(look.plant, Math.max(0, year - look.plant.start))?.height ?? 0.5 : look.is === 'building' ? look.shape.height : look.is === 'spot' ? 1 : 0
       const above = tall ? sight.above(foot, tall) : null
       if (above) points.push(above)
       for (const p of pointsOf(look)) { const px = sight.at(this.laid(p)); if (px) points.push(px) }

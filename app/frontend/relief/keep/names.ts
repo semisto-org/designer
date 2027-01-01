@@ -4,12 +4,21 @@
 import { t } from '@/lib/i18n'
 import type { IdeaStep } from '@/map/editor/ideaSteps'
 import type { MapFeature } from '@/types'
+import { compositionsOf, isComposed } from './compositions.ts'
 import { inputsOf } from './inputs.ts'
 
 export function elementName(mapId: number, feature: MapFeature | undefined, grown?: { name: string | null } | null): string {
   if (!feature) return t('relief_repair.something')
   const { name, kind, species_id: species, variety_id: variety } = feature.properties
-  return name?.trim() || grown?.name || (species ? inputsOf(mapId, Number(species), variety ? Number(variety) : null)?.name : null) || t(`editor.kinds.${kind}`)
+  return name?.trim() || grown?.name || (species ? inputsOf(mapId, Number(species), variety ? Number(variety) : null)?.name : null) || (kind === 'patch' ? grownName(mapId, feature) : null) || t(`editor.kinds.${kind}`)
+}
+
+/** A patch nobody named is what grows in it: « Ail des ours », « Ail des ours et 2 autres ». */
+function grownName(mapId: number, feature: MapFeature): string | null {
+  const [first, ...others] = (isComposed(feature.properties.kind) && compositionsOf(mapId).in(feature)) || []
+  const name = first && inputsOf(mapId, first.species_id, first.variety_id)?.name
+  if (!name) return null
+  return others.length ? t('relief_guild.compose.and_others', { name, count: others.length }) : t('relief_guild.compose.alone', { name })
 }
 
 /**

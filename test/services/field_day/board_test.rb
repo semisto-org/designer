@@ -66,6 +66,44 @@ class FieldDay::BoardTest < ActiveSupport::TestCase
     assert_equal({ reason: "phase", season: "any", month: "septembre", on: "2027-09-01" }, work(board, "path")[:waits])
   end
 
+  test "a buried tank and a floor to level are digging, a tank on its feet is not" do
+    tank = ->(type, x) { @map.features.create!(layer: "water", kind: "water_tank", geometry: dot(x, -25), properties: { "planned" => true, "tank_type" => type, "capacity_l" => 14_500 }) }
+    buried = tank.call("buried", 12)
+    standing = tank.call("above_ground", -12)
+    vine = tree(12, -23)
+    json = board
+    lines = json[:unphased].select { _1[:kind] == "water_tank" }.index_by { _1[:featureIds] }
+    assert_equal [ "wait", "dry", "août" ], [ lines[[ buried.id ]][:state], *lines[[ buried.id ]][:waits].values_at(:season, :month) ]
+    assert_equal({ how: "buried" }, lines[[ buried.id ]][:digs])
+    assert_equal "now", lines[[ standing.id ]][:state]
+    assert_equal [ vine.id ], work(json, "plant")[:todoIds]
+    assert_equal "wait", work(json, "plant")[:state], "one plants beside the tank once it is in the ground"
+    refute_includes json[:first].select { _1[:act] == "build" }.flat_map { _1[:featureIds] }, buried.id
+    assert_match "Rien à creuser", json[:first].find { _1[:featureIds] == [ standing.id ] }[:why]
+    assert_equal "dig", board(DRY)[:first].second[:act], "in the dry season, it is dug like the rest"
+
+    shelter = @map.features.create!(layer: "structures", kind: "shelter", geometry: outline_of([ -2, -30 ], [ 8, -30 ], [ 8, -39 ], [ -2, -39 ]), properties: { "planned" => true })
+    assert_equal "now", work(board, "shelter")[:state], "without a relief, nothing says the ground slopes"
+    synthetic_terrain(@map, margin_m: 20) { |_dx, dy| 200 + dy * 0.1 }
+    line = work(board, "shelter")
+    assert_equal [ "wait", "levelled" ], [ line[:state], line[:digs][:how] ]
+    # 10 × 9 m on a 10 % slope: ½ × 4.5 m × 0.45 m × 10 m under the floor, and its uphill side.
+    assert_in_delta 12, line[:digs][:m3], 3
+    assert_equal shelter.id, line[:featureIds].first
+  end
+
+  test "a path waits for the trench it crosses, not for the one it runs beside" do
+    beside = @map.features.create!(layer: "access", kind: "path", geometry: line_of([ -20, 2 ], [ 20, 2 ]), properties: { "planned" => true })
+    assert_equal "now", work(board, "path")[:state]
+    across = @map.features.create!(layer: "access", kind: "path", geometry: line_of([ 0, 15 ], [ 0, -15 ]), properties: { "planned" => true })
+    line = work(board, "path")
+    assert_equal [ "partly", [ beside.id ], "La baissière" ], [ line[:state], line[:nowIds], line[:waits][:work] ]
+    beside.destroy!
+    assert_equal({ reason: "digging", work: "La baissière", count: 1 }, work(board, "path")[:waits])
+    @swale.update!(properties: { "built_on" => "2026-10-03" })
+    assert_equal [ "now", across.id ], work(board, "path").then { [ _1[:state], _1[:featureIds].first ] }
+  end
+
   test "a work whose month never comes within its phase says so" do
     phase = @map.implementation_phases.create!(name: "L'hiver", starts_on: "2027-11-01", ends_on: "2028-03-31")
     @swale.update!(properties: @swale.properties.merge("phase_id" => phase.id))

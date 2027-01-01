@@ -32,7 +32,7 @@ export function WorkList({ works, open = false, picked, onPick, acts }: {
             </RowButton>
             {on && work.state !== 'done' && (
               <div className="field-turn px-2 pb-3">
-                {work.waits && <p className="text-sm leading-snug text-loam-700">{whyWait(work)}</p>}
+                <p className="text-sm leading-snug text-loam-700">{whyThen(work)}</p>
                 {work.each && work.each.length > 1 && <Nursery each={work.each} />}
                 {acts && <Acts work={work} {...acts} />}
               </div>
@@ -91,11 +91,16 @@ function StateNote({ work }: { work: FieldWork }) {
   return <span className={clsx('shrink-0 font-hand text-xl font-semibold leading-none', wait ? 'text-loam-600' : 'text-leaf-700')}>{text}</span>
 }
 
-function whyWait({ waits, state }: FieldWork): string {
-  if (!waits) return ''
+/** Why now, or why not yet: never a « maintenant » without its reason. */
+function whyThen({ waits, state, season, digs, layer }: FieldWork): string {
+  if (!waits) return t(season && season !== 'any' ? 'field_day.book.why.in_season' : 'field_day.book.why.free')
   const month = waits.month ?? ''
+  if (waits.reason === 'digging' && layer === 'access' && state === 'wait') return t('field_day.book.why.digging_way', { work: waits.work ?? '' })
+  if (waits.reason === 'digging' && layer !== 'plants' && state === 'partly') return t('field_day.book.why.digging_part', { work: waits.work ?? '' })
   if (waits.reason === 'digging') return t(state === 'partly' ? 'field_day.book.why.digging_some' : 'field_day.book.why.digging', { work: waits.work ?? '', count: waits.count ?? 1 })
   if (waits.reason === 'phase') return t('field_day.book.why.phase', { month })
   if (waits.reason === 'outside') return t('field_day.book.why.outside', { month })
+  if (waits.season === 'dry' && digs?.how === 'buried') return t('field_day.book.why.buried', { month })
+  if (waits.season === 'dry' && digs?.m3) return t('field_day.book.why.levelled', { month, m3: digs.m3 })
   return t(`field_day.book.why.${waits.season === 'dry' ? 'dry' : waits.season === 'dormant' ? 'dormant' : 'season'}`, { month })
 }

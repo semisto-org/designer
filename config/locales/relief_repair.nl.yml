@@ -62,12 +62,14 @@ nl:
         place: "%{who} heeft de plaats of de vorm veranderd."
         name: "%{who} heeft de naam veranderd."
         species: "%{who} heeft een andere soort gekozen."
+        plants: "%{who} heeft veranderd wat er groeit."
         sheet: "%{who} heeft de fiche veranderd."
       by_you:
         gone: "Je hebt het ergens anders weggehaald."
         place: "Je hebt ergens anders de plaats of de vorm veranderd."
         name: "Je hebt ergens anders de naam veranderd."
         species: "Je hebt ergens anders een andere soort gekozen."
+        plants: "Je hebt elders veranderd wat er groeit."
         sheet: "Je hebt ergens anders de fiche veranderd."
       doing: "Je gebaar, %{label}, wacht op je antwoord."
       doing_many: { one: "Je gebaar wacht op je antwoord.", other: "Je %{count} gebaren wachten op je antwoord." }
@@ -159,9 +161,6 @@ nl:
       title: "In plaats van « %{name} »"
       title_many: { one: "In plaats van deze plant", other: "In plaats van deze %{count} planten" }
       close: "Laten zoals het is"
-      search: "Zoek een plant"
-      no_match: "Hier is geen plant met die naam."
-      none: "Deze plek heeft nog geen andere plant. Voeg er een toe en kom dan hier terug."
     hint:
       mouse: "Sleep om te verplaatsen. Met het bolletje met de pijl op de ring draai je."
       touch: "Sleep met je vinger om te verplaatsen. Elders beweegt je vinger het terrein."
@@ -181,7 +180,19 @@ nl:
       far: "%{name}: op %{distance}"
       leaves: "%{name}, op %{distance}. Over vijftien jaar vallen de bladeren van de boom in het water en wordt het slib."
       crown: "%{name}, op %{distance}. Over vijftien jaar raken de takken de muur."
-      tight: "%{name}, op %{distance}. Over vijftien jaar zitten de twee kruinen elkaar in de weg."
+      tight: "%{name}, op %{distance}, dat is krap: hun takken raken elkaar over vijftien jaar."
+      touch: "%{name}, op %{distance}: hun takken raken elkaar over vijftien jaar."
+      climbs: "%{name}, op %{distance}: iets om in te klimmen."
+      # Two plants whose growth is known: the year of the plan they come to it.
+      year:
+        tight: "%{name}, op %{distance}, dat is krap: hun takken raken elkaar rond jaar %{year}."
+        crown: "%{name}, op %{distance}: de takken raken de muur rond jaar %{year}."
+        touch: "%{name}, op %{distance}: hun takken raken elkaar rond jaar %{year}."
+      now:
+        tight: "%{name}, op %{distance}, dat is krap: hun takken raken elkaar nu al."
+        crown: "%{name}, op %{distance}: de takken raken de muur nu al."
+        touch: "%{name}, op %{distance}: hun takken raken elkaar nu al."
+      roots: "%{name}, op %{distance}: haar wortels gaan op zoek naar de put. Houd 2 m afstand."
       damp: "%{name}, op %{distance}. Houd 3 m tussen water en een muur, voor de fundering."
       cable: "%{name}, op %{distance} onder de grond. Houd minstens 1 m afstand: de juiste plaats is nooit zeker."
       crosses_pond: "Loopt door het water: %{name}."

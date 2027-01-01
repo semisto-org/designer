@@ -1,4 +1,5 @@
 import { router } from '@inertiajs/react'
+import clsx from 'clsx'
 import type { Geometry } from 'geojson'
 import { FileText, Hourglass, Loader2, Move, Undo2, X } from 'lucide-react'
 import { lazy, Suspense, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type Ref, type RefObject } from 'react'
@@ -7,6 +8,7 @@ import { confirmAction } from '@/components/ui/confirm'
 import { IconButton } from '@/components/ui/IconButton'
 import { ApiError } from '@/lib/api'
 import { t } from '@/lib/i18n'
+import { useMediaQuery } from '@/lib/useMediaQuery'
 import { listenFingerTaps } from '@/map/editor/fingerTaps'
 import { UndoRefused } from '@/map/editor/featureHistory'
 import { historyShortcut, StepRefused } from '@/map/editor/history'
@@ -25,7 +27,13 @@ import type { LandPage } from '@/relief/keep/land'
 import { elementName, quoted } from '@/relief/keep/names'
 import { tellSteps } from '@/relief/keep/tellSteps'
 import { paletteNeeds, palettePlant } from '@/relief/paletteItem'
-import type { PaletteItem } from '@/types/plants'
+import { GuildCard } from '@/relief/guild/GuildCard'
+import { metOf, type MetItem } from '@/relief/guild/met'
+import { offersOf } from '@/relief/guild/offers'
+import { heldBy, movedAsOne } from '@/relief/guild/places'
+import { supportsOf, useGuild } from '@/relief/guild/useGuild'
+import { useSee } from '@/relief/guild/useSee'
+import type { PaletteItem, PlantingState } from '@/types/plants'
 import type { MapFeature } from '@/types'
 import { Bud } from './Bud.tsx'
 import type { Spot } from './drain.ts'
@@ -127,12 +135,12 @@ export default function StrokeHandLayer(props: Props) {
     const ground = controller.current?.strokeLand
     if (!ground || !surface.current || !paper.current) return
     const made: { hand?: StrokeHand } = {}
-    const keeper = keepLand(land, mapId, ground.meta, () => made.hand?.landed())
+    const keeper = keepLand(land, mapId, () => made.hand?.landed())
     const hand = made.hand = new StrokeHand({
       land: ground, surface: surface.current, paper: paper.current, calm: reducedMotion(),
       words: { december: t('relief_stroke.halo.december'), june: t('relief_stroke.halo.june'), noon: t('relief_stroke.halo.noon') },
       nameOf: (feature) => elementName(mapId, feature), metres: fine, today: () => latest.current.today,
-      send: (work, about) => send(work, about, keeper, latest.current.project),
+      send: (work, about) => send(work, about, keeper, latest.current.project, made.hand!),
     })
     if (import.meta.env.MODE === 'development') Object.assign(window, { __hand: hand, __keeper: keeper })
     setParts({ hand, keeper })
@@ -160,8 +168,11 @@ export default function StrokeHandLayer(props: Props) {
 }
 
 /** A stroke is a step of the history like any other; its elements stand on the land at once. */
-function send(work: Work, about: Pick<Made, 'note' | 'ink'>, keeper: Keeper, project: boolean): number[] {
-  const step = stepOf(work, about, { variant: project ? shownVariantId() : null, planned: (layer, kind) => project && canBePlanned(layer, kind), fresh: () => keeper.fresh() })
+function send(work: Work, about: Pick<Made, 'note' | 'ink'>, keeper: Keeper, project: boolean, hand: StrokeHand): number[] {
+  const step = stepOf(work, about, {
+    variant: project ? shownVariantId() : null, planned: (layer, kind) => project && canBePlanned(layer, kind), fresh: () => keeper.fresh(),
+    climbs: (at) => heldBy(toGrid(hand.land.meta, at), supportsOf(hand, () => '')),
+  })
   keeper.do(step.label, step.changes, { readsEnds: step.readsEnds })
   return step.changes.map((change) => change.id)
 }
@@ -171,6 +182,7 @@ function HandParts({ ref, hand, keeper, root, mapId, controller, surface, touch,
   const kept = useSyncExternalStore(keeper.subscribe, keeper.get)
   const { ink, drawing, note, closes, made, budding } = state
   const { data } = usePlanting(mapId)
+  const phone = useMediaQuery('(max-width: 639px)')
   const [recent, setRecent] = useState<string[]>([])
   // On foot or for a car: the path keeps the last one chosen.
   const [pathInk, setPathInk] = useState<PathInk>(PATH_INK)
@@ -180,7 +192,7 @@ function HandParts({ ref, hand, keeper, root, mapId, controller, surface, touch,
   const proposing = useRef<ProposalsHandle | null>(null)
 
   const inks = useMemo(() => {
-    const all = (data?.palette ?? []).map((item) => inkOf(mapId, item, today))
+    const all = withinReach(mapId, data, recent).map((item) => inkOf(mapId, item, today))
     const rank = (one: PlantInk) => { const i = recent.indexOf(one.key); return i < 0 ? recent.length : i }
     return all.map((one, i) => ({ one, i })).sort((a, b) => rank(a.one) - rank(b.one) || a.i - b.i).slice(0, SWATCHES).map(({ one }) => one)
     // `data` brings the growth of each species with the palette.
@@ -210,6 +222,8 @@ function HandParts({ ref, hand, keeper, root, mapId, controller, surface, touch,
   // Put down with Escape, or by another tool: the year comes back all the same.
   const planting = ink?.kind === 'plant'
   useEffect(() => { lend(planting) }, [planting]) // eslint-disable-line react-hooks/exhaustive-deps
+  // What could stand beside it is asked for while it is being planted: the page of the layers opens with its answer.
+  useEffect(() => { if (planting) offersOf(mapId).catch(() => { /* asked again by the page itself */ }) }, [planting, mapId])
 
   // ---- « Annuler » and « Rétablir » : the buttons, the thread of steps, two and three fingers, ⌘Z.
   const [said, setSaid] = useState<string | null>(null)
@@ -277,7 +291,9 @@ function HandParts({ ref, hand, keeper, root, mapId, controller, surface, touch,
   const chosen = useRef(false)
   useEffect(() => {
     const c = controller.current
-    const found = selectedId != null ? c?.plantOfFeature(selectedId) : null
+    // The one plant the empty hand holds has them too, whenever it was planted.
+    const id = selectedId ?? (held.length === 1 && !ink && !moving ? held[0] : null)
+    const found = id != null ? c?.plantOfFeature(id) : null
     if (!found) {
       if (chosen.current) hand.show(null)
       chosen.current = false
@@ -285,17 +301,27 @@ function HandParts({ ref, hand, keeper, root, mapId, controller, surface, touch,
     }
     chosen.current = true
     const { plant, needs } = found
-    const focus: Focus = { plant, spot: { x: plant.x, y: plant.y }, level: 'unknown' }
+    const focus: Focus = { plant, needs, spot: { x: plant.x, y: plant.y } }
     hand.show(focus)
-    const ground = c?.strokeLand
-    void ground?.read().then(() => {
-      if (chosen.current && hand.get().budding === focus) hand.show({ ...focus, level: ground.fit(focus.spot, needs)?.level ?? 'unknown' })
-    })
-  }, [hand, controller, selectedId, growing])
-  const buddingName = budding && (selectedId != null ? plantNamed(selectedId)?.name : made?.ink.kind === 'plant' ? made.ink.name : ink?.kind === 'plant' ? ink.name : null)
+    // How it does there is known once the terrain is read.
+    void c?.strokeLand?.read().then(() => hand.redraw())
+  }, [hand, controller, selectedId, growing, held, ink, moving])
+  const buddingName = budding && (selectedId != null ? plantNamed(selectedId)?.name : held.length === 1 && !ink ? plantNamed(held[0])?.name : made?.ink.kind === 'plant' ? made.ink.name : ink?.kind === 'plant' ? ink.name : null)
+
+  // ---- The guild around what one last planted, or the plant one holds.
+  const [around, setAround] = useState<Spot | null>(null)
+  // A climber goes to its wall, maybe out of sight of the tree one was dressing: that one stays the guild one speaks of.
+  useEffect(() => { if (made?.ink.kind === 'plant') setAround((was) => (was && made.ink.kind === 'plant' && made.ink.plant.strata === 'vine' ? was : middleOf(made.along))) }, [made?.id]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const planted = hand.land.features().filter(({ properties: { id, layer, kind } }) => held.includes(id) && layer === 'plants' && !kind.startsWith('existing'))
+    if (planted.length) setAround(middleOf(planted.flatMap(({ geometry }) => linesOf(geometry, (p) => toGrid(hand.land.meta, p))[0] ?? [])))
+  }, [hand, held])
+  const guild = useGuild(mapId, hand, stands, around, today, drawing || moving)
+  const [asked, setAsked] = useState<{ words: string } | null>(null)
+  const see = useSee(controller, hand)
 
   // ---- Its tag goes after a moment, or with what it speaks of.
-  const madeId = made ? keeper.idOf(made.ids[0]) : null
+  const madeId = made ? (made.ids.length ? keeper.idOf(made.ids[0]) : 0) : null
   const there = made?.ids.some((id) => elements.some((f) => f.properties.id === id || f.properties.id === keeper.idOf(id))) ?? false
   const appeared = useRef<number | null>(null)
   if (made && there) appeared.current = made.id
@@ -311,11 +337,12 @@ function HandParts({ ref, hand, keeper, root, mapId, controller, surface, touch,
 
   // ---- Leaving: what is on its way gets there first; what waits for the network stays in this browser.
   useEffect(() => {
-    const onUnload = (event: BeforeUnloadEvent) => { if (keeper.fragile) event.preventDefault() }
+    const onUnload = (event: BeforeUnloadEvent) => { hand.lay(); if (keeper.fragile) event.preventDefault() }
     window.addEventListener('beforeunload', onUnload)
     let sure = false
     const stop = router.on('before', (event) => {
       const { visit } = event.detail
+      hand.lay()
       const { waiting, offline, asked, refused: no } = keeper.get()
       if (sure || !waiting || visit.only.length || visit.method !== 'get') return
       event.preventDefault()
@@ -332,7 +359,7 @@ function HandParts({ ref, hand, keeper, root, mapId, controller, surface, touch,
       window.removeEventListener('beforeunload', onUnload)
       stop()
     }
-  }, [keeper])
+  }, [hand, keeper])
 
   useEffect(() => {
     if (!root) return
@@ -388,7 +415,7 @@ function HandParts({ ref, hand, keeper, root, mapId, controller, surface, touch,
         <Suspense fallback={null}>
           <Repair
             ref={repair} mapId={mapId} hand={hand} keeper={keeper} across={land.across} today={today} touch={touch} active={active && !ink} nameOf={nameOf} whose={whose}
-            onHeld={() => { teach('hand'); hand.letGo(); hand.show(null); onHeld() }} onSheet={onSheet} onPlants={() => onMore('plants')} onSaid={setSaid}
+            onHeld={() => { teach('hand'); hand.letGo(); hand.show(null); onHeld() }} onSheet={onSheet} onSaid={setSaid}
             onDecide={(proposal, accept) => proposing.current?.decide(proposal, accept)}
             onState={(now) => { setMoving(now.moving); setCircles(now.circles); setHeld(now.ids) }}
           />
@@ -403,6 +430,19 @@ function HandParts({ ref, hand, keeper, root, mapId, controller, surface, touch,
       )}
       {active && !guest && (
         <Godet
+          mapId={mapId} onPlant={(item) => { repair.current?.letGo(); take(inkOf(mapId, item, today)) }} asked={asked} types={!held.length && selectedId == null}
+          above={guild && (!ink || ink.kind === 'plant') && (
+            <GuildCard
+              mapId={mapId} hand={hand} guild={guild} ink={ink} year={growth.target} today={today} quiet={drawing || moving} small={phone} holding={held.length > 0} nameOf={nameOf}
+              onTake={(item) => { repair.current?.letGo(); take(inkOf(mapId, item, today)) }} onSearch={(words) => setAsked({ words })}
+              onMoveAll={() => {
+                const { ids, stay } = movedAsOne(guild, supportsOf(hand, () => ''))
+                take(null)
+                repair.current?.take(ids)
+                if (stay.length) setSaid(t('relief_guild.card.stays_put', { names: [...new Set(stay.map(({ name }) => name))].join(', '), count: stay.length }))
+              }} onSee={see}
+            />
+          )}
           ink={ink} inks={inks} pathInk={pathInk} onTake={(next) => { if (!next) repair.current?.letGo(); take(next) }} onMore={(page) => { hand.letGo(); onMore(page) }} touch={touch} quiet={drawing || moving}
           kept={kept} onStep={(direction) => step.current(direction)} onGo={go} onOpen={letGo} said={said && quoted(said)} lesson={lesson} circles={circles} onCircle={(on) => repair.current?.circle(on)}
         />
@@ -434,8 +474,26 @@ function warningOf({ note }: Made): string | null {
   return null
 }
 
-/** The ink of a plant of the palette. */
-function inkOf(mapId: number, item: PaletteItem, today: number): PlantInk {
+function middleOf(line: readonly Spot[]): Spot | null {
+  return line.length ? { x: line.reduce((sum, p) => sum + p.x, 0) / line.length, y: line.reduce((sum, p) => sum + p.y, 0) / line.length } : null
+}
+
+/** The palette, then what was planted or used here without being filed in it. */
+function withinReach(mapId: number, data: PlantingState | null, recent: readonly string[]): MetItem[] {
+  const palette: MetItem[] = data?.palette ?? []
+  const known = new Set(palette.map(({ speciesId, varietyId }) => `${speciesId}:${varietyId ?? ''}`))
+  const others = [
+    ...recent.flatMap((key) => { const [species, variety] = key.split(':'); return metOf(mapId, Number(species), variety ? Number(variety) : null)?.item ?? [] }),
+    ...(data?.onMap ?? []).flatMap(({ speciesId, varietyId, name, latinName, strata }): MetItem[] => {
+      const species = data?.species[speciesId]
+      return species ? [{ id: null, speciesId, varietyId, strata: null, effectiveStrata: strata, role: null, notes: null, targetCount: null, position: 0, name, latinName, species, variety: varietyId != null ? data?.varieties[varietyId] ?? null : null, planned: 0, placed: 0, planted: 0 }] : []
+    }),
+  ]
+  return [...palette, ...others.filter(({ speciesId, varietyId }) => { const key = `${speciesId}:${varietyId ?? ''}`; return !known.has(key) && !!known.add(key) })]
+}
+
+/** The ink of a plant, of the palette or of the catalogue. */
+function inkOf(mapId: number, item: MetItem, today: number): PlantInk {
   const plant = palettePlant(mapId, item, today)
   return {
     kind: 'plant', key: `${item.speciesId}:${item.varietyId ?? ''}`, speciesId: item.speciesId, varietyId: item.varietyId,
@@ -453,7 +511,9 @@ function NoteLines({ lines: { title, more } }: { lines: Lines }) {
 }
 
 function Closes({ closes, className }: { closes: Close[]; className: string }) {
-  return closes.flatMap((close) => (close.tone === 'far' ? [] : [<Warned key={`${close.rule} ${close.other.id}`} tone={close.tone} className={className}>{closeLine(close)}</Warned>]))
+  return closes.map((close) => (close.tone === 'far'
+    ? <span key={`${close.rule} ${close.other.id}`} className={clsx('mt-1 block', className)}>{closeLine(close)}</span>
+    : <Warned key={`${close.rule} ${close.other.id}`} tone={close.tone} className={className}>{closeLine(close)}</Warned>))
 }
 
 /** What the land answers, in handwriting beside the tip. */

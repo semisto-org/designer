@@ -16,6 +16,8 @@ export type PlantNeeds = {
   flowering?: number[]
   /** Its stratum: an aquatic plant is at home in a pond. */
   strata?: string
+  /** The coldest zone it stands (USDA, 1 to 13), null when its sheet does not say. */
+  hardinessZone?: number | null
 }
 
 /** What the relief says of a spot. `sunJune`: in the sun at solar noon on 21 June, null when unknown. */
@@ -25,6 +27,10 @@ export type SpotReading = {
   frost: FrostClass | null
   /** What already stands there. */
   underfoot?: Underfoot | null
+  /** Something within its reach it could go up: a wall, a fence, a pergola, a grown tree. Null when nobody looked. */
+  support?: boolean | null
+  /** The hardiness zone of the place, null when unknown. */
+  zone?: number | null
 }
 
 export type FitTone = 'good' | 'warn' | 'bad'
@@ -41,21 +47,35 @@ const PLANT_WET: Record<string, number> = { dry: 0, moist: 1, wet: 2, waterlogge
 const SITE_WET: Record<WetnessClass, number> = { dry: 0, fresh: 1, moist: 2, wet: 3 }
 /** Flowers this early meet the late frosts of a cold pocket. */
 const EARLY_FLOWERS = [2, 3, 4, 5]
+/** In a dip that is only cooler, those of May are mostly past it. */
+const FIRST_FLOWERS = [2, 3, 4]
+/** Where cold air settles, a winter night goes about a zone lower: what is hardy to the place's own zone, or one below it, is at its limit. */
+const MILD_ZONE = 8
+/** Wood goes down to a tank; a herb needs a spade's depth over it. */
+const LOW = new Set(['herbaceous', 'ground_cover', 'root'])
+
+/** A sun lover: in the shade at noon in June, it will not fruit. */
+export const needsSun = ({ exposures }: Pick<PlantNeeds, 'exposures'>): boolean => exposures.includes('sun') && !exposures.includes('partial-shade') && !exposures.includes('shade')
 
 export function plantFit(needs: PlantNeeds, spot: SpotReading): PlantFit {
   const notes: FitNote[] = []
   const checks = new Set<FitCheck>()
 
   // A pond, a building or a path is there: its sun and its soil say nothing any more.
-  const inWater = spot.underfoot === 'pond' || spot.underfoot === 'basin'
+  const { underfoot } = spot
+  const inWater = underfoot === 'pond' || underfoot === 'basin' || underfoot === 'river'
+  const likesWet = needs.strata === 'aquatic' || needs.soilMoisture.some((m) => m === 'wet' || m === 'waterlogged')
+  // Dug to hold the rain: a willow likes it, an apple tree drowns there. Over a buried tank, what has shallow roots may grow.
+  const dug = underfoot === 'ditch' && likesWet
+  const overTank = underfoot === 'tank' && !!needs.strata && LOW.has(needs.strata)
   const atHome = inWater && needs.strata === 'aquatic'
-  if (spot.underfoot && !atHome) return { level: 'poor', notes: [{ key: `${inWater ? 'in' : 'on'}_${spot.underfoot}`, tone: 'bad' }], checks: [] }
+  if (underfoot && !atHome && !dug && !overTank) return { level: 'poor', notes: [{ key: `${inWater || underfoot === 'ditch' ? 'in' : 'on'}_${underfoot}`, tone: 'bad' }], checks: [] }
   if (atHome) notes.push({ key: 'in_water', tone: 'good' })
 
   // Sun: a sun lover in the shade at midsummer noon will not fruit there.
   const exposures = new Set(needs.exposures)
   if (spot.sunJune != null && exposures.size) {
-    const sunOnly = exposures.has('sun') && !exposures.has('partial-shade') && !exposures.has('shade')
+    const sunOnly = needsSun(needs)
     const shadeOnly = exposures.has('shade') && !exposures.has('sun') && !exposures.has('partial-shade')
     if (spot.sunJune) {
       if (shadeOnly) { notes.push({ key: 'sun_for_shade', tone: 'warn' }); checks.add('june_noon') }
@@ -70,7 +90,8 @@ export function plantFit(needs: PlantNeeds, spot: SpotReading): PlantFit {
 
   // Water: how far the spot's wetness lies from what the plant likes.
   const likes = needs.soilMoisture.map((m) => PLANT_WET[m]).filter((v): v is number => v != null)
-  if (spot.wetness && likes.length && !atHome) {
+  if (dug) notes.push({ key: 'ditch_ok', tone: 'good' })
+  else if (spot.wetness && likes.length && !atHome) {
     const site = SITE_WET[spot.wetness]
     const distance = Math.min(...likes.map((v) => Math.abs(v - site)))
     const wetter = likes.every((v) => v < site)
@@ -81,11 +102,21 @@ export function plantFit(needs: PlantNeeds, spot: SpotReading): PlantFit {
     }
   }
 
-  // Frost: a cold pocket where cold air settles on spring nights.
-  if (spot.frost === 'high') {
-    const early = (needs.flowering ?? []).some((m) => EARLY_FLOWERS.includes(m))
-    notes.push({ key: early ? 'frost_flowers' : 'frost_pocket', tone: 'warn' })
-    checks.add('spring_frost')
+  if (overTank) notes.push({ key: 'over_tank', tone: 'warn' })
+  if (needs.strata === 'vine' && spot.support === false) notes.push({ key: 'no_support', tone: 'warn' })
+
+  // Hardiness: what the winters of the place already kill needs no pocket.
+  const { hardinessZone: hardy } = needs
+  if (hardy != null && spot.zone != null && hardy > spot.zone) notes.push({ key: 'too_cold', tone: 'bad' })
+  // Frost: where cold air settles on clear nights, the flowers of spring and what is barely hardy here suffer first.
+  else if ((spot.frost === 'high' || spot.frost === 'moderate') && !atHome) {
+    const months = needs.flowering ?? []
+    const early = spot.frost === 'high' ? EARLY_FLOWERS : FIRST_FLOWERS
+    const key = months.some((m) => early.includes(m)) ? (spot.frost === 'high' ? 'frost_flowers' : 'cool_flowers')
+      : hardy != null && hardy >= (spot.zone ?? MILD_ZONE) - 1 ? 'frost_tender'
+        : hardy == null || !months.length ? 'frost_unsaid'
+          : spot.frost === 'high' ? 'frost_pocket' : null
+    if (key) { notes.push({ key, tone: 'warn' }); checks.add('spring_frost') }
   }
 
   const level: FitLevel = notes.some((n) => n.tone === 'bad') ? 'poor'
@@ -126,17 +157,29 @@ export function crownShadow(
   return ring
 }
 
-/** The sun at its highest on a day (solar noon), sampled every 5 minutes around midday UTC. */
-export function noonSun(
-  date: { year: number; month: number; day: number }, lat: number, lng: number,
-  position: (date: Date, lat: number, lng: number) => { azimuth: number; altitude: number },
-): { azimuth: number; altitude: number } {
+type Day = { year: number; month: number; day: number }
+type SunAt = (date: Date, lat: number, lng: number) => { azimuth: number; altitude: number }
+
+/** The moment the sun is at its highest on a day (solar noon), sampled every 5 minutes around midday UTC. */
+export function noonAt(date: Day, lat: number, lng: number, position: SunAt): Date {
   // Solar noon falls near 12:00 minus the longitude's hours.
   const guess = Date.UTC(date.year, date.month - 1, date.day, 12) - (lng / 15) * 3_600_000
-  let best = position(new Date(guess), lat, lng)
+  let best = { at: new Date(guess), altitude: position(new Date(guess), lat, lng).altitude }
   for (let k = -24; k <= 24; k++) {
-    const p = position(new Date(guess + k * 300_000), lat, lng)
-    if (p.altitude > best.altitude) best = p
+    const at = new Date(guess + k * 300_000)
+    const { altitude } = position(at, lat, lng)
+    if (altitude > best.altitude) best = { at, altitude }
   }
-  return best
+  return best.at
+}
+
+/** The sun at that moment. */
+export const noonSun = (date: Day, lat: number, lng: number, position: SunAt) => position(noonAt(date, lat, lng, position), lat, lng)
+
+/** What the clock says there when the sun of 21 June is at its highest, to the ten minutes: 13 h 40 in Belgium, not midday. In minutes since midnight. */
+export function juneNoonClock(lat: number, lng: number, timeZone: string, position: SunAt): number {
+  const at = noonAt({ year: new Date().getUTCFullYear(), month: 6, day: 21 }, lat, lng, position)
+  const parts = new Intl.DateTimeFormat('en-GB', { timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(at)
+  const [hour, minute] = ['hour', 'minute'].map((type) => Number(parts.find((part) => part.type === type)?.value))
+  return Math.round((hour * 60 + minute) / 10) * 10
 }
