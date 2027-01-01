@@ -16,11 +16,13 @@ module Catalog
   #   synonyms: [..]            older or other latin names (names in language
   #                             « la »: found by the search and the imports);
   #   height_m / spread_m: [min, max] in metres;
-  #   varieties: [..]           cultivar names.
+  #   varieties: [..]           cultivar names;
+  #   sources: { url: [fields] } the page each value was read on, shown with it
+  #                             (YAML keys; a field not listed has no page).
   class SeedLoader
     SOURCE = "semisto".freeze
     PAIRS = { "height_m" => %w[height_min_m height_max_m], "spread_m" => %w[spread_min_m spread_max_m] }.freeze
-    SPECIAL = %w[latin_name common_names synonyms varieties] + PAIRS.keys
+    SPECIAL = %w[latin_name common_names synonyms varieties sources] + PAIRS.keys
 
     def self.default_paths = Dir[Rails.root.join("db/seeds/plants/*.yml")].sort
 
@@ -44,7 +46,7 @@ module Catalog
         PlantSpecies.transaction do
           species.assign_attributes(review_status: "reviewed", reviewed_at: Time.current) if species.proposed?
           species.genus ||= PlantGenus.for_latin_name(species.latin_name)
-          @writer.write(species, attributes(entry), common_names: entry["common_names"])
+          write_values(species, entry)
           write_synonyms(species, entry["synonyms"])
           Array(entry["varieties"]).each { |name| variety_for(species, name) }
         end
@@ -57,6 +59,18 @@ module Catalog
     end
 
     private
+      # Values grouped by the page they were read on, so that each one's
+      # provenance links to its own.
+      def write_values(species, entry)
+        cited = entry.fetch("sources", {}).each_with_object([]) do |(url, keys), done|
+          part = entry.slice(*keys)
+          @writer.write(species, attributes(part), common_names: part["common_names"], url:)
+          done.concat(keys)
+        end
+        rest = entry.except(*cited)
+        @writer.write(species, attributes(rest), common_names: rest["common_names"])
+      end
+
       def attributes(entry)
         attrs = entry.except(*SPECIAL)
         PAIRS.each do |key, (min_field, max_field)|

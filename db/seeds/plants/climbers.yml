@@ -194,3 +194,16 @@
   pruning_months: [2, 7, 8]
   toxic_for: [humans, dogs, cats, horses]
   maturity_years: 5
+
+# No hardiness zone: the sources disagree (zone 3 for Oregon State, 7 for KPU).
+- latin_name: Rubus ursinus
+  plant_type: climber
+  strata: vine
+  foliage_type: semi-evergreen
+  exposures: [sun]
+  edible_parts: [fruit]
+  flowering_months: [6, 7]
+  fruiting_months: [8, 9]
+  harvest_months: [8, 9]
+  sources:
+    https://plantdatabase.kpu.ca/PlantPrint/ruur: [plant_type, strata, foliage_type, exposures, edible_parts, flowering_months, fruiting_months, harvest_months]
