@@ -46,7 +46,7 @@ export default function HarvestsPanel() {
 
   const toggle = (id: number) => setChecked((set) => { const next = new Set(set); next.has(id) ? next.delete(id) : next.add(id); return next })
   // A plant still to plant only shows its past lines: nothing to note on it.
-  const notable = rows.filter((r) => r.plantedOn)
+  const notable = rows.filter((r) => r.plantedOn && r.harvestable)
   const allChecked = notable.length > 0 && notable.every((r) => checked.has(r.featureId))
 
   function focus(row: HarvestPlantRow) {
@@ -136,7 +136,7 @@ export default function HarvestsPanel() {
                     <li key={row.featureId} className="flex items-start gap-2 py-2">
                       {editor.canEdit && (
                         <input type="checkbox" className="mt-0.5 h-4 w-4 shrink-0 accent-prune-600 disabled:opacity-30" checked={checked.has(row.featureId)}
-                          disabled={!row.plantedOn} title={row.plantedOn ? undefined : t('plant_harvests.not_planted_short')}
+                          disabled={!row.plantedOn || !row.harvestable} title={row.plantedOn ? undefined : t('plant_harvests.not_planted_short')}
                           onChange={() => toggle(row.featureId)} aria-label={plantLabel(row)} />
                       )}
                       <button type="button" onClick={() => focus(row)} className="min-w-0 flex-1 text-left">

@@ -145,7 +145,7 @@ class PlantPalette
         heightM: species.adult_height(strata).metres, spreadM: species.adult_spread(strata).metres,
         maturityYears: PlantGrowth.maturity(strata:, species:, variety:).years,
         hardinessZone: species.hardiness_zone, exposures: species.exposures, edibleRating: species.edible_rating,
-        floweringMonths: species.flowering_months, harvestMonths: species.harvest_months,
+        floweringMonths: species.flowering_months, harvestMonths: species.picking_months,
         native: country ? species.native_in?(country) : nil,
         fit: site.fit(species).as_json, excludedBy: site.excluded_by(species),
         photo: species.photo_json&.dig(:cardUrl),

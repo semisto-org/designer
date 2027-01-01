@@ -10,7 +10,8 @@ class PlantCatalogueShowcase
   ZONE = "Europe/Brussels".freeze
   # The month columns read, as fixed SQL (never built from input).
   MONTH_SQL = {
-    harvest_months: "? = ANY(plant_species.harvest_months)",
+    # As PlantSpecies#picking_months: nothing to pick on an inedible plant.
+    harvest_months: "? = ANY(plant_species.harvest_months) AND (plant_species.edible_rating IS NOT NULL OR cardinality(plant_species.edible_parts) > 0)",
     flowering_months: "? = ANY(plant_species.flowering_months)"
   }.freeze
 

@@ -30,6 +30,13 @@ class WeekReportTest < ActiveSupport::TestCase
     assert_equal 0, september["flowering"]["count"]
   end
 
+  test "an inedible plant is never announced as a harvest" do
+    plant_species(:alder).update!(harvest_months: [ 9 ])
+    @map.features.create!(layer: "plants", kind: "plant", geometry: @map.features.last.geometry, properties: { "species_id" => plant_species(:alder).id })
+    september = WeekReport.new(@map, today: Date.new(2026, 9, 1), forecast: @forecast).as_json["plants"]
+    assert_equal [ "Pommier" ], september["harvest"]["names"]
+  end
+
   test "the tasks due within a week or late, soonest first, not the done ones nor the later ones" do
     list = @map.task_lists.create!(name: "Printemps")
     late = list.tasks.create!(title: "Pailler le verger", due_on: @today - 3)

@@ -45,6 +45,30 @@ class HarvestLogTest < ActiveSupport::TestCase
     assert HarvestLog.new(@map, season: 2026).plant(@comfrey.id)
   end
 
+  test "a woody plant without an edible fruit is never offered a harvest" do
+    privet = species("Ligustrum vulgare", toxic_for: %w[humans dogs])
+    elder = species("Sambucus nigra", toxic_for: %w[humans], edible_parts: %w[flower fruit])
+    hazel = species("Corylus avellana", edible_parts: %w[seed])
+    assert [ elder, hazel, plant_species(:apple) ].all? { HarvestLog.harvestable_species?(_1) }
+    assert [ privet, plant_species(:alder), plant_species(:rosemary), nil ].none? { HarvestLog.harvestable_species?(_1) }
+
+    ids = [ privet, plant_species(:alder) ].map { plant(_1).id }
+    assert_empty HarvestLog.new(@map, season: 2026).plants.map { _1[:featureId] } & ids
+  end
+
+  test "lines already noted stay, but a toxic plant takes no new one" do
+    privet = plant(species("Ligustrum vulgare", toxic_for: %w[humans]))
+    alder = plant(plant_species(:alder))
+    [ privet, alder, @comfrey ].each { note(_1, 2026, 9, stage: "picked") }
+
+    log = HarvestLog.new(@map, season: 2026)
+    assert_equal "picked", log.plant(privet.id)[:seasons][2026][:status]
+    refute log.plant(privet.id)[:harvestable]
+    assert log.plant(alder.id)[:harvestable]
+    assert log.plant(@comfrey.id)[:harvestable]
+    assert log.plant(@apple.id)[:harvestable]
+  end
+
   test "à surveiller only after three followed seasons in a row without fruit" do
     [ 2024, 2025 ].each { note(@apple, _1, 9, stage: "picked") }
     [ 2024, 2025 ].each { note(@old_apple, _1, 9, stage: "on_tree", amount: "none") }
@@ -92,6 +116,10 @@ class HarvestLogTest < ActiveSupport::TestCase
   end
 
   private
+    def species(latin_name, **attributes)
+      PlantSpecies.create!(latin_name:, plant_type: "shrub", strata: "shrub", **attributes)
+    end
+
     def plant(species, name: nil, planted_on: Date.new(2015, 3, 1), variety: nil)
       properties = { "species_id" => species.id, "variety_id" => variety&.id, "planted_on" => planted_on&.iso8601 }.compact
       @map.features.create!(layer: "plants", kind: "plant", name:, geometry: point, properties:)

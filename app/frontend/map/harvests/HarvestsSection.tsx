@@ -15,7 +15,7 @@ import { localeTag } from '@/lib/locale'
 /**
  * « Récoltes » on a fruit plant's sheet: its seasons side by side, what was
  * seen and picked, and the line to add. Hidden for plants that give no
- * fruit (herbs, ground cover) unless someone already noted a harvest.
+ * edible fruit (herbs, alders, privet) unless someone already noted a harvest.
  */
 export default function HarvestsSection({ feature, adding, onAdding, onAvailable }: {
   feature: MapFeature
@@ -39,7 +39,7 @@ export default function HarvestsSection({ feature, adding, onAdding, onAvailable
     return () => controller.abort()
   }, [base])
 
-  const available = data?.plant?.plantedOn != null
+  const available = data?.plant?.plantedOn != null && data.plant.harvestable
   useEffect(() => { onAvailable(available) }, [onAvailable, available])
 
   if (!data?.plant) return null
@@ -118,7 +118,7 @@ export default function HarvestsSection({ feature, adding, onAdding, onAvailable
           </ul>
         )}
       {editor.canEdit && !row.plantedOn && <p className="text-sm text-loam-500">{t('plant_harvests.not_planted')}</p>}
-      {editor.canEdit && row.plantedOn && adding && <HarvestForm withWeight saving={saving} errors={errors} onSubmit={save} onCancel={() => { onAdding(false); setErrors({}) }} />}
+      {editor.canEdit && available && adding && <HarvestForm withWeight saving={saving} errors={errors} onSubmit={save} onCancel={() => { onAdding(false); setErrors({}) }} />}
     </section>
   )
 }
