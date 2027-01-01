@@ -524,7 +524,7 @@ DEPENDENCIES
   brakeman
   bundler-audit
   caxlsx (~> 4.5)
-  commonmarker (~> 2.0)
+  commonmarker (~> 2.10)
   csv
   debug
   faraday (~> 2.12)
