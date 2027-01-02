@@ -96,14 +96,14 @@ class ServiceRequestTest < ActiveSupport::TestCase
     assert_no_enqueued_emails { build(consent: false).save }
   end
 
-  test "recipients come from SEMISTO_REQUESTS_EMAIL, defaulting to designer@semisto.org" do
+  test "recipients come from SEMISTO_REQUESTS_EMAIL, defaulting to it@semisto.org" do
     original = ENV["SEMISTO_REQUESTS_EMAIL"]
     ENV.delete("SEMISTO_REQUESTS_EMAIL")
-    assert_equal [ "designer@semisto.org" ], ServiceRequest.recipients
+    assert_equal [ "it@semisto.org" ], ServiceRequest.recipients
     ENV["SEMISTO_REQUESTS_EMAIL"] = "plants@semisto.org, chantiers@semisto.org"
     assert_equal %w[plants@semisto.org chantiers@semisto.org], ServiceRequest.recipients
     ENV["SEMISTO_REQUESTS_EMAIL"] = " "
-    assert_equal [ "designer@semisto.org" ], ServiceRequest.recipients
+    assert_equal [ "it@semisto.org" ], ServiceRequest.recipients
   ensure
     original ? ENV["SEMISTO_REQUESTS_EMAIL"] = original : ENV.delete("SEMISTO_REQUESTS_EMAIL")
   end

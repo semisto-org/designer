@@ -11,7 +11,7 @@ class ServiceRequestMailerTest < ActionMailer::TestCase
 
   test "received: to Semisto, reply to the person, with a link to the map" do
     mail = ServiceRequestMailer.received(@sr)
-    assert_equal [ "designer@semisto.org" ], mail.to
+    assert_equal [ "it@semisto.org" ], mail.to
     assert_equal [ "michael@example.org" ], mail.reply_to
     assert_equal "Nouvelle demande : Commander des plants de qualité · Domaine d'Ahinvaux", mail.subject
     html = mail.html_part.body.to_s

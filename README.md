@@ -35,7 +35,7 @@ Without `STRIPE_SECRET_KEY`, payments are off and everything is unlocked (closed
 
 Municipalities, schools and companies can also **pay by invoice** (bank transfer, purchase order, admin screen `/admin/invoice-requests`, admins named with `bin/rails users:admin EMAIL=…`): see [Paying by invoice (municipalities)](docs/deployment.md#paying-by-invoice-municipalities).
 
-Other variables: `SEMISTO_CONTACT_EMAIL` (address shown on the site and recipient of requests, `designer@semisto.org` by default). `bin/rails billing:payments` lists recorded payments (the basis of the revenue share with Semisto); `bin/rails billing:renewal_reminders` sends renewal reminders by hand (a recurring job does it every day in production).
+Other variables: `SEMISTO_CONTACT_EMAIL` (address shown on the site and recipient of requests, `it@semisto.org` by default). `bin/rails billing:payments` lists recorded payments (the basis of the revenue share with Semisto); `bin/rails billing:renewal_reminders` sends renewal reminders by hand (a recurring job does it every day in production).
 
 ## Deployment
 

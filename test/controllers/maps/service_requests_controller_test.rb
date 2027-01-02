@@ -78,7 +78,7 @@ class Maps::ServiceRequestsControllerTest < ActionDispatch::IntegrationTest
       post map_service_requests_path(@map), params: order, as: :json
     end
     to_semisto, to_user = ActionMailer::Base.deliveries.last(2)
-    assert_equal [ "designer@semisto.org" ], to_semisto.to
+    assert_equal [ "it@semisto.org" ], to_semisto.to
     assert_equal [ "michael@example.org" ], to_user.to
   end
 

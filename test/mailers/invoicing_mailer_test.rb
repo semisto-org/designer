@@ -15,7 +15,7 @@ class InvoicingMailerTest < ActionMailer::TestCase
 
   test "request_received: to Semisto, reply to the requester, with every detail and the staff screen" do
     mail = InvoicingMailer.request_received(@request)
-    assert_equal [ "designer@semisto.org" ], mail.to
+    assert_equal [ "it@semisto.org" ], mail.to
     assert_equal [ "bob@example.org" ], mail.reply_to
     assert_equal "Demande de facture : Administration communale de Yvoir (Team)", mail.subject
     text = mail.text_part.body.to_s
