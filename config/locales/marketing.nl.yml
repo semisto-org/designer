@@ -611,7 +611,7 @@ nl:
         photo: "Aanplant aan de voet van de muur, 23 mei 2026."
         photo_alt: "Een vrijwilligster met strohoed plant aan de voet van een bakstenen muur"
         link: "[Open de openbare kaart van de tuin](/p/jardin-foret-de-la-mmc-beauvecha-bxv1q3dl06p2bt)"
-        others: "Andere openbare projecten van Semisto: het eetbare pad van Court-Saint-Étienne (2 ha, 2024), Neufchâteau (80 are, 2022) en Vaux-sur-Sûre (2021). [Bekijk de realisaties](https://www.semisto.org/nl/realisaties)"
+        others: "Nog een openbaar project van Semisto: het eetbare pad van Court-Saint-Étienne (2 ha, 2024). [Bekijk de realisaties](https://www.semisto.org/nl/realisaties)"
       public:
         title: "De pagina die uw bewoners openen, zonder account"
         body: "Ze toont het plan, de planten en de tuin over dertig jaar. U kiest wat erop staat; het adres en de nutsleidingen blijven standaard verborgen."
@@ -729,9 +729,7 @@ nl:
           - ["Waterloo, Muziekkapel Koningin Elisabeth", "6 are", "2025"]
           - ["Court-Saint-Étienne, eetbaar pad", "2 ha", "2024"]
           - ["Naninne, educatief voedselbos van Les Jardins d'ici", "20 are", "2023-2026"]
-          - ["Neufchâteau", "80 are", "2022"]
-          - ["Vaux-sur-Sûre", "–", "2021"]
-        caption: "Projecten gepubliceerd op [semisto.org](https://www.semisto.org/nl/realisaties). Die van vóór 2026 zijn zonder Terranova ontworpen; Tourinnes is er daarna in overgenomen. Vandaag bevat het hulpmiddel meer dan vijfentwintig plekken, lopende studies inbegrepen. Tourinnes en het pad van Court-Saint-Étienne zijn openbaar: je kunt er langsgaan. Bioul is een privétuin."
+        caption: "Een deel van de projecten die op [semisto.org](https://www.semisto.org/nl/realisaties) staan. Die van vóór 2026 zijn zonder Terranova ontworpen; Tourinnes is er daarna in overgenomen. Vandaag bevat het hulpmiddel meer dan vijfentwintig plekken, lopende studies inbegrepen. Tourinnes en het pad van Court-Saint-Étienne zijn openbaar: je kunt er langsgaan. Bioul is een privétuin."
       money:
         title: "Hoe Terranova betaald wordt"
         body: "Met de betalende formules en met de projecten van Semisto. Er is geen reclame en er worden geen gegevens verkocht. Wat Terranova verdient, betaalt de ontwikkeling en steunt de vereniging."

@@ -614,7 +614,7 @@ fr:
         photo: "Plantation au pied du mur, 23 mai 2026."
         photo_alt: "Une bénévole en chapeau de paille plante au pied d'un mur de briques"
         link: "[Ouvrir la carte publique du jardin](/p/jardin-foret-de-la-mmc-beauvecha-bxv1q3dl06p2bt)"
-        others: "Autres projets publics de Semisto : le sentier comestible de Court-Saint-Étienne (2 ha, 2024), Neufchâteau (80 ares, 2022) et Vaux-sur-Sûre (2021). [Voir les réalisations](https://www.semisto.org/fr/realisations)"
+        others: "Autre projet public de Semisto : le sentier comestible de Court-Saint-Étienne (2 ha, 2024). [Voir les réalisations](https://www.semisto.org/fr/realisations)"
       public:
         title: "La page que vos habitants ouvrent, sans compte"
         body: "Elle montre le plan, les plantes et le jardin dans trente ans. Vous choisissez ce qui s'y trouve ; l'adresse et les réseaux restent masqués par défaut."
@@ -732,9 +732,7 @@ fr:
           - ["Waterloo, Chapelle musicale Reine Elisabeth", "6 ares", "2025"]
           - ["Court-Saint-Étienne, sentier comestible", "2 ha", "2024"]
           - ["Naninne, jardin-forêt pédagogique des Jardins d'ici", "20 ares", "2023-2026"]
-          - ["Neufchâteau", "80 ares", "2022"]
-          - ["Vaux-sur-Sûre", "–", "2021"]
-        caption: "Projets publiés sur [semisto.org](https://www.semisto.org/fr/realisations). Ceux d'avant 2026 ont été conçus sans Terranova ; Tourinnes y a été repris ensuite. L'outil contient aujourd'hui plus de vingt-cinq lieux, études en cours comprises. Tourinnes et le sentier de Court-Saint-Étienne sont des lieux publics, où tu peux passer. Bioul est un jardin privé."
+        caption: "Une partie des projets publiés sur [semisto.org](https://www.semisto.org/fr/realisations). Ceux d'avant 2026 ont été conçus sans Terranova ; Tourinnes y a été repris ensuite. L'outil contient aujourd'hui plus de vingt-cinq lieux, études en cours comprises. Tourinnes et le sentier de Court-Saint-Étienne sont des lieux publics, où tu peux passer. Bioul est un jardin privé."
       money:
         title: "Comment Terranova est payé"
         body: "Par les formules payantes et par les projets de Semisto. Il n'y a ni publicité ni revente de données. Ce que Terranova gagne finance son développement et l'association."
