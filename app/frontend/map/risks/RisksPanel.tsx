@@ -1,9 +1,9 @@
 import clsx from 'clsx'
-import { Check, ChevronRight, CloudRain, Flame, RefreshCw, ScanEye, ThermometerSnowflake, ThermometerSun, TreeDeciduous, Undo2, Wind, Zap, type LucideIcon } from 'lucide-react'
+import { Check, ChevronRight, CloudRain, Flame, RefreshCw, ScanEye, Stethoscope, ThermometerSnowflake, ThermometerSun, TreeDeciduous, Undo2, Wind, Zap, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { formatDate } from '@/collab/time'
 import { HelpButton } from '@/components/help/HelpButton'
-import { Button } from '@/components/ui/Button'
+import { Button, ButtonLink } from '@/components/ui/Button'
 import { CompanionEmpty } from '@/components/ui/Companion'
 import { Pill } from '@/components/ui/Pill'
 import { t } from '@/lib/i18n'
@@ -94,6 +94,7 @@ export default function RisksPanel() {
         <p className="text-sm text-loam-600">{t('risks.panel.intro')}</p>
         <HelpButton slug="risques-extremes" compact />
       </div>
+      <ButtonLink href={`/maps/${editor.map.id}/diagnosis`} variant="secondary" size="sm"><Stethoscope className="h-4 w-4" aria-hidden />{t('risks.panel.diagnosis')}</ButtonLink>
 
       {risks.failed && !risks.data && (
         <div className="space-y-2 rounded-lg bg-clay-50 p-3 text-sm text-clay-700">

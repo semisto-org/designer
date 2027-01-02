@@ -1,0 +1,169 @@
+# « Diagnose van de tuin » (GardenDiagnosis): the plan read again before planting.
+nl:
+  diagnosis:
+    kitchen_garden: "Moestuin"
+    directions: { "N": "ten noorden", NE: "ten noordoosten", E: "ten oosten", SE: "ten zuidoosten", S: "ten zuiden", SW: "ten zuidwesten", W: "ten westen", NW: "ten noordwesten" }
+    themes: { safety: "Veiligheid", sun: "Zon", soil: "Bodem", water: "Water", frost: "Vorst", wind: "Wind", climate: "Klimaat" }
+    page:
+      title: "Diagnose van de tuin"
+      back: "Terug naar de kaart"
+      read_at: "Nagelezen op %{date}"
+      read_again: "Opnieuw lezen na mijn wijzigingen"
+      heading:
+        zero: "Niets te verbeteren voor je plant"
+        one: "Eén ding te verbeteren voor je plant"
+        other: "%{count} dingen te verbeteren voor je plant"
+      intro: "We hebben je plan nagelezen met de zon, de helling, je bodemmetingen en het klimaat dat eraan komt. Zolang de bomen niet in de grond staan, is alles in een paar minuten verbeterd."
+      good_below:
+        one: "en één ding dat al heel goed zit, hieronder"
+        other: "en %{count} dingen die al heel goed zitten, hieronder"
+      reading: "We lezen je plan na: de zon over dertig jaar, de helling, de bodem…"
+      load_error: "De diagnose kon niet gelezen worden. Controleer je verbinding en probeer opnieuw."
+      retry: "Opnieuw proberen"
+      now: "Voor je plant"
+      later: "Om in het oog te houden"
+      seen: "Al ter plaatse bekeken"
+      good: "Wat al heel goed is"
+      closing: "Dit zijn berekeningen, geen zekerheden. Wat je ter plaatse ziet, telt meer: noteer het op de kaart, dan houdt de volgende lezing er rekening mee."
+      empty_title: "Teken eerst je tuin"
+      empty_why: "Zet je bomen, je moestuin en je poel op de kaart: de diagnose leest ze na met de zon, de helling, de bodem en het klimaat van je terrein."
+      empty_cta: "De kaart openen"
+    plan:
+      moment: Getoond moment
+      label: "Plan van de tuin met de genummerde opmerkingen"
+      your_garden: "Je tuin"
+      today: "Vandaag"
+      year: "Jaar %{year}"
+      sun: "%{name}: %{hours} u zon per dag, van april tot september."
+      mark: "Opmerking %{number}: %{title}"
+      north: "N"
+    remark:
+      todo: "Wat te doen:"
+      source: "Gelezen in: %{source}."
+      open: "Op de kaart bekijken"
+      move: "%{name} %{distance} m verplaatsen"
+      moved: "%{name} is verplaatst. We lezen het plan opnieuw…"
+      undo: "Terugzetten"
+      undone: "%{name} staat weer op zijn plaats."
+      move_error: "De verplaatsing is niet opgeslagen. Lees het plan opnieuw en probeer nog eens."
+      outside: "Buiten gaan kijken"
+      seen_on: "Bekeken op %{date}"
+      seen_by: "Bekeken op %{date} door %{name}"
+      unsee: "Opnieuw te bekijken"
+    outside:
+      title: "Buiten gaan kijken"
+      here: "Op %{distance} m van jou, %{direction}."
+      arrived: "Je bent er. Neem de tijd om te kijken."
+      locate: "Wijs me de weg"
+      locating: "We zoeken je positie…"
+      no_position: "Je positie komt niet door: het nummer op het plan zegt waar je moet zijn."
+      go_there: "Ga naar nummer %{number} van het plan."
+      change: "Gezien, ik verander het"
+      photo: "Een foto nemen"
+      photo_saved: "De foto staat op je kaart, op deze plek."
+      photo_error: "De foto is niet opgeslagen. Probeer opnieuw met beter bereik."
+      keep: "Gezien, het blijft zo"
+      kept: "Genoteerd. De opmerking staat onder « Al ter plaatse bekeken »."
+      error: "Dit is niet opgeslagen. Controleer je verbinding en probeer opnieuw."
+    locked:
+      heading:
+        one: "We hebben je plan nagelezen: één opmerking"
+        other: "We hebben je plan nagelezen: %{count} opmerkingen"
+      safety_note: "Veiligheid: altijd gratis, volledig."
+      no_safety: "Geen gevaar gezien in wat getekend is."
+      others: "En ook, op je plan"
+      count:
+        one: "%{count} opmerking"
+        other: "%{count} opmerkingen"
+    good:
+      hedge_now:
+        title: "Je haag staat aan de goede kant."
+        why:
+          one: "Ze breekt nu al de wind voor een van je bomen."
+          other: "Ze breekt nu al de wind voor %{count} van je bomen."
+      hedge_soon:
+        title: "Je haag staat aan de goede kant."
+        why:
+          one: "Vanaf %{year} breekt ze de wind voor een van je bomen."
+          other: "Vanaf %{year} begint ze de wind te breken voor %{count} van je bomen."
+      pond:
+        title: "De poel ligt op de goede plek."
+        why: "Hij ligt in het lage deel van het terrein: de regen loopt er vanzelf naartoe."
+      near_door:
+        title: "De moestuin ligt dicht bij het huis."
+        why: "Op %{distance} m zie je hem elke dag en verzorg je hem zonder erbij na te denken."
+      sunny_beds:
+        title: "De moestuin houdt zijn zon."
+        why: "Ook als je bomen groot zijn, krijgt hij minstens %{hours} u zon per dag in het groeiseizoen."
+      strata:
+        title: "Je tuin heeft lagen."
+        why: "Je planten vullen %{count} lagen: licht, bodem en seizoenen worden beter verdeeld."
+      soil:
+        title: "Je kent je bodem."
+        why:
+          one: "Je hebt hem op één plek gemeten: je plantenkeuze steunt op iets echts."
+          other: "Je hebt hem op %{count} plekken gemeten: je plantenkeuze steunt op iets echts."
+    sun:
+      shade_from: "De schaduw komt vooral van %{name}, op %{distance} m %{direction}."
+      better: "Een idee: %{name}, %{distance} m verplaatst %{direction}, laat hier %{hours} u zon over."
+      bed:
+        title: "%{name}: niet genoeg zon"
+        fading: "Vandaag krijgt deze plek %{today} u zon per dag in het groeiseizoen. In jaar %{year} blijft er %{later} over."
+        short: "Deze plek krijgt maar %{hours} u zon per dag in het groeiseizoen."
+        todo: "Tomaten, pompoenen en bonen vragen minstens 6 u. Verplaats wat schaduw geeft, of houd deze hoek voor sla en kleinfruit."
+      plants:
+        title_one: "%{name}: te veel schaduw"
+        why_one: "Er blijft in het groeiseizoen %{hours} u zon per dag over, minder dan de plantenfiche vraagt."
+        title:
+          one: "Te veel schaduw voor %{count} plant"
+          other: "Te veel schaduw voor %{count} planten"
+        why: "%{names}: waar de schaduw het sterkst is, blijft er in het groeiseizoen maar %{hours} u zon per dag over, minder dan hun plantenfiche vraagt."
+        todo: "Zoek een lichtere plek, of kies hier een soort die van halfschaduw houdt."
+    soil:
+      title: "%{name} zal deze bodem niet lusten"
+      acidic: "Deze plant heeft zure grond nodig. Je hebt een pH van %{ph} gemeten, op %{distance} m daarvandaan: de bladeren worden geel en de plant kwijnt weg."
+      alkaline: "Deze plant heeft kalkrijke grond nodig. Je hebt een pH van %{ph} gemeten, op %{distance} m daarvandaan: dat is te zuur om goed te groeien."
+      todo: "Kies een soort die van deze bodem houdt. De pH van een terrein veranderen vraagt elk jaar moeite, behalve in een bak."
+    frost:
+      title: "%{name} zal in de kou bloeien"
+      hollow: "De bloei begint in %{month}, wanneer het nog vaak vriest, en deze plek ligt in het lage deel van het terrein, waar de koude nachtlucht blijft hangen. Sommige jaren komen er geen vruchten."
+      sector: "De bloei begint in %{month}, wanneer het nog vaak vriest, en deze plek ligt aan de kant die je als vorstgevoelig noteerde. Sommige jaren komen er geen vruchten."
+      todo: "Plant hoger op de helling, of tegen een muur; kies anders een ras dat later bloeit."
+    climate:
+      title:
+        one: "Eén soort zal lijden onder het klimaat van 2050"
+        other: "%{count} soorten zullen lijden onder het klimaat van 2050"
+      why: "%{names}: het klimaat dat hier in 2050 verwacht wordt, vraagt meer dan ze verdragen (%{reasons})."
+      risks: { cold: "kou", heat: "hitte", drought: "drogere zomers" }
+      todo: "Houd ze als je ervan houdt, en plant nu al de boom die het overneemt."
+    source:
+      safety: "wat je op de kaart getekend hebt"
+      sun: "de baan van de zon en de groei van je bomen"
+      soil: "je bodemmeting"
+      soil_on: "je bodemmeting « %{label} » van %{date}"
+      soil_sample: "je bodemmeting « %{label} »"
+      water: "de waterwerken op de kaart"
+      frost: "wat je getekend hebt en de kou van je terrein"
+      frost_hollow: "het reliëf van je terrein en de bloeikalender van de soort"
+      frost_sector: "je sector « vorst » en de bloeikalender van de soort"
+      wind: "de winden van je terrein en je hagen"
+      climate: "de klimaatprojecties voor je terrein en de fiche van de soorten"
+      power_line: "de lijn op de kaart en de volwassen hoogte van de boom"
+      tree_fall: "de hoogte van de bomen, vandaag en volwassen, en de getekende gebouwen"
+      fire: "de zones die je als makkelijk brandbaar gemarkeerd hebt"
+      rain: "de poelen en overlopen op de kaart"
+      chill: "de laatste winters en zomers van je terrein"
+    go:
+      safety: "Ga ter plaatse kijken, en let op wat er vlakbij staat."
+      sun: "Ga er op de middag staan: waar valt je schaduw?"
+      sun_shade: "Ga op de middag staan waar de schaduw van %{name} zal vallen, en kijk naar de lucht."
+      soil: "Doe de test nog eens twee stappen verder, voor de zekerheid."
+      water: "Kijk na de regen waar het water ontsnapt."
+      frost: "Kijk op een vriesochtend waar het wit het langst blijft."
+      wind: "Ga op een winderige dag voelen waar hij vandaan komt."
+      climate: "Kijk naar de oude bomen in de buurt: welke staan er in de zomer nog goed bij?"
+      power_line: "Kijk omhoog: waar loopt de kabel echt?"
+      tree_fall: "Ga aan de voet van de boom staan: naar welke kant helt hij?"
+      fire: "Loop rond de zone: wat ligt er droog op de grond?"
+      rain: "Kijk na de regen waar het water ontsnapt."
+      chill: "Noteer deze lente de dag van de eerste bloem."

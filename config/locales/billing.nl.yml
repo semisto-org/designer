@@ -32,7 +32,7 @@ nl:
       beta_body: De betalingen zijn nog niet geopend. Tijdens de bèta heb je alle functies, zonder limiet op het aantal kaarten.
       current: Je formule
       free_title: Gratis formule
-      free_body: Eén actieve kaart en 1 GB, met de achtergrondkaart, het tekenen, het reliëf in 3D, het water op je helling, de plantenlijst, het plan op schaal om af te drukken, de projectfiche, de opmerkingen, het delen en je AI in leesmodus. Home voegt extra kaarten toe, meer ruimte, de bundel met bladen, de planset en het masterplan, het toekomstige klimaat, het lezen van de bodem en de voorstellen van je AI, die je 14 dagen kunt uitproberen.
+      free_body: Eén actieve kaart en 1 GB, met de achtergrondkaart, het tekenen, het reliëf in 3D, het water op je helling, de plantenlijst, het plan op schaal om af te drukken, de projectfiche, de opmerkingen, het delen en je AI in leesmodus. Home voegt extra kaarten toe, meer ruimte, de bundel met bladen, de planset en het masterplan, de diagnose van je tuin, het toekomstige klimaat, het lezen van de bodem en de voorstellen van je AI, die je 14 dagen kunt uitproberen.
       yearly_title: Home
       yearly_until: Geldig tot %{date}
       yearly_days:
@@ -86,7 +86,7 @@ nl:
           maps: 3 actieve kaarten, onbeperkt gearchiveerd
           storage: 5 GB voor je foto's en documenten
           pdf: Bundel met bladen, planset en masterplan als pdf
-          analyses: "Analyses: toekomstig klimaat en lezen van de bodem"
+          analyses: "Diagnose van de tuin, toekomstig klimaat en lezen van de bodem"
           claude: Voorstellen van je AI op de kaart
           discussion: Live met elkaar praten op elke kaart
           renderings: 10 beelden per maand met « In beeld brengen »

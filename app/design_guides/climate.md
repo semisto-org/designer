@@ -22,6 +22,8 @@ A tree planted today will live through the climate of 2050, often that of 2080. 
 
 `get_risks` reads all of these on the drawn map, each with where, why and what to do: read it before a design is called finished, and send the person to look at each risk on site. For a risk it cannot see, `flag_risk` tells the team in the map's discussion, once the person agrees.
 
+`get_diagnosis` goes wider, just before planting: the dangers, and also the sun left to the kitchen garden and to each plant as the trees grow, species set in the wrong pH, early blossom in a cold hollow, the climate of 2050, and what is already well thought out. Read it when a design seems finished, say the good points too, turn what the person wants to correct into drafts (`propose_feature_updates`), and send them to stand on each spot before they decide.
+
 ## Choosing species for 2050
 
 - Check hardiness (`hardinessZone`) against today's cold: harsh winters remain possible.

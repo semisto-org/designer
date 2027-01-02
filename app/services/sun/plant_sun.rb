@@ -42,6 +42,7 @@ module Sun
     REACH_M = 80
     TOP_SHARE = 0.7
     MIN_POINT_M = 0.5
+    SPOT_M = 0.5
     SAMPLE_M = 2.0
     BUILDING_KINDS = %w[building shed shelter greenhouse fruit_store poultry_house].freeze
     LOW_BUILDINGS = %w[shed greenhouse fruit_store poultry_house shelter].freeze
@@ -107,16 +108,35 @@ module Sun
           hours_per_day: lines.to_h { [ _1[:key] == "today" ? "today" : "year_#{_1[:key]}", _1[:season_hours_per_day] ] },
           year_hours: main[:year_hours], at: main[:key] == "today" ? "today" : "year_#{main[:key]}",
           light: light(main[:season_hours_per_day]), exposures:, fit: fit(exposures, main[:season_hours_per_day]),
-          main_shade: blocker&.slice(:name, :kind, :direction, :distance_m, :season_hours_per_day)
+          main_shade: blocker&.slice(:id, :name, :kind, :direction, :distance_m, :season_hours_per_day)
         }.compact
       end
       sorted = list.sort_by { [ _1[:hours_per_day].values.last || 99, _1[:id] ] }
       { count: sorted.size, listed: [ sorted.size, limit ].min, horizon: horizon ? "terrain" : "flat", plants: sorted.first(limit) }
     end
 
-    private
-      def growing = @growing ||= Relief::GrowingPlants.new(@map).as_json
+    # The plants and hedges this reading grows, and the moments it looks at:
+    # [[ "today", date ], [ 5, date ], …] (garden diagnosis, GardenDiagnosis::Plan).
+    def growing = @growing ||= Relief::GrowingPlants.new(@map).as_json
 
+    def moments = targets
+
+    # The sun of a bare spot (a bed of the kitchen garden), SPOT_M above the
+    # ground: { hours: { "today" => 7.0, "year_5" => 6.8, … }, main_shade: … }.
+    # `moved`: the same with one plant standing elsewhere, { id:, lng:, lat: };
+    # `keys`: only some of the moments.
+    def spot(lng, lat, moved: nil, keys: nil)
+      row = { id: nil, lng:, lat: }
+      wanted = keys ? targets.select { keys.include?(_1.first) } : targets
+      counts = wanted.to_h { |key, date| [ key, count!(row, date, SPOT_M, moved:) ] }
+      main = counts[DETAIL_YEAR] || counts.values.last
+      {
+        hours: counts.to_h { |key, count| [ key == "today" ? "today" : "year_#{key}", (count[:season] / 60.0 / season_days).round(1) ] },
+        main_shade: main && blockers(row, main).first
+      }
+    end
+
+    private
       def rows_by_id = @rows_by_id ||= growing[:plants].reject { _1[:existing] }.index_by { _1[:id] }
 
       # « today » and the design's years 5, 15, 30 (from its year 0, as the 3D view's slider).
@@ -145,8 +165,13 @@ module Sun
         own = Relief::GrowingPlants.size_at(row, target: date, today: @today)
         z0 = [ own[:height] * TOP_SHARE, MIN_POINT_M ].max
         counts = count(row, date, z0)
-        blockers = counts[:lost].sort_by { -_2 }.first(3).filter_map do |id, minutes|
-          obstacle = counts[:obstacles][id]
+        { key:, date: date.iso8601, months: counts[:months].map.with_index(1) { |minutes, month| { month:, hours: (minutes / 60.0).round } }, blockers: blockers(row, counts) }
+      end
+
+      # What takes the most season sun from the point, the worst first.
+      def blockers(row, counts)
+        counts[:lost].sort_by { -_2 }.first(3).filter_map do |index, minutes|
+          obstacle = counts[:obstacles][index]
           hours = (minutes / 60.0 / season_days).round(1)
           next if hours < 0.1
 
@@ -154,7 +179,6 @@ module Sun
           { id: obstacle.id, name: obstacle.name, kind: obstacle.kind, direction: compass(dx, dy),
             distance_m: Math.hypot(dx, dy).round, height_m: obstacle.top.round(1), season_hours_per_day: hours }
         end
-        { key:, date: date.iso8601, months: counts[:months].map.with_index(1) { |minutes, month| { month:, hours: (minutes / 60.0).round } }, blockers: }
       end
 
       # Minutes of direct sun at the plant's point: over the year, over the
@@ -164,9 +188,13 @@ module Sun
         @counts[[ row[:id], date ]] ||= count!(row, date, z0)
       end
 
-      def count!(row, date, z0)
+      def count!(row, date, z0, moved: nil)
         here = xy(row)
         obstacles = obstacles_at(date).reject { _1.id == row[:id] }
+        if moved
+          x, y = to_xy(moved[:lng], moved[:lat])
+          obstacles = obstacles.map { |one| one.id == moved[:id] ? one.with(x:, y:) : one }
+        end
         bins = { true => horizon_bins(obstacles, here, z0, leafy: true), false => horizon_bins(obstacles, here, z0, leafy: false) }
         year = season = 0
         months = Array.new(12, 0)

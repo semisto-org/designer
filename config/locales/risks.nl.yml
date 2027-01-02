@@ -11,6 +11,7 @@ nl:
     panel:
       title: Extreme risico's
       intro: "Wat vuur, vorst, wind, hevige regen, een elektriciteitslijn of een omvallende boom deze plek zouden kunnen aandoen, gelezen uit wat getekend is. Overloop ze wanneer je wilt: elk risico zegt waar je moet gaan kijken en wat te doen, en je vinkt af wat je gezien hebt."
+      diagnosis: "Mijn hele plan nalezen voor ik plant"
       todo: "Wat te doen:"
       show: Toon het me
       seen: Gezien

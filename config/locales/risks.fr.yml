@@ -11,6 +11,7 @@ fr:
     panel:
       title: "Risques extrêmes"
       intro: "Ce que le feu, le gel, le vent, les grosses pluies, une ligne électrique ou un arbre qui tombe pourraient faire à ce lieu, lu sur ce qui est dessiné. Fais-en le tour quand tu veux : chaque risque dit où aller regarder et quoi faire, et tu coches ce que tu as vu."
+      diagnosis: "Relire tout mon plan avant de planter"
       todo: "Que faire :"
       show: "Montre-moi"
       seen: "J’ai vu"

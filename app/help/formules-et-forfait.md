@@ -16,6 +16,7 @@ La formule de qui conçoit son propre lieu. Elle ajoute :
 - **3 cartes actives**, et autant de cartes archivées que tu veux ;
 - **5 Go** pour tes photos, vidéos et documents ;
 - **le carnet de planches, le jeu de plans et le plan directeur** en PDF ;
+- **le [diagnostic du jardin](/help/diagnostic-du-jardin)** avant de planter (en gratuit, la sécurité en entier et le sujet des autres remarques) ;
 - **les analyses** : climat futur et lecture du sol ;
 - **les brouillons de ton IA** sur la carte ;
 - **10 images par mois** avec « Mettre en image ».

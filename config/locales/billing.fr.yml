@@ -26,7 +26,7 @@ fr:
       beta_body: "Les paiements ne sont pas encore ouverts. Pendant la bêta, tu disposes de toutes les fonctions, sans limite de cartes."
       current: "Ta formule"
       free_title: "Formule gratuite"
-      free_body: "Une carte active et 1 Go, avec le fond de carte, le dessin, le relief en 3D, l'eau sur ta pente, la palette, le plan à l'échelle à imprimer, la fiche projet, les commentaires, le partage et ton IA en lecture. Home ajoute d'autres cartes, de la place, le carnet de planches, le jeu de plans et le plan directeur, le climat futur, la lecture du sol et les brouillons de ton IA, que tu peux essayer 14 jours."
+      free_body: "Une carte active et 1 Go, avec le fond de carte, le dessin, le relief en 3D, l'eau sur ta pente, la palette, le plan à l'échelle à imprimer, la fiche projet, les commentaires, le partage et ton IA en lecture. Home ajoute d'autres cartes, de la place, le carnet de planches, le jeu de plans et le plan directeur, le diagnostic du jardin, le climat futur, la lecture du sol et les brouillons de ton IA, que tu peux essayer 14 jours."
       yearly_title: "Home"
       yearly_until: "Valable jusqu'au %{date}"
       yearly_days:
@@ -80,7 +80,7 @@ fr:
           maps: "3 cartes actives, archivées sans limite"
           storage: "5 Go pour tes photos et documents"
           pdf: "Carnet de planches, jeu de plans et plan directeur en PDF"
-          analyses: "Analyses : climat futur et lecture du sol"
+          analyses: "Diagnostic du jardin, climat futur et lecture du sol"
           claude: "Brouillons de ton IA sur la carte"
           discussion: "La discussion en direct sur chaque carte"
           renderings: "10 images par mois avec « Mettre en image »"

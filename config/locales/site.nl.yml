@@ -493,7 +493,7 @@ nl:
             story: "Je plekken, een jaar om ze te ontwerpen"
             unit: "per jaar, één keer betaald, zonder verlenging"
             lines:
-              - "Het klimaat van 2050 en het lezen van je bodem"
+              - "De diagnose van je tuin voor je plant, het klimaat van 2050 en het lezen van je bodem"
               - "De ontwerpen van je AI, de bundel met bladen en het masterplan"
               - "Live met elkaar praten op elke kaart"
               - "%{storage} GB foto's en documenten, %{images} beelden per maand"
@@ -586,7 +586,7 @@ nl:
             values: [ "no", "yes", "yes", "yes" ]
           - label: "Reliëf in 3D, regen, afstroming en zon op je helling"
             values: [ "yes", "yes", "yes", "yes" ]
-          - label: "Analyses: toekomstig klimaat en het lezen van de bodem"
+          - label: "Diagnose van de tuin, toekomstig klimaat en het lezen van de bodem"
             values: [ "no", "yes", "yes", "yes" ]
           - label: "Ontwerpen van je AI op de kaart (14 dagen gratis op proef)"
             values: [ "no", "yes", "yes", "yes" ]

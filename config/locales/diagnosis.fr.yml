@@ -1,0 +1,169 @@
+# « Diagnostic du jardin » (GardenDiagnosis): the plan read again before planting.
+fr:
+  diagnosis:
+    kitchen_garden: "Potager"
+    directions: { "N": "au nord", NE: "au nord-est", E: "à l’est", SE: "au sud-est", S: "au sud", SW: "au sud-ouest", W: "à l’ouest", NW: "au nord-ouest" }
+    themes: { safety: "Sécurité", sun: "Soleil", soil: "Sol", water: "Eau", frost: "Gel", wind: "Vent", climate: "Climat" }
+    page:
+      title: "Diagnostic du jardin"
+      back: "Revenir à la carte"
+      read_at: "Relu le %{date}"
+      read_again: "Relire après mes changements"
+      heading:
+        zero: "Rien à corriger avant de planter"
+        one: "Une chose à corriger avant de planter"
+        other: "%{count} choses à corriger avant de planter"
+      intro: "On a relu ton plan avec le soleil, la pente, tes mesures de sol et le climat qui vient. Tant que les arbres ne sont pas en terre, tout se corrige en quelques minutes."
+      good_below:
+        one: "et une chose déjà très bien vue, plus bas"
+        other: "et %{count} choses déjà très bien vues, plus bas"
+      reading: "On relit ton plan : le soleil d’ici trente ans, la pente, le sol…"
+      load_error: "Le diagnostic n’a pas pu être lu. Vérifie ta connexion, puis réessaie."
+      retry: "Réessayer"
+      now: "Avant de planter"
+      later: "À garder à l’œil"
+      seen: "Déjà vu sur place"
+      good: "Ce qui est déjà très bien"
+      closing: "Ce sont des calculs, pas des certitudes. Ce que tu vois sur place compte plus : note-le sur la carte, la prochaine relecture en tiendra compte."
+      empty_title: "Dessine d’abord ton jardin"
+      empty_why: "Place tes arbres, ton potager et ta mare sur la carte : le diagnostic les relira avec le soleil, la pente, le sol et le climat de ton terrain."
+      empty_cta: "Ouvrir la carte"
+    plan:
+      moment: "Moment montré"
+      label: "Plan du jardin avec les remarques numérotées"
+      your_garden: "Ton jardin"
+      today: "Aujourd’hui"
+      year: "An %{year}"
+      sun: "%{name} : %{hours} h de soleil par jour, d’avril à septembre."
+      mark: "Remarque %{number} : %{title}"
+      north: "N"
+    remark:
+      todo: "Que faire :"
+      source: "Lu dans : %{source}."
+      open: "Voir sur la carte"
+      move: "Déplacer %{name} de %{distance} m"
+      moved: "%{name} est déplacé. On relit le plan…"
+      undo: "Remettre à sa place"
+      undone: "%{name} est revenu à sa place."
+      move_error: "Le déplacement n’est pas enregistré. Relis le plan, puis réessaie."
+      outside: "Aller voir dehors"
+      seen_on: "Vu le %{date}"
+      seen_by: "Vu le %{date} par %{name}"
+      unsee: "À revoir"
+    outside:
+      title: "Aller voir dehors"
+      here: "À %{distance} m de toi, %{direction}."
+      arrived: "Tu y es. Prends le temps de regarder."
+      locate: "M’y guider"
+      locating: "On cherche ta position…"
+      no_position: "Ta position n’arrive pas : le numéro sur le plan te dit où aller."
+      go_there: "Va jusqu’au numéro %{number} du plan."
+      change: "J’ai vu, je le change"
+      photo: "Prendre une photo"
+      photo_saved: "La photo est sur ta carte, à cet endroit."
+      photo_error: "La photo n’est pas enregistrée. Réessaie avec plus de réseau."
+      keep: "J’ai vu, il reste là"
+      kept: "C’est noté. La remarque est rangée sous « Déjà vu sur place »."
+      error: "Ce n’est pas enregistré. Vérifie ta connexion, puis réessaie."
+    locked:
+      heading:
+        one: "On a relu ton plan : une remarque"
+        other: "On a relu ton plan : %{count} remarques"
+      safety_note: "Sécurité : toujours gratuit, en entier."
+      no_safety: "Aucun danger repéré sur ce qui est dessiné."
+      others: "Et aussi, sur ton plan"
+      count:
+        one: "%{count} remarque"
+        other: "%{count} remarques"
+    good:
+      hedge_now:
+        title: "Ta haie est du bon côté."
+        why:
+          one: "Elle coupe déjà le vent pour un de tes arbres."
+          other: "Elle coupe déjà le vent pour %{count} de tes arbres."
+      hedge_soon:
+        title: "Ta haie est du bon côté."
+        why:
+          one: "Dès %{year}, elle coupera le vent pour un de tes arbres."
+          other: "Dès %{year}, elle commencera à couper le vent pour %{count} de tes arbres."
+      pond:
+        title: "La mare est au bon endroit."
+        why: "Elle est dans la partie basse du terrain : la pluie y descend toute seule."
+      near_door:
+        title: "Le potager est près de la maison."
+        why: "À %{distance} m, tu le verras chaque jour et tu le soigneras sans y penser."
+      sunny_beds:
+        title: "Le potager garde son soleil."
+        why: "Même quand tes arbres seront grands, il reçoit au moins %{hours} h de soleil par jour à la belle saison."
+      strata:
+        title: "Ton jardin a des étages."
+        why: "Tes plantes occupent %{count} étages : la lumière, le sol et les saisons sont mieux partagés."
+      soil:
+        title: "Tu connais ton sol."
+        why:
+          one: "Tu l’as mesuré à un endroit : tu choisis tes plantes sur du vrai."
+          other: "Tu l’as mesuré à %{count} endroits : tu choisis tes plantes sur du vrai."
+    sun:
+      shade_from: "L’ombre vient surtout de %{name}, à %{distance} m %{direction}."
+      better: "Une piste : %{name}, déplacé de %{distance} m %{direction}, laisse %{hours} h de soleil."
+      bed:
+        title: "%{name} : pas assez de soleil"
+        fading: "Aujourd’hui, cet endroit reçoit %{today} h de soleil par jour à la belle saison. À l’an %{year}, il en restera %{later}."
+        short: "Cet endroit ne reçoit que %{hours} h de soleil par jour à la belle saison."
+        todo: "Les tomates, les courges et les haricots demandent au moins 6 h. Déplace ce qui fait de l’ombre, ou garde ce coin pour les salades et les petits fruits."
+      plants:
+        title_one: "%{name} : trop d’ombre"
+        why_one: "Il restera %{hours} h de soleil par jour à la belle saison, moins que ce que demande sa fiche."
+        title:
+          one: "Trop d’ombre pour %{count} plante"
+          other: "Trop d’ombre pour %{count} plantes"
+        why: "%{names} : là où l’ombre est la plus forte, il ne restera que %{hours} h de soleil par jour à la belle saison, moins que ce que demande leur fiche."
+        todo: "Cherche une place plus claire, ou choisis ici une espèce qui aime la mi-ombre."
+    soil:
+      title: "%{name} n’aimera pas ce sol"
+      acidic: "Il lui faut un sol acide. Tu as mesuré un pH de %{ph}, à %{distance} m de là : ses feuilles jauniront et la plante dépérira."
+      alkaline: "Il lui faut un sol calcaire. Tu as mesuré un pH de %{ph}, à %{distance} m de là : c’est trop acide pour bien pousser."
+      todo: "Choisis une espèce qui aime ce sol. Changer le pH d’un terrain demande un effort chaque année, sauf en bac."
+    frost:
+      title: "%{name} fleurira dans le froid"
+      hollow: "La floraison commence en %{month}, quand il gèle encore souvent, et cet endroit est dans la partie basse du terrain, là où l’air froid de la nuit s’arrête. Certaines années, il n’y aura pas de fruits."
+      sector: "La floraison commence en %{month}, quand il gèle encore souvent, et cet endroit est du côté que tu as noté comme gélif. Certaines années, il n’y aura pas de fruits."
+      todo: "Plante plus haut sur la pente, ou contre un mur ; sinon, choisis une variété qui fleurit plus tard."
+    climate:
+      title:
+        one: "Une espèce souffrira du climat de 2050"
+        other: "%{count} espèces souffriront du climat de 2050"
+      why: "%{names} : le climat prévu ici en 2050 leur demandera plus qu’elles ne supportent (%{reasons})."
+      risks: { cold: "froid", heat: "chaleur", drought: "étés plus secs" }
+      todo: "Garde-les si tu les aimes, et plante dès maintenant l’arbre qui prendra la relève."
+    source:
+      safety: "ce que tu as dessiné sur la carte"
+      sun: "la course du soleil et la croissance de tes arbres"
+      soil: "ta mesure de sol"
+      soil_on: "ta mesure de sol « %{label} » du %{date}"
+      soil_sample: "ta mesure de sol « %{label} »"
+      water: "les ouvrages dessinés sur la carte"
+      frost: "ce que tu as dessiné et le froid de ton terrain"
+      frost_hollow: "le relief de ton terrain et le calendrier de floraison de l’espèce"
+      frost_sector: "ton secteur « gel » et le calendrier de floraison de l’espèce"
+      wind: "les vents de ton terrain et tes haies"
+      climate: "les projections de climat pour ton terrain et la fiche des espèces"
+      power_line: "la ligne dessinée sur la carte et la taille adulte de l’arbre"
+      tree_fall: "la hauteur des arbres, aujourd’hui et adultes, et les bâtiments dessinés"
+      fire: "les zones que tu as marquées comme faciles à brûler"
+      rain: "les mares et les déversoirs dessinés sur la carte"
+      chill: "les derniers hivers et étés de ton terrain"
+    go:
+      safety: "Va voir l’endroit, et regarde ce qui est tout près."
+      sun: "Va t’y tenir à midi : où est ton ombre ?"
+      sun_shade: "Mets-toi où sera l’ombre de %{name}, à midi, et regarde le ciel."
+      soil: "Refais le test à deux pas de là, pour être sûr."
+      water: "Après la pluie, repère où l’eau s’échappe."
+      frost: "Un matin de gel, regarde où le blanc reste le plus tard."
+      wind: "Un jour de vent, va sentir d’où il arrive."
+      climate: "Regarde les vieux arbres du coin : lesquels tiennent encore bien en été ?"
+      power_line: "Lève les yeux : où passe vraiment le câble ?"
+      tree_fall: "Mets-toi au pied de l’arbre : de quel côté penche-t-il ?"
+      fire: "Fais le tour de la zone : qu’y a-t-il de sec au sol ?"
+      rain: "Après la pluie, repère où l’eau s’échappe."
+      chill: "Ce printemps, note le jour de sa première fleur."

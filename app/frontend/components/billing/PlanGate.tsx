@@ -9,7 +9,7 @@ import { formatPrice } from '@/lib/money'
 import type { SharedProps } from '@/types'
 import type { SketchGeometry } from '@/types/myMaps'
 
-export type GateFeature = 'climate' | 'soil' | 'pdf' | 'dossier_climate' | 'dossier_soil' | 'time'
+export type GateFeature = 'climate' | 'soil' | 'pdf' | 'dossier_climate' | 'dossier_soil' | 'time' | 'diagnosis'
 
 type Props = {
   feature: GateFeature
