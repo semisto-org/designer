@@ -41,6 +41,7 @@ module Billing
 
   def self.coupon_id(kind) = ENV[COUPON_ENV.fetch(kind)].presence
 
-  # Where Semisto is notified (drone orders, account deletion requests).
-  def self.contact_email = ENV.fetch("SEMISTO_CONTACT_EMAIL", "designer@semisto.org")
+  # Terranova's one address (Michael, 2 January 2027): shown on the site, in the
+  # legal pages and the help, and where Semisto is notified.
+  def self.contact_email = ENV.fetch("SEMISTO_CONTACT_EMAIL", "it@semisto.org")
 end

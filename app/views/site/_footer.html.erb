@@ -31,6 +31,6 @@
         <li><a href="<%= site_path(:guides) %>"><%= t("site_frame.footer.guides") %></a></li>
       </ul>
     </nav>
-    <p class="foot-legal"><%= typo(t("site_frame.footer.address")) %>. <a href="mailto:<%= SitePrices::CONTACT_EMAIL %>"><%= SitePrices::CONTACT_EMAIL %></a><br><%= typo(t("site_frame.footer.photos")) %></p>
+    <p class="foot-legal"><%= typo(t("site_frame.footer.address")) %>. <a href="mailto:<%= Billing.contact_email %>"><%= Billing.contact_email %></a><br><%= typo(t("site_frame.footer.photos")) %></p>
   </div>
 </footer>

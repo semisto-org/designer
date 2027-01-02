@@ -6,7 +6,7 @@
 class ServiceRequest < ApplicationRecord
   KINDS = %w[order_plants implementation co_management].freeze
   STATUSES = %w[new contacted closed].freeze
-  DEFAULT_RECIPIENT = "designer@semisto.org".freeze
+  DEFAULT_RECIPIENT = "it@semisto.org".freeze
 
   # Typed payload of each kind: what the person tells Semisto.
   PAYLOADS = {

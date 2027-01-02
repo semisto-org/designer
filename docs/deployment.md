@@ -25,7 +25,7 @@ Interface labels are quoted in French, as they appear in the app.
 | `AGENT_CONCURRENCY` | Threads of the `agents` job queue (« Collègue IA » runs), 2 by default. |
 | `DATABASE_URL` | `postgres://user:password@host:5432/designer_production` (`postgis://` accepted). The database name is required: the other three derive from it. |
 | `APP_HOST` | `terranova.semisto.org` (e-mail links, OAuth, sitemap). It is also the only accepted host name: any other domain gets a 403 error, except `/up`. |
-| `MAIL_FROM` | Sender, e.g. `Semisto Terranova <designer@semisto.org>`. |
+| `MAIL_FROM` | Sender, e.g. `Semisto Terranova <it@semisto.org>`. |
 | `SMTP_ADDRESS`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD` | Sending e-mails: magic-link sign-in, invitations, comments, requests. Without them, the screen says « lien envoyé » but the delivery job fails (visible in the logs and Sentry): nobody can sign in by e-mail. |
 | `MAIL_BCC_ADDRESS` | Optional. Blind copy of every e-mail sent (invitations, comments, invoices…) except sign-in links and codes, which would let the reader sign in (`MailBccInterceptor::NO_COPY_HEADER`), to this address, e.g. `hello@semisto.org` during the beta; several addresses separated by commas. Empty or missing: no copy. Read on every delivery: removing it (and redeploying) is enough to stop the copies. |
 | `INBOUND_MAIL_DOMAIN`, `INBOUND_MAIL_BUCKET`, `INBOUND_MAIL_SNS_TOPIC_ARN`, `INBOUND_MAIL_ACCESS_KEY_ID`, `INBOUND_MAIL_SECRET_ACCESS_KEY`, `INBOUND_MAIL_REGION` | Optional. Lets a project's client answer a message of the « Avec le client » channel by replying to the e-mail (see « Answers by e-mail » below). Until the first five are all set, nothing offers it: the client answers on their page. `INBOUND_MAIL_REGION` defaults to `eu-west-1`. |
@@ -124,8 +124,8 @@ Every night, the backup sends the files it does not have yet and never replaces 
 
 | Variable | Role |
 |---|---|
-| `SEMISTO_CONTACT_EMAIL` | Shown on the site; receives drone mission orders, pay-by-invoice requests and account deletion requests (default `designer@semisto.org`). |
-| `SEMISTO_REQUESTS_EMAIL` | Receives « Passer à l'action » requests: plant orders, implementation, co-management (several addresses separated by commas; default `designer@semisto.org`). |
+| `SEMISTO_CONTACT_EMAIL` | Shown on the site; receives drone mission orders, pay-by-invoice requests and account deletion requests (default `it@semisto.org`). |
+| `SEMISTO_REQUESTS_EMAIL` | Receives « Passer à l'action » requests: plant orders, implementation, co-management (several addresses separated by commas; default `it@semisto.org`). |
 
 ### Answers by e-mail (the « Avec le client » channel)
 

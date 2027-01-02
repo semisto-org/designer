@@ -1,5 +1,5 @@
 class ApplicationMailer < ActionMailer::Base
-  default from: -> { ENV.fetch("MAIL_FROM", "Semisto Terranova <designer@semisto.org>") }
+  default from: -> { ENV.fetch("MAIL_FROM", "Semisto Terranova <it@semisto.org>") }
   layout "mailer"
   helper MailerHelper
 

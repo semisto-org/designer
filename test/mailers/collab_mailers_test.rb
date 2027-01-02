@@ -73,6 +73,6 @@ class CollabMailersTest < ActionMailer::TestCase
 
   test "mails are sent from MAIL_FROM" do
     comment = Comment.create!(commentable: @map, author: @owner, body: "Salut")
-    assert_equal [ "designer@semisto.org" ], CommentMailer.new_comment(comment, @alice).from
+    assert_equal [ "it@semisto.org" ], CommentMailer.new_comment(comment, @alice).from
   end
 end
