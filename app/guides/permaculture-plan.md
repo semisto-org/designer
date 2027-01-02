@@ -62,7 +62,7 @@ Une saison entière est l'idéal. Si tu veux planter avant, commence par le coin
 
 ![Plan A3 d'un jardin-forêt : bâtiments en gris, mares reliées par un fossé, chaque plante numérotée](site:plan-a3 "Le jardin-forêt de Tourinnes-la-Grosse, 1 720 m², au 1:200 sur un A3. Les numéros renvoient à la liste des plantes.")
 
-![Un plan de jardin dessiné et colorié sur une table, avec des figurines posées autour](site:client-table "Bioul : on dessine à plusieurs sur le fond imprimé, avant de passer au propre.")
+![Des plans de jardin dessinés et coloriés par des enfants, avec leurs figurines posées autour](site:client-table "Bioul : les enfants aussi ont dessiné leur jardin, sur la photo aérienne imprimée.")
 
 ## Vérifier avant de commander
 

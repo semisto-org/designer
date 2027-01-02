@@ -521,8 +521,8 @@ nl:
             body: "Rechtsklik op elke laag, Exporteren, Objecten opslaan als: kies DXF en je stelsel, Belgisch Lambert 2008 of Lambert-93. Het bestand opent in AutoCAD, in meters."
           - title: "Wat verloren gaat"
             body: "In DXF worden planten punten zonder naam of kroonbreedte. Houd de CSV-lijst ernaast: ze draagt dezelfde nummers. En de weg gaat maar in één richting."
-        table_photo_alt: "Een getekend en ingekleurd tuinplan op een tafel, met figuurtjes en de handen van de mensen die erover praten"
-        table_photo: "Werksessie met de eigenaars van de tuin in Bioul, vóór Terranova. Het afgedrukte plan blijft op tafel; wat daar beslist wordt, gaat terug naar de kaart."
+        table_photo_alt: "Tuinplannen die kinderen getekend en ingekleurd hebben, op een tafel met hun figuurtjes en stiften"
+        table_photo: "Workshop met de kinderen voor de tuin in Bioul, vóór Terranova. Ze tekenden hun tuin op de afgedrukte luchtfoto. Ook het plan van Terranova kun je afdrukken, om er samen op te tekenen."
       offer:
         title: "De offerte rekent met wat je getekend hebt"
         body: "In dit voorbeeld geven 1 200 m² voedselbos en 88 m haag ongeveer 520 planten, volgens dichtheden die jij instelt. Daaruit volgen de ontwerpuren, de werfuren en de prijs van de planten. Een vlak of een haag van de kaart voeg je met zijn maat aan de offerte toe; je kunt ze ook met de hand invullen. Alle waarden zijn aanpasbaar, van de dichtheid tot het uurtarief."

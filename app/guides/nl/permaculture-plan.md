@@ -62,7 +62,7 @@ Een heel seizoen is ideaal. Wil je vroeger planten, begin dan met de hoek die je
 
 ![A3-plan van een voedselbos: gebouwen in het grijs, poelen verbonden door een greppel, elke plant genummerd](site:plan-a3 "Het voedselbos van Tourinnes-la-Grosse, 1 720 m², op 1:200 op een A3. De nummers verwijzen naar de plantenlijst.")
 
-![Een getekend en ingekleurd tuinplan op een tafel, met figuurtjes errond](site:client-table "Bioul: samen tekenen op de afgedrukte ondergrond, voor de nette versie.")
+![Tuinplannen die kinderen getekend en ingekleurd hebben, met hun figuurtjes errond](site:client-table "Bioul: ook de kinderen tekenden hun tuin, op de afgedrukte luchtfoto.")
 
 ## Nakijken voor je bestelt
 

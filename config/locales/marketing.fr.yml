@@ -524,8 +524,8 @@ fr:
             body: "Clic droit sur chaque couche, Exporter, Sauvegarder les entités sous : choisis DXF et ton système, Lambert belge 2008 ou Lambert-93. Le fichier s'ouvre dans AutoCAD, en mètres."
           - title: "Ce qui se perd"
             body: "En DXF, les plantes deviennent des points sans nom ni largeur de couronne. Garde la liste CSV à côté : elle porte les mêmes numéros. Et le trajet ne se fait que dans ce sens."
-        table_photo_alt: "Un plan de jardin dessiné et colorié sur une table, avec des figurines et les mains des personnes qui en discutent"
-        table_photo: "Atelier avec les propriétaires du jardin de Bioul, avant Terranova. Le plan imprimé reste sur la table ; ce qu'on y décide retourne sur la carte."
+        table_photo_alt: "Des plans de jardin dessinés et coloriés par des enfants sur une table, avec leurs figurines et leurs feutres"
+        table_photo: "Atelier avec les enfants pour le jardin de Bioul, avant Terranova. Ils ont dessiné leur jardin sur la photo aérienne imprimée. Le plan de Terranova s'imprime aussi, pour dessiner dessus à plusieurs."
       offer:
         title: "L'offre se calcule sur ce que tu as dessiné"
         body: "Dans cet exemple, 1 200 m² de jardin-forêt et 88 m de haie font environ 520 plants, d'après des densités que tu règles. De là viennent les heures de conception, celles de chantier et le prix des végétaux. Une surface ou une haie dessinée sur la carte s'ajoute au périmètre avec sa mesure ; tu peux aussi l'écrire à la main. Toutes les valeurs se corrigent, de la densité au taux horaire."
