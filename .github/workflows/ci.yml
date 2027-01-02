@@ -156,6 +156,9 @@ jobs:
               sudo -E timeout 240 apt-get $apt_options install --no-install-recommends -y libpq-dev libvips libheif-plugin-libde265 libgeos-dev ghostscript ffmpeg gdal-bin libreoffice-writer-nogui fonts-crosextra-carlito &&
               exit 0
             echo "apt attempt $attempt failed or stalled, retrying"
+            # The runner's Azure mirror can crawl for an hour (2 January 2027):
+            # the next attempts go to Ubuntu's own archive.
+            sudo grep -rl azure.archive.ubuntu.com /etc/apt | sudo xargs -r sed -i 's/azure\.archive\.ubuntu\.com/archive.ubuntu.com/g'
             sudo dpkg --configure -a || true
             sleep 5
           done
