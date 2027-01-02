@@ -9,7 +9,7 @@ import { elementFor } from '@/map/drawing/catalog'
 import type { FeaturePatch } from '@/map/editor/EditorContext'
 import type { MapFeature } from '@/types'
 import type { FeatureBroadcast } from '@/types/drawing'
-import { OpenElement, putBack, valueAt } from './clash.ts'
+import { OpenElement, putBack, valueAt } from './clashModel.ts'
 
 /** `writing`: they changed the field one is in. `over`: one's save replaced what they had just put. */
 export type Question = { is: 'writing' | 'over'; id: number; key: string; who: string; theirs: MapFeature; mine: string; at: number }

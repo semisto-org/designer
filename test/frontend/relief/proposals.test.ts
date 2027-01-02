@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { GrowingPlantsData } from '../../../app/frontend/relief/growth.ts'
 import { grownAs } from '../../../app/frontend/relief/keep/grown.ts'
-import { accepted, circleAt, grownIn, isProposal, middleOf, nextAfter, refused, treeSketch } from '../../../app/frontend/relief/proposals/proposals.ts'
+import { accepted, circleAt, grownIn, isProposal, middleOf, nextAfter, refused, treeSketch } from '../../../app/frontend/relief/proposals/proposalsModel.ts'
 import type { MapFeature } from '../../../app/frontend/types/index.ts'
 
 function tree(id: number, [lng, lat]: [number, number] = [4.96, 50.31], extra: Record<string, unknown> = {}): MapFeature {

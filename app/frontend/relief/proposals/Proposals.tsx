@@ -13,7 +13,7 @@ import type { Sight, Spot3 } from '@/relief/stroke/sight'
 import { flagsInSight, liftsOf, type Flag } from '@/relief/walk/near.ts'
 import { Glide } from '@/relief/walk/page/glide.ts'
 import type { MapFeature } from '@/types'
-import { accepted, circleAt, grownIn, middleOf, nextAfter, refused, treeSketch } from './proposals.ts'
+import { accepted, circleAt, grownIn, middleOf, nextAfter, refused, treeSketch } from './proposalsModel.ts'
 import type { Whose, WhoseAi } from './whose.ts'
 import './proposals.css'
 
