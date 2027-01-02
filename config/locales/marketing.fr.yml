@@ -796,7 +796,7 @@ fr:
           account: "Créer un compte"
         yearly:
           name: "Home"
-          for: "Pour faire les bons choix avant de planter"
+          for: "Pour bien choisir tes plantes"
           unit: "pour un an, sans reconduction"
           places: "%{yearly_maps} terrains"
           extra: "%{member} pour les membres de Semisto"
@@ -813,11 +813,11 @@ fr:
           cta_year: "Payer à l'année"
         bureau:
           name: "Team"
-          for: "Pour une équipe, sans limite de personnes"
+          for: "Pour une équipe"
           unit: "par mois"
           places: "%{bureau_maps} terrains à la fois"
           extra: "ou %{bureau_yearly} par an"
-          lines: ["Tout ce que contient Pro", "Toute l'équipe sur les mêmes cartes", "Discussions, charge et finances de l'équipe", "%{bureau_images} images par mois, %{bureau_storage} Go"]
+          lines: ["Tout ce que contient Pro", "Les mêmes cartes pour tous, sans limite de personnes", "Discussions, charge et finances de l'équipe", "%{bureau_images} images par mois, %{bureau_storage} Go"]
           cta: "Prendre Team"
           cta_year: "Payer à l'année"
       launch: "Un mois offert de plus jusqu'au 31 décembre 2026 : payée à l'année, la première coûte %{atelier_launch} en Pro et %{bureau_launch} en Team."

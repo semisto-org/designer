@@ -793,7 +793,7 @@ nl:
           account: "Een account maken"
         yearly:
           name: "Home"
-          for: "Om goed te kiezen voor je plant"
+          for: "Om je planten goed te kiezen"
           unit: "voor een jaar, zonder verlenging"
           places: "%{yearly_maps} terreinen"
           extra: "%{member} voor leden van Semisto"
@@ -810,11 +810,11 @@ nl:
           cta_year: "Per jaar betalen"
         bureau:
           name: "Team"
-          for: "Voor een team, zonder limiet op het aantal mensen"
+          for: "Voor een team"
           unit: "per maand"
           places: "%{bureau_maps} terreinen tegelijk"
           extra: "of %{bureau_yearly} per jaar"
-          lines: ["Alles wat Pro bevat", "Het hele team op dezelfde kaarten", "Gesprekken, werklast en financiën van het team", "%{bureau_images} beelden per maand, %{bureau_storage} GB"]
+          lines: ["Alles wat Pro bevat", "Dezelfde kaarten voor iedereen, zonder limiet op personen", "Gesprekken, werklast en financiën van het team", "%{bureau_images} beelden per maand, %{bureau_storage} GB"]
           cta: "Neem Team"
           cta_year: "Per jaar betalen"
       launch: "Nog een maand extra gratis tot 31 december 2026: per jaar betaald kost het eerste jaar %{atelier_launch} in Pro en %{bureau_launch} in Team."
