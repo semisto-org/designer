@@ -141,8 +141,8 @@ fr:
         body_2: "Michael Hulet, qui a fondé Semisto, développe des logiciels depuis 2004. Éric Luyckx conçoit et enseigne la permaculture depuis près de vingt ans. [Toute l'équipe et la méthode](page:about)"
         alt: "Des bénévoles à genoux plantent des vivaces dans un sol paillé"
         photo: "Plantation à la Chapelle musicale Reine Elisabeth, à Waterloo, en 2025."
-        team_alt: "Trois designers de Semisto en veste de travail et bonnet, le pouce levé, devant un mur de briques"
-        team_photo: "Une partie de l'équipe sur le chantier de Tourinnes, en décembre 2025."
+        site_alt: "Le chantier vu d'en haut : les massifs creusés, le fossé, la mare et des habitants au travail"
+        site_photo: "Le chantier de Tourinnes, en décembre 2025."
         facts:
           - figure: "8"
             label: "projets présentés sur notre site, dont 7 terminés"
@@ -712,8 +712,8 @@ fr:
             role: "Conçoit et enseigne la permaculture depuis près de vingt ans. Il teste Terranova sur ses projets et en discute la méthode, chapitre par chapitre."
           - name: "Christophe Wautier"
             role: "Architecte paysagiste. Il a conçu les haies de la ferme d'Hulplanche avec Michael."
-          - name: "Julie Chevolet et Mohammad Seyed"
-            role: "Designers du jardin de Tourinnes-la-Grosse, avec Éric."
+          - name: "Julie Chevolet"
+            role: "Conçoit des jardins-forêts, dont celui de Tourinnes-la-Grosse avec Éric."
         note: "Le code est public : chacun peut lire comment les calculs sont faits. [Tout le collectif](https://www.semisto.org/fr/collectif)"
       method:
         title: "Notre méthode est dans l'outil"

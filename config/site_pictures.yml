@@ -28,7 +28,6 @@ tourinnes-after: { 640: 480, 1200: 900 }
 tourinnes-before: { 640: 480, 1200: 900 }
 tourinnes-planting: { 480: 363, 900: 681 }
 tourinnes-site: { 420: 339, 680: 549, 1200: 969 }
-tourinnes-team: { 480: 424, 900: 795 }
 tourinnes-year-15: { 680: 380, 1200: 671 }
 tractor-prep: { 640: 430, 1200: 806 }
 ui-address: { 760: 454, 1440: 860 }

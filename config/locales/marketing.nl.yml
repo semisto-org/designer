@@ -138,8 +138,8 @@ nl:
         body_2: "Michael Hulet, de oprichter van Semisto, ontwikkelt software sinds 2004. Éric Luyckx ontwerpt en onderwijst permacultuur sinds bijna twintig jaar. [Het hele team en de methode](page:about)"
         alt: "Vrijwilligers planten op hun knieën vaste planten in een gemulchte bodem"
         photo: "Aanplant aan de Muziekkapel Koningin Elisabeth, in Waterloo, in 2025."
-        team_alt: "Drie ontwerpers van Semisto in werkjas en muts, duim omhoog, voor een bakstenen muur"
-        team_photo: "Een deel van het team op de werf in Tourinnes, in december 2025."
+        site_alt: "De werf van bovenaf: de uitgegraven plantvakken, de greppel, de poel en bewoners aan het werk"
+        site_photo: "De werf in Tourinnes, in december 2025."
         facts:
           - figure: "8"
             label: "projecten op onze site, waarvan 7 afgerond"
@@ -709,8 +709,8 @@ nl:
             role: "Ontwerpt en onderwijst permacultuur sinds bijna twintig jaar. Hij test Terranova op zijn projecten en bespreekt de methode, hoofdstuk per hoofdstuk."
           - name: "Christophe Wautier"
             role: "Landschapsarchitect. Hij ontwierp met Michael de hagen van de boerderij van Hulplanche."
-          - name: "Julie Chevolet en Mohammad Seyed"
-            role: "Ontwerpers van de tuin in Tourinnes-la-Grosse, samen met Éric."
+          - name: "Julie Chevolet"
+            role: "Ontwerpt voedselbossen, waaronder dat van Tourinnes-la-Grosse samen met Éric."
         note: "De code is openbaar: iedereen kan lezen hoe de berekeningen gebeuren. [Het hele collectief](https://www.semisto.org/nl/collectief)"
       method:
         title: "Onze methode zit in het hulpmiddel"
