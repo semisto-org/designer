@@ -24,20 +24,19 @@ export const SHELTER_MAX_M2 = 400
 export type ShelterInk = { kind: 'shelter'; key: 'shelter' }
 export const SHELTER_INK: ShelterInk = { kind: 'shelter', key: 'shelter' }
 
-export type ShelterShape = {
-  kind: 'shelter'
-  rectangle: Rectangle
+/** A building on the land, whatever its outline. */
+export type BuildingShape = {
   /** Its corners, on the ground. */
   points: Spot3[]
-  /** Where its floor lies once the ground is level (m). */
+  /** Where its floor lies once the ground is level (m), and how high it stands. */
   floor: number
-  geometry: Geometry
-  areaM2: number
+  height: number
   platform: Platform | null
   /** What it shades on 21 December at noon, on the ground. */
   shadow: Spot[]
   shadowM: number
 }
+export type ShelterShape = BuildingShape & { kind: 'shelter'; rectangle: Rectangle; geometry: Geometry; areaM2: number }
 
 export class ShelterStroke {
   readonly stroke: Stroke
@@ -96,7 +95,8 @@ export class ShelterStroke {
 /** The sun at its highest on 21 December. */
 export const winterNoon = ([lng, lat]: [number, number]): SunPosition => noonSun({ year: new Date().getUTCFullYear(), month: 12, day: 21 }, lat, lng, sunPosition)
 
-const heightOf = (land: StrokeLand) => {
+/** The ground as it is before any digging. */
+export const heightOf = (land: StrokeLand) => {
   const field = land.contours()
   const cell = land.meta.cellSizeM
   return (p: Spot) => field.heightAt(p.x / cell, p.y / cell)
@@ -109,17 +109,19 @@ export function tapped(land: StrokeLand, at: Spot): Rectangle {
 
 export function shelterAt(land: StrokeLand, rectangle: Rectangle, sun: SunPosition): ShelterShape {
   const corners = cornersOf(rectangle)
+  const coordinates = corners.map((p) => toLngLat(land.meta, p))
+  const geometry: Geometry = { type: 'Polygon', coordinates: [[...coordinates, coordinates[0]]] }
+  return { kind: 'shelter', rectangle, geometry, areaM2: waterFigures(geometry, {}).areaM2 ?? 0, ...buildingOn(land, corners, SHELTER.height_m, sun) }
+}
+
+/** The ground a building levels, and the winter shade it throws. */
+export function buildingOn(land: StrokeLand, corners: readonly Spot[], height: number, sun: SunPosition): BuildingShape {
   const points = corners.map((p) => ({ ...p, z: land.altitude(p) }))
   const platform = platformOf(corners, heightOf(land))
   const floor = platform?.level ?? points.reduce((sum, p) => sum + p.z, 0) / points.length
   const drop = (p: Spot) => { const z = land.altitude(p); return Number.isFinite(z) ? floor - z : 0 }
-  const shadow = boxShadow(corners, SHELTER.height_m, sun, drop)
+  const shadow = boxShadow(corners, height, sun, drop)
   const [ux, uy] = [-Math.sin(sun.azimuth), Math.cos(sun.azimuth)]
   const reach = (list: readonly Spot[]) => Math.max(...list.map((p) => p.x * ux + p.y * uy))
-  const coordinates = corners.map((p) => toLngLat(land.meta, p))
-  const geometry: Geometry = { type: 'Polygon', coordinates: [[...coordinates, coordinates[0]]] }
-  return {
-    kind: 'shelter', rectangle, points, floor, geometry, platform, shadow,
-    areaM2: waterFigures(geometry, {}).areaM2 ?? 0, shadowM: shadow.length ? reach(shadow) - reach(corners) : 0,
-  }
+  return { points, floor, height, platform, shadow, shadowM: shadow.length ? reach(shadow) - reach(corners) : 0 }
 }

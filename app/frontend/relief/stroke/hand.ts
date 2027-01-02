@@ -4,22 +4,26 @@
 // moves with the pointer is drawn on the sheet over the view (paper.ts).
 
 import type { Geometry, Position } from 'geojson'
+import type { MapFeature } from '@/types'
 import { sizeAt, type ScenePlant } from '../growth.ts'
 import { onImage } from '../renderLoop.ts'
 import type { FitLevel, PlantFit } from '../plantFit.ts'
 import type { LaidWork } from './element.ts'
+import type { Frame } from './clear.ts'
 import { DrainField, type Catchment, type Spot } from './drain.ts'
 import { Drawings, type Words } from './drawings.ts'
 import { roundly } from './figures.ts'
-import { HandRules, pointerKind } from './handRules.ts'
+import { HandRules, pointerKind, type Role } from './handRules.ts'
 import type { GroundSpot, StrokeLand } from './land.ts'
+import type { Close, Thing } from './near.ts'
+import { drawnThing, Neighbours, paintCloses, plantThings } from './neighbours.ts'
 import { aboutOf, levelOf, pathNote, shelterNote, waterNote, worst, type Hint, type Note } from './notes.ts'
 import { Paper } from './paper.ts'
 import { PathStroke, PATHS, type PathInk, type PathShape } from './pathStroke.ts'
 import { PlantStroke, type PlantInk, type PlantShape } from './plantStroke.ts'
 import { PAUSE_MS, travelOf, type Px } from './recognise.ts'
-import { lengthOf } from './room.ts'
-import { SaveQueue, type Failure, type Send } from './saves.ts'
+import { GODET_ID, lengthOf } from './room.ts'
+import type { FreeHand, FreeHost } from './free.ts'
 import { ShelterStroke, tapped, type ShelterInk, type ShelterShape } from './shelterStroke.ts'
 import { cornersOf } from './shelter.ts'
 import { Sight, type Spot3 } from './sight.ts'
@@ -44,19 +48,23 @@ export type Sides = { left: Spot3; right: Spot3 }
 export type Made = {
   id: number
   at: Sides
+  /** All along it: its tag leaves it clear. */
+  along: Spot3[]
+  /** What it stands too close to, or cuts. */
+  closes: Close[]
   note: Exclude<Note, { kind: 'hint' | 'gathers' }>
   ink: Ink
-  /** Its elements of the map, once saved. */
-  ids: number[] | null
+  /** Its elements of the map: numbers of their own until the server gives them theirs (relief/keep). */
+  ids: number[]
 }
 
 export type HandState = {
   ink: Ink | null
   drawing: boolean
   note: Note | null
+  /** What the stroke in hand comes too close to. */
+  closes: Close[]
   made: Made | null
-  failed: ReadonlyArray<{ id: number; failure: Failure; at: Sides }>
-  unsaved: number
   /** The plant whose years can be pulled. */
   budding: Focus | null
 }
@@ -69,7 +77,7 @@ type Wet = {
   laid: WaterShape | PathShape | ShelterShape | null
   plants: { ink: PlantInk; spots: Spot[]; levels: FitLevel[] } | null
   patch: { ink: PlantInk; ring: Spot[]; spots: Spot[] } | null
-  ids: number[] | null
+  ids: number[]
   /** The 3D has shown the map with it. */
   seen: boolean
   /** Since when it has been leaving. */
@@ -98,14 +106,21 @@ export type HandHost = {
   paper: HTMLCanvasElement
   calm: boolean
   words: Words
-  /** How a work reaches the map; `saved` is told the ids it has there. */
-  send: (work: Work, saved: (ids: number[]) => void) => Send
-  failure: (error: unknown) => Failure
+  /** The name of an element, for those too close to what one draws. */
+  nameOf: (feature: MapFeature) => string
+  /** « 1,4 m ». */
+  metres: (m: number) => string
+  /** The year of the plan one is in: a tree is judged fifteen years on. */
+  today: () => number
+  /** A work goes to the map: the numbers of what it made there. */
+  send: (work: Work, about: Pick<Made, 'note' | 'ink'>) => number[]
 }
 
 /** A stroke, saved, dries this long (ms). */
 const DRY_MS = 420
 const HINT_MS = 3200
+/** What a step of the history changed is marked this long (ms). */
+const TRAIL_MS = 1600
 /** Narrower than this on the screen (px), a dug swale is hard to find. */
 const THIN_PX = 8
 /** The hand over the land reads the water passing under the pointer, this wide (px), never wider than this (m). */
@@ -118,11 +133,11 @@ const NOTE_LAG_MS = 45
 
 export class StrokeHand {
   private readonly host: HandHost
-  private readonly land: StrokeLand
+  readonly land: StrokeLand
   private readonly paper: Paper
   private readonly drawings: Drawings
   private readonly rules = new HandRules()
-  private readonly queue: SaveQueue
+  private readonly neighbours: Neighbours
   private drain: DrainField | null = null
   private drainAsked = false
 
@@ -138,6 +153,8 @@ export class StrokeHand {
 
   /** Fingers and buttons that move the view, palms, Pencils that only point. */
   private readonly movers = new Set<number>()
+  /** The fingers on the glass, as each was last seen. */
+  private readonly fingers = new Map<number, PointerEvent>()
   private readonly palms = new Set<number>()
   private readonly pens = new Set<number>()
   private quiet = new Set<number>()
@@ -151,13 +168,13 @@ export class StrokeHand {
   private count = 0
   private ghostKey = ''
   private ghostSpots: Spot[] = []
-  private noteKey = 'null'
+  private noteKey = '[null,[]]'
   private tip: HTMLElement | null = null
   /** The corners of the building under the hand (px): its note keeps clear of them. */
   private built: Px[] | null = null
   private readonly pins = new Map<HTMLElement, (sight: Sight) => void>()
   private readonly listeners = new Set<() => void>()
-  private state: HandState = { ink: null, drawing: false, note: null, made: null, failed: [], unsaved: 0, budding: null }
+  private state: HandState = { ink: null, drawing: false, note: null, closes: [], made: null, budding: null }
   private readonly leave: () => void
   /** The year of the last image: while it moves, how a spot suits is not read again (its June shade would be, each time). */
   private lastYear = NaN
@@ -171,7 +188,7 @@ export class StrokeHand {
     this.land = host.land
     this.paper = new Paper(host.paper)
     this.drawings = new Drawings(host.land)
-    this.queue = new SaveQueue(() => this.saves(), host.failure)
+    this.neighbours = new Neighbours(host.land, host.nameOf)
     const { surface } = host
     surface.addEventListener('pointerdown', this.onDown, true)
     surface.addEventListener('pointerdown', this.onBubble)
@@ -184,7 +201,6 @@ export class StrokeHand {
     window.addEventListener('keydown', this.onKey, true)
     window.addEventListener('keyup', this.onKeyUp, true)
     window.addEventListener('blur', this.onBlur)
-    window.addEventListener('online', this.onOnline)
     const quiet = onImage(this.onImage)
     this.leave = () => {
       quiet()
@@ -199,12 +215,12 @@ export class StrokeHand {
       window.removeEventListener('keydown', this.onKey, true)
       window.removeEventListener('keyup', this.onKeyUp, true)
       window.removeEventListener('blur', this.onBlur)
-      window.removeEventListener('online', this.onOnline)
     }
   }
 
   dispose() {
     this.leave()
+    this.lend(null)
     cancelAnimationFrame(this.frame)
     window.clearTimeout(this.restTimer)
     window.clearTimeout(this.hintTimer)
@@ -232,13 +248,31 @@ export class StrokeHand {
     for (const listener of this.listeners) listener()
   }
 
-  /** A drawing in hand, or on its way: what others change waits, or it would move the ground under the hand. */
-  get busy(): boolean { return this.drawing != null || this.queue.busy }
-  get unsaved(): number { return this.queue.unsaved }
+  /** Something in hand: what others change waits, or it would move the ground under it. */
+  get busy(): boolean { return this.drawing != null || !!this.free?.busy }
+
+  /** The empty hand (relief/repair), once fetched; null takes it back. */
+  lend(make: ((host: FreeHost) => FreeHand) | null): FreeHand | null {
+    this.free?.cancel()
+    this.free = make?.({
+      land: this.land, surface: this.host.surface, calm: this.host.calm, words: this.host.words,
+      ask: () => this.ask(), seize: this.seize, giveBack: (event) => this.toTheView(event), pencil: () => this.rules.pencilAbout(performance.now()), drain: () => { this.readDrain(); return this.drain },
+      sight: () => { const eye = this.land.eye(); return eye && new Sight(eye) },
+      room: () => this.room(),
+      tap: (event) => { this.relay(event); this.relay(event, 'pointerup') },
+    }) ?? null
+    this.ask()
+    return this.free
+  }
+  private free: FreeHand | null = null
+  /** The pointer the empty hand holds, as it was last seen, and those whose tap is its own. */
+  private held: PointerEvent | null = null
+  private readonly watched = new Set<number>()
 
   /** Take an ink, or none: « Main libre ». */
   take(ink: Ink | null) {
     this.cancel()
+    if (this.held || ink) this.release()
     this.ink = ink
     this.hover = null
     this.forgetHover()
@@ -258,6 +292,7 @@ export class StrokeHand {
     this.active = active
     if (!active) {
       this.cancel()
+      this.release()
       this.hover = null
       this.say(null)
     }
@@ -289,6 +324,30 @@ export class StrokeHand {
     return () => { this.pins.delete(el) }
   }
 
+  /** Lines in pencil on the land, until others take their place: someone's own version of what another changed. */
+  sketch(lines: readonly Spot[][]) {
+    if (!lines.length && !this.sketched.length) return
+    this.sketched = lines
+    this.ask()
+  }
+  private sketched: readonly Spot[][] = []
+
+  /** What « Annuler » just changed, in pencil, fading: the eye finds it. */
+  trail(lines: readonly Spot[][]) {
+    this.trailed = lines.length ? { lines: lines.slice(0, 80), since: performance.now() } : null
+    this.ask()
+  }
+  private trailed: { lines: readonly Spot[][]; since: number } | null = null
+
+  /** The page has drawn the map again: what was made until now is in the 3D. */
+  landed() {
+    this.shown = this.count
+    this.drawings.forget()
+    this.free?.landed()
+    this.ask()
+  }
+  private shown = 0
+
   /** For what is pinned on the land: how high its ground is, and the year shown. */
   altitude(p: Spot): number { return this.land.altitude(p) }
   year(): number { return this.land.year() }
@@ -297,32 +356,21 @@ export class StrokeHand {
   grown(has: (id: number) => boolean) {
     let changed = false
     for (const wet of this.wets) {
-      if (!wet.ids || wet.laid || wet.fading != null || !wet.ids.every(has)) continue
+      if (wet.laid || wet.fading != null || !wet.ids.every(has)) continue
       wet.fading = performance.now()
       changed = true
     }
     if (changed) this.ask()
   }
 
-  again() { this.queue.again() }
-
-  /** A stroke that could not be saved, wiped out on purpose. */
-  drop(id: number) {
-    this.wets = this.wets.filter((wet) => wet.id !== id)
-    this.queue.drop(id)
-    this.ask()
-  }
-
-  /** « Annuler » reaches first what the map does not know yet: the stroke in hand, then one that failed. True when it did. */
+  /** « Annuler » reaches first what is still in the hand: the stroke being drawn, the thing being carried. True when it did. */
   takeBack(): boolean {
     if (this.drawing) { this.cancel(); return true }
-    const failed = this.queue.failed
-    if (!failed.length) return false
-    this.drop(failed[failed.length - 1].id)
+    if (this.held) { this.release(); return true }
+    if (!this.free?.takeBack?.()) return false
+    this.ask()
     return true
   }
-
-  settled(): Promise<void> { return this.queue.settled() }
 
   // ---- The pointers ------------------------------------------------------------------
 
@@ -334,9 +382,14 @@ export class StrokeHand {
   private onDown = (event: PointerEvent) => {
     if (this.relaying) return
     const now = performance.now()
-    if (event.pointerType === 'pen') this.rules.pen(now, true)
+    if (event.pointerType === 'pen') {
+      this.rules.pen(now, true)
+      this.palmDown()
+    }
+    if (event.pointerType === 'touch') this.fingers.set(event.pointerId, event)
     const holding = this.active && this.ink != null
     const role = this.rules.roleOf(event, now, { holding, space: this.space })
+    if (!holding && this.active && this.free && this.offered(event, role, now)) return
     if (role === 'point') {
       // The Pencil chooses; it never turns the land.
       this.pens.add(event.pointerId)
@@ -376,7 +429,83 @@ export class StrokeHand {
     this.begin(event, now)
   }
 
-  /** The click that ends a drag of the view opens no sheet while an ink is held. */
+  /** The empty hand is asked first: true when the pointer needs no one else here. */
+  private offered(event: PointerEvent, role: Role, now: number): boolean {
+    const finger = event.pointerType === 'touch' && role !== 'ignore'
+    const first = this.held ?? [...this.watched].flatMap((id) => this.fingers.get(id) ?? [])[0]
+    if (finger && first?.pointerType === 'touch') {
+      // Two fingers are the view's, always: what the first one had begun goes back, and it follows them both.
+      this.toTheView(first)
+      this.movers.add(event.pointerId)
+      this.quiet.add(event.pointerId)
+      return true
+    }
+    if (this.held) {
+      this.palms.add(event.pointerId)
+      swallow(event)
+      return true
+    }
+    if (role === 'ignore' || (event.pointerType === 'touch' && this.movers.size > 0)) return false
+    const grip = this.free!.down(event, role, this.here(event), now)
+    if (grip === 'leave') return false
+    if (grip === 'watch') {
+      this.watched.add(event.pointerId)
+      this.quiet.add(event.pointerId)
+      return false
+    }
+    swallow(event)
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+    this.hold(event)
+    return true
+  }
+
+  private hold(event: PointerEvent) {
+    try { this.host.surface.setPointerCapture(event.pointerId) } catch { /* already gone */ }
+    this.held = event
+    this.ask()
+  }
+
+  /** A finger that rested on something takes it: the view forgets that pointer. */
+  private seize = (event: PointerEvent) => {
+    if (!this.watched.delete(event.pointerId)) return
+    this.relay(event, 'pointercancel')
+    this.hold(event)
+  }
+
+  /** A finger of the empty hand is the view's from here on, and what it had begun goes back. */
+  private toTheView(finger: PointerEvent) {
+    // One that is only watched, the view follows already.
+    const taken = this.held?.pointerId === finger.pointerId
+    this.release()
+    this.watched.delete(finger.pointerId)
+    this.movers.add(finger.pointerId)
+    this.quiet.add(finger.pointerId)
+    if (taken) this.relay(finger)
+  }
+
+  /** The Pencil comes down: what already lies on the glass is the hand that holds it. It takes nothing, and moves nothing. */
+  private palmDown() {
+    if (this.drawing?.pointerType === 'touch') this.cancel()
+    if (this.watched.size || this.held?.pointerType === 'touch') this.release()
+    for (const finger of [...this.fingers.values()]) this.isPalm(finger)
+  }
+
+  private isPalm(finger: PointerEvent) {
+    const id = finger.pointerId
+    const followed = this.movers.delete(id)
+    const viewed = this.watched.delete(id) || followed
+    this.palms.add(id)
+    if (viewed) this.relay(finger, 'pointercancel')
+  }
+
+  /** What the empty hand was doing goes back as it was. */
+  private release() {
+    this.held = null
+    this.free?.cancel()
+    this.ask()
+  }
+
+  /** The click that ends a drag of the view opens no sheet while an ink is held, nor one the empty hand answers. */
   private onBubble = (event: PointerEvent) => { if (this.quiet.has(event.pointerId)) event.stopPropagation() }
 
   /** The magnifier of iPadOS, and its text selection, have nothing to do under a drawing finger. */
@@ -394,6 +523,7 @@ export class StrokeHand {
   private onMove = (event: PointerEvent) => {
     const now = performance.now()
     if (event.pointerType === 'pen') this.rules.pen(now, event.buttons > 0)
+    if (this.fingers.has(event.pointerId)) this.fingers.set(event.pointerId, event)
     const { drawing } = this
     if (drawing && event.pointerId === drawing.pointerId) {
       event.stopPropagation()
@@ -404,7 +534,28 @@ export class StrokeHand {
       this.ask()
       return
     }
+    if (this.held?.pointerId === event.pointerId) {
+      event.stopPropagation()
+      this.held = event
+      this.free?.move(event, this.here(event), now)
+      this.ask()
+      return
+    }
     if (this.palms.has(event.pointerId)) return void event.stopPropagation()
+    if (this.watched.has(event.pointerId)) {
+      if (event.pointerType === 'touch' && HandRules.wide(event)) {
+        // It came down on its edge, now it lies flat: the side of a hand.
+        event.stopPropagation()
+        this.free?.cancel()
+        this.isPalm(event)
+        return
+      }
+      this.free?.move(event, this.here(event), now)
+    }
+    else if (this.active && !this.ink && this.free?.showing && !event.buttons && event.pointerType === 'mouse' && this.host.surface.contains(event.target as Node)) {
+      const cursor = this.free.cursor(this.here(event))
+      if (this.host.surface.style.cursor !== cursor) this.host.surface.style.cursor = cursor
+    }
     if (!this.active || !this.ink || drawing || event.buttons || event.pointerType === 'touch' || this.space) return
     if (!this.host.surface.contains(event.target as Node)) return this.onLeave()
     this.hover = { px: this.here(event), ground: this.land.groundPoint(event) }
@@ -412,6 +563,7 @@ export class StrokeHand {
   }
 
   private onUp = (event: PointerEvent) => {
+    if (this.relaying) return
     const now = performance.now()
     if (event.pointerType === 'pen') this.rules.pen(now, false)
     const { drawing } = this
@@ -421,6 +573,14 @@ export class StrokeHand {
       this.trace(drawing, event, now)
       drawing.last = event
       this.finish(now)
+    } else if (this.held?.pointerId === event.pointerId) {
+      event.stopPropagation()
+      this.held = null
+      this.free?.up(event, this.here(event), now)
+      this.ask()
+    } else if (this.watched.has(event.pointerId)) {
+      this.free?.up(event, this.here(event), now)
+      this.ask()
     } else if (this.palms.has(event.pointerId)) {
       event.stopPropagation()
     }
@@ -428,17 +588,22 @@ export class StrokeHand {
   }
 
   private onCancel = (event: PointerEvent) => {
+    if (this.relaying) return
     const { drawing } = this
     if (drawing && event.pointerId === drawing.pointerId) {
       // The system took the pointer away: a stroke already drawn is kept, « Annuler » is one tap away.
       if (travelOf(this.strokeOf(drawing).points) > 60) this.finish(performance.now())
       else this.cancel()
     }
+    // Nor does one it was about to take anything with stay in wait.
+    if (this.held?.pointerId === event.pointerId || this.watched.has(event.pointerId)) this.release()
     if (event.pointerType === 'pen') this.rules.pen(performance.now(), false)
     this.gone(event.pointerId)
   }
 
   private gone(id: number) {
+    this.fingers.delete(id)
+    this.watched.delete(id)
     this.palms.delete(id)
     this.movers.delete(id)
     if (this.quiet.has(id)) window.setTimeout(() => this.quiet.delete(id), 0)
@@ -446,12 +611,12 @@ export class StrokeHand {
     if (!this.movers.size) this.cursor()
   }
 
-  private relay(first: PointerEvent) {
+  private relay(first: PointerEvent, type: 'pointerdown' | 'pointerup' | 'pointercancel' = 'pointerdown') {
     const canvas = this.host.surface.querySelector('canvas')
     this.relaying = true
-    canvas?.dispatchEvent(new PointerEvent('pointerdown', {
+    canvas?.dispatchEvent(new PointerEvent(type, {
       bubbles: true, cancelable: true, pointerId: first.pointerId, pointerType: first.pointerType, isPrimary: first.isPrimary,
-      clientX: first.clientX, clientY: first.clientY, screenX: first.screenX, screenY: first.screenY, button: 0, buttons: 1,
+      clientX: first.clientX, clientY: first.clientY, screenX: first.screenX, screenY: first.screenY, button: 0, buttons: type === 'pointerdown' ? 1 : 0,
     }))
     this.relaying = false
   }
@@ -462,6 +627,14 @@ export class StrokeHand {
     const target = event.target as HTMLElement | null
     if (target?.closest?.('input, textarea, select, [contenteditable], dialog, [role="dialog"]')) return
     if (event.key === 'Shift' && this.drawing) { this.shift = true; this.ask() }
+    if (this.active && !this.ink && this.free) {
+      if (event.key === 'Escape' && this.held) this.release()
+      else if (target?.closest?.('button, a, [role="slider"]') && event.key !== 'Escape' || !this.free.key(event)) return
+      event.preventDefault()
+      event.stopImmediatePropagation()
+      this.ask()
+      return
+    }
     if (!this.active || !this.ink) return
     if (event.code === 'Space' && !target?.closest?.('button, a, [role="slider"]')) {
       event.preventDefault()
@@ -488,9 +661,6 @@ export class StrokeHand {
     this.space = this.shift = false
     this.cursor()
   }
-
-  /** What the network lost goes by itself when it comes back. */
-  private onOnline = () => this.queue.again(true)
 
   private cursor(now?: 'grabbing' | null) {
     const { surface } = this.host
@@ -573,21 +743,21 @@ export class StrokeHand {
     this.wash = gathers ? { catchment: gathers, until: null } : null
     this.keep({ laid: shape, plants: null, patch: null, at: this.sides(shape.points) }, {
       kind: shape.kind, geometry: shape.geometry, level: shape.level,
-    }, waterNote(shape, gathers))
+    }, waterNote(shape, gathers), waterThing(shape), shape.points)
   }
 
   private keepPath(stroke: PathStroke, now: number) {
     const why = stroke.refusal()
     const shape = stroke.shape()
     if (why || !shape) return this.spend(shape?.points ?? [], why ?? 'short', now)
-    this.keep({ laid: shape, plants: null, patch: null, at: this.sides(shape.points) }, { kind: shape.kind, geometry: shape.geometry }, pathNote(shape, stroke.crossing()))
+    this.keep({ laid: shape, plants: null, patch: null, at: this.sides(shape.points) }, { kind: shape.kind, geometry: shape.geometry }, pathNote(shape, stroke.crossing()), pathThing(shape), shape.points)
   }
 
   private keepShelter(stroke: ShelterStroke, now: number) {
     const why = stroke.refusal()
     const shape = stroke.shape()
     if (why || !shape) return this.spend(stroke.pencil, why ?? 'loop_shelter', now)
-    this.keep({ laid: shape, plants: null, patch: null, at: this.sides(shape.points) }, { kind: 'shelter', geometry: shape.geometry }, shelterNote(shape))
+    this.keep({ laid: shape, plants: null, patch: null, at: this.sides(shape.points) }, { kind: 'shelter', geometry: shape.geometry }, shelterNote(shape), [drawnThing('building', 'shelter', shape.points, true)], shape.points)
   }
 
   /** A stroke that makes nothing fades, and says why. */
@@ -602,67 +772,50 @@ export class StrokeHand {
     const shape = stroke.shape()
     if (shape.kind === 'patch') {
       const at = this.sides(this.drawings.up(shape.ring))
-      this.keep({ laid: null, plants: null, patch: { ink, ring: shape.ring, spots: shape.spots }, at }, { kind: 'patch', ink, geometry: shape.geometry }, this.plantNote(ink, shape))
+      this.keep({ laid: null, plants: null, patch: { ink, ring: shape.ring, spots: shape.spots }, at }, { kind: 'patch', ink, geometry: shape.geometry }, this.plantNote(ink, shape), plantThings(ink.plant, shape.spots, this.judged()), this.drawings.up(shape.ring))
       return
     }
     const levels = this.fits(ink, shape).map(levelOf)
     const at = this.sides(this.drawings.up(shape.spots))
     const note = this.plantNote(ink, shape)
-    this.keep({ laid: null, patch: null, plants: { ink, spots: shape.spots, levels }, at }, { kind: 'plants', ink, positions: shape.positions }, note)
+    this.keep({ laid: null, patch: null, plants: { ink, spots: shape.spots, levels }, at }, { kind: 'plants', ink, positions: shape.positions }, note, plantThings(ink.plant, shape.spots, this.judged()), this.drawings.up(shape.spots))
     if (shape.spots.length === 1) this.show({ plant: { ...ink.plant, ...shape.spots[0] }, spot: shape.spots[0], level: levels[0] })
   }
 
   /** The ends of a drawing, left and right as it shows now: what hangs from them leaves it clear. */
-  private sides(points: readonly Spot3[]): Sides {
+  sides(points: readonly Spot3[]): Sides {
     const eye = this.land.eye()
     const sight = eye && new Sight(eye)
     const across = points.map((p) => sight?.at(p)?.x ?? 0)
     return { left: points[across.indexOf(Math.min(...across))], right: points[across.indexOf(Math.max(...across))] }
   }
 
-  private keep(drawn: Pick<Wet, 'laid' | 'plants' | 'patch' | 'at'>, work: Work, note: Made['note']) {
+  private keep(drawn: Pick<Wet, 'laid' | 'plants' | 'patch' | 'at'>, work: Work, note: Made['note'], things: Thing[], along: readonly Spot3[]) {
     const id = ++this.count
-    const wet: Wet = { ...drawn, id, ids: null, seen: false, fading: null }
-    this.wets.push(wet)
+    const ink = this.ink ?? WATER_INK
+    const closes = this.neighbours.closes(things, this.judged())
+    const ids = this.host.send(work, { note, ink })
+    this.wets.push({ ...drawn, id, ids, seen: false, fading: null })
     this.say(null)
-    this.emit({ made: { id, at: drawn.at, note, ink: this.ink ?? WATER_INK, ids: null } })
-    this.queue.add(id, this.host.send(work, (ids) => this.saved(wet, ids)))
-  }
-
-  private saved(wet: Wet, ids: number[]) {
-    wet.ids = ids
-    if (this.state.made?.id === wet.id) this.emit({ made: { ...this.state.made, ids } })
-    this.ask()
-  }
-
-  /** The very places the plants of a patch take, known with its number. */
-  layPatch(id: number, spots: Spot[], seeds: number[]) {
-    const wet = this.wets.find((w) => w.id === id || w.ids?.includes(id))
-    if (!wet?.patch) return
-    wet.plants = { ink: wet.patch.ink, spots, levels: [] }
-    this.seeds.set(wet.id, seeds)
-    this.ask()
-  }
-  private readonly seeds = new Map<number, number[]>()
-
-  private saves() {
-    const failed = this.queue.failed.flatMap(({ id, failure }) => {
-      const wet = this.wets.find((w) => w.id === id)
-      return wet ? [{ id, failure, at: wet.at }] : []
-    })
-    this.emit({ failed, unsaved: this.queue.unsaved })
-    this.ask()
+    this.emit({ made: { id, at: drawn.at, along: sample(along, 60), closes, note, ink, ids } })
   }
 
   // ---- What it says ------------------------------------------------------------------------
 
-  private say(note: Note | null) {
-    const key = JSON.stringify(note)
+  /** The year a neighbour is judged at: fifteen years on, or the one shown when it is later. */
+  private judged(): number { return Math.max(this.land.year(), this.host.today() + 15) }
+
+  private say(note: Note | null, things: Thing[] = []) {
+    this.closes = note && things.length ? this.neighbours.closes(things, this.judged()) : []
+    const near = this.closes.map(({ rule, other, metres }) => [rule, other.id, Math.round(metres * 10)])
+    const key = JSON.stringify([note, near])
     if (key === this.noteKey) return
     this.noteKey = key
     window.clearTimeout(this.hintTimer)
-    this.emit({ note })
+    this.emit({ note, closes: this.closes })
   }
+
+  private closes: Close[] = []
 
   private hint(hint: Hint) {
     this.say({ kind: 'hint', hint })
@@ -697,6 +850,30 @@ export class StrokeHand {
     this.hoverFit = { at, fit, key: ink.key }
     return fit
   }
+
+  /** The picture, between the panels of the page and above its cards (px). */
+  room(): Frame {
+    const { clientWidth, clientHeight } = this.host.surface
+    const styles = getComputedStyle(this.host.paper)
+    const bottom = lengthOf(styles.getPropertyValue('--card-bottom'))
+    return { left: lengthOf(styles.getPropertyValue('--scene-left')), top: 12, right: clientWidth - lengthOf(styles.getPropertyValue('--scene-right')), bottom: clientHeight - bottom }
+  }
+
+  /** What hangs from the land changed size: it is placed again. */
+  redraw() { this.ask() }
+
+  get calm(): boolean { return this.host.calm }
+
+  /** The picture, above the godet too where it stands over the years (an upright tablet). */
+  clearRoom(): Frame {
+    const room = this.room()
+    const godet = document.getElementById(GODET_ID)?.getBoundingClientRect()
+    const top = this.host.surface.getBoundingClientRect().top
+    return godet?.height ? { ...room, bottom: Math.min(room.bottom, godet.top - top - 10) } : room
+  }
+
+  /** The handles of what is in hand: a card that asks something leaves them free. */
+  handles(): Px[] { return this.free?.handles() ?? [] }
 
   // ---- Reading the relief ------------------------------------------------------------------
 
@@ -748,18 +925,18 @@ export class StrokeHand {
   }
 
   private onImage = () => {
-    // What is on the map now shows in the 3D: the wet ink may dry.
-    for (const wet of this.wets) if (wet.laid && wet.ids && !wet.seen) { wet.seen = true; this.ask() }
+    // What was drawn now shows in the 3D: the wet ink may dry.
+    for (const wet of this.wets) if (wet.laid && !wet.seen && wet.id <= this.shown) { wet.seen = true; this.ask() }
     if (this.showing || this.pins.size) this.paint(performance.now())
   }
 
   private get showing(): boolean {
-    return this.drawing != null || this.wets.length > 0 || this.focus != null || this.wash != null || this.spent != null || (this.hover != null && this.ink != null)
+    return this.drawing != null || this.wets.length > 0 || this.focus != null || this.wash != null || this.spent != null || (this.hover != null && this.ink != null) || !!this.free?.showing || this.sketched.length > 0 || this.trailed != null || !!this.state.made?.closes.length
   }
 
   /** One image: what still slides, dries or fades. True while there is more to come. */
   private step(now: number): boolean {
-    let more = false
+    let more = this.free?.step(now) ?? false
     const { drawing } = this
     if (drawing?.water) {
       more = drawing.water.step(now, this.host.calm)
@@ -773,14 +950,14 @@ export class StrokeHand {
       if (wet.laid && wet.seen && wet.fading == null && !this.thin(wet)) wet.fading = now
       if (wet.fading != null) more = true
     }
-    this.wets = this.wets.filter((wet) => {
-      const over = wet.fading != null && now - wet.fading > (wet.laid ? DRY_MS : 60)
-      if (over) this.seeds.delete(wet.id)
-      return !over
-    })
+    this.wets = this.wets.filter((wet) => wet.fading == null || now - wet.fading <= (wet.laid ? DRY_MS : 60))
     if (this.wash?.until != null) {
       more = true
       if (now > this.wash.until) this.wash = null
+    }
+    if (this.trailed) {
+      more = true
+      if (now - this.trailed.since > TRAIL_MS) this.trailed = null
     }
     if (this.spent) {
       more = true
@@ -810,6 +987,9 @@ export class StrokeHand {
       this.path()
       this.shelter(sight)
       this.plants(now)
+      const closes = this.state.note ? this.closes : this.state.made?.closes
+      if (closes?.length) paintCloses(this.paper, sight, closes, (p) => this.drawings.up([p])[0], this.host.metres)
+      if (this.free?.showing) this.free.paint(this.paper, this.drawings, sight, now)
     } else {
       this.paper.put()
     }
@@ -829,6 +1009,8 @@ export class StrokeHand {
       else if (isPath(laid)) drawings.path(paper, laid, alpha)
       else drawings.work(paper, laid, alpha)
     }
+    for (const line of this.sketched) drawings.trace(paper, line)
+    if (this.trailed) for (const line of this.trailed.lines) drawings.trace(paper, line, Math.min(1, 2.4 * (1 - (now - this.trailed.since) / TRAIL_MS)))
     if (this.spent) drawings.pencil(paper, this.spent.points, Math.max(0, 1 - (now - this.spent.since) / DRY_MS))
   }
 
@@ -837,7 +1019,7 @@ export class StrokeHand {
     if (drawing?.path) {
       const shape = drawing.path.shape()
       if (shape) drawings.path(paper, shape)
-      this.say(shape ? pathNote(shape, null) : null)
+      this.say(shape ? pathNote(shape, null) : null, shape ? pathThing(shape) : [])
     } else if (!drawing && this.ink?.kind === 'path' && hover?.ground) {
       paper.dot(drawings.up([hover.ground])[0], 3.5, 'white')
       this.quietly()
@@ -851,7 +1033,7 @@ export class StrokeHand {
       const shape = stroke.shape()
       if (!shape || stroke.round) drawings.pencil(paper, stroke.pencil, shape ? 0.55 : 1)
       this.built = shape && drawings.shelter(paper, shape, this.host.words).flatMap((p) => sight.at(p) ?? [])
-      this.say(shape ? shelterNote(shape) : null)
+      this.say(shape ? shelterNote(shape) : null, shape ? [drawnThing('building', 'shelter', shape.points, true)] : [])
     } else if (!drawing && this.ink?.kind === 'shelter' && hover?.ground) {
       const at = hover.ground
       const kept = this.hoverShelter
@@ -882,7 +1064,7 @@ export class StrokeHand {
         const at = new Sight(sight).at(drawings.up([end])[0])
         if (at) drawings.leash(paper, stroke.stroke.tip, at)
       }
-      this.say(reading === 'tap' || stroke.curling || !shape ? (stroke.flat && !stroke.down && reading === 'line' ? { kind: 'hint', hint: 'flat' } : null) : waterNote(shape, gathers))
+      this.say(reading === 'tap' || stroke.curling || !shape ? (stroke.flat && !stroke.down && reading === 'line' ? { kind: 'hint', hint: 'flat' } : null) : waterNote(shape, gathers), shape && !stroke.curling && reading !== 'tap' ? waterThing(shape) : [])
     } else if (!drawing && this.ink?.kind === 'water' && hover?.ground) {
       const under = this.waterUnder(hover.ground)
       if (!this.wash && under.catchment) drawings.wash(paper, under.catchment, 0.7)
@@ -915,12 +1097,12 @@ export class StrokeHand {
         if (shape.spots.length > 1) drawings.row(paper, stroke.trace())
         drawings.halo(paper, ink.plant, shape.spots, year, { level: (i) => levels[i], words: this.host.words })
       }
-      this.say(this.plantNote(ink, shape))
+      this.say(this.plantNote(ink, shape), plantThings(ink.plant, shape.spots, this.judged()))
     } else if (!drawing && this.ink?.kind === 'plant' && hover?.ground && !this.nearBud(hover.px)) {
       const { ink } = this
       const fit = this.fitAt(ink, hover.ground)
       drawings.halo(paper, ink.plant, [hover.ground], year, { level: () => fit?.level ?? 'unknown', words: this.host.words })
-      if (fit) this.say(this.plantNote(ink, { kind: 'plants', spots: [hover.ground], positions: [], full: false }))
+      if (fit) this.say(this.plantNote(ink, { kind: 'plants', spots: [hover.ground], positions: [], full: false }), plantThings(ink.plant, [hover.ground], this.judged()))
     } else if (!drawing && this.ink?.kind === 'plant') {
       this.say(null)
     }
@@ -944,8 +1126,7 @@ export class StrokeHand {
     for (const wet of this.wets) {
       if (!wet.plants) continue
       const { ink, spots } = wet.plants
-      const seeds = this.seeds.get(wet.id)
-      spots.forEach((spot, i) => plants.push({ ...ink.plant, x: spot.x, y: spot.y, seed: seeds?.[i] ?? (wet.ids?.[i] ? wet.ids[i] * 7919 : ink.plant.seed + i * 7919) }))
+      spots.forEach((spot, i) => plants.push({ ...ink.plant, x: spot.x, y: spot.y, seed: (wet.ids[i] ?? i) * 7919 }))
     }
     const { ink } = this
     const shape = this.drawing?.plant?.shape()
@@ -1042,6 +1223,9 @@ function swallow(event: PointerEvent) {
   event.stopImmediatePropagation()
   if (event.cancelable) event.preventDefault()
 }
+
+const waterThing = (shape: WaterShape): Thing[] => [shape.kind === 'pond' ? drawnThing('pond', 'pond', shape.points, true) : drawnThing('works', shape.kind, shape.points, false, WORKS[shape.kind].width_m)]
+const pathThing = (shape: PathShape): Thing[] => [drawnThing('path', shape.kind, shape.points, false, PATHS[shape.kind].width_m)]
 
 const isPath = (laid: Wet['laid']): laid is PathShape => laid?.kind === 'path' || laid?.kind === 'track'
 

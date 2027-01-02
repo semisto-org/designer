@@ -39,15 +39,15 @@ module FieldProvenance
   end
 
   # Upserts the provenance of `fields` (status « empty » for blank values).
-  # A new provenance drops the cross-check the value had.
-  def record_provenance!(fields, source:, upstream_source: nil, license: nil, url: nil, status: "to_verify")
+  # A new provenance drops the cross-check and the passage the value had.
+  def record_provenance!(fields, source:, upstream_source: nil, license: nil, url: nil, excerpt: nil, status: "to_verify")
     fields = Array(fields).map(&:to_s)
     return if fields.empty?
     rows = fields.map do |field|
       {
         record_type: self.class.polymorphic_name, record_id: id, field:,
         source: source.to_s, upstream_source: upstream_source.presence, license: license.presence,
-        url: url.presence, status: field_value_present?(field) ? status : "empty", cross_checked_with: nil
+        url: url.presence, excerpt: excerpt.presence, status: field_value_present?(field) ? status : "empty", cross_checked_with: nil
       }
     end
     PlantFieldSource.upsert_all(rows, unique_by: :index_plant_field_sources_uniqueness)

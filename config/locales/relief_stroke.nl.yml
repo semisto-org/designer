@@ -11,8 +11,6 @@ nl:
       hand: "Vrije hand"
       choose: "Kies een plant…"
       all: "Alles…"
-      undo: "Ongedaan maken"
-      redo: "Opnieuw"
     way:
       label: "Wie gebruikt dit pad?"
       path: "Te voet"
@@ -99,13 +97,6 @@ nl:
       december: "Schaduw in december"
       june: "Schaduw in juni"
       noon: "Schaduw op 21 december, middaguur"
-    failed:
-      title: "Nog niet bewaard"
-      lost: "Het netwerk kon niet volgen. Je lijn blijft hier staan."
-      refused: "Bewaren is geweigerd: %{message}"
-      refused_plain: "Bewaren is geweigerd. Je lijn blijft hier staan."
-      again: "Opnieuw proberen"
-      drop: "Deze lijn wissen"
     leaving:
       title: "Weggaan zonder te bewaren?"
       body: "Wat je net tekende is nog niet bewaard: als je de pagina verlaat, ben je het kwijt."

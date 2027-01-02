@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_28_230000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_31_090000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -306,10 +306,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_230000) do
     t.datetime "revoked_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "walk_token"
     t.index ["client_channel_id", "email"], name: "index_client_guests_on_client_channel_id_and_email", unique: true
     t.index ["invited_by_id"], name: "index_client_guests_on_invited_by_id"
     t.index ["reply_key"], name: "index_client_guests_on_reply_key", unique: true
     t.index ["token"], name: "index_client_guests_on_token", unique: true
+    t.index ["walk_token"], name: "index_client_guests_on_walk_token", unique: true
   end
 
   create_table "client_messages", force: :cascade do |t|
@@ -338,6 +340,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_230000) do
     t.index ["map_photo_id"], name: "index_client_messages_on_map_photo_id"
     t.index ["parent_id"], name: "index_client_messages_on_parent_id", where: "(parent_id IS NOT NULL)"
     t.check_constraint "num_nonnulls(author_id, client_guest_id) = 1", name: "client_messages_one_author"
+  end
+
+  create_table "client_walk_editions", force: :cascade do |t|
+    t.bigint "client_walk_id", null: false
+    t.jsonb "snapshot", default: {}, null: false
+    t.datetime "shared_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["client_walk_id"], name: "index_client_walk_editions_on_client_walk_id"
+  end
+
+  create_table "client_walks", force: :cascade do |t|
+    t.bigint "map_id", null: false
+    t.jsonb "stops", default: [], null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["map_id"], name: "index_client_walks_on_map_id", unique: true
   end
 
   create_table "comment_reads", force: :cascade do |t|
@@ -899,6 +918,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_230000) do
     t.string "tags", default: [], null: false, array: true
     t.datetime "deleted_at"
     t.bigint "variant_id"
+    t.bigint "origin_id"
     t.index ["created_by_id"], name: "index_map_features_on_created_by_id"
     t.index ["deleted_at"], name: "index_map_features_on_deleted_at", where: "(deleted_at IS NOT NULL)"
     t.index ["geometry"], name: "index_map_features_on_geometry", using: :gist
@@ -1146,7 +1166,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_230000) do
     t.datetime "queued_at"
     t.datetime "retry_at"
     t.string "detail_key"
-    t.index ["map_id"], name: "index_map_terrains_on_map_id", unique: true
+    t.index ["map_id", "detail_key"], name: "index_map_terrains_on_map_id_and_detail_key", unique: true, where: "(map_id IS NOT NULL)", nulls_not_distinct: true
     t.index ["territory_id", "detail_key"], name: "index_map_terrains_on_territory_id_and_detail_key", unique: true, where: "(territory_id IS NOT NULL)", nulls_not_distinct: true
     t.check_constraint "num_nonnulls(map_id, territory_id) = 1", name: "map_terrains_one_owner"
   end
@@ -1199,6 +1219,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_230000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "created_by_id"
+    t.datetime "deleted_at"
+    t.boolean "taken_back", default: false, null: false
     t.index ["created_by_id"], name: "index_map_variants_on_created_by_id"
     t.index ["map_id"], name: "index_map_variants_on_map_id"
     t.index ["map_id"], name: "index_map_variants_one_retained", unique: true, where: "retained"
@@ -1657,6 +1679,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_230000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "cross_checked_with"
+    t.text "excerpt"
     t.index ["record_type", "record_id", "field"], name: "index_plant_field_sources_uniqueness", unique: true
     t.index ["source"], name: "index_plant_field_sources_on_source"
   end
@@ -1740,8 +1763,36 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_230000) do
     t.integer "height"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "part"
+    t.boolean "hidden", default: false, null: false
     t.index ["species_id", "file_title"], name: "index_plant_photos_on_species_id_and_file_title", unique: true
     t.index ["species_id"], name: "index_plant_photos_on_species_id"
+  end
+
+  create_table "plant_reviews", force: :cascade do |t|
+    t.bigint "species_id"
+    t.bigint "user_id"
+    t.string "latin_name", null: false
+    t.datetime "lot_at"
+    t.datetime "touched_at"
+    t.jsonb "decisions", default: {}, null: false
+    t.text "question"
+    t.bigint "asked_by_id"
+    t.datetime "asked_at"
+    t.text "answer"
+    t.bigint "answered_by_id"
+    t.datetime "answered_at"
+    t.string "outcome"
+    t.datetime "finished_at"
+    t.jsonb "before"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["answered_by_id"], name: "index_plant_reviews_on_answered_by_id"
+    t.index ["asked_by_id"], name: "index_plant_reviews_on_asked_by_id"
+    t.index ["species_id"], name: "index_plant_reviews_on_species_id"
+    t.index ["species_id"], name: "index_plant_reviews_open_per_species", unique: true, where: "(finished_at IS NULL)"
+    t.index ["user_id", "lot_at"], name: "index_plant_reviews_on_user_id_and_lot_at"
+    t.index ["user_id"], name: "index_plant_reviews_on_user_id"
   end
 
   create_table "plant_species", force: :cascade do |t|
@@ -1828,6 +1879,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_230000) do
     t.text "excerpt"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.jsonb "findings", default: [], null: false
     t.index ["species_id", "field"], name: "index_plant_value_checks_on_species_id_and_field", unique: true
   end
 
@@ -2506,6 +2558,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_230000) do
     t.boolean "chat_notify_app", default: true, null: false
     t.boolean "chat_notify_push", default: true, null: false
     t.datetime "last_active_at"
+    t.boolean "credited_in_catalogue", default: true, null: false
     t.index ["apple_uid"], name: "index_users_on_apple_uid", unique: true
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
     t.index ["google_uid"], name: "index_users_on_google_uid", unique: true
@@ -2575,6 +2628,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_230000) do
   add_foreign_key "client_messages", "map_documents", on_delete: :nullify
   add_foreign_key "client_messages", "map_photos", on_delete: :nullify
   add_foreign_key "client_messages", "users", column: "author_id"
+  add_foreign_key "client_walk_editions", "client_walks", on_delete: :cascade
+  add_foreign_key "client_walks", "maps", on_delete: :cascade
   add_foreign_key "comment_reads", "users"
   add_foreign_key "comment_subscriptions", "users"
   add_foreign_key "comments", "comments", column: "parent_id", on_delete: :nullify
@@ -2752,6 +2807,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_230000) do
   add_foreign_key "plant_palette_views", "maps", on_delete: :cascade
   add_foreign_key "plant_palette_views", "users", column: "created_by_id", on_delete: :nullify
   add_foreign_key "plant_photos", "plant_species", column: "species_id", on_delete: :cascade
+  add_foreign_key "plant_reviews", "plant_species", column: "species_id", on_delete: :nullify
+  add_foreign_key "plant_reviews", "users", column: "answered_by_id", on_delete: :nullify
+  add_foreign_key "plant_reviews", "users", column: "asked_by_id", on_delete: :nullify
+  add_foreign_key "plant_reviews", "users", on_delete: :nullify
   add_foreign_key "plant_species", "maps", column: "proposed_map_id", on_delete: :nullify
   add_foreign_key "plant_species", "plant_genera", column: "genus_id"
   add_foreign_key "plant_species", "users", column: "proposed_by_id", on_delete: :nullify

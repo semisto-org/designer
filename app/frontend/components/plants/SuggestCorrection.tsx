@@ -45,7 +45,7 @@ function currentValue(s: SpeciesSheet, field: string): unknown {
  * « Suggérer une correction »: one field, the right value and where it comes
  * from. A catalogue reviewer reads it before the sheet changes.
  */
-export function SuggestCorrection({ species, options }: { species: SpeciesSheet; options: CorrectionOptions }) {
+export function SuggestCorrection({ species, options, prominent }: { species: SpeciesSheet; options: CorrectionOptions; /** A full button, beside the page's main action. */ prominent?: boolean }) {
   const [open, setOpen] = useState(false)
   const [field, setField] = useState(options.fields[0])
   const [value, setValue] = useState('')
@@ -68,8 +68,8 @@ export function SuggestCorrection({ species, options }: { species: SpeciesSheet;
 
   return (
     <>
-      <div className="mt-3 flex flex-wrap items-center gap-2">
-        <Button variant="ghost" size="sm" onClick={() => setOpen(true)}>
+      <div className={prominent ? 'contents' : 'mt-3 flex flex-wrap items-center gap-2'}>
+        <Button variant={prominent ? 'secondary' : 'ghost'} size={prominent ? 'lg' : 'sm'} onClick={() => setOpen(true)}>
           <MessageSquareWarning className="h-4 w-4" />{t('plants.corrections.button')}
         </Button>
         {options.pending > 0 && <span className="text-sm text-loam-500">{t('plants.corrections.pending', { count: options.pending })}</span>}

@@ -12,7 +12,7 @@ type Frame = { x0: number; z0: number; zBase: number; exaggeration: number }
 type XY = { x: number; y: number }
 
 /** A ribbon or a panel: its points along the fence, the ground under each, and its band above it. */
-type Band = { points: XY[]; ground: number[]; bottom: number; top: number; material: THREE.Material }
+type Band = { points: XY[]; ground: number[]; bottom: number; top: number; color: string; material: THREE.Material }
 type Box = { x: number; y: number; ground: number; width: number; height: number; color: THREE.Color }
 
 /** A fence line drawn far longer than any garden's is cut short, so a slip of the pen never freezes the view. */
@@ -24,7 +24,8 @@ export class FenceLayer {
   private bands: Band[] = []
   private boxes: Box[] = []
   private boxMesh: THREE.InstancedMesh | null = null
-  private bandMeshes: THREE.Mesh[] = []
+  /** One mesh for all that is opaque, each band in its colour, and one per see-through panel: with the bands it holds, one after the other. */
+  private bandMeshes: { mesh: THREE.Mesh; bands: Band[] }[] = []
   private materials = new Map<string, THREE.Material>()
 
   /** `groundAt`: the real altitude of the ground at a grid point (metres). */
@@ -39,11 +40,11 @@ export class FenceLayer {
       for (const strand of style.strands) {
         const middle = run.height * strand.at
         this.bands.push({
-          points: along, ground, material: this.material(strand.color, 1),
+          points: along, ground, color: strand.color, material: this.material('#ffffff', 1),
           bottom: Math.max(0.02, middle - strand.thickness / 2), top: Math.max(0.02 + strand.thickness, middle + strand.thickness / 2),
         })
       }
-      if (style.panel) this.bands.push({ points: along, ground, bottom: 0.03, top: run.height, material: this.material(style.panel.color, style.panel.opacity) })
+      if (style.panel) this.bands.push({ points: along, ground, bottom: 0.03, top: run.height, color: '#ffffff', material: this.material(style.panel.color, style.panel.opacity) })
       const postColor = new THREE.Color(style.postColor)
       for (const p of spotsAlong(run.points, style.postSpacing)) {
         if (posts++ >= MAX_POSTS) break
@@ -67,18 +68,27 @@ export class FenceLayer {
       this.boxes.forEach((box, i) => this.boxMesh!.setColorAt(i, box.color))
       this.group.add(this.boxMesh)
     }
-    for (const band of this.bands) {
-      const geometry = new THREE.BufferGeometry()
-      geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(band.points.length * 2 * 3), 3))
+    for (const material of this.materials.values()) {
+      const bands = this.bands.filter((band) => band.material === material)
       const index: number[] = []
-      for (let i = 0; i + 1 < band.points.length; i++) {
-        const a = i * 2
-        index.push(a, a + 1, a + 2, a + 1, a + 3, a + 2)
+      const paint: number[] = []
+      let first = 0
+      for (const { points, color } of bands) {
+        const { r, g, b } = new THREE.Color(color)
+        for (let i = 0; i < points.length * 2; i++) paint.push(r, g, b)
+        for (let i = 0; i + 1 < points.length; i++) {
+          const a = first + i * 2
+          index.push(a, a + 1, a + 2, a + 1, a + 3, a + 2)
+        }
+        first += points.length * 2
       }
+      const geometry = new THREE.BufferGeometry()
+      geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(first * 3), 3))
+      geometry.setAttribute('color', new THREE.Float32BufferAttribute(paint, 3))
       geometry.setIndex(index)
-      const mesh = new THREE.Mesh(geometry, band.material)
+      const mesh = new THREE.Mesh(geometry, material)
       mesh.frustumCulled = false
-      this.bandMeshes.push(mesh)
+      this.bandMeshes.push({ mesh, bands })
       this.group.add(mesh)
     }
   }
@@ -97,7 +107,7 @@ export class FenceLayer {
     let material = this.materials.get(key)
     if (!material) {
       material = new THREE.MeshStandardMaterial({
-        color, roughness: 0.9, metalness: 0, side: THREE.DoubleSide,
+        color, vertexColors: true, roughness: 0.9, metalness: 0, side: THREE.DoubleSide,
         transparent: opacity < 1, opacity, depthWrite: opacity >= 1,
       })
       this.materials.set(key, material)
@@ -117,24 +127,26 @@ export class FenceLayer {
       })
       this.boxMesh.instanceMatrix.needsUpdate = true
     }
-    this.bands.forEach((band, k) => {
-      const geometry = this.bandMeshes[k].geometry
+    for (const { mesh: { geometry }, bands } of this.bandMeshes) {
       const position = geometry.getAttribute('position') as THREE.BufferAttribute
-      band.points.forEach((p, i) => {
-        const y = level(band.ground[i])
-        position.setXYZ(i * 2, p.x - x0, y + band.bottom, p.y - z0)
-        position.setXYZ(i * 2 + 1, p.x - x0, y + band.top, p.y - z0)
+      let at = 0
+      for (const { points, ground, bottom, top } of bands) points.forEach((p, i) => {
+        const y = level(ground[i])
+        position.setXYZ(at++, p.x - x0, y + bottom, p.y - z0)
+        position.setXYZ(at++, p.x - x0, y + top, p.y - z0)
       })
       position.needsUpdate = true
       geometry.computeVertexNormals()
-    })
+      // What the sun's box is measured on follows the relief.
+      geometry.boundingBox = null
+    }
   }
 
   dispose() {
     this.boxMesh?.geometry.dispose()
     ;(this.boxMesh?.material as THREE.Material | undefined)?.dispose()
     this.boxMesh?.dispose()
-    for (const mesh of this.bandMeshes) mesh.geometry.dispose()
+    for (const { mesh } of this.bandMeshes) mesh.geometry.dispose()
     for (const material of this.materials.values()) material.dispose()
     this.group.clear()
   }

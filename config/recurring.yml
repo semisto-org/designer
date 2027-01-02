@@ -87,6 +87,10 @@ production:
   map_feature_trash_purge:
     command: "MapFeature.purge_trash"
     schedule: every day at 4am
+  # Ideas thrown away in the 3D view more than 30 days ago: their elements went with the trash above.
+  map_variant_thrown_purge:
+    command: "MapVariant.purge_thrown"
+    schedule: every day at 4:05am
   # Browser sessions not used for a year, with their IP address (privacy policy).
   sessions_idle_purge:
     command: "Session.purge_idle!"

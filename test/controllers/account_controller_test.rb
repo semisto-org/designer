@@ -86,4 +86,13 @@ class AccountControllerTest < ActionDispatch::IntegrationTest
     assert_includes to_semisto.subject, "bob@example.org"
     assert_equal [ @user.email_address ], to_user.to
   end
+
+  test "staying discreet on the plants of the catalogue" do
+    sign_in_as users(:bob)
+    patch account_path, params: { user: { credited_in_catalogue: false } }
+    assert_redirected_to account_path
+    assert_not users(:bob).reload.credited_in_catalogue
+    get account_path, headers: inertia_headers
+    assert_equal false, response.parsed_body.dig("props", "account", "creditedInCatalogue")
+  end
 end

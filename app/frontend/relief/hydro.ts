@@ -3,10 +3,10 @@
 // The hydrology of the relief, with no dependency (neither three.js nor the
 // DOM) so it can be exercised alone:
 //
-// - `analyzeDrainage`: the flow axes. A priority-flood (Barnes, Lehman &
-//   Mulla 2014) fills the depressions from the borders, and each cell drains
-//   to the cell that reached it. It gives the area drained by each cell (where
-//   water gathers) and the depth of the depressions (where it ponds).
+// - `analyzeDrainage`: the flow axes. Each cell drains down its steepest
+//   slope, and out of the depressions along a priority-flood (flow.ts, as
+//   Relief::FlowGrid on the server). It gives the area drained by each cell
+//   (where water gathers) and the depth of the depressions (where it ponds).
 // - `RainSimulation`: rain running off the relief with the "virtual pipes"
 //   model (O'Brien & Hodgins 1995, Mei et al. 2007): a water depth per cell,
 //   flows to the four neighbours pushed by the difference of water level,
@@ -16,6 +16,8 @@
 //   are coarser than a trench, whose real volume they cannot hold.
 //   A porous structure across the flow (a check dam, a fascine) is a weir:
 //   above its crest water passes freely, below it only seeps through.
+
+import { flowOf, gathered } from './flow.ts'
 
 const GRAVITY = 9.81
 
@@ -101,132 +103,37 @@ export function downsample(heights: ArrayLike<number>, cols: number, rows: numbe
   return { heights: out, cols: outCols, rows: outRows }
 }
 
-/**
- * A minimal binary heap of cell indices keyed by Float64: the priority-flood
- * pops every cell of the grid, a sorted array would be quadratic.
- */
-export class MinHeap {
-  keys: Float64Array
-  items: Int32Array
-  size = 0
-
-  constructor(capacity: number) {
-    this.keys = new Float64Array(capacity)
-    this.items = new Int32Array(capacity)
-  }
-
-  push(item: number, key: number) {
-    let i = this.size++
-    while (i > 0) {
-      const parent = (i - 1) >> 1
-      if (this.keys[parent] <= key) break
-      this.keys[i] = this.keys[parent]
-      this.items[i] = this.items[parent]
-      i = parent
-    }
-    this.keys[i] = key
-    this.items[i] = item
-  }
-
-  pop(): number {
-    const top = this.items[0]
-    const last = --this.size
-    if (last > 0) {
-      const key = this.keys[last]
-      const item = this.items[last]
-      let i = 0
-      for (;;) {
-        let child = 2 * i + 1
-        if (child >= last) break
-        if (child + 1 < last && this.keys[child + 1] < this.keys[child]) child++
-        if (this.keys[child] >= key) break
-        this.keys[i] = this.keys[child]
-        this.items[i] = this.items[child]
-        i = child
-      }
-      this.keys[i] = key
-      this.items[i] = item
-    }
-    return top
-  }
-}
-
 const FOUR: ReadonlyArray<readonly [number, number]> = [[1, 0], [-1, 0], [0, 1], [0, -1]]
-const EIGHT: ReadonlyArray<readonly [number, number]> = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]
 
 export type Drainage = {
   /** m² drained by each cell (single flow direction). */
   accumulation: Float32Array
   /** Depth of the depression each cell sits in (m), 0 outside. */
   depression: Float32Array
-  /** Downstream cell, -1 on the borders. */
+  /** Downstream cell, -1 where the water leaves the relief. */
   receiver: Int32Array
   /** Cells from downstream to upstream: each receiver before its donors. */
   order: Int32Array
+  /** Cells by rising `filled` level: from downstream to upstream for a flow shared between several neighbours. */
+  rising: Int32Array
   /** The relief with its depressions filled. */
   filled: Float64Array
 }
 
 /**
- * Flow axes and depressions. The flood starts from the borders (water leaves
- * the grid there) and always advances through the lowest cell reached; each
- * discovered cell drains to the cell that discovered it, and its filled level
- * never goes below its downstream's (+ an epsilon that keeps a slope on
- * flats). The heap pops from downstream to upstream: walking it backwards
- * accumulates the drained areas in a single pass.
+ * Flow axes and depressions: where each cell drains (flow.ts, the server's
+ * definition), the area that passes through it, and how deep water stands
+ * where the relief closes on itself.
  */
 export function analyzeDrainage(heights: ArrayLike<number>, cols: number, rows: number, cellSize = 1): Drainage {
-  const n = cols * rows
-  const filled = new Float64Array(n)
-  const receiver = new Int32Array(n).fill(-1)
-  const seen = new Uint8Array(n)
-  const order = new Int32Array(n)
-  const heap = new MinHeap(n)
-  const epsilon = 1e-5
-
-  const seed = (i: number) => {
-    if (seen[i]) return
-    seen[i] = 1
-    filled[i] = heights[i]
-    heap.push(i, heights[i])
-  }
-  for (let c = 0; c < cols; c++) { seed(c); seed((rows - 1) * cols + c) }
-  for (let r = 1; r < rows - 1; r++) { seed(r * cols); seed(r * cols + cols - 1) }
-
-  let count = 0
-  while (heap.size) {
-    const i = heap.pop()
-    order[count++] = i
-    const c = i % cols
-    const r = (i - c) / cols
-    for (const [dc, dr] of EIGHT) {
-      const cc = c + dc
-      const rr = r + dr
-      if (cc < 0 || rr < 0 || cc >= cols || rr >= rows) continue
-      const j = rr * cols + cc
-      if (seen[j]) continue
-      seen[j] = 1
-      receiver[j] = i
-      filled[j] = Math.max(heights[j], filled[i] + epsilon)
-      heap.push(j, filled[j])
-    }
-  }
-
-  const cellArea = cellSize * cellSize
-  const accumulation = new Float32Array(n).fill(cellArea)
-  for (let k = n - 1; k >= 0; k--) {
-    const i = order[k]
-    const to = receiver[i]
-    if (to >= 0) accumulation[to] += accumulation[i]
-  }
-
-  const depression = new Float32Array(n)
-  for (let i = 0; i < n; i++) {
+  const { receiver, order, rising, filled } = flowOf(heights, cols, rows)
+  const accumulation = gathered({ receiver, order }, cellSize * cellSize)
+  const depression = new Float32Array(cols * rows)
+  for (let i = 0; i < depression.length; i++) {
     const depth = filled[i] - heights[i]
     depression[i] = depth > 0.01 ? depth : 0
   }
-
-  return { accumulation, depression, receiver, order, filled }
+  return { accumulation, depression, receiver, order, rising, filled }
 }
 
 /**

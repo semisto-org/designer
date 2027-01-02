@@ -96,6 +96,12 @@ nl:
           use: "Twee of drie keuzes die elkaar uitsluiten, de gekozen opgetild als een papiertje: factureerbaar of niet."
           "yes": Factureerbaar
           "no": Niet factureerbaar
+        months:
+          title: "Maanden en toetsen"
+          use: "Een jaar in twaalf vakjes: de bloei in pruim, de oogst in mango, de vorige waarde als omtrek. De toetsen verschijnen alleen waar er een toetsenbord is."
+          flower: "Bloei"
+          harvest: "Oogst"
+          choose: "De maanden kiezen"
         switch:
           title: "Schakelaar en vouw"
           use: "Iets meteen tonen of verbergen. De vouw bewaart wat de meesten niet eerst nodig hebben."

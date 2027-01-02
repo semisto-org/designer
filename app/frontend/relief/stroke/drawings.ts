@@ -16,7 +16,7 @@ import type { Spot3 } from './sight.ts'
 import { bankOf, WORKS, type WaterShape } from './waterStroke.ts'
 import { FLAT_PCT, type Climb } from './climb.ts'
 import { PATHS, type PathShape } from './pathStroke.ts'
-import { SHELTER, type ShelterShape } from './shelterStroke.ts'
+import type { BuildingShape } from './shelterStroke.ts'
 
 /** A hair above the ground, so that a line drawn on a slope reads as lying on it. */
 const LIFT = 0.05
@@ -87,7 +87,7 @@ export class Drawings {
     let rings = this.lifted.get(catchment)
     if (!rings) this.lifted.set(catchment, (rings = catchment.rings.map((ring) => this.up(ring))))
     paper.area(rings, { color: WASH, alpha: 0.3 * alpha, rim: 14, edge: { color: WATER_LIGHT, width: 1.4, alpha: 0.85 * alpha } }, true)
-    paper.behind(this.standing())
+    paper.behind(this.standing(), rings)
   }
 
   /** The level line the swale can follow, in dashed pencil. */
@@ -142,34 +142,44 @@ export class Drawings {
     paper.line(this.up(corners), { color: PAPER, width: 1.8, dash: [7, 7], alpha: 0.9, edge: 1.6, edgeColor: PENCIL, square: true }, true)
   }
 
+  /** Where something was, or could be: its line in dashes, a ring for a single point. */
+  trace(paper: Paper, line: readonly Spot[], alpha = 1) {
+    if (!line.length || alpha <= 0) return
+    const style = { color: PAPER, width: 2, dash: [7, 7], alpha: 0.95 * alpha, edge: 1.8, edgeColor: PENCIL }
+    if (line.length > 1) paper.line(this.up(line), style)
+    else paper.line(this.up(ringAround(line[0], 0.8)), style, true)
+  }
+
   /** A building in pencil, its ground, and what it shades on a winter noon; its sides are said while it is drawn (`words`). Gives all its corners. */
-  shelter(paper: Paper, shape: ShelterShape, words: Words | null, alpha = 1): Spot3[] {
+  shelter(paper: Paper, shape: BuildingShape, words: Words | null, alpha = 1): Spot3[] {
     let lifted = this.lifted.get(shape)
     if (!lifted) this.lifted.set(shape, (lifted = [this.up(shape.shadow)]))
     const [shadow] = lifted
     if (shadow.length > 2) {
       paper.area([shadow], { color: SHADE, alpha: 0.34 * alpha, edge: { color: SHADE_LIGHT, width: 1.5, dash: [8, 6], alpha: 0.95 * alpha }, square: true })
-      paper.behind(this.standing())
+      paper.behind(this.standing(), [shadow])
     }
     const rise = this.land.eye()?.rise ?? 1
     const floor = shape.points.map((p) => ({ ...p, z: shape.floor + LIFT }))
-    const roof = floor.map((p) => ({ ...p, z: p.z + SHELTER.height_m / rise }))
+    const roof = floor.map((p) => ({ ...p, z: p.z + shape.height / rise }))
     const pencil = { color: PENCIL, width: 2, alpha }
     paper.area([floor], { color: EARTH, alpha: 0.7 * alpha, edge: { ...pencil, edge: 2 }, square: true })
     floor.forEach((p, i) => {
-      const next = (i + 1) % 4
+      const next = (i + 1) % floor.length
       paper.area([[p, floor[next], roof[next], roof[i]]], { color: PAPER, alpha: 0.3 * alpha, square: true })
       paper.line([p, roof[i]], pencil)
     })
     paper.area([roof], { color: PAPER, alpha: 0.5 * alpha, edge: { ...pencil, width: 2.4, edge: 2 }, square: true })
     const corners = [...shadow, ...floor, ...roof]
     if (!words) return corners
-    const middle = { ...shape.rectangle.middle, z: shape.floor }
+    const middle = { x: floor.reduce((sum, p) => sum + p.x, 0) / floor.length, y: floor.reduce((sum, p) => sum + p.y, 0) / floor.length, z: shape.floor }
     // The two sides nearest the eye.
-    for (const pair of [[0, 2], [1, 3]]) {
-      const [a, b] = pair.map((i) => ({ from: floor[i], to: floor[(i + 1) % 4], metres: i % 2 ? shape.rectangle.width : shape.rectangle.length }))
-      const near = paper.lower(a.from, a.to) >= paper.lower(b.from, b.to) ? a : b
-      paper.beside(side(near.metres), { x: (near.from.x + near.to.x) / 2, y: (near.from.y + near.to.y) / 2, z: near.from.z }, middle, PENCIL)
+    if (floor.length === 4) {
+      const sides = floor.map((from, i) => { const to = floor[(i + 1) % 4]; return { from, to, metres: Math.hypot(to.x - from.x, to.y - from.y) } })
+      for (const [a, b] of [[sides[0], sides[2]], [sides[1], sides[3]]]) {
+        const near = paper.lower(a.from, a.to) >= paper.lower(b.from, b.to) ? a : b
+        paper.beside(side(near.metres), { x: (near.from.x + near.to.x) / 2, y: (near.from.y + near.to.y) / 2, z: near.from.z }, middle, PENCIL)
+      }
     }
     if (shadow.length > 2) paper.tag(words.noon, middle, shadow, SHADE)
     return corners
@@ -211,7 +221,7 @@ export class Drawings {
     paper.area(halos.map((h) => h.december), { color: SHADE, alpha: (one ? 0.34 : 0.26) * alpha, ...(one ? { edge: { color: SHADE_LIGHT, width: 1.5, dash: [8, 6], alpha: 0.95 * alpha } } : {}) })
     paper.area(halos.map((h) => h.june), { color: LEAF, alpha: 0.4 * alpha, ...(one ? { edge: { color: LEAF_LIGHT, width: 1.5, alpha: 0.95 * alpha } } : {}) })
     const feet = this.up(spots)
-    paper.behind([...this.standing(), ...feet.flatMap((foot) => standingOf(plant, foot, year))])
+    paper.behind([...this.standing(), ...feet.flatMap((foot) => standingOf(plant, foot, year))], halos.flatMap((h) => [h.december, h.june]))
     for (const h of halos) if (h.grown) paper.line(h.grown, { color: PAPER, width: 1.6, dash: [6, 6], alpha: 0.9 * alpha }, true)
     halos.forEach((h, i) => paper.ring(h.crown, { color: FITS[level(i)], width: 2.6, alpha, edge: 2 }))
     if (!one || !words) return

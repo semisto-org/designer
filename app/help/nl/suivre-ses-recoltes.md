@@ -9,7 +9,9 @@ Een boomgaard beoordeel je over jaren, niet over één seizoen. Het oogstboekje 
 
 ## Wat je kunt noteren
 
-Voor elke fruitboom, fruitstruik of klimplant met vruchten, twee soorten regels:
+Een oogst noteer je op bomen, struiken en klimplanten waarvan de vrucht of het zaad volgens de catalogus eetbaar is. Bij een els of een liguster kan dat niet. Ontbreekt er een fruitboom, dan is zijn fiche wellicht onvolledig: open ze in de catalogus en tik op **Een correctie voorstellen**.
+
+Voor elke plant zijn er twee soorten regels:
 
 - **Vruchten aan de boom**: wat je ziet als je voorbijloopt, voor de pluk. **Geen vruchten**, **Een paar vruchten**, **Goed beladen** of **Zwaar beladen**. Dat is nuttig zodra de vruchten zwellen, en het is de enige manier om te zeggen dat een boom niets gegeven heeft.
 - **Geen vruchten**: je komt plukken en de boom heeft niets. Eén gebaar: in de mobiele app wordt de regel meteen genoteerd en ga je door naar de volgende boom. Het seizoen telt dan als een seizoen zonder vruchten.

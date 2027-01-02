@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { buildingLayer, drawnBuildings, mergeBuildings, taggedHeight, type BuildingData } from '../../../app/frontend/relief/buildings.ts'
+import { buildingLayer, drawnBuildings, mergeBuildings, postsOf, sunlitSurface, taggedHeight, type BuildingData } from '../../../app/frontend/relief/buildings.ts'
 import { fromMercator, type GridMeta } from '../../../app/frontend/relief/grid.ts'
 
 // A 20 × 20 grid of 1 m cells (at the equator a Mercator metre is a metre).
@@ -130,4 +130,42 @@ test('a greenhouse keeps its covering, to be drawn see-through', () => {
   assert.equal(plain.glazing, 'polycarbonate', 'its default covering')
   const [shed] = drawnBuildings([{ geometry: { type: 'Polygon', coordinates: [ring] }, properties: { id: 11, kind: 'shed' } }])
   assert.equal(shed.glazing, undefined)
+})
+
+test('a shelter is a roof on posts, on the ground levelled for it', () => {
+  const closed = [lngLat(4, 4), lngLat(12, 4), lngLat(12, 9), lngLat(4, 9), lngLat(4, 4)]
+  const [data] = drawnBuildings([{ geometry: { type: 'Polygon', coordinates: [closed] }, properties: { id: 9, kind: 'shelter', traced_in: '3d' } }])
+  assert.equal(data.height, 2.5)
+  assert.deepEqual([data.roof?.shape, data.open, data.unseen], ['gable', true, true])
+  assert.equal(data.roof?.eaves, 2)
+  // The roof of its card wins, and a shed keeps its walls.
+  assert.equal(drawnBuildings([{ geometry: { type: 'Polygon', coordinates: [closed] }, properties: { id: 9, kind: 'shelter', roof: 'flat' } }])[0].roof?.shape, 'flat')
+  assert.equal(drawnBuildings([{ geometry: { type: 'Polygon', coordinates: [closed] }, properties: { id: 9, kind: 'shed' } }])[0].open, undefined)
+  const posts = postsOf([{ x: 0, y: 0, top: 2 }, { x: 8, y: 0, top: 2 }, { x: 8, y: 3, top: 3 }, { x: 0, y: 3, top: 3 }])
+  assert.equal(posts.length, 6, 'one at each corner, one in the middle of each long side')
+  assert.ok(posts.some((p) => p.x === 4 && p.y === 0))
+})
+
+test('the sun goes through the glass of a greenhouse, drawn or already in the surface model, and not through a house', () => {
+  const relief = new Float32Array(400).fill(50)
+  const [inside, beside, far] = [7 * 20 + 8, 7 * 20 + 12, 7 * 20 + 16]
+  const house = { ...building({ kind: 'building', height: 3 }), drawn: true }
+  const greenhouse = { ...building({ kind: 'greenhouse', height: 2.6 }), drawn: true, glazing: 'glass' as const }
+  const layerOf = (one: BuildingData, surface: Float32Array) => buildingLayer(meta, [one], { original: relief, ground: relief, surface })
+
+  const lawn = new Float32Array(400).fill(50.1)
+  assert.ok(Math.abs(layerOf(greenhouse, lawn).roofs[inside] - 52.6) < 1e-3, 'it still has a roof')
+  assert.equal(sunlitSurface(lawn, relief, layerOf(greenhouse, lawn))[inside], lawn[inside])
+  assert.ok(sunlitSurface(lawn, relief, layerOf(house, lawn))[inside] > 52.9)
+
+  // Seen from the plane, its walls blurred over the cell beside them; a tree stands further on.
+  const seen = Float32Array.from(lawn)
+  for (let r = 5; r <= 9; r++) for (let c = 5; c <= 11; c++) seen[r * 20 + c] = 52.5
+  seen[beside] = 51.3
+  seen[far] = 58
+  const lit = sunlitSurface(seen, relief, layerOf(greenhouse, seen))
+  assert.deepEqual([lit[inside], lit[beside], lit[far]], [50, 50, 58])
+  // A crown above the glass still shades it.
+  seen[inside] = 57
+  assert.equal(sunlitSurface(seen, relief, layerOf(greenhouse, seen))[inside], 57)
 })

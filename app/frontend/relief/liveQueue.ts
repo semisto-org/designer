@@ -17,6 +17,11 @@ export class LiveQueue<F extends Known> {
     for (const id of ids) this.waiting.set(id, null)
   }
 
+  /** These came back since: news of their going away is old. */
+  back(ids: readonly number[]) {
+    for (const id of ids) if (this.waiting.get(id) === null) this.waiting.delete(id)
+  }
+
   /** What is still news beside `current`: an element saved here meanwhile may already be newer. */
   take(current: readonly F[]): { changed: F[]; gone: number[] } {
     const byId = new Map(current.map((f) => [f.properties.id, f]))

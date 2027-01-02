@@ -1,0 +1,39 @@
+fr:
+  # What an AI proposes on the 3D relief, decided there one by one.
+  relief_proposals:
+    # Whose AI: one's own, a colleague's, or nobody can tell.
+    slip:
+      mine:
+        one: "%{count} proposition de ton IA"
+        other: "%{count} propositions de ton IA"
+      theirs:
+        one: "%{name} et son IA : %{count} proposition"
+        other: "%{name} et son IA : %{count} propositions"
+      any:
+        one: "%{count} proposition d'une IA"
+        other: "%{count} propositions d'une IA"
+    tag: "%{name} ?"
+    open:
+      mine: "Proposition de ton IA : %{name}. La regarder."
+      theirs: "%{who} et son IA proposent : %{name}. Regarder."
+      any: "Proposition d'une IA : %{name}. La regarder."
+    card:
+      mark:
+        mine: "Ton IA propose"
+        theirs: "%{name} et son IA proposent"
+        any: "Une IA propose"
+      close: "Laisser pour plus tard"
+      no_reason:
+        mine: "Ton IA n'a pas dit pourquoi."
+        any: "Sans dire pourquoi."
+      grown: "Au crayon, sa taille dans %{years} ans : %{height} m de haut."
+      adjust_mouse: "Pas tout à fait là ? Prends et glisse, puis accepte."
+      adjust_touch: "Pas tout à fait là ? Fais glisser, puis accepte."
+      accept: "Accepter"
+      refuse: "Refuser"
+    steps:
+      accepted: "la proposition « %{name} » acceptée"
+      refused: "la proposition « %{name} » refusée"
+    said:
+      accepted: "« %{name} » entre dans ton plan. Va voir si l'endroit lui va."
+      refused: "« %{name} » n'entre pas dans ton plan."

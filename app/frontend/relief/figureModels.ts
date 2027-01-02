@@ -168,7 +168,24 @@ export class FigureLayer {
     return typeof id === 'number' ? id : null
   }
 
+  /** Some of them follow the hand (relief/repair): `place` says where each goes. */
+  carry(ids: ReadonlySet<number>, place: (id: number, p: { x: number; y: number }) => { x: number; y: number }, groundAt: (x: number, y: number) => number) {
+    this.rest ??= this.spots.map(({ x, y }) => ({ x, y }))
+    let any = false
+    this.spots.forEach((spot, i) => {
+      if (spot.featureId == null || !ids.has(spot.featureId)) return
+      const to = place(spot.featureId, this.rest![i])
+      this.spots[i] = { ...spot, x: to.x, y: to.y }
+      this.ground[i] = groundAt(to.x, to.y)
+      any = true
+    })
+    if (any && this.frame) this.place(this.frame)
+  }
+  private rest: { x: number; y: number }[] | null = null
+  private frame: Frame | null = null
+
   place(frame: Frame) {
+    this.frame = frame
     const { x0, z0, zBase, exaggeration } = frame
     this.sprites.forEach((sprite, i) => {
       const spot = this.spots[i]

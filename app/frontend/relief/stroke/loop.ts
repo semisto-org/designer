@@ -15,18 +15,24 @@ function crossing(a: Spot, b: Spot, c: Spot, d: Spot): Spot | null {
 }
 
 /** The largest loop of a hand's way, closed: its loose ends and its small knots left out. */
-export function closedLoop(way: readonly Spot[]): Spot[] {
+export const closedLoop = (way: readonly Spot[]): Spot[] => loopOf(way).ring
+
+/** The same, with the largest of the loops it leaves out (m²): a figure of eight has two of a size. */
+export function loopOf(way: readonly Spot[]): { ring: Spot[]; leftM2: number } {
+  let leftM2 = 0
   let ring = way.length > 2 && Math.hypot(way[0].x - way[way.length - 1].x, way[0].y - way[way.length - 1].y) < 1e-6 ? way.slice(0, -1) : [...way]
   // Each pass undoes one crossing; a scribble has a few at most.
   for (let pass = 0; pass < 12; pass++) {
     const cut = firstCrossing(ring)
-    if (!cut) return ring
+    if (!cut) return { ring, leftM2 }
     const { i, j, at } = cut
     const inner = [at, ...ring.slice(i + 1, j + 1)]
     const outer = [...ring.slice(0, i + 1), at, ...ring.slice(j + 1)]
-    ring = areaOf(inner) >= areaOf(outer) ? inner : outer
+    const [within, around] = [areaOf(inner), areaOf(outer)]
+    leftM2 = Math.max(leftM2, Math.min(within, around))
+    ring = within >= around ? inner : outer
   }
-  return ring
+  return { ring, leftM2 }
 }
 
 function firstCrossing(ring: readonly Spot[]): { i: number; j: number; at: Spot } | null {

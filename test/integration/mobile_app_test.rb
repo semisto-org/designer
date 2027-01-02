@@ -243,6 +243,23 @@ class MobileAppTest < ActionDispatch::IntegrationTest
     assert_equal 2, IdempotentRequest.count
   end
 
+  test "no key a client sends can stand in for the tasks kept aside with an element" do
+    headers = bearer(app_token(users(:michael)))
+    swale = { layer: "water", kind: "swale", geometry: { type: "LineString", coordinates: [ [ 4.95, 50.32 ], [ 4.951, 50.32 ] ] } }
+    post "/maps/#{@map.id}/features", params: { feature: swale }, headers:, as: :json
+    id = response.parsed_body["id"]
+    task = Task.where(key: "rain_check").about([ id ]).sole
+    note = { layer: "notes", kind: "note", geometry: { type: "Point", coordinates: [ 4.95, 50.32 ] } }
+    [ "tied_tasks:#{id}", " tied_tasks:#{id}" ].each do |key|
+      post "/maps/#{@map.id}/features", params: { feature: note }, headers: headers.merge("Idempotency-Key" => key), as: :json
+    end
+    delete "/maps/#{@map.id}/features/#{id}", headers:, as: :json
+    assert_not Task.exists?(task.id)
+    post "/maps/#{@map.id}/features/#{id}/restore", headers:, as: :json
+    assert_response :success
+    assert Task.exists?(task.id)
+  end
+
   test "properties_patch changes only the properties it names" do
     feature = @map.features.create!(layer: "plants", kind: "plant", properties: { "note_from_web" => "garder" },
       geometry: { "type" => "Point", "coordinates" => [ 4.95, 50.32 ] })

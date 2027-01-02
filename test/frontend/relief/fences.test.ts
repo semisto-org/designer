@@ -1,6 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { FENCE_STYLES, fenceRuns, fenceType, spotsAlong } from '../../../app/frontend/relief/fences.ts'
+import * as THREE from 'three'
+import { FENCE_STYLES, fenceRuns, fenceType, spotsAlong, type FenceRun } from '../../../app/frontend/relief/fences.ts'
+import { FenceLayer } from '../../../app/frontend/relief/fenceModels.ts'
 import { toLngLat, toMercator, type GridMeta } from '../../../app/frontend/relief/grid.ts'
 
 function metaAround(lng: number, lat: number, cols: number, rows: number, cell = 1): GridMeta {
@@ -68,4 +70,19 @@ test('a dead hedge stands as a mass of branches as wide as it is drawn, not as a
   assert.ok(runs.every((run) => run.type === 'dead_hedge' && run.height <= 1.4))
   const ys = runs.map((run) => run.points[0].y)
   assert.ok(Math.max(...ys) - Math.min(...ys) > 0.4 && Math.max(...ys) - Math.min(...ys) <= 1.01)
+})
+
+test('a whole garden of fences is three meshes: its boxes, its wires and rails, its see-through panels', () => {
+  const corner = (x: number): FenceRun['points'] => [{ x, y: 0 }, { x, y: 20 }, { x: x + 20, y: 20 }]
+  const types = Object.keys(FENCE_STYLES) as FenceRun['type'][]
+  const layer = new FenceLayer(types.map((type, i) => ({ type, height: 1.4, points: corner(i * 30) })), (x) => x / 10)
+  layer.place({ x0: 0, z0: 0, zBase: 0, exaggeration: 1 })
+  const opaque = layer.group.children.filter((mesh) => !((mesh as THREE.Mesh).material as THREE.Material).transparent)
+  assert.equal(opaque.length, 2)
+  const band = opaque.find((mesh) => !(mesh as THREE.InstancedMesh).isInstancedMesh) as THREE.Mesh
+  // Each keeps its own colour.
+  const color = band.geometry.getAttribute('color')
+  const shown = new Set(Array.from({ length: color.count }, (_, i) => new THREE.Color().fromBufferAttribute(color, i).getHexString()))
+  assert.deepEqual([...shown].sort(), [...new Set(types.flatMap((type) => FENCE_STYLES[type].strands.map((strand) => new THREE.Color(strand.color).getHexString())))].sort())
+  layer.dispose()
 })

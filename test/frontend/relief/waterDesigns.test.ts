@@ -90,3 +90,15 @@ test('a design carries the capacity of its card; what holds water all year start
   // The ellipsoid's metres, near the equator: within 1 %.
   wanted.forEach((volume, k) => assert.ok(Math.abs(given[k].capacity! - volume) < volume * 0.01, `${k + 1}: ${given[k].capacity} for ${volume}`))
 })
+
+test('a shelter drawn on the 3D view levels its floor, one drawn on the map leaves the ground alone', () => {
+  const ring = [at(4, 4), at(10, 4), at(10, 8), at(4, 8), at(4, 4)]
+  const { designs } = waterDesigns(meta, [
+    feature({ id: 1, kind: 'shelter', traced_in: '3d' }, { type: 'Polygon', coordinates: [ring] }),
+    feature({ id: 2, kind: 'shelter' }, { type: 'Polygon', coordinates: [ring] }),
+  ])
+  assert.deepEqual(designs.map((d) => [d.id, d.type]), [[1, 'grade']])
+  const heights = Float32Array.from({ length: 400 }, (_, i) => 100 - Math.floor(i / 20) * 0.2)
+  const flat = applyDesigns(heights, 20, 20, 1, designs).heights
+  assert.ok(Math.abs(flat[5 * 20 + 6] - flat[7 * 20 + 8]) < 1e-3)
+})

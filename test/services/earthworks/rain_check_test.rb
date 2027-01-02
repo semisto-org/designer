@@ -50,6 +50,27 @@ class Earthworks::RainCheckTest < ActionDispatch::IntegrationTest
     assert_equal "3d", body.dig("properties", "traced_in")
   end
 
+  # The map, the classic 3D hand and the phone take a drawing back this way.
+  test "a swale taken back through the features API takes its untouched task with it, and brings it back" do
+    sign_in_as users(:michael)
+    draw = -> do
+      post map_features_path(@map), params: { feature: { layer: "water", kind: "swale", geometry: LINE } }, as: :json
+      [ response.parsed_body["id"], Task.find(response.parsed_body.dig("rainCheck", "taskId")) ]
+    end
+    swale, task = draw.call
+    delete map_feature_path(@map, swale), as: :json
+    assert_response :no_content
+    assert_not Task.exists?(task.id)
+    post restore_map_feature_path(@map, swale), as: :json
+    assert_response :success
+    assert_equal task.attributes, Task.find(task.id).attributes
+
+    swale, task = draw.call
+    task.update!(completed: true)
+    delete map_feature_path(@map, swale), as: :json
+    assert Task.exists?(task.id), "what someone did stays"
+  end
+
   test "a building drawn through the API gets no task" do
     sign_in_as users(:michael)
     assert_no_difference -> { Task.count } do

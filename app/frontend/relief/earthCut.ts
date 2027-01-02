@@ -70,6 +70,8 @@ uniform float uReach;
 varying vec2 vAt;
 void main() {
   float away = length(max(abs(vAt) - uHalf, 0.0)) / uReach;
+  // Under the block itself nobody sees it; close to a wide one, some drew it over the ground.
+  if (away <= 0.0) discard;
   float shade = pow(max(0.0, 1.0 - away), 3.0) * 0.42;
   gl_FragColor = vec4(vec3(0.13, 0.10, 0.09), shade);
   #include <colorspace_fragment>

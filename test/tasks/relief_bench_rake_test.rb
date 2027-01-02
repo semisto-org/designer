@@ -1,6 +1,8 @@
 require "test_helper"
 
 class ReliefBenchRakeTest < ActiveSupport::TestCase
+  MAPS = %w[nowhere bare valley garden].freeze
+
   setup do
     Rails.application.load_tasks unless Rake::Task.task_defined?("relief:bench")
     # A narrow margin around the land: the relief is computed, cell by cell.
@@ -17,10 +19,14 @@ class ReliefBenchRakeTest < ActiveSupport::TestCase
     saved ? ENV["OUT"] = saved : ENV.delete("OUT")
   end
 
-  test "makes a bare map, a valley and a garden, and starts over without touching anyone else's maps" do
+  test "makes a map without a place, a bare one, a valley and a garden, and starts over without touching anyone else's maps" do
     others = Map.ids
     Dir.mktmpdir do |dir|
       ids = bench(dir)
+
+      nowhere = Map.find(ids["nowhere"])
+      assert_nil nowhere.center
+      assert_nil nowhere.boundary
 
       bare = Map.find(ids["bare"])
       assert_nil bare.boundary
@@ -56,8 +62,8 @@ class ReliefBenchRakeTest < ActiveSupport::TestCase
       assert_equal 7, JSON.parse(File.read(File.join(dir, "buildings.json")))["buildings"].size
 
       again = bench(dir)
-      assert_empty Map.where(id: ids.values_at("bare", "valley", "garden"))
-      assert_equal others.sort, Map.where.not(id: again.values_at("bare", "valley", "garden")).ids.sort
+      assert_empty Map.where(id: ids.values_at(*MAPS))
+      assert_equal others.sort, Map.where.not(id: again.values_at(*MAPS)).ids.sort
       assert_equal 2, User.where("email_address LIKE ?", "%@bench.test").count
     end
   end

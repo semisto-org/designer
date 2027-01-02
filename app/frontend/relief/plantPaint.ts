@@ -17,6 +17,8 @@ export const NATURAL_GREENS: Record<PlantStrata, string> = {
   root: '#8ea25a',
   aquatic: '#5b8e6a',
 }
+/** What an AI proposes, drawn in pencil on the land: its leaves, its wood. */
+export const PENCILLED = { leaf: '#cfc8e6', wood: '#7d78a0' }
 /** Bare twigs in winter, a perennial's dry tuft. */
 export const TWIGS = '#7d6c5c'
 export const STRAW = '#a8976a'

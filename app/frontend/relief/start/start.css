@@ -1,0 +1,25 @@
+/* The first hour on a land (relief/start): fetched with it only. */
+
+/* The sketch one waits on: squared paper, a pencil that looks for the slope. */
+.start-squared {
+  background-color: var(--color-paper);
+  background-image: linear-gradient(rgb(60 57 86 / 0.09) 1px, transparent 1px), linear-gradient(90deg, rgb(60 57 86 / 0.09) 1px, transparent 1px);
+  background-size: 6.25% 6.25%;
+}
+.start-pencil { stroke-dasharray: 1; stroke-dashoffset: 0; }
+/* A print stuck in the notebook. */
+.start-print { transform: rotate(-1.1deg); }
+.start-tape { background: rgb(239 155 13 / 0.3); box-shadow: 0 1px 2px rgb(26 26 26 / 0.12); }
+
+@keyframes start-draw { 0% { stroke-dashoffset: 1; } 55%, 100% { stroke-dashoffset: 0; } }
+@keyframes start-develop { from { opacity: 0; filter: saturate(0.2) contrast(0.7) brightness(1.3); } }
+@keyframes start-unfold { to { opacity: 0; transform: scale(1.04); } }
+@keyframes start-write { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: no-preference) {
+  .start-pencil { animation: start-draw 5s ease-in-out infinite alternate; }
+  .start-photo { animation: start-develop 900ms ease-out backwards; }
+  .start-write { animation: start-write 320ms ease-out backwards; }
+}
+/* The page lifts off the land once it stands. */
+.start-leaving { animation: start-unfold 520ms ease-in forwards; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .start-leaving { animation-duration: 1ms; } }

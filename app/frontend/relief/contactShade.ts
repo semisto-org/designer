@@ -85,6 +85,9 @@ export class ContactShade {
   private develop: THREE.ShaderMaterial
   private quad = new FullScreenQuad()
 
+  /** Drawn at this size (px) instead of the canvas's: a part of the picture only (stillImage.ts). */
+  size: THREE.Vector2 | null = null
+
   constructor() {
     this.image = developedTarget({ samples: 4 })
     this.raw = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false, format: THREE.RedFormat })
@@ -133,23 +136,24 @@ export class ContactShade {
   /** Where the scene is drawn: shaders made for it in advance are the ones it will use. */
   get target(): THREE.WebGLRenderTarget { return this.image }
 
-  render(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera) {
-    this.expose(renderer, scene, camera)
+  /** `half`: the part of the canvas it goes to (CSS px), when two lands share it. */
+  render(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera, half: { width: number; height: number } | null = null) {
+    this.expose(renderer, scene, camera, half)
     this.finish(renderer, camera)
   }
 
   /** Draws the scene off screen: its light and its depth, before any shade. */
-  expose(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera): THREE.WebGLRenderTarget {
-    this.fit(renderer.getDrawingBufferSize(new THREE.Vector2()))
+  expose(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera, half: { width: number; height: number } | null = null): THREE.WebGLRenderTarget {
+    this.fit(half ? new THREE.Vector2(half.width, half.height).multiplyScalar(renderer.getPixelRatio()).round() : renderer.getDrawingBufferSize(new THREE.Vector2()))
     renderer.setRenderTarget(this.image)
     renderer.render(scene, camera)
     return this.image
   }
 
-  /** The shade of the image exposed, then both on screen. */
-  private finish(renderer: THREE.WebGLRenderer, camera: THREE.PerspectiveCamera) {
+  /** The shade of the image exposed, then both on screen, or in an image that holds what a screen would. */
+  finish(renderer: THREE.WebGLRenderer, camera: THREE.PerspectiveCamera, into: THREE.WebGLRenderTarget | null = null) {
     if (this.shaded) this.shadeOf(renderer, camera)
-    this.pass(renderer, this.develop, null)
+    this.pass(renderer, this.develop, into)
   }
 
   private shadeOf(renderer: THREE.WebGLRenderer, camera: THREE.PerspectiveCamera) {
@@ -177,8 +181,8 @@ export class ContactShade {
   }
 
   private fit(size: THREE.Vector2) {
-    const width = Math.max(1, size.x)
-    const height = Math.max(1, size.y)
+    const width = Math.max(1, this.size?.x ?? size.x)
+    const height = Math.max(1, this.size?.y ?? size.y)
     if (this.image.width === width && this.image.height === height) return
     this.image.setSize(width, height)
     const half = new THREE.Vector2(Math.ceil(width / 2), Math.ceil(height / 2))

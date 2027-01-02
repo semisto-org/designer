@@ -118,6 +118,24 @@ class MapsControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ "plan" ], props["layers"].map { _1["key"] }
   end
 
+  test "an admin may start a new map on its relief; nobody else is told, nor taken there" do
+    load Rails.root.join("db/seeds/01_regions.rb").to_s
+    load Rails.root.join("db/seeds/03_europe_layers.rb").to_s
+    place = { map: { address: "Rue du Banc 12, Yvoir", center: [ 4.88, 50.32 ] }, next: "relief" }
+
+    sign_in_as users(:bob)
+    get new_map_path, headers: inertia_headers
+    assert_not response.parsed_body["props"].key?("startInRelief")
+    post maps_path, params: place
+    assert_redirected_to map_path(Map.last)
+
+    users(:bob).update!(admin: true)
+    get new_map_path, headers: inertia_headers
+    assert_equal true, response.parsed_body.dig("props", "startInRelief")
+    post maps_path, params: place
+    assert_redirected_to map_relief_path(Map.last, hand: "stroke")
+  end
+
   test "the editor says whether Claude is plugged in (end of the carnet de route)" do
     user = users(:michael)
     sign_in_as user

@@ -1,9 +1,11 @@
-import { adviceLines, amountsFor, harvestBody, isHarvestable, nextTree, nothingHarvest } from '../harvests'
+import { adviceLines, amountsFor, harvestBody, isHarvestable, mayHaveHarvests, nextTree, nothingHarvest } from '../harvests'
 import type { MapBundle, MapFeature } from '../types'
 
 const species = {
-  '1': { id: 1, latinName: 'Malus domestica', commonName: 'Pommier', strata: 'sub_canopy' },
-  '2': { id: 2, latinName: 'Symphytum officinale', commonName: 'Consoude', strata: 'herbaceous' },
+  '1': { id: 1, latinName: 'Malus domestica', commonName: 'Pommier', strata: 'sub_canopy', edibleParts: ['fruit'] },
+  '2': { id: 2, latinName: 'Symphytum officinale', commonName: 'Consoude', strata: 'herbaceous', edibleParts: ['leaf'] },
+  '3': { id: 3, latinName: 'Ligustrum vulgare', commonName: 'Troène commun', strata: 'shrub', edibleParts: [] },
+  '4': { id: 4, latinName: 'Salvia rosmarinus', commonName: 'Romarin', strata: 'shrub', edibleParts: ['leaf'] },
 }
 
 function plant(id: number, lng: number, speciesId = 1, plantedOn: string | null = '2020-11-20'): MapFeature {
@@ -19,6 +21,14 @@ describe('harvests', () => {
   it('applies to trees and shrubs, not herbs', () => {
     expect(isHarvestable(bundle.features[0], bundle.planting)).toBe(true)
     expect(isHarvestable(bundle.features[3], bundle.planting)).toBe(false)
+  })
+
+  it('is never offered on a shrub without an edible fruit, whose past lines stay readable', () => {
+    for (const shrub of [plant(6, 4.9, 3), plant(7, 4.9, 4)]) {
+      expect(isHarvestable(shrub, bundle.planting)).toBe(false)
+      expect(mayHaveHarvests(shrub, bundle.planting)).toBe(true)
+    }
+    expect(nextTree({ ...bundle, features: [bundle.features[0], plant(6, 4.9, 3)] }, bundle.features[0], new Set())).toBeNull()
   })
 
   it('leaves out a tree still to plant', () => {

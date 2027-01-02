@@ -6,7 +6,7 @@ module Earthworks
   # runs », tied to the work, whoever traced it (in 3D, on the map, on the
   # phone, or an AI draft accepted). The answer is a relief « Pendant
   # l'averse » noted on the land (storm_observation), read by the MCP's
-  # get_storm_observations.
+  # get_storm_observations. It lives and goes with its work (TiedTasks).
   class RainCheck
     KINDS = %w[swale keyline ditch pond basin wetland dry_pond soakaway diversion mound check_dam beaver_dam_analogue fascine hedge_bank half_moon].freeze
     TASK_KEY = "rain_check".freeze
@@ -23,14 +23,17 @@ module Earthworks
       existing = for_feature(feature)
       return existing if existing
 
-      map = feature.map
-      list = map.task_lists.find_by(key: LIST_KEY) ||
-        map.task_lists.create!(key: LIST_KEY, name: I18n.t("earthworks.rain_check.list"), created_by: by)
-      list.tasks.create!(
-        map:, key: TASK_KEY, created_by: by, features: [ feature ],
+      list!(feature.map, by:).tasks.create!(
+        map: feature.map, key: TASK_KEY, created_by: by, features: [ feature ],
         title: I18n.t("earthworks.rain_check.title", work: work_name(feature)).truncate(Task::TITLE_MAX_LENGTH),
         notes: I18n.t("earthworks.rain_check.notes.#{feature.kind}", default: I18n.t("earthworks.rain_check.notes.default"))
       )
+    end
+
+    # The map's list of these checks, made on first use.
+    def self.list!(map, by:)
+      map.task_lists.find_by(key: LIST_KEY) ||
+        map.task_lists.create!(key: LIST_KEY, name: I18n.t("earthworks.rain_check.list"), created_by: by)
     end
 
     # Adds the tasks of several works (drafts accepted at once); returns them.

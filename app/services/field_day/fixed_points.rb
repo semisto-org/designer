@@ -117,9 +117,9 @@ module FieldDay
         when "LineString"
           line = feature.geometry.points.map { |p| [ p.x, p.y ] }
           ends = [ 0, line.size - 1 ].map { |i| point(feature, "#{feature.id}:#{i}", line[i], nil) }
-          name_sides(feature, ends, "wall_end") + name_sides(feature, bends(feature, line), "corner")
+          name_sides(feature, ends, "wall_end") + name_sides(feature, bends(feature, line), "corner", of: line)
         when "Polygon", "MultiPolygon"
-          name_sides(feature, corners(feature), "corner")
+          name_sides(feature, corners(feature), "corner", of: Outline.of(feature)&.points)
         else []
         end
       end
@@ -153,12 +153,23 @@ module FieldDay
       end
 
       # « Coin sud-est »: each corner by the side it is on. Of two corners on
-      # the same side, only the farther out keeps the name.
-      def name_sides(feature, points, word)
+      # the same side, only the farther out keeps the name. A corner is on a
+      # side of the whole wall or fence (`of`, all its points), be it its only
+      # one; and of a long barn as of a square one, as wide as it is long.
+      def name_sides(feature, points, word, of: nil)
         return [] if points.empty?
 
-        centre = [ points.sum(&:lng) / points.size, points.sum(&:lat) / points.size ]
-        points.group_by { |p| SIDES[(Geodesy.bearing(centre, p.position) / 45.0).round % 8] }.map do |side, same|
+        (west, east), (south, north) = (of || points.map(&:position)).transpose.map(&:minmax)
+        centre = [ (west + east) / 2, (south + north) / 2 ]
+        side_at = lambda do |position|
+          dx, dy = Geodesy.offset(centre, position)
+          if of
+            wide, deep = Geodesy.offset([ west, south ], [ east, north ])
+            dx, dy = dx / [ wide, 1e-6 ].max, dy / [ deep, 1e-6 ].max
+          end
+          SIDES[(Math.atan2(dx, dy) / Geodesy::RAD / 45.0).round % 8]
+        end
+        points.group_by { |p| side_at.(p.position) }.map do |side, same|
           corner = same.max_by { Geodesy.distance(centre, _1.position) }
           corner.with(label: I18n.t("field_day.fixed.#{word}", side: I18n.t("field_day.fixed.sides.#{side}"), name: name_of(feature)))
         end

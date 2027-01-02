@@ -1,0 +1,23 @@
+nl:
+  # Someone else changes the element whose sheet is open in 3D (relief/clash).
+  relief_clash:
+    changed: "%{who} heeft net %{fields} gewijzigd."
+    field: "“%{field}” (nu %{value})"
+    and: " en "
+    nothing: "leeg"
+    quoted: "“%{words}”"
+    moved: "%{who} heeft net de plaats of de vorm gewijzigd."
+    sheet: "%{who} heeft deze fiche net gewijzigd."
+    removed: "%{who} heeft dit element net weggehaald."
+    writing: "Jij schrijft %{mine}. Welke houden we?"
+    emptying: "Jij hebt het net leeggemaakt. Wat houden we?"
+    take: "Neem wat %{who} invulde"
+    take_value: "Neem %{value}"
+    keep: "Houd mijn versie"
+    keep_value: "Houd %{value}"
+    over:
+      title: "%{who} schreef tegelijk met jou"
+      values: "%{who} had %{theirs} ingevuld, jij %{mine}."
+      plain: "Jouw versie verving die van %{who}."
+    put_back: "Zet terug wat %{who} invulde"
+    put_back_value: "Zet %{value} terug"

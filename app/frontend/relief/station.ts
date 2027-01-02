@@ -76,15 +76,15 @@ export function boxBlur(values: ArrayLike<number>, cols: number, rows: number, r
  * slopes: the wetness index needs this diffuse water. On the filled relief,
  * from upstream to downstream.
  */
-export function spreadAccumulation(drainage: Pick<Drainage, 'filled' | 'order'>, cols: number, rows: number, cellSize = 1): Float32Array {
-  const { filled, order } = drainage
+export function spreadAccumulation(drainage: Pick<Drainage, 'filled' | 'rising'>, cols: number, rows: number, cellSize = 1): Float32Array {
+  const { filled, rising } = drainage
   const n = cols * rows
   const area = cellSize * cellSize
   const accumulation = new Float32Array(n).fill(area)
   const weights = new Float64Array(8)
   const targets = new Int32Array(8)
   for (let k = n - 1; k >= 0; k--) {
-    const i = order[k]
+    const i = rising[k]
     const c = i % cols
     const r = (i - c) / cols
     let total = 0
@@ -158,7 +158,7 @@ export function heightAboveDrain(
   const { receiver, order, accumulation } = drainage
   const n = heights.length
   const drainLevel = new Float32Array(n)
-  // The flood order goes downstream → upstream: a receiver comes before its donors.
+  // From downstream to upstream: a receiver comes before its donors.
   for (let k = 0; k < n; k++) {
     const i = order[k]
     const to = receiver[i]

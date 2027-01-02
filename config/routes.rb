@@ -28,6 +28,8 @@ Rails.application.routes.draw do
       resource :plant_row, only: %i[create destroy] do
         post :restore
       end
+      # Several elements arranged by one gesture in the 3D view: all of it or none.
+      resource :arrangement, only: :create
     end
   end
 
@@ -103,6 +105,18 @@ Rails.application.routes.draw do
         resource :applause, only: %i[create destroy], controller: "client_messages/applauses"
       end
       resources :client_guests, only: %i[index create destroy]
+      # « La balade »: the stops kept in 3D for the clients, what they will see, and who has the link.
+      resource :client_walk, only: :show, defaults: { format: :json } do
+        resources :stops, only: %i[create update destroy], controller: "client_walks/stops"
+        resources :links, only: %i[create destroy], controller: "client_walks/links"
+        resources :looks, only: :create, controller: "client_walks/looks"
+      end
+      resources :client_walk_editions, path: "client_walk/editions", only: %i[create show], controller: "client_walks/editions" do
+        member do
+          get "terrain/:kind", action: :file, as: :file, constraints: { kind: /grid|surface|landcover|texture/ }
+          get "around/:kind", action: :around, as: :around, constraints: { kind: /buildings|roads/ }, defaults: { format: :json }
+        end
+      end
       resource :publication, only: %i[show create update destroy] do
         post :renew
         resource :preview, only: :create, controller: "publication_previews"
@@ -114,6 +128,14 @@ Rails.application.routes.draw do
     end
   end
 
+  # « La balade »: what a client was given to walk through in 3D, without an
+  # account (ClientGuest#walk_token). Everything it reads was frozen for it.
+  scope "walk/:token", controller: "client_walks", constraints: { token: /[A-Za-z0-9]{40}/ } do
+    get "/", action: :show, as: :client_walk
+    get "terrain/:kind", action: :file, as: :client_walk_file, constraints: { kind: /grid|surface|landcover|texture/ }
+    get "around/:kind", action: :around, as: :client_walk_around, constraints: { kind: /buildings|roads/ }, defaults: { format: :json }
+    post "answers", action: :answer, as: :client_walk_answers, defaults: { format: :json }
+  end
   # The page of a project's client, without an account (ClientGuest#token).
   scope "conversation/:token", controller: "client_conversations", constraints: { token: /[A-Za-z0-9]{40}/ } do
     get "/", action: :show, as: :client_conversation
@@ -343,6 +365,17 @@ Rails.application.routes.draw do
         get :storm
       end
       resource :terrain, only: %i[show create]
+      # The quick relief around the address, before the outline is drawn.
+      resource :first_relief, only: %i[show create] do
+        get "files/:kind", action: :file, as: :file, constraints: { kind: /grid|texture/ }
+        get :buildings
+      end
+      # The outline drawn on the relief itself: a stroke, corners, a parcel touched.
+      resource :outline, only: %i[show update] do
+        post :parcel
+      end
+      # The one thing to go and see that closes the first hour in 3D.
+      resource :first_visit, only: %i[show create]
       # « Fenêtre sur l'an 15 »: the design's plants grown into the camera's view.
       resource :window, only: :show
       resource :water_settings, only: :update
@@ -411,15 +444,24 @@ Rails.application.routes.draw do
   get "maps/:map_id/ai_journal", to: "maps/ai_journals#show", as: :map_ai_journal
   # --- end billing-site ---
   # --- plants ---
-  # Before /plants/:id. The species people propose, for catalogue reviewers.
+  # Before /plants/:id. The plants waiting to join the shared catalogue, for
+  # its reviewers: the stock, one's lot, and a sheet next to its sources.
+  get "plants/review/stock", to: "catalogue_reviews/stocks#show", as: :catalogue_reviews_stock
+  post "plants/review/stock/check", to: "catalogue_reviews/stocks#check", as: :check_catalogue_reviews_stock
+  post "plants/review/stock/accept_ready", to: "catalogue_reviews/stocks#accept_ready", as: :accept_ready_catalogue_reviews_stock
+  resource :catalogue_reviews_lot, path: "plants/review/lot", only: %i[create destroy], controller: "catalogue_reviews/lots"
   resources :catalogue_reviews, path: "plants/review", only: %i[index update] do
-    post :check, on: :collection
-    post :accept_ready, on: :collection
     member do
-      post :merge
+      post :publish
       post :reject
-      post :gbif
-      post :check
+      post :reopen
+      post :ask
+      post :answer
+      post :gbif, to: "catalogue_reviews/sources#gbif"
+      post :check, to: "catalogue_reviews/sources#check"
+      get :page, to: "catalogue_reviews/sources#page"
+      get :photos, to: "catalogue_reviews/sources#photos"
+      get :compare, to: "catalogue_reviews/sources#compare"
     end
   end
   # Corrections suggested for a species of the catalogue (« Suggérer une
@@ -1061,6 +1103,11 @@ Rails.application.routes.draw do
       post :take_tag, on: :member
       post :untag, on: :member
       post :copy, on: :collection
+    end
+    # Two of them side by side in the 3D view (relief/ideas).
+    resource :ideas, only: %i[show create], controller: "maps/ideas", defaults: { format: :json } do
+      get :thrown
+      post :outside
     end
   end
   # --- end variants ---

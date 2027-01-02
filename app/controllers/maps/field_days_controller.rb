@@ -24,7 +24,7 @@ module Maps
           key = FieldDay::Phasing.task_key(asked[:act])
           waiting(key, features) || TaskList.field!(@map, by: Current.user).tasks.create!(map: @map, created_by: Current.user, features:, title: asked[:title], due_on: asked[:due_on], key:)
         end
-      render json: { task: task.as_json, board: FieldDay::Board.new(@map) }, status: :created
+      render json: { task: FieldDay::Board.task_json(task), board: FieldDay::Board.new(@map) }, status: :created
     rescue FieldDay::Error => error
       render json: { message: error.message }, status: :unprocessable_content
     rescue ActiveRecord::RecordInvalid => error

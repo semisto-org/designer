@@ -1,21 +1,18 @@
 // The land draining to the stroke, as the hand draws it. The same reading as
 // the server's Relief::FlowGrid and Relief::Catchment (what the element's
 // sheet says afterwards), on the relief already in the browser: heights
-// averaged by blocks to 300 000 cells, D8 with a priority flood through the
-// hollows, then a walk upstream from the cells under the stroke.
+// averaged by blocks to 300 000 cells, where each one drains (flow.ts), then
+// a walk upstream from the cells under the stroke.
 // Pure, no three.js, tested in test/frontend/relief.
 
-import { MinHeap } from '../hydro.ts'
+import { flowSteps, gathered, measured, type Flow } from '../flow.ts'
 
 /** Grid metres: x east, y south. */
 export type Spot = { x: number; y: number }
 
 // The settings of Relief::FlowGrid and Relief::Catchment.
 const MAX_CELLS = 300_000
-const EPSILON = 1e-5
 const REACH_CELLS = 0.75
-/** Cells worked between two looks at the clock. */
-const SLICE = 8000
 
 /** What drains to a stroke. */
 export type Catchment = {
@@ -35,17 +32,19 @@ export class DrainField {
   /** Donors of each cell, one after the other: `from[first[i]] … from[first[i + 1] - 1]`. */
   private readonly first: Int32Array
   private readonly from: Int32Array
+  private readonly flow: Pick<Flow, 'receiver' | 'order'>
   private readonly seen: Int32Array
   private readonly queue: Int32Array
   private turn = 0
 
-  private constructor(grid: { cols: number; rows: number; cell: number; offset: number }, first: Int32Array, from: Int32Array) {
+  private constructor(grid: { cols: number; rows: number; cell: number; offset: number }, first: Int32Array, from: Int32Array, { receiver, order }: Flow) {
     this.cols = grid.cols
     this.rows = grid.rows
     this.cell = grid.cell
     this.offset = grid.offset
     this.first = first
     this.from = from
+    this.flow = { receiver, order }
     this.seen = new Int32Array(grid.cols * grid.rows)
     this.queue = new Int32Array(grid.cols * grid.rows)
   }
@@ -60,77 +59,15 @@ export class DrainField {
     for (let r = 0; r < h; r++) {
       for (let c = 0; c < w; c++) {
         let sum = 0
-        for (let dr = 0; dr < factor; dr++) for (let dc = 0; dc < factor; dc++) sum += heights[(r * factor + dr) * cols + c * factor + dc]
-        z[r * w + c] = sum / (factor * factor)
+        for (let dr = 0; dr < factor; dr++) for (let dc = 0; dc < factor; dc++) sum += measured(heights[(r * factor + dr) * cols + c * factor + dc])
+        // As fine as Relief::FlowGrid::PRECISION: a mean is the same number on both sides.
+        z[r * w + c] = Math.round((sum / (factor * factor)) * 1e8) / 1e8
       }
       if (r % 16 === 15) yield
     }
 
-    // The flood from the edges: where each hollow spills.
-    const flood = new Int32Array(n).fill(-1)
-    const filled = new Float64Array(n)
-    const done = new Uint8Array(n)
-    const heap = new MinHeap(n)
-    const edge = (i: number) => {
-      const c = i % w
-      const r = (i - c) / w
-      return c === 0 || r === 0 || c === w - 1 || r === h - 1
-    }
-    for (let i = 0; i < n; i++) {
-      if (!edge(i)) continue
-      done[i] = 1
-      filled[i] = z[i]
-      heap.push(i, z[i])
-    }
-    for (let count = 1; heap.size; count++) {
-      const i = heap.pop()
-      const c = i % w
-      const r = (i - c) / w
-      const level = filled[i] + EPSILON
-      for (let dc = -1; dc <= 1; dc++) {
-        for (let dr = -1; dr <= 1; dr++) {
-          if ((!dc && !dr) || c + dc < 0 || r + dr < 0 || c + dc >= w || r + dr >= h) continue
-          const j = (r + dr) * w + c + dc
-          if (done[j]) continue
-          done[j] = 1
-          flood[j] = i
-          filled[j] = z[j] > level ? z[j] : level
-          heap.push(j, filled[j])
-        }
-      }
-      if (count % SLICE === 0) yield
-    }
-    yield
-
-    // Down the steepest slope; out of a pit, along the flood.
-    const own = Int32Array.from(flood)
-    const pits: number[] = []
-    for (let i = 0; i < n; i++) {
-      const c = i % w
-      const r = (i - c) / w
-      let best = -1
-      let steepest = 0
-      for (let dc = -1; dc <= 1; dc++) {
-        for (let dr = -1; dr <= 1; dr++) {
-          if ((!dc && !dr) || c + dc < 0 || r + dr < 0 || c + dc >= w || r + dr >= h) continue
-          const j = (r + dr) * w + c + dc
-          const slope = (z[i] - z[j]) / (dc && dr ? Math.SQRT2 : 1)
-          if (slope > steepest) { steepest = slope; best = j }
-        }
-      }
-      if (best >= 0) own[i] = best
-      else pits.push(i)
-      if (i % (SLICE * 2) === 0) yield
-    }
-    const to = Int32Array.from(own)
-    const route = new Uint8Array(n)
-    for (const pit of pits) {
-      for (let k = pit; k >= 0 && !route[k]; k = flood[k]) {
-        route[k] = 1
-        to[k] = flood[k]
-        if (k !== pit && filled[k] <= z[k]) break
-      }
-    }
+    const flow = yield* flowSteps(z, w, h)
+    const { receiver: to, own } = flow
     yield
 
     // Who gives its water to whom, along both ways.
@@ -147,7 +84,33 @@ export class DrainField {
       if (to[i] >= 0) from[at[to[i]]++] = i
       if (own[i] >= 0 && own[i] !== to[i]) from[at[own[i]]++] = i
     }
-    return new DrainField(grid, first, from)
+    return new DrainField(grid, first, from, flow)
+  }
+
+  /** The same, worked out by small pieces: the page keeps answering meanwhile. */
+  static async read(heights: ArrayLike<number>, cols: number, rows: number, cellM: number): Promise<DrainField> {
+    const work = DrainField.build(heights, cols, rows, cellM)
+    for (;;) {
+      const until = performance.now() + 7
+      while (performance.now() < until) {
+        const step = work.next()
+        if (step.done) return step.value
+      }
+      await new Promise((resolve) => setTimeout(resolve, 4))
+    }
+  }
+
+  /** Of the places `within` keeps, the one the most water passes through (Relief::FlowGrid#accumulation). */
+  busiest(within: (at: Spot) => boolean): Spot | null {
+    const { cols, cell, offset } = this
+    const passing = gathered(this.flow)
+    let best: { at: Spot; passing: number } | null = null
+    for (const i of this.flow.order) {
+      if (passing[i] <= (best?.passing ?? 0)) continue
+      const at = { x: (i % cols) * cell + offset, y: Math.floor(i / cols) * cell + offset }
+      if (within(at)) best = { at, passing: passing[i] }
+    }
+    return best?.at ?? null
   }
 
   /** The cells under a line `widthM` wide, or under a closed outline. */

@@ -318,8 +318,6 @@ small-text	1	app/frontend/pages/admin/release_notes/index.tsx
 bare-button	1	app/frontend/pages/admin/requests/index.tsx
 small-text	6	app/frontend/pages/admin/requests/index.tsx
 small-text	4	app/frontend/pages/billing/show.tsx
-bare-button	5	app/frontend/pages/catalogue_reviews/index.tsx
-native-confirm	2	app/frontend/pages/catalogue_reviews/index.tsx
 bare-button	1	app/frontend/pages/help/index.tsx
 hex-color	3	app/frontend/pages/help/index.tsx
 small-text	2	app/frontend/pages/invoice_requests/show.tsx
@@ -360,8 +358,6 @@ bare-button	1	app/frontend/pages/offer_templates/index.tsx
 small-text	13	app/frontend/pages/pages/docs/mcp.tsx
 bare-button	1	app/frontend/pages/plants/index.tsx
 small-text	4	app/frontend/pages/plants/index.tsx
-hex-color	4	app/frontend/pages/plants/show.tsx
-small-text	6	app/frontend/pages/plants/show.tsx
 bare-button	1	app/frontend/pages/project_forms/show.tsx
 small-text	2	app/frontend/pages/project_forms/show.tsx
 bare-button	2	app/frontend/pages/propagation_requests/index.tsx

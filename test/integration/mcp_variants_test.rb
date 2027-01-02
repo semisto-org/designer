@@ -59,4 +59,28 @@ class McpVariantsTest < ActionDispatch::IntegrationTest
     data, = call_tool(@owner, "get_map", { map_id: @map.id })
     assert_nil data["variants"]["tag_homonyms"]
   end
+
+  test "an admin's AI reads what each idea asks to buy, and where to see both at once" do
+    users(:michael).update!(admin: true)
+    @map.features.where(layer: "plants").destroy_all
+    @map.features.create!(layer: "plants", kind: "plant", geometry: { "type" => "Point", "coordinates" => [ 4.9071, 50.3411 ] },
+      properties: { "planned" => true, "species_id" => plant_species(:apple).id }, variant: @two)
+
+    data, error = call_tool(@owner, "get_map", { map_id: @map.id })
+    refute error, data
+    assert_equal [ 0, 1 ], data["variants"]["list"].map { _1.dig("to_buy", "plants") }
+    assert_equal [ 0, 1 ], data["variants"]["list"].map { _1.dig("to_buy", "without_price") }
+    assert_nil data["variants"]["side_by_side"], "no relief, no 3D page"
+
+    @map.create_terrain!(status: "ready")
+    data, = call_tool(@owner, "get_map", { map_id: @map.id })
+    assert_match %r{/maps/#{@map.id}/relief\?hand=stroke\z}, data.dig("variants", "side_by_side", "url")
+  end
+
+  test "nobody else is told of the ideas side by side" do
+    @map.create_terrain!(status: "ready")
+    data, = call_tool(@owner, "get_map", { map_id: @map.id })
+    assert_nil data["variants"]["side_by_side"]
+    assert(data["variants"]["list"].none? { _1.key?("to_buy") })
+  end
 end

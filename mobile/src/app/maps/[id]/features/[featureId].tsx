@@ -8,7 +8,7 @@ import { HarvestSection } from '@/harvest/HarvestSection'
 import { api } from '@/lib/api'
 import { featureTitle, kindLabel, layerLabel, varietyName } from '@/lib/elements'
 import { isFruitStore } from '@/lib/fruitStore'
-import { isHarvestable } from '@/lib/harvests'
+import { isHarvestable, mayHaveHarvests } from '@/lib/harvests'
 import { formatDate, t, todayIso } from '@/lib/i18n'
 import { entryReady, journalOf, OBSERVATION_KINDS, type JournalEntry, type JournalHarvest, type ObservationKind } from '@/lib/journal'
 import { isVideo } from '@/lib/media'
@@ -79,7 +79,7 @@ export default function FeatureScreen() {
         </Card>
       )}
 
-      {isPlant && <PlantSection mapId={mapId} feature={feature} editable={editable} ops={ops} photos={photos} harvestable={isHarvestable(feature, bundle.planting)} />}
+      {isPlant && <PlantSection mapId={mapId} feature={feature} editable={editable} ops={ops} photos={photos} hasHarvests={mayHaveHarvests(feature, bundle.planting)} />}
 
       {isHarvestable(feature, bundle.planting) && <HarvestSection bundle={bundle} feature={feature} editable={editable} ops={ops} allOps={mapOps} />}
 
@@ -158,7 +158,7 @@ const RECENT = 3
  * une observation » (the form) and « Toutes les notes » (the frieze of its
  * years). A plant not yet in the ground offers to mark it planted today.
  */
-function PlantSection({ mapId, feature, editable, ops, photos, harvestable }: { mapId: number; feature: MapFeature; editable: boolean; ops: Op[]; photos: Photo[]; harvestable: boolean }) {
+function PlantSection({ mapId, feature, editable, ops, photos, hasHarvests }: { mapId: number; feature: MapFeature; editable: boolean; ops: Op[]; photos: Photo[]; hasHarvests: boolean }) {
   const plantedOn = feature.properties.planted_on
   const [noting, setNoting] = useState(false)
   const [all, setAll] = useState(false)
@@ -203,7 +203,7 @@ function PlantSection({ mapId, feature, editable, ops, photos, harvestable }: { 
             )}
           </View>
         )}
-      {all && <Journal mapId={mapId} feature={feature} photos={photos} harvestable={harvestable} ops={ops} observations={data?.observations ?? null} offline={offline} />}
+      {all && <Journal mapId={mapId} feature={feature} photos={photos} hasHarvests={hasHarvests} ops={ops} observations={data?.observations ?? null} offline={offline} />}
     </>
   )
 }
@@ -305,14 +305,14 @@ const ENTRY_ICONS: Record<ObservationKind, IconName> = {
  * in it, newest first, what was noted, harvested and photographed, down to
  * the day it went in. What waits in the outbox shows at once.
  */
-function Journal({ mapId, feature, photos, harvestable, ops, observations, offline }: {
-  mapId: number; feature: MapFeature; photos: Photo[]; harvestable: boolean; ops: Op[]; observations: Observation[] | null; offline: boolean
+function Journal({ mapId, feature, photos, hasHarvests, ops, observations, offline }: {
+  mapId: number; feature: MapFeature; photos: Photo[]; hasHarvests: boolean; ops: Op[]; observations: Observation[] | null; offline: boolean
 }) {
   const pending = ops.flatMap((op) => (op.type === 'createObservation' ? [op] : []))
   const pendingHarvests = ops.filter((op) => op.type === 'createHarvest').length
   const remote = feature.id > 0
   const data = observations ? { observations } : null
-  const { data: harvests } = useRemote<{ harvests: JournalHarvest[] }>(remote && harvestable ? `/maps/${mapId}/features/${feature.id}/plant_harvests` : null, pendingHarvests)
+  const { data: harvests } = useRemote<{ harvests: JournalHarvest[] }>(remote && hasHarvests ? `/maps/${mapId}/features/${feature.id}/plant_harvests` : null, pendingHarvests)
   const years = useMemo(() => journalOf({
     plantedOn: feature.properties.planted_on,
     precision: (feature.properties.planted_on_precision as 'day' | 'year' | 'unknown' | undefined) ?? 'day',

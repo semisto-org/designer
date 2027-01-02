@@ -11,6 +11,7 @@
 class MapPresenceChannel < ApplicationCable::Channel
   # The view the tab shows: « map », or one of the project views (palette, photos…).
   PAGE = /\A[a-z_]{1,20}\z/
+  SEASONS = %w[winter spring summer autumn].freeze
 
   def subscribed
     map = Map.active.find_by(id: params[:map_id])
@@ -35,8 +36,9 @@ class MapPresenceChannel < ApplicationCable::Channel
     MapPresence.record(@map.id, client:, user: person, page:)
   end
 
+  # `moment`: the year and the season the 3D shows, which go with the view.
   def move(data)
-    relay(type: "move", view: view(data["view"]), cursor: coordinates(data["cursor"]))
+    relay({ type: "move", view: view(data["view"]), cursor: coordinates(data["cursor"]), moment: moment(data["moment"]) }.compact)
   end
 
   # « Regarde ici » : show the others a spot on the map (`point`) or a row
@@ -79,6 +81,11 @@ class MapPresenceChannel < ApplicationCable::Channel
     def view(value)
       return unless value.is_a?(Hash) && (center = coordinates(value["center"]))
       { center:, zoom: number(value["zoom"], 0, 24), bearing: number(value["bearing"], -360, 360), pitch: number(value["pitch"], 0, 85) }
+    end
+
+    def moment(value)
+      return unless value.is_a?(Hash) && SEASONS.include?(value["season"])
+      { year: number(value["year"], 0, 60), season: value["season"] }
     end
 
     def number(value, min, max)

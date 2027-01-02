@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as THREE from 'three'
-import { shadowDepth, shadowTarget, shadowTexels } from '../../../app/frontend/relief/shadowMap.ts'
+import { nearestTurning, shadowDepth, shadowTarget, shadowTexels } from '../../../app/frontend/relief/shadowMap.ts'
 
 test('close to a tree the shadow map is the finest the machine affords', () => {
   assert.equal(shadowTexels(4096, 384, 0.001), 4096)
@@ -34,4 +34,21 @@ test('its depth is counted finely enough for the bias to hide its steps', () => 
   assert.equal(target.depthTexture!.compareFunction, THREE.LessEqualCompare)
   assert.equal(target.depthTexture!.magFilter, THREE.LinearFilter)
   assert.equal(target.texture.format, THREE.RedFormat)
+})
+
+test('turning around the garden never asks for another shadow map', () => {
+  const garden = new THREE.Box3(new THREE.Vector3(-90, 0, -60), new THREE.Vector3(90, 20, 60))
+  const about = new THREE.Vector3(10, 5, -8)
+  for (const reach of [40, 150, 400, 900]) {
+    const near = nearestTurning(garden, about, reach)
+    // As near as the eye comes on its way round, from any side and any height.
+    let nearest = Infinity
+    for (let a = 0; a < 360; a += 2) for (let b = -90; b <= 90; b += 2) {
+      const [turn, rise] = [(a * Math.PI) / 180, (b * Math.PI) / 180]
+      const eye = new THREE.Vector3(Math.cos(turn) * Math.cos(rise), Math.sin(rise), Math.sin(turn) * Math.cos(rise)).multiplyScalar(reach).add(about)
+      nearest = Math.min(nearest, garden.distanceToPoint(eye))
+    }
+    assert.ok(near <= nearest + 1e-6 && near >= nearest - 2, `${reach}: ${near} / ${nearest}`)
+  }
+  assert.equal(nearestTurning(new THREE.Box3(), about, 50), 50)
 })

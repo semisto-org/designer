@@ -5,6 +5,8 @@ class Admin::PromoCodesControllerTest < ActionDispatch::IntegrationTest
   include BillingTestHelper
 
   setup do
+    # The codes below end on 31 December 2026: these tests live in the autumn before.
+    travel_to Time.zone.parse("2026-10-18 10:00")
     @admin = User.create!(email_address: "staff@example.org", name: "Staff", admin: true)
     # The page lists the codes after every redirect; tests that care stub it again.
     stub_stripe_get("promotion_codes", { "object" => "list", "has_more" => false, "data" => [] })

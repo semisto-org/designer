@@ -1,14 +1,17 @@
 import clsx from 'clsx'
-import { Clover, Footprints, Hand, House, LayoutGrid, Leaf, Redo2, Shrub, Sprout, TreeDeciduous, Trees, Undo2, Waves, X, type LucideIcon } from 'lucide-react'
+import { Clover, Footprints, Hand, House, LassoSelect, LayoutGrid, Leaf, Shrub, Sprout, TreeDeciduous, Trees, Waves, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { IconButton } from '@/components/ui/IconButton'
 import { RowButton } from '@/components/ui/RowButton'
 import { Segmented } from '@/components/ui/Segmented'
 import { t } from '@/lib/i18n'
 import type { PlantStrata } from '@/relief/growth'
+import type { KeeperState } from '@/relief/keep/keeper'
+import { Steps } from '@/relief/keep/Steps'
 import { WATER_INK, type Ink } from './hand.ts'
 import type { PathKind } from './climb.ts'
 import { PATH_INK, type PathInk } from './pathStroke.ts'
+import { GODET_ID } from './room.ts'
 import type { PlantInk } from './plantStroke.ts'
 import { SHELTER_INK } from './shelterStroke.ts'
 
@@ -60,15 +63,12 @@ const bow = (rank: number, count: number): CSSProperties => ({
   animationDelay: `${(count - rank) * 18}ms`,
 })
 
-/** The ink in hand and its two buttons: what hangs from the land keeps clear of them. */
-export const GODET_ID = 'stroke-godet'
-
 /**
  * The godet: the ink in hand, at the bottom of the sheet, with « Annuler »
  * and « Rétablir » beside it. It opens on the works of the land (water, path,
  * shelter), the plants of the palette and the whole library.
  */
-export function Godet({ ink, inks, pathInk, onTake, onMore, steps, onStep, lesson, touch, quiet }: {
+export function Godet({ ink, inks, pathInk, onTake, onMore, kept, onStep, onGo, onOpen, said, lesson, circles, onCircle, touch, quiet }: {
   ink: Ink | null
   /** The plants within reach, those used last first. */
   inks: PlantInk[]
@@ -76,10 +76,19 @@ export function Godet({ ink, inks, pathInk, onTake, onMore, steps, onStep, lesso
   pathInk: PathInk
   onTake: (ink: Ink | null) => void
   onMore: (page: 'root' | 'plants') => void
-  steps: { undo: boolean; redo: boolean }
+  /** The steps of the history, and what waits for the network. */
+  kept: KeeperState
   onStep: (direction: 'undo' | 'redo') => void
+  onGo: (count: number) => void
+  /** The thread of steps opens. */
+  onOpen: () => void
+  /** What « Annuler » just took back. */
+  said: string | null
   /** What the ink just taken can do, until it is used once. */
   lesson: string | null
+  /** The next stroke of the empty hand goes round several things. */
+  circles: boolean
+  onCircle: (on: boolean) => void
   touch: boolean
   /** A stroke is being drawn: nothing here asks for the eye. */
   quiet: boolean
@@ -126,7 +135,7 @@ export function Godet({ ink, inks, pathInk, onTake, onMore, steps, onStep, lesso
   ]
 
   return (
-    <div ref={root} className={clsx('stroke-keeps pointer-events-none absolute bottom-[calc(1.25rem+var(--ink-up,0rem))] left-(--scene-left) z-20 flex flex-col items-start transition-[left,bottom] duration-200', !quiet && '[&_button]:pointer-events-auto')}>
+    <div ref={root} className={clsx('stroke-keeps pointer-events-none absolute bottom-[calc(1.25rem+var(--ink-up,0rem))] left-(--scene-left) z-20 has-data-thread:z-30 flex flex-col items-start transition-[left,bottom] duration-200', !quiet && '[&_button]:pointer-events-auto')}>
       {open && (
         <div id={id} role="group" aria-label={t('relief_stroke.godet.label')} className="mb-3 flex flex-col items-start gap-1.5">
           {rows.map((row, rank) => (
@@ -152,13 +161,14 @@ export function Godet({ ink, inks, pathInk, onTake, onMore, steps, onStep, lesso
       )}
       {!open && ink?.kind === 'path' && !quiet && (
         <Segmented<PathKind>
-          label={t('relief_stroke.way.label')} value={ink.way} solid onChange={(way) => onTake({ ...PATH_INK, way })} className="pointer-events-auto mb-2 bg-paper [&_button]:min-h-11! [&_button]:px-4! shadow-[0_3px_10px_rgb(26_26_26/0.16)] ring-1 ring-loam-200"
+          label={t('relief_stroke.way.label')} value={ink.way} solid onChange={(way) => onTake({ ...PATH_INK, way })} className="pointer-events-auto mb-2 bg-paper [&_button]:min-h-12! [&_button]:px-4! shadow-[0_3px_10px_rgb(26_26_26/0.16)] ring-1 ring-loam-200"
           options={[{ value: 'path', label: t('relief_stroke.way.path') }, { value: 'track', label: t('relief_stroke.way.track') }]}
         />
       )}
-      {!open && (
+      {!open && !said && (
         <p className="mb-1 max-w-56 -rotate-2 truncate rounded-full bg-paper/90 px-2.5 font-hand text-[1.375rem] font-semibold leading-7 text-loam-900" aria-hidden>{inkName(ink)}</p>
       )}
+      <p role="status" className={clsx(!open && said ? 'stroke-ink mb-1.5 max-w-72 text-balance rounded-2xl rounded-bl-sm bg-paper/95 px-3.5 py-1.5 font-hand text-[1.375rem] font-semibold leading-6 text-loam-900 shadow-[0_3px_10px_rgb(26_26_26/0.14)]' : 'sr-only')}>{open ? null : said}</p>
       <div id={GODET_ID} className="flex items-center gap-2">
         <IconButton
           label={open ? t('relief_stroke.godet.close') : `${t('relief_stroke.godet.open')} (${inkName(ink)})`}
@@ -167,14 +177,13 @@ export function Godet({ ink, inks, pathInk, onTake, onMore, steps, onStep, lesso
         >
           {open ? <span className="flex size-6 text-loam-800"><X /></span> : <InkDab ink={ink} />}
         </IconButton>
-        {(['undo', 'redo'] as const).map((direction) => (
+        {!ink && !open && (
           <IconButton
-            key={direction} label={t(`relief_stroke.godet.${direction}`)} disabled={!steps[direction]} onClick={() => onStep(direction)}
-            className={clsx('size-11! bg-paper! text-loam-800! shadow-[0_3px_10px_rgb(26_26_26/0.18)] ring-1 ring-loam-200 disabled:opacity-100! disabled:[&_svg]:opacity-35', quiet && 'opacity-40!')}
-          >
-            {direction === 'undo' ? <Undo2 /> : <Redo2 />}
-          </IconButton>
-        ))}
+            label={t('relief_repair.circle.button')} pressed={circles} onClick={() => onCircle(!circles)}
+            className={clsx('size-12! bg-paper! text-loam-800! shadow-[0_3px_10px_rgb(26_26_26/0.18)] ring-1 ring-loam-200', circles && 'ring-2! ring-prune-600!', quiet && 'opacity-40!')}
+          ><LassoSelect /></IconButton>
+        )}
+        <Steps state={kept} onStep={onStep} onGo={onGo} onOpen={() => { setOpen(false); onOpen() }} quiet={quiet} />
       </div>
     </div>
   )

@@ -1,4 +1,5 @@
 import * as Sentry from '@sentry/react'
+import { withoutSecretLinks } from '@/lib/secretLinks'
 import { reloadingForFreshBuild } from '@/lib/staleChunks'
 
 // Browser error tracking. The DSN comes from a meta tag rendered by the
@@ -20,7 +21,7 @@ if (dsn) {
     replaysOnErrorSampleRate: 0,
     // A tab reloading itself for a fresh build (lib/staleChunks.ts) throws
     // on its way out; the reload is the fix, so nothing is reported.
-    beforeSend: (event) => (reloadingForFreshBuild() ? null : event),
+    beforeSend: (event) => (reloadingForFreshBuild() ? null : withoutSecretLinks(event)),
   })
 }
 

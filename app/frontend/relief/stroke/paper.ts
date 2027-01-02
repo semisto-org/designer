@@ -2,7 +2,7 @@
 // canvas above the 3D picture. A stroke that grows costs a few paths, never
 // another picture of the garden. It holds no memory while nothing is drawn.
 
-import { PAPER } from './colours.ts'
+import { PAPER, PENCIL } from './colours.ts'
 import type { Px } from './recognise.ts'
 import { lengthOf } from './room.ts'
 import type { Sight, Spot3 } from './sight.ts'
@@ -22,6 +22,9 @@ export type LineStyle = {
   /** Its corners stay corners: what is built, not what grows. */
   square?: boolean
 }
+/** A wash runs over its outline by this much (px), its edge included. */
+const RIM_PX = 12
+
 /** What stands on the land and hides the paint behind it (m). */
 export type Standing = { foot: Spot3; height: number; radius: number; /** Bare trunk under the crown, as a share of the height. */ trunk: number }
 export type AreaStyle = { color: string; alpha: number; /** Paint gathers along the rim, as watercolour does. */ rim?: number; edge?: LineStyle; square?: boolean }
@@ -136,10 +139,20 @@ export class Paper {
     if (style.edge) for (const ring of rings) this.line(ring, { ...style.edge, square: style.square }, true)
   }
 
-  /** The paint lies on the ground: it is wiped off what stands before it, crown by crown. */
-  behind(standing: readonly Standing[]) {
+  /** The paint lies on the ground: it is wiped off what stands before it, crown by crown, where `painted` lies. */
+  behind(standing: readonly Standing[], painted: ReadonlyArray<readonly Spot3[]>) {
     const sight = this.sight
     if (!sight || !standing.length) return
+    let [x0, x1, y0, y1] = [Infinity, -Infinity, Infinity, -Infinity]
+    for (const ring of painted) {
+      for (const { x, y } of sight.area(ring)) {
+        if (x < x0) x0 = x
+        if (x > x1) x1 = x
+        if (y < y0) y0 = y
+        if (y > y1) y1 = y
+      }
+    }
+    if (x0 > x1) return
     const g = this.g
     g.globalCompositeOperation = 'destination-out'
     for (const { foot, height, radius, trunk } of standing) {
@@ -152,6 +165,7 @@ export class Paper {
       const wide = radius * metre
       const half = (tall * (1 - trunk)) / 2 + wide * steep * 0.6
       const middle = { x: top.x + (low.x - top.x) * (1 - trunk) / 2, y: top.y + (low.y - top.y) * (1 - trunk) / 2 }
+      if (middle.x + wide < x0 - RIM_PX || middle.x - wide > x1 + RIM_PX || middle.y + half < y0 - RIM_PX || middle.y - half > y1 + RIM_PX) continue
       g.drawImage(blot(), middle.x - wide, middle.y - half, wide * 2, half * 2)
     }
     g.globalCompositeOperation = 'source-over'
@@ -281,6 +295,112 @@ export class Paper {
     g.fillStyle = color
     g.fill()
     g.globalAlpha = 1
+  }
+
+  // ---- Handles, drawn flat on the screen ------------------------------------------
+
+  /** The pencil ring around what one holds. */
+  circle(at: Px, radius: number, style: LineStyle) {
+    const g = this.g
+    g.beginPath()
+    g.arc(at.x, at.y, radius, 0, 2 * Math.PI)
+    if (style.edge) {
+      g.globalAlpha = 0.5
+      g.strokeStyle = PAPER
+      g.lineWidth = style.width + style.edge
+      g.stroke()
+    }
+    g.globalAlpha = style.alpha ?? 1
+    g.setLineDash(style.dash ?? [])
+    g.strokeStyle = style.color
+    g.lineWidth = style.width
+    g.stroke()
+    g.setLineDash([])
+    g.globalAlpha = 1
+  }
+
+  /** A handle one takes: a paper disc rimmed in pencil, with what it does. */
+  knob(at: Px, radius: number, fill: string, does: 'turn' | 'spread' | 'carry' | null) {
+    const g = this.g
+    g.beginPath()
+    g.arc(at.x, at.y, radius, 0, 2 * Math.PI)
+    g.shadowColor = 'rgb(26 26 26 / 0.3)'
+    g.shadowBlur = 5
+    g.shadowOffsetY = 1.5
+    g.fillStyle = fill
+    g.fill()
+    g.shadowColor = 'transparent'
+    g.shadowBlur = g.shadowOffsetY = 0
+    g.lineWidth = does ? 1.6 : 2
+    g.strokeStyle = fill === PAPER ? PENCIL : PAPER
+    g.stroke()
+    if (!does) return
+    const { x, y } = at
+    const r = radius * 0.5
+    const head = (px: number, py: number, dx: number, dy: number) => {
+      g.moveTo(px - dx * 3.6 - dy * 3.6, py - dy * 3.6 + dx * 3.6)
+      g.lineTo(px, py)
+      g.lineTo(px - dx * 3.6 + dy * 3.6, py - dy * 3.6 - dx * 3.6)
+    }
+    g.beginPath()
+    if (does === 'turn') {
+      g.arc(x, y, r, -2.6, 1.4)
+      const [ex, ey] = [x + Math.cos(1.4) * r, y + Math.sin(1.4) * r]
+      head(ex - 1.5, ey, -1, 0.17)
+    } else {
+      const ways = does === 'carry' ? [[1, 0], [-1, 0], [0, 1], [0, -1]] : [[0.7, 0.7], [-0.7, -0.7]]
+      const long = radius * 0.62
+      for (const [dx, dy] of ways) {
+        g.moveTo(x + dx * 1.5, y + dy * 1.5)
+        g.lineTo(x + dx * long, y + dy * long)
+        head(x + dx * long, y + dy * long, dx, dy)
+      }
+    }
+    g.lineWidth = 1.9
+    g.strokeStyle = PENCIL
+    g.stroke()
+  }
+
+  /** The side something faces. */
+  arrow(from: Spot3, to: Spot3, style: LineStyle) {
+    const [a, b] = [this.sight?.at(from), this.sight?.at(to)]
+    if (!a || !b) return
+    const long = Math.hypot(b.x - a.x, b.y - a.y)
+    if (long < 6) return
+    const [ux, uy] = [(b.x - a.x) / long, (b.y - a.y) / long]
+    const h = Math.min(9, long * 0.45)
+    this.stroke([[a, b], [{ x: b.x - ux * h - uy * h * 0.7, y: b.y - uy * h + ux * h * 0.7 }, b, { x: b.x - ux * h + uy * h * 0.7, y: b.y - uy * h - ux * h * 0.7 }]], { ...style, square: true }, 0)
+  }
+
+  /** What a loop on the screen takes in. */
+  fillTrail(points: readonly Px[], color: string, alpha: number) {
+    if (points.length < 3) return
+    const g = this.g
+    g.beginPath()
+    trace(g, points)
+    g.closePath()
+    g.globalAlpha = alpha
+    g.fillStyle = color
+    g.fill()
+    g.globalAlpha = 1
+  }
+
+  /** Caught: a tick in pencil at its foot. */
+  mark(at: Px) {
+    const g = this.g
+    g.beginPath()
+    g.arc(at.x, at.y, 9, 0, 2 * Math.PI)
+    g.fillStyle = PAPER
+    g.fill()
+    g.lineWidth = 1.6
+    g.strokeStyle = PENCIL
+    g.stroke()
+    g.beginPath()
+    g.moveTo(at.x - 4, at.y)
+    g.lineTo(at.x - 1, at.y + 3.5)
+    g.lineTo(at.x + 4.5, at.y - 3.5)
+    g.lineWidth = 2.2
+    g.stroke()
   }
 
   /** A few words by hand on the land. */

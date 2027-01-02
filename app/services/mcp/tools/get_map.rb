@@ -56,6 +56,7 @@ module Mcp
           photos: map.photos.count,
           drone_views: drone_views(map),
           discussion: discussion(map),
+          **client_walk(map),
           observation_year: MapFeature::SeasonSign.observation_year(map),
           first_hour: first_hour(map),
           # « Ce mois-ci sur ton terrain »: what the placed plants do this month
@@ -69,6 +70,8 @@ module Mcp
           publication: publication(map),
           deliverable: deliverable(map),
           implementation: implementation(map),
+          # Only a quick first relief exists: said to the admins who may ask for one, so that an AI does not take it for the real one.
+          **first_relief(map),
           season: season(map),
           team_season: team_season(map),
           team_project: team_project(map),
@@ -118,6 +121,13 @@ module Mcp
             view_3d_url: ("#{map_url(map)}/relief" if map.terrain&.ready?)
           }.compact
         end
+      end
+
+      def first_relief(map)
+        first = map.first_terrain if user.admin? && !map.terrain&.ready?
+        return {} unless first&.ready?
+
+        { first_relief: { cell_size_m: first.cell_size_m, note: t("notes.first_relief") } }
       end
 
       # The walks made with the phone; list_site_visits gives each one.
@@ -572,11 +582,33 @@ module Mcp
           note = t(map.variants.any? ? "notes.variants" : "notes.no_variants")
           note = "#{note} #{t("notes.variant_tag_homonyms", tags: homonyms.map { "« #{_1[:tag]} »" }.to_sentence(locale: I18n.locale))}" if homonyms.any?
           {
-            list: map.variants.includes(:created_by).map { |v| v.as_json.merge(own_elements: own[v.id].to_i) },
+            list: map.variants.includes(:created_by).map { |v| v.as_json.merge(own_elements: own[v.id].to_i, **to_buy(map, v)) },
             tag_homonyms: homonyms.presence,
             note:,
-            panel_url: "#{map_url(map)}?panel=variants"
+            panel_url: "#{map_url(map)}?panel=variants",
+            **side_by_side(map)
           }.compact
+        end
+
+        # « Deux idées » (relief/ideas), for the admins who try the new hand
+        # (TriesStrokeHand): what each idea asks to buy, as the 3D page says
+        # it, and where the person sees both at once.
+        def to_buy(map, variant)
+          user.admin? ? { to_buy: Ideas::Needs.new(map, variant).as_json } : {}
+        end
+
+        def side_by_side(map)
+          return {} unless user.admin? && map.variants.many? && map.terrain&.ready?
+
+          { side_by_side: { url: "#{map_url(map)}/relief?hand=stroke", note: t("notes.side_by_side") } }
+        end
+
+        # « La balade » (relief/walk), for the admins who compose one with the new hand.
+        def client_walk(map)
+          return {} unless user.admin? && ClientChannel.shown_to?(user, map)
+
+          told = Walks::Told.new(map, user).as_json
+          told ? { client_walk: told.merge(url: "#{map_url(map)}/relief?hand=stroke&balade", note: t("notes.client_walk")) } : {}
         end
 
         # « Phases du projet »: the phase in progress and the ones put away

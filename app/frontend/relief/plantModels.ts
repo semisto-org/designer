@@ -29,8 +29,9 @@ import * as THREE from 'three'
 import { foliageOf, graftTrunk, plantHeading, plantShape, seasonLook, sizeAt, sizeJitter, todaysSeasonMonth, trunkRadius, type CrownLook, type PlantStrata, type ScenePlant } from './growth.ts'
 import { gatherInstances } from './instances.ts'
 import { barkColor, densityOf, flowerColor, fruitColor, type LeafTexture } from './plantLook.ts'
-import { blend, leafPaint, NATURAL_GREENS, shadePaint, STRAW, TWIGS } from './plantPaint.ts'
+import { blend, leafPaint, NATURAL_GREENS, PENCILLED, shadePaint, STRAW, TWIGS } from './plantPaint.ts'
 import type { LivingPlants } from './livingPlants.ts'
+import type { SunCasters } from './sunCasters.ts'
 
 export { NATURAL_GREENS }
 
@@ -167,9 +168,35 @@ function shapesOf(plant: ScenePlant): Shape[] {
   return shapes
 }
 
+const WHOLE = [1, 1, 1]
+const WOODY = new Set<Shape>(['trunk', 'stems', 'branches'])
+
+/**
+ * The sun casts a plant leaf by leaf (sunCasters.ts) even where the eye sees
+ * a simple crown: the shade it receives is read half a crown towards the sun,
+ * clear of its own leaves, which would speckle the side in full light.
+ */
+function clearOfItsLeaves(material: THREE.MeshStandardMaterial) {
+  material.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader.replace('#include <shadowmap_vertex>', `#include <shadowmap_vertex>
+      #if defined( USE_SHADOWMAP ) && defined( USE_INSTANCING ) && NUM_DIR_LIGHT_SHADOWS > 0
+        vec3 alongLight = vec3(directionalShadowMatrix[0][0][2], directionalShadowMatrix[0][1][2], directionalShadowMatrix[0][2][2]);
+        vDirectionalShadowCoord[0].z -= 0.5 * max(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz)) * length(alongLight);
+      #endif`)
+  }
+  material.customProgramCacheKey = () => 'simple-crown'
+}
+
 const ZERO = new THREE.Matrix4().makeScale(0, 0, 0)
 /** How much of a ghost plant shows: enough to read its size, not enough to take it for planted. */
 const GHOST_OPACITY = 0.55
+/** Drawn in pencil, it is told from the plants by its colour: it can be seen from farther. */
+const PENCIL_OPACITY = 0.82
+/** A drawing in pencil keeps its leaves in winter (mid-June). */
+const PENCIL_MONTH = 6.5
+
+/** A plant that moves: its rank, where it goes (grid metres) and the ground there (real altitude). */
+export type PlantMove = { index: number; x: number; y: number; altitude: number }
 
 export class PlantLayer {
   group = new THREE.Group()
@@ -187,6 +214,7 @@ export class PlantLayer {
   /** Per plant, how much of its crown another's shadow covers at the sun's instant (0–1), or null. */
   private shade: Float32Array | null = null
   private frame = { x0: 0, z0: 0, zBase: 0, exaggeration: 1 }
+  private readonly pencil: boolean
   private living: LivingPlants | null
   /** Per plant: 1 when the living plants draw it; per mesh, every instance (place and colour) as if none were hidden. */
   private hidden: Uint8Array
@@ -195,11 +223,14 @@ export class PlantLayer {
 
   /**
    * `ghost`: drawn see-through, for a plant that is not on the map yet (an
-   * AI's draft, or the one being placed or moved in 3D). `living`: draws the
+   * AI's draft, or the one being placed or moved in 3D). `pencil`: in the grey
+   * of a pencil, in leaf all year (relief/proposals). `living`: draws the
    * plants near the eye branch by branch, in place of their simple shape.
    */
-  constructor(plants: ScenePlant[], altitudes: Float32Array, { ghost = false, living = null }: { ghost?: boolean; living?: LivingPlants | null } = {}) {
+  constructor(plants: ScenePlant[], altitudes: Float32Array, { ghost = false, pencil = false, living = null }: { ghost?: boolean; pencil?: boolean; living?: LivingPlants | null } = {}) {
     this.plants = plants
+    this.pencil = pencil
+    if (pencil) this.month = PENCIL_MONTH
     this.altitudes = altitudes
     this.living = living
     this.hidden = new Uint8Array(plants.length)
@@ -214,10 +245,12 @@ export class PlantLayer {
       const material = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.95, metalness: 0, flatShading: shape !== 'trunk' && shape !== 'stems' && shape !== 'branches', side: shape === 'weep' ? THREE.DoubleSide : THREE.FrontSide })
       if (ghost) {
         material.transparent = true
-        material.opacity = GHOST_OPACITY
+        material.opacity = pencil ? PENCIL_OPACITY : GHOST_OPACITY
         material.depthWrite = false
       }
+      if (living && !WOODY.has(shape)) clearOfItsLeaves(material)
       const mesh = new THREE.InstancedMesh(shapeGeometry(shape), material, counts[shape])
+      if (living) mesh.userData.plant = true
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
       mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(counts[shape] * 3), 3)
       // The bounding sphere changes with every year: never culled.
@@ -232,7 +265,7 @@ export class PlantLayer {
       for (const [shape, slot] of Object.entries(this.slots[index]) as [Shape, number][]) this.owners.get(shape)![slot] = index
     })
     if (living) {
-      living.attach(plants, altitudes, (hidden) => this.setHidden(hidden))
+      living.attach(plants, altitudes, (hidden) => this.setHidden(hidden), (casters, skipped) => this.castSimple(casters, skipped))
       this.group.add(living.group)
     }
     this.setColors(NATURAL_GREENS)
@@ -248,6 +281,23 @@ export class PlantLayer {
     if (hidden.every((value, i) => value === this.hidden[i])) return
     this.hidden.set(hidden)
     this.showShapes()
+  }
+
+  /** The simple shapes of the plants the sun has no model for (all but those `skipped`), whole or hidden to the eye. */
+  private castSimple(casters: SunCasters, skipped: Uint8Array) {
+    const matrix = new THREE.Matrix4()
+    for (const [shape, mesh] of this.meshes) {
+      // Flowers and fruits lie on the crown that already casts.
+      if (shape === 'dots') continue
+      const matrices = this.matrices.get(shape)!
+      const key = `shape ${shape}`
+      this.owners.get(shape)!.forEach((owner, slot) => {
+        if (skipped[owner] || !(matrices[slot * 16] || matrices[slot * 16 + 2])) return
+        const { index, attributes } = mesh.geometry
+        casters.shelf.put(key, { position: attributes.position.array, index: index?.array ?? null, open: shape === 'weep' })
+        casters.add(key, matrix.fromArray(matrices, slot * 16), WHOLE)
+      })
+    }
   }
 
   /**
@@ -282,7 +332,8 @@ export class PlantLayer {
       const season = seasonLook(plant, this.month)
       const look = plant.look
       for (const [shape, slot] of Object.entries(this.slots[index]) as [Shape, number][]) {
-        if (shape === 'trunk' || shape === 'stems') color.set(barkColor(look))
+        if (this.pencil) color.set(WOODY.has(shape) ? PENCILLED.wood : PENCILLED.leaf)
+        else if (shape === 'trunk' || shape === 'stems') color.set(barkColor(look))
         // Twigs take a little of their bark (a birch stands pale in winter).
         else if (shape === 'branches') blend(color.set(TWIGS), barkColor(look), 0.45)
         else if (shape === 'dots') color.set(season.blossom ? flowerColor(look, plant.seed) : fruitColor(look, plant.form === 'tree'))
@@ -310,6 +361,7 @@ export class PlantLayer {
 
   /** Every plant as it looks in `month` (1 = 1 January … 13 = 31 December). */
   setMonth(month: number) {
+    if (this.pencil) return
     this.month = month
     this.setColors(this.colors)
     this.setYear(this.year)
@@ -324,18 +376,27 @@ export class PlantLayer {
   /** Every plant at its size `year` years after year 0 (fractions grow smoothly). */
   setYear(year: number) {
     this.year = year
+    this.lay(this.plants.keys())
+    this.showShapes()
+    this.tellLiving()
+  }
+
+  /** Some plants, at their size and in their place. */
+  private lay(indices: Iterable<number>) {
+    const { year } = this
     const { x0, z0, zBase, exaggeration } = this.frame
     const matrix = new THREE.Matrix4()
     const position = new THREE.Vector3()
     const scale = new THREE.Vector3()
     const turn = new THREE.Quaternion()
     const up = new THREE.Vector3(0, 1, 0)
-    this.plants.forEach((plant, index) => {
+    for (const index of indices) {
+      const plant = this.plants[index]
       const slots = this.slots[index]
       const grown = sizeAt(plant, year - plant.start)
       if (!grown) {
         for (const [shape, slot] of Object.entries(slots) as [Shape, number][]) ZERO.toArray(this.matrices.get(shape)!, slot * 16)
-        return
+        continue
       }
       const jitter = sizeJitter(plant)
       const size = { height: grown.height * jitter, spread: grown.spread * jitter }
@@ -380,20 +441,23 @@ export class PlantLayer {
           if ((season.blossom || season.fruit) && season.leaf > 0.3) set('dots', 0, shape.radius * 1.02, shape.height * tuft * 1.05)
         }
       }
-    })
-    this.showShapes()
-    this.tellLiving()
+    }
   }
 
   /** Moves plant `index` (grid metres, ground altitude in metres), as the pointer carries it. */
-  moveTo(index: number, x: number, y: number, altitude: number) {
-    const plant = this.plants[index]
-    if (!plant) return
-    plant.x = x
-    plant.y = y
-    this.altitudes[index] = altitude
-    // A new frame object: every place is read again.
-    this.place({ ...this.frame })
+  moveTo(index: number, x: number, y: number, altitude: number) { this.moveMany([{ index, x, y, altitude }]) }
+
+  /** Several at once: only those are laid again. */
+  moveMany(moves: readonly PlantMove[]) {
+    const there = moves.filter(({ index }) => this.plants[index])
+    for (const { index, x, y, altitude } of there) {
+      this.plants[index].x = x
+      this.plants[index].y = y
+      this.altitudes[index] = altitude
+    }
+    this.lay(there.map((move) => move.index))
+    this.showShapes()
+    this.living?.moved(there.map((move) => move.index))
   }
 
   /**
@@ -432,8 +496,14 @@ export class PlantLayer {
     return null
   }
 
-  dispose() {
+  /** Its place near the eye is for the layer that comes after it. */
+  leave() {
     this.living?.detach()
+    this.living = null
+  }
+
+  dispose() {
+    this.leave()
     for (const mesh of this.meshes.values()) {
       mesh.geometry.dispose()
       ;(mesh.material as THREE.Material).dispose()

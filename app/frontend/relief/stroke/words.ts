@@ -2,16 +2,24 @@
 import { t } from '@/lib/i18n'
 import { formatNumber, formatSurface } from '@/relief/format'
 import type { Made } from './hand.ts'
+import type { Close } from './near.ts'
 import type { Note } from './notes.ts'
 
 /** Two figures after the comma never help on the land: 3,4 m, then 18 m. */
 export const metres = (m: number) => `${formatNumber(m, m < 10 && m % 1 ? 1 : 0)} m`
-const surface = (m2: number) => (m2 < 10 && m2 % 1 ? `${formatNumber(m2, 1)} m²` : formatSurface(m2))
+/** To the centimetre under a metre, the decimetre under ten: a round distance reads as one. */
+export const fine = (m: number) => (m < 0.995 ? `${formatNumber(Math.round(m * 100), 0)} cm` : metres(Math.round(m * 10) / 10))
+export const surface = (m2: number) => (m2 < 10 && m2 % 1 ? `${formatNumber(m2, 1)} m²` : formatSurface(m2))
 
 /** Water held, to the litre under a cubic metre, to the tenth above: the sheet's own rounding. */
 export function water(m3: number): string {
   if (m3 < 1) return t('drawing.computed.liters', { value: formatNumber(Math.round(m3 * 1000)) })
   return t('drawing.computed.cubic_meters', { value: formatNumber(m3, m3 % 1 ? 1 : 0) })
+}
+
+/** What stands too close, how far, and why it matters. */
+export function closeLine({ rule, metres: far, other }: Pick<Close, 'rule' | 'metres'> & { other: { name: string } }): string {
+  return joined(t(`relief_repair.near.${rule}`, { name: other.name, distance: fine(far) }))
 }
 
 export type Lines = { title: string; more: string[] }
@@ -51,7 +59,7 @@ const row = (note: Extract<Note, { kind: 'row' }>, spacing: number) => (note.ful
   : t('relief_stroke.note.every', { distance: metres(spacing), length: metres(note.lengthM) }))
 
 /** Why a plant, a row or a patch is not at its best where it goes. */
-function fit({ about, partly = false }: { about: string | null; partly?: boolean }): string[] {
+export function fit({ about, partly = false }: { about: string | null; partly?: boolean }): string[] {
   if (!about) return []
   const why = t(`relief.planting.fit.${about}`)
   return [partly ? t('relief_stroke.note.partly', { why: why[0].toLowerCase() + why.slice(1) }) : why]
@@ -64,7 +72,7 @@ const joinedLines = ({ title, more }: Lines): Lines => ({ title: joined(title), 
 /** What rides beside the tip. */
 export const noteLines = (note: Note, name: string, spacing: number): Lines => joinedLines(noted(note, name, spacing))
 /** What its tag says once it is drawn. */
-export const madeLines = (made: Made): Lines => joinedLines(tagged(made))
+export const madeLines = (made: Pick<Made, 'note' | 'ink'>): Lines => joinedLines(tagged(made))
 
 function noted(note: Note, name: string, spacing: number): Lines {
   switch (note.kind) {
@@ -81,7 +89,7 @@ function noted(note: Note, name: string, spacing: number): Lines {
   }
 }
 
-function tagged({ note, ink }: Made): Lines {
+function tagged({ note, ink }: Pick<Made, 'note' | 'ink'>): Lines {
   const name = ink.kind === 'plant' ? ink.name : ''
   const spacing = ink.kind === 'plant' ? ink.spacing : 0
   if (note.kind === 'swale') return { title: t('relief_stroke.made.swale', { length: metres(note.lengthM) }), more: waterLines(note) }

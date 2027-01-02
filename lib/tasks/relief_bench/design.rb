@@ -25,6 +25,9 @@ module ReliefBench
     SHARED_IN = 3
     SECOND_VARIANT = { "sub_canopy" => 9, "shrub" => 22, "herbaceous" => 14 }.freeze
 
+    # What a nursery asks for a young plant of these layers (€, invented); the others have no price yet, as on a real map.
+    PRICES = { "canopy" => 32, "sub_canopy" => 24.5, "shrub" => 8.9 }.freeze
+
     PATH = [ [ -46, 30 ], [ -38, 21 ], [ -24, 13 ], [ -9, 9 ], [ -3, 3 ] ].freeze
     LOOP = [ [ -3, 3 ], [ -1, -13 ], [ 12, -22 ], [ 30, -21 ], [ 47, -8 ], [ 46, 12 ], [ 30, 26 ], [ 8, 28 ], [ -12, 21 ], [ -24, 13 ] ].freeze
     LOWER_PATH = [ [ -24, 13 ], [ -35, -6 ], [ -42, -22 ], [ -28, -33 ], [ -12, -31 ], [ -1, -13 ] ].freeze
@@ -64,6 +67,7 @@ module ReliefBench
       structures
       furniture
       plants(first, second, second_editor)
+      palette
       [ first, second ]
     end
 
@@ -135,6 +139,14 @@ module ReliefBench
         # The second variant is another idea of the same places: its plants may stand where the first one's do.
         @stands.reject! { |stand| stand[:variant] == first.id }
         SECOND_VARIANT.each { |layer, count| count.times { |i| plant(layer, i, variant: second, planted_on: nil, by: second_editor) } }
+      end
+
+      def palette
+        PRICES.each do |layer, price|
+          LAYERS[layer].last.map { species(_1) }.uniq.each do |chosen|
+            @map.palette_items.find_or_create_by!(species: chosen) { |item| item.assign_attributes(strata: layer, unit_price: price) }
+          end
+        end
       end
 
       def plant(layer, index, variant:, planted_on:, by:)

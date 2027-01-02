@@ -21,6 +21,18 @@ class Maps::HarvestsControllersTest < ActionDispatch::IntegrationTest
     assert_empty response.parsed_body["harvests"]
   end
 
+  test "a plant without an edible fruit gets no section and no advice" do
+    sign_in_as users(:michael)
+    alder = @map.features.create!(layer: "plants", kind: "plant", geometry: point, properties: { "species_id" => plant_species(:alder).id, "planted_on" => "2020-03-01" })
+    get map_feature_plant_harvests_path(@map, alder), as: :json
+    assert_nil response.parsed_body["plant"]
+    assert_nil response.parsed_body["advice"]
+
+    get map_feature_plant_harvests_path(@map, @apples.first), as: :json
+    assert response.parsed_body["plant"]["harvestable"]
+    assert response.parsed_body["advice"]
+  end
+
   test "an invalid line is refused with its reason" do
     sign_in_as users(:michael)
     post map_feature_plant_harvests_path(@map, @apples.first), params: { plant_harvest: { noted_on: Date.current.iso8601, stage: "on_tree" } }, as: :json

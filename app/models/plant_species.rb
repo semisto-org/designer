@@ -15,6 +15,8 @@ class PlantSpecies < ApplicationRecord
   LOOK_FACETS = PlantLook::TRAITS
   SINGLE_FACETS = [ *%i[plant_type strata foliage_type life_cycle growth_rate root_system fertility soil_richness crown_form], *LOOK_FACETS ].freeze
   LIST_FACETS = %i[exposures soil_moisture soil_types soil_ph edible_parts eco_services toxic_for].freeze
+  # The edible parts a harvest is about (HarvestLog): fruit, nuts, seeds.
+  FRUIT_PARTS = %w[fruit seed].freeze
   MONTH_FIELDS = %i[flowering_months fruiting_months harvest_months pruning_months].freeze
   SIZE_FIELDS = %i[height_min_m height_max_m spread_min_m spread_max_m].freeze
   RATING_FIELDS = %i[watering_need edible_rating medicinal_rating].freeze
@@ -27,7 +29,7 @@ class PlantSpecies < ApplicationRecord
   CHILL_HOURS = 0..3000
   DEGREE_DAYS = 0..6000
 
-  provenanced_fields :common_names, *SINGLE_FACETS, *LIST_FACETS, *MONTH_FIELDS, *SIZE_FIELDS, *RATING_FIELDS,
+  provenanced_fields :common_names, :common_names_nl, *SINGLE_FACETS, *LIST_FACETS, *MONTH_FIELDS, *SIZE_FIELDS, *RATING_FIELDS,
                      *COUNTRY_FIELDS, *YEAR_FIELDS, *CLIMATE_NEED_FIELDS, :hardiness_zone, :min_temperature_c
 
   # Strata a plant plays by default, from its habit (a designer adjusts it
@@ -52,8 +54,11 @@ class PlantSpecies < ApplicationRecord
   has_many :observations, class_name: "PlantObservation", foreign_key: :species_id, inverse_of: :species, dependent: :nullify
   has_many :value_checks, class_name: "PlantValueCheck", foreign_key: :species_id, inverse_of: :species, dependent: :delete_all
   has_many :corrections, class_name: "PlantCorrection", foreign_key: :species_id, inverse_of: :species, dependent: :delete_all
-  has_many :photos, -> { order(:position, :id) }, class_name: "PlantPhoto", foreign_key: :species_id,
-           inverse_of: :species, dependent: :destroy
+  has_many :photos, -> { where(hidden: false).order(:position, :id) }, class_name: "PlantPhoto", foreign_key: :species_id,
+           inverse_of: :species
+  # With the ones a reviewer took off the sheet.
+  has_many :all_photos, class_name: "PlantPhoto", foreign_key: :species_id, inverse_of: false, dependent: :destroy
+  has_many :reviews, class_name: "PlantReview", foreign_key: :species_id, inverse_of: :species, dependent: :nullify
 
   normalizes :latin_name, with: ->(n) { n.to_s.squish.sub(/\A(\p{L})/) { $1.upcase } }
   normalizes :native_countries, :invasive_countries, with: ->(codes) { Array(codes).map { |c| c.to_s.upcase }.uniq.sort }
@@ -149,11 +154,21 @@ class PlantSpecies < ApplicationRecord
 
   def visible_to?(user) = self.class.visible_to(user).exists?(id)
 
+  # Its Dutch names, as a field of its own: they have their own provenance.
+  def common_names_nl = common_names.select { |n| n.language == "nl" }.map(&:name)
+
   def default_strata = strata.presence || self.class.default_strata_for(plant_type) || "shrub"
 
   def nitrogen_fixer? = eco_services.include?("nitrogen")
   def melliferous? = eco_services.include?("mellifere")
   def edible? = edible_rating.present? || edible_parts.any?
+  def edible_fruit? = edible_parts.intersect?(FRUIT_PARTS)
+  # Toxic to people, with no part known to be edible.
+  def poisonous? = toxic_for.include?("humans") && !edible?
+
+  # When there is something to pick. The sheet of an inedible plant may still
+  # carry harvest months (alder buckthorn): they are not an invitation.
+  def picking_months = edible? ? harvest_months : []
   def native_in?(country) = country.present? && native_countries.include?(country.to_s.upcase)
   def invasive_in?(country) = country.present? && invasive_countries.include?(country.to_s.upcase)
   def woody? = %w[tree shrub small-shrub climber].include?(plant_type)

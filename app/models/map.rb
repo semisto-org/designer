@@ -67,6 +67,8 @@ class Map < ApplicationRecord
   has_many :discussion_comments, class_name: "Comment", dependent: :destroy
   # « Avec le client »: the conversation with the people the project is for.
   has_one :client_channel, dependent: :destroy
+  # « La balade »: the stops composed in 3D for the clients, and what they open.
+  has_one :client_walk, dependent: :destroy
   has_many :service_requests, dependent: :destroy
   has_many :drone_missions, dependent: :restrict_with_error
   has_one :financial_plan, dependent: :destroy

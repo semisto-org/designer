@@ -6,6 +6,12 @@
 # The others stay on the map and in its 3D view, to look at, compare, draw
 # in, print and present.
 class MapVariant < ApplicationRecord
+  include Thrown
+  # A comparison open in the 3D view follows what teammates do to the ideas.
+  include MapActivity
+
+  map_activity :variants
+
   MAX_PER_MAP = 10
 
   belongs_to :map, touch: true
@@ -27,7 +33,7 @@ class MapVariant < ApplicationRecord
   # Its own elements go to the map's trash with it (⌘Z-able for 30 days, as a deleted element).
   before_destroy :trash_features, prepend: true
   # A map that keeps variants always retains one.
-  after_destroy :retain_another
+  after_destroy :retain_another, if: :retained?
 
   # The key two names are compared on: case and edge spaces do not count,
   # accents do (« Jardin-forêt » is not « Jardin-foret »).
@@ -86,13 +92,16 @@ class MapVariant < ApplicationRecord
 
   # A copy of one element in another variant, or in the common project
   # (`into` nil): an idea taken from a teammate's sketch into the shared
-  # one, while their sketch keeps it.
+  # one, while their sketch keeps it. An end of a ditch that was tied to
+  # nothing stays so: read again, it would find the very ditch it copies.
+  # The copy knows what it was made from (`origin_id`).
   def self.copy_feature!(feature, into:, by: nil)
+    ends = feature.water_link? ? { "from_id" => nil, "to_id" => nil } : {}
     feature.map.features.create!(
       layer: feature.layer, kind: feature.kind, name: feature.name, notes: feature.notes,
       geometry: feature.geometry, style: feature.style, tags: feature.tags, source: "human",
-      properties: feature.properties.except("number", "phase_id"), variant: into,
-      created_by: by, updated_by: by
+      properties: ends.merge(feature.properties.except("number", "phase_id")), variant: into,
+      origin_id: feature.first_origin_id, created_by: by, updated_by: by
     )
   end
 
@@ -113,8 +122,5 @@ class MapVariant < ApplicationRecord
       features.find_each { |feature| feature.trash! }
     end
 
-    def retain_another
-      return unless retained?
-      map.variants.ordered.first&.update!(retained: true)
-    end
+    def retain_another = map.variants.ordered.first&.update!(retained: true)
 end

@@ -100,9 +100,11 @@ export default function PlantPanel({ feature, frame, lead, extra }: {
 
   const months: YearMonths = useMemo(() => {
     const cultivar = sheet?.varieties.find((v) => v.id === facts.varietyId)
+    // « C'est le mois de sa récolte » is never said of a fruit nobody should eat.
+    const fruitEaten = sheet?.edibleParts.some((part) => part === 'fruit' || part === 'seed')
     return {
       flowering: sheet?.floweringMonths ?? [], pruning: sheet?.pruningMonths ?? [],
-      harvest: cultivar?.pickingMonth ? [cultivar.pickingMonth] : sheet?.fruitingMonths ?? [],
+      harvest: cultivar?.pickingMonth ? [cultivar.pickingMonth] : fruitEaten ? sheet?.fruitingMonths ?? [] : [],
     }
   }, [sheet, facts.varietyId])
   const measurable = planted && facts.grows != null && MEASURED_STRATA.includes(facts.grows)

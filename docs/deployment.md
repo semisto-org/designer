@@ -168,7 +168,8 @@ Used only by the one-off command `bin/rails catalog:import_terranova` (genera, s
 | Variable | Role |
 |---|---|
 | `PLANTNET_API_KEY` | Optional. Turns on « Identifier l'espèce par photo » in a map plant's sheet. Key created at https://my.plantnet.org. Without it, the button is greyed out and the interface explains why. |
-| `TYPESAFE_API_KEY` | Optional. Lets Jev (TypeSafe) check the values of proposed species against PFAF and Wikipédia on `/plants/review`. Without it, the « Faire vérifier par Jev » button is hidden and the page says why. |
+| `TYPESAFE_API_KEY` | Optional. Lets Jev (TypeSafe) read PFAF and Wikipédia for the proposed species reviewed on `/plants/review`. Without it, the pages are not compared and the review still works by hand. |
+| `INATURALIST_PROVIDER` | Optional: `inaturalist` (default, no key) or `none`. Finds free photos of the flower and the fruit (CC0, CC BY, CC BY-SA) for the reviewers of the catalogue. |
 | `PLANTNET_API_URL` | Optional: another API address (default `https://my-api.plantnet.org`). |
 
 One to five photos of the same plant go to Pl@ntNet, which answers with likely species; the editor chooses, nothing is saved without their choice, and Terranova does not keep the photos. The interface shows « Identification : Pl@ntNet ». **Before turning the feature on for a paid service, check Pl@ntNet's terms of use** (commercial use, identification quota, source attribution): the free tier is limited.

@@ -3,9 +3,11 @@
 # nothing for several seasons (to think about renewing them).
 #
 # Plants listed: the fruit and nut plants in the ground (trees, shrubs and
-# climbers whose species gives fruit or seeds, or whose edible parts are
-# unknown, and marked as planted), plus any plant that already has a
-# harvest line. A plant still to plant has nothing to pick yet.
+# climbers whose species has an edible fruit or seed, and marked as
+# planted), plus any plant that already has a harvest line. A species whose
+# sheet names no edible part is never offered a harvest: a privet or an
+# alder is not a fruit tree, and silence may hide a poison. A plant still to
+# plant has nothing to pick yet.
 #
 # A season counts as « followed » once someone noted at least one line on
 # the map that year: in a followed season, a plant with nothing noted gave
@@ -14,7 +16,6 @@
 # WATCH_SEASONS followed seasons in a row without fruit.
 class HarvestLog
   WOODY_STRATA = %w[canopy sub_canopy shrub vine].freeze
-  FRUIT_PARTS = %w[fruit seed].freeze
   WATCH_SEASONS = 3
   # Seasons shown side by side, ending with the current one.
   SHOWN_SEASONS = 5
@@ -28,7 +29,14 @@ class HarvestLog
 
   def self.harvestable_species?(species)
     return false unless species
-    WOODY_STRATA.include?(species.strata) && (species.edible_parts.empty? || species.edible_parts.intersect?(FRUIT_PARTS))
+    WOODY_STRATA.include?(species.strata) && species.edible_fruit?
+  end
+
+  # Whether a new line can be noted on a plant of this species: a fruit
+  # plant, or one that already has lines (a herb someone picks, a fruit whose
+  # sheet is incomplete), unless it is toxic to people with no edible part.
+  def self.notable_species?(species, noted:)
+    harvestable_species?(species) || (noted && !species&.poisonous?)
   end
 
   def seasons = ((season - SHOWN_SEASONS + 1)..season).to_a
@@ -117,6 +125,7 @@ class HarvestLog
         featureId: feature.id, name: feature.name, number: feature.properties["number"],
         speciesId: species&.id, speciesName: species&.common_name || species&.latin_name,
         varietyId: variety&.id, varietyName: variety&.name,
+        harvestable: self.class.notable_species?(species, noted: lines.any?),
         plantedOn: feature.planted_on&.iso8601, bearingFrom: bearing_from,
         seasons: by_season.slice(*seasons),
         lastBore: by_season.select { |_, s| s[:status] != "none" }.keys.max,

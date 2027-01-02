@@ -11,6 +11,8 @@ import { HandNote } from '@/components/ui/HandNote'
 import { IconButton } from '@/components/ui/IconButton'
 import { ChipButton } from '@/components/ui/ChipButton'
 import { Fold } from '@/components/ui/Fold'
+import { Kbd } from '@/components/ui/Kbd'
+import { MonthCells } from '@/components/ui/MonthCells'
 import { PictureButton } from '@/components/ui/PictureButton'
 import { RunningChip } from '@/components/ui/RunningChip'
 import { Segmented } from '@/components/ui/Segmented'
@@ -167,6 +169,10 @@ export default function AdminDesignPage({ guard }: { guard: Guard }) {
           <SegmentedDemo />
         </Specimen>
 
+        <Specimen id="months" code="MonthCells, Kbd">
+          <MonthsDemo />
+        </Specimen>
+
         <Specimen id="switch" code="Switch, Fold">
           <SwitchDemo />
         </Specimen>
@@ -302,6 +308,21 @@ function GuardSection({ guard }: { guard: Guard }) {
         </>
       )}
     </section>
+  )
+}
+
+function MonthsDemo() {
+  const [months, setMonths] = useState([5, 6])
+  const toggle = (m: number) => setMonths((all) => (all.includes(m) ? all.filter((x) => x !== m) : [...all, m]))
+  return (
+    <div className="grid gap-3">
+      <div className="flex flex-wrap items-center gap-3">
+        <MonthCells months={months} before={[4, 5]} label={k('sections.months.flower')} />
+        <MonthCells months={[9, 10]} tone="humus" label={k('sections.months.harvest')} />
+        <Kbd always>E</Kbd><Kbd always>↵</Kbd>
+      </div>
+      <MonthCells months={months} label={k('sections.months.choose')} onToggle={toggle} />
+    </div>
   )
 }
 

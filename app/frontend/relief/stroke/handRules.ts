@@ -17,6 +17,8 @@ export const PALM_PX = 64
 /** A second finger this soon, or before the stroke got this long, means the two move the land. */
 export const PINCH_MS = 180
 export const PINCH_PX = 24
+/** So long after it was last near the glass (ms), the Pencil is still in the hand: what rests there may be its palm. */
+export const PENCIL_MS = 60_000
 
 export const pointerKind = (type: string): PointerKind => (type === 'touch' || type === 'pen' ? type : 'mouse')
 
@@ -33,10 +35,16 @@ export class HandRules {
     this.penAt = at
   }
 
+  /** The Pencil writes, hovers, or did not long ago. */
+  pencilAbout(at: number): boolean { return this.penDown || at - this.penAt < PENCIL_MS }
+
+  /** Too wide for a fingertip: the side of a hand lying down. */
+  static wide({ width, height }: Pick<Down, 'width' | 'height'>): boolean { return Math.max(width ?? 0, height ?? 0) > PALM_PX }
+
   roleOf(event: Down, at: number, { holding, space }: { holding: boolean; space: boolean }): Role {
     if (event.pointerType === 'pen') return holding ? 'draw' : 'point'
     if (event.pointerType === 'touch') {
-      const palm = this.penDown || at - this.penAt < PALM_MS || Math.max(event.width ?? 0, event.height ?? 0) > PALM_PX
+      const palm = this.penDown || at - this.penAt < PALM_MS || HandRules.wide(event)
       if (this.penSeen) return palm ? 'ignore' : 'move'
       return holding ? 'draw' : 'move'
     }

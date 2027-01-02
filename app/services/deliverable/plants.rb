@@ -135,6 +135,7 @@ module Deliverable
         picking = variety_records[plant["varietyId"]]&.picking_month
         return [ picking ] if picking.to_i.between?(1, 12)
         species = species_records[plant["speciesId"]]
+        return [] if species && !species.edible?
         Array(species&.harvest_months.presence || species&.fruiting_months.presence || plant["fruiting"])
       end
 

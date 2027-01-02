@@ -1,0 +1,6 @@
+fr:
+  # Working together in 3D with the hand that draws.
+  relief_together:
+    follows:
+      one: "%{names} suit ta vue"
+      other: "%{names} suivent ta vue"

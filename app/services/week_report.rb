@@ -9,7 +9,7 @@ class WeekReport
   DAYS_AHEAD = 7
   PLANTS_SHOWN = 6
   TASKS_SHOWN = 5
-  MONTH_FIELDS = { flowering: :flowering_months, harvest: :harvest_months, pruning: :pruning_months }.freeze
+  MONTH_FIELDS = { flowering: :flowering_months, harvest: :picking_months, pruning: :pruning_months }.freeze
 
   def initialize(map, today: Date.current, forecast: nil, inventory: nil)
     @map = map

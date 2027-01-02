@@ -10,8 +10,9 @@ import { toast } from '@/components/ui/toast'
 import { t } from '@/lib/i18n'
 import { onLookPoint } from '@/collab/presence/look'
 import { PresenceAvatars } from '@/collab/presence/PresenceAvatars'
-import { colorFor, follow, getPresence, onPeerMove, onTerrain, peopleOf, sendMove, setHere, usePresence, wants, type Look, type Peer } from '@/collab/presence/presence'
+import { colorFor, follow, getPresence, onPeerMove, onTerrain, peopleOf, sendMove, setHere, toggleCursor, usePresence, wants, type Look, type Peer } from '@/collab/presence/presence'
 import type { ReliefController } from './controller.ts'
+import { newcomers, saysCursor, type Together } from './together.ts'
 import { shareFor, type SharedView } from './sharedView.ts'
 
 const CURSOR_STALE_MS = 30_000
@@ -25,7 +26,7 @@ const FOLLOW_SHARE = 0.18
 const first = (name: string) => name.split(' ')[0]
 type Spot = { x: number; y: number; altitude: number }
 
-export function ReliefPresence({ mapId, controller, scene, selectedId, nameOf, version, hidden, className }: {
+export function ReliefPresence({ mapId, controller, scene, selectedId, nameOf, version, hidden, together, menuAlign = 'left', className }: {
   mapId: number
   controller: RefObject<ReliefController | null>
   /** The element the 3D is drawn in: its pointer is ours. */
@@ -37,9 +38,15 @@ export function ReliefPresence({ mapId, controller, scene, selectedId, nameOf, v
   version: unknown
   /** While presenting, the scene is the client's. */
   hidden: boolean
+  /** With the hand that draws: what one holds, the year and the season travel too, and cursors show by themselves. */
+  together?: Together | null
+  /** The side the menus open from. */
+  menuAlign?: 'left' | 'right'
   className?: string
 }) {
   const { peers, following, cursors, watchers } = usePresence()
+  const shared = useRef(together)
+  shared.current = together
   useEffect(() => { setHere({ selectedId }) }, [selectedId])
 
   // What the others selected, on the map or here.
@@ -50,6 +57,13 @@ export function ReliefPresence({ mapId, controller, scene, selectedId, nameOf, v
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [controller, selectedKey])
   useEffect(() => () => controller.current?.setSelected([]), [controller])
+
+  // Two people on the same relief see each other's cursor, unless one puts it away.
+  const greeted = useRef(new Set<string>())
+  const here = together ? peopleOf(peers, 'relief').filter((p) => p.page === 'relief' && p.device !== 'phone').map((p) => p.client).join('|') : ''
+  useEffect(() => {
+    for (const client of newcomers(here ? here.split('|') : [], greeted.current, getPresence().cursors)) toggleCursor(client)
+  }, [here])
 
   // The spots they point at pulse for a moment.
   const [looks, setLooks] = useState<Array<Look & { key: number }>>([])
@@ -65,7 +79,7 @@ export function ReliefPresence({ mapId, controller, scene, selectedId, nameOf, v
     const spot = c?.spotOf(point)
     const at = spot && c?.nameOnScreen(spot)
     const seen = at && at.x > 0 && at.y > 0 && at.x < window.innerWidth && at.y < window.innerHeight
-    toast(t('live.look.here', { name: first(look.user.name) }), seen || !spot ? {} : { action: { label: t('live.look.go'), run: () => controller.current?.showSpot(point) } })
+    toast(t('live.look.here', { name: first(look.user.name) }), seen || !spot ? (shared.current && spot && getPresence().following !== look.client ? { action: { label: t('live.presence.follow'), run: () => follow(look.client) } } : {}) : { action: { label: t('live.look.go'), run: () => controller.current?.showSpot(point) } })
   }), [controller])
 
   // « Suivre sa vue »: this camera goes where theirs is, until one moves it by hand.
@@ -84,7 +98,9 @@ export function ReliefPresence({ mapId, controller, scene, selectedId, nameOf, v
       else last = 0
     }
     const toward = (peer: Peer) => {
-      if (peer.client !== getPresence().following || peer.page !== 'relief' || !peer.view) return
+      if (peer.client !== getPresence().following || peer.page !== 'relief') return
+      if (peer.moment) shared.current?.goTo(peer.moment)
+      if (!peer.view) return
       goal = peer.view
       if (!frame) frame = requestAnimationFrame(go)
     }
@@ -126,29 +142,35 @@ export function ReliefPresence({ mapId, controller, scene, selectedId, nameOf, v
       const words = view && JSON.stringify([view.center.map((v) => v.toFixed(7)), view.zoom.toFixed(3), view.bearing.toFixed(1), view.pitch.toFixed(1)])
       if (!view || !words || words === said) return
       said = words
-      sendMove({ view })
+      sendMove({ view, moment: shared.current?.moment })
     }
     say()
     const timer = window.setInterval(say, VIEW_EVERY)
     return () => window.clearInterval(timer)
   }, [controller, wantsView])
+  const year = together?.moment.year
+  const season = together?.moment.season
+  useEffect(() => { if (wantsView && year != null && season) sendMove({ moment: { year, season } }) }, [wantsView, year, season])
+  const drawing = !!together
   useEffect(() => {
     const element = scene.current
     if (!wantsCursor || !element) return
     let last = 0
     const onMove = (event: PointerEvent) => {
       const now = performance.now()
-      if (event.buttons || now - last < CURSOR_EVERY || !wants('cursor')) return
+      if (!saysCursor(event, drawing) || (event.type === 'pointermove' && now - last < CURSOR_EVERY) || !wants('cursor')) return
       last = now
       const point = controller.current?.groundPoint(event)
       if (point) sendMove({ cursor: [point.lng, point.lat] })
     }
     element.addEventListener('pointermove', onMove)
-    return () => element.removeEventListener('pointermove', onMove)
-  }, [controller, scene, wantsCursor])
+    // A finger has no cursor: where it lands is where it points.
+    if (drawing) element.addEventListener('pointerdown', onMove, true)
+    return () => { element.removeEventListener('pointermove', onMove); element.removeEventListener('pointerdown', onMove, true) }
+  }, [controller, scene, wantsCursor, drawing])
 
   // ---- Laid over the scene, each at its place as the view turns.
-  const pointed = peers.filter((p) => cursors.includes(p.client) && p.cursor && Date.now() - p.cursorAt < CURSOR_STALE_MS)
+  const pointed = peers.filter((p) => cursors.includes(p.client) && !looks.some((l) => l.client === p.client) && p.cursor && Date.now() - p.cursorAt < CURSOR_STALE_MS)
   const spots = useRef(new Map<string, () => Spot | null>())
   const items = useRef(new Map<string, HTMLElement>())
   spots.current = new Map([
@@ -178,6 +200,8 @@ export function ReliefPresence({ mapId, controller, scene, selectedId, nameOf, v
     tick()
     return () => cancelAnimationFrame(frame)
   }, [controller, placing, version])
+  // One knows who looks through one's eyes: one turns the view for them too.
+  const followers = together ? [...new Set(Object.entries(watchers).flatMap(([client, w]) => (w.view ? peers.filter((p) => p.client === client).map((p) => first(p.user.name)) : [])))] : []
   const at = (key: string) => (item: HTMLElement | null) => { if (item) items.current.set(key, item); else items.current.delete(key) }
 
   return (
@@ -202,12 +226,13 @@ export function ReliefPresence({ mapId, controller, scene, selectedId, nameOf, v
       </div>
       <div hidden={hidden} className={className}>
         <PresenceAvatars
-          mapId={mapId} page="relief" menuAlign="left"
+          mapId={mapId} page="relief" menuAlign={menuAlign} roomy
           selectedName={(peer) => {
             const name = peer.selectedId == null ? null : nameOf(peer.selectedId)
             return name && t('live.presence.editing', { name })
           }}
         />
+        {followers.length > 0 && <p role="status" className="px-1.5 pb-0.5 font-hand text-xl leading-tight text-prune-800">{t('relief_together.follows', { count: followers.length, names: followers.join(', ') })}</p>}
       </div>
     </>
   )

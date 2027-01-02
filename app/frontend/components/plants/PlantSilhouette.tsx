@@ -12,7 +12,7 @@ import { t } from '@/lib/i18n'
  * With `now`, the plant is drawn at that size and the adult becomes a dotted
  * outline around it (« Sa place »); the words beside it are then the caller's.
  */
-export function PlantSilhouette({ plant, now, className = '' }: { plant: SilhouetteInput; now?: { height: number; spread: number }; className?: string }) {
+export function PlantSilhouette({ plant, now, className = '', svgClassName }: { plant: SilhouetteInput; now?: { height: number; spread: number }; className?: string; /** The drawing's own size. */ svgClassName?: string }) {
   const id = useId().replace(/:/g, '')
   const adult = silhouette(plant)
   const current = now ? silhouette({ ...plant, heightM: now.height, spreadM: now.spread }) : null
@@ -29,7 +29,7 @@ export function PlantSilhouette({ plant, now, className = '' }: { plant: Silhoue
     <figure className={className}>
       <svg
         viewBox={`${box.left} ${-box.top} ${box.right - box.left} ${tall}`}
-        className={now ? 'h-52 w-full' : 'max-h-80 w-full'}
+        className={svgClassName ?? (now ? 'h-52 w-full' : 'max-h-80 w-full')}
         role="img"
         aria-label={t('plants.silhouette.alt', { height: formatDecimal(drawing.height), spread: formatDecimal(drawing.spread) })}
       >

@@ -40,13 +40,14 @@ function mount() {
 function Toaster() {
   const [items, setItems] = useState<Item[]>([])
   useEffect(() => {
-    push = (item) => setItems((list) => [...list.slice(-2), item])
+    push = (item) => setItems((list) => [...list.filter((i) => i.action || i.message !== item.message).slice(-2), item])
     waiting.splice(0).forEach(push)
     return () => { push = null }
   }, [])
   const dismiss = (id: number) => setItems((list) => list.filter((i) => i.id !== id))
   return (
-    <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-24 z-[90] flex flex-col items-center gap-2 px-4">
+    // A page whose controls stand at the bottom of the screen says how high the slips lie (--toast-bottom on the root).
+    <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-[var(--toast-bottom,6rem)] z-[90] flex flex-col items-center gap-2 px-4">
       {items.map((item) => <Slip key={item.id} item={item} onDismiss={() => dismiss(item.id)} />)}
     </div>
   )
@@ -70,7 +71,7 @@ function Slip({ item, onDismiss }: { item: Item; onDismiss: () => void }) {
       <Icon className={clsx('h-4 w-4 shrink-0', ICON_TONE[item.tone])} aria-hidden />
       <span className="py-1">{item.message}</span>
       {item.action ? (
-        <Button variant="ghost" size="sm" className={item.action.roomy ? 'min-h-[44px] min-w-[44px] px-4!' : undefined} onClick={() => { onDismiss(); item.action?.run() }}>{item.action.label}</Button>
+        <Button variant="ghost" size="sm" className={item.action.roomy ? 'min-h-[44px] min-w-[44px] shrink-0 whitespace-nowrap px-4!' : undefined} onClick={() => { onDismiss(); item.action?.run() }}>{item.action.label}</Button>
       ) : item.tone === 'error' && (
         <Button variant="ghost" size="sm" onClick={onDismiss}>OK</Button>
       )}

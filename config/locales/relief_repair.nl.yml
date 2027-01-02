@@ -1,0 +1,196 @@
+# See relief_repair.fr.yml.
+nl:
+  arrangements:
+    too_many: "Eén gebaar op het terrein raakt hoogstens %{count} elementen."
+  relief_repair:
+    something: "dit element"
+    lost: "het netwerk antwoordt niet"
+    steps:
+      title: "Wat je gedaan hebt"
+      hint: "Tik op een regel om naar dat moment terug te gaan."
+      open: "Alles bekijken wat je gedaan hebt"
+      undo: "Ongedaan maken: %{label}"
+      redo: "Opnieuw doen: %{label}"
+      now: "Hier ben je"
+      start: "Voor dit alles"
+      nothing_here_undo: "Hier niets om ongedaan te maken"
+      nothing_here_redo: "Hier niets om opnieuw te doen"
+      nothing_to_undo: "Hier niets om ongedaan te maken: dat kan alleen met wat je op dit toestel deed."
+      nothing_to_redo: "Hier niets om opnieuw te doen."
+      undoing: "Ik maak ongedaan: %{label}…"
+      redoing: "Ik doe opnieuw: %{label}…"
+      undone_here: "Hier ongedaan gemaakt: %{label}. Het wordt opgeslagen zodra het netwerk terug is."
+      redone_here: "Hier opnieuw gedaan: %{label}. Het wordt opgeslagen zodra het netwerk terug is."
+      called_off: "Er is niets veranderd op de kaart."
+      several: { one: "één gebaar", other: "%{count} gebaren" }
+      except: "%{label}, behalve « %{name} »"
+      going: { one: "Eén gebaar is onderweg, een ogenblik…", other: "%{count} gebaren zijn onderweg, een ogenblik…" }
+      back:
+        one: "Eén stap terug."
+        other: "%{count} stappen terug."
+      forward:
+        one: "Eén stap vooruit."
+        other: "%{count} stappen vooruit."
+      back_here:
+        one: "Eén stap terug, hier. Het wordt opgeslagen zodra het netwerk terug is."
+        other: "%{count} stappen terug, hier. Het wordt opgeslagen zodra het netwerk terug is."
+      forward_here:
+        one: "Eén stap vooruit, hier. Het wordt opgeslagen zodra het netwerk terug is."
+        other: "%{count} stappen vooruit, hier. Het wordt opgeslagen zodra het netwerk terug is."
+      going_back: { one: "Eén stap terug, onderweg…", other: "%{count} stappen terug, onderweg…" }
+      going_forward: { one: "Eén stap vooruit, onderweg…", other: "%{count} stappen vooruit, onderweg…" }
+    waiting:
+      mark: "Wacht op het netwerk"
+      short: "Wacht op het netwerk"
+      chip:
+        one: "Eén gebaar wacht op het netwerk"
+        other: "%{count} gebaren wachten op het netwerk"
+      here:
+        one: "Eén gebaar wacht op het netwerk. Het wordt op dit toestel bewaard."
+        other: "%{count} gebaren wachten op het netwerk. Ze worden op dit toestel bewaard."
+    leaving:
+      title: "Er wachten nog gebaren"
+      body:
+        one: "Eén gebaar is nog niet opgeslagen. Het blijft op dit toestel en vertrekt als je deze plek weer in 3D opent."
+        other: "%{count} gebaren zijn nog niet opgeslagen. Ze blijven op dit toestel en vertrekken als je deze plek weer in 3D opent."
+    clash:
+      someone: "Iemand"
+      changed: "« %{name} » is intussen veranderd"
+      gone: "« %{name} » is er niet meer"
+      by:
+        gone: "%{who} heeft het weggehaald."
+        place: "%{who} heeft de plaats of de vorm veranderd."
+        name: "%{who} heeft de naam veranderd."
+        species: "%{who} heeft een andere soort gekozen."
+        sheet: "%{who} heeft de fiche veranderd."
+      by_you:
+        gone: "Je hebt het ergens anders weggehaald."
+        place: "Je hebt ergens anders de plaats of de vorm veranderd."
+        name: "Je hebt ergens anders de naam veranderd."
+        species: "Je hebt ergens anders een andere soort gekozen."
+        sheet: "Je hebt ergens anders de fiche veranderd."
+      doing: "Je gebaar, %{label}, wacht op je antwoord."
+      doing_many: { one: "Je gebaar wacht op je antwoord.", other: "Je %{count} gebaren wachten op je antwoord." }
+      undoing: "Je wilde dit ongedaan maken: %{label}."
+      undoing_many: { one: "Je wilde één gebaar ongedaan maken.", other: "Je wilde %{count} gebaren ongedaan maken." }
+      pencil: "Jouw versie staat in potlood op het terrein."
+      pencil_before: "In potlood: zoals het was."
+      more: { one: "Hierna nog één vraag.", other: "Hierna nog %{count} vragen." }
+      keep_theirs: "Die van de ander houden"
+      keep_now: "Laten zoals het is"
+      keep_mine: "De mijne terugzetten"
+      keep_both: "Allebei houden"
+      undo_anyway: "Toch ongedaan maken"
+      let_go: "Laten"
+      bring_back: "Terugzetten"
+    copy:
+      of: "%{name} (versie van %{who}%{again})"
+      other: "%{name} (andere versie%{again})"
+    settled:
+      theirs: "We houden de versie van %{who}."
+      other: "We houden de andere versie."
+      now: "We laten het zoals het is."
+      gone: "« %{name} » blijft van de kaart."
+      back: "« %{name} » is terug."
+      mine: "Jouw versie staat op de kaart."
+      both: "Ik heb ze allebei gehouden: die van jou heet « %{name} »."
+    refused:
+      title: "Nog niet opgeslagen"
+      why: "Je gebaar, %{label}, is geweigerd: %{message}"
+      plain: "Je gebaar, %{label}, is geweigerd. Het blijft hier voorlopig staan."
+      again: "Opnieuw proberen"
+      drop: "Ervan afzien"
+    did:
+      moved: "het verplaatsen van « %{name} »"
+      moved_many: { one: "het verplaatsen van een element", other: "het verplaatsen van %{count} elementen" }
+      turned: "het draaien van « %{name} »"
+      turned_many: { one: "het draaien van een element", other: "het draaien van %{count} elementen" }
+      spread: "het uit elkaar zetten van « %{name} »"
+      spread_many: { one: "het uit elkaar zetten van een element", other: "het uit elkaar zetten van %{count} elementen" }
+      pulled: "de nieuwe vorm van « %{name} »"
+      pulled_many: { one: "de nieuwe vorm van een element", other: "de nieuwe vorm van %{count} elementen" }
+      sized: "« %{name} » van %{litres} L"
+      copied: "het kopiëren van « %{name} »"
+      copied_many: { one: "het kopiëren van een element", other: "het kopiëren van %{count} elementen" }
+      swapped: "« %{name} » vervangen door « %{other} »"
+      swapped_many: { one: "een plant vervangen door « %{other} »", other: "%{count} planten vervangen door « %{other} »" }
+      became: "« %{name} » vervangen door « %{other} »"
+      kept_beside: "de versie die ernaast bewaard is, « %{name} »"
+    gone: "Weggehaald: %{name}. « Ongedaan maken » zet het terug."
+    gone_many: { one: "Eén element weggehaald. « Ongedaan maken » zet het terug.", other: "%{count} elementen weggehaald. « Ongedaan maken » zet ze terug." }
+    loose:
+      to: "« %{name} » komt nergens meer uit."
+      from: "« %{name} » vertrekt nergens meer."
+      many: { one: "%{count} waterlijn is een van haar uiteinden kwijt.", other: "%{count} waterlijnen zijn een van hun uiteinden kwijt." }
+      here_to: "Het water komt nergens meer uit: trek het uiteinde tot bij een tank of een vijver."
+      here_from: "Het water vertrekt nergens meer: trek het begin tot bij een dak, een tank of een vijver."
+    move:
+      still: "Op zijn plaats"
+      up: "%{distance} hellingopwaarts"
+      down: "%{distance} hellingafwaarts"
+      across: "%{distance} dwars op de helling"
+      flat: "%{distance} %{where}"
+      level: "even hoog"
+      higher: "%{height} hoger"
+      lower: "%{height} lager"
+    turn:
+      faces: "Gedraaid %{where}"
+      by: "%{angle}° gedraaid"
+    spread:
+      apart: "%{distance} van elkaar"
+    # A tank pulled wider or narrower on the land.
+    size:
+      litres: "%{litres} L"
+      round: "%{across} breed, %{depth} diep"
+      row: "%{across} lang, in kubussen"
+    held:
+      many: { one: "Eén element", other: "%{count} elementen" }
+      who: "%{name}: %{why}"
+      who_and_others: "%{name} en andere: %{why}"
+      let_go: "Loslaten"
+      beneath: "Eronder: %{name}"
+    ring:
+      label: "Wat je ermee kunt doen"
+      sheet: "Fiche"
+      swap: "Wisselen"
+      copy: "Kopiëren"
+      remove: "Weghalen"
+    swap:
+      title: "In plaats van « %{name} »"
+      title_many: { one: "In plaats van deze plant", other: "In plaats van deze %{count} planten" }
+      close: "Laten zoals het is"
+      search: "Zoek een plant"
+      no_match: "Hier is geen plant met die naam."
+      none: "Deze plek heeft nog geen andere plant. Voeg er een toe en kom dan hier terug."
+    hint:
+      mouse: "Sleep om te verplaatsen. Met het bolletje met de pijl op de ring draai je."
+      touch: "Sleep met je vinger om te verplaatsen. Elders beweegt je vinger het terrein."
+      line: "Sleep om te verplaatsen, of trek aan een punt van de omtrek om te hertekenen."
+      ends: "Sleep: de wadi legt zich vanzelf weer waterpas. Trek aan een uiteinde om te verlengen."
+      litres: "Sleep om te verplaatsen. Op de ring draait het ene bolletje de tank, het andere maakt hem groter."
+      many: "Ze bewegen samen. Op de ring draait het ene bolletje ze, het andere zet ze uit elkaar."
+    circle:
+      button: "Meerdere elementen omcirkelen"
+      touch: "Omcirkel met je vinger wat je samen wilt nemen."
+      mouse: "Omcirkel wat je samen wilt nemen."
+      count: { one: "Eén element in de lus", other: "%{count} elementen in de lus" }
+      stays: "Wat er al voor jou stond, blijft staan."
+      none: "Niets in de lus. Trek ze rond de voet van wat je wilt nemen."
+      close: "Niet meer omcirkelen"
+    near:
+      far: "%{name}: op %{distance}"
+      leaves: "%{name}, op %{distance}. Over vijftien jaar vallen de bladeren van de boom in het water en wordt het slib."
+      crown: "%{name}, op %{distance}. Over vijftien jaar raken de takken de muur."
+      tight: "%{name}, op %{distance}. Over vijftien jaar zitten de twee kruinen elkaar in de weg."
+      damp: "%{name}, op %{distance}. Houd 3 m tussen water en een muur, voor de fundering."
+      cable: "%{name}, op %{distance} onder de grond. Houd minstens 1 m afstand: de juiste plaats is nooit zeker."
+      crosses_pond: "Loopt door het water: %{name}."
+      crosses_works: "Kruist %{name}: voorzie een doorgang voor het water, een buis of een voorde."
+      crosses_building: "Loopt door %{name}."
+      crosses_path: "Kruist %{name}: voorzie een doorgang."
+      overlaps: "Ligt deels op %{name}."
+      in_pond: "%{name}: de plant zou met haar voeten in het water staan."
+      stands_in_pond: "Staat in het water: %{name}."
+      covers: "Het water bedekt %{name}."
+      in_building: "%{name}: de plant zou in het gebouw staan."
+      on_path: "%{name}: de plant zou op de doorgang staan."

@@ -9,7 +9,6 @@ import type { GroundSpot, StrokeLand } from '../../../app/frontend/relief/stroke
 import { closedLoop } from '../../../app/frontend/relief/stroke/loop.ts'
 import { areaOf, patchCount } from '../../../app/frontend/relief/stroke/planting.ts'
 import { PlantStroke, type PlantInk } from '../../../app/frontend/relief/stroke/plantStroke.ts'
-import { SaveQueue } from '../../../app/frontend/relief/stroke/saves.ts'
 import { Sight } from '../../../app/frontend/relief/stroke/sight.ts'
 import { bankOf, WaterStroke } from '../../../app/frontend/relief/stroke/waterStroke.ts'
 
@@ -172,30 +171,6 @@ test('the plant ink: a tap sets one, a line a row, a loop a patch', () => {
   assert.ok(patch.kind === 'patch')
   assert.equal(patch.count, patchCount(patch.areaM2, 4))
   assert.equal(patch.spots.length, patch.count)
-})
-
-// ---- Nothing drawn is lost in silence ---------------------------------------------
-
-test('strokes are saved in order, one at a time; one that fails waits for the person', async () => {
-  const log: string[] = []
-  let online = false
-  const queue = new SaveQueue(() => {}, (error) => ({ refused: (error as Error).message === 'no', message: (error as Error).message }))
-  queue.add(1, async () => { log.push('1') })
-  queue.add(2, async () => { if (!online) throw new Error('lost'); log.push('2') })
-  queue.add(3, async () => { throw new Error('no') })
-  queue.add(4, async () => { log.push('4') })
-  await queue.settled()
-  assert.deepEqual(log, ['1', '4'])
-  assert.deepEqual(queue.failed.map((f) => [f.id, f.failure.refused]), [[2, false], [3, true]])
-  assert.equal(queue.unsaved, 2)
-  // The network is back: what it lost goes again, what was refused waits.
-  online = true
-  queue.again(true)
-  await queue.settled()
-  assert.deepEqual(log, ['1', '4', '2'])
-  assert.deepEqual(queue.failed.map((f) => f.id), [3])
-  queue.drop(3)
-  assert.equal(queue.unsaved, 0)
 })
 
 // ---- The bud ------------------------------------------------------------------

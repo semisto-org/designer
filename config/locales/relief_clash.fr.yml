@@ -1,0 +1,23 @@
+fr:
+  # Someone else changes the element whose sheet is open in 3D (relief/clash).
+  relief_clash:
+    changed: "%{who} vient de changer %{fields}."
+    field: "« %{field} » : %{value}"
+    and: " et "
+    nothing: "plus rien"
+    quoted: "« %{words} »"
+    moved: "%{who} vient de changer sa place ou sa forme."
+    sheet: "%{who} vient de changer cette fiche."
+    removed: "%{who} vient d'enlever cet élément."
+    writing: "Toi, tu écris %{mine}. On garde laquelle ?"
+    emptying: "Toi, tu viens de le vider. On garde quoi ?"
+    take: "Prendre ce que %{who} a mis"
+    take_value: "Prendre %{value}"
+    keep: "Garder ma version"
+    keep_value: "Garder %{value}"
+    over:
+      title: "%{who} écrivait en même temps que toi"
+      values: "%{who} avait mis %{theirs}, tu as mis %{mine}."
+      plain: "Ta version a remplacé celle de %{who}."
+    put_back: "Remettre ce que %{who} avait mis"
+    put_back_value: "Remettre %{value}"

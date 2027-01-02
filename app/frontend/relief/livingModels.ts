@@ -500,7 +500,8 @@ function woody(spec: ModelSpec, r: Random): LivingModel {
       const limbs = weeping ? { centre: base + full * 1.35, half: full * 0.55 } : { centre, half }
       const count = Math.max(12, Math.round((weeping ? 90 : 210) * detail * density * clamp(radius / 2.2, 0.3, 1.25) * clamp(half / radius / 1.4, 1, 2.4)))
       const nodes = colonise(spec, limbs.centre, limbs.half, radius, r, count, spec.leaf === 'pinnate' ? 0.45 : 0.32)
-      const radii = branches(nodes, mesh, foot, near ? 0 : foot * (light ? 0.28 : 0.12), detail)
+      // From afar only the main limbs, but all of them: a bare tree in winter has nothing else to show.
+      const radii = branches(nodes, mesh, foot, near ? 0 : foot * (light ? 0.2 : 0.12), detail)
       nodes.forEach((n, k) => {
         if (k < 3 || n.p[1] < spec.trunk * 0.95 || (n.kids && radii[k] > foot * 0.3)) return
         const tip = !n.kids
@@ -533,8 +534,8 @@ function woody(spec: ModelSpec, r: Random): LivingModel {
     for (const tip of tips) {
       const s = size * (0.78 + r() * 0.42)
       mesh.card(add(tip.p, unit(tip.d), -s * 0.12), tip.d, s, spec.leaf, PART.leaf, r(), (r() - 0.5) * 1.5, { folded: near, aspect: r() < 0.5 ? 1 : -1 })
-      // In winter, the twigs the leaves were on.
-      if (!spec.evergreen && r() < (near ? 0.62 : light ? 0.25 : 0.4)) mesh.card(tip.p, tip.d, s * 0.95, 'twigs', PART.twig, r(), (r() - 0.5) * 3)
+      // In winter, the twigs the leaves were on: from afar they are all the crown there is.
+      if (!spec.evergreen && r() < (near ? 0.62 : light ? 0.7 : 0.4)) mesh.card(tip.p, tip.d, s * 0.95, 'twigs', PART.twig, r(), (r() - 0.5) * 3)
     }
   } else if (!spec.evergreen) {
     // A larch, a swamp cypress: bare boughs in winter.

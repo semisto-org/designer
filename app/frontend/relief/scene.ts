@@ -24,7 +24,7 @@ import { LineSegments2 } from 'three/addons/lines/LineSegments2.js'
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js'
 import { eyeOffset, poseOf, type SharedPose } from './sharedView.ts'
 import { ATLAS_COLUMNS, ATLAS_ROWS, blockAtlas, buildBlocks, type BlocksInput } from './blocks.ts'
-import type { BuildingVolume } from './buildings.ts'
+import { postsOf, type BuildingVolume } from './buildings.ts'
 import { waterColor } from './colors.ts'
 import { NIVA, type NivaState } from './niva.ts'
 import { headingOf } from './heading.ts'
@@ -37,7 +37,9 @@ import { detailGovernor, LivingPlants, thisDevice } from './livingPlants.ts'
 import { BUDGETS } from './livingDetail.ts'
 import { hazeRange, lightQuality, QUALITY, shadowSquare, skyLight, type LightQuality, type Rgb, type SkyLight } from './atmosphere.ts'
 import { ContactShade } from './contactShade.ts'
-import { shadowDepth, shadowTarget, shadowTexels } from './shadowMap.ts'
+import { nearestTurning, shadowDepth, shadowTarget, shadowTexels } from './shadowMap.ts'
+import { letSunThrough } from './clearGlass.ts'
+import { SunShelf } from './sunCasters.ts'
 import { MotionSharpness } from './motionSharpness.ts'
 import { StillImage } from './stillImage.ts'
 import { fineAt, type FineGround } from './detail.ts'
@@ -47,11 +49,12 @@ import { RoadLayer } from './roadModels.ts'
 import type { Road } from './roads.ts'
 import { SHADED_LIGHTS } from './shadedLights.ts'
 import { SkyDome } from './skyDome.ts'
-import { boundTiles, cutTiles, heightsOf, seenRuns, squareIndices, tileIndices, type TerrainTiles } from './terrainTiles.ts'
+import { gridNormals } from './gridNormals.ts'
+import { boundTiles, cutTiles, heightsOf, MOST_RUNS, MOST_RUNS_BESIDE, seenRuns, squareIndices, tileIndices, type TerrainTiles } from './terrainTiles.ts'
 import type { Look, PatchName, PatchPlace } from './droneGround.ts'
 import { DRONE_DECLARATIONS, DRONE_MIX, OVERLAY_DECLARATIONS, OVERLAY_MIX } from './terrainShader.ts'
 import { installToneCurve } from './toneCurve.ts'
-import { NATURAL_GREENS, PlantLayer } from './plantModels.ts'
+import { NATURAL_GREENS, PlantLayer, type PlantMove } from './plantModels.ts'
 import { FenceLayer } from './fenceModels.ts'
 import type { FenceRun } from './fences.ts'
 import { PontoonLayer, type PlacedPontoon } from './pontoonModels.ts'
@@ -70,21 +73,36 @@ import type { SunPosition } from './sun.ts'
 /** Something lent to the scene (`setGuest`): in grid metres and altitudes, turned into the scene's by its frame. */
 export type SceneGuest = { group: THREE.Group; place: (frame: { x0: number; z0: number; zBase: number; exaggeration: number }) => void }
 
+/** What moves with the hand, in grid metres. */
+export type CarriedAlong = {
+  plants: PlantMove[]
+  ids: ReadonlySet<number>
+  place: (id: number, p: { x: number; y: number }) => { x: number; y: number }
+  /** Degrees, clockwise. */
+  turn: (id: number) => number
+  groundAt: (x: number, y: number) => number
+  shadows: boolean
+}
+
 /** Overlay canvas resolution, in pixels per grid cell. */
 export const OVERLAY_SCALE = 2
 const OVERLAY_MAX_PX = 4096
 /** Methods that only read the scene (or draw it): they ask for no new image. */
 const SCENE_READS = new Set([
+  // What was replaced is thrown away once the image is drawn: nothing to see.
+  'discard', 'retire',
   'constructor', 'frame', 'dispose', 'pick', 'pickBuilding', 'pickPlant', 'pickFigure', 'pickFurnishing', 'heightAt', 'groundAt',
   'cameraView', 'look', 'heading', 'pose', 'walkPosition', 'loadImageTexture', 'photoStamp', 'canvasTexture', 'plantsSettled', 'screenOf', 'eye', 'holdCamera', 'reserveDrag', 'behindGround',
   // The controller asks for the image itself, when a car is in view.
   'updateCars', 'roadGround', 'meshValue', 'drawnHeight',
   // Run while drawing an image: they must not ask for the next one.
-  'fitShadow', 'sizeShadow', 'drawShadows', 'casterBox', 'setQuality', 'settleCamera', 'blockTop', 'showTiles', 'plantFrame', 'warmUp', 'updateWalk',
+  'fitShadow', 'shadowSize', 'sizeShadow', 'owesShadows', 'drawShadows', 'casterBox', 'setQuality', 'settleCamera', 'blockTop', 'showTiles', 'plantFrame', 'warmUp', 'updateWalk',
   // Slides the point the camera turns around along the line of sight: the image stays the same.
   'anchorOrbit',
   // Help the methods above, or those below: who changes the scene says so itself.
   'pointer', 'plantLayers', 'makeShade', 'smoothedDepth', 'spawnPuff',
+  // One of the two halves of a picture, drawn within an image.
+  'draw', 'half', 'canvasPlace', 'sides',
 ])
 /**
  * Changes that move nothing the sun could cast a shadow of: the shadows
@@ -94,9 +112,9 @@ const KEEPS_SHADOWS = new Set([
   'updateWater', 'clearWater', 'updateParticles', 'updateColdMist', 'setColdAir', 'setSunTint', 'setShade', 'refreshOverlay',
   'setContourInterval', 'setBaseTexture', 'setDronePatch', 'setSketch', 'setOutlines', 'setHandles', 'setCameraView', 'setPose', 'topView', 'faceNorth', 'resize', 'setLift', 'setFlyKey', 'setWalkKey',
   'bringAbove', 'resetFlyKeys', 'resetWalkKeys', 'setCameraMode', 'setPlantShade',
-  'showRoads', 'showCars', 'setRoads', 'revealRoads', 'revealRibbons', 'placeRoads', 'disposeCold',
+  'setBeside', 'showRoads', 'showCars', 'setRoads', 'revealRoads', 'revealRibbons', 'placeRoads', 'disposeCold',
   // What the pointer carries is see-through, and its marks lie on the ground.
-  'setGhostPlant', 'setGhostPlants', 'moveGhostPlant', 'setGhostMarks', 'setGhostFurnishings',
+  'setGhostPlant', 'setGhostPlants', 'moveGhostPlant', 'setGhostMarks', 'setGhostFurnishings', 'carryAlong',
 ])
 /** The usual light, before a day and an hour are chosen: a clear morning, from the south-east. */
 const USUAL_SUN: SunPosition = { azimuth: (125 * Math.PI) / 180, altitude: (36 * Math.PI) / 180 }
@@ -146,6 +164,10 @@ function seeThrough(material: THREE.Material, on: boolean) {
 // The roof of a building « En projet »: the plum of the brand, lightened.
 const PLANNED_ROOF_COLOR = '#b9a9c9'
 const WALL_COLOR = '#d8cfc0'
+/** An open shelter: how thick its posts and beam are, and how far its floor stands out of the ground (m). */
+const POST_M = 0.16
+const BEAM_M = 0.2
+const FLOOR_M = 0.06
 const GLASS_COLOR = '#dfeee8'
 const NIGHT_SKY = '#0a1220'
 /** Cold-air mist: puffs, and fainter puffs trailing each one. */
@@ -234,13 +256,16 @@ export class ReliefScene {
   private offScreen: boolean
   /** The scene without its cars, kept while only they move. */
   private still = new StillImage()
-  private sharpness = new MotionSharpness()
   private pixelRatio = Math.min(window.devicePixelRatio || 1, 2)
+  private sharpness = new MotionSharpness(this.pixelRatio)
   /** Something that casts a shadow changed since the shadow map was drawn. */
   private shadowsStale = true
   /** What casts the shadows drawn. */
   private casters = new THREE.Box3()
-  private plantsDrawn = -1
+  /** The models the sun last cast the plants from (livingPlants.ts). */
+  private plantsCast = -1
+  /** The land whose shadows were drawn last, of two side by side: each has its turn. */
+  private lastShaded: ReliefScene | null = null
   /** The sides of the terrain, down to the page it stands on. */
   private earth!: EarthCut
   private shadeData: Uint8Array = new Uint8Array(1)
@@ -310,7 +335,9 @@ export class ReliefScene {
   private bareGround: ((x: number, y: number) => number) | null = null
   private plants: PlantLayer | null = null
   /** The plants near the eye, branch by branch: kept from one list of plants to the next. */
-  private living = new LivingPlants()
+  private living: LivingPlants
+  /** The models the sun casts the plants from (sunCasters.ts), shared by two lands side by side. */
+  private shelf: SunShelf | null = null
   private plantDetail = true
   /** The last image was part of a movement (the time between two says how fast this machine draws). */
   private wasMoving = false
@@ -368,24 +395,43 @@ export class ReliefScene {
   private warming: ReturnType<typeof setTimeout> | undefined
   private walkPointer: { down: (e: PointerEvent) => void; move: (e: PointerEvent) => void; up: (e: PointerEvent) => void } | null = null
 
-  constructor(container: HTMLElement, grid: SceneGrid) {
+  /** The land drawn in the other half of the picture, or the one whose picture this shares (relief/ideas). */
+  private beside: ReliefScene | null = null
+  private readonly host: ReliefScene | null
+
+  /**
+   * `host`: this land takes the other half of that one's picture. One
+   * renderer, one eye and one loop for both: moving in one half moves the
+   * other, and an image of the two costs about what a whole one does.
+   */
+  constructor(container: HTMLElement, grid: SceneGrid, host: ReliefScene | null = null) {
     this.container = container
     this.grid = grid
-    const quality = lightQuality(thisDevice())
+    this.host = host
+    const quality = host?.quality ?? lightQuality(thisDevice())
     // Where the image is smoothed off screen (contactShade.ts), the canvas has
     // no samples nor depth of its own: they weighed more than all the plants.
-    this.offScreen = QUALITY[quality].contactShade
-    // No `preserveDrawingBuffer`: nothing reads this canvas back, and keeping
-    // the buffer costs a full copy of the image at every frame.
-    this.renderer = new THREE.WebGLRenderer({ antialias: !this.offScreen, depth: !this.offScreen })
-    this.renderer.setPixelRatio(this.pixelRatio)
-    this.renderer.outputColorSpace = THREE.SRGBColorSpace
-    installToneCurve(this.renderer)
-    this.renderer.shadowMap.type = THREE.PCFShadowMap
-    // Drawn again only when what casts them changes (`drawShadows`).
-    this.renderer.shadowMap.autoUpdate = false
-    container.appendChild(this.renderer.domElement)
-    this.renderer.domElement.classList.add('block', 'h-full', 'w-full', 'touch-none')
+    this.offScreen = host?.offScreen ?? QUALITY[quality].contactShade
+    if (host) {
+      this.renderer = host.renderer
+      this.contactShade = host.contactShade
+      this.droneUniforms = host.droneUniforms
+      this.living = new LivingPlants(host.living)
+      this.living.shareWith(0.5)
+    } else {
+      this.living = new LivingPlants()
+      // No `preserveDrawingBuffer`: nothing reads this canvas back, and keeping
+      // the buffer costs a full copy of the image at every frame.
+      this.renderer = new THREE.WebGLRenderer({ antialias: !this.offScreen, depth: !this.offScreen })
+      this.renderer.setPixelRatio(this.pixelRatio)
+      this.renderer.outputColorSpace = THREE.SRGBColorSpace
+      installToneCurve(this.renderer)
+      this.renderer.shadowMap.type = THREE.PCFShadowMap
+      // Drawn again only when what casts them changes (`drawShadows`).
+      this.renderer.shadowMap.autoUpdate = false
+      container.appendChild(this.renderer.domElement)
+      this.renderer.domElement.classList.add('block', 'h-full', 'w-full', 'touch-none')
+    }
 
     this.scene = new THREE.Scene()
     this.scene.background = new THREE.Color(NIGHT_SKY)
@@ -396,19 +442,29 @@ export class ReliefScene {
     const depth = (grid.rows - 1) * grid.cellSize
     this.size = { width, depth }
     const span = Math.max(width, depth)
-    this.camera = new THREE.PerspectiveCamera(40, 1, Math.max(0.5, span / 400), span * 8)
-    this.controls = new OrbitControls(this.camera, this.renderer.domElement)
+    this.camera = host?.camera ?? new THREE.PerspectiveCamera(40, 1, Math.max(0.5, span / 400), span * 8)
+    this.controls = new OrbitControls(this.camera, host ? container : this.renderer.domElement)
+    // Two hands on one camera: both turn around the same point.
+    if (host) this.controls.target = host.controls.target
     this.controls.enableDamping = true
     this.controls.maxPolarAngle = Math.PI * 0.47
     this.controls.minDistance = CLOSEST
     // Towards what is under the cursor or between the fingers, not the middle of the screen.
     this.controls.zoomToCursor = true
     this.controls.maxDistance = span * 3
-    this.orbitLimits = { near: this.camera.near }
+    this.orbitLimits = host?.orbitLimits ?? { near: this.camera.near }
 
     this.hemiLight = new THREE.HemisphereLight()
     this.sunLight = new THREE.DirectionalLight()
     this.scene.add(this.hemiLight, this.sunLight, this.sunLight.target, this.sky.mesh)
+    // The plants as the sun sees them stand there for the time of the shadow map: the image then finds them gone.
+    const { shadow } = this.sunLight
+    const { updateMatrices } = shadow
+    shadow.updateMatrices = (...seen) => {
+      updateMatrices.apply(shadow, seen)
+      this.living.showCasters(true)
+    }
+    this.scene.onAfterRender = () => this.living.showCasters(false)
     const { near, far } = hazeRange(span)
     this.haze = new THREE.Fog('#ffffff', near, far)
     this.setQuality(quality)
@@ -417,9 +473,10 @@ export class ReliefScene {
     this.overlayCanvas = document.createElement('canvas')
     this.buildTerrain()
     this.buildParticles()
-    this.resetView()
+    if (host) this.setExaggeration(host.exaggeration)
+    else this.resetView()
 
-    this.loop = new RenderLoop((changed) => this.frame(changed))
+    this.loop = host?.loop ?? new RenderLoop((changed) => this.frame(changed))
     this.living.onReady = () => this.loop.invalidate()
     // Every public method that changes the scene asks for a new image, so a
     // new one cannot forget to; the reads below do not.
@@ -440,13 +497,17 @@ export class ReliefScene {
     container.addEventListener('pointerdown', this.onGestureDown, true)
     window.addEventListener('pointerup', this.onGestureUp, true)
     window.addEventListener('pointercancel', this.onGestureUp, true)
-    document.addEventListener('visibilitychange', this.onVisibility)
-    // After three.js's own, set when the renderer was made.
-    this.renderer.domElement.addEventListener('webglcontextrestored', this.onContextRestored)
+    if (host) container.addEventListener('pointerdown', this.onWalkBeside)
+    else {
+      document.addEventListener('visibilitychange', this.onVisibility)
+      // After three.js's own, set when the renderer was made.
+      this.renderer.domElement.addEventListener('webglcontextrestored', this.onContextRestored)
+    }
 
     this.resizeObserver = new ResizeObserver(() => this.resize())
     this.resizeObserver.observe(container)
-    this.resize()
+    if (host) host.setBeside(this)
+    else this.resize()
     this.loop.invalidate()
   }
 
@@ -459,10 +520,65 @@ export class ReliefScene {
    * shadows have to be drawn and the photographs read.
    */
   private onContextRestored = () => {
-    this.shadowsStale = true
+    for (const side of this.sides()) side.shadowsStale = true
     this.still.forget()
     for (const picture of this.pictures) readAgain(picture).then(() => this.loop.invalidate(), () => {})
     this.loop.invalidate()
+  }
+
+  // ---- Two lands in one picture (relief/ideas) -------------------------------
+
+  /** `other` has the other half of the picture; null: this one has it all again. */
+  private setBeside(other: ReliefScene | null) {
+    this.beside = other
+    this.living.shareWith(other ? 0.5 : 1)
+    // The hands work in the half one sees, not on a canvas that goes on under the other.
+    this.controls.connect(other ? this.container : this.renderer.domElement)
+    if (!other) {
+      this.renderer.setScissorTest(false)
+      Object.assign(this.renderer.domElement.style, { position: '', left: '', top: '', width: '', height: '', maxWidth: '' })
+    }
+    this.resize()
+  }
+
+  private veiled = false
+
+  /** A half still being laid is not drawn: a veil covers it (relief/ideas), and the machine works for the other one. */
+  veil(on: boolean) {
+    this.veiled = on
+  }
+
+  /** The halves changed places without changing size: the canvas lies over both again. */
+  halvesMoved() {
+    this.resize()
+    this.loop.invalidate()
+  }
+
+  private sides(): ReliefScene[] {
+    return this.beside ? [this, this.beside] : [this]
+  }
+
+  /** Someone on foot looks around from either half. */
+  private onWalkBeside = (event: PointerEvent) => this.host?.walkPointer?.down(event)
+
+  /** Where the canvas lies, from the corner of this half (px): over the two of them. */
+  private canvasPlace() {
+    const own = this.container.getBoundingClientRect()
+    const all = this.sides().map((side) => side.container.getBoundingClientRect())
+    const left = Math.min(...all.map((rect) => rect.left))
+    const top = Math.min(...all.map((rect) => rect.top))
+    return {
+      left: left - own.left, top: top - own.top,
+      width: Math.round(Math.max(...all.map((rect) => rect.right)) - left), height: Math.round(Math.max(...all.map((rect) => rect.bottom)) - top),
+    }
+  }
+
+  /** The part of the canvas this land is drawn on (CSS px, from its bottom left corner), null when it has it all. */
+  private half(): { x: number; y: number; width: number; height: number } | null {
+    if (!this.beside && !this.host) return null
+    const canvas = this.renderer.domElement.getBoundingClientRect()
+    const own = this.container.getBoundingClientRect()
+    return { x: Math.round(own.left - canvas.left), y: Math.round(canvas.bottom - own.bottom), width: Math.round(own.width), height: Math.round(own.height) }
   }
 
   // ---- Coming close to the ground (orbit.ts) ---------------------------------
@@ -486,8 +602,8 @@ export class ReliefScene {
    * until that ground and turning or sliding follows it. The Niva keeps its own.
    */
   private anchorOrbit(at?: { clientX: number; clientY: number }) {
-    if (this.walk || this.niva?.parent) return
-    const rect = this.renderer.domElement.getBoundingClientRect()
+    if ((this.host ?? this).walk || this.niva?.parent) return
+    const rect = this.container.getBoundingClientRect()
     const middle = { clientX: rect.left + rect.width / 2, clientY: rect.top + rect.height / 2 }
     // Under the sky, the ground in the middle of the screen gives the distance.
     const ground = (at && this.groundAt(at)) ?? this.groundAt(middle)
@@ -543,10 +659,10 @@ export class ReliefScene {
     boundTiles(this.tiles, positions)
     const geometry = new THREE.BufferGeometry()
     geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3))
-    geometry.setAttribute('uv', new THREE.BufferAttribute(uvs, 2))
+    geometry.setAttribute('uv', this.host?.terrain.geometry.attributes.uv ?? new THREE.BufferAttribute(uvs, 2))
     geometry.setAttribute('elevation', new THREE.BufferAttribute(elevation, 1))
+    geometry.setAttribute('normal', new THREE.BufferAttribute(gridNormals(positions, cols, rows, new Float32Array(count * 3)), 3))
     geometry.setIndex(new THREE.BufferAttribute(tileIndices(this.tiles), 1))
-    geometry.computeVertexNormals()
     geometry.computeBoundingSphere()
 
     // Overlays (axes, depressions, features): a canvas at 2× the grid.
@@ -819,7 +935,8 @@ ${OVERLAY_MIX}`)
     for (const layer of [this.plants, this.draftPlants]) {
       if (!layer) continue
       this.scene.remove(layer.group)
-      layer.dispose()
+      layer.leave()
+      this.retire(layer)
     }
     this.plants = null
     this.draftPlants = null
@@ -830,7 +947,7 @@ ${OVERLAY_MIX}`)
     plants.forEach((plant, index) => (plant.draft ? drafts : active).push(index))
     const layer = (indices: number[], ghost: boolean) => {
       if (!indices.length) return null
-      const made = new PlantLayer(indices.map((i) => plants[i]), Float32Array.from(indices, (i) => altitudes[i]), { ghost, living: ghost ? null : this.living })
+      const made = new PlantLayer(indices.map((i) => plants[i]), Float32Array.from(indices, (i) => altitudes[i]), { ghost, pencil: ghost && this.draftsInPencil, living: ghost ? null : this.living })
       made.group.visible = this.plantsOn
       made.setDots(this.plantDots)
       this.scene.add(made.group)
@@ -839,7 +956,7 @@ ${OVERLAY_MIX}`)
     this.plants = layer(active, false)
     this.draftPlants = layer(drafts, true)
     this.plantIndex = { active, drafts }
-    this.placePlants()
+    for (const one of this.plantLayers()) one.place(this.plantFrame())
     if (this.xray) this.applyXray()
   }
 
@@ -888,7 +1005,7 @@ ${OVERLAY_MIX}`)
   setFences(runs: readonly FenceRun[] | null, groundAt?: (x: number, y: number) => number) {
     if (this.fences) {
       this.scene.remove(this.fences.group)
-      this.fences.dispose()
+      this.retire(this.fences)
       this.fences = null
     }
     if (!runs?.length || !groundAt) return
@@ -897,7 +1014,7 @@ ${OVERLAY_MIX}`)
     layer.group.visible = this.fencesOn
     this.fences = layer
     this.scene.add(layer.group)
-    this.placePlants()
+    layer.place(this.plantFrame())
     if (this.xray) this.applyXray()
   }
 
@@ -940,27 +1057,27 @@ ${OVERLAY_MIX}`)
     if (ponds?.length && this.stillWater?.follow(ponds)) return
     if (this.stillWater) {
       this.scene.remove(this.stillWater.group)
-      this.stillWater.dispose()
+      this.retire(this.stillWater)
       this.stillWater = null
     }
     if (!ponds?.length) return
     this.stillWater = new StillWater(ponds)
     this.scene.add(this.stillWater.group)
-    this.placePlants()
+    this.stillWater.place(this.plantFrame())
   }
 
   /** The pontoons, each at its water's level, on the bed given by `groundAt`; null or none removes them. */
   setPontoons(placed: readonly PlacedPontoon[] | null, groundAt?: (x: number, y: number) => number) {
     if (this.pontoons) {
       this.scene.remove(this.pontoons.group)
-      this.pontoons.dispose()
+      this.retire(this.pontoons)
       this.pontoons = null
     }
     if (!placed?.length || !groundAt) return
     this.pontoons = new PontoonLayer(placed, groundAt)
     this.pontoons.group.visible = this.fencesOn
     this.scene.add(this.pontoons.group)
-    this.placePlants()
+    this.pontoons.place(this.plantFrame())
     if (this.xray) this.applyXray()
   }
 
@@ -970,7 +1087,7 @@ ${OVERLAY_MIX}`)
   setFigures(spots: readonly FigureSpot[] | null, groundAt?: (x: number, y: number) => number) {
     if (this.figures) {
       this.scene.remove(this.figures.group)
-      this.figures.dispose()
+      this.retire(this.figures)
       this.figures = null
     }
     if (!spots?.length || !groundAt) return
@@ -979,7 +1096,7 @@ ${OVERLAY_MIX}`)
     layer.group.visible = this.fencesOn
     this.figures = layer
     this.scene.add(layer.group)
-    this.placePlants()
+    layer.place(this.plantFrame())
     if (this.xray) this.applyXray()
   }
 
@@ -997,7 +1114,7 @@ ${OVERLAY_MIX}`)
   setFurnishings(items: readonly Furnishing[] | null, groundAt?: (x: number, y: number) => number) {
     if (this.furnishings) {
       this.scene.remove(this.furnishings.group)
-      this.furnishings.dispose()
+      this.retire(this.furnishings)
       this.furnishings = null
     }
     if (!items?.length || !groundAt) return
@@ -1006,7 +1123,7 @@ ${OVERLAY_MIX}`)
     layer.group.visible = this.fencesOn
     this.furnishings = layer
     this.scene.add(layer.group)
-    this.placePlants()
+    layer.place(this.plantFrame())
     if (this.xray) this.applyXray()
   }
 
@@ -1034,7 +1151,7 @@ ${OVERLAY_MIX}`)
   setRibbons(roads: readonly Road[] | null) {
     if (this.ribbons) {
       this.world.remove(this.ribbons.mesh)
-      this.ribbons.dispose()
+      this.retire(this.ribbons)
       this.ribbons = null
     }
     if (!roads?.length) return
@@ -1067,6 +1184,9 @@ ${OVERLAY_MIX}`)
     this.plantColors = colors
     for (const layer of this.plantLayers()) layer.setColors(colors)
   }
+
+  /** The AI's proposals are drawn in pencil: seen from afar, none passes for a plant of the plan. */
+  draftsInPencil = false
 
   /**
    * How much of each plant (index in the list given to `setPlants`) stands in
@@ -1147,6 +1267,23 @@ ${OVERLAY_MIX}`)
     })
     this.ghost.place(this.plantFrame())
     this.ghost.setYear(this.plantYear)
+  }
+
+  /**
+   * What the empty hand carries (relief/repair) follows it: plants by their
+   * rank in those given to `setPlants`, benches and figures by their element.
+   * The shadows are drawn again when `shadows` asks: it costs a second
+   * drawing of every plant.
+   */
+  carryAlong({ plants, ids, place, turn, groundAt, shadows }: CarriedAlong) {
+    for (const [layer, ranks] of [[this.plants, this.plantIndex.active], [this.draftPlants, this.plantIndex.drafts]] as const) {
+      if (!layer || !plants.length) continue
+      const own = plants.flatMap((move) => { const index = ranks.indexOf(move.index); return index < 0 ? [] : [{ ...move, index }] })
+      if (own.length) layer.moveMany(own)
+    }
+    this.furnishings?.carry(ids, place, turn, groundAt)
+    this.figures?.carry(ids, place, groundAt)
+    if (shadows) this.shadowsStale = true
   }
 
   moveGhostPlant(x: number, y: number, altitude: number, index = 0) {
@@ -1239,7 +1376,7 @@ ${OVERLAY_MIX}`)
   }
 
   private pointer(event: { clientX: number; clientY: number }): THREE.Vector2 {
-    const rect = this.renderer.domElement.getBoundingClientRect()
+    const rect = this.container.getBoundingClientRect()
     return new THREE.Vector2(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1)
   }
 
@@ -1264,7 +1401,7 @@ ${OVERLAY_MIX}`)
     this.camera.near = 0.1
     this.camera.fov = 60
     this.camera.updateProjectionMatrix()
-    const canvas = this.renderer.domElement
+    const canvas = this.container
     const walk = () => this.walk
     this.walkPointer = {
       down: (e) => {
@@ -1295,7 +1432,7 @@ ${OVERLAY_MIX}`)
     if (!walk) return
     this.walk = null
     if (this.walkPointer) {
-      this.renderer.domElement.removeEventListener('pointerdown', this.walkPointer.down)
+      this.container.removeEventListener('pointerdown', this.walkPointer.down)
       window.removeEventListener('pointermove', this.walkPointer.move)
       window.removeEventListener('pointerup', this.walkPointer.up)
       window.removeEventListener('pointercancel', this.walkPointer.up)
@@ -1367,8 +1504,8 @@ ${OVERLAY_MIX}`)
   setBuildings(volumes: BuildingVolume[] | null) {
     if (this.buildings) {
       this.world.remove(this.buildings)
-      this.buildings.geometry.dispose()
-      for (const material of this.buildings.material) material.dispose()
+      const { geometry, material } = this.buildings
+      this.retire(geometry, ...material)
       this.buildings = null
     }
     if (!volumes?.length) return
@@ -1406,7 +1543,7 @@ ${OVERLAY_MIX}`)
       current = index
       // A building still in project: the ortho shows the ground there, so its roof is plain.
       // A greenhouse: glass or plastic, roof and walls see-through.
-      const roofs = volume.glazing ? glassIndices : volume.planned ? plannedRoofIndices : roofIndices
+      const roofs = volume.glazing ? glassIndices : volume.planned || volume.unseen ? plannedRoofIndices : roofIndices
       const walls = volume.glazing ? glassIndices : wallIndices
       for (const shell of volume.shells) {
         if (shell.ring.length < 3) continue
@@ -1453,6 +1590,10 @@ ${OVERLAY_MIX}`)
         // Walls up to the roof at each corner (gable ends included), one
         // winding for all rings so that they face outwards.
         const points = signedArea(shell.ring) > 0 ? shell.ring : [...shell.ring].reverse()
+        if (volume.open) {
+          this.standOnPosts(points, volume, vertex, wallIndices)
+          continue
+        }
         for (let k = 0; k < points.length; k++) {
           const a = points[k]
           const b = points[(k + 1) % points.length]
@@ -1488,6 +1629,7 @@ ${OVERLAY_MIX}`)
       transparent: true, opacity: 0.32, depthWrite: false,
     })
     this.buildings = new THREE.Mesh(geometry, [roof, walls, plannedRoof, glass])
+    if (glassIndices.length) letSunThrough(this.buildings, 3)
     this.buildingFoot = new Float32Array(foot)
     this.buildingRise = new Float32Array(rise)
     this.buildingOwner = Int32Array.from(owner)
@@ -1495,6 +1637,31 @@ ${OVERLAY_MIX}`)
     this.world.add(this.buildings)
     this.placeBuildings()
     if (this.xray) this.applyXray()
+  }
+
+  /** An open shelter: its posts, the beam its roof rests on, and the level floor under it. */
+  private standOnPosts(
+    ring: ReadonlyArray<{ x: number; y: number; top: number }>, { base, foot = 0, unseen }: BuildingVolume,
+    vertex: (x: number, y: number, base: number, up: number) => number, walls: number[],
+  ) {
+    const wall = (a: { x: number; y: number }, b: { x: number; y: number }, from: [number, number], to: [number, number]) => {
+      const [a0, b0, a1, b1] = [vertex(a.x, a.y, base, from[0]), vertex(b.x, b.y, base, from[1]), vertex(a.x, a.y, base, to[0]), vertex(b.x, b.y, base, to[1])]
+      walls.push(a0, a1, b0, b0, a1, b1)
+    }
+    ring.forEach((a, k) => {
+      const b = ring[(k + 1) % ring.length]
+      wall(a, b, [Math.max(0, a.top - BEAM_M), Math.max(0, b.top - BEAM_M)], [a.top, b.top])
+      if (unseen) wall(a, b, [-FLOOR_M, -FLOOR_M], [FLOOR_M, FLOOR_M])
+    })
+    const half = POST_M / 2
+    for (const { x, y, top } of postsOf(ring)) {
+      const feet = [{ x: x - half, y: y - half }, { x: x + half, y: y - half }, { x: x + half, y: y + half }, { x: x - half, y: y + half }]
+      feet.forEach((a, k) => wall(a, feet[(k + 1) % 4], [foot, foot], [top, top]))
+    }
+    // Drawn on the 3D view, the ground under it is levelled: its floor shows.
+    if (!unseen) return
+    const first = ring.map((p) => vertex(p.x, p.y, base, FLOOR_M))[0]
+    for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(ring.map((p) => new THREE.Vector2(p.x, p.y)), [])) walls.push(first + a, first + c, first + b)
   }
 
   showBuildings(on: boolean) {
@@ -1598,7 +1765,8 @@ ${OVERLAY_MIX}`)
     geometry.attributes.elevation.needsUpdate = true
     // The whole mesh gives the normals; the refined squares leave it after.
     if (this.fine) this.fillSquares(this.fine.ground.squares, true)
-    geometry.computeVertexNormals()
+    gridNormals(positions, this.grid.cols, this.grid.rows, geometry.attributes.normal.array as Float32Array)
+    geometry.attributes.normal.needsUpdate = true
     geometry.computeBoundingSphere()
     boundTiles(this.tiles, positions)
     this.layFine(fine, rise)
@@ -1631,7 +1799,7 @@ ${OVERLAY_MIX}`)
       box.min.set(boxes[at], boxes[at + 1] * scale, boxes[at + 2])
       box.max.set(boxes[at + 3], boxes[at + 4] * scale, boxes[at + 5])
       return seen(box)
-    })) geometry.addGroup(start, count, 0)
+    }, this.beside || this.host ? MOST_RUNS_BESIDE : MOST_RUNS)) geometry.addGroup(start, count, 0)
   }
 
   /** The finer mesh, its heights joined to the terrain's along the seam. */
@@ -1753,8 +1921,11 @@ ${OVERLAY_MIX}`)
     this.renderer.shadowMap.enabled = shadows
     this.sunLight.castShadow = shadows
     this.shadowsStale = true
+    if (shadows) this.shelf ??= this.host?.shelf ?? new SunShelf()
+    this.living.castFrom(shadows ? this.shelf : null)
     // Without the contact shade the image still goes through it: nothing else smooths it on this canvas.
     if (this.offScreen) (this.contactShade ??= new ContactShade()).shaded = contactShade
+    this.beside?.setQuality(quality)
   }
 
   /** What stands on the terrain, solid enough to cast a shadow: not the AI's drafts nor a greenhouse's glass. */
@@ -1762,10 +1933,12 @@ ${OVERLAY_MIX}`)
     const box = new THREE.Box3()
     const one = new THREE.Box3()
     const matrix = new THREE.Matrix4()
+    const plants = this.plantsOn ? this.living.castShadows() : null
+    if (plants) box.copy(plants.box)
     this.scene.updateMatrixWorld()
     this.scene.traverse((object) => {
       const mesh = object as THREE.Mesh & { isLineSegments2?: boolean }
-      if (!mesh.isMesh) return
+      if (!mesh.isMesh || mesh.userData.sun) return
       if (mesh === this.terrain || mesh === this.blocks) {
         mesh.receiveShadow = true
         return
@@ -1774,7 +1947,7 @@ ${OVERLAY_MIX}`)
       const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material]
       // Seen through in the X-ray view, a crown still shades the ground.
       const solid = materials.some((m) => !m.transparent || m.userData.xray?.transparent === false)
-      mesh.castShadow = drawn && solid
+      mesh.castShadow = drawn && solid && !(plants && mesh.userData.plant)
       mesh.receiveShadow = drawn
       if (!mesh.castShadow || !shown(mesh)) return
       if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox()
@@ -1821,40 +1994,53 @@ ${OVERLAY_MIX}`)
     shadow.bias = -0.1 / range
   }
 
-  /** The shadow map as fine as this machine affords and as this distance shows; true when it is another one. */
-  private sizeShadow(): boolean {
+  /** How fine a shadow map this machine affords and this distance shows (texels per side). */
+  private shadowSize(): number {
+    // Two lands share what one was allowed: each half of the picture, half the width.
+    const most = QUALITY[this.quality].shadowSize / (this.beside || this.host ? 2 : 1)
+    const { camera, controls: { target } } = this
+    // On foot, the eye turns where it stands; else around its target: turning never asks for another map.
+    const nearest = Math.max(1, this.onFoot ? this.casters.distanceToPoint(camera.position) : nearestTurning(this.casters, target, camera.position.distanceTo(target)))
+    const pixel = (2 * nearest * Math.tan((camera.fov * Math.PI) / 360)) / (this.container.clientHeight * this.renderer.getPixelRatio())
+    const { map, camera: { top: half } } = this.sunLight.shadow
+    return shadowTexels(most, half * 2, pixel, map?.width ?? 0)
+  }
+
+  private get onFoot(): boolean {
+    return !!(this.host ?? this).walk
+  }
+
+  /** The shadow map at its size, made anew when that is another one. */
+  private sizeShadow() {
     const { shadow } = this.sunLight
-    const { shadowSize } = QUALITY[this.quality]
     const { top: half, far } = shadow.camera
-    const nearest = Math.max(1, this.casters.distanceToPoint(this.camera.position))
-    const pixel = (2 * nearest * Math.tan((this.camera.fov * Math.PI) / 360)) / this.renderer.getDrawingBufferSize(new THREE.Vector2()).y
-    const before = shadow.map?.width ?? 0
-    const size = shadowTexels(shadowSize, half * 2, pixel, before)
+    const size = this.shadowSize()
     shadow.normalBias = ((half * 2) / size) * 1.5
     // As soft on the ground whatever the map: two texels of the finest.
-    shadow.radius = (2 * size) / shadowSize
+    shadow.radius = (2 * size) / QUALITY[this.quality].shadowSize
     const depth = shadowDepth(far)
-    if (before === size && shadow.map!.depthTexture!.type === depth) return false
+    if (shadow.map?.width === size && shadow.map.depthTexture!.type === depth) return
     shadow.map?.depthTexture?.dispose()
     shadow.map?.dispose()
     shadow.mapSize.set(size, size)
     shadow.map = shadowTarget(size, depth)
-    return true
   }
 
-  /** Has the shadows drawn again when what casts them changed, or when they are looked at from another distance. */
+  /** What casts the shadows changed, or they are looked at from another distance. */
+  private owesShadows(): boolean {
+    if (!this.projectsShadows) return false
+    return this.shadowsStale || this.living.castings !== this.plantsCast || this.shadowSize() !== this.sunLight.shadow.map?.width
+  }
+
   private drawShadows() {
-    if (!this.projectsShadows) return
-    // The plants near the eye take another level of detail as it moves.
-    if (this.living.choices !== this.plantsDrawn) this.shadowsStale = true
-    const stale = this.shadowsStale
-    if (stale) {
+    if (this.shadowsStale || this.living.castings !== this.plantsCast) {
       this.shadowsStale = false
-      this.plantsDrawn = this.living.choices
+      this.plantsCast = this.living.castings
       this.casters = this.casterBox()
       if (!this.casters.isEmpty()) this.fitShadow(this.casters)
     }
-    if (this.sizeShadow() || stale) this.renderer.shadowMap.needsUpdate = true
+    this.sizeShadow()
+    this.renderer.shadowMap.needsUpdate = true
   }
 
   /**
@@ -2007,12 +2193,17 @@ ${OVERLAY_MIX}`)
     this.controls.update()
   }
 
-  private resize() {
+  private resize(): void {
+    if (this.host) return this.host.resize()
     const { clientWidth, clientHeight } = this.container
     if (!clientWidth || !clientHeight) return
-    this.renderer.setSize(clientWidth, clientHeight, false)
-    for (const material of this.sketchMaterials) material.resolution.set(clientWidth, clientHeight)
-    for (const lines of this.outlines.values()) lines.material.resolution.set(clientWidth, clientHeight)
+    const { left, top, width, height } = this.canvasPlace()
+    this.renderer.setSize(this.beside ? width : clientWidth, this.beside ? height : clientHeight, false)
+    if (this.beside) Object.assign(this.renderer.domElement.style, { position: 'absolute', left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px`, maxWidth: 'none' })
+    for (const side of this.sides()) {
+      for (const material of side.sketchMaterials) material.resolution.set(clientWidth, clientHeight)
+      for (const lines of side.outlines.values()) lines.material.resolution.set(clientWidth, clientHeight)
+    }
     this.camera.aspect = clientWidth / clientHeight
     // Also updates the projection. The camera itself does not move: picking and gestures follow.
     if (this.lift) this.camera.setViewOffset(clientWidth, clientHeight, 0, this.lift * clientHeight, clientWidth, clientHeight)
@@ -2650,7 +2841,7 @@ ${OVERLAY_MIX}`)
     const at = new THREE.Vector3(x - ((g.cols - 1) * g.cellSize) / 2, (altitude - g.zBase) * this.world.scale.y, y - ((g.rows - 1) * g.cellSize) / 2)
     at.project(this.camera)
     if (at.z > 1) return null
-    const rect = this.renderer.domElement.getBoundingClientRect()
+    const rect = this.container.getBoundingClientRect()
     return { x: rect.left + ((at.x + 1) / 2) * rect.width, y: rect.top + ((1 - at.y) / 2) * rect.height }
   }
 
@@ -2665,7 +2856,7 @@ ${OVERLAY_MIX}`)
       0, 1, 0, -((g.rows - 1) * g.cellSize) / 2,
       0, 0, 0, 1,
     ).premultiply(this.camera.matrixWorldInverse).premultiply(this.camera.projectionMatrix)
-    const { clientWidth: width, clientHeight: height } = this.renderer.domElement
+    const { clientWidth: width, clientHeight: height } = this.container
     return { matrix: matrix.elements, width, height, rise: scale }
   }
 
@@ -2759,7 +2950,7 @@ ${OVERLAY_MIX}`)
 
   /** The terrain point under a pointer event: { col, row } of the mesh grid, or null. */
   pick(event: { clientX: number; clientY: number }): { col: number; row: number } | null {
-    const rect = this.renderer.domElement.getBoundingClientRect()
+    const rect = this.container.getBoundingClientRect()
     const pointer = new THREE.Vector2(
       ((event.clientX - rect.left) / rect.width) * 2 - 1,
       -((event.clientY - rect.top) / rect.height) * 2 + 1,
@@ -2780,7 +2971,7 @@ ${OVERLAY_MIX}`)
   /** One image; true while the scene keeps moving by itself (damped camera, walk). */
   private frame(changed: boolean): boolean {
     if (!changed && this.cars) {
-      this.still.pass(this.renderer, this.scene, this.camera, this.cars.group, this.contactShade)
+      this.still.pass(this.renderer, this.scene, this.camera, this.cars.group, this.contactShade, this.cars.around)
       return false
     }
     this.still.forget()
@@ -2788,10 +2979,11 @@ ${OVERLAY_MIX}`)
     const since = now - this.lastFrame
     const dt = Math.min(0.1, since / 1000)
     this.lastFrame = now
-    this.onFrame?.()
+    const sides = this.sides()
+    for (const side of sides) side.onFrame?.()
     let moving = false
     // The camera glides to its stop in the same time on every machine, not in the same number of images.
-    this.controls.dampingFactor = 1 - 0.95 ** ((this.wasMoving ? Math.min(1000, since) : 16) * 0.06)
+    for (const side of sides) side.controls.dampingFactor = 1 - 0.95 ** ((this.wasMoving ? Math.min(1000, since) : 16) * 0.06)
     if (this.walk) {
       this.updateWalk(dt)
       // Standing still, nothing is drawn: a key or a finger wakes the view.
@@ -2811,29 +3003,48 @@ ${OVERLAY_MIX}`)
         this.controls.update()
         moving = true
       } else {
-        moving = this.controls.update()
+        for (const side of sides) moving = side.controls.update() || moving
       }
       this.settleCamera()
     }
-    const owed = this.plantsOn && this.living.update(this.camera, this.renderer.domElement.clientHeight, now, this.wasMoving && this.sharpness.spent)
+    const owed = sides.map((side) => side.plantsOn && side.living.update(this.camera, side.container.clientHeight, now, side === this && this.wasMoving && this.sharpness.spent)).some(Boolean)
     const ratio = this.pixelRatio * this.sharpness.frame(moving, now, this.wasMoving ? since : null)
     if (ratio !== this.renderer.getPixelRatio()) this.renderer.setPixelRatio(ratio)
     this.wasMoving = moving
     // A machine found too slow for the detailed plants also drops the contact shade.
     if (this.quality === 'high' && detailGovernor().budget < BUDGETS[1]) this.setQuality('medium')
-    this.sky.follow(this.camera)
-    this.drawShadows()
-    this.camera.updateMatrixWorld()
-    const sight = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(this.camera.projectionMatrix, this.camera.matrixWorldInverse))
-    this.showTiles((box) => sight.intersectsBox(box))
-    if (this.contactShade) this.contactShade.render(this.renderer, this.scene, this.camera)
-    else this.renderer.render(this.scene, this.camera)
+    // One shadow map per image: of two lands that owe theirs, each has its turn.
+    const due = sides.filter((side) => !side.veiled && side.owesShadows())
+    const shaded = due.find((side) => side !== this.lastShaded) ?? due[0]
+    if (shaded) this.lastShaded = shaded
+    for (const side of sides) if (!side.veiled) side.draw(side === shaded)
     this.handKit?.group.removeFromParent()
-    if (!this.handKit) {
+    if (!this.handKit && !this.beside) {
       clearTimeout(this.warming)
       this.warming = setTimeout(() => this.warmUp(), WARM_UP_AFTER_MS)
     }
-    return moving || owed || this.sharpness.owes(now)
+    return moving || owed || due.length > 1 || this.sharpness.owes(now)
+  }
+
+  /** This land as the eye sees it, on the canvas or on its half of it. */
+  private draw(shaded: boolean) {
+    const { renderer, camera } = this
+    this.sky.follow(camera)
+    if (shaded) this.drawShadows()
+    this.particles.visible = this.particles.geometry.drawRange.count > 0
+    camera.updateMatrixWorld()
+    const sight = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse))
+    this.showTiles((box) => sight.intersectsBox(box))
+    const half = this.half()
+    if (half) {
+      const { x, y, width, height } = half
+      renderer.setViewport(x, y, width, height)
+      renderer.setScissor(x, y, width, height)
+      renderer.setScissorTest(true)
+    }
+    if (this.contactShade) this.contactShade.render(renderer, this.scene, camera, half)
+    else renderer.render(this.scene, camera)
+    this.discard()
   }
 
   /** Has the shaders of the gestures to come made (handKit.ts), once the scene has been still for a moment. */
@@ -2850,10 +3061,37 @@ ${OVERLAY_MIX}`)
     }, WARM_UP_AFTER_MS)
   }
 
+  /** Layers laid again since the last image: what they were made of. */
+  private retired: { dispose(): void }[] = []
+
+  /**
+   * Thrown away once the next image is drawn, with what takes its place: a
+   * shader nobody holds any more is forgotten, and made again it holds the
+   * hand up for a tenth of a second.
+   */
+  private retire(...old: { dispose(): void }[]) {
+    this.retired.push(...old)
+  }
+
+  private discard() {
+    for (const one of this.retired.splice(0)) one.dispose()
+  }
+
   dispose() {
+    const { host } = this
     clearTimeout(this.warming)
     this.handKit?.dispose()
-    this.loop.stop()
+    if (host) {
+      this.container.removeEventListener('pointerdown', this.onWalkBeside)
+      host.setBeside(null)
+      // Its shapes are thrown away, not what the two lands had in common.
+      this.contactShade = null
+      this.droneUniforms = {}
+      this.terrain.geometry.deleteAttribute('uv')
+    } else {
+      this.beside?.dispose()
+      this.loop.stop()
+    }
     this.controls.removeEventListener('change', this.onControlsChange)
     this.container.removeEventListener('wheel', this.onGestureWheel, true)
     this.container.removeEventListener('pointerdown', this.onGestureDown, true)
@@ -2870,6 +3108,7 @@ ${OVERLAY_MIX}`)
     this.stopWalk()
     this.setPlants(null)
     this.living.dispose()
+    if (!host) this.shelf?.dispose()
     this.setFences(null)
     this.setStillWater(null)
     this.setPontoons(null)
@@ -2881,6 +3120,7 @@ ${OVERLAY_MIX}`)
     this.setSketch(null)
     for (const key of [...this.outlines.keys()]) this.setOutlines(key, null)
     this.setHandles(null)
+    this.discard()
     this.discTexture?.dispose()
     this.stars?.geometry.dispose()
     this.contactShade?.dispose()
@@ -2892,10 +3132,12 @@ ${OVERLAY_MIX}`)
     this.sunLight.dispose()
     this.fine?.mesh.geometry.dispose()
     this.terrain.geometry.dispose()
-    this.setDronePatch('whole', null)
-    this.setDronePatch('near', null)
+    if (!host) {
+      this.setDronePatch('whole', null)
+      this.setDronePatch('near', null)
+      this.material.map?.dispose()
+    }
     this.noDrone.dispose()
-    this.material.map?.dispose()
     for (const picture of this.pictures) picture.dispose()
     this.material.dispose()
     this.particles.geometry.dispose()
@@ -2904,6 +3146,7 @@ ${OVERLAY_MIX}`)
     this.sunTexture.dispose()
     this.disposeCold()
     this.coldTexture.dispose()
+    if (host) return
     this.renderer.dispose()
     // Hand the GPU context back to Chrome now, not at the next garbage collection.
     this.renderer.forceContextLoss()

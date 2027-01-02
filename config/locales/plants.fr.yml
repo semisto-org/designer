@@ -47,6 +47,7 @@ fr:
       credit: "Photo : %{author} · %{license}"
       credit_no_author: "Photo : %{license}"
       on_commons: "voir sur Wikimedia Commons"
+      on_inaturalist: "voir sur iNaturalist"
       none: "Pas encore de photo"
     card:
       zone: "Zone %{zone}"
@@ -137,7 +138,7 @@ fr:
       survival_rate: "Taux de reprise"
       average_vigor: "Vigueur moyenne"
       observations_empty: "Aucun jardin Terranova n'a encore mis cette espèce en terre. Marque tes plants « plantés » sur la carte, puis note leur reprise : ils enrichiront cette fiche."
-      plantings_intro: "Les plants de cette espèce sur tes cartes, celles qu'on partage avec toi et celles de tes équipes. Les jardins des autres restent privés : ils ne comptent que dans les chiffres anonymes, plus bas."
+      plantings_intro: "Les plants de cette espèce sur tes cartes, celles qu'on partage avec toi et celles de tes équipes. Les jardins des autres restent privés : ils ne comptent que dans les chiffres anonymes."
       plantings_in_ground:
         one: "%{count} en terre"
         other: "%{count} en terre"

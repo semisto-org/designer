@@ -55,7 +55,9 @@ class MapsController < ApplicationController
     render inertia: "maps/new", props: {
       region: region.as_inertia, layers: PhotoArchive.preview_bases(region).map(&:as_inertia),
       # Where the map can go: my own maps or one of my teams, with their room.
-      spaces: new_map_spaces.as_json
+      spaces: new_map_spaces.as_json,
+      # « Marcher dessus en 3D »: tried by the admins who ask for it (`?hand=stroke`).
+      **(Current.user.admin? ? { startInRelief: true } : {})
     }
   end
 
@@ -66,6 +68,8 @@ class MapsController < ApplicationController
 
     map = Current.user.owned_maps.new(map_params.merge(organization: space.team))
     if map.save
+      return redirect_to map_relief_path(map, hand: "stroke") if params[:next] == "relief" && Current.user.admin?
+
       # `next`: what the editor starts with (pick parcels, draw, import).
       redirect_to map_path(map, terrain: params[:next].presence_in(%w[parcels draw import])), notice: t("maps.created")
     else

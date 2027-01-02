@@ -63,7 +63,7 @@ export type Photo = {
   height?: number | null
 }
 
-export type Species = { id: number; latinName: string; commonName: string | null; strata: string | null }
+export type Species = { id: number; latinName: string; commonName: string | null; strata: string | null; edibleParts?: string[] }
 
 export type Planting = {
   species: Record<string, Species>
