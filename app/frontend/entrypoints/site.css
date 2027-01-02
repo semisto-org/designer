@@ -72,7 +72,10 @@ figcaption { margin-top: .7rem; max-width: 44rem; }
 @media (min-width: 66rem) { .top-nav { display: flex; gap: clamp(1rem, 2.4vw - .7rem, 1.6rem); } .signin { display: block; } .menu { display: none; } }
 .btn .short { display: none; }
 @media (max-width: 40rem) { .top .btn .long { display: none; } .top .btn .short { display: inline; } .top-act { gap: .8rem; } .top .wrap { gap: 1rem; } }
-@media (max-width: 21rem) { .top .wordmark i, .top .wordmark span { display: none; } }
+/* On a phone « bêta » goes under the product's name, so that the button and the menu keep their place. */
+@media (max-width: 30rem) { .top .wordmark { position: relative; } .top .wordmark em { position: absolute; left: 5.55rem; top: 1.55rem; padding: 0; border: 0; background: none; line-height: 1; } }
+@media (max-width: 24rem) { .top .wordmark { gap: .35rem; } .top .wordmark em { left: 5.25rem; } .top .top-act { gap: .5rem; } .top .btn.small { padding-inline: .8rem; } .top .wrap { gap: .6rem; } }
+@media (max-width: 21rem) { .top .wordmark em { left: 0; } .top .wordmark i, .top .wordmark span { display: none; } }
 
 .foot { padding-block: 3.5rem 2.5rem; background: var(--prune-dark); color: #d9d6e6; font-size: .94rem; }
 .foot .wrap { display: grid; gap: 2.5rem 3rem; }
@@ -97,7 +100,8 @@ figcaption { margin-top: .7rem; max-width: 44rem; }
 .door input { flex: 1; min-width: 0; padding: 0 .4rem 0 1.15rem; border: 0; background: none; color: var(--ink); font: 400 1rem/1.4 var(--sans); outline: 0; appearance: none; }
 .door input::placeholder { color: #6b665c; opacity: 1; }
 /* « i » beside the question: what happens to the trial, on hover, focus or tap. */
-.door-head { position: relative; display: flex; align-items: center; gap: .35rem; }
+.door-head { position: relative; display: flex; align-items: center; gap: .45rem; margin-bottom: .55rem; }
+.door .door-head label { margin: 0; }
 .tip button { position: relative; width: 1.45rem; height: 1.45rem; padding: 0; border: 1.5px solid currentColor; border-radius: 50%; background: none; color: var(--mute); font: 600 .9rem/1 var(--serif); cursor: help; }
 .tip button::after { content: ""; position: absolute; inset: -.7rem; }
 .tip [role=tooltip] { position: absolute; z-index: 5; left: 0; bottom: calc(100% + .5rem); width: min(21rem, 100%); padding: .7rem .9rem; border-radius: .6rem; background: var(--prune-dark); color: #fff; font-size: .94rem; line-height: 1.45; visibility: hidden; opacity: 0; transition: opacity .15s; }
@@ -499,6 +503,7 @@ p + .points, h2 + .points, .split + .points { margin-top: 2rem; }
 picture { display: contents; } source { display: none; }
 /* The 3D views without their sky: the page's paper is behind the land */
 .years img, .field-shot img { object-position: 50% 100%; }
+.field-shot { margin-top: 2rem; }
 
 /* A section through a garden that grows (_section): every plant stands at
    --x, --y and takes the scale of the year chosen, --a to --d */

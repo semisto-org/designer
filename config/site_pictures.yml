@@ -5,6 +5,7 @@ bioul-swales: { 480: 321, 860: 576 }
 client-table: { 640: 478, 1200: 896 }
 court-tree: { 560: 420, 1100: 825 }
 domaine-flags: { 560: 420, 1100: 825 }
+field-pasture: { 720: 388, 1600: 862 }
 field-year-1: { 720: 356, 1600: 790 }
 field-year-15: { 720: 356, 1600: 790 }
 field-year-30: { 720: 356, 1600: 790 }
@@ -51,7 +52,7 @@ ui-offer-lines: { 640: 269, 1200: 504 }
 ui-offer-phone: { 780: 637 }
 ui-public: { 760: 475, 1440: 900 }
 ui-public-phone: { 700: 1192 }
-ui-relief: { 700: 425, 1300: 789, 1900: 1153 }
+ui-relief: { 700: 430, 1300: 799, 1900: 1167 }
 ui-rows: { 760: 284, 1440: 538 }
 ui-rows-phone: { 780: 511 }
 ui-shade: { 760: 488, 1440: 924 }

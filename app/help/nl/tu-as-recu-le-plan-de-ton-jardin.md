@@ -52,7 +52,7 @@ De andere hulpmiddelen dienen om het terrein te lezen (reliëf, zon, lagen van d
 Tik bovenaan de kaart op **Exporteren**:
 
 - **Projectdossier**: het volledige document, klaar om af te drukken of als pdf op te slaan (plan, projectfiche, terrein, planten, foto's);
-- **Pdf-plan op schaal**: een A4- of A3-blad met legende en noordpijl, waarop je met een lat kunt meten. Het hangt af van het abonnement van de kaart: staat er **Abonnement** bij, vraag het dan aan de eigenaar. Stap voor stap: [Een plan op schaal afdrukken](/help/imprimer-un-plan-a-l-echelle).
+- **Pdf-plan op schaal**: een A4- of A3-blad met legende en noordpijl, waarop je met een lat kunt meten. Het is gratis. Stap voor stap: [Een plan op schaal afdrukken](/help/imprimer-un-plan-a-l-echelle).
 
 ## Wat er te doen is
 

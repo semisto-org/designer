@@ -14,7 +14,7 @@ nl:
       points:
         - Je eerste kaart is gratis en blijft dat.
         - "Een routeboekje begeleidt je stap voor stap: observeren, in kaart brengen, ontwerpen, planten."
-        - De formule Home (%{yearly} per jaar) voegt extra kaarten toe, ruimte voor je foto's, de pdf op schaal en de analyses van de plek.
+        - De formule Home (%{yearly} per jaar) voegt extra kaarten toe, ruimte voor je foto's, de uitgebreide pdf-exports en de analyses van de plek.
       note: jaar 1, jaar 5, jaar 15… je tuin groeit hier
       submit: Ik ontwerp mijn plek
     professional:
@@ -24,7 +24,7 @@ nl:
       points:
         - "De tools voor je activiteit: projecttaken, tarieven en offertes met prijzen vanuit de kaart."
         - Een team om met meerderen aan de kaarten van je klanten te werken.
-        - De formules Pro (%{atelier} per maand, 6 actieve kaarten) en Team (%{bureau} per maand, 30 actieve kaarten voor het hele team).
+        - De formules Pro (%{atelier} per maand, 8 actieve kaarten) en Team (%{bureau} per maand, 40 actieve kaarten voor het hele team).
       note: één plek per klant, elk op zijn eigen tempo
       submit: Ik ontwerp voor klanten
   account:

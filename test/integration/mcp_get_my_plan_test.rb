@@ -38,8 +38,9 @@ class McpGetMyPlanTest < ActionDispatch::IntegrationTest
   end
 
   test "on the free plan there is nothing to stop" do
-    data, = call_tool(personal_token(users(:bob)), "get_my_plan")
+    data, = with_billing { call_tool(personal_token(users(:bob)), "get_my_plan") }
     assert_equal "free", data.dig("plan", "key")
+    assert_equal [ true, false ], data["includes"].values_at("scaled_plan_pdf", "plan_books")
     assert_nil data["if_i_stop"]
     assert_nil data["renewal"]
   end

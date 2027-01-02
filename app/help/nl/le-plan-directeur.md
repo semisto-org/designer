@@ -5,7 +5,7 @@ category: Concevoir
 order: 50
 ---
 
-Het **masterplan** is het blad dat je in de schuur ophangt of aan de klant overhandigt. Je ziet er het hele project in één oogopslag, elk element draagt een nummer, en de legende vertelt de plek thema per thema.
+Het **masterplan** is het blad dat je in de schuur ophangt of aan de klant overhandigt. Je ziet er het hele project in één oogopslag, elk element draagt een nummer, en de legende vertelt de plek thema per thema. Het hoort bij het [abonnement](/help/formules-et-forfait); het eenvoudige plan op A4 of A3 is gratis.
 
 ## Het maken
 

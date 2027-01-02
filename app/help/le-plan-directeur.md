@@ -5,7 +5,7 @@ category: Concevoir
 order: 50
 ---
 
-Le **plan directeur** est la feuille que l'on affiche dans la grange ou que l'on remet au client. On y voit tout le projet d'un coup d'œil, chaque élément porte un numéro, et la légende raconte le lieu thème par thème.
+Le **plan directeur** est la feuille que l'on affiche dans la grange ou que l'on remet au client. On y voit tout le projet d'un coup d'œil, chaque élément porte un numéro, et la légende raconte le lieu thème par thème. Il fait partie du [forfait](/help/formules-et-forfait) ; le plan simple en A4 ou A3, lui, est gratuit.
 
 ## Le faire
 

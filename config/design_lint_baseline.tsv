@@ -138,7 +138,7 @@ bare-button	2	app/frontend/map/drawing/ElementSection.tsx
 hex-color	9	app/frontend/map/drawing/ElementSection.tsx
 small-text	5	app/frontend/map/drawing/ElementSection.tsx
 bare-button	2	app/frontend/map/drawing/ExportMenu.tsx
-small-text	2	app/frontend/map/drawing/ExportMenu.tsx
+small-text	1	app/frontend/map/drawing/ExportMenu.tsx
 bare-button	3	app/frontend/map/drawing/LayersPanel.tsx
 hex-color	3	app/frontend/map/drawing/LayersPanel.tsx
 bare-button	2	app/frontend/map/drawing/MeasureTool.tsx

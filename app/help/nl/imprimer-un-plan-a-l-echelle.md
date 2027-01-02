@@ -94,12 +94,14 @@ De omtrek van het terrein wordt standaard afgedrukt, met zijn lijn in de legende
 
 De leidingen en kabels van de laag **Netwerken** worden standaard uit het plan gelaten. Een eigenaar of een bewerker kan **De netwerken opnemen (water, gas, elektriciteit, ethernet)** aanvinken, bijvoorbeeld voor de aannemer die gaat graven. Verspreid dit plan alleen aan mensen die je vertrouwt.
 
-## Het plan hoort bij het abonnement
+## Wat gratis is, wat bij het abonnement hoort
 
-Het plan op schaal hoort bij het **abonnement**. Met de gratis formule toont het menu **Exporteren** het label **Abonnement**:
+**Het eenvoudige plan is gratis**, in alle formules: een A4- of A3-blad op exacte schaal, met legende, noordpijl en de lijst van de genummerde planten. Druk het af en neem het mee naar het terrein.
 
-- de eigenaar van de kaart kan op **Het abonnement ontdekken** tikken;
-- een bewerker ziet dat de kaart de formule van haar eigenaar volgt: die kan het plan ontgrendelen.
+De **bundel met bladen**, de **planset** en het **[masterplan](/help/le-plan-directeur)** horen bij het **abonnement**. Kies je ze met de gratis formule in het paneel, dan:
+
+- kan de eigenaar van de kaart op **Het abonnement ontdekken** tikken;
+- ziet een bewerker dat de kaart de formule van haar eigenaar volgt: die kan ze ontgrendelen.
 
 Zie [Formules en abonnement](/help/formules-et-forfait).
 

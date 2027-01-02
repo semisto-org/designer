@@ -130,7 +130,9 @@ fr:
             values: ["yes", "yes", "yes", "yes"]
           - label: "Autres cartes que la première"
             values: ["no", "yes", "yes", "yes"]
-          - label: "PDF à l'échelle"
+          - label: "Plan PDF à l'échelle, en A4 ou A3, avec la liste des plantes"
+            values: ["yes", "yes", "yes", "yes"]
+          - label: "Carnet de planches, jeu de plans et plan directeur en PDF"
             values: ["no", "yes", "yes", "yes"]
           - label: "Relief en 3D, pluie, ruissellement et soleil sur ta pente"
             values: ["yes", "yes", "yes", "yes"]
@@ -250,7 +252,7 @@ fr:
         cta: "Ouvrir une discussion"
         url: "https://github.com/semisto-org/designer/issues"
     legal:
-      updated_on: "30 décembre 2026"
+      updated_on: "2 janvier 2027"
       privacy:
         title: "Politique de confidentialité"
         lead: "Ce que Semisto Terranova collecte, pourquoi, qui l'héberge, combien de temps nous le gardons, et comment exercer vos droits."
@@ -417,7 +419,7 @@ fr:
             items:
               - "La formule gratuite comprend une carte active et 1 Go de stockage, avec les fonctions décrites sur la page des tarifs. Elle n'a pas de durée limitée."
               - "La formule Home coûte %{yearly} TTC. Elle se paie en une fois, vaut un an à partir du paiement et ne se renouvelle pas automatiquement. Un renouvellement fait avant l'échéance s'ajoute à la période en cours."
-              - "Pro (%{atelier} TTC par mois, 6 cartes actives) et Team (%{bureau} TTC par mois, 30 cartes actives) sont des abonnements, mensuels ou annuels (%{atelier_yearly} et %{bureau_yearly} TTC par an), reconduits à chaque période jusqu'à résiliation. La formule Team est payée par un administrateur d'une équipe et couvre les cartes de cette équipe."
+              - "Pro (%{atelier} TTC par mois, 8 cartes actives) et Team (%{bureau} TTC par mois, 40 cartes actives) sont des abonnements, mensuels ou annuels (%{atelier_yearly} et %{bureau_yearly} TTC par an), reconduits à chaque période jusqu'à résiliation. La formule Team est payée par un administrateur d'une équipe et couvre les cartes de cette équipe."
               - "Un abonnement Pro ou Team annuel souscrit au plus tard le 31 décembre 2026 bénéficie d'un mois offert sur sa première année (441 € pour Pro et 1 161 € pour Team, TTC, la première année). Les années suivantes sont au prix annuel en vigueur."
               - "La mission drone (%{drone} TTC) est une prestation unique, réalisée par Semisto après un échange avec vous (voir « La mission drone »)."
               - "Tous les prix sont en euros, toutes taxes comprises (TVA belge de 21 %). Un professionnel établi dans un autre pays de l'Union européenne qui donne un numéro de TVA valide est facturé sans TVA belge, selon le régime de l'autoliquidation. Il n'y a pas de frais de livraison ni d'autres frais."

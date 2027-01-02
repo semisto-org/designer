@@ -88,7 +88,7 @@ export type Dossier = {
     updatedAt: string
   }
   viewer: { role: MapRole; canEdit: boolean }
-  entitlements: { analyses: boolean; pdfExport: boolean }
+  entitlements: { analyses: boolean; planBooks: boolean }
   networks: { included: boolean; count: number }
   cover: {
     boundary: MultiPolygon | null

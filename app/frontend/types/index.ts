@@ -32,7 +32,7 @@ export type OtherAccount = { sessionId: number; name: string; email: string; ava
 export type EntitlementsData = {
   plan: 'free' | 'yearly' | 'atelier' | 'bureau'
   maxMaps: number
-  pdfExport: boolean
+  planBooks: boolean
   analyses: boolean
   aiDrafts: boolean
   /** « Mettre en image » on photos. */

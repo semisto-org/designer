@@ -1,6 +1,6 @@
 # What a user's plan allows. Free: one active map with everything except the
 # paid extras. Paid plans (Home for individuals, Pro and Team for
-# professionals) unlock more active maps, more storage, scaled PDF, analyses (future climate and soil reading;
+# professionals) unlock more active maps, more storage, the PDF beyond one scaled plan (plan_books), analyses (future climate and soil reading;
 # the relief, the 3D view and the water are for every plan),
 # AI drafts and « Mettre en image ». Archived maps never count against the
 # map limit (their files still count against storage). Editors invited on a
@@ -12,10 +12,10 @@
 # "bureau" is Team.
 class Entitlements
   PLANS = {
-    "free" => { max_maps: 1, storage_gb: 1, renderings_per_month: 0, pdf_export: false, analyses: false, ai_drafts: false, offers: false, discussion: false },
-    "yearly" => { max_maps: 3, storage_gb: 5, renderings_per_month: 10, pdf_export: true, analyses: true, ai_drafts: true, offers: false, discussion: true },
-    "atelier" => { max_maps: 6, storage_gb: 20, renderings_per_month: 30, pdf_export: true, analyses: true, ai_drafts: true, offers: true, discussion: true },
-    "bureau" => { max_maps: 30, storage_gb: 120, renderings_per_month: 120, pdf_export: true, analyses: true, ai_drafts: true, offers: true, discussion: true }
+    "free" => { max_maps: 1, storage_gb: 1, renderings_per_month: 0, plan_books: false, analyses: false, ai_drafts: false, offers: false, discussion: false },
+    "yearly" => { max_maps: 3, storage_gb: 5, renderings_per_month: 10, plan_books: true, analyses: true, ai_drafts: true, offers: false, discussion: true },
+    "atelier" => { max_maps: 8, storage_gb: 50, renderings_per_month: 50, plan_books: true, analyses: true, ai_drafts: true, offers: true, discussion: true },
+    "bureau" => { max_maps: 40, storage_gb: 250, renderings_per_month: 250, plan_books: true, analyses: true, ai_drafts: true, offers: true, discussion: true }
   }.freeze
 
   # While billing is off (closed beta), « Mettre en image » keeps the former
@@ -46,7 +46,9 @@ class Entitlements
   # Bytes of photos, documents and other uploads across the payer's maps.
   # Unlimited while billing is off.
   def storage_bytes = unlimited? ? nil : PLANS[plan][:storage_gb] * 1.gigabyte
-  def pdf_export? = PLANS[plan][:pdf_export] || unlimited?
+  # One plan at scale (A4 or A3, with its plant list) is for every plan; the
+  # book of sheets, the set of plans and the master plan are paid.
+  def plan_books? = PLANS[plan][:plan_books] || unlimited?
   def analyses? = PLANS[plan][:analyses] || unlimited?
   def ai_drafts? = PLANS[plan][:ai_drafts] || unlimited? || ai_trial?
   # « Mettre en image » on photos (PhotoRendering), within a monthly quota.
@@ -74,7 +76,7 @@ class Entitlements
 
   def as_json(*)
     {
-      plan:, maxMaps: max_maps, storageBytes: storage_bytes, pdfExport: pdf_export?, analyses: analyses?, aiDrafts: ai_drafts?,
+      plan:, maxMaps: max_maps, storageBytes: storage_bytes, planBooks: plan_books?, analyses: analyses?, aiDrafts: ai_drafts?,
       renderings: renderings?, renderingsPerMonth: renderings_per_month, offers: offers?, deliverables: deliverables?, discussion: discussion?, messages: messages?, clientChannel: client_channel?, aiTrialEndsAt: ai_trial_ends_at&.iso8601
     }
   end

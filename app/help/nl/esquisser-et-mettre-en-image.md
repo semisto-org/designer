@@ -33,7 +33,7 @@ Het beeld leest je lijnen als een plan: hoe duidelijker ze zijn, hoe beter het z
 
 ## Wat het kost
 
-In beeld brengen hoort bij de betalende formules (alles is open tijdens de bèta). Elke eigenaar van een kaart heeft 30 beelden per maand; een mislukt beeld wordt niet meegeteld.
+In beeld brengen hoort bij de betalende formules: **10 beelden per maand** met Home, **50** met Pro, **250** met Team, te verdelen over de kaarten die de formule dekt. Een mislukt beeld wordt niet meegeteld.
 
 ## Verder lezen
 
