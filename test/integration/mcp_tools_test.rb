@@ -733,6 +733,27 @@ class McpToolsTest < ActionDispatch::IntegrationTest
     assert_equal "get_risks", AiAction.last.tool
   end
 
+  test "get_diagnosis reads the plan again; the free plan hears the dangers and the other subjects" do
+    stub_flat_horizon
+    pond = @map.features.create!(layer: "water", kind: "pond", name: "Mare du bas",
+      geometry: { "type" => "Polygon", "coordinates" => [ [ [ 4.908, 50.341 ], [ 4.9081, 50.341 ], [ 4.9081, 50.3411 ], [ 4.908, 50.341 ] ] ] })
+    data, error = call_tool(@viewer, "get_diagnosis", { map_id: @map.id, include_networks: true })
+    refute error
+    assert data["complete"]
+    assert_not data["networks_included"]
+    found = data["remarks"].find { _1["key"] == "rain:#{pond.id}" }
+    assert_equal [ "water", true, [ pond.id ] ], found.values_at("theme", "now", "feature_ids")
+    assert data["page_url"].end_with?("/maps/#{@map.id}/diagnosis")
+
+    with_billing do
+      data, = call_tool(@owner, "get_diagnosis", { map_id: @map.id })
+      assert_not data["complete"]
+      assert(data["remarks"].all? { _1["theme"] == "safety" })
+      assert_includes data["other_subjects"].pluck("theme"), "water"
+      assert_not_includes data.to_json, "Mare du bas"
+    end
+  end
+
   test "flag_risk writes the risk in the map's discussion, signed by the person" do
     pond = @map.features.create!(layer: "water", kind: "pond", name: "Mare",
       geometry: { "type" => "Polygon", "coordinates" => [ [ [ 4.908, 50.341 ], [ 4.9081, 50.341 ], [ 4.9081, 50.3411 ], [ 4.908, 50.341 ] ] ] })

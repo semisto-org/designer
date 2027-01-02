@@ -6,6 +6,9 @@ nl:
     price_pro: Met Pro, vanaf %{price} per maand.
     kept: Niets van wat je al gedaan hebt gaat verloren, en na de betaling kom je hier terug.
     owner_only: "Deze kaart volgt de formule van de eigenaar: alleen die kan haar ontgrendelen."
+    diagnosis:
+      title: "De hele diagnose lezen"
+      body: "Waarom elke opmerking, waar ze op je plan ligt, en hoe je ze verbetert zolang er niets geplant is."
     climate:
       title: Het klimaat dat op je terrein afkomt
       body: Zie hoe het klimaat van je terrein verandert tegen 2050 en 2080, en welke planten van je plantenlijst kunnen lijden onder kou, hitte of droogte.

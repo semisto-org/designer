@@ -16,6 +16,7 @@ De formule voor wie zijn eigen plek ontwerpt. Ze voegt toe:
 - **3 actieve kaarten**, en zoveel gearchiveerde kaarten als je wilt;
 - **5 GB** voor je foto's, video's en documenten;
 - **de bundel met bladen, de planset en het masterplan** als pdf;
+- **de [diagnose van de tuin](/help/diagnostic-du-jardin)** voor het planten (gratis: de veiligheid volledig en het onderwerp van de andere opmerkingen);
 - **de analyses**: toekomstig klimaat en lezing van de bodem;
 - **de voorstellen van je AI** op de kaart;
 - **10 beelden per maand** met « In beeld brengen ».

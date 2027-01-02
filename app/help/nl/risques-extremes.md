@@ -44,6 +44,8 @@ Terranova stuurt je geen berichten over risico's. Open het paneel wanneer je zin
 
 Een risico dat al gezien is, komt vanzelf terug als het erger wordt of nieuwe elementen raakt: een boom die sindsdien geplant is, bijvoorbeeld.
 
+Voor je plant, leest de [diagnose van je tuin](/help/diagnostic-du-jardin) het hele plan in één keer opnieuw: deze risico's, en ook de zon, de bodem en het klimaat.
+
 Je AI kan deze risico's ook lezen (tool `get_risks`) en, met jouw akkoord, er **een melden** aan het team in het gesprek van de kaart (tool `flag_risk`), als de formule van de kaart dat omvat.
 
 ## De koudebehoefte van fruitbomen

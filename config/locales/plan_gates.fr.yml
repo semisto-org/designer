@@ -7,6 +7,9 @@ fr:
     price_pro: "Avec Pro, dès %{price} par mois."
     kept: "Rien de ce que tu as déjà fait ne se perd, et tu reviens ici après le paiement."
     owner_only: "Cette carte suit la formule de la personne qui la possède : elle seule peut la débloquer."
+    diagnosis:
+      title: "Lire tout le diagnostic"
+      body: "Pourquoi chaque remarque, où elle se trouve sur ton plan, et comment la corriger tant que rien n’est planté."
     climate:
       title: "Le climat qui vient sur ton terrain"
       body: "Vois comment le climat de ton terrain évoluera d'ici 2050 et 2080, et quelles plantes de ta palette risquent de souffrir du froid, de la chaleur ou de la sécheresse."

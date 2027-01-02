@@ -50,6 +50,9 @@ class Entitlements
   # book of sheets, the set of plans and the master plan are paid.
   def plan_books? = PLANS[plan][:plan_books] || unlimited?
   def analyses? = PLANS[plan][:analyses] || unlimited?
+  # « Diagnostic du jardin » (GardenDiagnosis): the plans that carry the analyses.
+  # The remarks about safety are read by everyone.
+  def diagnosis? = analyses?
   def ai_drafts? = PLANS[plan][:ai_drafts] || unlimited? || ai_trial?
   # « Mettre en image » on photos (PhotoRendering), within a monthly quota.
   def renderings? = renderings_per_month.positive?

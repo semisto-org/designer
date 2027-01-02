@@ -1029,6 +1029,7 @@ Rails.application.routes.draw do
     resource :frost_alert, only: %i[show update destroy], controller: "maps/frost_alerts"
     resource :risks, only: :show, controller: "maps/risks"
     resource :risk_check, only: %i[create destroy], controller: "maps/risk_checks"
+    resource :diagnosis, only: :show, controller: "maps/diagnoses"
   end
   # --- end interventions ---
   # --- site visits ---

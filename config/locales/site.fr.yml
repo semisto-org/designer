@@ -505,7 +505,7 @@ fr:
             story: "Tes lieux, une année pour les concevoir"
             unit: "par an, payé une fois, sans reconduction"
             lines:
-              - "Le climat de 2050 et la lecture de ton sol"
+              - "Le diagnostic de ton jardin avant de planter, le climat de 2050 et la lecture de ton sol"
               - "Les brouillons de ton IA, le carnet de planches et le plan directeur"
               - "La discussion en direct sur chaque carte"
               - "%{storage} Go de photos et documents, %{images} images par mois"
@@ -598,7 +598,7 @@ fr:
             values: ["no", "yes", "yes", "yes"]
           - label: "Relief en 3D, pluie, ruissellement et soleil sur ta pente"
             values: ["yes", "yes", "yes", "yes"]
-          - label: "Analyses : climat futur et lecture du sol"
+          - label: "Diagnostic du jardin, climat futur et lecture du sol"
             values: ["no", "yes", "yes", "yes"]
           - label: "Brouillons de ton IA sur la carte (14 jours d'essai offerts)"
             values: ["no", "yes", "yes", "yes"]
