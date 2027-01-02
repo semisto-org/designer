@@ -52,6 +52,17 @@ import { usePresentation } from '@/map/presentation/store'
 import { initVariants, shownVariantId } from '@/map/variants/store'
 import type { MapVariant } from '@/map/variants/variants'
 import { alignStore } from '@/drone/align'
+import { Button } from '@/components/ui/Button'
+import { deferred } from '@/map/panels/deferred'
+import { STUDIO_QUERY, type EditorInterface } from '@/map/studio/interface'
+import { frameParcel } from '@/map/studio/frame'
+import { enterStudio, initInterface, knowsStudio, leaveStudio, rememberInterface, studioStore, useStudioLevel } from '@/map/studio/store'
+import type { StudioProps } from '@/map/studio/Studio'
+import { usePage } from '@inertiajs/react'
+import type { SharedProps } from '@/types'
+
+/** The field-notebook interface (map/studio), its code fetched only for whoever uses it. */
+const Studio = deferred<StudioProps>(() => import('@/map/studio/Studio'), 'none')
 
 type Props = {
   map: MapData
@@ -74,6 +85,20 @@ const REFRAMING_PANELS = new Set(['sectors', 'zones'])
 export default function MapShow(props: Props) {
   const [map, setMap] = useState(props.map)
   const [kept] = useState(() => readReloadView<EditorView>(editorViewName(props.map.id)))
+  const admin = usePage<SharedProps>().props.currentUser?.admin === true
+  const [look, setLook] = useState<EditorInterface>(() => initInterface(admin))
+  const wide = useMediaQuery(STUDIO_QUERY)
+  const studio = look === 'studio' && wide
+  const choose = (next: EditorInterface) => {
+    rememberInterface(next)
+    setLook(next)
+  }
+  useLayoutEffect(() => {
+    if (!studio) return
+    enterStudio(props.map.hidesDesignSteps === true, false)
+    return leaveStudio
+  }, [studio, props.map.hidesDesignSteps])
+  const level = useStudioLevel()
   // Pinned to the viewport and clipped, never scrollable: a find in page (Ctrl+F),
   // a focus or a scrollIntoView inside a panel used to scroll the whole page,
   // lifting the editor and leaving an empty band at the bottom.
@@ -81,7 +106,7 @@ export default function MapShow(props: Props) {
     <div className="fixed inset-0 flex flex-col overflow-clip overscroll-none bg-loam-100">
       <Head title={map.name} />
       <Flash />
-      <header className="flex h-[52px] shrink-0 items-center gap-1.5 border-b border-loam-900/10 bg-white px-2 sm:gap-3.5 sm:px-3 md:px-4">
+      {!studio && <header className="flex h-[52px] shrink-0 items-center gap-1.5 border-b border-loam-900/10 bg-white px-2 sm:gap-3.5 sm:px-3 md:px-4">
         <Link href="/maps" className="rounded-md p-1.5 text-loam-600 hover:bg-loam-100" aria-label={t('maps.show.back')}>
           <ArrowLeft className="h-[18px] w-[18px]" />
         </Link>
@@ -93,11 +118,13 @@ export default function MapShow(props: Props) {
         <div className="flex-1" />
         <div id="editor-header-mode" className="hidden shrink-0 md:block" />
         <div className="hidden flex-1 md:block" />
+        {/* While the new interface is tried out, only Semisto's admins are offered it, and whoever already wore it. */}
+        {(admin || knowsStudio()) && wide && <Button size="sm" variant="ghost" className="shrink-0" onClick={() => choose('studio')}>{t('studio.try')}</Button>}
         <div id="editor-header-actions" className="flex shrink-0 items-center gap-0.5 sm:gap-2" />
-      </header>
+      </header>}
       <div className="flex min-h-0 flex-1">
-        <div id="editor-rail" className="hidden md:block" />
-        <div className="relative min-w-0 flex-1">
+        <div id="editor-rail" className={studio ? 'hidden' : 'hidden md:block'} />
+        <div className="relative min-w-0 flex-1" data-studio={studio ? level ?? 'simple' : undefined}>
           <MapView
             className="editor-map absolute inset-0"
             center={map.center ?? map.region.center}
@@ -106,7 +133,7 @@ export default function MapShow(props: Props) {
             camera={parseCamera(kept?.camera)}
             scalePosition="bottom-right"
           >
-            <EditorShell {...props} map={map} setMap={setMap} kept={kept} />
+            <EditorShell {...props} map={map} setMap={setMap} kept={kept} studio={studio} onClassic={() => choose('classic')} />
           </MapView>
         </div>
       </div>
@@ -141,7 +168,7 @@ function featureFromUrl(features: MapFeature[]): MapFeature | null {
   return features.find((f) => f.properties.id === id) ?? null
 }
 
-function EditorShell({ map, setMap, layers, features: initial, mapEntitlements, variants = [], offerBuilder = false, kept }: Props & { setMap: (m: MapData) => void; kept: Partial<EditorView> | null }) {
+function EditorShell({ map, setMap, layers, features: initial, mapEntitlements, variants = [], offerBuilder = false, timeEntries = false, kept, studio, onClassic }: Props & { setMap: (m: MapData) => void; kept: Partial<EditorView> | null; studio: boolean; onClassic: () => void }) {
   const instance = useMapInstance() as MapLibreMap
   const [features, setFeatures] = useState<MapFeature[]>(initial)
   const [arrival] = useState(() => featureFromUrl(initial))
@@ -162,7 +189,7 @@ function EditorShell({ map, setMap, layers, features: initial, mapEntitlements, 
   // `?panel=palette` opens a panel on arrival (links from the « Tâches » view).
   const [activePanel, setActivePanel] = useState<string | null>(() => (
     panelToOpen(panelFromUrl(), map.hidesDesignSteps)
-      ?? (kept ? panelToOpen(kept.panel ?? null, map.hidesDesignSteps) : map.boundary ? null : 'terrain')
+      ?? (kept ? panelToOpen(kept.panel ?? null, map.hidesDesignSteps) : map.boundary || studio ? null : 'terrain')
   ))
   // A reload (a new version, F5) comes back to this framing, panel and element.
   const lookedAt = useRef({ panel: activePanel, featureId: selectedId })
@@ -212,6 +239,7 @@ function EditorShell({ map, setMap, layers, features: initial, mapEntitlements, 
   useEffect(() => {
     if (!bbox) return
     const control = new RecenterControl(t('editor.controls.recenter'), () => {
+      if (studioStore.get().on) return frameParcel(instance, bbox as [number, number, number, number], 600)
       instance.fitBounds(bbox as [number, number, number, number], { padding: 60, maxZoom: 19, duration: 600 })
     })
     instance.addControl(control, 'top-right')
@@ -564,8 +592,9 @@ function EditorShell({ map, setMap, layers, features: initial, mapEntitlements, 
     <EditorContext.Provider value={editor}>
       <ZoneLayer>
       {/* The rail beside the map from md up; a bar along the bottom on a phone. */}
-      {wideRail ? <RailPortal panels={visiblePanels} /> : <EditorBar panels={visiblePanels} />}
-      {panel && panel.modal && wideScreen ? (
+      {studio ? <Studio panels={visiblePanels} offerBuilder={offerBuilder} timeEntries={timeEntries} onClassic={onClassic} keepCamera={kept?.camera != null || arrival != null} />
+        : wideRail ? <RailPortal panels={visiblePanels} /> : <EditorBar panels={visiblePanels} />}
+      {studio ? null : panel && panel.modal && wideScreen ? (
         <Dialog open size="wide" title={t(panel.label)} onClose={() => setActivePanel(null)}>
           <div data-editor-panel={panel.id}><panel.component /></div>
         </Dialog>
@@ -582,15 +611,13 @@ function EditorShell({ map, setMap, layers, features: initial, mapEntitlements, 
           </section>
         </ZoneCard>
       )}
-      {editor.selected && <Inspector feature={editor.selected} />}
+      {!studio && editor.selected && <Inspector feature={editor.selected} />}
       {[...OVERLAYS].sort((a, b) => (a.order ?? 50) - (b.order ?? 50)).map((o) => <o.component key={o.id} />)}
-      <HeaderActions />
-      <HeaderPresence />
-      <HeaderMode />
+      {!studio && <><HeaderActions /><HeaderPresence /><HeaderMode /></>}
       {/* On the body and above every overlay: a message sent from the photo viewer (z-[60]) or one of its dialogs must show over it. */}
       {/* Above the foot of the map (time strip, legend), centred on the part no side card covers (ZoneLayer). */}
       {toast && createPortal(
-        <div role="status" className={'fixed bottom-[var(--editor-toast-bottom,4rem)] left-[var(--editor-toast-center,50%)] z-[90] flex max-w-[calc(100vw-1rem)] items-center gap-3 -translate-x-1/2 rounded-lg px-4 py-2 text-sm text-white shadow-lg ' + (toast.tone === 'error' ? 'bg-clay-500' : 'bg-loam-900')}>
+        <div role="status" className={'fixed left-[var(--editor-toast-center,50%)] z-[90] flex max-w-[calc(100vw-1rem)] items-center gap-3 -translate-x-1/2 rounded-lg px-4 py-2 text-sm text-white shadow-lg ' + (studio ? 'studio-toast bottom-[calc(var(--studio-foot,11rem)+0.75rem)] ' : 'bottom-[var(--editor-toast-bottom,4rem)] ') + (toast.tone === 'error' ? 'bg-clay-500' : 'bg-loam-900')}>
           <span>{toast.message}</span>
           {toast.action && (
             <button

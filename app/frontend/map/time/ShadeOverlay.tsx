@@ -1,13 +1,16 @@
 import { featureCollection, polygon } from '@turf/turf'
 import type { Feature, FeatureCollection, MultiPolygon, Polygon } from 'geojson'
 import type { GeoJSONSource, Map as MapLibreMap } from 'maplibre-gl'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { strataKey } from '@/map/drawing/hidden'
 import { useDrawingState } from '@/map/drawing/store'
 import { useEditor } from '@/map/editor/EditorContext'
 import { isPlant } from '@/map/plants/properties'
 import { usePlanting } from '@/map/plants/store'
 import { plantStrata, speciesStrata } from '@/map/plants/strata'
+import { useStudio } from '@/map/studio/store'
+import { heldSun, LOWEST_SUN } from '@/map/studio/sun'
+import { shadowCasters } from '@/map/time/casters'
 import { crownShadow, leafyOn } from '@/map/time/growth'
 import { inMoment } from '@/map/time/moment'
 import { growingPlant, sizeAtMoment } from '@/map/time/plants'
@@ -86,7 +89,8 @@ function safeInstall(map: MapLibreMap, data: Shadows) {
  * it casts at solar noon on 21 June or 21 December, at the size the plant
  * has at the moment shown. In December a deciduous tree has lost its
  * leaves: only a light wash for its branches, so the ground it leaves to
- * the winter sun reads as such. Nothing while no season is picked.
+ * the winter sun reads as such. Nothing while no season is picked. In the
+ * studio, the sun one holds (map/studio/Sky) throws them at any hour.
  */
 export default function ShadeOverlay() {
   const editor = useEditor()
@@ -95,9 +99,20 @@ export default function ShadeOverlay() {
   const hidden = useDrawingState((s) => s.hiddenLayers)
   const hiddenStrata = useDrawingState((s) => s.hiddenStrata)
   const { features, moment, timeline, shade, mode } = editor
-  const union = useUnion(shade != null)
+  // Dragging the sun redraws the shadows a breath behind it, never the other way round.
+  const held = useDeferredValue(useStudio((s) => (s.on ? s.sun : null)))
+  const union = useUnion(shade != null || held != null)
 
   const shadows = useMemo<Shadows>(() => {
+    if (held) {
+      const centre = map.getCenter().toArray()
+      const sun = heldSun(held.season, held.minutes, Number(timeline.today.slice(0, 4)), centre)
+      if (sun.altitude < LOWEST_SUN) return featureCollection([])
+      const casters = shadowCasters({ features, moment, timeline, mode }, data, hidden, hiddenStrata)
+      const season = held.season === 'december' ? 'december' : 'june'
+      const under = (leafy: boolean) => casters.filter((c) => c.leafy(season) === leafy).flatMap((c) => c.shadow(sun))
+      return featureCollection([...merged(under(false), union, true).features, ...merged(under(true), union).features])
+    }
     if (!shade) return featureCollection([])
     const rings: [number, number][][] = []
     const bare: [number, number][][] = []
@@ -126,7 +141,7 @@ export default function ShadeOverlay() {
       if (ring) (leafyOn(plant, shade, feature.geometry.coordinates[1]) ? rings : bare).push(ring)
     }
     return featureCollection([...merged(bare, union, true).features, ...merged(rings, union).features])
-  }, [features, moment, timeline, shade, mode, data, hidden, hiddenStrata, union])
+  }, [held, map, features, moment, timeline, shade, mode, data, hidden, hiddenStrata, union])
 
   const latest = useRef(shadows)
   latest.current = shadows

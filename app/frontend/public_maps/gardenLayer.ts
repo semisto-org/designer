@@ -56,28 +56,29 @@ export function pixelsPerMeter(zoom: number, latitude: number) {
 
 /**
  * Installs the garden's source and layer (idempotent), under the outlines
- * and points of the published elements, and paints `painted` on it.
+ * and points of the published elements, and paints `painted` on it. The
+ * editor's studio paints its own garden with other ids (map/studio/Garden).
  */
-export function paintGarden(map: MapLibreMap, atlases: Atlases, painted: PaintedPlant[], latitude: number) {
+export function paintGarden(map: MapLibreMap, atlases: Atlases, painted: PaintedPlant[], latitude: number, { source: sourceId = GARDEN_SOURCE, layer = GARDEN_LAYER, dots = true } = {}) {
   new Set(painted.map((p) => p.sprite)).forEach((sprite) => addSprite(map, atlases, sprite))
   const data = gardenGeoJson(painted)
-  const source = map.getSource(GARDEN_SOURCE) as GeoJSONSource | undefined
+  const source = map.getSource(sourceId) as GeoJSONSource | undefined
   if (source) {
     source.setData(data)
     return
   }
-  map.addSource(GARDEN_SOURCE, { type: 'geojson', data })
+  map.addSource(sourceId, { type: 'geojson', data })
   // The plants are their crowns now: their points shrink to a dot (still clickable).
-  if (map.getLayer('features-point')) {
+  if (dots && map.getLayer('features-point')) {
     const plant = ['==', ['get', 'layer'], 'plants']
     map.setPaintProperty('features-point', 'circle-radius', ['interpolate', ['linear'], ['zoom'], 14, ['case', plant, 1.5, 3], 20, ['case', plant, 3, 9]] as never)
     map.setPaintProperty('features-point', 'circle-stroke-opacity', ['case', plant, 0.5, 1] as never)
   }
   const size = (zoom: number) => ['*', ['get', 'scale'], pixelsPerMeter(zoom, latitude)]
   map.addLayer({
-    id: GARDEN_LAYER,
+    id: layer,
     type: 'symbol',
-    source: GARDEN_SOURCE,
+    source: sourceId,
     layout: {
       'icon-image': ['get', 'sprite'],
       'icon-size': ['interpolate', ['exponential', 2], ['zoom'], 10, size(10), 24, size(24)] as never,
@@ -88,11 +89,11 @@ export function paintGarden(map: MapLibreMap, atlases: Atlases, painted: Painted
       'icon-ignore-placement': true,
       'symbol-sort-key': ['get', 'height'],
     },
-    paint: { 'icon-opacity': 0.95 },
+    paint: { 'icon-opacity': ['*', 0.95, ['get', 'opacity']] as never },
   }, map.getLayer('features-line') ? 'features-line' : undefined)
 }
 
-export function removeGarden(map: MapLibreMap) {
-  if (map.getLayer(GARDEN_LAYER)) map.removeLayer(GARDEN_LAYER)
-  if (map.getSource(GARDEN_SOURCE)) map.removeSource(GARDEN_SOURCE)
+export function removeGarden(map: MapLibreMap, { source = GARDEN_SOURCE, layer = GARDEN_LAYER } = {}) {
+  if (map.getLayer(layer)) map.removeLayer(layer)
+  if (map.getSource(source)) map.removeSource(source)
 }

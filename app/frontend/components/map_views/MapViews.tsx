@@ -40,7 +40,7 @@ type ViewMap = { teamId?: number | null; offerBuilder?: boolean; timeEntries?: b
 // « Journal IA » to the map's owner (what an AI did on it);
 // « Temps et dépenses » to the same people as « Offre », and to an editor who notes
 // time there (`timeEntries`, given by that page).
-const viewsFor = ({ teamId, offerBuilder, timeEntries, role }: ViewMap) =>
+export const viewsFor = ({ teamId, offerBuilder, timeEntries, role }: ViewMap) =>
   VIEWS.filter((v) => (v.key !== 'forms' || teamId != null) && (v.key !== 'offer' || offerBuilder === true)
     && (v.key !== 'time' || offerBuilder === true || timeEntries === true)
     && (v.key !== 'ai_journal' || role === 'owner'))

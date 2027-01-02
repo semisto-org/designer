@@ -10,7 +10,8 @@ import type { PointTool } from '@/map/editor/draw'
 import { useEditor, type Editor } from '@/map/editor/EditorContext'
 import { isTextTarget } from '@/map/editor/history'
 import { measure, measureProperties } from '@/map/editor/measure'
-import { drawShapeFor, storedProperties } from '@/map/drawing/catalog'
+import { useStudioLevel } from '@/map/studio/store'
+import { drawShapeFor, elementFor, storedProperties } from '@/map/drawing/catalog'
 import { contourLineProperty, reliefReady, traceContour, type ContourLineProperty } from '@/map/drawing/contour'
 import { ElementPicker } from '@/map/drawing/ElementPicker'
 import { rememberRecent } from '@/map/drawing/recent'
@@ -50,9 +51,16 @@ function ToolButton({ icon: Icon, label, hint, active, onClick }: { icon: Lucide
   )
 }
 
+/** « 42 m² » or « 12 m », nothing while there is no shape yet. */
+function sizeOf(geometry: Geometry | null): string | null {
+  if (!geometry) return null
+  const { area, length } = measure(geometry)
+  return area ? formatArea(area) : length ? formatLength(length) : null
+}
+
 function HintBar({ text, children }: { text: string; children?: React.ReactNode }) {
   return (
-    <div className="pointer-events-auto flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl bg-loam-900/90 px-3 py-2 text-sm text-white shadow-lg" role="status">
+    <div className="editor-hint pointer-events-auto flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl bg-loam-900/90 px-3 py-2 text-sm text-white shadow-lg" role="status">
       <span className="min-w-[14rem] flex-1">{text}</span>
       {/* Its own line when the text leaves no room, and wrapping on a phone. */}
       <div className="flex max-w-full flex-wrap gap-2">{children}</div>
@@ -120,8 +128,12 @@ export default function DrawingToolbar() {
   const tool = useDrawingState((s) => s.tool)
   const sheet = useSheet()
   const shapeEditId = useDrawingState((s) => s.shapeEditId)
+  const request = useDrawingState((s) => s.request)
+  const studio = useStudioLevel()
   const [drawingSpec, setDrawingSpec] = useState<ElementSpec | null>(null)
   // Chosen in the picker: the element is drawn « En projet » (`planned: true`).
+  // How large the shape is so far (the simple studio says it).
+  const [drawnSize, setDrawnSize] = useState<string | null>(null)
   const [drawingPlanned, setDrawingPlanned] = useState(false)
   // « Suivre la courbe »: the line follows the contour through a clicked point.
   const [contourAvailable, setContourAvailable] = useState(false)
@@ -145,6 +157,7 @@ export default function DrawingToolbar() {
   const close = useCallback(() => setTool(null), [setTool])
 
   const reopen = useRef(false)
+  const fromLibrary = useRef(true)
 
   async function drawElement(spec: ElementSpec, planned: boolean) {
     const editor = latest.current
@@ -163,7 +176,8 @@ export default function DrawingToolbar() {
     let contourLine: ContourLineProperty | undefined
     for (;;) {
       setContourMode(follow)
-      const drawn = await latest.current.draw(follow ? 'point' : drawShapeFor(chosenForm.current?.geometry ?? spec.geometries[0]))
+      const drawn = await latest.current.draw(follow ? 'point' : drawShapeFor(chosenForm.current?.geometry ?? spec.geometries[0]), { onChange: (g) => setDrawnSize(sizeOf(g)) })
+      setDrawnSize(null)
       // Another shape was chosen, drawn another way: start again with it.
       const restart = formChanged.current
       formChanged.current = false
@@ -214,9 +228,22 @@ export default function DrawingToolbar() {
     }
   }
 
+  // The studio's crate hands over one element to draw (map/studio): no library in between.
+  useEffect(() => {
+    if (!request) return
+    drawingStore.set({ request: null })
+    const spec = elementFor(request.kind)
+    if (!spec || !latest.current.canEdit) return
+    latest.current.cancelDraw()
+    fromLibrary.current = false
+    drawingStore.set({ tool: 'draw' })
+    // The drawing given up just above settles first.
+    window.setTimeout(() => void drawElement(spec, request.planned), 0)
+  }, [request]) // eslint-disable-line react-hooks/exhaustive-deps
+
   /** « Annuler » while an element is being set down: back to the library, on the family one chose from. */
   function backToLibrary() {
-    reopen.current = true
+    reopen.current = fromLibrary.current
     latest.current.cancelDraw()
   }
 
@@ -224,6 +251,7 @@ export default function DrawingToolbar() {
   function endDrawing() {
     if (drawingStore.get().tool === 'draw' && !reopen.current) drawingStore.set({ tool: null })
     reopen.current = false
+    fromLibrary.current = true
   }
 
   /** What the library does not have: a plain marker with the name typed, on the land or in the project. */
@@ -392,7 +420,7 @@ export default function DrawingToolbar() {
 
   return (
     <>
-      <ZoneCard id="drawing-toolbar" zone="toolbar" passThrough>
+      {!studio && <ZoneCard id="drawing-toolbar" zone="toolbar" passThrough>
         <div role="toolbar" aria-label={t('drawing.toolbar.label')} className="pointer-events-auto flex items-center gap-0.5 rounded-xl bg-white p-1 shadow-[0_6px_16px_rgb(26_26_26/0.14)]">
           {editor.canEdit && (
             <ToolButton icon={Shapes} label={t('drawing.toolbar.draw')} hint={t('drawing.toolbar.draw_hint')} active={tool === 'draw'} onClick={() => setTool(tool === 'draw' ? null : 'draw')} />
@@ -411,7 +439,7 @@ export default function DrawingToolbar() {
             <ToolButton icon={Pencil} label={t('drawing.toolbar.sketch')} hint={t('drawing.toolbar.sketch_hint')} active={tool === 'sketch'} onClick={() => setTool(tool === 'sketch' ? null : 'sketch')} />
           )}
         </div>
-      </ZoneCard>
+      </ZoneCard>}
 
       {/* A shape started from a panel (outline, patch, zone…): the same way to finish it. */}
       {!tool && (editor.drawingShape === 'polygon' || editor.drawingShape === 'linestring') && (
@@ -427,7 +455,7 @@ export default function DrawingToolbar() {
       {tool && (
         // The picker keeps its width even when the side cards leave a narrow middle: it opens over them, on demand.
         <ZoneCard id="drawing-tool" zone="top" priority={PRIORITY.activeTool} passThrough className={clsx('w-full md:max-w-none', tool === 'draw' && !drawingSpec && freeName == null ? 'md:w-[46rem]' : 'md:w-[30rem]')}>
-          {tool === 'draw' && !drawingSpec && freeName == null && (
+          {tool === 'draw' && !drawingSpec && freeName == null && fromLibrary.current && (
             <ElementPicker onPick={(spec, planned) => void drawElement(spec, planned)} onPickFree={(name, planned) => void drawFree(name, planned)} onClose={close} />
           )}
           {tool === 'draw' && freeName != null && (
@@ -440,6 +468,7 @@ export default function DrawingToolbar() {
               text={
                 tracing ? t('relief.contour.tracing')
                 : contourMode ? t('relief.contour.hint', { kind: kindLabel })
+                : studio === 'simple' && !form ? [t(geometry === 'Point' ? 'studio.draw.point' : geometry === 'Polygon' ? 'studio.draw.polygon' : 'studio.draw.line'), drawnSize].filter(Boolean).join(' ')
                 : [drawingPlanned ? t('scenario.picker.drawing') : null, t(geometry === 'Point' ? 'drawing.toolbar.hint_point' : geometry === 'Polygon' ? 'drawing.toolbar.hint_polygon' : 'drawing.toolbar.hint_line', { kind: kindLabel }), form ? t(`drawing.forms.${drawingSpec.kind}.${form.key}_hint`) : translations('drawing.toolbar.kind_hints')[drawingSpec.kind]].filter(Boolean).join(' ')
               }
             >

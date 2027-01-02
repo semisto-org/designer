@@ -12,6 +12,8 @@ import { availableMoments, FUTURE_YEARS, isFuture, momentDate, type Moment, type
 import type { DesignMode } from '@/map/time/mode'
 import { DrawnViewControl } from '@/map/drawn/DrawnViewControl'
 import { useDrawnView } from '@/map/drawn/DrawnViewOverlay'
+import { usePresentation } from '@/map/presentation/store'
+import { useStudioLevel } from '@/map/studio/store'
 import { ModeSwitch } from '@/map/time/ModeSwitch'
 import { localeTag } from '@/lib/locale'
 
@@ -130,9 +132,12 @@ export default function TimeStrip() {
   }, [draftSelected]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const drawn = useDrawnView()
+  const presenting = usePresentation((s) => s.presenting)
+  const studio = useStudioLevel() && !presenting
   // On a phone the strip lives in the drawer, which already folds: it shows whole there.
   const inDrawer = useZoneDevice() === 'phone'
-  if (features.length === 0) return null
+  // The studio has its own stem of years (map/studio/Stem).
+  if (features.length === 0 || studio) return null
   const drafts = features.some((f) => f.properties.status === 'draft')
   const beside = activePanel != null || selected != null
   // Observing is about the land as it is today: the strip shrinks to a pill so it hides less of the map.

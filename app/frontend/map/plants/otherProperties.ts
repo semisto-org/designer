@@ -12,6 +12,8 @@ export const SHOWN_PLANT_KEYS: ReadonlySet<string> = new Set([
   'rootstock_vigor', 'rootstock', 'count', 'nursery_form', 'number', 'cover_photo_id', 'gps_checked', 'gps_accuracy_m', 'planned', 'built_on',
   // Its phase in the implementation plan (« Mise en œuvre »).
   'phase_id',
+  // The size of a plant put down before its species is chosen (map/studio).
+  'size_hint',
 ])
 
 export type OtherProperty = { key: string; label: string; value: string }

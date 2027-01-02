@@ -182,6 +182,8 @@ export type PaintedPlant = {
   height: number
   /** Turn of the painting, degrees: no two crowns alike. */
   rotation: number
+  /** Fainter for what is still an idea (the editor's studio); 1 when absent. */
+  opacity?: number
 }
 
 /** The garden `year` years after year 0, at the time of the year `f`: what to paint, lowest first. */
@@ -211,7 +213,7 @@ export function gardenGeoJson(painted: PaintedPlant[]): FeatureCollection<Point>
       type: 'Feature',
       id: i,
       geometry: { type: 'Point', coordinates: [p.lng, p.lat] },
-      properties: { sprite: `garden-${p.sprite}`, scale: p.diameter / (spriteSide(p.sprite) * CROWN_SHARE), rotation: p.rotation, height: p.height },
+      properties: { sprite: `garden-${p.sprite}`, scale: p.diameter / (spriteSide(p.sprite) * CROWN_SHARE), rotation: p.rotation, height: p.height, opacity: p.opacity ?? 1 },
     })),
   }
 }
