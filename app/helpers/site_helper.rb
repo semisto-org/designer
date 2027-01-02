@@ -5,6 +5,8 @@ module SiteHelper
   NBSP = "\u00A0".freeze
   IMAGES = "app/frontend/images/site".freeze
   LINK = /\[([^\]]+)\]\(([^)\s]+)\)/
+  # **words that matter**, in the copy of the locale files.
+  BOLD = /\*\*(.+?)\*\*/
 
   # French typography, like typo() in lib/content.ts: no line starts with a
   # lone punctuation mark or a dangling unit.
@@ -39,7 +41,7 @@ module SiteHelper
       html << ERB::Util.html_escape(match.pre_match) << link_to(match[1], site_href(match[2]))
       rest = match.post_match
     end
-    (html << ERB::Util.html_escape(rest)).html_safe
+    (html << ERB::Util.html_escape(rest)).gsub(BOLD, '<strong>\1</strong>').html_safe
   end
 
   # A title: « jardin-forêt » and « voedselbos » words never break at their hyphen.
@@ -49,7 +51,7 @@ module SiteHelper
 
   # The same copy for an attribute or structured data: no markup, and no
   # closing link (« [All the plans](…) »), which says nothing without its page.
-  def site_plain(text) = typo(text).sub(/(?<=[.?!])\s+#{LINK.source}\z/, "").gsub(LINK, '\1')
+  def site_plain(text) = typo(text).sub(/(?<=[.?!])\s+#{LINK.source}\z/, "").gsub(LINK, '\1').gsub(BOLD, '\1')
 
   def site_href(target)
     return target unless target.start_with?("page:")

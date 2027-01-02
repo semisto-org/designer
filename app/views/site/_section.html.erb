@@ -8,8 +8,7 @@
     <input type="radio" name="section" id="section-<%= year %>"<% if year == 15 %> checked<% end %>>
     <label for="section-<%= year %>"><%= typo t("marketing.farms.head.year", count: year) %></label>
   <% end %>
-  <svg viewBox="0 -178 646 250" preserveAspectRatio="xMaxYMax slice" role="img" aria-label="<%= typo t("marketing.home.section.alt") %>">
-    <g class="rule"><% [ 5, 10, 15 ].each do |m| %><path d="M0 -<%= m * 10 %>H646"/><text x="642" y="-<%= m * 10 + 3 %>"><%= typo "#{m} m" %></text><% end %></g>
+  <svg viewBox="0 -214 622 274" preserveAspectRatio="xMaxYMax slice" role="img" aria-label="<%= typo t("marketing.home.section.alt") %>">
     <%= render "site/section_drawing" %>
     <g class="names">
       <% t("marketing.home.section.names").each do |name| %>

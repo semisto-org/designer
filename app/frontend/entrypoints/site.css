@@ -52,6 +52,7 @@ figcaption { margin-top: .7rem; max-width: 44rem; }
 .wordmark b { font: 600 1.55rem/1 var(--serif); letter-spacing: -.02em; color: var(--prune-dark); }
 .wordmark i { width: 1px; height: 1.2rem; background: #b4acce; }
 .wordmark span { font-size: .95rem; font-weight: 500; color: var(--mute); }
+.wordmark em { padding: .22rem .45rem .28rem; border: 1px solid #e3b56a; border-radius: 9rem; background: #fdf4e3; color: #7a4b00; font: 500 .875rem/1 var(--sans); }
 .home { text-decoration: none; }
 .top { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--paper) 94%, transparent); border-bottom: 1px solid transparent; }
 .top.stuck { border-color: var(--line); }
@@ -95,6 +96,12 @@ figcaption { margin-top: .7rem; max-width: 44rem; }
 .door-row:focus-within { outline: 3px solid var(--orange); outline-offset: 2px; }
 .door input { flex: 1; min-width: 0; padding: 0 .4rem 0 1.15rem; border: 0; background: none; color: var(--ink); font: 400 1rem/1.4 var(--sans); outline: 0; appearance: none; }
 .door input::placeholder { color: #6b665c; opacity: 1; }
+/* « i » beside the question: what happens to the trial, on hover, focus or tap. */
+.door-head { position: relative; display: flex; align-items: center; gap: .35rem; }
+.tip button { position: relative; width: 1.45rem; height: 1.45rem; padding: 0; border: 1.5px solid currentColor; border-radius: 50%; background: none; color: var(--mute); font: 600 .9rem/1 var(--serif); cursor: help; }
+.tip button::after { content: ""; position: absolute; inset: -.7rem; }
+.tip [role=tooltip] { position: absolute; z-index: 5; left: 0; bottom: calc(100% + .5rem); width: min(21rem, 100%); padding: .7rem .9rem; border-radius: .6rem; background: var(--prune-dark); color: #fff; font-size: .94rem; line-height: 1.45; visibility: hidden; opacity: 0; transition: opacity .15s; }
+.tip button:hover + [role=tooltip], .tip button:focus + [role=tooltip] { visibility: visible; opacity: 1; }
 .door-note { margin-top: .7rem; color: var(--mute); font-size: .875rem; }
 .door-out:not(:empty) { margin-top: .8rem; }
 .door-out ul { margin-top: .3rem; padding: 0; list-style: none; border-top: 1px solid var(--line); }
@@ -512,6 +519,11 @@ picture { display: contents; } source { display: none; }
 .stem { stroke: #6d7a00; stroke-width: .7; } .flower { fill: #b3678a; stroke: none; }
 .house { fill: #efe8d9; stroke: #6b6358; stroke-width: .8; stroke-linejoin: round; } .wall { fill: #ddd2be; stroke: #6b6358; stroke-width: .7; }
 .soil { fill: #e4d8c0; } .ground { fill: none; stroke: #54473a; stroke-width: 1.3; } .hatch { fill: none; stroke: #b9a68a; stroke-width: .6; }
+/* Tourinnes seen from its south wall: the ground tilts up, so that beds and paths show. */
+.growing .verge { fill: #ebe9d2; } .growing .lawn { fill: #dbdeb0; } .growing .way { fill: #ece0c6; } .growing .bed { fill: #cbbb90; } .growing .mound { fill: #bda97a; }
+.growing .walk { fill: none; stroke: #fffaf0; stroke-width: 7.5; stroke-linecap: round; stroke-linejoin: round; } .growing .edge { fill: none; stroke: #a8946f; stroke-width: 8.7; stroke-linecap: round; stroke-linejoin: round; }
+.growing .ditch { fill: none; stroke: #6f9dab; stroke-width: 2.8; stroke-linecap: round; } .growing .roof { fill: #c9bba6; stroke: #6b6358; stroke-width: .8; stroke-linejoin: round; } .growing .gate { fill: none; stroke: #54473a; stroke-width: 1.2; }
+.section .f { opacity: .75; } .chest .l1 { fill: #b9b45c; } .walnut .l1 { fill: #9fae62; } .silver .l1 { fill: #b4bf9a; } .silver .l2 { fill: #8f9f78; } .bush3 .l1 { fill: #a5ad62; }
 .pond { fill: #a9c6cf; stroke: #4f7f8c; stroke-width: .8; }
 .man circle { fill: #2b2940; } .man path { fill: none; stroke: #2b2940; stroke-width: 1.2; stroke-linecap: round; }
 .rule path { stroke: var(--line); stroke-width: .6; stroke-dasharray: 1 4; } .rule text { fill: var(--mute); font: 400 7px var(--sans); text-anchor: end; }

@@ -10,6 +10,11 @@ import { FIGURE_SIZES, type FigureShape, type FigureSpot } from './figures.ts'
 type Frame = { x0: number; z0: number; zBase: number; exaggeration: number }
 
 const INK = '#3b3229'
+/** A sheep's fleece: pale, or a flock reads as cattle from afar. Its underside is a tone darker. */
+const FLEECE = '#efe7d6'
+const FLEECE_SHADE = '#cfc4ae'
+/** Drawn side on: one in two looks the other way, as a flock does. */
+const MIRRORED: ReadonlySet<FigureShape> = new Set(['donkey', 'horse', 'sheep', 'chicken'])
 /** Canvas pixels per metre: sharp enough up close, light on memory. */
 const PX = 160
 
@@ -51,21 +56,26 @@ function beast(g: Pen, w: number, h: number, kind: 'donkey' | 'horse' | 'sheep')
   const belly = kind === 'sheep' ? h * 0.68 : h * 0.66
   const left = w * 0.08
   const right = kind === 'sheep' ? w * 0.8 : w * 0.72
-  const leg = kind === 'sheep' ? w * 0.06 : w * 0.045
+  const leg = kind === 'sheep' ? w * 0.09 : w * 0.045
   // Legs: two in front, two behind.
   for (const x of [left + w * 0.06, left + w * 0.14, right - w * 0.12, right - w * 0.04]) {
     poly(g, [[x - leg / 2, (back + belly) / 2], [x + leg / 2, (back + belly) / 2], [x + leg / 2.6, h], [x - leg / 2.6, h]])
   }
   if (kind === 'sheep') {
-    // A fleece of round tufts, and a small dark head low in front.
+    // A pale fleece of round tufts, darker under the belly, and a small dark head low in front.
+    const body = () => ellipse(g, (left + right) / 2, (back + belly) / 2, (right - left) / 2, (belly - back) / 2)
+    g.fillStyle = FLEECE_SHADE
+    body()
     for (let k = 0; k <= 6; k++) {
       const x = left + ((right - left) * k) / 6
-      ellipse(g, x, back + (belly - back) * 0.3, w * 0.09, h * 0.16)
       ellipse(g, x, back + (belly - back) * 0.72, w * 0.09, h * 0.15)
     }
-    ellipse(g, (left + right) / 2, (back + belly) / 2, (right - left) / 2, (belly - back) / 2)
-    ellipse(g, w * 0.9, h * 0.32, w * 0.075, h * 0.11, 0.5)
-    ellipse(g, w * 0.84, h * 0.2, w * 0.05, h * 0.03, -0.4)
+    g.fillStyle = FLEECE
+    for (let k = 0; k <= 6; k++) ellipse(g, left + ((right - left) * k) / 6, back + (belly - back) * 0.3, w * 0.09, h * 0.16)
+    ellipse(g, (left + right) / 2, back + (belly - back) * 0.4, (right - left) * 0.46, (belly - back) * 0.38)
+    g.fillStyle = INK
+    ellipse(g, w * 0.88, h * 0.34, w * 0.1, h * 0.14, 0.5)
+    ellipse(g, w * 0.82, h * 0.2, w * 0.06, h * 0.045, -0.4)
     return
   }
   ellipse(g, (left + right) / 2, (back + belly) / 2, (right - left) / 2, (belly - back) / 2)
@@ -101,7 +111,7 @@ function chicken(g: Pen, w: number, h: number) {
   ellipse(g, w * 0.74, h * 0.09, w * 0.06, h * 0.05)
 }
 
-function drawShape(shape: FigureShape): HTMLCanvasElement {
+function drawShape(shape: FigureShape, mirrored: boolean): HTMLCanvasElement {
   const { width, height } = FIGURE_SIZES[shape]
   // Room around the drawing for the edges of the strokes.
   const canvas = document.createElement('canvas')
@@ -109,7 +119,8 @@ function drawShape(shape: FigureShape): HTMLCanvasElement {
   canvas.height = Math.ceil(height * PX)
   const g = canvas.getContext('2d')
   if (!g) return canvas
-  g.scale(PX, PX)
+  if (mirrored) g.translate(canvas.width, 0)
+  g.scale(mirrored ? -PX : PX, PX)
   g.fillStyle = INK
   if (shape === 'adult') person(g, width, height, 0.115)
   else if (shape === 'child') person(g, width, height, 0.105)
@@ -123,14 +134,14 @@ export class FigureLayer {
   private spots: FigureSpot[]
   private ground: number[]
   private sprites: THREE.Sprite[] = []
-  private materials = new Map<FigureShape, THREE.SpriteMaterial>()
+  private materials = new Map<string, THREE.SpriteMaterial>()
 
   /** `groundAt`: the real altitude of the ground at a grid point (metres). */
   constructor(spots: readonly FigureSpot[], groundAt: (x: number, y: number) => number) {
     this.spots = spots.slice(0, 2000)
     this.ground = this.spots.map((s) => groundAt(s.x, s.y))
     for (const spot of this.spots) {
-      const sprite = new THREE.Sprite(this.material(spot.shape))
+      const sprite = new THREE.Sprite(this.material(spot.shape, MIRRORED.has(spot.shape) && (spot.featureId ?? 0) % 2 === 1))
       sprite.center.set(0.5, 0)
       const { width, height } = FIGURE_SIZES[spot.shape]
       sprite.scale.set(width, height, 1)
@@ -149,14 +160,15 @@ export class FigureLayer {
     return [...this.materials.values()]
   }
 
-  private material(shape: FigureShape): THREE.SpriteMaterial {
-    let material = this.materials.get(shape)
+  private material(shape: FigureShape, mirrored: boolean): THREE.SpriteMaterial {
+    const key = mirrored ? `${shape}-mirrored` : shape
+    let material = this.materials.get(key)
     if (!material) {
-      const texture = new THREE.CanvasTexture(drawShape(shape))
+      const texture = new THREE.CanvasTexture(drawShape(shape, mirrored))
       texture.colorSpace = THREE.SRGBColorSpace
       // A cut-out: sharp edges that hide what stands behind them.
       material = new THREE.SpriteMaterial({ map: texture, alphaTest: 0.5, depthWrite: true })
-      this.materials.set(shape, material)
+      this.materials.set(key, material)
     }
     return material
   }

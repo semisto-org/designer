@@ -14,7 +14,12 @@ class PagesController < ApplicationController
 
   def farms = render_audience(:farms)
   def professionals = render_audience(:professionals)
-  def municipalities = render_audience(:municipalities)
+  # Kept for later (Michael, 2 January 2027: too early for municipalities):
+  # the page answers at its address, but nothing links to it and search engines are told to skip it.
+  def municipalities
+    response.set_header("X-Robots-Tag", "noindex")
+    render_audience(:municipalities)
+  end
   def about = render_site(:about)
 
   # Long reads, dated and sourced (app/guides/*.md).
@@ -74,7 +79,7 @@ class PagesController < ApplicationController
   # The public pages, the guides and every help article, for search engines:
   # [address, day of the last change, { language => address }].
   def sitemap
-    @urls = SitePaths.all.flat_map { |page, paths| sitemap_entries(paths, (SITE_UPDATED_ON if marketing_page?(page))) }
+    @urls = SitePaths.all.except(:municipalities).flat_map { |page, paths| sitemap_entries(paths, (SITE_UPDATED_ON if marketing_page?(page))) }
     @urls += SiteGuide.all.flat_map { |guide| sitemap_entries(SitePaths.all.fetch(:guides).transform_values { "#{_1}/#{guide.slug}" }, guide.updated.iso8601) }
     @urls += sitemap_entries({ fr: "/help" }, nil)
     @urls += HelpArticle.all.flat_map { |article| sitemap_entries({ fr: "/help/#{article.slug}" }, nil) }

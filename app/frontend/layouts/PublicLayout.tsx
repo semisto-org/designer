@@ -13,7 +13,6 @@ const NAV = [
   [sitePath('features'), 'site_frame.nav.features'],
   [sitePath('farms'), 'site_frame.nav.farms'],
   [sitePath('professionals'), 'site_frame.nav.professionals'],
-  [sitePath('municipalities'), 'site_frame.nav.municipalities'],
   [sitePath('guides'), 'site_frame.nav.guides'],
   [sitePath('pricing'), 'site_frame.nav.pricing'],
 ]
@@ -29,7 +28,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
       <Flash />
       <header className="relative z-20 border-b border-loam-200 bg-loam-50 print:hidden">
         <div className="mx-auto flex min-h-[4.5rem] max-w-[82rem] items-center gap-9 px-5 sm:px-8">
-          <a href={sitePath('home')} className="flex items-center" aria-label="Semisto Terranova"><Wordmark beta={false} /></a>
+          <a href={sitePath('home')} className="flex items-center" aria-label="Semisto Terranova"><Wordmark /></a>
           <nav className="hidden items-center gap-7 text-base text-loam-800 lg:flex" aria-label={tf('site_frame.nav.label')}>
             {NAV.map(([href, label]) => <a key={href} href={href} className="underline-offset-4 hover:underline">{tf(label)}</a>)}
           </nav>

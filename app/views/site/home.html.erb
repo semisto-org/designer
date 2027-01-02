@@ -7,7 +7,6 @@
   </div>
   <figure class="hero-block">
     <%= render "site/garden" %>
-    <figcaption><%= site_copy("home.hero.caption") %></figcaption>
   </figure>
 </section>
 
@@ -36,7 +35,6 @@
   </div>
   <figure class="wrap">
     <%= render "site/section" %>
-    <figcaption><%= site_copy("home.section.caption") %></figcaption>
   </figure>
 </section>
 
@@ -50,7 +48,6 @@
   </div>
   <figure class="wrap">
     <%= render "site/compare", before: "tourinnes-before", after: "tourinnes-after", scope: "home.compare" %>
-    <figcaption><%= site_copy("home.compare.credit") %></figcaption>
     <a class="btn after-compare" href="#door"><%= t("marketing.home.compare.button") %></a>
   </figure>
 </section>
@@ -92,7 +89,6 @@
           <div><dt><%= fact[:figure] %></dt><dd><%= typo fact[:label] %></dd></div>
         <% end %>
       </dl>
-      <p class="credit"><%= site_copy("home.who.source") %></p>
     </div>
   </div>
 </section>
@@ -103,8 +99,7 @@
     <div class="text"><p><%= site_copy("home.farm.body") %></p></div>
   </div>
   <figure class="field-shot">
-    <%= site_picture "field-year-15", alt: t("marketing.home.farm.alt"), sizes: "100vw" %>
-    <figcaption class="wrap"><%= site_copy("home.farm.caption") %></figcaption>
+    <%= site_picture "field-pasture", alt: t("marketing.home.farm.alt"), sizes: "100vw" %>
   </figure>
   <p class="wrap more under"><%= site_copy("home.farm.link") %></p>
 </section>

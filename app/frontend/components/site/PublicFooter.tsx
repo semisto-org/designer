@@ -12,7 +12,7 @@ export function PublicFooter() {
   const groups: [string, Entry[]][] = [
     [tf('site_frame.footer.design'), [
       page('features', tf('site_frame.nav.features')), page('farms', tf('site_frame.footer.farms')), page('professionals', tf('site_frame.footer.professionals')),
-      page('municipalities', tf('site_frame.footer.municipalities')), page('pricing', tf('site_frame.nav.pricing')), page('drone', tf('site_frame.footer.drone')),
+      page('pricing', tf('site_frame.nav.pricing')), page('drone', tf('site_frame.footer.drone')),
     ]],
     [tf('site_frame.footer.know'), [
       ['/help', tf('site_frame.nav.help')], page('plants', tf('site_frame.footer.plants')), page('gallery', tf('site_frame.footer.gallery')),

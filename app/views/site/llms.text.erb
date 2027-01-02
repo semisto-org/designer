@@ -10,7 +10,7 @@
 
 ## <%= t("marketing.llms.pages") %>
 
-<% %i[home features farms professionals municipalities pricing about].each do |page| -%>
+<% %i[home features farms professionals pricing about].each do |page| -%>
 <% seo = t("marketing.#{page}.seo", deep_interpolation: true, **site_vars) -%>
 - [<%= raw seo[:title] %>](<%= request.base_url %><%= site_path(page) %>): <%= raw seo[:description] %>
 <% end -%>

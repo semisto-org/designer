@@ -21,14 +21,14 @@ fr:
       placeholder: "Adresse ou lieu-dit"
       submit: "Voir mon terrain"
       submit_formal: "Voir mon terrain"
-      note: "Sans compte, et rien n'est public. L'essai s'efface après 48 heures, sauf si tu l'enregistres avec ton e-mail, gratuitement."
+      note: "L'essai s'efface après 48 heures, sauf si tu l'enregistres avec ton e-mail, gratuitement."
+      about: "À propos de l'essai"
       note_short: "Gratuit et sans compte."
-      note_relief: "Relief au mètre en Wallonie et en France, à 30 m ailleurs."
       locate: "Utiliser ma position"
       locating: "Recherche de ta position…"
       located: "Ma position"
       denied: "Position indisponible. Tape plutôt une adresse."
-      note_formal: "Sans compte, et rien n'est public. L'essai s'efface après 48 heures, sauf si vous l'enregistrez avec votre e-mail, gratuitement."
+      note_formal: "L'essai s'efface après 48 heures, sauf si vous l'enregistrez avec votre e-mail, gratuitement."
       denied_formal: "Position indisponible. Tapez plutôt une adresse."
       searching: "Recherche de l'adresse…"
       starting: "Ouverture du terrain…"
@@ -45,40 +45,39 @@ fr:
         description: "Terranova, le logiciel d'agroforesterie de Semisto : ta parcelle, sa pente, l'eau, les haies et les arbres jusqu'à 30 ans. Première carte gratuite."
       hero:
         title: "Dessine ton jardin-forêt sur le relief de ton terrain"
-        lead: "Tape une adresse : ta parcelle s'affiche, avec sa pente et son point bas. Dessine l'eau, les haies et les arbres, et regarde leur ombre avancer au fil des années. Terranova est le logiciel d'agroforesterie de Semisto. La première carte est gratuite."
-        caption: "Un jardin de village de 995 m², sur son relief relevé par l'IGN, avec une maison, une mare et 25 plantes. Les couronnes ont la taille prévue par notre catalogue à chaque âge. Exemple dessiné par nous, dans Terranova."
+        lead: "Tape une adresse : ta parcelle s'affiche, avec sa pente et son point bas. Dessine l'eau, les haies et les arbres, et regarde leur ombre avancer au fil des années. Terranova est le logiciel de Semisto qui va transformer les paysages européens. La première carte est gratuite."
         names:
           - { x: 110, y: -86, text: "Pommier" }
           - { x: 26, y: -24, text: "Prunier" }
           - { x: 112, y: 106, text: "Cognassier" }
           - { x: 214, y: -48, text: "Noisetier" }
           - { x: 243, y: 62, text: "Mare" }
-        others: "Une ferme, des clients, un terrain communal ? Les pages pour [les fermes](page:farms), [les pros](page:professionals), [les communes et les écoles](page:municipalities)."
+        others: "Une ferme ou des clients ? Les pages pour [les fermes](page:farms) et [les pros](page:professionals)."
         alt: "Dessin d'un morceau de village découpé comme une part de gâteau : une maison, son jardin en pente entouré d'un pointillé, une mare et des arbres fruitiers qui grandissent"
       after:
         title: "Ce qui s'affiche quand tu tapes une adresse"
-        now: "Tout de suite et sans compte : ta parcelle, sa surface, sa pente, son point bas, la photo aérienne et ce que ta région sait du sol et de l'eau. Avec ton e-mail, toujours gratuit : la vue 3D, la pluie qui coule, le dessin et la liste de plants. Le plan s'imprime à l'échelle, en A4 ou en A3, toujours gratuitement."
-        address: "Un essai sur l'adresse d'une mairie de village, à Bonnœil, dans le Calvados : 995 m², une pente de 3,3 % vers le nord, la place pour 5 à 10 fruitiers. Une parcelle voisine s'ajoute d'un clic."
+        now: "**Tout de suite et sans compte** : ta parcelle, sa surface, sa pente, son point bas, la photo aérienne et ce que ta région sait du sol et de l'eau. **Avec ton e-mail, toujours gratuit** : la vue 3D, la pluie qui coule, le dessin et la liste de plants. **Le plan s'imprime à l'échelle**, en A4 ou en A3, toujours gratuitement."
+        address: "Un essai sur l'adresse d'une mairie de village, à Bonnœil, dans le Calvados : **995 m², une pente de 3,3 % vers le nord, la place pour 5 à 10 fruitiers.** Une parcelle voisine s'ajoute d'un clic."
         address_alt: "Écran d'essai de Terranova : la photo aérienne d'une maison avec son jardin, le contour de la parcelle, un repère « Point bas » et un volet qui donne la surface, la pente et l'orientation"
-        relief: "Le même terrain, une fois enregistré : son relief et celui des voisins, d'après les relevés de l'IGN."
-        relief_alt: "Vue 3D d'un hameau : la parcelle de 995 m² entourée d'un trait blanc, au bord d'une route, avec les prairies et les bois autour"
+        relief: "**Le même terrain en 3D**, une fois enregistré : son relief, les maisons du hameau et le jardin à 15 ans. Relief, photo et bâtiments : IGN."
+        relief_alt: "Vue 3D d'un hameau : les maisons et les granges en volume le long de la route, et au milieu un jardin de 995 m² entouré d'un trait, avec ses arbres et sa mare"
         draw_alt: "Le même jardin vu du ciel : une mare, les couronnes de quatre arbres avec leur ombre, et des ronds de couleur pour les petits fruits et les plantes basses"
-        draw: "Et avec un premier dessin : une mare au point bas, quatre arbres à 15 ans et leur ombre de midi, des petits fruits, des vivaces. Exemple dessiné par nous. [Un plan directeur complet, en PDF](/site/terranova-exemple-plan-directeur-a3.pdf)"
-        phone: "Sur un téléphone, tu peux regarder ton terrain, sa pente et la pluie qui coule. Pour dessiner, un ordinateur ou une tablette est plus confortable : enregistre le terrain avec ton e-mail, tu le retrouveras là-bas. Compte une soirée pour poser l'existant et tes premières idées. Tu n'as pas besoin de connaître les plantes : Terranova propose celles qui passent l'hiver chez toi."
+        draw: "**Et avec un premier dessin** : une mare au point bas, quatre arbres à 15 ans et leur ombre de midi, des petits fruits, des vivaces. Exemple dessiné par nous. [Un plan directeur complet, en PDF](/site/terranova-exemple-plan-directeur-a3.pdf)"
+        phone: "Sur un téléphone, tu peux regarder ton terrain, sa pente et la pluie qui coule. **Pour dessiner, un ordinateur ou une tablette est plus confortable** : enregistre le terrain avec ton e-mail, tu le retrouveras là-bas. **Compte une soirée** pour poser l'existant et tes premières idées. **Tu n'as pas besoin de connaître les plantes** : Terranova propose celles qui passent l'hiver chez toi."
       section:
         title: "Un jardin de Tourinnes, de l'année 1 à l'année 30"
         legend: "Âge du jardin"
-        alt: "Coupe à travers le jardin de Tourinnes, 64 m de long : deux bâtiments à gauche, puis un tilleul, deux mares, des pommiers, des poiriers et un mur à droite, à l'échelle"
+        alt: "Le jardin de Tourinnes vu depuis son mur sud, sur 62 m : des tilleuls et des rosiers devant les bâtiments à gauche, puis le chemin, deux mares reliées par un fossé, un tilleul, des buttes plantées, des pommiers et des poiriers à droite, à l'échelle"
         names:
-          - { x: 42, y: 38, text: "Cornouiller du Japon" }
-          - { x: 206, y: 38, text: "Rosiers de Damas" }
-          - { x: 345, y: 38, text: "Vignes" }
-          - { x: 451, y: 38, text: "Tilleul" }
-          - { x: 414, y: 56, from: 14, text: "Mare" }
-          - { x: 497, y: 56, text: "Toi (1,75 m)" }
-          - { x: 578, y: 38, text: "Pommiers, poirier, pêcher" }
-        body: "Voici le jardin public de Tourinnes-la-Grosse, en Brabant wallon, planté en décembre 2025. Le tilleul fait 2,6 m l'hiver de sa plantation, environ 9 m à 15 ans et 15 m à 30 ans. Il est à une douzaine de mètres des pommiers : dans trente ans, son ombre de fin de journée ira jusqu'à eux."
-        caption: "Coupe de 64 m, d'ouest en est. Le sol, les distances et les tailles sortent de Terranova. Nous avons ralenti les grands arbres, trop rapides dans notre catalogue, d'après des tilleuls mesurés en Angleterre : 16 m à 36 ans ([Trees and Shrubs Online](https://treesandshrubsonline.org/articles/tilia/tilia-cordata/))."
+          - { x: 72, y: 38, from: -18, text: "Tilleuls" }
+          - { x: 193, y: 38, from: -28, text: "Rosiers" }
+          - { x: 250, y: 56, from: -27, text: "Chemin" }
+          - { x: 284, y: 38, from: -20, text: "Noisetiers" }
+          - { x: 398, y: 38, from: -18, text: "Mare" }
+          - { x: 439, y: 38, from: -32, text: "Tilleul" }
+          - { x: 476, y: 56, from: -36, text: "Toi (1,75 m)" }
+          - { x: 552, y: 38, from: -30, text: "Pommiers et poiriers" }
+        body: "Voici le jardin public de Tourinnes-la-Grosse, en Brabant wallon, planté en décembre 2025, avec ses 200 plants, ses buttes et ses deux mares. Le chemin clair part de l'entrée, longe les bâtiments, passe le fossé et monte vers la mare du nord. Le tilleul de la pelouse fait 2,6 m l'hiver de sa plantation, environ 9 m à 15 ans et 15 m à 30 ans. Il est à une douzaine de mètres des pommiers : dans trente ans, son ombre de fin de journée ira jusqu'à eux."
       compare:
         title: "Tourinnes-la-Grosse, le jour des plantations et vers 2040"
         body: "En décembre 2025, des habitants ont planté ici les premiers arbres. L'image de droite est générée par IA à partir de cette photo et de la liste des plants mis en terre. C'est une illustration."
@@ -89,7 +88,6 @@ fr:
         slider: "Faire glisser entre la photo de 2025 et l'illustration"
         before_alt: "Vue du ciel d'un jardin clos en chantier : terre retournée, piquets de couleur, une mare creusée et des bénévoles qui plantent"
         after_alt: "Le même jardin simulé vers ses 15 ans : un tilleul au centre de la pelouse, une mare plantée, des fruitiers et des arbustes le long des murs"
-        credit: "Jardin-forêt de Tourinnes-la-Grosse, commune de Beauvechain. Design : Julie Chevolet, Éric Luyckx et Mohammad Seyed (Semisto). Le jardin a été dessiné avant Terranova, puis repris dedans plante par plante. [Ouvrir sa carte](/p/jardin-foret-de-la-mmc-beauvecha-bxv1q3dl06p2bt) · [Un jardin public dans une commune ou une école](page:municipalities)"
       calendar:
         title: "Ce que ce jardin donnera, et quand"
         body: "Les groseilliers ont leur taille adulte en trois ans, le pommier en douze. Terranova tient ce calendrier pour chaque plante que tu poses. Tu vois quels mois restent vides, et quel arbre fera de l'ombre à quel arbuste."
@@ -130,16 +128,15 @@ fr:
         credit: "Jardin privé de 850 m², Bioul. Conception et chantier : Semisto."
       farm:
         title: "Le même logiciel sur un champ de sept hectares"
-        body: "Un champ de 7,2 ha dans l'Oise. Sept lignes de noyers, de cormiers et de merisiers, 24 m de culture entre elles : la place d'un pulvérisateur."
-        caption: "Le champ à l'année 15, en été, dans la vue 3D de Terranova. Exemple dessiné par nous. Relief et photo : IGN."
-        alt: "Vue 3D d'un champ labouré entre deux routes : sept lignes d'arbres d'une quinzaine d'années, bien espacées, avec leur ombre au sol"
+        body: "Un exemple dessiné par nous sur 7,2 ha dans l'Oise, à l'année 15 : sept lignes de noyers, de cormiers et de merisiers, et 24 m de pâture entre elles. Le sol reste couvert, les moutons ont de l'ombre, une clôture et un abri."
+        alt: "Vue 3D d'une pâture : des lignes d'arbres d'une quinzaine d'années, un troupeau de moutons qui broute entre elles, un abri en bois et une clôture"
         scale_title: "À la même échelle"
         scale_body: "Le jardin de Tourinnes tient dans un coin de la prairie. Un contour importé peut couvrir jusqu'à 10 000 ha."
         scale_garden: "Tourinnes, 0,17 ha"
         scale_farm: "Les 4 Sources, 14,3 ha"
         link: "[Lignes d'arbres, haies et aides : la page pour les fermes](page:farms) · [L'agroforesterie, définition et exemples](page:guides/agroforestry)"
       who:
-        title: "Qui a écrit Terranova"
+        title: "Qui conçoit Terranova"
         body: "Semisto dessine et plante des jardins-forêts en Belgique depuis 2021. Terranova est né de ces chantiers en 2026. Nos designers y suivent aujourd'hui plus de vingt-cinq lieux, dont beaucoup sont encore à l'étude. Quand quelque chose les gêne, ils le corrigent dans le logiciel."
         body_2: "Michael Hulet, qui a fondé Semisto, développe des logiciels depuis 2004. Éric Luyckx conçoit et enseigne la permaculture depuis près de vingt ans. [Toute l'équipe et la méthode](page:about)"
         alt: "Des bénévoles à genoux plantent des vivaces dans un sol paillé"
@@ -153,7 +150,6 @@ fr:
             label: "espèces comestibles plantées dans ces jardins"
           - figure: "108"
             label: "personnes formées en 2025, en 39 jours de terrain"
-        source: "Chiffres publiés sur [semisto.org](https://www.semisto.org), relevés le 29 décembre 2026."
       limits:
         title: "Ce que Terranova ne fait pas"
         photo: "Bioul : on vérifie la berge au niveau pendant le terrassement."
@@ -835,7 +831,7 @@ fr:
             body: "Inviter quelqu'un sur une carte est gratuit partout. Team sert quand toute l'équipe mène tous les projets ensemble : les mêmes cartes, un tableau commun, la charge et les finances de chacun."
       invoice:
         title: "Commune, école, entreprise : payer sur facture"
-        body: "Semisto envoie une facture au nom de l'organisation, avec son numéro de bon de commande, à payer par virement sous 30 jours. La formule dure un an et démarre dès l'envoi de la facture. Pour une commune ou une école, nous conseillons Home jusqu'à %{yearly_maps} lieux (%{yearly_net} hors TVA), Pro jusqu'à %{atelier_maps} projets en cours (%{atelier_yearly_net} par an), Team quand tout un service les mène ensemble (%{bureau_yearly_net} par an, sans limite de personnes). [Tout pour le dossier d'une commune ou d'une école](page:municipalities#dossier)"
+        body: "Semisto envoie une facture au nom de l'organisation, avec son numéro de bon de commande, à payer par virement sous 30 jours. La formule dure un an et démarre dès l'envoi de la facture. Pour une commune ou une école, nous conseillons Home jusqu'à %{yearly_maps} lieux (%{yearly_net} hors TVA), Pro jusqu'à %{atelier_maps} projets en cours (%{atelier_yearly_net} par an), Team quand tout un service les mène ensemble (%{bureau_yearly_net} par an, sans limite de personnes)."
         link: "[Demander une facture](/billing/invoice)"
       drone:
         title: "En option : une photo drone récente"

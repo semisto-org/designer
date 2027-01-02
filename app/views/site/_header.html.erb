@@ -1,9 +1,9 @@
 <%# The page's own address field, else the home page's. %>
 <% door = @site_page.in?(%i[home farms professionals municipalities]) ? "#door" : { guides: "#{site_path(:home)}#door", guide: "#door-guide" }.fetch(@site_page, "#door-end") %>
-<% links = %i[features farms professionals municipalities guides pricing] %>
+<% links = %i[features farms professionals guides pricing] %>
 <header class="top">
   <div class="wrap">
-    <a class="home" href="<%= site_path(:home) %>" aria-label="Semisto Terranova"><%= render "site/wordmark" %></a>
+    <a class="home" href="<%= site_path(:home) %>" aria-label="Semisto Terranova"><%= render "site/wordmark", beta: true %></a>
     <nav class="top-nav" aria-label="<%= t("site_frame.nav.label") %>">
       <% links.each do |page| %>
         <a href="<%= site_path(page) %>"<% if request.path == site_path(page) %> aria-current="page"<% end %>><%= t("site_frame.nav.#{page}") %></a>

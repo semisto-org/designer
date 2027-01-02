@@ -114,6 +114,23 @@ class MarketingPagesTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "the page for municipalities waits: no link, no search result, but its address answers" do
+    (addresses - SitePaths.all.fetch(:municipalities).values).each do |path|
+      get path
+      assert_select "a[href*=municipalities]", { count: 0 }, path
+    end
+    [ "/sitemap.xml", "/llms.txt" ].each { |path| get path; assert_no_match(/municipalities/, response.body, path) }
+    get "/municipalities"
+    assert_response :success
+    assert_equal "noindex", response.headers["X-Robots-Tag"]
+  end
+
+  test "words in bold are bold on the page and plain elsewhere" do
+    get "/"
+    assert_select ".after strong", minimum: 5
+    assert_no_match(/\*\*/, response.body)
+  end
+
   test "llms.txt gives AI assistants the facts, the prices and every guide in both languages" do
     get "/llms.txt"
     assert_response :success
