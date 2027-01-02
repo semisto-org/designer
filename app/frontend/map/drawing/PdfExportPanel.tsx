@@ -94,6 +94,8 @@ export function PdfExportPanel({ onClose, initialKind = 'plan', initialPlantList
   const book = kind === 'book'
   const master = kind === 'master'
   const set = kind === 'set'
+  // One plan at scale is for everyone; the book, the set and the master plan come with a paid plan.
+  const locked = kind !== 'plan' && !editor.entitlements.planBooks
   // « Jeu de plans »: the views kept on the map, the zone the next one is narrowed to, how the plants are listed, who signs.
   const [views, setViews] = useState<PrintView[]>([])
   const [signature, setSignature] = useState<SetSignature | null>(null)
@@ -419,160 +421,162 @@ export function PdfExportPanel({ onClose, initialKind = 'plan', initialPlantList
         </button>
       </div>
 
-      {!editor.entitlements.pdfExport ? (
-        <PlanGate feature="pdf" place={editor.map} canUpgrade={editor.isOwner} className="mt-3" />
-      ) : (
-        <div className="mt-3 space-y-3">
-          <p className="text-sm text-loam-500">{t('drawing.pdf.intro')}</p>
-          <Field label={t('drawing.pdf.plan_title')}>
-            <Input value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} />
-          </Field>
-          <div>
-            <Segmented
-              label={t('drawing.pdf.content')}
-              value={kind}
-              onChange={(v) => {
-                setKind(v)
-                const papers = v === 'master' ? MASTER_PAPERS : PAPERS
-                if (!papers.includes(paper)) setPaper(papers[0])
-              }}
-              options={[{ value: 'plan', label: t('drawing.pdf.single') }, { value: 'book', label: t('drawing.pdf.book') }, { value: 'set', label: t('plan_set.option') }, { value: 'master', label: t('master_plan.option') }]}
-            />
-            {set && <p className="mt-1 text-sm text-loam-500">{t('plan_set.hint')}</p>}
-            {master && <p className="mt-1 text-sm text-loam-500">{t('master_plan.hint')}</p>}
-            {master && (
-              <div className="mt-2">
-                <Segmented
-                  label={t('master_plan.look')}
-                  value={look}
-                  onChange={chooseLook}
-                  options={[{ value: 'plan', label: t('master_plan.look_plan') }, { value: 'watercolor', label: t('master_plan.look_watercolor') }]}
-                />
-                {look === 'watercolor' && <p className="mt-1 text-sm text-loam-500">{t('master_plan.look_watercolor_hint')}</p>}
-              </div>
-            )}
-            {book && (
-              <p className="mt-1 text-sm text-loam-500">
-                {sheets.length > 1
-                  ? t('drawing.pdf.book_hint', { count: sheets.length, layers: sheets.slice(1).map((s) => t(`editor.layers.${s.theme}`).toLowerCase()).join(', ') })
-                  : t('drawing.pdf.book_empty')}
-              </p>
-            )}
-          </div>
-          <Segmented label={t('drawing.pdf.paper')} value={paper} onChange={setPaper} options={(master ? MASTER_PAPERS : PAPERS).map((p) => ({ value: p, label: p }))} />
+      <div className="mt-3 space-y-3">
+        <p className="text-sm text-loam-500">{t('drawing.pdf.intro')}</p>
+        <div>
           <Segmented
-            label={t('drawing.pdf.orientation')}
-            value={orientation}
-            onChange={setOrientation}
-            options={[{ value: 'portrait', label: t('drawing.pdf.portrait') }, { value: 'landscape', label: t('drawing.pdf.landscape') }]}
+            label={t('drawing.pdf.content')}
+            value={kind}
+            onChange={(v) => {
+              setKind(v)
+              const papers = v === 'master' ? MASTER_PAPERS : PAPERS
+              if (!papers.includes(paper)) setPaper(papers[0])
+            }}
+            options={[{ value: 'plan', label: t('drawing.pdf.single') }, { value: 'book', label: t('drawing.pdf.book') }, { value: 'set', label: t('plan_set.option') }, { value: 'master', label: t('master_plan.option') }]}
           />
-          <Field label={t('drawing.pdf.scale')} hint={scaleChoice === 'fit' && fitted ? t('drawing.pdf.fit_scale', { scale: formatNumber(scale) }) : t('drawing.pdf.move_hint')}>
-            <Select value={String(scaleChoice)} onChange={(e) => setScaleChoice(e.target.value === 'fit' ? 'fit' : Number(e.target.value))}>
-              {extent && <option value="fit">{t('drawing.pdf.fit')}</option>}
-              {SCALES.map((s) => <option key={s} value={s}>1:{formatNumber(s)}</option>)}
-              {/* A view of the set kept at a fitted scale that is not in the list. */}
-              {typeof scaleChoice === 'number' && !SCALES.includes(scaleChoice) && <option value={scaleChoice}>1:{formatNumber(scaleChoice)}</option>}
-            </Select>
-          </Field>
-          <p className="text-xs text-loam-500">
-            {t('drawing.pdf.extent', { width: formatLength(ground.width), height: formatLength(ground.height) })}
-          </p>
-          {hasBoundary && (
-            <label className="flex items-start gap-2 text-sm text-loam-700">
-              <input
-                type="checkbox"
-                checked={withBoundary}
-                onChange={(e) => setWithBoundary(e.target.checked)}
-                className="mt-0.5 h-4 w-4 rounded border-loam-300 text-prune-600 focus:ring-prune-500"
-              />
-              {t('drawing.pdf.include_boundary')}
-            </label>
-          )}
+          {set && <p className="mt-1 text-sm text-loam-500">{t('plan_set.hint')}</p>}
+          {master && <p className="mt-1 text-sm text-loam-500">{t('master_plan.hint')}</p>}
           {master && (
-            <label className="flex items-start gap-2 text-sm text-loam-700">
-              <input
-                type="checkbox"
-                checked={growth}
-                onChange={(e) => setGrowth(e.target.checked)}
-                className="mt-0.5 h-4 w-4 rounded border-loam-300 text-prune-600 focus:ring-prune-500"
+            <div className="mt-2">
+              <Segmented
+                label={t('master_plan.look')}
+                value={look}
+                onChange={chooseLook}
+                options={[{ value: 'plan', label: t('master_plan.look_plan') }, { value: 'watercolor', label: t('master_plan.look_watercolor') }]}
               />
-              <span>
-                {t('master_plan.growth')}
-                <span className="block text-loam-500">{t('master_plan.growth_hint_option')}</span>
-              </span>
-            </label>
+              {look === 'watercolor' && <p className="mt-1 text-sm text-loam-500">{t('master_plan.look_watercolor_hint')}</p>}
+            </div>
           )}
-          {!master && plantList.length > 0 && (
-            <label className="flex items-start gap-2 text-sm text-loam-700">
-              <input
-                type="checkbox"
-                checked={withPlantList}
-                onChange={(e) => setWithPlantList(e.target.checked)}
-                className="mt-0.5 h-4 w-4 rounded border-loam-300 text-prune-600 focus:ring-prune-500"
-              />
-              <span>
-                {t('drawing.pdf.plant_list.option')}
-                <span className="block text-loam-500">{t('drawing.pdf.plant_list.option_hint', { count: plantList.length })}</span>
-              </span>
-            </label>
+          {book && (
+            <p className="mt-1 text-sm text-loam-500">
+              {sheets.length > 1
+                ? t('drawing.pdf.book_hint', { count: sheets.length, layers: sheets.slice(1).map((s) => t(`editor.layers.${s.theme}`).toLowerCase()).join(', ') })
+                : t('drawing.pdf.book_empty')}
+            </p>
           )}
-          {editor.canEdit && !master && (
-            <label className="flex items-start gap-2 text-sm text-loam-700">
-              <input
-                type="checkbox"
-                checked={withNetworks}
-                onChange={(e) => setWithNetworks(e.target.checked)}
-                className="mt-0.5 h-4 w-4 rounded border-loam-300 text-prune-600 focus:ring-prune-500"
-              />
-              {t('drawing.pdf.include_networks')}
-            </label>
-          )}
-          {set && (
-            <PlanSetSection
-              views={views}
-              canEdit={editor.canEdit}
-              areas={areas}
-              zoneId={zoneId}
-              onZone={setZoneId}
-              nextTitle={zone ? String(zone.properties.name ?? '').trim() || t('plan_set.default_title', { number: views.length + 1 }) : t('plan_set.default_title', { number: views.length + 1 })}
-              onAdd={addView}
-              onShow={showView}
-              onMove={(view, to) => void changeViews(`/${view.id}`, 'PATCH', { print_view: { position: to } })}
-              onRemove={(view) => void changeViews(`/${view.id}`, 'DELETE')}
-              busy={setBusy}
-            />
-          )}
-          {set && views.length > 0 && withPlantList && (
-            <Segmented
-              label={t('plan_set.lists')}
-              value={lists}
-              onChange={setLists}
-              options={(['each', 'summary', 'none'] as const).map((value) => ({ value, label: t(`plan_set.lists_${value}`) }))}
-            />
-          )}
-          {set && signature?.name && (
-            <label className="flex items-start gap-2 text-sm text-loam-700">
-              <input
-                type="checkbox"
-                checked={signed}
-                onChange={(e) => setSigned(e.target.checked)}
-                className="mt-0.5 h-4 w-4 rounded border-loam-300 text-prune-600 focus:ring-prune-500"
-              />
-              <span>
-                {t('plan_set.sign', { name: signature.name })}
-                <span className="block text-loam-500">{t('plan_set.sign_hint')}</span>
-              </span>
-            </label>
-          )}
-          <Button className="w-full" disabled={step != null || (set && views.length === 0)} onClick={() => void generate()}>
-            {step
-              ? step.pages > 1
-                ? t('drawing.pdf.rendering_sheet', { page: step.page, pages: step.pages })
-                : t(step.step === 'map' ? 'drawing.pdf.rendering' : step.step === 'paint' ? 'master_plan.painting' : 'drawing.pdf.writing')
-              : t(set ? 'plan_set.generate' : 'drawing.pdf.generate')}
-          </Button>
         </div>
-      )}
+        {locked ? (
+          <PlanGate feature="pdf" place={editor.map} canUpgrade={editor.isOwner} />
+        ) : (
+          <>
+            <Field label={t('drawing.pdf.plan_title')}>
+              <Input value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} />
+            </Field>
+            <Segmented label={t('drawing.pdf.paper')} value={paper} onChange={setPaper} options={(master ? MASTER_PAPERS : PAPERS).map((p) => ({ value: p, label: p }))} />
+            <Segmented
+              label={t('drawing.pdf.orientation')}
+              value={orientation}
+              onChange={setOrientation}
+              options={[{ value: 'portrait', label: t('drawing.pdf.portrait') }, { value: 'landscape', label: t('drawing.pdf.landscape') }]}
+            />
+            <Field label={t('drawing.pdf.scale')} hint={scaleChoice === 'fit' && fitted ? t('drawing.pdf.fit_scale', { scale: formatNumber(scale) }) : t('drawing.pdf.move_hint')}>
+              <Select value={String(scaleChoice === 'fit' && !fitted ? scale : scaleChoice)} onChange={(e) => setScaleChoice(e.target.value === 'fit' ? 'fit' : Number(e.target.value))}>
+                {extent && <option value="fit">{t('drawing.pdf.fit')}</option>}
+                {SCALES.map((s) => <option key={s} value={s}>1:{formatNumber(s)}</option>)}
+                {/* A view of the set kept at a fitted scale that is not in the list. */}
+                {typeof scaleChoice === 'number' && !SCALES.includes(scaleChoice) && <option value={scaleChoice}>1:{formatNumber(scaleChoice)}</option>}
+              </Select>
+            </Field>
+            <p className="text-xs text-loam-500">
+              {t('drawing.pdf.extent', { width: formatLength(ground.width), height: formatLength(ground.height) })}
+            </p>
+            {hasBoundary && (
+              <label className="flex items-start gap-2 text-sm text-loam-700">
+                <input
+                  type="checkbox"
+                  checked={withBoundary}
+                  onChange={(e) => setWithBoundary(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 rounded border-loam-300 text-prune-600 focus:ring-prune-500"
+                />
+                {t('drawing.pdf.include_boundary')}
+              </label>
+            )}
+            {master && (
+              <label className="flex items-start gap-2 text-sm text-loam-700">
+                <input
+                  type="checkbox"
+                  checked={growth}
+                  onChange={(e) => setGrowth(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 rounded border-loam-300 text-prune-600 focus:ring-prune-500"
+                />
+                <span>
+                  {t('master_plan.growth')}
+                  <span className="block text-loam-500">{t('master_plan.growth_hint_option')}</span>
+                </span>
+              </label>
+            )}
+            {!master && plantList.length > 0 && (
+              <label className="flex items-start gap-2 text-sm text-loam-700">
+                <input
+                  type="checkbox"
+                  checked={withPlantList}
+                  onChange={(e) => setWithPlantList(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 rounded border-loam-300 text-prune-600 focus:ring-prune-500"
+                />
+                <span>
+                  {t('drawing.pdf.plant_list.option')}
+                  <span className="block text-loam-500">{t('drawing.pdf.plant_list.option_hint', { count: plantList.length })}</span>
+                </span>
+              </label>
+            )}
+            {editor.canEdit && !master && (
+              <label className="flex items-start gap-2 text-sm text-loam-700">
+                <input
+                  type="checkbox"
+                  checked={withNetworks}
+                  onChange={(e) => setWithNetworks(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 rounded border-loam-300 text-prune-600 focus:ring-prune-500"
+                />
+                {t('drawing.pdf.include_networks')}
+              </label>
+            )}
+            {set && (
+              <PlanSetSection
+                views={views}
+                canEdit={editor.canEdit}
+                areas={areas}
+                zoneId={zoneId}
+                onZone={setZoneId}
+                nextTitle={zone ? String(zone.properties.name ?? '').trim() || t('plan_set.default_title', { number: views.length + 1 }) : t('plan_set.default_title', { number: views.length + 1 })}
+                onAdd={addView}
+                onShow={showView}
+                onMove={(view, to) => void changeViews(`/${view.id}`, 'PATCH', { print_view: { position: to } })}
+                onRemove={(view) => void changeViews(`/${view.id}`, 'DELETE')}
+                busy={setBusy}
+              />
+            )}
+            {set && views.length > 0 && withPlantList && (
+              <Segmented
+                label={t('plan_set.lists')}
+                value={lists}
+                onChange={setLists}
+                options={(['each', 'summary', 'none'] as const).map((value) => ({ value, label: t(`plan_set.lists_${value}`) }))}
+              />
+            )}
+            {set && signature?.name && (
+              <label className="flex items-start gap-2 text-sm text-loam-700">
+                <input
+                  type="checkbox"
+                  checked={signed}
+                  onChange={(e) => setSigned(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 rounded border-loam-300 text-prune-600 focus:ring-prune-500"
+                />
+                <span>
+                  {t('plan_set.sign', { name: signature.name })}
+                  <span className="block text-loam-500">{t('plan_set.sign_hint')}</span>
+                </span>
+              </label>
+            )}
+            <Button className="w-full" disabled={step != null || (set && views.length === 0)} onClick={() => void generate()}>
+              {step
+                ? step.pages > 1
+                  ? t('drawing.pdf.rendering_sheet', { page: step.page, pages: step.pages })
+                  : t(step.step === 'map' ? 'drawing.pdf.rendering' : step.step === 'paint' ? 'master_plan.painting' : 'drawing.pdf.writing')
+                : t(set ? 'plan_set.generate' : 'drawing.pdf.generate')}
+            </Button>
+          </>
+        )}
+      </div>
     </aside>
   )
   return createPortal(sheet, document.body)

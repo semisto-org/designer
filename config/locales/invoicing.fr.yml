@@ -234,7 +234,7 @@ fr:
       body: "Bonne nouvelle : Semisto t'offre la formule %{plan} jusqu'au %{end}. Elle est active dès maintenant, sans rien à payer."
       word_from: "Un mot de %{name} :"
       word: "Un mot de l'équipe :"
-      includes: "Avec elle, tu peux avoir jusqu'à %{maps} cartes actives et %{storage} Go pour tes photos et documents, exporter tes plans en PDF à l'échelle et laisser ton IA te proposer des brouillons."
+      includes: "Avec elle, tu peux avoir jusqu'à %{maps} cartes actives et %{storage} Go pour tes photos et documents, tirer un carnet de planches, un jeu de plans ou un plan directeur de ta carte et laisser ton IA te proposer des brouillons."
       outside: "C'est le bon moment pour retourner sur ton terrain, regarder où l'eau passe et noter ce que tu vois."
       cta: "Ouvrir mes cartes"
       after: "Après le %{end}, rien n'est effacé : tu choisis librement de continuer avec une formule, ou pas. Nous te le rappellerons avant la fin."

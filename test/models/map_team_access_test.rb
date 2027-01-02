@@ -61,7 +61,7 @@ class MapTeamAccessTest < ActiveSupport::TestCase
     with_billing do
       @team_admin.plan_purchases.create!(plan_key: "yearly", starts_at: 1.day.ago, expires_at: 1.year.from_now, stripe_checkout_session_id: "cs_team")
       assert_equal "free", Entitlements.for_map(@map).plan
-      assert_not Entitlements.for_map(@map).pdf_export?
+      assert_not Entitlements.for_map(@map).plan_books?
 
       Map.create!(name: "Plus ancienne", owner: @owner, region: regions(:wallonia), created_at: 1.year.ago)
       assert @map.read_only_by_plan?, "the owner's free plan covers one map, team or not"

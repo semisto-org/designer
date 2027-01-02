@@ -53,7 +53,7 @@ export type IncomingTransfer = {
 
 export type TransferState = 'pending' | 'accepted' | 'declined' | 'canceled' | 'expired' | 'invalidated'
 
-export type PaidFeature = 'pdf_export' | 'analyses' | 'ai_drafts'
+export type PaidFeature = 'plan_books' | 'analyses' | 'ai_drafts'
 
 /** What taking the map over changes for the recipient's plan (MapTransfer::PlanImpact). */
 export type PlanImpactData = {

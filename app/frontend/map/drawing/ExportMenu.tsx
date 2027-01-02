@@ -28,8 +28,8 @@ function exportFromUrl(): { kind: 'plan' | 'book' | 'master_plan' | 'set'; plant
   return value === 'plan' || value === 'book' || value === 'master_plan' || value === 'set' ? { kind: value, plantList } : null
 }
 
-function MenuItem({ icon: Icon, label, hint, badge, href, onClick }: {
-  icon: typeof Download; label: string; hint: string; badge?: string; href?: string; onClick?: () => void
+function MenuItem({ icon: Icon, label, hint, href, onClick }: {
+  icon: typeof Download; label: string; hint: string; href?: string; onClick?: () => void
 }) {
   const body = (
     <>
@@ -37,7 +37,6 @@ function MenuItem({ icon: Icon, label, hint, badge, href, onClick }: {
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-2 font-medium text-loam-900">
           {label}
-          {badge && <span className="rounded-full bg-humus-100 px-1.5 py-0.5 text-[11px] font-semibold text-humus-700">{badge}</span>}
         </span>
         <span className="block text-xs text-loam-500">{hint}</span>
       </span>
@@ -51,7 +50,7 @@ function MenuItem({ icon: Icon, label, hint, badge, href, onClick }: {
 }
 
 /**
- * "Exporter" in the editor's top bar: the plan at scale (PDF, paid plans),
+ * "Exporter" in the editor's top bar: the plan at scale (PDF; one plan on every plan, the rest paid),
  * the map as an offline website (every plan: nothing is taken hostage) and
  * the GeoJSON of the design. Sensitive networks stay out unless an editor
  * asks for them explicitly.
@@ -97,7 +96,6 @@ export default function ExportMenu() {
             icon={FileText}
             label={t('drawing.export.pdf')}
             hint={t('drawing.export.pdf_hint')}
-            badge={editor.entitlements.pdfExport ? undefined : t('drawing.export.paid')}
             onClick={() => {
               setOpen(false)
               setPdfOpen(true)

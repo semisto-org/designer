@@ -65,7 +65,7 @@ class InvoicingMailerTest < ActionMailer::TestCase
     assert_equal "Semisto t'offre la formule Pro", mail.subject
     text = mail.text_part.body.to_s
     assert_includes text, "la formule Pro jusqu'au 21 mars 2027"
-    assert_includes text, "jusqu'à 6 cartes actives et 20 Go"
+    assert_includes text, "jusqu'à 8 cartes actives et 50 Go"
     assert_includes text, "Un mot de Camille :"
     assert_includes text, "Merci pour tes retours"
     assert_includes mail.html_part.body.to_s, "http://example.com/maps"

@@ -7,7 +7,7 @@ order: 90
 
 ## La carte gratuite
 
-Une carte active à toi, pour toujours, avec **1 Go** pour tes photos et documents et tout ce qu'il faut pour concevoir : fond de carte et couches du Géoportail, dessin, **le relief en 3D avec la pluie, le ruissellement et le soleil sur ta pente**, palette et liste de plants, fiche projet, commentaires, partage, et ton IA en lecture. Tu peux aussi **essayer ses brouillons pendant 14 jours** (voir plus bas). **Le design lui-même tend vers la gratuité** : une formule ne paie pas le droit de concevoir.
+Une carte active à toi, pour toujours, avec **1 Go** pour tes photos et documents et tout ce qu'il faut pour concevoir : fond de carte et couches du Géoportail, dessin, **le relief en 3D avec la pluie, le ruissellement et le soleil sur ta pente**, palette et liste de plants, **ton plan à l'échelle en PDF** (A4 ou A3, avec la liste des plantes), fiche projet, commentaires, partage, et ton IA en lecture. Tu peux aussi **essayer ses brouillons pendant 14 jours** (voir plus bas). **Le design lui-même tend vers la gratuité** : une formule ne paie pas le droit de concevoir.
 
 ## Home : 79 € par an, payé une fois
 
@@ -15,7 +15,7 @@ La formule de qui conçoit son propre lieu. Elle ajoute :
 
 - **3 cartes actives**, et autant de cartes archivées que tu veux ;
 - **5 Go** pour tes photos, vidéos et documents ;
-- **le PDF à l'échelle** ;
+- **le carnet de planches, le jeu de plans et le plan directeur** en PDF ;
 - **les analyses** : climat futur et lecture du sol ;
 - **les brouillons de ton IA** sur la carte ;
 - **10 images par mois** avec « Mettre en image ».
@@ -28,8 +28,8 @@ Si tu es membre de Semisto et que ta **cotisation est en ordre**, Terranova le r
 
 ## Les formules pour les professionnels
 
-- **Pro** : 49 € par mois, **6 cartes actives à la fois**, 20 Go, 30 images par mois, et les offres et barèmes pour tes clients.
-- **Team** : 129 € par mois, **30 cartes actives à la fois**, 120 Go, 120 images par mois, pour une équipe qui conçoit ensemble. C'est la formule que l'administrateur d'une [équipe](/help/travailler-en-equipe) prend pour en payer toutes les cartes.
+- **Pro** : 49 € par mois, **8 cartes actives à la fois**, 50 Go, 50 images par mois, et les offres et barèmes pour tes clients.
+- **Team** : 129 € par mois, **40 cartes actives à la fois**, 250 Go, 250 images par mois, pour une équipe qui conçoit ensemble. C'est la formule que l'administrateur d'une [équipe](/help/travailler-en-equipe) prend pour en payer toutes les cartes.
 
 Dans les deux cas, les cartes archivées sont sans limite : un pro mène quelques projets à la fois, et en garde beaucoup au fil des ans.
 
@@ -57,7 +57,7 @@ Les photos et documents d'une carte archivée restent stockés : ils comptent to
 
 ## La place pour tes fichiers
 
-Photos, vidéos, documents, rapports d'analyse de sol et vues aériennes que tu importes comptent dans la place de ta formule : **1 Go** gratuit, **5 Go** avec Home, **20 Go** avec Pro, **120 Go** avec Team. Les miniatures, les données du terrain que Terranova calcule et les vues drone livrées par Semisto ne comptent pas. Quand la place est pleine, un nouveau fichier est refusé avec un message clair : rien de ce qui est déjà là n'est touché. La place utilisée s'affiche dans [Formule et facturation](/billing).
+Photos, vidéos, documents, rapports d'analyse de sol et vues aériennes que tu importes comptent dans la place de ta formule : **1 Go** gratuit, **5 Go** avec Home, **50 Go** avec Pro, **250 Go** avec Team. Les miniatures, les données du terrain que Terranova calcule et les vues drone livrées par Semisto ne comptent pas. Quand la place est pleine, un nouveau fichier est refusé avec un message clair : rien de ce qui est déjà là n'est touché. La place utilisée s'affiche dans [Formule et facturation](/billing).
 
 ## Essayer les brouillons de ton IA : 14 jours offerts
 

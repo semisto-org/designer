@@ -6,7 +6,7 @@ class MapTransfer
   # it (it keeps its creation date). Paid features follow the owner's plan.
   # Nothing is ever deleted. With billing off (beta) nothing changes.
   class PlanImpact
-    FEATURES = %i[pdf_export analyses ai_drafts].freeze
+    FEATURES = %i[plan_books analyses ai_drafts].freeze
 
     def initialize(map, recipient)
       @map = map

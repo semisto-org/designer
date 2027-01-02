@@ -293,7 +293,8 @@ module Mcp
             # strata in nature and in the project, training, uses, services, calendar and a QR code
             # to the plant's sheet. `?ids=12,14` prints only those plants (ids from list_features).
             plant_labels_url: "#{map_url(map)}/palette/labels",
-            pdf_in_plan: Entitlements.for_map(map).pdf_export?
+            pdf_in_plan: true,
+            plan_books_in_plan: Entitlements.for_map(map).plan_books?
           }
         end
 

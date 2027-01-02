@@ -7,7 +7,7 @@ order: 90
 
 ## De gratis kaart
 
-Eén actieve kaart van jou, voor altijd, met **1 GB** voor je foto's en documenten en alles wat je nodig hebt om te ontwerpen: achtergrondkaart en lagen van het Géoportail, tekenen, **het reliëf in 3D met de regen, de afstroming en de zon op je helling**, plantenlijst en lijst van planten, projectfiche, opmerkingen, delen, en je AI die meeleest. Je kunt ook **haar voorstellen 14 dagen uitproberen** (zie verderop). **Het ontwerp zelf neigt naar gratis**: een formule betaalt niet het recht om te ontwerpen.
+Eén actieve kaart van jou, voor altijd, met **1 GB** voor je foto's en documenten en alles wat je nodig hebt om te ontwerpen: achtergrondkaart en lagen van het Géoportail, tekenen, **het reliëf in 3D met de regen, de afstroming en de zon op je helling**, plantenlijst en lijst van planten, **je plan op schaal als pdf** (A4 of A3, met de lijst van de planten), projectfiche, opmerkingen, delen, en je AI die meeleest. Je kunt ook **haar voorstellen 14 dagen uitproberen** (zie verderop). **Het ontwerp zelf neigt naar gratis**: een formule betaalt niet het recht om te ontwerpen.
 
 ## Home: 79 € per jaar, één keer betaald
 
@@ -15,7 +15,7 @@ De formule voor wie zijn eigen plek ontwerpt. Ze voegt toe:
 
 - **3 actieve kaarten**, en zoveel gearchiveerde kaarten als je wilt;
 - **5 GB** voor je foto's, video's en documenten;
-- **de pdf op schaal**;
+- **de bundel met bladen, de planset en het masterplan** als pdf;
 - **de analyses**: toekomstig klimaat en lezing van de bodem;
 - **de voorstellen van je AI** op de kaart;
 - **10 beelden per maand** met « In beeld brengen ».
@@ -28,8 +28,8 @@ Ben je lid van Semisto en is je **lidgeld in orde**, dan herkent Terranova dat v
 
 ## De formules voor professionals
 
-- **Pro**: 49 € per maand, **6 actieve kaarten tegelijk**, 20 GB, 30 beelden per maand, en de offertes en tarieven voor je klanten.
-- **Team**: 129 € per maand, **30 actieve kaarten tegelijk**, 120 GB, 120 beelden per maand, voor een team dat samen ontwerpt. Dat is de formule die de beheerder van een [team](/help/travailler-en-equipe) neemt om alle kaarten ervan te betalen.
+- **Pro**: 49 € per maand, **8 actieve kaarten tegelijk**, 50 GB, 50 beelden per maand, en de offertes en tarieven voor je klanten.
+- **Team**: 129 € per maand, **40 actieve kaarten tegelijk**, 250 GB, 250 beelden per maand, voor een team dat samen ontwerpt. Dat is de formule die de beheerder van een [team](/help/travailler-en-equipe) neemt om alle kaarten ervan te betalen.
 
 In beide gevallen zijn gearchiveerde kaarten onbeperkt: een professional loopt met een paar projecten tegelijk, en houdt er in de loop der jaren veel bij.
 
@@ -57,7 +57,7 @@ De foto's en documenten van een gearchiveerde kaart blijven opgeslagen: ze telle
 
 ## De ruimte voor je bestanden
 
-Foto's, video's, documenten, rapporten van bodemanalyses en luchtbeelden die je importeert, tellen mee in de opslagruimte van je formule: **1 GB** gratis, **5 GB** met Home, **20 GB** met Pro, **120 GB** met Team. De miniaturen, de terreingegevens die Terranova berekent en de dronebeelden die Semisto levert, tellen niet mee. Is de ruimte vol, dan wordt een nieuw bestand geweigerd met een duidelijk bericht: aan wat er al staat, wordt niet geraakt. De gebruikte ruimte zie je in [Formule en facturatie](/billing).
+Foto's, video's, documenten, rapporten van bodemanalyses en luchtbeelden die je importeert, tellen mee in de opslagruimte van je formule: **1 GB** gratis, **5 GB** met Home, **50 GB** met Pro, **250 GB** met Team. De miniaturen, de terreingegevens die Terranova berekent en de dronebeelden die Semisto levert, tellen niet mee. Is de ruimte vol, dan wordt een nieuw bestand geweigerd met een duidelijk bericht: aan wat er al staat, wordt niet geraakt. De gebruikte ruimte zie je in [Formule en facturatie](/billing).
 
 ## De voorstellen van je AI uitproberen: 14 dagen cadeau
 

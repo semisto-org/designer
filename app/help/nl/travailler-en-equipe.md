@@ -41,7 +41,7 @@ Open de kaart, klik op **Delen**, en kies dan in het deel « Team » **Aan het t
 
 ## Het abonnement van het team
 
-Standaard volgt elke kaart van het team het abonnement van haar eigenaar. Op de pagina van het team kan een beheerder kiezen voor **De kaarten van het team betalen met mijn abonnement**: alle kaarten van het team volgen dan zijn abonnement (bijvoorbeeld Team, met 30 actieve kaarten), wie ze ook gemaakt heeft. Ze tellen niet meer mee in het abonnement van de ontwerpers.
+Standaard volgt elke kaart van het team het abonnement van haar eigenaar. Op de pagina van het team kan een beheerder kiezen voor **De kaarten van het team betalen met mijn abonnement**: alle kaarten van het team volgen dan zijn abonnement (bijvoorbeeld Team, met 40 actieve kaarten), wie ze ook gemaakt heeft. Ze tellen niet meer mee in het abonnement van de ontwerpers.
 
 Dat is het geval voor een ontwerper van Semisto die ook voor eigen rekening werkt: zijn kaarten als freelancer blijven op zijn pro-abonnement, die van Semisto op het abonnement van het team. Verlaat de beheerder die betaalt het team, of is hij geen beheerder meer, dan keert elke kaart terug naar het abonnement van haar eigenaar. Er wordt nooit iets verwijderd.
 
