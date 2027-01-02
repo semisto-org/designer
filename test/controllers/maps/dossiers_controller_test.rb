@@ -64,7 +64,7 @@ class Maps::DossiersControllerTest < ActionDispatch::IntegrationTest
     sign_in_as users(:alice)
     get map_dossier_path(@map, format: :json)
     json = response.parsed_body
-    assert_equal({ "analyses" => true, "pdfExport" => true }, json["entitlements"])
+    assert_equal({ "analyses" => true, "planBooks" => true }, json["entitlements"])
     assert_equal "not_imported", json.dig("terrain", "relief", "reason")
     assert json.dig("climate", "projections", "available")
   end
@@ -73,7 +73,7 @@ class Maps::DossiersControllerTest < ActionDispatch::IntegrationTest
     sign_in_as users(:alice)
     with_billing_enabled { get map_dossier_path(@map, format: :json) }
     json = response.parsed_body
-    assert_equal({ "analyses" => false, "pdfExport" => false }, json["entitlements"])
+    assert_equal({ "analyses" => false, "planBooks" => false }, json["entitlements"])
     assert_nil json.dig("terrain", "relief", "locked"), "the relief is for every plan"
     assert json.dig("climate", "projections", "locked")
     assert json.dig("climate", "current", "available")

@@ -94,12 +94,14 @@ Le contour du terrain est imprimé par défaut, avec sa ligne dans la légende. 
 
 Les conduites et câbles de la couche **Réseaux** sont exclus du plan par défaut. Un propriétaire ou un éditeur peut cocher **Inclure les réseaux (eau, gaz, électricité, Ethernet)**, par exemple pour l'entrepreneur qui va creuser. Ne diffuse ce plan qu'en confiance.
 
-## Le plan fait partie du forfait
+## Ce qui est gratuit, ce qui vient avec le forfait
 
-Le plan à l'échelle fait partie du **forfait**. Avec la formule gratuite, le menu **Exporter** affiche le badge **Forfait** :
+**Le plan simple est gratuit**, sur toutes les formules : une feuille A4 ou A3 à l'échelle exacte, avec légende, nord et liste des plantes numérotées. Imprime-le et emporte-le sur le terrain.
+
+Le **carnet de planches**, le **jeu de plans** et le **[plan directeur](/help/le-plan-directeur)** font partie du **forfait**. Avec la formule gratuite, quand tu les choisis dans le panneau :
 
 - le propriétaire de la carte peut toucher **Découvrir le forfait** ;
-- un éditeur voit que la carte suit la formule de son propriétaire : c'est lui qui peut débloquer le plan.
+- un éditeur voit que la carte suit la formule de son propriétaire : c'est lui qui peut les débloquer.
 
 Voir [Formules et forfait](/help/formules-et-forfait).
 

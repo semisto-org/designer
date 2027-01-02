@@ -62,7 +62,7 @@ class MapDossier
       generatedOn: @today.iso8601,
       map: map_json,
       viewer: { role:, canEdit: can_edit? },
-      entitlements: { analyses: analyses?, pdfExport: entitlements.pdf_export? },
+      entitlements: { analyses: analyses?, planBooks: entitlements.plan_books? },
       networks: { included: include_networks?, count: can_edit? ? network_count : 0 },
       cover: cover_json,
       project: project_json,

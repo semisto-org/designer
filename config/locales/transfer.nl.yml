@@ -83,7 +83,7 @@ nl:
         other: "Je kaarten %{names} zouden alleen-lezen worden: de overgenomen, oudere kaart zou hun plaats in je formule innemen."
       lost_features: "Met je formule zouden deze functies niet meer beschikbaar zijn op de kaart: %{features}."
       features:
-        pdf_export: de pdf op schaal
+        plan_books: de bundel met bladen, de planset en het masterplan
         analyses: de analyses (toekomstig klimaat, bodemlezing)
         ai_drafts: de voorstellen van de AI
       nothing_deleted: "Er wordt niets verwijderd: een alleen-lezen kaart blijft raadpleegbaar, exporteerbaar en becommentarieerbaar, en wordt weer bewerkbaar met een formule die ze dekt."

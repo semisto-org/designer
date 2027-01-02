@@ -120,13 +120,13 @@ class MapTransferTest < ActiveSupport::TestCase
     with_billing do
       @owner.plan_purchases.create!(plan_key: "yearly", starts_at: 1.day.ago, expires_at: 1.year.from_now, stripe_checkout_session_id: "cs_owner")
       Map.create!(name: "Plus ancienne", owner: @lea, region: regions(:wallonia), created_at: 1.year.ago)
-      assert Entitlements.for_map(@map).pdf_export?
+      assert Entitlements.for_map(@map).plan_books?
       assert_not @map.read_only_by_plan?
 
       propose.accept!(by: @lea)
       @map.reload
       assert_equal "free", Entitlements.for_map(@map).plan
-      assert_not Entitlements.for_map(@map).pdf_export?
+      assert_not Entitlements.for_map(@map).plan_books?
       assert @map.read_only_by_plan?, "Léa's free plan covers her older map only"
     end
   end

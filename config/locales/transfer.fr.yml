@@ -87,7 +87,7 @@ fr:
         other: "Tes cartes %{names} passeraient en lecture seule : la carte reprise, plus ancienne, prendrait leur place dans ta formule."
       lost_features: "Avec ta formule, ces fonctions ne seraient plus disponibles sur la carte : %{features}."
       features:
-        pdf_export: "le PDF à l'échelle"
+        plan_books: "le carnet de planches, le jeu de plans et le plan directeur"
         analyses: "les analyses (climat futur, lecture du sol)"
         ai_drafts: "les brouillons de l'IA"
       nothing_deleted: "Rien n'est supprimé : une carte en lecture seule reste consultable, exportable et commentable, et redevient modifiable avec une formule qui la couvre."

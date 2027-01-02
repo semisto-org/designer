@@ -735,7 +735,6 @@ nl:
       geojson_networks: GeoJSON met de netwerken
       geojson_networks_hint: "Water, gas, elektriciteit en ethernet inbegrepen: alleen in vertrouwen delen."
       boundary: Omtrek van het terrein
-      paid: Abonnement
     pdf:
       title: Pdf-plan op schaal
       intro: Het plan neemt de kaartweergave en de getoonde lagen over, op exacte schaal.

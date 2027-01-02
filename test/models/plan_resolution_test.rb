@@ -78,10 +78,10 @@ class PlanResolutionTest < ActiveSupport::TestCase
     @user.plan_grants.create!(plan_key:, starts_at:, ends_at:)
   end
 
-  test "Team has 30 active maps; archived maps do not count" do
+  test "Team has 40 active maps; archived maps do not count" do
     subscription(plan_key: "bureau")
     with_billing do
-      maps = 31.times.map { |i| @user.owned_maps.create!(name: "Client #{i}") }
+      maps = 41.times.map { |i| @user.owned_maps.create!(name: "Client #{i}") }
       refute Billing::Scope.own(@user).can_create_map?
       assert_equal 1, @user.read_only_maps_count
       maps.first(2).each(&:archive!)
@@ -130,12 +130,21 @@ class PlanResolutionTest < ActiveSupport::TestCase
     end
   end
 
+  test "what Pro and Team hold, and the plan books that stay paid" do
+    limits = %w[free yearly atelier bureau].to_h do |plan|
+      own = Entitlements::PLANS.fetch(plan)
+      [ plan, own.values_at(:max_maps, :storage_gb, :renderings_per_month, :plan_books) ]
+    end
+    assert_equal({ "free" => [ 1, 1, 0, false ], "yearly" => [ 3, 5, 10, true ],
+      "atelier" => [ 8, 50, 50, true ], "bureau" => [ 40, 250, 250, true ] }, limits)
+  end
+
   test "Entitlements follows the user's plan" do
     with_billing do
       assert_equal 1, Entitlements.for(@user).max_maps
       pass
       assert_equal "yearly", Entitlements.for(@user).plan
-      assert Entitlements.for(@user).pdf_export?
+      assert Entitlements.for(@user).plan_books?
     end
   end
 

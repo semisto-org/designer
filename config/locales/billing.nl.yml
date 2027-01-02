@@ -32,7 +32,7 @@ nl:
       beta_body: De betalingen zijn nog niet geopend. Tijdens de bèta heb je alle functies, zonder limiet op het aantal kaarten.
       current: Je formule
       free_title: Gratis formule
-      free_body: Eén actieve kaart en 1 GB, met de achtergrondkaart, het tekenen, het reliëf in 3D, het water op je helling, de plantenlijst, de projectfiche, de opmerkingen, het delen en je AI in leesmodus. Home voegt extra kaarten toe, meer ruimte, de pdf op schaal, het toekomstige klimaat, het lezen van de bodem en de voorstellen van je AI, die je 14 dagen kunt uitproberen.
+      free_body: Eén actieve kaart en 1 GB, met de achtergrondkaart, het tekenen, het reliëf in 3D, het water op je helling, de plantenlijst, het plan op schaal om af te drukken, de projectfiche, de opmerkingen, het delen en je AI in leesmodus. Home voegt extra kaarten toe, meer ruimte, de bundel met bladen, de planset en het masterplan, het toekomstige klimaat, het lezen van de bodem en de voorstellen van je AI, die je 14 dagen kunt uitproberen.
       yearly_title: Home
       yearly_until: Geldig tot %{date}
       yearly_days:
@@ -73,6 +73,7 @@ nl:
           storage: 1 GB voor je foto's en documenten
           draw: Achtergrondkaart, tekenen en lagen van de Géoportail
           palette: Plantenlijst, bestellijst van planten en projectfiche
+          plan: Je plan op schaal als pdf, A4 of A3, met de lijst van de planten
           relief: Het reliëf in 3D, de regen, de afstroming en de zon op je helling
           share: Opmerkingen en delen, onbeperkt bewerkers uitnodigen
           claude: Je AI in leesmodus (MCP), en 14 dagen om zijn voorstellen uit te proberen
@@ -84,7 +85,7 @@ nl:
         features:
           maps: 3 actieve kaarten, onbeperkt gearchiveerd
           storage: 5 GB voor je foto's en documenten
-          pdf: Pdf op schaal
+          pdf: Bundel met bladen, planset en masterplan als pdf
           analyses: "Analyses: toekomstig klimaat en lezen van de bodem"
           claude: Voorstellen van je AI op de kaart
           discussion: Live met elkaar praten op elke kaart
@@ -96,12 +97,12 @@ nl:
         price_note: per maand
         renewal_note: Maandelijks of jaarlijks, op elk moment opzegbaar
         features:
-          maps: 6 actieve kaarten tegelijk, onbeperkt gearchiveerd
-          storage: 20 GB voor je foto's en documenten
+          maps: 8 actieve kaarten tegelijk, onbeperkt gearchiveerd
+          storage: 50 GB voor je foto's en documenten
           offers: Offertes en tarieven voor je klanten
           messages: Al je gesprekken samen in « Berichten », en een kanaal met elke klant
-          renderings: 30 beelden per maand met « In beeld brengen »
-          all: Pdf, analyses en voorstellen van je AI
+          renderings: 50 beelden per maand met « In beeld brengen »
+          all: Alle pdf's, analyses en voorstellen van je AI
           invite: Onbeperkt bewerkers uitnodigen
       bureau:
         name: Team
@@ -109,12 +110,12 @@ nl:
         price_note: per maand
         renewal_note: Maandelijks of jaarlijks, op elk moment opzegbaar
         features:
-          maps: 30 actieve kaarten tegelijk, onbeperkt gearchiveerd
-          storage: 120 GB voor de foto's en documenten van het team
+          maps: 40 actieve kaarten tegelijk, onbeperkt gearchiveerd
+          storage: 250 GB voor de foto's en documenten van het team
           team: Het hele team werkt aan dezelfde kaarten
           messages: Teamkanalen, naast het gesprek van elk project
-          renderings: 120 beelden per maand met « In beeld brengen »
-          all: Offertes en tarieven, pdf, analyses en voorstellen van je AI
+          renderings: 250 beelden per maand met « In beeld brengen »
+          all: Offertes en tarieven, alle pdf's, analyses en voorstellen van je AI
           invite: Onbeperkt bewerkers uitnodigen
       drone:
         name: Dronemissie
@@ -197,7 +198,7 @@ nl:
         one: "De andere wordt alleen-lezen: leesbaar, exporteerbaar en open voor opmerkingen."
         other: "De %{count} andere worden alleen-lezen: leesbaar, exporteerbaar en open voor opmerkingen."
       team: De kaarten van de teams die je betaalt, gaan terug naar de formule van hun eigenaar.
-      paused: De pdf op schaal, de analyses, « In beeld brengen » en de nieuwe voorstellen van je AI worden gepauzeerd; alles wat je aanvaard hebt, blijft op de kaart.
+      paused: De bundel met bladen, de planset, het masterplan, de analyses, « In beeld brengen » en de nieuwe voorstellen van je AI worden gepauzeerd; alles wat je aanvaard hebt, blijft op de kaart.
       storage: Je bestanden blijven allemaal; je voegt er nieuwe toe zodra je onder %{limit} zit.
       nothing_deleted: "Er wordt nooit iets verwijderd: omtrekken, planten, foto's, documenten en opmerkingen blijven staan, en je kunt alles exporteren."
       come_back: "Je komt terug wanneer je wilt: alles gaat weer open waar je het gelaten had."
@@ -261,7 +262,7 @@ nl:
       readable: Je kaarten blijven altijd leesbaar, exporteerbaar en open voor opmerkingen; er wordt nooit iets verwijderd.
       d30:
         subject: Je abonnement op Semisto Terranova eindigt op %{date}
-        body: Je formule Home is geldig tot %{date}, dus nog een maand. Ze dekt je extra kaarten, je ruimte voor bestanden, de pdf op schaal, de analyses en de voorstellen van je AI.
+        body: Je formule Home is geldig tot %{date}, dus nog een maand. Ze dekt je extra kaarten, je ruimte voor bestanden, de bundel met bladen, de planset en het masterplan, de analyses en de voorstellen van je AI.
       d7:
         subject: "Nog 7 dagen: je abonnement op Semisto Terranova eindigt op %{date}"
         body: Je formule Home eindigt op %{date}, over een week. Als je project nog verder loopt, kun je ze nu al verlengen.

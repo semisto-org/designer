@@ -52,7 +52,7 @@ Les autres outils sont là pour la lecture du terrain (relief, soleil, couches d
 En haut de la carte, touche **Exporter** :
 
 - **Dossier du projet** : le document complet, prêt à imprimer ou à enregistrer en PDF (plan, fiche projet, terrain, plantes, photos) ;
-- **Plan PDF à l'échelle** : une feuille A4 ou A3 avec légende et nord, où l'on mesure au double-décimètre. Il dépend du forfait de la carte : s'il porte la mention **Forfait**, demande-le au propriétaire. Pas à pas : [Imprimer un plan à l'échelle](/help/imprimer-un-plan-a-l-echelle).
+- **Plan PDF à l'échelle** : une feuille A4 ou A3 avec légende et nord, où l'on mesure au double-décimètre. Il est gratuit. Pas à pas : [Imprimer un plan à l'échelle](/help/imprimer-un-plan-a-l-echelle).
 
 ## Ce qu'il y a à faire
 

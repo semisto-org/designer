@@ -54,7 +54,7 @@ class TeamBillingTest < ActiveSupport::TestCase
       assert_not Billing::Scope.own(@payer).can_create_map?
       assert Billing::Scope.for_map(team_maps.first).can_create_map?
       assert_equal 1.gigabyte, StorageUsage.for_map(first).limit_bytes
-      assert_equal 120.gigabytes, StorageUsage.for_map(team_maps.first).limit_bytes
+      assert_equal 250.gigabytes, StorageUsage.for_map(team_maps.first).limit_bytes
 
       # Once nobody's team, their plan covers their own maps again.
       @team.update!(billing_user: nil)

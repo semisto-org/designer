@@ -643,7 +643,6 @@ fr:
       geojson_networks: "GeoJSON avec les réseaux"
       geojson_networks_hint: "Eau, gaz, électricité et Ethernet compris : à ne partager qu'en confiance."
       boundary: "Contour du terrain"
-      paid: "Forfait"
 
     pdf:
       title: "Plan PDF à l'échelle"

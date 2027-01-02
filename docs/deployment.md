@@ -181,7 +181,7 @@ One to five photos of the same plant go to Pl@ntNet, which answers with likely s
 | `MAGNIFIC_API_KEY` | Optional. Turns on « Mettre en image » in the photo viewer (a photo and its sketch painted as a photo, a watercolour or a pencil drawing). API key of Semisto's Magnific account (https://www.magnific.com/user/organization/api-keys). Without it, the button is greyed out and the interface explains why. |
 | `MAGNIFIC_API_URL` | Optional: another API address (default `https://api.magnific.com`). |
 
-Each image is paid for in credits of the Magnific account (Nano Banana Pro model, about 75 to 100 credits). A map's owner is entitled to 30 images a month across all their maps (`PhotoRendering::MONTHLY_LIMIT`), with a paid plan (or as long as Stripe is not configured). Magnific downloads the sketched photo through a signed link valid for one hour: `APP_HOST` must be the server's public address.
+Each image is paid for in credits of the Magnific account (Nano Banana Pro model, about 75 to 100 credits). The monthly allowance follows the plan that pays for the map, across all its maps (`renderings_per_month` in `Entitlements::PLANS`: Home 10, Pro 50, Team 250): a Team using all of it costs up to 25,000 credits a month. Magnific downloads the sketched photo through a signed link valid for one hour: `APP_HOST` must be the server's public address.
 
 ### Store review of the mobile app
 

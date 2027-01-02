@@ -33,7 +33,7 @@ L'image lit tes traits comme un plan : plus ils sont clairs, plus elle les respe
 
 ## Ce que ça coûte
 
-La mise en image fait partie des forfaits payants (tout est ouvert pendant la bêta). Chaque propriétaire de carte dispose de 30 images par mois ; une image ratée n'est pas comptée.
+La mise en image fait partie des forfaits payants : **10 images par mois** avec Home, **50** avec Pro, **250** avec Team, à répartir entre les cartes que la formule couvre. Une image ratée n'est pas comptée.
 
 ## Pour aller plus loin
 

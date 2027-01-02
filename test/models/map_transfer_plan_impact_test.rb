@@ -87,7 +87,7 @@ class MapTransferPlanImpactTest < ActiveSupport::TestCase
   test "paid features the map has today and the recipient's plan lacks" do
     give_yearly_pass(@owner)
     with_billing do
-      assert_equal %w[pdf_export analyses ai_drafts], impact.as_json[:lostFeatures]
+      assert_equal %w[plan_books analyses ai_drafts], impact.as_json[:lostFeatures]
       assert impact.changes_anything?
     end
   end
