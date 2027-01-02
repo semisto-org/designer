@@ -5,6 +5,10 @@ module SitePrices
   PLANS = %w[free yearly atelier bureau].freeze
   BELGIAN_VAT = 0.21
 
+  # The address the public site shows for Terranova (Michael, 2 January 2027). Invoices, legal
+  # texts and the application keep Billing.contact_email.
+  CONTACT_EMAIL = "it@semisto.org"
+
   module_function
 
   def vars
@@ -23,7 +27,7 @@ module SitePrices
       vars[:"#{key}_images"] = limits[:renderings_per_month]
     end
     vars[:yearly_net] = euros((Billing::Catalog.fetch("yearly").price_cents / (1 + BELGIAN_VAT)).round)
-    vars.merge(member: euros(Billing::Catalog.member_price_cents), email: Billing.contact_email)
+    vars.merge(member: euros(Billing::Catalog.member_price_cents), email: CONTACT_EMAIL)
   end
 
   # "79 €", "55,30 €", like formatPrice in lib/money.ts.

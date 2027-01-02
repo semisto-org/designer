@@ -110,7 +110,7 @@ class PagesController < ApplicationController
     # so readers without JavaScript see them: Google checks the privacy
     # policy that way before it shows the app's name on its sign-in screen.
     def render_legal(namespace)
-      @legal_text = { namespace:, vars: { email: Billing.contact_email, **SitePrices.vars } }
+      @legal_text = { namespace:, vars: { **SitePrices.vars, email: Billing.contact_email } }
       render_public "pages/#{namespace}", page: namespace, props: { contactEmail: Billing.contact_email, catalog: Billing::Catalog.as_json, memberPriceCents: Billing::Catalog.member_price_cents }
     end
 
