@@ -61,14 +61,14 @@ figcaption { margin-top: .7rem; max-width: 44rem; }
 .top-nav a:hover, .signin:hover { text-decoration: underline !important; }
 .top-nav a[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: var(--leaf); }
 .top-act { display: flex; align-items: center; gap: 1rem; margin-left: auto; }
-.signin { display: none; }
+.signin { display: none; white-space: nowrap; }
 .menu summary { display: flex; align-items: center; min-height: 2.65rem; padding: 0 .2rem; font-size: .95rem; font-weight: 560; cursor: pointer; list-style: none; }
 .menu summary::-webkit-details-marker { display: none; }
 .menu nav { position: absolute; inset: 100% 0 auto; display: grid; padding: .5rem var(--gutter) 1.5rem; background: var(--paper); border-bottom: 1px solid var(--line); box-shadow: 0 18px 30px -20px rgb(43 41 64 / .4); }
 .top .menu nav a { padding: .8rem 0; border-bottom: 1px solid var(--line); font-size: 1.06rem; }
 .top .menu nav a:last-child { border: 0; }
 .flash { padding: .8rem var(--gutter); background: var(--sand); text-align: center; }
-@media (min-width: 66rem) { .top-nav { display: flex; } .signin { display: block; } .menu { display: none; } }
+@media (min-width: 66rem) { .top-nav { display: flex; gap: clamp(1rem, 2.4vw - .7rem, 1.6rem); } .signin { display: block; } .menu { display: none; } }
 .btn .short { display: none; }
 @media (max-width: 40rem) { .top .btn .long { display: none; } .top .btn .short { display: inline; } .top-act { gap: .8rem; } .top .wrap { gap: 1rem; } }
 @media (max-width: 21rem) { .top .wordmark i, .top .wordmark span { display: none; } }
@@ -93,7 +93,7 @@ figcaption { margin-top: .7rem; max-width: 44rem; }
 .door label { display: block; margin-bottom: .55rem; color: var(--ink); font-weight: 620; }
 .door-row { display: flex; gap: .4rem; padding: .35rem; background: #fff; border: 1.5px solid var(--prune); border-radius: 99px; }
 .door-row:focus-within { outline: 3px solid var(--orange); outline-offset: 2px; }
-.door input { flex: 1; min-width: 0; padding: 0 1rem 0 1.15rem; border: 0; background: none; color: var(--ink); font: 400 1rem/1.4 var(--sans); outline: 0; appearance: none; }
+.door input { flex: 1; min-width: 0; padding: 0 .4rem 0 1.15rem; border: 0; background: none; color: var(--ink); font: 400 1rem/1.4 var(--sans); outline: 0; appearance: none; }
 .door input::placeholder { color: #6b665c; opacity: 1; }
 .door-note { margin-top: .7rem; color: var(--mute); font-size: .875rem; }
 .door-out:not(:empty) { margin-top: .8rem; }
@@ -112,6 +112,7 @@ figcaption { margin-top: .7rem; max-width: 44rem; }
 @media (min-width: 60rem) {
   .hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: 2rem; align-items: center; min-height: min(44rem, calc(100svh - 5rem)); }
   .hero-block { margin: 0; }
+  .hero h1 { font-size: clamp(2.9rem, 5vw, 4.6rem); }
   .hero .garden { margin-right: -4vw; }
   .hero-block figcaption { padding-left: 4%; max-width: 30rem; }
 }
