@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { scaleSection } from '../../../app/frontend/map/plants/scaleSection.ts'
+import { scaleSection } from '../../../app/frontend/map/plants/sectionToScale.ts'
 import type { GrowingPlant } from '../../../app/frontend/map/time/growth.ts'
 
 const walnut: GrowingPlant = {

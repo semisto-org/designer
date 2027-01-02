@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/Button'
 import { HandNote } from '@/components/ui/HandNote'
 import { IconButton } from '@/components/ui/IconButton'
 import { t } from '@/lib/i18n'
-import { scaleSection } from '@/map/plants/scaleSection'
+import { scaleSection } from '@/map/plants/sectionToScale'
 import type { GrowingPlant } from '@/map/time/growth'
 
 const FOLDED = 'terranova:scale-section:folded'
