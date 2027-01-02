@@ -6,7 +6,7 @@ import { formatNumber } from '@/relief/format'
 import { capital } from '@/relief/keep/names'
 import { Warned } from '@/relief/stroke/Warned'
 import type { HeldState } from '@/relief/repair/RepairHand'
-import { SKETCH_YEARS } from './proposals.ts'
+import { SKETCH_YEARS } from './proposalsModel.ts'
 import type { Whose } from './whose.ts'
 
 /** Beside a proposal one holds: why the AI put it there, what the land says of it, and the person's word on it. */

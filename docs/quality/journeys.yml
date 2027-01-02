@@ -13,6 +13,8 @@ journeys:
     paths:
       - app/frontend/pages/pages/**/*
       - app/frontend/components/site/**/*
+      - app/views/site/**/*
+      - app/guides/**/*
       - app/controllers/pages_controller.rb
 
   - id: first_map

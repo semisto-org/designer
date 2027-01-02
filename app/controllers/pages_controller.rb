@@ -1,6 +1,7 @@
 # The public website: visitors land here, signed-in users go to their maps.
 class PagesController < ApplicationController
   include PublicMeta
+  include SitePages
 
   allow_unauthenticated_access
 
@@ -8,37 +9,40 @@ class PagesController < ApplicationController
     return redirect_to(maps_path) if authenticated?
     # « / » is the door most people type: a Dutch-speaking visitor goes to /nl.
     return redirect_to(SitePaths.path(:home, :nl)) if params[:lang].blank? && preferred_locale == "nl"
-    render_public "pages/home", page: :home, props: { catalog: Billing::Catalog.as_json }, json_ld: {
-      "@context" => "https://schema.org",
-      "@type" => "WebApplication",
-      "name" => PublicMeta::SITE_NAME,
-      "url" => root_url,
-      "applicationCategory" => "DesignApplication",
-      "inLanguage" => I18n.locale.to_s,
-      "description" => t("site.seo.home.description"),
-      "license" => "https://www.gnu.org/licenses/agpl-3.0.html",
-      "publisher" => { "@type" => "Organization", "name" => "Semisto", "url" => "https://www.semisto.org" }
-    }
+    render_site :home, json_ld: [ website_json_ld, faq_page(t("marketing.home.faq.items")) ]
   end
 
-  # A visit of a real notebook (the map Semisto chose in « Carnets ouverts »),
-  # then the gallery.
-  def features
-    tour = MapPublication.site_tour
-    render_public "pages/features", page: :features, props: {
-      tour: tour && tour.as_public.merge(path: tour.public_path),
-      gallery: gallery_cards
-    }
+  def farms = render_audience(:farms)
+  def professionals = render_audience(:professionals)
+  # Kept for later (Michael, 2 January 2027: too early for municipalities):
+  # the page answers at its address, but nothing links to it and search engines are told to skip it.
+  def municipalities
+    response.set_header("X-Robots-Tag", "noindex")
+    render_audience(:municipalities)
   end
+  def about = render_site(:about)
+
+  # Long reads, dated and sourced (app/guides/*.md).
+  def guides
+    guides = SiteGuide.all
+    render_site :guides, guides:, json_ld: [ guide_list_json_ld(guides) ]
+  end
+
+  def guide
+    guide = SiteGuide.find(params[:slug]) or raise ActionController::RoutingError, "Unknown guide"
+    @site_updated_on, @site_og_type = guide.updated.iso8601, "article"
+    render_site :guide, guide:, seo: { title: guide.meta[:seo_title] || guide.title, description: guide.meta[:description] }, json_ld: [ article_json_ld(guide) ]
+  end
+
+  def features = render_audience(:features)
 
   def gallery = render_public("pages/gallery", page: :gallery, props: { gallery: gallery_cards })
 
   def pricing
-    render_public "pages/pricing", page: :pricing, json_ld: faq_json_ld, props: {
-      catalog: Billing::Catalog.as_json,
-      memberPriceCents: Billing::Catalog.member_price_cents,
-      contactEmail: Billing.contact_email
-    }
+    # The launch offer's question leaves the page once the offer is over.
+    launch_offer = Billing::Catalog.launch_offer?
+    faq = t("marketing.pricing.faq.items", deep_interpolation: true, **SitePrices.vars).reject { _1[:only_during] == "launch_offer" && !launch_offer }
+    render_site :pricing, json_ld: [ faq_page(faq) ], faq:, launch_offer:
   end
 
   def drone = render_public("pages/drone", page: :drone, props: { priceCents: Billing::Catalog.find("drone").price_cents })
@@ -72,16 +76,29 @@ class PagesController < ApplicationController
   def privacy = render_legal(:privacy)
   def terms = render_legal(:terms)
 
-  # The public pages and every help article, for search engines.
+  # The public pages, the guides and every help article, for search engines:
+  # [address, day of the last change, { language => address }].
   def sitemap
-    priorities = { home: 1.0, features: 0.9, pricing: 0.9, gallery: 0.6, drone: 0.6, open_source: 0.5, ecoconception: 0.4, plants: 0.7, privacy: 0.2, terms: 0.2 }
-    @urls = priorities.flat_map { |page, priority| SitePaths.all.fetch(page).values.map { [ _1, priority ] } }
-    @urls << [ "/help", 0.7 ]
-    @urls += HelpArticle.all.map { |article| [ "/help/#{article.slug}", 0.6 ] }
+    @urls = SitePaths.all.except(:municipalities).flat_map { |page, paths| sitemap_entries(paths, (SITE_UPDATED_ON if marketing_page?(page))) }
+    @urls += SiteGuide.all.flat_map { |guide| sitemap_entries(SitePaths.all.fetch(:guides).transform_values { "#{_1}/#{guide.slug}" }, guide.updated.iso8601) }
+    @urls += sitemap_entries({ fr: "/help" }, nil)
+    @urls += HelpArticle.all.flat_map { |article| sitemap_entries({ fr: "/help/#{article.slug}" }, nil) }
     render formats: :xml
   end
 
+  # The site in one Markdown file for AI assistants (llmstxt.org), in each language.
+  def llms
+    render plain: I18n.available_locales.map { |locale| I18n.with_locale(locale) { render_to_string("site/llms", formats: :text, layout: false) } }.join("\n"), content_type: "text/markdown; charset=utf-8"
+  end
+
   private
+    def marketing_page?(page) = I18n.exists?("marketing.#{page}.seo", :fr)
+
+    def sitemap_entries(paths, updated_on)
+      alternates = paths.many? ? paths : {}
+      paths.values.map { |path| [ path, updated_on, alternates ] }
+    end
+
     # The address says the language: /tarifs is French, /nl/prijzen Dutch.
     def page_locale = valid_locale(params[:lang]) || I18n.default_locale.to_s
 
@@ -93,39 +110,12 @@ class PagesController < ApplicationController
     # so readers without JavaScript see them: Google checks the privacy
     # policy that way before it shows the app's name on its sign-in screen.
     def render_legal(namespace)
-      @legal_text = { namespace:, vars: { email: Billing.contact_email, **price_vars } }
+      @legal_text = { namespace:, vars: { **SitePrices.vars, email: Billing.contact_email } }
       render_public "pages/#{namespace}", page: namespace, props: { contactEmail: Billing.contact_email, catalog: Billing::Catalog.as_json, memberPriceCents: Billing::Catalog.member_price_cents }
     end
 
-    # The prices the pricing copy, the FAQ and the terms quote, as in pricing.tsx.
-    def price_vars
-      vars = %w[yearly atelier bureau drone].to_h { |key| [ key.to_sym, euros(Billing::Catalog.fetch(key).price_cents) ] }
-      %w[atelier bureau].each do |key|
-        plan = Billing::Catalog.fetch(key)
-        vars[:"#{key}_yearly"] = euros(plan.yearly_price_cents)
-        vars[:"#{key}_launch"] = euros(Billing::Catalog.launch_offer? ? plan.launch_price_cents : plan.yearly_price_cents)
-      end
-      vars.merge(member: euros(Billing::Catalog.member_price_cents), email: Billing.contact_email)
-    end
+    # A page for one kind of visitor, with its own questions.
+    def render_audience(page) = render_site(page, json_ld: [ faq_page(t("marketing.#{page}.faq.items", deep_interpolation: true, **SitePrices.vars)) ])
 
-    # "79 €", "55,30 €", like formatPrice in lib/money.ts.
-    def euros(cents)
-      precision = (cents % 100).zero? ? 0 : 2
-      ActiveSupport::NumberHelper.number_to_currency(cents / 100.0, unit: "€", format: "%n %u", separator: ",", delimiter: " ", precision:)
-    end
-
-    # The pricing FAQ as schema.org FAQPage, straight from the page copy.
-    def faq_json_ld
-      items = Array(t("site.pricing.faq.items")).reject { |item| item[:only_during] == "launch_offer" && !Billing::Catalog.launch_offer? }
-      return if items.empty?
-      vars = price_vars
-      items = items.map { |item| item.slice(:q, :a).transform_values { |text| I18n.interpolate(text.to_s, vars) } }
-      {
-        "@context" => "https://schema.org",
-        "@type" => "FAQPage",
-        "mainEntity" => items.map do |item|
-          { "@type" => "Question", "name" => item[:q], "acceptedAnswer" => { "@type" => "Answer", "text" => item[:a] } }
-        end
-      }
-    end
+    def website_json_ld = { "@type" => "WebSite", "name" => PublicMeta::SITE_NAME, "url" => root_url, "inLanguage" => %w[fr nl], "publisher" => { "@id" => SitePages::ORGANIZATION["@id"] } }
 end

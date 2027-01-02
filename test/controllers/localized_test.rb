@@ -64,14 +64,17 @@ class LocalizedTest < ActionDispatch::IntegrationTest
 
   test "Dutch public pages have their own addresses and render in Dutch" do
     SitePaths.all.each do |page, paths|
-      body = props(paths.fetch(:nl))
-      assert_equal "nl", body["locale"], page
-      assert_equal "fr", props(paths.fetch(:fr))["locale"], page unless page == :home
+      paths.each do |locale, path|
+        get path
+        assert_response :success, path
+        assert_select "html[lang^=#{locale}]", { count: 1 }, path
+      end
     end
   end
 
   test "a French address stays French, whatever the browser prefers" do
-    assert_equal "fr", props("/tarifs", headers: { "Accept-Language" => "nl" })["locale"]
+    get "/tarifs", headers: { "Accept-Language" => "nl" }
+    assert_select "html[lang^=fr]"
   end
 
   test "the home page sends a Dutch-speaking visitor to /nl" do
@@ -87,7 +90,7 @@ class LocalizedTest < ActionDispatch::IntegrationTest
 
   test "public pages point search engines to each language" do
     get "/tarifs"
-    assert_includes response.body, %(hreflang="nl-BE" href="http://www.example.com/nl/prijzen")
+    assert_includes response.body, %(hreflang="nl" href="http://www.example.com/nl/prijzen")
     assert_includes response.body, %(hreflang="x-default" href="http://www.example.com/tarifs")
     get "/nl/prijzen"
     assert_includes response.body, %(<meta property="og:locale" content="nl_BE")

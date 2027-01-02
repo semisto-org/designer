@@ -1,0 +1,10 @@
+<%# Thirty years of the garden of Tourinnes, one frame per year: the video is
+    fetched only when someone moves the slider (site.ts). %>
+<figure class="wrap scrub" data-scrub="<%= vite_asset_path("images/site/tourinnes-growth.mp4") %>">
+  <div class="scrub-view"><%= site_picture "tourinnes-year-15", alt: t("marketing.features.grow.alt"), sizes: "(min-width: 1240px) 1200px, 100vw" %></div>
+  <div class="scrub-bar">
+    <output for="scrub-year"><%= t("marketing.features.grow.year") %> <b>15</b></output>
+    <input id="scrub-year" type="range" min="1" max="30" value="15" aria-label="<%= t("marketing.features.grow.slider") %>">
+  </div>
+  <figcaption><%= site_copy("features.grow.caption") %></figcaption>
+</figure>

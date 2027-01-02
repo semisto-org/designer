@@ -1,0 +1,879 @@
+# The public website's server-rendered pages, in Dutch: twin of marketing.fr.yml.
+nl:
+  marketing:
+    feature_list:
+      - "3D-reliëf en hoogtelijnen"
+      - "Afstroming, stroomgebied, wadi's en poelen"
+      - "Hagen, bomenrijen en plantvakken tekenen"
+      - "Groei en schaduw van de bomen tot 30 jaar"
+      - "Plantencatalogus en oogstkalender"
+      - "Plan op schaal in pdf en plantenlijst"
+      - "Offertes berekend vanuit de tekening"
+    door:
+      label: "Waar ligt je terrein?"
+      label_formal: "Waar ligt uw terrein?"
+      label_client: "Adres van een lopend project"
+      note_client: "De contour komt uit het kadaster. Je kunt hem later vervangen door je eigen GeoJSON of KML, en er een pdf-plan onder leggen."
+      submit_client: "Dit terrein openen"
+      placeholder: "Adres of plaats"
+      submit: "Bekijk mijn terrein"
+      submit_formal: "Bekijk mijn terrein"
+      note: "De proef verdwijnt na 48 uur, tenzij je hem gratis bewaart met je e-mailadres."
+      about: "Over de proef"
+      note_short: "Gratis en zonder account."
+      locate: "Mijn locatie gebruiken"
+      locating: "Je locatie wordt gezocht…"
+      located: "Mijn locatie"
+      denied: "Locatie niet beschikbaar. Typ liever een adres."
+      note_formal: "De proef verdwijnt na 48 uur, tenzij u hem gratis bewaart met uw e-mailadres."
+      denied_formal: "Locatie niet beschikbaar. Typ liever een adres."
+      searching: "Het adres wordt gezocht…"
+      starting: "Het terrein gaat open…"
+      choose: "Welke plaats?"
+      none: "Geen plaats gevonden. Probeer met de gemeente, of met een dorp in de buurt."
+      none_formal: "Geen plaats gevonden. Probeer met de gemeente, of met een dorp in de buurt."
+      error: "De zoekfunctie antwoordt nu niet. Probeer het over een minuut opnieuw."
+      error_formal: "De zoekfunctie antwoordt nu niet. Probeert u het over een minuut opnieuw."
+    months: ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"]
+    month_names: ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober", "november", "december"]
+    home:
+      seo:
+        title: "Gratis software om je voedselbos te tekenen"
+        description: "Terranova, de agroforestrysoftware van Semisto: je perceel, de helling, het water, de hagen en de bomen tot 30 jaar ver. De eerste kaart is gratis."
+      hero:
+        title: "Teken je voedselbos op het reliëf van je terrein"
+        lead: "Typ een adres: je perceel verschijnt, met zijn helling en zijn laagste punt. Teken het water, de hagen en de bomen, en kijk hoe hun schaduw met de jaren opschuift. Terranova is de software van Semisto die de Europese landschappen zal veranderen. De eerste kaart is gratis."
+        names:
+          - { x: 110, y: -86, text: "Appelaar" }
+          - { x: 26, y: -24, text: "Pruimelaar" }
+          - { x: 112, y: 106, text: "Kwee" }
+          - { x: 214, y: -48, text: "Hazelaar" }
+          - { x: 243, y: 62, text: "Poel" }
+        others: "Een boerderij of klanten? De pagina's voor [boerderijen](page:farms) en [pro's](page:professionals)."
+        alt: "Tekening van een stukje dorp, uitgesneden als een taartpunt: een huis, zijn hellende tuin met een stippellijn errond, een poel en fruitbomen die groeien"
+      after:
+        title: "Wat er verschijnt als je een adres typt"
+        now: "**Meteen en zonder account**: je perceel, zijn oppervlakte, zijn helling, zijn laagste punt, de luchtfoto en wat je regio weet over bodem en water. **Met je e-mailadres, nog altijd gratis**: de 3D-weergave, de regen die afstroomt, het tekenen en de plantenlijst. **Het plan druk je op schaal af**, in A4 of A3, ook gratis."
+        address: "Een proef op het adres van een dorpshuis in Bonnœil, in Calvados: **995 m², een helling van 3,3 % naar het noorden, plaats voor 5 tot 10 fruitbomen.** Een buurperceel voeg je met één klik toe. De schermen op deze pagina zijn in het Frans; Terranova zelf bestaat ook in het Nederlands."
+        address_alt: "Proefscherm van Terranova: de luchtfoto van een huis met zijn tuin, de contour van het perceel, een merkteken voor het laagste punt en een paneel met oppervlakte, helling en ligging"
+        relief: "**Hetzelfde terrein in 3D**, eenmaal bewaard: zijn reliëf, de huizen van het gehucht en de tuin na 15 jaar. Reliëf, foto en gebouwen: IGN."
+        relief_alt: "3D-weergave van een gehucht: de huizen en de schuren in volume langs de weg, en in het midden een omlijnde tuin van 995 m² met zijn bomen en zijn poel"
+        draw_alt: "Dezelfde tuin van bovenaf: een poel, de kronen van vier bomen met hun schaduw, en gekleurde stippen voor het klein fruit en de lage planten"
+        draw: "**En met een eerste tekening**: een poel op het laagste punt, vier bomen van 15 jaar met hun middagschaduw, klein fruit, vaste planten. Voorbeeld door ons getekend. [Een volledig masterplan, in pdf](/site/terranova-exemple-plan-directeur-a3.pdf)"
+        phone: "Op een telefoon kun je je terrein bekijken, met zijn helling en de regen die afstroomt. **Om te tekenen is een computer of tablet handiger**: bewaar het terrein met je e-mailadres, je vindt het daar terug. **Reken op een avond** om het bestaande en je eerste ideeën in te tekenen. **Je hoeft geen planten te kennen**: Terranova stelt soorten voor die bij jou de winter doorkomen."
+      section:
+        title: "Een tuin in Tourinnes, van jaar 1 tot jaar 30"
+        legend: "Leeftijd van de tuin"
+        alt: "De tuin van Tourinnes gezien vanaf de zuidmuur, over 62 m: lindes en rozen voor de gebouwen links, dan het pad, twee poelen verbonden door een greppel, een linde, beplante heuvels, en appel- en perenbomen rechts, op schaal"
+        names:
+          - { x: 72, y: 38, from: -18, text: "Lindes" }
+          - { x: 193, y: 38, from: -28, text: "Rozen" }
+          - { x: 250, y: 56, from: -27, text: "Pad" }
+          - { x: 284, y: 38, from: -20, text: "Hazelaars" }
+          - { x: 398, y: 38, from: -18, text: "Poel" }
+          - { x: 439, y: 38, from: -32, text: "Linde" }
+          - { x: 476, y: 56, from: -36, text: "Jij (1,75 m)" }
+          - { x: 552, y: 38, from: -30, text: "Appels en peren" }
+        body: "Dit is de openbare tuin van Tourinnes-la-Grosse, in Waals-Brabant, geplant in december 2025, met ongeveer 400 planten, heuveltjes en twee poelen. Het lichte pad vertrekt bij de ingang, loopt langs de gebouwen, steekt de greppel over en klimt naar de noordelijke poel. De linde op het gazon meet 2,6 m in de winter van de aanplant, ongeveer 9 m na 15 jaar en 15 m na 30 jaar. Ze staat een twaalftal meter van de appelaars: over dertig jaar reikt haar schaduw op het einde van de dag tot bij hen."
+      compare:
+        title: "Tourinnes-la-Grosse, op de plantdag en rond 2040"
+        body: "In december 2025 plantten bewoners hier de eerste bomen. Het beeld rechts is door AI gemaakt op basis van deze foto en van de lijst van de geplante soorten. Het is een illustratie."
+        body_2: "Je kunt hetzelfde doen met je eigen foto's, in de betalende formules. Om een schaduw of een afstand te meten gebruik je beter het plan en de 3D-weergave: die zijn berekend."
+        before: "2025, foto"
+        after: "2040, AI-beeld"
+        button: "Bekijk mijn terrein"
+        slider: "Schuif tussen de foto van 2025 en de illustratie"
+        before_alt: "Luchtbeeld van een ommuurde tuin in aanleg: omgewoelde aarde, gekleurde piketten, een uitgegraven poel en vrijwilligers die planten"
+        after_alt: "Dezelfde tuin, gesimuleerd na zo'n 15 jaar: een linde midden op het gras, een begroeide poel, fruitbomen en struiken langs de muren"
+      calendar:
+        title: "Wat deze tuin geeft, en wanneer"
+        body: "Bessenstruiken zijn na drie jaar volgroeid, de appelaar na twaalf. Terranova houdt die kalender bij voor elke plant die je zet. Je ziet welke maanden leeg blijven, en welke boom schaduw geeft aan welke struik."
+        plant: "Plant"
+        height: "Volwassen hoogte"
+        adult: "Volgroeid na"
+        years:
+          one: "%{count} jaar"
+          other: "%{count} jaar"
+        harvest: "oogst in %{months}"
+        phone_adult: "volgroeid na %{years}"
+        caption: "Enkele planten van Tourinnes, met hun nummer op het plan. Indicatieve waarden uit de catalogus van Semisto. [Hoeveel plaats voor een fruitboom](page:guides/fruit-tree-spacing)"
+        plan_caption: "Het plan van Tourinnes, met volgroeide kronen. 203 genummerde punten, sommige voor meerdere planten: ongeveer 400 planten in de grond, van 93 soorten."
+        plan_alt: "Plan van de tuin van bovenaf: gebouwen, twee poelen verbonden door een greppel, en de genummerde kronen van bomen en struiken"
+        plants:
+          "145": "Aardpeer"
+          "203": "Eeuwige prei"
+          "113": "Daslook"
+          "159": "Rabarber"
+          "66": "Rode bes"
+          "81": "Honingbes"
+          "74": "Jostabes"
+          "21": "Vijg 'Brown Turkey'"
+          "41": "Hazelaar 'Géant de Halle'"
+          "103": "Appelaar"
+          "104": "Perelaar"
+      water:
+        title: "Waar het water heen gaat als het regent"
+        body: "Een poel verplaats je niet meer als de bomen er eenmaal rond staan: daar begin je dus mee. Terranova leest het reliëf en toont waar de regen afstroomt, waar hij blijft staan en welke oppervlakte je poel voedt. Tik op een punt van de helling: je krijgt de exacte hoogtelijn die erdoor loopt, voor een haag of een wadi, die ondiepe greppel die de regen vasthoudt tot hij in de bodem zakt."
+        body_2: "Daarna ga je buiten kijken of het klopt. Op deze werf in Bioul, uitgevoerd vóór Terranova, zijn de hoogtelijnen uitgezet met een A-waterpas voor de graafmachine kwam. [Waar je een wadi graaft](page:guides/swale-on-contour) · [Een poel graven](page:guides/garden-pond)"
+        ask: "En bij jou, waar gaat het water heen?"
+        level: "December 2024. De hoogtelijnen worden uitgezet met de A-waterpas."
+        level_alt: "Twee mannen op een hellende weide: een van hen houdt een grote houten A-waterpas vast, er liggen piketten in het gras"
+        swales: "Februari 2025. De wadi's en de poelen zijn uitgegraven."
+        swales_alt: "Luchtbeeld van trapsgewijze poelen en gebogen greppels, pas gegraven in een hellend terrein"
+        pond: "Oktober 2025. Het water staat erin, de oevers zijn beplant."
+        pond_alt: "Een volle poel met planten errond, in een tuin in de herfst"
+        credit: "Privétuin van 850 m², Bioul. Ontwerp en werf: Semisto."
+      farm:
+        title: "Dezelfde software op een akker van zeven hectare"
+        body: "Een voorbeeld dat wij tekenden op 7,2 ha in de Oise, in jaar 15: zeven rijen notelaars, peerlijsterbessen en zoete kersen, met 24 m weide ertussen. De bodem blijft bedekt, de schapen hebben schaduw, een omheining en een schuilhok."
+        alt: "3D-weergave van een weide: rijen bomen van een vijftiental jaar, een kudde schapen die ertussen graast, een houten schuilhok en een omheining"
+        scale_title: "Op dezelfde schaal"
+        scale_body: "De tuin van Tourinnes past in een hoek van de weide. Een ingevoerde contour kan tot 10 000 ha beslaan."
+        scale_garden: "Tourinnes, 0,17 ha"
+        scale_farm: "Les 4 Sources, 14,3 ha"
+        link: "[Bomenrijen, hagen en steun: de pagina voor boerderijen](page:farms) · [Agroforestry, definitie en voorbeelden](page:guides/agroforestry)"
+      who:
+        title: "Wie Terranova ontwerpt"
+        body: "Semisto tekent en plant sinds 2021 voedselbossen in België. Terranova is in 2026 uit die werven ontstaan. Onze ontwerpers volgen er vandaag meer dan vijfentwintig plekken in op, waarvan er veel nog in studie zijn. Stoort hen iets, dan verbeteren ze het in de software."
+        body_2: "Michael Hulet, de oprichter van Semisto, ontwikkelt software sinds 2004. Éric Luyckx ontwerpt en onderwijst permacultuur sinds bijna twintig jaar. [Het hele team en de methode](page:about)"
+        alt: "Vrijwilligers planten op hun knieën vaste planten in een gemulchte bodem"
+        photo: "Aanplant aan de Muziekkapel Koningin Elisabeth, in Waterloo, in 2025."
+        site_alt: "De werf van bovenaf: de uitgegraven plantvakken, de greppel, de poel en bewoners aan het werk"
+        site_photo: "De werf in Tourinnes, in december 2025."
+        facts:
+          - figure: "8"
+            label: "projecten op onze site, waarvan 7 afgerond"
+          - figure: "195"
+            label: "eetbare soorten geplant in die tuinen"
+          - figure: "108"
+            label: "mensen opgeleid in 2025, in 39 dagen op het terrein"
+      limits:
+        title: "Wat Terranova niet doet"
+        photo: "Bioul: tijdens het grondwerk wordt de oever met de waterpas nagemeten."
+        photo_alt: "Een man met handschoenen houdt een grote gele waterpas aan de rand van een uitgraving, een vrouw effent de aarde achter hem"
+        items:
+          - title: "Het vervangt geen bezoek."
+            body: "Het reliëf is een model. Leg een waterpas voor je graaft; graaf een putje en bekijk je grond voor je plant."
+          - title: "Het reliëf is niet overal even fijn."
+            body: "Eén punt per meter in Wallonië en Frankrijk. Elders in Europa één punt per 30 m: genoeg om een helling te lezen, te grof om er een wadi op te plaatsen. Vlaanderen, Brussel en Luxemburg publiceren een fijner reliëf; dat hebben we nog niet ingebouwd."
+          - title: "Het verzint geen opbrengst."
+            body: "De financiële tabel rekent over 20 jaar met jouw cijfers, en vraagt je waar ze vandaan komen."
+      prices:
+        title: "Het eerste terrein is gratis, zonder tijdslimiet"
+        body: "Eén kaart, het reliëf in 3D, de regen, het palet, het plan om af te drukken, de plantenlijst, en zoveel gasten als je wilt. Stopt een betalende formule, dan wordt er niets gewist."
+        free: "Gratis"
+        free_what: "1 terrein, voor altijd"
+        yearly: "Home"
+        yearly_what: "%{yearly_maps} terreinen, het toekomstige klimaat en de lezing van je bodem, zonder verlenging. %{member} voor leden van Semisto"
+        yearly_unit: "voor een jaar"
+        atelier: "Pro"
+        atelier_what: "%{atelier_maps} terreinen, offertes en opleveringen voor je klanten"
+        bureau: "Team"
+        bureau_what: "%{bureau_maps} terreinen, het hele team op dezelfde kaarten"
+        monthly: "per maand"
+        link: "[Vergelijk de formules regel per regel](page:pricing)"
+      faq:
+        title: "Vragen die we krijgen"
+        items:
+          - open: true
+            q: "Moet je iets van planten kennen?"
+            a: "Nee. Terranova stelt soorten voor die de winters op jouw terrein verdragen en wijst je op de gewone fouten: te dicht geplant, een boom zonder bestuiver, een invasieve plant. Elk paneel heeft zijn eigen gids."
+          - open: true
+            q: "Mijn terrein is klein. Is het de moeite?"
+            a: "Ja. De tuin van Bioul, hoger op deze pagina, meet 850 m². En op een klein terrein staat een verkeerd geplaatste boom zijn hele leven in de weg. [Het plan van je terrein maken](page:guides/permaculture-plan)"
+          - q: "Wat is een voedselbos?"
+            a: "Een eetbare tuin die geplant is als een bosrand: grote bomen, fruitbomen, struiken, klimplanten en lage planten die het licht delen. Hij vraagt veel denkwerk in het begin, want de bomen blijven er tientallen jaren staan. Voor die stap bestaat Terranova. [Lagen, afstanden en methode](page:guides/forest-garden)"
+          - q: "Wat is het verschil met andere software?"
+            a: "Sommige doen één ding beter dan wij: akkerbouw, combinaties van planten, cartografie. [Zes programma's vergeleken](page:guides/agroforestry-software), met hun prijzen."
+          - q: "Wat gebeurt er met het adres dat ik typ?"
+            a: "Het dient om de kaart te centreren. De proef en het adres worden na 48 uur gewist, tenzij je een account maakt om ze te bewaren. Niets is openbaar zolang je je kaart niet zelf publiceert. [Privacy](page:privacy)"
+          - q: "En als Semisto met Terranova stopt?"
+            a: "De code is vrij: een andere vereniging kan de dienst draaien. Je kunt je kaart ook op elk moment meenemen in een map die zonder verbinding opengaat, met je foto's, je documenten en je gegevens."
+          - q: "Terranova is « in bèta ». Wat betekent dat?"
+            a: "Het staat open voor iedereen en wordt al op onze werven gebruikt, maar het verandert elke week. Op elk scherm staat een knop om iets te melden; we schrijven je zodra het opgelost is."
+          - q: "Kun je met een AI werken?"
+            a: "Als je wilt. Je kunt je assistent (Claude, ChatGPT, Le Chat) met je kaart verbinden. Hij leest je terrein en stelt ontwerpen voor; jij aanvaardt of weigert ze een voor een. Zonder AI werkt Terranova net zo goed. [Hoe het werkt](/help/connecter-son-ia)"
+      final:
+        picture: "naninne-planting"
+        photo: "Naninne: een plantdag met vrijwilligers."
+        photo_alt: "Vrijwilligers planten jonge bomen in een gemulcht terrein"
+        title: "Begin met naar je terrein te kijken"
+        body: "Je ziet je perceel, zijn helling en wat je regio erover publiceert: oude foto's, bodemkaart, overstromingsgebieden."
+    features:
+      seo:
+        title: "Software voor permacultuur en agroforestry: de functies"
+        description: "Alles wat Terranova doet voor een voedselbos of een agroforestryproject: het terrein lezen, het water plaatsen, tekenen, berekenen, planten en opvolgen."
+      head:
+        title: "Software voor permacultuur en agroforestry, van opmeting tot opvolging"
+        lead: "Terranova brengt de kaart, het plan, de plantenlijst en het notitieboek van een voedselbos, een boomgaard of een haag samen. Je leest het terrein, je plaatst het water, dan de paden, de hagen en de bomen. Je drukt het plan af, je plant, je noteert wat er gebeurt. Hier zie je het scherm bij elke stap, en wat er in de gratis formule zit."
+        caption: "De editor, met een tuin van 995 m² in jaar 15: de cirkels zijn de kronen, in grijspaars hun middagschaduw op 21 juni. Voorbeeld door ons getekend, foto van het IGN. [Het masterplan ervan, in pdf](/site/terranova-exemple-plan-directeur-a3.pdf)"
+        alt: "Scherm van Terranova: de luchtfoto van een tuin met een poel, een appelaar, een pruimelaar, een kwee en klein fruit, de tijdlijn op jaar 15 en de legende van de lagen"
+      read:
+        title: "Het terrein lezen voor je tekent"
+        body: "Typ een adres: de contour komt uit het kadaster, of uit een KML- of GeoJSON-bestand, de formaten van cartografische software. Terranova verzamelt wat je regio over die plek publiceert, en berekent de rest."
+        sun_caption: "De baan van de zon boven de heuvels, bij de zonnewendes en de equinox. Hier in Yvoir."
+        sun_alt: "Paneel Zon: de baan van de zon bij de zonnewendes en de equinox, boven de lijn van de heuvels"
+        items:
+          - title: "De zon, uur per uur"
+            body: "In december kan een heuvel je drie uur zon per dag kosten. Kijk naar die maand voor je een serre zet."
+          - title: "Het klimaat van hier, en dat van 2050"
+            body: "Winterhardheidszone, laatste vorst, regen, en wat de modellen aankondigen. Het toekomstige klimaat zit in de betalende formules."
+          - title: "De kaarten van je regio"
+            body: "Hellingen, bodems, afstroming, beschermde gebieden. Eén klik leest het gegeven op die plek."
+          - title: "Hetzelfde terrein vroeger"
+            body: "In Wallonië gaan de luchtfoto's terug tot 1971. Je vindt er verdwenen hagen, boomgaarden en poelen op terug, die je ter plaatse kunt gaan zoeken."
+      water:
+        title: "Water, wadi's en hagen plaatsen"
+        body: "Het reliëf wordt gedownload voor je terrein en zijn omgeving. Je ziet de afstroomassen, de kuilen en het stroomgebied van elke poel."
+        points:
+          - title: "Exacte hoogtelijn"
+            body: "Tik op een punt: de wadi (een ondiepe greppel die de regen laat insijpelen), de haag of het pad komt op de hoogtelijn die erdoor loopt. De gladgetrokken lijn, makkelijker uit te zetten, wijkt hoogstens een vijftal cm af van het reliëfmodel."
+          - title: "Sleutelpunten en keyline"
+            body: "Het sleutelpunt is de plek waar de bodem van een valleitje minder steil wordt. Terranova zoekt het, trekt de hoogtelijn die erdoor loopt (de keyline) en haar parallellen, op de afstand die jij kiest."
+          - title: "Regen, met en zonder werken"
+            body: "Vergelijk dezelfde bui voor en na je poelen en wadi's: wat afstroomt, wat blijft, waar het overloopt. [Probeer het op de tuin van Tourinnes](/p/jardin-foret-de-la-mmc-beauvecha-bxv1q3dl06p2bt/3d)"
+          - title: "Wind, kou en schaduw"
+            body: "Windrozen per seizoen, koude lucht die 's nachts naar beneden zakt, schaduw van de bomen op de datum die je kiest."
+        caption: "Een weide van 8,8 ha in Côte-d'Or: de hoogtelijn op 416 m, in witte stippen, en haar vier parallellen, telkens 26 m verder. 1,71 km lijnen in één klik. Voorbeeld door ons getekend, reliëf en foto van het IGN."
+        alt: "Scherm van Terranova: luchtfoto van een weide, vijf evenwijdige lijnen die de helling volgen, en het paneel met de afstand en het aantal lijnen"
+        link: "[Wadi: waar je hem graaft, en hoe groot](page:guides/swale-on-contour)"
+      grow:
+        title: "De tuin dertig jaar lang zien groeien"
+        body: "Verschuif de cursor: dit zijn de planten van de tuin in Tourinnes, op de maat die ze dat jaar zouden hebben. De grote boom achteraan stond er al voor het project."
+        slider: "Jaren na de aanplant"
+        year: "Jaar"
+        alt: "De tuin van Tourinnes in reliëf, met zijn bomen en struiken na vijftien jaar"
+        caption: "3D-weergave berekend door Terranova. Zoals in de doorsnede op de startpagina hebben we de linden, de kastanjelaar en de andere grote bomen vertraagd, omdat ze in onze catalogus te snel groeien. [Open deze tuin](/p/jardin-foret-de-la-mmc-beauvecha-bxv1q3dl06p2bt/3d)"
+      plant:
+        title: "Elke plant terugvinden, op het plan en in de tuin"
+        body: "Elke plant heeft haar nummer op het plan, in de bestellijst en op je telefoon, in de tuin."
+        caption: "Het plan van Tourinnes, met volgroeide kronen."
+        points:
+          - title: "Planten die het bij jou uithouden"
+            body: "De catalogus sorteert de soorten volgens winterhardheid, bodem en ligging. Elke waarde draagt haar bron, of de vermelding « na te kijken »."
+          - title: "Een nagelezen plan"
+            body: "Terranova wijst je op te dichte aanplant, fruitbomen zonder bestuiver, invasieve soorten en lege lagen."
+          - title: "Plan op schaal"
+            body: "Pdf in A4 of A3, van 1:20 tot 1:2 500, met schaalbalk, noordpijl en genummerde lijst. Gratis."
+          - title: "Op je telefoon, in de tuin"
+            body: "De site opent op je telefoon en toont waar je op het plan staat. Een app voor iPhone en Android is in test."
+      follow:
+        title: "Opvolgen wat de tuin wordt"
+        body: "Foto's vanaf dezelfde plek, gewogen oogsten, dode of vervangen planten, vorst en overstromingen die je zag. Wie de tuin over tien jaar overneemt, weet wat er geplant is, en wanneer."
+        caption: "Het oogstboekje van een boomgaard: 256 kg gewogen in 2026."
+        alt: "Paneel Oogsten: seizoen 2026, negen geoogste bomen, 256 kg gewogen, en de lijst van de perelaars met hun toestand"
+      ai:
+        title: "Je AI, als je wilt"
+        body: "Je kunt Claude, ChatGPT of Le Chat met je kaart verbinden, via het open protocol MCP. De assistent leest je reliëf, je bodem en je projectfiche met de methode van Semisto, en zet er dan ontwerpen klaar, elk met zijn reden. Niets komt in je plan zonder jouw akkoord."
+        body_2: "Lezen is gratis; de ontwerpen zitten in de betalende formules, na 14 dagen proef. Je inhoud dient niet om een AI te trainen. [Je assistent verbinden](/help/connecter-son-ia)"
+      regions:
+        title: "Wat Terranova over je regio weet"
+        body: "Hoe fijn het reliëf is, bepaalt wat je op het scherm kunt beslissen en wat je buiten moet meten. Waar Terranova nog met het Europese model op 30 m werkt, bestaat soms een fijner reliëf: Vlaanderen, Brussel en Luxemburg publiceren het hunne, en dat moeten we nog inbouwen."
+        head: ["Regio", "Reliëf", "Percelen", "Om een wadi te plaatsen"]
+        rows:
+          - ["Wallonië", "1 m, met laser gemeten (LiDAR) in 2021-2022", "Kadaster", "Ja, daarna waterpas ter plaatse"]
+          - ["Frankrijk", "1 m, RGE ALTI (IGN)", "Kadaster", "Ja, daarna waterpas ter plaatse"]
+          - ["Vlaanderen, Brussel", "30 m, Copernicus", "Kadaster", "Nee: ter plaatse opmeten"]
+          - ["Luxemburg", "30 m, Copernicus", "Kadaster", "Nee: ter plaatse opmeten"]
+          - ["Rest van Europa", "30 m, Copernicus", "Contour getekend of ingevoerd", "Nee: ter plaatse opmeten"]
+      formats:
+        title: "Bestandsformaten"
+        items:
+          - title: "Contour van het terrein"
+            body: "Kadaster, KML, GeoJSON of met de hand getekend. Tot 10 000 ha."
+          - title: "Documenten"
+            body: "Alle formaten, tot 600 MB per bestand: DWG-plannen, bodemverslagen, offertes. Ze worden bij de kaart bewaard; een pdf-plan of een afbeelding kan ook onder je tekening liggen."
+          - title: "Uitvoer van het plan"
+            body: "Pdf op schaal, GeoJSON voor QGIS, plantenlijst in CSV."
+          - title: "Alles meenemen"
+            body: "Een map die zonder verbinding opengaat, met de kaart, de foto's en de documenten."
+          - title: "Nog niet"
+            body: "DXF in- en uitvoeren, en de afstand tussen de rijen berekenen: jij geeft de afstand, Terranova trekt de lijnen."
+      faq:
+        title: "Voor je begint"
+        items:
+          - q: "Wat is gratis?"
+            a: "Eén terrein, zonder tijdslimiet: het reliëf in 3D, de regen, de zon, het tekenen, het palet, de plantenlijst, het pdf-plan op schaal, de gasten en je AI die meeleest. Ook de bodemkaart van je regio kun je raadplegen. Het toekomstige klimaat, de lezing van je bodem (wat je er het best plant) en de ontwerpen van je AI vragen een betalende formule. [Bekijk de prijzen](page:pricing)"
+          - q: "Hoe lang duurt een eerste plan?"
+            a: "Het terrein verschijnt in minder dan een minuut. Voor de contour, het bestaande en de eerste ideeën reken je op een avond. De rest vraagt de tijd om te observeren: een seizoen, als het kan."
+          - q: "Moet je iets installeren?"
+            a: "Nee. Terranova opent in de browser van je computer, je tablet of je telefoon."
+          - q: "Kun je met meerdere mensen werken?"
+            a: "Ja, live op dezelfde kaart. Wie je uitnodigt om mee te tekenen betaalt niets, zonder limiet, in alle formules."
+          - q: "Wat is het verschil met RegenWorks, Permapeople of QGIS?"
+            a: "RegenWorks richt zich op bomenrijen in de akkerbouw, Permapeople op combinaties van planten, QGIS op cartografie in het algemeen. Terranova vertrekt van het reliëf en het water, en volgt de tuin tot 30 jaar ver. [De vergelijking, met de gevallen waarin een ander beter past](page:guides/agroforestry-software)"
+          - q: "En voor een moestuin of eenjarige teelten?"
+            a: "Je kunt je bedden tekenen, maar Terranova beheert geen zaaisels of teeltwissels. Het houdt zich bezig met wat blijft: het water, de bomen, de hagen en de vaste planten."
+      final:
+        picture: "domaine-flags"
+        photo: "Le Domaine, in Brussel, 2026. Eén vlaggetje per plant, volgens het plan."
+        photo_alt: "Oranje vlaggetjes in de omgewoelde aarde, rond jonge planten met een etiket"
+        title: "Kijk wat het bij jou geeft"
+        body: "Het reliëf en de kaarten van je regio openen op jouw adres."
+    farms:
+      seo:
+        title: "Agroforestrysoftware voor boerderijen: bomen, hagen, water"
+        description: "Teken uw bomenrijen en hagen op het reliëf van de boerderij: afstand tussen de rijen, verloren oppervlakte, planten, wind, budget over 20 jaar en Waalse steun."
+      head:
+        title: "Agroforestry: bomen op de boerderij die uw werkgangen niet hinderen"
+        jump:
+          label: "Op deze pagina"
+          lines: "Bomenrijen"
+          meadow: "Hagen en weide"
+          money: "Kosten en steun"
+        lead: "Voor bomenrijen, hagen, een weide die beschutting nodig heeft of een poel. U tekent op het reliëf en de foto van uw perceel; Terranova telt de meters en de planten, en toont de schaduw en de maat van de bomen na 5, 15 en 30 jaar."
+        limit: "Onze eigen landbouwprojecten zijn hagen en groenteteelt, nog geen akkerbouw op grote schaal. Daarvoor steunen we op gepubliceerde metingen en werven, verderop vermeld. Is het onderwerp nieuw voor u? [Agroforestry, haar vormen en wat studies meten](page:guides/agroforestry)"
+        caption: "Een akker van 7,2 ha in de Oise: 210 bomen op zeven rijen, met 24 m akker ertussen. Voorbeeld door ons getekend in Terranova, zonder band met het bedrijf. De groei volgt hybride notelaars die het CNPF gemeten heeft; een gewone notelaar zou trager gaan. Reliëf en foto: IGN."
+        alt: "3D-weergave van een akker tussen twee wegen, met zeven bomenrijen en hun schaduw, %{count} jaar na de aanplant"
+        years: "Leeftijd van de bomen"
+        year:
+          one: "%{count} jaar"
+          other: "%{count} jaar"
+      field:
+        alt: "Plan op schaal van een akker van 7,2 hectare: zeven bomenrijen evenwijdig met de lange zijden, 24 m akker ertussen en een kopakker van 24 m aan elk uiteinde"
+        caption: "De akker in de Oise, op schaal: een spuitboom van 24 m, boomstroken van 2 m, een boom om de 10 m. De cirkels zijn de kronen van een notelaar van 15 jaar."
+        length: "346 m"
+        width: "206 m"
+        crop: "24 m akker"
+        strip: "2 m bomen"
+        headland: "kopakker van 24 m"
+      lines:
+        title: "We vertrekken van de breedte van uw spuitboom"
+        body: "Een spuitboom van 24 m, een grasstrook van 2 m aan de voet van de bomen: er komt om de 26 m een rij. Op deze akker van 206 m breed passen er zeven, in de werkrichting, met ook langs de randen 24 m vrij."
+        facts:
+          - figure: "210"
+            label: "bomen, een om de 10 m, dat is 29 per hectare. De Waalse steun aanvaardt 8 tot 15 m. De Franse steun van 2024 vroeg er 30: met een boom om de 9 m haalt u dat"
+          - figure: "5,8 %"
+            label: "van de oppervlakte gaat uit de teelt: 42 are op 7,2 ha"
+          - figure: "24 m"
+            label: "kopakker aan elk uiteinde, minstens; 30 m als u ruim wilt draaien"
+        body_2: "U geeft de afstand, Terranova trekt de rijen, plaatst de bomen en maakt de lijst voor de kwekerij. Het kent uw machines niet: de breedte komt van u. De verloren oppervlakte berekent u nog zelf: lengte van de rijen × breedte van de strook."
+        real:
+          title: "In Itter heeft een bedrijf van 307 ha het gedaan"
+          body: "De spuitboom meet er 27 m, de rijen liggen om de 29 m. In de winter van 2011-2012 plantte het bedrijf 302 bomen in drie akkers: hybride notelaars, gewone notelaars en elsbessen, een om de 8 m."
+          body_2: "Niet alles sloeg aan. Er moesten 62 notelaars vervangen worden, 55 % van de notelaars, waarschijnlijk door de vorst van februari 2012. Houd dus een budget voor vervanging achter de hand. Wij hebben niet aan dit project meegewerkt; het staat beschreven in een [rapport van de SPW uit 2014](https://agriculture.wallonie.be/files/20182/21906/Agroforesterie.pdf)."
+        screen_caption: "Dezelfde akker in de editor, met de plantenlijst: 90 notelaars, 60 zoete kersen, 60 peerlijsterbessen. Ze is uit te voeren in CSV. Op het scherm staat « noyer commun » (gewone notelaar), omdat het scherm hier in het Frans is en de hybride notelaar nog in onze catalogus ontbreekt; voor de maten hebben we de hybride genomen."
+        screen_alt: "Scherm van Terranova: luchtfoto van een akker, zeven bomenrijen, en het paneel met de plantenlijst: 210 planten van 3 soorten"
+        section: "Dezelfde strook, jaren later"
+        year: "Na %{count} jaar"
+        size: "%{height} m hoog, kroon van %{spread} m"
+        section_alt: "Doorsnede op schaal: twee notelaars van %{count} jaar aan weerszijden van 24 m tarwe"
+        caption: "Hoogtes volgens de metingen van het [CNPF](https://hautsdefrance-normandie.cnpf.fr/sites/socle/files/cnpf-old/433458_brochure_noyers_1_1.pdf) voor hybride notelaars op landbouwgrond: 6 m na 12 jaar, 12 m na 20 jaar, 22 m na 40 jaar. De breedte is onze schatting. Dit tempo geldt voor hybride notelaars: een gewone notelaar, een peerlijsterbes of een droge bodem gaan trager. Met een boom om de 10 m raken de kronen elkaar na zo'n 25 jaar: vaak houdt men dan één boom op twee."
+        guide: "[Bereken de afstand voor uw spuitboom](page:guides/tree-row-spacing)"
+        limit: "En de tarwe? Volgens de Franse vereniging voor agroforestry verliest ze opbrengst tot op één keer de hoogte van de boom, en wint ze daarna een beetje, tot op vier keer die hoogte. De hinder wordt voelbaar na zo'n 25 jaar: men dunt uit, of men zaait de donkerste strook in met gras. Terranova toont de schaduw op elke datum. De opbrengst moet u bij u meten."
+      why:
+        title: "Wind, water en schaduw voor de eerste plant"
+        items:
+          - picture: "ui-wind"
+            title: "Waar de wind vandaan komt"
+            body: "Een haag geeft beschutting over ongeveer tien keer haar hoogte. Na vijf jaar is ze 3 tot 4 m hoog: wat op 60 m staat, is dan nog niet beschut. De windroos bestaat voor elk seizoen, en voor de koude oostenwind in de lente."
+            alt: "Windroos: over het hele jaar komt de wind vooral uit het west-zuidwesten, met gemiddeld 16 km/u"
+          - picture: "ui-catchment"
+            title: "Waar het water vandaan komt"
+            body: "Voor elke poel of wadi: de oppervlakte die erin uitloopt en de plek waar hij zal overlopen. Hier komt 2,83 ha toe in een poel van 150 m³: 5 mm regen die afstroomt vult hem in de winter. Hij heeft een overloop nodig, of een plaats hogerop."
+            alt: "Kaart met een poel en, in het blauw, de 2,83 hectare die erheen afstroomt, met het paneel Stroomgebied"
+          - picture: "ui-shade"
+            title: "Waar de schaduw valt"
+            body: "Een notelaar van 9 m, na 15 jaar, werpt 's middags 4 m schaduw in juni, 11 m in maart en bijna 30 m in december. Terranova tekent ze uur per uur, bij de zonnewendes en de equinox, met de bomen op de leeftijd die u kiest."
+            alt: "3D-weergave van de akker met zijn zeven rijen bomen van vijftien jaar, en het paneel Zon op de zomerzonnewende, om 14 uur"
+        frost: "De nachtweergave toont ook waar de koude lucht naar beneden zakt en blijft hangen, zodat u op de juiste plek een opening in de haag laat."
+      meadow:
+        title: "Op een weide volgt de haag de hoogtelijn"
+        body: "Deze weide van 8,8 ha, in Côte-d'Or, daalt 38 m van boven naar beneden. Tik op een punt van de helling: Terranova trekt de hoogtelijn die erdoor loopt, en dan parallellen op de afstand die u kiest. Tussen twee hagen houdt de kudde 50 m gras over, met schaduw en minder wind."
+        fence: "Reken de afsluiting mee. Volgens de Franse richtprijzen kost het plaatsen 1,50 € per meter voor een schrikdraad en 4,50 € voor prikkeldraad, aan één kant. Voor 300 m met een afsluiting aan beide kanten is dat 900 tot 2 700 € plaatsing, plus het materiaal en de doorgangen."
+        body_2: "Elke haag heeft haar fiche: lengte, rijen, afstand tussen de planten, gewenste hoogte. Het aantal planten volgt als u een van die waarden wijzigt."
+        caption: "Haag van 436 m, twee rijen, een plant om de 70 cm: 1 248 planten. Op het scherm is ze 15 jaar oud."
+        alt: "3D-weergave van een hellende weide met drie hagen die de hoogtelijnen volgen, en de fiche van een haag: lengte 436 m, 2 rijen, 1 248 planten"
+      case:
+        title: "De boerderij van Hulplanche, in La Bruyère"
+        body: "Dit groentebedrijf wilde hagen die de teelt helpen en weinig onderhoud vragen. Christophe Wautier, landschapsarchitect, en Michael Hulet leverden de studie in 2026."
+        body_2: "Elke haag heeft een reden op papier: uitdrogende wind afremmen, late vorst ombuigen, koude lucht laten ontsnappen naar de bodem van het valleitje. Pas daarna is de toegang tot de bedden getekend."
+        delivered: "Geleverd aan de boerderij"
+        items:
+          - "een beplantingsplan per haag, rij per rij"
+          - "een palet van 41 soorten"
+          - "de technische werkwijze, dan het beheer- en bemestingsplan"
+          - "het dossier voor de premieaanvraag"
+        sheet: "Een bladzijde uit het dossier: haag 34 + 54, 88 m lang, 5 rijen. Links het verblijf, rechts de groenteteelt."
+        sheet_alt: "Beplantingsplan: twee rollen doek van 2 m, de rijen vaste planten, fruitbomen, inheemse struiken en smeerwortel met hun afstanden"
+        link: "[Lees over het project op semisto.org](https://www.semisto.org/nl/realisaties/boerderij-hulplanche)"
+      money:
+        title: "Wat 300 m haag kost, en wat de steun opbrengt"
+        body: "In Wallonië hangt de plantsubsidie af van het aantal rijen. Ze stijgt met de helft als een gespecialiseerde onderneming plant. Ze gaat nooit boven 80 % van de facturen, en dat verandert alles als u zelf plant."
+        head: ["Gemengde haag van 300 m", "Richtprijs, excl. btw", "Steun als u plant", "Steun als een onderneming plant"]
+        rows:
+          - ["1 rij", "4 190 €", "tot 1 500 €", "tot 2 250 €"]
+          - ["2 rijen", "5 570 €", "tot 2 100 €", "tot 3 150 €"]
+          - ["3 rijen en meer", "te berekenen", "tot 2 700 €", "tot 4 050 €"]
+          - ["Extra, als er vee loopt: afsluiting aan beide kanten", "900 tot 2 700 €, enkel plaatsing", "–", "–"]
+        example: "Twee rijen geplant door een onderneming laten ongeveer 2 420 € voor uw rekening. Plant u zelf, dan tellen alleen de facturen voor planten en materiaal: 860 planten aan 2,42 € kosten 2 080 €, en de steun stopt bij 1 660 €. In beide gevallen blijft de haag 30 jaar staan. De ecoregeling « maillage écologique » voegt 0,45 € per jaar en per 10 m haag toe. [Prijs per meter, voorwaarden en termijnen](page:guides/hedge-cost-and-subsidies)"
+        notes: "Subsidie: 5, 7 of 9 € per meter, minstens 100 m, in stukken van minstens 20 m; een bomenrij krijgt 6 € per boom. Bron: [vademecum Plantations van de SPW, november 2024](https://yesweplant.wallonie.be/files/Documents/A4-Vademecum-Plantations-FR-112024-v2.pdf). Kosten: [Franse richtprijzen van het Pacte haie, 2024](https://draaf.nouvelle-aquitaine.agriculture.gouv.fr/IMG/pdf/pactehaie_noticetechnique_bareme_na_2024.pdf), bij gebrek aan gepubliceerde Waalse prijzen; een plaatselijke offerte geeft uitsluitsel. Geraadpleegd op 30 december 2026. [De aanvraag indienen bij de SPW](https://www.wallonie.be/fr/demarches/demander-une-subvention-pour-la-plantation-dune-haie-vive-dun-taillis-lineaire-dun-verger-et)"
+        rows_title: "En voor de 210 bomen van de akker"
+        rows_head: ["210 bomen in een akker", "Uitgave, excl. btw", "Waalse steun"]
+        rows_table:
+          - ["U plant zelf: planten, mulch, bescherming, zitstokken", "2 490 tot 2 740 €", "1 260 €"]
+          - ["Een onderneming plant, bodem voorbereid en plaatsing inbegrepen", "4 930 €", "1 890 €"]
+          - ["Hetzelfde, met vee", "8 140 €", "1 890 €"]
+        rows_note: "Kosten: dezelfde Franse richtprijzen van 2024, 23,45 € per boom in een akker en 38,78 € in een weide. Een geënte fruitboom kost ongeveer 20 € meer. Steun: 6 € per boom, 9 € als een gespecialiseerde onderneming plant, en nooit meer dan 80 % van de facturen. [De details en de bronnen](page:guides/tree-row-spacing). Ligt uw akker in Frankrijk? Met 29 bomen per hectare zou deze akker in 2024 geweigerd zijn door het Pacte en faveur de la haie, dat er minstens 30 vroeg. [Haagbonus en plantsteun in Frankrijk](page:guides/french-hedge-aid)."
+        table_title: "Deze akker over twintig jaar, voor de eerste noot verkocht is"
+        table_body: "De akker ligt in de Oise, maar deze berekening neemt de Waalse steun: 4 930 € aanplant, 1 890 € steun, daarna 270 € per jaar ecoregeling voor 200 bomen. Daartegenover 400 € per jaar maaien en snoeien (tien uur aan 40 €), en 252 € verloren marge op de 42 are die uit de teelt gaan. Die laatste twee bedragen zijn aannames, te vervangen door de uwe."
+        table_body_2: "Na twintig jaar ontbreekt er 10 680 €, 51 € per boom, ongeveer 2,50 € per boom en per jaar, te vinden in de noten, het hout of de beschutting. Daar komt nog bij wat deze rekening weglaat: de tarwe die langs de rijen minder opbrengt, de planten die u vervangt, het uitdunnen. De prijzen en de opbrengsten vult u zelf in, met hun bron."
+        table_caption: "De financiële tabel van de akker, zonder één oogst mee te tellen. Ze is uit te voeren in Excel voor de bank en zit in alle formules, ook de gratis."
+        table_alt: "Scherm Financiële tabel: investering van 4 930 euro, kasstand van min 10 680 euro na 20 jaar, en de curve van 2027 tot 2046"
+      size:
+        title: "De hele boerderij op één kaart"
+        body: "Voer uw percelen in als KML of GeoJSON, of kies ze op het kadaster. In Wallonië en Frankrijk verschijnen de percelen van de GLB-aangifte als kaartlaag. Een kaart gaat tot 10 000 ha."
+        items:
+          - title: "Reliëf"
+            body: "Eén punt per meter in Wallonië en Frankrijk. Elders voorlopig één punt per 30 m: goed om een helling te begrijpen, te grof voor een wadi."
+          - title: "Naar uw GIS"
+            body: "Het project gaat eruit als GeoJSON, het uitwisselformaat van cartografische software, leesbaar in QGIS. Een shapefile zet u eerst in QGIS om naar GeoJSON. Er is nog geen uitvoer naar DXF of naar de gps van de tractor: de rijen zet u uit volgens het plan."
+          - title: "Vee"
+            body: "Afsluitingen, drinkbakken, schuilplaatsen en schaduw kunt u tekenen. Het beheer van de groepen en de begrazing hoort er niet bij."
+      start:
+        title: "Drie manieren om te beginnen"
+        rows:
+          - title: "Alleen, gratis"
+            body: "Eén kaart, die de hele boerderij en haar percelen kan beslaan, met het reliëf, de regen, de wind en de schaduw. Genoeg om twee of drie tracés uit te proberen voor u erover praat."
+            price: "0 €"
+          - title: "Home, voor een jaar"
+            body: "Het toekomstige klimaat, de lezing van uw bodemanalyses, de ontwerpen van uw AI en %{yearly_maps} kaarten. Zonder verlenging, op factuur als u dat verkiest."
+            price: "%{yearly}"
+          - title: "Met Semisto"
+            body: "Onze ontwerpers bestuderen de boerderij, tekenen de hagen en bereiden het premiedossier voor. De offerte volgt op een bezoek."
+            price: "Op offerte"
+        link: "[Schrijf naar Semisto](mailto:hello@semisto.org)"
+      faq:
+        title: "Vragen van boeren en boerinnen"
+        items:
+          - q: "Zijn mijn perceelgegevens zichtbaar?"
+            a: "Nee. Een kaart is privé zolang u ze niet deelt. Ze staat in Zwitserland, bij Infomaniak, en u kunt ze op elk moment uitvoeren of verwijderen."
+          - q: "Is het bruikbaar voor akkerbouw op grote schaal?"
+            a: "Om te beslissen waar de hagen, de rijen, de stroken en de poelen komen, ja. Om de concurrentie tussen bomen en tarwe te simuleren, nee."
+          - q: "Hoeveel planten moet ik voorzien?"
+            a: "Elke haag heeft haar lengte, haar rijen en haar plantafstand. De hoeveelheid per soort wordt berekend en gaat eruit als CSV voor de kwekerij."
+          - q: "Kan ik het aan mijn adviseur doorgeven?"
+            a: "Ja, nodig die persoon gratis uit op de kaart. Hij of zij kan op de exacte plek reageren of meetekenen, volgens het recht dat u geeft."
+          - q: "En als ik stop met betalen?"
+            a: "Er wordt niets gewist. Uw kaarten blijven leesbaar en uitvoerbaar, en de oudste blijft aanpasbaar."
+      final:
+        picture: "tractor-prep"
+        photo: "Bodemvoorbereiding op een werf van Semisto."
+        photo_alt: "Een rode tractor en drie mensen die er een werktuig met tanden achter afstellen"
+        title: "Bekijk eerst uw perceel"
+        body: "Typ het adres van de boerderij of de naam van het gehucht. Het reliëf en de kaarten van uw regio gaan meteen open."
+    professionals:
+      seo:
+        title: "Software voor voedselbos- en landschapsontwerpers"
+        description: "Van terreinbezoek tot klantdossier: opmeting, reliëf, plan op schaal, palet, offerte berekend vanuit de kaart en online oplevering. Vanaf %{atelier} per maand."
+      head:
+        title: "Software voor ontwerpers van tuinen en voedselbossen"
+        lead: "Van het eerste bezoek tot het afgeleverde dossier: alles staat op één kaart. Je oppervlaktes en je hagen geven een eerste offerte; je plan geeft daarna de exacte plantenlijst, bijgewerkt bij elke boom die je toevoegt of weghaalt."
+        caption: "Het masterplan van een voorbeeldtuin van 995 m², zoals Terranova het uitvoert: A3, 1:200, kronen op volwassen maat, palet en titelblok. Achtergrondfoto: IGN. [Open de pdf](/site/terranova-exemple-plan-directeur-a3.pdf)"
+        alt: "Masterplan op A3: een perceel in stippellijn, een poel, vier bomen met hun kronen, de lijst van de 25 planten, de schaal en het noorden"
+        team: "Zijn jullie met meer, of wil je erover praten? [Vraag een demonstratie](mailto:%{email}) of bel 0490 46 11 46."
+        limit: "De gratis kaart volstaat om het terrein te lezen, te tekenen en een eenvoudig plan op schaal af te drukken. Offertes en klantdossier komen met Pro. Bekijk eerst onze [voorbeeldbestanden](#examples)."
+      day:
+        title: "Een project, van afspraak tot aanplant"
+        rows:
+          - title: "Voor het bezoek"
+            body: "De klant vult je aanvraagformulier in. Het adres opent de kaart: contour, reliëf, bodems, luchtfoto's, bekende regels en risico's."
+          - title: "Ter plaatse"
+            body: "Foto's, bodemstalen en bestaande bomen zet je vanaf je telefoon op hun plek."
+          - title: "Op kantoor"
+            body: "Je tekent het water, de toegangen, de hagen en de plantvakken, met meerdere varianten. Een schets op een foto van de plek wordt in een of twee minuten een realistisch beeld."
+          - title: "De offerte"
+            body: "Oppervlaktes en lengtes komen uit de tekening. Het aantal planten wordt geschat met een dichtheid, nog voor het plan klaar is. Elke regel toont zijn berekening: « 2 u + 0,02 u × 520 planten ». Je houdt je eigen tarieven en stelt tot drie formules naast elkaar voor."
+          - title: "Het dossier"
+            body: "De klant opent een privélink, zonder account: plan, palet, tuinkalender, documenten, foto's en bodem. Jij kiest wat erin zit, stuk per stuk."
+          - title: "De werf"
+            body: "A3-plan op schaal, genummerde lijst, aantallen per soort. In de tuin vindt de klant zich op het plan terug met zijn telefoon."
+      examples:
+        title: "Open de bestanden en oordeel zelf"
+        body: "Ze komen onbewerkt uit Terranova, in het Frans."
+        rows:
+          - title: "[Beplantingsplan, pdf van 8 bladzijden](/site/terranova-plan-tourinnes-a3.pdf)"
+            body: "Tourinnes-la-Grosse, 1 720 m², op 1:200. 203 genummerde planten, dan hun lijst met Latijnse naam, laag en plantjaar. Het is een werfdocument: de bolletjes dragen een nummer, ze hebben niet de maat van de kronen, en in dichte plantvakken raken ze elkaar."
+          - title: "[Masterplan, pdf van 2 bladzijden](/site/terranova-exemple-plan-directeur-a3.pdf)"
+            body: "Een voorbeeldtuin van 995 m²: het blad dat je bij een klant op tafel legt, met jaar 5 en jaar 30 op de achterkant."
+          - title: "[Dezelfde tuin in GeoJSON](/site/terranova-exemple.geojson)"
+            body: "Contour, poel en 25 planten, in WGS84. Sleep het in QGIS."
+          - title: "[Een gepubliceerde kaart](/p/jardin-foret-de-la-mmc-beauvecha-bxv1q3dl06p2bt)"
+            body: "Tourinnes online, zonder account. [De 3D-weergave](/p/jardin-foret-de-la-mmc-beauvecha-bxv1q3dl06p2bt/3d) heeft regen, schaduw en seizoenen."
+      plan:
+        title: "Bestandsformaten"
+        body: "Het plan druk je af op A4 of A3, van 1:20 tot 1:2 500. Dichte plantvakken krijgen hun eigen detailblad."
+        head: ["Formaat", "Erin", "Eruit", "Opmerking"]
+        rows:
+          - ["Pdf op schaal", "onder de tekening gelegd", "ja", "schaalbalk, noorden, genummerde lijst"]
+          - ["GeoJSON", "contour van het terrein", "het hele project", "WGS84-coördinaten; opent in QGIS"]
+          - ["KML", "contour van het terrein", "nee", "bijvoorbeeld uit Google Earth"]
+          - ["CSV", "palet", "plantenlijst", "voor de kwekerij of het rekenblad"]
+          - ["DXF, DWG", "bij de documenten bewaard", "nog niet", "vanuit QGIS bewaar je een GeoJSON als DXF"]
+          - ["Shapefile, GeoPackage, Lambert", "om te zetten naar GeoJSON WGS84", "nee", "in QGIS: Exporteren › Objecten opslaan als"]
+          - ["Gps-punten, landmetersplan, DTM", "nog niet", "nee", "het reliëf komt uit de openbare gegevens van de regio"]
+        limit: "De lijn op de hoogtelijn volgt het reliëfmodel op 5 cm na. Het model zelf heeft in Wallonië en Frankrijk één punt per meter: ter plaatse blijft een waterpas onmisbaar. [Welke schaal voor welk formaat](page:guides/permaculture-plan) · [De andere software, vergeleken](page:guides/agroforestry-software)"
+        cad_title: "Afwerken in QGIS of AutoCAD"
+        cad:
+          - title: "Uitvoeren"
+            body: "Voer het project uit als GeoJSON en sleep het bestand in QGIS, dat punten, lijnen en vlakken in aparte lagen zet."
+          - title: "Omzetten"
+            body: "Rechtsklik op elke laag, Exporteren, Objecten opslaan als: kies DXF en je stelsel, Belgisch Lambert 2008 of Lambert-93. Het bestand opent in AutoCAD, in meters."
+          - title: "Wat verloren gaat"
+            body: "In DXF worden planten punten zonder naam of kroonbreedte. Houd de CSV-lijst ernaast: ze draagt dezelfde nummers. En de weg gaat maar in één richting."
+        table_photo_alt: "Tuinplannen die kinderen getekend en ingekleurd hebben, op een tafel met hun figuurtjes en stiften"
+        table_photo: "Workshop met de kinderen voor de tuin in Bioul, vóór Terranova. Ze tekenden hun tuin op de afgedrukte luchtfoto. Ook het plan van Terranova kun je afdrukken, om er samen op te tekenen."
+      offer:
+        title: "De offerte rekent met wat je getekend hebt"
+        body: "In dit voorbeeld geven 1 200 m² voedselbos en 88 m haag ongeveer 520 planten, volgens dichtheden die jij instelt. Daaruit volgen de ontwerpuren, de werfuren en de prijs van de planten. Een vlak of een haag van de kaart voeg je met zijn maat aan de offerte toe; je kunt ze ook met de hand invullen. Alle waarden zijn aanpasbaar, van de dichtheid tot het uurtarief."
+        body_2: "Jij ziet de berekening van elke regel. De klant krijgt alleen de prijspagina. Je berekeningen blijven bij jou."
+        client_caption: "De prijspagina van hetzelfde project, aan de kant van de klant (scherm in het Frans)."
+        client_alt: "Prijspagina in drie fasen, planten en verbruiksmateriaal apart, totaal van 18 107 euro inclusief btw"
+        caption: "Het offertescherm, met een voorbeeldproject en de starttarieven van Semisto. Bedragen inclusief btw, regels afgerond op de euro."
+        alt: "Offertescherm: twee oppervlaktes omgezet in 306 en 214 planten, het totaal per fase en de prijs van de planten, 18 107 euro"
+        lines_caption: "Eén fase, regel per regel. Het beplantingsplan telt 2 u, plus 0,02 u voor elk van de 520 planten. Met 1 u projectbeheer komt de fase op 1 170 €; de opslag van 15 % en de btw van 21 % brengen haar op de 1 630 € ereloon die de klant leest."
+        lines_alt: "Tabel van de fase Gedetailleerd ontwerp: plantenpalet 3 u, beplantingsplan 2 u + 0,02 u × 520 planten, dus 12,5 u en 750 euro"
+      deliverable:
+        title: "Het dossier dat je klant bewaart"
+        body: "Een privélink, zonder wachtwoord of account. Je klant vindt er de kaart, het palet en de kalender van zijn tuin, met de documenten die jij aangevinkt hebt. De oogsten en het onderhoud kan hij naar zijn agenda sturen."
+        caption: "Het dossier van een voorbeeldtuin, zoals de klant het opent (scherm in het Frans)."
+        alt: "Webpagina van een klantdossier met vier tabbladen: welkom, kaart, plantenpalet en tuinkalender"
+      editor:
+        caption: "Het scherm waarop je tekent, op jaar 15: kronen op hun maat, schaduw van 21 juni 's middags, lagen in de legende. Foto: IGN."
+        alt: "Editor van Terranova: de luchtfoto van een dorpstuin, zijn contour, een poel, boomkronen en de tijdlijn op 15 jaar"
+      eyes:
+        title: "De klant tonen wat hij koopt"
+        body: "Hij aarzelt bij een cirkel op een plan. Fotografeer zijn terrein, leg je tekening erop: Terranova maakt er een beeld van van dezelfde plek, vijftien jaar later. Tijdens de afspraak beantwoordt de 3D-weergave de rest: het seizoen, de regen, de schaduw op het terras."
+        before: "2025, foto"
+        after: "2040, AI-beeld"
+        before_alt: "Een jong voedselbos in de zomer: kleine bomen aan een steunpaal in vakken met houtsnippers, twee houten banken en een rood hutje achteraan"
+        after_alt: "Dezelfde plek, gesimuleerd na vijftien jaar: appelaars van vijf meter, hazelaars en lage planten rond dezelfde banken"
+        caption: "De Muziekkapel Koningin Elisabeth, in Waterloo, beplant door Semisto in 2025. Het beeld rechts is door AI gemaakt op basis van de foto; meten doe je op het plan. %{atelier_images} beelden per maand in Pro."
+      team:
+        title: "Waarom we het gemaakt hebben"
+        body: "Semisto ontwerpt sinds 2021 voedselbossen voor particulieren, gemeenten en boerderijen. In 2026 schreven we het hulpmiddel dat ons ontbrak, en sindsdien gebruiken we het voor onze eigen klanten. De starttarieven zijn de onze, met hun uren en dichtheden."
+        body_2: "Meer dan vijfentwintig plekken die Semisto tekende en opvolgt, staan er vandaag in. [Wie we zijn](page:about)"
+      prices:
+        title: "Pro als je alleen werkt, Team vanaf twee"
+        body: "Een afgerond project archiveer je, en het telt niet meer mee. Je klant en je onderaannemers nodig je gratis uit, kaart per kaart. In Team hangt de prijs niet af van het aantal collega's. Team dient wanneer jullie met meer de projecten leiden: iedereen ziet alle kaarten, met een gedeeld bord, ieders werklast en de financiën van het team."
+        head: ["", "Pro", "Team"]
+        rows:
+          - ["Per maand, incl. btw", "%{atelier}", "%{bureau}"]
+          - ["Per maand, excl. btw", "%{atelier_net}", "%{bureau_net}"]
+          - ["Per jaar, incl. btw (twee maanden gratis)", "%{atelier_yearly}", "%{bureau_yearly}"]
+          - ["Lopende projecten tegelijk", "%{atelier_maps}", "%{bureau_maps}"]
+          - ["Gearchiveerde projecten", "onbeperkt", "onbeperkt"]
+          - ["Opslag", "%{atelier_storage} GB", "%{bureau_storage} GB"]
+          - ["Realistische beelden per maand", "%{atelier_images}", "%{bureau_images}"]
+          - ["Offertes, oplevering en klantkanaal", "ja", "ja"]
+          - ["Het hele team op dezelfde kaarten", "nee", "ja"]
+        note: "Belgische btw van 21 %. Pro per maand stop je wanneer je wilt; de terugbetaling binnen 14 dagen geldt alleen voor privéaankopen. Terranova is in openbare bèta en verandert elke week. Je gegevens worden elke nacht naar een aparte opslag gekopieerd, en je kunt altijd alles uitvoeren. [Alle details](page:pricing)"
+      faq:
+        title: "Vragen van ontwerpers"
+        items:
+          - q: "Ziet mijn klant mijn berekeningen?"
+            a: "Nee. De offerte is alleen voor wie ze opmaakt. Je klant krijgt een document dat jij samenstelt, en daarna een oplevering waarin alleen staat wat je aangevinkt hebt."
+          - q: "Kan ik mijn eigen prijzen en planten gebruiken?"
+            a: "Ja. Je kopieert de tarieven van Semisto en verandert alles: uurlonen, uren, plantprijzen, voorwaarden. Je kunt ook je palet invoeren en rassen toevoegen."
+          - q: "Van wie zijn de plannen?"
+            a: "Van jou en je klant, volgens jullie contract. Semisto doet er niets mee: geen publicatie zonder jouw akkoord, geen training van AI."
+          - q: "Wat gebeurt er als ik mijn abonnement stopzet?"
+            a: "Je kaarten blijven leesbaar en uitvoerbaar, de oudste blijft aanpasbaar. Er wordt niets gewist."
+          - q: "Kunnen we een demonstratie krijgen?"
+            a: "Ja, het liefst op een van je eigen projecten. Schrijf naar [%{email}](mailto:%{email}) met een gemeente en twee momenten."
+      final:
+        picture: "court-tree"
+        photo: "Court-Saint-Étienne, 2024: een oude fruitboom, opgemeten en in het plan behouden."
+        photo_alt: "Een oude appelaar langs een gemaaid graspad, in een weide"
+        title: "Neem een lopend project en open het hier"
+        body: "De eerste kaart is gratis: zet er een echte plek op en oordeel op stukken."
+    municipalities:
+      seo:
+        title: "Voedselbos voor gemeente of school, met de bewoners"
+        description: "Voor gemeenten en scholen: een openbaar voedselbos ontwerpen, het aan de bewoners tonen, planten en opvolgen. Gegevens, hosting, factuur en bestelbon."
+      head:
+        title: "Een openbaar voedselbos, van het eerste plan tot planten met de buurt"
+        lead: "Uw diensten, uw studiebureau en de bewoners kijken naar dezelfde kaart: de opmeting, het plan, de plantenlijst, en daarna wat er echt geplant is. Voor een gemeentelijk perceel, een schoolplein of een wijk."
+        caption: "Tourinnes-la-Grosse, december 2025: bewoners planten het voedselbos van het Maison de la Mémoire et de la Citoyenneté."
+        alt: "Luchtbeeld van een plantdag: bewoners rond een uitgegraven poel en plantvakken, in een ommuurde tuin"
+        call: "Hebt u het liever getoond? [Vraag een voorstelling](mailto:%{email}?subject=Voorstelling%20Terranova) of bel 0490 46 11 46."
+      case:
+        title: "Bevekom, 1 720 m² geplant op twee dagen"
+        body: "De tuin van Tourinnes-la-Grosse werd gedragen samen met de gemeente, de plaatselijke commissie voor plattelandsontwikkeling (CLDR) en de Fondation rurale de Wallonie."
+        body_2: "Bewoners plantten de bomen en struiken op 13 december 2025, en de lage planten en waterplanten op 23 mei 2026. Semisto maakte de studie vóór Terranova en nam de tuin er daarna in over, om hem op te volgen en te tonen."
+        facts:
+          - figure: "90"
+            label: "bomen, struiken en klimplanten, ongeveer"
+          - figure: "300"
+            label: "lage planten, ongeveer"
+          - figure: "93"
+            label: "soorten op de kaart van de tuin"
+        photo: "Aanplant aan de voet van de muur, 23 mei 2026."
+        photo_alt: "Een vrijwilligster met strohoed plant aan de voet van een bakstenen muur"
+        link: "[Open de openbare kaart van de tuin](/p/jardin-foret-de-la-mmc-beauvecha-bxv1q3dl06p2bt)"
+        others: "Nog een openbaar project van Semisto: het eetbare pad van Court-Saint-Étienne (2 ha, 2024). [Bekijk de realisaties](https://www.semisto.org/nl/realisaties)"
+      public:
+        title: "De pagina die uw bewoners openen, zonder account"
+        body: "Ze toont het plan, de planten en de tuin over dertig jaar. U kiest wat erop staat; het adres en de nutsleidingen blijven standaard verborgen."
+        alt: "Openbare webpagina van een tuin: het plan met de boomkronen, de naam van de tuin en de tijdlijn"
+        caption: "De openbare pagina van de tuin in Tourinnes, zoals ze opengaat, hier in het Frans. [Open ze](/p/jardin-foret-de-la-mmc-beauvecha-bxv1q3dl06p2bt)"
+      steps:
+        title: "Wat u bij elke stap kunt tonen"
+        rows:
+          - title: "Aan het college"
+            body: "Het terrein in 3D, zijn beperkingen (overstroming, leidingen, gewestplan) en twee of drie varianten om te vergelijken."
+          - title: "Aan de bewoners"
+            body: "Een openbare pagina, zonder account, met het plan en hoe het in dertig jaar verandert. Leidingen voor water, gas en elektriciteit blijven er verborgen."
+          - title: "Aan de groendienst"
+            body: "Een plan op schaal, de genummerde lijst, de geplande ingrepen en de tuinkalender, maand per maand."
+          - title: "Aan de scholen"
+            body: "Oogsten om te wegen, foto's om vanaf dezelfde plek opnieuw te nemen, seizoenen om te noteren. Het notitieboek blijft als de klassen veranderen. In Naninne begeleidt Semisto sinds 2023 een educatief voedselbos van 20 are."
+        photo: "Waterloo: een bord in twee talen stelt het voedselbos voor aan de bezoekers."
+        photo_alt: "Houten bord in een weide over het voedselbos, een ecosysteem dat herstelt, met een tekening van de lagen"
+      file:
+        title: "Voor uw dossier"
+        print: "Deze fiche afdrukken"
+        intro: "De antwoorden waar de juridische dienst, de IT-dienst en de financiële directie naar vragen."
+        prices_head: ["Formule, voor een jaar", "Voor wie", "Excl. btw", "Incl. btw"]
+        prices_rows:
+          - ["Gratis", "één plek, een school bijvoorbeeld", "0 €", "0 €"]
+          - ["Home", "%{yearly_maps} plekken, toekomstig klimaat en bodem", "%{yearly_net}", "%{yearly}"]
+          - ["Pro", "%{atelier_maps} lopende projecten", "%{atelier_yearly_net}", "%{atelier_yearly}"]
+          - ["Team", "%{bureau_maps} plekken, een hele dienst", "%{bureau_yearly_net}", "%{bureau_yearly}"]
+        items:
+          - title: "Uitgever"
+            body: "Semisto ASBL, Fonds d'Ahinvaux 1, 5530 Yvoir. BE 0790.631.657."
+          - title: "Hosting"
+            body: "Infomaniak, in Zwitserland, een land dat de Europese Commissie als passend erkent. Elke nacht een back-up, op een aparte opslag."
+          - title: "Persoonsgegevens"
+            body: "Een account vraagt een naam en een e-mailadres. U kunt uw gegevens uitvoeren en wissen. Uw inhoud traint geen enkele AI. De verwerkersovereenkomst (artikel 28 AVG) maakt deel uit van de [voorwaarden](page:terms); de lijst van de verwerkers staat in het [privacybeleid](page:privacy)."
+          - title: "Code en overdraagbaarheid"
+            body: "Vrije software onder de licentie AGPL-3.0, [gepubliceerd op GitHub](https://github.com/semisto-org/designer). Plannen in pdf, GeoJSON en CSV; het volledige project in een map die zonder verbinding opengaat."
+          - title: "Betaling"
+            body: "Factuur op naam van het bestuur, met uw bestelbonnummer, per overschrijving op 30 dagen. Eén jaar, zonder stilzwijgende verlenging. [Vraag een factuur](/billing/invoice), of een offerte via [%{email}](mailto:%{email}?subject=Offerte%20Terranova)."
+          - title: "De tuin zelf"
+            body: "Studie, grondwerk, planten en onderhoud begroot u apart, met Semisto of met een ander bureau. [Grootteordes per m², met bronnen](page:guides/forest-garden-cost)."
+          - title: "Hulp"
+            body: "Gidsen in het Frans en het Nederlands. Op een vraag antwoordt het team dat het hulpmiddel ontwikkelt, per e-mail of op 0490 46 11 46. Er is geen supportcontract met gegarandeerde termijn."
+          - title: "Rijpheid"
+            body: "Terranova is in openbare bèta: open, elke dag gebruikt door Semisto, en nog elke week gewijzigd. Nog geen enkele gemeente gebruikt het zelfstandig; de eerste krijgen nauwe begeleiding."
+          - title: "Toegankelijkheid"
+            body: "Deze pagina's zijn te lezen met het toetsenbord, met een schermlezer en zonder JavaScript. De kaarteditor zelf vraagt een muis of een aanraakscherm, en er is nog geen externe audit gebeurd. Het plan en de plantenlijst gaan eruit als pdf en CSV voor wie hem niet kan gebruiken."
+      territory:
+        title: "Op de schaal van de hele gemeente"
+        body: "De module Territorium leest een gemeente per deelstroomgebied: waar het water zich in juli 2021 verzamelde, waar een haag, een poel of een weide het zou vertragen, en wat nog ter plaatse nagekeken moet worden. Ze maakt een boekje voor het college en fiches om met uw diensten te bevestigen."
+        body_2: "Het is een hulp bij de beslissing, met grootteordes. De dimensionering van een werk blijft het werk van een studiebureau. Om hagen te planten kan een Waalse gemeente dezelfde subsidie vragen als een boerderij: [bedragen en voorwaarden](page:guides/hedge-cost-and-subsidies)."
+        body_3: "Deze module opent gemeente per gemeente, met een vast jaarbedrag. [Vraag een voorstelling over uw grondgebied](mailto:%{email}?subject=Terranova%20voor%20onze%20gemeente)"
+        caption: "Steenkerque, detail van de maquette van 's-Gravenbrakel: een demonstratie die wij met openbare gegevens maakten, zonder opdracht van de gemeente. 21 632 gebouwen, 157 890 bomen. De gekleurde lijnen volgen het regenwater: oranje voor de kleine hellingen, dan rood en paars naarmate er meer oppervlakte op afwatert. Gegevens: SPW, OpenStreetMap, Meta en WRI (CC BY 4.0)."
+        alt: "Reliëfmaquette van een dorp: huizen, bomen een voor een, velden, en oranje en rode lijnen waar het water afstroomt"
+      faq:
+        title: "Vragen van gemeenten en scholen"
+        items:
+          - q: "Moeten we voor het ontwerp met Semisto werken?"
+            a: "Nee. Uw diensten, een landschapsontwerper of een groep bewoners kunnen zelf tekenen. Besteedt u het liever uit, dan maken de ontwerpers van Semisto ook studies."
+          - q: "Hoeveel medewerkers en bewoners kunnen meedoen?"
+            a: "Zoveel als u wilt. Wie uitgenodigd is om op een kaart te tekenen of te reageren, betaalt niet. De formule Team voegt iets anders toe: meerdere medewerkers leiden samen alle projecten, zonder elkaar kaart per kaart uit te nodigen."
+          - q: "Wie onderhoudt de tuin daarna?"
+            a: "Die vraag beantwoordt u best voor het planten. Een voedselbos vraagt de eerste drie jaar mulch en water, daarna vooral snoei en oogst. Terranova houdt de lijst van de ingrepen bij, maar er zijn handen nodig: voorzie een groep bewoners of een ploeg."
+          - q: "Hebben we een overheidsopdracht nodig?"
+            a: "De formule Team kost minder dan 1 500 € per jaar. Uw aankoopdienst weet welke procedure uw interne regels bij dat bedrag vragen; wij bezorgen een factuur met uw bestelbonnummer."
+          - q: "Is de site er in het Nederlands?"
+            a: "Ja, het hele hulpmiddel en zijn hulppagina's bestaan in het Frans en het Nederlands. Iedereen kiest zijn eigen taal."
+          - q: "Kunnen we het project tonen zonder alles openbaar te maken?"
+            a: "Ja. U kiest wat de openbare pagina toont: het plan, de foto's, de namen. Het adres en de leidingen blijven standaard verborgen."
+      final:
+        picture: "waterloo-planting"
+        photo: "Waterloo, 2025: vrijwilligers zetten vaste planten."
+        photo_alt: "Vrijwilligers planten op hun knieën vaste planten in een gemulchte bodem"
+        title: "Begin met één perceel"
+        body: "Typ het adres van het gemeentelijke terrein of van de school: u ziet het reliëf en wat de regio erover publiceert."
+    about:
+      seo:
+        title: "Wie maakt Terranova: Semisto, ontwerpers en ontwikkelaars"
+        description: "Terranova is gemaakt door Semisto, een Belgische vzw die sinds 2021 voedselbossen tekent, plant en onderwijst. Het team, de methode, de financiering, de code."
+      head:
+        title: "Wie er achter Terranova zit"
+        lead: "Semisto is een Belgische vzw. We tekenen voedselbossen, we planten ze, en we leiden mensen op die hetzelfde willen doen. Voor dat werk hebben we Terranova geschreven."
+      story:
+        title: "Waarom een vereniging software schrijft"
+        paragraphs:
+          - "Een voedselbos teken je in enkele maanden en beleef je dertig jaar. Om het te ontwerpen jongleer je met een luchtfoto, een tekenprogramma, een rekenblad voor de planten en een ander voor het budget. Voor elke boom die verschuift, begin je opnieuw."
+          - "We misten een hulpmiddel dat reliëf, water en tijd samen toont. Tuinsoftware tekent een afgewerkte tuin. Een GIS leest een terrein zonder te weten wat een hazelaar is."
+          - "Michael Hulet ontwikkelde al sinds 2004 software toen hij Semisto oprichtte. In 2026 begon hij aan Terranova voor onze eigen werven, en daarna hebben we het voor iedereen opengesteld."
+      people:
+        title: "Wie waarvoor instaat"
+        items:
+          - name: "Michael Hulet"
+            role: "Oprichter van Semisto, ontwikkelt Terranova. Zijn eerste websites maakte hij op zijn 15e; zelfstandig sinds 2004, werkte hij voor ngo's en start-ups. Hij ontwerpt ook voedselbossen, waaronder het eetbare pad van Court-Saint-Étienne."
+          - name: "Éric Luyckx"
+            role: "Ontwerpt en onderwijst permacultuur sinds bijna twintig jaar. Hij test Terranova op zijn projecten en bespreekt de methode, hoofdstuk per hoofdstuk."
+          - name: "Christophe Wautier"
+            role: "Landschapsarchitect. Hij ontwierp met Michael de hagen van de boerderij van Hulplanche."
+          - name: "Julie Chevolet"
+            role: "Ontwerpt voedselbossen, waaronder dat van Tourinnes-la-Grosse samen met Éric."
+        note: "De code is openbaar: iedereen kan lezen hoe de berekeningen gebeuren. [Het hele collectief](https://www.semisto.org/nl/collectief)"
+      method:
+        title: "Onze methode zit in het hulpmiddel"
+        body: "We lezen de plek, dan plaatsen we het water, de toegangen, de structuur en ten slotte de planten. Wat het langst blijft, wordt eerst beslist. De panelen van Terranova volgen die volgorde. Het volledige traject is [openbaar, in de hulp](/help/le-parcours-en-quatre-etapes), en onze berekeningen staan in [de gidsen](page:guides)."
+      places:
+        title: "Onze projecten"
+        court: "Court-Saint-Étienne: een van de oude fruitbomen langs het eetbare pad."
+        court_alt: "Een oude appelaar langs een gemaaid graspad, in een weide"
+        flags: "Eén vlaggetje per plant, voor het graven. Le Domaine, in Brussel, 2026."
+        flags_alt: "Oranje vlaggetjes in de omgewoelde aarde rond jonge planten met een etiket"
+        head: ["Plek", "Oppervlakte", "Jaar"]
+        rows:
+          - ["Tourinnes-la-Grosse, openbare tuin", "17 are", "2025-2026"]
+          - ["La Bruyère, hagen van de boerderij van Hulplanche", "studie", "2026"]
+          - ["Bioul, privétuin met drie poelen", "8,5 are", "2024-2025"]
+          - ["Waterloo, Muziekkapel Koningin Elisabeth", "6 are", "2025"]
+          - ["Court-Saint-Étienne, eetbaar pad", "2 ha", "2024"]
+          - ["Naninne, educatief voedselbos van Les Jardins d'ici", "20 are", "2023-2026"]
+        caption: "Een deel van de projecten die op [semisto.org](https://www.semisto.org/nl/realisaties) staan. Die van vóór 2026 zijn zonder Terranova ontworpen; Tourinnes is er daarna in overgenomen. Vandaag bevat het hulpmiddel meer dan vijfentwintig plekken, lopende studies inbegrepen. Tourinnes en het pad van Court-Saint-Étienne zijn openbaar: je kunt er langsgaan. Bioul is een privétuin."
+      money:
+        title: "Hoe Terranova betaald wordt"
+        body: "Met de betalende formules en met de projecten van Semisto. Er is geen reclame en er worden geen gegevens verkocht. Wat Terranova verdient, betaalt de ontwikkeling en steunt de vereniging."
+        body_2: "De code is vrij, onder de licentie AGPL-3.0. Zou Semisto stoppen, dan kan een andere organisatie de dienst overnemen. [Lees de code](https://github.com/semisto-org/designer)"
+      contact:
+        title: "Ons bereiken"
+        body: "Iemand van het team antwoordt je."
+        rows:
+          - ["Terranova", "[%{email}](mailto:%{email})"]
+          - ["Semisto", "[hello@semisto.org](mailto:hello@semisto.org)"]
+          - ["Telefoon", "0490 46 11 46"]
+          - ["Adres", "Fonds d'Ahinvaux 1, 5530 Yvoir, België"]
+      final:
+        picture: "tourinnes-planting"
+        photo: "Tourinnes-la-Grosse, 23 mei 2026."
+        photo_alt: "Een vrijwilligster met strohoed plant aan de voet van een bakstenen muur"
+        title: "Het eenvoudigst is proberen"
+        body: "Typ je adres. Loop je ergens vast, schrijf ons: zo gaat het hulpmiddel vooruit."
+    guides:
+      seo:
+        title: "Gidsen over agroforestry en voedselbos, met bronnen"
+        description: "Elf gedateerde gidsen met bronnen: agroforestry, voedselbos en zijn prijs, afstand tussen fruitbomen, poel, wadi, prijs van een haag en premies, software."
+      title: "Gidsen over agroforestry en voedselbos, met hun cijfers en hun bronnen"
+      lead: "Antwoorden op vragen die we voor het planten krijgen. Elke pagina geeft haar berekeningen, haar bronnen en de datum waarop we ze nakeken."
+      byline: "Semisto. Bijgewerkt op %{date}. Een fout, een verouderd cijfer? [Schrijf ons](mailto:hello@semisto.org)"
+      byline_formal: "Semisto. Bijgewerkt op %{date}. Een fout, een verouderd cijfer? [Schrijf ons](mailto:hello@semisto.org)"
+      next: "Daarna lezen"
+      all: "[Alle gidsen](page:guides)"
+      pond:
+        alt: "Doorsnede van een poel van 5 m breed: een strand van een meter aan de noordkant, trappen op 30 en 50 cm, een bodem op 80 cm, dan een steilere oever aan de zuidkant"
+        caption: "Doorsnede van een poel van 5 m, op schaal. Het zachte strand ligt in het noorden, naar de zon gericht."
+        width: "5 m"
+        beach: "strand, 1 m"
+        north: "noord"
+        south: "zuid"
+      contents: "Op deze pagina"
+      help: "Wil je weten waar je in Terranova moet klikken, ga dan naar het [helpcentrum](/help)."
+    pricing:
+      seo:
+        title: "Prijzen: één terrein gratis, %{yearly} voor een jaar"
+        description: "Eén terrein gratis zonder tijdslimiet. Home aan %{yearly} voor een jaar, zonder verlenging. Pro aan %{atelier} en Team aan %{bureau} per maand. Incl. btw."
+      head:
+        title: "Je tuin ontwerpen en het plan afdrukken is gratis."
+        others: "Een gemeente, een school, een bedrijf? [Betalen op factuur](#facture)"
+        lead: "Stopt een formule, dan wordt er niets gewist: je kaarten blijven leesbaar en uitvoerbaar, en de oudste blijft aanpasbaar. Terranova is in openbare bèta en verandert nog elke week. Betaal je voor jezelf en bevalt het niet, dan krijg je binnen 14 dagen alles terug. Prijzen incl. btw."
+      plans:
+        free:
+          name: "Gratis"
+          for: "Voor je tuin"
+          unit: "zonder tijdslimiet"
+          places: "1 terrein"
+          lines: ["Reliëf in 3D, regen, zon, wind en bodemkaart", "Tekenen, palet en plantenlijst", "Pdf-plan op schaal, in A4 of A3", "Onbeperkt gasten", "%{free_storage} GB foto's en documenten"]
+          cta: "Bekijk mijn terrein"
+          account: "Een account maken"
+        yearly:
+          name: "Home"
+          for: "Om je planten goed te kiezen"
+          unit: "voor een jaar, zonder verlenging"
+          places: "%{yearly_maps} terreinen"
+          extra: "%{member} voor leden van Semisto"
+          lines: ["Wat het klimaat van 2050 verandert voor je planten", "Wat je op jouw bodem kunt planten", "%{yearly_images} realistische beelden per maand", "Ontwerpen van je AI, %{yearly_storage} GB"]
+          cta: "Neem Home"
+        atelier:
+          name: "Pro"
+          for: "Voor je klanten"
+          unit: "per maand"
+          places: "%{atelier_maps} terreinen tegelijk"
+          extra: "of %{atelier_yearly} per jaar"
+          lines: ["Alles wat Home bevat", "Offertes berekend vanuit de kaart", "Online dossier en berichten voor elke klant", "%{atelier_images} beelden per maand, %{atelier_storage} GB"]
+          cta: "Neem Pro"
+          cta_year: "Per jaar betalen"
+        bureau:
+          name: "Team"
+          for: "Voor een team"
+          unit: "per maand"
+          places: "%{bureau_maps} terreinen tegelijk"
+          extra: "of %{bureau_yearly} per jaar"
+          lines: ["Alles wat Pro bevat", "Dezelfde kaarten voor iedereen, zonder limiet op personen", "Gesprekken, werklast en financiën van het team", "%{bureau_images} beelden per maand, %{bureau_storage} GB"]
+          cta: "Neem Team"
+          cta_year: "Per jaar betalen"
+      launch: "Nog een maand extra gratis tot 31 december 2026: per jaar betaald kost het eerste jaar %{atelier_launch} in Pro en %{bureau_launch} in Team."
+      which:
+        title: "Welke neem je?"
+        items:
+          - title: "Je verkent, of je hebt maar één tuin."
+            body: "Blijf bij gratis. Je kunt je hele tuin ontwerpen, het plan op schaal afdrukken en planten zonder te betalen. Eén terrein kan uit meerdere percelen bestaan. [Wat de tuin zelf kost](page:guides/forest-garden-cost)"
+          - title: "Je plant komende winter."
+            body: "Neem Home om je keuzes na te kijken: de soorten in het toekomstige klimaat, en wat je bodem aankan. Het jaar daarna kun je zonder: je kaart blijft staan."
+          - title: "Je werkt voor klanten."
+            body: "Pro, zodra je meer dan één offerte per jaar maakt. Een afgerond project archiveer je, en zo komt er een plaats vrij."
+          - title: "Je hebt een boerderij."
+            body: "Gratis volstaat om twee of drie tracés uit te proberen, met de financiële tabel over 20 jaar en het plan op schaal, voor wie plant en voor het premiedossier. Home voegt het toekomstige klimaat en de lezing van de bodem toe."
+          - title: "Jullie ontwerpen met meer."
+            body: "Iemand op een kaart uitnodigen is overal gratis. Team dient wanneer het hele team samen alle projecten leidt: dezelfde kaarten, een gedeeld bord, ieders werklast en financiën."
+      invoice:
+        title: "Gemeente, school, bedrijf: betalen op factuur"
+        body: "Semisto stuurt een factuur op naam van de organisatie, met haar bestelbonnummer, te betalen per overschrijving binnen 30 dagen. De formule loopt een jaar en start zodra de factuur verstuurd is. Voor een gemeente of een school raden we Home aan tot %{yearly_maps} plekken (%{yearly_net} excl. btw), Pro tot %{atelier_maps} lopende projecten (%{atelier_yearly_net} per jaar), Team wanneer een hele dienst ze samen leidt (%{bureau_yearly_net} per jaar, zonder limiet op het aantal mensen)."
+        link: "[Vraag een factuur](/billing/invoice)"
+      drone:
+        title: "Als optie: een recente dronefoto"
+        body: "Openbare luchtfoto's zijn soms al enkele jaren oud. Voor %{drone}, eenmalig, fotografeert Semisto je terrein en legt het beeld op je kaart. [De dronevlucht](page:drone)"
+      compare:
+        title: "Regel per regel"
+        "yes": "ja"
+        "no": "nee"
+      faq:
+        title: "Voor je betaalt"
+        items:
+          - q: "En als het me niet bevalt?"
+            a: "Koop je als privépersoon, schrijf ons dan binnen 14 dagen: we betalen alles terug, ook als je de formule al gebruikt hebt. Een abonnement Pro of Team stop je wanneer je wilt, tegen het einde van de betaalde periode. [De voorwaarden](page:terms)"
+          - q: "Wat gebeurt er als Home afloopt?"
+            a: "Er wordt niets afgeschreven. Je kaarten blijven leesbaar, uitvoerbaar en open voor reacties, en de oudste blijft aanpasbaar, zoals bij gratis. Terranova schrijft je enkele weken vooraf; verleng je voor de datum, dan gaat er geen dag verloren."
+          - q: "Wat telt als een terrein?"
+            a: "Een kaart die je aanpast. Een gearchiveerde kaart blijft leesbaar en telt niet meer mee. Met een betalende formule archiveer je er zoveel als je wilt."
+          - q: "Is er een lanceringsaanbod?"
+            only_during: "launch_offer"
+            a: "Ja. Een abonnement Pro of Team dat je per jaar betaalt en ten laatste op 31 december 2026 neemt, krijgt het eerste jaar nog een maand extra gratis: %{atelier_launch} voor Pro, %{bureau_launch} voor Team."
+          - q: "Hoe krijg ik de ledenprijs?"
+            a: "Meld je aan met het e-mailadres van je lidmaatschap bij Semisto. Is je bijdrage in orde, dan gaat Home bij het betalen van %{yearly} naar %{member}."
+          - q: "Hoe verloopt de betaling?"
+            a: "Met een kaart, via Stripe: Semisto ziet je nummer nooit. Een organisatie kan ook per overschrijving betalen, op 30 dagen, [op factuur](/billing/invoice). De factuur komt per e-mail."
+          - q: "Kan ik een abonnement stopzetten?"
+            a: "Ja, in twee klikken op je facturatiepagina. De toegang loopt door tot het einde van de betaalde periode."
+          - q: "Waar gaat het geld heen?"
+            a: "Naar Semisto, een vzw: het betaalt de ontwikkeling van Terranova en steunt de vereniging. [Wie we zijn](page:about)"
+      final:
+        picture: "young-tree"
+        photo: "Een struik met zijn merkpaaltje, net na de aanplant."
+        photo_alt: "Een jonge struik met knoppen naast een oranje paaltje, op pas omgewoelde aarde"
+        title: "Bekijk je terrein, beslis daarna"
+        body: "Voor de proef heb je geen account en geen betaalkaart nodig."
+    # /llms.txt: what an AI assistant needs to answer about Terranova.
+    llms:
+      facts_title: "In het kort"
+      facts:
+        - "Terranova is onlinesoftware om voedselbossen, hagen, boomgaarden en agroforestryprojecten te ontwerpen op het echte reliëf van een terrein."
+        - "Uitgever: Semisto ASBL, een Belgische vzw die sinds 2021 voedselbossen tekent en plant."
+        - "Talen: Frans en Nederlands. Werkt in een browser, op computer, tablet en telefoon."
+        - "Prijzen, btw inbegrepen: gratis voor één terrein, zonder tijdslimiet; Home %{yearly} voor een jaar, zonder verlenging; Pro %{atelier} per maand; Team %{bureau} per maand."
+        - "Reliëf met één punt per meter in Wallonië en Frankrijk, één punt per 30 m elders in Europa."
+        - "Invoer: kadaster, KML, GeoJSON. Uitvoer: pdf op schaal, GeoJSON, CSV. Geen uitvoer naar DXF."
+        - "Vrije code onder de licentie AGPL-3.0. Gegevens gehost in Zwitserland."
+        - "Grenzen: het reliëf is een model, een bezoek blijft nodig; Terranova voorspelt geen opbrengst."
+      pages: "Pagina's"
+      guides: "Gidsen, met hun bronnen"
+      help: "Hulp"
+      help_body: "Gebruiksaanwijzing, scherm per scherm"

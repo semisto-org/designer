@@ -1,0 +1,30 @@
+<%# The page's own address field, else the home page's. %>
+<% door = @site_page.in?(%i[home farms professionals municipalities]) ? "#door" : { guides: "#{site_path(:home)}#door", guide: "#door-guide" }.fetch(@site_page, "#door-end") %>
+<% links = %i[features farms professionals guides pricing] %>
+<header class="top">
+  <div class="wrap">
+    <a class="home" href="<%= site_path(:home) %>" aria-label="Semisto Terranova"><%= render "site/wordmark", beta: true %></a>
+    <nav class="top-nav" aria-label="<%= t("site_frame.nav.label") %>">
+      <% links.each do |page| %>
+        <a href="<%= site_path(page) %>"<% if request.path == site_path(page) %> aria-current="page"<% end %>><%= t("site_frame.nav.#{page}") %></a>
+      <% end %>
+    </nav>
+    <div class="top-act">
+      <% if authenticated? %>
+        <a class="btn small" href="/maps"><%= t("site_frame.nav.my_maps") %></a>
+      <% else %>
+        <a class="signin" href="/session/new"><%= t("site_frame.nav.sign_in") %></a>
+        <a class="btn small" href="<%= door %>"><span class="long"><%= t("site_frame.nav.start") %></span><span class="short"><%= t("site_frame.nav.start_short") %></span></a>
+      <% end %>
+      <details class="menu">
+        <summary><%= t("site_frame.nav.menu") %></summary>
+        <nav aria-label="<%= t("site_frame.nav.menu") %>">
+          <% links.each do |page| %><a href="<%= site_path(page) %>"><%= t("site_frame.nav.#{page}") %></a><% end %>
+          <a href="<%= site_path(:about) %>"><%= t("site_frame.footer.about_link") %></a>
+          <a href="/help"><%= t("site_frame.nav.help") %></a>
+          <a href="/session/new"><%= t("site_frame.nav.sign_in") %></a>
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>

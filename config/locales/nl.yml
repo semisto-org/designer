@@ -19,18 +19,6 @@ nl:
     cancel: "Annuleren"
     edit: "Bewerken"
     loading: "Laden…"
-  public:
-    nav:
-      features: "Functies"
-      pricing: "Prijzen"
-      help: "Hulp"
-      open_source: "Open source"
-      sign_in: "Aanmelden"
-      my_maps: "Mijn kaarten"
-    footer:
-      license: "Broncode (AGPL-3.0)"
-      privacy: "Privacy"
-      terms: "Voorwaarden"
   activerecord:
     models:
       map: Kaart

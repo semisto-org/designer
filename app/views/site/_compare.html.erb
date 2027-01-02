@@ -1,0 +1,11 @@
+<%# A photo and its simulation fifteen years on, one over the other: the
+    slider moves the line between them (site.ts). Without JavaScript both
+    halves show, split in the middle. %>
+<div class="compare" data-compare>
+  <%= site_picture after, alt: t("marketing.#{scope}.after_alt"), sizes: "(min-width: 1240px) 1200px, 100vw" %>
+  <div class="compare-top"><%= site_picture before, alt: t("marketing.#{scope}.before_alt"), sizes: "(min-width: 1240px) 1200px, 100vw" %></div>
+  <span class="tag left"><%= typo t("marketing.#{scope}.before") %></span>
+  <span class="tag right"><%= typo t("marketing.#{scope}.after") %></span>
+  <input type="range" min="0" max="100" value="50" aria-label="<%= t("marketing.home.compare.slider") %>">
+  <i class="compare-line" aria-hidden="true"></i>
+</div>

@@ -7,8 +7,11 @@ import type { Compass, TrialReading } from '../types/trials.ts'
 
 /** Below this the slope is called gentle (in %). */
 const GENTLE_PCT = 4
-/** One fruit tree, its shrubs and its herbs below, about every 50 m². */
+/** One fruit tree with its shrubs and its herbs, about every 50 m² planted. */
 export const M2_PER_TREE = 50
+/** The share of a plot that ends up under trees: the house, the yard, the
+    paths and the clearings keep the rest. */
+export const PLANTED_SHARE = { low: 0.25, high: 0.5 }
 
 export type Facing = 'north' | 'east' | 'south' | 'west'
 
@@ -19,7 +22,7 @@ export type ReadingLine =
   | { key: 'water_low' }
   | { key: 'sun'; facing: Facing }
   | { key: 'flat' }
-  | { key: 'area'; area: number; count: number }
+  | { key: 'area'; area: number; from: number; to: number }
   | { key: 'small'; area: number }
 
 const FACING: Record<Compass, Facing> = {
@@ -40,8 +43,9 @@ export function readingLines(reading: TrialReading, areaM2: number | null): Read
   }
   const area = areaM2 ?? reading.area_m2
   if (area) {
-    const count = Math.round(area / M2_PER_TREE)
-    out.push(count >= 2 ? { key: 'area', area, count } : { key: 'small', area })
+    const from = Math.round((area * PLANTED_SHARE.low) / M2_PER_TREE)
+    const to = Math.round((area * PLANTED_SHARE.high) / M2_PER_TREE)
+    out.push(from >= 1 && to > from ? { key: 'area', area, from, to } : { key: 'small', area })
   }
   return out
 }

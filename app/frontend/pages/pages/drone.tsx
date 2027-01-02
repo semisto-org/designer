@@ -17,7 +17,7 @@ export default function Drone({ priceCents }: { priceCents: number }) {
   const faq = content<FaqItem[]>('site.drone.faq.items')
   return (
     <>
-      <PageHero eyebrow={tf('site.drone.hero.eyebrow')} title={tf('site.drone.hero.title')} lead={tf('site.drone.hero.lead')}>
+      <PageHero title={tf('site.drone.hero.title')} lead={tf('site.drone.hero.lead')}>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
           <p className="flex items-baseline gap-2">
             <span className="text-4xl font-semibold tracking-tight text-loam-900">{formatPrice(priceCents)}</span>
@@ -31,12 +31,11 @@ export default function Drone({ priceCents }: { priceCents: number }) {
 
       <Section>
         <SectionHeading title={tf('site.drone.how.title')} />
-        <ol className="mt-10 grid gap-5 md:grid-cols-3">
-          {steps.map((step, index) => (
-            <li key={step.title} className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-loam-200/70">
-              <span className="grid h-9 w-9 place-items-center rounded-full bg-prune-100 text-sm font-semibold text-prune-700">{index + 1}</span>
-              <h3 className="mt-4 text-lg">{step.title}</h3>
-              <p className="mt-2 text-pretty text-sm leading-relaxed text-loam-500">{step.body}</p>
+        <ol className="mt-8 max-w-4xl divide-y divide-loam-200 border-y border-loam-200">
+          {steps.map((step) => (
+            <li key={step.title} className="grid gap-1 py-5 sm:grid-cols-[14rem_1fr] sm:gap-8">
+              <h3 className="font-sans text-base font-semibold text-loam-900">{step.title}</h3>
+              <p className="text-pretty leading-relaxed text-loam-700">{step.body}</p>
             </li>
           ))}
         </ol>

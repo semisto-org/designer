@@ -1,0 +1,21 @@
+<article class="wrap guide">
+  <header>
+    <h1><%= site_text guide.title %></h1>
+    <p class="lead"><%= site_text guide.lead %></p>
+    <p class="credit"><% day = typo(l(guide.updated, format: :long)) %><%= site_copy(guide.formal? ? "guides.byline_formal" : "guides.byline", date: day).sub(day, tag.time(day, datetime: guide.updated.iso8601)).html_safe %></p>
+  </header>
+  <nav class="contents" aria-labelledby="contents-title">
+    <p id="contents-title"><%= t("marketing.guides.contents") %></p>
+    <ul><% guide.headings.each do |id, text| %><li><a href="#<%= id %>"><%= typo(text).html_safe %></a></li><% end %></ul>
+  </nav>
+  <div class="guide-body"><%= site_guide(guide) %></div>
+</article>
+<section class="wrap guide-next" aria-labelledby="next-title">
+  <h2 id="next-title"><%= site_copy("guides.next") %></h2>
+  <ul>
+    <% guide.next_guides.each do |other, reason| %>
+      <li><a href="<%= other.path %>"><%= typo other.title %></a><span><%= typo reason %></span></li>
+    <% end %>
+  </ul>
+  <p class="more"><%= site_copy("guides.all") %></p>
+</section>

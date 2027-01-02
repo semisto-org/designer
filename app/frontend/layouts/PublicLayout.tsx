@@ -1,54 +1,47 @@
-import { Link, usePage } from '@inertiajs/react'
+import { usePage } from '@inertiajs/react'
 import type { ReactNode } from 'react'
 import { Flash } from '@/components/ui/Flash'
 import { Wordmark } from '@/components/Logo'
 import { MetaHead } from '@/components/MetaHead'
 import { buttonClass } from '@/components/ui/Button'
 import { PublicFooter } from '@/components/site/PublicFooter'
-import { t } from '@/lib/i18n'
-import type { SharedProps } from '@/types'
+import { tf } from '@/lib/content'
 import { sitePath } from '@/lib/sitePaths'
+import type { SharedProps } from '@/types'
 
 const NAV = [
-  { href: sitePath('features'), label: 'public.nav.features' },
-  { href: sitePath('pricing'), label: 'public.nav.pricing' },
-  { href: '/help', label: 'public.nav.help' },
-  { href: sitePath('open_source'), label: 'public.nav.open_source' },
+  [sitePath('features'), 'site_frame.nav.features'],
+  [sitePath('farms'), 'site_frame.nav.farms'],
+  [sitePath('professionals'), 'site_frame.nav.professionals'],
+  [sitePath('guides'), 'site_frame.nav.guides'],
+  [sitePath('pricing'), 'site_frame.nav.pricing'],
 ]
 
+/** The public site's React pages, sign-in and the help center, in the same
+ * frame as its server-rendered pages (app/views/site/_header and _footer).
+ * Plain links: most of those pages load without the application. */
 export default function PublicLayout({ children }: { children: ReactNode }) {
   const { currentUser } = usePage().props as unknown as SharedProps
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="flex min-h-dvh flex-col bg-loam-50">
       <MetaHead />
       <Flash />
-      <header className="border-b border-loam-900/10 bg-white/90 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4">
-          <Link href={sitePath('home')} className="flex items-center" aria-label="Semisto Terranova">
-            <Wordmark />
-          </Link>
-          <nav className="hidden items-center gap-6 text-[0.95rem] font-medium text-loam-700 md:flex" aria-label={t('site.nav.menu')}>
-            {NAV.map((item) => (
-              <Link key={item.href} href={item.href} className="border-b-2 border-transparent py-1 transition-colors hover:border-prune-600 hover:text-prune-600">{t(item.label)}</Link>
-            ))}
+      <header className="relative z-20 border-b border-loam-200 bg-loam-50 print:hidden">
+        <div className="mx-auto flex min-h-[4.5rem] max-w-[82rem] items-center gap-9 px-5 sm:px-8">
+          <a href={sitePath('home')} className="flex items-center" aria-label="Semisto Terranova"><Wordmark /></a>
+          <nav className="hidden items-center gap-7 text-base text-loam-800 lg:flex" aria-label={tf('site_frame.nav.label')}>
+            {NAV.map(([href, label]) => <a key={href} href={href} className="underline-offset-4 hover:underline">{tf(label)}</a>)}
           </nav>
-          <div className="ml-auto">
-            {currentUser ? (
-              <Link href="/maps" className={buttonClass('primary', 'sm')}>{t('public.nav.my_maps')}</Link>
-            ) : (
-              <Link href="/session/new" className={buttonClass('primary', 'sm')}>{t('public.nav.sign_in')}</Link>
-            )}
+          <div className="ml-auto flex items-center gap-4">
+            <a href={currentUser ? '/maps' : '/session/new'} className={buttonClass('primary', 'sm')}>{tf(currentUser ? 'site_frame.nav.my_maps' : 'site_frame.nav.sign_in')}</a>
+            <details className="lg:hidden">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center font-medium text-loam-800 [&::-webkit-details-marker]:hidden">{tf('site_frame.nav.menu')}</summary>
+              <nav aria-label={tf('site_frame.nav.menu')} className="absolute inset-x-0 top-full grid divide-y divide-loam-200 border-b border-loam-200 bg-loam-50 px-5 pb-5 shadow-lg sm:px-8">
+                {[...NAV, [sitePath('about'), 'site_frame.footer.about_link'], ['/help', 'site_frame.nav.help']].map(([href, label]) => <a key={href} href={href} className="py-3 text-lg text-loam-800">{tf(label)}</a>)}
+              </nav>
+            </details>
           </div>
         </div>
-        <nav className="border-t border-loam-200/60 md:hidden" aria-label={t('site.nav.menu')}>
-          <ul className="mx-auto flex max-w-6xl gap-5 overflow-x-auto px-4 py-2 text-sm text-loam-600">
-            {NAV.map((item) => (
-              <li key={item.href} className="shrink-0">
-                <Link href={item.href} className="hover:text-loam-900">{t(item.label)}</Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
       </header>
       <main className="flex-1">{children}</main>
       <PublicFooter />

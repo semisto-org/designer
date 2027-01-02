@@ -10,7 +10,6 @@ nl:
       plants: "Plantendatabank"
     plants:
       hero:
-        eyebrow: "Plantendatabank"
         title: "De plantendatabank van Semisto heeft wortel geschoten in Terranova"
         lead: "Wat op plantes.semisto.org in Notion stond, groeit nu hier: soorten en rassen gekozen voor voedselbossen, van kruinlaag tot bodembedekker. Elke fiche zegt waar elke waarde vandaan komt, en elke plant komt met één gebaar op je terrein."
         open: "Plantendatabank openen"
@@ -43,7 +42,6 @@ nl:
           one: "%{count} soort"
           other: "%{count} soorten"
       month:
-        eyebrow: "Deze maand in de tuin"
         title: "In %{month}, in de databank"
         harvest: "Te oogsten"
         flowering: "In bloei"
@@ -95,7 +93,6 @@ nl:
           - title: "Deel en vermeerder"
             body: "Enten, stekken, zaden: vraag ze aan tuiniers die de plant in de grond hebben bij jou in de buurt, zonder dat hun adres getoond wordt."
       ai:
-        eyebrow: "Je AI"
         title: "Je AI kent de databank, en je terrein"
         body: "Koppel je AI aan Terranova, of ze nu Claude, ChatGPT, Le Chat of anders heet: ze zoekt in de databank, leest elke fiche met haar bronnen en stelt een palet voor je kaart voor, als ontwerp. Jij aanvaardt, plant per plant."
         example: "« Welke stikstofbindende struiken verdragen de halfschaduw van mijn notelaar, en wat kan ik er in september oogsten? »"

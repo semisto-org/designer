@@ -1,0 +1,59 @@
+<div class="wrap pro-head">
+  <div>
+    <h1><%= site_title("about.head.title") %></h1>
+    <p class="lead"><%= site_copy("about.head.lead") %></p>
+  </div>
+  <figure>
+    <%= site_picture "tourinnes-site", alt: t("marketing.home.who.site_alt"), sizes: "(min-width: 1000px) 45vw, 100vw", eager: true %>
+    <figcaption><%= site_copy("home.who.site_photo") %></figcaption>
+  </figure>
+</div>
+
+<section class="wrap band split" aria-labelledby="story-title">
+  <h2 id="story-title"><%= site_title("about.story.title") %></h2>
+  <div class="text lead"><% site_list("about.story.paragraphs").each do |text| %><p><%= site_text text %></p><% end %></div>
+</section>
+
+<section class="wrap band" aria-labelledby="people-title">
+  <h2 id="people-title"><%= site_title("about.people.title") %></h2>
+  <%= render "site/facts", items: site_list("about.people.items").map { { title: _1[:name], body: _1[:role] } }, two: true %>
+  <p class="credit"><%= site_copy("about.people.note") %></p>
+</section>
+
+<section class="band sand" aria-labelledby="method-title">
+  <div class="wrap split">
+    <h2 id="method-title"><%= site_title("about.method.title") %></h2>
+    <p class="text"><%= site_copy("about.method.body") %></p>
+  </div>
+</section>
+
+<section class="wrap band split" aria-labelledby="places-title">
+  <div>
+    <h2 id="places-title"><%= site_title("about.places.title") %></h2>
+    <% { court: "court-tree", flags: "domaine-flags" }.each do |key, picture| %>
+      <figure class="beside">
+        <%= site_picture picture, alt: t("marketing.about.places.#{key}_alt"), sizes: "(min-width: 1000px) 36vw, 92vw" %>
+        <figcaption><%= site_copy("about.places.#{key}") %></figcaption>
+      </figure>
+    <% end %>
+  </div>
+  <div>
+    <%= render "site/table", head: site_list("about.places.head"), rows: site_list("about.places.rows") %>
+    <p class="credit"><%= site_copy("about.places.caption") %></p>
+  </div>
+</section>
+
+<section class="wrap band split" aria-labelledby="money-title">
+  <h2 id="money-title"><%= site_title("about.money.title") %></h2>
+  <div class="text"><p><%= site_copy("about.money.body") %></p><p><%= site_copy("about.money.body_2") %></p></div>
+</section>
+
+<section class="wrap band split" aria-labelledby="contact-title">
+  <div>
+    <h2 id="contact-title"><%= site_title("about.contact.title") %></h2>
+    <p><%= site_copy("about.contact.body") %></p>
+  </div>
+  <%= render "site/table", rows: site_list("about.contact.rows") %>
+</section>
+
+<%= render "site/final", scope: "about.final" %>

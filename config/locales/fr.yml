@@ -161,15 +161,3 @@ fr:
       point: "Point"
       bubble: "Bulle"
       measure: "Mesure"
-  public:
-    nav:
-      features: "Fonctionnalités"
-      pricing: "Tarifs"
-      help: "Aide"
-      open_source: "Open source"
-      sign_in: "Se connecter"
-      my_maps: "Mes cartes"
-    footer:
-      license: "Code source (AGPL-3.0)"
-      privacy: "Confidentialité"
-      terms: "Conditions"

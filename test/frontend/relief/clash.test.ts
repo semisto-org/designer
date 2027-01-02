@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { changedKeys, OpenElement, putBack, same, UNREAD_MS } from '../../../app/frontend/relief/clash/clash.ts'
+import { changedKeys, OpenElement, putBack, same, UNREAD_MS } from '../../../app/frontend/relief/clash/clashModel.ts'
 
 const never = () => false
 const tank = (lockVersion: number, properties: Record<string, unknown> = {}, at = [4.9, 50.3]) => ({

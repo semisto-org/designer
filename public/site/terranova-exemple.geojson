@@ -1,0 +1,655 @@
+{
+ "type": "FeatureCollection",
+ "name": "Jardin d'exemple Terranova",
+ "generator": "Semisto Terranova",
+ "exported_at": "2026-12-30T03:13:57+01:00",
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -0.3658971,
+        48.9258901
+       ],
+       [
+        -0.3660624,
+        48.9260538
+       ],
+       [
+        -0.3658081,
+        48.9261541
+       ],
+       [
+        -0.3654589,
+        48.9258411
+       ],
+       [
+        -0.3655516,
+        48.925791
+       ],
+       [
+        -0.3657194,
+        48.925725
+       ],
+       [
+        -0.3657303,
+        48.9257352
+       ],
+       [
+        -0.3657671,
+        48.9257693
+       ],
+       [
+        -0.3657825,
+        48.9257836
+       ],
+       [
+        -0.3658971,
+        48.9258901
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "kind": "boundary",
+    "label": "Contour du terrain",
+    "name": "Jardin d'exemple",
+    "area_m2": 995.0
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.3658705,
+     48.9259877
+    ]
+   },
+   "properties": {
+    "number": 1,
+    "species_id": 101,
+    "layer": "plants",
+    "kind": "plant",
+    "layer_label": "Plantes",
+    "kind_label": "Plante",
+    "name": "Pommier",
+    "source": "human"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.3657457,
+     48.9260293
+    ]
+   },
+   "properties": {
+    "number": 2,
+    "species_id": 104,
+    "layer": "plants",
+    "kind": "plant",
+    "layer_label": "Plantes",
+    "kind_label": "Plante",
+    "name": "Prunier",
+    "source": "human"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.3658225,
+     48.9260997
+    ]
+   },
+   "properties": {
+    "number": 3,
+    "species_id": 108,
+    "layer": "plants",
+    "kind": "plant",
+    "layer_label": "Plantes",
+    "kind_label": "Plante",
+    "name": "Cognassier",
+    "source": "human"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.3659809,
+     48.9260197
+    ]
+   },
+   "properties": {
+    "number": 4,
+    "species_id": 72,
+    "layer": "plants",
+    "kind": "plant",
+    "layer_label": "Plantes",
+    "kind_label": "Plante",
+    "name": "Noisetier",
+    "source": "human"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.3659233,
+     48.9259429
+    ]
+   },
+   "properties": {
+    "number": 5,
+    "species_id": 75,
+    "layer": "plants",
+    "kind": "plant",
+    "layer_label": "Plantes",
+    "kind_label": "Plante",
+    "name": "Groseillier à grappes",
+    "source": "human"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.3659041,
+     48.92592498
+    ]
+   },
+   "properties": {
+    "number": 6,
+    "species_id": 75,
+    "layer": "plants",
+    "kind": "plant",
+    "layer_label": "Plantes",
+    "kind_label": "Plante",
+    "name": "Groseillier à grappes",
+    "source": "human"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.3658849,
+     48.9259077
+    ]
+   },
+   "properties": {
+    "number": 7,
+    "species_id": 74,
+    "layer": "plants",
+    "kind": "plant",
+    "layer_label": "Plantes",
+    "kind_label": "Plante",
+    "name": "Cassissier",
+    "source": "human"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.36585418,
+     48.92589298
+    ]
+   },
+   "properties": {
+    "number": 8,
+    "species_id": 74,
+    "layer": "plants",
+    "kind": "plant",
+    "layer_label": "Plantes",
+    "kind_label": "Plante",
+    "name": "Cassissier",
+    "source": "human"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.3657217,
+     48.9259877
+    ]
+   },
+   "properties": {
+    "number": 9,
+    "species_id": 78,
+    "layer": "plants",
+    "kind": "plant",
+    "layer_label": "Plantes",
+    "kind_label": "Plante",
+    "name": "Framboisier",
+    "source": "human"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.3657361,
+     48.9259717
+    ]
+   },
+   "properties": {
+    "number": 10,
+    "species_id": 78,
+    "layer": "plants",
+    "kind": "plant",
+    "layer_label": "Plantes",
+    "kind_label": "Plante",
+    "name": "Framboisier",
+    "source": "human"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.3657553,
+     48.9259589
+    ]
+   },
+   "properties": {
+    "number": 11,
+    "species_id": 78,
+    "layer": "plants",
+    "kind": "plant",
+    "layer_label": "Plantes",
+    "kind_label": "Plante",
+    "name": "Framboisier",
+    "source": "human"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.3657985,
+     48.9259301
+    ]
+   },
+   "properties": {
+    "number": 12,
+    "species_id": 40,
+    "layer": "plants",
+    "kind": "plant",
+    "layer_label": "Plantes",
+    "kind_label": "Plante",
+    "name": "Rhubarbe",
+    "source": "human"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.36581578,
+     48.92591602
+    ]
+   },
+   "properties": {
+    "number": 13,
+    "species_id": 40,
+    "layer": "plants",
+    "kind": "plant",
+    "layer_label": "Plantes",
+    "kind_label": "Plante",
+    "name": "Rhubarbe",
+    "source": "human"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.3659089,
+     48.9260293
+    ]
+   },
+   "properties": {
+    "number": 14,
+    "species_id": 38,
+    "layer": "plants",
+    "kind": "plant",
+    "layer_label": "Plantes",
+    "kind_label": "Plante",
+    "name": "Consoude de Russie",
+    "source": "human"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.3658321,
+     48.92602482
+    ]
+   },
+   "properties": {
+    "number": 15,
+    "species_id": 38,
+    "layer": "plants",
+    "kind": "plant",
+    "layer_label": "Plantes",
+    "kind_label": "Plante",
+    "name": "Consoude de Russie",
+    "source": "human"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.3659809,
+     48.9260549
+    ]
+   },
+   "properties": {
+    "number": 16,
+    "species_id": 43,
+    "layer": "plants",
+    "kind": "plant",
+    "layer_label": "Plantes",
+    "kind_label": "Plante",
+    "name": "Menthe poivrée",
+    "source": "human"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.3658705,
+     48.9260613
+    ]
+   },
+   "properties": {
+    "number": 17,
+    "species_id": 43,
+    "layer": "plants",
+    "kind": "plant",
+    "layer_label": "Plantes",
+    "kind_label": "Plante",
+    "name": "Menthe poivrée",
+    "source": "human"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.36589258,
+     48.9259653
+    ]
+   },
+   "properties": {
+    "number": 18,
+    "species_id": 31,
+    "layer": "plants",
+    "kind": "plant",
+    "layer_label": "Plantes",
+    "kind_label": "Plante",
+    "name": "Ail des ours",
+    "source": "human"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.3657889,
+     48.9259813
+    ]
+   },
+   "properties": {
+    "number": 19,
+    "species_id": 25,
+    "layer": "plants",
+    "kind": "plant",
+    "layer_label": "Plantes",
+    "kind_label": "Plante",
+    "name": "Fraisier des bois",
+    "source": "human"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.36577738,
+     48.9259909
+    ]
+   },
+   "properties": {
+    "number": 20,
+    "species_id": 25,
+    "layer": "plants",
+    "kind": "plant",
+    "layer_label": "Plantes",
+    "kind_label": "Plante",
+    "name": "Fraisier des bois",
+    "source": "human"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.3657937,
+     48.9259717
+    ]
+   },
+   "properties": {
+    "number": 21,
+    "species_id": 25,
+    "layer": "plants",
+    "kind": "plant",
+    "layer_label": "Plantes",
+    "kind_label": "Plante",
+    "name": "Fraisier des bois",
+    "source": "human"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.3659617,
+     48.9260869
+    ]
+   },
+   "properties": {
+    "number": 22,
+    "species_id": 59,
+    "layer": "plants",
+    "kind": "plant",
+    "layer_label": "Plantes",
+    "kind_label": "Plante",
+    "name": "Reine des prés",
+    "source": "human"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.3658753,
+     48.9260805
+    ]
+   },
+   "properties": {
+    "number": 23,
+    "species_id": 59,
+    "layer": "plants",
+    "kind": "plant",
+    "layer_label": "Plantes",
+    "kind_label": "Plante",
+    "name": "Reine des prés",
+    "source": "human"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.3658369,
+     48.9259269
+    ]
+   },
+   "properties": {
+    "number": 24,
+    "species_id": 39,
+    "layer": "plants",
+    "kind": "plant",
+    "layer_label": "Plantes",
+    "kind_label": "Plante",
+    "name": "Ciboulette",
+    "source": "human"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -0.3657745,
+     48.9259493
+    ]
+   },
+   "properties": {
+    "number": 25,
+    "species_id": 41,
+    "layer": "plants",
+    "kind": "plant",
+    "layer_label": "Plantes",
+    "kind_label": "Plante",
+    "name": "Livèche",
+    "source": "human"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -0.36587626,
+       48.92608114
+      ],
+      [
+       -0.36588229,
+       48.92607439
+      ],
+      [
+       -0.36589823,
+       48.9260669
+      ],
+      [
+       -0.36591872,
+       48.92605984
+      ],
+      [
+       -0.3659377,
+       48.92605426
+      ],
+      [
+       -0.36595105,
+       48.92605102
+      ],
+      [
+       -0.36595797,
+       48.92605061
+      ],
+      [
+       -0.36596034,
+       48.9260531
+      ],
+      [
+       -0.36596074,
+       48.9260581
+      ],
+      [
+       -0.36596034,
+       48.92606485
+      ],
+      [
+       -0.36595797,
+       48.92607234
+      ],
+      [
+       -0.36595105,
+       48.9260794
+      ],
+      [
+       -0.3659377,
+       48.92608498
+      ],
+      [
+       -0.36591872,
+       48.92608822
+      ],
+      [
+       -0.36589823,
+       48.92608863
+      ],
+      [
+       -0.36588229,
+       48.92608614
+      ],
+      [
+       -0.36587626,
+       48.92608114
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "depth_m": 0.8,
+    "purpose": "wildlife",
+    "layer": "water",
+    "kind": "pond",
+    "layer_label": "Eau",
+    "kind_label": "Mare",
+    "name": "Mare",
+    "source": "human",
+    "area_m2": 16.2
+   }
+  }
+ ]
+}

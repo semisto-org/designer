@@ -1,0 +1,8 @@
+<div class="faq">
+  <% items.each do |item| %>
+    <details<%= " open" if item[:open] %>>
+      <summary><h3><%= typo item[:q] %></h3></summary>
+      <p><%= site_text item[:a] %></p>
+    </details>
+  <% end %>
+</div>

@@ -1,0 +1,23 @@
+<%# A small table: the first cell of each row is its header. On a phone each
+    row becomes a block and each value says its column, except in a table of
+    short values, which stays a table: `short` with two columns of values
+    (« Pro », « Team »), `tight` with three or four (its second column, the
+    least needed, leaves when there are four). %>
+<% plain = ->(cell) { cell.html_safe? ? Nokogiri::HTML5.fragment(cell).text : typo(cell) } %>
+<% columns = local_assigns[:head]&.size.to_i %>
+<% brief = rows.all? { |row| row.drop(1).all? { plain.(_1).size < 18 } } %>
+<% kind = columns == 3 && brief ? "short" : (columns.in?(4..5) && brief ? "tight#{" five" if columns == 5}" : nil) %>
+<table class="<%= [ "data", kind ].compact.join(" ") %>">
+  <% if local_assigns[:caption] %><caption class="sr"><%= caption %></caption><% end %>
+  <% if columns.positive? %>
+    <thead><tr><% head.each do |cell| %><% if cell.blank? %><td></td><% else %><th scope="col"><%= site_text cell %></th><% end %><% end %></tr></thead>
+  <% end %>
+  <tbody>
+    <% rows.each do |first, *cells| %>
+      <tr>
+        <th scope="row"><%= site_text first %></th>
+        <% cells.each_with_index do |cell, i| %><td<% if columns.positive? %> data-label="<%= plain.(head[i + 1]) %>"<% end %>><%= site_text cell %></td><% end %>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

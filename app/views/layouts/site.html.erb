@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="<%= I18n.locale %>">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title><%= @site_title %></title>
+    <meta name="description" content="<%= @site_description %>">
+    <link rel="canonical" href="<%= canonical_url %>">
+    <% language_alternates.each do |link| %>
+      <link rel="alternate" hreflang="<%= link[:hreflang] %>" href="<%= link[:href] %>">
+    <% end %>
+    <meta property="og:type" content="<%= @site_og_type || "website" %>">
+    <meta property="og:site_name" content="<%= PublicMeta::SITE_NAME %>">
+    <meta property="og:locale" content="<%= I18n.locale %>_BE">
+    <meta property="og:title" content="<%= @site_title %>">
+    <meta property="og:description" content="<%= @site_description %>">
+    <meta property="og:url" content="<%= canonical_url %>">
+    <meta property="og:image" content="<%= request.base_url %><%= @site_image || "/og-image.png" %>">
+    <meta property="og:image:alt" content="<%= @site_title %>">
+    <meta name="twitter:card" content="summary_large_image">
+    <%= csrf_meta_tags %>
+    <%= vite_stylesheet_tag "site.css" %>
+    <%= vite_typescript_tag "site.ts" %>
+    <%= plausible_script_tag %>
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <meta name="theme-color" content="#fdfbf6">
+    <% if @site_json_ld %>
+      <script type="application/ld+json"><%= raw json_escape(@site_json_ld.to_json) %></script>
+    <% end %>
+  </head>
+  <body>
+    <a class="skip" href="#main"><%= t("site_frame.nav.skip") %></a>
+    <%= render "site/header" %>
+    <% [ flash[:notice], flash[:alert] ].compact.each do |message| %>
+      <p class="flash" role="status"><%= message %></p>
+    <% end %>
+    <main id="main"><%= yield %></main>
+    <%= render "site/footer" %>
+  </body>
+</html>

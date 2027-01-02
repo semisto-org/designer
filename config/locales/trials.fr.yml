@@ -66,9 +66,7 @@ fr:
         east: "Il regarde l'est : le soleil du matin y sèche vite la rosée, un bon point pour les fruitiers sensibles aux maladies."
         south: "Il regarde le sud : il boit le soleil toute la journée, de quoi faire mûrir figues, kakis et abricots."
         west: "Il regarde l'ouest : il reçoit le soleil chaud de l'après-midi et les vents dominants, une haie brise-vent y sera précieuse."
-      area:
-        one: "Sur %{area}, il y a la place pour environ %{count} arbre fruitier, avec ses arbustes et ses vivaces en dessous."
-        other: "Sur %{area}, il y a la place pour environ %{count} arbres fruitiers, avec leurs arbustes et leurs vivaces en dessous."
+      area: "Sur %{area}, il y a la place pour %{from} à %{to} arbres fruitiers avec leurs arbustes et leurs vivaces, en laissant libres la maison, la cour et des clairières."
       small: "Même sur %{area}, quelques arbustes et vivaces font déjà un petit jardin-forêt."
       no_relief: "Le relief de cette région n'est pas encore branché : la pente et l'eau viendront plus tard."
       unavailable: "Le relief ne répond pas pour le moment : ta carte saura le lire plus tard."

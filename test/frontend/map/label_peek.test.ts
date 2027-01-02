@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { markerPeekLabel, peekLabel } from '../../../app/frontend/map/drawing/labelPeek.ts'
+import { markerPeekLabel, peekLabel } from '../../../app/frontend/map/drawing/peekText.ts'
 import { setSoilLayersVisible } from '../../../app/frontend/map/soil/visibility.ts'
 import { setWeatherStationLayersVisible, WEATHER_STATION_LAYER_IDS } from '../../../app/frontend/map/weather_stations/visibility.ts'
 import { applyFeatureLabelsVisibility, FEATURE_LABEL_LAYERS } from '../../../app/frontend/map/layers/labels.ts'

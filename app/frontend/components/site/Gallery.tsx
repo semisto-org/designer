@@ -2,7 +2,6 @@ import { Link } from '@inertiajs/react'
 import type { MultiPolygon, Position } from 'geojson'
 import { tf } from '@/lib/content'
 import { formatArea, t } from '@/lib/i18n'
-import { Tape } from './Standouts'
 
 /** A card of « Carnets ouverts » (MapPublication#as_gallery_card). */
 export type GalleryCard = {
@@ -34,27 +33,25 @@ export function gardenAge(card: Pick<GalleryCard, 'origin' | 'today'>, now = new
 export function Gallery({ cards, headingLevel = 2, compact = false }: { cards: GalleryCard[]; headingLevel?: 1 | 2; compact?: boolean }) {
   return (
     <ul className={compact ? 'grid gap-10 sm:grid-cols-2 lg:grid-cols-3' : 'grid gap-12 sm:grid-cols-2'}>
-      {cards.map((card, index) => <Notebook key={card.token} card={card} index={index} headingLevel={headingLevel} />)}
+      {cards.map((card) => <Notebook key={card.token} card={card} headingLevel={headingLevel} />)}
     </ul>
   )
 }
 
-function Notebook({ card, index, headingLevel }: { card: GalleryCard; index: number; headingLevel: 1 | 2 }) {
-  const tilt = [-1.2, 0.9, -0.6, 1.3, -1, 0.7][index % 6]
+function Notebook({ card, headingLevel }: { card: GalleryCard; headingLevel: 1 | 2 }) {
   const age = gardenAge(card)
   const place = card.locality || card.regionName
   const Heading = headingLevel === 1 ? 'h2' : 'h3'
   return (
     <li className="min-w-0">
       <Link href={card.path} className="group block" aria-label={tf('site.features.gallery.open', { title: card.title })}>
-        <div className="relative bg-white p-2 pb-3 shadow-[0_1px_0_rgb(43_41_64/0.08),0_24px_40px_-24px_rgb(43_41_64/0.45)] ring-1 ring-loam-900/5 transition-transform duration-700 ease-out group-hover:rotate-0 motion-reduce:transition-none" style={{ transform: `rotate(${tilt}deg)` }}>
-          <Tape className="-top-3 left-6 -rotate-6" />
+        <div className="relative bg-white p-2 pb-3 shadow-[0_1px_0_rgb(43_41_64/0.08),0_24px_40px_-24px_rgb(43_41_64/0.45)] ring-1 ring-loam-900/5">
           {card.previewPath ? (
             <img src={card.previewPath} alt="" loading="lazy" decoding="async" className="block aspect-[1200/630] w-full bg-loam-100 object-cover" />
           ) : (
             <Outline boundary={card.boundary} />
           )}
-          <p className="mt-2 px-1 font-hand text-xl leading-tight text-leaf-700">
+          <p className="mt-2 px-1 text-sm font-medium text-leaf-700">
             {age === null || age === 0 ? tf('site.features.gallery.age.start') : t('site.features.gallery.age', { count: age })}
             {card.origin && age !== null && age > 0 && <span className="text-loam-500"> · {tf('site.features.gallery.started', { year: new Date(card.origin).getFullYear() })}</span>}
           </p>

@@ -39,10 +39,9 @@ module PublicMeta
     # A page of the public site in each language, for search engines
     # (config/site_paths.yml); French is the default for other languages.
     def language_alternates
-      page, = SitePaths.find(request.path)
-      return [] unless page
-      paths = SitePaths.all.fetch(page)
-      alternates = paths.map { |locale, path| { tag_name: "link", head_key: "alternate-#{locale}", rel: "alternate", hreflang: "#{locale}-BE", href: "#{request.base_url}#{path}" } }
+      paths = I18n.available_locales.to_h { |locale| [ locale, SitePaths.translated(request.path, locale) ] }.compact
+      return [] if paths.empty?
+      alternates = paths.map { |locale, path| { tag_name: "link", head_key: "alternate-#{locale}", rel: "alternate", hreflang: locale.to_s, href: "#{request.base_url}#{path}" } }
       alternates << { tag_name: "link", head_key: "alternate-default", rel: "alternate", hreflang: "x-default", href: "#{request.base_url}#{paths.fetch(:fr)}" }
     end
 

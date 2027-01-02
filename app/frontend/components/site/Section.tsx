@@ -16,18 +16,12 @@ export function Section({ children, tone = 'plain', className, id }: {
   }
   return (
     <section id={id} className={clsx('scroll-mt-20', tones[tone], className)}>
-      <div className="mx-auto max-w-6xl px-4 py-14 sm:py-20">{children}</div>
+      <div className="mx-auto max-w-[82rem] px-5 py-12 sm:px-8 sm:py-16">{children}</div>
     </section>
   )
 }
 
-/** `tone="dark"` on a dark background: a light green that stays readable. */
-export function Eyebrow({ children, className, tone = 'plain' }: { children: ReactNode; className?: string; tone?: 'plain' | 'dark' }) {
-  return <p className={clsx('text-sm font-semibold lowercase tracking-[0.12em]', tone === 'dark' ? 'text-leaf-300' : 'text-prune-600', className)}>{children}</p>
-}
-
-export function SectionHeading({ eyebrow, title, intro, center, className, tone = 'plain' }: {
-  eyebrow?: ReactNode
+export function SectionHeading({ title, intro, center, className, tone = 'plain' }: {
   title: ReactNode
   intro?: ReactNode
   center?: boolean
@@ -36,25 +30,19 @@ export function SectionHeading({ eyebrow, title, intro, center, className, tone 
 }) {
   return (
     <div className={clsx('max-w-2xl', center && 'mx-auto text-center', className)}>
-      {eyebrow && <Eyebrow tone={tone}>{eyebrow}</Eyebrow>}
-      <h2 className={clsx('mt-2 text-balance text-2xl leading-tight sm:text-3xl', tone === 'dark' && 'text-white')}>{title}</h2>
-      {intro && <p className={clsx('mt-3 text-pretty text-base leading-relaxed sm:text-lg', tone === 'dark' ? 'text-prune-200' : 'text-loam-500')}>{intro}</p>}
+      <h2 className={clsx('text-balance text-3xl font-medium leading-tight sm:text-4xl', tone === 'dark' && 'text-white')}>{title}</h2>
+      {intro && <p className={clsx('mt-3 text-pretty text-base leading-relaxed sm:text-lg', tone === 'dark' ? 'text-prune-200' : 'text-loam-700')}>{intro}</p>}
     </div>
   )
 }
 
-/** The head of an inner page (features, pricing…): a title over a soft gradient. */
-export function PageHero({ eyebrow, title, lead, children }: { eyebrow?: ReactNode; title: ReactNode; lead?: ReactNode; children?: ReactNode }) {
+/** The head of an inner page: a large serif title and its lead, on the page's paper. */
+export function PageHero({ title, lead, children }: { title: ReactNode; lead?: ReactNode; children?: ReactNode }) {
   return (
-    <header className="border-b border-loam-200/70 bg-gradient-to-b from-prune-50 to-loam-50">
-      <div className="mx-auto max-w-6xl px-4 pb-12 pt-14 sm:pb-16 sm:pt-20">
-        <div className="max-w-3xl">
-          {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-          <h1 className="mt-2 text-balance text-3xl leading-tight tracking-tight sm:text-5xl">{title}</h1>
-          {lead && <p className="mt-4 text-pretty text-lg leading-relaxed text-loam-500">{lead}</p>}
-          {children && <div className="mt-6">{children}</div>}
-        </div>
-      </div>
+    <header className="mx-auto max-w-[82rem] px-5 pb-6 pt-12 sm:px-8 sm:pt-20">
+      <h1 className="max-w-4xl text-balance text-[2.6rem] font-medium leading-[1.03] tracking-tight text-prune-900 sm:text-6xl">{title}</h1>
+      {lead && <p className="mt-6 max-w-2xl text-pretty text-lg leading-relaxed text-loam-800">{lead}</p>}
+      {children && <div className="mt-7">{children}</div>}
     </header>
   )
 }

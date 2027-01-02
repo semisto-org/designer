@@ -34,23 +34,21 @@ class Admin::GalleryControllerTest < ActionDispatch::IntegrationTest
     assert_equal @map.owner.email_address, rows.first["ownerEmail"]
   end
 
-  test "shows, picks for the visit, orders and hides" do
+  test "shows, orders and hides" do
     other = Map.create!(name: "Jardin de Bob", owner: users(:bob), region: regions(:wallonia), boundary: @map.boundary)
     second = MapPublication.publish!(other, by: other.owner, options: { "in_gallery" => true })
     sign_in_as @admin
 
     patch admin_gallery_path(@publication), params: { choice: "show" }
     assert_redirected_to admin_gallery_index_path
-    patch admin_gallery_path(second), params: { choice: "tour" }
+    patch admin_gallery_path(second), params: { choice: "show" }
     assert_equal [ @publication, second ], MapPublication.in_gallery.to_a
-    assert_equal second, MapPublication.site_tour
 
     patch admin_gallery_path(second), params: { choice: "up" }
     assert_equal [ second, @publication ], MapPublication.in_gallery.to_a
 
     patch admin_gallery_path(second), params: { choice: "hide" }
     assert_equal [ @publication ], MapPublication.in_gallery.to_a
-    assert_equal @publication, MapPublication.site_tour
   end
 
   test "a publication its owner did not offer cannot be shown" do

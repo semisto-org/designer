@@ -1,0 +1,20 @@
+<%# A real 7.2 ha field of the Oise (declared parcel, IGN), one unit per metre,
+    its long side laid flat: a 24 m sprayer, 2 m tree strips, so a row every
+    26 m, a tree every 10 m, walnuts at fifteen years (5.6 m crown,
+    GrowthModel). Each row: first metre, last metre, distance to the edge,
+    first tree. %>
+<% rows = [ [ 29.1, 327.1, 25.2, 33.1 ], [ 33.9, 332.1, 51.2, 38 ], [ 38.7, 337.2, 77.2, 43 ], [ 43.5, 342.3, 103.2, 47.9 ], [ 48.4, 347.3, 129.2, 52.8 ], [ 53.2, 352.4, 155.2, 57.8 ], [ 57.4, 357.5, 181.2, 62.4 ] ] %>
+<% shape = "M0-2.5L286 1.6 346.4 1.1 387.5 212.7 37.6 201.4z" %>
+<svg class="field" viewBox="-10 -32 404 276" role="img" aria-label="<%= typo t("marketing.farms.field.alt") %>">
+  <clipPath id="field-shape"><path d="<%= shape %>"/></clipPath>
+  <path class="crop" d="<%= shape %>"/>
+  <g clip-path="url(#field-shape)"><% 8.times do |i| %><path class="tram" d="M0 <%= (11.2 + i * 26).round(1) %>h400m0 2H0"/><% end %></g>
+  <% rows.each do |from, to, across, first| %><path class="strip" d="M<%= from %> <%= (across - 1).round(1) %>H<%= to %>v2H<%= from %>z"/><path class="trees" d="M<%= first %> <%= across %>h290.1"/><% end %>
+  <path class="edge" d="<%= shape %>"/>
+  <g class="dims">
+    <path d="M0 -12h346M0 -16v8M346 -16v8"/><text x="173" y="-18" text-anchor="middle"><%= typo t("marketing.farms.field.length") %></text>
+    <path d="M362 26.2v24M358 26.2h8M358 50.2h8"/><text x="350" y="42" text-anchor="end" class="in"><%= typo t("marketing.farms.field.crop") %></text>
+    <path d="M358 76.2h8M358 78.2h8"/><text x="352" y="96" text-anchor="end" class="in"><%= typo t("marketing.farms.field.strip") %></text>
+    <path d="M37.9 212l24 .8M37.9 208v8M61.9 208.8v8"/><text x="38" y="229"><%= typo t("marketing.farms.field.headland") %></text>
+  </g>
+</svg>

@@ -67,9 +67,7 @@ nl:
         east: "Het ligt op het oosten: de ochtendzon droogt de dauw er snel, een pluspunt voor fruitbomen die gevoelig zijn voor ziektes."
         south: "Het ligt op het zuiden: het drinkt de hele dag zon, genoeg om vijgen, kaki's en abrikozen te laten rijpen."
         west: "Het ligt op het westen: het krijgt de warme namiddagzon en de overheersende winden, een windhaag zal er goud waard zijn."
-      area:
-        one: "Op %{area} is er plaats voor ongeveer %{count} fruitboom, met zijn struiken en vaste planten eronder."
-        other: "Op %{area} is er plaats voor ongeveer %{count} fruitbomen, met hun struiken en vaste planten eronder."
+      area: "Op %{area} is er plaats voor %{from} tot %{to} fruitbomen met hun struiken en vaste planten, als je het huis, het erf en een paar open plekken vrijhoudt."
       small: "Zelfs op %{area} vormen een paar struiken en vaste planten al een klein voedselbos."
       no_relief: "Het reliëf van deze regio is nog niet gekoppeld: de helling en het water komen later."
       unavailable: "Het reliëf antwoordt momenteel niet: je kaart kan het later lezen."

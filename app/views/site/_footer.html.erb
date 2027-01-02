@@ -1,0 +1,36 @@
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-about">
+      <a class="home" href="<%= site_path(:home) %>" aria-label="Semisto Terranova"><%= render "site/wordmark" %></a>
+      <p><%= typo t("site_frame.footer.about") %></p>
+      <p class="lang">
+        <% site_language_links.each do |locale, href| %>
+          <% if locale == I18n.locale %><span aria-current="true"><%= t("languages.names.#{locale}") %></span>
+          <% else %><a href="<%= href %>" hreflang="<%= locale %>-BE" lang="<%= locale %>"><%= t("languages.names.#{locale}") %></a><% end %>
+        <% end %>
+      </p>
+    </div>
+    <% {
+      design: [ [ :features, "nav.features" ], [ :farms, "footer.farms" ], [ :professionals, "footer.professionals" ], [ :pricing, "nav.pricing" ], [ :drone, "footer.drone" ] ],
+      know: [ [ "/help", "nav.help" ], [ :plants, "footer.plants" ], [ :gallery, "footer.gallery" ], [ :open_source, "footer.open_source" ], [ :ecoconception, "footer.ecoconception" ] ],
+      semisto: [ [ :about, "footer.about_link" ], [ "https://www.semisto.org", "semisto.org" ], [ :privacy, "footer.privacy" ], [ :terms, "footer.terms" ] ]
+    }.each do |group, links| %>
+      <nav aria-label="<%= t("site_frame.footer.#{group}") %>">
+        <p class="foot-title"><%= t("site_frame.footer.#{group}") %></p>
+        <ul>
+          <% links.each do |target, label| %>
+            <li><a href="<%= target.is_a?(Symbol) ? site_path(target) : target %>"><%= label.include?(".org") ? label : t("site_frame.#{label}") %></a></li>
+          <% end %>
+        </ul>
+      </nav>
+    <% end %>
+    <nav aria-label="<%= t("site_frame.footer.guides_title") %>">
+      <p class="foot-title"><%= t("site_frame.footer.guides_title") %></p>
+      <ul>
+        <% t("site_frame.footer.guides_links").each do |slug, label| %><li><a href="<%= site_href("page:guides/#{slug}") %>"><%= typo label %></a></li><% end %>
+        <li><a href="<%= site_path(:guides) %>"><%= t("site_frame.footer.guides") %></a></li>
+      </ul>
+    </nav>
+    <p class="foot-legal"><%= typo(t("site_frame.footer.address")) %>. <a href="mailto:<%= SitePrices::CONTACT_EMAIL %>"><%= SitePrices::CONTACT_EMAIL %></a><br><%= typo(t("site_frame.footer.photos")) %></p>
+  </div>
+</footer>

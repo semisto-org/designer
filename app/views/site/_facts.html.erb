@@ -1,0 +1,6 @@
+<%# Short titled paragraphs under one another, ruled like a list. %>
+<dl class="points<%= " two" if local_assigns[:two] %>">
+  <% items.each do |item| %>
+    <div><dt><%= typo item[:title] %></dt><dd><%= site_text item[:body] %></dd></div>
+  <% end %>
+</dl>

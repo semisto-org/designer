@@ -1,0 +1,145 @@
+<div class="wrap split head">
+  <h1><%= site_title("farms.head.title") %></h1>
+  <div>
+    <p class="lead"><%= site_copy("farms.head.lead") %></p>
+    <%= render "site/door", formal: true %>
+    <p class="call"><%= site_copy("farms.head.limit") %></p>
+    <nav class="jump" aria-label="<%= t("marketing.farms.head.jump.label") %>">
+      <% %i[lines meadow money].each do |id| %><a href="#<%= id %>"><%= typo t("marketing.farms.head.jump.#{id}") %></a><% end %>
+    </nav>
+  </div>
+</div>
+<figure class="years-figure">
+  <%= render "site/years" %>
+  <figcaption class="wrap"><%= site_copy("farms.head.caption") %></figcaption>
+</figure>
+
+<section class="wrap band" id="lines" aria-labelledby="lines-title">
+  <div class="split">
+    <h2 id="lines-title"><%= site_title("farms.lines.title") %></h2>
+    <div>
+      <p><%= site_copy("farms.lines.body") %></p>
+      <dl class="facts">
+        <% site_list("farms.lines.facts").each do |fact| %><div><dt><%= typo fact[:figure] %></dt><dd><%= typo fact[:label] %></dd></div><% end %>
+      </dl>
+      <p><%= site_copy("farms.lines.body_2") %></p>
+    </div>
+  </div>
+  <figure class="screen rows-shot">
+    <%= site_picture "ui-rows", alt: t("marketing.farms.lines.screen_alt"), sizes: "(min-width: 1240px) 1200px, 100vw" %>
+    <figcaption><%= site_copy("farms.lines.screen_caption") %></figcaption>
+  </figure>
+  <figure class="alleys">
+    <%= render "site/alleys" %>
+    <figcaption><%= site_copy("farms.lines.caption") %> <%= site_copy("farms.lines.guide") %></figcaption>
+  </figure>
+  <p class="aside"><%= site_copy("farms.lines.limit") %></p>
+  <div class="split ledger">
+    <h3><%= site_copy("farms.lines.real.title") %></h3>
+    <div>
+      <p><%= site_copy("farms.lines.real.body") %></p>
+      <p><%= site_copy("farms.lines.real.body_2") %></p>
+    </div>
+  </div>
+</section>
+
+<section class="band sand meadow" id="meadow" aria-labelledby="meadow-title">
+  <figure>
+    <%= site_picture "ui-meadow", alt: t("marketing.farms.meadow.alt"), sizes: "(min-width: 1000px) 62vw, 100vw" %>
+    <figcaption><%= site_copy("farms.meadow.caption") %></figcaption>
+  </figure>
+  <div>
+    <h2 id="meadow-title"><%= site_title("farms.meadow.title") %></h2>
+    <p><%= site_copy("farms.meadow.body") %></p>
+    <p><%= site_copy("farms.meadow.body_2") %></p>
+    <p><%= site_copy("farms.meadow.fence") %></p>
+  </div>
+</section>
+
+<section class="wrap band" id="money" aria-labelledby="money-title">
+  <div class="split">
+    <h2 id="money-title"><%= site_title("farms.money.title") %></h2>
+    <p class="text"><%= site_copy("farms.money.body") %></p>
+  </div>
+  <%= render "site/table", head: site_list("farms.money.head"), rows: site_list("farms.money.rows") %>
+  <p class="after-table"><%= site_copy("farms.money.example") %></p>
+  <p class="credit"><%= site_copy("farms.money.notes") %></p>
+  <div class="split rows-money">
+    <h3><%= site_copy("farms.money.rows_title") %></h3>
+    <div>
+      <%= render "site/table", head: site_list("farms.money.rows_head"), rows: site_list("farms.money.rows_table") %>
+      <p class="credit"><%= site_copy("farms.money.rows_note") %></p>
+    </div>
+  </div>
+  <div class="split ledger">
+    <h3><%= site_copy("farms.money.table_title") %></h3>
+    <div>
+      <p><%= site_copy("farms.money.table_body") %></p>
+      <p><%= site_copy("farms.money.table_body_2") %></p>
+    </div>
+  </div>
+  <figure class="screen">
+    <%= site_picture "ui-finance", alt: t("marketing.farms.money.table_alt"), sizes: "(min-width: 1240px) 1200px, 92vw" %>
+    <figcaption><%= site_copy("farms.money.table_caption") %></figcaption>
+  </figure>
+</section>
+
+<section class="band" aria-labelledby="why-title">
+  <div class="wrap">
+    <h2 id="why-title"><%= site_title("farms.why.title") %></h2>
+    <% site_list("farms.why.items").each do |item| %>
+      <div class="clue">
+        <figure><%= site_picture item[:picture], alt: item[:alt], sizes: "(min-width: 1000px) 50vw, 92vw" %></figure>
+        <div><h3><%= typo item[:title] %></h3><p><%= typo item[:body] %></p></div>
+      </div>
+    <% end %>
+    <p class="aside"><%= site_copy("farms.why.frost") %></p>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="case-title">
+  <div class="wrap case">
+    <div class="case-text">
+      <h2 id="case-title"><%= site_title("farms.case.title") %></h2>
+      <p><%= site_copy("farms.case.body") %></p>
+      <p><%= site_copy("farms.case.body_2") %></p>
+      <h3><%= site_copy("farms.case.delivered") %></h3>
+      <ul><% site_list("farms.case.items").each do |item| %><li><%= typo item %></li><% end %></ul>
+      <p class="more"><%= site_copy("farms.case.link") %></p>
+    </div>
+    <figure class="case-sheet">
+      <%= site_picture "hulplanche-sheet", alt: t("marketing.farms.case.sheet_alt"), sizes: "(min-width: 1000px) 34vw, 100vw" %>
+      <figcaption><%= site_copy("farms.case.sheet") %></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="wrap band split" aria-labelledby="size-title">
+  <div>
+    <h2 id="size-title"><%= site_title("farms.size.title") %></h2>
+    <p><%= site_copy("farms.size.body") %></p>
+    <%= render "site/scale" %>
+  </div>
+  <%= render "site/facts", items: site_list("farms.size.items") %>
+</section>
+
+<section class="wrap band split" aria-labelledby="start-title">
+  <div>
+    <h2 id="start-title"><%= site_title("farms.start.title") %></h2>
+    <p class="more"><%= site_copy("farms.start.link") %></p>
+  </div>
+  <table class="price-list wide">
+    <tbody>
+      <% site_list("farms.start.rows").each do |row| %>
+        <tr><th scope="row"><%= typo row[:title] %></th><td><%= typo row[:body] %></td><td class="price"><b><%= typo row[:price] %></b></td></tr>
+      <% end %>
+    </tbody>
+  </table>
+</section>
+
+<section class="wrap band faqs" aria-labelledby="faq-title">
+  <h2 id="faq-title"><%= site_title("farms.faq.title") %></h2>
+  <%= render "site/faq", items: site_list("farms.faq.items") %>
+</section>
+
+<%= render "site/final", scope: "farms.final", formal: true %>

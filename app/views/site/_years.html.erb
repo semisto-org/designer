@@ -1,0 +1,11 @@
+<%# The same field at four ages, one capture of Terranova's 3D view each,
+    always from the same spot. Plain radio buttons: it works without
+    JavaScript, and only the pictures looked at are downloaded. %>
+<fieldset class="years">
+  <legend class="sr"><%= t("marketing.farms.head.years") %></legend>
+  <% [ 1, 5, 15, 30 ].each do |year| %>
+    <input type="radio" name="years" id="years-<%= year %>"<% if year == 15 %> checked<% end %>>
+    <label for="years-<%= year %>"><%= typo t("marketing.farms.head.year", count: year) %></label>
+    <div><%= site_picture "field-year-#{year}", alt: typo(t("marketing.farms.head.alt", count: year).sub("#{year} ans", t("marketing.farms.head.year", count: year))), sizes: "100vw", eager: year == 15 %></div>
+  <% end %>
+</fieldset>
